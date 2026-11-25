@@ -1,0 +1,10 @@
+  [data-theme="dark"] {
+    --bg-1: oklch(0.182 0 0);
+    --bg-2: oklch(0 0 0);
+    --bg-3: oklch(0.317 0 0);
+    --ink-1: oklch(0.976 0 0);
+    --ink-2: oklch(0.913 0 0);
+    --ink-3: oklch(0.741 0 0);
+    --line-1: oklch(0.317 0 0);
+    --line-2: oklch(0.431 0 0);
+  }
