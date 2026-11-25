@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { checkPreview, formatProblems } from "./check.ts"
+import { checkPreview, formatProblems, labelIdOf } from "./check.ts"
 import { ZONES, zoneIndex, zoneTitle } from "./zones.ts"
 import type { ZoneId } from "./zones.ts"
 
@@ -134,14 +134,19 @@ export function place(fragment: string, depth: number): string {
 function renderCell(c: Cell): string {
   const cls = c.wide === true ? "pv-cell pv-cell--wide" : "pv-cell"
   const stage = c.stack === true ? "pv-stage pv-stage--stack" : "pv-stage"
-  const out = [`      <div class="${cls}" data-pv-cell="${c.name}">`]
+  const labelId = labelIdOf(c.name)
+  const out = [
+    `      <div class="${cls}" data-pv-cell="${c.name}" role="group" aria-labelledby="${labelId}">`,
+  ]
   // A module that left the label out (a cast, plain JS) gets no label line,
   // so the contract check names the cell instead of serving "undefined".
   const label = c.label as string | undefined
-  if (label !== undefined) out.push(`        <p class="pv-label">${label}</p>`)
+  if (label !== undefined)
+    out.push(`        <p class="pv-label" id="${labelId}">${label}</p>`)
+  // The dark label replaces the light one in place, so it carries the same id.
   if (c.labelDark !== undefined)
     out.push(
-      `        <template data-theme-variant="dark"><p class="pv-label">${c.labelDark}</p></template>`
+      `        <template data-theme-variant="dark"><p class="pv-label" id="${labelId}">${c.labelDark}</p></template>`
     )
   if (c.dummy !== undefined)
     out.push(`        <p class="catalog-dummy">${c.dummy}</p>`)

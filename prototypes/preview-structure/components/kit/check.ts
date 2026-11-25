@@ -23,6 +23,12 @@ export interface Problem {
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
+/** The id of a cell's label, which the cell's aria-labelledby points at. */
+export const labelIdOf = (cellName: string): string => `pv-label-${cellName}`
+
+const FIX_FRAME =
+  "이 속성은 틀(kit/parts.ts 의 renderCell)이 쓴다. 서빙 파일을 손으로 고치지 말고 pnpm pv:build 로 다시 만든다"
+
 function isElement(node: Node): node is Element {
   return "tagName" in node
 }
@@ -296,6 +302,22 @@ function checkCells(
     const label = kids(c).find((e) => shapeOf(e) === "L")
     if (label !== undefined && textOf(label).trim() === "")
       say(lineOf(label), where, `칸 ${where} 의 이름표가 비어 있다`)
+    // The cell is a group named by its label (role + aria-labelledby -> id).
+    const labelId = labelIdOf(name)
+    if (attr(c, "role") !== "group")
+      say(at, where, `칸 ${where} 에 role="group" 이 없다. ${FIX_FRAME}`)
+    if (attr(c, "aria-labelledby") !== labelId)
+      say(
+        at,
+        where,
+        `칸 ${where} 의 aria-labelledby 가 "${attr(c, "aria-labelledby") ?? "(없음)"}" 다. 그 칸의 이름표 id "${labelId}" 를 가리켜야 한다. ${FIX_FRAME}`
+      )
+    if (label !== undefined && attr(label, "id") !== labelId)
+      say(
+        lineOf(label),
+        where,
+        `칸 ${where} 의 이름표 id 가 "${attr(label, "id") ?? "(없음)"}" 다. "${labelId}" 여야 한다. ${FIX_FRAME}`
+      )
     for (const t of kids(c).filter((e) => shapeOf(e) === "t")) {
       const content = (t as unknown as { content: Element }).content
       const swapped = kids(content).at(0)
@@ -308,6 +330,12 @@ function checkCells(
           lineOf(t),
           where,
           `칸 ${where} 의 다크 이름표가 글이 있는 p.pv-label 이 아니다`
+        )
+      else if (attr(swapped, "id") !== labelId)
+        say(
+          lineOf(t),
+          where,
+          `칸 ${where} 의 다크 이름표 id 가 "${attr(swapped, "id") ?? "(없음)"}" 다. 다크에서 바꿔 껴도 aria-labelledby 가 이어지게 "${labelId}" 여야 한다. ${FIX_FRAME}`
         )
     }
     const screens = find(c, (e) => hasClass(e, "pv-screen")).length

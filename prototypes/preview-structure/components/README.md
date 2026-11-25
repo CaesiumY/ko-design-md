@@ -108,6 +108,7 @@ export default definePreview({
    - 구역 순서가 `kit/zones.ts` 와 다름, 목록에 없는 구역, 같은 구역 두 번, 히어로 바로 뒤가 화면이 아님, 빈 구역
    - 구역 제목의 글자, `id`, `aria-labelledby` 가 어긋남
    - 칸에 이름표가 없거나 비어 있음, 칸 자식의 순서(이름표, 다크 이름표, 더미 데이터 표기, 시연 자리), `data-pv-cell` 이 kebab-case 가 아니거나 겹침
+   - 칸에 `role="group"` 이 없음, 칸의 `aria-labelledby` 가 `pv-label-{칸 이름}` 이 아님, 이름표(와 다크 이름표)의 `id` 가 `pv-label-{칸 이름}` 이 아님. 셋 다 `renderCell` 이 쓴다
    - 다크 이름표가 글이 있는 `p.pv-label` 이 아님, 화면 칸이 아닌데 `.pv-screen` 이 있거나 화면 칸에 없음, `.pv-screen` 안의 틀 class 와 `data-pv-*`
    - 면책 띠가 `<body>` 첫 자식이 아님, 히어로의 h1 이 하나가 아님, 자기 `<script>`, 브랜드 CSS 가 `.pv-*` 나 `[data-pv-*]` 선택자를 쓰거나 `--pv-gutter` 를 정의함
 3. **어긋남**: 서빙 파일이 모듈을 빌드한 결과와 한 글자라도 다르면 막는다.

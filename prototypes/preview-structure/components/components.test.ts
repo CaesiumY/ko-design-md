@@ -41,6 +41,9 @@ function sample(): PreviewDef {
   })
 }
 
+const LABEL = `<p class="pv-label" id="pv-label-button-primary">button-primary</p>`
+const CELL_OPEN = `<div class="pv-cell" data-pv-cell="button-primary" role="group" aria-labelledby="pv-label-button-primary">`
+
 const messages = (html: string): string =>
   checkPreview(html)
     .map((p) => p.message)
@@ -67,19 +70,62 @@ describe("checkPreview", () => {
   })
 
   it("catches a cell without a label", () => {
-    const html = renderPreview(sample(), STYLES).replace(
-      `<p class="pv-label">button-primary</p>`,
-      ""
-    )
+    const html = renderPreview(sample(), STYLES).replace(LABEL, "")
     expect(messages(html)).toMatch(/buttons\/button-primary.*이름표/)
   })
 
   it("catches a cell whose label is empty", () => {
     const html = renderPreview(sample(), STYLES).replace(
-      `<p class="pv-label">button-primary</p>`,
-      `<p class="pv-label"> </p>`
+      LABEL,
+      `<p class="pv-label" id="pv-label-button-primary"> </p>`
     )
     expect(messages(html)).toMatch(/buttons\/button-primary.*이름표가 비어/)
+  })
+
+  it("catches a cell without aria-labelledby", () => {
+    const html = renderPreview(sample(), STYLES).replace(
+      CELL_OPEN,
+      `<div class="pv-cell" data-pv-cell="button-primary" role="group">`
+    )
+    expect(messages(html)).toMatch(
+      /buttons\/button-primary 의 aria-labelledby 가 "\(없음\)".*pv-label-button-primary/
+    )
+  })
+
+  it("catches a cell without role=group", () => {
+    const html = renderPreview(sample(), STYLES).replace(
+      CELL_OPEN,
+      `<div class="pv-cell" data-pv-cell="button-primary" aria-labelledby="pv-label-button-primary">`
+    )
+    expect(messages(html)).toMatch(
+      /buttons\/button-primary 에 role="group" 이 없다/
+    )
+  })
+
+  it("catches a label without the id the cell points at", () => {
+    const html = renderPreview(sample(), STYLES).replace(
+      LABEL,
+      `<p class="pv-label">button-primary</p>`
+    )
+    expect(messages(html)).toMatch(
+      /buttons\/button-primary 의 이름표 id 가 "\(없음\)".*pv-label-button-primary/
+    )
+  })
+
+  it("catches a dark label without the same id", () => {
+    const def = sample()
+    def.zones[1].cells[0].labelDark = "button-primary dark"
+    const html = renderPreview(def, STYLES).replace(
+      `<p class="pv-label" id="pv-label-button-primary">button-primary dark</p>`,
+      `<p class="pv-label">button-primary dark</p>`
+    )
+    expect(messages(html)).toMatch(/buttons\/button-primary 의 다크 이름표 id/)
+  })
+
+  it("builds every cell as a group named by its label", () => {
+    const html = renderPreview(sample(), STYLES)
+    expect(html).toContain(CELL_OPEN)
+    expect(html).toContain(LABEL)
   })
 
   it("catches brand CSS that redefines a frame selector", () => {
@@ -91,10 +137,7 @@ describe("checkPreview", () => {
   })
 
   it("points at the served line of the problem", () => {
-    const html = renderPreview(sample(), STYLES).replace(
-      `<p class="pv-label">button-primary</p>`,
-      ""
-    )
+    const html = renderPreview(sample(), STYLES).replace(LABEL, "")
     const line = html
       .split("\n")
       .findIndex((l) => l.includes(`data-pv-cell="button-primary"`))

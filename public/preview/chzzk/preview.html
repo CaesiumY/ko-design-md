@@ -486,8 +486,8 @@
   <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
     <h2 class="pv-zone-title" id="pv-screens">화면</h2>
     <div class="pv-cells">
-      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-desktop">
-        <p class="pv-label">홈, 데스크톱</p>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-desktop" role="group" aria-labelledby="pv-label-screen-home-desktop">
+        <p class="pv-label" id="pv-label-screen-home-desktop">홈, 데스크톱</p>
         <p class="catalog-dummy">방송 제목, 채널명, 방송 상태, 시청자 수, LIVE 배지, 다시보기 배지, 드롭스 배지, 태그는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="pv-screen">
@@ -529,9 +529,9 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-live-watch">
-        <p class="pv-label">라이브 시청, 데스크톱 (채팅 폭, 제목 크기, 전송 버튼, 라이트 구독 버튼과 채팅 색 가정)</p>
-        <template data-theme-variant="dark"><p class="pv-label">라이브 시청, 데스크톱 (채팅 폭, 제목 크기, 전송 버튼 가정)</p></template>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-live-watch" role="group" aria-labelledby="pv-label-screen-live-watch">
+        <p class="pv-label" id="pv-label-screen-live-watch">라이브 시청, 데스크톱 (채팅 폭, 제목 크기, 전송 버튼, 라이트 구독 버튼과 채팅 색 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-screen-live-watch">라이브 시청, 데스크톱 (채팅 폭, 제목 크기, 전송 버튼 가정)</p></template>
         <p class="catalog-dummy">방송 제목, 채널명, 시청자 수, 팔로워 수, 다음 방송 일정, 태그, LIVE 배지, 드롭스 배지, 채팅 닉네임과 메시지는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="pv-screen">
@@ -570,8 +570,8 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-mobile">
-        <p class="pv-label">홈, 모바일 390 다크 전용 (치수와 하단 탭 가정)</p>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-mobile" role="group" aria-labelledby="pv-label-screen-home-mobile">
+        <p class="pv-label" id="pv-label-screen-home-mobile">홈, 모바일 390 다크 전용 (치수와 하단 탭 가정)</p>
         <p class="catalog-dummy">방송 제목, 채널명, 시청자 수, LIVE 배지, 드롭스 배지, 태그는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="pv-screen">
@@ -603,8 +603,8 @@
   <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
     <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
     <div class="pv-cells">
-      <div class="pv-cell pv-cell--wide" data-pv-cell="button-variants">
-        <p class="pv-label">button, 변형과 상태</p>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="button-variants" role="group" aria-labelledby="pv-label-button-variants">
+        <p class="pv-label" id="pv-label-button-variants">button, 변형과 상태</p>
         <div class="pv-stage pv-stage--stack">
           <div class="vrows">
             <div class="vrow">
@@ -663,8 +663,8 @@
   <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
     <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
     <div class="pv-cells">
-      <div class="pv-cell" data-pv-cell="search-field">
-        <p class="pv-label">search-field</p>
+      <div class="pv-cell" data-pv-cell="search-field" role="group" aria-labelledby="pv-label-search-field">
+        <p class="pv-label" id="pv-label-search-field">search-field</p>
         <div class="pv-stage pv-stage--stack">
           <div class="in-stack">
             <div class="state full"><span class="state-l">기본</span><div class="field"><span class="field-t">채널, 라이브, 동영상 검색</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
@@ -679,9 +679,9 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="chat-input">
-        <p class="pv-label">chat-input, 라이트 색, 전송 버튼, 헤더 높이 (가정)</p>
-        <template data-theme-variant="dark"><p class="pv-label">chat-input, 전송 버튼과 헤더 높이 (가정)</p></template>
+      <div class="pv-cell" data-pv-cell="chat-input" role="group" aria-labelledby="pv-label-chat-input">
+        <p class="pv-label" id="pv-label-chat-input">chat-input, 라이트 색, 전송 버튼, 헤더 높이 (가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-chat-input">chat-input, 전송 버튼과 헤더 높이 (가정)</p></template>
         <p class="catalog-dummy">채팅 닉네임과 메시지는 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="chat">
@@ -706,8 +706,8 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="popover-sort-menu">
-        <p class="pv-label">팝오버, 정렬 메뉴 (치수, 바탕, 선택 항목 가정)</p>
+      <div class="pv-cell" data-pv-cell="popover-sort-menu" role="group" aria-labelledby="pv-label-popover-sort-menu">
+        <p class="pv-label" id="pv-label-popover-sort-menu">팝오버, 정렬 메뉴 (치수, 바탕, 선택 항목 가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="pop-wrap">
             <span class="btn btn-out">인기순</span>
@@ -725,8 +725,8 @@
   <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
     <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
     <div class="pv-cells">
-      <div class="pv-cell" data-pv-cell="nav-item">
-        <p class="pv-label">nav-item, 사이드바 항목</p>
+      <div class="pv-cell" data-pv-cell="nav-item" role="group" aria-labelledby="pv-label-nav-item">
+        <p class="pv-label" id="pv-label-nav-item">nav-item, 사이드바 항목</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
             <div class="state"><span class="state-l">기본</span><div class="side-i"><span class="side-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="side-n">카테고리</span></div></div>
@@ -742,8 +742,8 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="top-tabs">
-        <p class="pv-label">상단 탭</p>
+      <div class="pv-cell" data-pv-cell="top-tabs" role="group" aria-labelledby="pv-label-top-tabs">
+        <p class="pv-label" id="pv-label-top-tabs">상단 탭</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
             <div class="state"><span class="state-l">현재, 글자 (가정)</span><div class="ttabs"><span class="ttab is-cur">게임</span></div></div>
@@ -764,8 +764,8 @@
   <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
     <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
     <div class="pv-cells">
-      <div class="pv-cell pv-cell--wide" data-pv-cell="live-card">
-        <p class="pv-label">live-card, 태그 칩 (칩 바탕, 치수, 글자 가정)</p>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="live-card" role="group" aria-labelledby="pv-label-live-card">
+        <p class="pv-label" id="pv-label-live-card">live-card, 태그 칩 (칩 바탕, 치수, 글자 가정)</p>
         <p class="catalog-dummy">방송 제목, 채널명, 시청자 수, LIVE 배지, 드롭스 배지, 태그는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="lc-pair">
@@ -782,8 +782,8 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="badge">
-        <p class="pv-label">badge</p>
+      <div class="pv-cell" data-pv-cell="badge" role="group" aria-labelledby="pv-label-badge">
+        <p class="pv-label" id="pv-label-badge">badge</p>
         <p class="catalog-dummy">시청자 수와 재생시간은 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
@@ -802,8 +802,8 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="side-card-category-card">
-        <p class="pv-label">가로형 추천 카드, 카테고리 카드 (치수 가정)</p>
+      <div class="pv-cell" data-pv-cell="side-card-category-card" role="group" aria-labelledby="pv-label-side-card-category-card">
+        <p class="pv-label" id="pv-label-side-card-category-card">가로형 추천 카드, 카테고리 카드 (치수 가정)</p>
         <p class="catalog-dummy">영상 제목, 채널명, 다시보기 배지, 재생시간, 카테고리 이름, 시청자 수는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="hcard"><div class="thumb"><div class="thumb-badges"><span class="badge b-replay">다시보기</span><span class="badge b-view">48:12</span></div>썸네일 자리</div><div><h3>가로형 카드 제목은 시스템 서체로 두 줄까지</h3><p>채널 F</p></div></div>
@@ -817,9 +817,9 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell" data-pv-cell="channel-head">
-        <p class="pv-label">채널 머리, 구독 티어 배지 (치수와 라이트 구독 버튼 가정)</p>
-        <template data-theme-variant="dark"><p class="pv-label">채널 머리, 구독 티어 배지 (치수 가정)</p></template>
+      <div class="pv-cell" data-pv-cell="channel-head" role="group" aria-labelledby="pv-label-channel-head">
+        <p class="pv-label" id="pv-label-channel-head">채널 머리, 구독 티어 배지 (치수와 라이트 구독 버튼 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-channel-head">채널 머리, 구독 티어 배지 (치수 가정)</p></template>
         <p class="catalog-dummy">채널명, 팔로워 수, LIVE 배지, 구독 티어, 구독 선물 배지는 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ch">
@@ -847,9 +847,9 @@
   <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
     <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
     <div class="pv-cells">
-      <div class="pv-cell" data-pv-cell="modal">
-        <p class="pv-label">modal, 라이트 바탕 (가정)</p>
-        <template data-theme-variant="dark"><p class="pv-label">modal</p></template>
+      <div class="pv-cell" data-pv-cell="modal" role="group" aria-labelledby="pv-label-modal">
+        <p class="pv-label" id="pv-label-modal">modal, 라이트 바탕 (가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-modal">modal</p></template>
         <div class="pv-stage pv-stage--stack">
           <div class="modal"><h4>알림 설정</h4><p>모달 본문 문구 예시입니다.</p><span class="btn btn-1">확인</span></div>
           <div class="specs">
