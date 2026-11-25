@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라프텔 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+  :root {
+    /* 브랜드 토큰. 값은 services/laftel.md 의 OKLCH 그대로. 테마에 따라 바뀌는 것은 라이트 값 */
+    --lf-point: oklch(0.626 0.211 285.3);
+    --lf-white: oklch(1 0 0);
+    --lf-badge-red: oklch(0.631 0.254 28.8);
+    --lf-bg-1: oklch(1 0 0);
+    --lf-bg-2: oklch(0.976 0 0);
+    --lf-bg-3: oklch(0.949 0 0);
+    --lf-fg-1: oklch(0.182 0 0);
+    --lf-fg-2: oklch(0.431 0 0);
+    --lf-fg-3: oklch(0.633 0 0);
+    --lf-border-1: oklch(0.949 0 0);
+    --lf-border-2: oklch(0.913 0 0);
+    /* 두 테마에서 같은 값: 흰 CTA 위 어두운 글자, 이미지 자리의 어두운 면 */
+    --lf-cta-ink: oklch(0.182 0 0);
+    --lf-scrim: oklch(0.317 0 0);
+    --lf-radius-xs: 3px;
+    --lf-radius-sm: 4px;
+    --lf-radius-pill: 9999px;
+    --font: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+    --pv-font: var(--font);
+    --pv-ink: var(--lf-fg-1);
+    --pv-ink-muted: var(--lf-fg-2);
+    --pv-canvas: var(--lf-bg-1);
+    --pv-surface: var(--lf-bg-1);
+    --pv-line: var(--lf-border-1);
+    --pv-radius: var(--lf-radius-sm);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--lf-bg-1); color: var(--lf-fg-1); font-family: var(--font); }
+  button { font-family: inherit; }
+  svg { display: block; }
+
+  /* hero */
+  .hero-wrap { padding: 40px var(--pv-gutter) 24px; min-width: 0; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+  .hero-copy { min-width: 0; }
+  .hero h1 { margin: 0 0 8px; font-size: 32px; line-height: 48px; font-weight: 700; }
+  .hero-lede { margin: 0 0 24px; font-size: 18px; line-height: 27px; font-weight: 500; color: var(--lf-fg-2); }
+  .hero-stage { position: relative; min-width: 0; aspect-ratio: 16 / 9; border-radius: var(--lf-radius-sm); background: var(--lf-scrim); display: grid; place-items: center; overflow: hidden; }
+  .hero-stage img { width: 22%; height: auto; display: block; }
+  .hero-stage .btn-cta { position: absolute; left: 16px; bottom: 16px; }
+
+  /* buttons */
+  .btn-cta { height: 45px; width: 114px; border: 0; border-radius: var(--lf-radius-xs); background: var(--lf-white); color: var(--lf-cta-ink); font-size: 16px; line-height: 24px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-cta:hover, .btn-cta.is-hover { background: oklch(1 0 0 / 0.7); }
+  .btn-primary { height: 56px; width: 160px; max-width: 100%; border: 0; border-radius: var(--lf-radius-sm); background: var(--lf-point); color: var(--lf-white); font-size: 16px; line-height: 24px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-pill { width: 251px; border-radius: 40px; }
+  .btn-secondary { height: 29.8px; padding: 0 1em; border: 1px solid var(--lf-border-2); border-radius: var(--lf-radius-xs); background: var(--lf-bg-1); color: var(--lf-fg-2); font-size: 12px; line-height: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; }
+  .cta-backdrop { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; border-radius: var(--lf-radius-sm); background: var(--lf-scrim); }
+  .states { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; min-width: 0; }
+  .state { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+  .state-l { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--lf-fg-2); }
+  .cta-backdrop .state-l { color: var(--lf-white); }
+  .state.full { width: 100%; justify-items: stretch; }
+
+  /* inputs */
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--lf-fg-1); flex: 0 0 auto; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .search { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 288px; height: 40px; padding: 0 12px 0 16px; border: 1px solid var(--lf-border-1); border-radius: var(--lf-radius-sm); background: var(--lf-bg-1); color: var(--lf-fg-1); min-width: 0; }
+  .search input { flex: 1 1 0; min-width: 0; border: 0; padding: 0; background: transparent; color: var(--lf-fg-1); font: inherit; font-size: 14px; line-height: 21px; font-weight: 600; }
+  .search input::placeholder { color: var(--lf-fg-3); }
+  .search svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--lf-fg-1); }
+  .in-stack { display: grid; gap: 16px; width: 100%; min-width: 0; }
+
+  /* screen */
+  .scr { background: var(--lf-bg-1); color: var(--lf-fg-1); border-radius: var(--lf-radius-sm); overflow: hidden; min-width: 0; }
+  .scr-hdr { display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: var(--lf-bg-1); border-bottom: 1px solid var(--lf-border-1); min-width: 0; }
+  .scr-hdr img { height: 32px; width: auto; flex: 0 0 auto; }
+  .scr-nav { display: flex; gap: 20px; flex: 1 1 0; min-width: 0; overflow: hidden; }
+  .nav-link { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 21px; font-weight: 700; color: var(--lf-fg-1); white-space: nowrap; }
+  .nav-link.is-cur { color: var(--lf-point); }
+  .badge-new { width: 17px; height: 17px; border-radius: 50%; background: var(--lf-point); color: var(--lf-white); font-size: 10px; line-height: 15px; font-weight: 700; display: inline-grid; place-items: center; }
+  .scr-act { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-left: auto; }
+  .scr-login { font-size: 14px; line-height: 21px; font-weight: 800; white-space: nowrap; }
+  .scr-body { padding: 24px; min-width: 0; }
+  .scr-h { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .chip { height: 35.7px; padding: 0 12px; border-radius: var(--lf-radius-pill); display: inline-flex; align-items: center; font-size: 14px; line-height: 21px; font-weight: 700; white-space: nowrap; }
+  .chip-on { background: var(--lf-point); color: var(--lf-white); }
+  .chip-off { background: var(--lf-bg-1); color: var(--lf-fg-2); box-shadow: inset 0 0 0 1px var(--lf-border-1); }
+  .posters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 12px; }
+  .poster { min-width: 0; }
+  .thumb { position: relative; aspect-ratio: 222 / 124; border-radius: var(--lf-radius-xs); background: var(--lf-bg-3); color: var(--lf-fg-3); display: grid; place-items: center; font-size: 12px; line-height: 18px; font-weight: 700; overflow: hidden; }
+  .badge-up { position: absolute; left: 6px; top: 6px; height: 17px; padding: 0 4px; border-radius: var(--lf-radius-xs); background: var(--lf-badge-red); color: var(--lf-white); font-size: 10.4px; line-height: 17px; font-weight: 700; }
+  .progress { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 4.46px; border-radius: 16px; overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 40%; border-radius: 16px; background: var(--lf-point); }
+  .poster h3 { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+
+  @media (max-width: 900px) {
+    .scr-nav { display: none; }
+    .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .scr-hdr { padding: 0 16px; gap: 12px; }
+    .scr-body { padding: 16px; }
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    --lf-bg-1: oklch(0.182 0 0);
+    --lf-bg-2: oklch(0 0 0);
+    --lf-bg-3: oklch(0.317 0 0);
+    --lf-fg-1: oklch(0.976 0 0);
+    --lf-fg-2: oklch(0.913 0 0);
+    --lf-fg-3: oklch(0.741 0 0);
+    --lf-border-1: oklch(0.317 0 0);
+    --lf-border-2: oklch(0.431 0 0);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<main class="pv-page">
+
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero-wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>라프텔</h1>
+          <p class="hero-lede">애니메이션 덕후를 위한 스트리밍</p>
+          <button type="button" class="btn-primary btn-pill">멤버십 시작하기</button>
+        </div>
+        <div class="hero-stage">
+          <img src="/logos/laftel.png" alt="라프텔">
+          <button type="button" class="btn-cta">보러가기</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-desktop">
+        <p class="pv-label">작품 목록, 데스크톱 (카드 열 수, 제목 크기, 썸네일 자리 가정)</p>
+        <p class="catalog-dummy">작품 제목, UP 배지, 시청 진행은 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="pv-screen">
+            <div class="scr" role="img" aria-label="작품 목록 화면 목업">
+              <div class="scr-hdr">
+                <img src="/logos/laftel.png" alt="">
+                <div class="scr-nav">
+                  <span class="nav-link">태그검색</span>
+                  <span class="nav-link is-cur">요일별 신작</span>
+                  <span class="nav-link">멤버십</span>
+                  <span class="nav-link">스토어</span>
+                  <span class="nav-link">이벤트</span>
+                  <span class="nav-link">루프<span class="badge-new">N</span></span>
+                </div>
+                <div class="scr-act">
+                  <span class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+                  <span class="scr-login">로그인/가입</span>
+                </div>
+              </div>
+              <div class="scr-body">
+                <h3 class="scr-h">새로 올라온 작품</h3>
+                <div class="chips">
+                  <span class="chip chip-on">전체</span>
+                  <span class="chip chip-off">액션</span>
+                  <span class="chip chip-off">판타지</span>
+                  <span class="chip chip-off">일상</span>
+                  <span class="chip chip-off">로맨스</span>
+                </div>
+                <div class="posters">
+                  <div class="poster"><div class="thumb"><span class="badge-up">UP</span>썸네일 자리<div class="progress"><span></span></div></div><h3>작품 제목 자리 1화</h3></div>
+                  <div class="poster"><div class="thumb"><span class="badge-up">UP</span>썸네일 자리</div><h3>두 줄까지 늘어나는 작품 제목 예시 텍스트</h3></div>
+                  <div class="poster"><div class="thumb">썸네일 자리</div><h3>작품 제목 자리</h3></div>
+                  <div class="poster"><div class="thumb">썸네일 자리</div><h3>작품 제목 자리 완결</h3></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell" data-pv-cell="button-cta">
+        <p class="pv-label">button-cta, 45 × 114, radius 3 (글자 크기와 뒤 이미지 자리 가정)</p>
+        <div class="pv-stage">
+          <div class="cta-backdrop">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="btn-cta">보러가기</button></div>
+            <div class="state"><span class="state-l">hover, 흰색 70%</span><span class="btn-cta is-hover">보러가기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-primary">
+        <p class="pv-label">보라 채움 1차 버튼, 160 × 56 radius 4, 멤버십 알약 251 × 56 radius 40 (글자 크기 가정)</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">1차 버튼</span><button type="button" class="btn-primary">홈으로 이동</button></div>
+            <div class="state"><span class="state-l">멤버십 알약</span><button type="button" class="btn-primary btn-pill">멤버십 시작하기</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-secondary">
+        <p class="pv-label">button-secondary, 높이 29.8, 좌우 1em, 테두리 border-2 (글자 12 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-secondary, 높이 29.8, 좌우 1em, 테두리 dark-border-2 (글자 12 가정)</p></template>
+        <div class="pv-stage">
+          <div class="states">
+            <button type="button" class="btn-secondary">더보기</button>
+            <button type="button" class="btn-secondary">전체 보기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="search-field">
+        <p class="pv-label">search-field, 접힘 40 원형, 펼침 288 × 40 radius 4, 테두리 border-1</p>
+        <template data-theme-variant="dark"><p class="pv-label">search-field, 접힘 40 원형, 펼침 288 × 40 radius 4, 테두리 dark-border-1</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="in-stack">
+            <div class="state"><span class="state-l">접힘</span><span class="icon-btn" role="img" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span></div>
+            <div class="state full"><span class="state-l">펼침, 직접 입력</span><label class="search"><input type="text" placeholder="제목(초성), 제작사, 감독으로 검색" aria-label="검색 시연"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
