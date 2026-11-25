@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라프텔 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+  :root {
+    /* services/laftel.md 의 OKLCH 그대로 */
+    --lf-point: oklch(0.626 0.211 285.3);
+    --lf-point-slight-1: oklch(0.954 0.024 293.6);
+    --lf-bg-1: oklch(1 0 0);
+    --lf-bg-2: oklch(0.976 0 0);
+    --lf-bg-3: oklch(0.949 0 0);
+    --lf-dark-bg-1: oklch(0.182 0 0);
+    --lf-dark-bg-2: oklch(0 0 0);
+    --lf-dark-bg-3: oklch(0.317 0 0);
+    --lf-fg-1: oklch(0.182 0 0);
+    --lf-fg-2: oklch(0.431 0 0);
+    --lf-fg-3: oklch(0.633 0 0);
+    --lf-dark-fg-1: oklch(0.976 0 0);
+    --lf-dark-fg-2: oklch(0.913 0 0);
+    --lf-dark-fg-3: oklch(0.741 0 0);
+    --lf-border-1: oklch(0.949 0 0);
+    --lf-border-2: oklch(0.913 0 0);
+    --lf-dark-border-1: oklch(0.317 0 0);
+    --lf-dark-border-2: oklch(0.431 0 0);
+    --lf-badge-red: oklch(0.631 0.254 28.8);
+    --lf-white: oklch(1 0 0);
+    --lf-radius-xs: 3px;
+    --lf-radius-sm: 4px;
+    --lf-radius-md: 8px;
+    --lf-radius-pill: 9999px;
+
+    /* 테마마다 바뀌는 자리. 라이트 값 */
+    --font: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --bg-1: var(--lf-bg-1);
+    --bg-2: var(--lf-bg-2);
+    --bg-3: var(--lf-bg-3);
+    --fg-1: var(--lf-fg-1);
+    --fg-2: var(--lf-fg-2);
+    --fg-3: var(--lf-fg-3);
+    --border-1: var(--lf-border-1);
+    --border-2: var(--lf-border-2);
+
+    --pv-font: var(--font);
+    --pv-ink: var(--fg-1);
+    --pv-ink-muted: var(--fg-2);
+    --pv-canvas: var(--bg-2);
+    --pv-surface: var(--bg-1);
+    --pv-line: var(--border-2);
+    --pv-radius: var(--lf-radius-md);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-2); color: var(--fg-1); font-family: var(--font); }
+  button, input { font-family: inherit; }
+  .hero-wrap { padding: 48px var(--pv-gutter) 40px; min-width: 0; }
+  .hero-logo { width: 64px; height: 64px; display: block; margin: 0 0 16px; }
+  .hero-wrap h1 { margin: 0 0 8px; font-size: 32px; line-height: 48px; font-weight: 700; }
+  .hero-lede { margin: 0 0 24px; font-size: 18px; line-height: 27px; font-weight: 500; color: var(--fg-2); }
+  .hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .art { display: flex; align-items: flex-end; min-width: 0; max-width: 100%; padding: 24px; border-radius: var(--lf-radius-sm); background: var(--lf-dark-bg-3); color: var(--lf-dark-fg-2); }
+  .art-t { display: block; margin: 0 0 12px; font-size: 12px; line-height: 18px; font-weight: 700; }
+
+  /* button-cta: 흰 면, 어두운 글자, 두 테마 공통 */
+  .btn-cta { display: inline-flex; align-items: center; justify-content: center; width: 114px; max-width: 100%; height: 45px; padding: 0 12px; border: 0; border-radius: var(--lf-radius-xs); background: var(--lf-white); color: var(--lf-fg-1); font-size: 14px; line-height: 21px; font-weight: 700; white-space: nowrap; }
+  .btn-cta.is-hover, button.btn-cta:hover { background: oklch(1 0 0 / 0.7); }
+
+  /* button-secondary */
+  .btn-sec { display: inline-flex; align-items: center; justify-content: center; height: 29.8px; padding: 0 1em; border: 1px solid var(--border-2); border-radius: var(--lf-radius-xs); background: var(--bg-1); color: var(--fg-2); font-size: 12px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+
+  /* 보라로 채운 1차 버튼 (404 "홈으로 이동") */
+  .btn-pt { display: inline-flex; align-items: center; justify-content: center; width: 160px; max-width: 100%; height: 56px; padding: 0 16px; border: 0; border-radius: var(--lf-radius-sm); background: var(--lf-point); color: var(--lf-white); font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+
+  /* search-field */
+  .sf-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--fg-1); flex: 0 0 auto; }
+  .sf-icon svg, .sf svg { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+  .sf { display: flex; align-items: center; gap: 8px; width: 288px; max-width: 100%; min-width: 0; height: 40px; padding: 0 12px 0 16px; border: 1px solid var(--border-1); border-radius: var(--lf-radius-sm); background: var(--bg-1); color: var(--fg-1); font-size: 14px; line-height: 21px; font-weight: 600; }
+  .sf-ph { flex: 1 1 0; min-width: 0; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sf input { flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--fg-1); font: inherit; }
+  .sf input::placeholder { color: var(--fg-3); opacity: 1; }
+
+  /* 시연 자리 안의 상태 이름표와 스펙 줄 */
+  .states { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; min-width: 0; }
+  .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
+  .state-l, .spec, .hint { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-2); }
+  .specs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .bed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; min-width: 0; padding: 20px; border-radius: var(--lf-radius-sm); background: var(--lf-dark-bg-3); }
+  .bed .state-l { color: var(--lf-dark-fg-2); }
+
+  /* 화면: 서브페이지 (요일별 신작), 데스크톱 */
+  .scr { min-width: 0; overflow: hidden; border: 1px solid var(--border-1); border-radius: var(--lf-radius-md); background: var(--bg-2); }
+  .hdr { display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: var(--bg-1); box-shadow: 0 1px 0 0 var(--border-1); min-width: 0; }
+  .hdr-logo { width: 32px; height: 32px; display: block; flex: 0 0 auto; }
+  .nav { display: flex; align-items: center; gap: 20px; min-width: 0; overflow: hidden; }
+  .nav-link { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 21px; font-weight: 700; color: var(--fg-1); white-space: nowrap; }
+  .nav-link.is-on { color: var(--lf-point); }
+  .badge-n { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--lf-point); color: var(--lf-white); font-size: 10px; line-height: 15px; font-weight: 700; }
+  .hdr-end { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .body { padding: 24px; min-width: 0; }
+  .sec-h { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  .chip { display: inline-flex; align-items: center; height: 35.7px; padding: 0 12px; border-radius: var(--lf-radius-pill); font-size: 14px; line-height: 21px; font-weight: 700; white-space: nowrap; }
+  .chip.is-on { background: var(--lf-point); color: var(--lf-white); }
+  .chip.is-off { background: var(--bg-1); color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--border-1); }
+  .posters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 12px; }
+  .poster { min-width: 0; max-width: 222px; }
+  .thumb { position: relative; aspect-ratio: 222 / 124; border-radius: var(--lf-radius-xs); background: var(--bg-3); display: grid; place-items: center; color: var(--fg-3); font-size: 12px; line-height: 18px; overflow: hidden; }
+  .thumb-badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+  .badge-up { display: inline-flex; align-items: center; height: 17px; padding: 0 4px; border-radius: var(--lf-radius-xs); background: var(--lf-badge-red); color: var(--lf-white); font-size: 10.4px; line-height: 17px; font-weight: 700; }
+  .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 4.46px; }
+  .bar-fill { display: block; height: 100%; border-radius: 16px; background: var(--lf-point); }
+  .poster-t { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 400; color: var(--fg-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+  @media (max-width: 900px) {
+    .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-link.is-extra { display: none; }
+  }
+  @media (max-width: 600px) {
+    .hdr { gap: 12px; padding: 0 12px; }
+    .nav { display: none; }
+    .body { padding: 16px; }
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    --bg-1: var(--lf-dark-bg-1);
+    --bg-2: var(--lf-dark-bg-2);
+    --bg-3: var(--lf-dark-bg-3);
+    --fg-1: var(--lf-dark-fg-1);
+    --fg-2: var(--lf-dark-fg-2);
+    --fg-3: var(--lf-dark-fg-3);
+    --border-1: var(--lf-dark-border-1);
+    --border-2: var(--lf-dark-border-2);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<main class="pv-page">
+
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero-wrap">
+      <img class="hero-logo" src="/logos/laftel.png" alt="라프텔">
+      <h1>라프텔</h1>
+      <p class="hero-lede">애니메이션 덕후를 위한 스트리밍 서비스</p>
+      <div class="hero-row">
+        <div class="art"><div><span class="art-t">작품 이미지 자리</span><button type="button" class="btn-cta">보러가기</button></div></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-daily-desktop">
+        <p class="pv-label">요일별 신작, 데스크톱 (라이트 헤더 색, 칩 간격, 카드 글자 크기 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">요일별 신작, 데스크톱 (칩 간격, 카드 글자 크기 가정)</p></template>
+        <p class="catalog-dummy">작품 제목, UP 배지, 시청 진행도는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="pv-screen">
+            <div class="scr" role="img" aria-label="요일별 신작 화면 목업">
+              <div class="hdr">
+                <img class="hdr-logo" src="/logos/laftel.png" alt="">
+                <div class="nav">
+                  <span class="nav-link">태그검색</span>
+                  <span class="nav-link is-on">요일별 신작</span>
+                  <span class="nav-link">멤버십</span>
+                  <span class="nav-link is-extra">스토어</span>
+                  <span class="nav-link is-extra">이벤트</span>
+                  <span class="nav-link is-extra">루프<span class="badge-n">N</span></span>
+                </div>
+                <div class="hdr-end"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span></div>
+              </div>
+              <div class="body">
+                <h3 class="sec-h">요일별 신작</h3>
+                <div class="chips"><span class="chip is-on">월</span><span class="chip is-off">화</span><span class="chip is-off">수</span><span class="chip is-off">목</span><span class="chip is-off">금</span><span class="chip is-off">토</span><span class="chip is-off">일</span></div>
+                <div class="posters">
+                  <div class="poster"><div class="thumb"><div class="thumb-badges"><span class="badge-up">UP</span></div>썸네일 자리<span class="bar"><span class="bar-fill" style="width: 64%"></span></span></div><p class="poster-t">작품 제목 자리 1화</p></div>
+                  <div class="poster"><div class="thumb">썸네일 자리</div><p class="poster-t">두 줄까지 늘어나는 작품 제목 예시 텍스트 자리</p></div>
+                  <div class="poster"><div class="thumb"><div class="thumb-badges"><span class="badge-up">UP</span></div>썸네일 자리</div><p class="poster-t">작품 제목 자리 3화</p></div>
+                  <div class="poster"><div class="thumb">썸네일 자리<span class="bar"><span class="bar-fill" style="width: 22%"></span></span></div><p class="poster-t">작품 제목 자리 12화</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell" data-pv-cell="button-cta">
+        <p class="pv-label">button-cta (글자 크기 가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="bed">
+            <div class="state"><span class="state-l">기본</span><span class="btn-cta">보러가기</span></div>
+            <div class="state"><span class="state-l">hover, 흰색 70%</span><span class="btn-cta is-hover">보러가기</span></div>
+            <div class="state"><span class="state-l">직접 hover</span><button type="button" class="btn-cta">보러가기</button></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 45, 폭 114, radius 0.25em</span>
+            <span class="spec">면 white, 글자 fg-1, 두 테마 공통</span>
+            <span class="hint">버튼에 포인터를 올려 보세요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell" data-pv-cell="button-secondary">
+        <p class="pv-label">button-secondary (라이트 면과 테두리 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-secondary</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="btn-sec">더보기</button></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 29.8, 좌우 1em, 글자 1em 700</span>
+            <span class="spec">면 bg-1, 글자 fg-2, 테두리 1px border-2</span>
+            <template data-theme-variant="dark"><span class="spec">면 dark-bg-1, 글자 dark-fg-2, 테두리 1px dark-border-2</span></template>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell" data-pv-cell="button-point">
+        <p class="pv-label">보라 1차 버튼, 404 홈으로 이동 (글자 크기 가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="btn-pt">홈으로 이동</button></div>
+          </div>
+          <div class="specs">
+            <span class="spec">160 × 56, radius 4</span>
+            <span class="spec">면 point, 글자 white, 두 테마 공통</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="search-field">
+        <p class="pv-label">search-field (라이트 색 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">search-field</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">접힘, 40 원형 아이콘 버튼</span><span class="sf-icon" role="img" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span></div>
+            <div class="state"><span class="state-l">펼침</span><div class="sf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span class="sf-ph">제목(초성), 제작사, 감독으로 검색</span></div></div>
+            <div class="state"><span class="state-l">직접 입력</span><label class="sf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="text" placeholder="제목(초성), 제작사, 감독으로 검색" aria-label="검색 시연"></label></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 40, 폭 288, radius 4, 패딩 0 12 0 16</span>
+            <span class="spec">입력 14 / 21 / 600</span>
+            <span class="spec">테두리 border-1, placeholder fg-3</span>
+            <template data-theme-variant="dark"><span class="spec">테두리 dark-border-1, placeholder dark-fg-3</span></template>
+            <span class="hint">검색창을 눌러 입력해 보세요</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
