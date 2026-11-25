@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라프텔 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+/* pv-frame:start — PROTOTYPE. 모든 프리뷰가 글자 그대로 똑같이 갖는 틀.
+   짜임(배치, 간격, 크기)만 여기서 정하고 서체와 색은 항목이 :root 의 --pv-* 로 넣는다.
+   페이지 쪽 스타일은 .pv-* 선택자를 다시 정의하지 않는다. */
+.pv-page {
+  --pv-gutter: max(24px, calc((100% - 1200px) / 2));
+  display: block;
+  min-width: 0;
+  background: var(--pv-canvas);
+  color: var(--pv-ink);
+  font-family: var(--pv-font);
+}
+.pv-hero {
+  min-width: 0;
+}
+.pv-zone {
+  min-width: 0;
+  padding: 48px var(--pv-gutter);
+  border-top: 1px solid var(--pv-line);
+}
+.pv-zone-title {
+  margin: 0 0 24px;
+  font-family: var(--pv-font);
+  font-size: 22px;
+  font-weight: var(--pv-title-weight, 700);
+  line-height: 1.3;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink);
+}
+.pv-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.pv-cell {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--pv-line);
+  border-radius: var(--pv-radius, 0px);
+  background: var(--pv-surface);
+}
+.pv-cell--wide {
+  grid-column: 1 / -1;
+}
+.pv-label {
+  margin: 0 0 14px;
+  font-family: var(--pv-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink-muted);
+}
+.pv-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pv-stage--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.pv-screen {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 899px) {
+  .pv-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .pv-page {
+    --pv-gutter: 16px;
+  }
+  .pv-zone {
+    padding-block: 32px;
+  }
+}
+/* pv-frame:end */
+  :root {
+    --lf-point: oklch(0.626 0.211 285.3);
+    --lf-point-slight-1: oklch(0.954 0.024 293.6);
+    --lf-point-slight-2: oklch(0.886 0.06 291.4);
+    --lf-bg-1: oklch(1 0 0);
+    --lf-bg-2: oklch(0.976 0 0);
+    --lf-bg-3: oklch(0.949 0 0);
+    --lf-bg-4: oklch(0.913 0 0);
+    --lf-dark-bg-1: oklch(0.182 0 0);
+    --lf-dark-bg-2: oklch(0 0 0);
+    --lf-dark-bg-3: oklch(0.317 0 0);
+    --lf-dark-bg-4: oklch(0.431 0 0);
+    --lf-fg-1: oklch(0.182 0 0);
+    --lf-fg-2: oklch(0.431 0 0);
+    --lf-fg-3: oklch(0.633 0 0);
+    --lf-fg-4: oklch(0.858 0 0);
+    --lf-dark-fg-1: oklch(0.976 0 0);
+    --lf-dark-fg-2: oklch(0.913 0 0);
+    --lf-dark-fg-3: oklch(0.741 0 0);
+    --lf-dark-fg-4: oklch(0.5 0 0);
+    --lf-border-1: oklch(0.949 0 0);
+    --lf-border-2: oklch(0.913 0 0);
+    --lf-dark-border-1: oklch(0.317 0 0);
+    --lf-dark-border-2: oklch(0.431 0 0);
+    --lf-badge-red: oklch(0.631 0.254 28.8);
+    --lf-badge-red-weak: oklch(0.952 0.024 8.2);
+    --lf-white: oklch(1 0 0);
+    --lf-radius-xs: 3px;
+    --lf-radius-sm: 4px;
+    --lf-radius-md: 8px;
+    --lf-radius-lg: 16px;
+    --lf-radius-pill: 9999px;
+
+    --canvas: var(--lf-bg-1);
+    --deep: var(--lf-bg-2);
+    --raise: var(--lf-bg-3);
+    --ink: var(--lf-fg-1);
+    --ink-2: var(--lf-fg-2);
+    --ink-3: var(--lf-fg-3);
+    --line: var(--lf-border-1);
+    --line-2: var(--lf-border-2);
+    --point: var(--lf-point);
+    --on-point: var(--lf-white);
+
+    --background: var(--canvas);
+    --foreground: var(--ink);
+    --primary: var(--point);
+    --primary-foreground: var(--on-point);
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+    --pv-font: var(--font);
+    --pv-ink: var(--ink);
+    --pv-ink-muted: var(--ink-2);
+    --pv-canvas: var(--canvas);
+    --pv-surface: var(--canvas);
+    --pv-line: var(--line-2);
+    --pv-radius: var(--lf-radius-md);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 24px; }
+  svg { display: block; }
+
+  /* hero */
+  .hero-wrap { padding: 32px var(--pv-gutter) 40px; min-width: 0; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+  .hero-copy { min-width: 0; }
+  .hero-brand { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--point); }
+  .hero-brand img { width: 40px; height: 40px; display: block; }
+  .hero h1 { margin: 0 0 8px; font-size: 32px; line-height: 48px; font-weight: 700; }
+  .hero-sub { margin: 0; font-size: 18px; line-height: 27px; font-weight: 500; color: var(--ink-2); }
+  .hero-art { position: relative; min-width: 0; aspect-ratio: 16 / 9; border-radius: var(--lf-radius-sm); background: var(--lf-dark-bg-3); color: var(--lf-dark-fg-3); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; padding: 24px; overflow: hidden; }
+  .hero-art-t { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 18px; font-weight: 700; }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; border: 0; white-space: nowrap; font-family: var(--font); cursor: pointer; }
+  .btn-cta { position: relative; width: 114px; height: 45px; border-radius: var(--lf-radius-xs); background: var(--lf-white); color: var(--lf-fg-1); font-size: 14px; line-height: 21px; font-weight: 700; }
+  .btn-cta:hover, .btn-cta.is-hover { background: oklch(1 0 0 / 0.7); }
+  .btn-secondary { height: 29.8px; padding: 0 1em; border-radius: var(--lf-radius-xs); background: var(--canvas); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12px; line-height: 18px; font-weight: 700; }
+  .btn-primary { width: 160px; height: 56px; border-radius: var(--lf-radius-sm); background: var(--point); color: var(--on-point); font-size: 16px; line-height: 24px; font-weight: 700; }
+  .cta-stage { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; padding: 20px; border-radius: var(--lf-radius-sm); background: var(--lf-dark-bg-3); min-width: 0; }
+  .cta-stage .state-l { color: var(--lf-dark-fg-2); }
+
+  /* search field */
+  .sf-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: transparent; border: 0; flex: 0 0 auto; }
+  .sf-ic svg { width: 24px; height: 24px; }
+  .sf { display: flex; align-items: center; gap: 8px; width: 288px; max-width: 100%; height: 40px; padding: 0 12px 0 16px; border-radius: var(--lf-radius-sm); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+  .sf-t { flex: 1 1 0; min-width: 0; font-size: 14px; line-height: 21px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sf svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--ink); }
+  .sf-input { flex: 1 1 0; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent; font-family: var(--font); font-size: 14px; line-height: 21px; font-weight: 600; color: var(--ink); }
+  .sf-input::placeholder { color: var(--ink-3); }
+
+  /* state and spec labels inside a stage */
+  .states { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; min-width: 0; }
+  .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
+  .state.full { width: 100%; }
+  .state-l { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-2); }
+  .specs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .spec, .hint { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink-2); }
+
+  /* home screen mock */
+  .screen-home { min-width: 0; border-radius: var(--lf-radius-sm); overflow: hidden; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); }
+  .hdr { display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: var(--canvas); box-shadow: 0 1px 0 0 var(--line); min-width: 0; }
+  .hdr-logo { font-size: 18px; line-height: 27px; font-weight: 800; color: var(--ink); flex: 0 0 auto; }
+  .hdr-nav { display: flex; align-items: center; gap: 20px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .nav-link { position: relative; font-size: 14px; line-height: 21px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .nav-link.is-on { color: var(--point); }
+  .badge-new { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--point); color: var(--on-point); font-size: 10px; line-height: 15px; font-weight: 700; margin-left: 4px; vertical-align: 1px; }
+  .hdr-act { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .hdr-login { font-size: 14px; line-height: 21px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .home-body { padding: 24px; background: var(--deep); min-width: 0; }
+  .sec-h { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .chip { display: inline-flex; align-items: center; height: 35.7px; padding: 0 12px; border-radius: var(--lf-radius-pill); font-size: 14px; line-height: 21px; font-weight: 700; white-space: nowrap; }
+  .chip.is-on { background: var(--point); color: var(--on-point); }
+  .chip.is-off { background: var(--canvas); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .posters { display: grid; grid-template-columns: repeat(4, minmax(0, 222px)); gap: 16px; }
+  .poster { min-width: 0; color: var(--ink); }
+  .poster-thumb { position: relative; aspect-ratio: 222 / 124; border-radius: var(--lf-radius-xs); background: var(--raise); color: var(--ink-3); display: grid; place-items: center; font-size: 10px; line-height: 15px; font-weight: 700; overflow: hidden; }
+  .poster-badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+  .badge-up { display: inline-flex; align-items: center; height: 17px; padding: 0 4px; border-radius: var(--lf-radius-xs); background: var(--lf-badge-red); color: var(--lf-white); font-size: 10.4px; line-height: 15px; font-weight: 700; }
+  .progress { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 4.46px; border-radius: var(--lf-radius-lg); }
+  .progress-fill { display: block; width: 40%; height: 100%; border-radius: var(--lf-radius-lg); background: var(--point); }
+  .poster-t { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  @media (max-width: 900px) {
+    .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hdr-nav { display: none; }
+    .hdr { justify-content: space-between; }
+  }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: 24px; line-height: 36px; }
+    .home-body { padding: 16px; }
+    .hdr { padding: 0 16px; }
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    --canvas: var(--lf-dark-bg-1);
+    --deep: var(--lf-dark-bg-2);
+    --raise: var(--lf-dark-bg-3);
+    --ink: var(--lf-dark-fg-1);
+    --ink-2: var(--lf-dark-fg-2);
+    --ink-3: var(--lf-dark-fg-3);
+    --line: var(--lf-dark-border-1);
+    --line-2: var(--lf-dark-border-2);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<main class="pv-page">
+
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero-wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="hero-brand"><img src="/logos/laftel.png" alt="">라프텔</p>
+          <h1>덕후를 행복하게</h1>
+          <p class="hero-sub">애니메이션 덕후를 위한 스트리밍 서비스</p>
+        </div>
+        <div class="hero-art">
+          <span class="hero-art-t">[히어로 이미지 자리]</span>
+          <span class="btn btn-cta">보러가기</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home-desktop">
+        <p class="pv-label">홈, 데스크톱 (라이트 색, 칩 줄과 카드 배치, 진행 길이 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">홈, 데스크톱 (칩 줄과 카드 배치, 진행 길이 가정)</p></template>
+        <p class="catalog-dummy">칩 이름, 작품 제목, UP 배지, N 배지, 진행바는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="pv-screen">
+            <div class="screen-home" role="img" aria-label="홈 화면 목업">
+              <div class="hdr">
+                <span class="hdr-logo">LAFTEL</span>
+                <div class="hdr-nav">
+                  <span class="nav-link is-on">태그검색</span>
+                  <span class="nav-link">요일별 신작</span>
+                  <span class="nav-link">멤버십</span>
+                  <span class="nav-link">스토어</span>
+                  <span class="nav-link">이벤트</span>
+                  <span class="nav-link">루프<span class="badge-new">N</span></span>
+                </div>
+                <div class="hdr-act">
+                  <span class="sf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+                  <span class="hdr-login">로그인/가입</span>
+                </div>
+              </div>
+              <div class="home-body">
+                <h3 class="sec-h">지금 많이 보는 작품</h3>
+                <div class="chips"><span class="chip is-on">전체</span><span class="chip is-off">액션</span><span class="chip is-off">로맨스</span><span class="chip is-off">판타지</span></div>
+                <div class="posters">
+                  <div class="poster"><div class="poster-thumb"><div class="poster-badges"><span class="badge-up">UP</span></div>썸네일 자리<span class="progress"><span class="progress-fill"></span></span></div><p class="poster-t">작품 제목 자리</p></div>
+                  <div class="poster"><div class="poster-thumb">썸네일 자리</div><p class="poster-t">두 줄까지 늘어나는 작품 제목 예시 텍스트</p></div>
+                  <div class="poster"><div class="poster-thumb"><div class="poster-badges"><span class="badge-up">UP</span></div>썸네일 자리</div><p class="poster-t">작품 제목 자리</p></div>
+                  <div class="poster"><div class="poster-thumb">썸네일 자리<span class="progress"><span class="progress-fill"></span></span></div><p class="poster-t">작품 제목 자리</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell" data-pv-cell="button-cta">
+        <p class="pv-label">button-cta, 히어로 이미지 위 (글자 크기 가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="cta-stage">
+            <div class="state"><span class="state-l">기본</span><span class="btn btn-cta">보러가기</span></div>
+            <div class="state"><span class="state-l">hover, 흰색 70%</span><span class="btn btn-cta is-hover">보러가기</span></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 45, 폭 114, radius 3</span>
+            <span class="spec">면 white, 글자 fg-1</span>
+            <span class="hint">버튼에 마우스를 올려 보세요</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-secondary">
+        <p class="pv-label">button-secondary (라이트 면과 테두리, 글자 크기 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-secondary (글자 크기 가정)</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><span class="btn btn-secondary">전체보기</span></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 29.8, radius 3, 좌우 1em, 700</span>
+            <span class="spec">면 bg-1, 글자 fg-2, 테두리 border-2</span>
+            <template data-theme-variant="dark"><span class="spec">면 dark-bg-1, 글자 dark-fg-2, 테두리 dark-border-2</span></template>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-primary">
+        <p class="pv-label">button-primary, 보라 채움 (글자 크기 가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><span class="btn btn-primary">홈으로 이동</span></div>
+          </div>
+          <div class="specs">
+            <span class="spec">160 × 56, radius 4</span>
+            <span class="spec">면 point, 글자 white</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="search-field">
+        <p class="pv-label">search-field (라이트 면과 테두리, 돋보기 아이콘 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">search-field (돋보기 아이콘 가정)</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-l">접힘, 40 원형 아이콘 버튼</span><span class="sf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span></div>
+            <div class="state"><span class="state-l">펼침</span><div class="sf"><span class="sf-t">제목(초성), 제작사, 감독으로 검색</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
+            <div class="state"><span class="state-l">직접 입력</span><label class="sf"><input class="sf-input" type="text" placeholder="제목(초성), 제작사, 감독으로 검색" aria-label="검색 시연"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></label></div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 40, 폭 288, radius 4, 패딩 0 12 0 16</span>
+            <span class="spec">입력 14 / 21 / 600, placeholder fg-3, 테두리 border-1</span>
+            <template data-theme-variant="dark"><span class="spec">입력 14 / 21 / 600, placeholder dark-fg-3, 테두리 dark-border-1</span></template>
+            <span class="hint">검색창을 눌러 입력해 보세요</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

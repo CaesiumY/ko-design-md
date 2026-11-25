@@ -1,0 +1,10 @@
+  [data-theme="dark"] {
+    --canvas: var(--lf-dark-bg-1);
+    --deep: var(--lf-dark-bg-2);
+    --raise: var(--lf-dark-bg-3);
+    --ink: var(--lf-dark-fg-1);
+    --ink-2: var(--lf-dark-fg-2);
+    --ink-3: var(--lf-dark-fg-3);
+    --line: var(--lf-dark-border-1);
+    --line-2: var(--lf-dark-border-2);
+  }
