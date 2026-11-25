@@ -5,10 +5,11 @@
 export const ZONES = [
   { id: "screens", title: "화면" },
   { id: "buttons", title: "버튼" },
-  { id: "inputs", title: "입력" },
   { id: "selection", title: "선택" },
+  { id: "inputs", title: "입력" },
   { id: "navigation", title: "내비게이션" },
   { id: "content", title: "콘텐츠" },
+  { id: "tables", title: "표" },
   { id: "feedback", title: "피드백" },
   { id: "brand", title: "브랜드 고유" },
 ] as const

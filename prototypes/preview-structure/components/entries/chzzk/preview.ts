@@ -328,28 +328,6 @@ export default definePreview({
 `,
       }),
       cell({
-        name: "badge",
-        label: "badge",
-        dummy: "시청자 수와 재생시간은 레이아웃 시연용 더미 데이터입니다.",
-        stack: true,
-        stage: `
-<div class="states">
-  <div class="state"><span class="state-l">LIVE</span><span class="badge b-live">LIVE</span></div>
-  <div class="state"><span class="state-l">시청자 수</span><span class="badge b-view">1.2천명</span></div>
-  <div class="state"><span class="state-l">재생시간</span><span class="badge b-view">1:42:07</span></div>
-  <div class="state"><span class="state-l">다시보기</span><span class="badge b-replay">다시보기</span></div>
-  <div class="state"><span class="state-l">드롭스, 면 (가정)</span><span class="badge b-drops">드롭스</span></div>
-</div>
-<div class="specs">
-  <span class="spec">높이 20, radius 4, 12 / 20 / 700</span>
-  <span class="spec">다시보기 Nemony 11</span>
-  <span class="spec">시청자 수 면 검정 80%</span>
-  <span class="spec">드롭스 글자 brand-text-weak</span>
-  <template data-theme-variant="dark"><span class="spec">드롭스 글자 brand-neon</span></template>
-</div>
-`,
-      }),
-      cell({
         name: "side-card-category-card",
         label: "가로형 추천 카드, 카테고리 카드 (치수 가정)",
         dummy:
@@ -391,6 +369,30 @@ export default definePreview({
 <div class="specs">
   <span class="spec">채널명 28 / 36 / 700 (가정)</span>
   <span class="spec">티어 면 subscribe-tier-1, subscribe-tier-2</span>
+</div>
+`,
+      }),
+    ]),
+    zone("tables", [
+      cell({
+        name: "badge",
+        label: "badge",
+        dummy: "시청자 수와 재생시간은 레이아웃 시연용 더미 데이터입니다.",
+        stack: true,
+        stage: `
+<div class="states">
+  <div class="state"><span class="state-l">LIVE</span><span class="badge b-live">LIVE</span></div>
+  <div class="state"><span class="state-l">시청자 수</span><span class="badge b-view">1.2천명</span></div>
+  <div class="state"><span class="state-l">재생시간</span><span class="badge b-view">1:42:07</span></div>
+  <div class="state"><span class="state-l">다시보기</span><span class="badge b-replay">다시보기</span></div>
+  <div class="state"><span class="state-l">드롭스, 면 (가정)</span><span class="badge b-drops">드롭스</span></div>
+</div>
+<div class="specs">
+  <span class="spec">높이 20, radius 4, 12 / 20 / 700</span>
+  <span class="spec">다시보기 Nemony 11</span>
+  <span class="spec">시청자 수 면 검정 80%</span>
+  <span class="spec">드롭스 글자 brand-text-weak</span>
+  <template data-theme-variant="dark"><span class="spec">드롭스 글자 brand-neon</span></template>
 </div>
 `,
       }),
