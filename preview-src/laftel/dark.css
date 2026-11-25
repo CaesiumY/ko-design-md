@@ -1,0 +1,10 @@
+  [data-theme="dark"] {
+    --bg-1: var(--lf-dark-bg-1);
+    --bg-2: var(--lf-dark-bg-2);
+    --bg-3: var(--lf-dark-bg-3);
+    --fg-1: var(--lf-dark-fg-1);
+    --fg-2: var(--lf-dark-fg-2);
+    --fg-3: var(--lf-dark-fg-3);
+    --border-1: var(--lf-dark-border-1);
+    --border-2: var(--lf-dark-border-2);
+  }
