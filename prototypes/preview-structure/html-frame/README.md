@@ -65,12 +65,13 @@
 | --- | --- | --- | --- |
 | 1 | `screens` | 화면 | 예 |
 | 2 | `buttons` | 버튼 | md 가 규정했으면 |
-| 3 | `inputs` | 입력 | md 가 규정했으면 |
-| 4 | `selection` | 선택 | md 가 규정했으면 |
+| 3 | `selection` | 선택 | md 가 규정했으면 |
+| 4 | `inputs` | 입력 | md 가 규정했으면 |
 | 5 | `navigation` | 내비게이션 | md 가 규정했으면 |
 | 6 | `content` | 콘텐츠 | md 가 규정했으면 |
-| 7 | `feedback` | 피드백 | md 가 규정했으면 |
-| 8 | `brand` | 브랜드 고유 | 있으면 |
+| 7 | `tables` | 표 | md 가 규정했으면 |
+| 8 | `feedback` | 피드백 | md 가 규정했으면 |
+| 9 | `brand` | 브랜드 고유 | 있으면 |
 
 히어로는 구역 제목이 없고 `h1` 이 제목이다. 어떤 컴포넌트가 어느 구역에 드는지는 `STANDARD.md` 1절의 「담는 것」을 따른다.
 
@@ -191,8 +192,8 @@ pnpm validate:previews --slug toss                                              
 메시지는 한 줄에 하나, `파일:줄  [코드] 무엇이 틀렸나` 다음 줄에 `고치는 법:` 이다. **줄 번호는 서빙되는 파일의 줄 번호이고, 그 파일이 원본이다.** 검증기나 리뷰가 서빙되는 HTML 의 줄을 가리키면 같은 파일의 같은 줄을 고치면 된다.
 
 ```
-public/preview/toss/preview.html:1835  [zone-order] 구역 "inputs" 가 구역 "selection" 뒤에 있다
-    고치는 법: "inputs" 구역(<section> 통째)을 "selection" 구역 앞으로 옮긴다. 순서는 screens, buttons, inputs, selection, navigation, content, feedback, brand
+public/preview/toss/preview.html:1835  [zone-order] 구역 "selection" 가 구역 "inputs" 뒤에 있다
+    고치는 법: "selection" 구역(<section> 통째)을 "inputs" 구역 앞으로 옮긴다. 순서는 screens, buttons, selection, inputs, navigation, content, tables, feedback, brand
 ```
 
 | 코드 | 잡는 것 |

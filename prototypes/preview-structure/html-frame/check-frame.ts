@@ -45,10 +45,11 @@ const TOKENS_HREF = "/preview/_runtime/tokens.css"
 export const ZONES: ReadonlyArray<readonly [id: string, title: string]> = [
   ["screens", "화면"],
   ["buttons", "버튼"],
-  ["inputs", "입력"],
   ["selection", "선택"],
+  ["inputs", "입력"],
   ["navigation", "내비게이션"],
   ["content", "콘텐츠"],
+  ["tables", "표"],
   ["feedback", "피드백"],
   ["brand", "브랜드 고유"],
 ]

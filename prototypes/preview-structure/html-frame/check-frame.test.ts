@@ -110,11 +110,27 @@ describe("checkFrame", () => {
   })
 
   it("catches an unknown zone and names the known ones", () => {
-    const html = page([SCREENS, zone("tables", "표", [cell("table")])])
+    const html = page([SCREENS, zone("charts", "차트", [cell("chart")])])
     const problems = checkFrame(html)
     expect(problems.map((p) => p.code)).toEqual(["zone-unknown"])
-    expect(problems[0].line).toBe(lineOf(html, 'data-pv-zone="tables"'))
+    expect(problems[0].line).toBe(lineOf(html, 'data-pv-zone="charts"'))
     expect(problems[0].fix).toContain("selection")
+  })
+
+  it("keeps selection before inputs and tables between content and feedback", () => {
+    const SELECTION = zone("selection", "선택", [cell("switch")])
+    const CONTENT = zone("content", "콘텐츠", [cell("card")])
+    const TABLES = zone("tables", "표", [cell("table")])
+    const FEEDBACK = zone("feedback", "피드백", [cell("toast")])
+    expect(
+      checkFrame(page([SCREENS, SELECTION, INPUTS, CONTENT, TABLES, FEEDBACK]))
+    ).toEqual([])
+    const late = page([SCREENS, INPUTS, SELECTION])
+    const problems = checkFrame(late)
+    expect(problems.map((p) => p.code)).toEqual(["zone-order"])
+    expect(problems[0].line).toBe(lineOf(late, 'data-pv-zone="selection"'))
+    const tablesLate = page([SCREENS, CONTENT, FEEDBACK, TABLES])
+    expect(checkFrame(tablesLate).map((p) => p.code)).toEqual(["zone-order"])
   })
 
   it("catches a cell without a label, on the cell's line", () => {
