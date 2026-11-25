@@ -176,15 +176,15 @@ describe("the promise check", () => {
     src.zones = [
       ...src.zones,
       {
-        zone: "tables",
-        path: "preview-src/demo/zones/tables.html",
-        text: SELECTION.replace(/switch/g, "table-row"),
+        zone: "charts",
+        path: "preview-src/demo/zones/charts.html",
+        text: SELECTION.replace(/switch/g, "chart-bar"),
       },
     ]
     const findings = checkPreview(src)
     expect(findings).toHaveLength(1)
-    expect(findings[0].file).toBe("preview-src/demo/zones/tables.html")
-    expect(findings[0].message).toContain("tables")
+    expect(findings[0].file).toBe("preview-src/demo/zones/charts.html")
+    expect(findings[0].message).toContain("charts")
     expect(findings[0].message).toContain("zones.ts")
   })
 
@@ -265,11 +265,11 @@ describe("the promise check on a served file", () => {
     const out = html(GOOD())
       .replace(
         'data-pv-zone="selection" aria-labelledby="pv-selection"',
-        'data-pv-zone="tables" aria-labelledby="pv-tables"'
+        'data-pv-zone="charts" aria-labelledby="pv-charts"'
       )
       .replace(">버튼</h2>", ">Buttons</h2>")
     const msgs = checkServed(out, "x.html").map((f) => f.message)
-    expect(msgs.some((m) => m.includes("tables"))).toBe(true)
+    expect(msgs.some((m) => m.includes("charts"))).toBe(true)
     expect(msgs.some((m) => m.includes("버튼"))).toBe(true)
   })
 
