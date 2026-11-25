@@ -46,11 +46,11 @@ preview-src/{slug}/
 
 | 원본에 쓰는 것 | 서빙 파일에 나오는 것 |
 | --- | --- |
-| `<pv-cell name="x">` (줄 머리) | `<div class="pv-cell" data-pv-cell="x">` 와 그 안의 `<div class="pv-stage">` |
+| `<pv-cell name="x">` (줄 머리) | `<div class="pv-cell" data-pv-cell="x" role="group" aria-labelledby="pv-label-x">` 와 그 안의 `<div class="pv-stage">` |
 | `wide` | `pv-cell--wide` |
 | `stack` | `pv-stage--stack` |
-| `  <pv-label>…</pv-label>` (칸의 첫 줄, 한 줄) | `<p class="pv-label">…</p>` |
-| `  <template data-theme-variant="dark"><pv-label>…</pv-label></template>` (있으면 둘째 줄) | `<template …><p class="pv-label">…</p></template>` |
+| `  <pv-label>…</pv-label>` (칸의 첫 줄, 한 줄) | `<p class="pv-label" id="pv-label-x">…</p>` |
+| `  <template data-theme-variant="dark"><pv-label>…</pv-label></template>` (있으면 둘째 줄) | `<template …><p class="pv-label" id="pv-label-x">…</p></template>` |
 | `  <p class="catalog-dummy">…</p>` (있으면 이름표들 다음 줄) | 그대로 |
 | 그 밖의 줄(두 칸 이상 들여 쓴 시연) | 시연 자리 `.pv-stage` 안. 여덟 칸 더 들여 쓴다 |
 | `<pv-screen>` / `</pv-screen>` (줄에 홀로) | `<div class="pv-screen">` / `</div>` |

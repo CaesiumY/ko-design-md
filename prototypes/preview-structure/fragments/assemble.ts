@@ -394,17 +394,22 @@ export function assemble(src: PreviewSource): {
       }
       const c = item.cell
       const f = file.path
+      const labelId = `pv-label-${c.name}`
       from(
         f,
         c.open,
-        `      <div class="pv-cell${c.wide ? " pv-cell--wide" : ""}" data-pv-cell="${c.name}">`
+        `      <div class="pv-cell${c.wide ? " pv-cell--wide" : ""}" data-pv-cell="${c.name}" role="group" aria-labelledby="${labelId}">`
       )
-      from(f, c.label!.line, `        <p class="pv-label">${c.label!.text}</p>`)
+      from(
+        f,
+        c.label!.line,
+        `        <p class="pv-label" id="${labelId}">${c.label!.text}</p>`
+      )
       if (c.dark)
         from(
           f,
           c.dark.line,
-          `        <template data-theme-variant="dark"><p class="pv-label">${c.dark.text}</p></template>`
+          `        <template data-theme-variant="dark"><p class="pv-label" id="${labelId}">${c.dark.text}</p></template>`
         )
       if (c.dummy)
         from(

@@ -179,11 +179,25 @@ export function checkServed(
           `칸 이름 \`${name}\` 이 ${prev}줄에도 있다. 칸 이름은 파일 안에서 하나뿐이다.`
         )
       else seenCells.set(name, cl)
+      const labelId = `pv-label-${name}`
+      const byAssembler = `칸과 이름표의 마크업은 조립기(prototypes/preview-structure/fragments/assemble.ts 의 칸 반복문)가 쓴다.`
+      if (attr(cell, "role") !== "group")
+        at(cl, `칸 \`${name}\` 에 role="group" 이 없다. ${byAssembler}`)
+      if (attr(cell, "aria-labelledby") !== labelId)
+        at(
+          cl,
+          `칸 \`${name}\` 의 aria-labelledby 가 "${labelId}" 가 아니다(지금: ${attr(cell, "aria-labelledby") === undefined ? "없음" : `"${attr(cell, "aria-labelledby")}"`}). ${byAssembler}`
+        )
       const ch = kids(cell)
       let i = 0
       if (ch[i]?.tagName === "p" && hasClass(ch[i], "pv-label")) {
         if (text(ch[i]).trim() === "")
           at(lineOf(ch[i]), `칸 \`${name}\` 의 이름표가 비어 있다.`)
+        if (attr(ch[i], "id") !== labelId)
+          at(
+            lineOf(ch[i]),
+            `칸 \`${name}\` 의 이름표 id 가 "${labelId}" 가 아니다. ${byAssembler}`
+          )
         i++
       } else {
         at(
@@ -194,8 +208,19 @@ export function checkServed(
       if (
         ch[i]?.tagName === "template" &&
         attr(ch[i], "data-theme-variant") === "dark"
-      )
+      ) {
+        // The dark label replaces the light one in dark; it must carry the same id.
+        const content = (ch[i] as DefaultTreeAdapterMap["template"]).content
+        const darkLabel = kids(content).find(
+          (e) => e.tagName === "p" && hasClass(e, "pv-label")
+        )
+        if (darkLabel && attr(darkLabel, "id") !== labelId)
+          at(
+            lineOf(ch[i]),
+            `칸 \`${name}\` 의 다크 이름표 id 가 "${labelId}" 가 아니다. 다크에서 바꿔 끼면 aria-labelledby 가 가리킬 곳이 사라진다. ${byAssembler}`
+          )
         i++
+      }
       if (ch[i]?.tagName === "p" && hasClass(ch[i], "catalog-dummy")) i++
       if (!ch[i] || !hasClass(ch[i], "pv-stage")) {
         at(

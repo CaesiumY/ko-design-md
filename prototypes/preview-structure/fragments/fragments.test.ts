@@ -87,17 +87,17 @@ describe("assembling fragments with the common skeleton", () => {
       '  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">\n' +
         '    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>\n' +
         '    <div class="pv-cells">\n' +
-        '      <div class="pv-cell" data-pv-cell="button-primary">\n' +
-        '        <p class="pv-label">button-primary, 48</p>\n' +
-        '        <template data-theme-variant="dark"><p class="pv-label">button-primary, 48 다크</p></template>\n' +
+        '      <div class="pv-cell" data-pv-cell="button-primary" role="group" aria-labelledby="pv-label-button-primary">\n' +
+        '        <p class="pv-label" id="pv-label-button-primary">button-primary, 48</p>\n' +
+        '        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-button-primary">button-primary, 48 다크</p></template>\n' +
         '        <div class="pv-stage">\n' +
         '          <button class="btn" type="button">확인</button>\n' +
         "        </div>\n" +
         "      </div>\n"
     )
     expect(out).toContain(
-      '      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home">\n' +
-        '        <p class="pv-label">홈, 모바일</p>\n' +
+      '      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home" role="group" aria-labelledby="pv-label-screen-home">\n' +
+        '        <p class="pv-label" id="pv-label-screen-home">홈, 모바일</p>\n' +
         '        <p class="catalog-dummy">이름은 더미 데이터입니다.</p>\n' +
         '        <div class="pv-stage pv-stage--stack">\n' +
         '          <div class="pv-screen">\n' +
@@ -273,9 +273,52 @@ describe("the promise check on a served file", () => {
     expect(msgs.some((m) => m.includes("버튼"))).toBe(true)
   })
 
+  it("catches a cell that lost its role or aria-labelledby, and a label without its id", () => {
+    const out = html(GOOD())
+    const noLabelledby = out.replace(
+      ' aria-labelledby="pv-label-button-ghost"',
+      ""
+    )
+    const [a, ...moreA] = checkServed(noLabelledby, "x.html")
+    expect(moreA).toEqual([])
+    expect(a.message).toContain("aria-labelledby")
+    expect(a.message).toContain("pv-label-button-ghost")
+    expect(a.message).toContain("pnpm previews:build")
+    expect(noLabelledby.split("\n")[a.line - 1]).toContain(
+      'data-pv-cell="button-ghost"'
+    )
+    const noRole = checkServed(
+      out.replace(
+        'data-pv-cell="button-ghost" role="group"',
+        'data-pv-cell="button-ghost"'
+      ),
+      "x.html"
+    )
+    expect(noRole).toHaveLength(1)
+    expect(noRole[0].message).toContain('role="group"')
+    const noId = checkServed(
+      out.replace(
+        '<p class="pv-label" id="pv-label-button-ghost">',
+        '<p class="pv-label">'
+      ),
+      "x.html"
+    )
+    expect(noId).toHaveLength(1)
+    expect(noId[0].message).toContain("이름표 id")
+    const noDarkId = checkServed(
+      out.replace(
+        '<template data-theme-variant="dark"><p class="pv-label" id="pv-label-button-primary">',
+        '<template data-theme-variant="dark"><p class="pv-label">'
+      ),
+      "x.html"
+    )
+    expect(noDarkId).toHaveLength(1)
+    expect(noDarkId[0].message).toContain("다크 이름표 id")
+  })
+
   it("catches a cell with no label and points at that cell's line", () => {
     const out = html(GOOD()).replace(
-      '        <p class="pv-label">button-ghost</p>\n',
+      '        <p class="pv-label" id="pv-label-button-ghost">button-ghost</p>\n',
       ""
     )
     const findings = checkServed(out, "x.html")
