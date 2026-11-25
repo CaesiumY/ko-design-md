@@ -65,7 +65,7 @@ export default definePreview({
       </div>
       <p class="balance num-tab">1,284,520<span class="unit">원</span></p>
       <div class="home-quick-btns">
-        <button class="qb">채우기</button>
+        <button class="qb" type="button">채우기</button>
         <button class="qb primary">보내기</button>
       </div>
     </div>
@@ -255,7 +255,7 @@ export default definePreview({
     zone("buttons", [
       cell({
         name: "button-size",
-        label: "SIZE · XL 56 / L 48 / M 40 / S 32",
+        label: "SIZE · XL 56 / L 48 / M 40 / S 32 (가정)",
         stack: true,
         stage: `
 <div class="btn-group">
