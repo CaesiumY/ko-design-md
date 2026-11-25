@@ -99,8 +99,8 @@
 가장 짧은 칸:
 
 ```html
-      <div class="pv-cell" data-pv-cell="{kebab-case 이름}">
-        <p class="pv-label">{md 의 컴포넌트 이름}</p>
+      <div class="pv-cell" data-pv-cell="{kebab-case 이름}" role="group" aria-labelledby="pv-label-{kebab-case 이름}">
+        <p class="pv-label" id="pv-label-{kebab-case 이름}">{md 의 컴포넌트 이름}</p>
         <div class="pv-stage"><!-- 시연 --></div>
       </div>
 ```
@@ -108,9 +108,9 @@
 모든 자식을 갖춘 칸:
 
 ```html
-      <div class="pv-cell pv-cell--wide" data-pv-cell="{kebab-case 이름}">
-        <p class="pv-label">{이름}, {스펙} (라이트 색 가정)</p>
-        <template data-theme-variant="dark"><p class="pv-label">{이름}, {스펙}</p></template>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="{kebab-case 이름}" role="group" aria-labelledby="pv-label-{kebab-case 이름}">
+        <p class="pv-label" id="pv-label-{kebab-case 이름}">{이름}, {스펙} (라이트 색 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label" id="pv-label-{kebab-case 이름}">{이름}, {스펙}</p></template>
         <p class="catalog-dummy">{무엇}은 레이아웃 시연용 더미 데이터입니다.</p>
         <div class="pv-stage pv-stage--stack">
           <!-- 시연. 상태나 변형을 밝히는 이름표는 브랜드 class 로 이 안에 둔다 -->
@@ -119,6 +119,7 @@
 ```
 
 - `data-pv-cell` 은 소문자, 숫자, 하이픈으로 쓰고 파일 안에서 겹치지 않는다.
+- 칸은 이름표를 이름으로 가진 묶음이다. 칸에 `role="group"` 과 `aria-labelledby="pv-label-{칸 이름}"` 을, 이름표에 `id="pv-label-{칸 이름}"` 을 단다. 다크 template 안의 이름표에도 같은 `id` 를 단다(다크에서 이름표를 통째로 바꿔 끼기 때문이다).
 - 넓게 써야 하는 칸은 `pv-cell--wide`, 세로로 쌓는 시연은 `pv-stage--stack` 을 더한다. 틀의 class 는 `frame.css` 에 있는 것만 쓴다.
 - 화면 구역의 칸은 시연 자리 안에 `<div class="pv-screen">` 하나를 두고 그 안에 화면을 그린다. `.pv-screen` 안에는 `pv-` class 를 쓰지 않는다.
 
@@ -216,6 +217,7 @@ public/preview/toss/preview.html:1835  [zone-order] 구역 "inputs" 가 구역 "
 | `cell-shape` | `.pv-cells` 안의 칸 아닌 요소, 칸의 자식 순서(이름표, 다크 이름표 template, `catalog-dummy`, 시연 자리) 틀림, 다크 template 이 이름표 하나를 싣지 않음 |
 | `cell-label` | 칸의 첫 자식이 `p.pv-label` 이 아니거나 이름표가 비었음 |
 | `cell-name` | `data-pv-cell` 이 kebab-case 가 아니거나 파일 안에서 겹침 |
+| `cell-group` | 칸에 `role="group"` 이 없음, 칸의 `aria-labelledby` 가 `pv-label-{칸 이름}` 이 아님, 이름표나 다크 이름표에 그 `id` 가 없음 |
 | `screen-frame` | `.pv-screen` 이 screens 구역 밖에 있거나, 그 안에 `pv-` class, `data-pv-zone`, `data-pv-cell` 이 있음 |
 
 약속 검사가 보지 **않는** 것

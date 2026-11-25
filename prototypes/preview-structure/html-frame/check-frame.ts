@@ -19,6 +19,9 @@
 //     order, each titled as ZONES says, `screens` present;
 //   - every cell has a unique kebab-case name and its children in order:
 //     label, (dark label template), (catalog-dummy), stage;
+//   - every cell is a group named by its label: role="group" and
+//     aria-labelledby="pv-label-{name}", and the label (and its dark swap)
+//     carries id="pv-label-{name}";
 //   - .pv-screen sits only in the screens zone and holds no frame markup;
 //   - no inline <script>.
 //
@@ -387,6 +390,32 @@ export function checkFrame(html: string): Array<Problem> {
         `칸 "${name}" 에 이름표가 없다${label?.matches("p.pv-label") ? "(이름표가 비었다)" : ""}`,
         `칸의 첫 자식으로 <p class="pv-label">컴포넌트 이름</p> 을 둔다. 이름표가 없던 칸은 md 의 컴포넌트 이름만 단다`
       )
+    // 칸은 이름표를 이름으로 가진 묶음이다: role="group" 과
+    // aria-labelledby="pv-label-{칸 이름}", 이름표(와 다크 이름표)에 그 id.
+    const labelId = `pv-label-${name}`
+    if (cell.getAttribute("role") !== "group")
+      add(
+        line,
+        "cell-group",
+        `칸 "${name}" 에 role="group" 이 없다`,
+        `이 줄의 <div class="pv-cell" …> 에 role="group" 을 단다`
+      )
+    if (cell.getAttribute("aria-labelledby") !== labelId)
+      add(
+        line,
+        "cell-group",
+        cell.hasAttribute("aria-labelledby")
+          ? `칸 "${name}" 의 aria-labelledby 가 "${cell.getAttribute("aria-labelledby")}" 다("${labelId}" 여야 한다)`
+          : `칸 "${name}" 에 aria-labelledby 가 없다`,
+        `이 줄의 <div class="pv-cell" …> 에 aria-labelledby="${labelId}" 를 단다`
+      )
+    if (i === 1 && label?.getAttribute("id") !== labelId)
+      add(
+        lineOf(label!),
+        "cell-group",
+        `칸 "${name}" 의 이름표에 id="${labelId}" 가 없다`,
+        `이 줄의 <p class="pv-label"> 에 id="${labelId}" 를 단다`
+      )
     if (parts.at(i)?.matches('template[data-theme-variant="dark"]')) {
       const swap = (parts[i] as HTMLTemplateElement).content.children
       if (swap.length !== 1 || !swap[0].matches("p.pv-label"))
@@ -395,6 +424,13 @@ export function checkFrame(html: string): Array<Problem> {
           "cell-shape",
           `칸 "${name}" 의 다크 template 이 이름표 하나를 싣지 않는다`,
           '이름표 바로 뒤의 template 안에는 <p class="pv-label">다크 글</p> 하나만 둔다'
+        )
+      else if (swap[0].getAttribute("id") !== labelId)
+        add(
+          lineOf(parts[i]),
+          "cell-group",
+          `칸 "${name}" 의 다크 이름표에 id="${labelId}" 가 없다(다크에서 이름표를 바꿔 끼면 칸의 이름이 사라진다)`,
+          `이 줄의 template 안 <p class="pv-label"> 에 id="${labelId}" 를 단다`
         )
       i++
     }

@@ -7,8 +7,12 @@ import { checkFrame } from "./check-frame"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
 
-const cell = (name: string, label = `<p class="pv-label">${name}</p>`) =>
-  `      <div class="pv-cell" data-pv-cell="${name}">
+const cell = (
+  name: string,
+  label = `<p class="pv-label" id="pv-label-${name}">${name}</p>`,
+  attrs = ` role="group" aria-labelledby="pv-label-${name}"`
+) =>
+  `      <div class="pv-cell" data-pv-cell="${name}"${attrs}>
         ${label}
         <div class="pv-stage"><button type="button">x</button></div>
       </div>`
@@ -22,8 +26,8 @@ ${cells.join("\n")}
   </section>`
 
 const SCREENS = zone("screens", "화면", [
-  `      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home">
-        <p class="pv-label">홈</p>
+  `      <div class="pv-cell pv-cell--wide" data-pv-cell="screen-home" role="group" aria-labelledby="pv-label-screen-home">
+        <p class="pv-label" id="pv-label-screen-home">홈</p>
         <div class="pv-stage"><div class="pv-screen"><p>홈 화면</p></div></div>
       </div>`,
 ])
@@ -132,7 +136,9 @@ describe("checkFrame", () => {
   it("catches an empty label and a label that is not the first child", () => {
     const empty = page([
       SCREENS,
-      zone("buttons", "버튼", [cell("a", '<p class="pv-label">  </p>')]),
+      zone("buttons", "버튼", [
+        cell("a", '<p class="pv-label" id="pv-label-a">  </p>'),
+      ]),
     ])
     expect(checkFrame(empty).map((p) => p.code)).toEqual(["cell-label"])
     const late = page([
@@ -201,11 +207,71 @@ describe("checkFrame", () => {
     ])
   })
 
+  it("catches a cell without aria-labelledby, on the cell's line, naming the id", () => {
+    const html = page([
+      SCREENS,
+      zone("buttons", "버튼", [
+        cell("button-primary"),
+        cell("button-ghost", undefined, ' role="group"'),
+      ]),
+    ])
+    const problems = checkFrame(html)
+    expect(problems.map((p) => p.code)).toEqual(["cell-group"])
+    expect(problems[0].line).toBe(lineOf(html, 'data-pv-cell="button-ghost"'))
+    expect(problems[0].message).toContain("button-ghost")
+    expect(problems[0].fix).toContain('aria-labelledby="pv-label-button-ghost"')
+  })
+
+  it("catches a cell without role=group and a wrong aria-labelledby", () => {
+    const noRole = page([
+      SCREENS,
+      zone("buttons", "버튼", [
+        cell("a", undefined, ' aria-labelledby="pv-label-a"'),
+      ]),
+    ])
+    const problems = checkFrame(noRole)
+    expect(problems.map((p) => p.code)).toEqual(["cell-group"])
+    expect(problems[0].fix).toContain('role="group"')
+    const wrong = page([
+      SCREENS,
+      zone("buttons", "버튼", [
+        cell("a", undefined, ' role="group" aria-labelledby="pv-label-b"'),
+      ]),
+    ])
+    expect(checkFrame(wrong).map((p) => p.code)).toEqual(["cell-group"])
+  })
+
+  it("catches a label without its id, on the label's line", () => {
+    const html = page([
+      SCREENS,
+      zone("buttons", "버튼", [cell("a", '<p class="pv-label">a</p>')]),
+    ])
+    const problems = checkFrame(html)
+    expect(problems.map((p) => p.code)).toEqual(["cell-group"])
+    expect(problems[0].line).toBe(lineOf(html, '<p class="pv-label">a</p>'))
+    expect(problems[0].fix).toContain('id="pv-label-a"')
+  })
+
+  it("catches a dark label swap without the id", () => {
+    const html = page([
+      SCREENS,
+      zone("buttons", "버튼", [
+        cell(
+          "a",
+          '<p class="pv-label" id="pv-label-a">a</p>\n        <template data-theme-variant="dark"><p class="pv-label">a 다크</p></template>'
+        ),
+      ]),
+    ])
+    const problems = checkFrame(html)
+    expect(problems.map((p) => p.code)).toEqual(["cell-group"])
+    expect(problems[0].line).toBe(lineOf(html, "<template"))
+  })
+
   it("catches an unknown pv- class and a zone inside a screen", () => {
     const html = page([
       zone("screens", "화면", [
-        `      <div class="pv-cell" data-pv-cell="s">
-        <p class="pv-label">s</p>
+        `      <div class="pv-cell" data-pv-cell="s" role="group" aria-labelledby="pv-label-s">
+        <p class="pv-label" id="pv-label-s">s</p>
         <div class="pv-stage"><div class="pv-screen"><div class="pv-card">x</div></div></div>
       </div>`,
       ]),
