@@ -248,14 +248,35 @@ export function collectContrast(): Collected {
     return Number.isFinite(raw) ? raw : 1
   }
 
+  // The four sides of a border, top first and clockwise, as computed style
+  // names them.
+  const BORDER_SIDES = ["top", "right", "bottom", "left"] as const
+
+  // Whether a box paints a side of its border on screen: wider than 0, a
+  // style other than `none` or `hidden`, a colour that is not transparent,
+  // and it is visible.
+  const paintsBorder = (cs: CSSStyleDeclaration): boolean =>
+    cs.visibility === "visible" &&
+    cs.display !== "none" &&
+    BORDER_SIDES.some(
+      (at) =>
+        Number.parseFloat(cs.getPropertyValue(`border-${at}-width`)) > 0 &&
+        !["none", "hidden"].includes(
+          cs.getPropertyValue(`border-${at}-style`)
+        ) &&
+        !isTransparent(cs.getPropertyValue(`border-${at}-color`))
+    )
+
   // Whether a `::before` or `::after`, by its computed style, paints a
-  // background on screen. `none` is what an undeclared pseudo-element reports
-  // for `content` too, so that one test covers both; see `paintedPseudos` for
-  // why each of the others is there.
+  // background or a side of its border on screen — a box `reach`
+  // (src/lib/contrast-pseudo.ts) can place, the border by its bands (#699).
+  // `none` is what an undeclared pseudo-element reports for `content` too, so
+  // that one test covers both; see `paintedPseudos` for why each of the
+  // others is there.
   const pseudoPaints = (cs: CSSStyleDeclaration): boolean => {
     if (cs.content === "none") return false
     if (ownOpacity(cs) === 0) return false
-    return paintsBackground(cs)
+    return paintsBackground(cs) || paintsBorder(cs)
   }
 
   // `document.elementsFromPoint` never returns a `pointer-events: none`
@@ -389,7 +410,7 @@ export function collectContrast(): Collected {
   // Whether a `::before` or `::after` draws anything on screen: a
   // background, glyphs or an image by its `content`, or a border, shadow,
   // outline or backdrop filter. `""` is Chromium's `content: ""`, quotes
-  // included (`EMPTY_CONTENT` in src/lib/contrast.ts).
+  // included (`EMPTY_CONTENT` in src/lib/contrast-pseudo.ts).
   const pseudoDraws = (cs: CSSStyleDeclaration): boolean => {
     if (cs.content === "none" || cs.content === "normal") return false
     if (cs.visibility !== "visible" || cs.display === "none") return false
@@ -603,6 +624,12 @@ export function collectContrast(): Collected {
         borderRightWidth: cs.borderRightWidth,
         borderBottomWidth: cs.borderBottomWidth,
         borderLeftWidth: cs.borderLeftWidth,
+        borders: BORDER_SIDES.map((at) => ({
+          style: cs.getPropertyValue(`border-${at}-style`),
+          colour: readColour(cs.getPropertyValue(`border-${at}-color`)),
+        })) as RawPseudo["borders"],
+        boxShadow: cs.boxShadow,
+        backdropFilter: cs.backdropFilter,
         containingBlock: containingBlockOf(el, cs.position === "fixed"),
         unsure: unsureFor(el, cs, opts.nested === true),
         area: {
@@ -646,9 +673,10 @@ export function collectContrast(): Collected {
     return out
   }
 
-  // Whether a `::before` or `::after` that paints no background still draws:
-  // glyphs or an image by its `content`, a border, a shadow, an outline, or a
-  // backdrop filter over what is behind it.
+  // Whether a `::before` or `::after` that paints neither a background nor a
+  // side of its border still draws: glyphs or an image by its `content`, a
+  // shadow, an outline, a backdrop filter over what is behind it, or a border
+  // nothing of which shows.
   // Such a one is not read, but the hit test can meet it (#692).
   const pseudoDrawsUnread = (cs: CSSStyleDeclaration): boolean =>
     pseudoDraws(cs) && !pseudoPaints(cs)
@@ -703,7 +731,7 @@ export function collectContrast(): Collected {
     for (let up = start; up !== null; up = up.parentElement) {
       if (ahead.has(up) || !hasShownPseudo(up)) continue
       // A layer the stack read had its painting pseudo-elements read with it;
-      // one that only draws — a border, a shadow, glyphs — was not, and can
+      // one that only draws — a shadow, glyphs — was not, and can
       // cover the line all the same, so it goes here too.
       const accept = read.has(up)
         ? (cs: CSSStyleDeclaration) => pseudoShows(cs) && !pseudoPaints(cs)

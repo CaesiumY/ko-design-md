@@ -652,6 +652,14 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   lines, x 150..273 and x 0..79, over the panel's negative-layer wash: the
  *   run's left end, x 110..150, sits on the wash, 1.55, a fail, where the
  *   span's rect holds the line and released it would read 21. Held.
+ * - `.tail` puts a border triangle, no background, on the `::before` of an
+ *   empty block behind the run that is no ancestor of it: its top band,
+ *   x 140..160 and y 46..66, crosses the line's centre, so held (#699).
+ *   Collected for a background alone, the triangle is not seen at all and
+ *   the run reads 21.
+ * - `.frame` draws a 4px black border around the whole panel from its own
+ *   `::before`, no background: the box covers the line, the bands miss it,
+ *   so a pass at 21 (#699). Tested by the box alone, it is held.
  */
 const PSEUDO_ANCHORS: Array<PathAnchor> = [
   {
@@ -1231,6 +1239,25 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     kind: "text",
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
+  },
+  {
+    id: "text a border triangle of a block behind it reaches",
+    pathEnds: "div.tail > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["pseudo-background"],
+  },
+  {
+    id: "text inside a hollow border frame whose bands miss it",
+    pathEnds: "div.frame > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "pass",
+    blockers: [],
+    ratio: 21,
   },
 ]
 

@@ -41,6 +41,16 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   borderRightWidth: "0px",
   borderBottomWidth: "0px",
   borderLeftWidth: "0px",
+  borders: [0, 1, 2, 3].map(() => ({
+    style: "none",
+    colour: {
+      onWhite: { r: 0, g: 0, b: 0 },
+      onBlack: { r: 0, g: 0, b: 0 },
+      opacity: 1,
+    },
+  })) as RawPseudo["borders"],
+  boxShadow: "none",
+  backdropFilter: "none",
   containingBlock: { left: 100, top: 200, display: "block", transforms: [] },
   unsure: [],
   area: { left: 200, top: 248, right: 300, bottom: 272 },

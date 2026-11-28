@@ -426,6 +426,26 @@
         its middle on the first fragment, where the stack stops, and its left
         end on the wash, 1.55, a fail. The span's rect, x 0..273, holds the
         line, so released it would read 21. A broken inline box holds it.
+      - `.tail` holds an empty block `.b` beside its run, `position:
+        absolute; inset: 0`, so a block the hit test meets behind the run
+        but no ancestor of it (#699). `.b::before` paints no background, only
+        a border triangle drawn on a box of no size: `width: 0; height: 0`, a
+        20px top side in black between two transparent 10px sides, at
+        `left: 140px; top: 46px`. Its box is x 140..160, y 46..66, and the
+        top band is all of it, across the line's centre (y 60). The run is
+        `position: relative` and later in tree order, so it paints over `.b`
+        and its triangle; the triangle reaches the line all the same, and
+        held is the only right answer. A pseudo-element of an ancestor that
+        only draws is read past the stack (`.stackedge`); one of a layer
+        that is no ancestor is read only with its layer, so collected for its
+        background alone, as before #699, it is not seen at all and the run
+        reads as a pass at 21.
+      - `.frame::before` paints no background either, only a 4px black
+        border around the whole panel (`inset: 0`): the bands are y 0..4 and
+        116..120, x 0..4 and 296..300, and the line lies inside them, clear
+        of all four. Its run is `position: relative` as `.tail`'s is. The box
+        covers the line, so a test of the box alone holds it; the bands
+        release it, black on the panel's white, 21.
     -->
     <style>
       html {
@@ -494,7 +514,9 @@
       .pastbox,
       .overblock,
       .lifted,
-      .corner {
+      .corner,
+      .tail,
+      .frame {
         position: relative;
         width: 300px;
         height: 120px;
@@ -1422,6 +1444,31 @@
       .spacer {
         height: 1000px;
       }
+      .tail .t,
+      .frame .t {
+        position: relative;
+      }
+      .tail .b {
+        position: absolute;
+        inset: 0;
+      }
+      .tail .b::before {
+        content: "";
+        position: absolute;
+        left: 140px;
+        top: 46px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 20px solid oklch(0 0 0);
+      }
+      .frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 4px solid oklch(0 0 0);
+      }
       .t {
         color: oklch(0 0 0);
         font: 400 16px / 1.5 sans-serif;
@@ -1591,5 +1638,10 @@
         </div>
       </div>
     </div>
+    <div class="tail">
+      <div class="b"></div>
+      <span class="t">Sample text</span>
+    </div>
+    <div class="frame"><span class="t">Sample text</span></div>
   </body>
 </html>
