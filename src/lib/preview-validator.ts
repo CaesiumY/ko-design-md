@@ -785,8 +785,43 @@ function atRulePreludeKey(prelude: string): string {
     )
 }
 
+const CSS_COMMENT = /\/\*[\s\S]*?\*\//g
+
 function stripCssComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, " ")
+  return css.replace(CSS_COMMENT, " ")
+}
+
+/**
+ * A sheet with its comments blanked: each leaves its length in spaces and its
+ * line breaks behind, so an index into the result is one into the sheet. For a
+ * reader that reports where in the text it found something.
+ *
+ * The comments are the ones a browser reads, which `stripCssComments` does not
+ * quite give. A comment opener that only spells characters — in a string, in
+ * an unquoted `url(…)` — opens nothing (`content: "/*"`), and a comment that
+ * is never closed runs to the end of the sheet. The stripper takes the first
+ * for a comment and leaves the second standing. A reader that refuses a file
+ * over a brace cannot afford either: the first hides every brace up to the
+ * next comment closer, or pairs one that was not there; the second shows it a
+ * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
+ * comments this same way.
+ */
+function blankCssComments(css: string): string {
+  let out = ""
+  let i = 0
+  while (i < css.length) {
+    if (css[i] === "/" && css[i + 1] === "*") {
+      const close = css.indexOf("*/", i + 2)
+      const end = close === -1 ? css.length : close + 2
+      out += css.slice(i, end).replace(/[^\n]/g, " ")
+      i = end
+    } else {
+      const end = endOfSpelling(css, i)
+      out += css.slice(i, end + 1)
+      i = end + 1
+    }
+  }
+  return out
 }
 
 // Minimal rule splitter: enough to attribute `grid-template-columns`
@@ -895,10 +930,161 @@ function walkCssRules(
   }
 }
 
+/**
+ * Each `<style>` element of a document as written: its text, and where that
+ * text starts in the document. Cut out of the document's text, so a `<style>`
+ * inside an HTML comment is read as a sheet (`unreadDarkScopes` lists it).
+ */
+function styleSheets(html: string): Array<{ css: string; start: number }> {
+  return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => ({
+    css: m[1],
+    start: m.index + m[0].indexOf(">") + 1,
+  }))
+}
+
 function styleContent(html: string): string {
-  return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)]
-    .map((m) => m[1])
+  return styleSheets(html)
+    .map((sheet) => sheet.css)
     .join("\n")
+}
+
+// ── a closing brace with no block to close ───────────────────────────────────
+
+interface StrayBrace {
+  /** 1-based line of the document the brace is on. */
+  line: number
+  /** Which `<style>` element of the document, counted from 1. */
+  sheet: number
+  /** The prelude of the top-level block closed in front of it, if any. */
+  after: string | null
+  /** The brace with whatever is written between that block and it. */
+  written: string
+  /** The prelude of the block behind it, which a browser drops; none at the end of a sheet. */
+  drops: string | null
+}
+
+/** How much of a prelude a finding quotes before it cuts it short. */
+const PRELUDE_QUOTED = 80
+
+function quotePrelude(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim()
+  return flat.length > PRELUDE_QUOTED
+    ? `${flat.slice(0, PRELUDE_QUOTED)}…`
+    : flat
+}
+
+/**
+ * Every "}" in a document's sheets that closes nothing: one met while no block
+ * is open.
+ *
+ * A browser does not skip it. At the top level of a sheet a "}" is one more
+ * token of the rule being read, so it becomes part of the next rule's prelude
+ * (`} @media (max-width: 720px)`), that prelude is no selector, and the rule is
+ * dropped with its block — all the rules of an `@media`, when that is what the
+ * block was. Nothing reports it: the page renders, without those rules. A scope
+ * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
+ * the same prelude.
+ *
+ * Each sheet is read on its own, as a browser reads it: a block left open in
+ * one `<style>` ends with that element, and a "}" in the next one closes
+ * nothing. `styleContent` joins the sheets and would have the two balance.
+ *
+ * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
+ * over inside the next rule's selector, but not one at the end of a sheet,
+ * where no rule follows, and not one behind a statement at-rule, which
+ * `dropStatementAtRules` cuts off with the statement. The braces themselves
+ * are read as the walk reads them — comments out, then `endOfSpelling` — so the
+ * two agree on which brace opens or closes a block. They part over comments,
+ * in the two places `blankCssComments` names: a comment opener inside a string
+ * or a url, and a comment that is never closed. There this reads what a
+ * browser reads and the walk does not.
+ *
+ * One thing that gets past the walk's reading (`unreadDarkScopes` lists them)
+ * is inherited, and it can refuse a sheet in which a browser drops no rule: a
+ * "}" inside round or square brackets that nothing spells (`--x: (})`). It is
+ * counted as closing a block where a browser reads it as part of the bracket.
+ * That is no CSS a browser accepts either — it drops the declaration.
+ *
+ * Not asked here: a block that is never closed. A browser closes it at the end
+ * of the sheet and applies it, with every rule written after it inside.
+ */
+function strayClosingBraces(html: string): Array<StrayBrace> {
+  const out: Array<StrayBrace> = []
+  styleSheets(html).forEach(({ css: raw, start }, n) => {
+    const css = blankCssComments(raw)
+    let depth = 0
+    // Where the prelude now being read starts: behind the last "}" at the top
+    // level, whether it closed a block or nothing.
+    let mark = 0
+    let opening = ""
+    let after: string | null = null
+    for (let k = 0; k < css.length; k++) {
+      const ch = css[k]
+      if (ch === "{") {
+        if (depth === 0) opening = css.slice(mark, k)
+        depth++
+      } else if (ch !== "}") {
+        k = endOfSpelling(css, k)
+      } else if (depth > 0) {
+        depth--
+        if (depth > 0) continue
+        after = quotePrelude(dropStatementAtRules(opening))
+        mark = k + 1
+      } else {
+        const open = blockOpen(css, k + 1)
+        out.push({
+          line: html.slice(0, start + k).split("\n").length,
+          sheet: n + 1,
+          after,
+          written:
+            `${quotePrelude(dropStatementAtRules(css.slice(mark, k)))} }`.trim(),
+          drops: open === -1 ? null : quotePrelude(css.slice(k + 1, open)),
+        })
+        mark = k + 1
+      }
+    }
+  })
+  return out
+}
+
+/** How many stray braces a finding places before it says "and N more". */
+const STRAY_BRACE_NAMED = 3
+
+/**
+ * Per download, like the size and reduced-motion checks: the finding places a
+ * brace by line and by `<style>` element, and only the file as served has the
+ * author's lines and sheets. The halves of a merged file are reconstructions —
+ * the dark one holds the dark sheet alone, rewritten.
+ */
+function checkStrayBraces(
+  doc: ServedDocument,
+  issues: Array<ValidationIssue>
+): void {
+  const strays = strayClosingBraces(doc.html)
+  if (strays.length === 0) return
+  const place = (s: StrayBrace): string =>
+    `line ${s.line} (<style> #${s.sheet}), ` +
+    `${s.after === null ? "at the top of the sheet" : `after \`${s.after}\``}: ` +
+    `\`${s.written}\` ` +
+    (s.drops === null
+      ? "ends the sheet, so the next rule written behind it would be dropped"
+      : `takes \`${s.drops}\` { … } with it`)
+  const rest = strays.length - STRAY_BRACE_NAMED
+  // Only where a block is dropped is there one to read again.
+  const reread = strays.some((s) => s.drops !== null)
+    ? " Then read the block behind it before trusting it: it has never applied, so it was never seen at any width or in either theme. In the dark sheet, a block that only repeats light's rules goes out with the brace instead of coming back — the dark sheet says only what dark changes."
+    : ""
+  issues.push(
+    block(
+      "stray-closing-brace",
+      doc.name,
+      `${doc.name} has ${strays.length} closing brace(s) "}" with no block to close — ` +
+        `${strays.slice(0, STRAY_BRACE_NAMED).map(place).join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. ` +
+        'A browser does not skip a stray "}": it reads it into the selector of the rule behind it, finds no selector it knows there, and drops that rule and everything in its block — every rule of an @media, when that is the block. Nothing reports it; the page renders without those rules. ' +
+        "Delete the brace, with the scope in front of it if one is written there, or put back the opening line it once closed." +
+        reread
+    )
+  )
 }
 
 // ── what the dark sheet repeats ──────────────────────────────────────────────
@@ -1064,7 +1250,8 @@ function unreadDarkScopes(lightRaw: string, darkRaw: string): Array<string> {
   const why = (rule: CssRule, isDark: boolean): string | null => {
     // A stray "}" lands in the next rule's prelude, and the browser drops a
     // rule whose prelude is no selector, block and all. Nothing in it
-    // applies, so nothing in it is a dark rule left unread.
+    // applies, so nothing in it is a dark rule left unread. The brace is
+    // refused on its own account (`strayClosingBraces`).
     if (withoutStrings(rule.selector).includes("}")) return null
     const scopedElsewhere = splitSelectorList(rule.selector).some((arm) =>
       mentionsDarkScope(lightSpellingOf(arm))
@@ -2326,8 +2513,9 @@ export function validatePreviewPair(
     issues
   )
 
-  // Sizes and the reduced-motion block are per download, not per theme — see
-  // `checkServedSize` and `checkReducedMotion`. The fallback
+  // Sizes, the reduced-motion block and stray braces are per download, not per
+  // theme — see `checkServedSize`, `checkReducedMotion` and
+  // `checkStrayBraces`. The fallback
   // treats each half as its own file, which is what the split layout is and
   // what every fixture that omits `served` means.
   for (const doc of input.served ?? [
@@ -2336,6 +2524,7 @@ export function validatePreviewPair(
   ]) {
     checkServedSize(doc, issues)
     checkReducedMotion(doc, issues)
+    checkStrayBraces(doc, issues)
   }
   checkVariantAnchors(input, issues)
 

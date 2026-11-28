@@ -931,9 +931,10 @@ describe("dark-scope-unread", () => {
     ).toEqual([])
   })
 
-  // seed-design carries one: a stray "}" in front of an @media block. The
+  // seed-design carried one: a stray "}" in front of an @media block. The
   // browser drops the block with the prelude it cannot read as a selector, so
-  // what is inside applies in neither theme.
+  // what is inside applies in neither theme. This check has nothing to say of
+  // it; the brace is blocked by a check of its own (`strayClosingBraces`).
   it("is quiet for a block the browser drops after a stray brace", () => {
     expect(
       unread(
