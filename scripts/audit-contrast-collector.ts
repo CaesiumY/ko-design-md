@@ -377,7 +377,7 @@ export function collectContrast(): Collected {
   // Whether a box draws anything besides its background: a border, a
   // shadow, an outline, or a backdrop filter over what is behind it.
   const drawsEdgeOrFilter = (cs: CSSStyleDeclaration): boolean => {
-    const edged = (["top", "right", "bottom", "left"] as const).some(
+    const edged = BORDER_SIDES.some(
       (at) =>
         Number.parseFloat(cs.getPropertyValue(`border-${at}-width`)) > 0 &&
         !["none", "hidden"].includes(cs.getPropertyValue(`border-${at}-style`))

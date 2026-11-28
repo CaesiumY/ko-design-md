@@ -241,15 +241,16 @@
       - `.between` isolates a white panel whose `::before` of oklch(0.6 0 0)
         (rgb(128)) sits at `z-index: -1`, under a wrapper that is a stacking
         context (`z-index: 0`) and paints no background, but whose own
-        `::before` at `z-index: -1` draws a 60px black border filling it. On
-        screen the run is black on that border, a fail; the wrapper is read
+        `::before` at `z-index: -1` draws a 60px black inset shadow filling
+        it (a shadow, not a border, which is read since #699). On screen the
+        run is black on that shadow, a fail; the wrapper is read
         as painting nothing, and the run as on the panel's grey wash, a pass
         at 5.32. A layer between that draws by a pseudo-element not read
         holds it.
       - `.selfdraw` lays the `.cover` wash (10% black `::before`) under a run
         that is a stacking context (`z-index: 0`) and whose own `::before`
-        at `z-index: -1`, taking no pointer events, draws a 40px black
-        border over its box — over the wash, under the glyphs. On screen the
+        at `z-index: -1`, taking no pointer events, draws a 40px black inset
+        shadow over its box — over the wash, under the glyphs. On screen the
         run is black on black, a fail; read as the wash over white it would
         pass at 16.67. The element read drawing by a pseudo-element not read
         holds it.
@@ -407,14 +408,16 @@
         the same rect and the same 1.55 at the line's ends. Held.
       - `.stackedge` is `.pastedge` with no inner block: the panel itself is
         the white layer the stack stops at, and its own `::after`, taking no
-        pointer events, draws only a 60px oklch(0.3 0 0) border that covers
-        the panel. Positioned and later in tree order than the relative run,
-        it paints over the run and hides it; read as the panel's white the
-        run would pass at 21. A layer the stack reads has its drawing
+        pointer events, draws only a 60px oklch(0.3 0 0) inset shadow that
+        covers the panel (`.pastedge` draws a border; a border of a layer the
+        stack reads is read with it since #699, so this one is a shadow).
+        Positioned and later in tree order than the relative run, it paints
+        over the run and hides it; read as the panel's white the run would
+        pass at 21. A layer the stack reads has its drawing
         pseudo-elements read with it as past ones, so it is held.
       - `.stackunder` makes that panel a stacking context (`z-index: 0`) and
-        moves the border to `z-index: -1`, under a run in normal flow: the
-        border paints over the panel's white and under the run, black on
+        moves the shadow to `z-index: -1`, under a run in normal flow: the
+        shadow paints over the panel's white and under the run, black on
         rgb(46), 1.55, a fail. Its order is under the panel's content but
         above the panel's background, the colour the stack read, so a
         pseudo-element of the layer the stack stopped at is never out of
@@ -1020,7 +1023,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        border: 40px solid oklch(0 0 0);
+        box-shadow: inset 0 0 0 40px oklch(0 0 0);
         pointer-events: none;
       }
       .between {
@@ -1045,8 +1048,7 @@
       }
       .between .x::before {
         background: none;
-        border: 60px solid oklch(0 0 0);
-        box-sizing: border-box;
+        box-shadow: inset 0 0 0 60px oklch(0 0 0);
       }
       .clipped::before {
         content: "";
@@ -1310,7 +1312,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        border: 60px solid oklch(0.3 0 0);
+        box-shadow: inset 0 0 0 60px oklch(0.3 0 0);
         pointer-events: none;
       }
       .stackedge .t {
@@ -1324,7 +1326,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        border: 60px solid oklch(0.3 0 0);
+        box-shadow: inset 0 0 0 60px oklch(0.3 0 0);
         pointer-events: none;
       }
       .pastinline {

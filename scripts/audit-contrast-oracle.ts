@@ -552,11 +552,11 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   pointer events and draws only black glyphs under it: held, `overlay` too
  *   since the wash puts the panel in front, where it would read a pass.
  * - `.between` lays the panel's grey wash under a wrapper that paints no
- *   background but draws a black border by a `::before` not read: held,
+ *   background but draws a black inset shadow by a `::before` not read: held,
  *   where read as the grey alone it would pass at 5.32.
  * - `.selfdraw` lays the `.cover` wash under a run whose own `::before`
- *   draws a black border in its negative layer, not read: held, where read
- *   as the wash over white it would pass at 16.67.
+ *   draws a black inset shadow in its negative layer, not read: held, where
+ *   read as the wash over white it would pass at 16.67.
  * - `.beyond` raises its run over the grey wash of a panel that is no
  *   stacking context, under a black `::before` of a later sibling taking no
  *   pointer events: held, where read as the grey over white it would pass.
@@ -642,9 +642,9 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  * - `.pastpath` turns the same band by a 30 degree `offset-path` with no
  *   `transform`: the same rect and the same 1.55 at the line's ends. Held.
  * - `.stackedge` has the panel itself, the white layer the stack stops at,
- *   draw a 60px oklch(0.3 0 0) border from its own `::after`, over the run,
- *   which it hides, where the stack reads 21. Held.
- * - `.stackunder` moves that border to `z-index: -1` in the panel's own
+ *   draw a 60px oklch(0.3 0 0) inset shadow from its own `::after`, over the
+ *   run, which it hides, where the stack reads 21. Held.
+ * - `.stackunder` moves that shadow to `z-index: -1` in the panel's own
  *   stacking context: over the panel's white, under the run, 1.55, a fail.
  *   Under the panel's content is not under its background, so held where
  *   released it would read 21.

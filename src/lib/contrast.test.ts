@@ -1517,6 +1517,30 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
       })
     })
 
+    it("composes when an unhit border frame outside the owner only surrounds the line (#699)", () => {
+      // Its box covers the line, its 4px bands miss it. With an inset shadow,
+      // which a box read only for where it lies leaves out of `unsure`, the
+      // inside may be painted, and it holds.
+      const frame = (over: Partial<RawPseudo> = {}) =>
+        pseudo({
+          paint: CLEAR,
+          boxSizing: "border-box",
+          ...edges(["4px", "4px", "4px", "4px"]),
+          ...over,
+        })
+      const near = (nearPseudos: Array<RawPseudo>) =>
+        textOn(opaque(0, 0, 0), [
+          pseudo({ ...raised, paint: halfBlack(), nearPseudos }),
+        ])
+      expect(near([frame()])).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        near([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 40px inset" })])
+      ).toMatchObject({
+        verdict: "indeterminate",
+        blockers: ["pseudo-background"],
+      })
+    })
+
     it("composes when an unhit pseudo-element outside the owner misses the line", () => {
       expect(
         textOn(opaque(0, 0, 0), [
@@ -2094,6 +2118,36 @@ describe("a pseudo-element past where the stack stops", () => {
     const got = textPast([rule()])
     expect(got).toMatchObject({ verdict: "pass", blockers: [] })
     expect(got.ratio).toBeCloseTo(21, 5)
+  })
+
+  describe("one that paints only its border (#699)", () => {
+    // The 4px hollow frame of the #691 cases: its box covers the line, its
+    // bands miss it.
+    const frame = (over: Partial<RawPseudo> = {}): RawPseudo =>
+      pseudo({
+        paint: CLEAR,
+        boxSizing: "border-box",
+        ...edges(["4px", "4px", "4px", "4px"]),
+        ...over,
+      })
+
+    it("judges a line its bands miss", () => {
+      expect(textPast([frame()])).toMatchObject({
+        verdict: "pass",
+        blockers: [],
+      })
+    })
+
+    it("holds where an inset shadow or a backdrop filter may paint inside", () => {
+      // Read past the stack only for where it lies, so neither is in
+      // `unsure`: the record's own values are what keep the frame whole.
+      expect(
+        textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 40px inset" })])
+      ).toMatchObject(held)
+      expect(textPast([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
+        held
+      )
+    })
   })
 
   it("keeps the shape a line had without one", () => {
