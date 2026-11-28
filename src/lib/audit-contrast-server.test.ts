@@ -1,3 +1,4 @@
+import { createServer } from "node:http"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { serveStatic } from "../../scripts/audit-contrast-sweep"
@@ -73,5 +74,38 @@ describe("serveStatic", () => {
     expect(res.status).toBe(200)
     expect(await res.text()).toContain("fixture")
     server.setOracle(null)
+  })
+})
+
+// A real draw lands on a port Chromium refuses too rarely to test by waiting for
+// one, so the refusal is injected: whatever comes up first is turned down.
+describe("serveStatic on a port Chromium refuses", () => {
+  it("serves on another port, and lets the refused one go", async () => {
+    const asked: Array<number> = []
+    const server = await serveStatic(
+      join(process.cwd(), "public"),
+      (port) => asked.push(port) === 1
+    )
+    try {
+      const [refused] = asked
+      expect(asked).toEqual([refused, server.port])
+      expect(server.port).not.toBe(refused)
+
+      server.setOracle("<!doctype html><title>second draw</title>")
+      const res = await fetch(
+        `http://127.0.0.1:${server.port}/__oracle/preview.html`
+      )
+      expect(await res.text()).toContain("second draw")
+
+      // Free again: something else can listen on it.
+      const probe = createServer()
+      await new Promise<void>((done, fail) => {
+        probe.once("error", fail)
+        probe.listen(refused, "127.0.0.1", () => done())
+      })
+      await new Promise<void>((done) => probe.close(() => done()))
+    } finally {
+      await server.close()
+    }
   })
 })
