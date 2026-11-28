@@ -115,13 +115,9 @@ export interface StaticServer {
  * `public/` because anything there ships with `pnpm build`.
  *
  * The port is whatever the operating system hands out, drawn again while it is
- * one Chromium refuses to open (`openOnAllowedPort`). `isRefused` is there for
- * the test, which cannot wait for such a draw to come up.
+ * one Chromium refuses to open (`openOnAllowedPort`).
  */
-export async function serveStatic(
-  publicDir: string,
-  isRefused?: (port: number) => boolean
-): Promise<StaticServer> {
+export async function serveStatic(publicDir: string): Promise<StaticServer> {
   let oracle: string | null = null
   const root = resolve(publicDir)
   function respond(req: IncomingMessage, res: ServerResponse): void {
@@ -180,7 +176,7 @@ export async function serveStatic(
     res.end(readFileSync(target))
   }
 
-  async function listen(): Promise<StaticServer> {
+  async function openServer(): Promise<StaticServer> {
     const server: Server = createServer(respond)
     await new Promise<void>((done) =>
       server.listen(0, "127.0.0.1", () => done())
@@ -201,7 +197,7 @@ export async function serveStatic(
     }
   }
 
-  return openOnAllowedPort(listen, isRefused)
+  return openOnAllowedPort(openServer)
 }
 
 /**

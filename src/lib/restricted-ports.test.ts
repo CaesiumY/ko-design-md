@@ -65,10 +65,14 @@ describe("openOnAllowedPort", () => {
   })
 
   it("gives up after the limit, naming the ports it drew", async () => {
-    const ports = Array.from({ length: PORT_DRAW_LIMIT + 1 }, (_, i) => i + 1)
+    // One more refused port than the limit, so that a draw past it would show.
+    const ports = [...CHROMIUM_RESTRICTED_PORTS]
+      .filter((port) => port >= 1024)
+      .slice(0, PORT_DRAW_LIMIT + 1)
+    expect(ports).toHaveLength(PORT_DRAW_LIMIT + 1)
     const { open, log } = opener(ports)
     const drawn = ports.slice(0, PORT_DRAW_LIMIT)
-    await expect(openOnAllowedPort(open, () => true)).rejects.toThrow(
+    await expect(openOnAllowedPort(open)).rejects.toThrow(
       `${PORT_DRAW_LIMIT} draws in a row landed on ports Chromium refuses to open: ${drawn.join(", ")}`
     )
     expect(log).toEqual([

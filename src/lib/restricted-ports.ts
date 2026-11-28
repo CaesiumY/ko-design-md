@@ -29,22 +29,19 @@ export function isRestrictedPort(port: number): boolean {
 export const PORT_DRAW_LIMIT = 10
 
 /**
- * Call `open` until what it returns sits on a port that is not refused.
+ * Call `open` until what it returns sits on a port that is not restricted.
  *
  * A refused one stays open until the draw is over: a port that is let go is free
  * again, and the next call could be handed the very same one.
  */
 export async function openOnAllowedPort<
   T extends { port: number; close: () => Promise<void> },
->(
-  open: () => Promise<T>,
-  isRefused: (port: number) => boolean = isRestrictedPort
-): Promise<T> {
+>(open: () => Promise<T>): Promise<T> {
   const refused: Array<T> = []
   try {
     while (refused.length < PORT_DRAW_LIMIT) {
       const opened = await open()
-      if (!isRefused(opened.port)) return opened
+      if (!isRestrictedPort(opened.port)) return opened
       refused.push(opened)
     }
     throw new Error(

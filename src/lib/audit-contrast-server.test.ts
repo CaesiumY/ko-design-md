@@ -1,7 +1,8 @@
 import { createServer } from "node:http"
 import { join } from "node:path"
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { serveStatic } from "../../scripts/audit-contrast-sweep"
+import { CHROMIUM_RESTRICTED_PORTS } from "./restricted-ports"
 import type { StaticServer } from "../../scripts/audit-contrast-sweep"
 
 // The sweep's static server is reachable without a browser, so what it does
@@ -77,18 +78,25 @@ describe("serveStatic", () => {
   })
 })
 
-// A real draw lands on a port Chromium refuses too rarely to test by waiting for
-// one, so the refusal is injected: whatever comes up first is turned down.
+// A real draw lands on a restricted port too rarely to test by waiting for one,
+// so the list is made to claim whatever comes up first. Every later question
+// gets the list's own answer.
 describe("serveStatic on a port Chromium refuses", () => {
   it("serves on another port, and lets the refused one go", async () => {
     const asked: Array<number> = []
-    const server = await serveStatic(
-      join(process.cwd(), "public"),
-      (port) => asked.push(port) === 1
+    const spy = vi
+      .spyOn(CHROMIUM_RESTRICTED_PORTS, "has")
+      .mockImplementation(
+        (port) =>
+          asked.push(port) === 1 ||
+          Set.prototype.has.call(CHROMIUM_RESTRICTED_PORTS, port)
+      )
+    const server = await serveStatic(join(process.cwd(), "public")).finally(
+      () => spy.mockRestore()
     )
     try {
       const [refused] = asked
-      expect(asked).toEqual([refused, server.port])
+      expect(asked.at(-1)).toBe(server.port)
       expect(server.port).not.toBe(refused)
 
       server.setOracle("<!doctype html><title>second draw</title>")
