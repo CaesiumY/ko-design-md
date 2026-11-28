@@ -1061,7 +1061,7 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
       // A shadow or a backdrop filter read only for where the box lies,
       // which leaves them out of `unsure`.
       expect(
-        textOver([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 40px inset" })])
+        textOver([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
       ).toMatchObject(held)
       expect(textOver([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
         held
@@ -1518,9 +1518,9 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
     })
 
     it("composes when an unhit border frame outside the owner only surrounds the line (#699)", () => {
-      // Its box covers the line, its 4px bands miss it. With an inset shadow,
-      // which a box read only for where it lies leaves out of `unsure`, the
-      // inside may be painted, and it holds.
+      // Its box covers the line, its 4px bands miss it. With an inset shadow
+      // or a backdrop filter, which a box read only for where it lies leaves
+      // out of `unsure`, the inside may be painted, and it holds.
       const frame = (over: Partial<RawPseudo> = {}) =>
         pseudo({
           paint: CLEAR,
@@ -1534,8 +1534,12 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
         ])
       expect(near([frame()])).toMatchObject({ verdict: "pass", blockers: [] })
       expect(
-        near([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 40px inset" })])
+        near([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
       ).toMatchObject({
+        verdict: "indeterminate",
+        blockers: ["pseudo-background"],
+      })
+      expect(near([frame({ backdropFilter: "blur(4px)" })])).toMatchObject({
         verdict: "indeterminate",
         blockers: ["pseudo-background"],
       })
@@ -2142,7 +2146,7 @@ describe("a pseudo-element past where the stack stops", () => {
       // Read past the stack only for where it lies, so neither is in
       // `unsure`: the record's own values are what keep the frame whole.
       expect(
-        textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 40px inset" })])
+        textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
       ).toMatchObject(held)
       expect(textPast([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
         held

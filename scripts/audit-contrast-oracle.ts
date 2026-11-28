@@ -553,7 +553,9 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   since the wash puts the panel in front, where it would read a pass.
  * - `.between` lays the panel's grey wash under a wrapper that paints no
  *   background but draws a black inset shadow by a `::before` not read: held,
- *   where read as the grey alone it would pass at 5.32.
+ *   where read as the grey alone it would pass at 5.32. The wrapper is the
+ *   run's ancestor, so its `::before` is read past the stack too and holds
+ *   it on its own.
  * - `.selfdraw` lays the `.cover` wash under a run whose own `::before`
  *   draws a black inset shadow in its negative layer, not read: held, where
  *   read as the wash over white it would pass at 16.67.

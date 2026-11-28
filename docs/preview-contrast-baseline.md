@@ -1200,7 +1200,8 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
   `contrast.test.ts` 의 "judges a line its bands miss" 와 "composes when an unhit border frame outside the owner only
   surrounds the line (#699)"), `border-image`(`.pastimage`), 그림자(`.shade`), 글자(`.glyph`,
   의사요소의 `content` 는 `.badge`), `backdrop-filter`(`.frost`). 주인, 사이 층, 읽는 요소의 읽지 않는 의사요소(`.tag`,
-  `.mute`, `.between`, `.selfdraw`).
+  `.mute`, `.between`, `.selfdraw`. `.between` 의 사이 층은 글자의 조상이라 스택 너머로도 보류되므로, 사이 층 검사는
+  같은 식으로 읽는 요소 자신을 보는 `.selfdraw` 가 지킨다).
 - **잘라내기와 숨김**: `clip`(`.rectclip`, `.pastrect`), `clip-path` 와 `contain: paint`(`.pastshape`, `.pastcontain`),
   마스크(`.pastmaskbox`), 주인 밖에 놓여 자르는 상자를 벗어난 칠(`.pastescape`), `visibility: hidden` 과 `collapse`
   (`.unseen`, `.shroud`, `.collapsed`), 주인 배경의 `background-clip`(`.clipped`).
