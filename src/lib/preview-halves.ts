@@ -367,13 +367,14 @@ function statementCut(prelude: string): number {
 }
 
 /**
- * A `<style>` block in the text, closed by `</style>` as written. The preview
- * validator's `styleSheets` reads every end tag a browser accepts (`</style >`,
- * `</style/>`); this does not, and need not: a block is used only when its
- * content is the dark sheet exactly (`unscopeDarkBlock`), so one that runs past
- * an end tag written another way matches nothing. The cost is a refusal — a
- * dark sheet closed that way, or the sheet in front of it, leaves no block to
- * unscope and the file is turned away as unreadable — never a wrong block.
+ * A `<style>` block in the text, read loosely: opened by any tag whose name
+ * starts with `style`, closed by `</style>` as written. The preview validator's
+ * `styleSheets` reads both tags as a browser does (`<style-guide>` opens no
+ * sheet, `</style >` closes one); this does not, and need not: a block is used
+ * only when its content is the dark sheet exactly (`unscopeDarkBlock`), so one
+ * cut in the wrong place matches nothing. The cost is a refusal — a block that
+ * runs on over the dark sheet's start, or past its end, leaves none to unscope
+ * and the file is turned away as unreadable — never a wrong block.
  */
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/gi
 

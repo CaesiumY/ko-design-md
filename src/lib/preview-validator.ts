@@ -930,26 +930,41 @@ function walkCssRules(
   }
 }
 
+/** Where a tag's name ends: HTML's white space, a slash, or the tag's ">". */
+const TAG_NAME_END = String.raw`(?=[\t\n\f\r />])`
+
+const STYLE_ELEMENT = new RegExp(
+  `<style${TAG_NAME_END}[^>]*>([\\s\\S]*?)</style${TAG_NAME_END}[^>]*>`,
+  "gi"
+)
+
 /**
  * Each `<style>` element of a document as written: its text, and where that
  * text starts in the document.
  *
- * The end tag is read as a browser reads it: `</style` followed by a tab, a
- * line break, a form feed, a space, a slash or ">" ends the element, whatever
- * is written before that ">" (`</style >`, `</style/>`). A longer name
- * (`</stylex>`) does not, and neither does any other space character. Read
- * as `</style>` alone, a sheet closed any other way would run on into the next
- * one, and the two would be read as one.
+ * Both tags are read as a browser reads them. A tag's name ends at a tab, a
+ * line break, a form feed, a space, a slash or ">", whatever is written from
+ * there up to the first ">" (`<style media="all">`, `</style >`,
+ * `</style/>`). A longer name is another element — `<style-guide>` opens no
+ * sheet and `</stylex>` closes none — and no other space character ends a
+ * name. Read loosely, the start tag hands the markup behind such an element
+ * over as CSS, and the end tag read as `</style>` alone runs a sheet closed
+ * any other way on into the next one.
  *
- * The sheets are cut out of the document's text, not found in its tree, so
- * text a browser reads as no sheet is handed over as one: a `<style>` inside
- * an HTML comment (`unreadDarkScopes` lists it), inside a script's string, or
- * inside a `<textarea>`, whose content is text.
+ * The sheets are still cut out of the document's text by a pattern, not found
+ * in its tree, and where the two part this reads the text. Among those
+ * places, with no claim to have them all:
+ *
+ * - Text a browser reads as no sheet is handed over as one: a `<style>` inside
+ *   an HTML comment (`unreadDarkScopes` lists it), inside a script's string,
+ *   or inside a `<textarea>`, whose content is text.
+ * - A start tag ends here at its first ">", so one with ">" inside a quoted
+ *   attribute value hands the rest of the tag over as the sheet's first text.
+ * - A `<style>` with no end tag anywhere behind it is no sheet here. A browser
+ *   reads it to the end of the document.
  */
 function styleSheets(html: string): Array<{ css: string; start: number }> {
-  return [
-    ...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style(?=[\t\n\f\r />])[^>]*>/gi),
-  ].map((m) => ({
+  return [...html.matchAll(STYLE_ELEMENT)].map((m) => ({
     css: m[1],
     start: m.index + m[0].indexOf(">") + 1,
   }))
@@ -1019,12 +1034,15 @@ function quotePrelude(text: string): string {
  *   round or square brackets that nothing spells (`--x: (})`). It is counted
  *   as closing a block where a browser reads it as part of the bracket. That
  *   is no CSS a browser accepts either — it drops the declaration.
- * - From `styleSheets`: text a browser reads as no sheet. A "}" with nothing
- *   to close in a `<style>` that is commented out, or written inside a
- *   script's string or a `<textarea>`, is refused like any other.
+ * - From `styleSheets`: the text it hands over where its pattern and a browser
+ *   part (its comment names some of the places). A "}" with nothing to close
+ *   in a `<style>` that is commented out, or written inside a script's string
+ *   or a `<textarea>`, is refused like any other.
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
- * of the sheet and applies it, with every rule written after it inside.
+ * of the sheet and applies it, with every rule written after it inside. Not
+ * read at all: a `<style>` with no end tag behind it (`styleSheets`), so a
+ * brace in it is not found.
  */
 function strayClosingBraces(html: string): Array<StrayBrace> {
   const out: Array<StrayBrace> = []

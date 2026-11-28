@@ -1762,6 +1762,35 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).toContain("after `.a`")
   })
 
+  // A start tag is `<style` with its name ended: `<style-guide>` and `<styles>`
+  // open no sheet. Read as one, each would hand the markup behind it over as
+  // CSS, up to the end of the real sheet, and the "}" in the paragraph would
+  // be a brace with no block to close.
+  it.each([
+    ["a custom element", "<style-guide>{ }</style-guide><p>}</p>"],
+    ["a longer name", "<styles>{ }</styles><p>}</p>"],
+  ])("does not open a sheet at %s", (_name, markup) => {
+    const html = makeHtml({ extraHead: markup })
+    expect(strays(makeInput({ lightRaw: html }))).toEqual([])
+  })
+
+  it.each([
+    ["a slash", "<style/>"],
+    ["a tab", "<style\t>"],
+    ["a line break", "<style\n>"],
+    ["an attribute", '<style media="all">'],
+    ["capitals", "<STYLE>"],
+  ])("opens a sheet at a start tag written with %s", (_name, startTag) => {
+    const html = makeHtml({
+      extraHead: `${startTag}.a { color: red; } }</style>`,
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
   // The merged layout, read the way the shipping gate reads it. The halves are
   // reconstructions: the dark one holds the dark sheet alone, with its scope
   // taken off. The finding is about the file the author wrote, so it is given
