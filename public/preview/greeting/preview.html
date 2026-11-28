@@ -740,20 +740,11 @@
     /* 채워진 서피스의 hover/press 는 어두워질 뿐이다 (opacity·transform 없음). */
     --brand-hover: color-mix(in oklab, var(--brand) 88%, oklch(0 0 0));
     --brand-press: color-mix(in oklab, var(--brand) 76%, oklch(0 0 0));
-    /* ── radius ─────────────────────────────────────────────────────────── */
-    --r0: 0px; --r4: 4px; --r6: 6px; --r8: 8px; --r10: 10px; --r14: 14px; --r20: 20px;
 
     /* ── elevation — 떠 있는 표면에만 (카드는 1px 헤어라인) ─────────────── */
     --sh-lifted: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 2px 6px 0 oklch(0 0 0 / 0.16);
     --sh-overlay: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 4px 10px 0 oklch(0 0 0 / 0.05), 0 6px 14px 0 oklch(0 0 0 / 0.16);
     --scrim: oklch(0 0 0 / 0.45);
-
-    /* ── motion — 이징이 전 시스템에 하나뿐이다 ─────────────────────────── */
-    --ease: cubic-bezier(0.31, 0.27, 0.15, 0.99);
-    --d-fast: 0.1s; --d-base: 0.15s; --d-slow: 0.3s; --d-toast: 0.2s;
-
-    /* ── type — Pretendard 단일, 별도 디스플레이 서체 없음 ──────────────── */
-    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
     /* ── 런타임 토큰 매핑 (::selection 등) ──────────────────────────────── */
     --background: var(--base-bg);
