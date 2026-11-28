@@ -701,7 +701,9 @@ img { max-width: 100%; }
 <style>
 [data-theme="dark"] {
   /* Purple ramp — THEME-INVARIANT: the 13 dark steps the system publishes are the light ones.
-     Declared here too so the dark roles below (txt-purple-*) point at dark steps by name. */
+     The values change nothing in dark. They are declared here because the palette check
+     (src/lib/oklch-drift.ts) reads a dark role's var(--ci-purple-NN) as the md's dark-purple-NN
+     only where the dark root declares that step. */
   --ci-purple-00: oklch(0.978 0.015 312);
   --ci-purple-05: oklch(0.958 0.028 313);
   --ci-purple-10: oklch(0.886 0.075 310);
