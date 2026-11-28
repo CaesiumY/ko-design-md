@@ -78,7 +78,6 @@ const PINNED_BACKLOG = [
   "line-design-system",
   "samsung-one-ui",
   "seed-design",
-  "teamsparta",
   "yeogi",
 ]
 

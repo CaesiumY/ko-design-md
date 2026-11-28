@@ -26,7 +26,6 @@ export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
   "line-design-system",
   "samsung-one-ui",
   "seed-design",
-  "teamsparta",
   "yeogi",
 ])
 
