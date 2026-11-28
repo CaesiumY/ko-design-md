@@ -932,11 +932,24 @@ function walkCssRules(
 
 /**
  * Each `<style>` element of a document as written: its text, and where that
- * text starts in the document. Cut out of the document's text, so a `<style>`
- * inside an HTML comment is read as a sheet (`unreadDarkScopes` lists it).
+ * text starts in the document.
+ *
+ * The end tag is read as a browser reads it: `</style` followed by a tab, a
+ * line break, a form feed, a space, a slash or ">" ends the element, whatever
+ * is written before that ">" (`</style >`, `</style/>`). A longer name
+ * (`</stylex>`) does not, and neither does any other space character. Read
+ * as `</style>` alone, a sheet closed any other way would run on into the next
+ * one, and the two would be read as one.
+ *
+ * The sheets are cut out of the document's text, not found in its tree, so
+ * text a browser reads as no sheet is handed over as one: a `<style>` inside
+ * an HTML comment (`unreadDarkScopes` lists it), inside a script's string, or
+ * inside a `<textarea>`, whose content is text.
  */
 function styleSheets(html: string): Array<{ css: string; start: number }> {
-  return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => ({
+  return [
+    ...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style(?=[\t\n\f\r />])[^>]*>/gi),
+  ].map((m) => ({
     css: m[1],
     start: m.index + m[0].indexOf(">") + 1,
   }))
@@ -999,11 +1012,16 @@ function quotePrelude(text: string): string {
  * or a url, and a comment that is never closed. There this reads what a
  * browser reads and the walk does not.
  *
- * One thing that gets past the walk's reading (`unreadDarkScopes` lists them)
- * is inherited, and it can refuse a sheet in which a browser drops no rule: a
- * "}" inside round or square brackets that nothing spells (`--x: (})`). It is
- * counted as closing a block where a browser reads it as part of the bracket.
- * That is no CSS a browser accepts either — it drops the declaration.
+ * Two readings are inherited, and each can refuse a document in which a
+ * browser drops no rule:
+ *
+ * - From the walk (`unreadDarkScopes` lists what gets past it): a "}" inside
+ *   round or square brackets that nothing spells (`--x: (})`). It is counted
+ *   as closing a block where a browser reads it as part of the bracket. That
+ *   is no CSS a browser accepts either — it drops the declaration.
+ * - From `styleSheets`: text a browser reads as no sheet. A "}" with nothing
+ *   to close in a `<style>` that is commented out, or written inside a
+ *   script's string or a `<textarea>`, is refused like any other.
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
  * of the sheet and applies it, with every rule written after it inside.

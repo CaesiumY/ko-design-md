@@ -1717,6 +1717,51 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).toContain("1 closing brace(s)")
   })
 
+  // An end tag is one with a space, a line break, a slash or an attribute
+  // behind its name too. Read as text of the sheet, it runs two sheets into
+  // one, and a block left open in the first pairs with the brace in the second.
+  it.each([
+    ["a space", "</style >"],
+    ["a line break", "</style\n>"],
+    ["a slash", "</style/>"],
+    ["an attribute", '</style data-x="1">'],
+  ])("ends a sheet at an end tag written with %s", (_name, endTag) => {
+    const html = makeHtml({
+      extraHead: `<style>.a { color: red;${endTag}`,
+      style: `}\n${MEDIA}`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #2")
+    expect(issue.fix).toContain("at the top of the sheet")
+  })
+
+  // `</stylex>` is no end tag of a `<style>`: the sheet goes on behind it.
+  // Cut at `</stylex>`, the first sheet would end in front of the brace and
+  // nothing would be found.
+  it("does not end a sheet at a longer tag name", () => {
+    const html = makeHtml({
+      extraHead: "<style>.a { color: red; } </stylex> }</style>",
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
+  it("does not end a sheet at a tag closed by a space that is not HTML's", () => {
+    const NBSP = String.fromCharCode(0xa0)
+    const html = makeHtml({
+      extraHead: `<style>.a { color: red; } </style${NBSP}> }</style>`,
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
   // The merged layout, read the way the shipping gate reads it. The halves are
   // reconstructions: the dark one holds the dark sheet alone, with its scope
   // taken off. The finding is about the file the author wrote, so it is given

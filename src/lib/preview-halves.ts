@@ -366,6 +366,15 @@ function statementCut(prelude: string): number {
   return cut
 }
 
+/**
+ * A `<style>` block in the text, closed by `</style>` as written. The preview
+ * validator's `styleSheets` reads every end tag a browser accepts (`</style >`,
+ * `</style/>`); this does not, and need not: a block is used only when its
+ * content is the dark sheet exactly (`unscopeDarkBlock`), so one that runs past
+ * an end tag written another way matches nothing. The cost is a refusal — a
+ * dark sheet closed that way, or the sheet in front of it, leaves no block to
+ * unscope and the file is turned away as unreadable — never a wrong block.
+ */
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/gi
 
 /**
