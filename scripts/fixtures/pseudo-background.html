@@ -248,8 +248,9 @@
         at 5.32. A layer between that draws by a pseudo-element not read
         holds it. The wrapper is an ancestor of the run, so its drawing
         `::before` is read past the stack as well (`.stackedge`), which holds
-        it on its own: the check on a layer between is pinned by `.selfdraw`,
-        whose run is the element read and so never past the stack.
+        it on its own. The check on a layer between is the same test that
+        looks at the element read itself, and that one is pinned by
+        `.selfdraw`, whose run is never past the stack.
       - `.selfdraw` lays the `.cover` wash (10% black `::before`) under a run
         that is a stacking context (`z-index: 0`) and whose own `::before`
         at `z-index: -1`, taking no pointer events, draws a 40px black inset

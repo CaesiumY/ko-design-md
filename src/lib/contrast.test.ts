@@ -1058,8 +1058,10 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
     it("holds where something else of it may paint inside the frame", () => {
       // Glyphs or an image by its `content`.
       expect(textOver([frame({ content: '"→"' })])).toMatchObject(held)
-      // A shadow or a backdrop filter read only for where the box lies,
-      // which leaves them out of `unsure`.
+      // A shadow or a backdrop filter. A stack layer's pseudo-element has
+      // them in `unsure` as well; these records leave `unsure` empty to show
+      // the frame's own check holds without it, as it must for one read only
+      // for where it lies.
       expect(
         textOver([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
       ).toMatchObject(held)
