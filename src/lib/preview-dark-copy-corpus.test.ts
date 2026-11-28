@@ -74,12 +74,6 @@ describe("backlogDrift — the list held against its pin", () => {
 // a duplicate on purpose, one slug a line so previews walked in parallel PRs
 // do not collide, and it leaves with the list (#738).
 const PINNED_BACKLOG = [
-  "11st",
-  "baemin",
-  "class101",
-  "codeit",
-  "gmarket",
-  "greeting",
   "kyobobook",
   "line-design-system",
   "samsung-one-ui",

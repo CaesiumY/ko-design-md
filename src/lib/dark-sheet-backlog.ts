@@ -22,12 +22,6 @@
  * Once the list is empty, it, the pin and their handling go (#738).
  */
 export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
-  "11st",
-  "baemin",
-  "class101",
-  "codeit",
-  "gmarket",
-  "greeting",
   "kyobobook",
   "line-design-system",
   "samsung-one-ui",
@@ -91,14 +85,12 @@ export function backlogDrift(
  * walked and cannot be left as headroom.
  */
 export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
-  "11st": 51,
-  baemin: 37,
+  "11st": 2,
+  baemin: 1,
   bezier: 2,
   chzzk: 3,
   class101: 1,
-  codeit: 3,
-  gmarket: 22,
-  greeting: 1,
+  gmarket: 2,
   krds: 12,
   kyobobook: 59,
   likelion: 1,
