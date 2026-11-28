@@ -1590,12 +1590,28 @@ describe("validatePreviewPair — stray closing brace", () => {
     ["in front of a plain rule", ".a { color: red; }\n}\n.b { color: blue; }"],
     ["as the first thing in the sheet", `}\n${MEDIA}`],
     ["closing an @media block a second time", `${MEDIA}\n}\n.a { gap: 0; }`],
-    // Read the way the rule walk reads it, the "}" would be cut off with the
-    // statement in front of it.
     ["behind a statement at-rule", `@charset "utf-8";\n}\n.a { color: red; }`],
+    // Read the way the rule walk reads it, the "}" would be cut off with the
+    // statement behind it: the walk keeps only what follows the last ";".
+    [
+      "in front of a statement at-rule",
+      ".a { color: red; }\n}\n@import url(x.css);\n.b { color: blue; }",
+    ],
   ])("blocks a brace %s", (_name, style) => {
     const found = strays(withStyle(style))
     expect(found.map((i) => i.severity)).toEqual(["block", "block"])
+  })
+
+  // A browser reads the statement into the same prelude as the brace, and
+  // drops it with the rule behind it.
+  it("names a statement behind the brace with the block it takes", () => {
+    const [issue] = strays(
+      withStyle(
+        ".a { color: red; }\n}\n@import url(x.css);\n.b { color: blue; }"
+      )
+    )
+    expect(issue.fix).toContain("after `.a`")
+    expect(issue.fix).toContain("`@import url(x.css); .b`")
   })
 
   it("says where it is, what is in front of it and what the browser drops", () => {

@@ -1020,8 +1020,9 @@ function quotePrelude(text: string): string {
  *
  * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
  * over inside the next rule's selector, but not one at the end of a sheet,
- * where no rule follows, and not one behind a statement at-rule, which
- * `dropStatementAtRules` cuts off with the statement. The braces themselves
+ * where no rule follows, and not one in front of a statement at-rule
+ * (`} @import url(x.css);`): `dropStatementAtRules` keeps what follows the
+ * statement's ";" and cuts the brace off with it. The braces themselves
  * are read as the walk reads them — comments out, then `endOfSpelling` — so the
  * two agree on which brace opens or closes a block. They part over comments,
  * in the two places `blankCssComments` names: a comment opener inside a string
