@@ -24,7 +24,6 @@
 export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
   "11st",
   "baemin",
-  "class101",
   "codeit",
   "gmarket",
   "greeting",
