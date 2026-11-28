@@ -956,8 +956,9 @@ const STYLE_ELEMENT = new RegExp(
  * places, with no claim to have them all:
  *
  * - Text a browser reads as no sheet is handed over as one: a `<style>` inside
- *   an HTML comment (`unreadDarkScopes` lists it), inside a script's string,
- *   or inside a `<textarea>`, whose content is text.
+ *   an HTML comment, inside a script's string, or inside a `<textarea>`, whose
+ *   content is text. Every check that reads the sheets through this function
+ *   reads it as live (`unreadDarkScopes` says what that does to a dark rule).
  * - A start tag ends here at its first ">", so one with ">" inside a quoted
  *   attribute value hands the rest of the tag over as the sheet's first text.
  * - A `<style>` with no end tag anywhere behind it is no sheet here. A browser
@@ -1277,10 +1278,12 @@ const UNREAD_WHY = {
  *   (`[title={]`): no selector a browser accepts, and the rule is cut there
  *   all the same
  *
- * It errs the other way in one place: a `<style>` element inside an HTML
- * comment. The sheets are cut out of the document's text, so one that is
- * commented out is read as live, and a dark rule in it is judged like any
- * other — refused, if it is written one of the ways this function refuses.
+ * It errs the other way where `styleSheets` hands over text a browser reads
+ * as no sheet (its comment names some of the places). A `<style>` element
+ * inside an HTML comment is one: the sheets are cut out of the document's
+ * text, so one that is commented out is read as live, and a dark rule in it
+ * is judged like any other — refused, if it is written one of the ways this
+ * function refuses.
  */
 function unreadDarkScopes(lightRaw: string, darkRaw: string): Array<string> {
   const why = (rule: CssRule, isDark: boolean): string | null => {
