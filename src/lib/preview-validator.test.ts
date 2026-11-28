@@ -1644,6 +1644,30 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).not.toContain("read the block behind it")
   })
 
+  // A statement behind the brace is read into the same prelude as the brace,
+  // and a prelude the sheet ends on is dropped like one with a block. So it is
+  // lost already, and the finding names it.
+  it("names a statement between the brace and the end of the sheet", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n@layer x;\n"))
+    expect(issue.severity).toBe("block")
+    expect(issue.fix).toContain("after `.a`")
+    expect(issue.fix).toContain("takes `@layer x;` with it")
+    expect(issue.fix).not.toContain("{ … } with it")
+    expect(issue.fix).not.toContain("ends the sheet, so")
+    expect(issue.fix).not.toContain("read the block behind it")
+  })
+
+  it("names a block with nothing written in front of it in words", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n{ color: blue; }"))
+    expect(issue.fix).toContain("takes the block behind it { … } with it")
+    expect(issue.fix).not.toContain("``")
+  })
+
+  it("reads a comment behind the last brace as nothing written", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n/* end */\n"))
+    expect(issue.fix).toContain("ends the sheet, so")
+  })
+
   it("names every one of them, each on its own line", () => {
     const html = makeHtml({
       style: `.a { color: red; }\n}\n${MEDIA}\n.c { gap: 0; }\n}\n.d { gap: 0; }`,

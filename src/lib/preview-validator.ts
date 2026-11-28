@@ -988,8 +988,15 @@ interface StrayBrace {
   after: string | null
   /** The brace with whatever is written between that block and it. */
   written: string
-  /** The prelude of the block behind it, which a browser drops; none at the end of a sheet. */
+  /**
+   * What a browser drops with it: the text behind it, up to the "{" of the
+   * next block or, when no block follows, to the end of the sheet. Empty when
+   * a block follows with nothing written in front of it, and null when
+   * nothing is written between the brace and the end of the sheet.
+   */
   drops: string | null
+  /** Whether a block follows that text, and is dropped with it. */
+  dropsBlock: boolean
 }
 
 /** How much of a prelude a finding quotes before it cuts it short. */
@@ -1012,7 +1019,9 @@ function quotePrelude(text: string): string {
  * dropped with its block — all the rules of an `@media`, when that is what the
  * block was. Nothing reports it: the page renders, without those rules. A scope
  * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
- * the same prelude.
+ * the same prelude. A statement at-rule written behind the brace
+ * (`} @layer x;`) is in that prelude too: it goes with the rule, and with
+ * nothing more than the end of the sheet behind it, it goes alone.
  *
  * Each sheet is read on its own, as a browser reads it: a block left open in
  * one `<style>` ends with that element, and a "}" in the next one closes
@@ -1070,13 +1079,18 @@ function strayClosingBraces(html: string): Array<StrayBrace> {
         mark = k + 1
       } else {
         const open = blockOpen(css, k + 1)
+        const dropsBlock = open !== -1
+        const behind = quotePrelude(
+          css.slice(k + 1, dropsBlock ? open : css.length)
+        )
         out.push({
           line: html.slice(0, start + k).split("\n").length,
           sheet: n + 1,
           after,
           written:
             `${quotePrelude(dropStatementAtRules(css.slice(mark, k)))} }`.trim(),
-          drops: open === -1 ? null : quotePrelude(css.slice(k + 1, open)),
+          drops: dropsBlock || behind !== "" ? behind : null,
+          dropsBlock,
         })
         mark = k + 1
       }
@@ -1106,10 +1120,12 @@ function checkStrayBraces(
     `\`${s.written}\` ` +
     (s.drops === null
       ? "ends the sheet, so the next rule written behind it would be dropped"
-      : `takes \`${s.drops}\` { … } with it`)
+      : s.dropsBlock
+        ? `takes ${s.drops === "" ? "the block behind it" : `\`${s.drops}\``} { … } with it`
+        : `takes \`${s.drops}\` with it, up to the end of the sheet`)
   const rest = strays.length - STRAY_BRACE_NAMED
   // Only where a block is dropped is there one to read again.
-  const reread = strays.some((s) => s.drops !== null)
+  const reread = strays.some((s) => s.dropsBlock)
     ? " Then read the block behind it before trusting it: it has never applied, so it was never seen at any width or in either theme. In the dark sheet, a block that only repeats light's rules goes out with the brace instead of coming back — the dark sheet says only what dark changes."
     : ""
   issues.push(
