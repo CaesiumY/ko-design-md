@@ -22,7 +22,7 @@ export interface TitleSegment {
 export interface OgTemplateProps {
   /** Top-row breadcrumb segments rendered with meta caps. */
   breadcrumb: Array<BreadcrumbSegment>
-  /** Right-aligned colophon (e.g., "№ 001 / 2026.05"). */
+  /** Right-aligned colophon (e.g., "NO. 001 / 2026.05"). */
   colophon?: string
   /** Title segments — supports brand-colored fragments (e.g., the "/" in ko/design.md). */
   titleSegments: Array<TitleSegment>
@@ -172,6 +172,15 @@ export function OgTemplate({
                 style={{
                   color: seg.brand ? COLORS.brand : titleStyle.color,
                   wordBreak: "keep-all",
+                  // satori leaves the letter spacing after a segment's last
+                  // letter out of the gap to the next segment, so put it back
+                  // at each seam. This matches an unsplit title when each
+                  // segment is one word or mark; one that satori could wrap
+                  // inside ("ko/") still draws wider (title-spacing.test.ts).
+                  marginRight:
+                    i === titleSegments.length - 1
+                      ? 0
+                      : titleStyle.letterSpacing,
                 }}
               >
                 {seg.text}
