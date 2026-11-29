@@ -1,6 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { dirname, extname, join, relative, sep } from "node:path"
-import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import {
   deltaE,
@@ -8,6 +7,14 @@ import {
   parseOklch,
 } from "../../../../src/lib/oklch-convert"
 import { DELTA_E_TOLERANCE } from "../../../../src/lib/oklch-tolerance"
+import {
+  DESIGN_MD_BOARD_PREP_DIR,
+  DESIGN_MD_BOARD_PREP_FIXTURES,
+  DESIGN_MD_BOARD_PREP_KB_FIXTURES,
+  DESIGN_MD_BOARD_PREP_README,
+  DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
+  DESIGN_MD_BOARD_PREP_TEMPLATES,
+} from "../../../../src/lib/skill-asset-paths"
 
 // Guards the board-prep reference inputs (#785). These files are cut down from
 // two real onboardings and land in a public repository, so the checks are the
@@ -15,10 +22,15 @@ import { DELTA_E_TOLERANCE } from "../../../../src/lib/oklch-tolerance"
 // machine-local paths, and ids that still line up from claim to ledger after
 // the cut. What each later ticket does with the files is that ticket's test.
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-const FIXTURES = join(HERE, "fixtures")
-const TEMPLATES = join(HERE, "templates")
-const KB = join(FIXTURES, "kbstar")
+// Every `.claude/` path a test reads is a literal in `skill-asset-paths.ts`
+// (`.claude/rules/skill-wiring.md`), resolved from the repository root the way
+// `readRepoFile` does. This file walks those folders; it does not locate them.
+const fromRoot = (path: string) => join(process.cwd(), path)
+const HERE = fromRoot(DESIGN_MD_BOARD_PREP_DIR)
+const FIXTURES = fromRoot(DESIGN_MD_BOARD_PREP_FIXTURES)
+const TEMPLATES = fromRoot(DESIGN_MD_BOARD_PREP_TEMPLATES)
+const KB = fromRoot(DESIGN_MD_BOARD_PREP_KB_FIXTURES)
+const README = fromRoot(DESIGN_MD_BOARD_PREP_README)
 
 const walk = (dir: string): Array<string> =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -306,7 +318,7 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
   })
 
   it("sizes the hand-drawn sample artboard as its preview declares", () => {
-    const html = read(join(FIXTURES, "sample-board", "Sample.dc.html"))
+    const html = read(fromRoot(DESIGN_MD_BOARD_PREP_SAMPLE_BOARD))
     const preview = JSON.parse(
       html.match(/data-props='([^']+)'/)?.[1] ?? "{}"
     ).$preview
@@ -338,7 +350,7 @@ describe("board-prep templates and index", () => {
   })
 
   it("lists every template and every input folder in the README", () => {
-    const readme = read(join(HERE, "README.md"))
+    const readme = read(README)
     const folders = new Set(
       walk(FIXTURES).map((path) => `${dirname(rel(path))}/`)
     )
@@ -350,7 +362,7 @@ describe("board-prep templates and index", () => {
   // clusters that carry each case. Counted here from the files, so a re-cut
   // that changes a number fails until the README says the new one.
   it("states the counts and ids the README gives as the files have them", () => {
-    const readme = read(join(HERE, "README.md"))
+    const readme = read(README)
     const all = BUNDLES.flatMap((bundle) => clusters(bundle))
     const rows = adoptedRows()
     const withStatus = (status: string) =>

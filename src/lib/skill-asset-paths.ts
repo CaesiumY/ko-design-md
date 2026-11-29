@@ -23,6 +23,21 @@ export const DESIGN_MD_RUBRIC_PREVIEW =
 export const DESIGN_MD_STITCH_FORMAT =
   ".claude/skills/design-md/references/stitch-format.md"
 
+// The board-prep reference inputs and templates (#785). Mostly directories,
+// like `USE_DESIGN_MD_SKILL_DIR`: the guard test beside them walks each one, so
+// the files inside are found by listing rather than by an assembled name.
+export const DESIGN_MD_BOARD_PREP_DIR = ".claude/skills/design-md/board-prep"
+export const DESIGN_MD_BOARD_PREP_README =
+  ".claude/skills/design-md/board-prep/README.md"
+export const DESIGN_MD_BOARD_PREP_TEMPLATES =
+  ".claude/skills/design-md/board-prep/templates"
+export const DESIGN_MD_BOARD_PREP_FIXTURES =
+  ".claude/skills/design-md/board-prep/fixtures"
+export const DESIGN_MD_BOARD_PREP_KB_FIXTURES =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar"
+export const DESIGN_MD_BOARD_PREP_SAMPLE_BOARD =
+  ".claude/skills/design-md/board-prep/fixtures/sample-board/Sample.dc.html"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -76,6 +91,12 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
   DESIGN_MD_STITCH_FORMAT,
+  DESIGN_MD_BOARD_PREP_DIR,
+  DESIGN_MD_BOARD_PREP_README,
+  DESIGN_MD_BOARD_PREP_TEMPLATES,
+  DESIGN_MD_BOARD_PREP_FIXTURES,
+  DESIGN_MD_BOARD_PREP_KB_FIXTURES,
+  DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
