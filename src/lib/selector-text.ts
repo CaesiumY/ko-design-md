@@ -202,11 +202,13 @@ export function splitSelectorList(list: string): Array<string> {
  * catalogue's halves, so this arm is unreachable today and only stops a future
  * one from arriving unnoticed.
  *
- * The `html` arm is NOT that bet, and the difference matters because this one is
- * reachable: seed-design writes `html[data-theme="dark"] .snackbar` by hand.
- * That arm is exact only because `scopeSelector` refuses to treat such a
- * selector as already-scoped and lets it come out with the attribute twice —
- * stripping one prefix lands on the author's own text. Take the doubling away
+ * The `html` arm is NOT that bet, and the difference matters because this one
+ * has been reached: seed-design wrote `html[data-theme="dark"] .snackbar` by
+ * hand until its dark rules were moved into tokens (#737), and nothing stops
+ * the next preview writing one. That arm is exact only because `scopeSelector`
+ * refuses to treat such a selector as already-scoped and lets it come out with
+ * the attribute twice — stripping one prefix lands on the author's own text.
+ * Take the doubling away
  * (it reads like a defect; it has been "fixed" once) and this arm starts
  * inventing `html .snackbar`, a selector neither half ever held. If you change
  * either side, change both: they are one function and its inverse.
