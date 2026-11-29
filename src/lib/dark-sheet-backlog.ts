@@ -21,10 +21,7 @@
  * instead (`backlogDrift`). It is a lock of two edits, not an impossibility.
  * Once the list is empty, it, the pin and their handling go (#738).
  */
-export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
-  "line-design-system",
-  "seed-design",
-])
+export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set(["seed-design"])
 
 export type DarkCopyVerdict = "clean" | "warn" | "block" | "stale"
 
@@ -90,7 +87,7 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   krds: 12,
   kyobobook: 13,
   likelion: 1,
-  "line-design-system": 106,
+  "line-design-system": 6,
   nol: 5,
   remember: 3,
   "seed-design": 28,
