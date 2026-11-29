@@ -10,7 +10,16 @@ import { DELTA_E_TOLERANCE } from "../../../../src/lib/oklch-tolerance"
 import {
   DESIGN_MD_BOARD_PREP_DIR,
   DESIGN_MD_BOARD_PREP_FIXTURES,
-  DESIGN_MD_BOARD_PREP_KB_FIXTURES,
+  DESIGN_MD_BOARD_PREP_KB_ADOPTED,
+  DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_CANVAS,
+  DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_CLAIMS,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK,
+  DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
+  DESIGN_MD_BOARD_PREP_KB_VERIFY,
   DESIGN_MD_BOARD_PREP_README,
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   DESIGN_MD_BOARD_PREP_TEMPLATES,
@@ -22,14 +31,17 @@ import {
 // machine-local paths, and ids that still line up from claim to ledger after
 // the cut. What each later ticket does with the files is that ticket's test.
 
-// Every `.claude/` path a test reads is a literal in `skill-asset-paths.ts`
-// (`.claude/rules/skill-wiring.md`), resolved from the repository root the way
-// `readRepoFile` does. This file walks those folders; it does not locate them.
+// Paths come from `skill-asset-paths.ts` (`.claude/rules/skill-wiring.md`) and
+// resolve from the repository root the way `readRepoFile` does. A file this
+// test opens by name is a literal there. The only names built here come from
+// listing one of the folders that module names: `walk`, and the claim and
+// verdict files below.
 const fromRoot = (path: string) => join(process.cwd(), path)
 const HERE = fromRoot(DESIGN_MD_BOARD_PREP_DIR)
 const FIXTURES = fromRoot(DESIGN_MD_BOARD_PREP_FIXTURES)
 const TEMPLATES = fromRoot(DESIGN_MD_BOARD_PREP_TEMPLATES)
-const KB = fromRoot(DESIGN_MD_BOARD_PREP_KB_FIXTURES)
+const CLAIMS_DIR = fromRoot(DESIGN_MD_BOARD_PREP_KB_CLAIMS)
+const VERIFY_DIR = fromRoot(DESIGN_MD_BOARD_PREP_KB_VERIFY)
 const README = fromRoot(DESIGN_MD_BOARD_PREP_README)
 
 const walk = (dir: string): Array<string> =>
@@ -38,16 +50,33 @@ const walk = (dir: string): Array<string> =>
   )
 const rel = (path: string) => relative(HERE, path).split(sep).join("/")
 const read = (path: string) => readFileSync(path, "utf8")
-const kbJson = (...segments: Array<string>) =>
-  JSON.parse(read(join(KB, ...segments)))
+const repoJson = (path: string) => JSON.parse(read(fromRoot(path)))
+// The files a folder holds, by listing. Sorted, because the order a directory
+// lists in is the file system's.
+const listed = (dir: string) =>
+  readdirSync(dir)
+    .sort()
+    .map((name) => ({ name, path: join(dir, name) }))
 
 // Everything the folder ships except this file, which has to spell the
 // forbidden patterns out.
 const shipped = () =>
   walk(HERE).filter((path) => rel(path) !== "fixtures.test.ts")
 
-const BUNDLES = ["published", "type", "web-render"] as const
 const LENSES = ["value", "layer", "reach"] as const
+type Lens = (typeof LENSES)[number]
+
+// A bundle is whatever the verify folder has a cluster file for; its verdict
+// files are found the same way, by the lens their name ends in.
+const clusterFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
+  const match = /^(.+)-clusters\.json$/.exec(name)
+  return match ? [{ bundle: match[1], path }] : []
+})
+const lensFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
+  const match = /^(.+)-(value|layer|reach)\.json$/.exec(name)
+  return match ? [{ bundle: match[1], lens: match[2] as Lens, path }] : []
+})
+const BUNDLES = clusterFiles.map(({ bundle }) => bundle)
 
 interface Claim {
   id: string
@@ -64,16 +93,37 @@ interface AdoptedRow {
   cluster_id: string
   status: string
   quote: string
+  statement: string
+  value: unknown
+  kind: unknown
+  tally: Record<string, number>
+  original?: unknown
+}
+interface Verdict {
+  cluster_id: string
+  verdict: string
+  corrected_statement?: unknown
+  corrected_value?: unknown
+  corrected_kind?: unknown
 }
 
 const claims = (): Array<Claim> =>
-  readdirSync(join(KB, "claims")).flatMap(
-    (name) => kbJson("claims", name).claims as Array<Claim>
+  listed(CLAIMS_DIR).flatMap(
+    ({ path }) => JSON.parse(read(path)).claims as Array<Claim>
   )
 const clusters = (bundle: string): Array<Cluster> =>
-  kbJson("verify", `${bundle}-clusters.json`).clusters
+  clusterFiles
+    .filter((file) => file.bundle === bundle)
+    .flatMap(({ path }) => JSON.parse(read(path)).clusters as Array<Cluster>)
+const lensFile = (
+  bundle: string,
+  lens: Lens
+): { lens: string; verdicts: Array<Verdict> } | undefined => {
+  const file = lensFiles.find((f) => f.bundle === bundle && f.lens === lens)
+  return file && JSON.parse(read(file.path))
+}
 const adoptedRows = (): Array<AdoptedRow> => {
-  const table = kbJson("verify", "adopted.json")
+  const table = repoJson(DESIGN_MD_BOARD_PREP_KB_ADOPTED)
   return [...table.adopted, ...table.refuted, ...table.unverified]
 }
 
@@ -82,6 +132,8 @@ describe("board-prep reference inputs: what may ship", () => {
   it("ships something to check", () => {
     expect(walk(FIXTURES).length).toBeGreaterThan(0)
     expect(walk(TEMPLATES).length).toBeGreaterThan(0)
+    // `it.each` over no bundles would register no test at all.
+    expect(BUNDLES.length).toBeGreaterThan(0)
   })
 
   it("holds text files only", () => {
@@ -153,12 +205,65 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
     const ids = clusters(bundle).map((cluster) => cluster.cluster_id)
     expect(ids.length).toBeGreaterThan(0)
     for (const lens of LENSES) {
-      const file = kbJson("verify", `${bundle}-${lens}.json`)
-      expect(file.lens).toBe(lens)
-      expect(
-        file.verdicts.map((v: { cluster_id: string }) => v.cluster_id)
-      ).toEqual(ids)
+      const file = lensFile(bundle, lens)
+      expect(file, `${bundle} has a ${lens} file`).toBeDefined()
+      expect(file?.lens).toBe(lens)
+      expect(file?.verdicts.map((v) => v.cluster_id)).toEqual(ids)
     }
+  })
+
+  // The README's adoption rule, run over the three verdicts of each cluster.
+  // #796 writes the real script against this table, so the rule as written and
+  // the rows it is said to have produced must agree, on every status.
+  it("derives each row's status, tally, and corrected text from its verdicts", () => {
+    const nameOf = (verdict: string) =>
+      ["확인", "정정", "반증", "미검토"].find((name) =>
+        verdict.trim().startsWith(name)
+      ) ?? "미확인"
+    const rows = new Map(adoptedRows().map((row) => [row.cluster_id, row]))
+    // The case the rule is easiest to get wrong: refuted, yet rewritten.
+    expect(
+      adoptedRows().filter(
+        (row) => row.status === "반증" && row.original !== undefined
+      ).length
+    ).toBeGreaterThan(0)
+    for (const bundle of BUNDLES)
+      for (const { cluster_id } of clusters(bundle)) {
+        const votes = LENSES.map((lens) =>
+          lensFile(bundle, lens)?.verdicts.find(
+            (v) => v.cluster_id === cluster_id
+          )
+        )
+        const names = votes.map((v) => (v ? nameOf(v.verdict) : "미검토"))
+        const count = (name: string) => names.filter((n) => n === name).length
+        const corrected = count("정정")
+        const confirm = count("확인") + corrected
+        const status =
+          count("반증") > 0
+            ? "반증"
+            : confirm < 2
+              ? "미확인"
+              : corrected > 0
+                ? "정정 채택"
+                : "채택"
+        const row = rows.get(cluster_id)
+        expect(row?.status, cluster_id).toBe(status)
+        expect(row?.tally, cluster_id).toEqual({
+          confirm,
+          corrected,
+          refute: count("반증"),
+          unchecked: count("미검토"),
+        })
+        // A correction rewrites the row whatever its status, refuted included.
+        expect(row?.original !== undefined, cluster_id).toBe(corrected > 0)
+        // Each field takes the last correction that filled it, in lens order.
+        for (const field of ["statement", "value", "kind"] as const) {
+          const last = votes
+            .filter((v, i) => names[i] === "정정" && v?.[`corrected_${field}`])
+            .at(-1)?.[`corrected_${field}`]
+          if (last) expect(row?.[field], `${cluster_id} ${field}`).toBe(last)
+        }
+      }
   })
 
   it("gives every cluster one row in the adoption table", () => {
@@ -170,7 +275,9 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         .map((row) => row.cluster_id)
         .sort()
     ).toEqual([...ids].sort())
-    expect(kbJson("verify", "adopted.json").totals.clusters).toBe(ids.length)
+    expect(repoJson(DESIGN_MD_BOARD_PREP_KB_ADOPTED).totals.clusters).toBe(
+      ids.length
+    )
   })
 
   // The slice was chosen so later tests have each case to hand. Losing one in
@@ -196,7 +303,7 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         .filter((row) => row.status === "채택" || row.status === "정정 채택")
         .map((row) => row.cluster_id)
     )
-    const ledger = kbJson("ledger", "tokens.json")
+    const ledger = repoJson(DESIGN_MD_BOARD_PREP_KB_LEDGER)
     const keys = ledger.entries.map((entry: { key: string }) => entry.key)
     expect(new Set(keys).size).toBe(keys.length)
     for (const entry of ledger.entries as Array<{
@@ -209,13 +316,13 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         entry.key
       ).toEqual([])
     }
-    const check = kbJson("ledger", "tokens-check.json")
+    const check = repoJson(DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK)
     expect(check.blocks).toEqual([])
     expect(check.warns).toEqual([])
   })
 
   it("lists each artboard once on the canvas, in range and apart", () => {
-    const canvas = kbJson("board", "canvas.json")
+    const canvas = repoJson(DESIGN_MD_BOARD_PREP_KB_CANVAS)
     const frames = Object.entries(canvas.boards) as Array<
       [string, { x: number; y: number; w: number; h: number }]
     >
@@ -241,16 +348,16 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it("names only canvas artboards in the review files", () => {
     const boards = new Set(
-      Object.keys(kbJson("board", "canvas.json").boards).map((file) =>
+      Object.keys(repoJson(DESIGN_MD_BOARD_PREP_KB_CANVAS).boards).map((file) =>
         file.replace(/\.dc\.html$/, "")
       )
     )
-    const review = kbJson("review", "board-review-1.json")
+    const review = repoJson(DESIGN_MD_BOARD_PREP_KB_REVIEW)
     const reviewed = Object.keys(review.by_board)
     expect(reviewed.length).toBeGreaterThan(0)
     expect(reviewed.filter((board) => !boards.has(board))).toEqual([])
     expect(
-      Object.keys(kbJson("review", "board-keys.json")).filter(
+      Object.keys(repoJson(DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS)).filter(
         (board) => !boards.has(board)
       )
     ).toEqual([])
@@ -271,15 +378,17 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it("keys the review files to ledger entries", () => {
     const keys = new Set(
-      kbJson("ledger", "tokens.json").entries.map(
+      repoJson(DESIGN_MD_BOARD_PREP_KB_LEDGER).entries.map(
         (entry: { key: string }) => entry.key
       )
     )
     const perBoard = Object.values(
-      kbJson("review", "board-keys.json")
+      repoJson(DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS)
     ).flat() as Array<string>
     const changed = (
-      kbJson("review", "changed-keys-r1.json").changed as Array<{ key: string }>
+      repoJson(DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS).changed as Array<{
+        key: string
+      }>
     ).map(({ key }) => key)
     expect(perBoard.length).toBeGreaterThan(0)
     expect(changed.length).toBeGreaterThan(0)
@@ -293,11 +402,11 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
   // value beside it?) instead of copying the generator's formatting.
   it("decodes every colour-table row back to the value beside it", () => {
     const keys = new Set(
-      kbJson("ledger", "tokens.json").entries.map(
+      repoJson(DESIGN_MD_BOARD_PREP_KB_LEDGER).entries.map(
         (entry: { key: string }) => entry.key
       )
     )
-    const rows = read(join(KB, "ledger", "oklch-table.md"))
+    const rows = read(fromRoot(DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE))
       .split("\n")
       .map((line) => line.split("|").map((cell) => cell.trim()))
       .filter((cells) => cells[1]?.startsWith("#"))
@@ -374,11 +483,11 @@ describe("board-prep templates and index", () => {
         .filter((claim) => claim.absence)
         .map((claim) => claim.id)
     )
-    const review = kbJson("review", "board-review-1.json")
+    const review = repoJson(DESIGN_MD_BOARD_PREP_KB_REVIEW)
 
     const phrases = [
       `주장 ${claims().length}건`,
-      `각도 파일 ${readdirSync(join(KB, "claims")).length}개`,
+      `각도 파일 ${listed(CLAIMS_DIR).length}개`,
       `묶음 ${all.length}개`,
       `채택 ${withStatus("채택").length}, 정정 채택 ${withStatus("정정 채택").length}`,
       `반증 ${withStatus("반증").length}(${ids(withStatus("반증"))})`,
@@ -394,8 +503,8 @@ describe("board-prep templates and index", () => {
           .map((cluster) => cluster.cluster_id)
       )}.`,
       `나오는 층: ${ids([...new Set(claims().map((claim) => claim.layer))].sort())}.`,
-      `값 정본 ${kbJson("ledger", "tokens.json").entries.length}줄`,
-      `아트보드 ${Object.keys(kbJson("board", "canvas.json").boards).length}장`,
+      `값 정본 ${repoJson(DESIGN_MD_BOARD_PREP_KB_LEDGER).entries.length}줄`,
+      `아트보드 ${Object.keys(repoJson(DESIGN_MD_BOARD_PREP_KB_CANVAS).boards).length}장`,
       `검수 지적 ${review.totals.findings}건`,
     ]
     expect(phrases.filter((phrase) => !readme.includes(phrase))).toEqual([])
