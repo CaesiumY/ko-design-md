@@ -173,8 +173,8 @@ describe("board-prep reference inputs: what may ship", () => {
     ["a home directory", /[\\/](?:Users|home)[\\/]/],
     ["a backslash path separator", /\\(?![nt"\\/u])|\\\\/],
     ["an uploaded-asset id", /_blob\/[0-9a-f]{8}/],
-    ["a workflow run id", /\bwf_[0-9a-f]{6}/],
-    ["an inlined binary", /data:[a-z]+\/[a-z0-9.+-]+;base64/i],
+    ["a workflow run id", /\bwf_[a-z0-9-]{6,}/],
+    ["an inlined data URI", /data:[a-z]+\/[a-z0-9.+-]+[;,]/i],
     ["a font declaration", /@font-face\s*\{/],
   ])("carries no %s", (_what, pattern) => {
     const hits = shipped().filter((path) => pattern.test(read(path)))
