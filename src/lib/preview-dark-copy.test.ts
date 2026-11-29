@@ -779,8 +779,7 @@ describe("a copy the pairing does not find is still counted", () => {
 
 // What the pairing cannot read is not left to pass as "no copy found". A rule
 // that names the dark theme anywhere but on the root, in front, is refused
-// outright — on the not-yet-walked list too: the list excuses copies that
-// were found, not rules that were never read.
+// outright.
 describe("dark-scope-unread", () => {
   const COPIED_BTN =
     ".btn { padding: 8px 12px; border-radius: 8px; background: oklch(0.62 0.18 250); }"
@@ -811,14 +810,6 @@ describe("dark-scope-unread", () => {
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
     expect(issues[0].fix).toContain('.wrap [data-theme="dark"] .btn')
-  })
-
-  it("blocks on the not-yet-walked list as well", () => {
-    expect(
-      unread(LIGHT, `${DARK_TOKENS}\n:is([data-theme="dark"]) ${COPIED_BTN}`, {
-        darkCopyBacklog: new Set(["demo"]),
-      }).map((i) => i.severity)
-    ).toEqual(["block"])
   })
 
   // Light is what is written bare, so "everywhere but dark" is no scope the
@@ -1081,48 +1072,25 @@ describe("dark-sheet-copy — the split layout", () => {
   })
 })
 
-describe("dark-sheet-copy — the not-yet-walked list", () => {
+// No slug is excused. While the catalogue was being walked a preview could be
+// listed as not yet done and its copies came out as warnings; `toss` and
+// `seed-design` were among those, and stand here for any shipped slug.
+describe("dark-sheet-copy — severity", () => {
   const COPY = `${DARK_TOKENS}\n[data-theme="dark"] .btn:hover { background: oklch(0.56 0.18 250); }`
-  const severityOf = (dark: string, backlog: Array<string>) =>
-    validatePreviewPair(
-      mergedInput(LIGHT, dark, { darkCopyBacklog: new Set(backlog) })
-    )
-      .issues.filter(
-        (i) =>
-          i.rule === "dark-sheet-copy" || i.rule === "dark-copy-backlog-stale"
-      )
-      .map((i) => `${i.severity} ${i.rule}`)
+  const severityOf = (dark: string, slug: string) =>
+    found(mergedInput(LIGHT, dark, { slug })).map((i) => i.severity)
 
-  it("warns on a copy in a listed slug", () => {
-    expect(severityOf(COPY, ["demo"])).toEqual(["warn dark-sheet-copy"])
-  })
+  it.each(["demo", "toss", "seed-design"])(
+    "blocks a copy in the preview of %s",
+    (slug) => {
+      expect(severityOf(COPY, slug)).toEqual(["block"])
+    }
+  )
 
-  it("blocks a copy in a slug that is not listed", () => {
-    expect(severityOf(COPY, ["other"])).toEqual(["block dark-sheet-copy"])
-  })
-
-  it("blocks a listed slug that has nothing left to walk, naming the list", () => {
-    expect(severityOf(DARK_TOKENS, ["demo"])).toEqual([
-      "block dark-copy-backlog-stale",
-    ])
-    const issue = validatePreviewPair(
-      mergedInput(LIGHT, DARK_TOKENS, { darkCopyBacklog: new Set(["demo"]) })
-    ).issues.find((i) => i.rule === "dark-copy-backlog-stale")
-    expect(issue?.fix).toContain("DARK_COPY_BACKLOG")
-    expect(issue?.fix).toContain("src/lib/dark-sheet-backlog.ts")
-  })
-
-  it("says nothing about an unlisted slug with no copy", () => {
-    expect(severityOf(DARK_TOKENS, ["other"])).toEqual([])
-  })
-
-  // A fixture that passes no list reads the recorded one, and `demo` is not a
-  // catalogue slug — so the default is "not listed", which blocks.
-  it("reads the recorded list when the caller passes none", () => {
-    expect(
-      validatePreviewPair(mergedInput(LIGHT, COPY))
-        .issues.filter((i) => i.rule === RULE)
-        .map((i) => i.severity)
-    ).toEqual(["block"])
-  })
+  it.each(["demo", "toss", "seed-design"])(
+    "says nothing about the preview of %s when it has no copy",
+    (slug) => {
+      expect(severityOf(DARK_TOKENS, slug)).toEqual([])
+    }
+  )
 })

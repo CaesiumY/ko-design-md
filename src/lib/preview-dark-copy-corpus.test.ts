@@ -2,96 +2,22 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { readPreviewSlugs } from "../../scripts/audit-contrast-slugs"
-import {
-  DARK_COPY_BACKLOG,
-  DARK_OVERRIDE_RULES,
-  backlogDrift,
-  darkCopyVerdict,
-} from "./dark-sheet-backlog"
+import { DARK_OVERRIDE_RULES } from "./dark-sheet-backlog"
 import { readPreviewHalves } from "./preview-halves"
 import { darkSheetReport } from "./preview-validator"
 import type { DarkSheetReport } from "./preview-validator"
 
-// The two records in `dark-sheet-backlog.ts`, held to the shipped previews.
+// The dark sheets of the shipped previews, held to ADR 0015's dark rule.
 //
-// `validate:previews` already judges each preview against the not-yet-walked
-// list. What it cannot see is the list itself going wrong — a slug on it with
-// no preview behind it, or a slug put on it to turn a block into a warning —
-// or the second record at all: the number of dark rules written outside tokens
-// is not a property of one document being right or wrong, it is a number that
+// `validate:previews` already blocks a preview whose dark sheet restates a
+// light rule; the same is asserted here so that `pnpm test` names the slug.
+// What `validate:previews` cannot see at all is the record in
+// `dark-sheet-backlog.ts`: the number of dark rules written outside tokens is
+// not a property of one document being right or wrong, it is a number that
 // must not move unannounced.
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const PREVIEW = join(ROOT, "public", "preview")
-
-describe("darkCopyVerdict — the three cases of the list, and the quiet one", () => {
-  it("warns on a listed slug that still has copies", () => {
-    expect(darkCopyVerdict(true, 12)).toBe("warn")
-  })
-  it("blocks an unlisted slug that has copies", () => {
-    expect(darkCopyVerdict(false, 1)).toBe("block")
-  })
-  it("calls a listed slug with no copies stale", () => {
-    expect(darkCopyVerdict(true, 0)).toBe("stale")
-  })
-  it("is clean for an unlisted slug with no copies", () => {
-    expect(darkCopyVerdict(false, 0)).toBe("clean")
-  })
-})
-
-describe("backlogDrift — the list held against its pin", () => {
-  it("names a new slug put on the list", () => {
-    expect(backlogDrift(["toss", "newcomer"], ["toss"])).toEqual({
-      added: ["newcomer"],
-      walked: [],
-    })
-  })
-  // A set frozen at the first day's members would wave this one through: the
-  // walked slug would still be in it. The pin lost the slug when it was walked.
-  it("names a walked slug put back on the list", () => {
-    expect(backlogDrift(["toss", "krds"], ["toss"])).toEqual({
-      added: ["krds"],
-      walked: [],
-    })
-  })
-  it("names a slug taken off the list and left in the pin", () => {
-    expect(backlogDrift(["toss"], ["toss", "krds"])).toEqual({
-      added: [],
-      walked: ["krds"],
-    })
-  })
-  it("is quiet when the two agree, in any order", () => {
-    expect(backlogDrift(["toss", "krds"], ["krds", "toss"])).toEqual({
-      added: [],
-      walked: [],
-    })
-  })
-})
-
-// The list's lock. A test reads the tree and not its history, so "nothing is
-// added" can only be held by a second copy: putting a slug on the list takes
-// an edit here as well, and this is the edit the failure below refuses. It is
-// a duplicate on purpose, one slug a line so previews walked in parallel PRs
-// do not collide, and it leaves with the list (#738).
-const PINNED_BACKLOG: Array<string> = []
-
-describe("the not-yet-walked list against its pin", () => {
-  const { added, walked } = backlogDrift(DARK_COPY_BACKLOG, PINNED_BACKLOG)
-
-  it("has had no slug added to it", () => {
-    expect(
-      added,
-      `put on DARK_COPY_BACKLOG (src/lib/dark-sheet-backlog.ts): ${added.join(", ")}. The list only shrinks. Do not add a slug to it, and do not add it to PINNED_BACKLOG here to get past this: walk the copies out of the preview instead. \`pnpm validate:previews --slug <slug> --verbose\` names them and says how.`
-    ).toEqual([])
-  })
-
-  it("has no walked slug left in the pin", () => {
-    expect(
-      walked,
-      `off DARK_COPY_BACKLOG and still in PINNED_BACKLOG: ${walked.join(", ")}. A walked slug leaves both. Take the line(s) out of PINNED_BACKLOG in this file.`
-    ).toEqual([])
-  })
-})
 
 describe("the dark sheets of the shipped catalogue", () => {
   // Merged previews only: a split pair has no dark sheet to read against light
@@ -124,14 +50,6 @@ describe("the dark sheets of the shipped catalogue", () => {
     ).toEqual([])
   })
 
-  it("lists only slugs that ship a merged preview", () => {
-    const orphans = [...DARK_COPY_BACKLOG].filter((s) => !slugs.includes(s))
-    expect(
-      orphans,
-      `on the not-yet-walked list with no merged preview to walk: ${orphans.join(", ")}. Take them out of DARK_COPY_BACKLOG in src/lib/dark-sheet-backlog.ts.`
-    ).toEqual([])
-  })
-
   it("records a rule count only for slugs that ship a merged preview", () => {
     const orphans = Object.keys(DARK_OVERRIDE_RULES).filter(
       (s) => !slugs.includes(s)
@@ -143,16 +61,12 @@ describe("the dark sheets of the shipped catalogue", () => {
   })
 
   for (const slug of slugs) {
-    it(`${slug}: copies in the dark sheet agree with the not-yet-walked list`, () => {
-      const listed = DARK_COPY_BACKLOG.has(slug)
+    it(`${slug}: the dark sheet restates no light rule`, () => {
       const { copies } = reportOf(slug)
-      const verdict = darkCopyVerdict(listed, copies.length)
       expect(
-        verdict,
-        verdict === "block"
-          ? `${slug} is not on the not-yet-walked list, but its [data-theme="dark"] sheet restates ${copies.length} light rule(s). \`pnpm validate:previews --slug ${slug} --verbose\` names them and says how to fix them; do not add the slug to DARK_COPY_BACKLOG, which only shrinks (the pin in this file fails an addition).`
-          : `${slug} is on the not-yet-walked list, but its dark sheet no longer restates any light rule. Take it out of DARK_COPY_BACKLOG in src/lib/dark-sheet-backlog.ts, and out of PINNED_BACKLOG in this file.`
-      ).toBe(listed ? "warn" : "clean")
+        copies,
+        `${slug}: the [data-theme="dark"] sheet restates ${copies.length} light rule(s). \`pnpm validate:previews --slug ${slug} --verbose\` names them and says how to fix them.`
+      ).toEqual([])
     })
 
     it(`${slug}: the number of dark rules written outside tokens is the recorded one`, () => {

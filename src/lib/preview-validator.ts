@@ -1,7 +1,6 @@
 import { brotliCompressSync, constants } from "node:zlib"
 import { readFrontmatter } from "./frontmatter"
 import { buildDoc } from "./site-frontmatter"
-import { DARK_COPY_BACKLOG, darkCopyVerdict } from "./dark-sheet-backlog"
 import { bodyOf, isBlankText, walkHtml } from "./html-walk"
 import { hasAppliedReduceBlock, hasCssMotion } from "./reduced-motion-block"
 import {
@@ -68,10 +67,6 @@ export interface PreviewValidationInput {
   // logo-img-missing warn applies.
   expectedLogoSrc?: string
   expectedWordmarkSrc?: string
-  // Slugs whose dark sheet has not been walked yet — see `checkDarkSheetCopy`.
-  // Left out by every real caller, which then reads the recorded list; a test
-  // passes its own so it can put a fixture slug on or off it.
-  darkCopyBacklog?: ReadonlySet<string>
 }
 
 export interface CoverageMetric {
@@ -2498,9 +2493,8 @@ const DARK_COPY_NAMED = 3
  * fails on a slug in `public/preview/` that holds two files. A pair still
  * arrives here from staging (`--light` with `--dark`), and is not judged.
  *
- * Severity comes from the not-yet-walked list, in the three cases
- * `darkCopyVerdict` names. One issue per document however many rules there are:
- * the finding is the sheet, not each rule in it.
+ * A copy blocks, in every preview. One issue per document however many rules
+ * there are: the finding is the sheet, not each rule in it.
  */
 function checkDarkSheetCopy(
   input: PreviewValidationInput,
@@ -2509,9 +2503,8 @@ function checkDarkSheetCopy(
   const served = input.served
   if (served?.length !== 1) return
   const [{ name }] = served
-  const backlog = input.darkCopyBacklog ?? DARK_COPY_BACKLOG
-  // Before the copies, and whatever the list says: a rule the pairing cannot
-  // read is not one it found clean.
+  // Before the copies: a rule the pairing cannot read is not one it found
+  // clean.
   const unread = unreadDarkScopes(input.lightRaw, input.darkRaw)
   if (unread.length > 0) {
     const rest = unread.length - DARK_COPY_NAMED
@@ -2530,18 +2523,7 @@ function checkDarkSheetCopy(
     )
   }
   const { copies } = darkSheetReport(input.lightRaw, input.darkRaw)
-  const verdict = darkCopyVerdict(backlog.has(input.slug), copies.length)
-  if (verdict === "clean") return
-  if (verdict === "stale") {
-    issues.push(
-      block(
-        "dark-copy-backlog-stale",
-        name,
-        `${input.slug} is on the not-yet-walked list, but its [data-theme="dark"] sheet no longer restates any light rule. Take the slug out of DARK_COPY_BACKLOG in src/lib/dark-sheet-backlog.ts and out of its pin (PINNED_BACKLOG in src/lib/preview-dark-copy-corpus.test.ts), so a copy that comes back is blocked rather than waved through as backlog.`
-      )
-    )
-    return
-  }
+  if (copies.length === 0) return
   // Joined with a semicolon: a selector list carries commas of its own.
   const named = copies.slice(0, DARK_COPY_NAMED).join("; ")
   const rest = copies.length - DARK_COPY_NAMED
@@ -2555,15 +2537,7 @@ function checkDarkSheetCopy(
     "change, and let the rest go. Do not delete on sight — the dark scope " +
     "outranks light rules a same-valued copy would otherwise lose to, so " +
     "compare the rendering before and after with `pnpm preview:dom-diff`."
-  issues.push(
-    verdict === "block"
-      ? block("dark-sheet-copy", name, what + remedy)
-      : warn(
-          "dark-sheet-copy",
-          name,
-          `${what}${remedy} A warning only while ${input.slug} is on the not-yet-walked list (DARK_COPY_BACKLOG).`
-        )
-  )
+  issues.push(block("dark-sheet-copy", name, what + remedy))
 }
 
 export function validatePreviewPair(
