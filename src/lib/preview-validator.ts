@@ -955,10 +955,12 @@ const STYLE_ELEMENT = new RegExp(
  * in its tree, and where the two part this reads the text. Among those
  * places, with no claim to have them all:
  *
- * - Text a browser reads as no sheet is handed over as one: a `<style>` inside
- *   an HTML comment, inside a script's string, or inside a `<textarea>`, whose
- *   content is text. Every check that reads the sheets through this function
- *   reads it as live (`unreadDarkScopes` says what that does to a dark rule).
+ * - Text a browser reads as no sheet is handed over as one, wherever
+ *   `<style>` is written that a browser reads as text and not as a tag: inside
+ *   an HTML comment, a script's string, an element whose content is text
+ *   (`<textarea>`, `<title>`), an attribute's value. Every check that reads
+ *   the sheets through this function reads it as live (`unreadDarkScopes`
+ *   says what that does to a dark rule).
  *   Where it has no end tag of its own in there, the pattern runs on to the end
  *   tag of the real sheet behind it and the two are handed over as one: the
  *   real sheet's rules are read behind that text, and inside whatever block it
@@ -1064,18 +1066,21 @@ function quotePrelude(text: string): string {
  *   is no CSS a browser accepts either — it drops the declaration.
  * - From `styleSheets`: the text it hands over where its pattern and a browser
  *   part (its comment names some of the places). A "}" with nothing to close
- *   in a `<style>` that is commented out, or written inside a script's string
- *   or a `<textarea>`, is refused like any other. The same cut can hide a
- *   brace of a real sheet instead (the last paragraph).
+ *   in a `<style>` written in one of them — commented out, say — is refused
+ *   like any other. The same cut can hide a brace of a real sheet instead
+ *   (the last paragraph).
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
  * of the sheet and applies it, with every rule written after it inside.
  *
  * Not found, both times by way of `styleSheets`: a brace in a `<style>` with no
  * end tag behind it, which is not read at all, and a brace in a sheet that is
- * cut together with dead text in front of it — a `<style>` with no end tag of
- * its own inside an HTML comment or a script's string. Where that text leaves
- * a "{" open, the brace is read as closing it.
+ * cut together with dead text in front of it. That text is a `<style>` with no
+ * end tag of its own, written anywhere a browser reads it as text and not as a
+ * tag — for example in an HTML comment, a script's string, a `<textarea>` or
+ * `<title>`, an attribute's value (the `styleSheets` comment says why, and
+ * does not claim to name every such place). Where it leaves a "{" open, the
+ * brace is read as closing it.
  */
 function strayClosingBraces(html: string): Array<StrayBraces> {
   const out: Array<StrayBraces> = []

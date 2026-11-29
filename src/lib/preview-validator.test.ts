@@ -1934,13 +1934,16 @@ describe("validatePreviewPair — stray closing brace", () => {
   })
 
   // A known miss, pinned so that a change to how the sheets are cut meets it.
-  // A browser reads no `<style>` in a comment or in a script's string, and
-  // drops the @media block behind the brace. Here the sheet is cut from that
+  // A browser reads no `<style>` tag in any of these, and drops the @media
+  // block behind the brace. Here the sheet is cut from that
   // `<style>` to the end tag of the real one, the "{" left open in front pairs
   // with the brace, and nothing is found (`styleSheets` says why).
   it.each([
     ["an HTML comment", "<!-- <style>.x { -->"],
     ["a script's string", "<script>const t = '<style>.x {'</script>"],
+    ["a <textarea>", "<textarea><style>.x {</textarea>"],
+    ["a <title>", "<title><style>.x {</title>"],
+    ["an attribute's value", '<meta name="x" content="<style>.x {">'],
   ])(
     "misses a brace behind a <style> with no end tag in %s",
     (_name, hidden) => {
