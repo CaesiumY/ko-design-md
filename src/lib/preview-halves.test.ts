@@ -396,7 +396,8 @@ describe("unscopeDarkSheet", () => {
   // author wrote. That doubling
   // was "fixed" once (#285) as a selector nobody writes, and the fix made this
   // reader invent `html .snackbar`, a selector neither half held. seed-design
-  // ships the shape, so the inverse is pinned here on the bytes it carries.
+  // shipped the shape until #737 walked it, so the inverse is pinned here on
+  // the bytes it carried.
   it("returns an author's own html[data-theme] scope, not a bare html", () => {
     const out = unscopeDarkSheet(
       'html[data-theme="dark"][data-theme="dark"] .snackbar{background:#000}'
