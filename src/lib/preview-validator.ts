@@ -955,10 +955,16 @@ const STYLE_ELEMENT = new RegExp(
  * in its tree, and where the two part this reads the text. Among those
  * places, with no claim to have them all:
  *
- * - Text a browser reads as no sheet is handed over as one: a `<style>` inside
- *   an HTML comment, inside a script's string, or inside a `<textarea>`, whose
- *   content is text. Every check that reads the sheets through this function
- *   reads it as live (`unreadDarkScopes` says what that does to a dark rule).
+ * - Text a browser reads as no sheet is handed over as one, wherever
+ *   `<style>` is written that a browser reads as text and not as a tag: inside
+ *   an HTML comment, a script's string, an element whose content is text
+ *   (`<textarea>`, `<title>`), an attribute's value. Every check that reads
+ *   the sheets through this function reads it as live (`unreadDarkScopes`
+ *   says what that does to a dark rule).
+ *   Where it has no end tag of its own in there, the pattern runs on to the end
+ *   tag of the real sheet behind it and the two are handed over as one: the
+ *   real sheet's rules are read behind that text, and inside whatever block it
+ *   leaves open (`strayClosingBraces` says what that hides from it).
  * - A start tag ends here at its first ">", so one with ">" inside a quoted
  *   attribute value hands the rest of the tag over as the sheet's first text.
  * - A `<style>` with no end tag anywhere behind it is no sheet here. A browser
@@ -979,20 +985,30 @@ function styleContent(html: string): string {
 
 // ── a closing brace with no block to close ───────────────────────────────────
 
-interface StrayBrace {
-  /** 1-based line of the document the brace is on. */
-  line: number
+/**
+ * The stray braces of one prelude: one brace, or several with no block between
+ * them. A browser reads those into the same prelude and drops one block for
+ * all of them, so they are one finding.
+ */
+interface StrayBraces {
+  /** 1-based line of the document each brace is on, in the order written. */
+  lines: Array<number>
   /** Which `<style>` element of the document, counted from 1. */
   sheet: number
-  /** The prelude of the top-level block closed in front of it, if any. */
+  /** The prelude of the top-level block closed in front of the first, if any. */
   after: string | null
-  /** The brace with whatever is written between that block and it. */
+  /**
+   * The braces with whatever is written between that block and the first of
+   * them, and between one and the next. A statement at-rule in front of the
+   * first is a rule of its own and is left out. Each stretch is cut short on
+   * its own (`PRELUDE_QUOTED`); the braces are all there, however many.
+   */
   written: string
   /**
-   * What a browser drops with it: the text behind it, up to the "{" of the
-   * next block or, when no block follows, to the end of the sheet. Empty when
-   * a block follows with nothing written in front of it, and null when
-   * nothing is written between the brace and the end of the sheet.
+   * What a browser drops with them: the text behind the last, up to the "{" of
+   * the next block or, when no block follows, to the end of the sheet. Empty
+   * when a block follows with nothing written in front of it, and null when
+   * nothing is written between the last brace and the end of the sheet.
    */
   drops: string | null
   /** Whether a block follows that text, and is dropped with it. */
@@ -1011,7 +1027,8 @@ function quotePrelude(text: string): string {
 
 /**
  * Every "}" in a document's sheets that closes nothing: one met while no block
- * is open.
+ * is open. They come back by the prelude they are in — one entry for a brace,
+ * and one for several with no block between them (`} }`, `} @layer x; }`).
  *
  * A browser does not skip it. At the top level of a sheet a "}" is one more
  * token of the rule being read, so it becomes part of the next rule's prelude
@@ -1021,7 +1038,9 @@ function quotePrelude(text: string): string {
  * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
  * the same prelude. A statement at-rule written behind the brace
  * (`} @layer x;`) is in that prelude too: it goes with the rule, and with
- * nothing more than the end of the sheet behind it, it goes alone.
+ * nothing more than the end of the sheet behind it, it goes alone. So is a
+ * second brace: the prelude runs on to the next "{", and one block is dropped
+ * however many braces are in front of it.
  *
  * Each sheet is read on its own, as a browser reads it: a block left open in
  * one `<style>` ends with that element, and a "}" in the next one closes
@@ -1047,28 +1066,42 @@ function quotePrelude(text: string): string {
  *   is no CSS a browser accepts either — it drops the declaration.
  * - From `styleSheets`: the text it hands over where its pattern and a browser
  *   part (its comment names some of the places). A "}" with nothing to close
- *   in a `<style>` that is commented out, or written inside a script's string
- *   or a `<textarea>`, is refused like any other.
+ *   in a `<style>` written in one of them — commented out, say — is refused
+ *   like any other. The same cut can hide a brace of a real sheet instead
+ *   (the last paragraph).
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
- * of the sheet and applies it, with every rule written after it inside. Not
- * read at all: a `<style>` with no end tag behind it (`styleSheets`), so a
- * brace in it is not found.
+ * of the sheet and applies it, with every rule written after it inside.
+ *
+ * Not found, both times by way of `styleSheets`: a brace in a `<style>` with no
+ * end tag behind it, which is not read at all, and a brace in a sheet that is
+ * cut together with dead text in front of it. That text is a `<style>` with no
+ * end tag of its own, written anywhere a browser reads it as text and not as a
+ * tag — for example in an HTML comment, a script's string, a `<textarea>` or
+ * `<title>`, an attribute's value (the `styleSheets` comment says why, and
+ * does not claim to name every such place). Where it leaves a "{" open, the
+ * brace is read as closing it.
  */
-function strayClosingBraces(html: string): Array<StrayBrace> {
-  const out: Array<StrayBrace> = []
+function strayClosingBraces(html: string): Array<StrayBraces> {
+  const out: Array<StrayBraces> = []
   styleSheets(html).forEach(({ css: raw, start }, n) => {
     const css = blankCssComments(raw)
     let depth = 0
-    // Where the prelude now being read starts: behind the last "}" at the top
+    // Where the text now being read starts: behind the last "}" at the top
     // level, whether it closed a block or nothing.
     let mark = 0
     let opening = ""
     let after: string | null = null
+    // The entry for the prelude now being read, once a stray brace is met in
+    // it. The prelude ends at the next "{".
+    let found: StrayBraces | null = null
     for (let k = 0; k < css.length; k++) {
       const ch = css[k]
       if (ch === "{") {
-        if (depth === 0) opening = css.slice(mark, k)
+        if (depth === 0) {
+          opening = css.slice(mark, k)
+          found = null
+        }
         depth++
       } else if (ch !== "}") {
         k = endOfSpelling(css, k)
@@ -1083,15 +1116,25 @@ function strayClosingBraces(html: string): Array<StrayBrace> {
         const behind = quotePrelude(
           css.slice(k + 1, dropsBlock ? open : css.length)
         )
-        out.push({
-          line: html.slice(0, start + k).split("\n").length,
-          sheet: n + 1,
-          after,
-          written:
-            `${quotePrelude(dropStatementAtRules(css.slice(mark, k)))} }`.trim(),
-          drops: dropsBlock || behind !== "" ? behind : null,
-          dropsBlock,
-        })
+        // A statement in front of the first brace is a rule of its own and
+        // stays. One behind it is in the prelude the braces spoil.
+        const inFront = css.slice(mark, k)
+        if (found === null) {
+          found = {
+            lines: [],
+            sheet: n + 1,
+            after,
+            written: quotePrelude(dropStatementAtRules(inFront)),
+            drops: null,
+            dropsBlock,
+          }
+          out.push(found)
+        } else {
+          found.written = `${found.written} ${quotePrelude(inFront)}`.trim()
+        }
+        found.lines.push(html.slice(0, start + k).split("\n").length)
+        found.written = `${found.written} }`.trim()
+        found.drops = dropsBlock || behind !== "" ? behind : null
         mark = k + 1
       }
     }
@@ -1099,7 +1142,7 @@ function strayClosingBraces(html: string): Array<StrayBrace> {
   return out
 }
 
-/** How many stray braces a finding places before it says "and N more". */
+/** How many places a finding names before it only counts the braces left. */
 const STRAY_BRACE_NAMED = 3
 
 /**
@@ -1114,16 +1157,25 @@ function checkStrayBraces(
 ): void {
   const strays = strayClosingBraces(doc.html)
   if (strays.length === 0) return
-  const place = (s: StrayBrace): string =>
-    `line ${s.line} (<style> #${s.sheet}), ` +
-    `${s.after === null ? "at the top of the sheet" : `after \`${s.after}\``}: ` +
-    `\`${s.written}\` ` +
-    (s.drops === null
-      ? "ends the sheet, so the next rule written behind it would be dropped"
-      : s.dropsBlock
-        ? `takes ${s.drops === "" ? "the block behind it" : `\`${s.drops}\``} { … } with it`
-        : `takes \`${s.drops}\` with it, up to the end of the sheet`)
-  const rest = strays.length - STRAY_BRACE_NAMED
+  const place = (s: StrayBraces): string => {
+    const lines = [...new Set(s.lines)]
+    return (
+      `line${lines.length > 1 ? "s" : ""} ${lines.join(", ")} (<style> #${s.sheet}), ` +
+      `${s.after === null ? "at the top of the sheet" : `after \`${s.after}\``}: ` +
+      `\`${s.written}\` ` +
+      (s.drops === null
+        ? "ends the sheet, so the next rule written behind it would be dropped"
+        : s.dropsBlock
+          ? `takes ${s.drops === "" ? "the block behind it" : `\`${s.drops}\``} { … } with it`
+          : `takes \`${s.drops}\` with it, up to the end of the sheet`)
+    )
+  }
+  // Counted by the brace, since each one is to be deleted.
+  const braces = (list: Array<StrayBraces>): number =>
+    list.reduce((sum, s) => sum + s.lines.length, 0)
+  const named = strays.slice(0, STRAY_BRACE_NAMED)
+  const total = braces(strays)
+  const rest = total - braces(named)
   // Only where a block is dropped is there one to read again.
   const reread = strays.some((s) => s.dropsBlock)
     ? " Then read the block behind it before trusting it: it has never applied, so it was never seen at any width or in either theme. In the dark sheet, a block that only repeats light's rules goes out with the brace instead of coming back — the dark sheet says only what dark changes."
@@ -1132,10 +1184,10 @@ function checkStrayBraces(
     block(
       "stray-closing-brace",
       doc.name,
-      `${doc.name} has ${strays.length} closing brace(s) "}" with no block to close — ` +
-        `${strays.slice(0, STRAY_BRACE_NAMED).map(place).join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. ` +
+      `${doc.name} has ${total} closing brace(s) "}" with no block to close — ` +
+        `${named.map(place).join("; ")}${rest > 0 ? `; and ${rest} more of them` : ""}. ` +
         'A browser does not skip a stray "}": it reads it into the selector of the rule behind it, finds no selector it knows there, and drops that rule and everything in its block — every rule of an @media, when that is the block. Nothing reports it; the page renders without those rules. ' +
-        "Delete the brace, with the scope in front of it if one is written there, or put back the opening line it once closed." +
+        "Delete each brace, with the scope in front of it if one is written there, or put back the opening line it once closed." +
         reread
     )
   )
