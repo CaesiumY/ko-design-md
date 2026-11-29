@@ -8,7 +8,8 @@
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
     /* ===== Gmarket Design System — webfonts ===================== */
-    @import url("https://cdn.jsdelivr.net/gh/webfontworld/gmarket/GmarketSans.css");
+    /* the commit pin covers the font files too: the stylesheet names them by relative path */
+    @import url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css");
     @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap");
 
     /* ===== Brand token overrides (light — GDS official surface) == */
@@ -88,7 +89,7 @@
         oklch(0.608 0.211 257) 100%);
 
       /* fonts */
-      --gds-font-heading: "GmarketSans", "GmarketSansTTF", "Pretendard Variable", "Noto Sans KR", sans-serif;
+      --gds-font-heading: "Gmarket Sans", "GmarketSans", "GmarketSansTTF", "Pretendard Variable", "Noto Sans KR", sans-serif;
       --gds-font-body: "Noto Sans KR", "Pretendard Variable", -apple-system, system-ui, sans-serif;
 
       /* radius */
