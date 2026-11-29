@@ -197,7 +197,9 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         entry.key
       ).toEqual([])
     }
-    expect(kbJson("ledger", "tokens-check.json").blocks).toEqual([])
+    const check = kbJson("ledger", "tokens-check.json")
+    expect(check.blocks).toEqual([])
+    expect(check.warns).toEqual([])
   })
 
   it("lists each artboard once on the canvas, in range and apart", () => {
