@@ -1668,7 +1668,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).toContain("ends the sheet, so")
   })
 
-  it("names every one of them, each on its own line", () => {
+  it("names every place, each by its own line", () => {
     const html = makeHtml({
       style: `.a { color: red; }\n}\n${MEDIA}\n.c { gap: 0; }\n}\n.d { gap: 0; }`,
     })
@@ -1677,6 +1677,108 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n@media") + 1}`)
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.d") + 1}`)
     expect(issue.fix).toContain("after `.c`")
+  })
+
+  // A browser reads braces with no block between them into one prelude, and
+  // drops one block for all of them. So they are one place: where the first
+  // one is, and what is behind the last.
+  describe("braces with no block between them", () => {
+    /** How many places a finding names. */
+    const places = (fix: string): number => fix.split("(<style> #").length - 1
+
+    it("are one place at the top of the sheet", () => {
+      const html = makeHtml({
+        style: "}\n}\n.a { color: red; }\n.b { color: blue; }",
+      })
+      const [issue] = strays(makeInput({ lightRaw: html }))
+      const first = lineOf(html, "}\n}\n.a")
+      expect(issue.fix).toContain("2 closing brace(s)")
+      expect(places(issue.fix)).toBe(1)
+      expect(issue.fix).toContain(
+        `lines ${first}, ${first + 1} (<style> #1), at the top of the sheet: ` +
+          "`} }` takes `.a` { … } with it"
+      )
+    })
+
+    it("are placed after the block closed in front of the first", () => {
+      const [issue] = strays(
+        withStyle(".z { color: red; }\n}\n}\n.a { color: red; }")
+      )
+      expect(places(issue.fix)).toBe(1)
+      expect(issue.fix).toContain("after `.z`: `} }` takes `.a` { … } with it")
+      expect(issue.fix).not.toContain("at the top of the sheet")
+    })
+
+    it("are quoted with what is written between them", () => {
+      const [issue] = strays(
+        withStyle(".z { color: red; }\n}\n@layer x;\n}\n.a { color: red; }")
+      )
+      expect(issue.fix).toContain("2 closing brace(s)")
+      expect(places(issue.fix)).toBe(1)
+      expect(issue.fix).toContain("`} @layer x; }` takes `.a` { … } with it")
+    })
+
+    it("end the sheet together", () => {
+      const [issue] = strays(withStyle(".z { color: red; }\n}\n}\n"))
+      expect(issue.fix).toContain("2 closing brace(s)")
+      expect(places(issue.fix)).toBe(1)
+      expect(issue.fix).toContain("`} }` ends the sheet, so")
+    })
+
+    it("are given one line when they share it", () => {
+      const html = makeHtml({
+        style: ".z { color: red; }\n} }\n.a { color: red; }",
+      })
+      const [issue] = strays(makeInput({ lightRaw: html }))
+      expect(issue.fix).toContain("2 closing brace(s)")
+      expect(issue.fix).toContain(
+        `line ${lineOf(html, "\n} }\n.a") + 1} (<style> #1), after \`.z\`: \`} }\``
+      )
+    })
+
+    // The pair sits behind the places named, where a count of places would
+    // come out short.
+    it("are counted by the brace, behind the places named too", () => {
+      const [issue] = strays(
+        withStyle(
+          "}\n.a { gap: 0; }\n}\n.b { gap: 0; }\n}\n.c { gap: 0; }\n}\n.d { gap: 0; }\n}\n}\n.e { gap: 0; }"
+        )
+      )
+      expect(issue.fix).toContain("6 closing brace(s)")
+      expect(places(issue.fix)).toBe(3)
+      expect(issue.fix).toContain("; and 3 more of them.")
+    })
+
+    // The statement is a rule of its own, and a browser keeps it.
+    it("leave out a statement in front of the first", () => {
+      const [issue] = strays(
+        withStyle("@layer x;\n}\n}\n.a { color: red; }\n.b { color: blue; }")
+      )
+      expect(places(issue.fix)).toBe(1)
+      expect(issue.fix).toContain("`} }` takes `.a` { … } with it")
+      expect(issue.fix).not.toContain("@layer")
+    })
+
+    it("are a place in each sheet when a sheet ends between them", () => {
+      const html = makeHtml({
+        extraHead: "<style>.a { color: red; }\n}</style>",
+        style: "}\n.b { color: blue; }",
+      })
+      const [issue] = strays(makeInput({ lightRaw: html }))
+      expect(issue.fix).toContain("2 closing brace(s)")
+      expect(places(issue.fix)).toBe(2)
+      expect(issue.fix).toContain(
+        "(<style> #1), after `.a`: `}` ends the sheet"
+      )
+      expect(issue.fix).toContain(
+        "(<style> #2), at the top of the sheet: `}` takes `.b` { … } with it"
+      )
+    })
+
+    it("are each to be deleted", () => {
+      const [issue] = strays(withStyle("}\n}\n.a { color: red; }"))
+      expect(issue.fix).toContain("Delete each brace")
+    })
   })
 
   it.each([
@@ -1829,6 +1931,40 @@ describe("validatePreviewPair — stray closing brace", () => {
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain("<style> #1")
     expect(issue.fix).toContain("after `.a`")
+  })
+
+  // A known miss, pinned so that a change to how the sheets are cut meets it.
+  // A browser reads no `<style>` in a comment or in a script's string, and
+  // drops the @media block behind the brace. Here the sheet is cut from that
+  // `<style>` to the end tag of the real one, the "{" left open in front pairs
+  // with the brace, and nothing is found (`styleSheets` says why).
+  it.each([
+    ["an HTML comment", "<!-- <style>.x { -->"],
+    ["a script's string", "<script>const t = '<style>.x {'</script>"],
+  ])(
+    "misses a brace behind a <style> with no end tag in %s",
+    (_name, hidden) => {
+      const style = `.a { color: red; }\n}\n${MEDIA}`
+      expect(strays(withStyle(style))).toHaveLength(2)
+      const behind = (theme: "light" | "dark"): string =>
+        makeHtml({ theme, style, extraHead: hidden })
+      expect(
+        strays(
+          makeInput({ lightRaw: behind("light"), darkRaw: behind("dark") })
+        )
+      ).toEqual([])
+    }
+  )
+
+  // The open "{" is what hides it: the same `<style>` with none is cut the same
+  // way, and the brace is found.
+  it("finds the brace behind such a <style> that leaves no block open", () => {
+    const style = `.a { color: red; }\n}\n${MEDIA}`
+    const behind = (theme: "light" | "dark"): string =>
+      makeHtml({ theme, style, extraHead: "<!-- <style>.x -->" })
+    expect(
+      strays(makeInput({ lightRaw: behind("light"), darkRaw: behind("dark") }))
+    ).toHaveLength(2)
   })
 
   // The merged layout, read the way the shipping gate reads it. The halves are
