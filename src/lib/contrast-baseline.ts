@@ -526,9 +526,9 @@ export const BASELINE_TABLE = `\
 | baemin | dark | non-text | 4 | 15 | 2 | 0 | 0 |
 | baemin | light | text | 86 | 157 | 17 | 6 | 2 |
 | baemin | light | non-text | 4 | 15 | 2 | 0 | 0 |
-| banksalad | dark | text | 173 | 381 | 47 | 0 | 1 |
+| banksalad | dark | text | 173 | 381 | 47 | 0 | 2 |
 | banksalad | dark | non-text | 17 | 23 | 15 | 0 | 0 |
-| banksalad | light | text | 171 | 381 | 66 | 4 | 1 |
+| banksalad | light | text | 171 | 381 | 66 | 4 | 2 |
 | banksalad | light | non-text | 17 | 23 | 15 | 0 | 0 |
 | bezier | dark | text | 175 | 349 | 71 | 5 | 9 |
 | bezier | dark | non-text | 42 | 45 | 10 | 2 | 1 |
@@ -626,9 +626,9 @@ export const BASELINE_TABLE = `\
 | vapor-ui | dark | non-text | 22 | 31 | 17 | 0 | 0 |
 | vapor-ui | light | text | 135 | 265 | 3 | 14 | 2 |
 | vapor-ui | light | non-text | 22 | 31 | 11 | 1 | 0 |
-| wanted | dark | text | 134 | 234 | 20 | 0 | 6 |
+| wanted | dark | text | 134 | 234 | 20 | 0 | 7 |
 | wanted | dark | non-text | 22 | 22 | 5 | 0 | 1 |
-| wanted | light | text | 134 | 234 | 39 | 2 | 6 |
+| wanted | light | text | 134 | 234 | 39 | 2 | 7 |
 | wanted | light | non-text | 22 | 22 | 10 | 0 | 1 |
 | yeogi | dark | text | 70 | 94 | 5 | 5 | 2 |
 | yeogi | dark | non-text | 14 | 14 | 9 | 0 | 0 |
