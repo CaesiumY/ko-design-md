@@ -456,8 +456,8 @@
       - `.inkbox` is `.cover`'s wash with an `::after` that draws a 1px
         black border on a 12x12 box at x 60..72, y 0..12, clear of the
         line, and three black squares of 80px glyphs in its `content`, which
-        spill out of the box down past y 72 and along x 61..301, over the
-        line. It takes no pointer events, so the hit test meets the run, not
+        spill out of the box down past y 72 and to its right, how far
+        depending on the font, over the line. It takes no pointer events, so the hit test meets the run, not
         it. A pseudo-element whose `content` draws is not read even with a
         border, since its glyphs reach past its box: the wash is held.
         Read by its border alone, its box misses the line, the wash is
