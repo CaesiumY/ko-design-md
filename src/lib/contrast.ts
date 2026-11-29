@@ -317,9 +317,9 @@ export interface RawLayer extends RawColor {
   again?: true
   /**
    * The element draws by a `::before` or `::after` that is not among
-   * `pseudos`, since it paints neither a background nor a side of its border:
-   * glyphs of its `content`, a shadow, an outline or a backdrop filter. That
-   * one may be over
+   * `pseudos`, since it paints neither a background nor, with an empty
+   * `content`, a side of its border: glyphs of its `content`, a shadow, an
+   * outline or a backdrop filter. That one may be over
    * the same line — out of the hit test's sight with `pointer-events: none`
    * — or be why the element is in front of the text, so `pseudoEffect`
    * composes none of the element's pseudo-elements, on any side.

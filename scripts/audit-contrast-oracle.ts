@@ -662,6 +662,10 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  * - `.frame` draws a 4px black border around the whole panel from its own
  *   `::before`, no background: the box covers the line, the bands miss it,
  *   so a pass at 21 (#699). Tested by the box alone, it is held.
+ * - `.inkbox` lays `.cover`'s wash under the run, with an `::after` that
+ *   draws a border on a small box clear of the line and 80px glyphs that
+ *   spill from it over the line: not read, so the wash is held. Read by its
+ *   border, its box misses the line and the run reads 16.67, a pass.
  */
 const PSEUDO_ANCHORS: Array<PathAnchor> = [
   {
@@ -1260,6 +1264,15 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "pass",
     blockers: [],
     ratio: 21,
+  },
+  {
+    id: "text under glyphs spilling from a bordered box that misses it",
+    pathEnds: "div.inkbox > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["pseudo-background"],
   },
 ]
 

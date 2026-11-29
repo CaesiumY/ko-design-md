@@ -268,15 +268,17 @@ export function collectContrast(): Collected {
     )
 
   // Whether a `::before` or `::after`, by its computed style, paints a
-  // background or a side of its border on screen — a box `reach`
-  // (src/lib/contrast-pseudo.ts) can place, the border by its bands (#699).
-  // `none` is what an undeclared pseudo-element reports for `content` too, so
-  // that one test covers both; see `paintedPseudos` for why each of the
-  // others is there.
+  // background, or a side of its border with nothing in its `content` — a
+  // box `reach` (src/lib/contrast-pseudo.ts) can place, the border by its
+  // bands (#699). A border drawn with glyphs or an image stays unread: the
+  // glyphs can spill past a small box onto the line while the box misses
+  // it. `none` is what an undeclared pseudo-element reports for `content`
+  // too, so that one test covers both; see `paintedPseudos` for why each of
+  // the others is there.
   const pseudoPaints = (cs: CSSStyleDeclaration): boolean => {
     if (cs.content === "none") return false
     if (ownOpacity(cs) === 0) return false
-    return paintsBackground(cs) || paintsBorder(cs)
+    return paintsBackground(cs) || (cs.content === '""' && paintsBorder(cs))
   }
 
   // `document.elementsFromPoint` never returns a `pointer-events: none`
@@ -673,10 +675,10 @@ export function collectContrast(): Collected {
     return out
   }
 
-  // Whether a `::before` or `::after` that paints neither a background nor a
-  // side of its border still draws: glyphs or an image by its `content`, a
-  // shadow, an outline, a backdrop filter over what is behind it, or a border
-  // nothing of which shows.
+  // Whether a `::before` or `::after` that `pseudoPaints` does not read still
+  // draws: glyphs or an image by its `content` (with a border or without),
+  // a shadow, an outline, a backdrop filter over what is behind it, or a
+  // border nothing of which shows.
   // Such a one is not read, but the hit test can meet it (#692).
   const pseudoDrawsUnread = (cs: CSSStyleDeclaration): boolean =>
     pseudoDraws(cs) && !pseudoPaints(cs)
