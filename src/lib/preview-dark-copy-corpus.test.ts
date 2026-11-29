@@ -76,9 +76,7 @@ describe("backlogDrift — the list held against its pin", () => {
 const PINNED_BACKLOG = [
   "kyobobook",
   "line-design-system",
-  "samsung-one-ui",
   "seed-design",
-  "yeogi",
 ]
 
 describe("the not-yet-walked list against its pin", () => {

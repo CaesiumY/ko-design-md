@@ -24,9 +24,7 @@
 export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
   "kyobobook",
   "line-design-system",
-  "samsung-one-ui",
   "seed-design",
-  "yeogi",
 ])
 
 export type DarkCopyVerdict = "clean" | "warn" | "block" | "stale"
@@ -96,13 +94,11 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   "line-design-system": 106,
   nol: 5,
   remember: 3,
-  "samsung-one-ui": 8,
   "seed-design": 28,
   socar: 5,
   teamsparta: 1,
   toss: 2,
   "vapor-ui": 1,
   wanted: 1,
-  yeogi: 1,
   zigbang: 2,
 }
