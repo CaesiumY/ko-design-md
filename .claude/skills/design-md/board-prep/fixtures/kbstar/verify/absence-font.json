@@ -1,0 +1,23 @@
+{
+  "verdicts": [
+    {
+      "claim": "5. 모바일 웹에는 웹폰트 선언이 없다(fonts-35, fonts-36).",
+      "verdict": "없음 확인",
+      "how_checked": "raw/css-mobile 3개(jquery-ui-1.8.16, omweb_2017, omweb_2018)에서 '@font-face|KBText|KBDisplay|KBFG|.woff|.eot|.ttf|.otf|font.css' 를 Grep 으로 셌다. raw/html/mobile-omweb.html 과 mobile-omweb-branch.html 에서도 같은 낱말과 fonts.googleapis, font-family 를 찾았다. 두 HTML 의 stylesheet 링크와 인라인 style 블록을 나열했다. measure/fontface-mobile.json 을 열었다. render-obank-main-375(최종 주소 page=omweb), render-intro-375(page=omweb&QViewPC=N), render-branch-375(page=C021958)의 loadedFonts 를 대조했다.",
+      "evidence": "모바일 CSS 3개 모두 0건이고, 두 HTML 도 0건이다(인라인 style 2블록 포함). mobile-omweb.html 이 링크하는 스타일시트는 정확히 그 3개(jquery-ui-1.8.16.css?201111202030, omweb_2017.css?20260702, omweb_2018.css?20250710)다. branch 는 앞의 2개만 링크한다. fontface-mobile.json 은 [] 이고, 375 렌더 세 곳의 loadedFonts 도 모두 [] 다. 모바일 font-family 는 Roboto, noto-sans, DroidSans 계열, Apple SD Gothic Neo 같은 기기 서체 이름뿐이다. 한계도 있다. 모바일 JS(omweb_common.js, omweb_design.js 등)는 받지 않았다. loadedFonts 는 로드된 면만 보여 주므로, JS 가 넣었지만 쓰지 않은 면은 보이지 않는다. 그런 면은 화면 글자에 영향이 없다. 범위는 m.kbstar.com 이 넘기는 omweb 페이지 두 곳이고, 앱은 포함하지 않는다. render-products-375 는 PC 페이지로 넘어갔으므로 모바일 근거에서 뺐다(fonts-37 과 같다)."
+    },
+    {
+      "claim": "1b. KB금융체는 공식적으로 일반에 배포되지 않으며, 외부 사용 범위나 사용 조건을 밝힌 공식 문서가 없다(fonts-39 의 넓은 주장).",
+      "verdict": "판정 불가",
+      "how_checked": "근거로 남은 것은 WebSearch 두 번('KB금융체 다운로드 KB금융 본문체 제목체 서체 배포', '\"KBFGText\" OR \"KBFGDisplay\" font')과, fonts.json gaps 에 있던 한국경제 기사(https://www.hankyung.com/amp/202210095577Y, /article/ 주소)뿐이다. 기사는 WebFetch 두 번 모두 403 이었다. curl 로도 Cloudflare 확인 화면('Just a moment...')만 받아 본문을 읽지 못했다. 사람 확인 화면은 우회하지 않았다.",
+      "evidence": "검색 0건은 '없음'의 근거가 되지 못한다. 단서였던 기사도 열지 못했다. 1a 에서 열어 본 공개 페이지 밖은 확인하지 못했다. 그룹사 내부 브랜드 포털, 로그인 영역, 보도자료 본문, 기사가 그 밖에 해당한다. 그래서 '어디에도 배포가 없다'와 '사용 범위가 그룹 내부용이다'는 이 방법으로 판정할 수 없다."
+    },
+    {
+      "claim": "정정 C. obank 와 omoney font.css 7줄의 한국어 주석은 글자가 깨져 읽을 수 없다(fonts-22).",
+      "verdict": "있음(반증)",
+      "how_checked": "sed -n 7p 로 그 줄만 꺼내 iconv -f CP949 -t UTF-8 로 풀었다.",
+      "evidence": "정정: 원문은 CP949(EUC-KR) 바이트이고, 풀면 '<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 이다. web-css-type-05 가 적은 내용과 같다. 파일 머리의 @charset \"utf-8\" 과 실제 인코딩이 달라 깨져 보였던 것이다."
+    }
+  ],
+  "stop_signals": []
+}

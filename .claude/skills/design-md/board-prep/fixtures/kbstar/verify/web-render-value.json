@@ -1,0 +1,36 @@
+{
+  "bundle": "web-render",
+  "lens": "value",
+  "verdicts": [
+    {
+      "cluster_id": "web-render-c038",
+      "representative_id": "render-intro-obank-39",
+      "verdict": "정정",
+      "corrected_value": "",
+      "corrected_statement": "obank 배경 면은 흰 #FFFFFF(div.main-searchtotal 등 20개), 연회색 #F2F2F2(상품 영역 section-main.main-product), #F6F6F6(label)이다. body 배경은 투명이고, 캡처가 전체로 회색인 것은 로딩 덮개 때문이다.",
+      "corrected_kind": "",
+      "how_checked": "bg 20 #FFFFFF [div.main-searchtotal], #F2F2F2 [div.section-main.main-product], #F6F6F6 [label] 는 있다. 그러나 bodyBg 는 투명이고 흰 면이 20개 잡혀, 캡처가 회색으로 보이는 것은 로딩 덮개(#AAAAAA ui-widget-overlay) 때문이다. 페이지 바탕이 연회색이라는 마지막 문장은 원자료가 받치지 않는다.",
+      "evidence": "measure/render-obank-main-1440.json collected.bg, bodyBg; captures/web-obank-main-1440-viewport.png"
+    },
+    {
+      "cluster_id": "web-render-c048",
+      "representative_id": "render-product-branch-10",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "heading h2.tit_dep2.jj 18px/27px/700 #222222, color #FF4600 [strong], #F46600 [dd] 와 캡처의 지점 (1), 654m 이내 1건, 주황 영업시간 09:00~16:00 을 확인했다.",
+      "evidence": "measure/render-branch-1440.json probe.components.heading, collected.color; captures/web-branch-1440-full.png"
+    },
+    {
+      "cluster_id": "web-render-c089",
+      "representative_id": "render-mobile-web-19",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "271행 li display:table-cell, border-left 0.1rem #fff, background #e2e0da, 272행 padding 1.5rem 0 1.1rem, 273~274행 li.on #ffde00 과 color #000, 렌더 #FFDE00 [li.on], #E2E0DA [li], 캡처의 노랑 지점찾기 탭과 회색 자동화기기 탭을 확인했다.",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행; measure/render-branch-375.json collected.bg; captures/web-branch-375-viewport.png"
+    }
+  ]
+}

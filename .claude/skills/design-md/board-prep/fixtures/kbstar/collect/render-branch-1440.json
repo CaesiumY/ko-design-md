@@ -1,0 +1,170 @@
+{
+  "name": "branch",
+  "requested_url": "https://omoney.kbstar.com/quics?page=C016505",
+  "viewport": 1440,
+  "scheme": "light",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://omoney.kbstar.com/quics?page=C016505#loading",
+  "elements": 293,
+  "bodyBg": "#000000@0",
+  "bodyColor": "#5A5A5A",
+  "collected": {
+    "url": "https://omoney.kbstar.com/quics?page=C016505#loading",
+    "vw": 1440,
+    "elements": 293,
+    "rootFontSize": "16px",
+    "bodyFont": "\"맑은 고딕\", \"Malgun Gothic\", 돋움, Dotum, Helvetica, AppleGothic, sans-serif",
+    "bodyBg": "#000000@0",
+    "bodyColor": "#5A5A5A",
+    "propCount": 0,
+    "props": {},
+    "color": [
+      "49\t#5A5A5A\t[h2.vn]",
+      "26\t#333333\t[a]",
+      "5\t#000000@0\t[span.blind]",
+      "4\t#4E473F\t[button.btn-sub1.cong_toggle1]",
+      "3\t#222222\t[h2.tit_dep2.jj]",
+      "2\t#403C3C\t[a]",
+      "1\t#7B716A\t[a]",
+      "1\t#444444\t[em]",
+      "1\t#F46600\t[dd]"
+    ],
+    "bg": [
+      "12\t#FFFFFF\t[fieldset.wrap-search.toggle1]",
+      "2\t#F6F6F6\t[div.area2]",
+      "1\t#766554\t[ul.snb_2015]",
+      "1\t#5F5042\t[a.activated]",
+      "1\t#928781\t[button.btn-com.c2]",
+      "1\t#3396FF\t[div]",
+      "1\t#CCCCCC\t[div]",
+      "1\t#AAAAAA\t[div.ui-widget-overlay]"
+    ],
+    "border": [
+      "12\t#BBBBBB 1px\t[div.select_combo_open]",
+      "9\t#AFAFAF 1px\t[button.btn-sub1.cong_toggle1]",
+      "8\t#B2B2B2 1px\t[a]",
+      "4\t#DDDDDD 1px\t[fieldset.wrap-search.toggle1]",
+      "4\t#000000 2px\t[input.input.congShNm]",
+      "4\t#928781 1px\t[button.btn-com.c2]"
+    ],
+    "type": [
+      "16\t14px / 35px / 400 / normal\t[label.checked]",
+      "12\t12px / 19.8px / 400 / normal\t[h2.vn]",
+      "8\t13px / 21.45px / 400 / -1px\t[a]",
+      "6\t13px / 21.45px / 700 / -1px\t[strong]",
+      "5\t13px / 26px / 400 / normal\t[a]",
+      "5\t14px / 23.1px / 700 / normal\t[span.label]",
+      "4\t13px / 19px / 700 / normal\t[dt]",
+      "4\t13px / 13px / 400 / normal\t[span]"
+    ],
+    "font": [
+      "45\tKBText, \"맑은 고딕\", \"Malgun Gothic\"\t[legend]",
+      "41\t\"맑은 고딕\", \"Malgun Gothic\", 돋움, Dotum, Helvetica, AppleGothic, sans-serif\t[a]",
+      "10\t\"맑은 고딕\", \"Malgun Gothic\"\t[h2.vn]"
+    ],
+    "radius": [
+      "1\t3px\t[div]",
+      "1\t3px 3px 0px 0px\t[button]",
+      "1\t0px 0px 3px 3px\t[button]",
+      "1\t4px\t[div.ui-dialog.ui-widget]"
+    ],
+    "shadow": [
+      "1\t#000000@0.15 0px 2px 2px 0px\t[div]"
+    ],
+    "trans": [
+      "9\topacity 0.2s ease\t[img]",
+      "2\theight 0.1s ease\t[div]"
+    ]
+  },
+  "probe": {
+    "scrollWidth": 1440,
+    "scrollHeight": 1502,
+    "bodyMinWidth": "0px",
+    "viewportMeta": null,
+    "components": {
+      "button": [
+        {
+          "count": 2,
+          "style": "h=27 | pad=1px 9px 0px | r=0px | bg=#FFFFFF | fg=#4E473F | bd=1px #AFAFAF | font=12px/26px/400",
+          "example": "button.btn-sub1.cong_toggle1",
+          "width": 68
+        },
+        {
+          "count": 1,
+          "style": "h=30 | pad=0px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=13px/26px/400",
+          "example": "a.btn_gnb_search",
+          "width": 30
+        }
+      ],
+      "input": [
+        {
+          "count": 1,
+          "style": "h=50 | pad=8px 90px 7px 5px | r=0px | bg=#FFFFFF | fg=#222222 | bd=none | font=20px/33px/400",
+          "example": "input.input.congShNm",
+          "width": 878
+        }
+      ],
+      "heading": [
+        {
+          "count": 9,
+          "style": "h=30 | pad=0px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=12px/19.8px/400",
+          "example": "h3",
+          "width": 46
+        },
+        {
+          "count": 2,
+          "style": "h=20 | pad=0px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=12px/19.8px/400",
+          "example": "h2.vn",
+          "width": 48
+        }
+      ],
+      "tab": [],
+      "nav": [
+        {
+          "count": 4,
+          "style": "h=17 | pad=0px 10px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=13px/26px/400",
+          "example": "a",
+          "width": 72
+        },
+        {
+          "count": 2,
+          "style": "h=17 | pad=0px 10px | r=0px | bg=none | fg=#333333 | bd=none | font=13px/26px/700",
+          "example": "a",
+          "width": 46
+        }
+      ],
+      "table": [
+        {
+          "count": 3,
+          "style": "h=45 | pad=3px 10px 3px 0px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=14px/23.1px/700",
+          "example": "th",
+          "width": 100
+        },
+        {
+          "count": 3,
+          "style": "h=45 | pad=3px 10px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=14px/23.1px/400",
+          "example": "td",
+          "width": 818
+        }
+      ],
+      "link": [
+        {
+          "count": 11,
+          "style": "h=19 | pad=0px 6px 2px 8px | r=0px | bg=none+image | fg=#333333 | bd=none | font=13px/21.45px/400",
+          "example": "a",
+          "width": 86
+        },
+        {
+          "count": 4,
+          "style": "h=17 | pad=0px 10px | r=0px | bg=none | fg=#5A5A5A | bd=none | font=13px/26px/400",
+          "example": "a",
+          "width": 72
+        }
+      ]
+    },
+    "loadedFonts": [
+      "KBText normal normal"
+    ]
+  }
+}

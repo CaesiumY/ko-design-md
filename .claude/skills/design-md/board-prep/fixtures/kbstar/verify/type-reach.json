@@ -1,0 +1,106 @@
+{
+  "bundle": "type",
+  "lens": "reach",
+  "verdicts": [
+    {
+      "cluster_id": "type-c003",
+      "representative_id": "fonts-22",
+      "verdict": "정정",
+      "corrected_value": "<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)",
+      "corrected_statement": "obank 와 omoney 의 font.css 7행 <!-- 뒤 주석은 cp949(또는 euc-kr)로 풀면 '트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 으로 읽힌다. 파일이 @charset utf-8 을 선언했지만 이 줄의 바이트는 cp949 다. 주석 바로 뒤에 KBText 700 면과 KBDisplay 선언이 이어진다.",
+      "corrected_kind": "관측",
+      "how_checked": "7행을 iconv -f cp949 와 -f euc-kr 로 풀어 두 번 모두 같은 한국어 문장이 나왔다. 주장의 'euc-kr 로도 복원되지 않음' 은 원자료와 다르다.",
+      "evidence": "raw/css/obank.kbstar.com/common__font__font.css 7행, raw/css/omoney.kbstar.com/common__font__font.css 7행(두 파일 md5 동일 c8c029f8…)"
+    },
+    {
+      "cluster_id": "type-c007",
+      "representative_id": "web-css-type-09",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "obank_main_2017.css 5행이 body,h1…li 일괄 규칙에 'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif 를 거는 것을 보았다.",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5행"
+    },
+    {
+      "cluster_id": "type-c008",
+      "representative_id": "web-css-type-08",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "css-aggregate.json font_family 1위가 'KBText','맑은 고딕','Malgun Gothic' 123건, 2위 69건, 3위 Arial 44건임을 보았다(집계는 46개 CSS, 주석 제거 정규식).",
+      "evidence": "measure/css-aggregate.json font_family[0..2]"
+    },
+    {
+      "cluster_id": "type-c009",
+      "representative_id": "fonts-28",
+      "verdict": "정정",
+      "corrected_value": "",
+      "corrected_statement": "KBText 는 이름에 2018 이 붙은 공통 스타일시트(common_2018.css, common_2018_search.css, common_2018_product.css 등)에서 영역 전체 선택자(.nav-snb *, #RENO_2015 .lnbWrap *, .foot_area_2015 *, #uiNavAside *, .wrap-search *, .n_productDetail * 같은 꼴)에 !important 로 걸려 메뉴, 좌측 메뉴, 푸터, 검색, 상품 상세 영역을 덮는다. obank_2018_content.css 74행의 상품 목록 제목 strong 은 bold 다.",
+      "corrected_kind": "관측",
+      "how_checked": "common_2018.css 116, 205, 291, 317행과 common_2018_search.css 10행, common_2018_product.css 16, 64행, obank_2018_content.css 74행을 열었다. '2018년 개편' 은 파일 이름에서 나온 해석이고, 74행은 '본 제목' 이 아니라 .list-product1 .title strong 이라 범위를 맞췄다.",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행, css__ocommon__common_2018_search.css 10행, css__ocommon__common_2018_product.css 16, 64행, css__osite__obank_2018_content.css 74행"
+    },
+    {
+      "cluster_id": "type-c031",
+      "representative_id": "fonts-19",
+      "verdict": "정정",
+      "corrected_value": "",
+      "corrected_statement": "CI 페이지의 슬로건(Slogan) 절은 슬로건 디자인을 친근하고 따뜻한 느낌을 주는 손글씨 서체에 별과 사람을 형상화한 디자인으로 설명한다. 로고타입 설명이 아니며, KB금융체 설명과도 다른 문장이다.",
+      "corrected_kind": "발행",
+      "how_checked": "kbfg-ci.html 을 열어 2675행 'Slogan (슬로건)' 제목 아래 슬로건 설명 다음에 2682행 손글씨 서체 문장이 있고, 2780행 이후 KB_Slogan 내려받기 링크가 이어짐을 보았다. 주장은 이것을 로고타입 설명으로 읽어 원문과 다르다.",
+      "evidence": "raw/html/kbfg-ci.html 2675행(Slogan 제목), 2682행, 2780~2786행(KB_Slogan zip)"
+    },
+    {
+      "cluster_id": "type-c040",
+      "representative_id": "fonts-39",
+      "verdict": "미확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "뒷부분(전용서체 페이지에 사용 범위가 적혀 있지 않음)은 kbfg-font.html 과 영문판 WebFetch 로 맞았지만, 앞부분인 WebSearch 두 번의 결과는 기록이 남아 있지 않고 이 담당은 WebSearch 를 쓰지 않아 다시 재현하지 못했다.",
+      "evidence": "raw/html/kbfg-font.html 2531행, https://kbfg.com/eng/about/corporate/font.htm (WebFetch 2026-11-21)"
+    },
+    {
+      "cluster_id": "type-c042",
+      "representative_id": "web-css-type-14",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "render-obank-main-1440 collected.font 가 124 KBText 스택, 9 맑은 고딕(h2.vn 예), 2 긴 스택임을 보았다.",
+      "evidence": "measure/render-obank-main-1440.json collected.font"
+    },
+    {
+      "cluster_id": "type-c043",
+      "representative_id": "web-css-type-15",
+      "verdict": "정정",
+      "corrected_value": "상품 KBText 128 대 맑은 고딕 9; 지점 찾기 KBText 45 대 맑은 고딕 51(긴 스택 41, 짧은 스택 10), dotum 1",
+      "corrected_statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney)에서 KBText 스택과 맑은 고딕 스택이 한 화면 안에 함께 계산된다. 상품은 KBText 128개 대 맑은 고딕 9개(8 + Malgun Gothic 긴 스택 1), 지점 찾기는 KBText 45개(예시 요소 legend) 대 맑은 고딕 51개(긴 스택 41, 짧은 스택 10)와 dotum 스택 1개다.",
+      "corrected_kind": "관측",
+      "how_checked": "render-products-1440 과 render-branch-1440 collected.font 줄을 다시 셌다. '45' 는 legend 45개가 아니라 예시가 legend 인 요소 묶음이고, 맑은 고딕은 h2.vn 의 짧은 스택 10개가 빠져 있었다.",
+      "evidence": "measure/render-products-1440.json collected.font, measure/render-branch-1440.json collected.font"
+    },
+    {
+      "cluster_id": "type-c055",
+      "representative_id": "web-css-type-29",
+      "verdict": "정정",
+      "corrected_value": "12px/19.8px; 14px/23.1px; 16px/26.4px; 비율 1.65 (base.css line-height:1.65)",
+      "corrected_statement": "obank 계열 공통 base.css 는 body 와 h1~h5, a, li, input 등 일괄 규칙에 12px, line-height 1.65 를 건다. 그래서 상품 페이지 렌더의 입력칸(12px/19.8px, 16px/26.4px), 탭 li(14px/23.1px), h3, a.on(12px/19.8px)에 1.65 배 행간이 계산된다. 상단 메뉴 링크(13px/26px, 13px/22px)와 obank 메인 검색 입력칸(16px/22px)처럼 고정 행간으로 덮인 요소도 있다.",
+      "corrected_kind": "관측",
+      "how_checked": "render-products-1440 과 render-obank-main-1440 의 input, tab, nav 와 base.css 16~17행을 열었다. '메뉴, 탭, 입력칸에서 모두 같다' 는 nav 값과 맞지 않고 'obank 본문 리듬' 은 원자료에 없는 이름이라 줄였다.",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__base.css 16~17행, measure/render-products-1440.json probe.components.input, tab, nav, measure/render-obank-main-1440.json probe.components.input"
+    },
+    {
+      "cluster_id": "type-c060",
+      "representative_id": "web-css-type-34",
+      "verdict": "정정",
+      "corrected_value": "root 16px; body 규칙 14px (www intro_2018.css), 12px (obank 계열 base.css); 렌더 상위 13px, 12px (obank 메인), 12px (빠른조회)",
+      "corrected_statement": "1440 렌더 다섯 페이지 모두 루트 글자 크기는 16px 이다. 공개 홈의 body 규칙은 0.875em(14px)이고, obank 계열 공통 base.css 의 body 규칙은 12px 다. obank 메인 렌더에서는 13px 과 12px 글자가 섞여 가장 많이 계산되고, 빠른조회 화면은 12px 가 대부분이다.",
+      "corrected_kind": "관측",
+      "how_checked": "render-*-1440 rootFontSize 가 모두 16px 임을 보았고, base.css 17행 body 규칙 12px 를 찾았다. obank 메인 '본문 13px' 은 렌더 빈도에 역할 이름을 붙인 것이고 body 규칙(12px)과 달라 줄였다.",
+      "evidence": "measure/render-*-1440.json collected.rootFontSize, collected.type, raw/css/oimg1.kbstar.com/css__ocommon__base.css 16~17행, raw/css/www.kbstar.com/2018__css__intro_2018.css 9행"
+    }
+  ]
+}

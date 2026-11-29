@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>견본 아트보드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<!--
+  손으로 그린 견본이다. 실제 보드가 아니다. 값은 기준 입력의 값 정본에서 옮겼다.
+  카드 가운데 일부는 일부러 틀렸다. 어느 카드가 왜 틀렸는지와 값은 board-prep 의 README 에 있다.
+  이 주석에는 값을 적지 않는다. 아트보드에서 색을 뽑는 검사가 주석의 값까지 세지 않게 하려는 것이다.
+-->
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B6DA6}a:hover{color:#06809B}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 64px 72px; background: #FFFFFF; color: #222222; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 14px; color: #5B6168">견본, 더미 데이터</p>
+    <h1 style="margin: 0; font-size: 40px; font-weight: 700">값 대조 견본</h1>
+  </header>
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <div style="height: 96px; border-radius: 8px; background: #FFBC00"></div>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">KB Yellow Positive</h2>
+      <p style="margin: 0; font-size: 14px">#FFBC00</p>
+      <code style="font-size: 12px; color: #5B6168">color.group.kb-yellow-positive</code>
+      <span style="align-self: flex-start; padding: 2px 10px; border: 1px solid #222222; border-radius: 999px; font-size: 12px">발행</span>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <div style="height: 96px; border-radius: 8px; border: 1px solid #E3E5E8; background: #F2F2F2"></div>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">은행 메인 상품 영역 바탕</h2>
+      <p style="margin: 0; font-size: 14px">#F2F2F2</p>
+      <code style="font-size: 12px; color: #5B6168">web.desktop.color.surface.f2</code>
+      <span style="align-self: flex-start; padding: 2px 10px; border: 1px solid #5B6168; border-radius: 999px; font-size: 12px; color: #5B6168">관측(미발행)</span>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <p style="margin: 0; height: 96px; font-size: 12px; line-height: 19.8px">다람쥐 헌 쳇바퀴에 타고파. 대체 서체로 렌더.</p>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">obank 계열 base.css 글</h2>
+      <p style="margin: 0; font-size: 14px">12px/19.8px</p>
+      <code style="font-size: 12px; color: #5B6168">web.desktop.type.body.obank</code>
+      <span style="align-self: flex-start; padding: 2px 10px; border: 1px solid #5B6168; border-radius: 999px; font-size: 12px; color: #5B6168">관측(미발행)</span>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <div style="height: 96px; border-radius: 8px; background: #FFE9A6"></div>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">누른 상태의 바탕</h2>
+      <p style="margin: 0; font-size: 14px">#FFE9A6</p>
+      <span style="align-self: flex-start; padding: 2px 10px; border: 1px dashed #5B6168; border-radius: 999px; font-size: 12px; color: #5B6168">(가정)</span>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <div style="height: 96px; border-radius: 8px; background: #3366CC"></div>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">링크 글자</h2>
+      <p style="margin: 0; font-size: 14px">#3366CC</p>
+    </article>
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #F6F7F8; border: 1px solid #E3E5E8; border-radius: 12px">
+      <div style="height: 96px; border-radius: 8px; background: #F46611"></div>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">지점 결과 영업시간 숫자</h2>
+      <p style="margin: 0; font-size: 14px">#F46600</p>
+      <code style="font-size: 12px; color: #5B6168">web.desktop.color.branch.hours</code>
+      <span style="align-self: flex-start; padding: 2px 10px; border: 1px solid #5B6168; border-radius: 999px; font-size: 12px; color: #5B6168">관측(미발행)</span>
+    </article>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "angle": "render-mobile-web",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "render-mobile-web-19",
+      "statement": "선택 탭(.tab_type01, .tab_type02)은 table-cell 로 칸을 균등 분할하고, 비선택 칸은 베이지 회색 #e2e0da, 선택 칸은 노랑 #ffde00 바탕에 검정 글자다. 칸 사이는 흰 1px 선이고 위 패딩 1.5rem, 아래 1.1rem 이다.",
+      "value": "off #e2e0da; on #ffde00; padding 1.5rem 0 1.1rem",
+      "kind": "관측",
+      "layer": "bank-mobile-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/omweb_2017.css?20260702",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행. 렌더: measure/render-branch-375.json bg #FFDE00 [li.on], #E2E0DA [li]; captures/web-branch-375-viewport.png 에서 지점찾기 탭이 노랑, 자동화기기 탭이 회색",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "m.kbstar.com 은 접속 시간 초과로 열리지 않아 이 주소 자체의 렌더는 못 봤다. 다른 시간대나 모바일 망에서는 열릴 수 있어 단정하지 않는다."
+  ],
+  "stop_signals": []
+}

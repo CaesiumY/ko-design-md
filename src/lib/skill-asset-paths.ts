@@ -23,6 +23,41 @@ export const DESIGN_MD_RUBRIC_PREVIEW =
 export const DESIGN_MD_STITCH_FORMAT =
   ".claude/skills/design-md/references/stitch-format.md"
 
+// The board-prep reference inputs and templates (#785), read by the guard test
+// beside them. A directory here is one that test walks or lists, taking
+// whatever files it finds. Every file the test opens by name has its own
+// literal below, so renaming one fails the existence check in
+// `skill-asset-paths.test.ts` rather than surfacing as a missing-file error.
+export const DESIGN_MD_BOARD_PREP_DIR = ".claude/skills/design-md/board-prep"
+export const DESIGN_MD_BOARD_PREP_README =
+  ".claude/skills/design-md/board-prep/README.md"
+export const DESIGN_MD_BOARD_PREP_TEMPLATES =
+  ".claude/skills/design-md/board-prep/templates"
+export const DESIGN_MD_BOARD_PREP_FIXTURES =
+  ".claude/skills/design-md/board-prep/fixtures"
+export const DESIGN_MD_BOARD_PREP_SAMPLE_BOARD =
+  ".claude/skills/design-md/board-prep/fixtures/sample-board/Sample.dc.html"
+export const DESIGN_MD_BOARD_PREP_KB_CLAIMS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/claims"
+export const DESIGN_MD_BOARD_PREP_KB_VERIFY =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/verify"
+export const DESIGN_MD_BOARD_PREP_KB_ADOPTED =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/verify/adopted.json"
+export const DESIGN_MD_BOARD_PREP_KB_LEDGER =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/tokens.json"
+export const DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/tokens-check.json"
+export const DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/oklch-table.md"
+export const DESIGN_MD_BOARD_PREP_KB_CANVAS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/board/canvas.json"
+export const DESIGN_MD_BOARD_PREP_KB_REVIEW =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/board-review-1.json"
+export const DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/board-keys.json"
+export const DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/changed-keys-r1.json"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -76,6 +111,21 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
   DESIGN_MD_STITCH_FORMAT,
+  DESIGN_MD_BOARD_PREP_DIR,
+  DESIGN_MD_BOARD_PREP_README,
+  DESIGN_MD_BOARD_PREP_TEMPLATES,
+  DESIGN_MD_BOARD_PREP_FIXTURES,
+  DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
+  DESIGN_MD_BOARD_PREP_KB_CLAIMS,
+  DESIGN_MD_BOARD_PREP_KB_VERIFY,
+  DESIGN_MD_BOARD_PREP_KB_ADOPTED,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK,
+  DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE,
+  DESIGN_MD_BOARD_PREP_KB_CANVAS,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
+  DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

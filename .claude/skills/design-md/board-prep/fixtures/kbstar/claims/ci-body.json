@@ -1,0 +1,22 @@
+{
+  "angle": "ci-body",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "ci-body-22",
+      "statement": "메인 컬러 첫 칸은 KB Yellow Positive 이며 Pantone 130 C, CMYK 0/35/100/0, RGB 255/188/0 이 적혀 있다.",
+      "value": "#FFBC00 (RGB 255,188,0), Pantone 130 C, C0 M35 Y100 K0",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/images/about/pc/img_colorsystem_main.jpg",
+      "evidence": "raw/ci/pc/img_colorsystem_main.jpg 인쇄 문구를 눈으로 읽음, measure/swatch-pixels.json #ffbc01 과 일치",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "시그니처 PNG, 로고타입 PNG 의 판마다 있는 _1부터 _13 번호 파일이 무엇을 구분하는지(크기, 여백판 등) 본문에 설명이 없어 확인하지 못했다."
+  ],
+  "stop_signals": []
+}
