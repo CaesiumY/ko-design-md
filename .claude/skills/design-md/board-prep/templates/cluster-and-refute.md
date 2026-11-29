@@ -57,7 +57,8 @@ const TIER = {
   deep: { model: 'opus', effort: 'high' },
 }
 
-const D = args.dir
+// 깊은 조사의 파일은 캐시 폴더 안 deep-research/ 에 모인다. 다른 틀도 같은 자리에서 읽는다.
+const D = args.dir + '/deep-research'
 const TODAY = args.today
 const p = (rel) => D + '/' + rel
 
@@ -135,12 +136,14 @@ return {
 
 | 남기는 파일 | 기준 입력 |
 | --- | --- |
-| `verify/{묶음}-clusters.json` | `fixtures/<브랜드>/verify/` 의 `*-clusters.json` |
-| `verify/{묶음}-{value,layer,reach}.json` | 같은 폴더의 관점별 파일 아홉 개 |
-| `verify/{없음 꾸러미}.json` | 같은 폴더의 `absence-font.json` |
+| `deep-research/verify/{묶음}-clusters.json` | `fixtures/<브랜드>/verify/` 의 `*-clusters.json` |
+| `deep-research/verify/{묶음}-{value,layer,reach}.json` | 같은 폴더의 관점별 파일 |
+| `deep-research/verify/{없음 꾸러미}.json` | 같은 폴더의 `absence-font.json` |
 
 판정을 합쳐 채택을 정하는 일은 규칙만으로 되므로 워크플로가 아니라 스크립트의 몫이다(#796).
 규칙은 README 의 「채택 규칙」에 있다.
+
+남기는 자리는 캐시 폴더 기준이다. 기준 입력은 `deep-research/` 를 뺀 `claims/`, `verify/` 로 옮겨 두었다.
 
 ## 원본과 스펙이 다른 곳
 

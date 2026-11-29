@@ -2,6 +2,12 @@ import { readFileSync, readdirSync } from "node:fs"
 import { dirname, extname, join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import {
+  deltaE,
+  hexToOklab,
+  parseOklch,
+} from "../../../../src/lib/oklch-convert"
+import { DELTA_E_TOLERANCE } from "../../../../src/lib/oklch-tolerance"
 
 // Guards the board-prep reference inputs (#785). These files are cut down from
 // two real onboardings and land in a public repository, so the checks are the
@@ -20,7 +26,7 @@ const walk = (dir: string): Array<string> =>
   )
 const rel = (path: string) => relative(HERE, path).split(sep).join("/")
 const read = (path: string) => readFileSync(path, "utf8")
-const json = (...segments: Array<string>) =>
+const kbJson = (...segments: Array<string>) =>
   JSON.parse(read(join(KB, ...segments)))
 
 // Everything the folder ships except this file, which has to spell the
@@ -50,12 +56,12 @@ interface AdoptedRow {
 
 const claims = (): Array<Claim> =>
   readdirSync(join(KB, "claims")).flatMap(
-    (name) => json("claims", name).claims as Array<Claim>
+    (name) => kbJson("claims", name).claims as Array<Claim>
   )
 const clusters = (bundle: string): Array<Cluster> =>
-  json("verify", `${bundle}-clusters.json`).clusters
+  kbJson("verify", `${bundle}-clusters.json`).clusters
 const adoptedRows = (): Array<AdoptedRow> => {
-  const table = json("verify", "adopted.json")
+  const table = kbJson("verify", "adopted.json")
   return [...table.adopted, ...table.refuted, ...table.unverified]
 }
 
@@ -84,7 +90,11 @@ describe("board-prep reference inputs: what may ship", () => {
     // The adoption table repeats each lens's reasoning per row, so it is the
     // largest file by design.
     expect(sizes.filter(({ bytes }) => bytes > 64 * KIB)).toEqual([])
-    const total = sizes.reduce((sum, { bytes }) => sum + bytes, 0)
+    // The total bounds the reference inputs, which is what the ticket asks to
+    // be small. Templates and the README are prose and grow with later tickets.
+    const total = sizes
+      .filter(({ file }) => file.startsWith("fixtures/"))
+      .reduce((sum, { bytes }) => sum + bytes, 0)
     expect(total).toBeLessThan(256 * KIB)
   })
 
@@ -129,8 +139,9 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it.each(BUNDLES)("gives each %s cluster one verdict per lens", (bundle) => {
     const ids = clusters(bundle).map((cluster) => cluster.cluster_id)
+    expect(ids.length).toBeGreaterThan(0)
     for (const lens of LENSES) {
-      const file = json("verify", `${bundle}-${lens}.json`)
+      const file = kbJson("verify", `${bundle}-${lens}.json`)
       expect(file.lens).toBe(lens)
       expect(
         file.verdicts.map((v: { cluster_id: string }) => v.cluster_id)
@@ -147,7 +158,7 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         .map((row) => row.cluster_id)
         .sort()
     ).toEqual([...ids].sort())
-    expect(json("verify", "adopted.json").totals.clusters).toBe(ids.length)
+    expect(kbJson("verify", "adopted.json").totals.clusters).toBe(ids.length)
   })
 
   // The slice was chosen so later tests have each case to hand. Losing one in
@@ -173,7 +184,7 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         .filter((row) => row.status === "채택" || row.status === "정정 채택")
         .map((row) => row.cluster_id)
     )
-    const ledger = json("ledger", "tokens.json")
+    const ledger = kbJson("ledger", "tokens.json")
     const keys = ledger.entries.map((entry: { key: string }) => entry.key)
     expect(new Set(keys).size).toBe(keys.length)
     for (const entry of ledger.entries as Array<{
@@ -186,11 +197,11 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         entry.key
       ).toEqual([])
     }
-    expect(json("ledger", "tokens-check.json").blocks).toEqual([])
+    expect(kbJson("ledger", "tokens-check.json").blocks).toEqual([])
   })
 
   it("lists each artboard once on the canvas, in range and apart", () => {
-    const canvas = json("board", "canvas.json")
+    const canvas = kbJson("board", "canvas.json")
     const frames = Object.entries(canvas.boards) as Array<
       [string, { x: number; y: number; w: number; h: number }]
     >
@@ -216,15 +227,16 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it("names only canvas artboards in the review files", () => {
     const boards = new Set(
-      Object.keys(json("board", "canvas.json").boards).map((file) =>
+      Object.keys(kbJson("board", "canvas.json").boards).map((file) =>
         file.replace(/\.dc\.html$/, "")
       )
     )
-    const review = json("review", "board-review-1.json")
+    const review = kbJson("review", "board-review-1.json")
     const reviewed = Object.keys(review.by_board)
+    expect(reviewed.length).toBeGreaterThan(0)
     expect(reviewed.filter((board) => !boards.has(board))).toEqual([])
     expect(
-      Object.keys(json("review", "board-keys.json")).filter(
+      Object.keys(kbJson("review", "board-keys.json")).filter(
         (board) => !boards.has(board)
       )
     ).toEqual([])
@@ -245,21 +257,50 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it("keys the review files to ledger entries", () => {
     const keys = new Set(
-      json("ledger", "tokens.json").entries.map(
+      kbJson("ledger", "tokens.json").entries.map(
         (entry: { key: string }) => entry.key
       )
     )
     const perBoard = Object.values(
-      json("review", "board-keys.json")
+      kbJson("review", "board-keys.json")
     ).flat() as Array<string>
     const changed = (
-      json("review", "changed-keys-r1.json").changed as Array<{ key: string }>
+      kbJson("review", "changed-keys-r1.json").changed as Array<{ key: string }>
     ).map(({ key }) => key)
     expect(perBoard.length).toBeGreaterThan(0)
     expect(changed.length).toBeGreaterThan(0)
     expect([...perBoard, ...changed].filter((key) => !keys.has(key))).toEqual(
       []
     )
+  })
+
+  // The table says it was computed with the repository's converter. This asks
+  // the validator's own question of each row (does the OKLCH decode to the
+  // value beside it?) instead of copying the generator's formatting.
+  it("decodes every colour-table row back to the value beside it", () => {
+    const keys = new Set(
+      kbJson("ledger", "tokens.json").entries.map(
+        (entry: { key: string }) => entry.key
+      )
+    )
+    const rows = read(join(KB, "ledger", "oklch-table.md"))
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells[1]?.startsWith("#"))
+    expect(rows.length).toBeGreaterThan(0)
+    for (const [, hex, oklch, rowKeys] of rows) {
+      const source = hexToOklab(hex)
+      const stated = parseOklch(oklch)
+      expect(source, hex).not.toBeNull()
+      expect(stated, oklch).not.toBeNull()
+      expect(deltaE(source!.lab, stated!.lab), hex).toBeLessThan(
+        DELTA_E_TOLERANCE
+      )
+      expect(
+        rowKeys.split(", ").filter((key) => !keys.has(key)),
+        hex
+      ).toEqual([])
+    }
   })
 
   it("sizes the hand-drawn sample artboard as its preview declares", () => {
@@ -301,5 +342,48 @@ describe("board-prep templates and index", () => {
     )
     const expected = [...templates().map(rel), ...folders]
     expect(expected.filter((name) => !readme.includes(name))).toEqual([])
+  })
+
+  // The README states how many of each thing the cut kept and names the
+  // clusters that carry each case. Counted here from the files, so a re-cut
+  // that changes a number fails until the README says the new one.
+  it("states the counts and ids the README gives as the files have them", () => {
+    const readme = read(join(HERE, "README.md"))
+    const all = BUNDLES.flatMap((bundle) => clusters(bundle))
+    const rows = adoptedRows()
+    const withStatus = (status: string) =>
+      rows.filter((row) => row.status === status).map((row) => row.cluster_id)
+    const ids = (list: Array<string>) =>
+      list.map((id) => `\`${id}\``).join(", ")
+    const absent = new Set(
+      claims()
+        .filter((claim) => claim.absence)
+        .map((claim) => claim.id)
+    )
+    const review = kbJson("review", "board-review-1.json")
+
+    const phrases = [
+      `주장 ${claims().length}건`,
+      `각도 파일 ${readdirSync(join(KB, "claims")).length}개`,
+      `묶음 ${all.length}개`,
+      `채택 ${withStatus("채택").length}, 정정 채택 ${withStatus("정정 채택").length}`,
+      `반증 ${withStatus("반증").length}(${ids(withStatus("반증"))})`,
+      `미확인 ${withStatus("미확인").length}(${ids(withStatus("미확인"))})`,
+      `"없음" 주장이 든 묶음: ${ids(
+        all
+          .filter((cluster) => cluster.member_ids.some((id) => absent.has(id)))
+          .map((cluster) => cluster.cluster_id)
+      )}.`,
+      `주장이 여럿인 묶음: ${ids(
+        all
+          .filter((cluster) => cluster.member_ids.length > 1)
+          .map((cluster) => cluster.cluster_id)
+      )}.`,
+      `나오는 층: ${ids([...new Set(claims().map((claim) => claim.layer))].sort())}.`,
+      `값 정본 ${kbJson("ledger", "tokens.json").entries.length}줄`,
+      `아트보드 ${Object.keys(kbJson("board", "canvas.json").boards).length}장`,
+      `검수 지적 ${review.totals.findings}건`,
+    ]
+    expect(phrases.filter((phrase) => !readme.includes(phrase))).toEqual([])
   })
 })

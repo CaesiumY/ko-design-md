@@ -211,7 +211,7 @@
     }
   ],
   "missing_decisions": [
-    "비공개 권리자 요청(Security Advisory) 기록 여부: SKILL.md Stage 4a step 0 이 로고 후보 찾기 전에 사용자에게 묻게 한다. 공개 기록(LOGO_TAKEDOWNS, TAKEDOWN.md, CHANGELOG)에는 KB 가 없음을 확인했다."
+    "category: CATEGORIES 에 finance 가 있으나 보드가 묻지 않았다."
   ],
   "totals": {
     "findings": 8,
