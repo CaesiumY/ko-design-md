@@ -34,8 +34,8 @@ import {
 // Paths come from `skill-asset-paths.ts` (`.claude/rules/skill-wiring.md`) and
 // resolve from the repository root the way `readRepoFile` does. A file this
 // test opens by name is a literal there. The only names built here come from
-// listing one of the folders that module names: `walk`, and the claim and
-// verdict files below.
+// listing one of the folders that module names: `walk`, and the claim,
+// cluster, and verdict files below.
 const fromRoot = (path: string) => join(process.cwd(), path)
 const HERE = fromRoot(DESIGN_MD_BOARD_PREP_DIR)
 const FIXTURES = fromRoot(DESIGN_MD_BOARD_PREP_FIXTURES)
@@ -78,13 +78,17 @@ const lensFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
 })
 const BUNDLES = clusterFiles.map(({ bundle }) => bundle)
 
-interface Claim {
+// The three fields a correction can rewrite.
+const FIELDS = ["statement", "value", "kind"] as const
+type Rewritable = Partial<Record<(typeof FIELDS)[number], unknown>>
+
+interface Claim extends Rewritable {
   id: string
   quote: string
   absence: boolean
   layer: string
 }
-interface Cluster {
+interface Cluster extends Rewritable {
   cluster_id: string
   representative_id: string
   member_ids: Array<string>
@@ -221,6 +225,7 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
         verdict.trim().startsWith(name)
       ) ?? "미확인"
     const rows = new Map(adoptedRows().map((row) => [row.cluster_id, row]))
+    const claimById = new Map(claims().map((claim) => [claim.id, claim]))
     // The case the rule is easiest to get wrong: refuted, yet rewritten.
     expect(
       adoptedRows().filter(
@@ -228,7 +233,8 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
       ).length
     ).toBeGreaterThan(0)
     for (const bundle of BUNDLES)
-      for (const { cluster_id } of clusters(bundle)) {
+      for (const cluster of clusters(bundle)) {
+        const { cluster_id } = cluster
         const votes = LENSES.map((lens) =>
           lensFile(bundle, lens)?.verdicts.find(
             (v) => v.cluster_id === cluster_id
@@ -254,15 +260,29 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
           refute: count("반증"),
           unchecked: count("미검토"),
         })
-        // A correction rewrites the row whatever its status, refuted included.
-        expect(row?.original !== undefined, cluster_id).toBe(corrected > 0)
-        // Each field takes the last correction that filled it, in lens order.
-        for (const field of ["statement", "value", "kind"] as const) {
+        // Each field takes the last correction that filled it, in lens order,
+        // and otherwise stays the cluster's, or its representative claim's.
+        // Only a 정정 verdict corrects; a rewrite written under another verdict
+        // is not used.
+        const uncorrected = Object.fromEntries(
+          FIELDS.map((field) => [
+            field,
+            cluster[field] || claimById.get(cluster.representative_id)?.[field],
+          ])
+        )
+        for (const field of FIELDS) {
           const last = votes
             .filter((v, i) => names[i] === "정정" && v?.[`corrected_${field}`])
             .at(-1)?.[`corrected_${field}`]
-          if (last) expect(row?.[field], `${cluster_id} ${field}`).toBe(last)
+          expect(row?.[field], `${cluster_id} ${field}`).toBe(
+            last || uncorrected[field]
+          )
         }
+        // A correction rewrites the row whatever its status, refuted included,
+        // and keeps what it replaced.
+        expect(row?.original, cluster_id).toEqual(
+          corrected > 0 ? uncorrected : undefined
+        )
       }
   })
 
