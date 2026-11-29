@@ -1,0 +1,106 @@
+{
+  "bundle": "type",
+  "lens": "value",
+  "verdicts": [
+    {
+      "cluster_id": "type-c003",
+      "representative_id": "fonts-22",
+      "verdict": "반증",
+      "corrected_value": "",
+      "corrected_statement": "obank 와 omoney 의 font.css 7줄 <!-- 뒤 주석은 cp949 로 풀면 '트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 로 읽힌다. 파일 머리는 utf-8 이라고 적었지만 이 줄만 cp949 바이트다.",
+      "corrected_kind": "",
+      "how_checked": "obank font.css 7줄(8줄이 아님)의 바이트를 cp949 로 풀자 '<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 로 온전히 읽혀, 깨져 읽을 수 없다는 주장과 다르다.",
+      "evidence": "raw/css/obank.kbstar.com/common__font__font.css 7줄 바이트 c6ae b7a1 c7c8 ... (cp949), omoney 사본도 같은 해시 c8c029f8"
+    },
+    {
+      "cluster_id": "type-c007",
+      "representative_id": "web-css-type-09",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "obank_main_2017.css 5줄을 열어 body 를 포함한 선택자 묶음에 font-family:'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif 가 그대로 있음을 보았다.",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5줄"
+    },
+    {
+      "cluster_id": "type-c008",
+      "representative_id": "web-css-type-08",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "css-aggregate.json font_family 를 열어 1위 \"'KBText', '맑은 고딕', 'Malgun Gothic'\" 123건(한글은 utf-8 이 latin1 로 깨져 있으나 바이트가 맞는다), 2위 맑은 고딕 스택 69건, 3위 Arial 44건을 보았다. files_count 46.",
+      "evidence": "measure/css-aggregate.json font_family 1~3위"
+    },
+    {
+      "cluster_id": "type-c009",
+      "representative_id": "fonts-28",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "common_2018.css 116, 205, 291, 317줄이 .nav-snb *, #RENO_2015 .lnbWrap *, .foot_area_2015 *, #uiNavAside * 에 KBText !important 를 거는 것과 obank_2018_content.css 74줄 font-weight:bold 를 보았다. 인용 줄만으로는 상품 목록과 검색 영역이 안 받쳐지지만, Grep 으로 .list-product2 *, .list-product4 *(obank_2018_content.css 111, 162줄)와 .wrap-search *(common_2018_search.css 10줄) 도 같은 꼴임을 확인했다.",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317줄, css__osite__obank_2018_content.css 74, 111, 162줄, css__ocommon__common_2018_search.css 10줄"
+    },
+    {
+      "cluster_id": "type-c031",
+      "representative_id": "fonts-19",
+      "verdict": "반증",
+      "corrected_value": "",
+      "corrected_statement": "CI 페이지는 슬로건 디자인을 친근하고 따뜻한 느낌의 손글씨 서체에 별과 사람을 형상화한 디자인으로 설명한다. 로고타입은 2560줄에서 그룹의 고유서체로 구성된다고만 적는다.",
+      "corrected_kind": "",
+      "how_checked": "kbfg-ci.html 2682줄 p.detail-desc.gray 를 앞뒤로 읽어 '친근하고 따뜻한 느낌을 주는 손글씨 서체' 문장이 2675줄 'Slogan (슬로건)' 항목 안에 있음을 보았다. 로고타입이 아니라 슬로건 설명이다.",
+      "evidence": "raw/html/kbfg-ci.html 2673~2682줄 (span.m-tit 'Slogan (슬로건)')"
+    },
+    {
+      "cluster_id": "type-c040",
+      "representative_id": "fonts-39",
+      "verdict": "미확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "근거가 WebSearch 결과라 로컬 원자료가 없고, 이 관점에서 쓸 수 있는 도구(WebFetch)로는 검색 부재를 다시 셀 수 없다. 공식 소개 페이지에 배포 문구가 없다는 부분만 kbfg-font.html Grep 으로 맞다.",
+      "evidence": "WebSearch(2026-11-21) 결과 기록 없음, raw/html/kbfg-font.html"
+    },
+    {
+      "cluster_id": "type-c042",
+      "representative_id": "web-css-type-14",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "render-obank-main-1440 collected.font 가 124 KBText 스택 [a], 9 맑은 고딕 [h2.vn], 2 긴 KBText 스택 [span.blind] 임을 보았다.",
+      "evidence": "measure/render-obank-main-1440.json collected.font"
+    },
+    {
+      "cluster_id": "type-c043",
+      "representative_id": "web-css-type-15",
+      "verdict": "정정",
+      "corrected_value": "상품 128:8, 지점 찾기 KBText 45 : 맑은 고딕 51(41+10) : dotum 1",
+      "corrected_statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney) 도 KBText 와 맑은 고딕이 섞인다. 상품 128개 대 8개, 지점 찾기는 legend 등 45개 KBText 대 a 41개와 h2.vn 10개를 합한 51개 맑은 고딕(그 밖에 dotum 스택 1개)이다. 한 화면 안에서 두 스택이 공존한다.",
+      "corrected_kind": "",
+      "how_checked": "render-products-1440 collected.font 는 KBText 128 대 맑은 고딕 8 로 맞다. render-branch-1440 은 KBText 45 [legend] 대 맑은 고딕 긴 스택 41 [a] 에 짧은 맑은 고딕 스택 10 [h2.vn] 과 dotum 스택 1 이 더 있어 맑은 고딕 계열은 51개다.",
+      "evidence": "measure/render-products-1440.json, measure/render-branch-1440.json collected.font"
+    },
+    {
+      "cluster_id": "type-c055",
+      "representative_id": "web-css-type-29",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "render-products-1440 components.input 12px/19.8px, 16px/26.4px, tab li 14px/23.1px, collected.type 12px/19.8px [a.on] 10건과 render-branch-1440 의 14px/23.1px/700 [span.label], 12px/19.8px [h2.vn] 을 보았다.",
+      "evidence": "measure/render-products-1440.json probe.components.input, tab, collected.type, measure/render-branch-1440.json collected.type"
+    },
+    {
+      "cluster_id": "type-c060",
+      "representative_id": "web-css-type-34",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "render-*-1440 다섯 개의 rootFontSize 가 모두 16px 임을 보았다. 본문 크기는 렌더에 body 크기 칸이 없어 www 는 intro_2018.css 9줄 0.875em(14px), obank 메인은 collected.type 13px 행 다수, 빠른조회는 12px/19.8px [li] 26건으로 대조했다.",
+      "evidence": "measure/render-*-1440.json collected.rootFontSize, collected.type, raw/css/www.kbstar.com/2018__css__intro_2018.css 9줄"
+    }
+  ]
+}

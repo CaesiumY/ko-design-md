@@ -1,0 +1,22 @@
+{
+  "angle": "render-product-branch",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "render-product-branch-10",
+      "statement": "지점 결과 목록은 '지점 (1)' 소제목(18px/27px 굵게 #222222) 아래 '654m 이내 1건' 요약 띠, 지점 행(이름, 전화, 영업시간, 도로명, 지번)과 오른쪽 지도 구성이다. 영업시간 숫자와 건수는 주황색으로 강조된다.",
+      "value": "h2 18px/27px/700 #222222; 강조색 #F46600, #FF4600",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://omoney.kbstar.com/quics?page=C016505",
+      "evidence": "measure/render-branch-1440.json probe heading h2.tit_dep2.jj; collected.color '#FF4600 strong', '#F46600 dd'; 캡처 web-branch-1440-full.png y=600~830",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "JSON 의 한글 텍스트가 인코딩 손상(U+FFFD)으로 저장돼 문구 표본은 캡처 육안 판독에만 의존했다. copySamples 원문은 신뢰할 수 없다."
+  ],
+  "stop_signals": []
+}

@@ -1,0 +1,22 @@
+{
+  "angle": "render-intro-obank",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "render-intro-obank-39",
+      "statement": "obank 배경 면은 흰 #FFFFFF(div.main-searchtotal 20개), 연회색 #F2F2F2(상품 영역 section-main.main-product, 헤더 테두리), #F6F6F6(label)이다. 페이지 바탕은 흰색이 아니라 오버레이 아래의 연회색 계열이다.",
+      "value": "#FFFFFF; #F2F2F2; #F6F6F6",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.bg",
+      "quote": "",
+      "absence": false,
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "한국어 로고와 큰 제목 이미지 안의 글자는 이미지라 글자색, 서체를 계산 값으로 잴 수 없다."
+  ],
+  "stop_signals": []
+}

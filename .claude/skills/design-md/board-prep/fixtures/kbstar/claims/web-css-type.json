@@ -1,0 +1,94 @@
+{
+  "angle": "web-css-type",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "web-css-type-08",
+      "statement": "font-family 선언 중 가장 많은 것은 KBText 를 맨 앞에 둔 스택이며 맑은 고딕과 Malgun Gothic 이 뒤따른다.",
+      "value": "'KBText', '맑은 고딕', 'Malgun Gothic'",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_2018_main.css?202510171",
+      "evidence": "measure/css-aggregate.json font_family 상위 1위 count 123(46개 CSS 합산, 정규식 집계). 한글 가족명은 집계 파일에서 글자가 깨져 raw/css 원문으로 대조했다. 2위는 맑은 고딕 + Malgun Gothic + 돋움 + Dotum + Helvetica + AppleGothic + Sans-serif 69건, 3위 Arial 44건.",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-09",
+      "statement": "obank 메인 레이아웃 CSS 의 body 를 포함한 요소 일괄 규칙은 KBText 를 앞세우고 시스템 한글 폰트를 뒤에 둔 스택을 지정한다.",
+      "value": "'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_main_2017.css?20231113",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5줄",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-10",
+      "statement": "KBText 는 컨테이너 아래 전체 선택자에 !important 로 걸린다. 메인 영역, 메인 비주얼, 탭 영역, 검색 영역, 공통 세로 메뉴, 하단 푸터, 보조 사이드바가 이 방식이다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_2018_main.css?202510171",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_2018_main.css 11줄 .section-main *, 73줄 .main-searchtotal *, 200줄 .visual-main *, 596줄 .section-tab *. raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116줄 .nav-snb *, 291줄 .foot_area_2015 *, 317줄 #uiNavAside *",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-14",
+      "statement": "obank 개인 메인 렌더에서 계산 font-family 는 124개 요소가 KBText 를 앞세운 스택이고, 9개(h2.vn 등)는 맑은 고딕이다.",
+      "value": "KBText, \"맑은 고딕\", \"Malgun Gothic\"",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.font 3줄 (124, 9, 2) 와 bodyFont",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-15",
+      "statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney) 도 KBText 와 맑은 고딕이 섞인다. 상품 128개 대 8개, 지점 찾기는 legend 45개 KBText 대 a 등 41개 맑은 고딕이다. 즉 한 화면 안에서 두 스택이 공존한다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json collected.font, measure/render-branch-1440.json collected.font (URL https://omoney.kbstar.com/quics?page=C016505)",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-29",
+      "statement": "obank 에서 12px 글자는 행간 19.8px(1.65배), 14px 은 23.1px(1.65배), 16px 은 26.4px(1.65배)로 계산된다. 메뉴, 탭, 입력칸에서 모두 같다. 행간 1.65 배 상속이 obank 본문 리듬이다.",
+      "value": "12px/19.8px; 14px/23.1px; 16px/26.4px; 비율 1.65",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json probe.components.input (12px/19.8px, 16px/26.4px), tab (14px/23.1px), collected.type 12px/19.8px [a.on]. render-branch-1440.json 의 14px/23.1px [span.label], 12px/19.8px [h2.vn]",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "web-css-type-34",
+      "statement": "공개 홈과 obank 렌더 모두 루트 글자 크기는 16px 이다. 본문은 14px(www), 13px(obank 메인), 12px(obank 일부 화면)로 사이트마다 다르다.",
+      "value": "root 16px; body 14px (www) / 13px (obank 메인) / 12px (빠른조회)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://www.kbstar.com/",
+      "evidence": "measure/render-*-1440.json collected.rootFontSize 전부 16px, collected.type 상위 항목",
+      "quote": "",
+      "absence": false,
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "css-aggregate.json 의 font_family 값은 한글 가족명이 깨진 문자열로 저장되어 있어 가족명은 raw CSS 원문으로 대조해야 한다. 집계 수치(count)는 쓸 수 있다."
+  ],
+  "stop_signals": []
+}

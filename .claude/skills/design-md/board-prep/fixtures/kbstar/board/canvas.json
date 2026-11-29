@@ -1,0 +1,160 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-24T08:10:00Z"
+  },
+  "title": "KB국민은행 디자인 보드",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3172,
+      "title": "1. 개요"
+    },
+    "Published.dc.html": {
+      "x": 0,
+      "y": 3592,
+      "w": 1440,
+      "h": 5515,
+      "title": "2. 발행 팔레트와 서체"
+    },
+    "Logos.dc.html": {
+      "x": 1520,
+      "y": 3592,
+      "w": 1440,
+      "h": 7043,
+      "title": "3. 로고"
+    },
+    "Voice.dc.html": {
+      "x": 3040,
+      "y": 3592,
+      "w": 1440,
+      "h": 7930,
+      "title": "10. 글쓰기"
+    },
+    "ObservedColors.dc.html": {
+      "x": 0,
+      "y": 11942,
+      "w": 1440,
+      "h": 7300,
+      "title": "4. 관측 팔레트"
+    },
+    "Typography.dc.html": {
+      "x": 1520,
+      "y": 11942,
+      "w": 1440,
+      "h": 6280,
+      "title": "5. 타이포"
+    },
+    "Shape.dc.html": {
+      "x": 3040,
+      "y": 11942,
+      "w": 1440,
+      "h": 7464,
+      "title": "6. 반경, 간격, 그림자, 배치"
+    },
+    "Components.dc.html": {
+      "x": 4560,
+      "y": 11942,
+      "w": 1440,
+      "h": 8000,
+      "title": "7. 컴포넌트",
+      "is_interactive": true
+    },
+    "ScreenDesktop.dc.html": {
+      "x": 0,
+      "y": 20362,
+      "w": 1440,
+      "h": 3357,
+      "title": "8. 데스크톱 화면 재현"
+    },
+    "ScreenMobile.dc.html": {
+      "x": 1520,
+      "y": 20362,
+      "w": 1440,
+      "h": 3600,
+      "title": "9. 모바일 화면 재현",
+      "is_interactive": true
+    },
+    "Captures.dc.html": {
+      "x": 3040,
+      "y": 20362,
+      "w": 1440,
+      "h": 4290,
+      "title": "11. 원본 캡처"
+    },
+    "Open.dc.html": {
+      "x": 0,
+      "y": 25072,
+      "w": 1440,
+      "h": 7795,
+      "title": "12. 결정할 것"
+    },
+    "OpenNotes.dc.html": {
+      "x": 1520,
+      "y": 25072,
+      "w": 1440,
+      "h": 4326,
+      "title": "13. 멈춤 조건, 반증, 미확인, 가정"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Published.dc.html",
+    "Logos.dc.html",
+    "ObservedColors.dc.html",
+    "Typography.dc.html",
+    "Shape.dc.html",
+    "Components.dc.html",
+    "ScreenDesktop.dc.html",
+    "ScreenMobile.dc.html",
+    "Voice.dc.html",
+    "Captures.dc.html",
+    "Open.dc.html",
+    "OpenNotes.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": 3332,
+      "text": "발행 층: 그룹과 은행의 CI",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row2": {
+      "x": 0,
+      "y": 11682,
+      "text": "관측 층: 데스크톱 웹, 모바일 웹, 앱",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "row3": {
+      "x": 0,
+      "y": 20102,
+      "text": "화면 재현과 원본 캡처",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row4": {
+      "x": 0,
+      "y": 24812,
+      "text": "결정할 것과 남은 것",
+      "kind": "title1",
+      "maxW": 2960
+    },
+    "intro": {
+      "x": 1520,
+      "y": 0,
+      "w": 440,
+      "fill": "gray",
+      "text": "KB국민은행의 발행 CI 와 실제 화면을 나란히 보이는 조사 보드.\n발행: 브랜드가 공개 문서에 적은 값\n관측(미발행): 파일이나 화면에서 잰 값\n스크린샷 판독: 앱 스토어 그림에서 읽은 값\n(보드 명명): 보드가 붙인 이름\n(가정): 값이 없어 보드가 정해 그린 자리\n미확인: 확인하지 못한 것\n결정이 필요한 것은 12번 장에 모았다."
+    }
+  },
+  "designSystems": []
+}

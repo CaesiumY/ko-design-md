@@ -1,0 +1,822 @@
+{
+  "rule": "확인(정정 포함) 2표 이상이고 반증 0표면 채택. 반증 1표라도 있으면 반증. 그 밖은 미확인.",
+  "totals": {
+    "clusters": 17,
+    "claims_covered": 22,
+    "claims_total": 22,
+    "by_status": {
+      "채택": 7,
+      "정정 채택": 7,
+      "반증": 2,
+      "미확인": 1
+    }
+  },
+  "by_bundle": {
+    "published": {
+      "채택": 3,
+      "정정 채택": 1
+    },
+    "type": {
+      "반증": 2,
+      "채택": 2,
+      "정정 채택": 5,
+      "미확인": 1
+    },
+    "web-render": {
+      "정정 채택": 1,
+      "채택": 2
+    }
+  },
+  "coverage": {
+    "published": {
+      "clusters": 4,
+      "members": 6
+    },
+    "type": {
+      "clusters": 10,
+      "members": 13
+    },
+    "web-render": {
+      "clusters": 3,
+      "members": 3
+    }
+  },
+  "problems": [],
+  "orphan_claims": [],
+  "absence_recheck": [
+    {
+      "file": "absence-font.json",
+      "claim": "5. 모바일 웹에는 웹폰트 선언이 없다(fonts-35, fonts-36).",
+      "verdict": "없음 확인",
+      "how_checked": "raw/css-mobile 3개(jquery-ui-1.8.16, omweb_2017, omweb_2018)에서 '@font-face|KBText|KBDisplay|KBFG|.woff|.eot|.ttf|.otf|font.css' 를 Grep 으로 셌다. raw/html/mobile-omweb.html 과 mobile-omweb-branch.html 에서도 같은 낱말과 fonts.googleapis, font-family 를 찾았다. 두 HTML 의 stylesheet 링크와 인라인 style 블록을 나열했다. measure/fontface-mobile.json 을 열었다. render-obank-main-375(최종 주소 page=omweb), render-intro-375(page=omweb&QViewPC=N), render-branch-375(page=C021958)의 loadedFonts 를 대조했다.",
+      "evidence": "모바일 CSS 3개 모두 0건이고, 두 HTML 도 0건이다(인라인 style 2블록 포함). mobile-omweb.html 이 링크하는 스타일시트는 정확히 그 3개(jquery-ui-1.8.16.css?201111202030, omweb_2017.css?20260702, omweb_2018.css?20250710)다. branch 는 앞의 2개만 링크한다. fontface-mobile.json 은 [] 이고, 375 렌더 세 곳의 loadedFonts 도 모두 [] 다. 모바일 font-family 는 Roboto, noto-sans, DroidSans 계열, Apple SD Gothic Neo 같은 기기 서체 이름뿐이다. 한계도 있다. 모바일 JS(omweb_common.js, omweb_design.js 등)는 받지 않았다. loadedFonts 는 로드된 면만 보여 주므로, JS 가 넣었지만 쓰지 않은 면은 보이지 않는다. 그런 면은 화면 글자에 영향이 없다. 범위는 m.kbstar.com 이 넘기는 omweb 페이지 두 곳이고, 앱은 포함하지 않는다. render-products-375 는 PC 페이지로 넘어갔으므로 모바일 근거에서 뺐다(fonts-37 과 같다)."
+    },
+    {
+      "file": "absence-font.json",
+      "claim": "1b. KB금융체는 공식적으로 일반에 배포되지 않으며, 외부 사용 범위나 사용 조건을 밝힌 공식 문서가 없다(fonts-39 의 넓은 주장).",
+      "verdict": "판정 불가",
+      "how_checked": "근거로 남은 것은 WebSearch 두 번('KB금융체 다운로드 KB금융 본문체 제목체 서체 배포', '\"KBFGText\" OR \"KBFGDisplay\" font')과, fonts.json gaps 에 있던 한국경제 기사(https://www.hankyung.com/amp/202210095577Y, /article/ 주소)뿐이다. 기사는 WebFetch 두 번 모두 403 이었다. curl 로도 Cloudflare 확인 화면('Just a moment...')만 받아 본문을 읽지 못했다. 사람 확인 화면은 우회하지 않았다.",
+      "evidence": "검색 0건은 '없음'의 근거가 되지 못한다. 단서였던 기사도 열지 못했다. 1a 에서 열어 본 공개 페이지 밖은 확인하지 못했다. 그룹사 내부 브랜드 포털, 로그인 영역, 보도자료 본문, 기사가 그 밖에 해당한다. 그래서 '어디에도 배포가 없다'와 '사용 범위가 그룹 내부용이다'는 이 방법으로 판정할 수 없다."
+    },
+    {
+      "file": "absence-font.json",
+      "claim": "정정 C. obank 와 omoney font.css 7줄의 한국어 주석은 글자가 깨져 읽을 수 없다(fonts-22).",
+      "verdict": "있음(반증)",
+      "how_checked": "sed -n 7p 로 그 줄만 꺼내 iconv -f CP949 -t UTF-8 로 풀었다.",
+      "evidence": "정정: 원문은 CP949(EUC-KR) 바이트이고, 풀면 '<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 이다. web-css-type-05 가 적은 내용과 같다. 파일 머리의 @charset \"utf-8\" 과 실제 인코딩이 달라 깨져 보였던 것이다."
+    }
+  ],
+  "adopted": [
+    {
+      "cluster_id": "published-c001",
+      "bundle": "published",
+      "status": "채택",
+      "statement": "첫째 띠의 색 이름은 KB Yellow Positive 이고 인쇄된 값은 Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0 이다.",
+      "value": "Pantone 130 C; C0 M35 Y100 K0; R255 G188 B0",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/images/about/pc/img_colorsystem_main.jpg",
+      "evidence": "raw/ci/pc/img_colorsystem_main.jpg 첫째 띠 (y 0~108), 이름 줄과 값 줄",
+      "quote": "",
+      "absence": false,
+      "conflict": "",
+      "representative_id": "colour-read-pc-02",
+      "member_ids": [
+        "colour-read-pc-02",
+        "colour-read-pc-03",
+        "ci-body-22"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "PC 주 그림을 Read 로 열어 띠의 이름 줄과 값 줄을 읽었다",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "데스크톱 색 그림 첫째 띠를 열어 KB Yellow Positive, Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0 이 인쇄돼 있음을 보았다. CI 페이지(kbfg-ci.html)가 이 그림을 alt '메인 컬러 시스템 3종류'로 싣고 있어 브랜드가 공개 문서에 적은 값이라 발행이 맞다. source_url 은 url-liveness 200.",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg 첫째 띠; raw/html/kbfg-ci.html img src=/kor/images/about/pc/img_colorsystem_main.jpg; measure/url-liveness.tsv 200"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "데스크톱 주 그림을 직접 열어 첫째 띠의 이름 줄과 값 줄을 읽었고 주장과 글자 그대로 같았다.",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg 첫째 띠"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "published-c012",
+      "bundle": "published",
+      "status": "채택",
+      "statement": "그림에 인쇄된 표기 체계는 Pantone 번호, CMYK 네 값, RGB 세 값이며, hex 는 그림에 인쇄돼 있지 않다.",
+      "value": "",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/images/about/pc/img_colorsystem_main.jpg",
+      "evidence": "raw/ci/pc/img_colorsystem_main.jpg 와 img_colorsystem_sub.jpg 의 모든 띠를 눈으로 훑어 hex(#으로 시작하는 값)가 없음을 확인",
+      "quote": "",
+      "absence": true,
+      "conflict": "",
+      "representative_id": "colour-read-pc-18",
+      "member_ids": [
+        "colour-read-pc-18"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "두 PC 그림 여섯 띠의 인쇄 문구를 모두 읽어 # 으로 시작하는 값이 없음을 확인했다",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg, raw/ci/pc/img_colorsystem_sub.jpg"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "두 데스크톱 그림 여섯 띠를 모두 보아 Pantone, CMYK, RGB 표기만 있고 # 으로 시작하는 값은 없음을 확인했다. 브랜드 그림이 적은 표기 체계(발행 부분)와 그 문서 안 부재가 함께 있는 주장이라 발행을 유지한다.",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg, raw/ci/pc/img_colorsystem_sub.jpg"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "데스크톱 두 그림(그리고 모바일 두 그림)의 모든 띠를 다시 보아 # 로 시작하는 값이 없음을 확인했다.",
+          "evidence": "raw/ci/pc/img_colorsystem_main.jpg, raw/ci/pc/img_colorsystem_sub.jpg, raw/ci/mo/img_colorsystem_main.jpg, raw/ci/mo/img_colorsystem_sub.jpg"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "published-c064",
+      "bundle": "published",
+      "status": "정정 채택",
+      "statement": "Main Color 첫 칸 KB Yellow Positive: Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0. Sheet 칸: 3M VT 10891.",
+      "value": "Pantone 130 C / C0 M35 Y100 K0 / R255 G188 B0 / 3M VT 10891",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://oimg1.kbstar.com/img/about/2020/img_ci_about_03.gif",
+      "evidence": "raw/bank-ci/view/img_ci_about_03.png",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "Main Color 첫 칸 KB Yellow Positive: Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0. Sheet 칸: 3M VT 10891.",
+        "value": "Pantone 130 C / C0 M35 Y100 K0 / R255 G188 B0 / 3M VT 10891",
+        "kind": "스토어 판독"
+      },
+      "conflict": "",
+      "representative_id": "bank-ci-14",
+      "member_ids": [
+        "bank-ci-14"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "은행 색 그림(720x854)을 Read 로 열고 값 열과 Sheet 열을 두 배로 키운 잘라낸 그림으로 다시 읽어 Pantone, CMYK, RGB 와 Sheet 번호를 확인했다",
+          "evidence": "raw/bank-ci/view/img_ci_about_03.png"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "img_ci_about_03 Main Color 첫 칸에 KB Yellow Positive, Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0, Sheet 3M VT 10891 이 인쇄돼 있어 값은 맞다. 은행 CI 가이드 그림의 인쇄값이라 kind 는 발행이다. url-liveness 에 행이 없어 WebFetch 로 생존을 확인했다.",
+          "evidence": "raw/bank-ci/view/img_ci_about_03.png Main Color 1행; WebFetch md5 ec4e8d2e438c"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "변환 사본 Main Color 첫 칸과 Sheet 칸을 직접 읽었다.",
+          "evidence": "raw/bank-ci/view/img_ci_about_03.png Main Color 첫 줄"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 1,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "published-c071",
+      "bundle": "published",
+      "status": "채택",
+      "statement": "변환 사본에서 칸 색을 한 점씩 센 값: Yellow Positive #F8A70C, Yellow Negative #FAB809, Gray #6E6053, Dark Gray #4A483F, Gold #816843, Silver #838687. 인쇄 RGB(#FFBC00, #FFCC00, #60584C, #545045)와 다르고 그룹 CI 쪽 표본(Gold #8D744B, Silver #84888B)과도 다르다. 그림이 인쇄 RGB 를 그대로 칠하지 않았다는 관측이고 표본 한 점이라 정본이 아니다.",
+      "value": "#F8A70C #FAB809 #6E6053 #4A483F #816843 #838687",
+      "kind": "관측",
+      "layer": "group-ci",
+      "source_url": "https://oimg1.kbstar.com/img/about/2020/img_ci_about_03.gif",
+      "evidence": "raw/bank-ci/view/img_ci_about_03.png 표본 PIL",
+      "quote": "",
+      "absence": false,
+      "conflict": "칸 표본 hex 가 그룹 쪽 표본(ci-body-26, 27 의 #8D744B, #84888B 등)과 다름, 서로 다른 그림 파일의 표본값",
+      "representative_id": "bank-ci-21",
+      "member_ids": [
+        "bank-ci-21"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "PIL 로 여섯 칸 안쪽 한 점씩 재어 #F8A70C, #FAB809, #6E6053, #4A483F, #816843, #838687 을 얻었고 그림 전체 비흰색 상위 여섯 색과도 같았다",
+          "evidence": "raw/bank-ci/view/img_ci_about_03.png"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "원본 GIF 를 PIL 로 열어 여섯 칸 표본을 다시 재니 #F8A70C, #FAB809, #6E6053, #4A483F, #816843, #838687 로 같았다. 그림 표본이라 관측이 맞고 주장도 정본이 아니라고 밝힌다.",
+          "evidence": "raw/bank-ci/img_ci_about_03.gif 칸 표본(170,260 / 350 / 440 / 575 / 670 / 765); WebFetch md5 ec4e8d2e438c"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "원본 GIF 의 각 색 칸을 잘라 최빈값을 PIL 로 다시 셌더니 #F8A70C, #FAB809, #6E6053, #4A483F, #816843, #838687 로 주장과 같았다(칸 대부분이 이 한 값이라 한 점 표본보다 근거가 강하다). 그룹 쪽 #8D744B, #84888B 도 swatch-pixels 에서 확인했다.",
+          "evidence": "raw/bank-ci/img_ci_about_03.gif 칸별 최빈값, measure/swatch-pixels.json 65에서 76행"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c007",
+      "bundle": "type",
+      "status": "채택",
+      "statement": "obank 메인 레이아웃 CSS 의 body 를 포함한 요소 일괄 규칙은 KBText 를 앞세우고 시스템 한글 폰트를 뒤에 둔 스택을 지정한다.",
+      "value": "'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_main_2017.css?20231113",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5줄",
+      "quote": "",
+      "absence": false,
+      "conflict": "",
+      "representative_id": "web-css-type-09",
+      "member_ids": [
+        "fonts-26",
+        "web-css-type-09"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "obank_main_2017.css 5줄을 열어 body 를 포함한 선택자 묶음에 font-family:'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif 가 그대로 있음을 보았다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5줄"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "obank_main_2017.css 5행 원문이 body 포함 일괄 선택자에 'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif 를 거는 것을 보았고 source_url 은 200 이다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5행, measure/url-liveness.tsv (obank_main_2017.css?20231113 200)"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "obank_main_2017.css 5행이 body,h1…li 일괄 규칙에 'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif 를 거는 것을 보았다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5행"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c008",
+      "bundle": "type",
+      "status": "정정 채택",
+      "statement": "받아 둔 CSS 46개를 정규식으로 합산하면 font-family 값 중 가장 많은 것은 'KBText', '맑은 고딕', 'Malgun Gothic' 123건이다. 이 수는 obank_2018_main.css 한 파일의 값이 아니라 46개 파일 합산이며, 그 파일에는 31건이 있다.",
+      "value": "'KBText', '맑은 고딕', 'Malgun Gothic' (46개 CSS 합산 123건)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_2018_main.css?202510171",
+      "evidence": "measure/css-aggregate.json font_family 상위 1위 count 123(46개 CSS 합산, 정규식 집계). 한글 가족명은 집계 파일에서 글자가 깨져 raw/css 원문으로 대조했다. 2위는 맑은 고딕 + Malgun Gothic + 돋움 + Dotum + Helvetica + AppleGothic + Sans-serif 69건, 3위 Arial 44건.",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "font-family 선언 중 가장 많은 것은 KBText 를 맨 앞에 둔 스택이며 맑은 고딕과 Malgun Gothic 이 뒤따른다.",
+        "value": "'KBText', '맑은 고딕', 'Malgun Gothic'",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "web-css-type-08",
+      "member_ids": [
+        "fonts-27",
+        "web-css-type-08"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "css-aggregate.json font_family 를 열어 1위 \"'KBText', '맑은 고딕', 'Malgun Gothic'\" 123건(한글은 utf-8 이 latin1 로 깨져 있으나 바이트가 맞는다), 2위 맑은 고딕 스택 69건, 3위 Arial 44건을 보았다. files_count 46.",
+          "evidence": "measure/css-aggregate.json font_family 1~3위"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "css-aggregate.json font_family 1위 123건과 2위 69건, 3위 Arial 44건은 맞으나, 수치가 46개 파일 합산인데 source_url 이 한 파일(obank_2018_main.css)로 달려 있어 출처 표기가 값과 맞지 않는다. 파일별 grep 으로 그 파일의 기여가 31건임을 확인했다.",
+          "evidence": "measure/css-aggregate.json font_family, files_count 46. grep 결과 css__osite__obank_2018_main.css 31건, obank_2018_content.css 20건, obank_2018_common.css 18건 등"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "css-aggregate.json font_family 1위가 'KBText','맑은 고딕','Malgun Gothic' 123건, 2위 69건, 3위 Arial 44건임을 보았다(집계는 46개 CSS, 주석 제거 정규식).",
+          "evidence": "measure/css-aggregate.json font_family[0..2]"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 1,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c009",
+      "bundle": "type",
+      "status": "정정 채택",
+      "statement": "KBText 는 이름에 2018 이 붙은 공통 스타일시트(common_2018.css, common_2018_search.css, common_2018_product.css 등)에서 영역 전체 선택자(.nav-snb *, #RENO_2015 .lnbWrap *, .foot_area_2015 *, #uiNavAside *, .wrap-search *, .n_productDetail * 같은 꼴)에 !important 로 걸려 메뉴, 좌측 메뉴, 푸터, 검색, 상품 상세 영역을 덮는다. obank_2018_content.css 74행의 상품 목록 제목 strong 은 bold 다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/ocommon/common_2018.css",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행. css__osite__obank_2018_content.css 74행(font-weight:bold)",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "KBText 는 2018년 개편 스타일시트에서 영역 전체 선택자(`.nav-snb *` 같은 꼴)에 !important 로 걸려 메뉴, 상품 목록, 푸터, 검색 영역을 덮는다. 본 제목 일부는 bold 로 지정된다.",
+        "value": "",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "fonts-28",
+      "member_ids": [
+        "fonts-28",
+        "web-css-type-10"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "common_2018.css 116, 205, 291, 317줄이 .nav-snb *, #RENO_2015 .lnbWrap *, .foot_area_2015 *, #uiNavAside * 에 KBText !important 를 거는 것과 obank_2018_content.css 74줄 font-weight:bold 를 보았다. 인용 줄만으로는 상품 목록과 검색 영역이 안 받쳐지지만, Grep 으로 .list-product2 *, .list-product4 *(obank_2018_content.css 111, 162줄)와 .wrap-search *(common_2018_search.css 10줄) 도 같은 꼴임을 확인했다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317줄, css__osite__obank_2018_content.css 74, 111, 162줄, css__ocommon__common_2018_search.css 10줄"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "2018 판 CSS 전체를 '* { ... KBText' 꼴로 grep 해 주장한 네 영역이 모두 맞음을 확인했다. 다만 source_url 인 common_2018.css 와 인용한 네 줄에는 메뉴와 푸터만 있고 상품 목록과 검색 규칙은 다른 파일에 있어, 출처 파일을 문장에 더한다. kind 와 layer 는 맞다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행, css__osite__obank_2018_content.css 74, 111, 162행, css__ocommon__common_2018_product.css 16, 64행, css__ocommon__common_2018_search.css 10행, css__osite__search_2018.css 26행"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "common_2018.css 116, 205, 291, 317행과 common_2018_search.css 10행, common_2018_product.css 16, 64행, obank_2018_content.css 74행을 열었다. '2018년 개편' 은 파일 이름에서 나온 해석이고, 74행은 '본 제목' 이 아니라 .list-product1 .title strong 이라 범위를 맞췄다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행, css__ocommon__common_2018_search.css 10행, css__ocommon__common_2018_product.css 16, 64행, css__osite__obank_2018_content.css 74행"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 2,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c042",
+      "bundle": "type",
+      "status": "채택",
+      "statement": "obank 개인 메인 렌더에서 계산 font-family 는 124개 요소가 KBText 를 앞세운 스택이고, 9개(h2.vn 등)는 맑은 고딕이다.",
+      "value": "KBText, \"맑은 고딕\", \"Malgun Gothic\"",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.font 3줄 (124, 9, 2) 와 bodyFont",
+      "quote": "",
+      "absence": false,
+      "conflict": "",
+      "representative_id": "web-css-type-14",
+      "member_ids": [
+        "web-css-type-14"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "render-obank-main-1440 collected.font 가 124 KBText 스택 [a], 9 맑은 고딕 [h2.vn], 2 긴 KBText 스택 [span.blind] 임을 보았다.",
+          "evidence": "measure/render-obank-main-1440.json collected.font"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "render-obank-main-1440.json collected.font 가 124 KBText 스택, 9 맑은 고딕 [h2.vn], 2 긴 KBText 스택임을 보았다.",
+          "evidence": "measure/render-obank-main-1440.json collected.font"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "render-obank-main-1440 collected.font 가 124 KBText 스택, 9 맑은 고딕(h2.vn 예), 2 긴 스택임을 보았다.",
+          "evidence": "measure/render-obank-main-1440.json collected.font"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c043",
+      "bundle": "type",
+      "status": "정정 채택",
+      "statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney)에서 KBText 스택과 맑은 고딕 스택이 한 화면 안에 함께 계산된다. 상품은 KBText 128개 대 맑은 고딕 9개(8 + Malgun Gothic 긴 스택 1), 지점 찾기는 KBText 45개(예시 요소 legend) 대 맑은 고딕 51개(긴 스택 41, 짧은 스택 10)와 dotum 스택 1개다.",
+      "value": "상품 KBText 128 대 맑은 고딕 9; 지점 찾기 KBText 45 대 맑은 고딕 51(긴 스택 41, 짧은 스택 10), dotum 1",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json collected.font, measure/render-branch-1440.json collected.font (URL https://omoney.kbstar.com/quics?page=C016505)",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney) 도 KBText 와 맑은 고딕이 섞인다. 상품 128개 대 8개, 지점 찾기는 legend 45개 KBText 대 a 등 41개 맑은 고딕이다. 즉 한 화면 안에서 두 스택이 공존한다.",
+        "value": "",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "web-css-type-15",
+      "member_ids": [
+        "web-css-type-15"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "정정",
+          "how_checked": "render-products-1440 collected.font 는 KBText 128 대 맑은 고딕 8 로 맞다. render-branch-1440 은 KBText 45 [legend] 대 맑은 고딕 긴 스택 41 [a] 에 짧은 맑은 고딕 스택 10 [h2.vn] 과 dotum 스택 1 이 더 있어 맑은 고딕 계열은 51개다.",
+          "evidence": "measure/render-products-1440.json, measure/render-branch-1440.json collected.font"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "render-products-1440.json collected.font 128 대 8, render-branch-1440.json 45 [legend] 대 41 [a] 를 보았다. 지점 찾기는 omoney 최종 주소이고 맑은 고딕 [h2.vn] 10건도 더 있다. source_url 한 곳만으로 다 읽히지는 않지만 나머지 페이지나 파일이 evidence 에 이름으로 적혀 있어 출처 표기는 받아들인다.",
+          "evidence": "measure/render-products-1440.json, measure/render-branch-1440.json collected.font"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "render-products-1440 과 render-branch-1440 collected.font 줄을 다시 셌다. '45' 는 legend 45개가 아니라 예시가 legend 인 요소 묶음이고, 맑은 고딕은 h2.vn 의 짧은 스택 10개가 빠져 있었다.",
+          "evidence": "measure/render-products-1440.json collected.font, measure/render-branch-1440.json collected.font"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 2,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c055",
+      "bundle": "type",
+      "status": "정정 채택",
+      "statement": "obank 계열 공통 base.css 는 body 와 h1~h5, a, li, input 등 일괄 규칙에 12px, line-height 1.65 를 건다. 그래서 상품 페이지 렌더의 입력칸(12px/19.8px, 16px/26.4px), 탭 li(14px/23.1px), h3, a.on(12px/19.8px)에 1.65 배 행간이 계산된다. 상단 메뉴 링크(13px/26px, 13px/22px)와 obank 메인 검색 입력칸(16px/22px)처럼 고정 행간으로 덮인 요소도 있다.",
+      "value": "12px/19.8px; 14px/23.1px; 16px/26.4px; 비율 1.65 (base.css line-height:1.65)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json probe.components.input (12px/19.8px, 16px/26.4px), tab (14px/23.1px), collected.type 12px/19.8px [a.on]. render-branch-1440.json 의 14px/23.1px [span.label], 12px/19.8px [h2.vn]",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "obank 에서 12px 글자는 행간 19.8px(1.65배), 14px 은 23.1px(1.65배), 16px 은 26.4px(1.65배)로 계산된다. 메뉴, 탭, 입력칸에서 모두 같다. 행간 1.65 배 상속이 obank 본문 리듬이다.",
+        "value": "12px/19.8px; 14px/23.1px; 16px/26.4px; 비율 1.65",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "web-css-type-29",
+      "member_ids": [
+        "web-css-type-29"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "render-products-1440 components.input 12px/19.8px, 16px/26.4px, tab li 14px/23.1px, collected.type 12px/19.8px [a.on] 10건과 render-branch-1440 의 14px/23.1px/700 [span.label], 12px/19.8px [h2.vn] 을 보았다.",
+          "evidence": "measure/render-products-1440.json probe.components.input, tab, collected.type, measure/render-branch-1440.json collected.type"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "render-products-1440 의 input 12px/19.8px, 16px/26.4px, tab 14px/23.1px 와 render-branch-1440 의 14px/23.1px [span.label] 은 맞으나, 같은 렌더의 nav 는 13px/26px, render-obank-main-1440 input 은 16px/22px 이라 '메뉴, 탭, 입력칸에서 모두 같다' 는 원자료와 다르다.",
+          "evidence": "measure/render-products-1440.json probe.components.input, tab, nav, measure/render-obank-main-1440.json probe.components.input, measure/render-branch-1440.json collected.type"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "render-products-1440 과 render-obank-main-1440 의 input, tab, nav 와 base.css 16~17행을 열었다. '메뉴, 탭, 입력칸에서 모두 같다' 는 nav 값과 맞지 않고 'obank 본문 리듬' 은 원자료에 없는 이름이라 줄였다.",
+          "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__base.css 16~17행, measure/render-products-1440.json probe.components.input, tab, nav, measure/render-obank-main-1440.json probe.components.input"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 2,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c060",
+      "bundle": "type",
+      "status": "정정 채택",
+      "statement": "1440 렌더 다섯 페이지 모두 루트 글자 크기는 16px 이다. 공개 홈의 body 규칙은 0.875em(14px)이고, obank 계열 공통 base.css 의 body 규칙은 12px 다. obank 메인 렌더에서는 13px 과 12px 글자가 섞여 가장 많이 계산되고, 빠른조회 화면은 12px 가 대부분이다.",
+      "value": "root 16px; body 규칙 14px (www intro_2018.css), 12px (obank 계열 base.css); 렌더 상위 13px, 12px (obank 메인), 12px (빠른조회)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://www.kbstar.com/",
+      "evidence": "measure/render-*-1440.json collected.rootFontSize 전부 16px, collected.type 상위 항목",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "공개 홈과 obank 렌더 모두 루트 글자 크기는 16px 이다. 본문은 14px(www), 13px(obank 메인), 12px(obank 일부 화면)로 사이트마다 다르다.",
+        "value": "root 16px; body 14px (www) / 13px (obank 메인) / 12px (빠른조회)",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "web-css-type-34",
+      "member_ids": [
+        "web-css-type-34"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "render-*-1440 다섯 개의 rootFontSize 가 모두 16px 임을 보았다. 본문 크기는 렌더에 body 크기 칸이 없어 www 는 intro_2018.css 9줄 0.875em(14px), obank 메인은 collected.type 13px 행 다수, 빠른조회는 12px/19.8px [li] 26건으로 대조했다.",
+          "evidence": "measure/render-*-1440.json collected.rootFontSize, collected.type, raw/css/www.kbstar.com/2018__css__intro_2018.css 9줄"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "1440 렌더 다섯 개의 collected.rootFontSize 가 모두 16px 이고, 본문 상위 크기가 www 14px, obank 메인 13px, 빠른조회 12px 임을 보았다. source_url 한 곳만으로 다 읽히지는 않지만 나머지 페이지나 파일이 evidence 에 이름으로 적혀 있어 출처 표기는 받아들인다.",
+          "evidence": "measure/render-intro-1440.json, render-obank-main-1440.json, render-products-1440.json, render-branch-1440.json, render-quick-inquiry-1440.json collected.rootFontSize, collected.type"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "render-*-1440 rootFontSize 가 모두 16px 임을 보았고, base.css 17행 body 규칙 12px 를 찾았다. obank 메인 '본문 13px' 은 렌더 빈도에 역할 이름을 붙인 것이고 body 규칙(12px)과 달라 줄였다.",
+          "evidence": "measure/render-*-1440.json collected.rootFontSize, collected.type, raw/css/oimg1.kbstar.com/css__ocommon__base.css 16~17행, raw/css/www.kbstar.com/2018__css__intro_2018.css 9행"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 1,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "web-render-c038",
+      "bundle": "web-render",
+      "status": "정정 채택",
+      "statement": "obank 배경 면은 흰 #FFFFFF(예시 div.main-searchtotal, 20개), 연회색 #F2F2F2(상품 영역 div.section-main.main-product 배경, 헤더 아래 1px 테두리), #F6F6F6(label)이다. body 배경은 투명이고, 캡처가 전체적으로 회색으로 보이는 것은 로딩 오버레이 #AAAAAA 때문이다.",
+      "value": "#FFFFFF; #F2F2F2; #F6F6F6",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.bg",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "obank 배경 면은 흰 #FFFFFF(div.main-searchtotal 20개), 연회색 #F2F2F2(상품 영역 section-main.main-product, 헤더 테두리), #F6F6F6(label)이다. 페이지 바탕은 흰색이 아니라 오버레이 아래의 연회색 계열이다.",
+        "value": "#FFFFFF; #F2F2F2; #F6F6F6",
+        "kind": "관측"
+      },
+      "conflict": "",
+      "representative_id": "render-intro-obank-39",
+      "member_ids": [
+        "render-intro-obank-39"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "정정",
+          "how_checked": "bg 20 #FFFFFF [div.main-searchtotal], #F2F2F2 [div.section-main.main-product], #F6F6F6 [label] 는 있다. 그러나 bodyBg 는 투명이고 흰 면이 20개 잡혀, 캡처가 회색으로 보이는 것은 로딩 덮개(#AAAAAA ui-widget-overlay) 때문이다. 페이지 바탕이 연회색이라는 마지막 문장은 원자료가 받치지 않는다.",
+          "evidence": "measure/render-obank-main-1440.json collected.bg, bodyBg; captures/web-obank-main-1440-viewport.png"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "measure/render-obank-main-1440.json 의 bodyBg 가 #000000@0(투명, 즉 캔버스 흰색)이고 #F2F2F2 는 div.section-main.main-product 한 요소, #F6F6F6 은 label, 덮개 div.ui-widget-overlay #AAAAAA 가 함께 수집된 것을 확인했다. 테두리 목록에 #F2F2F2 행은 없다. 캡처의 회색 기운은 로딩 덮개 탓이라 페이지 바탕이 흰색이 아니라 연회색이라는 해석은 원자료와 다르다.",
+          "evidence": "measure/render-obank-main-1440.json collected.bodyBg, collected.bg, collected.border"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "bodyBg 와 bg 표, 캡처를 다시 보았다. #F2F2F2 는 상품 영역 한 요소의 배경일 뿐이고 body 는 투명이라 \"페이지 바탕은 연회색 계열\" 은 근거를 넘는다",
+          "evidence": "measure/render-obank-main-1440.json bodyBg #000000@0, collected.bg \"1 #F2F2F2 div.section-main.main-product\", \"1 #AAAAAA div.ui-widget-overlay\"; captures/web-obank-main-1440-viewport.png"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 3,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "web-render-c048",
+      "bundle": "web-render",
+      "status": "채택",
+      "statement": "지점 결과 목록은 '지점 (1)' 소제목(18px/27px 굵게 #222222) 아래 '654m 이내 1건' 요약 띠, 지점 행(이름, 전화, 영업시간, 도로명, 지번)과 오른쪽 지도 구성이다. 영업시간 숫자와 건수는 주황색으로 강조된다.",
+      "value": "h2 18px/27px/700 #222222; 강조색 #F46600, #FF4600",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://omoney.kbstar.com/quics?page=C016505",
+      "evidence": "measure/render-branch-1440.json probe heading h2.tit_dep2.jj; collected.color '#FF4600 strong', '#F46600 dd'; 캡처 web-branch-1440-full.png y=600~830",
+      "quote": "",
+      "absence": false,
+      "conflict": "",
+      "representative_id": "render-product-branch-10",
+      "member_ids": [
+        "render-product-branch-10"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "heading h2.tit_dep2.jj 18px/27px/700 #222222, color #FF4600 [strong], #F46600 [dd] 와 캡처의 지점 (1), 654m 이내 1건, 주황 영업시간 09:00~16:00 을 확인했다.",
+          "evidence": "measure/render-branch-1440.json probe.components.heading, collected.color; captures/web-branch-1440-full.png"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "measure/render-branch-1440.json 를 열어 수집 URL(omoney C016505)을 보고, 주장의 hex 값이 모두 그 파일 행에 있음을 스크립트로 대조했다(글자 규격은 일부 표본만 대조). 수집 페이지가 source_url 과 같다. source_url 은 url-liveness 에서 200. 종류 \"관측\", 층 \"bank-web\" 은 운영 화면과 운영 CSS 실측에 맞고 발행이라 칭하지 않는다.",
+          "evidence": "measure/render-branch-1440.json probe heading h2.tit_dep2.jj; collected.color '#FF4600 strong', '#F46600 dd'; 캡처 web-branch-1440-full.png y=600~830"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "캡처의 지점 (1), 654m 이내 1건, 지점 행, 지도와 주황 숫자, heading 과 color 표를 확인했다",
+          "evidence": "captures/web-branch-1440-full.png y=600~830; measure/render-branch-1440.json probe heading h2.tit_dep2.jj 18px/27px/700 #222222, collected.color #FF4600 strong, #F46600 dd"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "web-render-c089",
+      "bundle": "web-render",
+      "status": "채택",
+      "statement": "선택 탭(.tab_type01, .tab_type02)은 table-cell 로 칸을 균등 분할하고, 비선택 칸은 베이지 회색 #e2e0da, 선택 칸은 노랑 #ffde00 바탕에 검정 글자다. 칸 사이는 흰 1px 선이고 위 패딩 1.5rem, 아래 1.1rem 이다.",
+      "value": "off #e2e0da; on #ffde00; padding 1.5rem 0 1.1rem",
+      "kind": "관측",
+      "layer": "bank-mobile-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/omweb_2017.css?20260702",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행. 렌더: measure/render-branch-375.json bg #FFDE00 [li.on], #E2E0DA [li]; captures/web-branch-375-viewport.png 에서 지점찾기 탭이 노랑, 자동화기기 탭이 회색",
+      "quote": "",
+      "absence": false,
+      "conflict": "",
+      "representative_id": "render-mobile-web-19",
+      "member_ids": [
+        "render-mobile-web-19"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "확인",
+          "how_checked": "271행 li display:table-cell, border-left 0.1rem #fff, background #e2e0da, 272행 padding 1.5rem 0 1.1rem, 273~274행 li.on #ffde00 과 color #000, 렌더 #FFDE00 [li.on], #E2E0DA [li], 캡처의 노랑 지점찾기 탭과 회색 자동화기기 탭을 확인했다.",
+          "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행; measure/render-branch-375.json collected.bg; captures/web-branch-375-viewport.png"
+        },
+        "layer": {
+          "verdict": "확인",
+          "how_checked": "measure/render-branch-375.json 를 열어 수집 URL(C021958)을 보고, 주장의 hex 값이 모두 그 파일 행에 있음을 스크립트로 대조했다(글자 규격은 일부 표본만 대조). 주장의 주 출처는 source_url 의 CSS 파일이고 렌더 파일은 보조 근거다. raw/css-mobile 원본에서 인용 규칙 행을 직접 읽어 source_url 파일(manifest 대응)에 값이 있음을 확인했다. source_url 은 url-liveness 에서 200. 종류 \"관측\", 층 \"bank-mobile-web\" 은 운영 화면과 운영 CSS 실측에 맞고 발행이라 칭하지 않는다.",
+          "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행. 렌더: measure/render-branch-375.json bg #FFDE00 [li.on], #E2E0DA [li]; captures/web-branch-375-viewport.png 에서 지점찾기 탭이 노랑, 자동화기기 탭이 회색"
+        },
+        "reach": {
+          "verdict": "확인",
+          "how_checked": "2017 CSS 268~274행, branch 375 bg 표, 캡처의 두 칸 탭을 확인했다",
+          "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행; measure/render-branch-375.json bg #FFDE00 li.on, #E2E0DA li; captures/web-branch-375-viewport.png"
+        }
+      },
+      "tally": {
+        "confirm": 3,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    }
+  ],
+  "refuted": [
+    {
+      "cluster_id": "type-c003",
+      "bundle": "type",
+      "status": "반증",
+      "statement": "obank 와 omoney 의 font.css 7행 <!-- 뒤 주석은 cp949(또는 euc-kr)로 풀면 '트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 으로 읽힌다. 파일이 @charset utf-8 을 선언했지만 이 줄의 바이트는 cp949 다. 주석 바로 뒤에 KBText 700 면과 KBDisplay 선언이 이어진다.",
+      "value": "<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/common/font/font.css?20181129",
+      "evidence": "raw/css/obank.kbstar.com/common__font__font.css 8행(깨진 문자). euc-kr 로 다시 풀어도 복원되지 않음",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "obank 와 omoney 의 font.css 에서 `<!--` 줄 끝에 한국어 주석이 있으나 로컬 사본의 글자가 깨져 읽을 수 없다. 주석 바로 뒤에 굵은 본문체와 KBDisplay 선언이 이어진다.",
+        "value": "",
+        "kind": "관측"
+      },
+      "conflict": "type-05 는 같은 주석이 트래픽 때문에 적용하지 않는다는 뜻이라고 읽지만, 이 주장은 로컬 사본의 글자가 깨져 읽을 수 없다고 한다. 주석 내용 판독이 어긋난다.",
+      "representative_id": "fonts-22",
+      "member_ids": [
+        "fonts-22"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "반증",
+          "how_checked": "obank font.css 7줄(8줄이 아님)의 바이트를 cp949 로 풀자 '<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)' 로 온전히 읽혀, 깨져 읽을 수 없다는 주장과 다르다.",
+          "evidence": "raw/css/obank.kbstar.com/common__font__font.css 7줄 바이트 c6ae b7a1 c7c8 ... (cp949), omoney 사본도 같은 해시 c8c029f8"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "iconv -f cp949 로 obank, omoney 사본 7행을 다시 풀어 주석 문장이 온전히 복원되는 것을 보았다. '복원되지 않음' 이라는 근거가 원자료와 다르다.",
+          "evidence": "raw/css/obank.kbstar.com/common__font__font.css 7행, raw/css/omoney.kbstar.com/common__font__font.css 7행 (두 파일 md5 동일)"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "7행을 iconv -f cp949 와 -f euc-kr 로 풀어 두 번 모두 같은 한국어 문장이 나왔다. 주장의 'euc-kr 로도 복원되지 않음' 은 원자료와 다르다.",
+          "evidence": "raw/css/obank.kbstar.com/common__font__font.css 7행, raw/css/omoney.kbstar.com/common__font__font.css 7행(두 파일 md5 동일 c8c029f8…)"
+        }
+      },
+      "tally": {
+        "confirm": 2,
+        "corrected": 2,
+        "refute": 1,
+        "unchecked": 0
+      }
+    },
+    {
+      "cluster_id": "type-c031",
+      "bundle": "type",
+      "status": "반증",
+      "statement": "CI 페이지의 슬로건(Slogan) 절은 슬로건 디자인을 친근하고 따뜻한 느낌을 주는 손글씨 서체에 별과 사람을 형상화한 디자인으로 설명한다. 로고타입 설명이 아니며, KB금융체 설명과도 다른 문장이다.",
+      "value": "",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/ci.htm",
+      "evidence": "raw/html/kbfg-ci.html 2682행 p.detail-desc.gray",
+      "quote": "",
+      "absence": false,
+      "original": {
+        "statement": "CI 페이지는 로고타입 디자인을 친근하고 따뜻한 느낌의 손글씨 서체로 설명한다. 이것은 본문용 KB금융체의 설명과 다른 문장이다.",
+        "value": "",
+        "kind": "발행"
+      },
+      "conflict": "",
+      "representative_id": "fonts-19",
+      "member_ids": [
+        "fonts-19"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "반증",
+          "how_checked": "kbfg-ci.html 2682줄 p.detail-desc.gray 를 앞뒤로 읽어 '친근하고 따뜻한 느낌을 주는 손글씨 서체' 문장이 2675줄 'Slogan (슬로건)' 항목 안에 있음을 보았다. 로고타입이 아니라 슬로건 설명이다.",
+          "evidence": "raw/html/kbfg-ci.html 2673~2682줄 (span.m-tit 'Slogan (슬로건)')"
+        },
+        "layer": {
+          "verdict": "정정",
+          "how_checked": "kbfg-ci.html 2682행 주변을 열어 보니 이 문단은 'Slogan (슬로건)' 제목 아래에 있고 바로 뒤 그림이 img_slogan.jpg(alt '슬로건 국민의 평생 금융파트너 와 로고')다. 문장을 로고타입에 단 것이 원자료와 다르다.",
+          "evidence": "raw/html/kbfg-ci.html 2668~2690행(m-tit 'Slogan (슬로건)', 2682행 p.detail-desc.gray, img_slogan.jpg)"
+        },
+        "reach": {
+          "verdict": "정정",
+          "how_checked": "kbfg-ci.html 을 열어 2675행 'Slogan (슬로건)' 제목 아래 슬로건 설명 다음에 2682행 손글씨 서체 문장이 있고, 2780행 이후 KB_Slogan 내려받기 링크가 이어짐을 보았다. 주장은 이것을 로고타입 설명으로 읽어 원문과 다르다.",
+          "evidence": "raw/html/kbfg-ci.html 2675행(Slogan 제목), 2682행, 2780~2786행(KB_Slogan zip)"
+        }
+      },
+      "tally": {
+        "confirm": 2,
+        "corrected": 2,
+        "refute": 1,
+        "unchecked": 0
+      }
+    }
+  ],
+  "unverified": [
+    {
+      "cluster_id": "type-c040",
+      "bundle": "type",
+      "status": "미확인",
+      "statement": "WebSearch 로 KB금융체의 무료 배포나 외부 공개를 알리는 공식 페이지나 보도자료를 찾지 못했다. 공식 근거는 전용서체 소개 페이지뿐이며 사용 범위(그룹 내부용인지)는 적혀 있지 않다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/font.htm",
+      "evidence": "WebSearch 두 번(2026-11-21)에서 공식 배포 문서 없음. kbfg.com 전용서체 페이지만 해당",
+      "quote": "",
+      "absence": true,
+      "conflict": "",
+      "representative_id": "fonts-39",
+      "member_ids": [
+        "fonts-39"
+      ],
+      "votes": {
+        "value": {
+          "verdict": "미확인",
+          "how_checked": "근거가 WebSearch 결과라 로컬 원자료가 없고, 이 관점에서 쓸 수 있는 도구(WebFetch)로는 검색 부재를 다시 셀 수 없다. 공식 소개 페이지에 배포 문구가 없다는 부분만 kbfg-font.html Grep 으로 맞다.",
+          "evidence": "WebSearch(2026-11-21) 결과 기록 없음, raw/html/kbfg-font.html"
+        },
+        "layer": {
+          "verdict": "미확인",
+          "how_checked": "근거가 WebSearch 두 번의 결과뿐이고 검색어와 결과가 로컬에 남아 있지 않아 다시 열어 볼 원자료가 없다. 전용서체 페이지에 사용 범위가 적혀 있지 않다는 부분만 kbfg-font.html 과 영문판 WebFetch 로 확인된다.",
+          "evidence": "notes/fonts.md 42행(WebSearch 두 번), raw/html/kbfg-font.html"
+        },
+        "reach": {
+          "verdict": "미확인",
+          "how_checked": "뒷부분(전용서체 페이지에 사용 범위가 적혀 있지 않음)은 kbfg-font.html 과 영문판 WebFetch 로 맞았지만, 앞부분인 WebSearch 두 번의 결과는 기록이 남아 있지 않고 이 담당은 WebSearch 를 쓰지 않아 다시 재현하지 못했다.",
+          "evidence": "raw/html/kbfg-font.html 2531행, https://kbfg.com/eng/about/corporate/font.htm (WebFetch 2026-11-21)"
+        }
+      },
+      "tally": {
+        "confirm": 0,
+        "corrected": 0,
+        "refute": 0,
+        "unchecked": 0
+      }
+    }
+  ]
+}

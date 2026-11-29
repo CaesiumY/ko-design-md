@@ -1,0 +1,29 @@
+{
+  "Captures": [],
+  "Components": [],
+  "Logos": [],
+  "Main": [],
+  "ObservedColors": [
+    "web.desktop.color.surface.f2",
+    "web.desktop.color.branch.hours",
+    "web.mobile.color.tab-off"
+  ],
+  "Open": [],
+  "OpenNotes": [],
+  "Published": [
+    "color.group.kb-yellow-positive"
+  ],
+  "ScreenDesktop": [
+    "web.desktop.color.surface.f2",
+    "web.desktop.type.body.obank"
+  ],
+  "ScreenMobile": [],
+  "Shape": [],
+  "Typography": [
+    "web.desktop.font.stack.obank",
+    "web.desktop.font.mix",
+    "web.desktop.type.root",
+    "web.desktop.type.body.obank"
+  ],
+  "Voice": []
+}

@@ -1,0 +1,159 @@
+{
+  "bundle": "type",
+  "claims_in": 13,
+  "clusters": [
+    {
+      "cluster_id": "type-c003",
+      "representative_id": "fonts-22",
+      "member_ids": [
+        "fonts-22"
+      ],
+      "statement": "obank 와 omoney 의 font.css 에서 `<!--` 줄 끝에 한국어 주석이 있으나 로컬 사본의 글자가 깨져 읽을 수 없다. 주석 바로 뒤에 굵은 본문체와 KBDisplay 선언이 이어진다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/common/font/font.css?20181129",
+      "evidence": "raw/css/obank.kbstar.com/common__font__font.css 8행(깨진 문자). euc-kr 로 다시 풀어도 복원되지 않음",
+      "absence": false,
+      "conflict": "type-05 는 같은 주석이 트래픽 때문에 적용하지 않는다는 뜻이라고 읽지만, 이 주장은 로컬 사본의 글자가 깨져 읽을 수 없다고 한다. 주석 내용 판독이 어긋난다."
+    },
+    {
+      "cluster_id": "type-c007",
+      "representative_id": "web-css-type-09",
+      "member_ids": [
+        "fonts-26",
+        "web-css-type-09"
+      ],
+      "statement": "obank 메인 레이아웃 CSS 의 body 를 포함한 요소 일괄 규칙은 KBText 를 앞세우고 시스템 한글 폰트를 뒤에 둔 스택을 지정한다.",
+      "value": "'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_main_2017.css?20231113",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5줄",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c008",
+      "representative_id": "web-css-type-08",
+      "member_ids": [
+        "fonts-27",
+        "web-css-type-08"
+      ],
+      "statement": "font-family 선언 중 가장 많은 것은 KBText 를 맨 앞에 둔 스택이며 맑은 고딕과 Malgun Gothic 이 뒤따른다.",
+      "value": "'KBText', '맑은 고딕', 'Malgun Gothic'",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_2018_main.css?202510171",
+      "evidence": "measure/css-aggregate.json font_family 상위 1위 count 123(46개 CSS 합산, 정규식 집계). 한글 가족명은 집계 파일에서 글자가 깨져 raw/css 원문으로 대조했다. 2위는 맑은 고딕 + Malgun Gothic + 돋움 + Dotum + Helvetica + AppleGothic + Sans-serif 69건, 3위 Arial 44건.",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c009",
+      "representative_id": "fonts-28",
+      "member_ids": [
+        "fonts-28",
+        "web-css-type-10"
+      ],
+      "statement": "KBText 는 2018년 개편 스타일시트에서 영역 전체 선택자(`.nav-snb *` 같은 꼴)에 !important 로 걸려 메뉴, 상품 목록, 푸터, 검색 영역을 덮는다. 본 제목 일부는 bold 로 지정된다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/ocommon/common_2018.css",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행. css__osite__obank_2018_content.css 74행(font-weight:bold)",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c031",
+      "representative_id": "fonts-19",
+      "member_ids": [
+        "fonts-19"
+      ],
+      "statement": "CI 페이지는 로고타입 디자인을 친근하고 따뜻한 느낌의 손글씨 서체로 설명한다. 이것은 본문용 KB금융체의 설명과 다른 문장이다.",
+      "value": "",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/ci.htm",
+      "evidence": "raw/html/kbfg-ci.html 2682행 p.detail-desc.gray",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c040",
+      "representative_id": "fonts-39",
+      "member_ids": [
+        "fonts-39"
+      ],
+      "statement": "WebSearch 로 KB금융체의 무료 배포나 외부 공개를 알리는 공식 페이지나 보도자료를 찾지 못했다. 공식 근거는 전용서체 소개 페이지뿐이며 사용 범위(그룹 내부용인지)는 적혀 있지 않다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/font.htm",
+      "evidence": "WebSearch 두 번(2026-11-21)에서 공식 배포 문서 없음. kbfg.com 전용서체 페이지만 해당",
+      "absence": true,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c042",
+      "representative_id": "web-css-type-14",
+      "member_ids": [
+        "web-css-type-14"
+      ],
+      "statement": "obank 개인 메인 렌더에서 계산 font-family 는 124개 요소가 KBText 를 앞세운 스택이고, 9개(h2.vn 등)는 맑은 고딕이다.",
+      "value": "KBText, \"맑은 고딕\", \"Malgun Gothic\"",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.font 3줄 (124, 9, 2) 와 bodyFont",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c043",
+      "representative_id": "web-css-type-15",
+      "member_ids": [
+        "web-css-type-15"
+      ],
+      "statement": "상품 페이지(예금 계산기)와 지점 찾기(omoney) 도 KBText 와 맑은 고딕이 섞인다. 상품 128개 대 8개, 지점 찾기는 legend 45개 KBText 대 a 등 41개 맑은 고딕이다. 즉 한 화면 안에서 두 스택이 공존한다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json collected.font, measure/render-branch-1440.json collected.font (URL https://omoney.kbstar.com/quics?page=C016505)",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c055",
+      "representative_id": "web-css-type-29",
+      "member_ids": [
+        "web-css-type-29"
+      ],
+      "statement": "obank 에서 12px 글자는 행간 19.8px(1.65배), 14px 은 23.1px(1.65배), 16px 은 26.4px(1.65배)로 계산된다. 메뉴, 탭, 입력칸에서 모두 같다. 행간 1.65 배 상속이 obank 본문 리듬이다.",
+      "value": "12px/19.8px; 14px/23.1px; 16px/26.4px; 비율 1.65",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=C016528",
+      "evidence": "measure/render-products-1440.json probe.components.input (12px/19.8px, 16px/26.4px), tab (14px/23.1px), collected.type 12px/19.8px [a.on]. render-branch-1440.json 의 14px/23.1px [span.label], 12px/19.8px [h2.vn]",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "type-c060",
+      "representative_id": "web-css-type-34",
+      "member_ids": [
+        "web-css-type-34"
+      ],
+      "statement": "공개 홈과 obank 렌더 모두 루트 글자 크기는 16px 이다. 본문은 14px(www), 13px(obank 메인), 12px(obank 일부 화면)로 사이트마다 다르다.",
+      "value": "root 16px; body 14px (www) / 13px (obank 메인) / 12px (빠른조회)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://www.kbstar.com/",
+      "evidence": "measure/render-*-1440.json collected.rootFontSize 전부 16px, collected.type 상위 항목",
+      "absence": false,
+      "conflict": ""
+    }
+  ]
+}

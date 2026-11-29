@@ -1,0 +1,46 @@
+{
+  "bundle": "published",
+  "lens": "layer",
+  "verdicts": [
+    {
+      "cluster_id": "published-c001",
+      "representative_id": "colour-read-pc-02",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "데스크톱 색 그림 첫째 띠를 열어 KB Yellow Positive, Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0 이 인쇄돼 있음을 보았다. CI 페이지(kbfg-ci.html)가 이 그림을 alt '메인 컬러 시스템 3종류'로 싣고 있어 브랜드가 공개 문서에 적은 값이라 발행이 맞다. source_url 은 url-liveness 200.",
+      "evidence": "raw/ci/pc/img_colorsystem_main.jpg 첫째 띠; raw/html/kbfg-ci.html img src=/kor/images/about/pc/img_colorsystem_main.jpg; measure/url-liveness.tsv 200"
+    },
+    {
+      "cluster_id": "published-c012",
+      "representative_id": "colour-read-pc-18",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "두 데스크톱 그림 여섯 띠를 모두 보아 Pantone, CMYK, RGB 표기만 있고 # 으로 시작하는 값은 없음을 확인했다. 브랜드 그림이 적은 표기 체계(발행 부분)와 그 문서 안 부재가 함께 있는 주장이라 발행을 유지한다.",
+      "evidence": "raw/ci/pc/img_colorsystem_main.jpg, raw/ci/pc/img_colorsystem_sub.jpg"
+    },
+    {
+      "cluster_id": "published-c064",
+      "representative_id": "bank-ci-14",
+      "verdict": "정정",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "발행",
+      "how_checked": "img_ci_about_03 Main Color 첫 칸에 KB Yellow Positive, Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0, Sheet 3M VT 10891 이 인쇄돼 있어 값은 맞다. 은행 CI 가이드 그림의 인쇄값이라 kind 는 발행이다. url-liveness 에 행이 없어 WebFetch 로 생존을 확인했다.",
+      "evidence": "raw/bank-ci/view/img_ci_about_03.png Main Color 1행; WebFetch md5 ec4e8d2e438c"
+    },
+    {
+      "cluster_id": "published-c071",
+      "representative_id": "bank-ci-21",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "원본 GIF 를 PIL 로 열어 여섯 칸 표본을 다시 재니 #F8A70C, #FAB809, #6E6053, #4A483F, #816843, #838687 로 같았다. 그림 표본이라 관측이 맞고 주장도 정본이 아니라고 밝힌다.",
+      "evidence": "raw/bank-ci/img_ci_about_03.gif 칸 표본(170,260 / 350 / 440 / 575 / 670 / 765); WebFetch md5 ec4e8d2e438c"
+    }
+  ]
+}

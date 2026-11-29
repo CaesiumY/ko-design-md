@@ -1,0 +1,51 @@
+{
+  "bundle": "web-render",
+  "claims_in": 3,
+  "clusters": [
+    {
+      "cluster_id": "web-render-c038",
+      "representative_id": "render-intro-obank-39",
+      "member_ids": [
+        "render-intro-obank-39"
+      ],
+      "statement": "obank 배경 면은 흰 #FFFFFF(div.main-searchtotal 20개), 연회색 #F2F2F2(상품 영역 section-main.main-product, 헤더 테두리), #F6F6F6(label)이다. 페이지 바탕은 흰색이 아니라 오버레이 아래의 연회색 계열이다.",
+      "value": "#FFFFFF; #F2F2F2; #F6F6F6",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/quics?page=obank",
+      "evidence": "measure/render-obank-main-1440.json collected.bg",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "web-render-c048",
+      "representative_id": "render-product-branch-10",
+      "member_ids": [
+        "render-product-branch-10"
+      ],
+      "statement": "지점 결과 목록은 '지점 (1)' 소제목(18px/27px 굵게 #222222) 아래 '654m 이내 1건' 요약 띠, 지점 행(이름, 전화, 영업시간, 도로명, 지번)과 오른쪽 지도 구성이다. 영업시간 숫자와 건수는 주황색으로 강조된다.",
+      "value": "h2 18px/27px/700 #222222; 강조색 #F46600, #FF4600",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://omoney.kbstar.com/quics?page=C016505",
+      "evidence": "measure/render-branch-1440.json probe heading h2.tit_dep2.jj; collected.color '#FF4600 strong', '#F46600 dd'; 캡처 web-branch-1440-full.png y=600~830",
+      "absence": false,
+      "conflict": ""
+    },
+    {
+      "cluster_id": "web-render-c089",
+      "representative_id": "render-mobile-web-19",
+      "member_ids": [
+        "render-mobile-web-19"
+      ],
+      "statement": "선택 탭(.tab_type01, .tab_type02)은 table-cell 로 칸을 균등 분할하고, 비선택 칸은 베이지 회색 #e2e0da, 선택 칸은 노랑 #ffde00 바탕에 검정 글자다. 칸 사이는 흰 1px 선이고 위 패딩 1.5rem, 아래 1.1rem 이다.",
+      "value": "off #e2e0da; on #ffde00; padding 1.5rem 0 1.1rem",
+      "kind": "관측",
+      "layer": "bank-mobile-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/omweb_2017.css?20260702",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행. 렌더: measure/render-branch-375.json bg #FFDE00 [li.on], #E2E0DA [li]; captures/web-branch-375-viewport.png 에서 지점찾기 탭이 노랑, 자동화기기 탭이 회색",
+      "absence": false,
+      "conflict": ""
+    }
+  ]
+}

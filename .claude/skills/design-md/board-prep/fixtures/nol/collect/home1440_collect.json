@@ -1,0 +1,67 @@
+{
+  "url": "https://nol.yanolja.com/",
+  "vw": 1440,
+  "elements": 2104,
+  "rootFontSize": "10px",
+  "bodyFont": "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif",
+  "bodyBg": "#FFFFFF",
+  "bodyColor": "#1B1C1F",
+  "propCount": 1,
+  "props": {
+    ":root --swiper-theme-color": "#007aff"
+  },
+  "color": [
+    "290\t#1B1C1F\t[span.core-ui__HeaderAction__label__28d5ca]",
+    "59\t#FFFFFF\t[span.font-bold]",
+    "55\t#6E6F73\t[span.inline-block.before:invisible]",
+    "34\t#E5000F\t[span.mr-4.text-text-accent-medium]",
+    "27\t#000000\t[span.overflow-hidden.truncate]",
+    "18\t#4154FF\t[span.inline-block.before:invisible]",
+    "10\t#8B8D92\t[div.mt-2.overflow-hidden]"
+  ],
+  "bg": [
+    "84\t#F2F3F7\t[img.mx-auto.size-full]",
+    "81\t#FFFFFF\t[div.core-ui__Header__wrapper__9a265e]",
+    "30\t#F7F8FB\t[button.flex.min-h-40]",
+    "12\t#000000@0.6\t[div.inline-flex.items-center]",
+    "12\t#000000@0.3\t[div.absolute.inset-0]",
+    "7\t#FFFFFF@0\t[input._input_bfadc_25]",
+    "6\t#FFFFFF@0.8\t[div.absolute.inset-0]",
+    "5\t#F5F6FF\t[div.inline-flex.items-center]"
+  ],
+  "border": [
+    "52\t#F2F3F7 0.888889px\t[span.relative.size-56]",
+    "48\t#4154FF 0.888889px\t[button.inline-flex.items-center]",
+    "16\t#B2BAFF 0.888889px\t[div.inline-flex.items-center]",
+    "6\t#DADBDF 0.888889px\t[button.flex.h-full]",
+    "4\t#000000@0.16 0.888889px\t[div.swiper.swiper-initialized]",
+    "1\t#1B1C1F 1.77778px\t[button.relative.flex]"
+  ],
+  "type": [
+    "66\t18px / 22px / 400 / normal\t[span.inline-block.before:invisible]",
+    "65\t18px / 22px / 700 / normal\t[span.inline-block.before:invisible]",
+    "51\t14px / 17px / 400 / normal\t[span]",
+    "50\t12px / 14px / 700 / normal\t[div.inline-flex.items-center]",
+    "49\t16px / 19px / 400 / normal\t[span.overflow-hidden.truncate]",
+    "40\t20px / 24px / 700 / normal\t[span.typography-subtitle-16-bold.ds-pc:typography-subtitle-2]",
+    "36\t20px / 24px / 400 / normal\t[span.mr-2.text-text-accent-medium]",
+    "20\t16px / 24px / 700 / normal\t[div.mx-8.mb-8]"
+  ],
+  "font": [
+    "493\tPretendard, -apple-system, BlinkMacSystemFont, sans-serif\t[span.core-ui__HeaderAction__label__28d5ca]"
+  ],
+  "radius": [
+    "81\t16px\t[a.core-ui__HeaderAction__action__ea2715]",
+    "60\t12px\t[div.mt-16.flex]",
+    "47\t9999px\t[form._form_bfadc_1]",
+    "45\t6px\t[div.inline-flex.items-center]"
+  ],
+  "shadow": [
+    "16\t#000000@0 0px 0px 0px 0px, #000000@0 0px 0px 0px 0px, #000000@0.05 0px 0px 0px 1px inset\t[div.pointer-events-none.absolute]",
+    "12\t#000000@0.1 0px 0px 8px 0px\t[button.inline-flex.items-center]"
+  ],
+  "trans": [
+    "20\topacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)\t[div.absolute.inset-0]",
+    "5\tcolor, background-color, border-color, text-decoration-color, fill, stroke 0.15s cubic-bezier(0.4, 0, 0.2, 1)\t[span.inline-block.before:invisible]"
+  ]
+}

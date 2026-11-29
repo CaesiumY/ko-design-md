@@ -1,0 +1,222 @@
+{
+  "round": 1,
+  "axes": [
+    {
+      "axis": 1,
+      "name": "정확성: 원자료 대조",
+      "pass": false,
+      "checked": 289,
+      "confirmed": 263,
+      "blocks": 1,
+      "warns": 1,
+      "notes": 0,
+      "not_measured": [
+        "로고 갈래: logo.ai-swatches, 은행 CI 시그니처 모양 개수, 그룹 CI 라이브(503) 미확인"
+      ]
+    },
+    {
+      "axis": 2,
+      "name": "보드와 값 정본 일치",
+      "pass": true,
+      "checked": 430,
+      "confirmed": 414,
+      "blocks": 0,
+      "warns": 3,
+      "notes": 0,
+      "not_measured": [
+        "렌더 화면의 글자 겹침과 잘림은 대부분 보지 않았다(소스와 style 값만 대조)"
+      ]
+    },
+    {
+      "axis": 3,
+      "name": "정책과 결정 선택지",
+      "pass": false,
+      "checked": 25,
+      "confirmed": 21,
+      "blocks": 1,
+      "warns": 0,
+      "notes": 0,
+      "not_measured": [
+        "그룹 CI, 은행 CI 세 쪽, kbstar.com 약관 라이브 재확인 못함"
+      ]
+    },
+    {
+      "axis": 4,
+      "name": "화면 품질과 분량",
+      "pass": true,
+      "checked": 55,
+      "confirmed": 35,
+      "blocks": 0,
+      "warns": 2,
+      "notes": 1,
+      "not_measured": [
+        "글자 대비 비율을 수치로 재지 않았다(눈으로만)"
+      ]
+    }
+  ],
+  "by_board": {
+    "Published": [
+      {
+        "id": "r1-1-color-01(published)",
+        "ids": [
+          "r1-1-color-01"
+        ],
+        "axis": 1,
+        "board": "Published",
+        "severity": "warn",
+        "where": "은행 CI 가이드 색 그림의 구역 제목이다. 값은 그룹 CI 표와 같다.",
+        "problem": "인쇄된 숫자(Pantone, CMYK, RGB)는 그룹 CI 그림과 같지만, 은행 CI 색 그림이 실제로 칠한 색은 그룹 CI 그림과 눈에 띄게 다르다. 같은 보드 안에서 이 그림을 옆에 놓고 '같다'고 쓰면 칠한 색까지 같다는 뜻으로 읽힌다.",
+        "evidence": "board-assets/bank-ci-about-03.gif 에서 Yellow Positive 칸 픽셀 #F8A70C, Yellow Negative #FAB809, KB Gray #6E6053, Dark Gray #4A483F. board-assets/ci-color-main.jpg, ci-color-sub.jpg 의 같은 칸은 #FFBC01, #FFCC00, #60584D, #545045. 그림에 인쇄된 RGB(R255 G188 B0 등)는 두 그림에서 같다.",
+        "fix": "color.bank-ci.main-color-label 의 detail 을 '인쇄된 색 이름과 Pantone, CMYK, RGB 숫자는 그룹 CI 표와 같다. 그림이 칠한 색은 그룹 CI 그림과 다르다(Yellow Positive 칸 #F8A70C 대 #FFBC00)'로 바꾼다. Published.dc.html 의 같은 구절과 tokens.json 의 해당 detail 을 함께 고친다.",
+        "fix_owner": "board",
+        "conflict": null
+      },
+      {
+        "id": "r1-4-pub-03",
+        "ids": [
+          "r1-4-pub-03"
+        ],
+        "axis": 4,
+        "board": "Published",
+        "severity": "note",
+        "where": "color.group.kb-yellow-positive",
+        "problem": "카드 맨 아래 식별자 줄과 쓰임 줄의 글자가 13px 안팎으로 작고 회색이라 읽기 약하다.",
+        "evidence": "tiles/Published-01.png, Published-03.png: 'color.group.…', 'rule.…', 'font.group.…' 줄과 '쓰임:' 줄이 본문보다 눈에 띄게 작고 옅다.",
+        "fix": "식별자 줄 글자색을 #5E5E5E 이상 진하게, 크기를 13px 이상으로 둔다. 대비 미달은 아니다.",
+        "fix_owner": "board",
+        "conflict": null
+      }
+    ],
+    "Shape": [
+      {
+        "id": "r1-2-shape-01",
+        "ids": [
+          "r1-2-shape-01"
+        ],
+        "axis": 2,
+        "board": "Shape",
+        "severity": "warn",
+        "where": "작은 막대와 퀵메뉴 첫 칸 / 3px / 슬라이더 막대, 계산기 강조 밑줄, 퀵메뉴 첫 칸 위 모서리, 지도 확대와 축소 단추",
+        "problem": "정본 detail 은 '퀵메뉴와 지도 단추는 한쪽 모서리만(3px 3px 0 0)'이라고 하는데, 보드 카드는 이 문장을 싣지 않았고 견본도 네 모서리 모두 3px 로 그렸다. 퀵메뉴 첫 칸과 지도 단추 자리를 네 모서리 3px 로 오해하게 한다.",
+        "evidence": "tokens.json web.desktop.radius.3 detail='퀵메뉴와 지도 단추는 한쪽 모서리만(3px 3px 0 0).'. Shape.dc.html 의 해당 견본 style 은 'width: 120px; height: 72px; ... border-radius: 3px;' 하나뿐이고 카드 글에 detail 문장이 없다.",
+        "fix": "web.desktop.radius.3 카드 설명에 '퀵메뉴와 지도 단추는 한쪽 모서리만(3px 3px 0 0)' 한 줄을 정본 그대로 덧붙인다. 견본은 3px 전 모서리로 두되 슬라이더 막대 자리라고 밝히거나, 위쪽 두 모서리만 3px 인 견본을 하나 더 그린다.",
+        "fix_owner": "board",
+        "conflict": null
+      },
+      {
+        "id": "r1-4-shape-01",
+        "ids": [
+          "r1-4-shape-01"
+        ],
+        "axis": 4,
+        "board": "Shape",
+        "severity": "warn",
+        "where": "루트 div 의 height: 7140px (canvas.json Shape.dc.html h: 7140)",
+        "problem": "고정 높이가 내용보다 빠듯해 맨 아래 카드(앱 배치 세 카드)가 아트보드 바닥에서 9px 만 떨어져 있다. 다른 장은 아래 여백이 64px 이상이다.",
+        "evidence": "tiles/Shape-05.png(높이 1140)에서 마지막 카드 아래 테두리가 y=1131, 조각 바닥이 1140. Components 는 같은 위치에서 약 90px 남음.",
+        "fix": "Shape.dc.html 루트 div 의 height 를 7140px 에서 7200px 로, canvas.json 의 Shape h 도 7200 으로 맞춘다(내용 끝 7131 에 아래 패딩 64 를 더한 값 이상).",
+        "fix_owner": "board",
+        "conflict": null
+      }
+    ],
+    "Main": [
+      {
+        "id": "r1-2-main-01",
+        "ids": [
+          "r1-2-main-01"
+        ],
+        "axis": 2,
+        "board": "Main",
+        "severity": "warn",
+        "where": "반증 4와 미확인 6은 사실로 쓰지 않고 마지막 장 Open 에만 둔다.",
+        "problem": "반증, 미확인, 가정 목록은 13번째 아트보드(OpenNotes)로 옮겨졌는데 Main 은 옛 구조를 가리킨다. 반증 4와 미확인 6은 Open 에 없고, 읽는 순서는 12번에서 끝나며 12번 설명이 '사람이 정할 일곱 가지와 가정 목록' 이라 가정 목록이 Open 에 있다고 읽힌다. 읽는 사람이 Open 에서 반증 목록을 찾다 헤맨다.",
+        "evidence": "Main.dc.html 집계 카드 캡션과 읽는 순서 12번 '결정할 것과 가정 : 사람이 정할 일곱 가지와 가정 목록'. Open.dc.html 머리 문단: '반증, 미확인, 가정 목록은 13번 장.' OpenNotes.dc.html 머리: '결정할 것은 12번 장.' Open.dc.html 본문에서 type-c003, rules-c067 등 반증 id 는 한 번도 나오지 않는다.",
+        "fix": "Main.dc.html 의 '마지막 장 Open 에만 둔다' 를 '13번 장 반증, 미확인, 가정 에만 둔다' 로, 읽는 순서 12번 설명을 '사람이 정할 일곱 가지와 멈춤 조건' 으로 바꾸고, 13번 항목 '반증, 미확인, 가정 : 사실로 쓰지 않은 주장과 판정하지 못한 것, 보드가 한 가정' 을 목록 끝에 더한다.",
+        "fix_owner": "board",
+        "conflict": null
+      }
+    ],
+    "Open": [
+      {
+        "id": "r1-3-dark-02",
+        "ids": [
+          "r1-3-dark-02"
+        ],
+        "axis": 3,
+        "board": "Open",
+        "severity": "block",
+        "where": "다크 토큰을 지어 싣는 것을 직접 금하는 문장은 정책에 없다. (Open.dc.html, decisions.json)",
+        "problem": "결정 dark 의 B(다크 팔레트를 지어 md 에 싣기)를 '정책이 말하지 않음'으로 판정했지만, 출처 없이 만든 색 값을 md 토큰으로 싣는 것은 리뷰 루브릭과 리서치 규칙이 직접 막는다. 근거 문장도 스스로 '취지에 어긋난다'고 적는다.",
+        "evidence": "rubric-design.md Item 4 「Every concrete claim in the draft (specific colors, named components, screen descriptions) traces back to a `[src:N]` citation in `research.md`.」와 실패 꼴 「inventing OKLCH values to make prose flow without marking them `≈`」. research-collector.md 「Invent values. If research doesn't surface a specific OKLCH for the primary, write `(no published tokens)` rather than guessing.」",
+        "fix": "decisions.json 과 Open.dc.html 결정 3 B 판정을 '정책 위반'으로 바꾸고 근거 첫 문장을 「rubric-design.md Item 4: 초안의 구체 색 주장은 모두 research.md 의 인용으로 거슬러 가야 하고, 값을 지어내는 것은 실패 꼴이다」로 바꾼다. 기존 선례 문장(다크 키가 없는 항목 목록)은 그대로 둔다.",
+        "fix_owner": "board",
+        "conflict": null
+      }
+    ]
+  },
+  "other_owners": [
+    {
+      "id": "r1-1-app-01",
+      "ids": [
+        "r1-1-app-01"
+      ],
+      "axis": 1,
+      "board": "app",
+      "severity": "block",
+      "where": "03 아래 끝: #FFD354 / 09 아래 끝: #FFD457",
+      "problem": "자산배분 막대 노랑 그라디언트의 아래 끝 값이 막대의 실제 끝 색과 다르다.",
+      "evidence": "app-store-03.png 막대(x 469..567)의 y 1288~1300 열 x=550 에서 #FFD760, y1294 #FFD861, y1298 #FFD862 (5x5 최빈). 보드의 #FFD354 에 가까운 색은 y1250 의 #FFD456 이다. 09(captures/app-store-09.png) 막대 x=510 에서 y830 #FFD75F, y836 #FFD861. 끝 값은 03, 09 모두 #FFD75F~#FFD862 라 보드 값과 G 채널 4~5, B 채널 10~14 어긋난다. 위쪽 #FFC52F, 09 구간 #FFC631 은 맞다.",
+      "fix": "app.color.bar-yellow 의 props 를 '03 아래 끝: #FFD862', '09 아래 끝: #FFD861' 로 고치거나, 지금 값을 유지하려면 라벨을 '아래 끝 근처(막대 높이 약 80%)'로 바꾼다. ObservedColors.dc.html 의 같은 구절과 tokens.json 을 함께 고친다.",
+      "fix_owner": "tokens",
+      "conflict": null
+    },
+    {
+      "id": "r1-2-typo-01+r1-4-typ-02",
+      "ids": [
+        "r1-2-typo-01",
+        "r1-4-typ-02"
+      ],
+      "axis": [
+        2,
+        4
+      ],
+      "board": "Typography",
+      "severity": "warn",
+      "where": "웹폰트 이름만 선언 그대로 적었고 font-face 선언 는 보드에 넣지 않았다 / font-face 선언 도 KBText, KBDisplay 참조도 없다 / font-face 선언 도 KBText, KBDisplay 참조도 없다.",
+      "problem": "정본의 '@font-face' 가 'font-face 선언' 으로 바뀌어 조사가 붙은 어색한 글('선언 는', '선언 도')이 됐다. 값은 틀리지 않았다. (축 4 지적) 영문 낱말 뒤 조사가 띄어져 있어 어색한 한국어가 된다. '선언 도', 'KBText 는', 'woff2 는', 'px 는', 'px 가' 꼴이다.",
+      "evidence": "tokens.json web.mobile.font.no-webfont detail='@font-face 도 KBText, KBDisplay 참조도 없다.'. Typography.dc.html 의 같은 카드와 미확인 캡션에 'font-face 선언 도', 'font-face 선언 는' 이 있다. (축 4) Typography-01.png 모바일 웹 '웹폰트 없음' 카드와 Typography-02.png 웹폰트 선언 카드('woff2 는 없다', 'KBText 는 2018 공통 CSS 에서'), Typography-04.png 모바일 rem 카드('px 는 14px 19회', '1rem 이 10px 가 되게')에 보인다. 값 정본 tokens.json 의 detail 문구에 같은 띄어쓰기가 있다(web.mobile.type.units, web.desktop.font.face.kbtext-400, web.mobile.type.root).",
+      "fix": "'font-face 선언 는' 은 '@font-face 선언은' 으로, 'font-face 선언 도 KBText' 는 '@font-face 도 KBText' 로 고친다. @ 를 쓸 수 없는 이유가 없으면 정본 글자 그대로 둔다. (축 4) 보드에서는 해당 구절을 'font-face 선언도', 'KBText는', 'woff2는', 'px는', '10px가' 처럼 조사를 붙여 쓴다. 근본 원인은 tokens.json detail 문구이므로 값 정본도 함께 고친다.",
+      "fix_owner": "tokens",
+      "conflict": null
+    }
+  ],
+  "policy_decisions": [
+    {
+      "decision": "primary",
+      "option": "A",
+      "verdict": "허용",
+      "policy_quote": "`primary` 라는 이름의 토큰을 지어내지 말 것.",
+      "policy_file": ".claude/rules/catalog.md",
+      "same_as_decisions_json": true,
+      "note": "등록처 표의 missing-primary 배열 행 「`primary` 라는 이름의 토큰이 없을 때」. 선례 lg-electronics 가 missing-primary 배열에 있다. 단 Gold, Silver 처리 문제는 r1-3-prim-02."
+    },
+    {
+      "decision": "primary",
+      "option": "B",
+      "verdict": "위반",
+      "policy_quote": "가리킬 대상은 브랜드가 대표색으로 **발행한** 값이지 시맨틱 fill 역할이 아니다",
+      "policy_file": ".claude/rules/catalog.md",
+      "same_as_decisions_json": false,
+      "note": "decisions.json 은 '정책이 말하지 않음'. 대표색 지정 문구가 없다는 것은 보드 스스로 확인했다(published-c042, published-c061)."
+    }
+  ],
+  "missing_decisions": [
+    "비공개 권리자 요청(Security Advisory) 기록 여부: SKILL.md Stage 4a step 0 이 로고 후보 찾기 전에 사용자에게 묻게 한다. 공개 기록(LOGO_TAKEDOWNS, TAKEDOWN.md, CHANGELOG)에는 KB 가 없음을 확인했다."
+  ],
+  "totals": {
+    "findings": 8,
+    "block": 2,
+    "warn": 5,
+    "note": 1
+  }
+}
