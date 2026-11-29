@@ -179,7 +179,7 @@
   /* 리스트 글자 = 발행 컴포넌트 스케일 Main List Regular 18sp · Sub List Regular 13sp (Roboto 기준 발행을 한글 카피에 옮긴 카탈로그 해석) */
   .li .t1 { font-size: 18px; color: var(--text-strong); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .li .t2 { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* 토글: color-control-activated 활성색 */
+  /* 토글: color-control-activated 활성색 — 발행상 양 테마 동일값 */
   .switch { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--control-off); transition: background 250ms var(--ease-oneui); }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); transition: left 250ms var(--ease-oneui); }
   .switch.on { background: var(--color-control-activated); }
@@ -383,6 +383,7 @@
     --btn-high-bg-hover: color-mix(in oklab, var(--dark-primary-dark) 85%, var(--white));
     --btn-mid-bg-hover: oklch(0.348 0 0);
     --btn-flat-bg-hover: color-mix(in oklab, var(--accent-text) 14%, transparent);
+    /* 다크 hover 글자는 14% 틴트 위에서도 미달이 아니라 발행값 그대로 — 라이트의 파생 hover 글자색을 여기서 되돌린다 */
     --btn-flat-fg-hover: var(--accent-text);
     --dlg-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
     --toast-bg: oklch(0.27 0 0);

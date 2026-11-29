@@ -313,6 +313,8 @@
        다크 brand 역할이나 바탕이 바뀌면 다시 잰다. */
     --brand-text: oklch(0.710 0.180 19);
   }
+/* md 토큰 아님 · 파생색 — 다크 입력 안내 문구는 ::placeholder 규칙이 없어 브라우저 기본 회색이 칠해졌다.
+   md 는 안내 문구 색을 정하지 않으므로 같은 무채색으로 밝혔다(4.19 → 4.89). 다크 --surface 가 바뀌면 다시 잰다. */
 [data-theme="dark"] input::placeholder { color: oklch(0.60 0 0); }
 </style></head>
 <body>

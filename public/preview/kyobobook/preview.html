@@ -1108,6 +1108,7 @@
       --pager-bg: oklch(0 0 0 / 0.4);
       --cover-shadow: 0 6px 16px oklch(0 0 0 / 0.4);
       --discount-fg: var(--kds-red-500);
+      /* book covers still supply color — kept vivid on dark */
       --cover-a-from: oklch(0.560 0.150 283);
       --cover-a-to: oklch(0.380 0.120 281);
       --cover-b-from: oklch(0.640 0.180 144);
@@ -1119,6 +1120,7 @@
       --overlay-fg: var(--kds-gray-900);
       --rating-star: oklch(0.800 0.150 80);
       --badge-solid-fg: oklch(0.160 0.012 271);
+      /* on dark, the navy dot is lifted so all four read on the dark card */
       --spinner-navy: oklch(0.560 0.150 264);
       --sheet-scrim: oklch(0 0 0 / 0.6);
       --sheet-close-bg: oklch(0.300 0.014 270 / 0.92);
@@ -1129,6 +1131,7 @@
       --sheet-opt-rule: var(--kds-gray-200);
       --symbol-bg: var(--kds-gray-100);
     }
+/* Warm the runtime dark shell toward KDS's cool blue-tinted neutral */
 [data-theme="dark"] {
       --background: oklch(0.150 0.011 271);
       --foreground: oklch(0.960 0.006 258);
@@ -1137,7 +1140,9 @@
       --border: oklch(0.330 0.014 268 / 0.9);
       --rule-strong: oklch(0.960 0.006 258 / 0.22);
     }
+/* logo wordmark is dark-ink artwork — lift it onto dark surfaces */
 [data-theme="dark"] .brand img { filter: brightness(0) invert(1); }
+/* wordmark lifted onto the dark hero */
 [data-theme="dark"] .hero-logo img { filter: brightness(0) invert(1); }
 [data-theme="dark"] .kds-btn { transition: background var(--kds-duration-fast) var(--kds-ease); }
 [data-theme="dark"] .scr-section-head h3 { color: var(--kds-gray-900); }
