@@ -73,14 +73,7 @@ describe("backlogDrift — the list held against its pin", () => {
 // an edit here as well, and this is the edit the failure below refuses. It is
 // a duplicate on purpose, one slug a line so previews walked in parallel PRs
 // do not collide, and it leaves with the list (#738).
-const PINNED_BACKLOG = [
-  "kyobobook",
-  "line-design-system",
-  "samsung-one-ui",
-  "seed-design",
-  "teamsparta",
-  "yeogi",
-]
+const PINNED_BACKLOG: Array<string> = []
 
 describe("the not-yet-walked list against its pin", () => {
   const { added, walked } = backlogDrift(DARK_COPY_BACKLOG, PINNED_BACKLOG)
