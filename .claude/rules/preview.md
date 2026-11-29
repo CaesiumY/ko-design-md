@@ -49,8 +49,9 @@ paths:
   읽는다. 두 파일(`light.html`, `dark.html`)로 나눈 프리뷰는 대조할 다크 시트가 없어 판정하지 않으므로
   카탈로그에 내지 않고, 내면 `pnpm test` 가 막는다.
   - **다크가 토큰 밖에서 라이트와 다르게 적는 것의 수는 슬러그별로 `src/lib/dark-sheet-backlog.ts` 의
-    `DARK_OVERRIDE_RULES` 에 정확값으로 적는다.** 무엇을 세는지의 정의도 `darkSheetReport` 주석이 정본이다. 요지는 커스텀 프로퍼티가 아닌
-    속성을 라이트가 주지 않는 값으로 적은 다크 규칙과, 다크에만 있는 `@keyframes`, `@font-face` 블록이다.
+    `DARK_OVERRIDE_RULES` 에 정확값으로 적는다.** 무엇을 세는지의 정의도 `darkSheetReport` 주석이 정본이다.
+    요지는 커스텀 프로퍼티가 아닌 속성을 라이트가 주지 않는 값으로 적은 다크 규칙과, 다크에만 있는
+    `@keyframes`, `@font-face` 블록이다.
     라이트를 그대로 되풀이한 규칙은 이 수에 들지 않고 위의 복사본 검사가 본다. 앞쪽 `<style>` 에 적힌 다크
     규칙과 스코프를 다르게 적은 규칙(`html[data-theme="dark"] .a` 등)도 같은 다크 규칙으로 읽는다.
     "토큰만 허용"으로 막지 않는 대신 그 수를 고정한 것이다. 늘어도 줄어도 `pnpm test` 가 막고, 실패 메시지가

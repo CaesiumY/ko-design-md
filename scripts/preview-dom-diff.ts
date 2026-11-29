@@ -32,12 +32,13 @@
 //
 // What "no difference" does NOT cover:
 //   - properties outside the lists below. The lists were filled from what the
-//     dark sheets of the previews still to be walked write (`STYLE_PROPS`), so
-//     a property a preview starts to use later is not compared until it is
-//     put there. Not there on purpose: the `src` and `font-display` of an
-//     `@font-face` (see fonts, below), `-webkit-overflow-scrolling`, which
-//     Chromium does not implement, and the longhands a shorthand resets
-//     without a preview ever writing them (`font-stretch` under `font`)
+//     previews' dark sheets wrote while they still carried their copies of
+//     light (`STYLE_PROPS`), so a property a preview starts to use later is
+//     not compared until it is put there. Not there on purpose: the `src` and
+//     `font-display` of an `@font-face` (see fonts, below),
+//     `-webkit-overflow-scrolling`, which Chromium does not implement, and the
+//     longhands a shorthand resets without a preview ever writing them
+//     (`font-stretch` under `font`)
 //   - pseudo-elements other than ::before and ::after — ::placeholder,
 //     ::selection, ::marker
 //   - forced states at more than one width, and any state that is not hover,
@@ -166,8 +167,8 @@ const STYLE_PROPS = [
   "z-index",
   "caret-color",
   "accent-color",
-  // What the dark sheets still to be walked write and nothing above shows: a
-  // change in one of these moves no box and no colour that is compared.
+  // What those dark sheets wrote and nothing above shows: a change in one of
+  // these moves no box and no colour that is compared.
   "background-size",
   "background-position",
   "background-repeat",

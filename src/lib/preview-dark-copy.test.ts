@@ -1072,25 +1072,19 @@ describe("dark-sheet-copy — the split layout", () => {
   })
 })
 
-// No slug is excused. While the catalogue was being walked a preview could be
-// listed as not yet done and its copies came out as warnings; `toss` and
-// `seed-design` were among those, and stand here for any shipped slug.
+// A copy is a block and never a warning. The validator does not look at the
+// slug to decide, so there is no preview it lets through; that every shipped
+// one is clean is held in `preview-dark-copy-corpus.test.ts`.
 describe("dark-sheet-copy — severity", () => {
   const COPY = `${DARK_TOKENS}\n[data-theme="dark"] .btn:hover { background: oklch(0.56 0.18 250); }`
-  const severityOf = (dark: string, slug: string) =>
-    found(mergedInput(LIGHT, dark, { slug })).map((i) => i.severity)
+  const severityOf = (dark: string) =>
+    found(mergedInput(LIGHT, dark)).map((i) => i.severity)
 
-  it.each(["demo", "toss", "seed-design"])(
-    "blocks a copy in the preview of %s",
-    (slug) => {
-      expect(severityOf(COPY, slug)).toEqual(["block"])
-    }
-  )
+  it("blocks a copy", () => {
+    expect(severityOf(COPY)).toEqual(["block"])
+  })
 
-  it.each(["demo", "toss", "seed-design"])(
-    "says nothing about the preview of %s when it has no copy",
-    (slug) => {
-      expect(severityOf(DARK_TOKENS, slug)).toEqual([])
-    }
-  )
+  it("says nothing when there is no copy", () => {
+    expect(severityOf(DARK_TOKENS)).toEqual([])
+  })
 })
