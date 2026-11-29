@@ -552,11 +552,13 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   pointer events and draws only black glyphs under it: held, `overlay` too
  *   since the wash puts the panel in front, where it would read a pass.
  * - `.between` lays the panel's grey wash under a wrapper that paints no
- *   background but draws a black border by a `::before` not read: held,
- *   where read as the grey alone it would pass at 5.32.
+ *   background but draws a black inset shadow by a `::before` not read: held,
+ *   where read as the grey alone it would pass at 5.32. The wrapper is the
+ *   run's ancestor, so its `::before` is read past the stack too and holds
+ *   it on its own.
  * - `.selfdraw` lays the `.cover` wash under a run whose own `::before`
- *   draws a black border in its negative layer, not read: held, where read
- *   as the wash over white it would pass at 16.67.
+ *   draws a black inset shadow in its negative layer, not read: held, where
+ *   read as the wash over white it would pass at 16.67.
  * - `.beyond` raises its run over the grey wash of a panel that is no
  *   stacking context, under a black `::before` of a later sibling taking no
  *   pointer events: held, where read as the grey over white it would pass.
@@ -642,9 +644,9 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  * - `.pastpath` turns the same band by a 30 degree `offset-path` with no
  *   `transform`: the same rect and the same 1.55 at the line's ends. Held.
  * - `.stackedge` has the panel itself, the white layer the stack stops at,
- *   draw a 60px oklch(0.3 0 0) border from its own `::after`, over the run,
- *   which it hides, where the stack reads 21. Held.
- * - `.stackunder` moves that border to `z-index: -1` in the panel's own
+ *   draw a 60px oklch(0.3 0 0) inset shadow from its own `::after`, over the
+ *   run, which it hides, where the stack reads 21. Held.
+ * - `.stackunder` moves that shadow to `z-index: -1` in the panel's own
  *   stacking context: over the panel's white, under the run, 1.55, a fail.
  *   Under the panel's content is not under its background, so held where
  *   released it would read 21.
@@ -652,6 +654,18 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   lines, x 150..273 and x 0..79, over the panel's negative-layer wash: the
  *   run's left end, x 110..150, sits on the wash, 1.55, a fail, where the
  *   span's rect holds the line and released it would read 21. Held.
+ * - `.tail` puts a border triangle, no background, on the `::before` of an
+ *   empty block behind the run that is no ancestor of it: its top band,
+ *   x 140..160 and y 46..66, crosses the line's centre, so held (#699).
+ *   Collected for a background alone, the triangle is not seen at all and
+ *   the run reads 21.
+ * - `.frame` draws a 4px black border around the whole panel from its own
+ *   `::before`, no background: the box covers the line, the bands miss it,
+ *   so a pass at 21 (#699). Tested by the box alone, it is held.
+ * - `.inkbox` lays `.cover`'s wash under the run, with an `::after` that
+ *   draws a border on a small box clear of the line and 80px glyphs that
+ *   spill from it over the line: not read, so the wash is held. Read by its
+ *   border, its box misses the line and the run reads 16.67, a pass.
  */
 const PSEUDO_ANCHORS: Array<PathAnchor> = [
   {
@@ -1226,6 +1240,34 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
   {
     id: "raised text over an inline layer broken over two lines",
     pathEnds: "div.pastinline > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["pseudo-background"],
+  },
+  {
+    id: "text a border triangle of a block behind it reaches",
+    pathEnds: "div.tail > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["pseudo-background"],
+  },
+  {
+    id: "text inside a hollow border frame whose bands miss it",
+    pathEnds: "div.frame > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "pass",
+    blockers: [],
+    ratio: 21,
+  },
+  {
+    id: "text under glyphs spilling from a bordered box that misses it",
+    pathEnds: "div.inkbox > span.t",
     theme: "light",
     state: "default",
     kind: "text",

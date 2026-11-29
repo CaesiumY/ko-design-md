@@ -30,10 +30,16 @@
  * person looking at it, never toward a pass.
  */
 
-import type { RawLayer } from "./contrast"
+import type { RawColor, RawLayer } from "./contrast"
 
 /** Four per-corner values, top-left first and clockwise. */
 export type Corners = [string, string, string, string]
+
+/** One side of a border: its computed style, and its colour as read back. */
+export interface BorderSide {
+  style: string
+  colour: RawColor
+}
 
 /** A box in viewport pixels. */
 export interface Rect {
@@ -68,6 +74,20 @@ export interface RawPseudo {
   borderRightWidth: string
   borderBottomWidth: string
   borderLeftWidth: string
+  /**
+   * Each side of its border, top first and clockwise: its style as computed
+   * style writes it, and its colour as the canvas reads it back, as `paint`
+   * is. A side's width is its `border…Width` above.
+   */
+  borders: [BorderSide, BorderSide, BorderSide, BorderSide]
+  /**
+   * Its computed `box-shadow` and `backdrop-filter`. Either paints inside the
+   * box — an inset shadow, a filtered backdrop — where the border alone would
+   * leave it clear. Both are in `unsure` too, except for one read only for
+   * where it lies, which leaves out an inset shadow and a backdrop filter.
+   */
+  boxShadow: string
+  backdropFilter: string
   containingBlock: {
     /** The padding box's top-left corner, in viewport pixels. */
     left: number
@@ -428,7 +448,9 @@ function paddingHolds(
 /**
  * How far a painted pseudo-element reaches over the area read.
  *
- * - `none`: its box misses the area, so it is not in the way at all.
+ * - `none`: its box misses the area, so it is not in the way at all; or it
+ *   paints nothing but its border, and the bands it paints miss the area
+ *   (`borderBands`).
  * - `all`: what it paints covers the area whole, so every glyph of the line,
  *   or every pixel of the surface, sits under it or over it alike.
  * - `unsure`: anything else — its box cannot be worked out, or it covers
@@ -450,8 +472,126 @@ export function reach(p: RawPseudo): Reach {
     box.y < a.bottom &&
     box.y + box.h > a.top
   if (!overlaps) return "none"
+  const bands = borderBands(p, box)
+  if (bands !== null) {
+    const touches = bands.some(
+      (b) =>
+        b.left < a.right &&
+        b.right > a.left &&
+        b.top < a.bottom &&
+        b.bottom > a.top
+    )
+    return touches ? "unsure" : "none"
+  }
   return paintCoversArea(p, box) ? "all" : "unsure"
 }
+
+// `content: ""` as Chromium serialises it, quotes included: a box and no
+// more. The collector tests the same literal for the same reason.
+export const EMPTY_CONTENT = '""'
+
+/**
+ * Where a pseudo-element that paints nothing but its border paints: one band
+ * along each side it draws, the width of that side, across the whole box
+ * (#699). A side draws when it is wider than 0, its style is not `none` or
+ * `hidden`, and its colour is not transparent. Each band runs the full
+ * length of its side, past where a corner's diagonal splits it from the next
+ * side, so two bands meeting at a corner both hold it.
+ *
+ * A rounded corner's inner curve brings the paint in past the bands, but
+ * never further from the corner than its radius, either way: so a corner
+ * with a radius adds the square of that radius at the box's corner, where
+ * either side meeting there draws. Radii scaled down to fit only shrink it.
+ *
+ * Null when anything else of it may paint inside the box, where the bands
+ * leave it clear: a background, glyphs or an image by its `content`, an
+ * outline, a shadow or a backdrop filter — or a radius that cannot be read,
+ * or a corner shape other than round, whose curve is not worked out.
+ */
+function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
+  if (p.paint.image !== undefined || !transparent(p.paint)) return null
+  if (p.content !== EMPTY_CONTENT) return null
+  if (p.boxShadow !== "none" || p.backdropFilter !== "none") return null
+  // An outline that reaches past the box leaves no box at all (`boxOf`), so
+  // only one drawn inside it is left to rule out.
+  if (box.outlineInset !== 0) return null
+  const radii = p.radii.map((r) => radiusOf(r, box.w, box.h))
+  if (radii.some((r) => r === null)) return null
+  const corners = radii as Array<{ rx: number; ry: number }>
+  const rounded = corners.some((r) => r.rx !== 0 || r.ry !== 0)
+  if (rounded && !p.cornerShapes.every((c) => ROUND_CORNER.has(c))) {
+    return null
+  }
+
+  const v = box.lengths
+  const widths = [
+    v.borderTopWidth,
+    v.borderRightWidth,
+    v.borderBottomWidth,
+    v.borderLeftWidth,
+  ]
+  const left = box.x
+  const top = box.y
+  const right = box.x + box.w
+  const bottom = box.y + box.h
+  const along: Array<(w: number) => Rect> = [
+    (w) => ({ left, top, right, bottom: top + w }),
+    (w) => ({ left: right - w, top, right, bottom }),
+    (w) => ({ left, top: bottom - w, right, bottom }),
+    (w) => ({ left, top, right: left + w, bottom }),
+  ]
+  const bands: Array<Rect> = []
+  const draws = p.borders.map(
+    (side, i) =>
+      widths[i] > 0 &&
+      side.style !== "none" &&
+      side.style !== "hidden" &&
+      !transparent(side.colour)
+  )
+  for (const [i, drawn] of draws.entries()) {
+    if (drawn) bands.push(along[i](widths[i]))
+  }
+  // Corners top-left first and clockwise, each with the two sides that meet
+  // there (sides are top, right, bottom, left).
+  const [tl, tr, br, bl] = corners
+  const squares: Array<[boolean, Rect]> = [
+    [
+      draws[0] || draws[3],
+      { left, top, right: left + tl.rx, bottom: top + tl.ry },
+    ],
+    [
+      draws[0] || draws[1],
+      { left: right - tr.rx, top, right, bottom: top + tr.ry },
+    ],
+    [
+      draws[1] || draws[2],
+      { left: right - br.rx, top: bottom - br.ry, right, bottom },
+    ],
+    [
+      draws[2] || draws[3],
+      { left, top: bottom - bl.ry, right: left + bl.rx, bottom },
+    ],
+  ]
+  for (const [drawn, square] of squares) {
+    if (drawn && square.right > square.left && square.bottom > square.top) {
+      bands.push(square)
+    }
+  }
+  return bands
+}
+
+/**
+ * Whether the canvas read a colour back as nothing at all: white still over
+ * white and black still over black. The collector's own `isTransparent` is
+ * the same test.
+ */
+const transparent = (c: RawColor): boolean =>
+  c.onWhite.r === 255 &&
+  c.onWhite.g === 255 &&
+  c.onWhite.b === 255 &&
+  c.onBlack.r === 0 &&
+  c.onBlack.g === 0 &&
+  c.onBlack.b === 0
 
 // A length exactly as computed style writes a resolved one. Anything else is
 // not read at all. `parseFloat` would turn `auto` or an empty string into NaN,
