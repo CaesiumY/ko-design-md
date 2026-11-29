@@ -22,7 +22,6 @@
  * Once the list is empty, it, the pin and their handling go (#738).
  */
 export const DARK_COPY_BACKLOG: ReadonlySet<string> = new Set([
-  "kyobobook",
   "line-design-system",
   "seed-design",
 ])
@@ -89,7 +88,7 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   class101: 1,
   gmarket: 2,
   krds: 12,
-  kyobobook: 59,
+  kyobobook: 13,
   likelion: 1,
   "line-design-system": 106,
   nol: 5,
