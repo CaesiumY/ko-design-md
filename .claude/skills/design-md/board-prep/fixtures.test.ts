@@ -174,7 +174,8 @@ describe("board-prep reference inputs: what may ship", () => {
     ["a backslash path separator", /\\(?![nt"\\/u])|\\\\/],
     ["an uploaded-asset id", /_blob\/[0-9a-f]{8}/],
     ["a workflow run id", /\bwf_[a-z0-9-]{6,}/],
-    ["an inlined data URI", /data:[a-z]+\/[a-z0-9.+-]+[;,]/i],
+    // The media type is optional in a data URI: `data:,…` is one too.
+    ["an inlined data URI", /data:(?:[a-z]+\/[a-z0-9.+-]+)?[;,]/i],
     ["a font declaration", /@font-face\s*\{/],
   ])("carries no %s", (_what, pattern) => {
     const hits = shipped().filter((path) => pattern.test(read(path)))
@@ -347,10 +348,11 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
       [string, { x: number; y: number; w: number; h: number }]
     >
     expect([...canvas.order].sort()).toEqual(frames.map(([f]) => f).sort())
-    for (const [file, { w, h }] of frames) {
-      expect(w, file).toBeGreaterThanOrEqual(40)
-      expect(h, file).toBeLessThanOrEqual(8000)
-    }
+    for (const [file, { w, h }] of frames)
+      for (const side of [w, h]) {
+        expect(side, file).toBeGreaterThanOrEqual(40)
+        expect(side, file).toBeLessThanOrEqual(8000)
+      }
     const overlapping = frames.flatMap(([a, ra], i) =>
       frames
         .slice(i + 1)
