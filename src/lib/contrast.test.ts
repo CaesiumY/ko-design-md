@@ -1074,9 +1074,36 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
           frame({ outline: { style: "solid", width: "2px", offset: "-50px" } }),
         ])
       ).toMatchObject(held)
-      // A rounded corner, whose inner curve brings the paint in past the band.
+      // A corner shape other than round, whose curve is not worked out.
+      expect(
+        textOver([
+          frame({
+            radii: ["8px", "0px", "0px", "0px"],
+            cornerShapes: ["bevel", "round", "round", "round"],
+          }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("counts a rounded corner's paint inside a square of its radius", () => {
+      // The inner curve brings the paint in past the bands, but never past
+      // the radius from the corner. An 8px top-left corner: x 100..108,
+      // y 200..208, clear of the line.
       expect(
         textOver([frame({ radii: ["8px", "0px", "0px", "0px"] })])
+      ).toMatchObject(judged)
+      // A 120px top-right corner: x 280..400, y 200..320, over the line's
+      // right end at x 280..300.
+      expect(
+        textOver([frame({ radii: ["0px", "120px", "0px", "0px"] })])
+      ).toMatchObject(held)
+      // As a percentage of the 300x120 box: 40% is 120px wide and 48px
+      // tall, x 280..400 and y 200..248 — it ends where the line starts.
+      expect(
+        textOver([frame({ radii: ["0px", "40%", "0px", "0px"] })])
+      ).toMatchObject(judged)
+      expect(
+        textOver([frame({ radii: ["0px", "41%", "0px", "0px"] })])
       ).toMatchObject(held)
     })
 
@@ -2142,6 +2169,17 @@ describe("a pseudo-element past where the stack stops", () => {
         verdict: "pass",
         blockers: [],
       })
+    })
+
+    it("counts a rounded corner's paint inside a square of its radius", () => {
+      // 8px top-left: x 100..108, y 200..208, clear. 120px top-right:
+      // x 280..400, y 200..320, over the line's right end.
+      expect(
+        textPast([frame({ radii: ["8px", "0px", "0px", "0px"] })])
+      ).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        textPast([frame({ radii: ["0px", "120px", "0px", "0px"] })])
+      ).toMatchObject(held)
     })
 
     it("holds where an inset shadow or a backdrop filter may paint inside", () => {

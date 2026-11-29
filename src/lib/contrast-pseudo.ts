@@ -498,10 +498,15 @@ export const EMPTY_CONTENT = '""'
  * length of its side, past where a corner's diagonal splits it from the next
  * side, so two bands meeting at a corner both hold it.
  *
+ * A rounded corner's inner curve brings the paint in past the bands, but
+ * never further from the corner than its radius, either way: so a corner
+ * with a radius adds the square of that radius at the box's corner, where
+ * either side meeting there draws. Radii scaled down to fit only shrink it.
+ *
  * Null when anything else of it may paint inside the box, where the bands
  * leave it clear: a background, glyphs or an image by its `content`, an
- * outline, a shadow or a backdrop filter — or a rounded corner, whose inner
- * curve brings the border's paint in past the band at that corner.
+ * outline, a shadow or a backdrop filter — or a radius that cannot be read,
+ * or a corner shape other than round, whose curve is not worked out.
  */
 function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
   if (p.paint.image !== undefined || !transparent(p.paint)) return null
@@ -510,11 +515,13 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
   // An outline that reaches past the box leaves no box at all (`boxOf`), so
   // only one drawn inside it is left to rule out.
   if (box.outlineInset !== 0) return null
-  const rounded = p.radii.some((r) => {
-    const read = radiusOf(r, box.w, box.h)
-    return read === null || read.rx !== 0 || read.ry !== 0
-  })
-  if (rounded) return null
+  const radii = p.radii.map((r) => radiusOf(r, box.w, box.h))
+  if (radii.some((r) => r === null)) return null
+  const corners = radii as Array<{ rx: number; ry: number }>
+  const rounded = corners.some((r) => r.rx !== 0 || r.ry !== 0)
+  if (rounded && !p.cornerShapes.every((c) => ROUND_CORNER.has(c))) {
+    return null
+  }
 
   const v = box.lengths
   const widths = [
@@ -534,12 +541,41 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
     (w) => ({ left, top, right: left + w, bottom }),
   ]
   const bands: Array<Rect> = []
-  for (const [i, side] of p.borders.entries()) {
-    const w = widths[i]
-    if (w <= 0) continue
-    if (side.style === "none" || side.style === "hidden") continue
-    if (transparent(side.colour)) continue
-    bands.push(along[i](w))
+  const draws = p.borders.map(
+    (side, i) =>
+      widths[i] > 0 &&
+      side.style !== "none" &&
+      side.style !== "hidden" &&
+      !transparent(side.colour)
+  )
+  for (const [i, drawn] of draws.entries()) {
+    if (drawn) bands.push(along[i](widths[i]))
+  }
+  // Corners top-left first and clockwise, each with the two sides that meet
+  // there (sides are top, right, bottom, left).
+  const [tl, tr, br, bl] = corners
+  const squares: Array<[boolean, Rect]> = [
+    [
+      draws[0] || draws[3],
+      { left, top, right: left + tl.rx, bottom: top + tl.ry },
+    ],
+    [
+      draws[0] || draws[1],
+      { left: right - tr.rx, top, right, bottom: top + tr.ry },
+    ],
+    [
+      draws[1] || draws[2],
+      { left: right - br.rx, top: bottom - br.ry, right, bottom },
+    ],
+    [
+      draws[2] || draws[3],
+      { left, top: bottom - bl.ry, right: left + bl.rx, bottom },
+    ],
+  ]
+  for (const [drawn, square] of squares) {
+    if (drawn && square.right > square.left && square.bottom > square.top) {
+      bands.push(square)
+    }
   }
   return bands
 }
