@@ -217,11 +217,16 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
 
   // The dark sheet is unscoped in the source text rather than by assigning to
   // the parsed element's textContent: that assignment re-parses the sheet, and
-  // seed-design carries a rule jsdom cannot parse, so it would add a second
-  // "Could not parse CSS stylesheet" line to the gate's output for no change in
-  // what the gate decides. It is found in the text by its content, not as the
-  // textually last block: a `<style>` string inside a `<script>` or a comment is
-  // a block to a regex and nothing to the parser.
+  // a sheet jsdom cannot parse (seed-design carried one, a stray "}"; a nested
+  // rule is another) would add a second "Could not parse CSS stylesheet" line
+  // to the gate's output for no change in what the gate decides. That line is
+  // jsdom's own and no finding: it is printed for CSS a browser takes and not
+  // for every sheet a browser cuts short. The validator reads the stray brace
+  // itself (`strayClosingBraces`).
+  //
+  // The dark sheet is found in the text by its content, not as the textually
+  // last block: a `<style>` string inside a `<script>` or a comment is a block
+  // to a regex and nothing to the parser.
   const darkDom = new JSDOM(unscopeDarkBlock(raw, darkCss))
   const darkDoc = darkDom.window.document
   applyDarkVariants(darkDoc)
@@ -361,6 +366,16 @@ function statementCut(prelude: string): number {
   return cut
 }
 
+/**
+ * A `<style>` block in the text, read loosely: opened by any tag whose name
+ * starts with `style`, closed by `</style>` as written. The preview validator's
+ * `styleSheets` reads both tags as a browser does (`<style-guide>` opens no
+ * sheet, `</style >` closes one); this does not, and need not: a block is used
+ * only when its content is the dark sheet exactly (`unscopeDarkBlock`), so one
+ * cut in the wrong place matches nothing. The cost is a refusal — a block that
+ * runs on over the dark sheet's start, or past its end, leaves none to unscope
+ * and the file is turned away as unreadable — never a wrong block.
+ */
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/gi
 
 /**

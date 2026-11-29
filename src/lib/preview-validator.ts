@@ -785,8 +785,43 @@ function atRulePreludeKey(prelude: string): string {
     )
 }
 
+const CSS_COMMENT = /\/\*[\s\S]*?\*\//g
+
 function stripCssComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, " ")
+  return css.replace(CSS_COMMENT, " ")
+}
+
+/**
+ * A sheet with its comments blanked: each leaves its length in spaces and its
+ * line breaks behind, so an index into the result is one into the sheet. For a
+ * reader that reports where in the text it found something.
+ *
+ * The comments are the ones a browser reads, which `stripCssComments` does not
+ * quite give. A comment opener that only spells characters — in a string, in
+ * an unquoted `url(…)` — opens nothing (`content: "/*"`), and a comment that
+ * is never closed runs to the end of the sheet. The stripper takes the first
+ * for a comment and leaves the second standing. A reader that refuses a file
+ * over a brace cannot afford either: the first hides every brace up to the
+ * next comment closer, or pairs one that was not there; the second shows it a
+ * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
+ * comments this same way.
+ */
+function blankCssComments(css: string): string {
+  let out = ""
+  let i = 0
+  while (i < css.length) {
+    if (css[i] === "/" && css[i + 1] === "*") {
+      const close = css.indexOf("*/", i + 2)
+      const end = close === -1 ? css.length : close + 2
+      out += css.slice(i, end).replace(/[^\n]/g, " ")
+      i = end
+    } else {
+      const end = endOfSpelling(css, i)
+      out += css.slice(i, end + 1)
+      i = end + 1
+    }
+  }
+  return out
 }
 
 // Minimal rule splitter: enough to attribute `grid-template-columns`
@@ -895,10 +930,215 @@ function walkCssRules(
   }
 }
 
+/** Where a tag's name ends: HTML's white space, a slash, or the tag's ">". */
+const TAG_NAME_END = String.raw`(?=[\t\n\f\r />])`
+
+const STYLE_ELEMENT = new RegExp(
+  `<style${TAG_NAME_END}[^>]*>([\\s\\S]*?)</style${TAG_NAME_END}[^>]*>`,
+  "gi"
+)
+
+/**
+ * Each `<style>` element of a document as written: its text, and where that
+ * text starts in the document.
+ *
+ * Both tags are read as a browser reads them. A tag's name ends at a tab, a
+ * line break, a form feed, a space, a slash or ">", whatever is written from
+ * there up to the first ">" (`<style media="all">`, `</style >`,
+ * `</style/>`). A longer name is another element — `<style-guide>` opens no
+ * sheet and `</stylex>` closes none — and no other space character ends a
+ * name. Read loosely, the start tag hands the markup behind such an element
+ * over as CSS, and the end tag read as `</style>` alone runs a sheet closed
+ * any other way on into the next one.
+ *
+ * The sheets are still cut out of the document's text by a pattern, not found
+ * in its tree, and where the two part this reads the text. Among those
+ * places, with no claim to have them all:
+ *
+ * - Text a browser reads as no sheet is handed over as one: a `<style>` inside
+ *   an HTML comment, inside a script's string, or inside a `<textarea>`, whose
+ *   content is text. Every check that reads the sheets through this function
+ *   reads it as live (`unreadDarkScopes` says what that does to a dark rule).
+ * - A start tag ends here at its first ">", so one with ">" inside a quoted
+ *   attribute value hands the rest of the tag over as the sheet's first text.
+ * - A `<style>` with no end tag anywhere behind it is no sheet here. A browser
+ *   reads it to the end of the document.
+ */
+function styleSheets(html: string): Array<{ css: string; start: number }> {
+  return [...html.matchAll(STYLE_ELEMENT)].map((m) => ({
+    css: m[1],
+    start: m.index + m[0].indexOf(">") + 1,
+  }))
+}
+
 function styleContent(html: string): string {
-  return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)]
-    .map((m) => m[1])
+  return styleSheets(html)
+    .map((sheet) => sheet.css)
     .join("\n")
+}
+
+// ── a closing brace with no block to close ───────────────────────────────────
+
+interface StrayBrace {
+  /** 1-based line of the document the brace is on. */
+  line: number
+  /** Which `<style>` element of the document, counted from 1. */
+  sheet: number
+  /** The prelude of the top-level block closed in front of it, if any. */
+  after: string | null
+  /** The brace with whatever is written between that block and it. */
+  written: string
+  /**
+   * What a browser drops with it: the text behind it, up to the "{" of the
+   * next block or, when no block follows, to the end of the sheet. Empty when
+   * a block follows with nothing written in front of it, and null when
+   * nothing is written between the brace and the end of the sheet.
+   */
+  drops: string | null
+  /** Whether a block follows that text, and is dropped with it. */
+  dropsBlock: boolean
+}
+
+/** How much of a prelude a finding quotes before it cuts it short. */
+const PRELUDE_QUOTED = 80
+
+function quotePrelude(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim()
+  return flat.length > PRELUDE_QUOTED
+    ? `${flat.slice(0, PRELUDE_QUOTED)}…`
+    : flat
+}
+
+/**
+ * Every "}" in a document's sheets that closes nothing: one met while no block
+ * is open.
+ *
+ * A browser does not skip it. At the top level of a sheet a "}" is one more
+ * token of the rule being read, so it becomes part of the next rule's prelude
+ * (`} @media (max-width: 720px)`), that prelude is no selector, and the rule is
+ * dropped with its block — all the rules of an `@media`, when that is what the
+ * block was. Nothing reports it: the page renders, without those rules. A scope
+ * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
+ * the same prelude. A statement at-rule written behind the brace
+ * (`} @layer x;`) is in that prelude too: it goes with the rule, and with
+ * nothing more than the end of the sheet behind it, it goes alone.
+ *
+ * Each sheet is read on its own, as a browser reads it: a block left open in
+ * one `<style>` ends with that element, and a "}" in the next one closes
+ * nothing. `styleContent` joins the sheets and would have the two balance.
+ *
+ * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
+ * over inside the next rule's selector, but not one at the end of a sheet,
+ * where no rule follows, and not one in front of a statement at-rule
+ * (`} @import url(x.css);`): `dropStatementAtRules` keeps what follows the
+ * statement's ";" and cuts the brace off with it. The braces themselves
+ * are read as the walk reads them — comments out, then `endOfSpelling` — so the
+ * two agree on which brace opens or closes a block. They part over comments,
+ * in the two places `blankCssComments` names: a comment opener inside a string
+ * or a url, and a comment that is never closed. There this reads what a
+ * browser reads and the walk does not.
+ *
+ * Two readings are inherited, and each can refuse a document in which a
+ * browser drops no rule:
+ *
+ * - From the walk (`unreadDarkScopes` lists what gets past it): a "}" inside
+ *   round or square brackets that nothing spells (`--x: (})`). It is counted
+ *   as closing a block where a browser reads it as part of the bracket. That
+ *   is no CSS a browser accepts either — it drops the declaration.
+ * - From `styleSheets`: the text it hands over where its pattern and a browser
+ *   part (its comment names some of the places). A "}" with nothing to close
+ *   in a `<style>` that is commented out, or written inside a script's string
+ *   or a `<textarea>`, is refused like any other.
+ *
+ * Not asked here: a block that is never closed. A browser closes it at the end
+ * of the sheet and applies it, with every rule written after it inside. Not
+ * read at all: a `<style>` with no end tag behind it (`styleSheets`), so a
+ * brace in it is not found.
+ */
+function strayClosingBraces(html: string): Array<StrayBrace> {
+  const out: Array<StrayBrace> = []
+  styleSheets(html).forEach(({ css: raw, start }, n) => {
+    const css = blankCssComments(raw)
+    let depth = 0
+    // Where the prelude now being read starts: behind the last "}" at the top
+    // level, whether it closed a block or nothing.
+    let mark = 0
+    let opening = ""
+    let after: string | null = null
+    for (let k = 0; k < css.length; k++) {
+      const ch = css[k]
+      if (ch === "{") {
+        if (depth === 0) opening = css.slice(mark, k)
+        depth++
+      } else if (ch !== "}") {
+        k = endOfSpelling(css, k)
+      } else if (depth > 0) {
+        depth--
+        if (depth > 0) continue
+        after = quotePrelude(dropStatementAtRules(opening))
+        mark = k + 1
+      } else {
+        const open = blockOpen(css, k + 1)
+        const dropsBlock = open !== -1
+        const behind = quotePrelude(
+          css.slice(k + 1, dropsBlock ? open : css.length)
+        )
+        out.push({
+          line: html.slice(0, start + k).split("\n").length,
+          sheet: n + 1,
+          after,
+          written:
+            `${quotePrelude(dropStatementAtRules(css.slice(mark, k)))} }`.trim(),
+          drops: dropsBlock || behind !== "" ? behind : null,
+          dropsBlock,
+        })
+        mark = k + 1
+      }
+    }
+  })
+  return out
+}
+
+/** How many stray braces a finding places before it says "and N more". */
+const STRAY_BRACE_NAMED = 3
+
+/**
+ * Per download, like the size and reduced-motion checks: the finding places a
+ * brace by line and by `<style>` element, and only the file as served has the
+ * author's lines and sheets. The halves of a merged file are reconstructions —
+ * the dark one holds the dark sheet alone, rewritten.
+ */
+function checkStrayBraces(
+  doc: ServedDocument,
+  issues: Array<ValidationIssue>
+): void {
+  const strays = strayClosingBraces(doc.html)
+  if (strays.length === 0) return
+  const place = (s: StrayBrace): string =>
+    `line ${s.line} (<style> #${s.sheet}), ` +
+    `${s.after === null ? "at the top of the sheet" : `after \`${s.after}\``}: ` +
+    `\`${s.written}\` ` +
+    (s.drops === null
+      ? "ends the sheet, so the next rule written behind it would be dropped"
+      : s.dropsBlock
+        ? `takes ${s.drops === "" ? "the block behind it" : `\`${s.drops}\``} { … } with it`
+        : `takes \`${s.drops}\` with it, up to the end of the sheet`)
+  const rest = strays.length - STRAY_BRACE_NAMED
+  // Only where a block is dropped is there one to read again.
+  const reread = strays.some((s) => s.dropsBlock)
+    ? " Then read the block behind it before trusting it: it has never applied, so it was never seen at any width or in either theme. In the dark sheet, a block that only repeats light's rules goes out with the brace instead of coming back — the dark sheet says only what dark changes."
+    : ""
+  issues.push(
+    block(
+      "stray-closing-brace",
+      doc.name,
+      `${doc.name} has ${strays.length} closing brace(s) "}" with no block to close — ` +
+        `${strays.slice(0, STRAY_BRACE_NAMED).map(place).join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. ` +
+        'A browser does not skip a stray "}": it reads it into the selector of the rule behind it, finds no selector it knows there, and drops that rule and everything in its block — every rule of an @media, when that is the block. Nothing reports it; the page renders without those rules. ' +
+        "Delete the brace, with the scope in front of it if one is written there, or put back the opening line it once closed." +
+        reread
+    )
+  )
 }
 
 // ── what the dark sheet repeats ──────────────────────────────────────────────
@@ -1055,16 +1295,19 @@ const UNREAD_WHY = {
  *   (`[title={]`): no selector a browser accepts, and the rule is cut there
  *   all the same
  *
- * It errs the other way in one place: a `<style>` element inside an HTML
- * comment. The sheets are cut out of the document's text, so one that is
- * commented out is read as live, and a dark rule in it is judged like any
- * other — refused, if it is written one of the ways this function refuses.
+ * It errs the other way where `styleSheets` hands over text a browser reads
+ * as no sheet (its comment names some of the places). A `<style>` element
+ * inside an HTML comment is one: the sheets are cut out of the document's
+ * text, so one that is commented out is read as live, and a dark rule in it
+ * is judged like any other — refused, if it is written one of the ways this
+ * function refuses.
  */
 function unreadDarkScopes(lightRaw: string, darkRaw: string): Array<string> {
   const why = (rule: CssRule, isDark: boolean): string | null => {
     // A stray "}" lands in the next rule's prelude, and the browser drops a
     // rule whose prelude is no selector, block and all. Nothing in it
-    // applies, so nothing in it is a dark rule left unread.
+    // applies, so nothing in it is a dark rule left unread. The brace is
+    // refused on its own account (`strayClosingBraces`).
     if (withoutStrings(rule.selector).includes("}")) return null
     const scopedElsewhere = splitSelectorList(rule.selector).some((arm) =>
       mentionsDarkScope(lightSpellingOf(arm))
@@ -2326,8 +2569,9 @@ export function validatePreviewPair(
     issues
   )
 
-  // Sizes and the reduced-motion block are per download, not per theme — see
-  // `checkServedSize` and `checkReducedMotion`. The fallback
+  // Sizes, the reduced-motion block and stray braces are per download, not per
+  // theme — see `checkServedSize`, `checkReducedMotion` and
+  // `checkStrayBraces`. The fallback
   // treats each half as its own file, which is what the split layout is and
   // what every fixture that omits `served` means.
   for (const doc of input.served ?? [
@@ -2336,6 +2580,7 @@ export function validatePreviewPair(
   ]) {
     checkServedSize(doc, issues)
     checkReducedMotion(doc, issues)
+    checkStrayBraces(doc, issues)
   }
   checkVariantAnchors(input, issues)
 

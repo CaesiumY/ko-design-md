@@ -1551,6 +1551,325 @@ describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () =>
   })
 })
 
+// ── a closing brace with no block to close ───────────────────────────────────
+
+// A browser does not skip a "}" that closes nothing. It reads it into the next
+// rule's prelude, finds no selector there, and drops that rule with its block.
+// seed-design shipped two from the commit its samples section came in with: a
+// bare one in the page's sheet and one with the dark scope in front of it in
+// the dark sheet. Each took the `@media (max-width: 720px)` block behind it,
+// so the sample grids never collapsed at any width. Nothing here reported it.
+describe("validatePreviewPair — stray closing brace", () => {
+  const RULE = "stray-closing-brace"
+  const MEDIA = "@media (max-width: 720px) { .b { color: blue; } }"
+
+  function withStyle(style: string): PreviewValidationInput {
+    return makeInput({
+      lightRaw: makeHtml({ theme: "light", style }),
+      darkRaw: makeHtml({ theme: "dark", style }),
+    })
+  }
+
+  function strays(input: PreviewValidationInput) {
+    return validatePreviewPair(input).issues.filter((i) => i.rule === RULE)
+  }
+
+  /** The 1-based line of `html` that `needle` starts on. */
+  function lineOf(html: string, needle: string): number {
+    return html.slice(0, html.indexOf(needle)).split("\n").length
+  }
+
+  it.each([
+    ["alone in front of an @media block", `.a { color: red; }\n}\n${MEDIA}`],
+    [
+      "with a scope written in front of it",
+      `.a { color: red; }\n[data-theme="dark"] }\n${MEDIA}`,
+    ],
+    // jsdom's "Could not parse CSS stylesheet" is silent on this one: it keeps
+    // `} .b` as a rule. A browser drops it all the same.
+    ["in front of a plain rule", ".a { color: red; }\n}\n.b { color: blue; }"],
+    ["as the first thing in the sheet", `}\n${MEDIA}`],
+    ["closing an @media block a second time", `${MEDIA}\n}\n.a { gap: 0; }`],
+    ["behind a statement at-rule", `@charset "utf-8";\n}\n.a { color: red; }`],
+    // Read the way the rule walk reads it, the "}" would be cut off with the
+    // statement behind it: the walk keeps only what follows the last ";".
+    [
+      "in front of a statement at-rule",
+      ".a { color: red; }\n}\n@import url(x.css);\n.b { color: blue; }",
+    ],
+  ])("blocks a brace %s", (_name, style) => {
+    const found = strays(withStyle(style))
+    expect(found.map((i) => i.severity)).toEqual(["block", "block"])
+  })
+
+  // A browser reads the statement into the same prelude as the brace, and
+  // drops it with the rule behind it.
+  it("names a statement behind the brace with the block it takes", () => {
+    const [issue] = strays(
+      withStyle(
+        ".a { color: red; }\n}\n@import url(x.css);\n.b { color: blue; }"
+      )
+    )
+    expect(issue.fix).toContain("after `.a`")
+    expect(issue.fix).toContain("`@import url(x.css); .b`")
+  })
+
+  it("says where it is, what is in front of it and what the browser drops", () => {
+    const html = makeHtml({
+      style: `.a { color: red; }\n.fx-grad::after {\n  content: "";\n}\n}\n\n${MEDIA}`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.section).toBe("the light half")
+    expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n\n@media") + 1}`)
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.fx-grad::after`")
+    expect(issue.fix).toContain("`@media (max-width: 720px)`")
+  })
+
+  it("shows the scope written in front of the brace", () => {
+    const [issue] = strays(
+      withStyle(`.a { color: red; }\n[data-theme="dark"] }\n${MEDIA}`)
+    )
+    expect(issue.fix).toContain('`[data-theme="dark"] }`')
+  })
+
+  // Nothing is dropped yet, so the finding must not say something was. It is
+  // still refused: the next rule appended to the sheet would be the one lost.
+  it("blocks a brace that ends the sheet, without naming a dropped block", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n"))
+    expect(issue.severity).toBe("block")
+    expect(issue.fix).toContain("after `.a`")
+    expect(issue.fix).toContain("ends the sheet")
+    expect(issue.fix).not.toContain("{ … } with it")
+    expect(issue.fix).not.toContain("read the block behind it")
+  })
+
+  // A statement behind the brace is read into the same prelude as the brace,
+  // and a prelude the sheet ends on is dropped like one with a block. So it is
+  // lost already, and the finding names it.
+  it("names a statement between the brace and the end of the sheet", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n@layer x;\n"))
+    expect(issue.severity).toBe("block")
+    expect(issue.fix).toContain("after `.a`")
+    expect(issue.fix).toContain("takes `@layer x;` with it")
+    expect(issue.fix).not.toContain("{ … } with it")
+    expect(issue.fix).not.toContain("ends the sheet, so")
+    expect(issue.fix).not.toContain("read the block behind it")
+  })
+
+  it("names a block with nothing written in front of it in words", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n{ color: blue; }"))
+    expect(issue.fix).toContain("takes the block behind it { … } with it")
+    expect(issue.fix).not.toContain("``")
+  })
+
+  it("reads a comment behind the last brace as nothing written", () => {
+    const [issue] = strays(withStyle(".a { color: red; }\n}\n/* end */\n"))
+    expect(issue.fix).toContain("ends the sheet, so")
+  })
+
+  it("names every one of them, each on its own line", () => {
+    const html = makeHtml({
+      style: `.a { color: red; }\n}\n${MEDIA}\n.c { gap: 0; }\n}\n.d { gap: 0; }`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("2 closing brace(s)")
+    expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n@media") + 1}`)
+    expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.d") + 1}`)
+    expect(issue.fix).toContain("after `.c`")
+  })
+
+  it.each([
+    ["a brace in a string", '.a::after { content: "}"; }'],
+    ["a brace in a single-quoted string", ".a::after { content: '}'; }"],
+    ["a brace in a comment", ".a { color: red; } /* } */ .b { gap: 0; }"],
+    ["a comment that closes a block's worth", "/* .a { */ .b { gap: 0; }"],
+    // A browser reads a comment that is never closed to the end of the sheet.
+    ["a brace in a comment that is never closed", ".a { gap: 0; }\n/* } .b"],
+    // A comment opener that only spells characters opens no comment. Taken
+    // for one, it would run to the closer of the real comment behind it and
+    // take the "}" of its own rule along, leaving `.b`'s without a block.
+    [
+      "a comment opener in a string, with a comment behind it",
+      '.a::before { content: "/*"; } .b { gap: 0; } /* c */ .d { gap: 0; }',
+    ],
+    [
+      "a comment opener in an unquoted url",
+      ".a { background: url(a/*b.png); } .b { gap: 0; } /* c */",
+    ],
+    ["an escaped brace in a selector", ".btn\\}x { gap: 0; }"],
+    ["a brace in an attribute value", '.btn[title="}"] { gap: 0; }'],
+    ["a brace in an unquoted url", ".a { background: url(a}b.png); }"],
+    [
+      "nested conditional blocks",
+      "@media (min-width: 1px) { @supports (gap: 0) { .a { gap: 0; } } }",
+    ],
+    ["a nested rule", ".a { color: red; .b & { color: blue; } }"],
+    [
+      "keyframes",
+      "@keyframes spin { from { rotate: 0deg; } to { rotate: 1turn; } }",
+    ],
+    ["a minified sheet", `.a{color:red}@media (max-width:720px){.b{gap:0}}`],
+    ["an empty sheet", ""],
+  ])("is quiet for %s", (_name, style) => {
+    expect(strays(withStyle(style))).toEqual([])
+  })
+
+  // The other side of the same reading: a comment opener in a string must not
+  // hide the brace behind it — to the next comment closer, or to the end of
+  // the sheet when there is none.
+  it.each([
+    ["and nothing closes it", ""],
+    ["and a comment follows", "\n/* c */"],
+  ])(
+    "still finds a brace behind a comment opener in a string %s",
+    (_name, tail) => {
+      const html = makeHtml({
+        style: `.a::before {\n  content: "/*";\n}\n}\n.b { color: blue; }${tail}`,
+      })
+      const [issue] = strays(makeInput({ lightRaw: html }))
+      expect(issue.severity).toBe("block")
+      expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.b") + 1}`)
+      expect(issue.fix).toContain("after `.a::before`")
+      expect(issue.fix).toContain("takes `.b`")
+    }
+  )
+
+  it("counts lines through a comment, closed or not", () => {
+    const html = makeHtml({
+      style: `/* one\n   two } */\n.a { color: red; }\n}\n.b { color: blue; }\n/* } never\n closed`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.b") + 1}`)
+  })
+
+  // The sheets of a document are separate stylesheets to a browser: a block
+  // left open in one is closed at its end, and a "}" in the next closes
+  // nothing. Read as one text, the two would balance.
+  it("reads each sheet on its own", () => {
+    const html = makeHtml({
+      extraHead: "<style>.a { color: red;</style>",
+      style: `}\n.b { color: blue; }`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("<style> #2")
+    expect(issue.fix).toContain("1 closing brace(s)")
+  })
+
+  // An end tag is one with a space, a line break, a slash or an attribute
+  // behind its name too. Read as text of the sheet, it runs two sheets into
+  // one, and a block left open in the first pairs with the brace in the second.
+  it.each([
+    ["a space", "</style >"],
+    ["a line break", "</style\n>"],
+    ["a slash", "</style/>"],
+    ["an attribute", '</style data-x="1">'],
+  ])("ends a sheet at an end tag written with %s", (_name, endTag) => {
+    const html = makeHtml({
+      extraHead: `<style>.a { color: red;${endTag}`,
+      style: `}\n${MEDIA}`,
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #2")
+    expect(issue.fix).toContain("at the top of the sheet")
+  })
+
+  // `</stylex>` is no end tag of a `<style>`: the sheet goes on behind it.
+  // Cut at `</stylex>`, the first sheet would end in front of the brace and
+  // nothing would be found.
+  it("does not end a sheet at a longer tag name", () => {
+    const html = makeHtml({
+      extraHead: "<style>.a { color: red; } </stylex> }</style>",
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
+  it("does not end a sheet at a tag closed by a space that is not HTML's", () => {
+    const NBSP = String.fromCharCode(0xa0)
+    const html = makeHtml({
+      extraHead: `<style>.a { color: red; } </style${NBSP}> }</style>`,
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
+  // A start tag is `<style` with its name ended: `<style-guide>` and `<styles>`
+  // open no sheet. Read as one, each would hand the markup behind it over as
+  // CSS, up to the end of the real sheet, and the "}" in the paragraph would
+  // be a brace with no block to close.
+  it.each([
+    ["a custom element", "<style-guide>{ }</style-guide><p>}</p>"],
+    ["a longer name", "<styles>{ }</styles><p>}</p>"],
+  ])("does not open a sheet at %s", (_name, markup) => {
+    const html = makeHtml({ extraHead: markup })
+    expect(strays(makeInput({ lightRaw: html }))).toEqual([])
+  })
+
+  it.each([
+    ["a slash", "<style/>"],
+    ["a tab", "<style\t>"],
+    ["a line break", "<style\n>"],
+    ["an attribute", '<style media="all">'],
+    ["capitals", "<STYLE>"],
+  ])("opens a sheet at a start tag written with %s", (_name, startTag) => {
+    const html = makeHtml({
+      extraHead: `${startTag}.a { color: red; } }</style>`,
+      style: ".b { color: blue; }",
+    })
+    const [issue] = strays(makeInput({ lightRaw: html }))
+    expect(issue.fix).toContain("1 closing brace(s)")
+    expect(issue.fix).toContain("<style> #1")
+    expect(issue.fix).toContain("after `.a`")
+  })
+
+  // The merged layout, read the way the shipping gate reads it. The halves are
+  // reconstructions: the dark one holds the dark sheet alone, with its scope
+  // taken off. The finding is about the file the author wrote, so it is given
+  // once, for that file, with the sheet counted as the file has it.
+  it("reports a merged file once, by the sheet as the file has it", () => {
+    const html = makeHtml({
+      extraHead: `<style>:root { --bg: white; }\n.a { color: red; }</style>`,
+      style: `[data-theme="dark"] { --bg: black; }\n[data-theme="dark"] .a { color: pink; }\n[data-theme="dark"] }\n${MEDIA}`,
+    })
+    const halves = splitMergedPreview(html, Buffer.byteLength(html))
+    const found = strays(
+      makeInput({
+        lightRaw: halves.light,
+        darkRaw: halves.dark,
+        served: halves.served,
+        variantAnchors: halves.variantAnchors,
+      })
+    )
+    expect(found).toHaveLength(1)
+    expect(found[0].section).toBe("preview.html")
+    expect(found[0].fix).toContain("<style> #2")
+    expect(found[0].fix).toContain(
+      `line ${lineOf(html, '\n[data-theme="dark"] }') + 1}`
+    )
+    expect(found[0].fix).toContain('after `[data-theme="dark"] .a`')
+    expect(found[0].fix).toContain('`[data-theme="dark"] }`')
+  })
+
+  it("blocks the example the author prompt teaches the rule with", () => {
+    // As for the font shorthand: an example in the prompt that the gate lets
+    // through would teach a rule the gate does not hold.
+    const example = '[data-theme="dark"] }'
+    expect(readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)).toContain(example)
+    expect(
+      rulesOf(withStyle(`.a { color: red; }\n${example}\n${MEDIA}`), "block")
+    ).toContain(RULE)
+  })
+})
+
 // ── focusable controls inside role="img" ─────────────────────────────────────
 
 // A `role="img"` mockup is flattened to one picture for assistive tech, but a
