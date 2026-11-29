@@ -1,7 +1,8 @@
 import { brotliDecompressSync } from "node:zlib"
 
 // Reads the set of code points a font file covers, from its `cmap` table.
-// Only what `suit-coverage-corpus.test.ts` needs: WOFF2 and plain sfnt (TTF/OTF)
+// Only what the glyph coverage tests need (`suit-coverage-corpus.test.ts` and
+// `src/og/og-font-coverage.test.ts`): WOFF2 and plain sfnt (TTF/OTF)
 // containers, `cmap` subtable formats 4 and 12 (the two that carry the BMP and
 // the full Unicode range). No glyph outlines are decoded.
 //

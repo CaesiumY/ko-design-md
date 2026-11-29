@@ -10,8 +10,8 @@ export function HomeHero() {
       >
         <span>CATALOG</span>
         <span>KOREAN DESIGN</span>
-        <span className="font-bold text-brand">— LLM CONTEXT</span>
-        <span className="tabular-nums sm:ml-auto">№ 001 / 2026.05</span>
+        <span className="font-bold text-brand">- LLM CONTEXT</span>
+        <span className="tabular-nums sm:ml-auto">NO. 001 / 2026.05</span>
       </div>
 
       {/* Massive hero title */}

@@ -24,8 +24,8 @@ import { coveredCodePoints } from "./font-cmap"
 // modules under `src/lib` (category names, for one). Telling those apart by path
 // would let a new one slip through, so every non-test `.ts`/`.tsx` under `src`
 // is read, which also takes in developer-facing messages: a rare syllable there
-// fails this too. `src/og` is left out: social cards draw with their own
-// Pretendard files, not this font.
+// fails this too. `src/og` is left out: social cards draw with the package's
+// static .otf files, which `src/og/og-font-coverage.test.ts` checks.
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 
