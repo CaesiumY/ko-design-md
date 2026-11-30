@@ -806,7 +806,7 @@ function stripCssComments(css: string): string {
  * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
  * comments this same way.
  */
-function blankCssComments(css: string): string {
+export function blankCssComments(css: string): string {
   let out = ""
   let i = 0
   while (i < css.length) {
