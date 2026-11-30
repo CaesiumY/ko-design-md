@@ -9,6 +9,7 @@ import {
   REQUIRED_SECTIONS,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
+import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
@@ -179,6 +180,20 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile("src/lib/role-reference-rows.test.ts")).toContain(
       "const CASES"
     )
+  })
+
+  // A preview that loads an external font owes NOTICE a row per address. The
+  // skill points at the list by its heading, so the heading it names has to be
+  // the one NOTICE carries and the reader looks for.
+  it("tells onboarding to list a preview's external fonts in NOTICE", () => {
+    const skill = readRepoFile(DESIGN_MD_SKILL)
+    // Same line: the section name alone could survive elsewhere in the file.
+    expect(skill).toMatch(
+      new RegExp(
+        `\`NOTICE\`[^\\n]*"${EXTERNAL_FONT_LIST_HEADING}"[^\\n]*license-notice-consistency\\.test\\.ts`
+      )
+    )
+    expect(readRepoFile("NOTICE")).toContain(EXTERNAL_FONT_LIST_HEADING)
   })
 
   // The section said "Four more tables" while listing four, then the list grew

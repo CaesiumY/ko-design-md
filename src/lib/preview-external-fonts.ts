@@ -1,0 +1,201 @@
+import { parse } from "parse5"
+import { styleBlocks } from "./oklch-drift"
+import { blankCssComments } from "./preview-validator"
+import { endOfSpelling } from "./selector-text"
+import type { DefaultTreeAdapterTypes } from "parse5"
+
+// Which font addresses a preview loads from someone else's server.
+//
+// NOTICE declares every one of them, so a rights holder can see in one place
+// what is loaded from where. `license-notice-consistency.test.ts` holds the two
+// lists together in both directions.
+
+/** An address that leaves this site: `https://…`, `http://…` or `//host/…`. */
+const EXTERNAL = /^(?:https?:)?\/\//i
+
+/**
+ * What a `<link>` loads, when it loads something this list is about: a
+ * stylesheet (the only external ones a preview may carry are font sheets) or a
+ * preloaded font or style sheet. `preconnect` opens a connection and names no
+ * file.
+ */
+function linkedAddress(
+  link: DefaultTreeAdapterTypes.Element
+): string | undefined {
+  const attr = (name: string) =>
+    link.attrs.find((a) => a.name === name)?.value.trim()
+  const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
+  const as = (attr("as") ?? "").toLowerCase()
+  const loads =
+    rel.includes("stylesheet") ||
+    (rel.includes("preload") && (as === "font" || as === "style"))
+  return loads ? attr("href") : undefined
+}
+
+// How an address is written: in either quote, or bare inside url(). It is kept
+// as written, escapes and all. A quoted one may hold anything but its own quote
+// — Google Fonts spells weights as "wght@400;700", so an @import cannot be cut
+// at the first ";" — and a line break leaves the string open, which loads nothing.
+const DOUBLE = String.raw`"((?:\\[\s\S]|[^"\\\n\r\f])*)"`
+const SINGLE = String.raw`'((?:\\[\s\S]|[^'\\\n\r\f])*)'`
+const BARE = String.raw`((?:\\[\s\S]|[^)\s\\])+)`
+const IN_URL = String.raw`url\(\s*(?:${DOUBLE}|${SINGLE}|${BARE})`
+
+// Each is tried only where the walk below stands, so none can start inside a
+// string.
+const IMPORT = new RegExp(
+  String.raw`@import\s*(?:${IN_URL}|${DOUBLE}|${SINGLE})`,
+  "iy"
+)
+const FONT_FACE = /@font-face\s*\{/iy
+const URL_VALUE = new RegExp(String.raw`(?<![\w-])${IN_URL}\s*\)`, "iy")
+
+function matchAt(
+  pattern: RegExp,
+  text: string,
+  at: number
+): RegExpExecArray | null {
+  pattern.lastIndex = at
+  return pattern.exec(text)
+}
+
+/** The one capture group that matched: which quoting the address was written in. */
+const captured = (match: RegExpExecArray): string =>
+  (match.slice(1).find(Boolean) ?? "").trim()
+
+/**
+ * The `@import` addresses of a sheet and the `url()`s of its `@font-face`
+ * blocks. Any other `url()` is an image, which this list is not about.
+ *
+ * Strings, escapes and unquoted urls are stepped over (`endOfSpelling`), so what
+ * they spell loads nothing and a "}" in a family name does not close its block.
+ * A block left open runs to the end of the sheet, as in a browser. An @import
+ * below other rules counts too, although a browser ignores it there.
+ */
+function cssAddresses(sheet: string): Array<string> {
+  const css = blankCssComments(sheet)
+  const found: Array<string> = []
+  // Brace depth inside the @font-face block being read; 0 outside one.
+  let depth = 0
+  for (let i = 0; i < css.length; i++) {
+    const opening = matchAt(FONT_FACE, css, i)
+    if (opening) {
+      depth = 1
+      i += opening[0].length - 1
+      continue
+    }
+    const load = matchAt(depth > 0 ? URL_VALUE : IMPORT, css, i)
+    if (load) found.push(captured(load))
+    if (depth > 0 && css[i] === "{") depth++
+    else if (depth > 0 && css[i] === "}") depth--
+    else i = endOfSpelling(css, i)
+  }
+  return found
+}
+
+function htmlAddresses(html: string): Array<string> {
+  // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
+  // whose markup parse5 drops — a <link> there would be lost to the walk below,
+  // so it runs first.
+  const found = styleBlocks(html).flatMap(cssAddresses)
+  const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+    for (const node of parent.childNodes) {
+      if (!("tagName" in node)) continue
+      if (node.tagName === "link") {
+        const address = linkedAddress(node)
+        if (address !== undefined) found.push(address)
+      }
+      // A <template>'s markup is its content fragment, not its children, and a
+      // dark variant kept there loads its fonts once the theme switches.
+      walk("content" in node ? node.content : node)
+    }
+  }
+  walk(parse(html))
+  return found
+}
+
+// NOTICE's list runs from its heading to the next section's, each at the start
+// of its line. Bounding both ends keeps this reader and the asset-inventory
+// readers off each other's rows.
+export const EXTERNAL_FONT_LIST_HEADING = "External preview fonts"
+const LIST_START = `${EXTERNAL_FONT_LIST_HEADING} —`
+const LIST_END = "Preview asset inventory"
+/** `  <preview directory>  <address>`, one address to a line. */
+const ROW = /^ {2}(\S+) +((?:https?:)?\/\/\S+)\s*$/i
+
+const row = (directory: string, address: string) => `  ${directory}  ${address}`
+
+/**
+ * Where NOTICE's list and the previews disagree, each as a message that says
+ * what to change. `loaded` maps a directory under public/preview/ to the
+ * external font addresses its files name.
+ */
+export function externalFontListProblems(
+  notice: string,
+  loaded: ReadonlyMap<string, ReadonlyArray<string>>
+): Array<string> {
+  const lines = notice.split(/\r?\n/)
+  const start = lines.findIndex((line) => line.startsWith(LIST_START))
+  const end = lines.findIndex(
+    (line, at) => at > start && line.startsWith(LIST_END)
+  )
+  if (start === -1 || end === -1) {
+    return [
+      `NOTICE must carry the list headed "${LIST_START} …" ahead of "${LIST_END}": one line "${row("<directory>", "<address>")}" for each font address a preview loads.`,
+    ]
+  }
+
+  const problems: Array<string> = []
+  // Row as it should be written → the directory it speaks for.
+  const listed = new Map<string, string>()
+  // The section's prose starts at column 0, so an indented line is meant as a
+  // row, and so is any line holding an address.
+  for (const line of lines.slice(start + 1, end)) {
+    if (!/^\s+\S/.test(line) && !line.includes("//")) continue
+    const match = ROW.exec(line)
+    if (match) listed.set(row(match[1], match[2]), match[1])
+    else
+      problems.push(
+        `NOTICE's external font list reads a line that is indented or holds "//" as a row, and this one is outside the row shape, so nothing checks it. Write a row as "${row("<directory>", "<address>")}" with nothing after the address. Start prose at the first column and leave "//" out of it:\n${line}`
+      )
+  }
+
+  const wanted = new Set<string>()
+  for (const [directory, addresses] of loaded) {
+    for (const address of addresses) {
+      if (/\s/.test(address)) {
+        problems.push(
+          `public/preview/${directory}/ writes a font address with white space in it, which a NOTICE row cannot carry. Write each space as %20 in that file:\n${address}`
+        )
+        continue
+      }
+      const wantedRow = row(directory, address)
+      wanted.add(wantedRow)
+      if (!listed.has(wantedRow))
+        problems.push(
+          `public/preview/${directory}/ loads a font address NOTICE does not list. Add this line to NOTICE under "${LIST_START} …":\n${wantedRow}`
+        )
+    }
+  }
+  for (const [listedRow, directory] of listed) {
+    if (!wanted.has(listedRow))
+      problems.push(
+        `public/preview/${directory}/ does not load a font address NOTICE lists for it. Delete this line from NOTICE:\n${listedRow}`
+      )
+  }
+  return problems
+}
+
+/**
+ * The external addresses a preview file loads fonts from, as the file writes
+ * them (HTML character references decoded), each once: those of the style sheets
+ * in document order, then those of the `<link>`s. Throws
+ * `UnreadableStylesheetError` on a page whose `<select>` parse5 cannot read.
+ */
+export function externalFontUrls(
+  source: string,
+  kind: "html" | "css"
+): Array<string> {
+  const found = kind === "html" ? htmlAddresses(source) : cssAddresses(source)
+  return [...new Set(found.filter((address) => EXTERNAL.test(address)))]
+}

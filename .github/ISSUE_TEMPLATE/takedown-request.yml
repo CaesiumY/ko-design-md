@@ -24,6 +24,7 @@ body:
         - 브랜드 로고 (public/logos)
         - 카탈로그 항목 콘텐츠 (services/*.md)
         - 프리뷰·OG 이미지
+        - 프리뷰가 불러오는 서체
         - 복합 / 기타
     validations:
       required: true

@@ -23,7 +23,7 @@
 
 ## 브랜드 자산·콘텐츠 삭제 요청 (Takedown)
 
-브랜드 로고(`public/logos/`)뿐 아니라 카탈로그 항목 콘텐츠(`services/*.md`)·프리뷰·OG 이미지에 대한 저작권·상표 기반 삭제 요청을 받습니다.
+브랜드 로고(`public/logos/`)뿐 아니라 카탈로그 항목 콘텐츠(`services/*.md`)·프리뷰·OG 이미지, 프리뷰가 불러오는 서체에 대한 저작권·상표 기반 삭제 요청을 받습니다.
 
 - **단순·명백한 요청**: `⚖️ 삭제(Takedown) 요청` 이슈 템플릿(`legal/takedown` 라벨)을 사용해주세요.
 - **민감·법적 사안**(분쟁·대리인·NDA·개인정보 등): [Security Advisories](../../security/advisories/new)를 통해 비공개로 보고해주세요.
