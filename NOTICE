@@ -66,7 +66,9 @@ does not read.
   codeit          https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css
   gmarket         https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
   gmarket         https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
+  krds            https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css
   samsung-one-ui  https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css
+  vapor-ui        https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
   wanted          https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css
   yeogi           https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff
 
