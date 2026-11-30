@@ -506,6 +506,18 @@ describe("the NOTICE list of external preview fonts", () => {
     expect(problems[0]).toContain("public/preview/one/")
     expect(problems[0]).toContain("Add this line")
     expect(problems[0]).toContain("\n  one  https://b.example/one.woff2")
+    // A link that fetches ahead counts whatever it fetches, so the message has a
+    // second way out: a rights notice about typefaces is no place for an image.
+    expect(problems[0]).toContain("take that link out of the preview")
+  })
+
+  it("reports a row written twice, which the comparison would fold into one", () => {
+    const rows = [...complete, "  one   https://b.example/one.woff2"]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("Delete one of them")
+    expect(problems[0]).toContain("\n  one  https://b.example/one.woff2")
   })
 
   it("reports an address a preview newly loads", () => {

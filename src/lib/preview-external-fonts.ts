@@ -204,11 +204,18 @@ export function externalFontListProblems(
   for (const line of lines.slice(start + 1, end)) {
     if (!/^\s+\S/.test(line) && !line.includes("//")) continue
     const match = ROW.exec(line)
-    if (match) listed.set(row(match[1], match[2]), match[1])
-    else
+    if (!match) {
       problems.push(
         `NOTICE's external font list reads a line that is indented or holds "//" as a row, and this one is outside the row shape, so nothing checks it. Write a row as "${row("<directory>", "<address>")}" with nothing after the address. Start prose at the first column and leave "//" out of it:\n${line}`
       )
+      continue
+    }
+    const listedRow = row(match[1], match[2])
+    if (listed.has(listedRow))
+      problems.push(
+        `NOTICE's external font list writes this row more than once. Delete one of them:\n${listedRow}`
+      )
+    listed.set(listedRow, match[1])
   }
 
   const wanted = new Set<string>()
@@ -230,7 +237,7 @@ export function externalFontListProblems(
       wanted.add(wantedRow)
       if (!listed.has(wantedRow))
         problems.push(
-          `public/preview/${directory}/ loads a font address NOTICE does not list. Add this line to NOTICE under "${LIST_START} …":\n${wantedRow}`
+          `public/preview/${directory}/ loads a font address NOTICE does not list. If it is not a font or a font style sheet (a link that fetches ahead counts whatever it fetches), take that link out of the preview, since the list is for fonts. Add this line to NOTICE under "${LIST_START} …" only for a font:\n${wantedRow}`
         )
     }
   }
