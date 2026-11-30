@@ -141,7 +141,7 @@ The auto-detect pattern for the catalog grid logo is exactly `public/logos/{slug
 cd "${repo_root}" && pnpm board-prep:check-browser
 ```
 
-Exit 0 → go on. Exit 3 → no browser is installed: tell the user the install command it prints and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. The crawl and Stage 4b2's collection then start together in the background (Stage 4b2 says how) and both must finish before Stage 4c.
+Exit 0 → go on. Exit 3 → no browser is installed: tell the user the install command it prints and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. The crawl and Stage 4b2's collection then start together in the background, as `references/board-prep-research.md` says, and both must finish before Stage 4c.
 
 If `docs_site_url` is empty or "없음", skip the crawl and set `crawl_corpus_path = "none"`.
 
@@ -164,13 +164,13 @@ After it returns, verify the corpus landed:
 
 ### Stage 4b2 — Board prep (every entry)
 
-Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. For now its one step is the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. It leaves:
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. It leaves:
 
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
 - `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
 
-All three live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, cache kept. No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, cache kept. No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
 
 ### Stage 4c — Design board checkpoint (conditional)
 

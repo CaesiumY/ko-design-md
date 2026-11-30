@@ -96,31 +96,39 @@ describe("/design-md board prep wiring", () => {
     expect([...named].sort()).toEqual([...defined].sort())
   })
 
+  // Every flag the reference writes anywhere, command line or prose, is one
+  // board prep's scripts parse. A flag lives in the script's own file or, for
+  // the collector, in the argument parser it calls.
   it("passes only flags the scripts parse", () => {
     const scripts = pkgScripts()
-    for (const line of research().split("\n")) {
-      const name = /pnpm (board-prep:[a-z-]+)/.exec(line)?.[1]
-      if (!name) continue
-      const source = readRepoFile(/tsx (\S+\.ts)/.exec(scripts[name])![1])
-      const plan = source.includes("parseCollectArgs")
-        ? readRepoFile(DESIGN_MD_BOARD_PREP_PLAN_SOURCE)
-        : ""
-      for (const flag of line.match(/--[a-z][a-z-]*/g) ?? [])
-        expect(`${source}${plan}`, `${name} does not parse ${flag}`).toContain(
-          `"${flag}"`
-        )
-    }
+    const sources = Object.entries(scripts)
+      .filter(([name]) => name.startsWith("board-prep:"))
+      .map(([name, command]) => {
+        const file = /tsx (\S+\.ts)/.exec(command)?.[1]
+        expect(BOARD_PREP_SCRIPTS, `"${name}" runs ${file}`).toContain(file)
+        return readRepoFile(file as string)
+      })
+    const parsed = [
+      ...sources,
+      readRepoFile(DESIGN_MD_BOARD_PREP_PLAN_SOURCE),
+    ].join("\n")
+    const flags = [...new Set(research().match(/--[a-z][a-z-]*/g) ?? [])]
+    expect(flags).toContain("--widths")
+    for (const flag of flags)
+      expect(parsed, `no board-prep script parses ${flag}`).toContain(
+        `"${flag}"`
+      )
   })
 
   it("states the collector's defaults and exit codes as the script has them", () => {
     const doc = research()
-    const widths = /each page at (\d+) and (\d+)/
+    const widths = /각 화면을 (\d+) 와 (\d+) 폭으로/
       .exec(doc)
       ?.slice(1)
       .map(Number)
     expect(widths).toEqual([...DEFAULT_WIDTHS])
 
-    const collect = section(doc, "## Screen collection")
+    const collect = section(doc, "## 화면 수집")
     const stated = [...collect.matchAll(/^- \*\*(\d)\*\* —/gm)].map((m) =>
       Number(m[1])
     )
@@ -133,15 +141,14 @@ describe("/design-md board prep wiring", () => {
   })
 
   it("names the record's counted kinds and component roles as the tally does", () => {
-    const record =
-      /\*\*The record\.\*\*[\s\S]*?(?=\n## )/.exec(research())?.[0] ?? ""
+    const record = /\*\*기록\.\*\*[\s\S]*?(?=\n## )/.exec(research())?.[0] ?? ""
     expect(record).not.toBe("")
-    const kinds = /Each of (.+?) is a list/.exec(record)?.[1] ?? ""
+    const kinds = /센 칸: (.+?)\. /.exec(record)?.[1] ?? ""
     expect(kinds.match(/`[a-z]+`/g)?.map((k) => k.slice(1, -1))).toEqual([
       ...TALLY_KINDS,
     ])
-    const roles = /for each role \(([^)]+)\)/.exec(record)?.[1] ?? ""
+    const roles = /역할\(([^)]+)\)마다/.exec(record)?.[1] ?? ""
     expect(roles.split(", ")).toEqual([...COMPONENT_ROLES])
-    expect(record).toContain(`(always \`${SCHEME}\`)`)
+    expect(record).toContain(`(늘 \`${SCHEME}\`)`)
   })
 })

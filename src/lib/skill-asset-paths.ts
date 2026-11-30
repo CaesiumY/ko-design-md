@@ -73,8 +73,8 @@ export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440 =
 export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_375 =
   ".claude/skills/design-md/board-prep/fixtures/nol/collect/home375_collect.json"
 
-// Board prep's scripts (#790). The collector's CLI test runs the first two
-// with no browser installed; the board-prep contract test holds the skill's
+// Board prep's scripts (#790). The collector's CLI test runs the browser check
+// and the collector with no browser installed; the board-prep contract test holds the skill's
 // `pnpm board-prep:*` commands to the package scripts that run these files.
 export const DESIGN_MD_CHECK_BROWSER_SCRIPT =
   ".claude/skills/design-md/scripts/check-browser.ts"

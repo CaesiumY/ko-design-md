@@ -1,60 +1,64 @@
-# Board prep — research side
+# 보드 준비 — 조사 쪽
 
-Board prep is the part of onboarding between the docs-site crawl (Stage 4b) and the board checkpoint (Stage 4c): it researches the brand deeply and builds the design board the user approves. Every entry runs it; there is no question that turns it off. This file holds the research side's procedure. Stage 4b2 of `SKILL.md` says what it leaves behind and sends you here.
+보드 준비는 온보딩에서 문서 사이트 크롤(Stage 4b)과 보드 승인(Stage 4c) 사이의 구간이다. 브랜드를 깊이 조사하고 사용자가 승인할 디자인 보드를 만든다. 모든 온보딩이 이 구간을 돌고, 끄는 문항은 없다. 이 문서는 그 가운데 조사 쪽의 절차를 담는다. `SKILL.md` 의 Stage 4b2 는 무엇이 남는지만 적고 이 문서로 보낸다.
 
-So far the research side has one step, the **screen collection**: open the brand's public pages at each width and count, by machine, the colours, type, fonts, radii, shadows, transitions and component styles the browser computed. Later steps (research design, fact extraction and refutation, the report, the value ledger) are added here as their tickets land.
+지금 조사 쪽에 있는 것은 **화면 수집**이다. 브랜드의 공개 화면을 폭마다 열어, 브라우저가 계산한 색, 글자, 글꼴, 반경, 그림자, 전환, 컴포넌트 모양을 기계로 센다. 조사 설계, 사실 뽑기와 반박, 조사 리포트, 값 정본은 그 티켓이 머지될 때 이 문서에 더한다.
 
-## Where files go
+## 파일이 놓이는 곳
 
-Every file board prep writes lives under `.claude/cache/design-md/{slug}/board-prep/`. Nothing goes to `services/` or `public/` before the user approves (the collector refuses any `--cache` that is not an entry cache, so it cannot write there). The cache root keeps only the names the skill already reads.
+보드 준비가 쓰는 파일은 모두 `.claude/cache/design-md/{slug}/board-prep/` 아래에 있다. 승인 전에는 `services/` 와 `public/` 에 아무것도 쓰지 않는다(수집 스크립트는 항목별 캐시가 아닌 `--cache` 를 거절하므로 그곳에 쓸 수 없다). 캐시 루트에는 스킬이 이미 읽는 이름만 둔다.
 
-| File | Written by | What |
+| 파일 | 쓰는 것 | 내용 |
 | --- | --- | --- |
-| `board-prep/collect/{name}-{width}.json` | `pnpm board-prep:collect` | One page at one width: the counted record |
-| `board-prep/collect/done.json` | `pnpm board-prep:collect`, last | The marker: which pages at which widths are finished, and the collection's files with size and SHA-256 |
-| `board-prep/inventory.json` | `pnpm board-prep:list-files` | Every file in the entry cache with size and SHA-256 |
+| `board-prep/collect/{name}-{width}.json` | `pnpm board-prep:collect` | 화면 하나를 폭 하나로 연 기록 |
+| `board-prep/collect/done.json` | `pnpm board-prep:collect`, 마지막에 | 표지. 끝난 화면과 폭, 수집이 쓴 파일의 크기와 SHA-256 |
+| `board-prep/inventory.json` | `pnpm board-prep:list-files` | 항목별 캐시의 모든 파일과 그 크기, SHA-256 |
 
-## Order
+## 순서
 
-1. **The takedown check has finished.** Stage 4a step 0 runs first; a brand with a rights holder's takedown request never reaches this step.
-2. **The browser check has passed** (Stage 4b runs `pnpm board-prep:check-browser` once, for the crawl and the collection both). Without a browser neither starts and the run has stopped.
-3. **Start the collection and the docs-site crawl together**, each with `Bash` `run_in_background`. Neither reads the other's output, so neither waits. When there is no docs site, the collection runs alone.
-4. **Wait for both**, then list the files (below), then go on to Stage 4c or Stage 5.
+1. **로고 내림 요청 확인이 끝나 있어야 한다.** Stage 4a 의 0단계가 먼저 돈다. 권리자의 내림 요청이 있는 브랜드는 여기까지 오지 않는다.
+2. **브라우저 확인을 통과해 있어야 한다.** Stage 4b 가 `pnpm board-prep:check-browser` 를 크롤과 수집 모두를 위해 한 번 돌린다. 브라우저가 없으면 둘 다 띄우지 않고 실행이 멈춰 있다.
+3. **수집과 문서 사이트 크롤을 함께 띄운다.** 둘 다 `Bash` 의 `run_in_background` 로 돌린다. 서로의 결과를 읽지 않으므로 기다리지 않는다. 문서 사이트가 없으면 수집만 돈다.
+4. **둘 다 끝나기를 기다린 뒤** 파일 목록을 세고(아래), Stage 4c 나 Stage 5 로 간다.
 
-## Screen collection
+## 화면 수집
 
-Collect the brand's public pages from `source_urls` — the homepage and the service pages the user gave. Leave out the docs site (the crawl covers it), sign-in pages, and anything behind a login.
+`source_urls` 가운데 브랜드의 공개 화면(홈과 사용자가 준 서비스 화면)을 모은다. 문서 사이트(크롤이 맡는다), 로그인 화면, 로그인해야 보이는 화면은 뺀다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:collect --cache "${repo_root}/.claude/cache/design-md/{slug}" --urls "<url1>,<url2>"
 ```
 
-`--widths` takes a comma-separated list; without it the collector opens each page at 375 and 1440. Pass more widths only when a page's layout is known to change between them.
+`--widths` 를 주지 않으면 각 화면을 375 와 1440 폭으로 연다. 기본 폭 사이에서 배치가 바뀐다고 알려진 화면만 폭을 더 준다.
 
-What the exit code means:
+```bash
+cd "${repo_root}" && pnpm board-prep:collect --cache "${repo_root}/.claude/cache/design-md/{slug}" --urls "<url>" --widths "375,768,1440"
+```
 
-- **0** — collected, or nothing was owed. A page that did not open is written with `"ok": false` and is not marked finished; read its `error`, and if the address was wrong, call again with the right one.
-- **2** — a bad call. The message names the argument; fix it and call again.
-- **3** — no browser. Stage 4b's check should have caught this: stop the run the same way and tell the user the install command the message prints. Never install it yourself.
-- **4** — **stopped**: robots.txt disallows a page, or a page says automated access is forbidden. Stop the run where it stands and tell the user the line the message prints. Do not retry, do not collect the other pages, and do not reach the page another way. `done.json` is not written for that call.
-- **1** — the collector failed. Ask the user with `AskUserQuestion`: "화면 수집 실패 — (a) 다시 시도 / (b) 그만". On (b) stop the run, cache kept.
+종료 코드의 뜻:
 
-**Access rules.** The collector never signs in, never clicks or types, and never accepts a download. It dismisses dialogs and closes windows a page opens. A page that asks for a security program to be installed is measured as it stands and left; when a record's `final_url` is such an install page or a sign-in page, leave that record out of later steps — do not sign in or install anything to get past it. The collector stops on the notices it recognizes (exit 4); a notice it missed is still a stop when you see it, and so is a rights holder's takedown request that surfaces at any point.
+- **0** — 다 셌거나, 셀 것이 남지 않았다. 기록의 `ok` 가 `false` 인 화면은 브랜드의 값이 아니다. 열리지 않았으면 `error` 가 있고, 열렸지만 오류 응답(403, 404 등)이면 `status` 와 그 오류 화면을 센 칸이 있다. 어느 쪽이든 끝난 것으로 적히지 않으므로 같은 명령을 다시 부르면 다시 연다. 주소가 틀렸으면 고쳐서 부른다.
+- **2** — 잘못 불렀다. 메시지가 인자를 말한다. 고쳐서 다시 부른다.
+- **3** — 브라우저가 없다. Stage 4b 의 확인이 잡았어야 하는 경우다. 같은 방식으로 실행을 멈추고 메시지가 찍은 설치 명령을 사용자에게 알린다. 직접 설치하지 않는다.
+- **4** — **멈춤.** robots.txt 가 화면을 막았거나, 화면이 자동 접근을 금한다고 적었다. 그 자리에서 실행을 멈추고 메시지가 찍은 줄을 사용자에게 알린다. 다시 시도하지 않고, 남은 화면을 모으지 않고, 다른 길로 그 화면에 닿지 않는다. 그 호출의 `done.json` 은 쓰이지 않는다.
+- **1** — 수집 스크립트가 실패했다. `AskUserQuestion` 으로 묻는다: "화면 수집 실패 — (a) 다시 시도 / (b) 그만". (b) 면 캐시를 남기고 실행을 멈춘다.
 
-**Resuming.** Call the same command again. The collector reads `done.json` first and skips every page at every width it lists, before it even looks for a browser. A later call that adds an address or a width collects only what was added, which is how a follow-up round reaches a page it needs.
+**접근 규칙.** 수집 스크립트는 로그인하지 않고, 누르거나 입력하지 않고, 내려받기를 받지 않는다. 대화 상자는 닫고 화면이 연 새 창도 닫는다. 보안 프로그램 설치를 요구하는 화면은 그대로 세고 넘어간다. 기록의 `final_url` 이 그런 설치 화면이나 로그인 화면이면 그 기록은 뒤 단계에서 뺀다. 그 화면을 지나가려고 로그인하거나 무엇을 설치하지 않는다. 스크립트가 알아보는 금지 문구에서는 스크립트가 멈추고(종료 4), 스크립트가 놓친 문구도 보이면 멈춘다. 권리자의 내림 요청이 어느 때든 드러나면 그 자리에서 멈춘다.
 
-**The record.** One file per page per width, in the shape of `board-prep/fixtures/kbstar/collect/` (the reference inputs the collector's unit test reads):
+**다시 부르기.** 같은 명령을 다시 부른다. 스크립트는 브라우저를 찾기 전에 `done.json` 을 먼저 읽고, 거기 적힌 화면과 폭을 모두 건너뛴다. 나중 호출이 주소나 폭을 더하면 더한 것만 센다. 후속 라운드가 새 주소를 열어야 할 때도 이 명령으로 연다.
 
-- the request and its outcome: `name`, `requested_url`, `viewport`, `scheme` (always `light`), `ok`, `status`, `final_url`;
-- `collected` — the counted lines. Each of `color`, `bg`, `border`, `type`, `font`, `radius`, `shadow` and `trans` is a list of `count<TAB>value<TAB>[example element]`, most frequent first. Colours are `#RRGGBB`, with `@alpha` when not opaque. A type line is `size / line-height / weight / letter-spacing`. Beside them are the page's root font size, body font and colours, and the custom properties declared on its root. The `board-prep/fixtures/nol/collect/` files are this block on its own;
-- `probe` — the page's scroll size, body `min-width`, viewport meta, the fonts it loaded, and `components`: for each role (button, input, heading, tab, nav, table, link) the like-styled groups, each with a count, a style line (height, padding, radius, background, text colour, border, type), an example and a width. Spacing is read from these padding values.
+**기록.** 화면 하나, 폭 하나마다 파일 하나이고, 꼴은 `board-prep/fixtures/kbstar/collect/` 의 기준 입력과 같다(수집 스크립트의 단위 테스트가 그 파일과 맞댄다).
 
-## Listing the files
+- 요청과 결과: `name`, `requested_url`, `viewport`, `scheme`(늘 `light`), `ok`, `status`, `final_url`.
+- `collected` — 센 줄. 센 칸: `color`, `bg`, `border`, `type`, `font`, `radius`, `shadow`, `trans`. 칸마다 `횟수<탭>값<탭>[예시 요소]` 줄의 목록이고 많이 나온 것이 먼저다. 색은 `#RRGGBB` 이고 불투명하지 않으면 `@알파` 가 붙는다. 글자 줄은 `크기 / 줄 높이 / 굵기 / 자간` 이다. 옆에 루트 글자 크기, 본문 글꼴과 색, 루트에 선언된 커스텀 프로퍼티가 있다. `board-prep/fixtures/nol/collect/` 의 파일은 이 칸만 떼어 둔 것이다.
+- `probe` — 스크롤 크기, 본문 `min-width`, 뷰포트 메타, 불러온 글꼴, 그리고 `components`. 컴포넌트는 역할(button, input, heading, tab, nav, table, link)마다 모양이 같은 것끼리 묶고, 묶음마다 수, 모양 줄(높이, 안쪽 여백, 반경, 바탕, 글자색, 테두리, 글자), 예시, 폭을 적는다. 간격은 이 안쪽 여백에서 읽는다.
 
-After the collection and the crawl have both finished:
+## 파일 목록 세기
+
+수집과 크롤이 둘 다 끝난 뒤:
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/cache/design-md/{slug}"
 ```
 
-It writes `board-prep/inventory.json`.
+`board-prep/inventory.json` 을 쓴다.

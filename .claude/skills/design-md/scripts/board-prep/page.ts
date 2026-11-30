@@ -1,5 +1,4 @@
-// Board prep, screen collection (#790): the browser half. Two parts, kept
-// apart on purpose:
+// Board prep, screen collection (#790): the browser half, split on purpose:
 //
 // - `measurePage(page)` reads one already-open page's computed styles and
 //   returns raw samples (`RawPage`). It does not navigate, so anything that can
