@@ -13,9 +13,11 @@ The HTML file exists and conforms:
   `[data-theme="dark"]` scope with nothing after it** — the sheets are read by position, so a
   sheet written after the dark one stands in for it and the file is refused. Two is the floor,
   not the ceiling: a light scope plus the trailing dark scope. Every shipped preview carries
-  two or three. Beyond tokens.css the only external stylesheet is the `font-display-src`
-  webfont `<link>` Item 3 requires when the design.md names a display face; anything else is
-  a foreign stylesheet.
+  two or three. Beyond tokens.css, external stylesheets are for fonts only — as many as the
+  page's faces need (`<link>` or `@import`), next to `@font-face` rules with an external
+  `src` and font preloads, whether or not the design.md records the address. A stylesheet
+  that exists for anything else (a CSS framework, a reset, an icon kit, a site's page
+  styles) is a foreign stylesheet.
 - No external JS frameworks (no React, no jQuery — these are static HTML pages).
 - Transfer size within budget. The gate measures **brotli** bytes, not raw — Vercel serves these files with `content-encoding: br`, so raw size was never the transfer cost. Repetitive markup compresses to nearly nothing; inline binary payloads (base64 `data:` images, embedded fonts) do not compress and cost their full size. The hard caps are **40 KiB brotli** and, as a safety net against generated markup that has run away, **256 KiB raw**. A separate **24 KiB brotli budget is advisory** — the gate emits a `warn` for it, and a warn never costs this item's 2 points; only a block does. The unit is the file a browser downloads — one `preview.html` carrying both themes, not either theme on its own. Without a machine report you cannot compute brotli, so judge the payload instead: measured across the catalog on the merged layout, previews ran 6–21 KiB brotli from 38–160 KiB of source (11–17%). A file that inlines no `data:` asset and stays under roughly 200 KiB of source is inside both hard caps.
 - Every entry carries a logo, so `preview.html` must contain a `<img src="{expected_logo_src_path}">` rendered in a visible brand/hero position. The required form is **site-relative** (e.g. `/logos/toss.png`) — NOT the absolute URL (`https://getdesign.kr/logos/toss.png`) that design.md frontmatter stores. Preview HTML lives inside the catalog site's iframe, so site-relative is correct; the absolute URL exists only in frontmatter so that copied design.md files stay meaningful outside the site.
@@ -23,7 +25,7 @@ The HTML file exists and conforms:
 
 **Pass**: 2 pts if all checks pass. 0 pts if any structural element missing or wrong path. No partial credit.
 
-**Failure modes**: writing `tokens.css` as a relative path; creating a per-slug `_runtime/` folder (the runtime is shared); adding `<script src="https://cdn.../react.js">`; inlining the hero image as a base64 `data:` URI, or embedding a webfont as `@font-face { src: url(data:font/woff2;base64,…) }` instead of `<link>`-ing it — base64 is the one payload in these files that brotli cannot recover, and it is what the size cap exists to catch; frontmatter says `logo: https://getdesign.kr/logos/toss.png` but `preview.html` omits the `<img src="/logos/toss.png">` site-relative form (or worse, embeds the absolute URL itself in `<img src>`); the disclosure strip is absent, reworded, moved below the hero, or reduced to one of its two sentences.
+**Failure modes**: writing `tokens.css` as a relative path; creating a per-slug `_runtime/` folder (the runtime is shared); adding `<script src="https://cdn.../react.js">`; inlining the hero image as a base64 `data:` URI, or embedding a webfont as `@font-face { src: url(data:font/woff2;base64,…) }` instead of loading it from its address — base64 is the one payload in these files that brotli cannot recover, and it is what the size cap exists to catch; frontmatter says `logo: https://getdesign.kr/logos/toss.png` but `preview.html` omits the `<img src="/logos/toss.png">` site-relative form (or worse, embeds the absolute URL itself in `<img src>`); the disclosure strip is absent, reworded, moved below the hero, or reduced to one of its two sentences.
 
 ## Item 2 — Color fidelity (2 pts)
 
@@ -40,18 +42,18 @@ The preview is a **component demo**, not a swatch catalog — the standalone col
 
 ## Item 3 — Typography hierarchy (2 pts)
 
-No standalone type-scale showcase — the documented scale lives in the token cards. Typography is checked in **application**: the component demo renders text across the documented hierarchy (display/heading, body, caption at minimum) at the documented sizes/weights. Pretendard Variable is applied to body text (inherited from tokens.css `body` rule). Tabular-nums (`font-feature-settings: "tnum"`) used wherever the design.md specifies.
+No standalone type-scale showcase — the documented scale lives in the token cards. Typography is checked in **application**: the component demo renders text across the documented hierarchy (display/heading, body, caption at minimum) at the documented sizes/weights. Body text and any face the design.md assigns to particular spots follow what the brand uses, as the design.md's stacks give it — a stack that leads with a brand face or with device fonts is correct as written. When the design.md names no other face, body text in Pretendard Variable (inherited from the tokens.css `body` rule) is correct. Tabular-nums (`font-feature-settings: "tnum"`) used wherever the design.md specifies.
 
-**Display face check**: if the design.md `## Typography` defines a `font-display` distinct from the body face (first family is not Pretendard) together with a `font-display-src`, the preview must (a) load that webfont via a `<link>` in the `<head>` and (b) apply it to the hero headline (`.hero h1`, via `var(--*-font-display)` or the stack). A documented brand display face that renders in Pretendard because the webfont link or stack was omitted is a fidelity miss. When the design.md has only one sans face, this check is N/A (Pretendard from tokens.css is correct).
+**Brand face check**: for every face the design.md names beyond Pretendard Variable, the preview must (a) declare its stack in the documented order and apply it where the design.md puts it — the body stack on `body`, a `font-display` stack on the hero headline (`.hero h1`, via `var(--*-font-display)` or the stack) — and (b) load every top-level `font-*-src` address the design.md records, from the `<head>`. A documented brand face that renders in Pretendard because a load or a stack was omitted is a fidelity miss. A face with no recorded address needs only its stack; a preview that also loads it (a proprietary face from the brand's own server, a substitute) is not a defect.
 
 **Pass criteria**:
-- 2 pts: hierarchy visible across components at documented sizes/weights; body in Pretendard Variable and any documented `font-display-src` brand face loaded + applied to the hero headline; sample uses real Korean text for `lang: ko` previews to verify Korean fallback chain.
+- 2 pts: hierarchy visible across components at documented sizes/weights; body and assigned spots on the design.md's stacks and every recorded `font-*-src` face loaded + applied; sample uses real Korean text for `lang: ko` previews to verify Korean fallback chain.
 - 1 pt: hierarchy present but one tier unused or wrong weight.
-- 0 pts: single flat text size; system font; English-only sample for a Korean-lang doc.
+- 0 pts: single flat text size; text drawn in a font the design.md does not give it (the browser's default, or a system stack the document never names); English-only sample for a Korean-lang doc.
 
 **A machine block on this item forces `earned` to 0.** The deterministic gate now checks the no-standalone-showcase clause above: it counts how many of the design.md's typography token names appear in the preview as **visible text labels**, and blocks when **5 or more** do **and** that is **70% or more** of the design.md's unique typography tokens. Both conditions are required, and the ratio is what separates the two behaviours: naming two or three scales inside a component spec is what this item wants, while enumerating the scale is the violation. When the machine report carries that block, Item 3 is **0**, adopted wholesale exactly as Item 1 adopts a machine block, and mirrored into `issues` as a `severity: block`.
 
-**Failure modes**: rebuilding a typography-scale showcase section (that belongs in the token cards); using `font-family: -apple-system` somewhere that overrides Pretendard; a design.md `font-display` brand face (e.g. Wanted Sans) that never loads — no `<head>` webfont `<link>`, hero headline left rendering in Pretendard; loading the display webfont via `@import` instead of `<link>` (functional, but `<link>` is required for parallel load — emit a `warn`).
+**Failure modes**: rebuilding a typography-scale showcase section (that belongs in the token cards); a `font-family` the design.md never gives overriding its stack somewhere, or Pretendard put in front of the brand's families; a recorded brand face (e.g. Wanted Sans) that never loads — no `<head>` load for its address, the hero headline left rendering in Pretendard; loading a webfont stylesheet via `@import` instead of `<link>` (functional, but `<link>` is required for parallel load — emit a `warn`).
 
 ## Item 4 — Component coverage (2 pts)
 

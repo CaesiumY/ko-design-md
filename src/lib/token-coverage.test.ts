@@ -74,7 +74,7 @@ interface Coverage {
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
    *  the drift gate's role-chain check (#660). Absent means 0. */
   references?: number
-  /** The entry names a display face through a `font-display-src` webfont. */
+  /** The entry records a webfont address under a `font-*-src` key. */
   webfont?: true
 }
 
@@ -262,9 +262,10 @@ describe("token gate coverage", () => {
   })
 
   it("keeps every webfont source reachable to the preview validator", () => {
-    // `findFontDisplaySrc` is how a brand's own display face reaches the
-    // preview `<head>`. When it stops matching, the preview silently falls back
-    // to Pretendard and nothing fails — the gap that shipped on `wanted`.
+    // `findFontDisplaySrc` is how the validator learns which webfont address
+    // the preview `<head>` has to carry. When it stops matching, a preview that
+    // never loads the face falls back silently and nothing fails — the gap that
+    // shipped on `wanted`.
     //
     // This calls the real function rather than re-testing its regex against the
     // raw file. An earlier version of this assertion did the latter, and would
@@ -285,7 +286,7 @@ describe("token gate coverage", () => {
       .sort()
     expect(
       resolved,
-      `entries whose font-display-src the validator resolves differ from the rows marked \`webfont: true\` — if the function stopped matching, the preview silently falls back to Pretendard; if an entry gained a display face, mark its row.`
+      `entries whose font-*-src address the validator resolves differ from the rows marked \`webfont: true\` — if the function stopped matching, a preview that never loads the face falls back silently; if an entry gained a webfont address, mark its row.`
     ).toEqual(recorded)
   })
 })

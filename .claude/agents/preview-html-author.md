@@ -210,22 +210,24 @@ other eleven design notes. remember shipped 61% of its rendered text as explanat
 
 ## Typography & display face
 
-The preview runtime (`tokens.css`) bundles **Pretendard Variable** and applies it to `body`, so most brands need no font work. But when the design.md `## Typography` defines a **display face distinct from the body face** — a `font-display` stack whose first family is NOT Pretendard (e.g. `"Wanted Sans Variable"`) — you MUST surface it, or the hero silently renders in Pretendard (the gap that shipped on `wanted`):
+The preview shows the faces the brand uses, body text included. The runtime (`tokens.css`) bundles **Pretendard Variable** and applies it to `body`, which is right only when the design.md names no other face. When its `fonts:` stacks or `## Typography` name something else — a body face, a display face, a code face, or a face for particular spots such as prices or buttons — you MUST surface it, or that text silently renders in Pretendard (the gap that shipped on `wanted`):
 
-1. **Load its webfont.** Read the `font-display-src` URL from the `## Typography` yaml and add it to `preview.html`'s `<head>`, right after the tokens.css link — a **brand-specific** load that goes in the brand's own HTML, NEVER in the shared `/preview/_runtime/tokens.css` (that would leak the face onto every other catalog entry):
+1. **Load every address the design.md gives.** Each top-level frontmatter `font-*-src` key (`font-display-src`, `font-sans-src`, `font-mono-src`) is a face this preview loads. Load all of them — the deterministic gate checks only the first. They go in `preview.html`'s `<head>`, right after the tokens.css link — a **brand-specific** load that goes in the brand's own HTML, NEVER in the shared `/preview/_runtime/tokens.css` (that would leak the face onto every other catalog entry):
    ```html
    <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+   <link rel="stylesheet" href="{font-sans-src}">
    <link rel="stylesheet" href="{font-display-src}">
    ```
-   Use a `<link>`, NOT `@import` — `<link>` loads in parallel with the other `<head>` resources, whereas `@import` serializes the CSS fetch. If the design.md names a display face but carries NO `font-display-src`, still declare the stack (steps 2–3); it will fall back to Pretendard until the URL is added.
-2. **Declare both stacks as `:root` variables**, alongside the rest of your token set:
+   Use a `<link>`, NOT `@import` — `<link>` loads in parallel with the other `<head>` resources, whereas `@import` serializes the CSS fetch. Copy each address into `href` character for character (a `&` stays `&`): the gate compares the string. When an address is a font file rather than CSS, preload it (`<link rel="preload" as="font" href="{address}" crossorigin>`) and declare an `@font-face` named after the first family of that stack. As many font stylesheets, `@font-face` rules and font preloads as the faces need are fine; an external stylesheet that exists for anything but fonts is not. Write `@font-face` rules and font overrides in the first (page) `<style>`, never in the dark sheet, give each face `font-display: swap`, and keep the fallback families behind it. Never inline a font as base64 and never save a font file into the repository. Never guess or compose an address. A preview may also load a face the design.md records no address for (a proprietary face from the brand's own server, a substitute): add such a load only when your instructions give you its address, and when you revise this slug's existing preview, keep the font loads it already carries.
+2. **Declare the stacks as `:root` variables**, alongside the rest of your token set, each exactly in the design.md's order — do not put Pretendard in front of the brand's families, and do not drop device families a stack starts with:
    ```css
-   --{prefix}-font-sans: {font-sans stack from design.md};
-   --{prefix}-font-display: {font-display stack from design.md};
+   --{prefix}-font-sans: {body stack from design.md};
+   --{prefix}-font-display: {display stack from design.md};
+   --{prefix}-font-mono: {code stack from design.md};
    ```
-3. **Apply by role.** `body` → `var(--{prefix}-font-sans)`; the hero's large headline (`.hero h1`) and any display-scale subtitle → `var(--{prefix}-font-display)`. Section headings, body copy, captions, cards, and component labels stay on the sans face — `font-display` is for hero/marketing-scale surfaces only, matching the design.md's own "Display 표면" scoping.
+3. **Apply by role.** `body` → the body stack; the hero's large headline (`.hero h1`) and any display-scale subtitle → the display stack; code → the code stack; a face the design.md assigns to particular spots → those spots only. Everything else (section headings, captions, cards, component labels) stays on the body stack unless the design.md assigns it another face. Give buttons and form controls `font-family: inherit` or their spot's stack, so they do not drop to the browser's default font.
 
-When the design.md gives a single sans face with no distinct `font-display`, skip this entirely — `tokens.css` Pretendard already covers it.
+A face with no address — a device font, or a proprietary face the design.md records no address for — still keeps its place in the stack: it draws where the device has it, and the next family draws elsewhere. When the design.md names no face but Pretendard Variable, skip this section — `tokens.css` already covers it.
 
 ## Responsive & mobile-overflow guard
 
@@ -265,7 +267,7 @@ A preview with CSS motion — `@keyframes`, or any `animation` or `transition` d
 
 ## How to work
 
-1. `Read` `design_md_path` first — extract the full token list (including the `## Typography` `font-sans`/`font-display` stacks and any `font-display-src` URL — see Typography & display face), component names, and brand mood.
+1. `Read` `design_md_path` first — extract the full token list (including the `fonts:` stacks, any face `## Typography` assigns to particular spots, and every `font-*-src` address — see Typography & display face), component names, and brand mood.
 2. `Read` `runtime_tokens_path` — note which CSS variables (`--background`, `--foreground`, `--primary`, etc.) are predefined. Override these in your `<style>` block to brand values; reference them via `var(--name)` in component styles.
 3. `Read` one `demo_html_paths` entry to understand the structural patterns ko-design-md uses (sections separated by `.hairline`, `.text-meta-caps` for metadata labels, `.hangul-idx` for accent numbers).
 4. Cross-check `logo_src_path` against the `design_md_path` frontmatter `logo:` — stripping the `https://getdesign.kr` origin from it must give the same path (e.g. `/logos/toss.png`). Never embed the absolute URL as a preview `<img src>` — that would make dev/staging fetch the production domain.
@@ -284,12 +286,12 @@ A preview with CSS motion — `@keyframes`, or any `animation` or `transition` d
 ## Halt conditions
 
 - `preview.html` exists in `cache_dir`.
-- The file is self-contained (no external CSS beyond tokens.css; no external JS beyond iframe.js; no React/jQuery/etc.).
-- No inline binary payload: no base64 `data:` URI for an image, no `@font-face` carrying an embedded font, no inlined icon-font blob. Link them instead (`/logos/…` for the mark, the `font-display-src` URL for the display face). This — not markup volume — is what the Stage 9a2 size gate measures: it weighs **brotli** bytes, and repeated markup compresses to nearly nothing while base64 compresses by essentially zero. You cannot compute brotli while writing HTML, so do not aim at a byte number; ship no undecompressible payload and the gate is satisfied. It weighs the whole `preview.html` you write, both themes' stylesheets together — there is no per-theme budget. Two raw numbers exist only as backstops, never as budgets to fill: source past roughly **200 KiB** means something got inlined, and past **256 KiB** the gate blocks outright.
+- The file is self-contained (no external CSS beyond tokens.css and font loads — stylesheets, `@font-face` sources and preloads that exist for fonts; no external JS beyond iframe.js; no React/jQuery/etc.).
+- No inline binary payload: no base64 `data:` URI for an image, no `@font-face` carrying an embedded font, no inlined icon-font blob. Link them instead (`/logos/…` for the mark, the font's address for a face). This — not markup volume — is what the Stage 9a2 size gate measures: it weighs **brotli** bytes, and repeated markup compresses to nearly nothing while base64 compresses by essentially zero. You cannot compute brotli while writing HTML, so do not aim at a byte number; ship no undecompressible payload and the gate is satisfied. It weighs the whole `preview.html` you write, both themes' stylesheets together — there is no per-theme budget. Two raw numbers exist only as backstops, never as budgets to fill: source past roughly **200 KiB** means something got inlined, and past **256 KiB** the gate blocks outright.
 - `<html data-theme="light">` — the file's own state is light, and the dark tokens live in a `[data-theme="dark"]` scope rather than a second file.
 - `<html lang>` matches doc lang.
 - No design-explanation caption. Beyond the demo's own text (hero lockup, slogan and CTA, headings, the copy inside components and mocks), every piece of text on the screen is one of the closed list — `catalog-disclaimer`, `catalog-dummy`, `catalog-attribution`, component and state labels with spec and value labels, interaction hints, image placeholders — and an assumption shows as a short label such as `(가정)`, not a sentence (see "Write no design-explanation caption").
-- If the design.md `## Typography` defines a `font-display-src`, the file loads it via a `<link>` in `<head>` and apply `var(--{prefix}-font-display)` to the hero headline (`.hero h1`); `body` stays on the sans face. (See Typography & display face.)
+- Every `font-*-src` address in the design.md is loaded from `<head>`, and each face is applied where the design.md puts it: `body` on the body stack, the hero headline (`.hero h1`) on the display stack when there is one. (See Typography & display face.)
 - All sub-files referenced (tokens.css, iframe.js) use absolute paths starting with `/preview/`, NOT relative paths.
 - `preview.html` contains the exact `logo_src_path` (`/logos/...`) site-relative string (NOT the absolute URL form) and render it in a visible brand/hero position.
 - The file carries the catalog disclosure strip verbatim, as the **first child of `<body>`** — including both sentences (`제휴·후원 관계가 없습니다` and `더미 데이터`). A strip below the hero, or with one sentence dropped, does not count.

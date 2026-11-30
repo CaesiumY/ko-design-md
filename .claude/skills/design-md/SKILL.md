@@ -709,7 +709,7 @@ Print a summary message containing:
 - **User aborts at checkpoint** — leave cache intact, print resume path. Do not delete partial work.
 - **`pnpm build:og` fails** — Stage 11's error path. Do not auto-rollback the placed .md.
 - **Subagent missing expected output file** — retry once. Second failure aborts with diagnostic.
-- **Pretendard CDN dependency** — tokens.css imports Pretendard from jsDelivr. Online-only assumption; flag in the final report.
+- **External font dependencies** — tokens.css imports Pretendard from jsDelivr, and the placed preview may load further faces from other hosts (a `font-*-src` CDN, a brand's own server). Online-only assumption; flag it in the final report and name every external font host the preview loads.
 - **Preview HTML / logo cache policy** — `/preview/*` and `/logos/*` are served with `Cache-Control: no-cache` by `previewCacheHeadersPlugin` in `vite.config.ts` (both `vite dev` and `vite preview`). This prevents browsers heuristic-caching iframe HTML and logo files after entry edits — the cache trap that previously required users to hard-refresh after every preview/logo change. Per-entry HTML does NOT need its own `<meta http-equiv="Cache-Control">` (unreliable across browsers anyway); the server-level header is the source of truth. Production cache headers are handled by the host (Vercel defaults).
 
 ## What this skill must NOT do

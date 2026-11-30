@@ -105,9 +105,12 @@ components:
 ## Typography
 
 {{서체 선택의 근거와 역할 배분. 값은 frontmatter `typography:` 에.
-  Pretendard 밖의 자체 서체를 쓰면 스택은 frontmatter `fonts:` 맵에,
-  로드 가능한 CSS 진입점 URL 은 **최상위** `font-display-src:` 키에 적는다
-  — 없으면 프리뷰가 조용히 Pretendard 로 폴백한다.}}
+  본문, 제목, 코드, 지정 자리의 서체는 브랜드가 쓰는 것을 적는다. Pretendard 는 자료에 한글 서체의
+  근거가 없을 때의 기본이다. Pretendard 밖의 서체 스택은 frontmatter `fonts:` 맵에 적는다.
+  불러오는 주소는 공개 라이선스를 확인한 브랜드 서체만 **최상위** `font-display-src:`,
+  `font-sans-src:`, `font-mono-src:` 키에 적고(가능하면 버전이나 커밋 고정), 브랜드 전용 서체와 대체
+  글꼴의 주소는 적지 않는다(stitch-format.md "Webfont source URLs"). 공개 서체인데 주소가 없으면
+  프리뷰에서 그 서체가 없는 기기는 다음 순위 글꼴로 보인다.}}
 
 ## Spacing
 

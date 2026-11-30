@@ -501,6 +501,15 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
   })
 
+  it("accepts the code face's webfont source key", () => {
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nfont-mono-src: https://cdn.example.com/code-face.css"
+    )
+    expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
+    expect(rulesOf(raw, OPTS, "block")).toEqual([])
+  })
+
   it("blocks an empty design_system_name", () => {
     // The site would show no name while YAML consumers get an empty string
     // or null.
