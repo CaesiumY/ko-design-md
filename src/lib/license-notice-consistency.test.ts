@@ -464,6 +464,60 @@ describe("external fonts a preview loads", () => {
     expect(() => externalFontUrls(html, "html")).toThrow(/Remove the <base>/)
   })
 
+  // The page is parsed as a browser with scripts on reads it, where the inside
+  // of an HTML <noscript> is text. With scripts off it is markup, which may end
+  // somewhere else, so the text cannot tell what loads.
+  it.each([
+    `<head><noscript><link rel="stylesheet" href="https://a.example/a.css"></noscript></head>`,
+    `<body><noscript><style>@import url("https://a.example/a.css");</style></noscript>`,
+    `<template><noscript><LINK REL="preload" HREF="https://a.example/a.woff2"></noscript></template>`,
+    `<noscript><base href="https://a.example/"></noscript>`,
+    // The first "</noscript>" is inside a quoted value, or a <textarea>, only
+    // for the browser with scripts off, which then reaches the <link>.
+    `<body><noscript><p title="</noscript><!--"></p><link rel="stylesheet" href="https://a.example/a.css"></noscript><!---->`,
+    `<body><noscript><textarea></noscript><!--</textarea><link rel="stylesheet" href="https://a.example/a.css">-->`,
+    `<noscript></noscript>`,
+    `<select><noscript></noscript></select>`,
+    `<svg><noscript/></svg>`,
+  ])("stops at a <noscript>, whatever it holds: %s", (html) => {
+    // Inside a <select> the check shared with the contrast gate speaks first.
+    expect(() => externalFontUrls(html, "html")).toThrow(
+      /(Remove|Move) the <noscript>/
+    )
+  })
+
+  // parse5 names `xlink:href` "href" too, in the XLink namespace. Chromium
+  // goes by the plain attribute and requests it.
+  it.each([
+    `<svg><link rel="stylesheet" xlink:href="/local.css" href="https://a.example/a.css"/></svg>`,
+    `<math><link rel="preload" as="style" xlink:href="/local.css" href="https://a.example/a.css"/></math>`,
+    `<svg><link rel="stylesheet" xlink:type="simple" href="https://a.example/a.css"/></svg>`,
+  ])("reads past an XLink attribute of the same name: %s", (html) => {
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
+  })
+
+  // A <frameset> may throw the body away, with a <link> the browser has already
+  // requested, or a <noscript> that loads once scripts are off.
+  it.each([
+    `<!doctype html><p></p><link rel="stylesheet" href="https://a.example/a.css"><frameset></frameset>`,
+    `<!doctype html><p></p><noscript><br><link rel="stylesheet" href="https://a.example/a.css"></noscript><frameset></frameset>`,
+  ])("stops at a <frameset>, which drops what came before: %s", (html) => {
+    expect(() => externalFontUrls(html, "html")).toThrow(
+      /Remove the <frameset>/
+    )
+  })
+
+  it("reads a page that only spells <noscript> as text", () => {
+    const html = `
+      <!-- <noscript> -->
+      <p title="<noscript>">&lt;noscript></p>
+      <script>const tag = "<noscript>"</script>
+      <link rel="stylesheet" href="https://a.example/a.css">
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
+  })
+
   it("reads a page whose <base> names no address", () => {
     const html = `<base target="_blank"><link rel="stylesheet" href="https://a.example/a.css">`
 

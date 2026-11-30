@@ -12,15 +12,17 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 //
 // Read: the href of a <link> that is a stylesheet, preload, modulepreload or
 // prefetch; and the @import and the @font-face url()s of the applied <style>
-// elements and the CSS files. Refused, because what they load cannot be told
-// from the text as written: markup parse5 drops from a <select>, <base href>,
-// and a CSS escape in a name right after "@" or "@import", or in an @font-face
-// block outside its strings and urls. Not read: whatever else makes a browser
-// fetch (a script, another <link> relation or attribute, an <iframe srcdoc>, a
-// file that is neither HTML nor CSS, a response header), and the @import of a
-// <style> that is not applied (inside <math>, or with a `type` that is neither
-// empty nor "text/css" in any case, so one with a parameter too), which
-// Chromium 159 still requests.
+// elements and the CSS files. A page is parsed as a browser with scripts on
+// parses it. Refused, because what they load cannot be told from the page read
+// that way: markup parse5 drops from a <select>, <base href>, a <frameset>
+// element (it can drop the body before it), a <noscript> element (in HTML, text
+// with scripts on and markup with them off), and a CSS escape in a name right
+// after "@" or "@import", or in an @font-face block outside its strings and
+// urls. Not read: whatever else makes a browser fetch (a script, another <link>
+// relation or attribute, an <iframe srcdoc>, a file that is neither HTML nor
+// CSS, a response header), and the @import of a <style> that is not applied
+// (inside <math>, or with a `type` that is neither empty nor "text/css" in any
+// case, so one with a parameter too), which Chromium 159 still requests.
 
 /** Stands for the page a preview is served as, to resolve its addresses against. */
 const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
@@ -57,8 +59,11 @@ const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
 function linkedAddress(
   link: DefaultTreeAdapterTypes.Element
 ): string | undefined {
+  // Not `xlink:href` or `xlink:type`: parse5 names those "href" and "type" too.
   const attr = (name: string) =>
-    link.attrs.find((a) => a.name === name)?.value.trim()
+    link.attrs
+      .find((a) => a.name === name && a.namespace === undefined)
+      ?.value.trim()
   const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
   const type = (attr("type") ?? "").split(";")[0].trim().toLowerCase()
   const sheet =
@@ -151,6 +156,18 @@ function htmlAddresses(page: string): Array<string> {
       if (node.tagName === "base" && node.attrs.some((a) => a.name === "href"))
         throw new UnreadableStylesheetError(
           "<base href> changes where the page's relative addresses point, which this check does not follow. Remove the <base> and write each address in full."
+        )
+      // An accepted <frameset> takes the body out of the tree, so what stood
+      // there is lost to this walk, a <noscript> included.
+      if (node.tagName === "frameset")
+        throw new UnreadableStylesheetError(
+          "<frameset> can throw away the body that came before it, links the browser has already asked for included, so this check cannot tell what the page loads. Remove the <frameset>."
+        )
+      // Whatever it holds: with scripts off it may even end somewhere else.
+      if (node.tagName === "noscript")
+        throw new UnreadableStylesheetError(
+          "In HTML a <noscript> is text to a browser with scripts on and markup to one with scripts off, and the two need not end it at the same place. " +
+            "This check reads the page only the first way, so it cannot tell what a visitor with scripts off loads. Remove the <noscript>."
         )
       if (node.tagName === "link") {
         const address = linkedAddress(node)
