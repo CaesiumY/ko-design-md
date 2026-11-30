@@ -96,7 +96,7 @@ The file must include:
 ## Catalog disclosure strip (required, verbatim, first child of `<body>`)
 
 Copy the `<div class="catalog-disclaimer">` line above **byte for byte**, unindented, as the very first child of `<body>`. Do not reword it, do not
-translate it, do not interpolate the brand name into it, and do not style it —
+translate it, do not interpolate the brand name into it, and do not style it (the one exception is setting its `font-family` back, see Typography & display face) —
 `.catalog-disclaimer` already exists in `/preview/_runtime/tokens.css`, along with
 0-chroma `--catalog-note-*` tokens that keep the strip out of the brand's hue.
 
@@ -225,7 +225,7 @@ The preview shows the faces the brand uses, body text included. The runtime (`to
    --{prefix}-font-display: {display stack from design.md};
    --{prefix}-font-mono: {code stack from design.md};
    ```
-3. **Apply by role.** `body` → the body stack; the hero's large headline (`.hero h1`) and any display-scale subtitle → the display stack, unless the design.md limits that face to particular spots that do not include them; code → the code stack; a face the design.md assigns to particular spots → those spots only. Everything else (section headings, captions, cards, component labels) stays on the body stack unless the design.md assigns it another face. Give buttons and form controls `font-family: inherit` or their spot's stack, so they do not drop to the browser's default font.
+3. **Apply by role.** `body` → the body stack; the hero's large headline (`.hero h1`) and any display-scale subtitle → the display stack, unless the design.md limits that face to particular spots that do not include them; code → the code stack; a face the design.md assigns to particular spots → those spots only. Everything else (section headings, captions, cards, component labels) stays on the body stack unless the design.md assigns it another face. Give buttons and form controls `font-family: inherit` or their spot's stack, so they do not drop to the browser's default font. The catalog's own lines (`catalog-disclaimer`, `catalog-dummy`, `catalog-attribution`) are not brand text: when the body stack changes the face they inherit, a page rule may set their `font-family` back to `"Pretendard Variable", sans-serif`, and that is the only style the disclosure strip takes.
 
 A face with no address — a device font, or a proprietary face the design.md records no address for — still stays in the stack: with nothing loaded in front of it, it draws where the device has it, and the next family draws elsewhere. When the design.md names no face but Pretendard Variable, skip this section — `tokens.css` already covers it.
 
