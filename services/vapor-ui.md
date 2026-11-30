@@ -3,7 +3,7 @@ name: 구름
 design_system_name: Vapor UI
 slug: vapor-ui
 category: developer
-last_updated: "2026-11-16"
+last_updated: "2026-12-01"
 created_at: "2026-05-10"
 lang: ko
 logo: https://getdesign.kr/logos/goorm.png
@@ -509,6 +509,10 @@ elevation:
   box-shadow-md: 0 4px 10px oklch(0 0 0 / .20)
   box-shadow-lg: 0 4px 16px oklch(0 0 0 / .20)
   box-shadow-xl: 0 16px 32px oklch(0 0 0 / .20)
+fonts:
+  font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif'   # 상류 --vapor-typography-fontFamily-sans (@vapor-ui/core 1.3.0 과 1.7.0 이 같은 값)
+  font-mono: '"Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'   # 상류 --vapor-typography-fontFamily-code (@vapor-ui/core 1.7.0), 1.3.0 은 첫 이름을 FiraCode 로 적음
+font-mono-src: https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
 ---
 
 # Vapor UI — design.md
@@ -633,11 +637,9 @@ aliases는 raw 토큰 이름만 참조한다 — 값은 base palette에서 유�
 
 ## Typography
 
-> **스케일 정정(2026-08-17).** 이 절의 lineHeight 사다리와 스타일 표를 발행값으로 교체했다. 종전 판본은 **fontSize 13단은 전부 맞았으나 lineHeight 는 13단 중 4단만 맞았다** — `size-075` 를 `14px / 20px` 로 적었으나 실제는 `14px / 22px` 이고, 어긋남이 큰 쪽으로 갈수록 벌어져 `size-1000` 은 130px 대 **156px** 이었다. 스타일 표는 존재하지 않는 `vp-*` 클래스 이름에 또 다른 값을 얹고 있었고, 산문이 든 무게 `600` 은 토큰에 없다.
->
-> 기준은 `@vapor-ui/core` 1.3.0 배포본의 `dist/styles/themes.css.ts.vanilla.css` 와 `dist/styles/mixins/typography.css.ts.vanilla.css` 이며 [src:4], 문서 사이트가 서빙하는 CSS 청크가 같은 값을 내놓아 두 공식 채널이 서로를 확인해 준다 [src:1]. `## Colors` 를 2026-07-29 에 교체할 때 쓴 것과 같은 기준이다.
+> **글꼴 정정(2026-12-01).** 숫자 자리의 글꼴을 `Inter` 로 적었던 서술을 지웠다. `@vapor-ui/core` 1.3.0 과 1.7.0 의 테마 CSS 에는 `Inter` 라는 이름이 없고, 글꼴 패밀리 토큰은 `sans` 와 `code` 두 가지다 [src:4][src:6]. 문서 사이트의 레이아웃 코드(`apps/website/src/app/layout.tsx`)는 Next.js 의 글꼴 불러오기로 `Inter` 를 불러와 `<html>` 에 걸지만 [src:5], 2026-12-01 에 홈과 시작하기 쪽을 1440 너비에서 재어 보니 `<body>` 는 Pretendard Variable 로 시작하는 목록을 받았고 `Inter` 로 그려진 글자는 없었다 [src:1]. `fonts:` 맵의 `font-sans` 와 `font-mono` 는 1.7.0 의 `--vapor-typography-fontFamily-sans`, `--vapor-typography-fontFamily-code` 값이고 [src:6], 1.3.0 은 code 의 첫 이름을 `FiraCode` 로 붙여 적는다 [src:4]. `font-mono-src` 는 문서 사이트가 불러오는 Google Fonts 의 Fira Code 스타일시트 주소이며 [src:5], Fira Code 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7]. 크기와 줄 높이 사다리의 기준 판은 [src:4] 다.
 
-폰트 패밀리는 세 갈래로 분리된다 [src:5]. **Sans (web)**는 Pretendard로 한글과 라틴이 단일 metric을 공유한다. **Mono / numerics**는 Inter로 spec 내부의 tabular figure(특히 토큰 표의 OKLCH/HEX 정렬)에 사용된다. **Code blocks**는 Fira Code다. CDN 임포트는 jsdelivr의 Pretendard v1.3.9 + Google Fonts의 Inter, Fira Code 조합이다 [src:5].
+폰트 패밀리는 두 갈래다 [src:6]. **Sans (web)**는 Pretendard로 한글과 라틴이 단일 metric을 공유한다. **Code**는 Fira Code다. 문서 사이트는 jsdelivr의 Pretendard v1.3.9와 Google Fonts의 Fira Code를 불러온다 [src:5].
 
 무게 토큰은 4단이다 — `fontWeight-400` · `fontWeight-500` · `fontWeight-700` · `fontWeight-800`. **`600` 단은 존재하지 않는다** [src:4][src:1].
 
@@ -993,3 +995,4 @@ Vapor 시스템은 imagery treatment를 강제하지 않는다. goorm 마케팅 
 4. https://cdn.jsdelivr.net/npm/@vapor-ui/core@1.3.0/ — `@vapor-ui/core` 1.3.0 배포본의 파일 목록(jsDelivr, 버전 고정). 컴포넌트 절의 기준 판이다 — 컴포넌트 치수·무게·radius는 `dist/components/*/*.css.ts.vanilla.css`(35개)와 `dist/styles/mixins/typography.css.ts.vanilla.css`, 크기, 타이포그래피, 그림자 토큰은 `dist/styles/themes.css.ts.vanilla.css` 다. 색의 기준은 [src:6] 이다.
 5. https://github.com/goorm-dev/vapor-ui — GitHub 모노레포(6 패키지 구조: core / hooks / icons / codemod / color-generator / css-generator, README 카피). **루트 URL 하나가 본문 인용의 대부분을 떠받치고 있어**, 개별 주장을 이 링크만으로 확인하기 어렵다. 토큰 값은 [src:4]의 배포 CSS가, 정책·카피 서술은 이 저장소의 README와 docs 소스가 각각 1차 근거다.
 6. https://cdn.jsdelivr.net/npm/@vapor-ui/core@1.7.0/ — `@vapor-ui/core` 1.7.0 배포본의 파일 목록(jsDelivr, 버전 고정). 이 문서 색의 기준 판이다 — 팔레트와 시맨틱 alias 는 `dist/styles/themes.css.ts.vanilla.css`, 컴포넌트가 쓰는 alias 는 `dist/components/*/*.css.ts.vanilla.css`(41개)다. 컴포넌트 치수와 규약의 기준은 [src:4] 다.
+7. https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/OFL.txt — Google Fonts 저장소의 Fira Code 라이선스 파일(SIL Open Font License 1.1).

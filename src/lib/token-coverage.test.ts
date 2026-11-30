@@ -121,7 +121,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   "gs-retail": { annotated: 23, judged: 23, drift: 23 },
   "gs-shop": { annotated: 52, judged: 52, drift: 52, references: 1 },
   kbstar: { annotated: 61, judged: 61, drift: 61 },
-  krds: { annotated: 44, judged: 44, drift: 55, references: 1 },
+  krds: { annotated: 44, judged: 44, drift: 55, references: 1, webfont: true },
   kyobobook: { annotated: 26, judged: 26, drift: 56, references: 1 },
   laftel: { annotated: 32, judged: 32, drift: 32 },
   "lg-electronics": { annotated: 67, judged: 67, drift: 67 },
@@ -137,7 +137,13 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   socar: { annotated: 37, judged: 37, drift: 40, references: 41 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
   toss: { annotated: 30, judged: 30, drift: 52, references: 2 },
-  "vapor-ui": { annotated: 226, judged: 226, drift: 226, references: 153 },
+  "vapor-ui": {
+    annotated: 226,
+    judged: 226,
+    drift: 226,
+    references: 153,
+    webfont: true,
+  },
   wanted: {
     annotated: 29,
     judged: 28,

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vapor UI preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
   :root {
@@ -856,7 +857,7 @@
   }
   .vp-table tbody tr:last-child td { border-bottom: 0; }
   .vp-table td.num {
-    font-family: "Inter", ui-monospace, monospace;
+    font-family: inherit;
     font-feature-settings: "tnum";
     text-align: right;
   }
@@ -1067,7 +1068,7 @@
     gap: 8px;
     font-size: 12px;
     color: var(--vp-fg-hint-100);
-    font-family: "Fira Code", ui-monospace, monospace;
+    font-family: "Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
   .mock-titlebar .dots { display: flex; gap: 6px; flex-shrink: 0; }
   .mock-titlebar .dots span {
@@ -1139,7 +1140,7 @@
     letter-spacing: 0.04em;
   }
   .mock-table td.num {
-    font-family: "Inter", ui-monospace, monospace;
+    font-family: inherit;
     font-feature-settings: "tnum";
     color: var(--vp-fg-secondary-200);
   }
