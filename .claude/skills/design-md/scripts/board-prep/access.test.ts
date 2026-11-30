@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest"
+import { accessNotice } from "./access"
+
+// A page that says automated access is forbidden stops the collection where it
+// stands (#790). The notice is read from the page's text; the email-harvesting
+// refusal nearly every Korean site carries in its footer is about addresses,
+// not about opening the page, and does not stop it.
+
+describe("board-prep access notice", () => {
+  it.each([
+    "본 사이트는 자동화된 수단을 이용한 접근 및 정보 수집을 금지합니다.",
+    "크롤링, 스크래핑 등 자동 수집 행위를 금합니다.",
+    "Automated access to this site is prohibited.",
+    "Scraping or crawling this website is not permitted.",
+  ])("stops on %s", (sentence) => {
+    expect(accessNotice(`머리말\n${sentence}\n꼬리말`)).toBe(sentence)
+  })
+
+  it.each([
+    "이메일주소 무단수집거부",
+    "본 웹사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부합니다.",
+    "We never sell your e-mail address; automated collection of e-mail addresses is prohibited.",
+    "자동이체 신청은 영업점에서만 가능합니다.",
+    "",
+  ])("passes %s", (text) => {
+    expect(accessNotice(text)).toBeNull()
+  })
+})

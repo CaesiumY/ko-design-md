@@ -48,10 +48,40 @@ export async function fetchStatic(
 // would be far too slow for a site where every page needs rendering.
 let browserPromise: Promise<Browser> | null = null
 
-async function launchBrowser(): Promise<Browser> {
+/** The command that installs the browser this file launches. */
+export const BROWSER_INSTALL_COMMAND = "pnpm exec playwright install chromium"
+
+/** Thrown by `launchInstalledBrowser` when Chromium will not start. */
+export class BrowserMissingError extends Error {
+  constructor(cause: unknown) {
+    super(
+      `Chromium is not installed or will not start. Install it with: ${BROWSER_INSTALL_COMMAND}`,
+      { cause }
+    )
+    this.name = "BrowserMissingError"
+  }
+}
+
+/**
+ * Launch the installed Chromium and never install one. Other callers (the
+ * board-prep screen collector, #790) use this so a missing browser stops them
+ * with the install command instead of a silent ~150MB download.
+ */
+export async function launchInstalledBrowser(): Promise<Browser> {
   const { chromium } = await import("playwright")
   try {
     return await chromium.launch()
+  } catch (error) {
+    throw new BrowserMissingError(error)
+  }
+}
+
+// The crawler alone installs on demand: try the installed browser first, and
+// only when that fails run the one-time install.
+async function launchBrowser(): Promise<Browser> {
+  const { chromium } = await import("playwright")
+  try {
+    return await launchInstalledBrowser()
   } catch {
     console.log(
       "[crawl] Chromium not installed — running 'playwright install chromium' (one-time, ~150MB)..."
@@ -63,7 +93,7 @@ async function launchBrowser(): Promise<Browser> {
     )
     if (result.status !== 0) {
       throw new Error(
-        "Chromium install failed — run 'pnpm exec playwright install chromium' manually"
+        `Chromium install failed — run '${BROWSER_INSTALL_COMMAND}' manually`
       )
     }
     return await chromium.launch()

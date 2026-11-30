@@ -58,6 +58,37 @@ export const DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS =
 export const DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS =
   ".claude/skills/design-md/board-prep/fixtures/kbstar/review/changed-keys-r1.json"
 
+// The screen-collection results both brands produced (#790). The collector's
+// unit test tallies samples rebuilt from each file and expects the file's own
+// lines back. The kbstar files are the record shape the collector writes; a
+// nol file is that record's `collected` block on its own.
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-branch-1440.json"
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-branch-375.json"
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-obank-main-1440.json"
+export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/nol/collect/home1440_collect.json"
+export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_375 =
+  ".claude/skills/design-md/board-prep/fixtures/nol/collect/home375_collect.json"
+
+// Board prep's scripts (#790). The collector's CLI test runs the first two
+// with no browser installed; the board-prep contract test holds the skill's
+// `pnpm board-prep:*` commands to the package scripts that run these files.
+export const DESIGN_MD_CHECK_BROWSER_SCRIPT =
+  ".claude/skills/design-md/scripts/check-browser.ts"
+export const DESIGN_MD_COLLECT_SCREENS_SCRIPT =
+  ".claude/skills/design-md/scripts/collect-screens.ts"
+export const DESIGN_MD_LIST_CACHE_FILES_SCRIPT =
+  ".claude/skills/design-md/scripts/list-cache-files.ts"
+// Where the collector's flags are parsed, read for the flags the prose passes.
+export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/plan.ts"
+// The research half of board prep's procedure, which Stage 4b2 points at.
+export const DESIGN_MD_BOARD_PREP_RESEARCH =
+  ".claude/skills/design-md/references/board-prep-research.md"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -126,6 +157,16 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_KB_REVIEW,
   DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
   DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440,
+  DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440,
+  DESIGN_MD_BOARD_PREP_NOL_COLLECT_375,
+  DESIGN_MD_CHECK_BROWSER_SCRIPT,
+  DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
+  DESIGN_MD_BOARD_PREP_RESEARCH,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
