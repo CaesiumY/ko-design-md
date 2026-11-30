@@ -18,9 +18,9 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // block outside its strings and urls. Not read: whatever else makes a browser
 // fetch (a script, another <link> relation or attribute, an <iframe srcdoc>, a
 // file that is neither HTML nor CSS, a response header), and the @import of a
-// <style> that is not applied (inside <math>, or with a `type` other than empty
-// or exactly "text/css", parameters included), which Chromium 159 still
-// requests.
+// <style> that is not applied (inside <math>, or with a `type` that is neither
+// empty nor "text/css" in any case, so one with a parameter too), which
+// Chromium 159 still requests.
 
 /** Stands for the page a preview is served as, to resolve its addresses against. */
 const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
@@ -50,10 +50,9 @@ const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
  * (preload, modulepreload, prefetch). `as` and `type` are not read for those:
  * Chromium fetches a prefetch whatever they say and a preload under several `as`
  * values, so this errs toward counting. `preconnect` opens a connection and
- * names no file. A
- * stylesheet whose `type` names something other than CSS (parameters aside) is
- * never requested. One inside <svg> or <math> is requested although it is not
- * applied (measured in Chromium), so it counts too.
+ * names no file. A stylesheet whose `type` names something other than CSS
+ * (parameters aside) is never requested. One inside <svg> or <math> is requested
+ * although it is not applied (measured in Chromium), so it counts too.
  */
 function linkedAddress(
   link: DefaultTreeAdapterTypes.Element
