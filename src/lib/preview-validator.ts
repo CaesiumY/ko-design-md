@@ -1989,8 +1989,8 @@ function hasAttrValue(
 
 /** Exported so a coverage test can assert on what this actually resolves.
  *  Asserting on a regex over the raw file instead would keep passing after this
- *  function stopped matching — the preview would silently fall back to
- *  Pretendard with every gate green. */
+ *  function stopped matching — the preview would silently fall back to the next
+ *  family in its stack with every gate green. */
 export function findFontDisplaySrc(raw: string): string | null {
   // The webfont URL is a top-level frontmatter key — the spec's schema has no
   // field for it, and the catalog needs it where this validator can reach it.
@@ -2665,7 +2665,7 @@ export function validatePreviewPair(
           warn(
             "font-display-link-missing",
             name,
-            `${name} does not <link> the design.md font-display-src (${fontDisplaySrc}) — the hero display face will silently fall back to Pretendard.`
+            `${name} does not <link> the design.md's first font-*-src address (${fontDisplaySrc}) — the face that loads from it will silently fall back to the next family in its stack.`
           )
         )
       }

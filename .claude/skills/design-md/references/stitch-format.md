@@ -13,7 +13,7 @@ Before the first section, directly under the H1, a new entry carries its **tagli
 
 1. **Brand & Style** — design philosophy, target audience, emotional tone. Prose, body lang.
 2. **Colors** — palette with semantic roles. Values are declared as OKLCH in the frontmatter `colors:` map (see the token rules below); the section carries the prose, plus a table only where it adds what the map cannot (usage matrix, light/dark pairing).
-3. **Typography** — font families (Pretendard Variable for Korean coverage), scale, weights, line heights.
+3. **Typography** — the font families the brand uses (Pretendard Variable for Korean coverage when the sources name no Korean face), scale, weights, line heights. Which faces get a load address is set by "Webfont source URLs" below.
 4. **Spacing** — base unit + scale.
 5. **Rounded** — radius tokens.
 6. **Elevation & Depth** — shadow system, depth language.
@@ -242,7 +242,7 @@ a formatting slip here fails CI rather than silently changing a card.
 
 ### Webfont source URLs (`font-*-src`)
 
-When `## Typography` names a face that the preview runtime's bundled Pretendard does NOT cover — almost always a `font-display` set to the brand's own display typeface (e.g. Wanted Sans, Toss Product Sans) — record that webfont's loadable CSS entry-point URL on a **top-level frontmatter key** `font-display-src` (or `font-sans-src`). The stack itself goes in the `fonts:` map; the `-src` key sits beside it at column 0, which is where `findFontDisplaySrc` looks:
+The `fonts:` map names the families the brand uses, in the brand's order, a proprietary one under its own name. A load address is narrower: when `## Typography` names a face that the preview runtime's bundled Pretendard does NOT cover, **and it is a brand face whose open license a source confirms** (Wanted Sans, for example), record its loadable address on a **top-level frontmatter key** named after the stack it loads: `font-display-src` for `font-display`, `font-sans-src` for the body stack `font-sans`, `font-mono-src` for the code stack `font-mono`. The stack itself goes in the `fonts:` map; the `-src` key sits beside it at column 0, which is where `findFontDisplaySrc` looks:
 
 ```yaml
 fonts:
@@ -253,11 +253,12 @@ font-display-src: https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/
 The stack is quoted because it begins with a quote character — see "Every
 reader reads the frontmatter as YAML does" above.
 
-This URL is the single source of truth the **preview-html-author** loads into the preview `<head>`. Without it a brand-specific display face has no webfont to load and silently falls back to Pretendard in the preview (the gap that shipped on the wanted entry). Rules:
+These keys are where the **preview-html-author** gets the addresses it loads into the preview. Without one, a face the runtime does not bundle is drawn only where the visitor's device already has it and falls to the next family elsewhere (the gap that shipped on the wanted entry). Rules:
 
-- Point at a **loadable CSS entry point** (`@import`/`<link>`-able), not a demo or marketing page. Prefer a foundry's **dynamic-subset / split** build where one exists (lighter for Korean pages) and a **pinned version** over `@latest` — refresh the pin alongside the catalog entry when the typeface library publishes an update.
-- **Pretendard needs no `-src`** — the preview runtime already imports it. Only faces outside that baseline need a source.
-- `font-*-src` is a **top-level key, outside every token map**, and the token-card extractor reads only the token maps — that is why it never appears as a bogus type card. Keep it top-level: written inside `typography:` it is not the key the preview validator's `font-display-src` check reads, so the source goes missing and the webfont `<link>` check never runs.
+- **Only an openly licensed brand face gets an address.** Confirmed means a cited source states terms that let anyone load and use the face (the SIL Open Font License, for example). Record no address for a proprietary face (restricted terms, or none you could find) and none for a substitute standing in for another face; do not write a substitute into a stack as if the brand used it (a fallback the brand's own stack lists is the brand's choice and stays). A preview may still load such a face: that load lives in the preview file, not in this document.
+- Point at a **loadable address** — a CSS entry point (`<link>`-able), or the font file itself when there is no CSS — not a demo or marketing page. Prefer a foundry's **dynamic-subset / split** build where one exists (lighter for Korean pages), and **pin a version or commit** when the host allows it, rather than `@latest` or a moving branch — refresh the pin alongside the catalog entry when the typeface library publishes an update.
+- **Pretendard Variable needs no `-src`** — the preview runtime already imports it. Faces outside that baseline, other Pretendard builds included (Pretendard GOV, for example), need their own source.
+- `font-*-src` is a **top-level key, outside every token map**, and the token-card extractor reads only the token maps — that is why it never appears as a bogus type card. Keep it top-level: written inside `typography:` it is not a key the preview validator's `font-*-src` check reads, so the source goes missing and the webfont `<link>` check never runs.
 
 ## Body language
 

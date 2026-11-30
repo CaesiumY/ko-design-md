@@ -465,11 +465,13 @@ export const CONSUMED_KEYS: ReadonlyArray<keyof ServiceFrontmatter> = [
 const FILE_ONLY_KEYS: ReadonlyArray<string> = [
   ...FRONTMATTER_MAP_KEYS,
   "preview_css_vars",
-  // Both spellings the skill docs name. `font-sans-src` has no catalog entry yet,
-  // but leaving it out would warn on the first one that needs it — the allowlist
-  // and the authoring docs have to agree or the warning is just noise.
+  // Where a face loads from: the keys the skill docs name, one per `fonts:` stack
+  // a source may be recorded for. The allowlist and the authoring docs have to
+  // agree, or the first entry that uses a documented key gets a warning that is
+  // just noise.
   "font-display-src",
   "font-sans-src",
+  "font-mono-src",
 ]
 
 export const KNOWN_FRONTMATTER_KEYS: ReadonlyArray<string> = [
