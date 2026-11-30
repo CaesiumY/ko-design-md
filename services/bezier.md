@@ -1593,7 +1593,7 @@ rounded:
   radius-44: 44px
   radius-42-p: 42%   # 원형 / 스쿼클 · 명세 Dimension 밖(%)이라 공식 린터 에러, 값은 유지
 fonts:
-  font-sans: "'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Roboto', system-ui, sans-serif"   # 상류 --font-family-sans-kr 순서
+  font-sans: "'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Roboto', system-ui, sans-serif"   # 상류 --font-family-sans-kr 순서, 상류가 따옴표로 감싼 -apple-system, BlinkMacSystemFont, system-ui, sans-serif 는 따옴표를 뺌
 font-sans-src: https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
 ---
 
@@ -2650,9 +2650,9 @@ Bezier는 글로벌 원시값 → 시맨틱(라이트/다크) → 컴포넌트 3
 
 ## Typography
 
-> **글꼴 주소 추가(2026-11-30).** `fonts:` 맵의 `font-sans` 는 `--font-family-sans-kr` 의 순서다 [src:3]. `font-sans-src` 는 그 목록의 Inter 와 Noto Sans KR 를 Google Fonts 에서 불러오는 주소다(버전 고정 없음). 두 서체의 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7][src:8]. 같은 패키지의 alpha tier 는 `--alpha-font-family-sans` 를 `'Pretendard', 'NotoSansJP', 'system-ui', 'sans-serif'` 로 따로 발행한다 [src:3].
+> **글꼴 주소 추가(2026-11-30).** `fonts:` 맵의 `font-sans` 는 `--font-family-sans-kr` 의 순서다 [src:3]. 상류는 `-apple-system`, `BlinkMacSystemFont`, `system-ui`, `sans-serif` 까지 따옴표로 감싸 적었는데 [src:3], `font-sans` 는 그 따옴표를 뺐다. 그중 `sans-serif` 는 따옴표를 치면 일반 글꼴 키워드가 아니라 그 이름의 글꼴로 읽힌다. `font-sans-src` 는 `font-sans` 목록의 Inter 와 Noto Sans KR 를 Google Fonts 에서 불러오는 주소다(버전 고정 없음). 두 서체의 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7][src:8]. 같은 패키지의 alpha tier 는 `--alpha-font-family-sans` 를 `'Pretendard', 'NotoSansJP', 'system-ui', 'sans-serif'` 로 따로 발행한다 [src:3].
 
-폰트 패밀리는 한국어 우선 스택이다 — `--font-family-sans-kr`이 `'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', -apple-system, …` 순으로, 라틴은 **Inter**·국문은 **Noto Sans KR**가 본문 서체다 [src:3]. 일본어용 `--font-family-sans-jp`(Noto Sans JP 우선)와 모노 `--font-family-mono`(ui-monospace, Cascadia Code, Source Code Pro, Menlo, Consolas …)도 토큰화돼, 채널톡이 한·일 시장을 함께 겨냥하는 제품임이 토큰에 반영돼 있다 [src:3].
+폰트 패밀리는 한국어 우선 스택이다 — `--font-family-sans-kr`이 `'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', '-apple-system', …` 순으로, 라틴은 **Inter**·국문은 **Noto Sans KR**가 본문 서체다 [src:3]. 일본어용 `--font-family-sans-jp`(Noto Sans JP 우선)와 모노 `--font-family-mono`(ui-monospace, Cascadia Code, Source Code Pro, Menlo, Consolas …)도 토큰화돼, 채널톡이 한·일 시장을 함께 겨냥하는 제품임이 토큰에 반영돼 있다 [src:3].
 
 굵기는 단 2단계다 — `--font-weight-400`(regular)와 `--font-weight-700`(bold). 중간 굵기 없이 regular/bold 이원화이며, `--typography-text-weight-bold`를 토글버튼 등이 사용한다 [src:3][src:2].
 

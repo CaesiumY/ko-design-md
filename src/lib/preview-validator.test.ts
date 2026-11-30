@@ -999,7 +999,7 @@ describe("validatePreviewPair — typography and themes", () => {
     }
   )
 
-  it("warns when the design.md writes the ampersand of its address as &amp;", () => {
+  it("warns when only the design.md writes the ampersand of the address as &amp;", () => {
     const doc = QUERY_SRC.replace("&", "&amp;")
     expect(rulesOf(mergedInput(doc, QUERY_SRC), "warn")).toContain(
       "font-display-link-missing"
