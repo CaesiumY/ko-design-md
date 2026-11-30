@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LINE Design System (LDSG) preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
     /*
@@ -116,10 +117,11 @@
       overflow-x: hidden;
       background: var(--shell-bg);
       color: var(--shell-fg);
-      /* LDSG는 system-native 폰트(언어별 Language Pack). KR은 1급이 아니라
-         다운스트림 폴백으로 Pretendard Variable이 렌더 체인을 잇는다. */
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard,
-        system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      /* LDSG는 system-native 폰트(언어별 Language Pack)이고 KR Language Pack이 없다.
+         이 프리뷰는 LINE의 서체 LINE Seed KR로 그린다(LDSG 지정 글꼴은 아님).
+         뒤의 이름은 불러오지 못할 때의 대체 글꼴이다. */
+      font-family: "LINE Seed KR", -apple-system, BlinkMacSystemFont, "Pretendard Variable",
+        Pretendard, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       letter-spacing: -0.005em;
     }
 
@@ -278,7 +280,7 @@
       gap: 16px;
     }
     .section-idx {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-family: inherit;
       color: var(--ui-accent);
       font-weight: 800;
       font-size: 14px;
@@ -710,7 +712,7 @@
       justify-content: space-between;
       font-size: 11px;
       color: var(--ui-fg-secondary);
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-family: inherit;
       margin-top: 2px;
     }
     .slider-disabled .slider-fill { background: var(--ui-disabled-bg); }
@@ -938,7 +940,7 @@
       color: var(--ldsg-white);
       font-size: 11px;
       font-weight: 700;
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-family: inherit;
     }
     .pind-num .total { opacity: 0.5; }
 

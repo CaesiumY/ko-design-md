@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>교보문고 Kyobo Design System preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
     /*
@@ -96,10 +97,10 @@
       --kds-duration-fast: 150ms;
       --kds-duration-base: 240ms;
 
-      /* ---- Type (Noto Sans KR + Roboto by spec; runtime loads Pretendard) ---- */
-      --kds-font: "Pretendard Variable", Pretendard, "Noto Sans KR", Roboto,
-        -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      --kds-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      /* ---- Type (KDS: Noto Sans KR for Korean, Roboto for Latin and digits; Roboto
+         goes first so Latin and digits come from it and Hangul falls to Noto) ---- */
+      --kds-font: Roboto, "Noto Sans KR", -apple-system, "Apple SD Gothic Neo",
+        "Malgun Gothic", sans-serif;
 
       /* ---- Page-shell chrome — reads runtime tokens so the dark theme can flip it ---- */
       --shell-bg: var(--background);
@@ -379,7 +380,7 @@
       justify-content: space-between;
       height: 40px;
       padding: 0 20px 0 22px;
-      font-family: var(--kds-mono);
+      font-family: var(--kds-font); font-variant-numeric: tabular-nums;
       font-size: 13px;
       font-weight: 600;
       color: var(--kds-gray-900);
@@ -430,7 +431,7 @@
       border-radius: 8px;
       background: var(--kds-red-600);
       color: var(--nav-dot-fg);
-      font-family: var(--kds-mono);
+      font-family: var(--kds-font); font-variant-numeric: tabular-nums;
       font-size: 10px;
       font-weight: 700;
       display: grid;
@@ -519,7 +520,7 @@
       padding: 3px 9px;
       border-radius: 11px;
       background: var(--pager-bg);
-      font-family: var(--kds-mono);
+      font-family: var(--kds-font); font-variant-numeric: tabular-nums;
       font-size: 11px;
     }
 
@@ -580,7 +581,7 @@
     }
     .bookthumb .ba { margin-top: 3px; font-size: 11px; color: var(--kds-gray-500); }
     .bookthumb .bp { margin-top: 6px; font-size: 13px; font-weight: 700; }
-    .bookthumb .bp .disc { color: var(--discount-fg); font-family: var(--kds-mono); }
+    .bookthumb .bp .disc { color: var(--discount-fg); font-family: var(--kds-font); font-variant-numeric: tabular-nums; }
     .rankbadge {
       position: absolute;
       top: 0; left: 0;
@@ -590,7 +591,7 @@
       border-radius: 2px 0 6px 0;
       background: var(--kds-gray-900);
       color: var(--kds-white);
-      font-family: var(--kds-mono);
+      font-family: var(--kds-font); font-variant-numeric: tabular-nums;
       font-size: 12px;
       font-weight: 700;
     }
@@ -669,7 +670,7 @@
     .pd-title { margin: 16px 0 5px; font-size: 20px; font-weight: 700; text-align: center; line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; }
     .pd-author { font-size: 13px; color: var(--kds-gray-600); }
     .pd-author b { color: var(--kds-blue-700); }
-    .pd-rating { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-family: var(--kds-mono); font-size: 13px; font-weight: 700; color: var(--kds-gray-800); }
+    .pd-rating { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-family: var(--kds-font); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; color: var(--kds-gray-800); }
     .pd-rating svg { width: 15px; height: 15px; color: var(--rating-star); }
     .pd-badges { display: flex; gap: 5px; margin-top: 12px; }
     .pd-pricebox {
@@ -679,7 +680,7 @@
       padding: 16px;
       border-top: 8px solid var(--kds-gray-100);
     }
-    .pd-pricebox .disc { color: var(--discount-fg); font-family: var(--kds-mono); font-size: 22px; font-weight: 700; }
+    .pd-pricebox .disc { color: var(--discount-fg); font-family: var(--kds-font); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; }
     .pd-pricebox .won { font-size: 22px; font-weight: 700; }
     .pd-pricebox .orig { color: var(--faint-fg); font-size: 13px; text-decoration: line-through; }
     /* KDS detail tabs — active is blue-700 underline */
@@ -1759,7 +1760,7 @@
           <div class="footer-group">
             <strong>리소스</strong>
             <span>design.kyobobook.co.kr</span>
-            <span>Noto Sans KR · Roboto</span>
+            <span>Roboto, Noto Sans KR</span>
             <span>WCAG AA</span>
           </div>
         </div>
