@@ -665,6 +665,7 @@ Print a summary message containing:
   - `/services/{slug}` — HTML detail page (Live Preview · Tokens · DESIGN.md tabs; the Tokens tab appears only when the sidecar carries tokens).
   - `/services/{slug}/llms.txt` — raw `text/plain` design.md (frontmatter + body) for LLMs / agents to fetch directly. Discoverable via `<link rel="alternate" type="text/plain">` on the HTML page.
 - Final review scores: design `{score}/10`, preview `{score}/10`.
+- External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each `font-*-src` CDN, a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
 - Render contrast (Stage 9a3, from the last iteration's machine report) — pick the line by state:
   - `render_result = ok` → `렌더 대비: ✅ 미달 없음 — 라이트·다크 × 375/768/976/1440 실측 (판정 보류 {held}건)`
