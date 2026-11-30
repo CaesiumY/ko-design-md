@@ -1980,9 +1980,12 @@ function hasAttrValue(
   attr: "href" | "src",
   value: string
 ): boolean {
+  // The halves of a merged preview are serialized again, which writes `&` in an
+  // attribute as `&amp;`. Read it back, or an address with a query never matches.
+  const read = html.replaceAll("&amp;", "&")
   // `[\s"']` (not \b) so `data-src=` / `data-href=` can never satisfy the
   // check — a hyphen is a non-word character, so \b matches inside them.
-  return new RegExp(`[\\s"']${attr}=["']${escapeRegExp(value)}["']`).test(html)
+  return new RegExp(`[\\s"']${attr}=["']${escapeRegExp(value)}["']`).test(read)
 }
 
 // ── design.md helpers ────────────────────────────────────────────────────────

@@ -971,6 +971,41 @@ describe("validatePreviewPair — typography and themes", () => {
     expect(rulesOf(input, "warn")).not.toContain("font-display-link-missing")
   })
 
+  // A merged file reaches the validator as two halves the parser has written out
+  // again, and that writes `&` in an attribute as `&amp;`.
+  const QUERY_SRC = "https://fonts.example.com/css2?family=A&family=B"
+  function mergedInput(fontDisplaySrc: string, href: string) {
+    const merged = makeHtml({
+      extraHead: `<link rel="stylesheet" href="${href}">`,
+    }).replace(
+      "</head>",
+      '<style>[data-theme="dark"] { --surface: oklch(0.22 0.01 250) }</style></head>'
+    )
+    const halves = splitMergedPreview(merged, Buffer.byteLength(merged))
+    return makeInput({
+      designMdRaw: makeDesignMd({ fontDisplaySrc }),
+      lightRaw: halves.light,
+      darkRaw: halves.dark,
+    })
+  }
+
+  it.each(["&", "&amp;"])(
+    "does not warn when a merged preview links an address with a query, written with %s",
+    (ampersand) => {
+      const href = QUERY_SRC.replace("&", ampersand)
+      expect(rulesOf(mergedInput(QUERY_SRC, href), "warn")).not.toContain(
+        "font-display-link-missing"
+      )
+    }
+  )
+
+  it("warns when only the design.md writes the ampersand of the address as &amp;", () => {
+    const doc = QUERY_SRC.replace("&", "&amp;")
+    expect(rulesOf(mergedInput(doc, QUERY_SRC), "warn")).toContain(
+      "font-display-link-missing"
+    )
+  })
+
   it("warns when light and dark carry byte-identical <style> blocks", () => {
     const style = ":root { --primary: oklch(0.62 0.18 250); }"
     const input = makeInput({

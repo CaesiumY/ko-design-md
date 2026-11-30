@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>채널톡 · Bezier Design System preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
   /* ============================================================================
      채널톡 — Bezier Design System preview (LIGHT)
      Values copied verbatim from the Claude Design handoff bundle
      (colors_and_type.css, beta tokens). Preview HTML uses the source hex/rgba.
+     --font-sans follows @channel.io/bezier-tokens 0.6.0 --font-family-sans-kr,
+     without the quotes it puts around -apple-system, BlinkMacSystemFont,
+     system-ui and sans-serif.
      ============================================================================ */
   :root {
     /* ── Global palette (beta) — brand/primary is blue-400 #6157ea ─────────── */
@@ -105,7 +109,7 @@
     --motion-default:300ms cubic-bezier(0.3, 0, 0, 1);
     --opacity-disabled:0.4;
 
-    --font-sans:'Inter','Pretendard Variable','Noto Sans KR','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+    --font-sans:'Inter','NotoSansKR','Noto Sans KR','NotoSansJP','Noto Sans JP',-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI','Roboto',system-ui,sans-serif;
     --font-mono:ui-monospace,'Cascadia Code','Source Code Pro',Menlo,Consolas,monospace;
 
     /* map onto runtime tokens (::selection etc.) */
