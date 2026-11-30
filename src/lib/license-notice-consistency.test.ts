@@ -263,7 +263,7 @@ describe("external fonts a preview loads", () => {
       @import url('https://b.example/b.css') screen;
       @IMPORT url( //c.example/c.css );
       @import"https://d.example/d.css";
-      @import url("local.css");
+      @import url("/preview/x/local.css");
       /* @import url("https://commented.example/x.css"); */
       .a::before { content: "/*"; }
       @import url("https://e.example/after-a-string.css");
@@ -348,13 +348,34 @@ describe("external fonts a preview loads", () => {
     ])
   })
 
-  it("reads no address out of a string left open", () => {
+  // A browser closes an open string or url( at the end of a sheet and loads it.
+  // `styleBlocks` puts a line after a conditional sheet, which hides that end,
+  // so an open one is read wherever it stops.
+  it.each([
+    [`<style>@import "https://a.example/a.css</style>`, "html"],
+    [`<style media="print">@import "https://a.example/a.css</style>`, "html"],
+    [
+      `<template><style>@import url('https://a.example/a.css</style></template>`,
+      "html",
+    ],
+    [`<style>@font-face{src:url(https://a.example/a.css</style>`, "html"],
+    [
+      `<style media="print">@font-face{src:url("https://a.example/a.css"</style>`,
+      "html",
+    ],
+    [`@import url(https://a.example/a.css`, "css"],
+    ['@import "https://a.example/a.css\\', "css"],
+  ] as const)("reads an address left open at the end: %s", (source, kind) => {
+    expect(externalFontUrls(source, kind)).toEqual(["https://a.example/a.css"])
+  })
+
+  it("counts a string cut off by a line break too, although a browser drops it", () => {
     const css = `
       @import "https://a.example/a.css
       .a::before { content: "x"; }
     `
 
-    expect(externalFontUrls(css, "css")).toEqual([])
+    expect(externalFontUrls(css, "css")).toEqual(["https://a.example/a.css"])
   })
 
   it("loads nothing that a CSS string only spells", () => {
@@ -386,7 +407,7 @@ describe("external fonts a preview loads", () => {
       <link rel="stylesheet" href="/\c.example/x.css">
       <style>@import url("https\3a //d.example/x.css");</style>
       <link rel="stylesheet" href="http:e.example/x.css">
-      <link rel="stylesheet" href="https:own-file.css">
+      <link rel="preload" href="https:own-file.css">
       <style>@font-face { src: url(data:font/woff2;base64,AAAA) }</style>
     `
 
@@ -484,6 +505,52 @@ describe("external fonts a preview loads", () => {
     expect(() => externalFontUrls(html, "html")).toThrow(
       /(Remove|Move) the <noscript>/
     )
+  })
+
+  // A style sheet may load further, so one that stays on this site has to be a
+  // file the walk over the previews reads. Chromium applies a data: sheet and
+  // requests what it imports.
+  it.each([
+    [`<link rel="stylesheet" href="/fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="../../fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="extra.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/root.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/../../fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/%2e%2e%2fbrand.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/sheet.php">`, "html"],
+    [`<style>@import "/fonts/brand.css";</style>`, "html"],
+    [`@import url(../fonts/brand.css);`, "css"],
+    [
+      `<link rel="stylesheet" href="data:text/css,@import url(https://a.example/a.css);">`,
+      "html",
+    ],
+    [`@import "data:text/css,p{}";`, "css"],
+    [`<style>@import "/fonts/brand.css</style>`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/a b.css">`, "html"],
+  ] as const)(
+    "stops at a sheet on this site that the walk does not read: %s",
+    (source, kind) => {
+      expect(() => externalFontUrls(source, kind)).toThrow(
+        /under public\/preview\//
+      )
+    }
+  )
+
+  it("reads past what stays on this site and loads nothing further unread", () => {
+    const html = `
+      <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+      <link rel="stylesheet" href="/preview/x/deeper/extra.css?v=2">
+      <link rel="preload" as="style" href="/fonts/brand.css">
+      <link rel="preload" as="font" href="data:font/woff2;base64,AAAA">
+      <link rel="stylesheet" href="">
+      <style>
+        @import "/preview/x/more.css";
+        @font-face { font-family: a; src: url(/fonts/a.woff2), url(b.woff2) }
+        @font-face { font-family: c; src: url(data:font/woff2;base64,AAAA) }
+      </style>
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([])
   })
 
   // parse5 names `xlink:href` "href" too, in the XLink namespace. Chromium

@@ -16,13 +16,18 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // parses it. Refused, because what they load cannot be told from the page read
 // that way: markup parse5 drops from a <select>, <base href>, a <frameset>
 // element (it can drop the body before it), a <noscript> element (in HTML, text
-// with scripts on and markup with them off), and a CSS escape in a name right
-// after "@" or "@import", or in an @font-face block outside its strings and
-// urls. Not read: whatever else makes a browser fetch (a script, another <link>
-// relation or attribute, an <iframe srcdoc>, a file that is neither HTML nor
-// CSS, a response header), and the @import of a <style> that is not applied
-// (inside <math>, or with a `type` that is neither empty nor "text/css" in any
-// case, so one with a parameter too), which Chromium 159 still requests.
+// with scripts on and markup with them off), a CSS escape in a name right after
+// "@" or "@import", or in an @font-face block outside its strings and urls, and
+// a style sheet (a stylesheet <link> or an @import) that stays on this site, a
+// data: one included, unless written from the root and resolving to
+// /preview/<folder>/….css (nothing in it that a URL encodes), a file the walk
+// over the previews reads. Not read: what an outside style sheet loads in turn;
+// a file saved in an encoding other than UTF-8, such as UTF-16; whatever else
+// makes a browser fetch (a script, another <link> relation or attribute, an
+// <iframe srcdoc>, a file that is neither HTML nor CSS, a response header); and
+// the @import of a <style> that is not applied (inside <math>, or with a `type`
+// that is neither empty nor "text/css" in any case, so one with a parameter
+// too), which Chromium 159 still requests.
 
 /** Stands for the page a preview is served as, to resolve its addresses against. */
 const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
@@ -44,6 +49,29 @@ function leavesSite(address: string): boolean {
 /** The one form NOTICE takes an address in: `https://…`, `http://…` or `//host/…`. */
 const PLAIN = /^(?:https?:)?\/\/[^\\]*$/i
 
+/** The path of a sheet on this site that the walk over the previews reads. */
+const WALKED_SHEET = /^\/preview\/(?:[^/%]+\/)+[^/%]+\.css$/
+
+/**
+ * Whether a style sheet address stays on this site and names nothing the walk
+ * reads. It has to be written from the root, which resolves alike from every
+ * file, and without percent-encoding, which a server may decode into another
+ * path. An empty address loads nothing.
+ */
+function unreadSheet(address: string): boolean {
+  if (address === "" || leavesSite(address)) return false
+  if (!URL.canParse(address, PREVIEW_PAGE)) return false
+  const { pathname } = new URL(address, PREVIEW_PAGE)
+  return !(address.startsWith("/") && WALKED_SHEET.test(pathname))
+}
+
+/** An address a preview file names for the browser to load. */
+interface Load {
+  address: string
+  /** Asked for as a style sheet, which may load further. */
+  sheet: boolean
+}
+
 const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
 
 /**
@@ -56,9 +84,7 @@ const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
  * (parameters aside) is never requested. One inside <svg> or <math> is requested
  * although it is not applied (measured in Chromium), so it counts too.
  */
-function linkedAddress(
-  link: DefaultTreeAdapterTypes.Element
-): string | undefined {
+function linkedLoad(link: DefaultTreeAdapterTypes.Element): Load | undefined {
   // Not `xlink:href` or `xlink:type`: parse5 names those "href" and "type" too.
   const attr = (name: string) =>
     link.attrs
@@ -69,15 +95,20 @@ function linkedAddress(
   const sheet =
     rel.includes("stylesheet") && (type === "" || type === "text/css")
   const ahead = rel.some((token) => FETCHED_AHEAD.has(token))
-  return sheet || ahead ? attr("href") : undefined
+  const address = attr("href")
+  return (sheet || ahead) && address !== undefined
+    ? { address, sheet }
+    : undefined
 }
 
 // How an address is written: in either quote, or bare inside url(). It is kept
 // as written, escapes and all. A quoted one may hold anything but its own quote
 // — Google Fonts spells weights as "wght@400;700", so an @import cannot be cut
-// at the first ";" — and a line break leaves the string open, which loads nothing.
-const DOUBLE = String.raw`"((?:\\[\s\S]|[^"\\\n\r\f])*)"`
-const SINGLE = String.raw`'((?:\\[\s\S]|[^'\\\n\r\f])*)'`
+// at the first ";". Neither the closing quote nor the ")" is asked for: a
+// browser closes both at the end of a sheet, which the line `styleBlocks` puts
+// after a conditional one hides. So a string a line break cuts off counts too.
+const DOUBLE = String.raw`"((?:\\[\s\S]|[^"\\\n\r\f])*)`
+const SINGLE = String.raw`'((?:\\[\s\S]|[^'\\\n\r\f])*)`
 const BARE = String.raw`((?:\\[\s\S]|[^)\s\\])+)`
 const IN_URL = String.raw`url\(\s*(?:${DOUBLE}|${SINGLE}|${BARE})`
 
@@ -88,7 +119,7 @@ const IMPORT = new RegExp(
   "iy"
 )
 const FONT_FACE = /@font-face\s*\{/iy
-const URL_VALUE = new RegExp(String.raw`(?<![\w-])${IN_URL}\s*\)`, "iy")
+const URL_VALUE = new RegExp(String.raw`(?<![\w-])${IN_URL}`, "iy")
 // An escape in one of these names spells "@import", "@font-face" or "url(" in a
 // way the patterns above do not match, and Chromium loads it all the same.
 const ESCAPED_NAME = /@(?:import\s*)?[\w-]*\\/iy
@@ -115,9 +146,9 @@ const captured = (match: RegExpExecArray): string =>
  * A block left open runs to the end of the sheet, as in a browser. An @import
  * below other rules counts too, although a browser ignores it there.
  */
-function cssAddresses(sheet: string): Array<string> {
+function cssLoads(sheet: string): Array<Load> {
   const css = blankCssComments(sheet)
-  const found: Array<string> = []
+  const found: Array<Load> = []
   // Brace depth inside the @font-face block being read; 0 outside one.
   let depth = 0
   for (let i = 0; i < css.length; i++) {
@@ -135,7 +166,7 @@ function cssAddresses(sheet: string): Array<string> {
       continue
     }
     const load = matchAt(depth > 0 ? URL_VALUE : IMPORT, css, i)
-    if (load) found.push(captured(load))
+    if (load) found.push({ address: captured(load), sheet: depth === 0 })
     if (depth > 0 && css[i] === "{") depth++
     else if (depth > 0 && css[i] === "}") depth--
     else i = endOfSpelling(css, i)
@@ -143,11 +174,11 @@ function cssAddresses(sheet: string): Array<string> {
   return found
 }
 
-function htmlAddresses(page: string): Array<string> {
+function htmlLoads(page: string): Array<Load> {
   // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
   // so it runs first.
-  const found = styleBlocks(page).flatMap(cssAddresses)
+  const found = styleBlocks(page).flatMap(cssLoads)
   const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
@@ -170,8 +201,8 @@ function htmlAddresses(page: string): Array<string> {
             "This check reads the page only the first way, so it cannot tell what a visitor with scripts off loads. Remove the <noscript>."
         )
       if (node.tagName === "link") {
-        const address = linkedAddress(node)
-        if (address !== undefined) found.push(address)
+        const load = linkedLoad(node)
+        if (load) found.push(load)
       }
       // A <template>'s markup is its content fragment, not its children, and a
       // dark variant kept there loads its fonts once the theme switches.
@@ -277,6 +308,13 @@ export function externalFontUrls(
   source: string,
   kind: "html" | "css"
 ): Array<string> {
-  const found = kind === "html" ? htmlAddresses(source) : cssAddresses(source)
-  return [...new Set(found.filter(leavesSite))]
+  const loads = kind === "html" ? htmlLoads(source) : cssLoads(source)
+  const unread = loads.find((load) => load.sheet && unreadSheet(load.address))
+  if (unread)
+    throw new UnreadableStylesheetError(
+      "A style sheet is asked for at a data: address, or at one on this site that this check does not read, so what it loads in turn would go unlisted. " +
+        "Keep it in a .css file in a folder under public/preview/ and write the address from the root (/preview/<folder>/<name>.css) with nothing a URL has to encode (a %, a space or a Korean letter), " +
+        `or write its rules into the page:\n${unread.address}`
+    )
+  return [...new Set(loads.map((load) => load.address).filter(leavesSite))]
 }
