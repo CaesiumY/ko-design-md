@@ -230,7 +230,7 @@ describe("license and notice consistency", () => {
 // A preview that loads a font from someone else's server names that server in
 // NOTICE. The cases below fix which spellings count as loading one.
 describe("external fonts a preview loads", () => {
-  it("reads stylesheet links and font preloads in any attribute order", () => {
+  it("reads stylesheet links, preloads and prefetches in any attribute order", () => {
     const html = `<head>
       <link href="https://a.example/one.css" rel="stylesheet">
       <LINK REL="Alternate StyleSheet" href="//b.example/two.css">
@@ -238,7 +238,9 @@ describe("external fonts a preview loads", () => {
       <link rel="preload" as="style" href="https://c.example/late.css">
       <link rel="stylesheet" href="https://d.example/css?family=A&amp;display=swap">
       <link rel="preconnect" href="https://fonts.example">
-      <link rel="preload" as="image" href="https://e.example/hero.png">
+      <link rel="preload" as="fetch" href="https://e.example/f.woff2">
+      <link href="https://f.example/next.woff2" rel="prefetch" type="text/plain">
+      <link rel="modulepreload" href="https://g.example/module.woff2">
       <link rel="stylesheet" href="/preview/_runtime/tokens.css">
       <!-- <link rel="stylesheet" href="https://commented.example/x.css"> -->
     </head><body><a href="https://anchor.example">a</a></body>`
@@ -249,6 +251,9 @@ describe("external fonts a preview loads", () => {
       "https://c.example/f.woff2",
       "https://c.example/late.css",
       "https://d.example/css?family=A&display=swap",
+      "https://e.example/f.woff2",
+      "https://f.example/next.woff2",
+      "https://g.example/module.woff2",
     ])
   })
 
@@ -362,10 +367,13 @@ describe("external fonts a preview loads", () => {
     expect(externalFontUrls(css, "css")).toEqual([])
   })
 
-  it("skips a style element the browser does not apply as CSS", () => {
+  // A known gap, not a claim that nothing is fetched: as measured in Chromium,
+  // the @import of such an element is requested.
+  it("does not count the @import of a style element that is not applied, although it is requested", () => {
     const html = `
       <style type="text/plain">@import "https://a.example/a.css";</style>
       <math><style>@import "https://b.example/b.css";</style></math>
+      <style type="text/css; charset=utf-8">@import "https://c.example/c.css";</style>
     `
 
     expect(externalFontUrls(html, "html")).toEqual([])
@@ -418,6 +426,48 @@ describe("external fonts a preview loads", () => {
     expect(() => externalFontUrls(html, "html")).toThrow(
       /<select> holds <link>/
     )
+  })
+
+  // Chromium requests every one of these, so reading past one would let a load
+  // through with no NOTICE row.
+  it.each([
+    String.raw`@\69mport url("https://a.example/a.css");`,
+    String.raw`@\69 mport "https://a.example/a.css";`,
+    String.raw`@im\70ort "https://a.example/a.css";`,
+    String.raw`@import \75rl("https://a.example/a.css");`,
+    String.raw`@import u\72l(https://a.example/a.css);`,
+    String.raw`@font\-face { src: url(https://a.example/a.woff2) }`,
+    String.raw`@font-face { src: \75rl(https://a.example/a.woff2) }`,
+    String.raw`@font-face { src: u\72l(https://a.example/a.woff2) }`,
+  ])("stops at an escape that can hide a load: %s", (css) => {
+    const asked = /Write it without the escape/
+
+    expect(() => externalFontUrls(css, "css")).toThrow(asked)
+    expect(() => externalFontUrls(`<style>${css}</style>`, "html")).toThrow(
+      asked
+    )
+  })
+
+  it("reads past an escape that cannot hide a load", () => {
+    const css = String.raw`
+      .w-1\/2, .\32 xl, .at\@b::before { content: "\201C @\69mport"; }
+      @import url("https://a.example/a.css");
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual(["https://a.example/a.css"])
+  })
+
+  it.each([
+    `<base href="https://a.example/"><link rel="stylesheet" href="fonts.css">`,
+    `<svg><base href="https://a.example/"/></svg>`,
+  ])("stops at a <base> that moves where addresses point: %s", (html) => {
+    expect(() => externalFontUrls(html, "html")).toThrow(/Remove the <base>/)
+  })
+
+  it("reads a page whose <base> names no address", () => {
+    const html = `<base target="_blank"><link rel="stylesheet" href="https://a.example/a.css">`
+
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
   })
 })
 

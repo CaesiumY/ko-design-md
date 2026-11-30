@@ -51,7 +51,10 @@ Each row is a directory under public/preview/ and one address
 its files point at: a style sheet's own address, not the files
 that sheet names in turn. _runtime is the shared style sheet
 every preview loads, so its font is listed once. A test holds
-these rows equal to what the previews load, in both directions.
+these rows equal, in both directions, to what it reads from the
+HTML and CSS files of the previews. The record named above says
+which loads it reads, which spellings it refuses and which it
+does not read.
 
   _runtime        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON/BMDOHYEON.woff2

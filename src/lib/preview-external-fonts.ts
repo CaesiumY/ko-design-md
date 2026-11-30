@@ -1,5 +1,5 @@
 import { parse } from "parse5"
-import { styleBlocks } from "./oklch-drift"
+import { UnreadableStylesheetError, styleBlocks } from "./oklch-drift"
 import { blankCssComments } from "./preview-validator"
 import { endOfSpelling } from "./selector-text"
 import type { DefaultTreeAdapterTypes } from "parse5"
@@ -9,6 +9,18 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // NOTICE declares every one of them, so a rights holder can see in one place
 // what is loaded from where. `license-notice-consistency.test.ts` holds the two
 // lists together in both directions.
+//
+// Read: the href of a <link> that is a stylesheet, preload, modulepreload or
+// prefetch; and the @import and the @font-face url()s of the applied <style>
+// elements and the CSS files. Refused, because what they load cannot be told
+// from the text as written: markup parse5 drops from a <select>, <base href>,
+// and a CSS escape in a name right after "@" or "@import", or in an @font-face
+// block outside its strings and urls. Not read: whatever else makes a browser
+// fetch (a script, another <link> relation or attribute, an <iframe srcdoc>, a
+// file that is neither HTML nor CSS, a response header), and the @import of a
+// <style> that is not applied (inside <math>, or with a `type` other than empty
+// or exactly "text/css", parameters included), which Chromium 159 still
+// requests.
 
 /** Stands for the page a preview is served as, to resolve its addresses against. */
 const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
@@ -30,13 +42,18 @@ function leavesSite(address: string): boolean {
 /** The one form NOTICE takes an address in: `https://…`, `http://…` or `//host/…`. */
 const PLAIN = /^(?:https?:)?\/\/[^\\]*$/i
 
+const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
+
 /**
- * What a `<link>` loads, when it loads something this list is about: a
- * stylesheet (the only external ones a preview may carry are font sheets) or a
- * preloaded font or style sheet. `preconnect` opens a connection and names no
- * file. A stylesheet whose `type` names something other than CSS (parameters
- * aside) is never requested. One inside <svg> or <math> is requested although it
- * is not applied (measured in Chromium), so it counts too.
+ * What a `<link>` asks for, when this list counts it: a stylesheet (the only
+ * external ones a preview may carry are font sheets), or something fetched ahead
+ * (preload, modulepreload, prefetch). `as` and `type` are not read for those:
+ * Chromium fetches a prefetch whatever they say and a preload under several `as`
+ * values, so this errs toward counting. `preconnect` opens a connection and
+ * names no file. A
+ * stylesheet whose `type` names something other than CSS (parameters aside) is
+ * never requested. One inside <svg> or <math> is requested although it is not
+ * applied (measured in Chromium), so it counts too.
  */
 function linkedAddress(
   link: DefaultTreeAdapterTypes.Element
@@ -44,12 +61,11 @@ function linkedAddress(
   const attr = (name: string) =>
     link.attrs.find((a) => a.name === name)?.value.trim()
   const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
-  const as = (attr("as") ?? "").toLowerCase()
   const type = (attr("type") ?? "").split(";")[0].trim().toLowerCase()
   const sheet =
     rel.includes("stylesheet") && (type === "" || type === "text/css")
-  const preload = rel.includes("preload") && (as === "font" || as === "style")
-  return sheet || preload ? attr("href") : undefined
+  const ahead = rel.some((token) => FETCHED_AHEAD.has(token))
+  return sheet || ahead ? attr("href") : undefined
 }
 
 // How an address is written: in either quote, or bare inside url(). It is kept
@@ -69,6 +85,9 @@ const IMPORT = new RegExp(
 )
 const FONT_FACE = /@font-face\s*\{/iy
 const URL_VALUE = new RegExp(String.raw`(?<![\w-])${IN_URL}\s*\)`, "iy")
+// An escape in one of these names spells "@import", "@font-face" or "url(" in a
+// way the patterns above do not match, and Chromium loads it all the same.
+const ESCAPED_NAME = /@(?:import\s*)?[\w-]*\\/iy
 
 function matchAt(
   pattern: RegExp,
@@ -98,6 +117,13 @@ function cssAddresses(sheet: string): Array<string> {
   // Brace depth inside the @font-face block being read; 0 outside one.
   let depth = 0
   for (let i = 0; i < css.length; i++) {
+    // Inside a block the walk meets a "\" only outside strings and urls.
+    if (matchAt(ESCAPED_NAME, css, i) || (depth > 0 && css[i] === "\\"))
+      throw new UnreadableStylesheetError(
+        'A style sheet holds a CSS escape in a name right after "@" or "@import", or in an @font-face block outside its strings and urls. ' +
+          "This check does not decode it, so it cannot tell what the sheet loads. " +
+          `Write it without the escape (quote a font family name):\n${css.slice(i, i + 60)}`
+      )
     const opening = matchAt(FONT_FACE, css, i)
     if (opening) {
       depth = 1
@@ -116,12 +142,17 @@ function cssAddresses(sheet: string): Array<string> {
 function htmlAddresses(page: string): Array<string> {
   // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
-  // so it runs first. Not read: an @import in a <style> that is not applied (a
-  // non-CSS `type`, <math>), which Chromium still requests.
+  // so it runs first.
   const found = styleBlocks(page).flatMap(cssAddresses)
   const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
+      // Wherever it is and whatever it holds, since no preview needs one:
+      // Chromium resolves against one inside <svg> too.
+      if (node.tagName === "base" && node.attrs.some((a) => a.name === "href"))
+        throw new UnreadableStylesheetError(
+          "<base href> changes where the page's relative addresses point, which this check does not follow. Remove the <base> and write each address in full."
+        )
       if (node.tagName === "link") {
         const address = linkedAddress(node)
         if (address !== undefined) found.push(address)
@@ -217,7 +248,7 @@ export function externalFontListProblems(
  * The external addresses a preview file loads fonts from, as the file writes
  * them (HTML character references decoded), each once: those of the style sheets
  * in document order, then those of the `<link>`s. Throws
- * `UnreadableStylesheetError` on a page whose `<select>` parse5 cannot read.
+ * `UnreadableStylesheetError` on a spelling it refuses (the list at the top).
  */
 export function externalFontUrls(
   source: string,
