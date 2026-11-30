@@ -10,14 +10,33 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // what is loaded from where. `license-notice-consistency.test.ts` holds the two
 // lists together in both directions.
 
-/** An address that leaves this site: `https://…`, `http://…` or `//host/…`. */
-const EXTERNAL = /^(?:https?:)?\/\//i
+/** Stands for the page a preview is served as, to resolve its addresses against. */
+const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
+
+/**
+ * Whether the address may be fetched from another server, read as a browser
+ * resolves it: "http:host/…" leaves, "https:file.css" stays. One holding a
+ * backslash counts as leaving — the URL parser takes it for "/" and CSS for an
+ * escape, so what it names is not what it spells.
+ */
+function leavesSite(address: string): boolean {
+  if (/^data:/i.test(address)) return false
+  if (address.includes("\\")) return true
+  if (!URL.canParse(address, PREVIEW_PAGE)) return false
+  const url = new URL(address, PREVIEW_PAGE)
+  return /^https?:$/.test(url.protocol) && url.host !== PREVIEW_PAGE.host
+}
+
+/** The one form NOTICE takes an address in: `https://…`, `http://…` or `//host/…`. */
+const PLAIN = /^(?:https?:)?\/\/[^\\]*$/i
 
 /**
  * What a `<link>` loads, when it loads something this list is about: a
  * stylesheet (the only external ones a preview may carry are font sheets) or a
  * preloaded font or style sheet. `preconnect` opens a connection and names no
- * file.
+ * file. A stylesheet whose `type` names something other than CSS (parameters
+ * aside) is never requested. One inside <svg> or <math> is requested although it
+ * is not applied (measured in Chromium), so it counts too.
  */
 function linkedAddress(
   link: DefaultTreeAdapterTypes.Element
@@ -26,10 +45,11 @@ function linkedAddress(
     link.attrs.find((a) => a.name === name)?.value.trim()
   const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
   const as = (attr("as") ?? "").toLowerCase()
-  const loads =
-    rel.includes("stylesheet") ||
-    (rel.includes("preload") && (as === "font" || as === "style"))
-  return loads ? attr("href") : undefined
+  const type = (attr("type") ?? "").split(";")[0].trim().toLowerCase()
+  const sheet =
+    rel.includes("stylesheet") && (type === "" || type === "text/css")
+  const preload = rel.includes("preload") && (as === "font" || as === "style")
+  return sheet || preload ? attr("href") : undefined
 }
 
 // How an address is written: in either quote, or bare inside url(). It is kept
@@ -93,11 +113,12 @@ function cssAddresses(sheet: string): Array<string> {
   return found
 }
 
-function htmlAddresses(html: string): Array<string> {
+function htmlAddresses(page: string): Array<string> {
   // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
-  // so it runs first.
-  const found = styleBlocks(html).flatMap(cssAddresses)
+  // so it runs first. Not read: an @import in a <style> that is not applied (a
+  // non-CSS `type`, <math>), which Chromium still requests.
+  const found = styleBlocks(page).flatMap(cssAddresses)
   const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
@@ -110,7 +131,7 @@ function htmlAddresses(html: string): Array<string> {
       walk("content" in node ? node.content : node)
     }
   }
-  walk(parse(html))
+  walk(parse(page))
   return found
 }
 
@@ -163,6 +184,12 @@ export function externalFontListProblems(
   const wanted = new Set<string>()
   for (const [directory, addresses] of loaded) {
     for (const address of addresses) {
+      if (!PLAIN.test(address)) {
+        problems.push(
+          `public/preview/${directory}/ writes a font address in a form a NOTICE row does not take. In that file, write an outside address as https://host/path, with no backslash or CSS escape, and a file of this site with "/":\n${address}`
+        )
+        continue
+      }
       if (/\s/.test(address)) {
         problems.push(
           `public/preview/${directory}/ writes a font address with white space in it, which a NOTICE row cannot carry. Write each space as %20 in that file:\n${address}`
@@ -197,5 +224,5 @@ export function externalFontUrls(
   kind: "html" | "css"
 ): Array<string> {
   const found = kind === "html" ? htmlAddresses(source) : cssAddresses(source)
-  return [...new Set(found.filter((address) => EXTERNAL.test(address)))]
+  return [...new Set(found.filter(leavesSite))]
 }

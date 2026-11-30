@@ -60,8 +60,8 @@ paths:
 - **본문 `{map.name}` 참조 검사가 읽는 모양과 일부러 읽지 않는 모양의 목록은 `src/lib/draft-validator.ts` 의
   `checkTokenReferences` 주석이 정본이다** — 리뷰가 새 모양을 들고 오면 규칙을 늘리기 전에 그 목록과 대조할 것.
 - **새 항목은 슬러그별 표에 자기 줄을 적는다. 아래가 그 전부이고, 다른 곳엔 통합 목록이
-  없다.** 셋은 늘 필요하고 아홉은 조건부다(그중 `PREVIEW_TOKEN_ALIASES` 와 `COMPONENT_COUNTS` 는 새 항목 거의
-  전부에 해당한다).
+  없다.** 「언제」 열이 「항상」인 곳은 늘 필요하고 나머지는 조건부다(그중 `PREVIEW_TOKEN_ALIASES` 와
+  `COMPONENT_COUNTS` 는 새 항목 거의 전부에 해당한다).
 
   | 등록처 | 위치 | 언제 |
   | --- | --- | --- |

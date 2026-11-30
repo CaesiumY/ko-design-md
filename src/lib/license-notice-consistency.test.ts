@@ -371,6 +371,47 @@ describe("external fonts a preview loads", () => {
     expect(externalFontUrls(html, "html")).toEqual([])
   })
 
+  it("counts an address a browser sends away however it is spelled", () => {
+    const html = String.raw`
+      <link rel="stylesheet" href="\\a.example/x.css">
+      <link rel="stylesheet" href="https:\\b.example/x.css">
+      <link rel="stylesheet" href="/\c.example/x.css">
+      <style>@import url("https\3a //d.example/x.css");</style>
+      <link rel="stylesheet" href="http:e.example/x.css">
+      <link rel="stylesheet" href="https:own-file.css">
+      <style>@font-face { src: url(data:font/woff2;base64,AAAA) }</style>
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([
+      String.raw`https\3a //d.example/x.css`,
+      String.raw`\\a.example/x.css`,
+      String.raw`https:\\b.example/x.css`,
+      String.raw`/\c.example/x.css`,
+      "http:e.example/x.css",
+    ])
+  })
+
+  // As measured in Chromium: a stylesheet link inside <svg> or <math> is not
+  // applied but is still requested; one typed as something else is not.
+  it("counts the links a browser requests", () => {
+    const html = `
+      <svg><link rel="stylesheet" href="https://a.example/a.css"/></svg>
+      <math><link rel="preload" as="font" href="https://b.example/b.woff2"/></math>
+      <link rel="stylesheet" type="text/plain" href="https://c.example/c.css">
+      <link rel="stylesheet" type="Text/CSS" href="https://d.example/d.css">
+      <link rel="stylesheet" type="text/css; charset=utf-8" href="https://e.example/e.css">
+      <link rel="preload" as="font" type="font/woff2" href="https://f.example/f.woff2">
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([
+      "https://a.example/a.css",
+      "https://b.example/b.woff2",
+      "https://d.example/d.css",
+      "https://e.example/e.css",
+      "https://f.example/f.woff2",
+    ])
+  })
+
   it("stops at a <select> that hides markup from the parser", () => {
     const html = `<select><link rel="stylesheet" href="https://a.example/a.css"></select>`
 
@@ -509,6 +550,22 @@ describe("the NOTICE list of external preview fonts", () => {
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("public/preview/two/")
     expect(problems[0]).toContain("%20")
+    expect(problems[0]).not.toContain("Add this line")
+  })
+
+  it.each([
+    String.raw`\\c.example/x.css`,
+    String.raw`https\3a //c.example/x.css`,
+    "http:c.example/x.css",
+    "htt\tps://c.example/x.css",
+  ])("asks for a plain address in place of %j", (address) => {
+    const odd = new Map([...loaded, ["two", [address]]])
+    const problems = externalFontListProblems(notice(complete.join("\n")), odd)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/two/")
+    expect(problems[0]).toContain("https://host/path")
+    expect(problems[0]).toContain(address)
     expect(problems[0]).not.toContain("Add this line")
   })
 
