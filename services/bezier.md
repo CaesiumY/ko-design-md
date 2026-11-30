@@ -3,7 +3,7 @@ name: 채널톡
 design_system_name: Bezier Design System
 slug: bezier
 category: developer
-last_updated: "2026-11-15"
+last_updated: "2026-11-30"
 created_at: "2026-06-03"
 lang: ko
 logo: https://getdesign.kr/logos/bezier.png
@@ -1592,6 +1592,9 @@ rounded:
   radius-32: 32px
   radius-44: 44px
   radius-42-p: 42%   # 원형 / 스쿼클 · 명세 Dimension 밖(%)이라 공식 린터 에러, 값은 유지
+fonts:
+  font-sans: "'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Roboto', system-ui, sans-serif"   # 상류 --font-family-sans-kr 순서
+font-sans-src: https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
 ---
 
 # Bezier Design System — design.md
@@ -2647,6 +2650,8 @@ Bezier는 글로벌 원시값 → 시맨틱(라이트/다크) → 컴포넌트 3
 
 ## Typography
 
+> **글꼴 주소 추가(2026-11-30).** `fonts:` 맵의 `font-sans` 는 `--font-family-sans-kr` 의 순서다 [src:3]. `font-sans-src` 는 그 목록의 Inter 와 Noto Sans KR 를 Google Fonts 에서 불러오는 주소다(버전 고정 없음). 두 서체의 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7][src:8]. 같은 패키지의 alpha tier 는 `--alpha-font-family-sans` 를 `'Pretendard', 'NotoSansJP', 'system-ui', 'sans-serif'` 로 따로 발행한다 [src:3].
+
 폰트 패밀리는 한국어 우선 스택이다 — `--font-family-sans-kr`이 `'Inter', 'NotoSansKR', 'Noto Sans KR', 'NotoSansJP', 'Noto Sans JP', -apple-system, …` 순으로, 라틴은 **Inter**·국문은 **Noto Sans KR**가 본문 서체다 [src:3]. 일본어용 `--font-family-sans-jp`(Noto Sans JP 우선)와 모노 `--font-family-mono`(ui-monospace, Cascadia Code, Source Code Pro, Menlo, Consolas …)도 토큰화돼, 채널톡이 한·일 시장을 함께 겨냥하는 제품임이 토큰에 반영돼 있다 [src:3].
 
 굵기는 단 2단계다 — `--font-weight-400`(regular)와 `--font-weight-700`(bold). 중간 굵기 없이 regular/bold 이원화이며, `--typography-text-weight-bold`를 토글버튼 등이 사용한다 [src:3][src:2].
@@ -3040,3 +3045,5 @@ Bezier는 앱 셸/뷰포트 브레이크포인트를 토큰으로 발행하지 �
 4. https://www.npmjs.com/package/@channel.io/bezier-icons — 아이콘 패키지 0.60.0, SVG 602개.
 5. https://main--62bead1508281287d3c94d25.chromatic.com/index.json — 위 Storybook의 기계 판독 인덱스(엔트리 186 = docs 64 + 스토리 122). 컴포넌트 59개 이름과 docs 개수 주장을 직접 검증할 수 있는 항목이며, 루트 URL과 달리 텍스트로 내용을 반환한다.
 6. https://channel.io/kr — 채널톡 서비스 소개 페이지. 메타 설명에 서비스 정의가 있다.
+7. https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt — Google Fonts 저장소의 Inter 라이선스 파일(SIL Open Font License 1.1, © The Inter Project Authors).
+8. https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt — Google Fonts 저장소의 Noto Sans KR 라이선스 파일(SIL Open Font License 1.1, © Adobe, 예약 글꼴 이름 'Source').
