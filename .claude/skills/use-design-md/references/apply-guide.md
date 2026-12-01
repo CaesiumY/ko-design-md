@@ -17,9 +17,10 @@ components; with no token layer at all, add a small variable block at the top sc
 five kinds, and each is handled differently (a bullet recording a retracted claim only
 corrects an earlier version of the entry — nothing to apply):
 
-- **Constraints you must follow.** Example: toss's brand typeface (Toss Product Sans) may
-  not be redistributed, so the host app substitutes Pretendard. Apply the substitute the
-  entry names, even where the prose describes the original face.
+- **Constraints you must follow.** Example: for toss's brand typeface (Toss Product Sans)
+  no public usage terms were found, so a host app that has not confirmed permission
+  substitutes Pretendard. Apply the substitute the entry names, even where the prose
+  describes the original face.
 - **Caveats on published values.** A low-contrast pair, or a token with no published dark
   pair. Carry the value as published, but don't use it where the caveat says it fails —
   a pair below 4.5:1 is not body text (keep it to large text or icons, or pick another

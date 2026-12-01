@@ -74,6 +74,8 @@ does not read.
   kyobobook       https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap
   line-design-system  https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css
   samsung-one-ui  https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css
+  toss            https://static.toss.im/tps/main.css
+  toss            https://static.toss.im/tps/others.css
   vapor-ui        https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
   wanted          https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css
   yeogi           https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff
