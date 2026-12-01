@@ -84,18 +84,33 @@ describe("colour table: values", () => {
       "KB색#FFBC00은 #fff!important, `#FFBC00/#ffcc00`, #000-#111 [src:1]"
     )
     expect(rowsOf(table).map(([written]) => written)).toEqual([
-      "#000",
-      "#111",
+      "#000000",
+      "#111111",
       "#FFBC00",
       "#FFCC00",
-      "#FFF",
+      "#FFFFFF",
     ])
+  })
+
+  // The draft's trailing comment writes six or eight digits, so a colour the
+  // research wrote short has to be found under that spelling.
+  it("gives a short hex and its long form one row", () => {
+    const table = buildOklchTable(
+      "`#fff` `#FFFFFF` `#0008` `#00000088` `#000@0.5`"
+    )
+    expect(Object.fromEntries(rowsOf(table))).toEqual({
+      "#000000@0.5": "oklch(0.000 0.000 0 / 50%)",
+      "#00000088": "oklch(0.000 0.000 0 / 53%)",
+      "#FFFFFF": "oklch(1.000 0.000 0)",
+    })
+    expect(rowsOf(table)).toHaveLength(3)
   })
 
   it("takes no colour from an address, an anchor, or a longer token", () => {
     const research = [
       "1. https://example.com/guide#add — 가이드",
       "2. https://example.com/a?x=1#bad",
+      "3. https://brand.co.kr/디자인#face <https://brand.co.kr/색/안내#fab>",
       "[목차](#cafe-menu) [얼굴](#face) `#face_id` `&#123;` `item#abc` `#12345` `#1234567`",
       "`#FFBC00FFA`",
     ].join("\n")

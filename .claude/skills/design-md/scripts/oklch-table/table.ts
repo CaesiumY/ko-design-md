@@ -27,10 +27,11 @@ function formatOklch(lab: Oklab, percent: number | null): string {
 const writtenPercent = (alpha: number) => Number((alpha * 100).toFixed(4))
 
 const ALPHA = String.raw`(?:\d*\.)?\d+%?`
-// A web address (up to the first character that cannot be part of one in prose)
-// or the target of a link within the page. Removed before the hex search,
-// because a fragment such as `#add` is also a well-formed colour.
-const ADDRESS = /https?:\/\/(?:(?![<>()[\]"'`|])[!-~])+|\]\(#[^()\s]*\)/g
+// A web address (up to white space, a bracket, a quote, or a table bar; its
+// path may be written in Korean) or the target of a link within the page.
+// Removed before the hex search, because a fragment such as `#add` is also a
+// well-formed colour.
+const ADDRESS = /https?:\/\/[^\s<>()[\]"'`|]+|\]\(#[^()\s]*\)/g
 // `#rgb`…`#rrggbbaa` standing on its own: not inside a word or a character
 // reference (`&#123;`) and not the start of a longer name (`#add-to-cart`).
 const DIGITS = "[0-9a-fA-F]"
@@ -62,6 +63,11 @@ function readAlpha(written: string): number | null {
 // OKLCH.
 type Row = [string, string]
 
+// A short hex is written out (`#fff` is `#FFFFFF`), so that it shares a row with
+// the long form the draft's trailing comments use.
+const longHex = (hex: string) =>
+  (hex.length <= 5 ? hex.replace(/[0-9a-f]/gi, "$&$&") : hex).toUpperCase()
+
 function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
   const colour = hexToOklab(hex)
   if (!colour) return null
@@ -70,13 +76,13 @@ function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
     // the catalog writes it (`#00000008` is 3%).
     const percent =
       colour.alpha === null ? null : Math.round(colour.alpha * 100)
-    return [hex.toUpperCase(), formatOklch(colour.lab, percent)]
+    return [longHex(hex), formatOklch(colour.lab, percent)]
   }
   const alpha = readAlpha(writtenAlpha)
   // Two opacities on one colour say nothing certain.
   if (alpha === null || colour.alpha !== null) return null
   return [
-    `${hex.toUpperCase()}@${alpha}`,
+    `${longHex(hex)}@${alpha}`,
     formatOklch(colour.lab, writtenPercent(alpha)),
   ]
 }
