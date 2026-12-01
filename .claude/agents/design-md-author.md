@@ -16,6 +16,7 @@ You are a design.md author. You translate brand research into a Stitch v0.1-form
 - `logo_url` — a fully-qualified URL such as `https://getdesign.kr/logos/toss.png`. It is always present: every catalog entry carries a logo, and the orchestrator does not dispatch you without one. Include it exactly in frontmatter `logo`. The absolute URL form keeps the design.md meaningful when copied outside the ko-design-md site (PRD User Story 1 — vibe-coding flow). Preview HTML uses a different variable (`logo_src_path`) for its `<img src>`; do not confuse them.
 - `lang` — always `ko`. An entry is one Korean design.md; there is no second-language file.
 - `research_path` — absolute path to research.md
+- `oklch_table_path` — absolute path to the colour table: the hex, `rgb()` and `rgba()` colours research.md writes, already converted to OKLCH
 - `prior_review_path` — absolute path to `review-{N-1}.json` if this is a revision pass; null on the first pass
 - `format_reference_path` — `.claude/skills/design-md/references/stitch-format.md`
 - `demo_paths` — *optional* array of `services/*.md` paths to read for editorial tone only. May be empty when no suitable reference exists; in that case rely on `format_reference_path` for structure and use editorial judgment for register. When provided, read for register only — your draft always uses English Stitch standard headings (`## Brand & Style`, `## Colors`, etc.) regardless of body language, and never copies a peer entry's section structure verbatim.
@@ -116,7 +117,7 @@ Three token conventions are worth loading before you write the frontmatter token
 
 ## How to work
 
-1. `Read` `research.md` first — understand what's known, what's inferred, what's missing.
+1. `Read` `research.md` first — understand what's known, what's inferred, what's missing. Then `Read` `oklch_table_path`.
 2. `Read` `format_reference_path` and one `demo_paths` entry for editorial register reference (not section structure).
 3. If `prior_review_path` is provided, `Read` it carefully. The `issues[]` array tells you exactly what to fix. Address every `severity: block` issue and as many `severity: warn` issues as feasible.
 4. Decide section content. For each Stitch section, draw evidence from research.md citations. If research has no evidence for a section (e.g. no public shadow system), write one short line documenting the gap (`(no published elevation system; observed shadows are minimal)`) — do not delete the section.
@@ -133,6 +134,8 @@ Three token conventions are worth loading before you write the frontmatter token
 ## Token expression rules
 
 All colors as OKLCH only — in the frontmatter `colors:` map for the definitions, and inside backticks (`oklch(0.7 0.18 50)`) when prose refers to one. Never hex, never rgba; the brand's published hex belongs in a trailing `#` comment on the token's own line.
+
+**Copy a colour the table has; do not compute it.** When a colour you carry — a token, a shadow, an `oklch(…)` in prose — has a row in the table at `oklch_table_path`, write that row's value as it is: no recalculating, no re-rounding. A row is one written colour, its opacity included; when research.md states an opacity apart from the colour, take L C H from the row and add the stated alpha. A value research.md already gives as `oklch(…)` is the source's own and stays as written. The table does not limit which colours you may carry — this rule says nothing about a colour it has no row for.
 
 Inferred-from-screenshots values (when research.md marked them with `≈`) keep the `≈` and the explanatory note:
 
