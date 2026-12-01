@@ -97,7 +97,7 @@ interface Coverage {
 // point at (#659); its 2 bundle-only blues stay unannotated, so drift 54 =
 // annotated 52 + 2. `drift: 0` is a different claim and is refused below.
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
-  "11st": { annotated: 31, judged: 31, drift: 33 },
+  "11st": { annotated: 31, judged: 31, drift: 33, webfont: true },
   baemin: { annotated: 172, judged: 172, drift: 199, references: 70 },
   banksalad: { annotated: 187, judged: 187, drift: 187, references: 203 },
   bezier: {
