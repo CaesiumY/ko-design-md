@@ -49,11 +49,7 @@ function mergedFile(light: string, dark: string): string {
   ].join("\n")
 }
 
-function mergedInput(
-  light: string,
-  dark: string,
-  overrides: Partial<PreviewValidationInput> = {}
-): PreviewValidationInput {
+function mergedInput(light: string, dark: string): PreviewValidationInput {
   const html = mergedFile(light, dark)
   const halves = splitMergedPreview(html, Buffer.byteLength(html))
   return {
@@ -65,7 +61,6 @@ function mergedInput(
     served: halves.served,
     variantAnchors: halves.variantAnchors,
     designMdRaw: DESIGN_MD,
-    ...overrides,
   }
 }
 
@@ -783,12 +778,8 @@ describe("a copy the pairing does not find is still counted", () => {
 describe("dark-scope-unread", () => {
   const COPIED_BTN =
     ".btn { padding: 8px 12px; border-radius: 8px; background: oklch(0.62 0.18 250); }"
-  const unread = (
-    light: string,
-    dark: string,
-    overrides: Partial<PreviewValidationInput> = {}
-  ) =>
-    validatePreviewPair(mergedInput(light, dark, overrides)).issues.filter(
+  const unread = (light: string, dark: string) =>
+    validatePreviewPair(mergedInput(light, dark)).issues.filter(
       (i) => i.rule === "dark-scope-unread"
     )
 
