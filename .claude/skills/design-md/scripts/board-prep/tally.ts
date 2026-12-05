@@ -28,7 +28,6 @@ export const COMPONENT_LIMIT = 5
 /** Example selectors are cut to this many characters. */
 export const SELECTOR_MAX = 60
 
-/** The component roles a page is sampled for, in the order the record lists them. */
 /**
  * Each component role and the selector that finds it, in matching order: an
  * element counts for the first role it matches (a nav link is not also a
@@ -52,6 +51,7 @@ export const COMPONENT_SELECTORS = [
   ["link", "a"],
 ] as const
 export type ComponentRole = (typeof COMPONENT_SELECTORS)[number][0]
+/** The component roles a page is sampled for, in the order the record lists them. */
 export const COMPONENT_ROLES: readonly ComponentRole[] =
   COMPONENT_SELECTORS.map(([role]) => role)
 
