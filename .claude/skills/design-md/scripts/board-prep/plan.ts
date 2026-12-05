@@ -224,6 +224,8 @@ export function parseCollectArgs(
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean)
+  // Without this an empty list reads as "nothing left to collect" and exits 0.
+  if (list.length === 0) throw new UsageError("--urls names no address")
   for (const url of list) {
     let protocol = ""
     try {

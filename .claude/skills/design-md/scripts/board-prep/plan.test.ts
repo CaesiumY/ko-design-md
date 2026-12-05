@@ -7,6 +7,7 @@ import {
   doneMarker,
   entryCache,
   pageName,
+  parseCollectArgs,
   pendingTargets,
   planOf,
   recordFile,
@@ -116,6 +117,22 @@ describe("board-prep collection plan", () => {
   // The guard judges the path after `..` and relative parts are resolved, and
   // only a folder directly under this repository's own cache passes. `resolve`
   // builds the expectations so the test reads the same on Windows and Linux.
+  it("refuses a call that names no page", () => {
+    const root = resolve("/repo")
+    const cache = resolve(root, ".claude/cache/design-md/kb")
+    for (const urls of [",", " ", " , "])
+      expect(
+        () => parseCollectArgs(["--cache", cache, "--urls", urls], root),
+        JSON.stringify(urls)
+      ).toThrow(UsageError)
+    expect(
+      parseCollectArgs(
+        ["--cache", cache, "--urls", "https://a.test/, "],
+        root
+      ).plan.pages.map((page) => page.url)
+    ).toEqual(["https://a.test/"])
+  })
+
   it("writes only under the entry cache's board-prep folder", () => {
     const root = resolve("/repo")
     const cache = resolve(root, ".claude/cache/design-md/kb")

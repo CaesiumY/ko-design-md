@@ -11,7 +11,9 @@ const RENDER_SETTLE_MS = 15_000
 const MAX_RETRIES = 2
 
 export interface RobotsRules {
-  /** Path prefixes disallowed for the `*` user-agent group. */
+  /** `Allow` path patterns of the `*` user-agent group. */
+  allow: Array<string>
+  /** `Disallow` path patterns of the `*` user-agent group. */
   disallow: Array<string>
 }
 
@@ -152,13 +154,16 @@ export async function fetchRendered(
 }
 
 /**
- * Parse robots.txt, collecting `Disallow` rules that apply to the `*`
- * user-agent group. Intentionally simple — enough for polite crawling.
+ * Parse robots.txt, collecting the `Allow` and `Disallow` rules of the groups
+ * that name the `*` user-agent. Consecutive `User-agent` lines name one group.
+ * Groups that name only other agents are not read, this crawler's own name
+ * included, and neither is `Crawl-delay`.
  */
 export function parseRobots(text: string): RobotsRules {
+  const allow: Array<string> = []
   const disallow: Array<string> = []
   let appliesToAll = false
-  let inGroup = false
+  let lastWasAgent = false
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.replace(/#.*$/, "").trim()
     if (!line) continue
@@ -167,25 +172,48 @@ export function parseRobots(text: string): RobotsRules {
     const key = line.slice(0, idx).trim().toLowerCase()
     const value = line.slice(idx + 1).trim()
     if (key === "user-agent") {
-      appliesToAll = value === "*"
-      inGroup = true
-    } else if (key === "disallow" && inGroup && appliesToAll && value) {
-      disallow.push(value)
+      appliesToAll = (lastWasAgent && appliesToAll) || value === "*"
+      lastWasAgent = true
+      continue
     }
+    if (key !== "allow" && key !== "disallow") continue
+    lastWasAgent = false
+    if (!appliesToAll || !value) continue
+    if (key === "allow") allow.push(value)
+    else disallow.push(value)
   }
-  return { disallow }
+  return { allow, disallow }
 }
 
-/** True when `url`'s path is not blocked by the collected robots rules. */
+/** A robots.txt path pattern: `*` is any run of characters, a trailing `$` the end. */
+function robotsPattern(rule: string): RegExp {
+  const anchored = rule.endsWith("$")
+  const body = anchored ? rule.slice(0, -1) : rule
+  const source = body
+    .split("*")
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*")
+  return new RegExp(`^${source}${anchored ? "$" : ""}`)
+}
+
+/**
+ * True when the robots rules do not block `url`. The rules are matched
+ * against the path and query; the longest matching rule decides, and `Allow`
+ * wins a tie. Percent-encoding is compared as written.
+ */
 export function isAllowed(url: string, rules: RobotsRules): boolean {
-  if (rules.disallow.length === 0) return true
-  let path: string
+  let target: string
   try {
-    path = new URL(url).pathname
+    const parsed = new URL(url)
+    target = parsed.pathname + parsed.search
   } catch {
     return true
   }
-  return !rules.disallow.some((rule) => path.startsWith(rule))
+  const longest = (patterns: Array<string>) =>
+    patterns
+      .filter((rule) => robotsPattern(rule).test(target))
+      .reduce((length, rule) => Math.max(length, rule.length), -1)
+  return longest(rules.allow) >= longest(rules.disallow)
 }
 
 /** Fetch and parse a site's robots.txt; missing/unreachable means no rules. */
@@ -198,9 +226,9 @@ export async function fetchRobots(
       headers: { "user-agent": userAgent },
       signal: AbortSignal.timeout(10_000),
     })
-    if (!res.ok) return { disallow: [] }
+    if (!res.ok) return { allow: [], disallow: [] }
     return parseRobots(await res.text())
   } catch {
-    return { disallow: [] }
+    return { allow: [], disallow: [] }
   }
 }

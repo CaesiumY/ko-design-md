@@ -9,11 +9,23 @@ describe("parseRobots", () => {
     expect(rules.disallow).toEqual(["/private", "/tmp"])
   })
 
+  it("collects Allow rules for the wildcard agent", () => {
+    const rules = parseRobots("User-agent: *\nDisallow: /\nAllow: /$")
+    expect(rules).toEqual({ allow: ["/$"], disallow: ["/"] })
+  })
+
   it("ignores rules that belong to other named agents", () => {
     const rules = parseRobots(
-      "User-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin"
+      "User-agent: BadBot\nDisallow: /\nAllow: /open\n\nUser-agent: *\nDisallow: /admin"
     )
-    expect(rules.disallow).toEqual(["/admin"])
+    expect(rules).toEqual({ allow: [], disallow: ["/admin"] })
+  })
+
+  it("reads consecutive User-agent lines as one group", () => {
+    const rules = parseRobots(
+      "User-agent: *\nUser-agent: OtherBot\nDisallow: /a\n\nUser-agent: OtherBot\nDisallow: /b"
+    )
+    expect(rules.disallow).toEqual(["/a"])
   })
 
   it("strips comments and blank lines", () => {
@@ -22,22 +34,58 @@ describe("parseRobots", () => {
   })
 
   it("returns no rules for empty input", () => {
-    expect(parseRobots("").disallow).toEqual([])
+    expect(parseRobots("")).toEqual({ allow: [], disallow: [] })
   })
 })
 
 describe("isAllowed", () => {
-  const rules = { disallow: ["/private"] }
+  const allowed = (robots: string, path: string) =>
+    isAllowed(`https://x.com${path}`, parseRobots(`User-agent: *\n${robots}`))
 
   it("blocks paths under a disallowed prefix", () => {
-    expect(isAllowed("https://x.com/private/page", rules)).toBe(false)
+    expect(allowed("Disallow: /private", "/private/page")).toBe(false)
   })
 
   it("allows paths outside disallowed prefixes", () => {
-    expect(isAllowed("https://x.com/public/page", rules)).toBe(true)
+    expect(allowed("Disallow: /private", "/public/page")).toBe(true)
   })
 
   it("allows everything when there are no rules", () => {
-    expect(isAllowed("https://x.com/anything", { disallow: [] })).toBe(true)
+    expect(
+      isAllowed("https://x.com/anything", { allow: [], disallow: [] })
+    ).toBe(true)
+  })
+
+  it("reads * as any run of characters", () => {
+    expect(allowed("Disallow: /*", "/")).toBe(false)
+    expect(allowed("Disallow: /*", "/anything/at/all")).toBe(false)
+    expect(allowed("Disallow: /*.do", "/main.do")).toBe(false)
+    expect(allowed("Disallow: /*.do", "/a/b.do?x=1")).toBe(false)
+    expect(allowed("Disallow: /*.do", "/main")).toBe(true)
+    // The dot is a dot, not "any character".
+    expect(allowed("Disallow: /*.do", "/xdo")).toBe(true)
+  })
+
+  it("reads a trailing $ as the end of the address", () => {
+    expect(allowed("Disallow: /*.do$", "/main.do")).toBe(false)
+    expect(allowed("Disallow: /*.do$", "/main.do?x=1")).toBe(true)
+  })
+
+  it("matches the query string along with the path", () => {
+    expect(allowed("Disallow: /*?", "/list?page=2")).toBe(false)
+    expect(allowed("Disallow: /*?", "/list")).toBe(true)
+  })
+
+  it("lets an Allow rule open what a shorter Disallow closes", () => {
+    const homeOnly = "Disallow: /\nAllow: /$"
+    expect(allowed(homeOnly, "/")).toBe(true)
+    expect(allowed(homeOnly, "/products")).toBe(false)
+    expect(allowed("Disallow: /a\nAllow: /a/b", "/a/b/c")).toBe(true)
+  })
+
+  it("lets the longer rule win, and Allow win a tie", () => {
+    expect(allowed("Allow: /a/b\nDisallow: /a/b/c", "/a/b/c/d")).toBe(false)
+    expect(allowed("Allow: /a/b\nDisallow: /a/b/c", "/a/b/x")).toBe(true)
+    expect(allowed("Disallow: /page\nAllow: /page", "/page")).toBe(true)
   })
 })

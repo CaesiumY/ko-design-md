@@ -21,6 +21,16 @@ describe("board-prep access notice", () => {
     "이메일 주소 수집 및 크롤링을 금지합니다.",
     "이메일 주소가 포함된 콘텐츠가 자동 수집 프로그램으로 수집되는 것을 금지합니다.",
     "Automated collection of email addresses and prices is prohibited.",
+    // Something else is collected along with the addresses: what stands
+    // between the address and "수집" is more than the means.
+    "이메일 주소를 비롯한 본 사이트의 내용을 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "이메일 주소를 비롯해 화면 전체를 자동 프로그램으로 수집하는 것을 금지합니다.",
+    "이메일 주소를 비롯하여 본 사이트를 자동화된 프로그램으로 수집하는 것을 금지합니다.",
+    // The addresses are one item of a list, written before or after.
+    "콘텐츠 및 이메일 주소의 자동 수집을 금지합니다.",
+    "이메일 자동 수집 및 화면 수집을 금지합니다.",
+    // What is banned is access, not the collecting of addresses.
+    "메일 자동 수집 프로그램을 이용한 사이트 접근을 금지합니다.",
   ])("stops on %s", (sentence) => {
     expect(accessNotice(`머리말\n${sentence}\n꼬리말`)).toBe(sentence)
   })
@@ -42,6 +52,9 @@ describe("board-prep access notice", () => {
     "본 사이트의 메일주소를 자동 수집 프로그램으로 수집하는 것을 금지합니다.",
     "메일 주소 자동수집 금지",
     "게시된 이메일 주소를 정보통신망법에 따라 자동 수집하는 것을 금지합니다.",
+    "이메일 주소가 자동 수집 프로그램을 이용하여 무단으로 수집되는 것을 금지합니다.",
+    // The harvesting program's use is what is banned.
+    "이메일 주소 자동 수집 프로그램 사용 금지",
     "자동이체 신청은 영업점에서만 가능합니다.",
     "",
   ])("passes %s", (text) => {
