@@ -104,6 +104,7 @@ describe("isAllowed", () => {
     expect(allowed("Disallow: /a/../b", "/b")).toBe(true)
     // The same segments spelled with percent signs.
     expect(allowed("Disallow: /%2e", "/products")).toBe(true)
+    expect(allowed("Disallow: /%2e", "/%2Ewell-known/x")).toBe(false)
     expect(allowed("Disallow: /%2E%2e/x", "/x")).toBe(true)
     expect(allowed("Disallow: /a/.%2e/b", "/b")).toBe(true)
     expect(allowed("Disallow: /a/%2e%2e/b", "/a/b")).toBe(true)
