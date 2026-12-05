@@ -102,6 +102,14 @@ describe("isAllowed", () => {
     expect(allowed("Disallow: /.", "/products")).toBe(true)
     expect(allowed("Disallow: /.", "/.well-known/x")).toBe(false)
     expect(allowed("Disallow: /a/../b", "/b")).toBe(true)
+    // The same segments spelled with percent signs.
+    expect(allowed("Disallow: /%2e", "/products")).toBe(true)
+    expect(allowed("Disallow: /%2E%2e/x", "/x")).toBe(true)
+    expect(allowed("Disallow: /a/.%2e/b", "/b")).toBe(true)
+    expect(allowed("Disallow: /a/%2e%2e/b", "/a/b")).toBe(true)
+    // A percent sign that starts no escape is left alone.
+    expect(allowed("Disallow: /100%", "/100%")).toBe(false)
+    expect(allowed("Disallow: /100%", "/100")).toBe(true)
     // The rule's length is counted as encoded, however it was written.
     expect(allowed("Allow: /한글\nDisallow: /%ED%95%9C", "/한글")).toBe(true)
   })

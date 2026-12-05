@@ -185,36 +185,38 @@ export function parseRobots(text: string): RobotsRules {
   return { allow, disallow }
 }
 
-const BACKSLASH = String.fromCharCode(92)
 const upperHex = (text: string) =>
   text.replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
+
+/** The bytes `text` stands for once its percent escapes are undone. */
+const escapedBytes = (text: string) =>
+  Buffer.from(text, "utf8")
+    .toString("latin1")
+    .replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16))
+    )
 
 /**
  * A rule written the way an address comes out of `new URL`, so the two
  * compare equal however the rule's author wrote it: the same parser encodes
- * both (non-ASCII, the space, quotes and the like). Nothing is decoded. A
- * rule the parser would rewrite into another path is kept out of it: one that
- * does not start with one slash, or has a backslash or a "." or ".." segment.
+ * both (non-ASCII, the space, quotes and the like). The parser's form is
+ * taken only when encoding is all it did, which is when the rule and the
+ * result stand for the same bytes. A rule it would turn into another path
+ * (a "." or ".." segment however spelled, a backslash, no leading slash, two
+ * of them) is compared as written.
  */
 function ruleForm(rule: string): string {
-  const rewritten =
-    !rule.startsWith("/") ||
-    rule.startsWith("//") ||
-    rule.includes(BACKSLASH) ||
-    rule
-      .split("?")[0]
-      .split("/")
-      .some((segment) => segment === "." || segment === "..")
-  if (rewritten) return upperHex(rule)
   try {
     const parsed = new URL(rule, "https://robots.invalid")
     // The parser drops a "?" with nothing after it; the rule meant it.
     const query =
       parsed.search === "" && rule.includes("?") ? "?" : parsed.search
-    return upperHex(parsed.pathname + query)
+    const encoded = parsed.pathname + query
+    if (escapedBytes(encoded) === escapedBytes(rule)) return upperHex(encoded)
   } catch {
-    return upperHex(rule)
+    // Not an address the parser reads: compared as written.
   }
+  return upperHex(rule)
 }
 
 /**
