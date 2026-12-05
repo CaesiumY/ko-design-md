@@ -51,6 +51,13 @@ describe("board-prep access notice", () => {
     "Automated access (incl. e-mail harvesting) is prohibited.",
     "Automated tools (e.g. e-mail harvesting tools) are not permitted.",
     "이것을 자동화된 도구로 수집하는 것을 금지합니다 이메일도",
+    // "자동화" without "된", and the other names the tools go by.
+    "자동화 프로그램을 이용하여 정보를 수집하는 행위를 금지합니다",
+    "자동화 도구를 사용한 무단 접근을 금지합니다",
+    "매크로 프로그램을 이용한 예매를 금지합니다.",
+    "검색 로봇, 스파이더 등을 이용한 정보 수집을 금지합니다.",
+    "Use of robots, spiders or scrapers is strictly prohibited.",
+    "You may not scrape this site; doing so is prohibited.",
     // The label beside a notice, in one footer row.
     "이메일 자동수집 금지 | 본 사이트의 크롤링을 금지합니다",
   ])("stops on %s", (sentence) => {
@@ -87,6 +94,8 @@ describe("board-prep access notice", () => {
     "이메일 주소 자동 수집 프로그램 사용 금지",
     "이용약관 | 개인정보처리방침 | 이메일 자동수집 금지",
     "자동이체 신청은 영업점에서만 가능합니다.",
+    // A robot that is a product, not a crawler.
+    "로봇청소기 물걸레에 세제를 쓰는 것은 금지합니다.",
     "",
   ])("passes %s", (text) => {
     expect(accessNotice(text)).toBeNull()

@@ -149,6 +149,9 @@ export function normalizeColor(css: string): string {
 const normalizeColorsIn = (text: string) =>
   text.replace(/rgba?\([^)]*\)/g, (css) => normalizeColor(css))
 
+// Only the default, `rgba(0, 0, 0, 0)`. Another colour at zero alpha is
+// counted, because the reference inputs count it (nol's home at 1440 holds a
+// `#FFFFFF@0` background row) and the tally gives their rows back as they are.
 const isTransparent = (css: string) => normalizeColor(css) === "#000000@0"
 
 const drawnSide = (sides: Array<BorderSide>) =>

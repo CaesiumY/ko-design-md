@@ -22,9 +22,10 @@
 // notice is not caught later.
 
 const NOTICES = [
-  /(?:자동화된|자동)\s*(?:수단|프로그램|도구|접근|수집).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
-  /(?:크롤링|크롤러|스크래핑|스크레이핑).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
-  /\b(?:automated|scraping|crawling|crawlers?|bots?)\b.{0,80}\b(?:prohibited|forbidden|not (?:permitted|allowed))/i,
+  /자동(?:화(?:된|한)?)?\s*(?:수단|프로그램|도구|툴|소프트웨어|스크립트|접근|수집).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
+  // A robot only as a crawler ("검색 로봇"): on its own it is also a product.
+  /(?:크롤링|크롤러|스크래핑|스크레이핑|스크래퍼|스크레이퍼|매크로|스파이더|(?:웹|검색|수집)\s*로봇).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
+  /\b(?:automated|automation|scrap(?:e|es|ing|ers?)|crawl(?:s|ing|ers?)?|bots?|robots|spiders?)\b.{0,80}\b(?:prohibited|forbidden|not (?:permitted|allowed))/i,
 ]
 
 // "이메일 자동수집 금지", "이메일주소 무단 자동수집 금지", "이메일 주소 자동

@@ -165,6 +165,13 @@ export function parseRobots(text: string): RobotsRules {
   let appliesToAll = false
   let lastWasAgent = false
   for (const rawLine of text.split(/\r?\n/)) {
+    // User-agent lines name one group only while nothing stands between
+    // them: a blank line or any other record (Crawl-delay, Sitemap, a key not
+    // known here) ends the run. A comment line does not.
+    if (!rawLine.trim()) {
+      lastWasAgent = false
+      continue
+    }
     const line = rawLine.replace(/#.*$/, "").trim()
     if (!line) continue
     const idx = line.indexOf(":")
@@ -176,8 +183,8 @@ export function parseRobots(text: string): RobotsRules {
       lastWasAgent = true
       continue
     }
-    if (key !== "allow" && key !== "disallow") continue
     lastWasAgent = false
+    if (key !== "allow" && key !== "disallow") continue
     if (!appliesToAll || !value) continue
     if (key === "allow") allow.push(value)
     else disallow.push(value)

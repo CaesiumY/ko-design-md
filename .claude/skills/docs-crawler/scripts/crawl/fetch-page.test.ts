@@ -28,6 +28,36 @@ describe("parseRobots", () => {
     expect(rules.disallow).toEqual(["/a"])
   })
 
+  // A site that slows everyone down and blocks one named bot: the named bot's
+  // rules are not everyone's, whatever stands between the two groups.
+  it.each([
+    ["another record", "User-agent: *\nCrawl-delay: 10\nUser-agent: GPTBot"],
+    [
+      "a record and a blank line",
+      "User-agent: *\nCrawl-delay: 10\n\nUser-agent: GPTBot",
+    ],
+    [
+      "a sitemap line",
+      "User-agent: *\nSitemap: https://x.com/s.xml\nUser-agent: AhrefsBot",
+    ],
+    ["a blank line", "User-agent: *\n\nUser-agent: AhrefsBot"],
+  ])("does not join a named agent's group across %s", (_, head) => {
+    const rules = parseRobots(`${head}\nDisallow: /`)
+    expect(rules).toEqual({ allow: [], disallow: [] })
+    expect(isAllowed("https://x.com/products", rules)).toBe(true)
+  })
+
+  it("keeps a group's rules after a blank line or a comment line", () => {
+    expect(parseRobots("User-agent: *\n\nDisallow: /x").disallow).toEqual([
+      "/x",
+    ])
+    expect(
+      parseRobots(
+        "User-agent: OtherBot\n# and everyone\nUser-agent: *\nDisallow: /y"
+      ).disallow
+    ).toEqual(["/y"])
+  })
+
   it("strips comments and blank lines", () => {
     const rules = parseRobots("# header\nUser-agent: *\nDisallow: /x  # nope")
     expect(rules.disallow).toEqual(["/x"])
