@@ -28,10 +28,11 @@ const NOTICES = [
 const BY_AUTOMATED_MEANS =
   "(?:\\s+by\\s+(?:automated\\s+)?(?:programs?|means|tools?|software|bots?))?"
 // Between the address and "수집" the means may be written ("자동화된 수단으로"),
-// but not another thing being collected, a crawling ban, or a sentence end:
-// those mean the line is about more than addresses.
+// within 60 characters, but not another thing being collected, a crawling
+// ban, a comma, or a sentence end: those mean the line is about more than
+// addresses. "정보통신망법" is the law the refusal cites, not a thing collected.
 const KO_GAP =
-  "(?:(?!포함|콘텐츠|컨텐츠|데이터|자료|게시물|페이지|정보|크롤|스크래|스크레)[^.。,]){0,60}?"
+  "(?:(?!포함|콘텐츠|컨텐츠|데이터|자료|게시물|페이지|정보(?!통신망)|크롤|스크래|스크레)[^.。,]){0,60}?"
 const EMAIL_COLLECTION = [
   // "이메일주소 무단수집", "메일 주소 자동수집", "이메일 주소의 무단 수집"
   /(?:이메일|전자우편|메일|e-?mail)\s*(?:주소)?\s*(?:의|를|을|에\s*대한)?\s*(?:무단|자동|불법)?\s*수집/gi,
