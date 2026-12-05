@@ -5,7 +5,8 @@ import { accessNotice } from "./access"
 // stands (#790). The notice is read from the page's text. The email-harvesting
 // refusal in a Korean site's footer is about addresses, not about opening the
 // page: its usual wording matches no notice, and its "금지" variant is set
-// aside only as a label standing alone. Prose is judged as written.
+// aside only as a label standing alone, a few fixed words long. Anything
+// longer is prose and is judged as written.
 
 describe("board-prep access notice", () => {
   it.each([
@@ -57,8 +58,9 @@ describe("board-prep access notice", () => {
   })
 
   // Prose is not taken apart: a sentence that only bans the harvesting of
-  // addresses, worded with "자동 … 금지", stops the collector as well. A wrong
-  // stop is told to the user; a wrong pass would not be seen by anyone.
+  // addresses but spells out the means or the object stops the collector as
+  // well. A wrong stop is told to the user; a wrong pass would not be seen by
+  // anyone.
   it.each([
     "이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
     "이메일주소 자동수집 프로그램을 이용한 무단수집을 금지합니다.",

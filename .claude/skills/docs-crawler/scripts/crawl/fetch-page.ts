@@ -185,16 +185,26 @@ export function parseRobots(text: string): RobotsRules {
   return { allow, disallow }
 }
 
+const upperHex = (text: string) =>
+  text.replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
+
 /**
- * The characters an address carries percent-encoded (non-ASCII, the space,
- * and the few marks a URL path encodes) encoded, and hex digits upper-cased,
- * so a rule and an address written differently compare equal. Nothing is
- * decoded.
+ * A rule written the way an address comes out of `new URL`, so the two
+ * compare equal however the rule's author wrote it: the same parser encodes
+ * both (non-ASCII, the space, quotes and the like). Nothing is decoded. A
+ * rule that does not start with one slash is left as written.
  */
-function percentForm(text: string): string {
-  return text
-    .replace(/[^ -~]+|[ "<>`{}]/g, encodeURIComponent)
-    .replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
+function ruleForm(rule: string): string {
+  if (!rule.startsWith("/") || rule.startsWith("//")) return upperHex(rule)
+  try {
+    const parsed = new URL(rule, "https://robots.invalid")
+    // The parser drops a "?" with nothing after it; the rule meant it.
+    const query =
+      parsed.search === "" && rule.includes("?") ? "?" : parsed.search
+    return upperHex(parsed.pathname + query)
+  } catch {
+    return upperHex(rule)
+  }
 }
 
 /**
@@ -223,19 +233,19 @@ function robotsMatch(rule: string, target: string): boolean {
 /**
  * True when the robots rules do not block `url`. The rules are matched
  * against the path and query; the longest matching rule decides, its length
- * counted in percent-encoded form, and `Allow` wins a tie.
+ * counted in that encoded form, and `Allow` wins a tie.
  */
 export function isAllowed(url: string, rules: RobotsRules): boolean {
   let target: string
   try {
     const parsed = new URL(url)
-    target = percentForm(parsed.pathname + parsed.search)
+    target = upperHex(parsed.pathname + parsed.search)
   } catch {
     return true
   }
   const longest = (patterns: Array<string>) =>
     patterns
-      .map(percentForm)
+      .map(ruleForm)
       .filter((rule) => robotsMatch(rule, target))
       .reduce((length, rule) => Math.max(length, rule.length), -1)
   return longest(rules.allow) >= longest(rules.disallow)

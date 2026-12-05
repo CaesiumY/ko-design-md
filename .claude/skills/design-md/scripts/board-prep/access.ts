@@ -9,11 +9,14 @@
 // word a notice starts with, so no pattern below matches it. The variant
 // worded as a ban ("이메일 자동수집 금지") would match, so it is set aside,
 // but only as a label standing alone: the whole line, or one item of a footer
-// row split by "|". Nothing is cut out of a sentence. A sentence can join a
-// ban on the whole site to the email refusal in more ways than a list of
-// shapes can tell apart, so prose is judged as written, and an email refusal
-// written as a sentence with "자동 … 금지" in it stops the collector. So does
-// the label in a footer row split by anything other than "|".
+// row split by "|". The label is the few words of EMAIL_LABEL and nothing
+// more, ended or not ("이메일주소 자동수집을 금지합니다."). Nothing is cut out
+// of a longer sentence. A sentence can join a ban on the whole site to the
+// email refusal in more ways than a list of shapes can tell apart, so prose
+// is judged as written, and an email refusal that spells out the means or
+// the object ("이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다")
+// stops the collector. So does the label in a footer row split by anything
+// other than "|".
 // The notice patterns themselves are narrow and may miss a notice worded
 // otherwise; nothing after the collector reads the page's text, so a missed
 // notice is not caught later.

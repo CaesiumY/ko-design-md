@@ -96,6 +96,8 @@ describe("isAllowed", () => {
     expect(allowed("Disallow: /a b", "/a b")).toBe(false)
     expect(allowed("Disallow: /{x}", "/{x}")).toBe(false)
     expect(allowed('Disallow: /a"b', '/a"b')).toBe(false)
+    expect(allowed("Disallow: /a^b", "/a^b")).toBe(false)
+    expect(allowed("Disallow: /s?q='a", "/s?q='a")).toBe(false)
     // The rule's length is counted as encoded, however it was written.
     expect(allowed("Allow: /한글\nDisallow: /%ED%95%9C", "/한글")).toBe(true)
   })
