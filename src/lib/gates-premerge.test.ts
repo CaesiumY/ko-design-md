@@ -118,7 +118,9 @@ describe("runPremerge", () => {
       status: () => (aborted ? many : []),
     })
     expect(after.code).not.toBe(0)
+    expect(after.text).toContain("검사가 남긴 것")
     expect(after.text).toContain("file-9.txt")
+    expect(after.text).not.toContain("file-10.txt")
     expect(after.text).toContain("그 밖에 3개")
   })
 
@@ -182,6 +184,7 @@ describe("runPremerge", () => {
     expect(calls).toEqual(["abort"])
     expect(text).toContain("services/toss.md")
     expect(text).toContain("pnpm-lock.yaml")
+    expect(text).toContain("rebase 해 충돌을 푼 뒤 다시 돌려라")
     expect(text).not.toContain("머지해도 된다")
   })
 
@@ -362,8 +365,7 @@ describe("runPremerge", () => {
       lsRemote: () => `${NEWER}\trefs/heads/main\n`,
     })
     expect(code).not.toBe(0)
-    expect(text).toContain(BASE)
-    expect(text).toContain(NEWER)
+    expect(text).toContain(`${BASE}, 지금 원격은 ${NEWER}.`)
     expect(text).toContain("다시 돌려라")
     expect(text).not.toContain("머지해도 된다")
     expect(text).not.toContain("--match-head-commit")
@@ -373,8 +375,43 @@ describe("runPremerge", () => {
     for (const lsRemote of [() => null, () => ""]) {
       const { code, text } = harness({ lsRemote })
       expect(code).not.toBe(0)
-      expect(text).toContain("git ls-remote origin refs/heads/main")
+      expect(text).toContain(
+        `확인하지 못했다. \`git ls-remote origin refs/heads/main\` 가 ${BASE} 인지`
+      )
       expect(text).not.toContain("머지해도 된다")
+    }
+  })
+
+  it("keeps a space where a message is joined from two strings", () => {
+    // A sentence end or a comma run straight into the next word is a string
+    // literal that lost its trailing space; three messages once printed so.
+    let aborted = false
+    const leftover = {
+      abortMerge: () => {
+        aborted = true
+        return true
+      },
+      status: () => (aborted ? ["?? leftover.json"] : []),
+    }
+    const outputs = [
+      harness(),
+      harness({ status: () => [" M a.ts"] }),
+      harness({ mergeHead: () => BASE }),
+      harness({ fetch: () => false }),
+      harness({ resolve: (ref) => (ref === "HEAD" ? HEAD : null) }),
+      harness({ mergeHead: () => null, merge: () => false }),
+      harness({ mergeHead: () => null, merge: () => true }),
+      harness({ gates: () => 1 }),
+      harness({ gates: () => 1, lsRemote: () => `${NEWER}\trefs/heads/main` }),
+      harness({ abortMerge: () => false }),
+      harness(leftover),
+      harness({ lsRemote: () => `${NEWER}\trefs/heads/main` }),
+      harness({ lsRemote: () => null }),
+    ]
+    for (const { out } of outputs) {
+      for (const line of out) {
+        expect(line).not.toMatch(/[.,:][가-힣`]/u)
+      }
     }
   })
 })

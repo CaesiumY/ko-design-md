@@ -129,7 +129,7 @@ export function premergeVerdict(r: {
   const moved = r.remote !== null && r.remote !== r.tested
   const movedLine =
     `${TAG} 기준이 움직였다: 검사한 기준(${r.base.ref})은 ${r.tested},` +
-    `지금 원격은 ${r.remote}.`
+    ` 지금 원격은 ${r.remote}.`
 
   if (r.gates !== 0) {
     lines.push(
@@ -151,7 +151,7 @@ export function premergeVerdict(r: {
   if (r.remote === null) {
     lines.push(
       `${TAG} 검사는 통과했지만 원격의 기준 브랜치(${r.base.branch})를 확인하지 못했다.` +
-        `\`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
+        ` \`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
         "확인하거나 다시 돌려라."
     )
     return { code: 1, lines }
@@ -247,7 +247,7 @@ export function runPremerge(
     } else {
       out(
         `${TAG} 합치기는 되돌렸다. 기준(${base.ref})을 브랜치에 합치거나 rebase 해` +
-          "충돌을 푼 뒤 다시 돌려라."
+          " 충돌을 푼 뒤 다시 돌려라."
       )
     }
     return 1
