@@ -137,8 +137,10 @@ function stripYamlComment(value: string): string {
 // only the FORMAT lets a wrong conversion ship: a consumer copying the OKLCH
 // then renders a different colour than the brand actually uses. That is not
 // hypothetical — an audit of the catalog found a systematic lightness bias in
-// hand-computed values (the authoring agent has no shell and runs the Oklab
-// matrix by hand), so this rule closes the loop.
+// hand-computed values (the authoring agent has no shell to run the Oklab
+// matrix with), so this rule closes the loop. The onboarding skill's colour table
+// now spares the author that conversion for the research colours it has a row
+// for; a value copied from it is measured here like any other.
 //
 // Deliberate scope limits — each is a silent pass, so they are listed here
 // rather than left for the next reader to rediscover:
