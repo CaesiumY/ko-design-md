@@ -19,6 +19,8 @@ describe("board-prep access notice", () => {
     // Email addresses named among other things are not the email refusal.
     "이메일 주소를 포함한 모든 콘텐츠를 자동 수집 프로그램으로 수집하는 것을 금지하며, 무단 수집을 거부합니다.",
     "이메일 주소 수집 및 크롤링을 금지합니다.",
+    "이메일 주소가 포함된 콘텐츠가 자동 수집 프로그램으로 수집되는 것을 금지합니다.",
+    "Automated collection of email addresses and prices is prohibited.",
   ])("stops on %s", (sentence) => {
     expect(accessNotice(`머리말\n${sentence}\n꼬리말`)).toBe(sentence)
   })
@@ -35,6 +37,10 @@ describe("board-prep access notice", () => {
     "이메일주소 자동수집 프로그램을 이용한 무단수집을 금지합니다.",
     "본 사이트에 게시된 이메일 주소가 전자우편 자동 수집 프로그램을 이용하여 무단으로 수집되는 것을 금지합니다.",
     "E-mail address harvesting by automated programs is strictly prohibited.",
+    // The address as the object, with the means written between.
+    "이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "본 사이트의 메일주소를 자동 수집 프로그램으로 수집하는 것을 금지합니다.",
+    "메일 주소 자동수집 금지",
     "자동이체 신청은 영업점에서만 가능합니다.",
     "",
   ])("passes %s", (text) => {
