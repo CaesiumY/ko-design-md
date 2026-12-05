@@ -93,6 +93,17 @@ const TAG = "[gates:premerge]"
 /** How many `git status` lines a refusal shows before it counts the rest. */
 const STATUS_SHOWN = 10
 
+/** `git status` lines, indented, with the ones past `STATUS_SHOWN` counted. */
+function showStatus(
+  status: ReadonlyArray<string>,
+  out: (line: string) => void
+): void {
+  for (const line of status.slice(0, STATUS_SHOWN)) out(`  ${line}`)
+  if (status.length > STATUS_SHOWN) {
+    out(`  … 그 밖에 ${status.length - STATUS_SHOWN}개`)
+  }
+}
+
 /**
  * What the run concluded, as the lines to print last and the exit code.
  *
@@ -191,10 +202,7 @@ export function runPremerge(
       `${TAG} 작업 트리가 깨끗하지 않다. 머지되는 것은 커밋된 내용이므로, ` +
         "커밋하거나 치운 뒤 다시 돌려라:"
     )
-    for (const line of status.slice(0, STATUS_SHOWN)) out(`  ${line}`)
-    if (status.length > STATUS_SHOWN) {
-      out(`  … 그 밖에 ${status.length - STATUS_SHOWN}개`)
-    }
+    showStatus(status, out)
     return 1
   }
 
@@ -290,8 +298,13 @@ export function runPremerge(
       const left = io.status()
       if (left.length > 0 || io.lockfile() !== lockBefore) {
         restored = false
-        out(`${TAG} 작업 트리가 시작할 때와 다르다. 검사가 남긴 것:`)
-        for (const line of left.slice(0, STATUS_SHOWN)) out(`  ${line}`)
+        out(
+          `${TAG} 작업 트리가 시작할 때와 다르다.` +
+            (left.length > 0
+              ? " 검사가 남긴 것:"
+              : " pnpm-lock.yaml 이 달라져 있다.")
+        )
+        showStatus(left, out)
       }
     }
   }

@@ -102,6 +102,40 @@ describe("runPremerge", () => {
     expect(text).toContain("services/new.md")
   })
 
+  it("counts the files past the ones it lists, before the run and after it", () => {
+    const many = Array.from({ length: 13 }, (_, i) => `?? file-${i}.txt`)
+    const before = harness({ status: () => many })
+    expect(before.text).toContain("file-9.txt")
+    expect(before.text).not.toContain("file-10.txt")
+    expect(before.text).toContain("그 밖에 3개")
+
+    let aborted = false
+    const after = harness({
+      abortMerge: () => {
+        aborted = true
+        return true
+      },
+      status: () => (aborted ? many : []),
+    })
+    expect(after.code).not.toBe(0)
+    expect(after.text).toContain("file-9.txt")
+    expect(after.text).toContain("그 밖에 3개")
+  })
+
+  it("fails when the lockfile is not the one it started with, though git is clean", () => {
+    let aborted = false
+    const { code, text } = harness({
+      abortMerge: () => {
+        aborted = true
+        return true
+      },
+      lockfile: () => (aborted ? "lock-other" : "lock"),
+    })
+    expect(code).not.toBe(0)
+    expect(text).toContain("pnpm-lock.yaml 이 달라져 있다")
+    expect(text).not.toContain("머지해도 된다")
+  })
+
   it("refuses to start on top of a merge already under way, and says how to drop it", () => {
     const { code, calls, text } = harness({ mergeHead: () => BASE })
     expect(code).not.toBe(0)
