@@ -185,6 +185,7 @@ export function parseRobots(text: string): RobotsRules {
   return { allow, disallow }
 }
 
+const BACKSLASH = String.fromCharCode(92)
 const upperHex = (text: string) =>
   text.replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
 
@@ -192,10 +193,19 @@ const upperHex = (text: string) =>
  * A rule written the way an address comes out of `new URL`, so the two
  * compare equal however the rule's author wrote it: the same parser encodes
  * both (non-ASCII, the space, quotes and the like). Nothing is decoded. A
- * rule that does not start with one slash is left as written.
+ * rule the parser would rewrite into another path is kept out of it: one that
+ * does not start with one slash, or has a backslash or a "." or ".." segment.
  */
 function ruleForm(rule: string): string {
-  if (!rule.startsWith("/") || rule.startsWith("//")) return upperHex(rule)
+  const rewritten =
+    !rule.startsWith("/") ||
+    rule.startsWith("//") ||
+    rule.includes(BACKSLASH) ||
+    rule
+      .split("?")[0]
+      .split("/")
+      .some((segment) => segment === "." || segment === "..")
+  if (rewritten) return upperHex(rule)
   try {
     const parsed = new URL(rule, "https://robots.invalid")
     // The parser drops a "?" with nothing after it; the rule meant it.

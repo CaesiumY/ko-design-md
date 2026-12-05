@@ -98,6 +98,10 @@ describe("isAllowed", () => {
     expect(allowed('Disallow: /a"b', '/a"b')).toBe(false)
     expect(allowed("Disallow: /a^b", "/a^b")).toBe(false)
     expect(allowed("Disallow: /s?q='a", "/s?q='a")).toBe(false)
+    // A rule the parser would turn into another path is read as written.
+    expect(allowed("Disallow: /.", "/products")).toBe(true)
+    expect(allowed("Disallow: /.", "/.well-known/x")).toBe(false)
+    expect(allowed("Disallow: /a/../b", "/b")).toBe(true)
     // The rule's length is counted as encoded, however it was written.
     expect(allowed("Allow: /한글\nDisallow: /%ED%95%9C", "/한글")).toBe(true)
   })
