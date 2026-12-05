@@ -178,4 +178,13 @@ describe("BrowserMissingError", () => {
     expect(error.message).not.toContain("call log")
     expect(error.message).toContain(BROWSER_INSTALL_COMMAND)
   })
+
+  it("skips a blank first line, and leaves the brackets out when nothing was said", () => {
+    expect(
+      new BrowserMissingError(new Error("\n  no sandbox\n")).message
+    ).toContain("(no sandbox)")
+    expect(new BrowserMissingError(new Error("")).message).toContain(
+      "will not start. Install it with:"
+    )
+  })
 })
