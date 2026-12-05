@@ -4,6 +4,7 @@ import {
   changedOn,
   checkLastUpdated,
   isExempt,
+  mergeMismatchNote,
 } from "./last-updated-check"
 
 // The rule: editing a services/*.md means bumping its `last_updated`. It drives
@@ -367,8 +368,8 @@ Skip-Last-Updated:
 })
 
 // Which files the gate judges, and the day each changed on, from what git
-// reports. CLAUDE.md has the gates run once more with main merged in but not
-// committed (`git merge origin/main --no-commit --no-ff`); main's incoming
+// reports. The merge preflight (`pnpm gates:premerge`) runs the gates once
+// more with main merged in but not committed; main's incoming
 // edits are then staged in the working tree without being this branch's.
 describe("changedEntries", () => {
   const git = {
@@ -446,6 +447,52 @@ describe("changedEntries", () => {
         expect([status, got?.edited]).toEqual([status, true])
       }
     })
+  })
+})
+
+// PR #836: the preflight merged `origin/main`, another worktree's fetch moved
+// that ref, and the gate resolved it again to a newer commit. The run failed
+// on entries main had brought in, and the only advice was to bump them.
+describe("mergeMismatchNote", () => {
+  const MERGED = "1111111"
+  const MOVED = "2222222"
+  // toss.md came in from main with the merge; this branch never touched it.
+  const git = {
+    base: MOVED,
+    branch: [],
+    uncommitted: ["services/toss.md"],
+    untracked: [],
+    status: { "services/toss.md": "M " },
+    merging: { head: MERGED, differsFromMergeHead: [] },
+  }
+
+  it("is null with no merge staged, and when the merged commit is the base", () => {
+    expect(mergeMismatchNote({ ...git, merging: null }, "origin/main")).toBe(
+      null
+    )
+    expect(mergeMismatchNote({ ...git, base: MERGED }, MERGED)).toBe(null)
+  })
+
+  it("names both commits and both ways out when the merged commit is not the base", () => {
+    const note = mergeMismatchNote(git, "origin/main")
+    expect(note).toContain(`MERGE_HEAD ${MERGED}`)
+    expect(note).toContain(`\`origin/main\` = ${MOVED}`)
+    expect(note).toContain("pnpm gates:premerge")
+    expect(note).toContain(`--base ${MERGED}`)
+    expect(note).toContain("do not bump")
+  })
+
+  it("fires exactly when the merge is judged as no merge", () => {
+    // Judged as no merge, main's incoming file reads as edited today; judged
+    // as the preflight, it is left out. The note follows the first.
+    expect(changedEntries(git)).toEqual([
+      { file: "services/toss.md", edited: true },
+    ])
+    expect(mergeMismatchNote(git, "origin/main")).not.toBe(null)
+
+    const pinned = { ...git, base: MERGED }
+    expect(changedEntries(pinned)).toEqual([])
+    expect(mergeMismatchNote(pinned, MERGED)).toBe(null)
   })
 })
 
