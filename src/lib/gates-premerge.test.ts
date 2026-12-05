@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  PREMERGE_USAGE,
   parsePremergeArgs,
   premergeVerdict,
   remoteCommit,
@@ -506,6 +507,7 @@ describe("parsePremergeArgs", () => {
       ["--base", "upstream/main"],
       ["--base", "origin/"],
       ["--base", "origin/-x"],
+      ["--base", "origin/.x"],
       ["--base", "origin/x;echo"],
       ["--base", "origin/a b"],
       ["--base", "origin/main", "--extra"],
@@ -513,6 +515,31 @@ describe("parsePremergeArgs", () => {
     ]) {
       expect(parsePremergeArgs(argv), argv.join(" ")).toBeNull()
     }
+  })
+
+  // Git allows these names. The command takes a narrower set on purpose, so the
+  // refusal has to say which, or it reads as a typo in a valid branch name.
+  it("refuses branch names outside its ASCII subset, and the usage says what the subset is", () => {
+    for (const ref of [
+      "origin/feat/토스-보정",
+      "origin/fix+docs",
+      "origin/a@b",
+    ]) {
+      expect(parsePremergeArgs(["--base", ref]), ref).toBeNull()
+    }
+    const usage = PREMERGE_USAGE.join("\n")
+    expect(usage).toContain("--base origin/<branch>")
+    expect(usage).toContain("ASCII letters, digits")
+    for (const allowed of ['"_"', '"."', '"/"', '"-"']) {
+      expect(usage, allowed).toContain(allowed)
+    }
+  })
+
+  it("takes every character the usage names", () => {
+    expect(parsePremergeArgs(["--base", "origin/_a/B-1.x_y"])).toEqual({
+      ref: "origin/_a/B-1.x_y",
+      branch: "_a/B-1.x_y",
+    })
   })
 })
 

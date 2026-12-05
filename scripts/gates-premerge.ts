@@ -16,11 +16,15 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
-import { parsePremergeArgs, runPremerge } from "../src/lib/gates-premerge"
+import {
+  PREMERGE_USAGE,
+  parsePremergeArgs,
+  runPremerge,
+} from "../src/lib/gates-premerge"
 
 const base = parsePremergeArgs(process.argv.slice(2))
 if (base === null) {
-  console.error("usage: pnpm gates:premerge [--base origin/<branch>]")
+  for (const line of PREMERGE_USAGE) console.error(line)
   process.exit(2)
 }
 

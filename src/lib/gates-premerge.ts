@@ -29,9 +29,20 @@ export interface PremergeBase {
 // Only a branch on `origin`: the last step asks the remote whether that branch
 // still points at the commit that was checked, and a local branch or a bare
 // commit has no remote to ask. Refusing here keeps "safe to merge" from ever
-// being printed without that comparison. The branch name is what git ref names
-// are made of, and cannot start with `-` or `.`.
+// being printed without that comparison.
+//
+// The branch name is held to ASCII letters, digits and `_ . / -`, starting
+// with a letter, digit or `_`. That is narrower than git on purpose: git also
+// takes `;`, `$` and non-ASCII names, and none of those has been run through
+// this command end to end. A name outside the subset is refused with
+// `PREMERGE_USAGE`, which says so; widen the class and that line together.
 const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
+
+/** What the CLI prints for arguments `parsePremergeArgs` refuses. */
+export const PREMERGE_USAGE: ReadonlyArray<string> = [
+  "usage: pnpm gates:premerge [--base origin/<branch>]",
+  '  <branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".',
+]
 
 /**
  * The base `pnpm gates:premerge <argv>` checks against: `origin/main` with no
