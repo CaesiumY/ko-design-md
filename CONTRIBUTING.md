@@ -61,7 +61,7 @@
 3. **Stage 3: Slug 도출** — slug 확정과 기존 항목과의 충돌 처리
 4. **Stage 4: 캐시 준비** — 4a 로고 자산 배치, 4b 문서 사이트 크롤(URL 을 준 경우), 4c 디자인 보드 확인(보드 경로를 준 경우 — 승인해야 리서치로 넘어간다)
 5. **Stage 5: Research** — `research-collector`가 공개 자료를 수집해 `research.md` 작성. 이어지는 **5b: 색 변환표**에서 `pnpm build:oklch-table`이 그 hex, `rgb()`, `rgba()` 색을 OKLCH 로 바꾼 `oklch-table.md`를 만들고, Stage 6 의 author 와 reviewer 가 함께 읽는다 (조사를 다시 맡기면 지우고 새로 만든다)
-6. **Stage 6: Author ⇄ Reviewer 루프 (≤3회)** — `design-md-author`가 `draft.md`를 카탈로그 형식으로 작성하면, 먼저 **기계 게이트**(`pnpm validate:draft` — frontmatter·섹션 순서·OKLCH·인용 무결성)를 통과해야 `design-md-reviewer`가 점수화. 기계 실패는 리뷰 횟수를 소모하지 않고 author에게 즉시 되먹임. score ≥ 8/10 또는 3회 도달 시 종료.
+6. **Stage 6: Author ⇄ Reviewer 루프 (≤3회)** — `design-md-author`가 `draft.md`를 카탈로그 형식으로 작성하면, 먼저 **기계 게이트**(`pnpm validate:draft` — frontmatter·섹션 순서·OKLCH·인용 무결성)를 통과해야 `design-md-reviewer`가 점수화. 기계 실패는 리뷰 횟수를 소모하지 않고 author에게 즉시 되먹임. 리뷰가 통과(score ≥ 8/10 이고 `block` 지적이 없음)하거나 3회에 도달하면 종료.
 7. **Stage 7: 사용자 체크포인트** — 직접 검토·수정 후 승인
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성
 9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행.
@@ -137,7 +137,7 @@ PR 생성 시 자동으로 표시되는 체크리스트와 동일합니다.
 **일반 체크**
 
 - [ ] `pnpm gates && pnpm build` 통과 (`pnpm gates` 는 CI build 잡이 빌드 전에 돌리는 검사 전부를 같은 순서로 돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates --base origin/<그 브랜치>`)
-- [ ] 머지 직전 `origin/main`을 합쳐 본 상태에서 게이트 재실행 (`git merge origin/main --no-commit --no-ff` → `pnpm gates` → `git merge --abort`. 다른 브랜치 위에 쌓은 PR 은 그 브랜치를 합치고 `pnpm gates --base origin/<그 브랜치>`). PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로 둘 다 green 인데 합치면 깨지는 경우를 못 잡는다
+- [ ] 머지 직전 `pnpm gates:premerge` 통과 (최신 `origin/main` 을 합쳐 본 상태에서 `pnpm gates` 를 돌리고 되돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates:premerge --base origin/<그 브랜치>`). PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로 둘 다 green 인데 합치면 깨지는 경우를 못 잡는다
 - [ ] (에이전트 작업) 저장소 규칙 준수와 이슈 요구 충족을 따로 보는 로컬 2축 리뷰(방법은 CODING_STANDARDS.md 머리말) 결과가 **마지막 커밋까지** 결함 없음. 리뷰 뒤에 더한 커밋(지적 반영, CI 와 봇 알림 대응, 정리)도 다시 리뷰한다 ([CODING_STANDARDS.md](./CODING_STANDARDS.md))
 - [ ] DCO 서명 (`git commit -s`)
 - [ ] CONTRIBUTING.md 가이드라인 준수

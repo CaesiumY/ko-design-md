@@ -6,10 +6,13 @@
 // (default `origin/main`), so an entry with an old date that nobody touched is
 // left alone. That is what makes a hard failure safe here: the gate can never
 // block a PR over a file the PR did not edit. That holds in the merge
-// preflight too (`git merge origin/main --no-commit --no-ff`, CLAUDE.md): with
+// preflight too (`pnpm gates:premerge`, scripts/gates-premerge.ts): with
 // the base merged in but not committed, only what the working tree holds
 // beyond the base is judged, and only a change left unstaged (an unresolved
-// conflict among them) is read as an edit made today.
+// conflict among them) is read as an edit made today. It holds there only
+// while `--base` resolves to the commit that was merged, which is why the
+// preflight passes that commit rather than a ref; when the two differ, a
+// failure comes with a note saying so (`mergeMismatchNote`).
 //
 // The judgment itself lives in src/lib/last-updated-check.ts, which is pure and
 // unit-tested; this file is the git plumbing around it.
@@ -22,6 +25,7 @@ import {
   changedOn,
   checkLastUpdated,
   isExempt,
+  mergeMismatchNote,
 } from "../src/lib/last-updated-check"
 import type { LastUpdatedIssue } from "../src/lib/last-updated-check"
 
@@ -92,8 +96,8 @@ function main(): void {
   //   • diff vs HEAD — uncommitted edits to tracked files;
   //   • ls-files --others — a brand-new entry not yet `git add`ed, which is
   //     exactly what /design-md produces when it onboards a slug.
-  // With the base merged in but not committed (the merge preflight in
-  // CLAUDE.md), diff vs MERGE_HEAD stands in for the first two: what the
+  // With the base merged in but not committed (the merge preflight,
+  // `pnpm gates:premerge`), diff vs MERGE_HEAD stands in for the first two: what the
   // working tree holds beyond the base is what this branch contributes. A
   // merge of any other commit is judged as no merge. `changedEntries` makes
   // the choice; see its comment.
@@ -138,12 +142,13 @@ function main(): void {
     status[file] = git("status", "--porcelain", "--", file).slice(0, 2)
   }
 
-  const entries = changedEntries({
+  const changes = {
     ...sources,
     status,
     base: baseCommit.trim(),
     merging,
-  })
+  }
+  const entries = changedEntries(changes)
   const files = entries.map((e) => e.file)
   if (files.length === 0) {
     console.log("[last-updated] no services/*.md changed — nothing to check.")
@@ -280,6 +285,10 @@ function main(): void {
     )
   }
   if (issues.length > 0) {
+    // Before the line that says to bump: with a merge staged against another
+    // commit than the base, bumping may be the wrong fix.
+    const note = mergeMismatchNote(changes, base)
+    if (note) console.error(`\n${note}`)
     console.error(
       `\nFAILED: bump \`last_updated\` on the file(s) above. It drives sitemap ` +
         `lastmod, RSS ordering, and the home Updated badge.`

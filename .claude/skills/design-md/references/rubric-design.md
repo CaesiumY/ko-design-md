@@ -1,4 +1,4 @@
-# RUBRIC — design.md review (10 points; pass ≥ 8)
+# RUBRIC — design.md review (10 points; pass: ≥ 8 and no `block`)
 
 The design-md-reviewer subagent uses this rubric to score `draft.md` against `research.md`. Output is a `review-{N}.json` with per-item scores and issues. The reviewer never edits the draft — only scores and explains.
 
@@ -18,7 +18,7 @@ Frontmatter must read as YAML and give the site's build values it accepts (`src/
 
 **Failure modes**: typo'd key (`last-updated` instead of `last_updated`), Date object instead of string (not reachable through the frontmatter reader this item scores — the `yaml` 1.2 parser it uses keeps an unquoted ISO date as a string; the risk is a copy re-parsed outside the ko-design-md site by a YAML 1.1 parser such as js-yaml, which reads an unquoted ISO date as a Date. The template quotes both dates), off-enum category (`fintech`, `media`), an empty `## References`, an `api.anthropic.com/v1/design/h/...` handoff link (or `.claude/cache/...` path) left in `## References`, a leftover frontmatter `sources` list, slug with capitals or underscores, expected logo `https://getdesign.kr/logos/toss.png` omitted from frontmatter or downgraded to a site-relative `/logos/toss.png`.
 
-This item is **hard-fail**: if any sub-check fails, deduct the full 3 pts and mark `severity: block` in the issue list. The skill body refuses to advance to the user checkpoint without a valid frontmatter.
+This item is **hard-fail**: if any sub-check fails, deduct the full 3 pts and mark `severity: block` in the issue list. A round with that block does not pass; if the third round still has not passed, the draft goes to the user checkpoint as not passed (`SKILL.md` 6c, Stage 7).
 
 ## Item 2 — Stitch section coverage (2 pts)
 
@@ -106,4 +106,4 @@ A tagline line that fails any of the three is a `block` issue whatever the score
 }
 ```
 
-`passed = score >= 8`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (must fix to pass) or `warn` (should fix but not blocking).
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (the round does not pass while one is listed, whatever the score) or `warn` (should fix but not blocking).

@@ -1,4 +1,4 @@
-# RUBRIC — preview HTML review (10 points; pass ≥ 8)
+# RUBRIC — preview HTML review (10 points; pass: ≥ 8 and no `block`)
 
 The preview-html-reviewer subagent scores `preview.html` against the approved `draft.md` (now `services/{slug}.md`). Reviewer reads only — no edits.
 
@@ -279,4 +279,4 @@ the copy in the dark sheet."}``.
 }
 ```
 
-`passed = score >= 8`. The skill treats the preview review loop as **non-blocking** — if, at iteration 3, the score is still under 8 or the machine report still carries the thin-preview item (**Render size (9a3)** under Item 4), the skill proceeds to BUILD_OG with a warning rather than asking the user, since visual previews iterate naturally during real use.
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. The skill treats the preview review loop as **non-blocking** — a `block` keeps a round from passing and buys the author another one, but if, at iteration 3, the review still has not passed or the machine report still carries the thin-preview item (**Render size (9a3)** under Item 4), the skill proceeds to BUILD_OG with a warning rather than asking the user, since visual previews iterate naturally during real use.
