@@ -27,10 +27,12 @@ function formatOklch(lab: Oklab, percent: number | null): string {
 const writtenPercent = (alpha: number) => Number((alpha * 100).toFixed(4))
 
 const ALPHA = String.raw`(?:\d*\.)?\d+%?`
-// A web address (up to white space, a bracket, a quote, or a table bar; its
-// path may be written in Korean) or the target of a link within the page.
-// Removed before the hex search, because a fragment such as `#add` is also a
-// well-formed colour.
+// A web address starting `http(s)://` (up to white space, a bracket, a quote,
+// or a table bar; its path may be written in Korean) or a Markdown link within
+// the page written `](#target)`. Removed before the hex search, because a
+// fragment such as `#add` is also a well-formed colour. Other spellings of a
+// fragment (`href="#…"`, a link with a title, an address without `http(s)://`)
+// are not recognized and can still become a row.
 const ADDRESS = /https?:\/\/[^\s<>()[\]"'`|]+|\]\(#[^()\s]*\)/g
 // `#rgb`…`#rrggbbaa` standing on its own: not inside a word or a character
 // reference (`&#123;`) and not the start of a longer name (`#add-to-cart`).
