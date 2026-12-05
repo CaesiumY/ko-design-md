@@ -1,0 +1,253 @@
+// Board prep, screen collection (#790): what to collect, where it goes, and
+// what has already finished. Pure, so resuming is testable without a browser.
+//
+// A collection is finished only through its marker (`done.json`), which the
+// collector writes after every page of the call has been written. A run cut
+// off part-way leaves the marker as the last finished call left it, so its
+// pages are owed again. A later call that names a page or width the marker
+// lacks (a follow-up round that needs a new address) owes only that.
+
+import { dirname, join, resolve } from "node:path"
+
+export const COLLECT_DIR = "board-prep/collect"
+export const DONE_FILE = "done.json"
+/** The widths collected when the call names none. */
+export const DEFAULT_WIDTHS = [375, 1440] as const
+
+export interface PlannedPage {
+  name: string
+  url: string
+}
+export interface CollectPlan {
+  pages: Array<PlannedPage>
+  widths: Array<number>
+}
+export interface Target extends PlannedPage {
+  width: number
+}
+
+/** A short file-safe name for a page: host without `www.`, path and query. */
+export function pageName(url: string): string {
+  const parsed = new URL(url)
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "")
+  return `${host}${parsed.pathname}${parsed.search}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}
+
+/** The plan for these addresses at these widths. Two pages may not share a name. */
+export function planOf(
+  urls: Array<string>,
+  widths: Array<number>
+): CollectPlan {
+  const pages: Array<PlannedPage> = []
+  for (const url of urls) {
+    const name = pageName(url)
+    const clash = pages.find((page) => page.name === name)
+    if (clash)
+      throw new Error(
+        `${url} and ${clash.url} get the same name (${name}); collect one of them`
+      )
+    pages.push({ name, url })
+  }
+  return { pages, widths: [...widths] }
+}
+
+const targetsOf = (plan: CollectPlan): Array<Target> =>
+  plan.pages.flatMap((page) => plan.widths.map((width) => ({ ...page, width })))
+
+const sameTarget = (a: Target, b: Target) =>
+  a.url === b.url && a.width === b.width
+
+/** The targets a readable marker lists as finished; none for anything else. */
+function finishedIn(markerText: string | null): Array<Target> {
+  if (markerText === null) return []
+  try {
+    const marker = JSON.parse(markerText) as { done?: unknown }
+    if (!Array.isArray(marker.done)) return []
+    return marker.done.filter(
+      (t): t is Target =>
+        typeof t?.url === "string" &&
+        typeof t?.name === "string" &&
+        typeof t?.width === "number"
+    )
+  } catch {
+    return []
+  }
+}
+
+/** The pages at widths this plan still owes, given the marker's text (or null). */
+export function pendingTargets(
+  markerText: string | null,
+  plan: CollectPlan
+): Array<Target> {
+  const finished = finishedIn(markerText)
+  return targetsOf(plan).filter(
+    (target) => !finished.some((done) => sameTarget(done, target))
+  )
+}
+
+/**
+ * Refuses a plan page whose name a page the marker lists as finished already
+ * has under another address: its records would overwrite that page's, while
+ * the marker went on listing both as finished. The same rule as two pages of
+ * one call (`planOf`), held across calls.
+ */
+export function checkFinishedNames(
+  markerText: string | null,
+  plan: CollectPlan
+): void {
+  const finished = finishedIn(markerText)
+  for (const page of plan.pages) {
+    const clash = finished.find(
+      (done) => done.name === page.name && done.url !== page.url
+    )
+    if (clash)
+      throw new UsageError(
+        `${page.url} gets the name ${page.name}, which ${clash.url} already has in ${DONE_FILE}; collect one of them`
+      )
+  }
+}
+
+export interface InventoryEntry {
+  path: string
+  bytes: number
+  sha256: string
+}
+
+/**
+ * The marker to write once these targets are on disk, keeping what the
+ * previous marker (its text, or null) already listed.
+ */
+export function doneMarker(
+  finished: Array<Target>,
+  files: Array<InventoryEntry>,
+  finishedAt: string,
+  previousMarkerText: string | null = null
+) {
+  const earlier = finishedIn(previousMarkerText)
+  const added = finished.filter(
+    (target) => !earlier.some((done) => sameTarget(done, target))
+  )
+  return { finished_at: finishedAt, done: [...earlier, ...added], files }
+}
+
+/** The repository's cache folder that holds one entry cache per slug. */
+export const CACHE_ROOT = ".claude/cache/design-md"
+
+// Windows paths compare without regard to case (drive letters above all).
+const samePath = (a: string, b: string) =>
+  process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b
+
+/**
+ * The entry cache `cacheDir` names, resolved. `cacheDir` is resolved against
+ * `cwd` first (`..` and relative parts included), and the result must be a
+ * folder directly under `{repoRoot}/.claude/cache/design-md`. Anything else is
+ * refused, so nothing reaches `services/` or `public/` before approval. The
+ * CLIs pass the repository root they find from their own file, not the cwd.
+ */
+export function entryCache(
+  cacheDir: string,
+  repoRoot: string,
+  cwd: string = process.cwd()
+): string {
+  const dir = resolve(cwd, cacheDir)
+  if (!samePath(dirname(dir), resolve(repoRoot, CACHE_ROOT)))
+    throw new Error(
+      `--cache must be this repository's entry cache ${CACHE_ROOT}/{slug}, got ${cacheDir}`
+    )
+  return dir
+}
+
+/** The collection folder under an entry cache (see `entryCache`). */
+export function collectDir(
+  cacheDir: string,
+  repoRoot: string,
+  cwd: string = process.cwd()
+): string {
+  return join(entryCache(cacheDir, repoRoot, cwd), COLLECT_DIR)
+}
+
+/** Where one page at one width is written. */
+export function recordFile(
+  cacheDir: string,
+  repoRoot: string,
+  target: Pick<Target, "name" | "width">
+): string {
+  return join(
+    collectDir(cacheDir, repoRoot),
+    `${target.name}-${target.width}.json`
+  )
+}
+
+export interface CollectArgs {
+  /** The entry cache, resolved (see `entryCache`). */
+  cacheDir: string
+  plan: CollectPlan
+}
+
+/** Thrown for a call the collector cannot run; the CLI exits 2 on it. */
+export class UsageError extends Error {}
+
+/**
+ * `--cache <entry cache> --urls <a,b> [--widths 375,1440]`. Every address must
+ * be http(s), every width a positive integer. `repoRoot` is the repository
+ * whose entry caches `--cache` may name.
+ */
+export function parseCollectArgs(
+  argv: Array<string>,
+  repoRoot: string
+): CollectArgs {
+  const values = new Map<string, string>()
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i]
+    if (!["--cache", "--urls", "--widths"].includes(flag))
+      throw new UsageError(`Unknown argument: ${flag}`)
+    const value = argv[i + 1]
+    if (value === undefined || value.startsWith("--"))
+      throw new UsageError(`${flag} requires a value`)
+    values.set(flag, value)
+    i++
+  }
+  const given = values.get("--cache")
+  const urls = values.get("--urls")
+  if (given === undefined || urls === undefined)
+    throw new UsageError("--cache and --urls are required")
+  let cacheDir: string
+  try {
+    cacheDir = entryCache(given, repoRoot)
+  } catch (error) {
+    throw new UsageError((error as Error).message)
+  }
+  const list = urls
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean)
+  // Without this an empty list reads as "nothing left to collect" and exits 0.
+  if (list.length === 0) throw new UsageError("--urls names no address")
+  for (const url of list) {
+    let protocol = ""
+    try {
+      protocol = new URL(url).protocol
+    } catch {
+      // reported below
+    }
+    if (protocol !== "http:" && protocol !== "https:")
+      throw new UsageError(`--urls: not an http(s) address: ${url}`)
+  }
+  const widthText = values.get("--widths")
+  const widths =
+    widthText === undefined
+      ? [...DEFAULT_WIDTHS]
+      : widthText.split(",").map((w) => Number(w.trim()))
+  if (widths.length === 0 || widths.some((w) => !Number.isInteger(w) || w <= 0))
+    throw new UsageError(
+      `--widths must list positive integers, got ${widthText}`
+    )
+  try {
+    return { cacheDir, plan: planOf(list, widths) }
+  } catch (error) {
+    throw new UsageError((error as Error).message)
+  }
+}
