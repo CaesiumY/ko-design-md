@@ -143,7 +143,7 @@ The auto-detect pattern for the catalog grid logo is exactly `public/logos/{slug
 cd "${repo_root}" && pnpm board-prep:check-browser
 ```
 
-Exit 0 → go on. Exit 3 → no browser is installed: tell the user the install command it prints and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. The crawl and Stage 4b2's collection then start together in the background, as `references/board-prep-research.md` says, and both must finish before Stage 4c.
+Exit 0 → go on. Exit 3 → no browser is installed: tell the user the install command it prints and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. Exit 1 → the check itself failed: show the user what it printed and stop the run the same way, starting neither. The crawl and Stage 4b2's collection then start together in the background, as `references/board-prep-research.md` says, and both must finish before Stage 4c.
 
 If `docs_site_url` is empty or "없음", skip the crawl and set `crawl_corpus_path = "none"`.
 
@@ -155,14 +155,14 @@ cd "${repo_root}" && pnpm crawl:docs "${docs_site_url}" --out "${repo_root}/.cla
 
 The crawl writes `crawl-corpus.md` (the merged corpus) plus `crawl/pages/*.md`, the downloaded `crawl/images/`, and `crawl/manifest.json` into the (gitignored) cache directory. The crawler would install a missing browser by itself (~150MB); the browser check above is what stops it from doing so mid-run.
 
-After it returns, verify the corpus landed:
+The crawl runs in the background beside the screen collection. When the crawl's task finishes, verify the corpus landed:
 
 ```bash
 [ -s "${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md" ] && echo CORPUS_OK || echo CORPUS_MISSING
 ```
 
 - `CORPUS_OK` → set `crawl_corpus_path = ${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md`.
-- `CORPUS_MISSING`, or the crawl exited non-zero → the crawl failed. It is best-effort: research can still proceed from `source_urls`. `AskUserQuestion`: "문서 사이트 크롤 실패 — (a) 다시 시도 / (b) 크롤 없이 진행 / (c) 취소". On "다시 시도" re-run the crawl; on "크롤 없이 진행" set `crawl_corpus_path = "none"`; on "취소" abort with the resume path.
+- `CORPUS_MISSING`, or the crawl exited non-zero → the crawl failed. It is best-effort: research can still proceed from `source_urls`. `AskUserQuestion`: "문서 사이트 크롤 실패 — (a) 다시 시도 / (b) 크롤 없이 진행 / (c) 취소". The screen collection keeps running while the question is open. On "다시 시도" re-run the crawl; on "크롤 없이 진행" set `crawl_corpus_path = "none"`; on "취소" stop the screen collection if it is still running, then abort with the resume path.
 
 ### Stage 4b2 — Board prep (every entry)
 
@@ -399,7 +399,7 @@ cd "${repo_root}" && pnpm audit:contrast:staged \
 It writes into the **same** machine report 9a2 just wrote, so the reviewer and the retrying author keep their one path each. It adds a `render` object and, for each contrast shortfall, a `warn` item in `issues` (dark-theme text first — the only contrast kind the rubric scores — then light-theme text, then non-text, each lowest ratio first, capped; the rest are counted in `render.observed.omitted`). It also counts each theme's text elements the way the CI contrast job does, in `render.observed.textElements`, and when a theme falls under that job's floor (`MIN_TEXT_ELEMENTS`) it puts one thin-preview `warn` ahead of the contrast items, outside the cap and not counted in `omitted` — the item whose `section` starts with `text elements —`, which the rubric's Item 4 scores. It never adds a `block` and never changes `passed`.
 
 - **Always proceed to 9b** after it, whatever it found. 9a3 is an observation, not a gate: a staged preview has no baseline row, so a shortfall cannot be told apart from two published brand values that simply fall short, and blocking would push the author to discard a published value to get through. Convergence stays with the review and the gate's blocks (9c's pass rule), plus one thing 9c checks besides them — a thin preview gets another author pass (see `size_result` below); drift stays with the CI contrast job.
-- **`render.skipped`** (no Chromium on this machine, or the measurement broke) → note it for Stage 13 as `render_result = skipped` with the `reason`, and proceed. Do **not** install a browser inside the session. A skipped report carries no `observed` key at all, so it can never be read as a clean run.
+- **`render.skipped`** (the browser could not start, or the measurement broke) → note it for Stage 13 as `render_result = skipped` with the `reason`, and proceed. Do **not** install a browser inside the session. A skipped report carries no `observed` key at all, so it can never be read as a clean run.
 - Otherwise, when `render.observed.measured` is 0, record `render_result = empty` — the page rendered but nothing was collected, which is no more a pass than a skip. When `render.observed.fail` is 0, record `render_result = ok` with `render.observed.held` (rows the judge could not decide — a gradient, an overlay); else `render_result = warn` with the fail count.
 - Separately, for the preview's size: when `issues` carries the item whose `section` starts with `text elements —`, record `size_result = thin` with `render.observed.textElements`; otherwise, under `render.observed`, `size_result = ok` with the same counts; under `render.skipped`, `size_result = skipped` with the same `reason`. Size is not contrast — a preview with no shortfall can still be too thin for the CI contrast job — so the two results are kept apart.
 - **Exit 2** means the command or a file it names was wrong — an unknown flag, a staged path that is not a readable file, a report path that cannot be written, an existing report from a different iteration than `--iteration`, or an existing report file that is not a machine report (not JSON, or not the 9a2 envelope — a reviewer's `preview-review-{M}.json` named by mistake is refused rather than overwritten). Fix that and rerun; it is not a measurement result. The command has no other failure exit: anything that goes wrong while measuring is the `render.skipped` outcome above.
@@ -719,7 +719,7 @@ Print a summary message containing:
   - `render_result = empty` → `렌더 대비: ⏭ 잰 행 없음 — 렌더는 됐지만 수집된 텍스트·비텍스트가 0개`
   - `render_result = skipped` → `렌더 대비: ⏭ 관측 건너뜀 — {reason}`
 
-  Neither the skipped line nor the empty line may read like the ok line: no Chromium, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
+  Neither the skipped line nor the empty line may read like the ok line: a browser that could not start, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
 - Render size (Stage 9a3, the same machine report) — pick the line by state:
   - `size_result = ok` → `렌더 분량: ✅ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 이상`
   - `size_result = thin` → `렌더 분량: ⚠️ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 아래({short})라 PR 의 contrast 잡이 막는다`
@@ -749,7 +749,7 @@ Print a summary message containing:
 ## Edge cases
 
 - **WebFetch blocked / paywalled** — research-collector halts with INSUFFICIENT_SOURCES, skill body re-prompts user (Stage 5).
-- **No Chromium at Stage 4b** — the browser check exits 3: tell the user the install command it prints and stop the run (cache kept). Neither the crawl nor the screen collection starts. Never install a browser mid-session.
+- **No Chromium at Stage 4b** — the browser check exits 3: tell the user the install command it prints and stop the run (cache kept). Neither the crawl nor the screen collection starts. Never install a browser mid-session. When the check itself fails (exit 1), stop the same way with what it printed.
 - **Docs-site crawl yields 0 pages / fails** — Stage 4b surfaces the failure via `AskUserQuestion`; research proceeds from `source_urls` alone with `crawl_corpus_path = "none"`.
 - **Design review never passes in 3 iterations** (score under 8, or a `block` still listed) — checkpoint shows the failing draft and verdict; user decides via AskUserQuestion.
 - **Render observation skipped (Stage 9a3)** — a run that reaches 9a3 has passed the Stage 4b browser check, so Chromium is normally there; if the browser still cannot start or the measurement breaks, the report says `render.skipped` with a reason; continue to 9b and carry the skip into the Stage 13 line. Never install a browser mid-session to make it run.
