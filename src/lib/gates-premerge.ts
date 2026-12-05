@@ -128,12 +128,12 @@ export function premergeVerdict(r: {
   const lines: Array<string> = []
   const moved = r.remote !== null && r.remote !== r.tested
   const movedLine =
-    `${TAG} 기준이 움직였다: 검사한 ${r.base.ref} 는 ${r.tested}, ` +
+    `${TAG} 기준이 움직였다: 검사한 기준(${r.base.ref})은 ${r.tested},` +
     `지금 원격은 ${r.remote}.`
 
   if (r.gates !== 0) {
     lines.push(
-      `${TAG} 실패: ${r.base.ref}(${r.tested})를 합친 상태에서 검사를 통과하지 못했다. ` +
+      `${TAG} 실패: 기준(${r.base.ref} = ${r.tested})을 합친 상태에서 검사를 통과하지 못했다. ` +
         "멈춘 곳은 위 출력에 있다."
     )
     if (moved) {
@@ -150,7 +150,7 @@ export function premergeVerdict(r: {
   }
   if (r.remote === null) {
     lines.push(
-      `${TAG} 검사는 통과했지만 원격의 ${r.base.branch} 를 확인하지 못했다. ` +
+      `${TAG} 검사는 통과했지만 원격의 기준 브랜치(${r.base.branch})를 확인하지 못했다.` +
         `\`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
         "확인하거나 다시 돌려라."
     )
@@ -163,7 +163,7 @@ export function premergeVerdict(r: {
     return { code: 1, lines }
   }
   lines.push(
-    `${TAG} 통과: ${r.base.ref}(${r.tested})를 합친 상태에서 검사를 모두 통과했고, ` +
+    `${TAG} 통과: 기준(${r.base.ref} = ${r.tested})을 합친 상태에서 검사를 모두 통과했고, ` +
       "원격의 기준도 그대로다. 이 기준으로 머지해도 된다.",
     `${TAG} 검사한 커밋만 머지되게 하려면: gh pr merge --match-head-commit ${r.head}`
   )
@@ -209,7 +209,7 @@ export function runPremerge(
   out(`${TAG} ▶ git fetch origin`)
   if (!io.fetch()) {
     out(
-      `${TAG} \`git fetch origin\` 이 실패해 최신 ${base.ref} 를 가져오지 못했다.`
+      `${TAG} \`git fetch origin\` 이 실패해 기준(${base.ref})의 최신 커밋을 가져오지 못했다.`
     )
     return 1
   }
@@ -217,12 +217,12 @@ export function runPremerge(
   const head = io.resolve("HEAD")
   if (tested === null || head === null) {
     out(
-      `${TAG} \`${tested === null ? base.ref : "HEAD"}\` 를 커밋으로 풀지 못했다. ` +
+      `${TAG} 커밋으로 풀지 못했다: \`${tested === null ? base.ref : "HEAD"}\`. ` +
         "원격에 그 브랜치가 있는지 확인하라."
     )
     return 1
   }
-  out(`${TAG} 기준 ${base.ref} 를 ${tested} 로 고정한다.`)
+  out(`${TAG} 기준을 고정한다: ${base.ref} = ${tested}`)
 
   const lockBefore = io.lockfile()
   out(`${TAG} ▶ git merge ${tested} --no-commit --no-ff`)
@@ -234,7 +234,7 @@ export function runPremerge(
   if (!merged) {
     const conflicts = io.conflicts()
     out(
-      `${TAG} 실패: ${base.ref}(${tested})와 합쳐지지 않는다.` +
+      `${TAG} 실패: 기준(${base.ref} = ${tested})과 합쳐지지 않는다.` +
         (conflicts.length > 0 ? " 충돌한 파일:" : "")
     )
     for (const file of conflicts) out(`  ${file}`)
@@ -246,7 +246,7 @@ export function runPremerge(
       )
     } else {
       out(
-        `${TAG} 합치기는 되돌렸다. ${base.ref} 를 브랜치에 합치거나 rebase 해 ` +
+        `${TAG} 합치기는 되돌렸다. 기준(${base.ref})을 브랜치에 합치거나 rebase 해` +
           "충돌을 푼 뒤 다시 돌려라."
       )
     }
@@ -254,7 +254,7 @@ export function runPremerge(
   }
   if (!staged) {
     out(
-      `${TAG} 이 브랜치에 ${base.ref} 가 이미 들어 있어 합칠 것이 없다. 그대로 검사한다.`
+      `${TAG} 이 브랜치에 기준(${base.ref})이 이미 들어 있어 합칠 것이 없다. 그대로 검사한다.`
     )
   }
 
