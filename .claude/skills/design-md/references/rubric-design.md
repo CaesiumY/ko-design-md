@@ -1,4 +1,4 @@
-# RUBRIC — design.md review (10 points; pass ≥ 8)
+# RUBRIC — design.md review (10 points; pass: ≥ 8 and no `block`)
 
 The design-md-reviewer subagent uses this rubric to score `draft.md` against `research.md`. Output is a `review-{N}.json` with per-item scores and issues. The reviewer never edits the draft — only scores and explains.
 
@@ -106,4 +106,4 @@ A tagline line that fails any of the three is a `block` issue whatever the score
 }
 ```
 
-`passed = score >= 8`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (must fix to pass) or `warn` (should fix but not blocking).
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (the round does not pass while one is listed, whatever the score) or `warn` (should fix but not blocking).

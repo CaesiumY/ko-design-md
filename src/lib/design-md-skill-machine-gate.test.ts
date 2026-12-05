@@ -7,6 +7,7 @@ import {
   COMPONENT_DIMENSION_UNITS,
   COMPONENT_PROPERTIES,
   REQUIRED_SECTIONS,
+  validateDraft,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
@@ -980,6 +981,47 @@ describe("/design-md machine gates", () => {
           `${where} looks for a section starting "${words}", but the 9a3 report writes "${thin.section}"`
         ).toBe(true)
       }
+    }
+  })
+
+  // Both reviewers and their rubrics write the pass rule out, and 6c and 9c
+  // decide their loops on it. While the copies read the score alone, a review
+  // could list a `block` and still leave the loop as passed — so every site is
+  // held to one expression.
+  it("holds every reviewer, rubric and loop decision to one pass rule", () => {
+    const stated = [
+      DESIGN_MD_REVIEWER_AGENT,
+      DESIGN_MD_RUBRIC_DESIGN,
+      PREVIEW_HTML_REVIEWER_AGENT,
+      DESIGN_MD_RUBRIC_PREVIEW,
+    ].map((path) => {
+      const rules = [...readRepoFile(path).matchAll(/`passed = ([^`]+)`/g)].map(
+        (m) => m[1]
+      )
+      expect(rules, `${path} must write the pass rule once`).toHaveLength(1)
+      return [path, rules[0]] as const
+    })
+    const [, rule] = stated[0]
+    for (const [path, other] of stated) {
+      expect(other, `${path} writes a different pass rule`).toBe(rule)
+    }
+
+    // The severity the rule shuts out is one the gate's own reports use, so
+    // the reviewer's issues and a mirrored machine issue are judged alike.
+    const shutOut = /severity !== "(\w+)"/.exec(rule)?.[1]
+    expect(shutOut, "the pass rule must shut out a severity").toBeDefined()
+    const emptyDraft = validateDraft("", { filePath: "services/empty.md" })
+    expect(emptyDraft.issues.map((i) => i.severity)).toContain(shutOut)
+
+    for (const [where, text] of [
+      ["SKILL.md Stage 6c", skillBetween("### 6c.", "## Stage 7")],
+      ["SKILL.md Stage 9c", skillBetween("### 9c.", "## Stage 10")],
+    ] as const) {
+      // 6c names the fields through the review it read; 9c names them bare.
+      const exit = /^- If `([^`]+)`/m.exec(text)?.[1].replaceAll("review.", "")
+      expect(exit, `${where} must leave its loop on the pass rule`).toBe(
+        `passed && ${rule}`
+      )
     }
   })
 

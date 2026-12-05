@@ -45,7 +45,7 @@ Exactly one file at `output_path`:
 }
 ```
 
-`passed = (score >= 8)`. Score is the sum of `earned`. `rubric` MUST contain all 5 items in this order with these exact `item` strings — even if `earned: 0`.
+`passed = score >= 8 && issues.every(i => i.severity !== "block")` — one `block` makes `passed` false, whatever the score. Score is the sum of `earned`. `rubric` MUST contain all 5 items in this order with these exact `item` strings — even if `earned: 0`.
 
 ## How to work
 
@@ -65,7 +65,7 @@ Exactly one file at `output_path`:
 
 `issues[].fix` must be **concrete and actionable** — the author will use it directly to revise. Bad: "Improve the colors section." Good: "In `## Colors`, replace `#FF8800` with `oklch(0.7 0.18 50)` to match research.md `[src:2]`."
 
-`severity: block` means the draft cannot pass this round even if the score is technically >= 8. Use sparingly — only for hard schema violations (Item 1 sub-checks), fabricated facts (Item 4 systematic divergence), and the cases the rubric marks `block` whatever the score (in Item 3, and the tagline line in Item 5).
+`severity: block` means the draft cannot pass this round even if the score is >= 8. Use sparingly — only for hard schema violations (Item 1 sub-checks), fabricated facts (Item 4 systematic divergence), the cases the rubric marks `block` whatever the score (in Item 3, and the tagline line in Item 5), and the blocks in the machine report. Mirror every one of those into `issues`, whichever item it belongs to (`[src:N]`/References integrity included): they reach you when the author's machine retries ran out, and one left out lets the round pass over it.
 
 `severity: warn` is used for everything else worth fixing.
 
