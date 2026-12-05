@@ -1,0 +1,310 @@
+// `pnpm gates:premerge` — the merge preflight as one command: merge the base
+// in without committing, run `pnpm gates` on the merged tree, put the tree
+// back, and say whether the base that was checked is still the remote's. CLI
+// wrapper: scripts/gates-premerge.ts, which holds the git and pnpm calls; the
+// order they run in and every message are decided here, where they are
+// unit-tested.
+//
+// Why merge at all: CI runs each PR against its own base, so two PRs can both
+// be green and still break once both are on main (a per-slug table one adds
+// and an entry the other adds). Only the merged tree shows that.
+//
+// Why it is one command: the hand-typed form (`git fetch origin && git merge
+// origin/main --no-commit --no-ff`, `pnpm gates`, `git merge --abort`) named
+// the base by ref in two places. Worktrees share remote refs, so a fetch in
+// another session moved `origin/main` between the merge and the date check;
+// the check then resolved a different commit from the one merged, read the
+// merge as no merge, and failed on entries main brought in (PR #836). Here the
+// ref is resolved once and the commit is what gets merged, passed to
+// `pnpm gates --base`, and compared with the remote at the end.
+
+/** The remote branch a PR merges into, as `--base` names it. */
+export interface PremergeBase {
+  /** `origin/main` — the remote-tracking ref, resolved once per run. */
+  ref: string
+  /** `main` — the branch asked of the remote when the run ends. */
+  branch: string
+}
+
+// Only a branch on `origin`: the last step asks the remote whether that branch
+// still points at the commit that was checked, and a local branch or a bare
+// commit has no remote to ask. Refusing here keeps "safe to merge" from ever
+// being printed without that comparison. The branch name is what git ref names
+// are made of, and cannot start with `-` or `.`.
+const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
+
+/**
+ * The base `pnpm gates:premerge <argv>` checks against: `origin/main` with no
+ * arguments, or `--base origin/<branch>` for a branch stacked on another. Null
+ * for anything else, which the CLI answers with its usage line.
+ */
+export function parsePremergeArgs(
+  argv: ReadonlyArray<string>
+): PremergeBase | null {
+  if (argv.length === 0) return { ref: "origin/main", branch: "main" }
+  if (argv.length !== 2 || argv[0] !== "--base") return null
+  const match = ORIGIN_BRANCH.exec(argv[1])
+  return match ? { ref: argv[1], branch: match[1] } : null
+}
+
+/**
+ * The commit `git ls-remote origin refs/heads/<branch>` reports for `branch`,
+ * or null when the output has no line for exactly that ref (the branch is
+ * gone, or the command printed nothing).
+ */
+export function remoteCommit(lsRemote: string, branch: string): string | null {
+  for (const line of lsRemote.split(/\r?\n/)) {
+    const [sha, ref] = line.trim().split(/\s+/)
+    if (ref === `refs/heads/${branch}` && /^[0-9a-f]{40,64}$/.test(sha)) {
+      return sha
+    }
+  }
+  return null
+}
+
+/** What the run needs from git, pnpm and the file system. */
+export interface PremergeIo {
+  /** `git status --porcelain` lines, untracked files included. */
+  status: () => Array<string>
+  /** The commit a staged merge is bringing in (`MERGE_HEAD`), or null. */
+  mergeHead: () => string | null
+  /** `git fetch origin`; false when it failed. */
+  fetch: () => boolean
+  /** The commit `ref` names, or null when it does not resolve. */
+  resolve: (ref: string) => string | null
+  /** `git merge <sha> --no-commit --no-ff`; false when git exited nonzero. */
+  merge: (sha: string) => boolean
+  /** Files left in conflict by the merge. */
+  conflicts: () => Array<string>
+  /** `git merge --abort`; false when it failed. */
+  abortMerge: () => boolean
+  /** Something that changes whenever pnpm-lock.yaml does; null when absent. */
+  lockfile: () => string | null
+  /** `pnpm install --frozen-lockfile`; the exit code, null when there is none. */
+  install: () => number | null
+  /** `pnpm gates --base <sha>`; the exit code, null when there is none. */
+  gates: (sha: string) => number | null
+  /** stdout of `git ls-remote origin refs/heads/<branch>`; null on failure. */
+  lsRemote: (branch: string) => string | null
+}
+
+const TAG = "[gates:premerge]"
+
+/** How many `git status` lines a refusal shows before it counts the rest. */
+const STATUS_SHOWN = 10
+
+/**
+ * What the run concluded, as the lines to print last and the exit code.
+ *
+ * Only one outcome exits 0: the gates passed on the merged tree, the tree was
+ * put back, and the remote branch still points at the commit that was merged.
+ * The `--match-head-commit` line is printed there and nowhere else, so
+ * `pnpm gates:premerge && gh pr merge …` cannot merge on anything less.
+ */
+export function premergeVerdict(r: {
+  base: PremergeBase
+  /** The commit that was merged in and checked against. */
+  tested: string
+  /** The branch's own commit, which the PR's head must still be. */
+  head: string
+  /** Exit code of the gates (or of the install before them); null for none. */
+  gates: number | null
+  /** False when the tree or the packages could not be put back. */
+  restored: boolean
+  /** What the remote reports for the base branch now; null when unknown. */
+  remote: string | null
+}): { code: number; lines: Array<string> } {
+  const lines: Array<string> = []
+  const moved = r.remote !== null && r.remote !== r.tested
+  const movedLine =
+    `${TAG} 기준이 움직였다: 검사한 ${r.base.ref} 는 ${r.tested}, ` +
+    `지금 원격은 ${r.remote}.`
+
+  if (r.gates !== 0) {
+    lines.push(
+      `${TAG} 실패: ${r.base.ref}(${r.tested})를 합친 상태에서 검사를 통과하지 못했다. ` +
+        "멈춘 곳은 위 출력에 있다."
+    )
+    if (moved) {
+      lines.push(`${movedLine} 고친 뒤 다시 돌리면 새 기준으로 본다.`)
+    }
+    return { code: r.gates === null ? 1 : r.gates, lines }
+  }
+  if (!r.restored) {
+    lines.push(
+      `${TAG} 검사는 통과했지만 작업 트리를 되돌리지 못했다. ` +
+        "위 안내대로 되돌린 뒤 다시 돌려라."
+    )
+    return { code: 1, lines }
+  }
+  if (r.remote === null) {
+    lines.push(
+      `${TAG} 검사는 통과했지만 원격의 ${r.base.branch} 를 확인하지 못했다. ` +
+        `\`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
+        "확인하거나 다시 돌려라."
+    )
+    return { code: 1, lines }
+  }
+  if (moved) {
+    lines.push(
+      `${movedLine} 이 결과는 낡았으니 \`pnpm gates:premerge\` 를 다시 돌려라.`
+    )
+    return { code: 1, lines }
+  }
+  lines.push(
+    `${TAG} 통과: ${r.base.ref}(${r.tested})를 합친 상태에서 검사를 모두 통과했고, ` +
+      "원격의 기준도 그대로다. 이 기준으로 머지해도 된다.",
+    `${TAG} 검사한 커밋만 머지되게 하려면: gh pr merge --match-head-commit ${r.head}`
+  )
+  return { code: 0, lines }
+}
+
+/**
+ * Runs the merge preflight through `io` and returns the exit code.
+ *
+ * The base is resolved to a commit once, after the fetch, and that commit is
+ * what every later step uses. Once the merge is staged, the abort (and the
+ * reinstall, when the merge changed pnpm-lock.yaml) runs whether the gates
+ * passed, failed or threw, and the run then checks that the tree is clean and
+ * the lockfile is the one it started with.
+ *
+ * It starts only from a clean tree with no merge under way. An uncommitted or
+ * untracked file is not what the PR would merge, and `git merge --abort` could
+ * not tell it from what the merge brought in. A run killed midway leaves the
+ * merge staged; the next run stops here and says how to drop it.
+ */
+export function runPremerge(
+  base: PremergeBase,
+  io: PremergeIo,
+  out: (line: string) => void
+): number {
+  if (io.mergeHead() !== null) {
+    out(
+      `${TAG} 이미 합치는 중이다(MERGE_HEAD 가 있다). 지난 실행이 중간에 끊겼다면 ` +
+        "`git merge --abort` 로 되돌린 뒤 다시 돌려라."
+    )
+    return 1
+  }
+  const status = io.status()
+  if (status.length > 0) {
+    out(
+      `${TAG} 작업 트리가 깨끗하지 않다. 머지되는 것은 커밋된 내용이므로, ` +
+        "커밋하거나 치운 뒤 다시 돌려라:"
+    )
+    for (const line of status.slice(0, STATUS_SHOWN)) out(`  ${line}`)
+    if (status.length > STATUS_SHOWN) {
+      out(`  … 그 밖에 ${status.length - STATUS_SHOWN}개`)
+    }
+    return 1
+  }
+
+  out(`${TAG} ▶ git fetch origin`)
+  if (!io.fetch()) {
+    out(
+      `${TAG} \`git fetch origin\` 이 실패해 최신 ${base.ref} 를 가져오지 못했다.`
+    )
+    return 1
+  }
+  const tested = io.resolve(base.ref)
+  const head = io.resolve("HEAD")
+  if (tested === null || head === null) {
+    out(
+      `${TAG} \`${tested === null ? base.ref : "HEAD"}\` 를 커밋으로 풀지 못했다. ` +
+        "원격에 그 브랜치가 있는지 확인하라."
+    )
+    return 1
+  }
+  out(`${TAG} 기준 ${base.ref} 를 ${tested} 로 고정한다.`)
+
+  const lockBefore = io.lockfile()
+  out(`${TAG} ▶ git merge ${tested} --no-commit --no-ff`)
+  const merged = io.merge(tested)
+  // Whether there is anything to abort is read from MERGE_HEAD, not from the
+  // exit code: a base already contained in HEAD merges with exit 0 and stages
+  // nothing, and a conflict exits nonzero with the merge staged.
+  const staged = io.mergeHead() !== null
+  if (!merged) {
+    const conflicts = io.conflicts()
+    out(
+      `${TAG} 실패: ${base.ref}(${tested})와 합쳐지지 않는다.` +
+        (conflicts.length > 0 ? " 충돌한 파일:" : "")
+    )
+    for (const file of conflicts) out(`  ${file}`)
+    if (!staged) {
+      out(`${TAG} git 이 합치기를 시작하지 못했다. 까닭은 위 git 출력에 있다.`)
+    } else if (!io.abortMerge()) {
+      out(
+        `${TAG} \`git merge --abort\` 도 실패했다. \`git status\` 로 상태를 확인하라.`
+      )
+    } else {
+      out(
+        `${TAG} 합치기는 되돌렸다. ${base.ref} 를 브랜치에 합치거나 rebase 해 ` +
+          "충돌을 푼 뒤 다시 돌려라."
+      )
+    }
+    return 1
+  }
+  if (!staged) {
+    out(
+      `${TAG} 이 브랜치에 ${base.ref} 가 이미 들어 있어 합칠 것이 없다. 그대로 검사한다.`
+    )
+  }
+
+  let gates: number | null = null
+  let restored = true
+  let lockChanged = false
+  try {
+    lockChanged = io.lockfile() !== lockBefore
+    if (lockChanged) {
+      out(
+        `${TAG} 합치니 pnpm-lock.yaml 이 달라졌다. ▶ pnpm install --frozen-lockfile`
+      )
+    }
+    const installed = lockChanged ? io.install() : 0
+    if (installed !== 0) {
+      out(`${TAG} 합친 잠금 파일로 패키지를 설치하지 못했다.`)
+      gates = installed
+    } else {
+      out(`${TAG} ▶ pnpm gates --base ${tested}`)
+      gates = io.gates(tested)
+    }
+  } finally {
+    if (staged && !io.abortMerge()) {
+      restored = false
+      out(
+        `${TAG} \`git merge --abort\` 가 실패했다. 합친 상태가 남아 있으니 ` +
+          "`git status` 로 확인하고 직접 되돌려라."
+      )
+    } else {
+      if (staged) out(`${TAG} 합치기를 되돌렸다(git merge --abort).`)
+      if (lockChanged) {
+        out(`${TAG} ▶ pnpm install --frozen-lockfile (패키지 되돌리기)`)
+        if (io.install() !== 0) {
+          restored = false
+          out(
+            `${TAG} 패키지를 되돌리지 못했다. \`pnpm install --frozen-lockfile\` 을 ` +
+              "직접 돌려라."
+          )
+        }
+      }
+      const left = io.status()
+      if (left.length > 0 || io.lockfile() !== lockBefore) {
+        restored = false
+        out(`${TAG} 작업 트리가 시작할 때와 다르다. 검사가 남긴 것:`)
+        for (const line of left.slice(0, STATUS_SHOWN)) out(`  ${line}`)
+      }
+    }
+  }
+
+  const raw = io.lsRemote(base.branch)
+  const verdict = premergeVerdict({
+    base,
+    tested,
+    head,
+    gates,
+    restored,
+    remote: raw === null ? null : remoteCommit(raw, base.branch),
+  })
+  for (const line of verdict.lines) out(line)
+  return verdict.code
+}

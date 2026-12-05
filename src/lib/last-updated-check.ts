@@ -77,7 +77,7 @@ export interface ChangedEntry {
  * changed, and any status at all is an edit.
  *
  * With the base merged in but not committed, as in the merge preflight
- * CLAUDE.md prescribes (`git merge origin/main --no-commit --no-ff`), the
+ * (`pnpm gates:premerge`, scripts/gates-premerge.ts), the
  * working tree also holds what the base brings in. A file that matches the
  * base is the base's, not this branch's, so it is left out; and the merge's
  * staged result is not an edit, so only a change left unstaged in the working
@@ -89,7 +89,9 @@ export interface ChangedEntry {
  *
  * A merge of any other commit (a sibling branch, or one stopped on a
  * conflict) is judged as no merge: a file this branch changed to match that
- * commit is still this branch's change against the base.
+ * commit is still this branch's change against the base. The preflight can
+ * land there by accident, when the base ref moves between the merge and this
+ * check; `mergeMismatchNote` is what the script prints with a failure then.
  */
 export function changedEntries(git: GitChanges): Array<ChangedEntry> {
   const preflight =
@@ -104,6 +106,39 @@ export function changedEntries(git: GitChanges): Array<ChangedEntry> {
       const edited = preflight ? xy.length === 2 && xy[1] !== " " : xy !== ""
       return { file, edited }
     })
+}
+
+/**
+ * A note for a failing run while a merge is staged whose commit is not the
+ * base, which is when `changedEntries` judges the merge as no merge; null
+ * otherwise.
+ *
+ * That state is right for a sibling branch merged in by hand, and wrong for
+ * the merge preflight: there it means the base ref was resolved again after
+ * the merge and now names another commit (worktrees share remote refs, so a
+ * fetch elsewhere moves `origin/main`). Everything the merge brought in then
+ * reads as edited today and fails as stale, and the failure alone says to bump
+ * dates on files this branch never touched (PR #836). The run cannot tell the
+ * two apart, so the note states the mismatch and both ways out, and is printed
+ * only when something failed.
+ */
+export function mergeMismatchNote(
+  git: Pick<GitChanges, "base" | "merging">,
+  /** `--base` as it was given, shown beside the commit it resolved to. */
+  baseRef: string
+): string | null {
+  if (git.merging === null || git.merging.head === git.base) return null
+  const head = git.merging.head
+  return (
+    `NOTE: a merge is staged, but the commit being merged (MERGE_HEAD ${head}) ` +
+    `is not the base (\`${baseRef}\` = ${git.base}), so it was judged as no ` +
+    `merge: every file the merge brought in counts as edited today. If this is ` +
+    `the merge preflight, the base moved after the merge or another commit was ` +
+    `merged, and the failures above may be on files this branch did not edit — ` +
+    `do not bump those. Run \`git merge --abort\` and then ` +
+    `\`pnpm gates:premerge\`, which pins the base to one commit; or rerun this ` +
+    `check with \`--base ${head}\`.`
+  )
 }
 
 /**
