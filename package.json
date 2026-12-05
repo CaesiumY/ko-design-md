@@ -54,6 +54,7 @@
     "validate:spec": "tsx scripts/validate-spec.ts",
     "check:last-updated": "tsx scripts/check-last-updated.ts",
     "gates": "tsx scripts/gates.ts",
+    "gates:premerge": "tsx scripts/gates-premerge.ts",
     "build": "pnpm run build:og && vite build",
     "preview": "vite preview",
     "test": "vitest run",

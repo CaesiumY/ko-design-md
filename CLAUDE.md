@@ -14,6 +14,8 @@ pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전
                         # 준비 액션의 with(Node 버전 등)는 CI 환경이라 대조 밖이다
                         # 날짜 검사의 기준은 origin/main, 다른 브랜치 위에 쌓은 브랜치는
                         # pnpm gates --base origin/<그 브랜치>
+pnpm gates:premerge     # 머지 직전에만. 최신 origin/main 을 합쳐 본 상태에서 pnpm gates 를 돌리고
+                        # 되돌린다. CI 는 돌리지 않는 로컬 절차이고, 자세한 것은 아래 「기여 관례」
 pnpm build              # build:og + vite build, VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
 pnpm test:e2e           # E2E 스모크 — 빌드된 서버 + Chromium, CI 는 별도 e2e 잡
@@ -57,13 +59,11 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 - 무관 파일 대량 재포맷은 별도 `style:` PR로 분리.
 - **내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다.** CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.
-- **머지 직전 `origin/main`을 가져와 합본 상태에서 게이트를 다시 돌린다** —
-  `git fetch origin && git merge origin/main --no-commit --no-ff` → `pnpm gates` → `git merge --abort`.
-  PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로, 둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가
-  새로 생긴 경우)를 못 잡는다. **나중에 머지하는 브랜치가 수정을 싣는다.** 합본 중에는 날짜 검사가 main 에서
-  그대로 들어온 항목을 빼고 이 브랜치가 더한 항목만, 그 커밋 날짜로 본다. 오늘 날짜로 보는 것은 아직 `git add` 하지
-  않은 작업 트리 편집과 풀지 않은 충돌뿐이다. 다른 브랜치 위에 쌓은 브랜치는 그 브랜치를 합치고
-  `pnpm gates --base origin/<그 브랜치>` 로 돌린다. 합치는 커밋과 기준이 다르면 날짜 검사는 합본이 없을 때처럼 본다.
+- **머지 직전 합본 검사 `pnpm gates:premerge` 를 돌린다** — 최신 `origin/main` 을 커밋 없이 합친 상태에서
+  `pnpm gates` 를 돌리고 작업 트리를 되돌리며, 검사한 기준이 그사이 원격에서 움직였으면 실패한다. 다른 브랜치 위에 쌓은
+  브랜치는 `pnpm gates:premerge --base origin/<그 브랜치>`. PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로,
+  둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가 새로 생긴 경우)를 못 잡는다. **나중에 머지하는 브랜치가
+  수정을 싣는다.**
 
 ## Windows 로컬 주의
 
