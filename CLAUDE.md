@@ -45,8 +45,11 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 ## 기여 관례
 
-- 커밋은 DCO 서명: `git commit -s`. PR 템플릿 참고.
-- **에이전트는 리뷰 지적을 고친 커밋(CI 실패나 봇 댓글의 자동 알림을 받아 고친 것 포함)도 push 하기 전에 로컬
+- 커밋은 DCO 서명: `git commit -s`.
+- **에이전트가 쓰는 PR 본문은 쉬운 말 요약 아래에 Summary, Evidence, Merge Danger 세 절을 둔다**([mattpocock/skills](https://github.com/mattpocock/skills) 의
+  `/pr` 틀). `.github/PULL_REQUEST_TEMPLATE.md` 의 절과 체크 항목은 옮겨 적지 않고, 그 PR 에 해당하는 것의 결과를 Evidence 에
+  적는다. 카탈로그 항목을 더하거나 고치는 PR 만 세 절 뒤에 템플릿의 「카탈로그 PR 체크」 절을 붙인다(`CONTRIBUTING.md`).
+- **에이전트는 리뷰 뒤에 더한 커밋(리뷰 지적, CI 실패나 봇 댓글의 자동 알림을 받아 고친 것, 정리 포함)도 push 하기 전에 로컬
   리뷰를 거친다** — 방법은 `CODING_STANDARDS.md` 머리말, 무엇을 보는지는 그 파일의 「수정 커밋」.
 - **PR·이슈 본문의 첫 1~3줄은 쉬운 말 요약이다** — 무엇이 바뀌는지 · 왜 · 독자에게 무엇이 달라지는지를
   함수명·규칙 ID·단계 번호 없이 쓰고, 저장소 은어(`block`·게이트·사이드카·상류 등)는 괄호로 한 줄 풀이한다.
