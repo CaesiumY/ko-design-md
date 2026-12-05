@@ -66,6 +66,8 @@ describe("board-prep access notice", () => {
     // The ban said first, the tools after it.
     "You may not use any robot, spider or other automatic device to access the site.",
     "This site must not be accessed by bots.",
+    "Do not use robots or scrapers.",
+    "Automated bots may not be used to book tickets.",
     // The label beside a notice, in one footer row.
     "이메일 자동수집 금지 | 본 사이트의 크롤링을 금지합니다",
   ])("stops on %s", (sentence) => {
@@ -109,6 +111,17 @@ describe("board-prep access notice", () => {
     "챗봇을 이용한 상담은 평일에만 가능하며 주말 상담은 허용하지 않습니다.",
     "자바스크립트를 허용하지 않으면 일부 기능을 쓸 수 없습니다.",
     "You must not leave the robot vacuum unattended near stairs.",
+    "You must not leave the robot, charger or cable on the stairs.",
+    // A tool word and a ban word on one line that have nothing to do with
+    // each other.
+    "자동 접근 방지 문자를 입력하세요. 허용되지 않은 접근은 차단됩니다.",
+    "AI 봇을 통해 상담하세요. 상담원 연결이 허용되지 않는 시간이 있습니다.",
+    "로봇을 이용한 배송 서비스, 반려동물 반입은 금지됩니다.",
+    "You must not share your password with bots.",
+    "You may not return items purchased through automated kiosks.",
+    "Gift cards may not be redeemed with automated teller machines.",
+    "Orders must not exceed 10 items; automated emails will confirm.",
+    "Our automation tools make it easy; prohibited items are listed here.",
     "",
   ])("passes %s", (text) => {
     expect(accessNotice(text)).toBeNull()

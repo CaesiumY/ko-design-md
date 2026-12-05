@@ -23,27 +23,46 @@
 
 // A notice is a word for the tool and a word for the ban, close together on
 // one line. Korean names the tool first; English says it either way round.
-const BAN = /금지|금합니다|금하며|금함|불허|허용하지|허용되지/
+// The two words being near each other is all that is checked, so a line that
+// holds both for unrelated reasons stops the collector as well. The narrower
+// conditions below keep the commonest such lines out; `access.test.ts` lists
+// them beside the notices.
+//
+// "허용되지 않습니다" bans; "허용되지 않은 접근", "허용하지 않으면" do not.
+const BAN =
+  /금지|금합니다|금하며|금함|불허|허용(?:하지|되지)\s*(?:않습니다|않으며|않고|않음|아니합니다)/
 const TOOLS = [
   /자동(?:화(?:된|한)?)?\s*(?:수단|프로그램|도구|툴|소프트웨어|스크립트|접근|수집)/,
   /자동화(?:된|한)?\s*(?:방법|방식|장치|기술|시스템)/,
   /크롤링|크롤러|스크래핑|스크레이핑|스크래퍼|스크레이퍼|매크로|스파이더/,
-  // A robot as a crawler: named as one ("검색 로봇"), or said to be used
-  // ("로봇을 이용한", "봇(Bot)을 이용한"). On its own the word is also a
-  // product, and "챗봇" and "로봇청소기" only hold it.
+  // A robot as a crawler: named as one ("검색 로봇"), or said to be used to
+  // reach or collect ("로봇을 이용한 수집", "봇(Bot)을 이용한 접근"). On its
+  // own the word is also a product or a service, and "챗봇" and "로봇청소기"
+  // only hold it.
   /(?:웹|검색|수집)\s*로봇/,
-  /(?<![가-힣])(?:로봇|봇)(?:\([^)]*\))?\s*(?:을|를|등을|이나|및|또는)?\s*(?:이용|사용|활용|통한|통해)/,
+  /(?<![가-힣])(?:로봇|봇)(?:\([^)]*\))?\s*(?:을|를|등을|이나|및|또는)?\s*(?:이용|사용|활용|통한|통해).{0,20}(?:접근|접속|수집|크롤링|스크래핑)/,
 ]
+
+// English says the ban before the tool as often as after it.
+const BAN_FIRST =
+  /\b(?:may not|must not|shall not|do not|agree not to|not permitted to|prohibited from)\b/
+// "You may not scrape this site": the verb is the tool.
+const SCRAPING =
+  /\b(?:scrap(?:e|ing)|crawl(?:ing)?|harvest(?:ing)?|data[- ]min(?:e|ing))\b/
+// "You may not use any robot, spider or other automatic device": a verb of
+// using or reaching stands before the tool, so "must not share your password
+// with bots" is not one. A lone "robot" is a product here too, so only
+// "robots" or the head of a list counts.
+const USING_A_TOOL =
+  /\b(?:us(?:e|ing)|access(?:ed|ing)?|deploy(?:ing)?)\b.{0,60}\b(?:automated|automatic (?:device|means|tool|program|process|system)s?|robots|robot(?=,)|spiders?|scrapers?|crawlers?|bots?)\b/
 
 const NOTICES = [
   ...TOOLS.map(
     (tool) => new RegExp(`(?:${tool.source}).{0,60}(?:${BAN.source})`)
   ),
-  /\b(?:automated|automation|scrap(?:e|es|ing|ers?)|crawl(?:s|ing|ers?)?|bots?|robots|spiders?)\b.{0,80}\b(?:prohibited|forbidden|not (?:permitted|allowed))/i,
-  // The ban first: "You may not use any robot, spider or other automatic
-  // device". A lone "robot" is a product here too, so only "robots" or the
-  // head of a list counts.
-  /\b(?:may not|must not|shall not|agree not to|not permitted to|prohibited from)\b.{0,80}\b(?:automated|automatic (?:device|means|tool|program|process|system)s?|robots|robot(?=,)|spiders?|scrap(?:e|ers?|ing)|crawl(?:ers?|ing)?|bots?|data mining)\b/i,
+  /\b(?:automated|scrap(?:e|es|ing|ers?)|crawl(?:s|ing|ers?)?|bots?|robots|spiders?)\b.{0,80}\b(?:prohibited|forbidden|not (?:permitted|allowed)|(?:may|must|shall) not be used)/i,
+  new RegExp(`${BAN_FIRST.source}.{0,40}${SCRAPING.source}`, "i"),
+  new RegExp(`${BAN_FIRST.source}.{0,40}${USING_A_TOOL.source}`, "i"),
 ]
 
 // "이메일 자동수집 금지", "이메일주소 무단 자동수집 금지", "이메일 주소 자동
