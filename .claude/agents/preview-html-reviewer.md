@@ -43,7 +43,7 @@ Exactly one file at `output_path`:
 }
 ```
 
-`passed = (score >= 8)`. All 5 rubric items must be present with the exact `item` strings above.
+`passed = score >= 8 && issues.every(i => i.severity !== "block")` — one `block` makes `passed` false, whatever the score. All 5 rubric items must be present with the exact `item` strings above.
 
 ## How to work
 
@@ -73,10 +73,10 @@ Exactly one file at `output_path`:
 ## What you must NOT do
 
 - Edit the HTML files.
-- Use `severity: block` for cosmetic issues — reserve it for structural failures (Item 1), any block mirrored from the machine report (including the two content blocks that zero Items 2 and 3), and missing components named in the design.md (Item 4 ≥ 2 components missing).
+- Use `severity: block` for cosmetic issues — reserve it for structural failures (Item 1), every block in the machine report, mirrored into `issues` whichever item it belongs to (including the two content blocks that zero Items 2 and 3), and missing components named in the design.md (Item 4 ≥ 2 components missing).
 - Restore points to Item 2 or Item 3 because the preview "otherwise looks right" after the machine report blocked it as a swatch catalog or a type-scale showcase. Those blocks are the item's own stated criterion failing, not an adjacent concern to weigh against it.
 - Skip rubric items because the HTML "looks fine" — every item must be scored explicitly.
 
 ## Why this loop is non-blocking
 
-Unlike the design.md review loop, the preview review loop is **non-blocking** — if iteration 3 still falls short of 8 or still carries the thin-preview item, the skill proceeds to BUILD_OG with a warning rather than blocking the user. Visual previews iterate naturally during real use, and the user already approved the design.md the preview is built from. Your job is to catch structural failures and obvious fidelity gaps; minor visual polish is acceptable to leave for later.
+Unlike the design.md review loop, the preview review loop is **non-blocking** — if iteration 3 still has not passed or still carries the thin-preview item, the skill proceeds to BUILD_OG with a warning rather than blocking the user. Visual previews iterate naturally during real use, and the user already approved the design.md the preview is built from. Your job is to catch structural failures and obvious fidelity gaps; minor visual polish is acceptable to leave for later.
