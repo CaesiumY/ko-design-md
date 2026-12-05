@@ -58,6 +58,10 @@ export const DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS =
 export const DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS =
   ".claude/skills/design-md/board-prep/fixtures/kbstar/review/changed-keys-r1.json"
 
+// The script Stage 5b runs through its package script (#786).
+export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
+  ".claude/skills/design-md/scripts/oklch-table.ts"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -126,6 +130,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_KB_REVIEW,
   DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
   DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
+  DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

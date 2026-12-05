@@ -20,6 +20,7 @@ import {
 import {
   DESIGN_MD_AGENT_PATHS,
   DESIGN_MD_AUTHOR_AGENT,
+  DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
@@ -111,6 +112,54 @@ describe("/design-md machine gates", () => {
     expect(pkg.scripts["validate:draft"]).toContain("validate-draft")
     expect(pkg.scripts["validate:catalog"]).toContain("--services")
     expect(pkg.scripts["validate:previews"]).toContain("validate-preview")
+  })
+
+  // #786: Stage 5b builds the colour table and 6a and 6b hand it on. Each
+  // check joins a name on one side to the same name on the other — the package
+  // script to the file it runs, the table the command writes to the one the
+  // re-research step removes and the dispatches pass, and the dispatch field to
+  // what both agents and the rubric say they read.
+  it("wires the colour table from its script to the author and the reviewer", () => {
+    const at5b = readRepoFile(DESIGN_MD_SKILL).indexOf("### Stage 5b")
+    expect(at5b, "Stage 5b must exist").toBeGreaterThan(-1)
+    const research = skillBetween("## Stage 5 —", "### Stage 5b")
+    const build = skillBetween("### Stage 5b", "## Stage 6 —")
+
+    const [, script, source, table] =
+      /pnpm (build:[a-z-]+) \\\r?\n\s*"([^"]+)" \\\r?\n\s*"([^"]+)"/.exec(
+        build
+      ) ?? []
+    expect(script, "Stage 5b must run a package script").toBeDefined()
+    const pkg = JSON.parse(readRepoFile("package.json")) as {
+      scripts: Record<string, string>
+    }
+    expect(pkg.scripts[script]).toBe(`tsx ${DESIGN_MD_OKLCH_TABLE_SCRIPT}`)
+    expect(source.endsWith("/research.md")).toBe(true)
+    const file = table.slice(table.lastIndexOf("/") + 1)
+
+    // A kept table outlives the research it was built from, so the stage that
+    // writes research again has to remove the same file.
+    expect(research).toContain(`rm -f "${table}"`)
+
+    const handedTo = (from: string, to: string): string => {
+      const block = skillBetween(from, to)
+      const field = new RegExp(`^(\\w+_path): \\S+/${file}$`, "m").exec(block)
+      expect(field, `${from} must hand ${file} over in a field`).not.toBeNull()
+      return field![1]
+    }
+    const field = handedTo("### 6a. Dispatch", "### 6a2.")
+    expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
+    for (const path of [DESIGN_MD_AUTHOR_AGENT, DESIGN_MD_REVIEWER_AGENT]) {
+      const agent = readRepoFile(path)
+      const received = agent.slice(
+        agent.indexOf("## What you receive"),
+        agent.indexOf("## What you produce")
+      )
+      expect(received, `${path} does not receive ${field}`).toContain(
+        `\`${field}\``
+      )
+    }
+    expect(readRepoFile(DESIGN_MD_RUBRIC_DESIGN)).toContain(`\`${field}\``)
   })
 
   it("pins model: inherit on every pipeline agent", () => {
