@@ -172,7 +172,7 @@ Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-m
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
 - `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
 
-These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, cache kept. No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
 
 ### Stage 4c — Design board checkpoint (conditional)
 
