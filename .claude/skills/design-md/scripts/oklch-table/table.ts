@@ -36,8 +36,12 @@ const ADDRESS = /https?:\/\/[^\s<>()[\]"'`|]+|\]\(#[^()\s]*\)/g
 // reference (`&#123;`) and not the start of a longer name (`#add-to-cart`).
 const DIGITS = "[0-9a-fA-F]"
 const HEX_COLOUR = String.raw`(?<![0-9A-Za-z_&])(#(?:${DIGITS}{8}|${DIGITS}{6}|${DIGITS}{4}|${DIGITS}{3}))(?![0-9A-Za-z_]|-[0-9A-Za-z_])`
-// Research files write a translucent token as `#000000@0.5`.
-const HEX = new RegExp(`${HEX_COLOUR}(?:@(${ALPHA}))?`, "g")
+// Research files write a translucent token as `#000000@0.5`. The opacity ends
+// where a longer word or number would go on (`@2x` is none).
+const HEX = new RegExp(
+  String.raw`${HEX_COLOUR}(?:@(${ALPHA})(?![0-9A-Za-z%]|\.\d))?`,
+  "g"
+)
 const RGB_CALL = /\brgba?\(([^()]*)\)/gi
 const CHANNEL = String.raw`\s*(\d{1,3})`
 const LAST_ALPHA = String.raw`\s*(${ALPHA})\s*`
@@ -71,16 +75,16 @@ const longHex = (hex: string) =>
 function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
   const colour = hexToOklab(hex)
   if (!colour) return null
-  if (writtenAlpha === undefined) {
+  const alpha = writtenAlpha === undefined ? null : readAlpha(writtenAlpha)
+  // No tail, a tail out of range, or a second opacity beside the hex's own says
+  // nothing certain, so the row is the hex alone.
+  if (alpha === null || colour.alpha !== null) {
     // An opacity inside a hex has only 256 steps, so it is a whole percent, as
     // the catalog writes it (`#00000008` is 3%).
     const percent =
       colour.alpha === null ? null : Math.round(colour.alpha * 100)
     return [longHex(hex), formatOklch(colour.lab, percent)]
   }
-  const alpha = readAlpha(writtenAlpha)
-  // Two opacities on one colour say nothing certain.
-  if (alpha === null || colour.alpha !== null) return null
   return [
     `${longHex(hex)}@${alpha}`,
     formatOklch(colour.lab, writtenPercent(alpha)),

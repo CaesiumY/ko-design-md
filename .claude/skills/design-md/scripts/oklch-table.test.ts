@@ -79,6 +79,20 @@ describe("colour table: values", () => {
     })
   })
 
+  // An `@` tail that cannot be read must not take the colour's own row with it.
+  it("keeps the hex row when what follows @ is no opacity", () => {
+    const table = buildOklchTable(
+      "`#FFFFFF@2x` 로고, `#000000@1.5`, `#00000080@0.5`, #111111@50%off, #222222@0.5."
+    )
+    expect(rowsOf(table).map(([written]) => written)).toEqual([
+      "#000000",
+      "#00000080",
+      "#111111",
+      "#222222@0.5",
+      "#FFFFFF",
+    ])
+  })
+
   it("reads a colour where Korean text, punctuation, or a slash touches it", () => {
     const table = buildOklchTable(
       "KB색#FFBC00은 #fff!important, `#FFBC00/#ffcc00`, #000-#111 [src:1]"
