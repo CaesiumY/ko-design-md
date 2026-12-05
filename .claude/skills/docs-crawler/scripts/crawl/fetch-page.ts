@@ -185,33 +185,55 @@ export function parseRobots(text: string): RobotsRules {
   return { allow, disallow }
 }
 
-/** A robots.txt path pattern: `*` is any run of characters, a trailing `$` the end. */
-function robotsPattern(rule: string): RegExp {
+/**
+ * Non-ASCII characters percent-encoded and hex digits upper-cased, so a rule
+ * and an address written differently compare equal. Nothing is decoded.
+ */
+function percentForm(text: string): string {
+  return text
+    .replace(/[^ -~]+/g, encodeURIComponent)
+    .replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
+}
+
+/**
+ * True when a robots.txt path pattern matches the start of `target`: `*` is
+ * any run of characters and a trailing `$` is the end. The pieces between
+ * the stars are found in order, each at its first place; a pattern comes from
+ * someone else's file, so it is not turned into a regular expression.
+ */
+function robotsMatch(rule: string, target: string): boolean {
   const anchored = rule.endsWith("$")
-  const body = anchored ? rule.slice(0, -1) : rule
-  const source = body
-    .split("*")
-    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*")
-  return new RegExp(`^${source}${anchored ? "$" : ""}`)
+  const pieces = (anchored ? rule.slice(0, -1) : rule).split("*")
+  if (!target.startsWith(pieces[0])) return false
+  let at = pieces[0].length
+  if (pieces.length === 1) return !anchored || at === target.length
+  for (const piece of pieces.slice(1, -1)) {
+    const found = target.indexOf(piece, at)
+    if (found === -1) return false
+    at = found + piece.length
+  }
+  const last = pieces[pieces.length - 1]
+  return anchored
+    ? target.length - last.length >= at && target.endsWith(last)
+    : target.includes(last, at)
 }
 
 /**
  * True when the robots rules do not block `url`. The rules are matched
  * against the path and query; the longest matching rule decides, and `Allow`
- * wins a tie. Percent-encoding is compared as written.
+ * wins a tie.
  */
 export function isAllowed(url: string, rules: RobotsRules): boolean {
   let target: string
   try {
     const parsed = new URL(url)
-    target = parsed.pathname + parsed.search
+    target = percentForm(parsed.pathname + parsed.search)
   } catch {
     return true
   }
   const longest = (patterns: Array<string>) =>
     patterns
-      .filter((rule) => robotsPattern(rule).test(target))
+      .filter((rule) => robotsMatch(percentForm(rule), target))
       .reduce((length, rule) => Math.max(length, rule.length), -1)
   return longest(rules.allow) >= longest(rules.disallow)
 }

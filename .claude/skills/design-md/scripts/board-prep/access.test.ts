@@ -21,16 +21,28 @@ describe("board-prep access notice", () => {
     "이메일 주소 수집 및 크롤링을 금지합니다.",
     "이메일 주소가 포함된 콘텐츠가 자동 수집 프로그램으로 수집되는 것을 금지합니다.",
     "Automated collection of email addresses and prices is prohibited.",
-    // Something else is collected along with the addresses: what stands
-    // between the address and "수집" is more than the means.
+    // Something else is collected along with the addresses.
     "이메일 주소를 비롯한 본 사이트의 내용을 자동화된 수단으로 수집하는 것을 금지합니다.",
     "이메일 주소를 비롯해 화면 전체를 자동 프로그램으로 수집하는 것을 금지합니다.",
     "이메일 주소를 비롯하여 본 사이트를 자동화된 프로그램으로 수집하는 것을 금지합니다.",
-    // The addresses are one item of a list, written before or after.
+    // The addresses are one item of a list, however the list is joined.
     "콘텐츠 및 이메일 주소의 자동 수집을 금지합니다.",
     "이메일 자동 수집 및 화면 수집을 금지합니다.",
-    // What is banned is access, not the collecting of addresses.
+    "본 사이트의 콘텐츠, 이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "본 사이트의 콘텐츠·이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "본 사이트의 콘텐츠/이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "본 사이트의 콘텐츠 혹은 이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
+    "본 사이트의 게시물 그리고 이메일 주소를 자동 수집 프로그램으로 수집하는 것을 금지합니다.",
+    "The automated collection of email addresses from this site, or of any other content, is prohibited.",
+    "Automated collection of email addresses as well as any site content is prohibited.",
+    "Automated collection of email addresses (or any other data) is prohibited.",
+    "Automated collection of email addresses/content is prohibited.",
+    // What is banned is access, or more than the collecting of addresses.
     "메일 자동 수집 프로그램을 이용한 사이트 접근을 금지합니다.",
+    "이메일 주소 자동 수집 프로그램 이용을 통한 사이트 접근을 금지합니다.",
+    "이메일 주소를 자동화된 수단으로 수집하거나 본 사이트의 정보를 수집하는 것을 금지합니다.",
+    "이메일 주소 수집을 거부하며, 자동화된 수단의 이용을 금지합니다.",
+    "본 사이트를 크롤링하며 이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다.",
   ])("stops on %s", (sentence) => {
     expect(accessNotice(`머리말\n${sentence}\n꼬리말`)).toBe(sentence)
   })
@@ -55,6 +67,11 @@ describe("board-prep access notice", () => {
     "이메일 주소가 자동 수집 프로그램을 이용하여 무단으로 수집되는 것을 금지합니다.",
     // The harvesting program's use is what is banned.
     "이메일 주소 자동 수집 프로그램 사용 금지",
+    "이메일 무단 자동수집 금지",
+    "본 사이트에 게시된 이메일 주소가 자동 수집 프로그램 등에 의해 무단으로 수집되는 것을 금지합니다.",
+    "이메일주소 무단수집을 거부하며, 이메일 자동수집 프로그램 사용을 금지합니다.",
+    // One item of a footer row.
+    "이용약관 | 개인정보처리방침 | 이메일 자동수집 금지",
     "자동이체 신청은 영업점에서만 가능합니다.",
     "",
   ])("passes %s", (text) => {

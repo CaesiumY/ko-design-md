@@ -76,6 +76,25 @@ describe("isAllowed", () => {
     expect(allowed("Disallow: /*?", "/list")).toBe(true)
   })
 
+  it("reads several stars without slowing down", () => {
+    const rule = "Disallow: /*a*a*a*a*a*a*a*a*b"
+    const started = Date.now()
+    expect(allowed(rule, `/${"a".repeat(200)}`)).toBe(true)
+    expect(allowed(rule, `/${"a".repeat(200)}b`)).toBe(false)
+    expect(allowed("Disallow: /a*b*c$", "/a-b-c")).toBe(false)
+    expect(allowed("Disallow: /a*b*c$", "/a-b-c-d")).toBe(true)
+    expect(allowed("Disallow: /a*b$", "/ab")).toBe(false)
+    expect(allowed("Disallow: /a*b$", "/a")).toBe(true)
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
+  it("compares a rule and an address written in different percent forms", () => {
+    expect(allowed("Disallow: /검색", "/검색/결과")).toBe(false)
+    expect(allowed("Disallow: /%ea%b2%80%ec%83%89", "/검색")).toBe(false)
+    expect(allowed("Disallow: /검색", "/%EA%B2%80%EC%83%89")).toBe(false)
+    expect(allowed("Disallow: /검색", "/검사")).toBe(true)
+  })
+
   it("lets an Allow rule open what a shorter Disallow closes", () => {
     const homeOnly = "Disallow: /\nAllow: /$"
     expect(allowed(homeOnly, "/")).toBe(true)
