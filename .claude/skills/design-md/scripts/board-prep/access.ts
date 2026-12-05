@@ -28,9 +28,11 @@
 // conditions below keep the commonest such lines out; `access.test.ts` lists
 // them beside the notices.
 //
-// "허용되지 않습니다" bans; "허용되지 않은 접근", "허용하지 않으면" do not.
+// "허용하지" bans however the sentence ends ("않습니다", "않는다", "아니한다").
+// "허용되지" bans only where it ends a clause: "허용되지 않은 접근" and
+// "허용되지 않는 시간" describe something else.
 const BAN =
-  /금지|금합니다|금하며|금함|불허|허용(?:하지|되지)\s*(?:않습니다|않으며|않고|않음|아니합니다)/
+  /금지|금합니다|금하며|금함|금한다|불허|허용하지|허용되지\s*(?:않습니다|않으며|않고|않음|않는다|아니합니다|아니한다)/
 const TOOLS = [
   /자동(?:화(?:된|한)?)?\s*(?:수단|프로그램|도구|툴|소프트웨어|스크립트|접근|수집)/,
   /자동화(?:된|한)?\s*(?:방법|방식|장치|기술|시스템)/,
