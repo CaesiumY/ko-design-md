@@ -12,6 +12,9 @@ describe("board-prep access notice", () => {
     "크롤링, 스크래핑 등 자동 수집 행위를 금합니다.",
     "Automated access to this site is prohibited.",
     "Scraping or crawling this website is not permitted.",
+    // An email word on the same line does not hide the notice beside it.
+    "본 사이트의 콘텐츠를 크롤링 등 자동화된 수단으로 수집하는 것을 금지하며, 이메일 주소의 무단 수집도 거부합니다.",
+    "Automated access, including scraping of pages and e-mail addresses, is prohibited.",
   ])("stops on %s", (sentence) => {
     expect(accessNotice(`머리말\n${sentence}\n꼬리말`)).toBe(sentence)
   })
@@ -19,6 +22,8 @@ describe("board-prep access notice", () => {
   it.each([
     "이메일주소 무단수집거부",
     "본 웹사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부합니다.",
+    "본 사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부하며",
+    "이메일주소 무단수집거부 | 개인정보처리방침 | 이용약관",
     "We never sell your e-mail address; automated collection of e-mail addresses is prohibited.",
     "자동이체 신청은 영업점에서만 가능합니다.",
     "",

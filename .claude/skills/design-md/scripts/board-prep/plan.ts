@@ -7,7 +7,7 @@
 // pages are owed again. A later call that names a page or width the marker
 // lacks (a follow-up round that needs a new address) owes only that.
 
-import { posix } from "node:path"
+import { dirname, join, resolve } from "node:path"
 
 export const COLLECT_DIR = "board-prep/collect"
 export const DONE_FILE = "done.json"
@@ -88,6 +88,28 @@ export function pendingTargets(
   )
 }
 
+/**
+ * Refuses a plan page whose name a page the marker lists as finished already
+ * has under another address: its records would overwrite that page's, while
+ * the marker went on listing both as finished. The same rule as two pages of
+ * one call (`planOf`), held across calls.
+ */
+export function checkFinishedNames(
+  markerText: string | null,
+  plan: CollectPlan
+): void {
+  const finished = finishedIn(markerText)
+  for (const page of plan.pages) {
+    const clash = finished.find(
+      (done) => done.name === page.name && done.url !== page.url
+    )
+    if (clash)
+      throw new UsageError(
+        `${page.url} gets the name ${page.name}, which ${clash.url} already has in ${DONE_FILE}; collect one of them`
+      )
+  }
+}
+
 export interface InventoryEntry {
   path: string
   bytes: number
@@ -111,29 +133,56 @@ export function doneMarker(
   return { finished_at: finishedAt, done: [...earlier, ...added], files }
 }
 
+/** The repository's cache folder that holds one entry cache per slug. */
+export const CACHE_ROOT = ".claude/cache/design-md"
+
+// Windows paths compare without regard to case (drive letters above all).
+const samePath = (a: string, b: string) =>
+  process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b
+
 /**
- * The collection folder under an entry cache. Refuses any directory that is
- * not `.claude/cache/design-md/{slug}`, so nothing reaches `services/` or
- * `public/` before approval.
+ * The entry cache `cacheDir` names, resolved. `cacheDir` is resolved against
+ * `cwd` first (`..` and relative parts included), and the result must be a
+ * folder directly under `{repoRoot}/.claude/cache/design-md`. Anything else is
+ * refused, so nothing reaches `services/` or `public/` before approval. The
+ * CLIs pass the repository root they find from their own file, not the cwd.
  */
-export function collectDir(cacheDir: string): string {
-  const dir = cacheDir.replace(/\\/g, "/").replace(/\/+$/, "")
-  if (!/\/\.claude\/cache\/design-md\/[^/]+$/.test(dir))
+export function entryCache(
+  cacheDir: string,
+  repoRoot: string,
+  cwd: string = process.cwd()
+): string {
+  const dir = resolve(cwd, cacheDir)
+  if (!samePath(dirname(dir), resolve(repoRoot, CACHE_ROOT)))
     throw new Error(
-      `--cache must be the entry cache .claude/cache/design-md/{slug}, got ${cacheDir}`
+      `--cache must be this repository's entry cache ${CACHE_ROOT}/{slug}, got ${cacheDir}`
     )
-  return posix.join(dir, COLLECT_DIR)
+  return dir
+}
+
+/** The collection folder under an entry cache (see `entryCache`). */
+export function collectDir(
+  cacheDir: string,
+  repoRoot: string,
+  cwd: string = process.cwd()
+): string {
+  return join(entryCache(cacheDir, repoRoot, cwd), COLLECT_DIR)
 }
 
 /** Where one page at one width is written. */
 export function recordFile(
   cacheDir: string,
+  repoRoot: string,
   target: Pick<Target, "name" | "width">
 ): string {
-  return posix.join(collectDir(cacheDir), `${target.name}-${target.width}.json`)
+  return join(
+    collectDir(cacheDir, repoRoot),
+    `${target.name}-${target.width}.json`
+  )
 }
 
 export interface CollectArgs {
+  /** The entry cache, resolved (see `entryCache`). */
   cacheDir: string
   plan: CollectPlan
 }
@@ -143,9 +192,13 @@ export class UsageError extends Error {}
 
 /**
  * `--cache <entry cache> --urls <a,b> [--widths 375,1440]`. Every address must
- * be http(s), every width a positive integer.
+ * be http(s), every width a positive integer. `repoRoot` is the repository
+ * whose entry caches `--cache` may name.
  */
-export function parseCollectArgs(argv: Array<string>): CollectArgs {
+export function parseCollectArgs(
+  argv: Array<string>,
+  repoRoot: string
+): CollectArgs {
   const values = new Map<string, string>()
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]
@@ -157,12 +210,13 @@ export function parseCollectArgs(argv: Array<string>): CollectArgs {
     values.set(flag, value)
     i++
   }
-  const cacheDir = values.get("--cache")
+  const given = values.get("--cache")
   const urls = values.get("--urls")
-  if (cacheDir === undefined || urls === undefined)
+  if (given === undefined || urls === undefined)
     throw new UsageError("--cache and --urls are required")
+  let cacheDir: string
   try {
-    collectDir(cacheDir)
+    cacheDir = entryCache(given, repoRoot)
   } catch (error) {
     throw new UsageError((error as Error).message)
   }

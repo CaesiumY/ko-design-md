@@ -1,7 +1,11 @@
+import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  UsageError,
+  checkFinishedNames,
   collectDir,
   doneMarker,
+  entryCache,
   pageName,
   pendingTargets,
   planOf,
@@ -81,20 +85,61 @@ describe("board-prep collection plan", () => {
     ).toThrow(/same name/)
   })
 
-  it("writes only under the entry cache's board-prep folder", () => {
-    const cache = "/repo/.claude/cache/design-md/kb"
-    expect(collectDir(cache)).toBe(
-      "/repo/.claude/cache/design-md/kb/board-prep/collect"
+  // The name check within one call is not enough: a later call naming a page
+  // whose name an earlier call already wrote would overwrite that record while
+  // the marker kept both addresses as finished.
+  it("refuses a page whose name an earlier call already finished", () => {
+    for (const [earlier, later] of [
+      ["https://a.test/x", "https://a.test/x/"],
+      ["https://a.test/Products", "https://a.test/products"],
+    ]) {
+      const marker = JSON.stringify(
+        doneMarker(
+          pendingTargets(null, planOf([earlier], [375])),
+          [],
+          "2026-11-30T00:00:00Z"
+        )
+      )
+      const next = planOf([later], [1440])
+      expect(() => checkFinishedNames(marker, next)).toThrow(UsageError)
+      expect(() => checkFinishedNames(marker, next)).toThrow(earlier)
+      expect(() => checkFinishedNames(marker, next)).toThrow(later)
+    }
+    // The same address again is a resume, not a clash.
+    const marker = JSON.stringify(
+      doneMarker(pendingTargets(null, plan), [], "2026-11-30T00:00:00Z")
     )
-    expect(recordFile(cache, { name: "a-test", width: 375 })).toBe(
-      "/repo/.claude/cache/design-md/kb/board-prep/collect/a-test-375.json"
+    expect(() => checkFinishedNames(marker, plan)).not.toThrow()
+    expect(() => checkFinishedNames(null, plan)).not.toThrow()
+  })
+
+  // The guard judges the path after `..` and relative parts are resolved, and
+  // only a folder directly under this repository's own cache passes. `resolve`
+  // builds the expectations so the test reads the same on Windows and Linux.
+  it("writes only under the entry cache's board-prep folder", () => {
+    const root = resolve("/repo")
+    const cache = resolve(root, ".claude/cache/design-md/kb")
+    const collect = resolve(cache, "board-prep/collect")
+    expect(entryCache(cache, root)).toBe(cache)
+    expect(collectDir(cache, root)).toBe(collect)
+    expect(collectDir(`${cache}/`, root)).toBe(collect)
+    expect(collectDir(".claude/cache/design-md/kb", root, root)).toBe(collect)
+    expect(recordFile(cache, root, { name: "a-test", width: 375 })).toBe(
+      resolve(collect, "a-test-375.json")
     )
     for (const bad of [
       "/repo/services",
       "/repo/public/preview/kb",
       "/repo/.claude/cache/design-md",
+      "/repo/.claude/cache/design-md/..",
+      "/repo/.claude/cache/design-md/kb/..",
+      "/repo/.claude/cache/design-md/../../../public/.claude/cache/design-md/x",
+      "/repo/public/.claude/cache/design-md/x",
+      "/elsewhere/.claude/cache/design-md/kb",
+      "/repo/.claude/cache/design-md/kb/inner",
+      "public/.claude/cache/design-md/x",
     ])
-      expect(() => collectDir(bad), bad).toThrow(
+      expect(() => collectDir(bad, root, root), bad).toThrow(
         /\.claude\/cache\/design-md\/\{slug\}/
       )
   })

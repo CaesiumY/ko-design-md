@@ -9,13 +9,20 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { BROWSER_INSTALL_COMMAND } from "../../docs-crawler/scripts/crawl/fetch-page"
 import {
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_COLLECT_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
-import { doneMarker, parseCollectArgs, pendingTargets } from "./board-prep/plan"
+import {
+  DONE_FILE,
+  collectDir,
+  doneMarker,
+  parseCollectArgs,
+  pendingTargets,
+} from "./board-prep/plan"
 
 // The collector and the browser check, run as the skill runs them, on a
 // machine with no browser. Pointing PLAYWRIGHT_BROWSERS_PATH at an empty
@@ -23,16 +30,29 @@ import { doneMarker, parseCollectArgs, pendingTargets } from "./board-prep/plan"
 // was never installed (the precedent is observe-staged-contrast-cli.test.ts),
 // so no browser starts and no site is reached: the address is a closed local
 // port, and the run must stop before it would be fetched.
+//
+// The collector writes only directly under this repository's
+// `.claude/cache/design-md`, so the entry cache is a test-only slug there,
+// removed before and after the run (the cache folder is gitignored).
 
 const CLI_TIMEOUT = 60_000
+const root = process.cwd()
 const scratch = mkdtempSync(join(tmpdir(), "board-prep-collect-"))
 const noBrowsers = mkdtempSync(join(tmpdir(), "board-prep-no-browser-"))
-const cache = join(scratch, ".claude", "cache", "design-md", "demo")
+const cache = join(root, DESIGN_MD_COLLECT_TEST_CACHE)
 const URL_ = "http://127.0.0.1:9/"
 
+beforeAll(() => {
+  rmSync(cache, { recursive: true, force: true })
+})
+
 afterAll(() => {
-  rmSync(scratch, { recursive: true, force: true })
-  rmSync(noBrowsers, { recursive: true, force: true })
+  try {
+    rmSync(cache, { recursive: true, force: true })
+  } finally {
+    rmSync(scratch, { recursive: true, force: true })
+    rmSync(noBrowsers, { recursive: true, force: true })
+  }
 })
 
 function run(script: string, args: Array<string>) {
@@ -67,18 +87,21 @@ describe("board-prep without a browser", () => {
     expect(r.status, r.out).toBe(3)
     expect(r.out).toContain(BROWSER_INSTALL_COMMAND)
     expect(readdirSync(noBrowsers)).toEqual([])
-    expect(existsSync(join(cache, "board-prep"))).toBe(false)
+    expect(existsSync(cache)).toBe(false)
   })
 
   it(
     "still skips a collection its marker says is finished",
     { timeout: CLI_TIMEOUT },
     () => {
-      const { plan } = parseCollectArgs(["--cache", cache, "--urls", URL_])
-      const dir = join(cache, "board-prep", "collect")
+      const { plan } = parseCollectArgs(
+        ["--cache", cache, "--urls", URL_],
+        root
+      )
+      const dir = collectDir(cache, root)
       mkdirSync(dir, { recursive: true })
       writeFileSync(
-        join(dir, "done.json"),
+        join(dir, DONE_FILE),
         JSON.stringify(
           doneMarker(pendingTargets(null, plan), [], "2026-11-30T00:00:00Z")
         )
@@ -91,7 +114,7 @@ describe("board-prep without a browser", () => {
       ])
       expect(r.status, r.out).toBe(0)
       expect(r.out).toContain("COLLECT_SKIPPED")
-      expect(readdirSync(dir)).toEqual(["done.json"])
+      expect(readdirSync(dir)).toEqual([DONE_FILE])
     }
   )
 
@@ -107,6 +130,54 @@ describe("board-prep without a browser", () => {
       ])
       expect(r.status, r.out).toBe(2)
       expect(existsSync(join(scratch, "public"))).toBe(false)
+    }
+  )
+
+  it(
+    "refuses a path that climbs out of the entry cache",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      for (const climb of [
+        `${cache}/../../../../public/.claude/cache/design-md/x`,
+        `${cache}/..`,
+      ]) {
+        const r = run(DESIGN_MD_COLLECT_SCREENS_SCRIPT, [
+          "--cache",
+          climb,
+          "--urls",
+          URL_,
+        ])
+        expect(r.status, r.out).toBe(2)
+      }
+      expect(existsSync(join(root, "public", ".claude"))).toBe(false)
+    }
+  )
+
+  it(
+    "refuses a page whose name an earlier call already finished",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const { plan } = parseCollectArgs(
+        ["--cache", cache, "--urls", URL_],
+        root
+      )
+      const dir = collectDir(cache, root)
+      mkdirSync(dir, { recursive: true })
+      writeFileSync(
+        join(dir, DONE_FILE),
+        JSON.stringify(
+          doneMarker(pendingTargets(null, plan), [], "2026-11-30T00:00:00Z")
+        )
+      )
+      // Another address with the same file name as the finished one.
+      const clash = run(DESIGN_MD_COLLECT_SCREENS_SCRIPT, [
+        "--cache",
+        cache,
+        "--urls",
+        "http://127.0.0.1:9/?",
+      ])
+      expect(clash.status, clash.out).toBe(2)
+      expect(clash.out).toContain(URL_)
     }
   )
 })

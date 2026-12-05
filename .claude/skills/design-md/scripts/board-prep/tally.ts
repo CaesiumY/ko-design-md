@@ -211,9 +211,23 @@ function valueOf(kind: TallyKind, sample: ElementSample): string | undefined {
     case "trans": {
       const t = sample.transition
       if (!t) return undefined
-      const durations = topLevelList(t.duration)
+      // CSS pairs the lists by position, repeating a shorter duration or
+      // timing list and ignoring entries past the property list.
+      const properties = topLevelList(t.property)
+      const repeat = (list: Array<string>) =>
+        properties.map((_, i) => list[i % list.length])
+      const durations = repeat(topLevelList(t.duration))
+      const timings = repeat(topLevelList(t.timing))
       if (durations.every((d) => parseFloat(d) === 0)) return undefined
-      return `${t.property} ${durations[0]} ${topLevelList(t.timing)[0]}`
+      // One duration and one timing for all: the reference inputs' form.
+      if (
+        durations.every((d) => d === durations[0]) &&
+        timings.every((f) => f === timings[0])
+      )
+        return `${t.property} ${durations[0]} ${timings[0]}`
+      return properties
+        .map((p, i) => `${p} ${durations[i]} ${timings[i]}`)
+        .join(", ")
     }
   }
 }

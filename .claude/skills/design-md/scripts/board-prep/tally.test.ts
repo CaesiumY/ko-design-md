@@ -141,6 +141,33 @@ describe("board-prep tally: computed samples to counted lines", () => {
     for (const kind of TALLY_KINDS) expect(lines[kind], kind).toEqual([])
   })
 
+  // The reference inputs only hold transitions whose durations and timings
+  // agree, written once after the property list. When they differ, each
+  // property keeps its own, the shorter lists repeating as CSS repeats them.
+  it("keeps each property's own duration and timing", () => {
+    const trans = (property: string, duration: string, timing: string) =>
+      tallyElements([
+        { selector: "div", transition: { property, duration, timing } },
+      ]).trans
+    expect(trans("opacity, transform", "0s, 0.3s", "ease, linear")).toEqual([
+      "1\topacity 0s ease, transform 0.3s linear\t[div]",
+    ])
+    expect(
+      trans(
+        "opacity, transform, color",
+        "0.2s, 0.4s",
+        "cubic-bezier(0.4, 0, 0.2, 1)"
+      )
+    ).toEqual([
+      "1\topacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)\t[div]",
+    ])
+    expect(trans("opacity, transform", "0.15s, 0.15s", "ease, ease")).toEqual([
+      "1\topacity, transform 0.15s ease\t[div]",
+    ])
+    // A duration past the property list applies to nothing.
+    expect(trans("opacity", "0s, 0.3s", "ease")).toEqual([])
+  })
+
   it("keeps the most frequent values up to the limit", () => {
     const samples = [
       "#111111",

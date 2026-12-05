@@ -8,20 +8,23 @@
 //
 // Writes `{cache}/board-prep/collect/{name}-{width}.json` per page and width,
 // then `{cache}/board-prep/collect/done.json` last. Nothing else is written,
-// and `--cache` must be an entry cache, so no file reaches `services/` or
-// `public/`.
+// and `--cache` must resolve to a folder directly under this repository's
+// `.claude/cache/design-md` (the root is found from this file, not the cwd),
+// so no file reaches `services/` or `public/`.
 //
 // Exit codes:
 //   0  collected, or nothing owed (every page at every width is in done.json)
 //   1  the collector itself failed
-//   2  a bad call
+//   2  a bad call, or a page whose file name a page done.json already lists
+//      under another address has
 //   3  no browser: Chromium is not installed. Never installs one; prints the
 //      install command. Nothing is written.
 //   4  stopped: robots.txt disallows a page, or a page forbids automated
 //      access. done.json is not written for the call.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { posix } from "node:path"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import {
   BrowserMissingError,
   fetchRobots,
@@ -33,6 +36,7 @@ import { collectTarget } from "./board-prep/page"
 import {
   DONE_FILE,
   UsageError,
+  checkFinishedNames,
   collectDir,
   doneMarker,
   parseCollectArgs,
@@ -44,10 +48,22 @@ import type { Target } from "./board-prep/plan"
 const USER_AGENT =
   "ko-design-md-board-prep/0.1 (+https://github.com/CaesiumY/ko-design-md)"
 
+// This file sits in .claude/skills/design-md/scripts/.
+const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
+
 async function main(): Promise<number> {
   let args
+  let dir
+  let markerPath
+  let markerText
   try {
-    args = parseCollectArgs(process.argv.slice(2))
+    args = parseCollectArgs(process.argv.slice(2), REPO_ROOT)
+    dir = collectDir(args.cacheDir, REPO_ROOT)
+    markerPath = join(dir, DONE_FILE)
+    markerText = existsSync(markerPath)
+      ? readFileSync(markerPath, "utf8")
+      : null
+    checkFinishedNames(markerText, args.plan)
   } catch (error) {
     if (error instanceof UsageError) {
       console.error(`[collect] ${error.message}`)
@@ -55,11 +71,6 @@ async function main(): Promise<number> {
     }
     throw error
   }
-  const dir = collectDir(args.cacheDir)
-  const markerPath = posix.join(dir, DONE_FILE)
-  const markerText = existsSync(markerPath)
-    ? readFileSync(markerPath, "utf8")
-    : null
 
   // Resuming is decided before anything else, so a finished collection is
   // skipped even on a machine without a browser.
@@ -109,7 +120,7 @@ async function main(): Promise<number> {
         return 4
       }
       writeFileSync(
-        recordFile(args.cacheDir, target),
+        recordFile(args.cacheDir, REPO_ROOT, target),
         `${JSON.stringify(record, null, 2)}\n`
       )
       console.log(

@@ -51,10 +51,25 @@ function readPage(limits: {
       ? `${el.tagName.toLowerCase()}.${classes}`
       : el.tagName.toLowerCase()
   }
+  // Whether the element or an ancestor has opacity 0, which hides the whole
+  // subtree though it keeps its box (menus, slides and alternate states are
+  // often hidden this way). Remembered per element, as the walk revisits
+  // the same ancestors.
+  const clear = new Map<Element, boolean>()
+  const transparent = (el: Element | null): boolean => {
+    if (el === null) return false
+    const known = clear.get(el)
+    if (known !== undefined) return known
+    const hidden =
+      parseFloat(getComputedStyle(el).opacity) === 0 ||
+      transparent(el.parentElement)
+    clear.set(el, hidden)
+    return hidden
+  }
   const visible = (el: Element, style: CSSStyleDeclaration) => {
     if (style.display === "none" || style.visibility === "hidden") return false
     const rect = el.getBoundingClientRect()
-    return rect.width > 0 && rect.height > 0
+    return rect.width > 0 && rect.height > 0 && !transparent(el)
   }
   const ownText = (el: Element) =>
     [...el.childNodes].some(

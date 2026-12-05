@@ -5,21 +5,29 @@
 //
 // Usage: tsx list-cache-files.ts --cache <repo>/.claude/cache/design-md/{slug}
 //
+// `--cache` must resolve to a folder directly under this repository's
+// `.claude/cache/design-md` (the root is found from this file, not the cwd).
+//
 // Exit codes: 0 written, 2 a bad call, 1 failed.
 
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { INVENTORY_FILE, listFiles } from "./board-prep/inventory"
-import { collectDir } from "./board-prep/plan"
+import { entryCache } from "./board-prep/plan"
+
+// This file sits in .claude/skills/design-md/scripts/.
+const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 function main(): number {
-  const [flag, cacheDir, ...rest] = process.argv.slice(2)
-  if (flag !== "--cache" || cacheDir === undefined || rest.length > 0) {
+  const [flag, given, ...rest] = process.argv.slice(2)
+  if (flag !== "--cache" || given === undefined || rest.length > 0) {
     console.error("[list-cache-files] usage: --cache <entry cache>")
     return 2
   }
+  let cacheDir: string
   try {
-    collectDir(cacheDir) // refuses anything but an entry cache
+    cacheDir = entryCache(given, REPO_ROOT) // refuses anything but an entry cache
   } catch (error) {
     console.error(`[list-cache-files] ${(error as Error).message}`)
     return 2

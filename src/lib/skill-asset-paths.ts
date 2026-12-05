@@ -85,6 +85,12 @@ export const DESIGN_MD_LIST_CACHE_FILES_SCRIPT =
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
+// An entry cache the collector's CLI test makes for itself and removes after
+// (the cache folder is gitignored). The collector only writes directly under
+// this repository's `.claude/cache/design-md`, so the test cannot use a temp
+// folder. Not in `ALL_SKILL_ASSET_PATHS`: it exists only while that test runs.
+export const DESIGN_MD_COLLECT_TEST_CACHE =
+  ".claude/cache/design-md/zz-collect-screens-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
