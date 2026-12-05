@@ -93,6 +93,11 @@ describe("isAllowed", () => {
     expect(allowed("Disallow: /%ea%b2%80%ec%83%89", "/검색")).toBe(false)
     expect(allowed("Disallow: /검색", "/%EA%B2%80%EC%83%89")).toBe(false)
     expect(allowed("Disallow: /검색", "/검사")).toBe(true)
+    expect(allowed("Disallow: /a b", "/a b")).toBe(false)
+    expect(allowed("Disallow: /{x}", "/{x}")).toBe(false)
+    expect(allowed('Disallow: /a"b', '/a"b')).toBe(false)
+    // The rule's length is counted as encoded, however it was written.
+    expect(allowed("Allow: /한글\nDisallow: /%ED%95%9C", "/한글")).toBe(true)
   })
 
   it("lets an Allow rule open what a shorter Disallow closes", () => {

@@ -186,12 +186,14 @@ export function parseRobots(text: string): RobotsRules {
 }
 
 /**
- * Non-ASCII characters percent-encoded and hex digits upper-cased, so a rule
- * and an address written differently compare equal. Nothing is decoded.
+ * The characters an address carries percent-encoded (non-ASCII, the space,
+ * and the few marks a URL path encodes) encoded, and hex digits upper-cased,
+ * so a rule and an address written differently compare equal. Nothing is
+ * decoded.
  */
 function percentForm(text: string): string {
   return text
-    .replace(/[^ -~]+/g, encodeURIComponent)
+    .replace(/[^ -~]+|[ "<>`{}]/g, encodeURIComponent)
     .replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
 }
 
@@ -220,8 +222,8 @@ function robotsMatch(rule: string, target: string): boolean {
 
 /**
  * True when the robots rules do not block `url`. The rules are matched
- * against the path and query; the longest matching rule decides, and `Allow`
- * wins a tie.
+ * against the path and query; the longest matching rule decides, its length
+ * counted in percent-encoded form, and `Allow` wins a tie.
  */
 export function isAllowed(url: string, rules: RobotsRules): boolean {
   let target: string
@@ -233,7 +235,8 @@ export function isAllowed(url: string, rules: RobotsRules): boolean {
   }
   const longest = (patterns: Array<string>) =>
     patterns
-      .filter((rule) => robotsMatch(percentForm(rule), target))
+      .map(percentForm)
+      .filter((rule) => robotsMatch(rule, target))
       .reduce((length, rule) => Math.max(length, rule.length), -1)
   return longest(rules.allow) >= longest(rules.disallow)
 }
