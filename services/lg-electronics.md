@@ -3,7 +3,7 @@ name: LG전자
 design_system_name: LG EI Design
 slug: lg-electronics
 category: etc
-last_updated: "2026-11-15"
+last_updated: "2026-12-06"
 created_at: "2026-10-05"
 lang: ko
 logo: https://getdesign.kr/logos/lg-electronics.png
@@ -389,11 +389,13 @@ LG전자는 에너지의 Active Red와 로고를 받치는 Heritage Red, 두 빨
 
 ## Typography
 
+> **서체 불러오기 정정(2026-12-06).** 카탈로그 프리뷰는 LG EI 자리의 라틴 글자와 숫자를 LG 서버가 내려주는 웹 글꼴(Headline 600, Text 300, 400, 600, 700)로 그리고, 한글은 Pretendard로 남긴다. 서체 파일은 저장소에 싣지 않고, 불러오는 주소는 이 문서에 싣지 않는다. 불러오는 굵기가 이 다섯뿐이라 아래 스케일의 Headline 700과 Text 500은 프리뷰에서 각각 600과 400 파일로 그려진다. 그 다섯 파일을 같은 날 Windows의 Chrome에서 그려 보니, Text 네 파일은 현대 한글 음절 11,172자를 모두 자모로 풀어 그렸고(완성된 음절 글리프가 없다), Headline 600 파일은 한글을 그리지 않았다. 그래서 프리뷰의 글꼴 선언은 불러올 글자 범위에서 한글을 뺀다. 서체 zip [src:18] 안의 파일은 이 방법으로 확인하지 않았다.
+
 **브랜드 서체는 LG EI 두 갈래다.** LG EI Headline은 캠페인 헤드라인·히어로 키 비주얼·옥외 광고의 임팩트를, LG EI Text는 본문·UI의 가독성을 맡는다 [src:4]. 페이지는 이 둘을 "two weights" 라고 쓰지만 실제로는 별개의 두 서체다 [src:4]. 서체의 성격은 바깥은 기하학적 외곽(혁신 기술), 안쪽은 둥근 모서리와 손글씨에서 온 획(따뜻함·감성)으로 서술된다 [src:4]. Headline은 레거시 LG Smart를 이어받아 기하를 현대화했고 "100% OpenType compatible" 이며, Text는 LG Smart UI 서체를 대체한다 [src:4]. 발행 굵기는 두 서체 모두 Light·Regular·Semibold·Bold 네 이름뿐이고 숫자 굵기는 없다 [src:4]. 산돌의 LG EI Headline 다국어 개발 보도는 다섯 고정 웨이트와 베리어블 폰트로 만들었다고 쓰지만, 굵기 이름이 없고 발행된 네 단계와 어긋나 해석으로만 둔다 [src:23]. 산돌 포트폴리오는 LG EI Headline을 EN·VN·GREEK 지원, Released 2023으로 소개한다(KR 라벨 없음) [src:22]. 서체 파일 name 테이블은 Headline이 산돌, Text가 윤디자인 제작이고, Text의 저작권 연도(2019)가 아이덴티티 발표(2023)보다 앞선다 [src:18][src:21].
 
 **웹 패밀리 문자열은 발행명과 철자가 다르다.** lg.com은 공백 없는 `"LGEI Headline"`·`"LGEI Text"` 로 로드하므로 토큰 값은 CSS 문자열(`{fonts.ei-headline}`·`{fonts.ei-text}`)로 쓰고 발행명은 줄 주석에 두었다 [src:12]. lg.com/global은 Headline 600과 Text 300·400·600을, lg.com/us는 Headline 500·700과 Text 400·500·700을 로드해 두 사이트의 굵기 집합이 다르다 — 한 타입 스케일을 공유한다고 볼 수 없다(해석) [src:12][src:13]. 그래서 (a)와 (b)를 따로 실었다.
 
-**국내는 Pretendard다.** lge.co.kr는 Pretendard 400·500·600·700만 로드하고 LG EI를 쓰지 않으며, 그 사유는 발행되지 않았다 [src:15]. 스택은 국내 `--font-family` 원문 순서 그대로 `{fonts.kr-sans}` 이고, 굵기 변수 `--fw--400`~`--fw--700` 은 있지만 크기·줄높이·자간 변수는 없다 [src:15]. (c) 국내형 화면의 한글은 이 스택을 쓴다 — LG EI 두 서체의 한글 글리프 범위는 확인되지 않았다 [src:4][src:18]. (a)·(b) 표면에서 한글을 어느 스택으로 그리는지는 관측하지 않았다.
+**국내는 Pretendard다.** lge.co.kr는 Pretendard 400·500·600·700만 로드하고 LG EI를 쓰지 않으며, 그 사유는 발행되지 않았다 [src:15]. 스택은 국내 `--font-family` 원문 순서 그대로 `{fonts.kr-sans}` 이고, 굵기 변수 `--fw--400`~`--fw--700` 은 있지만 크기·줄높이·자간 변수는 없다 [src:15]. (c) 국내형 화면의 한글은 이 스택을 쓴다. LG EI 서체 zip 안 파일의 한글 글리프 범위는 확인되지 않았고 [src:18], LG 서버의 웹 글꼴에서 본 것은 이 절 첫머리 메모에 있다. (a)·(b) 표면에서 한글을 어느 스택으로 그리는지는 관측하지 않았다.
 
 **스케일은 전부 관측이다.** frontmatter `typography:` 는 세 그룹으로 나뉘고 각 스타일 줄 주석에 페이지·폭·클래스와 모바일 값을 적었다. 줄높이와 자간은 관측 px 그대로이고 자간 normal은 `0em` 이다.
 
@@ -401,7 +403,7 @@ LG전자는 에너지의 Active Red와 로고를 받치는 Heritage Red, 두 빨
 - (b) US는 `{typography.us-section-title}` 40/43.2 Headline 700 -0.4px를 정점으로 MUI 변형 이름을 따른다. body3·subtitle3·buttonMedium은 MUI 기본에 없는 이름이라 LG가 테마에서 확장한 것으로 보이고, body2는 문맥별로 여러 값으로 나와 변형 이름만으로 토큰을 정하면 안 된다(해석) [src:13][src:14]. 폭별 자간 값 자체는 관측이지만, 자간이 em 비례가 아니라 px 고정이라는 규칙은 20→18·28→22 짝에서 끌어낸 해석이다 [src:13][src:14].
 - (c) 국내는 PDP 에디토리얼 `{typography.kr-pdp-display}` 48/66부터 푸터 SNS 라벨 `{typography.kr-footer-sns}` 9/12까지이고, 제목·가격 계열에 -0.5~-0.2px 음수 자간을 준다 [src:15][src:17]. `{typography.kr-hero}` 는 히어로의 라이브 헤드라인이다. 국내 히어로의 큰 할인 문구("남다르게 ~59% SALE")는 이미지 속 글자라서 라이브 텍스트 스케일이 아니다 [src:15].
 
-**프리뷰와 소비자 코드는 서체 파일을 싣지 않는다.** LG EI 서체 zip에는 LICENSE/EULA가 없고 name 테이블이 All rights reserved이며 [src:18], 산돌 보도는 "exclusively for LG Electronics" 라고 쓰고 [src:24], 국내 브랜드 자산 페이지도 일반 저작권 고지뿐이다 [src:25]. 재배포·웹 자체 호스팅을 허락한 근거가 없으므로 `font-display-src` 를 두지 않았고, LG EI 자리는 폴백 스택으로 렌더된다.
+**프리뷰와 소비자 코드는 서체 파일을 싣지 않는다.** LG EI 서체 zip에는 LICENSE/EULA가 없고 name 테이블이 All rights reserved이며 [src:18], 산돌 보도는 "exclusively for LG Electronics" 라고 쓰고 [src:24], 국내 브랜드 자산 페이지도 일반 저작권 고지뿐이다 [src:25]. 재배포·웹 자체 호스팅을 허락한 근거가 없으므로 `font-display-src` 를 두지 않았고, 이 문서만 가져다 쓰면 LG EI 자리는 폴백 스택으로 렌더된다. 카탈로그 프리뷰는 파일을 싣지 않고 LG 서버에서 불러와 그리지만, 이것은 다른 곳에서 그렇게 불러 써도 된다는 허락의 근거가 아니다.
 
 **슬로건은 조판하지 않는다.** 'Life's Good.' 은 2005년부터의 브랜드 슬로건이고 [src:8], LG EI가 아니라 제품 실루엣을 재해석한 자체 글자꼴의 세리프 락업이며 서체 이름은 발행되지 않았다 [src:9][src:10]. 컬러웨이는 Active Red(디지털 에너지)·Black(프리미엄·에디토리얼)·White(그라디언트·이미지 위)이고 승인 조합 여섯이 발행돼 있으며, 국문 VI의 네 번째 조합은 배경이 글로벌과 다르다 [src:8][src:10].
 
@@ -748,7 +750,7 @@ kr-pdp-buybox                                               [src:17]
 
 **Don't** hover·focus·disabled 색을 지어내지 않는다. 관측된 상태 표시는 US PDP 의 비활성 화살표·활성 서브 탭 밑줄·선택 썸네일의 검은 테두리 [src:14] 와 국내 토글의 굵기 차이(선택 600·비선택 400) [src:15] 뿐이다. 리워드 초록이나 APR 인디고를 success·info 상태색으로 승격하지도 않는다 [src:14].
 
-**Don't** LG EI 서체 파일을 웹에 올리거나 재배포하지 않는다. 재배포를 허락한 근거가 없다 [src:18][src:24][src:25].
+**Don't** LG EI 서체 파일을 웹에 올리거나 재배포하지 않는다. 재배포를 허락한 근거가 없다 [src:18][src:24][src:25]. 카탈로그 프리뷰는 파일을 올리지 않고 LG 서버에서 불러오는데, 이것은 다른 곳에서 이 서체를 써도 된다는 근거가 아니다.
 
 **Don't** 가전 구독의 구매/구독 전환, 타임딜·D-day 카운트, '최대혜택가' 가격 표기, '앱 전용 쿠폰' 안내 팝업과 '다시 보지 않기' 같은 LG전자 커머스 흐름과 제품 카피를 그대로 가져오지 않는다 — 차용할 것은 알약 토글·둥근 카드·밀도 같은 시각 처리이지 가전 판매 도메인의 개념이 아니다.
 
@@ -773,7 +775,7 @@ kr-pdp-buybox                                               [src:17]
 - **폭과 테마.** 768·976폭은 어느 표면에서도 재지 않았다. 다크 모드는 발행되지 않았고 측정하지도 않았다 — 어느 사이트에서도 prefers-color-scheme을 바꿔 재지 않았으므로 "다크 테마 없음" 도 아니다. 그래서 `dark-*` 토큰이 없다.
 - **상태와 입력.** hover·focus·disabled 상태, lg.com의 폼 입력·셀렉트·체크박스, lg.com 모달은 관측되지 않았다. 국내 입력도 PDP 문의창 하나뿐이다.
 - **모션과 아이콘.** duration·easing 수치와 아이콘 세트·일러스트 규칙은 발행·관측 모두 없다.
-- **서체.** LG EI Headline·Text의 한글 글리프 범위를 확인하지 못했다. 이름 붙은 spacing 체계는 어느 표면에도 없다.
+- **서체.** LG EI 서체 zip 안 파일과, 프리뷰가 불러오지 않는 다른 웹 글꼴 파일의 한글 글리프 범위를 확인하지 못했다. 프리뷰가 불러오는 다섯 파일에서 본 것은 `## Typography` 첫머리 메모에 있다. 이름 붙은 spacing 체계는 어느 표면에도 없다.
 - **표본 범위.** 국내 홈은 앞 다섯 섹션까지만 대조했고, 국내 헤더의 'LG전자' 락업 자산은 확보하지 못했다. US 추천 상품 카드는 외부 주입 위젯일 수 있어 브랜드 근거가 약하다.
 
 ## References

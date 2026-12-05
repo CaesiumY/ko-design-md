@@ -13,6 +13,44 @@
        선언하지 않는다. 테마를 타는 것은 그룹별 역할 층(--ei-* / --us-* /
        --kr-*)뿐이며, 한 그룹의 데모는 자기 그룹 역할만 읽는다.
        ────────────────────────────────────────────────────────────────────── */
+    /* LG 전용 서체 LG EI 는 LG 서버에서 불러온다(ADR 0016). LG EI Text 파일에는 완성형 한글 없이
+       자모만 있어, unicode-range 에 한글을 넣지 않는다. 범위를 빼면 한글 음절이 낱자로 풀려 보인다. */
+    @font-face {
+      font-family: "LGEI Headline";
+      font-weight: 600;
+      font-display: swap;
+      src: url("https://www.lg.com/us/static-resources/fonts/LGEIHeadline-Semibold.woff2") format("woff2");
+      unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF;
+    }
+    @font-face {
+      font-family: "LGEI Text";
+      font-weight: 300;
+      font-display: swap;
+      src: url("https://www.lg.com/us/static-resources/fonts/LGEIText-Light.woff2") format("woff2");
+      unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF;
+    }
+    @font-face {
+      font-family: "LGEI Text";
+      font-weight: 400;
+      font-display: swap;
+      src: url("https://www.lg.com/us/static-resources/fonts/LGEIText-Regular.woff2") format("woff2");
+      unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF;
+    }
+    @font-face {
+      font-family: "LGEI Text";
+      font-weight: 600;
+      font-display: swap;
+      src: url("https://www.lg.com/us/static-resources/fonts/LGEIText-SemiBold.woff2") format("woff2");
+      unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF;
+    }
+    @font-face {
+      font-family: "LGEI Text";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://www.lg.com/us/static-resources/fonts/LGEIText-Bold.woff2") format("woff2");
+      unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF;
+    }
+
     :root {
       /* (a) EI 브랜드 — 발행 5색 */
       --lg-active-red: oklch(0.644 0.237 28);
@@ -85,8 +123,9 @@
       --lg-kr-eastern-blue: oklch(0.553 0.101 222);
       --lg-kr-dazzle-rose: oklch(0.685 0.286 339);
 
-      /* 서체 — LG EI 파일은 싣지 않는다(재배포 허락 없음). 패밀리 이름만
-         선언하고, 런타임이 로드하는 "Pretendard Variable" 을 폴백으로 둔다. */
+      /* 서체 — LG EI 파일은 싣지 않고(재배포 허락 없음) 위의 선언이 LG 서버에서 불러온다.
+         선언의 범위 밖인 한글, 그리고 불러오지 못할 때의 글자는 런타임이 로드하는
+         "Pretendard Variable" 이 그린다. */
       --lg-font-ei-headline: "LGEI Headline", "Pretendard Variable", system-ui, sans-serif;
       --lg-font-ei-text: "LGEI Text", "Pretendard Variable", system-ui, sans-serif;
       --lg-font-kr-sans: "Pretendard", "Pretendard Variable", "맑은 고딕", "malgun gothic", "돋움", "dotum", sans-serif;
