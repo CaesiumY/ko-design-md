@@ -21,11 +21,29 @@
 // otherwise; nothing after the collector reads the page's text, so a missed
 // notice is not caught later.
 
+// A notice is a word for the tool and a word for the ban, close together on
+// one line. Korean names the tool first; English says it either way round.
+const BAN = /금지|금합니다|금하며|금함|불허|허용하지|허용되지/
+const TOOLS = [
+  /자동(?:화(?:된|한)?)?\s*(?:수단|프로그램|도구|툴|소프트웨어|스크립트|접근|수집)/,
+  /자동화(?:된|한)?\s*(?:방법|방식|장치|기술|시스템)/,
+  /크롤링|크롤러|스크래핑|스크레이핑|스크래퍼|스크레이퍼|매크로|스파이더/,
+  // A robot as a crawler: named as one ("검색 로봇"), or said to be used
+  // ("로봇을 이용한", "봇(Bot)을 이용한"). On its own the word is also a
+  // product, and "챗봇" and "로봇청소기" only hold it.
+  /(?:웹|검색|수집)\s*로봇/,
+  /(?<![가-힣])(?:로봇|봇)(?:\([^)]*\))?\s*(?:을|를|등을|이나|및|또는)?\s*(?:이용|사용|활용|통한|통해)/,
+]
+
 const NOTICES = [
-  /자동(?:화(?:된|한)?)?\s*(?:수단|프로그램|도구|툴|소프트웨어|스크립트|접근|수집).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
-  // A robot only as a crawler ("검색 로봇"): on its own it is also a product.
-  /(?:크롤링|크롤러|스크래핑|스크레이핑|스크래퍼|스크레이퍼|매크로|스파이더|(?:웹|검색|수집)\s*로봇).{0,60}(?:금지|금합니다|금하며|불허|허용하지)/,
+  ...TOOLS.map(
+    (tool) => new RegExp(`(?:${tool.source}).{0,60}(?:${BAN.source})`)
+  ),
   /\b(?:automated|automation|scrap(?:e|es|ing|ers?)|crawl(?:s|ing|ers?)?|bots?|robots|spiders?)\b.{0,80}\b(?:prohibited|forbidden|not (?:permitted|allowed))/i,
+  // The ban first: "You may not use any robot, spider or other automatic
+  // device". A lone "robot" is a product here too, so only "robots" or the
+  // head of a list counts.
+  /\b(?:may not|must not|shall not|agree not to|not permitted to|prohibited from)\b.{0,80}\b(?:automated|automatic (?:device|means|tool|program|process|system)s?|robots|robot(?=,)|spiders?|scrap(?:e|ers?|ing)|crawl(?:ers?|ing)?|bots?|data mining)\b/i,
 ]
 
 // "이메일 자동수집 금지", "이메일주소 무단 자동수집 금지", "이메일 주소 자동

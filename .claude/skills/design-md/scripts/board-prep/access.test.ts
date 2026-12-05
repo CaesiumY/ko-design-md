@@ -58,6 +58,14 @@ describe("board-prep access notice", () => {
     "검색 로봇, 스파이더 등을 이용한 정보 수집을 금지합니다.",
     "Use of robots, spiders or scrapers is strictly prohibited.",
     "You may not scrape this site; doing so is prohibited.",
+    "자동화된 방법으로 접근하는 것을 금지합니다",
+    "자동화된 방식으로 수집하는 행위는 금지",
+    "자동화된 수단을 이용한 접근은 허용되지 않습니다.",
+    "로봇을 이용한 무단 수집을 금지합니다",
+    "봇(Bot)을 이용한 접근은 금지됩니다",
+    // The ban said first, the tools after it.
+    "You may not use any robot, spider or other automatic device to access the site.",
+    "This site must not be accessed by bots.",
     // The label beside a notice, in one footer row.
     "이메일 자동수집 금지 | 본 사이트의 크롤링을 금지합니다",
   ])("stops on %s", (sentence) => {
@@ -96,6 +104,11 @@ describe("board-prep access notice", () => {
     "자동이체 신청은 영업점에서만 가능합니다.",
     // A robot that is a product, not a crawler.
     "로봇청소기 물걸레에 세제를 쓰는 것은 금지합니다.",
+    "로봇청소기를 사용할 때 물걸레에 세제를 쓰는 것은 금지합니다.",
+    // Words that only hold a tool's name inside them.
+    "챗봇을 이용한 상담은 평일에만 가능하며 주말 상담은 허용하지 않습니다.",
+    "자바스크립트를 허용하지 않으면 일부 기능을 쓸 수 없습니다.",
+    "You must not leave the robot vacuum unattended near stairs.",
     "",
   ])("passes %s", (text) => {
     expect(accessNotice(text)).toBeNull()
