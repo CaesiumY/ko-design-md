@@ -17,8 +17,9 @@
 //   1  the collector itself failed
 //   2  a bad call, or a page whose file name a page done.json already lists
 //      under another address has
-//   3  no browser: Chromium is not installed. Never installs one; prints the
-//      install command. Nothing is written.
+//   3  no browser: Chromium is not installed or will not start. Never installs
+//      one; prints the install command and why the launch failed. Nothing is
+//      written.
 //   4  stopped: robots.txt disallows a page, or a page forbids automated
 //      access. done.json is not written for the call.
 

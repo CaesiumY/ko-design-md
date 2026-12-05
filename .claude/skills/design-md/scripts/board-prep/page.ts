@@ -187,7 +187,8 @@ function readPage(limits: {
       doc.querySelector('meta[name="viewport"]')?.getAttribute("content") ??
       null,
     // Read for an access notice on the Node side, then dropped (not written).
-    text: body.innerText.slice(0, 200_000),
+    // Whole, never cut: a notice usually stands in the footer, at the end.
+    text: body.innerText,
     loadedFonts: [...doc.fonts]
       .filter((face) => face.status === "loaded")
       .map(

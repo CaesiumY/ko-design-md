@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { isAllowed, parseRobots } from "./fetch-page"
+import {
+  BROWSER_INSTALL_COMMAND,
+  BrowserMissingError,
+  isAllowed,
+  parseRobots,
+} from "./fetch-page"
 
 describe("parseRobots", () => {
   it("collects Disallow rules for the wildcard agent", () => {
@@ -156,5 +161,21 @@ describe("isAllowed", () => {
     expect(allowed("Allow: /a/b\nDisallow: /a/b/c", "/a/b/c/d")).toBe(false)
     expect(allowed("Allow: /a/b\nDisallow: /a/b/c", "/a/b/x")).toBe(true)
     expect(allowed("Disallow: /page\nAllow: /page", "/page")).toBe(true)
+  })
+})
+
+describe("BrowserMissingError", () => {
+  // An installed browser that will not start (a missing system library) and
+  // one that is not there both end here; the first line of what the launch
+  // said is what tells them apart.
+  it("says why the launch failed, in one line, beside the install command", () => {
+    const error = new BrowserMissingError(
+      new Error("error while loading shared libraries: libnss3.so\ncall log:")
+    )
+    expect(error.message).toContain(
+      "(error while loading shared libraries: libnss3.so)"
+    )
+    expect(error.message).not.toContain("call log")
+    expect(error.message).toContain(BROWSER_INSTALL_COMMAND)
   })
 })

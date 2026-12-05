@@ -56,8 +56,13 @@ export const BROWSER_INSTALL_COMMAND = "pnpm exec playwright install chromium"
 /** Thrown by `launchInstalledBrowser` when Chromium will not start. */
 export class BrowserMissingError extends Error {
   constructor(cause: unknown) {
+    // The first line of what the launch said tells an installed browser that
+    // will not start (a missing system library) from one that is not there.
+    const reason = (cause instanceof Error ? cause.message : String(cause))
+      .split(/\r?\n/)[0]
+      .trim()
     super(
-      `Chromium is not installed or will not start. Install it with: ${BROWSER_INSTALL_COMMAND}`,
+      `Chromium is not installed or will not start (${reason}). Install it with: ${BROWSER_INSTALL_COMMAND}`,
       { cause }
     )
     this.name = "BrowserMissingError"
