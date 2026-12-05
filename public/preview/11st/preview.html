@@ -5,12 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>11번가 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
+    /* 11번가 전용 서체는 11번가 서버에서 불러온다(ADR 0016). 700 은 별도의 bold 파일이다.
+       300 과 500 의 Optimizing 파일은 한글 일부만 담으므로, 지정 자리의 글을 바꾸면 글자를 확인한다. */
+    @font-face {
+      font-family: "11StreetGothic";
+      font-weight: 300;
+      font-display: swap;
+      src: url("https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff") format("woff");
+    }
+    @font-face {
+      font-family: "11StreetGothic";
+      font-weight: 500;
+      font-display: swap;
+      src: url("https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff") format("woff");
+    }
+    @font-face {
+      font-family: "11StreetGothic";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://c.011st.com/css/fonts/11STREET_Gothic_bold.woff") format("woff");
+    }
+
     /* ============================================
        11번가 — Light theme tokens (override runtime)
        ============================================ */
     :root {
+      /* 본문 글꼴과, 지정 자리에 쓰는 전용 서체 */
+      --font-body: Roboto, "Noto Sans KR", -apple-system, "Apple SD Gothic Neo",
+        "Malgun Gothic", sans-serif;
+      --font-brand: "11StreetGothic", var(--font-body);
+
       /* Brand tokens (canonical from design.md) */
       --brand-orange:    oklch(0.68 0.21 35);
       --brand-red:       oklch(0.63 0.25 23);
@@ -113,8 +140,7 @@
     body {
       background: var(--bg-page);
       color: var(--fg-primary);
-      font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo",
-        "Noto Sans CJK KR", "Noto Sans KR", "Inter", system-ui, -apple-system, sans-serif;
+      font-family: var(--font-body);
       font-size: 14px;
       line-height: 1.4;
       word-break: keep-all;
@@ -1189,6 +1215,16 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+    /* 전용 서체로 그리는 자리. 가격과 버튼은 디자인 시스템의 타이포그래피 안내가 적은 자리이고,
+       할인율과 랭킹 뱃지는 항목 문서가 더한 자리다. 수량 조절 버튼(Stepper), 아이콘 버튼, 칩은 넣지 않는다.
+       위의 `font-family: inherit` 보다 뒤에 있어야 한다. */
+    .hero-cta, .btn, .dialog-btn, .screen-cta,
+    .badge--rank, .badge--rank-out, .badge--rank-mute,
+    .tooltip-target, .order-item-price, .order-total b,
+    .brand-face {
+      font-family: var(--font-brand);
+    }
+
     /* Reduced motion — one global reset, no exceptions. */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1388,7 +1424,7 @@
         <div>
           <div class="badge-row">
             <div class="badge-row-label">Basic</div>
-            <span class="badge badge--out">10% 할인</span>
+            <span class="badge badge--out brand-face">10% 할인</span>
             <span class="badge badge--fill">쿠폰</span>
             <span class="badge badge--blue">내일도착</span>
           </div>
@@ -1524,7 +1560,7 @@
             <div class="tooltip-wrap">
               <div class="tooltip">할인 적용됨</div>
               <div class="tooltip-target">29,900<span>원</span></div>
-              <div style="font-size: 11px; color: var(--fg-tertiary); margin-top: 6px;">정가 35,000원 · 14% 할인</div>
+              <div class="brand-face" style="font-size: 11px; color: var(--fg-tertiary); margin-top: 6px;">정가 35,000원 · 14% 할인</div>
             </div>
           </div>
           <div class="btn-caption" style="margin-top: 10px;">Standard / Small · radius 4 · 알파 (가정)</div>
@@ -1826,9 +1862,9 @@
               <h4 class="screen-h">주문 요약</h4>
               <dl>
                 <div class="screen-row"><dt>주문번호</dt><dd>11ST-20260527-04829</dd></div>
-                <div class="screen-row"><dt>상품금액</dt><dd>29,900원</dd></div>
+                <div class="screen-row"><dt>상품금액</dt><dd class="brand-face">29,900원</dd></div>
                 <div class="screen-row"><dt>배송비</dt><dd>무료</dd></div>
-                <div class="screen-row"><dt>결제금액</dt><dd style="color: var(--primary);">29,900원</dd></div>
+                <div class="screen-row"><dt>결제금액</dt><dd class="brand-face" style="color: var(--primary);">29,900원</dd></div>
               </dl>
               <button class="screen-cta">배송 조회하기</button>
             </div>

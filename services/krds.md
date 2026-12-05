@@ -2,7 +2,7 @@
 name: KRDS
 slug: krds
 category: gov
-last_updated: "2026-11-16"
+last_updated: "2026-12-01"
 created_at: 2026-05-09
 lang: ko
 logo: https://getdesign.kr/logos/krds.svg
@@ -134,6 +134,9 @@ elevation:
   shadow-2: 0 2px 6px oklch(0.19 0.004 264 / 0.08), 0 1px 2px oklch(0.19 0.004 264 / 0.04)
   shadow-3: 0 6px 16px oklch(0.19 0.004 264 / 0.10), 0 2px 4px oklch(0.19 0.004 264 / 0.05)
   shadow-4: 0 12px 28px oklch(0.19 0.004 264 / 0.14), 0 4px 8px oklch(0.19 0.004 264 / 0.06)
+fonts:
+  font-sans: Pretendard GOV   # 상류 --krds-typo-font-type 값 그대로, 대체 글꼴 없이 하나만 발행. 본문 Typography 스택의 "Pretendard" 부터는 이 값에 없음
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css
 ---
 
 # KRDS — design.md
@@ -157,6 +160,8 @@ KRDS 색 체계는 **Gray · Primary · Secondary · Accent · Graphic · System
 KRDS 색상 가이드는 단계 번호 40·50·70·90을 WCAG 명도 대비 3:1·4.5:1·7:1·15:1에 대응시키는 "매직 넘버" 규약을 둔다 [src:3]. (종전 판본의 "Primary 계열의 AA 준수 단계는 통상 40–60"은 공식 색상 페이지에 근거가 없어 철회한다 — 위 매직 넘버 규약을 그대로 적용하면 4.5:1을 만족하는 단계는 50 이상이다.)
 
 ## Typography
+
+> **글꼴 주소 추가(2026-12-01).** KRDS 의 토큰 파일은 `--krds-typo-font-type` 을 `Pretendard GOV` 하나로 발행하고 [src:8], `fonts:` 맵의 `font-sans` 는 그 값 그대로다. 아래 스택의 `"Pretendard"` 부터는 그 값에 없는 대체 글꼴이다. `font-sans-src` 는 타이포그래피 가이드 쪽이 불러오는 jsdelivr 의 Pretendard v1.3.9 가운데 Pretendard GOV 스타일시트 주소다 [src:5]. 같은 판의 Pretendard GOV 라이선스 파일은 SIL Open Font License 1.1 이다 [src:9].
 
 **Family.** 단일 패밀리 — **Pretendard GOV (정부용 Pretendard)**, Pretendard을 공공 부문 접근성과 한글 가독성에 맞춰 튜닝한 정부 전용 컷을 사용한다 [src:5]. 스택은 다음과 같다:
 
@@ -534,3 +539,5 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 5. https://www.krds.go.kr/html/site/style/style_03.html — 타이포그래피 스타일 페이지(Pretendard GOV 근거, PC/모바일 타입 스케일)
 6. https://designcompass.org/en/2024/04/17/krds/ — KRDS 범위와 컴포넌트 보충 해설
 7. https://www.krds.go.kr/html/site/style/style_04.html — 형태(Shape)·레이아웃 스타일 페이지(래디어스 표준형 5단계·2–12px 상한)
+8. https://www.krds.go.kr/resources/css/token/krds_tokens.css — KRDS 사이트가 서빙하는 토큰 CSS. 글꼴 토큰 `--krds-typo-font-type` 이 여기 있다.
+9. https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/LICENSE.txt — Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일(SIL Open Font License 1.1).

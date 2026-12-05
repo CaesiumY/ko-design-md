@@ -38,6 +38,46 @@ Takedown requests:
 
 See docs/TAKEDOWN.md for how takedown requests are handled.
 
+External preview fonts — loaded by address, never copied
+
+Previews load some typefaces from other servers while a visitor
+is looking at them. No font file is stored in this repository,
+and these fonts are NOT covered by the MIT or CC BY 4.0
+licenses here: each stays under its owner's own terms. Why a
+brand's own typeface may be loaded from the brand's server is
+recorded in docs/adr/0016-brand-fonts-from-brand-servers.md.
+
+Each row is a directory under public/preview/ and one address
+its files point at: a style sheet's own address, not the files
+that sheet names in turn. _runtime is the shared style sheet
+every preview loads, so its font is listed once. A test holds
+these rows equal, in both directions, to what it reads from the
+HTML and CSS files of the previews. The record named above says
+which loads it reads, which spellings it refuses and which it
+does not read.
+
+  _runtime        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
+  11st            https://c.011st.com/css/fonts/11STREET_Gothic_bold.woff
+  11st            https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff
+  11st            https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff
+  11st            https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON/BMDOHYEON.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir/BMHANNAAir.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro/BMHANNAPro.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA/BMJUA.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG/BMYEONSUNG.woff2
+  bezier          https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
+  codeit          https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css
+  gmarket         https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
+  gmarket         https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
+  krds            https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css
+  kyobobook       https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap
+  line-design-system  https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css
+  samsung-one-ui  https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css
+  vapor-ui        https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
+  wanted          https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css
+  yeogi           https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff
+
 Preview asset inventory — brand imagery embedded in mockups
 
 Preview mockups are drawn in CSS and inline SVG. Where one embeds a

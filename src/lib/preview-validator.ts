@@ -806,7 +806,7 @@ function stripCssComments(css: string): string {
  * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
  * comments this same way.
  */
-function blankCssComments(css: string): string {
+export function blankCssComments(css: string): string {
   let out = ""
   let i = 0
   while (i < css.length) {
@@ -1980,17 +1980,20 @@ function hasAttrValue(
   attr: "href" | "src",
   value: string
 ): boolean {
+  // The halves of a merged preview are serialized again, which writes `&` in an
+  // attribute as `&amp;`. Read it back, or an address with a query never matches.
+  const read = html.replaceAll("&amp;", "&")
   // `[\s"']` (not \b) so `data-src=` / `data-href=` can never satisfy the
   // check — a hyphen is a non-word character, so \b matches inside them.
-  return new RegExp(`[\\s"']${attr}=["']${escapeRegExp(value)}["']`).test(html)
+  return new RegExp(`[\\s"']${attr}=["']${escapeRegExp(value)}["']`).test(read)
 }
 
 // ── design.md helpers ────────────────────────────────────────────────────────
 
 /** Exported so a coverage test can assert on what this actually resolves.
  *  Asserting on a regex over the raw file instead would keep passing after this
- *  function stopped matching — the preview would silently fall back to
- *  Pretendard with every gate green. */
+ *  function stopped matching — the preview would silently fall back to the next
+ *  family in its stack with every gate green. */
 export function findFontDisplaySrc(raw: string): string | null {
   // The webfont URL is a top-level frontmatter key — the spec's schema has no
   // field for it, and the catalog needs it where this validator can reach it.
@@ -2665,7 +2668,7 @@ export function validatePreviewPair(
           warn(
             "font-display-link-missing",
             name,
-            `${name} does not <link> the design.md font-display-src (${fontDisplaySrc}) — the hero display face will silently fall back to Pretendard.`
+            `${name} does not <link> the design.md's first font-*-src address (${fontDisplaySrc}) — the face that loads from it will silently fall back to the next family in its stack.`
           )
         )
       }

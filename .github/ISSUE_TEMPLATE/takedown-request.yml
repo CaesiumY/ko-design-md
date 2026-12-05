@@ -1,5 +1,5 @@
 name: ⚖️ 삭제(Takedown) 요청
-description: 브랜드 로고 또는 카탈로그 항목 콘텐츠의 저작권·상표 기반 삭제를 요청합니다
+description: 브랜드 로고, 카탈로그 항목 콘텐츠, 프리뷰가 불러오는 서체의 저작권·상표 기반 삭제를 요청합니다
 labels: ["legal/takedown"]
 body:
   - type: markdown
@@ -24,6 +24,7 @@ body:
         - 브랜드 로고 (public/logos)
         - 카탈로그 항목 콘텐츠 (services/*.md)
         - 프리뷰·OG 이미지
+        - 프리뷰가 불러오는 서체
         - 복합 / 기타
     validations:
       required: true
@@ -32,7 +33,7 @@ body:
     id: target-slug
     attributes:
       label: 대상 식별
-      description: 항목 slug(services/ 파일명, 확장자 제외) 또는 로고 파일명
+      description: 항목 slug(services/ 파일명, 확장자 제외) 또는 로고 파일명. 서체라면 서체 이름이나 글꼴 주소
       placeholder: krds
     validations:
       required: true
