@@ -95,6 +95,10 @@ export const DESIGN_MD_COLLECT_TEST_CACHE =
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
 
+// The script Stage 5b runs through its package script (#786).
+export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
+  ".claude/skills/design-md/scripts/oklch-table.ts"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -173,6 +177,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

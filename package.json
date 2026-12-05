@@ -39,6 +39,7 @@
     "board-prep:check-browser": "tsx .claude/skills/design-md/scripts/check-browser.ts",
     "board-prep:collect": "tsx .claude/skills/design-md/scripts/collect-screens.ts",
     "board-prep:list-files": "tsx .claude/skills/design-md/scripts/list-cache-files.ts",
+    "build:oklch-table": "tsx .claude/skills/design-md/scripts/oklch-table.ts",
     "audit:contrast": "tsx scripts/audit-contrast.ts",
     "gate:contrast": "tsx scripts/audit-contrast.ts --check-baseline",
     "audit:contrast:staged": "tsx scripts/observe-staged-contrast.ts",

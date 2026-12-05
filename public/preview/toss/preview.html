@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>토스 preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="https://static.toss.im/tps/main.css">
+<link rel="stylesheet" href="https://static.toss.im/tps/others.css">
+<script>
+  // 위 두 스타일시트의 글꼴 선언에는 font-display 가 없어, 파일을 받는 동안 글자가 비어 보인다.
+  // 토스의 파일이라 선언을 고칠 수 없어, 읽힌 선언을 여기서 swap 으로 바꾼다
+  document.fonts.forEach(function (face) {
+    if (face.family.indexOf("Toss Product Sans") !== -1) face.display = "swap"
+  })
+</script>
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
   :root {
@@ -125,7 +134,11 @@
     --tds-shadow-done: 0 8px 24px oklch(0.620 0.191 258 / 0.32);
   }
 
+  /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
+     불러오지 못할 때의 대체 글꼴이고, 공통 바탕의 본문 목록과 같다 */
   body {
+    font-family: "Toss Product Sans", "Pretendard Variable", -apple-system,
+      BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     background: var(--tds-grey-50);
     color: var(--tds-grey-900);
     font-feature-settings: "ss03", "tnum";
@@ -924,6 +937,7 @@
     border: 1px solid var(--tds-border-secondary);
     background: var(--tds-bg-raised);
     color: var(--tds-fg-secondary);
+    font-family: inherit;
     font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
     cursor: pointer;
   }

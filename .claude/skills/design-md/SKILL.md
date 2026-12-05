@@ -12,7 +12,9 @@ This skill builds a complete catalog entry through a 5-subagent pipeline with on
 ## Pipeline shape
 
 ```
-[INTAKE] → research-collector → design-md-author ⇄ design-md-reviewer (loop ≤3)
+[INTAKE] → research-collector → [OKLCH_TABLE]
+                                      ↓
+                                design-md-author ⇄ design-md-reviewer (loop ≤3)
                                                           ↓ score≥8 or N=3
                                                     [USER CHECKPOINT]
                                                           ↓ approve
@@ -190,6 +192,12 @@ An entry researched from public sources alone has no board to approve and goes s
 
 ## Stage 5 — Research (research-collector)
 
+Before **every** dispatch of research-collector — the first one and each re-dispatch below — remove the colour table Stage 5b builds, so it cannot outlive the research it was built from:
+
+```bash
+rm -f "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
+```
+
 Dispatch via `Agent` tool with `subagent_type: "research-collector"`. Pass this prompt:
 
 ```
@@ -211,6 +219,18 @@ After the agent returns, `Read` `{cache_dir}/research.md`.
 - **Section sanity check**: `Bash`: `grep -c '^## ' {cache_dir}/research.md`. Expected output is `10` — the nine content sections plus `## Sources`, one per H2 section research-collector documents. If less than 10, the agent silently produced a malformed file — re-dispatch with an instruction prefixed: "Your previous research.md was malformed (only N sections found). Produce ALL 10 H2 sections in the documented order, including `## Sources`, even if some are `(no public evidence found)`."
 - Otherwise, proceed.
 
+### Stage 5b — Colour table
+
+The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert its colours with the repository's converter:
+
+```bash
+cd "${repo_root}" && pnpm build:oklch-table \
+  "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
+```
+
+The table has a row for each hex, `rgb()` or `rgba()` colour research.md writes, and Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+
 ## Stage 6 — Draft + design.md review loop
 
 Iteration counter `N = 1`. Loop:
@@ -230,6 +250,7 @@ lang: ko
 today: {today as YYYY-MM-DD}
 logo_url: {logo_url}
 research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
+oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -264,6 +285,7 @@ Score the draft.md at {cache_dir}/draft.md against the rubric.
 cache_dir: {abs path}/.claude/cache/design-md/{slug}/
 draft_path: {cache_dir}/draft.md
 research_path: {cache_dir}/research.md
+oklch_table_path: {cache_dir}/oklch-table.md
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -277,8 +299,9 @@ The machine report has already verified the deterministically checkable items
 (frontmatter read and field values, section presence/order, OKLCH-only token scan,
 [src:N]/References integrity, expected logo, the tagline line's form). Do not
 re-verify those — spend your review on judgment items: Brand fidelity semantics
-against research.md, Voice/tone with the tagline line's three checks, and
-cross-section token contradictions.
+against research.md, Voice/tone with the tagline line's three checks,
+cross-section token contradictions, and the colour values against
+oklch_table_path (rubric Item 3).
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
@@ -747,6 +770,7 @@ Print a summary message containing:
 
 - **Five specialized subagents (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias. Same model in both roles with different prompts produces noticeably stricter reviews. All five agent definitions pin `model: inherit` (the documented default, stated explicitly) so the whole pipeline follows the session model — no stage silently runs on a different tier when the operator switches models.
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
+- **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
 - **Single mandatory checkpoint at design.md (plus a conditional one upstream of it)**: in this pipeline the preview is built *from* the approved design.md, so the design.md is upstream of everything after the checkpoint. Locking it after one approval gate gives the user maximum control with minimum interruption. This ordering describes what this pipeline produces, not every entry: when an entry's design.md and preview were both transcribed from a Claude Design handoff bundle, the bundle is upstream of both, and the design.md's silence is not evidence against the preview (`.claude/skills/preview-prose-audit/SKILL.md`). **The gate follows the upstream**, which is why Stage 4c exists and why it is conditional: when a board sits above the design.md, approving only the design.md approves a transcription of something the user never saw, and a faithful transcription of a wrong board passes Stage 7 looking entirely consistent.
 - **Stitch v0.1 standard sections**: every catalog entry follows the Stitch v0.1 structure (English headings, OKLCH tokens, citation hygiene). The early `_demo-*.md` fixtures that used Korean editorial headings have been removed; if older entries surface in git history they are superseded.
