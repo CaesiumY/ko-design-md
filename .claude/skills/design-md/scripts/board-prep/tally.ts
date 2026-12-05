@@ -29,16 +29,31 @@ export const COMPONENT_LIMIT = 5
 export const SELECTOR_MAX = 60
 
 /** The component roles a page is sampled for, in the order the record lists them. */
-export const COMPONENT_ROLES = [
-  "button",
-  "input",
-  "heading",
-  "tab",
-  "nav",
-  "table",
-  "link",
+/**
+ * Each component role and the selector that finds it, in matching order: an
+ * element counts for the first role it matches (a nav link is not also a
+ * link). The one list both halves read — `page.ts` hands it to the page to
+ * find the elements, and the tally groups by the same names — so a role
+ * cannot be counted here and never looked for there.
+ */
+export const COMPONENT_SELECTORS = [
+  [
+    "button",
+    'button, [role="button"], input[type="button"], input[type="submit"]',
+  ],
+  [
+    "input",
+    'input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select',
+  ],
+  ["heading", "h1, h2, h3, h4, h5, h6"],
+  ["tab", '[role="tab"]'],
+  ["nav", "nav a"],
+  ["table", "th, td"],
+  ["link", "a"],
 ] as const
-export type ComponentRole = (typeof COMPONENT_ROLES)[number]
+export type ComponentRole = (typeof COMPONENT_SELECTORS)[number][0]
+export const COMPONENT_ROLES: readonly ComponentRole[] =
+  COMPONENT_SELECTORS.map(([role]) => role)
 
 export interface BorderSide {
   color: string

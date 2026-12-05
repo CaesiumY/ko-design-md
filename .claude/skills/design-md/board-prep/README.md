@@ -4,7 +4,7 @@
 두 가지가 있다. 뒤 티켓의 단위 테스트가 읽을 작은 견본 파일(기준 입력)과, 뒤 티켓이 저장한 워크플로 스크립트로 옮길 뼈대(틀)다.
 둘 다 실제로 브랜드를 올릴 때 쓴 파일에서 왔고, 그 원본은 저장소 밖 사람의 컴퓨터에만 있어서 여기에 줄여 들였다.
 
-스킬 글은 이 폴더를 가리키지 않는다. 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)만 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽고, 나머지 파일은 아직 아무 스크립트도 읽지 않는다.
+스킬이 읽는 글 가운데 이 폴더를 가리키는 것은 조사 쪽 참조 문서(`../references/board-prep-research.md`)뿐이고, 화면 수집 기록의 꼴을 보여 주는 견본으로 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)를 가리킨다. 같은 파일을 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽는다. 나머지 파일은 아직 아무 스킬 글도 스크립트도 읽지 않는다.
 
 ## 옮길 틀
 

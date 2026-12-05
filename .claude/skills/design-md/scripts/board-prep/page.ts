@@ -19,7 +19,7 @@
 
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { RawPage } from "./tally"
-import { pageRecord } from "./tally"
+import { COMPONENT_SELECTORS, pageRecord } from "./tally"
 import type { Target } from "./plan"
 import { accessNotice } from "./access"
 
@@ -37,6 +37,8 @@ function readPage(limits: {
   maxElements: number
   maxComponents: number
   maxProps: number
+  // `COMPONENT_SELECTORS`, passed in: this function cannot import it.
+  roles: ReadonlyArray<readonly [string, string]>
 }) {
   const doc = document
   const rootStyle = getComputedStyle(doc.documentElement)
@@ -96,24 +98,9 @@ function readPage(limits: {
     })
   }
 
-  const roles: Array<[string, string]> = [
-    [
-      "button",
-      'button, [role="button"], input[type="button"], input[type="submit"]',
-    ],
-    [
-      "input",
-      'input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select',
-    ],
-    ["heading", "h1, h2, h3, h4, h5, h6"],
-    ["tab", '[role="tab"]'],
-    ["nav", "nav a"],
-    ["table", "th, td"],
-    ["link", "a"],
-  ]
   const components = []
   const taken = new Set<Element>()
-  for (const [role, selector] of roles)
+  for (const [role, selector] of limits.roles)
     for (const el of doc.querySelectorAll(selector)) {
       if (components.length >= limits.maxComponents) break
       // An element counts for the first role it matches (a nav link is not
@@ -206,6 +193,7 @@ export async function measurePage(
     maxElements: MAX_ELEMENTS,
     maxComponents: MAX_COMPONENTS,
     maxProps: MAX_PROPS,
+    roles: COMPONENT_SELECTORS,
   })
   return { raw: raw as RawPage, notice: accessNotice(text) }
 }
