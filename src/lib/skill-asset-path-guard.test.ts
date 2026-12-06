@@ -276,6 +276,19 @@ describe("findUnregisteredAssetReads", () => {
       source: ['const s = import.meta.glob(["/.claude/skills/*/SKILL.md"])'],
     },
     {
+      name: "(known gap) new URL on a base other than import.meta.url",
+      relPath: SRC_TEST,
+      source: [
+        'const ROOT_URL = new URL("../..", import.meta.url)',
+        'const t = readFileSync(new URL(".claude/agents/a.md", ROOT_URL))',
+      ],
+    },
+    {
+      name: "(known gap) import.meta destructured inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: ["const { url } = import.meta"],
+    },
+    {
       name: "import.meta.glob outside .claude/ on a non-.claude/ pattern",
       relPath: SRC_TEST,
       source: [

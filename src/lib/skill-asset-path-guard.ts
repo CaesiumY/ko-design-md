@@ -45,6 +45,9 @@ import ts from "typescript"
 //   - wrapped forms: parenthesised, `as` or `satisfies` literals and callees,
 //     element access (`fs["readFileSync"]`, `import.meta["url"]`),
 //     `new globalThis.URL`
+//   - `new URL` whose base is anything but `import.meta.url` itself (a base URL
+//     kept in a variable, a nested `new URL`), and `import.meta` destructured
+//     (`const { url } = import.meta`)
 //   - backslash path literals (a Windows-style `.claude\skills\…`)
 //   - a literal where `.claude/` follows anything but those hops
 //     (`"/repo/checkout/.claude/skills/x"`, `"sub/../.claude/x"`)
