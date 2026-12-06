@@ -86,6 +86,7 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 ### Issue tracker
 
 이슈는 GitHub Issues(`CaesiumY/ko-design-md`)에 있고 `gh` CLI 로 다룬다. 자세한 것은 `docs/agents/issue-tracker.md`.
+티켓의 선행 관계는 본문이 아니라 GitHub 이슈 의존성에 걸려 있을 수 있고, 그것을 읽는 법은 그 파일의 「웨이파인딩 조작」에 있다.
 
 ### Triage labels
 
