@@ -11,7 +11,9 @@ const RENDER_SETTLE_MS = 15_000
 const MAX_RETRIES = 2
 
 export interface RobotsRules {
-  /** Path prefixes disallowed for the `*` user-agent group. */
+  /** `Allow` path patterns of the `*` user-agent group. */
+  allow: Array<string>
+  /** `Disallow` path patterns of the `*` user-agent group. */
   disallow: Array<string>
 }
 
@@ -48,10 +50,46 @@ export async function fetchStatic(
 // would be far too slow for a site where every page needs rendering.
 let browserPromise: Promise<Browser> | null = null
 
-async function launchBrowser(): Promise<Browser> {
+/** The command that installs the browser this file launches. */
+export const BROWSER_INSTALL_COMMAND = "pnpm exec playwright install chromium"
+
+/** Thrown by `launchInstalledBrowser` when Chromium will not start. */
+export class BrowserMissingError extends Error {
+  constructor(cause: unknown) {
+    // The first line of what the launch said tells an installed browser that
+    // will not start (a missing system library) from one that is not there.
+    const reason = (cause instanceof Error ? cause.message : String(cause))
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line !== "")
+    super(
+      `Chromium is not installed or will not start${reason ? ` (${reason})` : ""}. Install it with: ${BROWSER_INSTALL_COMMAND}`,
+      { cause }
+    )
+    this.name = "BrowserMissingError"
+  }
+}
+
+/**
+ * Launch the installed Chromium and never install one. Other callers (the
+ * board-prep screen collector, #790) use this so a missing browser stops them
+ * with the install command instead of a silent ~150MB download.
+ */
+export async function launchInstalledBrowser(): Promise<Browser> {
   const { chromium } = await import("playwright")
   try {
     return await chromium.launch()
+  } catch (error) {
+    throw new BrowserMissingError(error)
+  }
+}
+
+// The crawler alone installs on demand: try the installed browser first, and
+// only when that fails run the one-time install.
+async function launchBrowser(): Promise<Browser> {
+  const { chromium } = await import("playwright")
+  try {
+    return await launchInstalledBrowser()
   } catch {
     console.log(
       "[crawl] Chromium not installed — running 'playwright install chromium' (one-time, ~150MB)..."
@@ -63,7 +101,7 @@ async function launchBrowser(): Promise<Browser> {
     )
     if (result.status !== 0) {
       throw new Error(
-        "Chromium install failed — run 'pnpm exec playwright install chromium' manually"
+        `Chromium install failed — run '${BROWSER_INSTALL_COMMAND}' manually`
       )
     }
     return await chromium.launch()
@@ -122,14 +160,24 @@ export async function fetchRendered(
 }
 
 /**
- * Parse robots.txt, collecting `Disallow` rules that apply to the `*`
- * user-agent group. Intentionally simple — enough for polite crawling.
+ * Parse robots.txt, collecting the `Allow` and `Disallow` rules of the groups
+ * that name the `*` user-agent. Consecutive `User-agent` lines name one group.
+ * Groups that name only other agents are not read, this crawler's own name
+ * included, and neither is `Crawl-delay`.
  */
 export function parseRobots(text: string): RobotsRules {
+  const allow: Array<string> = []
   const disallow: Array<string> = []
   let appliesToAll = false
-  let inGroup = false
+  let lastWasAgent = false
   for (const rawLine of text.split(/\r?\n/)) {
+    // User-agent lines name one group only while nothing stands between
+    // them: a blank line or any other record (Crawl-delay, Sitemap, a key not
+    // known here) ends the run. A comment line does not.
+    if (!rawLine.trim()) {
+      lastWasAgent = false
+      continue
+    }
     const line = rawLine.replace(/#.*$/, "").trim()
     if (!line) continue
     const idx = line.indexOf(":")
@@ -137,25 +185,95 @@ export function parseRobots(text: string): RobotsRules {
     const key = line.slice(0, idx).trim().toLowerCase()
     const value = line.slice(idx + 1).trim()
     if (key === "user-agent") {
-      appliesToAll = value === "*"
-      inGroup = true
-    } else if (key === "disallow" && inGroup && appliesToAll && value) {
-      disallow.push(value)
+      appliesToAll = (lastWasAgent && appliesToAll) || value === "*"
+      lastWasAgent = true
+      continue
     }
+    lastWasAgent = false
+    if (key !== "allow" && key !== "disallow") continue
+    if (!appliesToAll || !value) continue
+    if (key === "allow") allow.push(value)
+    else disallow.push(value)
   }
-  return { disallow }
+  return { allow, disallow }
 }
 
-/** True when `url`'s path is not blocked by the collected robots rules. */
-export function isAllowed(url: string, rules: RobotsRules): boolean {
-  if (rules.disallow.length === 0) return true
-  let path: string
+const upperHex = (text: string) =>
+  text.replace(/%[0-9a-f]{2}/gi, (hex) => hex.toUpperCase())
+
+/** The bytes `text` stands for once its percent escapes are undone. */
+const escapedBytes = (text: string) =>
+  Buffer.from(text, "utf8")
+    .toString("latin1")
+    .replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16))
+    )
+
+/**
+ * A rule written the way an address comes out of `new URL`, so the two
+ * compare equal however the rule's author wrote it: the same parser encodes
+ * both (non-ASCII, the space, quotes and the like). The parser's form is
+ * taken only when encoding is all it did, which is when the rule and the
+ * result stand for the same bytes. A rule it would turn into another path
+ * (a "." or ".." segment however spelled, a backslash, no leading slash, two
+ * of them) is compared as written.
+ */
+function ruleForm(rule: string): string {
   try {
-    path = new URL(url).pathname
+    const parsed = new URL(rule, "https://robots.invalid")
+    // The parser drops a "?" with nothing after it; the rule meant it.
+    const query =
+      parsed.search === "" && rule.includes("?") ? "?" : parsed.search
+    const encoded = parsed.pathname + query
+    if (escapedBytes(encoded) === escapedBytes(rule)) return upperHex(encoded)
+  } catch {
+    // Not an address the parser reads: compared as written.
+  }
+  return upperHex(rule)
+}
+
+/**
+ * True when a robots.txt path pattern matches the start of `target`: `*` is
+ * any run of characters and a trailing `$` is the end. The pieces between
+ * the stars are found in order, each at its first place; a pattern comes from
+ * someone else's file, so it is not turned into a regular expression.
+ */
+function robotsMatch(rule: string, target: string): boolean {
+  const anchored = rule.endsWith("$")
+  const pieces = (anchored ? rule.slice(0, -1) : rule).split("*")
+  if (!target.startsWith(pieces[0])) return false
+  let at = pieces[0].length
+  if (pieces.length === 1) return !anchored || at === target.length
+  for (const piece of pieces.slice(1, -1)) {
+    const found = target.indexOf(piece, at)
+    if (found === -1) return false
+    at = found + piece.length
+  }
+  const last = pieces[pieces.length - 1]
+  return anchored
+    ? target.length - last.length >= at && target.endsWith(last)
+    : target.includes(last, at)
+}
+
+/**
+ * True when the robots rules do not block `url`. The rules are matched
+ * against the path and query; the longest matching rule decides, its length
+ * counted in that encoded form, and `Allow` wins a tie.
+ */
+export function isAllowed(url: string, rules: RobotsRules): boolean {
+  let target: string
+  try {
+    const parsed = new URL(url)
+    target = upperHex(parsed.pathname + parsed.search)
   } catch {
     return true
   }
-  return !rules.disallow.some((rule) => path.startsWith(rule))
+  const longest = (patterns: Array<string>) =>
+    patterns
+      .map(ruleForm)
+      .filter((rule) => robotsMatch(rule, target))
+      .reduce((length, rule) => Math.max(length, rule.length), -1)
+  return longest(rules.allow) >= longest(rules.disallow)
 }
 
 /** Fetch and parse a site's robots.txt; missing/unreachable means no rules. */
@@ -168,9 +286,9 @@ export async function fetchRobots(
       headers: { "user-agent": userAgent },
       signal: AbortSignal.timeout(10_000),
     })
-    if (!res.ok) return { disallow: [] }
+    if (!res.ok) return { allow: [], disallow: [] }
     return parseRobots(await res.text())
   } catch {
-    return { disallow: [] }
+    return { allow: [], disallow: [] }
   }
 }
