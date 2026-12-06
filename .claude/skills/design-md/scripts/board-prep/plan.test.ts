@@ -103,6 +103,9 @@ describe("board-prep collection plan", () => {
     expect(() => planOf([long, `${long}/`], [375])).toThrow(/same name/)
     // A short name is left as it was.
     expect(pageName("https://x.com/card")).toBe("x-com-card")
+    // A cut that ends on a separator drops it: one "-" before the hash.
+    const edge = `https://x.com/${"a".repeat(73)}/${"b".repeat(20)}`
+    expect(pageName(edge)).toMatch(/^x-com-a{73}-[0-9a-f]{8}$/)
   })
 
   // A fragment that is a route ("#/card") is another screen of a single-page
@@ -115,6 +118,10 @@ describe("board-prep collection plan", () => {
     ).toHaveLength(2)
     expect(() =>
       planOf(["https://x.com/page", "https://x.com/page#top"], [375])
+    ).toThrow(/same name/)
+    // A hash route reads into the name as a path does.
+    expect(() =>
+      planOf(["https://x.com/#/home", "https://x.com/home"], [375])
     ).toThrow(/same name/)
   })
 
