@@ -160,6 +160,13 @@ describe("findUnregisteredAssetReads", () => {
       ],
       expected: [{ rule: "claude-literal-path-call", line: 1 }],
     },
+    {
+      // `resolve` is a PATH_FUNCTIONS name whatever it is called on.
+      name: "a .claude/ literal passed to import.meta.resolve",
+      relPath: SRC_TEST,
+      source: ['const u = import.meta.resolve(".claude/skills/x/SKILL.md")'],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
   ])("flags $name", ({ relPath, source, expected }) => {
     const found = findUnregisteredAssetReads(relPath, source.join("\n"))
     expect(found.map(({ rule, line }) => ({ rule, line }))).toEqual(expected)
@@ -287,6 +294,11 @@ describe("findUnregisteredAssetReads", () => {
       name: "(known gap) import.meta destructured inside a .claude/ test",
       relPath: BOARD_PREP_TEST,
       source: ["const { url } = import.meta"],
+    },
+    {
+      name: "(known gap) a relative import.meta.resolve inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: ['const u = import.meta.resolve("./fixtures/a.json")'],
     },
     {
       name: "import.meta.glob outside .claude/ on a non-.claude/ pattern",

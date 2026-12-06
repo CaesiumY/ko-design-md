@@ -30,6 +30,10 @@ import ts from "typescript"
 // of where a value came from, so the shapes it misses cannot be enumerated;
 // the list below is the ones reviews have raised or a reader might assume are
 // covered, not a complete one. The test table pins several as "(known gap)".
+// In a test under .claude/ a form below that contains `import.meta.url` or
+// another reference the self-location rule catches (a nested `new URL`, `new
+// globalThis.URL(…, import.meta.url)`) is still flagged: that rule fires on
+// the reference itself, whatever it is passed to.
 //   - a registry directory constant plus a file-name literal
 //     (`join(SOME_DIR, "name.json")`)
 //   - a literal stored in a variable first, then passed
@@ -40,8 +44,10 @@ import ts from "typescript"
 //     head is not the `.claude/` part (`${root}/.claude/skills/x`)
 //   - importing a `.claude/` JSON or `?raw` module
 //   - fs functions outside PATH_FUNCTIONS (`lstatSync`, `createReadStream`,
-//     …), `import.meta.resolve`, and a pattern inside an array
-//     (`import.meta.glob(["/.claude/…"])`)
+//     …) and a pattern inside an array (`import.meta.glob(["/.claude/…"])`)
+//   - in a test under .claude/, a relative `import.meta.resolve("./x")`: the
+//     self-location rule does not look at `resolve`. Given an asset literal it
+//     is a call to a PATH_FUNCTIONS name like any other and is flagged.
 //   - wrapped forms: parenthesised, `as` or `satisfies` literals and callees,
 //     element access (`fs["readFileSync"]`, `import.meta["url"]`),
 //     `new globalThis.URL`
