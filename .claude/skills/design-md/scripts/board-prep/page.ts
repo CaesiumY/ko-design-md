@@ -239,6 +239,12 @@ export interface Collected {
   record: ReturnType<typeof pageRecord>
   /** The page's line forbidding automated access; the caller stops on one. */
   notice: string | null
+  /**
+   * The address the page ended on, redirects followed. Told apart from the
+   * record so the caller can ask robots.txt about it even when the page
+   * could not be measured.
+   */
+  landed: string
 }
 
 /** Opens one target and returns the record to write for it. */
@@ -274,7 +280,7 @@ export async function collectTarget(
         status,
         raw,
       })
-      return { record, notice }
+      return { record, notice, landed: page.url() }
     } catch (error) {
       const record = pageRecord({
         name: target.name,
@@ -283,7 +289,7 @@ export async function collectTarget(
         status,
         error: error instanceof Error ? error.message : String(error),
       })
-      return { record, notice: null }
+      return { record, notice: null, landed: page.url() }
     }
   } finally {
     await context.close()

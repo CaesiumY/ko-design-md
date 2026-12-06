@@ -107,14 +107,13 @@ async function main(): Promise<number> {
     mkdirSync(dir, { recursive: true })
     const finished: Array<Target> = []
     for (const target of pending) {
-      const { record, notice } = await collectTarget(
+      const { record, notice, landed } = await collectTarget(
         browser,
         target,
         USER_AGENT
       )
       // Where the page ended is asked about too: a redirect can lead to a
       // path or a host robots.txt closes. The record is not written.
-      const landed = "final_url" in record ? record.final_url : target.url
       const robots = await disallowedBy(landed)
       if (robots !== null) {
         console.error(

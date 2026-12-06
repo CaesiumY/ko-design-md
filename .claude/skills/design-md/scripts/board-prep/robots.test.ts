@@ -10,6 +10,7 @@ const FILES: Record<string, string> = {
   "https://bank.example": "User-agent: *\nDisallow: /quics",
   "https://m.bank.example": "User-agent: *\nDisallow: /",
   "https://open.example": "",
+  "https://shop.example": "User-agent: *\nDisallow: /\nAllow: /open",
 }
 
 function gate() {
@@ -38,6 +39,14 @@ describe("board-prep robots gate", () => {
     expect(await disallowedBy("https://open.example/home")).toBeNull()
   })
 
+  it("judges with the whole rule set, Allow included", async () => {
+    const { disallowedBy } = gate()
+    expect(await disallowedBy("https://shop.example/open/home")).toBeNull()
+    expect(await disallowedBy("https://shop.example/cart")).toBe(
+      "https://shop.example/robots.txt"
+    )
+  })
+
   it("reads each origin's robots.txt once", async () => {
     const { disallowedBy, read } = gate()
     await disallowedBy("https://bank.example/")
@@ -46,12 +55,14 @@ describe("board-prep robots gate", () => {
     expect(read).toEqual(["https://bank.example", "https://m.bank.example"])
   })
 
-  it.each(["about:blank", "chrome-error://chromewebdata/", "not an address"])(
-    "does not ask about %s",
-    async (address) => {
-      const { disallowedBy, read } = gate()
-      expect(await disallowedBy(address)).toBeNull()
-      expect(read).toEqual([])
-    }
-  )
+  it.each([
+    "about:blank",
+    "chrome-error://chromewebdata/",
+    "ftp://bank.example/quics",
+    "not an address",
+  ])("does not ask about %s", async (address) => {
+    const { disallowedBy, read } = gate()
+    expect(await disallowedBy(address)).toBeNull()
+    expect(read).toEqual([])
+  })
 })
