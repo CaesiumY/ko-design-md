@@ -1,0 +1,55 @@
+/* HAND-WRITTEN role values copied from today's krds preview. The whole dark half
+   is the preview's own rendering of KRDS 선명한 화면 모드: DESIGN.md names the mode
+   but publishes no values for it, so nothing here can be generated. */
+:root {
+  --krds-font: "Pretendard GOV", "Pretendard Variable", "Pretendard",
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --background: oklch(1 0 0);
+  --foreground: var(--krds-gray-100);
+  --card: oklch(1 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --muted: var(--krds-gray-10);
+  --muted-foreground: var(--krds-gray-60);
+  --border: var(--krds-gray-30);
+  --krds-shadow-1: 0 1px 2px rgba(19,20,22,.06), 0 1px 1px rgba(19,20,22,.04);
+  --krds-divider: var(--krds-gray-20);
+  --krds-btn-primary-active-bg: var(--krds-primary-70);
+  --krds-btn-disabled-bg: var(--krds-gray-30);
+  --krds-control-border: var(--krds-gray-30);
+  --krds-btn-tertiary-hover-bg: var(--krds-gray-10);
+  --krds-btn-tertiary-hover-border: var(--krds-gray-50);
+}
+[data-theme="dark"] {
+  --krds-bg-canvas: oklch(0.13 0.005 264);
+  --krds-bg-subtle: oklch(0.18 0.006 264);
+  --krds-bg-muted: oklch(0.22 0.012 258);
+  --krds-bg-raised: oklch(0.27 0.012 258);
+  --krds-fg-1: oklch(0.97 0 0);
+  --krds-fg-2: oklch(0.86 0.005 247);
+  --krds-fg-3: oklch(0.72 0.008 247);
+  --krds-fg-4: oklch(0.55 0.013 246);
+  --krds-border-default: oklch(0.36 0.012 250);
+  --krds-border-strong: oklch(0.5 0.014 246);
+  --krds-primary-10: oklch(0.27 0.04 257);
+  --krds-primary-20: oklch(0.34 0.07 257);
+  --krds-primary-30: oklch(0.45 0.13 257);
+  --krds-primary-40: oklch(0.62 0.17 257);
+  --krds-primary-50: oklch(0.7 0.18 256);
+  --krds-primary-60: oklch(0.78 0.16 254);
+  --krds-primary-70: oklch(0.88 0.1 252);
+  --krds-danger: oklch(0.7 0.18 28);
+  --background: var(--krds-bg-canvas);
+  --foreground: var(--krds-fg-1);
+  --card: var(--krds-bg-subtle);
+  --primary-foreground: oklch(0.13 0.005 264);
+  --muted: var(--krds-bg-subtle);
+  --muted-foreground: var(--krds-fg-3);
+  --border: var(--krds-border-default);
+  --krds-shadow-1: 0 1px 1px rgba(0,0,0,.30);
+  --krds-divider: var(--krds-border-default);
+  --krds-btn-primary-active-bg: var(--krds-primary-40);
+  --krds-btn-disabled-bg: var(--krds-bg-raised);
+  --krds-control-border: var(--krds-border-strong);
+  --krds-btn-tertiary-hover-bg: var(--krds-bg-raised);
+  --krds-btn-tertiary-hover-border: var(--krds-primary-50);
+}

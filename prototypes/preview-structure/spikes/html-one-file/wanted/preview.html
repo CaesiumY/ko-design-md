@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원티드 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+  :root {
+    /* 브랜드 토큰. 값은 services/wanted.md 의 OKLCH 그대로. 다크 값은 다크 시트에서 */
+    --font-sans: "Pretendard JP", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+    --blue-800: oklch(0.563 0.241 261);
+    --blue-50: oklch(0.985 0.012 247);
+    --red-700: oklch(0.546 0.220 27);
+    --neutral-75: oklch(0.961 0.002 286);
+    --neutral-200: oklch(0.876 0.006 269);
+    --neutral-700-a10: oklch(0.521 0.018 273 / 0.10);
+    --neutral-700-a16: oklch(0.521 0.018 273 / 0.16);
+    --bg-surface: oklch(1 0 0);
+    --bg-subtle: oklch(0.972 0.002 286);
+    --bg-muted: oklch(0.961 0.002 286);
+    --bg-brand: oklch(0.563 0.241 261);
+    --bg-brand-subtle: oklch(0.954 0.022 250);
+    --interaction-strong-hover: oklch(0.205 0.004 286 / 0.075);
+    --interaction-strong-active: oklch(0.205 0.004 286 / 0.18);
+    --fg-strong: oklch(0.148 0.004 277);
+    --fg-default: oklch(0.259 0.010 273 / 0.88);
+    --fg-secondary: oklch(0.298 0.010 273 / 0.61);
+    --fg-tertiary: oklch(0.298 0.010 273 / 0.43);
+    --fg-disabled: oklch(0.298 0.010 273 / 0.28);
+    --fg-on-brand: oklch(1 0 0);
+    --fg-brand: oklch(0.563 0.241 261);
+    --fg-danger: oklch(0.662 0.225 26);
+    --border-subtle: oklch(0.521 0.018 273 / 0.08);
+    --border-default: oklch(0.521 0.018 273 / 0.22);
+    --border-strong: oklch(0.521 0.018 273 / 0.35);
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-full: 9999px;
+    --shadow-1: 0 1px 2px oklch(0.155 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05);
+    --button-focus: 0 0 0 3px oklch(0.563 0.241 261 / 0.28);
+    --input-focus-glow: 0 0 0 3px oklch(0.563 0.241 261 / 0.16);
+    --input-error-glow: 0 0 0 3px oklch(0.546 0.220 27 / 0.16);
+
+    /* 틀이 읽는 필수 변수 */
+    --pv-font: var(--font-sans);
+    --pv-ink: var(--fg-default);
+    --pv-ink-muted: var(--fg-secondary);
+    --pv-canvas: var(--bg-subtle);
+    --pv-surface: var(--bg-surface);
+    --pv-line: var(--border-subtle);
+    --pv-radius: var(--radius-12);
+  }
+  body { margin: 0; background: var(--bg-subtle); color: var(--fg-default); font-family: var(--font-sans); font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: 0.0057em; font-feature-settings: "ss20", "calt", "kern"; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+  .hero-wrap { padding: 48px var(--pv-gutter); }
+  .hero-wrap h1 { margin: 0; color: var(--fg-strong); font-size: 32px; font-weight: 700; line-height: 1.375; letter-spacing: -0.0253em; }
+
+  /* 상태 견본과 그 이름표 */
+  .states { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; min-width: 0; }
+  .state { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .state-l { color: var(--fg-secondary); font-size: 12px; line-height: 1.334; letter-spacing: 0.0252em; }
+
+  /* button: xs/sm/md/lg/xl, 굵기 700, 자간 0.006em, 포커스 3px 링 */
+  .wb { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0; background-color: transparent; font-weight: 700; letter-spacing: 0.006em; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, box-shadow 120ms ease; }
+  .wb:focus-visible, .wb.is-focus { outline: none; box-shadow: var(--button-focus); }
+  .wb--xs { height: 28px; padding: 0 10px; border-radius: var(--radius-8); font-size: 13px; }
+  .wb--sm { height: 32px; padding: 0 14px; border-radius: var(--radius-8); font-size: 14px; }
+  .wb--md { height: 40px; padding: 0 20px; border-radius: 10px; font-size: 15px; }
+  .wb--lg { height: 48px; padding: 0 28px; border-radius: var(--radius-12); font-size: 16px; }
+  .wb--xl { height: 56px; padding: 0 32px; border-radius: 14px; font-size: 17px; }
+  .wb--solid { background-color: var(--bg-brand); color: var(--fg-on-brand); }
+  .wb--danger { background-color: var(--red-700); color: var(--fg-on-brand); }
+  .wb--solid:hover:not(:disabled), .wb--danger:hover:not(:disabled), .wb--solid.is-hover, .wb--danger.is-hover { background-image: linear-gradient(var(--interaction-strong-hover), var(--interaction-strong-hover)); }
+  .wb--solid:active:not(:disabled), .wb--danger:active:not(:disabled), .wb--solid.is-active, .wb--danger.is-active { background-image: linear-gradient(var(--interaction-strong-active), var(--interaction-strong-active)); }
+  .wb--outlined { border: 1px solid var(--border-default); background-color: var(--bg-surface); color: var(--fg-brand); }
+  .wb--assistive { background-color: var(--neutral-700-a10); color: var(--fg-default); }
+  .wb--assistive:hover:not(:disabled), .wb--assistive.is-hover { background-color: var(--neutral-700-a16); }
+  .wb--text { color: var(--fg-brand); }
+  .wb--assistive-text { color: var(--fg-secondary); }
+  .wb--assistive-text:hover:not(:disabled), .wb--assistive-text.is-hover { background-color: var(--bg-muted); }
+  [data-theme="light"] .wb--outlined:hover:not(:disabled), [data-theme="light"] .wb--text:hover:not(:disabled), .wb--outlined.is-hover, .wb--text.is-hover { background-color: var(--blue-50); }
+  .wb:disabled { cursor: not-allowed; color: var(--fg-disabled); }
+  .wb--solid:disabled { background-color: var(--neutral-700-a10); }
+  .wb--outlined:disabled, .wb--text:disabled { background-color: var(--bg-surface); }
+
+  /* icon-button: 원형, sm 32 / md 40 / lg 48, 헤더 36, hover bg-muted, --filled */
+  .wib { position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; border: 0; border-radius: var(--radius-full); background-color: transparent; color: var(--fg-default); cursor: pointer; transition: background-color 120ms ease; }
+  .wib:hover, .wib.is-hover { background-color: var(--bg-muted); }
+  .wib svg { width: 20px; height: 20px; }
+  .wib--sm { width: 32px; height: 32px; }
+  .wib--md { width: 40px; height: 40px; }
+  .wib--lg { width: 48px; height: 48px; }
+  .wib--header { width: 36px; height: 36px; }
+  .wib--filled, .wib--filled:hover { background-color: var(--bg-brand); color: var(--fg-on-brand); }
+  .wib-dot { position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--red-700); }
+
+  /* input / form field: 48, 테두리 border-default, radius 12, 패딩 0 16, 16/500 */
+  .wfield { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 360px; min-width: 0; }
+  .wfield-label { font-size: 14px; font-weight: 500; line-height: 1.429; }
+  .wfield-foot { display: flex; justify-content: space-between; gap: 12px; min-width: 0; }
+  .wfield-help { color: var(--fg-secondary); font-size: 13px; line-height: 1.385; }
+  .wfield-help--error { color: var(--fg-danger); }
+  .wfield-count { margin-left: auto; color: var(--fg-secondary); font-family: var(--font-mono); font-size: 13px; line-height: 1.385; }
+  .winput { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); color: var(--fg-strong); font-size: 16px; font-weight: 500; transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .winput::placeholder, .winput-ph { color: var(--fg-tertiary); opacity: 1; }
+  .winput:hover, .winput.is-hover { border-color: var(--border-strong); }
+  .winput:focus, .winput.is-focus { outline: none; border-color: var(--blue-800); box-shadow: var(--input-focus-glow); }
+  .winput.is-error { border-color: var(--red-700); }
+  .winput.is-error:focus, .winput.is-error.is-focus { box-shadow: var(--input-error-glow); }
+  .winput.is-disabled { background: var(--neutral-75); color: var(--fg-disabled); }
+  .winput--sm { height: 40px; border-radius: 10px; font-size: 15px; }
+  .winput-wrap { position: relative; width: 100%; min-width: 0; }
+  .winput-wrap .winput { padding-left: 44px; }
+  .winput-affix { position: absolute; top: 50%; left: 16px; width: 18px; height: 18px; transform: translateY(-50%); color: var(--fg-tertiary); pointer-events: none; }
+  .wtextarea { display: block; height: auto; min-height: 96px; padding: 12px 16px; line-height: 1.6; resize: vertical; }
+  .wselect-wrap { position: relative; width: 100%; min-width: 0; }
+  .wselect { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; }
+  .wselect-chev { position: absolute; top: 50%; right: 20px; width: 8px; height: 8px; border-right: 2px solid var(--fg-tertiary); border-bottom: 2px solid var(--fg-tertiary); transform: translateY(-75%) rotate(45deg); pointer-events: none; }
+  .states--inputs .state { width: 200px; max-width: 100%; }
+
+  /* search (header): 38 x 240, bg-subtle, 알약, 패딩 0 14, 간격 6, 14/500 */
+  .wsearch { display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 240px; max-width: 100%; height: 38px; padding: 0 14px; border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--fg-tertiary); }
+  .wsearch svg { flex: 0 0 auto; width: 16px; height: 16px; }
+  .wsearch input { flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--fg-default); font-size: 14px; font-weight: 500; }
+  .wsearch input::placeholder { color: var(--fg-tertiary); opacity: 1; }
+
+  /* stepper: 테두리 border-default, radius 10, ± 40, 가운데 값 44 15/600 */
+  .wstepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border-default); border-radius: 10px; overflow: hidden; }
+  .wstepper button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: var(--fg-default); cursor: pointer; transition: background-color 120ms ease; }
+  .wstepper button:hover:not(:disabled) { background: var(--bg-muted); }
+  .wstepper button:disabled { color: var(--fg-disabled); cursor: not-allowed; }
+  .wstepper svg { width: 16px; height: 16px; }
+  .wstepper-value { display: inline-flex; align-items: center; justify-content: center; width: 44px; color: var(--fg-strong); font-size: 15px; font-weight: 600; }
+
+  /* checkbox, radio, toggle: 실제 input 을 그대로 그린다 */
+  .wcontrols { display: flex; flex-wrap: wrap; gap: 12px 24px; min-width: 0; }
+  .wcontrol { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .wcheck, .wradio { appearance: none; -webkit-appearance: none; flex: 0 0 auto; box-sizing: border-box; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--border-strong); background: var(--bg-surface); cursor: pointer; }
+  .wcheck { border-radius: 6px; }
+  .wcheck:checked, .wcheck.is-checked { border-color: var(--bg-brand); background: var(--bg-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 10.5 8.5 14 15 6.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
+  .wcheck.is-disabled, .wradio.is-disabled { background-color: var(--neutral-75); }
+  .wcheck.is-negative { border-color: var(--red-700); }
+  .wradio { border-radius: var(--radius-full); }
+  .wradio:checked, .wradio.is-checked { border: 2px solid var(--blue-800); background: radial-gradient(circle, var(--bg-brand) 5px, transparent 5.5px); }
+  .wswitch { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 auto; width: 44px; height: 26px; margin: 0; border-radius: var(--radius-full); background: var(--neutral-200); cursor: pointer; transition: background-color 150ms ease; }
+  .wswitch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: var(--radius-full); background: oklch(1 0 0); box-shadow: var(--shadow-1); transition: left 150ms ease; }
+  .wswitch:checked { background: var(--bg-brand); }
+  .wswitch:checked::before { left: 21px; }
+  .wswitch--sm { width: 36px; height: 22px; }
+  .wswitch--sm::before { width: 16px; height: 16px; }
+  .wswitch--sm:checked::before { left: 17px; }
+
+  /* chip: 34, 알약, 패딩 8 14, 13/500 */
+  .wchips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .wchip { display: inline-flex; align-items: center; box-sizing: border-box; height: 34px; padding: 8px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--fg-default); font-size: 13px; font-weight: 500; line-height: 1.385; letter-spacing: 0.0194em; white-space: nowrap; transition: background-color 120ms ease; }
+  .wchip:hover, .wchip.is-hover { background: var(--bg-muted); }
+  .wchip.is-selected, .wchip.is-selected:hover { border-color: var(--fg-strong); background: var(--fg-strong); color: oklch(1 0 0); font-weight: 600; }
+  .wchip.is-brand, .wchip.is-brand:hover { border-color: transparent; background: var(--bg-brand-subtle); color: var(--fg-brand); font-weight: 600; }
+
+  /* filter-pill: 패딩 6 12, 13/500, brand-active */
+  .wpill { display: inline-flex; align-items: center; box-sizing: border-box; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--fg-default); font-size: 13px; font-weight: 500; line-height: 1.385; letter-spacing: 0.0194em; white-space: nowrap; }
+  .wpill.is-brand { border-color: transparent; background: var(--bg-brand-subtle); color: var(--fg-brand); font-weight: 600; }
+
+  /* filter-bar: 위 선 border-subtle, 위아래 12 0 16, sort 는 오른쪽 */
+  .wfilterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 12px 0 16px; border-top: 1px solid var(--border-subtle); }
+  .wsort { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .wsort-item { padding: 0; border: 0; background: transparent; color: var(--fg-secondary); font-size: 13px; font-weight: 500; line-height: 1.385; cursor: pointer; }
+  .wsort-item[aria-pressed="true"] { color: var(--fg-strong); font-weight: 600; }
+  .wsort-div { width: 1px; height: 10px; background: var(--border-default); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    /* 다크에서 달라지는 토큰만. 값은 md 의 dark- 짝 */
+    --bg-surface: oklch(0.166 0.005 271);
+    --bg-subtle: oklch(0.135 0.002 286);
+    --bg-muted: oklch(0.196 0.008 273);
+    --bg-brand-subtle: oklch(0.149 0.069 257);
+    --interaction-strong-hover: oklch(0.976 0.001 286 / 0.075);
+    --interaction-strong-active: oklch(0.976 0.001 286 / 0.18);
+    --fg-strong: oklch(1 0 0);
+    --fg-default: oklch(1 0 0 / 0.88);
+    --fg-secondary: oklch(1 0 0 / 0.61);
+    --fg-tertiary: oklch(1 0 0 / 0.43);
+    --fg-disabled: oklch(1 0 0 / 0.28);
+    --fg-on-brand: oklch(1 0 0);
+    --fg-brand: oklch(0.715 0.155 255);
+    --fg-danger: oklch(0.700 0.191 23);
+    --border-subtle: oklch(1 0 0 / 0.08);
+    --border-default: oklch(1 0 0 / 0.22);
+    --border-strong: oklch(1 0 0 / 0.35);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<main class="pv-page">
+
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero-wrap">
+      <h1>원티드</h1>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="button-sizes">
+        <p class="pv-label">button, xs / sm / md / lg / xl</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">xs 28</span><button type="button" class="wb wb--solid wb--xs">지원하기</button></div>
+            <div class="state"><span class="state-l">sm 32</span><button type="button" class="wb wb--solid wb--sm">지원하기</button></div>
+            <div class="state"><span class="state-l">md 40</span><button type="button" class="wb wb--solid wb--md">지원하기</button></div>
+            <div class="state"><span class="state-l">lg 48</span><button type="button" class="wb wb--solid wb--lg">지원하기</button></div>
+            <div class="state"><span class="state-l">xl 56</span><button type="button" class="wb wb--solid wb--xl">지원하기</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-primary">
+        <p class="pv-label">button-primary, 기본 / hover / active / focus</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--solid wb--md">지원하기</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--solid wb--md is-hover" aria-hidden="true">지원하기</span></div>
+            <div class="state"><span class="state-l">active</span><span class="wb wb--solid wb--md is-active" aria-hidden="true">지원하기</span></div>
+            <div class="state"><span class="state-l">focus</span><span class="wb wb--solid wb--md is-focus" aria-hidden="true">지원하기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-secondary">
+        <p class="pv-label">button-secondary, 기본 / hover</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-secondary, 기본</p></template>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--outlined wb--md">저장하기</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--outlined wb--md is-hover" aria-hidden="true">저장하기</span></div>
+            <template data-theme-variant="dark"></template>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-tertiary">
+        <p class="pv-label">button-tertiary, 기본 / hover</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--assistive wb--md">둘러보기</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--assistive wb--md is-hover" aria-hidden="true">둘러보기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-ghost">
+        <p class="pv-label">button-ghost, 기본 / hover</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-ghost, 기본</p></template>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--text wb--md">더보기</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--text wb--md is-hover" aria-hidden="true">더보기</span></div>
+            <template data-theme-variant="dark"></template>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-assistive-text">
+        <p class="pv-label">button-assistive-text, 기본 / hover</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--assistive-text wb--md">취소</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--assistive-text wb--md is-hover" aria-hidden="true">닫기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-danger">
+        <p class="pv-label">button-danger, 기본 / hover / active</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">기본</span><button type="button" class="wb wb--danger wb--md">삭제하기</button></div>
+            <div class="state"><span class="state-l">hover</span><span class="wb wb--danger wb--md is-hover" aria-hidden="true">삭제하기</span></div>
+            <div class="state"><span class="state-l">active</span><span class="wb wb--danger wb--md is-active" aria-hidden="true">삭제하기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="button-disabled">
+        <p class="pv-label">button-disabled, solid / outlined / text</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">solid</span><button type="button" class="wb wb--solid wb--md" disabled>지원하기</button></div>
+            <div class="state"><span class="state-l">outlined</span><button type="button" class="wb wb--outlined wb--md" disabled>저장하기</button></div>
+            <div class="state"><span class="state-l">text</span><button type="button" class="wb wb--text wb--md" disabled>더보기</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="icon-button">
+        <p class="pv-label">icon-button, sm 32 / md 40 / lg 48 / filled / header 36</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">sm</span><button type="button" class="wib wib--sm" aria-label="저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
+            <div class="state"><span class="state-l">md</span><button type="button" class="wib wib--md" aria-label="저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
+            <div class="state"><span class="state-l">lg</span><button type="button" class="wib wib--lg" aria-label="저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
+            <div class="state"><span class="state-l">md hover</span><span class="wib wib--md is-hover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span></div>
+            <div class="state"><span class="state-l">filled</span><button type="button" class="wib wib--md wib--filled" aria-label="저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
+            <div class="state"><span class="state-l">header, notification-dot</span><button type="button" class="wib wib--header" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span class="wib-dot"></span></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide" data-pv-cell="input-states">
+        <p class="pv-label">input, 기본 / hover / focus / error / disabled</p>
+        <template data-theme-variant="dark"><p class="pv-label">input, 기본 / hover / focus / error</p></template>
+        <p class="catalog-dummy">입력값과 안내 글은 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <div class="states states--inputs" aria-hidden="true">
+            <div class="state"><span class="state-l">기본</span><span class="winput"><span class="winput-ph">email@wanted.co.kr</span></span></div>
+            <div class="state"><span class="state-l">hover</span><span class="winput is-hover"><span class="winput-ph">email@wanted.co.kr</span></span></div>
+            <div class="state"><span class="state-l">focus</span><span class="winput is-focus">wanted</span></div>
+            <div class="state"><span class="state-l">error</span><span class="winput is-error">wanted@</span><span class="wfield-help wfield-help--error">이메일 형식을 확인해 주세요</span></div>
+            <div class="state"><span class="state-l">disabled</span><span class="winput is-disabled">wanted@wanted.co.kr</span></div>
+            <template data-theme-variant="dark"></template>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="input-field">
+        <p class="pv-label">input / form field, label / helper</p>
+        <div class="pv-stage">
+          <label class="wfield">
+            <span class="wfield-label">이메일</span>
+            <input class="winput" placeholder="email@wanted.co.kr">
+            <span class="wfield-help">회사 이메일 권장</span>
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="input-sm">
+        <p class="pv-label">input, sm-variant 40</p>
+        <div class="pv-stage">
+          <label class="wfield">
+            <span class="wfield-label">이메일</span>
+            <input class="winput winput--sm" placeholder="email@wanted.co.kr">
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="input-affix">
+        <p class="pv-label">input / form field, affix</p>
+        <div class="pv-stage">
+          <label class="wfield">
+            <span class="wfield-label">이메일</span>
+            <span class="winput-wrap">
+              <svg class="winput-affix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <input class="winput" placeholder="email@wanted.co.kr">
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="textarea">
+        <p class="pv-label">textarea, helper / char-count</p>
+        <p class="catalog-dummy">안내 글과 글자 수는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <label class="wfield">
+            <span class="wfield-label">자기소개</span>
+            <textarea class="winput wtextarea" maxlength="500"></textarea>
+            <span class="wfield-foot"><span class="wfield-help">경력과 관심 분야를 적어 주세요</span><span class="wfield-count">0/500</span></span>
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="select">
+        <p class="pv-label">select</p>
+        <p class="catalog-dummy">선택지는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <label class="wfield">
+            <span class="wfield-label">경력</span>
+            <span class="wselect-wrap">
+              <select class="winput wselect">
+                <option>신입</option>
+                <option>1~3년</option>
+                <option>4~6년</option>
+                <option>7년 이상</option>
+              </select>
+              <span class="wselect-chev" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="search-header">
+        <p class="pv-label">search (header)</p>
+        <div class="pv-stage">
+          <label class="wsearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" placeholder="검색" aria-label="검색">
+          </label>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="stepper">
+        <p class="pv-label">stepper, 한계 도달</p>
+        <div class="pv-stage">
+          <div class="wstepper">
+            <button type="button" aria-label="빼기" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+            <span class="wstepper-value">1</span>
+            <button type="button" aria-label="더하기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell" data-pv-cell="checkbox">
+        <p class="pv-label">checkbox, 기본 / checked / disabled / negative</p>
+        <template data-theme-variant="dark"><p class="pv-label">checkbox, 기본 / checked / negative</p></template>
+        <p class="catalog-dummy">곁 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states" aria-hidden="true">
+            <div class="state"><span class="state-l">기본</span><span class="wcheck"></span></div>
+            <div class="state"><span class="state-l">checked</span><span class="wcheck is-checked"></span></div>
+            <div class="state"><span class="state-l">disabled</span><span class="wcheck is-disabled"></span></div>
+            <template data-theme-variant="dark"></template>
+            <div class="state"><span class="state-l">negative</span><span class="wcheck is-negative"></span></div>
+          </div>
+          <div class="wcontrols">
+            <label class="wcontrol"><input class="wcheck" type="checkbox" checked>이력서 공개</label>
+            <label class="wcontrol"><input class="wcheck" type="checkbox">제안 받기</label>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="radio">
+        <p class="pv-label">radio, 기본 / checked / disabled</p>
+        <template data-theme-variant="dark"><p class="pv-label">radio, 기본 / checked</p></template>
+        <p class="catalog-dummy">곁 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states" aria-hidden="true">
+            <div class="state"><span class="state-l">기본</span><span class="wradio"></span></div>
+            <div class="state"><span class="state-l">checked</span><span class="wradio is-checked"></span></div>
+            <div class="state"><span class="state-l">disabled</span><span class="wradio is-disabled"></span></div>
+            <template data-theme-variant="dark"></template>
+          </div>
+          <div class="wcontrols">
+            <label class="wcontrol"><input class="wradio" type="radio" name="wradio-demo" checked>정규직</label>
+            <label class="wcontrol"><input class="wradio" type="radio" name="wradio-demo">계약직</label>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="toggle">
+        <p class="pv-label">toggle (switch), 44×26 / sm 36×22</p>
+        <p class="catalog-dummy">곁 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="wcontrols">
+            <label class="wcontrol"><input class="wswitch" type="checkbox" role="switch" checked>제안 알림</label>
+            <label class="wcontrol"><input class="wswitch" type="checkbox" role="switch">이벤트 알림</label>
+          </div>
+          <div class="wcontrols">
+            <label class="wcontrol"><input class="wswitch wswitch--sm" type="checkbox" role="switch" checked>제안 알림</label>
+            <label class="wcontrol"><input class="wswitch wswitch--sm" type="checkbox" role="switch">이벤트 알림</label>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="chip">
+        <p class="pv-label">chip (category selector), resting / hover / active / brand</p>
+        <template data-theme-variant="dark"><p class="pv-label">chip (category selector), resting / hover / brand</p></template>
+        <p class="catalog-dummy">칩 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">resting</span><span class="wchip">개발</span></div>
+            <div class="state"><span class="state-l">hover</span><span class="wchip is-hover" aria-hidden="true">디자인</span></div>
+            <div class="state"><span class="state-l">active</span><span class="wchip is-selected">마케팅</span></div>
+            <template data-theme-variant="dark"></template>
+            <div class="state"><span class="state-l">brand</span><span class="wchip is-brand">영업</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell" data-pv-cell="filter-pill">
+        <p class="pv-label">filter-pill, default / brand-active</p>
+        <p class="catalog-dummy">필터 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <div class="states">
+            <div class="state"><span class="state-l">default</span><span class="wpill">지역</span></div>
+            <div class="state"><span class="state-l">brand-active</span><span class="wpill is-brand">경력 3년</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide" data-pv-cell="filter-bar">
+        <p class="pv-label">filter-bar, filter-pill / sort</p>
+        <p class="catalog-dummy">필터와 정렬 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage">
+          <div class="wfilterbar">
+            <span class="wpill is-brand">개발</span>
+            <span class="wpill">지역</span>
+            <span class="wpill">경력</span>
+            <div class="wsort" role="group" aria-label="정렬" data-pv-toggle="aria-pressed">
+              <button type="button" class="wsort-item" aria-pressed="true" data-pv-option>응답률순</button>
+              <span class="wsort-div" aria-hidden="true"></span>
+              <button type="button" class="wsort-item" aria-pressed="false" data-pv-option>최신순</button>
+              <span class="wsort-div" aria-hidden="true"></span>
+              <button type="button" class="wsort-item" aria-pressed="false" data-pv-option>보상금순</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

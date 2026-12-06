@@ -1,0 +1,30 @@
+/* Shared, brand-neutral structure for the parts. No colour, no type, no size
+   values that belong to a brand: those come from brands/<slug>/skin.css. */
+.pz-cells { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pc { min-width: 0; display: flex; flex-direction: column; }
+.pc-rows { display: flex; flex-direction: column; min-width: 0; }
+.pc-items { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.pc-item { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 100%; }
+.pc-specs { display: flex; flex-wrap: wrap; }
+
+/* native controls start from nothing, so the brand draws all of it */
+.pb, .pg-item, .pa-btn {
+  appearance: none; margin: 0; border: 0; background: none; padding: 0;
+  font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+.pb[disabled] { cursor: not-allowed; }
+.pf-input, .ps-input, .pa-input { font: inherit; letter-spacing: inherit; margin: 0; box-sizing: border-box; }
+.ps, .pa { display: flex; align-items: center; box-sizing: border-box; min-width: 0; }
+.ps-input, .pa-input { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 0; outline: none; color: inherit; }
+.ps-icon, .pb-icon, .pg-lead { display: inline-flex; flex: 0 0 auto; }
+.ps-icon svg, .pb-icon svg, .pg-lead svg { display: block; }
+
+/* checkbox / radio / switch: the real input stays focusable but invisible,
+   the drawn box follows its state */
+.pk { display: inline-flex; align-items: center; position: relative; cursor: pointer; }
+.pk-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.pk-box { position: relative; flex: 0 0 auto; box-sizing: border-box; }
+.pk-box::after { content: ""; position: absolute; }
+
+.pg { display: flex; min-width: 0; max-width: 100%; }

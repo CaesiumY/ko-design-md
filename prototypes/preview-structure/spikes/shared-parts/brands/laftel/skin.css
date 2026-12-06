@@ -1,0 +1,61 @@
+/* HAND-WRITTEN laftel rules on the shared part classes. Sizes and radii read the
+   generated component tokens; colours read the theme-paired roles in roles.css. */
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 24px; }
+
+/* frame */
+.pz-in { padding: 12px 24px 0; }
+.pz { margin: 0 0 40px; }
+.pz-h { margin: 0 0 16px; font-size: var(--lf-type-heading-24-font-size); line-height: var(--lf-type-heading-24-line-height); font-weight: 700; }
+.pz-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.pc { gap: 16px; padding: 20px; border-radius: var(--lf-radius-md); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); }
+.pc[data-wide] { grid-column: 1 / -1; }
+.pc-k { margin: 0; font-size: 14px; line-height: 21px; font-weight: 700; color: var(--ink-3); }
+.pc > .catalog-dummy { margin: 0; font-size: 12px; line-height: 18px; color: var(--ink-3); }
+.pc-items { align-items: flex-end; gap: 12px 16px; }
+.pc-item { gap: 8px; }
+.pc-item-k { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-3); }
+.pc-specs { gap: 4px 16px; }
+.pc-spec, .pc-hint { font-size: 12px; line-height: 18px; color: var(--ink-3); }
+.pc-items:has(.ps) > .pc-item { width: 100%; }
+
+/* button-cta: on an assumed dark backdrop, since the face is white */
+.pc[data-cell="L1"] .pc-items { background: var(--cta-backdrop); padding: 16px; border-radius: var(--lf-radius-sm); }
+.pc[data-cell="L1"] .pc-item-k { color: var(--lf-dark-fg-3); }
+.pb[data-variant="cta"] {
+  height: var(--lf-comp-button-cta-height); width: var(--lf-comp-button-cta-width);
+  border-radius: var(--lf-comp-button-cta-rounded);
+  background: var(--cta-face); color: var(--cta-ink); font-size: var(--em); font-weight: 700;
+}
+.pb[data-variant="cta"]:hover, .pb[data-variant="cta"][data-state="hover"] { background: var(--cta-hover); }
+
+/* button-secondary */
+.pb[data-variant="secondary"] {
+  height: var(--lf-comp-button-secondary-height); padding: 0 1em; font-size: var(--em); font-weight: 700;
+  border-radius: var(--lf-comp-button-secondary-rounded);
+  background: var(--lf-bg-1); color: var(--lf-fg-2); box-shadow: inset 0 0 0 1px var(--lf-border-2);
+}
+
+/* search-field, expanded */
+.ps {
+  height: var(--lf-comp-search-field-height); width: 100%; max-width: var(--lf-comp-search-field-width);
+  border-radius: var(--lf-comp-search-field-rounded); padding: 0 12px 0 16px;
+  background: var(--lf-bg-1); box-shadow: inset 0 0 0 1px var(--lf-border-1);
+  font-size: var(--lf-comp-search-field-font-size); line-height: var(--lf-comp-search-field-line-height);
+  font-weight: var(--lf-comp-search-field-font-weight); color: var(--lf-fg-1);
+}
+.ps-input::placeholder { color: var(--lf-fg-3); }
+
+/* chip-active / chip-inactive */
+.pg[data-kind="chips"] { gap: 8px; flex-wrap: wrap; }
+.pg[data-kind="chips"] .pg-item {
+  height: var(--lf-comp-chip-inactive-height); padding: 0 1em; font-size: var(--em); font-weight: 700;
+  border-radius: var(--lf-comp-chip-inactive-rounded);
+  background: var(--lf-bg-1); color: var(--lf-fg-2); box-shadow: inset 0 0 0 1px var(--lf-border-1);
+}
+.pg[data-kind="chips"] .pg-item[data-on] {
+  height: var(--lf-comp-chip-active-height); border-radius: var(--lf-comp-chip-active-rounded);
+  background: var(--lf-comp-chip-active-background-color); color: var(--lf-comp-chip-active-text-color); box-shadow: none;
+}
+
+@media (max-width: 900px) { .pz-cells { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .pz-in { padding: 8px 16px 0; } .pc { padding: 16px; } }

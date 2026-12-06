@@ -1,0 +1,21 @@
+/* HAND-WRITTEN role values for laftel. laftel.md's components: block points every
+   colour at the dark- name (it was measured in dark), so the generated
+   --lf-comp-*-color tokens stay dark in light theme. Roles take the paired palette
+   names instead (bg-1 / dark-bg-1 and so on), which tokens.generated.css switches
+   by theme. The light halves of those pairs are assumptions, marked in the labels. */
+:root {
+  --canvas: var(--lf-bg-1);
+  --line: var(--lf-border-1);
+  --ink: var(--lf-fg-1);
+  --ink-2: var(--lf-fg-2);
+  --ink-3: var(--lf-fg-3);
+  /* button-cta: white face, colors.fg-1 ink in both themes. The generated
+     --lf-fg-1 turns into dark-fg-1 in dark, so the md value is pinned here. */
+  --cta-face: var(--lf-white);
+  --cta-ink: oklch(0.182 0 0);
+  --cta-hover: oklch(1 0 0 / 0.7);
+  /* the CTA sits on a hero image in the service; this backdrop is an assumption */
+  --cta-backdrop: var(--lf-dark-bg-1);
+  --font: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --em: 11.9px; /* laftel.md: 1em ≈ 11.9px at 1440 in the home collection area */
+}

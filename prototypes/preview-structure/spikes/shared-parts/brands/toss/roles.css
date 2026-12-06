@@ -1,0 +1,40 @@
+/* HAND-WRITTEN role values. Copied from today's toss preview. DESIGN.md does not
+   state these as tokens (or states no dark value for them), so tokens.generated.css
+   cannot produce them. */
+:root {
+  --tds-fg-primary: var(--tds-grey-900);
+  --tds-fg-secondary: var(--tds-grey-700);
+  --tds-fg-on-fill: #fff;
+  --tds-fg-on-grey: #fff;
+  --tds-fg-placeholder: var(--tds-fg-quaternary);
+  --tds-border-secondary: var(--tds-grey-200);
+  --tds-overlay-press: var(--tds-press-overlay);
+  --tds-bg-canvas: var(--tds-white);
+  --tds-bg-card: var(--tds-white);
+  --tds-bg-check: #fff;
+  --tds-bg-selected: var(--tds-white);
+  --tds-bg-chip-x: oklch(0 0 0 / 0.08);
+  --tds-bg-chip-x-active: oklch(1 0 0 / 0.18);
+  --tds-shadow-focus-halo: 0 0 0 4px oklch(0.620 0.191 258 / 0.12);
+  --tds-shadow-knob: 0 1px 2px oklch(0 0 0 / 0.18);
+  --tds-shadow-selected: 0 1px 3px oklch(0.155 0.060 261 / 0.06), 0 0 0 0.5px oklch(0.155 0.060 261 / 0.04);
+  --tds-hover-filter: brightness(0.96);
+}
+[data-theme="dark"] {
+  --tds-near-black: oklch(0.118 0.020 257);
+  --tds-fg-tertiary: oklch(1 0 0 / 0.56);
+  --tds-fg-quaternary: oklch(1 0 0 / 0.28);
+  --tds-fg-placeholder: oklch(1 0 0 / 0.50);
+  --tds-fg-on-fill: var(--tds-near-black);
+  --tds-overlay-press: oklch(1 0 0 / 0.16);
+  --tds-bg-canvas: var(--tds-near-black);
+  --tds-bg-card: var(--tds-grey-100);
+  --tds-bg-check: var(--tds-grey-100);
+  --tds-bg-selected: var(--tds-grey-200);
+  --tds-bg-chip-x: oklch(1 0 0 / 0.12);
+  --tds-bg-chip-x-active: oklch(0 0 0 / 0.22);
+  --tds-shadow-focus-halo: 0 0 0 4px oklch(0.630 0.192 258 / 0.20);
+  --tds-shadow-knob: 0 1px 2px oklch(0 0 0 / 0.40);
+  --tds-shadow-selected: 0 1px 3px oklch(0 0 0 / 0.40);
+  --tds-hover-filter: brightness(1.08);
+}

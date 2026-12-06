@@ -1,0 +1,41 @@
+/* HAND-WRITTEN role values from today's chzzk preview. Palette pairs named
+   X / dark-X switch by themselves through tokens.generated.css, so only the
+   roles whose dark value is NOT the dark- twin of their light value are here. */
+:root {
+  --brand: var(--chz-comp-button-primary-background-color);
+  --brand-ink: var(--chz-comp-button-primary-text-color);
+  --canvas: var(--chz-bg-base);
+  --btn-2: var(--chz-surface-base);
+  --btn-3: var(--chz-surface-strongest);
+  --btn-3-ink: var(--chz-white);
+  --ink: var(--chz-text-primary);
+  --ink-2: var(--chz-text-secondary);
+  --ink-3: var(--chz-text-tertiary);
+  --line: var(--chz-border-weak);
+  --tab-off: var(--chz-text-weak);
+  --focus-line: var(--chz-brand-strong);
+  --caret: var(--chz-brand-stronger);
+  --chat-line: var(--chz-surface-base);
+  --darken-5: oklch(1 0 0 / 0.05);
+  --darken-12: oklch(1 0 0 / 0.12);
+  --lighten-5: oklch(0 0 0 / 0.05);
+  --lighten-12: oklch(0 0 0 / 0.12);
+  --outline-line: oklch(0 0 0 / 0.15);
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: "Sandoll Nemony2", var(--font);
+  --font-system: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", Helvetica, Arial, sans-serif;
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+[data-theme="dark"] {
+  --brand: var(--chz-comp-button-primary-dark-background-color);
+  --brand-ink: var(--chz-comp-button-primary-dark-text-color);
+  --btn-3-ink: var(--chz-dark-bg-weak);
+  --focus-line: var(--chz-dark-brand-base);
+  --chat-line: var(--chz-dark-surface-weak);
+  --darken-5: oklch(0 0 0 / 0.05);
+  --darken-12: oklch(0 0 0 / 0.12);
+  --lighten-5: oklch(1 0 0 / 0.05);
+  --lighten-12: oklch(1 0 0 / 0.12);
+  --outline-line: oklch(1 0 0 / 0.15);
+}

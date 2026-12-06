@@ -1,0 +1,23 @@
+/* HAND-WRITTEN role values for wanted. wanted.md has no components: block, so
+   nothing component-level is generated; the skin reads the generated colour,
+   radius, elevation and type tokens directly. Only values the generator cannot
+   express live here. */
+:root {
+  --font: var(--wtd-type-body1-font-family);
+  --white: oklch(1 0 0);
+  /* button-secondary border: "관찰 alpha 0.16" on the border base. The base is
+     taken from border-default, so it follows the theme the way the border-* alias
+     family does (neutral-700 in light, white in dark). */
+  --btn-outline: oklch(from var(--wtd-border-default) l c h / 0.16);
+  /* neutral-700 at 10% and 16% (button-tertiary, button-disabled). Atomic, so the
+     same value in both themes. */
+  --fill-10: oklch(from var(--wtd-neutral-700) l c h / 0.10);
+  --fill-16: oklch(from var(--wtd-neutral-700) l c h / 0.16);
+  --btn-ring: 0 0 0 3px oklch(0.563 0.241 261 / 0.28);
+  --input-glow: 0 0 0 3px oklch(0.563 0.241 261 / 0.16);
+  --input-glow-error: 0 0 0 3px oklch(0.546 0.220 27 / 0.16);
+  /* hero-banner background, copied from wanted.md */
+  --hero-bg: linear-gradient(120deg, oklch(0.183 0.044 256) 0%, oklch(0.563 0.241 261) 60%, oklch(0.709 0.232 346) 100%);
+  /* hover-transition 100~150ms ease */
+  --hover-t: 150ms ease;
+}
