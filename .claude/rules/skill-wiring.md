@@ -27,8 +27,8 @@ paths:
   `SKILLS_DIR` 조립으로도 읽는다. 테스트가 읽는 `.claude/` 경로는 전부 그 파일 한 곳에 **리터럴 그대로**
   모여 있다(조립기로 바꾸지 말 것 — 목록이 보이는 것 자체가 계약이다). 그 모듈을 거치지 않고 `.claude/`
   경로를 읽는 테스트는 `src/lib/skill-asset-path-guard.test.ts` 가 막는데, 잡는 것은 바로 드러나는 꼴뿐이다
-  (`.claude/` 아래 테스트가 자기 위치를 기준으로 파일을 찾는 것, `.claude/` 리터럴을
-  `new URL(…, import.meta.url)` 이나 경로 함수, fs 호출에 그대로 넘기는 것).
+  (`.claude/` 아래 테스트가 가드가 정한 자기 위치 값(`import.meta.url`, `__dirname` 등)을 쓰는 것, `.claude/` 리터럴을
+  `new URL(…, import.meta.url)` 이나 가드가 목록으로 정한 경로 함수와 fs 함수에 그대로 넘기는 것).
   다른 방법으로 조립한 경로(예를 들어 등록된 디렉터리 상수에 파일 이름 리터럴을
   붙인 `join(SOME_DIR, "name.json")`)는 잡지 못해 리뷰가 본다. 훑는 것도 테스트 파일뿐이라 테스트가 import
   하는 도우미 모듈은 보지 않는다. 잡는 꼴의 정의는 `src/lib/skill-asset-path-guard.ts` 머리 주석에 있고, 거기
