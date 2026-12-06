@@ -7,6 +7,15 @@
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <script src="/preview/_runtime/iframe.js" defer></script>
 <style>
+  /* 치지직의 장식 서체 Sandoll Nemony2 는 단일 CSS 진입점이 없어 불러오지 않는다. 같은 자리를 비슷한
+     무료 글꼴 Paperlogy(SIL OFL)의 8 ExtraBold 로 그린다. Nemony 는 굵기가 400 하나라, 이 파일을
+     굵기 400 으로 등록해야 장식 자리(font-weight: 400)가 굵게 나온다. */
+  @font-face {
+    font-family: "Paperlogy Substitute";
+    font-weight: 400;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2") format("woff2");
+  }
   :root {
     --chz-brand-neon: oklch(0.881 0.205 158.3);
     --chz-brand-black: oklch(0 0 0);
@@ -87,7 +96,7 @@
     --primary: var(--brand);
     --primary-foreground: var(--brand-ink);
     --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    --font-display: "Sandoll Nemony2", var(--font);
+    --font-display: "Paperlogy Substitute", var(--font);
     --font-system: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -473,7 +482,7 @@
         </div>
         <div class="specs">
           <span class="spec">높이 34, radius 17, 좌우 12</span>
-          <span class="spec">글자 Nemony 14 / 18 / 400</span>
+          <span class="spec">글자 Nemony 14 / 18 / 400 (대체 글꼴)</span>
           <span class="spec">primary 면 brand-strongest, 글자 white</span>
           <template data-theme-variant="dark"><span class="spec">primary 면 brand-neon, 글자 dark-bg-weak</span></template>
           <span class="spec">tertiary 면 surface-strongest, 글자 white (가정)</span>
@@ -576,7 +585,7 @@
         </div>
         <div class="specs">
           <span class="spec">높이 20, radius 4, 12 / 20 / 700</span>
-          <span class="spec">다시보기 Nemony 11</span>
+          <span class="spec">다시보기 Nemony 11 (대체 글꼴)</span>
           <span class="spec">시청자 수 면 검정 80%</span>
           <span class="spec">드롭스 글자 brand-text-weak</span>
           <template data-theme-variant="dark"><span class="spec">드롭스 글자 brand-neon</span></template>
@@ -622,7 +631,7 @@
         <div class="specs">
           <span class="spec">입력 42, radius 8, 패딩 6</span>
           <span class="spec">메시지 14 / 20 / 400, 행 28</span>
-          <span class="spec">헤더 Nemony 15 / 18</span>
+          <span class="spec">헤더 Nemony 15 / 18 (대체 글꼴)</span>
         </div>
       </div>
 

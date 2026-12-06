@@ -2,7 +2,7 @@
 name: 치지직
 slug: chzzk
 category: content
-last_updated: 2026-11-09
+last_updated: 2026-12-06
 created_at: 2026-10-27
 lang: ko
 logo: https://getdesign.kr/logos/chzzk.png
@@ -252,11 +252,13 @@ components:
 
 ## Typography
 
+> **서체 서술 정정(2026-12-06).** 프리뷰는 장식 서체 자리를 Pretendard 폴백이 아니라 대체 글꼴 Paperlogy 8 ExtraBold 로 그린다. 아래 폴백 서술을 이에 맞게 고쳤다.
+
 토큰상 기본 서체(`font-style-default`)는 Pretendard 계열이고 장식 서체(`font-style-decorative`)는 Sandoll Nemony2 다. 컴포넌트 CSS 는 `Pretendard Variable, Pretendard, …`와 `Sandoll Nemony2, …` 폴백 스택으로 [src:2], 토큰 층 CSS 는 `Pretendard`와 `Sandoll Nemony2 TTF` 한 이름씩으로 적는다 [src:9]. Nemony는 버튼, 소제목, 채팅 헤더 같은 장식 자리에 들어간다 [src:2]. 반면 전역 기본 규칙(`body, input, textarea, select, button, table, pre`)은 시스템 서체 스택(`-apple-system … Malgun Gothic`)이다 [src:2]. Pretendard는 jsDelivr의 가변 서브셋 CSS로 로드된다 [src:2][src:7]. 렌더된 화면에서도 채팅 메시지, 검색 입력, 카테고리 카드, 가로형 추천 카드 제목은 시스템 폰트로 렌더링된다 — 같은 화면 안에서 서체가 둘 섞인다 [src:1][src:2].
 
 스케일은 합성 타이포 토큰 기준으로 label 10~18px, body 12~18px, title 20~26px, display 28~40px 네 그룹이고, TV용 단계(`--sem-typography-tv-*`)가 따로 있다. Pretendard 단계는 굵기 400~800 다섯 단계에 자간 `-0.3px`이고, Nemony 단계는 굵기 400 하나에 자간 `0px`다 [src:9]. 라이브 카드 제목은 15px/19px 600(`{typography.label-15}`, Pretendard)이고 색은 `{colors.text-secondary}`(다크 `{colors.dark-text-secondary}`)다. 홈 추천 콘텐츠 패널의 가로형 카드 제목만 15px/21px 500 시스템 폰트(`{typography.body-15}`)로 렌더된다. 상단 탭 링크는 17px/21px 800, LIVE 배지는 12px/20px 700이다 [src:1][src:2]. frontmatter의 스케일은 이 중 화면에서 확인한 대표 단계만 옮겼다.
 
-Nemony는 한글 서브셋 121조각의 자체 호스팅 woff2로 `font-weight: 400` 하나만 선언돼 있어 단일 CSS 진입점이 없다 [src:2]. 그래서 `font-display-src`는 적지 않았고, 프리뷰는 Pretendard로 폴백한다.
+Nemony는 한글 서브셋 121조각의 자체 호스팅 woff2로 `font-weight: 400` 하나만 선언돼 있어 단일 CSS 진입점이 없다 [src:2]. 그래서 `font-display-src`는 적지 않았다. 프리뷰는 Nemony를 불러오지 않고 장식 자리를 대체 글꼴 Paperlogy 8 ExtraBold로 그리며, 이 자리의 스펙 값 라벨에 `(대체 글꼴)` 표지를 붙였다.
 
 ## Spacing
 
