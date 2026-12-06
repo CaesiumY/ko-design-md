@@ -7,6 +7,43 @@
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
+    /* KB국민은행의 서체 KBText 는 사용 허락 근거가 없어 불러오지 않는다. 본문은 가는 Pretendard 로
+       그린다. 같은 굵기 면(Light 를 400 에, SemiBold, Bold, ExtraBold 를 제 굵기에)을 별도 이름으로
+       선언해, 굵은 글자가 제 굵기로 나오게 한다. */
+    @font-face {
+      font-family: "Pretendard Substitute";
+      font-weight: 400;
+      font-display: swap;
+      src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Light.subset.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Pretendard Substitute";
+      font-weight: 600;
+      font-display: swap;
+      src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-SemiBold.subset.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Pretendard Substitute";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Pretendard Substitute";
+      font-weight: 800;
+      font-display: swap;
+      src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2") format("woff2");
+    }
+    body {
+      font-family: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
+        "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    /* 카탈로그 고지(면책 띠, 더미 데이터 표기, 출처 줄)는 브랜드 시연이 아니라 카탈로그의 글이라 공통 바탕
+       스타일시트(tokens.css)의 본문 글꼴 그대로 둔다. 별칭에는 500, 900 면이 없다. */
+    .catalog-disclaimer, .catalog-dummy, .catalog-attribution {
+      font-family: "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
+        "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
     :root {
       /* 발행 CI 색 */
       --kb-kb-yellow-positive: oklch(0.835 0.172 83);

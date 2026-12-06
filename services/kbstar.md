@@ -2,7 +2,7 @@
 name: KB국민은행
 slug: kbstar
 category: finance
-last_updated: "2026-11-25"
+last_updated: "2026-12-06"
 created_at: "2026-11-25"
 lang: ko
 logo: https://getdesign.kr/logos/kbstar.png
@@ -315,11 +315,13 @@ KB 는 색을 hex 로 발행하지 않았다. 그룹 CI 의 색상 체계 그림
 
 ## Typography
 
+> **굵은 면 정정(2026-12-06).** 은행 웹 `font.css` 두 파일을 Chrome 158 의 CSS 해석으로 읽어 살아남는 `@font-face` 를 셌다. 굵은 면 선언은 은행 쪽(obank) 파일에서 버려지고 www 쪽 파일에서는 살아 있다. 아래 서술을 이에 맞게 고쳤다.
+
 브랜드가 발행한 서체는 그룹 전용서체 KB금융체다. KB금융 제목체(Bold, Medium, Medium Italic, Light)와 KB금융 본문체(Bold, Medium, Light)로 나뉘고, 영문 이름은 KB Financial Display Font, KB Financial Text Font 다 [src:5]. 제목체는 "신뢰감을 주는 직선 형태와 친근함을 전달하는 곡선 형태를 현대적으로 디자인"했고, 본문체는 제목체를 기준으로 조형적 안정성과 가독성을 강화했다고 설명한다 [src:5]. 서체 페이지에는 내려받기 링크도 사용 조건 문구도 없다 [src:5]. 은행 CI 는 로고타입을 'KB국민은행만의 고유서체' 라고만 적고 서체 이름을 밝히지 않는다 [src:6].
 
-은행 웹은 KB금융체라는 이름 대신 `KBText` 라는 CSS family 를 쓴다. 개인뱅킹 메인의 스택은 `{fonts.web-obank-sans}` 이고, 은행 웹 CSS 에 적힌 순서와 따옴표를 그대로 옮겼다 [src:30]. `KBText` 는 `font.css` 의 `@font-face` 로 선언된 면 하나(KBFGTextL, weight 미지정)이고, 굵은 면은 '트래픽 용량에 따른 폰트 미적용' 주석과 함께 꺼져 있으며, KBDisplay 는 선언만 있고 쓰는 선택자가 없다 [src:31][src:32]. 두 `font.css` 는 이 관측의 근거로만 인용하며 불러올 웹폰트 출처가 아니다. KBText 와 KB금융 본문체가 같은 서체라는 문서는 없다.
+은행 웹은 KB금융체라는 이름 대신 `KBText` 라는 CSS family 를 쓴다. 개인뱅킹 메인의 스택은 `{fonts.web-obank-sans}` 이고, 은행 웹 CSS 에 적힌 순서와 따옴표를 그대로 옮겼다 [src:30]. `KBText` 는 `font.css` 의 `@font-face` 로 선언된 면(KBFGTextL, weight 미지정)이 기본이다. 은행 쪽(obank) 파일은 굵은 면(KBFGTextB) 선언 앞에 `<!-- 트래픽 용량에 따른 폰트 미적용(본문체 볼드, 제목체)` 라는 글이 붙어 있다. 글은 굵은 면과 제목체를 끈다는 뜻이지만, 브라우저는 그 글과 다음 `@font-face` 를 한 규칙으로 묶어 굵은 면 선언만 버리고 제목체 선언은 남긴다. 그래서 그 파일에서는 `KBText` 가 한 면이다 [src:31]. www 쪽 파일에는 그 설명 글이 없고 `<!--` 가 최상위에서 무시돼 굵은 면(700)이 살아 있다 [src:32]. KBDisplay 는 선언만 있고 쓰는 선택자가 없다 [src:31][src:32]. 두 `font.css` 는 이 관측의 근거로만 인용하며 불러올 웹폰트 출처가 아니다. KBText 와 KB금융 본문체가 같은 서체라는 문서는 없다.
 
-갈래마다 스택이 다르다. 데스크톱 인트로는 맑은 고딕을 앞세운 시스템 스택으로 웹폰트를 불러오지 않고 [src:17], 빠른조회는 Malgun Gothic 으로 시작하는 스택에 KBText 가 없다 [src:20]. 모바일 웹은 Roboto 로 시작하는 스택에 `@font-face` 가 없어 한글은 기기 기본 글꼴로 그려진다 [src:26]. 한 화면 안에서도 섞여, 지점안내는 KBText 45 대 맑은 고딕 51 요소이고 [src:22], 상품은 KBText 128 대 맑은 고딕 9 요소다 [src:18]. 프리뷰는 Pretendard 로 그린다. 이 문서의 `{fonts.web-obank-sans}` 를 그대로 쓰면 KBText 가 없는 기기에서는 맑은 고딕부터 차례로 그려진다.
+갈래마다 스택이 다르다. 데스크톱 인트로는 맑은 고딕을 앞세운 시스템 스택으로 웹폰트를 불러오지 않고 [src:17], 빠른조회는 Malgun Gothic 으로 시작하는 스택에 KBText 가 없다 [src:20]. 모바일 웹은 Roboto 로 시작하는 스택에 `@font-face` 가 없어 한글은 기기 기본 글꼴로 그려진다 [src:26]. 한 화면 안에서도 섞여, 지점안내는 KBText 45 대 맑은 고딕 51 요소이고 [src:22], 상품은 KBText 128 대 맑은 고딕 9 요소다 [src:18]. 프리뷰는 Pretendard 로 그리며, 본문은 가는 면(Light)이고 굵은 글자는 SemiBold, Bold, ExtraBold 로 그린다. 이 문서의 `{fonts.web-obank-sans}` 를 그대로 쓰면 KBText 가 없는 기기에서는 맑은 고딕부터 차례로 그려진다.
 
 크기는 일정한 배율 없이 흩어진다. 데스크톱 CSS 의 크기 분포는 14px 453, 12px 293, 16px 250, 13px 186, 18px 136 이고 [src:17][src:18][src:20][src:21][src:22], 굵기는 bold 와 normal 두 단계에 몰린다 [src:17][src:18][src:20][src:21][src:22]. 자간은 -1px 가 152건으로 가장 많다 [src:17][src:18][src:20][src:21][src:22]. frontmatter `typography:` 의 줄은 모두 관측 값이다.
 
