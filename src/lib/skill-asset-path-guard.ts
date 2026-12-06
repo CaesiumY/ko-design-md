@@ -20,6 +20,9 @@ import ts from "typescript"
 //                              starts with `.claude/` after dropping a leading
 //                              `./`, unless it is `.claude/cache` or
 //                              `.claude/worktrees` or lies under either
+//                              with no `..` segment
+// The new-URL rule judges its literal (or template head) the same way, from
+// where `.claude/` starts.
 //
 // Known gaps — the only list of them; the table in the test pins a few as
 // "(known gap)" rows. Review still owns:
@@ -33,11 +36,14 @@ import ts from "typescript"
 //   - fs functions outside PATH_FUNCTIONS (`lstatSync`, `createReadStream`,
 //     `globSync`, …) and `import.meta.resolve`
 //   - wrapped forms: parenthesised, `as` or `satisfies` literals and callees,
-//     element access (`fs["readFileSync"]`), `new globalThis.URL`
+//     element access (`fs["readFileSync"]`, `import.meta["url"]`),
+//     `new globalThis.URL`
 //   - backslash path literals (a Windows-style `.claude\skills\…`)
 // And the opposite direction: it judges shape, not whether a read happens, so
 // a test that builds a fake `.claude/skills/...` path with one of these calls
-// (say, under a temp dir) is flagged too.
+// (say, under a temp dir) is flagged too, and so is a test under .claude/
+// that uses `__dirname` or `__filename` as a label, an import alias, a
+// parameter name, or a `typeof` operand.
 
 export type Finding = {
   line: number
@@ -103,17 +109,30 @@ const EXEMPT_DIRS = [".claude/cache", ".claude/worktrees"]
 
 function isAssetPath(text: string): boolean {
   const path = text.replace(/^(\.\/)+/, "")
-  return (
-    path.startsWith(".claude/") &&
-    !EXEMPT_DIRS.some((dir) => path === dir || path.startsWith(`${dir}/`))
-  )
+  if (!path.startsWith(".claude/")) return false
+  // A `..` segment can climb back out of an exempt directory, so it forfeits
+  // the exemption rather than being resolved.
+  if (path.split("/").includes("..")) return true
+  return !EXEMPT_DIRS.some((dir) => path === dir || path.startsWith(`${dir}/`))
+}
+
+/** A literal's text, or the part of a template before its first `${`. */
+function leadingText(node: ts.Node): string | null {
+  return ts.isTemplateExpression(node) ? node.head.text : literalText(node)
 }
 
 function isAssetArgument(node: ts.Node): boolean {
-  const text = ts.isTemplateExpression(node)
-    ? node.head.text
-    : literalText(node)
+  const text = leadingText(node)
   return text !== null && isAssetPath(text)
+}
+
+// A URL literal reaches `.claude/` through `../` hops, so judge it from where
+// `.claude/` starts, by the same test as a path-call literal.
+function isAssetUrl(node: ts.Node): boolean {
+  const text = leadingText(node)
+  if (text === null) return false
+  const at = text.indexOf(".claude/")
+  return at !== -1 && isAssetPath(text.slice(at))
 }
 
 /**
@@ -157,7 +176,7 @@ export function findUnregisteredAssetReads(
       node.expression.text === "URL" &&
       node.arguments?.length === 2 &&
       importMetaProperty(node.arguments[1]) === "url" &&
-      literalText(node.arguments[0])?.includes(".claude/")
+      isAssetUrl(node.arguments[0])
     ) {
       report(
         node,

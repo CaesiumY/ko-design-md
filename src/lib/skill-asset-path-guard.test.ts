@@ -106,6 +106,20 @@ describe("findUnregisteredAssetReads", () => {
       source: ["const t = readFileSync(`.claude/skills/${slug}/SKILL.md`)"],
       expected: [{ rule: "claude-literal-path-call", line: 1 }],
     },
+    {
+      name: "a .. segment climbing out of the exempt cache",
+      relPath: SRC_TEST,
+      source: ['const p = join(root, ".claude/cache/../skills/x/SKILL.md")'],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
+    {
+      name: "new URL with a template whose head names .claude/",
+      relPath: SRC_TEST,
+      source: [
+        "const u = new URL(`../../.claude/skills/${slug}/SKILL.md`, import.meta.url)",
+      ],
+      expected: [{ rule: "claude-literal-new-url", line: 1 }],
+    },
   ])("flags $name", ({ relPath, source, expected }) => {
     const found = findUnregisteredAssetReads(relPath, source.join("\n"))
     expect(found.map(({ rule, line }) => ({ rule, line }))).toEqual(expected)
@@ -190,6 +204,11 @@ describe("findUnregisteredAssetReads", () => {
       name: "a .claude/worktrees/ fixture path",
       relPath: SRC_TEST,
       source: ['const wt = join(root, ".claude/worktrees/x")'],
+    },
+    {
+      name: "new URL to a .claude/cache/ fixture path",
+      relPath: SRC_TEST,
+      source: ['const u = new URL("../../.claude/cache/x", import.meta.url)'],
     },
     {
       name: "new URL to a non-.claude/ path outside .claude/",
