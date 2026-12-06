@@ -25,7 +25,11 @@ paths:
   `src/lib/skill-asset-paths.ts` 를 import 하므로, 프롬프트를 고치기 전에 **그 모듈을 import 하는 테스트
   파일**을 보는 것이 정본이다. 상수 이름으로 찾으면 빠진다 — 묶음 배열(`DESIGN_MD_AGENT_PATHS`)이나
   `SKILLS_DIR` 조립으로도 읽는다. 테스트가 읽는 `.claude/` 경로는 전부 그 파일 한 곳에 **리터럴 그대로**
-  모여 있다(조립기로 바꾸지 말 것 — 목록이 보이는 것 자체가 계약이다). 스킬을 추가하면 같은 파일의
+  모여 있다(조립기로 바꾸지 말 것 — 목록이 보이는 것 자체가 계약이다). 그 모듈을 거치지 않고 `.claude/`
+  경로를 읽는 테스트는 `src/lib/skill-asset-path-guard.test.ts` 가 세 꼴로 막는다(`.claude/` 아래 테스트가
+  `import.meta.url` 을 쓰는 것, `.claude/` 리터럴을 받은 `new URL`, `.claude/` 리터럴을 받은 경로 함수나 fs
+  호출). 등록된 디렉터리 상수에 파일 이름 리터럴을 붙여 조립한 경로(`join(SOME_DIR, "name.json")`)와 변수에
+  먼저 담은 리터럴은 잡지 못하므로 그 둘은 여전히 리뷰가 본다. 스킬을 추가하면 같은 파일의
   `PUBLIC_SKILLS`·`INTERNAL_SKILLS` 중 하나에 선언한다. **공개/내부를 디렉터리로 가르지 않는 이유**:
   skills.sh 가 로컬·원격 모두 `.claude/skills/`를 스캔하므로 옮겨도 디스커버리는 그대로이고, 잃는 것(이 저장소
   안에서의 사용성·외부 링크)만 있다.
