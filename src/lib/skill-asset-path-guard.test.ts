@@ -15,7 +15,28 @@ describe("findUnregisteredAssetReads", () => {
         'import { join } from "node:path"',
         'const HERE = new URL("./fixtures", import.meta.url)',
       ],
-      expected: [{ rule: "claude-test-import-meta-url", line: 2 }],
+      expected: [{ rule: "claude-test-self-location", line: 2 }],
+    },
+    {
+      name: "import.meta.dirname in a test under .claude/",
+      relPath: BOARD_PREP_TEST,
+      source: ['const HERE = join(import.meta.dirname, "fixtures")'],
+      expected: [{ rule: "claude-test-self-location", line: 1 }],
+    },
+    {
+      name: "__dirname in a test under .claude/",
+      relPath: BOARD_PREP_TEST,
+      source: ["", 'const HERE = join(__dirname, "fixtures")'],
+      expected: [{ rule: "claude-test-self-location", line: 2 }],
+    },
+    {
+      name: "import.meta.filename and a shorthand __filename under .claude/",
+      relPath: BOARD_PREP_TEST,
+      source: ["const a = import.meta.filename", "const b = { __filename }"],
+      expected: [
+        { rule: "claude-test-self-location", line: 1 },
+        { rule: "claude-test-self-location", line: 2 },
+      ],
     },
     {
       name: "new URL with a .claude/ literal outside .claude/",
@@ -73,6 +94,18 @@ describe("findUnregisteredAssetReads", () => {
       source: ['const p = resolve(root, ".claude/skills/design-md")'],
       expected: [{ rule: "claude-literal-path-call", line: 1 }],
     },
+    {
+      name: "a ./-prefixed .claude/ literal",
+      relPath: SRC_TEST,
+      source: ['const t = readFileSync("./.claude/agents/a.md", "utf8")'],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
+    {
+      name: "a template literal whose head is .claude/",
+      relPath: SRC_TEST,
+      source: ["const t = readFileSync(`.claude/skills/${slug}/SKILL.md`)"],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
   ])("flags $name", ({ relPath, source, expected }) => {
     const found = findUnregisteredAssetReads(relPath, source.join("\n"))
     expect(found.map(({ rule, line }) => ({ rule, line }))).toEqual(expected)
@@ -119,6 +152,41 @@ describe("findUnregisteredAssetReads", () => {
       source: ['const cache = resolve(root, ".claude/cache/design-md/kb")'],
     },
     {
+      name: "the bare .claude/cache root",
+      relPath: SRC_TEST,
+      source: ['const c = join(root, ".claude/cache")'],
+    },
+    {
+      name: "the bare .claude/worktrees root",
+      relPath: SRC_TEST,
+      source: ['const w = join(root, ".claude/worktrees")'],
+    },
+    {
+      name: "a ./-prefixed .claude/cache/ fixture path",
+      relPath: SRC_TEST,
+      source: ['const c = readFileSync("./.claude/cache/x")'],
+    },
+    {
+      name: "a template literal under .claude/cache/",
+      relPath: BOARD_PREP_TEST,
+      source: ["const c = resolve(root, `.claude/cache/design-md/${slug}`)"],
+    },
+    {
+      name: "import.meta.dirname outside .claude/",
+      relPath: SRC_TEST,
+      source: ['const p = join(import.meta.dirname, "fixtures")'],
+    },
+    {
+      name: "__dirname outside .claude/",
+      relPath: SRC_TEST,
+      source: ['const p = join(__dirname, "fixtures")'],
+    },
+    {
+      name: "a property or key named __dirname inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: ["const o = { __dirname: 1 }", "const d = o.__dirname"],
+    },
+    {
       name: "a .claude/worktrees/ fixture path",
       relPath: SRC_TEST,
       source: ['const wt = join(root, ".claude/worktrees/x")'],
@@ -141,9 +209,27 @@ describe("findUnregisteredAssetReads", () => {
       ],
     },
     {
-      name: "a .claude/ literal assembled after a non-literal",
+      name: "(known gap) a .claude/ path split into segments",
       relPath: SRC_TEST,
       source: ['const p = join(root, ".claude", "skills")'],
+    },
+    {
+      name: "(known gap) a .claude/ literal stored in a variable first",
+      relPath: SRC_TEST,
+      source: [
+        'const p = ".claude/skills/design-md/SKILL.md"',
+        "const t = readFileSync(p)",
+      ],
+    },
+    {
+      name: "(known gap) a .claude/ path built by concatenation",
+      relPath: SRC_TEST,
+      source: ['const t = readFileSync(".claude/skills/" + name)'],
+    },
+    {
+      name: "(known gap) a template whose head is not the .claude/ part",
+      relPath: SRC_TEST,
+      source: ["const t = readFileSync(`${root}/.claude/skills/x/SKILL.md`)"],
     },
   ])("does not flag $name", ({ relPath, source }) => {
     expect(findUnregisteredAssetReads(relPath, source.join("\n"))).toEqual([])
@@ -152,20 +238,17 @@ describe("findUnregisteredAssetReads", () => {
 
 const ROOT = process.cwd()
 
-// Directories that hold no tests of ours, or hold someone else's copy of them.
-const SKIP_DIR_NAMES = new Set([
-  "node_modules",
-  ".git",
-  ".output",
-  "dist",
-  ".vercel",
-  ".nitro",
-  ".tanstack",
-])
+// The files vitest runs: its default include (vite.config.ts sets none) and
+// the exclude list that vite.config.ts `test.exclude` gives — vitest's own
+// defaults (`**/node_modules/**`, `**/.git/**`) plus three repo entries. A copy
+// rather than an import: loading vite.config.ts pulls in the site's build
+// plugins, and its globs would need a matcher this walk does not otherwise use.
+const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
+const SKIP_DIR_NAMES = new Set(["node_modules", ".git"])
 // Compared against the path relative to the repository root, never as a
 // substring of the absolute path: a worktree checkout itself lives under
 // `<main checkout>/.claude/worktrees/`, so an absolute match would skip all.
-const SKIP_REL_DIRS = new Set([".claude/worktrees", ".claude/cache"])
+const SKIP_REL_DIRS = new Set([".claude/worktrees", ".claude/cache", "e2e"])
 
 /** Repo-relative POSIX paths of every test file under `dir`. */
 function testFiles(dir: string): Array<string> {
@@ -176,7 +259,7 @@ function testFiles(dir: string): Array<string> {
       if (SKIP_DIR_NAMES.has(entry.name) || SKIP_REL_DIRS.has(rel)) return []
       return testFiles(path)
     }
-    return /\.test\.tsx?$/.test(entry.name) ? [rel] : []
+    return TEST_FILE.test(entry.name) ? [rel] : []
   })
 }
 
