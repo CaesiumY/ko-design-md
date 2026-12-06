@@ -120,6 +120,29 @@ describe("findUnregisteredAssetReads", () => {
       ],
       expected: [{ rule: "claude-literal-new-url", line: 1 }],
     },
+    {
+      name: "a ../-prefixed .claude/ literal joined to import.meta.dirname",
+      relPath: SRC_TEST,
+      source: [
+        "const t = readFileSync(",
+        '  join(import.meta.dirname, "../../.claude/skills/design-md/SKILL.md"),',
+        '  "utf8"',
+        ")",
+      ],
+      expected: [{ rule: "claude-literal-path-call", line: 2 }],
+    },
+    {
+      name: "a ../-prefixed .claude/ literal resolved from __dirname",
+      relPath: SRC_TEST,
+      source: ['const p = resolve(__dirname, "../../.claude/agents/a.md")'],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
+    {
+      name: "a /-prefixed .claude/ literal",
+      relPath: SRC_TEST,
+      source: ['const p = join(root, "/.claude/skills/x")'],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
   ])("flags $name", ({ relPath, source, expected }) => {
     const found = findUnregisteredAssetReads(relPath, source.join("\n"))
     expect(found.map(({ rule, line }) => ({ rule, line }))).toEqual(expected)
@@ -199,6 +222,29 @@ describe("findUnregisteredAssetReads", () => {
       name: "a property or key named __dirname inside a .claude/ test",
       relPath: BOARD_PREP_TEST,
       source: ["const o = { __dirname: 1 }", "const d = o.__dirname"],
+    },
+    {
+      name: "a parameter or import alias named __dirname inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: [
+        'import { here as __filename } from "./here"',
+        "function f(__dirname: string) {}",
+      ],
+    },
+    {
+      name: "a ../-prefixed .claude/cache/ fixture path",
+      relPath: SRC_TEST,
+      source: ['const c = join(here, "../../.claude/cache/design-md/kb")'],
+    },
+    {
+      name: "new URL whose .claude/ sits mid-segment",
+      relPath: SRC_TEST,
+      source: ['const u = new URL("../x.claude/y", import.meta.url)'],
+    },
+    {
+      name: "(known gap) a .claude/ literal behind a non-hop prefix",
+      relPath: SRC_TEST,
+      source: ['const p = join("/repo/checkout/.claude/skills/x")'],
     },
     {
       name: "a .claude/worktrees/ fixture path",

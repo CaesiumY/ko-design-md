@@ -13,16 +13,14 @@ import ts from "typescript"
 //   claude-test-self-location  in a test under .claude/, any reference to
 //                              `import.meta.url`, `import.meta.dirname`,
 //                              `import.meta.filename`, `__dirname`, `__filename`
-//   claude-literal-new-url     outside .claude/, `new URL(<literal containing
-//                              ".claude/">, import.meta.url)`
-//   claude-literal-path-call   a call to a PATH_FUNCTIONS name given, as a direct
-//                              argument, a literal (or a template's head) that
-//                              starts with `.claude/` after dropping a leading
-//                              `./`, unless it is `.claude/cache` or
-//                              `.claude/worktrees` or lies under either
-//                              with no `..` segment
-// The new-URL rule judges its literal (or template head) the same way, from
-// where `.claude/` starts.
+//   claude-literal-new-url     outside .claude/, `new URL(<asset literal>,
+//                              import.meta.url)`
+//   claude-literal-path-call   a call to a PATH_FUNCTIONS name given an asset
+//                              literal as a direct argument
+// An asset literal is a string (or a template's head) that starts with
+// `.claude/` once a leading `/` and any `./` or `../` hops are dropped, unless
+// what remains is `.claude/cache` or `.claude/worktrees` or lies under either
+// with no `..` segment. Both literal rules share that one test.
 //
 // Known gaps — the only list of them; the table in the test pins a few as
 // "(known gap)" rows. Review still owns:
@@ -39,11 +37,15 @@ import ts from "typescript"
 //     element access (`fs["readFileSync"]`, `import.meta["url"]`),
 //     `new globalThis.URL`
 //   - backslash path literals (a Windows-style `.claude\skills\…`)
+//   - a literal where `.claude/` follows anything but those hops
+//     (`"/repo/checkout/.claude/skills/x"`, `"sub/../.claude/x"`)
 // And the opposite direction: it judges shape, not whether a read happens, so
 // a test that builds a fake `.claude/skills/...` path with one of these calls
 // (say, under a temp dir) is flagged too, and so is a test under .claude/
-// that uses `__dirname` or `__filename` as a label, an import alias, a
-// parameter name, or a `typeof` operand.
+// that uses `__dirname` or `__filename` as a label, as the imported name in
+// `import { __dirname as x }`, or as a `typeof` operand. A parameter or a
+// local import alias with that name is a declaration and is not flagged, but
+// every later use of it is.
 
 export type Finding = {
   line: number
@@ -107,8 +109,13 @@ function calleeName(callee: ts.Expression): string | null {
 // skill assets; tests build those paths as fixtures (e.g. a fake cache root).
 const EXEMPT_DIRS = [".claude/cache", ".claude/worktrees"]
 
+// What may sit in front of `.claude/` in a literal that still points at it: a
+// leading `/` and any run of `./` or `../` hops (`"../../.claude/…"` joined to
+// the test's own directory, or handed to `new URL`).
+const LEADING_HOPS = /^\/?(?:\.{1,2}\/)*/
+
 function isAssetPath(text: string): boolean {
-  const path = text.replace(/^(\.\/)+/, "")
+  const path = text.replace(LEADING_HOPS, "")
   if (!path.startsWith(".claude/")) return false
   // A `..` segment can climb back out of an exempt directory, so it forfeits
   // the exemption rather than being resolved.
@@ -124,15 +131,6 @@ function leadingText(node: ts.Node): string | null {
 function isAssetArgument(node: ts.Node): boolean {
   const text = leadingText(node)
   return text !== null && isAssetPath(text)
-}
-
-// A URL literal reaches `.claude/` through `../` hops, so judge it from where
-// `.claude/` starts, by the same test as a path-call literal.
-function isAssetUrl(node: ts.Node): boolean {
-  const text = leadingText(node)
-  if (text === null) return false
-  const at = text.indexOf(".claude/")
-  return at !== -1 && isAssetPath(text.slice(at))
 }
 
 /**
@@ -176,7 +174,7 @@ export function findUnregisteredAssetReads(
       node.expression.text === "URL" &&
       node.arguments?.length === 2 &&
       importMetaProperty(node.arguments[1]) === "url" &&
-      isAssetUrl(node.arguments[0])
+      isAssetArgument(node.arguments[0])
     ) {
       report(
         node,
