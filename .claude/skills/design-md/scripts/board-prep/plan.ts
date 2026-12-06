@@ -7,6 +7,7 @@
 // pages are owed again. A later call that names a page or width the marker
 // lacks (a follow-up round that needs a new address) owes only that.
 
+import { createHash } from "node:crypto"
 import { dirname, join, resolve } from "node:path"
 
 export const COLLECT_DIR = "board-prep/collect"
@@ -26,14 +27,30 @@ export interface Target extends PlannedPage {
   width: number
 }
 
-/** A short file-safe name for a page: host without `www.`, path and query. */
+// The longest name kept whole. A record's file name is the name, a width and
+// `.json`, and a file name may hold 255 bytes; a path in Korean passes that
+// soon, since each letter is nine characters of the name.
+const MAX_NAME = 80
+
+/**
+ * A short file-safe name for a page: host without `www.`, path and query, and
+ * the fragment when it is a route (`#/card`, a screen of a single-page site)
+ * rather than an anchor (`#loading`, a place on the same page). A name longer
+ * than MAX_NAME is cut there and ends in a hash of the whole of it, so two
+ * addresses that got one name before the cut still get one, and two that
+ * differ only after it do not.
+ */
 export function pageName(url: string): string {
   const parsed = new URL(url)
   const host = parsed.hostname.toLowerCase().replace(/^www\./, "")
-  return `${host}${parsed.pathname}${parsed.search}`
+  const route = /^#!?\//.test(parsed.hash) ? parsed.hash : ""
+  const whole = `${host}${parsed.pathname}${parsed.search}${route}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
+  if (whole.length <= MAX_NAME) return whole
+  const digest = createHash("sha256").update(whole).digest("hex").slice(0, 8)
+  return `${whole.slice(0, MAX_NAME).replace(/-+$/, "")}-${digest}`
 }
 
 /** The plan for these addresses at these widths. Two pages may not share a name. */

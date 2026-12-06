@@ -86,6 +86,38 @@ describe("board-prep collection plan", () => {
     ).toThrow(/same name/)
   })
 
+  // A Korean letter in a path takes nine characters of the name, so an
+  // ordinary address would pass the 255 bytes a file name may have, and the
+  // record could not be written however often the call was repeated.
+  it("keeps the record's file name short for a long address", () => {
+    const long = "https://x.com/" + "상품안내카드혜택".repeat(4)
+    const name = pageName(long)
+    expect(name).toMatch(/^x-com-ec-83-81-[a-z0-9-]+-[0-9a-f]{8}$/)
+    expect(Buffer.byteLength(`${name}-1440.json`)).toBeLessThanOrEqual(120)
+    expect(pageName(long)).toBe(name)
+    // The same beginning, another page.
+    expect(pageName(`${long}?tab=2`)).not.toBe(name)
+    expect(pageName(`${long}안내`)).not.toBe(name)
+    // What made two short addresses one page still does.
+    expect(pageName(`${long}/`)).toBe(name)
+    expect(() => planOf([long, `${long}/`], [375])).toThrow(/same name/)
+    // A short name is left as it was.
+    expect(pageName("https://x.com/card")).toBe("x-com-card")
+  })
+
+  // A fragment that is a route ("#/card") is another screen of a single-page
+  // site; an anchor ("#loading") is a place on the same page.
+  it("names a hash route apart, and an anchor not", () => {
+    expect(pageName("https://x.com/#/home")).toBe("x-com-home")
+    expect(pageName("https://x.com/#!/card")).toBe("x-com-card")
+    expect(
+      planOf(["https://x.com/#/home", "https://x.com/#/card"], [375]).pages
+    ).toHaveLength(2)
+    expect(() =>
+      planOf(["https://x.com/page", "https://x.com/page#top"], [375])
+    ).toThrow(/same name/)
+  })
+
   // The name check within one call is not enough: a later call naming a page
   // whose name an earlier call already wrote would overwrite that record while
   // the marker kept both addresses as finished.
