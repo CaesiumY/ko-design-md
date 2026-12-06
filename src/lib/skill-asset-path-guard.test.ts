@@ -143,6 +143,23 @@ describe("findUnregisteredAssetReads", () => {
       source: ['const p = join(root, "/.claude/skills/x")'],
       expected: [{ rule: "claude-literal-path-call", line: 1 }],
     },
+    {
+      name: "a relative import.meta.glob in a test under .claude/",
+      relPath: BOARD_PREP_TEST,
+      source: ['const files = import.meta.glob("./fixtures/*")'],
+      expected: [{ rule: "claude-test-self-location", line: 1 }],
+    },
+    {
+      name: "import.meta.glob with a root-relative .claude/ pattern",
+      relPath: SRC_TEST,
+      source: [
+        "const skills = import.meta.glob(",
+        '  "/.claude/skills/*/SKILL.md",',
+        '  { query: "?raw", eager: true }',
+        ")",
+      ],
+      expected: [{ rule: "claude-literal-path-call", line: 1 }],
+    },
   ])("flags $name", ({ relPath, source, expected }) => {
     const found = findUnregisteredAssetReads(relPath, source.join("\n"))
     expect(found.map(({ rule, line }) => ({ rule, line }))).toEqual(expected)
@@ -245,6 +262,39 @@ describe("findUnregisteredAssetReads", () => {
       name: "(known gap) a .claude/ literal behind a non-hop prefix",
       relPath: SRC_TEST,
       source: ['const p = join("/repo/checkout/.claude/skills/x")'],
+    },
+    {
+      name: "(known gap) the bare .claude directory",
+      relPath: SRC_TEST,
+      source: [
+        'const all = readdirSync(join(import.meta.dirname, "../../.claude"))',
+      ],
+    },
+    {
+      name: "(known gap) import.meta.glob given an array of patterns",
+      relPath: SRC_TEST,
+      source: ['const s = import.meta.glob(["/.claude/skills/*/SKILL.md"])'],
+    },
+    {
+      name: "import.meta.glob outside .claude/ on a non-.claude/ pattern",
+      relPath: SRC_TEST,
+      source: [
+        'const a = import.meta.glob("/services/*.md")',
+        'const b = import.meta.glob("../../services/*.md")',
+      ],
+    },
+    {
+      name: "a root-relative import.meta.glob inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: ['const entries = import.meta.glob("/services/*.md")'],
+    },
+    {
+      name: "import.meta.env and import.meta.vitest inside a .claude/ test",
+      relPath: BOARD_PREP_TEST,
+      source: [
+        "const mode = import.meta.env.MODE",
+        "if (import.meta.vitest) {}",
+      ],
     },
     {
       name: "a .claude/worktrees/ fixture path",

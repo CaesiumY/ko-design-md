@@ -9,30 +9,39 @@ import ts from "typescript"
 // It walks the AST rather than the text so comments, relative code imports,
 // and expected-text literals are never mistaken for reads.
 //
-// Shapes flagged:
+// It flags only these shapes, in the files the scan in the test file walks
+// (the test files vitest runs; a helper module a test imports is not read):
 //   claude-test-self-location  in a test under .claude/, any reference to
 //                              `import.meta.url`, `import.meta.dirname`,
-//                              `import.meta.filename`, `__dirname`, `__filename`
+//                              `import.meta.filename`, `__dirname`,
+//                              `__filename`, and `import.meta.glob` given a
+//                              pattern that starts with `./` or `../`
 //   claude-literal-new-url     outside .claude/, `new URL(<asset literal>,
 //                              import.meta.url)`
-//   claude-literal-path-call   a call to a PATH_FUNCTIONS name given an asset
+//   claude-literal-path-call   a call to a PATH_FUNCTIONS name (which includes
+//                              `glob`, so `import.meta.glob`) given an asset
 //                              literal as a direct argument
 // An asset literal is a string (or a template's head) that starts with
 // `.claude/` once a leading `/` and any `./` or `../` hops are dropped, unless
 // what remains is `.claude/cache` or `.claude/worktrees` or lies under either
 // with no `..` segment. Both literal rules share that one test.
 //
-// Known gaps — the only list of them; the table in the test pins a few as
-// "(known gap)" rows. Review still owns:
+// Everything else passes, and review owns it. A syntactic check has no model
+// of where a value came from, so the shapes it misses cannot be enumerated;
+// the list below is the ones reviews have raised or a reader might assume are
+// covered, not a complete one. The test table pins several as "(known gap)".
 //   - a registry directory constant plus a file-name literal
 //     (`join(SOME_DIR, "name.json")`)
 //   - a literal stored in a variable first, then passed
-//   - a literal split into segments (`join(root, ".claude", "skills")`)
+//   - a literal split into segments (`join(root, ".claude", "skills")`) and
+//     the bare `.claude` directory (`join(here, "../../.claude")`): flagging
+//     `.claude` alone would also flag a cache path built from segments
 //   - string concatenation (`".claude/skills/" + name`) and templates whose
 //     head is not the `.claude/` part (`${root}/.claude/skills/x`)
 //   - importing a `.claude/` JSON or `?raw` module
 //   - fs functions outside PATH_FUNCTIONS (`lstatSync`, `createReadStream`,
-//     `globSync`, …) and `import.meta.resolve`
+//     …), `import.meta.resolve`, and a pattern inside an array
+//     (`import.meta.glob(["/.claude/…"])`)
 //   - wrapped forms: parenthesised, `as` or `satisfies` literals and callees,
 //     element access (`fs["readFileSync"]`, `import.meta["url"]`),
 //     `new globalThis.URL`
@@ -97,6 +106,8 @@ const PATH_FUNCTIONS = new Set([
   "stat",
   "access",
   "readRepoFile",
+  "glob",
+  "globSync",
 ])
 
 function calleeName(callee: ts.Expression): string | null {
@@ -133,6 +144,16 @@ function isAssetArgument(node: ts.Node): boolean {
   return text !== null && isAssetPath(text)
 }
 
+// Vite resolves a `./` or `../` glob pattern against the importing file, so in
+// a test under .claude/ it is one more way of locating files relative to
+// itself. A `/`-rooted pattern is relative to the repository instead.
+function isRelativeImportMetaGlob(node: ts.Node): boolean {
+  if (!ts.isCallExpression(node)) return false
+  if (importMetaProperty(node.expression) !== "glob") return false
+  const pattern = node.arguments.at(0)
+  return pattern !== undefined && /^\.{1,2}\//.test(leadingText(pattern) ?? "")
+}
+
 /**
  * `relPath` must be the repo-relative POSIX path of the test file (forward
  * slashes, no leading `./`): the self-location rule keys off it.
@@ -158,7 +179,8 @@ export function findUnregisteredAssetReads(
     if (
       underClaude &&
       (IMPORT_META_SELF.has(importMetaProperty(node) ?? "") ||
-        isCjsSelfReference(node))
+        isCjsSelfReference(node) ||
+        isRelativeImportMetaGlob(node))
     ) {
       report(
         node,
