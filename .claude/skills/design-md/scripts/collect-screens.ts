@@ -20,8 +20,9 @@
 //   3  no browser: Chromium is not installed or will not start. Never installs
 //      one; prints the install command and why the launch failed. Nothing is
 //      written.
-//   4  stopped: robots.txt disallows a page, or a page forbids automated
-//      access. done.json is not written for the call.
+//   4  stopped: robots.txt disallows a page or the address a page redirected
+//      to, or a page forbids automated access. done.json is not written for
+//      the call.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -29,11 +30,11 @@ import { fileURLToPath } from "node:url"
 import {
   BrowserMissingError,
   fetchRobots,
-  isAllowed,
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { listFiles } from "./board-prep/inventory"
 import { collectTarget } from "./board-prep/page"
+import { robotsGate } from "./board-prep/robots"
 import {
   DONE_FILE,
   UsageError,
@@ -93,15 +94,12 @@ async function main(): Promise<number> {
   }
 
   try {
-    for (const origin of new Set(pending.map((t) => new URL(t.url).origin))) {
-      const rules = await fetchRobots(origin, USER_AGENT)
-      const blocked = pending.filter(
-        (t) => new URL(t.url).origin === origin && !isAllowed(t.url, rules)
-      )
-      if (blocked.length > 0) {
-        console.error(
-          `[collect] STOPPED: ${origin}/robots.txt disallows ${blocked[0].url}`
-        )
+    const disallowedBy = robotsGate((origin) => fetchRobots(origin, USER_AGENT))
+    // Every address is asked about before any page is opened.
+    for (const target of pending) {
+      const robots = await disallowedBy(target.url)
+      if (robots !== null) {
+        console.error(`[collect] STOPPED: ${robots} disallows ${target.url}`)
         return 4
       }
     }
@@ -114,6 +112,16 @@ async function main(): Promise<number> {
         target,
         USER_AGENT
       )
+      // Where the page ended is asked about too: a redirect can lead to a
+      // path or a host robots.txt closes. The record is not written.
+      const landed = "final_url" in record ? record.final_url : target.url
+      const robots = await disallowedBy(landed)
+      if (robots !== null) {
+        console.error(
+          `[collect] STOPPED: ${target.url} led to ${landed}, which ${robots} disallows`
+        )
+        return 4
+      }
       if (notice !== null) {
         console.error(
           `[collect] STOPPED: ${target.url} forbids automated access: ${notice}`
