@@ -172,6 +172,23 @@ describe("board-prep collection plan", () => {
     ).toEqual(["https://a.test/"])
   })
 
+  // A width named twice would open every page twice at it, and the marker
+  // would list the same page at the same width twice.
+  it("refuses a width named twice", () => {
+    const root = resolve("/repo")
+    const cache = resolve(root, ".claude/cache/design-md/kb")
+    const call = (widths: string) =>
+      parseCollectArgs(
+        ["--cache", cache, "--urls", "https://a.test/", "--widths", widths],
+        root
+      )
+    for (const widths of ["375,375", "1440, 375 ,1440", "375,375.0"]) {
+      expect(() => call(widths), widths).toThrow(UsageError)
+      expect(() => call(widths), widths).toThrow(/--widths names \d+ twice/)
+    }
+    expect(call("375,1440").plan.widths).toEqual([375, 1440])
+  })
+
   it("writes only under the entry cache's board-prep folder", () => {
     const root = resolve("/repo")
     const cache = resolve(root, ".claude/cache/design-md/kb")

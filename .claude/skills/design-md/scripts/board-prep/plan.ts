@@ -262,6 +262,10 @@ export function parseCollectArgs(
     throw new UsageError(
       `--widths must list positive integers, got ${widthText}`
     )
+  // Named twice, a width would open every page twice at it, and the marker
+  // would list the same page at the same width twice.
+  const twice = widths.find((w, i) => widths.indexOf(w) !== i)
+  if (twice !== undefined) throw new UsageError(`--widths names ${twice} twice`)
   try {
     return { cacheDir, plan: planOf(list, widths) }
   } catch (error) {
