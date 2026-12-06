@@ -368,9 +368,10 @@ const ROOT = process.cwd()
 
 // The files vitest runs: its default include (vite.config.ts sets none) and
 // the exclude list that vite.config.ts `test.exclude` gives — vitest's own
-// defaults (`**/node_modules/**`, `**/.git/**`) plus three repo entries. A copy
-// rather than an import: loading vite.config.ts pulls in the site's build
+// defaults (`**/node_modules/**`, `**/.git/**`) plus the repo's own entries. A
+// copy rather than an import: loading vite.config.ts pulls in the site's build
 // plugins, and its globs would need a matcher this walk does not otherwise use.
+// Nothing compares the copy with that file, so change the two together.
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
 const SKIP_DIR_NAMES = new Set(["node_modules", ".git"])
 // Compared against the path relative to the repository root, never as a
