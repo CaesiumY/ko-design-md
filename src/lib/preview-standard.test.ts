@@ -481,6 +481,22 @@ describe("the preview standard — the frame", () => {
     ).toEqual([])
   })
 
+  it("counts the frame's link after an element whose name only begins with template", () => {
+    // Only a link in <body> can follow such an element: one in <head> would
+    // end the head and leave the document unreadable.
+    const stage = `<template-card><b>확인</b></template-card>${FRAME_LINK}<template><b>다크</b></template>`
+    const html = preview({
+      head: HEAD.replace(`${FRAME_LINK}\n`, ""),
+      main: [
+        HERO,
+        SCREENS,
+        zone("buttons", "버튼", cell("button-primary", stage)),
+      ].join("\n"),
+    })
+    expect(html).toContain(stage)
+    expect(standardRules(html)).toEqual([])
+  })
+
   it("does not take a script that is commented out for one of the preview's own", () => {
     expect(
       issuesOf(
@@ -574,12 +590,44 @@ describe("the preview standard — the frame", () => {
     expect(issue.fix).toContain('<section class="more">')
   })
 
-  it("leaves alone an icon sprite beside the page", () => {
-    const sprite =
-      '<svg width="0" height="0" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol></svg>'
+  it.each([
+    [
+      "symbols",
+      '<svg width="0" height="0" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol></svg>',
+    ],
+    [
+      "definitions",
+      '<svg aria-hidden="true" focusable="false"><defs><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol></defs></svg>',
+    ],
+  ])("leaves alone an icon sprite of %s beside the page", (_of, sprite) => {
     const html = preview().replace("<main", `${sprite}\n<main`)
     expect(html).toContain(sprite)
     expect(issuesOf(html)).toEqual([])
+  })
+
+  it.each([
+    ["text", '<svg viewBox="0 0 200 40"><text x="0" y="20">배너</text></svg>'],
+    [
+      "a shape beside its symbols",
+      '<svg viewBox="0 0 24 24"><symbol id="i-check"><path d="M4 12l5 5L20 6"/></symbol><rect width="24" height="24"/></svg>',
+    ],
+  ])("stops an <svg> beside the page that draws %s", (_what, drawn) => {
+    const issue = finding(
+      preview({ afterMain: `\n${drawn}` }),
+      "standard-outside-page"
+    )
+    expect(issue.fix).toContain("<svg")
+    expect(issue.fix).toContain("<symbol>")
+  })
+
+  it("stops a second disclaimer strip beside the page", () => {
+    expect(
+      standardRules(
+        preview({
+          afterMain: '\n<div class="catalog-disclaimer">아무 글</div>',
+        })
+      )
+    ).toEqual(["standard-outside-page"])
   })
 })
 

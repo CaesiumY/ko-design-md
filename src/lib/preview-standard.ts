@@ -33,6 +33,12 @@ import type { TitledZone } from "./preview-zones"
 //   in one is counted as a script of the preview's own, since it runs once
 //   the template's content is put in the page. A frame link in one is not
 //   counted: until then it loads nothing.
+// - A `<template>` inside a `<template>`. The frame-link check ends a template
+//   at the first `</template>` it meets, so a frame link written after the
+//   inner one closes, still inside the outer one, is counted.
+// - What stands beside the page and is not rendered: a `<template>`, a
+//   `<script>`, a `<style>`. The check of what stands outside the page passes
+//   them by; a script of the preview's own is stopped by its own check.
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
@@ -216,6 +222,23 @@ function shownText(el: El): string {
     .trim()
 }
 
+/** What SVG keeps for a `<use>` to call and draws nowhere by itself. */
+const SVG_KEPT = new Set(["defs", "symbol"])
+
+/**
+ * Whether an `<svg>` is an icon sprite: it holds definitions and symbols and
+ * nothing else, so it draws nothing where it stands. Read from the markup
+ * alone. A size of zero or a `hidden` is not asked for, and an `<svg>` that
+ * draws and that the entry's CSS hides is not taken for one.
+ */
+function isIconSprite(el: El): boolean {
+  return (
+    el.tag === "svg" &&
+    isBlankText(el.text) &&
+    el.children.every((child) => SVG_KEPT.has(child.tag))
+  )
+}
+
 /** Whether a browser draws anything for this element: an element or text. */
 function rendersSomething(el: El): boolean {
   if (!isBlankText(el.text)) return true
@@ -273,9 +296,12 @@ function withoutHtmlComments(html: string): string {
   return html.replace(/<!--(?:>|->|[\s\S]*?-->)/g, " ")
 }
 
-/** A text with every `<template>` and what it holds blanked. */
+/**
+ * A text with every `<template>` and what it holds blanked. The name must end
+ * where it is written: `<template-card>` is an element of the page's own.
+ */
 function withoutTemplates(text: string): string {
-  return text.replace(/<template\b[\s\S]*?<\/template\s*>/gi, " ")
+  return text.replace(/<template(?=[\s/>])[\s\S]*?<\/template\s*>/gi, " ")
 }
 
 /** Every start tag of one element name in a text. */
@@ -476,19 +502,20 @@ export function previewStandardProblems(
     )
   } else {
     checkPage(pages[0])
-    // Beside the page: the disclaimer strip and an icon sprite, which draws
-    // nothing where it stands.
+    // Beside the page: one disclaimer strip, icon sprites, and the elements a
+    // browser does not render (the shared script's tag is one).
+    const strip = roots.find((el) => el.classes.includes(DISCLAIMER_CLASS))
     for (const el of roots) {
       if (
         el === pages[0] ||
-        el.classes.includes(DISCLAIMER_CLASS) ||
-        el.tag === "svg" ||
+        el === strip ||
+        isIconSprite(el) ||
         UNRENDERED.has(el.tag)
       )
         continue
       add(
         "standard-outside-page",
-        `<body> holds ${describe(el)} beside the page. Everything a preview shows is inside <main class="${PAGE_CLASS}">: move this element into a cell of the zone its use belongs to. Only the ${DISCLAIMER_CLASS} strip and an <svg> icon sprite stand outside.`
+        `<body> holds ${describe(el)} beside the page. Everything a preview shows is inside <main class="${PAGE_CLASS}">: move this element into a cell of the zone its use belongs to. Only one ${DISCLAIMER_CLASS} strip and <svg> icon sprites stand outside, and a sprite holds <defs> and <symbol> only.`
       )
     }
   }
