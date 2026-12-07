@@ -2,7 +2,7 @@
 name: KB국민은행
 slug: kbstar
 category: finance
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 created_at: "2026-11-25"
 lang: ko
 logo: https://getdesign.kr/logos/kbstar.png
@@ -20,7 +20,7 @@ colors:
   web-quick-bar: oklch(0.865 0.177 90)   # #FFCC00, 관측(미발행), 빠른조회 머리 띠 바탕과 인트로 공지 링크 글자 1개, 발행 KB Yellow Negative 와 같은 값이지만 별도 관측 값
   web-btn-com-c1: oklch(0.889 0.183 96)   # #FFD800, 관측(미발행), .btn-com.c1 바탕, CSS 규칙만, 렌더 표본 없음
   web-btn-action-c1: oklch(0.871 0.176 92)   # #FFCF0F, 관측(미발행), .btn-action.c1 바탕, CSS 규칙만, 렌더 표본 없음
-  web-pagination-on: oklch(0.857 0.175 91)   # #FBCA00, 관측(미발행), 페이지네이션 현재 쪽, CSS 규칙만, 렌더 표본 없음
+  web-pagination-on: oklch(0.857 0.175 91)   # #FBCA00, 관측(미발행), 페이지 넘김 현재 쪽 바탕, 지점안내 검색 결과 목록 아래
   web-submenu-line: oklch(0.891 0.183 96)   # #FFD900, 관측(미발행), 2단 메뉴 hover 와 현재 칸 아래 선, CSS 규칙만, 렌더 표본 없음
   web-navbar-btn-hover: oklch(0.835 0.172 83)   # #FFBC00, 관측(미발행), .navbar-nav .btn hover 바탕, 데스크톱 CSS 46개 파일에서 이 한 곳, 렌더 표본 없음
   web-white: oklch(1.000 0.000 0)   # #FFFFFF, 관측(미발행), 안쪽 래퍼의 흰 면(CSS 646회), 버튼 베이스와 입력창 바탕, .btn-com.c2 와 상품 꼬리표 채움형의 흰 글자, 상품 검색 입력 테두리
@@ -216,6 +216,9 @@ components:
     backgroundColor: "{colors.web-quick-bar}"
     textColor: "{colors.web-gray-222}"
     typography: "{typography.web-h1-quick}"
+  web-paging:
+    textColor: "{colors.web-gray-5a}"
+    height: 27px
   mweb-btn01:
     backgroundColor: "{colors.mweb-btn01}"
     textColor: "{colors.mweb-black}"
@@ -293,7 +296,8 @@ KB 는 색을 hex 로 발행하지 않았다. 그룹 CI 의 색상 체계 그림
 | 데스크톱 웹 | {colors.web-wrap-menu-on} | .wrap-menu 현재 칸과 hover 칸 [src:19] | 관측(미발행) |
 | 데스크톱 웹 | {colors.web-headline} | div.headline 헤드라인 박스 [src:21] | 관측(미발행) |
 | 데스크톱 웹 | {colors.web-quick-bar} | 빠른조회 머리 띠, 인트로 공지 링크 1개 [src:17][src:20] | 관측(미발행) |
-| 데스크톱 CSS 규칙만 | {colors.web-btn-com-c1}, {colors.web-btn-action-c1}, {colors.web-pagination-on}, {colors.web-submenu-line} | .btn-com.c1, .btn-action.c1, 페이지네이션 현재 쪽, 2단 메뉴 아래 선(렌더 표본 없음) [src:18][src:19][src:34][src:36] | 관측(미발행) |
+| 데스크톱 웹 | {colors.web-pagination-on} | 지점안내 검색 결과의 페이지 넘김 현재 쪽 [src:22][src:36] | 관측(미발행) |
+| 데스크톱 CSS 규칙만 | {colors.web-btn-com-c1}, {colors.web-btn-action-c1}, {colors.web-submenu-line} | .btn-com.c1, .btn-action.c1, 2단 메뉴 아래 선(렌더 표본 없음) [src:18][src:19][src:34] | 관측(미발행) |
 | 데스크톱 CSS 규칙만 | `oklch(0.844 0.172 88)` | .notiArea, .serError 보더 [src:35] | 관측(미발행) |
 | 모바일 웹 | {colors.mweb-btn01} | .btn01, .btnLogin, .tab_type01 선택 칸, 포커스 입력 [src:26] | 관측(미발행) |
 | 앱 | {colors.app-transfer-button} | 계좌 카드 이체 버튼 채움 [src:37] | 스크린샷 판독(≈) |
@@ -417,11 +421,12 @@ shadow: {elevation.web-main-con1}
 
 ### web-top-notice
 
-인트로 맨 위 공지 띠다. 바탕 `{colors.web-top-notice}` 에 밑줄 친 14px 링크를 `{colors.web-quick-bar}` 로 칠하고, "1일동안 열지않기" 체크와 "닫기" 를 둔다 [src:23]. 링크 색은 빠른조회 머리 띠와 같은 `oklch(0.865 0.177 90)` 이라 그 관측 토큰을 가리킨다 [src:20][src:23].
+인트로 맨 위 공지 띠다. 바탕 `{colors.web-top-notice}` 에 밑줄 친 14px 링크를 `{colors.web-quick-bar}` 로 칠하고, "1일동안 열지않기" 체크와 "닫기" 를 둔다 [src:23]. 링크 색은 빠른조회 머리 띠와 같은 `oklch(0.865 0.177 90)` 이라 그 관측 토큰을 가리킨다 [src:20][src:23]. 띠 안쪽은 여백 `28px 0 32px` 에 최소 높이 105px 이다 [src:23]. 2026-11-28 의 화면에서 띠 높이는 167px 였는데, 여백에 제목 그림 칸 105px 와 그 위 바깥 여백 2px 를 더한 값이다 [src:17][src:23].
 
 ```text
 background: {colors.web-top-notice}
 link: {colors.web-quick-bar}, 14px, underline
+padding: 28px 0 32px, min-height: 105px
 ```
 
 ### web-form-search
@@ -468,12 +473,13 @@ border-bottom: oklch(0.825 0.171 80)
 
 ### web-btn-com-c2
 
-회갈색 채움 변형으로 지점 조회와 상품 결과보기에 쓰인다. 바탕과 테두리 1px `{colors.web-btn-com-c2}`, 글자 `{colors.web-white}` 14px / 35px / 700, 높이 35px, 반경 0 이다 [src:22]. 상품 결과보기 단추는 140x90px 로 커진다 [src:18].
+회갈색 채움 변형으로 지점 조회와 상품 결과보기에 쓰인다. 바탕과 테두리 1px `{colors.web-btn-com-c2}`, 글자 `{colors.web-white}` 14px / 35px / 700, 높이 35px, 반경 0 이다 [src:22]. 상품 결과보기 단추는 140x90px 로 커지고 글자 크기가 16px 이며, 줄 높이 35px 와 굵기 700 은 같다 [src:18][src:33].
 
 ```text
 background: {colors.web-btn-com-c2}, border: 1px {colors.web-btn-com-c2}
 text: {colors.web-white}, 14px / 35px / 700
 height: 35px, padding: 0 14px, radius: 0px
+result button: 140px x 90px, 16px / 35px / 700
 ```
 
 ### web-btn-action
@@ -506,21 +512,23 @@ height: 27px, padding: 1px 9px 0, radius: 0px
 
 ### web-input
 
-데스크톱 입력창이다. 바탕 `{colors.web-white}`, 테두리 1px `{colors.web-input-line}`, 글자 `{colors.web-gray-222}` 12px / 19.8px, 반경 0 이고 읽기 전용은 `{colors.web-area2}` 바탕이다. focus 값은 관측 기록에 따로 없다 [src:18]. 높이는 CSS 가 래퍼 안에서 35px 로 정하고 [src:34], 금융상품 화면의 입력 3개는 40px 로 그려진다 [src:18]. 빠른조회의 입력은 높이 27px 로 더 작다 [src:20].
+데스크톱 입력창이다. 바탕 `{colors.web-white}`, 테두리 1px `{colors.web-input-line}`, 글자 `{colors.web-gray-222}` 12px / 19.8px, 반경 0 이고 읽기 전용은 `{colors.web-area2}` 바탕이다. focus 값은 관측 기록에 따로 없다 [src:18]. 높이는 CSS 가 래퍼 안에서 35px 로 정하고 [src:34], 금융상품 화면의 입력 3개는 40px 로 그려진다 [src:18]. 빠른조회의 입력은 높이 27px 로 더 작고 [src:20], 안쪽 여백은 `1px 5px` 다 [src:20][src:25]. 빠른조회에서 잰 입력 4개와 선택 상자 6개의 테두리는 위와 왼쪽이 1px `oklch(0.767 0.000 0)`, 오른쪽과 아래가 1px `oklch(0.931 0.000 0)` 이다 [src:20][src:25].
 
 ```text
 background: {colors.web-white}, readonly {colors.web-area2}
 text: {colors.web-gray-222}, 12px / 19.8px
 border: 1px {colors.web-input-line}, radius: 0px
 height: 35px, padding: 8px 9px 7px
+quick-lookup input: height 27px, padding 1px 5px
+quick-lookup input and select border: top/left 1px oklch(0.767 0.000 0), right/bottom 1px oklch(0.931 0.000 0)
 ```
 
 ### web-nav-aside
 
-오른쪽에 떠 있는 세로 퀵메뉴다. 바깥 상자(`#uiNavAside`) 반경 4px, 칸 바탕 `{colors.web-nav-aside-cell}`, 첫 칸 `{colors.web-nav-aside-head}`(위 모서리 3px), 링크 `{colors.web-nav-aside-link}` 이고 항목은 장바구니, 최근본상품, MY MENU, 고객센터, 지점찾기, 글자 크기, TOP 이다 [src:19].
+오른쪽에 떠 있는 세로 퀵메뉴다. 바깥 상자(`#uiNavAside`) 반경 4px 에 테두리 1px `oklch(0.874 0.006 75)`, 칸 바탕 `{colors.web-nav-aside-cell}`, 첫 칸 `{colors.web-nav-aside-head}`(위 모서리 3px), 링크 `{colors.web-nav-aside-link}` 이고 항목은 장바구니, 최근본상품, MY MENU, 고객센터, 지점찾기, 글자 크기, TOP 이다 [src:18][src:19].
 
 ```text
-radius: 4px
+radius: 4px, border: 1px oklch(0.874 0.006 75)
 cell: {colors.web-nav-aside-cell}
 head: {colors.web-nav-aside-head}, radius 3px 3px 0 0
 link: {colors.web-nav-aside-link}
@@ -572,6 +580,17 @@ logo: 96px x 16px
 th: oklch(0.973 0.001 106), font-weight normal
 border: {colors.web-ttype01-line}
 tfoot: {colors.web-area2}
+```
+
+### web-paging
+
+목록 아래의 페이지 넘김이다. 지점안내 화면의 지점검색은 기본 상태에서 결과가 1건이라 쪽 번호가 없고, 검색 결과가 여러 쪽일 때 목록 아래에 그려진다 [src:22]. 쪽 번호 칸은 27x27px(최소 폭 27px)에 줄 높이 25px, 여백 `0 5px` 이고 테두리와 바탕이 없으며, 글자는 14px / 400 `{colors.web-gray-5a}` 이고 칸은 간격 없이 붙어 있다 [src:22][src:36]. 현재 쪽은 바탕만 `{colors.web-pagination-on}` 이고 글자는 다른 칸과 같다 [src:22][src:36]. 쪽을 옮기는 단추는 27x27px 에 테두리 1px `oklch(0.904 0.000 0)`, 반경 0 이다. 화면에서 본 것은 첫 쪽에서의 다음과 마지막 단추이고 [src:22], 처음과 이전 단추는 같은 클래스에 규칙이 걸려 있다는 것까지만 확인했다 [src:36].
+
+```text
+cell: 27px x 27px, min-width 27px, line-height 25px, padding 0 5px, no border, no background, gap 0
+text: {colors.web-gray-5a}, 14px / 400
+current: background {colors.web-pagination-on}
+move button: 27px x 27px, border 1px oklch(0.904 0.000 0), radius 0px
 ```
 
 ### mweb-btn01

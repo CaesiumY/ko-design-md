@@ -97,8 +97,10 @@
       --kb-web-btn-action-line: oklch(0.811 0.000 0);
       --kb-web-btn-action-line-bottom: oklch(0.660 0.000 0);
       --kb-web-ttype01-th: oklch(0.973 0.001 106);
-      /* 문서는 퀵메뉴 상자의 반경만 적고 테두리 색 값이 없다. 이름표의 (가정) 자리 */
       --kb-web-nav-aside-box-line: oklch(0.874 0.006 75);
+      --kb-web-quick-input-line-top-left: oklch(0.767 0.000 0);
+      --kb-web-quick-input-line-right-bottom: oklch(0.931 0.000 0);
+      --kb-web-paging-btn-line: oklch(0.904 0.000 0);
 
       /* 모바일 웹 관측(미발행) */
       --kb-mweb-btn01: oklch(0.901 0.186 98);
@@ -483,7 +485,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px 16px;
-      padding: 10px 16px;
+      box-sizing: content-box;
+      min-height: 105px;
+      align-content: center;
+      padding: 28px 16px 32px;
       background: var(--kb-web-top-notice);
       color: var(--kb-web-white);
       font-size: 12px;
@@ -591,7 +596,6 @@
       overflow-wrap: anywhere;
     }
     .w-qrow .td { padding: 5px 5px 4px 15px; display: flex; align-items: center; min-width: 0; }
-    .w-qrow .w-input { height: 27px; padding: 3px 9px; }
     .w-btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
 
     .w-input {
@@ -611,6 +615,12 @@
       text-overflow: ellipsis;
     }
     .w-input.is-readonly { background: var(--kb-web-area2); }
+    .w-qrow .w-input {
+      height: 27px;
+      padding: 1px 5px;
+      border-color: var(--kb-web-quick-input-line-top-left) var(--kb-web-quick-input-line-right-bottom)
+        var(--kb-web-quick-input-line-right-bottom) var(--kb-web-quick-input-line-top-left);
+    }
 
     /* 버튼 */
     .w-btn-com, .w-btn-action, .w-btn-sub1 {
@@ -689,7 +699,7 @@
       line-height: 26.4px;
     }
     .w-holder span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .w-btn-com.is-result { width: 140px; height: 90px; min-width: 0; max-width: 100%; }
+    .w-btn-com.is-result { width: 140px; height: 90px; min-width: 0; max-width: 100%; font-size: 16px; }
     .w-snb { display: flex; flex-wrap: wrap; background: var(--kb-web-snb); }
     .w-snb span { padding: 0 18px; line-height: 40px; font-size: 14px; color: var(--kb-web-white); }
     .w-snb .is-on { background: var(--kb-web-snb-on); }
@@ -723,18 +733,21 @@
     .w-table th { background: var(--kb-web-ttype01-th); font-weight: 400; color: var(--kb-web-brown-4e); }
     .w-table td { background: var(--kb-web-white); }
     .w-table tfoot td { background: var(--kb-web-area2); }
-    .w-pager { display: flex; flex-wrap: wrap; gap: 4px; }
+    .w-pager { display: flex; flex-wrap: wrap; gap: 0; }
     .w-pager span {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-width: 27px;
       height: 27px;
-      border: 1px solid var(--kb-web-card-line);
+      padding: 0 5px;
       color: var(--kb-web-gray-5a);
-      font-size: 12px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 25px;
     }
-    .w-pager .is-on { background: var(--kb-web-pagination-on); border-color: var(--kb-web-pagination-on); color: var(--kb-web-gray-222); font-weight: 700; }
+    .w-pager .is-on { background: var(--kb-web-pagination-on); }
+    .w-pager .is-move { width: 27px; padding: 0; border: 1px solid var(--kb-web-paging-btn-line); border-radius: 0; }
     .w-float {
       padding: 12px 14px;
       border: 1px solid var(--kb-web-card-line);
@@ -1121,7 +1134,7 @@
 
     <div class="mock">
       <p class="catalog-dummy">더미 데이터: 상품 카드의 상품명과 금리, 예금과 대출 꼬리표, 이달의 추천 표시, 2단 메뉴 항목은 레이아웃 시연용이며 KB국민은행의 실제 상품, 금리, 추천 순위가 아닙니다.</p>
-      <p class="cell-k">개인뱅킹 첫 화면 <span class="assume">'개인' 글자 크기 (가정), 퀵메뉴 칸 구분 (가정), 유틸 현재 칸 글자색 (가정), 머리 아래 선 (가정), 2단 메뉴 띠 아래 1px 선 (가정), 오른쪽 퀵메뉴 첫 칸과 둥근 단추 아이콘 색 (가정), 오른쪽 퀵메뉴 상자 테두리 색 (가정), 좁은 폭의 1단 메뉴 띠 칸 수 (가정), 좁은 폭의 오른쪽 퀵메뉴 위치와 방향 (가정)</span> <span class="hint">메뉴 칸에 마우스를 올려 보세요</span></p>
+      <p class="cell-k">개인뱅킹 첫 화면 <span class="assume">'개인' 글자 크기 (가정), 퀵메뉴 칸 구분 (가정), 유틸 현재 칸 글자색 (가정), 머리 아래 선 (가정), 2단 메뉴 띠 아래 1px 선 (가정), 오른쪽 퀵메뉴 첫 칸과 둥근 단추 아이콘 색 (가정), 좁은 폭의 1단 메뉴 띠 칸 수 (가정), 좁은 폭의 오른쪽 퀵메뉴 위치와 방향 (가정)</span> <span class="hint">메뉴 칸에 마우스를 올려 보세요</span></p>
       <div class="w-screen">
         <div class="w-head">
           <div class="w-head-top">
@@ -1172,7 +1185,7 @@
 
     <div class="mock">
       <p class="catalog-dummy">더미 데이터: 공지 제목, 새소식 목록과 날짜는 레이아웃 시연용이며 KB국민은행의 실제 공지가 아닙니다.</p>
-      <p class="cell-k">인트로 화면, web-top-notice, web-main-con1 <span class="assume">공지 띠 높이 (가정), 빠른 서비스 문구 (가정), 체크와 닫기 글자색 (가정), 좁은 폭의 빠른메뉴 띠 배치와 높이 (가정)</span></p>
+      <p class="cell-k">인트로 화면, web-top-notice, web-main-con1 <span class="assume">공지 띠 좌우 여백 (가정), 빠른 서비스 문구 (가정), 체크와 닫기 글자색 (가정), 좁은 폭의 빠른메뉴 띠 배치와 높이 (가정)</span></p>
       <div class="w-screen">
         <div class="w-top-notice">
           <span class="w-notice-link">[공지] 더미 시스템 점검 안내</span>
@@ -1196,7 +1209,7 @@
 
     <div class="mock">
       <p class="catalog-dummy">더미 데이터: 계좌번호와 조회기간은 레이아웃 시연용 값입니다.</p>
-      <p class="cell-k">빠른조회, web-quick-bar <span class="assume">입력 테두리 (가정), 좁은 폭의 표 제목 칸 폭 (가정)</span></p>
+      <p class="cell-k">빠른조회, web-quick-bar <span class="assume">좁은 폭의 표 제목 칸 폭 (가정)</span></p>
       <div class="w-screen w-quick-screen">
         <div class="w-quick-bar"><span class="w-h1-quick">빠른조회</span><span class="w-logo-ph">로고 자리</span></div>
         <div class="w-quick-body">
@@ -1313,7 +1326,7 @@
         </div>
       </div>
       <div class="spec spec-wide">
-        <p class="cell-k">web-ttype01, 페이지네이션 <span class="assume">표 글자색, 쪽 번호 테두리와 글자색, 현재 쪽 글자색 (가정)</span></p>
+        <p class="cell-k">web-ttype01, web-paging <span class="assume">표 글자색 (가정), 쪽 이동 단추 화살표 (가정)</span></p>
         <table class="w-table">
           <caption class="catalog-dummy">더미 데이터: 표의 상품명, 기간, 이율은 레이아웃 시연용이며 KB국민은행의 실제 상품 조건이 아닙니다.</caption>
           <thead><tr><th scope="col">상품</th><th scope="col">기간</th><th scope="col">이율</th></tr></thead>
@@ -1324,7 +1337,7 @@
           <tfoot><tr><td>합계</td><td>2건</td><td>-</td></tr></tfoot>
         </table>
         <div class="w-stage" style="margin-top:10px">
-          <div class="w-pager"><span>1</span><span class="is-on">2</span><span>3</span><span>4</span></div>
+          <div class="w-pager"><span class="is-on">1</span><span>2</span><span>3</span><span>4</span><span class="is-move" role="img" aria-label="다음 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg></span><span class="is-move" role="img" aria-label="마지막 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 2l4 4-4 4M9.5 2v8"/></svg></span></div>
         </div>
       </div>
     </div>
