@@ -551,7 +551,7 @@ This file is outside the skill's write scope too: the operator makes the edit by
 
 ### The rest of the per-slug rows
 
-Seven more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
+Eight more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
 and none is reachable from this stage: each fails in CI on
 someone who never saw it. `.claude/rules/catalog.md` carries the full list; the ones not already
 covered above are:
@@ -574,6 +574,18 @@ covered above are:
   admits (among the spec's eight properties, a quoted reference or one `px`/`em`/`rem` dimension —
   `stitch-format.md`, "Component tokens in the frontmatter `components:` map").
   Exact count of its components.
+- **`DARK_OVERRIDE_RULES`** (`src/lib/dark-sheet-backlog.ts`) — only when the preview's dark writes
+  something outside tokens that light does not: a rule that sets a property other than a custom
+  property to a value light does not give it (a logo inverted with `filter`), or a dark-only
+  `@keyframes` or `@font-face` block. A dark written in token redefinitions alone has no line. The
+  count is exact in both directions, and the failure of `pnpm test`
+  (`src/lib/preview-dark-copy-corpus.test.ts`) prints the line to add, so do not count by hand.
+  Before recording it, check that the rules are not light rules written again: the preview gate
+  blocks a dark rule that restates light, but a copy it cannot pair with its light rule arrives as
+  this number instead. It is a copy all the same and is not recorded; the failure message says how
+  to rewrite it. Where a token can carry the change, redefine the token under `[data-theme="dark"]`
+  instead; the pull request says what each recorded rule is for. What is counted is defined at
+  `darkSheetReport` (`src/lib/preview-validator.ts`).
 - **`CASES`** (`src/lib/role-reference-rows.test.ts`) — when roles from the body's `## Colors` role
   table are also carried as frontmatter reference rows, which is always so when the brand publishes
   a role layer with a role the upstream points at a single palette token or at another role. Not a row but a comparison function written for
