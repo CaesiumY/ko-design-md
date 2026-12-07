@@ -36,9 +36,11 @@ import type { TitledZone } from "./preview-zones"
 // - A `<template>` inside a `<template>`. The frame-link check ends a template
 //   at the first `</template>` it meets, so a frame link written after the
 //   inner one closes, still inside the outer one, is counted.
-// - What stands beside the page and is not rendered: a `<template>`, a
-//   `<script>`, a `<style>`. The check of what stands outside the page passes
-//   them by; a script of the preview's own is stopped by its own check.
+// - What stands beside the page and is not rendered: a `<template>` that is no
+//   dark variant, a `<script>`, a `<style>`. The check of what stands outside
+//   the page passes them by; a script of the preview's own is stopped by its
+//   own check. A dark variant (`<template data-theme-variant>`) is stopped
+//   there, whatever it holds: the shared script renders it in the dark theme.
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
@@ -222,6 +224,12 @@ function shownText(el: El): string {
     .trim()
 }
 
+/**
+ * Marks a `<template>` as the dark side of what stands in front of it. The
+ * shared script (`public/preview/_runtime/iframe.js`) reads it.
+ */
+const VARIANT_ATTR = "data-theme-variant"
+
 /** What SVG keeps for a `<use>` to call and draws nowhere by itself. */
 const SVG_KEPT = new Set(["defs", "symbol"])
 
@@ -304,9 +312,12 @@ function withoutTemplates(text: string): string {
   return text.replace(/<template(?=[\s/>])[\s\S]*?<\/template\s*>/gi, " ")
 }
 
-/** Every start tag of one element name in a text. */
+/**
+ * Every start tag of one element name in a text. The name ends where it is
+ * written here too: `<link-card>` is no `<link>`.
+ */
 function startTags(text: string, tag: string): Array<string> {
-  return [...text.matchAll(new RegExp(`<${tag}\\b[^>]*>`, "gi"))].map(
+  return [...text.matchAll(new RegExp(`<${tag}(?=[\\s/>])[^>]*>`, "gi"))].map(
     (m) => m[0]
   )
 }
@@ -503,9 +514,18 @@ export function previewStandardProblems(
   } else {
     checkPage(pages[0])
     // Beside the page: one disclaimer strip, icon sprites, and the elements a
-    // browser does not render (the shared script's tag is one).
+    // browser does not render (the shared script's tag is one). A dark
+    // variant is rendered: the shared script puts what it holds on screen
+    // where the template stands.
     const strip = roots.find((el) => el.classes.includes(DISCLAIMER_CLASS))
     for (const el of roots) {
+      if (el.tag === "template" && el.attrs.has(VARIANT_ATTR)) {
+        add(
+          "standard-outside-page",
+          `<body> holds ${describe(el)} beside the page. In the dark theme the shared script puts what a <template ${VARIANT_ATTR}> holds on screen where the template stands, which here is outside <main class="${PAGE_CLASS}">. Move the template into the cell whose dark side it is.`
+        )
+        continue
+      }
       if (
         el === pages[0] ||
         el === strip ||

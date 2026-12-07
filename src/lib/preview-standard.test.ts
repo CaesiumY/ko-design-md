@@ -497,6 +497,33 @@ describe("the preview standard — the frame", () => {
     expect(standardRules(html)).toEqual([])
   })
 
+  // An element of the entry's own whose name only begins with `link` or
+  // `script` is neither. It can stand in <body> alone, as above.
+  const buttonsHolding = (inStage: string): string =>
+    [
+      HERO,
+      SCREENS,
+      zone("buttons", "버튼", cell("button-primary", inStage)),
+    ].join("\n")
+
+  it("does not count an element whose name only begins with link as the frame's link", () => {
+    const card =
+      '<link-card rel="stylesheet" href="/preview/_runtime/frame.css"><b>확인</b></link-card>'
+    const html = preview({
+      head: HEAD.replace(`${FRAME_LINK}\n`, ""),
+      main: buttonsHolding(card),
+    })
+    expect(html).toContain(card)
+    expect(standardRules(html)).toEqual(["standard-frame-link"])
+  })
+
+  it("does not take an element whose name only begins with script for a script", () => {
+    const demo = "<script-demo><b>확인</b></script-demo>"
+    const html = preview({ main: buttonsHolding(demo) })
+    expect(html).toContain(demo)
+    expect(standardRules(html)).toEqual([])
+  })
+
   it("does not take a script that is commented out for one of the preview's own", () => {
     expect(
       issuesOf(
@@ -516,8 +543,9 @@ describe("the preview standard — the frame", () => {
     [
       "in a <template>, where it runs once the content is put in the page",
       {
-        afterMain:
-          '\n<template data-theme-variant="dark"><script>document.title = "데모"</script></template>',
+        main: buttonsHolding(
+          '<b>확인</b><template data-theme-variant="dark"><script>document.title = "데모"</script></template>'
+        ),
       },
     ],
   ])("stops a script of the preview's own %s", (_where, parts) => {
@@ -628,6 +656,34 @@ describe("the preview standard — the frame", () => {
         })
       )
     ).toEqual(["standard-outside-page"])
+  })
+
+  it.each([
+    [
+      "adds to the page",
+      '<template data-theme-variant="dark" data-theme-op="insert"><section class="promo"><p>다크 전용</p></section></template>',
+    ],
+    [
+      "puts in place of the page",
+      '<template data-theme-variant="dark"><main class="pv-page"><p>다크 전용</p></main></template>',
+    ],
+  ])(
+    "stops a dark variant beside the page, which the shared script %s",
+    (_how, variant) => {
+      const issue = finding(
+        preview({ afterMain: `\n${variant}` }),
+        "standard-outside-page"
+      )
+      expect(issue.fix).toContain("data-theme-variant")
+    }
+  )
+
+  it("leaves alone a <template> beside the page that no script puts on screen", () => {
+    expect(
+      standardRules(
+        preview({ afterMain: "\n<template><p>보관</p></template>" })
+      )
+    ).toEqual([])
   })
 })
 
