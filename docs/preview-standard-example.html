@@ -42,6 +42,7 @@
   }
 
   /* The entry's own elements. No rule here names a .pv- class. */
+  /* --pv-gutter is the frame's side margin: the hero reads it to line up. */
   .hero {
     display: flex;
     align-items: center;
@@ -80,6 +81,7 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
+  /* Hover, press and focus: only the responses the entry's DESIGN.md defines. */
   .btn:hover {
     border-color: var(--ink-muted);
   }
@@ -280,6 +282,8 @@
     </div>
   </section>
 
+  <!-- Only when the preview has an attribution to carry, with the entry's own
+       wording and source. A preview with none has no footer at all. -->
   <footer class="pv-foot">
     <p class="catalog-attribution">문구는 데모의 공개 문서에서 옮겼다.</p>
   </footer>

@@ -27,8 +27,12 @@ import type { TitledZone } from "./preview-zones"
 // - Markup inside `<template>`. The dark half of a cell (a label, a logo) is
 //   written there, and the shared walk does not open it. So no check that
 //   walks the body sees in there: not the zones and cells, not a frame class
-//   or a `style` on a frame element, not a toggle group. Only the class and
-//   id names written in there are collected, for the unused-rule check.
+//   or a `style` on a frame element, not a toggle group. Two checks read the
+//   document's text and so do look in there: the class and id names written
+//   in a template are collected for the unused-rule check, and a `<script>`
+//   in one is counted as a script of the preview's own, since it runs once
+//   the template's content is put in the page. A frame link in one is not
+//   counted: until then it loads nothing.
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
@@ -264,7 +268,14 @@ const FRAME_LINK = `<link rel="stylesheet" href="${FRAME_CSS_HREF}">`
  * loads nothing and a class written in one is on no element.
  */
 function withoutHtmlComments(html: string): string {
-  return html.replace(/<!--[\s\S]*?-->/g, " ")
+  // `<!-->` and `<!--->` are whole comments too: HTML closes a comment that
+  // opens with `>` or `->` there and then, and what follows is markup.
+  return html.replace(/<!--(?:>|->|[\s\S]*?-->)/g, " ")
+}
+
+/** A text with every `<template>` and what it holds blanked. */
+function withoutTemplates(text: string): string {
+  return text.replace(/<template\b[\s\S]*?<\/template\s*>/gi, " ")
 }
 
 /** Every start tag of one element name in a text. */
@@ -427,7 +438,7 @@ export function previewStandardProblems(
 
   const live = withoutHtmlComments(html)
 
-  const frameLinks = startTags(live, "link").filter(
+  const frameLinks = startTags(withoutTemplates(live), "link").filter(
     (tag) => isStylesheetLink(tag) && attrOf(tag, "href") === FRAME_CSS_HREF
   )
   if (frameLinks.length !== 1)
@@ -781,8 +792,10 @@ const NAMED_COLORS = new Set(
 /**
  * CSS's system colours (CSS Color 4). Each is a colour the browser picks, and
  * picks differently by colour scheme: in the frame's sheet it would be a dark
- * rule and a colour at once. The deprecated ones (`Window`, `Menu`) are left
- * out: `menu` is also a system font.
+ * rule and a colour at once. The deprecated ones (`WindowText`,
+ * `ButtonHighlight`) are left out and pass: several are everyday words in
+ * other values (`background` in a transition, `menu` as a system font), and
+ * a list that stops those would stop the frame's own layout.
  */
 const SYSTEM_COLORS = new Set(
   (

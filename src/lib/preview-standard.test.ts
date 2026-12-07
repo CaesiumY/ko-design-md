@@ -449,6 +449,10 @@ describe("the preview standard — the frame", () => {
       '<link rel="preload" as="style" href="/preview/_runtime/frame.css">',
     ],
     [
+      "inside a <template>, where it loads nothing",
+      `<template data-theme-variant="dark">${FRAME_LINK}</template>`,
+    ],
+    [
       "an alternate stylesheet, off until picked",
       '<link rel="alternate stylesheet" title="틀" href="/preview/_runtime/frame.css">',
     ],
@@ -466,6 +470,10 @@ describe("the preview standard — the frame", () => {
     [
       "with its attributes the other way round",
       "<link href='/preview/_runtime/frame.css' rel='stylesheet'>",
+    ],
+    [
+      "between an empty comment and a full one",
+      `<!-->${FRAME_LINK}<!-- the frame -->`,
     ],
   ])("counts the frame's link written %s", (_how, link) => {
     expect(
@@ -489,6 +497,13 @@ describe("the preview standard — the frame", () => {
       { head: `${HEAD}\n<script>document.title = "데모"</script>` },
     ],
     ["in <body>", { afterMain: '\n<script>document.title = "데모"</script>' }],
+    [
+      "in a <template>, where it runs once the content is put in the page",
+      {
+        afterMain:
+          '\n<template data-theme-variant="dark"><script>document.title = "데모"</script></template>',
+      },
+    ],
   ])("stops a script of the preview's own %s", (_where, parts) => {
     const issue = finding(preview(parts), "standard-own-script")
     expect(issue.fix).toContain("/preview/_runtime/iframe.js")
