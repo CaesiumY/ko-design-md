@@ -274,12 +274,14 @@ function startTags(text: string, tag: string): Array<string> {
   )
 }
 
-/** Whether a `<link>` start tag loads a stylesheet (`rel` holds the token). */
+/**
+ * Whether a `<link>` start tag applies a stylesheet: `rel` holds the token
+ * `stylesheet` and not `alternate`, which names a sheet the browser leaves
+ * off until the reader picks it.
+ */
 function isStylesheetLink(startTag: string): boolean {
-  return (attrOf(startTag, "rel") ?? "")
-    .toLowerCase()
-    .split(/\s+/)
-    .includes("stylesheet")
+  const rel = (attrOf(startTag, "rel") ?? "").toLowerCase().split(/\s+/)
+  return rel.includes("stylesheet") && !rel.includes("alternate")
 }
 
 /** An attribute's value in a start tag, or null when the tag has none. */
@@ -796,6 +798,9 @@ const COLOR_FUNCTION =
 const HEX_COLOR = /#[0-9a-f]{3,8}(?![\w-])/gi
 const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
 
+const isColourWord = (word: string): boolean =>
+  NAMED_COLORS.has(word.toLowerCase()) || SYSTEM_COLORS.has(word.toLowerCase())
+
 /**
  * What the frame's stylesheet carries that it must not, each as a message
  * that says how to fix it. An empty list is a sheet with no colour value and
@@ -812,10 +817,12 @@ const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
  * and its system colours (`Canvas`), in a declaration's value. Read past:
  * `currentColor` and `transparent`, which name no colour of their own, a
  * deprecated system colour, and anything in a comment.
+ *
+ * A word is read as a colour wherever it stands in a value, whatever the
+ * property: a grid area or an animation the sheet names `canvas` or `tan` is
+ * stopped as one. This is one file and its names are ours, so the name gives
+ * way; telling the two apart would mean knowing every property's grammar.
  */
-const isColourWord = (word: string): boolean =>
-  NAMED_COLORS.has(word.toLowerCase()) || SYSTEM_COLORS.has(word.toLowerCase())
-
 export function frameSheetProblems(css: string): Array<string> {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, " ")
   const problems: Array<string> = []

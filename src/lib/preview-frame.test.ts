@@ -68,6 +68,17 @@ describe("the frame's stylesheet — what the check stops", () => {
     ).toEqual([])
   })
 
+  it("takes a name the sheet gives an area or an animation for a colour when it is spelled like one", () => {
+    // A limit, held so that it is not found by surprise: the check does not
+    // know which property takes a colour.
+    expect(
+      frameSheetProblems(sheet(".pv-cell { grid-area: canvas; }"))
+    ).toHaveLength(1)
+    expect(frameSheetProblems(sheet(".pv-cell { grid-area: stage; }"))).toEqual(
+      []
+    )
+  })
+
   it("does not read a comment", () => {
     expect(
       frameSheetProblems(

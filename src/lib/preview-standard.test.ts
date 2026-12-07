@@ -448,10 +448,29 @@ describe("the preview standard — the frame", () => {
       "a preload and no stylesheet",
       '<link rel="preload" as="style" href="/preview/_runtime/frame.css">',
     ],
+    [
+      "an alternate stylesheet, off until picked",
+      '<link rel="alternate stylesheet" title="틀" href="/preview/_runtime/frame.css">',
+    ],
   ])("does not count a link that is %s", (_what, link) => {
     expect(
       standardRules(preview({ head: HEAD.replace(FRAME_LINK, link) }))
     ).toEqual(["standard-frame-link"])
+  })
+
+  it.each([
+    [
+      "in capitals and without quotes",
+      "<LINK REL=stylesheet HREF=/preview/_runtime/frame.css>",
+    ],
+    [
+      "with its attributes the other way round",
+      "<link href='/preview/_runtime/frame.css' rel='stylesheet'>",
+    ],
+  ])("counts the frame's link written %s", (_how, link) => {
+    expect(
+      standardRules(preview({ head: HEAD.replace(FRAME_LINK, link) }))
+    ).toEqual([])
   })
 
   it("does not take a script that is commented out for one of the preview's own", () => {
