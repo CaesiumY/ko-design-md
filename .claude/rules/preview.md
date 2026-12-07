@@ -18,6 +18,7 @@ paths:
   - "src/lib/*contrast*"
   - "scripts/*contrast*"
   - "docs/preview-contrast-baseline.md"
+  - "docs/preview-standard-example.html"
   - ".claude/agents/preview-html-*.md"
   - ".claude/skills/design-md/**"
   - ".claude/cache/design-md/**"
@@ -103,8 +104,10 @@ paths:
 `src/lib/preview-standard.ts` 의 머리 주석과 각 검사의 주석이 정본이다.
 
 - **순서.** 면책 띠, 히어로, 구역들, 그리고 있을 때만 맨 끝의 출처 표기 줄이다. 구역의 식별자와 제목, 순서, 어느
-  것이 필수인지는 `src/lib/preview-zones.ts` 한 곳에만 적는다. 이 문서를 비롯한 안내는 그 목록을 옮겨 적지 않고 그
-  파일을 가리키며, 옮겨 적으면 `pnpm test` 가 막는다. 화면 재현을 담는 구역은 모든 프리뷰에 있고 히어로 바로
+  것이 필수인지는 코드와 안내가 `src/lib/preview-zones.ts` 한 곳에서 읽는다. 안내는 그 목록을 옮겨 적지 않고 그
+  파일을 가리킨다. 이 문서가 옮겨 적으면 `pnpm test` 가 막는다(무엇을 옮겨 적은 것으로 읽는지는
+  `src/lib/preview-standard-docs.test.ts` 의 주석이 정본이다). 결정 기록(ADR 0015)과 용어집은 결정을 말로 적은
+  글이라 구역을 이름으로 적고, 목록을 바꾸는 PR 이 함께 고친다. 화면 재현을 담는 구역은 모든 프리뷰에 있고 히어로 바로
   다음에 온다. 구역 제목은 그 파일에 적힌 제목과 글자 그대로 같다. 예전 제목이 컴포넌트에 대해 하던 말은 칸의
   이름표로 옮긴다.
 - **구역에 넣기.** 컴포넌트는 생김새가 아니라 쓰임으로 구역에 넣는다. 어느 쓰임이 어느 구역인지의 정의는 ADR 0015
@@ -119,8 +122,10 @@ paths:
     `h1` 을 담는다), 구역(`section.pv-zone`)들, 있을 때만 맨 끝에 출처 표기 줄만 담는 `footer.pv-foot` 가 차례로
     온다. 구역은 구역 제목(`h2.pv-zone-title`)과 칸을 담는 `div.pv-cells` 하나로 되어 있다. 칸(`div.pv-cell`)은 맨
     앞에 칸의 이름표(`p.pv-label`) 하나, 그리고 시연하는 것을 담는 자리(`div.pv-stage`) 하나를 갖는다. 화면 재현도
-    칸에 담는다. 속성까지 적힌 꼴 그대로의 본보기는 `src/lib/preview-standard.test.ts` 의 통과하는 문서(`preview()`)다.
-    어느 브랜드의 것도 아닌 문서이고, 검증기의 모든 규칙을 지적 없이 통과하는지를 그 테스트가 본다.
+    칸에 담는다. 속성까지 적힌 꼴 그대로의 본보기는 `docs/preview-standard-example.html` 이다. 어느 브랜드의 것도
+    아닌 문서이고 모든 구역을 제자리에 담는다. 새 프리뷰는 여기서 틀을 옮겨 쓰고, DESIGN.md 가 규정하지 않은
+    구역은 뺀다. 이 파일이 검증기의 모든 규칙을 지적 없이 통과하는지와 구역 목록을 따르는지는
+    `src/lib/preview-standard.test.ts` 가 본다.
   - 칸의 이름표와 시연하는 자리 사이에 두는 그 밖의 글(다크용 이름표, 더미 데이터 표기, 그 칸의 출처 표기 줄)의
     순서는 아직 정하지 않았고 검증기도 보지 않는다.
   - 틀 파일에는 색 값과 다크 규칙이 없다. 프리뷰 검증기의 색 검사는 문서 안에 적힌 CSS 만 읽어서, 링크로 부르는

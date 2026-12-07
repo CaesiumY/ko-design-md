@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+  The preview standard's neutral example (ADR 0015, ADR 0017): the frame a
+  preview is written in, with every zone in its place. It is no brand's. A new
+  preview copies the frame from here and fills it with the entry's own
+  components and tokens.
+
+  It shows every zone so that each one's place and title can be seen. An entry
+  leaves out a zone its DESIGN.md defines no component for, and never fills one
+  with a component made up for the purpose. The components below are stand-ins
+  for where an entry's go, not ones to keep.
+
+  `src/lib/preview-standard.test.ts` holds this file to the whole preview
+  validator and to the zone list (`src/lib/preview-zones.ts`).
+-->
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데모 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+  /* The entry's tokens, then the variables the frame takes from them. */
+  :root {
+    --font: "Pretendard Variable", sans-serif;
+    --primary: oklch(0.62 0.18 250);
+    --primary-foreground: oklch(0.98 0.005 250);
+    --ink: oklch(0.2 0 0);
+    --ink-muted: oklch(0.45 0 0);
+    --surface: oklch(0.98 0.005 250);
+    --line: oklch(0.9 0 0);
+    --radius: 12px;
+    --pv-font: var(--font);
+    --pv-ink: var(--ink);
+    --pv-ink-muted: var(--ink-muted);
+    --pv-canvas: var(--surface);
+    --pv-surface: var(--surface);
+    --pv-line: var(--line);
+    --pv-radius: var(--radius);
+  }
+
+  /* The entry's own elements. No rule here names a .pv- class. */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 48px var(--pv-gutter);
+  }
+  .hero img {
+    width: 48px;
+    height: 48px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 32px;
+  }
+  .screen {
+    width: 320px;
+    max-width: 100%;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .screen p {
+    margin: 0 0 12px;
+  }
+  .btn {
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+  .btn--primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .btn:hover {
+    border-color: var(--ink-muted);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .field input {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .segmented,
+  .tabs {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .segmented button,
+  .tabs button {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font: inherit;
+  }
+  .segmented button[aria-pressed="true"],
+  .tabs button[aria-selected="true"] {
+    border-color: var(--primary);
+    color: var(--ink);
+  }
+  .card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .card p {
+    margin: 0;
+  }
+  .toast {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .stamp {
+    margin: 0;
+    padding: 6px 12px;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+    color: var(--ink);
+  }
+</style>
+<style>
+  /* Dark: only what differs, as the entry's tokens. */
+  [data-theme="dark"] {
+    --primary-foreground: oklch(0.2 0 0);
+    --ink: oklch(0.95 0 0);
+    --ink-muted: oklch(0.7 0 0);
+    --surface: oklch(0.22 0.01 250);
+    --line: oklch(0.35 0 0);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note">이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 표시된 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1></div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">홈, 모바일</p>
+        <div class="pv-stage">
+          <div class="screen">
+            <p>오늘의 할 일</p>
+            <button class="btn btn--primary" type="button">시작하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">button-primary</p>
+        <div class="pv-stage"><button class="btn btn--primary" type="button">확인</button></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-secondary</p>
+        <div class="pv-stage"><button class="btn" type="button">취소</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">text-field</p>
+        <div class="pv-stage pv-stage--stack">
+          <label class="field">이름<input type="text" placeholder="홍길동"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">checkbox</p>
+        <div class="pv-stage"><label class="choice"><input type="checkbox" checked>알림 받기</label></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">segmented-control</p>
+        <div class="pv-stage">
+          <div class="segmented" role="group" aria-label="기간" data-pv-toggle="aria-pressed">
+            <button type="button" data-pv-option aria-pressed="true">일</button>
+            <button type="button" data-pv-option aria-pressed="false">주</button>
+            <button type="button" data-pv-option aria-pressed="false">월</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">tabs</p>
+        <div class="pv-stage">
+          <div class="tabs" role="tablist" aria-label="목록" data-pv-toggle="aria-selected">
+            <button role="tab" type="button" data-pv-option aria-selected="true">추천</button>
+            <button role="tab" type="button" data-pv-option aria-selected="false">인기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">card</p>
+        <div class="pv-stage pv-stage--stack"><div class="card"><p>공지</p></div></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">accordion</p>
+        <div class="pv-stage pv-stage--stack">
+          <details><summary>자주 묻는 질문</summary><p>답변</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">toast</p>
+        <div class="pv-stage"><p class="toast">저장했습니다</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+    <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">stamp</p>
+        <div class="pv-stage"><p class="stamp">데모 도장</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <p class="catalog-attribution">문구는 데모의 공개 문서에서 옮겼다.</p>
+  </footer>
+</main>
+</body>
+</html>

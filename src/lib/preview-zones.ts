@@ -1,11 +1,14 @@
 // The zones of the preview standard (ADR 0015): what every preview shows, in
 // what order, under what name.
 //
-// This is the one place the identifiers, titles and order are written. The
-// preview validator reads it (`preview-standard.ts`). A guide points here and
-// does not copy the list: `preview-standard-docs.test.ts` fails the preview
-// rules (`.claude/rules/preview.md`) for listing the titles or the
-// identifiers. Add, rename or reorder a zone here and nowhere else.
+// This is the one place code and guides read the identifiers, titles and
+// order from. The preview validator reads it (`preview-standard.ts`). A guide
+// points here and does not copy the list: `preview-standard-docs.test.ts`
+// fails the preview rules (`.claude/rules/preview.md`) for listing the titles
+// or the identifiers, and that file's comment says which forms of a copy it
+// reads. The decision itself is written out in words in ADR 0015 and the
+// glossary: changing the list is changing that decision, so those two change
+// with it and nothing checks them against this file.
 
 export interface PreviewZone {
   /** The value of `data-pv-zone`, and the tail of the zone title's id. */
@@ -39,8 +42,10 @@ export const PREVIEW_ZONES: ReadonlyArray<PreviewZone> = [
 /** The zone that holds the screen reproductions, right after the hero. */
 export const SCREENS_ZONE = "screens"
 
-/** The zones that carry a title: every zone but the hero, in order. */
-export const TITLED_ZONES: ReadonlyArray<PreviewZone & { title: string }> =
-  PREVIEW_ZONES.filter(
-    (zone): zone is PreviewZone & { title: string } => zone.title !== null
-  )
+/** A zone that carries a title: every zone but the hero. */
+export type TitledZone = PreviewZone & { title: string }
+
+/** The zones that carry a title, in order. */
+export const TITLED_ZONES: ReadonlyArray<TitledZone> = PREVIEW_ZONES.filter(
+  (zone): zone is TitledZone => zone.title !== null
+)

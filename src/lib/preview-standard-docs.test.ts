@@ -15,6 +15,14 @@ import { PREVIEW_RULES, readRepoFile } from "./skill-asset-paths"
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const RULES = readRepoFile(PREVIEW_RULES)
 
+// What is read as a copy of the list, and what is not. Read: three or more of
+// the names on one line with only list marks between (a comma, a slash, a
+// table bar, or 와/과), and three or more lines on end that each open a list
+// item or a table row with one of the names. Not read: names spread through a
+// sentence with other words between ("버튼은 위에, 입력은 아래에"), which no
+// pattern tells from prose that happens to use the words, and any file but
+// the preview rules.
+
 /**
  * Three or more of the given names in a row, with only list marks between.
  * The names are zone titles and identifiers: letters and hyphens, nothing a
@@ -23,8 +31,39 @@ const RULES = readRepoFile(PREVIEW_RULES)
 function listOf(names: ReadonlyArray<string>): RegExp {
   const one = `(?:${names.join("|")})`
   const quote = "[ \"'`]*"
-  const between = `${quote}[,|/]${quote}`
+  const between = `${quote}(?:[,|/]|[와과] )${quote}`
   return new RegExp(`${one}${between}${one}${between}${one}`)
+}
+
+/**
+ * The lines that open a list item or a table row with one of the names, where
+ * three or more of them run on end: the list written one name to a line.
+ */
+function listedByLine(
+  text: string,
+  names: ReadonlyArray<string>
+): Array<string> {
+  const opens = new RegExp(
+    `^ *(?:[-*+]|[0-9]+[.]|[|]) *["'\`*]*(?:${names.join("|")})(?![가-힣A-Za-z0-9_-])`
+  )
+  const copied: Array<string> = []
+  let run: Array<string> = []
+  for (const line of [...text.split("\n"), ""]) {
+    if (opens.test(line)) run.push(line)
+    else {
+      if (run.length >= 3) copied.push(...run)
+      run = []
+    }
+  }
+  return copied
+}
+
+/** Every line of the text that copies the names, by either form. */
+function copiesOf(text: string, names: ReadonlyArray<string>): Array<string> {
+  return [
+    ...text.split("\n").filter((line) => listOf(names).test(line)),
+    ...listedByLine(text, names),
+  ]
 }
 
 describe("the preview rules — the zone list", () => {
@@ -36,7 +75,7 @@ describe("the preview rules — the zone list", () => {
   })
 
   it("does not copy the zone titles out of it", () => {
-    const copied = RULES.split("\n").filter((line) => listOf(titles).test(line))
+    const copied = copiesOf(RULES, titles)
     expect(
       copied,
       `${PREVIEW_RULES} lists zone titles. The titles and their order are written in src/lib/preview-zones.ts alone: point at that file instead of copying the list.`
@@ -44,7 +83,7 @@ describe("the preview rules — the zone list", () => {
   })
 
   it("does not copy the zone identifiers out of it", () => {
-    const copied = RULES.split("\n").filter((line) => listOf(ids).test(line))
+    const copied = copiesOf(RULES, ids)
     expect(
       copied,
       `${PREVIEW_RULES} lists zone identifiers. They are written in src/lib/preview-zones.ts alone: point at that file instead of copying the list.`
@@ -55,9 +94,26 @@ describe("the preview rules — the zone list", () => {
     expect(listOf(titles).test("버튼, 입력, 선택")).toBe(true)
     expect(listOf(titles).test("| 화면 | 버튼 | 입력 |")).toBe(true)
     expect(listOf(ids).test('"screens", "buttons", "inputs"')).toBe(true)
+    expect(listOf(titles).test("버튼과 입력, 선택 구역")).toBe(true)
     expect(
       listOf(titles).test("버튼을 누르면 입력창이 열린다, 선택은 그대로")
     ).toBe(false)
+  })
+
+  it("would catch a copy written one name to a line", () => {
+    const bullets = "- 화면: 맨 앞\n- 버튼: 다음\n- **입력**\n\n끝"
+    expect(listedByLine(bullets, titles)).toHaveLength(3)
+    const rows =
+      "| `screens` | 화면 |\n| `buttons` | 버튼 |\n| `inputs` | 입력 |"
+    expect(listedByLine(rows, ids)).toHaveLength(3)
+    // Two items are no list, and an item that only starts with the word
+    // ("버튼은 …") is a sentence about buttons.
+    expect(listedByLine("- 화면: 맨 앞\n- 버튼: 다음\n\n끝", titles)).toEqual(
+      []
+    )
+    expect(
+      listedByLine("- 버튼은 눌린다\n- 입력은 받는다\n- 선택은 남는다", titles)
+    ).toEqual([])
   })
 })
 
@@ -73,7 +129,7 @@ describe("the preview rules — what the standard's section names", () => {
 
   it("names only files that exist", () => {
     const paths = [
-      ...section.matchAll(/`((?:src|public|scripts)\/[\w./-]+\.[a-z]+)`/g),
+      ...section.matchAll(/`((?:src|public|scripts|docs)\/[\w./-]+\.[a-z]+)`/g),
     ].map((m) => m[1])
     expect(paths.length).toBeGreaterThan(3)
     const missing = paths.filter((path) => !existsSync(`${ROOT}/${path}`))

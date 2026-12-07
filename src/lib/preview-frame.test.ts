@@ -30,6 +30,12 @@ describe("the frame's stylesheet — what the check stops", () => {
     ],
     ["a named colour", ".pv-zone { border-top: 1px solid gray; }", "gray"],
     ["a named colour in any case", ".pv-label { color: DimGray; }", "DimGray"],
+    ["a system colour", ".pv-cell { background: Canvas; }", "Canvas"],
+    [
+      "a system colour under forced colours",
+      "@media (forced-colors: active) { .pv-cell { border-color: ButtonText; } }",
+      "ButtonText",
+    ],
   ])("stops %s", (_what, rule, named) => {
     const problems = frameSheetProblems(sheet(rule))
     expect(problems).toHaveLength(1)

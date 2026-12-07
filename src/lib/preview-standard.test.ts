@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { splitMergedPreview } from "./preview-halves"
 import { validatePreviewPair } from "./preview-validator"
+import { PREVIEW_ZONES } from "./preview-zones"
 import type { ValidationIssue } from "./draft-validator"
 
 // The preview standard (ADR 0015) as the preview validator holds it, seen from
@@ -145,10 +148,10 @@ ${body}
 `
 }
 
-function issuesOf(
-  html: string,
-  standard: "block" | "warn" = "block"
-): Array<ValidationIssue> {
+type Severity = ValidationIssue["severity"]
+
+/** One served document through the whole validator. */
+function validated(html: string, standard: Severity = "block") {
   const halves = splitMergedPreview(html, Buffer.byteLength(html))
   return validatePreviewPair({
     slug: "demo",
@@ -160,13 +163,20 @@ function issuesOf(
     variantAnchors: halves.variantAnchors,
     designMdRaw: DESIGN_MD,
     standard,
-  }).issues
+  })
+}
+
+function issuesOf(
+  html: string,
+  standard: Severity = "block"
+): Array<ValidationIssue> {
+  return validated(html, standard).issues
 }
 
 /** The standard's findings only, as `rule` ids. */
 function standardRules(
   html: string,
-  standard: "block" | "warn" = "block"
+  standard: Severity = "block"
 ): Array<string> {
   return issuesOf(html, standard)
     .map((i) => i.rule)
@@ -191,19 +201,7 @@ describe("the preview standard — who is held to it", () => {
   })
 
   it("warns, and does not fail, a preview still on the backlog", () => {
-    const html = preview({ body: LEGACY_BODY })
-    const halves = splitMergedPreview(html, Buffer.byteLength(html))
-    const result = validatePreviewPair({
-      slug: "demo",
-      lightRaw: halves.light,
-      darkRaw: halves.dark,
-      lightBytes: halves.lightBytes,
-      darkBytes: halves.darkBytes,
-      served: halves.served,
-      variantAnchors: halves.variantAnchors,
-      designMdRaw: DESIGN_MD,
-      standard: "warn",
-    })
+    const result = validated(preview({ body: LEGACY_BODY }), "warn")
     const found = result.issues.filter((i) => i.rule === "standard-page")
     expect(found.map((i) => i.severity)).toEqual(["warn"])
     expect(result.passed).toBe(true)
@@ -445,6 +443,28 @@ describe("the preview standard — the frame", () => {
   })
 
   it.each([
+    ["commented out", `<!-- ${FRAME_LINK} -->`],
+    [
+      "a preload and no stylesheet",
+      '<link rel="preload" as="style" href="/preview/_runtime/frame.css">',
+    ],
+  ])("does not count a link that is %s", (_what, link) => {
+    expect(
+      standardRules(preview({ head: HEAD.replace(FRAME_LINK, link) }))
+    ).toEqual(["standard-frame-link"])
+  })
+
+  it("does not take a script that is commented out for one of the preview's own", () => {
+    expect(
+      issuesOf(
+        preview({
+          afterMain: '\n<!-- <script>document.title = "데모"</script> -->',
+        })
+      )
+    ).toEqual([])
+  })
+
+  it.each([
     [
       "in <head>",
       { head: `${HEAD}\n<script>document.title = "데모"</script>` },
@@ -643,6 +663,14 @@ describe("the preview standard — no leftover code", () => {
     expect(issue.fix).toContain('"ghost"')
   })
 
+  it("does not take a class written only in a comment as carried", () => {
+    const html = styled(".ghost { margin: 0; }").replace(
+      "</main>",
+      '<!-- <i class="ghost"></i> --></main>'
+    )
+    expect(standardRules(html)).toEqual(["standard-unused-rule"])
+  })
+
   it("only warns about one in a preview still on the backlog", () => {
     const found = issuesOf(styled(".ghost { margin: 0; }"), "warn").filter(
       (i) => i.rule === "standard-unused-rule"
@@ -778,5 +806,29 @@ describe("the preview standard — choosing one of a set", () => {
       "standard-toggle"
     )
     expect(issue.fix).toContain("data-pv-toggle")
+  })
+})
+
+// The example a new preview is copied from. The documents above are built in
+// this file, with their zone names typed in, so that they do not share the
+// zone list with the code they test; this one is the other way round on
+// purpose: it is held to the list, so the example cannot fall behind it.
+describe("the preview standard — the neutral example", () => {
+  const EXAMPLE = readFileSync(
+    fileURLToPath(
+      new URL("../../docs/preview-standard-example.html", import.meta.url)
+    ),
+    "utf8"
+  )
+
+  it("follows the standard, under every rule of the validator", () => {
+    expect(issuesOf(EXAMPLE)).toEqual([])
+  })
+
+  it("shows every zone, in the order of the zone list", () => {
+    const shown = [...EXAMPLE.matchAll(/data-pv-zone="([a-z-]+)"/g)].map(
+      (m) => m[1]
+    )
+    expect(shown).toEqual(PREVIEW_ZONES.map((listed) => listed.id))
   })
 })

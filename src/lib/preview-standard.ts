@@ -7,7 +7,7 @@ import {
 } from "./preview-marks"
 import { SCREENS_ZONE, TITLED_ZONES } from "./preview-zones"
 import { splitSelectorList, withoutStrings } from "./selector-text"
-import type { PreviewZone } from "./preview-zones"
+import type { TitledZone } from "./preview-zones"
 
 // The preview standard (ADR 0015) as far as a machine can hold a preview to
 // it: the frame's markup and stylesheet (ADR 0017) and the order and names of
@@ -25,11 +25,18 @@ import type { PreviewZone } from "./preview-zones"
 // What it reads past, with no claim to have it all:
 //
 // - Markup inside `<template>`. The dark half of a cell (a label, a logo) is
-//   written there, and the shared walk does not open it, so a frame class
-//   misused in there is not seen.
+//   written there, and the shared walk does not open it. So no check that
+//   walks the body sees in there: not the zones and cells, not a frame class
+//   or a `style` on a frame element, not a toggle group. Only the class and
+//   id names written in there are collected, for the unused-rule check.
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
-// - Whether the frame's stylesheet loads. The link is counted, not fetched.
+// - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
+//   the frame's address is counted, outside HTML comments, and not fetched:
+//   one a `media` attribute switches off, or one the address of which the
+//   server does not answer, still counts.
+// - `<!--` inside a `<script>` or a `<style>`. The text between it and the
+//   next `-->` is taken for an HTML comment and not read.
 // - A style rule that selects nothing for a reason other than a class or an id
 //   no element carries (`unusedRules` says what it takes as selecting).
 
@@ -157,7 +164,7 @@ export const FRAME_WRAPPER_CLASSES: ReadonlyArray<string> = [
 const UNRENDERED = new Set(["template", "script", "style"])
 
 /** How many offenders a finding names before it only counts the rest. */
-const NAMED = 3
+const NAMES_IN_A_FINDING = 3
 
 /**
  * How many elements may carry the same `style` before it is a repeat. Two is
@@ -228,30 +235,51 @@ function everyElement(roots: ReadonlyArray<El>, visit: (el: El) => void): void {
 const describe = (el: El): string =>
   `<${el.tag}${el.classes.length > 0 ? ` class="${el.classes.join(" ")}"` : ""}>`
 
-/** The first few of a list, quoted, and how many more there are. */
-function naming(all: ReadonlyArray<string>): string {
-  const more = all.length - NAMED
-  return `${all
-    .slice(0, NAMED)
-    .map((one) => `\`${one}\``)
-    .join(", ")}${more > 0 ? ` and ${more} more` : ""}`
+/** The first few of a list and how many more there are. */
+function firstFew(all: ReadonlyArray<string>): string {
+  const more = all.length - NAMES_IN_A_FINDING
+  return `${all.slice(0, NAMES_IN_A_FINDING).join(", ")}${more > 0 ? ` and ${more} more` : ""}`
 }
+
+/** `firstFew`, each one quoted as code. */
+const firstFewQuoted = (all: ReadonlyArray<string>): string =>
+  firstFew(all.map((one) => `\`${one}\``))
 
 const zoneIds = (): string => TITLED_ZONES.map((zone) => zone.id).join(", ")
 
-const zoneTag = (id: string): string =>
-  `<section class="${ZONE_CLASS}" ${ZONE_ATTR}="${id}" aria-labelledby="pv-${id}">`
+/** The id of a zone's title, which the zone's `aria-labelledby` names. */
+const titleId = (zoneId: string): string => `${FRAME_PREFIX}${zoneId}`
 
-const titleTag = (zone: PreviewZone & { title: string }): string =>
-  `<h2 class="${ZONE_TITLE_CLASS}" id="pv-${zone.id}">${zone.title}</h2>`
+const zoneTag = (id: string): string =>
+  `<section class="${ZONE_CLASS}" ${ZONE_ATTR}="${id}" aria-labelledby="${titleId(id)}">`
+
+const titleTag = (zone: TitledZone): string =>
+  `<h2 class="${ZONE_TITLE_CLASS}" id="${titleId(zone.id)}">${zone.title}</h2>`
 
 const FRAME_LINK = `<link rel="stylesheet" href="${FRAME_CSS_HREF}">`
 
-/** Every start tag of one element name in the document's text. */
-function startTags(html: string, tag: string): Array<string> {
-  return [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, "gi"))].map(
+/**
+ * The document's text with its HTML comments blanked: what a browser makes
+ * elements of. A tag in a comment is no tag, so a commented-out `<link>`
+ * loads nothing and a class written in one is on no element.
+ */
+function withoutHtmlComments(html: string): string {
+  return html.replace(/<!--[\s\S]*?-->/g, " ")
+}
+
+/** Every start tag of one element name in a text. */
+function startTags(text: string, tag: string): Array<string> {
+  return [...text.matchAll(new RegExp(`<${tag}\\b[^>]*>`, "gi"))].map(
     (m) => m[0]
   )
+}
+
+/** Whether a `<link>` start tag loads a stylesheet (`rel` holds the token). */
+function isStylesheetLink(startTag: string): boolean {
+  return (attrOf(startTag, "rel") ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .includes("stylesheet")
 }
 
 /** An attribute's value in a start tag, or null when the tag has none. */
@@ -337,8 +365,9 @@ function missingName(
  *
  * A rule is unused when every selector of its list asks for a class or an id
  * that the document's text writes on no tag. The names are collected from the
- * whole text, `<template>` and all, since the dark half of a cell lives in
- * one: reading more names only spares a rule. Nothing adds a class after
+ * whole text outside HTML comments, `<template>` and all, since the dark half
+ * of a cell lives in one: reading more names only spares a rule. A name in a
+ * comment is on no element, and is not collected. Nothing adds a class after
  * load (the shared script sets `data-theme` and the aria state of a chosen
  * option, and a preview has no script of its own), so a class no tag carries
  * is a class no element will have.
@@ -349,7 +378,7 @@ function missingName(
 function unusedRules(
   doc: StandardDocument
 ): Array<{ rule: string; missing: string }> {
-  const written = namesWritten(doc.html)
+  const written = namesWritten(withoutHtmlComments(doc.html))
   const out: Array<{ rule: string; missing: string }> = []
   for (const list of doc.selectors) {
     if (frameNamesIn(list).length > 0) continue
@@ -394,8 +423,10 @@ export function previewStandardProblems(
   // Asked of every preview, whatever shape its body has: a preview written
   // before the standard is exactly where these are still to be answered.
 
-  const frameLinks = startTags(html, "link").filter(
-    (tag) => attrOf(tag, "href") === FRAME_CSS_HREF
+  const live = withoutHtmlComments(html)
+
+  const frameLinks = startTags(live, "link").filter(
+    (tag) => isStylesheetLink(tag) && attrOf(tag, "href") === FRAME_CSS_HREF
   )
   if (frameLinks.length !== 1)
     add(
@@ -403,7 +434,7 @@ export function previewStandardProblems(
       `The preview loads the frame's stylesheet ${frameLinks.length} time(s). Add ${FRAME_LINK} to <head>, once: the zone titles, the cell grid and the labels are styled there and nowhere in the entry.`
     )
 
-  const ownScripts = startTags(html, "script").filter(
+  const ownScripts = startTags(live, "script").filter(
     (tag) => attrOf(tag, "src") === null
   )
   if (ownScripts.length > 0)
@@ -412,13 +443,13 @@ export function previewStandardProblems(
       `The preview carries ${ownScripts.length} <script> element(s) of its own. A preview runs the shared script ${IFRAME_JS_SRC} and no other: take the script out. Choosing one of a set (tabs, a segmented control, chips) is done by the shared script, on a group marked data-pv-toggle.`
     )
 
-  const reframed = doc.selectors
+  const frameSelectors = doc.selectors
     .filter((selector) => frameNamesIn(selector).length > 0)
     .map((selector) => selector.replace(/\s+/g, " ").trim())
-  if (reframed.length > 0)
+  if (frameSelectors.length > 0)
     add(
       "standard-frame-selector",
-      `${reframed.length} style rule(s) of the entry name the frame (${[...new Set(reframed.flatMap(frameNamesIn))].join(", ")}): ${naming(reframed)}. The frame is styled in ${FRAME_CSS_HREF} alone. Take the rule out and style an element of the entry's own instead; what the frame takes from the entry it takes as variables (--pv-font, --pv-ink and the rest, set on :root).`
+      `${frameSelectors.length} style rule(s) of the entry name the frame (${[...new Set(frameSelectors.flatMap(frameNamesIn))].join(", ")}): ${firstFewQuoted(frameSelectors)}. The frame is styled in ${FRAME_CSS_HREF} alone. Take the rule out and style an element of the entry's own instead; what the frame takes from the entry it takes as variables (--pv-font, --pv-ink and the rest, set on :root).`
     )
 
   // ── the body: the page, its zones and their cells ────────────────────────
@@ -458,7 +489,7 @@ export function previewStandardProblems(
   if (unused.length > 0)
     add(
       "standard-unused-rule",
-      `${unused.length} style rule(s) select nothing in the document: ${naming(unused.map((u) => u.rule))}. Each asks for a class or an id that no element carries (the first: ${unused[0].missing}). Take the rule out; if the element it was written for is missing, add the element instead.`
+      `${unused.length} style rule(s) select nothing in the document: ${firstFewQuoted(unused.map((u) => u.rule))}. Each asks for a class or an id that no element carries (the first: ${unused[0].missing}). Take the rule out; if the element it was written for is missing, add the element instead.`
     )
 
   const styles = new Map<string, number>()
@@ -473,12 +504,9 @@ export function previewStandardProblems(
     problems.push({
       rule: "standard-inline-style-repeat",
       advisory: true,
-      fix: `${repeats.length} inline style(s) are written on ${INLINE_STYLE_REPEAT_LIMIT} or more elements: ${repeats
-        .slice(0, NAMED)
-        .map(([key, times]) => `\`style="${key}"\` ${times} times`)
-        .join(
-          ", "
-        )}${repeats.length > NAMED ? ` and ${repeats.length - NAMED} more` : ""}. Give those elements one class and write the declarations once, in the entry's <style>.`,
+      fix: `${repeats.length} inline style(s) are written on ${INLINE_STYLE_REPEAT_LIMIT} or more elements: ${firstFew(
+        repeats.map(([key, times]) => `\`style="${key}"\` ${times} times`)
+      )}. Give those elements one class and write the declarations once, in the entry's <style>.`,
     })
 
   return problems
@@ -584,8 +612,8 @@ export function previewStandardProblems(
     }
   }
 
-  function checkZone(el: El, zone: PreviewZone & { title: string }): void {
-    const labelled = `pv-${zone.id}`
+  function checkZone(el: El, zone: TitledZone): void {
+    const labelled = titleId(zone.id)
     if (el.attrs.get("aria-labelledby") !== labelled)
       add(
         "standard-zone-shape",
@@ -748,6 +776,21 @@ const NAMED_COLORS = new Set(
   ).split(" ")
 )
 
+/**
+ * CSS's system colours (CSS Color 4). Each is a colour the browser picks, and
+ * picks differently by colour scheme: in the frame's sheet it would be a dark
+ * rule and a colour at once. The deprecated ones (`Window`, `Menu`) are left
+ * out: `menu` is also a system font.
+ */
+const SYSTEM_COLORS = new Set(
+  (
+    "accentcolor accentcolortext activetext buttonborder buttonface " +
+    "buttontext canvas canvastext field fieldtext graytext highlight " +
+    "highlighttext linktext mark marktext selecteditem selecteditemtext " +
+    "visitedtext"
+  ).split(" ")
+)
+
 const COLOR_FUNCTION =
   /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/gi
 const HEX_COLOR = /#[0-9a-f]{3,8}(?![\w-])/gi
@@ -765,11 +808,14 @@ const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
  * variables instead.
  *
  * Read as colour values: a hex colour, a colour function (`rgb()` to
- * `oklch()`, `color()`, `color-mix()`, `light-dark()`) and CSS's named
- * colours, in a declaration's value. Read past: a system colour (`Canvas`),
- * `currentColor` and `transparent`, which name no colour of their own, and
- * anything in a comment.
+ * `oklch()`, `color()`, `color-mix()`, `light-dark()`), CSS's named colours
+ * and its system colours (`Canvas`), in a declaration's value. Read past:
+ * `currentColor` and `transparent`, which name no colour of their own, a
+ * deprecated system colour, and anything in a comment.
  */
+const isColourWord = (word: string): boolean =>
+  NAMED_COLORS.has(word.toLowerCase()) || SYSTEM_COLORS.has(word.toLowerCase())
+
 export function frameSheetProblems(css: string): Array<string> {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, " ")
   const problems: Array<string> = []
@@ -780,7 +826,7 @@ export function frameSheetProblems(css: string): Array<string> {
     for (const hex of value.matchAll(HEX_COLOR)) colours.add(hex[0])
     for (const fn of value.matchAll(COLOR_FUNCTION)) colours.add(fn[0])
     for (const word of value.matchAll(WORD))
-      if (NAMED_COLORS.has(word[0].toLowerCase())) colours.add(word[0])
+      if (isColourWord(word[0])) colours.add(word[0])
   }
   if (colours.size > 0)
     problems.push(

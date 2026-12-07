@@ -12,7 +12,8 @@ import type { ValidationIssue } from "./draft-validator"
 // over, and `preview-standard-corpus.test.ts` fails a slug that is listed and
 // already follows the standard, so a line cannot outlive its reason. Nothing
 // is added: a preview that does not follow the standard and is not listed is
-// fixed, not listed.
+// fixed, not listed. `preview-standard-backlog.test.ts` fails a slug that was
+// not on the list on its first day.
 export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "11st",
   "baemin",
@@ -47,7 +48,7 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
 ]
 
 /** How much the standard's findings weigh for one slug's preview. */
-export function standardSeverity(slug: string): "block" | "warn" {
+export function standardSeverity(slug: string): ValidationIssue["severity"] {
   return PREVIEW_STANDARD_BACKLOG.includes(slug) ? "warn" : "block"
 }
 

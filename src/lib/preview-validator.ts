@@ -74,7 +74,7 @@ export interface PreviewValidationInput {
   // yet. Required, so a caller cannot leave it out and switch the standard off
   // without the compiler noticing; which of the two a slug gets is decided in
   // one place, `standardSeverity` (`preview-standard-backlog.ts`).
-  standard: "block" | "warn"
+  standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10

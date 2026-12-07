@@ -7,11 +7,63 @@ import {
 } from "./preview-standard-backlog"
 import type { ValidationIssue } from "./draft-validator"
 
-const issue = (rule: string, severity: "block" | "warn"): ValidationIssue => ({
+const issue = (
+  rule: string,
+  severity: ValidationIssue["severity"]
+): ValidationIssue => ({
   severity,
   rule,
   section: "preview.html",
   fix: "…",
+})
+
+// The slugs whose previews were written before the standard came in, as the
+// list stood on its first day. A second copy on purpose, and one that is never
+// added to: it is what "the list only shrinks" is held against. A slug that
+// leaves the list stays here.
+const WRITTEN_BEFORE_THE_STANDARD: ReadonlyArray<string> = [
+  "11st",
+  "baemin",
+  "banksalad",
+  "bezier",
+  "chzzk",
+  "class101",
+  "codeit",
+  "gmarket",
+  "greeting",
+  "gs-retail",
+  "gs-shop",
+  "kbstar",
+  "krds",
+  "kyobobook",
+  "laftel",
+  "lg-electronics",
+  "likelion",
+  "line-design-system",
+  "nol",
+  "remember",
+  "ridi",
+  "samsung-one-ui",
+  "seed-design",
+  "socar",
+  "teamsparta",
+  "toss",
+  "vapor-ui",
+  "wanted",
+  "yeogi",
+  "zigbang",
+]
+
+describe("the preview-standard backlog — the list only shrinks", () => {
+  it("lists no slug that was not on it when the standard came in", () => {
+    const added = PREVIEW_STANDARD_BACKLOG.filter(
+      (slug) => !WRITTEN_BEFORE_THE_STANDARD.includes(slug)
+    )
+    expect(
+      added,
+      `added to PREVIEW_STANDARD_BACKLOG: ${added.join(", ")}. Nothing is added to the list: a preview that does not follow the preview standard is fixed, not listed. Take the line out of src/lib/preview-standard-backlog.ts and run \`pnpm validate:previews --slug <slug> --verbose\` for what to fix.`
+    ).toEqual([])
+  })
 })
 
 describe("the preview-standard backlog — who is held to what", () => {
