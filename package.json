@@ -79,7 +79,7 @@
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "jotai": "^3.0.2",
+    "jotai": "^3.1.0",
     "lucide-react": "^1.82.0",
     "nitro": "3.0.260603-beta",
     "react": "^19.3.1",
