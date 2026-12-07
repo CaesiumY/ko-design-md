@@ -3,7 +3,7 @@ name: 당근
 design_system_name: SEED Design
 slug: seed-design
 category: community
-last_updated: "2026-11-15"
+last_updated: "2026-12-07"
 created_at: 2026-05-14
 lang: ko
 logo: https://getdesign.kr/logos/seed-design-symbol.png
@@ -395,59 +395,59 @@ colors:
   dark-stroke-warning-weak: "{colors.dark-yellow-300}"
 typography:
   t1:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 11px
     lineHeight: 15px
   t2:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 12px
     lineHeight: 16px
   t3:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 13px
     lineHeight: 18px
   t4:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 14px
     lineHeight: 19px
   t5:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 16px
     lineHeight: 22px
   t6:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 18px
     lineHeight: 24px
   t7:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 20px
     lineHeight: 27px
   t8:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 22px
     lineHeight: 30px
   t9:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 24px
     lineHeight: 32px
   t10:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 26px
     lineHeight: 35px
   t11:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 28px
     lineHeight: 38px
   t12:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 32px
     lineHeight: 42px
   t13:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 40px
     lineHeight: 52px
   t14:
-    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+    fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
     fontSize: 48px
     lineHeight: 60px
 spacing:
@@ -625,7 +625,9 @@ SEED의 색상 체계는 라이트와 다크 모드에 적응하도록 설계되
 
 ## Typography
 
-SEED는 자체 서체를 배포하지 않는다. **사용자의 디바이스 환경을 고려해 시스템 폰트를 쓰며**, 이는 다양한 국가와 문화권의 여러 기기·운영체제에서 일관된 경험과 가독성을 보장하기 위한 선택이다 [src:8]. 이 결정은 다국가 대응 설계 원칙과 같은 방향이다 [src:19].
+> **서체 정정(2026-12-06).** 종전 서술은 시스템 폰트만 쓴다고 적었으나, 공식 문서는 Windows 에서 Pretendard 를 권장하고 권장 폰트 스택의 `"Apple SD Gothic Neo"` 뒤에 `"Pretendard Variable"`, `Pretendard` 를 둔다 [src:8][src:79].
+
+SEED는 자체 서체를 배포하지 않는다. **사용자의 디바이스 환경을 고려해 대부분의 경우 각 플랫폼의 시스템 폰트를 쓰며**, 이는 다양한 국가와 문화권의 여러 기기·운영체제에서 일관된 경험과 가독성을 보장하기 위한 선택이다 [src:8]. 다만 Windows 에서는 시스템 글꼴인 맑은 고딕과 Segoe UI 가 디자인 의도와 어긋나는 경우가 많아 Pretendard 를 권장한다. 기기에 Pretendard 가 없고 제품이 Pretendard 웹폰트를 준비하지 않았다면 맑은 고딕과 Segoe UI 로 표시된다 [src:8]. 웹에서는 권장 폰트 스택을 `@seed-design/css` 의 `--seed-font-family` 변수로 발행한다. 순서는 `-apple-system`, `BlinkMacSystemFont`, `"Apple SD Gothic Neo"`, `"Pretendard Variable"`, `Pretendard`, `"Segoe UI"` 로 이어지고 그 뒤에 Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, 이모지 글꼴이 따른다. 이 변수는 권장 이름을 나열할 뿐 폰트를 내려받지 않으며, SEED 는 이 값을 어디에도 자동으로 적용하지 않는다 [src:79]. 이 결정은 다국가 대응 설계 원칙과 같은 방향이다 [src:19].
 
 타이포그래피 시스템은 폰트 크기·줄 높이·폰트 두께를 각각 토큰으로 정의하고, 이를 두 갈래로 조합한다 — `t5Regular`·`t1Bold` 같은 **스케일 텍스트 스타일**과 `screenTitle`·`articleBody` 같은 **시맨틱 텍스트 스타일**이다 [src:8]. 아래는 크기·줄 높이 사다리 14단계와 두께 3종이다. 공식은 각 단계를 rem(스케일 대응)과 `-static` px(고정) 두 벌로 발행하며, 아래 값은 px 기준이다 [src:7].
 
@@ -867,7 +869,7 @@ Elevation은 물리 세계의 높낮이 개념을 빌려 UI 요소 간 상대적
 
 **Do** 깊이는 색으로 먼저 해결한다. `bg-layer-basement` → `bg-layer-default` → `bg-layer-fill` → `bg-layer-floating` 순의 표면 층위를 쓰고, shadow는 주목도가 가장 높은 소수 요소에만 얹는다 [src:11].
 
-**Do** 서체는 시스템 폰트 스택을 그대로 쓴다. 특정 서체를 지정하는 것이 아니라 디바이스 기본값에 기대는 것이 이 시스템의 선택이다 [src:8].
+**Do** 서체는 공식 권장 폰트 스택을 그대로 쓴다. 특정 서체를 못박는 것이 아니라 디바이스 기본값에 기대되, Windows 에서는 Pretendard 를 권장한다 [src:8][src:79].
 
 **Do** 대비는 APCA로 잰다. 가독성 텍스트는 Lc 75를 하한으로 두고 Lc 90 이상을 겨냥하며, 상태를 색 하나로만 알리지 않고 텍스트나 아이콘을 함께 붙인다 [src:18].
 
@@ -1025,3 +1027,4 @@ s98: 0.98
 76. https://seed-design.io/llms/components/top-navigation.txt — Top Navigation 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
 77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣는다
 78. https://about.daangn.com/ — 당근 회사소개. 서비스의 출발과 지향을 소개한다.
+79. https://seed-design.io/llms/react/getting-started/styling/fonts.txt — 권장 폰트 스택 `--seed-font-family` 의 값과 적용 방법.
