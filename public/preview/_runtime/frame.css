@@ -1,0 +1,113 @@
+/*
+ * ko/design.md — preview frame
+ *
+ * The frame every preview that follows the preview standard shares (ADR 0015,
+ * ADR 0017): the page, the zones and their titles, the cell grid, a cell's
+ * label and its stage, the foot. Layout only — spacing, sizes, the grid.
+ *
+ * No colour value and no dark-theme rule, ever. The preview validator reads
+ * the CSS a preview document writes and nothing this link loads, so a colour
+ * here is one no check sees. The frame takes its typeface and colours from
+ * the entry, which sets these on :root as references to its own tokens:
+ *
+ *   --pv-font        the typeface of zone titles and labels
+ *   --pv-ink         text
+ *   --pv-ink-muted   label text
+ *   --pv-canvas      the page behind the zones
+ *   --pv-surface     a cell
+ *   --pv-line        the rule between zones, a cell's border
+ *   --pv-radius      a cell's corner (optional, square without it)
+ *   --pv-title-weight  the weight of a zone title (optional, 700)
+ *   --pv-tracking    letter-spacing of titles and labels (optional, 0)
+ *
+ * An entry's own <style> never names a .pv- class: the frame is styled here
+ * and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
+ * the above, and `src/lib/preview-standard.ts` holds the previews to it.
+ */
+
+.pv-page {
+  --pv-gutter: max(24px, calc((100% - 1200px) / 2));
+  display: block;
+  min-width: 0;
+  background: var(--pv-canvas);
+  color: var(--pv-ink);
+  font-family: var(--pv-font);
+}
+.pv-hero {
+  min-width: 0;
+}
+.pv-zone {
+  min-width: 0;
+  padding: 48px var(--pv-gutter);
+  border-top: 1px solid var(--pv-line);
+}
+.pv-zone-title {
+  margin: 0 0 24px;
+  font-family: var(--pv-font);
+  font-size: 22px;
+  font-weight: var(--pv-title-weight, 700);
+  line-height: 1.3;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink);
+}
+.pv-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.pv-cell {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--pv-line);
+  border-radius: var(--pv-radius, 0px);
+  background: var(--pv-surface);
+}
+.pv-cell--wide {
+  grid-column: 1 / -1;
+}
+.pv-label {
+  margin: 0 0 14px;
+  font-family: var(--pv-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink-muted);
+}
+.pv-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pv-stage--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.pv-foot {
+  min-width: 0;
+  padding: 24px var(--pv-gutter) 48px;
+  border-top: 1px solid var(--pv-line);
+  font-family: var(--pv-font);
+  color: var(--pv-ink-muted);
+}
+@media (max-width: 899px) {
+  .pv-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .pv-page {
+    --pv-gutter: 16px;
+  }
+  .pv-zone {
+    padding-block: 32px;
+  }
+  .pv-foot {
+    padding-block: 20px 32px;
+  }
+}

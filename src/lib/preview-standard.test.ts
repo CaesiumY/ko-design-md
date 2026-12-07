@@ -1,0 +1,782 @@
+import { describe, expect, it } from "vitest"
+import { splitMergedPreview } from "./preview-halves"
+import { validatePreviewPair } from "./preview-validator"
+import type { ValidationIssue } from "./draft-validator"
+
+// The preview standard (ADR 0015) as the preview validator holds it, seen from
+// outside: one served HTML document goes in, findings come out. Every rule has
+// a document it must stop and the conforming document it must leave alone, and
+// the conforming document is held to the whole validator, not to the new rules
+// alone, so the frame cannot buy its own pass by tripping an older rule.
+
+const DESIGN_MD = [
+  "---",
+  "name: 데모",
+  "slug: demo",
+  "category: finance",
+  'last_updated: "2026-07-03"',
+  "lang: ko",
+  "logo: https://getdesign.kr/logos/demo.png",
+  "colors:",
+  "  primary: oklch(0.62 0.18 250)",
+  "  surface: oklch(0.98 0.005 250)",
+  "fonts:",
+  "  sans: Pretendard Variable, sans-serif",
+  "---",
+  "",
+  "# 데모",
+  "",
+  "## Colors",
+  "",
+  "## Typography",
+  "",
+  "## Components",
+  "",
+  "버튼과 입력창이 있다.",
+].join("\n")
+
+const DISCLAIMER =
+  '<div class="catalog-disclaimer" role="note">이 카탈로그는 어떤 브랜드와도 ' +
+  "제휴·후원 관계가 없습니다. 표시된 정보는 레이아웃 시연용 더미 데이터입니다.</div>"
+
+const HEAD = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데모 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<script src="/preview/_runtime/iframe.js" defer></script>`
+
+// Element names only below the variables: a rule for a class would be left
+// selecting nothing by every test that takes that class's element out.
+const PAGE_STYLE = `
+  :root {
+    --font: "Pretendard Variable", sans-serif;
+    --primary: oklch(0.62 0.18 250);
+    --ink: oklch(0.2 0 0);
+    --ink-muted: oklch(0.45 0 0);
+    --surface: oklch(0.98 0.005 250);
+    --line: oklch(0.9 0 0);
+    --radius: 12px;
+    --pv-font: var(--font);
+    --pv-ink: var(--ink);
+    --pv-ink-muted: var(--ink-muted);
+    --pv-canvas: var(--surface);
+    --pv-surface: var(--surface);
+    --pv-line: var(--line);
+    --pv-radius: var(--radius);
+  }
+  header > div { padding: 48px var(--pv-gutter); }
+  button { background: var(--primary); color: var(--surface); }
+`
+
+const DARK_STYLE = `
+  [data-theme="dark"] {
+    --ink: oklch(0.95 0 0);
+    --ink-muted: oklch(0.7 0 0);
+    --surface: oklch(0.22 0.01 250);
+    --line: oklch(0.35 0 0);
+  }
+`
+
+const HERO = `<header class="pv-hero" data-pv-zone="hero">
+    <div class="hero-wrap"><img src="/logos/demo.png" alt="데모"><h1>데모</h1></div>
+  </header>`
+
+function cell(label: string, stage: string): string {
+  return `<div class="pv-cell">
+        <p class="pv-label">${label}</p>
+        <div class="pv-stage">${stage}</div>
+      </div>`
+}
+
+function zone(id: string, title: string, cells: string): string {
+  return `<section class="pv-zone" data-pv-zone="${id}" aria-labelledby="pv-${id}">
+    <h2 class="pv-zone-title" id="pv-${id}">${title}</h2>
+    <div class="pv-cells">
+      ${cells}
+    </div>
+  </section>`
+}
+
+const SCREENS = zone(
+  "screens",
+  "화면",
+  cell("홈, 모바일", '<div class="screen"><p>홈</p></div>')
+)
+const BUTTONS = zone(
+  "buttons",
+  "버튼",
+  cell("button-primary", '<button class="btn" type="button">확인</button>')
+)
+const INPUTS = zone(
+  "inputs",
+  "입력",
+  cell("text-field", '<input class="field" type="text" aria-label="이름">')
+)
+
+interface DocParts {
+  head?: string
+  pageStyle?: string
+  /** Everything inside `<main class="pv-page">`. */
+  main?: string
+  /** Replaces `<main>` and all it holds. */
+  body?: string
+  afterMain?: string
+}
+
+/** A preview that follows the standard, with parts swapped out per test. */
+function preview(parts: DocParts = {}): string {
+  const main = parts.main ?? [HERO, SCREENS, BUTTONS, INPUTS].join("\n  ")
+  const body =
+    parts.body ??
+    `<main class="pv-page">\n  ${main}\n</main>${parts.afterMain ?? ""}`
+  return `<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+${parts.head ?? HEAD}
+<style>${parts.pageStyle ?? PAGE_STYLE}</style>
+<style>${DARK_STYLE}</style>
+</head>
+<body>
+${DISCLAIMER}
+${body}
+</body>
+</html>
+`
+}
+
+function issuesOf(
+  html: string,
+  standard: "block" | "warn" = "block"
+): Array<ValidationIssue> {
+  const halves = splitMergedPreview(html, Buffer.byteLength(html))
+  return validatePreviewPair({
+    slug: "demo",
+    lightRaw: halves.light,
+    darkRaw: halves.dark,
+    lightBytes: halves.lightBytes,
+    darkBytes: halves.darkBytes,
+    served: halves.served,
+    variantAnchors: halves.variantAnchors,
+    designMdRaw: DESIGN_MD,
+    standard,
+  }).issues
+}
+
+/** The standard's findings only, as `rule` ids. */
+function standardRules(
+  html: string,
+  standard: "block" | "warn" = "block"
+): Array<string> {
+  return issuesOf(html, standard)
+    .map((i) => i.rule)
+    .filter((rule) => rule.startsWith("standard-"))
+}
+
+function finding(html: string, rule: string): ValidationIssue {
+  const found = issuesOf(html).filter((i) => i.rule === rule)
+  expect(found, `expected exactly one ${rule}`).toHaveLength(1)
+  return found[0]
+}
+
+/** A preview written before the standard: sections straight under `<body>`. */
+const LEGACY_BODY = `<section class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1></section>
+<section class="section"><h2>Button</h2><button class="btn" type="button">확인</button></section>`
+
+describe("the preview standard — who is held to it", () => {
+  it("blocks a preview that has left the backlog and does not follow the standard", () => {
+    const issue = finding(preview({ body: LEGACY_BODY }), "standard-page")
+    expect(issue.severity).toBe("block")
+    expect(issue.fix).toContain('<main class="pv-page">')
+  })
+
+  it("warns, and does not fail, a preview still on the backlog", () => {
+    const html = preview({ body: LEGACY_BODY })
+    const halves = splitMergedPreview(html, Buffer.byteLength(html))
+    const result = validatePreviewPair({
+      slug: "demo",
+      lightRaw: halves.light,
+      darkRaw: halves.dark,
+      lightBytes: halves.lightBytes,
+      darkBytes: halves.darkBytes,
+      served: halves.served,
+      variantAnchors: halves.variantAnchors,
+      designMdRaw: DESIGN_MD,
+      standard: "warn",
+    })
+    const found = result.issues.filter((i) => i.rule === "standard-page")
+    expect(found.map((i) => i.severity)).toEqual(["warn"])
+    expect(result.passed).toBe(true)
+  })
+
+  it("leaves a preview that follows the standard alone, under every rule of the validator", () => {
+    expect(issuesOf(preview())).toEqual([])
+  })
+
+  it("reports a finding both files of a split pair carry once", () => {
+    const light = preview({ body: LEGACY_BODY })
+    const dark = light.replace('data-theme="light"', 'data-theme="dark"')
+    const rules = validatePreviewPair({
+      slug: "demo",
+      lightRaw: light,
+      darkRaw: dark,
+      lightBytes: Buffer.byteLength(light),
+      darkBytes: Buffer.byteLength(dark),
+      variantAnchors: [],
+      designMdRaw: DESIGN_MD,
+      standard: "block",
+    }).issues.map((i) => i.rule)
+    expect(rules.filter((rule) => rule === "standard-page")).toHaveLength(1)
+  })
+})
+
+const GALLERY = zone("gallery", "갤러리", cell("gallery", "<p>사진</p>"))
+
+describe("the preview standard — zones", () => {
+  it("stops a page whose first element is not the hero", () => {
+    const issue = finding(
+      preview({ main: [SCREENS, BUTTONS].join("\n") }),
+      "standard-hero"
+    )
+    expect(issue.fix).toContain('data-pv-zone="hero"')
+  })
+
+  it("stops a hero that carries no <h1>", () => {
+    const hero = HERO.replace("<h1>데모</h1>", "<p>데모</p>")
+    expect(
+      standardRules(preview({ main: [hero, SCREENS].join("\n") }))
+    ).toEqual(["standard-hero"])
+  })
+
+  it("stops a zone the zone list does not know, and names the ones it does", () => {
+    const issue = finding(
+      preview({ main: [HERO, SCREENS, GALLERY].join("\n") }),
+      "standard-zone-unknown"
+    )
+    expect(issue.fix).toContain('"gallery"')
+    expect(issue.fix).toContain(
+      "screens, buttons, inputs, selection, navigation, content, feedback, brand"
+    )
+  })
+
+  it("stops zones written out of order, and says which to move in front of which", () => {
+    const issue = finding(
+      preview({ main: [HERO, SCREENS, INPUTS, BUTTONS].join("\n") }),
+      "standard-zone-order"
+    )
+    expect(issue.fix).toContain('"buttons"')
+    expect(issue.fix).toContain('"inputs"')
+  })
+
+  it("stops a zone that appears twice", () => {
+    expect(
+      standardRules(
+        preview({ main: [HERO, SCREENS, BUTTONS, BUTTONS].join("\n") })
+      )
+    ).toEqual(["standard-zone-duplicate"])
+  })
+
+  it("stops a zone title that is not the one its identifier has, and gives the title", () => {
+    const renamed = BUTTONS.replace(">버튼</h2>", ">Button — XL / L</h2>")
+    const issue = finding(
+      preview({ main: [HERO, SCREENS, renamed].join("\n") }),
+      "standard-zone-title"
+    )
+    expect(issue.fix).toContain('"buttons"')
+    expect(issue.fix).toContain('"버튼"')
+    expect(issue.fix).toContain("Button — XL / L")
+  })
+
+  it("stops a preview that leaves out a zone every preview has", () => {
+    const issue = finding(
+      preview({ main: [HERO, BUTTONS].join("\n") }),
+      "standard-zone-missing"
+    )
+    expect(issue.fix).toContain('data-pv-zone="screens"')
+    expect(issue.fix).toContain(
+      '<h2 class="pv-zone-title" id="pv-screens">화면</h2>'
+    )
+  })
+
+  it("stops a screens zone that is not right after the hero, as one finding", () => {
+    expect(
+      standardRules(preview({ main: [HERO, BUTTONS, SCREENS].join("\n") }))
+    ).toEqual(["standard-screens"])
+  })
+
+  it("stops an element in the page that is neither the hero nor a zone", () => {
+    const issue = finding(
+      preview({
+        main: [HERO, SCREENS, '<div class="promo">이벤트</div>', BUTTONS].join(
+          "\n"
+        ),
+      }),
+      "standard-zone-shape"
+    )
+    expect(issue.fix).toContain('<div class="promo">')
+  })
+
+  it("stops a zone that is not named by its own title", () => {
+    const unlabelled = BUTTONS.replace(' aria-labelledby="pv-buttons"', "")
+    const issue = finding(
+      preview({ main: [HERO, SCREENS, unlabelled].join("\n") }),
+      "standard-zone-shape"
+    )
+    expect(issue.fix).toContain('aria-labelledby="pv-buttons"')
+  })
+
+  it("leaves out no finding when a zone is simply absent", () => {
+    // 없는 구역은 뺀다: a preview with the hero and the screens zone alone is
+    // whole. Whether a zone was right to be left out is the rubric's question.
+    expect(
+      standardRules(preview({ main: [HERO, SCREENS].join("\n") }))
+    ).toEqual([])
+  })
+})
+
+function buttonsWith(cells: string): string {
+  return preview({
+    main: [HERO, SCREENS, zone("buttons", "버튼", cells)].join("\n"),
+  })
+}
+
+describe("the preview standard — cells", () => {
+  it("stops a zone that holds no cell", () => {
+    const issue = finding(buttonsWith(""), "standard-zone-empty")
+    expect(issue.fix).toContain('"buttons"')
+  })
+
+  it("stops something in the cell grid that is not a cell", () => {
+    const issue = finding(
+      buttonsWith('<button class="btn" type="button">확인</button>'),
+      "standard-cell-shape"
+    )
+    expect(issue.fix).toContain('"buttons"')
+    expect(issue.fix).toContain('<div class="pv-cell">')
+  })
+
+  it("stops a cell with no label, and says which cell of which zone", () => {
+    const bare = `${cell("button-primary", "<b>확인</b>")}
+      <div class="pv-cell"><div class="pv-stage"><b>취소</b></div></div>`
+    const issue = finding(buttonsWith(bare), "standard-cell-label")
+    expect(issue.fix).toContain('cell 2 of the "buttons" zone')
+    expect(issue.fix).toContain('<p class="pv-label">')
+  })
+
+  it("stops a cell whose label is empty", () => {
+    expect(
+      standardRules(buttonsWith(cell(" <!-- todo --> ", "<b>확인</b>")))
+    ).toEqual(["standard-cell-label"])
+  })
+
+  it("stops a cell with two labels of its own", () => {
+    const twice = `<div class="pv-cell">
+        <p class="pv-label">button-primary</p>
+        <p class="pv-label">48 / 44 / 40</p>
+        <div class="pv-stage"><b>확인</b></div>
+      </div>`
+    const issue = finding(buttonsWith(twice), "standard-cell-label")
+    expect(issue.fix).toContain('"button-primary"')
+  })
+
+  it("stops a cell with no stage", () => {
+    const issue = finding(
+      buttonsWith(
+        '<div class="pv-cell"><p class="pv-label">button-primary</p><b>확인</b></div>'
+      ),
+      "standard-cell-stage"
+    )
+    expect(issue.fix).toContain('"button-primary"')
+    expect(issue.fix).toContain('<div class="pv-stage">')
+  })
+
+  it.each([
+    ["nothing", ""],
+    ["white space and a comment", "\n  <!-- 시연 -->\n"],
+    ["a template alone", "<template><b>확인</b></template>"],
+  ])("stops a cell whose stage holds %s", (_what, stage) => {
+    expect(standardRules(buttonsWith(cell("button-primary", stage)))).toEqual([
+      "standard-cell-stage",
+    ])
+  })
+
+  it("stops a cell with two stages", () => {
+    const two = `<div class="pv-cell">
+        <p class="pv-label">button-primary</p>
+        <div class="pv-stage"><b>확인</b></div>
+        <div class="pv-stage"><b>취소</b></div>
+      </div>`
+    expect(standardRules(buttonsWith(two))).toEqual(["standard-cell-stage"])
+  })
+
+  it("leaves alone the other writing a cell may carry between its label and its stage", () => {
+    // ADR 0015 fixes the cell's one label; where the dark label, the dummy-data
+    // mark and a cell's own attribution line sit is not decided, so it is not
+    // held.
+    const full = `<div class="pv-cell pv-cell--wide">
+        <p class="pv-label">button-primary (라이트 색 가정)</p>
+        <template data-theme-variant="dark"><p class="pv-label">button-primary</p></template>
+        <p class="catalog-dummy">버튼 글자는 레이아웃 시연용 더미 데이터입니다.</p>
+        <p class="catalog-attribution">문구는 공식 문서의 원문이다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <button class="btn" type="button">확인</button>
+          <p class="state">기본</p>
+        </div>
+      </div>`
+    expect(issuesOf(buttonsWith(full))).toEqual([])
+  })
+})
+
+const FRAME_LINK = '<link rel="stylesheet" href="/preview/_runtime/frame.css">'
+
+describe("the preview standard — the frame", () => {
+  it("stops a preview that does not load the frame's stylesheet", () => {
+    const issue = finding(
+      preview({ head: HEAD.replace(`${FRAME_LINK}\n`, "") }),
+      "standard-frame-link"
+    )
+    expect(issue.fix).toContain(FRAME_LINK)
+  })
+
+  it("stops a preview that loads the frame's stylesheet twice", () => {
+    expect(standardRules(preview({ head: `${HEAD}\n${FRAME_LINK}` }))).toEqual([
+      "standard-frame-link",
+    ])
+  })
+
+  it.each([
+    [
+      "in <head>",
+      { head: `${HEAD}\n<script>document.title = "데모"</script>` },
+    ],
+    ["in <body>", { afterMain: '\n<script>document.title = "데모"</script>' }],
+  ])("stops a script of the preview's own %s", (_where, parts) => {
+    const issue = finding(preview(parts), "standard-own-script")
+    expect(issue.fix).toContain("/preview/_runtime/iframe.js")
+    expect(standardRules(preview(parts))).toEqual(["standard-own-script"])
+  })
+
+  it.each([
+    [".pv-label", ".pv-label { letter-spacing: 0; }"],
+    [".pv-cell", ".screen .pv-cell > .btn { margin: 0; }"],
+    [
+      '[data-pv-zone="buttons"]',
+      '[data-pv-zone="buttons"] .btn { margin: 0; }',
+    ],
+    [".pv-cells", "@media (max-width: 600px) { .pv-cells { gap: 0; } }"],
+  ])("stops an entry style that names the frame's %s", (named, rule) => {
+    const issue = finding(
+      preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` }),
+      "standard-frame-selector"
+    )
+    expect(issue.fix).toContain(named)
+    expect(issue.fix).toContain("--pv-")
+  })
+
+  it("leaves alone a class that only looks like the frame's, and the variables the frame takes", () => {
+    const own = `${PAGE_STYLE}
+  .screen { border: 1px solid var(--pv-line); padding: var(--pv-gutter); }
+  .field[data-private] { border-radius: var(--radius); }
+`
+    expect(issuesOf(preview({ pageStyle: own }))).toEqual([])
+  })
+
+  it("stops a pv- class the frame does not have", () => {
+    const issue = finding(
+      buttonsWith(
+        cell("button-primary", '<div class="pv-card"><b>확인</b></div>')
+      ),
+      "standard-frame-class"
+    )
+    expect(issue.fix).toContain('"pv-card"')
+  })
+
+  it("stops a brand class on an element of the frame", () => {
+    const branded = `<div class="pv-cell">
+        <p class="pv-label">button-primary</p>
+        <div class="pv-stage plate-dark"><b>확인</b></div>
+      </div>`
+    const issue = finding(buttonsWith(branded), "standard-frame-class")
+    expect(issue.fix).toContain('"plate-dark"')
+    expect(issue.fix).toContain('<div class="pv-stage plate-dark">')
+  })
+
+  it("stops an inline style on an element of the frame", () => {
+    const wideByHand = `<div class="pv-cell" style="grid-column: 1 / -1">
+        <p class="pv-label">button-primary</p>
+        <div class="pv-stage"><b>확인</b></div>
+      </div>`
+    const issue = finding(buttonsWith(wideByHand), "standard-frame-class")
+    expect(issue.fix).toContain("pv-cell--wide")
+  })
+
+  it("stops an element beside the page", () => {
+    const issue = finding(
+      preview({
+        afterMain: '\n<section class="more"><p>더 보기</p></section>',
+      }),
+      "standard-outside-page"
+    )
+    expect(issue.fix).toContain('<section class="more">')
+  })
+
+  it("leaves alone an icon sprite beside the page", () => {
+    const sprite =
+      '<svg width="0" height="0" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol></svg>'
+    const html = preview().replace("<main", `${sprite}\n<main`)
+    expect(html).toContain(sprite)
+    expect(issuesOf(html)).toEqual([])
+  })
+})
+
+const FOOT = `<footer class="pv-foot">
+    <p class="catalog-attribution">문구는 데모의 공개 문서에서 옮겼다.</p>
+  </footer>`
+
+function pageWith(...children: Array<string>): string {
+  return preview({ main: children.join("\n  ") })
+}
+
+describe("the preview standard — the attribution line at the end", () => {
+  it("leaves alone a foot of attribution lines after the last zone", () => {
+    expect(issuesOf(pageWith(HERO, SCREENS, BUTTONS, FOOT))).toEqual([])
+  })
+
+  it("stops a foot that is not the page's last element", () => {
+    const issue = finding(
+      pageWith(HERO, SCREENS, FOOT, BUTTONS),
+      "standard-foot"
+    )
+    expect(issue.fix).toContain('<footer class="pv-foot">')
+  })
+
+  it("stops a second foot", () => {
+    expect(standardRules(pageWith(HERO, SCREENS, FOOT, FOOT))).toEqual([
+      "standard-foot",
+    ])
+  })
+
+  it.each([
+    ["nothing", '<footer class="pv-foot"></footer>'],
+    [
+      "something that is no attribution line",
+      '<footer class="pv-foot"><p class="catalog-attribution">문구는 공개 문서에서 옮겼다.</p><p>더 보기</p></footer>',
+    ],
+  ])("stops a foot that holds %s", (_what, foot) => {
+    expect(standardRules(pageWith(HERO, SCREENS, foot))).toEqual([
+      "standard-foot",
+    ])
+  })
+})
+
+// The government-identifier rule asks whether a dummy-data mark shares a
+// container with the identifier. The frame wraps every cell of a preview in
+// one page, one zone and one cell grid; none of those is a container in that
+// sense, or a mark in any cell would cover an identifier in every other.
+describe("the frame's wrappers and the government-identifier rule", () => {
+  const MASTHEAD = '<div class="masthead"><span>대한민국정부</span></div>'
+  const MARK =
+    '<p class="catalog-dummy">표시된 기관 표기는 레이아웃 시연용 더미 데이터입니다.</p>'
+  const marked = (
+    label: string,
+    stage: string
+  ): string => `<div class="pv-cell">
+        <p class="pv-label">${label}</p>
+        ${MARK}
+        <div class="pv-stage">${stage}</div>
+      </div>`
+  // The rule reports once for each theme's half of the document.
+  const rules = (html: string): Array<string> => [
+    ...new Set(issuesOf(html).map((i) => i.rule)),
+  ]
+
+  it("leaves alone an identifier whose cell carries the mark", () => {
+    const html = pageWith(
+      HERO,
+      SCREENS,
+      zone("navigation", "내비게이션", marked("masthead", MASTHEAD))
+    )
+    expect(issuesOf(html)).toEqual([])
+  })
+
+  it("stops an identifier whose mark sits in another cell of the same zone", () => {
+    const html = pageWith(
+      HERO,
+      SCREENS,
+      zone(
+        "navigation",
+        "내비게이션",
+        `${cell("masthead", MASTHEAD)}
+      ${marked("footer", "<p>누리집 바닥글</p>")}`
+      )
+    )
+    expect(rules(html)).toEqual(["government-identifier-unlabelled"])
+  })
+
+  it("stops an identifier whose mark sits in another zone", () => {
+    const html = pageWith(
+      HERO,
+      SCREENS,
+      zone("navigation", "내비게이션", cell("masthead", MASTHEAD)),
+      zone("content", "콘텐츠", marked("card", "<p>공지</p>"))
+    )
+    expect(rules(html)).toEqual(["government-identifier-unlabelled"])
+  })
+})
+
+// Built from its code: a backslash typed into a test string does not survive
+// every tool that writes this file.
+const BACKSLASH = String.fromCharCode(92)
+
+function styled(rule: string): string {
+  return preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })
+}
+
+describe("the preview standard — no leftover code", () => {
+  it("stops a style rule that selects nothing in the document", () => {
+    const issue = finding(
+      styled(".ghost { margin: 0; }"),
+      "standard-unused-rule"
+    )
+    expect(issue.severity).toBe("block")
+    expect(issue.fix).toContain("`.ghost`")
+    expect(issue.fix).toContain('"ghost"')
+  })
+
+  it("only warns about one in a preview still on the backlog", () => {
+    const found = issuesOf(styled(".ghost { margin: 0; }"), "warn").filter(
+      (i) => i.rule === "standard-unused-rule"
+    )
+    expect(found.map((i) => i.severity)).toEqual(["warn"])
+  })
+
+  it("names the first three and counts the rest", () => {
+    const issue = finding(
+      styled(
+        ".g1 { margin: 0; } .g2 { margin: 0; } #g3 { margin: 0; } .screen .g4 { margin: 0; } @media (max-width: 600px) { .g5 { margin: 0; } }"
+      ),
+      "standard-unused-rule"
+    )
+    expect(issue.fix).toContain("5 style rule(s)")
+    expect(issue.fix).toContain("`.g1`, `.g2`, `#g3` and 2 more")
+  })
+
+  it.each([
+    [
+      "a list one selector of which selects something",
+      ".ghost, .btn { margin: 0; }",
+    ],
+    ["a class it only excludes", ".btn:not(.ghost) { margin: 0; }"],
+    ["a class inside :is()", ".screen :is(.ghost, p) { margin: 0; }"],
+    ["an attribute it tests", '.btn[data-state="ghost"] { margin: 0; }'],
+    ["an element name", "details > summary { margin: 0; }"],
+    ["an escaped class name", `.sm${BACKSLASH}:ghost { margin: 0; }`],
+    ["the frame, which another rule holds", ".pv-ghost { margin: 0; }"],
+  ])("leaves alone a rule that names %s", (_what, rule) => {
+    expect(standardRules(styled(rule))).not.toContain("standard-unused-rule")
+  })
+
+  it("leaves alone a rule for a class only the dark half of a cell carries", () => {
+    const html = preview({
+      pageStyle: `${PAGE_STYLE}\n  .mark-dark { opacity: 0.9; }\n`,
+      main: [
+        HERO,
+        SCREENS,
+        zone(
+          "brand",
+          "브랜드 고유",
+          cell(
+            "logo",
+            '<img class="mark" src="/logos/demo.png" alt="데모"><template data-theme-variant="dark"><img class="mark mark-dark" src="/logos/demo.png" alt="데모"></template>'
+          )
+        ),
+      ].join("\n"),
+    })
+    expect(standardRules(html)).toEqual([])
+  })
+
+  const spaced = (times: number): string =>
+    buttonsWith(
+      cell(
+        "button-primary",
+        Array.from(
+          { length: times },
+          (_, i) => `<p style="margin-top: 8px">${i}번</p>`
+        ).join("")
+      )
+    )
+
+  it("warns about a style written on three elements, and never fails for it", () => {
+    const html = spaced(3)
+    const halves = splitMergedPreview(html, Buffer.byteLength(html))
+    const result = validatePreviewPair({
+      slug: "demo",
+      lightRaw: halves.light,
+      darkRaw: halves.dark,
+      lightBytes: halves.lightBytes,
+      darkBytes: halves.darkBytes,
+      served: halves.served,
+      variantAnchors: halves.variantAnchors,
+      designMdRaw: DESIGN_MD,
+      standard: "block",
+    })
+    expect(result.issues.map((i) => [i.rule, i.severity])).toEqual([
+      ["standard-inline-style-repeat", "warn"],
+    ])
+    expect(result.issues[0].fix).toContain('style="margin-top: 8px"')
+    expect(result.issues[0].fix).toContain("3 times")
+    expect(result.passed).toBe(true)
+  })
+
+  it("reads the same declarations the same however they are spaced", () => {
+    const html = buttonsWith(
+      cell(
+        "button-primary",
+        '<p style="margin-top: 8px">가</p><p style="margin-top:8px;">나</p><p style=" margin-top : 8px ; ">다</p>'
+      )
+    )
+    expect(standardRules(html)).toEqual(["standard-inline-style-repeat"])
+  })
+
+  it("leaves alone a style written on two elements", () => {
+    expect(issuesOf(spaced(2))).toEqual([])
+  })
+})
+
+// What the shared script does on a press is fixed (preview-runtime.test.ts):
+// it moves one of three aria states inside a marked group. A group marked any
+// other way is one the script passes over without a word, so the standard
+// says it.
+describe("the preview standard — choosing one of a set", () => {
+  const tabs = (state: string): string =>
+    `<div role="tablist" data-pv-toggle="${state}">
+          <button role="tab" type="button" data-pv-option aria-selected="true">추천</button>
+          <button role="tab" type="button" data-pv-option aria-selected="false">인기</button>
+        </div>`
+  const inNavigation = (stage: string): string =>
+    pageWith(
+      HERO,
+      SCREENS,
+      zone("navigation", "내비게이션", cell("tabs", stage))
+    )
+
+  it("leaves alone a group that names the state the shared script moves", () => {
+    expect(issuesOf(inNavigation(tabs("aria-selected")))).toEqual([])
+  })
+
+  it.each(["hidden", "", "aria-expanded"])(
+    'stops a group marked data-pv-toggle="%s"',
+    (state) => {
+      const issue = finding(inNavigation(tabs(state)), "standard-toggle")
+      expect(issue.fix).toContain("aria-selected, aria-pressed, aria-checked")
+    }
+  )
+
+  it("stops an option that is in no group", () => {
+    const issue = finding(
+      inNavigation('<button type="button" data-pv-option>추천</button>'),
+      "standard-toggle"
+    )
+    expect(issue.fix).toContain("data-pv-toggle")
+  })
+})

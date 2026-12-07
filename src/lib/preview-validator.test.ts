@@ -116,6 +116,10 @@ function makeInput(
     darkBytes: Buffer.byteLength(dark),
     designMdRaw: makeDesignMd(),
     variantAnchors: [],
+    // These fixtures are written the way previews were before the preview
+    // standard, so they are held to it the way such a preview is: warned.
+    // The standard's own tests are in preview-standard.test.ts.
+    standard: "warn",
     ...overrides,
   }
 }

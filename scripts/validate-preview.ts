@@ -33,6 +33,7 @@ import {
   splitLayoutHalves,
   splitMergedPreview,
 } from "../src/lib/preview-halves"
+import { standardSeverity } from "../src/lib/preview-standard-backlog"
 import { validatePreviewPair } from "../src/lib/preview-validator"
 import {
   DARK_PREVIEW_FILE,
@@ -208,6 +209,7 @@ function validateSlugDir(
     designMdRaw: readFileSync(mdPath, "utf8"),
     expectedLogoSrc,
     expectedWordmarkSrc,
+    standard: standardSeverity(slug),
   })
 }
 
@@ -304,6 +306,11 @@ function runStaging(args: CliArgs): void {
       designMdRaw: readFileSync(args.designMd, "utf8"),
       expectedLogoSrc: normalizeLogoSrc(args.expectedLogoSrc),
       expectedWordmarkSrc: normalizeLogoSrc(args.expectedWordmarkSrc),
+      // A staged preview is a new entry and belongs to no backlog, so the
+      // standard is its to follow. It warns here until the onboarding skill
+      // teaches the frame (#740 turns this to "block"): until then an author
+      // would be blocked by a rule its prompt has never named.
+      standard: "warn",
     })
   )
 }
