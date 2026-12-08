@@ -41,6 +41,14 @@ import type { TitledZone } from "./preview-zones"
 // - `<noscript>`. Those three checks take what it holds for text, as a page
 //   that runs scripts does, and a preview runs the shared script. The shared
 //   walk opens it as an element.
+// - An HTML comment closed the short way. The shared walk ends a comment at
+//   `-->` and nowhere else, so it reads on past `<!-->`, `<!--->` and `--!>`,
+//   where a browser closes it, and what stands between there and the next
+//   `-->` is seen by no check that walks the body. The three checks that read
+//   start tags close a comment where a browser does.
+// - A style rule that reaches the frame without naming it, by a part of a
+//   name, or by a name spelt with a backslash (`frameNamesIn` says what it
+//   takes as naming the frame).
 // - What the reading of start tags itself reads past (`startTagsOf` in
 //   `html-walk.ts` says what): a quote character in an unquoted attribute
 //   value, and a `<title>`, `<style>` or `<script>` inside an `<svg>`.
@@ -335,11 +343,31 @@ function isStylesheetLink(link: StartTag): boolean {
   return rel.includes("stylesheet") && !rel.includes("alternate")
 }
 
-/** The frame names a selector mentions: `.pv-…`, `#pv-…`, `[data-pv-…]`. */
+/**
+ * The attributes the frame's markup writes its names in, besides the
+ * `data-pv-…` attributes, which are the frame's by their own name.
+ */
+const FRAME_NAMED_IN = new Set(["class", "id", "aria-labelledby"])
+
+/**
+ * The frame names a selector mentions: `.pv-…`, `#pv-…`, `[data-pv-…]`, and
+ * a test of the attribute a frame name is written in (`[class~=pv-cell]`,
+ * `[id^="pv-"]`, `[aria-labelledby="pv-buttons"]`).
+ *
+ * An attribute test names the frame when a word of its value starts with the
+ * frame's prefix, or when it asks for a value that starts with `pv` alone
+ * (`[class^=pv]`, `[class|=pv]`). Read past: a test that reaches the frame's
+ * names by a part of them (`[class^="p"]`, `[class*="-cell"]`), a name spelt
+ * with a backslash, and a selector that reaches a frame element by no name
+ * at all (`section`, `main > div`).
+ */
 function frameNamesIn(selector: string): Array<string> {
-  // Blanked first, so a quoted value (`[title=".pv-x"]`) names nothing.
+  // Blanked first, so a quoted value (`[title=".pv-x"]`) names nothing. The
+  // blanking writes one character for each it reads (a backslash that ends
+  // the text aside, and nothing stands behind that), so a place found in the
+  // blanked text is the same place in the selector as written.
   const blanked = withoutStrings(selector)
-  return [
+  const names = [
     ...blanked.matchAll(
       new RegExp(
         `[.#]${FRAME_PREFIX}[\\w-]*|\\[\\s*data-${FRAME_PREFIX}[\\w-]*`,
@@ -347,6 +375,25 @@ function frameNamesIn(selector: string): Array<string> {
       )
     ),
   ].map((m) => m[0].replace(/^\[\s*/, "["))
+  // `[^\][]` and not `[^\]]`: a run of `[` with no `]` behind it would else
+  // be read again from every `[` in it.
+  for (const m of blanked.matchAll(/\[[^\][]*\]/g)) {
+    const written = selector.slice(m.index, m.index + m[0].length)
+    // The name may carry a namespace in front (`*|class`, `|class`).
+    const test =
+      /^\[\s*(?:[\w*-]*\|)?([\w-]+)\s*([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\s\]]*)/.exec(
+        written
+      )
+    if (test === null || !FRAME_NAMED_IN.has(test[1].toLowerCase())) continue
+    const value = test[3].replace(/^["']|["']$/g, "").toLowerCase()
+    const prefixAsked = test[2] === "^=" || test[2] === "|="
+    if (
+      value.split(/\s+/).some((word) => word.startsWith(FRAME_PREFIX)) ||
+      (prefixAsked && `${value}-` === FRAME_PREFIX)
+    )
+      names.push(written.replace(/\s+/g, " "))
+  }
+  return names
 }
 
 /** Every class token and every id the document writes on a tag. */
@@ -382,7 +429,8 @@ function missingName(
   written: { classes: Set<string>; ids: Set<string> }
 ): string | null {
   if (selector.includes("\\")) return null
-  let text = withoutStrings(selector).replace(/\[[^\]]*\]/g, " ")
+  // `[^\][]` here as in `frameNamesIn`, for the same run of `[`.
+  let text = withoutStrings(selector).replace(/\[[^\][]*\]/g, " ")
   for (let before = ""; before !== text;) {
     before = text
     text = text.replace(/\([^()]*\)/g, " ")

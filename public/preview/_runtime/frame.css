@@ -24,8 +24,8 @@
  * the page. The hero is the entry's to style, and reads it to line up with
  * the zones below.
  *
- * An entry's own <style> never names a .pv- class: the frame is styled here
- * and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
+ * An entry's own <style> never names the frame in a selector (a .pv- class,
+ * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
  * the above, and `src/lib/preview-standard.ts` holds the previews to it.
  */
 

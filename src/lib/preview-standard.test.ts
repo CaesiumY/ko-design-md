@@ -704,6 +704,52 @@ describe("the preview standard — the frame", () => {
     expect(issue.fix).toContain("--pv-")
   })
 
+  // The frame's names reached by a test of the attribute they are written
+  // in, and not by `.` or `#`.
+  it.each([
+    ["[class~=pv-cell]", "[class~=pv-cell] { border: 0; }"],
+    ['[class~="pv-zone-title"]', '[class~="pv-zone-title"] { margin: 0; }'],
+    ["[CLASS*='pv-ce']", "div[CLASS*='pv-ce'] > .btn { margin: 0; }"],
+    ['[id^="pv-"]', '[id^="pv-"] { margin: 0; }'],
+    ["[class|=pv]", "[class|=pv] { margin: 0; }"],
+    ["[class ^= 'pv' i]", ".screen, [class ^= 'pv' i] { margin: 0; }"],
+    [
+      '[aria-labelledby="pv-buttons"]',
+      '[aria-labelledby="pv-buttons"] .btn { margin: 0; }',
+    ],
+    ["[*|class~=pv-cell]", "[*|class~=pv-cell] { margin: 0; }"],
+    ["[|id=pv-buttons]", "[|id=pv-buttons] { margin: 0; }"],
+    ["[class~=pv-label]", ".btn:not([class~=pv-label]) { margin: 0; }"],
+    ['[class="card pv-cell"]', '[class="card pv-cell"] { margin: 0; }'],
+    ["[ class ~= pv-cell ]", "[\n    class ~= pv-cell\n  ] { margin: 0; }"],
+  ])(
+    "stops an entry style that names the frame by the attribute test %s",
+    (named, rule) => {
+      const html = preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })
+      expect(standardRules(html)).toEqual(["standard-frame-selector"])
+      expect(finding(html, "standard-frame-selector").fix).toContain(named)
+    }
+  )
+
+  it.each([
+    ["another attribute", '.btn[title="pv-x"] { margin: 0; }'],
+    [
+      "an attribute of the entry's own",
+      ".btn[data-state=pv-on] { margin: 0; }",
+    ],
+    [
+      "a class that only holds the letters",
+      '[class~="spv-cell"] { margin: 0; }',
+    ],
+  ])(
+    "leaves alone an attribute test that names the frame in %s",
+    (_what, rule) => {
+      expect(
+        standardRules(preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` }))
+      ).toEqual([])
+    }
+  )
+
   it("leaves alone a class that only looks like the frame's, and the variables the frame takes", () => {
     const own = `${PAGE_STYLE}
   .screen { border: 1px solid var(--pv-line); padding: var(--pv-gutter); }
