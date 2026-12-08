@@ -259,6 +259,34 @@ describe("the preview iframe runtime — choosing one of a set", () => {
     ])
   })
 
+  // The other way round: a press on the outer group's option. The inner
+  // group's options are descendants of the outer group too, and are not its.
+  it.each([
+    ["another state", "aria-pressed"],
+    ["the same state", "aria-selected"],
+  ])(
+    "leaves the options of a group inside alone when the outer group is pressed, with %s",
+    (_which, innerState) => {
+      const { doc } = open(
+        `<div id="outer" data-pv-toggle="aria-selected">` +
+          `<button id="first" data-pv-option aria-selected="false">바깥 가</button>` +
+          `<div data-pv-option aria-selected="true">` +
+          `<span id="inner" data-pv-toggle="${innerState}">` +
+          `<button data-pv-option ${innerState}="true">안 가</button>` +
+          `<button data-pv-option ${innerState}="false">안 나</button>` +
+          `</span></div></div>`
+      )
+      const innerBefore = doc.querySelector("#inner")!.outerHTML
+      doc.querySelector<HTMLElement>("#first")!.click()
+      const outer = [...doc.querySelectorAll("#outer > [data-pv-option]")]
+      expect(outer.map((el) => el.getAttribute("aria-selected"))).toEqual([
+        "true",
+        "false",
+      ])
+      expect(doc.querySelector("#inner")!.outerHTML).toBe(innerBefore)
+    }
+  )
+
   // A group can be written once for each theme. The dark one is not in the
   // document until the theme asks for it, so the listener cannot be bound to
   // the groups that exist at load.
