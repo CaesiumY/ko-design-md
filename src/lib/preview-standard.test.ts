@@ -646,6 +646,62 @@ describe("the preview standard — the frame", () => {
     ).toEqual(["standard-own-script"])
   })
 
+  // A script of the preview's own in all but the element: a handler written
+  // on a tag, and an address that is a script.
+  it.each([
+    [
+      "onclick",
+      '<button class="btn" type="button" onclick="this.remove()">확인</button>',
+    ],
+    [
+      "onsubmit",
+      '<form ONSUBMIT="return false"><button class="btn">확인</button></form>',
+    ],
+    [
+      "onload",
+      '<svg onload="document.title = 1" viewBox="0 0 1 1"><path d="M0 0"/></svg>',
+    ],
+    [
+      "onclick",
+      '<b>확인</b><template data-theme-variant="dark"><b onclick="this.remove()">다크</b></template>',
+    ],
+    ["javascript:", '<a class="btn" href="javascript:void(0)">확인</a>'],
+    ["javascript:", '<a class="btn" href=" JavaScript:void(0)">확인</a>'],
+    [
+      "javascript:",
+      '<form><button class="btn" formaction="javascript:void(0)">확인</button></form>',
+    ],
+  ])(
+    "stops a script written as %s on a tag for one of the preview's own",
+    (named, inStage) => {
+      const html = preview({ main: buttonsHolding(inStage) })
+      expect(standardRules(html)).toEqual(["standard-own-script"])
+      const { fix } = finding(html, "standard-own-script")
+      expect(fix).toContain(named)
+      expect(fix).toContain("/preview/_runtime/iframe.js")
+    }
+  )
+
+  it.each([
+    [
+      "an attribute whose name only holds the letters",
+      '<button class="btn" type="button" data-onclick="none">확인</button>',
+    ],
+    [
+      "a handler's name in the value of another attribute",
+      '<button class="btn" type="button" title="onclick=alert(1)">확인</button>',
+    ],
+    [
+      "an address that only holds the word",
+      '<a class="btn" href="#javascript:void(0)">확인</a>',
+    ],
+    ["a link that goes nowhere", '<a class="btn" href="#">확인</a>'],
+  ])("does not take %s for a script", (_what, inStage) => {
+    expect(standardRules(preview({ main: buttonsHolding(inStage) }))).toEqual(
+      []
+    )
+  })
+
   it("stops a script of the preview's own behind a comment that --!> closes", () => {
     expect(
       standardRules(

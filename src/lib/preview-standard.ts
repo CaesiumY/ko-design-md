@@ -61,8 +61,13 @@ import type { TitledZone } from "./preview-zones"
 //   beside its label and its stage is not decided (ADR 0015).
 // - An `<h1>` outside the hero. The hero is held to exactly one; whether a
 //   screen reproduction may carry one of its own is not decided (ADR 0015).
-// - An inline event handler (`onclick="…"`). It is a script of the preview's
-//   own in all but name; only `<script>` elements are counted.
+// - A script of the preview's own written some other way than a `<script>`
+//   element, an inline event handler or a `javascript:` address on a tag: an
+//   address spelt with a character reference (`isScriptAddress`), and a
+//   document that an `<iframe srcdoc>` or an `<object>` brings in.
+// - What the disclaimer strip holds. The check of what stands outside the
+//   page passes the strip by whole; the older disclaimer rule reads its
+//   sentences, and nothing reads what else is put in it.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
 //   the frame's address is counted where a browser makes an element of it,
 //   and not fetched: one a `media` attribute switches off, or one the address
@@ -334,6 +339,32 @@ const titleTag = (zone: TitledZone): string =>
 const FRAME_LINK = `<link rel="stylesheet" href="${FRAME_CSS_HREF}">`
 
 /**
+ * The name of an inline event handler: `on` and letters (`onclick`,
+ * `onsubmit`). Taken by its shape and not from a list of the events a browser
+ * knows, so an attribute of the entry's own that is spelt this way (`once`)
+ * is stopped with them; `data-onclick` and `on-press` are not.
+ */
+const HANDLER_ATTR = /^on[a-z]+$/
+
+/** The attributes an address that is a script is written in. */
+const ADDRESS_ATTRS = ["href", "xlink:href", "src", "action", "formaction"]
+
+/**
+ * Whether an attribute's value is a `javascript:` address, read as a browser
+ * reads an address: tabs and line breaks dropped, the space in front too, the
+ * scheme in any case. Read past: one spelt with a character reference
+ * (`&#106;avascript:`), which the shared reading of attributes does not
+ * decode.
+ */
+function isScriptAddress(value: string | undefined): boolean {
+  return (value ?? "")
+    .replace(/[\t\n\r]/g, "")
+    .trimStart()
+    .toLowerCase()
+    .startsWith("javascript:")
+}
+
+/**
  * Whether a `<link>` applies a stylesheet: `rel` holds the token `stylesheet`
  * and not `alternate`, which names a sheet the browser leaves off until the
  * reader picks it.
@@ -527,15 +558,36 @@ export function previewStandardProblems(
       `The preview loads the frame's stylesheet ${frameLinks.length} time(s). Add ${FRAME_LINK} to <head>, once: the zone titles, the cell grid and the labels are styled there and nowhere in the entry.`
     )
 
-  // One in a `<template>` is counted too: it runs once the template's content
-  // is put in the page.
+  // A script of the preview's own, in three of the ways a document writes
+  // one. A `<script src>` that is not the shared script is stopped by the
+  // older `foreign-script` rule of the preview validator. One in a `<template>` is counted too: it runs once the
+  // template's content is put in the page.
   const ownScripts = tags.filter(
     (el) => el.tag === "script" && !el.attrs.has("src")
   )
-  if (ownScripts.length > 0)
+  const handlers = tags.flatMap((el) =>
+    [...el.attrs.keys()]
+      .filter((name) => HANDLER_ATTR.test(name))
+      .map((name) => `${name} on <${el.tag}>`)
+  )
+  const scriptAddresses = tags.flatMap((el) =>
+    ADDRESS_ATTRS.filter((name) => isScriptAddress(el.attrs.get(name))).map(
+      (name) => `${name} on <${el.tag}>`
+    )
+  )
+  const ownWritten = [
+    ownScripts.length > 0 ? `${ownScripts.length} <script> element(s)` : "",
+    handlers.length > 0
+      ? `${handlers.length} inline event handler(s) (${firstFew(handlers)})`
+      : "",
+    scriptAddresses.length > 0
+      ? `${scriptAddresses.length} javascript: address(es) (${firstFew(scriptAddresses)})`
+      : "",
+  ].filter((part) => part !== "")
+  if (ownWritten.length > 0)
     add(
       "standard-own-script",
-      `The preview carries ${ownScripts.length} <script> element(s) of its own. A preview runs the shared script ${IFRAME_JS_SRC} and no other: take the script out. Choosing one of a set (tabs, a segmented control, chips) is done by the shared script, on a group marked data-pv-toggle.`
+      `The preview carries a script of its own: ${ownWritten.join(", ")}. A preview runs the shared script ${IFRAME_JS_SRC} and no other: take each out. Choosing one of a set (tabs, a segmented control, chips) is done by the shared script, on a group marked data-pv-toggle, and a control that must do nothing on a press is a <button type="button">.`
     )
 
   const frameSelectors = doc.selectors
