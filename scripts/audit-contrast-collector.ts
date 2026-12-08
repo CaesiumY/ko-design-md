@@ -267,18 +267,39 @@ export function collectContrast(): Collected {
         !isTransparent(cs.getPropertyValue(`border-${at}-color`))
     )
 
+  // Whether a box has a `box-shadow` and is visible. Whether a layer's
+  // colour is transparent is `reach`'s to read from the value as written.
+  const paintsShadow = (cs: CSSStyleDeclaration): boolean =>
+    cs.visibility === "visible" &&
+    cs.display !== "none" &&
+    cs.boxShadow !== "none"
+
+  // Whether a box paints its outline on screen: a style other than `none`,
+  // wider than 0, a colour that is not transparent, and it is visible.
+  const paintsOutline = (cs: CSSStyleDeclaration): boolean =>
+    cs.visibility === "visible" &&
+    cs.display !== "none" &&
+    cs.outlineStyle !== "none" &&
+    Number.parseFloat(cs.outlineWidth) > 0 &&
+    !isTransparent(cs.outlineColor)
+
   // Whether a `::before` or `::after`, by its computed style, paints a
-  // background, or a side of its border with nothing in its `content` — a
-  // box `reach` (src/lib/contrast-pseudo.ts) can place, the border by its
-  // bands (#699). A border drawn with glyphs or an image stays unread: the
-  // glyphs can spill past a small box onto the line while the box misses
-  // it. `none` is what an undeclared pseudo-element reports for `content`
-  // too, so that one test covers both; see `paintedPseudos` for why each of
-  // the others is there.
+  // background, or — with nothing in its `content` — a side of its border,
+  // a shadow or an outline: a box `reach` (src/lib/contrast-pseudo.ts) can
+  // place, the border by its bands (#699), a shadow or an outline by where
+  // it paints (#702). One that draws with glyphs or an image as well stays
+  // unread: the glyphs can spill past a small box onto the line while the
+  // box misses it. `none` is what an undeclared pseudo-element reports for
+  // `content` too, so that one test covers both; see `paintedPseudos` for why
+  // each of the others is there.
   const pseudoPaints = (cs: CSSStyleDeclaration): boolean => {
     if (cs.content === "none") return false
     if (ownOpacity(cs) === 0) return false
-    return paintsBackground(cs) || (cs.content === '""' && paintsBorder(cs))
+    if (paintsBackground(cs)) return true
+    return (
+      cs.content === '""' &&
+      (paintsBorder(cs) || paintsShadow(cs) || paintsOutline(cs))
+    )
   }
 
   // `document.elementsFromPoint` never returns a `pointer-events: none`
@@ -659,6 +680,7 @@ export function collectContrast(): Collected {
           style: cs.outlineStyle,
           width: cs.outlineWidth,
           offset: cs.outlineOffset,
+          colour: readColour(cs.outlineColor),
         },
         ownerBox: ownerBoxOf(el),
         ownerRadii: radiiOf(ownerStyle),
@@ -676,9 +698,9 @@ export function collectContrast(): Collected {
   }
 
   // Whether a `::before` or `::after` that `pseudoPaints` does not read still
-  // draws: glyphs or an image by its `content` (with a border or without),
-  // a shadow, an outline, a backdrop filter over what is behind it, or a
-  // border nothing of which shows.
+  // draws: glyphs or an image by its `content` (with a border, a shadow or
+  // an outline, or without), a backdrop filter over what is behind it, or a
+  // border or an outline nothing of which shows.
   // Such a one is not read, but the hit test can meet it (#692).
   const pseudoDrawsUnread = (cs: CSSStyleDeclaration): boolean =>
     pseudoDraws(cs) && !pseudoPaints(cs)
@@ -733,7 +755,7 @@ export function collectContrast(): Collected {
     for (let up = start; up !== null; up = up.parentElement) {
       if (ahead.has(up) || !hasShownPseudo(up)) continue
       // A layer the stack read had its painting pseudo-elements read with it;
-      // one that only draws — a shadow, glyphs — was not, and can
+      // one that only draws — glyphs, a backdrop filter — was not, and can
       // cover the line all the same, so it goes here too.
       const accept = read.has(up)
         ? (cs: CSSStyleDeclaration) => pseudoShows(cs) && !pseudoPaints(cs)
@@ -1039,30 +1061,13 @@ export function collectContrast(): Collected {
   // past what `left` and `top` say.
   //
   // `placeOnly` asks only where the box lies, not what it paints there (the
-  // placed pseudo-elements of `nearPseudosOf`): its own inset shadows, and
-  // its own `backdrop-filter`, then count for nothing — it filters what is behind inside the box and
+  // placed pseudo-elements of `nearPseudosOf`): its own `backdrop-filter`
+  // then counts for nothing — it filters what is behind inside the box and
   // makes a containing block only for descendants a pseudo-element has none
   // of. An ancestor's still does.
-  // Whether every layer of a computed `box-shadow` is `inset`: split on the
-  // commas outside parentheses, since colours carry commas of their own.
-  const insetOnly = (shadow: string): boolean => {
-    if (shadow === "none") return true
-    const layers: Array<string> = []
-    let depth = 0
-    let start = 0
-    for (let i = 0; i < shadow.length; i++) {
-      const ch = shadow[i]
-      if (ch === "(") depth++
-      else if (ch === ")") depth--
-      else if (ch === "," && depth === 0) {
-        layers.push(shadow.slice(start, i))
-        start = i + 1
-      }
-    }
-    layers.push(shadow.slice(start))
-    return layers.every((l) => /\binset\b/.test(l))
-  }
-
+  //
+  // Its own shadows and outline are not here at all: `reach` works out where
+  // they paint from the record (#702).
   function unsureFor(
     el: Element,
     pseudo: CSSStyleDeclaration,
@@ -1072,16 +1077,8 @@ export function collectContrast(): Collected {
       (u) => !placeOnly || !u.startsWith("backdrop-filter:")
     )
     for (const [name, value, initial] of [
-      // Paint that reaches past the box. An outline may or may not — one
-      // drawn inside the box does not — so it is handed over as `outline`
-      // and `reach` decides (#692).
+      // Paint that reaches past the box where it is not worked out.
       ["filter", pseudo.filter, "none"],
-      // Inset shadows only, under `placeOnly`: they paint inside the box.
-      [
-        "box-shadow",
-        placeOnly && insetOnly(pseudo.boxShadow) ? "none" : pseudo.boxShadow,
-        "none",
-      ],
       ["border-image-source", pseudo.borderImageSource, "none"],
       // A copy of the whole box painted beside it. Read by name: the
       // prefixed property has no camel-case field to rely on.

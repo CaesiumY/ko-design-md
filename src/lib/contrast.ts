@@ -318,8 +318,8 @@ export interface RawLayer extends RawColor {
   /**
    * The element draws by a `::before` or `::after` that is not among
    * `pseudos`, since it paints neither a background nor, with an empty
-   * `content`, a side of its border: glyphs of its `content`, a shadow, an
-   * outline or a backdrop filter. That one may be over
+   * `content`, a side of its border, a shadow or an outline: glyphs of its
+   * `content`, or a backdrop filter. That one may be over
    * the same line — out of the hit test's sight with `pointer-events: none`
    * — or be why the element is in front of the text, so `pseudoEffect`
    * composes none of the element's pseudo-elements, on any side.
@@ -797,8 +797,8 @@ function pseudoEffect(
       // Something else of its owner, of a layer between the owner and what
       // is read, or of the element read itself when that is text (`stack[0]`;
       // a surface's own layer is not in `stack`, and its pseudo-elements are
-      // not read at all), draws and is not read — glyphs, a shadow, a backdrop
-      // filter — and may be over the same line, out of the hit test's sight
+      // not read at all), draws and is not read — glyphs, a backdrop filter —
+      // and may be over the same line, out of the hit test's sight
       // with `pointer-events: none`, or be why the owner is in front of the
       // text. The paint alone is not what is there.
       if (
