@@ -41,6 +41,8 @@ import type { TitledZone } from "./preview-zones"
 //   the page passes them by; a script of the preview's own is stopped by its
 //   own check. A dark variant (`<template data-theme-variant>`) is stopped
 //   there, whatever it holds: the shared script renders it in the dark theme.
+// - Text written straight in a cell, in no element. What a cell carries
+//   beside its label and its stage is not decided (ADR 0015).
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
@@ -190,9 +192,13 @@ function classesOf(attrs: ReadonlyMap<string, string>): Array<string> {
   return (attrs.get("class") ?? "").split(/\s+/).filter((c) => c !== "")
 }
 
-/** The element children of `<body>`, each with its subtree. */
-function bodyTree(html: string): Array<El> {
+/**
+ * The element children of `<body>`, each with its subtree, and the text
+ * written straight in `<body>`, raw.
+ */
+function bodyTree(html: string): { roots: Array<El>; text: string } {
   const roots: Array<El> = []
+  let text = ""
   walkHtml<El>(html, {
     init: (node) => ({
       tag: node.tag,
@@ -206,10 +212,28 @@ function bodyTree(html: string): Array<El> {
       else node.parent.data.children.push(node.data)
     },
     onText: (top, raw) => {
-      if (top !== null) top.data.text += raw
+      if (top === null) text += raw
+      else top.data.text += raw
     },
   })
-  return roots
+  return { roots, text }
+}
+
+/** How much of a stray text a finding quotes. */
+const TEXT_IN_A_FINDING = 40
+
+/**
+ * Text written straight in an element of the frame's, quoted for a finding,
+ * or null when there is none. The frame's wrappers hold elements of the frame
+ * and nothing else, so text straight in one sits in no cell and under no
+ * label. An entity that renders as space is no text (`isBlankText`).
+ */
+function strayText(raw: string): string | null {
+  if (isBlankText(raw)) return null
+  const said = raw.replace(/\s+/g, " ").trim()
+  return said.length > TEXT_IN_A_FINDING
+    ? `"${said.slice(0, TEXT_IN_A_FINDING)}…"`
+    : `"${said}"`
 }
 
 const is = (el: El, tag: string, cls: string): boolean =>
@@ -504,7 +528,7 @@ export function previewStandardProblems(
 
   // ── the body: the page, its zones and their cells ────────────────────────
 
-  const roots = bodyTree(html)
+  const { roots, text: bodyText } = bodyTree(html)
   const pages = roots.filter((el) => is(el, "main", PAGE_CLASS))
   if (pages.length !== 1) {
     add(
@@ -538,6 +562,12 @@ export function previewStandardProblems(
         `<body> holds ${describe(el)} beside the page. Everything a preview shows is inside <main class="${PAGE_CLASS}">: move this element into a cell of the zone its use belongs to. Only one ${DISCLAIMER_CLASS} strip and <svg> icon sprites stand outside, and a sprite holds <defs> and <symbol> only.`
       )
     }
+    const beside = strayText(bodyText)
+    if (beside !== null)
+      add(
+        "standard-outside-page",
+        `<body> holds the text ${beside} beside the page, in no element. Everything a preview shows is inside <main class="${PAGE_CLASS}">: take the text out, or put what it names into a cell of the zone its use belongs to.`
+      )
   }
 
   checkFrameClasses(roots)
@@ -583,6 +613,13 @@ export function previewStandardProblems(
       add(
         "standard-hero",
         `The first element of <main class="${PAGE_CLASS}"> is not a hero that carries one <h1>. Open the page with <header class="${HERO_CLASS}" ${ZONE_ATTR}="hero"> and put the preview's one <h1> inside it; the hero has no zone title, the <h1> is its title.`
+      )
+
+    const inPage = strayText(page.text)
+    if (inPage !== null)
+      add(
+        "standard-zone-shape",
+        `<main class="${PAGE_CLASS}"> holds the text ${inPage} straight in it, in no zone. The page's children are the hero and <section class="${ZONE_CLASS}" ${ZONE_ATTR}="…"> zones only: take the text out, or write it as the label of the cell it describes.`
       )
 
     const feet = page.children.filter((el) => is(el, "footer", FOOT_CLASS))
@@ -664,10 +701,16 @@ export function previewStandardProblems(
       )
     for (const foot of feet.slice(0, 1)) {
       const lines = foot.children.filter((el) => is(el, "p", ATTRIBUTION_CLASS))
+      const inFoot = strayText(foot.text)
       if (lines.length === 0 || lines.length !== foot.children.length)
         add(
           "standard-foot",
           `${footTag} holds something other than attribution lines, or none. It holds <p class="${ATTRIBUTION_CLASS}"> lines only: take the foot out when the preview has no such line, and move anything else into a cell.`
+        )
+      else if (inFoot !== null)
+        add(
+          "standard-foot",
+          `${footTag} holds the text ${inFoot} straight in it, in no attribution line. It holds <p class="${ATTRIBUTION_CLASS}"> lines only: write the text as one, or take it out.`
         )
     }
   }
@@ -707,6 +750,18 @@ export function previewStandardProblems(
       )
       return
     }
+    const inZone = strayText(el.text)
+    if (inZone !== null)
+      add(
+        "standard-zone-shape",
+        `The zone "${zone.id}" holds the text ${inZone} straight in it, beside its title and its cells. A zone holds its title and one <div class="${CELLS_CLASS}"> and nothing else: take the text out, or write it as the label of the cell it describes.`
+      )
+    const inCells = strayText(cells.text)
+    if (inCells !== null)
+      add(
+        "standard-cell-shape",
+        `The cell grid of the "${zone.id}" zone holds the text ${inCells} straight in it, in no cell. <div class="${CELLS_CLASS}"> holds cells only: take the text out, or write it as the label of the cell it describes.`
+      )
     if (cells.children.length === 0) {
       add(
         "standard-zone-empty",
@@ -719,7 +774,8 @@ export function previewStandardProblems(
 
   // A cell is one label and one stage. What else it carries between them (the
   // dark label, a dummy-data mark, its own attribution line) and in what order
-  // is not decided (ADR 0015), so it is not held.
+  // is not decided (ADR 0015), so it is not held. Text written straight in a
+  // cell, in no element, is passed by with it.
   function checkCell(el: El, nth: number, zoneId: string): void {
     if (!is(el, "div", CELL_CLASS)) {
       add(

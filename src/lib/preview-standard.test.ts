@@ -727,6 +727,79 @@ describe("the preview standard — the attribution line at the end", () => {
   })
 })
 
+// The frame's wrappers hold elements of the frame and nothing else. Text
+// written straight in one is in no cell and under no label.
+describe("the preview standard — text written straight in the frame", () => {
+  const SAID = "이 구역은 버튼을 보여 준다"
+
+  it.each([
+    [
+      "in <body>, in front of the page",
+      preview().replace("<main", `${SAID}\n<main`),
+      "standard-outside-page",
+    ],
+    [
+      "in <body>, behind the page",
+      preview({ afterMain: `\n${SAID}` }),
+      "standard-outside-page",
+    ],
+    [
+      "in the page, in front of the hero",
+      pageWith(SAID, HERO, SCREENS, BUTTONS),
+      "standard-zone-shape",
+    ],
+    [
+      "in the page, behind the last zone",
+      pageWith(HERO, SCREENS, BUTTONS, SAID),
+      "standard-zone-shape",
+    ],
+    [
+      "in a zone, between its title and its cells",
+      pageWith(HERO, SCREENS, BUTTONS.replace("</h2>", `</h2>${SAID}`)),
+      "standard-zone-shape",
+    ],
+    [
+      "in a zone's cell grid, beside the cells",
+      pageWith(
+        HERO,
+        SCREENS,
+        BUTTONS.replace(
+          '<div class="pv-cells">',
+          `<div class="pv-cells">${SAID}`
+        )
+      ),
+      "standard-cell-shape",
+    ],
+    [
+      "in the foot, beside the attribution lines",
+      pageWith(HERO, SCREENS, FOOT.replace("</footer>", `${SAID}</footer>`)),
+      "standard-foot",
+    ],
+  ])("stops text %s", (_where, html, rule) => {
+    expect(html).toContain(SAID)
+    expect(standardRules(html)).toEqual([rule])
+    expect(finding(html, rule).fix).toContain(SAID)
+  })
+
+  it.each([
+    ["an HTML comment", "<!-- 구역은 여기부터 -->"],
+    ["a space written as an entity", "&nbsp;"],
+  ])("passes by %s between the frame's elements", (_what, between) => {
+    const html = pageWith(
+      between,
+      HERO,
+      between,
+      SCREENS,
+      BUTTONS.replace("</h2>", `</h2>${between}`).replace(
+        '<div class="pv-cells">',
+        `<div class="pv-cells">${between}`
+      ),
+      FOOT.replace("</footer>", `${between}</footer>`)
+    ).replace("<main", `${between}\n<main`)
+    expect(standardRules(html)).toEqual([])
+  })
+})
+
 // The government-identifier rule asks whether a dummy-data mark shares a
 // container with the identifier. The frame wraps every cell of a preview in
 // one page, one zone and one cell grid; none of those is a container in that
