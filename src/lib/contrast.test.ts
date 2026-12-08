@@ -1218,6 +1218,30 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
       expect(inset("rgb(0, 0, 0) -30px 0px 0px 20px inset")).toMatchObject(held)
     })
 
+    it("counts an inset shadow's corners by how the browser rounds them", () => {
+      // A diagonal offset of 30px each way moves the hole 42.4px, past a
+      // 40px negative spread: at a rounded corner a sliver of paint is left,
+      // so 2.4px deep and the corner squares of 60 + 40px are counted, and
+      // the top-left one, x 102..202 and y 202..302, reaches the line.
+      const inset = (shadow: string, radius: string) =>
+        textOver([
+          bare({
+            boxShadow: shadow,
+            radii: [radius, radius, radius, radius],
+          }),
+        ])
+      expect(
+        inset("rgb(0, 0, 0) 30px 30px 0px -40px inset", "60px")
+      ).toMatchObject(held)
+      // A square corner stays square however the spread grows the hole:
+      // 70px of negative spread under a 70px blur is a ring 35px deep,
+      // x 100..135 at its nearest, clear of the line, with no square at
+      // the corners.
+      expect(
+        inset("rgb(0, 0, 0) 0px 0px 70px -70px inset", "0px")
+      ).toMatchObject(judged)
+    })
+
     it("holds a line an outer shadow reaches by its offset, blur or spread", () => {
       // The rule is y 300..302, 28px under the line's bottom at 272.
       expect(

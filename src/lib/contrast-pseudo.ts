@@ -618,11 +618,14 @@ const BLUR_REACH = 1.5
  *   spread, if more than 0, and by its blur's reach. The box it is cut from
  *   is not taken out.
  * - an inset shadow: a ring inside the padding box, as deep as its spread
- *   and its blur's reach and the larger of its two offsets. The hole is cut
- *   short at its corners by the box's radii, plus the spread where that is
- *   negative and so widens the curve.
+ *   and its blur's reach and how far its offsets move it, corner to corner:
+ *   at a rounded corner a diagonal move uncovers a sliver the larger offset
+ *   alone would not. The hole is cut short at its corners by the box's
+ *   radii, plus the spread where that is negative and so widens the curve.
  * - an outline: the ring from `offset` past the border box out to `offset`
  *   plus its width; the hole's corners are the box's radii plus `offset`.
+ *
+ * A corner of no radius stays square in either, as the browser draws it.
  *
  * A shadow or an outline that is transparent paints nothing, nor does an
  * inset shadow no deeper than 0. Radii are scaled down to fit the box first,
@@ -641,15 +644,21 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
     right: box.x + box.w,
     bottom: box.y + box.h,
   }
-  const hollow = (outer: Rect, hole: Rect, more: number): EdgePaint => ({
+  const curve = (r: number, radiusGrowth: number): number =>
+    r === 0 ? 0 : Math.max(0, r + radiusGrowth)
+  const hollow = (
+    outer: Rect,
+    hole: Rect,
+    radiusGrowth: number
+  ): EdgePaint => ({
     outer,
     hole:
       radii === null || hole.right <= hole.left || hole.bottom <= hole.top
         ? null
         : hole,
     corners: (radii ?? []).map((r) => ({
-      rx: Math.max(0, r.rx + more),
-      ry: Math.max(0, r.ry + more),
+      rx: curve(r.rx, radiusGrowth),
+      ry: curve(r.ry, radiusGrowth),
     })),
   })
   const out: Array<EdgePaint> = []
@@ -669,7 +678,7 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
       out.push({ outer: moved, hole: null, corners: [] })
       continue
     }
-    const depth = s.spread + blur + Math.max(Math.abs(s.x), Math.abs(s.y))
+    const depth = s.spread + blur + Math.hypot(s.x, s.y)
     if (depth <= 0) continue
     const v = box.lengths
     const padding = {
