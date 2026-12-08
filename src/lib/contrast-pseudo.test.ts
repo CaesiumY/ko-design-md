@@ -75,7 +75,16 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   clipPath: "none",
   maskImage: "none",
   mixBlendMode: "normal",
-  outline: { style: "none", width: "0px", offset: "0px" },
+  outline: {
+    style: "none",
+    width: "0px",
+    offset: "0px",
+    colour: {
+      onWhite: { r: 0, g: 0, b: 0 },
+      onBlack: { r: 0, g: 0, b: 0 },
+      opacity: 1,
+    },
+  },
   owner: box(),
   chain: [],
   ...over,
@@ -300,8 +309,13 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
   describe("an outline", () => {
     // Ridi's book covers: `outline: 1px solid; outline-offset: -1px` draws
     // a ring in the outermost pixel of the box, inside it.
+    const black = {
+      onWhite: { r: 0, g: 0, b: 0 },
+      onBlack: { r: 0, g: 0, b: 0 },
+      opacity: 1,
+    }
     const ring = (width: string, offset: string) => ({
-      outline: { style: "solid", width, offset },
+      outline: { style: "solid", width, offset, colour: black },
     })
 
     it("drawn inside the box leaves a line clear of the ring covered", () => {
@@ -324,18 +338,29 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
       ).toBe("unsure")
     })
 
-    it("holds one that paints past the box, as #691 did", () => {
-      // 1px wide at offset 0 is a ring just outside the box, onto whatever
-      // is beside it: the box no longer says where it paints.
+    it("holds one past the box only where its ring reaches the line (#702)", () => {
+      // 1px wide at offset 0 is a ring just outside the 2px rule at y 300..302:
+      // y 299..303, clear of the line at 248..272. At offset 28 it runs out
+      // to y 271, over the line's last row.
       expect(
         reach(pseudo({ ...ring("1px", "0px"), top: "100px", height: "2px" }))
+      ).toBe("none")
+      expect(
+        reach(pseudo({ ...ring("1px", "28px"), top: "100px", height: "2px" }))
       ).toBe("unsure")
     })
 
     it("is nothing when it is not drawn", () => {
       expect(
         reach(
-          pseudo({ outline: { style: "none", width: "3px", offset: "4px" } })
+          pseudo({
+            outline: {
+              style: "none",
+              width: "3px",
+              offset: "4px",
+              colour: black,
+            },
+          })
         )
       ).toBe("all")
       expect(reach(pseudo(ring("0px", "4px")))).toBe("all")
