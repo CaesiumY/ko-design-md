@@ -628,9 +628,9 @@ const BLUR_REACH = 1.5
  * A corner of no radius stays square in either, as the browser draws it.
  *
  * A shadow or an outline that is transparent paints nothing, nor does an
- * inset shadow no deeper than 0. Radii are scaled down to fit the box first,
- * as the browser does; a radius that cannot be read leaves every ring with
- * no hole. Null when a shadow or the outline cannot be read: a length not in
+ * inset shadow no deeper than 0 in a box with square corners. Radii are
+ * scaled down to fit the box first, as the browser does; a radius that
+ * cannot be read leaves every ring with no hole. Null when a shadow or the outline cannot be read: a length not in
  * pixels, a value not taken apart, or the browser's own focus ring
  * (`outline-style: auto`), drawn where its width does not say.
  */
@@ -661,6 +661,7 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
       ry: curve(r.ry, radiusGrowth),
     })),
   })
+  const square = radii !== null && radii.every((r) => r.rx === 0 && r.ry === 0)
   const out: Array<EdgePaint> = []
   for (const s of shadows) {
     if (s.clear) continue
@@ -679,7 +680,12 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
       continue
     }
     const depth = s.spread + blur + Math.hypot(s.x, s.y)
-    if (depth <= 0) continue
+    // No deeper than 0, the moved hole holds the padding box whole only
+    // where its corners are square: a rounded corner, an elliptical one
+    // above all, is not cleared evenly by the spread, so its square is kept.
+    // The hole lies inside the moved shape the shadow is cut from, and past
+    // that square the shape's side is straight, so nothing else is painted.
+    if (depth <= 0 && square) continue
     const v = box.lengths
     const padding = {
       left: border.left + v.borderLeftWidth,
@@ -697,7 +703,22 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
   const offset = px(o.offset)
   if (width === null || offset === null) return null
   if (width > 0 && !transparent(o.colour)) {
-    out.push(hollow(grow(border, offset + width), grow(border, offset), offset))
+    // An offset far enough in to fold the box past itself leaves the
+    // outline at least twice its width across each way, centred on the box
+    // (CSS UI 4 `outline-offset`).
+    const across = (length: number): number =>
+      Math.max(length + 2 * (offset + width), 2 * width)
+    const w = across(box.w)
+    const h = across(box.h)
+    const cx = box.x + box.w / 2
+    const cy = box.y + box.h / 2
+    const outer = {
+      left: cx - w / 2,
+      top: cy - h / 2,
+      right: cx + w / 2,
+      bottom: cy + h / 2,
+    }
+    out.push(hollow(outer, grow(outer, -width), offset))
   }
   return out
 }

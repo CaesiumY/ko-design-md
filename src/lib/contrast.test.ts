@@ -1242,6 +1242,31 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
       ).toMatchObject(judged)
     })
 
+    it("counts a rounded inset shadow's corners even when it is no deeper than 0", () => {
+      // 30px wide and 70px tall ellipses at the corners (150px by 50px, plus
+      // the 20px negative spread). An offset of 14px each way leaves the hole
+      // -0.2px deep, but an elliptical corner is not cleared evenly by the
+      // spread: paint may be left near the curve, so the corner squares,
+      // x 100..270 and y 200..270 at the top left, count and reach the line.
+      expect(
+        textOver([
+          bare({
+            boxShadow: "rgb(0, 0, 0) 14px 14px 0px -20px inset",
+            radii: ["150px 50px", "150px 50px", "150px 50px", "150px 50px"],
+          }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("holds a line an outline drawn far inside the box crosses", () => {
+      // An offset of -100px folds a 300x120 box past itself: the browser
+      // keeps the outline at least twice its width across, centred, so a 2px
+      // one is a 104x4 bar at x 198..302 and y 258..262, over the line.
+      expect(textOver([bare(ring("solid", "2px", "-100px"))])).toMatchObject(
+        held
+      )
+    })
+
     it("holds a line an outer shadow reaches by its offset, blur or spread", () => {
       // The rule is y 300..302, 28px under the line's bottom at 272.
       expect(
