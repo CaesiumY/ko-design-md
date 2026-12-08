@@ -13,7 +13,9 @@ import type { ValidationIssue } from "./draft-validator"
 // already follows the standard, so a line cannot outlive its reason. Nothing
 // is added: a preview that does not follow the standard and is not listed is
 // fixed, not listed. `preview-standard-backlog.test.ts` fails a slug that was
-// not on the list on its first day.
+// not on the list on its first day. A slug that left the list and is put back
+// is not failed by it: the test keeps no record of who left, and refusing
+// that line is the reviewer's.
 export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "11st",
   "baemin",

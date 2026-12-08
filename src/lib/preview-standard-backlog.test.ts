@@ -20,7 +20,8 @@ const issue = (
 // The slugs whose previews were written before the standard came in, as the
 // list stood on its first day. A second copy on purpose, and one that is never
 // added to: it is what "the list only shrinks" is held against. A slug that
-// leaves the list stays here.
+// leaves the list stays here, so this does not stop a slug that left from
+// being put back: that is for the reviewer of the PR that does it.
 const WRITTEN_BEFORE_THE_STANDARD: ReadonlyArray<string> = [
   "11st",
   "baemin",

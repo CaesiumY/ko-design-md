@@ -524,6 +524,139 @@ describe("the preview standard — the frame", () => {
     expect(standardRules(html)).toEqual([])
   })
 
+  // The frame's link written where a browser makes no element of it: the
+  // preview loads no frame, whatever the text says.
+  const NO_LINK = HEAD.replace(`${FRAME_LINK}\n`, "")
+
+  it.each([
+    [
+      "in a CSS comment",
+      preview({ head: NO_LINK, pageStyle: `${PAGE_STYLE}/* ${FRAME_LINK} */` }),
+    ],
+    [
+      "in the <title>",
+      preview({
+        head: NO_LINK.replace("데모 preview", `데모 ${FRAME_LINK}`),
+      }),
+    ],
+    [
+      "in a <noscript>, which a page that runs scripts reads as text",
+      preview({ head: `${NO_LINK}\n<noscript>${FRAME_LINK}</noscript>` }),
+    ],
+    [
+      "in the value of another tag's attribute",
+      preview({
+        head: `${NO_LINK}\n<meta name="note" content='${FRAME_LINK}'>`,
+      }),
+    ],
+    [
+      "in a <textarea>",
+      preview({
+        head: NO_LINK,
+        main: buttonsHolding(
+          `<textarea aria-label="코드">${FRAME_LINK}</textarea>`
+        ),
+      }),
+    ],
+    [
+      "in a <template> behind a <template> it holds",
+      preview({
+        head: NO_LINK,
+        main: buttonsHolding(
+          `<b>확인</b><template><template></template>${FRAME_LINK}</template>`
+        ),
+      }),
+    ],
+    [
+      "behind a <plaintext>, after which nothing is markup",
+      preview({
+        head: NO_LINK,
+        main: buttonsHolding(`<plaintext>${FRAME_LINK}`),
+      }),
+    ],
+    [
+      "with the frame's address in the value of another attribute",
+      preview({
+        head: HEAD.replace(
+          FRAME_LINK,
+          `<link rel="stylesheet" data-note=' href="/preview/_runtime/frame.css"' href="/preview/_runtime/tokens.css">`
+        ),
+      }),
+    ],
+  ])("does not count the frame's link written %s", (_where, html) => {
+    expect(html).toContain("/preview/_runtime/frame.css")
+    expect(standardRules(html)).toEqual(["standard-frame-link"])
+  })
+
+  it("counts the frame's link when a quoted value in front of its address holds a >", () => {
+    const link =
+      '<link data-note="a > b" rel="stylesheet" href="/preview/_runtime/frame.css">'
+    expect(
+      standardRules(preview({ head: HEAD.replace(FRAME_LINK, link) }))
+    ).toEqual([])
+  })
+
+  it.each([
+    [
+      "in a <textarea>",
+      {
+        main: buttonsHolding(
+          '<textarea aria-label="코드"><script>document.title = "데모"</script></textarea>'
+        ),
+      },
+    ],
+    [
+      "in the value of an attribute",
+      {
+        main: buttonsHolding(
+          '<button class="btn" type="button" title="<script>">확인</button>'
+        ),
+      },
+    ],
+    ["in a CSS comment", { pageStyle: `${PAGE_STYLE}/* <script> */` }],
+  ])(
+    "does not take the word <script> written %s for a script",
+    (_where, parts) => {
+      expect(preview(parts)).toContain("<script>")
+      expect(standardRules(preview(parts))).toEqual([])
+    }
+  )
+
+  it("does not take the shared script for one of the preview's own when a quoted value in front of its address holds a >", () => {
+    const shared =
+      '<script data-note="a > b" src="/preview/_runtime/iframe.js" defer></script>'
+    const html = preview({
+      head: HEAD.replace(
+        '<script src="/preview/_runtime/iframe.js" defer></script>',
+        shared
+      ),
+    })
+    expect(html).toContain(shared)
+    expect(standardRules(html)).toEqual([])
+  })
+
+  it("stops a script of the preview's own that writes src= in the value of another attribute", () => {
+    expect(
+      standardRules(
+        preview({
+          afterMain:
+            '\n<script data-note=" src=shared.js">document.title = "데모"</script>',
+        })
+      )
+    ).toEqual(["standard-own-script"])
+  })
+
+  it("stops a script of the preview's own behind a comment that --!> closes", () => {
+    expect(
+      standardRules(
+        preview({
+          afterMain:
+            '\n<!-- 메모 --!><script>document.title = "데모"</script><!-- 끝 -->',
+        })
+      )
+    ).toEqual(["standard-own-script"])
+  })
+
   it("does not take a script that is commented out for one of the preview's own", () => {
     expect(
       issuesOf(
@@ -879,6 +1012,28 @@ describe("the preview standard — no leftover code", () => {
       "</main>",
       '<!-- <i class="ghost"></i> --></main>'
     )
+    expect(standardRules(html)).toEqual(["standard-unused-rule"])
+  })
+
+  it.each([
+    [
+      "in the value of another attribute",
+      `<button class="btn" type="button" title='class="ghost"'>확인</button>`,
+    ],
+    [
+      "in a <textarea>",
+      '<textarea aria-label="코드"><i class="ghost"></i></textarea>',
+    ],
+  ])("does not take a class written only %s as carried", (_where, inStage) => {
+    const html = preview({
+      pageStyle: `${PAGE_STYLE}\n  .ghost { margin: 0; }\n`,
+      main: [
+        HERO,
+        SCREENS,
+        zone("buttons", "버튼", cell("button-primary", inStage)),
+      ].join("\n"),
+    })
+    expect(html).toContain('class="ghost"')
     expect(standardRules(html)).toEqual(["standard-unused-rule"])
   })
 

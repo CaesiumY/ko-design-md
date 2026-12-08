@@ -1,4 +1,4 @@
-import { isBlankText, walkHtml } from "./html-walk"
+import { isBlankText, startTagsOf, walkHtml } from "./html-walk"
 import {
   ATTRIBUTION_CLASS,
   DISCLAIMER_CLASS,
@@ -7,6 +7,7 @@ import {
 } from "./preview-marks"
 import { SCREENS_ZONE, TITLED_ZONES } from "./preview-zones"
 import { splitSelectorList, withoutStrings } from "./selector-text"
+import type { StartTag } from "./html-walk"
 import type { TitledZone } from "./preview-zones"
 
 // The preview standard (ADR 0015) as far as a machine can hold a preview to
@@ -27,15 +28,22 @@ import type { TitledZone } from "./preview-zones"
 // - Markup inside `<template>`. The dark half of a cell (a label, a logo) is
 //   written there, and the shared walk does not open it. So no check that
 //   walks the body sees in there: not the zones and cells, not a frame class
-//   or a `style` on a frame element, not a toggle group. Two checks read the
-//   document's text and so do look in there: the class and id names written
-//   in a template are collected for the unused-rule check, and a `<script>`
-//   in one is counted as a script of the preview's own, since it runs once
-//   the template's content is put in the page. A frame link in one is not
-//   counted: until then it loads nothing.
-// - A `<template>` inside a `<template>`. The frame-link check ends a template
-//   at the first `</template>` it meets, so a frame link written after the
-//   inner one closes, still inside the outer one, is counted.
+//   or a `style` on a frame element, not a toggle group. Three checks read
+//   every start tag of the document and so do look in there: the class and id
+//   names written in a template are collected for the unused-rule check, and
+//   a `<script>` in one is counted as a script of the preview's own, since it
+//   runs once the template's content is put in the page. A frame link in one
+//   is not counted: until then it loads nothing.
+// - A `<template>` inside a `<template>`. The shared walk ends a template at
+//   the first `</template>` it meets, so what is written after the inner one
+//   closes, still inside the outer one, is walked as if it stood on the page.
+//   The three checks that read start tags count the templates they are in.
+// - `<noscript>`. Those three checks take what it holds for text, as a page
+//   that runs scripts does, and a preview runs the shared script. The shared
+//   walk opens it as an element.
+// - What the reading of start tags itself reads past (`startTagsOf` in
+//   `html-walk.ts` says what): a quote character in an unquoted attribute
+//   value, and a `<title>`, `<style>` or `<script>` inside an `<svg>`.
 // - What stands beside the page and is not rendered: a `<template>` that is no
 //   dark variant, a `<script>`, a `<style>`. The check of what stands outside
 //   the page passes them by; a script of the preview's own is stopped by its
@@ -43,14 +51,14 @@ import type { TitledZone } from "./preview-zones"
 //   there, whatever it holds: the shared script renders it in the dark theme.
 // - Text written straight in a cell, in no element. What a cell carries
 //   beside its label and its stage is not decided (ADR 0015).
+// - An `<h1>` outside the hero. The hero is held to exactly one; whether a
+//   screen reproduction may carry one of its own is not decided (ADR 0015).
 // - An inline event handler (`onclick="…"`). It is a script of the preview's
 //   own in all but name; only `<script>` elements are counted.
 // - Whether the frame's stylesheet loads. A `<link rel="stylesheet">` with
-//   the frame's address is counted, outside HTML comments, and not fetched:
-//   one a `media` attribute switches off, or one the address of which the
-//   server does not answer, still counts.
-// - `<!--` inside a `<script>` or a `<style>`. The text between it and the
-//   next `-->` is taken for an HTML comment and not read.
+//   the frame's address is counted where a browser makes an element of it,
+//   and not fetched: one a `media` attribute switches off, or one the address
+//   of which the server does not answer, still counts.
 // - A style rule that selects nothing for a reason other than a class or an id
 //   no element carries (`unusedRules` says what it takes as selecting).
 
@@ -318,58 +326,13 @@ const titleTag = (zone: TitledZone): string =>
 const FRAME_LINK = `<link rel="stylesheet" href="${FRAME_CSS_HREF}">`
 
 /**
- * The document's text with its HTML comments blanked: what a browser makes
- * elements of. A tag in a comment is no tag, so a commented-out `<link>`
- * loads nothing and a class written in one is on no element.
+ * Whether a `<link>` applies a stylesheet: `rel` holds the token `stylesheet`
+ * and not `alternate`, which names a sheet the browser leaves off until the
+ * reader picks it.
  */
-function withoutHtmlComments(html: string): string {
-  // `<!-->` and `<!--->` are whole comments too: HTML closes a comment that
-  // opens with `>` or `->` there and then, and what follows is markup.
-  return html.replace(/<!--(?:>|->|[\s\S]*?-->)/g, " ")
-}
-
-/**
- * A text with every `<template>` and what it holds blanked. The name must end
- * where it is written: `<template-card>` is an element of the page's own.
- */
-function withoutTemplates(text: string): string {
-  return text.replace(/<template(?=[\s/>])[\s\S]*?<\/template\s*>/gi, " ")
-}
-
-/**
- * Every start tag of one element name in a text. The name ends where it is
- * written here too: `<link-card>` is no `<link>`.
- */
-function startTags(text: string, tag: string): Array<string> {
-  return [...text.matchAll(new RegExp(`<${tag}(?=[\\s/>])[^>]*>`, "gi"))].map(
-    (m) => m[0]
-  )
-}
-
-/**
- * Whether a `<link>` start tag applies a stylesheet: `rel` holds the token
- * `stylesheet` and not `alternate`, which names a sheet the browser leaves
- * off until the reader picks it.
- */
-function isStylesheetLink(startTag: string): boolean {
-  const rel = (attrOf(startTag, "rel") ?? "").toLowerCase().split(/\s+/)
+function isStylesheetLink(link: StartTag): boolean {
+  const rel = (link.attrs.get("rel") ?? "").toLowerCase().split(/\s+/)
   return rel.includes("stylesheet") && !rel.includes("alternate")
-}
-
-/** An attribute's value in a start tag, or null when the tag has none. */
-function attrOf(startTag: string, name: string): string | null {
-  // `[\s"']` in front and not `\b`: a hyphen is no word character, so `\b`
-  // would find `src` inside `data-src`.
-  const m = new RegExp(
-    `[\\s"']${name}\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]*)`,
-    "i"
-  ).exec(startTag)
-  return m === null ? null : unquoted(m[1])
-}
-
-/** An attribute's value as the tag writes it, without the quotes around it. */
-function unquoted(raw: string): string {
-  return /^["']/.test(raw) ? raw.slice(1, -1) : raw
 }
 
 /** The frame names a selector mentions: `.pv-…`, `#pv-…`, `[data-pv-…]`. */
@@ -386,19 +349,17 @@ function frameNamesIn(selector: string): Array<string> {
   ].map((m) => m[0].replace(/^\[\s*/, "["))
 }
 
-/** Every class token and every id the document's text writes on a tag. */
-function namesWritten(html: string): {
+/** Every class token and every id the document writes on a tag. */
+function namesWritten(tags: ReadonlyArray<StartTag>): {
   classes: Set<string>
   ids: Set<string>
 } {
   const classes = new Set<string>()
   const ids = new Set<string>()
-  for (const m of html.matchAll(
-    /[\s"'](class|id)\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/gi
-  )) {
-    const value = unquoted(m[2])
-    if (m[1].toLowerCase() === "id") ids.add(value.trim())
-    else for (const c of value.split(/\s+/)) if (c !== "") classes.add(c)
+  for (const { attrs } of tags) {
+    const id = attrs.get("id")
+    if (id !== undefined) ids.add(id.trim())
+    for (const c of classesOf(attrs)) classes.add(c)
   }
   return { classes, ids }
 }
@@ -438,23 +399,25 @@ function missingName(
  * first selector of each is missing.
  *
  * A rule is unused when every selector of its list asks for a class or an id
- * that the document's text writes on no tag. The names are collected from the
- * whole text outside HTML comments, `<template>` and all, since the dark half
- * of a cell lives in one: reading more names only spares a rule. A name in a
- * comment is on no element, and is not collected. Nothing adds a class after
- * load (the shared script sets `data-theme` and the aria state of a chosen
- * option, and a preview has no script of its own), so a class no tag carries
- * is a class no element will have.
+ * that the document writes on no tag. The names are collected from every
+ * start tag of the document, those in a `<template>` included, since the dark
+ * half of a cell lives in one: reading more names only spares a rule. A name
+ * written where a browser makes no element of it (an HTML comment, the value
+ * of another attribute, a `<textarea>`) is not collected. Nothing adds a
+ * class after load (the shared script sets `data-theme` and the aria state of
+ * a chosen option, and a preview has no script of its own), so a class no tag
+ * carries is a class no element will have.
  *
  * A rule that names the frame is not judged here: `standard-frame-selector`
  * takes it out whole.
  */
 function unusedRules(
-  doc: StandardDocument
+  selectors: ReadonlyArray<string>,
+  tags: ReadonlyArray<StartTag>
 ): Array<{ rule: string; missing: string }> {
-  const written = namesWritten(withoutHtmlComments(doc.html))
+  const written = namesWritten(tags)
   const out: Array<{ rule: string; missing: string }> = []
-  for (const list of doc.selectors) {
+  for (const list of selectors) {
     if (frameNamesIn(list).length > 0) continue
     const missing = splitSelectorList(list).map((selector) =>
       missingName(selector, written)
@@ -497,10 +460,18 @@ export function previewStandardProblems(
   // Asked of every preview, whatever shape its body has: a preview written
   // before the standard is exactly where these are still to be answered.
 
-  const live = withoutHtmlComments(html)
+  // The start tags a browser makes elements of, the whole document over. Text
+  // that only looks like a tag (in a comment, in an attribute's value, in a
+  // `<style>` or a `<textarea>`) is none of them.
+  const tags = startTagsOf(html)
 
-  const frameLinks = startTags(withoutTemplates(live), "link").filter(
-    (tag) => isStylesheetLink(tag) && attrOf(tag, "href") === FRAME_CSS_HREF
+  // A link in a `<template>` loads nothing until a script puts it in the page.
+  const frameLinks = tags.filter(
+    (el) =>
+      el.tag === "link" &&
+      !el.inTemplate &&
+      isStylesheetLink(el) &&
+      el.attrs.get("href") === FRAME_CSS_HREF
   )
   if (frameLinks.length !== 1)
     add(
@@ -508,8 +479,10 @@ export function previewStandardProblems(
       `The preview loads the frame's stylesheet ${frameLinks.length} time(s). Add ${FRAME_LINK} to <head>, once: the zone titles, the cell grid and the labels are styled there and nowhere in the entry.`
     )
 
-  const ownScripts = startTags(live, "script").filter(
-    (tag) => attrOf(tag, "src") === null
+  // One in a `<template>` is counted too: it runs once the template's content
+  // is put in the page.
+  const ownScripts = tags.filter(
+    (el) => el.tag === "script" && !el.attrs.has("src")
   )
   if (ownScripts.length > 0)
     add(
@@ -575,7 +548,7 @@ export function previewStandardProblems(
 
   // ── no leftover code (ADR 0017) ──────────────────────────────────────────
 
-  const unused = unusedRules(doc)
+  const unused = unusedRules(doc.selectors, tags)
   if (unused.length > 0)
     add(
       "standard-unused-rule",
@@ -612,7 +585,7 @@ export function previewStandardProblems(
     )
       add(
         "standard-hero",
-        `The first element of <main class="${PAGE_CLASS}"> is not a hero that carries one <h1>. Open the page with <header class="${HERO_CLASS}" ${ZONE_ATTR}="hero"> and put the preview's one <h1> inside it; the hero has no zone title, the <h1> is its title.`
+        `The first element of <main class="${PAGE_CLASS}"> is not a hero that carries exactly one <h1>. Open the page with <header class="${HERO_CLASS}" ${ZONE_ATTR}="hero"> and put one <h1>, the preview's title, inside it; the hero has no zone title, the <h1> is its title.`
       )
 
     const inPage = strayText(page.text)
