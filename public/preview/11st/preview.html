@@ -119,7 +119,6 @@
       --chip-selected-fg: var(--primary);
       --chip-x-bg: var(--gray-08);
       --fg-on-fill: var(--gray-14);
-      --badge-out-bg: oklch(0.63 0.25 23 / 0.04);
       --badge-out-border: oklch(0.63 0.25 23 / 0.4);
       --badge-mute-fg: var(--gray-08);
       --control-disabled-bg: var(--gray-11);
@@ -410,7 +409,7 @@
     .badge-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 4px;
       align-items: center;
       margin-bottom: 14px;
     }
@@ -423,19 +422,20 @@
       min-width: 70px;
     }
     .badge {
-      height: 18px;
-      line-height: 18px;
-      padding: 0 8px;
-      font-size: 11px;
+      height: 20px;
+      line-height: 20px;
+      padding: 0 4px 0 5px;
+      font-size: 12px;
       font-weight: 700;
       border-radius: 4px;
       display: inline-flex;
       align-items: center;
     }
     .badge--out {
-      background: var(--badge-out-bg);
+      background: var(--outlined-bg);
       border: 1px solid var(--badge-out-border);
       color: var(--primary);
+      font-weight: 400;
     }
     .badge--fill { background: var(--primary); color: var(--fg-on-brand); }
     .badge--blue { background: var(--color-blue); color: var(--fg-on-fill); }
@@ -1322,7 +1322,6 @@
       --chip-selected-fg: oklch(0.92 0.04 18);
       --chip-x-bg: oklch(0.57 0 0);
       --fg-on-fill: oklch(0 0 0);
-      --badge-out-bg: oklch(0.65 0.25 23 / 0.12);
       --badge-out-border: oklch(0.65 0.25 23 / 0.5);
       --badge-mute-fg: oklch(0.60 0 0);
       --control-disabled-bg: var(--gray-10);
@@ -1395,7 +1394,7 @@
     <section class="section">
       <header class="section-head">
         <h2 class="section-title">Chips &amp; Badges</h2>
-        <div class="section-caps"><span class="idx">02</span>Pill chips · 18px badges</div>
+        <div class="section-caps"><span class="idx">02</span>Pill chips · 20px badges</div>
       </header>
 
       <div class="grid grid-2">
