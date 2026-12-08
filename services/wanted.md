@@ -392,7 +392,7 @@ Voice는 **친근한 2인칭 + 부드러운 존댓말**로 요약된다. 사무�
 
 ## Typography
 
-> **글꼴 순서 정정(2026-12-08).** 본문 글꼴 목록의 맨 앞을 `Pretendard JP` 에서 `Pretendard Variable` 로 바꿨고, `font-display` 의 대체 순위도 같은 순서로 맞췄다. 몽타주 배포 코드의 기본 순서 [src:24]와 한국어 실서비스 홈의 선언 [src:17]을 따른 것이다. 공식 타이포그래피 문서는 기본 글꼴을 Pretendard JP 로 적는다 [src:5].
+> **글꼴 순서 정정(2026-12-08).** 본문 글꼴 목록의 맨 앞을 `Pretendard JP` 에서 `Pretendard Variable` 로 바꿨고, `font-display` 의 Pretendard 대체 순서도 맞췄다. Pretendard 네 이름의 순서는 몽타주 배포 코드를 따랐고 [src:24], 뒤의 시스템 글꼴은 그대로 두었다.
 
 한국어 화면의 본문/UI 글꼴은 **Pretendard Variable** 이 먼저다. 몽타주 웹의 reset CSS 는 `body`, `textarea`, `input` 에 `Pretendard Variable`, `Pretendard JP Variable`, `Pretendard`, `Pretendard JP` 순으로 선언하고, `html:lang(ja)` 에서만 `Pretendard JP Variable` 을 먼저 둔다 [src:24]. 원티드 홈(로그인 전, `ko-KR`)도 글자 요소에 `Pretendard Variable` 을 먼저 선언한다 [src:17]. 한편 공식 타이포그래피 문서는 원티드랩이 일본어 서비스도 함께 대응하기 때문에 기본 글꼴로 한국어, 영어, 일본어를 지원하는 **Pretendard JP** 를 쓴다고 적는다 [src:5]. Pretendard JP 는 일본어 환경에 맞춘 Pretendard 계열 서체다 [src:16]. Display 표면(대형 헤드라인, 마케팅 커버)에는 **Wanted Sans** (원티드랩 자체 제작 오픈소스 OFL 서체)가 사용된다 [src:15] — 다만 공식 타이포그래피 문서는 기본 글꼴로 Pretendard JP만 명시하고 서체 레포는 Wanted Sans를 "제목과 본문에서 두루" 쓸 수 있다고 적으므로, display 전용이라는 역할 구분은 번들 기준 서술이다.
 
@@ -420,7 +420,7 @@ Wanted Sans는 오픈소스 (OFL 1.1) 서체로, **7가지 기본 굵기**를 �
 
 용도에 대해서도 정정이 필요하다 — README는 Wanted Sans가 **"제목과 본문에서 두루 쓸 수 있으며"**라고 명시하고 본문용 최적화 항목까지 둔다 [src:15]. 따라서 "display 표면 전용"은 서체 자체의 제약이 아니라 번들이 택한 배치일 뿐이다. 공식 타이포그래피 문서는 기본 글꼴로 Pretendard JP만 명시하므로 [src:5], 두 서체의 표면 분담 규칙은 어느 공개 출처에도 없다. 번들의 `colors_and_type.css`는 두 서체를 모두 CDN으로 import한다 — Pretendard JP는 jsDelivr에서 dynamic-subset 변형, Wanted Sans는 webfontkit variable 변형.
 
-몽타주 공식 타이포그래피 문서 페이지도 Pretendard JP, Pretendard, Wanted Sans 세 서체의 웹폰트 스타일시트를 모두 `static.wanted.co.kr`에서 연결하며, 그 한국어 페이지의 글자는 `Pretendard Variable` 을 먼저 선언한다(2026-12-08 확인) — 두 서체가 한 시스템 안에서 공존한다는 점은 공개 표면에서 확인되지만, 어느 표면에 어느 서체를 쓰는지의 분담 규칙은 공식 문서가 명시하지 않는다 [src:5].
+몽타주 공식 타이포그래피 문서 페이지도 Pretendard JP, Pretendard, Wanted Sans 세 서체의 웹폰트 스타일시트를 모두 `static.wanted.co.kr`에서 연결한다 — Pretendard 계열과 Wanted Sans 가 한 시스템 안에서 공존한다는 점은 공개 표면에서 확인되지만, 어느 표면에 어느 서체를 쓰는지의 분담 규칙은 공식 문서가 명시하지 않는다 [src:5].
 
 ## Spacing
 
@@ -1031,7 +1031,7 @@ inset 트랙형 토글 그룹 — `{colors.neutral-75}` 트랙(10 라운드, pad
 - **아이콘 인벤토리와 출처 교체** — 종전 판본이 아이코노그래피 근거로 인용하던 `github.com/wanteddev/wanted-icons`는 **현재 404이며 해당 레포는 존재하지 않는다.** 이 항목의 6개 인용을 공식 아이콘 갤러리 [src:9]와 `montage-web`의 `packages/wds-icon` [src:14]으로 교체했다. **공개 갤러리로는 전체 아이콘 수를 셀 수 없다** — 세그먼티드 컨트롤의 기본 탭만 SSR되고, 페이지의 24×24 `<svg>` 집계에는 사이드바·네비 chrome이 섞인다. 종전 판본의 "~340개" 추정도 이 방식으로는 확인할 수 없으므로 인벤토리 수치를 싣지 않는다. 개별 아이콘의 이름 매핑과 변형 ID도 본 문서 범위 외다.
 - **`wanted-sans.github.io` 링크 소실** — 종전 판본의 Wanted Sans 근거 URL도 404가 되어, 살아 있는 공식 레포 `github.com/wanteddev/wanted-sans`로 교체했다 [src:15].
 - **버전 스냅샷** — 몽타주는 Web·iOS·Android 3개 플랫폼이 6월·12월에 동일 Major로 정기 릴리즈되고 Minor·Patch는 플랫폼별로 독립 배포된다 [src:13]. 본 문서는 2026-07-25 시점의 공개 문서를 대조한 스냅샷이므로, 정기 릴리즈 이후에는 토큰이 갱신됐을 수 있다.
-- **대조하지 못한 항목** — 공식 문서가 컴포넌트 치수를 선별적으로만 공개하기 때문에, 본 문서 `## Components`의 픽셀값(높이·padding·radius) 대부분과 `### Motion` 표는 공개 출처로 확인하지 못했다. 아래 `## Do's and Don'ts`의 보이스·카피 규칙도 `wanted.co.kr` 제품 표면 관찰 [src:17]에 기반하며 공식 UX 라이팅 가이드가 공개된 것은 아니다. 일본어 페이지의 글꼴 순서는 배포 코드에서 읽은 것이고 [src:24], 일본어 화면과 로그인 뒤 화면에서는 재지 않았다.
+- **대조하지 못한 항목** — 공식 문서가 컴포넌트 치수를 선별적으로만 공개하기 때문에, 본 문서 `## Components`의 픽셀값(높이·padding·radius) 대부분과 `### Motion` 표는 공개 출처로 확인하지 못했다. 아래 `## Do's and Don'ts`의 보이스·카피 규칙도 `wanted.co.kr` 제품 표면 관찰 [src:17]에 기반하며 공식 UX 라이팅 가이드가 공개된 것은 아니다. 일본어 페이지의 글꼴 순서는 배포 코드에서 읽은 것이다 [src:24]. 실서비스의 글꼴 선언은 원티드 홈(로그인 전)에서만 쟀고, 일본어 화면, 로그인 뒤 화면, 다른 서비스 화면, Mac, iOS, Android 에서는 확인하지 않았다.
 
 ## References
 
