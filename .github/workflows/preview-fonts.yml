@@ -17,9 +17,12 @@ name: Preview fonts
 #     site or any other origin. The workflow file has to be on main first;
 #   - on a PR that changes a preview, against that PR's own files.
 #
-# The PR paths name this workflow and its script and library as well. That is
-# what makes the PR that edits them run it once, since a manual run is not
-# possible before the file is on main.
+# The PR paths name this workflow, its script and the files the script imports
+# directly as well. That is what makes the PR that edits them run it once,
+# since a manual run is not possible before the file is on main. Files those
+# import in turn (the HTML and CSS readers behind the shared-sheet address, the
+# contrast sweep's own imports), and the Playwright version in package.json,
+# are not on the list: a change only there is first seen by the next weekly run.
 on:
   schedule:
     # Mondays 06:17 KST (Sunday 21:17 UTC), off the top of the hour, when

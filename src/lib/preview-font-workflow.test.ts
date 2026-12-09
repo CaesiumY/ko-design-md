@@ -38,7 +38,7 @@ describe("preview-fonts workflow", () => {
     expect(workflow.on.pull_request).toBeDefined()
   })
 
-  it("lists the workflow, the script and every file the script imports among the PR paths", () => {
+  it("lists the workflow, the script and the files the script imports directly among the PR paths", () => {
     const paths = workflow.on.pull_request?.paths ?? []
     const imported = [...script.matchAll(/from "(\.\.?\/[^"]+)"/g)].map(
       (m) => m[1]

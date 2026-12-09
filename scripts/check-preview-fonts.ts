@@ -13,6 +13,11 @@
 //   pnpm check:preview-fonts --site <origin>  another deployment
 //   pnpm check:preview-fonts --local          this checkout's public/, served here
 //
+// A limit of --local: the previews are served from 127.0.0.1, so the font
+// requests carry that origin and not https://www.getdesign.kr. A font server
+// that allows only some origins can answer a PR run and a weekly run
+// differently (ADR 0016 names one that refuses other sites).
+//
 // Exit codes: 0 clean, 1 problems found or nothing read, 2 bad arguments.
 
 import { readFileSync } from "node:fs"
