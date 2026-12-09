@@ -1,7 +1,6 @@
 import { parse } from "parse5"
 import { UnreadableStylesheetError, styleBlocks } from "./oklch-drift"
-import { blankCssComments } from "./preview-validator"
-import { endOfSpelling } from "./selector-text"
+import { blankCssComments, endOfSpelling } from "./selector-text"
 import type { DefaultTreeAdapterTypes } from "parse5"
 
 // Which font addresses a preview loads from someone else's server.
@@ -309,6 +308,11 @@ export function externalFontUrls(
   kind: "html" | "css"
 ): Array<string> {
   const loads = kind === "html" ? htmlLoads(source) : cssLoads(source)
+  refuseUnreadSheets(loads)
+  return [...new Set(loads.map((load) => load.address).filter(leavesSite))]
+}
+
+function refuseUnreadSheets(loads: ReadonlyArray<Load>): void {
   const unread = loads.find((load) => load.sheet && unreadSheet(load.address))
   if (unread)
     throw new UnreadableStylesheetError(
@@ -316,5 +320,39 @@ export function externalFontUrls(
         "Keep it in a .css file in a folder under public/preview/ and write the address from the root (/preview/<folder>/<name>.css) with nothing a URL has to encode (a %, a space or a Korean letter), " +
         `or write its rules into the page:\n${unread.address}`
     )
-  return [...new Set(loads.map((load) => load.address).filter(leavesSite))]
+}
+
+/**
+ * The external font addresses a preview page loads, as `externalFontUrls`
+ * reads them, together with those the sheets on this site that it links load
+ * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
+ * the base face). `readSheet` gives the text of such a sheet by its path from
+ * the root, or undefined when it has none; what it cannot give counts as
+ * loading nothing. Throws `UnreadableStylesheetError` as `externalFontUrls`
+ * does.
+ */
+export function pageFontUrls(
+  page: string,
+  readSheet: (path: string) => string | undefined
+): Array<string> {
+  const found: Array<string> = []
+  const followed = new Set<string>()
+  const take = (loads: ReadonlyArray<Load>): void => {
+    refuseUnreadSheets(loads)
+    for (const load of loads) {
+      if (leavesSite(load.address)) {
+        found.push(load.address)
+        continue
+      }
+      // What `unreadSheet` lets through: a walked sheet written from the root.
+      if (!load.sheet || !load.address.startsWith("/")) continue
+      const { pathname } = new URL(load.address, PREVIEW_PAGE)
+      if (followed.has(pathname)) continue
+      followed.add(pathname)
+      const sheet = readSheet(pathname)
+      if (sheet !== undefined) take(cssLoads(sheet))
+    }
+  }
+  take(htmlLoads(page))
+  return [...new Set(found)]
 }

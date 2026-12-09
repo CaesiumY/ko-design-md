@@ -1,9 +1,10 @@
 import { brotliCompressSync, constants } from "node:zlib"
-import { readFrontmatter } from "./frontmatter"
+import { fontSrcStack, readFrontmatter } from "./frontmatter"
 import { buildDoc } from "./site-frontmatter"
 import { bodyOf, isBlankText, walkHtml } from "./html-walk"
 import { hasAppliedReduceBlock, hasCssMotion } from "./reduced-motion-block"
 import {
+  blankCssComments,
   endOfSpelling,
   lightSpellingOf,
   mentionsDarkScope,
@@ -12,6 +13,8 @@ import {
   withoutStrings,
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
+import { pageFontUrls } from "./preview-external-fonts"
+import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
 
@@ -67,6 +70,12 @@ export interface PreviewValidationInput {
   // logo-img-missing warn applies.
   expectedLogoSrc?: string
   expectedWordmarkSrc?: string
+  // The text of a style sheet on this site by its path from the root
+  // (`/preview/_runtime/tokens.css`), undefined when there is none, so the
+  // font source check counts what a linked sheet loads in turn — the shared
+  // base sheet imports the base face. A caller without one leaves it out, and
+  // such an address then reads as not loaded: a warning, never a silent pass.
+  readSheet?: (path: string) => string | undefined
 }
 
 export interface CoverageMetric {
@@ -784,39 +793,6 @@ const CSS_COMMENT = /\/\*[\s\S]*?\*\//g
 
 function stripCssComments(css: string): string {
   return css.replace(CSS_COMMENT, " ")
-}
-
-/**
- * A sheet with its comments blanked: each leaves its length in spaces and its
- * line breaks behind, so an index into the result is one into the sheet. For a
- * reader that reports where in the text it found something.
- *
- * The comments are the ones a browser reads, which `stripCssComments` does not
- * quite give. A comment opener that only spells characters — in a string, in
- * an unquoted `url(…)` — opens nothing (`content: "/*"`), and a comment that
- * is never closed runs to the end of the sheet. The stripper takes the first
- * for a comment and leaves the second standing. A reader that refuses a file
- * over a brace cannot afford either: the first hides every brace up to the
- * next comment closer, or pairs one that was not there; the second shows it a
- * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
- * comments this same way.
- */
-export function blankCssComments(css: string): string {
-  let out = ""
-  let i = 0
-  while (i < css.length) {
-    if (css[i] === "/" && css[i + 1] === "*") {
-      const close = css.indexOf("*/", i + 2)
-      const end = close === -1 ? css.length : close + 2
-      out += css.slice(i, end).replace(/[^\n]/g, " ")
-      i = end
-    } else {
-      const end = endOfSpelling(css, i)
-      out += css.slice(i, end + 1)
-      i = end + 1
-    }
-  }
-  return out
 }
 
 // Minimal rule splitter: enough to attribute `grid-template-columns`
@@ -1985,23 +1961,30 @@ function hasAttrValue(
 
 // ── design.md helpers ────────────────────────────────────────────────────────
 
+/** A top-level `font-*-src` key and the address it records. */
+export interface FontSrc {
+  key: string
+  address: string
+}
+
 /** Exported so a coverage test can assert on what this actually resolves.
  *  Asserting on a regex over the raw file instead would keep passing after this
  *  function stopped matching — the preview would silently fall back to the next
  *  family in its stack with every gate green. */
-export function findFontDisplaySrc(raw: string): string | null {
+export function findFontSrcs(raw: string): Array<FontSrc> {
   // The webfont URL is a top-level frontmatter key — the spec's schema has no
   // field for it, and the catalog needs it where this validator can reach it.
   // Read with the one frontmatter reader (docs/adr/0011), so a
   // `font-display-src` written inside a token map does not read as the real
-  // one, and a quoted URL is the URL.
+  // one, and a quoted URL is the URL. Every key is read, whether or not the
+  // `fonts:` map has its stack: that pairing is the draft validator's to report.
   const read = readFrontmatter(raw)
-  if (!read.ok) return null
-  for (const { key, value } of read.keys) {
-    if (/^font-\w+-src$/.test(key) && typeof value === "string" && value !== "")
-      return value
-  }
-  return null
+  if (!read.ok) return []
+  return read.keys.flatMap(({ key, value }) =>
+    fontSrcStack(key) !== undefined && typeof value === "string" && value !== ""
+      ? [{ key, address: value }]
+      : []
+  )
 }
 
 function coverage(html: string, values: Array<string>): CoverageMetric {
@@ -2543,6 +2526,47 @@ function checkDarkSheetCopy(
   issues.push(block("dark-sheet-copy", name, what + remedy))
 }
 
+/**
+ * Whether a half loads every address the design.md records under a
+ * `font-*-src` key, in any way a browser takes it: a stylesheet or fetched-ahead
+ * `<link>`, an `@import`, an `@font-face` `src`, or the same in a sheet on this
+ * site the half links (the shared base sheet), as `pageFontUrls` reads them.
+ * An address left out leaves its face to fall back to the next family in its
+ * stack without a word.
+ */
+function checkFontSrcsLoaded(
+  name: string,
+  html: string,
+  fontSrcs: ReadonlyArray<FontSrc>,
+  readSheet: PreviewValidationInput["readSheet"],
+  issues: Array<ValidationIssue>
+): void {
+  let loaded: ReadonlySet<string>
+  try {
+    loaded = new Set(pageFontUrls(html, readSheet ?? (() => undefined)))
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+    issues.push(
+      warn(
+        "font-display-link-missing",
+        name,
+        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font-*-src addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
+      )
+    )
+    return
+  }
+  for (const { key, address } of fontSrcs) {
+    if (loaded.has(address)) continue
+    issues.push(
+      warn(
+        "font-display-link-missing",
+        name,
+        `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written: a stylesheet <link>, an @import, or an @font-face src for a font file.`
+      )
+    )
+  }
+}
+
 export function validatePreviewPair(
   input: PreviewValidationInput
 ): PreviewValidationResult {
@@ -2552,7 +2576,7 @@ export function validatePreviewPair(
   let mdLogo: string | undefined
   let colorValues: Array<string> = []
   let typographyNames: Array<string> = []
-  let fontDisplaySrc: string | null = null
+  let fontSrcs: Array<FontSrc> = []
   try {
     const doc = buildDoc(`/services/${input.slug}.md`, input.designMdRaw)
     expectedLang = doc.frontmatter.lang
@@ -2564,7 +2588,7 @@ export function validatePreviewPair(
       .filter((c) => c.ref === undefined)
       .map((c) => c.value)
     typographyNames = tokens.typography.map((t) => t.name)
-    fontDisplaySrc = findFontDisplaySrc(doc.raw)
+    fontSrcs = findFontSrcs(doc.raw)
   } catch (e) {
     issues.push(
       block(
@@ -2632,20 +2656,12 @@ export function validatePreviewPair(
     }
   }
 
-  if (fontDisplaySrc) {
+  if (fontSrcs.length > 0) {
     for (const [name, html] of [
       ["the light half", input.lightRaw],
       ["the dark half", input.darkRaw],
     ] as const) {
-      if (!hasAttrValue(html, "href", fontDisplaySrc)) {
-        issues.push(
-          warn(
-            "font-display-link-missing",
-            name,
-            `${name} does not <link> the design.md's first font-*-src address (${fontDisplaySrc}) — the face that loads from it will silently fall back to the next family in its stack.`
-          )
-        )
-      }
+      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
     }
   }
 
