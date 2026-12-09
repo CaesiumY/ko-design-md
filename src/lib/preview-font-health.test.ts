@@ -82,6 +82,20 @@ describe("fontFamiliesOfCss", () => {
     ).toEqual([])
   })
 
+  it("reads an unquoted name the way CSS does: runs of space, line breaks and comments make one space", () => {
+    expect(
+      fontFamiliesOfCss(
+        "@font-face { font-family: Noto\n   Sans   KR; src: url(a) } @font-face { font-family: Foo/* x */Bar; src: url(b) }"
+      )
+    ).toEqual(["Noto Sans KR", "Foo Bar"])
+  })
+
+  it("keeps the text of a quoted name as it was written", () => {
+    expect(
+      fontFamiliesOfCss("@font-face { font-family: 'Noto  Sans'; src: url(a) }")
+    ).toEqual(["Noto  Sans"])
+  })
+
   it("leaves out a name it cannot turn into the one the browser reports", () => {
     // A comma list is invalid in @font-face; a CSS escape would never equal
     // the unescaped name in document.fonts. Listing either would make a used
@@ -344,6 +358,16 @@ describe("judgeFontHealth", () => {
     const r = reading({
       faces: [{ family: '"noto sans kr"', status: "loaded" }],
       sheets: [{ url: "https://x.test/a.css", families: ["Noto Sans KR"] }],
+    })
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
+  it("matches a family across a different run of white space, as CSS does", () => {
+    const r = reading({
+      faces: [{ family: "Noto Sans KR", status: "loaded" }],
+      sheets: [
+        { url: "https://x.test/a.css", families: ["Noto\n  Sans   KR"] },
+      ],
     })
     expect(judgeFontHealth([r], opts())).toEqual([])
   })

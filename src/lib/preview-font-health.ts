@@ -90,18 +90,27 @@ export function isFontLoad(resourceType: string, url: string): boolean {
   return resourceType === "other" && FONT_FILE.test(url)
 }
 
-/** CSS compares family names without case or quotes. */
+/**
+ * CSS compares family names without case or quotes, and reads the words of an
+ * unquoted name as joined by one space however much white space was written.
+ * Collapsing runs of white space on both sides of the comparison is harmless:
+ * two names that differ only in it are the same family to a reader.
+ */
 function normalizeFamily(name: string): string {
   return name
     .trim()
     .replace(/^["']|["']$/g, "")
     .trim()
+    .replace(/\s+/g, " ")
     .toLowerCase()
 }
 
 /**
  * The family of every `@font-face` in a style sheet's text, in order, once each.
  * Found wherever the rule sits (inside `@media` too), `@FONT-FACE` included.
+ * An unquoted name is returned as CSS reads it, its words joined by one space
+ * (line breaks, runs of space and comments between them included); a quoted
+ * name keeps the text as written.
  *
  * Read by pattern, not by a CSS parser, so three spellings are outside it and
  * a family written that way is simply not listed: a CSS escape in the name
@@ -112,13 +121,18 @@ function normalizeFamily(name: string): string {
  * silence, never towards a false failure.
  */
 export function fontFamiliesOfCss(css: string): Array<string> {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  // A comment between the words of an unquoted name is white space to CSS.
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, " ")
   const found: Array<string> = []
   const seen = new Set<string>()
   for (const block of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
     const family = /font-family\s*:\s*([^;}]+)/i.exec(block[1])
     if (!family) continue
-    const name = family[1].trim().replace(/^["']|["']$/g, "")
+    const written = family[1].trim()
+    const unquoted = !/^["']/.test(written)
+    const stripped = written.replace(/^["']|["']$/g, "")
+    // Only an unquoted name is read as words joined by one space.
+    const name = unquoted ? stripped.replace(/\s+/g, " ") : stripped
     const key = normalizeFamily(name)
     // A comma list or a CSS escape is a spelling this reading cannot turn into
     // the name `document.fonts` reports; listing it would claim a family unused
