@@ -35,6 +35,9 @@ export const FONT_CHECK_USAGE =
  * refused, because the check asks for `/preview/<slug>/preview.html` itself.
  */
 function bareOriginOf(text: string): string | null {
+  // `new URL` turns a backslash into a slash, so `https://a.test\` would pass as
+  // a bare origin; nobody means that.
+  if (text.includes("\\")) return null
   let url: URL
   try {
     url = new URL(text)
@@ -46,18 +49,19 @@ function bareOriginOf(text: string): string | null {
     url.pathname === "/" &&
     url.search === "" &&
     url.hash === "" &&
+    url.port !== "0" &&
     url.username === "" &&
     url.password === ""
   return plain ? url.origin : null
 }
 
 /**
- * A whole number written in plain digits within `[min, max]`. `Number()` is
- * not used: it would take `0x3`, `1e0` and `" 3 "` as numbers a person did not
- * mean to type.
+ * A whole number written in plain digits within `[min, max]`, with no leading
+ * zero. `Number()` is not used: it would take `0x3`, `1e0` and `" 3 "` as
+ * numbers a person did not mean to type.
  */
 function wholeNumber(text: string, min: number, max: number): number | null {
-  if (!/^[0-9]+$/.test(text)) return null
+  if (!/^[1-9][0-9]*$/.test(text)) return null
   const n = Number(text)
   return n >= min && n <= max ? n : null
 }
@@ -117,6 +121,7 @@ export function parseFontCheckArgs(
           ...new Set(
             value
               .split(",")
+              // A preview name has no space in it, so trimming loses nothing.
               .map((s) => s.trim())
               .filter((s) => s !== "")
           ),

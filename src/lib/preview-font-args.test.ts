@@ -52,6 +52,8 @@ describe("parseFontCheckArgs", () => {
       "https://a.test/preview",
       "https://a.test/?x=1",
       "https://user:pw@a.test",
+      "https://a.test:0",
+      "https://a.test\\",
       "",
     ])
       expect(parseFontCheckArgs(["--site", bad]), bad).toMatch(/--site/)
@@ -83,6 +85,10 @@ describe("parseFontCheckArgs", () => {
       "100",
       "99999",
       "0x200",
+      "0375",
+      ",375",
+      "375,,768",
+      "375, 768",
       "1e3",
       " 375",
       "-375",
@@ -131,6 +137,7 @@ describe("parseFontCheckArgs", () => {
         "1,2",
         "3,3",
         "0x3",
+        "007",
         "1e0",
         " 3",
         "999",
