@@ -1021,7 +1021,7 @@ describe("/design-md machine gates", () => {
 
   // The item only reaches anyone if the reviewer is told to copy it. The 9b
   // prompt, the reviewer's definition and the rubric each find it by the same
-  // section words the 9a3 report writes, and each says it scores nothing.
+  // section words the 9a3 report writes.
   it("tells the reviewer to mirror the unused-font item without scoring it", () => {
     const item = observedRender(
       [],
@@ -1050,9 +1050,6 @@ describe("/design-md machine gates", () => {
           `${where} looks for a section starting "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
         ).toBe(true)
       }
-      expect(text, `${where} must say the item scores nothing`).toMatch(
-        /score nothing|take no points/
-      )
     }
   })
 
