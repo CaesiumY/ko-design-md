@@ -68,12 +68,16 @@ describe("preview-fonts workflow", () => {
   })
 
   it("is not one of the jobs that decide a merge", () => {
+    // Not a list of CI's jobs, which would break on an unrelated new job: it
+    // is enough that CI never runs this check and this file never defines a
+    // job under the name of one that gates a merge.
     const ci = parse(read(".github/workflows/ci.yml")) as Workflow
-    expect(Object.keys(ci.jobs).sort()).toEqual(["build", "contrast", "e2e"])
     expect(read(".github/workflows/ci.yml")).not.toContain(
       "check:preview-fonts"
     )
-    expect(Object.keys(workflow.jobs)).not.toContain("build")
+    for (const gate of ["build", "contrast", "e2e", "dco"])
+      expect(Object.keys(workflow.jobs)).not.toContain(gate)
+    expect(Object.keys(ci.jobs)).not.toContain("fonts")
   })
 
   it("names a package.json script that exists", () => {

@@ -38,6 +38,7 @@ on:
       - "scripts/check-preview-fonts.ts"
       - "scripts/audit-contrast-slugs.ts"
       - "scripts/audit-contrast-sweep.ts"
+      - "src/lib/preview-font-args.ts"
       - "src/lib/preview-font-health.ts"
       - "src/lib/preview-external-fonts.ts"
 

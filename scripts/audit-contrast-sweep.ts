@@ -605,7 +605,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
  * runs as a microtask, so the collector must not read the page in the same
  * evaluate that writes the attribute — the swap would not have happened yet.
  */
-async function applyTheme(
+export async function applyTheme(
   page: { evaluate: <T>(fn: (arg: T) => unknown, arg: T) => Promise<unknown> },
   theme: Theme
 ): Promise<void> {

@@ -64,6 +64,7 @@ export type ProblemKind =
   | "request-failed"
   | "http-status"
   | "font-error"
+  | "font-loading"
   | "unused-family"
 
 export interface FontProblem {
@@ -98,7 +99,18 @@ function normalizeFamily(name: string): string {
     .toLowerCase()
 }
 
-/** The family of every `@font-face` in a style sheet's text, in order, once each. */
+/**
+ * The family of every `@font-face` in a style sheet's text, in order, once each.
+ * Found wherever the rule sits (inside `@media` too), `@FONT-FACE` included.
+ *
+ * Read by pattern, not by a CSS parser, so three spellings are outside it and
+ * a family written that way is simply not listed: a CSS escape in the name
+ * (`\\30 `), a `}` inside the block before `font-family` (a `data:` URI in an
+ * earlier descriptor; Google Fonts and the font CDNs here write `font-family`
+ * first), and a family list with commas, which `@font-face` does not allow.
+ * A family not listed cannot be reported unused, so each of these errs towards
+ * silence, never towards a false failure.
+ */
 export function fontFamiliesOfCss(css: string): Array<string> {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
   const found: Array<string> = []
@@ -108,7 +120,10 @@ export function fontFamiliesOfCss(css: string): Array<string> {
     if (!family) continue
     const name = family[1].trim().replace(/^["']|["']$/g, "")
     const key = normalizeFamily(name)
-    if (key === "" || seen.has(key)) continue
+    // A comma list or a CSS escape is a spelling this reading cannot turn into
+    // the name `document.fonts` reports; listing it would claim a family unused
+    // that is in use under its real name.
+    if (key === "" || /[,\\]/.test(name) || seen.has(key)) continue
     seen.add(key)
     found.push(name)
   }
@@ -174,7 +189,7 @@ export function readingProblems(
     // Still loading after the page was given time to settle: the server never
     // answered, which neither a failure event nor a status code reports.
     else if (face.status === "loading")
-      add("font-error", face.family, "face status loading")
+      add("font-loading", face.family, "face status loading")
   }
   return found
 }
@@ -231,10 +246,16 @@ export function judgeFontHealth(
       })
   }
 
+  // Style sheets and fonts only. A run that fetched one outside image and no
+  // font from anywhere has not looked at what this check is for.
   const externalRequests = readings.reduce(
     (sum, r) =>
       sum +
-      r.requests.filter((q) => isOtherSite(q.url, opts.siteOrigin)).length,
+      r.requests.filter(
+        (q) =>
+          isFontLoad(q.resourceType, q.url) &&
+          isOtherSite(q.url, opts.siteOrigin)
+      ).length,
     0
   )
   if (externalRequests === 0) {
@@ -264,6 +285,12 @@ export function judgeFontHealth(
 
   const shared = new Set(opts.sharedSheetUrls)
   for (const [slug, own] of bySlug) {
+    // A family counts as asked for once any of its faces left `unloaded` at any
+    // width or theme. That is the face's own state, so a font fetched only by a
+    // `<link rel="preload">` (yeogi has one) does not count by itself; it is
+    // not a family an external style sheet declares today, which is the only
+    // thing this rule judges, and a sheet's family kept alive by a preload alone
+    // would be reported here and need a decision from the maintainer.
     const requested = new Set<string>()
     for (const r of own)
       for (const face of r.faces)
@@ -302,10 +329,9 @@ const REASON: Record<ProblemKind, (p: FontProblem) => string> = {
   "not-opened": (p) => `프리뷰가 열리지 않았다 (${p.detail})`,
   "request-failed": (p) => `요청이 실패했다 (${p.detail})`,
   "http-status": (p) => `서버가 ${p.detail} 로 답했다`,
-  "font-error": (p) =>
-    p.detail === "face status loading"
-      ? "글꼴이 끝내 불러와지지 않았다 (서버가 답하지 않았다)"
-      : "글꼴 상태가 error 다. 받은 파일이 글꼴이 아니거나 읽을 수 없다",
+  "font-error": () =>
+    "글꼴 상태가 error 다. 받은 파일이 글꼴이 아니거나 읽을 수 없다",
+  "font-loading": () => "글꼴이 끝내 불러와지지 않았다 (서버가 답하지 않았다)",
   "unused-family": (p) =>
     `외부 스타일시트(${p.detail})가 선언한 글꼴인데 어느 폭과 테마에서도 요청되지 않았다`,
 }

@@ -1,0 +1,132 @@
+// The command line of `scripts/check-preview-fonts.ts`, read apart from the
+// script so each way a value can be wrong has a test. The script is run by a
+// workflow with a free-text input (`site`) and by people with a comma list, so
+// an empty list, a repeated value, two flags that contradict each other and an
+// address with a path or a port are all plausible inputs, not hypothetical ones.
+
+export const DEPLOYED_SITE = "https://www.getdesign.kr"
+/** The widths the previews are read at: phone, tablet, the detail page's embed, desktop. */
+export const DEFAULT_WIDTHS: ReadonlyArray<number> = [375, 768, 976, 1440]
+
+const MIN_WIDTH = 200
+const MAX_WIDTH = 4000
+const MAX_ATTEMPTS = 10
+const MAX_WORKERS = 16
+
+export interface FontCheckArgs {
+  /** The origin to open; `null` serves this checkout's `public/` instead. */
+  site: string | null
+  /** `null` reads every preview. */
+  slugs: Array<string> | null
+  widths: Array<number>
+  attempts: number
+  workers: number
+  verbose: boolean
+}
+
+export const FONT_CHECK_USAGE =
+  "사용법: check-preview-fonts [--site <주소> | --local] [--slug a,b] [--widths 375,1440] [--attempts N] [--workers N] [--verbose]"
+
+/**
+ * An origin from what a person typed: `https://host`, with a trailing slash
+ * allowed, and a port kept only when it is not the scheme's own (`new URL`
+ * drops `:443` from `https://`, which is what the browser's request URLs do
+ * too, so the two compare equal). Anything with a path, query or credentials is
+ * refused, because the check asks for `/preview/<slug>/preview.html` itself.
+ */
+function originOf(text: string): string | null {
+  let url: URL
+  try {
+    url = new URL(text)
+  } catch {
+    return null
+  }
+  const plain =
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    url.pathname === "/" &&
+    url.search === "" &&
+    url.hash === "" &&
+    url.username === "" &&
+    url.password === ""
+  return plain ? url.origin : null
+}
+
+/** Whole numbers within `[min, max]`, each once, in the order given; `null` if any is not. */
+function wholeNumbers(
+  text: string,
+  min: number,
+  max: number
+): Array<number> | null {
+  const numbers = text.split(",").map((part) => Number(part.trim()))
+  if (numbers.some((n) => !Number.isInteger(n) || n < min || n > max))
+    return null
+  return [...new Set(numbers)]
+}
+
+/** The parsed arguments, or a message saying what to change. */
+export function parseFontCheckArgs(
+  argv: ReadonlyArray<string>
+): FontCheckArgs | string {
+  const args: FontCheckArgs = {
+    site: DEPLOYED_SITE,
+    slugs: null,
+    widths: [...DEFAULT_WIDTHS],
+    attempts: 3,
+    workers: 4,
+    verbose: false,
+  }
+  let siteGiven = false
+  let local = false
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i]
+    if (flag === "--local") local = true
+    else if (flag === "--verbose") args.verbose = true
+    else if (
+      flag === "--site" ||
+      flag === "--slug" ||
+      flag === "--widths" ||
+      flag === "--attempts" ||
+      flag === "--workers"
+    ) {
+      // `argv[i]` is typed as always present, so the end of the list is told by
+      // the index.
+      if (i + 1 >= argv.length || argv[i + 1].startsWith("--"))
+        return `${flag} 뒤에 값이 필요하다`
+      const value = argv[++i]
+      if (flag === "--site") {
+        const origin = originOf(value)
+        if (origin === null)
+          return `--site 는 ${DEPLOYED_SITE} 처럼 경로 없는 주소여야 한다: ${value}`
+        args.site = origin
+        siteGiven = true
+      } else if (flag === "--slug") {
+        const slugs = [
+          ...new Set(
+            value
+              .split(",")
+              .map((s) => s.trim())
+              .filter((s) => s !== "")
+          ),
+        ]
+        if (slugs.length === 0) return "--slug 에 프리뷰 이름이 하나도 없다"
+        args.slugs = slugs
+      } else if (flag === "--widths") {
+        const widths = wholeNumbers(value, MIN_WIDTH, MAX_WIDTH)
+        if (widths === null)
+          return `--widths 는 ${MIN_WIDTH} 이상 ${MAX_WIDTH} 이하의 정수를 쉼표로 이은 것이어야 한다: ${value}`
+        args.widths = widths
+      } else {
+        const max = flag === "--attempts" ? MAX_ATTEMPTS : MAX_WORKERS
+        const number = wholeNumbers(value, 1, max)
+        if (number === null || number.length !== 1)
+          return `${flag} 는 1 이상 ${max} 이하의 정수 하나여야 한다: ${value}`
+        if (flag === "--attempts") args.attempts = number[0]
+        else args.workers = number[0]
+      }
+    } else return `알 수 없는 인자: ${flag}`
+  }
+  if (local && siteGiven)
+    return "--local 과 --site 는 함께 쓸 수 없다. 이 저장소의 파일을 열지, 배포된 사이트를 열지 하나만 고른다"
+  if (local) args.site = null
+  return args
+}

@@ -19,6 +19,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { externalFontUrls } from "../src/lib/preview-external-fonts"
 import {
+  FONT_CHECK_USAGE,
+  parseFontCheckArgs,
+} from "../src/lib/preview-font-args"
+import {
   fontFamiliesOfCss,
   formatProblem,
   hostSummary,
@@ -26,8 +30,8 @@ import {
   readUntilClean,
   readingProblems,
 } from "../src/lib/preview-font-health"
-import { readPreviewSlugs } from "./audit-contrast-slugs"
-import { serveStatic } from "./audit-contrast-sweep"
+import { readPreviewSlugs, skippedNotices } from "./audit-contrast-slugs"
+import { applyTheme, serveStatic } from "./audit-contrast-sweep"
 import type {
   FaceReading,
   PageReading,
@@ -37,67 +41,30 @@ import type {
 } from "../src/lib/preview-font-health"
 import type { Browser, Page } from "playwright"
 
-const DEPLOYED_SITE = "https://www.getdesign.kr"
-const DEFAULT_WIDTHS = [375, 768, 976, 1440]
 const VIEWPORT_HEIGHT = 900
 /** Reading again waits this long first, so a dropped request is not retried into the same hiccup. */
 const RETRY_WAIT_MS = 2000
 /** How long one page may take to settle before a still-loading face counts. */
 const SETTLE_MS = 20_000
 
-interface Args {
-  /** `null` serves this checkout's `public/` instead. */
-  site: string | null
-  slugs: Array<string> | null
-  widths: Array<number>
-  attempts: number
-  workers: number
-  verbose: boolean
-}
-
-const USAGE =
-  "usage: check-preview-fonts [--site <origin> | --local] [--slug <a,b>] [--widths 375,768] [--attempts N] [--workers N] [--verbose]"
-
-function parseArgs(argv: Array<string>): Args | string {
-  const args: Args = {
-    site: DEPLOYED_SITE,
-    slugs: null,
-    widths: DEFAULT_WIDTHS,
-    attempts: 3,
-    workers: 4,
-    verbose: false,
-  }
-  const value = (i: number): string | undefined => argv[i + 1]
-  for (let i = 0; i < argv.length; i++) {
-    const flag = argv[i]
-    if (flag === "--local") args.site = null
-    else if (flag === "--verbose") args.verbose = true
-    else if (flag === "--site") {
-      const v = value(i++)
-      if (!v || !/^https?:\/\/[^/\s]+\/?$/.test(v))
-        return `--site needs an origin such as ${DEPLOYED_SITE}, got ${v ?? "nothing"}`
-      args.site = v.replace(/\/$/, "")
-    } else if (flag === "--slug") {
-      const v = value(i++)
-      if (!v) return "--slug needs a name"
-      args.slugs = v.split(",").filter(Boolean)
-    } else if (flag === "--widths") {
-      const v = value(i++)
-      const widths = (v ?? "").split(",").map(Number)
-      if (!v || widths.some((w) => !Number.isInteger(w) || w < 200))
-        return `--widths needs whole pixel widths such as 375,1440, got ${v ?? "nothing"}`
-      args.widths = widths
-    } else if (flag === "--attempts" || flag === "--workers") {
-      const v = Number(value(i++))
-      if (!Number.isInteger(v) || v < 1) return `${flag} needs a whole number`
-      if (flag === "--attempts") args.attempts = v
-      else args.workers = v
-    } else return `unknown argument ${flag}`
-  }
-  return args
-}
-
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/**
+ * The origin a site's front page ends up on. An address that redirects
+ * (`getdesign.kr` to `www.getdesign.kr`) serves its previews from the target,
+ * and every request the page makes would otherwise read as going to "another
+ * site": the check for outside requests would pass on the site's own files, and
+ * the site's own style sheets would be judged as external ones.
+ */
+async function originAfterRedirects(site: string): Promise<string> {
+  const response = await fetch(`${site}/`, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(30_000),
+  })
+  const origin = new URL(response.url).origin
+  if (origin !== site) console.log(`${site} 는 ${origin} 로 넘어간다`)
+  return origin
+}
 
 /** Wait for the page's fonts to stop loading, bounded so a hung server cannot hold the run. */
 async function settle(page: Page): Promise<void> {
@@ -204,12 +171,9 @@ async function observe(
     for (const theme of ["light", "dark"] as Array<PreviewTheme>) {
       if (pageStatus !== null && pageStatus < 400) {
         if (theme === "dark") {
-          await page.evaluate(() => {
-            document.documentElement.setAttribute("data-theme", "dark")
-          })
-          await page.evaluate(
-            () => new Promise((done) => requestAnimationFrame(done))
-          )
+          // The same switch the contrast sweep makes: the runtime swaps the
+          // dark markup in when `data-theme` changes, one microtask later.
+          await applyTheme(page, "dark")
         }
         await settle(page)
         await Promise.all(reading)
@@ -264,9 +228,9 @@ async function pool<T, TResult>(
 }
 
 async function main(): Promise<number> {
-  const parsed = parseArgs(process.argv.slice(2))
+  const parsed = parseFontCheckArgs(process.argv.slice(2))
   if (typeof parsed === "string") {
-    console.error(`${parsed}\n${USAGE}`)
+    console.error(`${parsed}\n${FONT_CHECK_USAGE}`)
     return 2
   }
   const args = parsed
@@ -274,16 +238,22 @@ async function main(): Promise<number> {
   const previewDir = join(root, "public", "preview")
 
   const all = readPreviewSlugs(previewDir)
-  for (const slug of [...all.split, ...all.unusable])
-    console.log(`  (건너뜀) ${slug} — 병합된 프리뷰 파일이 없다`)
+  // Said, not hidden, as the contrast sweep does. Unlike the sweep this does
+  // not stop on them: `pnpm validate:previews` and `pnpm test` already block a
+  // preview shipped without its merged file, so here it is a note.
+  for (const notice of skippedNotices(all)) console.error(`참고: ${notice}`)
   const slugs = args.slugs ?? all.slugs
   const unknown = slugs.filter((s) => !all.slugs.includes(s))
   if (unknown.length > 0) {
-    console.error(`unknown preview: ${unknown.join(", ")}`)
+    console.error(`알 수 없는 프리뷰: ${unknown.join(", ")}`)
     return 2
   }
 
   // The base sheet's own fonts are left out of the "nobody asked for it" rule.
+  // Its address is read from this checkout, also when the deployed site is the
+  // target: a scheduled run checks out main, which is what is deployed, and a
+  // deployment a step behind would at worst show those fonts as unused until
+  // it catches up.
   const runtimeCss = readFileSync(
     join(previewDir, "_runtime", "tokens.css"),
     "utf8"
@@ -292,9 +262,17 @@ async function main(): Promise<number> {
 
   const local =
     args.site === null ? await serveStatic(join(root, "public")) : null
-  const siteOrigin = local
-    ? `http://127.0.0.1:${local.port}`
-    : (args.site as string)
+  let siteOrigin: string
+  try {
+    siteOrigin = local
+      ? `http://127.0.0.1:${local.port}`
+      : await originAfterRedirects(args.site as string)
+  } catch (error) {
+    console.error(
+      `${args.site} 에 닿지 못했다: ${error instanceof Error ? error.message : String(error)}`
+    )
+    return 1
+  }
   const { chromium } = await import("playwright")
   const browser = await chromium.launch()
 

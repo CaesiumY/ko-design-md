@@ -68,6 +68,30 @@ describe("fontFamiliesOfCss", () => {
   it("ignores a font-family that is not inside an @font-face", () => {
     expect(fontFamiliesOfCss("body { font-family: Inter; }")).toEqual([])
   })
+
+  it("finds the rule in any letter case and inside @media", () => {
+    const css =
+      "@FONT-FACE{font-family:A;src:url(a)} @media (min-width:1px){@font-face{font-family:'B';src:url(b)}}"
+    expect(fontFamiliesOfCss(css)).toEqual(["A", "B"])
+  })
+
+  it("reads an empty sheet and an empty declaration as no family", () => {
+    expect(fontFamiliesOfCss("")).toEqual([])
+    expect(
+      fontFamiliesOfCss("@font-face { font-family: ; src: url(a) }")
+    ).toEqual([])
+  })
+
+  it("leaves out a name it cannot turn into the one the browser reports", () => {
+    // A comma list is invalid in @font-face; a CSS escape would never equal
+    // the unescaped name in document.fonts. Listing either would make a used
+    // family look unused.
+    expect(
+      fontFamiliesOfCss(
+        "@font-face { font-family: Foo, Bar; src: url(a) } @font-face { font-family: 'A\\30 '; src: url(b) }"
+      )
+    ).toEqual([])
+  })
 })
 
 describe("isFontLoad", () => {
@@ -188,7 +212,7 @@ describe("readingProblems", () => {
     const r = reading({ faces: [{ family: "Slow Sans", status: "loading" }] })
     expect(readingProblems(r, SITE)).toMatchObject([
       {
-        kind: "font-error",
+        kind: "font-loading",
         target: "Slow Sans",
         detail: "face status loading",
       },
@@ -243,6 +267,20 @@ describe("judgeFontHealth", () => {
       sheets: [],
     })
     expect(judgeFontHealth([local], opts())).toMatchObject([
+      { kind: "no-external-requests" },
+    ])
+  })
+
+  it("fails a run whose only outside request is an image", () => {
+    const imageOnly = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        ok("https://img.test/a.png", "image"),
+      ],
+      faces: [],
+      sheets: [],
+    })
+    expect(judgeFontHealth([imageOnly], opts())).toMatchObject([
       { kind: "no-external-requests" },
     ])
   })
