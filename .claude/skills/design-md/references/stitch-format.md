@@ -242,7 +242,7 @@ a formatting slip here fails CI rather than silently changing a card.
 
 ### Webfont source URLs (`font-*-src`)
 
-The `fonts:` map names the families the brand uses, in the brand's order, a proprietary one under its own name. A load address is narrower: when `## Typography` names **a brand face whose open license a source confirms** (Wanted Sans, or Pretendard when the brand uses it), record its loadable address on a **top-level frontmatter key** named after the stack it loads: `font-display-src` for `font-display`, `font-sans-src` for the body stack `font-sans`, `font-mono-src` for the code stack `font-mono`. The stack itself goes in the `fonts:` map; the `-src` key sits beside it at column 0, which is where `findFontDisplaySrc` looks:
+The `fonts:` map names the families the brand uses, in the brand's order, a proprietary one under its own name. A load address is narrower: when `## Typography` names **a brand face whose open license a source confirms** (Wanted Sans, or Pretendard when the brand uses it), record its loadable address on a **top-level frontmatter key** named after the stack it loads: `font-display-src` for `font-display`, `font-sans-src` for the body stack `font-sans`, `font-mono-src` for the code stack `font-mono`. The stack itself goes in the `fonts:` map; the `-src` key sits beside it at column 0, which is where `findFontSrcs` looks — it reads every top-level `*-src` key, whatever the stack's name:
 
 ```yaml
 fonts:
@@ -266,7 +266,7 @@ These keys are where the **preview-html-author** gets the addresses it loads int
 
   Other Pretendard builds (Pretendard GOV, Pretendard JP, for example) declare their own names and need their own source.
 - Point at a **loadable address** — a CSS entry point (`<link>`-able), or the font file itself when there is no CSS — not a demo or marketing page. Prefer a foundry's **dynamic-subset / split** build where one exists (lighter for Korean pages), and **pin a version or commit** when the host allows it, rather than `@latest` or a moving branch — refresh the pin alongside the catalog entry when the typeface library publishes an update.
-- `font-*-src` is a **top-level key, outside every token map**, and the token-card extractor reads only the token maps — that is why it never appears as a bogus type card. Keep it top-level: written inside `typography:` it is not a key the preview validator's `font-*-src` check reads, so the source goes missing and the webfont `<link>` check never runs.
+- `font-*-src` is a **top-level key, outside every token map**, and the token-card extractor reads only the token maps — that is why it never appears as a bogus type card. Keep it top-level: written inside `typography:` it is not a key the preview validator's `*-src` check reads, so the source goes missing and nothing checks that the preview loads it. That check takes every top-level `*-src` address and looks for each one among what the preview loads: a `<link>`, an `@import`, an `@font-face` `src`, and the same in the shared base sheet the preview links.
 
 ## Body language
 

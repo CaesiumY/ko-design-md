@@ -48,8 +48,10 @@ function leavesSite(address: string): boolean {
 /** The one form NOTICE takes an address in: `https://…`, `http://…` or `//host/…`. */
 const PLAIN = /^(?:https?:)?\/\/[^\\]*$/i
 
-/** The path of a sheet on this site that the walk over the previews reads. */
-const WALKED_SHEET = /^\/preview\/(?:[^/%]+\/)+[^/%]+\.css$/
+/** The path of a sheet on this site that the walk over the previews reads.
+ *  The reader that hands such a sheet over (scripts/validate-preview.ts) takes
+ *  the same shape, so it can never read a path this check refused. */
+export const WALKED_SHEET = /^\/preview\/(?:[^/%]+\/)+[^/%]+\.css$/
 
 /**
  * Whether a style sheet address stays on this site and names nothing the walk

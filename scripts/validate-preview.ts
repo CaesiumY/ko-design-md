@@ -34,6 +34,7 @@ import {
   splitMergedPreview,
 } from "../src/lib/preview-halves"
 import { validatePreviewPair } from "../src/lib/preview-validator"
+import { WALKED_SHEET } from "../src/lib/preview-external-fonts"
 import {
   DARK_PREVIEW_FILE,
   LIGHT_PREVIEW_FILE,
@@ -51,11 +52,11 @@ const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url))
 /**
  * A style sheet under public/preview/ by its path from the site root, for the
  * font source check to count what a preview's linked sheet (the shared base
- * sheet) loads in turn. Nothing outside public/preview/ is read.
+ * sheet) loads in turn. Nothing outside public/preview/ is read, and only the
+ * paths the check itself walks (`WALKED_SHEET`, no percent-encoding).
  */
 function readSheet(path: string): string | undefined {
-  if (!/^\/preview\/(?:[^/]+\/)+[^/]+\.css$/.test(path) || path.includes(".."))
-    return undefined
+  if (!WALKED_SHEET.test(path) || path.includes("..")) return undefined
   const file = join(PUBLIC_DIR, path)
   return existsSync(file) ? readFileSync(file, "utf8") : undefined
 }

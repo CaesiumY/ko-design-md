@@ -2496,7 +2496,7 @@ function checkSpecLint(
     // so the cause is not a stray fence or a typo: one of its values looks
     // like a token (a CSS dimension such as `16px`/`40%`, or a hex), and the
     // linter reports the whole map as tokens it will ignore.
-    if (KNOWN_FRONTMATTER_KEYS.includes(key)) {
+    if (isKnownFrontmatterKey(key)) {
       issues.push(
         block(
           "spec-token-like-map",

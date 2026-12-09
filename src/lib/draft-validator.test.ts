@@ -1806,6 +1806,21 @@ describe("validateDraft — official spec linter", () => {
     expect(issue?.fix).not.toMatch(/\. \./)
   })
 
+  it("names a font source key of a stack not named font- as a catalog key, not a stray schema key", () => {
+    // lg-electronics loads its `kr-sans` stack from `kr-sans-src`. The
+    // unknown-key rule already knows that shape; the spec branch must agree, or
+    // the same key is known in one place and blamed on a body fence in another.
+    // The linter reports such a key only when it holds a token-like map.
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nkr-sans-src:\n  weight: 16px"
+    )
+    const issues = validateDraft(raw, OPTS).issues
+    const issue = issues.find((i) => i.rule === "spec-token-like-map")
+    expect(issue?.fix).toContain("`kr-sans-src:`")
+    expect(issues.map((i) => i.rule)).not.toContain("spec-schema-key")
+  })
+
   it("blocks a key the linter reads as schema but does not know", () => {
     // What a body yaml fence used to produce; a frontmatter typo does too.
     const raw = makeDraft().replace("lang: ko", "lang: ko\nease: linear")
