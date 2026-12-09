@@ -2033,7 +2033,12 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
     // A known key followed at once by a colon (`name:: 토스`,
     // `design_system_name:x: y`) is an extra colon: YAML reads the key up to
     // the colon-space, so the value meant for the known key is lost.
-    const meant = KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`))
+    // A font source key is a shape, not a list entry, so it is matched on what
+    // stands before the first colon.
+    const head = key.split(":")[0]
+    const meant =
+      KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`)) ??
+      (key.includes(":") && fontSrcStack(head) !== undefined ? head : undefined)
     if (meant !== undefined) {
       issues.push(
         block(

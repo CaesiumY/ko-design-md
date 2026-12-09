@@ -1027,6 +1027,14 @@ describe("validatePreviewPair — typography and themes", () => {
       ).toEqual([])
     })
 
+    it("reads the address of a stack whose name does not start with font-", () => {
+      const designMdRaw = makeDesignMd({ fontSrcs: { "kr-sans-src": BODY } })
+      expect(fontWarnings(makeInput({ designMdRaw }))).toHaveLength(2)
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both(link(BODY)) }))
+      ).toEqual([])
+    })
+
     it("takes an @import of the address as loading it", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const style = `@import url("${DISPLAY}"); :root { --primary: oklch(0.62 0.18 250); }`

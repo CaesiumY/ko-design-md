@@ -474,13 +474,16 @@ export const KNOWN_FRONTMATTER_KEYS: ReadonlyArray<string> = [
 
 // Where a face loads from: a top-level key named after the `fonts:` stack it
 // loads, with `-src` after it (`font-sans` → `font-sans-src`). A stack name may
-// hold several words (`font-family-mono` → `font-family-mono-src`), so the keys
-// are a shape rather than a list: a list of three let every other stack's
-// address read as an unknown key, and the preview check skipped it.
-const FONT_SRC_KEY = /^(font(?:-[a-z0-9]+)+)-src$/
+// hold several words (`font-family-mono` → `font-family-mono-src`) and need not
+// start with `font-` (lg-electronics has `kr-sans`), so the keys are a shape
+// rather than a list: a list of three let every other stack's address read as
+// an unknown key, and the preview check skipped it. No other top-level key
+// ends in `-src`; one whose stack the entry lacks is the draft validator's to
+// report.
+const FONT_SRC_KEY = /^([A-Za-z0-9_-]+)-src$/
 
 /** How the unknown-key message names the font source keys. */
-export const FONT_SRC_KEY_SHAPE = "font-<stack>-src"
+export const FONT_SRC_KEY_SHAPE = "<fonts: stack>-src"
 
 /** The `fonts:` stack a font source key loads (`font-sans-src` → `font-sans`),
  *  or undefined when the key is not one. Whether the entry has that stack is

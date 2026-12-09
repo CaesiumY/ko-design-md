@@ -530,6 +530,22 @@ describe("validateDraft — frontmatter", () => {
       expect(rulesOf(raw, OPTS, "block")).toEqual([])
     })
 
+    it("accepts the source of a stack whose name does not start with font-", () => {
+      // lg-electronics names its stacks `ei-headline`, `ei-text`, `kr-sans`.
+      const raw = withStack("kr-sans", "kr-sans-src")
+      const warns = rulesOf(raw, OPTS, "warn")
+      expect(warns).not.toContain("unknown-frontmatter-key")
+      expect(warns).not.toContain("font-src-without-stack")
+    })
+
+    it("blocks a source key cut at a doubled colon, as it does a listed key", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nfont-sans-src:: https://cdn.example.com/face.css"
+      )
+      expect(rulesOf(raw, OPTS, "block")).toContain("colon-cut-frontmatter-key")
+    })
+
     it("reports a source key whose stack the fonts: map does not have", () => {
       const raw = withStack("font-mono", "font-family-mono-src")
       const issue = validateDraft(raw, OPTS).issues.find(
