@@ -730,6 +730,28 @@ describe("the preview standard — the frame", () => {
     )
   })
 
+  // A script with a `src` that is not the shared one is no finding of the
+  // standard's: the validator's older rule stops it, however the tag is
+  // written. Pinned here because the standard's own count leaves it to that
+  // rule.
+  it.each([
+    ["quoted", '<script src="./own.js"></script>'],
+    ["unquoted", "<script src=./own.js></script>"],
+    ["with spaces round the =", '<script src = "./own.js"></script>'],
+    ["after a > in a value", '<script data-x="a>b" src="./own.js"></script>'],
+    ["in capitals", '<SCRIPT SRC="./own.js"></SCRIPT>'],
+    ["from a data: address", '<script src="data:text/javascript,1"></script>'],
+  ])(
+    "leaves a script brought in by a src written %s to the older rule, which stops it",
+    (_how, tag) => {
+      const html = preview({ main: buttonsHolding(`<b>확인</b>${tag}`) })
+      const rules = issuesOf(html)
+        .filter((i) => i.severity === "block")
+        .map((i) => i.rule)
+      expect([...new Set(rules)]).toEqual(["foreign-script"])
+    }
+  )
+
   it("stops a script of the preview's own behind a comment that --!> closes", () => {
     expect(
       standardRules(
