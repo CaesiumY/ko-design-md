@@ -990,9 +990,10 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The unused-font item (#875) is told to the author in 9a3 and, like the
+  // The unused-font item (#875) is described in 9a3 and, like the
   // thin-preview item, found by the words its section is headed with and not
-  // by its rule id. Nothing scores it, so only 9a3 names it.
+  // by its rule id. Nothing scores it; 9b, the reviewer and the rubric name it
+  // only to have it copied on (the next test).
   it("names the unused-font item by the section the 9a3 report gives it", () => {
     const item = observedRender(
       [],
