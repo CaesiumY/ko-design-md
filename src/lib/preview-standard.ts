@@ -64,7 +64,8 @@ import type { TitledZone } from "./preview-zones"
 // - A script of the preview's own written some other way than a `<script>`
 //   element, an inline event handler or a `javascript:` address on a tag: an
 //   address spelt with a character reference (`isScriptAddress`), and a
-//   document that an `<iframe srcdoc>` or an `<object>` brings in.
+//   document that an `<iframe>`, an `<embed>` or an `<object>` brings in
+//   (`srcdoc`, a `data:` address).
 // - What the disclaimer strip holds. The check of what stands outside the
 //   page passes the strip by whole; the older disclaimer rule reads its
 //   sentences, and nothing reads what else is put in it.
@@ -351,17 +352,17 @@ const ADDRESS_ATTRS = ["href", "xlink:href", "src", "action", "formaction"]
 
 /**
  * Whether an attribute's value is a `javascript:` address, read as a browser
- * reads an address: tabs and line breaks dropped, the space in front too, the
- * scheme in any case. Read past: one spelt with a character reference
- * (`&#106;avascript:`), which the shared reading of attributes does not
- * decode.
+ * reads an address: tabs and line breaks dropped wherever they stand, the
+ * spaces and control characters in front dropped too (U+0020 and below, so a
+ * no-break space is kept and makes the address no script), the scheme in any
+ * case. Read past: one spelt with a character reference (`&#106;avascript:`),
+ * which the shared reading of attributes does not decode.
  */
 function isScriptAddress(value: string | undefined): boolean {
-  return (value ?? "")
-    .replace(/[\t\n\r]/g, "")
-    .trimStart()
-    .toLowerCase()
-    .startsWith("javascript:")
+  const address = (value ?? "").replace(/[\t\n\r]/g, "")
+  let start = 0
+  while (start < address.length && address.charCodeAt(start) <= 0x20) start++
+  return address.slice(start).toLowerCase().startsWith("javascript:")
 }
 
 /**

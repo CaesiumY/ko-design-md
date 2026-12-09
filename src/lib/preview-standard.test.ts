@@ -648,39 +648,59 @@ describe("the preview standard — the frame", () => {
 
   // A script of the preview's own in all but the element: a handler written
   // on a tag, and an address that is a script.
+  // A browser drops a tab or a line break anywhere in an address, and the
+  // spaces and control characters in front of it.
+  const TAB = String.fromCharCode(9)
+  const CONTROL = String.fromCharCode(1)
+  const NO_BREAK_SPACE = String.fromCharCode(160)
   it.each([
     [
-      "onclick",
+      "onclick on <button>",
       '<button class="btn" type="button" onclick="this.remove()">확인</button>',
     ],
     [
-      "onsubmit",
+      "onsubmit on <form>",
       '<form ONSUBMIT="return false"><button class="btn">확인</button></form>',
     ],
     [
-      "onload",
+      "onload on <svg>",
       '<svg onload="document.title = 1" viewBox="0 0 1 1"><path d="M0 0"/></svg>',
     ],
     [
-      "onclick",
+      "onclick on <b>",
       '<b>확인</b><template data-theme-variant="dark"><b onclick="this.remove()">다크</b></template>',
     ],
-    ["javascript:", '<a class="btn" href="javascript:void(0)">확인</a>'],
-    ["javascript:", '<a class="btn" href=" JavaScript:void(0)">확인</a>'],
+    ["onclick on <b>", "<b onclick>확인</b>"],
+    ["href on <a>", '<a class="btn" href="javascript:void(0)">확인</a>'],
+    ["href on <a>", '<a class="btn" href=" JavaScript:void(0)">확인</a>'],
+    ["href on <a>", `<a class="btn" href="java${TAB}script:void(0)">확인</a>`],
     [
-      "javascript:",
+      "href on <a>",
+      `<a class="btn" href="${CONTROL}javascript:void(0)">확인</a>`,
+    ],
+    [
+      "formaction on <button>",
       '<form><button class="btn" formaction="javascript:void(0)">확인</button></form>',
     ],
-  ])(
-    "stops a script written as %s on a tag for one of the preview's own",
-    (named, inStage) => {
-      const html = preview({ main: buttonsHolding(inStage) })
-      expect(standardRules(html)).toEqual(["standard-own-script"])
-      const { fix } = finding(html, "standard-own-script")
-      expect(fix).toContain(named)
-      expect(fix).toContain("/preview/_runtime/iframe.js")
-    }
-  )
+    [
+      "action on <form>",
+      '<form action="javascript:void(0)"><button class="btn">확인</button></form>',
+    ],
+    [
+      "src on <iframe>",
+      '<iframe title="틀" src="javascript:void(0)"></iframe>',
+    ],
+    [
+      "xlink:href on <a>",
+      '<svg viewBox="0 0 1 1"><a xlink:href="javascript:void(0)"><path d="M0 0"/></a></svg>',
+    ],
+  ])("stops the %s for a script of the preview's own", (named, inStage) => {
+    const html = preview({ main: buttonsHolding(inStage) })
+    expect(standardRules(html)).toEqual(["standard-own-script"])
+    const { fix } = finding(html, "standard-own-script")
+    expect(fix).toContain(named)
+    expect(fix).toContain("/preview/_runtime/iframe.js")
+  })
 
   it.each([
     [
@@ -696,6 +716,14 @@ describe("the preview standard — the frame", () => {
       '<a class="btn" href="#javascript:void(0)">확인</a>',
     ],
     ["a link that goes nowhere", '<a class="btn" href="#">확인</a>'],
+    [
+      "an attribute whose name is on and something that is no letter",
+      '<button class="btn" type="button" on-press="none">확인</button>',
+    ],
+    [
+      "an address behind a space a browser keeps",
+      `<a class="btn" href="${NO_BREAK_SPACE}javascript:void(0)">확인</a>`,
+    ],
   ])("does not take %s for a script", (_what, inStage) => {
     expect(standardRules(preview({ main: buttonsHolding(inStage) }))).toEqual(
       []
