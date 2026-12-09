@@ -1,0 +1,430 @@
+import { describe, expect, it } from "vitest"
+import {
+  fontFamiliesOfCss,
+  formatProblem,
+  hostSummary,
+  isFontLoad,
+  judgeFontHealth,
+  readUntilClean,
+  readingProblems,
+} from "./preview-font-health"
+import type { PageReading, RequestReading } from "./preview-font-health"
+
+const SITE = "https://www.getdesign.kr"
+
+const ok = (url: string, resourceType: string): RequestReading => ({
+  url,
+  resourceType,
+  status: 200,
+  error: null,
+})
+
+/** A preview that opens, loads one external sheet, and its one face. */
+function reading(over: Partial<PageReading> = {}): PageReading {
+  return {
+    slug: "toss",
+    width: 375,
+    theme: "light",
+    pageStatus: 200,
+    pageError: null,
+    requests: [
+      ok(`${SITE}/preview/toss/preview.html`, "document"),
+      ok("https://static.toss.im/tps/main.css", "stylesheet"),
+      ok("https://static.toss.im/fonts/a.woff2", "font"),
+    ],
+    faces: [{ family: "Toss Product Sans", status: "loaded" }],
+    sheets: [
+      {
+        url: "https://static.toss.im/tps/main.css",
+        families: ["Toss Product Sans"],
+      },
+    ],
+    ...over,
+  }
+}
+
+const opts = (over: Partial<Parameters<typeof judgeFontHealth>[1]> = {}) => ({
+  siteOrigin: SITE,
+  expectedSlugs: ["toss"],
+  sharedSheetUrls: [] as Array<string>,
+  ...over,
+})
+
+describe("fontFamiliesOfCss", () => {
+  it("reads the family of every @font-face, quotes and comments aside", () => {
+    const css = `
+      /* korean */
+      @font-face { font-family: 'Noto Sans KR'; src: url(a.woff2); }
+      /* latin */
+      @font-face {
+        font-family: "Roboto";
+        src: url(b.woff2);
+      }
+      @font-face { font-family: Roboto; src: url(c.woff2); }
+    `
+    expect(fontFamiliesOfCss(css)).toEqual(["Noto Sans KR", "Roboto"])
+  })
+
+  it("ignores a font-family that is not inside an @font-face", () => {
+    expect(fontFamiliesOfCss("body { font-family: Inter; }")).toEqual([])
+  })
+})
+
+describe("isFontLoad", () => {
+  it("counts style sheets and fonts, and a prefetched file named like a font", () => {
+    expect(isFontLoad("stylesheet", "https://a.test/x.css")).toBe(true)
+    expect(isFontLoad("font", "https://a.test/x")).toBe(true)
+    expect(isFontLoad("other", "https://a.test/x.woff2?v=1")).toBe(true)
+  })
+
+  it("leaves images and scripts to other checks", () => {
+    expect(isFontLoad("image", "https://a.test/x.png")).toBe(false)
+    expect(isFontLoad("script", "https://a.test/x.js")).toBe(false)
+    expect(isFontLoad("document", "https://a.test/")).toBe(false)
+  })
+})
+
+describe("readingProblems", () => {
+  it("passes a preview whose sheet and font both loaded", () => {
+    expect(readingProblems(reading(), SITE)).toEqual([])
+  })
+
+  it("flags a style sheet at an address that does not exist (404)", () => {
+    const r = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        {
+          url: "https://static.toss.im/tps/gone.css",
+          resourceType: "stylesheet",
+          status: 404,
+          error: null,
+        },
+      ],
+      faces: [],
+      sheets: [],
+    })
+    const [problem, ...rest] = readingProblems(r, SITE)
+    expect(rest).toEqual([])
+    expect(problem).toMatchObject({
+      kind: "http-status",
+      slug: "toss",
+      target: "https://static.toss.im/tps/gone.css",
+      detail: "404",
+    })
+  })
+
+  it("flags a style sheet the browser could not reach at all", () => {
+    const r = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        {
+          url: "https://gone.invalid/a.css",
+          resourceType: "stylesheet",
+          status: null,
+          error: "net::ERR_NAME_NOT_RESOLVED",
+        },
+      ],
+      faces: [],
+      sheets: [],
+    })
+    expect(readingProblems(r, SITE)).toMatchObject([
+      {
+        kind: "request-failed",
+        target: "https://gone.invalid/a.css",
+        detail: "net::ERR_NAME_NOT_RESOLVED",
+      },
+    ])
+  })
+
+  it("says the server's status when the browser refused what it sent", () => {
+    const r = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        {
+          url: "https://static.toss.im/tps/gone.css",
+          resourceType: "stylesheet",
+          status: 404,
+          error: "net::ERR_BLOCKED_BY_ORB",
+        },
+      ],
+    })
+    expect(readingProblems(r, SITE)[0].detail).toBe(
+      "net::ERR_BLOCKED_BY_ORB, 서버 상태 404"
+    )
+  })
+
+  it("flags a font file that does not exist", () => {
+    const r = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        {
+          url: "https://static.toss.im/fonts/gone.woff2",
+          resourceType: "font",
+          status: 404,
+          error: null,
+        },
+      ],
+    })
+    expect(readingProblems(r, SITE)).toMatchObject([
+      {
+        kind: "http-status",
+        target: "https://static.toss.im/fonts/gone.woff2",
+        detail: "404",
+      },
+    ])
+  })
+
+  it("flags a file that is not a font even when the request succeeded", () => {
+    // 200 for the request, `error` for the face: the only trace is in the face.
+    const r = reading({
+      faces: [{ family: "Toss Product Sans", status: "error" }],
+    })
+    expect(readingProblems(r, SITE)).toMatchObject([
+      { kind: "font-error", slug: "toss", target: "Toss Product Sans" },
+    ])
+  })
+
+  it("flags a face still loading once the page had time to settle", () => {
+    const r = reading({ faces: [{ family: "Slow Sans", status: "loading" }] })
+    expect(readingProblems(r, SITE)).toMatchObject([
+      {
+        kind: "font-error",
+        target: "Slow Sans",
+        detail: "face status loading",
+      },
+    ])
+  })
+
+  it("flags a preview that did not open", () => {
+    expect(
+      readingProblems(reading({ pageStatus: 404, requests: [] }), SITE)
+    ).toMatchObject([{ kind: "not-opened", detail: "404" }])
+    expect(
+      readingProblems(
+        reading({ pageStatus: null, pageError: "net::ERR_CONNECTION_REFUSED" }),
+        SITE
+      )
+    ).toMatchObject([
+      { kind: "not-opened", detail: "net::ERR_CONNECTION_REFUSED" },
+    ])
+  })
+
+  it("does not judge images", () => {
+    const r = reading({
+      requests: [
+        ...reading().requests,
+        {
+          url: "https://img.test/a.png",
+          resourceType: "image",
+          status: 404,
+          error: null,
+        },
+      ],
+    })
+    expect(readingProblems(r, SITE)).toEqual([])
+  })
+})
+
+describe("judgeFontHealth", () => {
+  it("passes when every preview is clean and its sheets are used", () => {
+    expect(judgeFontHealth([reading()], opts())).toEqual([])
+  })
+
+  it("fails a run that read no preview at all", () => {
+    expect(judgeFontHealth([], opts())).toMatchObject([
+      { kind: "nothing-read" },
+    ])
+  })
+
+  it("fails a run that made no request to another site", () => {
+    const local = reading({
+      requests: [ok(`${SITE}/preview/toss/preview.html`, "document")],
+      faces: [],
+      sheets: [],
+    })
+    expect(judgeFontHealth([local], opts())).toMatchObject([
+      { kind: "no-external-requests" },
+    ])
+  })
+
+  it("fails an expected preview nothing was read from", () => {
+    expect(
+      judgeFontHealth([reading()], opts({ expectedSlugs: ["toss", "baemin"] }))
+    ).toMatchObject([{ kind: "missing-reading", slug: "baemin" }])
+  })
+
+  it("flags a family an external sheet declares and no width or theme requested", () => {
+    const r = reading({
+      faces: [
+        { family: "Toss Product Sans", status: "loaded" },
+        { family: "Never Used", status: "unloaded" },
+      ],
+      sheets: [
+        {
+          url: "https://static.toss.im/tps/main.css",
+          families: ["Toss Product Sans", "Never Used"],
+        },
+      ],
+    })
+    expect(judgeFontHealth([r], opts())).toMatchObject([
+      {
+        kind: "unused-family",
+        slug: "toss",
+        target: "Never Used",
+        detail: "https://static.toss.im/tps/main.css",
+      },
+    ])
+  })
+
+  it("counts a family as used when any width or theme requested it", () => {
+    const unused = {
+      faces: [{ family: "Dark Only", status: "unloaded" }],
+      sheets: [{ url: "https://x.test/a.css", families: ["Dark Only"] }],
+    }
+    const light = reading({ ...unused })
+    const dark = reading({
+      theme: "dark",
+      faces: [{ family: "Dark Only", status: "loaded" }],
+      sheets: unused.sheets,
+    })
+    expect(judgeFontHealth([light, dark], opts())).toEqual([])
+  })
+
+  it("counts a family as used when only one of its unicode-range faces loaded", () => {
+    const r = reading({
+      faces: [
+        { family: "Noto Sans KR", status: "unloaded" },
+        { family: "Noto Sans KR", status: "loaded" },
+        { family: "Noto Sans KR", status: "unloaded" },
+      ],
+      sheets: [{ url: "https://x.test/a.css", families: ["Noto Sans KR"] }],
+    })
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
+  it("matches family names the way CSS does, ignoring case and quotes", () => {
+    const r = reading({
+      faces: [{ family: '"noto sans kr"', status: "loaded" }],
+      sheets: [{ url: "https://x.test/a.css", families: ["Noto Sans KR"] }],
+    })
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
+  it("leaves out the fonts of the shared base style sheet", () => {
+    const r = reading({
+      faces: [{ family: "Pretendard Variable", status: "unloaded" }],
+      sheets: [
+        {
+          url: "https://cdn.test/pretendard.css",
+          families: ["Pretendard Variable"],
+        },
+      ],
+    })
+    expect(judgeFontHealth([r], opts())).not.toEqual([])
+    expect(
+      judgeFontHealth(
+        [r],
+        opts({ sharedSheetUrls: ["https://cdn.test/pretendard.css"] })
+      )
+    ).toEqual([])
+  })
+
+  it("reports one problem for a failure seen at several widths and themes", () => {
+    const broken = (width: number, theme: "light" | "dark") =>
+      reading({
+        width,
+        theme,
+        requests: [
+          ok(`${SITE}/preview/toss/preview.html`, "document"),
+          ok("https://static.toss.im/tps/main.css", "stylesheet"),
+          {
+            url: "https://static.toss.im/fonts/gone.woff2",
+            resourceType: "font",
+            status: 404,
+            error: null,
+          },
+        ],
+      })
+    const problems = judgeFontHealth(
+      [broken(375, "light"), broken(375, "dark"), broken(1440, "light")],
+      opts()
+    )
+    expect(problems).toHaveLength(1)
+    expect(problems[0].where).toEqual(["1440 light", "375 dark", "375 light"])
+  })
+})
+
+describe("formatProblem", () => {
+  it("names the preview, the address or font, and what failed", () => {
+    const [problem] = readingProblems(
+      reading({
+        requests: [
+          ok(`${SITE}/preview/toss/preview.html`, "document"),
+          {
+            url: "https://static.toss.im/tps/gone.css",
+            resourceType: "stylesheet",
+            status: 404,
+            error: null,
+          },
+        ],
+        faces: [],
+        sheets: [],
+      }),
+      SITE
+    )
+    const line = formatProblem(problem)
+    expect(line).toContain("toss")
+    expect(line).toContain("https://static.toss.im/tps/gone.css")
+    expect(line).toContain("404")
+  })
+})
+
+describe("hostSummary", () => {
+  it("counts answered and unanswered requests per host, other sites only", () => {
+    const r = reading({
+      requests: [
+        ok(`${SITE}/preview/toss/preview.html`, "document"),
+        ok("https://static.toss.im/a.css", "stylesheet"),
+        ok("https://static.toss.im/b.woff2", "font"),
+        {
+          url: "https://static.toss.im/c.woff2",
+          resourceType: "font",
+          status: 404,
+          error: null,
+        },
+        {
+          url: "https://gone.invalid/a.css",
+          resourceType: "stylesheet",
+          status: null,
+          error: "net::ERR_NAME_NOT_RESOLVED",
+        },
+      ],
+    })
+    expect(hostSummary([r], SITE)).toEqual([
+      { host: "gone.invalid", answered: 0, failed: 1 },
+      { host: "static.toss.im", answered: 2, failed: 1 },
+    ])
+  })
+})
+
+describe("readUntilClean", () => {
+  it("stops at the first clean reading", async () => {
+    let calls = 0
+    const result = await readUntilClean(
+      () => Promise.resolve(++calls),
+      (n) => n >= 2,
+      { attempts: 5, wait: () => Promise.resolve() }
+    )
+    expect(result).toEqual({ reading: 2, attempts: 2 })
+  })
+
+  it("hands back the last reading when none comes out clean", async () => {
+    let calls = 0
+    const result = await readUntilClean(
+      () => Promise.resolve(++calls),
+      () => false,
+      { attempts: 3, wait: () => Promise.resolve() }
+    )
+    expect(result).toEqual({ reading: 3, attempts: 3 })
+  })
+})

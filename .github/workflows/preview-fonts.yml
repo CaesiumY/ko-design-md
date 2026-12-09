@@ -1,0 +1,89 @@
+name: Preview fonts
+
+# Opens every preview with the network on and fails when an external style
+# sheet or font does not load, or a font a style sheet declares is never asked
+# for (issue #876, ADR 0016). The judging is `src/lib/preview-font-health.ts`;
+# `pnpm check:preview-fonts` runs the same thing locally.
+#
+# Deliberately NOT part of CI's `build`, `contrast`, `e2e` or `dco`: those decide
+# whether a PR may merge, and this one depends on other people's servers. A
+# brand's CDN having a bad hour must not hold a PR. It is a notice, and the only
+# alert is GitHub's own mail about a failed run.
+#
+# Three ways to run:
+#   - weekly, against the deployed site, to catch an address that moved or a
+#     server that began refusing other sites;
+#   - by hand (Actions → Preview fonts → Run workflow), against the deployed
+#     site or any other origin. The workflow file has to be on main first;
+#   - on a PR that changes a preview, against that PR's own files.
+#
+# The PR paths name this workflow and its script and library as well. That is
+# what makes the PR that edits them run it once, since a manual run is not
+# possible before the file is on main.
+on:
+  schedule:
+    # Mondays 06:17 KST (Sunday 21:17 UTC), off the top of the hour, when
+    # scheduled runs are most likely to be delayed.
+    - cron: "17 21 * * 0"
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Origin whose previews to open"
+        required: false
+        default: "https://www.getdesign.kr"
+  pull_request:
+    paths:
+      - "public/preview/**"
+      - ".github/workflows/preview-fonts.yml"
+      - "scripts/check-preview-fonts.ts"
+      - "scripts/audit-contrast-slugs.ts"
+      - "scripts/audit-contrast-sweep.ts"
+      - "src/lib/preview-font-health.ts"
+      - "src/lib/preview-external-fonts.ts"
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's older run. Scheduled and manual runs
+# each get their own group, so they are never cancelled.
+concurrency:
+  group: preview-fonts-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    # Far above a healthy run; it ends a stall, which would otherwise run to
+    # the 6-hour default.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The browser alone, as in CI's other browser jobs: the runner image
+      # already carries the libraries Chromium needs.
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium
+
+      # A PR is read from its own checkout, served from this runner. Anything
+      # else is read from the deployed site, which is what visitors get.
+      - name: Open the previews of this PR
+        if: github.event_name == 'pull_request'
+        run: pnpm check:preview-fonts --local
+
+      # Through `env:` rather than interpolated into `run:`: the manual input is
+      # free text, and a `${{ }}` in a run block is how a shell injection starts.
+      - name: Open the previews of the deployed site
+        if: github.event_name != 'pull_request'
+        env:
+          SITE: ${{ inputs.site || 'https://www.getdesign.kr' }}
+        run: pnpm check:preview-fonts --site "$SITE"

@@ -1,0 +1,366 @@
+// What the font health check (`scripts/check-preview-fonts.ts`) decides from
+// what a browser saw, kept apart from the browser so every rule can be tested
+// with a handwritten reading instead of a network.
+//
+// Three signals are read for each page, and none of them can stand in for the
+// others:
+//
+//   - a style sheet or font REQUEST that failed or came back 400 or higher.
+//     A style sheet that does not open leaves no trace in `document.fonts`:
+//     its faces were never declared.
+//   - a face whose status is `error`. A font address that answers 200 with a
+//     page that is not a font passes the request check; only the face knows.
+//   - a family an external style sheet declares that no width or theme asked
+//     for. That is a sheet loaded for nothing, and it is read from the faces'
+//     statuses: a face nobody needed stays `unloaded`.
+//
+// The spec this implements is issue #876; the reason fonts are fetched from
+// other servers at all is ADR 0016.
+
+export type PreviewTheme = "light" | "dark"
+
+/** One request the page made, as the browser reported it. */
+export interface RequestReading {
+  url: string
+  /** Playwright's `request.resourceType()`: `stylesheet`, `font`, `image`, … */
+  resourceType: string
+  /** The status the server answered with; `null` when no answer came. */
+  status: number | null
+  /** The browser's failure text (`net::ERR_…`) when the request did not finish. */
+  error: string | null
+}
+
+/** One `FontFace` in `document.fonts`. */
+export interface FaceReading {
+  family: string
+  /** `unloaded`, `loading`, `loaded` or `error`. */
+  status: string
+}
+
+/** A style sheet from another site and the families its `@font-face`s declare. */
+export interface SheetReading {
+  url: string
+  families: Array<string>
+}
+
+/** One preview, at one width, in one theme, after its fonts settled. */
+export interface PageReading {
+  slug: string
+  width: number
+  theme: PreviewTheme
+  /** The status of the preview document itself; `null` when it never answered. */
+  pageStatus: number | null
+  pageError: string | null
+  requests: Array<RequestReading>
+  faces: Array<FaceReading>
+  sheets: Array<SheetReading>
+}
+
+export type ProblemKind =
+  | "nothing-read"
+  | "no-external-requests"
+  | "missing-reading"
+  | "not-opened"
+  | "request-failed"
+  | "http-status"
+  | "font-error"
+  | "unused-family"
+
+export interface FontProblem {
+  kind: ProblemKind
+  slug: string
+  /** The address, or the font family, the problem is about. */
+  target: string
+  /** The status, the browser's error text, or the sheet that declares the family. */
+  detail: string
+  /** `"<width> <theme>"` for each place it was seen; empty when it is a whole-run finding. */
+  where: Array<string>
+}
+
+const FONT_FILE = /\.(?:woff2?|ttf|otf|eot)(?:[?#]|$)/i
+
+/**
+ * Whether a request belongs to this check. Style sheets and fonts always do. A
+ * `<link rel="prefetch">` for a font reports as `other`, and ADR 0016 counts
+ * those loads too, so a font-looking file name is enough.
+ */
+export function isFontLoad(resourceType: string, url: string): boolean {
+  if (resourceType === "stylesheet" || resourceType === "font") return true
+  return resourceType === "other" && FONT_FILE.test(url)
+}
+
+/** CSS compares family names without case or quotes. */
+function normalizeFamily(name: string): string {
+  return name
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim()
+    .toLowerCase()
+}
+
+/** The family of every `@font-face` in a style sheet's text, in order, once each. */
+export function fontFamiliesOfCss(css: string): Array<string> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const found: Array<string> = []
+  const seen = new Set<string>()
+  for (const block of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+    const family = /font-family\s*:\s*([^;}]+)/i.exec(block[1])
+    if (!family) continue
+    const name = family[1].trim().replace(/^["']|["']$/g, "")
+    const key = normalizeFamily(name)
+    if (key === "" || seen.has(key)) continue
+    seen.add(key)
+    found.push(name)
+  }
+  return found
+}
+
+function originOf(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.origin
+      : null
+  } catch {
+    return null
+  }
+}
+
+/** Whether a request went to a site other than the one serving the previews. */
+function isOtherSite(url: string, siteOrigin: string): boolean {
+  const origin = originOf(url)
+  return origin !== null && origin !== siteOrigin
+}
+
+const place = (r: PageReading) => `${r.width} ${r.theme}`
+
+/** What one reading shows wrong by itself, before the run's other readings are weighed. */
+export function readingProblems(
+  r: PageReading,
+  siteOrigin: string
+): Array<FontProblem> {
+  const found: Array<FontProblem> = []
+  const add = (kind: ProblemKind, target: string, detail: string) =>
+    found.push({ kind, slug: r.slug, target, detail, where: [place(r)] })
+
+  if (r.pageStatus === null || r.pageStatus >= 400) {
+    add(
+      "not-opened",
+      `${siteOrigin}/preview/${r.slug}/preview.html`,
+      r.pageStatus === null
+        ? (r.pageError ?? "no answer")
+        : String(r.pageStatus)
+    )
+  }
+  for (const request of r.requests) {
+    if (!isFontLoad(request.resourceType, request.url)) continue
+    if (request.error !== null) {
+      // A 404 the browser refuses to use (a style sheet that is not CSS) is
+      // reported as a blocked request; the status says which it really was.
+      add(
+        "request-failed",
+        request.url,
+        request.status === null
+          ? request.error
+          : `${request.error}, 서버 상태 ${request.status}`
+      )
+    } else if (request.status === null || request.status >= 400) {
+      add("http-status", request.url, String(request.status ?? "no answer"))
+    }
+  }
+  for (const face of r.faces) {
+    if (face.status === "error")
+      add("font-error", face.family, "face status error")
+    // Still loading after the page was given time to settle: the server never
+    // answered, which neither a failure event nor a status code reports.
+    else if (face.status === "loading")
+      add("font-error", face.family, "face status loading")
+  }
+  return found
+}
+
+export interface JudgeOptions {
+  /** The origin the previews are served from; requests to it are not "external". */
+  siteOrigin: string
+  /** The previews the run was meant to read. */
+  expectedSlugs: ReadonlyArray<string>
+  /**
+   * Style sheets the shared base sheet loads for every preview. Their families
+   * are the base's, so a preview not using them is not its fault.
+   */
+  sharedSheetUrls: ReadonlyArray<string>
+}
+
+/**
+ * Every problem a run's readings show. An empty list is a pass, and only a run
+ * that read something can pass: nothing read, or nothing fetched from another
+ * site, is a failure, because a check that saw nothing proves nothing.
+ */
+export function judgeFontHealth(
+  readings: ReadonlyArray<PageReading>,
+  opts: JudgeOptions
+): Array<FontProblem> {
+  if (readings.length === 0) {
+    return [
+      {
+        kind: "nothing-read",
+        slug: "(run)",
+        target: "-",
+        detail: "no preview was opened",
+        where: [],
+      },
+    ]
+  }
+
+  const problems: Array<FontProblem> = []
+  const bySlug = new Map<string, Array<PageReading>>()
+  for (const r of readings) {
+    const list = bySlug.get(r.slug) ?? []
+    list.push(r)
+    bySlug.set(r.slug, list)
+  }
+
+  for (const slug of opts.expectedSlugs) {
+    if (!bySlug.has(slug))
+      problems.push({
+        kind: "missing-reading",
+        slug,
+        target: `${opts.siteOrigin}/preview/${slug}/preview.html`,
+        detail: "nothing was read from this preview",
+        where: [],
+      })
+  }
+
+  const externalRequests = readings.reduce(
+    (sum, r) =>
+      sum +
+      r.requests.filter((q) => isOtherSite(q.url, opts.siteOrigin)).length,
+    0
+  )
+  if (externalRequests === 0) {
+    problems.push({
+      kind: "no-external-requests",
+      slug: "(run)",
+      target: "-",
+      detail: "no request left for another site",
+      where: [],
+    })
+  }
+
+  // The same failure at four widths and two themes is one finding.
+  const merged = new Map<string, FontProblem>()
+  for (const r of readings) {
+    for (const p of readingProblems(r, opts.siteOrigin)) {
+      const key = [p.kind, p.slug, p.target, p.detail].join("\n")
+      const seen = merged.get(key)
+      if (seen) seen.where.push(...p.where)
+      else merged.set(key, { ...p })
+    }
+  }
+  for (const p of merged.values()) {
+    p.where = [...new Set(p.where)].sort()
+    problems.push(p)
+  }
+
+  const shared = new Set(opts.sharedSheetUrls)
+  for (const [slug, own] of bySlug) {
+    const requested = new Set<string>()
+    for (const r of own)
+      for (const face of r.faces)
+        if (face.status !== "unloaded")
+          requested.add(normalizeFamily(face.family))
+
+    const reported = new Set<string>()
+    for (const r of own) {
+      for (const sheet of r.sheets) {
+        if (shared.has(sheet.url)) continue
+        for (const family of sheet.families) {
+          const key = `${sheet.url}\n${normalizeFamily(family)}`
+          if (requested.has(normalizeFamily(family)) || reported.has(key))
+            continue
+          reported.add(key)
+          problems.push({
+            kind: "unused-family",
+            slug,
+            target: family,
+            detail: sheet.url,
+            where: [],
+          })
+        }
+      }
+    }
+  }
+  return problems
+}
+
+const REASON: Record<ProblemKind, (p: FontProblem) => string> = {
+  "nothing-read": () =>
+    "프리뷰를 한 장도 읽지 못했다. 아무것도 보지 않은 실행은 통과가 아니다",
+  "no-external-requests": () =>
+    "다른 사이트로 나간 요청이 한 건도 없다. 외부 글꼴을 보지 않은 실행은 통과가 아니다",
+  "missing-reading": () => "이 프리뷰에서 읽은 것이 없다",
+  "not-opened": (p) => `프리뷰가 열리지 않았다 (${p.detail})`,
+  "request-failed": (p) => `요청이 실패했다 (${p.detail})`,
+  "http-status": (p) => `서버가 ${p.detail} 로 답했다`,
+  "font-error": (p) =>
+    p.detail === "face status loading"
+      ? "글꼴이 끝내 불러와지지 않았다 (서버가 답하지 않았다)"
+      : "글꼴 상태가 error 다. 받은 파일이 글꼴이 아니거나 읽을 수 없다",
+  "unused-family": (p) =>
+    `외부 스타일시트(${p.detail})가 선언한 글꼴인데 어느 폭과 테마에서도 요청되지 않았다`,
+}
+
+/** One line a person can act on: which preview, which address or font, what failed. */
+export function formatProblem(p: FontProblem): string {
+  const where = p.where.length > 0 ? ` [${p.where.join(", ")}]` : ""
+  return `${p.slug}  ${p.target}  ${REASON[p.kind](p)}${where}`
+}
+
+export interface HostLine {
+  host: string
+  /** Requests the server answered below 400. */
+  answered: number
+  /** Requests that got no answer or an answer of 400 or higher. */
+  failed: number
+}
+
+/** The stylesheet and font requests to other sites, counted per host. */
+export function hostSummary(
+  readings: ReadonlyArray<PageReading>,
+  siteOrigin: string
+): Array<HostLine> {
+  const hosts = new Map<string, HostLine>()
+  for (const r of readings) {
+    for (const q of r.requests) {
+      if (!isFontLoad(q.resourceType, q.url) || !isOtherSite(q.url, siteOrigin))
+        continue
+      const host = new URL(q.url).host
+      const line = hosts.get(host) ?? { host, answered: 0, failed: 0 }
+      if (q.error === null && q.status !== null && q.status < 400)
+        line.answered += 1
+      else line.failed += 1
+      hosts.set(host, line)
+    }
+  }
+  return [...hosts.values()].sort((a, b) => a.host.localeCompare(b.host))
+}
+
+/**
+ * Read until a reading comes out clean, up to `attempts` times, and hand back
+ * the last one. A failure counts only when it stays through every try, so one
+ * slow or dropped request on a busy CDN does not fail the week.
+ */
+export async function readUntilClean<T>(
+  read: () => Promise<T>,
+  isClean: (reading: T) => boolean,
+  opts: { attempts: number; wait: (attempt: number) => Promise<void> }
+): Promise<{ reading: T; attempts: number }> {
+  let reading = await read()
+  let attempts = 1
+  while (!isClean(reading) && attempts < opts.attempts) {
+    await opts.wait(attempts)
+    reading = await read()
+    attempts += 1
+  }
+  return { reading, attempts }
+}
