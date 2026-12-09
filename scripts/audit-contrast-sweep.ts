@@ -26,7 +26,9 @@ import {
   collectContrast,
   collectHoverSelectors,
 } from "./audit-contrast-collector"
+import { readOwnFontFaces } from "./audit-contrast-fonts"
 import type { Collected } from "./audit-contrast-collector"
+import type { FontReading } from "../src/lib/font-usage"
 import type {
   DedupedFinding,
   Finding,
@@ -420,7 +422,13 @@ export async function measureOne(
      */
     extraStyle?: string
   }
-): Promise<{ findings: Array<Finding>; collected: Collected; forced: number }> {
+): Promise<{
+  findings: Array<Finding>
+  collected: Collected
+  forced: number
+  /** The preview's own font faces and their status, read last (#875). */
+  fonts: FontReading
+}> {
   await page.goto(url, { waitUntil: "load" })
   await page.addStyleTag({ content: NO_TRANSITION })
   if (context_.extraStyle !== undefined) {
@@ -437,6 +445,12 @@ export async function measureOne(
   })
   const findings = [...defaults]
   let forced = 0
+  // Read after every collection, hover's included: a `:hover` rule can set a
+  // `font-family` that nothing else uses, and the face is asked for only once
+  // the style is applied. Read while the forced state is still on for the same
+  // reason, and without touching anything, so the numbers above are the
+  // numbers they were before the fonts were looked at (#875).
+  let faces: FontReading["faces"] = []
   if (context_.withHover) {
     const hover = await forceHover(context, page)
     forced = hover.forced
@@ -450,11 +464,19 @@ export async function measureOne(
           )
         )
       }
+      faces = await page.evaluate(readOwnFontFaces)
     } finally {
       await hover.release()
     }
+  } else {
+    faces = await page.evaluate(readOwnFontFaces)
   }
-  return { findings, collected, forced }
+  return {
+    findings,
+    collected,
+    forced,
+    fonts: { slug, width, theme, faces },
+  }
 }
 
 /**
@@ -537,6 +559,12 @@ export interface SweepResult {
   findings: Array<Finding>
   deduped: Array<DedupedFinding>
   totals: Array<SlugTotals>
+  /**
+   * One reading per screen, kept apart from `findings` on purpose: the JSON
+   * the sweep writes and the baseline totals are made from findings alone, so
+   * the font check cannot move a contrast number (#875).
+   */
+  fonts: Array<FontReading>
 }
 
 export async function sweep(opts: SweepOptions): Promise<SweepResult> {
@@ -544,6 +572,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
   const server = await serveStatic(join(opts.root, "public"))
   const browser = await chromium.launch()
   const findings: Array<Finding> = []
+  const fonts: Array<FontReading> = []
   const hoverWidth = hoverWidthOf(opts.args.widths)
 
   try {
@@ -562,6 +591,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
             { slug, theme, width, withHover: width === hoverWidth }
           )
           findings.push(...measured.findings)
+          fonts.push(measured.fonts)
 
           if (opts.args.verbose) {
             const hovered = measured.findings.filter(
@@ -593,7 +623,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
     themes: opts.themes,
   })
   report(findings, deduped, totals, opts)
-  return { findings, deduped, totals }
+  return { findings, deduped, totals, fonts }
 }
 
 /**

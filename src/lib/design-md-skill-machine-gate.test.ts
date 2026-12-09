@@ -15,6 +15,7 @@ import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
   STAGED_THIN_RULE,
+  STAGED_UNUSED_FONT_RULE,
   observedRender,
   skippedRender,
 } from "./staged-contrast-report"
@@ -639,6 +640,9 @@ describe("/design-md machine gates", () => {
         // as they find every other one (#682) — see "names the thin-preview
         // item by the section the 9a3 report gives it".
         STAGED_THIN_RULE,
+        // And the unused-font item (#875), found in the docs by its section
+        // as the thin-preview item is.
+        STAGED_UNUSED_FONT_RULE,
       ]),
     ]
     expect(ruleIds).toContain("unreadable-merged-preview")
@@ -981,6 +985,34 @@ describe("/design-md machine gates", () => {
           `${where} looks for a section starting "${words}", but the 9a3 report writes "${thin.section}"`
         ).toBe(true)
       }
+    }
+  })
+
+  // The unused-font item (#875) is told to the author in 9a3 and, like the
+  // thin-preview item, found by the words its section is headed with and not
+  // by its rule id. Nothing scores it, so only 9a3 names it.
+  it("names the unused-font item by the section the 9a3 report gives it", () => {
+    const item = observedRender(
+      [],
+      { widths: [976], themes: ["light", "dark"], states: ["default"] },
+      20,
+      ["BM HANNA Air"]
+    ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
+    expect(item).toBeDefined()
+
+    const stage = skillBetween("### 9a3.", "### 9b.")
+    const quoted = [...stage.matchAll(/section is headed `([^`]+)`/g)].map(
+      (m) => m[1]
+    )
+    expect(
+      quoted,
+      "SKILL.md Stage 9a3 must say which section the unused-font item has"
+    ).not.toEqual([])
+    for (const words of quoted) {
+      expect(
+        item?.section.startsWith(words),
+        `SKILL.md Stage 9a3 looks for a section headed "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
+      ).toBe(true)
     }
   })
 

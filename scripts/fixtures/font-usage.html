@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>one font the text uses, two it does not</title>
+    <!--
+      Synthetic, written for scripts/audit-contrast-oracle.ts (#875). See
+      scripts/fixtures/README.md: the expectation is derived from this file by
+      hand, so a change here changes the derivation in the oracle too.
+
+      Three families, each at a host the sweep blocks (a name that cannot
+      resolve, so no run can reach it either):
+
+      - "Oracle Used" is the one `body` sets. Text needs it, so the browser goes
+        to fetch it, is refused, and the face reads `error`. This is the line
+        that keeps a reader which returns nothing from passing as "all unused".
+      - "Oracle Unused" is declared and set nowhere. Nothing asks for it, so
+        the face stays `unloaded`.
+      - "Oracle Nested Unused" is the same, declared inside an `@media` group,
+        where a reader that walks only the top level of a sheet never sees it.
+    -->
+    <style>
+      @font-face {
+        font-family: "Oracle Used";
+        src: url("https://fonts.oracle.invalid/used.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Oracle Unused";
+        src: url("https://fonts.oracle.invalid/unused.woff2") format("woff2");
+      }
+      @media (min-width: 1px) {
+        @font-face {
+          font-family: "Oracle Nested Unused";
+          src: url("https://fonts.oracle.invalid/nested.woff2") format("woff2");
+        }
+      }
+      body {
+        font-family: "Oracle Used", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Text that needs the face above.</p>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+// Fonts a preview declares and, on purpose, never uses (#875, ADR 0018).
+//
+// The contrast job reads every preview's own `@font-face` families and blocks
+// one the page never asks the browser for (`font-usage.ts`). This is the
+// register of the ones that are allowed to stay unused.
+//
+// One record, per slug so previews edited in parallel PRs do not collide, and
+// exact in both directions — the same shape as `DARK_OVERRIDE_RULES`. A family
+// that is unused and not here fails the job. A family that is here and is used
+// now, or is no longer declared, fails it too, so the record follows a preview
+// down when a declaration leaves it and cannot sit as headroom. A new entry
+// starts with no line; the failure names the family to add if it must.
+//
+// The family name is exact, as the preview's `@font-face` spells it, without
+// quotes.
+//
+// What the register is not: it does not say a font is *wanted*. baemin keeps
+// "BM HANNA Air" because its declaration and `NOTICE` line are there for a
+// later preview change (removing them is its own work, #875); a font a preview
+// should show and does not is a defect to fix, not a line to add here.
+//
+// Only the unused-declaration check reads this list. Load failures are the
+// weekly job's (#876), and sharing one two-way list between the two would make
+// every font wrong for one of them.
+
+import type { UnusedFontList } from "./font-usage"
+
+export const UNUSED_FONT_DECLARATIONS: UnusedFontList = {
+  baemin: ["BM HANNA Air"],
+}

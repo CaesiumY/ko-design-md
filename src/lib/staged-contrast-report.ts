@@ -21,6 +21,7 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
+import { UNUSED_FONT_DECLARATIONS_FILE } from "./font-usage"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
 
@@ -35,6 +36,15 @@ export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
  * apart. Still a `warn`, like everything this stage adds (ADR 0009).
  */
 export const STAGED_THIN_RULE = "render-thin-preview"
+
+/**
+ * The item for a font the preview declares and no text uses (#875, ADR 0018).
+ *
+ * The CI contrast job blocks the same thing unless the family is on
+ * `UNUSED_FONT_DECLARATIONS`. Here it is a `warn` like every item this stage
+ * adds, and it is not wired to the reviewer's scoring or the loop's decision.
+ */
+export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
 
 /** The envelope's `tool` when there is no 9a2 report to join. */
 export const STAGED_CONTRAST_TOOL = "observe-staged-contrast"
@@ -84,6 +94,12 @@ export interface ObservedRender {
      * the same width this stage does, so the hover rows are in both counts.
      */
     textElements: Partial<Record<Theme, number>>
+    /**
+     * Font families the preview declares in its own `@font-face` and no text
+     * asked the browser for, over every width, theme and state this stage
+     * swept. Empty when every declared font is used (#875).
+     */
+    unusedFonts: Array<string>
   }
 }
 
@@ -180,10 +196,25 @@ function thinIssue(
   }
 }
 
+// One item for all of them: the author's move is the same for each name.
+function unusedFontIssue(
+  unusedFonts: ReadonlyArray<string>
+): MachineIssue | null {
+  if (unusedFonts.length === 0) return null
+  const names = unusedFonts.map((n) => `"${n}"`).join(", ")
+  return {
+    severity: "warn",
+    rule: STAGED_UNUSED_FONT_RULE,
+    section: `unused font declaration — ${names}`,
+    fix: `The preview declares ${names} in an @font-face and no text asks the browser for it, so the declaration does nothing, and the CI contrast job blocks a declaration that is not on UNUSED_FONT_DECLARATIONS. Use it (a rule that sets font-family to the name), or delete the @font-face (and its NOTICE line if it has one). If it must stay unused, add the exact name to the slug's line in ${UNUSED_FONT_DECLARATIONS_FILE} in the same PR and say why in the PR body.`,
+  }
+}
+
 export function observedRender(
   deduped: Array<DedupedFinding>,
   swept: SweepShape,
-  max: number = MAX_RENDER_ISSUES
+  max: number = MAX_RENDER_ISSUES,
+  unusedFonts: ReadonlyArray<string> = []
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
@@ -212,7 +243,12 @@ export function observedRender(
   // long list of shortfalls does not bury the few worth acting on, and this
   // one is about the whole preview.
   const thin = thinIssue(textElements)
-  const issues = thin === null ? contrast : [thin, ...contrast]
+  const unused = unusedFontIssue(unusedFonts)
+  const issues = [
+    ...(thin === null ? [] : [thin]),
+    ...(unused === null ? [] : [unused]),
+    ...contrast,
+  ]
   return {
     render: {
       observed: {
@@ -228,6 +264,7 @@ export function observedRender(
         omittedDarkText: failures.slice(max).filter((f) => rank(f) === 0)
           .length,
         textElements,
+        unusedFonts: [...unusedFonts],
       },
     },
     issues,
@@ -269,7 +306,10 @@ export function mergeIntoMachineReport(
   // Both of this stage's rules, so a rerun replaces its earlier result — a
   // preview padded past the floor must lose the old thin item with it.
   const kept = base.issues.filter(
-    (i) => i.rule !== STAGED_CONTRAST_RULE && i.rule !== STAGED_THIN_RULE
+    (i) =>
+      i.rule !== STAGED_CONTRAST_RULE &&
+      i.rule !== STAGED_THIN_RULE &&
+      i.rule !== STAGED_UNUSED_FONT_RULE
   )
   const issues = [...kept, ...result.issues]
   const blocks = issues.filter((i) => i.severity === "block").length

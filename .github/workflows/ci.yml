@@ -274,6 +274,11 @@ jobs:
       # question about a `borderline` has to be answered from — and answering it
       # from a local sweep would be answering it about a different rendering
       # than the one the recorded table describes.
+      #
+      # The same run also reads which of a preview's own `@font-face` families
+      # no text asks the browser for, and fails on one that is not on
+      # UNUSED_FONT_DECLARATIONS (ADR 0018). Exit 3 covers it too, in a section
+      # of its own in the log.
       - name: Contrast baseline
         run: pnpm gate:contrast --report-out .claude/cache/contrast-report.md --json-out .claude/cache/contrast-findings.json
 
