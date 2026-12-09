@@ -543,7 +543,7 @@ describe("observedRender — fonts the preview declares and never uses", () => {
     expect(render.observed.unusedFonts).toEqual([])
   })
 
-  it("warns once for all of them, naming each family and the three ways out", () => {
+  it("warns once for all of them, naming each family and the two ways out", () => {
     const { issues, render } = observedRender(
       AT_FLOOR,
       swept,
@@ -559,7 +559,8 @@ describe("observedRender — fonts the preview declares and never uses", () => {
     expect(item.section).toContain("BM YEONSUNG")
     expect(item.fix).toMatch(/font-family/)
     expect(item.fix).toMatch(/delete the @font-face/i)
-    expect(item.fix).toContain("UNUSED_FONT_DECLARATIONS")
+    // Onboarding never starts a line on the register, and says so.
+    expect(item.fix).toMatch(/do not add one/i)
     expect(render.observed.unusedFonts).toEqual(["BM HANNA Air", "BM YEONSUNG"])
   })
 

@@ -177,12 +177,24 @@ describe("judgeFontUsage", () => {
     expect(j.stale).toEqual([])
   })
 
-  it("names a stale line once however many times the list spells it", () => {
+  it("blocks a name written twice on a slug's line, however it is cased", () => {
+    const j = judgeFontUsage(usages(baemin("unloaded")), {
+      baemin: ["BM HANNA Air", "bm hanna air"],
+    })
+    expect(j.unlisted).toEqual([])
+    expect(j.stale).toEqual([
+      { slug: "baemin", family: "bm hanna air", why: "duplicate" },
+    ])
+    expect(renderFontUsageFailure(j).join("\n")).toMatch(/already on this line/)
+  })
+
+  it("calls a gone name gone once, and the repeat a duplicate", () => {
     const j = judgeFontUsage(
       usages([{ family: "BM HANNA Pro", status: "error" }]),
       { baemin: ["Gone", "Gone"] }
     )
     expect(j.stale).toEqual([
+      { slug: "baemin", family: "Gone", why: "duplicate" },
       { slug: "baemin", family: "Gone", why: "undeclared" },
     ])
   })

@@ -136,9 +136,11 @@ export interface FamilyRef {
 export interface StaleLine extends FamilyRef {
   /**
    * `used`: the family is requested now. `undeclared`: the preview no longer
-   * declares it. `no-preview`: the slug has no preview at all.
+   * declares it. `no-preview`: the slug has no preview at all. `duplicate`:
+   * the same name is on the slug's line twice (names match without regard to
+   * case), and the list is exact.
    */
-  why: "used" | "undeclared" | "no-preview"
+  why: "used" | "undeclared" | "no-preview" | "duplicate"
 }
 
 export interface FontUsageJudgement {
@@ -171,6 +173,14 @@ export function judgeFontUsage(
   for (const usage of usages) {
     const names = list[usage.slug] ?? []
     const listed = new Set(names.map(nameKey))
+    // A name written twice is one line too many, even while it holds.
+    const firstSpelling = new Map<string, string>()
+    for (const family of names) {
+      const key = nameKey(family)
+      if (firstSpelling.has(key)) {
+        out.stale.push({ slug: usage.slug, family, why: "duplicate" })
+      } else firstSpelling.set(key, family)
+    }
     const declared = new Set<string>()
     for (const { family, verdict } of usage.families) {
       declared.add(nameKey(family))
@@ -190,7 +200,7 @@ export function judgeFontUsage(
     // Absence is a claim about every screen. On a narrow run a declaration may
     // simply sit in the half that was not opened (a dark-only @font-face).
     if (usage.complete) {
-      for (const family of new Set(names)) {
+      for (const family of firstSpelling.values()) {
         if (!declared.has(nameKey(family))) {
           out.stale.push({ slug: usage.slug, family, why: "undeclared" })
         }
@@ -270,7 +280,9 @@ export function renderFontUsageFailure(
           ? "is now used (text reaches it)"
           : r.why === "undeclared"
             ? "the preview no longer declares it"
-            : "the sweep found no usable preview for this slug"
+            : r.why === "duplicate"
+              ? "is already on this line (names match without regard to case)"
+              : "the sweep found no usable preview for this slug"
       out.push(`${name(r)} — ${why}`)
     }
     out.push("")

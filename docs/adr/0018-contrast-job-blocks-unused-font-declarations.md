@@ -6,7 +6,7 @@
 
 판정은 **글꼴 이름 단위**다. 굵기마다 선언을 나눈 글꼴(11번가 300, codeit 100과 300)은 한 굵기를 선택지로 두고 안 쓰는 경우가 있어, 면 단위로 세면 그것이 걸린다. 이름 하나의 어느 면이든, 훑은 어느 폭, 테마, 상태에서든 받으러 갔으면 쓰는 글꼴이다.
 
-일부러 안 쓰는 선언은 슬러그별 목록 `UNUSED_FONT_DECLARATIONS`(`src/lib/unused-font-declarations.ts`)에 정확한 이름으로 적는다. `DARK_OVERRIDE_RULES` 와 같은 양방향 정확값이다. 목록에 없는데 안 쓰면 실패하고, 목록에 있는데 쓰이거나 선언이 사라져도 실패한다. 처음 줄은 배민 `BM HANNA Air` 하나다(연성체는 #874 가 쓰게 고쳤다). 한나체 Air 의 선언과 `NOTICE` 줄을 지우는 일은 이 결정의 몫이 아니다.
+일부러 안 쓰는 선언은 슬러그별 목록 `UNUSED_FONT_DECLARATIONS`(`src/lib/unused-font-declarations.ts`)에 정확한 이름으로 적는다. `DARK_OVERRIDE_RULES` 와 같은 양방향 정확값이다. 목록에 없는데 안 쓰면 실패하고, 목록에 있는데 쓰이거나 선언이 사라져도, 같은 이름이 한 줄에 두 번 적혀도(대소문자만 달라도) 실패한다. 처음 줄은 배민 `BM HANNA Air` 하나다(연성체는 #874 가 쓰게 고쳤다). 한나체 Air 의 선언과 `NOTICE` 줄을 지우는 일은 이 결정의 몫이 아니다.
 
 ## Considered Options
 
