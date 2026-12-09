@@ -11,8 +11,10 @@
 // down when a declaration leaves it and cannot sit as headroom. A new entry
 // starts with no line; the failure names the family to add if it must.
 //
-// The family name is exact, as the preview's `@font-face` spells it, without
-// quotes.
+// Write the family name as the preview's `@font-face` spells it, without
+// quotes. It is matched without regard to case, as CSS matches family names, so
+// "exact" above is about the set (no headroom, no repeats) and not about
+// spelling; the same name written twice, however cased, fails as a repeat.
 //
 // What the register is not: it does not say a font is *wanted*. baemin keeps
 // "BM HANNA Air" because its declaration and `NOTICE` line are there for a
