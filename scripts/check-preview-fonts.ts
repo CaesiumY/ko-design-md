@@ -30,7 +30,7 @@ import {
   readUntilClean,
   readingProblems,
 } from "../src/lib/preview-font-health"
-import { readPreviewSlugs, skippedNotices } from "./audit-contrast-slugs"
+import { readPreviewSlugs } from "./audit-contrast-slugs"
 import { applyTheme, serveStatic } from "./audit-contrast-sweep"
 import type {
   FaceReading,
@@ -55,6 +55,10 @@ const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
  * and every request the page makes would otherwise read as going to "another
  * site": the check for outside requests would pass on the site's own files, and
  * the site's own style sheets would be judged as external ones.
+ *
+ * Only the front page is followed. A site whose front page stays put and whose
+ * `/preview/*` alone is sent elsewhere would still be misread; a domain
+ * redirect covers every path, which is the case this is for.
  */
 async function originAfterRedirects(site: string): Promise<string> {
   const response = await fetch(`${site}/`, {
@@ -238,10 +242,15 @@ async function main(): Promise<number> {
   const previewDir = join(root, "public", "preview")
 
   const all = readPreviewSlugs(previewDir)
-  // Said, not hidden, as the contrast sweep does. Unlike the sweep this does
-  // not stop on them: `pnpm validate:previews` and `pnpm test` already block a
-  // preview shipped without its merged file, so here it is a note.
-  for (const notice of skippedNotices(all)) console.error(`참고: ${notice}`)
+  // Said, not hidden. Unlike the contrast sweep this does not stop on them:
+  // `pnpm validate:previews` and `pnpm test` already block a preview shipped
+  // without its merged file, so here it is a note. The sweep's own notices are
+  // written for the sweep, so these are not reused.
+  const skipped = [...all.split, ...all.unusable]
+  if (skipped.length > 0)
+    console.error(
+      `참고: 병합된 프리뷰 파일(preview.html)이 없어 건너뛴다: ${skipped.join(", ")}`
+    )
   const slugs = args.slugs ?? all.slugs
   const unknown = slugs.filter((s) => !all.slugs.includes(s))
   if (unknown.length > 0) {

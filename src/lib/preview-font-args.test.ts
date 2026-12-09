@@ -20,8 +20,7 @@ describe("parseFontCheckArgs", () => {
       widths: [375, 768, 976, 1440],
       attempts: 3,
     })
-    // The widths the issue names; the comment in preview-font-health.ts and the
-    // workflow's description both say four.
+    // The four widths issue #876 names.
     expect(DEFAULT_WIDTHS).toEqual([375, 768, 976, 1440])
   })
 
@@ -76,8 +75,45 @@ describe("parseFontCheckArgs", () => {
   })
 
   it("refuses widths that are not whole pixel counts in range", () => {
-    for (const bad of ["", "375,", "abc", "37.5", "100", "99999"])
+    for (const bad of [
+      "",
+      "375,",
+      "abc",
+      "37.5",
+      "100",
+      "99999",
+      "0x200",
+      "1e3",
+      " 375",
+      "-375",
+    ])
       expect(parseFontCheckArgs(["--widths", bad]), bad).toMatch(/--widths/)
+  })
+
+  it("takes the bounds themselves", () => {
+    expect(parsed("--widths", "200,4000").widths).toEqual([200, 4000])
+    expect(parsed("--attempts", "1", "--workers", "16")).toMatchObject({
+      attempts: 1,
+      workers: 16,
+    })
+  })
+
+  it("reads the scheme and host of --site without regard to case", () => {
+    expect(parsed("--site", "HTTPS://A.Test").site).toBe("https://a.test")
+  })
+
+  it("refuses a flag given twice instead of letting one silently win", () => {
+    expect(
+      parseFontCheckArgs([
+        "--site",
+        "https://a.test",
+        "--site",
+        "https://b.test",
+      ])
+    ).toMatch(/한 번만/)
+    expect(parseFontCheckArgs(["--widths", "375", "--widths", "768"])).toMatch(
+      /한 번만/
+    )
   })
 
   it("bounds --attempts and --workers", () => {
@@ -86,7 +122,19 @@ describe("parseFontCheckArgs", () => {
       workers: 2,
     })
     for (const flag of ["--attempts", "--workers"])
-      for (const bad of ["0", "-1", "1.5", "x", "1,2", "999"])
+      for (const bad of [
+        "",
+        "0",
+        "-1",
+        "1.5",
+        "x",
+        "1,2",
+        "3,3",
+        "0x3",
+        "1e0",
+        " 3",
+        "999",
+      ])
         expect(parseFontCheckArgs([flag, bad]), `${flag} ${bad}`).toMatch(flag)
   })
 
