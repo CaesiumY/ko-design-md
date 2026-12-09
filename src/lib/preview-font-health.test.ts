@@ -372,6 +372,14 @@ describe("judgeFontHealth", () => {
     expect(judgeFontHealth([r], opts())).toEqual([])
   })
 
+  it("matches a quoted name with a double space against the name the browser reports", () => {
+    const r = reading({
+      faces: [{ family: "Noto  Sans", status: "loaded" }],
+      sheets: [{ url: "https://x.test/a.css", families: ["Noto  Sans"] }],
+    })
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
   it("leaves out the fonts of the shared base style sheet", () => {
     const r = reading({
       faces: [{ family: "Pretendard Variable", status: "unloaded" }],

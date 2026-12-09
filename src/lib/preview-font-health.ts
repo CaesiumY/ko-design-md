@@ -110,7 +110,8 @@ function normalizeFamily(name: string): string {
  * Found wherever the rule sits (inside `@media` too), `@FONT-FACE` included.
  * An unquoted name is returned as CSS reads it, its words joined by one space
  * (line breaks, runs of space and comments between them included); a quoted
- * name keeps the text as written.
+ * name keeps the text as written (a comment inside the quotes is still
+ * dropped, as before).
  *
  * Read by pattern, not by a CSS parser, so three spellings are outside it and
  * a family written that way is simply not listed: a CSS escape in the name
