@@ -822,6 +822,32 @@ describe("the preview standard — the frame", () => {
       ].join("\n"),
     ],
     [
+      "a second stage written as another element",
+      "pv-stage",
+      [
+        HERO,
+        SCREENS,
+        zone(
+          "buttons",
+          "버튼",
+          '<div class="pv-cell"><p class="pv-label">기본</p><div class="pv-stage"><b>확인</b></div><span class="pv-stage">둘째</span></div>'
+        ),
+      ].join("\n"),
+    ],
+    [
+      "a second label written as another element",
+      "pv-label",
+      [
+        HERO,
+        SCREENS,
+        zone(
+          "buttons",
+          "버튼",
+          '<div class="pv-cell"><p class="pv-label">기본</p><div class="pv-label">둘째</div><div class="pv-stage"><b>확인</b></div></div>'
+        ),
+      ].join("\n"),
+    ],
+    [
       "the wide cell's class alone in a stage",
       "pv-cell--wide",
       buttonsHolding('<div class="pv-cell--wide"><b>확인</b></div>'),
@@ -838,6 +864,9 @@ describe("the preview standard — the frame", () => {
       expect(standardRules(html)).toEqual(["standard-frame-class"])
       const { fix } = finding(html, "standard-frame-class")
       expect(fix).toContain(`class="${named}"`)
+      // One element, the outermost: what stands rightly inside it is not
+      // named again.
+      expect(fix).toContain("1 element(s) carry")
       expect(fix).toContain("in its place")
     }
   )
@@ -960,6 +989,15 @@ describe("the preview standard — the frame", () => {
       "button { @media (min-width: 600px) { .pv-cell & { margin: 0; } } }",
     ],
     ["[class~=pv-cell]", "button { [class~=pv-cell] & { margin: 0; } }"],
+    // Declarations written straight in an @scope style its root, and no rule
+    // stands under the prelude.
+    [".pv-cell", "@scope (.pv-cell) { padding: 0; }"],
+    [
+      ".pv-cell",
+      "@scope (.pv-cell) { @media (min-width: 600px) { padding: 0; } }",
+    ],
+    [".pv-cell", '@scope ([title="a / b"] .pv-cell) { p { margin: 0; } }'],
+    [".pv-cell", '@scope ([title="{;}"] .pv-cell) { p { margin: 0; } }'],
   ])(
     "stops an entry style that names the frame %s outside a rule's own selector",
     (named, rule) => {
@@ -986,6 +1024,10 @@ describe("the preview standard — the frame", () => {
     [
       "a value that only holds the letters",
       "button { background-image: url(/logos/a.pv-b.png); }",
+    ],
+    [
+      "a value in front of a nested rule that holds them",
+      "button { background-image: url(#pv-grad); span { margin: 0; } }",
     ],
   ])("leaves alone %s", (_what, rule) => {
     const html = preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })

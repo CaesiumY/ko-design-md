@@ -128,8 +128,7 @@ export interface StandardDocument {
   selectors: ReadonlyArray<string>
   /**
    * The selectors the sheets write anywhere else: the prelude of each
-   * `@scope` a rule sits under, and the selector of each rule nested in
-   * another rule's body. Read for the frame's names only. A rule nested in
+   * `@scope`, and the selector of each rule nested in another rule's body. Read for the frame's names only. A rule nested in
    * another is not held to selecting something, and no real preview has one.
    */
   selectorsElsewhere?: ReadonlyArray<string>
@@ -194,26 +193,30 @@ export const FRAME_CLASSES: ReadonlyArray<string> = [
 ]
 
 /**
- * Where each element of the frame stands: the class its parent carries, and
- * `null` for the page, whose parent is `<body>`. A variant stands where the
- * class it varies does.
+ * Where each element of the frame stands and what element it is: the class
+ * its parent carries (`null` for the page, whose parent is `<body>`), and its
+ * tag. A variant stands where the class it varies does and has no tag of its
+ * own.
  */
-const FRAME_HOMES: ReadonlyMap<string, string | null> = new Map([
-  [PAGE_CLASS, null],
-  [HERO_CLASS, PAGE_CLASS],
-  [ZONE_CLASS, PAGE_CLASS],
-  [FOOT_CLASS, PAGE_CLASS],
-  [ZONE_TITLE_CLASS, ZONE_CLASS],
-  [CELLS_CLASS, ZONE_CLASS],
-  [CELL_CLASS, CELLS_CLASS],
-  [CELL_WIDE_CLASS, CELLS_CLASS],
-  [LABEL_CLASS, CELL_CLASS],
-  [STAGE_CLASS, CELL_CLASS],
-  [STAGE_STACK_CLASS, CELL_CLASS],
+const FRAME_HOMES: ReadonlyMap<
+  string,
+  { under: string | null; tag: string | null }
+> = new Map([
+  [PAGE_CLASS, { under: null, tag: "main" }],
+  [HERO_CLASS, { under: PAGE_CLASS, tag: "header" }],
+  [ZONE_CLASS, { under: PAGE_CLASS, tag: "section" }],
+  [FOOT_CLASS, { under: PAGE_CLASS, tag: "footer" }],
+  [ZONE_TITLE_CLASS, { under: ZONE_CLASS, tag: "h2" }],
+  [CELLS_CLASS, { under: ZONE_CLASS, tag: "div" }],
+  [CELL_CLASS, { under: CELLS_CLASS, tag: "div" }],
+  [CELL_WIDE_CLASS, { under: CELLS_CLASS, tag: null }],
+  [LABEL_CLASS, { under: CELL_CLASS, tag: "p" }],
+  [STAGE_CLASS, { under: CELL_CLASS, tag: "div" }],
+  [STAGE_STACK_CLASS, { under: CELL_CLASS, tag: null }],
 ])
 
 /** `FRAME_HOMES` as a finding says it. */
-const FRAME_PLACES = `The frame's elements stand in one place each: ${PAGE_CLASS} straight in <body>; ${HERO_CLASS}, ${ZONE_CLASS} and ${FOOT_CLASS} straight in ${PAGE_CLASS}; ${ZONE_TITLE_CLASS} and ${CELLS_CLASS} straight in a ${ZONE_CLASS}; ${CELL_CLASS} straight in ${CELLS_CLASS}; ${LABEL_CLASS} and ${STAGE_CLASS} straight in a ${CELL_CLASS}.`
+const FRAME_PLACES = `The frame's elements stand in one place each: <main class="${PAGE_CLASS}"> straight in <body>; <header class="${HERO_CLASS}">, <section class="${ZONE_CLASS}"> and <footer class="${FOOT_CLASS}"> straight in ${PAGE_CLASS}; <h2 class="${ZONE_TITLE_CLASS}"> and <div class="${CELLS_CLASS}"> straight in a ${ZONE_CLASS}; <div class="${CELL_CLASS}"> straight in ${CELLS_CLASS}; <p class="${LABEL_CLASS}"> and <div class="${STAGE_CLASS}"> straight in a ${CELL_CLASS}.`
 
 /**
  * The frame's elements that wrap more than one cell. Any rule that asks
@@ -425,7 +428,8 @@ const FRAME_NAMED_IN = new Set(["class", "id", "aria-labelledby"])
  * written inside a frame element is one of these).
  *
  * Asked of every selector the sheets write: a rule's own, the prelude of an
- * `@scope` it sits under, and a rule nested in another rule's body. The
+ * `@scope` (which styles its root even with no rule in it), and a rule
+ * nested in another rule's body. The
  * prelude of an `@supports` is not one: `selector(.pv-cell)` asks about the
  * name and styles nothing.
  */
@@ -947,24 +951,29 @@ export function previewStandardProblems(
     }
   }
 
-  // An element of the frame stands in one place (`FRAME_HOMES`). The checks
-  // of the page, the zones and the cells walk down to the stage and no
-  // further, and each stops at the first thing wrong with a shape, so they
-  // never meet a frame element put inside a stage, a label or the hero: a
-  // second zone there, a cell in a cell. Held by the element's parent alone,
-  // so what stands rightly inside a misplaced element is not named again.
+  // An element of the frame stands in one place and is one element
+  // (`FRAME_HOMES`). The checks of the page, the zones and the cells walk
+  // down to the stage and no further, each stops at the first thing wrong
+  // with a shape, and each counts the elements it knows by tag and class
+  // together. So they never meet a frame element put inside a stage, a label
+  // or the hero (a second zone there, a cell in a cell), nor a frame class on
+  // another element beside the right one (a <span> for a second stage), which
+  // the frame's sheet styles all the same. Held by the element's parent
+  // alone, so what stands rightly inside a misplaced element is not named
+  // again. Where a shape check finds the same element, both say so.
   function checkFramePlaces(tree: ReadonlyArray<El>): void {
     const misplaced: Array<string> = []
     const walk = (els: ReadonlyArray<El>, parent: El | null): void => {
       for (const el of els) {
-        const astray = el.classes.filter((c) => {
-          if (!FRAME_HOMES.has(c)) return false
+        const astray = el.classes.some((c) => {
           const home = FRAME_HOMES.get(c)
-          return home === null
+          if (home === undefined) return false
+          if (home.tag !== null && el.tag !== home.tag) return true
+          return home.under === null
             ? parent !== null
-            : parent === null || !parent.classes.includes(home ?? "")
+            : parent === null || !parent.classes.includes(home.under)
         })
-        if (astray.length > 0)
+        if (astray)
           misplaced.push(
             `${describe(el)} in ${parent === null ? "<body>" : describe(parent)}`
           )
@@ -975,7 +984,7 @@ export function previewStandardProblems(
     if (misplaced.length > 0)
       add(
         "standard-frame-class",
-        `${misplaced.length} element(s) carry a class of the frame's and do not stand in its place: ${firstFew(misplaced)}. ${FRAME_PLACES} A second zone or cell is written in its place in the page; an element of the entry's own takes a name without the ${FRAME_PREFIX} prefix.`
+        `${misplaced.length} element(s) carry a class of the frame's and are not the frame's element in its place: ${firstFew(misplaced)}. ${FRAME_PLACES} A second zone or cell is written in its place in the page; an element of the entry's own takes a name without the ${FRAME_PREFIX} prefix.`
       )
   }
 

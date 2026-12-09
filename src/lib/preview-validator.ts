@@ -2568,19 +2568,26 @@ function checkDarkSheetCopy(
 
 /**
  * The selectors a sheet writes anywhere but as a rule's own selector, each
- * once: the prelude of every `@scope` a rule sits under (its root and its
+ * once: the prelude of every `@scope` in the sheets (its root and its
  * `to (…)` limit are selectors), and the selector of every rule nested in
- * another rule's body, at any depth, with the `@scope` preludes written in
- * there too. `walkCssRules` hands a rule's body over unopened, so a name
- * written in either place reaches no reader of `selector`.
+ * another rule's body, at any depth. `walkCssRules` hands a rule's body over
+ * unopened and keeps an at-rule's prelude apart from the rules under it, so a
+ * name written in either place reaches no reader of `selector`.
  *
- * Read past: an `@scope` that holds no rule, which styles nothing.
+ * The preludes are read off the sheets' text, comments out, and not off the
+ * rules: an `@scope` that holds declarations and no rule styles its root
+ * (`@scope (.a) { padding: 0 }`), and the walk makes no rule of it.
  */
-function selectorsElsewhere(rules: ReadonlyArray<CssRule>): Array<string> {
+function selectorsElsewhere(
+  css: string,
+  rules: ReadonlyArray<CssRule>
+): Array<string> {
   const found = new Set<string>()
+  // A string is blanked so that a brace or a semicolon in one does not end
+  // the prelude, and the prelude is taken as written.
+  for (const m of withoutStrings(css).matchAll(/@scope\b[^{};]*/gi))
+    found.add(css.slice(m.index, m.index + m[0].length).trim())
   const read = (rule: CssRule): void => {
-    for (const prelude of rule.condition.split(" / "))
-      if (/^@scope\b/i.test(prelude)) found.add(prelude)
     if (!holdsNestedBlock(rule.declarations)) return
     const nested: Array<CssRule> = []
     walkCssRules(rule.declarations, false, { text: "", key: "" }, nested, [])
@@ -2614,7 +2621,10 @@ function checkStandard(
     const found = previewStandardProblems({
       html: doc.html,
       selectors: rules.map((rule) => rule.selector),
-      selectorsElsewhere: selectorsElsewhere(rules),
+      selectorsElsewhere: selectorsElsewhere(
+        stripCssComments(styleContent(doc.html)),
+        rules
+      ),
     })
     for (const problem of found) {
       const key = `${problem.rule} ${problem.fix}`
