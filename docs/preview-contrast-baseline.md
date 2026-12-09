@@ -1264,6 +1264,11 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
   모서리는 `contrast.test.ts` 의 "counts a rounded corner's paint inside a square of its radius"), `corner-shape`(`.bevel`,
   `.diamond`), 회전과 모션 경로(`.pastturn`, `.pastpath`), 줄이 나뉜 인라인 상자(`.pastinline`), 주인이 두 번 나오는 층
   (`.split`).
+- **한 갈래 안의 퇴화 입력**: 위 갈래마다 값이 끝자락으로 가 계산한 모양이 무너지는 입력을 함께 대조한다(#878). 음수 크기나
+  깊은 안쪽 offset 으로 왼쪽이 오른쪽을 넘어 뒤집힌 사각형, 0 이하의 깊이나 너비, 가로와 세로가 다른 반경이다. 뒤집힌 사각형은
+  겹침 검사에 어디에도 닿지 않는 것으로 읽혀 거짓 통과를 낸다. 판은 없고 단위 테스트가 지킨다(`contrast-pseudo.test.ts` 의
+  "holds a line under a paint whose outer rectangle is turned inside out (#878)", `contrast.test.ts` 의 "holds a line an
+  outline drawn far inside the box crosses" 와 "counts a rounded inset shadow's corners even when it is no deeper than 0").
 - **위치 계산**: 과잉 제약에서 상자를 정하는 값(`.side`), 평행 이동(`.disc`), 쓰는 방향(`.rtl`, `.vertical`), grid 배치(`.grid`), 반사(`.reflect`), 스크롤된
   루트(`.far`).
 - **칠 순서의 전제**: 쌓임 맥락을 만드는 속성. 이름 있는 필드가 없는 접두 속성(`.maskbox`, `.mirror`), 값에 따라 갈리는 속성
