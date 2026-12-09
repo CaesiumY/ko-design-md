@@ -2576,7 +2576,8 @@ function checkDarkSheetCopy(
  *
  * The preludes are read off the sheets' text, comments out, and not off the
  * rules: an `@scope` that holds declarations and no rule styles its root
- * (`@scope (.a) { padding: 0 }`), and the walk makes no rule of it.
+ * (`@scope (.a) { padding: 0 }`), and the walk makes no rule of it. An empty
+ * one is read the same and styles nothing; it has no reason to be there.
  */
 function selectorsElsewhere(
   css: string,

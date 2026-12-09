@@ -16,13 +16,17 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const RULES = readRepoFile(PREVIEW_RULES)
 
 // What is read as a copy of the list, and what is not. Read: three or more of
-// the names on one line with nothing between them but spaces, quotes and at
-// most one list mark (a comma, a slash, a table bar, a middle dot, an arrow,
-// or 와/과, 및, 그리고), and three or more lines on end that each open a list
-// item or a table row with one of the names. Not read: names spread through a
-// sentence with other words between ("버튼은 위에, 입력은 아래에"), which no
-// pattern tells from prose that happens to use the words, and any file but
-// the preview rules.
+// the names in a row with one list mark between each two (a comma, a slash, a
+// table bar, a middle dot, a dash, an arrow, a semicolon, a plus, an
+// ampersand, or 와/과, 및, 그리고, 또는) and nothing else but spaces and
+// quotes, on one line or on a line and the lines a paragraph is wrapped onto;
+// and three or more lines on end that each open a list item or a table row
+// with one of the names. Not read: names with only spaces between ("화면 입력
+// 선택자 …" is a sentence, and the identifiers are everyday English words),
+// names spread through a sentence with other words between ("버튼은 위에,
+// 입력은 아래에"), which no pattern tells from prose that happens to use the
+// words, and any file but the preview rules. A name is matched wherever it
+// stands, as part of a longer word too.
 
 /**
  * Three or more of the given names in a row, with only list marks between.
@@ -32,8 +36,19 @@ const RULES = readRepoFile(PREVIEW_RULES)
 function listOf(names: ReadonlyArray<string>): RegExp {
   const one = `(?:${names.join("|")})`
   const quote = "[ \"'`]*"
-  const between = `${quote}(?:[,|/·ㆍ・、，→>]|[와과] |및 |그리고 )?${quote}`
+  const between = `${quote}(?:[,|/·ㆍ・、，;→>+&~–—-]|[와과] |및 |그리고 |또는 )${quote}`
   return new RegExp(`${one}${between}${one}${between}${one}`)
+}
+
+/**
+ * The text with each wrapped paragraph on one line: a line break is taken
+ * out where the next line does not open a list item or a table row. The
+ * rules are wrapped by hand, and a list broken across two lines is one list.
+ */
+function unwrapped(text: string): string {
+  // The indent is looked past before it is taken, so that an indented item
+  // is not joined by giving one space of its indent back.
+  return text.replace(/\n(?![ \t]*(?:[-*+|]|[0-9]+[.]|\n|$))[ \t]*/g, " ")
 }
 
 /**
@@ -62,7 +77,9 @@ function listedByLine(
 /** Every line of the text that copies the names, by either form. */
 function copiesOf(text: string, names: ReadonlyArray<string>): Array<string> {
   return [
-    ...text.split("\n").filter((line) => listOf(names).test(line)),
+    ...unwrapped(text)
+      .split("\n")
+      .filter((line) => listOf(names).test(line)),
     ...listedByLine(text, names),
   ]
 }
@@ -102,13 +119,31 @@ describe("the preview rules — the zone list", () => {
     expect(listOf(titles).test("화면、버튼，입력")).toBe(true)
     expect(listOf(titles).test("화면 → 버튼 → 입력")).toBe(true)
     expect(listOf(ids).test("screens > buttons > inputs")).toBe(true)
-    expect(listOf(ids).test("`screens` `buttons` `inputs`")).toBe(true)
-    expect(listOf(titles).test("화면 버튼 입력")).toBe(true)
+    expect(listOf(titles).test("화면 - 버튼 - 입력")).toBe(true)
+    expect(listOf(ids).test("screens-buttons-inputs")).toBe(true)
+    expect(listOf(titles).test("버튼; 입력; 선택")).toBe(true)
+    expect(listOf(titles).test("버튼 + 입력 & 선택")).toBe(true)
+    expect(listOf(titles).test("버튼 또는 입력 또는 선택")).toBe(true)
+    // Names with only spaces between are a sentence as often as a list.
+    expect(listOf(titles).test("화면 버튼 입력")).toBe(false)
+    expect(listOf(titles).test("화면 입력 선택자를 고른다")).toBe(false)
+    expect(listOf(ids).test("the brand content feedback loop")).toBe(false)
+    expect(listOf(ids).test("`screens` `buttons` `inputs`")).toBe(false)
     expect(listOf(titles).test("버튼 안의 입력 옆의 선택")).toBe(false)
     expect(listOf(titles).test("버튼, 입력")).toBe(false)
     expect(
       listOf(titles).test("버튼을 누르면 입력창이 열린다, 선택은 그대로")
     ).toBe(false)
+  })
+
+  it("would catch a copy wrapped onto the next line", () => {
+    const wrapped = ["구역은 화면, 버튼,", "    입력 순서다."].join("\n")
+    expect(copiesOf(wrapped, titles)).toHaveLength(1)
+    // A list item is its own line: three items that only end and begin with
+    // a name are not joined into one.
+    const items = ["- 먼저 화면", "  - 버튼", "    1. 입력은 나중"].join("\n")
+    expect(unwrapped(items)).toBe(items)
+    expect(listOf(titles).test(unwrapped(items).split("\n")[0])).toBe(false)
   })
 
   it("would catch a copy written one name to a line", () => {

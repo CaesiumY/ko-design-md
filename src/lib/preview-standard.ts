@@ -1089,12 +1089,15 @@ const isColourWord = (word: string): boolean =>
  * deprecated system colour, and anything in a comment.
  *
  * Read as a dark-theme rule: `data-theme` and `prefers-color-scheme` anywhere
- * in the sheet, and a `color-scheme` declaration with any value. That one
- * carries no colour value and no query, and hands the browser's own colours
- * for the inputs in every cell to the reader's system setting, whatever the
- * preview's theme. Read past: a property that changes what a colour looks
- * like and names none (`filter`, `mix-blend-mode`, `opacity`), and a query
- * that is no theme (`forced-colors`, `prefers-contrast`).
+ * in the sheet, and `color-scheme:` wherever it is written, with any value
+ * (a declaration, and an `@supports` query on one). The declaration carries
+ * no colour value and no query, and hands what the browser paints itself in
+ * every cell (form controls, scrollbars, the canvas) to the reader's system
+ * setting, whatever the preview's theme. Read past: a property that changes
+ * what a colour looks like and names none (`filter`, `mix-blend-mode`,
+ * `opacity`), one that leaves a colour to the system by saying nothing
+ * (`accent-color: auto`, `appearance`, a system font), and a query that is no
+ * theme (`forced-colors`, `prefers-contrast`, `inverted-colors`).
  *
  * A word is read as a colour wherever it stands in a value, whatever the
  * property: a grid area or an animation the sheet names `canvas` or `tan` is

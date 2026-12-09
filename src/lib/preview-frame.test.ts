@@ -57,6 +57,10 @@ describe("the frame's stylesheet — what the check stops", () => {
     ["a colour scheme for both", ".pv-page { color-scheme: light dark; }"],
     ["a colour scheme for dark", ".pv-page { color-scheme: dark; }"],
     ["a colour scheme for light alone", ".pv-page{COLOR-SCHEME:only light}"],
+    [
+      "a query on the colour scheme",
+      "@supports (color-scheme: dark) { .pv-cell { border-width: 2px; } }",
+    ],
   ])("stops %s", (_what, rule) => {
     const problems = frameSheetProblems(sheet(rule))
     expect(problems).toHaveLength(1)
