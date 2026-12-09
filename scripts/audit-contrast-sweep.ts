@@ -100,8 +100,11 @@ const MIME: Record<string, string> = {
 export interface StaticServer {
   port: number
   close: () => Promise<void>
-  /** Serve one extra document at `/__oracle/preview.html`. */
-  setOracle: (html: string | null) => void
+  /**
+   * Serve one extra document at `/__oracle/preview.html`, and optionally one
+   * stylesheet it can `@import` at `/__oracle/fonts.css`.
+   */
+  setOracle: (html: string | null, sheet?: string | null) => void
 }
 
 /**
@@ -121,6 +124,7 @@ export interface StaticServer {
  */
 export async function serveStatic(publicDir: string): Promise<StaticServer> {
   let oracle: string | null = null
+  let oracleSheet: string | null = null
   const root = resolve(publicDir)
   function respond(req: IncomingMessage, res: ServerResponse): void {
     // Everything below runs inside a request handler, where a throw is an
@@ -145,6 +149,16 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
       }
       res.setHeader("content-type", MIME[".html"])
       res.end(oracle)
+      return
+    }
+    if (url === "/__oracle/fonts.css") {
+      if (oracleSheet === null) {
+        res.statusCode = 404
+        res.end("no oracle sheet loaded")
+        return
+      }
+      res.setHeader("content-type", MIME[".css"])
+      res.end(oracleSheet)
       return
     }
     // A malformed percent escape — `/logos/100%.png` is enough — makes
@@ -189,8 +203,9 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
     }
     return {
       port: address.port,
-      setOracle: (html) => {
+      setOracle: (html, sheet = null) => {
         oracle = html
+        oracleSheet = sheet
       },
       close: () =>
         new Promise<void>((done) => {

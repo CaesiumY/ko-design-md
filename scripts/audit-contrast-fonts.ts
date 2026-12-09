@@ -10,9 +10,11 @@
 // where the CDN is not blocked), and those are not the preview's to use or not.
 // So the families are first read off the sheets that belong to the preview —
 // inline `<style>` and its own same-origin files, never `_runtime` — and only
-// faces of those families are returned. Cross-origin sheets refuse to show
-// their rules and are skipped; that is also what keeps external stylesheets
-// out (their faces belong to #876).
+// faces of those families are returned. A sheet the preview pulls in with
+// `@import` is the preview's own on the same terms: it hangs off a
+// `CSSImportRule`, not off `document.styleSheets`, so the walk follows it.
+// Cross-origin sheets refuse to show their rules and are skipped; that is also
+// what keeps external stylesheets out (their faces belong to #876).
 //
 // What is read: `FontFace.status`, nothing else. `FontFaceSet.load()` would
 // ask for the face — it would change the very thing being observed — and
@@ -26,10 +28,38 @@ export function readOwnFontFaces(): FontReading["faces"] {
   const bare = (name: string): string => name.trim().replace(/^["']|["']$/g, "")
   const declared = new Set<string>()
 
+  // The preview's own: inline `<style>`, or a same-origin file that is not part
+  // of the shared runtime. An imported sheet has no owner node, so only its URL
+  // can tell.
+  const isOwn = (sheet: CSSStyleSheet): boolean => {
+    const owner = sheet.ownerNode
+    if (owner instanceof Element && owner.localName === "style") return true
+    if (sheet.href === null) return false
+    const url = new URL(sheet.href)
+    return (
+      url.origin === location.origin &&
+      !url.pathname.startsWith("/preview/_runtime/")
+    )
+  }
+
+  const seen = new Set<CSSStyleSheet>()
+  const walkSheet = (sheet: CSSStyleSheet): void => {
+    // A sheet that imports itself, directly or around a loop, is read once.
+    if (seen.has(sheet) || !isOwn(sheet)) return
+    seen.add(sheet)
+    try {
+      walk(sheet.cssRules)
+    } catch {
+      // A sheet whose rules the page may not read.
+    }
+  }
+
   const walk = (rules: CSSRuleList): void => {
     for (const rule of Array.from(rules)) {
       if (rule instanceof CSSFontFaceRule) {
         declared.add(bare(rule.style.getPropertyValue("font-family")))
+      } else if (rule instanceof CSSImportRule) {
+        if (rule.styleSheet !== null) walkSheet(rule.styleSheet)
       } else if ("cssRules" in rule) {
         // @media, @supports, @layer: a face can be declared inside any of them.
         walk((rule as CSSGroupingRule).cssRules)
@@ -37,23 +67,7 @@ export function readOwnFontFaces(): FontReading["faces"] {
     }
   }
 
-  for (const sheet of Array.from(document.styleSheets)) {
-    const owner = sheet.ownerNode
-    const inline = owner instanceof Element && owner.localName === "style"
-    let own = inline
-    if (!own && sheet.href !== null) {
-      const url = new URL(sheet.href)
-      own =
-        url.origin === location.origin &&
-        !url.pathname.startsWith("/preview/_runtime/")
-    }
-    if (!own) continue
-    try {
-      walk(sheet.cssRules)
-    } catch {
-      // A sheet whose rules the page may not read.
-    }
-  }
+  for (const sheet of Array.from(document.styleSheets)) walkSheet(sheet)
 
   return Array.from(document.fonts)
     .filter((face) => declared.has(bare(face.family)))

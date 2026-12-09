@@ -110,14 +110,16 @@ background is the canvas's hides nothing under it. The same condition holds.
 ## `font-usage.html`
 
 A synthetic document under the same rule as the ones above (#875). It declares
-three font families at a host the sweep blocks: one that its `body` sets, one
-that nothing sets, and one that nothing sets inside an `@media` group. It
+four font families at a host the sweep blocks: one that its `body` sets, one
+that nothing sets, one that nothing sets inside an `@media` group, and one that
+nothing sets in a stylesheet pulled in with `@import`
+(`font-usage-imported.css`, served at `/__oracle/fonts.css`). It
 covers the unused-font reading, which no shipped preview can pin by itself —
 the catalogue's one unused family (baemin's `BM HANNA Air`) would let a reader
 that returns nothing, or that never walks into a conditional group, look right.
 
 The expectation is derived from the file by hand and sits in the self-check
 (`scripts/audit-contrast-oracle.ts`): the first reads `used` (the browser went
-to fetch it and was refused, status `error`), the other two `unused` (status
-`unloaded`), and exactly three families are read. Edit this file, and re-derive
+to fetch it and was refused, status `error`), the other three `unused` (status
+`unloaded`), and exactly four families are read. Edit this file, and re-derive
 that; never paste the reader's new output into it.

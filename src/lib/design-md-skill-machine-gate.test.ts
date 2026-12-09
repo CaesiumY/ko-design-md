@@ -972,9 +972,11 @@ describe("/design-md machine gates", () => {
       ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
       [`${PREVIEW_HTML_REVIEWER_AGENT} Item 4`, reviewerItem4],
     ] as const) {
-      const quoted = [...text.matchAll(/`section` starts with `([^`]+)`/g)].map(
-        (m) => m[1]
-      )
+      // The unused-font item is found by the same kind of words (below) and
+      // is not this one.
+      const quoted = [
+        ...text.matchAll(/`section` starts with `((?!unused font)[^`]+)`/g),
+      ].map((m) => m[1])
       expect(
         quoted,
         `${where} must say which section the item has`
@@ -1013,6 +1015,43 @@ describe("/design-md machine gates", () => {
         item?.section.startsWith(words),
         `SKILL.md Stage 9a3 looks for a section headed "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
       ).toBe(true)
+    }
+  })
+
+  // The item only reaches anyone if the reviewer is told to copy it. The 9b
+  // prompt, the reviewer's definition and the rubric each find it by the same
+  // section words the 9a3 report writes, and each says it scores nothing.
+  it("tells the reviewer to mirror the unused-font item without scoring it", () => {
+    const item = observedRender(
+      [],
+      { widths: [976], themes: ["light", "dark"], states: ["default"] },
+      20,
+      ["BM HANNA Air"]
+    ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
+    expect(item).toBeDefined()
+
+    const sites: Array<[string, string]> = [
+      ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ]
+    for (const [where, text] of sites) {
+      const quoted = [
+        ...text.matchAll(/`section` starts with `(unused font[^`]+)`/g),
+      ].map((m) => m[1])
+      expect(
+        quoted,
+        `${where} must say how the reviewer finds the unused-font item`
+      ).not.toEqual([])
+      for (const words of quoted) {
+        expect(
+          item?.section.startsWith(words),
+          `${where} looks for a section starting "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
+        ).toBe(true)
+      }
+      expect(text, `${where} must say the item scores nothing`).toMatch(
+        /score nothing|take no points/
+      )
     }
   })
 

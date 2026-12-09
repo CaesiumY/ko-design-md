@@ -21,7 +21,6 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
-import { UNUSED_FONT_DECLARATIONS_FILE } from "./unused-font-declarations"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
 
@@ -206,7 +205,7 @@ function unusedFontIssue(
     severity: "warn",
     rule: STAGED_UNUSED_FONT_RULE,
     section: `unused font declaration — ${names}`,
-    fix: `The preview declares ${names} in an @font-face and no text asks the browser for it, so the declaration does nothing, and the CI contrast job blocks a declaration that is not on UNUSED_FONT_DECLARATIONS. Use it (a rule that sets font-family to the name), or delete the @font-face (and its NOTICE line if it has one). If it must stay unused, add the exact name to the slug's line in ${UNUSED_FONT_DECLARATIONS_FILE} in the same PR and say why in the PR body.`,
+    fix: `The preview declares ${names} in an @font-face and no text asks the browser for it, so the declaration does nothing, and the CI contrast job blocks a declaration that is not on UNUSED_FONT_DECLARATIONS. Use it (a rule that sets font-family to the name), or delete the @font-face (and its NOTICE line if it has one). A new entry starts with no line on the register, so do not add one to get past this.`,
   }
 }
 

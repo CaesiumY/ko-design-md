@@ -18,8 +18,13 @@
         the face stays `unloaded`.
       - "Oracle Nested Unused" is the same, declared inside an `@media` group,
         where a reader that walks only the top level of a sheet never sees it.
+      - "Oracle Imported Unused" is the same again, declared in a stylesheet the
+        `@import` below pulls in (scripts/fixtures/font-usage-imported.css,
+        served at /__oracle/fonts.css), which a reader that only walks
+        `document.styleSheets` never reaches.
     -->
     <style>
+      @import url("/__oracle/fonts.css");
       @font-face {
         font-family: "Oracle Used";
         src: url("https://fonts.oracle.invalid/used.woff2") format("woff2");
