@@ -17,9 +17,19 @@ const box = (over: Partial<OrderBox> = {}): OrderBox => ({
   ...over,
 })
 
+// A paint that is no paint at all, as the collector reads `transparent`.
+const CLEAR = {
+  onWhite: { r: 255, g: 255, b: 255 },
+  onBlack: { r: 0, g: 0, b: 0 },
+  opacity: 1,
+}
+
 // A `::before` filling its 300x120 containing block at (100, 200), so its box
 // is x 100..400, y 200..320, over a line box at x 200..300, y 248..272. Its
 // owner is `box()`, and the text read is the owner's own (an empty chain).
+// It paints an opaque black background over that box: a test of what a
+// shadow, an outline or a border alone paints sets `paint: CLEAR`, or the
+// background holds or covers the line first.
 const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   position: "absolute",
   transform: "none",
@@ -377,11 +387,7 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
     expect(
       reach(
         pseudo({
-          paint: {
-            onWhite: { r: 255, g: 255, b: 255 },
-            onBlack: { r: 0, g: 0, b: 0 },
-            opacity: 1,
-          },
+          paint: CLEAR,
           boxSizing: "border-box",
           width: "40px",
           borderLeftWidth: "30px",
