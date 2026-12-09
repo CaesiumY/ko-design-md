@@ -2567,6 +2567,33 @@ function checkDarkSheetCopy(
 }
 
 /**
+ * The selectors a sheet writes anywhere but as a rule's own selector, each
+ * once: the prelude of every `@scope` a rule sits under (its root and its
+ * `to (…)` limit are selectors), and the selector of every rule nested in
+ * another rule's body, at any depth, with the `@scope` preludes written in
+ * there too. `walkCssRules` hands a rule's body over unopened, so a name
+ * written in either place reaches no reader of `selector`.
+ *
+ * Read past: an `@scope` that holds no rule, which styles nothing.
+ */
+function selectorsElsewhere(rules: ReadonlyArray<CssRule>): Array<string> {
+  const found = new Set<string>()
+  const read = (rule: CssRule): void => {
+    for (const prelude of rule.condition.split(" / "))
+      if (/^@scope\b/i.test(prelude)) found.add(prelude)
+    if (!holdsNestedBlock(rule.declarations)) return
+    const nested: Array<CssRule> = []
+    walkCssRules(rule.declarations, false, { text: "", key: "" }, nested, [])
+    for (const inner of nested) {
+      found.add(inner.selector)
+      read(inner)
+    }
+  }
+  rules.forEach(read)
+  return [...found]
+}
+
+/**
  * The preview standard (ADR 0015), held to what a browser downloads: the one
  * served document, not the two halves dealt out of it. A split pair is two
  * downloads, and a finding both of them carry is reported once.
@@ -2583,8 +2610,12 @@ function checkStandard(
     { name: "the light half", html: input.lightRaw },
     { name: "the dark half", html: input.darkRaw },
   ]) {
-    const selectors = readSheets(doc.html).rules.map((rule) => rule.selector)
-    const found = previewStandardProblems({ html: doc.html, selectors })
+    const { rules } = readSheets(doc.html)
+    const found = previewStandardProblems({
+      html: doc.html,
+      selectors: rules.map((rule) => rule.selector),
+      selectorsElsewhere: selectorsElsewhere(rules),
+    })
     for (const problem of found) {
       const key = `${problem.rule} ${problem.fix}`
       if (seen.has(key)) continue

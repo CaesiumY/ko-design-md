@@ -28,7 +28,8 @@ import type { TitledZone } from "./preview-zones"
 // - Markup inside `<template>`. The dark half of a cell (a label, a logo) is
 //   written there, and the shared walk does not open it. So no check that
 //   walks the body sees in there: not the zones and cells, not a frame class
-//   or a `style` on a frame element, not a toggle group. Three checks read
+//   or a `style` on a frame element, not a frame element out of its place,
+//   not a toggle group. Three checks read
 //   every start tag of the document and so do look in there: the class and id
 //   names written in a template are collected for the unused-rule check, and
 //   a `<script>` in one is counted as a script of the preview's own, since it
@@ -125,6 +126,13 @@ export interface StandardDocument {
    * this module does not read CSS a second way.
    */
   selectors: ReadonlyArray<string>
+  /**
+   * The selectors the sheets write anywhere else: the prelude of each
+   * `@scope` a rule sits under, and the selector of each rule nested in
+   * another rule's body. Read for the frame's names only. A rule nested in
+   * another is not held to selecting something, and no real preview has one.
+   */
+  selectorsElsewhere?: ReadonlyArray<string>
 }
 
 /** One element of `<body>`, with the children the shared walk does not keep. */
@@ -184,6 +192,28 @@ export const FRAME_CLASSES: ReadonlyArray<string> = [
   STAGE_STACK_CLASS,
   FOOT_CLASS,
 ]
+
+/**
+ * Where each element of the frame stands: the class its parent carries, and
+ * `null` for the page, whose parent is `<body>`. A variant stands where the
+ * class it varies does.
+ */
+const FRAME_HOMES: ReadonlyMap<string, string | null> = new Map([
+  [PAGE_CLASS, null],
+  [HERO_CLASS, PAGE_CLASS],
+  [ZONE_CLASS, PAGE_CLASS],
+  [FOOT_CLASS, PAGE_CLASS],
+  [ZONE_TITLE_CLASS, ZONE_CLASS],
+  [CELLS_CLASS, ZONE_CLASS],
+  [CELL_CLASS, CELLS_CLASS],
+  [CELL_WIDE_CLASS, CELLS_CLASS],
+  [LABEL_CLASS, CELL_CLASS],
+  [STAGE_CLASS, CELL_CLASS],
+  [STAGE_STACK_CLASS, CELL_CLASS],
+])
+
+/** `FRAME_HOMES` as a finding says it. */
+const FRAME_PLACES = `The frame's elements stand in one place each: ${PAGE_CLASS} straight in <body>; ${HERO_CLASS}, ${ZONE_CLASS} and ${FOOT_CLASS} straight in ${PAGE_CLASS}; ${ZONE_TITLE_CLASS} and ${CELLS_CLASS} straight in a ${ZONE_CLASS}; ${CELL_CLASS} straight in ${CELLS_CLASS}; ${LABEL_CLASS} and ${STAGE_CLASS} straight in a ${CELL_CLASS}.`
 
 /**
  * The frame's elements that wrap more than one cell. Any rule that asks
@@ -391,7 +421,13 @@ const FRAME_NAMED_IN = new Set(["class", "id", "aria-labelledby"])
  * (`[class^=pv]`, `[class|=pv]`). Read past: a test that reaches the frame's
  * names by a part of them (`[class^="p"]`, `[class*="-cell"]`), a name spelt
  * with a backslash, and a selector that reaches a frame element by no name
- * at all (`section`, `main > div`).
+ * at all (`section`, `main > div`; an `@scope` with no prelude in a `<style>`
+ * written inside a frame element is one of these).
+ *
+ * Asked of every selector the sheets write: a rule's own, the prelude of an
+ * `@scope` it sits under, and a rule nested in another rule's body. The
+ * prelude of an `@supports` is not one: `selector(.pv-cell)` asks about the
+ * name and styles nothing.
  */
 function frameNamesIn(selector: string): Array<string> {
   // Blanked first, so a quoted value (`[title=".pv-x"]`) names nothing. The
@@ -591,7 +627,7 @@ export function previewStandardProblems(
       `The preview carries a script of its own: ${ownWritten.join(", ")}. A preview runs the shared script ${IFRAME_JS_SRC} and no other: take each out. Choosing one of a set (tabs, a segmented control, chips) is done by the shared script, on a group marked data-pv-toggle, and a control that must do nothing on a press is a <button type="button">.`
     )
 
-  const frameSelectors = doc.selectors
+  const frameSelectors = [...doc.selectors, ...(doc.selectorsElsewhere ?? [])]
     .filter((selector) => frameNamesIn(selector).length > 0)
     .map((selector) => selector.replace(/\s+/g, " ").trim())
   if (frameSelectors.length > 0)
@@ -645,6 +681,9 @@ export function previewStandardProblems(
   }
 
   checkFrameClasses(roots)
+  // With no one page there is no place to hold the rest to, and the finding
+  // above already says to move everything into one.
+  if (pages.length === 1) checkFramePlaces(roots)
   checkToggles(roots, false)
 
   // ── no leftover code (ADR 0017) ──────────────────────────────────────────
@@ -906,6 +945,38 @@ export function previewStandardProblems(
         )
       checkToggles(el.children, inGroup || state !== undefined)
     }
+  }
+
+  // An element of the frame stands in one place (`FRAME_HOMES`). The checks
+  // of the page, the zones and the cells walk down to the stage and no
+  // further, and each stops at the first thing wrong with a shape, so they
+  // never meet a frame element put inside a stage, a label or the hero: a
+  // second zone there, a cell in a cell. Held by the element's parent alone,
+  // so what stands rightly inside a misplaced element is not named again.
+  function checkFramePlaces(tree: ReadonlyArray<El>): void {
+    const misplaced: Array<string> = []
+    const walk = (els: ReadonlyArray<El>, parent: El | null): void => {
+      for (const el of els) {
+        const astray = el.classes.filter((c) => {
+          if (!FRAME_HOMES.has(c)) return false
+          const home = FRAME_HOMES.get(c)
+          return home === null
+            ? parent !== null
+            : parent === null || !parent.classes.includes(home ?? "")
+        })
+        if (astray.length > 0)
+          misplaced.push(
+            `${describe(el)} in ${parent === null ? "<body>" : describe(parent)}`
+          )
+        walk(el.children, el)
+      }
+    }
+    walk(tree, null)
+    if (misplaced.length > 0)
+      add(
+        "standard-frame-class",
+        `${misplaced.length} element(s) carry a class of the frame's and do not stand in its place: ${firstFew(misplaced)}. ${FRAME_PLACES} A second zone or cell is written in its place in the page; an element of the entry's own takes a name without the ${FRAME_PREFIX} prefix.`
+      )
   }
 
   // An element of the frame is the frame's alone: it carries the frame's

@@ -752,6 +752,109 @@ describe("the preview standard — the frame", () => {
     }
   )
 
+  // An element of the frame stands in one place. The checks of the page, the
+  // zones and the cells walk down to the stage and no further, so a frame
+  // element put anywhere else is one they never meet.
+  it.each([
+    [
+      "a zone in a stage",
+      "pv-zone",
+      buttonsHolding(zone("screens", "화면", cell("둘째", "<b>홈</b>"))),
+    ],
+    [
+      "a page in a stage",
+      "pv-page",
+      buttonsHolding('<main class="pv-page"><b>확인</b></main>'),
+    ],
+    [
+      "a foot in a stage",
+      "pv-foot",
+      buttonsHolding('<footer class="pv-foot"><b>확인</b></footer>'),
+    ],
+    [
+      "a zone title in a stage",
+      "pv-zone-title",
+      buttonsHolding('<h2 class="pv-zone-title">피드백</h2>'),
+    ],
+    [
+      "a cell in a stage",
+      "pv-cell",
+      buttonsHolding(
+        '<div class="pv-cell"><p class="pv-label">가</p><p class="pv-label">나</p></div>'
+      ),
+    ],
+    [
+      "a label in the hero",
+      "pv-label",
+      [
+        '<header class="pv-hero" data-pv-zone="hero"><div class="hero-wrap"><h1>데모</h1><p class="pv-label">이름표</p></div></header>',
+        SCREENS,
+        BUTTONS,
+      ].join("\n"),
+    ],
+    [
+      "a stage in a label",
+      "pv-stage",
+      [
+        HERO,
+        SCREENS,
+        zone(
+          "buttons",
+          "버튼",
+          cell(
+            '기본 <span class="pv-stage">둘째</span>',
+            '<button class="btn" type="button">확인</button>'
+          )
+        ),
+      ].join("\n"),
+    ],
+    [
+      "a label in a wrapper of the entry's own in a cell",
+      "pv-label",
+      [
+        HERO,
+        SCREENS,
+        zone(
+          "buttons",
+          "버튼",
+          '<div class="pv-cell"><p class="pv-label">기본</p><div><p class="pv-label">둘째</p></div><div class="pv-stage"><b>확인</b></div></div>'
+        ),
+      ].join("\n"),
+    ],
+    [
+      "the wide cell's class alone in a stage",
+      "pv-cell--wide",
+      buttonsHolding('<div class="pv-cell--wide"><b>확인</b></div>'),
+    ],
+    [
+      "the stacking stage's class alone in a stage",
+      "pv-stage--stack",
+      buttonsHolding('<div class="pv-stage--stack"><b>확인</b></div>'),
+    ],
+  ])(
+    "stops %s for an element of the frame out of its place",
+    (_what, named, main) => {
+      const html = preview({ main })
+      expect(standardRules(html)).toEqual(["standard-frame-class"])
+      const { fix } = finding(html, "standard-frame-class")
+      expect(fix).toContain(`class="${named}"`)
+      expect(fix).toContain("in its place")
+    }
+  )
+
+  it("takes the frame's two variants in their places for the frame's", () => {
+    const main = [
+      HERO,
+      SCREENS,
+      zone(
+        "buttons",
+        "버튼",
+        '<div class="pv-cell pv-cell--wide"><p class="pv-label">기본</p><div class="pv-stage pv-stage--stack"><b>확인</b></div></div>'
+      ),
+    ].join("\n")
+    expect(standardRules(preview({ main }))).toEqual([])
+  })
+
   it("stops a script of the preview's own behind a comment that --!> closes", () => {
     expect(
       standardRules(
@@ -836,6 +939,58 @@ describe("the preview standard — the frame", () => {
       expect(finding(html, "standard-frame-selector").fix).toContain(named)
     }
   )
+
+  // The frame's name written where a rule's own selector does not carry it:
+  // the prelude of an @scope the rule sits under, and a rule nested in
+  // another rule's body.
+  it.each([
+    [".pv-cell", "@scope (.pv-cell) { :scope { padding: 0; } }"],
+    [".pv-stage", "@scope (.screen) to (.pv-stage) { p { margin: 0; } }"],
+    [
+      "#pv-buttons",
+      "@media (min-width: 600px) { @scope (#pv-buttons) { button { margin: 0; } } }",
+    ],
+    [".pv-label", "button { &.pv-label { margin: 0; } }"],
+    [
+      ".pv-stage",
+      "button { margin: 0; span { .pv-stage:has(&) { padding: 0; } } }",
+    ],
+    [
+      ".pv-cell",
+      "button { @media (min-width: 600px) { .pv-cell & { margin: 0; } } }",
+    ],
+    ["[class~=pv-cell]", "button { [class~=pv-cell] & { margin: 0; } }"],
+  ])(
+    "stops an entry style that names the frame %s outside a rule's own selector",
+    (named, rule) => {
+      const html = preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })
+      expect(standardRules(html)).toEqual(["standard-frame-selector"])
+      expect(finding(html, "standard-frame-selector").fix).toContain(named)
+    }
+  )
+
+  it.each([
+    ["an @scope of the entry's own", "@scope (.screen) { p { margin: 0; } }"],
+    [
+      "a question about the frame's name that styles nothing",
+      "@supports selector(.pv-cell) { button { margin: 0; } }",
+    ],
+    [
+      "a container named like the frame",
+      "@container pv-card (min-width: 1px) { button { margin: 0; } }",
+    ],
+    [
+      "a nested rule of the entry's own",
+      "button { &:hover { opacity: 0.9; } }",
+    ],
+    [
+      "a value that only holds the letters",
+      "button { background-image: url(/logos/a.pv-b.png); }",
+    ],
+  ])("leaves alone %s", (_what, rule) => {
+    const html = preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })
+    expect(standardRules(html)).toEqual([])
+  })
 
   it.each([
     ["another attribute", '.btn[title="pv-x"] { margin: 0; }'],
