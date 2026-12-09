@@ -16,8 +16,9 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const RULES = readRepoFile(PREVIEW_RULES)
 
 // What is read as a copy of the list, and what is not. Read: three or more of
-// the names on one line with only list marks between (a comma, a slash, a
-// table bar, or 와/과), and three or more lines on end that each open a list
+// the names on one line with nothing between them but spaces, quotes and at
+// most one list mark (a comma, a slash, a table bar, a middle dot, an arrow,
+// or 와/과, 및, 그리고), and three or more lines on end that each open a list
 // item or a table row with one of the names. Not read: names spread through a
 // sentence with other words between ("버튼은 위에, 입력은 아래에"), which no
 // pattern tells from prose that happens to use the words, and any file but
@@ -31,7 +32,7 @@ const RULES = readRepoFile(PREVIEW_RULES)
 function listOf(names: ReadonlyArray<string>): RegExp {
   const one = `(?:${names.join("|")})`
   const quote = "[ \"'`]*"
-  const between = `${quote}(?:[,|/]|[와과] )${quote}`
+  const between = `${quote}(?:[,|/·ㆍ・、，→>]|[와과] |및 |그리고 )?${quote}`
   return new RegExp(`${one}${between}${one}${between}${one}`)
 }
 
@@ -95,6 +96,16 @@ describe("the preview rules — the zone list", () => {
     expect(listOf(titles).test("| 화면 | 버튼 | 입력 |")).toBe(true)
     expect(listOf(ids).test('"screens", "buttons", "inputs"')).toBe(true)
     expect(listOf(titles).test("버튼과 입력, 선택 구역")).toBe(true)
+    expect(listOf(titles).test("화면 · 버튼 · 입력 · 선택")).toBe(true)
+    expect(listOf(titles).test("버튼·입력·선택")).toBe(true)
+    expect(listOf(titles).test("버튼 및 입력 그리고 선택")).toBe(true)
+    expect(listOf(titles).test("화면、버튼，입력")).toBe(true)
+    expect(listOf(titles).test("화면 → 버튼 → 입력")).toBe(true)
+    expect(listOf(ids).test("screens > buttons > inputs")).toBe(true)
+    expect(listOf(ids).test("`screens` `buttons` `inputs`")).toBe(true)
+    expect(listOf(titles).test("화면 버튼 입력")).toBe(true)
+    expect(listOf(titles).test("버튼 안의 입력 옆의 선택")).toBe(false)
+    expect(listOf(titles).test("버튼, 입력")).toBe(false)
     expect(
       listOf(titles).test("버튼을 누르면 입력창이 열린다, 선택은 그대로")
     ).toBe(false)

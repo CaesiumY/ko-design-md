@@ -52,6 +52,11 @@ describe("the frame's stylesheet — what the check stops", () => {
       "a colour-scheme query",
       "@media (prefers-color-scheme: dark) { .pv-cell { border-width: 2px; } }",
     ],
+    // No colour value and no query, and the browser's own colours for the
+    // inputs in every cell now follow the reader's system, not the theme.
+    ["a colour scheme for both", ".pv-page { color-scheme: light dark; }"],
+    ["a colour scheme for dark", ".pv-page { color-scheme: dark; }"],
+    ["a colour scheme for light alone", ".pv-page{COLOR-SCHEME:only light}"],
   ])("stops %s", (_what, rule) => {
     const problems = frameSheetProblems(sheet(rule))
     expect(problems).toHaveLength(1)
@@ -77,6 +82,14 @@ describe("the frame's stylesheet — what the check stops", () => {
     expect(frameSheetProblems(sheet(".pv-cell { grid-area: stage; }"))).toEqual(
       []
     )
+  })
+
+  it("does not take a name that only holds the words color-scheme for the property", () => {
+    expect(
+      frameSheetProblems(
+        ".pv-cell { margin: var(--pv-color-scheme-gap); --my-color-scheme: 1; }"
+      )
+    ).toEqual([])
   })
 
   it("does not read a comment", () => {

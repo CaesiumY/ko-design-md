@@ -1079,6 +1079,14 @@ const isColourWord = (word: string): boolean =>
  * `currentColor` and `transparent`, which name no colour of their own, a
  * deprecated system colour, and anything in a comment.
  *
+ * Read as a dark-theme rule: `data-theme` and `prefers-color-scheme` anywhere
+ * in the sheet, and a `color-scheme` declaration with any value. That one
+ * carries no colour value and no query, and hands the browser's own colours
+ * for the inputs in every cell to the reader's system setting, whatever the
+ * preview's theme. Read past: a property that changes what a colour looks
+ * like and names none (`filter`, `mix-blend-mode`, `opacity`), and a query
+ * that is no theme (`forced-colors`, `prefers-contrast`).
+ *
  * A word is read as a colour wherever it stands in a value, whatever the
  * property: a grid area or an animation the sheet names `canvas` or `tan` is
  * stopped as one. This is one file and its names are ours, so the name gives
@@ -1101,9 +1109,9 @@ export function frameSheetProblems(css: string): Array<string> {
       `The frame's stylesheet carries colour value(s): ${[...colours].join(", ")}. No preview check reads this file, so a colour here is checked by nothing. Take the value out and read a variable the entry sets instead (var(--pv-ink), var(--pv-line) and the rest; the file's header lists them).`
     )
 
-  if (/data-theme|prefers-color-scheme/i.test(text))
+  if (/data-theme|prefers-color-scheme|(?<![\w-])color-scheme\s*:/i.test(text))
     problems.push(
-      `The frame's stylesheet carries a dark-theme rule (data-theme or prefers-color-scheme). The frame is the same in both themes: what changes in dark is the entry's tokens, which reach the frame through the --pv- variables. Take the rule out.`
+      `The frame's stylesheet carries a dark-theme rule (data-theme, prefers-color-scheme or the color-scheme property). The frame is the same in both themes: what changes in dark is the entry's tokens, which reach the frame through the --pv- variables. Take the rule out; a color-scheme is the entry's to set, where the theme switch can reach it.`
     )
 
   return problems
