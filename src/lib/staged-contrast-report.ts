@@ -21,7 +21,7 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
-import { UNUSED_FONT_DECLARATIONS_FILE } from "./font-usage"
+import { UNUSED_FONT_DECLARATIONS_FILE } from "./unused-font-declarations"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
 

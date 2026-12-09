@@ -533,16 +533,23 @@ describe("observedRender — fonts the preview declares and never uses", () => {
   const failing = [...AT_FLOOR, row("fail", 2.1)]
 
   it("adds no item when every declared font is used", () => {
-    const { issues, render } = observedRender(failing, swept, 20, [])
+    const { issues, render } = observedRender(
+      failing,
+      swept,
+      MAX_RENDER_ISSUES,
+      []
+    )
     expect(issues.map((i) => i.rule)).toEqual([STAGED_CONTRAST_RULE])
     expect(render.observed.unusedFonts).toEqual([])
   })
 
   it("warns once for all of them, naming each family and the three ways out", () => {
-    const { issues, render } = observedRender(AT_FLOOR, swept, 20, [
-      "BM HANNA Air",
-      "BM YEONSUNG",
-    ])
+    const { issues, render } = observedRender(
+      AT_FLOOR,
+      swept,
+      MAX_RENDER_ISSUES,
+      ["BM HANNA Air", "BM YEONSUNG"]
+    )
     const [item] = issues
     expect(issues).toHaveLength(1)
     expect(item.rule).toBe(STAGED_UNUSED_FONT_RULE)
@@ -572,13 +579,13 @@ describe("observedRender — fonts the preview declares and never uses", () => {
   it("is dropped, with the rest of 9a3's items, when the rerun finds none", () => {
     const once = mergeIntoMachineReport(
       stage9a2Report(),
-      observedRender(AT_FLOOR, swept, 20, ["BM HANNA Air"]),
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, ["BM HANNA Air"]),
       { iteration: 2 }
     )
     expect(once.issues.map((i) => i.rule)).toContain(STAGED_UNUSED_FONT_RULE)
     const again = mergeIntoMachineReport(
       once,
-      observedRender(AT_FLOOR, swept, 20, []),
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, []),
       { iteration: 2 }
     )
     expect(again.issues.map((i) => i.rule)).not.toContain(

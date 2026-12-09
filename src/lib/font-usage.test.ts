@@ -105,6 +105,18 @@ describe("foldFontReadings", () => {
     expect(foldFontReadings(readings, FULL)[0].families).toHaveLength(1)
   })
 
+  it("reads two spellings of one name as one family, as CSS does", () => {
+    const readings = [
+      screen("a", [
+        { family: "Foo", status: "unloaded" },
+        { family: "foo", status: "error" },
+      ]),
+    ]
+    expect(foldFontReadings(readings, FULL)[0].families).toEqual([
+      { family: "Foo", verdict: "used" },
+    ])
+  })
+
   it("keeps a slug with no declared faces, so its list line can be found stale", () => {
     const [usage] = foldFontReadings([screen("banksalad", [])], FULL)
     expect(usage).toMatchObject({ slug: "banksalad", families: [] })
@@ -155,6 +167,24 @@ describe("judgeFontUsage", () => {
       { slug: "baemin", family: "BM HANNA Air", why: "used" },
     ])
     expect(fontUsageHolds(j)).toBe(false)
+  })
+
+  it("matches a list line to a family without regard to case", () => {
+    const j = judgeFontUsage(usages(baemin("unloaded")), {
+      baemin: ["bm hanna air"],
+    })
+    expect(j.unlisted).toEqual([])
+    expect(j.stale).toEqual([])
+  })
+
+  it("names a stale line once however many times the list spells it", () => {
+    const j = judgeFontUsage(
+      usages([{ family: "BM HANNA Pro", status: "error" }]),
+      { baemin: ["Gone", "Gone"] }
+    )
+    expect(j.stale).toEqual([
+      { slug: "baemin", family: "Gone", why: "undeclared" },
+    ])
   })
 
   it("blocks a listed family whose declaration is gone", () => {
@@ -295,6 +325,10 @@ describe("renderFontUsageFailure", () => {
       })
     ).join("\n")
     expect(gone).toMatch(/no longer declares/i)
+    const missing = renderFontUsageFailure(
+      judgeFontUsage([], { gone: ["Old"] })
+    ).join("\n")
+    expect(missing).toMatch(/no usable preview/i)
   })
 
   it("prints a measurement fault in its own section that does not send the reader to the list", () => {

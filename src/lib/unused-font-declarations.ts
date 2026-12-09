@@ -25,6 +25,10 @@
 
 import type { UnusedFontList } from "./font-usage"
 
+/** Where this register lives, for the messages that point at it. */
+export const UNUSED_FONT_DECLARATIONS_FILE =
+  "src/lib/unused-font-declarations.ts"
+
 export const UNUSED_FONT_DECLARATIONS: UnusedFontList = {
   baemin: ["BM HANNA Air"],
 }

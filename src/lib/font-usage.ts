@@ -19,6 +19,7 @@
 // choice (11st's 300, codeit's 100 and 300 — measured at #875).
 
 import { BASELINE_WIDTHS } from "./contrast-baseline"
+import { UNUSED_FONT_DECLARATIONS_FILE } from "./unused-font-declarations"
 import type { Theme } from "./contrast-report"
 
 /** One screen's reading: the preview's own faces and their load status. */
@@ -78,7 +79,13 @@ export function foldFontReadings(
     swept.themes.includes("light") &&
     swept.themes.includes("dark")
 
-  const bySlug = new Map<string, Map<string, Set<string>>>()
+  // Keyed without regard to case: CSS matches a family name that way, so
+  // "Foo" and "foo" are one font to the browser and one family here, named as
+  // first written.
+  const bySlug = new Map<
+    string,
+    Map<string, { family: string; statuses: Set<string> }>
+  >()
   for (const reading of readings) {
     let families = bySlug.get(reading.slug)
     if (families === undefined) {
@@ -86,21 +93,29 @@ export function foldFontReadings(
       bySlug.set(reading.slug, families)
     }
     for (const face of reading.faces) {
-      const seen = families.get(face.family)
-      if (seen === undefined) families.set(face.family, new Set([face.status]))
-      else seen.add(face.status)
+      const key = nameKey(face.family)
+      const seen = families.get(key)
+      if (seen === undefined) {
+        families.set(key, {
+          family: face.family,
+          statuses: new Set([face.status]),
+        })
+      } else seen.statuses.add(face.status)
     }
   }
 
   return [...bySlug].map(([slug, families]) => ({
     slug,
     complete,
-    families: [...families].map(([family, statuses]) => ({
+    families: [...families.values()].map(({ family, statuses }) => ({
       family,
       verdict: verdictOf(statuses),
     })),
   }))
 }
+
+/** How CSS compares family names, and so how this module does. */
+const nameKey = (family: string): string => family.toLowerCase()
 
 function verdictOf(statuses: ReadonlySet<string>): FamilyVerdict {
   if ([...statuses].some((s) => REQUESTED.has(s))) return "used"
@@ -154,17 +169,20 @@ export function judgeFontUsage(
   }
 
   for (const usage of usages) {
-    const listed = new Set(list[usage.slug] ?? [])
+    const names = list[usage.slug] ?? []
+    const listed = new Set(names.map(nameKey))
     const declared = new Set<string>()
     for (const { family, verdict } of usage.families) {
-      declared.add(family)
+      declared.add(nameKey(family))
       const ref = { slug: usage.slug, family }
       if (verdict === "unsettled") out.unsettled.push(ref)
       else if (verdict === "used") {
         // "Used" only ever grows with more screens, so a narrow run can already
         // say that a listed family is used.
-        if (listed.has(family)) out.stale.push({ ...ref, why: "used" })
-      } else if (!listed.has(family)) {
+        if (listed.has(nameKey(family))) {
+          out.stale.push({ ...ref, why: "used" })
+        }
+      } else if (!listed.has(nameKey(family))) {
         if (usage.complete) out.unlisted.push(ref)
         else out.provisional.push(ref)
       }
@@ -172,8 +190,8 @@ export function judgeFontUsage(
     // Absence is a claim about every screen. On a narrow run a declaration may
     // simply sit in the half that was not opened (a dark-only @font-face).
     if (usage.complete) {
-      for (const family of listed) {
-        if (!declared.has(family)) {
+      for (const family of new Set(names)) {
+        if (!declared.has(nameKey(family))) {
           out.stale.push({ slug: usage.slug, family, why: "undeclared" })
         }
       }
@@ -209,10 +227,7 @@ export function unusedFamilies(
     .map((f) => f.family)
 }
 
-/** Where the register lives, for the messages that point at it. */
-export const UNUSED_FONT_DECLARATIONS_FILE =
-  "src/lib/unused-font-declarations.ts"
-const LIST_FILE = UNUSED_FONT_DECLARATIONS_FILE
+const refLine = (r: FamilyRef): string => `    ${r.slug} | ${r.family}`
 
 /**
  * What a failing gate prints. `prefix` is `FAIL` where the gate blocks and
@@ -228,7 +243,7 @@ export function renderFontUsageFailure(
   prefix = "FAIL"
 ): Array<string> {
   const out: Array<string> = []
-  const name = (r: FamilyRef): string => `    ${r.slug} | ${r.family}`
+  const name = refLine
 
   if (j.unlisted.length > 0) {
     out.push(
@@ -236,7 +251,7 @@ export function renderFontUsageFailure(
       "  A face is fetched only when text needs it, so these declarations do nothing. Pick one:",
       "    - use it: a rule that sets `font-family` to the name, so text reaches it;",
       "    - delete the declaration (and its NOTICE line, if it has one);",
-      `    - if it is declared on purpose and stays unused, add the exact name to the slug's line in UNUSED_FONT_DECLARATIONS (${LIST_FILE}).`,
+      `    - if it is declared on purpose and stays unused, add the exact name to the slug's line in UNUSED_FONT_DECLARATIONS (${UNUSED_FONT_DECLARATIONS_FILE}).`,
       ""
     )
     for (const r of j.unlisted) out.push(name(r))
@@ -246,7 +261,7 @@ export function renderFontUsageFailure(
   if (j.stale.length > 0) {
     out.push(
       `${prefix} font usage — ${j.stale.length} line(s) of UNUSED_FONT_DECLARATIONS that no longer hold.`,
-      `  Delete these names from ${LIST_FILE}:`,
+      `  Delete these names from ${UNUSED_FONT_DECLARATIONS_FILE}:`,
       ""
     )
     for (const r of j.stale) {
@@ -255,7 +270,7 @@ export function renderFontUsageFailure(
           ? "is now used (text reaches it)"
           : r.why === "undeclared"
             ? "the preview no longer declares it"
-            : "no preview exists for this slug"
+            : "the sweep found no usable preview for this slug"
       out.push(`${name(r)} — ${why}`)
     }
     out.push("")
@@ -298,7 +313,7 @@ export function renderFontUsageNotes(j: FontUsageJudgement): Array<string> {
   if (j.provisional.length === 0) return []
   return [
     `note font usage — ${j.provisional.length} font family(ies) unused on what this run swept. Narrower than the gate (every baseline width, both themes), so not a verdict:`,
-    ...j.provisional.map((r) => `    ${r.slug} | ${r.family}`),
+    ...j.provisional.map(refLine),
     "",
   ]
 }
