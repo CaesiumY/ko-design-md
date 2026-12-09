@@ -366,6 +366,32 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
       expect(reach(pseudo(ring("0px", "4px")))).toBe("all")
     })
   })
+
+  it("holds a line under a paint whose outer rectangle is turned inside out (#878)", () => {
+    // A hand-made value: a 40px border box with 30px borders each side has a
+    // padding box from x 130 to x 110, and an inset shadow is cut from it. A
+    // rectangle whose left is past its right overlaps no area that lies
+    // between the two, so it read as painting nowhere over a line at x 112 to
+    // x 128, inside the box, and passed it. No background and no side drawn,
+    // so the shadow is all it paints.
+    expect(
+      reach(
+        pseudo({
+          paint: {
+            onWhite: { r: 255, g: 255, b: 255 },
+            onBlack: { r: 0, g: 0, b: 0 },
+            opacity: 1,
+          },
+          boxSizing: "border-box",
+          width: "40px",
+          borderLeftWidth: "30px",
+          borderRightWidth: "30px",
+          boxShadow: "rgb(0, 0, 0) 0px 0px 0px 2px inset",
+          area: { left: 112, top: 248, right: 128, bottom: 272 },
+        })
+      )
+    ).toBe("unsure")
+  })
 })
 
 describe("underStop — a pseudo-element past the stack, under the layer it stopped at", () => {

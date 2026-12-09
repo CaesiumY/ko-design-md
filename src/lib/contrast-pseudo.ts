@@ -473,7 +473,9 @@ export function reach(p: RawPseudo): Reach {
   if (box === null) return "unsure"
   const a = p.area
   const edges = edgePaints(p, box)
-  if (edges === null || edges.some((e) => touches(e, a))) return "unsure"
+  if (edges === null || edges.some((e) => turned(e) || touches(e, a))) {
+    return "unsure"
+  }
   const border = {
     left: box.x,
     top: box.y,
@@ -730,6 +732,16 @@ const grow = (r: Rect, by: number): Rect => ({
   right: r.right + by,
   bottom: r.bottom + by,
 })
+
+/**
+ * Whether an `EdgePaint`'s outer rectangle is turned inside out, a left past
+ * its right or a top past its bottom (#878). Where it paints then is not
+ * worked out: `overlaps` would read it as painting nowhere over an area that
+ * lies between the two edges, so the reading is held instead. A hole turned
+ * the same way is no such worry: `hollow` counts it as no hole at all.
+ */
+const turned = (e: EdgePaint): boolean =>
+  e.outer.left > e.outer.right || e.outer.top > e.outer.bottom
 
 /** Whether an `EdgePaint` paints anywhere over the area. */
 function touches(e: EdgePaint, a: Rect): boolean {
