@@ -16,7 +16,7 @@ pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전
                         # pnpm gates --base origin/<그 브랜치>
 pnpm gates:premerge     # 머지 직전에만. 최신 origin/main 을 합쳐 본 상태에서 pnpm gates 를 돌리고
                         # 되돌린다. CI 는 돌리지 않는 로컬 절차이고, 자세한 것은 아래 「기여 관례」
-pnpm build              # build:og + vite build, VITE_SITE_URL 필요(셸이나 .env.production.local)
+pnpm build              # build:og + logos:build + vite build, VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
 pnpm test:e2e           # E2E 스모크 — 빌드된 서버 + Chromium, CI 는 별도 e2e 잡
 pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의
