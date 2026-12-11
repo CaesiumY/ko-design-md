@@ -155,9 +155,13 @@ Verify visually (preview/screenshot) or via the project's tests before saying it
 A brand restyle is a visual claim — back it with a visual check.
 
 For fonts, check that each face you loaded is the one drawing the text: the browser's
-network panel shows the font file fetched, or `document.fonts.check('16px "<family>"')`
-returns true once it loads. A face the device already has installed passes a visual check
-without loading anything, so a screenshot alone doesn't show that the address works.
+network panel shows the font file fetched, and the devtools list of rendered fonts for a
+text element names that face. From a script, on a page with text set in that face, wait
+for `document.fonts.ready`, then look for that family among the loaded faces:
+`[...document.fonts].some((f) => f.family.replace(/"/g, "") === "<family>" && f.status === "loaded")`.
+Don't rely on `document.fonts.check()`, which also returns true for a family that was never
+declared. A face the device already has installed passes a visual check without loading
+anything, so a screenshot alone doesn't show that the address works.
 
 ## 6. Brand name vs. visual language — stay vendor-neutral
 
