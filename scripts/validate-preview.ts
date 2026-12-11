@@ -33,6 +33,7 @@ import {
   splitLayoutHalves,
   splitMergedPreview,
 } from "../src/lib/preview-halves"
+import { standardSeverity } from "../src/lib/preview-standard-backlog"
 import { validatePreviewPair } from "../src/lib/preview-validator"
 import {
   DARK_PREVIEW_FILE,
@@ -208,6 +209,7 @@ function validateSlugDir(
     designMdRaw: readFileSync(mdPath, "utf8"),
     expectedLogoSrc,
     expectedWordmarkSrc,
+    standard: standardSeverity(slug),
   })
 }
 
@@ -304,6 +306,14 @@ function runStaging(args: CliArgs): void {
       designMdRaw: readFileSync(args.designMd, "utf8"),
       expectedLogoSrc: normalizeLogoSrc(args.expectedLogoSrc),
       expectedWordmarkSrc: normalizeLogoSrc(args.expectedWordmarkSrc),
+      // A staged preview is a new entry and belongs to no backlog, so the
+      // standard is its to follow, and the same file is blocked once it is
+      // placed under public/preview/. It only warns here until the onboarding
+      // skill teaches the frame (#740 turns this to "block"). Until then the
+      // skeleton the author is handed does not pass the standard itself, and
+      // a block here would send the retry loop against the author's own
+      // prompt.
+      standard: "warn",
     })
   )
 }
