@@ -12,24 +12,16 @@ import {
 import { lightScopeFile, resolvePreviewLayout } from "./preview-layout"
 import type { RoleChains } from "./oklch-drift"
 
-// `oklch-drift.test.ts` proves the algorithm on synthetic strings. Nothing
-// proved it still reaches the catalogue — and for a while it barely did: the
-// gate compared 22 declarations out of the 706 it looks at, and 14 of 17 slugs
-// contributed nothing, because previews namespace their custom properties
-// (`--tds-blue-500`) while the md keys are bare (`blue-500`). The per-slug
-// alias map (#240) took that to 430. A regression in `readDefinitions` or in
-// the map could take it back toward 0 and every other test would stay green.
+// `oklch-drift.test.ts` proves the algorithm on synthetic strings; this file pins
+// that it still reaches the catalogue. Previews namespace their custom properties
+// (`--tds-blue-500`) while md keys are bare (`blue-500`), so a regression in
+// `readDefinitions` or the alias map can take the compared count toward 0 while
+// every other test stays green.
 //
-// `scripts/audit-oklch.ts` already worries about this in prose: its drift loop
-// stops the run when a preview file is missing, because otherwise the loop
-// "exits 0 with no output — the gate is green but nothing was checked". That
-// guard only covers a missing FILE. This file covers the other way to check
-// nothing: the file is there and no declaration reaches the comparison.
-//
-// So the assertions here are about COVERAGE, not correctness. Correctness is
-// the unit file's job; drift being zero is the catalogue's job (and CI runs
-// `pnpm audit:oklch` for that). What is pinned here is that the gate still has
-// something to say.
+// `scripts/audit-oklch.ts` fails when a preview FILE is missing. This file covers
+// the other way to check nothing: the file is there and no declaration reaches
+// the comparison. So the assertions are about COVERAGE, not correctness;
+// correctness is the unit file's job, and zero drift is `pnpm audit:oklch`'s.
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const PREVIEW = join(ROOT, "public", "preview")
@@ -37,8 +29,7 @@ const SERVICES = join(ROOT, "services")
 
 // Any value that cannot be a normalised `oklch(...)` string, so every name that
 // reaches the comparison is reported as a finding. That turns `findPreviewDrift`
-// into a counter without reimplementing its scope rules — the count then comes
-// from the real code path, which is the only kind of count worth asserting.
+// into a counter without reimplementing its scope rules.
 const SENTINEL = "SENTINEL_NEVER_EQUAL"
 
 /** Declarations that survived the scope rules, whatever their name. */
@@ -65,10 +56,9 @@ function chainedCount(html: string, slug: string): number {
   return roleChainCoverage(html, chainsFor(slug)).chained
 }
 
-// Calls the same functions `scripts/audit-oklch.ts` calls, rather than
-// assembling the pipeline again here. Rebuilding it would let the script change
-// underneath these assertions while they kept passing — which is the failure
-// this file was written to make impossible, reproduced inside the file itself.
+// Calls the same functions `scripts/audit-oklch.ts` calls rather than rebuilding
+// the pipeline, which would let the script change underneath these assertions
+// while they kept passing.
 function definitionsFor(slug: string): Map<string, string> {
   return definitionsForSlug(
     readFileSync(join(SERVICES, `${slug}.md`), "utf8"),
@@ -83,14 +73,9 @@ function chainsFor(slug: string): RoleChains {
   )
 }
 
-// Ask which file holds the light scope rather than joining "light.html".
-//
-// The hardcoded name was itself a way to check nothing: a slug converted to a
-// single `preview.html` would drop out of `slugs()` entirely, taking its
-// MATCH_FLOOR entry, its scanner-coverage assertion and its no-drift assertion
-// with it — and the suite would stay green on the slugs that had not been
-// converted yet. That is the same silent-zero this file exists to prevent,
-// arriving through the door the file did not watch.
+// Ask which file holds the light scope rather than joining "light.html": with a
+// hardcoded name, a slug whose preview is a single `preview.html` would drop out
+// of `slugs()` and take its assertions with it while the suite stayed green.
 function lightScope(slug: string): { file: string; html: string } {
   const layout = resolvePreviewLayout((file) =>
     existsSync(join(PREVIEW, slug, file))
@@ -115,55 +100,37 @@ function slugs(): Array<string> {
 }
 
 // Floors, not exact numbers — previews change for legitimate reasons and the
-// counts move with them. Measured 2026-08-06, totalling 430 of the 706
-// declarations the gate considers (it was 22 before the alias map, #240).
+// counts move with them.
 //
-// Per-slug rather than one total, because a total hides the case this table
-// exists for: a new catalogue entry whose preview namespaces its custom
-// properties and has no rule in `PREVIEW_TOKEN_ALIASES`. It would contribute
-// few matches or none, and the total would still clear a global floor on the
-// strength of the other sixteen. Requiring every slug to appear here means the
-// number has to be looked at once, deliberately, per entry.
+// Per-slug rather than one total: a new entry whose preview namespaces its custom
+// properties and has no rule in `PREVIEW_TOKEN_ALIASES` contributes few matches
+// or none, and a total would still clear a global floor on the other slugs'
+// strength. Every slug must appear, so its number is looked at once per entry;
+// the test below prints the measured count for a missing slug.
 //
-// A slug's count going UP is fine and does not fail — raise its floor when
-// convenient. Going down means something stopped matching.
+// A count going UP does not fail — raise the floor when convenient. Going down
+// means something stopped matching.
 //
-// Since #660 a count also holds the role properties the role-chain check
-// compares (`findRoleChainDrift`): a `--role: var(--step)` declaration whose
-// role an md reference row names, in either theme scope. So a role whose
-// `var()` is turned into a literal, or stops being declared, drops the count
-// too. Raised then to what was measured; ROLE_CHAINS below pins each slug's
-// chain count exactly.
+// A count also holds the role properties the role-chain check compares
+// (`findRoleChainDrift`): a `--role: var(--step)` declaration whose role an md
+// reference row names, in either theme scope. ROLE_CHAINS below pins each
+// slug's chain count exactly.
 const MATCH_FLOOR: Partial<Record<string, number>> = {
   "11st": 19,
-  // 38 → 35 (#663): the ten-step bundle mint ramp gave way to the eight
-  // deployed `--ref-color-mint*` steps, and `--bm-primary` now takes
-  // `var(--bm-mint5)` as the md's `primary` reference row does. 35 → 37
-  // (#660): that `primary` chain is compared, in both theme scopes.
   baemin: 37,
-  // 181 → 384 (#660): its role chains are compared.
   banksalad: 384,
   // bezier's preview declares no `oklch` at all — it is hex — so only its role
-  // chains are compared, read through the per-family `c-` rules (#660). Its
-  // alpha roles are `rgba(…)` literals and stay out. 9 → 11: #666 wired
-  // `--fill-accent-blue-heavier` by `var()` in both themes.
+  // chains are compared, read through the per-family `c-` rules. Its alpha
+  // roles are `rgba(…)` literals and stay out.
   bezier: 11,
   chzzk: 17,
   class101: 14,
-  // 8 → 60 (#660): its docs role names (`txt-`, `bg-`) and its `light-`
-  // palette steps got rules, so its light palette is compared as values and
-  // its role chains are compared.
   codeit: 60,
-  // 27 → 25 (#629): the twelve role properties now take `var()` of the palette
-  // steps the md reference rows name, and the gate compares those ten steps
-  // instead — two role pairs share gray-900 and gray-400. 25 → 37 (#660): the
-  // role chains are compared again, as chains.
   gmarket: 37,
   greeting: 13,
-  // POP's two tokens are deliberately absent from the preview CSS — the entry
-  // records that GS Retail licenses that mark from Samsung Securities and asks
-  // that its resources not be redistributed, so 21 of 23 is the whole palette
-  // this preview is allowed to declare.
+  // POP's two tokens are deliberately absent from the preview CSS: the entry
+  // records that GS Retail licenses that mark and asks that its resources not be
+  // redistributed, so 21 of 23 is the whole palette this preview may declare.
   "gs-retail": 21,
   "gs-shop": 52,
   kbstar: 61,
@@ -171,43 +138,33 @@ const MATCH_FLOOR: Partial<Record<string, number>> = {
   kyobobook: 41,
   laftel: 16,
   "lg-electronics": 67,
-  // 23 → 34 (#660): its light role chains; the dark half writes literals.
+  // Only its light role chains count; the dark half writes literals.
   likelion: 34,
   "line-design-system": 24,
   nol: 37,
   remember: 39,
-  // 142 → 203 (#660): its role chains are compared.
   ridi: 203,
   // samsung-one-ui's preview declares the md tokens under their exact md names
   // (--primary, --dark-black, …), so no PREVIEW_TOKEN_ALIASES rule is needed.
   "samsung-one-ui": 7,
   "seed-design": 27,
-  // 40 → 31 (#630): socar's roles became reference rows, which carry no
-  // `oklch` for the gate to read, so the preview's 24 role properties now read
-  // `var(--sf-<palette step>)` and are no longer compared as values; the 12
-  // palette steps they point at, and the three overlays (dim and two press),
-  // were added to the preview and are. 40 − 24 + 12 + 3. 31 → 79 (#660): the
-  // role chains are compared in the light scope and again in the dark one,
+  // The role chains are compared in the light scope and again in the dark one,
   // which restates them (SOCAR Frame is light-only).
   socar: 79,
-  // 18 → 32 (#659): the bundle palette became the published steps, and the
-  // preview declares them under the md names; its role chains are compared.
   teamsparta: 32,
   toss: 27,
-  // 36 → 106 (#660): its role chains, once the role layer's short preview
-  // names (`color-background-` as `vp-bg-`, and the rest) got rules.
   "vapor-ui": 106,
   wanted: 53,
   yeogi: 29,
   zigbang: 43,
 }
 
-// Role properties the role-chain check reads, per slug, EXACT (#660): `chained`
-// are wired by one `var()` and compared, `literal` are written as values and
-// left out, both counted once per scope at its last theme-root declaration;
-// `scoped` are role declarations outside a theme-root block (`.inverse { … }`,
-// `:root` inside `@media`), each counted, which the check neither compares nor
-// lets hide the root value. None of the catalogue's previews writes one today.
+// Role properties the role-chain check reads, per slug, EXACT: `chained` are
+// wired by one `var()` and compared, `literal` are written as values and left
+// out, both counted once per scope at its last theme-root declaration; `scoped`
+// are role declarations outside a theme-root block (`.inverse { … }`, `:root`
+// inside `@media`), each counted, which the check neither compares nor lets hide
+// the root value. A failing run prints the rows to paste.
 // Slugs absent here compare none: greeting and seed-design carry
 // reference rows, but their previews wire roles under names of their own
 // (`--text`, `--success`) that no leading-substring rule reaches, and toss's
@@ -218,7 +175,7 @@ interface RoleChainCount {
   scoped: number
 }
 const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
-  // Its one reference row is the `primary` alias (#663).
+  // Its one reference row is the `primary` alias.
   baemin: { chained: 2, literal: 0, scoped: 0 },
   banksalad: { chained: 203, literal: 0, scoped: 0 },
   // The 43 literals are its opacity roles, written `rgba(…)`.
@@ -231,10 +188,8 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   ridi: { chained: 61, literal: 1, scoped: 0 },
   socar: { chained: 48, literal: 0, scoped: 0 },
   // The 2 literals are `fill-default` and `fill-subtle` in the dark scope,
-  // whose sccDark cells are opacity ramps (#659).
+  // whose sccDark cells are opacity ramps.
   teamsparta: { chained: 24, literal: 2, scoped: 0 },
-  // 69 → 71 (#657): the preview's `--vp-bg-canvas` took its md name
-  // `--vp-bg-canvas-100`, one chain in each of the two scopes.
   "vapor-ui": { chained: 71, literal: 1, scoped: 0 },
 }
 
@@ -246,14 +201,11 @@ describe("oklch-drift — catalogue coverage", () => {
   })
 
   it("accounts for every slug in the catalogue", () => {
-    // A new entry has to be added here on purpose. That is the point: an entry
-    // whose preview namespaces its custom properties needs a rule in
-    // `PREVIEW_TOKEN_ALIASES`, and this is where not having one becomes visible
-    // instead of being absorbed by the other sixteen slugs' totals.
+    // An entry whose preview namespaces its custom properties needs a rule in
+    // `PREVIEW_TOKEN_ALIASES`; this is where not having one becomes visible.
     const unaccounted = all.filter((s) => !(s in MATCH_FLOOR))
-    // Report the measured count, not just the name. Nothing else in the repo
-    // prints it, so a message that only says "record a number" leaves the
-    // reader with no way to obtain one — and recording a 0 is refused below.
+    // Report the measured count, not just the name: nothing else in the repo
+    // prints it, and recording a 0 is refused below.
     const measured = unaccounted.map((slug) => {
       const { html } = lightScope(slug)
       return `${slug} (matches ${matchedCount(html, slug)} today)`
@@ -279,11 +231,10 @@ describe("oklch-drift — catalogue coverage", () => {
     ).toEqual([])
   })
 
-  it("hands the value comparison the same declarations as before #660", () => {
-    // #660 rewrote the stylesheet scanner both checks share. For the value
-    // comparison it must change nothing on the real previews: the scanner as
-    // it stood on main (9d78532) is kept below as the reference, and every
-    // light-scope `oklch` declaration it read must still be read, in order.
+  it("hands the value comparison the same declarations as the reference scanner", () => {
+    // `before` is a minimal light-scope `oklch` scanner kept as the reference:
+    // the shared stylesheet scanner must read every declaration it reads, in
+    // order, on the real previews.
     const before = (html: string): Array<string> => {
       const blocks = [
         ...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi),
@@ -328,8 +279,8 @@ describe("oklch-drift — catalogue coverage", () => {
   it("reads a nonzero number of declarations out of every preview that has them", () => {
     // Distinct from the check above: a slug can legitimately match no md name,
     // but a preview full of oklch declarations that the scanner sees NONE of is
-    // always a scanner bug. codeit was exactly that — a `[data-theme="dark"]`
-    // string inside a banner comment closed the light scope over all 91.
+    // always a scanner bug (say, a `[data-theme="dark"]` string inside a comment
+    // closing the light scope).
     for (const slug of all) {
       const { file, html } = lightScope(slug)
       const declared = [...html.matchAll(/--[\w-]+:\s*oklch\(/g)].length
@@ -342,11 +293,8 @@ describe("oklch-drift — catalogue coverage", () => {
   })
 
   it("checks something in every slug the gate can reach", () => {
-    // A floor of 0 says "this slug is not checked at all", which is a claim
-    // worth making explicit rather than letting it sit in a table of numbers.
-    // bezier used to be entitled to it — its preview has no `oklch` — until
-    // its role chains were compared (#660). Any slug at 0 means the gate went
-    // quiet on it.
+    // A floor of 0 says "this slug is not checked at all", a claim worth making
+    // explicit rather than letting it sit in a table of numbers.
     const unchecked = all.filter((s) => (MATCH_FLOOR[s] ?? 0) === 0)
     expect(
       unchecked,
@@ -368,9 +316,7 @@ describe("oklch-drift — catalogue coverage", () => {
   it("compares exactly the role chains recorded per slug", () => {
     // Exact, unlike MATCH_FLOOR: a rise can be a role newly wired, and a rise in
     // `literal` is a role newly declared as a value where its md row points at
-    // a palette step, which the chain comparison does not read. #648 pinned
-    // both for socar alone (24 roles compared, none as literals); this keeps
-    // that for every slug.
+    // a palette step, which the chain comparison does not read.
     const measured: Partial<Record<string, RoleChainCount>> =
       Object.fromEntries(
         all
@@ -410,10 +356,10 @@ describe("oklch-drift — catalogue coverage", () => {
   })
 
   it("fails a role wired to another palette step in every slug that has a chain", () => {
-    // The mutation #660 is about, run on the real previews through the real
-    // check: repoint one role's `var()` at another step the same slug's rows
-    // name. Each slug whose role chains are compared must report exactly that
-    // role, so no slug's chain comparison can be silently inert.
+    // Run on the real previews through the real check: repoint one role's
+    // `var()` at another step the same slug's rows name. Each slug whose role
+    // chains are compared must report exactly that role, so no slug's chain
+    // comparison can be silently inert.
     const reached: Array<string> = []
     for (const slug of all) {
       const { html } = lightScope(slug)

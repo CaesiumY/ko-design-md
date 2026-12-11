@@ -3,10 +3,8 @@ import { splitFrontmatter } from "./frontmatter-fence"
 import type { FrontmatterKey } from "./frontmatter"
 
 // Propagating a corrected OKLCH primitive into the places that copied it —
-// semantic aliases, gradients, prose, preview CSS. Extracted from
-// `scripts/audit-oklch.ts` so the substitution itself can be tested: applying
-// corrections as sequential passes silently corrupted committed data, and only a
-// test pins the fix down.
+// semantic aliases, gradients, prose, preview CSS. Lives here, not in `scripts/`,
+// so the substitution can be tested (see `syncOklchLiterals` for what can go wrong).
 
 /** The token names the colour readers consider. Lowercase-first, so a numeric
  *  step key (`500:`) or a capitalised label is not a colour definition. */
@@ -68,43 +66,29 @@ export function oklchEntries(
  *
  * The comment prose between the `#` marker and the hex is free-form: the
  * catalog writes `# #FAFAFA`, `# ≈ #58CF04`, and `# core Wanted Blue (#0066FF)`
- * interchangeably. Requiring the hex to sit immediately after the marker — as
- * this pattern originally did — quietly excluded the latter two, so 102
- * annotated pairs across `services/` were never judged and `audit:oklch`
- * reported a clean catalog while 66 of them disagreed with their own hex.
+ * interchangeably, and a pattern that wants the hex right after the marker
+ * silently stops judging the latter two.
  *
- * Unambiguity is still the premise, and it is enforced two ways: `[^#\n]*`
- * cannot step over an earlier `#`, so the captured hex is always the FIRST one
- * in the comment, and the trailing lookahead rejects the line outright when a
- * SECOND hex follows. A comment like `# ≈ #F553DA (gradient mid는 #FF53C0)`
- * names two colours and cannot be judged, so it is skipped rather than paired
- * with whichever one the pattern happened to reach.
+ * Unambiguity is enforced two ways: `[^#\n]*` cannot step over an earlier `#`,
+ * so the captured hex is always the FIRST one in the comment, and the trailing
+ * lookahead rejects the line outright when a SECOND hex follows. A comment like
+ * `# ≈ #F553DA (gradient mid는 #FF53C0)` names two colours, so it is skipped
+ * rather than paired with whichever one the pattern happened to reach.
  *
- * The guard is length-based, so an issue-number-shaped comment (`# ≈ #58CF04
- * (see #123)`) would read as two hexes and skip too. That is accepted rather
- * than worked around: `#123` IS a valid CSS shorthand hex, so no pattern can
- * tell the two apart, and the failure direction is the safe one — an unjudged
- * line keeps its value instead of taking someone else's. Measured against the
- * catalog on 2026-07-26: 474 annotated definitions, 465 judged, 9 skipped, and
- * all 9 genuinely name two colours (light/dark pairs in codeit and class101,
- * atomic-vs-gradient in wanted). No false skip today.
+ * The guard is length-based, so a `#` followed by three digits reads as a second
+ * hex (it IS a valid CSS shorthand) and skips the line too. That is accepted: the
+ * failure direction is safe — an unjudged line keeps its value instead of taking
+ * someone else's.
  *
- * Read it through `matchDefinition` rather than by capture index. Three files
- * used to count positions, and only five of the eleven groups were pinned by a
- * test — the whitespace groups `--fix` replays were pinned by nothing, so
- * renumbering them silently reformatted every corrected line.
+ * Read it through `matchDefinition` rather than by capture index.
  */
 export const OKLCH_DEFINITION =
   /^\s*(?<token>[a-z][\w-]*):\s+oklch\(\s*(?<L>[\d.]+)(?<sepLC>\s+)(?<C>[\d.]+)(?<sepCH>\s+)(?<H>[\d.]+)(?<tail>[^)]*)\)\s*#[^#\n]*(?<hex>#[0-9a-fA-F]{3,8})\b(?![^\n]*#[0-9a-fA-F]{3,8}\b)/
 
 /**
- * A judged definition line, with every part named.
- *
- * The whole point is that nothing downstream counts capture positions. Three
- * files used to read this match by index — and only five of the eleven groups
- * were pinned by a test, while the four whitespace groups that `--fix` replays
- * were pinned by nothing. Renumbering them was a silent misread waiting to
- * happen; now it is a compile error.
+ * A judged definition line, with every part named, so nothing downstream counts
+ * capture positions: renumbering a group (including the whitespace `--fix`
+ * replays) is a compile error rather than a silent misread.
  */
 export interface DefinitionMatch {
   token: string
@@ -153,14 +137,11 @@ export function matchDefinition(line: string): DefinitionMatch | null {
  * Any `token: oklch(…)` line whose trailing comment carries a hex — judgeable
  * or not. This is deliberately WIDER than `OKLCH_DEFINITION`.
  *
- * The two must not be the same predicate. `OKLCH_DEFINITION` answers "can the
- * audit decide what colour this line should be?", and it says no to an
- * ambiguous two-hex comment. The sync skip answers a different question: "is
- * this line a definition that owns its own value?" — and an ambiguous
- * definition still owns its value. Using the strict pattern for both means a
- * line the audit deliberately declined to judge stops looking like a definition
- * and gets rewritten by some OTHER token's correction, changing a value nobody
- * ever evaluated.
+ * `OKLCH_DEFINITION` answers "can the audit decide what colour this line should
+ * be?" and says no to a two-hex comment. The sync skip asks "does this line own
+ * its value?", and an ambiguous definition still does. With the strict pattern
+ * for both, a line the audit declined to judge would be rewritten by some OTHER
+ * token's correction, changing a value nobody evaluated.
  */
 export const OKLCH_ANNOTATED_DEFINITION =
   /^\s*[a-z][\w-]*:\s+oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+[^)]*\)\s*#[^\n]*#[0-9a-fA-F]{3,8}\b/
@@ -192,8 +173,8 @@ export function annotatedDefinitions(
  * The file lines of every annotated frontmatter definition (`annotatedDefinitions`)
  * — its key line and every line its value spans — so `syncOklchLiterals` leaves
  * them alone however they are written: quoted, below the key, as a block
- * scalar. The pattern alone only knew the bare `key: oklch(…)  # #hex` line, so
- * a quoted definition was swept as a copy. Empty for a frontmatter YAML cannot
+ * scalar. The pattern alone knows only the bare `key: oklch(…)  # #hex` line and
+ * would sweep a quoted definition as a copy. Empty for a frontmatter YAML cannot
  * read.
  */
 export function definitionLines(markdown: string): Set<number> {
@@ -228,15 +209,11 @@ export interface CorrectionConflict {
 /**
  * Index corrections by their old triple, reporting any that disagree.
  *
- * Distinct tokens sharing one value is normal here, not exotic: krds annotates
- * `primary-80` and `secondary-70` with the same `#052B57`, and codeit's whole
- * light-/dark-purple ramp is paired. When such tokens correct to the SAME value
- * the shared key is harmless. When they correct to different ones — two tokens
- * written with the same wrong OKLCH but annotated with different hexes — a plain
- * `new Map()` keeps whichever came last and silently propagates it to every
- * alias and preview literal that referenced the shared old value. Definition
- * lines are fixed per line so they stay right; only the derived copies rot,
- * which is precisely the failure this tool exists to prevent.
+ * Distinct tokens sharing one value is normal (krds annotates `primary-80` and
+ * `secondary-70` with the same `#052B57`). When they correct to different values,
+ * a plain `new Map()` keeps whichever came last and silently propagates it to every
+ * alias and preview literal of the shared old value. Definition lines are fixed
+ * per line and stay right; only the derived copies rot.
  */
 export function indexCorrections(corrections: Array<Correction>): {
   byOld: OklchCorrections
@@ -264,15 +241,10 @@ export function indexCorrections(corrections: Array<Correction>): {
 /**
  * Rewrite every oklch literal whose triple appears in `corrections`, in ONE pass.
  *
- * The single pass is the whole point. Applying each correction as its own
- * sequential `replace` lets one correction's NEW value be re-matched by a later
- * correction's OLD pattern: `public/preview/11st/light.html` shipped `--gray-06`
- * holding gray-07's colour because gray-06 moved 0.65→0.67 while gray-07 moved
- * 0.67→0.68, so the second pass caught the line the first had just written.
- * Sorting corrections by length does not help — that only guards against a
- * shorter literal matching inside a longer one, which an exact whole-triple
- * lookup rules out anyway. `String.replace` scans the original left-to-right and
- * never re-examines what it has emitted, so chaining cannot occur.
+ * Sequential `replace`s would let one correction's NEW value be re-matched by a
+ * later correction's OLD pattern (gray-06 0.65→0.67 then gray-07 0.67→0.68 leaves
+ * gray-06 holding gray-07's colour); sorting by length does not help. One
+ * `String.replace` scans the original and never re-examines what it emitted.
  */
 export function syncOklchLiterals(
   text: string,
@@ -287,12 +259,10 @@ export function syncOklchLiterals(
   const out = text
     .split(/\r?\n/)
     .map((line, i) => {
-      // A definition line already carries its new value — and that value may
-      // itself be some other token's old one, so it must not be rewritten.
-      // In the frontmatter, the definitions are exactly `ownLines` (from
-      // `definitionLines`, in any spelling YAML reads). After it, the pattern
-      // keeps the bare `key: oklch(…)  # #hex` rows a body `text` fence
-      // restates.
+      // A definition line already carries its new value, which may be another
+      // token's old one, so it must not be rewritten. In the frontmatter those
+      // are `ownLines`; in the body, the pattern keeps the bare
+      // `key: oklch(…)  # #hex` rows a `text` fence restates.
       if (ownLines.has(i + 1)) return line
       if (i + 1 >= bodyFrom && OKLCH_ANNOTATED_DEFINITION.test(line))
         return line

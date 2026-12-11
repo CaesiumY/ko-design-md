@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { auditOklch } from "./oklch-audit"
 
-// `audit:oklch` per document: which `token: oklch(…)  # #hex` rows it judges,
-// which disagree with their hex, and what `--fix` writes back. The rows come
-// from `readFrontmatter` (docs/adr/0011), so the line a finding names and the
-// line `--fix` rewrites are the module's, not a regex's guess.
+// The rows come from `readFrontmatter` (docs/adr/0011), so the line a finding
+// names and the line `--fix` rewrites are the module's, not a regex's guess.
 
 const doc = (rows: Array<string>, eol = "\n"): string =>
   [
@@ -27,9 +25,8 @@ describe("auditOklch — judging", () => {
     expect(findings.map((f) => [f.line, f.token])).toEqual([[5, "brand"]])
   })
 
-  it("separates annotated definitions from judgeable ones", () => {
-    // A comment naming two hexes is counted but not judged: pairing it with
-    // either colour would be a guess.
+  it("counts a two-hex definition as annotated but does not judge it", () => {
+    // Pairing it with either colour would be a guess.
     const md = doc([
       "blue-800: oklch(0.563 0.241 261)   # ≈ #0066FF",
       "pink-600: oklch(0.673 0.279 339)   # ≈ #F553DA (mid는 #FF53C0)",
@@ -139,8 +136,8 @@ describe("auditOklch — judging", () => {
 
 describe("auditOklch — --fix", () => {
   it("rewrites only the mismatched token's line and leaves every other byte alone", () => {
-    // CRLF on purpose: rejoining lines with `\n` used to rewrite every line
-    // ending in the file along with the one value it meant to fix.
+    // CRLF on purpose: rejoining lines with `\n` would rewrite every line ending
+    // in the file along with the one value it means to fix.
     const md = doc(
       [
         "ok: oklch(0.6 0 0)   # 주석에 hex 없음",
@@ -226,7 +223,6 @@ describe("auditOklch — --fix", () => {
 
   it("reports, and leaves as written, a value it cannot find whole on one line", () => {
     // The literal runs across two lines, so no one line holds it to rewrite.
-    // A throw here once stopped the catalogue walk half-way through.
     const md = doc([
       'split: "oklch(0.900',
       '    0.020 90)"   # #3182F6',

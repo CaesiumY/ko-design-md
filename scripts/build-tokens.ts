@@ -6,9 +6,7 @@ import type { ServiceDoc, ServiceTokens } from "../src/lib/content-types"
 
 // Codegen: write machine-readable token sidecars (`services/{slug}.tokens.json`)
 // from each design.md's frontmatter token maps (src/lib/token-extractor.ts).
-// The runtime never runs it: it only reads the JSON, the server routes through
-// src/lib/content-collection.ts and the detail page through that entry's own
-// built file (src/lib/entry-modules-plugin.ts, docs/adr/0018).
+// The runtime never runs it; it only reads the JSON (docs/adr/0018).
 //
 //   pnpm tokens:build           # write only MISSING sidecars (won't clobber existing ones)
 //   pnpm tokens:build toss      # (re)write a single entry by slug
@@ -31,10 +29,7 @@ function collectDocs(): Array<ServiceDoc> {
 
 // --check: regenerate in memory and diff against what is committed, writing
 // nothing. A sidecar is derived from its md, so the two drifting apart means the
-// site serves stale tokens — which is exactly what happened to wanted (51 colors
-// missing after an md edit skipped regeneration) and teamsparta (a group label
-// that no longer existed in the source). Both went unnoticed because nothing in
-// CI compared them.
+// site serves stale tokens.
 function check(docs: Array<ServiceDoc>): never {
   const stale: Array<string> = []
   const missing: Array<string> = []
@@ -105,8 +100,7 @@ function main() {
   const checkOnly = args.includes("--check")
   // ALL positional args, not just the first: `check()` below tells you to run
   // `pnpm tokens:build <slug> <slug> …` when several sidecars drift, and taking
-  // only the first would regenerate one and leave the rest stale without a word
-  // — the very silence this gate exists to break.
+  // only the first would leave the rest stale without a word.
   const slugArgs = args.filter((a) => !a.startsWith("--"))
 
   let docs = collectDocs()

@@ -10,24 +10,18 @@ import type {
 
 // Token extractor — CODEGEN ONLY, never imported by the runtime.
 //
-// It reads one input: the frontmatter token maps (`colors:` / `typography:` /
-// `spacing:` / `rounded:` / `elevation:`). The body is never read (#429) —
-// a token yaml fence in the body is blocked upstream (`token-fence`), and a
-// type scale written only as a body table is blocked by `spec-no-typography`
-// (a table beside a frontmatter `typography:` map is fine — it is prose). A
-// second input would only be a second place to look when an entry reads zero
-// tokens.
-// `scripts/build-tokens.ts` runs this once per entry to write
-// `{slug}.tokens.json`, and the runtime only reads that JSON: the server
-// routes through content-collection.ts, the detail page through that entry's
-// own built file (entry-modules-plugin.ts, docs/adr/0018).
+// It reads one input: the frontmatter token maps (`colors:` / `typography:` / `spacing:` /
+// `rounded:` / `elevation:`), never the body. A token yaml fence in the body is blocked upstream
+// (`token-fence`), and a type scale written only as a body table by `spec-no-typography`; a
+// second input would only be a second place to look when an entry reads zero tokens.
+// `scripts/build-tokens.ts` runs this once per entry to write `{slug}.tokens.json`, and the
+// runtime only reads that JSON (docs/adr/0018).
 //
-// The frontmatter is read by the shared reader (`readFrontmatter`, ADR 0011),
-// never by line patterns here: a row YAML reads is a row the sidecar gets,
-// whatever its indent or key quoting. A value is read as `tokenText` gives it:
-// YAML's string for text (quotes undone, a block scalar folded), trimmed, and
-// the spelling as written for a number, because YAML turns `lineHeight: 1.50` into the
-// number 1.5 while the sidecar carries `"1.50"` as written.
+// The frontmatter is read by the shared reader (`readFrontmatter`, ADR 0011), never by line
+// patterns here: a row YAML reads is a row the sidecar gets, whatever its indent or key quoting.
+// A value is read as `tokenText` gives it: YAML's string for text, trimmed, and the spelling as
+// written for a number, because YAML turns `lineHeight: 1.50` into 1.5 while the sidecar carries
+// `"1.50"` as written.
 
 interface RawLine {
   key: string
@@ -115,14 +109,9 @@ function parseColors(rows: Array<RawLine>): Array<ColorToken> {
   const problems: Array<ColorRefProblem> = []
   const reported = new Set<string>()
   for (const r of rows) {
-    // dark-* primitives ARE extracted so the sidecar holds the full palette and a
-    // token copy can reproduce dark mode. The card VIEW filters them to light at
-    // render time (token-curation.lightTokensOnly) — the light/full split lives
-    // at the component boundary, not in the data.
-    //
-    // A reference row (`"{colors.x}"`) is a role naming a palette key. It is
-    // carried with the colour it resolves to, so the role layer reaches the
-    // sidecar and the Tokens tab instead of living only in the md.
+    // dark-* rows are extracted too, so a token copy can reproduce dark mode; the card view
+    // filters them out (token-curation.lightTokensOnly). A reference row (`"{colors.x}"`) is
+    // carried with the colour it resolves to, so the role layer reaches the sidecar.
     const ref = r.value.match(COLOR_REF)?.[1]
     const raw = ref === undefined ? r.value : resolveRef(valueOf, r.key, ref)
     if (typeof raw !== "string") {
@@ -133,13 +122,11 @@ function parseColors(rows: Array<RawLine>): Array<ColorToken> {
       }
       continue
     }
-    // Anything else this drops — a bare token name, a number, a named colour,
-    // an upper-case function — the draft validator blocks in `colors:`
-    // (`non-oklch-token-value`, #597), so it never ships.
+    // Anything else this drops — a bare token name, a number, a named colour, an upper-case
+    // function — the draft validator blocks in `colors:` (`non-oklch-token-value`).
     if (!COLOR_VALUE.test(raw)) continue
-    // Collapse the author's column-alignment spaces (`0.000 0.000 0   / 0.08`)
-    // so the machine-readable value is canonical. CSS color functions are
-    // whitespace-insensitive, so this never changes the rendered color.
+    // Collapse the author's column-alignment spaces (`0.000 0.000 0   / 0.08`) so the value is
+    // canonical; CSS color functions are whitespace-insensitive.
     const value = raw.replace(/\s+/g, " ")
     // `ref` goes last: JSON.stringify keeps insertion order, and a literal
     // token's bytes in the committed sidecars must not move.
@@ -166,8 +153,8 @@ function dimension(value: string): { value: string; px: number | null } | null {
 function parseScale(rows: Array<RawLine>): Array<SpacingToken> {
   const out: Array<SpacingToken> = []
   for (const r of rows) {
-    // YAML scale array (`spacing-scale: [2, 4, 8, ...]`) — expand each step into
-    // its own token. The array carries no per-step names, so name by px value.
+    // A scale array (`spacing-scale: [2, 4, 8, ...]`) carries no per-step names, so each step is
+    // named by its px value.
     if (r.items) {
       for (const item of r.items) {
         const d = dimension(item.trim())
@@ -181,10 +168,8 @@ function parseScale(rows: Array<RawLine>): Array<SpacingToken> {
       }
       continue
     }
-    // Keep the inline comment: a scale value can be inferred rather than
-    // published (e.g. derived from a `*-radius-NN` naming convention), and the
-    // card must not present that as a measured token. Array rows above carry no
-    // per-step comment, so only the keyed form propagates a note.
+    // Keep the inline comment: a scale value can be inferred rather than published (e.g. from a
+    // `*-radius-NN` naming convention), and the card must not present that as a measured token.
     const d = dimension(r.value)
     if (d) out.push({ name: r.key, value: d.value, px: d.px, note: r.note })
   }
@@ -218,15 +203,11 @@ function parseWeight(v: string): number | undefined {
 
 // ── Elevation ─────────────────────────────────────────────────────────────
 //
-// Shadows come from the frontmatter `elevation:` map. When they lived in body
-// fences, `## Elevation & Depth` also carried motion tokens and non-shadow maps
-// (bezier's usage labels, class101's z-indices); those stayed in the body as
-// `text` fences, but nothing stops an author from writing one into the map.
-//
-// So the filter is on the VALUE's shape, not the key name or the group: a row
-// is a shadow when some comma-separated layer carries at least two lengths and
-// a color. That keeps `0 -4px 8px oklch(...)` and multi-layer stacks while
-// dropping `cubic-bezier(...)`, `120ms`, `1`, and prose.
+// Nothing stops an author from writing a non-shadow row (motion tokens, z-indices) into the
+// `elevation:` map, so the filter is on the VALUE's shape, not the key name or the group: a row
+// is a shadow when some comma-separated layer carries at least two lengths and a color. That
+// keeps `0 -4px 8px oklch(...)` and multi-layer stacks while dropping `cubic-bezier(...)`,
+// `120ms`, `1`, and prose.
 
 const SHADOW_LENGTH = /(?:^|[\s(,])-?(?:\d*\.)?\d+(?:px|rem|em)?(?=[\s,)]|$)/g
 const SHADOW_COLOR =
@@ -251,13 +232,10 @@ function shadowLayers(value: string): Array<string> {
   return out
 }
 
-// Blank out `fn(...)` spans (one level of nesting is enough for
-// `color-mix(in srgb, …)`) so the offsets are counted OUTSIDE the color.
-// Without this a bare color — `scrim: oklch(0 0 0 / .32)` — reads as four
-// lengths plus a color and passes as a shadow, landing an offset-less value in
-// `style={{ boxShadow }}` that the browser silently ignores. Catalog token
-// names like `press-overlay` and `scrim` are exactly the values that would sit
-// in this section without being shadows.
+// Blank out `fn(...)` spans (one level of nesting is enough for `color-mix(in srgb, …)`) so the
+// offsets are counted OUTSIDE the color. Otherwise a bare color — `scrim: oklch(0 0 0 / .32)` —
+// reads as four lengths plus a color and passes as a shadow, landing an offset-less value in
+// `style={{ boxShadow }}` that the browser silently ignores.
 const FUNCTION_CALL = /[a-zA-Z-]+\([^()]*(?:\([^()]*\)[^()]*)*\)/g
 
 export function isShadowValue(value: string): boolean {
@@ -267,14 +245,12 @@ export function isShadowValue(value: string): boolean {
   // invalid CSS to begin with, so it is left to pass as a shadow with the
   // literal intact rather than given a branch that implies it is supported.
   if (v.toLowerCase() === "none") return true
-  // Threshold is two offsets, which every real shadow carries (x + y). A
-  // one-offset shorthand (`inset 2px oklch(…)`) would be missed — no entry
-  // writes that, but if a new one lands with an unexpected `Ne` of 0, this
-  // number is the first thing to check. The other way to land at 0 is a colour
-  // SHADOW_COLOR does not name: CSS keywords (`transparent`, `currentColor`)
-  // and named colours are absent because the catalogue is OKLCH-only, so a
-  // `0 0 0 2px transparent` ring would drop out. Both are omissions, not
-  // misreads — the token is skipped rather than emitted wrong.
+  // Threshold is two offsets, which every real shadow carries (x + y). A one-offset shorthand
+  // (`inset 2px oklch(…)`) would be missed — no entry writes that, but if a new one lands with an
+  // unexpected `Ne` of 0, this number is the first thing to check. The other way to land at 0 is
+  // a colour SHADOW_COLOR does not name: CSS keywords (`transparent`, `currentColor`) and named
+  // colours are absent because the catalogue is OKLCH-only. Both are omissions, not misreads —
+  // the token is skipped rather than emitted wrong.
   return shadowLayers(v).some((layer) => {
     if (!SHADOW_COLOR.test(layer)) return false
     const offsets = layer.replace(FUNCTION_CALL, " ")
@@ -286,8 +262,7 @@ function parseElevation(rows: Array<RawLine>): Array<ElevationToken> {
   const out: Array<ElevationToken> = []
   for (const r of rows) {
     if (!isShadowValue(r.value)) continue
-    // Collapse the author's column-alignment spaces the same way parseColors
-    // does; CSS shadow syntax is whitespace-insensitive.
+    // Collapse column-alignment spaces as parseColors does; shadow syntax ignores whitespace.
     out.push(
       clean({
         name: r.key,
@@ -309,13 +284,11 @@ function clean<T extends Record<string, string | number | undefined>>(
   return obj
 }
 
-/** One frontmatter token map, read as RawLines so the existing parsers derive
- *  everything (the `px` field, `%` handling, alias skipping).
+/** One frontmatter token map, read as RawLines so the parsers derive everything (the `px`
+ *  field, `%` handling, alias skipping).
  *
- *  Group and comment are told apart by the reader: a `## Brand` line restores
- *  the sidecar's `group`, a single `# …` is commentary the fences used to
- *  carry. They would otherwise be indistinguishable — krds has four such
- *  comments and no groups at all. */
+ *  The reader tells group from comment: a `## Brand` line restores the sidecar's `group`, a
+ *  single `# …` is commentary (krds has four such comments and no groups at all). */
 function frontmatterRows(
   keys: Array<FrontmatterKey>,
   mapKey: string
@@ -333,10 +306,8 @@ function frontmatterRows(
       })
       continue
     }
-    // A nested map, a list or an empty row (`key:`) carries no value. The
-    // trailing comment is already apart (`comment`), so a property copied from
-    // the skeleton — which annotates these lines — never lands in the sidecar
-    // as `56px   # 속성명은 …`.
+    // A nested map, a list or an empty row (`key:`) carries no value. The trailing comment is
+    // already apart (`comment`), so a skeleton annotation never lands in a value.
     const value = tokenText(row)
     if (value === undefined) continue
     out.push({ key: row.key, value, note, group: row.group })
@@ -344,9 +315,8 @@ function frontmatterRows(
   return out
 }
 
-/** Each typography style property the sidecar reads, and where its value
- *  lands in the token. `fontFamily` is not one: the sidecar has never carried
- *  it. */
+/** Each typography style property the sidecar reads, and where its value lands in the token.
+ *  `fontFamily` is not one: the sidecar does not carry it. */
 const STYLE_PROPERTY_FIELDS: Record<
   string,
   (token: TypeToken, raw: string) => void
@@ -394,23 +364,18 @@ function frontmatterTypography(keys: Array<FrontmatterKey>): Array<TypeToken> {
     const current: TypeToken = { name: head.key }
     let read = false
     for (const row of properties) {
-      // fontFamily is repeated on every entry because the spec has no
-      // cross-group reference; the sidecar has never carried it, so it is read
-      // and discarded rather than added to the shape the site consumes.
+      // fontFamily is repeated on every entry because the spec has no cross-group reference; it
+      // is discarded rather than added to the shape the site consumes.
       const raw = stylePropertyValue(row)
       if (raw === undefined) continue
       STYLE_PROPERTY_FIELDS[row.key](current, raw)
       read = true
     }
-    // Only a style with a readable property becomes a token. Counting the head
-    // made an unreadable shape — a nested group, a style with only
-    // `fontFamily`, a misspelt property — count as a token, so the skill's
-    // zero-count guard saw a healthy number while `emitTypography` filtered
-    // every one of them out.
+    // Only a style with a readable property becomes a token, so the skill's zero-count guard
+    // sees an unreadable shape (a nested group, only `fontFamily`, a misspelt property) as 0.
     if (!read) continue
-    // `note` goes on last because JSON.stringify serialises in insertion order
-    // and the committed sidecars carry it last: `{name, size, weight, …,
-    // note}`. `tokens:check` compares whole strings.
+    // `note` goes on last because JSON.stringify serialises in insertion order and the
+    // committed sidecars carry it last; `tokens:check` compares whole strings.
     if (head.comment) current.note = head.comment
     out.push(current)
   }
@@ -448,8 +413,8 @@ export function extractTokensFromMarkdown(text: string): ServiceTokens {
   }
   const { keys } = read
 
-  // Elevation is not one of the four spec token maps (#421), so its sidecar key
-  // is omitted rather than left empty when the entry publishes no shadow.
+  // Elevation is not one of the four spec token maps, so its sidecar key is omitted rather than
+  // left empty when the entry publishes no shadow.
   const elevation = parseElevation(frontmatterRows(keys, "elevation"))
   return {
     colors: parseColors(frontmatterRows(keys, "colors")),
