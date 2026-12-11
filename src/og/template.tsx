@@ -163,10 +163,9 @@ export function OgTemplate({
                 height: logoSize,
                 objectFit: "contain",
                 marginRight: 40,
-                // Satori uses Yoga, where flexShrink defaults to 0 — but
-                // pinning it explicitly documents the intent and survives
-                // any future Satori/Yoga default change. Without this, a
-                // very long title could in theory squeeze the mark.
+                // satori lays boxes out as browsers do, where flexShrink
+                // defaults to 1, so without this a very long title would
+                // squeeze the mark.
                 flexShrink: 0,
               }}
             />
