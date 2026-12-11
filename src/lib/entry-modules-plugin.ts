@@ -3,7 +3,7 @@ import { join, posix } from "node:path"
 import { buildSiteDoc, deriveSlug, sortDocsByAdded } from "./content-parser"
 import { readSiteFrontmatter } from "./site-frontmatter"
 import { coerceServiceTokens } from "./service-tokens"
-import type { ServiceSummary } from "./content-types"
+import type { ServiceSummary, SiteFrontmatter } from "./content-types"
 import type { Plugin } from "vite"
 
 // What the pages load of the catalog, made at build time (docs/adr/0018, #330).
@@ -19,8 +19,10 @@ import type { Plugin } from "vite"
 //
 // The same build-time pattern as `virtual:site-frontmatter` (docs/adr/0011).
 
-export const ENTRY_SUMMARIES_MODULE_ID = "virtual:entry-summaries"
-export const ENTRY_QUERY = "?entry"
+const ENTRY_SUMMARIES_MODULE_ID = "virtual:entry-summaries"
+// `entry-catalog.ts` writes this query out in its glob: `import.meta.glob`
+// takes literals only.
+const ENTRY_QUERY = "?entry"
 
 const RESOLVED_SUMMARIES_ID = `\0${ENTRY_SUMMARIES_MODULE_ID}`
 
@@ -38,6 +40,23 @@ function isEntryFile(root: string, file: string): boolean {
   )
 }
 
+interface EntrySource {
+  /** The entry's path as `import.meta.glob` names it: `/services/{file}.md`. */
+  globPath: string
+  raw: string
+  frontmatter: SiteFrontmatter
+}
+
+/** An entry file read once: its text, glob key and frontmatter. */
+function readEntry(path: string): EntrySource {
+  const globPath = `/services/${posix.basename(toPosix(path))}`
+  const raw = readFileSync(path, "utf8")
+  // `virtual:site-frontmatter` reports these entries' warnings and errors;
+  // here a bad value only has to stop the build too.
+  const frontmatter = readSiteFrontmatter(globPath, raw, () => {})
+  return { globPath, raw, frontmatter }
+}
+
 const UNDEFINED_MARK = "\0undefined\0"
 
 /** `value` as a JavaScript literal. Unlike JSON it keeps a key whose value is
@@ -53,7 +72,6 @@ export function moduleLiteral(value: unknown): string {
 
 export function entryModulesPlugin(): Plugin {
   let root = process.cwd()
-  const quiet = () => {}
 
   function entryFiles(): Array<string> {
     const dir = servicesDir(root)
@@ -76,15 +94,8 @@ export function entryModulesPlugin(): Plugin {
         const docs = entryFiles().map((file) => {
           const path = join(servicesDir(root), file)
           this.addWatchFile(path)
-          const globPath = `/services/${file}`
-          const raw = readFileSync(path, "utf8")
-          // `virtual:site-frontmatter` reports these entries' warnings and
-          // errors; here a bad value only has to stop the build too.
-          return buildSiteDoc(
-            globPath,
-            raw,
-            readSiteFrontmatter(globPath, raw, quiet)
-          )
+          const { globPath, raw, frontmatter } = readEntry(path)
+          return buildSiteDoc(globPath, raw, frontmatter)
         })
         const sorted = sortDocsByAdded(docs)
         const summaries: Array<ServiceSummary> = sorted.map((doc) => ({
@@ -105,14 +116,10 @@ export function entryModulesPlugin(): Plugin {
       if (!id.endsWith(`.md${ENTRY_QUERY}`)) return null
       const path = id.slice(0, -ENTRY_QUERY.length)
       if (!isEntryFile(root, path)) return null
-      const raw = readFileSync(path, "utf8")
-      const globPath = `/services/${posix.basename(toPosix(path))}`
+      const { globPath, raw, frontmatter } = readEntry(path)
       // The sidecar is found by the entry's slug, as `content-collection`
       // matches them.
-      const slug = deriveSlug(
-        globPath,
-        readSiteFrontmatter(globPath, raw, quiet).slug
-      )
+      const slug = deriveSlug(globPath, frontmatter.slug)
       const sidecar = join(servicesDir(root), `${slug}.tokens.json`)
       let tokens
       if (existsSync(sidecar)) {

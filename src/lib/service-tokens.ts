@@ -4,7 +4,8 @@ import type { ServiceTokens } from "./content-types"
 // site renders. The server reads every sidecar through `content-collection`;
 // the build checks each one again as it writes that entry's own file for the
 // detail page (`entry-modules-plugin.ts`, docs/adr/0018). Both go through
-// this, so a malformed sidecar fails the same way on either path.
+// this, so a malformed sidecar fails the same way on either path. The messages
+// keep the `[content-collection]` prefix they had when this lived there.
 
 export function coerceServiceTokens(
   // eslint-disable-next-line no-restricted-syntax -- This function narrows a token sidecar's parsed JSON.
@@ -13,7 +14,7 @@ export function coerceServiceTokens(
 ): ServiceTokens {
   if (typeof data !== "object" || data === null) {
     throw new Error(
-      `[service-tokens] token sidecar ${filePath} must be a JSON object`
+      `[content-collection] token sidecar ${filePath} must be a JSON object`
     )
   }
   // eslint-disable-next-line no-restricted-syntax -- Narrowed JSON object fields remain untyped.
@@ -27,7 +28,7 @@ export function coerceServiceTokens(
   ] as const) {
     if (d[key] !== undefined && !Array.isArray(d[key])) {
       throw new Error(
-        `[service-tokens] ${filePath}: tokens.${key} must be an array`
+        `[content-collection] ${filePath}: tokens.${key} must be an array`
       )
     }
   }
@@ -53,7 +54,7 @@ export function coerceServiceTokens(
         typeof (row as { value?: unknown }).value !== "string"
       ) {
         throw new Error(
-          `[service-tokens] ${filePath}: every ${field} entry needs a string name and value`
+          `[content-collection] ${filePath}: every ${field} entry needs a string name and value`
         )
       }
     }

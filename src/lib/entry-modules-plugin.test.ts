@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { entryModulesPlugin } from "./entry-modules-plugin"
+import { entryModulesPlugin, moduleLiteral } from "./entry-modules-plugin"
 import type { Plugin } from "vite"
 
 // The plugin is driven through the hooks Vite calls, against a throwaway
@@ -82,5 +82,28 @@ describe("entry modules plugin", () => {
     expect(hotUpdate(`${posixRoot}/src/lib/foo.md`)).toBeUndefined()
     expect(invalidated).toEqual([])
     expect(hotUpdate(`${posixRoot}/services/toss.md`)).toEqual([virtual])
+  })
+})
+
+describe("moduleLiteral", () => {
+  // A loader's return value is serialized into the page key by key, so the
+  // browser's copy of an entry must keep the server's unset keys, in order.
+  it("keeps keys whose value is undefined, where JSON would drop them", () => {
+    const literal = moduleLiteral({
+      name: "토스",
+      design_system_name: undefined,
+      nested: [{ a: undefined, b: 'quote " and \\ backslash' }],
+    })
+    expect(literal).toBe(
+      '{"name":"토스","design_system_name":undefined,"nested":[{"a":undefined,"b":"quote \\" and \\\\ backslash"}]}'
+    )
+    // eslint-disable-next-line no-restricted-syntax -- Evaluates the literal as the module would.
+    const value = new Function(`return ${literal}`)() as Record<string, unknown>
+    expect(Object.keys(value)).toEqual(["name", "design_system_name", "nested"])
+    expect(value).toStrictEqual({
+      name: "토스",
+      design_system_name: undefined,
+      nested: [{ a: undefined, b: 'quote " and \\ backslash' }],
+    })
   })
 })
