@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { productionCacheRouteRules } from "./cache-headers"
 
-// Literals come from the spec (#895), not recomputed from the module.
+// Literals are written out, not recomputed from the module, so a change to the
+// module has to change this test too.
 describe("productionCacheRouteRules", () => {
   it("lets browsers keep logos for 7 days, then serve stale for 30 days", () => {
     expect(productionCacheRouteRules["/logos/**"]).toEqual({

@@ -28,7 +28,8 @@ export interface ServiceFrontmatter {
   /**
    * Date the entry first landed in the catalog (ISO YYYY-MM-DD); the catalog's
    * ordering key (`sortDocsByAdded`). Required: the site leaves it "" when
-   * absent, which `missing-created-at` in draft-validator blocks in CI.
+   * absent, which `missing-created-at` in draft-validator blocks in CI; written
+   * with no value, it fails the site's build (`site-frontmatter.ts`).
    */
   created_at: string
   lang: Lang

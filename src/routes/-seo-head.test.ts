@@ -138,7 +138,7 @@ describe("home filter queries and indexing", () => {
   it.each([
     ["the unfiltered list", {}],
     // `validateSearch` drops both of these, so the page IS the full list and
-    // the head must not noindex it. The router answers these URLs with
+    // the head must not noindex it. In dev, the router answers these URLs with
     // `307 → /`; this pins the head for the case that reaches it.
     ["a cat that names no category", { cat: "없는카테고리" }],
     ["an empty q", { q: "" }],

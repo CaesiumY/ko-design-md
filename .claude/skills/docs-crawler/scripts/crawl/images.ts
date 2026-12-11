@@ -236,8 +236,8 @@ export async function downloadAllImages(
   let cursor = 0
   let done = 0
   async function worker(): Promise<void> {
-    // The index is claimed before the bound check, with no `await` between,
-    // so two workers never take the same one.
+    // Claim the index before the bound check, so an `await` added between them
+    // can't let two workers take the same one.
     while (true) {
       const idx = cursor++
       if (idx >= plan.length) break

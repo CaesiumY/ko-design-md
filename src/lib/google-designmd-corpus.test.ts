@@ -5,24 +5,20 @@ import { lint } from "@google/design.md/linter"
 import { KNOWN_SPEC_LIMITATIONS } from "./spec-limitations"
 
 // Corpus gate: every committed catalog entry, linted AS COMMITTED by the
-// OFFICIAL spec linter. The file is what `/services/{slug}/DESIGN.md` serves —
-// no adapter reshapes it (#421) — so a regression here is a regression in what
+// OFFICIAL spec linter. The file is what `/services/{slug}/DESIGN.md` serves,
+// with no adapter reshaping it, so a regression here is a regression in what
 // standard tooling reads, whether it fetches the route or the raw file.
 
 const SERVICES_DIR = path.resolve(process.cwd(), "services")
 
-// Empty now, and that is the point: every entry publishes a type scale.
-// `samsung-one-ui` was the lone exception until its ladder was found — the 2019
-// guidelines publish nine component sizes on p.65, but the table body is vector
-// outline rather than a text layer (that page embeds no Roboto), so every text
-// extraction of the PDF came back blank and the entry was onboarded asserting
-// the ladder did not exist. Rendering the page reads it.
+// Empty, and that is the point: every entry publishes a type scale. A ladder
+// drawn as vector outline (a PDF page with no embedded font) reads as blank to
+// text extraction; render the page before concluding a publisher has none.
 //
 // There is no exemption for a missing type scale. `validate:draft` — and
-// `validate:catalog`, which runs it over services/ — blocks one outright (#428),
-// so a row here can never go green: the map is dormant, kept only so the
-// history above stays attached to the check. A publisher that genuinely ships
-// no type scale is a reason to reopen #428, not a row to add.
+// `validate:catalog`, which runs it over services/ — blocks one outright, so a
+// row here can never go green and the map stays dormant. A publisher that
+// genuinely ships no type scale is a reason to change that check, not a row.
 const NO_TYPE_SCALE: Record<string, string> = {}
 
 /**
@@ -31,9 +27,8 @@ const NO_TYPE_SCALE: Record<string, string> = {}
  * component map that failed to resolve reads as 0 and a new one appearing on an
  * entry nobody meant to touch should be a deliberate edit too.
  *
- * teamsparta was the first (#384): its ten components that fit the spec's eight
- * properties without dropping a row. The body spec fences stay as `text`. New
- * entries carry the map under #389's rules, so each owes a row here.
+ * The body spec fences stay as `text`. Every entry that carries the map owes a
+ * row here.
  */
 const COMPONENT_COUNTS: Record<string, number> = {
   banksalad: 16,
@@ -41,8 +36,8 @@ const COMPONENT_COUNTS: Record<string, number> = {
   kbstar: 35,
   laftel: 11,
   ridi: 11,
-  // 10 → 43 (#659): the `@teamsparta/stack-tokens` component tokens, one row
-  // per state, beside the bundle components re-pointed at published values.
+  // The `@teamsparta/stack-tokens` component tokens, one row per state, beside
+  // the bundle components.
   teamsparta: 43,
 }
 
@@ -105,11 +100,9 @@ describe("catalog md, linted as the standard DESIGN.md", () => {
   )
 
   it("reads no body fence as schema", () => {
-    // The linter reads every body yaml fence as top-level schema keys. Before
-    // #421 that surfaced as exactly these two rules — remember `motion`, toss
-    // `ease`, wanted `job-card` — and was the only thing the removed adapter
-    // still hid. `body-yaml-fence` blocks the shape upstream; this pins what
-    // the linter itself sees.
+    // The linter reads every body yaml fence as top-level schema keys, which
+    // shows up as exactly these two rules. `body-yaml-fence` blocks the shape
+    // upstream; this pins what the linter itself sees.
     for (const { slug } of docs) {
       const rules = rulesOf(slug)
       expect(rules, slug).not.toContain("unknown-key")

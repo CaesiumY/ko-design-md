@@ -155,7 +155,8 @@ export function buildRssXml({ siteUrl, services }: FeedInput): string {
 export function buildLlmsTxt({ siteUrl, services }: FeedInput): string {
   const origin = normalizeSiteUrl(siteUrl)
   // A `]` in a brand name would close the link text early, and a trailing `\`
-  // would escape the closing `]`, so both are escaped.
+  // would escape the closing `]`, so both are escaped (the format the
+  // use-design-md skill's `references/endpoints.md` documents).
   const escapeBrackets = (text: string): string =>
     text.replace(/[[\]\\]/g, "\\$&")
   // Every field written into an entry stays on its one line.

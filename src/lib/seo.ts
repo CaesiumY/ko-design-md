@@ -101,9 +101,10 @@ function organizationNode(): JsonLdObject {
 /**
  * The catalog list as structured data, in the order the home page renders it.
  *
- * The schema must match what a reader sees. No `itemListOrder`: it only offers
- * ascending/descending against an unnamed property, and "recently added" is not
- * one this list declares. Emitted only for the unfiltered list (see call site).
+ * Order is the home list's (`getEntrySummaries()`, recently added first), so
+ * the schema matches what a reader sees. No `itemListOrder`: it only offers ascending/descending
+ * against an unnamed property, and "recently added" is not one this list
+ * declares. Emitted only for the unfiltered list (see call site).
  */
 function catalogItemList(
   services: ReadonlyArray<ServiceSummary>
