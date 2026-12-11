@@ -27,14 +27,16 @@ describe("issue template labels", () => {
   )
 
   it("finds issue templates to check", () => {
-    // Otherwise an empty corpus would pass this block on zero assertions.
+    // Guards against the corpus silently going empty (e.g. the directory
+    // moving) and this whole describe block passing on zero assertions.
     expect(templateFiles.length).toBeGreaterThan(0)
   })
 
   for (const file of templateFiles) {
     const raw = readFileSync(join(TEMPLATE_DIR, file), "utf8")
-    // config.yml (the template chooser) has no `labels:` line and is the only
-    // file meant to skip the assertion below.
+    // A bare presence check, independent of format — config.yml (the
+    // template chooser) genuinely has no `labels:` line and is the only file
+    // meant to skip the assertion below.
     if (!/^labels:/m.test(raw)) continue
 
     // Issue forms declare labels as a top-level `labels: [...]` line — a

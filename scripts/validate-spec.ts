@@ -83,7 +83,7 @@ function main() {
     if (unknown.length > 0) {
       // `process.exitCode` + `return` for the same reason as the final exit
       // below: stderr is an async pipe under CI and captured runs, so exiting
-      // immediately can discard the line naming the wrong slug.
+      // immediately can discard the line naming which slug was wrong.
       console.error(
         `[spec] No catalog entry with slug ${unknown.map((s) => `"${s}"`).join(", ")}`
       )
@@ -106,14 +106,17 @@ function main() {
   }
 
   // Exit 1 whenever the linter raised an error. Some of those errors are
-  // recorded as deliberate (KNOWN_SPEC_LIMITATIONS) and some are not; this
-  // script does not tell them apart, since re-deriving that list here would be
-  // a second copy to drift. So the message points at the judge: "some of these
-  // are expected" would mislead when a slug just acquired a NEW error.
+  // recorded as deliberate (`%` radius, multi-stop gradients) and some are not —
+  // this script cannot tell which, and deliberately does not try. Re-deriving
+  // KNOWN_SPEC_LIMITATIONS here would be a second copy of the list to drift.
   //
-  // `process.exitCode` rather than `process.exit()`: stdout is an async pipe
-  // under CI and captured runs, so exiting immediately can discard the line
-  // just queued.
+  // So the message points at the judge rather than claiming a verdict. Saying
+  // "some of these are expected" would be actively misleading in the case this
+  // command exists to diagnose: a slug that just acquired a NEW error.
+  //
+  // `process.exitCode` rather than `process.exit()`: stdout is a pipe under CI
+  // and captured runs, where writes are async — exiting immediately can discard
+  // the line just queued, losing the explanation exactly when it is being read.
   if (totalErrors > 0) {
     console.log(
       "[spec] exit 1 because errors were reported. Whether these are the ones " +
