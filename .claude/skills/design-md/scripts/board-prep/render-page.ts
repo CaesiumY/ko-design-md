@@ -73,12 +73,19 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
   }
   // Whether an ancestor makes the containing block of absolute and fixed
   // elements inside it although it is not positioned.
-  const holdsPositioned = (style: CSSStyleDeclaration): boolean =>
-    style.transform !== "none" ||
-    style.filter !== "none" ||
-    style.perspective !== "none" ||
-    /paint|layout|strict|content/.test(style.contain) ||
-    /transform|filter|perspective/.test(style.willChange)
+  const holdsPositioned = (style: CSSStyleDeclaration): boolean => {
+    const value = (name: string) => style.getPropertyValue(name)
+    return (
+      ["transform", "translate", "rotate", "scale", "filter"]
+        .concat(["backdrop-filter", "perspective"])
+        .some((name) => !["", "none"].includes(value(name))) ||
+      value("transform-style") === "preserve-3d" ||
+      /paint|layout|strict|content/.test(value("contain")) ||
+      value("content-visibility") === "auto" ||
+      !["", "normal"].includes(value("container-type")) ||
+      /transform|filter|perspective/.test(value("will-change"))
+    )
+  }
   // An element's containing block, the box whose overflow can cut it: for a
   // fixed element the nearest ancestor that holds positioned ones, for an
   // absolute one the nearest positioned ancestor or one of those, the parent
@@ -98,15 +105,18 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
       }
     return node
   }
+  // Paint containment cuts what spills out of the box, as overflow does.
   const cutBy = (clip: Rect, node: Element): Rect => {
     const style = getComputedStyle(node)
-    return style.overflowX !== "visible" || style.overflowY !== "visible"
-      ? meet(clip, rectOf(node.getBoundingClientRect()))
-      : clip
+    const cuts =
+      style.overflowX !== "visible" ||
+      style.overflowY !== "visible" ||
+      /paint|strict|content/.test(style.getPropertyValue("contain")) ||
+      style.getPropertyValue("content-visibility") === "auto"
+    return cuts ? meet(clip, rectOf(node.getBoundingClientRect())) : clip
   }
   // What may show of an element: the root, cut by each block up the
-  // containing-block chain (and, for text, the element itself) whose
-  // overflow is not visible.
+  // containing-block chain (and, for text, the element itself) that cuts.
   const clipOf = (el: Element, withSelf: boolean): Rect => {
     if (el === root) return rootRect
     let clip = withSelf ? cutBy(rootRect, el) : rootRect

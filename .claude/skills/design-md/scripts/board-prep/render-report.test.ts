@@ -114,10 +114,9 @@ describe("judgeRender", () => {
     expect(report.wider).toBe(0)
   })
 
-  // Cut text is the element's own words; what sits in the element is not cut
-  // with it, so it hides nothing nested. The root's own text is the case
-  // that would otherwise hide every other cut on the board.
-  it("keeps cuts inside an element whose own text is cut", () => {
+  // The root is the frame every cut is measured against, so its own words
+  // running out of it hide nothing nested. (These boards name the root "div".)
+  it("keeps the other cuts when the root's own text is cut", () => {
     const board = cleanBoard()
     board.texts.push({
       path: "div",
@@ -128,6 +127,19 @@ describe("judgeRender", () => {
     board.texts[1].rects[0].w = 410
     expect(judgeRender(board).clipped.map((c) => c.path)).toEqual([
       "div",
+      "div>section>p",
+    ])
+  })
+
+  // Any other element's cut text stands for what is cut inside it too.
+  it("counts one cut for an element whose text and contents are cut", () => {
+    const board = cleanBoard()
+    board.texts[1].rects[0].w = 410
+    board.texts.push({
+      ...run("div>section>p>b", 380, 60, 60),
+      clip: board.texts[1].clip,
+    })
+    expect(judgeRender(board).clipped.map((c) => c.path)).toEqual([
       "div>section>p",
     ])
   })

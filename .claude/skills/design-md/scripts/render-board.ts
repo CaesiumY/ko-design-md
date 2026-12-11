@@ -26,6 +26,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -83,6 +84,8 @@ async function main(): Promise<number> {
     for (const name of names) {
       const html = readFileSync(paths.board(name), "utf8")
       mkdirSync(paths.out(name), { recursive: true })
+      // A picture from an earlier render would pass for this one's.
+      rmSync(paths.png(name), { force: true })
       let report: RenderReport
       try {
         const declared = previewSize(html)

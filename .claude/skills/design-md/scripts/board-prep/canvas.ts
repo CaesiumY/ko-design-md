@@ -66,14 +66,16 @@ export interface CanvasPlan {
   /** The first row is `Main` alone. */
   rows: Array<PlannedRow>
 }
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
 /**
  * A plan read from JSON, or an error naming what is missing. Only the
  * shape is checked here; `placeCanvas` holds it to the placement rules.
  */
 export function readPlan(json: unknown): CanvasPlan {
-  const plan = json as Partial<CanvasPlan> | null
-  if (typeof plan !== "object" || plan === null || Array.isArray(plan))
-    throw new Error("the plan is not a JSON object")
+  if (!isRecord(json)) throw new Error("the plan is not a JSON object")
+  const plan = json as Partial<CanvasPlan>
   if (typeof plan.title !== "string") throw new Error("the plan has no title")
   if (typeof plan.intro !== "string") throw new Error("the plan has no intro")
   if (!Array.isArray(plan.rows)) throw new Error("the plan has no rows")
@@ -105,8 +107,6 @@ export function readPlan(json: unknown): CanvasPlan {
  * be kept, or an error when it has no boards and notes to keep them from.
  */
 export function readIndex(json: unknown): CanvasIndex {
-  const isRecord = (value: unknown) =>
-    typeof value === "object" && value !== null && !Array.isArray(value)
   const index = json as Partial<CanvasIndex> | null
   if (!isRecord(index) || !isRecord(index?.boards) || !isRecord(index?.notes))
     throw new Error("the index has no boards and notes to keep")
