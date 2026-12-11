@@ -1,5 +1,6 @@
 // Production Cache-Control for the two catalog-mutable path families, fed to
-// nitro `routeRules` (which emits them into the Vercel build output). Logo and
+// nitro `routeRules` (which emits them into the host's build output: the Vercel
+// config, or `_headers` under the cloudflare_module preset). Logo and
 // preview URLs cannot carry a version (ADR 0006 keeps `/logos/{slug}.{ext}`
 // stable), so freshness is bounded by time instead:
 //   - logos: rarely change; a changed logo reaches a returning visitor within 7 days,

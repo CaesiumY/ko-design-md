@@ -149,7 +149,10 @@ function previewSlugsPlugin(): Plugin {
 // to both `configureServer` (vite dev) and `configurePreviewServer`
 // (vite preview) so behavior is consistent across local modes. Production
 // headers are set by nitro `routeRules` (productionCacheRouteRules in
-// src/lib/cache-headers.ts), which land in the Vercel build output.
+// src/lib/cache-headers.ts), which nitro writes into the host's build output:
+// the Vercel config, or `.output/public/_headers` under the cloudflare_module
+// preset. The Cloudflare side was checked under local workerd
+// (`wrangler dev`), not yet on a Cloudflare deploy.
 function previewCacheHeadersPlugin(): Plugin {
   const isCatalogMutablePath = (url: string | undefined): boolean => {
     if (!url) return false
