@@ -1,7 +1,14 @@
-import { previewSlugs } from "virtual:preview-slugs"
 import { siteFrontmatter } from "virtual:site-frontmatter"
 import { buildSiteDoc, sortDocsByAdded } from "./content-parser"
-import type { ServiceDoc, ServiceSummary, ServiceTokens } from "./content-types"
+import { coerceServiceTokens } from "./service-tokens"
+import type { ServiceDoc, ServiceTokens } from "./content-types"
+
+// Every entry, read whole: server routes only (`llms.txt`, `rss.xml`,
+// `sitemap.xml`, an entry's `DESIGN.md` and `llms.txt`, the agent responses in
+// `src/start.ts`). A page must not import this module — its loader runs in the
+// browser too, and this would put every entry's text in the code each page
+// loads up front (#330, docs/adr/0018). Pages read `entry-catalog` instead,
+// and `pnpm test:http` fails the build that slips this back in.
 
 const RAW_MODULES: Record<string, string> = import.meta.glob("/services/*.md", {
   query: "?raw",
@@ -19,68 +26,6 @@ const TOKEN_MODULES: Record<string, unknown> = import.meta.glob(
   "/services/*.tokens.json",
   { import: "default", eager: true }
 )
-
-// eslint-disable-next-line no-restricted-syntax -- This function narrows a Vite JSON module value.
-function coerceServiceTokens(data: unknown, filePath: string): ServiceTokens {
-  if (typeof data !== "object" || data === null) {
-    throw new Error(
-      `[content-collection] token sidecar ${filePath} must be a JSON object`
-    )
-  }
-  // eslint-disable-next-line no-restricted-syntax -- Narrowed JSON object fields remain untyped.
-  const d = data as Record<string, unknown>
-  for (const key of [
-    "colors",
-    "typography",
-    "spacing",
-    "radius",
-    "elevation",
-  ] as const) {
-    if (d[key] !== undefined && !Array.isArray(d[key])) {
-      throw new Error(
-        `[content-collection] ${filePath}: tokens.${key} must be an array`
-      )
-    }
-  }
-  // Field-level guard for colors only. `value` is rendered straight into a CSS
-  // `background`, so a malformed entry would silently paint an empty swatch (or
-  // inject an arbitrary CSS value) — a silent visual failure worth a loud throw.
-  // Typography / spacing / radius fields are deliberately NOT guarded here: they
-  // are all optional and land in `style={{ fontSize, lineHeight, … }}`, where an
-  // invalid value is simply ignored by CSS (graceful degradation, not a silent
-  // gap), so the asymmetry is intentional.
-  // Elevation joins colors under the same rule for the same reason: its `value`
-  // is rendered straight into `style={{ boxShadow }}`, so a malformed entry
-  // paints nothing (or injects arbitrary CSS) instead of degrading gracefully.
-  for (const field of ["colors", "elevation"] as const) {
-    // eslint-disable-next-line no-restricted-syntax -- JSON array entries require field-level validation.
-    for (const row of (d[field] as Array<unknown> | undefined) ?? []) {
-      if (
-        typeof row !== "object" ||
-        row === null ||
-        // eslint-disable-next-line no-restricted-syntax -- Validates an untyped JSON name field.
-        typeof (row as { name?: unknown }).name !== "string" ||
-        // eslint-disable-next-line no-restricted-syntax -- Validates an untyped JSON value field.
-        typeof (row as { value?: unknown }).value !== "string"
-      ) {
-        throw new Error(
-          `[content-collection] ${filePath}: every ${field} entry needs a string name and value`
-        )
-      }
-    }
-  }
-  return {
-    colors: (d.colors as ServiceTokens["colors"] | undefined) ?? [],
-    typography: (d.typography as ServiceTokens["typography"] | undefined) ?? [],
-    spacing: (d.spacing as ServiceTokens["spacing"] | undefined) ?? [],
-    radius: (d.radius as ServiceTokens["radius"] | undefined) ?? [],
-    // Optional by design: entries whose Elevation section publishes no shadow
-    // value omit the key, so preserve `undefined` rather than inventing [].
-    ...(d.elevation === undefined
-      ? {}
-      : { elevation: d.elevation as ServiceTokens["elevation"] }),
-  }
-}
 
 const TOKENS_BY_SLUG = new Map<string, ServiceTokens>(
   Object.entries(TOKEN_MODULES).map(([filePath, data]) => [
@@ -109,38 +54,12 @@ const DOCS: Array<ServiceDoc> = sortDocsByAdded(
 
 const BY_SLUG = new Map(DOCS.map((d) => [d.frontmatter.slug, d]))
 
-// A service has a preview when public preview assets include a usable layout
-// for {slug} — `resolvePreviewLayout` decides which file that is. The Vite
-// plugin exposes only the slug list, avoiding JavaScript imports from the
-// public directory.
-const SLUGS_WITH_PREVIEW = new Set(previewSlugs)
-
-// The list view's projection, computed once at module load rather than per
-// request. `getAllServices()` returns whole docs, and a route `loader` that
-// returns those serializes `raw` + `body` for all of them into the SSR
-// hydration stream — see `ServiceSummary` for the measurement. Anything that
-// renders the catalog as a LIST wants this; anything that renders one entry's
-// content wants `getServiceBySlug`.
-const SUMMARIES: Array<ServiceSummary> = DOCS.map((doc) => ({
-  frontmatter: doc.frontmatter,
-  tagline: doc.tagline,
-  estimatedTokens: doc.estimatedTokens,
-}))
-
 export function getAllServices(): Array<ServiceDoc> {
   return DOCS
 }
 
-export function getServiceSummaries(): Array<ServiceSummary> {
-  return SUMMARIES
-}
-
 export function getServiceBySlug(slug: string): ServiceDoc | undefined {
   return BY_SLUG.get(slug)
-}
-
-export function hasPreview(slug: string): boolean {
-  return SLUGS_WITH_PREVIEW.has(slug)
 }
 
 // Re-export so existing imports (tests, route head() callbacks) keep working

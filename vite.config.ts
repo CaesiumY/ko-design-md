@@ -8,6 +8,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
+import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
 import { requireSiteUrlPlugin } from "./src/lib/require-site-url-plugin"
 import { siteFrontmatterPlugin } from "./src/lib/site-frontmatter-plugin"
@@ -218,6 +219,7 @@ const config = defineConfig({
     requireSiteUrlPlugin(),
     previewSlugsPlugin(),
     siteFrontmatterPlugin(),
+    entryModulesPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),
     nitro({ rollupConfig: nitroRollupOptions }),

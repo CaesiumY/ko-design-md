@@ -18,7 +18,7 @@ import { TokenCardSection } from "./-components/token-card-section"
 import { UsageGuide } from "./-components/usage-guide"
 import type { PreviewTheme } from "./-components/preview-theme-toggle"
 import type { ServiceDoc } from "@/lib/content-types"
-import { getServiceBySlug, hasPreview } from "@/lib/content-collection"
+import { hasPreview, loadEntry } from "@/lib/entry-catalog"
 import { highlightRawMarkdown } from "@/lib/shiki"
 import { buildServiceSeo } from "@/lib/seo"
 import { absoluteUrl } from "@/lib/site-config"
@@ -46,8 +46,10 @@ export const Route = createFileRoute("/services/$slug")({
     // noindexed. The UI maps unrecognized values to the default preview tab below.
     tab: typeof search.tab === "string" ? search.tab : undefined,
   }),
+  // One entry's file, not the catalog: `loadEntry` fetches it when the page
+  // opens, or on hover through the router's intent preload (docs/adr/0018).
   loader: async ({ params }) => {
-    const doc = getServiceBySlug(params.slug)
+    const doc = await loadEntry(params.slug)
     if (!doc) throw notFound()
     const shikiHtml = await highlightRawMarkdown(doc.raw)
     return { doc, shikiHtml, previewAvailable: hasPreview(params.slug) }

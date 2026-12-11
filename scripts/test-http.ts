@@ -2,6 +2,7 @@ import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
 import { fileURLToPath } from "node:url"
+import { assertNoEntryDataInEntryCode } from "./check-entry-code"
 import type { ChildProcess } from "node:child_process"
 
 const HOST = "127.0.0.1"
@@ -366,6 +367,8 @@ async function runChecks(): Promise<void> {
     if (headResult.body !== "")
       fail(headResult, "HEAD returned a response body")
   }
+
+  await assertNoEntryDataInEntryCode(BASE_URL)
 }
 
 async function stopServer(child: ChildProcess): Promise<void> {
