@@ -131,7 +131,8 @@ describe("judgeRender", () => {
     ])
   })
 
-  // Any other element's cut text stands for what is cut inside it too.
+  // Any other element's cut is reported once, for the outermost element; what
+  // is cut inside it, by the same block or another, is found by opening it.
   it("counts one cut for an element whose text and contents are cut", () => {
     const board = cleanBoard()
     board.texts[1].rects[0].w = 410

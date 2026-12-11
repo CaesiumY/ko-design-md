@@ -107,10 +107,9 @@ export function readPlan(json: unknown): CanvasPlan {
  * be kept, or an error when it has no boards and notes to keep them from.
  */
 export function readIndex(json: unknown): CanvasIndex {
-  const index = json as Partial<CanvasIndex> | null
-  if (!isRecord(index) || !isRecord(index?.boards) || !isRecord(index?.notes))
+  if (!isRecord(json) || !isRecord(json.boards) || !isRecord(json.notes))
     throw new Error("the index has no boards and notes to keep")
-  return index as CanvasIndex
+  return json as CanvasIndex
 }
 
 /** Each artboard file's `$preview` size. A planned board without one is skipped. */

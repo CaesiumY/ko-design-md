@@ -71,19 +71,28 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
     paths.set(el, path)
     return path
   }
+  // Paint containment, which cuts what spills out of the box as overflow
+  // does; the same test as the contrast audit's collector.
+  const containsPaint = (style: CSSStyleDeclaration): boolean =>
+    !["", "visible"].includes(style.getPropertyValue("content-visibility")) ||
+    /\b(paint|strict|content)\b/.test(style.getPropertyValue("contain"))
+  const TRANSFORMS = ["transform", "translate", "rotate", "scale"]
+  const FILTERS = ["filter", "backdrop-filter", "perspective"]
   // Whether an ancestor makes the containing block of absolute and fixed
   // elements inside it although it is not positioned.
   const holdsPositioned = (style: CSSStyleDeclaration): boolean => {
     const value = (name: string) => style.getPropertyValue(name)
     return (
-      ["transform", "translate", "rotate", "scale", "filter"]
-        .concat(["backdrop-filter", "perspective"])
-        .some((name) => !["", "none"].includes(value(name))) ||
+      [...TRANSFORMS, ...FILTERS].some(
+        (name) => !["", "none"].includes(value(name))
+      ) ||
       value("transform-style") === "preserve-3d" ||
-      /paint|layout|strict|content/.test(value("contain")) ||
-      value("content-visibility") === "auto" ||
-      !["", "normal"].includes(value("container-type")) ||
-      /transform|filter|perspective/.test(value("will-change"))
+      containsPaint(style) ||
+      /\blayout\b/.test(value("contain")) ||
+      /^(size|inline-size)$/.test(value("container-type")) ||
+      /transform|translate|rotate|scale|filter|perspective|contain/.test(
+        value("will-change")
+      )
     )
   }
   // An element's containing block, the box whose overflow can cut it: for a
@@ -105,14 +114,12 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
       }
     return node
   }
-  // Paint containment cuts what spills out of the box, as overflow does.
   const cutBy = (clip: Rect, node: Element): Rect => {
     const style = getComputedStyle(node)
     const cuts =
       style.overflowX !== "visible" ||
       style.overflowY !== "visible" ||
-      /paint|strict|content/.test(style.getPropertyValue("contain")) ||
-      style.getPropertyValue("content-visibility") === "auto"
+      containsPaint(style)
     return cuts ? meet(clip, rectOf(node.getBoundingClientRect())) : clip
   }
   // What may show of an element: the root, cut by each block up the

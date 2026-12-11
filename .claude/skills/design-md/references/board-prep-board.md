@@ -65,7 +65,7 @@ Main: taller=0 wider=0 clipped=0 overlaps=0 brokenImg=0 holes=0 err=0
 
 - `taller` — 내용이 루트보다 아래로 몇 px 넘쳤는가.
 - `wider` — 내용이 루트보다 옆으로 몇 px 넘쳤는가.
-- `clipped` — 잘린 요소 수. 루트 밖으로 나갔거나, 자리를 잡아 주는 상자(보통은 부모, `position: absolute` 는 가장 가까운 위치 지정 조상, `position: fixed` 는 루트) 가운데 넘침을 숨기는 것(`overflow` 가 `visible` 이 아니거나 `contain: paint` 인 것)에 1px 넘게 가린 요소와 글자다. 잘린 요소나 글자가 잘린 요소 안의 요소는 따로 세지 않는다. 루트에 바로 든 글이 잘린 것만은 예외로, 그 안의 잘림을 따로 센다.
+- `clipped` — 잘린 요소 수. 루트 밖으로 나갔거나, 자리를 잡아 주는 상자(보통은 부모, `position: absolute` 는 가장 가까운 위치 지정 조상, `position: fixed` 는 아래 같은 조상이 없으면 루트) 가운데 넘침을 숨기는 것(`overflow` 가 `visible` 이 아니거나, `contain: paint` 나 `content-visibility` 로 그림을 가두는 것)에 1px 넘게 가린 요소와 글자다. 잘린 요소나 글자가 잘린 요소 안의 요소는 따로 세지 않는다. 그 안에서 다른 상자에 잘린 것도 바깥 요소를 고치며 함께 보게 된다. 루트에 바로 든 글이 잘린 것만은 예외로, 그 안의 잘림을 따로 센다.
 - `overlaps` — 서로 다른 요소의 글자 줄이 가로와 세로 모두 2px 넘게 겹친 쌍의 수.
 - `brokenImg` — 그려지지 않은 그림 수. 올린 자산 주소(`/_blob/…`)의 그림은 로컬에서 받을 수 없으므로 여기에 세지 않고 보고의 `unservedImg` 에 따로 적는다. 줄 끝에 `(unserved uploads: N)` 이 붙는다.
 - `holes` — 풀리지 않고 남은 `{{…}}` 구멍 수(글자와 속성).

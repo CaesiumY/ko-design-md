@@ -84,10 +84,10 @@ async function main(): Promise<number> {
     for (const name of names) {
       const html = readFileSync(paths.board(name), "utf8")
       mkdirSync(paths.out(name), { recursive: true })
-      // A picture from an earlier render would pass for this one's.
-      rmSync(paths.png(name), { force: true })
       let report: RenderReport
       try {
+        // A picture from an earlier render would pass for this one's.
+        rmSync(paths.png(name), { force: true })
         const declared = previewSize(html)
         report = judgeRender(
           await renderArtboard(browser, html, declared, paths.png(name))
