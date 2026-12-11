@@ -205,7 +205,7 @@ function primaryButtons(document: Document): Array<Element> {
  * redefines (ADR 0015) — a `[data-theme="dark"]` rule on the button is
  * refused like any other extra painter, whether it restates the light rule
  * or changes it. Anything else is refused rather than ordered: which rule
- * wins is the cascade's call, and a reader that re-implements it misses rules
+ * wins is the cascade's call, and a reader that re-implements it can miss rules
  * such as `.btn.l` or a dark rule in the first sheet.
  */
 function paintingValue(html: string, theme: Theme, state: State): string {

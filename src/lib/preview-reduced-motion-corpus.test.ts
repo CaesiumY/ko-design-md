@@ -10,10 +10,10 @@ import {
 } from "./reduced-motion-block"
 import { PREVIEW_HTML_AUTHOR_AGENT, readRepoFile } from "./skill-asset-paths"
 
-// Holds every shipped preview that moves to the one reduced-motion form the author prompt
-// prescribes. The form is not restated here. It is read from the prompt's fence, so the skill
-// and the catalogue cannot drift apart: change the prompt and every preview has to follow,
-// change a preview and it has to match the prompt.
+// This test holds every shipped preview that moves to the one reduced-motion form the author
+// prompt prescribes. The form is not restated here. It is read from the prompt's fence, so the
+// skill and the catalogue cannot drift apart: change the prompt and every preview has to
+// follow, change a preview and it has to match the prompt.
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const PREVIEW = join(ROOT, "public", "preview")

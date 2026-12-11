@@ -17,16 +17,13 @@ import type {
 // Give a caller two theme documents whichever layout is on disk.
 //
 // The split layout hands over its two files. The merged one is rendered twice, once with the
-// dark variants left inert in their templates and once with them applied, and its sheets are
-// dealt out: every sheet before the last to light, the trailing `[data-theme="dark"]` one to dark.
+// dark variant templates taken out and once with them applied, and its sheets are dealt out:
+// every sheet before the last to light, the trailing `[data-theme="dark"]` one to dark.
 //
 // Reconstructing two documents here, rather than teaching each rule about templates, keeps
 // every pair rule meaningful. `identical-style-blocks` asks whether dark is a considered
 // adaptation or a copy of light; fed the same merged document twice it would answer "copy" for
-// every slug. Dealing the sheets out is not enough on its own: every dark selector carries the
-// `[data-theme="dark"]` prefix, so the two texts would always differ. `unscopeDarkSheet` takes
-// the prefix back off. The sheets can still differ in spacing, which the validator's
-// `normalizeStyle` folds away; the two are a pair.
+// every slug. Why the dark sheet is also unscoped is under «Undoing the dark scope» below.
 //
 // Build-time only (the validator script and its tests). It uses jsdom, which
 // `preview-validator.ts` keeps out so the gate cannot fail on a devDependency.
@@ -36,7 +33,8 @@ export interface PreviewHalves {
   dark: string
   /**
    * On-disk size of the file each half came out of; under the merged layout the same number
-   * twice. The size checks read `served`, not these.
+   * twice. Kept for `PreviewValidationInput`, whose size checks fall back to them only when
+   * `served` is absent.
    */
   lightBytes: number
   darkBytes: number
@@ -46,7 +44,8 @@ export interface PreviewHalves {
    * so that is the single entry. Under the split layout each half is a file and there are two.
    *
    * Every size check reads this and only this. The brotli caps recompress the text they are
-   * handed, and a reconstruction, missing one of the sheets, is smaller than the served file.
+   * handed, and a reconstruction, missing one of the sheets, is smaller than the served file, so
+   * a cap measured on it would pass a file that is over it.
    */
   served: Array<ServedDocument>
   /** What each dark variant swaps — see `readVariantAnchors`. Empty under the split layout. */
@@ -236,9 +235,9 @@ const NESTED_AT_RULE = /^@(media|supports|container|layer|scope)\b/i
  * ordinary in a preview that puts code on screen.
  *
  * Strings, escapes and urls are read through `endOfSpelling`, as the validator's rule walk reads
- * them, so the two cut a sheet at the same braces. Comments the validator does not read this
- * way: its stripper knows no strings, and a comment opener inside one is on the list
- * `unreadDarkScopes` keeps.
+ * them, so the two cut a sheet at the same braces. Comments the validator's rule walk does not
+ * read this way: its stripper (`stripCssComments`) knows no strings, and a comment opener inside
+ * one is on the list `unreadDarkScopes` keeps.
  *
  * Blanking rather than deleting keeps the scan index-for-index aligned with the original, so
  * every slice can be taken from the author's bytes. Newlines stay so line offsets hold too.
@@ -343,8 +342,8 @@ function unscopeDarkBlock(raw: string, darkCss: string): string {
 /**
  * Rewrite only the scope prefixes, leaving every other byte where it was, so the other readers
  * see the selectors and declarations the author wrote. Keeping the bytes does not on its own
- * make the copy question answerable: a dark sheet can differ from light only in spacing, which
- * `normalizeStyle` in `preview-validator.ts` folds away.
+ * make the copy question answerable: a dark sheet that copies light can still differ from it in
+ * spacing, which `normalizeStyle` in `preview-validator.ts` folds away; the two are a pair.
  */
 export function unscopeDarkSheet(css: string): string {
   return unscopeScan(css, blankInert(css))
