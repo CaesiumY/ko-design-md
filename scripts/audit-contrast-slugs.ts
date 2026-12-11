@@ -27,20 +27,16 @@ export interface PreviewSlugs {
  * Sort `public/preview/` into what this audit can sweep and what it cannot.
  *
  * Both of the "cannot" lists are returned rather than filtered away, and the
- * caller prints them. `resolvePreviewLayout` states the reason in its own
- * contract — "Callers must treat `null` as an error, never as 'nothing to
- * check'" — and the repository's other two callers keep it: `audit-oklch.ts`
- * prints and sets an exit code, `validate-preview.ts` raises a
- * `missing-preview-file` block. A reader that quietly drops such a slug makes a
- * tool that calls itself an exhaustive sweep report a clean run over a
- * catalogue it did not finish reading.
+ * caller prints them: `resolvePreviewLayout`'s contract makes `null` an error,
+ * and a reader that quietly drops such a slug makes a tool that calls itself
+ * an exhaustive sweep report a clean run over a catalogue it did not finish
+ * reading.
  *
  * The split layout is separate from that: it is a usable preview, just not one
  * this audit can read. The sweep asks for `/preview/{slug}/preview.html` and
  * switches themes on that one document, so a split slug would answer 404 and be
  * reported with no findings — a zero indistinguishable from a clean bill.
- * Every slug is merged today (#235 converted them), and
- * `src/lib/preview-dark-copy-corpus.test.ts` fails on one that is not.
+ * `src/lib/preview-dark-copy-corpus.test.ts` fails on a slug that is not merged.
  */
 export function readPreviewSlugs(previewDir: string): PreviewSlugs {
   const dirs = readdirSync(previewDir, { withFileTypes: true })

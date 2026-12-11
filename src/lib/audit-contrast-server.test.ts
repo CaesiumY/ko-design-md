@@ -5,11 +5,9 @@ import { serveStatic } from "../../scripts/audit-contrast-sweep"
 import { CHROMIUM_RESTRICTED_PORTS } from "./restricted-ports"
 import type { StaticServer } from "../../scripts/audit-contrast-sweep"
 
-// The sweep's static server is reachable without a browser, so what it does
-// with a hostile or malformed request can be pinned here even though the rest
-// of `audit-contrast-sweep.ts` cannot. It serves the same `public/` the
-// previews are loaded from, and a request it mishandles takes down a run that
-// has no other way to report where it died.
+// The sweep's static server is the one part of `audit-contrast-sweep.ts` that
+// runs without a browser. A request it mishandles takes down a run that has no
+// other way to report where it died.
 
 describe("serveStatic", () => {
   let server: StaticServer
@@ -29,14 +27,10 @@ describe("serveStatic", () => {
     expect(res.headers.get("content-type")).toContain("text/css")
   })
 
-  it("survives a malformed percent escape instead of dying", async () => {
-    // `decodeURIComponent("/logos/100%.png")` throws URIError. Thrown inside
-    // the request handler that is an uncaught exception, which ends the whole
-    // sweep — no report, no JSON, and an error naming a URL rather than the
-    // slug being measured.
+  it("answers 400 to a malformed percent escape instead of dying", async () => {
+    // `decodeURIComponent` throws URIError here; uncaught in the handler, it
+    // ends the whole sweep with no report.
     const res = await fetch(`${base}/logos/100%.png`)
-    // 400 rather than 404: the path cannot name a file at all, so the server
-    // refuses it instead of guessing which file was meant.
     expect(res.status).toBe(400)
   })
 
@@ -46,14 +40,9 @@ describe("serveStatic", () => {
   })
 
   it("never serves a file from outside public/, however the path is spelled", async () => {
-    // Not a test of the explicit `startsWith(root + sep)` guard: `fetch`
-    // normalises a literal `..` before sending, and `path.normalize` strips a
-    // leading `..` from an absolute path, so a percent-encoded one lands back
-    // inside `public/` as well. Measured — every spelling below comes back 404,
-    // not 403. That guard is defence in depth behind those two behaviours.
-    //
-    // What IS pinnable is the property that matters, and it is the one a
-    // refactor would break: nothing outside `public/` is ever served.
+    // This does not reach the `startsWith(root + sep)` guard: `fetch` normalises
+    // a literal `..`, and `path.normalize` strips a leading `..` from an
+    // absolute path, so every spelling lands back inside `public/` as a 404.
     for (const path of [
       "/../package.json",
       "/%2e%2e/package.json",
@@ -78,9 +67,8 @@ describe("serveStatic", () => {
   })
 })
 
-// A real draw lands on a restricted port too rarely to test by waiting for one,
-// so the list is made to claim whatever comes up first. Every later question
-// gets the list's own answer.
+// A real draw lands on a restricted port too rarely to wait for, so the list
+// claims the first port drawn and answers truly after that.
 describe("serveStatic on a port Chromium refuses", () => {
   it("serves on another port, and lets the refused one go", async () => {
     const asked: Array<number> = []

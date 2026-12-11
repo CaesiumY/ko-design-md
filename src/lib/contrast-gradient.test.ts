@@ -36,13 +36,12 @@ describe("paintableColours", () => {
     expect(paintableColours(bg("none"))).toEqual({ kind: "none" })
   })
 
-  it("contains both end stops and stays between them", () => {
+  it("keeps a grey ramp's end stops and nothing off the neutral axis, in either space", () => {
     const colours = coloursOf(
       "linear-gradient(90deg, rgb(0, 0, 0), rgb(255, 255, 255))"
     )
     expect(colours.some((c) => near(c, 0, 0, 0))).toBe(true)
     expect(colours.some((c) => near(c, 255, 255, 255))).toBe(true)
-    // A grey ramp is grey in either space: nothing off the neutral axis.
     for (const c of colours) {
       expect(Math.abs(c.r - c.g)).toBeLessThan(0.6)
       expect(Math.abs(c.g - c.b)).toBeLessThan(0.6)
@@ -51,8 +50,7 @@ describe("paintableColours", () => {
 
   it("samples BOTH interpolation spaces when the gradient names neither", () => {
     // Red to blue meets in the middle at (127.5, 0, 127.5) in sRGB but well
-    // off it in Oklab. Which one Chromium uses by default is not something
-    // this side can know, so both paths are in the set.
+    // off it in Oklab.
     const colours = coloursOf("linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))")
     expect(colours.some((c) => near(c, 127.5, 0, 127.5))).toBe(true)
     expect(colours.some((c) => c.g > 1 || c.r > 140)).toBe(true)
@@ -176,7 +174,6 @@ describe("paintableColours", () => {
   it("holds a layer that blends with what is under it, or paints inside glyphs", () => {
     // `multiply` reads darker on screen than the source-over the caller
     // composites with, so enumerating it could pass what the screen fails.
-    // A `text` clip paints the image inside letters, not behind them.
     const ramp = "linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))"
     expect(
       paintableColours(bg(ramp, "repeat", "border-box", "multiply"))
