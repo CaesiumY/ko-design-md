@@ -73,8 +73,8 @@ function parseArgs(argv: Array<string>): Args {
 
 // The self-check stays in this process's group, so Ctrl-C and a closed
 // terminal reach it directly; a signal sent to this process alone is passed
-// on. Playwright, inside the self-check, closes the browser it started when
-// the self-check ends on a signal.
+// on. Playwright, inside the self-check, closes the browser it started on
+// such a signal; a self-check that then still hangs is ended by the timeout.
 let current: ChildProcess | null = null
 
 function signalSelfCheck(signal: NodeJS.Signals): void {
@@ -186,9 +186,10 @@ async function run(args: Args): Promise<void> {
       : CONTRAST_MUTATIONS.filter((m) => args.only.includes(m.id))
 
   // A signal is passed on to the self-check (Ctrl-C reaches it twice, which
-  // ends it the same way), and these handlers keep this process alive long
-  // enough to put the file back and print what it has. A second signal still finds them, so a hung restore
-  // needs SIGKILL, and the next run's restoreLeftover covers that.
+  // ends it either way), and these handlers keep this process alive long
+  // enough to put the file back and print what it has. A second signal still
+  // finds them, so a hung restore needs SIGKILL, and the next run's
+  // restoreLeftover covers that.
   let stopped = false
   const stop = (signal: NodeJS.Signals): void => {
     stopped = true
