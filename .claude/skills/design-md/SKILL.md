@@ -721,6 +721,7 @@ Print a summary message containing:
   - `services/{slug}.tokens.json` (visual design-token sidecar → detail-page card view)
   - `public/preview/{slug}/preview.html`
   - `public/og/{slug}.png` (from `pnpm build:og`)
+  - `public/logos/w72/` and `public/logos/w240/` copies of this entry's PNG logo (from `pnpm logos:build`; none for an SVG / WebP / AVIF logo or a logo whose copy would be larger)
 - Surfaced URLs (paths only — host depends on env):
   - `/services/{slug}` — HTML detail page (Live Preview · Tokens · DESIGN.md tabs; the Tokens tab appears only when the sidecar carries tokens).
   - `/services/{slug}/llms.txt` — raw `text/plain` design.md (frontmatter + body) for LLMs / agents to fetch directly. Discoverable via `<link rel="alternate" type="text/plain">` on the HTML page.
