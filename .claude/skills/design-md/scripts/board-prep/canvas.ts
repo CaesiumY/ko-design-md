@@ -167,7 +167,8 @@ export function placeCanvas(
       }
     bottom = y + Math.max(...row.boards.map((board) => sizes[board.file].h))
   })
-  const previousIntro = previous?.notes.intro
+  // A previous index is read from disk and may have no intro note.
+  const previousIntro: Note | undefined = previous?.notes.intro
   notes.intro = {
     x: sizes[MAIN_FILE].w + GAP_X,
     y: 0,

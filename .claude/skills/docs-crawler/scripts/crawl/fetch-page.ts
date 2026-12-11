@@ -147,7 +147,7 @@ export async function fetchRendered(
     await page
       .waitForFunction(
         () => {
-          // A page with no body element, such as a frameset, has a null body.
+          // An XML or SVG page, or one the parser has not reached <body> in, has a null body.
           const body = document.body as HTMLElement | null
           return body !== null && body.innerText.trim().length > 500
         },

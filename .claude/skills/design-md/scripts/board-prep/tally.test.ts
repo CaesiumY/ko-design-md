@@ -228,7 +228,7 @@ describe("board-prep tally: the record a collection writes", () => {
       raw: RAW,
     })
     expect(Object.keys(record)).toEqual(Object.keys(fixture))
-    if (!("collected" in record)) throw new Error("a raw page is counted")
+    if (!("collected" in record)) throw new Error("expected a counted record")
     expect(Object.keys(record.collected)).toEqual(
       Object.keys(fixture.collected)
     )
