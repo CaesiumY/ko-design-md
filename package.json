@@ -40,6 +40,8 @@
     "board-prep:check-browser": "tsx .claude/skills/design-md/scripts/check-browser.ts",
     "board-prep:collect": "tsx .claude/skills/design-md/scripts/collect-screens.ts",
     "board-prep:list-files": "tsx .claude/skills/design-md/scripts/list-cache-files.ts",
+    "board-prep:render": "tsx .claude/skills/design-md/scripts/render-board.ts",
+    "board-prep:place-canvas": "tsx .claude/skills/design-md/scripts/place-canvas.ts",
     "build:oklch-table": "tsx .claude/skills/design-md/scripts/oklch-table.ts",
     "audit:contrast": "tsx scripts/audit-contrast.ts",
     "gate:contrast": "tsx scripts/audit-contrast.ts --check-baseline",

@@ -115,10 +115,14 @@ describe("placeCanvas", () => {
   it("refuses a plan whose first row is not Main alone", () => {
     const plan = kbPlan()
     plan.rows[0].boards.push(plan.rows[1].boards[0])
-    expect(() => placeCanvas(plan, kbSizes(), null, AT)).toThrow(/Main.dc.html alone/)
+    expect(() => placeCanvas(plan, kbSizes(), null, AT)).toThrow(
+      /Main.dc.html alone/
+    )
     const sizes = kbSizes()
     delete sizes["Main.dc.html"]
-    expect(() => placeCanvas(kbPlan(), sizes, null, AT)).toThrow(/Main.dc.html alone/)
+    expect(() => placeCanvas(kbPlan(), sizes, null, AT)).toThrow(
+      /Main.dc.html alone/
+    )
   })
 })
 
@@ -183,9 +187,7 @@ describe("checkCanvas", () => {
   })
 
   it("catches a row title less than 223px above its row or over the row above", () => {
-    expect(broken((i) => (i.notes.row2.y = 11942 - 200))).toEqual([
-      "title-gap",
-    ])
+    expect(broken((i) => (i.notes.row2.y = 11942 - 200))).toEqual(["title-gap"])
     // Row 1 ends at 3592 + 7930.
     expect(broken((i) => (i.notes.row2.y = 11522 - 10))).toEqual([
       "title-overlap",
@@ -223,9 +225,9 @@ describe("checkCanvas", () => {
         delete i.notes.row1
       })
     ).toEqual(["note-id"])
-    expect(broken((i) => (i.notes.row3.text = "화면 재현\u00b7원본 캡처"))).toEqual(
-      ["middle-dot"]
-    )
+    expect(
+      broken((i) => (i.notes.row3.text = "화면 재현\u00b7원본 캡처"))
+    ).toEqual(["middle-dot"])
   })
 
   it("catches a board list that is not the artboard files or not their sizes", () => {
@@ -242,9 +244,9 @@ describe("checkCanvas", () => {
       "size"
     )
     expect(broken((i) => i.order.pop())).toEqual(["order"])
-    expect(broken((i) => (i.order = [...i.order.slice(1), i.order[0]]))).toEqual(
-      ["order"]
-    )
+    expect(
+      broken((i) => (i.order = [...i.order.slice(1), i.order[0]]))
+    ).toEqual(["order"])
     expect(
       broken((i) => {
         i.boards["Main.dc.html"].y = 100
@@ -259,9 +261,9 @@ describe("previewSize", () => {
     `<script type="text/x-dc" data-dc-script data-props='${props}'>class Component extends DCLogic {}</script>`
 
   it("reads the hand-drawn sample artboard's $preview", () => {
-    expect(previewSize(readRepoFile(DESIGN_MD_BOARD_PREP_SAMPLE_BOARD))).toEqual(
-      { w: 1440, h: 900 }
-    )
+    expect(
+      previewSize(readRepoFile(DESIGN_MD_BOARD_PREP_SAMPLE_BOARD))
+    ).toEqual({ w: 1440, h: 900 })
   })
 
   it("reads data-props with the escapes the format asks for", () => {

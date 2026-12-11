@@ -164,7 +164,7 @@ export const NOTE_FILLS = [
   "pink",
 ] as const
 const NOTE_ID = /^[A-Za-z0-9_-]{1,40}$/
-const MIDDLE_DOT = /[·‧・]/
+const MIDDLE_DOT = /[\u00b7\u2027\u30fb]/
 
 export interface CanvasProblem {
   rule:
@@ -314,7 +314,8 @@ export function checkCanvas(
         "title-gap",
         `row title ${id} is ${row.y - note.y}px above its row, under ${MIN_TITLE_ABOVE_ROW}`
       )
-    const above = rows[rows.indexOf(row) - 1] as (typeof rows)[number] | undefined
+    const above = rows[rows.indexOf(row) - 1] as
+      (typeof rows)[number] | undefined
     if (above && note.y < above.bottom)
       add("title-overlap", `row title ${id} reaches into the row above`)
     if (row.members.length < 2)
@@ -336,8 +337,10 @@ export function checkCanvas(
         box: { x: note.x, y: note.y, w: note.maxW ?? 0, h: row.y - note.y },
       })
   for (const [id, note] of notes) {
-    if (!NOTE_ID.test(id)) add("note-id", `note id ${id} is not 1 to 40 of A-Z a-z 0-9 _ -`)
-    if (MIDDLE_DOT.test(note.text)) add("middle-dot", `note ${id} has a middle dot; list with commas`)
+    if (!NOTE_ID.test(id))
+      add("note-id", `note id ${id} is not 1 to 40 of A-Z a-z 0-9 _ -`)
+    if (MIDDLE_DOT.test(note.text))
+      add("middle-dot", `note ${id} has a middle dot; list with commas`)
     if (note.kind !== undefined) continue
     if (typeof note.w !== "number" || note.w <= 0) {
       add("note-width", `sticky note ${id} has no width`)
@@ -347,9 +350,11 @@ export function checkCanvas(
       add("note-fill", `sticky note ${id} has fill ${String(note.fill)}`)
     const box = { x: note.x, y: note.y, w: note.w, h: (note.w * 4) / 3 }
     for (const frame of frames)
-      if (overlaps(box, frame)) add("note-overlap", `sticky note ${id} is over ${frame.file}`)
+      if (overlaps(box, frame))
+        add("note-overlap", `sticky note ${id} is over ${frame.file}`)
     for (const other of noteBoxes)
-      if (overlaps(box, other.box)) add("note-overlap", `sticky note ${id} is over note ${other.id}`)
+      if (overlaps(box, other.box))
+        add("note-overlap", `sticky note ${id} is over note ${other.id}`)
     noteBoxes.push({ id, box })
   }
   return problems
@@ -368,18 +373,22 @@ const ENTITIES: Record<string, string> = {
  * `data-props`. Sizes are read from the file, never guessed.
  */
 export function previewSize(html: string): { w: number; h: number } {
-  const attr = /<script\b[^>]*\bdata-dc-script\b[^>]*\bdata-props='([^']*)'/.exec(
-    html
-  )?.[1]
+  const attr =
+    /<script\b[^>]*\bdata-dc-script\b[^>]*\bdata-props='([^']*)'/.exec(
+      html
+    )?.[1]
   let props: unknown
   try {
     if (attr === undefined) throw new Error("missing")
-    props = JSON.parse(attr.replace(/&(?:amp|#39|quot|lt|gt);/g, (e) => ENTITIES[e]))
+    props = JSON.parse(
+      attr.replace(/&(?:amp|#39|quot|lt|gt);/g, (e) => ENTITIES[e])
+    )
   } catch {
     throw new Error("no readable data-props on the data-dc-script script")
   }
-  const preview = (props as { $preview?: { width?: unknown; height?: unknown } })
-    .$preview
+  const preview = (
+    props as { $preview?: { width?: unknown; height?: unknown } }
+  ).$preview
   const w = preview?.width
   const h = preview?.height
   if (typeof w !== "number" || typeof h !== "number")

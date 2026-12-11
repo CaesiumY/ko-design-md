@@ -151,9 +151,7 @@ describe("judgeRender", () => {
   it("reports a root missing or not the $preview size as an error", () => {
     const missing = cleanBoard()
     missing.root = null
-    expect(judgeRender(missing).err).toEqual([
-      "no root element inside <x-dc>",
-    ])
+    expect(judgeRender(missing).err).toEqual(["no root element inside <x-dc>"])
     const resized = cleanBoard()
     resized.root = { x: 0, y: 0, w: 400, h: 280 }
     expect(judgeRender(resized).err).toEqual([

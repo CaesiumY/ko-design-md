@@ -141,7 +141,9 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
       left: px(item.by.left),
     }
     if (Object.values(by).every((side) => side <= CLIP_TOLERANCE)) continue
-    if (clipped.some((c) => c.path === item.path || isInside(item.path, c.path)))
+    if (
+      clipped.some((c) => c.path === item.path || isInside(item.path, c.path))
+    )
       continue
     clipped.push({ ...item, by })
   }
@@ -155,7 +157,11 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
       for (const a of texts[i].rects) {
         for (const b of texts[j].rects) {
           const meet = intersect(a, b)
-          if (meet && meet.w > OVERLAP_TOLERANCE && meet.h > OVERLAP_TOLERANCE) {
+          if (
+            meet &&
+            meet.w > OVERLAP_TOLERANCE &&
+            meet.h > OVERLAP_TOLERANCE
+          ) {
             at = meet
             break
           }
