@@ -39,6 +39,31 @@ afterEach(() => {
 })
 
 describe("ServiceLogo", () => {
+  it("loads lazily and decodes off the main thread, with its size attributes", () => {
+    const { container } = render(<ServiceLogo name="toss" logo={A} size={24} />)
+    const img = container.querySelector("img")!
+    expect(img.getAttribute("loading")).toBe("lazy")
+    expect(img.getAttribute("decoding")).toBe("async")
+    expect(img.getAttribute("width")).toBe("24")
+    expect(img.getAttribute("height")).toBe("24")
+  })
+
+  it("loads at once when marked eager, for a logo on the first screen", () => {
+    const { container } = render(
+      <ServiceLogo name="toss" logo={A} size={24} eager />
+    )
+    expect(container.querySelector("img")!.getAttribute("loading")).toBe(
+      "eager"
+    )
+  })
+
+  it("uses the given size for the width and height attributes", () => {
+    const { container } = render(<ServiceLogo name="toss" logo={A} size={80} />)
+    const img = container.querySelector("img")!
+    expect(img.getAttribute("width")).toBe("80")
+    expect(img.getAttribute("height")).toBe("80")
+  })
+
   it("falls back to the initial badge when the logo fails to load", () => {
     const { container } = render(<Subject logo={A} />)
     fireEvent.error(container.querySelector("img")!)
