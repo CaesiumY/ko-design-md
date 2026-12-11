@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site-config"
 import { buildLlmsTxt, siteUrlFromRequest } from "@/lib/seo-feed"
 
 // Same terms as every other endpoint an agent fetches directly: the shared
-// constant carries the cache policy and the open CORS this route already had.
+// constant carries the cache policy and open CORS.
 const TEXT_HEADERS = {
   "content-type": "text/plain; charset=utf-8",
   ...AGENT_TEXT_HEADERS,

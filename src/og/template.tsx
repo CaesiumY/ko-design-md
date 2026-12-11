@@ -32,12 +32,8 @@ export interface OgTemplateProps {
   logoDataUri?: string
 }
 
-// Logo sits next to the title (paired-with, not competing-with). 0.85×
-// the title font keeps the mark slightly shorter than the cap height so
-// it reads as a brand stamp rather than a glyph of equal weight. This
-// scales automatically with `pickTitleStyle` — long Korean names that
-// step the title down to 108px also shrink the logo to ~92px, preserving
-// the same visual relationship across all catalog cards.
+// 0.85× the title font keeps the mark slightly shorter than the cap height so it
+// pairs with the title instead of competing with it, at either title size.
 const LOGO_TO_TITLE_RATIO = 0.85
 
 export function OgTemplate({
@@ -48,10 +44,8 @@ export function OgTemplate({
   logoDataUri,
 }: OgTemplateProps) {
   const renderedTitle = titleSegments.map((s) => s.text).join("")
-  // pickTitleStyle needs to know the logo is present so it can shrink the
-  // title's usable-width budget — the logo eats ~159px (119px mark + 40px
-  // gap), so a title that JUST fit at 140px without a logo could overflow
-  // here. Passing hasLogo steps such cases down to the 108px compact style.
+  // The logo takes ~159px of the row, so a title that just fits without it
+  // could overflow; hasLogo steps such titles down to the compact style.
   const titleStyle = pickTitleStyle(renderedTitle, !!logoDataUri)
   const logoSize = Math.round(titleStyle.fontSize * LOGO_TO_TITLE_RATIO)
 
@@ -64,9 +58,8 @@ export function OgTemplate({
         flexDirection: "column",
         backgroundColor: COLORS.background,
         fontFamily: FONT_FAMILY,
-        // satori 0.42 and later size boxes like CSS (content-box), so without
-        // this the side padding sits outside the 1200px width and the right
-        // edge of the card is cut off (#758).
+        // Keeps the side padding inside the 1200px width; satori sizes boxes as
+        // content-box like CSS, which would cut off the right edge.
         boxSizing: "border-box",
         paddingLeft: PADDING_X,
         paddingRight: PADDING_X,
@@ -96,8 +89,8 @@ export function OgTemplate({
                 letterSpacing: TYPE.metaCaps.letterSpacing,
                 color: seg.brand ? COLORS.brand : TYPE.metaCaps.color,
                 textTransform: TYPE.metaCaps.textTransform,
-                // The segment already ends with its letter spacing (satori
-                // 0.49.1 and later), so the 18px gap counts it in.
+                // satori adds letter-spacing after the last letter too, so the
+                // 18px gap counts it in.
                 marginRight:
                   i === breadcrumb.length - 1
                     ? 0
@@ -117,9 +110,8 @@ export function OgTemplate({
                 color: TYPE.metaCaps.color,
                 textTransform: TYPE.metaCaps.textTransform,
                 fontVariantNumeric: "tabular-nums",
-                // satori 0.49.1 and later add the letter spacing after the last
-                // letter too, as CSS does; pull it back so the colophon ends on
-                // the right margin like the hairline under it.
+                // satori adds letter-spacing after the last letter too; pull it
+                // back so the colophon ends on the right margin like the hairline.
                 marginRight: -TYPE.metaCaps.letterSpacing,
               }}
             >
@@ -140,12 +132,8 @@ export function OgTemplate({
           paddingBottom: PADDING_BOTTOM,
         }}
       >
-        {/* Logo + title — outer row keeps logo and title-box vertically
-            centered, while the inner title-box preserves alignItems:
-            "baseline" so mixed Hangul/Latin segments stay aligned on the
-            glyph baseline. The logo is intentionally ~0.85× the title
-            font (see LOGO_TO_TITLE_RATIO) so the brand mark pairs with
-            the title instead of competing with it. */}
+        {/* The inner row's baseline alignment keeps mixed Hangul/Latin segments
+            on one baseline; the outer row centers the logo against it. */}
         <div
           style={{
             display: "flex",
@@ -163,9 +151,8 @@ export function OgTemplate({
                 height: logoSize,
                 objectFit: "contain",
                 marginRight: 40,
-                // satori lays boxes out as browsers do, where flexShrink
-                // defaults to 1, so without this a very long title would
-                // squeeze the mark.
+                // flexShrink defaults to 1, so a very long title would squeeze
+                // the mark.
                 flexShrink: 0,
               }}
             />

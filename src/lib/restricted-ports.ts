@@ -1,9 +1,8 @@
 // The ports Chromium refuses to connect to, and the rule for a loopback server
 // that was handed one.
 //
-// `listen(0)` asks the operating system for any free port, and where its dynamic
-// range reaches down this far (seen on a Windows machine whose range starts at
-// 1024) the answer is now and then one of these. The page load then dies with
+// `listen(0)` can be handed one of these where the OS's dynamic range reaches
+// this low (Windows can start at 1024). The page load then dies with
 // `net::ERR_UNSAFE_PORT`, which says nothing about the page being loaded.
 
 /**

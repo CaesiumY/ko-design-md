@@ -48,7 +48,7 @@ describe("formatSpecReport", () => {
       out.filter((l) => /\[orphaned-tokens\] ×3 — not listed/.test(l))
     ).toHaveLength(1)
     // The counts stay whole: the status line and the total still include the
-    // three warnings that are no longer listed.
+    // three warnings held back from the list.
     expect(out.some((l) => /^warn pilot .*\(4 warn\)$/.test(l))).toBe(true)
     expect(out.at(-1)).toMatch(
       /0 error, 4 warning finding\(s\) \(3 orphaned-tokens not listed\)\.$/
@@ -96,7 +96,7 @@ describe("formatSpecReport", () => {
 
   // The filter keys on the linter's rule names. If the pinned linter renames
   // one, the filter would switch itself off silently; this fails instead. The
-  // entry is the first to carry components (#384), which wakes the rule.
+  // entry carries components, which wakes the rule.
   it("summarizes only rules the pinned linter actually raises", () => {
     const raw = readFileSync(
       join(process.cwd(), "services/teamsparta.md"),

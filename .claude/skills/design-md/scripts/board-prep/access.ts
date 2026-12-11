@@ -1,4 +1,4 @@
-// Board prep (#790): a notice on the page forbidding automated access. When
+// Board prep: a notice on the page forbidding automated access. When
 // one is found the collector stops where it stands, as robots.txt stops it
 // before a page is opened.
 //

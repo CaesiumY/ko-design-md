@@ -1,4 +1,4 @@
-// Board prep, screen collection (#790): what to collect, where it goes, and
+// Board prep, screen collection: what to collect, where it goes, and
 // what has already finished. Pure, so resuming is testable without a browser.
 //
 // A collection is finished only through its marker (`done.json`), which the

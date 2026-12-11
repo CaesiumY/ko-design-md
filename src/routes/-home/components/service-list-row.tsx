@@ -34,8 +34,7 @@ function formatTokensCompact(n: number): string {
 
 /**
  * Compact `YY/MM/DD`. The column renders `created_at`, which spans the whole
- * history of the catalog, so the year has to be there — the old `MM/DD` form
- * was only unambiguous because `last_updated` is always a recent date.
+ * history of the catalog, so the year has to be there.
  */
 export function formatShortDate(iso: string): string {
   if (!iso) return ""
@@ -47,10 +46,9 @@ export function formatShortDate(iso: string): string {
 /**
  * Returns true when the entry's content was synced within the recency window.
  *
- * Deliberately keyed off `last_updated` while the list itself is ordered by
- * `created_at`. The badge is the only place edit-recency surfaces now, so it
- * has to stay independent of position: an entry added months ago and synced
- * this week sits low in the list and still earns the badge.
+ * Keyed off `last_updated` while the list is ordered by `created_at`: the badge
+ * is the only place edit-recency surfaces, so an entry added months ago and
+ * synced this week sits low in the list and still earns the badge.
  */
 export function isRecentServiceUpdate(
   iso: string,
@@ -80,10 +78,9 @@ export interface ListRowMeta {
 }
 
 /**
- * Derives the row's two date-driven signals from the two distinct frontmatter
- * fields. Kept as one named function so the pairing stays explicit: the column
- * answers "when was this added", the badge answers "was this touched recently",
- * and nothing should quietly re-cross them onto a single field again.
+ * Derives the row's two date-driven signals from two distinct frontmatter
+ * fields: the column answers "when was this added", the badge answers "was this
+ * touched recently". Keep them on separate fields.
  */
 export function deriveListRowMeta(
   frontmatter: ServiceFrontmatter,
@@ -118,12 +115,9 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
     <Link
       to="/services/$slug"
       params={{ slug }}
-      // No `tab` param. The detail route already defaults to the preview tab
-      // (`parseTab(search.tab) ?? "preview"`), so `?tab=preview` changed nothing
-      // a reader sees - and everything a crawler does: a URL carrying any `tab`
-      // is `noindex,follow`, which made every one of the catalog's internal
-      // links point at a page the site tells search engines not to index. The
-      // canonical entry pages had no internal link from the home page at all.
+      // No `tab` param: the detail route defaults to the preview tab, and a URL
+      // carrying any `tab` is `noindex,follow`, so the home page's links must
+      // point at the canonical entry pages.
       className="group block border-b transition-colors hover:bg-secondary/60"
       style={{ borderColor: "var(--rule-strong)" }}
     >

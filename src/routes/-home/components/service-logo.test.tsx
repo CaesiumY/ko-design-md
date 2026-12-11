@@ -90,8 +90,7 @@ describe("ServiceLogo", () => {
     )
   })
 
-  // A failure may have been transient, so every address change retries — the
-  // same as when an effect reset the flag.
+  // A failure may have been transient, so every address change retries.
   it("retries an address that failed before when it comes back", () => {
     const { container, rerender } = render(<Subject logo={A} />)
     fireEvent.error(container.querySelector("img")!)

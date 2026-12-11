@@ -10,9 +10,8 @@ import sharp from "sharp"
 import { LOGO_COPY_WIDTHS, emptyLogoCopies } from "./logo-copy-src"
 import type { LogoCopies, LogoCopyWidth } from "./logo-copy-src"
 
-// Node-only: makes the WebP copies of the PNG logos. The browser
-// side is logo-copy-src.ts. SVGs get no copy; a copy that is not smaller than
-// its original is not kept (the original is served instead).
+// Node-only (sharp): makes the WebP copies of the PNG logos; the browser side is
+// logo-copy-src.ts. A copy not smaller than its original is dropped.
 
 const copyName = (png: string) => png.replace(/\.png$/, ".webp")
 

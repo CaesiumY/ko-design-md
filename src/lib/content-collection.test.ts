@@ -62,9 +62,8 @@ describe("content-collection", () => {
     expect(outOfOrder).toEqual([])
   })
 
-  // The coercion rebuilds the token object key by key, so a sidecar category it
-  // does not name is dropped in silence — the sidecar would carry shadows and
-  // the page would never see them. Pin the whole surface, not just elevation.
+  // The coercion rebuilds the token object key by key, so a category it does not
+  // name would be dropped in silence.
   it("carries every sidecar token category through to the runtime doc", () => {
     const tokens = getServiceBySlug("vapor-ui")?.tokens
     expect(tokens).toBeDefined()
@@ -75,17 +74,14 @@ describe("content-collection", () => {
     expect(tokens?.elevation?.length).toBeGreaterThan(0)
   })
 
-  // bezier maps elevation levels to usage labels rather than shadow values, so
-  // its sidecar omits the key. The runtime must preserve that absence instead of
-  // substituting [] — the card view keys its "render this block" test off it.
+  // bezier's sidecar omits elevation (its levels are usage labels, not shadows);
+  // the card view decides whether to render the block from that absence.
   it("preserves an absent elevation key rather than inventing an empty array", () => {
     expect(getServiceBySlug("bezier")?.tokens?.elevation).toBeUndefined()
   })
 
-  // The site takes its frontmatter from the build (`virtual:site-frontmatter`).
-  // What it shows must be what YAML reads in the file — the value every other
-  // consumer of the published DESIGN.md gets — key for key, and the body must
-  // be the file after its frontmatter (docs/adr/0011, #589).
+  // The site's frontmatter comes from the build (`virtual:site-frontmatter`) and
+  // must equal what every other DESIGN.md reader gets from YAML (docs/adr/0011).
   it("shows every entry's frontmatter as YAML reads it", () => {
     const dir = new URL("../../services/", import.meta.url)
     const files = readdirSync(dir).filter((file) => file.endsWith(".md"))
@@ -110,8 +106,7 @@ describe("content-collection", () => {
     }
   })
 
-  // `hasPreview` moved to `entry-catalog`, which the pages load in the
-  // browser (#330), so both catalog modules are read.
+  // `hasPreview` lives in `entry-catalog`, so both catalog modules are read.
   it.each(["./content-collection.ts", "./entry-catalog.ts"])(
     "%s does not import preview HTML through public-directory URLs",
     (file) => {
@@ -135,10 +130,8 @@ describe("deriveTagline", () => {
   })
 
   it("strips inline-code backticks so the OG/meta tagline isn't literal markdown", () => {
-    // The tagline is consumed where markdown does NOT render — the OG image
-    // (satori) and the meta description — so `code` must shed its backticks the
-    // same way `**bold**` and `[src:N]` do. Without this, e.g. codeit's OG card
-    // renders the literal text `design.codeit.com` with visible backticks.
+    // The OG image (satori) and meta description render no markdown, so
+    // backticks would show as literal text.
     const body =
       "\n## Brand\n\n코드잇은 프로그래밍 교육 서비스이며, `design.codeit.com`은 그 공개 디자인 시스템 사이트다.\n"
     expect(deriveTagline(body)).toBe(

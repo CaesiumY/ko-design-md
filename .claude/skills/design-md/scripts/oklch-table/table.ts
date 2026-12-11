@@ -1,4 +1,4 @@
-// The colour table of an onboarding run (#786): every hex, rgb(), and rgba()
+// The colour table of an onboarding run: every hex, rgb(), and rgba()
 // colour in a research document, converted to OKLCH with the repository's
 // converter. The draft author cannot compute OKLCH by hand, so it copies these
 // values instead, and the draft reviewer compares against the same table.

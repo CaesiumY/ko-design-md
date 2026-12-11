@@ -17,8 +17,7 @@ const baseFm: ServiceFrontmatter = {
 afterEach(cleanup)
 
 describe("ServiceMeta", () => {
-  // The mark sits at the top of the page, so lazy loading only delays it:
-  // measured on the built server with a throttled network it arrived ~8x later.
+  // The mark sits at the top of the page, so lazy loading only delays it.
   it("loads the logo at once, since it is on the first screen", () => {
     const { container } = render(
       <ServiceMeta

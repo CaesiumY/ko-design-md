@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { PAGES } from "./check-page-code"
 
 // `pnpm test:http` walks only the pages in PAGES, so a screen route missing
-// from it would load whatever it imports without being checked (#330).
+// from it would load whatever it imports without being checked.
 //
 // A screen route is a route file that sets `component`. The file-to-URL
 // mapping covers what src/routes uses today: `index`, `$param` and `[.]`

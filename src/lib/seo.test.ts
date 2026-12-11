@@ -64,9 +64,8 @@ describe("page SEO", () => {
     expect(jsonLdMeta(head)).toMatchObject({
       "script:ld+json": {
         "@context": "https://schema.org",
-        // An array here fixes the count and the order, which is the point:
-        // WebSite first for the readers that index `@graph[0]`, and the
-        // publisher last so adding it did not move them.
+        // An array fixes the count and the order: WebSite first for the readers
+        // that index `@graph[0]`, the publisher last.
         "@graph": [
           expect.objectContaining({ "@type": "WebSite" }),
           expect.objectContaining({ "@type": "CollectionPage" }),
@@ -118,10 +117,8 @@ describe("page SEO", () => {
     })
   })
 
-  // Both wrong answers are one edit away, so the assertion is that there is no
-  // list at all: the complete one would describe entries the filtered page does
-  // not render, and a narrowed one would describe a list `/` — the URL this
-  // page canonicals to — does not have.
+  // Both wrong answers (the complete list, a narrowed one) are one edit away;
+  // see the call site in `buildHomeSeo`.
   it("carries no catalog list on a filtered view", () => {
     const filtered = homeGraph(
       buildHomeSeo({ isFiltered: true, services: catalogDocs })
@@ -136,11 +133,6 @@ describe("page SEO", () => {
     expect(collection).not.toHaveProperty("mainEntity")
   })
 
-  // Two nodes typed `WebSite` in one graph, with different property sets, leave
-  // a consumer to decide whether they are one entity. The graph declares the
-  // site once and refers to it after that - and an entry page, which carries no
-  // WebSite node of its own, repeats the properties under the SAME id so the two
-  // pages describe one site rather than two.
   it("names the site once and refers to it by id after that", () => {
     const graph = homeGraph(
       buildHomeSeo({ isFiltered: false, services: catalogDocs })
@@ -162,12 +154,8 @@ describe("page SEO", () => {
     })
   })
 
-  // A consumer that reads only the graph's top level - the is-agentic scanner
-  // is one, which is why its Organization check stayed partial while every
-  // field it asked for was already present inside `WebSite.publisher` - finds
-  // the publisher only if it stands there as a node of its own. The nested copy
-  // stays for the consumers that read one node in isolation; the shared `@id`
-  // is what says the two are one entity (#350).
+  // A consumer that reads only the graph's top level finds the publisher only as
+  // a node of its own; the shared `@id` says the two copies are one entity.
   it("carries the publisher as a top-level node as well as under the site", () => {
     const graph = homeGraph(
       buildHomeSeo({ isFiltered: false, services: catalogDocs })
@@ -204,8 +192,7 @@ describe("page SEO", () => {
     expect(site?.publisher).toMatchObject({
       "@type": "Organization",
       logo: "/apple-touch-icon.png",
-      // The constant, not a copy of it — a literal here is how the value in
-      // `seo.ts` drifted from `site-config`'s in the first place.
+      // The constant, not a literal copy that could drift from it.
       sameAs: [GITHUB_REPO_URL],
     })
   })
@@ -215,9 +202,7 @@ describe("page SEO", () => {
       isTabView: false,
     })
 
-    // `publisher` carries the node; `author` refers to it by `@id` so the page
-    // does not ship two identical copies. Both are asserted because dropping
-    // either one is what "authorless" would look like next time.
+    // Both are asserted: dropping either one is what "authorless" looks like.
     expect(jsonLdMeta(head)).toMatchObject({
       "script:ld+json": {
         author: { "@id": "/#organization" },
@@ -309,16 +294,13 @@ describe("page SEO", () => {
     })
   })
 
-  // Not a safety test — the router escapes a hostile catalog string either way,
-  // measured both ways through the real SSR path (see the note at the top of
-  // `seo.ts`, issue #270). This is a VALIDITY test: hand the router
-  // `JSON.stringify(article)` and the block comes out as a JSON string that
-  // contains JSON, double-encoded, and a crawler reads nothing structured from
-  // it. Nothing else in the pipeline notices, which is why it is pinned here.
+  // Not a safety test: the router escapes a hostile string either way (see the
+  // note at the top of `seo.ts`). A VALIDITY test: a stringified article comes
+  // out double-encoded, a crawler reads nothing structured, and nothing else
+  // in the pipeline notices.
   it("hands JSON-LD to the router as data, not as a serialized string", () => {
     for (const head of [
-      // `isFiltered` is required (issue #269) — the shape being pinned here is
-      // the JSON-LD value, and either filter state carries the same one.
+      // Either filter state carries the same JSON-LD value.
       buildHomeSeo({ isFiltered: false, services: catalogDocs }),
       buildServiceSeo(tossDoc, { isTabView: false }),
     ]) {
@@ -330,41 +312,27 @@ describe("page SEO", () => {
     }
   })
 
-  // The escaping note at the top of `seo.ts` is a MEASUREMENT, and measurements
-  // expire. It was taken against @tanstack/router-core 1.171.24 — which this
-  // project does not depend on directly: it arrives under
-  // `@tanstack/react-router@^1.170.22`, a caret range, so a lockfile
-  // regeneration can move it with nothing in CI saying so. The shape test above
-  // would stay green through an escaping-strategy change, because it never looks
-  // at the escaping.
+  // The escaping note at the top of `seo.ts` is a MEASUREMENT. router-core comes
+  // in transitively under a caret range, so a lockfile regeneration can move it
+  // silently, and the shape test above never looks at the escaping.
   //
-  // Pinned at the MAJOR only, deliberately. An exact pin would go red on every
-  // dependabot bump, and this repo batches lockfile PRs — friction that lands on
-  // unrelated work gets routed around rather than read. How a library serializes
-  // its output is part of its contract, so a change to it belongs in a major;
-  // that is the version this guard is worth spending a red build on.
+  // Pinned at the MAJOR only: an exact pin would go red on every lockfile bump,
+  // and a change to how a library serializes its output belongs in a major.
   it("keeps the JSON-LD escaping note tied to the router major it was measured on", () => {
     const MEASURED_MAJOR = 1
-    // The lockfile rather than `node_modules/@tanstack/router-core/package.json`
-    // because that path is not resolvable: router-core is a transitive dep, so
-    // pnpm's strict layout does not link it at the root, and the package does
-    // not export its own package.json either — `require.resolve` on it answers
-    // MODULE_NOT_FOUND. The lockfile is committed, so it also reads the same in
-    // CI as it does here.
-    // Resolved from this file, not `process.cwd()`: a test should read the same
-    // lockfile whatever directory the runner was started in.
+    // The lockfile, because router-core is transitive: pnpm does not link it at
+    // the root and it does not export its package.json. Resolved from this
+    // file, not `process.cwd()`, so the runner's directory does not matter.
     const root = fileURLToPath(new URL("../..", import.meta.url))
     const lock = readFileSync(join(root, "pnpm-lock.yaml"), "utf8")
 
     // Every occurrence, not the first: the name appears under `packages:` and
-    // again under `snapshots:`. Today both say the same thing, but a split peer
-    // resolution could put two majors in the file, and picking one silently is
-    // the failure this guard exists to prevent. Two distinct majors fails here.
+    // `snapshots:`, and a split peer resolution could put two majors there.
     const majors = [
       ...new Set(
         [
           ...lock.matchAll(
-            // `[^']*` after the patch so a prerelease (`1.171.24-rc.1`) still
+            // `[^']*` after the patch so a prerelease (`1.2.3-rc.1`) still
             // reports its major instead of falling through to the "lockfile
             // format changed" branch, which would name the wrong cause.
             /^\s*'@tanstack\/router-core@(\d+)\.\d+\.\d+[^']*':/gm
@@ -415,10 +383,7 @@ describe("organization node", () => {
   })
 
   it("declares no postal address", () => {
-    // Not an oversight. This project has no premises, and a plausible-looking
-    // PostalAddress inside the node a consumer reads to judge whether the
-    // publisher is real would be a fabrication where it hurts most. Consumers
-    // score the node less complete for the absence; that is the correct price.
+    // Not an oversight; the reason is at `organizationNode`.
     const blocks = jsonLdBlocks(
       buildHomeSeo({ isFiltered: false, services: [] })
     )
@@ -453,8 +418,6 @@ describe("buildStaticPageSeo", () => {
   })
 
   it("declares WebPage, not Article", () => {
-    // No author, no publication date, no subject entity - typing these as
-    // Article would put dateless articles in the graph beside real entries.
     const block = jsonLdBlocks(head)[0]
     expect(block["@type"]).toBe("WebPage")
     expect(block.publisher).toBeDefined()
@@ -476,9 +439,8 @@ function jsonLdBlocks(head: SeoHead): Array<JsonLdObject> {
     )
 }
 
-// The home head's single block is an `@graph`, so its nodes are reached by type
-// rather than by index - an assertion pinned to position 0 would go red the day
-// a node is added ahead of it, which says nothing about correctness.
+// The home head's single block is an `@graph`; reach its nodes by type, not by
+// index, so adding a node ahead of one does not fail unrelated assertions.
 function homeGraph(head: SeoHead): Array<JsonLdObject> {
   return jsonLdBlocks(head)[0]["@graph"] as Array<JsonLdObject>
 }
@@ -488,9 +450,7 @@ function homeGraph(head: SeoHead): Array<JsonLdObject> {
 // one below is an assertion that the shape is genuinely rejected, not a comment
 // hoping it is.
 //
-// These are the mistakes the wide `Record<string, string | JsonLdObject>` used
-// to wave through, every one of which renders as a silently useless tag rather
-// than as a crash (issue #271).
+// Each mistake below renders as a silently useless tag rather than a crash.
 describe("SeoMeta shapes", () => {
   it("accepts the four shapes the head API is given", () => {
     const ok: Array<SeoMeta> = [
@@ -520,9 +480,8 @@ describe("SeoMeta shapes", () => {
       { "scirpt:ld+json": { "@type": "Article" } },
       // @ts-expect-error one entry renders one tag: JSON-LD or content, not both.
       { "script:ld+json": { "@type": "Article" }, content: "둘 다" },
-      // @ts-expect-error and `title` wins that race outright — the router's tag
-      // chain checks `m.title` before `"script:ld+json" in m`, so this entry
-      // would render a title and drop the JSON-LD block entirely.
+      // @ts-expect-error and `title` wins outright: the router checks `m.title`
+      // first, so this would render a title and drop the JSON-LD block.
       { "script:ld+json": { "@type": "Article" }, title: "제목" },
     ]
 

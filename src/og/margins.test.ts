@@ -5,9 +5,8 @@ import { renderOgPng } from "./render"
 import { CANVAS, PADDING_X } from "./tokens"
 
 // The card keeps everything between the side margins, and the hairline under
-// the top row runs to the right margin. satori 0.42 started sizing boxes as
-// content-box, which pushed the right padding off the canvas and cut the date
-// and the lede off at the edge (#758); this pins the margins on any satori.
+// the top row runs to the right margin. satori sizes boxes as content-box, so
+// padding outside the width would cut the date and the lede off at the edge.
 
 // Leftmost and rightmost columns with any ink, the pale hairline included.
 async function inkColumns(png: Buffer): Promise<[number, number]> {

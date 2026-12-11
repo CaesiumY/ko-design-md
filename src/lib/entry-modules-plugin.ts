@@ -6,18 +6,14 @@ import { coerceServiceTokens } from "./service-tokens"
 import type { ServiceSummary, SiteFrontmatter } from "./content-types"
 import type { Plugin } from "vite"
 
-// What the pages load of the catalog, made at build time (docs/adr/0018, #330).
+// What the pages load of the catalog, made at build time (docs/adr/0018).
 //
-// - `virtual:entry-summaries`: the home's list, every entry's summary in
-//   catalog order, and which file holds each slug. Built in Node with the same
-//   `buildSiteDoc` the server runs, so the tagline and token count follow one
-//   rule, and neither entry text nor the code that derives them from it
-//   reaches the code every page loads.
+// - `virtual:entry-summaries`: every entry's summary in catalog order, and which
+//   file holds each slug. Built in Node with the server's `buildSiteDoc`, so
+//   neither entry text nor the code deriving the tagline reaches page code.
 // - `/services/{file}.md?entry`: one entry's DESIGN.md text and checked token
-//   sidecar in one module. `entry-catalog.ts` globs these without `eager`, so
-//   each becomes its own hashed file that a detail page loads when it opens.
-//
-// The same build-time pattern as `virtual:site-frontmatter` (docs/adr/0011).
+//   sidecar. `entry-catalog.ts` globs these without `eager`, so each becomes
+//   its own hashed file.
 
 const ENTRY_SUMMARIES_MODULE_ID = "virtual:entry-summaries"
 // `entry-catalog.ts` writes this query out in its glob: `import.meta.glob`
@@ -140,10 +136,9 @@ export function entryModulesPlugin(): Plugin {
       }
       return `export default ${moduleLiteral({ raw, tokens })};\n`
     },
-    // In dev, the list follows an entry that is created, edited or deleted,
-    // as `virtual:site-frontmatter` does. An entry's own module follows its
-    // file, which Vite ties to it, and its token sidecar created, edited or
-    // deleted, which the server's eager glob of every sidecar also follows.
+    // In dev, the list follows entries created, edited or deleted. An entry's
+    // own module follows its file (Vite ties them) and its token sidecar, as the
+    // server's eager sidecar glob does.
     hotUpdate({ file, modules }) {
       const graph = this.environment.moduleGraph
       const entryId = entryIdBySidecar.get(toPosix(file))

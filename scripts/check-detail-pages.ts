@@ -5,16 +5,15 @@ import { highlightRawMarkdown } from "../src/lib/shiki-highlighter"
 import { readSiteFrontmatter } from "../src/lib/site-frontmatter"
 
 // Run by `pnpm test:http` against the built server: every entry's detail page
-// serves its source file as written (#330, #900, #901). The pages read an
-// entry from its own built file; the server routes read the whole catalog.
-// Whichever way the data comes, what a visitor or an agent gets is compared
-// with `services/<file>.md` itself:
+// serves its source file as written. The pages read an entry from its own built
+// file and the server routes read the whole catalog, so what a visitor or an
+// agent gets either way is compared with `services/<file>.md` itself:
 //
 // - `DESIGN.md`, `llms.txt` and the Markdown answer at the page's address are
 //   the file's bytes;
 // - the server-rendered page carries the file highlighted by the same
-//   `highlightRawMarkdown` the MD tab runs, once and unescaped (the loader's
-//   serialized copy is escaped, so it does not count).
+//   `highlightRawMarkdown` the MD tab runs, exactly one copy and unescaped
+//   (the loader's serialized copy is escaped, so it does not count).
 
 const SERVICES_DIR = fileURLToPath(new URL("../services/", import.meta.url))
 

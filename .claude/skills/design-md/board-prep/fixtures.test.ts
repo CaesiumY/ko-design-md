@@ -25,11 +25,11 @@ import {
   DESIGN_MD_BOARD_PREP_TEMPLATES,
 } from "../../../../src/lib/skill-asset-paths"
 
-// Guards the board-prep reference inputs (#785). These files are cut down from
-// two real onboardings and land in a public repository, so the checks are the
-// ticket's acceptance criteria turned into assertions: text only, small, no
-// machine-local paths, and ids that still line up from claim to ledger after
-// the cut. What each later ticket does with the files is that ticket's test.
+// Guards the board-prep reference inputs. These files are cut down from two
+// real onboardings and land in a public repository, so they must stay text
+// only, small, free of machine-local paths, and keep ids that line up from
+// claim to ledger after the cut. What a later script does with the files is
+// that script's test.
 
 // Paths come from `skill-asset-paths.ts` (`.claude/rules/skill-wiring.md`) and
 // resolve from the repository root the way `readRepoFile` does. A file this
@@ -158,8 +158,8 @@ describe("board-prep reference inputs: what may ship", () => {
     // The adoption table repeats each lens's reasoning per row, so it is the
     // largest file by design.
     expect(sizes.filter(({ bytes }) => bytes > 64 * KIB)).toEqual([])
-    // The total bounds the reference inputs, which is what the ticket asks to
-    // be small. Templates and the README are prose and grow with later tickets.
+    // The total bounds the reference inputs only. Templates and the README are
+    // prose and grow as later scripts use them.
     const total = sizes
       .filter(({ file }) => file.startsWith("fixtures/"))
       .reduce((sum, { bytes }) => sum + bytes, 0)
@@ -218,8 +218,8 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
   })
 
   // The README's adoption rule, run over the three verdicts of each cluster.
-  // #796 writes the real script against this table, so the rule as written and
-  // the rows it is said to have produced must agree, on every status.
+  // The adoption script is written against this table, so the rule as written
+  // and the rows it is said to have produced must agree, on every status.
   it("derives each row's status, tally, and corrected text from its verdicts", () => {
     const nameOf = (verdict: string) =>
       ["확인", "정정", "반증", "미검토"].find((name) =>

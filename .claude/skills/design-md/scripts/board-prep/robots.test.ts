@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { parseRobots } from "../../../docs-crawler/scripts/crawl/fetch-page"
 import { robotsGate } from "./robots"
 
-// The collector asks robots.txt about an address twice (#790): before it opens
+// The collector asks robots.txt about an address twice: before it opens
 // the address it was given, and again about the address the page ended on,
 // since a redirect can lead to a path or a host robots.txt closes.
 

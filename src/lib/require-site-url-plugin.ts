@@ -2,11 +2,9 @@ import { trimSiteUrl } from "./trim-site-url"
 import type { Plugin } from "vite"
 
 // Fails `vite build` when VITE_SITE_URL is missing or holds only spaces and
-// slashes.
-// `site-config.ts` refuses to run a production bundle without it, but that check
-// is bundled into the output: it fires on the first request, after the build has
-// already reported success. `scripts/e2e-server.ts` then serves such output as
-// fresh.
+// slashes. The runtime check in `site-config.ts` only fires on the first request,
+// after the build has reported success, and `scripts/e2e-server.ts` would serve
+// that output as fresh.
 //
 // `config.env` is what Vite inlines into `import.meta.env`, so a value from the
 // shell and one from a `.env` file both count.

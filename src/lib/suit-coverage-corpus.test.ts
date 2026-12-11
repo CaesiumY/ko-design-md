@@ -4,28 +4,18 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { coveredCodePoints } from "./font-cmap"
 
-// The site draws its text in the SUIT file `src/styles.css` declares. That
-// package ships more than one build of the face: the variable `.woff2` it uses
-// is a subset, while `fonts/variable/ttf/SUIT-Variable.ttf` covers every Hangul
-// syllable. A glyph the declared file lacks is drawn by a system font in the
-// middle of a SUIT line, and nothing else would notice.
+// The site draws its text in the SUIT file `src/styles.css` declares (read from
+// that `@font-face`, not written here). The package's `.woff2` is a subset of
+// its `.ttf`, and a glyph the declared file lacks is drawn by a system font in
+// the middle of a SUIT line with nothing else noticing.
 //
-// So this asks the one question that can go quietly wrong: does any Hangul
-// syllable or compatibility jamo (ㄱ…ㅎ, the category index letters) in the
-// catalogue and source files fall outside the declared file? Symbols outside it
-// (— ≤ ≥ and the like) are known and accepted, so they are not asserted here.
-// Text a visitor types (the home search box, `?q=`) is not in those files and
-// is not covered; see the comment above the @font-face.
+// So: does any Hangul syllable or compatibility jamo (ㄱ…ㅎ) in the catalogue and
+// source files fall outside the declared file? Symbols (— ≤ ≥) are accepted and
+// not asserted. Text a visitor types is not covered; see the @font-face comment.
 //
-// The file is read from the `@font-face` in `src/styles.css`, not from a path
-// written here, so changing that declaration changes what is checked.
-//
-// Screen text comes from the catalogue, the routes and components, and data
-// modules under `src/lib` (category names, for one). Telling those apart by path
-// would let a new one slip through, so every non-test `.ts`/`.tsx` under `src`
-// is read, which also takes in developer-facing messages: a rare syllable there
-// fails this too. `src/og` is left out: social cards draw with the package's
-// static .otf files, which `src/og/og-font-coverage.test.ts` checks.
+// Every non-test `.ts`/`.tsx` under `src` is read, since telling screen text
+// apart by path would let a new source slip through; developer-facing messages
+// come along. `src/og` is left out: `src/og/og-font-coverage.test.ts` covers it.
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 

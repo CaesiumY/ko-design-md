@@ -10,11 +10,9 @@ interface Props {
 const DEFAULT_HEIGHT = 1200
 
 export function PreviewFrame({ slug, theme }: Props) {
-  // Why no inline pre-hydration script: mutating iframe.style.height before
-  // React hydrates triggers a mismatch error in React 19, which then refuses
-  // to attach event handlers anywhere in the affected subtree (the toggle
-  // becomes inert). We accept a brief 1200px → measured-height step on mount
-  // in exchange for a clean hydration.
+  // No inline pre-hydration script: changing iframe.style.height before React
+  // hydrates is a mismatch, and React then attaches no handlers in that subtree
+  // (the toggle goes inert). A brief 1200px → measured-height step is the cost.
   const [height, setHeight] = useState<number>(DEFAULT_HEIGHT)
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
@@ -43,12 +41,9 @@ export function PreviewFrame({ slug, theme }: Props) {
     applyTheme()
     iframe.addEventListener("load", applyTheme)
     return () => iframe.removeEventListener("load", applyTheme)
-    // `slug` is a dependency even though nothing in the body reads it: the
-    // iframe is keyed by slug, so a slug change replaces the element. Without
-    // it the effect keeps its listener on the detached element and never
-    // touches the new document, which opens at the file's own
-    // `data-theme="light"` while the toggle still reads dark. The height effect
-    // below already lists both for the same reason.
+    // `slug` is a dependency though the body never reads it: the iframe is keyed
+    // by slug, so without it the listener stays on the detached element and the
+    // new document opens light while the toggle still reads dark.
   }, [theme, slug])
 
   // Same-origin iframe lets us read contentDocument directly. We measure on
@@ -97,12 +92,8 @@ export function PreviewFrame({ slug, theme }: Props) {
     }
   }, [theme, slug])
 
-  // One document serves both themes now (issue #235), so switching theme is an
-  // attribute change inside the loaded document rather than a navigation. That
-  // removes the reason the iframe used to be keyed by src and remounted: a
-  // theme switch no longer touches the joint session history at all, so it
-  // cannot leave an entry for the Back button to undo. A slug change still
-  // navigates, and still keys the element.
+  // One document serves both themes, so a theme switch leaves no history entry
+  // for the Back button to undo. A slug change navigates and keys the element.
   const src = `/preview/${slug}/preview.html`
 
   return (

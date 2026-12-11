@@ -1,8 +1,7 @@
 // The marks of entry content that `pnpm test:http` looks for in the code a
-// built page loads up front (#330, #900, docs/adr/0018). Which chunks those
-// are is `upFrontChunks` (client-bundle.ts); an entry's own file, loaded with
-// `import()` when its page opens, is the one place entry content belongs in
-// client code, and that walk does not reach it.
+// built page loads up front (docs/adr/0018; the chunks come from `upFrontChunks`).
+// An entry's own file, loaded with `import()` when its page opens, is the one
+// place entry content belongs in client code, and that walk does not reach it.
 
 import type { Chunk } from "./client-bundle"
 
@@ -46,16 +45,14 @@ function usable(value: unknown): value is string {
 }
 
 /** The marks of entry content: the first citation every DESIGN.md body
- *  carries (`[src:1]`; the about page shows the form itself as `[src:N]`, so
- *  the bare prefix is not one), and one string from each token sidecar long
- *  enough to be its own. If a body ever lacked `[src:1]`, the check that every
- *  marker is in some entry file would still pass on the others; the sidecar
- *  markers cover each entry one by one. A note comes first: a short one can also be an entry's design system
- *  name, which the home rightly shows, so it has to be long. A sidecar whose
- *  notes are all short (hex codes) is marked by another long value, such as a
- *  shadow. Every sidecar yields a marker, or this throws: one that yields
- *  none could slip back into page code unseen. Keyed by sidecar file name,
- *  valued by its JSON text. */
+ *  carries (`[src:1]`; the about page shows `[src:N]`, so the bare prefix is
+ *  not one), and one string from each token sidecar long enough to be its own.
+ *  The sidecar markers cover entries one by one: a body without `[src:1]` would
+ *  still let the check that every marker is in some entry file pass on the
+ *  others. A long note comes first (a short one can be a design system name the
+ *  home shows), else another long value such as a shadow. A sidecar that yields
+ *  no marker throws, since it could slip back into page code unseen. Takes
+ *  sidecar JSON text keyed by file name. */
 export function entryDataMarkers(
   sidecars: Readonly<Record<string, string>>
 ): Array<string> {

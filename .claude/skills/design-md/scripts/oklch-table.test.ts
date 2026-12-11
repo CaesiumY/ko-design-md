@@ -29,7 +29,7 @@ const rowsOf = (table: string): Array<[string, string]> =>
 
 describe("colour table: values", () => {
   // The expected side is the table an earlier onboarding computed with the
-  // repository's converter (#785 cut it into the reference inputs).
+  // repository's converter, kept as a reference input.
   it("gives the KB onboarding's colours the values its table has", () => {
     const expected = rowsOf(readRepoFile(DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE))
     expect(expected.length).toBeGreaterThan(0)

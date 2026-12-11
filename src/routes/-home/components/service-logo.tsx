@@ -58,9 +58,8 @@ export function ServiceLogo({
 
   // A new logo address (HMR, navigation to another service) clears a stale
   // failure during render, so the first commit already tries the new image —
-  // React's "adjusting state when a prop changes" pattern, with no effect
-  // (#537). Every change retries, including a return to an address that
-  // failed before: the failure may have been transient.
+  // React's "adjusting state when a prop changes" pattern, with no effect.
+  // Every change retries: the failure may have been transient.
   const [seenLogo, setSeenLogo] = useState(logo)
   if (logo !== seenLogo) {
     setSeenLogo(logo)

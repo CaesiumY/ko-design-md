@@ -1,27 +1,21 @@
 // What a built page's browser code pulls in, read from the chunks the site
 // serves. `pnpm test:http` walks it once and runs every check on the result:
-// no entry content up front (#900, docs/adr/0018), no shiki up front (#901).
+// no entry content up front (docs/adr/0018) and no shiki up front.
 //
-// "Up front" is what a page's HTML names as a module script or a
-// modulepreload, and everything those import statically. A static import
-// (`import{x}from"./a.js"`, `import"./a.js"`, `import*as n from"./a.js"`,
-// `export{x}from"./a.js"`, `export*from"./a.js"`) loads with the importing
-// chunk. A dynamic one (`import(\`./a.js\`)`) waits until called: an entry's
-// own file and the highlighter load that way, so it is followed only when
-// asked. The patterns read rolldown's minified output, which writes static
-// specifiers in double quotes and dynamic ones in backticks; optional
-// whitespace and either quote keep an unminified build readable too.
+// "Up front" is what a page's HTML names as a module script or modulepreload,
+// plus everything those import statically. Dynamic imports (an entry's own file,
+// the highlighter) are followed only when asked. The patterns read rolldown's
+// minified output (static specifiers in double quotes, dynamic in backticks);
+// optional whitespace and either quote keep an unminified build readable too.
 //
-// Only a specifier shaped like a built chunk is followed: a relative path to
-// `{name}-{hash}.js`, with rolldown's 8-character hash. An entry's own file
-// carries its DESIGN.md as a string, and a code example there can read
-// `import { theme } from "./theme"`; that is text, not an import. A DESIGN.md
-// line naming a file of that exact shape would still be followed, and fail the
-// walk with a 404. If the build names every chunk another way, the walk stops
-// short of the entry files and shiki, and `pnpm test:http` fails on finding
-// neither (scripts/check-page-code.ts). One chunk given a fixed name (a
-// `manualChunks` group named without a hash, say) would be skipped without a
-// word, so a naming rule like that in vite.config.ts changes `CHUNK` too.
+// Only a relative `{name}-{hash}.js` with rolldown's 8-character hash is
+// followed, so a code example inside an entry's DESIGN.md string is not taken
+// for an import; a DESIGN.md line naming a file of that exact shape is still
+// followed and fails the walk with a 404. If the build names every chunk another
+// way, the walk finds neither entry files nor shiki and `pnpm test:http` fails
+// (scripts/check-page-code.ts). A chunk given a fixed name (a hashless `manualChunks` group)
+// would be skipped silently, so such a naming rule in vite.config.ts changes
+// `CHUNK` too.
 const CHUNK = String.raw`\.{1,2}\/(?:[\w.-]+\/)*[\w.-]+-[\w-]{8}\.js`
 
 // A dynamic `import("./x.js")` has a parenthesis between the keyword and the

@@ -5,13 +5,12 @@ import { entryDataMarkers, findMarkers } from "../src/lib/entry-code-check"
 import type { Chunk } from "../src/lib/client-bundle"
 
 // Run by `pnpm test:http` against the built server: what every page with a
-// screen route loads up front (#330). A route's component is code-split into a
-// chunk that only its own page loads, so each page is checked, and one detail
-// page stands for them all. It must carry no entry content (#900,
-// docs/adr/0018): a chunk that does means someone imported the whole catalog
-// into client code again, and every page would grow with every entry once
-// more. And it must not include shiki (#901): only the detail page's DESIGN.md
-// tab highlights, and it loads the highlighter when it does.
+// screen route loads up front. A route's component is code-split into a chunk
+// that only its own page loads, so each page is checked, and one detail page
+// stands for them all. It must carry no entry content (docs/adr/0018): a chunk
+// that does means client code imports the whole catalog, and every page grows
+// with every entry. And it must not include shiki: only the detail page's
+// DESIGN.md tab highlights, and it loads the highlighter when it does.
 //
 // Both checks read one walk of the served chunks (`upFrontChunks`). Each also
 // checks that what it looks for exists in the files the site can load at all,

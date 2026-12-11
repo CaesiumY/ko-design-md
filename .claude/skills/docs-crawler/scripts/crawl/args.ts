@@ -1,6 +1,5 @@
-// CLI argument parsing for the docs crawler. Kept in its own module so it can
-// be unit-tested directly: importing crawl.ts would run its top-level `main()`
-// and kick off a real crawl, so the parser lives here instead.
+// CLI argument parsing for the docs crawler, apart from crawl.ts so it can be
+// unit-tested: importing crawl.ts runs its top-level `main()`, a real crawl.
 
 import { resolve } from "node:path"
 
@@ -16,10 +15,8 @@ export function parseArgs(argv: Array<string>): CliArgs {
   let url = ""
   let outDir = ""
   let seedsRaw = ""
-  // Images are localized by default so the corpus is self-contained (renderers
-  // like Claude Design can't reach external URLs). Callers opt back into raw
-  // external URLs with --external-images. --download-images is still accepted
-  // as a now-redundant backward-compatible alias.
+  // Localized by default (see `CrawlOptions.downloadImages`). --download-images
+  // stays as an alias for callers that pass it; the last image flag wins.
   let downloadImages = true
   const extraPositionals: Array<string> = []
   for (let i = 0; i < args.length; i++) {
@@ -67,8 +64,6 @@ export function parseArgs(argv: Array<string>): CliArgs {
     console.error(`[crawl] Invalid URL: ${url}`)
     process.exit(1)
   }
-  // Parse seeds: comma-separated, trim whitespace, resolve relatives against
-  // the site origin, and drop anything malformed.
   const seeds = seedsRaw
     .split(",")
     .map((s) => s.trim())
