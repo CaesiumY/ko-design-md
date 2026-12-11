@@ -68,12 +68,12 @@ export async function checkLogoCopies(dir: string): Promise<Array<string>> {
       const fresh = await makeCopy(original, width)
       const keep = fresh.length < original.length
       const file = copyName(name)
+      const present = have.delete(file)
       if (!keep) {
-        if (have.has(file))
+        if (present)
           problems.push(`w${width}/${file}: ${name} no longer needs a copy`)
         continue
       }
-      have.delete(file)
       const path = join(sub, file)
       if (!existsSync(path)) {
         problems.push(`w${width}/${file} is missing for ${name}`)

@@ -75,8 +75,9 @@ describe("buildLogoCopies / checkLogoCopies", () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
     writeFileSync(join(dir, "w72", "tiny.webp"), "x")
-    expect((await checkLogoCopies(dir)).join("\n")).toMatch(
-      /w72\/tiny\.webp: tiny\.png no longer needs a copy/
-    )
+    // Reported once, as "no longer needs a copy" — not also as an orphan.
+    expect(await checkLogoCopies(dir)).toEqual([
+      "w72/tiny.webp: tiny.png no longer needs a copy — run `pnpm logos:build` and commit the result",
+    ])
   })
 })
