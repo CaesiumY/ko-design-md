@@ -127,4 +127,29 @@ describe("ServiceLogo", () => {
       "/logos/a.svg"
     )
   })
+
+  it("retries the original once when the copy fails, then shows the badge", () => {
+    const png = "https://getdesign.kr/logos/toss-logotype.png"
+    const { container } = render(<Subject logo={png} />)
+    const src = () => container.querySelector("img")?.getAttribute("src")
+    expect(src()).toBe("/logos/w72/toss-logotype.webp")
+
+    fireEvent.error(container.querySelector("img")!)
+    expect(src()).toBe("/logos/toss-logotype.png")
+
+    fireEvent.error(container.querySelector("img")!)
+    expect(container.querySelector("img")).toBeNull()
+    expect(container.textContent).toBe("T")
+  })
+
+  it("tries the copy again for a new address after the original was tried", () => {
+    const png = "https://getdesign.kr/logos/toss-logotype.png"
+    const { container, rerender } = render(<Subject logo={png} />)
+    fireEvent.error(container.querySelector("img")!)
+    rerender(<Subject logo={A} />)
+    rerender(<Subject logo={png} />)
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "/logos/w72/toss-logotype.webp"
+    )
+  })
 })

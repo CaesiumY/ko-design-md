@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import { LOGO_COPY_WIDTHS, emptyLogoCopies } from "../src/lib/logo-copy-src"
 import { buildLogoCopies, checkLogoCopies } from "../src/lib/logo-copies-build"
 
 // Codegen for the small WebP logo copies (public/logos/w72, w240) and the list
@@ -37,8 +38,8 @@ async function main() {
 }
 
 function listFromDisk() {
-  const out: Record<string, Array<string>> = {}
-  for (const w of [72, 240]) {
+  const out = emptyLogoCopies()
+  for (const w of LOGO_COPY_WIDTHS) {
     const sub = path.join(DIR, `w${w}`)
     const have = fs.existsSync(sub) ? new Set(fs.readdirSync(sub)) : new Set()
     out[w] = fs

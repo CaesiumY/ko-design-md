@@ -13,6 +13,13 @@ export type LogoCopyWidth = (typeof LOGO_COPY_WIDTHS)[number]
 /** Which PNG originals have a copy, per width. SVGs and larger copies have none. */
 export type LogoCopies = Readonly<Record<LogoCopyWidth, ReadonlyArray<string>>>
 
+/** A manifest with no copies at any width; build and check code fills it per width. */
+export function emptyLogoCopies(): Record<LogoCopyWidth, Array<string>> {
+  const out = {} as Record<LogoCopyWidth, Array<string>>
+  for (const w of LOGO_COPY_WIDTHS) out[w] = []
+  return out
+}
+
 const LOCAL_PNG = /^\/logos\/([^/?#]+\.png)$/
 
 /** The copy's site path for an original file name such as `toss.png`. */
