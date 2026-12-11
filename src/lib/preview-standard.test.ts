@@ -902,6 +902,10 @@ describe("the preview standard — the frame", () => {
     ["<!doctype", '<!doctype x "> <script>document.title = 1</script> ">'],
     ["<?", '<?x "> <script>document.title = 1</script> ">'],
     ["</ and no letter", '</ "> <img src="x.png" onerror="this.remove()"> ">'],
+    [
+      "</ and no letter, before an unquoted handler",
+      '</ "> <img src=x onerror=this.remove()> ">',
+    ],
   ])(
     "stops a script of the preview's own after a %s that a browser closes at the first >",
     (_opens, afterMain) => {

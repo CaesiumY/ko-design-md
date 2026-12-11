@@ -244,9 +244,11 @@ const TEXT_ONLY_ELEMENTS = new Set([
  *
  * Where it parts from a browser, with no claim to have it all:
  *
- * - A quote character in an unquoted value (`title=it's`) opens a quoted
- *   span, as it does for the walk (`findTagEnd`), so the tag runs on to the
- *   next such quote and the tags in between are not read.
+ * - A quote character in an unquoted value (`title=it's`), in the name of
+ *   an attribute (`x"`) or in the name of a close tag (`</b"x>`) opens a
+ *   quoted span, as it does for the walk (`findTagEnd`), so the tag runs on
+ *   to the next such quote and the tags in between are not read. A browser
+ *   takes none of them for a quote.
  * - Inside `<svg>` or `<math>` the names on the list above are read as they
  *   are in HTML. There a browser parses what `<title>` holds as markup and
  *   closes a self-closing `<style/>` on the spot; this skips to the next
@@ -279,18 +281,20 @@ export function startTagsOf(html: string): Array<StartTag> {
     }
 
     const next = html[lt + 1] ?? ""
-    // A close tag reads its attributes as a start tag does, a quoted `>`
-    // included. The rest a browser closes at the first `>`, a quote or not:
-    // a doctype, and `<!`, `<?` or `</` with no letter after it, which it
-    // takes for a comment.
-    const closeTag = next === "/" && /[a-zA-Z]/.test(html[lt + 2] ?? "")
-    if (next === "!" || next === "?" || next === "/") {
-      const end = closeTag
-        ? findTagEnd(html, lt + 2)
-        : html.indexOf(">", lt + 1)
+    if (next === "/" && /[a-zA-Z]/.test(html[lt + 2] ?? "")) {
+      // A close tag reads its attributes as a start tag does, a quoted `>`
+      // included.
+      const end = findTagEnd(html, lt + 2)
       if (end === -1) break
       if (/^\/template[\s/>]/i.test(html.slice(lt + 1, lt + 11)))
         templates = Math.max(0, templates - 1)
+      i = end + 1
+      continue
+    }
+    if (next === "!" || next === "?" || next === "/") {
+      // A doctype, and what a browser takes for a comment.
+      const end = html.indexOf(">", lt + 1)
+      if (end === -1) break
       i = end + 1
       continue
     }
