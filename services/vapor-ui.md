@@ -3,7 +3,7 @@ name: 구름
 design_system_name: Vapor UI
 slug: vapor-ui
 category: developer
-last_updated: "2026-12-01"
+last_updated: "2026-12-12"
 created_at: "2026-05-10"
 lang: ko
 logo: https://getdesign.kr/logos/goorm.png
@@ -513,6 +513,7 @@ fonts:
   font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif'   # 상류 --vapor-typography-fontFamily-sans (@vapor-ui/core 1.3.0 과 1.7.0 이 같은 값)
   font-mono: '"Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'   # 상류 --vapor-typography-fontFamily-code (@vapor-ui/core 1.7.0), 1.3.0 은 첫 이름을 FiraCode 로 적음
 font-mono-src: https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 ---
 
 # Vapor UI — design.md
@@ -640,6 +641,8 @@ aliases는 raw 토큰 이름만 참조한다 — 값은 base palette에서 유�
 > **글꼴 정정(2026-12-01).** 숫자 자리의 글꼴을 `Inter` 로 적었던 서술을 지웠다. `@vapor-ui/core` 1.3.0 과 1.7.0 의 테마 CSS 에는 `Inter` 라는 이름이 없고, 글꼴 패밀리 토큰은 `sans` 와 `code` 두 가지다 [src:4][src:6]. 문서 사이트의 레이아웃 코드(`apps/website/src/app/layout.tsx`)는 Next.js 의 글꼴 불러오기로 `Inter` 를 불러와 `<html>` 에 걸지만 [src:5], 2026-12-01 에 홈과 시작하기 쪽을 1440 너비에서 재어 보니 `<body>` 는 Pretendard Variable 로 시작하는 목록을 받았고 `Inter` 로 그려진 글자는 없었다 [src:1]. `fonts:` 맵의 `font-sans` 와 `font-mono` 는 1.7.0 의 `--vapor-typography-fontFamily-sans`, `--vapor-typography-fontFamily-code` 값이고 [src:6], 1.3.0 은 code 의 첫 이름을 `FiraCode` 로 붙여 적는다 [src:4]. `font-mono-src` 는 문서 사이트가 불러오는 Google Fonts 의 Fira Code 스타일시트 주소이며 [src:5], Fira Code 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7]. 크기와 줄 높이 사다리의 기준 판은 [src:4] 다.
 
 폰트 패밀리는 두 갈래다 [src:6]. **Sans (web)**는 Pretendard로 한글과 라틴이 단일 metric을 공유한다. **Code**는 Fira Code다. 문서 사이트는 jsdelivr의 Pretendard v1.3.9와 Google Fonts의 Fira Code를 불러온다 [src:5].
+
+Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:8], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다.
 
 무게 토큰은 4단이다 — `fontWeight-400` · `fontWeight-500` · `fontWeight-700` · `fontWeight-800`. **`600` 단은 존재하지 않는다** [src:4][src:1].
 
@@ -996,3 +999,4 @@ Vapor 시스템은 imagery treatment를 강제하지 않는다. goorm 마케팅 
 5. https://github.com/goorm-dev/vapor-ui — GitHub 모노레포(6 패키지 구조: core / hooks / icons / codemod / color-generator / css-generator, README 카피). **루트 URL 하나가 본문 인용의 대부분을 떠받치고 있어**, 개별 주장을 이 링크만으로 확인하기 어렵다. 토큰 값은 [src:4]의 배포 CSS가, 정책·카피 서술은 이 저장소의 README와 docs 소스가 각각 1차 근거다.
 6. https://cdn.jsdelivr.net/npm/@vapor-ui/core@1.7.0/ — `@vapor-ui/core` 1.7.0 배포본의 파일 목록(jsDelivr, 버전 고정). 이 문서 색의 기준 판이다 — 팔레트와 시맨틱 alias 는 `dist/styles/themes.css.ts.vanilla.css`, 컴포넌트가 쓰는 alias 는 `dist/components/*/*.css.ts.vanilla.css`(41개)다. 컴포넌트 치수와 규약의 기준은 [src:4] 다.
 7. https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/OFL.txt — Google Fonts 저장소의 Fira Code 라이선스 파일(SIL Open Font License 1.1).
+8. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

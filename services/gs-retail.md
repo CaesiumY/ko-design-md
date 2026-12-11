@@ -2,7 +2,7 @@
 name: 우리동네GS
 slug: gs-retail
 category: commerce
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: "2026-08-30"
 lang: ko
 logo: https://getdesign.kr/logos/gs-retail.png
@@ -43,6 +43,7 @@ spacing:
   icon-hit-area: 40px   # 헤더 아이콘 버튼의 40×40 정사각 hit-area 컨테이너
 fonts:
   font-sans: "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", system-ui, sans-serif"   # 네이티브 확정값 아님 — 웹뷰 @font-face 와 GS ALL BI 규정에서 취한 작업 기준선
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 ---
 
 # 우리동네GS — design.md
@@ -93,6 +94,8 @@ fonts:
 **네이티브 UI 서체 패밀리명은 확인되지 않았다.** 이 절에서 확정된 것은 값 하나뿐이다 — 홈 화면 '많이 찾는 서비스' 섹션 헤더가 `{typography.section-header}`, 즉 18px / FontWeight 700 이고 색은 `{colors.primary-dark}` 다 [src:7]. 이 값은 공식 기술블로그 원문의 Dart 코드에서 그대로 나온다.
 
 패밀리 쪽은 정황 증거만 있다. 첫째, 앱 내부 기능인 GS ALL 멤버십의 BI 규정이 국·영문 모두 Pretendard Variable 로 지정돼 있다 [src:19]. 둘째, 앱 안에서 열리는 그 웹뷰가 Pretendard 를 자체 호스팅하며 `@font-face` 로 Light 300 · Regular 400 · Medium 500 · SemiBold 600 · Bold 700 다섯 굵기를 모두 로드한다 [src:18]. **그러나 이 둘은 웹뷰와 BI 규정이지 Flutter 네이티브 화면의 근거가 아니다.** "정황상 Pretendard 계열일 가능성이 높으나 네이티브 UI 서체는 미확인"이 정확한 선이고, 이 문서는 그 선을 넘지 않는다. frontmatter 의 `font-sans` 스택은 확정이 아니라 소비자가 출발점으로 쓸 작업 기준선이며, 그 사실을 토큰 주석에 적어 두었다.
+
+Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:27], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다. 네이티브 서체가 확인되지 않았다는 위 단서는 그대로다.
 
 오귀속을 부르는 후보가 둘 있으니 미리 잘라 둔다. GS25 데스크톱 웹사이트 CSS 의 `NanumBarunGothic` 은 **데스크톱 사이트 전용**이며 앱 서체 근거가 아니다 [src:9]. 같은 사이트의 다른 번들에 Pretendard 가 100~900 전 굵기로 `@font-face` 선언돼 있지만 실제 렌더링된 `body` 의 font-family 는 여전히 `NanumBarunGothic` 이었다 — **선언만 있고 미적용**이므로 어느 쪽도 앱 서체 근거가 못 된다 [src:9]. 웹뷰 CSS 에 `Roboto, sans-serif` 가 43건 등장하는 것도 Vuetify 기본값이지 브랜드 지정이 아니다 [src:18]. 기업 CI 서체인 영문 Whitney·국문 윤고딕 100 은 인쇄/기업 아이덴티티 체계이고 앱 UI 체계가 아니다 [src:20].
 
@@ -307,3 +310,4 @@ fonts:
 24. http://web.archive.org/cdx/search/cdx?url=apps.apple.com/kr/app/id426644449&output=json — Wayback CDX API. 이 쿼리가 돌려주는 캡처는 2023-08-09 과 2024-12-20 두 건뿐이고 2026 년 캡처는 없다. Play 쪽은 `url=play.google.com/store/apps/details?id=com.gsr.gs25` 로 같은 API 를 쓴다. 아카이브된 HTML 은 gzip 이라 `curl --compressed` 가 필요하고, 아이콘 URL 은 `og:image` 메타로 추출한다
 25. https://ex-hubpage.grm.gsretail.com/images/btn-logo-woodongs.png — 앱 내부 웹뷰가 참조하는 가로형 워드마크 277×84. 흰색·투명이라 밝은 배경에서는 보이지 않는다
 26. https://woodongs.com/landing/asset/apple-touch-icon-180.6b5c8b16.png — 공식 앱 랜딩 도메인의 apple-touch-icon 180×180. 배경 실측이 시그니처 청록과 같다. 관례 경로 `/apple-touch-icon.png` 는 SPA catch-all 이라 HTML 을 돌려주므로 해시 경로를 써야 한다
+27. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

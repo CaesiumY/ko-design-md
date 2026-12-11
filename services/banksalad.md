@@ -2,7 +2,7 @@
 name: 뱅크샐러드
 slug: banksalad
 category: finance
-last_updated: "2026-10-27"
+last_updated: "2026-12-12"
 created_at: "2026-10-26"
 lang: ko
 logo: https://getdesign.kr/logos/banksalad.png
@@ -446,6 +446,8 @@ gradients:
 fonts:
   font-sans: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Helvetica Neue, Segoe UI, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, sans-serif   # body·button·input·textarea 규칙
   font-ios: Pretendard, -apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, sans-serif   # .font-ios
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
+font-ios-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   ## 새 체계 — text-head-* · text-body-* · text-caption-*
   head-36:
@@ -757,6 +759,8 @@ status 유틸은 `bg-status-{caution,loss,negative,positive,profit}` 과 `text-s
 ## Typography
 
 서체는 Pretendard 하나다. `body,button,input,textarea` 규칙이 `{fonts.font-sans}` 스택과 `-webkit-font-smoothing: antialiased`, `word-break: keep-all` 을 함께 건다 [src:1]. Pretendard 는 `cdn.banksalad.com` 에서 400·500·600·700·800 다섯 굵기를 `font-display: swap` 으로 자체 호스팅하고 [src:6], 홈은 woff2 다섯 개를 preload 한다 [src:2]. 본문과 다른 브랜드 디스플레이 서체는 발행하지 않는다 [src:1].
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:26], `font-sans-src` 와 `font-ios-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다. 브랜드가 `cdn.banksalad.com` 에 자체 호스팅하는 파일 [src:6] 대신, 같은 서체를 가져다 쓰는 쪽이 부를 수 있는 공개 배포본을 적은 것이다.
 
 숫자 고정폭이 기본이다. `--font-feature-default: "tnum","ss01","ss07"` 와 `--font-feature-no-tnum: "ss01","ss07"` 변수, `.font-tnum` · `.font-no-tnum` · `.tabular-nums` 유틸이 있다 [src:1]. 굵기 유틸은 `font-regular` 400 · `font-medium` 500 · 600 · `font-bold` 700 · `font-extrabold` 800 이다 [src:1]. ≈ 1440폭 6개 화면 332요소를 세면 400 이 143, 700 이 99, 500 이 88, 800 이 2이고 600 은 0건이며, 본문 크기는 14px 가 절반(50.6%)이다(렌더 관찰 · 공개 출처 없음).
 
@@ -1142,3 +1146,4 @@ footer             pb-104 pt-40 · md:max-w-[958px]
 23. https://cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1.svg — 헤더 워드마크 SVG(심볼과 글자를 한 파일에 담은 락업)
 24. https://cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1-darkmode.png — 헤더 워드마크 다크 모드 PNG
 25. https://cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1-darkmode.svg — 헤더 워드마크 다크 모드 SVG
+26. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

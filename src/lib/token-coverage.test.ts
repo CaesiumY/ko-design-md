@@ -102,7 +102,13 @@ interface Coverage {
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   "11st": { annotated: 31, judged: 31, drift: 33, webfonts: 1 },
   baemin: { annotated: 172, judged: 172, drift: 199, references: 70 },
-  banksalad: { annotated: 187, judged: 187, drift: 187, references: 203 },
+  banksalad: {
+    annotated: 187,
+    judged: 187,
+    drift: 187,
+    references: 203,
+    webfonts: 2,
+  },
   bezier: {
     annotated: 439,
     judged: 439,
@@ -110,7 +116,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 1004,
     webfonts: 1,
   },
-  chzzk: { annotated: 50, judged: 50, drift: 50 },
+  chzzk: { annotated: 50, judged: 50, drift: 50, webfonts: 1 },
   class101: { annotated: 98, judged: 98, drift: 98 },
   codeit: {
     annotated: 180,
@@ -120,9 +126,21 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     webfonts: 1,
   },
   gmarket: { annotated: 75, judged: 75, drift: 75, references: 17 },
-  greeting: { annotated: 112, judged: 112, drift: 130, references: 51 },
-  "gs-retail": { annotated: 23, judged: 23, drift: 23 },
-  "gs-shop": { annotated: 52, judged: 52, drift: 52, references: 1 },
+  greeting: {
+    annotated: 112,
+    judged: 112,
+    drift: 130,
+    references: 51,
+    webfonts: 1,
+  },
+  "gs-retail": { annotated: 23, judged: 23, drift: 23, webfonts: 1 },
+  "gs-shop": {
+    annotated: 52,
+    judged: 52,
+    drift: 52,
+    references: 1,
+    webfonts: 1,
+  },
   kbstar: { annotated: 61, judged: 61, drift: 61 },
   krds: { annotated: 44, judged: 44, drift: 55, references: 1, webfonts: 1 },
   kyobobook: {
@@ -133,8 +151,14 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     webfonts: 1,
   },
   laftel: { annotated: 32, judged: 32, drift: 32 },
-  "lg-electronics": { annotated: 67, judged: 67, drift: 67 },
-  likelion: { annotated: 39, judged: 39, drift: 39, references: 51 },
+  "lg-electronics": { annotated: 67, judged: 67, drift: 67, webfonts: 1 },
+  likelion: {
+    annotated: 39,
+    judged: 39,
+    drift: 39,
+    references: 51,
+    webfonts: 1,
+  },
   "line-design-system": {
     annotated: 24,
     judged: 24,
@@ -142,14 +166,26 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 1,
     webfonts: 1,
   },
-  nol: { annotated: 37, judged: 37, drift: 39, references: 1 },
-  remember: { annotated: 76, judged: 76, drift: 76 },
-  ridi: { annotated: 141, judged: 141, drift: 142, references: 240 },
+  nol: { annotated: 37, judged: 37, drift: 39, references: 1, webfonts: 1 },
+  remember: { annotated: 76, judged: 76, drift: 76, webfonts: 1 },
+  ridi: {
+    annotated: 141,
+    judged: 141,
+    drift: 142,
+    references: 240,
+    webfonts: 2,
+  },
   "samsung-one-ui": { annotated: 7, judged: 7, drift: 7, webfonts: 1 },
-  "seed-design": { annotated: 229, judged: 229, drift: 241, references: 146 },
+  "seed-design": {
+    annotated: 229,
+    judged: 229,
+    drift: 241,
+    references: 146,
+    webfonts: 1,
+  },
   // 39 role literals became reference rows (no `oklch` of their own) and the
   // 20 palette steps they point at were added (#630): 56 − 39 + 20, 59 − 39 + 20.
-  socar: { annotated: 37, judged: 37, drift: 40, references: 41 },
+  socar: { annotated: 37, judged: 37, drift: 40, references: 41, webfonts: 1 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
   toss: { annotated: 30, judged: 30, drift: 52, references: 2 },
   "vapor-ui": {
@@ -157,7 +193,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     judged: 226,
     drift: 226,
     references: 153,
-    webfonts: 1,
+    webfonts: 2,
   },
   wanted: {
     annotated: 29,
@@ -167,7 +203,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     webfonts: 1,
   },
   yeogi: { annotated: 51, judged: 51, drift: 73, references: 1, webfonts: 1 },
-  zigbang: { annotated: 37, judged: 37, drift: 43 },
+  zigbang: { annotated: 37, judged: 37, drift: 43, webfonts: 1 },
 }
 // Column sums when the table was written (2026-09-12): annotated 1136, judged
 // 1127, drift 1472. Deliberately not asserted — a total is the shared line
