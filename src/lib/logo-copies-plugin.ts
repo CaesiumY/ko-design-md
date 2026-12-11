@@ -18,6 +18,21 @@ export function logoCopiesPlugin(): Plugin {
     configResolved(config) {
       root = config.root
     },
+    // The list is read from folders, not from one file Vite already watches, so
+    // a copy added or removed while `pnpm dev` runs must invalidate the module.
+    configureServer(server) {
+      const dir = join(root, "public/logos")
+      const folders = [dir, ...LOGO_COPY_WIDTHS.map((w) => join(dir, `w${w}`))]
+      server.watcher.add(folders)
+      const refresh = (file: string) => {
+        if (!folders.some((f) => file.startsWith(f))) return
+        if (!/\.(png|webp)$/.test(file)) return
+        const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
+        if (mod) server.reloadModule(mod)
+      }
+      server.watcher.on("add", refresh)
+      server.watcher.on("unlink", refresh)
+    },
     resolveId(id) {
       return id === LOGO_COPIES_MODULE_ID ? RESOLVED_ID : null
     },
