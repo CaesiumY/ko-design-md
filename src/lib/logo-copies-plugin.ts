@@ -11,6 +11,24 @@ export const LOGO_COPIES_MODULE_ID = "virtual:logo-copies"
 
 const RESOLVED_ID = `\0${LOGO_COPIES_MODULE_ID}`
 
+/** The module source for the project at `root`, and the copy files it depends on. */
+export function renderLogoCopiesModule(root: string): {
+  code: string
+  files: Array<string>
+} {
+  const dir = join(root, "public/logos")
+  const copies = listLogoCopies(dir)
+  const files = LOGO_COPY_WIDTHS.flatMap((width) =>
+    copies[width].map((name) =>
+      join(dir, `w${width}`, name.replace(/\.png$/, ".webp"))
+    )
+  )
+  return {
+    code: `export const logoCopies = ${JSON.stringify(copies)};\n`,
+    files,
+  }
+}
+
 export function logoCopiesPlugin(): Plugin {
   let root = process.cwd()
   return {
@@ -39,14 +57,9 @@ export function logoCopiesPlugin(): Plugin {
     },
     load(id) {
       if (id !== RESOLVED_ID) return null
-      const dir = join(root, "public/logos")
-      const copies = listLogoCopies(dir)
-      for (const width of LOGO_COPY_WIDTHS)
-        for (const name of copies[width])
-          this.addWatchFile(
-            join(dir, `w${width}`, name.replace(/\.png$/, ".webp"))
-          )
-      return `export const logoCopies = ${JSON.stringify(copies)};\n`
+      const { code, files } = renderLogoCopiesModule(root)
+      for (const file of files) this.addWatchFile(file)
+      return code
     },
   }
 }

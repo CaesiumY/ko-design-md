@@ -2,9 +2,8 @@ import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { logoCopies } from "virtual:logo-copies"
 import { listLogoCopies } from "./logo-copies-list"
-import { pickLogoSrc } from "./logo-copy-src"
+import { renderLogoCopiesModule } from "./logo-copies-plugin"
 
 describe("listLogoCopies", () => {
   it("lists the PNG originals that have a copy on disk, per width, sorted", () => {
@@ -35,20 +34,17 @@ describe("listLogoCopies", () => {
   })
 })
 
-describe("virtual:logo-copies", () => {
-  // The copies are build output (pnpm logos:build), absent in a fresh checkout,
-  // so only what holds either way is asserted here.
-  it("never rewrites an SVG", () => {
-    expect(pickLogoSrc("/logos/baemin.svg", 24, logoCopies)).toBe(
-      "/logos/baemin.svg"
-    )
-  })
-})
-
-describe("virtual:logo-copies content", () => {
-  it("equals the listing of public/logos on disk", () => {
-    expect(logoCopies).toEqual(
-      listLogoCopies(join(process.cwd(), "public/logos"))
-    )
+describe("renderLogoCopiesModule", () => {
+  it("serves the listing of the project's public/logos as the virtual module", () => {
+    const root = mkdtempSync(join(tmpdir(), "logo-plugin-"))
+    const dir = join(root, "public/logos")
+    mkdirSync(join(dir, "w72"), { recursive: true })
+    writeFileSync(join(dir, "a.png"), "x")
+    writeFileSync(join(dir, "b.png"), "x")
+    writeFileSync(join(dir, "w72", "a.webp"), "x")
+    expect(renderLogoCopiesModule(root)).toEqual({
+      code: 'export const logoCopies = {"72":["a.png"]};\n',
+      files: [join(dir, "w72", "a.webp")],
+    })
   })
 })
