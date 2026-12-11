@@ -108,10 +108,8 @@ describe("splitMergedPreview markup", () => {
     ).toThrow(/nothing to swap/)
   })
 
-  // A `<style>` in a swap or insert template would put the template's own sheet
-  // in place of the dark one, so the dark half would judge a sheet nobody
-  // receives. A plain or nested template is refused too, so that the rule does
-  // not depend on knowing which templates get swapped in.
+  // Why every one of these is refused, swapped in or not, is in
+  // `assertReadableVariants`.
   it.each([
     [
       "a swap template",
@@ -390,11 +388,11 @@ describe("unscopeDarkSheet", () => {
     expect(unscopeDarkSheet(untouched)).toBe(untouched)
   })
 
-  // The converter does not recognise an author's own `html[data-theme="dark"] …`
-  // as already scoped and prefixes it again, so the attribute arrives twice;
-  // stripping one prefix lands back on what the author wrote. Treating the
-  // doubling as a selector nobody writes makes this reader invent
-  // `html .snackbar`, a selector neither half holds.
+  // A merged sheet can carry an author's own `html[data-theme="dark"] …` with
+  // the scope prefixed again, so the attribute arrives twice; stripping one
+  // prefix lands back on what the author wrote. Treating the doubling as a
+  // selector nobody writes makes this reader invent `html .snackbar`, a
+  // selector neither half holds.
   it("returns an author's own html[data-theme] scope, not a bare html", () => {
     const out = unscopeDarkSheet(
       'html[data-theme="dark"][data-theme="dark"] .snackbar{background:#000}'
@@ -483,15 +481,8 @@ describe("unscopeDarkSheet", () => {
     ).toBe('[title="a,b"]{color:red}')
   })
 
-  // Nor is a comma inside a functional pseudo-class. A walk that cut there
-  // would mostly do no harm: `unscopeSelector` strips a prefix and is a no-op
-  // on an arm that has none, and the pieces are rejoined with the commas they
-  // were cut at, so `:is(.a, .b) .x`, `:not(.muted, .ghost)`,
-  // `:has(> .item, > .row)` and a genuine list come back unchanged. The
-  // exception is an arm that is ITSELF a scope compound: cut out of
-  // `:is(.x, [data-theme="dark"].y)`, the second arm would be read as a
-  // top-level selector and inverted to `:root.y` — a selector the author never
-  // wrote, handed to every pair rule as if they had.
+  // Nor is a comma inside a functional pseudo-class. What a walk that cut there
+  // would break is under `splitTopLevel`.
   it("does not invert a compound arm inside a pseudo-class", () => {
     expect(
       unscopeDarkSheet(
@@ -546,7 +537,7 @@ describe("the copy question the pair validator asks", () => {
 // dark half copied byte for byte from light still reached the validator
 // looking different. The catalogue's merged files carry that spacing for good.
 // The dark sheets below are that converter's output for the light sheet above
-// them, made by running it from e0345cc
+// them, made by running it from e0345cc, the last commit that holds it
 // (`git show e0345cc:scripts/merge-preview-themes.mjs > m.mjs && node m.mjs zz`
 // over a scratch tree holding the light/dark pair); do not tidy their spacing.
 const AUTHORED_CSS = `:root{--bg:#fff}
