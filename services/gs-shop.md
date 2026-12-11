@@ -227,7 +227,7 @@ BI 리뉴얼과는 별개로, 2024년 9월에는 행동 데이터를 분석해 �
 
 ## Typography
 
-서체는 Pretendard 하나로 통일돼 있다. 리뉴얼 보도에 "프리텐다드(Pretendard) 글꼴을 적용해 모바일 앱과 TV 방송 등 모든 채널에서 시인성을 높였다"고 명시됐고 [src:7], 라이브에서 계산된 `font-family`도 Pretendard가 1순위이며 `Malgun Gothic`이 한글 폴백으로 명시 포함돼 있다. body 기본 크기는 16px다 [src:1]. 이 문서는 스택을 frontmatter `fonts:`에 그대로 기록하되 별도의 `font-display-src`를 두지 않는다 — Pretendard는 프리뷰 런타임에 기본 번들되어 있어 로드할 외부 웹폰트가 없다.
+서체는 Pretendard 하나로 통일돼 있다. 리뉴얼 보도에 "프리텐다드(Pretendard) 글꼴을 적용해 모바일 앱과 TV 방송 등 모든 채널에서 시인성을 높였다"고 명시됐고 [src:7], 라이브에서 계산된 `font-family`도 Pretendard가 1순위이며 `Malgun Gothic`이 한글 폴백으로 명시 포함돼 있다. body 기본 크기는 16px다 [src:1]. 이 문서는 스택을 frontmatter `fonts:`에 그대로 기록하고, 디스플레이 서체가 따로 없어 `font-display-src`는 두지 않는다.
 
 Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:18], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 

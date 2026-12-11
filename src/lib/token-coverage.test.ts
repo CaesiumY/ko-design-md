@@ -133,7 +133,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 51,
     webfonts: 1,
   },
-  "gs-retail": { annotated: 23, judged: 23, drift: 23, webfonts: 1 },
+  "gs-retail": { annotated: 23, judged: 23, drift: 23 },
   "gs-shop": {
     annotated: 52,
     judged: 52,

@@ -52,7 +52,7 @@ colors:
   opacity-black-10: oklch(0.000 0.000 0.0 / 0.1)   # #000000 · 알파 0.1 · 관측(미발행) · outline-opacity-black-10 · 캐러셀 화살표 외곽선
   opacity-black-5: oklch(0.000 0.000 0.0 / 0.05)   # #000000 · 알파 0.05 · 관측(미발행) · 하단 내비 상단선·이미지 인셋 외곽
 fonts:
-  font-sans: 'Pretendard, "Apple SD Gothic Neo", Roboto, "Arial Helvetica", sans-serif'   # 관찰값 · 홈 배포 CSS body 규칙 순서, 원문에 Arial 과 Helvetica 사이 쉼표 없음
+  font-sans: 'Pretendard, "Apple SD Gothic Neo", Roboto, "Arial Helvetica", sans-serif'   # 관측(미발행) · 홈 배포 CSS body 규칙 순서, 원문에 Arial 과 Helvetica 사이 쉼표 없음
 font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   ## headline — 관측(미발행) · 번들 typography-* 이름에서 typography- 를 뗐다 · 자간 ≈ 렌더 판독
