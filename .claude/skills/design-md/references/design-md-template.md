@@ -47,7 +47,7 @@ category: {{finance|messenger|commerce|delivery|mobility|content|community|trave
 last_updated: "{{YYYY-MM-DD — 기억이 아니라 조회한 날짜}}"
 created_at: "{{YYYY-MM-DD — 카탈로그 정렬 키. last_updated 보다 이를 수 없다}}"
 lang: ko
-logo: https://getdesign.kr/logos/{{slug}}.{{svg|png|webp|avif}}
+logo: https://getdesign.kr/logos/{{slug}}.{{svg|webp|avif}}
 colors:
   ## {{그룹 라벨 — 이 주석 행이 그룹을 연다. 사이드카 `group` 이 되어 Tokens 탭의 구분 라벨로 렌더된다}}
   {{token-name}}: oklch({{L C H}})   # {{용도. 브랜드 발행 #HEX}} ← 트레일링 주석이 사이드카 `note`

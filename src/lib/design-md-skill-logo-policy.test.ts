@@ -2,8 +2,10 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  CATALOG_RULES,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_TEMPLATE,
   readRepoFile,
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
@@ -84,6 +86,40 @@ describe("/design-md logo policy", () => {
     expect(readRepoFile("scripts/validate-draft.ts")).not.toContain(
       "<url|none>"
     )
+  })
+
+  // docs/adr/0020: the catalog keeps raster logos as lossless WebP, so every
+  // place that tells an author which `logo` forms exist names the draft gate's
+  // set, and the skill says what becomes of a PNG it is handed.
+  it("names svg, webp and avif as the logo formats everywhere the URL form is written", () => {
+    const accepted = /LOGO_URL_FORM =\s*\/\^https:[^\n]*\(\?:([a-z|]+)\)\$\//
+      .exec(readRepoFile("src/lib/draft-validator.ts"))?.[1]
+      ?.split("|")
+      .sort()
+    expect(accepted).toEqual(["avif", "svg", "webp"])
+
+    const forms: Array<[string, RegExp]> = [
+      [DESIGN_MD_TEMPLATE, /logos\/\{\{slug\}\}\.\{\{([a-z|]+)\}\}/g],
+      [CATALOG_RULES, /logos\/\*\.\{([a-z,]+)\}/g],
+      ["CONTRIBUTING.md", /logos\/\{slug\}\.\{([a-z|]+)\}/g],
+    ]
+    for (const [path, form] of forms) {
+      const lists = [...readRepoFile(path).matchAll(form)].map((m) => m[1])
+      expect(lists, `${path} must name the logo URL's extensions`).not.toEqual(
+        []
+      )
+      for (const named of lists)
+        expect(named.split(/[|,]/).sort(), path).toEqual(accepted)
+    }
+  })
+
+  it("has the skill save a received PNG and an .ico frame as lossless WebP", () => {
+    const skill = readRepoFile(DESIGN_MD_SKILL)
+    // The intake answer may still be a PNG; it is converted on the way in.
+    expect(skill).toMatch(/`\.png`[^\n]{0,80}lossless WebP/)
+    // The favicon's largest frame goes straight to WebP, never through PNG.
+    expect(skill).toMatch(/`\.ico`[^\n]{0,120}lossless WebP/)
+    expect(skill).not.toMatch(/`\.ico` to `\.png`|saving it as `\.png`/)
   })
 
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.

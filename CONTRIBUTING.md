@@ -83,7 +83,7 @@
   - `last_updated` (YYYY-MM-DD ISO 형식 — 사이트 빌드가 [site-frontmatter.ts](./src/lib/site-frontmatter.ts)에서 엄격히 검증)
   - `created_at` (YYYY-MM-DD — 카탈로그에 처음 추가된 날. 신규 항목은 `last_updated`와 같은 값. 메인 목록 정렬 키라 누락 시 `validate:catalog`가 block)
   - `lang` (본문 언어 — 항목은 한국어 DESIGN.md 하나만 실으므로 `ko`)
-  - `logo` (절대 URL `https://getdesign.kr/logos/{slug}.{svg|png|webp|avif}`, 사이트 상대 경로 불가. 누락 시 `validate:catalog`가 block(`missing-logo`). 예외는 권리자 요청으로 로고를 뺀 항목뿐이며 [TAKEDOWN](./docs/TAKEDOWN.md) 절차를 따른다)
+  - `logo` (절대 URL `https://getdesign.kr/logos/{slug}.{svg|webp|avif}`, 사이트 상대 경로 불가. 래스터 로고는 무손실 WebP 로만 받는다. 받은 PNG 는 픽셀, 크기, 투명도를 그대로 둔 무손실 WebP 로 바꿔 저장하며, `.png` 주소는 `validate:draft`(`logo-png`)가, `public/logos/` 의 `.png` 파일은 `validate:catalog`(`logo-png-file`)가 막는다([ADR 0020](./docs/adr/0020-catalog-logos-are-lossless-webp.md)). 누락 시 `validate:catalog`가 block(`missing-logo`). 예외는 권리자 요청으로 로고를 뺀 항목뿐이며 [TAKEDOWN](./docs/TAKEDOWN.md) 절차를 따른다)
 - 본문의 `[src:N]` 인용이 `## References` 번호와 일치 (출처 목록은 References 한 곳 — frontmatter 에 따로 적지 않는다, [ADR 0004](./docs/adr/0004-public-sources-listed-once.md))
 - `pnpm validate:catalog && pnpm validate:previews && pnpm tokens:check` 통과 (CI 게이트 중 항목 단위로 확인할 수 있는 셋 — 전체는 4절. 스킬 없이 손으로 작성한 항목도 이 커맨드로 자가 검증 가능)
 - `pnpm dev` → `http://localhost:3000/services/{slug}` 상세 페이지 정상 표시
