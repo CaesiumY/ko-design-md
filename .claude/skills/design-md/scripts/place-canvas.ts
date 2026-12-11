@@ -30,8 +30,8 @@ import {
   readIndex,
   readPlan,
 } from "./board-prep/canvas"
-import type { CanvasIndex, CanvasPlan, Sizes } from "./board-prep/canvas"
 import { UsageError } from "./board-prep/plan"
+import type { CanvasIndex, CanvasPlan, Sizes } from "./board-prep/canvas"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))

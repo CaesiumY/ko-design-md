@@ -146,8 +146,11 @@ export async function fetchRendered(
     })
     await page
       .waitForFunction(
-        () =>
-          document.body !== null && document.body.innerText.trim().length > 500,
+        () => {
+          // An XML or SVG page, or one the parser has not reached <body> in, has a null body.
+          const body = document.body as HTMLElement | null
+          return body !== null && body.innerText.trim().length > 500
+        },
         { timeout: RENDER_SETTLE_MS }
       )
       .catch(() => {

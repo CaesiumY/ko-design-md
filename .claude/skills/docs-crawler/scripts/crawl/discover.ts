@@ -68,7 +68,7 @@ export function extractLinks(html: string, baseUrl: string): Array<string> {
   const links: Array<string> = []
   const pattern = /href\s*=\s*(?:["']([^"'#][^"']*)["']|([^"'#\s>]+))/gi
   for (const match of html.matchAll(pattern)) {
-    const href = match[1] ?? match[2]
+    const href = match.at(1) ?? match.at(2)
     if (!href) continue
     try {
       const resolved = new URL(href, baseUrl)

@@ -40,7 +40,7 @@ const DOCUSAURUS_PAGE = `<!doctype html>
   <body>
     <nav class="theme-doc-breadcrumbs"><a href="/">Home</a> / <a href="/docs">Docs</a></nav>
     <article>
-      <h1>Installation<a class="hash-link" href="#installation" title="Direct link to Installation">​</a></h1>
+      <h1>Installation<a class="hash-link" href="#installation" title="Direct link to Installation">\u200B</a></h1>
       <p>Acme UI is distributed as a single npm package that bundles every
       component, hook, and design token the library provides. It targets
       React 18 and newer, and ships with first-class TypeScript types.</p>

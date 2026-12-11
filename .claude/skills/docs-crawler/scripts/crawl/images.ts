@@ -238,9 +238,7 @@ export async function downloadAllImages(
   async function worker(): Promise<void> {
     // Claim the index before the bound check, so an `await` added between them
     // can't let two workers take the same one.
-    while (true) {
-      const idx = cursor++
-      if (idx >= plan.length) break
+    for (let idx = cursor++; idx < plan.length; idx = cursor++) {
       const { url, name } = plan[idx]
       const ok = await downloadImage(url, join(imagesDir, name), userAgent)
       if (ok) result.set(url, name)

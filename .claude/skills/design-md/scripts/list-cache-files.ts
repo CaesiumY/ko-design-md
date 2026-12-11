@@ -20,8 +20,9 @@ import { entryCache } from "./board-prep/plan"
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 function main(): number {
-  const [flag, given, ...rest] = process.argv.slice(2)
-  if (flag !== "--cache" || given === undefined || rest.length > 0) {
+  const args = process.argv.slice(2)
+  const given = args.at(1)
+  if (args[0] !== "--cache" || given === undefined || args.length > 2) {
     console.error("[list-cache-files] usage: --cache <entry cache>")
     return 2
   }

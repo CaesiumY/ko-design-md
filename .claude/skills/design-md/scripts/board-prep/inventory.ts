@@ -3,7 +3,7 @@
 // a later step see that a file it read has changed.
 
 import { createHash } from "node:crypto"
-import { readdirSync, readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import type { InventoryEntry } from "./plan"
 

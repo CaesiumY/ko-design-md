@@ -29,7 +29,6 @@ import {
   fetchStatic,
   isAllowed,
 } from "./crawl/fetch-page"
-import type { RobotsRules } from "./crawl/fetch-page"
 import {
   buildCorpus,
   buildManifest,
@@ -37,13 +36,14 @@ import {
   pageFileName,
 } from "./crawl/corpus"
 import {
+  INLINE_IMAGE_PLACEHOLDER,
   downloadAllImages,
   extractDataUris,
   extractImageUrls,
-  INLINE_IMAGE_PLACEHOLDER,
   rewriteImageUrls,
   saveDataUris,
 } from "./crawl/images"
+import type { RobotsRules } from "./crawl/fetch-page"
 import type { CrawlOptions, PageResult } from "./crawl/types"
 
 const USER_AGENT =
@@ -55,12 +55,12 @@ const MAX_PAGES = 200
 const CONCURRENCY = 5
 
 /** Run `fn` over `items` with a fixed concurrency ceiling, preserving order. */
-async function mapLimit<T, R>(
+async function mapLimit<T, TResult>(
   items: Array<T>,
   limit: number,
-  fn: (item: T) => Promise<R>
-): Promise<Array<R>> {
-  const results: Array<R> = new Array(items.length)
+  fn: (item: T) => Promise<TResult>
+): Promise<Array<TResult>> {
+  const results: Array<TResult> = new Array(items.length)
   let cursor = 0
   async function worker(): Promise<void> {
     while (cursor < items.length) {
