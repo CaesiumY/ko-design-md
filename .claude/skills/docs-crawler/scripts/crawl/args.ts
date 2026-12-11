@@ -15,8 +15,8 @@ export function parseArgs(argv: Array<string>): CliArgs {
   let url = ""
   let outDir = ""
   let seedsRaw = ""
-  // Localized by default (see `CrawlOptions.downloadImages`); --download-images
-  // is accepted and changes nothing.
+  // Localized by default (see `CrawlOptions.downloadImages`). --download-images
+  // stays as an alias for callers that pass it; the last image flag wins.
   let downloadImages = true
   const extraPositionals: Array<string> = []
   for (let i = 0; i < args.length; i++) {

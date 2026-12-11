@@ -12,8 +12,8 @@ import {
 //
 // Served VERBATIM, the same bytes as the sibling llms.txt handler: the entry
 // file is itself a spec document (tokens in YAML frontmatter, rationale in prose,
-// no yaml fence in the body). `scripts/test-http.ts` pins the two routes to
-// identical bodies.
+// no yaml fence in the body, which `body-yaml-fence` blocks).
+// `scripts/test-http.ts` pins the two routes to identical bodies.
 
 const MARKDOWN_HEADERS = {
   // Served as text/plain (not text/markdown) so a browser renders it inline

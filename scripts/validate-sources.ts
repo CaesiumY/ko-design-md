@@ -6,7 +6,8 @@
 //
 // A plain Node script (tsx) rather than a vitest test: vitest hangs ~10s on
 // cleanup in this repo, so a script gives a fast, hang-free CI gate over the
-// whole catalog. The unit tests run separately via `pnpm test`.
+// whole catalog. The unit tests run separately via `pnpm test`, which still
+// exits 0 despite the hang.
 
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"

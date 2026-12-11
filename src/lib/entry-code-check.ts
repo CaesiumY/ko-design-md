@@ -47,8 +47,10 @@ function usable(value: unknown): value is string {
 /** The marks of entry content: the first citation every DESIGN.md body
  *  carries (`[src:1]`; the about page shows `[src:N]`, so the bare prefix is
  *  not one), and one string from each token sidecar long enough to be its own.
- *  A long note comes first (a short one can be a design system name the home
- *  shows), else another long value such as a shadow. A sidecar that yields no
+ *  The sidecar markers cover entries one by one: a body without `[src:1]` would
+ *  still let that check pass on the others. A long note comes first (a short
+ *  one can be a design system name the home shows), else another long value
+ *  such as a shadow. A sidecar that yields no
  *  marker throws, since it could slip back into page code unseen. Takes sidecar
  *  JSON text keyed by file name. */
 export function entryDataMarkers(

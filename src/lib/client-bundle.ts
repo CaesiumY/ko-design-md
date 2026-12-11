@@ -1,6 +1,6 @@
 // What a built page's browser code pulls in, read from the chunks the site
 // serves. `pnpm test:http` walks it once and runs every check on the result:
-// no entry content (docs/adr/0018) and no shiki up front.
+// no entry content up front (docs/adr/0018) and no shiki up front.
 //
 // "Up front" is what a page's HTML names as a module script or modulepreload,
 // plus everything those import statically. Dynamic imports (an entry's own file,

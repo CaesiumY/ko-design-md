@@ -128,8 +128,8 @@ export interface ServiceTokens {
  * what the filter reads. Deliberately excludes `raw`, `body` and `tokens`: the
  * home loader's return value is serialized into the HTML verbatim. `ServiceDoc`
  * extends this, so a full doc still type-checks where a summary is expected;
- * the home loader reads `getEntrySummaries()` (docs/adr/0018), and
- * `pnpm test:http` fails a page that ships entry text.
+ * the home loader reads `getEntrySummaries()` (docs/adr/0018). `pnpm test:http`
+ * checks only the code a page loads up front, not the loader data in the HTML.
  */
 export interface ServiceSummary {
   frontmatter: ServiceFrontmatter

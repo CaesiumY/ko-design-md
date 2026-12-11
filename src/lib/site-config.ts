@@ -44,7 +44,8 @@ export function siteRelativeIfSelf(
 //
 // Unlike `siteRelativeIfSelf`, this ignores the origin and needs no VITE_SITE_URL.
 // Relative, unparseable and non-http(s) inputs (data:, blob:) are returned
-// unchanged, so bad frontmatter still surfaces in the onError fallback.
+// unchanged, so bad frontmatter still surfaces in the onError fallback. Query
+// strings and fragments are kept, so a cache-busting param survives.
 export function localLogoPath(url: string | undefined): string | undefined {
   if (!url) return url
   if (url.startsWith("/")) return url
