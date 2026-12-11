@@ -1,27 +1,10 @@
-import { createHighlighterCore } from "shiki/core"
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
-import markdownLang from "shiki/langs/markdown.mjs"
-import githubLightTheme from "shiki/themes/github-light.mjs"
-import type { HighlighterCore } from "shiki/core"
-
-// Light theme to match the site's locked-light chrome — github-light keeps
-// markdown readable while sitting calmly inside a hairline-bordered card.
-const THEME = "github-light"
-
-let highlighterPromise: Promise<HighlighterCore> | null = null
-
-function getHighlighter(): Promise<HighlighterCore> {
-  if (!highlighterPromise) {
-    highlighterPromise = createHighlighterCore({
-      engine: createJavaScriptRegexEngine(),
-      langs: [markdownLang],
-      themes: [githubLightTheme],
-    })
-  }
-  return highlighterPromise
-}
-
+// Shiki and the markdown grammar load on the first highlight, not with this
+// module: the detail page's loader is the only caller, and a static import
+// put the vendor-shiki chunk in the code every page loads up front (#901).
+// `pnpm test:http` checks that the home page does not load it. One dynamic
+// import of a module that imports shiki statically keeps shiki's tree-shaking;
+// importing shiki's entry points dynamically here would keep all their exports.
 export async function highlightRawMarkdown(code: string): Promise<string> {
-  const h = await getHighlighter()
-  return h.codeToHtml(code, { lang: "markdown", theme: THEME })
+  const highlighter = await import("./shiki-highlighter")
+  return highlighter.highlightRawMarkdown(code)
 }
