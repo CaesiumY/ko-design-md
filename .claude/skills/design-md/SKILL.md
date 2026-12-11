@@ -593,11 +593,13 @@ covered above are:
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
 
-## Stage 11 — Build OG image
+## Stage 11 — Build logo copies and OG image
 
 ```bash
-cd "${repo_root}" && pnpm build:og
+cd "${repo_root}" && pnpm logos:build && pnpm build:og
 ```
+
+`pnpm logos:build` regenerates the 72px / 240px WebP copies of the PNG logos (`public/logos/w72/`, `public/logos/w240/`) and the file list `src/lib/logo-copies.json`; the `logos:check` CI gate fails when a PNG logo placed at Stage 4a has no up-to-date copies. It writes only those paths and is a no-op for an SVG / WebP / AVIF logo, so run it every time. `logo-copies.json` is one list for all PNG logos, so a concurrently open catalog PR can conflict on it — the PR that merges later re-runs `pnpm logos:build` to rebuild it.
 
 After the command:
 
@@ -775,7 +777,7 @@ Print a summary message containing:
 
 ## What this skill must NOT do
 
-- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,png,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`.
+- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,png,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`, plus the output of `pnpm logos:build` (Stage 11): `public/logos/w72/`, `public/logos/w240/` and `src/lib/logo-copies.json`, written by that command and never by hand.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run subagents in parallel within a stage. The design-md author and reviewer are explicitly sequential because the reviewer needs the author's output. Same for preview HTML.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).

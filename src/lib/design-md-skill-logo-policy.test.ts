@@ -86,6 +86,32 @@ describe("/design-md logo policy", () => {
     )
   })
 
+  // `logos:check` is a CI gate, so a PNG logo placed by the skill needs its
+  // WebP copies and the file list rebuilt by the same run. The skill's command
+  // must be a script package.json has, and the copy paths it may touch (the
+  // NOT-do list otherwise forbids every file outside the entry's own) must be
+  // the ones the build script writes.
+  it("wires `pnpm logos:build` and its output paths into the skill", () => {
+    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const scripts = (
+      JSON.parse(readRepoFile("package.json")) as {
+        scripts: Record<string, string>
+      }
+    ).scripts
+    expect(
+      scripts["logos:build"],
+      "package.json must keep logos:build"
+    ).toMatch(/build-logo-copies/)
+    expect(skill).toContain("pnpm logos:build")
+    const notDo = skill.slice(skill.indexOf("## What this skill must NOT do"))
+    for (const path of [
+      "public/logos/w72/",
+      "public/logos/w240/",
+      "src/lib/logo-copies.json",
+    ])
+      expect(notDo, `NOT-do list must allow ${path}`).toContain(path)
+  })
+
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.
   // Known gaps — these use a different *official* asset, not a rights issue:
   // gmarket's frontmatter names gmarket.png while its preview embeds
