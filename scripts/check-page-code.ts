@@ -4,8 +4,10 @@ import { upFrontChunks } from "../src/lib/client-bundle"
 import { entryDataMarkers, findMarkers } from "../src/lib/entry-code-check"
 import type { Chunk } from "../src/lib/client-bundle"
 
-// Run by `pnpm test:http` against the built server: what the home and a
-// detail page load up front (#330). It must carry no entry content (#900,
+// Run by `pnpm test:http` against the built server: what every page with a
+// screen route loads up front (#330). A route's component is code-split into a
+// chunk that only its own page loads, so each page is checked, and one detail
+// page stands for them all. It must carry no entry content (#900,
 // docs/adr/0018): a chunk that does means someone imported the whole catalog
 // into client code again, and every page would grow with every entry once
 // more. And it must not include shiki (#901): only the detail page's DESIGN.md
@@ -17,7 +19,9 @@ import type { Chunk } from "../src/lib/client-bundle"
 // instead of passing with nothing to find.
 
 const SERVICES_DIR = fileURLToPath(new URL("../services/", import.meta.url))
-const PAGES = ["/", "/services/toss"]
+// Every page whose route under src/routes renders a screen. A new screen route
+// is added here too.
+const PAGES = ["/", "/services/toss", "/about", "/contact", "/privacy"]
 const SHIKI_CHUNK = "/vendor-shiki-"
 
 function sidecars(): Record<string, string> {
@@ -69,7 +73,7 @@ export async function assertPageCode(baseUrl: string): Promise<void> {
   if (unseen.length > 0) {
     throw new Error(
       [
-        `entry markers not found in any file ${PAGES.join(" and ")} can load, so the check below could not see them:`,
+        `entry markers not found in any file ${PAGES.join(", ")} can load, so the check below could not see them:`,
         ...unseen.map((marker) => `  ${JSON.stringify(marker)}`),
         "Pick markers as the built entry files spell them (entryDataMarkers in src/lib/entry-code-check.ts).",
       ].join("\n")
@@ -77,7 +81,7 @@ export async function assertPageCode(baseUrl: string): Promise<void> {
   }
   if (shikiChunks(everything).length === 0) {
     throw new Error(
-      `no ${SHIKI_CHUNK}*.js among the files ${PAGES.join(" and ")} can load; update SHIKI_CHUNK in scripts/check-page-code.ts to the chunk that now holds shiki`
+      `no ${SHIKI_CHUNK}*.js among the files ${PAGES.join(", ")} can load; update SHIKI_CHUNK in scripts/check-page-code.ts to the chunk that now holds shiki`
     )
   }
 
@@ -96,7 +100,7 @@ export async function assertPageCode(baseUrl: string): Promise<void> {
   if (problems.length === 0) return
   throw new Error(
     [
-      `code ${PAGES.join(" and ")} load up front carries what it must not:`,
+      `code ${PAGES.join(", ")} load up front carries what it must not:`,
       ...problems,
       "Client code must not import the whole catalog (src/lib/content-collection.ts is server-only).",
       "The home reads summaries from virtual:entry-summaries; a detail page loads its one entry with loadEntry (docs/adr/0018).",

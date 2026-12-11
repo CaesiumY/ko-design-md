@@ -33,6 +33,18 @@ describe("findMarkers", () => {
 })
 
 describe("entryDataMarkers", () => {
+  // The about page explains citations by showing `[src:N]`; that is site
+  // copy, not an entry's body.
+  it("does not take the citation form shown as site copy for entry content", () => {
+    const code = "children:`[src:N]`}),` 인용이 붙고`"
+    expect(
+      findMarkers(
+        [{ file: "/assets/about-Aa1_b-2c.js", code }],
+        entryDataMarkers({})
+      )
+    ).toEqual([])
+  })
+
   // A short note ("SOCAR Business") can also be an entry's design system
   // name, which the home rightly shows; only a long one is the sidecar's own.
   it("names the citation mark and a long note from each token sidecar", () => {
@@ -58,7 +70,7 @@ describe("entryDataMarkers", () => {
       }),
     })
     expect(markers).toEqual([
-      "[src:",
+      "[src:1]",
       "#3182F6 — TDS 발행값 blue500, 카노니컬 Toss Blue",
       "Pretendard GOV 로 쓰는 큰 제목, 본문보다 굵게",
     ])
@@ -79,7 +91,7 @@ describe("entryDataMarkers", () => {
         ],
       }),
     })
-    expect(markers).toEqual(["[src:", "0px 1px 4px 0px oklch(0 0 0 / 0.078)"])
+    expect(markers).toEqual(["[src:1]", "0px 1px 4px 0px oklch(0 0 0 / 0.078)"])
   })
 
   // A quote or backslash may come out escaped in the bundle, so a note
@@ -97,7 +109,7 @@ describe("entryDataMarkers", () => {
         ],
       }),
     })
-    expect(markers).toEqual(["[src:", "a plain note that is long enough"])
+    expect(markers).toEqual(["[src:1]", "a plain note that is long enough"])
   })
 
   it("lists a marker shared by two sidecars once", () => {
@@ -106,7 +118,7 @@ describe("entryDataMarkers", () => {
     })
     expect(
       entryDataMarkers({ "a.tokens.json": sidecar, "b.tokens.json": sidecar })
-    ).toEqual(["[src:", "the same long note in both"])
+    ).toEqual(["[src:1]", "the same long note in both"])
   })
 
   it("fails loudly when a sidecar has nothing long enough to mark it by", () => {

@@ -45,9 +45,12 @@ function usable(value: unknown): value is string {
   )
 }
 
-/** The marks of entry content: the citation mark every DESIGN.md body carries
- *  (`[src:N]`), and one string from each token sidecar long enough to be its
- *  own. A note comes first: a short one can also be an entry's design system
+/** The marks of entry content: the first citation every DESIGN.md body
+ *  carries (`[src:1]`; the about page shows the form itself as `[src:N]`, so
+ *  the bare prefix is not one), and one string from each token sidecar long
+ *  enough to be its own. If a body ever lacked `[src:1]`, the check that every
+ *  marker is in some entry file would still pass on the others; the sidecar
+ *  markers cover each entry one by one. A note comes first: a short one can also be an entry's design system
  *  name, which the home rightly shows, so it has to be long. A sidecar whose
  *  notes are all short (hex codes) is marked by another long value, such as a
  *  shadow. Every sidecar yields a marker, or this throws: one that yields
@@ -56,7 +59,7 @@ function usable(value: unknown): value is string {
 export function entryDataMarkers(
   sidecars: Readonly<Record<string, string>>
 ): Array<string> {
-  const markers = new Set(["[src:"])
+  const markers = new Set(["[src:1]"])
   for (const [file, text] of Object.entries(sidecars)) {
     // eslint-disable-next-line no-restricted-syntax -- A sidecar's JSON is read as untyped input.
     const data = JSON.parse(text) as Record<string, unknown>

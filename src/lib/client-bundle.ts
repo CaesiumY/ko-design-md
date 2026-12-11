@@ -11,11 +11,29 @@
 // asked. The patterns read rolldown's minified output, which writes static
 // specifiers in double quotes and dynamic ones in backticks; optional
 // whitespace and either quote keep an unminified build readable too.
+//
+// Only a specifier shaped like a built chunk is followed: a relative path to
+// `{name}-{hash}.js`, with rolldown's 8-character hash. An entry's own file
+// carries its DESIGN.md as a string, and a code example there can read
+// `import { theme } from "./theme"`; that is text, not an import. A DESIGN.md
+// line naming a file of that exact shape would still be followed, and fail the
+// walk with a 404. If the build names every chunk another way, the walk stops
+// short of the entry files and shiki, and `pnpm test:http` fails on finding
+// neither (scripts/check-page-code.ts). One chunk given a fixed name (a
+// `manualChunks` group named without a hash, say) would be skipped without a
+// word, so a naming rule like that in vite.config.ts changes `CHUNK` too.
+const CHUNK = String.raw`\.{1,2}\/(?:[\w.-]+\/)*[\w.-]+-[\w-]{8}\.js`
 
 // A dynamic `import("./x.js")` has a parenthesis between the keyword and the
 // quote, so it does not match.
-const STATIC_IMPORT = /\b(?:from|import)\s*["'](\.{1,2}\/[^"']+)["']/g
-const DYNAMIC_IMPORT = /\bimport\s*\(\s*[`"'](\.{1,2}\/[^`"']+)[`"']\s*\)/g
+const STATIC_IMPORT = new RegExp(
+  String.raw`\b(?:from|import)\s*["'](${CHUNK})["']`,
+  "g"
+)
+const DYNAMIC_IMPORT = new RegExp(
+  String.raw`\bimport\s*\(\s*[\`"'](${CHUNK})[\`"']\s*\)`,
+  "g"
+)
 
 export interface Chunk {
   /** The chunk's path on the site, e.g. `/assets/index-abc.js`. */

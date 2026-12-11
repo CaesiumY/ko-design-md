@@ -20,10 +20,10 @@ function site(files: Partial<Record<string, string>>) {
 
 const HOME = [
   "<!DOCTYPE html><html><head>",
-  '<link rel="modulepreload" href="/assets/index-A.js" fetchPriority="low"/>',
-  '<link rel="modulepreload" href="/assets/routes-B.js" fetchPriority="low"/>',
+  '<link rel="modulepreload" href="/assets/index-Aa1_b-2c.js" fetchPriority="low"/>',
+  '<link rel="modulepreload" href="/assets/routes-Ba1_b-2c.js" fetchPriority="low"/>',
   "</head><body>",
-  '<script type="module" async="" src="/assets/index-A.js"></script>',
+  '<script type="module" async="" src="/assets/index-Aa1_b-2c.js"></script>',
   "</body></html>",
 ].join("")
 
@@ -33,33 +33,33 @@ describe("upFrontChunks", () => {
   it("follows every static import form and leaves dynamic ones out", async () => {
     const { fetchText } = site({
       "/": HOME,
-      "/assets/index-A.js": [
-        'import{r as e}from"./runtime-C.js";',
-        'import"./side-D.js";',
-        'import*as n from"./ns-E.js";',
-        'export{x}from"./reexport-F.js";',
-        'export*from"./star-G.js";',
-        "const l=()=>import(`./lazy-H.js`);",
-        'const m=()=>import("./lazy-I.js");',
+      "/assets/index-Aa1_b-2c.js": [
+        'import{r as e}from"./runtime-Ca1_b-2c.js";',
+        'import"./side-Da1_b-2c.js";',
+        'import*as n from"./ns-Ea1_b-2c.js";',
+        'export{x}from"./reexport-Fa1_b-2c.js";',
+        'export*from"./star-Ga1_b-2c.js";',
+        "const l=()=>import(`./lazy-Ha1_b-2c.js`);",
+        'const m=()=>import("./lazy-Ia1_b-2c.js");',
       ].join(""),
-      "/assets/routes-B.js": "",
-      "/assets/runtime-C.js": 'import{y}from "../deep-J.js";',
-      "/assets/side-D.js": "",
-      "/assets/ns-E.js": "",
-      "/assets/reexport-F.js": "",
-      "/assets/star-G.js": "",
-      "/deep-J.js": "",
+      "/assets/routes-Ba1_b-2c.js": "",
+      "/assets/runtime-Ca1_b-2c.js": 'import{y}from "../deep-Ja1_b-2c.js";',
+      "/assets/side-Da1_b-2c.js": "",
+      "/assets/ns-Ea1_b-2c.js": "",
+      "/assets/reexport-Fa1_b-2c.js": "",
+      "/assets/star-Ga1_b-2c.js": "",
+      "/deep-Ja1_b-2c.js": "",
     })
 
     expect(files(await upFrontChunks({ pages: ["/"], fetchText }))).toEqual([
-      "/assets/index-A.js",
-      "/assets/ns-E.js",
-      "/assets/reexport-F.js",
-      "/assets/routes-B.js",
-      "/assets/runtime-C.js",
-      "/assets/side-D.js",
-      "/assets/star-G.js",
-      "/deep-J.js",
+      "/assets/index-Aa1_b-2c.js",
+      "/assets/ns-Ea1_b-2c.js",
+      "/assets/reexport-Fa1_b-2c.js",
+      "/assets/routes-Ba1_b-2c.js",
+      "/assets/runtime-Ca1_b-2c.js",
+      "/assets/side-Da1_b-2c.js",
+      "/assets/star-Ga1_b-2c.js",
+      "/deep-Ja1_b-2c.js",
     ])
   })
 
@@ -75,12 +75,12 @@ describe("upFrontChunks", () => {
 
   it("follows dynamic imports too when asked, to see every file a page can load", async () => {
     const { fetchText } = site({
-      "/": '<script type="module" src="/assets/index-A.js"></script>',
-      "/assets/index-A.js":
-        'const l=()=>import(`./toss-B.js`),m=()=>import("./krds-C.js");',
-      "/assets/toss-B.js": 'import{a}from"./shared-D.js";',
-      "/assets/krds-C.js": "",
-      "/assets/shared-D.js": "",
+      "/": '<script type="module" src="/assets/index-Aa1_b-2c.js"></script>',
+      "/assets/index-Aa1_b-2c.js":
+        'const l=()=>import(`./toss-Ba1_b-2c.js`),m=()=>import("./krds-Ca1_b-2c.js");',
+      "/assets/toss-Ba1_b-2c.js": 'import{a}from"./shared-Da1_b-2c.js";',
+      "/assets/krds-Ca1_b-2c.js": "",
+      "/assets/shared-Da1_b-2c.js": "",
     })
     const chunks = await upFrontChunks({
       pages: ["/"],
@@ -88,10 +88,37 @@ describe("upFrontChunks", () => {
       followDynamic: true,
     })
     expect(files(chunks)).toEqual([
-      "/assets/index-A.js",
-      "/assets/krds-C.js",
-      "/assets/shared-D.js",
-      "/assets/toss-B.js",
+      "/assets/index-Aa1_b-2c.js",
+      "/assets/krds-Ca1_b-2c.js",
+      "/assets/shared-Da1_b-2c.js",
+      "/assets/toss-Ba1_b-2c.js",
+    ])
+  })
+
+  // An entry's own file holds its DESIGN.md as a string; a code example in it
+  // is text, not an import, and following it would fetch a file that is not
+  // there.
+  it("follows only specifiers shaped like built chunks", async () => {
+    const { fetchText } = site({
+      "/": '<script type="module" src="/assets/index-Aa1_b-2c.js"></script>',
+      "/assets/index-Aa1_b-2c.js": "const t=()=>import(`./toss-Ba1_b-2c.js`);",
+      "/assets/toss-Ba1_b-2c.js": [
+        "var e=`## Code\n",
+        'import { theme } from "./theme"\n',
+        "import tokens from './tokens.js'\n",
+        'import "../styles.css"\n',
+        "const m = await import(`./lazy`)\n",
+        "`;",
+      ].join(""),
+    })
+    const chunks = await upFrontChunks({
+      pages: ["/"],
+      fetchText,
+      followDynamic: true,
+    })
+    expect(files(chunks)).toEqual([
+      "/assets/index-Aa1_b-2c.js",
+      "/assets/toss-Ba1_b-2c.js",
     ])
   })
 
@@ -100,8 +127,8 @@ describe("upFrontChunks", () => {
   it("fails loudly when a page names no module script", async () => {
     const { fetchText } = site({
       "/": HOME,
-      "/assets/index-A.js": "",
-      "/assets/routes-B.js": "",
+      "/assets/index-Aa1_b-2c.js": "",
+      "/assets/routes-Ba1_b-2c.js": "",
       "/empty": '<!DOCTYPE html><html><script src="/c.js"></script></html>',
     })
     await expect(
@@ -112,25 +139,28 @@ describe("upFrontChunks", () => {
   it("fails loudly when a chunk cannot be read", async () => {
     const { fetchText } = site({
       "/": '<script type="module" src="/assets/a.js"></script>',
-      "/assets/a.js": 'import"./gone.js";',
+      "/assets/a.js": 'import"./gone-Ga1_b-2c.js";',
     })
     await expect(upFrontChunks({ pages: ["/"], fetchText })).rejects.toThrow(
-      /no such file \/assets\/gone\.js/
+      /no such file \/assets\/gone-Ga1_b-2c\.js/
     )
   })
 
   it("reads each chunk once across pages, repeats and import cycles", async () => {
     const { fetchText, reads } = site({
       "/": HOME,
-      "/other": "<script src='/assets/index-A.js' type=module></script>",
-      "/assets/index-A.js": 'import{c}from"./routes-B.js";',
-      "/assets/routes-B.js": 'import{a}from"./index-A.js";',
+      "/other": "<script src='/assets/index-Aa1_b-2c.js' type=module></script>",
+      "/assets/index-Aa1_b-2c.js": 'import{c}from"./routes-Ba1_b-2c.js";',
+      "/assets/routes-Ba1_b-2c.js": 'import{a}from"./index-Aa1_b-2c.js";',
     })
     const chunks = await upFrontChunks({ pages: ["/", "/other"], fetchText })
-    expect(files(chunks)).toEqual(["/assets/index-A.js", "/assets/routes-B.js"])
+    expect(files(chunks)).toEqual([
+      "/assets/index-Aa1_b-2c.js",
+      "/assets/routes-Ba1_b-2c.js",
+    ])
     expect(reads.filter((p) => p.startsWith("/assets/"))).toEqual([
-      "/assets/index-A.js",
-      "/assets/routes-B.js",
+      "/assets/index-Aa1_b-2c.js",
+      "/assets/routes-Ba1_b-2c.js",
     ])
   })
 })
