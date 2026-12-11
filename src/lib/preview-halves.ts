@@ -16,61 +16,36 @@ import type {
 
 // Give a caller two theme documents whichever layout is on disk.
 //
-// The split layout hands over its two files. The merged one (issue #235) is
-// rendered twice — once with the dark variants left inert in their templates,
-// once with them applied — and its two stylesheets are dealt out, the `:root`
-// one to light and the `[data-theme="dark"]` one to dark.
+// The split layout hands over its two files. The merged one is rendered twice, once with the
+// dark variant templates taken out and once with them applied, and its sheets are dealt out:
+// every sheet before the last to light, the trailing `[data-theme="dark"]` one to dark.
 //
-// Reconstructing here rather than teaching each rule about templates keeps
-// every existing pair rule meaningful. `identical-style-blocks` above all: it
-// asks whether dark is a considered adaptation or a copy of light, and that
-// question is about the two scopes, which is what the deal-out compares. A
-// rule fed the same merged document twice would answer "copy" for every slug.
+// Reconstructing two documents here, rather than teaching each rule about templates, keeps
+// every pair rule meaningful. `identical-style-blocks` asks whether dark is a considered
+// adaptation or a copy of light; fed the same merged document twice it would answer "copy" for
+// every slug. Why the dark sheet is also unscoped is under «Undoing the dark scope» below.
 //
-// Dealing the sheets out is not enough on its own, though: the merge prefixes
-// every dark selector, so the two texts differ no matter what the author wrote
-// and the copy question flips from "always yes" to "always no" — equally
-// useless. `unscopeDarkSheet` takes the prefix back off before handing over.
-//
-// That alone still does not answer the question: the merge does not only insert
-// a prefix, it RESERIALISES the dark sheet, so the author's own spacing is gone
-// before this module ever sees the file. The other half of the fix therefore
-// lives in `preview-validator.ts`, whose `normalizeStyle` compares on a
-// canonical form. See the comment there; the two are a pair.
-//
-// This module is for build-time callers — the validator script and its tests.
-// It uses jsdom, which `preview-validator.ts` deliberately does not; that file
-// stays dependency-free so the gate cannot fail on a devDependency.
+// Build-time only (the validator script and its tests). It uses jsdom, which
+// `preview-validator.ts` keeps out so the gate cannot fail on a devDependency.
 
 export interface PreviewHalves {
   light: string
   dark: string
   /**
-   * On-disk size of the file each half came out of — under the merged layout
-   * the same number twice, because there is one file.
-   *
-   * NOT the size gate's input any more; `served` below is. These stay because
-   * `PreviewValidationInput` still takes them, and they still say something
-   * true and per-half under the split layout.
+   * On-disk size of the file each half came out of; under the merged layout the same number
+   * twice. Kept for `PreviewValidationInput`, whose size checks fall back to them only when
+   * `served` is absent.
    */
   lightBytes: number
   darkBytes: number
   /**
-   * The download units, which under the merged layout are NOT the halves.
+   * The download units. Under the merged layout `light` and `dark` are reconstructions nobody
+   * receives: a viewer of either theme downloads the one `preview.html` carrying both sheets,
+   * so that is the single entry. Under the split layout each half is a file and there are two.
    *
-   * `light`/`dark` above are reconstructions — one is the document minus the
-   * dark sheet, the other minus the light sheets — and nobody ever receives
-   * either. Under the merged layout a viewer of EITHER theme downloads the one
-   * `preview.html` carrying both sheets, so that is the single entry here.
-   * Under the split layout each half really is a file and there are two.
-   *
-   * Every size check reads this and only this. Measuring a reconstruction was
-   * the defect: `lightBytes`/`darkBytes` were already the merged file's size,
-   * so the raw cap was honest while the brotli caps — which recompress the
-   * text they are handed — silently fell to whichever half was larger,
-   * 9–26% under the served figure on today's 17 slugs, and let a fixture with
-   * 38 KiB of incompressible filler per sheet (78 KiB served, 1.9x the 40 KiB
-   * hard cap) through as two warns.
+   * Every size check reads this and only this. The brotli caps recompress the text they are
+   * handed, and a reconstruction, missing one of the sheets, is smaller than the served file, so
+   * a cap measured on it would pass a file that is over it.
    */
   served: Array<ServedDocument>
   /** What each dark variant swaps — see `readVariantAnchors`. Empty under the split layout. */
@@ -109,13 +84,10 @@ export function readPreviewHalves(dir: string): PreviewHalves | null {
     )
   }
 
-  // The deal-out below assumes the merged shape — the one the removed converter
-  // wrote and preview-html-author.md now asks authors to write: exactly two
-  // <style> elements, the first carrying the page's structural CSS and the
-  // light tokens, the second carrying only `[data-theme="dark"]` overrides. A
-  // third block, or structural rules mixed into the dark one, would quietly
-  // split the wrong way — the counts still line up, so nothing would fail
-  // loudly.
+  // The deal-out assumes the shape `.claude/agents/preview-html-author.md` asks authors to
+  // write: the page's structural CSS and light tokens first, then one trailing sheet of
+  // `[data-theme="dark"]` overrides. Structural rules mixed into the dark sheet would split the
+  // wrong way without failing, because the counts still line up.
   const mergedPath = join(dir, MERGED_PREVIEW_FILE)
   return splitMergedPreview(
     readFileSync(mergedPath, "utf8"),
@@ -124,12 +96,9 @@ export function readPreviewHalves(dir: string): PreviewHalves | null {
 }
 
 /**
- * The split layout's two files, which are also its two download units.
- *
- * Exported for the staging path's `--light`/`--dark` arm, which reads a pair
- * the pipeline has not yet placed in a slug directory. It built this object
- * inline before `served` existed; assembling it here is what keeps the two
- * arms of that CLI from disagreeing about what a download unit is.
+ * The split layout's two files, which are also its two download units. Exported for the
+ * staging path's `--light`/`--dark` arm, so both arms of that CLI agree on what a download
+ * unit is.
  */
 export function splitLayoutHalves(
   light: string,
@@ -160,11 +129,9 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   const lightDom = new JSDOM(raw)
   const lightDoc = lightDom.window.document
   const lightStyles = [...lightDoc.querySelectorAll("style")]
-  // The converter appends exactly one dark sheet, so the invariant is "the last
-  // block is dark, everything before it is light" — not "there are two".
-  // baemin's light half ships two blocks of its own, which a stricter count
-  // would reject. Fewer than two means no dark sheet at all, and dealing the
-  // blocks out from that would silently hand back two light documents.
+  // The invariant is "the last block is dark, everything before it is light", not "there are
+  // two": a light half may ship two blocks of its own. Fewer than two means no dark sheet, and
+  // dealing the blocks out would hand back two light documents.
   if (lightStyles.length < 2) {
     throw new UnreadablePreviewError(
       `${MERGED_PREVIEW_FILE} carries ${lightStyles.length} <style> block(s); ` +
@@ -172,17 +139,15 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
         `[data-theme="dark"] sheet.`
     )
   }
-  // "The last block is dark" is what every step below trusts: the light half
-  // drops the last `<style>` element, the dark sheet is unscoped in the source
-  // text, and the dark half keeps the last `<style>` left standing. When some
-  // other sheet ends up last, it silently becomes the dark sheet while the real
-  // one leaks into the light half, and no rule reads the CSS a viewer receives.
-  // Two checks keep "last" meaning "dark".
+  // Every step below trusts that the last block is dark: the light half drops the last
+  // `<style>`, the dark sheet is unscoped in the source text, and the dark half keeps the last
+  // `<style>` left standing. If another sheet ends up last, it becomes the dark sheet and the
+  // real one leaks into the light half without any rule noticing. Two checks keep "last"
+  // meaning "dark".
   //
-  // Every sheet sits in `<head>`. A live `<style>` in the body comes after the
-  // dark sheet — written directly, in an icon's `<svg>`, or inside an
-  // SVG-namespace `<template>`, which is a live element rather than inert
-  // content. Every sheet in the shipped catalogue sits in `<head>`.
+  // Every sheet sits in `<head>`. A live `<style>` in the body comes after the dark sheet,
+  // whether written directly, in an icon's `<svg>`, or inside an SVG-namespace `<template>`
+  // (a live element, not inert content).
   const stray = lightStyles.find((s) => !lightDoc.head.contains(s))
   if (stray !== undefined) {
     throw new UnreadablePreviewError(
@@ -193,12 +158,11 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
         `with the [data-theme="dark"] sheet last.`
     )
   }
-  // And the last sheet is the dark one. Staying in `<head>` is not enough: the
-  // parser moves a `<style>` written between `</head>` and `<body>` into
-  // `<head>`, and reads one inside a `<noscript>` there as a live sheet (it
-  // parses with scripting off; a browser does not apply it). Either lands after
-  // the dark sheet. Every shipped preview's last sheet carries the dark scope;
-  // four of them carry it in a light sheet too, so only the last is checked.
+  // And the last sheet carries the dark scope. Staying in `<head>` is not enough: the parser
+  // moves a `<style>` written between `</head>` and `<body>` into `<head>`, and reads one inside
+  // a `<noscript>` there as live (it parses with scripting off; a browser does not apply it).
+  // Either lands after the dark sheet. A light sheet may carry the dark scope too, so only the
+  // last is checked.
   const darkSheet = lightStyles[lightStyles.length - 1]
   const darkCss = darkSheet.textContent
   if (!darkCss.includes(DARK_SCOPE)) {
@@ -215,29 +179,22 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   darkSheet.remove()
   removeDarkVariants(lightDoc)
 
-  // The dark sheet is unscoped in the source text rather than by assigning to
-  // the parsed element's textContent: that assignment re-parses the sheet, and
-  // a sheet jsdom cannot parse (seed-design carried one, a stray "}"; a nested
-  // rule is another) would add a second "Could not parse CSS stylesheet" line
-  // to the gate's output for no change in what the gate decides. That line is
-  // jsdom's own and no finding: it is printed for CSS a browser takes and not
-  // for every sheet a browser cuts short. The validator reads the stray brace
-  // itself (`strayClosingBraces`).
+  // The dark sheet is unscoped in the source text, not by assigning the parsed element's
+  // textContent: that assignment re-parses the sheet, and a sheet jsdom cannot parse (a stray
+  // "}", a nested rule) would print a second "Could not parse CSS stylesheet" line for no change
+  // in what the gate decides. That line is jsdom's own, not a finding; the validator reports a
+  // stray brace itself (`strayClosingBraces`).
   //
-  // The dark sheet is found in the text by its content, not as the textually
-  // last block: a `<style>` string inside a `<script>` or a comment is a block
-  // to a regex and nothing to the parser.
+  // The dark sheet is found in the text by its content, not as the textually last block: a
+  // `<style>` string inside a `<script>` or a comment is a block to a regex and nothing to the
+  // parser.
   const darkDom = new JSDOM(unscopeDarkBlock(raw, darkCss))
   const darkDoc = darkDom.window.document
   applyDarkVariants(darkDoc)
   const darkStyles = [...darkDoc.querySelectorAll("style")]
   for (const el of darkStyles.slice(0, -1)) el.remove()
-  // Setting this makes the validator's `data-theme-mismatch` check vacuous for
-  // the dark half of a merged file — it asserts what this line just wrote. That
-  // is not a check going quietly dead the way `identical-style-blocks` did:
-  // there is exactly one `<html>` here and the thing worth asserting about it,
-  // that the file's own resting state is light, is what the LIGHT half checks.
-  // The dark half has no element of its own to be wrong about.
+  // This makes the validator's `data-theme-mismatch` check vacuous for the dark half of a
+  // merged file. There is one `<html>`, and the light half checks that it rests in light.
   darkDoc.documentElement.setAttribute("data-theme", "dark")
 
   return {
@@ -255,64 +212,35 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
 /* ------------------------------------------------------------------------ *
  * Undoing the dark scope
  *
- * The merge puts `[data-theme="dark"]` in front of every dark selector so the
- * two sheets can share one document. Handing that text over as "the dark half"
- * makes one pair rule unanswerable: `identical-style-blocks` asks whether dark
- * is a considered adaptation of light or a copy of it, and it asks by comparing
- * the two style texts. Every prefixed selector differs from its light twin by
- * construction, so on the merged layout the rule could never fire again — not
- * for a slug that had drifted into a copy, not for any slug. Measured on a
- * fixture whose halves carry byte-identical CSS: split fires, merged does not.
- *
- * Stripping the prefix back off restores the original question. It also hands
- * the other selector-reading rules the selectors their authors wrote.
- *
- * It restores the SELECTORS, not the bytes — see `unscopeDarkSheet`. The bytes
- * are the validator's problem and it solves them by normalising both sides.
+ * Every dark selector carries a `[data-theme="dark"]` prefix so the two sheets can share one
+ * document. Left in place, it makes `identical-style-blocks` unanswerable: every prefixed
+ * selector differs from its light twin, so the rule could never fire on the merged layout.
+ * Stripping the prefix restores that question and hands the other selector-reading rules the
+ * selectors their authors wrote. It restores the selectors, not the spacing; the validator
+ * handles spacing by normalising both sides.
  * ------------------------------------------------------------------------ */
 
-// `DARK_SCOPE` and `unscopeSelector` — the inverse of the merge's
-// `scopeSelector` — live in `selector-text.ts`, where the validator can reach
+// `DARK_SCOPE` and `unscopeSelector` live in `selector-text.ts`, where the validator can reach
 // them without taking this module's jsdom along.
 const NESTED_AT_RULE = /^@(media|supports|container|layer|scope)\b/i
 
 /**
- * Blank comments AND string literals out IN PLACE, so every byte offset in the
- * copy still names the same byte in the original.
+ * Blank comments, string literals, escaped characters and the inside of unquoted `url(…)` out
+ * in place, so every byte offset in the copy still names the same byte in the original.
  *
- * The walk below finds rule boundaries with `indexOf("{")` and a brace counter,
- * `statementCut` looks for `;`, and `splitTopLevel` looks for `,`. Every one of
- * them will happily read such a character out of a comment or out of a quoted
- * value, and ONE stray character desynchronises the walk for the whole rest of
- * the sheet: each following rule silently keeps its `[data-theme="dark"]`
- * prefix, which is exactly the state that makes `identical-style-blocks` — and
- * every other selector-reading rule — unanswerable on the merged layout again.
+ * The walk below finds rule boundaries with `indexOf("{")` and a brace counter, `statementCut`
+ * looks for `;`, and `splitTopLevel` looks for `,`. Any of them would read such a character out
+ * of a comment or a quoted value, and one stray character desynchronises the walk for the rest
+ * of the sheet: each following rule keeps its `[data-theme="dark"]` prefix. `content: "{"` is
+ * ordinary in a preview that puts code on screen.
  *
- * Comments and strings are blanked together because they are one failure, not
- * two. The comment half was fixed first and the string half left behind, even
- * though `statementCut` directly below already tracked quotes; the asymmetry sat
- * in this file in plain sight. Measured before this fix, on a sheet whose first
- * rule was `.x::after { content: "{" }`: the two rules after it came back still
- * scoped. `content: "}"` desynchronises one rule later, `content: "x"` is clean.
+ * Strings, escapes and urls are read through `endOfSpelling`, as the validator's rule walk reads
+ * them, so the two cut a sheet at the same braces. Comments the validator's rule walk does not
+ * read this way: its stripper (`stripCssComments`) knows no strings, and a comment opener inside
+ * one is on the list `unreadDarkScopes` keeps.
  *
- * Neither shape occurs in the catalogue's 17 previews today — and neither did the
- * comment shape, which was fixed anyway for the reason that applies here too:
- * preview.html is a hand-authoring convention
- * (`.claude/agents/preview-html-author.md`), and `content: "{"` is ordinary in a
- * preview that puts code or CSS syntax on screen.
- *
- * A character behind a backslash (`.a\{`) and the inside of an unquoted
- * `url(…)` (`url(a{b.png)`) are the same failure a third and fourth time, and
- * are blanked with them. The validator's rule walk reads strings, escaped
- * characters and unquoted urls through the same function (`endOfSpelling`), so
- * on those a sheet is not cut one way here and another way there. Comments it
- * does not read this way: its stripper knows no strings, and a comment opener
- * inside one is on the list `unreadDarkScopes` keeps.
- *
- * Blanking rather than deleting is what lets the emitted text keep the author's
- * bytes: the scan and the original stay index-for-index aligned, so every slice
- * can be taken from the original. Newlines are left alone so line offsets hold
- * too.
+ * Blanking rather than deleting keeps the scan index-for-index aligned with the original, so
+ * every slice can be taken from the author's bytes. Newlines stay so line offsets hold too.
  */
 function blankInert(css: string): string {
   const out = css.split("")
@@ -329,12 +257,9 @@ function blankInert(css: string): string {
       i = stop
       continue
     }
-    // A string, the character behind a backslash, the inside of an unquoted
-    // `url(…)`: the same reading the validator's rule walk makes
-    // (`endOfSpelling`), so the two cut a sheet at the same braces. An
-    // unterminated string ends at the newline, the way a CSS parser recovers
-    // from one; that newline is not part of the string. Of a url the brackets
-    // stay, for the readers below that count them.
+    // Read as the validator's rule walk reads it (`endOfSpelling`). An unterminated string
+    // ends at the newline, the way a CSS parser recovers; that newline is not part of the
+    // string. Of a url the brackets stay, for the readers below that count them.
     const end = endOfSpelling(css, i)
     if (end !== i) {
       if (c === '"' || c === "'" || c === "\\") blank(i, end + 1)
@@ -348,11 +273,11 @@ function blankInert(css: string): string {
 }
 
 /**
- * The last `;` outside parens — where a prelude's at-rules end.
+ * The last `;` outside parens, where a prelude's at-rules end.
  *
- * Always handed a slice of the blanked scan, so a `;` inside a quoted value has
- * already been erased, and so has one inside an unquoted `url(…)`. Parens are
- * still tracked here for every other function (`@import x supports(a; b)`).
+ * Always handed a slice of the blanked scan, so a `;` inside a quoted value or an unquoted
+ * `url(…)` is already erased. Parens are still tracked for every other function
+ * (`@import x supports(a; b)`).
  */
 function statementCut(prelude: string): number {
   let paren = 0
@@ -379,16 +304,13 @@ function statementCut(prelude: string): number {
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/gi
 
 /**
- * Rewrite the dark `<style>` block of a merged file, in the text: the one block
- * whose content is the sheet the parser took as dark. Taking the textually last
- * block instead let a `<style>` string inside a `<script>` or a comment stand in
- * for it, so the real dark sheet stayed scoped. The parser normalises CR LF to
- * LF inside the sheet, so the raw text is compared the same way.
+ * Rewrite the dark `<style>` block of a merged file in the text: the one block whose content is
+ * the sheet the parser took as dark, so a `<style>` string inside a `<script>` or a comment
+ * cannot stand in for it. The parser normalises CR LF to LF inside the sheet, so the raw text
+ * is compared the same way.
  *
- * The match has to be unique. A regex does not know where a `<script>` or a
- * comment begins, so a second block with the same content cannot be told apart
- * from the sheet itself, and picking either one can leave the real sheet scoped.
- * Every shipped preview has exactly one.
+ * The match has to be unique: a regex does not know where a `<script>` or a comment begins, so
+ * a second block with the same content cannot be told apart from the sheet itself.
  */
 function unscopeDarkBlock(raw: string, darkCss: string): string {
   const matches = [...raw.matchAll(STYLE_BLOCK)].filter(
@@ -418,34 +340,18 @@ function unscopeDarkBlock(raw: string, darkCss: string): string {
 }
 
 /**
- * Rewrite only the scope prefixes, leaving every other byte where it was.
- *
- * Keeping the bytes is deliberate but it is NOT what makes the copy question
- * answerable, and believing otherwise was the earlier bug here. The premise used
- * to be "the merge only ever inserted the prefix, so removing exactly the prefix
- * restores exactly the author's text". It does not: `scopeBlock` in the merge
- * converter (`scripts/merge-preview-themes.mjs`, removed once #235 had merged
- * every preview) reserialised the whole dark sheet — always
- * `prelude + " {"`, selector lists rejoined with `", "`, rules rejoined with a
- * newline. Measured on a slug whose dark half was copied byte for byte from its
- * light half, the unscoped dark sheet still came out 329 normalised chars longer
- * than light, diverging first at `.ic{` against `.ic {`. 100% of the residue was
- * that spacing, and `identical-style-blocks` stayed silent on the one input it
- * exists to catch.
- *
- * Those bytes are unrecoverable here — they were gone before this module was
- * handed the file — so the equality test meets the converter halfway instead,
- * in `preview-validator.ts`'s `normalizeStyle`. What is kept here is kept for
- * the OTHER readers: the selectors and declarations the dark half's author
- * actually wrote, with no reformatting noise laid over them.
+ * Rewrite only the scope prefixes, leaving every other byte where it was, so the other readers
+ * see the selectors and declarations the author wrote. Keeping the bytes does not on its own
+ * make the copy question answerable: a dark sheet that copies light can still differ from it in
+ * spacing, which `normalizeStyle` in `preview-validator.ts` folds away; the two are a pair.
  */
 export function unscopeDarkSheet(css: string): string {
   return unscopeScan(css, blankInert(css))
 }
 
 /**
- * `scan` is `css` with comments blanked; it decides where things start and end,
- * `css` supplies the bytes that get emitted. The two are the same length.
+ * `scan` is `css` passed through `blankInert`; it decides where things start and end, `css`
+ * supplies the bytes that get emitted. The two are the same length.
  */
 function unscopeScan(css: string, scan: string): string {
   const out: Array<string> = []
@@ -499,31 +405,11 @@ function unscopeScan(css: string, scan: string): string {
 }
 
 /**
- * `real.split(",")`, cut at the commas `scan` sees rather than the ones `real`
- * has, and only where a comma actually separates two selectors.
- *
- * The scan already has comments and strings blanked, so those were covered. What
- * was not: a comma inside a functional pseudo-class. Parens are counted here for
- * the same reason `statementCut` counts them — `:is(.a, .b) .x` is one selector,
- * and cutting it in two handed `.b) .x` to `unscopeSelector` as if it were a
- * selector of its own. This is the reader's half of the defect the merge script
- * had in `scopeSelectorList`.
- *
- * The two halves are NOT equally bad, and it is worth writing down which is
- * which, because the reader looks harmless under most inputs. `unscopeSelector`
- * only strips a prefix, so it is a no-op on an arm that has none, and the pieces
- * are rejoined with the commas they were cut at — measured with the split still
- * in place, `:is(.a, .b) .x`, `.card:not(.muted, .ghost)`,
- * `.grid:has(> .item, > .row)` and a genuine two-selector list all came back
- * byte-identical. The one shape that did not is an arm that is itself a scope
- * compound: `:is(.x, [data-theme="dark"].y)` was cut, the second arm went through
- * `unscopeSelector`'s compound branch, and the rule reached every pair rule as
- * `:is(.x, :root.y)` — a selector no author wrote. On the WRITING side the same
- * split changed output for every one of those shapes.
- *
- * Unreachable in today's 17 previews, which have no comma inside a functional
- * pseudo-class; fixed anyway, on the same ground as the comment and string cases
- * above, because the merged file is also a hand-authoring convention.
+ * `real.split(",")`, cut at the commas `scan` sees and only where a comma separates two
+ * selectors. Parens are counted for the same reason `statementCut` counts them:
+ * `:is(.a, .b) .x` is one selector. Cut in two, an arm that is itself a scope compound
+ * (`:is(.x, [data-theme="dark"].y)`) would go through `unscopeSelector` on its own and reach
+ * every pair rule as `:is(.x, :root.y)`, a selector no author wrote.
  */
 function splitTopLevel(
   real: string,
@@ -554,45 +440,29 @@ function splitTopLevel(
 /**
  * Refuse a template layout no reader can resolve.
  *
- * First, a `<style>` inside a template — any template, variant or not, at any
- * depth. The dark half keeps the last `<style>` left standing after
- * `applyDarkVariants`, and that step moves a variant template's content into the
- * document: a sheet written there is kept as the dark sheet and the real one
- * deleted, so the dark half carries CSS nobody receives while the runtime keeps
- * every sheet live, and nothing fails. A sheet in a plain template stays inert
- * to every reader — the dark sheet is found by content, not as the textually
- * last block — and is refused anyway: one rule, "no `<style>` in a template", is
- * the one an author can follow without knowing which templates get swapped in.
- * Dark-only rules belong in the trailing `[data-theme="dark"]` sheet, which is
- * where the merged layout puts them; no shipped preview has a `<style>` in a
- * template.
+ * First, a `<style>` inside any template, at any depth. The dark half keeps the last `<style>`
+ * left standing after `applyDarkVariants` moves a variant template's content into the document,
+ * so a sheet written there would be kept as the dark sheet and the real one dropped. A sheet in
+ * a plain template stays inert but is refused anyway: "no `<style>` in a template" is a rule an
+ * author can follow without knowing which templates get swapped in. Dark-only rules belong in
+ * the trailing `[data-theme="dark"]` sheet.
  *
- * Then the swap shapes. A `swap` is defined by the node in FRONT of it, so the
- * two shapes below carry no answer rather than a wrong one, and both fail
- * silently at every other layer: the runtime and `applyDarkVariants` each pick
- * something plausible and the dark rendering comes out with the light prose
- * still in it. The converter cannot produce either shape, but the format is
- * also a hand-authoring convention (`.claude/agents/preview-html-author.md`),
- * and until this check existed the validator had no rule about templates at
- * all.
+ * Then the swap shapes. A `swap` is defined by the node in front of it, so the two shapes below
+ * carry no answer, and every other layer fails silently on them: the runtime and
+ * `applyDarkVariants` each pick something plausible and the dark rendering keeps the light
+ * prose.
  *
- * Throwing rather than reporting an issue matches the `<style>`-count check
- * above: none of these is a judgement about the preview's design, it is the
- * file not being in the shape this layout can be dealt out of.
- *
- * A third swap shape, a node in front that the template was not written for,
- * is a judgement rather than a layout fault, so it is not refused here:
- * `readVariantAnchors` hands the pairing to the validator, which blocks on it.
+ * These throw rather than report an issue, like the `<style>`-count check: none is a judgement
+ * about the design, only a file this layout cannot be dealt out of. A node in front that the
+ * template was not written for is a judgement, so `readVariantAnchors` hands that pairing to
+ * the validator, which blocks on it.
  */
 function assertReadableVariants(doc: Document): void {
   const XHTML = "http://www.w3.org/1999/xhtml"
-  // Inside `<svg>` (or MathML) a `<template>` tag parses as a foreign element
-  // named `template`, with no `content` at all — the removed converter kept out
-  // of `<svg>` for exactly this reason, and a hand-authored file must too. The
-  // attribute selector every reader uses still finds one that carries
-  // `data-theme-variant`, and then there is nothing to swap: the runtime's
-  // `importNode` and `readVariantAnchors` both fail on the missing `content`.
-  // Refuse it before anything reads it.
+  // Inside `<svg>` (or MathML) a `<template>` tag parses as a foreign element with no
+  // `content`. The attribute selector every reader uses still finds one that carries
+  // `data-theme-variant`, and the runtime's `importNode` and `readVariantAnchors` both fail on
+  // the missing `content`.
   for (const tpl of variantTemplates(doc)) {
     if (tpl.namespaceURI !== XHTML) {
       throw new UnreadablePreviewError(

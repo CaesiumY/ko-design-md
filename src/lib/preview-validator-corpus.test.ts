@@ -15,15 +15,12 @@ import type { PreviewHalves } from "./preview-halves"
 // ground truth here while the validator itself stays dependency-free apart from
 // `node:zlib` — that division of labour is the reason this file exists.
 //
-// Before issue #222 the validator scanned line by line, the two counts
-// legitimately disagreed (bezier 7 vs 12), and this file could only compare
-// verdicts. Now it asserts the **counts** match: both sides compute the same
-// meaning by different means — under `<body>`, inline `style` carrying
+// It asserts the **counts** match, not just the verdicts: both sides compute
+// the same meaning by different means — under `<body>`, inline `style` carrying
 // `background`, no text including descendants, attributed to the nearest
 // `data-theme-only` ancestor — so any divergence means the walk misread the
 // structure. Count equality is far tighter than verdict equality: it catches
-// drift that stays quiet below the limit, which is exactly where bezier's
-// 7-vs-12 hid.
+// drift that stays quiet below the limit.
 //
 // The verdict comparison stays too. Equal counts do not prove the threshold
 // comparison and the `shared + max` aggregation are wired into `checkFile`
@@ -225,7 +222,7 @@ const STRUCTURE_FIXTURES: Array<[string, string]> = [
   ],
   // 아래 넷은 속성 구간을 읽는 경로를 건다. 정규식으로 `style=` 을 찾으면
   // 따옴표 구간이 토큰으로 안 보여, 다른 속성 **값 안**의 문자열을 속성으로
-  // 읽는다 — 이 PR 이 고치는 것과 같은 부류다.
+  // 읽는다.
   [
     "style= appearing inside another attribute value",
     `<div title="a style=b" style="background:red"></div>`,
@@ -292,15 +289,15 @@ describe("dark-swap-anchor — the shipped catalogue", () => {
   })
 })
 
-// #395: the warn held against the real catalogue. Every shipped preview that
+// The reduced-motion warn, against the real catalogue. Every shipped preview that
 // moves already carries its block, so the warn is silent across the bulk gate
 // whether or not it can see this catalogue's motion at all. So the block is
 // taken out, and the warn must then fire on every file that carried one.
 //
 // This is per file, not per declaration: a file still fires if ANY of its
-// motion is read. An earlier detector read durations written as tokens
-// (`var(--d-fast)`) as `0s` and this did not catch it, because every preview
-// that writes them also moves some other way. The unit tests pin that shape.
+// motion is read. A detector that read durations written as tokens
+// (`var(--d-fast)`) as `0s` would pass here, because every preview that writes
+// them also moves some other way. The unit tests pin that shape.
 describe("reduced-motion — the shipped catalogue", () => {
   const RULE = "reduced-motion-missing"
 

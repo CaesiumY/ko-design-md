@@ -298,10 +298,9 @@ describe("dark rules a light sheet carries", () => {
     ).toEqual({ copies: ['[data-theme="dark"] .btn'], overrideRules: 1 })
   })
 
-  // A sheet copied whole repeats these rules too, with the scope on twice
-  // (seed-design's snackbar did, until #737 walked it). The repeat is a copy of
-  // the rule the earlier sheet carries, and the override is counted once —
-  // where it is written.
+  // A sheet copied whole repeats these rules too, with the scope on twice. The
+  // repeat is a copy of the rule the earlier sheet carries, and the override is
+  // counted once — where it is written.
   it("names the dark sheet's repeat of one as a copy, and counts it once", () => {
     const rule = (scope: string) =>
       `html${scope} .btn { background: oklch(0.7 0.15 250) !important; }`
@@ -568,8 +567,8 @@ describe("dark-sheet-copy — a scope spelled another way", () => {
     })
   })
 
-  // seed-design's dark sheet repeated `html[data-theme="dark"] .snackbar` from
-  // an earlier sheet until #737 walked it. Such a repeat is read against the
+  // A dark sheet can repeat a rule such as `html[data-theme="dark"] .snackbar`
+  // from an earlier sheet. Such a repeat is read against the
   // rule it repeats, gives nothing that rule does not, and is a copy of it.
   it("still pairs a rule with the earlier sheet's rule of the same text", () => {
     const html = mergedFile(
