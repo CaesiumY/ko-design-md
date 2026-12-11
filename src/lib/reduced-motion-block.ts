@@ -1,4 +1,4 @@
-// The one reduced-motion block the catalog uses (#394), and the means to find
+// The one reduced-motion block the catalog uses, and the means to find
 // it — in the skill's prose, where it is defined, and in a preview, where it is
 // applied. The skill's machine-gate test holds the author prompt, the rubric
 // and the reviewer to the same fence; the preview corpus test holds every
@@ -137,9 +137,10 @@ export function previewSheets(html: string): Array<PreviewSheet> {
  * either quote, without regard to case, as CSS reads property names: a preview
  * this misses is one the callers never look at.
  *
- * One definition for both callers — the shipped-catalogue gate (#443) and the
- * preview validator's warn (#395) — so the warn a draft gets in the skill loop
- * cannot disagree with the gate it then meets in CI.
+ * One definition for both callers — the shipped-catalogue gate
+ * (`preview-reduced-motion-corpus.test.ts`) and the preview validator's warn —
+ * so the warn a draft gets in the skill loop cannot disagree with the gate it
+ * then meets in CI.
  */
 export function hasCssMotion(html: string): boolean {
   const css = previewSheets(html).map((s) => s.css)
