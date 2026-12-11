@@ -1,0 +1,391 @@
+// Board prep, design board (#799): where each artboard goes on the canvas.
+// The rules are the board reference's canvas section
+// (`references/board-prep-board.md`); this file computes them so no agent
+// places frames by hand. Pure, so the placement is testable without files.
+
+export const MAIN_FILE = "Main.dc.html"
+
+/** Gaps and offsets of the placement rules, in px. */
+export const GAP_X = 80
+export const ROW_GAP = 160
+export const TITLED_ROW_GAP = 420
+export const TITLE_ABOVE_ROW = 260
+export const INTRO_W = 440
+
+export interface Frame {
+  x: number
+  y: number
+  w: number
+  h: number
+  title?: string
+  is_interactive?: boolean
+  [key: string]: unknown
+}
+export interface Note {
+  x: number
+  y: number
+  text: string
+  kind?: string
+  maxW?: number
+  w?: number
+  fill?: string
+  [key: string]: unknown
+}
+export interface CanvasIndex {
+  v: number
+  createdOnFiles: { v: number; at: string }
+  title: string
+  launch: { view: string }
+  pages: Array<unknown>
+  boards: Record<string, Frame>
+  order: Array<string>
+  notes: Record<string, Note>
+  designSystems: Array<unknown>
+  [key: string]: unknown
+}
+
+export interface PlannedBoard {
+  file: string
+  /** The board's number; frame titles read "N. title" and `order` follows it. */
+  n: number
+  title: string
+  is_interactive?: boolean
+}
+export interface PlannedRow {
+  /** The row title note, shown only when the row holds two boards or more. */
+  title?: string
+  boards: Array<PlannedBoard>
+}
+export interface CanvasPlan {
+  /** The canvas title. */
+  title: string
+  /** The sticky note beside `Main`: what the board is and how to read it. */
+  intro: string
+  /** The first row is `Main` alone. */
+  rows: Array<PlannedRow>
+}
+/** Each artboard file's `$preview` size. A planned board without one is skipped. */
+export type Sizes = Record<string, { w: number; h: number }>
+
+/**
+ * The canvas index for a plan. With a `previous` index, its note texts and
+ * frame titles and `is_interactive` are kept; only places and sizes are new.
+ */
+export function placeCanvas(
+  plan: CanvasPlan,
+  sizes: Sizes,
+  previous: CanvasIndex | null = null,
+  now: Date = new Date()
+): CanvasIndex {
+  const rows = plan.rows
+    .map((row, i) => ({
+      ...row,
+      id: `row${i}`,
+      boards: row.boards.filter((board) => board.file in sizes),
+    }))
+    .filter((row) => row.boards.length > 0)
+  const first = rows[0]?.boards ?? []
+  if (first.length !== 1 || first[0].file !== MAIN_FILE)
+    throw new Error(`the first row must be ${MAIN_FILE} alone, with its size`)
+
+  const boards: Record<string, Frame> = {}
+  const notes: Record<string, Note> = {}
+  let bottom = 0
+  rows.forEach((row, i) => {
+    const titled = i > 0 && row.title !== undefined && row.boards.length > 1
+    const y = i === 0 ? 0 : bottom + (titled ? TITLED_ROW_GAP : ROW_GAP)
+    let x = 0
+    for (const board of row.boards) {
+      const { w, h } = sizes[board.file]
+      const kept = previous?.boards[board.file]
+      const interactive = kept ? kept.is_interactive : board.is_interactive
+      boards[board.file] = {
+        x,
+        y,
+        w,
+        h,
+        title: kept?.title ?? `${board.n}. ${board.title}`,
+        ...(interactive ? { is_interactive: true } : {}),
+      }
+      x += w + GAP_X
+    }
+    if (titled)
+      notes[row.id] = {
+        x: 0,
+        y: y - TITLE_ABOVE_ROW,
+        text: previous?.notes[row.id]?.text ?? (row.title as string),
+        kind: "title1",
+        maxW: x - GAP_X,
+      }
+    bottom = y + Math.max(...row.boards.map((board) => sizes[board.file].h))
+  })
+  notes.intro = {
+    x: sizes[MAIN_FILE].w + GAP_X,
+    y: 0,
+    w: INTRO_W,
+    fill: "gray",
+    text: previous?.notes.intro?.text ?? plan.intro,
+  }
+
+  const order = rows
+    .flatMap((row) => row.boards)
+    .sort((a, b) => a.n - b.n)
+    .map((board) => board.file)
+  return {
+    v: 3,
+    createdOnFiles: previous?.createdOnFiles ?? {
+      v: 1,
+      at: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
+    },
+    title: plan.title,
+    launch: { view: "canvas" },
+    pages: [],
+    boards,
+    order,
+    notes,
+    designSystems: [],
+  }
+}
+
+/** Gaps and sizes the check holds a finished index to, in px. */
+export const MIN_ROW_GAP = 120
+export const MIN_TITLED_ROW_GAP = 380
+export const MIN_TITLE_ABOVE_ROW = 223
+export const MIN_SIZE = 40
+export const MAX_SIZE = 8000
+export const NOTE_FILLS = [
+  "gray",
+  "red",
+  "orange",
+  "green",
+  "teal",
+  "blue",
+  "purple",
+  "pink",
+] as const
+const NOTE_ID = /^[A-Za-z0-9_-]{1,40}$/
+const MIDDLE_DOT = /[·‧・]/
+
+export interface CanvasProblem {
+  rule:
+    | "files"
+    | "size"
+    | "order"
+    | "main"
+    | "overlap"
+    | "gap-x"
+    | "gap-y"
+    | "title-gap"
+    | "title-overlap"
+    | "title-width"
+    | "title-single"
+    | "note-id"
+    | "note-width"
+    | "note-fill"
+    | "note-overlap"
+    | "middle-dot"
+  message: string
+}
+
+interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+/**
+ * What a finished index breaks of the format and placement rules. With
+ * `sizes` (each artboard file's `$preview`), the boards must be exactly those
+ * files at those sizes.
+ */
+export function checkCanvas(
+  index: CanvasIndex,
+  sizes?: Sizes
+): Array<CanvasProblem> {
+  const problems: Array<CanvasProblem> = []
+  const add = (rule: CanvasProblem["rule"], message: string) =>
+    problems.push({ rule, message })
+  const frames = Object.entries(index.boards).map(([file, f]) => ({
+    file,
+    ...f,
+  }))
+
+  if (sizes) {
+    const files = Object.keys(sizes).sort()
+    const listed = Object.keys(index.boards).sort()
+    if (files.join("\n") !== listed.join("\n"))
+      add(
+        "files",
+        `boards list ${listed.join(", ")} but the artboards are ${files.join(", ")}`
+      )
+    for (const frame of frames) {
+      const size = sizes[frame.file] as Sizes[string] | undefined
+      if (size && (size.w !== frame.w || size.h !== frame.h))
+        add(
+          "size",
+          `${frame.file} is ${frame.w}x${frame.h} here but ${size.w}x${size.h} in its $preview`
+        )
+    }
+  }
+  for (const frame of frames)
+    for (const side of [frame.w, frame.h])
+      if (!Number.isInteger(side) || side < MIN_SIZE || side > MAX_SIZE)
+        add("size", `${frame.file} is ${frame.w}x${frame.h}, not 40 to 8000`)
+
+  const numberOf = (title: unknown) =>
+    typeof title === "string" && /^(\d+)\. /.test(title)
+      ? Number(/^(\d+)/.exec(title)?.[1])
+      : null
+  const listed = new Set(index.order)
+  const numbers = index.order.map((file) => numberOf(index.boards[file]?.title))
+  if (
+    index.order.length !== frames.length ||
+    listed.size !== frames.length ||
+    frames.some((frame) => !listed.has(frame.file)) ||
+    index.order[0] !== MAIN_FILE ||
+    numbers.some((n, i) => i > 0 && n !== null && (numbers[i - 1] ?? 0) > n)
+  )
+    add("order", "order must list every board once, Main first, by number")
+
+  const main = index.boards[MAIN_FILE] as Frame | undefined
+  if (!main || main.x !== 0 || main.y !== 0)
+    add("main", `${MAIN_FILE} must sit at (0, 0)`)
+
+  for (let i = 0; i < frames.length; i++)
+    for (let j = i + 1; j < frames.length; j++)
+      if (overlaps(frames[i], frames[j]))
+        add("overlap", `${frames[i].file} and ${frames[j].file} overlap`)
+
+  // Frames sharing a y make a row; rows run top to bottom.
+  const rows = [...new Set(frames.map((frame) => frame.y))]
+    .sort((a, b) => a - b)
+    .map((y) => {
+      const members = frames
+        .filter((frame) => frame.y === y)
+        .sort((a, b) => a.x - b.x)
+      return {
+        y,
+        members,
+        x: members[0].x,
+        right: Math.max(...members.map((f) => f.x + f.w)),
+        bottom: y + Math.max(...members.map((f) => f.h)),
+      }
+    })
+  if (rows[0] && rows[0].members.length > 1)
+    add("main", `${MAIN_FILE} must be alone in the first row`)
+  for (const row of rows)
+    for (let k = 1; k < row.members.length; k++) {
+      const left = row.members[k - 1]
+      const gap = row.members[k].x - (left.x + left.w)
+      if (gap !== GAP_X)
+        add(
+          "gap-x",
+          `${left.file} and ${row.members[k].file} are ${gap}px apart, not ${GAP_X}`
+        )
+    }
+
+  const notes = Object.entries(index.notes)
+  // A row title belongs to the first row under it.
+  const titles = notes
+    .filter(([, note]) => note.kind === "title1")
+    .map(([id, note]) => ({ id, note, row: rows.find((r) => r.y > note.y) }))
+  rows.forEach((row, k) => {
+    if (k === 0) return
+    const above = rows[k - 1]
+    const titled = titles.some((t) => t.row === row)
+    const gap = row.y - above.bottom
+    const need = titled ? MIN_TITLED_ROW_GAP : MIN_ROW_GAP
+    if (gap < need)
+      add(
+        "gap-y",
+        `the row at y ${row.y} is ${gap}px under the row above, under ${need}`
+      )
+  })
+  for (const { id, note, row } of titles) {
+    if (!row) {
+      add("title-gap", `row title ${id} has no row under it`)
+      continue
+    }
+    if (row.y - note.y < MIN_TITLE_ABOVE_ROW)
+      add(
+        "title-gap",
+        `row title ${id} is ${row.y - note.y}px above its row, under ${MIN_TITLE_ABOVE_ROW}`
+      )
+    const above = rows[rows.indexOf(row) - 1] as (typeof rows)[number] | undefined
+    if (above && note.y < above.bottom)
+      add("title-overlap", `row title ${id} reaches into the row above`)
+    if (row.members.length < 2)
+      add("title-single", `row title ${id} sits over one board only`)
+    else if (note.x !== row.x || note.maxW !== row.right - row.x)
+      add(
+        "title-width",
+        `row title ${id} must start at its row and be ${row.right - row.x}px wide`
+      )
+  }
+
+  // A row title holds the band down to its row; a sticky note grows to 4/3 of
+  // its width.
+  const noteBoxes: Array<{ id: string; box: Box }> = []
+  for (const { id, note, row } of titles)
+    if (row)
+      noteBoxes.push({
+        id,
+        box: { x: note.x, y: note.y, w: note.maxW ?? 0, h: row.y - note.y },
+      })
+  for (const [id, note] of notes) {
+    if (!NOTE_ID.test(id)) add("note-id", `note id ${id} is not 1 to 40 of A-Z a-z 0-9 _ -`)
+    if (MIDDLE_DOT.test(note.text)) add("middle-dot", `note ${id} has a middle dot; list with commas`)
+    if (note.kind !== undefined) continue
+    if (typeof note.w !== "number" || note.w <= 0) {
+      add("note-width", `sticky note ${id} has no width`)
+      continue
+    }
+    if (!(NOTE_FILLS as ReadonlyArray<unknown>).includes(note.fill))
+      add("note-fill", `sticky note ${id} has fill ${String(note.fill)}`)
+    const box = { x: note.x, y: note.y, w: note.w, h: (note.w * 4) / 3 }
+    for (const frame of frames)
+      if (overlaps(box, frame)) add("note-overlap", `sticky note ${id} is over ${frame.file}`)
+    for (const other of noteBoxes)
+      if (overlaps(box, other.box)) add("note-overlap", `sticky note ${id} is over note ${other.id}`)
+    noteBoxes.push({ id, box })
+  }
+  return problems
+}
+
+const ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&#39;": "'",
+  "&quot;": '"',
+  "&lt;": "<",
+  "&gt;": ">",
+}
+
+/**
+ * An artboard file's size: the `$preview` in its script's single-quoted
+ * `data-props`. Sizes are read from the file, never guessed.
+ */
+export function previewSize(html: string): { w: number; h: number } {
+  const attr = /<script\b[^>]*\bdata-dc-script\b[^>]*\bdata-props='([^']*)'/.exec(
+    html
+  )?.[1]
+  let props: unknown
+  try {
+    if (attr === undefined) throw new Error("missing")
+    props = JSON.parse(attr.replace(/&(?:amp|#39|quot|lt|gt);/g, (e) => ENTITIES[e]))
+  } catch {
+    throw new Error("no readable data-props on the data-dc-script script")
+  }
+  const preview = (props as { $preview?: { width?: unknown; height?: unknown } })
+    .$preview
+  const w = preview?.width
+  const h = preview?.height
+  if (typeof w !== "number" || typeof h !== "number")
+    throw new Error("data-props has no $preview width and height")
+  for (const side of [w, h])
+    if (!Number.isInteger(side) || side < MIN_SIZE || side > MAX_SIZE)
+      throw new Error(`$preview is ${w}x${h}, not 40 to 8000`)
+  return { w, h }
+}
