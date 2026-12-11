@@ -25,6 +25,7 @@ export function ServiceMeta({ frontmatter, tagline }: Props) {
           name={frontmatter.name}
           logo={frontmatter.logo}
           size={80}
+          eager
           // ServiceLogo의 FallbackBadge가 text-[11px]을 baseline으로
           // 가지는데, 80px 박스에선 너무 작아 폴백 발생 시 이니셜이
           // 박스 안에서 떠 보인다. cn() (tailwind-merge)이 충돌하는

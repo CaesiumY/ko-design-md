@@ -8,8 +8,10 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
+import { productionCacheRouteRules } from "./src/lib/cache-headers"
 import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
+import { logoCopiesPlugin } from "./src/lib/logo-copies-plugin"
 import { requireSiteUrlPlugin } from "./src/lib/require-site-url-plugin"
 import { siteFrontmatterPlugin } from "./src/lib/site-frontmatter-plugin"
 import type { Plugin, UserConfig } from "vite"
@@ -147,8 +149,8 @@ function previewSlugsPlugin(): Plugin {
 // HMR and other Vite-handled responses untouched. The same handler is wired
 // to both `configureServer` (vite dev) and `configurePreviewServer`
 // (vite preview) so behavior is consistent across local modes. Production
-// headers are handled by the host (Vercel's defaults are sensible for
-// non-hashed HTML).
+// headers are set by nitro `routeRules` (productionCacheRouteRules in
+// src/lib/cache-headers.ts), which land in the Vercel build output.
 function previewCacheHeadersPlugin(): Plugin {
   const isCatalogMutablePath = (url: string | undefined): boolean => {
     if (!url) return false
@@ -218,11 +220,15 @@ const config = defineConfig({
   plugins: [
     requireSiteUrlPlugin(),
     previewSlugsPlugin(),
+    logoCopiesPlugin(),
     siteFrontmatterPlugin(),
     entryModulesPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),
-    nitro({ rollupConfig: nitroRollupOptions }),
+    nitro({
+      rollupConfig: nitroRollupOptions,
+      routeRules: productionCacheRouteRules,
+    }),
     tailwindcss(),
     tanstackStart(),
     // React Compiler, Rust port (oxc-transform-react, experimental upstream):

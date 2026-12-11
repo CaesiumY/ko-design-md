@@ -331,6 +331,22 @@ async function runChecks(): Promise<void> {
     )
   }
 
+  // Static public/ files carry the production cache rules from nitro
+  // routeRules (src/lib/cache-headers.ts); a dropped rule would pass every
+  // other check here.
+  const staticCache = [
+    ["/logos/toss.png", "max-age=604800", "image/png"],
+    ["/logos/w72/toss.webp", "max-age=604800", "image/webp"],
+    ["/preview/_runtime/iframe.js", "max-age=3600", "javascript"],
+  ] as const
+  for (const [path, maxAge, type] of staticCache) {
+    const result = await request(path, "*/*")
+    expectStatus(result, 200)
+    expectContentType(result, type === "javascript" ? "text/javascript" : type)
+    expectCache(result, maxAge)
+    expectCache(result, "stale-while-revalidate=", "no-cache")
+  }
+
   const wildcardService = await request("/services/toss", "text/html;q=0, */*")
   expectStatus(wildcardService, 200)
   expectContentType(wildcardService, "text/markdown")
