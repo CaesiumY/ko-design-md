@@ -6,7 +6,7 @@ import { listLogoCopies } from "./logo-copies-list"
 import { renderLogoCopiesModule } from "./logo-copies-plugin"
 
 describe("listLogoCopies", () => {
-  it("lists the PNG and WebP originals that have a copy on disk, per width, sorted", () => {
+  it("lists the PNG and WebP catalog logos that have a copy on disk, per width, sorted", () => {
     const dir = mkdtempSync(join(tmpdir(), "logo-list-"))
     for (const f of ["b.png", "a.png", "c.png", "w.webp", "v.svg"])
       writeFileSync(join(dir, f), "x")
@@ -21,7 +21,7 @@ describe("listLogoCopies", () => {
     })
   })
 
-  it("leaves out a copy older than its original (the logo was overwritten)", () => {
+  it("leaves out a copy older than its catalog logo (the logo was overwritten)", () => {
     const dir = mkdtempSync(join(tmpdir(), "logo-list-"))
     for (const f of ["a.png", "b.png"]) writeFileSync(join(dir, f), "x")
     mkdirSync(join(dir, "w72"))

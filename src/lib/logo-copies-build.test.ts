@@ -11,7 +11,7 @@ import sharp from "sharp"
 import { describe, expect, it } from "vitest"
 import { buildLogoCopies } from "./logo-copies-build"
 
-// Seeded noise: a 300px original of it is large and its 72px and 240px lossless
+// Seeded noise: a 300px catalog logo of it is large and its 72px and 240px lossless
 // copies are smaller; an 8px one is so small that its WebP copy comes out larger.
 function noise(size: number, seed: number) {
   const raw = Buffer.alloc(size * size * 4)
@@ -42,7 +42,7 @@ async function fixture() {
 }
 
 describe("buildLogoCopies", () => {
-  it("makes copies of PNG and WebP originals only where smaller, never for SVG", async () => {
+  it("makes copies of PNG and WebP catalog logos only where smaller, never for SVG", async () => {
     const dir = await fixture()
     expect(await buildLogoCopies(dir)).toEqual({
       72: ["big.png", "wide.webp"],
@@ -73,7 +73,7 @@ describe("buildLogoCopies", () => {
     }
   })
 
-  it("rebuilds from scratch: a stale copy of a removed original goes away", async () => {
+  it("rebuilds from scratch: a stale copy of a removed catalog logo goes away", async () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
     writeFileSync(join(dir, "w72", "ghost.webp"), "x")

@@ -9,6 +9,7 @@ import {
   readRepoFile,
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
+import { logoFolderIssues } from "./draft-validator"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
 import type { FrontmatterValue } from "./frontmatter"
 
@@ -113,13 +114,32 @@ describe("/design-md logo policy", () => {
     }
   })
 
-  it("has the skill save a received PNG and an .ico frame as lossless WebP", () => {
+  // The PNG blocks send the reader to the skill step that holds the conversion
+  // commands, so that step must exist, and the rule ids the skill names there
+  // must be ones the gates emit.
+  it("points the PNG logo blocks at a skill step that exists, under the gates' rule ids", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
-    // The intake answer may still be a PNG; it is converted on the way in.
-    expect(skill).toMatch(/`\.png`[^\n]{0,80}lossless WebP/)
-    // The favicon's largest frame goes straight to WebP, never through PNG.
-    expect(skill).toMatch(/`\.ico`[^\n]{0,120}lossless WebP/)
-    expect(skill).not.toMatch(/`\.ico` to `\.png`|saving it as `\.png`/)
+    const fix = logoFolderIssues(["demo.png"])[0]?.fix ?? ""
+    const step = new RegExp(
+      `${DESIGN_MD_SKILL.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
+    ).exec(fix)
+    expect(
+      step,
+      `the logo-png-file fix must name ${DESIGN_MD_SKILL}`
+    ).not.toBeNull()
+    const [, stage, n] = step!
+    const body = skill.split(new RegExp(`^### Stage ${stage} — `, "m")).at(1)
+    expect(body, `SKILL.md must keep its Stage ${stage} heading`).toBeDefined()
+    expect(
+      body?.split(/^#{2,3} /m)[0],
+      `SKILL.md Stage ${stage} must keep a step ${n}`
+    ).toMatch(new RegExp(`^${n}\\. `, "m"))
+
+    const validator = readRepoFile("src/lib/draft-validator.ts")
+    for (const rule of ["logo-png", "logo-png-file"]) {
+      expect(skill, rule).toContain(`\`${rule}\``)
+      expect(validator, rule).toContain(`"${rule}"`)
+    }
   })
 
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.

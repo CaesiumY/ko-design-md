@@ -22,6 +22,7 @@ import { LEADING_OKLCH, definitionRow, matchDefinition } from "./oklch-sync"
 import { conflictingDefinitions } from "./oklch-drift"
 import { KNOWN_SPEC_LIMITATIONS } from "./spec-limitations"
 import { LOGO_TAKEDOWNS } from "./logo-takedowns"
+import { isPngLogoName, webpLogoName } from "./logo-copy-src"
 import { readTagline, taglineIssues } from "./tagline-lint"
 import { CSS_COLOUR_FUNCTION } from "./colour-function"
 import {
@@ -95,15 +96,14 @@ export const REQUIRED_SECTIONS = [
 
 const LOGO_URL_FORM =
   /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.(?:svg|webp|avif)$/
-// A catalog logo URL in the old PNG form. A raster logo is lossless WebP
-// (docs/adr/0020), so this gets its own block that names the WebP to make
-// instead of the generic URL-form one.
-const LOGO_PNG_URL = /^(https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+)\.png$/
+// A catalog logo URL in the PNG form, which gets its own block naming the WebP
+// to make instead of the generic URL-form one (docs/adr/0020).
+const LOGO_PNG_URL = /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.png$/
 
-// How to turn a PNG logo into the form the catalog takes: the same pixels in
-// another container, which the /design-md skill counts as no derivation.
+// How to turn a PNG logo into the form the catalog takes. The commands live in
+// the skill step this names, so they are written once.
 const LOGO_PNG_FIX =
-  "convert it to lossless WebP with its pixels, size and transparency unchanged (sharp `.webp({ lossless: true, exact: true })` or `cwebp -lossless -exact`)"
+  "convert it to lossless WebP with its pixels, size and transparency unchanged (the commands are in .claude/skills/design-md/SKILL.md, Stage 4a step 1)"
 const SLUG_FORM = /^[a-z0-9-]+$/
 // A value that opens with a hex or an `rgb(`/`hsl(` colour is not OKLCH. Judged
 // for the token maps other than `colors:` and for a body yaml fence row that
@@ -2300,7 +2300,7 @@ function checkFields(
       )
     )
   } else if (LOGO_PNG_URL.test(logo)) {
-    const webp = logo.replace(LOGO_PNG_URL, "$1.webp")
+    const webp = webpLogoName(logo)
     issues.push(
       block(
         "logo-png",
@@ -2330,23 +2330,18 @@ function checkFields(
   return issues
 }
 
-// The catalog logo folder, as validate:catalog lists it (file names only). A
-// PNG there blocks: raster logos are lossless WebP (docs/adr/0020), and the
-// old PNG addresses that still circulate redirect from a fixed list
-// (./legacy-logo-redirects) that a new PNG would never join.
+// The PNG files in the catalog logo folder, as validate:catalog lists it (docs/adr/0020).
 export function logoFolderIssues(
   names: ReadonlyArray<string>
 ): Array<ValidationIssue> {
-  return names
-    .filter((name) => /\.png$/i.test(name))
-    .map((name) => {
-      const webp = name.replace(/\.png$/i, ".webp")
-      return block(
-        "logo-png-file",
-        `public/logos/${name}`,
-        `public/logos/${name} is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it as public/logos/${webp}, delete the PNG, and point \`logo\` and the previews at /logos/${webp}.`
-      )
-    })
+  return names.filter(isPngLogoName).map((name) => {
+    const webp = webpLogoName(name)
+    return block(
+      "logo-png-file",
+      `public/logos/${name}`,
+      `public/logos/${name} is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it as public/logos/${webp}, delete the PNG, and point \`logo\` and the previews at /logos/${webp}.`
+    )
+  })
 }
 
 // A token name stated twice with different values has no single answer, and

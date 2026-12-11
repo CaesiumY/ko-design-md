@@ -4,14 +4,15 @@ import {
   LOGO_COPY_WIDTHS,
   emptyLogoCopies,
   hasLogoCopySource,
-  logoCopyName,
+  webpLogoName,
 } from "./logo-copy-src"
 import type { LogoCopies } from "./logo-copy-src"
 
-// Node-only (fs, no sharp): which PNG and WebP originals in `dir` have a copy under
+// Node-only (fs, no sharp): which catalog logos in `dir` have a display copy under
 // `dir/w{width}/`. Read from the folders at build time, so no committed list can
-// conflict between concurrent catalog PRs. A copy older than its original is left
-// out, so an overwritten logo shows the original until `pnpm logos:build` reruns.
+// conflict between concurrent catalog PRs. A copy older than its catalog logo is
+// left out, so an overwritten logo shows the catalog logo until `pnpm logos:build`
+// reruns.
 
 export function listLogoCopies(dir: string): LogoCopies {
   const out = emptyLogoCopies()
@@ -20,7 +21,7 @@ export function listLogoCopies(dir: string): LogoCopies {
     const have = new Set(existsSync(sub) ? readdirSync(sub) : [])
     out[width] = readdirSync(dir)
       .filter((f) => {
-        const copy = logoCopyName(f)
+        const copy = webpLogoName(f)
         return (
           hasLogoCopySource(f) &&
           have.has(copy) &&

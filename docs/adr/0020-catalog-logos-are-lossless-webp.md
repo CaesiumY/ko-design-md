@@ -2,7 +2,7 @@
 
 로고 폴더(`public/logos/`)의 PNG 37개(카탈로그 로고와 프리뷰가 쓰는 워드마크)를 같은 이름의 무손실 WebP 로 바꿨다. 픽셀, 크기, 투명도는 투명 픽셀의 색까지 그대로이고, 합은 2303KB 에서 1433KB 로 38% 줄었다(2026-12-11 측정). 픽셀이 그대로인 형식 변환은 design-md 스킬이 허용하는 일이라 새 자산이 아니다. 손실 WebP 는 더 작지만 픽셀이 바뀌어 스킬이 금지하는 자작 파생물이 되므로 쓰지 않는다.
 
-DESIGN.md 의 `logo` 는 사이트 밖에서도 풀리는 절대 주소이고(ADR 0006), 이미 밖으로 복사된 DESIGN.md 는 `https://getdesign.kr/logos/{name}.png` 를 적고 있다. 그래서 바꾼 37개의 옛 `/logos/{name}.png` 주소는 같은 이름의 `.webp` 로 301 리다이렉트한다. **로고 폴더에 `.png` 가 없는데 `.png` 주소가 살아 있는 이유가 이것이다.** 리다이렉트는 이름 37개의 고정 목록(`src/lib/legacy-logo-redirects.ts`)이고, 캐시 헤더와 같은 nitro `routeRules` 로 빌드 결과에 들어간다.
+DESIGN.md 의 `logo` 는 사이트 밖에서도 풀리는 절대 주소이고(ADR 0006), 이미 밖으로 복사된 DESIGN.md 는 `https://getdesign.kr/logos/{name}.png` 를 적고 있다. 그래서 이때 바꾼 로고의 옛 `/logos/{name}.png` 주소는 같은 이름의 `.webp` 로 301 리다이렉트한다. **로고 폴더에 `.png` 가 없는데 `.png` 주소가 살아 있는 이유가 이것이다.** 리다이렉트는 이때 바꾼 이름의 고정 목록(`src/lib/legacy-logo-redirects.ts`)이고, 캐시 헤더와 같은 nitro `routeRules` 로 빌드 결과에 들어간다.
 
 ## Considered Options
 

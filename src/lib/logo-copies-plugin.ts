@@ -1,9 +1,13 @@
 import { join } from "node:path"
 import { listLogoCopies } from "./logo-copies-list"
-import { LOGO_COPY_WIDTHS, logoCopyName } from "./logo-copy-src"
+import {
+  LOGO_COPY_WIDTHS,
+  hasLogoCopySource,
+  webpLogoName,
+} from "./logo-copy-src"
 import type { Plugin } from "vite"
 
-// `virtual:logo-copies`: which PNG and WebP logos have a small WebP copy, read from
+// `virtual:logo-copies`: which catalog logos have a display copy, read from
 // public/logos/w{width}/ at build time (same pattern as `virtual:preview-slugs`).
 // `pickLogoSrc` uses it; vitest loads this plugin through vite.config.ts too.
 
@@ -19,7 +23,7 @@ export function renderLogoCopiesModule(root: string): {
   const dir = join(root, "public/logos")
   const copies = listLogoCopies(dir)
   const files = LOGO_COPY_WIDTHS.flatMap((width) =>
-    copies[width].map((name) => join(dir, `w${width}`, logoCopyName(name)))
+    copies[width].map((name) => join(dir, `w${width}`, webpLogoName(name)))
   )
   return {
     code: `export const logoCopies = ${JSON.stringify(copies)};\n`,
@@ -42,7 +46,7 @@ export function logoCopiesPlugin(): Plugin {
       server.watcher.add(folders)
       const refresh = (file: string) => {
         if (!folders.some((f) => file.startsWith(f))) return
-        if (!/\.(png|webp)$/.test(file)) return
+        if (!hasLogoCopySource(file)) return
         const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
         if (mod) server.reloadModule(mod)
       }

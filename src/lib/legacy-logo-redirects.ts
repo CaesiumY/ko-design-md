@@ -1,9 +1,4 @@
-// Catalog logos whose files are lossless WebP converted from PNG, kept under the
-// same name (docs/adr/0020). DESIGN.md copies outside this site still point at
-// `/logos/{name}.png`, so each of these addresses answers 301 with its WebP.
-// The list does not grow: a new raster logo is WebP from the start. A name
-// leaves it only when its logo is taken down (docs/TAKEDOWN.md). A PNG address
-// outside the list stays 404.
+// Logo names whose old `/logos/{name}.png` address redirects to `.webp`: docs/adr/0020.
 export const LEGACY_PNG_LOGOS = [
   "11st-logotype",
   "11st",

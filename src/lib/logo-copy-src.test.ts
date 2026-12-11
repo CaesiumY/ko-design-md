@@ -39,13 +39,18 @@ describe("pickLogoSrc", () => {
     expect(pickLogoSrc("/logos/w.webp", 24, copies)).toBe("/logos/w72/w.webp")
     expect(pickLogoSrc("/logos/w.webp", 80, copies)).toBe("/logos/w240/w.webp")
   })
-  it("keeps the original when that logo has no copy at that width", () => {
-    expect(pickLogoSrc("/logos/b.png", 24, COPIES)).toBe("/logos/b.png")
+  it("serves the next larger copy when that logo has none at the smallest wide-enough width", () => {
     expect(pickLogoSrc("/logos/a.png", 24, { 72: [], 240: ["a.png"] })).toBe(
+      "/logos/w240/a.webp"
+    )
+  })
+  it("keeps the catalog logo when that logo has no copy wide enough", () => {
+    expect(pickLogoSrc("/logos/b.png", 24, COPIES)).toBe("/logos/b.png")
+    expect(pickLogoSrc("/logos/a.png", 80, { 72: ["a.png"], 240: [] })).toBe(
       "/logos/a.png"
     )
   })
-  it("keeps the original when no copy is wide enough for 3x the size", () => {
+  it("keeps the catalog logo when no copy width reaches 3x the size", () => {
     expect(pickLogoSrc("/logos/a.png", 100, COPIES)).toBe("/logos/a.png")
   })
   it("never rewrites SVG, foreign, or missing addresses", () => {
