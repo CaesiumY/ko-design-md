@@ -895,6 +895,34 @@ describe("the preview standard — the frame", () => {
     ).toEqual(["standard-own-script"])
   })
 
+  // A browser closes these at the first `>`, a quote or not: `<!` that opens
+  // no `<!--`, `<?`, and `</` that a letter does not follow.
+  it.each([
+    ["<!", '<!x a="> <script>document.title = 1</script> ">'],
+    ["<!doctype", '<!doctype x "> <script>document.title = 1</script> ">'],
+    ["<?", '<?x "> <script>document.title = 1</script> ">'],
+    ["</ and no letter", '</ "> <img src="x.png" onerror="this.remove()"> ">'],
+  ])(
+    "stops a script of the preview's own after a %s that a browser closes at the first >",
+    (_opens, afterMain) => {
+      expect(standardRules(preview({ afterMain: `\n${afterMain}` }))).toEqual([
+        "standard-own-script",
+      ])
+    }
+  )
+
+  it("reads past a quoted > in a close tag, as a browser does", () => {
+    expect(
+      standardRules(
+        preview({
+          main: buttonsHolding(
+            '<b>확인</b a="> <script>document.title = 1</script> ">'
+          ),
+        })
+      )
+    ).toEqual([])
+  })
+
   it("does not take a script that is commented out for one of the preview's own", () => {
     expect(
       issuesOf(

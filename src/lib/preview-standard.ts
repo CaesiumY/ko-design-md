@@ -47,6 +47,11 @@ import type { TitledZone } from "./preview-zones"
 //   where a browser closes it, and what stands between there and the next
 //   `-->` is seen by no check that walks the body. The three checks that read
 //   start tags close a comment where a browser does.
+// - What a browser takes for a comment and closes at the first `>`: `<!` that
+//   opens no `<!--`, `<?`, and `</` with no letter after it. The shared walk
+//   skips a quoted `>` there as it does in a tag, so what stands between the
+//   first `>` and the next one outside quotes is seen by no check that walks
+//   the body. The three checks that read start tags close it at the first `>`.
 // - A style rule that reaches the frame without naming it, by a part of a
 //   name, or by a name spelt with a backslash (`frameNamesIn` says what it
 //   takes as naming the frame).

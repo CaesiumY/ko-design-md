@@ -237,6 +237,11 @@ const TEXT_ONLY_ELEMENTS = new Set([
  * `<template>` is opened, since what it holds is markup, and its tags are
  * marked `inTemplate`, templates inside templates included.
  *
+ * A comment closes where a browser closes it, which is not always where the
+ * walk does: at `<!-->` and `--!>`, and at the first `>` after `<!`, `<?` or
+ * `</` with no letter after it, a quote before it or not. A doctype closes
+ * at the first `>` too.
+ *
  * Where it parts from a browser, with no claim to have it all:
  *
  * - A quote character in an unquoted value (`title=it's`) opens a quoted
@@ -245,7 +250,9 @@ const TEXT_ONLY_ELEMENTS = new Set([
  * - Inside `<svg>` or `<math>` the names on the list above are read as they
  *   are in HTML. There a browser parses what `<title>` holds as markup and
  *   closes a self-closing `<style/>` on the spot; this skips to the next
- *   close tag of that name, or reads no further when there is none.
+ *   close tag of that name, or reads no further when there is none. A
+ *   `<![CDATA[` there is text up to `]]>`; this closes it at the first `>`
+ *   and reads what follows as markup.
  */
 export function startTagsOf(html: string): Array<StartTag> {
   const tags: Array<StartTag> = []
@@ -272,8 +279,15 @@ export function startTagsOf(html: string): Array<StartTag> {
     }
 
     const next = html[lt + 1] ?? ""
+    // A close tag reads its attributes as a start tag does, a quoted `>`
+    // included. The rest a browser closes at the first `>`, a quote or not:
+    // a doctype, and `<!`, `<?` or `</` with no letter after it, which it
+    // takes for a comment.
+    const closeTag = next === "/" && /[a-zA-Z]/.test(html[lt + 2] ?? "")
     if (next === "!" || next === "?" || next === "/") {
-      const end = findTagEnd(html, lt + 1)
+      const end = closeTag
+        ? findTagEnd(html, lt + 2)
+        : html.indexOf(">", lt + 1)
       if (end === -1) break
       if (/^\/template[\s/>]/i.test(html.slice(lt + 1, lt + 11)))
         templates = Math.max(0, templates - 1)
