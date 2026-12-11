@@ -45,6 +45,8 @@ paths:
 
 - 코드가 같으면 통과한다.
 - 코드가 다르면 파일과 첫 차이의 위치를 찍고 실패한다. 더하거나 지운 파일, 파싱되지 않는 파일도 실패다.
+- 지시문 주석(`@ts-expect-error`, `eslint-disable`, `@vite-ignore`, `@vitest-environment` 등)은 코드로 본다. 지시문
+  뒤의 이유 글은 고쳐도 된다.
 - 테스트 이름(`describe`, `it`, `test` 의 첫 인자)만 바뀐 곳은 실패하지 않고 따로 목록으로 낸다.
 
 주석 정리 PR 은 이 결과를 Evidence 에 그대로 적는다.

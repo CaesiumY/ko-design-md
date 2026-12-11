@@ -13,9 +13,10 @@ export type Comparison =
       after: string
     }
 
+/** A test name that changed, at its line in the new version. */
 export type TestNameChange = { line: number; before: string; after: string }
 
-type Leaf = { text: string; line: number; testName: boolean }
+type Leaf = { text: string; line: number; testName: boolean; jsxText: boolean }
 
 /** The base ref of `pnpm comments:compare [--base <ref>]`, or null for bad arguments. */
 export function parseCompareArgs(argv: ReadonlyArray<string>): string | null {
@@ -37,6 +38,9 @@ const TEST_MODIFIERS = new Set([
   "skip",
   "skipIf",
   "todo",
+  // Playwright's test.describe(...) and test.step(...)
+  "describe",
+  "step",
 ])
 
 function scriptKind(file: string): ts.ScriptKind {
@@ -124,7 +128,15 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
   const line = (node: ts.Node) =>
     source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
   const push = (node: ts.Node, text: string, testName: boolean) => {
-    if (text !== "") out.push({ text, line: line(node), testName })
+    if (text !== "")
+      out.push({ text, line: line(node), testName, jsxText: false })
+  }
+  // Adjacent JSX text joins, so `on{" "}` + line break reads like `on `.
+  const pushJsxText = (node: ts.Node, text: string) => {
+    if (text === "") return
+    const last = out.at(-1)
+    if (last?.jsxText) last.text += text
+    else out.push({ text, line: line(node), testName: false, jsxText: true })
   }
   const visit = (node: ts.Node, inTestName: boolean): void => {
     if (isJsDoc(node)) return
@@ -134,7 +146,17 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
       return
     }
     if (ts.isJsxText(node)) {
-      push(node, jsxText(node.text), false)
+      pushJsxText(node, jsxText(node.text))
+      return
+    }
+    // Prettier writes a space at a JSX line break as {" "}.
+    if (
+      ts.isJsxExpression(node) &&
+      node.expression !== undefined &&
+      ts.isStringLiteral(node.expression) &&
+      /^\s+$/.test(node.expression.text)
+    ) {
+      pushJsxText(node, node.expression.text)
       return
     }
     if (isTestName(node)) {
@@ -155,17 +177,78 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
       return
     }
     children.forEach((child, i) => {
-      // A trailing comma comes and goes with line breaks, except after an array hole.
-      const trailingComma =
-        node.kind === ts.SyntaxKind.SyntaxList &&
-        child.kind === ts.SyntaxKind.CommaToken &&
-        i === children.length - 1 &&
-        children[i - 1]?.kind !== ts.SyntaxKind.OmittedExpression
-      if (!trailingComma) visit(child, inTestName)
+      if (!reflowToken(node, children, i)) visit(child, inTestName)
     })
   }
   visit(source, false)
   return out
+}
+
+// Tokens Prettier adds or drops with line breaks: a trailing comma (but not one that
+// leaves an array hole) and the `|` or `&` before the first member of a type.
+function reflowToken(
+  list: ts.Node,
+  children: ReadonlyArray<ts.Node>,
+  i: number
+): boolean {
+  if (list.kind !== ts.SyntaxKind.SyntaxList) return false
+  const child = children[i]
+  if (child.kind === ts.SyntaxKind.CommaToken) {
+    return (
+      i === children.length - 1 &&
+      children[i - 1]?.kind !== ts.SyntaxKind.OmittedExpression
+    )
+  }
+  const leadingOperator =
+    i === 0 &&
+    ((child.kind === ts.SyntaxKind.BarToken &&
+      ts.isUnionTypeNode(list.parent)) ||
+      (child.kind === ts.SyntaxKind.AmpersandToken &&
+        ts.isIntersectionTypeNode(list.parent)))
+  return leadingOperator
+}
+
+// Comments that change what a tool does, read from the start of the comment.
+// Only the directive counts, not the reason after it.
+const DIRECTIVE =
+  /^(?:@ts-[\w-]+|eslint-[\w-]+(?:[^\S\n][^\n]*?)?(?=\s--|$)|eslint\s+[\w@/-]+:[^\n]*|@vite-ignore|prettier-ignore|<reference\s[^>]*>|(?:istanbul|c8|v8) ignore \w+|@vitest-environment\s+\S+)/
+
+function commentBody(comment: string): string {
+  return comment
+    .replace(/^\/\/\/?|^\/\*\*?|\*\/$/g, "")
+    .replace(/^\s*\*?\s*/, "")
+    .trimEnd()
+}
+
+/** The directives in a file's comments, in source order. */
+function directives(source: ts.SourceFile): Array<Leaf> {
+  const text = source.text
+  const seen = new Set<number>()
+  const out: Array<Leaf> = []
+  const visit = (node: ts.Node): void => {
+    const ranges = [
+      ...(ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []),
+      ...(ts.getTrailingCommentRanges(text, node.getEnd()) ?? []),
+    ]
+    for (const range of ranges) {
+      if (seen.has(range.pos)) continue
+      seen.add(range.pos)
+      const match = DIRECTIVE.exec(
+        commentBody(text.slice(range.pos, range.end))
+      )
+      if (match) {
+        out.push({
+          text: match[0].replace(/\s+/g, " ").trim(),
+          line: source.getLineAndCharacterOfPosition(range.pos).line + 1,
+          testName: false,
+          jsxText: false,
+        })
+      }
+    }
+    node.getChildren(source).forEach(visit)
+  }
+  visit(source)
+  return out.sort((x, y) => x.line - y.line)
 }
 
 function parse(file: string, text: string): ts.SourceFile {
@@ -196,8 +279,36 @@ function firstSyntaxError(source: ts.SourceFile): ts.Diagnostic | undefined {
 const TEST_NAME_SLOT = "\u0000test-name"
 const slot = (leaf: Leaf) => (leaf.testName ? TEST_NAME_SLOT : leaf.text)
 
+type CodeDifference = Extract<Comparison, { kind: "code" }>
+
+function firstDifference(
+  before: ReadonlyArray<Leaf>,
+  after: ReadonlyArray<Leaf>
+): CodeDifference | undefined {
+  const length = Math.max(before.length, after.length)
+  for (let i = 0; i < length; i++) {
+    const left = before.at(i)
+    const right = after.at(i)
+    if (
+      left === undefined ||
+      right === undefined ||
+      slot(left) !== slot(right)
+    ) {
+      return {
+        kind: "code",
+        beforeLine: left?.line ?? before.at(-1)?.line ?? 1,
+        afterLine: right?.line ?? after.at(-1)?.line ?? 1,
+        before: left?.text ?? "(end of file)",
+        after: right?.text ?? "(end of file)",
+      }
+    }
+  }
+  return undefined
+}
+
 /**
- * Compares two versions of one file with comments taken out. Formatting does not count.
+ * Compares two versions of one file with comments taken out. Formatting does not count,
+ * but directive comments (`@ts-expect-error`, `eslint-disable`, ...) do.
  * Test names (the first argument of describe/it/test) are reported apart from code.
  */
 export function compareSources(
@@ -215,29 +326,16 @@ export function compareSources(
       message: ts.flattenDiagnosticMessageText(error.messageText, " "),
     }
   }
-  const a = leaves(parse(file, before))
-  const b = leaves(afterSource)
-  const length = Math.max(a.length, b.length)
-  for (let i = 0; i < length; i++) {
-    const left = a.at(i)
-    const right = b.at(i)
-    if (
-      left === undefined ||
-      right === undefined ||
-      slot(left) !== slot(right)
-    ) {
-      return {
-        kind: "code",
-        beforeLine: left?.line ?? a.at(-1)?.line ?? 1,
-        afterLine: right?.line ?? b.at(-1)?.line ?? 1,
-        before: left?.text ?? "(end of file)",
-        after: right?.text ?? "(end of file)",
-      }
-    }
-  }
-  // Past the loop both lists have the same length.
-  const changes = a.flatMap((left, i) => {
-    const right = b[i]
+  const beforeSource = parse(file, before)
+  const beforeLeaves = leaves(beforeSource)
+  const afterLeaves = leaves(afterSource)
+  const difference =
+    firstDifference(beforeLeaves, afterLeaves) ??
+    firstDifference(directives(beforeSource), directives(afterSource))
+  if (difference !== undefined) return difference
+  // Past firstDifference both lists have the same length.
+  const changes = beforeLeaves.flatMap((left, i) => {
+    const right = afterLeaves[i]
     return left.testName && left.text !== right.text
       ? [{ line: right.line, before: left.text, after: right.text }]
       : []

@@ -215,3 +215,73 @@ describe("parseCompareArgs", () => {
     expect(parseCompareArgs(["main"])).toBeNull()
   })
 })
+
+describe("compareSources with round-two reflow cases", () => {
+  it('reads {" "} at a JSX line break as a space', () => {
+    const before = [
+      "export const A = () => (",
+      "  <p>",
+      '    on{" "}',
+      "    {/* the name */}",
+      "    <b>x</b>",
+      "  </p>",
+      ")",
+    ].join("\n")
+    const after =
+      "export const A = () => (\n  <p>\n    on <b>x</b>\n  </p>\n)\n"
+    expect(compareSources("a.tsx", before, after)).toEqual({ kind: "same" })
+  })
+
+  it("ignores the leading | of a union", () => {
+    const before = 'type K =\n  | "a" // first\n  | "b"\n'
+    const after = 'type K = "a" | "b"\n'
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+
+  it("reads a Playwright test.describe name as a test name", () => {
+    const before = 'test.describe("home", () => {})\n'
+    const after = 'test.describe("home page", () => {})\n'
+    expect(compareSources("a.spec.ts", before, after)).toMatchObject({
+      kind: "testNames",
+    })
+  })
+})
+
+describe("compareSources with directive comments", () => {
+  it("sees a removed directive as a change", () => {
+    const before =
+      "// @ts-expect-error the type is wrong\nconst n: number = 'x'\n"
+    const after = "const n: number = 'x'\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+      before: "@ts-expect-error",
+    })
+  })
+
+  it("lets the reason after a directive change", () => {
+    const before =
+      "// eslint-disable-next-line no-console -- debugging output\nconsole.log(1)\n"
+    const after =
+      "// eslint-disable-next-line no-console -- shown to the user\nconsole.log(1)\n"
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+
+  it("keeps an inline @vite-ignore", () => {
+    const before = "await import(/* @vite-ignore */ path)\n"
+    expect(
+      compareSources("a.ts", before, "await import(path)\n")
+    ).toMatchObject({
+      kind: "code",
+    })
+  })
+})
+
+describe("compareSources with prose that names a tool", () => {
+  it("lets a comment that only mentions eslint go", () => {
+    const before =
+      "// eslint runs on these files too, see the config\nexport const n = 1\n"
+    expect(compareSources("a.ts", before, "export const n = 1\n")).toEqual({
+      kind: "same",
+    })
+  })
+})

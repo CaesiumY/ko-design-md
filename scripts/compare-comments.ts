@@ -12,24 +12,12 @@ import type { TestNameChange } from "../src/lib/comment-compare"
 
 const CODE_FILE = /\.(ts|tsx|js|mjs)$/
 
-function git(...args: Array<string>): string {
-  return execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 << 20 })
-}
-
-function changedFiles(base: string): Array<string> {
-  const tracked = git("diff", "--name-only", "--no-renames", "-z", base)
-  const untracked = git("ls-files", "--others", "--exclude-standard", "-z")
-  const files = new Set(
-    (tracked + untracked).split("\0").filter((file) => CODE_FILE.test(file))
-  )
-  return [...files].sort()
-}
-
-function atBase(base: string, file: string): string | null {
+// Null when git fails, which here means a missing ref or a file the base does not have.
+function git(...args: Array<string>): string | null {
   try {
-    return execFileSync("git", ["show", `${base}:${file}`], {
+    return execFileSync("git", args, {
       encoding: "utf8",
-      maxBuffer: 64 << 20,
+      maxBuffer: 256 << 20,
       stdio: ["ignore", "pipe", "ignore"],
     })
   } catch {
@@ -37,18 +25,23 @@ function atBase(base: string, file: string): string | null {
   }
 }
 
+function changedFiles(base: string): Array<string> {
+  const tracked = git("diff", "--name-only", "--no-renames", "-z", base) ?? ""
+  const untracked =
+    git("ls-files", "--others", "--exclude-standard", "-z") ?? ""
+  const files = new Set(
+    (tracked + untracked).split("\0").filter((file) => CODE_FILE.test(file))
+  )
+  return [...files].sort()
+}
+
 const baseRef = parseCompareArgs(process.argv.slice(2))
 if (baseRef === null) {
   console.error("usage: pnpm comments:compare [--base <ref>]")
   process.exit(2)
 }
-let base: string
-try {
-  base = execFileSync("git", ["merge-base", baseRef, "HEAD"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  }).trim()
-} catch {
+const base = git("merge-base", baseRef, "HEAD")?.trim()
+if (base === undefined) {
   console.error(`comments:compare: no merge-base between ${baseRef} and HEAD`)
   process.exit(2)
 }
@@ -58,7 +51,7 @@ const testNames: Array<{ file: string; change: TestNameChange }> = []
 let same = 0
 const files = changedFiles(base)
 for (const file of files) {
-  const before = atBase(base, file)
+  const before = git("show", `${base}:${file}`)
   const after = existsSync(file) ? readFileSync(file, "utf8") : null
   if (before === null || after === null) {
     codeChanges.push(`${file}: ${before === null ? "added" : "deleted"}`)
