@@ -94,7 +94,16 @@ export const REQUIRED_SECTIONS = [
 ] as const
 
 const LOGO_URL_FORM =
-  /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.(?:svg|png|webp|avif)$/
+  /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.(?:svg|webp|avif)$/
+// A catalog logo URL in the old PNG form. A raster logo is lossless WebP
+// (docs/adr/0020), so this gets its own block that names the WebP to make
+// instead of the generic URL-form one.
+const LOGO_PNG_URL = /^(https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+)\.png$/
+
+// How to turn a PNG logo into the form the catalog takes: the same pixels in
+// another container, which the /design-md skill counts as no derivation.
+const LOGO_PNG_FIX =
+  "convert it to lossless WebP with its pixels, size and transparency unchanged (sharp `.webp({ lossless: true, exact: true })` or `cwebp -lossless -exact`)"
 const SLUG_FORM = /^[a-z0-9-]+$/
 // A value that opens with a hex or an `rgb(`/`hsl(` colour is not OKLCH. Judged
 // for the token maps other than `colors:` and for a body yaml fence row that
@@ -2287,7 +2296,16 @@ function checkFields(
       block(
         "missing-logo",
         "frontmatter",
-        `frontmatter \`logo\` is missing — every entry needs a logo (symbol preferred; app icon or confirmed wordmark as the /design-md fallbacks) as ${opts.expectedLogoUrl ? `\`logo: ${opts.expectedLogoUrl}\`` : "`logo: https://getdesign.kr/logos/{slug}.{svg,png,webp,avif}`"}.`
+        `frontmatter \`logo\` is missing — every entry needs a logo (symbol preferred; app icon or confirmed wordmark as the /design-md fallbacks) as ${opts.expectedLogoUrl ? `\`logo: ${opts.expectedLogoUrl}\`` : "`logo: https://getdesign.kr/logos/{slug}.{svg,webp,avif}`"}.`
+      )
+    )
+  } else if (LOGO_PNG_URL.test(logo)) {
+    const webp = logo.replace(LOGO_PNG_URL, "$1.webp")
+    issues.push(
+      block(
+        "logo-png",
+        "frontmatter",
+        `frontmatter \`logo\` \`${logo}\` is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it under the same name with \`.webp\`, and write \`logo: ${webp}\`.`
       )
     )
   } else if (opts.expectedLogoUrl) {
@@ -2305,11 +2323,30 @@ function checkFields(
       block(
         "logo-url-form",
         "frontmatter",
-        `frontmatter \`logo\` \`${logo}\` must be a fully-qualified https://getdesign.kr/logos/*.{svg,png,webp,avif} URL.`
+        `frontmatter \`logo\` \`${logo}\` must be a fully-qualified https://getdesign.kr/logos/*.{svg,webp,avif} URL.`
       )
     )
   }
   return issues
+}
+
+// The catalog logo folder, as validate:catalog lists it (file names only). A
+// PNG there blocks: raster logos are lossless WebP (docs/adr/0020), and the
+// old PNG addresses that still circulate redirect from a fixed list
+// (./legacy-logo-redirects) that a new PNG would never join.
+export function logoFolderIssues(
+  names: ReadonlyArray<string>
+): Array<ValidationIssue> {
+  return names
+    .filter((name) => /\.png$/i.test(name))
+    .map((name) => {
+      const webp = name.replace(/\.png$/i, ".webp")
+      return block(
+        "logo-png-file",
+        `public/logos/${name}`,
+        `public/logos/${name} is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it as public/logos/${webp}, delete the PNG, and point \`logo\` and the previews at /logos/${webp}.`
+      )
+    })
 }
 
 // A token name stated twice with different values has no single answer, and
