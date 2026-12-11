@@ -52,7 +52,7 @@ export const COMPONENT_SELECTORS = [
 ] as const
 export type ComponentRole = (typeof COMPONENT_SELECTORS)[number][0]
 /** The component roles a page is sampled for, in the order the record lists them. */
-export const COMPONENT_ROLES: readonly ComponentRole[] =
+export const COMPONENT_ROLES: ReadonlyArray<ComponentRole> =
   COMPONENT_SELECTORS.map(([role]) => role)
 
 export interface BorderSide {
@@ -138,7 +138,8 @@ export function normalizeColor(css: string): string {
       css.trim()
     )
   if (!match) return css.trim()
-  const [, r, g, b, a] = match
+  const [, r, g, b] = match
+  const a = match.at(4)
   const hex = `#${hex2(Number(r))}${hex2(Number(g))}${hex2(Number(b))}`
   if (a === undefined) return hex
   const alpha = a.endsWith("%") ? Number(a.slice(0, -1)) / 100 : Number(a)

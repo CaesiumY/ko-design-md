@@ -68,7 +68,7 @@ describe("runBoard", () => {
       )
     )
     runBoard(doc)
-    const second = doc.querySelectorAll("button")[1] as HTMLButtonElement
+    const second = doc.querySelectorAll("button")[1]
     expect(second.hasAttribute("onclick")).toBe(false)
     second.click()
     expect(doc.querySelector("p")?.textContent).toBe("b")

@@ -221,7 +221,7 @@ export function parseCollectArgs(
     const flag = argv[i]
     if (!["--cache", "--urls", "--widths"].includes(flag))
       throw new UsageError(`Unknown argument: ${flag}`)
-    const value = argv[i + 1]
+    const value = argv.at(i + 1)
     if (value === undefined || value.startsWith("--"))
       throw new UsageError(`${flag} requires a value`)
     values.set(flag, value)

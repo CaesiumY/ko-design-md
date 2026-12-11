@@ -167,12 +167,13 @@ export function placeCanvas(
       }
     bottom = y + Math.max(...row.boards.map((board) => sizes[board.file].h))
   })
+  const previousIntro = previous?.notes.intro
   notes.intro = {
     x: sizes[MAIN_FILE].w + GAP_X,
     y: 0,
     w: INTRO_W,
     fill: "gray",
-    text: previous?.notes.intro?.text ?? plan.intro,
+    text: previousIntro?.text ?? plan.intro,
   }
 
   const order = rows
@@ -292,7 +293,8 @@ export function checkCanvas(
       ? Number(/^(\d+)/.exec(title)?.[1])
       : null
   const listed = new Set(index.order)
-  const numbers = index.order.map((file) => numberOf(index.boards[file]?.title))
+  const frameOf = new Map(Object.entries(index.boards))
+  const numbers = index.order.map((file) => numberOf(frameOf.get(file)?.title))
   if (
     index.order.length !== frames.length ||
     listed.size !== frames.length ||

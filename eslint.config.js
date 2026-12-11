@@ -8,7 +8,8 @@ export default [
     ignores: [
       ".output/**",
       ".agents/**",
-      ".claude/**",
+      ".claude/cache/**",
+      ".claude/worktrees/**",
       ".codex/**",
       "dist/**",
       "node_modules/**",

@@ -10,10 +10,10 @@
 // served locally and fails, which the report counts apart; any other request
 // is refused and reported as an error, as the format allows no other network.
 
-import type { Browser, Route } from "playwright"
-import type { RenderMeasure } from "./render-report"
 import { UPLOAD_PREFIX } from "./render-report"
 import { runBoard } from "./standin"
+import type { Browser, Route } from "playwright"
+import type { RenderMeasure } from "./render-report"
 
 const ORIGIN = "http://board.local"
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"])

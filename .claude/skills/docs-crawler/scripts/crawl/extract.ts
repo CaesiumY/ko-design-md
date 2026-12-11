@@ -51,7 +51,7 @@ function preprocessDom(doc: Document): void {
     const lineEls = pre.querySelectorAll(".token-line, .line")
     if (lineEls.length === 0) continue
     const code = Array.from(lineEls)
-      .map((line) => (line.textContent ?? "").replace(/[\r\n]+$/, ""))
+      .map((line) => line.textContent.replace(/[\r\n]+$/, ""))
       .join("\n")
     const codeEl = pre.querySelector("code") ?? doc.createElement("code")
     codeEl.textContent = code
