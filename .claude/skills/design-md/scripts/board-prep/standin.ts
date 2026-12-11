@@ -1,4 +1,4 @@
-// Board prep, design board (#799): a stand-in for the Design canvas runtime
+// Board prep, design board: a stand-in for the Design canvas runtime
 // (`support.js`), which is not in this repository. It does what the artboard
 // format promises and nothing more, so a board can be drawn and measured
 // locally:

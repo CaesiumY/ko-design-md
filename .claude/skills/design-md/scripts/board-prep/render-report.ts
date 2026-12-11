@@ -1,4 +1,4 @@
-// Board prep, design board (#799): what a local render of one artboard shows
+// Board prep, design board: what a local render of one artboard shows
 // wrong. The browser half (`render-page.ts`) measures boxes on the drawn page;
 // this half judges them, so the judging is testable without a browser.
 //

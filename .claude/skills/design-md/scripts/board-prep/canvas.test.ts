@@ -7,7 +7,7 @@ import {
 import { checkCanvas, placeCanvas, previewSize } from "./canvas"
 import type { CanvasIndex, CanvasPlan, Sizes } from "./canvas"
 
-// The expected index is the reference input's own (a real board's, #785): its
+// The expected index is the reference input's own (a real board's): its
 // frames and notes were placed by hand from the rules this module computes.
 
 const KB: CanvasIndex = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_CANVAS))

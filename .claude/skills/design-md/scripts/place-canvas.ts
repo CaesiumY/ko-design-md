@@ -1,4 +1,4 @@
-// Board prep, design board (#799): place the artboards on the canvas and
+// Board prep, design board: place the artboards on the canvas and
 // check the result against the placement rules.
 //
 // Usage:

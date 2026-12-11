@@ -180,7 +180,7 @@ describe("/design-md board prep wiring", () => {
   })
 })
 
-// The board reference is where the artboard and canvas formats live (#799).
+// The board reference is where the artboard and canvas formats live.
 // What it states about the two board commands and the placement rules is
 // held to the scripts that act on them.
 describe("/design-md board prep board reference", () => {

@@ -1,4 +1,4 @@
-// Board prep, design board (#799): where each artboard goes on the canvas.
+// Board prep, design board: where each artboard goes on the canvas.
 // The rules are the board reference's canvas section
 // (`references/board-prep-board.md`); this file computes them so no agent
 // places frames by hand. Pure, so the placement is testable without files.

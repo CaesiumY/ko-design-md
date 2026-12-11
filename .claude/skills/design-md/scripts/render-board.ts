@@ -1,4 +1,4 @@
-// Board prep, design board (#799): draw artboards locally and say what is
+// Board prep, design board: draw artboards locally and say what is
 // wrong with each: content past the root, clipped elements, overlapping text,
 // broken pictures, unfilled holes and errors.
 //

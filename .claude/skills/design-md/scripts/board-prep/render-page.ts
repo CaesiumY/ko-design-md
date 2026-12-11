@@ -1,4 +1,4 @@
-// Board prep, design board (#799): the browser half of a local board render.
+// Board prep, design board: the browser half of a local board render.
 // `renderArtboard` draws one artboard with the stand-in runtime
 // (`standin.ts`), measures its boxes and writes a screenshot; `judgeRender`
 // in `render-report.ts` (tested) turns the measurement into the report.

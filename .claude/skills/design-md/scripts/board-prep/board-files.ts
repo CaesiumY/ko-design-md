@@ -1,4 +1,4 @@
-// Board prep, design board (#799): where the board renderer and the canvas
+// Board prep, design board: where the board renderer and the canvas
 // placer read and write inside an entry cache, and the calls they accept.
 // Both work under `{cache}/board-prep/`, the board's work folder; the
 // artboard templates name the same `board-src/` and `board-render/` places.
