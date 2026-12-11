@@ -10,15 +10,9 @@ function readRepoFile(path: string): string {
 }
 
 // GitHub issue forms silently drop any `labels:` entry that doesn't match an
-// existing repo label — no lint error at template-authoring time, no partial
-// apply, the issue is just created with one less label than the template
-// author intended. That is how #268 went unnoticed: new-catalog-entry.yml
-// named catalog/new-entry, the label had never been created, and the issue
-// opened with zero labels. .github/labels.json is a checked-in snapshot of
-// `gh label list`; this test is its only reader, so it must be refreshed
-// whenever a label is created, renamed, or deleted on GitHub (see
-// CONTRIBUTING.md §6) or this test starts passing against a stale roster
-// instead of the real one.
+// existing repo label, with no error. .github/labels.json is a checked-in
+// snapshot of `gh label list`; refresh it whenever a label changes on GitHub
+// (CONTRIBUTING.md §6), or this test passes against a stale roster.
 describe("issue template labels", () => {
   const knownLabels = new Set<string>(
     (
@@ -46,13 +40,9 @@ describe("issue template labels", () => {
     if (!/^labels:/m.test(raw)) continue
 
     // Issue forms declare labels as a top-level `labels: [...]` line — a
-    // JSON-ish array of double-quoted strings. A full YAML parse buys
-    // nothing for a field this constrained, and the repo has no other
-    // reason to depend on a YAML parser. But a checker that silently skips
-    // whatever it can't parse reproduces the exact failure mode it exists to
-    // catch — a label going unverified with no signal — so an unrecognized
-    // `labels:` shape (multi-line array, single quotes, …) is a hard failure
-    // here rather than a skip.
+    // JSON-ish array of double-quoted strings. A checker that skipped what it
+    // can't parse would leave a label unverified with no signal, so any other
+    // `labels:` shape (multi-line array, single quotes, …) fails here.
     it(`${file}'s declared labels all exist on the repo`, () => {
       const match = raw.match(/^labels:\s*(\[.*\])\s*$/m)
       expect(
@@ -67,9 +57,8 @@ describe("issue template labels", () => {
         declared = JSON.parse(match![1]) as Array<string>
       } catch (err) {
         // A regex match doesn't guarantee valid JSON inside the brackets
-        // (trailing comma, single-quoted strings, …). Without this, that
-        // case fails with a raw JSON.parse stack trace instead of the
-        // explanatory message the rest of this test is built around.
+        // (trailing comma, single-quoted strings, …); fail with a message, not
+        // a JSON.parse stack trace.
         throw new Error(
           `${file}'s labels: array matched the expected shape but isn't ` +
             `valid JSON: ${(err as Error).message}`

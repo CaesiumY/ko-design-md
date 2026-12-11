@@ -385,7 +385,7 @@ describe("runPremerge", () => {
 
   it("keeps a space where a message is joined from two strings", () => {
     // A sentence end or a comma run straight into the next word is a string
-    // literal that lost its trailing space; three messages once printed so.
+    // literal that lost its trailing space.
     let aborted = false
     const leftover = {
       abortMerge: () => {

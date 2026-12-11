@@ -6,15 +6,9 @@
 // .claude/rules/audit-notes.md states the rule; this file is the half of it a machine can judge.
 //
 // The comparison is against the DATE THE FILE CHANGED, not against whether the
-// `last_updated` line shows up in the diff. Both halves of that choice were
-// calibrated by replaying the catalog's own history:
-//   • Three same-day follow-up edits (#203, #204, #205) already carried the
-//     correct date, so no diff line appeared. A line-based check fails all three.
-//   • `be494be` bumped three entries to 2026-07-27 while committing on 07-29 —
-//     the date was written from memory, exactly what the audit-note rules warn against.
-//     A line-based check sees a bump and waves it through.
-// The value comparison gets all four right, so it is strictly the better rule
-// rather than merely the stricter one.
+// `last_updated` line shows up in the diff. A same-day follow-up edit already
+// carries the right date and shows no such line; a bump to a date recalled
+// wrong shows one. Comparing values judges both correctly.
 
 import { findKey, readFrontmatter } from "./frontmatter"
 
@@ -23,18 +17,10 @@ import { findKey, readFrontmatter } from "./frontmatter"
  * is a rule, not code: see the `Skip-Last-Updated` bullet under "날짜는 조회해서
  * 쓴다" in `.claude/rules/audit-notes.md`.
  *
- * Trailer-shaped, not a bracket tag in prose. The first draft matched
- * `[skip last_updated]` anywhere in the message and promptly exempted its own
- * introducing commit, whose body *explained* the escape hatch — a marker loose
- * enough to appear in a sentence about itself eventually will. Borrowing the
- * repo's `Signed-off-by:` shape means it must start a line and must carry a
- * reason, so writing one is a deliberate act rather than a turn of phrase.
- *
- * Shape only: unlike `git interpret-trailers` this does not require the line to
- * sit in the message's final paragraph, so a mid-body line in the same form
- * counts. Tightening that would buy little — anyone typing this exact form is
- * already being deliberate — but the looser rule is what the name should be
- * read against.
+ * Trailer-shaped (`Signed-off-by:` style), not a tag anywhere in prose: it must
+ * start a line and carry a reason, so a sentence that explains the escape
+ * hatch does not trigger it. Unlike `git interpret-trailers`, a mid-body line
+ * in the same form counts too.
  */
 export function isExempt(commitMessages: string): boolean {
   return /^Skip-Last-Updated:[ \t]*\S/m.test(commitMessages)
@@ -118,7 +104,7 @@ export function changedEntries(git: GitChanges): Array<ChangedEntry> {
  * the merge and now names another commit (worktrees share remote refs, so a
  * fetch elsewhere moves `origin/main`). Everything the merge brought in then
  * reads as edited today and fails as stale, and the failure alone says to bump
- * dates on files this branch never touched (PR #836). The run cannot tell the
+ * dates on files this branch never touched. The run cannot tell the
  * two apart, so the note states the mismatch and both ways out, and is printed
  * only when something failed.
  */
@@ -209,9 +195,9 @@ type DateReading =
  * Only the frontmatter is read: a body line in the same shape (a template
  * excerpt in a text fence) is an example, not the entry's date.
  *
- * A frontmatter YAML cannot read is not "no date". This gate used to go silent
- * on it, which let the one check that blocks on the date pass a file it never
- * judged; it now comes back as unreadable, with the reader's line.
+ * A frontmatter YAML cannot read is not "no date": it comes back as
+ * unreadable, with the reader's line, so this gate never passes a file it did
+ * not judge.
  */
 function readLastUpdated(raw: string): DateReading {
   const read = readFrontmatter(raw)
@@ -265,45 +251,27 @@ export function checkLastUpdated(
     }
   }
 
-  // Both directions, not just the stale one. A mistyped year is a real ISO date,
-  // so validate:catalog accepts it, and it then sorts ahead of every genuine
-  // update in RSS and publishes a future sitemap `lastmod` for as long as it
-  // stands. Comparing against the author's own date keeps timezones out of it:
-  // `changedOn` is the author date of the commit, written in the same local
-  // frame as the value being judged.
+  // Both directions, not just the stale one. A mistyped year is a real ISO
+  // date, so validate:catalog accepts it, and it then sorts ahead of every
+  // genuine update in RSS and publishes a future sitemap `lastmod`.
   //
-  // Only when this change moved the date, though. A value carried over
-  // unchanged from the base was set by the base, and `changedOn` cannot see why:
-  // on a stacked PR the base branch edits the entry on a later day and bumps the
-  // date, while the PR's own non-merge commits touching the file are older and
-  // its same-day work on it lives in a merge commit, which `--no-merges` skips.
-  // Retargeting to main does not help — `main..HEAD` still holds the parent's
-  // pre-rebase commits, and the date now arrives with main's squash (#436).
-  // Blaming the PR there forced a revert-and-reapply commit whose only purpose
-  // was to move a date the PR never wrote. A typo this change writes still
-  // differs from the base value and is still caught. The stale check below keeps
-  // running for a carried-over date — editing an entry later than its date still
-  // fails.
+  // Only when this change moved the date, though. A value carried over from the
+  // base was set by the base, and `changedOn` cannot see why: on a stacked PR
+  // the base branch edits the entry later and bumps the date, while the PR's own
+  // non-merge commits are older (its same-day work lives in a merge commit,
+  // which `--no-merges` skips), and after retargeting to main the date arrives
+  // with main's squash. A typo this change writes still differs from the base
+  // and is caught; the stale check below still runs for a carried-over date.
   //
-  // A carried-over value was judged when it entered the base only if it came in
-  // through an enforced path. Two paths skip that: a `Skip-Last-Updated` sweep
-  // (the script reports exempted findings but does not fail), and a direct push
-  // to main, which is unprotected and whose gate runs after the value has landed.
-  // Blocking the PR for those would bring the stacked false positive back, and
-  // the PR's author could not fix the value in an ordinary commit anyway.
-  // Lowering it is `last-updated-regressed`, which is exempted only when every
-  // commit touching the file carries a `Skip-Last-Updated:` trailer, so the fix
-  // has to be a separate change that does nothing else to the file.
+  // A carried-over value skipped the gate if it entered through a
+  // `Skip-Last-Updated` sweep or a direct push to main. The PR's author cannot
+  // fix it in an ordinary commit (lowering it is `last-updated-regressed`), so
+  // it is reported, not enforced, and only when it is more than a day past
+  // today: a stacked base's date is never later than that.
   //
-  // So it is reported, not enforced, and only when it is more than a day past
-  // today: a stacked base's date is later than the PR's commits but never later
-  // than the real date, so the warning stays quiet there.
-  //
-  // "Today" gets a day of slack. The value is written in the author's local
-  // frame (KST here) while CI runners are UTC, so for the first hours of a KST
-  // day the runner's today is still yesterday — a base bumped at 01:35 KST
-  // (`60f422c`) would read as a day in the future. No author's zone is a full
-  // day ahead of UTC, so one day covers every frame without hiding a real typo.
+  // The day of slack: the value is written in the author's local frame (KST
+  // here) while CI runners are UTC, so early in a KST day the runner's today is
+  // still yesterday. No zone is a full day ahead of UTC.
   if (current > input.changedOn && current === previous) {
     if (input.today && current > nextDay(input.today)) {
       return {

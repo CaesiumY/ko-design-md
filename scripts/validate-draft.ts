@@ -53,7 +53,7 @@ function parseArgs(argv: Array<string>): CliArgs {
     else if (a === "--slug") args.slug = getValue(a, ++i)
     else if (a === "--expected-logo") {
       // Every entry carries a logo (`missing-logo`), so there is no "none"
-      // to expect — a caller passing it is running the old optional path.
+      // to expect: a caller passing it expects the logo to be optional.
       const logo = getValue(a, ++i)
       if (logo.trim() === "" || logo === "none") {
         console.error(

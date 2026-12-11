@@ -39,9 +39,9 @@ function previewFiles(): Array<string> {
   return (
     readdirSync(join(ROOT, "public/preview"), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== "_runtime")
-      // One file per slug since the themes merged (issue #235). Its raw text
-      // holds both renderings — the light nodes and the dark ones still inert in
-      // their templates — so a text-level check covers both at once.
+      // One file per slug. Its raw text holds both renderings — the light nodes
+      // and the dark ones still inert in their templates — so a text-level check
+      // covers both at once.
       .map((entry) => `public/preview/${entry.name}/preview.html`)
   )
 }
@@ -49,14 +49,14 @@ function previewFiles(): Array<string> {
 describe("/design-md catalog disclosure wiring", () => {
   // The author has to write the strip the validator blocks on, and the class
   // the validator keys dummy-data captions by — the prompt names what the gate
-  // checks. The rubric's and skill's wording about it is not pinned (#424).
+  // checks. The rubric's and skill's wording about it is not pinned.
   it("teaches the author the strip and the classes the validator checks", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
     const validator = readRepoFile("src/lib/preview-validator.ts")
     const tokensCss = readRepoFile("public/preview/_runtime/tokens.css")
 
     // Author: the verbatim strip and both sentences. Without them the
-    // validator's banner block exhausts the 9a2 retries (#426).
+    // validator's banner block exhausts the 9a2 retries.
     expect(previewAuthor).toContain(`class="${DISCLAIMER_CLASS}"`)
     expect(previewAuthor).toContain(NON_AFFILIATION)
     expect(previewAuthor).toContain(DUMMY_DATA)
@@ -96,14 +96,13 @@ describe("/design-md catalog disclosure wiring", () => {
 
   // Every entry below is a screen showing invented values against a real, named
   // third party. The literals are the *claims* — badges, certifications, rankings,
-  // identifiers — not the numbers. Those are what regressed: the first pass
-  // enumerated prices and ratings and silently dropped 베스트, 국비지원, the
-  // fabricated invoice number, and the merchant names (PR #210 erratum).
+  // identifiers — not the numbers. A list of prices and ratings alone misses
+  // 베스트, 국비지원, the fabricated invoice number, and the merchant names.
   //
   // Badge literals are quoted (`'베스트'`, not `베스트`) on purpose. The captions
   // mention some of these twice — once as the badge, once in the closing "…이
   // 아닙니다" clause — so the bare token stays satisfied after the badge is
-  // dropped from the enumeration. Mutation-testing caught exactly that.
+  // dropped from the enumeration.
   const FABRICATED_DATA_SITES: Record<string, Array<string>> = {
     // 원티드랩·토스·당근 with invented 채용보상금 figures.
     wanted: ["채용보상금", "근무지", "경력 조건"],
@@ -176,9 +175,9 @@ describe("/design-md catalog disclosure wiring", () => {
     yeogi: ["혜택 설명", "ElitePlus"],
     // The only entry whose named subjects are natural persons, not companies:
     // a member table rendering goorm's real Vapor Squad leader and CDO (named in
-    // the md's Brand & Style, sourced to goorm's blog) with invented account status and container
-    // counts, alongside two people who do not exist. Plus a console mock on a
-    // real hostname carrying invented usage figures.
+    // the md's Brand & Style, sourced to goorm's blog) with invented account
+    // status and container counts, alongside two people who do not exist.
+    // Plus a console mock on a real hostname carrying invented usage figures.
     //
     // These literals are PHRASES, not tokens, and that is the whole point. This
     // check concatenates a file's captions and asks whether each literal appears
@@ -246,16 +245,14 @@ describe("/design-md catalog disclosure wiring", () => {
     // statement about a real brand.
     for (const path of previewFiles()) {
       const html = readRepoFile(path)
-      // Three wrapper names, three previews that were silently unguarded until
-      // they were added: `screen-mock` (baemin, line-design-system) and
-      // `mock-screen` (krds, vapor-ui). The list is the weak point — a preview
-      // whose mock wrapper is called something else is not checked at all, and
-      // nothing fails to tell you. Grep the file's own class names before
-      // trusting a green run here.
+      // Three wrapper names: `screen`, `screen-mock` (baemin,
+      // line-design-system) and `mock-screen` (krds, vapor-ui). The list is the
+      // weak point — a preview whose mock wrapper is called something else is
+      // not checked at all, and nothing fails to tell you. Grep the file's own
+      // class names before trusting a green run here.
       //
       // Matched per class token, not against the whole attribute: lg-electronics
-      // wraps every mock as `screen us-site` / `screen kr-site`, and an exact
-      // `class="screen"` match skipped all five of them.
+      // wraps every mock as `screen us-site` / `screen kr-site`.
       for (const open of html.matchAll(
         /<div class="(?:[^"]*\s)?(?:screen|screen-mock|mock-screen)(?:\s[^"]*)?"[^>]*>/g
       )) {

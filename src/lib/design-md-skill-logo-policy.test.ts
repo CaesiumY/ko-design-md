@@ -45,7 +45,7 @@ describe("/design-md logo policy", () => {
   // reads it: the path form the draft gate accepts, the frontmatter line the
   // author emits and the gate reads, the takedown list and the rule id by the
   // names they carry in code. Sentences that only have to be present are not
-  // pinned (#424) — the draft gate blocks a missing logo either way.
+  // pinned: the draft gate blocks a missing logo either way.
   it("names the logo path, key and rule the draft gate actually uses", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
     const author = readRepoFile(DESIGN_MD_AUTHOR_AGENT)
@@ -80,7 +80,7 @@ describe("/design-md logo policy", () => {
     expect(readRepoFile("src/lib/draft-validator.ts")).toContain(
       '"missing-logo"'
     )
-    // The CLI takes no "none" logo (#456: a logo is required).
+    // The CLI takes no "none" logo: a logo is required.
     expect(readRepoFile("scripts/validate-draft.ts")).not.toContain(
       "<url|none>"
     )
@@ -161,8 +161,8 @@ describe("/design-md logo policy", () => {
         continue
       }
 
-      // Every entry carries a logo — the skill no longer lets intake skip it
-      // and `validate:draft` blocks a draft without one (`missing-logo`).
+      // Every entry carries a logo: `validate:draft` blocks a draft without
+      // one (`missing-logo`).
       expect(
         logo,
         `${servicePath} must declare a frontmatter logo`
