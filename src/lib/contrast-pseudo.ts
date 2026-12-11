@@ -90,9 +90,9 @@ export interface RawPseudo {
   }
   /**
    * Every property, as `name: value`, on the pseudo-element (and, for some, on
-   * its owner or ancestors), that leaves the box, or where it paints, a guess. None is
-   * modelled: any one of them holds the reading. Which ones, and why, is the
-   * collector's `unsureOf` and `unsureFor`.
+   * its owner or ancestors), that leaves the box, or where it paints, a guess.
+   * None is modelled: any one of them holds the reading. Which ones, and why,
+   * is the collector's `unsureOf` and `unsureFor`.
    */
   unsure: Array<string>
   /**
