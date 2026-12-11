@@ -1861,7 +1861,7 @@ describe("a pseudo-element is judged on the side of the text it paints", () => {
       })
     })
 
-    it("composes when an unhit border frame outside the owner only surrounds the line (#699)", () => {
+    it("composes when an unhit border frame outside the owner only surrounds the line", () => {
       // Its box covers the line, its 4px bands miss it. An inset shadow 1px
       // deep inside the bands misses it too; one 60px deep reaches it,
       // and a backdrop filter, which a box read only for where it lies leaves

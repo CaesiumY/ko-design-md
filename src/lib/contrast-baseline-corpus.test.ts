@@ -295,7 +295,7 @@ describe("the published-pair tables against the recorded totals", () => {
     // palette is, so the record keeps a fingerprint of the one each slug was
     // classified against and this reads the entry again. A palette that moved
     // — a colour, the observed list, a theme twin, or how the entry is read —
-    // means a table may count a pair under a class it no longer has.
+    // means a table may count a pair under a class it does not have now.
     const moved: Array<string> = []
     for (const [slug, recorded] of Object.entries(CLASSIFIED_RUN.palettes)) {
       try {
@@ -307,7 +307,7 @@ describe("the published-pair tables against the recorded totals", () => {
         )
         if (now !== recorded) moved.push(slug)
       } catch (e) {
-        // An entry gone, or an observed listing it no longer has: no palette
+        // An entry gone, or an observed listing missing from it: no palette
         // to compare is a palette that moved, said with why.
         moved.push(`${slug} (${(e as Error).message})`)
       }

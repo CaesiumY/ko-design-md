@@ -82,7 +82,7 @@ function main(): void {
     process.exit(1)
   }
   // A slug the artifact names but this checkout has no entry for, or a listed
-  // observed heading or token the entry no longer has, is the wrong input for
+  // observed heading or token missing from the entry, is the wrong input for
   // this checkout — exit 2 with the reason, not a stack trace.
   if (read.problems.length > 0) {
     fail(read.problems.map((p) => `Error: ${p}`).join("\n"))

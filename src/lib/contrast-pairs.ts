@@ -795,7 +795,7 @@ export interface ArtifactPalettes {
   /**
    * Why a slug with a classified row cannot be classified here: it has no
    * entry (`noEntryReason`), or `paletteOf` refused the entry, as
-   * `slug: reason` (a listed observed heading or token it no longer has).
+   * `slug: reason` (a listed observed heading or token missing from it).
    */
   problems: Array<string>
   /** A token left out of a palette, as the line to print for it. */

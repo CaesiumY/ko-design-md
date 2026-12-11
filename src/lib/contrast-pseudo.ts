@@ -89,8 +89,8 @@ export interface RawPseudo {
     transforms: Array<string>
   }
   /**
-   * Every property, as `name: value`, on the pseudo-element, its owner or any
-   * ancestor, that leaves the box, or where it paints, a guess. None is
+   * Every property, as `name: value`, on the pseudo-element (and, for some, on
+   * its owner or ancestors), that leaves the box, or where it paints, a guess. None is
    * modelled: any one of them holds the reading. Which ones, and why, is the
    * collector's `unsureOf` and `unsureFor`.
    */
@@ -1180,8 +1180,8 @@ const isPositioned = (b: OrderBox): boolean => b.position !== "static"
  * inside the owner (`unhitPaint`), or anything over `area` off the chain
  * when the owner is not certainly a stacking context (a box of `nearBoxes`
  * that overlaps it, or a placed pseudo-element of `nearPseudos` that `reach`
- * does not rule out). `area` is what has to be
- * covered: the line, or a surface's box grown by its edge.
+ * does not rule out). `area` is what has to be covered: the line, or a
+ * surface's box grown by its edge.
  */
 export function unhitPaintBetween(p: RawPseudo, area: Rect = p.area): boolean {
   const chain = (p.chain ?? []).some(

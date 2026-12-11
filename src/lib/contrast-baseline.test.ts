@@ -184,7 +184,9 @@ describe("compareToBaseline, thin previews", () => {
 
   it("does not suggest a partial hand paste when a recorded count also moved", () => {
     // A moved count of a classified slug is tied to the pair and hold-reason
-    // tables, which only a whole-run rebaseline rewrites.
+    // tables, which only a whole-run rebaseline rewrites. A hand paste while a
+    // thin slug blocks the rebaseline fails the corpus test, so the advice is to
+    // clear the floor first and then rebaseline.
     const thinFresh = row({ slug: "laftel", elements: 51 })
     const measured = [row({ fail: 53 }), thinFresh]
     const lines = renderBaselineFailure(
