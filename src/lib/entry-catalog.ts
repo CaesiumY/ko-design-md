@@ -4,9 +4,9 @@ import { entryBody } from "./content-parser"
 import type { EntryFile } from "virtual:entry-summaries"
 import type { ServiceDoc, ServiceSummary } from "./content-types"
 
-// The catalog as the pages read it (docs/adr/0018, #330). A route loader runs
-// in the browser too, so whatever it imports ships in the code a page loads
-// up front. This module therefore holds no entry text:
+// The catalog as the pages read it (docs/adr/0018). A route loader runs in the
+// browser too, so whatever it imports ships in a page's up-front code. This
+// module therefore holds no entry text:
 //
 // - the list comes from `virtual:entry-summaries`, built at build time;
 // - one entry's DESIGN.md and tokens come from that entry's own file, loaded

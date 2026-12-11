@@ -7,9 +7,8 @@ import type { TitleSegment } from "./template"
 
 // A title is split into segments only to colour some of them (the "/" of
 // ko/design.md). satori lays each segment out as its own box, so the split must
-// not change how wide the title is drawn. Since satori 0.49.1 each box keeps
-// the letter spacing after its last letter, as CSS does, so the template adds
-// nothing at the seams (#758).
+// not change how wide the title is drawn. Each box keeps the letter spacing
+// after its last letter, as CSS does, so the template adds nothing at the seams.
 
 // Rightmost column with dark ink on a card that carries nothing but the title.
 async function titleRightEdge(

@@ -11,9 +11,6 @@ import { fileURLToPath } from "node:url"
 import { afterEach, describe, expect, it } from "vitest"
 import { packageClosure, packageOf } from "./vendor-chunks"
 
-// The vendor split reads shiki's dependencies from the install so they leave
-// the chunk every page loads up front (#901).
-
 describe("packageOf", () => {
   it("names the package from the last node_modules segment", () => {
     expect(

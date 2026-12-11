@@ -17,10 +17,7 @@ import {
 } from "./site-config"
 import type { ServiceDoc } from "./content-types"
 
-// Lines of the Catalog list specifically. Counting every `- [` line in the
-// document was enough while the catalog was the only list in llms.txt; it is
-// not now that "Main pages" enumerates the site's other surfaces. Scope to the
-// section these assertions are actually about.
+// Lines of the Catalog list only: "Main pages" is a `- [` list too.
 function catalogEntryLines(txt: string): Array<string> {
   const start = txt.indexOf("## Catalog")
   const rest = start === -1 ? "" : txt.slice(start + "## Catalog".length)
@@ -116,8 +113,6 @@ describe("buildSitemapXml", () => {
 
   it("gives the standing pages no lastmod", () => {
     const xml = buildSitemapXml({ siteUrl: SITE_URL, services: docs })
-    // lastmod is a freshness claim, and the catalog holds no edit date for a
-    // hand-written page. An invented one would be worse than none.
     const aboutBlock = xml.slice(
       xml.indexOf("https://ko-design.example/about"),
       xml.indexOf("https://ko-design.example/contact")
@@ -259,9 +254,7 @@ describe("buildRssXml with real /services/*.md content", () => {
   const xml = buildRssXml({ siteUrl: SITE_URL, services: getAllServices() })
 
   function itemDescriptions(): Array<string> {
-    // Use DOM navigation rather than regex so we target <description> children of
-    // <item> specifically — robust against future channel-level <description>
-    // siblings (e.g. <image><description>...</description></image>).
+    // DOM, not regex, so only <item>'s own <description> is read.
     const doc = new DOMParser().parseFromString(xml, "application/xml")
     return Array.from(doc.getElementsByTagName("item")).map(
       (item) => item.getElementsByTagName("description")[0].textContent
@@ -425,7 +418,7 @@ describe("buildLlmsTxt", () => {
     expect(entryLines).toHaveLength(1)
   })
 
-  // One entry with a design-system name (#466; the why is at `buildLlmsTxt`).
+  // One entry with a design-system name (the why is at `buildLlmsTxt`).
   function withSystem(
     designSystemName: string,
     tagline = "태그라인입니다."
@@ -452,8 +445,6 @@ describe("buildLlmsTxt", () => {
   })
 
   it("carries the design-system name even when the tagline already says it", () => {
-    // Always in the same slot, so a reader looks in one place rather than
-    // also searching the prose for it.
     expect(
       withSystem("Vibrant", "Vibrant 는 클래스의 디자인 시스템이다.")
     ).toContain("): etc · Vibrant — Vibrant 는 클래스의 디자인 시스템이다.")
@@ -481,18 +472,12 @@ describe("buildLlmsTxt", () => {
   })
 
   it("writes a blank design-system name as if there were none", () => {
-    // The validator blocks a blank value (`bad-design-system-name`); this only
-    // keeps an unvalidated one from leaving a bare `etc ·` behind.
     expect(withSystem("   ")).toContain(
       "- [클래스](https://ko-design.example/services/class/llms.txt): etc — 태그라인입니다."
     )
   })
 
   it("keeps the metadata slot findable when the name holds `): `, brackets or a backslash", () => {
-    // The endpoints reference finds the slot by the link's structure, so a
-    // name that holds the very text a search would look for still cuts right.
-    // A trailing backslash is the case escaping `\` exists for: unescaped, it
-    // would turn the closing `]` into `\]` and the link would never close.
     const backslash = String.fromCharCode(92)
     for (const name of [
       "토스(Toss): 증권",
@@ -550,16 +535,9 @@ describe("buildLlmsTxt with real /services/*.md content", () => {
   })
 
   it("puts each entry's design-system name, and only that, in the metadata slot", () => {
-    // The slot runs from right after the link and its `: ` to the FIRST ` — `
-    // after it, as the consumer skill's endpoints reference tells readers to
-    // cut it. The link's end is found by structure — the name escapes `[`, `]`
-    // and `\`, so the first unescaped `]` closes it, then `(url): ` — because a
-    // name may hold `): ` or even `/llms.txt): `. Taglines
-    // are prose and may carry ` — ` or ` · ` themselves (bezier's does), so the
-    // slot is cut by position and compared whole rather than searched for a
-    // separator. A design-system name holding ` — ` would end the slot early;
-    // the validator blocks it first (`design-system-name-separator`), and this
-    // is what catches one that got past it.
+    // Taglines may carry ` — ` or ` · ` themselves (bezier's does), so the slot
+    // is cut by position (`entryParts`) and compared whole. A system name holding
+    // ` — ` is the validator's to block; this catches one that got past it.
     const bySlug = new Map(
       getAllServices().map((doc) => [doc.frontmatter.slug, doc.frontmatter])
     )
@@ -591,9 +569,6 @@ describe("buildLlmsTxt with real /services/*.md content", () => {
   })
 })
 
-// The catalog is ordered "recently added" everywhere except here. RSS answers
-// "what changed", and each item already publishes last_updated as its pubDate,
-// so ordering the feed by anything else would contradict its own timestamps.
 describe("feed ordering is independent of catalog ordering", () => {
   const addedOrder = [
     serviceDoc({
@@ -659,15 +634,9 @@ describe("buildRobotsTxt", () => {
 describe("robots.txt", () => {
   it("does not Disallow /preview/ — that would block the crawl noindex needs", () => {
     const txt = buildRobotsTxt("https://getdesign.kr")
-    // Previews are exposed as iframe `src` on detail pages, so a URL can be
-    // discovered and indexed URL-only even without ever being crawled —
-    // `Disallow` is a crawl directive, not an index directive, and blocking
-    // the crawl means a crawler never sees any `noindex` inside the page
-    // itself. The two mechanisms cancel out. De-indexing previews (krds
-    // especially, which carries the government seal and official-site
-    // banner) is instead handled per-file via
-    // `<meta name="robots" content="noindex">` in every public/preview/*/*.html,
-    // which requires crawling to stay allowed here.
+    // A preview's iframe `src` can be indexed URL-only without a crawl, and
+    // `Disallow` would hide the per-file `noindex` meta in
+    // public/preview/*/*.html that de-indexes it.
     expect(txt).not.toContain("Disallow: /preview/")
   })
 
@@ -678,12 +647,9 @@ describe("robots.txt", () => {
   })
 })
 
-// Every absolute URL this site emits - llms.txt links, sitemap locs, the
-// markdown representations, the skill discovery index - runs through here. A
-// reviewer asked whether the Host header can reach those bodies, which is the
-// shape of a cache-poisoning bug. It cannot in production: `vite build` fails
-// when `VITE_SITE_URL` is unset, and `site-config` throws if a PROD bundle runs
-// without it, so the configured origin is always present and always wins. The
+// Every absolute URL the site emits runs through here, so the Host header must
+// not reach those bodies (cache poisoning). In production the configured origin
+// is always set (the build and `site-config` enforce it) and always wins; the
 // request is consulted only in dev and test, where no shared cache is involved.
 describe("siteUrlFromRequest", () => {
   const forged = new Request("https://evil.example/", {

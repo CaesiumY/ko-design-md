@@ -1,4 +1,4 @@
-// Board prep (#790): which addresses robots.txt closes. The collector asks
+// Board prep: which addresses robots.txt closes. The collector asks
 // twice for a page: about the address it was given, before opening it, and
 // about the address the page ended on, once it has loaded. A redirect can
 // lead to a path the same robots.txt disallows, or to another host with a

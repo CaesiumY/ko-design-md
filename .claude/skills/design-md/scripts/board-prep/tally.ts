@@ -1,12 +1,12 @@
-// Board prep, screen collection (#790): the pure half. A browser hands over
+// Board prep, screen collection: the pure half. A browser hands over
 // raw computed-style samples (`page.ts`); this module counts them into the
 // record the collector writes. The record's shape is the one the kbstar
 // reference inputs hold (`board-prep/fixtures/kbstar/collect/`), and its
 // `collected` block is the shape the nol inputs hold on their own.
 //
 // Kept apart from the browser so the counting is testable without one, and so
-// a later extractor that measures something other than a live URL (#763's
-// preview extractor) can hand its samples to the same functions.
+// a later extractor that measures something other than a live URL (a local
+// preview) can hand its samples to the same functions.
 
 /** The counted kinds, in the order the record lists them. */
 export const TALLY_KINDS = [

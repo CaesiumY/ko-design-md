@@ -1,4 +1,4 @@
-// Board prep (#790): the entry cache's file list, with each file's size and
+// Board prep: the entry cache's file list, with each file's size and
 // SHA-256. Research design reads it to know what was collected; the hash lets
 // a later step see that a file it read has changed.
 

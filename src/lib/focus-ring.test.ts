@@ -3,15 +3,12 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 // The keyboard focus indicator is `--ring`, drawn by `ring-ring` and the base
-// `outline-ring`. It once carried `/ 0.4` and its uses added `/30` or `/50` on
-// top, so it drew at 12-20% opacity — about 1.4:1 against the page, under the
-// 3:1 WCAG 1.4.11 asks of a focus indicator. Nothing failed; it was measured in
-// a browser.
+// `outline-ring`. An alpha on the token or a use (`/30`) drops it under the 3:1
+// WCAG 1.4.11 asks of a focus indicator, and nothing else fails on it.
 //
-// These checks are allowlists over the source text, not a CSS parser: they
-// catch the ways this codebase could plausibly reintroduce an alpha (on the
-// token, its theme mapping, or a use, in any Tailwind or CSS spelling), not
-// every string a determined author could write.
+// These checks are allowlists over the source text, not a CSS parser: they catch
+// the plausible ways to add an alpha (token, theme mapping or a use, in any
+// Tailwind or CSS spelling), not every string a determined author could write.
 
 const SRC = join(process.cwd(), "src")
 const CSS = readFileSync(join(SRC, "styles.css"), "utf8")
@@ -68,12 +65,10 @@ describe("focus ring opacity", () => {
     })
   })
 
-  // Every word `ring` outside a comment is a candidate — a list of reference
-  // spellings would leak (`theme(colors.ring / 30%)` matched none of an
-  // earlier list) — and each must be one of the few shapes the site uses.
-  // Let through without being a colour use: the `ring-` utility prefixes
-  // (`ring-3`, `ring-offset-2`, the `ring-` of `ring-ring`, whose colour half
-  // is then checked on its own) and a URL path segment.
+  // Every word `ring` outside a comment is a candidate, since a list of reference
+  // spellings leaks (`theme(colors.ring / 30%)`); each must be one of the few
+  // shapes the site uses. Not colour uses: the `ring-` utility prefixes (`ring-3`,
+  // `ring-offset-2`, the `ring-` of `ring-ring`) and a URL path segment.
   it("only references the ring colour in its plain, opaque forms", () => {
     const blank = (s: string) => s.replace(/[^\n]/g, " ")
     // Only comments that start a line or follow whitespace (or `{` for JSX),

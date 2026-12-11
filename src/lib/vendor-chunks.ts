@@ -1,18 +1,14 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-// Shiki is split into its own vendor chunk so only the detail page's
-// DESIGN.md tab loads it (#901). That has to cover the packages shiki itself
-// depends on (hast-util-to-html, regex, ...): left to the catch-all vendor
-// chunk, which every page loads up front, they would ship to every page while
-// shiki itself did not. The set is read from the installed package.json files,
-// so a shiki upgrade that adds or drops a dependency moves it without anyone
-// editing a list.
+// Shiki gets its own vendor chunk so only the detail page's DESIGN.md tab loads
+// it. That chunk must also take shiki's dependencies, or the catch-all vendor
+// chunk would ship them to every page. The set is read from the installed
+// package.json files, so a shiki upgrade needs no list edit.
 //
-// The match is by package name. If code every page loads up front imports a
-// package in the set (a generic one such as unist-util-visit or dequal), the
-// whole vendor-shiki chunk becomes an up-front import; `pnpm test:http`
-// (scripts/check-page-code.ts) fails on that.
+// The match is by package name. If up-front code imports a package in the set
+// (a generic one such as dequal), the whole chunk becomes an up-front import;
+// `pnpm test:http` (scripts/check-page-code.ts) fails on that.
 
 const NODE_MODULES = "/node_modules/"
 

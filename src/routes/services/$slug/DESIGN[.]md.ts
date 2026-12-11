@@ -10,12 +10,10 @@ import {
 // tooling — Stitch, the official `design.md` CLI, agents that expect the
 // standard name — can fetch it directly.
 //
-// Served VERBATIM, the same bytes as the sibling llms.txt handler (#421). The
-// entry file is itself a spec document: tokens in YAML frontmatter, rationale
-// in prose, no yaml fence in the body (`body-yaml-fence` blocks one). An adapter
-// used to rebuild the frontmatter from the sidecar; once the raw file linted
-// the same as its output, it was a second representation with nothing to add.
-// `scripts/test-http.ts` pins the two routes to identical bodies.
+// Served VERBATIM, the same bytes as the sibling llms.txt handler: the entry
+// file is itself a spec document (tokens in YAML frontmatter, rationale in prose,
+// no yaml fence in the body). `scripts/test-http.ts` pins the two routes to
+// identical bodies.
 
 const MARKDOWN_HEADERS = {
   // Served as text/plain (not text/markdown) so a browser renders it inline

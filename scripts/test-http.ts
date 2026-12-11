@@ -285,7 +285,7 @@ async function runChecks(): Promise<void> {
     )
   }
 
-  // One document under two names (#421). The entry file is itself a DESIGN.md
+  // One document under two names. The entry file is itself a DESIGN.md
   // spec document, so the standard-filename route serves it verbatim; a
   // transform reappearing between the two would show up here first.
   const serviceDesignMd = await request(

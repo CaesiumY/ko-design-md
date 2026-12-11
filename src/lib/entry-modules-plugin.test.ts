@@ -5,9 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { entryModulesPlugin, moduleLiteral } from "./entry-modules-plugin"
 import type { Plugin } from "vite"
 
-// The plugin is driven through the hooks Vite calls, against a throwaway
-// project root. What the real catalog gets is pinned in entry-catalog.test.ts;
-// these are the cases the catalog does not hold.
+// The plugin is driven through Vite's hooks against a throwaway project root.
+// The real catalog is pinned in entry-catalog.test.ts; these are other cases.
 
 let root: string
 
@@ -24,7 +23,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-// eslint-disable-next-line no-restricted-syntax -- Vite hooks are typed as unions of function/object forms; the test calls the function form.
+// eslint-disable-next-line no-restricted-syntax -- Calls the function form of a Vite hook union.
 type AnyHook = (this: unknown, ...args: Array<any>) => unknown
 
 function plugin(): Plugin {

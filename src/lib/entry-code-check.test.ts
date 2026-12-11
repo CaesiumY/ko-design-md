@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { entryDataMarkers, findMarkers } from "./entry-code-check"
 
-// What `pnpm test:http` looks for in the code a built page loads (#330, #900):
-// the marks of entry content. The chunks come from `upFrontChunks`
-// (client-bundle.ts); these cases feed chunks shaped like the build's output.
+// These cases feed chunks shaped like the build's output.
 
 describe("findMarkers", () => {
   it("counts each marker in each chunk that carries it, sorted by file", () => {

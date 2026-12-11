@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { pageModuleScripts, upFrontChunks } from "./client-bundle"
 
-// The one walker `pnpm test:http` uses to find what a built page loads before
-// it runs (#330, #900, #901). The cases feed it pages and chunks shaped like
-// rolldown's real output: static specifiers in double quotes, dynamic ones in
-// backticks.
+// The cases feed the walker pages and chunks shaped like rolldown's real output:
+// static specifiers in double quotes, dynamic ones in backticks.
 
 function site(files: Partial<Record<string, string>>) {
   const reads: Array<string> = []
@@ -96,8 +94,7 @@ describe("upFrontChunks", () => {
   })
 
   // An entry's own file holds its DESIGN.md as a string; a code example in it
-  // is text, not an import, and following it would fetch a file that is not
-  // there.
+  // is text, not an import.
   it("follows only specifiers shaped like built chunks", async () => {
     const { fetchText } = site({
       "/": '<script type="module" src="/assets/index-Aa1_b-2c.js"></script>',
@@ -122,8 +119,7 @@ describe("upFrontChunks", () => {
     ])
   })
 
-  // A page whose HTML names no module code would otherwise pass every check
-  // made on its chunks, having none.
+  // Otherwise every check on the page's chunks would pass, having none.
   it("fails loudly when a page names no module script", async () => {
     const { fetchText } = site({
       "/": HOME,

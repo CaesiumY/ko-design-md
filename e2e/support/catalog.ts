@@ -2,19 +2,14 @@
 // services/*.md so no assertion hardcodes an entry count, an order or a
 // category — a new entry must not break an unrelated smoke.
 //
-// The site's own module (src/lib/content-collection.ts) loads entries through
-// Vite's import.meta.glob and cannot run in Playwright's plain Node, so this
-// mirrors scripts/build-tokens.ts: fs + the site's own reading.
+// src/lib/content-collection.ts uses Vite's import.meta.glob and cannot run in
+// Playwright's plain Node, so this reads with fs, like scripts/build-tokens.ts.
 //
-// What is shared with the site and what is not: entries are read as the site
-// reads them (`buildDoc`, which also derives each tagline) and category
-// labels come from the site's `getCategoryStyle` — a regression in either moves
-// these expectations with it, so this suite does not guard them (the reading
-// has its own unit tests). The filtering is NOT shared: the rules below are written
-// from what the home page promises (a category shows its entries; a search
-// lists every entry whose name, design-system name, slug or tagline contains
-// the query), never imported from the site's filter code — a test that reused
-// it would pass along with any regression in it.
+// Entries are read with the site's `buildDoc` and labelled with its
+// `getCategoryStyle`, so this suite does not guard those (unit tests do). The
+// filtering is NOT shared: the rules below are written from what the home page
+// promises, never imported from the site's filter code — a test that reused it
+// would pass along with any regression in it.
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"

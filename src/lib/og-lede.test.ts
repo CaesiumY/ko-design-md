@@ -42,7 +42,7 @@ describe("ogLede", () => {
   it("does not match a Korean-ending shorter than 8 chars (avoids capturing a one-word fragment)", () => {
     const text =
       "본다. 그리고 그 안에서 사용자의 시선은 금액과 다음 행동 사이를 두 번 오간다."
-    // "본다." is only 4 chars, regex requires ≥8 — should fall through to next match.
+    // "본다." is under 8 chars, so the match runs on to the next terminator.
     expect(ogLede(text)).toBe(
       "본다. 그리고 그 안에서 사용자의 시선은 금액과 다음 행동 사이를 두 번 오간다."
     )
