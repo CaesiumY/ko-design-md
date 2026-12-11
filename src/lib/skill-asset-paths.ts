@@ -77,6 +77,10 @@ export const DESIGN_MD_COLLECT_SCREENS_SCRIPT =
   ".claude/skills/design-md/scripts/collect-screens.ts"
 export const DESIGN_MD_LIST_CACHE_FILES_SCRIPT =
   ".claude/skills/design-md/scripts/list-cache-files.ts"
+export const DESIGN_MD_RENDER_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/render-board.ts"
+export const DESIGN_MD_PLACE_CANVAS_SCRIPT =
+  ".claude/skills/design-md/scripts/place-canvas.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -89,6 +93,13 @@ export const DESIGN_MD_COLLECT_TEST_CACHE =
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
+// The board half: the artboard and canvas formats and the board's two
+// commands. Not pointed at by the skill yet; the board stage will.
+export const DESIGN_MD_BOARD_PREP_BOARD =
+  ".claude/skills/design-md/references/board-prep-board.md"
+// Where the board commands' flags are parsed.
+export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/board-files.ts"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -169,8 +180,12 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_RENDER_BOARD_SCRIPT,
+  DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_BOARD_PREP_BOARD,
+  DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
