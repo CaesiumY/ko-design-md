@@ -6,7 +6,7 @@ import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
 import type { Category } from "@/lib/content-types"
-import { getServiceSummaries } from "@/lib/content-collection"
+import { getEntrySummaries } from "@/lib/entry-catalog"
 import { CATEGORIES } from "@/lib/content-types"
 import { buildHomeSeo } from "@/lib/seo"
 
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       isFiltered: isFiltered(match.search),
       // The full catalog, not the filtered view: a filtered head canonicals to
       // `/`, so the list it advertises has to be `/`'s list.
-      services: getServiceSummaries(),
+      services: getEntrySummaries(),
     }),
   // eslint-disable-next-line no-restricted-syntax -- URL search params are untyped external input.
   validateSearch: (raw: Record<string, unknown>): HomeSearch => {
@@ -65,8 +65,10 @@ export const Route = createFileRoute("/")({
   // the SSR hydration stream verbatim, so `getAllServices()` here put every
   // entry's full design.md body in the HTML - 1.51 MB of the homepage's 2.19 MB
   // (measured 2026-09-12), none of which this page renders. See
-  // `ServiceSummary` in content-types for the numbers.
-  loader: () => ({ services: getServiceSummaries() }),
+  // `ServiceSummary` in content-types for the numbers. The summaries are built
+  // at build time, so the code this page loads carries no entry text either
+  // (docs/adr/0018).
+  loader: () => ({ services: getEntrySummaries() }),
 })
 
 function HomePage() {

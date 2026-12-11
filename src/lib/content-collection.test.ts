@@ -110,13 +110,15 @@ describe("content-collection", () => {
     }
   })
 
-  it("does not import preview HTML through public-directory URLs", () => {
-    const source = readFileSync(
-      new URL("./content-collection.ts", import.meta.url),
-      "utf8"
-    )
-    expect(source).not.toContain("/public/preview")
-  })
+  // `hasPreview` moved to `entry-catalog`, which the pages load in the
+  // browser (#330), so both catalog modules are read.
+  it.each(["./content-collection.ts", "./entry-catalog.ts"])(
+    "%s does not import preview HTML through public-directory URLs",
+    (file) => {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8")
+      expect(source).not.toContain("/public/preview")
+    }
+  )
 })
 
 describe("deriveTagline", () => {

@@ -9,10 +9,12 @@ import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
 import { productionCacheRouteRules } from "./src/lib/cache-headers"
+import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
 import { logoCopiesPlugin } from "./src/lib/logo-copies-plugin"
 import { requireSiteUrlPlugin } from "./src/lib/require-site-url-plugin"
 import { siteFrontmatterPlugin } from "./src/lib/site-frontmatter-plugin"
+import { packageClosure, packageOf } from "./src/lib/vendor-chunks"
 import type { Plugin, UserConfig } from "vite"
 
 const IGNORED_ROLLUP_WARNING_CODES = new Set([
@@ -39,6 +41,13 @@ const onRollupWarn: NonNullable<RollupOptions["onwarn"]> = (warning, warn) => {
   warn(warning)
 }
 
+// Shiki and everything it depends on, so none of it lands in vendor-misc,
+// which every page loads up front (#901, src/lib/vendor-chunks.ts).
+const SHIKI_PACKAGES = packageClosure(
+  dirname(fileURLToPath(import.meta.url)),
+  "shiki"
+)
+
 function manualVendorChunk(id: string): string | undefined {
   if (!id.includes("node_modules")) return undefined
   if (
@@ -57,13 +66,8 @@ function manualVendorChunk(id: string): string | undefined {
   ) {
     return "vendor-ui"
   }
-  if (
-    id.includes("/node_modules/shiki/") ||
-    id.includes("/node_modules/@shikijs/") ||
-    id.includes("/node_modules/oniguruma-to-es/")
-  ) {
-    return "vendor-shiki"
-  }
+  const pkg = packageOf(id)
+  if (pkg !== undefined && SHIKI_PACKAGES.has(pkg)) return "vendor-shiki"
   return "vendor-misc"
 }
 
@@ -221,6 +225,7 @@ const config = defineConfig({
     previewSlugsPlugin(),
     logoCopiesPlugin(),
     siteFrontmatterPlugin(),
+    entryModulesPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),
     nitro({

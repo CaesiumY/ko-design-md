@@ -6,8 +6,9 @@ import type { ServiceDoc, ServiceTokens } from "../src/lib/content-types"
 
 // Codegen: write machine-readable token sidecars (`services/{slug}.tokens.json`)
 // from each design.md's frontmatter token maps (src/lib/token-extractor.ts).
-// The runtime never runs it (see src/lib/content-collection.ts, which only
-// reads the JSON).
+// The runtime never runs it: it only reads the JSON, the server routes through
+// src/lib/content-collection.ts and the detail page through that entry's own
+// built file (src/lib/entry-modules-plugin.ts, docs/adr/0018).
 //
 //   pnpm tokens:build           # write only MISSING sidecars (won't clobber existing ones)
 //   pnpm tokens:build toss      # (re)write a single entry by slug

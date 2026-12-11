@@ -18,8 +18,9 @@ import type {
 // second input would only be a second place to look when an entry reads zero
 // tokens.
 // `scripts/build-tokens.ts` runs this once per entry to write
-// `{slug}.tokens.json`, and the runtime only reads that JSON (see
-// content-collection.ts).
+// `{slug}.tokens.json`, and the runtime only reads that JSON: the server
+// routes through content-collection.ts, the detail page through that entry's
+// own built file (entry-modules-plugin.ts, docs/adr/0018).
 //
 // The frontmatter is read by the shared reader (`readFrontmatter`, ADR 0011),
 // never by line patterns here: a row YAML reads is a row the sidecar gets,

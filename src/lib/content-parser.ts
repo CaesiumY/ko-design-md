@@ -99,6 +99,11 @@ function estimateTokens(raw: string): number {
   )
 }
 
+/** An entry's text after its frontmatter; all of it when it has none. */
+export function entryBody(raw: string): string {
+  return splitFrontmatter(raw)?.body ?? raw
+}
+
 /**
  * The site's doc for an entry whose frontmatter the build already read and
  * checked (`virtual:site-frontmatter`, #585): dates are real ISO dates and the
@@ -112,7 +117,7 @@ export function buildSiteDoc(
   raw: string,
   fm: SiteFrontmatter
 ): ServiceDoc {
-  const body = splitFrontmatter(raw)?.body ?? raw
+  const body = entryBody(raw)
   const slug = deriveSlug(filePath, fm.slug)
   const frontmatter: ServiceFrontmatter = {
     name: fm.name ?? slug,
