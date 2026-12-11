@@ -230,7 +230,7 @@ export async function downloadAllImages(
 ): Promise<Map<string, string>> {
   const dedupedUrls = Array.from(new Set(urls))
   // Two URLs that share the 8-char hash and basename (very unlikely) share one
-  // file, and the later download overwrites the earlier.
+  // file, and whichever download finishes last wins. Accepted as rare enough.
   const plan = dedupedUrls.map((url) => ({ url, name: localImageName(url) }))
   const result = new Map<string, string>()
   let cursor = 0

@@ -126,8 +126,10 @@ export interface ServiceTokens {
 /**
  * The subset of a `ServiceDoc` the catalog LIST needs: what a row renders and
  * what the filter reads. Deliberately excludes `raw`, `body` and `tokens`: the
- * home loader's return value is serialized into the HTML verbatim, so a loader
- * typed to `ServiceSummary` makes shipping every entry's body a compile error.
+ * home loader's return value is serialized into the HTML verbatim. `ServiceDoc`
+ * extends this, so a full doc still type-checks where a summary is expected;
+ * the home loader reads `getEntrySummaries()` (docs/adr/0018), and
+ * `pnpm test:http` fails a page that ships entry text.
  */
 export interface ServiceSummary {
   frontmatter: ServiceFrontmatter

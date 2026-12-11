@@ -85,8 +85,9 @@ function HomePage() {
           </p>
         ) : (
           <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
-            {/* overflow-y: auto makes overflow-x auto too, so the scroller would
-                clip the buttons' focus outline. Padding gives it room (pt-8 covers
+            {/* Same fix as the detail sidebar in `services/$slug.tsx`. overflow-y:
+                auto makes overflow-x auto too, so the scroller would clip the
+                buttons' focus outline. Padding gives it room (pt-8 covers
                 the top); the negative side margin keeps the 220px column in place. */}
             <aside className="mb-4 lg:sticky lg:top-14 lg:-mx-2 lg:mb-0 lg:max-h-[calc(100svh-3.5rem)] lg:self-start lg:overflow-y-auto lg:px-2 lg:pt-8 lg:pb-2">
               <CategorySidebar

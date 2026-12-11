@@ -10,7 +10,10 @@
 //
 // Only a relative `{name}-{hash}.js` with rolldown's 8-character hash is
 // followed, so a code example inside an entry's DESIGN.md string is not taken
-// for an import. A chunk given a fixed name (a hashless `manualChunks` group)
+// for an import; a DESIGN.md line naming a file of that exact shape is still
+// followed and fails the walk with a 404. If the build names every chunk another
+// way, the walk finds neither entry files nor shiki and `pnpm test:http` fails
+// (scripts/check-page-code.ts). A chunk given a fixed name (a hashless `manualChunks` group)
 // would be skipped silently, so such a naming rule in vite.config.ts changes
 // `CHUNK` too.
 const CHUNK = String.raw`\.{1,2}\/(?:[\w.-]+\/)*[\w.-]+-[\w-]{8}\.js`

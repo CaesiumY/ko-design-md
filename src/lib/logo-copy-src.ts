@@ -1,5 +1,6 @@
 // Picks which file a logo <img> loads: a lossless WebP copy at 3x the drawn size
-// when one exists, else the original. Copies are derived, git-ignored files under
+// when one exists, else the original. The original address and the DESIGN.md
+// `logo` field never change; copies are derived, git-ignored files under
 // /logos/w{width}/ written by `pnpm logos:build` (ADR 0006).
 
 /** Copy widths: 3x the home mark (24px). The 80px detail mark uses the original. */

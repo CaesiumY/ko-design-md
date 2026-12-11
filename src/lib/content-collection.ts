@@ -32,8 +32,9 @@ const TOKENS_BY_SLUG = new Map<string, ServiceTokens>(
 
 const DOCS: Array<ServiceDoc> = sortDocsByAdded(
   Object.entries(RAW_MODULES).map(([filePath, raw]) => {
-    // The build already failed on an empty key (`siteFrontmatterPlugin`), so a
-    // missing record means the two globs disagree, not an empty entry.
+    // The build already failed on an empty key (`siteFrontmatterPlugin`), bar the
+    // `FALLBACK_KEYS` of site-frontmatter.ts, so a missing record means the two
+    // globs disagree, not an empty entry.
     const frontmatter = siteFrontmatter[filePath]
     if (frontmatter === undefined) {
       throw new Error(
