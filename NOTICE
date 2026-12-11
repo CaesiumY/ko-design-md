@@ -111,9 +111,11 @@ until then, update this section whenever a logo file is added or removed.
 
 Display copies: at build time (`pnpm build`) the site writes reduced lossless
 WebP copies of the PNG logos below under public/logos/w72/ (git-ignored, never
-committed). They are display-size copies of the listed original, not new
-assets: the original stays the catalogued file, and a copy exists only while
-its original does.
+committed). They are display-size copies of the listed original, an exception
+the design-md skill's Logo candidates paragraph names (maintainer decision,
+#895), not new assets: the original stays the catalogued file, and a copy
+exists only while its original does. A note such as "가공 없음" below describes
+the catalogued original, not the display copy.
 
   11st-logotype.png              11번가
   11st.png                       11번가
