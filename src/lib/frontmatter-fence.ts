@@ -7,11 +7,8 @@
  * The frontmatter block and the body that follows it, or null when the document
  * has no frontmatter.
  *
- * One definition because five places kept their own copy of this regex and they
- * did not agree: a YAML check returned nothing at all for a BOM-prefixed file,
- * so it switched itself off for anyone whose editor emits one. Found in review,
- * and the sort of divergence that only shows up once someone writes the odd
- * file.
+ * The one definition every reader shares, so an odd file — a leading BOM, say —
+ * splits the same way everywhere instead of switching one check off.
  *
  * The boundary is the FIRST standalone `---`, which is also where YAML itself
  * ends the document — a column-0 `---` closes even an open block scalar, so a

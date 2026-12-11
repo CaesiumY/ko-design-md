@@ -25,9 +25,8 @@ describe("hexToOklab", () => {
   })
 
   it("reproduces the catalogue's annotated values within the gate's tolerance", () => {
-    // Tokens are written at the author's precision (2–3 decimals), so the useful
-    // claim is the one the gate makes: the hex decodes to within ΔE of what the
-    // md says. A typo'd matrix constant would break this.
+    // Tokens are written at 2–3 decimals, so the claim is the gate's: the hex
+    // decodes to within ΔE of what the md says. A typo'd matrix constant breaks it.
     const cases: Array<[string, [number, number, number]]> = [
       ["#06C755", [0.72, 0.205, 149]], // line-design-system linegreen
       ["#949494", [0.67, 0, 0]], // 11st gray-06
@@ -45,7 +44,7 @@ describe("hexToOklab", () => {
   it("reports an arbitrary hue for pure greys", () => {
     // #949494 lands on a≈1e-11, so atan2 returns ~90° rather than 0. Callers must
     // keep the authored hue once chroma rounds to zero instead of "correcting" it
-    // to this meaningless number — see the hueIsMeaningless branch in audit-oklch.
+    // to this meaningless number — see `hueIsMeaningless` in oklch-audit.
     expect(toOklch("#949494").C).toBe(0)
     expect(toOklch("#949494").H).not.toBe(0)
   })
@@ -75,16 +74,14 @@ describe("deltaE", () => {
   })
 
   it("barely moves when a near-neutral's hue is wrong", () => {
-    // Why the old NEUTRAL_CHROMA special case was unnecessary: as chroma → 0 the
-    // a/b coordinates collapse, so hue stops mattering on its own.
+    // As chroma → 0 the a/b coordinates collapse, so neutrals need no special case.
     expect(
       deltaE(lchToOklab(0.5, 0.001, 0), lchToOklab(0.5, 0.001, 180))
     ).toBeLessThan(0.01)
   })
 
   it("moves a lot when a saturated colour's hue is wrong", () => {
-    // The same 180° at high chroma is a completely different colour — this is the
-    // asymmetry that per-component hue bounds could not express.
+    // Per-component hue bounds cannot express this asymmetry with near-neutrals.
     expect(
       deltaE(lchToOklab(0.5, 0.21, 0), lchToOklab(0.5, 0.21, 180))
     ).toBeGreaterThan(0.4)
@@ -92,9 +89,8 @@ describe("deltaE", () => {
 })
 
 describe("oklabToRgb", () => {
-  // The inverse of `hexToOklab`. A wrong constant in either matrix would move
-  // every composited colour the pair classifier computes, so the claim is the
-  // round trip: hex → Oklab → back to the same 8-bit channels.
+  // A wrong constant in either matrix would move every colour the pair
+  // classifier composites.
   it("undoes hexToOklab to the same 8-bit channels", () => {
     const hexes = [
       "#000000",
@@ -132,8 +128,7 @@ describe("rgbToOklab", () => {
     )
   })
 
-  it("reads channels between two 8-bit values", () => {
-    // Half a unit of grey sits between its two neighbours in lightness.
+  it("places a half-unit grey between its two 8-bit neighbours in lightness", () => {
     const L = rgbToOklab({ r: 127.5, g: 127.5, b: 127.5 }).L
     expect(L).toBeGreaterThan(hexToOklab("#7f7f7f")!.lab.L)
     expect(L).toBeLessThan(hexToOklab("#808080")!.lab.L)

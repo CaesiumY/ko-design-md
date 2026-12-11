@@ -3,13 +3,11 @@ import { findKey, readFrontmatter } from "./frontmatter"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { LEADING_OKLCH, oklchEntries } from "./oklch-sync"
 import type { DefaultTreeAdapterTypes } from "parse5"
-// Detect preview CSS that no longer agrees with the design.md it was built from.
-//
-// This exists because the gates added alongside it could not see their own
-// blast radius: `audit:oklch` judges `token: oklch(…)  # #hex` lines in
-// services/*.md, `validate:catalog` the same, and `validate:previews` only
-// structure and responsiveness. So when a bad `--sync` wrote the wrong colour
-// into `public/preview/11st/light.html`, every gate stayed green.
+// Detect preview CSS that disagrees with the design.md it was built from.
+// `audit:oklch` runs this after its definition audit. That audit and
+// `validate:catalog` judge colour only on the services/*.md token lines, and
+// `validate:previews` blocks only on structure, so without this a wrong colour
+// written into a preview leaves them all green.
 
 export interface DriftFinding {
   name: string
@@ -29,28 +27,16 @@ const normalise = (value: string): string =>
 /**
  * Blank out CSS block comments so the scanner cannot read prose as CSS.
  *
- * This is not tidiness. The scanner decides scope from the raw text, so a
- * comment that merely *names* the dark selector switches the check off:
- * `public/preview/codeit/light.html` — the pre-merge light half, now inside
- * `preview.html` — documented its own theme layering with "THEME-VARIANT
- * (re-declared under [data-theme="dark"])" in a banner comment,
- * which armed `pendingDark`, made the next `:root {` look like a dark block,
- * and dropped every one of that file's 91 declarations — 56 of which belong in
- * the light scope (the other 35 are inside a genuine dark block and are meant
- * to be skipped). A comment describing the rule must not disable it.
+ * The scanner decides scope from the raw text, so a comment that merely names
+ * the dark selector would arm `pendingDark`, make the next `:root {` read as a
+ * dark block and drop its light declarations.
  *
- * Replaced with spaces rather than removed, because in CSS a comment SEPARATES
- * tokens. Put an empty comment in the middle of a property name — between the
- * `0` and the `6` of `--gray-06` — and deleting it splices the halves into a
- * declaration the stylesheet does not contain, which the scanner would then
- * compare. A space keeps the halves apart, which is what a CSS parser sees.
+ * Replaced with spaces rather than removed, because in CSS a comment separates
+ * tokens: deleting an empty comment between the `0` and `6` of `--gray-06`
+ * would splice a name the stylesheet does not contain.
  *
- * (Brace depth is NOT the reason, though it looks like it. The scan counts
- * braces in the stripped text, so a comment's braces are gone either way.)
- *
- * An unterminated comment runs to the end. That is what a CSS parser does, and
- * it fails closed — the alternative reads a half-written comment as markup and
- * invents declarations out of a truncated file.
+ * An unterminated comment runs to the end, as a CSS parser reads it. This fails
+ * closed instead of inventing declarations out of a truncated file.
  */
 function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (m) => m.replace(/[^\n]/g, " "))
@@ -59,33 +45,15 @@ function stripComments(css: string): string {
 /**
  * `name: oklch(…)` definitions in a design.md, normalised for comparison.
  *
- * A name stated twice with DIFFERENT values is dropped, not resolved. A design.md
- * may restate the same semantic alias per theme — `services/wanted.md` declares
- * `bg-canvas` under both `### Semantic alias — Light` and `— Dark` — and this
- * function has no theme context to choose with. It used to keep whichever came
- * last, so the map held the dark value while the gate compares a LIGHT preview,
- * and every such token reported a disagreement that did not exist (measured: 10
- * on `wanted`, all spurious). Not comparing is the honest answer; guessing is
- * how the gate ends up accusing a correct preview.
+ * A name stated twice with DIFFERENT values is dropped, not resolved: a design.md
+ * may restate an alias under Light and Dark headings, and with no theme context a
+ * pick could hold the dark value while the gate compares a LIGHT preview,
+ * accusing a correct one.
  *
- * Note the asymmetry this closes. `findPreviewDrift` tracks brace depth to skip
- * `[data-theme="dark"]` blocks on the preview side; nothing did the equivalent
- * on the md side. The prefix map is what made it observable — at 22 matched
- * declarations none of these names were reached.
- *
- * Scoping by markdown heading was measured and rejected: keying on a heading
- * whose text mentions dark also swallows `services/codeit.md`'s
- * `### 프리미티브 스케일 — 다크 테마`, dropping 78 uniquely-named `dark-gray-*`
- * definitions that conflict with nothing. It also needs fence-aware heading
- * detection, because a `# Neutral dark` comment inside a yaml fence
- * (`services/yeogi.md:156`) is not a heading. Dropping conflicts costs 22
- * comparisons on one slug and needs neither.
- *
- * Those 22 are recoverable — a fence-aware heading scoper would keep both theme
- * blocks apart, and giving theme redeclarations distinct names would remove the
- * conflict outright. Neither is worth doing for one slug on its own, and the
- * names are no longer dropped in silence: `duplicate-token-value` in
- * `draft-validator.ts` warns on every one, quoting the comparison it costs.
+ * Scoping by markdown heading is not the fix: a heading that mentions dark also
+ * covers codeit's uniquely named `dark-gray-*` scale, and a `# …` line inside a
+ * yaml fence is not a heading. `duplicate-token-value` in `draft-validator.ts`
+ * warns on every dropped name.
  */
 export function readDefinitions(markdown: string): Map<string, string> {
   const defs = allDefinitions(markdown)
@@ -100,17 +68,13 @@ export function readDefinitions(markdown: string): Map<string, string> {
 /**
  * Every `name: oklch(…)` definition, in document order, duplicates included.
  *
- * A document with a frontmatter is read through `readFrontmatter` — the one
- * reader every consumer shares (docs/adr/0011) — so a quoted or deeply indented
- * value counts as YAML reads it, and a block scalar's text does not count at
- * all. A frontmatter YAML cannot read yields nothing: `frontmatter-yaml-invalid`
- * names that cause, and a guess at a broken block would only add findings built
- * on a misreading. The body is never read when a frontmatter exists.
+ * A document with a frontmatter is read through `readFrontmatter` (docs/adr/0011),
+ * so values count as YAML reads them and the body is not read. A frontmatter YAML
+ * cannot read yields nothing: `frontmatter-yaml-invalid` names that cause, and a
+ * guess at a broken block would only add findings built on a misreading.
  *
- * Text with no frontmatter block is read as a body: the validator hands this a
- * document's body to warn on pre-migration token fences, and such text has no
- * frontmatter to read. That path is a line scan by necessity — it is not
- * frontmatter.
+ * Text with no frontmatter is line-scanned as a body: the validator hands this a
+ * document's body to warn on pre-migration token fences.
  */
 function allDefinitions(markdown: string): Array<[string, string]> {
   if (splitFrontmatter(markdown) === null) return bodyDefinitions(markdown)
@@ -131,25 +95,12 @@ function bodyDefinitions(text: string): Array<[string, string]> {
 
 /**
  * The names `readDefinitions` refuses to return, mapped to the DISTINCT values
- * they disagree on — not to their declarations. A name written three times as
- * `A`, `B`, `A` yields two entries, because two is how many answers the file
- * offers; callers must not describe that number as a declaration count.
+ * they disagree on, not to their declarations: `A`, `B`, `A` yields two entries,
+ * so callers must not describe that number as a declaration count.
  *
- * Exported so `validate:catalog` can warn about the same thing this file drops.
- * Anything that dropped silently was, until now, invisible to every gate in the
- * repo — `token-extractor` just picks one, and the drift gate used to compare
- * whichever came last, which meant a real typo was caught only by the accident
- * of the preview disagreeing with it. Closing that accident (#243) is what made
- * a warn necessary — the history is in #245.
- *
- * A caller could scan the markdown itself, but then "what the validator warns
- * about" and "what the gate silently skips" would be two regexes that have to
- * be kept in step by hand. They are the same question, so they are one function.
- *
- * Restating a name with the SAME value is not a conflict — `wanted` writes
- * `fg-on-brand: oklch(1 0 0)` in both of its theme blocks and that value stays
- * checkable. Values are compared after `normalise`, so `oklch(0.670 0 0)` and
- * `oklch(0.67 0 0)` agree.
+ * Exported so `validate:catalog` warns about exactly what the gate skips, from
+ * one scan instead of two regexes kept in step by hand. Restating a name with
+ * the SAME value (after `normalise`) is not a conflict.
  */
 export function conflictingDefinitions(
   markdown: string
@@ -175,22 +126,18 @@ function conflictsIn(
  * applied to the MD name to produce the preview's name.
  *
  * Previews namespace their custom properties (`--tds-blue-500`) while md keys
- * are bare (`blue-500`), so exact-name matching reached 22 of 706 declarations
- * and 14 of 17 slugs were unchecked entirely (issue #240). Suffix matching is
- * not the answer — it pairs `--c101-on-primary` with `primary`, which is why
- * `findPreviewDrift` refuses it. A declared, per-slug rewrite is.
+ * are bare (`blue-500`), so a slug whose preview namespaces them needs an entry
+ * here, or its values go unchecked. Suffix matching is no substitute: it pairs
+ * `--c101-on-primary` with `primary`.
  *
  * Rules are tried in order and the first whose `from` matches wins; an empty
- * `from` matches anything, so it belongs last as the catch-all. Two rules are
- * needed where a slug renames one family differently from the rest — md
- * `ldsg-color-linegreen` is `--ldsg-linegreen`, and `gray0` is `--g-gray-0`,
- * neither of which a single prefix reaches.
+ * `from` matches anything, so it goes last as the catch-all. Add a second rule
+ * where a slug renames one family differently (md `ldsg-color-linegreen` is
+ * `--ldsg-linegreen`, `gray0` is `--g-gray-0`).
  *
- * This lives here rather than in md frontmatter deliberately. `KNOWN_FRONTMATTER_KEYS`
- * is a published surface — it ships verbatim in llms.txt and the site reads it —
- * and how this repo's preview CSS names its variables is not a property of the
- * design system being documented. A new catalogue entry missing from this table
- * is caught by `oklch-drift-corpus.test.ts`, not by a silent zero.
+ * This lives here, not in md frontmatter: `KNOWN_FRONTMATTER_KEYS` is published
+ * (llms.txt, the site), and how preview CSS names variables is not a property of
+ * the design system. `oklch-drift-corpus.test.ts` catches an entry missing here.
  */
 // `Partial` so indexing a slug that has no entry types as `undefined` — most
 // of the catalogue needs no rewrite and the lookup below must say so.
@@ -267,8 +214,6 @@ const PREVIEW_TOKEN_ALIASES: Partial<
   socar: [["", "sf-"]],
   teamsparta: [["", "sp-"]],
   toss: [["", "tds-"]],
-  // The role layer's `color-background-*` and the rest are written short in
-  // the preview (`--vp-bg-primary-100`).
   "vapor-ui": [
     ["color-background-", "vp-bg-"],
     ["color-foreground-", "vp-fg-"],
@@ -287,20 +232,12 @@ const PREVIEW_TOKEN_ALIASES: Partial<
  * Add each definition under the name that `slug`'s preview uses for it.
  *
  * Aliases are ADDED, never substituted, and never overwrite a name the md
- * already defines. `class101` declares both `--primary` and `--c101-primary`
- * in its preview and both would fold onto md `primary`; keeping the exact name
- * authoritative means the alias can only ever fill a gap. The two agree today,
- * so nothing changes — this is what stops one of the two reports becoming
- * meaningless on the day they diverge.
+ * already defines: `class101`'s preview declares both `--primary` and
+ * `--c101-primary`, and keeping the exact name authoritative lets the alias only
+ * fill a gap, so neither report goes meaningless if the two diverge.
  *
- * A slug with no entry gets no aliases, which is correct for `11st` (preview
- * and md already agree). `bezier`'s rules reach no value here — its preview
- * declares no `oklch` at all, it is hex — and serve the role-chain check.
- *
- * Always returns a NEW map, including in that case. Handing back the caller's
- * own map for some slugs and a copy for others is the kind of contract that
- * holds right up until someone mutates the result and quietly corrupts the
- * `readDefinitions` output for one half of the catalogue.
+ * Always returns a NEW map, even for a slug with no entry, so a caller that
+ * mutates the result cannot corrupt the `readDefinitions` output.
  */
 export function alignToPreviewNames(
   definitions: Map<string, string>,
@@ -311,18 +248,15 @@ export function alignToPreviewNames(
   const ambiguous = new Set<string>()
   for (const [name, value] of definitions) {
     const alias = aliasFor(name, slug)
-    // An md name outranks any alias, always.
     if (alias === undefined || definitions.has(alias)) continue
     const prior = claimedBy.get(alias)
     if (prior === undefined) {
       claimedBy.set(alias, value)
       out.set(alias, value)
     } else if (prior !== value) {
-      // Two md names folding onto one alias with different values is the same
-      // ambiguity `readDefinitions` drops, one layer up: whichever md name
-      // came first would win on declaration order alone, and the gate would
-      // compare the preview against a value picked by nothing. Restating the
-      // same value is fine.
+      // Two md names folding onto one alias with different values: either pick
+      // would rest on declaration order alone, so the alias is dropped, as
+      // `readDefinitions` drops a conflicting name. The same value is fine.
       ambiguous.add(alias)
     }
   }
@@ -337,11 +271,9 @@ export function alignToPreviewNames(
 function aliasFor(name: string, slug: string): string | undefined {
   for (const [from, to] of PREVIEW_TOKEN_ALIASES[slug] ?? []) {
     if (from !== "" && !name.startsWith(from)) continue
-    // A catch-all prepend must not double a namespace the md name already
-    // carries — `c101-primary` would otherwise gain `c101-c101-primary`, a
-    // name no preview declares. Restricted to `from === ""` on purpose: a
-    // replacement rule legitimately rewrites names that already start with
-    // its target, which is exactly what `ldsg-color-` -> `ldsg-` does.
+    // A catch-all must not double a namespace the name already carries
+    // (`c101-primary` -> `c101-c101-primary`). Only for `from === ""`: a
+    // replacement rule such as `ldsg-color-` -> `ldsg-` rewrites those on purpose.
     if (from === "" && name.startsWith(to)) return undefined
     return to + name.slice(from.length)
   }
@@ -352,10 +284,9 @@ function aliasFor(name: string, slug: string): string | undefined {
  * Reference rows in a design.md's frontmatter `colors:` map — a key whose value
  * is exactly `{colors.<key>}` — as key → the key it points at.
  *
- * `readDefinitions` reads only `oklch(…)` values, so these rows (the role layer
- * the entry publishes, docs/adr/0012, and the #381 `primary` alias) never
- * reached the drift gate. A frontmatter YAML cannot read yields nothing, as it
- * does there.
+ * These rows carry the role layer (docs/adr/0012), which `readDefinitions` does
+ * not read because they hold no `oklch(…)`. A frontmatter YAML cannot read yields
+ * nothing.
  */
 export function readReferenceRows(markdown: string): Map<string, string> {
   const out = new Map<string, string>()
@@ -394,7 +325,7 @@ export interface RoleChains {
  * per theme scope, read from the md reference rows and renamed by the same
  * `PREVIEW_TOKEN_ALIASES` rules the value comparison uses.
  *
- * A `dark-` row (the one spelling the catalogue uses for a dark twin, #625) is
+ * A `dark-` row (the one spelling the catalogue uses for a dark twin) is
  * the role's dark-scope target. A row with no `dark-` twin is the same role in
  * both themes (a theme-invariant role, or a light-only system), so its dark
  * redeclaration, when the preview writes one as a `var()`, must point at the
@@ -440,13 +371,9 @@ export function roleChainsForSlug(markdown: string, slug: string): RoleChains {
  * The definitions the drift gate compares a preview against: parsed from the
  * md, then aliased to the names that slug's preview uses.
  *
- * The two steps are exported separately because their unit tests need them
- * separately, but every caller wants both — and a caller that assembled them by
- * hand could fall out of step with the one that matters. That is not a
- * hypothetical shape of bug in this file: `oklch-drift-corpus.test.ts` exists
- * because a gate can stay green while checking nothing. A test that rebuilt
- * this pipeline itself would keep passing after `scripts/audit-oklch.ts`
- * changed, and would be asserting about a pipeline nothing ships.
+ * The steps are exported separately for their unit tests; callers use this one
+ * so that a test cannot rebuild a pipeline that drifts from the one
+ * `scripts/audit-oklch.ts` ships.
  */
 export function definitionsForSlug(
   markdown: string,
@@ -458,12 +385,10 @@ export function definitionsForSlug(
 /**
  * Compare a LIGHT preview's custom properties against the md definitions.
  *
- * Deliberately narrow, because a loose comparison is unusable: matching token
- * names by suffix pairs `--c101-on-primary` with `primary`, and reading
- * dark-scope declarations pairs a dark value with its light-frozen token. Both
- * produce hundreds of bogus hits. Restricting to EXACT names outside any
- * `[data-theme="dark"]` block gives zero false positives across the catalogue
- * while still catching the 11st defect this was written for.
+ * Deliberately narrow: matching names by suffix pairs `--c101-on-primary` with
+ * `primary`, and reading dark-scope declarations pairs a dark value with its
+ * light-frozen token, both producing hundreds of bogus hits. EXACT names outside
+ * any `[data-theme="dark"]` block give zero false positives across the catalogue.
  *
  * Throws UnreadableStylesheetError when the preview's stylesheets cannot be
  * read as the browser reads them (a start tag parse5 drops inside `<select>`).
@@ -501,36 +426,23 @@ export interface RoleChainFinding extends DriftFinding {
  * rows (`roleChainsForSlug`), in both theme scopes.
  *
  * Only a declaration that is exactly one `var(--x)` is compared. A literal is
- * not a chain (bezier writes its opacity roles as `rgba(…)`, and a preview may
- * invent dark values for a light-only system), so it is left out, not
- * reported. `roleChainCoverage` counts both kinds, and
- * `oklch-drift-corpus.test.ts` pins those counts per slug, so a role whose
- * `var()` becomes a literal, or a role newly declared as a literal, moves a
- * pinned number.
+ * not a chain (bezier's `rgba(…)` opacity roles, or dark values a preview
+ * invents for a light-only system), so it is left out, not reported.
+ * `roleChainCoverage` counts both kinds and `oklch-drift-corpus.test.ts` pins
+ * them per slug, so a `var()` turning into a literal moves a pinned number.
  *
- * Only THEME-ROOT declarations are the theme's value, and the theme roots are
- * an exact list (THEME_ROOTS): `:root` and `html` for light,
- * `[data-theme="dark"]`, `:root[data-theme="dark"]` and
- * `html[data-theme="dark"]` for dark, each in a top-level block outside any
- * at-rule, in a `<style>` element whose `media` is absent, empty or `all` (any
- * other media is treated as conditional, `screen` included) and that is not
- * inside `<template>`. The `<style>` elements are found by an HTML parser
- * with scripting on, as in the browser (styleBlocks): one inside an HTML
- * comment, a raw-text element (`<script>`, `<textarea>`, `<title>`,
- * `<noscript>`, …) or a quoted attribute value, or one whose `type` is set to
- * anything but empty or `text/css`, is not read at all; a `<!--` inside an
- * HTML `<style>` body is CSS, while inside an `<svg>` one it opens a comment. A role declared under any other selector
- * (`.inverse`, `:where(.chip)`, `[data-theme="sepia"]`, `:root` inside
- * `@media`) is neither compared nor allowed to hide the root value;
- * `roleChainCoverage` counts it as `scoped`.
+ * Only declarations in a top-level THEME_ROOTS block outside any at-rule, in a
+ * `<style>` that `styleBlocks` reads as unconditionally applied, are the
+ * theme's value. A role declared under any other selector (`.inverse`,
+ * `[data-theme="sepia"]`, `:root` inside `@media`) is neither compared nor
+ * allowed to hide the root value; `roleChainCoverage` counts it as `scoped`.
  *
- * Within one scope and one root form, the last declaration is compared: the
- * same selector, so document order decides. codeit's merged preview restates
- * its light tokens under `[data-theme="dark"]` and then overrides them in a
- * second block of that selector. A role declared under two different root
- * forms in one scope (`:root` and `html`), or at the light root after the dark
- * root (where the later `:root` would also win in the dark theme), is reported
- * as ambiguous instead of guessed at.
+ * Within one scope and one root form the last declaration is compared, since
+ * document order decides (codeit restates its light tokens under
+ * `[data-theme="dark"]` and overrides them in a second such block). A role
+ * under two root forms in one scope (`:root` and `html`), or at the light root
+ * after the dark root (where the later `:root` also wins in the dark theme),
+ * is reported as ambiguous instead of guessed at.
  *
  * A role with a `dark-` row that the dark root never redeclares inherits its
  * light `var()` in the dark theme; that declaration is held to the dark row as
@@ -791,12 +703,11 @@ const SELECT_KEEPS: ReadonlySet<string> = new Set([
  * a theme root, as an `@media` block's are not.
  */
 export function styleBlocks(previewHtml: string): Array<string> {
-  // parse5 is the parser inside jsdom, used directly for two reasons. Its
-  // scripting flag is on by default, as in the browser and the Chromium that
-  // measures contrast, so `<noscript>` content is raw text; jsdom parses with
-  // scripting off unless scripts may run. And it builds no CSSOM, which made
-  // jsdom twice as slow here. Only scripts and validators import this module,
-  // so a devDependency is enough.
+  // parse5 rather than jsdom: its scripting flag is on, as in the browser and
+  // the Chromium that measures contrast, so `<noscript>` content is raw text
+  // (jsdom parses with scripting off unless scripts may run), and it builds no
+  // CSSOM, which makes jsdom twice as slow here. Only scripts and validators
+  // import this module, so a devDependency is enough.
   const document = parse(previewHtml, { sourceCodeLocationInfo: true })
   const blocks: Array<string> = []
   const walk = (
@@ -883,14 +794,12 @@ export function styleBlocks(previewHtml: string): Array<string> {
 
 /** Every custom-property declaration in a preview's stylesheets, in order. */
 function declarations(previewHtml: string): Array<Declaration> {
-  // Brace depth only means "CSS nesting" inside a stylesheet. Counting braces
-  // across the whole document would let an inline <script> object literal or a
-  // style="{…}" attribute skew the depth and quietly break the dark-scope test —
-  // a silent miss in the very gate written to catch other gates' silent misses.
+  // Brace depth only means CSS nesting inside a stylesheet; counted across the
+  // whole document, a <script> object literal or a style="{…}" attribute would
+  // skew it and quietly break the dark-scope test.
   //
-  // With no <style> tag at all the input is already a stylesheet — every
-  // catalogue preview has one, so this only matters when checking raw CSS
-  // directly. A document whose only <style> tags are dead reads as empty.
+  // With no <style> tag at all the input is read as raw CSS. A document whose
+  // only <style> tags are dead reads as empty.
   const css = stripComments(
     /<style\b/i.test(previewHtml)
       ? styleBlocks(previewHtml).join("\n")

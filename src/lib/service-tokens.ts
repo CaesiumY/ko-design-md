@@ -1,14 +1,13 @@
 import type { ServiceTokens } from "./content-types"
 
-// A token sidecar (`services/{slug}.tokens.json`) checked into the shape the
-// site renders. The server reads every sidecar through `content-collection`;
-// the build checks each one again as it writes that entry's own file for the
-// detail page (`entry-modules-plugin.ts`, docs/adr/0018). Both go through
-// this, so a malformed sidecar fails the same way on either path. The messages
-// keep the `[content-collection]` prefix they had when this lived there.
+// A token sidecar (`services/{slug}.tokens.json`) checked into the shape the site renders. The
+// server (`content-collection`) and the build of each entry's detail-page file
+// (`entry-modules-plugin.ts`, docs/adr/0018) both go through this, so a malformed sidecar fails
+// the same way on either path. Its errors use `[content-collection]`, the prefix the server's
+// other load errors carry.
 
 export function coerceServiceTokens(
-  // eslint-disable-next-line no-restricted-syntax -- This function narrows a token sidecar's parsed JSON.
+  // eslint-disable-next-line no-restricted-syntax -- Narrows a token sidecar's parsed JSON.
   data: unknown,
   filePath: string
 ): ServiceTokens {
@@ -32,18 +31,13 @@ export function coerceServiceTokens(
       )
     }
   }
-  // Field-level guard for colors only. `value` is rendered straight into a CSS
-  // `background`, so a malformed entry would silently paint an empty swatch (or
-  // inject an arbitrary CSS value) — a silent visual failure worth a loud throw.
-  // Typography / spacing / radius fields are deliberately NOT guarded here: they
-  // are all optional and land in `style={{ fontSize, lineHeight, … }}`, where an
-  // invalid value is simply ignored by CSS (graceful degradation, not a silent
-  // gap), so the asymmetry is intentional.
-  // Elevation joins colors under the same rule for the same reason: its `value`
-  // is rendered straight into `style={{ boxShadow }}`, so a malformed entry
-  // paints nothing (or injects arbitrary CSS) instead of degrading gracefully.
+  // Field-level guard for colors and elevation only: their `value` is rendered straight into a
+  // CSS `background` / `style={{ boxShadow }}`, so a malformed entry would silently paint nothing
+  // (or inject an arbitrary CSS value). Typography / spacing / radius fields are optional and
+  // land in `style={{ fontSize, lineHeight, … }}`, where CSS simply ignores an invalid value, so
+  // the asymmetry is intentional.
   for (const field of ["colors", "elevation"] as const) {
-    // eslint-disable-next-line no-restricted-syntax -- JSON array entries require field-level validation.
+    // eslint-disable-next-line no-restricted-syntax -- JSON array entries need field checks.
     for (const row of (d[field] as Array<unknown> | undefined) ?? []) {
       if (
         typeof row !== "object" ||
