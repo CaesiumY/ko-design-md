@@ -15,15 +15,12 @@ import type { PreviewHalves } from "./preview-halves"
 // ground truth here while the validator itself stays dependency-free apart from
 // `node:zlib` — that division of labour is the reason this file exists.
 //
-// Before issue #222 the validator scanned line by line, the two counts
-// legitimately disagreed (bezier 7 vs 12), and this file could only compare
-// verdicts. Now it asserts the **counts** match: both sides compute the same
-// meaning by different means — under `<body>`, inline `style` carrying
+// It asserts the **counts** match, not just the verdicts: both sides compute
+// the same meaning by different means — under `<body>`, inline `style` carrying
 // `background`, no text including descendants, attributed to the nearest
 // `data-theme-only` ancestor — so any divergence means the walk misread the
 // structure. Count equality is far tighter than verdict equality: it catches
-// drift that stays quiet below the limit, which is exactly where bezier's
-// 7-vs-12 hid.
+// drift that stays quiet below the limit.
 //
 // The verdict comparison stays too. Equal counts do not prove the threshold
 // comparison and the `shared + max` aggregation are wired into `checkFile`
@@ -292,7 +289,7 @@ describe("dark-swap-anchor — the shipped catalogue", () => {
   })
 })
 
-// #395: the warn held against the real catalogue. Every shipped preview that
+// The warn held against the real catalogue. Every shipped preview that
 // moves already carries its block, so the warn is silent across the bulk gate
 // whether or not it can see this catalogue's motion at all. So the block is
 // taken out, and the warn must then fire on every file that carried one.

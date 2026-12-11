@@ -1,12 +1,5 @@
 // A structure-aware HTML walk, shared by the preview validator's rules.
 //
-// Extracted from `swatchFillCount` (#222/#234), which rewrote a line-based
-// regex scan into a stack-keeping walk after the old scan was shown to give
-// different answers for the same content laid out differently. That rewrite
-// deliberately kept the walk inline, with a note saying to extract it "as a pure
-// move when a second consumer actually appears". The government-identifier rule
-// (#214) is that consumer.
-//
 // It is not a DOM. It answers structural questions — what is inside what, what
 // text an element contains, which ancestors an element has — accurately enough
 // that `preview-validator-corpus.test.ts` holds it to count equality with a
@@ -14,12 +7,10 @@
 // validator this serves has no runtime dependencies beyond `node:zlib`, and
 // correctness is bought with a test-time comparison rather than a package.
 //
-// The one capability added during extraction is `parent`. The old walk computed
-// the parent to inherit from and then dropped it on pop, which is enough when
-// every decision can be made as an element closes. It is not enough for #214:
-// in the real markup a caption *follows* the identifier it labels, so the answer
-// is only knowable after the walk finishes. Retaining parents lets a consumer
-// collect nodes during the walk and resolve afterwards.
+// Each node keeps its `parent` after it closes, so a consumer can collect nodes
+// during the walk and resolve them afterwards. The government-identifier rule
+// needs that: a caption *follows* the identifier it labels, so the answer is
+// only knowable after the walk finishes.
 
 /** Everything inside `<body>`, or the whole input when there is no body tag. */
 export function bodyOf(html: string): string {
@@ -110,9 +101,8 @@ export function isBlankText(raw: string): boolean {
  * 시작 태그의 끝 `>` 위치. 따옴표 안의 `>` 는 넘긴다(`title="a > b"`).
  *
  * 문자 루프인 것이 의도다 — 속성 구간까지 한 정규식에 넣으면 중첩 수량자가
- * 생겨, 닫는 `>` 가 없는 잘린 입력에서 지수 백트래킹이 난다(200 KB 실측
- * 94초 → 이 방식 1 ms). Stage 9a2 는 방금 생성된 파일을 받으므로 "입력은
- * 언제나 온전하다"를 가정할 수 없다.
+ * 생겨, 닫는 `>` 가 없는 잘린 입력에서 지수 백트래킹이 난다. Stage 9a2 는
+ * 방금 생성된 파일을 받으므로 "입력은 언제나 온전하다"를 가정할 수 없다.
  */
 function findTagEnd(s: string, from: number): number {
   let quote: string | null = null
@@ -132,16 +122,15 @@ function findTagEnd(s: string, from: number): number {
 /**
  * 시작 태그의 속성 구간을 이름→값으로 읽는다. 값이 없는 속성은 `""` 다.
  *
- * 정규식으로 `style=` 을 찾지 않는 이유는 이 PR 이 고치는 것과 같은 부류의
- * 버그가 나기 때문이다 — 정규식은 따옴표 구간을 토큰으로 보지 않으므로 다른
- * 속성 **값 안**의 문자열을 속성으로 읽는다. 실측된 이탈 경로 셋:
+ * 정규식으로 `style=` 을 찾지 않는다. 정규식은 따옴표 구간을 토큰으로 보지
+ * 않으므로 다른 속성 **값 안**의 문자열을 속성으로 읽는다. 그러면 생기는 일:
  *   - `<div title="a style=b" style="background:red">` → `style` 을 `b"` 로
  *     읽어 fill 을 통째로 놓친다(jsdom: `background:red`).
  *   - `title="data-theme-only=dark"` 가 뒤의 진짜 `data-theme-only="light"`
  *     보다 먼저 매칭돼 테마가 뒤집힌다.
  *   - 값 없는 `<div data-theme-only>` 를 못 찾아 `null` 을 낸다. jsdom 은
  *     `""` 이고 `closest()` 는 이 요소에서 멈추므로, 그 아래 fill 이 이
- *     래퍼가 아니라 **부모의 테마**로 귀속되던 경로다.
+ *     래퍼가 아니라 **부모의 테마**로 귀속된다.
  *
  * 중복 속성은 파서와 같이 **먼저 나온 것**이 이긴다.
  *
@@ -374,10 +363,8 @@ export interface WalkHandlers<T> {
 /**
  * Walk `<body>`, calling handlers in document order.
  *
- * Every branch below is load-bearing and was measured; see the comments on the
- * helpers above and the 22 structural fixtures in
- * `preview-validator-corpus.test.ts`, several of which exist because a real bug
- * was found in review at that exact spot.
+ * Every branch below is load-bearing; see the comments on the helpers above
+ * and the structural fixtures in `preview-validator-corpus.test.ts`.
  */
 export function walkHtml<T>(html: string, h: WalkHandlers<T>): void {
   const body = bodyOf(html)
@@ -481,7 +468,7 @@ export function walkHtml<T>(html: string, h: WalkHandlers<T>): void {
       // `body.toLowerCase().indexOf(…)` 로 찾지 않는다. 대소문자 변환이
       // 길이를 바꾸는 문자가 있어(U+0130 은 소문자화하면 2글자다) 사본의
       // 인덱스를 원본에 그대로 쓰면 그 지점부터 파싱이 어긋난다. 매번 전체
-      // 사본을 만드는 비용도 사라진다.
+      // 사본을 만드는 비용도 들지 않는다.
       const closeRe = new RegExp(`</${tag}(?=[\\s/>])`, "gi")
       closeRe.lastIndex = i
       const close = closeRe.exec(body)?.index ?? -1

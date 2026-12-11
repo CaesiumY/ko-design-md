@@ -52,8 +52,8 @@ describe("splitMergedPreview markup", () => {
   })
 
   // Hand-written previews are indented, so a template's immediate previous
-  // sibling is a newline and its first child is whitespace. Both used to be
-  // taken literally, and the dark prose disappeared without a sound.
+  // sibling is a newline and its first child is whitespace. Taking either
+  // literally makes the dark prose disappear without a sound.
   it("survives indentation around and inside a template", () => {
     const halves = splitMergedPreview(
       merged(`
@@ -108,7 +108,7 @@ describe("splitMergedPreview markup", () => {
     ).toThrow(/nothing to swap/)
   })
 
-  // A `<style>` inside a template used to leave the dark half judging a sheet
+  // A `<style>` inside a template would leave the dark half judging a sheet
   // nobody receives, with no error: the template's own sheet in place of the
   // dark one (swap, insert), or the dark sheet still scoped to
   // `[data-theme="dark"]` (plain, nested).
@@ -393,11 +393,9 @@ describe("unscopeDarkSheet", () => {
   // The converter refused to recognise an author's own
   // `html[data-theme="dark"] …` as already scoped and prefixed it again, so the
   // attribute arrives twice; stripping one prefix lands back on what the
-  // author wrote. That doubling
-  // was "fixed" once (#285) as a selector nobody writes, and the fix made this
-  // reader invent `html .snackbar`, a selector neither half held. seed-design
-  // shipped the shape until #737 walked it, so the inverse is pinned here on
-  // the bytes it carried.
+  // author wrote. Treating the doubling as a selector nobody writes makes this
+  // reader invent `html .snackbar`, a selector neither half holds, so the
+  // inverse is pinned here on the bytes seed-design's preview carried.
   it("returns an author's own html[data-theme] scope, not a bare html", () => {
     const out = unscopeDarkSheet(
       'html[data-theme="dark"][data-theme="dark"] .snackbar{background:#000}'
@@ -405,7 +403,7 @@ describe("unscopeDarkSheet", () => {
     expect(out).toBe('html[data-theme="dark"] .snackbar{background:#000}')
   })
 
-  // A compound used to be left alone, on the reading that the attribute names
+  // A compound could be left alone, on the reading that the attribute names
   // an element rather than scoping to the root. Both readings are true and the
   // merged file cannot say which applies: `scopeSelector` REPLACES a leading
   // `:root`, so `:root.panel` and an author's own `[data-theme="dark"].panel`
@@ -487,8 +485,8 @@ describe("unscopeDarkSheet", () => {
     ).toBe('[title="a,b"]{color:red}')
   })
 
-  // Nor is a comma inside a functional pseudo-class, and this walk used to cut
-  // there — the same gap the merge script's `scopeSelectorList` had.
+  // Nor is a comma inside a functional pseudo-class; a walk that cut there
+  // would have the same gap the merge script's `scopeSelectorList` had.
   //
   // The damage is NARROWER on this side than on the writing side, and the tests
   // below say only what was measured. `unscopeSelector` strips a prefix and is a
@@ -549,13 +547,13 @@ describe("the copy question the pair validator asks", () => {
 })
 
 // The rule itself, on the bytes the converter actually wrote. The merge
-// converter (`scripts/merge-preview-themes.mjs`, removed once #235 had merged
-// every preview) reserialised the dark sheet — `prelude + " {"`, selector
+// converter (`scripts/merge-preview-themes.mjs`) that produced the catalogue's
+// merged files reserialised the dark sheet — `prelude + " {"`, selector
 // lists rejoined with `", "`, `@media` bodies flattened onto one line — so a
 // dark half copied byte for byte from light still reached the validator
 // looking different. The catalogue's merged files carry that spacing for good.
 // The dark sheets below are that converter's output for the light sheet above
-// them, captured before the script was removed by running it from e0345cc
+// them, made by running it from e0345cc, the last commit that holds it
 // (`git show e0345cc:scripts/merge-preview-themes.mjs > m.mjs && node m.mjs zz`
 // over a scratch tree holding the light/dark pair); do not tidy their spacing.
 const AUTHORED_CSS = `:root{--bg:#fff}
@@ -620,9 +618,9 @@ describe("identical-style-blocks on converter-spaced sheets", () => {
 })
 
 // Every step of the deal-out finds the dark sheet by position, so a live
-// `<style>` after it — anywhere in the body — used to become the dark sheet
-// with no error: the real one leaked into the light half and the dark half kept
-// only the stray sheet. Each shape below did exactly that before it was refused.
+// `<style>` after it — anywhere in the body — would become the dark sheet
+// with no error: the real one would leak into the light half and the dark half
+// would keep only the stray sheet. Each shape below does that unless refused.
 describe("splitMergedPreview — every sheet sits in <head>", () => {
   it.each([
     ["directly in the body", `<style>.late{color:green}</style><p>본문</p>`],
@@ -646,7 +644,7 @@ describe("splitMergedPreview — every sheet sits in <head>", () => {
 
   // Staying in <head> is not enough: the parser moves a <style> written between
   // </head> and <body> into <head>, and reads one inside a <noscript> there as
-  // a live sheet. Both land after the dark sheet and used to replace it.
+  // a live sheet. Both land after the dark sheet and would replace it.
   it.each([
     [
       "written between </head> and <body>",
@@ -673,8 +671,8 @@ describe("splitMergedPreview — every sheet sits in <head>", () => {
   })
 
   // The dark sheet is unscoped in the source text, and a regex sees a <style>
-  // string inside a <script> as a block. It used to pick that string as "the
-  // last block", leaving the real dark sheet scoped in the dark half.
+  // string inside a <script> as a block. A regex would pick that string as
+  // "the last block", leaving the real dark sheet scoped in the dark half.
   it("unscopes the sheet the parser reads, not a <style> string in a <script>", () => {
     const halves = splitMergedPreview(
       merged(
