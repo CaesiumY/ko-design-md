@@ -227,3 +227,36 @@ export function unscopeSelector(sel: string): string {
   }
   return s
 }
+
+/**
+ * A sheet with its comments blanked: each leaves its length in spaces and its
+ * line breaks behind, so an index into the result is one into the sheet. For a
+ * reader that reports where in the text it found something.
+ *
+ * The comments are the ones a browser reads, which `stripCssComments` (`preview-validator.ts`) does not
+ * quite give. A comment opener that only spells characters — in a string, in
+ * an unquoted `url(…)` — opens nothing (`content: "/*"`), and a comment that
+ * is never closed runs to the end of the sheet. The stripper takes the first
+ * for a comment and leaves the second standing. A reader that refuses a file
+ * over a brace cannot afford either: the first hides every brace up to the
+ * next comment closer, or pairs one that was not there; the second shows it a
+ * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
+ * comments this same way.
+ */
+export function blankCssComments(css: string): string {
+  let out = ""
+  let i = 0
+  while (i < css.length) {
+    if (css[i] === "/" && css[i + 1] === "*") {
+      const close = css.indexOf("*/", i + 2)
+      const end = close === -1 ? css.length : close + 2
+      out += css.slice(i, end).replace(/[^\n]/g, " ")
+      i = end
+    } else {
+      const end = endOfSpelling(css, i)
+      out += css.slice(i, end + 1)
+      i = end + 1
+    }
+  }
+  return out
+}

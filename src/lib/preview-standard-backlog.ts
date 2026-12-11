@@ -6,7 +6,7 @@ import type { ValidationIssue } from "./draft-validator"
 // A slug on this list is told what the standard finds as warnings; any other
 // slug is blocked by the same findings. So a new entry is held to the standard
 // from its first commit, and the entries written before it move over one
-// ticket at a time (spec #724) without the catalogue turning red in between.
+// ticket at a time without the catalogue turning red in between.
 //
 // **The list only shrinks.** A slug leaves it in the PR that moves its preview
 // over, and `preview-standard-corpus.test.ts` fails a slug that is listed and

@@ -510,6 +510,64 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toEqual([])
   })
 
+  describe("a font source key is its fonts: stack's name with -src after it", () => {
+    const withStack = (stack: string, srcKey: string) =>
+      makeDraft().replace(
+        "lang: ko",
+        [
+          "lang: ko",
+          "fonts:",
+          `  ${stack}: '"Face", monospace'`,
+          `${srcKey}: https://cdn.example.com/face.css`,
+        ].join("\n")
+      )
+
+    it("accepts the source of a stack whose name has several words", () => {
+      const raw = withStack("font-family-mono", "font-family-mono-src")
+      const warns = rulesOf(raw, OPTS, "warn")
+      expect(warns).not.toContain("unknown-frontmatter-key")
+      expect(warns).not.toContain("font-src-without-stack")
+      expect(rulesOf(raw, OPTS, "block")).toEqual([])
+    })
+
+    it("accepts the source of a stack whose name does not start with font-", () => {
+      // lg-electronics names its stacks `ei-headline`, `ei-text`, `kr-sans`.
+      const raw = withStack("kr-sans", "kr-sans-src")
+      const warns = rulesOf(raw, OPTS, "warn")
+      expect(warns).not.toContain("unknown-frontmatter-key")
+      expect(warns).not.toContain("font-src-without-stack")
+    })
+
+    it("blocks a source key cut at a doubled colon, as it does a listed key", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nfont-sans-src:: https://cdn.example.com/face.css"
+      )
+      expect(rulesOf(raw, OPTS, "block")).toContain("colon-cut-frontmatter-key")
+    })
+
+    it("reports a source key whose stack the fonts: map does not have", () => {
+      const raw = withStack("font-mono", "font-family-mono-src")
+      const issue = validateDraft(raw, OPTS).issues.find(
+        (i) => i.rule === "font-src-without-stack"
+      )
+      expect(issue?.severity).toBe("warn")
+      expect(issue?.fix).toContain("font-family-mono-src")
+      expect(issue?.fix).toContain("font-family-mono")
+      expect(rulesOf(raw, OPTS, "warn")).not.toContain(
+        "unknown-frontmatter-key"
+      )
+    })
+
+    it("reports a source key when the entry has no fonts: map at all", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nfont-display-src: https://cdn.example.com/display.css"
+      )
+      expect(rulesOf(raw, OPTS, "warn")).toContain("font-src-without-stack")
+    })
+  })
+
   it("blocks an empty design_system_name", () => {
     // The site would show no name while YAML consumers get an empty string
     // or null.
@@ -1746,6 +1804,21 @@ describe("validateDraft — official spec linter", () => {
     }).issues.find((i) => i.rule === "spec-unrecorded-limitation")
     expect(issue?.fix).toContain("lower")
     expect(issue?.fix).not.toMatch(/\. \./)
+  })
+
+  it("names a font source key of a stack not named font- as a catalog key, not a stray schema key", () => {
+    // lg-electronics loads its `kr-sans` stack from `kr-sans-src`. The
+    // unknown-key rule already knows that shape; the spec branch must agree, or
+    // the same key is known in one place and blamed on a body fence in another.
+    // The linter reports such a key only when it holds a token-like map.
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nkr-sans-src:\n  weight: 16px"
+    )
+    const issues = validateDraft(raw, OPTS).issues
+    const issue = issues.find((i) => i.rule === "spec-token-like-map")
+    expect(issue?.fix).toContain("`kr-sans-src:`")
+    expect(issues.map((i) => i.rule)).not.toContain("spec-schema-key")
   })
 
   it("blocks a key the linter reads as schema but does not know", () => {

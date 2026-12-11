@@ -13,8 +13,8 @@ const texts = (css: string) => reducedMotionMediaBlocks(css).map((b) => b.text)
 // The corpus test finds a preview's reduced-motion blocks with this function
 // and then asserts there is exactly the prescribed one, at the top level of the
 // page sheet, and none elsewhere. A spelling it does not recognise is a block
-// it does not see, so the forms #443 removed could come back under another
-// spelling and pass. Every way of writing the same condition has to be found.
+// it does not see, so a block in a form the gate refuses could pass under
+// another spelling. Every way of writing the same condition has to be found.
 describe("reducedMotionMediaBlocks", () => {
   it.each([
     ["the canonical spelling", "@media (prefers-reduced-motion: reduce) {"],
@@ -182,7 +182,7 @@ describe("reducedMotionViolations", () => {
 // The preview validator cannot read the author prompt (it stays fs-free), so it
 // carries the block's head as a constant. This holds the constant to the
 // prompt: rewrite the prompt's block and the warn has to follow, or it would
-// accept a head the gate no longer does (#395).
+// accept a head the gate does not.
 describe("PRESCRIBED_REDUCE_HEAD", () => {
   it("is the head of the author prompt's block", () => {
     const form = normalizeCss(

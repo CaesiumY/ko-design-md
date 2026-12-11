@@ -1,7 +1,7 @@
 import { buildSiteDoc } from "./content-parser"
 import {
   CONSUMED_KEYS,
-  KNOWN_FRONTMATTER_KEYS,
+  isKnownFrontmatterKey,
   readFrontmatter,
 } from "./frontmatter"
 import type { FrontmatterKey, FrontmatterRead } from "./frontmatter"
@@ -130,7 +130,7 @@ export function siteFrontmatterFrom(
 ): SiteFrontmatter {
   const out: Record<string, string | number> = {}
   for (const entry of read.keys) {
-    if (!KNOWN_FRONTMATTER_KEYS.includes(entry.key)) {
+    if (!isKnownFrontmatterKey(entry.key)) {
       warn(
         `[site-frontmatter] Unknown frontmatter key "${entry.key}" in ${path} (ignored)`
       )
