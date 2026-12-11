@@ -711,6 +711,14 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   borderRightWidth: "0px",
   borderBottomWidth: "0px",
   borderLeftWidth: "0px",
+  borders: [
+    { style: "none", colour: opaque(0, 0, 0) },
+    { style: "none", colour: opaque(0, 0, 0) },
+    { style: "none", colour: opaque(0, 0, 0) },
+    { style: "none", colour: opaque(0, 0, 0) },
+  ],
+  boxShadow: "none",
+  backdropFilter: "none",
   containingBlock: {
     left: 100,
     top: 200,
@@ -736,7 +744,12 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   clipPath: "none",
   maskImage: "none",
   mixBlendMode: "normal",
-  outline: { style: "none", width: "0px", offset: "0px" },
+  outline: {
+    style: "none",
+    width: "0px",
+    offset: "0px",
+    colour: opaque(0, 0, 0),
+  },
   owner: orderBox(),
   // Where it paints against the text is unknown unless a case says so, so a
   // box that covers the line holds it, as before #692.
@@ -747,6 +760,36 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
 // A 2px rule 100px down the containing block: y 300..302, under the line.
 const rule = (over: Partial<RawPseudo> = {}): RawPseudo =>
   pseudo({ top: "100px", height: "2px", ...over })
+
+// A colour the canvas reads back as nothing: white over white, black over
+// black — `transparent`, or a background that is not set.
+const CLEAR: RawColor = {
+  onWhite: { r: 255, g: 255, b: 255 },
+  onBlack: { r: 0, g: 0, b: 0 },
+  opacity: 1,
+}
+
+// Four border sides, top first and clockwise: each width as computed style
+// writes it, drawn `style` in `colour` wherever the width is not 0px.
+const edges = (
+  widths: [string, string, string, string],
+  colours: [RawColor, RawColor, RawColor, RawColor] = [
+    opaque(0, 0, 0),
+    opaque(0, 0, 0),
+    opaque(0, 0, 0),
+    opaque(0, 0, 0),
+  ],
+  style = "solid"
+): Partial<RawPseudo> => ({
+  borderTopWidth: widths[0],
+  borderRightWidth: widths[1],
+  borderBottomWidth: widths[2],
+  borderLeftWidth: widths[3],
+  borders: [0, 1, 2, 3].map((i) => ({
+    style: widths[i] === "0px" ? "none" : style,
+    colour: colours[i],
+  })) as RawPseudo["borders"],
+})
 
 describe("a pseudo-element holds only a reading it can reach (#691)", () => {
   // Black text on white, 21:1 — a pass whenever nothing holds it.
@@ -940,6 +983,483 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
       expect(dotOver([rule()])).toMatchObject(judged)
     })
   })
+
+  describe("one that paints only its border (#699)", () => {
+    // No background: what it paints is the band of each side it draws, so
+    // the box covering the line is not enough to hold it.
+    const frame = (over: Partial<RawPseudo> = {}): RawPseudo =>
+      pseudo({
+        paint: CLEAR,
+        boxSizing: "border-box",
+        ...edges(["4px", "4px", "4px", "4px"]),
+        ...over,
+      })
+
+    it("judges a line inside a hollow frame its bands do not reach", () => {
+      // Border box x 100..400, y 200..320 with 4px sides: the bands are
+      // y 200..204 and 316..320, x 100..104 and 396..400. The line box,
+      // x 200..300 and y 248..272, touches none of them.
+      const got = textOver([frame()])
+      expect(got).toMatchObject(judged)
+      expect(got.ratio).toBeCloseTo(21, 5)
+    })
+
+    it("holds a line a band reaches", () => {
+      // A 30px top side: y 200..230. Moved 30px down, it is y 230..260,
+      // across the line's top half.
+      expect(
+        textOver([
+          frame({ ...edges(["30px", "0px", "0px", "0px"]), top: "30px" }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("judges a line only a transparent side reaches", () => {
+      // The same 30px top side, now transparent: nothing is painted there.
+      // The 4px left side, x 100..104, misses the line.
+      const black = opaque(0, 0, 0)
+      expect(
+        textOver([
+          frame({
+            ...edges(
+              ["30px", "0px", "0px", "4px"],
+              [CLEAR, black, black, black]
+            ),
+            top: "30px",
+          }),
+        ])
+      ).toMatchObject(judged)
+    })
+
+    it("places the band of a border triangle drawn on a box of no size", () => {
+      // A speech-bubble tail: `width: 0; height: 0` and a 10px top side
+      // between two transparent 10px sides, at `left: 140px; top: 30px`. The
+      // box is 20x10, x 240..260 and y 230..240, and the top band is all of
+      // it — clear of the line at y 248..272.
+      const clear = CLEAR
+      const black = opaque(0, 0, 0)
+      const tail = (top: string) =>
+        pseudo({
+          paint: CLEAR,
+          width: "0px",
+          height: "0px",
+          left: "140px",
+          top,
+          ...edges(
+            ["10px", "10px", "0px", "10px"],
+            [black, clear, clear, clear]
+          ),
+        })
+      expect(textOver([tail("30px")])).toMatchObject(judged)
+      // 10px further down it is y 240..250, over the line's top two rows.
+      expect(textOver([tail("40px")])).toMatchObject(held)
+    })
+
+    it("holds as before when the box paints a background as well", () => {
+      // The bands miss the line, but the background fills the box under it.
+      expect(textOver([frame({ paint: opaque(0, 0, 0) })])).toMatchObject(held)
+    })
+
+    it("holds where something else of it may paint inside the frame", () => {
+      // Glyphs or an image by its `content`.
+      expect(textOver([frame({ content: '"→"' })])).toMatchObject(held)
+      // A backdrop filter. A stack layer's pseudo-element has it in `unsure`
+      // as well; this record leaves `unsure` empty to show the frame's own
+      // check holds without it, as it must for one read only for where it
+      // lies.
+      expect(textOver([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
+        held
+      )
+      // An inset shadow 60px deep, or an outline drawn 50px inside the box,
+      // reaches the line past the bands (#702).
+      expect(
+        textOver([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
+      ).toMatchObject(held)
+      expect(
+        textOver([
+          frame({
+            outline: {
+              style: "solid",
+              width: "2px",
+              offset: "-50px",
+              colour: opaque(0, 0, 0),
+            },
+          }),
+        ])
+      ).toMatchObject(held)
+      // A corner shape other than round, whose curve is not worked out.
+      expect(
+        textOver([
+          frame({
+            radii: ["8px", "0px", "0px", "0px"],
+            cornerShapes: ["bevel", "round", "round", "round"],
+          }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("counts a rounded corner's paint inside a square of its radius", () => {
+      // The inner curve brings the paint in past the bands, but never past
+      // the radius from the corner. An 8px top-left corner: x 100..108,
+      // y 200..208, clear of the line.
+      expect(
+        textOver([frame({ radii: ["8px", "0px", "0px", "0px"] })])
+      ).toMatchObject(judged)
+      // A 120px top-right corner: x 280..400, y 200..320, over the line's
+      // right end at x 280..300.
+      expect(
+        textOver([frame({ radii: ["0px", "120px", "0px", "0px"] })])
+      ).toMatchObject(held)
+      // As a percentage of the 300x120 box: 40% is 120px wide and 48px
+      // tall, x 280..400 and y 200..248 — it ends where the line starts.
+      expect(
+        textOver([frame({ radii: ["0px", "40%", "0px", "0px"] })])
+      ).toMatchObject(judged)
+      expect(
+        textOver([frame({ radii: ["0px", "41%", "0px", "0px"] })])
+      ).toMatchObject(held)
+    })
+
+    it("judges a form control's text inside the frame the same way", () => {
+      const field = (pseudos: Array<RawPseudo>) => {
+        const shown = controlTextSample({
+          path: "div.field > input",
+          tag: "input",
+          type: "text",
+          value: "홍길동",
+          placeholder: "",
+          placeholderShown: false,
+          selectedText: "",
+          listbox: false,
+          own: {
+            fg: opaque(0, 0, 0),
+            fontSizePx: 16,
+            fontWeight: 400,
+            textFill: false,
+          },
+          placeholderStyle: {
+            fg: opaque(0, 0, 0),
+            fontSizePx: 16,
+            fontWeight: 400,
+            textFill: false,
+          },
+          lines: [
+            { stack: [{ ...opaque(255, 255, 255), pseudos }], blockers: [] },
+          ],
+          blockers: [],
+        })
+        if (shown === null) throw new Error("the field shows its value")
+        return evaluateText(shown.sample)
+      }
+      expect(field([frame()])).toMatchObject(judged)
+      expect(
+        field([frame({ ...edges(["30px", "0px", "0px", "0px"]), top: "30px" })])
+      ).toMatchObject(held)
+    })
+
+    it("judges a non-text surface inside the frame the same way", () => {
+      // The surface is the line box, grown by 2px for the colour just outside
+      // it: x 198..302, y 246..274. The 4px frame still misses it; a 50px
+      // top side, y 200..250, reaches it.
+      const dotOver = (pseudos: Array<RawPseudo>) =>
+        evaluateNonText({
+          fill: opaque(118, 118, 118),
+          border: null,
+          outer: [{ ...opaque(255, 255, 255), pseudos }],
+          blockers: [],
+        })
+      expect(dotOver([frame()])).toMatchObject(judged)
+      expect(
+        dotOver([frame(edges(["50px", "0px", "0px", "0px"]))])
+      ).toMatchObject(held)
+    })
+  })
+
+  describe("one that paints a shadow or an outline (#702)", () => {
+    // No background and no border: what it paints is its shadows and its
+    // outline, so the box covering the line is not enough to hold it.
+    const bare = (over: Partial<RawPseudo> = {}): RawPseudo =>
+      pseudo({ paint: CLEAR, ...over })
+    // The 2px rule at y 300..302 with nothing but a shadow.
+    const shadowed = (boxShadow: string, over: Partial<RawPseudo> = {}) =>
+      rule({ paint: CLEAR, boxShadow, ...over })
+    const ring = (style: string, width: string, offset: string) => ({
+      outline: { style, width, offset, colour: opaque(0, 0, 0) },
+    })
+
+    it("judges a line inside a hairline ring an inset shadow draws", () => {
+      // zigbang's buttons: `inset: 0` and `inset 0 0 0 1px`. The box,
+      // x 100..400 and y 200..320, covers the line, but the ring is the
+      // outermost pixel of it.
+      const got = textOver([
+        bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" }),
+      ])
+      expect(got).toMatchObject(judged)
+      expect(got.ratio).toBeCloseTo(21, 5)
+    })
+
+    it("holds a line an inset shadow reaches in to", () => {
+      // The line is 48px in from the top and the bottom, 100px from the
+      // sides. A 48px spread ends where it starts; 49px is over it.
+      const inset = (shadow: string) => textOver([bare({ boxShadow: shadow })])
+      expect(inset("rgb(0, 0, 0) 0px 0px 0px 48px inset")).toMatchObject(judged)
+      expect(inset("rgb(0, 0, 0) 0px 0px 0px 49px inset")).toMatchObject(held)
+      // A blur paints half again as far as its radius: 20px of spread and a
+      // 20px blur reach 50px in, a 10px blur 35px.
+      expect(inset("rgb(0, 0, 0) 0px 0px 20px 20px inset")).toMatchObject(held)
+      expect(inset("rgb(0, 0, 0) 0px 0px 10px 20px inset")).toMatchObject(
+        judged
+      )
+      // An offset moves the hole, so the deepest side is spread plus it:
+      // 20 + 20 = 40px clears the line, 20 + 30 = 50px does not.
+      expect(inset("rgb(0, 0, 0) 0px 20px 0px 20px inset")).toMatchObject(
+        judged
+      )
+      expect(inset("rgb(0, 0, 0) -30px 0px 0px 20px inset")).toMatchObject(held)
+    })
+
+    it("counts an inset shadow's corners by how the browser rounds them", () => {
+      // A diagonal offset of 30px each way moves the hole 42.4px, past a
+      // 40px negative spread: at a rounded corner a sliver of paint is left,
+      // so 2.4px deep and the corner squares of 60 + 40px are counted, and
+      // the top-left one, x 102..202 and y 202..302, reaches the line.
+      const inset = (shadow: string, radius: string) =>
+        textOver([
+          bare({
+            boxShadow: shadow,
+            radii: [radius, radius, radius, radius],
+          }),
+        ])
+      expect(
+        inset("rgb(0, 0, 0) 30px 30px 0px -40px inset", "60px")
+      ).toMatchObject(held)
+      // A square corner stays square however the spread grows the hole:
+      // 70px of negative spread under a 70px blur is a ring 35px deep,
+      // x 100..135 at its nearest, clear of the line, with no square at
+      // the corners.
+      expect(
+        inset("rgb(0, 0, 0) 0px 0px 70px -70px inset", "0px")
+      ).toMatchObject(judged)
+    })
+
+    it("counts a rounded inset shadow's corners even when it is no deeper than 0", () => {
+      // 30px wide and 70px tall ellipses at the corners (150px by 50px, plus
+      // the 20px negative spread). An offset of 14px each way leaves the hole
+      // -0.2px deep, but an elliptical corner is not cleared evenly by the
+      // spread: paint may be left near the curve, so the corner squares,
+      // x 100..270 and y 200..270 at the top left, count and reach the line.
+      expect(
+        textOver([
+          bare({
+            boxShadow: "rgb(0, 0, 0) 14px 14px 0px -20px inset",
+            radii: ["150px 50px", "150px 50px", "150px 50px", "150px 50px"],
+          }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("holds a line an outline drawn far inside the box crosses", () => {
+      // An offset of -100px folds a 300x120 box past itself: the browser
+      // keeps the outline at least twice its width across, centred, so a 2px
+      // one is a 104x4 bar at x 198..302 and y 258..262, over the line.
+      expect(textOver([bare(ring("solid", "2px", "-100px"))])).toMatchObject(
+        held
+      )
+    })
+
+    it("holds a line an outer shadow reaches by its offset, blur or spread", () => {
+      // The rule is y 300..302, 28px under the line's bottom at 272.
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px -20px 0px 0px")])
+      ).toMatchObject(judged)
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px -30px 0px 0px")])
+      ).toMatchObject(held)
+      // A 16px blur reaches 24px out, a 20px one 30px.
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px 0px 16px 0px")])
+      ).toMatchObject(judged)
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px 0px 20px 0px")])
+      ).toMatchObject(held)
+      // A 28px spread ends where the line does; 29px is over it.
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px 0px 0px 28px")])
+      ).toMatchObject(judged)
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px 0px 0px 29px")])
+      ).toMatchObject(held)
+      // A negative spread shrinks the shadow, but is not counted: the blur
+      // alone still reaches 30px out.
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 0px 0px 20px -10px")])
+      ).toMatchObject(held)
+    })
+
+    it("counts nothing for a transparent shadow or an inset one of no size", () => {
+      expect(
+        textOver([
+          bare({ boxShadow: "rgba(0, 0, 0, 0) 0px 0px 0px 60px inset" }),
+        ])
+      ).toMatchObject(judged)
+      expect(
+        textOver([
+          bare({ boxShadow: "oklch(0 0 0 / 0) 0px 0px 0px 60px inset" }),
+        ])
+      ).toMatchObject(judged)
+      expect(
+        textOver([bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 0px inset" })])
+      ).toMatchObject(judged)
+      // A colour whose alpha is not read is counted as paint.
+      expect(
+        textOver([
+          bare({ boxShadow: "oklch(0 0 0 / var) 0px 0px 0px 60px inset" }),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("holds when any one of several shadows reaches the line", () => {
+      expect(
+        textOver([
+          bare({
+            boxShadow:
+              "rgb(0, 0, 0) 0px 0px 0px 1px inset, rgb(0, 0, 0) 0px 0px 0px 60px inset",
+          }),
+        ])
+      ).toMatchObject(held)
+      expect(
+        textOver([
+          shadowed(
+            "rgba(0, 0, 0, 0.5) 0px 2px 4px 0px, rgb(0, 0, 0) 0px -30px 0px 0px"
+          ),
+        ])
+      ).toMatchObject(held)
+    })
+
+    it("holds a line an outline reaches past the box, or inside it", () => {
+      // A 2px ring 20px out from the rule runs y 278..324; 28px out, 270..332.
+      expect(
+        textOver([rule({ paint: CLEAR, ...ring("solid", "2px", "20px") })])
+      ).toMatchObject(judged)
+      expect(
+        textOver([rule({ paint: CLEAR, ...ring("solid", "2px", "28px") })])
+      ).toMatchObject(held)
+      // Drawn inside the covering box: 10px in it runs y 208..210 and
+      // x 108..110, clear of the line; 50px in, y 248..250, over it.
+      expect(textOver([bare(ring("solid", "2px", "-10px"))])).toMatchObject(
+        judged
+      )
+      expect(textOver([bare(ring("solid", "2px", "-50px"))])).toMatchObject(
+        held
+      )
+    })
+
+    it("holds where the shadow or the outline cannot be read", () => {
+      // Far from the line, but how far it paints is not known.
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) 1em 0px 0px 0px")])
+      ).toMatchObject(held)
+      expect(textOver([shadowed("rgb(0, 0, 0) 0px")])).toMatchObject(held)
+      expect(
+        textOver([shadowed("rgb(0, 0, 0) red 0px 0px 0px 0px")])
+      ).toMatchObject(held)
+      expect(
+        textOver([rule({ paint: CLEAR, ...ring("solid", "0.1em", "0px") })])
+      ).toMatchObject(held)
+      // The browser's own focus ring, drawn where its width does not say.
+      expect(
+        textOver([rule({ paint: CLEAR, ...ring("auto", "1px", "0px") })])
+      ).toMatchObject(held)
+    })
+
+    it("counts a rounded corner's paint into the hole of a ring", () => {
+      // The ring's hole is x 101..399, y 201..319. A bottom-left radius
+      // brings the paint in as far as its radius from the hole's corner:
+      // 98px reaches x 199, short of the line at 200; 100px reaches 201.
+      const rounded = (radius: string, shape = "round") =>
+        textOver([
+          bare({
+            boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset",
+            radii: ["0px", "0px", "0px", radius],
+            cornerShapes: ["round", "round", "round", shape],
+          }),
+        ])
+      expect(rounded("98px")).toMatchObject(judged)
+      expect(rounded("100px")).toMatchObject(held)
+      // A corner of another shape stays inside the same square.
+      expect(rounded("8px", "bevel")).toMatchObject(judged)
+      // Radii past the box are scaled down to fit first: 1000px on all four
+      // corners of the 300x120 box comes to 60px, so x 101..161 and
+      // 339..399 at the sides, clear of the line.
+      expect(
+        textOver([
+          bare({
+            boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset",
+            radii: ["1000px", "1000px", "1000px", "1000px"],
+          }),
+        ])
+      ).toMatchObject(judged)
+      // A radius not read leaves no hole: the whole box is counted.
+      expect(rounded("1em")).toMatchObject(held)
+    })
+
+    it("judges a form control's text inside the ring the same way", () => {
+      const field = (pseudos: Array<RawPseudo>) => {
+        const shown = controlTextSample({
+          path: "div.field > input",
+          tag: "input",
+          type: "text",
+          value: "홍길동",
+          placeholder: "",
+          placeholderShown: false,
+          selectedText: "",
+          listbox: false,
+          own: {
+            fg: opaque(0, 0, 0),
+            fontSizePx: 16,
+            fontWeight: 400,
+            textFill: false,
+          },
+          placeholderStyle: {
+            fg: opaque(0, 0, 0),
+            fontSizePx: 16,
+            fontWeight: 400,
+            textFill: false,
+          },
+          lines: [
+            { stack: [{ ...opaque(255, 255, 255), pseudos }], blockers: [] },
+          ],
+          blockers: [],
+        })
+        if (shown === null) throw new Error("the field shows its value")
+        return evaluateText(shown.sample)
+      }
+      expect(
+        field([bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" })])
+      ).toMatchObject(judged)
+      expect(
+        field([bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 49px inset" })])
+      ).toMatchObject(held)
+    })
+
+    it("judges a non-text surface inside the ring the same way", () => {
+      // The surface is grown by 2px, y 246..274: 46px in from the top. A
+      // 46px spread ends there; 47px is over it.
+      const dotOver = (pseudos: Array<RawPseudo>) =>
+        evaluateNonText({
+          fill: opaque(118, 118, 118),
+          border: null,
+          outer: [{ ...opaque(255, 255, 255), pseudos }],
+          blockers: [],
+        })
+      expect(
+        dotOver([bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 46px inset" })])
+      ).toMatchObject(judged)
+      expect(
+        dotOver([bare({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 47px inset" })])
+      ).toMatchObject(held)
+    })
+  })
 })
 
 // A colour the canvas reads back at alpha a: `onWhite` is what it shows over
@@ -989,6 +1509,41 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
       expect(got).toMatchObject({ verdict: "pass", blockers: [] })
       expect(got.ratio).toBeCloseTo(5.32, 2)
       expect([got.fg, got.bg]).toEqual(["#000000", "#808080"])
+    })
+
+    it("composes a wash whose shadow or outline misses the text (#702)", () => {
+      // A hairline ring inside the box, or an outline round it, paints clear
+      // of the line: the wash alone is over it, 5.32:1 as above.
+      const wash = (over: Partial<RawPseudo>) =>
+        textOver([
+          pseudo({ ...ownText, which: "after", paint: halfBlack(), ...over }),
+        ])
+      for (const over of [
+        { boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" },
+        {
+          outline: {
+            style: "solid",
+            width: "2px",
+            offset: "4px",
+            colour: opaque(0, 0, 0),
+          },
+        },
+      ]) {
+        const got = wash(over)
+        expect(got).toMatchObject({ verdict: "pass", blockers: [] })
+        expect(got.ratio).toBeCloseTo(5.32, 2)
+      }
+      // One that reaches the line is not part of a flat wash: held, never
+      // composed. An outer shadow is counted over the whole box it grows from.
+      for (const boxShadow of [
+        "rgb(0, 0, 0) 0px 0px 0px 60px inset",
+        "rgba(0, 0, 0, 0.2) 0px 2px 4px 0px",
+      ]) {
+        expect(wash({ boxShadow })).toMatchObject({
+          verdict: "indeterminate",
+          blockers: ["pseudo-background"],
+        })
+      }
     })
 
     it("holds a wash beside something else of its owner that draws unread", () => {
@@ -1320,6 +1875,38 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
           pseudo({ ...raised, paint: halfBlack(), nearPseudos: [pseudo()] }),
         ])
       ).toMatchObject({
+        verdict: "indeterminate",
+        blockers: ["pseudo-background"],
+      })
+    })
+
+    it("composes when an unhit border frame outside the owner only surrounds the line (#699)", () => {
+      // Its box covers the line, its 4px bands miss it. An inset shadow 1px
+      // deep inside the bands misses it too (#702); one 60px deep reaches it,
+      // and a backdrop filter, which a box read only for where it lies leaves
+      // out of `unsure`, may paint anywhere inside: both hold.
+      const frame = (over: Partial<RawPseudo> = {}) =>
+        pseudo({
+          paint: CLEAR,
+          boxSizing: "border-box",
+          ...edges(["4px", "4px", "4px", "4px"]),
+          ...over,
+        })
+      const near = (nearPseudos: Array<RawPseudo>) =>
+        textOn(opaque(0, 0, 0), [
+          pseudo({ ...raised, paint: halfBlack(), nearPseudos }),
+        ])
+      expect(near([frame()])).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        near([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" })])
+      ).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        near([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
+      ).toMatchObject({
+        verdict: "indeterminate",
+        blockers: ["pseudo-background"],
+      })
+      expect(near([frame({ backdropFilter: "blur(4px)" })])).toMatchObject({
         verdict: "indeterminate",
         blockers: ["pseudo-background"],
       })
@@ -1902,6 +2489,52 @@ describe("a pseudo-element past where the stack stops", () => {
     const got = textPast([rule()])
     expect(got).toMatchObject({ verdict: "pass", blockers: [] })
     expect(got.ratio).toBeCloseTo(21, 5)
+  })
+
+  describe("one that paints only its border (#699)", () => {
+    // The 4px hollow frame of the #691 cases: its box covers the line, its
+    // bands miss it.
+    const frame = (over: Partial<RawPseudo> = {}): RawPseudo =>
+      pseudo({
+        paint: CLEAR,
+        boxSizing: "border-box",
+        ...edges(["4px", "4px", "4px", "4px"]),
+        ...over,
+      })
+
+    it("judges a line its bands miss", () => {
+      expect(textPast([frame()])).toMatchObject({
+        verdict: "pass",
+        blockers: [],
+      })
+    })
+
+    it("counts a rounded corner's paint inside a square of its radius", () => {
+      // 8px top-left: x 100..108, y 200..208, clear. 120px top-right:
+      // x 280..400, y 200..320, over the line's right end.
+      expect(
+        textPast([frame({ radii: ["8px", "0px", "0px", "0px"] })])
+      ).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        textPast([frame({ radii: ["0px", "120px", "0px", "0px"] })])
+      ).toMatchObject(held)
+    })
+
+    it("holds where an inset shadow or a backdrop filter may paint inside", () => {
+      // Read past the stack only for where it lies, so neither is in
+      // `unsure`: the record's own values are what keep the frame whole. An
+      // inset shadow is worked out (#702): 1px deep, inside the bands, it
+      // misses the line; 60px deep it reaches it.
+      expect(
+        textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" })])
+      ).toMatchObject({ verdict: "pass", blockers: [] })
+      expect(
+        textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
+      ).toMatchObject(held)
+      expect(textPast([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
+        held
+      )
+    })
   })
 
   it("keeps the shape a line had without one", () => {

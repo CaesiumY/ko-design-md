@@ -30,10 +30,16 @@
  * person looking at it, never toward a pass.
  */
 
-import type { RawLayer } from "./contrast"
+import type { RawColor, RawLayer } from "./contrast"
 
 /** Four per-corner values, top-left first and clockwise. */
 export type Corners = [string, string, string, string]
+
+/** One side of a border: its computed style, and its colour as read back. */
+export interface BorderSide {
+  style: string
+  colour: RawColor
+}
 
 /** A box in viewport pixels. */
 export interface Rect {
@@ -68,6 +74,23 @@ export interface RawPseudo {
   borderRightWidth: string
   borderBottomWidth: string
   borderLeftWidth: string
+  /**
+   * Each side of its border, top first and clockwise: its style as computed
+   * style writes it, and its colour as the canvas reads it back, as `paint`
+   * is. A side's width is its `border…Width` above.
+   */
+  borders: [BorderSide, BorderSide, BorderSide, BorderSide]
+  /**
+   * Its computed `box-shadow` as computed style writes it, every layer: where
+   * each paints is worked out here (`edgePaints`, #702).
+   */
+  boxShadow: string
+  /**
+   * Its computed `backdrop-filter`, which filters what is behind it inside
+   * the box, where its border alone would leave it clear. In `unsure` too,
+   * except for one read only for where it lies.
+   */
+  backdropFilter: string
   containingBlock: {
     /** The padding box's top-left corner, in viewport pixels. */
     left: number
@@ -91,9 +114,9 @@ export interface RawPseudo {
    * box and its containing block in different units, or a writing direction
    * other than left-to-right horizontal, in which `left` can be the side
    * that gives way. On the pseudo-element
-   * alone: a `filter`, `box-shadow`, `border-image` or reflection
-   * (`-webkit-box-reflect`), which paint past the box — an outline is read
-   * from `outline` instead — a legacy `clip`, which paints only a rectangle
+   * alone: a `filter`, `border-image` or reflection (`-webkit-box-reflect`),
+   * which paint past the box — a shadow and an outline are read from
+   * `boxShadow` and `outline` instead — a legacy `clip`, which paints only a rectangle
    * of the box, a grid placement, which makes one grid area its
    * containing block, and self-alignment (`justify-self`, `align-self`) or
    * anchor positioning (`position-area`), which move it while `left` and
@@ -136,11 +159,12 @@ export interface RawPseudo {
   maskImage: string
   mixBlendMode: string
   /**
-   * Its outline as computed style writes it. A ring that reaches past the
-   * box leaves where it paints a guess; one drawn inside the box (`width`
-   * plus `offset` at most 0) paints only within the box's outer edge.
+   * Its outline: style, width and `outline-offset` as computed style writes
+   * them, and its colour as the canvas reads it back, as `paint` is. The ring
+   * runs from `offset` past the box's edge out to `offset` plus `width`, in
+   * or out (`edgePaints`, #702).
    */
-  outline: { style: string; width: string; offset: string }
+  outline: { style: string; width: string; offset: string; colour: RawColor }
   /**
    * The owner's own border box, in viewport pixels. Where it does not hold
    * the area read, the owner's background is not under all of it.
@@ -428,30 +452,456 @@ function paddingHolds(
 /**
  * How far a painted pseudo-element reaches over the area read.
  *
- * - `none`: its box misses the area, so it is not in the way at all.
+ * - `none`: neither its shadows nor its outline reach the area
+ *   (`edgePaints`), and its box misses the area, so it is not in the way at
+ *   all; or it paints no background, and the bands of its border miss the
+ *   area (`borderBands`).
  * - `all`: what it paints covers the area whole, so every glyph of the line,
  *   or every pixel of the surface, sits under it or over it alike.
  * - `unsure`: anything else — its box cannot be worked out, or it covers
  *   the area only in part, or the shape it paints is not its box (a border,
- *   a clip, a mask). A pseudo-element that reaches the area this way holds
- *   the reading.
+ *   a shadow, an outline, a clip, a mask). A pseudo-element that reaches
+ *   the area this way holds the reading.
+ *
+ * A shadow or an outline that reaches the area is never `all`: it is no flat
+ * wash over the box, so the reading is held, never composed (#702).
  */
 export type Reach = "none" | "all" | "unsure"
 
 export function reach(p: RawPseudo): Reach {
   const box = boxOf(p)
   if (box === null) return "unsure"
-  // Overlap, not touch: a box that starts where the area ends shares no row
-  // or column of pixels with it.
   const a = p.area
-  const overlaps =
-    box.x < a.right &&
-    box.x + box.w > a.left &&
-    box.y < a.bottom &&
-    box.y + box.h > a.top
-  if (!overlaps) return "none"
+  const edges = edgePaints(p, box)
+  if (edges === null || edges.some((e) => turned(e) || touches(e, a))) {
+    return "unsure"
+  }
+  const border = {
+    left: box.x,
+    top: box.y,
+    right: box.x + box.w,
+    bottom: box.y + box.h,
+  }
+  if (!overlaps(border, a)) return "none"
+  const bands = borderBands(p, box)
+  if (bands !== null) {
+    return bands.some((b) => overlaps(b, a)) ? "unsure" : "none"
+  }
   return paintCoversArea(p, box) ? "all" : "unsure"
 }
+
+// Overlap, not touch: a rectangle that starts where the other ends shares no
+// row or column of pixels with it.
+const overlaps = (r: Rect, a: Rect): boolean =>
+  r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top
+
+// `content: ""` as Chromium serialises it, quotes included: a box and no
+// more. The collector tests the same literal for the same reason.
+export const EMPTY_CONTENT = '""'
+
+/**
+ * Where a pseudo-element that paints nothing but its border paints: one band
+ * along each side it draws, the width of that side, across the whole box
+ * (#699). A side draws when it is wider than 0, its style is not `none` or
+ * `hidden`, and its colour is not transparent. Each band runs the full
+ * length of its side, past where a corner's diagonal splits it from the next
+ * side, so two bands meeting at a corner both hold it.
+ *
+ * A rounded corner's inner curve brings the paint in past the bands, but
+ * never further from the corner than its radius, either way: so a corner
+ * with a radius adds the square of that radius at the box's corner, where
+ * either side meeting there draws. Radii scaled down to fit only shrink it.
+ *
+ * Null when anything else of it may paint inside the box, where the bands
+ * leave it clear: a background, glyphs or an image by its `content`, or a
+ * backdrop filter — or, with a side drawn, a radius that cannot be read, or
+ * a corner shape other than round, whose curve is not worked out. Its
+ * shadows and its outline are `edgePaints`'s, tried before; one that paints
+ * only those draws no side here, and no band (#702).
+ */
+function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
+  if (p.paint.image !== undefined || !transparent(p.paint)) return null
+  if (p.content !== EMPTY_CONTENT) return null
+  if (p.backdropFilter !== "none") return null
+  const v = box.lengths
+  const widths = [
+    v.borderTopWidth,
+    v.borderRightWidth,
+    v.borderBottomWidth,
+    v.borderLeftWidth,
+  ]
+  const draws = p.borders.map(
+    (side, i) =>
+      widths[i] > 0 &&
+      side.style !== "none" &&
+      side.style !== "hidden" &&
+      !transparent(side.colour)
+  )
+  if (!draws.some(Boolean)) return []
+  const radii = p.radii.map((r) => radiusOf(r, box.w, box.h))
+  if (radii.some((r) => r === null)) return null
+  const corners = radii as Array<{ rx: number; ry: number }>
+  const rounded = corners.some((r) => r.rx !== 0 || r.ry !== 0)
+  if (rounded && !p.cornerShapes.every((c) => ROUND_CORNER.has(c))) {
+    return null
+  }
+
+  const left = box.x
+  const top = box.y
+  const right = box.x + box.w
+  const bottom = box.y + box.h
+  const along: Array<(w: number) => Rect> = [
+    (w) => ({ left, top, right, bottom: top + w }),
+    (w) => ({ left: right - w, top, right, bottom }),
+    (w) => ({ left, top: bottom - w, right, bottom }),
+    (w) => ({ left, top, right: left + w, bottom }),
+  ]
+  const bands: Array<Rect> = []
+  for (const [i, drawn] of draws.entries()) {
+    if (drawn) bands.push(along[i](widths[i]))
+  }
+  // Corners top-left first and clockwise, each with the two sides that meet
+  // there (sides are top, right, bottom, left).
+  const [tl, tr, br, bl] = corners
+  const squares: Array<[boolean, Rect]> = [
+    [
+      draws[0] || draws[3],
+      { left, top, right: left + tl.rx, bottom: top + tl.ry },
+    ],
+    [
+      draws[0] || draws[1],
+      { left: right - tr.rx, top, right, bottom: top + tr.ry },
+    ],
+    [
+      draws[1] || draws[2],
+      { left: right - br.rx, top: bottom - br.ry, right, bottom },
+    ],
+    [
+      draws[2] || draws[3],
+      { left, top: bottom - bl.ry, right: left + bl.rx, bottom },
+    ],
+  ]
+  for (const [drawn, square] of squares) {
+    if (drawn && square.right > square.left && square.bottom > square.top) {
+      bands.push(square)
+    }
+  }
+  return bands
+}
+
+/**
+ * One part of what a pseudo-element paints past its background and its
+ * border: everything inside `outer` and outside `hole`. A rounded curve on
+ * the hole brings paint in past its straight edges, never further from a
+ * corner than the curve's radius, so a square of `corners` at each corner of
+ * the hole (top-left first, clockwise) is counted as painted too. A null
+ * hole leaves all of `outer` painted.
+ */
+interface EdgePaint {
+  outer: Rect
+  hole: Rect | null
+  corners: Array<{ rx: number; ry: number }>
+}
+
+/**
+ * How far past the edge a shadow's blur paints, in blur radii. By the spec
+ * the blur is a Gaussian of half the radius that ends at one radius; measured
+ * in Chromium, a 20px blur of black still tints white 25px out (254 of 255)
+ * and is gone only at 30px. Skia draws the Gaussian to three standard
+ * deviations, which is one and a half radii.
+ */
+const BLUR_REACH = 1.5
+
+/**
+ * Where its shadows and its outline paint (#702), each as rectangles that
+ * hold the real paint:
+ *
+ * - an outer shadow: the border box moved by its offsets and grown by its
+ *   spread, if more than 0, and by its blur's reach. The box it is cut from
+ *   is not taken out.
+ * - an inset shadow: a ring inside the padding box, as deep as its spread
+ *   and its blur's reach and how far its offsets move it, corner to corner:
+ *   at a rounded corner a diagonal move uncovers a sliver the larger offset
+ *   alone would not. The hole is cut short at its corners by the box's
+ *   radii, plus the spread where that is negative and so widens the curve.
+ * - an outline: the ring from `offset` past the border box out to `offset`
+ *   plus its width; the hole's corners are the box's radii plus `offset`.
+ *
+ * A corner of no radius stays square in either, as the browser draws it.
+ *
+ * A shadow or an outline that is transparent paints nothing, nor does an
+ * inset shadow no deeper than 0 in a box with square corners. Radii are
+ * scaled down to fit the box first, as the browser does; a radius that
+ * cannot be read leaves every ring with no hole. Null when a shadow or the outline cannot be read: a length not in
+ * pixels, a value not taken apart, or the browser's own focus ring
+ * (`outline-style: auto`), drawn where its width does not say.
+ */
+function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
+  const shadows = shadowsOf(p.boxShadow)
+  if (shadows === null) return null
+  const radii = fittedRadii(box.w, box.h, p.radii)
+  const border = {
+    left: box.x,
+    top: box.y,
+    right: box.x + box.w,
+    bottom: box.y + box.h,
+  }
+  const curve = (r: number, radiusGrowth: number): number =>
+    r === 0 ? 0 : Math.max(0, r + radiusGrowth)
+  const hollow = (
+    outer: Rect,
+    hole: Rect,
+    radiusGrowth: number
+  ): EdgePaint => ({
+    outer,
+    hole:
+      radii === null || hole.right <= hole.left || hole.bottom <= hole.top
+        ? null
+        : hole,
+    corners: (radii ?? []).map((r) => ({
+      rx: curve(r.rx, radiusGrowth),
+      ry: curve(r.ry, radiusGrowth),
+    })),
+  })
+  const square = radii !== null && radii.every((r) => r.rx === 0 && r.ry === 0)
+  const out: Array<EdgePaint> = []
+  for (const s of shadows) {
+    if (s.clear) continue
+    const blur = BLUR_REACH * s.blur
+    if (!s.inset) {
+      const moved = grow(
+        {
+          left: border.left + s.x,
+          top: border.top + s.y,
+          right: border.right + s.x,
+          bottom: border.bottom + s.y,
+        },
+        Math.max(s.spread, 0) + blur
+      )
+      out.push({ outer: moved, hole: null, corners: [] })
+      continue
+    }
+    const depth = s.spread + blur + Math.hypot(s.x, s.y)
+    // No deeper than 0, the moved hole holds the padding box whole only
+    // where its corners are square: a rounded corner, an elliptical one
+    // above all, is not cleared evenly by the spread, so its square is kept.
+    // The hole lies inside the moved shape the shadow is cut from, and past
+    // that square the shape's side is straight, so nothing else is painted.
+    if (depth <= 0 && square) continue
+    const v = box.lengths
+    const padding = {
+      left: border.left + v.borderLeftWidth,
+      top: border.top + v.borderTopWidth,
+      right: border.right - v.borderRightWidth,
+      bottom: border.bottom - v.borderBottomWidth,
+    }
+    out.push(hollow(padding, grow(padding, -depth), Math.max(0, -s.spread)))
+  }
+
+  const o = p.outline
+  if (o.style === "none") return out
+  if (o.style === "auto") return null
+  const width = px(o.width)
+  const offset = px(o.offset)
+  if (width === null || offset === null) return null
+  if (width > 0 && !transparent(o.colour)) {
+    // An offset far enough in to fold the box past itself leaves the
+    // outline at least twice its width across each way, centred on the box
+    // (CSS UI 4 `outline-offset`).
+    const across = (length: number): number =>
+      Math.max(length + 2 * (offset + width), 2 * width)
+    const w = across(box.w)
+    const h = across(box.h)
+    const cx = box.x + box.w / 2
+    const cy = box.y + box.h / 2
+    const outer = {
+      left: cx - w / 2,
+      top: cy - h / 2,
+      right: cx + w / 2,
+      bottom: cy + h / 2,
+    }
+    out.push(hollow(outer, grow(outer, -width), offset))
+  }
+  return out
+}
+
+/** A rectangle grown by `by` on every side, or shrunk when it is negative. */
+const grow = (r: Rect, by: number): Rect => ({
+  left: r.left - by,
+  top: r.top - by,
+  right: r.right + by,
+  bottom: r.bottom + by,
+})
+
+/**
+ * Whether an `EdgePaint`'s outer rectangle is turned inside out, a left past
+ * its right or a top past its bottom (#878). Where it paints then is not
+ * worked out: `overlaps` would read it as painting nowhere over an area that
+ * lies between the two edges, so the reading is held instead. A hole turned
+ * the same way is no such worry: `hollow` counts it as no hole at all.
+ */
+const turned = (e: EdgePaint): boolean =>
+  e.outer.left > e.outer.right || e.outer.top > e.outer.bottom
+
+/** Whether an `EdgePaint` paints anywhere over the area. */
+function touches(e: EdgePaint, a: Rect): boolean {
+  if (!overlaps(e.outer, a)) return false
+  const h = e.hole
+  if (h === null) return true
+  // Only the part of the area inside the outer rectangle can be painted.
+  const i = {
+    left: Math.max(a.left, e.outer.left),
+    top: Math.max(a.top, e.outer.top),
+    right: Math.min(a.right, e.outer.right),
+    bottom: Math.min(a.bottom, e.outer.bottom),
+  }
+  if (i.left < h.left || i.top < h.top || i.right > h.right) return true
+  if (i.bottom > h.bottom) return true
+  const [tl, tr, br, bl] = e.corners
+  return [
+    { left: h.left, top: h.top, right: h.left + tl.rx, bottom: h.top + tl.ry },
+    {
+      left: h.right - tr.rx,
+      top: h.top,
+      right: h.right,
+      bottom: h.top + tr.ry,
+    },
+    {
+      left: h.right - br.rx,
+      top: h.bottom - br.ry,
+      right: h.right,
+      bottom: h.bottom,
+    },
+    {
+      left: h.left,
+      top: h.bottom - bl.ry,
+      right: h.left + bl.rx,
+      bottom: h.bottom,
+    },
+  ].some((square) => overlaps(square, i))
+}
+
+/** One layer of a `box-shadow`, its lengths in pixels. */
+interface Shadow {
+  inset: boolean
+  x: number
+  y: number
+  blur: number
+  spread: number
+  /** Its colour reads as transparent, so it paints nothing. */
+  clear: boolean
+}
+
+/**
+ * The layers of a computed `box-shadow`, or null when one is not taken apart
+ * whole: two to four lengths, each in pixels, a blur not below 0, at most
+ * one colour and one `inset`. Computed style writes the colour first, but
+ * the order is not relied on.
+ */
+function shadowsOf(value: string): Array<Shadow> | null {
+  if (value === "none") return []
+  const out: Array<Shadow> = []
+  for (const layer of splitOutside(value, ",")) {
+    let inset = false
+    const lengths: Array<number> = []
+    const colours: Array<string> = []
+    for (const token of splitOutside(layer, " ")) {
+      if (token === "") continue
+      if (token === "inset") {
+        if (inset) return null
+        inset = true
+        continue
+      }
+      const length = px(token)
+      if (length !== null) {
+        lengths.push(length)
+        continue
+      }
+      // A number in any other unit, or none: not a colour either.
+      if (/^[-+.\d]/.test(token)) return null
+      colours.push(token)
+    }
+    if (lengths.length < 2 || lengths.length > 4) return null
+    if (colours.length > 1) return null
+    const [x, y, blur = 0, spread = 0] = lengths
+    if (blur < 0) return null
+    const clear = colours.length === 1 && clearColour(colours[0])
+    out.push({ inset, x, y, blur, spread, clear })
+  }
+  return out
+}
+
+/** `value` split at each `separator` outside parentheses. */
+function splitOutside(value: string, separator: string): Array<string> {
+  const parts: Array<string> = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i]
+    if (ch === "(") depth++
+    else if (ch === ")") depth--
+    else if (ch === separator && depth === 0) {
+      parts.push(value.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  parts.push(value.slice(start).trim())
+  return parts
+}
+
+/**
+ * Whether a colour as computed style writes it is transparent: `transparent`,
+ * `rgba(…)` with an alpha of 0, or a colour function whose alpha after `/`
+ * is 0. Anything not read that way is counted as paint.
+ */
+function clearColour(colour: string): boolean {
+  if (colour === "transparent") return true
+  const zero = (n: string) => Number(n.replace(/%$/, "")) === 0
+  const rgba = /^rgba?\(([^)]*)\)$/.exec(colour)
+  if (rgba !== null) {
+    const parts = rgba[1].split(",")
+    if (parts.length === 4) return zero(parts[3].trim())
+  }
+  const slash = /\/\s*(-?[\d.]+%?)\s*\)$/.exec(colour)
+  return slash !== null && zero(slash[1])
+}
+
+/**
+ * The four corner radii of a box `w` by `h`, top-left first and clockwise,
+ * scaled down together where they add up past a side, by the smallest factor
+ * any side needs (CSS Backgrounds 3, "Overlapping Curves"); null when one
+ * cannot be read.
+ */
+function fittedRadii(
+  w: number,
+  h: number,
+  radii: Corners
+): Array<{ rx: number; ry: number }> | null {
+  const read = radii.map((r) => radiusOf(r, w, h))
+  if (read.some((r) => r === null)) return null
+  const [tl, tr, br, bl] = read as Array<{ rx: number; ry: number }>
+  const fit = (side: number, sum: number) => (sum > side ? side / sum : 1)
+  const f = Math.min(
+    fit(w, tl.rx + tr.rx),
+    fit(w, bl.rx + br.rx),
+    fit(h, tl.ry + bl.ry),
+    fit(h, tr.ry + br.ry)
+  )
+  return [tl, tr, br, bl].map((r) => ({ rx: r.rx * f, ry: r.ry * f }))
+}
+
+/**
+ * Whether the canvas read a colour back as nothing at all: white still over
+ * white and black still over black. The collector's own `isTransparent` is
+ * the same test.
+ */
+const transparent = (c: RawColor): boolean =>
+  c.onWhite.r === 255 &&
+  c.onWhite.g === 255 &&
+  c.onWhite.b === 255 &&
+  c.onBlack.r === 0 &&
+  c.onBlack.g === 0 &&
+  c.onBlack.b === 0
 
 // A length exactly as computed style writes a resolved one. Anything else is
 // not read at all. `parseFloat` would turn `auto` or an empty string into NaN,
@@ -516,8 +966,6 @@ interface Box {
   w: number
   h: number
   lengths: Lengths
-  /** How far in from the edge an outline drawn inside the box reaches. */
-  outlineInset: number
 }
 
 /** The pseudo-element's border box, or null when it cannot be worked out. */
@@ -544,8 +992,6 @@ function boxOf(p: RawPseudo): Box | null {
 
   const v = lengthsOf(p)
   if (v === null) return null
-  const outlineInset = outlineInsetOf(p.outline)
-  if (outlineInset === null) return null
 
   // `left` and never `right`: when `left`, `right` and `width` are all set in
   // left-to-right horizontal text — the only writing direction that gets this
@@ -569,24 +1015,7 @@ function boxOf(p: RawPseudo): Box | null {
     w,
     h,
     lengths: v,
-    outlineInset,
   }
-}
-
-/**
- * How far in from the box's edge its outline paints: 0 for none, or null
- * when it reaches past the box, onto what is beside it, and the box no
- * longer bounds the paint.
- */
-function outlineInsetOf(o: RawPseudo["outline"]): number | null {
-  if (o.style === "none") return 0
-  const width = px(o.width)
-  const offset = px(o.offset)
-  if (width === null || offset === null) return null
-  if (width === 0) return 0
-  // The ring runs from `offset` out to `offset + width` past the edge.
-  if (offset + width > 0) return null
-  return -offset
 }
 
 // One corner radius: a horizontal and a vertical length, each in pixels or
@@ -643,19 +1072,13 @@ function paintCoversArea(p: RawPseudo, box: Box): boolean {
     !(clip === "content-box" && !padded)
   if (clipsShort) return false
 
-  // An outline inside the box paints a colour of its own over that edge, so the
-  // area has to keep clear of it: grown by the ring's reach, it must still
-  // fit, which puts every point of it at least that far in.
+  // An outline, inside the box or out, is `edgePaints`'s: one that reaches
+  // the area has held it before this.
   return roundedHolds(
     { left: box.x, top: box.y, right: box.x + box.w, bottom: box.y + box.h },
     p.radii,
     p.cornerShapes,
-    {
-      left: p.area.left - box.outlineInset,
-      top: p.area.top - box.outlineInset,
-      right: p.area.right + box.outlineInset,
-      bottom: p.area.bottom + box.outlineInset,
-    }
+    p.area
   )
 }
 
@@ -674,32 +1097,22 @@ function roundedHolds(
   if (!shapes.every((c) => ROUND_CORNER.has(c))) return false
   const w = shape.right - shape.left
   const h = shape.bottom - shape.top
-  const read = radii.map((r) => radiusOf(r, w, h))
-  if (read.some((r) => r === null)) return false
-  const [tl, tr, br, bl] = read as Array<{ rx: number; ry: number }>
-  // Radii that add up past a side are scaled down together, by the smallest
-  // factor any side needs (CSS Backgrounds 3, "Overlapping Curves").
-  const fit = (side: number, sum: number) => (sum > side ? side / sum : 1)
-  const f = Math.min(
-    fit(w, tl.rx + tr.rx),
-    fit(w, bl.rx + br.rx),
-    fit(h, tl.ry + bl.ry),
-    fit(h, tr.ry + br.ry)
-  )
+  const fitted = fittedRadii(w, h, radii)
+  if (fitted === null) return false
+  const [tl, tr, br, bl] = fitted
   const { left, top, right, bottom } = shape
   // Each corner as the centre of its ellipse, its two radii, and which way
   // from that centre a point has to lie to be in the corner at all.
   const corners = [
-    { r: tl, cx: left + tl.rx * f, cy: top + tl.ry * f, sx: -1, sy: -1 },
-    { r: tr, cx: right - tr.rx * f, cy: top + tr.ry * f, sx: 1, sy: -1 },
-    { r: br, cx: right - br.rx * f, cy: bottom - br.ry * f, sx: 1, sy: 1 },
-    { r: bl, cx: left + bl.rx * f, cy: bottom - bl.ry * f, sx: -1, sy: 1 },
+    { r: tl, cx: left + tl.rx, cy: top + tl.ry, sx: -1, sy: -1 },
+    { r: tr, cx: right - tr.rx, cy: top + tr.ry, sx: 1, sy: -1 },
+    { r: br, cx: right - br.rx, cy: bottom - br.ry, sx: 1, sy: 1 },
+    { r: bl, cx: left + bl.rx, cy: bottom - bl.ry, sx: -1, sy: 1 },
   ]
   const inside = (x: number, y: number): boolean => {
     if (x < left || x > right || y < top || y > bottom) return false
     for (const c of corners) {
-      const rx = c.r.rx * f
-      const ry = c.r.ry * f
+      const { rx, ry } = c.r
       if (rx === 0 || ry === 0) continue
       const ox = (x - c.cx) * c.sx
       const oy = (y - c.cy) * c.sy

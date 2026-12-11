@@ -3,7 +3,7 @@ name: 라인
 design_system_name: LINE Design System for Global Family Service (LDSG)
 slug: line-design-system
 category: messenger
-last_updated: "2026-11-16"
+last_updated: "2026-12-01"
 created_at: 2026-05-25
 lang: ko
 logo: https://getdesign.kr/logos/line-design-system.png
@@ -103,6 +103,9 @@ elevation:
   ldsg-shadow-on-gray-100: 0px 0px 1px oklch(0 0 0 / 0.05), 0px 1px 1px oklch(0 0 0 / 0.05)
   ldsg-shadow-on-gray-200: 0px 1px 4px oklch(0 0 0 / 0.06)
   ldsg-shadow-on-gray-300: 0px 1px 15px oklch(0 0 0 / 0.04)
+fonts:
+  font-sans: "\"LINE Seed KR\", \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"   # LDSG 가 발행한 목록이 아니라 이 문서가 한국어 화면용으로 구성한 값. LINE Seed KR 은 LINE 의 서체이고 LDSG 지정 글꼴이 아님. 아래 주소는 제3자 미러
+font-sans-src: https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css
 ---
 
 라인은 일본과 태국, 대만, 인도네시아에 사용자가 몰린 메신저이고 [src:4], LINE Green과 검정, 회색으로 조용한 화면을 짠다 [src:1][src:2].
@@ -140,7 +143,9 @@ LDSG의 공식 컬러 체계는 **Rainbow Color**로 부른다 — 모든 컴포
 
 ## Typography
 
-LDSG는 자체 폰트가 아닌 **Typography 토큰 + 언어별 Language Pack**으로 타이포를 운영한다 — 동일 토큰을 쓰면 언어를 바꿔도 시각 인상이 유지된다 [src:3]. 폰트는 언어별 **system-native**이며 커스텀 웹폰트가 없다 [src:8][src:2]. Language Pack은 **EN / JP / TC / TH 4개 언어**를 지원하고 English가 기본/베이스이며, 언어 팩 파일이 베이스 라이브러리 위에 연결된다 [src:3]. **한국어(KR)는 LDSG Language Pack이 아니다** — 아래 KR 폴백 항목은 다운스트림 권장일 뿐 LDSG의 일부가 아니다 [src:3][src:5].
+> **글꼴 주소 추가(2026-12-01).** LDSG 는 언어별 system-native 글꼴을 쓰고 [src:8][src:2] 한국어 Language Pack 이 없다 [src:3][src:5]. `fonts:` 맵의 `font-sans` 는 LDSG 가 발행한 목록이 아니라 이 문서가 한국어 화면용으로 구성한 것으로, LINE 의 서체 LINE Seed KR 을 먼저, Pretendard Variable 을 그다음에 두고 그 뒤에 기기 글꼴을 둔다. LINE 의 서체 페이지는 LINE Seed KR 을 내려받게 하고, LINE Seed 의 모든 글꼴이 SIL Open Font License 1.1 로 공개된다고 밝힌다 [src:34]. `font-sans-src` 는 LINE 이 아니라 제3자(fonts-archive)가 올린 미러를 커밋으로 고정해 가리킨다. 그 CSS 가 선언하는 굵기는 100, 400, 700 이라 500 은 400 으로, 600 과 800 은 700 으로 그려진다 [src:35].
+
+LDSG는 자체 폰트가 아닌 **Typography 토큰 + 언어별 Language Pack**으로 타이포를 운영한다 — 동일 토큰을 쓰면 언어를 바꿔도 시각 인상이 유지된다 [src:3]. LDSG 의 폰트는 언어별 **system-native**이며, LDSG 에 딸린 커스텀 웹폰트는 없다 [src:8][src:2]. Language Pack은 **EN / JP / TC / TH 4개 언어**를 지원하고 English가 기본/베이스이며, 언어 팩 파일이 베이스 라이브러리 위에 연결된다 [src:3]. **한국어(KR)는 LDSG Language Pack이 아니다** — 아래 KR 폴백 항목은 다운스트림 권장일 뿐 LDSG의 일부가 아니다 [src:3][src:5].
 
 ### 언어별 system-native 폰트 스택 (재구성값 — 공식은 system-native 원칙만 명시)
 
@@ -182,7 +187,7 @@ Title 스케일 = 38/28/22/18/16/14, Text 스케일 = 18/16/14/12이다 [src:3].
 
 ### 한국어(KR) 폴백 (LDSG가 아님, 다운스트림 권장만)
 
-KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**.
+KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**. 이 문서의 `fonts:` 맵과 프리뷰는 LINE Seed KR, Pretendard Variable 순으로 두고, 그 뒤에 기기 글꼴 등을 대체 글꼴로 둔다.
 
 ## Spacing
 
@@ -573,7 +578,7 @@ LDSG 공식 문서가 공개하지 않거나 이미지로만 제공해 다운스
 - **공식 미발표 vs 재구성**: 본 문서의 타입 px·**weight 매핑**·spacing 스케일·breakpoint 값은 LINE이 **공식 발표한 값이 아니다**. 타입 px는 공식 페이지가 이미지로만 공개한 것을 측정·재구성했고(이미지 출처 인용 가능), **weight 매핑·spacing 사다리·breakpoint 값은 공식 페이지에 수치 자체가 없어 인용 가능한 공개 소스가 없다**(컴포넌트 spec 실측·관행으로 재구성). 이 값들은 LDSG Figma 라이브러리에서 끌어와 검증해야 한다 [src:1][src:3].
 - **타입 px의 RECONSTRUCTED 성격**: 타입 사이즈는 공식 페이지가 이미지로만 노출해 px가 추출 불가다 — Typography 섹션의 px는 재구성 근사값이며 캐노니컬이 아니다 [src:3].
 - **다크 모드**: LDSG 공식 페이지에 다크 모드 카운터파트 토큰이 없다 — 다운스트림이 직접 설계해야 한다 [src:1].
-- **한국어(KR) Language Pack 부재**: LDSG Language Pack은 EN/JP/TC/TH로 한정이며 KR은 1급이 아니다 — 한국어 적용 시 LINE Seed KR / Pretendard Variable 폴백 매핑을 다운스트림이 정의해야 한다 [src:3][src:5].
+- **한국어(KR) Language Pack 부재**: LDSG Language Pack은 EN/JP/TC/TH로 한정이며 KR은 1급이 아니다 [src:3][src:5]. `fonts:` 맵의 `font-sans`(LINE Seed KR, Pretendard Variable 순)는 LDSG 가 발행한 매핑이 아니라 이 문서가 구성한 다운스트림 값이다.
 - **LAICON 미공개**: 모든 컴포넌트 슬롯이 LAICON을 지정하나 공개 다운로드가 불가하다 — 본 프리뷰는 Lucide로 대체했고, 프로덕션은 LAICON 익스포트로 교체해야 한다 [src:6].
 - **LDSM(LINE Messenger 본체) 미포함**: 본 항목은 LDSG(글로벌 패밀리)에 한정한다. LDSM은 "LINE Semantic Colors" 명명 + 다크모드 자동 매핑 + case-studies/UX guidelines를 포함하는 독립 시스템이며, 향후 별도 카탈로그 항목으로 추가될 수 있다 [src:17].
 
@@ -612,3 +617,5 @@ LDSG 공식 문서가 공개하지 않거나 이미지로만 제공해 다운스
 31. https://designsystem.line.me/LDSG/components/indicators/badge-en/
 32. https://designsystem.line.me/LDSG/components/inputs/checkbox-en
 33. https://designsystem.line.me/page-data/LDSG/foundation/color-en/page-data.json — [src:1]과 같은 페이지의 Gatsby 데이터 파일. docs URL을 그냥 GET 하면 텍스트가 10자뿐이라 색표를 읽을 수 없지만, 이 경로는 18개 팔레트 그룹 194색을 `code`/`name`/`usage` 평문으로 반환해 값 검증이 가능하다.
+34. https://seed.line.me/index_kr.html — LINE Seed 공식 사이트의 한국어 쪽. 서체 소개, 내려받기, 라이선스 안내(SIL Open Font License 1.1)가 있다.
+35. https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css — 제3자 저장소 fonts-archive/LINESeedKR 의 웹폰트 CSS(커밋 고정). `LINE Seed KR` 이름으로 굵기 100, 400, 700 을 선언한다.

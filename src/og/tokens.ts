@@ -16,7 +16,7 @@ export const COLORS = {
   hairline: "#c8c8c8", // oklch(0.12 0 0 / 0.30) over white
 } as const
 
-export const FONT_FAMILY = "Pretendard"
+export const FONT_FAMILY = "SUIT"
 
 export const TYPE = {
   metaCaps: {
@@ -49,9 +49,9 @@ export const TYPE = {
   },
 } as const
 
-// Korean glyphs render ~1.6x wider than Latin at the same Pretendard Black
-// point size, so a flat character count over-estimates how much of the
-// 1040px content column a title will actually eat. Weighting CJK code
+// Korean glyphs render ~1.6x wider than lowercase Latin at the same SUIT Heavy
+// point size, so a flat character count under-estimates how much of the
+// 1040px content column a Korean title will actually eat. Weighting CJK code
 // points before the threshold check keeps short Korean names at the
 // larger 140px size while stepping down before titles like
 // "야놀자모텔체크인" (8 glyphs ≈ 13 Latin-equiv) overflow.

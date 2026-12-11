@@ -56,6 +56,13 @@ const frameTheme = (container: HTMLElement): string | null => {
 }
 
 describe("PreviewFrame", () => {
+  it("loads the preview lazily, when it nears the screen", () => {
+    const { container } = render(<PreviewFrame slug="toss" theme="light" />)
+    expect(container.querySelector("iframe")!.getAttribute("loading")).toBe(
+      "lazy"
+    )
+  })
+
   it("writes the theme onto the loaded document", () => {
     const { container } = render(<PreviewFrame slug="toss" theme="dark" />)
     expect(frameTheme(container)).toBe("dark")

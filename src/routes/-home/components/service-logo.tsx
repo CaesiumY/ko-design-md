@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { logoCopies } from "virtual:logo-copies"
+import { pickLogoSrc } from "@/lib/logo-copy-src"
 import { localLogoPath } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
 
@@ -7,6 +9,8 @@ interface Props {
   logo?: string
   size?: number
   className?: string
+  /** Skip lazy loading for a logo that sits on the first screen. */
+  eager?: boolean
 }
 
 function pickInitial(name: string): string {
@@ -40,8 +44,17 @@ function FallbackBadge({
   )
 }
 
-export function ServiceLogo({ name, logo, size = 24, className }: Props) {
+export function ServiceLogo({
+  name,
+  logo,
+  size = 24,
+  className,
+  eager = false,
+}: Props) {
   const [failed, setFailed] = useState(false)
+  // The small copy is a derived file; if it fails, the original gets one try
+  // before the badge shows.
+  const [copyFailed, setCopyFailed] = useState(false)
 
   // A new logo address (HMR, navigation to another service) clears a stale
   // failure during render, so the first commit already tries the new image —
@@ -52,16 +65,27 @@ export function ServiceLogo({ name, logo, size = 24, className }: Props) {
   if (logo !== seenLogo) {
     setSeenLogo(logo)
     setFailed(false)
+    setCopyFailed(false)
   }
 
   if (logo && !failed) {
-    const src = localLogoPath(logo)
+    const original = localLogoPath(logo)
+    const picked = pickLogoSrc(original, size, logoCopies)
+    const src = copyFailed ? original : picked
     return (
       <img
         src={src}
         alt=""
         aria-hidden
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        width={size}
+        height={size}
         onError={() => {
+          if (!copyFailed && picked !== original) {
+            setCopyFailed(true)
+            return
+          }
           if (typeof console !== "undefined") {
             console.warn(`[ServiceLogo] failed to load "${logo}", falling back`)
           }

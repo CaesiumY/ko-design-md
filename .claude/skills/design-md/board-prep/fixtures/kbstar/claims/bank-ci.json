@@ -1,0 +1,34 @@
+{
+  "angle": "bank-ci",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "bank-ci-14",
+      "statement": "Main Color 첫 칸 KB Yellow Positive: Pantone 130 C, C0 M35 Y100 K0, R255 G188 B0. Sheet 칸: 3M VT 10891.",
+      "value": "Pantone 130 C / C0 M35 Y100 K0 / R255 G188 B0 / 3M VT 10891",
+      "kind": "스토어 판독",
+      "layer": "group-ci",
+      "source_url": "https://oimg1.kbstar.com/img/about/2020/img_ci_about_03.gif",
+      "evidence": "raw/bank-ci/view/img_ci_about_03.png",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "bank-ci-21",
+      "statement": "변환 사본에서 칸 색을 한 점씩 센 값: Yellow Positive #F8A70C, Yellow Negative #FAB809, Gray #6E6053, Dark Gray #4A483F, Gold #816843, Silver #838687. 인쇄 RGB(#FFBC00, #FFCC00, #60584C, #545045)와 다르고 그룹 CI 쪽 표본(Gold #8D744B, Silver #84888B)과도 다르다. 그림이 인쇄 RGB 를 그대로 칠하지 않았다는 관측이고 표본 한 점이라 정본이 아니다.",
+      "value": "#F8A70C #FAB809 #6E6053 #4A483F #816843 #838687",
+      "kind": "관측",
+      "layer": "group-ci",
+      "source_url": "https://oimg1.kbstar.com/img/about/2020/img_ci_about_03.gif",
+      "evidence": "raw/bank-ci/view/img_ci_about_03.png 표본 PIL",
+      "quote": "",
+      "absence": false,
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "고유서체 이름과 파일은 은행 CI 쪽에도 없다."
+  ],
+  "stop_signals": []
+}

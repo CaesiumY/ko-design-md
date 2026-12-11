@@ -1,6 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import {
+  externalFontListProblems,
+  externalFontUrls,
+} from "./preview-external-fonts"
 
 const ROOT = process.cwd()
 
@@ -183,5 +187,581 @@ describe("license and notice consistency", () => {
       stale,
       "NOTICE's asset inventory must not list files that no longer exist"
     ).toEqual([])
+  })
+
+  it("keeps the NOTICE external font list in sync with public/preview", () => {
+    const previewRoot = join(ROOT, "public/preview")
+    const loaded = new Map<string, Array<string>>()
+    for (const entry of readdirSync(previewRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+      const directory = join(previewRoot, entry.name)
+      const files = readdirSync(directory, {
+        recursive: true,
+        encoding: "utf8",
+      })
+      const addresses = files.flatMap((file) => {
+        const kind = /\.(html|css)$/.exec(file)?.[1]
+        if (kind !== "html" && kind !== "css") return []
+        try {
+          return externalFontUrls(
+            readFileSync(join(directory, file), "utf8"),
+            kind
+          )
+        } catch (cause) {
+          // The reader sees text alone; name the file it could not read.
+          throw new Error(
+            `public/preview/${entry.name}/${file}: ${String(cause)}`,
+            { cause }
+          )
+        }
+      })
+      loaded.set(entry.name, [...new Set(addresses)].sort())
+    }
+    // The shared sheet loads the base face for every preview.
+    expect(
+      loaded.get("_runtime")?.length,
+      "no font address was read under public/preview/_runtime/, whose tokens.css loads the base face, so the walk or externalFontUrls is broken and the list cannot be trusted. If the shared sheet stopped loading an outside font on purpose, delete this expectation with its NOTICE row."
+    ).toBeGreaterThan(0)
+
+    expect(externalFontListProblems(readRepoFile("NOTICE"), loaded)).toEqual([])
+  })
+})
+
+// A preview that loads a font from someone else's server names that server in
+// NOTICE. The cases below fix which spellings count as loading one.
+describe("external fonts a preview loads", () => {
+  it("reads stylesheet links, preloads and prefetches in any attribute order", () => {
+    const html = `<head>
+      <link href="https://a.example/one.css" rel="stylesheet">
+      <LINK REL="Alternate StyleSheet" href="//b.example/two.css">
+      <link crossorigin href="https://c.example/f.woff2" as="Font" rel="preload">
+      <link rel="preload" as="style" href="https://c.example/late.css">
+      <link rel="stylesheet" href="https://d.example/css?family=A&amp;display=swap">
+      <link rel="preconnect" href="https://fonts.example">
+      <link rel="preload" as="fetch" href="https://e.example/f.woff2">
+      <link href="https://f.example/next.woff2" rel="prefetch" type="text/plain">
+      <link rel="modulepreload" href="https://g.example/module.woff2">
+      <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+      <!-- <link rel="stylesheet" href="https://commented.example/x.css"> -->
+    </head><body><a href="https://anchor.example">a</a></body>`
+
+    expect(externalFontUrls(html, "html")).toEqual([
+      "https://a.example/one.css",
+      "//b.example/two.css",
+      "https://c.example/f.woff2",
+      "https://c.example/late.css",
+      "https://d.example/css?family=A&display=swap",
+      "https://e.example/f.woff2",
+      "https://f.example/next.woff2",
+      "https://g.example/module.woff2",
+    ])
+  })
+
+  it("reads every spelling of @import, including an address that holds ';'", () => {
+    const css = `
+      @import url("https://a.example/css2?family=A:wght@400;700&display=swap");
+      @import url('https://b.example/b.css') screen;
+      @IMPORT url( //c.example/c.css );
+      @import"https://d.example/d.css";
+      @import url("/preview/x/local.css");
+      /* @import url("https://commented.example/x.css"); */
+      .a::before { content: "/*"; }
+      @import url("https://e.example/after-a-string.css");
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual([
+      "https://a.example/css2?family=A:wght@400;700&display=swap",
+      "https://b.example/b.css",
+      "//c.example/c.css",
+      "https://d.example/d.css",
+      "https://e.example/after-a-string.css",
+    ])
+  })
+
+  it("reads every url() of a font declaration, and no other url()", () => {
+    const css = `
+      @font-face {
+        font-family: "A";
+        src: local("A"),
+             url(https://a.example/a.woff2) format("woff2"),
+             url(
+               "https://a.example/a.woff"
+             ) format("woff");
+      }
+      @media (min-width: 1px) {
+        @font-face { font-family: "}"; src: url('https://b.example/b.woff2'); }
+      }
+      /* @font-face { src: url("https://commented.example/x.woff2"); } */
+      .hero { background-image: url("https://images.example/hero.png"); }
+      @font-face { font-family: "C"; src: url("/fonts/local.woff2"); }
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual([
+      "https://a.example/a.woff2",
+      "https://a.example/a.woff",
+      "https://b.example/b.woff2",
+    ])
+  })
+
+  it("reads the style sheets of a preview, wherever the page keeps them", () => {
+    const html = `<head>
+      <style>@import url("https://a.example/a.css?x=1&amp;y=2");</style>
+    </head><body>
+      <template><style>@font-face { src: url("https://b.example/b.woff2") }</style>
+        <link rel="stylesheet" href="https://c.example/c.css"></template>
+      <svg><style><!-- @import url("https://commented.example/x.css"); --></style></svg>
+      <!-- <style>@import url("https://commented.example/y.css");</style> -->
+      <p>@import url("https://prose.example/z.css");</p>
+      <link rel="preload" as="font" href="https://b.example/b.woff2">
+    </body>`
+
+    // A <style> holds raw text, so "&amp;" there is part of the address; a font
+    // named twice counts once.
+    expect(externalFontUrls(html, "html")).toEqual([
+      "https://a.example/a.css?x=1&amp;y=2",
+      "https://b.example/b.woff2",
+      "https://c.example/c.css",
+    ])
+  })
+
+  it("reads past an escaped quote inside a font declaration", () => {
+    const css = String.raw`
+      @font-face { font-family: "a\"b"; src: url(https://a.example/a.woff2) }
+      .b\"c { color: red }
+      @import "https://b.example/b.css";
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual([
+      "https://a.example/a.woff2",
+      "https://b.example/b.css",
+    ])
+  })
+
+  it("reads an address that holds an escaped character", () => {
+    const css = String.raw`
+      @font-face { src: url("https://a.example/a\"b.woff2"), url(https://b.example/b\)c.woff2); }
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual([
+      String.raw`https://a.example/a\"b.woff2`,
+      String.raw`https://b.example/b\)c.woff2`,
+    ])
+  })
+
+  // A browser closes an open string or url( at the end of a sheet and loads it.
+  // `styleBlocks` puts a line after a conditional sheet, which hides that end,
+  // so an open one is read wherever it stops.
+  it.each([
+    [`<style>@import "https://a.example/a.css</style>`, "html"],
+    [`<style media="print">@import "https://a.example/a.css</style>`, "html"],
+    [
+      `<template><style>@import url('https://a.example/a.css</style></template>`,
+      "html",
+    ],
+    [`<style>@font-face{src:url(https://a.example/a.css</style>`, "html"],
+    [
+      `<style media="print">@font-face{src:url("https://a.example/a.css"</style>`,
+      "html",
+    ],
+    [`@import url(https://a.example/a.css`, "css"],
+    ['@import "https://a.example/a.css\\', "css"],
+  ] as const)("reads an address left open at the end: %s", (source, kind) => {
+    expect(externalFontUrls(source, kind)).toEqual(["https://a.example/a.css"])
+  })
+
+  it("counts a string cut off by a line break too, although a browser drops it", () => {
+    const css = `
+      @import "https://a.example/a.css
+      .a::before { content: "x"; }
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual(["https://a.example/a.css"])
+  })
+
+  it("loads nothing that a CSS string only spells", () => {
+    const css = `
+      .a::before { content: "@import 'https://a.example/a.css';"; }
+      .b::before { content: "@font-face { src: url(https://b.example/b.woff2) }"; }
+      @font-face { font-family: "url(https://c.example/c.woff2)"; src: local("C"); }
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual([])
+  })
+
+  // A known gap, not a claim that nothing is fetched: as measured in Chromium,
+  // the @import of such an element is requested.
+  it("does not count the @import of a style element that is not applied, although it is requested", () => {
+    const html = `
+      <style type="text/plain">@import "https://a.example/a.css";</style>
+      <math><style>@import "https://b.example/b.css";</style></math>
+      <style type="text/css; charset=utf-8">@import "https://c.example/c.css";</style>
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([])
+  })
+
+  it("counts an address a browser sends away however it is spelled", () => {
+    const html = String.raw`
+      <link rel="stylesheet" href="\\a.example/x.css">
+      <link rel="stylesheet" href="https:\\b.example/x.css">
+      <link rel="stylesheet" href="/\c.example/x.css">
+      <style>@import url("https\3a //d.example/x.css");</style>
+      <link rel="stylesheet" href="http:e.example/x.css">
+      <link rel="preload" href="https:own-file.css">
+      <style>@font-face { src: url(data:font/woff2;base64,AAAA) }</style>
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([
+      String.raw`https\3a //d.example/x.css`,
+      String.raw`\\a.example/x.css`,
+      String.raw`https:\\b.example/x.css`,
+      String.raw`/\c.example/x.css`,
+      "http:e.example/x.css",
+    ])
+  })
+
+  // As measured in Chromium: a stylesheet link inside <svg> or <math> is not
+  // applied but is still requested; one typed as something else is not.
+  it("counts the links a browser requests", () => {
+    const html = `
+      <svg><link rel="stylesheet" href="https://a.example/a.css"/></svg>
+      <math><link rel="preload" as="font" href="https://b.example/b.woff2"/></math>
+      <link rel="stylesheet" type="text/plain" href="https://c.example/c.css">
+      <link rel="stylesheet" type="Text/CSS" href="https://d.example/d.css">
+      <link rel="stylesheet" type="text/css; charset=utf-8" href="https://e.example/e.css">
+      <link rel="preload" as="font" type="font/woff2" href="https://f.example/f.woff2">
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([
+      "https://a.example/a.css",
+      "https://b.example/b.woff2",
+      "https://d.example/d.css",
+      "https://e.example/e.css",
+      "https://f.example/f.woff2",
+    ])
+  })
+
+  it("stops at a <select> that hides markup from the parser", () => {
+    const html = `<select><link rel="stylesheet" href="https://a.example/a.css"></select>`
+
+    expect(() => externalFontUrls(html, "html")).toThrow(
+      /<select> holds <link>/
+    )
+  })
+
+  // Chromium requests every one of these, so reading past one would let a load
+  // through with no NOTICE row.
+  it.each([
+    String.raw`@\69mport url("https://a.example/a.css");`,
+    String.raw`@\69 mport "https://a.example/a.css";`,
+    String.raw`@im\70ort "https://a.example/a.css";`,
+    String.raw`@import \75rl("https://a.example/a.css");`,
+    String.raw`@import u\72l(https://a.example/a.css);`,
+    String.raw`@font\-face { src: url(https://a.example/a.woff2) }`,
+    String.raw`@font-face { src: \75rl(https://a.example/a.woff2) }`,
+    String.raw`@font-face { src: u\72l(https://a.example/a.woff2) }`,
+  ])("stops at an escape that can hide a load: %s", (css) => {
+    const asked = /Write it without the escape/
+
+    expect(() => externalFontUrls(css, "css")).toThrow(asked)
+    expect(() => externalFontUrls(`<style>${css}</style>`, "html")).toThrow(
+      asked
+    )
+  })
+
+  it("reads past an escape that cannot hide a load", () => {
+    const css = String.raw`
+      .w-1\/2, .\32 xl, .at\@b::before { content: "\201C @\69mport"; }
+      @import url("https://a.example/a.css");
+    `
+
+    expect(externalFontUrls(css, "css")).toEqual(["https://a.example/a.css"])
+  })
+
+  it.each([
+    `<base href="https://a.example/"><link rel="stylesheet" href="fonts.css">`,
+    `<svg><base href="https://a.example/"/></svg>`,
+  ])("stops at a <base> that moves where addresses point: %s", (html) => {
+    expect(() => externalFontUrls(html, "html")).toThrow(/Remove the <base>/)
+  })
+
+  // The page is parsed as a browser with scripts on reads it, where the inside
+  // of an HTML <noscript> is text. With scripts off it is markup, which may end
+  // somewhere else, so the text cannot tell what loads.
+  it.each([
+    `<head><noscript><link rel="stylesheet" href="https://a.example/a.css"></noscript></head>`,
+    `<body><noscript><style>@import url("https://a.example/a.css");</style></noscript>`,
+    `<template><noscript><LINK REL="preload" HREF="https://a.example/a.woff2"></noscript></template>`,
+    `<noscript><base href="https://a.example/"></noscript>`,
+    // The first "</noscript>" is inside a quoted value, or a <textarea>, only
+    // for the browser with scripts off, which then reaches the <link>.
+    `<body><noscript><p title="</noscript><!--"></p><link rel="stylesheet" href="https://a.example/a.css"></noscript><!---->`,
+    `<body><noscript><textarea></noscript><!--</textarea><link rel="stylesheet" href="https://a.example/a.css">-->`,
+    `<noscript></noscript>`,
+    `<select><noscript></noscript></select>`,
+    `<svg><noscript/></svg>`,
+  ])("stops at a <noscript>, whatever it holds: %s", (html) => {
+    // Inside a <select> the check shared with the contrast gate speaks first.
+    expect(() => externalFontUrls(html, "html")).toThrow(
+      /(Remove|Move) the <noscript>/
+    )
+  })
+
+  // A style sheet may load further, so one that stays on this site has to be a
+  // file the walk over the previews reads. Chromium applies a data: sheet and
+  // requests what it imports.
+  it.each([
+    [`<link rel="stylesheet" href="/fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="../../fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="extra.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/root.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/../../fonts/brand.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/%2e%2e%2fbrand.css">`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/sheet.php">`, "html"],
+    [`<style>@import "/fonts/brand.css";</style>`, "html"],
+    [`@import url(../fonts/brand.css);`, "css"],
+    [
+      `<link rel="stylesheet" href="data:text/css,@import url(https://a.example/a.css);">`,
+      "html",
+    ],
+    [`@import "data:text/css,p{}";`, "css"],
+    [`<style>@import "/fonts/brand.css</style>`, "html"],
+    [`<link rel="stylesheet" href="/preview/x/a b.css">`, "html"],
+  ] as const)(
+    "stops at a sheet on this site that the walk does not read: %s",
+    (source, kind) => {
+      expect(() => externalFontUrls(source, kind)).toThrow(
+        /under public\/preview\//
+      )
+    }
+  )
+
+  it("reads past what stays on this site and loads nothing further unread", () => {
+    const html = `
+      <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+      <link rel="stylesheet" href="/preview/x/deeper/extra.css?v=2">
+      <link rel="preload" as="style" href="/fonts/brand.css">
+      <link rel="preload" as="font" href="data:font/woff2;base64,AAAA">
+      <link rel="stylesheet" href="">
+      <style>
+        @import "/preview/x/more.css";
+        @font-face { font-family: a; src: url(/fonts/a.woff2), url(b.woff2) }
+        @font-face { font-family: c; src: url(data:font/woff2;base64,AAAA) }
+      </style>
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual([])
+  })
+
+  // parse5 names `xlink:href` "href" too, in the XLink namespace. Chromium
+  // goes by the plain attribute and requests it.
+  it.each([
+    `<svg><link rel="stylesheet" xlink:href="/local.css" href="https://a.example/a.css"/></svg>`,
+    `<math><link rel="preload" as="style" xlink:href="/local.css" href="https://a.example/a.css"/></math>`,
+    `<svg><link rel="stylesheet" xlink:type="simple" href="https://a.example/a.css"/></svg>`,
+  ])("reads past an XLink attribute of the same name: %s", (html) => {
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
+  })
+
+  // A <frameset> may throw the body away, with a <link> the browser has already
+  // requested, or a <noscript> that loads once scripts are off.
+  it.each([
+    `<!doctype html><p></p><link rel="stylesheet" href="https://a.example/a.css"><frameset></frameset>`,
+    `<!doctype html><p></p><noscript><br><link rel="stylesheet" href="https://a.example/a.css"></noscript><frameset></frameset>`,
+  ])("stops at a <frameset>, which drops what came before: %s", (html) => {
+    expect(() => externalFontUrls(html, "html")).toThrow(
+      /Remove the <frameset>/
+    )
+  })
+
+  it("reads a page that only spells <noscript> as text", () => {
+    const html = `
+      <!-- <noscript> -->
+      <p title="<noscript>">&lt;noscript></p>
+      <script>const tag = "<noscript>"</script>
+      <link rel="stylesheet" href="https://a.example/a.css">
+    `
+
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
+  })
+
+  it("reads a page whose <base> names no address", () => {
+    const html = `<base target="_blank"><link rel="stylesheet" href="https://a.example/a.css">`
+
+    expect(externalFontUrls(html, "html")).toEqual(["https://a.example/a.css"])
+  })
+})
+
+describe("the NOTICE list of external preview fonts", () => {
+  const notice = (rows: string) =>
+    [
+      "External preview fonts — loaded by address",
+      "",
+      "Each row is a preview directory and one address it loads.",
+      "",
+      rows,
+      "",
+      "Preview asset inventory — brand imagery embedded in mockups",
+      "  after  https://outside.example/not-a-font-row.css",
+    ].join("\n")
+  const loaded = new Map([
+    ["_runtime", ["https://a.example/base.css"]],
+    ["one", ["https://b.example/one.woff2"]],
+    ["two", []],
+  ])
+  const complete = [
+    "  _runtime  https://a.example/base.css",
+    "  one       https://b.example/one.woff2",
+  ]
+
+  it("accepts a list that names exactly what each preview loads", () => {
+    expect(
+      externalFontListProblems(notice(complete.join("\n")), loaded)
+    ).toEqual([])
+  })
+
+  it("reports a deleted row with the line to put back", () => {
+    const problems = externalFontListProblems(notice(complete[0]), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/one/")
+    expect(problems[0]).toContain("Add this line")
+    expect(problems[0]).toContain("\n  one  https://b.example/one.woff2")
+    // A link that fetches ahead counts whatever it fetches, so the message has a
+    // second way out: a rights notice about typefaces is no place for an image.
+    expect(problems[0]).toContain("take that link out of the preview")
+  })
+
+  it("reports a row written twice, which the comparison would fold into one", () => {
+    const rows = [...complete, "  one   https://b.example/one.woff2"]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("Delete one of them")
+    expect(problems[0]).toContain("\n  one  https://b.example/one.woff2")
+  })
+
+  it("reports an address a preview newly loads", () => {
+    const grown = new Map([...loaded, ["two", ["https://c.example/new.css"]]])
+    const problems = externalFontListProblems(
+      notice(complete.join("\n")),
+      grown
+    )
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("\n  two  https://c.example/new.css")
+  })
+
+  it("reports a row whose preview no longer loads the address", () => {
+    const rows = [
+      ...complete,
+      "  one       https://b.example/dropped.woff2",
+      "  removed   https://d.example/gone.css",
+    ]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(2)
+    expect(problems.join("\n")).toContain("Delete this line")
+    expect(problems.join("\n")).toContain(
+      "\n  one  https://b.example/dropped.woff2"
+    )
+    expect(problems.join("\n")).toContain(
+      "\n  removed  https://d.example/gone.css"
+    )
+  })
+
+  it("does not let one preview's row cover another preview", () => {
+    const rows = [complete[0], "  two       https://b.example/one.woff2"]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(2)
+    expect(problems.join("\n")).toContain("public/preview/one/")
+    expect(problems.join("\n")).toContain("public/preview/two/")
+  })
+
+  it("reports an address written outside the row shape", () => {
+    const rows = [
+      ...complete,
+      "      one https://e.example/indented.css",
+      "  one  https://e.example/a.css  (note)",
+    ]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(2)
+    expect(problems[0]).toContain("e.example/indented.css")
+    expect(problems[1]).toContain("(note)")
+  })
+
+  it("reports an indented line that names no readable address", () => {
+    const rows = [...complete, "  one  b.example/no-scheme.woff2"]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("b.example/no-scheme.woff2")
+  })
+
+  it('says that "//" makes a line of prose read as a row', () => {
+    const rows = [...complete, "See https://x.example for terms."]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain('holds "//"')
+  })
+
+  it("ends the list at the next heading, not at a mention of it", () => {
+    const rows = [
+      "See Preview asset inventory below.",
+      ...complete,
+      "  one       https://b.example/dropped.woff2",
+    ]
+    const problems = externalFontListProblems(notice(rows.join("\n")), loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("Delete this line")
+  })
+
+  it("asks for %20 where an address is written with a space", () => {
+    const spaced = new Map([
+      ...loaded,
+      ["two", ["https://c.example/css?family=Noto Sans KR"]],
+    ])
+    const problems = externalFontListProblems(
+      notice(complete.join("\n")),
+      spaced
+    )
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/two/")
+    expect(problems[0]).toContain("%20")
+    expect(problems[0]).not.toContain("Add this line")
+  })
+
+  it.each([
+    String.raw`\\c.example/x.css`,
+    String.raw`https\3a //c.example/x.css`,
+    "http:c.example/x.css",
+    "htt\tps://c.example/x.css",
+  ])("asks for a plain address in place of %j", (address) => {
+    const odd = new Map([...loaded, ["two", [address]]])
+    const problems = externalFontListProblems(notice(complete.join("\n")), odd)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/two/")
+    expect(problems[0]).toContain("https://host/path")
+    expect(problems[0]).toContain(address)
+    expect(problems[0]).not.toContain("Add this line")
+  })
+
+  it("reads rows from a CRLF checkout", () => {
+    const text = notice(complete.join("\n")).replace(/\n/g, "\r\n")
+
+    expect(externalFontListProblems(text, loaded)).toEqual([])
+  })
+
+  it("says so when NOTICE has no such list", () => {
+    const problems = externalFontListProblems("NOTICE — Brand assets\n", loaded)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("External preview fonts")
   })
 })

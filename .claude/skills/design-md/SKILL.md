@@ -12,8 +12,10 @@ This skill builds a complete catalog entry through a 5-subagent pipeline with on
 ## Pipeline shape
 
 ```
-[INTAKE] → research-collector → design-md-author ⇄ design-md-reviewer (loop ≤3)
-                                                          ↓ score≥8 or N=3
+[INTAKE] → research-collector → [OKLCH_TABLE]
+                                      ↓
+                                design-md-author ⇄ design-md-reviewer (loop ≤3)
+                                                          ↓ pass or N=3
                                                     [USER CHECKPOINT]
                                                           ↓ approve
                                                 [WRITE_MD] → [TOKENS]
@@ -30,7 +32,7 @@ This skill builds a complete catalog entry through a 5-subagent pipeline with on
                                                          END
 ```
 
-**Loop termination**: design loop is blocking — score must reach 8/10 within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the score is still under 8 or the preview is still under the CI contrast job's text-element floor (9c).
+**Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor.
 
 **Key reference files** (read these before dispatching subagents that need them):
 - `.claude/skills/design-md/references/stitch-format.md`
@@ -58,6 +60,8 @@ Use a single `AskUserQuestion` form with these 3 questions (multi-select where i
 
 Do not ask for a language. An entry is one Korean design.md — `lang` is always `ko` (`docs/adr/0001-korean-design-md-only.md`), and every dispatch below passes it as a literal.
 
+Say in one line, with the form, that every onboarding runs board prep's deep research (Stage 4b2) — it is not a question and there is no way to skip it.
+
 Then ask four follow-up text inputs:
 - **스크린샷 경로** (optional) — comma-separated absolute paths to screenshot files. The user can type "없음" to skip.
 - **로고 자산 경로** (**required**) — an existing local file path for a brand logo. Accept only `.svg`, `.png`, `.webp`, or `.avif`. There is no "없음" answer: every catalog entry carries a logo, and `validate:draft` blocks a draft without one (`missing-logo`). If the user has no file at hand, they answer `후보 찾기`, which sets `logo_candidates_requested = true` and leaves `logo_asset_path` empty — the candidates are gathered at Stage 4a, once Stage 3 has derived the slug and Stage 4 has created the cache (see **Logo candidates** below).
@@ -71,7 +75,7 @@ Then ask four follow-up text inputs:
   **Optional second asset — wordmark/logotype for the preview hero.** The catalog grid uses the symbol, but the preview HTML hero (`public/preview/{slug}/preview.html`) has room for a richer brand lockup with the brand name visible. If the source provides BOTH a symbol AND a horizontal wordmark/logotype, capture both paths. Stage 4a will place the wordmark at `public/logos/{slug}-logotype.{ext}` (matching the existing `toss-logotype.png` convention), and the preview-html-author renders the wordmark in the hero where there is space. The grid card always uses the symbol; the **wordmark has no frontmatter field** — it stays a site-internal preview-only asset (the design.md's `logo` frontmatter URL still points to the grid logo (the symbol, or its **Logo candidates** fallback) so the file remains portable outside ko-design-md).
 - **디자인 시스템 문서 사이트 URL** (optional) — if the brand publishes its design system as a documentation website (not only Figma), the root URL of that site (e.g. `https://socarframe.socar.kr/`). Stage 4b crawls it into a research corpus. The user can type "없음" to skip.
 
-- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. This is what makes **Stage 4c** fire; without it there is nothing to approve and the run goes straight from Stage 4b to Stage 5. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. **A handoff link expires; an artifact link does not.** A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
+- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. This is what makes **Stage 4c** fire; without it there is nothing to approve and the run goes straight from Stage 4b2 to Stage 5. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. **A handoff link expires; an artifact link does not.** A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
 
 Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, `screenshot_paths` (parsed array, may be empty), `logo_asset_path` (a file path, or empty when `후보 찾기` was answered), `logo_candidates_requested` (true only for `후보 찾기`), `docs_site_url` (string or empty), `design_board_paths` (parsed array, may be empty).
 
@@ -79,7 +83,7 @@ Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, 
 
 **Logo path preflight**: unless `logo_candidates_requested` is true, run `Bash`: `[ -f "$logo_asset_path" ]` and verify the extension matches `svg|png|webp|avif`. If missing or unsupported, surface the problem and re-prompt the logo question.
 
-**Logo candidates** (runs at Stage 4a step 3 — never during intake, because `{slug}` and its cache directory do not exist yet): look on the brand's own domains first — a standalone symbol or the favicon (convert `.ico` to `.png`) — and, when the brand publishes only a wordmark, fall back to its app-store app icon. A brand that publishes its symbol **only as web icons** may use the app icon too: its own domains serve the unframed symbol only as a favicon, web app manifest `icons` or `apple-touch-icon`, never as an SVG or a separately published logo file (a lockup that puts the symbol and the wordmark in one file does not count as a standalone symbol). Decide this by where the files are served, not by how sharp they look — web icon sets are often a small original scaled up, which renders blurry in the card. A brand with only a favicon falls under this rule too, by design. Offer both candidates; when the user picks the app icon, record that reason in the `NOTICE` row. This rule does not trigger a bulk change of existing entries; each one is decided when it is re-audited. The app icon is the one allowed exception to the no-framed-icon rule (Stage 2 and Stage 4a): prefer an official variant without the baked-in background, and otherwise use the icon framed as the brand published it. Never crop, recolor or otherwise derive a new image from it — a self-made derivative is not an asset the catalog is entitled to use (NOTICE covers official assets for identification and reference only). A pure container conversion is not a derivation: taking the largest frame out of an `.ico` and saving it as `.png` with its pixels, size and transparency unchanged is allowed, since the catalog accepts only `.svg`/`.png`/`.webp`/`.avif`. Only when no app icon exists either, a wordmark may be offered with a warning that it is a known catalog-grid mismatch. If no candidate exists even then, **stop the run** (`취소`, cache kept) — do not continue without a logo and do not loop back to intake. Download candidates into `.claude/cache/design-md/{slug}/logo/` only, show them to the user, and take the one they pick as `logo_asset_path`. Never place a downloaded logo under `public/logos/` without that pick.
+**Logo candidates** (runs at Stage 4a step 3 — never during intake, because `{slug}` and its cache directory do not exist yet): look on the brand's own domains first — a standalone symbol or the favicon (convert `.ico` to `.png`) — and, when the brand publishes only a wordmark, fall back to its app-store app icon. A brand that publishes its symbol **only as web icons** may use the app icon too: its own domains serve the unframed symbol only as a favicon, web app manifest `icons` or `apple-touch-icon`, never as an SVG or a separately published logo file (a lockup that puts the symbol and the wordmark in one file does not count as a standalone symbol). Decide this by where the files are served, not by how sharp they look — web icon sets are often a small original scaled up, which renders blurry in the card. A brand with only a favicon falls under this rule too, by design. Offer both candidates; when the user picks the app icon, record that reason in the `NOTICE` row. This rule does not trigger a bulk change of existing entries; each one is decided when it is re-audited. The app icon is the one allowed exception to the no-framed-icon rule (Stage 2 and Stage 4a): prefer an official variant without the baked-in background, and otherwise use the icon framed as the brand published it. Never crop, recolor or otherwise derive a new image from it — a self-made derivative is not an asset the catalog is entitled to use (NOTICE covers official assets for identification and reference only). A pure container conversion is not a derivation: taking the largest frame out of an `.ico` and saving it as `.png` with its pixels, size and transparency unchanged is allowed, since the catalog accepts only `.svg`/`.png`/`.webp`/`.avif`. One exception, a maintainer decision (#895): the reduced lossless WebP display copies that `pnpm build` makes under `public/logos/w72/` (git-ignored, never committed, never written by hand or by this skill) are not a derivative in this sense. The original stays the catalogued asset — the `logo` field, the OG image and `NOTICE` all keep pointing at it — and a copy exists only while its original does. Only when no app icon exists either, a wordmark may be offered with a warning that it is a known catalog-grid mismatch. If no candidate exists even then, **stop the run** (`취소`, cache kept) — do not continue without a logo and do not loop back to intake. Download candidates into `.claude/cache/design-md/{slug}/logo/` only, show them to the user, and take the one they pick as `logo_asset_path`. Never place a downloaded logo under `public/logos/` without that pick.
 
 ## Stage 3 — Slug derivation + conflict resolution
 
@@ -133,7 +137,15 @@ The auto-detect pattern for the catalog grid logo is exactly `public/logos/{slug
 
 ### Stage 4b — Docs-site crawl (conditional)
 
-If `docs_site_url` is empty or "없음", skip this stage and set `crawl_corpus_path = "none"`.
+**Browser check first, for this stage and Stage 4b2 both.** Run it once, after Stage 4a's takedown check has finished and before either starts:
+
+```bash
+cd "${repo_root}" && pnpm board-prep:check-browser
+```
+
+Exit 0 → go on. Exit 3 → no browser is installed, or the installed one will not start: tell the user the install command it prints and the reason beside it in parentheses, and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. Exit 1 → the check itself failed: show the user what it printed and stop the run the same way, starting neither. The crawl and Stage 4b2's collection then start together in the background, as `references/board-prep-research.md` says, and both must finish before Stage 4c.
+
+If `docs_site_url` is empty or "없음", skip the crawl and set `crawl_corpus_path = "none"`.
 
 Otherwise, crawl the brand's documentation site into the cache directory so research-collector can use it as a primary source. This runs the `docs-crawler` skill's engine — a sitemap-driven crawl with a JS-render fallback that also localizes images (external and inline base64) into `crawl/images/`, so the cached corpus is self-contained:
 
@@ -141,16 +153,26 @@ Otherwise, crawl the brand's documentation site into the cache directory so rese
 cd "${repo_root}" && pnpm crawl:docs "${docs_site_url}" --out "${repo_root}/.claude/cache/design-md/{slug}"
 ```
 
-The crawl writes `crawl-corpus.md` (the merged corpus) plus `crawl/pages/*.md`, the downloaded `crawl/images/`, and `crawl/manifest.json` into the (gitignored) cache directory. The first crawl of a JavaScript-rendered site auto-installs a headless browser (~150MB, one-time).
+The crawl writes `crawl-corpus.md` (the merged corpus) plus `crawl/pages/*.md`, the downloaded `crawl/images/`, and `crawl/manifest.json` into the (gitignored) cache directory. The crawler would install a missing browser by itself (~150MB); the browser check above is what stops it from doing so mid-run.
 
-After it returns, verify the corpus landed:
+The crawl runs in the background beside the screen collection. When the crawl's task finishes, verify the corpus landed:
 
 ```bash
 [ -s "${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md" ] && echo CORPUS_OK || echo CORPUS_MISSING
 ```
 
 - `CORPUS_OK` → set `crawl_corpus_path = ${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md`.
-- `CORPUS_MISSING`, or the crawl exited non-zero → the crawl failed. It is best-effort: research can still proceed from `source_urls`. `AskUserQuestion`: "문서 사이트 크롤 실패 — (a) 다시 시도 / (b) 크롤 없이 진행 / (c) 취소". On "다시 시도" re-run the crawl; on "크롤 없이 진행" set `crawl_corpus_path = "none"`; on "취소" abort with the resume path.
+- `CORPUS_MISSING`, or the crawl exited non-zero → the crawl failed. It is best-effort: research can still proceed from `source_urls`. `AskUserQuestion`: "문서 사이트 크롤 실패 — (a) 다시 시도 / (b) 크롤 없이 진행 / (c) 취소". The screen collection keeps running while the question is open. On "다시 시도" re-run the crawl; on "크롤 없이 진행" set `crawl_corpus_path = "none"`; on "취소" stop the screen collection if it is still running, then abort with the resume path.
+
+### Stage 4b2 — Board prep (every entry)
+
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. It leaves:
+
+- `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
+- `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
+- `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
+
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
 
 ### Stage 4c — Design board checkpoint (conditional)
 
@@ -169,6 +191,12 @@ The asymmetry is what justifies a second gate. Approving a wrong board costs the
 An entry researched from public sources alone has no board to approve and goes straight to Stage 5.
 
 ## Stage 5 — Research (research-collector)
+
+Before **every** dispatch of research-collector — the first one and each re-dispatch below — remove the colour table Stage 5b builds, so it cannot outlive the research it was built from:
+
+```bash
+rm -f "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
+```
 
 Dispatch via `Agent` tool with `subagent_type: "research-collector"`. Pass this prompt:
 
@@ -191,6 +219,18 @@ After the agent returns, `Read` `{cache_dir}/research.md`.
 - **Section sanity check**: `Bash`: `grep -c '^## ' {cache_dir}/research.md`. Expected output is `10` — the nine content sections plus `## Sources`, one per H2 section research-collector documents. If less than 10, the agent silently produced a malformed file — re-dispatch with an instruction prefixed: "Your previous research.md was malformed (only N sections found). Produce ALL 10 H2 sections in the documented order, including `## Sources`, even if some are `(no public evidence found)`."
 - Otherwise, proceed.
 
+### Stage 5b — Colour table
+
+The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert its colours with the repository's converter:
+
+```bash
+cd "${repo_root}" && pnpm build:oklch-table \
+  "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
+```
+
+The table has a row for each hex, `rgb()` or `rgba()` colour research.md writes, and Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+
 ## Stage 6 — Draft + design.md review loop
 
 Iteration counter `N = 1`. Loop:
@@ -210,6 +250,7 @@ lang: ko
 today: {today as YYYY-MM-DD}
 logo_url: {logo_url}
 research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
+oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -244,6 +285,7 @@ Score the draft.md at {cache_dir}/draft.md against the rubric.
 cache_dir: {abs path}/.claude/cache/design-md/{slug}/
 draft_path: {cache_dir}/draft.md
 research_path: {cache_dir}/research.md
+oklch_table_path: {cache_dir}/oklch-table.md
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -257,17 +299,20 @@ The machine report has already verified the deterministically checkable items
 (frontmatter read and field values, section presence/order, OKLCH-only token scan,
 [src:N]/References integrity, expected logo, the tagline line's form). Do not
 re-verify those — spend your review on judgment items: Brand fidelity semantics
-against research.md, Voice/tone with the tagline line's three checks, and
-cross-section token contradictions.
+against research.md, Voice/tone with the tagline line's three checks,
+cross-section token contradictions, and the colour values against
+oklch_table_path (rubric Item 3).
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
 
 ### 6c. Loop decision
 
-- If `review.passed && review.score >= 8` → exit loop, go to Stage 7.
+- If `review.passed && review.score >= 8 && review.issues.every(i => i.severity !== "block")` and this round's `review-machine-{N}.json` lists no `block` → exit loop, go to Stage 7.
 - Else if `N < 3` → `N += 1`, go back to 6a (the author will read review-{N-1}.json and revise).
-- Else (`N == 3` and not passed) → exit loop with a `warn` flag; go to Stage 7. The user will see the failed verdict at the checkpoint and decide.
+- Else (`N == 3`) → exit loop with a `warn` flag; go to Stage 7. The user will see the failed verdict at the checkpoint and decide.
+
+Read both files yourself instead of trusting `passed` alone: a round with a `block` in either one has not passed, even when the review says `passed: true`. `design-md-skill-machine-gate.test.ts` holds this condition and 9c's to the pass rule the reviewers and rubrics state.
 
 ## Stage 7 — User checkpoint
 
@@ -275,7 +320,7 @@ This is the gate **every** entry passes through — Stage 4c precedes it only wh
 
 1. The tagline line (한 줄 소개; rules: `references/stitch-format.md`, "Standard section order"), on its own and before the draft, because it is the one sentence readers meet outside the entry. `design-md-skill-tagline.test.ts` holds this item ahead of the draft. Run `pnpm validate:draft .claude/cache/design-md/{slug}/draft.md` and show the `tagline:` line it prints: the character count over the limit, then the sentence as the reader sees it. Take the count from that line; do not count by eye. Say where the sentence is shown: the home list, the detail page header, the share card (its first sentence), the search description, the catalog index (`llms.txt`) and the RSS item. If the run reports a `tagline-*` block or warning, list it under the sentence.
 2. The current `draft.md` content (read it and display the full file inline, formatted as markdown — paste in code fences).
-3. The latest `review-{final}.json` verdict — extract `score`, `passed`, `verdict`, and bullet the issues array.
+3. The latest `review-{final}.json` verdict — extract `score`, `passed`, `verdict`, and bullet the issues array. When 6c's condition did not hold, say first that the draft did not pass, whatever `passed` says, and add any `block` the machine report lists that the review left out.
 4. If `## Known Gaps` lists package component tokens whose key is undecided (`references/stitch-format.md`, "Variants are flat names" — no keying rule covers them yet, so the author leaves them out of the map; find them by the fixed bullet form `` `{package path}` — 키 미정(패키지 컴포넌트 토큰) ``), list them here and tell the user they stay out of the map in this entry, with their values in the body's package token table. Keying one needs a rule added to `references/stitch-format.md` first (a maintainer decision, made outside this run), so the reviewer blocks a map row for them until then; approving keeps them as they are.
 5. If iteration > 1, show a brief diff highlight: `"Iter 1 score: X → Iter {final} score: Y"` plus the top 1–2 issues that improved between iterations (compare `review-1.json.issues` and `review-{final}.json.issues`).
 
@@ -353,8 +398,8 @@ cd "${repo_root}" && pnpm audit:contrast:staged \
 
 It writes into the **same** machine report 9a2 just wrote, so the reviewer and the retrying author keep their one path each. It adds a `render` object and, for each contrast shortfall, a `warn` item in `issues` (dark-theme text first — the only contrast kind the rubric scores — then light-theme text, then non-text, each lowest ratio first, capped; the rest are counted in `render.observed.omitted`). It also counts each theme's text elements the way the CI contrast job does, in `render.observed.textElements`, and when a theme falls under that job's floor (`MIN_TEXT_ELEMENTS`) it puts one thin-preview `warn` ahead of the contrast items, outside the cap and not counted in `omitted` — the item whose `section` starts with `text elements —`, which the rubric's Item 4 scores. It never adds a `block` and never changes `passed`.
 
-- **Always proceed to 9b** after it, whatever it found. 9a3 is an observation, not a gate: a staged preview has no baseline row, so a shortfall cannot be told apart from two published brand values that simply fall short, and blocking would push the author to discard a published value to get through. Convergence stays with the reviewer's score, plus one thing 9c checks besides it — a thin preview gets another author pass (see `size_result` below); drift stays with the CI contrast job.
-- **`render.skipped`** (no Chromium on this machine, or the measurement broke) → note it for Stage 13 as `render_result = skipped` with the `reason`, and proceed. Do **not** install a browser inside the session. A skipped report carries no `observed` key at all, so it can never be read as a clean run.
+- **Always proceed to 9b** after it, whatever it found. 9a3 is an observation, not a gate: a staged preview has no baseline row, so a shortfall cannot be told apart from two published brand values that simply fall short, and blocking would push the author to discard a published value to get through. Convergence stays with the review and the gate's blocks (9c's pass rule), plus one thing 9c checks besides them — a thin preview gets another author pass (see `size_result` below); drift stays with the CI contrast job.
+- **`render.skipped`** (the browser could not start, or the measurement broke) → note it for Stage 13 as `render_result = skipped` with the `reason`, and proceed. Do **not** install a browser inside the session. A skipped report carries no `observed` key at all, so it can never be read as a clean run.
 - Otherwise, when `render.observed.measured` is 0, record `render_result = empty` — the page rendered but nothing was collected, which is no more a pass than a skip. When `render.observed.fail` is 0, record `render_result = ok` with `render.observed.held` (rows the judge could not decide — a gradient, an overlay); else `render_result = warn` with the fail count.
 - Separately, for the preview's size: when `issues` carries the item whose `section` starts with `text elements —`, record `size_result = thin` with `render.observed.textElements`; otherwise, under `render.observed`, `size_result = ok` with the same counts; under `render.skipped`, `size_result = skipped` with the same `reason`. Size is not contrast — a preview with no shortfall can still be too thin for the CI contrast job — so the two results are kept apart.
 - **Exit 2** means the command or a file it names was wrong — an unknown flag, a staged path that is not a readable file, a report path that cannot be written, an existing report from a different iteration than `--iteration`, or an existing report file that is not a machine report (not JSON, or not the 9a2 envelope — a reviewer's `preview-review-{M}.json` named by mistake is refused rather than overwritten). Fix that and rerun; it is not a measurement result. The command has no other failure exit: anything that goes wrong while measuring is the `render.skipped` outcome above.
@@ -398,9 +443,9 @@ CSS alone.
 
 ### 9c. Loop decision (non-blocking)
 
-- If `passed && score >= 8` and this pass's 9a3 did not record `size_result = thin` → exit loop, go to Stage 10.
+- If `passed && score >= 8 && issues.every(i => i.severity !== "block")`, this pass's `preview-review-machine-{M}.json` lists no `block`, and its 9a3 did not record `size_result = thin` → exit loop, go to Stage 10.
 - Else if `M < 3` → `M += 1`, go back to 9a. A thin preview gets this pass whatever its score: the rubric caps Item 4 at 1 point for it, which leaves a preview good everywhere else at 9, and without another pass the author would never see the warning the reviewer mirrored.
-- Else (`M == 3`, and not passed or still thin) → log the warning, exit loop, go to Stage 10 anyway. Preview review is non-blocking because visual previews iterate naturally during real use; the user already approved the design.md the preview is built from.
+- Else (`M == 3`) → log the warning, exit loop, go to Stage 10 anyway, even with a `block` still listed. Preview review is non-blocking because visual previews iterate naturally during real use; the user already approved the design.md the preview is built from.
 
 ## Stage 10 — Write previews to public/
 
@@ -506,7 +551,7 @@ This file is outside the skill's write scope too: the operator makes the edit by
 
 ### The rest of the per-slug rows
 
-Six more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
+Eight more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
 and none is reachable from this stage: each fails in CI on
 someone who never saw it. `.claude/rules/catalog.md` carries the full list; the ones not already
 covered above are:
@@ -516,6 +561,7 @@ covered above are:
   drives a browser, so CI is the authority on the numbers.
 - **The `NOTICE` asset inventory** — any file Stage 4a placed under `public/logos/` owes a row, and an app icon used under the web-icons exception names that reason in it (Stage 4a).
   `license-notice-consistency.test.ts` compares both directions.
+- **The `NOTICE` external font list** — only when `preview.html` loads a font from another server (a stylesheet `<link>`, an `@import`, a `@font-face` `src`, or a `preload`, `modulepreload` or `prefetch` link): one row for each address under "External preview fonts", which `license-notice-consistency.test.ts` compares in both directions; its failure prints the row to paste.
 - **The missing-primary list** (`src/lib/google-designmd-corpus.test.ts`) — only when the entry has
   no token literally named `primary`. Do not invent one to avoid the row.
 - **`KNOWN_SPEC_LIMITATIONS`** (`src/lib/spec-limitations.ts`) — only when the entry publishes a `%` radius, which the
@@ -528,6 +574,18 @@ covered above are:
   admits (among the spec's eight properties, a quoted reference or one `px`/`em`/`rem` dimension —
   `stitch-format.md`, "Component tokens in the frontmatter `components:` map").
   Exact count of its components.
+- **`DARK_OVERRIDE_RULES`** (`src/lib/dark-sheet-backlog.ts`) — only when the preview's dark writes
+  something outside tokens that light does not: a rule that sets a property other than a custom
+  property to a value light does not give it (a logo inverted with `filter`), or a dark-only
+  `@keyframes` or `@font-face` block. A dark written in token redefinitions alone has no line. The
+  count is exact in both directions, and the failure of `pnpm test`
+  (`src/lib/preview-dark-copy-corpus.test.ts`) prints the line to add, so do not count by hand.
+  Before recording it, check that the rules are not light rules written again: the preview gate
+  blocks a dark rule that restates light, but a copy it cannot pair with its light rule arrives as
+  this number instead. It is a copy all the same and is not recorded; the failure message says how
+  to rewrite it. Where a token can carry the change, redefine the token under `[data-theme="dark"]`
+  instead; the pull request says what each recorded rule is for. What is counted is defined at
+  `darkSheetReport` (`src/lib/preview-validator.ts`).
 - **`CASES`** (`src/lib/role-reference-rows.test.ts`) — when roles from the body's `## Colors` role
   table are also carried as frontmatter reference rows, which is always so when the brand publishes
   a role layer with a role the upstream points at a single palette token or at another role. Not a row but a comparison function written for
@@ -665,6 +723,7 @@ Print a summary message containing:
   - `/services/{slug}` — HTML detail page (Live Preview · Tokens · DESIGN.md tabs; the Tokens tab appears only when the sidecar carries tokens).
   - `/services/{slug}/llms.txt` — raw `text/plain` design.md (frontmatter + body) for LLMs / agents to fetch directly. Discoverable via `<link rel="alternate" type="text/plain">` on the HTML page.
 - Final review scores: design `{score}/10`, preview `{score}/10`.
+- External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each `font-*-src` CDN, a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
 - Render contrast (Stage 9a3, from the last iteration's machine report) — pick the line by state:
   - `render_result = ok` → `렌더 대비: ✅ 미달 없음 — 라이트·다크 × 375/768/976/1440 실측 (판정 보류 {held}건)`
@@ -672,7 +731,7 @@ Print a summary message containing:
   - `render_result = empty` → `렌더 대비: ⏭ 잰 행 없음 — 렌더는 됐지만 수집된 텍스트·비텍스트가 0개`
   - `render_result = skipped` → `렌더 대비: ⏭ 관측 건너뜀 — {reason}`
 
-  Neither the skipped line nor the empty line may read like the ok line: no Chromium, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
+  Neither the skipped line nor the empty line may read like the ok line: a browser that could not start, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
 - Render size (Stage 9a3, the same machine report) — pick the line by state:
   - `size_result = ok` → `렌더 분량: ✅ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 이상`
   - `size_result = thin` → `렌더 분량: ⚠️ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 아래({short})라 PR 의 contrast 잡이 막는다`
@@ -691,7 +750,8 @@ Print a summary message containing:
 
   **No two of the four may print the same line** — that is what the contract test pins. Three of them are where it actually happens: `discrepancies` carries a ⚠️ and is never mistaken for silence, while the other three all look like nothing-to-see. "보드가 없었다" · "대조했고 어긋난 것이 없었다" · "대조가 아예 안 돌았다" 는 서로 다른 사실이고, 이 저장소에서 반복적으로 같은 침묵으로 보고돼 왔다. 특히 `skipped` 를 침묵으로 처리하면 사람은 초록으로 읽는다.
 - Leftover TODOs:
-  - **Every `warn` in the final preview review, whatever the score.** The rubric's four advisory sections — `Mobile overflow`, `Dummy-data labelling`, `Explanatory prose`, `Reduced motion` — and the `Token gap` warn under Item 5 add no points by design, so a preview can carry all of them and still pass 9c's `score >= 8` on the first iteration and exit without the author ever seeing the review. Reporting them only when iteration 3 fell short drops them in exactly the case they exist for: `remember` scored 10/10 with 61% of its rendered text restating the design.md. List each one's `section` and `fix` verbatim. If the list is empty, say so — an absent line reads as "none found" whether or not the check ran. There are two exceptions. One is the render contrast warns the reviewer mirrored from 9a3 (their `section` starts with `contrast —`): the Render contrast line above already reports them, and each carries the same guidance sentence, so list only their element paths under that line instead of repeating every `fix` — twenty copies of one sentence bury the advisory warns this list exists for. The thin-preview warn the reviewer mirrored (its `section` starts with `text elements —`) is the other: the Render size line above already carries its `fix`.
+  - **A final preview round that did not pass** — `passed` false, a score under 8, or a `block` in the review or its machine report. 9c goes on after the third pass whatever is outstanding: say the preview did not pass, and list each `block`'s `section` and `fix` verbatim.
+  - **Every `warn` in the final preview review, whatever the score.** The rubric's four advisory sections — `Mobile overflow`, `Dummy-data labelling`, `Explanatory prose`, `Reduced motion` — and the `Token gap` warn under Item 5 add no points by design, so a preview can carry all of them and still pass 9c on the first iteration and exit without the author ever seeing the review. Reporting them only when iteration 3 fell short drops them in exactly the case they exist for: `remember` scored 10/10 with 61% of its rendered text restating the design.md. List each one's `section` and `fix` verbatim. If the list is empty, say so — an absent line reads as "none found" whether or not the check ran. There are two exceptions. One is the render contrast warns the reviewer mirrored from 9a3 (their `section` starts with `contrast —`): the Render contrast line above already reports them, and each carries the same guidance sentence, so list only their element paths under that line instead of repeating every `fix` — twenty copies of one sentence bury the advisory warns this list exists for. The thin-preview warn the reviewer mirrored (its `section` starts with `text elements —`) is the other: the Render size line above already carries its `fix`.
 - **What is left for the person to look at.** Close the report by saying the loops are already done — the draft gate and review (6a2/6b), the preview gate, render contrast observation and review (9a2/9a3/9b) and the Stage 12 sweep have all run — and then name what they do not cover, so the user spends their pass on the residue instead of re-checking what a machine just checked. On `remember` every gate was green when the user found four things: the preview was more than half explanatory text, button sizes disagreed between sections, a mobile mock duplicated what the responsive rules already produced at 375px, and a dialog carried an animation nobody wanted. Taste, proportion and redundancy are that residue. **When `board_result` is `ok` or `discrepancies`, say so and drop application site from that list** — the board cross-check just looked at it. When it is either of the `skipped` states, application site is still residue and the closing line must name it, because on `remember` that is where the one real discrepancy was. Do not present the preview as unverified, and do not present it as finished either.
 
 `AskUserQuestion`: "캐시 정리할까요?"
@@ -701,16 +761,17 @@ Print a summary message containing:
 ## Edge cases
 
 - **WebFetch blocked / paywalled** — research-collector halts with INSUFFICIENT_SOURCES, skill body re-prompts user (Stage 5).
+- **No Chromium at Stage 4b** — the browser check exits 3 (none installed, or the installed one will not start): tell the user the install command it prints and the reason beside it, and stop the run (cache kept). Neither the crawl nor the screen collection starts. Never install a browser mid-session. When the check itself fails (exit 1), stop the same way with what it printed.
 - **Docs-site crawl yields 0 pages / fails** — Stage 4b surfaces the failure via `AskUserQuestion`; research proceeds from `source_urls` alone with `crawl_corpus_path = "none"`.
-- **Reviewer never reaches 8 in 3 iterations** — checkpoint shows the failing draft and verdict; user decides via AskUserQuestion.
-- **No Chromium for the render observation (Stage 9a3)** — the report says `render.skipped` with a reason; continue to 9b and carry the skip into the Stage 13 line. Never install a browser mid-session to make it run.
+- **Design review never passes in 3 iterations** (score under 8, or a `block` still listed) — checkpoint shows the failing draft and verdict; user decides via AskUserQuestion.
+- **Render observation skipped (Stage 9a3)** — a run that reaches 9a3 has passed the Stage 4b browser check, so Chromium is normally there; if the browser still cannot start or the measurement breaks, the report says `render.skipped` with a reason; continue to 9b and carry the skip into the Stage 13 line. Never install a browser mid-session to make it run.
 - **Responsive overflow persists after 2 auto-fix attempts (Stage 12 step 11)** — surface it as a ⚠️ in the Stage 13 report (residual `breaks` + screenshot) and finish anyway. Non-blocking, consistent with the preview loop; the placed design.md and OG image are unaffected.
 - **Board cross-check finds a discrepancy (Stage 12, after the responsive sweep)** — surface it as a ⚠️ in the Stage 13 report, one line per finding, and finish anyway. Non-blocking like the responsive residue, but unlike it this one does **not** route back into the Stage 9a loop: the author cannot see the board, so an auto-fix moves a correct value onto a different wrong element instead of repairing anything. The placed design.md, sidecar and OG image are unaffected.
 - **User aborts at checkpoint** — leave cache intact, print resume path. Do not delete partial work.
 - **`pnpm build:og` fails** — Stage 11's error path. Do not auto-rollback the placed .md.
 - **Subagent missing expected output file** — retry once. Second failure aborts with diagnostic.
-- **Pretendard CDN dependency** — tokens.css imports Pretendard from jsDelivr. Online-only assumption; flag in the final report.
-- **Preview HTML / logo cache policy** — `/preview/*` and `/logos/*` are served with `Cache-Control: no-cache` by `previewCacheHeadersPlugin` in `vite.config.ts` (both `vite dev` and `vite preview`). This prevents browsers heuristic-caching iframe HTML and logo files after entry edits — the cache trap that previously required users to hard-refresh after every preview/logo change. Per-entry HTML does NOT need its own `<meta http-equiv="Cache-Control">` (unreliable across browsers anyway); the server-level header is the source of truth. Production cache headers are handled by the host (Vercel defaults).
+- **External font dependencies** — tokens.css imports Pretendard from jsDelivr, and the placed preview may load further faces from other hosts (a `font-*-src` CDN, a brand's own server). Online-only assumption; flag it in the final report and name every external font host the preview loads.
+- **Preview HTML / logo cache policy** — `/preview/*` and `/logos/*` are served with `Cache-Control: no-cache` by `previewCacheHeadersPlugin` in `vite.config.ts` (both `vite dev` and `vite preview`). This prevents browsers heuristic-caching iframe HTML and logo files after entry edits — the cache trap that previously required users to hard-refresh after every preview/logo change. Per-entry HTML does NOT need its own `<meta http-equiv="Cache-Control">` (unreliable across browsers anyway); the server-level header is the source of truth. Production is different on purpose: nitro `routeRules` (`productionCacheRouteRules` in `src/lib/cache-headers.ts`) give `/logos/**` `public, max-age=604800, stale-while-revalidate=2592000` and `/preview/**` `public, max-age=3600, stale-while-revalidate=86400`, so a changed logo reaches returning visitors within at most 7 days + 30 days stale-while-revalidate (a first revisit inside the stale window still shows the old file once), and a changed preview within 1 hour + 1 day (no hard refresh needed locally; none can force one in production).
 
 ## What this skill must NOT do
 
@@ -724,6 +785,7 @@ Print a summary message containing:
 
 - **Five specialized subagents (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias. Same model in both roles with different prompts produces noticeably stricter reviews. All five agent definitions pin `model: inherit` (the documented default, stated explicitly) so the whole pipeline follows the session model — no stage silently runs on a different tier when the operator switches models.
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
+- **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
 - **Single mandatory checkpoint at design.md (plus a conditional one upstream of it)**: in this pipeline the preview is built *from* the approved design.md, so the design.md is upstream of everything after the checkpoint. Locking it after one approval gate gives the user maximum control with minimum interruption. This ordering describes what this pipeline produces, not every entry: when an entry's design.md and preview were both transcribed from a Claude Design handoff bundle, the bundle is upstream of both, and the design.md's silence is not evidence against the preview (`.claude/skills/preview-prose-audit/SKILL.md`). **The gate follows the upstream**, which is why Stage 4c exists and why it is conditional: when a board sits above the design.md, approving only the design.md approves a transcription of something the user never saw, and a faithful transcription of a wrong board passes Stage 7 looking entirely consistent.
 - **Stitch v0.1 standard sections**: every catalog entry follows the Stitch v0.1 structure (English headings, OKLCH tokens, citation hygiene). The early `_demo-*.md` fixtures that used Korean editorial headings have been removed; if older entries surface in git history they are superseded.

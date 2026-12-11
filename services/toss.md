@@ -2,7 +2,7 @@
 name: 토스
 slug: toss
 category: finance
-last_updated: "2026-11-16"
+last_updated: "2026-12-05"
 created_at: "2026-05-11"
 lang: ko
 logo: https://getdesign.kr/logos/toss.png
@@ -277,9 +277,11 @@ TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 
 ## Typography
 
+> **서체 이용 조건 정정(2026-12-01).** 이 절과 `## Known Gaps`가 적던 TPS의 「외부 재배포 불가」를 뺐다. 그 근거로 달려 있던 [src:8](TPS 개발기)에는 이용 조건이나 재배포에 관한 서술이 없다. 대신 확인한 사실 두 가지를 적는다. 다른 서비스에서 TPS를 써도 된다는 공개 이용 조건은 찾지 못했고, 토스 서버가 내려주는 TPS 글꼴 파일(서버 스타일시트가 선언하는 8개 굵기에서 조각 하나씩 확인)에는 "Copyright 2021 Viva Republica. All rights reserved."로 시작하는 저작권 표기가 있다. 카탈로그 프리뷰는 토스 서버의 TPS로 그리며, 그 불러오기 주소는 이 문서에 싣지 않는다. Pretendard를 대체 서체로 드는 서술은 처음 실릴 때의 출처가 핸드오프 번들뿐이어서, 「토스의 외부 권장 사항」이라는 귀속을 빼고 번들의 서술로 적는다.
+
 본문/UI 서체는 **Toss Product Sans (TPS)**다 [src:8]. 토스가 산돌(2020)과 공동 제작한 자체 서체이며, iOS의 SF, Windows의 맑은 고딕, Android 기본 서체로 플랫폼별 파편화되어 있던 토스 화면을 단일 서체로 통합하기 위해 만들어졌다 [src:8]. 한글 자형은 산돌의 고딕 Neo1을 기반으로 미세 조정되었고, 라틴·문장부호·기타 글리프는 한글 디자인에 맞춰 새로 그려졌다 [src:8]. 디자인 3대 기준은 (1) **밸런스** — 라틴/숫자가 통상 본문 서체보다 크게 그려져 한글과 시각적으로 화합한다, (2) **금융 맥락** — 특수문자(%, comma, 화살표)는 텍스트가 아니라 UI 요소로 재설계되었다, (3) **중립 형태** — "글자 대신 글이, 형태 대신 내용이 보일 수 있도록" 콘텐츠를 가리지 않는 형태를 지향한다 [src:8].
 
-TPS는 자체 라이선스가 적용되어 외부 재배포가 불가능하다. 핸드오프 번들과 토스의 외부 권장 사항은 **Pretendard**를 가장 가까운 무료 한+영 neogrotesque 대체 서체로 명시한다 — 메트릭·한글 자형·tabular figure가 TPS와 거의 1:1로 일치한다. 번들의 폰트 스택:
+TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했다. 핸드오프 번들은 **Pretendard**를 가장 가까운 무료 한+영 neogrotesque 대체 서체로 들고, 메트릭, 한글 자형, tabular figure가 TPS와 거의 1:1로 일치한다고 설명한다. 다만 카탈로그가 2026-12-01에 Chrome에서 같은 문장을 두 글꼴로 그려 보니 글자 너비는 서로 달랐다. 번들의 폰트 스택은 frontmatter `typography:`의 `fontFamily`에 실려 있다.
 
 ### Type ramp (모든 값 `colors_and_type.css`에서 직접 추출)
 
@@ -663,7 +665,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 - **다크 모드 텍스트 대비** — `colors.dark.css`의 `blue500`·`red500`을 다크 표면 위 본문 크기 텍스트로 쓰면 WCAG 4.5:1에 못 미친다. 프리뷰에서 잰 값으로 `dark-blue-500` 텍스트는 `dark-blue-50` 위 3.84:1, `dark-grey-100` 위 3.87:1이고, `dark-red-500` 텍스트는 `dark-grey-100` 위 3.69:1이다. 토스가 다크 텍스트에 어느 step을 쓰는지는 시맨틱 다크 alias가 공개되지 않아 확인하지 못했으므로, 본 문서와 프리뷰는 발행값을 그대로 둔다.
 - **전체 컬러 step ladder** — `colors_and_type.css`에 노출된 step은 brand(blue 50/500/600/700), grey(50~900 + 150), yellow(300~700), orange(300~500), red(500/600), green(500), navy-900, brown(400~900)이다. 그 외 hue별 step(예: blue-100~400, green-50~400, red-50~400 등)과 teal·purple 팔레트는 `@toss/tds-colors`가 발행하지만 [src:12] 본 문서는 번들이 쓰는 step만 싣고 옮기지 않았다.
 - **철회된 부재 주장 2건 (2026-09-24)** — 「토큰 패키지도 값 표도 공개되지 않았다」(`## Colors` 이전 감사 메모)와 「나머지 hue별 step은 surface되지 않았다」(위 step ladder 항목의 이전 문구)는 번들 기준으로만 참이었다. 토스는 `@toss/tds-colors`로 라이트·다크 팔레트 값과 각 hue의 50~900 step을 발행한다 [src:12]. 위 시맨틱 토큰 항목의 공백은 철회 대상이 아니다 — 그 패키지는 팔레트(hex), adaptive 배경·선·불투명도 값(hex·rgba), `tds` 컴포넌트 토큰(hex·rgba·그라디언트)을 모두 테마별 값으로 싣고, 시맨틱 토큰이 테마별로 어느 base step을 참조하는지는 싣지 않는다.
-- **Toss Product Sans 라이선스** — TPS는 자체 라이선스로 외부 재배포가 금지된다 [src:8]. 본 카탈로그를 적용하는 host 앱은 Pretendard로 substitute해야 하며, 메트릭은 거의 일치하지만 글리프 디테일(특수문자 디자인, fixed-width 숫자)에서는 차이가 발생할 수 있다.
+- **Toss Product Sans 이용 조건** — TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했고(2026-12-01 조회), 글꼴 파일에는 Viva Republica의 "All rights reserved" 저작권 표기가 있다(`## Typography`). 본 카탈로그를 적용하는 host 앱은 이용 허락을 따로 확인하지 않았다면 Pretendard로 substitute한다. 이때 글리프 디테일(특수문자 디자인, fixed-width 숫자)과 글자 너비에서 차이가 발생할 수 있다.
 - **Token Studio 빌드 산출물 포맷** — 토큰은 Token Studio → GitHub PR → 플랫폼별 코드 자동 생성을 거치며 출력은 RGB/RGBA 포맷이다 [src:3]. 본 카탈로그는 OKLCH로 변환해 표기하나, 자동 생성 산출물의 정확한 포맷·툴체인 디테일은 공개되지 않았다.
 - **공식 breakpoint 토큰** — 앱인토스 TDS 컴포넌트 목록 [src:9] 에는 breakpoint 토큰이 없다. 본 문서의 Responsive Behavior 분기점은 권장값이며 토스 공식 토큰이 아니다.
 

@@ -1,0 +1,36 @@
+{
+  "bundle": "web-render",
+  "lens": "reach",
+  "verdicts": [
+    {
+      "cluster_id": "web-render-c038",
+      "representative_id": "render-intro-obank-39",
+      "verdict": "정정",
+      "corrected_value": "#FFFFFF; #F2F2F2; #F6F6F6",
+      "corrected_statement": "obank 배경 면은 흰 #FFFFFF(예시 div.main-searchtotal, 20개), 연회색 #F2F2F2(상품 영역 div.section-main.main-product 배경, 헤더 아래 1px 테두리), #F6F6F6(label)이다. body 배경은 투명이고, 캡처가 전체적으로 회색으로 보이는 것은 로딩 오버레이 #AAAAAA 때문이다.",
+      "corrected_kind": "",
+      "how_checked": "bodyBg 와 bg 표, 캡처를 다시 보았다. #F2F2F2 는 상품 영역 한 요소의 배경일 뿐이고 body 는 투명이라 \"페이지 바탕은 연회색 계열\" 은 근거를 넘는다",
+      "evidence": "measure/render-obank-main-1440.json bodyBg #000000@0, collected.bg \"1 #F2F2F2 div.section-main.main-product\", \"1 #AAAAAA div.ui-widget-overlay\"; captures/web-obank-main-1440-viewport.png"
+    },
+    {
+      "cluster_id": "web-render-c048",
+      "representative_id": "render-product-branch-10",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "캡처의 지점 (1), 654m 이내 1건, 지점 행, 지도와 주황 숫자, heading 과 color 표를 확인했다",
+      "evidence": "captures/web-branch-1440-full.png y=600~830; measure/render-branch-1440.json probe heading h2.tit_dep2.jj 18px/27px/700 #222222, collected.color #FF4600 strong, #F46600 dd"
+    },
+    {
+      "cluster_id": "web-render-c089",
+      "representative_id": "render-mobile-web-19",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "2017 CSS 268~274행, branch 375 bg 표, 캡처의 두 칸 탭을 확인했다",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행; measure/render-branch-375.json bg #FFDE00 li.on, #E2E0DA li; captures/web-branch-375-viewport.png"
+    }
+  ]
+}

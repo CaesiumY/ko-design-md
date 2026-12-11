@@ -40,6 +40,17 @@
        hover 에서만 검정 쪽으로 10% 민다(≈5.1:1). 정지 상태 글자와 hover 틴트는 발행값 그대로다.
        primary-dark·surface-card·이 비율·hover 틴트 비율을 바꾸면 대비를 다시 잴 것 */
     --accent-text-hover: color-mix(in oklab, var(--accent-text) 90%, var(--black));
+
+    /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
+    --btn-high-bg: var(--primary-dark);
+    --btn-high-bg-hover: color-mix(in oklab, var(--primary-dark) 85%, var(--black));
+    --btn-mid-bg-hover: var(--hairline);
+    --btn-flat-bg-hover: color-mix(in oklab, var(--accent-text) 10%, transparent);
+    --btn-flat-fg-hover: var(--accent-text-hover);
+    --dlg-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
+    --toast-bg: color-mix(in oklab, var(--black) 88%, transparent);
+    --pane-first-bg: color-mix(in oklab, var(--primary) 16%, var(--surface-card));
+    --pane-first-fg: var(--text-strong);
   }
   * { box-sizing: border-box; }
   body {
@@ -99,12 +110,12 @@
     min-width: 0;
   }
   /* 높은 강조 배경 = Primary dark role (다크 테마 값은 dark-primary-dark) */
-  .btn-contained-high { background: var(--primary-dark); color: var(--on-primary-dark); }
-  .btn-contained-high:hover { background: color-mix(in oklab, var(--primary-dark) 85%, var(--black)); }
+  .btn-contained-high { background: var(--btn-high-bg); color: var(--on-primary-dark); }
+  .btn-contained-high:hover { background: var(--btn-high-bg-hover); }
   .btn-contained-mid { background: var(--surface-gray-btn); color: var(--text-strong); }
-  .btn-contained-mid:hover { background: var(--hairline); }
+  .btn-contained-mid:hover { background: var(--btn-mid-bg-hover); }
   .btn-flat { background: transparent; color: var(--accent-text); }
-  .btn-flat:hover { background: color-mix(in oklab, var(--accent-text) 10%, transparent); color: var(--accent-text-hover); }
+  .btn-flat:hover { background: var(--btn-flat-bg-hover); color: var(--btn-flat-fg-hover); }
   .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
 
   /* ── 쇼케이스 그리드 ── */
@@ -168,7 +179,7 @@
   /* 리스트 글자 = 발행 컴포넌트 스케일 Main List Regular 18sp · Sub List Regular 13sp (Roboto 기준 발행을 한글 카피에 옮긴 카탈로그 해석) */
   .li .t1 { font-size: 18px; color: var(--text-strong); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .li .t2 { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* 토글: color-control-activated 활성색 */
+  /* 토글: color-control-activated 활성색 — 발행상 양 테마 동일값 */
   .switch { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--control-off); transition: background 250ms var(--ease-oneui); }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); transition: left 250ms var(--ease-oneui); }
   .switch.on { background: var(--color-control-activated); }
@@ -198,7 +209,7 @@
     background: var(--surface-card);
     border-radius: 18px;
     padding: 16px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
+    box-shadow: var(--dlg-shadow);
   }
   .dlg-bottom .q { font-size: 13.5px; font-weight: 500; color: var(--text-strong); margin: 0 0 10px; }
   .dlg-actions { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
@@ -209,7 +220,7 @@
     background: var(--surface-card);
     border-radius: 18px;
     padding: 14px 16px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
+    box-shadow: var(--dlg-shadow);
     font-size: 12.5px;
   }
 
@@ -229,7 +240,7 @@
   /* ── 토스트 + 모션 ── */
   .toast {
     display: inline-block;
-    background: color-mix(in oklab, var(--black) 88%, transparent);
+    background: var(--toast-bg);
     color: var(--white);
     border-radius: 22px;
     padding: 10px 18px;
@@ -255,7 +266,7 @@
   .wc-table td b { color: var(--accent-text); }
   .panes { display: flex; gap: 4px; margin-top: 12px; min-width: 0; }
   .panes .p { height: 34px; border-radius: 8px; background: var(--surface-inset); display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: var(--text-sub); min-width: 0; overflow: hidden; }
-  .panes .p.first { background: color-mix(in oklab, var(--primary) 16%, var(--surface-card)); color: var(--text-strong); }
+  .panes .p.first { background: var(--pane-first-bg); color: var(--pane-first-fg); }
 
   .phone-col > h2 { align-self: stretch; }
 
@@ -359,7 +370,6 @@
     --hairline: oklch(0.293 0 0);
     /* 발행 role 스왑: 다크 테마의 Primary dark = dark-primary-dark */
     --accent-text: var(--dark-primary-dark);
-    --ease-oneui: cubic-bezier(0.22, 0.25, 0, 1);
     /* 슬라이더 트랙·선택 컨트롤 테두리·진행 표시 딤 — 다크 시연용 카탈로그 해석 (md 토큰 아님) */
     --track: oklch(0.348 0 0);
     --control-off: oklch(0.55 0 0);
@@ -367,278 +377,19 @@
     --scrim: oklch(0 0 0 / 0.5);
     /* 강조 버튼 위 글자 — 다크의 Primary dark 위 흰 글자는 3:1 수준이라 근흑으로 둔다 (카탈로그 해석) */
     --on-primary-dark: var(--dark-black);
-  }
-[data-theme="dark"] * { box-sizing: border-box; }
-[data-theme="dark"] body {
-    margin: 0;
-    background: var(--surface-page);
-    color: var(--text-body);
-    font-family: "Roboto Variable", Roboto, "Pretendard Variable", Pretendard, system-ui, sans-serif;
-    line-height: 1.55;
-  }
-[data-theme="dark"] .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
-/* ── Hero: 뷰잉 영역 시연 — 넓은 마진·중앙 정렬·비인터랙티브 타이틀 ── */
-[data-theme="dark"] .lockup-plate {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--white);
-    border: 1px solid var(--hairline);
-    border-radius: 16px;
-    padding: 12px 20px;
-    margin: 0 0 18px;
-    min-width: 0;
-    max-width: 100%;
-  }
-[data-theme="dark"] .lockup-plate img { display: block; height: 26px; width: auto; max-width: 100%; }
-[data-theme="dark"] .lockup-plate .app-mark { width: 30px; height: 30px; flex: none; }
 
-[data-theme="dark"] .hero {
-    text-align: center;
-    padding: 56px 24px 40px;
+    /* 라이트 :root 의 같은 이름을 다크 값으로 다시 정의한다 */
+    --btn-high-bg: var(--dark-primary-dark);
+    --btn-high-bg-hover: color-mix(in oklab, var(--dark-primary-dark) 85%, var(--white));
+    --btn-mid-bg-hover: oklch(0.348 0 0);
+    --btn-flat-bg-hover: color-mix(in oklab, var(--accent-text) 14%, transparent);
+    /* 다크 hover 글자는 14% 틴트 위에서도 미달이 아니라 발행값 그대로 — 라이트의 파생 hover 글자색을 여기서 되돌린다 */
+    --btn-flat-fg-hover: var(--accent-text);
+    --dlg-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
+    --toast-bg: oklch(0.27 0 0);
+    --pane-first-bg: color-mix(in oklab, var(--primary) 30%, var(--surface-card));
+    --pane-first-fg: var(--white);
   }
-[data-theme="dark"] .hero h1 {
-    margin: 0 0 10px;
-    font-size: clamp(28px, 5vw, 44px);
-    font-weight: 700;
-    color: var(--text-strong);
-    letter-spacing: -0.02em;
-  }
-[data-theme="dark"] .hero p.tagline {
-    margin: 0 auto 24px;
-    max-width: 560px;
-    color: var(--text-sub);
-    font-size: 15px;
-  }
-[data-theme="dark"] .hero .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-width: 0; }
-/* ── 버튼: Flat / Contained(회색=중간 강조, 유채색=높은 강조) · radius 18px ── */
-[data-theme="dark"] .btn {
-    appearance: none; border: 0; cursor: pointer;
-    border-radius: 18px;
-    padding: 11px 22px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.2;
-    font-family: inherit;
-    transition: background 250ms var(--ease-oneui), color 250ms var(--ease-oneui), opacity 250ms var(--ease-oneui);
-    min-width: 0;
-  }
-/* 높은 강조 배경 = Primary dark role (다크 테마 값은 dark-primary-dark) */
-[data-theme="dark"] .btn-contained-high { background: var(--dark-primary-dark); color: var(--on-primary-dark); }
-[data-theme="dark"] .btn-contained-high:hover { background: color-mix(in oklab, var(--dark-primary-dark) 85%, var(--white)); }
-[data-theme="dark"] .btn-contained-mid { background: var(--surface-gray-btn); color: var(--text-strong); }
-[data-theme="dark"] .btn-contained-mid:hover { background: oklch(0.348 0 0); }
-[data-theme="dark"] .btn-flat { background: transparent; color: var(--accent-text); }
-/* 다크 hover 글자는 14% 틴트 위에서도 미달이 아니라 발행값 그대로 — 라이트의 파생 hover 글자색을 여기서 되돌린다 */
-[data-theme="dark"] .btn-flat:hover { background: color-mix(in oklab, var(--accent-text) 14%, transparent); color: var(--accent-text); }
-[data-theme="dark"] .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
-/* ── 쇼케이스 그리드 ── */
-[data-theme="dark"] .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 8px;
-  }
-[data-theme="dark"] .card {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: 20px;
-    padding: 20px;
-    min-width: 0;
-  }
-[data-theme="dark"] .card > h2 {
-    margin: 0 0 4px;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-strong);
-  }
-/* ── 폰 목업: 확장 앱바 + 검색 + 리스트 + 바텀 내비 ── */
-[data-theme="dark"] .phone-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-[data-theme="dark"] .phone {
-    width: 100%;
-    max-width: 340px;
-    min-width: 0;
-    border: 1px solid var(--hairline);
-    border-radius: 26px;
-    background: var(--surface-page);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-[data-theme="dark"] .appbar-ext {
-    padding: 40px 24px 18px;
-    text-align: center;
-  }
-[data-theme="dark"] .appbar-ext .big-title { font-size: 26px; font-weight: 700; color: var(--text-strong); }
-[data-theme="dark"] .searchbar {
-    margin: 0 16px 12px;
-    background: var(--surface-inset);
-    border-radius: 18px;
-    padding: 10px 16px;
-    color: var(--text-sub);
-    font-size: 13px;
-    display: flex; align-items: center; gap: 8px;
-    min-width: 0;
-  }
-[data-theme="dark"] .list-group { background: var(--surface-card); border-radius: 20px; margin: 0 12px; overflow: hidden; }
-[data-theme="dark"] .li {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 13px 16px;
-    border-bottom: 1px solid var(--hairline);
-    min-width: 0;
-  }
-[data-theme="dark"] .li:last-child { border-bottom: 0; }
-[data-theme="dark"] .li .txt { min-width: 0; }
-/* 리스트 글자 = 발행 컴포넌트 스케일 Main List Regular 18sp · Sub List Regular 13sp (Roboto 기준 발행을 한글 카피에 옮긴 카탈로그 해석) */
-[data-theme="dark"] .li .t1 { font-size: 18px; color: var(--text-strong); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-theme="dark"] .li .t2 { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 토글: color-control-activated 활성색 — 발행상 양 테마 동일값 */
-[data-theme="dark"] .switch { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--control-off); transition: background 250ms var(--ease-oneui); }
-[data-theme="dark"] .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); transition: left 250ms var(--ease-oneui); }
-[data-theme="dark"] .switch.on { background: var(--color-control-activated); }
-[data-theme="dark"] .switch.on::after { left: 19px; }
-[data-theme="dark"] .bottom-nav {
-    margin-top: auto;
-    display: flex;
-    border-top: 1px solid var(--hairline);
-    background: var(--surface-card);
-  }
-[data-theme="dark"] .bottom-nav span {
-    flex: 1 1 0; min-width: 0;
-    text-align: center;
-    padding: 12px 4px;
-    font-size: 12.5px;
-    color: var(--text-sub);
-    text-decoration: none;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-[data-theme="dark"] .bottom-nav span.active { color: var(--accent-text); font-weight: 700; }
-[data-theme="dark"] .catalog-dummy { font-size: 11.5px; color: var(--text-sub); margin: 0 4px 10px; text-align: center; }
-/* ── 다이얼로그 목업 ── */
-[data-theme="dark"] .dlg-stage { position: relative; border-radius: 18px; background: var(--surface-inset); height: 200px; overflow: hidden; margin-bottom: 12px; }
-[data-theme="dark"] .dlg-bottom {
-    position: absolute; left: 8px; right: 8px; bottom: 8px;
-    background: var(--surface-card);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
-  }
-[data-theme="dark"] .dlg-bottom .q { font-size: 13.5px; font-weight: 500; color: var(--text-strong); margin: 0 0 10px; }
-[data-theme="dark"] .dlg-actions { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
-[data-theme="dark"] .dlg-center-stage { position: relative; border-radius: 18px; background: var(--surface-inset); height: 130px; overflow: hidden; }
-[data-theme="dark"] .dlg-center {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: min(230px, 85%);
-    background: var(--surface-card);
-    border-radius: 18px;
-    padding: 14px 16px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
-    font-size: 12.5px;
-  }
-/* ── 바텀 바 목업 ── */
-[data-theme="dark"] .bbar { display: flex; border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; background: var(--surface-card); }
-[data-theme="dark"] .bbar button {
-    flex: 1 1 0; min-width: 0;
-    background: none; border: 0; cursor: pointer;
-    padding: 10px 4px;
-    font-size: 11.5px; font-weight: 400; line-height: 1.3; font-family: inherit;
-    color: var(--text-body);
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    transition: background 200ms var(--ease-oneui);
-  }
-[data-theme="dark"] .bbar button:hover { background: var(--surface-inset); }
-/* ── 토스트 + 모션 ── */
-[data-theme="dark"] .toast {
-    display: inline-block;
-    background: oklch(0.27 0 0);
-    color: var(--white);
-    border-radius: 22px;
-    padding: 10px 18px;
-    font-size: 13px;
-    max-width: 100%;
-  }
-[data-theme="dark"] .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; min-width: 0; }
-[data-theme="dark"] .chip {
-    border: 1px solid var(--hairline);
-    background: var(--surface-card);
-    border-radius: 18px;
-    padding: 6px 12px;
-    font-size: 11.5px;
-    color: var(--text-body);
-    white-space: nowrap;
-  }
-[data-theme="dark"] .chip b { color: var(--accent-text); font-weight: 700; }
-/* ── 윈도우 클래스 표 ── */
-[data-theme="dark"] .wc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-[data-theme="dark"] .wc-table th, [data-theme="dark"] .wc-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--hairline); }
-[data-theme="dark"] .wc-table th { color: var(--text-sub); font-weight: 500; }
-[data-theme="dark"] .wc-table td b { color: var(--accent-text); }
-[data-theme="dark"] .panes { display: flex; gap: 4px; margin-top: 12px; min-width: 0; }
-[data-theme="dark"] .panes .p { height: 34px; border-radius: 8px; background: var(--surface-inset); display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: var(--text-sub); min-width: 0; overflow: hidden; }
-[data-theme="dark"] .panes .p.first { background: color-mix(in oklab, var(--primary) 30%, var(--surface-card)); color: var(--white); }
-[data-theme="dark"] .phone-col > h2 { align-self: stretch; }
-/* ── 선택 컨트롤: 선택 모드 목업 ── */
-[data-theme="dark"] .select-all { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 28px; font-size: 13px; color: var(--text-sub); }
-[data-theme="dark"] .li.sel { background: color-mix(in oklab, var(--color-control-activated) 10%, var(--surface-card)); }
-[data-theme="dark"] .li .radio + .txt { flex: 1 1 auto; }
-[data-theme="dark"] .radio { position: relative; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--control-off); }
-[data-theme="dark"] .radio.on { border-color: var(--color-control-activated); background: var(--color-control-activated); }
-[data-theme="dark"] .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--white); }
-[data-theme="dark"] .phone-bar { display: flex; margin-top: 16px; border-top: 1px solid var(--hairline); background: var(--surface-card); }
-[data-theme="dark"] .phone-bar .b { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 11.5px; line-height: 1.3; color: var(--text-body); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-/* ── 슬라이더: 색은 Primary role ── */
-[data-theme="dark"] .card-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-[data-theme="dark"] .card-stack > .card:last-child { flex: 1 1 auto; }
-[data-theme="dark"] .state-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
-[data-theme="dark"] .state-label { display: block; font-size: 11.5px; color: var(--text-sub); }
-[data-theme="dark"] .subhead { margin: 16px 0 8px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 11.5px; color: var(--text-sub); }
-[data-theme="dark"] .sl { position: relative; height: 36px; min-width: 0; }
-[data-theme="dark"] .sl .tr { position: absolute; left: 0; right: 0; top: 17px; height: 2px; border-radius: 1px; background: var(--track); }
-[data-theme="dark"] .sl .fi { position: absolute; left: 0; top: 17px; height: 2px; border-radius: 1px; background: var(--primary); }
-[data-theme="dark"] .sl .halo { position: absolute; top: 18px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: color-mix(in oklab, var(--primary) 22%, transparent); }
-[data-theme="dark"] .sl .th { position: absolute; top: 18px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--primary); }
-[data-theme="dark"] .sl-click .halo { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
-[data-theme="dark"] .sl-click .th { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
-[data-theme="dark"] .sl-disabled .fi, [data-theme="dark"] .sl-disabled .th { background: var(--control-disabled); }
-[data-theme="dark"] .vol { display: flex; align-items: center; gap: 10px; height: 36px; min-width: 0; color: var(--primary); }
-[data-theme="dark"] .vol svg { width: 22px; height: 22px; flex: none; }
-[data-theme="dark"] .vol .sl { flex: 1 1 auto; }
-[data-theme="dark"] .vol-bar { position: relative; flex: 1 1 auto; min-width: 0; height: 12px; border-radius: 6px; overflow: hidden; background: color-mix(in oklab, var(--primary) 22%, var(--surface-card)); }
-[data-theme="dark"] .vol-bar .fi { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--primary); }
-/* ── 액션 토스트 ── */
-[data-theme="dark"] .toast-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
-[data-theme="dark"] .toast .act { margin-left: 16px; font-weight: 500; color: var(--dark-primary-dark); white-space: nowrap; }
-/* ── 진행 표시 ── */
-[data-theme="dark"] .card-wide { grid-column: 1 / -1; }
-[data-theme="dark"] .progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-[data-theme="dark"] .inset { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--surface-inset); }
-[data-theme="dark"] .inset .cap { font-size: 11.5px; color: var(--text-sub); }
-[data-theme="dark"] .pbar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--text-strong); }
-[data-theme="dark"] .pbar-head .count { font-size: 12.5px; color: var(--text-sub); }
-[data-theme="dark"] .pbar { height: 4px; border-radius: 2px; overflow: hidden; background: var(--track); }
-[data-theme="dark"] .pbar .fill { display: block; height: 100%; border-radius: 2px; background: var(--primary); }
-[data-theme="dark"] .btn-busy { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; }
-/* 스피너 회전 주기·이징은 미발행 — 카탈로그 해석 */
-[data-theme="dark"] .spin { display: block; width: 18px; height: 18px; animation: oneui-spin 1s linear infinite; }
-[data-theme="dark"] .cover { position: relative; height: 40px; border-radius: 12px; overflow: hidden; background: var(--surface-card); }
-[data-theme="dark"] .cover .scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--scrim); color: var(--white); }
-/* ── 아이콘: 직접 그린 스트로크 도안 — 말단은 둥글게, 코너는 날카롭게(md Shapes 절) ── */
-[data-theme="dark"] .ico { display: block; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: miter; }
-[data-theme="dark"] .searchbar .ico { width: 16px; height: 16px; }
-/* ── 토스트 모션: 등장·문구 교체·퇴장 각 300ms · basic path 이징 · 문구는 이전 문구가 사라진 뒤 페이드인 ── */
-/* 4.8s 반복 주기와 표시 시간은 미발행 — 시연용 카탈로그 해석 */
-[data-theme="dark"] .toast-demo { min-height: 40px; }
-[data-theme="dark"] .toast-anim { display: inline-grid; animation: oneui-toast 4.8s var(--ease-oneui) infinite; }
-[data-theme="dark"] .toast-anim .t-a { grid-area: 1 / 1; animation: oneui-text-out 4.8s var(--ease-oneui) infinite; }
-[data-theme="dark"] .toast-anim .t-b { grid-area: 1 / 1; opacity: 0; animation: oneui-text-in 4.8s var(--ease-oneui) infinite; }
-@keyframes oneui-spin { to { transform: rotate(360deg); } }
-@keyframes oneui-toast { 0% { opacity: 0; } 6.25%, 87.5% { opacity: 1; } 93.75%, 100% { opacity: 0; } }
-@keyframes oneui-text-out { 0%, 37.5% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
-@keyframes oneui-text-in { 0%, 43.75% { opacity: 0; } 50%, 100% { opacity: 1; } }
-@media (max-width: 720px) {[data-theme="dark"] .grid { grid-template-columns: minmax(0, 1fr); }
-[data-theme="dark"] .state-grid, [data-theme="dark"] .progress-grid { grid-template-columns: minmax(0, 1fr); }
-[data-theme="dark"] .hero { padding: 40px 16px 28px; }
-[data-theme="dark"] .wrap { padding: 16px; }}
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>

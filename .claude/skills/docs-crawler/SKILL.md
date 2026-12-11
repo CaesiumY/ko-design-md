@@ -128,7 +128,9 @@ is needed for that case — just run the crawl with the given `--out`.
   content extractor correctly drops. An image-light or image-free corpus is
   expected in that case — it is not a crawl failure. Capture visuals separately
   (screenshots) if the research needs them.
-- **robots.txt** is respected; disallowed paths are skipped.
+- **robots.txt** is respected; disallowed paths are skipped. The `*` group's
+  `Allow` and `Disallow` rules are read, with `*` and a trailing `$`; the
+  longest matching rule decides.
 - **Page cap** — at most 200 pages per crawl.
 - **Zero pages crawled** — the engine exits non-zero and prints the reason
   (bad URL, blocked, or an empty site). Surface that to the user rather than

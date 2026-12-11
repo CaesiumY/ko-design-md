@@ -1,0 +1,36 @@
+{
+  "bundle": "web-render",
+  "lens": "layer",
+  "verdicts": [
+    {
+      "cluster_id": "web-render-c038",
+      "representative_id": "render-intro-obank-39",
+      "verdict": "정정",
+      "corrected_value": "#FFFFFF; #F2F2F2(상품 구역); #F6F6F6(label)",
+      "corrected_statement": "obank 배경 면은 흰 #FFFFFF(div.main-searchtotal 20개), 상품 구역 div.section-main.main-product 의 연회색 #F2F2F2, label 의 #F6F6F6 이다. body 배경은 투명(캔버스 흰색)이고, 캡처가 회색으로 보이는 것은 #AAAAAA 로딩 덮개 때문이다.",
+      "corrected_kind": "",
+      "how_checked": "measure/render-obank-main-1440.json 의 bodyBg 가 #000000@0(투명, 즉 캔버스 흰색)이고 #F2F2F2 는 div.section-main.main-product 한 요소, #F6F6F6 은 label, 덮개 div.ui-widget-overlay #AAAAAA 가 함께 수집된 것을 확인했다. 테두리 목록에 #F2F2F2 행은 없다. 캡처의 회색 기운은 로딩 덮개 탓이라 페이지 바탕이 흰색이 아니라 연회색이라는 해석은 원자료와 다르다.",
+      "evidence": "measure/render-obank-main-1440.json collected.bodyBg, collected.bg, collected.border"
+    },
+    {
+      "cluster_id": "web-render-c048",
+      "representative_id": "render-product-branch-10",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "measure/render-branch-1440.json 를 열어 수집 URL(omoney C016505)을 보고, 주장의 hex 값이 모두 그 파일 행에 있음을 스크립트로 대조했다(글자 규격은 일부 표본만 대조). 수집 페이지가 source_url 과 같다. source_url 은 url-liveness 에서 200. 종류 \"관측\", 층 \"bank-web\" 은 운영 화면과 운영 CSS 실측에 맞고 발행이라 칭하지 않는다.",
+      "evidence": "measure/render-branch-1440.json probe heading h2.tit_dep2.jj; collected.color '#FF4600 strong', '#F46600 dd'; 캡처 web-branch-1440-full.png y=600~830"
+    },
+    {
+      "cluster_id": "web-render-c089",
+      "representative_id": "render-mobile-web-19",
+      "verdict": "확인",
+      "corrected_value": "",
+      "corrected_statement": "",
+      "corrected_kind": "",
+      "how_checked": "measure/render-branch-375.json 를 열어 수집 URL(C021958)을 보고, 주장의 hex 값이 모두 그 파일 행에 있음을 스크립트로 대조했다(글자 규격은 일부 표본만 대조). 주장의 주 출처는 source_url 의 CSS 파일이고 렌더 파일은 보조 근거다. raw/css-mobile 원본에서 인용 규칙 행을 직접 읽어 source_url 파일(manifest 대응)에 값이 있음을 확인했다. source_url 은 url-liveness 에서 200. 종류 \"관측\", 층 \"bank-mobile-web\" 은 운영 화면과 운영 CSS 실측에 맞고 발행이라 칭하지 않는다.",
+      "evidence": "raw/css-mobile/oimg1.kbstar.com/css__osite__omweb_2017.css 268~274행. 렌더: measure/render-branch-375.json bg #FFDE00 [li.on], #E2E0DA [li]; captures/web-branch-375-viewport.png 에서 지점찾기 탭이 노랑, 자동화기기 탭이 회색"
+    }
+  ]
+}

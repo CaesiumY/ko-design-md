@@ -17,6 +17,16 @@ interface Props {
 
 const UPDATED_WINDOW_DAYS = 7
 
+// Rows 1..N load their logo at once. Measured on the built server with a
+// throttled network, a lazy logo in view arrived ~4x later than an eager one,
+// so the rows a first screen can show (phone, tall desktop) are exempt.
+const FIRST_SCREEN_ROWS = 6
+
+/** `index` is the 1-based row number shown in the list. */
+export function isFirstScreenRow(index: number): boolean {
+  return index <= FIRST_SCREEN_ROWS
+}
+
 function formatTokensCompact(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
   return String(n)
@@ -128,7 +138,12 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
           {pageNo}
         </span>
         <span className="flex min-w-0 items-center gap-2.5">
-          <ServiceLogo name={name} logo={logo} size={24} />
+          <ServiceLogo
+            name={name}
+            logo={logo}
+            size={24}
+            eager={isFirstScreenRow(index)}
+          />
           <span className="truncate text-sm font-semibold tracking-tight">
             {name}
           </span>
@@ -148,7 +163,12 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
       {/* Mobile: 2-line stacked layout */}
       <div className="px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2.5">
-          <ServiceLogo name={name} logo={logo} size={24} />
+          <ServiceLogo
+            name={name}
+            logo={logo}
+            size={24}
+            eager={isFirstScreenRow(index)}
+          />
           <span className="truncate text-sm font-semibold tracking-tight">
             {name}
           </span>

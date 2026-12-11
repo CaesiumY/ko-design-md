@@ -8,7 +8,10 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
+import { productionCacheRouteRules } from "./src/lib/cache-headers"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
+import { logoCopiesPlugin } from "./src/lib/logo-copies-plugin"
+import { requireSiteUrlPlugin } from "./src/lib/require-site-url-plugin"
 import { siteFrontmatterPlugin } from "./src/lib/site-frontmatter-plugin"
 import type { Plugin, UserConfig } from "vite"
 
@@ -145,10 +148,11 @@ function previewSlugsPlugin(): Plugin {
 // HMR and other Vite-handled responses untouched. The same handler is wired
 // to both `configureServer` (vite dev) and `configurePreviewServer`
 // (vite preview) so behavior is consistent across local modes. Production
-// headers are handled by the host. Vercel answered `/preview/` with
-// `public, max-age=0, must-revalidate`; Cloudflare's static assets gave the
-// same plus an ETag under local workerd (`wrangler dev`, `/preview/` only).
-// Neither path has been measured on a Cloudflare deploy yet.
+// headers are set by nitro `routeRules` (productionCacheRouteRules in
+// src/lib/cache-headers.ts), which nitro writes into the host's build output:
+// the Vercel config, or `.output/public/_headers` under the cloudflare_module
+// preset. The Cloudflare side was checked under local workerd
+// (`wrangler dev`), not yet on a Cloudflare deploy.
 function previewCacheHeadersPlugin(): Plugin {
   const isCatalogMutablePath = (url: string | undefined): boolean => {
     if (!url) return false
@@ -210,13 +214,22 @@ const config = defineConfig({
       "**/.claude/cache/**",
       "e2e/**",
     ],
+    // Tests assume no site origin. Without this pin, a VITE_SITE_URL left in
+    // the shell or in .env.local fails the SEO and site-config tests. Cases
+    // that need a value use `vi.stubEnv`.
+    env: { VITE_SITE_URL: "" },
   },
   plugins: [
+    requireSiteUrlPlugin(),
     previewSlugsPlugin(),
+    logoCopiesPlugin(),
     siteFrontmatterPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),
-    nitro({ rollupConfig: nitroRollupOptions }),
+    nitro({
+      rollupConfig: nitroRollupOptions,
+      routeRules: productionCacheRouteRules,
+    }),
     tailwindcss(),
     tanstackStart(),
     // React Compiler, Rust port (oxc-transform-react, experimental upstream):

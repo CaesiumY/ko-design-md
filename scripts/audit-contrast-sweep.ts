@@ -21,6 +21,7 @@ import {
   evaluateText,
   isEmojiOnly,
 } from "../src/lib/contrast"
+import { openOnAllowedPort } from "../src/lib/restricted-ports"
 import {
   collectContrast,
   collectHoverSelectors,
@@ -33,7 +34,7 @@ import type {
   SlugTotals,
   Theme,
 } from "../src/lib/contrast-report"
-import type { Server, ServerResponse } from "node:http"
+import type { IncomingMessage, Server, ServerResponse } from "node:http"
 // Type-only: erased at runtime, so the deferred `import("playwright")` in
 // `sweep` is still what actually loads the browser driver.
 import type { Browser, BrowserContext, Page } from "playwright"
@@ -112,11 +113,14 @@ export interface StaticServer {
  * The oracle fixture is served from a virtual path instead of a temporary
  * directory for the same absolute-path reason, and instead of a directory under
  * `public/` because anything there ships with `pnpm build`.
+ *
+ * The port is whatever the operating system hands out, drawn again while it is
+ * one Chromium refuses to open (`openOnAllowedPort`).
  */
 export async function serveStatic(publicDir: string): Promise<StaticServer> {
   let oracle: string | null = null
   const root = resolve(publicDir)
-  const server: Server = createServer((req, res) => {
+  function respond(req: IncomingMessage, res: ServerResponse): void {
     // Everything below runs inside a request handler, where a throw is an
     // uncaught exception that ends the process. That would end the sweep with
     // no report and no JSON, and with an error naming a URL rather than the
@@ -127,7 +131,7 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
       res.statusCode = 500
       res.end(`server error: ${String(error)}`)
     }
-  })
+  }
 
   function handle(rawUrl: string, res: ServerResponse): void {
     const url = rawUrl.split("?")[0]
@@ -172,21 +176,28 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
     res.end(readFileSync(target))
   }
 
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", () => done()))
-  const address = server.address()
-  if (address === null || typeof address === "string") {
-    throw new Error("static server did not bind a port")
+  async function openServer(): Promise<StaticServer> {
+    const server: Server = createServer(respond)
+    await new Promise<void>((done) =>
+      server.listen(0, "127.0.0.1", () => done())
+    )
+    const address = server.address()
+    if (address === null || typeof address === "string") {
+      throw new Error("static server did not bind a port")
+    }
+    return {
+      port: address.port,
+      setOracle: (html) => {
+        oracle = html
+      },
+      close: () =>
+        new Promise<void>((done) => {
+          server.close(() => done())
+        }),
+    }
   }
-  return {
-    port: address.port,
-    setOracle: (html) => {
-      oracle = html
-    },
-    close: () =>
-      new Promise<void>((done) => {
-        server.close(() => done())
-      }),
-  }
+
+  return openOnAllowedPort(openServer)
 }
 
 /**

@@ -1,0 +1,134 @@
+{
+  "name": "branch",
+  "requested_url": "https://omoney.kbstar.com/quics?page=C016505",
+  "viewport": 375,
+  "scheme": "light",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://obank.kbstar.com/quics?page=C021958",
+  "elements": 94,
+  "bodyBg": "#000000@0",
+  "bodyColor": "#333333",
+  "collected": {
+    "url": "https://obank.kbstar.com/quics?page=C021958",
+    "vw": 375,
+    "elements": 94,
+    "rootFontSize": "10px",
+    "bodyFont": "Roboto, noto-sans, DroidSansFallBack, DroidSans, DroidSans-Bold, AppleSDGothic",
+    "bodyBg": "#000000@0",
+    "bodyColor": "#333333",
+    "propCount": 0,
+    "props": {},
+    "color": [
+      "14\t#6B6865\t[p.brn]",
+      "7\t#463F3A\t[span]",
+      "6\t#333333\t[a]",
+      "5\t#000000\t[span]",
+      "3\t#000000@0\t[a.btnHeader.btnHome]",
+      "1\t#FFFFFF\t[div.icon_num]",
+      "1\t#FF8400\t[p.distance]",
+      "1\t#807D7A\t[p.copy]"
+    ],
+    "bg": [
+      "1\t#FFDE00\t[li.on]",
+      "1\t#E2E0DA\t[li]",
+      "1\t#F9F9F9\t[div.copyArea]"
+    ],
+    "border": [
+      "7\t#B3B3B2 1px\t[div.branch_info]",
+      "3\t#000000 2px\t[div]",
+      "2\t#FFFFFF 1px\t[li.on]",
+      "1\t#DCDCDC 1px\t[a.btn_srch.btn_layer]",
+      "1\t#53647C 2px\t[ul.branch_list]",
+      "1\t#E5E5E5 1px\t[li]"
+    ],
+    "type": [
+      "12\t13px / 19.6px / 400 / normal\t[a]",
+      "7\t14px / 19.6px / 400 / normal\t[a]",
+      "7\t14px / 22.4px / 400 / normal\t[div.icon_num]",
+      "4\t13px / 19.6px / 700 / normal\t[b]",
+      "2\t1px / 19.6px / 400 / normal\t[a.btnHeader.btnHome]",
+      "2\t12.5px / 24px / 400 / -1px\t[span]",
+      "1\t19px / 22.8px / 400 / normal\t[span]",
+      "1\t12px / 19.6px / 400 / normal\t[p.addr]"
+    ],
+    "font": [
+      "37\tRoboto, noto-sans, DroidSansFallBack, DroidSans, DroidSans-Bold, AppleSDGothic\t[a.btnHeader.btnHome]",
+      "1\tAppleSDGothicNeo-Regular, 돋움, dotum, sans-serif\t[div]"
+    ],
+    "radius": [],
+    "shadow": [],
+    "trans": [
+      "6\topacity 0.2s ease\t[img]",
+      "1\twidth 0.1s ease\t[div]"
+    ]
+  },
+  "probe": {
+    "scrollWidth": 375,
+    "scrollHeight": 1034,
+    "bodyMinWidth": "0px",
+    "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no",
+    "components": {
+      "button": [
+        {
+          "count": 3,
+          "style": "h=29 | pad=0px | r=0px | bg=none+image | fg=#333333 | bd=none | font=14px/19.6px/400",
+          "example": "a.btn_myposition",
+          "width": 29
+        },
+        {
+          "count": 2,
+          "style": "h=55 | pad=0px | r=0px | bg=none+image | fg=#000000@0 | bd=none | font=1px/19.6px/400",
+          "example": "a.btnHeader.btnHome",
+          "width": 60
+        }
+      ],
+      "input": [],
+      "heading": [
+        {
+          "count": 1,
+          "style": "h=55 | pad=0px | r=0px | bg=none | fg=#000000 | bd=none | font=19px/19.6px/400",
+          "example": "h1",
+          "width": 245
+        },
+        {
+          "count": 1,
+          "style": "h=20 | pad=0px | r=0px | bg=none+image | fg=#6B6865 | bd=none | font=13px/19.6px/400",
+          "example": "h2",
+          "width": 116
+        }
+      ],
+      "tab": [
+        {
+          "count": 6,
+          "style": "h=17 | pad=0px | r=0px | bg=none | fg=#6B6865 | bd=none | font=13px/19.6px/400",
+          "example": "a",
+          "width": 63
+        },
+        {
+          "count": 3,
+          "style": "h=29 | pad=0px | r=0px | bg=none+image | fg=#333333 | bd=none | font=14px/19.6px/400",
+          "example": "a.btn_myposition",
+          "width": 29
+        }
+      ],
+      "nav": [],
+      "table": [],
+      "link": [
+        {
+          "count": 6,
+          "style": "h=17 | pad=0px | r=0px | bg=none | fg=#6B6865 | bd=none | font=13px/19.6px/400",
+          "example": "a",
+          "width": 63
+        },
+        {
+          "count": 3,
+          "style": "h=29 | pad=0px | r=0px | bg=none+image | fg=#333333 | bd=none | font=14px/19.6px/400",
+          "example": "a.btn_myposition",
+          "width": 29
+        }
+      ]
+    },
+    "loadedFonts": []
+  }
+}

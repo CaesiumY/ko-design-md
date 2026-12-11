@@ -17,6 +17,20 @@ const baseFm: ServiceFrontmatter = {
 afterEach(cleanup)
 
 describe("ServiceMeta", () => {
+  // The mark sits at the top of the page, so lazy loading only delays it:
+  // measured on the built server with a throttled network it arrived ~8x later.
+  it("loads the logo at once, since it is on the first screen", () => {
+    const { container } = render(
+      <ServiceMeta
+        frontmatter={{ ...baseFm, logo: "https://getdesign.kr/logos/toss.svg" }}
+        tagline="…"
+      />
+    )
+    expect(container.querySelector("img")!.getAttribute("loading")).toBe(
+      "eager"
+    )
+  })
+
   it("renders both ADDED and UPDATED when created_at and last_updated differ", () => {
     render(
       <ServiceMeta

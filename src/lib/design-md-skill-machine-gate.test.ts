@@ -7,8 +7,10 @@ import {
   COMPONENT_DIMENSION_UNITS,
   COMPONENT_PROPERTIES,
   REQUIRED_SECTIONS,
+  validateDraft,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
+import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
@@ -19,6 +21,7 @@ import {
 import {
   DESIGN_MD_AGENT_PATHS,
   DESIGN_MD_AUTHOR_AGENT,
+  DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
@@ -112,6 +115,54 @@ describe("/design-md machine gates", () => {
     expect(pkg.scripts["validate:previews"]).toContain("validate-preview")
   })
 
+  // #786: Stage 5b builds the colour table and 6a and 6b hand it on. Each
+  // check joins a name on one side to the same name on the other — the package
+  // script to the file it runs, the table the command writes to the one the
+  // re-research step removes and the dispatches pass, and the dispatch field to
+  // what both agents and the rubric say they read.
+  it("wires the colour table from its script to the author and the reviewer", () => {
+    const at5b = readRepoFile(DESIGN_MD_SKILL).indexOf("### Stage 5b")
+    expect(at5b, "Stage 5b must exist").toBeGreaterThan(-1)
+    const research = skillBetween("## Stage 5 —", "### Stage 5b")
+    const build = skillBetween("### Stage 5b", "## Stage 6 —")
+
+    const [, script, source, table] =
+      /pnpm (build:[a-z-]+) \\\r?\n\s*"([^"]+)" \\\r?\n\s*"([^"]+)"/.exec(
+        build
+      ) ?? []
+    expect(script, "Stage 5b must run a package script").toBeDefined()
+    const pkg = JSON.parse(readRepoFile("package.json")) as {
+      scripts: Record<string, string>
+    }
+    expect(pkg.scripts[script]).toBe(`tsx ${DESIGN_MD_OKLCH_TABLE_SCRIPT}`)
+    expect(source.endsWith("/research.md")).toBe(true)
+    const file = table.slice(table.lastIndexOf("/") + 1)
+
+    // A kept table outlives the research it was built from, so the stage that
+    // writes research again has to remove the same file.
+    expect(research).toContain(`rm -f "${table}"`)
+
+    const handedTo = (from: string, to: string): string => {
+      const block = skillBetween(from, to)
+      const field = new RegExp(`^(\\w+_path): \\S+/${file}$`, "m").exec(block)
+      expect(field, `${from} must hand ${file} over in a field`).not.toBeNull()
+      return field![1]
+    }
+    const field = handedTo("### 6a. Dispatch", "### 6a2.")
+    expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
+    for (const path of [DESIGN_MD_AUTHOR_AGENT, DESIGN_MD_REVIEWER_AGENT]) {
+      const agent = readRepoFile(path)
+      const received = agent.slice(
+        agent.indexOf("## What you receive"),
+        agent.indexOf("## What you produce")
+      )
+      expect(received, `${path} does not receive ${field}`).toContain(
+        `\`${field}\``
+      )
+    }
+    expect(readRepoFile(DESIGN_MD_RUBRIC_DESIGN)).toContain(`\`${field}\``)
+  })
+
   it("pins model: inherit on every pipeline agent", () => {
     for (const path of DESIGN_MD_AGENT_PATHS) {
       expect(readFrontmatter(path), `${path} frontmatter`).toMatch(
@@ -179,6 +230,20 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile("src/lib/role-reference-rows.test.ts")).toContain(
       "const CASES"
     )
+  })
+
+  // A preview that loads an external font owes NOTICE a row per address. The
+  // skill points at the list by its heading, so the heading it names has to be
+  // the one NOTICE carries and the reader looks for.
+  it("tells onboarding to list a preview's external fonts in NOTICE", () => {
+    const skill = readRepoFile(DESIGN_MD_SKILL)
+    // Same line: the section name alone could survive elsewhere in the file.
+    expect(skill).toMatch(
+      new RegExp(
+        `\`NOTICE\`[^\\n]*"${EXTERNAL_FONT_LIST_HEADING}"[^\\n]*license-notice-consistency\\.test\\.ts`
+      )
+    )
+    expect(readRepoFile("NOTICE")).toContain(EXTERNAL_FONT_LIST_HEADING)
   })
 
   // The section said "Four more tables" while listing four, then the list grew
@@ -916,6 +981,69 @@ describe("/design-md machine gates", () => {
           `${where} looks for a section starting "${words}", but the 9a3 report writes "${thin.section}"`
         ).toBe(true)
       }
+    }
+  })
+
+  // Both reviewers and their rubrics write the pass rule out, and 6c and 9c
+  // decide their loops on it. While the copies read the score alone, a review
+  // could list a `block` and still leave the loop as passed — so every site is
+  // held to one expression.
+  it("holds every reviewer, rubric and loop decision to one pass rule", () => {
+    const stated = [
+      DESIGN_MD_REVIEWER_AGENT,
+      DESIGN_MD_RUBRIC_DESIGN,
+      PREVIEW_HTML_REVIEWER_AGENT,
+      DESIGN_MD_RUBRIC_PREVIEW,
+    ].map((path) => {
+      const rules = [...readRepoFile(path).matchAll(/`passed = ([^`]+)`/g)].map(
+        (m) => m[1]
+      )
+      expect(rules, `${path} must write the pass rule once`).toHaveLength(1)
+      return [path, rules[0]] as const
+    })
+    const [, rule] = stated[0]
+    for (const [path, other] of stated) {
+      expect(other, `${path} writes a different pass rule`).toBe(rule)
+    }
+
+    // The severity the rule shuts out is the word the draft gate writes, so a
+    // machine issue the reviewer mirrors is shut out by the same rule.
+    const shutOut = /severity !== "(\w+)"/.exec(rule)?.[1]
+    expect(shutOut, "the pass rule must shut out a severity").toBeDefined()
+    const emptyDraft = validateDraft("", { filePath: "services/empty.md" })
+    expect(emptyDraft.issues.map((i) => i.severity)).toContain(shutOut)
+
+    for (const [where, decision, gate] of [
+      [
+        "SKILL.md Stage 6c",
+        skillBetween("### 6c.", "## Stage 7"),
+        skillBetween("### 6a2.", "### 6b."),
+      ],
+      [
+        "SKILL.md Stage 9c",
+        skillBetween("### 9c.", "## Stage 10"),
+        skillBetween("### 9a2.", "### 9a3."),
+      ],
+    ] as const) {
+      // The first bullet of a loop decision is the way out as passed.
+      const exit = /^- If `([^`]+)`.*$/m.exec(decision)
+      // 6c names the fields through the review it read; 9c names them bare.
+      expect(
+        exit?.[1].replaceAll("review.", ""),
+        `${where} must leave its loop on the pass rule`
+      ).toBe(`passed && ${rule}`)
+
+      // The reviewer is asked to mirror the gate's blocks; the way out reads
+      // the report the gate wrote too, so one left unmirrored still counts.
+      const report = /--json-out "[^"]*\/([^"/]+\.json)"/.exec(gate)?.[1]
+      expect(
+        report,
+        `the gate ahead of ${where} must write a report`
+      ).toBeDefined()
+      expect(
+        exit?.[0],
+        `${where} must read the report its gate writes, ${report}`
+      ).toContain(`\`${report}\``)
     }
   })
 

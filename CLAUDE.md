@@ -14,7 +14,9 @@ pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전
                         # 준비 액션의 with(Node 버전 등)는 CI 환경이라 대조 밖이다
                         # 날짜 검사의 기준은 origin/main, 다른 브랜치 위에 쌓은 브랜치는
                         # pnpm gates --base origin/<그 브랜치>
-pnpm build              # build:og + vite build
+pnpm gates:premerge     # 머지 직전에만. 최신 origin/main 을 합쳐 본 상태에서 pnpm gates 를 돌리고
+                        # 되돌린다. CI 는 돌리지 않는 로컬 절차이고, 자세한 것은 아래 「기여 관례」
+pnpm build              # build:og + logos:build + vite build, VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
 pnpm test:e2e           # E2E 스모크 — 빌드된 서버 + Chromium, CI 는 별도 e2e 잡
 pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의
@@ -45,9 +47,18 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 ## 기여 관례
 
-- 커밋은 DCO 서명: `git commit -s`. PR 템플릿 참고.
+- 커밋은 DCO 서명: `git commit -s`.
+- **에이전트가 쓰는 PR 본문은 쉬운 말 요약 아래에 Summary, Evidence, Merge Danger 세 절을 둔다**([mattpocock/skills](https://github.com/mattpocock/skills) 의
+  `/pr` 틀). Summary 는 바뀐 것을 가장 작은 그림(diff 스케치, 트리, 흐름)으로 보이고, Evidence 는 전과 후의 증거와 돌린 검사의
+  결과를, Merge Danger 는 되돌릴 수 있는지(Door)와 영향 범위(Blast Radius)를 적는다. `.github/PULL_REQUEST_TEMPLATE.md` 의
+  절과 체크 항목은 옮겨 적지 않고, 그 PR 에 해당하는 것의 결과를 Evidence 에 적는다. 예외는 둘이다. 이슈와 연결된 PR 은
+  템플릿 「관련 이슈」 절 대신 이슈 연결 줄(`Closes #N`, `Refs #N`, `Blocked by:` 같은 줄)을 본문 맨 위에 두고, 카탈로그
+  항목을 더하거나 고치는 PR 은 세 절 뒤에 템플릿의 「카탈로그 PR 체크」 절을 붙인다(`CONTRIBUTING.md`).
+- **에이전트는 리뷰 뒤에 더한 커밋도 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) push 하기 전에
+  로컬 리뷰를 거친다** — 방법은 `CODING_STANDARDS.md` 머리말, 무엇을 보는지는 그 파일의 「수정 커밋」.
 - **PR·이슈 본문의 첫 1~3줄은 쉬운 말 요약이다** — 무엇이 바뀌는지 · 왜 · 독자에게 무엇이 달라지는지를
   함수명·규칙 ID·단계 번호 없이 쓰고, 저장소 은어(`block`·게이트·사이드카·상류 등)는 괄호로 한 줄 풀이한다.
+  PR 은 맨 위에 이슈 연결 줄이 있으면 요약을 그 줄들 다음에 둔다.
   이슈는 `gh issue create` 로 손수 쓰는 본문만 해당하고(웹 폼 이슈는 제외), 맨 위 `Part of #N`·`Blocked by:` 줄 다음에 둔다(`docs/agents/issue-tracker.md`).
 - **여러 줄 문서·커밋 메시지는 인용 구분자 heredoc으로 넘긴다** — `cat > f <<'EOF'`.
   `node -e "…"`나 `printf`에 큰따옴표로 넘기면 **백틱 안 내용을 셸이 명령 치환해 통째로 날린다.**
@@ -55,13 +66,11 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 - 무관 파일 대량 재포맷은 별도 `style:` PR로 분리.
 - **내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다.** CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.
-- **머지 직전 `origin/main`을 가져와 합본 상태에서 게이트를 다시 돌린다** —
-  `git fetch origin && git merge origin/main --no-commit --no-ff` → `pnpm gates` → `git merge --abort`.
-  PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로, 둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가
-  새로 생긴 경우)를 못 잡는다. **나중에 머지하는 브랜치가 수정을 싣는다.** 합본 중에는 날짜 검사가 main 에서
-  그대로 들어온 항목을 빼고 이 브랜치가 더한 항목만, 그 커밋 날짜로 본다. 오늘 날짜로 보는 것은 아직 `git add` 하지
-  않은 작업 트리 편집과 풀지 않은 충돌뿐이다. 다른 브랜치 위에 쌓은 브랜치는 그 브랜치를 합치고
-  `pnpm gates --base origin/<그 브랜치>` 로 돌린다. 합치는 커밋과 기준이 다르면 날짜 검사는 합본이 없을 때처럼 본다.
+- **머지 직전 합본 검사 `pnpm gates:premerge` 를 돌린다** — 최신 `origin/main` 을 커밋 없이 합친 상태에서
+  `pnpm gates` 를 돌리고 작업 트리를 되돌리며, 검사한 기준이 그사이 원격에서 움직였으면 실패한다. 다른 브랜치 위에 쌓은
+  브랜치는 `pnpm gates:premerge --base origin/<그 브랜치>`. PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로,
+  둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가 새로 생긴 경우)를 못 잡는다. **나중에 머지하는 브랜치가
+  수정을 싣는다.**
 
 ## Windows 로컬 주의
 
@@ -77,6 +86,7 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 ### Issue tracker
 
 이슈는 GitHub Issues(`CaesiumY/ko-design-md`)에 있고 `gh` CLI 로 다룬다. 자세한 것은 `docs/agents/issue-tracker.md`.
+티켓의 선행 관계는 본문이 아니라 GitHub 이슈 의존성에 걸려 있을 수 있고, 그것을 읽는 법은 그 파일의 「웨이파인딩 조작」에 있다.
 
 ### Triage labels
 

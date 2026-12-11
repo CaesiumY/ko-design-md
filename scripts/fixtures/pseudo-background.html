@@ -241,15 +241,22 @@
       - `.between` isolates a white panel whose `::before` of oklch(0.6 0 0)
         (rgb(128)) sits at `z-index: -1`, under a wrapper that is a stacking
         context (`z-index: 0`) and paints no background, but whose own
-        `::before` at `z-index: -1` draws a 60px black border filling it. On
-        screen the run is black on that border, a fail; the wrapper is read
+        `::before` at `z-index: -1` turns everything behind it black by
+        `backdrop-filter: brightness(0)` (a filter, not a border or a shadow,
+        which are read since #699 and #702). On screen the run is black on
+        black, a fail; the wrapper is read
         as painting nothing, and the run as on the panel's grey wash, a pass
         at 5.32. A layer between that draws by a pseudo-element not read
-        holds it.
+        holds it. The wrapper is an ancestor of the run, so its drawing
+        `::before` is read past the stack as well (`.stackedge`), which holds
+        it on its own. The check on a layer between is the same test that
+        looks at the element read itself, and that one is pinned by
+        `.selfdraw`, whose run is never past the stack.
       - `.selfdraw` lays the `.cover` wash (10% black `::before`) under a run
         that is a stacking context (`z-index: 0`) and whose own `::before`
-        at `z-index: -1`, taking no pointer events, draws a 40px black
-        border over its box — over the wash, under the glyphs. On screen the
+        at `z-index: -1`, taking no pointer events, turns what is behind its
+        box black by `backdrop-filter: brightness(0)` — the wash and the white
+        under it, not the glyphs over it. On screen the
         run is black on black, a fail; read as the wash over white it would
         pass at 16.67. The element read drawing by a pseudo-element not read
         holds it.
@@ -407,15 +414,18 @@
         the same rect and the same 1.55 at the line's ends. Held.
       - `.stackedge` is `.pastedge` with no inner block: the panel itself is
         the white layer the stack stops at, and its own `::after`, taking no
-        pointer events, draws only a 60px oklch(0.3 0 0) border that covers
-        the panel. Positioned and later in tree order than the relative run,
-        it paints over the run and hides it; read as the panel's white the
-        run would pass at 21. A layer the stack reads has its drawing
+        pointer events and painting nothing, darkens everything behind it by
+        `backdrop-filter: brightness(0.18)` (`.pastedge` draws a border; a
+        border or a shadow of a layer the stack reads is read with it since
+        #699 and #702, so this one is a filter). Positioned and later in tree
+        order than the relative run, it darkens the run and the panel both:
+        black on rgb(46), 1.55, a fail; read as the panel's white the run would
+        pass at 21. A layer the stack reads has its drawing
         pseudo-elements read with it as past ones, so it is held.
       - `.stackunder` makes that panel a stacking context (`z-index: 0`) and
-        moves the border to `z-index: -1`, under a run in normal flow: the
-        border paints over the panel's white and under the run, black on
-        rgb(46), 1.55, a fail. Its order is under the panel's content but
+        moves the filter to `z-index: -1`, under a run in normal flow: it
+        darkens the panel's white and not the run, black on rgb(46), 1.55, a
+        fail. Its order is under the panel's content but
         above the panel's background, the colour the stack read, so a
         pseudo-element of the layer the stack stopped at is never out of
         sight: held, where released it would read 21.
@@ -426,6 +436,62 @@
         its middle on the first fragment, where the stack stops, and its left
         end on the wash, 1.55, a fail. The span's rect, x 0..273, holds the
         line, so released it would read 21. A broken inline box holds it.
+      - `.tail` holds an empty block `.b` beside its run, `position:
+        absolute; inset: 0`, so a block the hit test meets behind the run
+        but no ancestor of it (#699). `.b::before` paints no background, only
+        a border triangle drawn on a box of no size: `width: 0; height: 0`, a
+        20px top side in black between two transparent 10px sides, at
+        `left: 140px; top: 46px`. Its box is x 140..160, y 46..66, and the
+        top band is all of it, across the line's centre (y 60). The run is
+        `position: relative` and later in tree order, so it paints over `.b`
+        and its triangle; the triangle reaches the line all the same, and
+        held is the only right answer. A pseudo-element of an ancestor that
+        only draws is read past the stack (`.stackedge`); one of a layer
+        that is no ancestor is read only with its layer, so collected for its
+        background alone, as before #699, it is not seen at all and the run
+        reads as a pass at 21.
+      - `.frame::before` paints no background either, only a 4px black
+        border around the whole panel (`inset: 0`): the bands are y 0..4 and
+        116..120, x 0..4 and 296..300, and the line lies inside them, clear
+        of all four. Its run is `position: relative` as `.tail`'s is. The box
+        covers the line, so a test of the box alone holds it; the bands
+        release it, black on the panel's white, 21.
+      - `.inkbox` is `.cover`'s wash with an `::after` that draws a 1px
+        black border on a 12x12 box at x 60..72, y 0..12, clear of the
+        line, and three black squares of 80px glyphs in its `content`, which
+        spill out of the box down past y 72 and to its right, how far
+        depending on the font, over the line. It takes no pointer events, so the hit test meets the run, not
+        it. A pseudo-element whose `content` draws is not read even with a
+        border, since its glyphs reach past its box: the wash is held.
+        Read by its border alone, its box misses the line, the wash is
+        composed under the run, and the run reads 16.67, a pass.
+      - `.hairline::before` paints no background, only a 2px black inset
+        shadow (`inset 0 0 0 2px`) on the whole panel (`inset: 0`), taking
+        no pointer events: zigbang's buttons draw their edge this way. The
+        ring is the panel's outermost 2px, clear of the line, so black on
+        the panel's white, 21 (#702). The box covers the line, so a test of
+        the box alone holds it.
+      - `.cast::before` is a light grey 300x20 block at the panel's top,
+        y 0..20, clear of the line, with a black shadow 50px down
+        (`0 50px 0 0`): y 50..70, across the line. The run is `position:
+        relative` and later in tree order, so it paints over the shadow:
+        black on black, a fail. The shadow reaches the line, so held (#702);
+        with no shadow counted the box misses the line and the run reads 21.
+      - `.distant::before` is a black 300x20 block at the panel's foot,
+        y 100..120, with a black shadow 4px further down, y 104..124: both
+        clear of the line, so black on the panel's white, 21 (#702). Held
+        for any shadow at all, as before #702, the run would not be judged.
+      - `.smudge` is `.tail` with a shadow for the triangle: `.b::before`
+        paints no background, only a black shadow 10px wide round a 20x20
+        box at x 140..160, y 50..70 (`0 0 0 10px`). The shadow paints round
+        the box, x 130..170 and y 40..80, across the line, and the run over
+        it is black on black where it lies: held (#702). Collected for a
+        background or a border alone, it is not seen and the run reads 21.
+      - `.lasso` is the same with an outline: `.b::before` paints no
+        background, only an 8px black outline round an 8x8 box at
+        x 146..154, y 56..64. The ring runs x 138..162 and y 48..72, across
+        the line: held (#702). Collected without its outline, the run reads
+        21.
     -->
     <style>
       html {
@@ -494,7 +560,15 @@
       .pastbox,
       .overblock,
       .lifted,
-      .corner {
+      .corner,
+      .tail,
+      .frame,
+      .inkbox,
+      .hairline,
+      .cast,
+      .distant,
+      .smudge,
+      .lasso {
         position: relative;
         width: 300px;
         height: 120px;
@@ -998,7 +1072,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        border: 40px solid oklch(0 0 0);
+        backdrop-filter: brightness(0);
         pointer-events: none;
       }
       .between {
@@ -1023,8 +1097,7 @@
       }
       .between .x::before {
         background: none;
-        border: 60px solid oklch(0 0 0);
-        box-sizing: border-box;
+        backdrop-filter: brightness(0);
       }
       .clipped::before {
         content: "";
@@ -1288,7 +1361,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        border: 60px solid oklch(0.3 0 0);
+        backdrop-filter: brightness(0.18);
         pointer-events: none;
       }
       .stackedge .t {
@@ -1302,7 +1375,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        border: 60px solid oklch(0.3 0 0);
+        backdrop-filter: brightness(0.18);
         pointer-events: none;
       }
       .pastinline {
@@ -1421,6 +1494,110 @@
       }
       .spacer {
         height: 1000px;
+      }
+      .tail .t,
+      .frame .t {
+        position: relative;
+      }
+      .tail .b {
+        position: absolute;
+        inset: 0;
+      }
+      .tail .b::before {
+        content: "";
+        position: absolute;
+        left: 140px;
+        top: 46px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 20px solid oklch(0 0 0);
+      }
+      .frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 4px solid oklch(0 0 0);
+      }
+      .inkbox::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: oklch(0 0 0 / 0.1);
+      }
+      .inkbox .t {
+        position: relative;
+      }
+      .inkbox::after {
+        content: "\25A0\25A0\25A0";
+        position: absolute;
+        left: 60px;
+        top: 0;
+        width: 10px;
+        height: 10px;
+        border: 1px solid oklch(0 0 0);
+        color: oklch(0 0 0);
+        font: 400 80px / 1 sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .hairline .t,
+      .cast .t,
+      .distant .t,
+      .smudge .t,
+      .lasso .t {
+        position: relative;
+      }
+      .hairline::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 0 2px oklch(0 0 0);
+        pointer-events: none;
+      }
+      .cast::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 300px;
+        height: 20px;
+        background: oklch(0.9 0 0);
+        box-shadow: 0 50px 0 0 oklch(0 0 0);
+      }
+      .distant::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 100px;
+        width: 300px;
+        height: 20px;
+        background: oklch(0 0 0);
+        box-shadow: 0 4px 0 0 oklch(0 0 0);
+      }
+      .smudge .b,
+      .lasso .b {
+        position: absolute;
+        inset: 0;
+      }
+      .smudge .b::before {
+        content: "";
+        position: absolute;
+        left: 140px;
+        top: 50px;
+        width: 20px;
+        height: 20px;
+        box-shadow: 0 0 0 10px oklch(0 0 0);
+      }
+      .lasso .b::before {
+        content: "";
+        position: absolute;
+        left: 146px;
+        top: 56px;
+        width: 8px;
+        height: 8px;
+        outline: 8px solid oklch(0 0 0);
       }
       .t {
         color: oklch(0 0 0);
@@ -1590,6 +1767,23 @@
           <span class="t">Sample text</span>
         </div>
       </div>
+    </div>
+    <div class="tail">
+      <div class="b"></div>
+      <span class="t">Sample text</span>
+    </div>
+    <div class="frame"><span class="t">Sample text</span></div>
+    <div class="inkbox"><span class="t">Sample text</span></div>
+    <div class="hairline"><span class="t">Sample text</span></div>
+    <div class="cast"><span class="t">Sample text</span></div>
+    <div class="distant"><span class="t">Sample text</span></div>
+    <div class="smudge">
+      <div class="b"></div>
+      <span class="t">Sample text</span>
+    </div>
+    <div class="lasso">
+      <div class="b"></div>
+      <span class="t">Sample text</span>
     </div>
   </body>
 </html>

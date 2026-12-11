@@ -74,7 +74,7 @@ interface Coverage {
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
    *  the drift gate's role-chain check (#660). Absent means 0. */
   references?: number
-  /** The entry names a display face through a `font-display-src` webfont. */
+  /** The entry records a webfont address under a `font-*-src` key. */
   webfont?: true
 }
 
@@ -97,10 +97,16 @@ interface Coverage {
 // point at (#659); its 2 bundle-only blues stay unannotated, so drift 54 =
 // annotated 52 + 2. `drift: 0` is a different claim and is refused below.
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
-  "11st": { annotated: 31, judged: 31, drift: 33 },
+  "11st": { annotated: 31, judged: 31, drift: 33, webfont: true },
   baemin: { annotated: 172, judged: 172, drift: 199, references: 70 },
   banksalad: { annotated: 187, judged: 187, drift: 187, references: 203 },
-  bezier: { annotated: 439, judged: 439, drift: 482, references: 1004 },
+  bezier: {
+    annotated: 439,
+    judged: 439,
+    drift: 482,
+    references: 1004,
+    webfont: true,
+  },
   chzzk: { annotated: 50, judged: 50, drift: 50 },
   class101: { annotated: 98, judged: 98, drift: 98 },
   codeit: {
@@ -114,12 +120,25 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   greeting: { annotated: 112, judged: 112, drift: 130, references: 51 },
   "gs-retail": { annotated: 23, judged: 23, drift: 23 },
   "gs-shop": { annotated: 52, judged: 52, drift: 52, references: 1 },
-  krds: { annotated: 44, judged: 44, drift: 55, references: 1 },
-  kyobobook: { annotated: 26, judged: 26, drift: 56, references: 1 },
+  kbstar: { annotated: 61, judged: 61, drift: 61 },
+  krds: { annotated: 44, judged: 44, drift: 55, references: 1, webfont: true },
+  kyobobook: {
+    annotated: 26,
+    judged: 26,
+    drift: 56,
+    references: 1,
+    webfont: true,
+  },
   laftel: { annotated: 32, judged: 32, drift: 32 },
   "lg-electronics": { annotated: 67, judged: 67, drift: 67 },
   likelion: { annotated: 39, judged: 39, drift: 39, references: 51 },
-  "line-design-system": { annotated: 24, judged: 24, drift: 24, references: 1 },
+  "line-design-system": {
+    annotated: 24,
+    judged: 24,
+    drift: 24,
+    references: 1,
+    webfont: true,
+  },
   nol: { annotated: 37, judged: 37, drift: 39, references: 1 },
   remember: { annotated: 76, judged: 76, drift: 76 },
   ridi: { annotated: 141, judged: 141, drift: 142, references: 240 },
@@ -130,7 +149,13 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   socar: { annotated: 37, judged: 37, drift: 40, references: 41 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
   toss: { annotated: 30, judged: 30, drift: 52, references: 2 },
-  "vapor-ui": { annotated: 226, judged: 226, drift: 226, references: 153 },
+  "vapor-ui": {
+    annotated: 226,
+    judged: 226,
+    drift: 226,
+    references: 153,
+    webfont: true,
+  },
   wanted: {
     annotated: 29,
     judged: 28,
@@ -261,9 +286,10 @@ describe("token gate coverage", () => {
   })
 
   it("keeps every webfont source reachable to the preview validator", () => {
-    // `findFontDisplaySrc` is how a brand's own display face reaches the
-    // preview `<head>`. When it stops matching, the preview silently falls back
-    // to Pretendard and nothing fails — the gap that shipped on `wanted`.
+    // `findFontDisplaySrc` is how the validator learns which webfont address
+    // the preview `<head>` has to carry. When it stops matching, a preview that
+    // never loads the face falls back silently and nothing fails — the gap that
+    // shipped on `wanted`.
     //
     // This calls the real function rather than re-testing its regex against the
     // raw file. An earlier version of this assertion did the latter, and would
@@ -284,7 +310,7 @@ describe("token gate coverage", () => {
       .sort()
     expect(
       resolved,
-      `entries whose font-display-src the validator resolves differ from the rows marked \`webfont: true\` — if the function stopped matching, the preview silently falls back to Pretendard; if an entry gained a display face, mark its row.`
+      `entries whose font-*-src address the validator resolves differ from the rows marked \`webfont: true\` — if the function stopped matching, a preview that never loads the face falls back silently; if an entry gained a webfont address, mark its row.`
     ).toEqual(recorded)
   })
 })

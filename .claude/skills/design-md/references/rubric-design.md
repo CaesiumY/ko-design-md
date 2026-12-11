@@ -1,10 +1,10 @@
-# RUBRIC — design.md review (10 points; pass ≥ 8)
+# RUBRIC — design.md review (10 points; pass: ≥ 8 and no `block`)
 
 The design-md-reviewer subagent uses this rubric to score `draft.md` against `research.md`. Output is a `review-{N}.json` with per-item scores and issues. The reviewer never edits the draft — only scores and explains.
 
 ## Item 1 — Schema validity (3 pts, hard requirement)
 
-Frontmatter must read as YAML and give the site's build values it accepts (`src/lib/site-frontmatter.ts` — the build fails on a key the site reads written with no value). Concretely:
+Frontmatter must read as YAML and give the site's build values it accepts (`src/lib/site-frontmatter.ts` — the build fails on a key the site reads written with no value, bar the keys in that file's `FALLBACK_KEYS`, which it treats as absent). Concretely:
 
 - All required keys present: `name, slug, category, last_updated, created_at, lang`. There is no `sources` key — `## References` is the only source list.
 - `name` is the Korean company/brand display name. If the design system has a distinct public name, `design_system_name` may be present as an optional string and is not a hard-fail requirement.
@@ -18,7 +18,7 @@ Frontmatter must read as YAML and give the site's build values it accepts (`src/
 
 **Failure modes**: typo'd key (`last-updated` instead of `last_updated`), Date object instead of string (not reachable through the frontmatter reader this item scores — the `yaml` 1.2 parser it uses keeps an unquoted ISO date as a string; the risk is a copy re-parsed outside the ko-design-md site by a YAML 1.1 parser such as js-yaml, which reads an unquoted ISO date as a Date. The template quotes both dates), off-enum category (`fintech`, `media`), an empty `## References`, an `api.anthropic.com/v1/design/h/...` handoff link (or `.claude/cache/...` path) left in `## References`, a leftover frontmatter `sources` list, slug with capitals or underscores, expected logo `https://getdesign.kr/logos/toss.png` omitted from frontmatter or downgraded to a site-relative `/logos/toss.png`.
 
-This item is **hard-fail**: if any sub-check fails, deduct the full 3 pts and mark `severity: block` in the issue list. The skill body refuses to advance to the user checkpoint without a valid frontmatter.
+This item is **hard-fail**: if any sub-check fails, deduct the full 3 pts and mark `severity: block` in the issue list. A round with that block does not pass; if the third round still has not passed, the draft goes to the user checkpoint as not passed (`SKILL.md` 6c, Stage 7).
 
 ## Item 2 — Stitch section coverage (2 pts)
 
@@ -44,7 +44,9 @@ Color values are expressed in OKLCH only — declared in the frontmatter `colors
 - A `components:` row for a package component token whose key the rules leave undecided (a non-colour value the map admits, or a final step that starts with `background` or `text` and carries any suffix other than `Hover`, a colour whose last step starts with none of `background`, `text`, `border`, `icon`, `accent`, `color`, or one whose final key (after any path step the entry drops) would collide with another package path's key or a bundle component's `###` name or map row key — stitch-format.md, "Variants are flat names") is a `block` issue whatever the score: the token stays in the body's package token table and is listed under `## Known Gaps`, until a keying rule for it is added to stitch-format.md.
 - Such an undecided-key token in the body's package token table with no `## Known Gaps` bullet starting with the fixed form `` `{package path}` — 키 미정(패키지 컴포넌트 토큰) `` is a `block` issue whatever the score: the Stage 7 checkpoint finds the list by that form.
 - When `research.md` shows the brand publishes a role layer on top of its palette, the draft must carry it as stitch-format.md, "Role → palette reference rows", requires — a `## Colors` role table **and** a reference row for each role that section says gets one. Judge "published" and "gets a row" by that section, not by this summary. A layer written only in prose or token-line comments, a role the upstream points at a palette step carried only as that step's literal value, a missing table, or a missing row for a role that gets one is a `block` issue whatever the score. A table whose roles all stay out of the rows for the reasons that section gives (an opacity ramp, nothing upstream to point at) is not a defect. Nothing machine-checks a layer the draft leaves out, so this is yours.
+- A top-level `font-*-src` address is only for a brand face whose open license `research.md` cites (stitch-format.md, "Webfont source URLs"). An address for a proprietary face, for a substitute, or for a face with no cited license is a `block` issue whatever the score, and so is a substitute written into a `fonts:` stack as the brand's own face — a stand-in that no cited source shows the brand using; a fallback the brand's own stack lists is not one. A proprietary face named in a stack with no address is correct. An openly licensed face whose address `research.md` captured but the draft leaves out, or an unpinned address where `research.md` shows a version or commit to pin, is a `warn`.
 - Theme pairs name the dark side with the `dark-` prefix and leave the light side's name bare, with no theme suffix on either (stitch-format.md, "Per-theme palettes need distinct names" — a lightness step such as `primary-dark` is not a theme pair). No machine check holds this (#636 left a guard out because every narrowing still raised false positives), so a theme-suffixed pair is a `block` issue whatever the score. This is about light/dark pairs: a parallel-theme prefix required by stitch-format's parallel-theme rule (`mint-systemMainPrimary`, `dark-mint-systemMainPrimary`) is not a bare-name violation.
+- A colour value whose colour has a row in the colour table (`oklch_table_path`, converted from research.md before the draft) carries that row's numbers. Find the row by the colour the value stands for — the hex in the token's trailing comment, or the hex, `rgb()` or `rgba()` research.md gives for it — and compare L, C, H and alpha; one number spelled two ways (`0` and `0.000`, `.08` and `8%`) is not a difference. Where research.md states the opacity apart from the colour, L C H come from the row and the alpha from research.md. Hue is not compared when the row's chroma is `0.000`: a grey has none. A different number is a `block` issue whatever the score, with the row's value in `fix`. This bullet checks only that the value was copied; whether an OKLCH agrees with its hex stays with the draft gate, which measures it as one colour distance. Not judged by this bullet: a colour with no row, and a value research.md itself gives as `oklch(…)`.
 - 0 pts: hex/rgba colors anywhere; contradicting numbers between sections.
 
 **Failure modes**: `## Colors` says primary is `oklch(0.7 0.18 50)` but `## Components` references `#FF8800`; `## Typography` calls it "Pretendard" in one place and "Pretendard Variable" in another.
@@ -104,4 +106,4 @@ A tagline line that fails any of the three is a `block` issue whatever the score
 }
 ```
 
-`passed = score >= 8`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (must fix to pass) or `warn` (should fix but not blocking).
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (the round does not pass while one is listed, whatever the score) or `warn` (should fix but not blocking).

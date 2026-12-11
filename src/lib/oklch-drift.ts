@@ -238,6 +238,13 @@ const PREVIEW_TOKEN_ALIASES: Partial<
   ],
   "gs-retail": [["", "gsr-"]],
   "gs-shop": [["", "gs-"]],
+  // The four published colours are named `kb-*` in the md (`kb-yellow-positive`),
+  // so the preview's namespace doubles on them (`--kb-kb-yellow-positive`). The
+  // catch-all alone skips a name that already starts with its target.
+  kbstar: [
+    ["kb-", "kb-kb-"],
+    ["", "kb-"],
+  ],
   krds: [["", "krds-"]],
   kyobobook: [["", "kds-"]],
   laftel: [["", "lft-"]],
@@ -783,7 +790,7 @@ const SELECT_KEEPS: ReadonlySet<string> = new Set([
  * `<template>`) is wrapped in an at-rule here, so its declarations are never
  * a theme root, as an `@media` block's are not.
  */
-function styleBlocks(previewHtml: string): Array<string> {
+export function styleBlocks(previewHtml: string): Array<string> {
   // parse5 is the parser inside jsdom, used directly for two reasons. Its
   // scripting flag is on by default, as in the browser and the Chromium that
   // measures contrast, so `<noscript>` content is raw text; jsdom parses with

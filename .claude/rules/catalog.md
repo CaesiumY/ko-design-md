@@ -11,6 +11,7 @@ paths:
   - "src/lib/google-designmd-corpus.test.ts"
   - "src/lib/role-reference-rows.test.ts"
   - "src/lib/license-notice-consistency.test.ts"
+  - "src/lib/preview-external-fonts.ts"
   - "scripts/validate-draft.ts"
   - "scripts/validate-spec.ts"
   - "scripts/spec-report.ts"
@@ -59,8 +60,8 @@ paths:
 - **본문 `{map.name}` 참조 검사가 읽는 모양과 일부러 읽지 않는 모양의 목록은 `src/lib/draft-validator.ts` 의
   `checkTokenReferences` 주석이 정본이다** — 리뷰가 새 모양을 들고 오면 규칙을 늘리기 전에 그 목록과 대조할 것.
 - **새 항목은 슬러그별 표에 자기 줄을 적는다. 아래가 그 전부이고, 다른 곳엔 통합 목록이
-  없다.** 셋은 늘 필요하고 일곱은 조건부다(그중 `PREVIEW_TOKEN_ALIASES` 와 `COMPONENT_COUNTS` 는 새 항목 거의
-  전부에 해당한다).
+  없다.** 「언제」 열이 「항상」인 곳은 늘 필요하고 나머지는 조건부다(그중 `PREVIEW_TOKEN_ALIASES` 와
+  `COMPONENT_COUNTS` 는 새 항목 거의 전부에 해당한다).
 
   | 등록처 | 위치 | 언제 |
   | --- | --- | --- |
@@ -70,9 +71,11 @@ paths:
   | `TOKEN_COVERAGE` | `token-coverage.test.ts` | 항상 (양방향 정확값) |
   | `BASELINE_TABLE` | `contrast-baseline.ts` | 항상 (슬러그마다 **4행**) |
   | `NOTICE` 자산 인벤토리 | `NOTICE` | `public/logos/` 에 새 파일을 놓을 때 (로고 필수라 사실상 늘 — 기존 파일을 재사용할 때만 빠진다) |
+  | `NOTICE` 외부 글꼴 목록 (External preview fonts) | `NOTICE` | 프리뷰가 외부 글꼴을 불러올 때 (주소마다 한 줄, 양방향 — 실패 메시지가 적을 줄을 낸다) |
   | missing-primary 배열 | `google-designmd-corpus.test.ts` | `primary` 라는 이름의 토큰이 **없을 때** |
   | `KNOWN_SPEC_LIMITATIONS` | `src/lib/spec-limitations.ts` | `%` radius 를 쓸 때 |
   | `COMPONENT_COUNTS` | `google-designmd-corpus.test.ts` | frontmatter `components:` 를 쓸 때 (정확값 — 새 항목은 사실상 늘) |
+  | `DARK_OVERRIDE_RULES` | `src/lib/dark-sheet-backlog.ts` | 프리뷰의 다크가 토큰 밖에서 라이트와 다르게 적는 것이 있을 때 (정확값 — 실패 메시지가 적을 줄을 낸다. `.claude/rules/preview.md` 의 다크 항) |
   | 역할 표 대조 함수 (`CASES`) | `role-reference-rows.test.ts` | 본문 역할 표의 역할을 frontmatter 참조 행으로도 실을 때 — 브랜드가 역할 계층을 발행했고 상류가 단일 팔레트 토큰이나 다른 역할을 가리키는 역할이 있으면 늘 그렇다 (양방향 · 등록 누락은 가드가 막는다) |
 
   **`PREVIEW_TOKEN_ALIASES` 를 빠뜨리면 조용히 0건 비교가 된다** — 드리프트 게이트가 이름을
@@ -80,7 +83,7 @@ paths:
   `docs/preview-contrast-baseline.md` 에도 있어야 한다.
 
   위 등록처는 전부 총계가 아니라 슬러그 단위라 동시에 열린 카탈로그 PR 끼리 서로를 깨지 않는다.
-  **다만 표 자체가 새로 생기는 경우는 막아 주지 않는다** — 루트 `CLAUDE.md` 「기여 관례」의 합본 재검증 항을 볼 것.
+  **다만 표 자체가 새로 생기는 경우는 막아 주지 않는다** — 루트 `CLAUDE.md` 「기여 관례」의 합본 검사 항을 볼 것.
 - **기존 항목의 팔레트(`colors:` 나 `OBSERVED_COLOURS` 의 관찰색 목록)를 바꾸면, 그 항목이 발행색 분류표에 행이
   있는 한 그 PR 의 CI run 으로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다**(#669). 분류 run 기록이 분류에
   쓴 팔레트의 지문을 담아, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다. 무엇이 지문을 바꾸는지와, 이 기록이

@@ -23,6 +23,82 @@ export const DESIGN_MD_RUBRIC_PREVIEW =
 export const DESIGN_MD_STITCH_FORMAT =
   ".claude/skills/design-md/references/stitch-format.md"
 
+// The board-prep reference inputs and templates (#785), read by the guard test
+// beside them. A directory here is one that test walks or lists, taking
+// whatever files it finds. Every file the test opens by name has its own
+// literal below, so renaming one fails the existence check in
+// `skill-asset-paths.test.ts` rather than surfacing as a missing-file error.
+export const DESIGN_MD_BOARD_PREP_DIR = ".claude/skills/design-md/board-prep"
+export const DESIGN_MD_BOARD_PREP_README =
+  ".claude/skills/design-md/board-prep/README.md"
+export const DESIGN_MD_BOARD_PREP_TEMPLATES =
+  ".claude/skills/design-md/board-prep/templates"
+export const DESIGN_MD_BOARD_PREP_FIXTURES =
+  ".claude/skills/design-md/board-prep/fixtures"
+export const DESIGN_MD_BOARD_PREP_SAMPLE_BOARD =
+  ".claude/skills/design-md/board-prep/fixtures/sample-board/Sample.dc.html"
+export const DESIGN_MD_BOARD_PREP_KB_CLAIMS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/claims"
+export const DESIGN_MD_BOARD_PREP_KB_VERIFY =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/verify"
+export const DESIGN_MD_BOARD_PREP_KB_ADOPTED =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/verify/adopted.json"
+export const DESIGN_MD_BOARD_PREP_KB_LEDGER =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/tokens.json"
+export const DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/tokens-check.json"
+export const DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/ledger/oklch-table.md"
+export const DESIGN_MD_BOARD_PREP_KB_CANVAS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/board/canvas.json"
+export const DESIGN_MD_BOARD_PREP_KB_REVIEW =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/board-review-1.json"
+export const DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/board-keys.json"
+export const DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/review/changed-keys-r1.json"
+
+// The screen-collection results both brands produced (#790). The collector's
+// unit test tallies samples rebuilt from each file and expects the file's own
+// lines back. The kbstar files are the record shape the collector writes; a
+// nol file is that record's `collected` block on its own.
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-branch-1440.json"
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-branch-375.json"
+export const DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/kbstar/collect/render-obank-main-1440.json"
+export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440 =
+  ".claude/skills/design-md/board-prep/fixtures/nol/collect/home1440_collect.json"
+export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_375 =
+  ".claude/skills/design-md/board-prep/fixtures/nol/collect/home375_collect.json"
+
+// Board prep's scripts (#790). The collector's CLI test runs the browser check
+// and the collector with no browser installed; the board-prep contract test holds the skill's
+// `pnpm board-prep:*` commands to the package scripts that run these files.
+export const DESIGN_MD_CHECK_BROWSER_SCRIPT =
+  ".claude/skills/design-md/scripts/check-browser.ts"
+export const DESIGN_MD_COLLECT_SCREENS_SCRIPT =
+  ".claude/skills/design-md/scripts/collect-screens.ts"
+export const DESIGN_MD_LIST_CACHE_FILES_SCRIPT =
+  ".claude/skills/design-md/scripts/list-cache-files.ts"
+// Where the collector's flags are parsed, read for the flags the prose passes.
+export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/plan.ts"
+// An entry cache the collector's CLI test makes for itself and removes after
+// (the cache folder is gitignored). The collector only writes directly under
+// this repository's `.claude/cache/design-md`, so the test cannot use a temp
+// folder. Not in `ALL_SKILL_ASSET_PATHS`: it exists only while that test runs.
+export const DESIGN_MD_COLLECT_TEST_CACHE =
+  ".claude/cache/design-md/zz-collect-screens-test"
+// The research half of board prep's procedure, which Stage 4b2 points at.
+export const DESIGN_MD_BOARD_PREP_RESEARCH =
+  ".claude/skills/design-md/references/board-prep-research.md"
+
+// The script Stage 5b runs through its package script (#786).
+export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
+  ".claude/skills/design-md/scripts/oklch-table.ts"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -76,6 +152,32 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
   DESIGN_MD_STITCH_FORMAT,
+  DESIGN_MD_BOARD_PREP_DIR,
+  DESIGN_MD_BOARD_PREP_README,
+  DESIGN_MD_BOARD_PREP_TEMPLATES,
+  DESIGN_MD_BOARD_PREP_FIXTURES,
+  DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
+  DESIGN_MD_BOARD_PREP_KB_CLAIMS,
+  DESIGN_MD_BOARD_PREP_KB_VERIFY,
+  DESIGN_MD_BOARD_PREP_KB_ADOPTED,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK,
+  DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE,
+  DESIGN_MD_BOARD_PREP_KB_CANVAS,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
+  DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375,
+  DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440,
+  DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440,
+  DESIGN_MD_BOARD_PREP_NOL_COLLECT_375,
+  DESIGN_MD_CHECK_BROWSER_SCRIPT,
+  DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
+  DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

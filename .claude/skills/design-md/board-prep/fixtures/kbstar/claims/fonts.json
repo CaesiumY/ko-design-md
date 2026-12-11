@@ -1,0 +1,82 @@
+{
+  "angle": "fonts",
+  "retrieved_at": "2026-11-21",
+  "claims": [
+    {
+      "id": "fonts-19",
+      "statement": "CI 페이지는 로고타입 디자인을 친근하고 따뜻한 느낌의 손글씨 서체로 설명한다. 이것은 본문용 KB금융체의 설명과 다른 문장이다.",
+      "value": "",
+      "kind": "발행",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/ci.htm",
+      "evidence": "raw/html/kbfg-ci.html 2682행 p.detail-desc.gray",
+      "quote": "",
+      "absence": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "fonts-22",
+      "statement": "obank 와 omoney 의 font.css 에서 `<!--` 줄 끝에 한국어 주석이 있으나 로컬 사본의 글자가 깨져 읽을 수 없다. 주석 바로 뒤에 굵은 본문체와 KBDisplay 선언이 이어진다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://obank.kbstar.com/common/font/font.css?20181129",
+      "evidence": "raw/css/obank.kbstar.com/common__font__font.css 8행(깨진 문자). euc-kr 로 다시 풀어도 복원되지 않음",
+      "quote": "",
+      "absence": false,
+      "confidence": "low"
+    },
+    {
+      "id": "fonts-26",
+      "statement": "obank 본 스타일시트의 전역 선택자는 font-family 를 KBText, 맑은 고딕, Malgun Gothic, 돋움, Dotum, AppleGothic, Helvetica, Sans-serif 순으로 둔다.",
+      "value": "'KBText','맑은 고딕','Malgun Gothic','돋움',Dotum,AppleGothic,Helvetica,Sans-serif",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_main_2017.css?20231113",
+      "evidence": "raw/css/oimg1.kbstar.com/css__osite__obank_main_2017.css 5행. render-obank-main-1440.json bodyFont 도 KBText 로 시작",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "fonts-27",
+      "statement": "PC 스타일시트 집계에서 가장 많이 선언된 font-family 는 'KBText', 맑은 고딕, Malgun Gothic 스택이다(123회). 두 번째는 맑은 고딕, Malgun Gothic, 돋움, Dotum, Helvetica, AppleGothic, Sans-serif(69회)이다.",
+      "value": "'KBText', '맑은 고딕', 'Malgun Gothic' (123회)",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/osite/obank_2018_main.css",
+      "evidence": "measure/css-aggregate.json font_family 상위(한글은 파일에서 깨져 저장됨, 원 CSS 로 대조). 예: raw/css/oimg1.kbstar.com/css__osite__obank_2018_main.css 11행",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "fonts-28",
+      "statement": "KBText 는 2018년 개편 스타일시트에서 영역 전체 선택자(`.nav-snb *` 같은 꼴)에 !important 로 걸려 메뉴, 상품 목록, 푸터, 검색 영역을 덮는다. 본 제목 일부는 bold 로 지정된다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "bank-web",
+      "source_url": "https://oimg1.kbstar.com/css/ocommon/common_2018.css",
+      "evidence": "raw/css/oimg1.kbstar.com/css__ocommon__common_2018.css 116, 205, 291, 317행. css__osite__obank_2018_content.css 74행(font-weight:bold)",
+      "quote": "",
+      "absence": false,
+      "confidence": "high"
+    },
+    {
+      "id": "fonts-39",
+      "statement": "WebSearch 로 KB금융체의 무료 배포나 외부 공개를 알리는 공식 페이지나 보도자료를 찾지 못했다. 공식 근거는 전용서체 소개 페이지뿐이며 사용 범위(그룹 내부용인지)는 적혀 있지 않다.",
+      "value": "",
+      "kind": "관측",
+      "layer": "group-ci",
+      "source_url": "https://www.kbfg.com/kor/about/corporate/font.htm",
+      "evidence": "WebSearch 두 번(2026-11-21)에서 공식 배포 문서 없음. kbfg.com 전용서체 페이지만 해당",
+      "quote": "",
+      "absence": true,
+      "confidence": "low"
+    }
+  ],
+  "gaps": [
+    "웹폰트 파일(KBFGTextL.woff 등)을 받지 않았다. 실제 URL 응답과 폰트 내부 이름, 글리프 일치 여부를 확인하지 못했고 KBText 가 KB금융체와 같은 서체인지는 이름 대조 추정(해석)에 그친다."
+  ],
+  "stop_signals": []
+}
