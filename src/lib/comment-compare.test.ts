@@ -326,7 +326,7 @@ describe("compareSources with line breaks that change meaning", () => {
       "// eslint-disable-next-line no-console\n// prints it\nconsole.log(1)\n"
     expect(compareSources("a.ts", before, after)).toMatchObject({
       kind: "code",
-      after: "eslint-disable-next-line no-console",
+      after: "eslint-disable-next-line no-console (moved, or on other code)",
     })
   })
 
@@ -353,5 +353,72 @@ describe("compareSources with a long @ts-expect-error reason", () => {
     const after =
       "// @ts-expect-error the type is wrong\nconst n: number = 'x'\n"
     expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+})
+
+describe("compareSources with syntax that a line break splits", () => {
+  it("sees a class modifier split from its member", () => {
+    const before = "class C { async /* a */ f() {} }\n"
+    const after = "class C { async /* a\n */ f() {} }\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("sees a line break before an arrow", () => {
+    const before = "const g = (a: number) /* a */ => a\n"
+    const after = "const g = (a: number) /* a\n */ => a\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("lets Prettier join an object onto one line", () => {
+    const before = "const x = {\n  a: 1, // first\n  b: 2,\n}\n"
+    const after = "const x = { a: 1, b: 2 }\n"
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+})
+
+describe("compareSources with the line a directive binds to", () => {
+  it("sees the next line's code change under eslint-disable-next-line", () => {
+    const before =
+      "// eslint-disable-next-line no-console\nconst x = [console.log(1)]\n"
+    const after =
+      "// eslint-disable-next-line no-console\nconst x = [\n  console.log(1),\n]\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("lets the reason of eslint-disable-line change", () => {
+    const before = "console.log(1) // eslint-disable-line no-console -- old\n"
+    const after = "console.log(1) // eslint-disable-line no-console -- new\n"
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+
+  it("sees eslint-disable-line moved off a multi-line token's last line", () => {
+    const before = "const s = `a\nb` // eslint-disable-line x\n"
+    const after = "// eslint-disable-line x\nconst s = `a\nb`\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("sees a block comment line put under @ts-expect-error", () => {
+    const before = "// @ts-expect-error wrong\nconst n: number = 'x'\n"
+    const after =
+      "// @ts-expect-error wrong\n/* note */\nconst n: number = 'x'\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("reads JSX text that looks like a structure label as text", () => {
+    const before = "const a = <p>x</p>\n"
+    const after = "const a = <p>(Block)</p>\n"
+    expect(compareSources("a.tsx", before, after)).toMatchObject({
+      kind: "code",
+    })
   })
 })

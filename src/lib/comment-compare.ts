@@ -20,6 +20,7 @@ type Leaf = {
   text: string
   line: number
   pos: number
+  end: number
   testName: boolean
   jsxText: boolean
   // For a directive: where it sits among the code tokens, so moving it counts.
@@ -146,6 +147,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         text,
         line: line(node),
         pos: node.getStart(source),
+        end: node.getEnd(),
         testName,
         jsxText: false,
         anchor: "",
@@ -161,6 +163,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         text,
         line: line(node),
         pos: node.getStart(source),
+        end: node.getEnd(),
         testName: false,
         jsxText: true,
         anchor: "",
@@ -169,8 +172,6 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
   }
   const visit = (node: ts.Node, inTestName: boolean): void => {
     if (isJsDoc(node)) return
-    // A line break in a comment can end a statement (`return /*\n*/ 1`).
-    if (isStatement(node)) push(node, STATEMENT, false)
     if (ts.isJsxExpression(node) && node.expression === undefined) return
     if (ts.isParenthesizedExpression(node) && reflowParentheses(node)) {
       visit(node.expression, inTestName)
@@ -204,24 +205,30 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         node.kind === ts.SyntaxKind.TemplateHead ||
         node.kind === ts.SyntaxKind.TemplateMiddle ||
         node.kind === ts.SyntaxKind.TemplateTail
-      push(node, node.getText(source), inTestName && literalPart)
+      // TypeScript parses `a \n => a`, but JavaScript does not.
+      const brokenArrow =
+        node.kind === ts.SyntaxKind.EqualsGreaterThanToken &&
+        /[\n\r\u2028\u2029]/.test(
+          source.text.slice(node.getFullStart(), node.getStart(source))
+        )
+      const text = node.getText(source)
+      push(
+        node,
+        brokenArrow ? `(line break) ${text}` : text,
+        inTestName && literalPart
+      )
       return
     }
+    // A line break in a comment can change the tree without changing a token
+    // (`return /*\n*/ 1`), so each node's kind counts too.
+    if (node.kind !== ts.SyntaxKind.SyntaxList)
+      push(node, `(${ts.SyntaxKind[node.kind]})`, false)
     children.forEach((child, i) => {
       if (!reflowToken(node, children, i)) visit(child, inTestName)
     })
   }
   visit(source, false)
   return out
-}
-
-const STATEMENT = "(statement start)"
-
-function isStatement(node: ts.Node): boolean {
-  return (
-    node.kind >= ts.SyntaxKind.FirstStatement &&
-    node.kind <= ts.SyntaxKind.LastStatement
-  )
 }
 
 // Tokens Prettier adds or drops with line breaks: a trailing comma (but not one that
@@ -260,11 +267,6 @@ function commentBody(comment: string): string {
     .trimEnd()
 }
 
-// ESLint binds these to a line, so the line counts too. TypeScript's @ts-* skip
-// comment lines, so for them only the place among the code tokens counts.
-const SAME_LINE = /^eslint-disable-line\b/
-const NEXT_LINE = /^eslint-disable-next-line\b/
-
 function tokensBefore(code: ReadonlyArray<Leaf>, pos: number): number {
   let low = 0
   let high = code.length
@@ -276,6 +278,16 @@ function tokensBefore(code: ReadonlyArray<Leaf>, pos: number): number {
   return low
 }
 
+// These act on one line, so which code sits on that line counts too.
+const SAME_LINE = /^eslint-disable-line\b/
+const NEXT_LINE = /^eslint-disable-next-line\b/
+// TypeScript looks past blank lines and `//` lines for the line these act on.
+const TS_LINE = /^@ts-(?:expect-error|ignore)\b/
+
+function lineOf(source: ts.SourceFile, pos: number): number {
+  return source.getLineAndCharacterOfPosition(pos).line + 1
+}
+
 function anchor(
   source: ts.SourceFile,
   code: ReadonlyArray<Leaf>,
@@ -283,15 +295,31 @@ function anchor(
   directive: string
 ): string {
   const tokens = tokensBefore(code, range.pos)
-  const lineOf = (pos: number) =>
-    source.getLineAndCharacterOfPosition(pos).line + 1
+  const commentLine = lineOf(source, range.pos)
+  const lastLine = lineOf(source, range.end)
+  const startingOn = (line: number) => {
+    let count = 0
+    while (code.at(tokens + count)?.line === line) count++
+    return count
+  }
   if (SAME_LINE.test(directive)) {
-    const onCodeLine = code.at(tokens - 1)?.line === lineOf(range.pos)
-    return `${tokens} ${onCodeLine ? "after code" : "own line"}`
+    let count = 0
+    while (
+      tokens - count > 0 &&
+      lineOf(source, code[tokens - count - 1].end) === commentLine
+    )
+      count++
+    return `${tokens} same line ${count}`
   }
   if (NEXT_LINE.test(directive)) {
-    const next = tokens < code.length ? code[tokens].line : lineOf(range.end)
-    return `${tokens} +${next - lineOf(range.end)}`
+    return `${tokens} next line ${startingOn(lastLine + 1)}`
+  }
+  if (TS_LINE.test(directive)) {
+    const lines = source.text.split(/\r?\n/)
+    let target = lastLine + 1
+    while (target <= lines.length && /^\s*(?:\/\/.*)?$/.test(lines[target - 1]))
+      target++
+    return `${tokens} line ${startingOn(target)}`
   }
   return String(tokens)
 }
@@ -319,8 +347,9 @@ function directives(
         const directive = match[0].replace(/\s+/g, " ").trim()
         out.push({
           text: directive,
-          line: source.getLineAndCharacterOfPosition(range.pos).line + 1,
+          line: lineOf(source, range.pos),
           pos: range.pos,
+          end: range.end,
           testName: false,
           jsxText: false,
           anchor: anchor(source, code, range, directive),
@@ -360,7 +389,9 @@ function firstSyntaxError(source: ts.SourceFile): ts.Diagnostic | undefined {
 
 const TEST_NAME_SLOT = "\u0000test-name"
 const slot = (leaf: Leaf) =>
-  leaf.testName ? TEST_NAME_SLOT : `${leaf.text}\u0000${leaf.anchor}`
+  leaf.testName
+    ? TEST_NAME_SLOT
+    : `${leaf.jsxText ? "jsx" : ""}\u0000${leaf.text}\u0000${leaf.anchor}`
 
 type CodeDifference = Extract<Comparison, { kind: "code" }>
 
@@ -382,7 +413,12 @@ function firstDifference(
         beforeLine: left?.line ?? before.at(-1)?.line ?? 1,
         afterLine: right?.line ?? after.at(-1)?.line ?? 1,
         before: left?.text ?? "(end of file)",
-        after: right?.text ?? "(end of file)",
+        after:
+          right === undefined
+            ? "(end of file)"
+            : right.text === left?.text
+              ? `${right.text} (moved, or on other code)`
+              : right.text,
       }
     }
   }

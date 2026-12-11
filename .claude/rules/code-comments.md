@@ -41,12 +41,14 @@ paths:
 ## 주석만 바꾼 PR
 
 `pnpm comments:compare [--base <ref>]` 가 기준(기본 `origin/main`)과의 merge-base 와 작업 트리의 코드를 주석을
-뺀 상태로 비교한다. 줄바꿈, 그리고 Prettier 가 줄 수에 따라 넣고 빼는 괄호와 끝 쉼표는 차이로 보지 않는다.
+뺀 상태로 비교한다. 줄바꿈, 그리고 Prettier 가 줄 수에 따라 넣고 빼는 괄호와 끝 쉼표는 차이로 보지 않는다. 다만 주석 안
+줄바꿈이 구문을 바꾸면(`return /*` 다음 줄 `*/ 1` 처럼 문장이 끊기는 경우) 차이로 본다.
 
 - 코드가 같으면 통과한다.
 - 코드가 다르면 파일과 첫 차이의 위치를 찍고 실패한다. 더하거나 지운 파일, 파싱되지 않는 파일도 실패다.
 - 지시문 주석(`@ts-expect-error`, `eslint-disable`, `@vite-ignore`, `@vitest-environment` 등)은 코드로 본다. 지시문
-  뒤의 이유 글은 고쳐도 된다.
+  뒤의 이유 글은 고쳐도 된다. 줄에 붙는 지시문(`eslint-disable-line`, `eslint-disable-next-line`, `@ts-expect-error`,
+  `@ts-ignore`)은 붙는 줄의 코드가 달라져도 차이로 본다.
 - 테스트 이름(`describe`, `it`, `test` 의 첫 인자)만 바뀐 곳은 실패하지 않고 따로 목록으로 낸다.
 
 주석 정리 PR 은 이 결과를 Evidence 에 그대로 적는다.
