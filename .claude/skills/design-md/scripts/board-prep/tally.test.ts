@@ -42,7 +42,9 @@ const countedOf = (path: string): Counted =>
 
 // `#5A5A5A@0.15` back to what getComputedStyle returns.
 function cssColor(hex: string): string {
-  const [rgb, alpha] = hex.split("@")
+  const parts = hex.split("@")
+  const [rgb] = parts
+  const alpha = parts.at(1)
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(rgb.slice(i, i + 2), 16))
   return alpha === undefined
     ? `rgb(${r}, ${g}, ${b})`
@@ -226,11 +228,12 @@ describe("board-prep tally: the record a collection writes", () => {
       raw: RAW,
     })
     expect(Object.keys(record)).toEqual(Object.keys(fixture))
-    expect(Object.keys(record.collected ?? {})).toEqual(
+    if (!("collected" in record)) throw new Error("expected a counted record")
+    expect(Object.keys(record.collected)).toEqual(
       Object.keys(fixture.collected)
     )
-    expect(Object.keys(record.probe ?? {})).toEqual(Object.keys(fixture.probe))
-    expect(Object.keys(record.probe?.components ?? {})).toEqual(
+    expect(Object.keys(record.probe)).toEqual(Object.keys(fixture.probe))
+    expect(Object.keys(record.probe.components)).toEqual(
       Object.keys(fixture.probe.components)
     )
   })
@@ -244,7 +247,7 @@ describe("board-prep tally: the record a collection writes", () => {
       error: "net::ERR_NAME_NOT_RESOLVED",
     })
     expect(record).toMatchObject({ ok: false, status: null, viewport: 1440 })
-    expect(record.collected).toBeUndefined()
+    expect(record).not.toHaveProperty("collected")
   })
 })
 

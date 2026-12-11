@@ -17,11 +17,11 @@
 // the page's text forbidding automated access is handed back (`access.ts`) so
 // the caller stops; robots.txt is checked by the caller before opening.
 
+import { COMPONENT_SELECTORS, pageRecord } from "./tally"
+import { accessNotice } from "./access"
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { RawPage } from "./tally"
-import { COMPONENT_SELECTORS, pageRecord } from "./tally"
 import type { Target } from "./plan"
-import { accessNotice } from "./access"
 
 const NAV_TIMEOUT_MS = 30_000
 // After the load event, how long to let a client-rendered page fill in.
@@ -159,9 +159,10 @@ function readPage(limits: {
       continue // a cross-origin sheet the page may not read
     }
     for (const rule of rules) {
-      const styleRule = rule as CSSStyleRule
-      if (!/^(?::root|html)$/.test(styleRule.selectorText ?? "")) continue
-      for (const name of styleRule.style)
+      // A grouping rule such as @media has no selector to read.
+      if (!(rule instanceof CSSStyleRule)) continue
+      if (!/^(?::root|html)$/.test(rule.selectorText)) continue
+      for (const name of rule.style)
         if (
           name.startsWith("--") &&
           Object.keys(props).length < limits.maxProps

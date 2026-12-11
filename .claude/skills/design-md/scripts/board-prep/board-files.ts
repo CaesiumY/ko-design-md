@@ -55,7 +55,7 @@ export function parseBoardArgs(
     const flag = argv[i]
     if (flag !== "--cache" && !(flags as Array<string>).includes(flag))
       throw new UsageError(`Unknown argument: ${flag}`)
-    const value = argv[i + 1]
+    const value = argv.at(i + 1)
     if (value === undefined || value.startsWith("--"))
       throw new UsageError(`${flag} requires a value`)
     if (values.has(flag)) throw new UsageError(`${flag} is given twice`)

@@ -344,9 +344,12 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
 
   it("lists each artboard once on the canvas, in range and apart", () => {
     const canvas = repoJson(DESIGN_MD_BOARD_PREP_KB_CANVAS)
-    const frames = Object.entries(canvas.boards) as Array<
-      [string, { x: number; y: number; w: number; h: number }]
-    >
+    const frames = Object.entries<{
+      x: number
+      y: number
+      w: number
+      h: number
+    }>(canvas.boards)
     expect([...canvas.order].sort()).toEqual(frames.map(([f]) => f).sort())
     for (const [file, { w, h }] of frames)
       for (const side of [w, h]) {

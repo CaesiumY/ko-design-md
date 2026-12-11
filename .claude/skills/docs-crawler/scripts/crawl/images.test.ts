@@ -3,10 +3,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  INLINE_IMAGE_PLACEHOLDER,
   decodeDataUri,
   extractDataUris,
   extractImageUrls,
-  INLINE_IMAGE_PLACEHOLDER,
   localDataUriName,
   localImageName,
   rewriteImageUrls,
