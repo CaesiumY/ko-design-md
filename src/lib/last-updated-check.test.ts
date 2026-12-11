@@ -7,19 +7,6 @@ import {
   mergeMismatchNote,
 } from "./last-updated-check"
 
-// The rule: editing a services/*.md means bumping its `last_updated`. It drives
-// sitemap `lastmod`, RSS ordering, and the home Updated badge, so a stale date
-// is not cosmetic — the entry silently sorts as if it had not changed.
-//
-// Comparing the VALUE against the commit date, rather than asking whether the
-// `last_updated` line appears in the diff, is deliberate. Replaying the last 18
-// md-touching commits showed the two disagree in both directions:
-//   • three same-day follow-up edits already carried the right date, so no diff
-//     line appeared — a line-based check calls all three violations;
-//   • `be494be` bumped three files to 2026-07-27 while committing on 07-29 —
-//     the date was written from memory, which the rule explicitly warns about.
-//     A line-based check sees a bump and passes.
-
 function doc(lastUpdated: string | null): string {
   const lu = lastUpdated === null ? "" : `last_updated: "${lastUpdated}"\n`
   return `---\nname: 데모\nslug: demo\n${lu}created_at: "2026-05-01"\n---\n\n본문이다.\n`
@@ -39,8 +26,6 @@ describe("checkLastUpdated", () => {
   })
 
   it("accepts an unchanged date when the edit lands the same day", () => {
-    // The follow-up-edit case: #204 and #205 both touched socar.md on 08-02
-    // when it already read 2026-08-02. Nothing to bump; not a violation.
     const r = checkLastUpdated({
       file: FILE,
       raw: doc("2026-08-02"),
@@ -61,8 +46,7 @@ describe("checkLastUpdated", () => {
   })
 
   it("flags a bump that lands on the wrong day", () => {
-    // `be494be`: bumped 2026-07-25 → 2026-07-27 while committing on 07-29. The
-    // date was recalled, not looked up. A diff-based check sees a bump here.
+    // A diff-based check sees a bump here and passes it.
     const r = checkLastUpdated({
       file: FILE,
       raw: doc("2026-07-27"),
@@ -84,10 +68,7 @@ describe("checkLastUpdated", () => {
   })
 
   it("flags a date in the future", () => {
-    // A mistyped year passes `validate:catalog` (it is a real ISO date) and
-    // then sorts ahead of every genuine update in RSS, and publishes a future
-    // sitemap `lastmod`, for as long as the typo stands. The one-sided
-    // comparison called it current.
+    // A mistyped year is a real ISO date, so validate:catalog passes it.
     const r = checkLastUpdated({
       file: FILE,
       raw: doc("2027-08-02"),
@@ -98,10 +79,9 @@ describe("checkLastUpdated", () => {
   })
 
   describe("a date the base set, carried over unchanged", () => {
-    // #436, stacked on #435: the base edited codeit.md on 09-28 and bumped it.
-    // The PR's own non-merge commits touching the file were from 09-27 — its
-    // 09-28 conflict resolution sat in a merge commit, which the script skips —
-    // so `changedOn` read 09-27 and the date looked like a typo.
+    // A stacked PR: the base edited the entry on 09-28 and bumped it, while the
+    // PR's same-day work sits in a merge commit the script skips, so its own
+    // commits read 09-27.
     it("does not call it future when the PR's own commits are older", () => {
       const r = checkLastUpdated({
         file: FILE,
@@ -147,9 +127,7 @@ describe("checkLastUpdated", () => {
     })
 
     it("stays quiet when a UTC runner's today lags the KST date by one day", () => {
-      // `60f422c` bumped entries to 09-29 at 01:35 KST, when a UTC runner
-      // still reads 09-28. Without the slack, every stacked PR's CI in the
-      // first nine hours of a KST day would warn about a correct date.
+      // A bump at 01:35 KST on 09-29, when a UTC runner still reads 09-28.
       const r = checkLastUpdated({
         file: FILE,
         raw: doc("2026-09-29"),
@@ -161,8 +139,7 @@ describe("checkLastUpdated", () => {
     })
 
     it("warns from two days past today — the slack is exactly one day", () => {
-      // Pins the boundary. Widening the slack (two days, a month) would keep
-      // every other case green while the two-day threshold went false.
+      // Widening the slack would keep every other case green.
       const r = checkLastUpdated({
         file: FILE,
         raw: doc("2026-09-30"),
@@ -237,8 +214,6 @@ describe("checkLastUpdated", () => {
 
     // YAML ends a value at ` #`, so `last_updated: 2026-01-01 # synced` is a
     // date to every other reader.
-    // The regex used to be anchored at the line end, read it as absent, and
-    // let a stale date through the one gate that blocks on it.
     it("reads a date that carries a trailing comment", () => {
       for (const line of [
         "last_updated: 2026-01-01 # synced",
@@ -271,8 +246,7 @@ describe("checkLastUpdated", () => {
     })
 
     it("fails, at the line, a frontmatter YAML cannot read rather than skipping it", () => {
-      // A quote that never closes is a YAML error. Reading it as "no date" let
-      // the one gate that blocks on the date pass a file it never judged.
+      // A quote that never closes is a YAML error, not "no date".
       const raw = withLine('last_updated: "2026-08-02')
       const r = judge(raw)
       expect(r?.rule).toBe("unreadable-frontmatter")
@@ -342,11 +316,7 @@ Skip-Last-Updated: 9개 항목에 같은 한 줄을 넣는 기계 편집
   })
 
   it("ignores prose that merely mentions the marker", () => {
-    // The first draft matched a bracket tag anywhere in the message, and so
-    // exempted the very commit that introduced the escape hatch — that commit's
-    // body explained the escape hatch. Found by running the gate against its
-    // own branch. A marker loose enough to appear in a sentence about itself
-    // eventually does.
+    // A commit that explains the escape hatch must not exempt itself.
     const msg = `feat(ci): last_updated 게이트 추가
 
 카탈로그 전반을 훑는 기계적 편집은 커밋 메시지의 트레일러로 면제한다.
@@ -450,9 +420,8 @@ describe("changedEntries", () => {
   })
 })
 
-// PR #836: the preflight merged `origin/main`, another worktree's fetch moved
-// that ref, and the gate resolved it again to a newer commit. The run failed
-// on entries main had brought in, and the only advice was to bump them.
+// The preflight merged `origin/main`, then another worktree's fetch moved that
+// ref, so the gate resolved it to a newer commit than the one merged.
 describe("mergeMismatchNote", () => {
   const MERGED = "1111111"
   const MOVED = "2222222"

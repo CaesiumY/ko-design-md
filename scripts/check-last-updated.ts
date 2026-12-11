@@ -3,19 +3,12 @@
 //   pnpm check:last-updated [--base <ref>]
 //
 // Judges only the services/*.md files this branch changed against `--base`
-// (default `origin/main`), so an entry with an old date that nobody touched is
-// left alone. That is what makes a hard failure safe here: the gate can never
-// block a PR over a file the PR did not edit. That holds in the merge
-// preflight too (`pnpm gates:premerge`, scripts/gates-premerge.ts): with
-// the base merged in but not committed, only what the working tree holds
-// beyond the base is judged, and only a change left unstaged (an unresolved
-// conflict among them) is read as an edit made today. It holds there only
-// while `--base` resolves to the commit that was merged, which is why the
-// preflight passes that commit rather than a ref; when the two differ, a
-// failure comes with a note saying so (`mergeMismatchNote`).
+// (default `origin/main`), so the gate can never block a PR over a file the PR
+// did not edit. In the merge preflight that holds only while `--base` is the
+// commit that was merged (see `changedEntries` and `mergeMismatchNote`).
 //
-// The judgment itself lives in src/lib/last-updated-check.ts, which is pure and
-// unit-tested; this file is the git plumbing around it.
+// The judgment lives in src/lib/last-updated-check.ts; this file is the git
+// plumbing around it.
 //
 // Exits 1 when any file fails.
 import { execFileSync } from "node:child_process"
@@ -54,12 +47,8 @@ function gitOrNull(...args: Array<string>): string | null {
 function parseBase(argv: Array<string>): string {
   const i = argv.indexOf("--base")
   const given = i !== -1 ? argv[i + 1] : undefined
-  // `github.event.before` is all-zeros when a push creates the branch. That is
-  // a truthy string, so the workflow's `|| 'HEAD~1'` never fires and the
-  // all-zeros SHA reaches `rev-parse`, failing the run for a reason that has
-  // nothing to do with dates. Unreachable today — `push` is scoped to `main`,
-  // which exists — but leaving it to fail loudly would contradict the
-  // fail-loud rule right below, which is there for a real failure mode.
+  // `github.event.before` is all-zeros when a push creates the branch, a truthy
+  // string the workflow's `|| 'HEAD~1'` does not catch.
   if (!given || /^0{40}$/.test(given)) return given ? "HEAD~1" : "origin/main"
   return given
 }
@@ -76,8 +65,7 @@ function main(): void {
   const baseCommit = gitOrNull("rev-parse", "--verify", `${base}^{commit}`)
   if (baseCommit === null) {
     // A shallow clone that never fetched the base would otherwise report zero
-    // changed files and pass — the silent-empty-run failure this repo has been
-    // bitten by before (audit:oklch, #188). Fail loudly instead.
+    // changed files and pass.
     console.error(
       `FAILED: base ref \`${base}\` is not available. In CI, check out with ` +
         `\`fetch-depth: 0\`; locally, run \`git fetch origin main\`.`
@@ -85,22 +73,16 @@ function main(): void {
     process.exit(1)
   }
 
-  // Three-dot assumes `base` is an ancestor of HEAD. A force-push to main can
-  // break that — main is unprotected — and the merge base then sits further
-  // back, so the run reports more changed files than the push introduced. Noisy
-  // rather than wrong, and rare enough not to special-case; noted so the next
-  // person reading a surprising file list knows where to look.
+  // Three-dot assumes `base` is an ancestor of HEAD. After a force-push to main
+  // the merge base sits further back and the file list grows: noisy, not wrong.
   //
   // Three sources, because each misses what the others catch:
   //   • three-dot vs base — this branch's commits, excluding main's newer ones;
   //   • diff vs HEAD — uncommitted edits to tracked files;
-  //   • ls-files --others — a brand-new entry not yet `git add`ed, which is
-  //     exactly what /design-md produces when it onboards a slug.
-  // With the base merged in but not committed (the merge preflight,
-  // `pnpm gates:premerge`), diff vs MERGE_HEAD stands in for the first two: what the
-  // working tree holds beyond the base is what this branch contributes. A
-  // merge of any other commit is judged as no merge. `changedEntries` makes
-  // the choice; see its comment.
+  //   • ls-files --others — a new entry not yet `git add`ed, as /design-md
+  //     leaves one.
+  // During the merge preflight, diff vs MERGE_HEAD stands in for the first two;
+  // `changedEntries` makes the choice.
   const names = (out: string): Array<string> =>
     out
       .split(/\r?\n/)
@@ -155,20 +137,12 @@ function main(): void {
     return
   }
 
-  // Escape hatch for the edits listed under the `Skip-Last-Updated`
-  // bullet of "날짜는 조회해서 쓴다" in `.claude/rules/audit-notes.md`.
-  // It began with repo-wide mechanical sweeps:
-  // replaying 24 commits found two — a vendor-neutrality line added to 9
-  // entries, a `created_at` backfill across 4 — where bumping every date would
-  // push the whole catalog to the top of the RSS feed. It lives in the commit
-  // message rather than a CLI flag because CI owns the invocation, putting a
-  // flag out of a PR author's reach. `isExempt` is unit-tested; its doc comment
-  // explains why it insists on a trailer instead of a tag anywhere in the text.
+  // Escape hatch for the edits listed under the `Skip-Last-Updated` bullet of
+  // "날짜는 조회해서 쓴다" in `.claude/rules/audit-notes.md`. It lives in the
+  // commit message rather than a CLI flag because CI owns the invocation.
   //
-  // Collected per commit, not as one range-wide boolean. A PR that carries a
-  // marked sweep alongside an ordinary catalog edit would otherwise exempt the
-  // ordinary edit too — one legitimate use of the hatch silently disarming the
-  // gate for everything beside it.
+  // Collected per commit, not as one range-wide boolean, so a marked sweep does
+  // not exempt an ordinary edit in the same PR.
   const marked = new Set<string>()
   for (const entry of git(
     "log",
@@ -199,10 +173,9 @@ function main(): void {
     // date shifts on rebase and on merge, so a PR held open for a week would
     // need its dates re-bumped for no editorial reason.
     //
-    // On a push to main the range is the one squash commit, and GitHub writes
-    // the merge instant as its author date (#437 · #438 both show it). There
-    // `changedOn` is the merge day, so an entry the PR edited must carry that
-    // day — a PR dated yesterday and merged today fails as stale.
+    // On a push to main the range is the one squash commit, whose author date
+    // GitHub sets to the merge instant. There `changedOn` is the merge day, so
+    // a PR dated yesterday and merged today fails as stale.
     const touching = git(
       "log",
       "--format=%H %as",
@@ -241,17 +214,11 @@ function main(): void {
     // Exempt only when every commit that touched this file is marked. One
     // unmarked commit means somebody edited it for a reason a reader tracks.
     //
-    // `!dirty` matters as much as the rest: an uncommitted edit cannot carry a
-    // trailer yet, so a file whose committed history is all-marked would
-    // otherwise let new working-tree changes ride in on the sweep's exemption.
-    // (In the merge preflight `dirty` is only an unstaged edit or a conflict,
-    // as above; a staged one rides on the exemption until the abort drops it.)
-    // No in-range commits at all is the same case — nothing marked stands
-    // behind the edit.
+    // An uncommitted edit cannot carry a trailer yet, so `!dirty` keeps it from
+    // riding in on a sweep's exemption; no in-range commits is the same case.
     //
-    // An unreadable frontmatter is never exempted: the trailer waives a date a
-    // sweep left alone, and here no date was judged at all. A sweep that broke
-    // the YAML is exactly what should stop.
+    // An unreadable frontmatter is never exempted: the trailer waives a date,
+    // and here no date was judged at all.
     const covered =
       issue.rule !== "unreadable-frontmatter" &&
       !dirty &&

@@ -108,10 +108,9 @@ describe("use-design-md eval suite wiring", () => {
     )
   })
 
-  // Exact, not "at least one": the #464 runs were measured on this composition (the
-  // pre-change baseline on 23 of these cases plus a main control for should-11; the
-  // final run on all 24), and the README states it. Adding or removing a trigger case
-  // is fine, but it changes what the baseline means — re-measure and update both.
+  // Exact, not "at least one": the baseline score in the README was measured on
+  // this composition. Adding or removing a trigger case changes what it means, so
+  // re-measure and update both.
   it("keeps the case composition the baseline score was measured on", () => {
     const tags = triggerCases.flatMap((path) => readCase(path).tags ?? [])
     expect(tags.filter((tag) => tag === SHOULD)).toHaveLength(10)
@@ -129,9 +128,7 @@ describe("use-design-md eval suite wiring", () => {
     const data = readCase(path)
     const caseDir = path.slice(0, -"/case.yaml".length)
     // Both are required by the case.yaml schema. A case that fails to load is
-    // only reported on stderr: when the suite was first ported, every one of
-    // the original 20 queries failed to load (no `name`) and the run — started
-    // with `--threshold 0` — still exited 0 with nothing scored.
+    // only reported on stderr, and a `--threshold 0` run still exits 0.
     expect(data.schema_version, "plugin eval refuses to load it").toBeTruthy()
     expect(data.name, "plugin eval refuses to load it").toBe(
       caseDir.split("/").at(-1)
@@ -185,8 +182,8 @@ describe("use-design-md eval suite wiring", () => {
     expect(data.execution?.allowed_tools ?? []).toContain("Bash")
     // Every grader must fail on an empty run. On Windows native the shell
     // grant is refused before any turn, and the run is still scored — with
-    // nothing in it. A case holding an `llm` grader plus a `not_contains`
-    // regex scored 0.5 that way: the judge failed, the regex passed on nothing.
+    // nothing in it, so a `not_contains` regex beside an `llm` grader would pass
+    // on nothing.
     expect(data.graders?.length ?? 0).toBeGreaterThan(0)
     expect(
       (data.graders ?? []).filter((grader) => !failsOnEmptyRun(grader)),

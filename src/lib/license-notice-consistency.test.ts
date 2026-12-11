@@ -82,16 +82,11 @@ describe("license and notice consistency", () => {
     }
   })
 
-  // public/logos was never the only place brand artwork lives: preview mockups
-  // may embed a brand's own imagery beside them. The scope sentence and the two
-  // Korean-language surfaces below said "public/logos/*" alone, so four 당근
-  // service icons under public/preview/seed-design/assets/ sat outside every
-  // declaration. The same two surfaces were also the ones an earlier pass
-  // missed, which is why this is a test rather than a note.
-  //
-  // Those four icons have since been replaced with inline SVG and no preview
-  // embeds brand artwork today. The declarations still have to hold: they are
-  // what makes the next embedded asset a declared one rather than a silent one.
+  // public/logos is not the only place brand artwork can live: preview mockups
+  // may embed a brand's own imagery beside them. No preview does today, but the
+  // scope sentence and the two Korean-language surfaces below still name both
+  // places, so the next embedded asset is a declared one rather than a silent
+  // one.
   it("scopes brand assets to previews as well as logos", () => {
     const notice = readRepoFile("NOTICE")
     expect(notice).toContain("public/preview/*/assets/")
@@ -161,7 +156,7 @@ describe("license and notice consistency", () => {
 
     // Parse only the rows inside the "Asset inventory" section, not the
     // whole document — krds.svg is also named earlier in the national-emblem
-    // prose block (NOTICE:13,15), so searching notice.includes(file) can't
+    // prose block, so searching notice.includes(file) can't
     // detect a deleted inventory row: it stays "found" via the prose
     // mention, and the reverse stale-check only walks rows that still
     // exist, so a silently-vanished row is flagged by neither direction.

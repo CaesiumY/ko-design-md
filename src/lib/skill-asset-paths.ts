@@ -7,11 +7,6 @@ import { join } from "node:path"
 // the contract. Assembling paths from segments would let a renamed directory
 // slip through as a plausible-looking string; a literal here fails
 // `skill-asset-paths.test.ts` on the next run instead.
-//
-// Before this module the same three-line `readRepoFile` helper was copied
-// verbatim into four test files and one test reached for the assets through
-// `new URL(…, import.meta.url)` instead, so a moved test file broke differently
-// from a moved asset.
 
 export const DESIGN_MD_SKILL = ".claude/skills/design-md/SKILL.md"
 export const DESIGN_MD_TEMPLATE =
@@ -23,7 +18,7 @@ export const DESIGN_MD_RUBRIC_PREVIEW =
 export const DESIGN_MD_STITCH_FORMAT =
   ".claude/skills/design-md/references/stitch-format.md"
 
-// The board-prep reference inputs and templates (#785), read by the guard test
+// The board-prep reference inputs and templates, read by the guard test
 // beside them. A directory here is one that test walks or lists, taking
 // whatever files it finds. Every file the test opens by name has its own
 // literal below, so renaming one fails the existence check in
@@ -58,7 +53,7 @@ export const DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS =
 export const DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS =
   ".claude/skills/design-md/board-prep/fixtures/kbstar/review/changed-keys-r1.json"
 
-// The screen-collection results both brands produced (#790). The collector's
+// The screen-collection results both brands produced. The collector's
 // unit test tallies samples rebuilt from each file and expects the file's own
 // lines back. The kbstar files are the record shape the collector writes; a
 // nol file is that record's `collected` block on its own.
@@ -73,9 +68,9 @@ export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440 =
 export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_375 =
   ".claude/skills/design-md/board-prep/fixtures/nol/collect/home375_collect.json"
 
-// Board prep's scripts (#790). The collector's CLI test runs the browser check
-// and the collector with no browser installed; the board-prep contract test holds the skill's
-// `pnpm board-prep:*` commands to the package scripts that run these files.
+// Board prep's scripts. The collector's CLI test runs the browser check and the
+// collector with no browser installed; the board-prep contract test holds the
+// skill's `pnpm board-prep:*` commands to the package scripts that run these.
 export const DESIGN_MD_CHECK_BROWSER_SCRIPT =
   ".claude/skills/design-md/scripts/check-browser.ts"
 export const DESIGN_MD_COLLECT_SCREENS_SCRIPT =
@@ -95,7 +90,7 @@ export const DESIGN_MD_COLLECT_TEST_CACHE =
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
 
-// The script Stage 5b runs through its package script (#786).
+// The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
   ".claude/skills/design-md/scripts/oklch-table.ts"
 
@@ -110,7 +105,7 @@ export const PREVIEW_RULES = ".claude/rules/preview.md"
 
 // The consumer skill's `claude plugin eval` suite. It lives OUTSIDE the skill
 // directory because skills.sh copies that directory wholesale into consumer
-// projects — the trigger queries used to ship that way. Cases reach the skill
+// projects. Cases reach the skill
 // through their own `plugins:` path; `use-design-md-eval-suite.test.ts` checks
 // that every case still does.
 export const USE_DESIGN_MD_EVALS = "evals/use-design-md"
