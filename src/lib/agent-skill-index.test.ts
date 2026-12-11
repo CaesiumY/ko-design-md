@@ -29,7 +29,7 @@ async function index(): Promise<AgentSkillsIndexDoc> {
 }
 
 describe("buildAgentSkillsIndex", () => {
-  // Not a schema check: the declared `$schema` host does not resolve.
+  // Not a schema check: see the comment on `buildAgentSkillsIndex`.
   it("keeps the discovery shape is-agentic.com publishes", async () => {
     const doc = await index()
     expect(doc.$schema).toBe(

@@ -17,8 +17,9 @@ if (steps === null) {
 const code = runGates(
   steps,
   (step) => {
-    // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, and
-    // an args array with `shell: true` is deprecated (DEP0190). Every piece is
+    // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows,
+    // which only a shell resolves, and an args array with `shell: true` is
+    // deprecated (DEP0190). Every piece is
     // a GATE_STEPS constant or a ref parseGatesArgs admitted.
     const command = ["pnpm", "run", step.script, ...(step.args ?? [])].join(" ")
     return spawnSync(command, { stdio: "inherit", shell: true }).status

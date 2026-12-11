@@ -105,9 +105,8 @@ export const PREVIEW_RULES = ".claude/rules/preview.md"
 
 // The consumer skill's `claude plugin eval` suite. It lives OUTSIDE the skill
 // directory because skills.sh copies that directory wholesale into consumer
-// projects. Cases reach the skill
-// through their own `plugins:` path; `use-design-md-eval-suite.test.ts` checks
-// that every case still does.
+// projects. Cases reach the skill through their own `plugins:` path;
+// `use-design-md-eval-suite.test.ts` checks that every case still does.
 export const USE_DESIGN_MD_EVALS = "evals/use-design-md"
 export const USE_DESIGN_MD_SKILL_DIR = ".claude/skills/use-design-md"
 

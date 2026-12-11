@@ -108,9 +108,9 @@ describe("use-design-md eval suite wiring", () => {
     )
   })
 
-  // Exact, not "at least one": the baseline score in the README was measured on
-  // this composition. Adding or removing a trigger case changes what it means, so
-  // re-measure and update both.
+  // Exact, not "at least one": the baseline score was measured on this
+  // composition. Adding or removing a trigger case changes what it means, so
+  // re-measure (evals/use-design-md/README.md) and update both.
   it("keeps the case composition the baseline score was measured on", () => {
     const tags = triggerCases.flatMap((path) => readCase(path).tags ?? [])
     expect(tags.filter((tag) => tag === SHOULD)).toHaveLength(10)

@@ -420,8 +420,8 @@ describe("changedEntries", () => {
   })
 })
 
-// The preflight merged `origin/main`, then another worktree's fetch moved that
-// ref, so the gate resolved it to a newer commit than the one merged.
+// `origin/main` can move between the preflight's merge and the gate (another
+// worktree's fetch), so the gate may resolve a newer commit than the one merged.
 describe("mergeMismatchNote", () => {
   const MERGED = "1111111"
   const MOVED = "2222222"

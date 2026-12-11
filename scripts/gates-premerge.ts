@@ -38,8 +38,8 @@ function gitShown(...args: Array<string>): boolean {
 const lines = (out: string | null): Array<string> =>
   (out ?? "").split(/\r?\n/).filter((line) => line.trim() !== "")
 
-// One command string through a shell: `pnpm` is `pnpm.cmd` on Windows. The one
-// variable piece is a commit id `git rev-parse` printed.
+// One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
+// only a shell resolves. The one variable piece is a commit id `git rev-parse` printed.
 function pnpm(command: string): number | null {
   return spawnSync(`pnpm ${command}`, { stdio: "inherit", shell: true }).status
 }

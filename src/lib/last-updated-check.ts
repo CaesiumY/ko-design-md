@@ -267,7 +267,7 @@ export function checkLastUpdated(
   // `Skip-Last-Updated` sweep or a direct push to main. The PR's author cannot
   // fix it in an ordinary commit (lowering it is `last-updated-regressed`), so
   // it is reported, not enforced, and only when it is more than a day past
-  // today, which a stacked base's real date never is.
+  // today: a stacked base's date is never later than that.
   //
   // The day of slack: the value is written in the author's local frame (KST
   // here) while CI runners are UTC, so early in a KST day the runner's today is

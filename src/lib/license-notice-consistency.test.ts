@@ -156,10 +156,10 @@ describe("license and notice consistency", () => {
 
     // Parse only the rows inside the "Asset inventory" section, not the
     // whole document — krds.svg is also named earlier in the national-emblem
-    // prose block, so searching notice.includes(file) can't
-    // detect a deleted inventory row: it stays "found" via the prose
-    // mention, and the reverse stale-check only walks rows that still
-    // exist, so a silently-vanished row is flagged by neither direction.
+    // prose block, so searching notice.includes(file) can't detect a deleted
+    // inventory row: it stays "found" via the prose mention, and the reverse
+    // stale-check only walks rows that still exist, so a silently-vanished row
+    // is flagged by neither direction.
     const inventorySection = notice.slice(notice.indexOf("Asset inventory"))
     expect(
       inventorySection.length,

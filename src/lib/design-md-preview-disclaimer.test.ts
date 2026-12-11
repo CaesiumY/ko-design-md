@@ -176,8 +176,8 @@ describe("/design-md catalog disclosure wiring", () => {
     // The only entry whose named subjects are natural persons, not companies:
     // a member table rendering goorm's real Vapor Squad leader and CDO (named in
     // the md's Brand & Style, sourced to goorm's blog) with invented account
-    // status and container counts, alongside two people who do not exist. Plus a console mock on a
-    // real hostname carrying invented usage figures.
+    // status and container counts, alongside two people who do not exist.
+    // Plus a console mock on a real hostname carrying invented usage figures.
     //
     // These literals are PHRASES, not tokens, and that is the whole point. This
     // check concatenates a file's captions and asks whether each literal appears
