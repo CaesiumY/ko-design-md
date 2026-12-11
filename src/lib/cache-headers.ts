@@ -2,9 +2,12 @@
 // nitro `routeRules` (which emits them into the Vercel build output). Logo and
 // preview URLs cannot carry a version (ADR 0006 keeps `/logos/{slug}.{ext}`
 // stable), so freshness is bounded by time instead:
-//   - logos: rarely change; a changed logo reaches a returning visitor within 7 days.
+//   - logos: rarely change; a changed logo reaches a returning visitor within 7 days,
+//     or up to 37 days (max-age + 30-day stale-while-revalidate) for one whose
+//     first revisit falls in the stale window.
 //   - previews: change occasionally; HTML and `_runtime` share one value so they
-//     go stale together, and an edit reaches visitors within an hour.
+//     go stale together; an edit shows within an hour (max-age 1h), or up
+//     to about 25 hours (+ 1-day stale-while-revalidate) on a first revisit.
 // Local `vite dev` / `vite preview` keep `no-cache` (previewCacheHeadersPlugin).
 export const productionCacheRouteRules = {
   "/logos/**": {
