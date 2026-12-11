@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render } from "@testing-library/react"
 import { ServiceLogo } from "./service-logo"
 
-// The real list comes from public/logos/w72, which is build output and absent
-// in a fresh checkout.
+// The real list comes from public/logos/w{width}, which is build output and
+// absent in a fresh checkout.
 vi.mock("virtual:logo-copies", () => ({
-  logoCopies: { 72: ["toss-logotype.png"] },
+  logoCopies: { 72: ["toss-logotype.png"], 240: ["toss-logotype.png"] },
 }))
 
 // What each commit put on screen. The final DOM alone cannot tell "the right
@@ -115,7 +115,7 @@ describe("ServiceLogo", () => {
     expect(container.textContent).toBe("T")
   })
 
-  it("loads the 3x WebP copy of a PNG logo at 24px, the original at 80px, and the original of an SVG", () => {
+  it("loads the 3x WebP copy of a PNG logo at 24px and at 80px, and the original of an SVG", () => {
     const png = "https://getdesign.kr/logos/toss-logotype.png"
     const home = render(<ServiceLogo name="toss" logo={png} size={24} />)
     expect(home.container.querySelector("img")?.getAttribute("src")).toBe(
@@ -124,7 +124,7 @@ describe("ServiceLogo", () => {
     cleanup()
     const detail = render(<ServiceLogo name="toss" logo={png} size={80} />)
     expect(detail.container.querySelector("img")?.getAttribute("src")).toBe(
-      "/logos/toss-logotype.png"
+      "/logos/w240/toss-logotype.webp"
     )
     cleanup()
     const svg = render(<ServiceLogo name="a" logo={A} size={24} />)

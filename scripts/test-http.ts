@@ -337,6 +337,9 @@ async function runChecks(): Promise<void> {
   const staticCache = [
     ["/logos/toss.png", "max-age=604800", "image/png"],
     ["/logos/w72/toss.webp", "max-age=604800", "image/webp"],
+    // toss has no 240px copy (it would not be smaller than its original); nol's
+    // original is far larger than its copy, so that copy is always built.
+    ["/logos/w240/nol.webp", "max-age=604800", "image/webp"],
     ["/preview/_runtime/iframe.js", "max-age=3600", "javascript"],
   ] as const
   for (const [path, maxAge, type] of staticCache) {

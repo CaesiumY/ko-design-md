@@ -1,9 +1,9 @@
 import { join } from "node:path"
 import { listLogoCopies } from "./logo-copies-list"
-import { LOGO_COPY_WIDTHS } from "./logo-copy-src"
+import { LOGO_COPY_WIDTHS, logoCopyName } from "./logo-copy-src"
 import type { Plugin } from "vite"
 
-// `virtual:logo-copies`: which PNG logos have a small WebP copy, read from
+// `virtual:logo-copies`: which PNG and WebP logos have a small WebP copy, read from
 // public/logos/w{width}/ at build time (same pattern as `virtual:preview-slugs`).
 // `pickLogoSrc` uses it; vitest loads this plugin through vite.config.ts too.
 
@@ -19,9 +19,7 @@ export function renderLogoCopiesModule(root: string): {
   const dir = join(root, "public/logos")
   const copies = listLogoCopies(dir)
   const files = LOGO_COPY_WIDTHS.flatMap((width) =>
-    copies[width].map((name) =>
-      join(dir, `w${width}`, name.replace(/\.png$/, ".webp"))
-    )
+    copies[width].map((name) => join(dir, `w${width}`, logoCopyName(name)))
   )
   return {
     code: `export const logoCopies = ${JSON.stringify(copies)};\n`,
