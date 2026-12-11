@@ -87,6 +87,12 @@ jobs:
       - name: Check token sidecars are in sync
         run: pnpm tokens:check
 
+      # The small WebP logo copies the site draws are derived from the PNG
+      # originals; an original changed without rebuilding them would ship a
+      # stale logo to the home and detail pages.
+      - name: Check logo copies are in sync
+        run: pnpm logos:check
+
       # Past-data counterpart to the oklch-hex-mismatch rule: validate:catalog
       # only judges `name: oklch(…)  # #hex` lines, while this also sweeps the
       # derived literals (aliases, gradients, alpha, preview CSS) those values
