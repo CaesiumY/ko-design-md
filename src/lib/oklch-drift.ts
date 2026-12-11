@@ -5,9 +5,9 @@ import { LEADING_OKLCH, oklchEntries } from "./oklch-sync"
 import type { DefaultTreeAdapterTypes } from "parse5"
 // Detect preview CSS that disagrees with the design.md it was built from.
 // `audit:oklch` runs this after its definition audit. That audit and
-// `validate:catalog` judge only the services/*.md token lines, and
-// `validate:previews` only structure, so without this a wrong colour written
-// into a preview leaves them all green.
+// `validate:catalog` judge colour only on the services/*.md token lines, and
+// `validate:previews` blocks only on structure, so without this a wrong colour
+// written into a preview leaves them all green.
 
 export interface DriftFinding {
   name: string

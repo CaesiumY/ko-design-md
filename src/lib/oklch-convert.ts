@@ -5,10 +5,8 @@
 // and a second copy of the maths would be a second answer waiting to drift.
 //
 // `./contrast-pairs` and `./contrast-gradient` go back to sRGB through `oklabToRgb`.
-// No test re-runs the pair classifier against `docs/preview-contrast-baseline.md`,
-// so a wrong constant in `oklabToRgb` can pass every validator; the round trip in
-// `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels) is what holds it
-// to the forward transform.
+// The round trip in `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels)
+// is the test that holds it to the forward transform.
 
 export interface Oklab {
   L: number
