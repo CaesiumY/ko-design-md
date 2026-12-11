@@ -4,23 +4,16 @@
 //
 // Compares each code file the working tree changed since the merge-base with `--base`
 // (default `origin/main`), with comments taken out. Exits 1 when code differs; renamed
-// test names are listed but do not fail. The comparison lives in comment-compare.ts.
+// test names are listed but do not fail. The comparison lives in src/lib/comment-compare.ts.
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
-import { compareSources } from "./comment-compare"
-import type { TestNameChange } from "./comment-compare"
+import { compareSources, parseCompareArgs } from "../src/lib/comment-compare"
+import type { TestNameChange } from "../src/lib/comment-compare"
 
 const CODE_FILE = /\.(ts|tsx|js|mjs)$/
 
 function git(...args: Array<string>): string {
   return execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 << 20 })
-}
-
-function parseBase(args: Array<string>): string | undefined {
-  if (args.length === 0) return "origin/main"
-  if (args.length === 2 && args[0] === "--base" && args[1] !== "")
-    return args[1]
-  return undefined
 }
 
 function changedFiles(base: string): Array<string> {
@@ -44,12 +37,21 @@ function atBase(base: string, file: string): string | null {
   }
 }
 
-const baseRef = parseBase(process.argv.slice(2))
-if (baseRef === undefined) {
+const baseRef = parseCompareArgs(process.argv.slice(2))
+if (baseRef === null) {
   console.error("usage: pnpm comments:compare [--base <ref>]")
   process.exit(2)
 }
-const base = git("merge-base", baseRef, "HEAD").trim()
+let base: string
+try {
+  base = execFileSync("git", ["merge-base", baseRef, "HEAD"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim()
+} catch {
+  console.error(`comments:compare: no merge-base between ${baseRef} and HEAD`)
+  process.exit(2)
+}
 
 const codeChanges: Array<string> = []
 const testNames: Array<{ file: string; change: TestNameChange }> = []
@@ -67,6 +69,10 @@ for (const file of files) {
   else if (result.kind === "testNames") {
     same++
     testNames.push(...result.changes.map((change) => ({ file, change })))
+  } else if (result.kind === "parseError") {
+    codeChanges.push(
+      `${file}:${result.line}: does not parse: ${result.message}`
+    )
   } else {
     codeChanges.push(
       `${file}:${result.afterLine} (base line ${result.beforeLine}): ` +

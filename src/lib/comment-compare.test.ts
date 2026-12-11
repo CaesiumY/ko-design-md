@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { compareSources } from "./comment-compare"
+import { compareSources, parseCompareArgs } from "./comment-compare"
 
 const compare = (before: string, after: string, file = "a.ts") =>
   compareSources(file, before, after)
@@ -111,8 +111,10 @@ describe("compareSources with Prettier reflow", () => {
     expect(compareSources("a.tsx", before, after)).toEqual({ kind: "same" })
   })
 
-  it("still sees a removed comma between items", () => {
-    expect(compareSources("a.ts", "f(a, b)\n", "f(a b)\n")).toMatchObject({
+  it("still sees a comma that leaves an array hole", () => {
+    expect(
+      compareSources("a.ts", "const x = [,]\n", "const x = []\n")
+    ).toMatchObject({
       kind: "code",
     })
   })
@@ -132,5 +134,84 @@ describe("compareSources with returned values", () => {
     ).toMatchObject({
       kind: "code",
     })
+  })
+})
+
+describe("compareSources with JSX whitespace", () => {
+  it("ignores whitespace around line breaks in JSX text", () => {
+    const before =
+      "export const A = () => (\n  <p>\n    hello\n    world\n  </p>\n)\n"
+    const after = "export const A = () => <p>hello world</p>\n"
+    expect(compareSources("a.tsx", before, after)).toEqual({ kind: "same" })
+  })
+
+  it("sees a space next to an element on the same line as code", () => {
+    const before = "export const A = () => <p>Hello <b>x</b></p>\n"
+    const after = "export const A = () => <p>Hello<b>x</b></p>\n"
+    expect(compareSources("a.tsx", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+})
+
+describe("compareSources with test names", () => {
+  it("catches names of describe.skip and template names around code", () => {
+    const before = 'describe.skip("a", () => {})\nit(`case ${n}`, () => {})\n'
+    const after = 'describe.skip("b", () => {})\nit(`kind ${n}`, () => {})\n'
+    expect(compareSources("a.test.ts", before, after)).toEqual({
+      kind: "testNames",
+      changes: [
+        { line: 1, before: '"a"', after: '"b"' },
+        { line: 2, before: "`case ${", after: "`kind ${" },
+      ],
+    })
+  })
+
+  it("sees code inside a template test name as code", () => {
+    const before = "it(`case ${f()}`, () => {})\n"
+    const after = "it(`case ${g()}`, () => {})\n"
+    expect(compareSources("a.test.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("does not read a call on another `it` member as a test", () => {
+    const before = 'const v = it.next("x")\n'
+    const after = 'const v = it.next("y")\n'
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+})
+
+describe("compareSources with other files", () => {
+  it("reads .mjs files and drops their JSDoc", () => {
+    const before = "/** @type {number} */\nexport const n = 1\n"
+    expect(compareSources("a.mjs", before, "export const n = 1\n")).toEqual({
+      kind: "same",
+    })
+  })
+
+  it("reports a file that no longer parses", () => {
+    expect(compareSources("a.ts", "f(a, b)\n", "f(a b)\n")).toMatchObject({
+      kind: "parseError",
+      line: 1,
+    })
+  })
+})
+
+describe("parseCompareArgs", () => {
+  it("defaults to origin/main and takes one --base", () => {
+    expect(parseCompareArgs([])).toBe("origin/main")
+    expect(parseCompareArgs(["--base", "origin/feature"])).toBe(
+      "origin/feature"
+    )
+  })
+
+  it("rejects an empty, flag-like or repeated base", () => {
+    expect(parseCompareArgs(["--base", ""])).toBeNull()
+    expect(parseCompareArgs(["--base", "--x"])).toBeNull()
+    expect(parseCompareArgs(["--base", "a", "--base", "b"])).toBeNull()
+    expect(parseCompareArgs(["main"])).toBeNull()
   })
 })
