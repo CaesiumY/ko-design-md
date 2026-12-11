@@ -8,6 +8,8 @@ interface Props {
   logo?: string
   size?: number
   className?: string
+  /** Skip lazy loading for a logo that sits on the first screen. */
+  eager?: boolean
 }
 
 function pickInitial(name: string): string {
@@ -41,7 +43,13 @@ function FallbackBadge({
   )
 }
 
-export function ServiceLogo({ name, logo, size = 24, className }: Props) {
+export function ServiceLogo({
+  name,
+  logo,
+  size = 24,
+  className,
+  eager = false,
+}: Props) {
   const [failed, setFailed] = useState(false)
 
   // A new logo address (HMR, navigation to another service) clears a stale
@@ -62,6 +70,10 @@ export function ServiceLogo({ name, logo, size = 24, className }: Props) {
         src={src}
         alt=""
         aria-hidden
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        width={size}
+        height={size}
         onError={() => {
           if (typeof console !== "undefined") {
             console.warn(`[ServiceLogo] failed to load "${logo}", falling back`)

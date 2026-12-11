@@ -5,6 +5,7 @@ import {
   deriveListRowMeta,
   formatServiceListNumber,
   formatShortDate,
+  isFirstScreenRow,
   isRecentServiceUpdate,
 } from "./service-list-row"
 import type { ServiceFrontmatter } from "@/lib/content-types"
@@ -134,5 +135,16 @@ describe("catalog row link target", () => {
     // against is invisible on screen, so a quiet guard is worse than none. The
     // row has no legitimate use for the prop, so the broad form costs nothing.
     expect(source).not.toMatch(/search=\{/)
+  })
+})
+
+describe("isFirstScreenRow", () => {
+  // Rows are numbered from 1. The first few sit on the first screen of a phone
+  // and a tall desktop window, where lazy loading made their logos arrive late.
+  it("is true for the first rows and false after them", () => {
+    expect(isFirstScreenRow(1)).toBe(true)
+    expect(isFirstScreenRow(6)).toBe(true)
+    expect(isFirstScreenRow(7)).toBe(false)
+    expect(isFirstScreenRow(30)).toBe(false)
   })
 })

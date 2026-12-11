@@ -110,6 +110,7 @@ export function PreviewFrame({ slug, theme }: Props) {
       key={slug}
       ref={iframeRef}
       src={src}
+      loading="lazy"
       title={`${slug} design preview (${theme})`}
       scrolling="no"
       style={{
