@@ -1,6 +1,7 @@
 // How close an authored OKLCH has to be to its annotated hex to count as
-// agreeing. The draft validator (new entries) and `scripts/audit-oklch.ts` (the
-// whole catalogue) both import these, so neither can accept what the other rejects.
+// agreeing. The draft validator (new entries) and `./oklch-audit` (behind
+// `scripts/audit-oklch.ts`, the whole catalogue) both import these, so neither can
+// accept what the other rejects.
 
 // Separate L, C and H bounds mis-scale with chroma: at C=0.02 a 4° hue swing moves
 // the rendered pixel by ~6/255, at C=0.21 by ~37/255. One Oklab distance scales
