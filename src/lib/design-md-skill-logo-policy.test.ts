@@ -119,7 +119,9 @@ describe("/design-md logo policy", () => {
   // must be ones the gates emit.
   it("points the PNG logo blocks at a skill step that exists, under the gates' rule ids", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
-    const fix = logoFolderIssues(["demo.png"])[0]?.fix ?? ""
+    const issue = logoFolderIssues(["demo.png"])[0]
+    expect(issue.rule).toBe("logo-png-file")
+    const fix = issue.fix
     const step = new RegExp(
       `${DESIGN_MD_SKILL.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
     ).exec(fix)
@@ -135,7 +137,6 @@ describe("/design-md logo policy", () => {
       `SKILL.md Stage ${stage} must keep a step ${n}`
     ).toMatch(new RegExp(`^${n}\\. `, "m"))
 
-    expect(logoFolderIssues(["demo.png"])[0]?.rule).toBe("logo-png-file")
     // draft-validator.test.ts pins that a PNG logo URL is blocked as logo-png.
     for (const rule of ["logo-png", "logo-png-file"])
       expect(skill, rule).toContain(`\`${rule}\``)
