@@ -71,6 +71,7 @@ paths:
   | `TOKEN_COVERAGE` | `token-coverage.test.ts` | 항상 (양방향 정확값) |
   | `BASELINE_TABLE` | `contrast-baseline.ts` | 항상 (슬러그마다 **4행**) |
   | `NOTICE` 자산 인벤토리 | `NOTICE` | `public/logos/` 에 새 파일을 놓을 때 (로고 필수라 사실상 늘 — 기존 파일을 재사용할 때만 빠진다) |
+  | `public/logos/w72/` · `w240/` · `src/lib/logo-copies.json` | `pnpm logos:build` 결과를 커밋 | `public/logos/` 에 PNG 를 놓거나 바꿀 때 (`logos:check` 게이트가 막는다. `/design-md` 스킬은 Stage 11 에서 돌린다) |
   | `NOTICE` 외부 글꼴 목록 (External preview fonts) | `NOTICE` | 프리뷰가 외부 글꼴을 불러올 때 (주소마다 한 줄, 양방향 — 실패 메시지가 적을 줄을 낸다) |
   | missing-primary 배열 | `google-designmd-corpus.test.ts` | `primary` 라는 이름의 토큰이 **없을 때** |
   | `KNOWN_SPEC_LIMITATIONS` | `src/lib/spec-limitations.ts` | `%` radius 를 쓸 때 |
@@ -81,6 +82,10 @@ paths:
   **`PREVIEW_TOKEN_ALIASES` 를 빠뜨리면 조용히 0건 비교가 된다** — 드리프트 게이트가 이름을
   못 맞춰 그 항목에 대해 아무것도 검사하지 않는다. `BASELINE_TABLE` 의 수치는 `pnpm gate:contrast` 의 실패 출력이 만들어 주며 같은 바이트가
   `docs/preview-contrast-baseline.md` 에도 있어야 한다.
+
+  **`logo-copies.json` 은 위 전제 밖이다** — 모든 PNG 로고를 정렬해 담은 한 파일 목록이라, 새 PNG 로고를 더하는
+  PR 끼리 이웃한 줄에서 충돌할 수 있다(조용히 깨지지 않고 충돌로 드러난다). 충돌하면 나중에 머지하는 쪽이 손으로
+  풀지 말고 `pnpm logos:build` 로 다시 만든다.
 
   위 등록처는 전부 총계가 아니라 슬러그 단위라 동시에 열린 카탈로그 PR 끼리 서로를 깨지 않는다.
   **다만 표 자체가 새로 생기는 경우는 막아 주지 않는다** — 루트 `CLAUDE.md` 「기여 관례」의 합본 검사 항을 볼 것.
