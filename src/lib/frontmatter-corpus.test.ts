@@ -141,9 +141,8 @@ function siteReachable(): Set<string> {
 }
 
 describe("the frontmatter module's place", () => {
-  // `yaml` would cost the browser bundle ~29KB gzip (docs/adr/0011), so the
-  // module runs at build time and in the tools; the site gets its results,
-  // never the parser.
+  // `yaml` stays out of the browser bundle (docs/adr/0011), so the module runs at
+  // build time and in the tools; the site gets its results, never the parser.
   //
   // "Site code" is what the site's entry points reach, not everything under
   // `src/`: CI-only checks on this module (the date check) live in `src/lib`

@@ -4,8 +4,8 @@ import { readSiteFrontmatter } from "./site-frontmatter"
 import type { SiteFrontmatter } from "./content-types"
 import type { Plugin } from "vite"
 
-// The site's frontmatter, read at build time (docs/adr/0011): a YAML library in
-// the browser bundle would cost ~29KB gzip. This plugin reads every
+// The site's frontmatter, read at build time so no YAML library reaches the
+// browser bundle (docs/adr/0011). This plugin reads every
 // `services/*.md` in Node with the one frontmatter reader and hands the site only
 // the keys it consumes, as JSON — the same pattern as `virtual:preview-slugs`.
 //

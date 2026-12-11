@@ -40,9 +40,10 @@ export function isAlphaColor(value: string): boolean {
 /**
  * A numbered scale step (`gray-100`, `blue-500`, `gray-1000`, `mint8`) → {family, step}.
  *
- * The unhyphenated form (baemin `mint8`, greeting `murkyBlue200`) needs a letters-only family,
- * so a name that merely ends in a digit after other parts stays out. The name alone does not
- * make it a ramp — `rampMembers` also asks the values.
+ * The unhyphenated form (baemin `mint8`, greeting `murkyBlue200`) is read too, or each step
+ * would count as its own signature colour. Its family must be letters only, so a name that
+ * merely ends in a digit after other parts stays out. The name alone does not make it a ramp —
+ * `rampMembers` also asks the values.
  */
 export function rampStep(
   name: string

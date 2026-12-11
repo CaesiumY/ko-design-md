@@ -125,8 +125,8 @@ function conflictsIn(
  * applied to the MD name to produce the preview's name.
  *
  * Previews namespace their custom properties (`--tds-blue-500`) while md keys
- * are bare (`blue-500`), so a slug with no entry here matches no names and its
- * values go unchecked. Suffix matching is no substitute: it pairs
+ * are bare (`blue-500`), so a slug whose preview namespaces them needs an entry
+ * here, or its values go unchecked. Suffix matching is no substitute: it pairs
  * `--c101-on-primary` with `primary`.
  *
  * Rules are tried in order and the first whose `from` matches wins; an empty

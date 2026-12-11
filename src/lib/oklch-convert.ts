@@ -6,7 +6,7 @@
 //
 // Only `./contrast-pairs` goes back to sRGB, through `oklabToRgb`. No test re-runs
 // that classifier against `docs/preview-contrast-baseline.md`, so a wrong constant
-// there fails no validator; the round trip in `oklch-convert.test.ts` (hex → Oklab
+// in `oklabToRgb` fails no validator; the round trip in `oklch-convert.test.ts` (hex → Oklab
 // → the same 8-bit channels) is what holds it to the forward transform.
 
 export interface Oklab {

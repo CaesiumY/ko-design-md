@@ -138,7 +138,7 @@ const MATCH_FLOOR: Partial<Record<string, number>> = {
   kyobobook: 41,
   laftel: 16,
   "lg-electronics": 67,
-  // Only its light role chains count; the dark half writes literals.
+  // Only its light role chains are compared; the dark half writes literals.
   likelion: 34,
   "line-design-system": 24,
   nol: 37,
