@@ -20,7 +20,7 @@ export function emptyLogoCopies(): Record<LogoCopyWidth, Array<string>> {
 const COPY_SOURCE = /\.(?:png|webp)$/
 const LOCAL_COPY_SOURCE = /^\/logos\/([^/?#]+\.(?:png|webp))$/
 
-/** Whether a catalog logo file (`toss.png`, `nol.webp`) gets display copies. */
+/** Whether a catalog logo file (`toss.webp`, `greeting.svg`) gets display copies. */
 export function hasLogoCopySource(fileName: string): boolean {
   return COPY_SOURCE.test(fileName)
 }
@@ -30,7 +30,7 @@ export function logoCopyName(fileName: string): string {
   return fileName.replace(COPY_SOURCE, ".webp")
 }
 
-/** The copy's site path for an original file name such as `toss.png`. */
+/** The copy's site path for an original file name such as `toss.webp`. */
 export function logoCopyPath(fileName: string, width: LogoCopyWidth): string {
   return `/logos/w${width}/${logoCopyName(fileName)}`
 }

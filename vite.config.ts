@@ -9,6 +9,7 @@ import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
 import { productionCacheRouteRules } from "./src/lib/cache-headers"
+import { legacyLogoRedirectRouteRules } from "./src/lib/legacy-logo-redirects"
 import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
 import { logoCopiesPlugin } from "./src/lib/logo-copies-plugin"
@@ -230,7 +231,10 @@ const config = defineConfig({
     devtools(),
     nitro({
       rollupConfig: nitroRollupOptions,
-      routeRules: productionCacheRouteRules,
+      routeRules: {
+        ...productionCacheRouteRules,
+        ...legacyLogoRedirectRouteRules,
+      },
     }),
     tailwindcss(),
     tanstackStart(),

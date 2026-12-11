@@ -45,14 +45,12 @@ function dataUri(mime: string, bytes: Buffer): string {
 
 describe("OG card logo formats", () => {
   it("draws a WebP logo exactly as the same logo in PNG", async () => {
-    // toss.png is a catalog logo; the WebP is a lossless copy of the same pixels.
-    const pngUri = loadOgLogo("https://getdesign.kr/logos/toss.png")
-    expect(pngUri).toBeDefined()
-    const pngBytes = Buffer.from(pngUri!.split(",")[1], "base64")
-    const webpBytes = await sharp(pngBytes)
-      .webp({ lossless: true, exact: true })
-      .toBuffer()
-    const { width, height } = await sharp(pngBytes).metadata()
+    // toss.webp is a lossless WebP catalog logo; the PNG holds the same pixels.
+    const webpUri = loadOgLogo("https://getdesign.kr/logos/toss.webp")
+    expect(webpUri).toBeDefined()
+    const webpBytes = Buffer.from(webpUri!.split(",")[1], "base64")
+    const pngBytes = await sharp(webpBytes).png().toBuffer()
+    const { width, height } = await sharp(webpBytes).metadata()
     const blankBytes = await sharp({
       create: {
         width,
@@ -66,8 +64,8 @@ describe("OG card logo formats", () => {
 
     const [withPng, withWebp, withBlank] = await Promise.all(
       [
-        pngUri!,
-        dataUri("image/webp", webpBytes),
+        dataUri("image/png", pngBytes),
+        webpUri!,
         dataUri("image/png", blankBytes),
       ].map(async (logoDataUri) =>
         rawPixels(await renderOgPng({ ...CARD, logoDataUri }))

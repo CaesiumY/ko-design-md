@@ -5,7 +5,7 @@ category: career
 last_updated: "2026-12-12"
 created_at: "2026-05-12"
 lang: ko
-logo: https://getdesign.kr/logos/wanted.png
+logo: https://getdesign.kr/logos/wanted.webp
 colors:
   ## Brand
   primary: "{colors.blue-800}"

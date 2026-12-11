@@ -6,7 +6,7 @@ category: community
 last_updated: "2026-12-12"
 created_at: 2026-05-14
 lang: ko
-logo: https://getdesign.kr/logos/seed-design-symbol.png
+logo: https://getdesign.kr/logos/seed-design-symbol.webp
 colors:
   # ── palette (94) ──
   gray-00: oklch(1.000 0.000 0)   # #ffffff

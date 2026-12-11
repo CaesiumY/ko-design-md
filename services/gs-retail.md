@@ -5,7 +5,7 @@ category: commerce
 last_updated: "2026-11-16"
 created_at: "2026-08-30"
 lang: ko
-logo: https://getdesign.kr/logos/gs-retail.png
+logo: https://getdesign.kr/logos/gs-retail.webp
 colors:
   ## Core — 정확값 (1차 소스 + 독립 2차 출처 교차확인)
   primary-dark: oklch(0.263 0.023 259)   # #1E2530 — primary 버튼 배경이자 섹션 헤더 텍스트색. Dart 코드와 웹뷰 CSS 두 출처에서 확인

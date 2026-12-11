@@ -5,7 +5,7 @@ category: education
 last_updated: "2026-11-15"
 created_at: "2026-07-16"
 lang: ko
-logo: https://getdesign.kr/logos/codeit.png
+logo: https://getdesign.kr/logos/codeit.webp
 colors:
   ## 브랜드 및 리터럴 토큰
   primary: "{colors.codeit-violet}"   # 명세의 대표색 역할 — text-purple-primary·background-primary 등 역할 토큰과 다른 축

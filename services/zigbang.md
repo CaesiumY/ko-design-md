@@ -6,7 +6,7 @@ category: etc
 last_updated: "2026-12-12"
 created_at: "2026-10-01"
 lang: ko
-logo: https://getdesign.kr/logos/zigbang.png
+logo: https://getdesign.kr/logos/zigbang.webp
 colors:
   ## Gray — 잉크와 무채색 램프
   gray10: oklch(0.218 0.000 0) # #1A1A1A — Text 기본색 · 그림자·스크림의 기준 잉크
