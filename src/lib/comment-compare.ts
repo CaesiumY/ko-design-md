@@ -22,8 +22,8 @@ type Leaf = {
   pos: number
   testName: boolean
   jsxText: boolean
-  // For a directive: how many code tokens come before it, so moving it counts.
-  anchor: number
+  // For a directive: where it sits among the code tokens, so moving it counts.
+  anchor: string
 }
 
 /** The base ref of `pnpm comments:compare [--base <ref>]`, or null for bad arguments. */
@@ -148,7 +148,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         pos: node.getStart(source),
         testName,
         jsxText: false,
-        anchor: 0,
+        anchor: "",
       })
   }
   // Adjacent JSX text joins, so `on{" "}` + line break reads like `on `.
@@ -163,12 +163,14 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         pos: node.getStart(source),
         testName: false,
         jsxText: true,
-        anchor: 0,
+        anchor: "",
       })
     }
   }
   const visit = (node: ts.Node, inTestName: boolean): void => {
     if (isJsDoc(node)) return
+    // A line break in a comment can end a statement (`return /*\n*/ 1`).
+    if (isStatement(node)) push(node, STATEMENT, false)
     if (ts.isJsxExpression(node) && node.expression === undefined) return
     if (ts.isParenthesizedExpression(node) && reflowParentheses(node)) {
       visit(node.expression, inTestName)
@@ -213,6 +215,15 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
   return out
 }
 
+const STATEMENT = "(statement start)"
+
+function isStatement(node: ts.Node): boolean {
+  return (
+    node.kind >= ts.SyntaxKind.FirstStatement &&
+    node.kind <= ts.SyntaxKind.LastStatement
+  )
+}
+
 // Tokens Prettier adds or drops with line breaks: a trailing comma (but not one that
 // leaves an array hole) and the `|` or `&` before the first member of a type.
 function reflowToken(
@@ -249,7 +260,11 @@ function commentBody(comment: string): string {
     .trimEnd()
 }
 
-/** The directives in a file's comments, in source order. */
+// ESLint binds these to a line, so the line counts too. TypeScript's @ts-* skip
+// comment lines, so for them only the place among the code tokens counts.
+const SAME_LINE = /^eslint-disable-line\b/
+const NEXT_LINE = /^eslint-disable-next-line\b/
+
 function tokensBefore(code: ReadonlyArray<Leaf>, pos: number): number {
   let low = 0
   let high = code.length
@@ -261,6 +276,27 @@ function tokensBefore(code: ReadonlyArray<Leaf>, pos: number): number {
   return low
 }
 
+function anchor(
+  source: ts.SourceFile,
+  code: ReadonlyArray<Leaf>,
+  range: ts.CommentRange,
+  directive: string
+): string {
+  const tokens = tokensBefore(code, range.pos)
+  const lineOf = (pos: number) =>
+    source.getLineAndCharacterOfPosition(pos).line + 1
+  if (SAME_LINE.test(directive)) {
+    const onCodeLine = code.at(tokens - 1)?.line === lineOf(range.pos)
+    return `${tokens} ${onCodeLine ? "after code" : "own line"}`
+  }
+  if (NEXT_LINE.test(directive)) {
+    const next = tokens < code.length ? code[tokens].line : lineOf(range.end)
+    return `${tokens} +${next - lineOf(range.end)}`
+  }
+  return String(tokens)
+}
+
+/** The directives in a file's comments, in source order. */
 function directives(
   source: ts.SourceFile,
   code: ReadonlyArray<Leaf>
@@ -280,13 +316,14 @@ function directives(
         commentBody(text.slice(range.pos, range.end))
       )
       if (match) {
+        const directive = match[0].replace(/\s+/g, " ").trim()
         out.push({
-          text: match[0].replace(/\s+/g, " ").trim(),
+          text: directive,
           line: source.getLineAndCharacterOfPosition(range.pos).line + 1,
           pos: range.pos,
           testName: false,
           jsxText: false,
-          anchor: tokensBefore(code, range.pos),
+          anchor: anchor(source, code, range, directive),
         })
       }
     }

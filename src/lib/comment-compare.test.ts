@@ -310,3 +310,48 @@ describe("compareSources with moved or long directives", () => {
     })
   })
 })
+
+describe("compareSources with line breaks that change meaning", () => {
+  it("sees a line break inside a comment after return as a change", () => {
+    const before = "function f() { return /* the count */ 1 }\n"
+    const after = "function f() { return /* the\n count */ 1 }\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("sees a comment between a next-line directive and its code", () => {
+    const before = "// eslint-disable-next-line no-console\nconsole.log(1)\n"
+    const after =
+      "// eslint-disable-next-line no-console\n// prints it\nconsole.log(1)\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+      after: "eslint-disable-next-line no-console",
+    })
+  })
+
+  it("sees a same-line directive moved onto its own line", () => {
+    const before = "console.log(1) // eslint-disable-line no-console\n"
+    const after = "// eslint-disable-line no-console\nconsole.log(1)\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("lets a comment above a next-line directive go", () => {
+    const before =
+      "// old note\n// eslint-disable-next-line no-console\nconsole.log(1)\n"
+    const after = "// eslint-disable-next-line no-console\nconsole.log(1)\n"
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+})
+
+describe("compareSources with a long @ts-expect-error reason", () => {
+  it("lets reason lines under @ts-expect-error go", () => {
+    const before =
+      "// @ts-expect-error the type is wrong\n// because of the old shape\nconst n: number = 'x'\n"
+    const after =
+      "// @ts-expect-error the type is wrong\nconst n: number = 'x'\n"
+    expect(compareSources("a.ts", before, after)).toEqual({ kind: "same" })
+  })
+})
