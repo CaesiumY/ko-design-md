@@ -73,5 +73,6 @@ probe.tmp.*
 !_scratch_*/
 !probe.tmp.*/
 
-# `pnpm logos:build` 산출물: PNG 로고의 작은 WebP 사본(빌드 때 만든다).
+# `pnpm logos:build` 산출물: PNG·WebP 로고의 작은 WebP 사본(빌드 때 만든다).
 public/logos/w72/
+public/logos/w240/

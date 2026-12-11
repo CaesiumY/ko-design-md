@@ -1,13 +1,19 @@
-import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
 import { buildLogoCopies } from "./logo-copies-build"
 
-// Seeded noise: a 300px PNG of it is large and a 72px lossless copy is smaller;
-// an 8px one is so small that its WebP copy comes out larger than the PNG.
-async function png(size: number, seed = 1): Promise<Buffer> {
+// Seeded noise: a 300px original of it is large and its 72px and 240px lossless
+// copies are smaller; an 8px one is so small that its WebP copy comes out larger.
+function noise(size: number, seed: number) {
   const raw = Buffer.alloc(size * size * 4)
   let x = seed
   for (let i = 0; i < raw.length; i++) {
@@ -15,9 +21,13 @@ async function png(size: number, seed = 1): Promise<Buffer> {
     raw[i] = x >>> 24
   }
   return sharp(raw, { raw: { width: size, height: size, channels: 4 } })
-    .png({ compressionLevel: 9 })
-    .toBuffer()
 }
+
+const png = (size: number, seed = 1) =>
+  noise(size, seed).png({ compressionLevel: 9 }).toBuffer()
+
+const webp = (size: number, seed = 2) =>
+  noise(size, seed).webp({ lossless: true }).toBuffer()
 
 async function fixture() {
   const root = mkdtempSync(join(tmpdir(), "logos-"))
@@ -25,22 +35,42 @@ async function fixture() {
   mkdirSync(dir)
   writeFileSync(join(dir, "big.png"), await png(300))
   writeFileSync(join(dir, "tiny.png"), await png(8))
+  writeFileSync(join(dir, "wide.webp"), await webp(300))
+  writeFileSync(join(dir, "dot.webp"), await webp(8))
   writeFileSync(join(dir, "v.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>")
   return dir
 }
 
 describe("buildLogoCopies", () => {
-  it("makes copies only where smaller than the original, never for SVG", async () => {
+  it("makes copies of PNG and WebP originals only where smaller, never for SVG", async () => {
     const dir = await fixture()
-    expect(await buildLogoCopies(dir)).toEqual({ 72: ["big.png"] })
-    expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp"])
+    expect(await buildLogoCopies(dir)).toEqual({
+      72: ["big.png", "wide.webp"],
+      240: ["big.png", "wide.webp"],
+    })
+    expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp", "wide.webp"])
+    expect(readdirSync(join(dir, "w240"))).toEqual(["big.webp", "wide.webp"])
   })
 
-  it("is resized to fit 72px", async () => {
+  it("is a lossless WebP resized to fit its width folder", async () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
-    const meta = await sharp(join(dir, "w72", "big.webp")).metadata()
-    expect([meta.width, meta.height]).toEqual([72, 72])
+    for (const [width, name] of [
+      [72, "big.webp"],
+      [240, "big.webp"],
+      [72, "wide.webp"],
+      [240, "wide.webp"],
+    ] as const) {
+      const file = join(dir, `w${width}`, name)
+      const meta = await sharp(file).metadata()
+      expect([meta.format, meta.width, meta.height]).toEqual([
+        "webp",
+        width,
+        width,
+      ])
+      // VP8L is the lossless bitstream's chunk; a lossy copy would carry VP8.
+      expect(readFileSync(file).includes("VP8L")).toBe(true)
+    }
   })
 
   it("rebuilds from scratch: a stale copy of a removed original goes away", async () => {
@@ -49,6 +79,6 @@ describe("buildLogoCopies", () => {
     writeFileSync(join(dir, "w72", "ghost.webp"), "x")
     writeFileSync(join(dir, "w72", "tiny.webp"), "x")
     await buildLogoCopies(dir)
-    expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp"])
+    expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp", "wide.webp"])
   })
 })

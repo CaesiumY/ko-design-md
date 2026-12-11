@@ -7,22 +7,26 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
-import { LOGO_COPY_WIDTHS, emptyLogoCopies } from "./logo-copy-src"
+import {
+  LOGO_COPY_WIDTHS,
+  emptyLogoCopies,
+  hasLogoCopySource,
+  logoCopyName,
+} from "./logo-copy-src"
 import type { LogoCopies, LogoCopyWidth } from "./logo-copy-src"
 
-// Node-only (sharp): makes the WebP copies of the PNG logos; the browser side is
-// logo-copy-src.ts. A copy not smaller than its original is dropped.
+// Node-only (sharp): makes the WebP copies of the PNG and WebP logos; the browser
+// side is logo-copy-src.ts. A copy not smaller than its original is dropped.
 
-const copyName = (png: string) => png.replace(/\.png$/, ".webp")
+const sources = (dir: string) =>
+  readdirSync(dir).filter(hasLogoCopySource).sort()
 
-const pngs = (dir: string) =>
-  readdirSync(dir)
-    .filter((f) => f.endsWith(".png"))
-    .sort()
-
-/** Lossless WebP, no larger than the PNG original (checked by the caller). */
-async function makeCopy(png: Buffer, width: LogoCopyWidth): Promise<Buffer> {
-  return sharp(png)
+/** Lossless WebP, no larger than the original (checked by the caller). */
+async function makeCopy(
+  original: Buffer,
+  width: LogoCopyWidth
+): Promise<Buffer> {
+  return sharp(original)
     .resize(width, width, { fit: "inside", withoutEnlargement: true })
     .webp({ lossless: true, exact: true })
     .toBuffer()
@@ -35,11 +39,11 @@ export async function buildLogoCopies(dir: string): Promise<LogoCopies> {
     const sub = join(dir, `w${width}`)
     rmSync(sub, { recursive: true, force: true })
     mkdirSync(sub)
-    for (const name of pngs(dir)) {
+    for (const name of sources(dir)) {
       const original = readFileSync(join(dir, name))
       const copy = await makeCopy(original, width)
       if (copy.length >= original.length) continue
-      writeFileSync(join(sub, copyName(name)), copy)
+      writeFileSync(join(sub, logoCopyName(name)), copy)
       out[width].push(name)
     }
   }
