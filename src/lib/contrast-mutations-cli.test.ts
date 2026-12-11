@@ -29,6 +29,18 @@ describe("contrast mutations CLI", () => {
     expect(r.out).toContain("requires a mutation id")
   })
 
+  it("refuses an empty --only id", { timeout: CLI_TIMEOUT }, () => {
+    const r = run(["--only", ""])
+    expect(r.status).toBe(2)
+    expect(r.out).toContain("requires a mutation id")
+  })
+
+  it("refuses --restore with --only", { timeout: CLI_TIMEOUT }, () => {
+    const r = run(["--restore", "--only", "shadow-paints-nothing"])
+    expect(r.status).toBe(2)
+    expect(r.out).toContain("--restore takes no --only")
+  })
+
   it(
     "names the known ids for one it does not have",
     { timeout: CLI_TIMEOUT },

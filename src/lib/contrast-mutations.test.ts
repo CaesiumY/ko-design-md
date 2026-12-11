@@ -185,12 +185,13 @@ describe("runMutations", () => {
   const deps = (runSelfCheck: () => SelfCheckRun) => ({
     root,
     backupDir: backupDir(),
-    runSelfCheck,
+    runSelfCheck: () => Promise.resolve().then(runSelfCheck),
   })
+  const passes = () => ({ status: 0, output: ok("x") })
 
-  it("runs the self-check on the mutated file and restores it", () => {
+  it("runs the self-check on the mutated file and restores it", async () => {
     const seen: Array<string> = []
-    const result = runMutations(
+    const result = await runMutations(
       [mutation()],
       deps(() => {
         const now = readFileSync(target(), "utf8")
@@ -208,9 +209,9 @@ describe("runMutations", () => {
     expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
   })
 
-  it("stops before mutating when the unmutated self-check fails", () => {
+  it("stops before mutating when the unmutated self-check fails", async () => {
     let calls = 0
-    const result = runMutations(
+    const result = await runMutations(
       [mutation()],
       deps(() => {
         calls++
@@ -222,13 +223,13 @@ describe("runMutations", () => {
     expect(readFileSync(target(), "utf8")).toBe(original)
   })
 
-  it("checks every mutation applies before running anything", () => {
+  it("checks every mutation applies before running anything", async () => {
     let calls = 0
-    const result = runMutations(
+    const result = await runMutations(
       [mutation(), mutation({ id: "gone", from: "not in the file" })],
       deps(() => {
         calls++
-        return { status: 0, output: ok("x") }
+        return passes()
       })
     )
     expect(result.kind).toBe("invalid")
@@ -236,24 +237,54 @@ describe("runMutations", () => {
     expect(calls).toBe(0)
   })
 
-  it("restores the file when the self-check throws midway", () => {
+  it.each([
+    ["an id used twice", [mutation(), mutation()], "id used twice"],
+    ["no expected anchor", [mutation({ expect: [] })], "expects no anchor"],
+    [
+      "a file that does not exist",
+      [mutation({ file: "src/missing.ts" })],
+      "does not exist",
+    ],
+    [
+      "a file outside the repository",
+      [mutation({ file: "../a.ts" })],
+      "outside",
+    ],
+  ])("refuses a list with %s", async (_, list, message) => {
+    const result = await runMutations(list, deps(passes))
+    expect(result.kind).toBe("invalid")
+    if (result.kind === "invalid") {
+      expect(result.errors.join("\n")).toContain(message)
+    }
+  })
+
+  it("refuses to start while a backup is left over", async () => {
+    mkdirSync(backupDir(), { recursive: true })
+    writeFileSync(join(backupDir(), "current.json"), "{}")
+    await expect(runMutations([mutation()], deps(passes))).rejects.toThrow(
+      /backup is still/
+    )
+  })
+
+  it("restores the file when the self-check throws midway", async () => {
     let calls = 0
-    expect(() =>
+    await expect(
       runMutations(
         [mutation()],
         deps(() => {
           calls++
           if (calls === 2) throw new Error("browser crashed")
-          return { status: 0, output: ok("x") }
+          return passes()
         })
       )
-    ).toThrow("browser crashed")
+    ).rejects.toThrow("browser crashed")
     expect(readFileSync(target(), "utf8")).toBe(original)
     expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
   })
 
-  it("keeps the backup on disk while the mutation is applied", () => {
-    runMutations(
+  it("keeps the backup on disk while the mutation is applied", async () => {
+    let checked = false
+    await runMutations(
       [mutation()],
       deps(() => {
         if (readFileSync(target(), "utf8") !== original) {
@@ -261,24 +292,29 @@ describe("runMutations", () => {
             readFileSync(join(backupDir(), "current.json"), "utf8")
           ) as { file: string; content: string }
           expect(saved).toEqual({ file: "src/a.ts", content: original })
+          checked = true
         }
-        return { status: 0, output: ok("x") }
+        return passes()
       })
     )
+    expect(checked).toBe(true)
   })
 
-  it("stops between mutations when asked to", () => {
+  it("drops the run a stop cut short and restores the file", async () => {
     let calls = 0
-    const result = runMutations([mutation(), mutation({ id: "second" })], {
-      ...deps(() => {
-        calls++
-        return calls === 1
-          ? { status: 0, output: ok("x") }
-          : { status: 1, output: fail("text a shadow reaches") }
-      }),
-      shouldStop: () => calls >= 2,
-    })
-    expect(calls).toBe(2)
+    const result = await runMutations(
+      [mutation(), mutation({ id: "second" }), mutation({ id: "third" })],
+      {
+        ...deps(() => {
+          calls++
+          return calls === 1
+            ? passes()
+            : { status: 1, output: fail("text a shadow reaches") }
+        }),
+        shouldStop: () => calls >= 3,
+      }
+    )
+    expect(calls).toBe(3)
     expect(result.kind).toBe("ran")
     if (result.kind === "ran") {
       expect(result.rows.map((r) => r.mutation.id)).toEqual([
@@ -287,21 +323,36 @@ describe("runMutations", () => {
       expect(result.interrupted).toBe(true)
     }
     expect(readFileSync(target(), "utf8")).toBe(original)
+    expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
   })
 
-  it("keeps a file's uncommitted edits through the run", () => {
+  it("reads a stop during the unmutated run as a stop", async () => {
+    let calls = 0
+    const result = await runMutations([mutation()], {
+      ...deps(() => {
+        calls++
+        return { status: null, output: "" }
+      }),
+      shouldStop: () => calls >= 1,
+    })
+    expect(result).toEqual({ kind: "ran", rows: [], interrupted: true })
+  })
+
+  it("keeps a file's uncommitted edits through the run", async () => {
     const edited = "// local edit\n" + original
     writeFileSync(target(), edited)
-    runMutations(
-      [mutation()],
-      deps(() => ({ status: 0, output: ok("x") }))
-    )
+    await runMutations([mutation()], deps(passes))
     expect(readFileSync(target(), "utf8")).toBe(edited)
   })
 })
 
 describe("restoreLeftover", () => {
   let root: string
+  const dir = () => join(root, "backup")
+  const leave = (content: string) => {
+    mkdirSync(dir(), { recursive: true })
+    writeFileSync(join(dir(), "current.json"), content)
+  }
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "contrast-mutations-"))
     mkdirSync(join(root, "src"))
@@ -309,29 +360,42 @@ describe("restoreLeftover", () => {
   afterEach(() => rmSync(root, { recursive: true, force: true }))
 
   it("puts back a file a killed run left mutated", () => {
-    const dir = join(root, "backup")
-    mkdirSync(dir)
     writeFileSync(join(root, "src", "a.ts"), "mutated")
-    writeFileSync(
-      join(dir, "current.json"),
-      JSON.stringify({ file: "src/a.ts", content: "original" })
-    )
-    expect(restoreLeftover(root, dir)).toBe("src/a.ts")
+    leave(JSON.stringify({ file: "src/a.ts", content: "original" }))
+    expect(restoreLeftover(root, dir())).toBe("src/a.ts")
     expect(readFileSync(join(root, "src", "a.ts"), "utf8")).toBe("original")
-    expect(existsSync(join(dir, "current.json"))).toBe(false)
+    expect(existsSync(join(dir(), "current.json"))).toBe(false)
   })
 
   it("does nothing when no run was left behind", () => {
-    expect(restoreLeftover(root, join(root, "backup"))).toBeNull()
+    expect(restoreLeftover(root, dir())).toBeNull()
   })
 
-  it("refuses a backup that points outside the repository", () => {
-    const dir = join(root, "backup")
-    mkdirSync(dir)
-    writeFileSync(
-      join(dir, "current.json"),
-      JSON.stringify({ file: "../outside.ts", content: "x" })
-    )
-    expect(() => restoreLeftover(root, dir)).toThrow(/outside/)
+  it.each([
+    ["../outside.ts", /outside/],
+    ["/etc/outside.ts", /outside/],
+    ["", /outside/],
+  ])("refuses a backup that names %j", (file, error) => {
+    leave(JSON.stringify({ file, content: "x" }))
+    expect(() => restoreLeftover(root, dir())).toThrow(error)
+  })
+
+  it.each([
+    ["cut-off JSON", '{"file": "src/a.ts", "cont'],
+    ["the wrong shape", JSON.stringify({ file: "src/a.ts" })],
+    ["no object", "null"],
+  ])("refuses a backup with %s and leaves it", (_, content) => {
+    writeFileSync(join(root, "src", "a.ts"), "mutated")
+    leave(content)
+    expect(() => restoreLeftover(root, dir())).toThrow(/not a backup/)
+    expect(existsSync(join(dir(), "current.json"))).toBe(true)
+    expect(readFileSync(join(root, "src", "a.ts"), "utf8")).toBe("mutated")
+  })
+
+  it("takes a file whose name starts with two dots", () => {
+    writeFileSync(join(root, "..a.ts"), "mutated")
+    leave(JSON.stringify({ file: "..a.ts", content: "original" }))
+    expect(restoreLeftover(root, dir())).toBe("..a.ts")
+    expect(readFileSync(join(root, "..a.ts"), "utf8")).toBe("original")
   })
 })

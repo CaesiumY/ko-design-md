@@ -21,6 +21,15 @@ describe("contrast mutation list", () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  // A checkout with CRLF line ends would not hold a before text with `\n` in it.
+  it.each(CONTRAST_MUTATIONS.map((m) => [m.id, m] as const))(
+    "%s changes one line",
+    (_, m) => {
+      expect(m.from).not.toMatch(/[\r\n]/)
+      expect(m.to).not.toMatch(/[\r\n]/)
+    }
+  )
+
   it.each(CONTRAST_MUTATIONS.map((m) => [m.id, m] as const))(
     "%s still applies to the code as it stands",
     (_, m) => {

@@ -9,10 +9,11 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs"
-import { isAbsolute, join, relative, resolve } from "node:path"
+import { isAbsolute, join, relative, resolve, sep } from "node:path"
 
 /** One deliberate break of the measuring code and the anchors it must fail. */
 export type ContrastMutation = {
@@ -158,16 +159,47 @@ export function renderTable(rows: ReadonlyArray<MutationRow>): string {
 }
 
 /** The absolute path of a repository-relative file, refusing one outside it. */
-function inside(root: string, file: string): string {
+function repoPath(root: string, file: string): string {
   const path = resolve(root, file)
   const rel = relative(resolve(root), path)
-  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) {
+  if (
+    rel === "" ||
+    rel === ".." ||
+    rel.startsWith(`..${sep}`) ||
+    isAbsolute(rel)
+  ) {
     throw new Error(`${file} is outside the repository`)
   }
   return path
 }
 
 type Backup = { file: string; content: string }
+
+function readBackup(path: string): Backup {
+  // Checked field by field below, whatever the file held.
+  let b: Partial<Backup> | null = null
+  try {
+    b = JSON.parse(readFileSync(path, "utf8")) as Partial<Backup> | null
+  } catch {
+    b = null
+  }
+  if (typeof b?.file !== "string" || typeof b.content !== "string") {
+    // A run writes the backup whole and renames it into place, so it never
+    // leaves one half-written; this file came from somewhere else.
+    throw new Error(
+      `${path} is not a backup this command wrote; check the file it ` +
+        "names by hand, then delete it"
+    )
+  }
+  return { file: b.file, content: b.content }
+}
+
+function writeBackup(backupDir: string, backup: Backup): void {
+  mkdirSync(backupDir, { recursive: true })
+  const tmp = join(backupDir, `${BACKUP_FILE}.tmp`)
+  writeFileSync(tmp, JSON.stringify(backup), "utf8")
+  renameSync(tmp, join(backupDir, BACKUP_FILE))
+}
 
 /**
  * Puts back the file a run left mutated, when it was stopped before it could
@@ -180,13 +212,13 @@ export function restoreLeftover(
 ): string | null {
   const path = join(backupDir, BACKUP_FILE)
   if (!existsSync(path)) return null
-  const backup = JSON.parse(readFileSync(path, "utf8")) as Backup
+  const backup = readBackup(path)
   restore(root, backupDir, backup)
   return backup.file
 }
 
 function restore(root: string, backupDir: string, backup: Backup): void {
-  const path = inside(root, backup.file)
+  const path = repoPath(root, backup.file)
   writeFileSync(path, backup.content, "utf8")
   // Read back before the backup goes: it is the only other copy.
   if (readFileSync(path, "utf8") !== backup.content) {
@@ -199,8 +231,11 @@ export type RunDeps = {
   root: string
   /** Where the original of the file being mutated is kept while it is. */
   backupDir: string
-  runSelfCheck: () => SelfCheckRun
-  /** Asked between mutations; true ends the run with what it has. */
+  runSelfCheck: () => Promise<SelfCheckRun>
+  /**
+   * Asked after every self-check run; true ends the run with what it has, and
+   * the run it just finished is dropped, since a signal may have cut it short.
+   */
   shouldStop?: () => boolean
   onRow?: (row: MutationRow) => void
 }
@@ -216,10 +251,10 @@ export type RunResult =
  * the file is touched and comes back after each run, a thrown one included;
  * `restoreLeftover` covers a process that never reached that.
  */
-export function runMutations(
+export async function runMutations(
   mutations: ReadonlyArray<ContrastMutation>,
   deps: RunDeps
-): RunResult {
+): Promise<RunResult> {
   if (existsSync(join(deps.backupDir, BACKUP_FILE))) {
     throw new Error(
       `a backup is still in ${deps.backupDir}; restore it before running`
@@ -232,7 +267,7 @@ export function runMutations(
     ids.add(m.id)
     if (m.expect.length === 0) errors.push(`${m.id}: expects no anchor`)
     try {
-      const path = inside(deps.root, m.file)
+      const path = repoPath(deps.root, m.file)
       if (!existsSync(path))
         throw new Error(`${m.id}: ${m.file} does not exist`)
       applyMutation(readFileSync(path, "utf8"), m)
@@ -244,26 +279,25 @@ export function runMutations(
 
   // Without this, a self-check that already fails would make every mutation
   // look caught.
-  const baseline = deps.runSelfCheck()
+  const rows: Array<MutationRow> = []
+  const stopped = (): boolean => deps.shouldStop?.() === true
+  const baseline = await deps.runSelfCheck()
+  if (stopped()) return { kind: "ran", rows, interrupted: true }
   if (!baselineHolds(baseline))
     return { kind: "baseline-failed", run: baseline }
 
-  const rows: Array<MutationRow> = []
   for (const m of mutations) {
-    if (deps.shouldStop?.() === true) {
-      return { kind: "ran", rows, interrupted: true }
-    }
-    const path = inside(deps.root, m.file)
+    const path = repoPath(deps.root, m.file)
     const backup: Backup = { file: m.file, content: readFileSync(path, "utf8") }
-    mkdirSync(deps.backupDir, { recursive: true })
-    writeFileSync(join(deps.backupDir, BACKUP_FILE), JSON.stringify(backup))
+    writeBackup(deps.backupDir, backup)
     let run: SelfCheckRun
     try {
       writeFileSync(path, applyMutation(backup.content, m), "utf8")
-      run = deps.runSelfCheck()
+      run = await deps.runSelfCheck()
     } finally {
       restore(deps.root, deps.backupDir, backup)
     }
+    if (stopped()) return { kind: "ran", rows, interrupted: true }
     const row = judge(m, run)
     rows.push(row)
     deps.onRow?.(row)
