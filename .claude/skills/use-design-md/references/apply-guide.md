@@ -67,11 +67,11 @@ corrects an earlier version of the entry — nothing to apply):
   `font-sans`, `font-display-src` for `font-display`, and the same for any other stack name
   (`font-ios-src` for `font-ios`). An entry can carry several. A `.css` URL is a stylesheet
   to link; a font file (`.woff`, `.woff2`, …) needs your own `@font-face` rule named after
-  the first family in that stack.
+  the face it loads, which for a key's address is the first family in that stack.
 - **Read the `## Typography` sentence on loading too.** It says where each face with an
   address loads from, and it can give an address no key carries: a second face in the same
-  stack (Pretendard behind the brand's own face), or more weight files of one face. Load
-  those as well, copying the address exactly.
+  stack (Pretendard behind the brand's own face). Load it as well, copying the address
+  exactly.
 - **A face with no address.** Decide by what the entry says about it:
   - The entry says to get the files and host them yourself (a download page, a notice
     that must ship with the face): you can't do that step for the user. Tell them where
@@ -80,11 +80,13 @@ corrects an earlier version of the entry — nothing to apply):
   - Its terms are restricted or unknown (a proprietary face; see Known Gaps, the
     Typography prose, Do's and Don'ts, or the comment on its `fonts:` line): use the
     substitute the entry names, or with none named, the stack's next families. Don't
-    look for a copy of the file elsewhere and don't host it.
+    look for a copy of the file elsewhere and don't host it. A substitute other than
+    Pretendard loads only from an address the entry gives; with none, render the
+    stack's next families and tell the user which face the entry suggests.
   - It is Pretendard (the catalog's default when a brand names no Korean face, or a
     substitute the entry chose): load it from its official distribution, picking the build
     by the first Pretendard name in the stack, because the two declare different family
-    names. `Pretendard Variable` →
+    names, or the Variable build when the stack names neither. `Pretendard Variable` →
     `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css`
     and `Pretendard` →
     `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css`.
@@ -94,8 +96,8 @@ corrects an earlier version of the entry — nothing to apply):
     `Malgun Gothic`, generic families) needs nothing.
 - **Tell the user what a face's terms ask of them.** When the entry says a face's terms ask
   for credit or a copyright notice, or that its address is a third-party copy rather than
-  the maker's own, say so in your report. Those are the user's to decide and do; add a
-  credit line to the UI only when they ask for it (§6 "Attribution exception").
+  the maker's own, say so in your report. Those are the user's to decide and do: add a
+  credit line or ship a notice only as they choose.
 
 ### Dark palette
 
