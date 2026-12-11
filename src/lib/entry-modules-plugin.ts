@@ -72,6 +72,10 @@ export function moduleLiteral(value: unknown): string {
 
 export function entryModulesPlugin(): Plugin {
   let root = process.cwd()
+  // Each loaded entry module, by the sidecar it reads or would read. A sidecar
+  // created after its entry loaded is in no module's watch list, so dev finds
+  // the module here.
+  const entryIdBySidecar = new Map<string, string>()
 
   function entryFiles(): Array<string> {
     const dir = servicesDir(root)
@@ -121,6 +125,7 @@ export function entryModulesPlugin(): Plugin {
       // matches them.
       const slug = deriveSlug(globPath, frontmatter.slug)
       const sidecar = join(servicesDir(root), `${slug}.tokens.json`)
+      entryIdBySidecar.set(toPosix(sidecar), id)
       let tokens
       if (existsSync(sidecar)) {
         this.addWatchFile(sidecar)
@@ -136,12 +141,16 @@ export function entryModulesPlugin(): Plugin {
       return `export default ${moduleLiteral({ raw, tokens })};\n`
     },
     // In dev, the list follows an entry that is created, edited or deleted,
-    // as `virtual:site-frontmatter` does. An entry's own module needs nothing:
-    // Vite already ties it to its file.
+    // as `virtual:site-frontmatter` does. An entry's own module follows its
+    // file, which Vite ties to it, and its token sidecar created, edited or
+    // deleted, which the server's eager glob of every sidecar also follows.
     hotUpdate({ file, modules }) {
-      if (!isEntryFile(root, file)) return
       const graph = this.environment.moduleGraph
-      const mod = graph.getModuleById(RESOLVED_SUMMARIES_ID)
+      const entryId = entryIdBySidecar.get(toPosix(file))
+      const id =
+        entryId ?? (isEntryFile(root, file) ? RESOLVED_SUMMARIES_ID : undefined)
+      if (id === undefined) return
+      const mod = graph.getModuleById(id)
       if (!mod) return
       graph.invalidateModule(mod)
       return [...modules, mod]

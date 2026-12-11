@@ -85,6 +85,98 @@ describe("entry modules plugin", () => {
   })
 })
 
+// The server reads every sidecar through an eager glob, so one written while
+// dev runs shows at once; an entry's own module must follow it too.
+describe("entry modules plugin in dev", () => {
+  it("drops an entry's module when its sidecar is created, even one that did not exist when it loaded", () => {
+    const p = plugin()
+    const posixRoot = root.replace(/\\/g, "/")
+    const entry = { id: `${posixRoot}/services/toss.md?entry` }
+    ;(p.load as AnyHook).call(
+      { addWatchFile: () => {}, error: () => {} },
+      entry.id
+    )
+    const invalidated: Array<typeof entry> = []
+    const context = {
+      environment: {
+        moduleGraph: {
+          getModuleById: (id: string) => (id === entry.id ? entry : null),
+          invalidateModule: (mod: typeof entry) => invalidated.push(mod),
+        },
+      },
+    }
+    const hotUpdate = (file: string) =>
+      (p.hotUpdate as AnyHook).call(context, { file, modules: [] })
+
+    expect(hotUpdate(`${posixRoot}/services/krds.tokens.json`)).toBeUndefined()
+    expect(invalidated).toEqual([])
+    expect(hotUpdate(`${posixRoot}/services/toss.tokens.json`)).toEqual([entry])
+    expect(invalidated).toEqual([entry])
+  })
+
+  it("finds the sidecar by the entry's slug, not its file name", () => {
+    writeFileSync(
+      join(root, "services", "toss-bank.md"),
+      [
+        "---",
+        "name: 토스뱅크",
+        "slug: tossbank",
+        "---",
+        "",
+        "소개 [src:1].",
+      ].join("\n")
+    )
+    const p = plugin()
+    const posixRoot = root.replace(/\\/g, "/")
+    const entry = { id: `${posixRoot}/services/toss-bank.md?entry` }
+    ;(p.load as AnyHook).call(
+      { addWatchFile: () => {}, error: () => {} },
+      entry.id
+    )
+    const context = {
+      environment: {
+        moduleGraph: {
+          getModuleById: (id: string) => (id === entry.id ? entry : null),
+          invalidateModule: () => {},
+        },
+      },
+    }
+    const hotUpdate = (file: string) =>
+      (p.hotUpdate as AnyHook).call(context, { file, modules: [] })
+
+    expect(
+      hotUpdate(`${posixRoot}/services/toss-bank.tokens.json`)
+    ).toBeUndefined()
+    expect(hotUpdate(`${posixRoot}/services/tossbank.tokens.json`)).toEqual([
+      entry,
+    ])
+  })
+
+  it("still drops the summaries for an entry file once entries have loaded", () => {
+    const p = plugin()
+    const posixRoot = root.replace(/\\/g, "/")
+    ;(p.load as AnyHook).call(
+      { addWatchFile: () => {}, error: () => {} },
+      `${posixRoot}/services/toss.md?entry`
+    )
+    const virtual = { id: "\0virtual:entry-summaries" }
+    const context = {
+      environment: {
+        moduleGraph: {
+          getModuleById: (id: string) => (id === virtual.id ? virtual : null),
+          invalidateModule: () => {},
+        },
+      },
+    }
+    expect(
+      (p.hotUpdate as AnyHook).call(context, {
+        file: `${posixRoot}/services/toss.md`,
+        modules: [],
+      })
+    ).toEqual([virtual])
+  })
+})
+
 describe("moduleLiteral", () => {
   // A loader's return value is serialized into the page key by key, so the
   // browser's copy of an entry must keep the server's unset keys, in order.
