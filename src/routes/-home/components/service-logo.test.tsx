@@ -84,4 +84,22 @@ describe("ServiceLogo", () => {
     expect(container.querySelector("img")).toBeNull()
     expect(container.textContent).toBe("T")
   })
+
+  it("loads the 3x WebP copy of a PNG logo, and the original of an SVG", () => {
+    const png = "https://getdesign.kr/logos/toss-logotype.png"
+    const home = render(<ServiceLogo name="toss" logo={png} size={24} />)
+    expect(home.container.querySelector("img")?.getAttribute("src")).toBe(
+      "/logos/w72/toss-logotype.webp"
+    )
+    cleanup()
+    const detail = render(<ServiceLogo name="toss" logo={png} size={80} />)
+    expect(detail.container.querySelector("img")?.getAttribute("src")).toBe(
+      "/logos/w240/toss-logotype.webp"
+    )
+    cleanup()
+    const svg = render(<ServiceLogo name="a" logo={A} size={24} />)
+    expect(svg.container.querySelector("img")?.getAttribute("src")).toBe(
+      "/logos/a.svg"
+    )
+  })
 })

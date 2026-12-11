@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { pickLogoSrc } from "@/lib/logo-copy-src"
 import { localLogoPath } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
 
@@ -55,7 +56,7 @@ export function ServiceLogo({ name, logo, size = 24, className }: Props) {
   }
 
   if (logo && !failed) {
-    const src = localLogoPath(logo)
+    const src = pickLogoSrc(localLogoPath(logo), size)
     return (
       <img
         src={src}
