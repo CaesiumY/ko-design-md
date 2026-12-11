@@ -7,6 +7,7 @@
     "prettier.config.js",
     "vite.config.js"
   ],
+  "exclude": ["node_modules", ".claude/skills/*-workspace"],
 
   "compilerOptions": {
     "target": "ES2022",
