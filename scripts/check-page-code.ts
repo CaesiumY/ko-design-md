@@ -19,9 +19,9 @@ import type { Chunk } from "../src/lib/client-bundle"
 // instead of passing with nothing to find.
 
 const SERVICES_DIR = fileURLToPath(new URL("../services/", import.meta.url))
-// Every page whose route under src/routes renders a screen. A new screen route
-// is added here too.
-const PAGES = ["/", "/services/toss", "/about", "/contact", "/privacy"]
+// One page for every route under src/routes that renders a screen. A new
+// screen route is added here too; check-page-code.test.ts fails until it is.
+export const PAGES = ["/", "/services/toss", "/about", "/contact", "/privacy"]
 const SHIKI_CHUNK = "/vendor-shiki-"
 
 function sidecars(): Record<string, string> {

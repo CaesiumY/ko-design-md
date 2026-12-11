@@ -7,7 +7,7 @@
 - **목록 요약은 빌드 때 만든다.** `virtual:entry-summaries` 가 항목마다 머리 정보, 한 줄 소개, 예상 토큰 수와 그 항목의 파일 경로만 넘긴다. 빌드가 Node 에서 서버와 같은 `buildSiteDoc` 으로 만들므로 규칙은 하나이고, 한 줄 소개를 본문에서 뽑는 코드도 화면 코드에 들어가지 않는다. ADR 0011 의 `virtual:site-frontmatter` 와 같은 방식이다.
 - **상세 페이지는 그 항목의 파일 하나를 받는다.** `/services/{file}.md?entry` 모듈이 원본 DESIGN.md 와 검사를 마친 토큰을 함께 담고, `entry-catalog.ts` 가 이것을 `eager` 없이 glob 한다. 빌드는 항목마다 이름에 해시가 붙은 정적 파일을 하나씩 만든다. 상세 loader 가 그 파일을 동적 import 하고, 라우터가 `defaultPreload: "intent"` 라서 링크에 마우스를 올리면 미리 받는다.
 
-서버 전용 경로(`llms.txt`, `rss.xml`, `sitemap.xml`, 항목별 `DESIGN.md` 와 `llms.txt`, `src/start.ts` 의 에이전트 응답)는 지금처럼 `content-collection.ts` 로 전체를 읽는다. 같은 날 main(`cb221d0`)에 이 변경을 얹어 잰 값으로 진입 청크는 250,484 B, brotli 72,210 B 다. 바꾸기 전과 비교해 서버 경로의 응답은 바이트째 같고, 서버가 그린 상세와 홈 HTML 은 자산 파일 이름의 해시와 라우터 타임스탬프만 다르다.
+서버 전용 경로(`llms.txt`, `rss.xml`, `sitemap.xml`, 항목별 `DESIGN.md` 와 `llms.txt`, `src/start.ts` 의 에이전트 응답)는 지금처럼 `content-collection.ts` 로 전체를 읽는다. 같은 날 main(`cb221d0`)에 #330 의 변경 전부(#900, #901)를 얹어 잰 값으로 진입 청크는 250,482 B, brotli 72,136 B 다. 바꾸기 전과 비교해 서버 경로의 응답은 바이트째 같고, 서버가 그린 상세와 홈 HTML 은 자산 파일 이름의 해시와 라우터 타임스탬프만 다르다.
 
 ## Considered Options
 
