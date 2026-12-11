@@ -6,6 +6,7 @@ import {
   DESIGN_MD_SKILL,
   readRepoFile,
 } from "./skill-asset-paths"
+import { LOGO_COPY_WIDTHS } from "./logo-copy-src"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
 import type { FrontmatterValue } from "./frontmatter"
@@ -104,8 +105,11 @@ describe("/design-md logo policy", () => {
     ).toMatch(/build-logo-copies/)
     expect(skill).toContain("pnpm logos:build")
     const notDo = skill.slice(skill.indexOf("## What this skill must NOT do"))
-    for (const path of ["public/logos/w72/", "public/logos/w240/"])
-      expect(notDo, `NOT-do list must allow ${path}`).toContain(path)
+    // The folders logos:build writes come from the same widths the script uses.
+    for (const width of LOGO_COPY_WIDTHS)
+      expect(notDo, `NOT-do list must allow public/logos/w${width}/`).toContain(
+        `public/logos/w${width}/`
+      )
   })
 
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.

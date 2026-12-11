@@ -66,7 +66,7 @@
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성
 9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행.
 10. **Stage 10: Write Preview** — `public/preview/{slug}/preview.html` 저장
-11. **Stage 11: Build OG** — `pnpm build:og` 실행으로 `public/og/{slug}.png` 생성
+11. **Stage 11: Build logo copies and OG** — `pnpm logos:build` 로 PNG 로고의 작은 WebP 사본(`public/logos/w72/`, `w240/`)을 만들고, `pnpm build:og` 실행으로 `public/og/{slug}.png` 생성
 12. **Stage 12: Verify** — 상세 페이지와 반응형 폭(375/768/976/1440) 확인
 13. **Stage 13: 종료** — 결과 보고·캐시 정리
 
