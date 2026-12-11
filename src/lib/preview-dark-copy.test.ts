@@ -298,10 +298,9 @@ describe("dark rules a light sheet carries", () => {
     ).toEqual({ copies: ['[data-theme="dark"] .btn'], overrideRules: 1 })
   })
 
-  // A sheet copied whole repeats these rules too, with the scope on twice, as
-  // seed-design's snackbar did. The repeat is a copy of
-  // the rule the earlier sheet carries, and the override is counted once —
-  // where it is written.
+  // A sheet copied whole repeats these rules too, with the scope on twice. The
+  // repeat is a copy of the rule the earlier sheet carries, and the override is
+  // counted once — where it is written.
   it("names the dark sheet's repeat of one as a copy, and counts it once", () => {
     const rule = (scope: string) =>
       `html${scope} .btn { background: oklch(0.7 0.15 250) !important; }`

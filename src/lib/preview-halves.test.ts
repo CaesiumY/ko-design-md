@@ -108,10 +108,10 @@ describe("splitMergedPreview markup", () => {
     ).toThrow(/nothing to swap/)
   })
 
-  // A `<style>` inside a template would leave the dark half judging a sheet
-  // nobody receives, with no error: the template's own sheet in place of the
-  // dark one (swap, insert), or the dark sheet still scoped to
-  // `[data-theme="dark"]` (plain, nested).
+  // A `<style>` in a swap or insert template would put the template's own sheet
+  // in place of the dark one, so the dark half would judge a sheet nobody
+  // receives. A plain or nested template is refused too, so that the rule does
+  // not depend on knowing which templates get swapped in.
   it.each([
     [
       "a swap template",
@@ -390,12 +390,11 @@ describe("unscopeDarkSheet", () => {
     expect(unscopeDarkSheet(untouched)).toBe(untouched)
   })
 
-  // The converter refused to recognise an author's own
-  // `html[data-theme="dark"] …` as already scoped and prefixed it again, so the
-  // attribute arrives twice; stripping one prefix lands back on what the
-  // author wrote. Treating the doubling as a selector nobody writes makes this
-  // reader invent `html .snackbar`, a selector neither half holds, so the
-  // inverse is pinned here on the bytes seed-design's preview carried.
+  // The converter does not recognise an author's own `html[data-theme="dark"] …`
+  // as already scoped and prefixes it again, so the attribute arrives twice;
+  // stripping one prefix lands back on what the author wrote. Treating the
+  // doubling as a selector nobody writes makes this reader invent
+  // `html .snackbar`, a selector neither half holds.
   it("returns an author's own html[data-theme] scope, not a bare html", () => {
     const out = unscopeDarkSheet(
       'html[data-theme="dark"][data-theme="dark"] .snackbar{background:#000}'
@@ -435,9 +434,8 @@ describe("unscopeDarkSheet", () => {
   })
 
   // The same failure one view over. `content: "{"` is ordinary in a preview that
-  // puts code or CSS syntax on screen; before strings were blanked as well, the
-  // two rules behind this one came back still scoped. `content: "}"` broke one
-  // rule later and `content: "x"` was clean, which is what named the cause.
+  // puts code or CSS syntax on screen; unless strings are blanked as well, the
+  // rules behind it come back still scoped.
   it.each(["{", "}", ";", ","])(
     "does not let a %s inside a string slide the walk",
     (ch) => {
@@ -485,19 +483,15 @@ describe("unscopeDarkSheet", () => {
     ).toBe('[title="a,b"]{color:red}')
   })
 
-  // Nor is a comma inside a functional pseudo-class; a walk that cut there
-  // would have the same gap the merge script's `scopeSelectorList` had.
-  //
-  // The damage is NARROWER on this side than on the writing side, and the tests
-  // below say only what was measured. `unscopeSelector` strips a prefix and is a
-  // no-op on an arm that has none, and the pieces are rejoined with the commas
-  // they were cut at, so `:is(.a, .b) .x`, `:not(.muted, .ghost)`,
-  // `:has(> .item, > .row)` and a genuine list all came back unchanged with the
-  // split in place. What did not: an arm that is ITSELF a scope compound.
-  // `:is(.x, [data-theme="dark"].y)` was cut, the second arm was read as a
-  // top-level selector, and `unscopeSelector`'s compound branch inverted it to
-  // `:root.y` — a selector the author never wrote, handed to every pair rule as
-  // if they had.
+  // Nor is a comma inside a functional pseudo-class. A walk that cut there
+  // would mostly do no harm: `unscopeSelector` strips a prefix and is a no-op
+  // on an arm that has none, and the pieces are rejoined with the commas they
+  // were cut at, so `:is(.a, .b) .x`, `:not(.muted, .ghost)`,
+  // `:has(> .item, > .row)` and a genuine list come back unchanged. The
+  // exception is an arm that is ITSELF a scope compound: cut out of
+  // `:is(.x, [data-theme="dark"].y)`, the second arm would be read as a
+  // top-level selector and inverted to `:root.y` — a selector the author never
+  // wrote, handed to every pair rule as if they had.
   it("does not invert a compound arm inside a pseudo-class", () => {
     expect(
       unscopeDarkSheet(
@@ -524,9 +518,8 @@ describe("unscopeDarkSheet", () => {
 //
 // These two cover the deal-out only. They CANNOT cover the rule: the merged
 // file here is built by hand, so both sheets carry the same hand-written
-// spacing and would compare equal even with no whitespace normalisation at all
-// — the coincidence that let the rule stay dead through a whole round of
-// review. The rule is covered by the describe that follows, on the spacing the
+// spacing and would compare equal even with no whitespace normalisation at all.
+// The rule is covered by the describe that follows, on the spacing the
 // converter really wrote.
 describe("the copy question the pair validator asks", () => {
   it("sees two identical sheets as identical", () => {
@@ -553,7 +546,7 @@ describe("the copy question the pair validator asks", () => {
 // dark half copied byte for byte from light still reached the validator
 // looking different. The catalogue's merged files carry that spacing for good.
 // The dark sheets below are that converter's output for the light sheet above
-// them, made by running it from e0345cc, the last commit that holds it
+// them, made by running it from e0345cc
 // (`git show e0345cc:scripts/merge-preview-themes.mjs > m.mjs && node m.mjs zz`
 // over a scratch tree holding the light/dark pair); do not tidy their spacing.
 const AUTHORED_CSS = `:root{--bg:#fff}
@@ -700,9 +693,9 @@ describe("splitMergedPreview — every sheet sits in <head>", () => {
   })
 
   // `querySelectorAll("style")` does not reach into an HTML template's content,
-  // so the <head> check above never sees a sheet written there — review caught
-  // that it would slip past on this change alone. `assertReadableVariants`
-  // refuses it, and this pins that the two checks together leave no gap.
+  // so the <head> check above never sees a sheet written there.
+  // `assertReadableVariants` refuses it, and this pins that the two checks
+  // together leave no gap.
   it.each([
     [
       "a dark variant template",

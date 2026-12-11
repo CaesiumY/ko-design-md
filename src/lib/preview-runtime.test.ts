@@ -54,8 +54,6 @@ describe("the preview iframe runtime", () => {
     expect(doc.querySelectorAll("template").length).toBe(0)
   })
 
-  // An anchor shared by a swap and an insert must not render both themes'
-  // prose at once.
   it("shows one theme's prose at a time when ops share an anchor", async () => {
     const { doc, theme } = open(
       `<p>라이트</p>` +

@@ -222,7 +222,7 @@ const STRUCTURE_FIXTURES: Array<[string, string]> = [
   ],
   // 아래 넷은 속성 구간을 읽는 경로를 건다. 정규식으로 `style=` 을 찾으면
   // 따옴표 구간이 토큰으로 안 보여, 다른 속성 **값 안**의 문자열을 속성으로
-  // 읽는다 — 이 PR 이 고치는 것과 같은 부류다.
+  // 읽는다.
   [
     "style= appearing inside another attribute value",
     `<div title="a style=b" style="background:red"></div>`,
@@ -289,15 +289,15 @@ describe("dark-swap-anchor — the shipped catalogue", () => {
   })
 })
 
-// The warn held against the real catalogue. Every shipped preview that
+// The reduced-motion warn, against the real catalogue. Every shipped preview that
 // moves already carries its block, so the warn is silent across the bulk gate
 // whether or not it can see this catalogue's motion at all. So the block is
 // taken out, and the warn must then fire on every file that carried one.
 //
 // This is per file, not per declaration: a file still fires if ANY of its
-// motion is read. An earlier detector read durations written as tokens
-// (`var(--d-fast)`) as `0s` and this did not catch it, because every preview
-// that writes them also moves some other way. The unit tests pin that shape.
+// motion is read. A detector that read durations written as tokens
+// (`var(--d-fast)`) as `0s` would pass here, because every preview that writes
+// them also moves some other way. The unit tests pin that shape.
 describe("reduced-motion — the shipped catalogue", () => {
   const RULE = "reduced-motion-missing"
 
