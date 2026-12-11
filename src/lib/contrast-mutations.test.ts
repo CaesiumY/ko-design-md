@@ -99,10 +99,18 @@ describe("judge", () => {
   it("does not take an anchor whose id only starts the same way", () => {
     const row = judge(mutation({ expect: ["text"] }), {
       status: 1,
-      output: fail("text a shadow reaches"),
+      output: [fail("text a shadow reaches"), ok("text")].join("\n"),
     })
     expect(row.outcome).toBe("missed")
     expect(row.otherFails).toBe(1)
+  })
+
+  it("calls an anchor the run never reached an error, not a miss", () => {
+    // A break can crash the self-check after some lines are out.
+    const m = mutation({ expect: ["a one", "a two"] })
+    const row = judge(m, { status: 1, output: fail("a one") })
+    expect(row.outcome).toBe("error")
+    expect(row.detail).toBe("no line for a two")
   })
 
   it("counts the failures outside the expected anchors", () => {

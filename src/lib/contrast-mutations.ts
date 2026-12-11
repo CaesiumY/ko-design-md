@@ -120,6 +120,18 @@ export function judge(m: ContrastMutation, run: SelfCheckRun): MutationRow {
   const otherFails = failed.filter(
     (l) => !m.expect.some((id) => names(l.text, id))
   ).length
+  // An anchor with no line at all was never judged: the run ended before it,
+  // which says nothing about whether the break was caught.
+  const unjudged = missing.filter((id) => !lines.some((l) => names(l.text, id)))
+  if (unjudged.length > 0) {
+    return {
+      mutation: m,
+      outcome: "error",
+      missing,
+      otherFails,
+      detail: `no line for ${unjudged.join(", ")}`,
+    }
+  }
   return {
     mutation: m,
     outcome: missing.length === 0 ? "caught" : "missed",
@@ -181,11 +193,11 @@ function readBackup(path: string): Backup {
   try {
     b = JSON.parse(readFileSync(path, "utf8")) as Partial<Backup> | null
   } catch {
-    b = null
+    // Left null: cut-off JSON is refused below like any other shape.
   }
   if (typeof b?.file !== "string" || typeof b.content !== "string") {
-    // A run writes the backup whole and renames it into place, so it never
-    // leaves one half-written; this file came from somewhere else.
+    // A run writes the backup whole and renames it into place, so a killed
+    // run never leaves one half-written; this file came from somewhere else.
     throw new Error(
       `${path} is not a backup this command wrote; check the file it ` +
         "names by hand, then delete it"

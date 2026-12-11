@@ -67,7 +67,7 @@ export const CONTRAST_MUTATIONS: ReadonlyArray<ContrastMutation> = [
     expect: ["text an outline of a block behind it reaches"],
   },
 
-  // Borders a pseudo-element paints alone (pseudo-background.html, #699).
+  // Borders a pseudo-element paints alone (pseudo-background.html).
   {
     id: "border-only-pseudo-skipped",
     label: "테두리만 칠하는 의사요소를 모으지 않음",
