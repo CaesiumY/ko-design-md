@@ -3,7 +3,7 @@ name: 직방
 design_system_name: ZUIX
 slug: zigbang
 category: etc
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: "2026-10-01"
 lang: ko
 logo: https://getdesign.kr/logos/zigbang.png
@@ -63,6 +63,9 @@ colors:
 gradients:
   button-orange1G: linear-gradient(135deg, oklch(0.700 0.202 44) 0%, oklch(0.614 0.214 29) 100%) # #FF6905 → #E9382E — Button orange1G 테마 · 끝색은 enum 밖 · 비활성에서는 그리지 않는다
   tag-hug: linear-gradient(to right, oklch(0.927 0.021 241) 0%, oklch(0.937 0.024 147) 100%) # #DBE9F4 → #E0EFE1 — Tag hug 테마
+fonts:
+  font-sans: Pretendard   # 관찰값 · Text 래핑 스타일이 하드코딩한 이름 하나, 폴백 없음
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   text-8: # Text size="8"
     fontFamily: Pretendard
@@ -175,11 +178,13 @@ ZUIX가 발행하는 색은 번들 안 TypeScript enum `Color`의 hex·rgba 문�
 
 ## Typography
 
-> **값 정정(2026-10-02).** 홈 섹션 제목 굵기를 www.zigbang.com 재측정으로 "32/32 700"에서 앞부분 400·강조어 700 혼용으로 고쳤다 [src:72].
+> **글꼴 목록 추가(2026-12-12).** 본문 글꼴 목록을 `fonts.font-sans` 로 새로 두고, Pretendard 를 불러오는 주소를 `font-sans-src` 에 적었다. 목록은 배포 번들의 Text 래핑 스타일이 하드코딩한 `Pretendard` 하나이고 관찰값이다 [src:6].
 
 **패밀리는 Pretendard 하나다.** Text의 래핑 스타일이 `fontFamily:"Pretendard"`를 하드코딩하고 [src:6], TextInput과 차트 공용 청크의 라벨도 같다 [src:7][src:54]. 다른 fontFamily 히트는 Storybook docs blocks와 SlideShare 사이트 CSS에만 있다 [src:76][src:71]. 별도의 디스플레이 서체가 없으므로 `font-display-src`는 해당하지 않는다.
 
 웹폰트는 ZUIX 호스트의 `pretendard-subset.css`이고 Storybook 프리뷰 셸이 이것을 `<link rel="stylesheet">`로 로드한다 [src:3][src:4]. @font-face는 700·500·400 세 개뿐이고, 각각 로컬 설치본을 먼저 시도한 뒤 서브셋 woff2·woff를 쓴다. font-display와 unicode-range 선언은 없고, 라이선스는 SIL OFL 1.1이다 [src:4]. 가변 폰트가 아니라 세 굵기의 정적 서브셋이다.
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:78], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다. 브랜드가 ZUIX 호스트에 자체 호스팅하는 서브셋 [src:4] 대신, 같은 서체를 가져다 쓰는 쪽이 부를 수 있는 공개 배포본을 적은 것이다.
 
 **굵기는 세 단계뿐이다** — `FontWeight` enum이 `regular` 400 · `medium` 500 · `bold` 700을 정의하고 CSS도 이 셋만 선언하며, italic은 0건이다 [src:6][src:4]. Text의 기본 굵기는 `medium`이다 [src:6]. 굵기는 크기 스텝에 묶여 있지 않은 별도 enum이어서 frontmatter 스타일에는 싣지 않았다.
 
@@ -686,3 +691,4 @@ radius 4. `full` 타입은 하단 스크림(gray10 잉크 0 → 0.3 → 0.6)과 
 75. https://itunes.apple.com/lookup?id=503098735&country=kr — App Store 조회 API(trackId 고정). trackId 503098735의 앱 이름·판매자와 스토어 스크린샷
 76. https://zuix2.zigbang.io/assets/blocks-CPl-Bt24.js — (해시 번들) Storybook docs blocks 런타임. ZUIX 값은 없고 부재 판정의 대조군이다
 77. https://www.zigbang.com/home/apt/map — 직방 아파트 지도. JS 렌더 페이지라 렌더해야 읽힌다(curl 은 CloudFront 403)
+78. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

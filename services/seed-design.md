@@ -3,7 +3,7 @@ name: 당근
 design_system_name: SEED Design
 slug: seed-design
 category: community
-last_updated: "2026-12-07"
+last_updated: "2026-12-12"
 created_at: 2026-05-14
 lang: ko
 logo: https://getdesign.kr/logos/seed-design-symbol.png
@@ -393,6 +393,9 @@ colors:
   dark-stroke-positive-weak: "{colors.dark-green-300}"
   dark-stroke-warning-solid: "{colors.dark-yellow-700}"
   dark-stroke-warning-weak: "{colors.dark-yellow-300}"
+fonts:
+  font-sans: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"'   # 발행값 · 공식 문서 권장 폰트 스택 순서 그대로
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 typography:
   t1:
     fontFamily: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
@@ -625,9 +628,11 @@ SEED의 색상 체계는 라이트와 다크 모드에 적응하도록 설계되
 
 ## Typography
 
-> **서체 정정(2026-12-06).** 종전 서술은 시스템 폰트만 쓴다고 적었으나, 공식 문서는 Windows 에서 Pretendard 를 권장하고 권장 폰트 스택의 `"Apple SD Gothic Neo"` 뒤에 `"Pretendard Variable"`, `Pretendard` 를 둔다 [src:8][src:79].
+> **글꼴 목록 추가(2026-12-12).** 본문 글꼴 목록을 `fonts.font-sans` 로 새로 두고, 목록에 처음 나오는 Pretendard 이름인 `Pretendard Variable` 을 불러오는 주소를 `font-sans-src` 에 적었다. 목록은 공식 문서의 권장 폰트 스택 순서 그대로이고 [src:79], Windows 에서 Pretendard 를 권장한다는 서술의 근거도 같다 [src:8].
 
 SEED는 자체 서체를 배포하지 않는다. **사용자의 디바이스 환경을 고려해 대부분의 경우 각 플랫폼의 시스템 폰트를 쓰며**, 이는 다양한 국가와 문화권의 여러 기기·운영체제에서 일관된 경험과 가독성을 보장하기 위한 선택이다 [src:8]. 다만 Windows 에서는 시스템 글꼴인 맑은 고딕과 Segoe UI 가 디자인 의도와 어긋나는 경우가 많아 Pretendard 를 권장한다. 기기에 Pretendard 가 없고 제품이 Pretendard 웹폰트를 준비하지 않았다면 맑은 고딕과 Segoe UI 로 표시된다 [src:8]. 웹에서는 권장 폰트 스택을 `@seed-design/css` 의 `--seed-font-family` 변수로 발행한다. 순서는 `-apple-system`, `BlinkMacSystemFont`, `"Apple SD Gothic Neo"`, `"Pretendard Variable"`, `Pretendard`, `"Segoe UI"` 로 이어지고 그 뒤에 Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, 이모지 글꼴이 따른다. 이 변수는 권장 이름을 나열할 뿐 폰트를 내려받지 않으며, SEED 는 이 값을 어디에도 자동으로 적용하지 않는다 [src:79]. 이 결정은 다국가 대응 설계 원칙과 같은 방향이다 [src:19].
+
+Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:80], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다.
 
 타이포그래피 시스템은 폰트 크기·줄 높이·폰트 두께를 각각 토큰으로 정의하고, 이를 두 갈래로 조합한다 — `t5Regular`·`t1Bold` 같은 **스케일 텍스트 스타일**과 `screenTitle`·`articleBody` 같은 **시맨틱 텍스트 스타일**이다 [src:8]. 아래는 크기·줄 높이 사다리 14단계와 두께 3종이다. 공식은 각 단계를 rem(스케일 대응)과 `-static` px(고정) 두 벌로 발행하며, 아래 값은 px 기준이다 [src:7].
 
@@ -1028,3 +1033,4 @@ s98: 0.98
 77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣는다
 78. https://about.daangn.com/ — 당근 회사소개. 서비스의 출발과 지향을 소개한다.
 79. https://seed-design.io/llms/react/getting-started/styling/fonts.txt — 권장 폰트 스택 `--seed-font-family` 의 값과 적용 방법.
+80. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

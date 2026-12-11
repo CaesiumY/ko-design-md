@@ -3,7 +3,7 @@ name: 그리팅
 design_system_name: Doodlin UI
 slug: greeting
 category: career
-last_updated: "2026-10-29"
+last_updated: "2026-12-12"
 created_at: "2026-07-26"
 lang: ko
 logo: https://getdesign.kr/logos/greeting.svg
@@ -209,6 +209,9 @@ colors:
   dark-effect3: "{colors.dark-neutral200}"
   dark-effect4: "{colors.dark-neutral300}"
   dark-baseBackground: "{colors.dark-gray25}"   # 다크에서 라이트와 다른 단계를 고르는 유일한 역할 (배포본 DARK_SEMANTIC)
+fonts:
+  font-sans: 'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif'   # 발행값 · Storybook fontFamily 순서 그대로
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   title1:
     fontFamily: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif
@@ -425,7 +428,11 @@ frontmatter 팔레트는 라이트 값과 그 다크 짝(`dark-` 접두 — `dar
 
 ## Typography
 
+> **글꼴 목록 추가(2026-12-12).** 본문 글꼴 목록을 `fonts.font-sans` 로 새로 두고, Pretendard 를 불러오는 주소를 `font-sans-src` 에 적었다. 목록은 Storybook 이 발행한 `fontFamily` 순서 그대로다 [src:1].
+
 서체는 **Pretendard 단일**이다. 별도의 디스플레이/브랜드 서체가 없다 — 로고 워드마크 "Greeting"은 로고 이미지 안에만 존재하는 커스텀 레터링이고 배포되는 웹폰트가 아니다 [src:3]. 따라서 `font-display-src`에 넣을 대상이 없고, UI 타입은 전부 Pretendard로 통일된다 [src:1].
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:8], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 
 Pretendard를 1순위에 두고 `Apple SD Gothic Neo` · `Noto Sans KR` · `Malgun Gothic`을 폴백으로 잇는 **한국어 인지 스택**이다 [src:1].
 
@@ -728,3 +735,4 @@ height 32px, 라벨 {typography.body6}, 내부 padding `0px 16px 0px 0px` / `0px
 5. https://guide.greetinghr.com/ko — 그리팅 공식 제품 가이드(카테고리 네비가 1️⃣ 채용 ATS / 2️⃣ 채용 홈페이지 Homepage / 3️⃣ 설문 Form / 4️⃣ 인재영입 TRM / 5️⃣ 분석 Analytics 다섯 모듈을 번호로 열거, 모바일 안내 문서는 사용자 절차 가이드)
 6. https://blog.greetinghr.com/greeting/ — 그리팅 공식 블로그(마케팅 `-요` 체 카피의 출처)
 7. https://registry.npmjs.org/@doodlincorp/doodlin-ui/-/doodlin-ui-0.0.76.tgz — npm 배포 tarball(v0.0.76). `dist/` 가 테마별 시맨틱 객체 `LIGHT_SEMANTIC` · `DARK_SEMANTIC` 을 내보낸다. 각각은 `SYSTEM_COLOR` · `INTERVIEW_COLOR` · `SEMANTIC_THEME` 을 합친 것이고, 값은 팔레트 키 참조(`brand: e.blue500` 꼴)다. 두 객체는 `LIGHT_PALETTE` · `DARK_PALETTE` 를 각각 import 하는 별개 파일에 있다. `DARK_PALETTE` 는 `dist/index.es73.js` 에 hex 리터럴로 있다(유채색·murky 12색 × 50~900, gray 13단계, 흰색 알파 neutral 9단계)
+8. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

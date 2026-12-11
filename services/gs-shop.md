@@ -2,12 +2,13 @@
 name: GS SHOP
 slug: gs-shop
 category: commerce
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: "2026-08-30"
 lang: ko
 logo: https://getdesign.kr/logos/gs-shop.png
 fonts:
   font-sans: '"Pretendard", -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", "Malgun Gothic", helvetica, sans-serif'
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 colors:
   ## Brand — Primary (Dynamic Blue)
   primary: "{colors.primary-default}"   # 명세의 대표색 역할 — content-primary(본문 글자색)·bg-primary(캔버스)와 다른 축
@@ -226,7 +227,9 @@ BI 리뉴얼과는 별개로, 2024년 9월에는 행동 데이터를 분석해 �
 
 ## Typography
 
-서체는 Pretendard 하나로 통일돼 있다. 리뉴얼 보도에 "프리텐다드(Pretendard) 글꼴을 적용해 모바일 앱과 TV 방송 등 모든 채널에서 시인성을 높였다"고 명시됐고 [src:7], 라이브에서 계산된 `font-family`도 Pretendard가 1순위이며 `Malgun Gothic`이 한글 폴백으로 명시 포함돼 있다. body 기본 크기는 16px다 [src:1]. 이 문서는 스택을 frontmatter `fonts:`에 그대로 기록하되 별도의 `font-display-src`를 두지 않는다 — Pretendard는 프리뷰 런타임에 기본 번들되어 있어 로드할 외부 웹폰트가 없다.
+서체는 Pretendard 하나로 통일돼 있다. 리뉴얼 보도에 "프리텐다드(Pretendard) 글꼴을 적용해 모바일 앱과 TV 방송 등 모든 채널에서 시인성을 높였다"고 명시됐고 [src:7], 라이브에서 계산된 `font-family`도 Pretendard가 1순위이며 `Malgun Gothic`이 한글 폴백으로 명시 포함돼 있다. body 기본 크기는 16px다 [src:1]. 이 문서는 스택을 frontmatter `fonts:`에 그대로 기록하고, 디스플레이 서체가 따로 없어 `font-display-src`는 두지 않는다.
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:18], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 
 공식 스케일은 Display / Headline / Title / Label / Body 5개 레벨, 17단계다 [src:2]. 이 스케일의 핵심 구분은 line-height에 있다 — **Body 계열만 1.5이고 나머지 네 레벨은 전부 1.25**다. 굵기는 Headline·Title이 bold, Label의 xlarge·large가 semibold, Label의 medium 이하와 Body가 regular이며, Display만 문서가 "semibold~bold"라고만 적어 단계별 값이 미상이다. 앱 내부 서식은 regular·semibold·bold 3종만 쓴다 [src:2].
 
@@ -532,3 +535,4 @@ xsmall 18 / small 24 / medium 32 / **large 40(기본)** / xlarge 48 / xxlarge 56
 15. https://zdnet.co.kr/view/?no=20240901100644 — 2024년 AI 라이프스타일 커머스 개편 보도. 개인화 비중과 카테고리 재배치 메커니즘
 16. http://hpimg.gsretail.com/_ui/desktop/common/docs/GS+CIBI.zip — GS리테일 공식 CI/BI 킷(벡터 + JPG). GS SHOP 워드마크의 괄호 처리를 확인할 수 있는 원본 자산
 17. https://channel.brand.gsretail.com/26e6733fb — GS리테일 브랜드 아카이브 CHANNEL 워크스페이스. 방송 프로그램 BI를 개별 브랜드 페이지로 관리한다
+18. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
