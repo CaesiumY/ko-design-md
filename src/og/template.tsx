@@ -64,6 +64,10 @@ export function OgTemplate({
         flexDirection: "column",
         backgroundColor: COLORS.background,
         fontFamily: FONT_FAMILY,
+        // satori 0.42 and later size boxes like CSS (content-box), so without
+        // this the side padding sits outside the 1200px width and the right
+        // edge of the card is cut off (#758).
+        boxSizing: "border-box",
         paddingLeft: PADDING_X,
         paddingRight: PADDING_X,
       }}
@@ -92,7 +96,12 @@ export function OgTemplate({
                 letterSpacing: TYPE.metaCaps.letterSpacing,
                 color: seg.brand ? COLORS.brand : TYPE.metaCaps.color,
                 textTransform: TYPE.metaCaps.textTransform,
-                marginRight: i === breadcrumb.length - 1 ? 0 : 18,
+                // The segment already ends with its letter spacing (satori
+                // 0.49.1 and later), so the 18px gap counts it in.
+                marginRight:
+                  i === breadcrumb.length - 1
+                    ? 0
+                    : 18 - TYPE.metaCaps.letterSpacing,
               }}
             >
               {seg.text}
@@ -108,6 +117,10 @@ export function OgTemplate({
                 color: TYPE.metaCaps.color,
                 textTransform: TYPE.metaCaps.textTransform,
                 fontVariantNumeric: "tabular-nums",
+                // satori 0.49.1 and later add the letter spacing after the last
+                // letter too, as CSS does; pull it back so the colophon ends on
+                // the right margin like the hairline under it.
+                marginRight: -TYPE.metaCaps.letterSpacing,
               }}
             >
               {colophon}
@@ -150,10 +163,9 @@ export function OgTemplate({
                 height: logoSize,
                 objectFit: "contain",
                 marginRight: 40,
-                // Satori uses Yoga, where flexShrink defaults to 0 — but
-                // pinning it explicitly documents the intent and survives
-                // any future Satori/Yoga default change. Without this, a
-                // very long title could in theory squeeze the mark.
+                // satori lays boxes out as browsers do, where flexShrink
+                // defaults to 1, so without this a very long title would
+                // squeeze the mark.
                 flexShrink: 0,
               }}
             />
@@ -172,15 +184,6 @@ export function OgTemplate({
                 style={{
                   color: seg.brand ? COLORS.brand : titleStyle.color,
                   wordBreak: "keep-all",
-                  // satori leaves the letter spacing after a segment's last
-                  // letter out of the gap to the next segment, so put it back
-                  // at each seam. This matches an unsplit title when each
-                  // segment is one word or mark; one that satori could wrap
-                  // inside ("ko/") still draws wider (title-spacing.test.ts).
-                  marginRight:
-                    i === titleSegments.length - 1
-                      ? 0
-                      : titleStyle.letterSpacing,
                 }}
               >
                 {seg.text}

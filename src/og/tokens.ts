@@ -1,6 +1,6 @@
 // Editorial Hangul OG tokens — mirror styles.css `:root` light-theme values.
-// Hex equivalents are pre-computed because satori's CSS color parser does
-// not handle oklch reliably across versions.
+// Hex equivalents are pre-computed so the card does not depend on how a satori
+// version parses oklch (0.64 lists oklch() as supported; 0.33 did not list it).
 
 export const CANVAS = { width: 1200, height: 630 } as const
 
