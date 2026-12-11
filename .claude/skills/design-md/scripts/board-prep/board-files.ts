@@ -73,15 +73,14 @@ export function parseBoardArgs(
   const args: BoardArgs = { cacheDir }
   const boards = values.get("--boards")
   if (boards !== undefined) {
-    args.boards = boards.split(",").map((name) => name.trim())
-    for (const name of args.boards)
+    const names = boards.split(",").map((name) => name.trim())
+    args.boards = names
+    for (const name of names)
       if (!BOARD_NAME.test(name))
         throw new UsageError(
           `--boards: "${name}" is not an artboard name (the file name without ${BOARD_SUFFIX})`
         )
-    const twice = args.boards.find(
-      (name, i) => args.boards?.indexOf(name) !== i
-    )
+    const twice = names.find((name, i) => names.indexOf(name) !== i)
     if (twice !== undefined)
       throw new UsageError(`--boards names ${twice} twice`)
   }

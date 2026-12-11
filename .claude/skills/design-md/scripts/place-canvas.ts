@@ -27,6 +27,7 @@ import {
   checkCanvas,
   placeCanvas,
   previewSize,
+  readIndex,
   readPlan,
 } from "./board-prep/canvas"
 import type { CanvasIndex, CanvasPlan, Sizes } from "./board-prep/canvas"
@@ -36,21 +37,15 @@ import { UsageError } from "./board-prep/plan"
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 // The canvas.json already there, whose texts and titles are kept. One that
-// does not parse, or lacks its boards and notes, is a bad input to fix by
-// hand rather than a file to write over.
+// does not read as an index is a bad input to fix by hand, not a file to
+// write over.
 function readPrevious(file: string): CanvasIndex | null {
   if (!existsSync(file)) return null
-  let index: Partial<CanvasIndex> | null
   try {
-    index = JSON.parse(readFileSync(file, "utf8")) as Partial<CanvasIndex>
+    return readIndex(JSON.parse(readFileSync(file, "utf8")))
   } catch (error) {
     throw new UsageError(`cannot read ${file}: ${(error as Error).message}`)
   }
-  const isRecord = (value: unknown) =>
-    typeof value === "object" && value !== null && !Array.isArray(value)
-  if (!isRecord(index) || !isRecord(index?.boards) || !isRecord(index?.notes))
-    throw new UsageError(`${file} has no boards and notes to keep`)
-  return index as CanvasIndex
 }
 
 function main(): number {

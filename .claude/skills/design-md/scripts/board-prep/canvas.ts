@@ -72,7 +72,7 @@ export interface CanvasPlan {
  */
 export function readPlan(json: unknown): CanvasPlan {
   const plan = json as Partial<CanvasPlan> | null
-  if (typeof plan !== "object" || plan === null)
+  if (typeof plan !== "object" || plan === null || Array.isArray(plan))
     throw new Error("the plan is not a JSON object")
   if (typeof plan.title !== "string") throw new Error("the plan has no title")
   if (typeof plan.intro !== "string") throw new Error("the plan has no intro")
@@ -91,8 +91,26 @@ export function readPlan(json: unknown): CanvasPlan {
         typeof board.title !== "string"
       )
         throw new Error(`row ${i + 1} has a board without file, n and title`)
+      else if (
+        board.is_interactive !== undefined &&
+        typeof board.is_interactive !== "boolean"
+      )
+        throw new Error(`${board.file}: is_interactive is not true or false`)
   })
   return plan as CanvasPlan
+}
+
+/**
+ * A canvas index already written, read from JSON so its texts and titles can
+ * be kept, or an error when it has no boards and notes to keep them from.
+ */
+export function readIndex(json: unknown): CanvasIndex {
+  const isRecord = (value: unknown) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+  const index = json as Partial<CanvasIndex> | null
+  if (!isRecord(index) || !isRecord(index?.boards) || !isRecord(index?.notes))
+    throw new Error("the index has no boards and notes to keep")
+  return index as CanvasIndex
 }
 
 /** Each artboard file's `$preview` size. A planned board without one is skipped. */

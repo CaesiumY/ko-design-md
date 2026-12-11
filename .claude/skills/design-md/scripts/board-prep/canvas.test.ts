@@ -4,7 +4,13 @@ import {
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   readRepoFile,
 } from "../../../../../src/lib/skill-asset-paths"
-import { checkCanvas, placeCanvas, previewSize, readPlan } from "./canvas"
+import {
+  checkCanvas,
+  placeCanvas,
+  previewSize,
+  readIndex,
+  readPlan,
+} from "./canvas"
 import type { CanvasIndex, CanvasPlan, Sizes } from "./canvas"
 
 // The expected index is the reference input's own (a real board's): its
@@ -145,6 +151,40 @@ describe("readPlan", () => {
     expect(() =>
       readPlan({ title, intro, rows: [{ boards: [{ file: "Main.dc.html" }] }] })
     ).toThrow("row 1 has a board without file, n and title")
+    expect(() => readPlan([])).toThrow("not a JSON object")
+    expect(() => readPlan({ title, rows: [] })).toThrow("no intro")
+    expect(() =>
+      readPlan({ title, intro, rows: [{ title: 1, boards: [] }] })
+    ).toThrow("row 1 has a title that is not text")
+    const board = { file: "Main.dc.html", n: 1, title: "m" }
+    expect(() =>
+      readPlan({
+        title,
+        intro,
+        rows: [{ boards: [{ ...board, is_interactive: "false" }] }],
+      })
+    ).toThrow("Main.dc.html: is_interactive is not true or false")
+  })
+})
+
+// The index already on disk is read before it is written over; one that does
+// not read as an index stops the placer instead of losing its texts.
+describe("readIndex", () => {
+  it("takes the KB index as written", () => {
+    expect(readIndex(KB)).toBe(KB)
+  })
+
+  it("refuses an index without its boards or notes", () => {
+    const { boards, notes } = KB
+    for (const json of [
+      null,
+      [],
+      "x",
+      { boards },
+      { notes },
+      { boards, notes: [] },
+    ])
+      expect(() => readIndex(json)).toThrow("no boards and notes to keep")
   })
 })
 

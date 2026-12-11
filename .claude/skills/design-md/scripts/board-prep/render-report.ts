@@ -17,14 +17,17 @@ export interface TextRun {
   path: string
   text: string
   rects: Array<Rect>
-  /** The root, cut down by every ancestor-or-self that hides overflow. */
+  /**
+   * The root, cut down by the element itself and each block up its
+   * containing-block chain that hides overflow.
+   */
   clip: Rect
 }
-/** One drawn element other than the root, and what may show of it. */
+/** One drawn element, the root among them, and what may show of it. */
 export interface PaintedBox {
   path: string
   rect: Rect
-  /** The root, cut down by every ancestor (not self) that hides overflow. */
+  /** The root, cut down by each block up its containing-block chain that hides overflow. */
   clip: Rect
 }
 export interface ImageSample {
@@ -110,7 +113,8 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
     )
   err.push(...measure.errors)
 
-  // Outermost first, so a cut element's own contents are not reported again.
+  // Outermost first, so a cut element's contents are not reported again. Cut
+  // text is only the element's own words, so it hides nothing nested.
   const candidates = [
     ...measure.boxes.map((box) => ({
       path: box.path,
@@ -142,7 +146,11 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
     }
     if (Object.values(by).every((side) => side <= CLIP_TOLERANCE)) continue
     if (
-      clipped.some((c) => c.path === item.path || isInside(item.path, c.path))
+      clipped.some(
+        (c) =>
+          c.path === item.path ||
+          (c.text === undefined && isInside(item.path, c.path))
+      )
     )
       continue
     clipped.push({ ...item, by })

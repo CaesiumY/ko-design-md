@@ -71,20 +71,31 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
     paths.set(el, path)
     return path
   }
-  // An element's containing block, the box whose overflow can cut it: none
-  // for a fixed element, the nearest positioned ancestor for an absolute one,
-  // the parent otherwise. Transforms, which also make one, are left out.
+  // Whether an ancestor makes the containing block of absolute and fixed
+  // elements inside it although it is not positioned.
+  const holdsPositioned = (style: CSSStyleDeclaration): boolean =>
+    style.transform !== "none" ||
+    style.filter !== "none" ||
+    style.perspective !== "none" ||
+    /paint|layout|strict|content/.test(style.contain) ||
+    /transform|filter|perspective/.test(style.willChange)
+  // An element's containing block, the box whose overflow can cut it: for a
+  // fixed element the nearest ancestor that holds positioned ones, for an
+  // absolute one the nearest positioned ancestor or one of those, the parent
+  // otherwise. Past them all is the root, whose box bounds every clip anyway.
   const containerOf = (el: Element): Element | null => {
     const position = getComputedStyle(el).position
-    if (position === "fixed") return null
     let node = el.parentElement
-    if (position === "absolute")
-      while (
-        node &&
-        node !== root &&
-        getComputedStyle(node).position === "static"
-      )
+    if (position === "fixed" || position === "absolute")
+      while (node && node !== root) {
+        const style = getComputedStyle(node)
+        if (
+          holdsPositioned(style) ||
+          (position === "absolute" && style.position !== "static")
+        )
+          break
         node = node.parentElement
+      }
     return node
   }
   const cutBy = (clip: Rect, node: Element): Rect => {
@@ -233,17 +244,23 @@ export async function renderArtboard(
     await page.waitForTimeout(SETTLE_MS)
     errors.push(...(await page.evaluate(() => window.__boardErrors ?? [])))
     const measured = await page.evaluate(readRender)
-    // From the root's corner, in case the page leaves a margin before it.
-    await page.screenshot({
-      path: png,
-      fullPage: true,
-      clip: {
-        x: measured.root?.x ?? 0,
-        y: measured.root?.y ?? 0,
-        width: declared.w,
-        height: declared.h,
-      },
-    })
+    // From the root's corner, in case the page leaves a margin before it. A
+    // root drawn off the page leaves nothing to take; the board still has its
+    // measurement, and the missing picture is reported with it.
+    try {
+      await page.screenshot({
+        path: png,
+        fullPage: true,
+        clip: {
+          x: measured.root?.x ?? 0,
+          y: measured.root?.y ?? 0,
+          width: declared.w,
+          height: declared.h,
+        },
+      })
+    } catch (error) {
+      errors.push(`no screenshot: ${(error as Error).message.split("\n")[0]}`)
+    }
     return { declared, ...measured, errors }
   } finally {
     await context.close()

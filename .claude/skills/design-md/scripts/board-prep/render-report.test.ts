@@ -114,6 +114,24 @@ describe("judgeRender", () => {
     expect(report.wider).toBe(0)
   })
 
+  // Cut text is the element's own words; what sits in the element is not cut
+  // with it, so it hides nothing nested. The root's own text is the case
+  // that would otherwise hide every other cut on the board.
+  it("keeps cuts inside an element whose own text is cut", () => {
+    const board = cleanBoard()
+    board.texts.push({
+      path: "div",
+      text: "루트에 바로 든 긴 글",
+      rects: [{ x: 20, y: 260, w: 420, h: 20 }],
+      clip: { ...ROOT },
+    })
+    board.texts[1].rects[0].w = 410
+    expect(judgeRender(board).clipped.map((c) => c.path)).toEqual([
+      "div",
+      "div>section>p",
+    ])
+  })
+
   it("finds content running past the root, as clipped and as taller", () => {
     const board = cleanBoard()
     board.boxes[0].rect.h = 290 // the card now ends at 340, past 300
