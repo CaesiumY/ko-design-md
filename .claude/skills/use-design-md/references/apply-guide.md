@@ -62,13 +62,40 @@ corrects an earlier version of the entry — nothing to apply):
   stacks published without sizes (a display face, a code face, an emoji face). Use them as
   family tokens, not as scale steps. They live only in the DESIGN.md frontmatter, not in the
   JSON token sidecar.
-- `font-X-src` (a top-level key beside `fonts:`) is where the family `font-X` loads from.
-  A `.css` URL is a stylesheet to link; a font file (`.woff`, `.woff2`, …) needs your own
-  `@font-face` rule named after the first family in the `font-X` stack.
-- Before you load or ship a face, check it may be redistributed. The limit can sit in
-  Known Gaps, the Typography prose, Do's and Don'ts, or the comment on its `fonts:` line.
-  Use the substitute the entry names; with none named, render the stack's fallbacks and
-  don't host the font file.
+- **Load every address the entry gives, not only the first.** A top-level key named after a
+  `fonts:` stack plus `-src` is where that stack's face loads from: `font-sans-src` for
+  `font-sans`, `font-display-src` for `font-display`, and the same for any other stack name
+  (`font-ios-src` for `font-ios`). An entry can carry several. A `.css` URL is a stylesheet
+  to link; a font file (`.woff`, `.woff2`, …) needs your own `@font-face` rule named after
+  the first family in that stack.
+- **Read the `## Typography` sentence on loading too.** It says where each face with an
+  address loads from, and it can give an address no key carries: a second face in the same
+  stack (Pretendard behind the brand's own face), or more weight files of one face. Load
+  those as well, copying the address exactly.
+- **A face with no address.** Decide by what the entry says about it:
+  - The entry says to get the files and host them yourself (a download page, a notice
+    that must ship with the face): you can't do that step for the user. Tell them where
+    the files come from and what must ship with them, and render with the stack's next
+    family until they do.
+  - Its terms are restricted or unknown (a proprietary face; see Known Gaps, the
+    Typography prose, Do's and Don'ts, or the comment on its `fonts:` line): use the
+    substitute the entry names, or with none named, the stack's next families. Don't
+    look for a copy of the file elsewhere and don't host it.
+  - It is Pretendard (the catalog's default when a brand names no Korean face, or a
+    substitute the entry chose): load it from its official distribution, picking the build
+    by the first Pretendard name in the stack, because the two declare different family
+    names. `Pretendard Variable` →
+    `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css`
+    and `Pretendard` →
+    `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css`.
+    Another Pretendard build (Pretendard GOV, Pretendard JP) declares its own name, so
+    neither address draws it: use the stack's next family.
+  - A face the device already carries (`-apple-system`, `system-ui`, `Apple SD Gothic Neo`,
+    `Malgun Gothic`, generic families) needs nothing.
+- **Tell the user what a face's terms ask of them.** When the entry says a face's terms ask
+  for credit or a copyright notice, or that its address is a third-party copy rather than
+  the maker's own, say so in your report. Those are the user's to decide and do; add a
+  credit line to the UI only when they ask for it (§6 "Attribution exception").
 
 ### Dark palette
 
@@ -123,6 +150,11 @@ when you do, note that the converted value is an approximation, not the brand's 
 
 Verify visually (preview/screenshot) or via the project's tests before saying it's done.
 A brand restyle is a visual claim — back it with a visual check.
+
+For fonts, check that each face you loaded is the one drawing the text: the browser's
+network panel shows the font file fetched, or `document.fonts.check('16px "<family>"')`
+returns true once it loads. A face the device already has installed passes a visual check
+without loading anything, so a screenshot alone doesn't show that the address works.
 
 ## 6. Brand name vs. visual language — stay vendor-neutral
 

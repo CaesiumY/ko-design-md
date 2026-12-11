@@ -109,6 +109,8 @@ export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
 export const USE_DESIGN_MD_SKILL = ".claude/skills/use-design-md/SKILL.md"
+export const USE_DESIGN_MD_APPLY_GUIDE =
+  ".claude/skills/use-design-md/references/apply-guide.md"
 
 // A rule file that restates a preview prompt's rule (the closed list of text a
 // preview may carry), read by the tagline contract test.
@@ -190,6 +192,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
+  USE_DESIGN_MD_APPLY_GUIDE,
   PREVIEW_RULES,
   USE_DESIGN_MD_SKILL_DIR,
   USE_DESIGN_MD_EVALS,

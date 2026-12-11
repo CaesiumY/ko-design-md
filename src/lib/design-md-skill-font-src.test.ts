@@ -1,24 +1,30 @@
 import { describe, expect, it } from "vitest"
-import { DESIGN_MD_STITCH_FORMAT, readRepoFile } from "./skill-asset-paths"
+import {
+  DESIGN_MD_STITCH_FORMAT,
+  USE_DESIGN_MD_APPLY_GUIDE,
+  readRepoFile,
+} from "./skill-asset-paths"
 
 // Wiring between the webfont address rule and the preview runtime (#883).
 // stitch-format.md 「Webfont source URLs」 names the two Pretendard builds an
 // entry records. The Variable build's address must be the one the shared
 // tokens.css imports, so an entry's address and the preview's load are the
-// same file; the static build must sit on the same pinned release.
+// same file; the static build must sit on the same pinned release. The consumer
+// skill's apply guide loads Pretendard for a stack that names it without an
+// address, so it carries the same two addresses (#889).
 
 const TOKENS_CSS = "public/preview/_runtime/tokens.css"
 
-function webfontSection(): string {
-  const text = readRepoFile(DESIGN_MD_STITCH_FORMAT)
-  const start = text.indexOf("### Webfont source URLs")
-  expect(
-    start,
-    "「Webfont source URLs」 heading not found"
-  ).toBeGreaterThanOrEqual(0)
+function section(path: string, heading: string): string {
+  const text = readRepoFile(path)
+  const start = text.indexOf(heading)
+  expect(start, `「${heading}」 not found in ${path}`).toBeGreaterThanOrEqual(0)
   const end = text.indexOf("\n## ", start)
   return text.slice(start, end === -1 ? undefined : end)
 }
+
+const webfontSection = () =>
+  section(DESIGN_MD_STITCH_FORMAT, "### Webfont source URLs")
 
 function runtimePretendardImport(): string {
   const css = readRepoFile(TOKENS_CSS)
@@ -52,5 +58,14 @@ describe("stitch-format Pretendard addresses", () => {
     expect(others).toEqual([
       `${release}/dist/web/static/pretendard-dynamic-subset.min.css`,
     ])
+  })
+})
+
+describe("use-design-md apply guide Pretendard addresses", () => {
+  it("names the same two builds as stitch-format", () => {
+    const fonts = section(USE_DESIGN_MD_APPLY_GUIDE, "### Fonts")
+    expect([...pretendardAddresses(fonts)].sort()).toEqual(
+      [...pretendardAddresses(webfontSection())].sort()
+    )
   })
 })
