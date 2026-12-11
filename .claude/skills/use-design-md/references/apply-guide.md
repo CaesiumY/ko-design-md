@@ -96,8 +96,9 @@ corrects an earlier version of the entry — nothing to apply):
     `Malgun Gothic`, generic families) needs nothing.
 - **Tell the user what a face's terms ask of them.** When the entry says a face's terms ask
   for credit or a copyright notice, or that its address is a third-party copy rather than
-  the maker's own, say so in your report. Those are the user's to decide and do: add a
-  credit line or ship a notice only as they choose.
+  the maker's own, say so in your report. Those are the user's to decide and do. A notice
+  the entry says must ship with the face goes with the files when they host them; add a
+  credit line only when they ask for it (§6 "Attribution exception").
 
 ### Dark palette
 
