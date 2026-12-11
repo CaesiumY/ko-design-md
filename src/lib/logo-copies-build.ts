@@ -21,7 +21,7 @@ const pngs = (dir: string) =>
     .filter((f) => f.endsWith(".png"))
     .sort()
 
-/** exact keeps RGB under transparent pixels, so decoded copies compare equal. */
+/** Lossless WebP, no larger than the PNG original (checked by the caller). */
 async function makeCopy(png: Buffer, width: LogoCopyWidth): Promise<Buffer> {
   return sharp(png)
     .resize(width, width, { fit: "inside", withoutEnlargement: true })
