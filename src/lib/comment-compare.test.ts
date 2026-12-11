@@ -285,3 +285,28 @@ describe("compareSources with prose that names a tool", () => {
     })
   })
 })
+
+describe("compareSources with moved or long directives", () => {
+  it("sees a directive moved to other code", () => {
+    const before = "// eslint-disable-next-line no-console\nf()\ng()\n"
+    const after = "f()\n// eslint-disable-next-line no-console\ng()\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("reads a block directive that spans lines", () => {
+    const before = "/* eslint-disable\n  no-console */\nconsole.log(1)\n"
+    expect(compareSources("a.ts", before, "console.log(1)\n")).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("reads Playwright's test.describe.serial name as a test name", () => {
+    const before = 'test.describe.serial("a", () => {})\n'
+    const after = 'test.describe.serial("b", () => {})\n'
+    expect(compareSources("a.spec.ts", before, after)).toMatchObject({
+      kind: "testNames",
+    })
+  })
+})

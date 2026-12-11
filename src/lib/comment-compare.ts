@@ -16,7 +16,15 @@ export type Comparison =
 /** A test name that changed, at its line in the new version. */
 export type TestNameChange = { line: number; before: string; after: string }
 
-type Leaf = { text: string; line: number; testName: boolean; jsxText: boolean }
+type Leaf = {
+  text: string
+  line: number
+  pos: number
+  testName: boolean
+  jsxText: boolean
+  // For a directive: how many code tokens come before it, so moving it counts.
+  anchor: number
+}
 
 /** The base ref of `pnpm comments:compare [--base <ref>]`, or null for bad arguments. */
 export function parseCompareArgs(argv: ReadonlyArray<string>): string | null {
@@ -40,6 +48,11 @@ const TEST_MODIFIERS = new Set([
   "todo",
   // Playwright's test.describe(...) and test.step(...)
   "describe",
+  "fail",
+  "fixme",
+  "parallel",
+  "serial",
+  "slow",
   "step",
 ])
 
@@ -129,14 +142,30 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
     source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
   const push = (node: ts.Node, text: string, testName: boolean) => {
     if (text !== "")
-      out.push({ text, line: line(node), testName, jsxText: false })
+      out.push({
+        text,
+        line: line(node),
+        pos: node.getStart(source),
+        testName,
+        jsxText: false,
+        anchor: 0,
+      })
   }
   // Adjacent JSX text joins, so `on{" "}` + line break reads like `on `.
   const pushJsxText = (node: ts.Node, text: string) => {
     if (text === "") return
     const last = out.at(-1)
     if (last?.jsxText) last.text += text
-    else out.push({ text, line: line(node), testName: false, jsxText: true })
+    else {
+      out.push({
+        text,
+        line: line(node),
+        pos: node.getStart(source),
+        testName: false,
+        jsxText: true,
+        anchor: 0,
+      })
+    }
   }
   const visit = (node: ts.Node, inTestName: boolean): void => {
     if (isJsDoc(node)) return
@@ -211,7 +240,7 @@ function reflowToken(
 // Comments that change what a tool does, read from the start of the comment.
 // Only the directive counts, not the reason after it.
 const DIRECTIVE =
-  /^(?:@ts-[\w-]+|eslint-[\w-]+(?:[^\S\n][^\n]*?)?(?=\s--|$)|eslint\s+[\w@/-]+:[^\n]*|@vite-ignore|prettier-ignore|<reference\s[^>]*>|(?:istanbul|c8|v8) ignore \w+|@vitest-environment\s+\S+)/
+  /^(?:@ts-[\w-]+|eslint-[\w-]+(?:\s[\s\S]*?)?(?=\s--|$)|eslint\s+[\w@/-]+:[^\n]*|@vite-ignore|prettier-ignore|<reference\s[^>]*>|(?:istanbul|c8|v8) ignore \w+|@vitest-environment\s+\S+)/
 
 function commentBody(comment: string): string {
   return comment
@@ -221,7 +250,21 @@ function commentBody(comment: string): string {
 }
 
 /** The directives in a file's comments, in source order. */
-function directives(source: ts.SourceFile): Array<Leaf> {
+function tokensBefore(code: ReadonlyArray<Leaf>, pos: number): number {
+  let low = 0
+  let high = code.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (code[middle].pos < pos) low = middle + 1
+    else high = middle
+  }
+  return low
+}
+
+function directives(
+  source: ts.SourceFile,
+  code: ReadonlyArray<Leaf>
+): Array<Leaf> {
   const text = source.text
   const seen = new Set<number>()
   const out: Array<Leaf> = []
@@ -240,15 +283,17 @@ function directives(source: ts.SourceFile): Array<Leaf> {
         out.push({
           text: match[0].replace(/\s+/g, " ").trim(),
           line: source.getLineAndCharacterOfPosition(range.pos).line + 1,
+          pos: range.pos,
           testName: false,
           jsxText: false,
+          anchor: tokensBefore(code, range.pos),
         })
       }
     }
     node.getChildren(source).forEach(visit)
   }
   visit(source)
-  return out.sort((x, y) => x.line - y.line)
+  return out.sort((x, y) => x.pos - y.pos)
 }
 
 function parse(file: string, text: string): ts.SourceFile {
@@ -277,7 +322,8 @@ function firstSyntaxError(source: ts.SourceFile): ts.Diagnostic | undefined {
 }
 
 const TEST_NAME_SLOT = "\u0000test-name"
-const slot = (leaf: Leaf) => (leaf.testName ? TEST_NAME_SLOT : leaf.text)
+const slot = (leaf: Leaf) =>
+  leaf.testName ? TEST_NAME_SLOT : `${leaf.text}\u0000${leaf.anchor}`
 
 type CodeDifference = Extract<Comparison, { kind: "code" }>
 
@@ -331,7 +377,10 @@ export function compareSources(
   const afterLeaves = leaves(afterSource)
   const difference =
     firstDifference(beforeLeaves, afterLeaves) ??
-    firstDifference(directives(beforeSource), directives(afterSource))
+    firstDifference(
+      directives(beforeSource, beforeLeaves),
+      directives(afterSource, afterLeaves)
+    )
   if (difference !== undefined) return difference
   // Past firstDifference both lists have the same length.
   const changes = beforeLeaves.flatMap((left, i) => {
