@@ -100,7 +100,7 @@ describe("route SEO heads", () => {
 
 // The home list narrows with `?cat=` and `?q=`. Those URLs render the same
 // cards as `/` — fewer of them, with no title or description of their own — so
-// the policy is `noindex,follow` with `/` as canonical either way (issue #269).
+// the policy is `noindex,follow` with `/` as canonical either way.
 //
 // These go through `validateSearch` before `head`, in that order, because that
 // is the order the router runs them and because the normalization it does is
@@ -138,10 +138,8 @@ describe("home filter queries and indexing", () => {
   it.each([
     ["the unfiltered list", {}],
     // `validateSearch` drops both of these, so the page IS the full list and
-    // the head must not noindex it. Measured against the dev server, the router
-    // goes further and answers these two URLs with `307 → /` rather than
-    // rendering at all — so at the HTTP level they are already deduplicated,
-    // and this pins the head for the case that reaches it.
+    // the head must not noindex it. In dev, the router answers these URLs with
+    // `307 → /`; this pins the head for the case that reaches it.
     ["a cat that names no category", { cat: "없는카테고리" }],
     ["an empty q", { q: "" }],
   ])("leaves %s indexable", async (_label, raw) => {

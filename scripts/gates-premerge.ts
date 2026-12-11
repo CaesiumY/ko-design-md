@@ -3,16 +3,8 @@
 //   pnpm gates:premerge                          # a PR on main
 //   pnpm gates:premerge --base origin/<branch>   # a PR stacked on that branch
 //
-// From a clean tree: fetches, resolves the base to one commit, merges that
-// commit without committing, runs `pnpm gates --base <commit>` on the merged
-// tree (after `pnpm install --frozen-lockfile` when the merge changed
-// pnpm-lock.yaml), aborts the merge and puts the packages back, then asks the
-// remote whether the base is still that commit. Exits 0 only when the gates
-// passed, the tree is back as it was, and the base has not moved.
-//
-// The order of those steps, why the base is a commit and not a ref, and every
-// message live in src/lib/gates-premerge.ts, where they are unit-tested; this
-// file only runs git and pnpm.
+// The steps, their order and every message live in src/lib/gates-premerge.ts;
+// this file only runs git and pnpm.
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
@@ -46,9 +38,8 @@ function gitShown(...args: Array<string>): boolean {
 const lines = (out: string | null): Array<string> =>
   (out ?? "").split(/\r?\n/).filter((line) => line.trim() !== "")
 
-// A fixed command string through a shell, as in scripts/gates.ts: `pnpm` is
-// `pnpm.cmd` on Windows, which only resolves through one. The one variable
-// piece is a commit id `git rev-parse` printed.
+// One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
+// only a shell resolves. The one variable piece is a commit id `git rev-parse` printed.
 function pnpm(command: string): number | null {
   return spawnSync(`pnpm ${command}`, { stdio: "inherit", shell: true }).status
 }

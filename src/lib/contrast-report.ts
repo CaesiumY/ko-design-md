@@ -33,9 +33,7 @@ export interface Finding {
   /**
    * Where a text reading's text came from when the collector read it from a
    * form control rather than the text pass: its placeholder, its value, or a
-   * closed select's option. Absent for
-   * an ordinary text node, so every reading that existed before #400 keeps the
-   * key it had.
+   * closed select's option. Absent for an ordinary text node.
    */
   source?: ControlTextSource
   /** The composed pair this ratio was taken between; see `Measurement`. */
@@ -48,11 +46,11 @@ export interface Finding {
 // differently from the sweep that produced them (an `undefined` threshold, a
 // truthy non-boolean `opacityApprox`) and yields a wrong table without an
 // error, so a file that lacks one is the wrong input.
-// eslint-disable-next-line no-restricted-syntax -- Checks one field of a parsed JSON file, untyped external input.
+// eslint-disable-next-line no-restricted-syntax -- One field of parsed JSON, untyped input.
 const optionalString = (v: unknown): boolean =>
   v === undefined || typeof v === "string"
 
-// eslint-disable-next-line no-restricted-syntax -- Narrows one item of a parsed JSON file, untyped external input.
+// eslint-disable-next-line no-restricted-syntax -- One item of parsed JSON, untyped input.
 const isFinding = (item: unknown): boolean => {
   if (typeof item !== "object" || item === null) return false
   // eslint-disable-next-line no-restricted-syntax -- Fields of the item above, still unchecked.
@@ -110,8 +108,7 @@ export interface DedupedFinding extends Omit<Finding, "width"> {
    * reads identically and folds into a single row. The ROW is the right unit
    * for a ratchet — adding a fifth copy of a card does not make a preview
    * worse, and one rule is what a fix would touch — but the row alone hides
-   * how much of the screen the finding covers. Measured at 976px: 5873 rows
-   * stand for 11383 elements, and one bezier row stands for 46.
+   * how much of the screen the finding covers.
    *
    * Counted per width rather than across them, because the same element seen
    * at four widths is still one element.
@@ -151,19 +148,17 @@ export interface SlugTotals {
 // - the threshold is, because `clamp()` and `vw` type can cross 18pt between
 //   widths. Without it, one of the two thresholds would be reported for both.
 // - everything the row DISPLAYS is in the key, so two widths only fold when
-//   the folded row would say the same thing about both. The verdict and its
-//   qualifiers were once left out, and a width where a gradient appeared
-//   behind the same element without moving the ratio was folded into the
-//   judged width: the table then claimed a reading for a width that could not
-//   be judged at all.
+//   the folded row would say the same thing about both. Without the verdict
+//   and its qualifiers, a width where a gradient appears behind the same
+//   element without moving the ratio folds into the judged width, and the
+//   table claims a reading for a width that could not be judged.
 // - the colour pair is NOT, despite being displayed, and that is the one
 //   exception the rule above admits. The ratio already stands in for it, so
 //   adding it can only split rows that agree about contrast — and the counts
 //   those rows make up are a recorded baseline a gate compares against
 //   (`contrast-baseline.ts`), which would then move for a reason that is not
-//   about contrast. Held by "does not split a row when only the reported
-//   colour pair differs" in the tests next door, and by the matching
-//   assertion on `hoverDelta`, whose own key has to agree about this.
+//   about contrast. Held by the "reported colour pair" tests next door, and by
+//   the matching assertion on `hoverDelta`, whose own key has to agree.
 //
 // Exported for `contrast-pairs.ts`, which classifies a folded row by its colour
 // pair and so has to know when the widths a row folds read different pairs.
@@ -232,14 +227,11 @@ export function dedupeFindings(
 /**
  * The per-slug, per-theme counts the gate compares against.
  *
- * Read by a machine now, not only by the next session: `contrast-baseline.ts`
- * holds a recorded copy of this table and `--check-baseline` blocks when the
- * two disagree.
+ * `contrast-baseline.ts` holds a recorded copy of this table and
+ * `--check-baseline` blocks when the two disagree.
  *
  * Takes rows that are ALREADY folded, so a caller that also wants the rows
- * folds once. It used to fold again internally, which made `report()` run the
- * same pure function twice over the same few thousand findings for the same
- * answer.
+ * folds once.
  *
  * Counted from folded rows rather than raw findings: a per-width count would
  * rise and fall with how many widths the sweep happened to visit, which is not

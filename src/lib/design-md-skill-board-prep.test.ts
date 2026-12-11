@@ -15,10 +15,10 @@ import {
   readRepoFile,
 } from "./skill-asset-paths"
 
-// Contract tests for board prep's wiring into /design-md (#790): the stage it
-// adds, the package scripts the skill and its reference doc run, and the
-// facts the reference doc states about the collector. Wiring only, as in the
-// other design-md-skill tests; wording is free to change.
+// Contract tests for board prep's wiring into /design-md: the stage it adds,
+// the package scripts the skill and its reference doc run, and the facts the
+// reference doc states about the collector. Wiring only, as in the other
+// design-md-skill tests; wording is free to change.
 
 const skill = () => readRepoFile(DESIGN_MD_SKILL)
 const research = () => readRepoFile(DESIGN_MD_BOARD_PREP_RESEARCH)

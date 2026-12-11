@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { textNotFoundResponse } from "./agent-representation"
 import { readRepoFile } from "./skill-asset-paths"
 
-// The per-entry text endpoints an agent fetches directly. Both answer a missing
-// slug, and both used to send that 404 with the success cache headers.
+// The per-entry text endpoints an agent fetches directly; both answer a missing
+// slug.
 const PER_ENTRY_TEXT_ROUTES = [
   "src/routes/services/$slug/llms[.]txt.ts",
   "src/routes/services/$slug/DESIGN[.]md.ts",

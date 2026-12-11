@@ -7,20 +7,16 @@ import { splitFrontmatter } from "./frontmatter-fence"
 import { deltaE, hexToOklab, parseOklch } from "./oklch-convert"
 import { ALPHA_TOLERANCE, DELTA_E_TOLERANCE } from "./oklch-tolerance"
 
-// The entries in CASES below publish a semantic role layer twice (#435): as a
-// Markdown table in `## Colors` — the reader's copy, carrying `[src:N]` — and
-// as quoted reference rows in frontmatter
-// `colors:` (`bg-brand-solid: "{colors.carrot-600}"`), which is what standard
-// DESIGN.md tooling reads. Nothing else compares the two. The sidecar carries the
-// rows but not the table, so `tokens:check` cannot see the two drift apart, and
-// the spec linter only checks that a reference resolves, not that it resolves to
-// the palette step the table names.
-// A re-audit that fixes one copy and not the other would pass every other gate.
+// The entries in CASES publish a semantic role layer twice: a `## Colors` Markdown table
+// (the reader's copy, with `[src:N]`) and quoted reference rows in frontmatter `colors:`
+// (`bg-brand-solid: "{colors.carrot-600}"`), which standard DESIGN.md tooling reads.
+// Nothing else compares them: the sidecar carries the rows but not the table, so
+// `tokens:check` cannot see them drift, and the spec linter only checks that a
+// reference resolves, not that it resolves to the step the table names.
 //
-// Pinned in both directions: every table role that maps to a single declared
-// palette token, or to another such role, has its row(s) — save one under a
-// spec colour-role name, which stays in the table — and no row exists without
-// a table role behind it.
+// Pinned both ways: every table role that maps to one declared palette token, or to
+// another such role, has its row(s) — save one under a spec colour-role name, which
+// stays in the table — and no row exists without a table role behind it.
 
 const SERVICES = join(
   fileURLToPath(new URL("../..", import.meta.url)),
@@ -33,10 +29,9 @@ function load(slug: string): {
   tableRows: Array<Array<string>>
   colorsSection: string
 } {
-  // Normalised: a Windows checkout can leave a `w/crlf` entry (see CLAUDE.md
-  // 「Windows 로컬 주의」), and `^---$` / `^## Colors$` would miss every
-  // `\r`-ended line. The guard reads the whole catalogue, so one such file
-  // anywhere would fail it.
+  // Normalised: a Windows checkout can leave a `w/crlf` entry (CLAUDE.md 「Windows 로컬
+  // 주의」), and `^---$` / `^## Colors$` miss `\r`-ended lines. The guard reads the
+  // whole catalogue, so one such file anywhere would fail it.
   const raw = readFileSync(join(SERVICES, `${slug}.md`), "utf-8").replace(
     /\r\n/g,
     "\n"
@@ -79,7 +74,7 @@ const SPEC_COLOR_ROLES = new Set([
 ])
 
 // A reference row's key less its theme marking — the `dark-` prefix, the one
-// spelling the catalogue uses for a dark twin (#625).
+// spelling the catalogue uses for a dark twin.
 const bare = (key: string): string => key.replace(/^dark-/, "")
 
 const spans = (cell: string): Array<string> =>
@@ -138,7 +133,7 @@ function expectRowsToMatch(
   tableRows: Array<Array<string>>
 ): void {
   // A target is a palette key, or another role's row that ends at one — the
-  // upstream's role → role hop is kept, not collapsed (#661). Walked here so
+  // upstream's role → role hop is kept, not collapsed. Walked here so
   // an undeclared key or a loop fails by name. A hop goes through role rows
   // only: the `primary` alias is a reference row but no role.
   const endsAtPalette = (target: string): boolean => {
@@ -178,12 +173,12 @@ function expectRowsToMatch(
     `${slug}: role → role twins must keep their theme: ${crossed.join(", ")}`
   ).toEqual([])
   // A table role under a spec colour-role name stays in the table only
-  // (.claude/rules/catalog.md), so it is dropped from what the rows must match. Left in, it
-  // would demand the very row refused below.
+  // (.claude/rules/catalog.md), so it is dropped from what the rows must match.
+  // Left in, it would demand the very row refused below.
   const owed = [...expected].filter(([key]) => !SPEC_COLOR_ROLES.has(bare(key)))
   // A table with nothing left to compare would make the assertions vacuous.
   expect(owed.length, `${slug}: no table roles parsed`).toBeGreaterThan(0)
-  // The #381 brand alias (`primary: "{colors.blue500}"`) points at the brand
+  // The brand alias (`primary: "{colors.blue500}"`) points at the brand
   // colour, not at a table role, so it is not compared. The other spec role
   // names have no such procedure, and a row under one is refused here.
   // `dark-primary` is refused too — the alias has no dark twin.
@@ -198,10 +193,10 @@ function expectRowsToMatch(
   expect(Object.fromEntries(roleRows), slug).toEqual(Object.fromEntries(owed))
 }
 
-// One comparison per entry that publishes its role table twice. Registering
-// an entry and writing its comparison are the same edit: the guard at the end
-// checks the detected entries against these keys, so an entry cannot be
-// listed without a case, nor use the form without being listed.
+// One comparison per entry that publishes its role table twice. Register an entry
+// and write its comparison in the same edit: the guard at the end checks detected
+// entries against these keys, so an entry cannot be listed without using the form,
+// nor use the form without being listed.
 const CASES: Record<string, { title: string; check: () => void }> = {
   baemin: {
     title:
@@ -402,26 +397,23 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       "stable roles to `stable-*`, beta roles to beta steps, alpha roles to `alpha-*`, light and `dark-` twin",
     check: () => {
       const { literals, refs, tableRows } = load("bezier")
-      // Three published role layers, each pointing at its own tier's
-      // primitives. The stable tier's are carried as `stable-*` keys, so a
-      // stable colour role (`bg-*` · `txt-*` · `bgtxt-*` · `bdr-*` · `shdw-*`)
-      // aliases a `stable-*` key, a beta role a beta step and an alpha role an
-      // `alpha-*` key — never across, even where the values match. No tier
-      // redefines a primitive per theme, so a `dark-` twin points at an
-      // unprefixed key — save an alpha role pointing at another alpha role,
-      // whose twin points at that role's `dark-` twin. The roles upstream
-      // writes as hex (beta and alpha `*-hovered`, beta
-      // `chart-theme-default-*`) are literal values (hex ≈ OKLCH) and fall
-      // out here.
+      // Three role tiers, each pointing at its own primitives: a stable role
+      // (`bg-*` · `txt-*` · `bgtxt-*` · `bdr-*` · `shdw-*`) at a `stable-*` key, a
+      // beta role at a beta step, an alpha role at an `alpha-*` key — never across,
+      // even where the values match. No tier redefines a primitive per theme, so a
+      // `dark-` twin points at an unprefixed key — save an alpha role pointing at
+      // another alpha role, whose twin points at that role's `dark-` twin. Roles
+      // upstream writes as hex (beta and alpha `*-hovered`, beta
+      // `chart-theme-default-*`) are literals (hex ≈ OKLCH) and fall out here.
       // A stable-tier role name, matched on the bare name (no backticks, no
       // `dark-` prefix) in both the table and the rows.
       const STABLE_ROLE = /^(bg|txt|bgtxt|bdr|shdw)-/
       const STABLE_KEY = /^stable-/
-      // The alpha tier's roles and primitives both carry `alpha-` (#664): its
+      // The alpha tier's roles and primitives both carry `alpha-`: its
       // role names overlap the stable tier's (`bg-grey-light`), so the whole
       // tier is prefixed, and `dark-` stays outside (`dark-alpha-bg-grey-light`).
       const ALPHA = /^alpha-/
-      // Which tier a bare role name belongs to — the one place that reads it.
+      // Which tier a bare role name belongs to — the one place that decides it.
       const tierOf = (name: string): "stable" | "beta" | "alpha" =>
         ALPHA.test(name) ? "alpha" : STABLE_ROLE.test(name) ? "stable" : "beta"
       const rowsOf = (
@@ -543,11 +535,9 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         "bezier: both note forms parsed"
       ).toBe(true)
       // The `## Colors` audit note and the Semantic paragraph state these row
-      // counts in prose (CODING_STANDARDS 「개수」), so they are pinned here: a
-      // row added or dropped must update the prose with the count. How many
-      // of the beta targets the entry already carried before the re-audit and
-      // how many it added (84 + 46) is a dated record, not a table count, and
-      // stays unpinned.
+      // counts in prose (CODING_STANDARDS 「개수」), so a row added or dropped must
+      // update the prose. The note's carried-versus-added split of beta targets
+      // (84 + 46) is a dated record, not a table count, and stays unpinned.
       const alphaRows = rowsOf("alpha")
       const betaRows = rowsOf("beta")
       const literalOnly = (rows: Array<Array<string>>): Array<Array<string>> =>
@@ -739,7 +729,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       }
       expect(textColours.size, "text ladder parsed").toBe(4)
       // greeting's text ladder is named like the spec's brand roles. `primary`
-      // may still appear as the #381 brand alias, but never pointing at any text
+      // may still appear as the brand alias, but never pointing at any text
       // colour — the spec would read body text as the brand's key colour.
       const primary = refs.get("primary")
       if (primary) expect(textColours.has(primary), primary).toBe(false)
@@ -810,10 +800,9 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       }
       expectRowsToMatch("socar", expected, refs, literals, tableRows)
       // The `## Colors` audit note and the table's lead sentence state these
-      // counts in prose, so they are pinned here: a row added or dropped must
-      // update the prose with the count. The 20 palette steps added on
-      // 2026-11-01 are a dated record in the audit note, not a count of the
-      // document, and stay unpinned.
+      // counts in prose, so a row added or dropped must update the prose. The
+      // note's dated count of added palette steps is no document count and stays
+      // unpinned.
       const proseCounts = {
         referenceRows: [...refs.keys()].filter((key) => key !== "primary")
           .length,
@@ -827,13 +816,8 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         tableRows: 43,
         tableOnlyRows: 3,
       })
-      // #648 held the preview side here for socar alone: which step each role
-      // property points at, how many are compared, and that none is a literal.
-      // The first is now the drift gate's role-chain check (findRoleChainDrift,
-      // run for every entry by audit:oklch), the counts are ROLE_CHAINS in
-      // oklch-drift-corpus.test.ts. The list of roles the preview leaves
-      // undeclared is not kept: it described the preview's coverage, not a
-      // claim of the md.
+      // The preview's role chains are checked by findRoleChainDrift (audit:oklch)
+      // and counted by ROLE_CHAINS in oklch-drift-corpus.test.ts, not here.
     },
   },
   teamsparta: {
@@ -864,9 +848,6 @@ const CASES: Record<string, { title: string; check: () => void }> = {
     title: "every published alias, light and `dark-` twin",
     check: () => {
       const { literals, refs, tableRows } = load("vapor-ui")
-      // 1.7.0's 76 aliases: the 42 names 1.3.0 already published (`-100`/`-200`
-      // step names plus the unstepped `border-*` and `foreground-inverse`) and
-      // the 34 it added.
       // Dark twins whose upstream target is white or black (`inverse`,
       // `contrast`, `staticWhite`, `staticBlack`, `canvas-dim`) alias the
       // unprefixed `color-white` / `color-black`: the dark block redefines
@@ -884,7 +865,7 @@ describe("role reference rows agree with the body role tables", () => {
 
   it("passes a spec-named table role kept in the table, refuses its row", () => {
     // greeting keeps such roles in its table and so guards the first half;
-    // no entry has carried such a row, so the refusal needs a fixture.
+    // no entry carries such a row, so the refusal needs a fixture.
     const literals = new Set(["gray-500", "gray-600", "blue-500"])
     const expected = new Map([
       ["secondary", "gray-500"],
@@ -899,9 +880,9 @@ describe("role reference rows agree with the body role tables", () => {
     ).toThrow(/spec colour-role name/)
   })
 
-  it("passes a role pointing at another role, refuses an undeclared target", () => {
-    // .claude/rules/catalog.md (#661): a role the upstream points at another
-    // role keeps that hop — bezier alpha's `--alpha-color-primary-bg-normal:
+  it("passes a role pointing at another role, refuses an undeclared target, a loop or a hop through `primary`", () => {
+    // .claude/rules/catalog.md: a role the upstream points at another role keeps
+    // that hop — bezier alpha's `--alpha-color-primary-bg-normal:
     // var(--alpha-color-bg-blue-normal)`. The fixture holds the acceptance
     // whether or not an entry carries such a row.
     // A pointed role with no `dark-` row and no dark cell in the table (none
@@ -928,7 +909,6 @@ describe("role reference rows agree with the body role tables", () => {
         []
       )
     ).toThrow(/bg-nope/)
-    // Two roles pointing at each other never reach a palette key.
     const loop = new Map([
       ...expected,
       ["bg-loop-a", "bg-loop-b"],
@@ -937,7 +917,7 @@ describe("role reference rows agree with the body role tables", () => {
     expect(() =>
       expectRowsToMatch("fixture", loop, new Map(loop), literals, [])
     ).toThrow(/bg-loop-b/)
-    // The #381 `primary` alias is the catalogue's brand-colour label, not a
+    // The `primary` alias is the catalogue's brand-colour label, not a
     // role the upstream could point at, so a hop through it is no role → role
     // row — even where it ends at the same palette key.
     const viaAlias = new Map([...expected, ["bg-x", "primary"]])
@@ -1017,12 +997,12 @@ describe("role reference rows agree with the body role tables", () => {
   })
 
   it("has a case for every entry whose reference rows alias its role table", () => {
-    // Detected by shape, not by listing: a reference row whose key — less a
-    // `dark-` prefix, and with codeit's `text-` / `background-` read as `txt-` /
-    // `bg-` — is a backticked name in the first column of the entry's own `## Colors`
-    // tables. A reference row whose key names no table role is not caught. A role table written
-    // without backticks, or with the role outside the first column, is not
-    // seen either — .claude/rules/catalog.md states that shape.
+    // Detected by shape, not by listing: a reference row whose key — less a `dark-`
+    // prefix, with codeit's `text-` / `background-` read as `txt-` / `bg-` — is a
+    // backticked name in the first column of the entry's own `## Colors` tables.
+    // Not caught: a row whose key names no table role, or a role table written
+    // without backticks or with the role outside the first column
+    // (.claude/rules/catalog.md states that shape).
     const docsName = (key: string): string =>
       bare(key)
         .replace(/^text-/, "txt-")
@@ -1034,7 +1014,7 @@ describe("role reference rows agree with the body role tables", () => {
         const { refs, tableRows } = load(slug)
         const roles = new Set(tableRows.flatMap(([cell]) => spans(cell)))
         return [...refs.keys()].some(
-          // The #381 `primary` alias is not this form — the comparison leaves
+          // The `primary` alias is not this form — the comparison leaves
           // it out too — even where a table row is named `primary`.
           (key) =>
             key !== "primary" &&

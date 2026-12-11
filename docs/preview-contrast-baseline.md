@@ -1264,6 +1264,15 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
   모서리는 `contrast.test.ts` 의 "counts a rounded corner's paint inside a square of its radius"), `corner-shape`(`.bevel`,
   `.diamond`), 회전과 모션 경로(`.pastturn`, `.pastpath`), 줄이 나뉜 인라인 상자(`.pastinline`), 주인이 두 번 나오는 층
   (`.split`).
+- **한 갈래 안의 퇴화 입력**: 위 갈래마다 값이 끝자락으로 가 계산한 모양이 무너지는 입력을 함께 대조한다(#878). 왼쪽이
+  오른쪽을 넘어 뒤집힌 사각형, 0 이하의 깊이나 너비, 가로와 세로가 다른 반경이다. 뒤집힌 사각형은 겹침 검사에 어디에도 닿지
+  않는 것으로 읽혀 거짓 통과를 낸다. 그림자와 외곽선의 칠에서 바깥 사각형이 뒤집히는 길은 지금 안쪽 그림자뿐이고(테두리가
+  상자보다 넓으면 패딩 상자가 뒤집힌다), 판정(`reach`)은 바깥 사각형이 뒤집힌 칠이 그림자든 외곽선이든 하나라도 있으면
+  보류한다. 상자 절반보다 깊은 안쪽 offset 의 외곽선은 뒤집히지 않게 접어 세는데, 접히지 않아도 위 보류로 떨어지므로 접힘
+  자체를 가려내는 테스트는 없다. 판은 없고 단위 테스트가 지킨다(`contrast-pseudo.test.ts` 의 "holds a line under a paint
+  whose outer rectangle is turned inside out (#878)" 가 안쪽 그림자의 뒤집힘을, "is nothing when it is not drawn" 이 너비 0 인
+  외곽선을, `contrast.test.ts` 의 "holds a line an outline drawn far inside the box crosses" 가 상자 안쪽 깊이 그린 외곽선이
+  줄을 보류하는지를, "counts a rounded inset shadow's corners even when it is no deeper than 0" 이 0 이하 깊이를 지킨다).
 - **위치 계산**: 과잉 제약에서 상자를 정하는 값(`.side`), 평행 이동(`.disc`), 쓰는 방향(`.rtl`, `.vertical`), grid 배치(`.grid`), 반사(`.reflect`), 스크롤된
   루트(`.far`).
 - **칠 순서의 전제**: 쌓임 맥락을 만드는 속성. 이름 있는 필드가 없는 접두 속성(`.maskbox`, `.mirror`), 값에 따라 갈리는 속성

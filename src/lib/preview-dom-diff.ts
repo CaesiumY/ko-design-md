@@ -3,10 +3,8 @@
 // differences between them out. Kept apart from the capturing half so it can
 // be tested without a browser.
 //
-// TRANSITIONAL. The tool exists for the preview-standard migration (spec #724):
-// walking the dark copies out of the previews, then moving them onto the shared
-// frame, are both edits that must not change what a visitor sees. It goes when
-// the frame migration ends.
+// TRANSITIONAL: it exists for the preview-standard migration, whose edits must
+// not change what a visitor sees, and goes when that migration ends.
 
 import { splitSelectorList } from "./selector-text"
 
@@ -141,8 +139,8 @@ export function compareDomPasses(a: DomPasses, b: DomPasses): Array<DomDiff> {
  * puts into a state.
  *
  * A forced state is set under its own name and brings no other with it: a real
- * focus makes an element `:focus`, `:focus-visible` and `:focus-within` at
- * once, a forced `:focus` makes it `:focus` alone. So the focus pass names all
+ * focus makes an element `:focus`, `:focus-visible` and `:focus-within`
+ * together, a forced `:focus` makes it `:focus` alone. So the focus pass names all
  * three. The rules whose elements get forced are found by these same names
  * (`stateTargetSelectors`), which is why there is one list: a state looked for
  * and not forced compares as "no difference" whatever the rule says.

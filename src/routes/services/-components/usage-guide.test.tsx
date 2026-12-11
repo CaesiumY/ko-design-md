@@ -32,8 +32,8 @@ describe("UsageGuide", () => {
     expect(steps[2].textContent).toContain("프로젝트 폴더")
   })
 
-  // The example is for reading, not copying: a copy button here would bring
-  // back the paste-this prompt the sidebar dropped (ADR 0010).
+  // The example is for reading, not copying: the sidebar offers no paste-this
+  // prompt (ADR 0010).
   it("shows an example request under the chat-box step with nothing to copy", () => {
     const { container } = render(<UsageGuide />)
 

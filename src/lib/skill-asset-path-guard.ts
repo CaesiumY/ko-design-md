@@ -1,10 +1,8 @@
 import ts from "typescript"
 
 // Tests that read `.claude/` assets must take the path from
-// `skill-asset-paths.ts` (`.claude/rules/skill-wiring.md`). In PR 811 a new test
-// under `.claude/skills/design-md/board-prep/` read its fixtures through
-// `new URL(…, import.meta.url)` instead, and only a review bot noticed. This
-// flags that shape and its close relatives deterministically.
+// `skill-asset-paths.ts` (`.claude/rules/skill-wiring.md`). This flags reads
+// through `new URL(…, import.meta.url)` and their close relatives.
 //
 // It walks the AST rather than the text so comments, relative code imports,
 // and expected-text literals are never mistaken for reads.

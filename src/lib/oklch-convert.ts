@@ -1,25 +1,12 @@
 // sRGB ↔ Oklab and Oklab ↔ Oklch, and the ΔE between two Oklab colours.
 //
-// The draft validator (gates new entries) and `./oklch-audit` (behind
-// `scripts/audit-oklch.ts`, gates the committed catalogue) decode an authored
-// OKLCH to Oklab (`lchToOklab`), compare it there with its annotated hex
-// (`hexToOklab`), and state a hex as OKLCH (`oklabToLch`); neither goes back to
-// sRGB. They share this module for the same reason `./oklch-tolerance` is
-// shared: they answer one question — "does this OKLCH decode to its annotated
-// hex?" — so a second copy of the maths is a second answer waiting to drift.
-// Keeping the bound shared while duplicating the transform it is applied to
-// would only move the divergence one step down.
+// The draft validator and `./oklch-audit` share this module, as they share
+// `./oklch-tolerance`: both answer "does this OKLCH decode to its annotated hex?",
+// and a second copy of the maths would be a second answer waiting to drift.
 //
-// Only the contrast pair classifier (`./contrast-pairs`) goes from Oklab back
-// to sRGB: it paints each token through `oklabToRgb` (clipped to the cube),
-// composites a translucent one over a background in sRGB the way the contrast
-// collector composites a reading, and compares the result in Oklab through
-// `rgbToOklab`. No test re-runs the classifier against the classification
-// tables in `docs/preview-contrast-baseline.md`, so a wrong constant in
-// `oklabToRgb` would fail no validator; it would silently change which rows the
-// next regeneration of those tables counts as published colours. The round
-// trip in `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels)
-// holds `oklabToRgb` to the forward transform.
+// `./contrast-pairs` and `./contrast-gradient` go back to sRGB through `oklabToRgb`.
+// The round trip in `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels)
+// is the test that holds it to the forward transform.
 
 export interface Oklab {
   L: number
@@ -39,7 +26,6 @@ export function hexToOklab(
   hex: string
 ): { lab: Oklab; alpha: number | null } | null {
   let h = hex.replace("#", "")
-  // Shorthand expands by doubling each digit: #RGB(A) → #RRGGBB(AA).
   if (h.length === 3 || h.length === 4) {
     h = h
       .split("")
@@ -96,10 +82,7 @@ const linearToSrgb = (c: number): number =>
 /**
  * Oklab → sRGB channels on [0, 255], unrounded — the inverse of `hexToOklab`'s
  * transform. A colour outside sRGB is clipped to the cube, the way the browser
- * paints it, rather than gamut-mapped. The pair classifier
- * (`contrast-pairs.ts`) paints each token with it before compositing a
- * translucent one with `compositeOver`, the way the contrast collector
- * composites a reading.
+ * paints it, rather than gamut-mapped.
  */
 export function oklabToRgb(lab: Oklab): { r: number; g: number; b: number } {
   const l = (lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b) ** 3

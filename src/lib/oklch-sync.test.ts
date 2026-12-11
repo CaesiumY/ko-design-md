@@ -12,9 +12,8 @@ const corrections = (
 ): OklchCorrections => new Map(pairs)
 
 describe("syncOklchLiterals", () => {
-  // The defect this module exists for. 11st's gray ramp was corrected such that
-  // gray-07's OLD value equalled gray-06's NEW value; sequential passes flipped
-  // gray-06 back to gray-07's colour and that shipped to main.
+  // gray-07's OLD value equals gray-06's NEW value; sequential passes would flip
+  // gray-06 to gray-07's colour.
   it("does not let one correction's result be re-matched by another", () => {
     const css = [
       "      --gray-06: oklch(0.65 0 0);",
@@ -55,7 +54,7 @@ describe("syncOklchLiterals", () => {
 
   it("leaves the definition line alone even when its value is another's old", () => {
     // `gray-06`'s corrected value is gray-07's old one — rewriting the definition
-    // would undo the fix that `--fix` had just written.
+    // would undo what `--fix` just wrote.
     const md = "gray-06: oklch(0.67 0 0)     # #949494"
     const { text, count } = syncOklchLiterals(
       md,
@@ -84,7 +83,7 @@ describe("syncOklchLiterals", () => {
 
   it("reports nothing when tokens share an old value and agree on the new one", () => {
     // The catalogue's normal case: krds annotates primary-80 and secondary-70
-    // with the same #052B57, so both correct to the same triple.
+    // with the same #052B57.
     const { byOld, conflicts } = indexCorrections([
       { old: ["0.275", "0.092", "258"], neu: ["0.292", "0.090", "255"] },
       { old: ["0.275", "0.092", "258"], neu: ["0.292", "0.090", "255"] },
@@ -116,11 +115,8 @@ describe("syncOklchLiterals", () => {
   })
 })
 
-// The audit only judges lines this regex matches, so anything it misses is a
-// token whose OKLCH nobody checks. It originally required the hex to sit
-// immediately after the `#` comment marker (`# #FAFAFA`), which silently
-// excluded the two annotation styles the catalog actually uses — `# ≈ #HEX` and
-// `# prose (#HEX)`. 102 annotated pairs were being skipped, 66 of them wrong.
+// The audit only judges lines this regex matches, so a missed annotation style
+// is a token whose OKLCH nobody checks.
 describe("OKLCH_DEFINITION", () => {
   const hexOf = (line: string) => matchDefinition(line)?.hex
 
@@ -152,7 +148,7 @@ describe("OKLCH_DEFINITION", () => {
     ).toBe("#FEECEC")
   })
 
-  // Two hexes on one line means the pairing is no longer unambiguous, which is
+  // Two hexes on one line means the pairing is not unambiguous, which is
   // the whole premise of judging this shape. Better skipped than mis-paired.
   it("refuses a comment carrying more than one hex", () => {
     expect(
@@ -168,10 +164,6 @@ describe("OKLCH_DEFINITION", () => {
     ).toBeUndefined()
   })
 
-  // Was an index-position pin (audit-oklch.ts read this match by number). The
-  // contract still matters, but it is now expressed by name — see the
-  // `matchDefinition` suite below, which asserts the same five fields plus the
-  // whitespace parts that nothing used to pin.
   it("exposes the judged parts by name", () => {
     const d = matchDefinition(
       "fg-muted:  oklch(0.521 0.018 273 / 0.08)   # ≈ #70737C14"
@@ -183,11 +175,9 @@ describe("OKLCH_DEFINITION", () => {
   })
 })
 
-// The audit refuses to judge a two-hex definition because the pairing is
-// ambiguous. The sync pass must refuse it too: if the strict audit predicate
-// doubles as the skip test, an ambiguous definition stops looking like a
-// definition and gets rewritten from some OTHER token's correction — silently
-// changing a value nobody ever judged.
+// The audit refuses to judge a two-hex definition, but it still owns its value.
+// If the strict audit predicate doubled as the skip test, some OTHER token's
+// correction would rewrite a value nobody judged.
 describe("syncOklchLiterals — ambiguous definitions", () => {
   it("leaves a two-hex definition line alone even when its triple is corrected", () => {
     const line =
@@ -213,9 +203,9 @@ describe("syncOklchLiterals — ambiguous definitions", () => {
   })
 })
 
-// The pattern skip only knew the bare `key: oklch(…)  # #hex` line. A quoted
-// definition — or one below its key — looked like a copy, so another token's
-// correction rewrote it: the chaining failure above, on a definition.
+// The pattern alone knows only the bare `key: oklch(…)  # #hex` line; a quoted
+// definition or one below its key would look like a copy and be rewritten by
+// another token's correction — the chaining failure above, on a definition.
 describe("syncOklchLiterals — the frontmatter's own definitions", () => {
   // After `--fix`: gray-06 moved 0.65→0.67, gray-07 0.67→0.68.
   const fixed = [
@@ -288,11 +278,9 @@ describe("syncOklchLiterals — the pattern guard covers the body only", () => {
   })
 })
 
-// `src/lib/token-extractor.ts` accepts leading whitespace on a token line, so
-// an indented definition is a real, parseable shape. Anchoring these predicates
-// at column zero made the audit decline to judge it AND the sync stop treating
-// it as a definition — the worst combination, since another token's correction
-// can then rewrite a value nobody evaluated.
+// `src/lib/token-extractor.ts` accepts leading whitespace on a token line.
+// Predicates anchored at column zero would leave an indented definition unjudged
+// AND rewritable by another token's correction.
 describe("indented definitions", () => {
   const indented = "  blue-800:  oklch(0.563 0.232 257)   # ≈ #0066FF"
 
@@ -310,11 +298,7 @@ describe("indented definitions", () => {
   })
 })
 
-// Positional capture indices were a contract three files read by number, pinned
-// only by one test asserting five of the eleven. The four whitespace groups the
-// `--fix` reconstruction replays were pinned by nothing at all. `matchDefinition`
-// replaces that contract with a typed object so a regex edit is a compile error,
-// not a silent misread.
+// Includes the whitespace parts `--fix` replays when it rebuilds a literal.
 describe("matchDefinition", () => {
   it("names every part of a definition line", () => {
     const d = matchDefinition(

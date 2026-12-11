@@ -6,9 +6,7 @@ import { describe, expect, it } from "vitest"
 // its own; the paint order a pseudo-element is judged by rests on that list
 // (src/lib/contrast-pseudo.ts). A property left off it reads an owner as no
 // stacking context, and a `z-index: -1` paint that shows over the owner's
-// background is dropped as hidden under it: a false pass. PR #705 left
-// `-webkit-mask-box-image` and `-webkit-box-reflect` off it that way until its
-// review caught them, before merge.
+// background is dropped as hidden under it: a false pass.
 //
 // The collector runs in the browser, inside one function, so its list is read
 // from the source here. The names below are MDN's "Features creating stacking
@@ -20,11 +18,8 @@ import { describe, expect, it } from "vitest"
 //
 // Each block is read with its comments taken out, and only the name heading
 // each `[name, value, initial]` entry counts, so an entry commented out, or a
-// name left in a comment, counts for nothing. That the lists are wired in is
-// read the same way: the collector's order box takes `contextPropsOf` and the
-// top-layer test, the top-layer test takes `TOP_LAYER`, and the judge's
-// `makesContext` takes `MAYBE_CONTEXT`. A name read from the wrong computed
-// field still passes here, and is the measurement's to catch.
+// name left in a comment, counts for nothing. A name read from the wrong
+// computed field still passes here, and is the measurement's to catch.
 const ROOT = process.cwd()
 const read = (file: string): string => readFileSync(join(ROOT, file), "utf8")
 const collector = read("scripts/audit-contrast-collector.ts")
@@ -79,10 +74,8 @@ const ALSO = [
   "content-visibility",
 ]
 
-// Whether these make a context depends on what they name or hold
-// (`will-change: opacity` does, `will-change: scroll-position` does not), which
-// is not read further: the judge has to treat them as unsure rather than read
-// any value as yes or no.
+// Whether these make a context depends on what they name or hold, so the
+// judge treats them as unsure (`MAYBE_CONTEXT` in src/lib/contrast-pseudo.ts).
 const UNSURE = [
   "will-change",
   "contain",

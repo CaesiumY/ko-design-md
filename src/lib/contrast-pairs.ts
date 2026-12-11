@@ -1,23 +1,16 @@
-// Which contrast shortfalls are pairs of brand colours (#397).
+// Which contrast shortfalls are pairs of brand colours.
 //
 // A preview's colours come from the brand's own values, so a `fail` or a
 // `borderline` row is not always something the preview can fix: when both
 // sides of the pair are colours the brand published, a fix either drops a
 // published value or swaps in a token the brand did not use there — a role
-// judgement this does not make. samsung's light emphasis button (4.51:1, white on
-// the published `primary-dark`) is that case, and it was left alone with a
-// guard comment rather than recoloured.
+// judgement this does not make.
 //
-// This is the procedure `docs/preview-contrast-baseline.md` first ran by hand
-// on the `borderline` rows, now in code so the same question can be answered
-// for `fail` and asked again when the numbers move: read the entry's OKLCH
-// definitions (`readDefinitions`), carry each measured hex into Oklab
-// (`hexToOklab`), and call it a token when the nearest one is within
-// `PUBLISHED_PAIR_TOLERANCE` — or, for a translucent token, when laying it over
-// what the collector laid it over — with tokens the row's theme can paint —
-// lands within that distance (#551). Run over
-// the artifact CI uploads, never a local sweep — the recorded tables describe
-// CI's rendering.
+// A measured hex counts as a token when its nearest one is within
+// `PUBLISHED_PAIR_TOLERANCE`, directly or as a translucent token composited the
+// way the collector composites it. The procedure and its tables are in
+// `docs/preview-contrast-baseline.md` 「발행색끼리의 경계선」. Run over the artifact
+// CI uploads, never a local sweep — the recorded tables describe CI's rendering.
 
 import { createHash } from "node:crypto"
 import { compositeOver } from "./contrast"
@@ -46,21 +39,15 @@ import type {
 /**
  * How close a measured colour must be to a definition to count as that token.
  *
- * Read off the data, not chosen: when the section was first written, the 514
- * colour readings of the then 258 `borderline` rows had their nearest-token
- * distance bunched at or under 0.002 with nothing between 0.002 and 0.005 —
+ * Read off the data, not chosen: the `borderline` readings' nearest-token
+ * distances bunch at or under 0.002 with nothing between 0.002 and 0.005 —
  * 8-bit quantisation below, a nearby-but-different colour above. 0.01 would
- * glue samsung's `#fdfdfd` to `white` (#fafafa).
+ * glue samsung's `#fdfdfd` to `white` (#fafafa). The counts are in
+ * `docs/preview-contrast-baseline.md`.
  *
- * The `fail` readings did NOT leave that band empty when they were first
- * classified (2026-10-16); the classifier prints how many sit in it beside
- * each table, on its `readings …` line — distances to opaque tokens as
- * `nearest token in`, and, for the readings no token matches directly,
- * translucent composites as `nearest composite there` (`toleranceBand`).
- * It is kept
- * anyway — #397 fixed it — and it errs in the same direction as compositing
- * does (one of the two errors the document's caveat names): a stricter match
- * counts fewer pairs as published.
+ * The `fail` readings do not leave that band empty; the classifier prints how
+ * many sit in it beside each table (`toleranceBand`). It is kept anyway: a
+ * stricter match only counts fewer pairs as published.
  */
 export const PUBLISHED_PAIR_TOLERANCE = 0.002
 
@@ -121,20 +108,17 @@ export const OBSERVED_COLOURS: Readonly<Record<string, ObservedColours>> =
  * theme-free token — serves both. A twin that is a reference back to the token
  * itself (`dark-veil: "{colors.veil}"`) is not a twin: the dark theme paints
  * that token too.
- * Read off names, this misses two things — which of them the catalogue was
- * checked for, and how, is in `docs/preview-contrast-baseline.md` 「테마」, not
- * repeated here. A `dark-` name that only means a deeper shade of a
- * light-theme colour is taken for the dark side. And a reference row never
- * changes the theme of the token it points at, so when a reference makes one
- * theme paint a token read as the other's, that token stays out of the first
- * theme's composites —
- * `veil: "{colors.dark-veil}"` (the light theme paints `dark-veil`), or
- * `dark-veil: "{colors.ink}"` beside a declared `dark-ink` (the dark theme
- * paints `ink`, read as light).
- * Any other way of naming a theme reads as `both`, which keeps the classifier
- * as wide as it was. The catalogue writes every dark twin with the prefix
- * (#625), so a `-dark` suffix is only a darker shade (gs-shop's
- * `positive-dark`).
+ *
+ * Read off names, this misses two things (how the catalogue was checked for
+ * them is in `docs/preview-contrast-baseline.md` 「테마」). A `dark-` name that
+ * only means a deeper shade of a light-theme colour is taken for the dark side.
+ * And a reference row never changes the theme of the token it points at, so a
+ * token one theme paints through a reference but reads as the other's stays out
+ * of the first theme's composites — `veil: "{colors.dark-veil}"`, or
+ * `dark-veil: "{colors.ink}"` beside a declared `dark-ink`.
+ * Any other way of naming a theme reads as `both`. The catalogue writes every
+ * dark twin with the prefix, so a `-dark` suffix is only a darker shade
+ * (gs-shop's `positive-dark`).
  */
 export type TokenTheme = Theme | "both"
 
@@ -307,24 +291,20 @@ export function paletteOf(
 
 /**
  * A short digest of what the classification reads from a palette, so a pair
- * table can be tied to the palette it was classified against (#669): the
+ * table can be tied to the palette it was classified against: the
  * classified-run record keeps one per classified slug, and the corpus test
  * reads the entry again and compares.
  *
  * Only what `pairClass` uses goes in — each token's colour (Oklab, or the
  * 8-bit paint of a translucent one), whether it is observed, and its theme.
- * Names do not: no classification reads one, so reordering the map, writing
- * the same colour another way (almost always — see the rounding below), or
- * renaming a token leaves the tables as they were and the digest with them —
- * unless the new name changes what `paletteOf` reads from names: a theme (a
- * `dark-` prefix, or a `dark-` twin gained or lost) moves the digest, as it
- * may move a table, and a token named in `OBSERVED_COLOURS` makes `paletteOf`
- * throw. Oklab is rounded to 1e-6, far inside `PUBLISHED_PAIR_TOLERANCE`, so
- * two spellings of one colour that parse a float's last bit apart are almost
- * always read as the same. Not always: rounding to a grid splits two values
- * that straddle a rounding edge (…5e-7), and then a spelling change asks for a
- * rebaseline the tables did not need. That errs only toward blocking, so it is
- * left rather than matched by a tolerance the record could not hold.
+ * Names do not, so reordering the map or renaming a token leaves the digest as
+ * it was — unless the new name changes a theme `paletteOf` reads from names.
+ * Oklab is rounded to 1e-6, far inside `PUBLISHED_PAIR_TOLERANCE`, so two
+ * spellings of one colour that parse a float's last bit apart almost always
+ * read the same. Two values that straddle a rounding edge (…5e-7) still split
+ * and ask for a rebaseline the tables did not need; that errs only toward
+ * blocking, so it is left rather than matched by a tolerance the record could
+ * not hold.
  */
 export function paletteFingerprint(palette: Palette): string {
   // `+ 0` folds a rounded -0 into 0, so it prints as "0".
@@ -377,11 +357,11 @@ function nearestDistance(hex: string, palette: Palette): number {
  * token matches directly" means the same thing as `inBand`'s lower edge) in
  * that band.
  *
- * The tolerance was read off an empty `(0.002, 0.005]` band, and whether that
- * band stays empty is the thing to look at again when the numbers move — the
- * CLI prints the counts beside the tables, and this is how they are produced.
- * The composite count is separate because it is a second way to match (#551):
- * readings bunching just outside it would be a reason to look again too.
+ * The tolerance was read off an empty `(0.002, 0.005]` band, so whether that
+ * band stays empty is what to look at again when the numbers move; the CLI
+ * prints these counts beside the tables. The composite count is separate
+ * because it is a second way to match: readings bunching just outside it would
+ * be a reason to look again too.
  */
 export function toleranceBand(
   rows: Array<DedupedFinding>,
@@ -465,11 +445,8 @@ const strongerClass = (x: ReadingClass, y: ReadingClass): ReadingClass =>
  *
  * The composite is compared in the reals, NOT rounded with `toHex` first. The
  * reading was already rounded once, after an alpha the collector recovered by
- * averaging; rounding the prediction too stacks a second half-unit on that.
- * When this was written (2026-10-16, CI run 38463871450) that pushed 9 of
- * wanted's `fg-secondary`·`fg-tertiary` text rows past the tolerance the
- * unrounded composite keeps them inside — a one-off check, not something the
- * classifier prints.
+ * averaging; rounding the prediction too stacks a second half-unit on that and
+ * pushes real composites (wanted's `fg-secondary` text) past the tolerance.
  */
 function compositeDistance(
   hex: string,
@@ -561,33 +538,26 @@ function readPair(
  *
  * A reading is a token when it matches one directly, or when it is one of the
  * entry's translucent tokens composited over what the collector composited it
- * over (#551). For the pair's front reading — text, a border, or a non-text
- * row's fill (the collector — `evaluateText`, `evaluateNonText` — composites
- * each over the colour it reports as `bg`) — that is the pair's own background, and only when that background
- * is itself a token: a published translucent over the preview's own fill is
- * not a colour the brand chose. For the background it is the layer beneath,
- * which the reading does not name, so any opaque token of the entry that the
- * row's theme can paint (see `theme` below).
+ * over. For the pair's front reading — text, a border, or a non-text row's
+ * fill, each composited over the colour the collector reports as `bg` — that
+ * is the pair's own background, and only when that background is itself a
+ * token: a published translucent over the preview's own fill is not a colour
+ * the brand chose. For the background it is the layer beneath, which the
+ * reading does not name, so any opaque token the row's theme can paint.
  *
- * The two sides differ because what is known differs. The collector
- * composites the front reading over the backdrop it recorded, so its base is
- * that reading and nothing else — any other token would be a colour the collector
- * could not have produced, and trying them all only adds chances to land near
- * a grey by accident. A background's base is not recorded, so every opaque
- * token is a candidate; that is a wider net, and it was sized: shifting every
- * translucent token's alpha by ±0.03 or ±0.06, which keeps the same token ×
- * base combinations but breaks the real ones, moved at most 4 `fail`
- * non-text rows into a token class where the true alphas moved 63 (CI run
- * 38463871450, a one-off check recorded in the baseline document — taken
- * before composites were narrowed to the row's theme).
+ * The two sides differ because what is known differs. The front reading's
+ * base is the backdrop the collector recorded and nothing else — any other
+ * token would be a colour the collector could not have produced, and trying
+ * them all only adds chances to land near a grey by accident. A background's
+ * base is not recorded, so every opaque token is a candidate; how wide that
+ * net is was measured once (`docs/preview-contrast-baseline.md`, 영점 검사).
  *
  * Given the row's `theme`, a composite uses only tokens that can be painted in
  * it (`TokenTheme`) — both the translucent token and, for a background, the
- * opaque base. Without that the net reached across themes: wanted's dark
- * footer (`#0a0b0c`) matched the LIGHT interaction overlay laid over a dark
- * grey, a colour no dark render can produce. A direct match is not narrowed —
- * a row that paints the other theme's token exactly made that choice, it did
- * not fall near it by accident.
+ * opaque base — so a dark row cannot match a light overlay over a dark grey,
+ * a colour no dark render can produce. A direct match is not narrowed — a row
+ * that paints the other theme's token exactly made that choice, it did not
+ * fall near it by accident.
  */
 export function pairClass(
   fg: string,
@@ -771,9 +741,8 @@ export function parsePairTable(table: string): Array<PairTally> {
  * Folded rows whose widths read DIFFERENT colour pairs, by fold key.
  *
  * `keyOf` leaves the pair out — the ratio stands in for it — so such a row
- * would be classified by whichever width came first. No `borderline` or
- * `fail` row does in CI run 38463871450; the classifier refuses to run if one
- * appears.
+ * would be classified by whichever width came first; the classifier refuses to
+ * run if a `borderline` or `fail` row does.
  */
 export function splitColourPairs(findings: Array<Finding>): Array<string> {
   const pairs = new Map<string, Set<string>>()
@@ -820,14 +789,13 @@ export interface ArtifactPalettes {
   /**
    * Fold keys of classified rows that read different colour pairs at
    * different widths, so have no one pair to classify. A `pass` or held row
-   * whose widths disagree is not classified, so not counted (CI run
-   * 38463871450 has three).
+   * whose widths disagree is not classified, so not counted.
    */
   split: Array<string>
   /**
    * Why a slug with a classified row cannot be classified here: it has no
    * entry (`noEntryReason`), or `paletteOf` refused the entry, as
-   * `slug: reason` (a listed observed heading or token it no longer has).
+   * `slug: reason` (a listed observed heading or token missing from it).
    */
   problems: Array<string>
   /** A token left out of a palette, as the line to print for it. */

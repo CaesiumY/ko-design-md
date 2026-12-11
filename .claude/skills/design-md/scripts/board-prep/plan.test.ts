@@ -153,9 +153,6 @@ describe("board-prep collection plan", () => {
     expect(() => checkFinishedNames(null, plan)).not.toThrow()
   })
 
-  // The guard judges the path after `..` and relative parts are resolved, and
-  // only a folder directly under this repository's own cache passes. `resolve`
-  // builds the expectations so the test reads the same on Windows and Linux.
   it("refuses a call that names no page", () => {
     const root = resolve("/repo")
     const cache = resolve(root, ".claude/cache/design-md/kb")
@@ -189,6 +186,9 @@ describe("board-prep collection plan", () => {
     expect(call("375,1440").plan.widths).toEqual([375, 1440])
   })
 
+  // The guard judges the path after `..` and relative parts are resolved, and
+  // only a folder directly under this repository's own cache passes. `resolve`
+  // builds the expectations so the test reads the same on Windows and Linux.
   it("writes only under the entry cache's board-prep folder", () => {
     const root = resolve("/repo")
     const cache = resolve(root, ".claude/cache/design-md/kb")

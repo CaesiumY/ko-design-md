@@ -7,9 +7,8 @@ import {
 } from "./preview-dom-diff"
 import type { DomDiff, DomPasses, DomRow } from "./preview-dom-diff"
 
-// The judging half of the screen comparison tool (`pnpm preview:dom-diff`):
-// two captures in, differences out. The capturing half needs a browser and is
-// held by the tool's own `--self-check`, which CI runs where Chromium is.
+// The capturing half needs a browser and is held by the tool's own
+// `--self-check`, which CI runs where Chromium is.
 
 function row(who: string, overrides: Partial<DomRow> = {}): DomRow {
   return {
@@ -150,9 +149,6 @@ describe("compareDomPasses", () => {
   })
 })
 
-// A forced state lands on one node and does not reach its ancestors the way a
-// real pointer does, so the element to force is the one the pseudo-class is
-// written on — not the one the rule ends up styling.
 describe("stateTargetSelectors", () => {
   it("names the element itself when the pseudo-class is on the subject", () => {
     expect(stateTargetSelectors(".btn:hover")).toEqual([".btn"])
@@ -209,8 +205,6 @@ describe("stateTargetSelectors", () => {
 })
 
 describe("FORCED_STATES", () => {
-  // An element is found for a state and then put into it. A state found and
-  // not forced is the tool saying "no difference" about a rule it never ran.
   it("forces, in the focus pass, all three states a real focus brings", () => {
     const focus = FORCED_STATES.find((pass) => pass.name === "focus")
     expect(focus?.forced).toEqual(["focus", "focus-visible", "focus-within"])
@@ -256,8 +250,6 @@ describe("selfCheckProblems", () => {
     )
   })
 
-  // The failure that matters most: a tool that sees nothing says "no
-  // difference" about everything.
   it("fails when no planted difference is found", () => {
     expect(selfCheckProblems([], [], EXPECTED)).toHaveLength(2)
   })

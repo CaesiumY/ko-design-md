@@ -1,4 +1,4 @@
-// Rewrite the recorded contrast baseline from one CI run's artifact (#656).
+// Rewrite the recorded contrast baseline from one CI run's artifact.
 //
 //   pnpm audit:contrast:rebaseline <run id>               asks, then downloads
 //   pnpm audit:contrast:rebaseline <run id> --from <dir>  reads a folder
@@ -17,7 +17,7 @@
 // `docs/preview-contrast-baseline.md`, the two published-pair tables and the
 // totals their prose states, the hold-reason table, the classified-run record
 // (`src/lib/contrast-classified-run.json`, with the fingerprint of each
-// palette the classification read — #669), and the borderline section's
+// palette the classification read), and the borderline section's
 // "입력은 run" id; the totals sentence that pairs a run with its date is left
 // for a person. The rewrite itself is `rebaseline` in
 // `src/lib/contrast-rebaseline.ts`; this file only reads, downloads and

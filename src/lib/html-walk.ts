@@ -199,6 +199,140 @@ function parseAttrs(attrs: string): {
   return { map, selfClosing }
 }
 
+/** One start tag a browser makes an element of. */
+export interface StartTag {
+  /** Lowercased. */
+  readonly tag: string
+  /** Parsed as `WalkNode.attrs` is: names lowercased, first duplicate wins. */
+  readonly attrs: ReadonlyMap<string, string>
+  /** Written inside a `<template>`: on no page until a script puts it there. */
+  readonly inTemplate: boolean
+}
+
+// What a page that runs scripts reads as text up to the element's own close
+// tag. `noscript` is one of them there, and a preview runs the shared script.
+// `walkHtml` opens `noscript` as an element all the same: its consumers count
+// what a document holds, and changing what they count is not this list's job.
+const TEXT_ONLY_ELEMENTS = new Set([
+  "script",
+  "style",
+  "textarea",
+  "title",
+  "noscript",
+  "xmp",
+  "iframe",
+  "noembed",
+  "noframes",
+])
+
+/**
+ * Every start tag in a whole document, `<head>` included, in the order
+ * written. `walkHtml` walks `<body>` and keeps a tree; this keeps none, and
+ * is for the questions a tree is not needed for (is this stylesheet linked,
+ * is this class written on a tag).
+ *
+ * Read the way the walk reads a tag (`findTagEnd`, `parseAttrs`), so text
+ * that only looks like a tag is none: not in an HTML comment, not in the
+ * value of an attribute, not in an element whose content is text. A
+ * `<template>` is opened, since what it holds is markup, and its tags are
+ * marked `inTemplate`, templates inside templates included.
+ *
+ * A comment closes where a browser closes it, which is not always where the
+ * walk does: at `<!-->` and `--!>`, and at the first `>` after `<!`, `<?` or
+ * `</` with no letter after it, a quote before it or not. A doctype closes
+ * at the first `>` too.
+ *
+ * Where it parts from a browser, with no claim to have it all:
+ *
+ * - A quote character in an unquoted value (`title=it's`), in the name of
+ *   an attribute (`x"`) or in the name of a close tag (`</b"x>`) opens a
+ *   quoted span, as it does for the walk (`findTagEnd`), so the tag runs on
+ *   to the next such quote and the tags in between are not read. A browser
+ *   takes none of them for a quote.
+ * - Inside `<svg>` or `<math>` the names on the list above are read as they
+ *   are in HTML. There a browser parses what `<title>` holds as markup and
+ *   closes a self-closing `<style/>` on the spot; this skips to the next
+ *   close tag of that name, or reads no further when there is none. A
+ *   `<![CDATA[` there is text up to `]]>`; this closes it at the first `>`
+ *   and reads what follows as markup.
+ */
+export function startTagsOf(html: string): Array<StartTag> {
+  const tags: Array<StartTag> = []
+  let templates = 0
+  let i = 0
+  while (i < html.length) {
+    const lt = html.indexOf("<", i)
+    if (lt === -1) break
+
+    if (html.startsWith("<!--", lt)) {
+      // `<!-->` and `<!--->` are whole comments: HTML closes a comment that
+      // opens with `>` or `->` there and then.
+      if (html.startsWith(">", lt + 4)) i = lt + 5
+      else if (html.startsWith("->", lt + 4)) i = lt + 6
+      else {
+        // `--!>` closes a comment as `-->` does; whichever comes first.
+        const ends = ["-->", "--!>"]
+          .map((mark) => ({ at: html.indexOf(mark, lt + 4), mark }))
+          .filter((end) => end.at !== -1)
+          .sort((a, b) => a.at - b.at)
+        i = ends.length === 0 ? html.length : ends[0].at + ends[0].mark.length
+      }
+      continue
+    }
+
+    const next = html[lt + 1] ?? ""
+    if (next === "/" && /[a-zA-Z]/.test(html[lt + 2] ?? "")) {
+      // A close tag reads its attributes as a start tag does, a quoted `>`
+      // included.
+      const end = findTagEnd(html, lt + 2)
+      if (end === -1) break
+      if (/^\/template[\s/>]/i.test(html.slice(lt + 1, lt + 11)))
+        templates = Math.max(0, templates - 1)
+      i = end + 1
+      continue
+    }
+    if (next === "!" || next === "?" || next === "/") {
+      // A doctype, and what a browser takes for a comment.
+      const end = html.indexOf(">", lt + 1)
+      if (end === -1) break
+      i = end + 1
+      continue
+    }
+
+    const name = /^[a-zA-Z][^\s/>]*/.exec(html.slice(lt + 1, lt + 65))
+    if (name === null) {
+      i = lt + 1
+      continue
+    }
+    // The name's length as written: lowercasing changes the length of some
+    // characters (U+0130), and the offsets below are into the text as written.
+    const afterName = lt + 1 + name[0].length
+    const tag = name[0].toLowerCase()
+    const end = findTagEnd(html, afterName)
+    if (end === -1) break
+    tags.push({
+      tag,
+      attrs: parseAttrs(html.slice(afterName, end)).map,
+      inTemplate: templates > 0,
+    })
+    i = end + 1
+
+    if (tag === "template") templates++
+    // Nothing after `<plaintext>` is markup, a close tag of its own included.
+    if (tag === "plaintext") break
+    if (TEXT_ONLY_ELEMENTS.has(tag)) {
+      const closeRe = new RegExp(`</${tag}(?=[\\s/>])`, "gi")
+      closeRe.lastIndex = i
+      const close = closeRe.exec(html)?.index ?? -1
+      if (close === -1) break
+      const closeEnd = findTagEnd(html, close + 2 + tag.length)
+      if (closeEnd === -1) break
+      i = closeEnd + 1
+    }
+  }
+  return tags
+}
+
 /**
  * One element, live for the whole walk.
  *

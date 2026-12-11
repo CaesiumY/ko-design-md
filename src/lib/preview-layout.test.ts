@@ -27,10 +27,7 @@ describe("resolvePreviewLayout", () => {
     expect(resolvePreviewLayout(has(MERGED_PREVIEW_FILE))).toBe("merged")
   })
 
-  // A slug that kept its halves after conversion carries both. Merged wins,
-  // because merged is what ships — the iframe loads `preview.html` and the Vite
-  // plugin asks this resolver. Judging halves nobody serves would let the
-  // shipped `preview.html` drift unwatched.
+  // Merged is what ships; see the reason in `resolvePreviewLayout`.
   it("prefers merged when both layouts are present", () => {
     const layout = resolvePreviewLayout(
       has(MERGED_PREVIEW_FILE, LIGHT_PREVIEW_FILE, DARK_PREVIEW_FILE)
@@ -45,8 +42,7 @@ describe("resolvePreviewLayout", () => {
     ).toBe("merged")
   })
 
-  // A half-generated slug must not read as usable. This is the case that turns
-  // a loud failure into a silent skip if it returns a layout anyway.
+  // A layout returned here would turn a loud failure into a silent skip.
   it("returns null when only one half of the split layout exists", () => {
     expect(resolvePreviewLayout(has(LIGHT_PREVIEW_FILE))).toBeNull()
     expect(resolvePreviewLayout(has(DARK_PREVIEW_FILE))).toBeNull()

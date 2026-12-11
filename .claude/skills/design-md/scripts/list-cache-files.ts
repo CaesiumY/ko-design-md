@@ -1,4 +1,4 @@
-// Board prep (#790): write the entry cache's file list, each file with its
+// Board prep: write the entry cache's file list, each file with its
 // size and SHA-256, to `{cache}/board-prep/inventory.json`. Run after the
 // docs-site crawl and the screen collection have both finished, so the list
 // covers both.

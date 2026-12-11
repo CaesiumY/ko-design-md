@@ -9,15 +9,14 @@ import type { Node } from "yaml"
 import type { FrontmatterEntryRow, FrontmatterKey } from "./frontmatter"
 import type { ServiceTokens } from "./content-types"
 
-// `frontmatter.test.ts` pins `readFrontmatter` on small documents. This file
-// asks whether it agrees, entry by entry, with the two readers it is meant to
-// replace — on the catalogue as it stands, which is the only input that can
-// show a disagreement nobody thought to write a fixture for:
+// `frontmatter.test.ts` pins `readFrontmatter` on small documents. This file checks,
+// entry by entry, that it agrees with two other readings of the catalogue as it
+// stands — the only input that can show a disagreement nobody wrote a fixture for:
 //
-// - the YAML reading the draft validator does today (`parseDocument`, one key
-//   converted at a time), for every top-level value;
-// - the committed token sidecars (`services/*.tokens.json`), which the
-//   line-based extractor wrote, for every token's name, value, note and group.
+// - a plain YAML reading (`parseDocument`, one key converted at a time), for every
+//   top-level value;
+// - the committed token sidecars (`services/*.tokens.json`), for every token's
+//   name, value, note and group.
 //
 // The sidecar is a filtered projection (non-colours, non-dimensions and
 // non-shadows are dropped — a spacing or radius alias among them; a colour
@@ -142,13 +141,12 @@ function siteReachable(): Set<string> {
 }
 
 describe("the frontmatter module's place", () => {
-  // The site reads frontmatter in the browser too, and `yaml` costs ~29KB
-  // gzip there (2026-10-03). The module runs at build time and in the tools;
-  // the site gets its results, never the parser.
+  // `yaml` stays out of the browser bundle (docs/adr/0011), so the module runs at
+  // build time and in the tools; the site gets its results, never the parser.
   //
   // "Site code" is what the site's entry points reach, not everything under
-  // `src/`: the CI-only checks that move onto this module (the date check,
-  // #588) live in `src/lib` too, and only `scripts/` imports them.
+  // `src/`: CI-only checks on this module (the date check) live in `src/lib`
+  // too, and only `scripts/` imports them.
   it("is not reached from the site's entry points", () => {
     const reached = [...siteReachable()].map((path) =>
       path.slice(ROOT.length).replace(/\\/g, "/")
@@ -188,7 +186,7 @@ describe("readFrontmatter on the catalogue", () => {
       const colors = sidecar(slug).colors
       for (const [token, row] of inOrder(colors, rows)) {
         // A reference row (`"{colors.x}"`) carries the key it names as `ref`
-        // and, as its value, whatever the token it names carries (#626). The
+        // and, as its value, whatever the token it names carries. The
         // pattern is written out rather than imported from the extractor, so a
         // misread there is not inherited here.
         const ref = collapsed(row)?.match(/^\{colors\.([^{}]+)\}$/)?.[1]

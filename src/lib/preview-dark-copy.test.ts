@@ -61,6 +61,7 @@ function mergedInput(light: string, dark: string): PreviewValidationInput {
     served: halves.served,
     variantAnchors: halves.variantAnchors,
     designMdRaw: DESIGN_MD,
+    standard: "warn",
   }
 }
 
@@ -1058,6 +1059,7 @@ describe("dark-sheet-copy — the split layout", () => {
       ],
       variantAnchors: [],
       designMdRaw: DESIGN_MD,
+      standard: "warn",
     }).issues.filter((i) => i.rule === RULE)
     expect(issues).toEqual([])
   })

@@ -11,6 +11,7 @@ import {
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
+import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
@@ -639,9 +640,14 @@ describe("/design-md machine gates", () => {
         // as they find every other one (#682) — see "names the thin-preview
         // item by the section the 9a3 report gives it".
         STAGED_THIN_RULE,
+        // The preview standard's findings are built in a module of their own
+        // and reach the report through the validator, so the pattern above
+        // sees none of them. Imported for the same reason as the two above.
+        ...STANDARD_RULES,
       ]),
     ]
     expect(ruleIds).toContain("unreadable-merged-preview")
+    expect(ruleIds).toContain("standard-zone-order")
     // A regex that silently matched nothing would make this test vacuous.
     expect(ruleIds.length).toBeGreaterThan(10)
 

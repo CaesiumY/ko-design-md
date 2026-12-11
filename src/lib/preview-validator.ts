@@ -2,6 +2,15 @@ import { brotliCompressSync, constants } from "node:zlib"
 import { fontSrcStack, readFrontmatter } from "./frontmatter"
 import { buildDoc } from "./site-frontmatter"
 import { bodyOf, isBlankText, walkHtml } from "./html-walk"
+import {
+  ATTRIBUTION_CLASS,
+  DISCLAIMER_CLASS,
+  IFRAME_JS_SRC,
+} from "./preview-marks"
+import {
+  FRAME_WRAPPER_CLASSES,
+  previewStandardProblems,
+} from "./preview-standard"
 import { hasAppliedReduceBlock, hasCssMotion } from "./reduced-motion-block"
 import {
   blankCssComments,
@@ -63,6 +72,12 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
+  // How the preview standard (ADR 0015) is held — see `checkStandard`. "block"
+  // for a preview that has moved to the standard, "warn" for one that has not
+  // yet. Required, so a caller cannot leave it out and switch the standard off
+  // without the compiler noticing; which of the two a slug gets is decided in
+  // one place, `standardSeverity` (`preview-standard-backlog.ts`).
+  standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10
@@ -89,7 +104,6 @@ export interface PreviewValidationResult {
   metrics: { light: CoverageMetric; dark: CoverageMetric }
 }
 
-const IFRAME_JS_SRC = "/preview/_runtime/iframe.js"
 const TOKENS_CSS_HREF = "/preview/_runtime/tokens.css"
 
 // 크기 게이트는 실제로 배포되는 형태(brotli)를 잰다. Vercel 이 프리뷰 HTML 을
@@ -182,8 +196,8 @@ const SWATCH_FILL_LIMIT = 24
 
 // The disclosure strip has to be static markup: _runtime/iframe.js returns early
 // when `window.parent === window`, so a standalone open, a screenshot, or a CC BY
-// redistributed copy would get nothing injected at runtime.
-const DISCLAIMER_CLASS = "catalog-disclaimer"
+// redistributed copy would get nothing injected at runtime. (`DISCLAIMER_CLASS`,
+// in preview-marks.ts.)
 // The class value is matched as a whole token, not with \b — a hyphen is a
 // non-word character, so \b would also match inside `page-catalog-disclaimer`.
 function classAttrPattern(cls: string): string {
@@ -264,6 +278,12 @@ const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 // identifier, which is failure (3) reappearing one level down. `<body>` is
 // excluded by name; a root wrapper would not be. If that convention ever
 // changes, this rule needs to exclude single-child chains from `<body>` too.
+//
+// The preview standard (ADR 0015) is that change, for the previews that follow
+// it: the frame puts the whole document in one page, each zone's cells in one
+// zone and one cell grid. Those three are excluded by class
+// (`FRAME_WRAPPER_CLASSES`), so the container a caption shares with an
+// identifier is the cell or the hero, never the page.
 const GOVERNMENT_IDENTIFIER_TEXT = [
   "공식 전자정부 누리집",
   "대한민국정부",
@@ -279,7 +299,7 @@ const DUMMY_CAPTION_CLASS = "catalog-dummy"
 // statement about who publishes KRDS — captioning it "표시 예시" would write a
 // falsehood. The marker says "this answers the question a caption answers, and
 // it answers it by being accurate rather than by disclaiming".
-const ATTRIBUTION_CLASS = "catalog-attribution"
+// (`ATTRIBUTION_CLASS`, in preview-marks.ts.)
 
 // Deliberately narrower than "any ©". A copyright line can be exactly right:
 // `bezier` credits `© Channel Corp.` beside Apache-2.0 and the upstream repo, and
@@ -602,6 +622,8 @@ interface GovNode {
   isAttribution: boolean
   /** Set after the walk: this element is a strict ancestor of a caption. */
   labelHost: boolean
+  /** One of the frame's wrappers, which every cell shares: never a host. */
+  isFrameWrapper: boolean
   /** Identifiers found in this element's own text, plus the seal class. */
   found: Array<string>
 }
@@ -641,6 +663,7 @@ function unlabelledGovernmentIdentifiers(
         isDummy: classes.includes(DUMMY_CAPTION_CLASS),
         isAttribution: classes.includes(ATTRIBUTION_CLASS),
         labelHost: false,
+        isFrameWrapper: classes.some((c) => FRAME_WRAPPER_CLASSES.includes(c)),
         found,
       }
     },
@@ -684,7 +707,7 @@ function unlabelledGovernmentIdentifiers(
   // nothing can be decided while an element is still closing.
   for (const caption of captions) {
     for (let n = caption.parent; n !== null; n = n.parent)
-      n.data.labelHost = true
+      n.data.labelHost = !n.data.isFrameWrapper
   }
 
   const out: Array<{ what: string; where: string }> = []
@@ -2567,6 +2590,81 @@ function checkFontSrcsLoaded(
   }
 }
 
+/**
+ * The selectors a sheet writes anywhere but as a rule's own selector, each
+ * once: the prelude of every `@scope` in the sheets (its root and its
+ * `to (…)` limit are selectors), and the selector of every rule nested in
+ * another rule's body, at any depth. `walkCssRules` hands a rule's body over
+ * unopened and keeps an at-rule's prelude apart from the rules under it, so a
+ * name written in either place reaches no reader of `selector`.
+ *
+ * The preludes are read off the sheets' text, comments out, and not off the
+ * rules: an `@scope` that holds declarations and no rule styles its root
+ * (`@scope (.a) { padding: 0 }`), and the walk makes no rule of it. An empty
+ * one is read the same and styles nothing; it has no reason to be there.
+ */
+function selectorsElsewhere(
+  css: string,
+  rules: ReadonlyArray<CssRule>
+): Array<string> {
+  const found = new Set<string>()
+  // A string is blanked so that a brace or a semicolon in one does not end
+  // the prelude, and the prelude is taken as written.
+  for (const m of withoutStrings(css).matchAll(/@scope\b[^{};]*/gi))
+    found.add(css.slice(m.index, m.index + m[0].length).trim())
+  const read = (rule: CssRule): void => {
+    if (!holdsNestedBlock(rule.declarations)) return
+    const nested: Array<CssRule> = []
+    walkCssRules(rule.declarations, false, { text: "", key: "" }, nested, [])
+    for (const inner of nested) {
+      found.add(inner.selector)
+      read(inner)
+    }
+  }
+  rules.forEach(read)
+  return [...found]
+}
+
+/**
+ * The preview standard (ADR 0015), held to what a browser downloads: the one
+ * served document, not the two halves dealt out of it. A split pair is two
+ * downloads, and a finding both of them carry is reported once.
+ *
+ * The rules themselves, and what they leave to the review rubric, are in
+ * `preview-standard.ts`. This only decides how much a finding weighs.
+ */
+function checkStandard(
+  input: PreviewValidationInput,
+  issues: Array<ValidationIssue>
+): void {
+  const seen = new Set<string>()
+  for (const doc of input.served ?? [
+    { name: "the light half", html: input.lightRaw },
+    { name: "the dark half", html: input.darkRaw },
+  ]) {
+    const { rules } = readSheets(doc.html)
+    const found = previewStandardProblems({
+      html: doc.html,
+      selectors: rules.map((rule) => rule.selector),
+      selectorsElsewhere: selectorsElsewhere(
+        stripCssComments(styleContent(doc.html)),
+        rules
+      ),
+    })
+    for (const problem of found) {
+      const key = `${problem.rule} ${problem.fix}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      issues.push({
+        severity: problem.advisory ? "warn" : input.standard,
+        rule: problem.rule,
+        section: doc.name,
+        fix: problem.fix,
+      })
+    }
+  }
+}
+
 export function validatePreviewPair(
   input: PreviewValidationInput
 ): PreviewValidationResult {
@@ -2636,6 +2734,7 @@ export function validatePreviewPair(
     checkStrayBraces(doc, issues)
   }
   checkVariantAnchors(input, issues)
+  checkStandard(input, issues)
 
   // CI bulk mode has no orchestrator-resolved logo paths; fall back to a soft
   // "renders any /logos/ image" check driven by the design.md frontmatter.

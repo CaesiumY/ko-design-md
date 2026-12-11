@@ -1,4 +1,4 @@
-// Board prep, screen collection (#790): open a brand's public pages at each
+// Board prep, screen collection: open a brand's public pages at each
 // width and count their computed colours, type, fonts, radii, shadows,
 // transitions and component styles into the entry cache.
 //

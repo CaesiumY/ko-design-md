@@ -36,11 +36,9 @@ describe("UseSkillHint", () => {
     expect(writeText).toHaveBeenCalledWith(SKILL_INSTALL_CMD)
   })
 
-  // This button is icon-only with a fixed aria-label, so nothing about the copy
-  // reaches a screen reader on its own — no visible text swaps and the name
-  // never changes. It needs the same live region the other three copy
-  // affordances carry, sitting outside the button so it is not made
-  // presentational.
+  // The button is icon-only with a fixed aria-label, so nothing about the copy
+  // reaches a screen reader on its own. The live region sits outside the button
+  // so it is not made presentational.
   it("announces the copy through a live region outside the button", async () => {
     stubClipboard(vi.fn().mockResolvedValue(undefined))
 
@@ -53,8 +51,8 @@ describe("UseSkillHint", () => {
     expect(screen.getByRole("status").textContent).toContain("복사됨")
   })
 
-  // Was missing here: this component never cancelled its pending revert, so a
-  // second click inside the window inherited the first one's deadline.
+  // A second click must cancel the pending revert, or it inherits the first
+  // one's deadline.
   it("gives a second click a full confirmation window", async () => {
     stubClipboard(vi.fn().mockResolvedValue(undefined))
 

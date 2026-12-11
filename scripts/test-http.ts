@@ -2,6 +2,8 @@ import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
 import { fileURLToPath } from "node:url"
+import { assertDetailPagesMatchSource } from "./check-detail-pages"
+import { assertPageCode } from "./check-page-code"
 import type { ChildProcess } from "node:child_process"
 
 const HOST = "127.0.0.1"
@@ -283,7 +285,7 @@ async function runChecks(): Promise<void> {
     )
   }
 
-  // One document under two names (#421). The entry file is itself a DESIGN.md
+  // One document under two names. The entry file is itself a DESIGN.md
   // spec document, so the standard-filename route serves it verbatim; a
   // transform reappearing between the two would show up here first.
   const serviceDesignMd = await request(
@@ -329,6 +331,22 @@ async function runChecks(): Promise<void> {
     )
   }
 
+  // Static public/ files carry the production cache rules from nitro
+  // routeRules (src/lib/cache-headers.ts); a dropped rule would pass every
+  // other check here.
+  const staticCache = [
+    ["/logos/toss.png", "max-age=604800", "image/png"],
+    ["/logos/w72/toss.webp", "max-age=604800", "image/webp"],
+    ["/preview/_runtime/iframe.js", "max-age=3600", "javascript"],
+  ] as const
+  for (const [path, maxAge, type] of staticCache) {
+    const result = await request(path, "*/*")
+    expectStatus(result, 200)
+    expectContentType(result, type === "javascript" ? "text/javascript" : type)
+    expectCache(result, maxAge)
+    expectCache(result, "stale-while-revalidate=", "no-cache")
+  }
+
   const wildcardService = await request("/services/toss", "text/html;q=0, */*")
   expectStatus(wildcardService, 200)
   expectContentType(wildcardService, "text/markdown")
@@ -366,6 +384,9 @@ async function runChecks(): Promise<void> {
     if (headResult.body !== "")
       fail(headResult, "HEAD returned a response body")
   }
+
+  await assertPageCode(BASE_URL)
+  await assertDetailPagesMatchSource(BASE_URL)
 }
 
 async function stopServer(child: ChildProcess): Promise<void> {

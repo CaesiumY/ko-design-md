@@ -18,10 +18,8 @@ export function SiteFooter() {
       style={{ borderColor: "var(--rule-strong)" }}
     >
       <div className="mx-auto max-w-[1400px] px-8 text-center">
-        {/* The standing pages were once reachable only through sitemap.xml,
-            llms.txt and a typed URL - /privacy had no inbound link at all. A
-            crawler that follows HTML links, and every visitor, needs an entry
-            point on each page, and the footer is the one every page renders. */}
+        {/* A crawler that follows HTML links, and every visitor, needs a way
+            to the standing pages, and the footer is on every page. */}
         <nav
           aria-label="사이트 정보"
           className="mb-4 flex flex-wrap justify-center gap-x-5 gap-y-1"

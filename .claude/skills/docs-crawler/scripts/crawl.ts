@@ -9,12 +9,9 @@
 // writes a Markdown corpus. Static pages are fetched directly; JS-rendered
 // pages fall back to a headless browser.
 //
-// Images are localized by default: every external image and inline base64
-// `data:` image is saved into `{outDir}/crawl/images/` and Markdown references
-// are rewritten to relative paths, so the corpus is self-contained for
-// renderers that can't fetch external URLs (Claude Design, offline previews,
-// packaged corpora). Pass `--external-images` to keep external URLs as-is and
-// drop inline data images to a placeholder instead.
+// Images are localized into `{outDir}/crawl/images/` by default (why: the
+// skill's `SKILL.md`). `--external-images` keeps external URLs as-is and drops
+// inline data images to a placeholder instead.
 //
 // `--seeds` lets the caller supply explicit starting URLs for BFS. Use it for
 // SPA/SSG sites whose sidebar nav is client-rendered and so the default
@@ -213,8 +210,7 @@ async function main(): Promise<void> {
     if (downloadImages) {
       const imagesDir = join(outDir, "crawl", "images")
       // Always wipe first so a re-run never leaves stale images from a prior
-      // crawl (e.g. an image that disappeared when the page set changed);
-      // recreate the directory only when there is something to save.
+      // crawl; recreate the directory only when there is something to save.
       rmSync(imagesDir, { recursive: true, force: true })
       if (httpUrls.length > 0 || dataUris.length > 0) {
         mkdirSync(imagesDir, { recursive: true })

@@ -1,4 +1,3 @@
-// e2e/helpers/FrameHelper.ts
 // Not one of the e2e-flow skill's nine templates — added for this repo. Maps to
 // an embedded document (the detail page's preview iframe), located by its
 // title like any other titled element.

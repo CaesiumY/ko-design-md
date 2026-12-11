@@ -19,7 +19,7 @@ function md(...lines: Array<string>): string {
 
 /** A document whose frontmatter is `lines`, written as-is — token rows carry
  *  their own two-space indent. The body is prose only: frontmatter is the one
- *  place the extractor reads (#429). */
+ *  place the extractor reads. */
 function fm(...lines: Array<string>): string {
   return md("---", "name: 데모", ...lines, "---", "", "## Colors", "", "산문.")
 }
@@ -35,10 +35,8 @@ describe("extractTokensFromMarkdown — structure", () => {
   })
 
   it("reads nothing from the body — a yaml fence or a type table yields no token", () => {
-    // The body used to be a fallback input whenever frontmatter held no token
-    // map. Both shapes it read are blocked upstream now (`token-fence`, and
-    // `spec-no-typography` for a table-only scale), so the extractor has one
-    // input, and a body-only document is simply empty.
+    // Both body shapes are blocked upstream (`token-fence`, and `spec-no-typography` for a
+    // table-only scale), so a body-only document is simply empty.
     const body = md(
       "---",
       "name: 데모",
@@ -96,12 +94,8 @@ describe("colors", () => {
       value: "oklch(0.5 0.1 30)",
       note: "핵심 CTA",
     })
-    // A bare token name or a number stays in the md only — shapes the draft
-    // validator blocks in `colors:` (#597), kept here to pin what the extractor
-    // itself drops. A quoted reference row is read; see the next block.
-    // dark-* tokens ARE extracted, though — the sidecar carries the full
-    // palette so a token copy can reproduce dark mode; the card VIEW filters them
-    // to light at render time (see token-curation.lightTokensOnly), not here.
+    // The draft validator blocks a bare name or a number in `colors:`; this pins what the
+    // extractor itself drops. dark-* tokens are extracted (the card view filters them).
     expect(colors.map((c) => c.name)).toEqual(["primary", "dark-bg"])
   })
 
@@ -345,10 +339,6 @@ describe("spacing & radius", () => {
   })
 })
 
-// Real entries, read through their frontmatter `typography:` maps. The names
-// below once each needed their own body parser (toss inline objects, socar and
-// baemin slash ramps); they are nested frontmatter styles now, and these pin
-// that the values survived the move.
 describe("typography — real entries", () => {
   it("reads toss display-1", () => {
     const { typography } = extractTokensFromMarkdown(loadRaw("toss"))
@@ -382,8 +372,6 @@ describe("typography — real entries", () => {
   })
 
   it("reads a full scale from krds, bezier, and 11st", () => {
-    // Each of these once reached the sidecar only through a body-only parser
-    // (a markdown table, a `font-size-*` family, a platform object).
     for (const slug of ["krds", "bezier", "11st"]) {
       expect(
         extractTokensFromMarkdown(loadRaw(slug)).typography.length,
@@ -401,10 +389,8 @@ describe("spacing — scale shapes", () => {
     expect(pxs).toEqual(expect.arrayContaining([2, 4, 8, 16]))
   })
 
-  // A scale value can be inferred rather than published (yeogi derives its
-  // spacing px from the `*-radius-NN` naming convention). The caveat rides in
-  // the inline comment, so the card must receive it — otherwise a guess renders
-  // as an authoritative measurement.
+  // A scale value can be inferred rather than published (yeogi derives its spacing px from the
+  // `*-radius-NN` naming convention); without the note a guess renders as a measurement.
   it("propagates the inline comment as a note on keyed spacing/radius rows", () => {
     const body = fm(
       "spacing:",
@@ -435,7 +421,7 @@ describe("spacing — scale shapes", () => {
 })
 
 /** A frontmatter-shaped entry whose `elevation:` map holds `rows`, written
- *  without their two-space indent. Shadows live only there (#421). */
+ *  without their two-space indent. Shadows live only there. */
 function withElevation(...rows: Array<string>): string {
   return md(
     "---",
@@ -482,9 +468,8 @@ describe("elevation", () => {
   })
 
   it("keeps motion out even where it shares the section (11st, greeting)", () => {
-    // These two keep easing/duration under `## Elevation & Depth` with no ###
-    // heading. Only the frontmatter map is read, so the body motion fence —
-    // a `text` fence now — cannot reach the sidecar.
+    // These two keep easing/duration in a body fence under `## Elevation & Depth`; only the
+    // frontmatter map is read.
     for (const slug of ["11st", "greeting"]) {
       const elevation = extractTokensFromMarkdown(loadRaw(slug)).elevation ?? []
       expect(elevation.length).toBeGreaterThan(0)
@@ -505,15 +490,13 @@ describe("elevation", () => {
   })
 
   it("strips YAML quotes an author wraps a value in", () => {
-    // Quoting a token value is allowed (#589); the sidecar carries the value
-    // YAML reads, never the quotes.
     const t = extractTokensFromMarkdown(
       withElevation('shadow-toast: "0 4px 16px oklch(0 0 0 / 0.16)"')
     ).elevation
     expect(t?.[0].value).toBe("0 4px 16px oklch(0 0 0 / 0.16)")
   })
 
-  it("ignores a legacy body fence — frontmatter is the only source", () => {
+  it("ignores a body fence — frontmatter is the only source", () => {
     const body = md(
       "## Elevation & Depth",
       "",
@@ -584,11 +567,9 @@ describe("elevation — frontmatter `elevation:` map", () => {
 })
 
 describe("elevation — shadow-vs-color discrimination", () => {
-  // The offsets must be counted OUTSIDE the color function. A bare color has
-  // digits inside `oklch(...)`/`rgba(...)` that otherwise read as offsets, and
-  // the result would be an offset-less `box-shadow` the browser silently drops
-  // — the same silent-failure mode this category exists to avoid. `scrim` and
-  // `press-overlay` are real catalog token names, so this is not hypothetical.
+  // The offsets must be counted OUTSIDE the color function: digits inside `oklch(...)` would
+  // otherwise read as offsets, giving an offset-less `box-shadow` the browser silently drops.
+  // `scrim` and `press-overlay` are real catalog token names.
   const notShadows = [
     "scrim: oklch(0 0 0 / .32)",
     "press-overlay: oklch(0 0 0 / 0.26)",
@@ -615,10 +596,8 @@ describe("elevation — shadow-vs-color discrimination", () => {
     expect(extractTokensFromMarkdown(section(line)).elevation).toHaveLength(1)
   })
 
-  // Colors are authored as OKLCH with the source hex in a trailing comment
-  // (seed-design does exactly this), so a bare hex AS the shadow colour is not
-  // a supported form — `splitInlineComment` would read ` #0000001a` as a note.
-  // Pinned so the constraint is visible rather than discovered.
+  // Colors are authored as OKLCH with the source hex in a trailing comment, so a bare hex AS the
+  // shadow colour is not a supported form — YAML reads ` #0000001a` as a comment.
   it("treats a space-prefixed bare hex as a comment, not a shadow colour", () => {
     const t = extractTokensFromMarkdown(section("hex: 0 2px 4px #0000001a"))
     expect(t.elevation).toBeUndefined()
@@ -636,12 +615,8 @@ describe("elevation — shadow-vs-color discrimination", () => {
 })
 
 describe("quoted token values", () => {
-  // A greedy `^"(.*)"$` once stripped the OUTER pair of a two-item quoted
-  // value and left the inner quotes stranded (`"Foo", "Bar"` → `Foo", "Bar`).
-  // The value is YAML's now, so quoting is undone exactly as YAML undoes it.
+  // The value is YAML's, so quoting is undone exactly as YAML undoes it.
   it("unwraps a value that is a single quoted string", () => {
-    // Quoting a token value is allowed (#589); the sidecar carries the value
-    // YAML reads, never the quotes.
     const body = fm("colors:", '  brand: "oklch(0.62 0.19 258)"')
     expect(extractTokensFromMarkdown(body).colors[0]?.value).toBe(
       "oklch(0.62 0.19 258)"
@@ -649,8 +624,7 @@ describe("quoted token values", () => {
   })
 
   it("removes one pair only — a doubly quoted value keeps its inner pair", () => {
-    // Pinned so the limit is visible: YAML undoes one layer of quoting, and
-    // the inner pair is part of the value.
+    // YAML undoes one layer of quoting; the inner pair is part of the value.
     const t = extractTokensFromMarkdown(
       fm("elevation:", `  e1: "'0 1px 2px oklch(0 0 0 / 0.1)'"`)
     ).elevation
@@ -658,8 +632,8 @@ describe("quoted token values", () => {
   })
 
   it("refuses a value carrying more than one quoted item", () => {
-    // `"Foo", "Bar"` is not one YAML scalar but invalid YAML, so no row reaches
-    // `unquote` — the read fails, naming the row's file line (1 is `---`).
+    // `"Foo", "Bar"` is not one YAML scalar but invalid YAML, so the read fails, naming the
+    // row's file line (1 is `---`).
     const body = fm("colors:", '  stack: "Foo", "Bar"')
     expect(() => extractTokensFromMarkdown(body)).toThrow(/\(line 4\)/)
   })
@@ -679,11 +653,9 @@ describe("frontmatter shapes the docs prescribe", () => {
       "산문.",
     ].join("\n")
 
-  it("reads the nested shape, and only that shape", () => {
-    // The inline flow form yields NOTHING, which is why the skill docs must not
-    // show it: the head-line regex wants an empty value, so `{ size: … }` never
-    // matches and the entry ships with an empty typography sidecar that
-    // `tokens:check` then happily confirms.
+  it("reads the nested shape but not a `{ size, weight }` style", () => {
+    // `size`/`weight` are not type properties, so that form yields NOTHING and the skill docs
+    // must not show it: the entry would ship an empty typography sidecar `tokens:check` confirms.
     const nested = doc("  display-1:\n    fontSize: 56px\n    fontWeight: 700")
     const inline = doc("  display-1: { size: 56px, weight: 700 }")
     expect(extractTokensFromMarkdown(nested).typography).toHaveLength(1)
@@ -691,9 +663,8 @@ describe("frontmatter shapes the docs prescribe", () => {
   })
 
   it("keeps reading type tokens past a flush-left comment", () => {
-    // YAML keeps the mapping open across a comment at any indentation. Stopping
-    // there dropped every later style in silence — and unlike a zero count, a
-    // truncated scale looks healthy.
+    // YAML keeps the mapping open across a comment at any indentation. Unlike a zero count, a
+    // truncated scale would look healthy.
     const truncated = doc(
       "  a:\n    fontSize: 16px\n# a comment written flush left\n  b:\n    fontSize: 20px"
     )
@@ -714,15 +685,10 @@ describe("frontmatter shapes the docs prescribe", () => {
 
 describe("the skill template prescribes a shape the extractor reads", () => {
   it("round-trips the template's own typography example", () => {
-    // A doc-contract test rather than a text match: the template's example is
-    // de-placeholdered and fed through the real extractor VERBATIM — comments
-    // included. An earlier version of this test stripped them first, which hid
-    // the fact that the extractor was folding a property's trailing comment into
-    // its value; the skeleton annotates those very lines, so the test has to
-    // exercise what an author would actually copy. If someone edits the
-    // skeleton into a shape the extractor cannot read — which is exactly what
-    // happened with the inline `{ size: … }` form — this fails instead of every
-    // future entry silently shipping an empty type scale.
+    // A doc-contract test rather than a text match: the template's example is de-placeholdered
+    // and fed through the real extractor VERBATIM, comments included, because the skeleton
+    // annotates those very lines. A skeleton edited into a shape the extractor cannot read fails
+    // here instead of every future entry silently shipping an empty type scale.
     const template = readRepoFile(DESIGN_MD_TEMPLATE)
     const block = template.match(/^typography:\n(?:[ ]{2,}.*\n)+/m)
     expect(block, "template has no typography example").not.toBeNull()
@@ -746,9 +712,8 @@ describe("the skill template prescribes a shape the extractor reads", () => {
 
 describe("the skill template prescribes an elevation shape the extractor reads", () => {
   it("round-trips the template's own shadow example", () => {
-    // Same contract as the typography round-trip above: shadows moved into
-    // frontmatter in #421, and an example the extractor cannot read would ship
-    // every future entry with an empty Shadows card.
+    // Same contract as the typography round-trip above: an example the extractor cannot read
+    // would ship every future entry with an empty Shadows card.
     const template = readRepoFile(DESIGN_MD_TEMPLATE)
     const block = template.match(/^elevation:\n(?:[ ]{2,}.*\n)+/m)
     expect(block, "template has no elevation example").not.toBeNull()
@@ -768,12 +733,8 @@ describe("the skill template prescribes an elevation shape the extractor reads",
 
 describe("empty typography property rows", () => {
   it("produces no token at all rather than a zero weight", () => {
-    // Two guards meet here. The empty-value guard stops `Number("")` becoming
-    // `weight: 0` — a value the sidecar would carry to the Tokens tab while the
-    // spec linter rejects the document it came from. And because no recognized
-    // property is ever parsed, the style never becomes a token at all: a head
-    // row alone used to count toward the skill's zero-count check while
-    // `emitTypography` filtered it straight back out.
+    // The empty-value guard stops `Number("")` becoming `weight: 0`, a value the spec linter
+    // rejects; with no property read, the style is not a token, so the zero-count check sees it.
     const doc = [
       "---",
       "typography:",
@@ -791,10 +752,8 @@ describe("empty typography property rows", () => {
 
 describe("a webfont source written inside typography:", () => {
   it("yields no type token, at either indent", () => {
-    // The old body parser filtered `*-src` keys and URL values so a `/400/`
-    // path segment could not pass as a size. The frontmatter reader needs no
-    // such filter: a two-space `font-display-src:` row is not a style head,
-    // and a four-space one is not one of the four type properties.
+    // A `/400/` path segment must not pass as a size: a two-space `font-display-src:` row is not
+    // a style head, and a four-space one is not one of the four type properties.
     const doc = fm(
       "typography:",
       "  font-display-src: https://fonts.example.com/v2/400/Display.css",
@@ -820,10 +779,8 @@ describe("typography shapes that look healthy but are not", () => {
     ].join("\n")
 
   it("does not count a style whose properties are all unrecognized", () => {
-    // A misspelt property, a style carrying only `fontFamily`, a nested group —
-    // each used to append a bare `{name}` token. The count then looked healthy
-    // while `emitTypography` dropped every one, so DESIGN.md published no
-    // typography and the skill's zero-count guard never fired.
+    // A misspelt property or a nested group counted as a bare `{name}` token would keep the
+    // skill's zero-count guard quiet while DESIGN.md published no typography.
     expect(
       extractTokensFromMarkdown(doc("  a:\n    fontSizee: 16px")).typography
     ).toEqual([])
@@ -847,8 +804,6 @@ describe("typography shapes that look healthy but are not", () => {
 })
 
 describe("reads the token maps as YAML reads them (ADR 0011)", () => {
-  // The extractor reads the frontmatter through the one shared reader, so a
-  // row YAML reads is a row the sidecar gets, whatever its spelling.
   it("reads token rows indented by four spaces", () => {
     const body = fm("colors:", "    brand: oklch(0.62 0.19 258) # #3182F6")
     expect(extractTokensFromMarkdown(body).colors).toEqual([
@@ -904,8 +859,7 @@ describe("reads the token maps as YAML reads them (ADR 0011)", () => {
   })
 
   it("reads a style written as an inline map", () => {
-    // YAML reads `{ fontSize: … }` as the same style the nested block is, so
-    // the sidecar gets it too (#589 retired the rule that asked for a block).
+    // YAML reads `{ fontSize: … }` as the same style the nested block is.
     const body = fm(
       "typography:",
       "  body: { fontSize: 16px, fontWeight: 400 }"
@@ -916,8 +870,7 @@ describe("reads the token maps as YAML reads them (ADR 0011)", () => {
   })
 
   it("reads a value written as a block scalar, as YAML reads it", () => {
-    // The scalar's text starts with `>`; YAML's value is the colour. Reading
-    // the text dropped the token from the sidecar without a word.
+    // The scalar's text starts with `>`; YAML's value is the colour.
     const body = fm("colors:", "  brand: >", "    oklch(0.62 0.19 258)")
     expect(extractTokensFromMarkdown(body).colors).toEqual([
       { name: "brand", value: "oklch(0.62 0.19 258)" },
@@ -933,7 +886,7 @@ describe("reads the token maps as YAML reads them (ADR 0011)", () => {
 
   it("reads no tokens from a block that never closes", () => {
     // No block is not a broken block: the validator reports the missing fence
-    // as `frontmatter-parse`, and the extractor has no maps to read.
+    // as `frontmatter-yaml-invalid`, and the extractor has no maps to read.
     const unclosed = md("---", "name: 데모", "colors:", "  a: oklch(0.5 0 0)")
     expect(extractTokensFromMarkdown(unclosed).colors).toEqual([])
   })

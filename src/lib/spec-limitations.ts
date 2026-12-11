@@ -1,8 +1,8 @@
 /**
  * Errors the official DESIGN.md linter raises that are NOT catalog defects —
  * the catalog expresses something the `alpha` schema has no slot for.
- * Conforming would mean deleting real published values, so these are recorded
- * rather than fixed (ADR 0003).
+ * Conforming would delete real published values, so these are recorded, not
+ * fixed (ADR 0003).
  *
  * Keep this map exact. `google-designmd-corpus.test.ts` holds it as a ratchet:
  * a slug whose count moves in either direction fails, so neither a new error
@@ -20,7 +20,6 @@ export const KNOWN_SPEC_LIMITATIONS: Readonly<Record<string, number>> = {
   "line-design-system": 1,
   remember: 1,
   yeogi: 1,
-  // Multi-stop gradients are no longer here: they live in the catalog-only
-  // `gradients:` map, which the linter does not read as colours. seed-design
-  // held twelve in `colors:` until #421.
+  // Multi-stop gradients belong in the catalog-only `gradients:` map, which the
+  // linter does not read as colours, not here.
 }

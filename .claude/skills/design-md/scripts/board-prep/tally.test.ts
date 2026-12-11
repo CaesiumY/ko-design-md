@@ -19,7 +19,7 @@ import type { ComponentSample, ElementSample, RawPage } from "./tally"
 
 // The collector's pure half: computed-style samples in, counted lines out.
 // The expected lines are the reference inputs' own (real onboardings'
-// collections, #785), not values recomputed here. Each file is turned back into
+// collections), not values recomputed here. Each file is turned back into
 // the raw samples a browser would have handed over, one value at a time in
 // turn rather than grouped, and the tally has to give the file's lines back.
 

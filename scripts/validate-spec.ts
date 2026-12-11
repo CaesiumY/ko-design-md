@@ -8,18 +8,16 @@ import type { EntryReport } from "./spec-report"
 
 // Conformance gate against the PUBLISHED Google DESIGN.md spec, using the
 // official linter (`@google/design.md`, pinned) rather than a re-implementation
-// of its rules — restating one spec in several places has already cost the
-// catalog (the 10-section list was once copied into four), and this avoids
-// adding another.
+// of its rules, so the spec is not restated in yet another place.
 //
 // Each entry is linted exactly as committed — the file IS what
-// `/services/{slug}/DESIGN.md` serves (#421). services/*.md is never touched.
+// `/services/{slug}/DESIGN.md` serves. services/*.md is never touched.
 //
 //   pnpm validate:spec                 # every entry
 //   pnpm validate:spec toss wanted     # named entries
 //   pnpm validate:spec --json-out r.json
 //   pnpm validate:spec --verbose       # also list info-level findings and the
-//                                      # warnings printed only as a count (#388)
+//                                      # warnings printed only as a count
 //
 // Exit code follows the official CLI: non-zero only when the spec reports an
 // ERROR. Warnings and infos are reported but do not fail — the spec is at

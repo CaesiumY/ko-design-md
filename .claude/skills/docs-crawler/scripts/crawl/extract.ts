@@ -34,12 +34,10 @@ const CHROME_SELECTORS = [
  *
  *  1. Remove residual doc-site chrome elements.
  *  2. Rebuild code-block line breaks. Syntax highlighters (Prism / Docusaurus
- *     `.token-line`, Shiki `.line`) render each code line as its own span. A
- *     naive `textContent` read collapses the block onto one line (e.g.
- *     `npm installnpm...`); and where the spans carry their own trailing
- *     newline, joining naively doubles every break into a blank line. We
- *     strip each line's trailing newline and re-join on exactly one, keeping
- *     a `<pre><code>` wrapper so Turndown still emits a fenced code block.
+ *     `.token-line`, Shiki `.line`) render each code line as its own span, so
+ *     `textContent` collapses the block onto one line, or doubles every break
+ *     where the spans carry their own newline. The `<pre><code>` wrapper stays
+ *     so Turndown still emits a fenced code block.
  *
  * This must run before Readability, which strips class attributes — the
  * `.token-line` / `.line` signal only exists on the raw DOM.
@@ -72,15 +70,9 @@ function createTurndown(): TurndownService {
 }
 
 /**
- * Extract the main content of an HTML page as Markdown.
- *
- * `preprocessDom` runs first to drop doc-site chrome and repair code blocks.
- * Readability then strips nav/sidebar/footer chrome and, because the JSDOM is
- * constructed with the real page URL, rewrites relative `href`/`src` to
- * absolute URLs — so external images end up as their original links. Base64
- * `data:` images are preserved inline (the crawler localizes them later);
- * non-base64 data URIs are dropped to a placeholder because their payloads can
- * contain characters that break markdown link syntax.
+ * Extract the main content of an HTML page as Markdown. The JSDOM is built with
+ * the real page URL so Readability rewrites relative `href`/`src` to absolute
+ * URLs, and external images keep their original links.
  */
 export function htmlToMarkdown(html: string, pageUrl: string): ExtractResult {
   const dom = new JSDOM(html, { url: pageUrl })
@@ -90,14 +82,11 @@ export function htmlToMarkdown(html: string, pageUrl: string): ExtractResult {
     const fallbackTitle = doc.title.trim() || pageUrl
 
     const article = new Readability(doc).parse()
-    // Keep base64 `data:` image sources (the crawler decodes them into local
-    // files), but replace non-base64 data URIs with a placeholder so their raw,
-    // possibly syntax-breaking payloads never reach the corpus. The `(?<![\w-])`
-    // lookbehind scopes the match to a standalone `src` attribute so we never
-    // clobber `data-src` and similar lazy-load attributes (a `\b` would not —
-    // there is a word boundary between the `-` and `src`). Rewriting
-    // Readability's output (not the input DOM) keeps it ahead of Turndown so the
-    // built-in image rule still renders alt/title.
+    // Base64 `data:` images stay (the crawler decodes them into files); other
+    // data URIs become a placeholder, as their payloads can break Markdown link
+    // syntax. The `(?<![\w-])` lookbehind leaves `data-src` alone, which `\b`
+    // would not. Rewriting Readability's output, ahead of Turndown, keeps the
+    // built-in image rule rendering alt/title.
     const contentHtml = (article?.content ?? "").replace(
       /(?<![\w-])src="(data:[^"]*)"/gi,
       (whole, uri: string) =>
