@@ -1,23 +1,32 @@
 import { describe, expect, it } from "vitest"
-import { DESIGN_MD_STITCH_FORMAT, readRepoFile } from "./skill-asset-paths"
+import {
+  DESIGN_MD_STITCH_FORMAT,
+  USE_DESIGN_MD_APPLY_GUIDE,
+  readRepoFile,
+} from "./skill-asset-paths"
 
-// Wiring between the webfont address rule and the preview runtime (#883).
+// Wiring between the webfont address rule and the preview runtime.
 // stitch-format.md 「Webfont source URLs」 names the two Pretendard builds an
 // entry records. The Variable build's address must be the one the shared
 // tokens.css imports, so an entry's address and the preview's load are the
-// same file; the static build must sit on the same pinned release.
+// same file; the static build must sit on the same pinned release. The consumer
+// skill's apply guide loads Pretendard for a stack that names it without an
+// address, so it pairs the same two family names with the same two addresses.
 
 const TOKENS_CSS = "public/preview/_runtime/tokens.css"
 
+// The text under `heading` up to the next heading of the same or a higher level.
+function section(path: string, heading: string): string {
+  const text = readRepoFile(path)
+  const start = text.indexOf(heading)
+  expect(start, `「${heading}」 not found in ${path}`).toBeGreaterThanOrEqual(0)
+  const level = heading.indexOf(" ")
+  const next = new RegExp(`\\n#{1,${level}} `).exec(text.slice(start + 1))
+  return text.slice(start, next ? start + 1 + next.index : undefined)
+}
+
 function webfontSection(): string {
-  const text = readRepoFile(DESIGN_MD_STITCH_FORMAT)
-  const start = text.indexOf("### Webfont source URLs")
-  expect(
-    start,
-    "「Webfont source URLs」 heading not found"
-  ).toBeGreaterThanOrEqual(0)
-  const end = text.indexOf("\n## ", start)
-  return text.slice(start, end === -1 ? undefined : end)
+  return section(DESIGN_MD_STITCH_FORMAT, "### Webfont source URLs")
 }
 
 function runtimePretendardImport(): string {
@@ -52,5 +61,29 @@ describe("stitch-format Pretendard addresses", () => {
     expect(others).toEqual([
       `${release}/dist/web/static/pretendard-dynamic-subset.min.css`,
     ])
+  })
+})
+
+// Each Pretendard family name with the address written after its arrow, as
+// both documents write it: `Pretendard Variable` → <address>.
+const pretendardBuilds = (text: string) =>
+  Object.fromEntries(
+    [
+      ...text.matchAll(
+        /`(Pretendard(?: Variable)?)` →\s*`?(https:\/\/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard@[^\s`)]+)/g
+      ),
+    ].map((m) => [m[1], m[2]])
+  )
+
+describe("use-design-md apply guide Pretendard addresses", () => {
+  it("pairs each Pretendard name with the address stitch-format gives it", () => {
+    const rule = pretendardBuilds(webfontSection())
+    expect(Object.keys(rule).sort()).toEqual([
+      "Pretendard",
+      "Pretendard Variable",
+    ])
+    expect(
+      pretendardBuilds(section(USE_DESIGN_MD_APPLY_GUIDE, "### Fonts"))
+    ).toEqual(rule)
   })
 })
