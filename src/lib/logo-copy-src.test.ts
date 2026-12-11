@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest"
-import { logoCopyPath, pickLogoSrc } from "./logo-copy-src"
+import {
+  LOGO_COPY_WIDTHS,
+  emptyLogoCopies,
+  logoCopyPath,
+  pickLogoSrc,
+} from "./logo-copy-src"
 
 const COPIES = { 72: ["a.png"], 240: ["a.png"] } as const
+
+describe("emptyLogoCopies", () => {
+  it("has an empty list for every copy width, and fresh lists each call", () => {
+    const a = emptyLogoCopies()
+    expect(Object.keys(a).map(Number)).toEqual([...LOGO_COPY_WIDTHS])
+    expect(Object.values(a)).toEqual(LOGO_COPY_WIDTHS.map(() => []))
+    a[LOGO_COPY_WIDTHS[0]].push("x.png")
+    expect(emptyLogoCopies()[LOGO_COPY_WIDTHS[0]]).toEqual([])
+  })
+})
 
 describe("logoCopyPath", () => {
   it("puts a PNG's copy under a width folder, as WebP, beside nothing else", () => {

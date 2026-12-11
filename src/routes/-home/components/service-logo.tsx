@@ -51,6 +51,9 @@ export function ServiceLogo({
   eager = false,
 }: Props) {
   const [failed, setFailed] = useState(false)
+  // The small copy is a derived file; if it fails, the original gets one try
+  // before the badge shows.
+  const [copyFailed, setCopyFailed] = useState(false)
 
   // A new logo address (HMR, navigation to another service) clears a stale
   // failure during render, so the first commit already tries the new image —
@@ -61,10 +64,13 @@ export function ServiceLogo({
   if (logo !== seenLogo) {
     setSeenLogo(logo)
     setFailed(false)
+    setCopyFailed(false)
   }
 
   if (logo && !failed) {
-    const src = pickLogoSrc(localLogoPath(logo), size)
+    const original = localLogoPath(logo)
+    const picked = pickLogoSrc(original, size)
+    const src = copyFailed ? original : picked
     return (
       <img
         src={src}
@@ -75,6 +81,10 @@ export function ServiceLogo({
         width={size}
         height={size}
         onError={() => {
+          if (!copyFailed && picked !== original) {
+            setCopyFailed(true)
+            return
+          }
           if (typeof console !== "undefined") {
             console.warn(`[ServiceLogo] failed to load "${logo}", falling back`)
           }

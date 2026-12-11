@@ -8,7 +8,7 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
-import { LOGO_COPY_WIDTHS } from "./logo-copy-src"
+import { LOGO_COPY_WIDTHS, emptyLogoCopies } from "./logo-copy-src"
 import type { LogoCopies, LogoCopyWidth } from "./logo-copy-src"
 
 // Node-only: makes and checks the WebP copies of the PNG logos. The browser
@@ -40,7 +40,7 @@ async function pixels(buf: Buffer) {
 
 /** Rewrites every copy under `dir/w{width}/` and returns what exists. */
 export async function buildLogoCopies(dir: string): Promise<LogoCopies> {
-  const out: Record<LogoCopyWidth, Array<string>> = { 72: [], 240: [] }
+  const out = emptyLogoCopies()
   for (const width of LOGO_COPY_WIDTHS) {
     const sub = join(dir, `w${width}`)
     rmSync(sub, { recursive: true, force: true })
