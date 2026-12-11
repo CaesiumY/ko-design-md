@@ -1,38 +1,77 @@
-// What a page's browser code pulls in before it runs, read from the built
-// client chunks. `pnpm test:http` uses it to keep code the home page does not
-// need (shiki, #901) out of what the home page loads up front.
+// What a built page's browser code pulls in, read from the chunks the site
+// serves. `pnpm test:http` walks it once and runs every check on the result:
+// no entry content up front (#900, docs/adr/0018), no shiki up front (#901).
 //
-// A static import (`import{x}from"./a.js"`, `import"./a.js"`) loads with the
-// importing chunk; a dynamic one (`import(\`./a.js\`)`) waits until called, so
-// it is not followed. The patterns read rolldown's minified output, which
-// writes static specifiers in double quotes and dynamic ones in backticks;
-// optional whitespace keeps an unminified build readable too.
+// "Up front" is what a page's HTML names as a module script or a
+// modulepreload, and everything those import statically. A static import
+// (`import{x}from"./a.js"`, `import"./a.js"`, `import*as n from"./a.js"`,
+// `export{x}from"./a.js"`, `export*from"./a.js"`) loads with the importing
+// chunk. A dynamic one (`import(\`./a.js\`)`) waits until called: an entry's
+// own file and the highlighter load that way, so it is followed only when
+// asked. The patterns read rolldown's minified output, which writes static
+// specifiers in double quotes and dynamic ones in backticks; optional
+// whitespace and either quote keep an unminified build readable too.
 
-const STATIC_IMPORT = /\b(?:from|import)\s*["'](\.\.?\/[^"']+)["']/g
+// A dynamic `import("./x.js")` has a parenthesis between the keyword and the
+// quote, so it does not match.
+const STATIC_IMPORT = /\b(?:from|import)\s*["'](\.{1,2}\/[^"']+)["']/g
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*[`"'](\.{1,2}\/[^`"']+)[`"']\s*\)/g
 
-function resolveRelative(fromPath: string, specifier: string): string {
-  return new URL(specifier, `http://x${fromPath}`).pathname
+export interface Chunk {
+  /** The chunk's path on the site, e.g. `/assets/index-abc.js`. */
+  file: string
+  code: string
+}
+
+interface WalkOptions {
+  /** Site paths whose HTML names the code to start from, e.g. `/`. */
+  pages: ReadonlyArray<string>
+  /** Reads a site path's body; throws when it cannot. */
+  fetchText: (path: string) => Promise<string>
+  /** Also follow dynamic imports, to reach every file the pages can load. */
+  followDynamic?: boolean
+}
+
+function resolve(from: string, specifier: string): string {
+  return new URL(specifier, `http://site${from}`).pathname
 }
 
 /**
- * Every chunk the given entries load before running, entries included, sorted.
- * Paths are public paths (`/assets/index-a.js`); `read` returns a chunk's code.
+ * Every chunk the given pages load before running (or, with `followDynamic`,
+ * can load at all), with its code, sorted by path. Each chunk is read once.
+ * Throws when a page names no module script, since a check on its chunks
+ * would then pass with nothing to look at.
  */
-export function staticImportClosure(
-  entries: ReadonlyArray<string>,
-  read: (path: string) => string
-): Array<string> {
-  const seen = new Set<string>()
-  const queue = [...entries]
-  while (queue.length > 0) {
-    const path = queue.pop()
-    if (path === undefined || seen.has(path)) continue
-    seen.add(path)
-    for (const match of read(path).matchAll(STATIC_IMPORT)) {
-      queue.push(resolveRelative(path, match[1]))
+export async function upFrontChunks({
+  pages,
+  fetchText,
+  followDynamic = false,
+}: WalkOptions): Promise<Array<Chunk>> {
+  const queue: Array<string> = []
+  for (const page of pages) {
+    const roots = pageModuleScripts(await fetchText(page))
+    if (roots.length === 0) {
+      throw new Error(
+        `${page}: the HTML names no module script or modulepreload, so there is no page code to check`
+      )
     }
+    queue.push(...roots.map((root) => resolve(page, root)))
   }
-  return [...seen].sort()
+
+  const chunks = new Map<string, string>()
+  while (queue.length > 0) {
+    const file = queue.shift()!
+    if (chunks.has(file)) continue
+    const code = await fetchText(file)
+    chunks.set(file, code)
+    const imports = followDynamic
+      ? [...code.matchAll(STATIC_IMPORT), ...code.matchAll(DYNAMIC_IMPORT)]
+      : code.matchAll(STATIC_IMPORT)
+    for (const match of imports) queue.push(resolve(file, match[1]))
+  }
+  return [...chunks]
+    .map(([file, code]) => ({ file, code }))
+    .sort((a, b) => a.file.localeCompare(b.file))
 }
 
 const TAG = /<(script|link)\b([^>]*)>/gi
@@ -54,7 +93,8 @@ function attributes(source: string): Map<string, string> {
 /**
  * The module files a server-rendered page starts loading as it parses: each
  * `<script type="module" src>` and `<link rel="modulepreload" href>`, in
- * document order without repeats. Inline module scripts carry no file.
+ * document order without repeats, whatever the attribute order or quoting.
+ * Inline module scripts carry no file.
  */
 export function pageModuleScripts(html: string): Array<string> {
   const found = new Set<string>()
@@ -62,10 +102,13 @@ export function pageModuleScripts(html: string): Array<string> {
     const attrs = attributes(match[2])
     const url =
       match[1].toLowerCase() === "script"
-        ? attrs.get("type") === "module"
+        ? attrs.get("type")?.toLowerCase() === "module"
           ? attrs.get("src")
           : undefined
-        : attrs.get("rel") === "modulepreload"
+        : (attrs.get("rel") ?? "")
+              .toLowerCase()
+              .split(/\s+/)
+              .includes("modulepreload")
           ? attrs.get("href")
           : undefined
     if (url) found.add(url)

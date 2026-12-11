@@ -6,7 +6,10 @@ import { getEntrySummaries, hasPreview, loadEntry } from "./entry-catalog"
 // docs/adr/0018): the home a list built at build time, a detail page its one
 // entry's file. The server routes still read every entry through
 // `content-collection`. What the pages get must be what the server reads,
-// value for value — the detail page's server-rendered HTML carries it.
+// value for value — the detail page's server-rendered HTML carries it, key
+// order and unset keys included. This pins that early, in `pnpm test`; what a
+// visitor or agent gets from the built server is compared with the source
+// files by `pnpm test:http` (scripts/check-detail-pages.ts).
 
 describe("entry-catalog", () => {
   it("lists every entry's summary in catalog order, as the server reads it", () => {

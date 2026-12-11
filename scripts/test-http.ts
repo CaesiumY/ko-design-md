@@ -1,12 +1,9 @@
 import { spawn } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
 import { fileURLToPath } from "node:url"
-import {
-  pageModuleScripts,
-  staticImportClosure,
-} from "../src/lib/client-bundle"
-import { assertNoEntryDataInEntryCode } from "./check-entry-code"
+import { assertDetailPagesMatchSource } from "./check-detail-pages"
+import { assertPageCode } from "./check-page-code"
 import type { ChildProcess } from "node:child_process"
 
 const HOST = "127.0.0.1"
@@ -16,7 +13,6 @@ const SERVER_PATH = fileURLToPath(
   new URL("../.output/server/index.mjs", import.meta.url)
 )
 const MAX_SERVER_LOG = 20_000
-const PUBLIC_DIR = fileURLToPath(new URL("../.output/public", import.meta.url))
 
 interface HttpResult {
   method: string
@@ -216,20 +212,6 @@ async function runChecks(): Promise<void> {
     "expected a complete HTML document"
   )
 
-  // Shiki highlights the detail page's DESIGN.md tab only, so the home page
-  // must not load it before running (#901).
-  const homeChunks = staticImportClosure(
-    pageModuleScripts(htmlRoot.body),
-    (path) => readFileSync(PUBLIC_DIR + path, "utf8")
-  )
-  const homeShiki = homeChunks.filter((path) => path.includes("/vendor-shiki-"))
-  if (homeShiki.length > 0) {
-    fail(
-      htmlRoot,
-      `expected no shiki chunk up front, loaded ${homeShiki.join(", ")}`
-    )
-  }
-
   const htmlService = await request("/services/toss", "text/html")
   expectStatus(htmlService, 200)
   expectContentType(htmlService, "text/html")
@@ -387,7 +369,8 @@ async function runChecks(): Promise<void> {
       fail(headResult, "HEAD returned a response body")
   }
 
-  await assertNoEntryDataInEntryCode(BASE_URL)
+  await assertPageCode(BASE_URL)
+  await assertDetailPagesMatchSource(BASE_URL)
 }
 
 async function stopServer(child: ChildProcess): Promise<void> {
