@@ -17,8 +17,9 @@
 **GraphQL 이 막힌 환경**(클라우드 세션 등)에서는 `gh issue view`·`gh issue list`·`gh pr view` 가 403 으로 실패한다. REST 로 읽는다.
 
 - 이슈: `gh api repos/CaesiumY/ko-design-md/issues/<number>` (본문은 `--jq .body`), 코멘트는 `.../issues/<number>/comments`
-- PR: `gh api repos/CaesiumY/ko-design-md/pulls/<number>`, 변경 파일은 `.../pulls/<number>/files`, 합칠 수 있는지는 `--jq '{mergeable,mergeable_state}'`
-- 여러 쪽은 `per_page=100&page=N` 으로 넘긴다(아래 PR 댓글 항목의 `--paginate` 주의가 그대로 적용된다).
+- 이슈 목록: `gh api 'repos/CaesiumY/ko-design-md/issues?state=open&per_page=100&page=N' --jq '.[] | select(.pull_request == null) | {number, title}'`. 이 목록에는 PR 도 섞여 나오므로 `.pull_request` 로 거른다.
+- PR: `gh api repos/CaesiumY/ko-design-md/pulls/<number>`, 변경 파일은 `.../pulls/<number>/files`, 합칠 수 있는지는 `--jq '{mergeable,mergeable_state}'`. GitHub 이 아직 계산 중이면 `null` 이 오므로 잠시 뒤 다시 읽는다.
+- 여러 쪽은 경로를 따옴표로 감싸 `'...?per_page=100&page=N'` 으로 한 쪽씩 읽고, 빈 배열(`[]`)이 오는 쪽에서 멈춘다. 쪽 크기를 적지 않으면 첫 30건에서 **아무 표시 없이** 잘린다.
 
 ## PR 을 트리아지 대상으로 삼는가
 
