@@ -2,9 +2,9 @@ import path from "node:path"
 import { buildLogoCopies } from "../src/lib/logo-copies-build"
 
 // Writes the small WebP logo copies (public/logos/w72, w240) the site loads
-// instead of the full PNG and WebP originals. Build output: git-ignored, made by
+// instead of the full catalog logos. Build output: git-ignored, made by
 // `pnpm build` before `vite build` reads the folders (virtual:logo-copies).
-// Without a run, the site just serves the originals.
+// Without a run, the site just serves the catalog logos.
 //
 //   pnpm logos:build
 

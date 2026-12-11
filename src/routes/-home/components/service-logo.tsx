@@ -52,7 +52,7 @@ export function ServiceLogo({
   eager = false,
 }: Props) {
   const [failed, setFailed] = useState(false)
-  // The small copy is a derived file; if it fails, the original gets one try
+  // The small copy is a derived file; if it fails, the catalog logo gets one try
   // before the badge shows.
   const [copyFailed, setCopyFailed] = useState(false)
 

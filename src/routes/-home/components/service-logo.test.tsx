@@ -115,7 +115,7 @@ describe("ServiceLogo", () => {
     expect(container.textContent).toBe("T")
   })
 
-  it("loads the 3x WebP copy of a PNG logo at 24px and at 80px, and the original of an SVG", () => {
+  it("loads the 3x WebP copy of a PNG logo at 24px and at 80px, and the catalog logo of an SVG", () => {
     const png = "https://getdesign.kr/logos/toss-logotype.png"
     const home = render(<ServiceLogo name="toss" logo={png} size={24} />)
     expect(home.container.querySelector("img")?.getAttribute("src")).toBe(
@@ -133,7 +133,7 @@ describe("ServiceLogo", () => {
     )
   })
 
-  it("retries the original once when the copy fails, then shows the badge", () => {
+  it("retries the catalog logo once when the copy fails, then shows the badge", () => {
     const png = "https://getdesign.kr/logos/toss-logotype.png"
     const { container } = render(<Subject logo={png} />)
     const src = () => container.querySelector("img")?.getAttribute("src")
@@ -147,7 +147,7 @@ describe("ServiceLogo", () => {
     expect(container.textContent).toBe("T")
   })
 
-  it("tries the copy again for a new address after the original was tried", () => {
+  it("tries the copy again for a new address after the catalog logo was tried", () => {
     const png = "https://getdesign.kr/logos/toss-logotype.png"
     const { container, rerender } = render(<Subject logo={png} />)
     fireEvent.error(container.querySelector("img")!)

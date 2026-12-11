@@ -2330,7 +2330,7 @@ function checkFields(
   return issues
 }
 
-// The PNG files in the catalog logo folder, as validate:catalog lists it (docs/adr/0020).
+// Blocks each PNG among the catalog logo folder's file names (docs/adr/0020).
 export function logoFolderIssues(
   names: ReadonlyArray<string>
 ): Array<ValidationIssue> {

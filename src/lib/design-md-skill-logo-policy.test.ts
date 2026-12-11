@@ -135,11 +135,10 @@ describe("/design-md logo policy", () => {
       `SKILL.md Stage ${stage} must keep a step ${n}`
     ).toMatch(new RegExp(`^${n}\\. `, "m"))
 
-    const validator = readRepoFile("src/lib/draft-validator.ts")
-    for (const rule of ["logo-png", "logo-png-file"]) {
+    expect(logoFolderIssues(["demo.png"])[0]?.rule).toBe("logo-png-file")
+    // draft-validator.test.ts pins that a PNG logo URL is blocked as logo-png.
+    for (const rule of ["logo-png", "logo-png-file"])
       expect(skill, rule).toContain(`\`${rule}\``)
-      expect(validator, rule).toContain(`"${rule}"`)
-    }
   })
 
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.
