@@ -422,3 +422,21 @@ describe("compareSources with the line a directive binds to", () => {
     })
   })
 })
+
+describe("compareSources with a directive inside a multi-line node", () => {
+  it("sees code joined onto an eslint-disable-line line", () => {
+    const before = "foo(\n  bar(a, // eslint-disable-line no-x\n  b))\n"
+    const after = "foo(bar(a, // eslint-disable-line no-x\n  b))\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+
+  it("sees code split under a block eslint-disable-next-line", () => {
+    const before = "/* eslint-disable-next-line x */ a\nb(c)\n"
+    const after = "/* eslint-disable-next-line x */ a\nb(\nc)\n"
+    expect(compareSources("a.ts", before, after)).toMatchObject({
+      kind: "code",
+    })
+  })
+})

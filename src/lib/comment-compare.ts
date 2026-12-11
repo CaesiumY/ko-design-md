@@ -23,6 +23,8 @@ type Leaf = {
   end: number
   testName: boolean
   jsxText: boolean
+  // The kind of a node rather than a token.
+  node: boolean
   // For a directive: where it sits among the code tokens, so moving it counts.
   anchor: string
 }
@@ -141,7 +143,12 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
   const out: Array<Leaf> = []
   const line = (node: ts.Node) =>
     source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
-  const push = (node: ts.Node, text: string, testName: boolean) => {
+  const push = (
+    node: ts.Node,
+    text: string,
+    testName: boolean,
+    isNode = false
+  ) => {
     if (text !== "")
       out.push({
         text,
@@ -150,6 +157,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         end: node.getEnd(),
         testName,
         jsxText: false,
+        node: isNode,
         anchor: "",
       })
   }
@@ -166,6 +174,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
         end: node.getEnd(),
         testName: false,
         jsxText: true,
+        node: false,
         anchor: "",
       })
     }
@@ -222,7 +231,7 @@ function leaves(source: ts.SourceFile): Array<Leaf> {
     // A line break in a comment can change the tree without changing a token
     // (`return /*\n*/ 1`), so each node's kind counts too.
     if (node.kind !== ts.SyntaxKind.SyntaxList)
-      push(node, `(${ts.SyntaxKind[node.kind]})`, false)
+      push(node, `(${ts.SyntaxKind[node.kind]})`, false, true)
     children.forEach((child, i) => {
       if (!reflowToken(node, children, i)) visit(child, inTestName)
     })
@@ -295,31 +304,25 @@ function anchor(
   directive: string
 ): string {
   const tokens = tokensBefore(code, range.pos)
-  const commentLine = lineOf(source, range.pos)
+  // The code tokens that start or end on a line, wherever the comment sits.
+  const tokensOn = (line: number) =>
+    code.filter(
+      (leaf) =>
+        !leaf.node && (leaf.line === line || lineOf(source, leaf.end) === line)
+    ).length
   const lastLine = lineOf(source, range.end)
-  const startingOn = (line: number) => {
-    let count = 0
-    while (code.at(tokens + count)?.line === line) count++
-    return count
-  }
   if (SAME_LINE.test(directive)) {
-    let count = 0
-    while (
-      tokens - count > 0 &&
-      lineOf(source, code[tokens - count - 1].end) === commentLine
-    )
-      count++
-    return `${tokens} same line ${count}`
+    return `${tokens} line ${tokensOn(lineOf(source, range.pos))}`
   }
   if (NEXT_LINE.test(directive)) {
-    return `${tokens} next line ${startingOn(lastLine + 1)}`
+    return `${tokens} line ${tokensOn(lastLine + 1)}`
   }
   if (TS_LINE.test(directive)) {
     const lines = source.text.split(/\r?\n/)
     let target = lastLine + 1
     while (target <= lines.length && /^\s*(?:\/\/.*)?$/.test(lines[target - 1]))
       target++
-    return `${tokens} line ${startingOn(target)}`
+    return `${tokens} line ${tokensOn(target)}`
   }
   return String(tokens)
 }
@@ -352,6 +355,7 @@ function directives(
           end: range.end,
           testName: false,
           jsxText: false,
+          node: false,
           anchor: anchor(source, code, range, directive),
         })
       }
