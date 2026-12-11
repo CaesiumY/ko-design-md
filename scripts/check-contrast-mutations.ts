@@ -71,21 +71,14 @@ function parseArgs(argv: Array<string>): Args {
   return { only, restore }
 }
 
-// The self-check runs in a process group of its own so a signal or a timeout
-// can end it together with the browser it started; on Windows, which has no
-// groups, only the self-check process itself is ended.
-const GROUPS = process.platform !== "win32"
+// The self-check stays in this process's group, so Ctrl-C and a closed
+// terminal reach it directly; a signal sent to this process alone is passed
+// on. Playwright, inside the self-check, closes the browser it started when
+// the self-check ends on a signal.
 let current: ChildProcess | null = null
 
 function signalSelfCheck(signal: NodeJS.Signals): void {
-  const pid = current?.pid
-  if (pid === undefined) return
-  try {
-    if (GROUPS) process.kill(-pid, signal)
-    else current?.kill(signal)
-  } catch {
-    // Already gone.
-  }
+  current?.kill(signal)
 }
 
 function runSelfCheck(): Promise<SelfCheckRun> {
@@ -93,25 +86,31 @@ function runSelfCheck(): Promise<SelfCheckRun> {
     const child = spawn(
       process.execPath,
       ["--import", "tsx", "scripts/audit-contrast.ts", "--self-check"],
-      { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], detached: GROUPS }
+      { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }
     )
     current = child
     let output = ""
     child.stdout.setEncoding("utf8").on("data", (d: string) => (output += d))
     child.stderr.setEncoding("utf8").on("data", (d: string) => (output += d))
     let timedOut = false
+    let killer: NodeJS.Timeout | undefined
+    // SIGTERM first so Playwright can close the browser; SIGKILL if it hangs.
     const timer = setTimeout(() => {
       timedOut = true
-      signalSelfCheck("SIGKILL")
+      child.kill("SIGTERM")
+      killer = setTimeout(() => child.kill("SIGKILL"), 10_000)
     }, SELF_CHECK_TIMEOUT_MS)
-    child.on("error", (e) => {
+    const settle = (): void => {
       clearTimeout(timer)
+      clearTimeout(killer)
       current = null
+    }
+    child.on("error", (e) => {
+      settle()
       reject(e)
     })
     child.on("close", (status) => {
-      clearTimeout(timer)
-      current = null
+      settle()
       if (timedOut) output += "\n(self-check timed out and was killed)"
       done({ status, output })
     })
@@ -133,7 +132,8 @@ function takeLock(): boolean {
   const pid = Number(readFileSync(LOCK, "utf8"))
   if (Number.isInteger(pid) && pid > 0 && alive(pid)) return false
   // The run that held it is gone; its backup, if any, is restored next. Two
-  // runs that both find it gone race on the claim, and one of them loses.
+  // runs started at the same moment after a crash can both get past here;
+  // the lock guards against a second run started by hand, not that.
   rmSync(LOCK, { force: true })
   return claim()
 }
@@ -185,9 +185,9 @@ async function run(args: Args): Promise<void> {
       ? CONTRAST_MUTATIONS
       : CONTRAST_MUTATIONS.filter((m) => args.only.includes(m.id))
 
-  // A signal ends the self-check it reaches this process during, and these
-  // handlers keep this process alive long enough to put the file back and
-  // print what it has. A second signal still finds them, so a hung restore
+  // A signal is passed on to the self-check (Ctrl-C reaches it twice, which
+  // ends it the same way), and these handlers keep this process alive long
+  // enough to put the file back and print what it has. A second signal still finds them, so a hung restore
   // needs SIGKILL, and the next run's restoreLeftover covers that.
   let stopped = false
   const stop = (signal: NodeJS.Signals): void => {
