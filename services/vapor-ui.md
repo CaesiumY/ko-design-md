@@ -6,7 +6,7 @@ category: developer
 last_updated: "2026-12-12"
 created_at: "2026-05-10"
 lang: ko
-logo: https://getdesign.kr/logos/goorm.png
+logo: https://getdesign.kr/logos/goorm.webp
 colors:
   color-background-canvas-100: "{colors.canvas}"
   dark-color-background-canvas-100: "{colors.dark-gray-050}"

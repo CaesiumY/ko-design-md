@@ -6,7 +6,7 @@ category: travel
 last_updated: "2026-12-12"
 created_at: "2026-07-18"
 lang: ko
-logo: https://getdesign.kr/logos/yeogi.png
+logo: https://getdesign.kr/logos/yeogi.webp
 colors:
   # 브랜드 컬러 — 인쇄·매체 겸용, 로고 컬러 [src:5]
   primary: "{colors.yeogi-red}"   # 명세의 대표색 역할 — 브랜드 컬러 Yeogi Red · UI 팔레트의 primary(lively-red-800)와 다른 값

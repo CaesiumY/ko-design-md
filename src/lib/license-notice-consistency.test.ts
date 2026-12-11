@@ -47,7 +47,7 @@ describe("license and notice consistency", () => {
     const notice = readRepoFile("NOTICE")
     expect(notice).toContain("Asset inventory")
     expect(notice).toContain("greeting.svg")
-    expect(notice).toContain("toss.png")
+    expect(notice).toContain("toss.webp")
   })
 
   it("keeps the footer free of provisional and US-law wording", () => {

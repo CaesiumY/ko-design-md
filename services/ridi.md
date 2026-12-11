@@ -5,7 +5,7 @@ category: content
 last_updated: "2026-12-12"
 created_at: "2026-10-19"
 lang: ko
-logo: https://getdesign.kr/logos/ridi.png
+logo: https://getdesign.kr/logos/ridi.webp
 colors:
   ## neutral — 무채색 원시 (층 A --ridi-color-*)
   neutral-25: oklch(0.985 0.000 0.0) # #FAFAFA — 렌더 상세 정보 박스 바탕과 같은 값

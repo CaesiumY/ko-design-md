@@ -5,7 +5,7 @@ category: finance
 last_updated: "2026-12-05"
 created_at: "2026-05-11"
 lang: ko
-logo: https://getdesign.kr/logos/toss.png
+logo: https://getdesign.kr/logos/toss.webp
 colors:
   ## TDS adaptive role
   greyBackground: "{colors.grey-100}"   # TDS Mobile Colors 문서가 lightThemeGrey100 으로 가리키는 회색 바탕 — 다크 값은 다크 grey 단계가 아니라 짝 없음

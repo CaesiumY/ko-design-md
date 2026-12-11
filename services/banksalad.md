@@ -5,7 +5,7 @@ category: finance
 last_updated: "2026-12-12"
 created_at: "2026-10-26"
 lang: ko
-logo: https://getdesign.kr/logos/banksalad.png
+logo: https://getdesign.kr/logos/banksalad.webp
 colors:
   ## 원시 — green (--base-color-green-*)
   green-10: oklch(0.159 0.029 169.5)   # #01110B

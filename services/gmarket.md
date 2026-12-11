@@ -6,7 +6,7 @@ category: commerce
 last_updated: "2026-11-02"
 created_at: "2026-05-23"
 lang: ko
-logo: https://getdesign.kr/logos/gmarket.png
+logo: https://getdesign.kr/logos/gmarket.webp
 colors:
   # Brand — Gmarket Green (UI 토큰 기준값)
   green-500: oklch(0.711 0.242 142)   # Gmarket Green, foundation --green-500 (#00C400)

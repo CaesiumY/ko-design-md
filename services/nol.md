@@ -5,7 +5,7 @@ category: travel
 last_updated: "2026-12-12"
 created_at: "2026-10-12"
 lang: ko
-logo: https://getdesign.kr/logos/nol.png
+logo: https://getdesign.kr/logos/nol.webp
 colors:
   ## 발행 팔레트 — NOL 브랜드 컬러 · 놀유니버스 기업 컬러 (nol-universe.com 에셋 센터)
   primary: "{colors.nol-blue}"   # 명세 대표색 별칭 — 발행 놀 블루를 가리킨다 · 서비스 CTA 파랑 primary-main 과 다른 값
