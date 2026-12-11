@@ -54,6 +54,7 @@
     "preview:dom-diff": "tsx scripts/preview-dom-diff.ts",
     "validate:spec": "tsx scripts/validate-spec.ts",
     "check:last-updated": "tsx scripts/check-last-updated.ts",
+    "comments:compare": "tsx scripts/compare-comments.ts",
     "gates": "tsx scripts/gates.ts",
     "gates:premerge": "tsx scripts/gates-premerge.ts",
     "build": "pnpm run build:og && pnpm run logos:build && vite build",
