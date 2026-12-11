@@ -2,21 +2,15 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
-// `docs/preview-contrast-baseline.md` keeps a checklist of the input branches
-// a change that releases a held pseudo-element reading has to be checked
-// against, each with the self-check panels that guard it (`CODING_STANDARDS.md`
-// 「보류 풀기」). It says a new panel adds its branch there. That is a rule a
-// diff can break silently: a panel added to the fixture and left off the list
-// leaves a reviewer checking against a list that misses its branch.
+// The checklist in `docs/preview-contrast-baseline.md` says a new self-check
+// panel adds its branch there; a panel left off it is a silent gap for reviewers.
 //
-// The panels are read from two places. The machine-read one is the oracle's
-// `PSEUDO_ANCHORS`: the first `div.<panel>` of each `pathEnds`. The fixture's
-// header describes each panel in a bullet that opens with its name, as
-// `` `.name` `` (or `` `.name::before` ``, several joined by "and"); the two are
-// held equal, so a panel described in some other shape is caught by its anchor.
-// A name is read to its end, whatever it holds — `.past2` is not `.past` — so
-// a name cut short cannot stand in for one already there. The canvas
-// fixtures are a document each, one panel apiece: they are held by file name.
+// Panels come from the oracle's `PSEUDO_ANCHORS` (the first `div.<panel>` of each
+// `pathEnds`) and from the fixture header's bullets that open with
+// `` `.name` `` (or `` `.name::before` ``, several joined by "and"). The two are
+// held equal, so a panel described in another shape is caught by its anchor. A
+// name is read to its end (`.past2` is not `.past`). The canvas fixtures are one
+// panel per document and are held by file name.
 const ROOT = process.cwd()
 const read = (file: string): string => readFileSync(join(ROOT, file), "utf8")
 
@@ -81,8 +75,7 @@ describe("the hold-release checklist", () => {
   })
 
   it("leaves out only the basic panels that judge the composing itself", () => {
-    // A closed list: moving a panel out of the branches is a choice a diff to
-    // this test has to make in sight.
+    // A closed list, so moving a panel out of the branches shows in this test.
     expect([...basic].sort()).toEqual(["cover", "opaque", "under", "veil"])
   })
 

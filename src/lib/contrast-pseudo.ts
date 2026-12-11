@@ -1,33 +1,19 @@
 /**
  * Where a painted `::before` or `::after` is against a reading, read from
- * computed style rather than from pixels (#691 and #692, part of #402).
+ * computed style rather than from pixels.
  *
  * A hit test reports a pseudo-element as its owner, so `elementsFromPoint`
  * cannot say whether one covers what is read, or on which side of it it
- * paints. What the collector can see is the pseudo-element's computed
- * geometry, its containing block's box, its paint, and the values that place
- * it in the paint order. From those, two things are worked out here, on the
- * side that can be tested:
- *
- * - `reach`: whether its paint misses the whole area read — a text line's
- *   box, a surface's box — and so is no reason to hold the reading (a rule
- *   under a heading, a speech-bubble tail beside a badge), or covers that
- *   area whole. The area, not the one point a backdrop is sampled at: a
- *   highlighter under the lower part of a line misses the line's centre
- *   while the glyphs still sit on it.
- * - `paintOrder`: whether it paints over what is read, under it, or under
- *   its own owner's background.
+ * paints. From its computed geometry, its containing block's box, its paint
+ * and the values that place it in the paint order, `reach` works out whether
+ * it misses or covers the whole area read, and `paintOrder` which side of it
+ * it paints on. The area, not the one point a backdrop is sampled at: a
+ * highlighter under the lower part of a line misses the line's centre while
+ * the glyphs still sit on it.
  *
  * Only what can be worked out with certainty releases a reading. Every other
- * shape keeps the hold: a pseudo-element in normal flow (static or
- * relative), one transformed other than by a translation, one whose geometry
- * is not in pixels, one whose containing block, or anything above it, is
- * transformed other than by a translation, one whose containing block is
- * not one box (`inline`, `contents`), one with anything listed in `unsure` —
- * a rarer way to capture or move the box, or paint of its own that reaches
- * past it — and one that reaches the area only in part, or whose side of it
- * is not known. Each of those answers "in the way", which errs toward a
- * person looking at it, never toward a pass.
+ * shape answers "in the way", which errs toward a person looking at it, never
+ * toward a pass.
  */
 
 import type { RawColor, RawLayer } from "./contrast"
@@ -80,10 +66,7 @@ export interface RawPseudo {
    * is. A side's width is its `border…Width` above.
    */
   borders: [BorderSide, BorderSide, BorderSide, BorderSide]
-  /**
-   * Its computed `box-shadow` as computed style writes it, every layer: where
-   * each paints is worked out here (`edgePaints`, #702).
-   */
+  /** Its computed `box-shadow`, every layer; where each paints is `edgePaints`'s. */
   boxShadow: string
   /**
    * Its computed `backdrop-filter`, which filters what is behind it inside
@@ -106,22 +89,10 @@ export interface RawPseudo {
     transforms: Array<string>
   }
   /**
-   * Every property that leaves the box, or where it paints, a guess, as
-   * `name: value`. On the pseudo-element, its owner or any ancestor: one that
-   * can capture or move a positioned box under a rule the collector does not
-   * walk — `will-change`, containment, a size container, `backdrop-filter`,
-   * perspective, a 3D context, a motion path — or `zoom`, which can put the
-   * box and its containing block in different units, or a writing direction
-   * other than left-to-right horizontal, in which `left` can be the side
-   * that gives way. On the pseudo-element
-   * alone: a `filter`, `border-image` or reflection (`-webkit-box-reflect`),
-   * which paint past the box — a shadow and an outline are read from
-   * `boxShadow` and `outline` instead — a legacy `clip`, which paints only a rectangle
-   * of the box, a grid placement, which makes one grid area its
-   * containing block, and self-alignment (`justify-self`, `align-self`) or
-   * anchor positioning (`position-area`), which move it while `left` and
-   * `top` still read as written. None is modelled: any one of them holds the
-   * reading.
+   * Every property, as `name: value`, on the pseudo-element, its owner or any
+   * ancestor, that leaves the box, or where it paints, a guess. None is
+   * modelled: any one of them holds the reading. Which ones, and why, is the
+   * collector's `unsureOf` and `unsureFor`.
    */
   unsure: Array<string>
   /**
@@ -160,9 +131,7 @@ export interface RawPseudo {
   mixBlendMode: string
   /**
    * Its outline: style, width and `outline-offset` as computed style writes
-   * them, and its colour as the canvas reads it back, as `paint` is. The ring
-   * runs from `offset` past the box's edge out to `offset` plus `width`, in
-   * or out (`edgePaints`, #702).
+   * them, and its colour as the canvas reads it back, as `paint` is.
    */
   outline: { style: string; width: string; offset: string; colour: RawColor }
   /**
@@ -195,10 +164,10 @@ export interface RawPseudo {
   /**
    * Something inside the owner, off the chain, is shown with
    * `pointer-events: none` — whatever it draws: a background, glyphs, an
-   * image — or has a `::before` or `::after` that draws with it. No hit list shows
-   * it, so it may lie under what is read, over the owner's background or
-   * under a wash of the owner's, unread. Where it is is not worked out: the box of a pseudo-element is its
-   * containing block's, not its element's.
+   * image — or has a `::before` or `::after` that draws with it. No hit list
+   * shows it, so it may lie under what is read, over the owner's background
+   * or under a wash of the owner's, unread. Where it is is not worked out:
+   * the box of a pseudo-element is its containing block's, not its element's.
    */
   unhitPaint: boolean
   /**
@@ -293,16 +262,12 @@ const ROUND_CORNER = new Set(["", "round", "superellipse(1)"])
  * `pseudoEffect`'s to check first, for every side.
  */
 export function ownerBackgroundUnder(p: RawPseudo, area: Rect): boolean {
-  // Its background fills its border box cut by its rounded corners.
   const holds = roundedHolds(
     p.ownerBox,
     p.ownerRadii,
     p.ownerCornerShapes,
     area
   )
-  // Its colour fills the border box only when clipped to it: `text` paints
-  // it inside glyphs, and the padding and content boxes stop short of the
-  // border box the area was held against.
   return (
     holds &&
     !p.owner.canvas &&
@@ -464,7 +429,7 @@ function paddingHolds(
  *   the area this way holds the reading.
  *
  * A shadow or an outline that reaches the area is never `all`: it is no flat
- * wash over the box, so the reading is held, never composed (#702).
+ * wash over the box, so the reading is held, never composed.
  */
 export type Reach = "none" | "all" | "unsure"
 
@@ -501,8 +466,8 @@ export const EMPTY_CONTENT = '""'
 
 /**
  * Where a pseudo-element that paints nothing but its border paints: one band
- * along each side it draws, the width of that side, across the whole box
- * (#699). A side draws when it is wider than 0, its style is not `none` or
+ * along each side it draws, the width of that side, across the whole box.
+ * A side draws when it is wider than 0, its style is not `none` or
  * `hidden`, and its colour is not transparent. Each band runs the full
  * length of its side, past where a corner's diagonal splits it from the next
  * side, so two bands meeting at a corner both hold it.
@@ -517,7 +482,7 @@ export const EMPTY_CONTENT = '""'
  * backdrop filter — or, with a side drawn, a radius that cannot be read, or
  * a corner shape other than round, whose curve is not worked out. Its
  * shadows and its outline are `edgePaints`'s, tried before; one that paints
- * only those draws no side here, and no band (#702).
+ * only those draws no side here, and no band.
  */
 function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
   if (p.paint.image !== undefined || !transparent(p.paint)) return null
@@ -613,8 +578,8 @@ interface EdgePaint {
 const BLUR_REACH = 1.5
 
 /**
- * Where its shadows and its outline paint (#702), each as rectangles that
- * hold the real paint:
+ * Where its shadows and its outline paint, each as rectangles that hold the
+ * real paint:
  *
  * - an outer shadow: the border box moved by its offsets and grown by its
  *   spread, if more than 0, and by its blur's reach. The box it is cut from
@@ -632,9 +597,10 @@ const BLUR_REACH = 1.5
  * A shadow or an outline that is transparent paints nothing, nor does an
  * inset shadow no deeper than 0 in a box with square corners. Radii are
  * scaled down to fit the box first, as the browser does; a radius that
- * cannot be read leaves every ring with no hole. Null when a shadow or the outline cannot be read: a length not in
- * pixels, a value not taken apart, or the browser's own focus ring
- * (`outline-style: auto`), drawn where its width does not say.
+ * cannot be read leaves every ring with no hole. Null when a shadow or the
+ * outline cannot be read: a length not in pixels, a value not taken apart,
+ * or the browser's own focus ring (`outline-style: auto`), drawn where its
+ * width does not say.
  */
 function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
   const shadows = shadowsOf(p.boxShadow)
@@ -735,7 +701,7 @@ const grow = (r: Rect, by: number): Rect => ({
 
 /**
  * Whether an `EdgePaint`'s outer rectangle is turned inside out, a left past
- * its right or a top past its bottom (#878). Where it paints then is not
+ * its right or a top past its bottom. Where it paints then is not
  * worked out: `overlaps` would read it as painting nowhere over an area that
  * lies between the two edges, so the reading is held instead. A hole turned
  * the same way is no such worry: `hollow` counts it as no hole at all.
@@ -905,10 +871,9 @@ const transparent = (c: RawColor): boolean =>
 
 // A length exactly as computed style writes a resolved one. Anything else is
 // not read at all. `parseFloat` would turn `auto` or an empty string into NaN,
-// every comparison against NaN is false, and the line would come out
-// "clear of" a box nobody worked out — the one way this could release a reading
-// it should hold. A percentage it would read as that many pixels, which is no
-// better.
+// every comparison against NaN is false, and the line would come out "clear
+// of" a box nobody worked out — the one way this could release a reading it
+// should hold. A percentage it would read as that many pixels, no better.
 const PX = /^(-?\d+(?:\.\d+)?(?:e-?\d+)?)px$/
 const px = (value: string): number | null => {
   const m = PX.exec(value)
@@ -994,8 +959,8 @@ function boxOf(p: RawPseudo): Box | null {
   if (v === null) return null
 
   // `left` and never `right`: when `left`, `right` and `width` are all set in
-  // left-to-right horizontal text — the only writing direction that gets this
-  // far, see `unsure` — `right` is the one that gives way, yet computed style
+  // left-to-right horizontal text — the only writing direction `unsure` lets
+  // through — `right` is the one that gives way, yet computed style
   // still reports it as written, so a box built from it lands somewhere the
   // pseudo-element is not.
   const contentBox = p.boxSizing !== "border-box"
@@ -1132,7 +1097,7 @@ function roundedHolds(
 
 /**
  * Which side of what is read a pseudo-element paints on, from computed style
- * alone, by the painting order of CSS 2 Appendix E (#692).
+ * alone, by the painting order of CSS 2 Appendix E.
  *
  * - `above`: over the text, or over the surface.
  * - `below`: under it, and over its owner's own background.
@@ -1211,10 +1176,11 @@ const isPositioned = (b: OrderBox): boolean => b.position !== "static"
 /**
  * Whether unhit paint can come between a pseudo-element and what is read:
  * an element from the one read up to the owner that draws and takes no
- * pointer events or is not in the hit list at the point read, anything else inside the owner (`unhitPaint`), or anything
- * over `area` off the chain when the owner is not certainly a stacking
- * context (a box of `nearBoxes` that overlaps it, or a placed pseudo-element
- * of `nearPseudos` that `reach` does not rule out). `area` is what has to be
+ * pointer events or is not in the hit list at the point read, anything else
+ * inside the owner (`unhitPaint`), or anything over `area` off the chain
+ * when the owner is not certainly a stacking context (a box of `nearBoxes`
+ * that overlaps it, or a placed pseudo-element of `nearPseudos` that `reach`
+ * does not rule out). `area` is what has to be
  * covered: the line, or a surface's box grown by its edge.
  */
 export function unhitPaintBetween(p: RawPseudo, area: Rect = p.area): boolean {

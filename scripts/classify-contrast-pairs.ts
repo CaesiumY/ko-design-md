@@ -1,11 +1,11 @@
 // Classify the recorded contrast shortfalls by whether they are pairs of brand
-// colours (#397), and print the three tables `docs/preview-contrast-baseline.md`
+// colours, and print the three tables `docs/preview-contrast-baseline.md`
 // publishes from one artifact — `borderline` and `fail`, and the reasons rows
-// were held for with the held-row count under it (#654) — to read. Writing
-// them into the record is `pnpm audit:contrast:rebaseline <run id>` (#656),
-// which makes the same tables with the same functions and reads the palettes
-// the same way (`readArtifactPalettes`); this command also prints the
-// tolerance bands the document describes, which that one does not.
+// were held for with the held-row count under it — to read. Writing them into
+// the record is `pnpm audit:contrast:rebaseline <run id>`, which makes the same
+// tables with the same functions and reads the palettes the same way
+// (`readArtifactPalettes`); this command also prints the tolerance bands the
+// document describes, which that one does not.
 //
 //   pnpm audit:contrast:pairs --findings <contrast-findings.json>
 //
@@ -94,7 +94,7 @@ function main(): void {
   // The record `src/lib/contrast-classified-run.json` holds, as the rebaseline
   // command writes it: every slug the artifact measured (held from then on
   // even when their rows later leave both tables) and the fingerprint of each
-  // palette read above (#669). The run id is not in the findings, so it is
+  // palette read above. The run id is not in the findings, so it is
   // left for whoever pastes this to fill in.
   console.log(
     `classified run (src/lib/contrast-classified-run.json):\n${renderClassifiedRun({ run: "<run id>", slugs, palettes: read.palettes })}`
@@ -111,7 +111,7 @@ function main(): void {
     // the band the tolerance was read off, and how much a wider one would
     // move — printed so whoever reruns this sees whether that still holds.
     // The composite count is the same band for the second way a reading can
-    // match (#551): a translucent token over what the collector laid it on.
+    // match: a translucent token over what the collector laid it on.
     const band = toleranceBand(rows, paletteFor, verdict, [
       PUBLISHED_PAIR_TOLERANCE,
       WIDER_TOLERANCE,

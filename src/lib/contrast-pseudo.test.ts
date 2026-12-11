@@ -90,7 +90,7 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   ...over,
 })
 
-describe("paintOrder — which side of what is read a pseudo-element paints on (#692)", () => {
+describe("paintOrder — which side of what is read a pseudo-element paints on", () => {
   it("paints over the owner's own text in normal flow, either pseudo-element", () => {
     // Positioned paints after the normal flow of its stacking context.
     expect(paintOrder(pseudo())).toBe("above")
@@ -180,8 +180,8 @@ describe("paintOrder — which side of what is read a pseudo-element paints on (
   })
 
   it("puts a negative `z-index` under the owner's background when it is not one", () => {
-    // #692's correction: the negative layer is then the next context out's,
-    // painted before the owner.
+    // The negative layer is then the next context out's, painted before the
+    // owner.
     expect(paintOrder(pseudo({ zIndex: "-1" }))).toBe("under-owner")
     expect(
       paintOrder(pseudo({ zIndex: "-1", owner: box({ position: "static" }) }))
@@ -219,7 +219,7 @@ describe("paintOrder — which side of what is read a pseudo-element paints on (
   })
 })
 
-describe("reach — how much of the area a pseudo-element paints (#692)", () => {
+describe("reach — how much of the area a pseudo-element paints", () => {
   it("covers an area inside its plain box", () => {
     expect(reach(pseudo())).toBe("all")
   })
@@ -338,7 +338,7 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
       ).toBe("unsure")
     })
 
-    it("holds one past the box only where its ring reaches the line (#702)", () => {
+    it("holds one past the box only where its ring reaches the line", () => {
       // 1px wide at offset 0 is a ring just outside the 2px rule at y 300..302:
       // y 299..303, clear of the line at 248..272. At offset 28 it runs out
       // to y 271, over the line's last row.
@@ -371,9 +371,9 @@ describe("reach — how much of the area a pseudo-element paints (#692)", () => 
     // A hand-made value: a 40px border box with 30px borders each side has a
     // padding box from x 130 to x 110, and an inset shadow is cut from it. A
     // rectangle whose left is past its right overlaps no area that lies
-    // between the two, so it read as painting nowhere over a line at x 112 to
-    // x 128, inside the box, and passed it. No background and no side drawn,
-    // so the shadow is all it paints.
+    // between the two, so it would read as painting nowhere over a line at
+    // x 112 to x 128, inside the box. No background and no side drawn, so the
+    // shadow is all it paints.
     expect(
       reach(
         pseudo({

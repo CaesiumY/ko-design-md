@@ -75,9 +75,7 @@ describe("compareToBaseline", () => {
 })
 
 describe("compareToBaseline, thin previews", () => {
-  // The floor is read from what the sweep MEASURED. A check on the recorded
-  // table alone trusts whoever pasted the numbers, and `elements` is the one
-  // count the exact comparison leaves out, so a hand-raised value would pass.
+  // The floor reads what the sweep MEASURED; why is on `MIN_TEXT_ELEMENTS`.
   const thin = row({ elements: MIN_TEXT_ELEMENTS - 1 })
 
   it("blocks a measured text row under the floor even when the table records the same number", () => {
@@ -140,11 +138,8 @@ describe("compareToBaseline, thin previews", () => {
   })
 
   it("keeps a thin new slug out of the rows to paste", () => {
-    // A new entry under the floor is both unrecorded and thin. Listing its
-    // rows to paste, with the closing paragraph that says to paste them, sends
-    // its author to a table the corpus test then refuses. The whole slug is
-    // held back — its non-text rows too, or the four-rows-per-slug check
-    // refuses the half that was pasted.
+    // The corpus test refuses a thin row in the table, and its
+    // four-rows-per-slug check refuses half a slug, so the non-text rows go too.
     const freshText = row({ slug: "laftel", elements: 51 })
     const freshNonText = row({
       slug: "laftel",
@@ -189,10 +184,7 @@ describe("compareToBaseline, thin previews", () => {
 
   it("does not suggest a partial hand paste when a recorded count also moved", () => {
     // A moved count of a classified slug is tied to the pair and hold-reason
-    // tables, which only a whole-run rebaseline rewrites. Pasting that one
-    // line by hand while a thin slug blocks the rebaseline fails the corpus
-    // test instead, so the advice is to clear the floor first and then
-    // rebaseline the run that passes it.
+    // tables, which only a whole-run rebaseline rewrites.
     const thinFresh = row({ slug: "laftel", elements: 51 })
     const measured = [row({ fail: 53 }), thinFresh]
     const lines = renderBaselineFailure(
@@ -239,11 +231,8 @@ describe("compareToBaseline, rows that do not pair", () => {
   })
 })
 
-// The non-text half is a floor, not a ratchet: whether a painted surface is a
-// component at all under SC 1.4.11 is a judgement left to a reader, so these
-// counts are reported rather than pinned. One row of give goes with that — the
-// question is whether the sweep still reaches these surfaces, and a collector
-// that stops reaching a class of them loses rows by the dozen.
+// The non-text half is a floor on `measured`, not a ratchet; why is on
+// `compareToBaseline`.
 const nonText = (over: Partial<SlugTotals> = {}): SlugTotals =>
   row({ kind: "non-text", measured: 27, elements: 36, fail: 13, ...over })
 
@@ -255,9 +244,7 @@ describe("compareToBaseline, non-text", () => {
   })
 
   it("blocks a row that lost even one measurement", () => {
-    // No give. There was some, to absorb one animated element; the element was
-    // fixed at its source and the give went with it, because give here is
-    // indistinguishable from a coverage loss nobody sees.
+    // No give: give here is indistinguishable from a coverage loss nobody sees.
     const got = compareToBaseline([nonText({ measured: 26 })], [nonText()])
     expect(got.blocking).toEqual([
       {
@@ -317,8 +304,7 @@ describe("renderBaselineFailure", () => {
 
   it("says where the replacement numbers have to come from", () => {
     // A local run on another OS legitimately differs, so the most available
-    // action after a red local gate is to paste the local numbers in — which
-    // is the mistake the first CI run of this gate caught.
+    // action after a red local gate is to paste the local numbers in.
     expect(text()).toMatch(/CI/)
   })
 

@@ -227,14 +227,11 @@ describe("judge", () => {
   })
 
   it("fails a ratio clear of its threshold", () => {
-    // The samsung dark accent button before 2ead71d.
     expect(judge(3.01, 4.5)).toBe("fail")
   })
 
   it("calls the samsung light accent button borderline, not a pass", () => {
-    // 4.52:1 — white on the published primary-dark. The pair cannot be moved
-    // without changing a published colour, which is why the file carries a
-    // guard comment instead of a fix.
+    // 4.52:1 — white on the published primary-dark.
     expect(judge(4.52, 4.5)).toBe("borderline")
   })
 
@@ -390,7 +387,7 @@ describe("evaluateNonText", () => {
   })
 
   it("fails an off-state track that barely separates from its card", () => {
-    // The shape of the samsung defect: a light grey track on a white card.
+    // A light grey track on a white card.
     const got = evaluateNonText({
       fill: opaque(213, 213, 213),
       border: null,
@@ -502,12 +499,8 @@ describe("evaluateText — one stack per line box", () => {
   })
 
   it("holds a run whose weakest line never reached an opaque layer", () => {
-    // The blocker has to describe the line the verdict rests on. A run with
-    // one solid line and one transparent-rooted line is judged on whichever
-    // measured worse.
     // Light grey text: strong on the black line, weak on the line that fell
-    // through to the white fallback. The weak one is the transparent-rooted
-    // one, so its blocker is the one that has to survive.
+    // through to the white fallback, so that line's blocker has to survive.
     const got = evaluateText({
       fontSizePx: 16,
       fontWeight: 400,
@@ -532,8 +525,7 @@ describe("evaluateText — one stack per line box", () => {
   })
 
   it("keeps a solid line's verdict when the weak line is the solid one", () => {
-    // The mirror of the case above: here the black-backed line is the weaker
-    // reading, so the other line's transparent root must NOT hold the verdict.
+    // Here the black-backed line is the weaker reading.
     const got = evaluateText({
       fontSizePx: 16,
       fontWeight: 400,
@@ -569,11 +561,8 @@ describe("isEmojiOnly", () => {
   })
 
   it("holds text made only of digits", () => {
-    // The case that prompted this function. `\p{Emoji_Component}` covers the
-    // parts a KEYCAP sequence is built from — ASCII 0-9, `#` and `*` — so a
-    // class built on it swallowed every digit-only run: toss's calendar cells
-    // and gmarket's count badges were dropped from the sweep entirely, and a
-    // survey that exists to report how many readings fail reported fewer.
+    // `\p{Emoji_Component}` covers the parts a keycap is built from (0-9, `#`,
+    // `*`), so a class built on it would drop every digit-only run.
     for (const t of ["3", "12", "00", "128", "#", "*", "1 2"]) {
       expect(isEmojiOnly(t), t).toBe(false)
     }
@@ -617,11 +606,8 @@ describe("evaluateText — a blocker belongs to the line it came from", () => {
     })
 
   it("does not let a stronger line's blocker withhold the verdict", () => {
-    // The run wraps. The first line is the weak one and sits on a plain
-    // surface; the second is stronger and happens to sit over a painted
-    // `::before`. Taking the union would hold the whole run for a
-    // pseudo-element that has nothing to do with the line the verdict rests on
-    // — reporting nothing where there is a real failure to report.
+    // The weak first line sits on a plain surface; the stronger second line
+    // sits over a painted `::before`, which says nothing about the first.
     const got = twoLines([
       { stack: [opaque(80, 80, 80)], blockers: [] },
       { stack: [opaque(255, 255, 255)], blockers: ["pseudo-background"] },
@@ -752,7 +738,7 @@ const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   },
   owner: orderBox(),
   // Where it paints against the text is unknown unless a case says so, so a
-  // box that covers the line holds it, as before #692.
+  // box that covers the line holds it.
   chain: null,
   ...over,
 })
@@ -791,7 +777,7 @@ const edges = (
   })) as RawPseudo["borders"],
 })
 
-describe("a pseudo-element holds only a reading it can reach (#691)", () => {
+describe("a pseudo-element holds only a reading it can reach", () => {
   // Black text on white, 21:1 — a pass whenever nothing holds it.
   const textOver = (pseudos: Array<RawPseudo>, blockers: Array<Blocker> = []) =>
     evaluateText({
@@ -824,7 +810,7 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
     expect(textOver([rule({ position: "relative" })])).toMatchObject(held)
   })
 
-  it("moves the box by a translation of its own (#692)", () => {
+  it("moves the box by a translation of its own", () => {
     // `translate(-50%, -50%)` and the like come back from computed style as a
     // matrix in pixels. Moved 50px up, the rule is y 250..252, across the
     // line; moved 200px down, the wash is y 400..520, clear of it.
@@ -864,13 +850,10 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
   })
 
   it("places the box from `left`, never from `right`", () => {
-    // `left: 0; right: 0; width: 40px` is over-constrained, and `right` is
-    // what gives way. Computed style still reports `right: 0px` as written, so
-    // a box built from it would sit at x 360..400 and cover a line at
-    // x 360..400. Built from `left`, it is x 100..140 and misses it. `right` is not
-    // handed over at all, so this pins only the arithmetic; that the browser
-    // reports `left` as the value that holds is the self-check's `.side`
-    // anchor (scripts/fixtures/pseudo-background.html).
+    // `left: 0; right: 0; width: 40px` is over-constrained and `right` gives
+    // way: x 100..140, missing a line at x 360..400. This pins only the
+    // arithmetic; that the browser reports `left` as the value that holds is
+    // the self-check's `.side` panel (scripts/fixtures/pseudo-background.html).
     expect(
       textOver([
         pseudo({
@@ -984,7 +967,7 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
     })
   })
 
-  describe("one that paints only its border (#699)", () => {
+  describe("one that paints only its border", () => {
     // No background: what it paints is the band of each side it draws, so
     // the box covering the line is not enough to hold it.
     const frame = (over: Partial<RawPseudo> = {}): RawPseudo =>
@@ -1063,15 +1046,13 @@ describe("a pseudo-element holds only a reading it can reach (#691)", () => {
     it("holds where something else of it may paint inside the frame", () => {
       // Glyphs or an image by its `content`.
       expect(textOver([frame({ content: '"→"' })])).toMatchObject(held)
-      // A backdrop filter. A stack layer's pseudo-element has it in `unsure`
-      // as well; this record leaves `unsure` empty to show the frame's own
-      // check holds without it, as it must for one read only for where it
-      // lies.
+      // A backdrop filter, with `unsure` left empty: the frame's own check
+      // holds it, as it must for a pseudo-element read only for where it lies.
       expect(textOver([frame({ backdropFilter: "blur(4px)" })])).toMatchObject(
         held
       )
       // An inset shadow 60px deep, or an outline drawn 50px inside the box,
-      // reaches the line past the bands (#702).
+      // reaches the line past the bands.
       expect(
         textOver([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 60px inset" })])
       ).toMatchObject(held)
@@ -1471,7 +1452,7 @@ const halfBlack = (opacity = 1): RawColor => ({
   opacity,
 })
 
-describe("a pseudo-element is judged on the side of the text it paints (#692)", () => {
+describe("a pseudo-element is judged on the side of the text it paints", () => {
   // Black 16px text on a white owner, 21:1 alone. The default pseudo-element
   // box covers the line box whole, and its owner is `position: relative` with
   // no `z-index`.
@@ -1511,7 +1492,7 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
       expect([got.fg, got.bg]).toEqual(["#000000", "#808080"])
     })
 
-    it("composes a wash whose shadow or outline misses the text (#702)", () => {
+    it("composes a wash whose shadow or outline misses the text", () => {
       // A hairline ring inside the box, or an outline round it, paints clear
       // of the line: the wash alone is over it, 5.32:1 as above.
       const wash = (over: Partial<RawPseudo>) =>
@@ -1882,7 +1863,7 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
 
     it("composes when an unhit border frame outside the owner only surrounds the line (#699)", () => {
       // Its box covers the line, its 4px bands miss it. An inset shadow 1px
-      // deep inside the bands misses it too (#702); one 60px deep reaches it,
+      // deep inside the bands misses it too; one 60px deep reaches it,
       // and a backdrop filter, which a box read only for where it lies leaves
       // out of `unsure`, may paint anywhere inside: both hold.
       const frame = (over: Partial<RawPseudo> = {}) =>
@@ -2018,7 +1999,7 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
       expect(got.ratio).toBeCloseTo(3.95, 2)
     })
 
-    it("judges a gradient one by every colour it can paint (#642)", () => {
+    it("judges a gradient one by every colour it can paint", () => {
       const ramp = (from: number, to: number) =>
         painted(
           `linear-gradient(rgb(${from}, ${from}, ${from}), rgb(${to}, ${to}, ${to}))`
@@ -2041,7 +2022,7 @@ describe("a pseudo-element is judged on the side of the text it paints (#692)", 
     it("holds one whose owner the hit test meets again further down", () => {
       // The owner's layer here is where its pseudo-element was hit, not its
       // background: something that paints sat between the two, and the
-      // stack may have stopped before reaching it (#692 review).
+      // stack may have stopped before reaching it.
       const got = evaluateText({
         fontSizePx: 16,
         fontWeight: 400,
@@ -2491,9 +2472,9 @@ describe("a pseudo-element past where the stack stops", () => {
     expect(got.ratio).toBeCloseTo(21, 5)
   })
 
-  describe("one that paints only its border (#699)", () => {
-    // The 4px hollow frame of the #691 cases: its box covers the line, its
-    // bands miss it.
+  describe("one that paints only its border", () => {
+    // The 4px hollow frame used above: its box covers the line, its bands
+    // miss it.
     const frame = (over: Partial<RawPseudo> = {}): RawPseudo =>
       pseudo({
         paint: CLEAR,
@@ -2523,7 +2504,7 @@ describe("a pseudo-element past where the stack stops", () => {
     it("holds where an inset shadow or a backdrop filter may paint inside", () => {
       // Read past the stack only for where it lies, so neither is in
       // `unsure`: the record's own values are what keep the frame whole. An
-      // inset shadow is worked out (#702): 1px deep, inside the bands, it
+      // inset shadow is worked out: 1px deep, inside the bands, it
       // misses the line; 60px deep it reaches it.
       expect(
         textPast([frame({ boxShadow: "rgb(0, 0, 0) 0px 0px 0px 1px inset" })])
@@ -3011,7 +2992,7 @@ const textOn = (
     blockers: [],
   })
 
-describe("a background image is judged by every colour it can paint (#402)", () => {
+describe("a background image is judged by every colour it can paint", () => {
   it("passes when every colour of the gradient passes", () => {
     // Black on #ffffff…#c8c8c8: the weakest end is still 12.8:1.
     const got = textOn([
@@ -3058,9 +3039,9 @@ describe("a background image is judged by every colour it can paint (#402)", () 
   })
 
   it("ranks a gradient line by its weakest colour, so it cannot hide behind a plain one", () => {
-    // Ranked by `background-color` alone, the gradient line read as the white
-    // under it (21:1) and lost to nothing; the run was judged on the plain
-    // line and passed while one of its lines sat on dark grey.
+    // Ranked by `background-color` alone, the gradient line would read as the
+    // white under it (21:1), and the run would pass on the plain line while one
+    // of its lines sits on dark grey.
     const got = textOn(
       [opaque(255, 255, 255)],
       [
@@ -3093,8 +3074,7 @@ describe("a background image is judged by every colour it can paint (#402)", () 
   it("keeps the reasons of every line that could be the weakest", () => {
     // The gradient line runs from 21:1 down to 4.62:1 and something covers it;
     // the plain line reads 5.46:1. Both ends pass, but the covered line could
-    // be the weaker one, so its `overlay` still holds the run — exactly as it
-    // did when that line alone was ranked weakest.
+    // be the weaker one, so its `overlay` still holds the run.
     const got = evaluateText({
       fontSizePx: 16,
       fontWeight: 400,
@@ -3297,10 +3277,8 @@ describe("a background image is judged by every colour it can paint (#402)", () 
 })
 
 // A run reads as its weakest line, so adding a line can lower its contrast or
-// leave it, never raise it. #642's review broke that three times, each time
-// caught by a probe written for the occasion and thrown away after. These
-// tests keep the probe: every small bundle of lines from a fixed grid, with
-// every other line of the grid added to it.
+// leave it, never raise it. These tests check that on every small bundle of
+// lines from a fixed grid, with every other line of the grid added to it.
 const grey = (v: number) => opaque(v, v, v)
 const fade = (from: number, to: number): Array<RawLayer> => [
   painted(
@@ -3348,7 +3326,7 @@ const GRID: Record<string, Array<RawLayer>> = {
   "gradient 115→117": fade(115, 117),
   "gradient 255→118": fade(255, 118),
   "gradient 255→100": fade(255, 100),
-  // A pseudo-element's paint, composed where it paints (#692): a wash over
+  // A pseudo-element's paint, composed where it paints: a wash over
   // the text, and a disc under it in a raised span.
   "wash 0.5 over": washOver(0.5),
   "wash 0.6 over": washOver(0.6),
@@ -3429,7 +3407,7 @@ function additions(): Array<Addition> {
   return out
 }
 
-describe("adding a line can only lower a run's contrast (#653)", () => {
+describe("adding a line can only lower a run's contrast", () => {
   const all = additions()
   const change = (a: Addition) =>
     `${reading(a.bundle, a.before)}, adding ${reading([a.line], a.alone)} → ` +
@@ -3487,9 +3465,8 @@ describe("adding a line can only lower a run's contrast (#653)", () => {
 // ranks as strong and its reason is dropped from a run it might drag below the
 // bar. The two cases below pin that as it is now. Of the two, the false pass is
 // the dangerous one: a hold sends the run to a person, a pass sends it nowhere.
-// When the ranking is fixed (#402's pseudo-element background share touches
-// exactly this), these tests fail: move the cases into the grid above.
-describe("known gap: a line held for its own reason breaks both properties (#653)", () => {
+// When the ranking is fixed, these tests fail: move the cases into the grid above.
+describe("known gap: a line held for its own reason breaks both properties", () => {
   const stacks = {
     "plain 90": [grey(90)],
     "plain 108": [grey(108)],
