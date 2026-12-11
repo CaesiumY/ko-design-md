@@ -2,7 +2,7 @@
 name: 원티드
 slug: wanted
 category: career
-last_updated: "2026-12-08"
+last_updated: "2026-12-12"
 created_at: "2026-05-12"
 lang: ko
 logo: https://getdesign.kr/logos/wanted.png
@@ -395,6 +395,8 @@ Voice는 **친근한 2인칭 + 부드러운 존댓말**로 요약된다. 사무�
 > **글꼴 순서 정정(2026-12-08).** 본문 글꼴 목록의 맨 앞을 `Pretendard JP` 에서 `Pretendard Variable` 로 바꿨고, `font-display` 의 Pretendard 대체 순서도 맞췄다. Pretendard 네 이름의 순서는 몽타주 배포 코드를 따랐고 [src:24], 뒤의 시스템 글꼴은 그대로 두었다.
 
 한국어 화면의 본문/UI 글꼴은 **Pretendard Variable** 이 먼저다. 몽타주 웹의 reset CSS 는 `body`, `textarea`, `input` 에 `Pretendard Variable`, `Pretendard JP Variable`, `Pretendard`, `Pretendard JP` 순으로 선언하고, `html:lang(ja)` 에서만 `Pretendard JP Variable` 을 먼저 둔다 [src:24]. 원티드 홈(로그인 전, `ko-KR`)도 글자 요소에 `Pretendard Variable` 을 먼저 선언한다 [src:17]. 한편 공식 타이포그래피 문서는 원티드랩이 일본어 서비스도 함께 대응하기 때문에 기본 글꼴로 한국어, 영어, 일본어를 지원하는 **Pretendard JP** 를 쓴다고 적는다 [src:5]. Pretendard JP 는 일본어 환경에 맞춘 Pretendard 계열 서체다 [src:16]. Display 표면(대형 헤드라인, 마케팅 커버)에는 **Wanted Sans** (원티드랩 자체 제작 오픈소스 OFL 서체)가 사용된다 [src:15] — 다만 공식 타이포그래피 문서는 기본 글꼴로 Pretendard JP만 명시하고 서체 레포는 Wanted Sans를 "제목과 본문에서 두루" 쓸 수 있다고 적으므로, display 전용이라는 역할 구분은 번들 기준 서술이다.
+
+Pretendard Variable 은 v1.3.9 로 고정한 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 에서 불러온다 [src:16]. 글꼴 목록에서 Wanted Sans 다음이라 `font-display-src` 는 Wanted Sans 의 주소다. Pretendard JP 계열은 다른 이름을 선언하는 별도 빌드로 같은 저장소의 JP 패키지에 있고 [src:16], 이 문서는 그 주소를 적지 않는다.
 
 공식 문서는 줄바꿈 정책도 함께 규정한다 — 개발 시 텍스트가 **음절 단위로 줄바꿈**되므로 디자인 단계에서 별도 개행을 넣지 않는다 [src:5].
 
