@@ -55,6 +55,24 @@ describe("board-prep board files", () => {
     expect(() => parseBoardArgs([], root, [])).toThrow("--cache is required")
   })
 
+  it("refuses a flag given twice and a board named twice", () => {
+    expect(() =>
+      parseBoardArgs(["--cache", cache, "--cache", cache], root, [])
+    ).toThrow("--cache is given twice")
+    expect(() =>
+      parseBoardArgs(
+        ["--cache", cache, "--boards", "Main", "--boards", "Logos"],
+        root,
+        ["--boards"]
+      )
+    ).toThrow("--boards is given twice")
+    expect(() =>
+      parseBoardArgs(["--cache", cache, "--boards", "Main,Logos,Main"], root, [
+        "--boards",
+      ])
+    ).toThrow("--boards names Main twice")
+  })
+
   it("refuses a board name that would leave the project folder", () => {
     for (const name of ["../Main", "Main.dc.html", "a/b", ""])
       expect(() =>

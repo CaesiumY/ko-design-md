@@ -4,7 +4,7 @@ import {
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   readRepoFile,
 } from "../../../../../src/lib/skill-asset-paths"
-import { checkCanvas, placeCanvas, previewSize } from "./canvas"
+import { checkCanvas, placeCanvas, previewSize, readPlan } from "./canvas"
 import type { CanvasIndex, CanvasPlan, Sizes } from "./canvas"
 
 // The expected index is the reference input's own (a real board's): its
@@ -123,6 +123,28 @@ describe("placeCanvas", () => {
     expect(() => placeCanvas(kbPlan(), sizes, null, AT)).toThrow(
       /Main.dc.html alone/
     )
+  })
+})
+
+// A plan file is read before anything is placed, so a plan of the wrong shape
+// is a bad input with a message, not a failure inside the placer.
+describe("readPlan", () => {
+  it("takes the KB plan as written", () => {
+    const plan = JSON.parse(JSON.stringify(kbPlan())) as unknown
+    expect(readPlan(plan)).toEqual(kbPlan())
+  })
+
+  it("names what a plan of the wrong shape is missing", () => {
+    const { title, intro } = kbPlan()
+    expect(() => readPlan(null)).toThrow("not a JSON object")
+    expect(() => readPlan({ intro, rows: [] })).toThrow("no title")
+    expect(() => readPlan({ title, intro })).toThrow("no rows")
+    expect(() => readPlan({ title, intro, rows: [{ title: "x" }] })).toThrow(
+      "row 1 has no boards"
+    )
+    expect(() =>
+      readPlan({ title, intro, rows: [{ boards: [{ file: "Main.dc.html" }] }] })
+    ).toThrow("row 1 has a board without file, n and title")
   })
 })
 

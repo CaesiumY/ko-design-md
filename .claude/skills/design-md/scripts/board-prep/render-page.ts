@@ -71,16 +71,38 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
     paths.set(el, path)
     return path
   }
-  // What may show of an element: the root, cut by every ancestor between
-  // (and, for text, the element itself) whose overflow is not visible.
+  // An element's containing block, the box whose overflow can cut it: none
+  // for a fixed element, the nearest positioned ancestor for an absolute one,
+  // the parent otherwise. Transforms, which also make one, are left out.
+  const containerOf = (el: Element): Element | null => {
+    const position = getComputedStyle(el).position
+    if (position === "fixed") return null
+    let node = el.parentElement
+    if (position === "absolute")
+      while (
+        node &&
+        node !== root &&
+        getComputedStyle(node).position === "static"
+      )
+        node = node.parentElement
+    return node
+  }
+  const cutBy = (clip: Rect, node: Element): Rect => {
+    const style = getComputedStyle(node)
+    return style.overflowX !== "visible" || style.overflowY !== "visible"
+      ? meet(clip, rectOf(node.getBoundingClientRect()))
+      : clip
+  }
+  // What may show of an element: the root, cut by each block up the
+  // containing-block chain (and, for text, the element itself) whose
+  // overflow is not visible.
   const clipOf = (el: Element, withSelf: boolean): Rect => {
-    let clip = rootRect
-    let node: Element | null = withSelf ? el : el.parentElement
+    if (el === root) return rootRect
+    let clip = withSelf ? cutBy(rootRect, el) : rootRect
+    let node = containerOf(el)
     while (node && node !== root) {
-      const style = getComputedStyle(node)
-      if (style.overflowX !== "visible" || style.overflowY !== "visible")
-        clip = meet(clip, rectOf(node.getBoundingClientRect()))
-      node = node.parentElement
+      clip = cutBy(clip, node)
+      node = containerOf(node)
     }
     return clip
   }
@@ -88,7 +110,7 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
   const texts: RenderMeasure["texts"] = []
   const boxes: RenderMeasure["boxes"] = []
   const images: RenderMeasure["images"] = []
-  for (const el of Array.from(root.querySelectorAll("*"))) {
+  for (const el of [root, ...Array.from(root.querySelectorAll("*"))]) {
     const style = getComputedStyle(el)
     if (
       style.display === "none" ||
@@ -211,9 +233,16 @@ export async function renderArtboard(
     await page.waitForTimeout(SETTLE_MS)
     errors.push(...(await page.evaluate(() => window.__boardErrors ?? [])))
     const measured = await page.evaluate(readRender)
+    // From the root's corner, in case the page leaves a margin before it.
     await page.screenshot({
       path: png,
-      clip: { x: 0, y: 0, width: declared.w, height: declared.h },
+      fullPage: true,
+      clip: {
+        x: measured.root?.x ?? 0,
+        y: measured.root?.y ?? 0,
+        width: declared.w,
+        height: declared.h,
+      },
     })
     return { declared, ...measured, errors }
   } finally {

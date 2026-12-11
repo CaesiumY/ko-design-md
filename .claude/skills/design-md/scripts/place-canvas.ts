@@ -14,36 +14,61 @@
 // Exit codes:
 //   0  placed, and every rule holds
 //   1  the placer itself failed
-//   2  a bad call, an unreadable plan, or a first row that is not Main alone
+//   2  a bad call, an unreadable plan or canvas.json already there, or a
+//      first row that is not Main alone
 //   4  placed and written, but a rule is broken (printed one per line)
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
-import { checkCanvas, placeCanvas, previewSize } from "./board-prep/canvas"
+import {
+  BOARD_SUFFIX,
+  checkCanvas,
+  placeCanvas,
+  previewSize,
+  readPlan,
+} from "./board-prep/canvas"
 import type { CanvasIndex, CanvasPlan, Sizes } from "./board-prep/canvas"
 import { UsageError } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
+// The canvas.json already there, whose texts and titles are kept. One that
+// does not parse, or lacks its boards and notes, is a bad input to fix by
+// hand rather than a file to write over.
+function readPrevious(file: string): CanvasIndex | null {
+  if (!existsSync(file)) return null
+  let index: Partial<CanvasIndex> | null
+  try {
+    index = JSON.parse(readFileSync(file, "utf8")) as Partial<CanvasIndex>
+  } catch (error) {
+    throw new UsageError(`cannot read ${file}: ${(error as Error).message}`)
+  }
+  const isRecord = (value: unknown) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+  if (!isRecord(index) || !isRecord(index?.boards) || !isRecord(index?.notes))
+    throw new UsageError(`${file} has no boards and notes to keep`)
+  return index as CanvasIndex
+}
+
 function main(): number {
   let paths
   let plan: CanvasPlan
+  let previous: CanvasIndex | null
   try {
     const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--layout"])
     if (args.layout === undefined) throw new UsageError("--layout is required")
     paths = boardPaths(args.cacheDir)
     try {
-      plan = JSON.parse(readFileSync(args.layout, "utf8")) as CanvasPlan
+      plan = readPlan(JSON.parse(readFileSync(args.layout, "utf8")))
     } catch (error) {
       throw new UsageError(
         `--layout: cannot read ${args.layout}: ${(error as Error).message}`
       )
     }
-    if (!Array.isArray(plan.rows))
-      throw new UsageError("--layout: the plan has no rows")
+    previous = readPrevious(paths.canvas)
   } catch (error) {
     if (error instanceof UsageError) {
       console.error(`[canvas] ${error.message}`)
@@ -55,16 +80,13 @@ function main(): number {
   const sizes: Sizes = {}
   const unsized: Array<string> = []
   for (const file of existsSync(paths.src) ? readdirSync(paths.src) : []) {
-    if (!file.endsWith(".dc.html")) continue
+    if (!file.endsWith(BOARD_SUFFIX)) continue
     try {
       sizes[file] = previewSize(readFileSync(join(paths.src, file), "utf8"))
     } catch (error) {
       unsized.push(`${file}: ${(error as Error).message}`)
     }
   }
-  const previous = existsSync(paths.canvas)
-    ? (JSON.parse(readFileSync(paths.canvas, "utf8")) as CanvasIndex)
-    : null
   let index: CanvasIndex
   try {
     index = placeCanvas(plan, sizes, previous)

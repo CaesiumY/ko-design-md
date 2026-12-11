@@ -34,7 +34,7 @@ import {
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
-import { previewSize } from "./board-prep/canvas"
+import { BOARD_SUFFIX, previewSize } from "./board-prep/canvas"
 import { UsageError } from "./board-prep/plan"
 import { renderArtboard } from "./board-prep/render-page"
 import { isClean, judgeRender, summaryLine } from "./board-prep/render-report"
@@ -42,7 +42,6 @@ import type { RenderReport } from "./board-prep/render-report"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
-const SUFFIX = ".dc.html"
 
 async function main(): Promise<number> {
   let paths
@@ -53,8 +52,8 @@ async function main(): Promise<number> {
     names =
       args.boards ??
       (existsSync(paths.src) ? readdirSync(paths.src) : [])
-        .filter((file) => file.endsWith(SUFFIX))
-        .map((file) => file.slice(0, -SUFFIX.length))
+        .filter((file) => file.endsWith(BOARD_SUFFIX))
+        .map((file) => file.slice(0, -BOARD_SUFFIX.length))
         .sort()
     if (names.length === 0) throw new UsageError(`no artboard in ${paths.src}`)
     for (const name of names)

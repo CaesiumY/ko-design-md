@@ -4,13 +4,14 @@
 // artboard templates name the same `board-src/` and `board-render/` places.
 
 import { join } from "node:path"
+import { BOARD_SUFFIX } from "./canvas"
 import { UsageError, entryCache } from "./plan"
 
 export const BOARD_PREP_DIR = "board-prep"
 export const PROJECT_DIR = "board-src/project"
 export const RENDER_OUT_DIR = "board-render/out"
 export const CANVAS_FILE = "canvas.json"
-// An artboard's name is its file name without `.dc.html`; nothing that could
+// An artboard's name is its file name without the suffix; nothing that could
 // leave the project folder.
 const BOARD_NAME = /^[A-Za-z0-9_-]{1,80}$/
 
@@ -22,7 +23,7 @@ export function boardPaths(cacheDir: string) {
   return {
     src,
     canvas: join(src, CANVAS_FILE),
-    board: (name: string) => join(src, `${name}.dc.html`),
+    board: (name: string) => join(src, `${name}${BOARD_SUFFIX}`),
     out,
     report: (name: string) => join(out(name), "render-report.json"),
     png: (name: string) => join(out(name), `${name}.png`),
@@ -41,7 +42,8 @@ export interface BoardArgs {
 /**
  * `--cache <entry cache>` plus whichever of `--boards a,b` and `--layout file`
  * the command takes (`flags`). `repoRoot` is the repository whose entry
- * caches `--cache` may name.
+ * caches `--cache` may name. A flag given twice, or a board named twice, is a
+ * bad call: either would leave one of the two values unread.
  */
 export function parseBoardArgs(
   argv: Array<string>,
@@ -56,6 +58,7 @@ export function parseBoardArgs(
     const value = argv[i + 1]
     if (value === undefined || value.startsWith("--"))
       throw new UsageError(`${flag} requires a value`)
+    if (values.has(flag)) throw new UsageError(`${flag} is given twice`)
     values.set(flag, value)
     i++
   }
@@ -74,8 +77,13 @@ export function parseBoardArgs(
     for (const name of args.boards)
       if (!BOARD_NAME.test(name))
         throw new UsageError(
-          `--boards: "${name}" is not an artboard name (the file name without .dc.html)`
+          `--boards: "${name}" is not an artboard name (the file name without ${BOARD_SUFFIX})`
         )
+    const twice = args.boards.find(
+      (name, i) => args.boards?.indexOf(name) !== i
+    )
+    if (twice !== undefined)
+      throw new UsageError(`--boards names ${twice} twice`)
   }
   const layout = values.get("--layout")
   if (layout !== undefined) args.layout = layout

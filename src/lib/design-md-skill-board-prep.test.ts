@@ -212,7 +212,9 @@ describe("/design-md board prep board reference", () => {
     expect(num(/스티키 메모 하나\(`w` (\d+),/)).toBe(INTRO_W)
     expect(num(/줄과 줄 사이 세로 (\d+)px 이상/)).toBe(MIN_ROW_GAP)
     expect(num(/(\d+)px 이상 위/)).toBe(MIN_TITLE_ABOVE_ROW)
-    expect(num(/120 이 아니라 (\d+)px 이상/)).toBe(MIN_TITLED_ROW_GAP)
+    expect(num(new RegExp(`${MIN_ROW_GAP} 이 아니라 (\\d+)px 이상`))).toBe(
+      MIN_TITLED_ROW_GAP
+    )
     const sizes = /같아야 한다\((\d+)~(\d+)\)/.exec(rules)
     expect([Number(sizes?.[1]), Number(sizes?.[2])]).toEqual([
       MIN_SIZE,

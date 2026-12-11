@@ -3,7 +3,9 @@
 // (`references/board-prep-board.md`); this file computes them so no agent
 // places frames by hand. Pure, so the placement is testable without files.
 
-export const MAIN_FILE = "Main.dc.html"
+/** An artboard's file name is its name and this. */
+export const BOARD_SUFFIX = ".dc.html"
+export const MAIN_FILE = `Main${BOARD_SUFFIX}`
 
 /** Gaps and offsets of the placement rules, in px. */
 export const GAP_X = 80
@@ -64,6 +66,35 @@ export interface CanvasPlan {
   /** The first row is `Main` alone. */
   rows: Array<PlannedRow>
 }
+/**
+ * A plan read from JSON, or an error naming what is missing. Only the
+ * shape is checked here; `placeCanvas` holds it to the placement rules.
+ */
+export function readPlan(json: unknown): CanvasPlan {
+  const plan = json as Partial<CanvasPlan> | null
+  if (typeof plan !== "object" || plan === null)
+    throw new Error("the plan is not a JSON object")
+  if (typeof plan.title !== "string") throw new Error("the plan has no title")
+  if (typeof plan.intro !== "string") throw new Error("the plan has no intro")
+  if (!Array.isArray(plan.rows)) throw new Error("the plan has no rows")
+  plan.rows.forEach((row: Partial<PlannedRow> | null, i) => {
+    if (typeof row !== "object" || row === null || !Array.isArray(row.boards))
+      throw new Error(`row ${i + 1} has no boards`)
+    if (row.title !== undefined && typeof row.title !== "string")
+      throw new Error(`row ${i + 1} has a title that is not text`)
+    for (const board of row.boards as Array<Partial<PlannedBoard> | null>)
+      if (
+        typeof board !== "object" ||
+        board === null ||
+        typeof board.file !== "string" ||
+        typeof board.n !== "number" ||
+        typeof board.title !== "string"
+      )
+        throw new Error(`row ${i + 1} has a board without file, n and title`)
+  })
+  return plan as CanvasPlan
+}
+
 /** Each artboard file's `$preview` size. A planned board without one is skipped. */
 export type Sizes = Record<string, { w: number; h: number }>
 
@@ -153,6 +184,11 @@ export const MIN_TITLED_ROW_GAP = 380
 export const MIN_TITLE_ABOVE_ROW = 223
 export const MIN_SIZE = 40
 export const MAX_SIZE = 8000
+const SIZE_RANGE = `${MIN_SIZE} to ${MAX_SIZE}`
+const sizeIsOk = (w: number, h: number) =>
+  [w, h].every(
+    (side) => Number.isInteger(side) && side >= MIN_SIZE && side <= MAX_SIZE
+  )
 export const NOTE_FILLS = [
   "gray",
   "red",
@@ -231,9 +267,8 @@ export function checkCanvas(
     }
   }
   for (const frame of frames)
-    for (const side of [frame.w, frame.h])
-      if (!Number.isInteger(side) || side < MIN_SIZE || side > MAX_SIZE)
-        add("size", `${frame.file} is ${frame.w}x${frame.h}, not 40 to 8000`)
+    if (!sizeIsOk(frame.w, frame.h))
+      add("size", `${frame.file} is ${frame.w}x${frame.h}, not ${SIZE_RANGE}`)
 
   const numberOf = (title: unknown) =>
     typeof title === "string" && /^(\d+)\. /.test(title)
@@ -393,8 +428,7 @@ export function previewSize(html: string): { w: number; h: number } {
   const h = preview?.height
   if (typeof w !== "number" || typeof h !== "number")
     throw new Error("data-props has no $preview width and height")
-  for (const side of [w, h])
-    if (!Number.isInteger(side) || side < MIN_SIZE || side > MAX_SIZE)
-      throw new Error(`$preview is ${w}x${h}, not 40 to 8000`)
+  if (!sizeIsOk(w, h))
+    throw new Error(`$preview is ${w}x${h}, not ${SIZE_RANGE}`)
   return { w, h }
 }
