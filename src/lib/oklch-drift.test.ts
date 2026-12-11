@@ -285,7 +285,7 @@ describe("alignToPreviewNames", () => {
     expect([...alignToPreviewNames(input, "11st")]).toEqual([...input])
   })
 
-  it("never hands back the caller's own map, for any slug", () => {
+  it("never hands back the caller's own map, with or without an alias entry for the slug", () => {
     // A caller that mutates the result would corrupt `readDefinitions` output.
     const input = defs({ "gray-06": "oklch(0.67 0 0)" })
     expect(alignToPreviewNames(input, "11st")).not.toBe(input)

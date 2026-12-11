@@ -4,10 +4,11 @@
 // `./oklch-tolerance`: both answer "does this OKLCH decode to its annotated hex?",
 // and a second copy of the maths would be a second answer waiting to drift.
 //
-// Only `./contrast-pairs` goes back to sRGB, through `oklabToRgb`. No test re-runs
-// that classifier against `docs/preview-contrast-baseline.md`, so a wrong constant
-// in `oklabToRgb` fails no validator; the round trip in `oklch-convert.test.ts` (hex → Oklab
-// → the same 8-bit channels) is what holds it to the forward transform.
+// `./contrast-pairs` and `./contrast-gradient` go back to sRGB through `oklabToRgb`.
+// No test re-runs the pair classifier against `docs/preview-contrast-baseline.md`,
+// so a wrong constant in `oklabToRgb` can pass every validator; the round trip in
+// `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels) is what holds it
+// to the forward transform.
 
 export interface Oklab {
   L: number

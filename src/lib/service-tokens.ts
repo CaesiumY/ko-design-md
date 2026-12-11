@@ -3,7 +3,8 @@ import type { ServiceTokens } from "./content-types"
 // A token sidecar (`services/{slug}.tokens.json`) checked into the shape the site renders. The
 // server (`content-collection`) and the build of each entry's detail-page file
 // (`entry-modules-plugin.ts`, docs/adr/0018) both go through this, so a malformed sidecar fails
-// the same way on either path.
+// the same way on either path. Its errors use `[content-collection]`, the prefix the server's
+// other load errors carry.
 
 export function coerceServiceTokens(
   // eslint-disable-next-line no-restricted-syntax -- Narrows a token sidecar's parsed JSON.

@@ -233,8 +233,8 @@ describe("oklch-drift — catalogue coverage", () => {
 
   it("hands the value comparison the same declarations as the reference scanner", () => {
     // `before` is a minimal light-scope `oklch` scanner kept as the reference:
-    // the shared stylesheet scanner must read every declaration it reads, in
-    // order, on the real previews.
+    // the shared stylesheet scanner must read the same declarations, in order,
+    // on the real previews.
     const before = (html: string): Array<string> => {
       const blocks = [
         ...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi),
