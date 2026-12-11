@@ -44,6 +44,7 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 | `preview.md` | 프리뷰 HTML 가드 · 산문 감사 · 대비 게이트와 분류표 | `public/preview/` · 프리뷰 검사기 · 대비 측정 · 프리뷰 산문 감사 스킬 · design-md 스킬과 스테이징 |
 | `e2e.md` | E2E 스모크 | `e2e/` · `playwright.config.ts` |
 | `skill-wiring.md` | 스킬↔계약 테스트 배선 · use-design-md 가 빌드 소스인 것 | `.claude/skills/` · `.claude/agents/` · 스킬 테스트 |
+| `code-comments.md` | 코드 주석에 남기는 것과 지우는 것 · 주석만 바꾼 PR 의 비교 명령 | 코드 파일 |
 
 ## 기여 관례
 
