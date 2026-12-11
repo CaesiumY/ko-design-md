@@ -1,5 +1,3 @@
-import manifest from "./logo-copies.json"
-
 // Picks which file a logo <img> loads: a lossless WebP copy at 3x the drawn
 // size when one exists, else the original (ADR 0006: the original address and
 // the DESIGN.md `logo` field never change; copies are derived files under
@@ -30,7 +28,7 @@ export function logoCopyPath(fileName: string, width: LogoCopyWidth): string {
 export function pickLogoSrc(
   src: string | undefined,
   size: number,
-  copies: LogoCopies = manifest
+  copies: LogoCopies
 ): string | undefined {
   const fileName = src?.match(LOCAL_PNG)?.[1]
   if (!src || !fileName) return src

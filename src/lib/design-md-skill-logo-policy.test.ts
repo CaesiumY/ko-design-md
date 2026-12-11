@@ -104,11 +104,7 @@ describe("/design-md logo policy", () => {
     ).toMatch(/build-logo-copies/)
     expect(skill).toContain("pnpm logos:build")
     const notDo = skill.slice(skill.indexOf("## What this skill must NOT do"))
-    for (const path of [
-      "public/logos/w72/",
-      "public/logos/w240/",
-      "src/lib/logo-copies.json",
-    ])
+    for (const path of ["public/logos/w72/", "public/logos/w240/"])
       expect(notDo, `NOT-do list must allow ${path}`).toContain(path)
   })
 

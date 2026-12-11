@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import sharp from "sharp"
@@ -47,10 +53,30 @@ describe("buildLogoCopies / checkLogoCopies", () => {
     expect(problems.join("\n")).toMatch(/logos:build/)
   })
 
-  it("fails when a copy is missing, orphaned, or the manifest is stale", async () => {
+  it("fails when a copy is missing", async () => {
+    const dir = await fixture()
+    await buildLogoCopies(dir)
+    rmSync(join(dir, "w72", "big.webp"))
+    const problems = (await checkLogoCopies(dir)).join("\n")
+    expect(problems).toMatch(/w72\/big\.webp is missing for big\.png/)
+    expect(problems).not.toMatch(/w240/)
+  })
+
+  it("fails when a copy has no PNG original", async () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
     writeFileSync(join(dir, "w72", "ghost.webp"), "x")
-    expect((await checkLogoCopies(dir)).join("\n")).toMatch(/ghost/)
+    expect((await checkLogoCopies(dir)).join("\n")).toMatch(
+      /w72\/ghost\.webp has no PNG original/
+    )
+  })
+
+  it("fails when a copy exists for an original that no longer needs one", async () => {
+    const dir = await fixture()
+    await buildLogoCopies(dir)
+    writeFileSync(join(dir, "w72", "tiny.webp"), "x")
+    expect((await checkLogoCopies(dir)).join("\n")).toMatch(
+      /w72\/tiny\.webp: tiny\.png no longer needs a copy/
+    )
   })
 })

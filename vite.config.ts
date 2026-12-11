@@ -10,6 +10,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
 import { productionCacheRouteRules } from "./src/lib/cache-headers"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
+import { logoCopiesPlugin } from "./src/lib/logo-copies-plugin"
 import { requireSiteUrlPlugin } from "./src/lib/require-site-url-plugin"
 import { siteFrontmatterPlugin } from "./src/lib/site-frontmatter-plugin"
 import type { Plugin, UserConfig } from "vite"
@@ -218,6 +219,7 @@ const config = defineConfig({
   plugins: [
     requireSiteUrlPlugin(),
     previewSlugsPlugin(),
+    logoCopiesPlugin(),
     siteFrontmatterPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { logoCopies } from "virtual:logo-copies"
 import { pickLogoSrc } from "@/lib/logo-copy-src"
 import { localLogoPath } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
@@ -69,7 +70,7 @@ export function ServiceLogo({
 
   if (logo && !failed) {
     const original = localLogoPath(logo)
-    const picked = pickLogoSrc(original, size)
+    const picked = pickLogoSrc(original, size, logoCopies)
     const src = copyFailed ? original : picked
     return (
       <img
