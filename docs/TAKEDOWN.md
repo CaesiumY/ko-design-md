@@ -63,7 +63,7 @@
 - `services/{slug}.md` 삭제. 그 slug가 `src/lib/logo-takedowns.ts`의 `LOGO_TAKEDOWNS`에 있으면 함께 뺀다(남기면 같은 slug의 새 항목이 `missing-logo` 면제를 물려받는다 — 테스트가 막는다).
 - `public/preview/{slug}/preview.html` 삭제(프리뷰를 통째로 지우므로 깨진 이미지 우려는 없다).
 - [NOTICE](../NOTICE)의 「External preview fonts」 목록에 그 slug의 줄이 있으면 지운다(남기면 테스트가 막는다).
-- 로고 자산도 삭제한다 — `public/logos/{slug}.*` 및 프리뷰가 참조하던 추가 자산(위 '로고만 제거'의 `grep` 참조).
+- 로고 자산도 삭제한다 — `public/logos/{slug}.*` 및 프리뷰가 참조하던 추가 자산(위 '로고만 제거'의 `grep` 참조). 로고는 최대 7일 + 30일, 프리뷰는 최대 1시간 + 1일 동안 CDN 과 방문자 브라우저에 남을 수 있으니(값은 `src/lib/cache-headers.ts`) 즉시 사라져야 하면 CDN 캐시를 수동으로 비우고 요청자에게 지연을 알린다.
 - OG PNG(`public/og/{slug}.png`)는 **`.gitignore`된 빌드 산출물**이라 커밋된 파일이 없다 — 재배포 시 자동 반영된다.
 - **필수**: 삭제한 slug를 다른 항목이 본문에서 언급하는지 확인한다. 남겨두면 존재하지 않는 항목을 가리키는 서술이 잔존한다.
   ```bash

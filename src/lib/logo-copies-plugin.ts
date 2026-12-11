@@ -32,6 +32,7 @@ export function logoCopiesPlugin(): Plugin {
       }
       server.watcher.on("add", refresh)
       server.watcher.on("unlink", refresh)
+      server.watcher.on("change", refresh)
     },
     resolveId(id) {
       return id === LOGO_COPIES_MODULE_ID ? RESOLVED_ID : null

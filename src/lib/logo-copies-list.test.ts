@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -15,6 +15,17 @@ describe("listLogoCopies", () => {
     for (const f of ["b.webp", "a.webp", "ghost.webp"])
       writeFileSync(join(dir, "w72", f), "x")
     expect(listLogoCopies(dir)).toEqual({ 72: ["a.png", "b.png"] })
+  })
+
+  it("leaves out a copy older than its original (the logo was overwritten)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "logo-list-"))
+    for (const f of ["a.png", "b.png"]) writeFileSync(join(dir, f), "x")
+    mkdirSync(join(dir, "w72"))
+    for (const f of ["a.webp", "b.webp"])
+      writeFileSync(join(dir, "w72", f), "x")
+    const old = new Date(Date.now() - 60_000)
+    utimesSync(join(dir, "w72", "a.webp"), old, old)
+    expect(listLogoCopies(dir)).toEqual({ 72: ["b.png"] })
   })
 
   it("is empty at a width whose folder does not exist", () => {
