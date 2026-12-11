@@ -2,9 +2,12 @@ import { lint } from "@google/design.md/linter"
 import { buildSiteDoc } from "./content-parser"
 import {
   CONSUMED_KEYS,
+  FONT_SRC_KEY_SHAPE,
   KNOWN_FRONTMATTER_KEYS,
   entriesOf,
   findKey,
+  fontSrcStack,
+  isKnownFrontmatterKey,
   readFrontmatter,
   tokenText,
 } from "./frontmatter"
@@ -2003,6 +2006,9 @@ function separatorFix(name: string): string {
 
 function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
   const issues: Array<ValidationIssue> = []
+  const fontStacks = new Set(
+    entriesOf(findKey(read.keys, "fonts")).map((row) => row.key)
+  )
   // Judged on the keys as YAML reads them, so a quoted or escaped spelling
   // (`"sources"`, `"sour\u0063es"`) is the key it reads as.
   for (const { key } of read.keys) {
@@ -2011,11 +2017,28 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
       continue
     }
-    if (KNOWN_FRONTMATTER_KEYS.includes(key)) continue
+    const stack = fontSrcStack(key)
+    if (stack !== undefined) {
+      if (!fontStacks.has(stack))
+        issues.push(
+          warn(
+            "font-src-without-stack",
+            "frontmatter",
+            `\`${key}\` records where the \`fonts:\` stack \`${stack}\` loads from, and the \`fonts:\` map has no \`${stack}\`, so no reader can tell which face the address is for. If the key is misspelt, name it after the stack it loads (\`<stack>-src\`); otherwise add the \`${stack}\` stack to \`fonts:\`.`
+          )
+        )
+      continue
+    }
+    if (isKnownFrontmatterKey(key)) continue
     // A known key followed at once by a colon (`name:: 토스`,
     // `design_system_name:x: y`) is an extra colon: YAML reads the key up to
     // the colon-space, so the value meant for the known key is lost.
-    const meant = KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`))
+    // A font source key is a shape, not a list entry, so it is matched on what
+    // stands before the first colon.
+    const head = key.split(":")[0]
+    const meant =
+      KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`)) ??
+      (key.includes(":") && fontSrcStack(head) !== undefined ? head : undefined)
     if (meant !== undefined) {
       issues.push(
         block(
@@ -2029,7 +2052,7 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
         warn(
           "unknown-frontmatter-key",
           "frontmatter",
-          `Unknown frontmatter key \`${key}\` (ignored by the site) — likely a typo for one of: ${KNOWN_FRONTMATTER_KEYS.join(", ")}.`
+          `Unknown frontmatter key \`${key}\` (ignored by the site) — likely a typo for one of: ${[...KNOWN_FRONTMATTER_KEYS, FONT_SRC_KEY_SHAPE].join(", ")}.`
         )
       )
     }
@@ -2473,7 +2496,7 @@ function checkSpecLint(
     // so the cause is not a stray fence or a typo: one of its values looks
     // like a token (a CSS dimension such as `16px`/`40%`, or a hex), and the
     // linter reports the whole map as tokens it will ignore.
-    if (KNOWN_FRONTMATTER_KEYS.includes(key)) {
+    if (isKnownFrontmatterKey(key)) {
       issues.push(
         block(
           "spec-token-like-map",

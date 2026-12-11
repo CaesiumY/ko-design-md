@@ -35,6 +35,7 @@ import {
 } from "../src/lib/preview-halves"
 import { standardSeverity } from "../src/lib/preview-standard-backlog"
 import { validatePreviewPair } from "../src/lib/preview-validator"
+import { WALKED_SHEET } from "../src/lib/preview-external-fonts"
 import {
   DARK_PREVIEW_FILE,
   LIGHT_PREVIEW_FILE,
@@ -47,6 +48,19 @@ import type { ValidationIssue } from "../src/lib/draft-validator"
 
 const PREVIEW_DIR = fileURLToPath(new URL("../public/preview", import.meta.url))
 const SERVICES_DIR = fileURLToPath(new URL("../services", import.meta.url))
+const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url))
+
+/**
+ * A style sheet under public/preview/ by its path from the site root, for the
+ * font source check to count what a preview's linked sheet (the shared base
+ * sheet) loads in turn. Nothing outside public/preview/ is read, and only the
+ * paths the check itself walks (`WALKED_SHEET`, no percent-encoding).
+ */
+function readSheet(path: string): string | undefined {
+  if (!WALKED_SHEET.test(path) || path.includes("..")) return undefined
+  const file = join(PUBLIC_DIR, path)
+  return existsSync(file) ? readFileSync(file, "utf8") : undefined
+}
 
 interface CliArgs {
   slug?: string
@@ -209,6 +223,7 @@ function validateSlugDir(
     designMdRaw: readFileSync(mdPath, "utf8"),
     expectedLogoSrc,
     expectedWordmarkSrc,
+    readSheet,
     standard: standardSeverity(slug),
   })
 }
@@ -306,6 +321,7 @@ function runStaging(args: CliArgs): void {
       designMdRaw: readFileSync(args.designMd, "utf8"),
       expectedLogoSrc: normalizeLogoSrc(args.expectedLogoSrc),
       expectedWordmarkSrc: normalizeLogoSrc(args.expectedWordmarkSrc),
+      readSheet,
       // A staged preview is a new entry and belongs to no backlog, so the
       // standard is its to follow, and the same file is blocked once it is
       // placed under public/preview/. It only warns here until the onboarding

@@ -465,16 +465,35 @@ export const CONSUMED_KEYS: ReadonlyArray<keyof ServiceFrontmatter> = [
 const FILE_ONLY_KEYS: ReadonlyArray<string> = [
   ...FRONTMATTER_MAP_KEYS,
   "preview_css_vars",
-  // Where a face loads from: the keys the skill docs name, one per `fonts:` stack
-  // a source may be recorded for. The allowlist and the authoring docs have to
-  // agree, or the first entry that uses a documented key gets a warning that is
-  // just noise.
-  "font-display-src",
-  "font-sans-src",
-  "font-mono-src",
 ]
 
 export const KNOWN_FRONTMATTER_KEYS: ReadonlyArray<string> = [
   ...CONSUMED_KEYS,
   ...FILE_ONLY_KEYS,
 ]
+
+// Where a face loads from: a top-level key named after the `fonts:` stack it
+// loads, with `-src` after it (`font-sans` → `font-sans-src`). A stack name may
+// hold several words (`font-family-mono` → `font-family-mono-src`) and need not
+// start with `font-` (lg-electronics has `kr-sans`), so the keys are a shape
+// rather than a list: a list of three let every other stack's address read as
+// an unknown key, and the preview check skipped it. No other top-level key
+// ends in `-src`; one whose stack the entry lacks is the draft validator's to
+// report.
+const FONT_SRC_KEY = /^([A-Za-z0-9_-]+)-src$/
+
+/** How the unknown-key message names the font source keys. */
+export const FONT_SRC_KEY_SHAPE = "<fonts: stack>-src"
+
+/** The `fonts:` stack a font source key loads (`font-sans-src` → `font-sans`),
+ *  or undefined when the key is not one. Whether the entry has that stack is
+ *  the draft validator's to report. */
+export function fontSrcStack(key: string): string | undefined {
+  return FONT_SRC_KEY.exec(key)?.[1]
+}
+
+/** Whether a top-level key is one the catalog knows: a listed key, or a font
+ *  source key of any stack. */
+export function isKnownFrontmatterKey(key: string): boolean {
+  return KNOWN_FRONTMATTER_KEYS.includes(key) || fontSrcStack(key) !== undefined
+}
