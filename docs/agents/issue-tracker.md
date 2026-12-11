@@ -14,6 +14,12 @@
 
 저장소는 `git remote -v` 로 추론한다 — 클론 안에서 실행하면 `gh` 가 알아서 한다.
 
+**GraphQL 이 막힌 환경**(클라우드 세션 등)에서는 `gh issue view`·`gh issue list`·`gh pr view` 가 403 으로 실패한다. REST 로 읽는다.
+
+- 이슈: `gh api repos/CaesiumY/ko-design-md/issues/<number>` (본문은 `--jq .body`), 코멘트는 `.../issues/<number>/comments`
+- PR: `gh api repos/CaesiumY/ko-design-md/pulls/<number>`, 변경 파일은 `.../pulls/<number>/files`, 합칠 수 있는지는 `--jq '{mergeable,mergeable_state}'`
+- 여러 쪽은 `per_page=100&page=N` 으로 넘긴다(아래 PR 댓글 항목의 `--paginate` 주의가 그대로 적용된다).
+
 ## PR 을 트리아지 대상으로 삼는가
 
 **PRs as a request surface: no.** _(외부 PR 을 기능 요청으로 다룬다면 `yes` 로 바꾼다. `/triage` 가 이 플래그를 읽으므로 이 영어 문구는 그대로 둔다.)_
