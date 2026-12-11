@@ -71,7 +71,6 @@ paths:
   | `TOKEN_COVERAGE` | `token-coverage.test.ts` | 항상 (양방향 정확값) |
   | `BASELINE_TABLE` | `contrast-baseline.ts` | 항상 (슬러그마다 **4행**) |
   | `NOTICE` 자산 인벤토리 | `NOTICE` | `public/logos/` 에 새 파일을 놓을 때 (로고 필수라 사실상 늘 — 기존 파일을 재사용할 때만 빠진다) |
-  | `public/logos/w72/` · `w240/` | `pnpm logos:build` 결과를 커밋 | `public/logos/` 에 PNG 를 놓거나 바꿀 때 (`logos:check` 게이트가 막는다. `/design-md` 스킬은 Stage 11 에서 돌린다) |
   | `NOTICE` 외부 글꼴 목록 (External preview fonts) | `NOTICE` | 프리뷰가 외부 글꼴을 불러올 때 (주소마다 한 줄, 양방향 — 실패 메시지가 적을 줄을 낸다) |
   | missing-primary 배열 | `google-designmd-corpus.test.ts` | `primary` 라는 이름의 토큰이 **없을 때** |
   | `KNOWN_SPEC_LIMITATIONS` | `src/lib/spec-limitations.ts` | `%` radius 를 쓸 때 |

@@ -73,10 +73,6 @@ export const GATE_STEPS: ReadonlyArray<GateStep> = [
     guards: "services/*.tokens.json 이 소스 md 와 같은지",
   },
   {
-    script: "logos:check",
-    guards: "public/logos/w72, w240 의 WebP 사본이 PNG 원본과 같은지",
-  },
-  {
     script: "audit:oklch",
     guards: "OKLCH 와 병기 hex 의 일치, 프리뷰가 md 정의와 어긋나지 않는지",
   },

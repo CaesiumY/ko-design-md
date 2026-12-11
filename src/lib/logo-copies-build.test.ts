@@ -1,15 +1,9 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
-import { buildLogoCopies, checkLogoCopies } from "./logo-copies-build"
+import { buildLogoCopies } from "./logo-copies-build"
 
 // Seeded noise: a 300px PNG of it is large and a 72px lossless copy is smaller;
 // an 8px one is so small that its WebP copy comes out larger than the PNG.
@@ -35,49 +29,26 @@ async function fixture() {
   return dir
 }
 
-describe("buildLogoCopies / checkLogoCopies", () => {
+describe("buildLogoCopies", () => {
   it("makes copies only where smaller than the original, never for SVG", async () => {
     const dir = await fixture()
-    const manifest = await buildLogoCopies(dir)
-    expect(manifest).toEqual({ 72: ["big.png"], 240: ["big.png"] })
+    expect(await buildLogoCopies(dir)).toEqual({ 72: ["big.png"] })
     expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp"])
-    expect(await checkLogoCopies(dir)).toEqual([])
   })
 
-  it("fails when an original changes after its copy was made", async () => {
+  it("is resized to fit 72px", async () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
-    writeFileSync(join(dir, "big.png"), await png(300, 3))
-    const problems = await checkLogoCopies(dir)
-    expect(problems.join("\n")).toMatch(/big\.png/)
-    expect(problems.join("\n")).toMatch(/logos:build/)
+    const meta = await sharp(join(dir, "w72", "big.webp")).metadata()
+    expect([meta.width, meta.height]).toEqual([72, 72])
   })
 
-  it("fails when a copy is missing", async () => {
-    const dir = await fixture()
-    await buildLogoCopies(dir)
-    rmSync(join(dir, "w72", "big.webp"))
-    const problems = (await checkLogoCopies(dir)).join("\n")
-    expect(problems).toMatch(/w72\/big\.webp is missing for big\.png/)
-    expect(problems).not.toMatch(/w240/)
-  })
-
-  it("fails when a copy has no PNG original", async () => {
+  it("rebuilds from scratch: a stale copy of a removed original goes away", async () => {
     const dir = await fixture()
     await buildLogoCopies(dir)
     writeFileSync(join(dir, "w72", "ghost.webp"), "x")
-    expect((await checkLogoCopies(dir)).join("\n")).toMatch(
-      /w72\/ghost\.webp has no PNG original/
-    )
-  })
-
-  it("fails when a copy exists for an original that no longer needs one", async () => {
-    const dir = await fixture()
-    await buildLogoCopies(dir)
     writeFileSync(join(dir, "w72", "tiny.webp"), "x")
-    // Reported once, as "no longer needs a copy" — not also as an orphan.
-    expect(await checkLogoCopies(dir)).toEqual([
-      "w72/tiny.webp: tiny.png no longer needs a copy — run `pnpm logos:build` and commit the result",
-    ])
+    await buildLogoCopies(dir)
+    expect(readdirSync(join(dir, "w72"))).toEqual(["big.webp"])
   })
 })

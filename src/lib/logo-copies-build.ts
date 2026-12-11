@@ -1,5 +1,4 @@
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -11,7 +10,7 @@ import sharp from "sharp"
 import { LOGO_COPY_WIDTHS, emptyLogoCopies } from "./logo-copy-src"
 import type { LogoCopies, LogoCopyWidth } from "./logo-copy-src"
 
-// Node-only: makes and checks the WebP copies of the PNG logos. The browser
+// Node-only: makes the WebP copies of the PNG logos. The browser
 // side is logo-copy-src.ts. SVGs get no copy; a copy that is not smaller than
 // its original is not kept (the original is served instead).
 
@@ -30,14 +29,6 @@ async function makeCopy(png: Buffer, width: LogoCopyWidth): Promise<Buffer> {
     .toBuffer()
 }
 
-async function pixels(buf: Buffer) {
-  const { data, info } = await sharp(buf)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
-  return { data, w: info.width, h: info.height }
-}
-
 /** Rewrites every copy under `dir/w{width}/` and returns what exists. */
 export async function buildLogoCopies(dir: string): Promise<LogoCopies> {
   const out = emptyLogoCopies()
@@ -54,37 +45,4 @@ export async function buildLogoCopies(dir: string): Promise<LogoCopies> {
     }
   }
   return out
-}
-
-/** The ways the committed copies disagree with the originals; empty when in sync. */
-export async function checkLogoCopies(dir: string): Promise<Array<string>> {
-  const problems: Array<string> = []
-  const fix = "run `pnpm logos:build` and commit the result"
-  for (const width of LOGO_COPY_WIDTHS) {
-    const sub = join(dir, `w${width}`)
-    const have = new Set(existsSync(sub) ? readdirSync(sub) : [])
-    for (const name of pngs(dir)) {
-      const original = readFileSync(join(dir, name))
-      const fresh = await makeCopy(original, width)
-      const keep = fresh.length < original.length
-      const file = copyName(name)
-      const present = have.delete(file)
-      if (!keep) {
-        if (present)
-          problems.push(`w${width}/${file}: ${name} no longer needs a copy`)
-        continue
-      }
-      const path = join(sub, file)
-      if (!existsSync(path)) {
-        problems.push(`w${width}/${file} is missing for ${name}`)
-        continue
-      }
-      const [a, b] = [await pixels(readFileSync(path)), await pixels(fresh)]
-      if (a.w !== b.w || a.h !== b.h || !a.data.equals(b.data))
-        problems.push(`w${width}/${file} differs from ${name}`)
-    }
-    for (const orphan of have)
-      problems.push(`w${width}/${orphan} has no PNG original`)
-  }
-  return problems.map((p) => `${p} — ${fix}`)
 }

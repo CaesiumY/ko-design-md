@@ -4,6 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render } from "@testing-library/react"
 import { ServiceLogo } from "./service-logo"
 
+// The real list comes from public/logos/w72, which is build output and absent
+// in a fresh checkout.
+vi.mock("virtual:logo-copies", () => ({
+  logoCopies: { 72: ["toss-logotype.png"] },
+}))
+
 // What each commit put on screen. The final DOM alone cannot tell "the right
 // thing on the first commit" from "the wrong thing, then an effect fixed it" —
 // `rerender` runs inside act, which flushes that effect before returning.
@@ -110,7 +116,7 @@ describe("ServiceLogo", () => {
     expect(container.textContent).toBe("T")
   })
 
-  it("loads the 3x WebP copy of a PNG logo, and the original of an SVG", () => {
+  it("loads the 3x WebP copy of a PNG logo at 24px, the original at 80px, and the original of an SVG", () => {
     const png = "https://getdesign.kr/logos/toss-logotype.png"
     const home = render(<ServiceLogo name="toss" logo={png} size={24} />)
     expect(home.container.querySelector("img")?.getAttribute("src")).toBe(
@@ -119,7 +125,7 @@ describe("ServiceLogo", () => {
     cleanup()
     const detail = render(<ServiceLogo name="toss" logo={png} size={80} />)
     expect(detail.container.querySelector("img")?.getAttribute("src")).toBe(
-      "/logos/w240/toss-logotype.webp"
+      "/logos/toss-logotype.png"
     )
     cleanup()
     const svg = render(<ServiceLogo name="a" logo={A} size={24} />)
