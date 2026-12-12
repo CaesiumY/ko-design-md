@@ -589,7 +589,7 @@ font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@92
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-12).** 표시 서체 다섯(한나체 Pro, 한나체 Air, 주아체, 도현체, 연성체)에 불러오는 주소를 적었다. 우아한형제들의 글꼴 라이선스 정책은 이 다섯을 이름으로 들어 무료 배포 글꼴로 적고, SIL Open Font License 1.1 로 허락한다 [src:16]. 주소는 우아한형제들 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다. 글림체는 타자로 칠 수 있는 글꼴이 아니라 자음과 모음을 하나씩 끌어다 쓰는 그림글자여서 [src:9] 불러올 웹글꼴이 없고, 주소를 적지 않는다.
+> **글꼴 주소 추가(2026-12-12).** 표시 서체 여섯(한나체 Pro, 한나체 Air, 주아체, 도현체, 연성체, 그리고 `font-display` 목록의 둘째 이름인 한나체)의 불러오는 주소를 적었다. 앞의 다섯은 각자의 주소 키에, 한나체는 키 하나에 주소 하나라 아래 본문 문장에 적는다. 우아한형제들의 글꼴 라이선스 정책은 이 여섯을 이름으로 들어 무료 배포 글꼴로 적고, SIL Open Font License 1.1 로 허락한다 [src:16]. 주소는 우아한형제들 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다. 글림체는 주소를 적지 않는다. 배민은 글림체를 설치할 수 있는 폰트가 아닌 그림글자로 내놓았고, 자음과 모음을 하나씩 끌어다 조합해 쓰는 것이라고 적는다 [src:9].
 
 배민의 타이포그래피는 두 갈래로 분리된다. **헤드라인은 한글 손글씨 시리즈(BM 한나/주아/도현/연성/글림체)**, **본문은 Pretendard Variable**. 한나체 line-height는 1.0~1.1로 본문 1.5보다 훨씬 좁고, 디스플레이 사이즈는 일반 웹 폰트 스케일보다 1.5~2배 크다 [src:12].
 
@@ -597,7 +597,7 @@ font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@92
 
 BM 시리즈는 모두 SIL Open Font License 1.1로 상업·임베딩 무료다 [src:5][src:10][src:11]. 핸드오프는 5종을 jsDelivr `fonts-archive` 미러를 통해 woff2/woff로 로드한다. 2024 리브랜드 시점에 자체 폰트 **WORK**가 공개됐지만 외부 배포 전이므로 본 문서 스택은 한나체 시리즈를 유지한다 [src:1].
 
-불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 시트이고, 각 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다. `font-display` 목록의 둘째 이름 한나체 11주년(`BM HANNA 11yrs`)은 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 에서 불러온다. 글림체(`{fonts.font-display-cursive}`)는 불러올 웹글꼴이 없다.
+불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 시트이고, 각 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 에서 불러온다. 이 시트가 선언하는 이름도 `BM HANNA 11yrs` 다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
 
 ### Type scale & semantic classes
 
@@ -1281,4 +1281,4 @@ iOS 상태표시줄 아래 위치하는 검색 화면 헤더. 좌측 `←` back,
 13. https://www.iconsumer.or.kr/news/articleView.html?idxno=4988 — 배민 폰트 마케팅, B급 문화 페르소나
 14. https://www.baemin.com — 배민 웹. 페이지가 싣는 `_next/static/css/` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-color-*`·`--sem-*`·`--com-*` 커스텀 프로퍼티를 담는다.
 15. https://ceo.baemin.com — 배민 사장님 사이트. 페이지가 싣는 `ceo-cdn.baemin.com` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-blue-*`·`--sem-blue-*` 커스텀 프로퍼티를 담는다.
-16. https://www.woowahan.com/fonts/license — 우아한형제들의 배달의민족 글꼴 라이선스 정책. 무료 배포 글꼴(한나체, 한나체 Air, 한나체 Pro, 주아체, 도현체, 연성체 등)의 사용 범위와 SIL Open Font License 1.1 전문을 싣는다. **봇 요청에는 403을 반환한다(WAF)** — 브라우저로 열어야 읽힌다.
+16. https://www.woowahan.com/fonts/license — 우아한형제들의 배달의민족 글꼴 라이선스 정책. 무료 배포 글꼴(한나체, 한나체 Air, 한나체 Pro, 주아체, 도현체, 연성체 등)의 사용 범위, 예약 글꼴 이름과 SIL Open Font License 1.1 전문을 싣는다. **봇 요청에는 403을 반환한다(WAF)** — 브라우저로 열어야 읽힌다.
