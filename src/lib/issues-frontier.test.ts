@@ -296,6 +296,10 @@ describe("buildFrontier", () => {
       "```md\n## Blocked by\n\n#882\n```",
     ],
     [
+      "a Blocked by line whose bold next word is not an issue",
+      "Blocked by **design**, see #882",
+    ],
+    [
       "an issue in the paragraph after a Blocked by: list",
       "Blocked by:\n- #12\n\n관련: #882",
     ],
@@ -404,6 +408,13 @@ describe("buildFrontier", () => {
       "after a ~~~ line whose info string has a backtick",
       "~~~ js`x\n#12\n~~~\nBlocked by: #882",
     ],
+    ["on a line with the issue number in bold", "Blocked by **#882**"],
+    [
+      "on a line with the issue number in underscore bold",
+      "Blocked by __#882__",
+    ],
+    ["on a line with a space before the colon", "Blocked by : #882"],
+    ["on a bold line with a space before the colon", "**Blocked by** : #882"],
     ["in a list under a bare Blocked by line", "Blocked by\n- #882"],
     ["in a list under a bold Blocked by line", "**Blocked by**\n- #882"],
     [

@@ -225,17 +225,18 @@ export interface Frontier {
 
 // The wayfinder fallback for repositories without issue dependencies: a line
 // that starts with `Blocked by` (any case, `Blocked-by`, bold; as a list or
-// checkbox item, or in a quote). With a colon right after `by` every issue
-// reference on the line counts. Without one the next word has to be a
-// reference, which keeps prose out (`Blocked by design, ...`); the price is
-// that such a line counts later references too (`Blocked by #1's author, #2`).
+// checkbox item, or in a quote). With a colon after `by` (spaces before it
+// too) every issue reference on the line counts. Without one the next word
+// has to be a reference, bold or in a link or code, which keeps prose out
+// (`Blocked by design, ...`); the price is that such a line counts later
+// references too (`Blocked by #1's author, #2`).
 const BLOCKED_BY_LINE =
-  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?\**blocked[ \t-]+by\b\**(:?)\**[ \t]*(.*)$/gim
-const STARTS_WITH_REF = /^[[(`]*(?:[\w.-]+\/[\w.-]+)?#\d/
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?\**blocked[ \t-]+by\b\**[ \t]*(:?)\**[ \t]*(.*)$/gim
+const STARTS_WITH_REF = /^[[(`*_]*(?:[\w.-]+\/[\w.-]+)?#\d/
 // `#123` and not `owner/repo#123`. The full form and the address of this
 // repository's own issues are not read either: this module does not know the
 // repository's name.
-const ISSUE_REF = /(?<![\w/])#(\d+)/g
+const ISSUE_REF = /(?<![0-9A-Za-z/])#(\d+)/g
 // The form most tickets here use: a `Blocked by` heading with the blockers on
 // the lines under it. The section runs to the next heading of the same or a
 // higher level, or a rule; a section with no reference (`None - can start
