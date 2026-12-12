@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="https://static.toss.im/tps/main.css">
 <link rel="stylesheet" href="https://static.toss.im/tps/others.css">
-<!-- 토스페이스: design.md 의 font-family-emoji-src 와 같은 주소(권리자 저장소, 커밋 고정). 이 페이지의 글꼴 목록에는
-     넣지 않아 그려지는 글자는 바뀌지 않는다. 출처 표시: 이 페이지는 토스팀에서 제공한 토스페이스를 불러온다 -->
+<!-- 토스페이스: design.md 의 font-family-emoji-src 와 같은 주소(권리자 저장소, 커밋 고정). 이모지를 그림으로 쓰는 칸의 글꼴
+     목록에만 넣는다. 출처 표시: 이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css">
 <script>
   // 위 두 스타일시트의 글꼴 선언에는 font-display 가 없어, 파일을 받는 동안 글자가 비어 보인다.
@@ -489,6 +489,10 @@
   .av.av-blue { background: var(--tds-blue-50); }
   .av.av-grey { background: var(--tds-bg-fill-weak); }
   .av.av-warm { background: var(--tds-orange-300); }
+  /* 토스페이스는 이모지를 그림 자산으로 쓰는 칸에만 건다. 글 속에 섞인 이모지(.rx)는 넣지 않는다 */
+  .av, .ic-circle, .b-av, .gl-ic, .p-av, .done-illo, .ic-btn {
+    font-family: "Tossface", "Toss Product Sans", "Pretendard Variable", sans-serif;
+  }
   .lrow .body { flex: 1; min-width: 0; }
   .ttl { font-size: 15px; font-weight: 600; color: var(--tds-grey-900); letter-spacing: -0.005em; }
   .sub { font-size: 13px; color: var(--tds-fg-secondary); margin-top: 2px; }
