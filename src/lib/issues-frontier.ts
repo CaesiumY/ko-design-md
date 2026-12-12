@@ -346,9 +346,10 @@ function visibleLines(body: string): Array<string> {
 // A `Blocked by` line naming nothing (`Blocked by:`, `**Blocked by**`, or
 // bare) leads a list on the lines below, to a heading or a rule. Blank lines
 // do not end it, as GitHub draws a list with blank lines between its items as
-// one list; the first line after a blank one has to be a list item, so a
-// paragraph that follows is not read.
+// one list; the first line after a blank one has to be a list item or
+// indented under one, so a paragraph that follows is not read.
 const LIST_ITEM = /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]/
+const ITEM_CONTINUATION = /^(?: {2,}|\t)\S/
 const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
 const leadsList = (line: string) =>
   BLOCKED_BY_LEAD.exec(line)?.[2].replace(/[*:\s]/g, "") === ""
@@ -364,7 +365,10 @@ function blockedBySection(
     const ends =
       HEADING.test(line) ||
       RULE.test(line) ||
-      (lead?.gap === true && !blank && !LIST_ITEM.test(line))
+      (lead?.gap === true &&
+        !blank &&
+        !LIST_ITEM.test(line) &&
+        !ITEM_CONTINUATION.test(line))
     if (lead !== null && !ends) {
       lead.gap = blank
       if (namesOpen(line, open)) return true
