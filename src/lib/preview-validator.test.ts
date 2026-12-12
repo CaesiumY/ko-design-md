@@ -2376,7 +2376,7 @@ describe("validatePreviewPair — focusable control inside role=img", () => {
   })
 })
 
-// ── parsing edge cases ───────────────────────────────────────────────────────
+// ── markup and CSS edge cases ────────────────────────────────────────────────
 
 describe("validatePreviewPair — markup and CSS edge cases", () => {
   it("accepts single-quoted attributes in structural checks", () => {

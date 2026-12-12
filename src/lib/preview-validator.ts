@@ -124,9 +124,8 @@ const TOKENS_CSS_HREF = "/preview/_runtime/tokens.css"
 // ⚠️ 아래 두 임계값을 바꾸거나 **무엇을 재는지가 바뀌면** 문서의 **200 KiB
 // 자가 점검선도 함께 다시 계산한다.** 프리뷰를 쓰는 에이전트는 brotli 를 계산할
 // 수 없어서 rubric-preview.md · preview-html-author.md · preview-html-reviewer.md
-// 가 raw 프록시를 준다. 그 수는 코퍼스의 최저 압축률로 역산한 값이라(40 KiB
-// brotli ÷ 16.4% ≈ raw 245 KiB), 하드캡 안쪽이면서 실제 최대 파일보다 위에
-// 있어야 한다. 재는 대상이 바뀌면 임계값을 건드리지 않아도 압축률과 최대 파일이
+// 가 raw 프록시를 준다. 그 수는 하드캡을 코퍼스의 최저 압축률로 나눠 역산한
+// 값이라, 하드캡 안쪽이면서 실제 최대 파일보다 위에 있어야 한다. 재는 대상이 바뀌면 임계값을 건드리지 않아도 압축률과 최대 파일이
 // 바뀌어 이 수가 거짓이 될 수 있다.
 //
 // 계약 테스트(design-md-skill-machine-gate.test.ts)는 이 역산을 다시 하지 않고,
@@ -554,8 +553,8 @@ function uniqueTokenNameCount(names: Array<string>): number {
  * This walks `<body>` and reads text nodes plus every attribute value — an
  * identifier in `alt` or `aria-label` is read aloud and indexed, so it is as
  * unlabelled as one in prose. `<head>` and `<style>` bodies, which a reader
- * never sees, are not read. Fixtures pin both: attribute values are read, and
- * `<head>` and `<style>` bodies are not.
+ * never sees, are not read. Fixtures pin that an `alt` value is read and a
+ * `<style>` body is not.
  */
 interface GovNode {
   isDummy: boolean
