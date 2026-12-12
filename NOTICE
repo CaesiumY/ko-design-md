@@ -61,11 +61,11 @@ does not read.
   11st            https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff
   11st            https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff
   11st            https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/BMDOHYEON.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/BMHANNAAir.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/BMHANNAPro.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/BMJUA.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/BMYEONSUNG.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/subsets/BMHANNAPro-dynamic-subset.css
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/subsets/BMJUA-dynamic-subset.css
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/subsets/BMYEONSUNG-dynamic-subset.css
   banksalad       https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   bezier          https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
   chzzk           https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2
