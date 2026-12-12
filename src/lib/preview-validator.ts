@@ -22,7 +22,7 @@ import {
   withoutStrings,
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
-import { pageFontUrls } from "./preview-external-fonts"
+import { leavesSite, pageFontUrls } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
@@ -2450,8 +2450,9 @@ function checkDarkSheetCopy(
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word, so it blocks. What this check cannot read only warns,
- * under another rule: the author may have no spelling that would satisfy it.
+ * stack without a word, so it blocks. Where this check cannot tell (a load it
+ * cannot read, or a recorded address that names no other server), it only warns,
+ * under another rule, since no edit to the preview might answer a block.
  */
 function checkFontSrcsLoaded(
   name: string,
@@ -2487,6 +2488,17 @@ function checkFontSrcsLoaded(
   }
   for (const { key, address } of fontSrcs) {
     if (loaded.has(address)) continue
+    // `loaded` holds only addresses on another server.
+    if (!leavesSite(address)) {
+      issues.push(
+        warn(
+          "font-load-unreadable",
+          name,
+          `the design.md's \`${key}\` address (${address}) names no other server, and this check compares only addresses that do, so it cannot tell whether ${name} loads it. Check it by hand, or record in the design.md the full https:// address the face loads from.`
+        )
+      )
+      continue
+    }
     issues.push(
       block(
         "font-display-link-missing",
@@ -2633,10 +2645,11 @@ export function validatePreviewPair(
   // theme — see `checkServedSize`, `checkReducedMotion` and `checkStrayBraces`.
   // The fallback treats each half as its own file, which is what the split
   // layout is and what every fixture that omits `served` means.
-  for (const doc of input.served ?? [
+  const served = input.served ?? [
     { name: "the light half", html: input.lightRaw, bytes: input.lightBytes },
     { name: "the dark half", html: input.darkRaw, bytes: input.darkBytes },
-  ]) {
+  ]
+  for (const doc of served) {
     checkServedSize(doc, issues)
     checkReducedMotion(doc, issues)
     checkStrayBraces(doc, issues)
@@ -2663,17 +2676,9 @@ export function validatePreviewPair(
     }
   }
 
+  // Fonts are per download too: a merged file is one page to the browser.
   if (fontSrcs.length > 0) {
-    // A browser loads a merged file's fonts as one page, so it is checked once,
-    // as served. One served document is that layout (see `PreviewHalves.served`).
-    const documents =
-      input.served?.length === 1
-        ? input.served
-        : [
-            { name: "the light half", html: input.lightRaw },
-            { name: "the dark half", html: input.darkRaw },
-          ]
-    for (const { name, html } of documents) {
+    for (const { name, html } of served) {
       checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
     }
   }

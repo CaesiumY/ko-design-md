@@ -1114,6 +1114,31 @@ describe("validatePreviewPair — typography and themes", () => {
       ])
     })
 
+    // The page asks for nothing inside a <template> until something moves it
+    // out, and a dark variant moves out only in the dark theme.
+    it("does not take a <link> kept in a <template> as loading the address", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const extraHead = `<template data-theme-variant="dark" data-theme-op="insert">${link(DISPLAY)}</template>`
+      expect(
+        missingFontIssues(makeInput({ designMdRaw, ...both(extraHead) }))
+      ).toHaveLength(2)
+    })
+
+    it.each(["/fonts/face.woff2", "fonts/face.woff2", "data:font/woff2,AA"])(
+      "only warns about a recorded address that names no other server: %s",
+      (address) => {
+        const designMdRaw = makeDesignMd({ fontDisplaySrc: address })
+        const style = `@font-face { font-family: "F"; src: url("${address}"); } :root { --x: 1px; }`
+        const input = makeInput({ designMdRaw, ...both("", style) })
+        expect(missingFontIssues(input)).toEqual([])
+        expect(
+          validatePreviewPair(input)
+            .issues.filter((i) => i.rule === "font-load-unreadable")
+            .map((i) => i.severity)
+        ).toEqual(["warn", "warn"])
+      }
+    )
+
     // A browser drops an @import written after another rule, so the address
     // does not load (NOTICE's list still counts it, to stay on the safe side).
     it("does not take an @import below another rule as loading the address", () => {
@@ -1212,8 +1237,7 @@ describe("validatePreviewPair — typography and themes", () => {
     })
   })
 
-  // A merged file reaches the validator as two halves the parser has written out
-  // again, and that writes `&` in an attribute as `&amp;`.
+  // An attribute may write `&` as it is or as `&amp;`; both name one address.
   const QUERY_SRC = "https://fonts.example.com/css2?family=A&family=B"
   function mergedInput(fontDisplaySrc: string, href: string) {
     const merged = makeHtml({
@@ -1227,11 +1251,12 @@ describe("validatePreviewPair — typography and themes", () => {
       designMdRaw: makeDesignMd({ fontDisplaySrc }),
       lightRaw: halves.light,
       darkRaw: halves.dark,
+      served: halves.served,
     })
   }
 
   it.each(["&", "&amp;"])(
-    "does not warn when a merged preview links an address with a query, written with %s",
+    "does not block when a merged preview links an address with a query, written with %s",
     (ampersand) => {
       const href = QUERY_SRC.replace("&", ampersand)
       expect(rulesOf(mergedInput(QUERY_SRC, href), "block")).not.toContain(

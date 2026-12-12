@@ -37,7 +37,7 @@ const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
  * backslash counts as leaving — the URL parser takes it for "/" and CSS for an
  * escape, so what it names is not what it spells.
  */
-function leavesSite(address: string): boolean {
+export function leavesSite(address: string): boolean {
   if (/^data:/i.test(address)) return false
   if (address.includes("\\")) return true
   if (!URL.canParse(address, PREVIEW_PAGE)) return false
@@ -73,6 +73,8 @@ interface Load {
   sheet: boolean
   /** An @import a browser ignores for where it stands (see `importWindowEnd`). */
   late?: boolean
+  /** A <link> inside a <template>, which the page does not ask for as it stands. */
+  templated?: boolean
 }
 
 const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
@@ -222,7 +224,10 @@ function htmlLoads(page: string): Array<Load> {
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
   // so it runs first.
   const found = styleBlocks(page).flatMap(cssLoads)
-  const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+  const walk = (
+    parent: DefaultTreeAdapterTypes.ParentNode,
+    templated: boolean
+  ): void => {
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
       // Wherever it is and whatever it holds, since no preview needs one:
@@ -245,14 +250,15 @@ function htmlLoads(page: string): Array<Load> {
         )
       if (node.tagName === "link") {
         const load = linkedLoad(node)
-        if (load) found.push(load)
+        if (load) found.push({ ...load, templated })
       }
       // A <template>'s markup is its content fragment, not its children, and a
       // dark variant kept there loads its fonts once the theme switches.
-      walk("content" in node ? node.content : node)
+      if ("content" in node) walk(node.content, true)
+      else walk(node, templated)
     }
   }
-  walk(parse(page))
+  walk(parse(page), false)
   return found
 }
 
@@ -385,10 +391,10 @@ type ReadSheet = (path: string) => string | undefined
  * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
  * the base face). `readSheet` gives the text of such a sheet by its path from
  * the root, or undefined when it has none; what it cannot give counts as
- * loading nothing. Unlike NOTICE's list, an @import below another rule is not
- * taken as loading, since a browser ignores it; it is reported in
- * `lateImports`. A sheet address that does not parse as a URL loads nothing and
- * is reported in `unparsed`.
+ * loading nothing. Unlike NOTICE's list, a `<link>` inside a `<template>` is
+ * not taken as loading, and neither is an @import below another rule, since a
+ * browser ignores it; the latter is reported in `lateImports`. A sheet address
+ * that does not parse as a URL loads nothing and is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(
@@ -402,6 +408,7 @@ export function pageFontUrls(
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
     for (const load of loads) {
+      if (load.templated) continue
       if (load.late) {
         if (leavesSite(load.address)) late.push(load.address)
         continue
