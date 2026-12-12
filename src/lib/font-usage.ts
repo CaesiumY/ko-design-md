@@ -13,9 +13,8 @@
 // Everything here is pure, so the contract can be tested where no browser is
 // installed.
 //
-// Judged by family name, not by face. A family with a 300 and a 700 weight is
-// in use when either is, and counting faces would flag a weight kept as a
-// choice (11st's 300, codeit's 100 and 300 — measured on the catalogue).
+// Judged by family name, not by face: counting faces would flag a weight kept
+// as a choice (ADR 0021).
 
 import { BASELINE_WIDTHS } from "./contrast-baseline"
 import { UNUSED_FONT_DECLARATIONS_FILE } from "./unused-font-declarations"

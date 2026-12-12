@@ -1028,7 +1028,7 @@ describe("/design-md machine gates", () => {
   // The item only reaches anyone if the reviewer is told to copy it. The 9b
   // prompt, the reviewer's definition and the rubric each find it by the same
   // section words the 9a3 report writes.
-  it("tells the reviewer to mirror the unused-font item without scoring it", () => {
+  it("finds the unused-font item by the section words the 9a3 report writes, in 9b, the reviewer and the rubric", () => {
     const item = observedRender(
       [],
       { widths: [976], themes: ["light", "dark"], states: ["default"] },

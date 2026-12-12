@@ -205,7 +205,7 @@ function unusedFontIssue(
     severity: "warn",
     rule: STAGED_UNUSED_FONT_RULE,
     section: `unused font declaration — ${names}`,
-    fix: `The preview declares ${names} in an @font-face and no text asks the browser for it, so the declaration does nothing, and the CI contrast job blocks a declaration that is not on UNUSED_FONT_DECLARATIONS. Use it (a rule that sets font-family to the name), or delete the @font-face (and its NOTICE line if it has one). A new entry starts with no line on the register, so do not add one to get past this.`,
+    fix: `The preview declares ${names} in an @font-face and no text asks the browser for it, so the declaration does nothing, and the CI contrast job blocks a declaration that is not on UNUSED_FONT_DECLARATIONS. Use it (a rule that sets font-family to the name), or delete the @font-face (and its NOTICE line if it has one). A new entry starts with no line on the register, so do not add one to get past this. If the font is used only in a state the sweep does not force (a :focus rule, a :hover descendant rule), keep it and leave the register line to the operator.`,
   }
 }
 
