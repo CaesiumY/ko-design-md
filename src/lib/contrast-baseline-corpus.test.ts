@@ -230,7 +230,7 @@ describe("the published-pair tables against the recorded totals", () => {
   }
 
   const HOW =
-    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from — it rewrites the totals, both pair tables, the hold-reason table, src/lib/contrast-classified-run.json and the borderline section's '입력은 run' id from that run's contrast-report artifact, and lists the dated prose it leaves for you (the totals sentence's date and run among it)"
+    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from (a push made after merging the newest main; docs/preview-contrast-baseline.md, 슬러그별 총계) — it rewrites the totals, both pair tables, the hold-reason table, src/lib/contrast-classified-run.json and the borderline section's '입력은 run' id from that run's contrast-report artifact, and lists the dated prose it leaves for you (the totals sentence's date and run among it)"
 
   const cases = [
     {
@@ -314,7 +314,7 @@ describe("the published-pair tables against the recorded totals", () => {
     }
     expect(
       moved,
-      `these entries' palettes are not the ones run ${CLASSIFIED_RUN.run} classified — their colors map or OBSERVED_COLOURS listing changed, or the code that reads them (paletteOf, the OKLCH conversion) did, which can move many fingerprints at once. Run \`pnpm audit:contrast:rebaseline <run id>\` with this branch's CI run (the run of its contrast job), which classifies the pairs again against the palettes as they are and records their fingerprints with the tables`
+      `these entries' palettes are not the ones run ${CLASSIFIED_RUN.run} classified — their colors map or OBSERVED_COLOURS listing changed, or the code that reads them (paletteOf, the OKLCH conversion) did, which can move many fingerprints at once. Run \`pnpm audit:contrast:rebaseline <run id>\` with this branch's CI run (the run of its contrast job, from a push made after merging the newest main), which classifies the pairs again against the palettes as they are and records their fingerprints with the tables`
     ).toEqual([])
   })
 

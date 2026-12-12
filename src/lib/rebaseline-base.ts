@@ -10,7 +10,7 @@
 // moves after the run, a run that does fit is refused until another merge.
 
 import { isRunId } from "./contrast-report"
-import { parseOriginBranch } from "./gates-premerge"
+import { parseOriginBranch, remoteCommit } from "./gates-premerge"
 import type { PremergeBase } from "./gates-premerge"
 
 export interface RebaselineArgs {
@@ -71,8 +71,8 @@ export function parseRebaselineArgs(
 export interface BaseCheckIo {
   /** `git fetch origin`; false when it failed. */
   fetch: () => boolean
-  /** The commit `ref` names, or null when it does not resolve. */
-  resolve: (ref: string) => string | null
+  /** stdout of `git ls-remote origin refs/heads/<branch>`; null on failure. */
+  lsRemote: (branch: string) => string | null
   /** `git merge-base --is-ancestor <sha> HEAD`: exit 0 true, 1 false, else null. */
   contains: (sha: string) => boolean | null
 }
@@ -81,7 +81,9 @@ export type BaseCheck =
   { ok: true } | { ok: false; code: number; lines: Array<string> }
 
 /**
- * Fetch, resolve `base` once, and ask whether HEAD holds that commit. Not ok,
+ * Fetch, ask origin once which commit `base` is, and ask whether HEAD holds it.
+ * The remote is asked rather than `origin/<branch>` read: a plain fetch leaves
+ * the tracking ref of a branch origin deleted, and that old commit passes. Not ok,
  * with the lines to print, when it does not or when git could not tell.
  */
 export function checkBaseMerged(
@@ -98,14 +100,25 @@ export function checkBaseMerged(
       ],
     }
   }
-  const sha = io.resolve(base.ref)
+  const listed = io.lsRemote(base.branch)
+  if (listed === null) {
+    return {
+      ok: false,
+      code: 1,
+      lines: [
+        `Nothing written — git ls-remote origin refs/heads/${base.branch} failed, so`,
+        `  whether this branch holds ${base.ref} cannot be told. Fix it and run it again.`,
+      ],
+    }
+  }
+  const sha = remoteCommit(listed, base.branch)
   if (sha === null) {
     return {
       ok: false,
       code: 2,
       lines: [
-        `Nothing written — ${base.ref} does not name a commit after git fetch origin.`,
-        `  Check the branch exists on origin, or pass the base this branch is on (--base).`,
+        `Nothing written — origin has no branch ${base.branch} (${base.ref}).`,
+        "  If this branch's PR now merges into another branch, pass that one (--base).",
       ],
     }
   }
@@ -129,6 +142,7 @@ export function checkBaseMerged(
         "  A pull_request run measures the branch merged with its base, so the base's newer",
         "  commits would be recorded as this branch's.",
         `  Fix: git merge ${base.ref}, push, and rebaseline with the run CI makes for that push.`,
+        "  A branch stacked on another names that one instead: --base origin/<branch>.",
       ],
     }
   }

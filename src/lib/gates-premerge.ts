@@ -18,12 +18,13 @@
 export interface PremergeBase {
   /** `origin/main` — the remote-tracking ref, resolved once per run. */
   ref: string
-  /** `main` — the branch asked of the remote when the run ends. */
+  /** `main` — the branch the remote is asked about. */
   branch: string
 }
 
-// Only a branch on `origin`: the last step asks the remote whether that branch
-// still points at the commit that was checked, and a local branch or a bare
+// Only a branch on `origin`: both commands that take it ask the remote about
+// that branch (gates:premerge whether it still points at the commit checked,
+// the contrast rebaseline which commit it is), and a local branch or a bare
 // commit has no remote to ask. Refusing here keeps "safe to merge" from ever
 // being printed without that comparison.
 //

@@ -5,10 +5,8 @@
 //                                                          already downloaded
 //   … --base origin/<branch>   a branch stacked on another (default origin/main)
 //
-// First it fetches origin and refuses unless HEAD holds the base, because a
-// pull_request run measures the branch merged with its base and a branch that
-// lacks the base's newer commits would record their numbers as its own. The
-// check, its messages and what it cannot see are `src/lib/rebaseline-base.ts`.
+// First it refuses unless HEAD holds the base; why, the messages and what the
+// check cannot see live in `src/lib/rebaseline-base.ts`.
 //
 // Without `--from` it asks before running `gh run download <run id> -n
 // contrast-report` into a new temporary folder, and refuses outside a terminal
@@ -62,17 +60,16 @@ const PATHS: Record<keyof RecordFiles, string> = {
 const GIT: BaseCheckIo = {
   fetch: () =>
     spawnSync("git", ["fetch", "origin"], { stdio: "inherit" }).status === 0,
-  resolve: (ref) => {
+  lsRemote: (branch) => {
     const got = spawnSync(
       "git",
-      ["rev-parse", "-q", "--verify", `${ref}^{commit}`],
+      ["ls-remote", "origin", `refs/heads/${branch}`],
       {
         encoding: "utf8",
       }
     )
-    return got.status === 0 ? got.stdout.trim() : null
+    return got.status === 0 ? got.stdout : null
   },
-  // 1 is "not held"; any other nonzero status is git failing to answer.
   contains: (sha) => {
     const { status } = spawnSync("git", [
       "merge-base",

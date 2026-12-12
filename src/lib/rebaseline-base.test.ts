@@ -5,11 +5,12 @@ import type { BaseCheckIo } from "./rebaseline-base"
 const MAIN = { ref: "origin/main", branch: "main" }
 const BASE = "b".repeat(40)
 
-/** A git whose fetch works, whose `origin/main` is BASE, and whose HEAD holds it. */
+/** A git whose fetch works, whose remote `main` is BASE, and whose HEAD holds it. */
 function git(over: Partial<BaseCheckIo> = {}): BaseCheckIo {
   return {
     fetch: () => true,
-    resolve: (ref) => (ref === "origin/main" ? BASE : null),
+    lsRemote: (branch) =>
+      branch === "main" ? `${BASE}\trefs/heads/main\n` : "",
     contains: () => true,
     ...over,
   }
@@ -27,6 +28,7 @@ describe("checkBaseMerged", () => {
     expect(text).toContain(BASE)
     expect(text).toMatch(/git merge origin\/main/)
     expect(text).toMatch(/push/)
+    expect(text).toMatch(/--base origin\/<branch>/)
   })
 
   it("stops without asking HEAD when the fetch fails, since a stale base would pass", () => {
@@ -48,13 +50,31 @@ describe("checkBaseMerged", () => {
     expect(asked).toEqual([])
   })
 
-  it("stops when the base does not resolve after the fetch", () => {
+  it("stops when origin has no such branch, whatever a stale origin/<branch> ref still names", () => {
+    const asked: Array<string> = []
     const stacked = { ref: "origin/gone", branch: "gone" }
-    const got = checkBaseMerged(stacked, git())
+    const got = checkBaseMerged(
+      stacked,
+      git({
+        contains: (sha) => {
+          asked.push(sha)
+          return true
+        },
+      })
+    )
     expect(got.ok).toBe(false)
     if (got.ok) return
     expect(got.code).toBe(2)
     expect(got.lines.join("\n")).toMatch(/Nothing written.*origin\/gone/s)
+    expect(asked).toEqual([])
+  })
+
+  it("stops when origin cannot be asked for the base branch", () => {
+    const got = checkBaseMerged(MAIN, git({ lsRemote: () => null }))
+    expect(got.ok).toBe(false)
+    if (got.ok) return
+    expect(got.code).toBe(1)
+    expect(got.lines.join("\n")).toMatch(/Nothing written.*ls-remote/s)
   })
 
   it("stops when git cannot answer whether HEAD holds the base", () => {
@@ -65,7 +85,7 @@ describe("checkBaseMerged", () => {
     expect(got.lines.join("\n")).toMatch(/Nothing written.*merge-base/s)
   })
 
-  it("lets the rewrite go on when HEAD holds the commit the base resolved to", () => {
+  it("lets the rewrite go on when HEAD holds the commit origin reports for the base", () => {
     const asked: Array<string> = []
     const got = checkBaseMerged(
       MAIN,
