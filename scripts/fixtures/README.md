@@ -118,11 +118,10 @@ the document's own `<style>`, inside an `@media` group, in a sheet pulled in
 with `@import` (`font-usage-imported.css`, served at `/__oracle/fonts.css`), and
 in a sheet loaded with `<link>` (`font-usage-linked.css`, served at
 `/__oracle/linked.css`). It covers the unused-font reading, which no shipped
-preview can pin by itself — the catalogue's one unused family (baemin's
-`BM HANNA Air`) is on the list, so a reader that never walks into a
-conditional group, an `@import` or a `<link>` sheet, or that looks before a
-hover or dark rule has asked, would still look right. (A reader that returns
-nothing is caught by the catalogue run alone: the listed line goes stale.)
+preview can pin by itself — while the catalogue has no unused family, a reader
+that never walks into a conditional group, an `@import` or a `<link>` sheet,
+that looks before a hover or dark rule has asked, or that returns nothing at
+all, would still look right on the catalogue run.
 
 The expectation is derived from the file by hand and sits in the self-check
 (`scripts/audit-contrast-oracle.ts`): the three set ones read `used` (the

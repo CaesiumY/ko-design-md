@@ -102,7 +102,13 @@ interface Coverage {
 // annotated 52 + 2. `drift: 0` is a different claim and is refused below.
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   "11st": { annotated: 31, judged: 31, drift: 33, webfonts: 1 },
-  baemin: { annotated: 172, judged: 172, drift: 199, references: 70 },
+  baemin: {
+    annotated: 172,
+    judged: 172,
+    drift: 199,
+    references: 70,
+    webfonts: 6,
+  },
   banksalad: {
     annotated: 187,
     judged: 187,
@@ -126,7 +132,13 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 16,
     webfonts: 1,
   },
-  gmarket: { annotated: 75, judged: 75, drift: 75, references: 17 },
+  gmarket: {
+    annotated: 75,
+    judged: 75,
+    drift: 75,
+    references: 17,
+    webfonts: 3,
+  },
   greeting: {
     annotated: 112,
     judged: 112,
@@ -188,7 +200,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   // 20 palette steps they point at were added (#630): 56 − 39 + 20, 59 − 39 + 20.
   socar: { annotated: 37, judged: 37, drift: 40, references: 41, webfonts: 1 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
-  toss: { annotated: 30, judged: 30, drift: 52, references: 2 },
+  toss: { annotated: 30, judged: 30, drift: 52, references: 2, webfonts: 1 },
   "vapor-ui": {
     annotated: 226,
     judged: 226,
