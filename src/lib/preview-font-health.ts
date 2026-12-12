@@ -117,7 +117,7 @@ function normalizeFamily(name: string): string {
  * a family written that way is simply not listed: a CSS escape in the name
  * (`\\30 `), a `}` inside the block before `font-family` (a `data:` URI in an
  * earlier descriptor; Google Fonts and the font CDNs here write `font-family`
- * first), a quoted name holding `;`, and a family list with commas, which
+ * first), a quoted name holding `;` or `}`, and a family list with commas, which
  * `@font-face` does not allow.
  * A family not listed cannot be reported unused, so each of these errs towards
  * silence, never towards a false failure.
