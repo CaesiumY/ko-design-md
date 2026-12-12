@@ -350,15 +350,24 @@ alias는 **5개 군 109종**으로 구성된다 [src:13].
 
 ## Typography
 
+> **프로비넌스 정정(2026-12-12).** 잘난체의 배포처와 이용 조건 서술을 여기어때컴퍼니의 글꼴 안내 [src:46] 와 사용 가이드 [src:47] 에 맞게 고쳤다. 눈누 [src:42] 와 그 저장소를 공식 배포처, 공식 배포 패키지라 적었던 것과 글꼴 파일의 재배포를 통째로 금지라 적었던 것이 틀렸다. 글꼴 주소와 프리뷰의 글꼴은 그대로다.
+
 **본문 서체는 Pretendard다.** Typography 문서의 Typeface 항목이 "국문, 영문, 숫자 모두 Pretendard 글꼴을 사용합니다"로 명시한다 [src:14]. 한글·영문·숫자를 한 서체에 묶었으므로 숫자 전용 서체를 따로 두지 않는다 — 가격·날짜·인원수가 화면을 채우는 예약 도메인에서 작지 않은 결정이다. Iconography도 같은 서체를 재사용한다 — "폰트를 활용한 아이콘을 제작시에는 Pretendard 서체를 사용하여 표현합니다" [src:19].
 
 조합 규칙이 같은 항목에 붙어 있다 — "시스템에서 서체 및 굵기를 정의하되 디자이너가 자유롭게 조합하여 사용할 수 있습니다. **정의된 스타일 및 서체 외 사용은 금지합니다**" [src:14]. 조합은 열어 두고 서체·웨이트 집합은 닫아 두는 구조다.
 
 문서가 지정한 것은 **Pretendard 한 가지**이며 [src:14], 위 스택에서 그 뒤에 붙은 시스템 폴백은 카탈로그 관례다. Pretendard Variable 은 SIL Open Font License 로 공개된 서체이고 [src:45], v1.3.9 로 고정한 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 에서 불러온다. 글꼴 목록에서 잘난체 다음이라 `font-display-src` 는 잘난체의 주소다.
 
-브랜드 전용 서체는 **잘난체**다. Brand 개요가 "로고, 브랜드 컬러, 전용 서체(잘난체) 등 브랜드를 구성하는 요소"로 직접 명시한다 [src:4]. 소유권도 여기어때컴퍼니 본인에게 있고, 공식 배포처가 "㈜여기어때컴퍼니가 소유하고 있습니다"로 못박는다 [src:42]. 라이선스는 무료이며 인쇄물·광고물·상품·CI/BI 등 상업적 사용을 허용하되 **폰트 파일 자체의 수정·재배포는 금지**한다 [src:42]. 자체 한글 서체를 무료 배포해 브랜딩 자산으로 쓰는 한국 IT 기업 관행의 한 사례다.
+브랜드 전용 서체는 **잘난체**다. Brand 개요가 "로고, 브랜드 컬러, 전용 서체(잘난체) 등 브랜드를 구성하는 요소"로 직접 명시한다 [src:4]. 공식 배포처는 여기어때컴퍼니의 글꼴 안내 페이지이고 [src:46], 그 페이지가 링크하는 사용 가이드(2023-09-27 판)가 지적재산권이 ㈜여기어때컴퍼니에 있다고 밝힌다 [src:47]. 가이드는 "여기어때 잘난체"를 잘난체, 잘난체2, 잘난체 고딕을 모두 포함하는 이름으로 쓴다 [src:47]. 이용 조건은 가이드 기준으로 다음과 같다 [src:47].
 
-위 `font-display-src`는 **CSS 엔트리포인트가 아니라 raw `.woff`**다 — 공식 배포 패키지에 `.css`가 존재하지 않는다(파일 인덱스로 `JalnanOTF00.woff` 551,228 bytes 실재 및 CSS 부재를 확인) [src:43]. 따라서 다운스트림은 `@import`가 아니라 로컬 `@font-face` 선언(`font-family: 'YeogiOttaeJalnan'`, `format('woff')`)으로 로드해야 한다 [src:42]. Design Library는 잘난체2·잘난고딕 같은 파생 없이 버전 표기 없는 "잘난체"로만 지칭한다 [src:4].
+- 개인과 기업을 포함한 누구나 무료로 쓸 수 있고, 인쇄물, 광고물(온라인과 오프라인), 상품, CI와 BI 같은 상업적 목적에도 쓸 수 있다. CI와 BI에 쓴 글꼴로 상표권을 등록할 수는 없다.
+- 금지하는 것은 글꼴 파일 자체를 유료로 판매하는 것과 임의로 수정하거나 개작해 재배포하는 것이다. 재배포 전체를 막지는 않는다.
+- 저작권 안내와 라이선스 전문을 포함하면 다른 소프트웨어에 임베딩하거나 번들해 판매하거나 재배포할 수 있다. 임베딩한 글꼴만 따로 팔 수는 없고, 라이선스 전문을 넣기 어려우면 출처 표기를 권장한다.
+- 사용 가능 범위 표는 임베딩 칸("모바일 앱, 웹 사이트 및 프로그램 서버 내 폰트 탑재")을 △로 표시하고 △가 무슨 뜻인지 적지 않는다. 다른 사이트에서 웹폰트로 불러 써도 된다는 문장은 가이드에 없다.
+
+자체 한글 서체를 무료 배포해 브랜딩 자산으로 쓰는 한국 IT 기업 관행의 한 사례다.
+
+위 `font-display-src` 는 여기어때의 파일이 아니라 글꼴 목록 사이트 눈누의 저장소(`projectnoonnu/noonfonts_four`, 버전 1.2 고정)에 있는 **제3자 복사본**이다. 눈누의 잘난체 페이지가 이 주소를 웹폰트 스니펫으로 안내하고 [src:42], 이 저장소 판에는 CSS 엔트리포인트가 없어 주소는 raw `.woff` 파일 하나다(파일 인덱스로 `JalnanOTF00.woff` 551,228 bytes 실재와 CSS 부재를 확인) [src:43]. **잘난체는 `@import` 가 아니라 `@font-face` 선언(`font-family: 'YeogiOttaeJalnan'`, `src` 에 이 주소, `format('woff')`)으로 불러온다** [src:42]. 공식 배포처의 파일을 쓰지 않는 이유는 둘이다. 그 페이지가 불러오는 웹폰트는 잘난체2(`Jalnan2-Regular.woff2`)이고 [src:46], 2026-12-12 에 재 보니 그 응답에 다른 사이트의 불러오기를 허락하는 헤더(`Access-Control-Allow-Origin`)가 없다. 위의 △ 와 함께, 이용 조건이 이런 불러오기를 허락하는지 확인되지 않은 채 알고 둔 주소다. 이 문서를 가져다 쓰는 쪽은 이용 조건과 제3자 복사본이라는 사실을 보고 고른다. 복사본이 사라지면 스택의 다음 글꼴인 Pretendard 로 보인다. Design Library는 잘난체2·잘난고딕 같은 파생 없이 버전 표기 없는 "잘난체"로만 지칭한다 [src:4].
 
 공통 규칙은 세 가지다 [src:14]. **Letter spacing은 "별도값을 지정하지 않습니다"** — 자간 토큰 자체가 없다. Word break는 "기본적으로 텍스트 줄바꿈은 단어 단위(공백, 띄어쓰기 기준)로 줄바꿈"이다. Text decoration은 Underline/Striketrough 2종이고, "두 줄 이상일때는 Multiline 스타일을 사용합니다".
 
@@ -599,7 +608,7 @@ Button 개요에 변종으로 이름만 공개된다 [src:29]. "필 없이 텍�
 - **Semantic alias의 팔레트 매핑 값이 이 문서에 없다.** 이름 체계는 5군 109종으로 공개돼 있으나 [src:13], 값까지 수집된 것은 `Background/Shade` 그라디언트군뿐이다. `Content/`·`Border/`·`Button/`·`Support/`의 각 alias가 어느 팔레트 토큰을 가리키는지는 원문에서 확인해야 한다.
 - **Spacing 수치가 미공개다** — 토큰명과 Core size 지정만 확인되고, 이 문서의 px 값은 Radius 네이밍 규칙에서 역산한 유추다 [src:15][src:16]. Neutral 램프도 다른 램프와 달리 직접 렌더 측정 단독 근거다 [src:12].
 - **breakpoint 수치가 어디에도 없다** — 39페이지 전수와 재fetch 어디에서도 임계 폭이 공개되지 않는다. 확인되는 폭 규칙은 `(Screen width)-20px`라는 유동 폭 하나뿐이고 [src:18], 임계값이 있는 것은 스크롤 축의 Shadow/Header뿐이다 [src:17].
-- **자산 이용 약관을 확인할 수 없다.** `resources/asset-policy`는 로그인 게이트이고 [src:37], 푸터의 이용약관 링크는 404이며, 공개된 것은 "Copyright © GC COMPANY Corp. All rights reserved."뿐이다 [src:36]. **어떤 허용적 라이선스도 확인되지 않았다** — 로고·그래픽 자산의 재사용 권리를 가정하지 말 것. 단, 잘난체만은 배포 조건이 별도로 공개돼 있다 [src:42].
+- **자산 이용 약관을 확인할 수 없다.** `resources/asset-policy`는 로그인 게이트이고 [src:37], 푸터의 이용약관 링크는 404이며, 공개된 것은 "Copyright © GC COMPANY Corp. All rights reserved."뿐이다 [src:36]. **어떤 허용적 라이선스도 확인되지 않았다** — 로고·그래픽 자산의 재사용 권리를 가정하지 말 것. 단, 잘난체만은 배포 조건이 별도로 공개돼 있다 [src:47].
 
 ## References
 
@@ -644,7 +653,9 @@ Button 개요에 변종으로 이름만 공개된다 [src:29]. "필 없이 텍�
 39. https://designlibrary.yeogi.com/components/search-bar/spec/ — Search bar spec(로그인 게이트 — 게이트 사실 자체의 근거)
 40. https://designlibrary.yeogi.com/components/price-marker/spec/ — Price marker spec(로그인 게이트 — 게이트 사실 자체의 근거)
 41. https://techblog.gccompany.co.kr/여기어때-비주얼-에셋-새롭게-정의하다-a247c28bc5d8 — GC COMPANY 기술블로그(Design Library 아카이브 정의 인용문 1건). 근거 강도: 이 인용문은 2026-07-16 리서치 단계의 fetch로 확보해 독립 검증(3표 일치)을 거쳤고, 이후 재확인 시도는 Medium 인증벽(본문 미로드)에 막혀 원문 대조가 불가능하다 — 인용문 자체는 검증된 fetch 산출물이나 상시 재확인은 되지 않는 소스로 취급할 것
-42. https://noonnu.cc/font_page/115 — 여기어때 잘난체 공식 배포처(소유권·라이선스 조건·웹폰트 @font-face 스니펫)
+42. https://noonnu.cc/font_page/115 — 글꼴 목록 사이트 눈누의 여기어때 잘난체 페이지. 여기어때와 무관한 제3자 사이트이며, 라이선스 본문을 옮겨 싣고 저장소 복사본을 가리키는 웹폰트 @font-face 스니펫을 안내한다.
 43. https://data.jsdelivr.com/v1/packages/gh/projectnoonnu/noonfonts_four@1.2 — jsDelivr 파일 인덱스(JalnanOTF00.woff 실재 및 CSS 엔트리포인트 부재 검증)
 44. https://www.yeogi.com/ — 여기어때 예약 서비스 홈. 페이지 제목에 예약 상품의 범위가 있다.
 45. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
+46. https://gccompany.co.kr/font — 여기어때컴퍼니의 잘난체 글꼴 안내. 공식 배포처로, 잘난체와 잘난체 고딕의 다운로드와 라이선스 가이드 링크가 있다. 페이지가 쓰는 웹폰트는 이 서버의 잘난체2 파일이다.
+47. https://drive.google.com/file/d/1TFGKe-QLRnx2IHpJO3ZH3pVUYjQwMx7L/view — 여기어때 잘난체 글꼴 사용가이드(2023-09-27 판, PDF). 라이선스 조항과 사용 가능 범위 표가 있다. [src:46] 의 라이선스 가이드 링크가 가리키는 문서다. Drive 뷰어는 쪽을 이미지로 보여 준다.
