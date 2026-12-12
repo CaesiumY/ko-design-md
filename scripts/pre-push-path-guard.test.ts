@@ -175,10 +175,15 @@ describe("pushRanges", () => {
     ).toEqual([{ ref: "refs/heads/x", revs: [LOCAL, "--not", "--remotes"] }])
   })
 
-  it("있던 가지를 올리면 원격 끝에서 로컬 끝까지 본다", () => {
+  it("있던 가지를 올리면 원격 끝 뒤의 커밋 가운데 원격 추적 가지(main 을 합친 커밋 포함)에 없는 것만 본다", () => {
     expect(
       pushRanges(`refs/heads/x ${LOCAL} refs/heads/x ${REMOTE}\n`, has)
-    ).toEqual([{ ref: "refs/heads/x", revs: [LOCAL, `^${REMOTE}`] }])
+    ).toEqual([
+      {
+        ref: "refs/heads/x",
+        revs: [LOCAL, `^${REMOTE}`, "--not", "--remotes"],
+      },
+    ])
   })
 
   it("원격 끝 커밋이 로컬에 없으면(남이 올린 뒤 강제로 올릴 때) 어느 원격 추적 가지에도 없는 커밋을 본다", () => {

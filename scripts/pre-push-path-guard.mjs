@@ -133,7 +133,7 @@ export function pushRanges(stdin, hasCommit) {
     const revs =
       ZERO_SHA.test(remoteSha) || !hasCommit(remoteSha)
         ? [localSha, "--not", "--remotes"]
-        : [localSha, `^${remoteSha}`]
+        : [localSha, `^${remoteSha}`, "--not", "--remotes"]
     ranges.push({ ref: localRef, revs })
   }
   return ranges
