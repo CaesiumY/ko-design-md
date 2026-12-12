@@ -101,10 +101,14 @@ export interface StaticServer {
   port: number
   close: () => Promise<void>
   /**
-   * Serve one extra document at `/__oracle/preview.html`, and optionally one
-   * stylesheet it can `@import` at `/__oracle/fonts.css`.
+   * Serve one extra document at `/__oracle/preview.html`, and optionally
+   * stylesheets it can `@import` or link, each at `/__oracle/<name>` for the
+   * names given (`{ "fonts.css": "…" }`).
    */
-  setOracle: (html: string | null, sheet?: string | null) => void
+  setOracle: (
+    html: string | null,
+    sheets?: Readonly<Record<string, string>> | null
+  ) => void
 }
 
 /**
@@ -124,7 +128,7 @@ export interface StaticServer {
  */
 export async function serveStatic(publicDir: string): Promise<StaticServer> {
   let oracle: string | null = null
-  let oracleSheet: string | null = null
+  let oracleSheets: Readonly<Record<string, string>> | null = null
   const root = resolve(publicDir)
   function respond(req: IncomingMessage, res: ServerResponse): void {
     // Everything below runs inside a request handler, where a throw is an
@@ -151,14 +155,18 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
       res.end(oracle)
       return
     }
-    if (url === "/__oracle/fonts.css") {
-      if (oracleSheet === null) {
+    const sheetName = url.startsWith("/__oracle/")
+      ? url.slice("/__oracle/".length)
+      : null
+    if (sheetName !== null && sheetName !== "preview.html") {
+      const sheet = oracleSheets?.[sheetName]
+      if (sheet === undefined) {
         res.statusCode = 404
         res.end("no oracle sheet loaded")
         return
       }
       res.setHeader("content-type", MIME[".css"])
-      res.end(oracleSheet)
+      res.end(sheet)
       return
     }
     // A malformed percent escape — `/logos/100%.png` is enough — makes
@@ -203,9 +211,9 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
     }
     return {
       port: address.port,
-      setOracle: (html, sheet = null) => {
+      setOracle: (html, sheets = null) => {
         oracle = html
-        oracleSheet = sheet
+        oracleSheets = sheets
       },
       close: () =>
         new Promise<void>((done) => {

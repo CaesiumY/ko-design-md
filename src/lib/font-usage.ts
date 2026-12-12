@@ -245,7 +245,7 @@ const refLine = (r: FamilyRef): string => `    ${r.slug} | ${r.family}`
  *
  * One section per reason, as ADR 0013 does it: a log that spelled a moved
  * contrast number and an unused font the same way would send the reader to the
- * wrong file. A measurement fault gets its own section and does not point at
+ * wrong file. A reading that did not settle gets its own section and does not point at
  * the list, because no list line clears it.
  */
 export function renderFontUsageFailure(
@@ -291,9 +291,10 @@ export function renderFontUsageFailure(
   if (j.unsettled.length > 0) {
     out.push(
       `${prefix} font usage — ${j.unsettled.length} font family(ies) still loading when read, so the run could not be judged.`,
-      "  This is the measurement, not the list: no change to the preview or to",
-      "  the list clears it. Run the job again; if it keeps happening, the font",
-      "  request is not settling in the sweep's browser and the reading cannot be trusted.",
+      "  This reading did not settle in this run (not a broken measurement, which",
+      "  is the self-check's exit 1): no change to the preview or to the list",
+      "  clears it. Run the job again; if it keeps happening, the font request is",
+      "  not settling in the sweep's browser and the reading cannot be trusted.",
       ""
     )
     for (const r of j.unsettled) out.push(name(r))

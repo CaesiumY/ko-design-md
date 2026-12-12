@@ -110,16 +110,20 @@ background is the canvas's hides nothing under it. The same condition holds.
 ## `font-usage.html`
 
 A synthetic document under the same rule as the ones above (#875). It declares
-four font families at a host the sweep blocks: one that its `body` sets, one
-that nothing sets, one that nothing sets inside an `@media` group, and one that
-nothing sets in a stylesheet pulled in with `@import`
-(`font-usage-imported.css`, served at `/__oracle/fonts.css`). It
-covers the unused-font reading, which no shipped preview can pin by itself —
-the catalogue's one unused family (baemin's `BM HANNA Air`) would let a reader
-that returns nothing, or that never walks into a conditional group, look right.
+seven font families at a host the sweep blocks. Three are set by something the
+text meets: its `body`, a `:hover` rule (asked for only once the hover pass
+forces the state), and a dark-theme rule (asked for only on the dark screen).
+Four are set by nothing, each in a different place a reader could fail to look:
+the document's own `<style>`, inside an `@media` group, in a sheet pulled in
+with `@import` (`font-usage-imported.css`, served at `/__oracle/fonts.css`), and
+in a sheet loaded with `<link>` (`font-usage-linked.css`, served at
+`/__oracle/linked.css`). It covers the unused-font reading, which no shipped
+preview can pin by itself — the catalogue's one unused family (baemin's
+`BM HANNA Air`) would let a reader that returns nothing, or that never walks
+into a conditional group, look right.
 
 The expectation is derived from the file by hand and sits in the self-check
-(`scripts/audit-contrast-oracle.ts`): the first reads `used` (the browser went
-to fetch it and was refused, status `error`), the other three `unused` (status
-`unloaded`), and exactly four families are read. Edit this file, and re-derive
+(`scripts/audit-contrast-oracle.ts`): the three set ones read `used` (the
+browser went to fetch them and was refused, status `error`), the four unset
+ones `unused` (status `unloaded`), and exactly these seven families are read. Edit this file, and re-derive
 that; never paste the reader's new output into it.

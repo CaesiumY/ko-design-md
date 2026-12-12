@@ -265,8 +265,9 @@ jobs:
       # catalogue changed" — and they exit 1 and 3 so a log tells them apart.
       # Exit 3 also carries the thin previews (ADR 0013) and the font findings
       # (ADR 0018), each in a section of its own in the gate's log; a font
-      # still loading when read is the sweep's reading not settling, not the
-      # measurement code breaking, and prints under the font findings.
+      # still loading when read is this run's reading not settling, not the
+      # measurement code breaking (that is this step's exit 1), and prints under
+      # the font findings.
       - name: Does the measurement still work?
         run: pnpm audit:contrast --self-check
 

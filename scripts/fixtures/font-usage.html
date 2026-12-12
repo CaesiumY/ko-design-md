@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>one font the text uses, three it does not</title>
+    <title>fonts the text uses, and fonts it does not</title>
     <!--
       Synthetic, written for scripts/audit-contrast-oracle.ts (#875). See
       scripts/fixtures/README.md: the expectation is derived from this file by
       hand, so a change here changes the derivation in the oracle too.
 
-      Four families, each at a host the sweep blocks (a name that cannot
+      Seven families, each at a host the sweep blocks (a name that cannot
       resolve, so no run can reach it either):
 
       - "Oracle Used" is the one `body` sets. Text needs it, so the browser goes
@@ -22,6 +22,16 @@
         `@import` below pulls in (scripts/fixtures/font-usage-imported.css,
         served at /__oracle/fonts.css), which a reader that only walks
         `document.styleSheets` never reaches.
+      - "Oracle Linked Unused" is the same again, in a file the `<link>` below
+        loads (scripts/fixtures/font-usage-linked.css, served at
+        /__oracle/linked.css), a same-origin sheet that is not the shared
+        runtime and so is the preview's own.
+      - "Oracle Hover Only" is set by a `:hover` rule, so the face is asked for
+        only once the hover pass forces the state. It reads `used` or the read
+        came too early.
+      - "Oracle Dark Only" is set under `[data-theme="dark"]`, so only the dark
+        screen asks for it. The two themes are folded into one verdict, so it
+        reads `used`.
     -->
     <style>
       @import url("/__oracle/fonts.css");
@@ -39,12 +49,29 @@
           src: url("https://fonts.oracle.invalid/nested.woff2") format("woff2");
         }
       }
+      @font-face {
+        font-family: "Oracle Hover Only";
+        src: url("https://fonts.oracle.invalid/hover.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Oracle Dark Only";
+        src: url("https://fonts.oracle.invalid/dark.woff2") format("woff2");
+      }
       body {
         font-family: "Oracle Used", sans-serif;
       }
+      .hover-target:hover {
+        font-family: "Oracle Hover Only", sans-serif;
+      }
+      [data-theme="dark"] .dark-only {
+        font-family: "Oracle Dark Only", sans-serif;
+      }
     </style>
+    <link rel="stylesheet" href="/__oracle/linked.css" />
   </head>
   <body>
     <p>Text that needs the face above.</p>
+    <p class="hover-target">Text whose face is asked for on hover.</p>
+    <p class="dark-only">Text whose face is asked for in the dark theme.</p>
   </body>
 </html>
