@@ -316,11 +316,6 @@ function stripComments(
   return [seen + line.slice(at), inComment]
 }
 
-/**
- * The body's lines a reader sees: HTML comments and fenced code removed, so
- * that a template or an example quoted in code names no blocker. Both forms
- * of the Blocked by fallback read only these lines.
- */
 // A block opened in a quote or a list item ends with it, closed or not: at a
 // line without `>`, or at a non-blank line indented less than the item's text.
 // That line is read again as text.
@@ -333,6 +328,11 @@ const leavesContainer = (line: string, fence: OpenFence) =>
       line.trim() !== "" &&
       line.length - line.trimStart().length < fence.indent
 
+/**
+ * The body's lines a reader sees: HTML comments and fenced code removed, so
+ * that a template or an example quoted in code names no blocker. Both forms
+ * of the Blocked by fallback read only these lines.
+ */
 function visibleLines(body: string): Array<string> {
   const lines: Array<string> = []
   let fence: OpenFence | null = null
