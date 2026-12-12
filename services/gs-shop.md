@@ -5,7 +5,7 @@ category: commerce
 last_updated: "2026-12-12"
 created_at: "2026-08-30"
 lang: ko
-logo: https://getdesign.kr/logos/gs-shop.png
+logo: https://getdesign.kr/logos/gs-shop.webp
 fonts:
   font-sans: '"Pretendard", -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", "Malgun Gothic", helvetica, sans-serif'
 font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css

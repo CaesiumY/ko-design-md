@@ -6,7 +6,7 @@ category: developer
 last_updated: "2026-11-30"
 created_at: "2026-06-03"
 lang: ko
-logo: https://getdesign.kr/logos/bezier.png
+logo: https://getdesign.kr/logos/bezier.webp
 colors:
   ## Accent global hues
   # Blue — 제품 1차 액션 (indigo-violet, primary)

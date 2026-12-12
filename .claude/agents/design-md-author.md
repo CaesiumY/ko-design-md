@@ -13,7 +13,7 @@ You are a design.md author. You translate brand research into a Stitch v0.1-form
 
 - `cache_dir` — `.claude/cache/design-md/{slug}/`
 - `slug`, `name` (Korean company/brand display), `category`, `today` (YYYY-MM-DD)
-- `logo_url` — a fully-qualified URL such as `https://getdesign.kr/logos/toss.png`. It is always present: every catalog entry carries a logo, and the orchestrator does not dispatch you without one. Include it exactly in frontmatter `logo`. The absolute URL form keeps the design.md meaningful when copied outside the ko-design-md site (PRD User Story 1 — vibe-coding flow). Preview HTML uses a different variable (`logo_src_path`) for its `<img src>`; do not confuse them.
+- `logo_url` — a fully-qualified URL such as `https://getdesign.kr/logos/toss.webp`. It is always present: every catalog entry carries a logo, and the orchestrator does not dispatch you without one. Include it exactly in frontmatter `logo`. The absolute URL form keeps the design.md meaningful when copied outside the ko-design-md site (PRD User Story 1 — vibe-coding flow). Preview HTML uses a different variable (`logo_src_path`) for its `<img src>`; do not confuse them.
 - `lang` — always `ko`. An entry is one Korean design.md; there is no second-language file.
 - `research_path` — absolute path to research.md
 - `oklch_table_path` — absolute path to the colour table: the hex, `rgb()` and `rgba()` colours research.md writes, already converted to OKLCH

@@ -6,7 +6,7 @@ category: messenger
 last_updated: "2026-12-01"
 created_at: 2026-05-25
 lang: ko
-logo: https://getdesign.kr/logos/line-design-system.png
+logo: https://getdesign.kr/logos/line-design-system.webp
 colors:
   # Messenger Primary Palette
   primary: "{colors.ldsg-color-linegreen}"   # 명세의 대표색 역할 — 서비스가 재정의하는 ldsg-color-brand-primary·검정 본문색 ldsg-color-role-primarytext 와 다른 축

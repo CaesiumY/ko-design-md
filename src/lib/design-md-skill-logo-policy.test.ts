@@ -2,11 +2,14 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  CATALOG_RULES,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_TEMPLATE,
   readRepoFile,
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
+import { logoFolderIssues } from "./draft-validator"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
 import type { FrontmatterValue } from "./frontmatter"
 
@@ -86,10 +89,63 @@ describe("/design-md logo policy", () => {
     )
   })
 
+  // docs/adr/0020: the catalog keeps raster logos as lossless WebP, so every
+  // place that tells an author which `logo` forms exist names the draft gate's
+  // set, and the skill says what becomes of a PNG it is handed.
+  it("names svg, webp and avif as the logo formats everywhere the URL form is written", () => {
+    const accepted = /LOGO_URL_FORM =\s*\/\^https:[^\n]*\(\?:([a-z|]+)\)\$\//
+      .exec(readRepoFile("src/lib/draft-validator.ts"))?.[1]
+      ?.split("|")
+      .sort()
+    expect(accepted).toEqual(["avif", "svg", "webp"])
+
+    const forms: Array<[string, RegExp]> = [
+      [DESIGN_MD_TEMPLATE, /logos\/\{\{slug\}\}\.\{\{([a-z|]+)\}\}/g],
+      [CATALOG_RULES, /logos\/\*\.\{([a-z,]+)\}/g],
+      ["CONTRIBUTING.md", /logos\/\{slug\}\.\{([a-z|]+)\}/g],
+    ]
+    for (const [path, form] of forms) {
+      const lists = [...readRepoFile(path).matchAll(form)].map((m) => m[1])
+      expect(lists, `${path} must name the logo URL's extensions`).not.toEqual(
+        []
+      )
+      for (const named of lists)
+        expect(named.split(/[|,]/).sort(), path).toEqual(accepted)
+    }
+  })
+
+  // The PNG blocks send the reader to the skill step that holds the conversion
+  // commands, so that step must exist, and the rule ids the skill names there
+  // must be ones the gates emit.
+  it("points the PNG logo blocks at a skill step that exists, under the gates' rule ids", () => {
+    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const issue = logoFolderIssues(["demo.png"])[0]
+    expect(issue.rule).toBe("logo-png-file")
+    const fix = issue.fix
+    const step = new RegExp(
+      `${DESIGN_MD_SKILL.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
+    ).exec(fix)
+    expect(
+      step,
+      `the logo-png-file fix must name ${DESIGN_MD_SKILL}`
+    ).not.toBeNull()
+    const [, stage, n] = step!
+    const body = skill.split(new RegExp(`^### Stage ${stage} — `, "m")).at(1)
+    expect(body, `SKILL.md must keep its Stage ${stage} heading`).toBeDefined()
+    expect(
+      body?.split(/^#{2,3} /m)[0],
+      `SKILL.md Stage ${stage} must keep a step ${n}`
+    ).toMatch(new RegExp(`^${n}\\. `, "m"))
+
+    // draft-validator.test.ts pins that a PNG logo URL is blocked as logo-png.
+    for (const rule of ["logo-png", "logo-png-file"])
+      expect(skill, rule).toContain(`\`${rule}\``)
+  })
+
   // rubric-preview.md Item 1: the frontmatter logo must appear in both previews.
   // Known gaps — these use a different *official* asset, not a rights issue:
-  // gmarket's frontmatter names gmarket.png while its preview embeds
-  // gmarket-logotype.png, and socar's names socar.png against a socar.svg embed
+  // gmarket's frontmatter names gmarket.webp while its preview embeds
+  // gmarket-logotype.webp, and socar's names socar.webp against a socar.svg embed
   // (same mark, different format). Both are notation mismatches between assets we
   // are already entitled to use, so neither blocks on brand rights the way a
   // self-made derivative would. Do not add entries without a linked follow-up.

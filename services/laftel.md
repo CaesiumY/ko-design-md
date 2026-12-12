@@ -5,7 +5,7 @@ category: content
 last_updated: 2026-11-15
 created_at: 2026-10-27
 lang: ko
-logo: https://getdesign.kr/logos/laftel.png
+logo: https://getdesign.kr/logos/laftel.webp
 colors:
   ## Brand
   point: oklch(0.626 0.211 285.3)               # #816BFF 포인트 보라. 활성 칩, 진행바, N 배지, 활성 네비 링크, 작품 라벨(선독점 등)과 보라로 채운 1차 버튼, 두 테마 공통

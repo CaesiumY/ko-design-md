@@ -5,7 +5,7 @@ category: content
 last_updated: 2026-12-12
 created_at: 2026-10-27
 lang: ko
-logo: https://getdesign.kr/logos/chzzk.png
+logo: https://getdesign.kr/logos/chzzk.webp
 colors:
   ## Brand (라이트 #1BB373 · 다크 네온 #00FFA3)
   brand-neon: oklch(0.881 0.205 158.3)            # #00FFA3 공식 브랜드 컬러 Neon Green, 다크 테마 최강 브랜드 면

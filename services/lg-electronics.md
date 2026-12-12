@@ -6,7 +6,7 @@ category: etc
 last_updated: "2026-12-12"
 created_at: "2026-10-05"
 lang: ko
-logo: https://getdesign.kr/logos/lg-electronics.png
+logo: https://getdesign.kr/logos/lg-electronics.webp
 colors:
   ## (a) EI 브랜드 — 발행 5색 (lg.com/global/our-identity/color)
   active-red: oklch(0.644 0.237 28)   # #FD312E · 발행 · R253 G49 B46 · PMS 2034C

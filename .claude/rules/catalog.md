@@ -45,8 +45,10 @@ paths:
 - **인용은 존재가 아니라 내용 일치.** `[src:N]`이 가리키는 소스가 실제로 그 주장을
   담고 있어야 한다 (리뷰어의 의미적 스팟체크 대상).
 - **`logo`는 필수다.** 고르는 순서(심볼 → 앱 아이콘 예외 → 확인받은 워드마크 → 멈춤)의 정본은 design-md
-  `SKILL.md` 의 **Logo candidates** 단락이다. 값은 `https://getdesign.kr/logos/*.{svg,png,webp,avif}` 절대
+  `SKILL.md` 의 **Logo candidates** 단락이다. 값은 `https://getdesign.kr/logos/*.{svg,webp,avif}` 절대
   URL(파일이 사이트 밖으로 복사돼도 유효해야 함)이고, 프리뷰 HTML 안에서는 반대로 site-relative `/logos/...` 다.
+  래스터 로고는 무손실 WebP 다 — 받은 PNG 는 픽셀, 크기, 투명도를 그대로 둔 채 WebP 로 바꿔 저장한다
+  (docs/adr/0020, 검증기 `logo-png`·`logo-png-file`).
   로고 없이 남는 항목은 권리자 요청으로 로고만 뺀 경우뿐이다 — 그 슬러그는 요청 참조와 함께
   `src/lib/logo-takedowns.ts` 의 `LOGO_TAKEDOWNS` 에 적고(docs/TAKEDOWN.md), 스킬로 갱신하지 않고 손으로
   재감사한다. 로고 복원은 관리자 몫이다.

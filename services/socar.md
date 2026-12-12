@@ -6,7 +6,7 @@ category: mobility
 last_updated: "2026-12-12"
 created_at: "2026-05-22"
 lang: ko
-logo: https://getdesign.kr/logos/socar.png
+logo: https://getdesign.kr/logos/socar.webp
 colors:
   # Brand / primary (action) — 역할은 아래 팔레트 단계를 가리킨다
   primary-regular: "{colors.blue-500}"

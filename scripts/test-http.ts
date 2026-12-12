@@ -2,6 +2,7 @@ import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
 import { fileURLToPath } from "node:url"
+import { LEGACY_PNG_LOGOS } from "../src/lib/legacy-logo-redirects"
 import { assertDetailPagesMatchSource } from "./check-detail-pages"
 import { assertPageCode } from "./check-page-code"
 import type { ChildProcess } from "node:child_process"
@@ -335,8 +336,11 @@ async function runChecks(): Promise<void> {
   // routeRules (src/lib/cache-headers.ts); a dropped rule would pass every
   // other check here.
   const staticCache = [
-    ["/logos/toss.png", "max-age=604800", "image/png"],
+    ["/logos/toss.webp", "max-age=604800", "image/webp"],
     ["/logos/w72/toss.webp", "max-age=604800", "image/webp"],
+    // toss has no 240px copy (it would not be smaller than its catalog logo); nol's
+    // catalog logo is far larger than its copy, so that copy is always built.
+    ["/logos/w240/nol.webp", "max-age=604800", "image/webp"],
     ["/preview/_runtime/iframe.js", "max-age=3600", "javascript"],
   ] as const
   for (const [path, maxAge, type] of staticCache) {
@@ -345,6 +349,28 @@ async function runChecks(): Promise<void> {
     expectContentType(result, type === "javascript" ? "text/javascript" : type)
     expectCache(result, maxAge)
     expectCache(result, "stale-while-revalidate=", "no-cache")
+  }
+
+  // Old PNG logo addresses answer 301 with the WebP of the same name, which the
+  // server then serves (docs/adr/0020). The list is fixed, so a PNG address
+  // outside it stays 404, even one named like a catalog logo in another format.
+  for (const name of LEGACY_PNG_LOGOS) {
+    const legacy = await request(`/logos/${name}.png`, "*/*")
+    expectStatus(legacy, 301)
+    const location = legacy.headers.get("location") ?? "<missing>"
+    if (new URL(location, BASE_URL).pathname !== `/logos/${name}.webp`) {
+      fail(
+        legacy,
+        `expected Location /logos/${name}.webp, received ${location}`
+      )
+    }
+    const target = await request(`/logos/${name}.webp`, "*/*")
+    expectStatus(target, 200)
+    expectContentType(target, "image/webp")
+    expectCache(target, "max-age=604800")
+  }
+  for (const path of ["/logos/greeting.png", "/logos/not-a-logo.png"]) {
+    expectStatus(await request(path, "*/*"), 404)
   }
 
   const wildcardService = await request("/services/toss", "text/html;q=0, */*")

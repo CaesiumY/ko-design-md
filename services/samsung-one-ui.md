@@ -3,7 +3,7 @@ name: 삼성 One UI
 design_system_name: One UI
 slug: samsung-one-ui
 category: developer
-logo: https://getdesign.kr/logos/samsung-one-ui.png
+logo: https://getdesign.kr/logos/samsung-one-ui.webp
 last_updated: "2026-10-31"
 created_at: "2026-08-13"
 lang: ko

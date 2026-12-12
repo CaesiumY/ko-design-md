@@ -115,6 +115,9 @@ export const USE_DESIGN_MD_APPLY_GUIDE =
 // A rule file that restates a preview prompt's rule (the closed list of text a
 // preview may carry), read by the tagline contract test.
 export const PREVIEW_RULES = ".claude/rules/preview.md"
+// The catalog rule file, which restates the `logo` URL form the draft gate
+// takes, read by the logo policy test.
+export const CATALOG_RULES = ".claude/rules/catalog.md"
 
 // The consumer skill's `claude plugin eval` suite. It lives OUTSIDE the skill
 // directory because skills.sh copies that directory wholesale into consumer
@@ -194,6 +197,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   USE_DESIGN_MD_SKILL,
   USE_DESIGN_MD_APPLY_GUIDE,
   PREVIEW_RULES,
+  CATALOG_RULES,
   USE_DESIGN_MD_SKILL_DIR,
   USE_DESIGN_MD_EVALS,
   ...DESIGN_MD_AGENT_PATHS,
