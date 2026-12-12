@@ -415,6 +415,10 @@ describe("buildFrontier", () => {
     ],
     ["on a line with a space before the colon", "Blocked by : #882"],
     ["on a bold line with a space before the colon", "**Blocked by** : #882"],
+    [
+      "in a lower heading inside the section",
+      "## Blocked by\n### Waiting on #882",
+    ],
     ["in a list under a bare Blocked by line", "Blocked by\n- #882"],
     ["in a list under a bold Blocked by line", "**Blocked by**\n- #882"],
     [

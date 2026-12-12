@@ -385,6 +385,7 @@ function blockedBySection(
       if (namesOpen(blockedBy[2], open)) return true
     } else if (heading && sectionLevel !== null) {
       if (heading[1].length <= sectionLevel) sectionLevel = null
+      else if (namesOpen(line, open)) return true
     } else if (RULE.test(line)) {
       sectionLevel = null
     } else if (sectionLevel !== null && namesOpen(line, open)) {
