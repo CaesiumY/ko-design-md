@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  errorAnnotation,
   fontFamiliesOfCss,
   formatProblem,
   hostSummary,
@@ -446,6 +447,36 @@ describe("formatProblem", () => {
     expect(line).toContain("toss")
     expect(line).toContain("https://static.toss.im/tps/gone.css")
     expect(line).toContain("404")
+  })
+})
+
+describe("a family name from someone else's style sheet in the output", () => {
+  const problems = judgeFontHealth(
+    [
+      reading({
+        faces: [],
+        sheets: [
+          {
+            url: "https://x.test/a.css",
+            families: ["x\n::stop-commands::tok\r"],
+          },
+        ],
+      }),
+    ],
+    opts()
+  )
+
+  it("stays on one line, so a `::` command cannot start a new one", () => {
+    expect(problems).toHaveLength(1)
+    const line = formatProblem(problems[0])
+    expect(line).not.toMatch(/[\r\n]/)
+    expect(line).toContain("x ::stop-commands::tok")
+  })
+
+  it("keeps a literal % from being read as an escape in the annotation", () => {
+    expect(errorAnnotation("a 100% %0A b")).toBe(
+      "::error title=프리뷰 글꼴::a 100%25 %250A b"
+    )
   })
 })
 

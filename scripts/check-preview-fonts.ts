@@ -28,6 +28,7 @@ import {
   parseFontCheckArgs,
 } from "../src/lib/preview-font-args"
 import {
+  errorAnnotation,
   fontFamiliesOfCss,
   formatProblem,
   hostSummary,
@@ -47,7 +48,7 @@ import type {
 import type { Browser, Page } from "playwright"
 
 const VIEWPORT_HEIGHT = 900
-/** Reading again waits this long first, so a dropped request is not retried into the same hiccup. */
+/** Reading again waits this long first, so a dropped request is not retried into a hiccup. */
 const RETRY_WAIT_MS = 2000
 /** How long one page may take to settle before a still-loading face counts. */
 const SETTLE_MS = 20_000
@@ -369,7 +370,7 @@ async function main(): Promise<number> {
     console.log(`  ${line}`)
     // A line GitHub shows on the run's summary page, not only in its log.
     if (process.env.GITHUB_ACTIONS === "true")
-      console.log(`::error title=프리뷰 글꼴::${line}`)
+      console.log(errorAnnotation(line))
   }
   return 1
 }

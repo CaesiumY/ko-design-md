@@ -353,7 +353,21 @@ const REASON: Record<ProblemKind, (p: FontProblem) => string> = {
 /** One line a person can act on: which preview, which address or font, what failed. */
 export function formatProblem(p: FontProblem): string {
   const where = p.where.length > 0 ? ` [${p.where.join(", ")}]` : ""
-  return `${p.slug}  ${p.target}  ${REASON[p.kind](p)}${where}`
+  // A family name comes from a stylesheet on someone else's server and can hold
+  // a line break; a new line starting `::` would be read as a workflow command.
+  return `${p.slug}  ${p.target}  ${REASON[p.kind](p)}${where}`.replace(
+    /[\r\n\u2028\u2029]+/g,
+    " "
+  )
+}
+
+/**
+ * The line GitHub shows on the run's summary page. In a workflow command
+ * `%` starts an escape, so a literal one (a `%0A` inside an address) is
+ * written `%25` to stay what it was.
+ */
+export function errorAnnotation(line: string): string {
+  return `::error title=프리뷰 글꼴::${line.replace(/%/g, "%25")}`
 }
 
 export interface HostLine {
