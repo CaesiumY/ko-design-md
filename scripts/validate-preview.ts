@@ -7,7 +7,7 @@
 //   pnpm validate:previews --slug toss [--verbose]
 //     Single published slug.
 //
-//   pnpm validate:previews --light <p> --dark <p> --design-md <p>
+//   pnpm validate:previews (--preview <p> | --light <p> --dark <p>) --design-md <p>
 //                          --expected-logo-src </logos/x.png>
 //                          [--expected-wordmark-src <...|none>]
 //                          [--iteration M] [--json-out <path>]
@@ -153,9 +153,9 @@ function failed(issues: Array<ValidationIssue>): PreviewValidationResult {
  * `[data-theme="dark"]` sheet, a `<style>` inside a template, a variant template
  * inside `<svg>`, a swap with nothing in front of it, a swap behind another
  * variant template — reported as one block for that file.
- * Uncaught, the refusal aborted the bulk run with a stack trace that named no
- * slug, so every later slug went unchecked, and staging wrote no machine report
- * for the author to fix against.
+ * Uncaught, the refusal would abort the bulk run with a stack trace that names
+ * no slug, leaving every later slug unchecked, and staging would write no
+ * machine report for the author to fix against.
  */
 function unreadable(
   section: string,
@@ -282,8 +282,8 @@ function runStaging(args: CliArgs): void {
     )
     process.exit(2)
   }
-  // The author writes one merged file now; --light/--dark stay for anything
-  // still producing a pair, and both arrive at the validator as two documents.
+  // The author writes one merged file (--preview); --light/--dark take a pair.
+  // Both arrive at the validator as two documents.
   // A file the reader refuses still gets a result and a machine report: Stage
   // 9a2 hands that JSON back to the author, and a stack trace gives it nothing
   // to fix.
@@ -324,11 +324,11 @@ function runStaging(args: CliArgs): void {
       readSheet,
       // A staged preview is a new entry and belongs to no backlog, so the
       // standard is its to follow, and the same file is blocked once it is
-      // placed under public/preview/. It only warns here until the onboarding
-      // skill teaches the frame (#740 turns this to "block"). Until then the
-      // skeleton the author is handed does not pass the standard itself, and
-      // a block here would send the retry loop against the author's own
-      // prompt.
+      // placed under public/preview/. It only warns here: the author's prompt
+      // does not teach the frame yet, so the skeleton the author is handed
+      // does not pass the standard itself, and a block here would send the
+      // retry loop against the author's own prompt. Make it "block" once the
+      // skeleton passes.
       standard: "warn",
     })
   )

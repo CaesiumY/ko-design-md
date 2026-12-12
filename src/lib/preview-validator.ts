@@ -38,8 +38,8 @@ import type { ValidationIssue } from "./draft-validator"
  * One thing a browser downloads, named by a path its author can open.
  *
  * Defined here rather than beside its producer because the size gate is what
- * gives it meaning, and because this file deliberately imports nothing that
- * pulls in a devDependency — see the note above `splitMergedPreview`.
+ * gives it meaning, and because this file imports nothing that pulls in a
+ * devDependency (see the head of `preview-halves.ts`).
  *
  * `bytes` is passed rather than derived from `html`: the split layout takes it
  * from `fs.stat`, and the size tests set it independently of the markup so the
@@ -64,9 +64,9 @@ export interface PreviewValidationInput {
   //
   // Optional so a caller that only has two documents still validates; when it
   // is absent the halves are treated as their own download units, which is
-  // exactly true of the split layout and of every unit fixture below. Both
-  // real callers (`scripts/validate-preview.ts` in bulk and staging mode) pass
-  // it, so no production path takes the fallback.
+  // exactly true of the split layout and of the unit fixtures. Both real
+  // callers (`scripts/validate-preview.ts` in bulk and staging mode) pass it,
+  // so no production path takes the fallback.
   served?: Array<ServedDocument>
   // The dark variant pairing of the authored file — see `checkVariantAnchors`.
   // Required, so a caller cannot leave it out and switch that rule off without
@@ -110,10 +110,9 @@ const TOKENS_CSS_HREF = "/preview/_runtime/tokens.css"
 // `content-encoding: br` 로 서빙하므로 raw 바이트는 전송 비용이 아니다 —
 // bezier 는 raw 155 KiB 인데 실제 다운로드는 19.5 KiB 다.
 //
-// **"배포되는 형태" 는 병합(#235) 이후 반쪽이 아니라 `preview.html` 한 파일이다.**
-// 어느 테마를 보든 두 시트를 다 담은 그 문서를 받으므로, 재는 대상은
-// `PreviewHalves.served` 이고 재구성된 반쪽이 아니다 (`checkServedSize` 참고).
-// 임계값은 그대로 두었다 — 근거도 그 함수 주석에 있다.
+// **"배포되는 형태" 는 반쪽이 아니라 `preview.html` 한 파일이다.** 어느 테마를
+// 보든 두 시트를 다 담은 그 문서를 받으므로, 재는 대상은 `PreviewHalves.served`
+// 이고 재구성된 반쪽이 아니다. 임계값의 근거는 `checkServedSize` 주석에 있다.
 //
 // 이 단위가 게이트의 자체 문구("inline assets or duplicated markup have run
 // away")와 실제로 일치한다: 반복 마크업은 압축돼 사라지고, base64 인라인
@@ -121,27 +120,17 @@ const TOKENS_CSS_HREF = "/preview/_runtime/tokens.css"
 // 않는다 — 프리뷰는 사람이 읽고 고치는 산출물이고 prettier 대상이 아니다.
 //
 // q11 은 "호스트가 내보내는 정확한 바이트"의 약속이 아니라 결정론적 프록시다.
-// 코퍼스 실측 분포(서빙되는 `preview.html` 기준): min 6.2 / p50 13.4 /
-// max 20.5 KiB. 이전 값(5.2 / 11.3 / 19.4)은 split 반쪽 기준이었다.
 //
-// ⚠️ 아래 두 임계값을 재조정하면 — **또는 무엇을 재는지가 바뀌면** — 문서의
-// **200 KiB 자가 점검선도 함께 다시 계산할 것.** 프리뷰를 쓰는 에이전트는
-// brotli 를 계산할 수 없어서 rubric-preview.md · preview-html-author.md ·
-// preview-html-reviewer.md 가 raw 프록시를 주는데, 그 숫자는 최저 압축률로
-// 역산한 값이다 — 40 KiB brotli ÷ 16.4% ≈ raw 245 KiB 이므로 200 이 하드캡
-// 안쪽이면서 실제 최대 파일보다 위인 지점이다.
+// ⚠️ 아래 두 임계값을 바꾸거나 **무엇을 재는지가 바뀌면** 문서의 **200 KiB
+// 자가 점검선도 함께 다시 계산한다.** 프리뷰를 쓰는 에이전트는 brotli 를 계산할
+// 수 없어서 rubric-preview.md · preview-html-author.md · preview-html-reviewer.md
+// 가 raw 프록시를 준다. 그 수는 하드캡을 코퍼스의 최저 압축률로 나눠 역산한
+// 값이라, 하드캡 안쪽이면서 실제 최대 파일보다 위에 있어야 한다. 재는 대상이 바뀌면 임계값을 건드리지 않아도 압축률과 최대 파일이
+// 바뀌어 이 수가 거짓이 될 수 있다.
 //
-// **병합(#235)이 실제로 이 파생값을 깼고, 그게 "재는 대상이 바뀌면" 을 여기
-// 적어 두는 이유다.** 이전 값 150 은 split 레이아웃의 반쪽 코퍼스(raw 22–107
-// KiB, 압축률 15–23%)에서 나왔다. 파일이 하나로 합쳐지자 실측 최대가 raw 160
-// KiB(greeting) · 155 KiB(bezier) 로 올라가 **150 을 넘겼다** — 아무것도
-// 인라인하지 않았는데 자가 점검선을 넘는 파일이 둘 생긴 것이라, 임계값을
-// 건드리지 않았는데도 문구가 거짓이 됐다. 병합 코퍼스 실측은 brotli 6–21 KiB
-// / raw 38–160 KiB (11–16.4%) 다.
-//
-// 계약 테스트는 이 파생값을 재역산하지 않는다 — 세 문서가 서로 같은 수를 적는지와
-// 그 수가 raw 하드캡 아래인지만 본다(design-md-skill-machine-gate.test.ts). 즉
-// "셋 다 같이 틀리는" 경우는 여기서만 놓치지 않을 수 있다.
+// 계약 테스트(design-md-skill-machine-gate.test.ts)는 이 역산을 다시 하지 않고,
+// 세 문서가 같은 수를 적는지와 그 수가 raw 하드캡 아래인지만 본다. 셋이 함께
+// 틀리는 경우는 이 주석만이 알려 준다.
 const BROTLI_QUALITY = 11
 const BLOCK_BROTLI_BYTES = 40 * 1024
 const WARN_BROTLI_BYTES = 24 * 1024
@@ -154,27 +143,17 @@ const BLOCK_RAW_BYTES = 256 * 1024
 // 달기 때문에, 마크업 구조나 클래스명과 무관하게 그 형태를 잡는다.
 // rubric-preview.md Item 3(Typography hierarchy)의 "No standalone type-scale
 // showcase" 조항을 기계화한 것이다. 줄 번호가 아니라 항목으로 가리키는 이유는
-// 루브릭 본문이 편집되면 줄이 밀리기 때문이다 — 실제로 #202 문서 동기화에서
-// 밀렸다. 코퍼스 실측: greeting 22, 그 외 전부 0~1.
-// 위반의 정체는 "스케일을 통째로 열거"하는 것이므로 본질적으로 비율 문제다.
-// 절대 개수만으로는 타입 토큰이 7개인 시스템이 7개를 다 열거해도 통과하고,
-// 22개인 시스템이 6개만 적용 맥락에서 언급해도 걸린다.
+// 루브릭 본문이 편집되면 줄이 밀리기 때문이다.
 //
-// 바닥(5)만으로는 작은 스케일을 보호하지 못한다 — 바닥 5·비율 0.5 조합에서는
-// 타입 토큰이 10개 이하인 시스템이 이름 5개만 등장해도 즉시 block 된다.
-// 카탈로그 17개 중 5개(gmarket 7·kyobobook 8·line-design-system 10·
-// teamsparta 10·seed-design 10)가 이 구간에 있다. 그런데 이 브랜치의 전제
-// 자체가 "컴포넌트 맥락에서 6개 안팎을 이름 붙이는 것"을 루브릭이 원한다는
-// 것이다 — 정리된 그리팅 항목이 6개를 그대로 남긴 이유가 그것이고, 그
-// 항목이 걸리지 않는 것은 순전히 분모가 22라서 27%에 머물기 때문이다.
-// 비율을 0.7로 올리면 위 5개 항목의 거짓 block 여지가 사라지면서도 실측된
-// 진짜 위반은 전부 유지된다 — 100%(8/8), 8분의8, 7분의7 모두 여전히 70%
-// 이상이다. "맥락 속에서 몇 개만 이름 붙임"이 10개 스케일에서 block 구간에
-// 들어오지 않게 하는 것이 0.7의 목적이다.
+// 위반의 정체는 "스케일을 통째로 열거"하는 것이므로 비율로 잰다. 절대 개수만으로는
+// 타입 토큰이 7개인 시스템이 7개를 다 열거해도 통과하고, 22개인 시스템이 6개만
+// 적용 맥락에서 언급해도 걸린다.
 //
-// 코퍼스 실측: 그리팅이 정리 전 22/22(100%)로 위반, 정리 후 6/22(27%)로
-// 통과 — 남은 6개는 Line-height roles 카드의 논지와 컴포넌트 스펙이라
-// 루브릭이 오히려 요구하는 적용 맥락이다. socar 1/18(6%), 나머지 15개는 0.
+// 바닥(5)만으로는 작은 스케일을 보호하지 못한다. 루브릭은 컴포넌트 맥락에서
+// 6개 안팎을 이름 붙이기를 원하는데, 비율이 0.5 면 타입 토큰이 10개 이하인
+// 시스템은 이름 5개만 등장해도 block 된다. 0.7 은 10개 스케일에서 "맥락 속에서
+// 몇 개만 이름 붙임"을 block 구간 밖에 두면서, 스케일을 다 열거한 경우(8/8,
+// 7/7)는 그대로 막는다.
 const TYPE_SCALE_LABEL_FLOOR = 5
 const TYPE_SCALE_LABEL_RATIO = 0.7
 
@@ -185,13 +164,9 @@ const TYPE_SCALE_LABEL_RATIO = 0.7
 // "인라인 style= 로 칠한 fill-only 요소가 적다"이지, 스와치 자체를 잡는 게
 // 아니다 — 이 계수가 인라인 style= 속성만 읽으므로 클래스 기반 스와치
 // 그리드(배경색을 CSS 클래스로 칠하는 경우)는 이 검사에 보이지 않는다.
-// 코퍼스 실측(PR-1 정리 후): 최댓값은 greeting 18, 2위 bezier 다. 한도 24 까지
-// 실제 여유는 6개(1.33배) — 정리 전의 12배 격차는 지금의 상태가 아니다.
 //
-// 계수와 브라우저가 세는 수는 이제 일치한다(이슈 #222). 그전에는 bezier 를
-// 7 로 셌지만 실제 렌더는 12 였고, preview-validator-corpus.test.ts 가
-// 배포본 34개 전부에서 두 수의 **일치**를 매 커밋 검사하므로 그 종류의
-// 조용한 오차는 다시 생기면 그 자리에서 실패한다.
+// 계수는 브라우저가 세는 수와 같아야 한다. preview-validator-corpus.test.ts 가
+// 배포본 전부에서 두 수의 **일치**를 검사하므로, 어긋나면 그 자리에서 실패한다.
 const SWATCH_FILL_LIMIT = 24
 
 // The disclosure strip has to be static markup: _runtime/iframe.js returns early
@@ -218,7 +193,7 @@ const DISCLAIMER_FIRST_CHILD = new RegExp(
 )
 // Captures the strip's own inner HTML (group 2) so the wording below is checked
 // *inside it* rather than anywhere in the document. That distinction matters:
-// five previews carry .catalog-dummy captions that also say "더미 데이터", so a
+// previews carry .catalog-dummy captions that also say "더미 데이터", so a
 // document-wide search would keep passing after the sentence is deleted from the
 // strip itself. Non-greedy up to the matching close tag — the strip nests only
 // inline markup, and a nested same-tag element would truncate the capture and
@@ -244,46 +219,40 @@ const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 // Kept to a few high-signal literals so this does not fire on ordinary prose.
 //
 // The question is answered structurally — see `unlabelledGovernmentIdentifiers`
-// for the predicate. Three earlier answers were tried and each failed on real
-// data; they are recorded because each is easy to re-propose.
+// for the predicate. Three simpler answers fail on real markup and are easy to
+// re-propose:
 //
-//   1. **Presence** (`html.includes(DUMMY_CAPTION_CLASS)`). krds/light.html at
-//      b0d88f5 had 3 identifier occurrences and 1 caption, and the masthead's
-//      "대한민국정부" sat 458 chars from that caption with nothing labelling it —
-//      but presence was already true because of an unrelated caption elsewhere,
-//      so the rule stayed silent on the exact state it exists to catch.
-//   2. **Distance.** Tight enough to catch that 458-char gap, it also fires on
-//      the footer heading ("대한민국정부 — KRDS"), whose nearest caption is
-//      thousands of characters away and which is a correct attribution rather
-//      than a display sample. There is no threshold that separates them.
-//      Re-expressing distance as tree depth ("common ancestor within N levels")
-//      is the same threshold in another unit and breaks one nesting level later.
-//   3. **Counting** identifiers against captions document-wide, which is what
-//      this rule did until #214. Any caption anywhere satisfied any identifier
-//      anywhere. Measured at HEAD before the change: krds had 7 captions against
-//      4 identifiers and stayed silent while two of the four had no caption in
-//      any shared container. Counting also needed two patches that structure
-//      does not — stripping caption prose out of the haystack so a caption
-//      naming its own subject did not inflate the numerator, and a separate
-//      regex for the textless masthead seal.
+//   1. **Presence** of any caption in the file. An unrelated caption elsewhere
+//      satisfies it, so a masthead "대한민국정부" with nothing labelling it
+//      passes — the exact state the rule exists to catch.
+//   2. **Distance.** A window tight enough to catch a masthead a few hundred
+//      characters from its caption also fires on the footer heading
+//      ("대한민국정부 — KRDS"), whose nearest caption is thousands of characters
+//      away and which is a correct attribution rather than a display sample.
+//      No threshold separates them. Tree depth ("common ancestor within N
+//      levels") is the same threshold in another unit and breaks one nesting
+//      level later.
+//   3. **Counting** identifiers against captions document-wide. Any caption
+//      anywhere satisfies any identifier anywhere, so krds can carry more
+//      captions than identifiers while some identifiers share no container
+//      with a caption.
 //
-// What survives from (3): the seal still needs a non-text signal, now read as a
-// class token from the parsed attributes rather than a regex over raw HTML.
+// The seal has no text of its own, so it is read as a class token from the
+// parsed attributes.
 //
 // **The structural answer rests on one assumption: previews have no single root
 // wrapper.** `preview-html-author.md`'s required body composition puts header,
-// hero, sections and footer as siblings under `<body>`, and every shipped
-// preview follows it. Wrap a whole document in `<div class="page">` and that div
-// becomes an ancestor of everything — any caption would then label any
-// identifier, which is failure (3) reappearing one level down. `<body>` is
-// excluded by name; a root wrapper would not be. If that convention ever
-// changes, this rule needs to exclude single-child chains from `<body>` too.
+// hero, sections and footer as siblings under `<body>`. Wrap a whole document in
+// `<div class="page">` and that div becomes an ancestor of everything — any
+// caption would then label any identifier, which is failure (3) one level down.
+// `<body>` is excluded by name; a root wrapper would not be.
 //
-// The preview standard (ADR 0015) is that change, for the previews that follow
-// it: the frame puts the whole document in one page, each zone's cells in one
+// The preview standard (ADR 0015) does wrap, for the previews that follow it:
+// the frame puts the whole document in one page, each zone's cells in one
 // zone and one cell grid. Those three are excluded by class
 // (`FRAME_WRAPPER_CLASSES`), so the container a caption shares with an
-// identifier is the cell or the hero, never the page.
+// identifier is the cell or the hero, never the page. Any other root wrapper
+// needs the same exclusion.
 const GOVERNMENT_IDENTIFIER_TEXT = [
   "공식 전자정부 누리집",
   "대한민국정부",
@@ -336,41 +305,28 @@ function visibleText(html: string): string {
 // 합계로 세면 규칙을 지킨 파일이 두 배로 세어져 자기 자신을 block 하므로,
 // "한 테마가 실제로 렌더하는 수"로 정의한다.
 //
-// 계수는 문서를 한 번 훑으며 열린 요소 스택을 유지하는 방식이다. 이슈 #222
-// 이전에는 줄 단위 정규식 스캔이었고, "한 줄 = 한 엘리먼트"라는 — 이 저장소가
-// 강제하지 않고 format:check 가 프리뷰 HTML 을 보지도 않는 —
-// 불변식 위에 서 있었다. 같은 내용이 줄 배치만 달라져도 다른 답이 나왔고,
-// 실측된 이탈 경로 넷이 전부 그 하나의 뿌리에서 나왔다:
-//   1. fill 요소의 여는 태그가 여러 줄에 걸치면 통째로 안 보였다 — 속성을
-//      줄바꿈해 쓴 스와치 24개가 24 가 아니라 0.
-//   2. data-theme-only 래퍼가 여러 줄에 걸치면 속성과 fill 이 갈라져 fill 이
-//      shared 로 샜다 — 9/9/9 배치가 18 이 아니라 27, 곧 규칙을 지킨 파일을
-//      막는 거짓 block.
-//   3. 래퍼가 줄 중간에서 닫힌 뒤 이어지는 테마 무관 fill 이 그 래퍼의 테마로
-//      귀속됐다 — light1+shared1+dark3 을 여섯 줄 두면 24 가 아니라 18.
-//   4. 같은 태그가 한 줄에 중첩되면 non-greedy 매칭이 안쪽 닫는 태그에서 끊겨
-//      바깥 요소를 놓쳤다 — bezier 가 12 가 아니라 7. 넷 중 유일하게 배포된
-//      파일에서 이미 일어나고 있던 경로다.
-// 방향이 양쪽(거짓 통과·거짓 block)으로 다 났으므로 "안전한 쪽으로만 틀린다"가
-// 애초에 성립하지 않았다. 태그 닫힘 추적을 덧대면 3·4 만 막히므로 구조를 읽는
-// 쪽으로 다시 썼다.
+// 계수는 문서를 한 번 훑으며 열린 요소 스택을 유지한다. 줄 단위 정규식으로
+// 세면 "한 줄 = 한 엘리먼트"라는, 이 저장소가 강제하지 않고 format:check 가
+// 프리뷰 HTML 을 보지도 않는 불변식에 기대게 되어, 같은 내용이 줄 배치만
+// 달라져도 다른 답이 나온다. 여러 줄에 걸친 fill 이나 data-theme-only 래퍼,
+// 줄 중간에서 닫히는 래퍼, 한 줄에 중첩된 같은 태그가 그런 경우이고, 틀리는
+// 방향도 거짓 통과와 거짓 block 양쪽이다. 태그 닫힘 추적만 덧대서는 다 막히지
+// 않아 구조를 읽는다.
 //
 // 기준 의미는 preview-validator-corpus.test.ts 의 `domFillCount`(jsdom)와
-// 글자 그대로 같게 맞췄다: `<body>` 아래에서 인라인 style 에 background 가
-// 있고 자손을 포함한 텍스트가 비어 있는 요소를, 자기 자신을 포함해 가장 가까운
-// data-theme-only 조상에 귀속시킨다(= `closest()`). 그 테스트가 배포본 34개
-// 파일에서 두 계수의 **일치**를 검사하므로 의미가 어긋나는 순간 CI 가 잡는다.
-// jsdom 을 런타임 의존성으로 올리지 않은 이유는 이 파일이 node:zlib 외에는
-// 의존성이 없는 코어이기 때문이다(파일 상단 주석) — 정확성은 devDependency 인
-// jsdom 과의 대조로 얻고 배포 그래프는 건드리지 않는다.
+// 글자 그대로 같다: `<body>` 아래에서 인라인 style 에 background 가 있고
+// 자손을 포함한 텍스트가 비어 있는 요소를, 자기 자신을 포함해 가장 가까운
+// data-theme-only 조상에 귀속시킨다(= `closest()`). 그 테스트가 배포본 전부에서
+// 두 계수의 **일치**를 검사하므로 의미가 어긋나는 순간 CI 가 잡는다. jsdom 을
+// 런타임 의존성으로 두지 않는 것은 이 파일이 node:zlib 외에는 의존성이 없는
+// 코어이기 때문이다 — 정확성은 devDependency 인 jsdom 과의 대조로 얻는다.
 //
 // 남는 한계 둘:
-//   - 인라인 style= 만 읽는다. CSS 클래스로 칠한 스와치 그리드는 여전히 이
-//     검사에 보이지 않는다(SWATCH_FILL_LIMIT 주석 참조). 규칙의 정의이지 이
-//     함수의 결함이 아니다.
+//   - 인라인 style= 만 읽는다. CSS 클래스로 칠한 스와치 그리드는 이 검사에
+//     보이지 않는다(SWATCH_FILL_LIMIT 주석 참조). 규칙의 정의이지 이 함수의
+//     결함이 아니다.
 //   - 닫는 태그를 생략하는 서법(`<li>`·`<p>` 를 닫지 않는 HTML)은 파서의
-//     암묵적 종료 규칙을 따르지 않으므로 DOM 과 어긋날 수 있다. 배포본 34개는
-//     li·p 가 전부 명시적으로 닫혀 있어 실측 오차 0 이고, 어긋나는 순간
+//     암묵적 종료 규칙을 따르지 않으므로 DOM 과 어긋날 수 있다. 어긋나면
 //     코퍼스 테스트가 그 파일 이름과 함께 실패한다.
 
 interface FillData {
@@ -385,9 +341,8 @@ interface FillData {
 
 // `role="img"` flattens its subtree into one picture for assistive tech, but an
 // element that is really focusable inside it still takes a Tab stop — one that
-// announces nothing. yeogi's map mockup shipped two zoom `<button>`s this way
-// (#356); mockup controls belong in `<span aria-hidden="true">`. Warn, not
-// block: it is an accessibility defect in a demo, not a broken render.
+// announces nothing. Mockup controls belong in `<span aria-hidden="true">`.
+// Warn, not block: it is an accessibility defect in a demo, not a broken render.
 //
 // Only actual Tab stops count. A widget role alone (`<span role="switch">`)
 // does not enter the Tab order, and inside role=img it is flattened away with
@@ -498,8 +453,7 @@ function focusableInImg(html: string): Array<string> {
 }
 
 // Exported so preview-validator-corpus.test.ts can assert count equality with a
-// jsdom walk, not merely verdict equality — the tighter check, and the one that
-// would have caught bezier reading 7 where a browser renders 12.
+// jsdom walk, not merely verdict equality — the tighter check.
 export function swatchFillCount(html: string): number {
   let shared = 0
   let light = 0
@@ -553,7 +507,7 @@ export function swatchFillCount(html: string): number {
 // 조사를 붙여 쓰는 것이 자연스러운 문형이다. 구두점·공백만 경계로 두면 규칙이
 // 자기가 검사하는 언어의 기본 서법에서 눈이 멀어, 스케일을 통째로 열거하고도
 // 조사 하나로 빠져나간다. 토큰명은 ASCII 이므로 바로 뒤에 붙은 한글 음절은
-// 사실상 조사이고, 17개 전수 실측에서 이 확장으로 계수가 바뀐 항목은 0개다.
+// 사실상 조사다.
 const HANGUL_SYLLABLE = "\\uac00-\\ud7a3"
 
 function labelledTokenNames(html: string, names: Array<string>): number {
@@ -581,41 +535,26 @@ function uniqueTokenNameCount(names: Array<string>): number {
 /**
  * Government identifiers that no caption labels, judged by structure.
  *
- * An identifier is labelled iff some ancestor of it — excluding `<body>` —
- * is also a strict ancestor of a `.catalog-dummy` caption. That is the same
+ * An identifier is labelled iff some ancestor of it — excluding `<body>` and
+ * the frame's wrappers — is also a strict ancestor of a caption
+ * (`.catalog-dummy`, or the attribution mark). That is the same
  * thing as "the caption sits inside the same container as the identifier",
  * which is what `.claude/agents/preview-html-author.md` already prescribes,
- * expressed as a tree question instead of a distance one.
+ * expressed as a tree question instead of a distance one. Why not distance or
+ * a document-wide count is in the note above `GOVERNMENT_IDENTIFIER_TEXT`.
  *
- * The rule used to compare two document-wide integers: how many identifiers,
- * how many caption class strings. Any caption anywhere satisfied any identifier
- * anywhere. Measured on the only preview that has identifiers, `krds` had 7
- * captions against 4 identifiers and stayed silent while two of the four were
- * structurally unlabelled — the gap this replaces.
- *
- * Distance thresholds were measured and rejected before this: catching the
- * masthead case needed a window under ~460 characters, which false-positives
- * the footer heading by roughly an order of magnitude. Re-expressing that as a
- * tree depth ("common ancestor within N levels") is the same threshold wearing
- * a different unit and breaks the moment a preview nests one level deeper. Do
- * not reintroduce either.
- *
- * `<body>` is excluded because everything shares it — allowing it would restore
- * exactly the document-wide behaviour this replaces.
+ * `<body>` is excluded because everything shares it — allowing it would make
+ * any caption anywhere label any identifier anywhere.
  *
  * Identifiers inside caption prose do not count. A caption that names what it
  * is captioning ("대한민국정부 워드마크는 …") would otherwise be an identifier
- * needing its own caption. This used to need a regex that stripped caption
- * elements from the haystack, with a documented failure on nested same-tag
- * markup; as a tree question it is just "does this node have a caption
- * ancestor", which has no such caveat.
+ * needing its own caption.
  *
- * Note the scope change this brings: the old haystack was the raw file, so
- * `<head>` and `<style>` bodies counted too. This walks `<body>` and reads text
- * nodes plus every attribute value — an identifier in `alt` or `aria-label` is
- * read aloud and indexed, so it is as unlabelled as one in prose. What is
- * dropped is markup a reader never sees. On `krds` both give 4; the difference
- * is real and fixtures pin both halves of it.
+ * This walks `<body>` and reads text nodes plus every attribute value — an
+ * identifier in `alt` or `aria-label` is read aloud and indexed, so it is as
+ * unlabelled as one in prose. `<head>` and `<style>` bodies, which a reader
+ * never sees, are not read. Fixtures pin that an `alt` value is read and a
+ * `<style>` body is not.
  */
 interface GovNode {
   isDummy: boolean
@@ -648,11 +587,7 @@ function unlabelledGovernmentIdentifiers(
       // Attribute values count as well as text. `alt="대한민국정부 상징"` is
       // read aloud by a screen reader and indexed by a crawler, so an
       // identifier that lives only there is exactly as unlabelled as one in
-      // prose. The old check searched the raw file and caught these by
-      // accident; reading only text nodes would have narrowed the rule while
-      // the commit message claimed it did not. No preview carries one today
-      // (measured across all 34 files), so this costs nothing now and stops
-      // the gap from opening later.
+      // prose.
       for (const [name, value] of node.attrs) {
         if (name === "class") continue
         for (const term of GOVERNMENT_IDENTIFIER_TEXT) {
@@ -818,17 +753,12 @@ function stripCssComments(css: string): string {
   return css.replace(CSS_COMMENT, " ")
 }
 
-// Minimal rule splitter: enough to attribute `grid-template-columns`
-// declarations to selectors inside vs outside @media blocks. Conditional
-// group rules (@media/@supports/@container) recurse; other at-rules
-// (@font-face, @keyframes) are skipped wholesale.
 // Block-less statement at-rules (`@import url(…);`, `@layer a, b;`) sit in
-// front of the next rule's selector, because the splitter below reads
-// everything up to the next "{" as the selector. Left there, they make the
-// selector start with "@" and the real rule is skipped — gmarket opens with two
-// @imports, so its first rule went unscanned. Keep only what follows the last
-// top-level ";". Quotes and parentheses are skipped because an @import URL
-// carries its own semicolons (`wght@400;500;700`).
+// front of the next rule's selector, because the rule walk (`walkCssRules`)
+// reads everything up to the next "{" as the selector. Left there, they make
+// the selector start with "@" and the real rule is skipped. Keep only what
+// follows the last top-level ";". Quotes and parentheses are skipped because
+// an @import URL carries its own semicolons (`wght@400;500;700`).
 function dropStatementAtRules(prelude: string): string {
   let cut = 0
   let depth = 0
@@ -1028,13 +958,12 @@ function quotePrelude(text: string): string {
  * token of the rule being read, so it becomes part of the next rule's prelude
  * (`} @media (max-width: 720px)`), that prelude is no selector, and the rule is
  * dropped with its block — all the rules of an `@media`, when that is what the
- * block was. Nothing reports it: the page renders, without those rules. A scope
- * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
- * the same prelude. A statement at-rule written behind the brace
- * (`} @layer x;`) is in that prelude too: it goes with the rule, and with
- * nothing more than the end of the sheet behind it, it goes alone. So is a
- * second brace: the prelude runs on to the next "{", and one block is dropped
- * however many braces are in front of it.
+ * block was. Nothing reports it: the page renders, without those rules. The
+ * same prelude takes in a scope written in front of the brace
+ * (`[data-theme="dark"] }`), a statement at-rule written behind it
+ * (`} @layer x;`, dropped alone when only the end of the sheet follows) and a
+ * second brace: it runs on to the next "{", and one block is dropped however
+ * many braces are in front of it.
  *
  * Each sheet is read on its own, as a browser reads it: a block left open in
  * one `<style>` ends with that element, and a "}" in the next one closes
@@ -1042,39 +971,33 @@ function quotePrelude(text: string): string {
  *
  * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
  * over inside the next rule's selector, but not one at the end of a sheet,
- * where no rule follows, and not one in front of a statement at-rule
- * (`} @import url(x.css);`): `dropStatementAtRules` keeps what follows the
- * statement's ";" and cuts the brace off with it. The braces themselves
- * are read as the walk reads them — comments out, then `endOfSpelling` — so the
- * two agree on which brace opens or closes a block. They part over comments,
- * in the two places `blankCssComments` names: a comment opener inside a string
- * or a url, and a comment that is never closed. There this reads what a
- * browser reads and the walk does not.
+ * and not one in front of a statement at-rule (`} @import url(x.css);`),
+ * which `dropStatementAtRules` cuts off with the statement. The braces are
+ * read as the walk reads them — comments out, then `endOfSpelling` — so the
+ * two agree on which brace opens or closes a block, except over the comments
+ * `blankCssComments` names (an opener inside a string or a url, a comment
+ * never closed): there this reads what a browser reads.
  *
  * Two readings are inherited, and each can refuse a document in which a
  * browser drops no rule:
  *
  * - From the walk (`unreadDarkScopes` lists what gets past it): a "}" inside
- *   round or square brackets that nothing spells (`--x: (})`). It is counted
- *   as closing a block where a browser reads it as part of the bracket. That
- *   is no CSS a browser accepts either — it drops the declaration.
- * - From `styleSheets`: the text it hands over where its pattern and a browser
- *   part (its comment names some of the places). A "}" with nothing to close
- *   in a `<style>` written in one of them — commented out, say — is refused
- *   like any other. The same cut can hide a brace of a real sheet instead
- *   (the last paragraph).
+ *   round or square brackets that nothing spells (`--x: (})`) is counted as
+ *   closing a block. A browser reads it as part of the bracket, and drops the
+ *   declaration as CSS it does not accept.
+ * - From `styleSheets`: a "}" with nothing to close in text it hands over as a
+ *   sheet where a browser reads none — a `<style>` commented out, say — is
+ *   refused like any other.
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
  * of the sheet and applies it, with every rule written after it inside.
  *
- * Not found, both times by way of `styleSheets`: a brace in a `<style>` with no
- * end tag behind it, which is not read at all, and a brace in a sheet that is
- * cut together with dead text in front of it. That text is a `<style>` with no
- * end tag of its own, written anywhere a browser reads it as text and not as a
- * tag — for example in an HTML comment, a script's string, a `<textarea>` or
- * `<title>`, an attribute's value (the `styleSheets` comment says why, and
- * does not claim to name every such place). Where it leaves a "{" open, the
- * brace is read as closing it.
+ * Not found, both by way of `styleSheets` (its comment names such places): a
+ * brace in a `<style>` with no end tag behind it, which is not read at all,
+ * and a brace in a sheet cut together with dead text in front of it — a
+ * `<style>` with no end tag of its own, written where a browser reads it as
+ * text and not as a tag. Where that text leaves a "{" open, the brace is read
+ * as closing it.
  */
 function strayClosingBraces(html: string): Array<StrayBraces> {
   const out: Array<StrayBraces> = []
@@ -1415,8 +1338,8 @@ export interface DarkSheetReport {
  *
  * A dark declaration **restates** light when its pair gives the property the
  * same value, or when the last light rule for that selector does (the value
- * light ends up with, where a preview has since been walked and the two sheets
- * no longer line up one to one). A dark rule is a **copy** when
+ * light ends up with, where a walked preview's two sheets do not line up one to
+ * one). A dark rule is a **copy** when
  *
  * - every declaration in it restates light, or
  * - any declaration that is not a custom property does.
@@ -1650,10 +1573,6 @@ export function darkSheetReport(
 // unterminated call runs to the end of the value (EOF closes what is open),
 // which errs toward fewer tracks and no warning — the direction that cannot
 // manufacture a finding out of broken CSS.
-//
-// Measured when this replaced the regex: 387 `grid-template-columns`
-// declarations inside the catalogue's `<style>` blocks, none with a nested
-// call, every bare-1fr verdict and track count unchanged.
 function replaceMinmax(value: string, replacement: string): string {
   const head = "minmax("
   let out = ""
@@ -1693,7 +1612,7 @@ function replaceMinmax(value: string, replacement: string): string {
 // (`repeat(1, minmax(0,1fr)) minmax(0,1fr)`) count correctly. It still splits
 // the repeat body on whitespace and stops at the first ")", so
 // `repeat(2, calc(50% - 1rem))` is over-counted (6, not 2); no preview writes
-// that today, and fixing it means a real track tokenizer, not another regex.
+// that, and fixing it means a real track tokenizer, not another regex.
 function countTracks(value: string): number {
   let v = value.trim()
   if (/repeat\(\s*(auto-fill|auto-fit)/.test(v)) return 1
@@ -1720,9 +1639,8 @@ interface FileScan {
 // into the `font` shorthand (`font: 700 15px/1 inherit`) it makes the
 // declaration invalid, and the browser drops it at parse time — silently, and
 // while the same rule's `color` still applies, so the page looks nearly right.
-// wanted shipped 48 of these and teamsparta 4 before this rule (#355). Unlike
-// the grid heuristics below this is not a guess about layout: the declaration
-// is invalid by the spec, so it blocks.
+// Unlike the grid heuristics below this is not a guess about layout: the
+// declaration is invalid by the spec, so it blocks.
 const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i
 
 function fontShorthandMixesKeyword(value: string): boolean {
@@ -1738,9 +1656,9 @@ function fontShorthandMixesKeyword(value: string): boolean {
 }
 
 // The same drop happens when the shorthand ends without its required
-// `font-family`: `font: 500 13px/1.2` is invalid and discarded whole. wanted
-// shipped 34 of these beside the 48 keyword ones (#355). The size token is the
-// anchor — the family must follow it (after an optional `/line-height`).
+// `font-family`: `font: 500 13px/1.2` is invalid and discarded whole. The size
+// token is the anchor — the family must follow it (after an optional
+// `/line-height`).
 const FONT_SIZE_TOKEN =
   /^(?:[\d.]+(?:[a-z]+|%)|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|(?:calc|clamp|min|max)§)$/i
 const SYSTEM_FONT =
@@ -1879,20 +1797,18 @@ function scanCss(css: string): FileScan {
 
 /**
  * A preview that moves must carry a reduced-motion block, or a viewer who asked
- * their system for less motion still gets all of it (#395). Nothing caught a
- * missing one: #393 fixed eight previews by hand, and the count turned up only
- * in the middle of other work.
+ * their system for less motion still gets all of it.
  *
  * What counts as motion and what counts as an applied block are not decided
  * here. `hasCssMotion` and `hasAppliedReduceBlock` are the definitions the
- * shipped-catalogue gate (#443) holds every preview to, so this warn — which
- * reaches a draft in the skill loop, before it lands — does not pass a file the
- * gate would block for a missing, misplaced, second or differently headed
- * block. A first version decided both for itself and did: it accepted a block
- * nested in `@supports`, motion behind a no-preference query, and heads the
- * browser reads alike but the gate does not (`screen and …`), all of which #443
- * rejects (PR #519 review). What is left to the gate alone is the block's body —
- * whether the declarations inside are the prescribed ones.
+ * shipped-catalogue gate holds every preview to, so this warn — which reaches a
+ * draft in the skill loop, before it lands — does not pass a file the gate
+ * would block for a missing, misplaced, second or differently headed block.
+ * Deciding either here would drift from the gate: a block nested in `@supports`,
+ * motion behind a no-preference query, and heads the browser reads alike but
+ * the gate does not (`screen and …`) are all what the gate rejects. What is left
+ * to the gate alone is the block's body — whether the declarations inside are
+ * the prescribed ones.
  *
  * A warn, not a block: leaving the block out breaks no spec, it is policy.
  * Whether the block actually stops anything takes a render.
@@ -2019,54 +1935,39 @@ function coverage(html: string, values: Array<string>): CoverageMetric {
 // ── per-half checks ──────────────────────────────────────────────────────────
 
 // These labels name a THEME, not a file. Under the merged layout there is one
-// `preview.html`; `light.html` and `dark.html` no longer exist, so telling an
-// author to fix `dark.html` names a path they cannot open. That matters beyond
-// readability: this output is fed back to `preview-html-author` as
-// `prior_review_path` JSON by the skill's Stage 6a2/9a2 gate, and that agent is
-// instructed to clear every blocking issue while being allowed to write exactly
-// one file. Pointing it at a deleted path is an instruction it cannot follow.
+// `preview.html` and no `light.html` or `dark.html`, so telling an author to fix
+// `dark.html` names a path they cannot open. That matters beyond readability:
+// this output is fed back to `preview-html-author` as `prior_review_path` JSON
+// by the skill's Stage 6a2/9a2 gate, and that agent is instructed to clear every
+// blocking issue while being allowed to write exactly one file. Pointing it at a
+// path that does not exist is an instruction it cannot follow.
 //
-// The pair-wise SHAPE of these checks is deliberately unchanged — see the
-// layout note above `splitMergedPreview`. What the validator actually holds is
-// still two halves; after the merge they arrive as the `:root` scope and the
-// `[data-theme="dark"]` scope of one document rather than as two files, which is
-// what `preview-halves.ts` reconstructs. Only the noun changed.
+// The checks stay pair-wise (the head comment of `preview-halves.ts` says why):
+// the validator holds two halves, the `:root` scope and the `[data-theme="dark"]`
+// scope of one document, which `preview-halves.ts` reconstructs.
 
 /**
- * The size gate, and the ONE check here that is not about a theme.
+ * The size gate, weighed per download rather than per theme.
  *
  * It lives outside `checkFile` because its unit is a download, and under the
  * merged layout a download is not a half. Both themes fetch the same
  * `preview.html` carrying both stylesheets, so there is one thing to weigh and
- * one issue to report; `checkFile`'s two calls would weigh two reconstructions
- * nobody receives and report the same file twice.
+ * one issue to report. Weighing each half would report one file twice, and
+ * `brotliBytes` would weigh reconstructions nobody receives: each half holds
+ * only part of the payload, so two halves under the cap can be one download
+ * well over it.
  *
- * That split was the defect this function exists to close. `bytes` was already
- * the served figure (the merged file's `fs.stat` size, handed to both halves),
- * so the raw net was honest — but it fired TWICE for one path, telling an
- * author to fix a file that appears once. `brotliBytes` recompresses whatever
- * string it is given, so on the merged layout it silently weighed the larger
- * reconstruction instead: 9–26% under the served figure across the 17 slugs
- * (greeting 18,099 measured vs 21,003 served), which put greeting 17% from a
- * WARN it would not have reported. A fixture with 38 KiB of incompressible
- * filler in each sheet — 78 KiB served, 1.9x the 40 KiB hard cap — passed as
- * two warns.
+ * The thresholds are set for the served file and not for a half. Its brotli
+ * size is what a viewer downloads, the catalogue's largest sits inside the
+ * 24 KiB advisory budget, and the second sheet in every download is part of
+ * the cost these numbers express, so there is no per-half headroom to give
+ * back. The comment above the thresholds says what else to recompute when
+ * they change.
  *
- * The thresholds are deliberately NOT retuned along with the unit. The comment
- * above them requires that decision be written down, so: the merged file is
- * what a viewer downloads and its brotli max across the catalogue is greeting
- * at 20.5 KiB, still inside the 24 KiB advisory budget and half the 40 KiB
- * cap. Raising them to restore the old per-half headroom would be paying for
- * the merge twice — the merge already made the second sheet part of every
- * download, which is the cost these numbers are meant to express.
- *
- * Rejected: keeping the check inside `checkFile` and dividing the caps by the
- * number of halves. That is the same reconstruction measured with a different
- * ruler — it still cannot see a payload that lands entirely in one sheet, and
- * it would invent a per-theme budget that no HTTP response corresponds to.
- * Rejected: measuring the served document but reporting it once per half so
- * the issue count stays two. Two issues for one file is what the raw net was
- * already doing wrong.
+ * Rejected: dividing the caps by the number of halves. That is the same
+ * reconstruction measured with a different ruler — it still cannot see a
+ * payload that lands entirely in one sheet, and it invents a per-theme budget
+ * that no HTTP response corresponds to.
  */
 function checkServedSize(
   { name, html, bytes }: ServedDocument,
@@ -2109,16 +2010,14 @@ function checkServedSize(
 // (`_runtime/iframe.js`) and `preview-halves.ts` both lift that node out of
 // dark and put the template's content in its place. Nothing records which node
 // the template was written for, so when the light node is deleted the swap
-// silently takes whatever now stands in front of it. Trimming a caption in
-// gs-shop (PR #316) did exactly that: dark lost its dialog and snackbar demos,
-// and every gate was green.
+// silently takes whatever now stands in front of it: trimming one caption can
+// cost dark its demos with every other gate green.
 //
 // The pairing is read with jsdom by `readVariantAnchors` in
 // `preview-halves.ts` and handed over as `variantAnchors`; this file only
-// judges it and stays dependency-free. A first version paired templates with
-// the `html-walk.ts` walker and disagreed with the parser on stray end tags,
-// character references, comments and templates in <head> — only a parser can
-// say what dark removes.
+// judges it and stays dependency-free. Only a parser can say what dark
+// removes: the `html-walk.ts` walker disagrees with it on stray end tags,
+// character references, comments and templates in <head>.
 //
 // What is judged: both sides of the swap boundary. The node in front must be an
 // element, and so must the first node the template renders, with the same tag
@@ -2356,11 +2255,9 @@ function checkFile(
   }
 
   // `block`, matching the sibling structural rules (missing-tokens-css,
-  // missing-iframe-js, hero-logo-missing). D-1 shipped these at `warn` only as a
-  // transition: promoting before .claude/agents/preview-html-author.md taught the
-  // strip would have left the pipeline unable to satisfy its own Stage 9a2 gate.
-  // That file now carries the verbatim strip and its halt conditions, so the
-  // false-positive rate is zero and the fix is mechanical.
+  // missing-iframe-js, hero-logo-missing). .claude/agents/preview-html-author.md
+  // carries the verbatim strip and its halt conditions, so the pipeline can
+  // always satisfy its own Stage 9a2 gate and the fix is mechanical.
   if (!DISCLAIMER_PRESENT.test(html)) {
     issues.push(
       block(
@@ -2413,21 +2310,16 @@ function checkFile(
     )
   }
 
-  // `block` on the first pass, unlike `missing-disclaimer-banner` (D-1) and
-  // `government-identifier-unlabelled` (E), which both shipped at `warn` first
-  // and were promoted once the author prompt taught their axis. Those two needed
-  // a transition because existing files violated them and the prompt was silent.
-  // Neither holds here: bucket E
-  // removed the last occurrence, so `public/preview` is at zero, and the
-  // pipeline has never prescribed this phrase — no author can emit it and then
-  // be unable to fix itself against a Stage 9a2 block.
+  // `block`: `public/preview` carries no occurrence and the pipeline never
+  // prescribes this phrase, so no author can emit it and then be unable to fix
+  // itself against a Stage 9a2 block.
   //
   // No `.catalog-dummy` exemption, unlike the government-identifier rule above.
   // That rule asks "is this identifier labelled?", so a caption answers it. This
-  // one asks something a label cannot answer: bucket E's finding was that the
-  // phrase is wrong in a file this catalog wrote *regardless* of how it is
-  // framed, because the reservation is asserted in a brand's voice either way.
-  // The fix is to rewrite it, and the message below says which way.
+  // one asks something a label cannot answer: the phrase is wrong in a file this
+  // catalog wrote *regardless* of how it is framed, because the reservation is
+  // asserted in a brand's voice either way. The fix is to rewrite it, and the
+  // message below says which way.
   if (RIGHTS_RESERVED.test(visibleText(html))) {
     issues.push(
       block(
@@ -2736,10 +2628,9 @@ export function validatePreviewPair(
   )
 
   // Sizes, the reduced-motion block and stray braces are per download, not per
-  // theme — see `checkServedSize`, `checkReducedMotion` and
-  // `checkStrayBraces`. The fallback
-  // treats each half as its own file, which is what the split layout is and
-  // what every fixture that omits `served` means.
+  // theme — see `checkServedSize`, `checkReducedMotion` and `checkStrayBraces`.
+  // The fallback treats each half as its own file, which is what the split
+  // layout is and what every fixture that omits `served` means.
   for (const doc of input.served ?? [
     { name: "the light half", html: input.lightRaw, bytes: input.lightBytes },
     { name: "the dark half", html: input.darkRaw, bytes: input.darkBytes },
@@ -2785,56 +2676,42 @@ export function validatePreviewPair(
   // dark file that differs only by a `/* dark */` comment is still a copy.
   //
   // Whitespace AROUND the structural punctuation goes too, and that is not
-  // cosmetic tidying: on the merged layout the dark sheet reaches this
-  // comparison having been reserialised by `scopeBlock`
-  // (`scripts/merge-preview-themes.mjs`, removed once #235 had merged every
-  // preview), which always emitted `prelude + " {"`, joined a selector list
-  // with `", "` and its rules with "\n". Its light twin still carries the
-  // author's own bytes. So a dark half that is a verbatim copy of light still
-  // differed here — measured on a slug whose dark half was `cp`'d from its
-  // light half: 36,303 normalised chars vs 36,632, first divergence `.ic{`
-  // against `.ic {`, and the difference was 100% spacing. The rule went silent
-  // on exactly the file it exists to catch. The catalogue keeps that spacing
-  // for good; `preview-halves.test.ts` pins it with the converter's captured
-  // output.
-  //
-  // `src/lib/preview-halves.ts` takes the scope prefix back off before handing
-  // the sheets over, but it cannot put those bytes back — they were gone before
-  // it saw the file. So the comparison meets that spacing on a canonical form
-  // instead. Nothing is lost by it: two sheets that agree once brace and comma
-  // spacing is normalised ARE the same sheet, which is what the rule asks.
+  // cosmetic tidying. The catalogue's dark sheets keep the spacing of the
+  // converter that merged them (`prelude + " {"`, a selector list joined with
+  // `", "`, rules with "\n"), and their light twins keep the author's own bytes,
+  // so a dark sheet copied verbatim from light would still differ here by
+  // spacing alone. `preview-halves.test.ts` pins that spacing with the
+  // converter's captured output. `src/lib/preview-halves.ts` takes the scope
+  // prefix back off but cannot put those bytes back, so the comparison meets
+  // the spacing on a canonical form instead. Nothing is lost by it: two sheets
+  // that agree once brace and comma spacing is normalised ARE the same sheet.
   //
   // The two spellings of the theme root are folded together for the same
-  // reason. `scopeSelector` REPLACES a leading `:root` with the attribute and
-  // leaves an author's own `[data-theme="dark"]` alone, so the merged file no
-  // longer records which was which, and the deal-out has to guess (it guesses
-  // `:root`). codeit is the slug that shows it: both its halves ship the same
-  // dual-theme sheet, carrying a `:root` block AND a `[data-theme="dark"]` one.
-  // Split, that pair fires this rule. Merged, the dark half's two blocks both
-  // came back as `:root` while light kept one of each, so the copy went unseen —
-  // a finding origin/main reported and this layout dropped. Folding asks the
-  // question in the vocabulary that survived the merge, on both sides equally.
+  // reason. The merge replaced a leading `:root` with the attribute and left an
+  // author's own `[data-theme="dark"]` alone, so the merged file does not record
+  // which was which, and the deal-out guesses `:root`. A dark sheet carrying a
+  // `:root` block AND a `[data-theme="dark"]` one (codeit's) comes back as two
+  // `:root` blocks while light keeps one of each, and without the fold the copy
+  // goes unseen. Folding asks the question in the vocabulary that survived the
+  // merge, on both sides equally.
   //
   // Neither normalisation can invent a match: a pair that agrees only after
-  // whitespace and root-scope spelling are folded is a copy. Measured across the
-  // catalogue, folding changes exactly one verdict — codeit's, back to what the
-  // split layout said — and leaves the other 16 unchanged.
+  // whitespace and root-scope spelling are folded is a copy.
   //
   // The fold does not ask which layout it was handed, and that is deliberate
   // rather than an oversight to guard later. A split `dark.html` whose rules
   // differ from `light.html` only in spelling the root as the attribute is a
   // copy under a new scope, which is the thing this rule exists to name — so
   // reading both spellings as one is the right answer for a pair too, not a
-  // merged-only shortcut. No catalogue slug ships split any more; the path is
-  // reachable from staging mode, where an author may hand over two files.
+  // merged-only shortcut. A pair reaches here from staging mode, where an
+  // author may hand over two files.
   //
-  // The fold is textual, and it does not always leave valid CSS behind: the
-  // catalogue's 3,998 occurrences include 4 where the attribute compounds onto
-  // an element (`html[data-theme="dark"]`), which comes out as `html:root`.
-  // That is harmless HERE and only here — both sides get the identical rewrite
-  // and the result is never parsed, only compared for equality. Anything that
-  // reuses this to reason about selectors, rather than to test two strings for
-  // sameness, needs a real parser instead.
+  // The fold is textual, and it does not always leave valid CSS behind: an
+  // attribute compounded onto an element (`html[data-theme="dark"]`) comes out
+  // as `html:root`. That is harmless HERE and only here — both sides get the
+  // identical rewrite and the result is never parsed, only compared for
+  // equality. Anything that reuses this to reason about selectors, rather than
+  // to test two strings for sameness, needs a real parser instead.
   const normalizeStyle = (css: string): string =>
     stripCssComments(css)
       .replace(/\s+/g, " ")
