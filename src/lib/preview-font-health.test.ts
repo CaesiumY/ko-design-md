@@ -470,6 +470,13 @@ describe("a family an external sheet declares as a fallback", () => {
     expect(judgeFontHealth([r], opts())).toEqual([])
   })
 
+  it.each([
+    ["a system font stands between", ['"Base Variable", system-ui, Backup']],
+    ["it is the second fallback", ['"Base Variable", Other, Backup']],
+  ])("passes when %s", (_case, stacks) => {
+    expect(judgeFontHealth([backup(stacks)], opts())).toEqual([])
+  })
+
   it("matches the stack's spelling the way CSS matches names", () => {
     const r = backup(["'base variable' , \"BACKUP\", serif"])
     expect(judgeFontHealth([r], opts())).toEqual([])

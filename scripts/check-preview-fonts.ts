@@ -119,7 +119,8 @@ const readStacks = (page: Page): Promise<Array<string>> =>
 /**
  * One cold browser context, one preview, both themes. Returns a reading for
  * each theme; the dark one holds only what the switch added, so a failure from
- * the first load is not blamed on the dark theme as well.
+ * the first load is not blamed on the dark theme as well. The font stacks are
+ * the exception: each reading holds all the ones on the page at that time.
  */
 async function observe(
   browser: Browser,
