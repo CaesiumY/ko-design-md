@@ -3,6 +3,13 @@
 //   pnpm audit:contrast:rebaseline <run id>               asks, then downloads
 //   pnpm audit:contrast:rebaseline <run id> --from <dir>  reads a folder
 //                                                          already downloaded
+//   … --base origin/<branch>   a branch stacked on another (default origin/main)
+//
+// First it fetches origin and refuses unless HEAD holds the base, because a
+// pull_request run measures the branch merged with its base and a branch that
+// lacks the base's newer commits would record their numbers as its own. The
+// check and its messages are `checkBaseMerged` in `src/lib/rebaseline-base.ts`;
+// it cannot tell whether the run id given measured this HEAD.
 //
 // Without `--from` it asks before running `gh run download <run id> -n
 // contrast-report` into a new temporary folder, and refuses outside a terminal
@@ -24,10 +31,11 @@
 // writes. It then prints the ratchet rows that moved and the judgement prose
 // it left for a person — dated observations are not something to generate.
 //
-// Exit 2 for a bad invocation, unreadable input, or an artifact this checkout
-// cannot take (the reasons are printed and nothing is written); exit 1 when
-// the download is declined (at the prompt, or for want of a terminal to ask
-// in) or fails.
+// Exit 2 for a bad invocation, a branch that does not hold its base, unreadable
+// input, or an artifact this checkout cannot take (the reasons are printed and
+// nothing is written); exit 1 when git cannot answer the base check (fetch or
+// merge-base fails), or the download is declined (at the prompt, or for want
+// of a terminal to ask in) or fails.
 
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
@@ -35,7 +43,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createInterface } from "node:readline/promises"
 import { rebaseline } from "../src/lib/contrast-rebaseline"
-import { isRunId, measuredSlugs } from "../src/lib/contrast-report"
+import { measuredSlugs } from "../src/lib/contrast-report"
+import {
+  checkBaseMerged,
+  parseRebaselineArgs,
+} from "../src/lib/rebaseline-base"
 import { readPreviewSlugs } from "./audit-contrast-slugs"
 import { ROOT, fail, readEntries, readFindings } from "./contrast-artifact-io"
 import type { RecordFiles } from "../src/lib/contrast-rebaseline"
@@ -44,29 +56,6 @@ const PATHS: Record<keyof RecordFiles, string> = {
   doc: "docs/preview-contrast-baseline.md",
   baseline: "src/lib/contrast-baseline.ts",
   classifiedRun: "src/lib/contrast-classified-run.json",
-}
-
-function parseArgs(argv: Array<string>): { run: string; from?: string } {
-  let run: string | undefined
-  let from: string | undefined
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
-    if (a === "--from") {
-      const val = argv.at(++i)
-      if (val === undefined || val.startsWith("--")) {
-        fail("Error: --from requires a folder")
-      }
-      from = val
-    } else if (a.startsWith("--")) fail(`Unknown argument: ${a}`)
-    else if (run === undefined) run = a
-    else fail(`Error: one run id, got ${run} and ${a}`)
-  }
-  if (run === undefined || !isRunId(run)) {
-    fail(
-      "Error: usage: pnpm audit:contrast:rebaseline <run id> [--from <folder>] — the CI run whose contrast job uploaded the contrast-report artifact (a --from folder must hold that same run's artifact; it is not checked)"
-    )
-  }
-  return { run, from }
 }
 
 /** Ask, then download the run's artifact into a new folder. */
@@ -105,7 +94,37 @@ async function download(run: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2))
+  const args = parseRebaselineArgs(process.argv.slice(2))
+  if ("error" in args) fail(args.error)
+  // Before the download, so a branch that may not write is told so first.
+  const check = checkBaseMerged(args.base, {
+    fetch: () =>
+      spawnSync("git", ["fetch", "origin"], { stdio: "inherit" }).status === 0,
+    resolve: (ref) => {
+      const got = spawnSync(
+        "git",
+        ["rev-parse", "-q", "--verify", `${ref}^{commit}`],
+        {
+          encoding: "utf8",
+        }
+      )
+      return got.status === 0 ? got.stdout.trim() : null
+    },
+    // The exit status itself: 1 is "not held", anything else nonzero an error.
+    contains: (sha) => {
+      const status = spawnSync("git", [
+        "merge-base",
+        "--is-ancestor",
+        sha,
+        "HEAD",
+      ]).status
+      return status === 0 ? true : status === 1 ? false : null
+    },
+  })
+  if (!check.ok) {
+    for (const line of check.lines) console.error(line)
+    process.exit(check.code)
+  }
   const dir = args.from ?? (await download(args.run))
   const findings = readFindings(join(dir, "contrast-findings.json"))
 

@@ -38,6 +38,12 @@ export const PREMERGE_USAGE: ReadonlyArray<string> = [
   '  <branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".',
 ]
 
+/** `origin/<branch>` as a base, or null when `ORIGIN_BRANCH` refuses it. */
+export function parseOriginBranch(ref: string): PremergeBase | null {
+  const match = ORIGIN_BRANCH.exec(ref)
+  return match ? { ref, branch: match[1] } : null
+}
+
 /**
  * The base `pnpm gates:premerge <argv>` checks against: `origin/main` with no
  * arguments, or `--base origin/<branch>` for a branch stacked on another. Null
@@ -48,8 +54,7 @@ export function parsePremergeArgs(
 ): PremergeBase | null {
   if (argv.length === 0) return { ref: "origin/main", branch: "main" }
   if (argv.length !== 2 || argv[0] !== "--base") return null
-  const match = ORIGIN_BRANCH.exec(argv[1])
-  return match ? { ref: argv[1], branch: match[1] } : null
+  return parseOriginBranch(argv[1])
 }
 
 /**

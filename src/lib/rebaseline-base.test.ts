@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest"
+import { checkBaseMerged, parseRebaselineArgs } from "./rebaseline-base"
+import type { BaseCheckIo } from "./rebaseline-base"
+
+const MAIN = { ref: "origin/main", branch: "main" }
+const BASE = "b".repeat(40)
+
+/** A git whose fetch works, whose `origin/main` is BASE, and whose HEAD holds it. */
+function git(over: Partial<BaseCheckIo> = {}): BaseCheckIo {
+  return {
+    fetch: () => true,
+    resolve: (ref) => (ref === "origin/main" ? BASE : null),
+    contains: () => true,
+    ...over,
+  }
+}
+
+describe("checkBaseMerged", () => {
+  it("stops, saying to merge the base and use the CI run of that push, when HEAD lacks it", () => {
+    const got = checkBaseMerged(MAIN, git({ contains: () => false }))
+    expect(got.ok).toBe(false)
+    if (got.ok) return
+    expect(got.code).not.toBe(0)
+    const text = got.lines.join("\n")
+    expect(text).toContain("Nothing written")
+    expect(text).toContain("origin/main")
+    expect(text).toContain(BASE)
+    expect(text).toMatch(/git merge origin\/main/)
+    expect(text).toMatch(/push/)
+  })
+
+  it("stops without asking HEAD when the fetch fails, since a stale base would pass", () => {
+    const asked: Array<string> = []
+    const got = checkBaseMerged(
+      MAIN,
+      git({
+        fetch: () => false,
+        contains: (sha) => {
+          asked.push(sha)
+          return true
+        },
+      })
+    )
+    expect(got.ok).toBe(false)
+    if (got.ok) return
+    expect(got.code).toBe(1)
+    expect(got.lines.join("\n")).toMatch(/Nothing written.*fetch/s)
+    expect(asked).toEqual([])
+  })
+
+  it("stops when the base does not resolve after the fetch", () => {
+    const stacked = { ref: "origin/gone", branch: "gone" }
+    const got = checkBaseMerged(stacked, git())
+    expect(got.ok).toBe(false)
+    if (got.ok) return
+    expect(got.code).toBe(2)
+    expect(got.lines.join("\n")).toMatch(/Nothing written.*origin\/gone/s)
+  })
+
+  it("stops when git cannot answer whether HEAD holds the base", () => {
+    const got = checkBaseMerged(MAIN, git({ contains: () => null }))
+    expect(got.ok).toBe(false)
+    if (got.ok) return
+    expect(got.code).toBe(1)
+    expect(got.lines.join("\n")).toMatch(/Nothing written.*merge-base/s)
+  })
+
+  it("lets the rewrite go on when HEAD holds the commit the base resolved to", () => {
+    const asked: Array<string> = []
+    const got = checkBaseMerged(
+      MAIN,
+      git({
+        contains: (sha) => {
+          asked.push(sha)
+          return true
+        },
+      })
+    )
+    expect(got).toEqual({ ok: true })
+    expect(asked).toEqual([BASE])
+  })
+})
+
+describe("parseRebaselineArgs", () => {
+  const RUN = "48130168946"
+
+  it("checks against origin/main when no --base is given", () => {
+    expect(parseRebaselineArgs([RUN])).toEqual({ run: RUN, base: MAIN })
+  })
+
+  it("takes --base origin/<branch> for a branch stacked on another, with --from", () => {
+    expect(
+      parseRebaselineArgs(["--base", "origin/feat/x", RUN, "--from", "dir"])
+    ).toEqual({
+      run: RUN,
+      from: "dir",
+      base: { ref: "origin/feat/x", branch: "feat/x" },
+    })
+  })
+
+  it.each([
+    [["--base", "main", RUN], /--base/],
+    [["--base", "origin/;rm", RUN], /--base/],
+    [[RUN, "--base"], /--base/],
+    [[RUN, "--from"], /--from/],
+    [[RUN, "--nope"], /Unknown argument: --nope/],
+    [[RUN, "123"], /one run id/],
+    [["abc"], /usage/],
+  ])("refuses %j", (argv, message) => {
+    const got = parseRebaselineArgs(argv)
+    expect("error" in got && got.error).toMatch(message)
+  })
+})

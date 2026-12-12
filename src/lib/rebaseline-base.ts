@@ -1,0 +1,128 @@
+// Whether `pnpm audit:contrast:rebaseline` may write: the branch has to hold
+// its base first. A `pull_request` CI run measures the branch merged with the
+// base as it was then, so a branch that lacks the base's newer commits would
+// record their numbers as its own. CLI wrapper: scripts/rebaseline-contrast.ts,
+// which holds the git calls; the order and every message are decided here.
+//
+// What this cannot see: whether the run id given measured this HEAD. A run of
+// the branch from before the merge still passes once the merge is in.
+
+import { isRunId } from "./contrast-report"
+import { parseOriginBranch } from "./gates-premerge"
+import type { PremergeBase } from "./gates-premerge"
+
+export interface RebaselineArgs {
+  run: string
+  /** A folder `gh run download` already filled; absent to download. */
+  from?: string
+  /** The branch this one merges into, which it has to hold before writing. */
+  base: PremergeBase
+}
+
+const USAGE =
+  "Error: usage: pnpm audit:contrast:rebaseline <run id> [--from <folder>] [--base origin/<branch>]" +
+  " — the CI run whose contrast job uploaded the contrast-report artifact" +
+  " (a --from folder must hold that same run's artifact; it is not checked)." +
+  " --base names the branch this one merges into when that is not main."
+
+/** `pnpm audit:contrast:rebaseline <argv>`, or the error line to print. */
+export function parseRebaselineArgs(
+  argv: ReadonlyArray<string>
+): RebaselineArgs | { error: string } {
+  let run: string | undefined
+  let from: string | undefined
+  let base: PremergeBase = { ref: "origin/main", branch: "main" }
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a === "--from" || a === "--base") {
+      const val = argv.at(++i)
+      if (val === undefined || val.startsWith("--")) {
+        return {
+          error: `Error: ${a} requires ${a === "--from" ? "a folder" : "origin/<branch>"}`,
+        }
+      }
+      if (a === "--from") from = val
+      else {
+        const parsed = parseOriginBranch(val)
+        if (parsed === null) {
+          return {
+            error: `Error: --base takes origin/<branch> (ASCII letters, digits and "_", ".", "/", "-"), got ${val}`,
+          }
+        }
+        base = parsed
+      }
+    } else if (a.startsWith("--")) return { error: `Unknown argument: ${a}` }
+    else if (run === undefined) run = a
+    else return { error: `Error: one run id, got ${run} and ${a}` }
+  }
+  if (run === undefined || !isRunId(run)) return { error: USAGE }
+  return from === undefined ? { run, base } : { run, from, base }
+}
+
+/** What the check needs from git. */
+export interface BaseCheckIo {
+  /** `git fetch origin`; false when it failed. */
+  fetch: () => boolean
+  /** The commit `ref` names, or null when it does not resolve. */
+  resolve: (ref: string) => string | null
+  /** `git merge-base --is-ancestor <sha> HEAD`: exit 0 true, 1 false, else null. */
+  contains: (sha: string) => boolean | null
+}
+
+export type BaseCheck =
+  { ok: true } | { ok: false; code: number; lines: Array<string> }
+
+/**
+ * Fetch, resolve `base` once, and ask whether HEAD holds that commit. Not ok,
+ * with the lines to print, when it does not or when git could not tell.
+ */
+export function checkBaseMerged(
+  base: PremergeBase,
+  io: BaseCheckIo
+): BaseCheck {
+  if (!io.fetch()) {
+    return {
+      ok: false,
+      code: 1,
+      lines: [
+        "Nothing written — git fetch origin failed, so whether this branch holds the",
+        `  newest ${base.ref} cannot be told. Fix the fetch (network, auth) and run it again.`,
+      ],
+    }
+  }
+  const sha = io.resolve(base.ref)
+  if (sha === null) {
+    return {
+      ok: false,
+      code: 2,
+      lines: [
+        `Nothing written — ${base.ref} does not name a commit after git fetch origin.`,
+        `  Check the branch exists on origin, or pass the base this branch is on (--base).`,
+      ],
+    }
+  }
+  const holds = io.contains(sha)
+  if (holds === null) {
+    return {
+      ok: false,
+      code: 1,
+      lines: [
+        `Nothing written — git merge-base --is-ancestor ${sha} HEAD failed, so whether`,
+        `  this branch holds ${base.ref} cannot be told. Check the checkout and run it again.`,
+      ],
+    }
+  }
+  if (!holds) {
+    return {
+      ok: false,
+      code: 2,
+      lines: [
+        `Nothing written — this branch does not hold ${base.ref} (${sha}).`,
+        "  A pull_request run measures the branch merged with its base, so the base's newer",
+        "  commits would be recorded as this branch's.",
+        `  Fix: git merge ${base.ref}, push, and rebaseline with the run CI makes for that push.`,
+      ],
+    }
+  }
+  return { ok: true }
+}
