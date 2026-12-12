@@ -718,10 +718,30 @@ describe("validateDraft — frontmatter", () => {
       ).toEqual(["pretendard-src-build-mismatch"])
     })
 
+    it("passes over a name that no Pretendard sheet declares", () => {
+      expect(
+        rulesAbout(withSource("PretendardFallback, Pretendard", STATIC))
+      ).toEqual([])
+    })
+
     it("says to move or drop the address when the stack names no Pretendard", () => {
       const issue = issueOf(withSource('"Malgun Gothic", sans-serif', STATIC))
-      expect(issue?.fix).toContain("names no Pretendard family")
+      expect(issue?.fix).toContain(
+        "names no family a Pretendard sheet declares"
+      )
       expect(issue?.fix).toContain("remove the line")
+    })
+
+    it.each([
+      STATIC.replace("https:", ""),
+      STATIC.replace("https:", "http:"),
+      STATIC.replace("cdn.jsdelivr", "fastly.jsdelivr"),
+      `${STATIC}?v=1#face`,
+      STATIC.replace("@v1.3.9", "@5C41199E0C9F5F7C6E9C4F0A2D1B3E5F7A9C1D3E"),
+    ])("judges the address spelt %s", (url) => {
+      expect(rulesAbout(withSource("Pretendard Variable", url))).toEqual([
+        "pretendard-src-build-mismatch",
+      ])
     })
 
     it("checks the pair of an unpinned address too", () => {
@@ -735,7 +755,8 @@ describe("validateDraft — frontmatter", () => {
     it.each([
       "https://cdn.example.com/pretendard/pretendard.css",
       "https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css",
-    ])("leaves an address of another origin unjudged: %s", (url) => {
+      "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css",
+    ])("leaves an address outside the repository unjudged: %s", (url) => {
       expect(rulesAbout(withSource("Pretendard Variable", url))).toEqual([])
     })
 

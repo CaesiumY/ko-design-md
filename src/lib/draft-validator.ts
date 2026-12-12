@@ -2015,7 +2015,8 @@ function separatorFix(name: string): string {
 }
 
 /** A jsDelivr address in the orioncactus/pretendard repository, with its `@`
- *  tag when it has one. Addresses of any other origin are not judged. */
+ *  tag when it has one. Only these `/gh/` addresses are judged: the npm package
+ *  (`/npm/pretendard@…`) and other origins are not. */
 const PRETENDARD_ADDRESS =
   /^(?:https?:)?\/\/[a-z]+\.jsdelivr\.net\/gh\/orioncactus\/pretendard(?:@([^/]*))?\//i
 
@@ -2030,6 +2031,10 @@ const PINNED_REF = /^(?:v?\d+\.\d+\.\d+|[0-9a-f]{7,40})$/i
 const PRETENDARD_SHEET =
   /\/pretendard(variable)?(?:-?(gov|jp|std))?(variable)?(?:-[a-z]+)*(?:\.min)?\.css(?:[?#].*)?$/i
 
+/** The family names the sheets declare. A name such as `PretendardFallback` is
+ *  none of them, so a stack that lists it does not ask a sheet for anything. */
+const PRETENDARD_FAMILY = /^pretendard(?: (?:gov|jp|std))?(?: variable)?$/i
+
 const PRETENDARD_VARIANTS: Record<string, string> = {
   gov: " GOV",
   jp: " JP",
@@ -2038,7 +2043,8 @@ const PRETENDARD_VARIANTS: Record<string, string> = {
 
 /** Whether a Pretendard address is pinned, and whether it loads the face its
  *  `fonts:` stack asks for: the family the sheet declares is the first
- *  Pretendard name in the stack. */
+ *  Pretendard name in the stack. A font file address declares no family, so
+ *  only its pin is checked. */
 function checkPretendardSource(
   key: string,
   address: string,
@@ -2068,12 +2074,12 @@ function checkPretendardSource(
         .replace(/\s+/g, " ")
         .trim()
     )
-    .find((name) => /^pretendard/i.test(name))
+    .find((name) => PRETENDARD_FAMILY.test(name))
   if (asked?.toLowerCase() === declared.toLowerCase()) return issues
   const [problem, fix] =
     asked === undefined
       ? [
-          `the \`${stackName}\` stack names no Pretendard family`,
+          `the \`${stackName}\` stack names no family a Pretendard sheet declares`,
           "Name the key after the stack that asks for Pretendard, or remove the line.",
         ]
       : [
