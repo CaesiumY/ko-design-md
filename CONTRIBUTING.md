@@ -174,7 +174,7 @@ git push --force-with-lease
 - 걸리면 커밋과 파일, 줄을 알려 줍니다. 그 줄을 고쳐 그 커밋을 다시 만드세요(마지막 커밋은 `git commit --amend`, 앞 커밋은 `git rebase -i`).
 - 판정은 `scripts/pre-push-path-guard.mjs` 에 있고, 걸려야 하는 줄과 걸리면 안 되는 줄의 표는 `scripts/pre-push-path-guard.test.ts` 에 있습니다. 경로가 아닌데 걸린 줄은 그 표에 더해 고칩니다.
 - 훅은 Node 기본 기능만 써서 `node_modules` 가 없는 워크트리에서도 돕니다. git 을 부르는 프로그램이 `node` 를 찾지 못하면 그렇다고 알리고 올리기를 멈춥니다.
-- `pnpm install` 을 한 번도 하지 않은 클론에서는 돌지 않습니다. `core.hooksPath` 를 이미 다른 폴더로 정해 두었으면 `prepare` 는 그 값을 덮지 않으므로, 이 검사를 쓰려면 직접 `git config core.hooksPath .githooks` 로 바꿉니다. 이 값이 정해지면 `.git/hooks` 안의 로컬 훅은 더는 돌지 않습니다.
+- `pnpm install` 을 한 번도 하지 않은 클론에서는 돌지 않습니다. 이 저장소의 `core.hooksPath` 를 이미 다른 폴더로 정해 두었으면 `prepare` 는 그 값을 덮지 않으므로, 이 검사를 쓰려면 직접 `git config core.hooksPath .githooks` 로 바꿉니다. 전역 설정의 훅 폴더는 이 저장소 안에서는 `.githooks` 가 대신합니다. 이 값이 정해지면 `.git/hooks` 안의 로컬 훅도 더는 돌지 않습니다.
 - 검사가 오류로 돌지 못하면 올리기를 멈춥니다. 원인을 확인한 뒤 꼭 올려야 하면 `git push --no-verify` 로 검사를 건너뜁니다.
 
 ---

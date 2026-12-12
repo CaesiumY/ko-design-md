@@ -6,12 +6,15 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-const SEGMENT_CHAR = String.raw`[^\\/\s"'` + "`" + "]"
-const SEGMENT_END = String.raw`(?:[\\/\s"'` + "`" + "]|$)"
-// 이름 자리가 <이름>, {user}, $USER, %USERNAME% 같은 자리표시이거나, 사람이 아닌 공용 프로필
-// (Public, Default, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 ... 이면 실제 경로가 아니다.
+// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
+const SEGMENT_STOP = String.raw`\\/\s"'()<>|` + "`"
+const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
+const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
+// 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
+// 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 말줄임이면
+// 실제 경로가 아니다.
 const NAME =
-  String.raw`(?![<{$%])(?!(?:Public|Default|Shared|USERNAME|username|\.\.\.)` +
+  String.raw`(?![<{$%:])(?!(?:Public|Default|All|Shared|USERNAME|username|\.\.\.|…)` +
   SEGMENT_END +
   ")" +
   SEGMENT_CHAR +
@@ -25,6 +28,7 @@ const USER_FOLDER_PATTERNS = [
   ),
   // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
   // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
+  // 그래서 /cygdrive/c/Users, /Volumes/<디스크>/Users 처럼 더 깊은 접두사가 붙은 꼴은 놓친다.
   new RegExp(
     String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
   ),
@@ -50,6 +54,9 @@ export function findUserFolderPath(line) {
 
 /** git log 출력에서 커밋이 시작하는 줄의 머리. diff 의 내용 줄은 +, -, 공백, \ 로 시작해 겹치지 않는다. */
 export const COMMIT_MARK = "\x1e"
+
+/** 덩이 머리 `@@ -옛 시작[,줄 수] +새 시작[,줄 수] @@`. 새 시작이 더한 첫 줄의 번호다. */
+const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/
 
 /**
  * `git log --format=<COMMIT_MARK>%H %s -p --unified=0` 출력에서 커밋마다 더한 줄을 뽑는다.
@@ -101,9 +108,6 @@ export function parseAddedLines(log) {
   }
   return added
 }
-
-/** 덩이 머리 `@@ -옛 시작[,줄 수] +새 시작[,줄 수] @@`. 새 시작이 더한 첫 줄의 번호다. */
-const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/
 
 /** `+++ b/경로` 의 경로. 지운 파일(/dev/null)은 null. */
 function targetPath(spec) {
@@ -212,9 +216,10 @@ function main() {
   const stdin = readFileSync(0, "utf8")
   let hits
   try {
-    hits = pushRanges(stdin, commitExists).flatMap(({ revs }) =>
-      findOffendingLines(addedLinesIn(revs))
+    const added = pushRanges(stdin, commitExists).flatMap(({ revs }) =>
+      addedLinesIn(revs)
     )
+    hits = findOffendingLines(added)
   } catch (error) {
     console.error("사용자 폴더 경로 검사를 돌리지 못해 올리기를 멈췄습니다.")
     console.error(String(error instanceof Error ? error.message : error))

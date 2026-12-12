@@ -63,6 +63,9 @@ describe("findUserFolderPath", () => {
     ["PowerShell 환경 변수", `$env:${APPDATA.toUpperCase()}${BS}Claude`],
     ["셸 변수", `$${APPDATA.toUpperCase()}/x`],
     ["주소 경로 안의 Git Bash 꼴", `https://example.com/c/${USERS}/kim/`],
+    ["API 경로 자리표시", `GET /${USERS}/:id`],
+    ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
+    ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).toBeNull()
   })
@@ -71,6 +74,10 @@ describe("findUserFolderPath", () => {
     expect(findUserFolderPath(`cwd: "/${USERS}/kim/projects"`)).toBe(
       `/${USERS}/kim`
     )
+  })
+
+  it("걸린 부분에 뒤따르는 닫는 괄호를 넣지 않는다", () => {
+    expect(findUserFolderPath(`(경로: /${USERS}/kim)`)).toBe(`/${USERS}/kim`)
   })
 })
 
