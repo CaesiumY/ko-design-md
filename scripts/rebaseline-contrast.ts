@@ -5,8 +5,9 @@
 //                                                          already downloaded
 //   … --base origin/<branch>   a branch stacked on another (default origin/main)
 //
-// First it refuses unless HEAD holds the base; why, the messages and what the
-// check cannot see live in `src/lib/rebaseline-base.ts`.
+// First it refuses unless HEAD holds the base; why and the messages live in
+// `src/lib/rebaseline-base.ts`, what the check cannot see in
+// docs/preview-contrast-baseline.md (슬러그별 총계).
 //
 // Without `--from` it asks before running `gh run download <run id> -n
 // contrast-report` into a new temporary folder, and refuses outside a terminal
@@ -58,25 +59,24 @@ const PATHS: Record<keyof RecordFiles, string> = {
 
 /** The base check's git, each answer read from the command's exit status. */
 const GIT: BaseCheckIo = {
-  fetch: () =>
-    spawnSync("git", ["fetch", "origin"], { stdio: "inherit" }).status === 0,
+  fetch: (branch) =>
+    spawnSync("git", ["fetch", "origin", `refs/heads/${branch}`], {
+      stdio: "inherit",
+    }).status === 0,
   lsRemote: (branch) => {
     const got = spawnSync(
       "git",
       ["ls-remote", "origin", `refs/heads/${branch}`],
-      {
-        encoding: "utf8",
-      }
+      { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }
     )
     return got.status === 0 ? got.stdout : null
   },
   contains: (sha) => {
-    const { status } = spawnSync("git", [
-      "merge-base",
-      "--is-ancestor",
-      sha,
-      "HEAD",
-    ])
+    const { status } = spawnSync(
+      "git",
+      ["merge-base", "--is-ancestor", sha, "HEAD"],
+      { stdio: "inherit" }
+    )
     return status === 0 ? true : status === 1 ? false : null
   },
 }

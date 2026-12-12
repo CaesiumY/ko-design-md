@@ -21,7 +21,7 @@ describe("checkBaseMerged", () => {
     const got = checkBaseMerged(MAIN, git({ contains: () => false }))
     expect(got.ok).toBe(false)
     if (got.ok) return
-    expect(got.code).not.toBe(0)
+    expect(got.code).toBe(2)
     const text = got.lines.join("\n")
     expect(text).toContain("Nothing written")
     expect(text).toContain("origin/main")
@@ -147,8 +147,8 @@ describe("checkBaseMerged order", () => {
           calls.push("ls-remote")
           return `${BASE}\trefs/heads/${branch}\n`
         },
-        fetch: () => {
-          calls.push("fetch")
+        fetch: (branch) => {
+          calls.push(`fetch ${branch}`)
           return true
         },
         contains: () => {
@@ -157,6 +157,8 @@ describe("checkBaseMerged order", () => {
         },
       })
     )
-    expect(calls).toEqual(["ls-remote", "fetch", "contains"])
+    // The branch by name, so a checkout whose fetch refspec leaves it out (a
+    // single-branch clone) still gets the commit ls-remote pinned.
+    expect(calls).toEqual(["ls-remote", "fetch main", "contains"])
   })
 })

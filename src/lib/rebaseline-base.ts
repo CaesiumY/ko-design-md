@@ -67,8 +67,8 @@ export function parseRebaselineArgs(
 
 /** What the check needs from git. */
 export interface BaseCheckIo {
-  /** `git fetch origin`; false when it failed. */
-  fetch: () => boolean
+  /** `git fetch origin refs/heads/<branch>`; false when it failed. */
+  fetch: (branch: string) => boolean
   /** stdout of `git ls-remote origin refs/heads/<branch>`; null on failure. */
   lsRemote: (branch: string) => string | null
   /** `git merge-base --is-ancestor <sha> HEAD`: exit 0 true, 1 false, else null. */
@@ -82,7 +82,8 @@ export type BaseCheck =
  * Ask origin once which commit `base` is, fetch, and ask whether HEAD holds it.
  * The remote is asked rather than `origin/<branch>` read: a plain fetch leaves
  * the tracking ref of a branch origin deleted, and that old commit passes. It is
- * asked before the fetch so the commit it names is one the fetch brings. Not ok,
+ * asked before a fetch of that branch by name, so the commit it names is one the
+ * fetch brings whatever the checkout's fetch refspec leaves out. Not ok,
  * with the lines to print, when it does not or when git could not tell.
  */
 export function checkBaseMerged(
@@ -111,12 +112,12 @@ export function checkBaseMerged(
       ],
     }
   }
-  if (!io.fetch()) {
+  if (!io.fetch(base.branch)) {
     return {
       ok: false,
       code: 1,
       lines: [
-        "Nothing written — git fetch origin failed, so whether this branch holds the",
+        `Nothing written — git fetch origin refs/heads/${base.branch} failed, so whether this branch holds the`,
         `  newest ${base.ref} cannot be told. Fix the fetch (network, auth) and run it again.`,
       ],
     }
@@ -128,7 +129,7 @@ export function checkBaseMerged(
       code: 1,
       lines: [
         `Nothing written — git merge-base --is-ancestor ${sha} HEAD failed, so whether`,
-        `  this branch holds ${base.ref} cannot be told. Check the checkout and run it again.`,
+        `  this branch holds ${base.ref} cannot be told. git says why above; fix that and run it again.`,
       ],
     }
   }
