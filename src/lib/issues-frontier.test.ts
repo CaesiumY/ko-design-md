@@ -256,6 +256,17 @@ describe("buildFrontier", () => {
     ],
     ["a Blocked by line naming no issue", "Blocked by: 디자인 결정"],
     ["a blocker in another repository", "Blocked by: other/repo#882"],
+    [
+      "a line that starts with blocked by as prose",
+      "Blocked by design, we keep #882 open",
+    ],
+    ["a longer word after blocked", "Blocked bystander #882"],
+    // The full form of this repository's own issue is not read: the logic does
+    // not know the repository's name.
+    [
+      "this repository's issue in full form",
+      "Blocked by: CaesiumY/ko-design-md#882",
+    ],
   ])("keeps an issue with %s", (_, body) => {
     const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
     expect(frontier.blocked).toEqual([])
@@ -266,6 +277,10 @@ describe("buildFrontier", () => {
     ["in lower case", "blocked by: #882"],
     ["without a colon", "Blocked by #882"],
     ["as a list item", "- Blocked by: #882"],
+    ["as a numbered item", "1. Blocked by: #882"],
+    ["as a quote", "> Blocked by: #882"],
+    ["with a hyphen", "Blocked-by: #882"],
+    ["after a closed blocker", "Blocked by: #12, #882"],
   ])("drops an issue whose Blocked by line is written %s", (_, body) => {
     const waiting = issue(883, { body })
     expect(buildFrontier([issue(882), waiting], NO_WORK).blocked).toEqual([
@@ -371,11 +386,20 @@ describe("checkComplete", () => {
 
   it("refuses a read with fewer issues than GitHub reported", () => {
     expect(checkComplete([issue(1)], 2)).toBe(
-      "GitHub 이 열린 이슈 2개를 알렸는데 1개를 읽었다. 페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
+      "GitHub 이 열린 이슈 2개를 알렸는데 1건(서로 다른 이슈 1개)을 읽었다. " +
+        "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
     )
   })
 
   it("refuses a read where a repeat hides a missing issue", () => {
-    expect(checkComplete([issue(1), issue(1)], 2)).toMatch(/1개를 읽었다/)
+    expect(checkComplete([issue(1), issue(1)], 2)).toMatch(
+      /2개를 알렸는데 2건\(서로 다른 이슈 1개\)을 읽었다/
+    )
+  })
+
+  it("refuses a read that repeats an issue even when none is missing", () => {
+    expect(checkComplete([issue(1), issue(2), issue(2)], 2)).toMatch(
+      /2개를 알렸는데 3건\(서로 다른 이슈 2개\)을 읽었다/
+    )
   })
 })

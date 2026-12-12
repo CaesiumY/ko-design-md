@@ -11,8 +11,8 @@ export function mentionsIssue(text: string, n: number): boolean {
   // Letters count as part of the number's neighbourhood so that hex runs in
   // worktree names (`be0838`, `a6d243f`) and units (`375px`) are not issues.
   // Korean and punctuation do not, so `이슈 123`, `(#123)` and `-123` match.
-  // The cost: a date or version names small numbers (`2026-12-09` holds 12),
-  // which is harmless while open issue numbers are in the hundreds.
+  // The cost: a date, width or version can name an issue (`2026-12-09` holds
+  // 12, a 976px width written `976 폭` holds 976). A clue is a reason to look.
   return new RegExp(`(?<![0-9A-Za-z])${n}(?![0-9A-Za-z])`).test(text)
 }
 
@@ -224,15 +224,19 @@ export interface Frontier {
 }
 
 // The wayfinder fallback for repositories without issue dependencies: a line
-// that starts with `Blocked by`, in any case, bold or not, as a list item or
-// not, with or without a colon. Only the start of a line counts, so prose that
-// mentions being blocked does not.
-const BLOCKED_BY_LINE = /^[ \t]*(?:[-*+][ \t]+)?\**blocked by\**:?\**(.*)$/gim
-// `#123` and not `other/repo#123`, which is an issue of another repository.
+// that starts with `Blocked by` (any case, `Blocked-by`, bold, colon or not,
+// as a list item or a quote) and whose next word is an issue reference. That
+// last condition keeps prose out, `Blocked by design, ...` included.
+const BLOCKED_BY_LINE =
+  /^[ \t]*(?:(?:[-*+>]|\d+[.)])[ \t]+)?\**blocked[ -]by\b\**:?\**[ \t]*(.*)$/gim
+const STARTS_WITH_REF = /^(?:[\w.-]+\/[\w.-]+)?#\d/
+// `#123` and not `owner/repo#123`. The full form of this repository's own
+// issues is not read either: this module does not know the repository's name.
 const ISSUE_REF = /(?<![\w/])#(\d+)/g
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   for (const [, rest] of body.matchAll(BLOCKED_BY_LINE)) {
+    if (!STARTS_WITH_REF.test(rest)) continue
     for (const [, n] of rest.matchAll(ISSUE_REF)) {
       if (open.has(Number(n))) return true
     }
@@ -363,7 +367,8 @@ export function checkComplete(
   const read = new Set(issues.map((i) => i.number)).size
   if (read === totalCount && issues.length === totalCount) return null
   return (
-    `GitHub 이 열린 이슈 ${totalCount}개를 알렸는데 ${read}개를 읽었다. ` +
+    `GitHub 이 열린 이슈 ${totalCount}개를 알렸는데 ` +
+    `${issues.length}건(서로 다른 이슈 ${read}개)을 읽었다. ` +
     "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
   )
 }
