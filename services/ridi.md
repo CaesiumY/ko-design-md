@@ -2,10 +2,10 @@
 name: 리디
 slug: ridi
 category: content
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: "2026-10-19"
 lang: ko
-logo: https://getdesign.kr/logos/ridi.png
+logo: https://getdesign.kr/logos/ridi.webp
 colors:
   ## neutral — 무채색 원시 (층 A --ridi-color-*)
   neutral-25: oklch(0.985 0.000 0.0) # #FAFAFA — 렌더 상세 정보 박스 바탕과 같은 값
@@ -507,6 +507,8 @@ typography:
 fonts:
   font-sans: '"Pretendard Variable", "Pretendard Std Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif'
   font-sans-detail: '"Pretendard Variable", "Pretendard Std Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif'
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
+font-sans-detail-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 spacing:
   ds-50: 2px
   ds-100: 4px
@@ -783,6 +785,8 @@ components:
 ## Typography
 
 **패밀리는 Pretendard Variable 하나다.** 발행 글꼴 토큰은 `--ridi-fontFamily-pretendardVariable` 하나이고 [src:2], emotion 테마에는 크기·줄높이·글꼴 정의가 0건이라 타입의 발행처는 층 A 한 곳이다 [src:3]. @font-face 는 Pretendard Variable · JP Variable · Std Variable 서브셋으로, 모두 `font-weight: 300 700`, `font-display: swap`, `woff2-variations` 이고 리디 CDN 에서 받는다 [src:24]. 홈·웹툰 홈의 렌더 스택은 `{fonts.font-sans}` 이고(렌더 관찰 ≈, 보드 판독 · 공개 출처 없음), 상세 화면만 `"Apple SD Gothic Neo"` 와 `"Malgun Gothic"` 사이에 Noto Sans KR 이 더 낀 `{fonts.font-sans-detail}` 이다 [src:10][src:35]. **브랜드 전용 디스플레이 서체는 없다** — 헤더 `RIDI` 는 SVG 이미지이고 [src:1][src:37], 토큰·테마 어디에도 다른 패밀리가 없다 [src:2][src:3]. 그래서 `font-display-src` 는 해당하지 않는다. 리디가 OFL 로 배포하는 리디바탕은 전자책 뷰어용 글꼴이고 웹 UI 에는 쓰이지 않는다 [src:32][src:1].
+
+Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:38], `font-sans-src` 와 `font-sans-detail-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다. `Pretendard Std Variable` 과 `Pretendard JP Variable` 은 이 시트에 없는 별도 빌드라 주소를 적지 않았다.
 
 **크기 16단계, 자간은 크기 × −0.01.** `fontSize-01`…`16` 과 같은 번호의 `letterSpacing-*` 가 짝으로 발행돼 있어 frontmatter 는 이것을 `{typography.scale-01}`…`{typography.scale-16}` 으로 크기와 자간만 싣는다 [src:2]. 7 · 8 · 9 · 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 22 · 24 · 26 · 34 · 42px 이고, 26px 다음이 바로 34px 다 [src:2].
 
@@ -1202,3 +1206,4 @@ R ONLY 배지
 35. https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..700&display=swap — 상세 화면이 불러오는 Noto Sans KR
 36. https://static.ridicdn.net/books-frontend/p/87a0bf/_next/static/chunks/352t57z-gyyan.js — (해시 번들) 텍스트 모션 상수
 37. https://static.ridicdn.net/books-frontend/p/87a0bf/_next/static/chunks/12izop6p_2o-u.js — (해시 번들) 헤더 워드마크 SVG 컴포넌트
+38. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

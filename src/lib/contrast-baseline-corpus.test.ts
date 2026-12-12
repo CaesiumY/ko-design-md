@@ -73,7 +73,7 @@ const readClassifiedRun = (): {
   palettes: Record<string, string>
 } => {
   const { run, slugs, palettes } = (JSON.parse(read(CLASSIFIED_RUN_FILE)) ??
-    // eslint-disable-next-line no-restricted-syntax -- A JSON file is untyped external input until the checks below narrow it.
+    // eslint-disable-next-line no-restricted-syntax -- JSON is untyped until checked below.
     {}) as Record<string, unknown>
   const strings = (v: typeof slugs): v is Array<string> =>
     Array.isArray(v) && v.every((s) => typeof s === "string")
@@ -110,11 +110,9 @@ describe("the recorded table", () => {
   })
 
   it("is published verbatim in docs/preview-contrast-baseline.md", () => {
-    // Cut out of the document and compared whole, rather than looked for
-    // inside it. `toContain` is satisfied by a PREFIX: measured here by
-    // deleting the last row from the constant, which left it a prefix of the
-    // published table and passed. The document holds other tables too, so the
-    // block is found by this one's header, which no other shares.
+    // Cut out of the document and compared whole: `toContain` is satisfied by
+    // a PREFIX, so a constant missing its last row would pass. The block is
+    // found by this table's header, which no other table in the document shares.
     expect(tableInDoc()).toBe(BASELINE_TABLE)
   })
 
@@ -198,13 +196,10 @@ describe("the recorded table against public/preview/", () => {
 })
 
 describe("the published-pair tables against the recorded totals", () => {
-  // Three times in one branch, a number written into prose went stale when the
-  // table beside it changed — the CI run count, the catalogue size, and these
-  // two. The document already tells its authors not to copy counts into prose;
-  // this is the machine that holds them to it, because a reviewer catching it
-  // a fourth time is not a process.
+  // The document tells its authors not to copy counts into prose; these
+  // assertions hold them to it.
   //
-  // Each table is tied to the recorded totals row by row (#397). For TEXT rows
+  // Each table is tied to the recorded totals row by row. For TEXT rows
   // that is a tie to the gate — their counts are exact in the recorded table —
   // so a PR that moves a text `borderline` or `fail` count of a classified
   // entry cannot land with a classification of the rows that were there before
@@ -251,16 +246,11 @@ describe("the published-pair tables against the recorded totals", () => {
   // counts reach zero, cannot exempt it — together with any slug on a table.
   //
   // A slug in neither set is an entry added after that run, and is left out
-  // rather than failed: a new entry adds its baseline rows from CI's gate
-  // output, and making it also rerun this classification would add one more
-  // per-slug registry the onboarding skill does not know about. The record is
-  // data, in `contrast-classified-run.json`, so rewriting it rewrites no test:
-  // whoever reruns REPLACES the whole file — it is a record of one artifact,
-  // not a list to edit — and the test below holds its run id to the one the
-  // document names, and every slug on a table to this list. A rerun that keeps
-  // the old slugs is still caught when a newly measured entry has rows; one
-  // whose new entries all have no rows yet is not — the rerun step above is
-  // what keeps the list whole.
+  // rather than failed: making a new entry also rerun this classification would
+  // add a per-slug registry the onboarding skill does not know about. The
+  // record (`contrast-classified-run.json`) is one artifact's, replaced whole
+  // by a rerun, not a list to edit. A rerun that keeps old slugs is caught only
+  // when a newly measured entry has rows.
   const CLASSIFIED_RUN = readClassifiedRun()
   /** Every slug with a row on either pair table, sorted, once each. */
   const slugsOnTables = (): Array<string> =>
@@ -301,13 +291,11 @@ describe("the published-pair tables against the recorded totals", () => {
   })
 
   it("was classified against the palette each entry has now", () => {
-    // #647 changed bezier's colours and the tables went on counting its pairs
-    // against the old ones; every gate passed, because the readings the
-    // tables count are in the CI artifact, not here (#669). What is here is
-    // the palette, so the record keeps a fingerprint of the one each slug was
+    // The readings the tables count are in the CI artifact, not here; the
+    // palette is, so the record keeps a fingerprint of the one each slug was
     // classified against and this reads the entry again. A palette that moved
     // — a colour, the observed list, a theme twin, or how the entry is read —
-    // means a table may count a pair under a class it no longer has.
+    // means a table may count a pair under a class it does not have now.
     const moved: Array<string> = []
     for (const [slug, recorded] of Object.entries(CLASSIFIED_RUN.palettes)) {
       try {
@@ -319,7 +307,7 @@ describe("the published-pair tables against the recorded totals", () => {
         )
         if (now !== recorded) moved.push(slug)
       } catch (e) {
-        // An entry gone, or an observed listing it no longer has: no palette
+        // An entry gone, or an observed listing missing from it: no palette
         // to compare is a palette that moved, said with why.
         moved.push(`${slug} (${(e as Error).message})`)
       }

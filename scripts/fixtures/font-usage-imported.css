@@ -1,5 +1,5 @@
 /*
-  Served at /__oracle/fonts.css for scripts/fixtures/font-usage.html (#875),
+  Served at /__oracle/fonts.css for scripts/fixtures/font-usage.html,
   which pulls it in with `@import`. One family declared here and set nowhere:
   a reader that only walks the top-level rules of each sheet in
   `document.styleSheets` never sees it, because an imported sheet hangs off a

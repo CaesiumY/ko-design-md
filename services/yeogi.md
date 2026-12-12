@@ -3,10 +3,10 @@ name: 여기어때
 design_system_name: Yeogi Design System
 slug: yeogi
 category: travel
-last_updated: "2026-11-15"
+last_updated: "2026-12-12"
 created_at: "2026-07-18"
 lang: ko
-logo: https://getdesign.kr/logos/yeogi.png
+logo: https://getdesign.kr/logos/yeogi.webp
 colors:
   # 브랜드 컬러 — 인쇄·매체 겸용, 로고 컬러 [src:5]
   primary: "{colors.yeogi-red}"   # 명세의 대표색 역할 — 브랜드 컬러 Yeogi Red · UI 팔레트의 primary(lively-red-800)와 다른 값
@@ -354,7 +354,7 @@ alias는 **5개 군 109종**으로 구성된다 [src:13].
 
 조합 규칙이 같은 항목에 붙어 있다 — "시스템에서 서체 및 굵기를 정의하되 디자이너가 자유롭게 조합하여 사용할 수 있습니다. **정의된 스타일 및 서체 외 사용은 금지합니다**" [src:14]. 조합은 열어 두고 서체·웨이트 집합은 닫아 두는 구조다.
 
-문서가 지정한 것은 **Pretendard 한 가지**이며 [src:14], 위 스택에서 그 뒤에 붙은 시스템 폴백은 카탈로그 관례다. Pretendard는 프리뷰 런타임이 이미 로드하므로 별도 `-src`가 필요 없다.
+문서가 지정한 것은 **Pretendard 한 가지**이며 [src:14], 위 스택에서 그 뒤에 붙은 시스템 폴백은 카탈로그 관례다. Pretendard Variable 은 SIL Open Font License 로 공개된 서체이고 [src:45], v1.3.9 로 고정한 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 에서 불러온다. 글꼴 목록에서 잘난체 다음이라 `font-display-src` 는 잘난체의 주소다.
 
 브랜드 전용 서체는 **잘난체**다. Brand 개요가 "로고, 브랜드 컬러, 전용 서체(잘난체) 등 브랜드를 구성하는 요소"로 직접 명시한다 [src:4]. 소유권도 여기어때컴퍼니 본인에게 있고, 공식 배포처가 "㈜여기어때컴퍼니가 소유하고 있습니다"로 못박는다 [src:42]. 라이선스는 무료이며 인쇄물·광고물·상품·CI/BI 등 상업적 사용을 허용하되 **폰트 파일 자체의 수정·재배포는 금지**한다 [src:42]. 자체 한글 서체를 무료 배포해 브랜딩 자산으로 쓰는 한국 IT 기업 관행의 한 사례다.
 
@@ -647,3 +647,4 @@ Button 개요에 변종으로 이름만 공개된다 [src:29]. "필 없이 텍�
 42. https://noonnu.cc/font_page/115 — 여기어때 잘난체 공식 배포처(소유권·라이선스 조건·웹폰트 @font-face 스니펫)
 43. https://data.jsdelivr.com/v1/packages/gh/projectnoonnu/noonfonts_four@1.2 — jsDelivr 파일 인덱스(JalnanOTF00.woff 실재 및 CSS 엔트리포인트 부재 검증)
 44. https://www.yeogi.com/ — 여기어때 예약 서비스 홈. 페이지 제목에 예약 상품의 범위가 있다.
+45. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

@@ -242,7 +242,7 @@ async function observe(
   // no text asked for is reported, and the warn says to use the font or delete
   // the declaration, never to add a register line.
   // The run is whole (every baseline width, both themes), so "unused" is a
-  // verdict here and not a note (#875, ADR 0018). A font still `loading` when
+  // verdict here and not a note (ADR 0021). A font still `loading` when
   // read is left out: it cannot be called unused.
   const unusedFonts = unusedFamilies(
     foldFontReadings(fonts, { widths, themes: THEMES }),

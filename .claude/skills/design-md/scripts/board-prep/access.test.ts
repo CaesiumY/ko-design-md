@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest"
 import { accessNotice } from "./access"
 
 // A page that says automated access is forbidden stops the collection where it
-// stands (#790). The notice is read from the page's text. The email-harvesting
-// refusal in a Korean site's footer is about addresses, not about opening the
-// page: its usual wording matches no notice, and its "금지" variant is set
-// aside only as a label standing alone, a few fixed words long. Anything
-// longer is prose and is judged as written.
+// stands. How the footer's email-harvesting refusal is set aside is in the head
+// comment of `access.ts`.
 
 describe("board-prep access notice", () => {
   it.each([

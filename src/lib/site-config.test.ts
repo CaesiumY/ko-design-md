@@ -6,10 +6,8 @@ import {
   siteRelativeIfSelf,
 } from "./site-config"
 
-// In test mode (vitest sets NODE_ENV=test, import.meta.env.PROD = false),
-// vite.config.ts pins VITE_SITE_URL to "", so SITE_URL is the empty string and
-// absoluteUrl returns the path unchanged. The build failing on a missing value
-// is covered by require-site-url-plugin.test.ts.
+// vite.config.ts pins VITE_SITE_URL to "" under test, so SITE_URL is empty. The
+// build failing on a missing value is covered by require-site-url-plugin.test.ts.
 
 describe("site-config (test env, VITE_SITE_URL pinned empty)", () => {
   it("runs with VITE_SITE_URL pinned empty by vite.config.ts", () => {
@@ -42,10 +40,8 @@ describe("site-config (test env, VITE_SITE_URL pinned empty)", () => {
     expect(absoluteUrl("og/default.png")).toBe("/og/default.png")
   })
 
-  // siteRelativeIfSelf in test env (SITE_URL empty) — the origin-match path
-  // can't be exercised here; covered by manual dev verification with
-  // VITE_SITE_URL set. These cases lock in the safe fallback behavior so
-  // unset-env environments never accidentally mangle a URL.
+  // The origin-match path needs VITE_SITE_URL set, so only the unset fallback
+  // is covered here.
   it("siteRelativeIfSelf returns undefined for undefined input", () => {
     expect(siteRelativeIfSelf(undefined)).toBeUndefined()
   })
@@ -66,9 +62,6 @@ describe("site-config (test env, VITE_SITE_URL pinned empty)", () => {
     )
   })
 
-  // localLogoPath strips the origin off any absolute URL so the in-site
-  // <img> always points to the local `public/logos/...` asset, regardless
-  // of whether VITE_SITE_URL is set. Frontmatter keeps its absolute form.
   it("localLogoPath returns undefined for undefined input", () => {
     expect(localLogoPath(undefined)).toBeUndefined()
   })

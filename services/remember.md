@@ -2,7 +2,7 @@
 name: 리멤버
 slug: remember
 category: career
-last_updated: "2026-09-21"
+last_updated: "2026-12-12"
 created_at: "2026-09-21"
 lang: ko
 logo: https://getdesign.kr/logos/remember.svg
@@ -97,6 +97,7 @@ gradients:
   bg-role-ai-gradation: "linear-gradient(225deg, oklch(0.54 0.255 314) 0%, oklch(0.69 0.123 220) 100%)"
 fonts:
   font-sans: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   textExtraSmall:
     fontSize: 12px
@@ -220,6 +221,8 @@ AI 계열에는 색 토큰과 별도로 그라디언트 한 줄이 있다 — `g
 ## Typography
 
 **Pretendard가 제품 UI 기본 서체다.** 브랜드 자신의 표현은 "리멤버의 시스템 폰트"이며, 도입 시점은 2022-01-10이다 [src:6][src:7]. 라이브 선언은 `font-sans` 스택 그대로 Pretendard를 첫 자리에 두고 플랫폼 시스템 서체를 뒤에 세운다 [src:1]. 2022 Storybook은 jsDelivr의 `pretendard-dynamic-subset.css`를 웹폰트 진입점으로 로드한다 [src:12].
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:18], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 
 도입 동기는 브랜딩이 아니라 **플랫폼 이원화 해소**였다. 이전에는 iOS `Apple SD Neo Gothic` / Android `Noto Sans KR`을 나눠 써서 디자이너가 화면을 플랫폼별로 두 벌 만들었고 RDS 컴포넌트도 폰트만 다르게 따로 제작해야 했다 [src:6]. 선정 기준은 ⓐ 상업용 무료 ⓑ iOS 시스템 폰트의 굵기를 모두 커버하는 weight 다양성 ⓒ 한글 정렬의 쏠림을 시각 보정할 수 있는가 세 가지였고, 최종 후보 `Spoqa Han Sans Neo`와 `Pretendard` 중 Pretendard가 양쪽에서 우세했다 [src:6].
 
@@ -449,3 +452,4 @@ career 히어로의 검색 필드. `817×52`, 배경 `{colors.bg300}`, `{rounded
 15. https://corp.remember.co.kr/ — 법인 소개. 현 사명 표기
 16. https://www.cnet.co.kr/view/?no=20221012144911 — 2022 리브랜딩 보도. 여러 매체가 같은 문장을 신디케이션하므로 1건으로 센다. BI 층위 서술이며 hex 값은 담지 않는다
 17. https://zdnet.co.kr/view/?no=20241016111539 — 2024-10-16 사명 변경 보도
+18. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

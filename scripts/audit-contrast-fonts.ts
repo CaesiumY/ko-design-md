@@ -1,4 +1,4 @@
-// The page-side half of the unused-font check (#875): what the sweep reads off
+// The page-side half of the unused-font check: what the sweep reads off
 // a screen it has already opened. The judging is `src/lib/font-usage.ts`.
 //
 // A function that runs inside the page, so — like the collector — it cannot
@@ -14,7 +14,7 @@
 // `@import` is the preview's own on the same terms: it hangs off a
 // `CSSImportRule`, not off `document.styleSheets`, so the walk follows it.
 // Cross-origin sheets refuse to show their rules and are skipped; that is also
-// what keeps external stylesheets out (their faces belong to #876).
+// what keeps external stylesheets out (their faces belong to the weekly font-load job).
 //
 // What is read: `FontFace.status`, nothing else. `FontFaceSet.load()` would
 // ask for the face — it would change the very thing being observed — and

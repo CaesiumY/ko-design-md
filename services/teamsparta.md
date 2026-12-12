@@ -2,7 +2,7 @@
 name: 팀스파르타
 slug: teamsparta
 category: education
-logo: https://getdesign.kr/logos/teamsparta-favicon.png
+logo: https://getdesign.kr/logos/teamsparta-favicon.webp
 last_updated: "2026-11-15"
 created_at: "2026-05-13"
 lang: ko

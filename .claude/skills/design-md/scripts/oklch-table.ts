@@ -1,4 +1,4 @@
-// Colour table entry point (#786), run by the /design-md skill after research.
+// Colour table entry point, run by the /design-md skill after research.
 //
 // Usage:
 //   tsx oklch-table.ts <research.md> <oklch-table.md>

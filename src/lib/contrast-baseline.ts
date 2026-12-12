@@ -87,10 +87,10 @@ export const MIN_TEXT_ELEMENTS = 80
  * table. A second wording of "not counted" would be the one that forgets a
  * case and sends an author to add disabled states.
  *
- * Kept as the lines the CI output prints, so that output stays as it was; the
- * other two join them into one run of sentences. What is about the recorded
- * table is not in here, and each place that has a table says it in its own
- * words: a staged preview has no row to rewrite.
+ * Kept as the lines the CI output prints; the other two join them into one
+ * run of sentences. What is about the recorded table is not in here, and each
+ * place that has a table says it in its own words: a staged preview has no row
+ * to rewrite.
  */
 export const THIN_PREVIEW_ADVICE: ReadonlyArray<string> = Object.freeze([
   "Add the non-disabled component states and screen mockups the md describes",
@@ -111,22 +111,19 @@ const keyOf = (t: Pick<SlugTotals, "slug" | "theme" | "kind">): string =>
  * should say so — or the collector stopped reaching something. A ceiling passes
  * both.
  *
- * Exactness is affordable because the text half does not move WITHIN a machine:
- * five local sweeps of one tree agreed on every text count, and so did four CI
- * runs of it. It does move BETWEEN machines — the recorded table came from CI
- * and differs from the same commit measured on Windows in eleven rows. The text
- * ones are all Korean-prose heavy (baemin, gs-shop, kyobobook, socar); blocking
- * the font CDN means the system fallback is the font being measured, and a run
- * that wraps at different points puts a different line in front of the
- * judgement. That is why CI is the reference frame and a local number is
- * diagnostic only.
+ * Exactness is affordable because the text half does not move WITHIN a machine.
+ * It does move BETWEEN machines: blocking the font CDN makes the system
+ * fallback the font being measured, and a run that wraps at different points
+ * puts a different line in front of the judgement. So CI is the reference
+ * frame and a local number is diagnostic only (the measurements are in
+ * `docs/preview-contrast-baseline.md` 「재현성」).
  *
  * It is NOT applied to non-text, which is a floor; see below.
  *
  * `elements` is deliberately absent. A showcase grid repeating one component
- * behind one CSS rule folds into one row, so adding a fifth copy of a card
- * raises `elements` without making the preview worse — the row is the unit a
- * fix touches, which is why it is the unit that is ratcheted.
+ * behind one CSS rule folds into one row, so another copy of a card raises
+ * `elements` without making the preview worse — the row is the unit a fix
+ * touches, which is why it is the unit that is ratcheted.
  */
 const EXACT_FIELDS: Array<BaselineField> = [
   "measured",
@@ -144,25 +141,15 @@ const EXACT_FIELDS: Array<BaselineField> = [
  * a reader, and the gate does not pretend to make it. What it asks is whether
  * the sweep still REACHES these surfaces, which only a fall can answer.
  *
- * No give, and that took a detour worth recording. The floor was briefly
- * "recorded minus one", then "minus two", to absorb `toss` non-text moving by
- * up to four rows between runs — until it was clear the spread grew with every
- * sample, which is a moving target rather than a bound. The cause was one
- * element: `div.loader-3 > span.dot`, whose `tds-pulse` keyframes animate
- * `opacity`, so three dots at three phases folded into a different number of
- * rows each time. Fixed at its source — the preview now declares what it
- * renders under `prefers-reduced-motion`, the convention samsung-one-ui,
- * codeit and class101 already followed — and the give went with it.
+ * No give, because the non-text rows repeat exactly from run to run once a
+ * preview renders under `prefers-reduced-motion` (an animation that does not
+ * is what made them wobble — `docs/preview-contrast-baseline.md`
+ * 「흔들림 하나를 없앤 방법」). So a row that falls is a coverage loss, and the
+ * only thing a slack could buy is the chance to miss one.
  *
- * Measured afterwards: across five CI runs of this branch, all forty non-toss
- * non-text rows were identical, and `toss` agreed with itself and with a local
- * sweep. So a row that falls is a coverage loss, and the only thing a slack
- * could buy is the chance to miss one.
- *
- * There is deliberately no constant left to raise. A knob here reads as an
- * invitation to widen it when CI goes red, which is exactly the detour above;
- * without one, the only available response to a falling count is to find out
- * what stopped being reached.
+ * There is deliberately no constant to raise. A knob here reads as an
+ * invitation to widen it when CI goes red; without one, the only available
+ * response to a falling count is to find out what stopped being reached.
  */
 export function compareToBaseline(
   measured: Array<SlugTotals>,
@@ -199,10 +186,6 @@ export function compareToBaseline(
         if (m[field] !== b[field]) blocking.push(diff(field))
       }
     } else {
-      // Non-text asks a weaker question, and on purpose: whether the sweep
-      // still REACHES these surfaces. Whether a painted surface is a component
-      // at all under SC 1.4.11 is a judgement left to a reader, so the counts
-      // of failures among them are reported and not ratcheted.
       const belowFloor = m.measured < b.measured
       if (belowFloor) blocking.push(diff("measured"))
       for (const field of EXACT_FIELDS) {
@@ -264,16 +247,14 @@ const groupBy = <T>(
  *
  * Every blocking row carries both of its lines, because the numbers alone do
  * not say what to do with them: `was:` is what the table holds today and `now:`
- * is the line that replaces it once the change has been understood. That is the
- * shape `token-coverage.test.ts` settled on for the same reason — nothing else
- * in the repo reports these counts, so a message that only named them would
- * send the reader to re-derive a table by hand, and a number that lands because
- * it makes the gate pass is how a drop elsewhere hides.
+ * is the line that replaces it once the change has been understood. A message
+ * that only named the counts would send the reader to re-derive a table by
+ * hand, and a number that lands because it makes the gate pass is how a drop
+ * elsewhere hides.
  *
  * Warnings print their `now:` line too. They never block, so without it the
  * counts they cover could only be refreshed by someone who already knew how to
- * regenerate the table — and a column nobody can refresh is a column that goes
- * quietly stale while the document still calls itself the record.
+ * regenerate the table, and would go quietly stale.
  */
 export function renderBaselineFailure(
   c: BaselineComparison,
@@ -383,11 +364,8 @@ export function renderBaselineFailure(
       "both, with the tables the document ties to them.",
       "",
       // Said here and not only in the document, because this is the moment
-      // someone is about to paste a number. Blocking the font CDN makes the
-      // system fallback the font being measured, so the same commit measures
-      // differently on another OS — a local run of this gate can be red for
-      // that reason alone, and pasting its numbers is the mistake the first CI
-      // run of this gate caught.
+      // someone is about to paste a number, and a local run on another OS can
+      // be red for the font fallback alone (`EXACT_FIELDS`).
       "Take the replacement lines from CI, not from a local run: the recorded",
       "table is what the `contrast` job measures on ubuntu, and a local sweep on",
       "another OS wraps text differently and reports different counts."
@@ -421,9 +399,7 @@ export function renderBaselineFailure(
  *
  * Frozen, and handed out as a `ReadonlyArray`, because sharing it is the whole
  * point and sharing a mutable array is how the check below would end up
- * comparing the constant to itself. Measured while writing the test that pins
- * this: one `push` from a caller changed the value every other assertion in
- * the file was reading.
+ * comparing the constant to itself.
  */
 export const BASELINE_WIDTHS: ReadonlyArray<number> = Object.freeze([
   375, 768, 976, 1440,
@@ -497,16 +473,14 @@ export function baselineArgConflicts(args: BaselineRunArgs): Array<string> {
  * The recorded table, byte for byte as `docs/preview-contrast-baseline.md`
  * publishes it.
  *
- * Held as the markdown rather than as objects for three reasons that all come
- * down to one line being paste-able into two files. A `SlugTotals` literal has
- * eight fields, which prettier spreads over nine lines, so the failure message
- * could not hand anyone "the line to paste" — it would hand them a block.
- * Inside a template literal prettier changes nothing, so what the gate prints
- * goes into this constant AND into the document unchanged, and the two cannot
- * say different things without the parity test in
- * `contrast-baseline-corpus.test.ts` noticing.
+ * Held as the markdown rather than as objects so one line is paste-able into
+ * two files. A `SlugTotals` literal has eight fields, which prettier spreads
+ * over nine lines, so the failure message could not hand anyone "the line to
+ * paste". Inside a template literal prettier changes nothing, so what the gate
+ * prints goes into this constant AND into the document unchanged, and the
+ * parity test in `contrast-baseline-corpus.test.ts` holds the two together.
  *
- * PER SLUG, NOT A CATALOGUE TOTAL (issue #324). Two catalogue PRs open at once
+ * PER SLUG, NOT A CATALOGUE TOTAL. Two catalogue PRs open at once
  * must not break each other, which a summed row would guarantee: whichever
  * merged second would fail and its author would re-derive the total, and a
  * number that lands because it makes the gate pass is where a drop elsewhere

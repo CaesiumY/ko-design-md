@@ -1,14 +1,9 @@
 import { spawnSync } from "node:child_process"
 import { describe, expect, it } from "vitest"
 
-// scripts/audit-contrast.ts needs a browser to measure anything, so the sweep
-// itself cannot run under `pnpm test` — CI has no browser job. What CAN be
-// pinned here is everything the script decides BEFORE it launches one: a
-// mistyped flag, a width that is not a number, a slug that does not exist.
-//
-// That ordering is the point of the test as much as the exit codes are. The
-// script defers `import("playwright")` until it actually sweeps, so these runs
-// finish without a browser binary present at all.
+// The sweep needs a browser, which `pnpm test` does not have, so these pin what
+// scripts/audit-contrast.ts decides before it launches one. The script defers
+// `import("playwright")` until it sweeps, so these runs need no browser binary.
 
 const ROOT = process.cwd()
 const CLI_TIMEOUT = 60_000
@@ -71,8 +66,7 @@ describe("audit-contrast CLI — arguments", () => {
     "accepts the widths the repository validates at",
     { timeout: CLI_TIMEOUT },
     () => {
-      // 375 / 768 / 976 / 1440 — the preview widths .claude/rules/preview.md fixes, 976 being
-      // the detail page's embed width. Parsing them must not be an error.
+      // The preview widths `.claude/rules/preview.md` fixes.
       const r = run(["--widths", "375,768,976,1440", "--slug", "not-a-brand"])
       expect(r.out).not.toContain("width")
       expect(r.out).toContain("not-a-brand")
@@ -81,11 +75,8 @@ describe("audit-contrast CLI — arguments", () => {
 })
 
 describe("audit-contrast CLI — --check-baseline", () => {
-  // The recorded table describes ONE sweep. Compared against a narrower run it
-  // does not report a narrower result: every row the run did not reach comes
-  // back as a recorded row the sweep produced nothing for, which is an argument
-  // mistake wearing the costume of a catalogue-wide regression. All of these
-  // are refused before a browser starts.
+  // The recorded table describes one full sweep. Against a narrower run, every
+  // row the run did not reach would read as a catalogue-wide regression.
 
   it(
     "refuses being asked for the self-check too",

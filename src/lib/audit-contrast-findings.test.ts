@@ -3,9 +3,7 @@ import { toFindings } from "../../scripts/audit-contrast-sweep"
 import type { Collected } from "../../scripts/audit-contrast-collector"
 
 // `toFindings` is where a collected reading becomes a judged one. The emoji
-// test lives here rather than in the collector because the collector cannot
-// import — and that is exactly why the first version of the test, written
-// inside it, was wrong in a way no test could reach.
+// test lives here because the collector, which runs in the page, cannot import.
 
 const white = {
   onWhite: { r: 255, g: 255, b: 255 },
@@ -51,11 +49,9 @@ describe("toFindings — emoji runs", () => {
     expect(run("🎂 케이크")).toHaveLength(1)
   })
 
-  it("measures a long emoji prefix followed by real text", () => {
-    // The judgement has to see the WHOLE run, not the truncated sample. A
-    // prefix of more than 60 UTF-16 units of emoji would make a sample-first
-    // test read the run as emoji-only and drop it — the same shape of defect
-    // as counting digits as emoji: a real failure reported as nothing at all.
+  it("measures a long emoji prefix followed by real text, judging the whole run", () => {
+    // The sample is cut at 60 UTF-16 units, so a sample-first test would read
+    // this run as emoji-only and drop a real failure.
     const prefix = "🎂".repeat(40)
     expect(prefix.length).toBeGreaterThan(60)
     const got = run(`${prefix} 실제 문구`)
@@ -72,8 +68,7 @@ describe("toFindings — emoji runs", () => {
 
 describe("toFindings — the measured colour pair", () => {
   it("carries the pair the judgement rests on onto the finding", () => {
-    // Black text on white. A finding that reached the report without these
-    // would make the published-colour question unanswerable for every row.
+    // Without these the report cannot answer which published colours a row is.
     const [f] = run("결제 수단")
     expect(f.fg).toBe("#000000")
     expect(f.bg).toBe("#ffffff")
@@ -139,16 +134,14 @@ describe("toFindings — the text a form control shows", () => {
   })
 
   it("leaves a collection without controls as it was", () => {
-    // `controls` is optional — the collections other callers build without it
-    // still turn into the same findings.
+    // `controls` is optional for the collections other callers build.
     expect(run("결제 수단")[0].source).toBeUndefined()
   })
 })
 
-describe("toFindings — a background image travels with its layer (#402)", () => {
-  // The collector hands each layer's computed `background-*` longhands across
-  // as text; the judgement is made on this side. Without this path the image
-  // never reaches it and the text reads as the white under it.
+describe("toFindings — a background image travels with its layer", () => {
+  // The collector hands each layer's `background-*` longhands across as text;
+  // without them the text reads as the white under the image.
   const onImage = (value: string): Collected => ({
     text: [
       {

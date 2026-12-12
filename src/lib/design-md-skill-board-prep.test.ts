@@ -1,27 +1,48 @@
 import { describe, expect, it } from "vitest"
+import {
+  GAP_X,
+  INTRO_W,
+  MAX_SIZE,
+  MIN_ROW_GAP,
+  MIN_SIZE,
+  MIN_TITLED_ROW_GAP,
+  MIN_TITLE_ABOVE_ROW,
+  ROW_GAP,
+  TITLED_ROW_GAP,
+  TITLE_ABOVE_ROW,
+} from "../../.claude/skills/design-md/scripts/board-prep/canvas"
 import { DEFAULT_WIDTHS } from "../../.claude/skills/design-md/scripts/board-prep/plan"
+import {
+  judgeRender,
+  summaryLine,
+} from "../../.claude/skills/design-md/scripts/board-prep/render-report"
 import {
   COMPONENT_ROLES,
   SCHEME,
   TALLY_KINDS,
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
 import {
+  DESIGN_MD_BOARD_PREP_BOARD,
+  DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_PLACE_CANVAS_SCRIPT,
+  DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
   readRepoFile,
 } from "./skill-asset-paths"
 
-// Contract tests for board prep's wiring into /design-md (#790): the stage it
-// adds, the package scripts the skill and its reference doc run, and the
-// facts the reference doc states about the collector. Wiring only, as in the
-// other design-md-skill tests; wording is free to change.
+// Contract tests for board prep's wiring into /design-md: the stage it adds,
+// the package scripts the skill and its reference doc run, and the facts the
+// reference doc states about the collector. Wiring only, as in the other
+// design-md-skill tests; wording is free to change.
 
 const skill = () => readRepoFile(DESIGN_MD_SKILL)
 const research = () => readRepoFile(DESIGN_MD_BOARD_PREP_RESEARCH)
+const board = () => readRepoFile(DESIGN_MD_BOARD_PREP_BOARD)
 const pkgScripts = () =>
   (
     JSON.parse(readRepoFile("package.json")) as {
@@ -33,6 +54,8 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_RENDER_BOARD_SCRIPT,
+  DESIGN_MD_PLACE_CANVAS_SCRIPT,
 ]
 
 // The text from one heading to the next heading of the same or a higher level.
@@ -77,7 +100,7 @@ describe("/design-md board prep wiring", () => {
   // one of board prep's files, and every such script is run by the prose.
   it("names the board-prep package scripts the prose runs", () => {
     const scripts = pkgScripts()
-    const prose = `${skill()}\n${research()}`
+    const prose = `${skill()}\n${research()}\n${board()}`
     const named = [...new Set(prose.match(/pnpm (board-prep:[a-z-]+)/g))].map(
       (m) => m.slice("pnpm ".length)
     )
@@ -111,9 +134,13 @@ describe("/design-md board prep wiring", () => {
     const parsed = [
       ...sources,
       readRepoFile(DESIGN_MD_BOARD_PREP_PLAN_SOURCE),
+      readRepoFile(DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE),
     ].join("\n")
-    const flags = [...new Set(research().match(/--[a-z][a-z-]*/g) ?? [])]
+    const flags = [
+      ...new Set(`${research()}\n${board()}`.match(/--[a-z][a-z-]*/g) ?? []),
+    ]
     expect(flags).toContain("--widths")
+    expect(flags).toContain("--layout")
     for (const flag of flags)
       expect(parsed, `no board-prep script parses ${flag}`).toContain(
         `"${flag}"`
@@ -150,5 +177,69 @@ describe("/design-md board prep wiring", () => {
     const roles = /역할\(([^)]+)\)마다/.exec(record)?.[1] ?? ""
     expect(roles.split(", ")).toEqual([...COMPONENT_ROLES])
     expect(record).toContain(`(늘 \`${SCHEME}\`)`)
+  })
+})
+
+// The board reference is where the artboard and canvas formats live.
+// What it states about the two board commands and the placement rules is
+// held to the scripts that act on them.
+describe("/design-md board prep board reference", () => {
+  // Exit codes are stated as "- **N** —" under each command's heading.
+  it("states each board command's exit codes as its script declares them", () => {
+    const doc = board()
+    for (const [heading, script] of [
+      ["## 캔버스에 자리 놓기", DESIGN_MD_PLACE_CANVAS_SCRIPT],
+      ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
+    ] as const) {
+      const stated = [
+        ...section(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
+      ].map((m) => Number(m[1]))
+      const declared = [
+        ...readRepoFile(script).matchAll(/^\/\/ {3}(\d) {2}/gm),
+      ].map((m) => Number(m[1]))
+      expect(declared.length).toBeGreaterThan(0)
+      expect([...stated].sort(), heading).toEqual([...declared].sort())
+    }
+  })
+
+  it("states the placement numbers the placer uses", () => {
+    const rules = section(board(), "## 캔버스 색인 형식")
+    const num = (pattern: RegExp) => Number(pattern.exec(rules)?.[1])
+    expect(num(/같은 줄의 프레임 사이 가로 (\d+)px\. 줄의 높이/)).toBe(GAP_X)
+    expect(num(/줄 제목이 붙는 줄은 위 줄 끝에서 (\d+)px/)).toBe(TITLED_ROW_GAP)
+    expect(num(/제목 메모는 그 줄 `y` 보다 (\d+)px 위/)).toBe(TITLE_ABOVE_ROW)
+    expect(num(/제목이 없는 줄은 위 줄 끝에서 (\d+)px/)).toBe(ROW_GAP)
+    expect(num(/스티키 메모 하나\(`w` (\d+),/)).toBe(INTRO_W)
+    expect(num(/줄과 줄 사이 세로 (\d+)px 이상/)).toBe(MIN_ROW_GAP)
+    expect(num(/(\d+)px 이상 위/)).toBe(MIN_TITLE_ABOVE_ROW)
+    expect(num(new RegExp(`${MIN_ROW_GAP} 이 아니라 (\\d+)px 이상`))).toBe(
+      MIN_TITLED_ROW_GAP
+    )
+    const sizes = /같아야 한다\((\d+)~(\d+)\)/.exec(rules)
+    expect([Number(sizes?.[1]), Number(sizes?.[2])]).toEqual([
+      MIN_SIZE,
+      MAX_SIZE,
+    ])
+  })
+
+  it("explains every field of the render's summary line", () => {
+    const render = section(board(), "## 보드를 로컬에서 그려 재기")
+    const line = summaryLine(
+      "Main",
+      judgeRender({
+        declared: { w: 40, h: 40 },
+        root: { x: 0, y: 0, w: 40, h: 40 },
+        scroll: { w: 40, h: 40 },
+        texts: [],
+        boxes: [],
+        images: [],
+        holes: [],
+        errors: [],
+      })
+    )
+    const fields = [...line.matchAll(/ ([a-zA-Z]+)=/g)].map((m) => m[1])
+    expect(fields.length).toBeGreaterThan(0)
+    expect(render).toContain(line)
+    for (const field of fields) expect(render).toContain(`- \`${field}\``)
   })
 })

@@ -1,5 +1,5 @@
 /*
-  Served at /__oracle/linked.css for scripts/fixtures/font-usage.html (#875),
+  Served at /__oracle/linked.css for scripts/fixtures/font-usage.html,
   which loads it with a `<link rel="stylesheet">`. One family declared here and
   set nowhere: a reader that drops a same-origin file sheet (not under
   /preview/_runtime/) as foreign, or that reads only inline `<style>`, never

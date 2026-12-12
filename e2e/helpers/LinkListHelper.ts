@@ -1,4 +1,3 @@
-// e2e/helpers/LinkListHelper.ts
 // Not one of the e2e-flow skill's nine templates — added for this repo. Maps to
 // a list rendered as a run of links (the home catalog rows). A row's accessible
 // name concatenates its number, name, tagline and dates, so rows are identified

@@ -449,7 +449,7 @@ export async function measureOne(
   findings: Array<Finding>
   collected: Collected
   forced: number
-  /** The preview's own font faces and their status, read last (#875). */
+  /** The preview's own font faces and their status, read last. */
   fonts: FontReading
 }> {
   await page.goto(url, { waitUntil: "load" })
@@ -472,7 +472,7 @@ export async function measureOne(
   // `font-family` that nothing else uses, and the face is asked for only once
   // the style is applied. Read while the forced state is still on for the same
   // reason, and without touching anything, so the numbers above are the
-  // numbers they were before the fonts were looked at (#875).
+  // numbers they were before the fonts were looked at.
   let faces: FontReading["faces"] = []
   if (context_.withHover) {
     const hover = await forceHover(context, page)
@@ -585,7 +585,7 @@ export interface SweepResult {
   /**
    * One reading per screen, kept apart from `findings` on purpose: the JSON
    * the sweep writes and the baseline totals are made from findings alone, so
-   * the font check cannot move a contrast number (#875).
+   * the font check cannot move a contrast number.
    */
   fonts: Array<FontReading>
 }

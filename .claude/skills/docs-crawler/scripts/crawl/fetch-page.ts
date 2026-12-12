@@ -72,8 +72,8 @@ export class BrowserMissingError extends Error {
 
 /**
  * Launch the installed Chromium and never install one. Other callers (the
- * board-prep screen collector, #790) use this so a missing browser stops them
- * with the install command instead of a silent ~150MB download.
+ * board-prep screen collector) use this so a missing browser stops them with
+ * the install command instead of a silent ~150MB download.
  */
 export async function launchInstalledBrowser(): Promise<Browser> {
   const { chromium } = await import("playwright")
@@ -146,8 +146,11 @@ export async function fetchRendered(
     })
     await page
       .waitForFunction(
-        () =>
-          document.body !== null && document.body.innerText.trim().length > 500,
+        () => {
+          // An XML or SVG page, or one the parser has not reached <body> in, has a null body.
+          const body = document.body as HTMLElement | null
+          return body !== null && body.innerText.trim().length > 500
+        },
         { timeout: RENDER_SETTLE_MS }
       )
       .catch(() => {

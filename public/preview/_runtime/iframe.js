@@ -185,6 +185,47 @@
     document.documentElement.setAttribute("data-theme", d.value)
   })
 
+  // Choosing one of a set
+  // ---------------------
+  // Tabs, a segmented control, chips that take one: inside a group marked
+  // `data-pv-toggle="aria-selected"` (or `aria-pressed`, `aria-checked`), a
+  // press on a `[data-pv-option]` gives that option the attribute "true" and
+  // every other option of the group "false". The entry's CSS draws the chosen
+  // state from that attribute.
+  //
+  // Nothing is shown or hidden: a tab moves its indicator and no panel is
+  // swapped in, so the document never carries text that is not on screen (the
+  // same promise the theme variants above keep). That is why the attribute's
+  // name is one of these three and not whatever the document says. Taken as
+  // written, a group marked `hidden` would hide every option but the pressed
+  // one.
+  //
+  // One listener on the document, not one per group: a group the dark theme
+  // brings in is not in the document at load. Registered above the standalone
+  // return below, so a preview opened on its own answers a press too.
+  var TOGGLE_STATES = ["aria-selected", "aria-pressed", "aria-checked"]
+  document.addEventListener("click", function (e) {
+    var target = e.target
+    if (target === null || typeof target.closest !== "function") return
+    var option = target.closest("[data-pv-option]")
+    if (option === null || option.parentElement === null) return
+    // The nearest group above the option: a group inside another group's
+    // option is its own set.
+    var group = option.parentElement.closest("[data-pv-toggle]")
+    if (group === null) return
+    var state = group.getAttribute("data-pv-toggle")
+    if (TOGGLE_STATES.indexOf(state) === -1) return
+    if (option.disabled || option.getAttribute("aria-disabled") === "true") {
+      return
+    }
+    var options = group.querySelectorAll("[data-pv-option]")
+    for (var i = 0; i < options.length; i++) {
+      var other = options[i]
+      if (other.parentElement.closest("[data-pv-toggle]") !== group) continue
+      other.setAttribute(state, other === option ? "true" : "false")
+    }
+  })
+
   if (window.parent === window) return
 
   function send() {

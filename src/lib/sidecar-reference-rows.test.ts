@@ -5,10 +5,9 @@ import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
 import type { ServiceTokens } from "./content-types"
 
 // Every colour reference row in an entry's frontmatter reaches its committed
-// sidecar as a `ref` token (#626). The sidecar is read as committed, not
-// re-extracted: `tokens:check` already proves the two agree, and this test is
-// the one that notices when what they agree on has lost a role — the extractor
-// once skipped every reference row, and both gates stayed green.
+// sidecar as a `ref` token. The sidecar is read as committed, not re-extracted:
+// `tokens:check` already proves the two agree, and this test notices when what
+// they agree on has lost a role.
 
 const SERVICES_DIR = path.resolve(process.cwd(), "services")
 const COLOR_REF = /^\{colors\.([^{}]+)\}$/

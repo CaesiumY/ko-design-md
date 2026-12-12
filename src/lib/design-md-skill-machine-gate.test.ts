@@ -11,6 +11,7 @@ import {
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
+import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
@@ -640,12 +641,17 @@ describe("/design-md machine gates", () => {
         // as they find every other one (#682) — see "names the thin-preview
         // item by the section the 9a3 report gives it".
         STAGED_THIN_RULE,
-        // And the unused-font item (#875), found in the docs by its section
+        // And the unused-font item, found in the docs by its section
         // as the thin-preview item is.
         STAGED_UNUSED_FONT_RULE,
+        // The preview standard's findings are built in a module of their own
+        // and reach the report through the validator, so the pattern above
+        // sees none of them. Imported for the same reason as the two above.
+        ...STANDARD_RULES,
       ]),
     ]
     expect(ruleIds).toContain("unreadable-merged-preview")
+    expect(ruleIds).toContain("standard-zone-order")
     // A regex that silently matched nothing would make this test vacuous.
     expect(ruleIds.length).toBeGreaterThan(10)
 
@@ -990,7 +996,7 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The unused-font item (#875) is described in 9a3 and, like the
+  // The unused-font item is described in 9a3 and, like the
   // thin-preview item, found by the words its section is headed with and not
   // by its rule id. Nothing scores it; 9b, the reviewer and the rubric name it
   // only to have it copied on (the next test).

@@ -229,21 +229,16 @@ export async function downloadAllImages(
   onProgress?: (done: number, total: number, ok: boolean) => void
 ): Promise<Map<string, string>> {
   const dedupedUrls = Array.from(new Set(urls))
-  // Assign local names ahead of time; if two URLs happen to collide on the
-  // 8-char hash + basename (vanishingly unlikely but theoretically possible),
-  // the second URL keeps its hash slot and overwrites — which is fine because
-  // hash collision means the second is effectively the same payload anyway.
+  // Two URLs that share the 8-char hash and basename (very unlikely) share one
+  // file, and whichever download finishes last wins. Accepted as rare enough.
   const plan = dedupedUrls.map((url) => ({ url, name: localImageName(url) }))
   const result = new Map<string, string>()
   let cursor = 0
   let done = 0
   async function worker(): Promise<void> {
-    // Claim a slot atomically (idx first, bound-check next) so a future async
-    // refactor adding `await` between the check and the increment can't slip
-    // a second worker through the same index.
-    while (true) {
-      const idx = cursor++
-      if (idx >= plan.length) break
+    // Claim the index before the bound check, so an `await` added between them
+    // can't let two workers take the same one.
+    for (let idx = cursor++; idx < plan.length; idx = cursor++) {
       const { url, name } = plan[idx]
       const ok = await downloadImage(url, join(imagesDir, name), userAgent)
       if (ok) result.set(url, name)

@@ -2,21 +2,17 @@
 // in without committing, run `pnpm gates` on the merged tree, put the tree
 // back, and say whether the base that was checked is still the remote's. CLI
 // wrapper: scripts/gates-premerge.ts, which holds the git and pnpm calls; the
-// order they run in and every message are decided here, where they are
-// unit-tested.
+// order and every message are decided here.
 //
-// Why merge at all: CI runs each PR against its own base, so two PRs can both
-// be green and still break once both are on main (a per-slug table one adds
-// and an entry the other adds). Only the merged tree shows that.
+// Why merge: CI runs each PR against its own base, so two PRs can both be
+// green and still break once both are on main (a per-slug table one adds and
+// an entry the other adds). Only the merged tree shows that.
 //
-// Why it is one command: the hand-typed form (`git fetch origin && git merge
-// origin/main --no-commit --no-ff`, `pnpm gates`, `git merge --abort`) named
-// the base by ref in two places. Worktrees share remote refs, so a fetch in
-// another session moved `origin/main` between the merge and the date check;
-// the check then resolved a different commit from the one merged, read the
-// merge as no merge, and failed on entries main brought in (PR #836). Here the
-// ref is resolved once and the commit is what gets merged, passed to
-// `pnpm gates --base`, and compared with the remote at the end.
+// Why the base is a commit: worktrees share remote refs, so a fetch in another
+// session can move `origin/main` mid-run, and a date check that resolved the
+// ref again would read a different commit from the one merged. The ref is
+// resolved once, and that commit is merged, passed to `pnpm gates --base`, and
+// compared with the remote at the end.
 
 /** The remote branch a PR merges into, as `--base` names it. */
 export interface PremergeBase {
@@ -31,11 +27,9 @@ export interface PremergeBase {
 // commit has no remote to ask. Refusing here keeps "safe to merge" from ever
 // being printed without that comparison.
 //
-// The branch name is held to ASCII letters, digits and `_ . / -`, starting
-// with a letter, digit or `_`. That is narrower than git on purpose: git also
-// takes `;`, `$` and non-ASCII names, and none of those has been run through
-// this command end to end. A name outside the subset is refused with
-// `PREMERGE_USAGE`, which says so; widen the class and that line together.
+// Narrower than git on purpose: git also takes `;`, `$` and non-ASCII names,
+// and none of those has been run through this command end to end. Widen the
+// class and `PREMERGE_USAGE` together.
 const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */

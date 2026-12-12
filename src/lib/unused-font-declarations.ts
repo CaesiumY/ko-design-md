@@ -1,4 +1,4 @@
-// Fonts a preview declares and, on purpose, never uses (#875, ADR 0018).
+// Fonts a preview declares and, on purpose, never uses (ADR 0021).
 //
 // The contrast job reads every preview's own `@font-face` families and blocks
 // one the page never asks the browser for (`font-usage.ts`). This is the
@@ -18,11 +18,11 @@
 //
 // What the register is not: it does not say a font is *wanted*. baemin keeps
 // "BM HANNA Air" because its declaration and `NOTICE` line are there for a
-// later preview change (removing them is its own work, #875); a font a preview
+// later preview change (removing them is its own work); a font a preview
 // should show and does not is a defect to fix, not a line to add here.
 //
 // Only the unused-declaration check reads this list. Load failures are the
-// weekly job's (#876), and sharing one two-way list between the two would make
+// weekly job's, and sharing one two-way list between the two would make
 // every font wrong for one of them.
 
 import type { UnusedFontList } from "./font-usage"

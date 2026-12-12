@@ -19,7 +19,6 @@ describe("rampStep", () => {
   it("parses 1–4 digit scale steps", () => {
     expect(rampStep("gray-100")).toEqual({ family: "gray", step: 100 })
     expect(rampStep("blue-50")).toEqual({ family: "blue", step: 50 })
-    // 4-digit steps must be recognized so they collapse with their ramp
     expect(rampStep("gray-1000")).toEqual({ family: "gray", step: 1000 })
     expect(rampStep("carrot-1000")).toEqual({ family: "carrot", step: 1000 })
     expect(rampStep("gradient-stop-2")).toEqual({
@@ -29,8 +28,6 @@ describe("rampStep", () => {
   })
 
   it("parses unhyphenated steps, as baemin's deployed palette names them", () => {
-    // www.baemin.com ships `--ref-color-mint8`, `--ref-color-gray12`; the
-    // catalogue keeps those upstream names, so the ramp has no hyphen.
     expect(rampStep("mint8")).toEqual({ family: "mint", step: 8 })
     expect(rampStep("gray12")).toEqual({ family: "gray", step: 12 })
   })
@@ -55,10 +52,8 @@ describe("colorChroma / isAlphaColor", () => {
   })
 
   it("computes oklab chroma as hypot(a, b), not the bare a component", () => {
-    // a small, b large → a saturated hue. The 2nd component alone (0.02) would
-    // wrongly read as neutral; real chroma = hypot(0.02, 0.20) ≈ 0.201.
+    // a small, b large → a saturated hue the 2nd component alone (0.02) would read as neutral.
     expect(colorChroma("oklab(0.6 0.02 0.20)")).toBeCloseTo(0.201, 2)
-    // a-dominant with a negative b axis
     expect(colorChroma("oklab(0.7 0.15 -0.05)")).toBeCloseTo(0.158, 2)
     // CSS permits explicit "+" signs on the a/b axes
     expect(colorChroma("oklab(0.6 +0.02 +0.20)")).toBeCloseTo(0.201, 2)
@@ -73,10 +68,7 @@ describe("colorChroma / isAlphaColor", () => {
     expect(isAlphaColor("oklch(0.62 0.18 254)")).toBe(false)
   })
 
-  // Both CSS alpha spellings, because the catalogue uses both and only the
-  // number form was once matched: `yeogi` writes 27 of its overlays as `%` and
-  // `class101` 6, and every one of them read as an opaque signature colour and
-  // took a slot in the visible palette a brand hue should have had.
+  // The catalogue writes overlays with `%` alpha too (yeogi, class101).
   it("detects a percentage alpha channel", () => {
     expect(isAlphaColor("oklch(0.62 0.18 254 / 50%)")).toBe(true)
     expect(isAlphaColor("oklch(0.680 0.042 285 / 8%)")).toBe(true)
@@ -153,9 +145,8 @@ describe("curateColors", () => {
   })
 
   it("keeps unhyphenated numbered names that are not a lightness ramp as named colours", () => {
-    // zigbang numbers its colours per hue without ordering them by lightness:
-    // `orange1` is the accent and `orange2` its near-white tint. Folding them
-    // to a median anchor would hide the accent behind the tint.
+    // zigbang numbers its colours per hue without ordering them by lightness: `orange1` is the
+    // accent and `orange2` its near-white tint.
     const colors = [
       c("orange1", "oklch(0.700 0.202 44)"),
       c("orange2", "oklch(0.980 0.013 64)"),
@@ -173,9 +164,7 @@ describe("curateColors", () => {
   })
 
   it("does not read a two-colour unhyphenated pair as a ramp", () => {
-    // Two values always move one way, so the lightness test says nothing
-    // about a pair. zigbang's `red1`/`red2` are an accent and its tint; had
-    // the tint taken number 1, the median anchor would have hidden the accent.
+    // Two values always move one way, so the lightness test says nothing about a pair.
     const colors = [
       c("teal1", "oklch(0.97 0.02 190)"),
       c("teal2", "oklch(0.60 0.15 190)"),
@@ -196,8 +185,7 @@ describe("curateColors", () => {
   })
 
   it("falls back to the first few swatches for a fully neutral (monochrome) palette", () => {
-    // 20 grayscale steps, every one below NEUTRAL_CHROMA → zero chromatic
-    // signature. The card must still open with something, not an empty headline.
+    // 20 grayscale steps, every one below NEUTRAL_CHROMA → zero chromatic signature.
     const colors = Array.from({ length: 20 }, (_, i) =>
       c(`gray-${(i + 1) * 50}`, `oklch(${0.05 + i * 0.045} 0 0)`)
     )
@@ -231,10 +219,6 @@ describe("curateColors", () => {
 
 describe("lightTokensOnly", () => {
   it("drops dark-* prefixed tokens so the card view stays light-only", () => {
-    // The sidecar carries the full palette (light + dark) so a token copy can
-    // reproduce dark mode, but the card view shows light only — otherwise every
-    // near-identical dark swatch doubles the palette. This is the render-layer
-    // filter that keeps that split at the component boundary.
     const colors = [
       c("gray-00", "oklch(1 0 0)"),
       c("gray-100", "oklch(0.32 0.007 297)"),
@@ -248,11 +232,8 @@ describe("lightTokensOnly", () => {
   })
 
   it("drops an unprefixed token under a heading that opens with Dark or 다크", () => {
-    // A fixture, not a live entry: every token under such a heading in the
-    // catalogue carries `dark-` (toss's "Dark palette", greeting's "dark gray —
-    // …", class101's "다크 모드 값 — …"). The heading stands in for an entry that
-    // writes its dark palette without the prefix — a name cannot repeat inside
-    // one `colors:` map, so the heading is all that marks it.
+    // A fixture, not a live entry: every catalogue token under such a heading carries `dark-`.
+    // For a dark palette written without the prefix, the heading is all that marks it.
     const colors = [
       c("canvas", "oklch(1 0 0)", "Palette"),
       c("night-canvas", "oklch(0.15 0 0)", "Dark palette"),
@@ -266,11 +247,7 @@ describe("lightTokensOnly", () => {
   })
 
   it("keeps a light token whose group heading only mentions the dark theme", () => {
-    // ridi's light role groups read "… — dark- 행은 발행된 다크 짝이나 …" and
-    // banksalad's "… 테마 고정 · dark- 짝 없음": prose about the dark twins,
-    // over light tokens. Reading the heading anywhere dropped those light role
-    // cards once the sidecar carried reference rows. Only a heading that opens
-    // with the theme names it.
+    // ridi's and banksalad's light role groups talk about their dark twins in the heading.
     const colors = [
       c(
         "background-primary",
@@ -295,8 +272,7 @@ describe("lightTokensOnly", () => {
   })
 
   it("keeps tokens that merely contain 'dark' but do not start with 'dark-'", () => {
-    // socar ships `pressed-dark-regular` as a LIGHT press-ripple token — it must
-    // survive the filter. Only the `dark-` *prefix* marks a dark-theme primitive.
+    // socar ships `pressed-dark-regular` as a light press-ripple token.
     const colors = [
       c("pressed-dark-regular", "oklch(0.2 0.02 265 / 0.09)"),
       c("dark-bg-default", "oklch(0.15 0.02 265)", "Dark"),
@@ -306,12 +282,9 @@ describe("lightTokensOnly", () => {
     ])
   })
 
-  it("filters a category that carries no group field at all", () => {
-    // ElevationToken has no `group` — the extractor drops an `elevation:` map's
-    // `  ## label` lines. The filter must still
-    // work on that shape: seed-design publishes s1..s3 alongside dark-s1..s3,
-    // the dark trio authored at 50–80% black for a dark canvas. Rendering those
-    // on the light-fixed card tiles showed six chips for three tokens.
+  it("filters dark shadows by name in a category that carries no group field", () => {
+    // ElevationToken has no `group` — the extractor drops an `elevation:` map's `  ## label` lines.
+    // seed-design publishes dark-s1..s3 for a dark canvas beside s1..s3.
     const shadows = [
       { name: "s1", value: "0px 1px 4px 0px oklch(0 0 0 / 0.078)" },
       { name: "dark-s1", value: "0px 1px 4px 0px oklch(0 0 0 / 0.502)" },

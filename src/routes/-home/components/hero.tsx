@@ -14,7 +14,6 @@ export function HomeHero() {
         <span className="tabular-nums sm:ml-auto">NO. 001 / 2026.05</span>
       </div>
 
-      {/* Massive hero title */}
       <h1
         className="text-display-massive animate-fade-in-up mt-10 sm:mt-16"
         style={{
@@ -25,7 +24,6 @@ export function HomeHero() {
         ko<span className="text-brand">/</span>design.md
       </h1>
 
-      {/* Lede */}
       <p
         className="animate-fade-in-up mt-12 text-base leading-relaxed sm:text-lg"
         style={{ animationDelay: "140ms" }}
@@ -41,7 +39,6 @@ export function HomeHero() {
       {/* Secondary path — apply via the use-design-md coding-agent skill */}
       <UseSkillHint />
 
-      {/* spacer */}
       <div className="pb-16 sm:pb-20" />
     </section>
   )

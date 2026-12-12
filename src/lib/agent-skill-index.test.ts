@@ -29,9 +29,7 @@ async function index(): Promise<AgentSkillsIndexDoc> {
 }
 
 describe("buildAgentSkillsIndex", () => {
-  // Pins the shape is-agentic.com publishes at the same path. Not a schema
-  // check: the declared `$schema` host does not resolve (see the comment on
-  // `buildAgentSkillsIndex`).
+  // Not a schema check: see the comment on `buildAgentSkillsIndex`.
   it("keeps the discovery shape is-agentic.com publishes", async () => {
     const doc = await index()
     expect(doc.$schema).toBe(
@@ -47,20 +45,12 @@ describe("buildAgentSkillsIndex", () => {
   })
 
   it("digests the exact bytes it serves", async () => {
-    // The reason the digest is computed at request time rather than baked in.
-    // A precomputed value can disagree with the file whenever line endings
-    // differ between the machine that built the index and the one serving it -
-    // a live hazard here, where Windows checkouts have produced CRLF under
-    // .claude/ before. Hashing the served string makes them agree by
-    // construction, and this test is what says so.
     const expected = createHash("sha256").update(SKILL_MARKDOWN).digest("hex")
     const doc = await index()
     expect(doc.skills[0].digest).toBe(`sha256:${expected}`)
   })
 
   it("takes name and description from the skill's own frontmatter", async () => {
-    // Not restated here. The copy an agent installs is the one in SKILL.md, so
-    // a second copy in the index is a second thing to forget to update.
     const doc = await index()
     expect(doc.skills[0].name).toBe("use-design-md")
     expect(SKILL_MARKDOWN).toContain(`name: ${doc.skills[0].name}`)
@@ -71,20 +61,14 @@ describe("buildAgentSkillsIndex", () => {
 
 describe("SKILL_MARKDOWN", () => {
   it("is the file skill-asset-paths.ts declares for use-design-md", () => {
-    // The import in agent-skill-index.ts has to spell the path out, because
-    // `?raw` takes only a literal. This is what keeps that literal and the
-    // declared one from drifting apart - a moved skill fails here, not as a
-    // published SKILL.md that no longer matches the distributed one.
+    // `?raw` takes only a literal, so the import spells the path out again.
     expect(SKILL_MARKDOWN).toBe(readRepoFile(USE_DESIGN_MD_SKILL))
   })
 })
 
 describe("skillMeta guards", () => {
   it("keeps the frontmatter values on one line", () => {
-    // The reader handles single-line scalars only, and `buildAgentSkillsIndex`
-    // throws rather than publish what a block scalar yields. This asserts the
-    // shape that keeps it from throwing, so the failure arrives here - naming
-    // the cause - rather than as an exception during a build.
+    // The reader throws on a block scalar; failing here names the cause.
     const frontmatter = SKILL_MARKDOWN.split("---")[1] ?? ""
     for (const key of ["name", "description"]) {
       const line = frontmatter
@@ -102,9 +86,7 @@ describe("skillMeta guards", () => {
 })
 
 describe("isBlockScalarIndicator", () => {
-  // Each of these is a valid YAML block scalar header. The guard used to catch
-  // only the two bare characters, so the rest reached the index as the literal
-  // description text instead of throwing.
+  // Each of these is a valid YAML block scalar header.
   it.each([
     ">",
     "|",
@@ -152,8 +134,6 @@ describe("agentSkillsIndexResponse", () => {
   })
 
   it("turns a failed build into a 500 no shared cache keeps", async () => {
-    // Still loud - a 500 on this one endpoint, reported - but on the error cache
-    // terms, so the broken answer does not outlive the fix at the edge.
     const report = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
       const response = await agentSkillsIndexResponse(ORIGIN, () =>

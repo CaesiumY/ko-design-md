@@ -5,6 +5,7 @@ import {
   deriveListRowMeta,
   formatServiceListNumber,
   formatShortDate,
+  isFirstScreenRow,
   isRecentServiceUpdate,
 } from "./service-list-row"
 import type { ServiceFrontmatter } from "@/lib/content-types"
@@ -50,9 +51,8 @@ describe("isRecentServiceUpdate", () => {
 })
 
 describe("formatShortDate", () => {
-  // The column shows created_at, which spans the catalog's whole history — so
-  // unlike the old last_updated column (always a recent date) it has to carry a
-  // year, or entries added in different years become indistinguishable.
+  // The column shows created_at, which spans the catalog's whole history, so
+  // entries added in different years need the year to tell apart.
   it("includes a two-digit year", () => {
     expect(formatShortDate("2026-05-09")).toBe("26/05/09")
   })
@@ -66,10 +66,8 @@ describe("formatShortDate", () => {
   })
 })
 
-// The list row reads two different date fields for two independent signals.
-// Keeping the derivation in one named function is what stops them being
-// re-crossed later: the column is "when was this added", the badge is "was
-// this touched recently".
+// The list row reads two different date fields for two independent signals:
+// the column is "when was this added", the badge is "was this touched recently".
 describe("deriveListRowMeta", () => {
   const nowMs = Date.UTC(2026, 6, 27) // 2026-07-27
 
@@ -107,12 +105,8 @@ describe("deriveListRowMeta", () => {
 })
 
 // The catalog's internal links are the only ones pointing at entry pages, and
-// what they point AT is invisible from the rendered row — both spellings look
-// identical to a reader and land on the same tab. The difference is that any
-// `tab` param makes the detail head `noindex,follow` (see `buildServiceSeo`),
-// so a row that pinned `tab: "preview"` sent every internal link in the
-// catalog to a URL the site asks search engines not to index, leaving the
-// canonical entry pages with no internal link from the home page at all.
+// any `tab` param makes the detail head `noindex,follow` (see `buildServiceSeo`)
+// while looking identical to a reader.
 //
 // Read from source rather than from a render: the assertion is about the link
 // this component ASKS for, and a render test would need the whole router to say
@@ -128,11 +122,20 @@ describe("catalog row link target", () => {
     // loudly rather than pass by finding nothing to object to.
     expect(source).toContain('to="/services/$slug"')
 
-    // No `search` prop at all, rather than "no `tab` inside one". Matching the
-    // literal spelling would go quiet the moment the param arrived by another
-    // route - a variable, a spread, a helper - and the regression it guards
-    // against is invisible on screen, so a quiet guard is worse than none. The
-    // row has no legitimate use for the prop, so the broad form costs nothing.
+    // No `search` prop at all, rather than "no `tab` inside one": the param could
+    // arrive through a variable, a spread or a helper, and the row has no
+    // legitimate use for the prop.
     expect(source).not.toMatch(/search=\{/)
+  })
+})
+
+describe("isFirstScreenRow", () => {
+  // Rows are numbered from 1. The first few sit on the first screen of a phone
+  // and a tall desktop window, where a lazy logo arrives late.
+  it("is true for the first rows and false after them", () => {
+    expect(isFirstScreenRow(1)).toBe(true)
+    expect(isFirstScreenRow(6)).toBe(true)
+    expect(isFirstScreenRow(7)).toBe(false)
+    expect(isFirstScreenRow(30)).toBe(false)
   })
 })

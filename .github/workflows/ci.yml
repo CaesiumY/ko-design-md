@@ -264,7 +264,7 @@ jobs:
       # different findings — "the measurement no longer works" versus "the
       # catalogue changed" — and they exit 1 and 3 so a log tells them apart.
       # Exit 3 also carries the thin previews (ADR 0013) and the font findings
-      # (ADR 0018), each in a section of its own in the gate's log; a font
+      # (ADR 0021), each in a section of its own in the gate's log; a font
       # still loading when read is this run's reading not settling, not the
       # measurement code breaking (that is this step's exit 1), and prints under
       # the font findings.
@@ -282,7 +282,7 @@ jobs:
       #
       # The same run also reads which of a preview's own `@font-face` families
       # no text asks the browser for, and fails on one that is not on
-      # UNUSED_FONT_DECLARATIONS (ADR 0018). Exit 3 covers it too, in a section
+      # UNUSED_FONT_DECLARATIONS (ADR 0021). Exit 3 covers it too, in a section
       # of its own in the log.
       - name: Contrast baseline
         run: pnpm gate:contrast --report-out .claude/cache/contrast-report.md --json-out .claude/cache/contrast-findings.json

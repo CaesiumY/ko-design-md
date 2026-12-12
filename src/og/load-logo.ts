@@ -10,11 +10,9 @@ const MIME_BY_EXT: Record<string, string> = {
   ".avif": "image/avif",
 }
 
-// Mirrors `localLogoPath()` in src/lib/site-config.ts. Duplicated here because
-// site-config.ts touches `import.meta.env` at top level, which crashes when
-// the build script is run directly under tsx/Node (no Vite env injection).
-// Keeping the logic identical so frontmatter URL handling stays consistent
-// across web rendering and OG generation.
+// Mirrors `localLogoPath()` in src/lib/site-config.ts; keep the two identical.
+// Duplicated because site-config.ts reads `import.meta.env` at top level, which
+// crashes when the build script runs under tsx/Node without Vite.
 function frontmatterLogoToPath(url: string | undefined): string | undefined {
   if (!url) return url
   if (url.startsWith("/")) return url
@@ -27,10 +25,8 @@ function frontmatterLogoToPath(url: string | undefined): string | undefined {
   }
 }
 
-// Convert a frontmatter `logo:` URL into a base64 data URI ready to drop into
-// a Satori `<img src>`. Returns undefined when the asset is missing or the
-// extension is unsupported — callers render the OG without a logo in that
-// case (text-only fallback). All errors are swallowed so one bad asset never
+// Converts a frontmatter `logo:` URL into a base64 data URI for a satori `<img>`.
+// Returns undefined (card without a logo) on any problem, so one bad asset never
 // kills the whole `build:og` run.
 export function loadOgLogo(logoUrl: string | undefined): string | undefined {
   if (!logoUrl) return undefined
@@ -40,16 +36,9 @@ export function loadOgLogo(logoUrl: string | undefined): string | undefined {
 
   const absPath = path.join(PUBLIC_DIR, relPath.replace(/^\//, ""))
 
-  // Path traversal guard. Absolute URLs are safe because the WHATWG URL
-  // parser inside `frontmatterLogoToPath` flattens `..` segments before we
-  // see them — `https://x/logos/../../etc/passwd` becomes `/etc/passwd`,
-  // which fails the existence check harmlessly. The real risk is the
-  // site-relative branch: when `logo:` starts with `/`, that helper short-
-  // circuits and returns the string verbatim, so `/../etc/passwd` reaches
-  // `path.join(PUBLIC_DIR, ...)` and resolves OUTSIDE `public/`. The build
-  // runs in CI with read access to `.env` and deploy keys, so an arbitrary
-  // file read here is a real supply-chain surface even though only base64
-  // ends up in the PNG. Reject anything that doesn't land inside PUBLIC_DIR.
+  // Path traversal guard. The URL parser flattens `..` in absolute URLs, but a
+  // site-relative `logo:` is returned verbatim, so `/../etc/passwd` would resolve
+  // outside `public/`. The build runs in CI with read access to secrets.
   if (!absPath.startsWith(PUBLIC_DIR + path.sep) && absPath !== PUBLIC_DIR) {
     console.warn(`[og] logo path escapes public/: ${relPath}`)
     return undefined

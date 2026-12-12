@@ -8,10 +8,8 @@ import { renderHeldReasons } from "./contrast-report"
 import type { RebaselineInput, RecordFiles } from "./contrast-rebaseline"
 import type { Finding } from "./contrast-report"
 
-// The inner half of `pnpm audit:contrast:rebaseline`: the record's current
-// text, one run's findings and its id in, the record's new text out. Every
-// fixture here is a small stand-in for the real files, written out by hand so
-// the expected text is not derived the way the code derives it.
+// Every fixture here is a small stand-in for the real files, written out by
+// hand so the expected text is not derived the way the code derives it.
 
 const TOTALS_HEADER =
   "| slug | theme | kind | measured | elements | fail | borderline | indeterminate |"
@@ -247,8 +245,8 @@ describe("rebaseline", () => {
 
   it("names the run where the record points at its current run, and records the run's slugs", () => {
     const got = ok(INPUT).files
-    // The totals sentence pairs a date with its run, and the command cannot
-    // know the date, so it leaves both for a person instead of half of them.
+    // The totals sentence pairs its run with a date the command cannot know,
+    // so both stay for a person.
     expect(got.doc).toContain("2026-11-01 이다(run `111`). 게이트는")
     expect(got.doc).toContain(
       "입력은 run `222`(#1 의 head `abc1234` — 그 PR 이 바꾼 것)다."
@@ -306,8 +304,7 @@ describe("rebaseline", () => {
     for (const line of JUDGEMENT) expect(after).toContain(line)
   })
 
-  it("keeps the constant's file byte for byte outside the table", () => {
-    // #642: a hand rewrite of this constant once dropped its closing backtick.
+  it("keeps the constant's file byte for byte outside the table, closing backtick included", () => {
     const got = ok(INPUT).files.baseline
     expect(got.startsWith(`${BASELINE_BEFORE}\n`)).toBe(true)
     expect(got.endsWith(BASELINE_AFTER)).toBe(true)

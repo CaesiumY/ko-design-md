@@ -1,4 +1,4 @@
-// Rewrite the recorded contrast baseline from one CI run (#656).
+// Rewrite the recorded contrast baseline from one CI run.
 //
 // The inner half of `pnpm audit:contrast:rebaseline`: pure, so `pnpm test`
 // covers it. It takes the record's current text, the run's findings and the
@@ -219,9 +219,9 @@ class DocEditor {
 
 /**
  * The constant's file with the body of its template literal replaced, and
- * every byte before the opening and from the closing backtick on kept — the
- * closing backtick is what a hand rewrite once dropped (#642). Null when the
- * literal is not there, or does not hold a totals table.
+ * every byte before the opening and from the closing backtick on kept, so the
+ * literal stays closed. Null when the literal is not there, or does not hold a
+ * totals table.
  */
 function replaceBaselineTable(source: string, table: string): string | null {
   const at = baselineBody(source)

@@ -20,13 +20,13 @@
 //
 // It also reads, off the same screens, which of a preview's own `@font-face`
 // families the page never asks the browser for, and `--check-baseline` holds
-// those to `UNUSED_FONT_DECLARATIONS` too (ADR 0018). Without the flag the same
+// those to `UNUSED_FONT_DECLARATIONS` too (ADR 0021). Without the flag the same
 // judgement is printed and blocks nothing.
 //
 // Exit 1 belongs to the self-check alone, which asks whether the measurement
 // itself still works. That is why baseline drift exits 3 and not 1 (so does a
 // thin preview, ADR 0013, and so does an unused font declaration or a font
-// still loading when read, ADR 0018): a broken measurement and a moved number
+// still loading when read, ADR 0021): a broken measurement and a moved number
 // are different findings, and a CI log that spelled them the same way would
 // send a reader to the wrong file. Each prints in a section of its own.
 //
@@ -193,7 +193,7 @@ async function main(): Promise<void> {
     const result = await selfCheck(ROOT)
     for (const line of result.lines) console.log(line)
     // Exit 1 belongs to the self-check alone, and baseline drift (or a thin
-    // preview, ADR 0013, or a font finding, ADR 0018) exits 3 so the two never
+    // preview, ADR 0013, or a font finding, ADR 0021) exits 3 so the two never
     // wear the same code. A sweep
     // that merely finds low contrast still exits 0: those readings are
     // recorded, not blocked.

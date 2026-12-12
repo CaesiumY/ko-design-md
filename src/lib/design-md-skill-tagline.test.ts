@@ -21,7 +21,7 @@ import {
 } from "./tagline-lint"
 
 // Wiring between the tagline line rule's prose copies and the code that holds
-// it (#701). The rule's text lives once, in stitch-format.md 「Standard section
+// it. The rule's text lives once, in stitch-format.md 「Standard section
 // order」; the prompts point there, and these tests hold what they name — the
 // section, the gate's rule ids, the report line, the word list — to the source.
 
@@ -122,8 +122,8 @@ describe("design-md tagline line rule", () => {
   })
 
   // The preview hero's line is the brand's slogan, not the entry's tagline
-  // (ADR 0014). These files once called it a tagline. A mention of the entry's
-  // own line uses the format guide's term, "tagline line", and stays allowed.
+  // (ADR 0014). A mention of the entry's own line uses the format guide's
+  // term, "tagline line", and stays allowed.
   it.each([
     PREVIEW_HTML_AUTHOR_AGENT,
     PREVIEW_HTML_REVIEWER_AGENT,

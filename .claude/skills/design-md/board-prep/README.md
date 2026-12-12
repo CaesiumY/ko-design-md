@@ -4,11 +4,11 @@
 두 가지가 있다. 뒤 티켓의 단위 테스트가 읽을 작은 견본 파일(기준 입력)과, 뒤 티켓이 저장한 워크플로 스크립트로 옮길 뼈대(틀)다.
 둘 다 실제로 브랜드를 올릴 때 쓴 파일에서 왔고, 그 원본은 저장소 밖 사람의 컴퓨터에만 있어서 여기에 줄여 들였다.
 
-스킬이 읽는 글 가운데 이 폴더를 가리키는 것은 조사 쪽 참조 문서(`../references/board-prep-research.md`)뿐이고, 화면 수집 기록의 꼴을 보여 주는 견본으로 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)를 가리킨다. 같은 파일을 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽는다. 나머지 파일은 아직 아무 스킬 글도 스크립트도 읽지 않는다.
+스킬이 읽는 글 가운데 이 폴더를 가리키는 것은 참조 문서 둘이다. 조사 쪽 문서(`../references/board-prep-research.md`)는 화면 수집 기록의 꼴을 보여 주는 견본으로 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)를 가리키고, 같은 파일을 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽는다. 보드 쪽 문서(`../references/board-prep-board.md`)는 형식의 견본으로 캔버스 색인(`fixtures/kbstar/board/`)과 견본 아트보드(`fixtures/sample-board/`)를 가리키고, 같은 파일을 자리 계산 스크립트의 단위 테스트(`../scripts/board-prep/canvas.test.ts`, #799)가 읽는다. 나머지 파일은 아직 아무 스킬 글도 스크립트도 읽지 않는다.
 
 ## 옮길 틀
 
-`templates/` 의 파일은 원본 워크플로 스크립트와 형식 문서에서 어느 브랜드에나 쓸 부분만 남긴 것이다.
+`templates/` 의 파일은 원본 워크플로 스크립트에서 어느 브랜드에나 쓸 부분만 남긴 것이다.
 브랜드 이름, 절대 경로, 일감 목록(각도, 꾸러미, 장, 검수 조각)은 걷고 그 자리를 인자로 바꿨다. 파일마다 무엇을 걷었는지 표가 있다.
 그대로는 돌지 않는다. 옮기는 티켓이 저장한 스크립트로 만들고 자기 테스트를 붙인다.
 
@@ -18,12 +18,10 @@
 | `templates/value-ledger.md` | 값 정본(값을 등급, 출처와 함께 한 줄씩 적은 목록) 적기와 기계 대조 규칙 | #791, #796 |
 | `templates/artboard-author-and-revise.md` | 아트보드 저자와 수정, 값 정본과 결정 후보 고치기, 보드 명세가 갖출 절 | #800, #805 |
 | `templates/board-review.md` | 검수 네 축과 지적 합치기 | #804 |
-| `templates/artboard-format.md` | 아트보드 파일 형식 | #799, #800, #805 |
-| `templates/canvas-format.md` | 캔버스 색인 형식과 자리 규칙 | #799 |
 
 워크플로 뼈대가 있는 틀은 맨 위에 등급 표를 이름 붙인 상수로 두었고 모든 에이전트 호출이 그 이름으로 받는다(스펙의 모델 등급 절).
 원본과 스펙이 다른 곳도 그 틀의 맨 아래에 적었다.
-형식 문서(`templates/artboard-format.md`, `templates/canvas-format.md`)에는 뼈대가 없어 등급 표와 그 절이 없다. 캔버스 형식은 스펙과 다른 점(자리 계산이 에이전트에서 스크립트로 내려감)을 머리에 적었고, 아트보드 형식에는 적을 차이를 찾지 못했다.
+아트보드 파일 형식과 캔버스 색인 형식은 틀이 아니라 보드 쪽 참조 문서(`../references/board-prep-board.md`)에 정본으로 있다. 캔버스의 자리 계산은 스펙대로 에이전트에서 스크립트로 내려갔다(#799).
 
 ## 기준 입력
 

@@ -37,7 +37,7 @@ export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 export const STAGED_THIN_RULE = "render-thin-preview"
 
 /**
- * The item for a font the preview declares and no text uses (#875, ADR 0018).
+ * The item for a font the preview declares and no text uses (ADR 0021).
  *
  * The CI contrast job blocks the same thing unless the family is on
  * `UNUSED_FONT_DECLARATIONS`. Here it is a `warn` like every item this stage
@@ -96,7 +96,7 @@ export interface ObservedRender {
     /**
      * Font families the preview declares in its own `@font-face` and no text
      * asked the browser for, over every width, theme and state this stage
-     * swept. Empty when every declared font is used (#875).
+     * swept. Empty when every declared font is used.
      */
     unusedFonts: Array<string>
   }

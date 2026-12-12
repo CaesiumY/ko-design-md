@@ -16,9 +16,7 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number]
 
-// The body language of an entry. Always Korean: an entry is one Korean
-// design.md with no second-language companion
-// (docs/adr/0001-korean-design-md-only.md).
+// Always Korean: an entry is one Korean design.md (docs/adr/0001-korean-design-md-only.md).
 export type Lang = "ko"
 
 export interface ServiceFrontmatter {
@@ -28,33 +26,25 @@ export interface ServiceFrontmatter {
   category: Category
   last_updated: string
   /**
-   * Date the entry first landed in the catalog (ISO YYYY-MM-DD).
-   *
-   * This is the catalog's ordering key: the home list, llms.txt, sitemap and
-   * OG build all render in "recently added" order, so re-syncing an old entry
-   * never reshuffles the list. `last_updated` is a separate signal — it drives
-   * the "Updated" badge and the RSS feed's own ordering, nothing else.
-   *
-   * Required. The site leaves it "" when the key is absent, and the
-   * `missing-created-at` rule in draft-validator blocks that in CI; written
+   * Date the entry first landed in the catalog (ISO YYYY-MM-DD); the catalog's
+   * ordering key (`sortDocsByAdded`). Required: the site leaves it "" when
+   * absent, which `missing-created-at` in draft-validator blocks in CI; written
    * with no value, it fails the site's build (`site-frontmatter.ts`).
    */
   created_at: string
   lang: Lang
   estimated_tokens?: number
   /**
-   * Required in practice: `missing-logo` in draft-validator blocks an entry
-   * without one. Optional in the type only because a takedown
-   * (`LOGO_TAKEDOWNS`, docs/TAKEDOWN.md) can remove it and the OG build falls
-   * back to text.
+   * Required in practice (`missing-logo` in draft-validator). Optional in the
+   * type only for a takedown (`LOGO_TAKEDOWNS`); the OG build then falls back to text.
    */
   logo?: string
 }
 
 /**
  * The frontmatter keys the site reads, as the build hands them over
- * (`virtual:site-frontmatter`, #585): each present only when the entry writes
- * it. The site derives what is missing exactly as it always has.
+ * (`virtual:site-frontmatter`): each present only when the entry writes it.
+ * `buildSiteDoc` derives what is missing.
  */
 export type SiteFrontmatter = Partial<
   Omit<ServiceFrontmatter, "category" | "lang"> & {
@@ -65,8 +55,8 @@ export type SiteFrontmatter = Partial<
 
 /**
  * A single design token row, normalized from a service's prose YAML into the
- * machine-readable sidecar (`services/{slug}.tokens.json`). The sidecar is a
- * derived artifact — the human-curated md prose stays the source of record.
+ * sidecar (`services/{slug}.tokens.json`). The sidecar is derived; the
+ * DESIGN.md stays the source of record.
  */
 export interface ColorToken {
   name: string
@@ -102,8 +92,7 @@ export interface SpacingToken {
   /** Numeric px for bar scaling; null when non-px (e.g. "50%"). */
   px: number | null
   /** Usage note lifted from the YAML inline comment, when present. Carries
-   *  provenance caveats (e.g. a value inferred from a naming convention rather
-   *  than published) so the card can't read as an authoritative measurement. */
+   *  provenance caveats, so the card can't read as an authoritative measurement. */
   note?: string
 }
 
@@ -121,9 +110,8 @@ export interface ElevationToken {
   value: string
   /** Usage note lifted from the YAML inline comment, when present. */
   note?: string
-  // No `group`: only ColorToken carries one, because only ColorBlock renders
-  // grouped. The extractor drops an `elevation:` map's `  ## label` lines
-  // rather than carry a field no view reads.
+  // No `group`: only ColorBlock renders grouped, so the extractor drops an
+  // `elevation:` map's `## label` lines.
 }
 
 export interface ServiceTokens {
@@ -131,29 +119,18 @@ export interface ServiceTokens {
   typography: Array<TypeToken>
   spacing: Array<SpacingToken>
   radius: Array<RadiusToken>
-  /** Optional: entries whose `## Elevation & Depth` publishes no shadow value
-   *  (bezier maps levels to usage labels, class101 to z-indices) omit the key
-   *  entirely rather than carrying an empty array. */
+  /** Absent, not empty, when `## Elevation & Depth` publishes no shadow value
+   *  (bezier maps levels to usage labels, class101 to z-indices). */
   elevation?: Array<ElevationToken>
 }
 
 /**
  * The subset of a `ServiceDoc` the catalog LIST needs: what a row renders and
- * what the filter reads. Deliberately excludes `raw`, `body` and `tokens`.
- *
- * This exists because the home route's loader return value is serialized into
- * the SSR hydration stream verbatim. Handing it `ServiceDoc[]` shipped every
- * entry's full design.md body in the HTML: measured 2026-09-12 on production,
- * 1,510,084 of the homepage's 2,190,501 bytes were that one stream script — 96%
- * of the page, for text no component on the page reads. Extracted text came to
- * 14,619 chars, a 0.93% content ratio, which is also what an agent parsing the
- * HTML has to dig through.
- *
- * `ServiceDoc extends` this rather than duplicating the fields, so every
- * existing caller stays assignable and a summary-typed parameter accepts a full
- * doc. The narrowing is the point: a loader typed to `ServiceSummary` makes
- * re-introducing the heavy fields a compile error rather than a silent
- * megabyte.
+ * what the filter reads. Deliberately excludes `raw`, `body` and `tokens`: the
+ * home loader's return value is serialized into the HTML verbatim. `ServiceDoc`
+ * extends this, so a full doc still type-checks where a summary is expected;
+ * the home loader reads `getEntrySummaries()` (docs/adr/0018). `pnpm test:http`
+ * checks only the code a page loads up front, not the loader data in the HTML.
  */
 export interface ServiceSummary {
   frontmatter: ServiceFrontmatter
@@ -166,9 +143,8 @@ export interface ServiceDoc extends ServiceSummary {
   body: string
   filePath: string
   /**
-   * Normalized design tokens from the `{slug}.tokens.json` sidecar. Optional:
-   * undefined when no sidecar exists yet (entry not backfilled). The detail
-   * page renders the token-card section only when this is present.
+   * Normalized design tokens from the `{slug}.tokens.json` sidecar; undefined
+   * without one, and the detail page then shows no token cards.
    */
   tokens?: ServiceTokens
 }

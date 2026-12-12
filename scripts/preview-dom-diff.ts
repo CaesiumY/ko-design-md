@@ -1,22 +1,22 @@
 // Do two versions of a preview render the same? (`pnpm preview:dom-diff`)
 //
-// TRANSITIONAL. This tool exists for the preview-standard migration (spec
-// #724): walking the dark copies out of the previews, then moving them onto the
-// shared frame, are both edits that must not change what a visitor sees, and
-// reading two stylesheets side by side cannot show that — a rule that looks
-// redundant can be the one holding a dark rendering in place. It goes when the
-// frame migration ends.
+// TRANSITIONAL. This tool exists for the preview-standard migration: walking
+// the dark copies out of the previews, then moving them onto the shared frame,
+// are both edits that must not change what a visitor sees, and reading two
+// stylesheets side by side cannot show that — a rule that looks redundant can
+// be the one holding a dark rendering in place. It goes when the frame
+// migration ends.
 //
 // Each side is one HTML file, served at the contrast harness's virtual path on
 // top of a `public/` tree (so `/preview/_runtime/*` and `/logos/*` resolve),
 // from a loopback server on a random port — no dev server, and no port to
-// collide on when several worktrees run this at once.
+// collide on when several worktrees run this together.
 //
 // What is compared, element by element in document order:
 //   - the element itself (tag, id, classes) and its own text
 //   - its box (page coordinates, half a pixel of tolerance)
 //   - a fixed list of computed style properties, plus ::before and ::after
-// in light and dark at 375 / 768 / 976 / 1440, and once more per theme, at one
+// in light and dark at 375 / 768 / 976 / 1440, and again per theme, at one
 // width, with :hover, :active and :focus forced — the last together with
 // :focus-visible and :focus-within, which a real focus brings and a forced one
 // does not (`FORCED_STATES`). A forced state
@@ -24,21 +24,20 @@
 // so the element forced is the one a stylesheet rule writes the pseudo-class
 // on: the row for `.tbl tr:hover td`, not the cell (`stateTargetSelectors`).
 // The pointer is taken off the page first, so no pass carries a hover that
-// was not forced (`openPage`).
+// is not forced (`openPage`).
 // A last pass without reduced motion compares the declared transitions and
 // animations, of the element and of its ::before and ::after, and nothing
 // else: with motion running a box is wherever its animation has taken it,
 // which differs between two captures of one file.
 //
 // What "no difference" does NOT cover:
-//   - properties outside the lists below. The lists were filled from what the
-//     previews' dark sheets wrote while they still carried their copies of
-//     light (`STYLE_PROPS`), so a property a preview starts to use later is
-//     not compared until it is put there. Not there on purpose: the `src` and
-//     `font-display` of an `@font-face` (see fonts, below),
-//     `-webkit-overflow-scrolling`, which Chromium does not implement, and the
-//     longhands a shorthand resets without a preview ever writing them
-//     (`font-stretch` under `font`)
+//   - properties outside the lists below. The lists cover what the previews'
+//     dark sheets wrote in their copies of light (`STYLE_PROPS`), so a property
+//     a preview starts to use later is not compared until it is put there.
+//     Not there on purpose: the `src` and `font-display` of an `@font-face`
+//     (see fonts, below), `-webkit-overflow-scrolling`, which Chromium does not
+//     implement, and the longhands a shorthand resets without a preview ever
+//     writing them (`font-stretch` under `font`)
 //   - pseudo-elements other than ::before and ::after — ::placeholder,
 //     ::selection, ::marker
 //   - forced states at more than one width, and any state that is not hover,
@@ -49,8 +48,8 @@
 //     focused, so the rule never applies on either side. The focus rings some
 //     previews hang on a label around a hidden input are written this way
 //   - a state on no named element (`:focus-visible` alone, `.menu :hover`):
-//     nothing is forced for it, so it shows only on elements another rule had
-//     forced
+//     nothing is forced for it, so it shows only on elements another rule
+//     forces
 //   - a state written in a rule nested inside another (`.card { &:hover { … } }`):
 //     only the selectors of top-level rules and of rules under an at-rule are
 //     read (`readRuleSelectors`), so nothing is forced for the nested one
@@ -66,8 +65,8 @@
 // Exit 0: no difference (or the self-check passed). Exit 3: differences,
 // printed. Exit 1: the tool itself is broken — the self-check failed, or the
 // run crashed. Exit 2: bad arguments. The same split `scripts/audit-contrast.ts`
-// makes, so a log tells "the previews differ" from "the comparison no longer
-// works".
+// makes, so a log tells "the previews differ" from "the comparison itself is
+// broken".
 
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -220,9 +219,9 @@ const MOTION_PROPS = [
 
 // A pseudo-element has no box of its own to measure, so where it sits and how
 // large it is are read as properties, next to everything an element is read
-// for. One list rather than a shorter one of its own: the shorter one had left
-// out the corner radius, the clip and the offsets of the very thumbs and ticks
-// the previews draw with ::before.
+// for. One list rather than a shorter one of its own: the thumbs and ticks the
+// previews draw with ::before depend on the corner radius, the clip and the
+// offsets as much as on their size.
 const PSEUDO_PROPS = [
   "content",
   "width",
@@ -385,7 +384,7 @@ function readRuleSelectors(): Array<string> {
  * how many — the count goes into the pass label, so two sides that force a
  * different number of elements do not compare as the same pass.
  *
- * The marks of an earlier call come off first. A page is marked once per
+ * The marks of an earlier call come off first. A page is marked for each
  * theme, and an element only the other theme's selectors found
  * (`[data-theme="light"] .a:hover`) would otherwise stay marked and be forced
  * beyond the count the label gives.
@@ -586,8 +585,8 @@ async function capture(
  * state sits on an ancestor (`.card:hover .label`), and a `:focus-within` rule
  * (`.field:focus-within`). They are separate shapes because the tool reaches
  * each a different way — by a different element, or by a state that has to be
- * forced under its own name — and it was blind to one while it still saw the
- * others.
+ * forced under its own name — so it can go blind to one while it still sees
+ * the others.
  */
 interface SelfCheckColours {
   own: string

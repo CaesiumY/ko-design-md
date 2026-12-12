@@ -7,15 +7,16 @@
 //     report the author consumes as `prior_review_path` on retry.
 //
 //   pnpm validate:catalog   (= tsx scripts/validate-draft.ts --services)
-//     Bulk CI mode over every services/*.md. A strict superset of the
-//     citation-only `pnpm validate:sources` gate.
+//     Bulk CI mode over every services/*.md and the file names in
+//     public/logos. A strict superset of the citation-only
+//     `pnpm validate:sources` gate.
 //
 // Exits 1 when any blocking issue is found.
 
 import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { validateDraft } from "../src/lib/draft-validator"
+import { logoFolderIssues, validateDraft } from "../src/lib/draft-validator"
 import { taglineReport } from "../src/lib/tagline-lint"
 import type {
   DraftValidationOptions,
@@ -23,6 +24,7 @@ import type {
 } from "../src/lib/draft-validator"
 
 const SERVICES_DIR = fileURLToPath(new URL("../services", import.meta.url))
+const LOGOS_DIR = fileURLToPath(new URL("../public/logos", import.meta.url))
 
 interface CliArgs {
   file?: string
@@ -53,7 +55,7 @@ function parseArgs(argv: Array<string>): CliArgs {
     else if (a === "--slug") args.slug = getValue(a, ++i)
     else if (a === "--expected-logo") {
       // Every entry carries a logo (`missing-logo`), so there is no "none"
-      // to expect — a caller passing it is running the old optional path.
+      // to expect: a caller passing it expects the logo to be optional.
       const logo = getValue(a, ++i)
       if (logo.trim() === "" || logo === "none") {
         console.error(
@@ -172,6 +174,13 @@ function runBulk(): void {
     warnCount += warns
     if (blocks) printIssues(result.issues.filter((i) => i.severity === "block"))
   }
+
+  // The logo files the entries point at are part of the catalog too.
+  const logoIssues = logoFolderIssues(readdirSync(LOGOS_DIR).sort())
+  const logoCounts = statusLine("public/logos", logoIssues)
+  blockCount += logoCounts.blocks
+  warnCount += logoCounts.warns
+  printIssues(logoIssues)
 
   console.log(
     `\n${files.length} files — ${blockCount} blocking, ${warnCount} warning issue(s).`

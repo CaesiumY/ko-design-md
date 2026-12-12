@@ -14,9 +14,7 @@ import { applyDarkVariants } from "./preview-halves"
 // compares. `audit:oklch` matches nothing on bezier (its preview is hex, not
 // oklch — see `oklch-drift-corpus.test.ts`), `role-reference-rows.test.ts`
 // compares the md table against frontmatter only, and the sidecar carries
-// neither the table cell nor the preview. The dark pair sat apart for months
-// (#662): a hover of #6f64f0 that came from nowhere, on a base of blue-400
-// where upstream's dark `fill-accent-blue-heavier` is blue-300.
+// neither the table cell nor the preview, so a drift here would go unnoticed.
 //
 // The expected values are upstream's, copied by hand from
 // `@channel.io/bezier-tokens@0.6.0` `dist/beta/css/styles.css`:
@@ -188,8 +186,8 @@ function primaryButtons(document: Document): Array<Element> {
 }
 
 /**
- * The background the primary buttons get in `theme` and `state`, unresolved
- * (#666 review). The whole preview is opened as `theme` (`themeDocument`), its
+ * The background the primary buttons get in `theme` and `state`, unresolved.
+ * The whole preview is opened as `theme` (`themeDocument`), its
  * `.btn.pri` elements are collected, and every rule in every `<style>`, in
  * document order, that declares a `background*` property is matched against
  * them with `Element.matches` — after taking off the user-action
@@ -207,8 +205,8 @@ function primaryButtons(document: Document): Array<Element> {
  * redefines (ADR 0015) — a `[data-theme="dark"]` rule on the button is
  * refused like any other extra painter, whether it restates the light rule
  * or changes it. Anything else is refused rather than ordered: which rule
- * wins is the cascade's call, and re-implementing it is how this reader
- * missed `.btn.l` and a dark rule in the first sheet before.
+ * wins is the cascade's call, and a reader that re-implements it can miss rules
+ * such as `.btn.l` or a dark rule in the first sheet.
  */
 function paintingValue(html: string, theme: Theme, state: State): string {
   const document = themeDocument(html, theme)
@@ -341,7 +339,7 @@ function primaryColor(html: string, theme: Theme, state: State): string {
 
 // A preview carries both themes in one file: the first `<style>` is light and
 // the last is `[data-theme="dark"]`-scoped, and in dark the browser applies
-// BOTH. Rules from either sheet compete for the dark buttons (#666 review).
+// BOTH. Rules from either sheet compete for the dark buttons.
 // The dark sheet here is the walked shape: tokens only.
 describe("both sheets compete for the primary buttons of each theme", () => {
   const LIGHT =

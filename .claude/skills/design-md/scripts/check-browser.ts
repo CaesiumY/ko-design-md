@@ -1,4 +1,4 @@
-// Board prep (#790): is a browser installed? The onboarding skill runs this
+// Board prep: is a browser installed? The onboarding skill runs this
 // once before it starts the docs-site crawl and the screen collection, so a
 // machine without Chromium starts neither. The crawler would otherwise
 // install one by itself (~150MB) in the middle of a long run.

@@ -15,22 +15,16 @@ export function ServiceMeta({ frontmatter, tagline }: Props) {
     >
       <ServiceMetaBar frontmatter={frontmatter} />
 
-      {/* Logo + massive title — flex-wrap keeps a narrow viewport safe by
-          letting the H1 drop to its own line under the 80px mark instead of
-          overflowing. The mark uses the shared ServiceLogo, which already
-          handles onError → initial badge fallback (HMR-safe: a new logo
-          address clears the failed state during render). */}
+      {/* flex-wrap lets the H1 drop to its own line under the 80px mark on a
+          narrow viewport instead of overflowing. */}
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
         <ServiceLogo
           name={frontmatter.name}
           logo={frontmatter.logo}
           size={80}
-          // ServiceLogo의 FallbackBadge가 text-[11px]을 baseline으로
-          // 가지는데, 80px 박스에선 너무 작아 폴백 발생 시 이니셜이
-          // 박스 안에서 떠 보인다. cn() (tailwind-merge)이 충돌하는
-          // font-size를 자동 머지해주므로 text-3xl(30px ≈ 박스의 37%)
-          // 로 끌어올려 카드 그리드의 비율감(11px/24 ≈ 45%)에 근접시킨다.
-          // img 분기에는 의미 없지만 부작용도 없다.
+          eager
+          // 폴백 배지의 text-[11px] 은 80px 박스에서 너무 작다. tailwind-merge 가
+          // font-size 를 덮으므로 text-3xl 로 목록의 비율(11px/24)에 가깝게 맞춘다.
           className="text-3xl"
         />
         <h1

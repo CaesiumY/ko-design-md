@@ -3,7 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { auditOklch } from "./oklch-audit"
 import { readDefinitions, readReferenceRows } from "./oklch-drift"
-import { findFontDisplaySrc } from "./preview-validator"
+import { findFontSrcs } from "./preview-validator"
 
 // Coverage ratchets for the token gates.
 //
@@ -74,8 +74,11 @@ interface Coverage {
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
    *  the drift gate's role-chain check (#660). Absent means 0. */
   references?: number
-  /** The entry records a webfont address under a `font-*-src` key. */
-  webfont?: true
+  /** How many webfont addresses the entry records under `font-*-src` keys, as
+   *  the preview validator reads them. Absent means 0. A count rather than a
+   *  flag, so a reader that saw the first address and dropped the second shows
+   *  here. */
+  webfonts?: number
 }
 
 // One row per entry. Update only the row for the entry your change touches;
@@ -97,56 +100,92 @@ interface Coverage {
 // point at (#659); its 2 bundle-only blues stay unannotated, so drift 54 =
 // annotated 52 + 2. `drift: 0` is a different claim and is refused below.
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
-  "11st": { annotated: 31, judged: 31, drift: 33, webfont: true },
+  "11st": { annotated: 31, judged: 31, drift: 33, webfonts: 1 },
   baemin: { annotated: 172, judged: 172, drift: 199, references: 70 },
-  banksalad: { annotated: 187, judged: 187, drift: 187, references: 203 },
+  banksalad: {
+    annotated: 187,
+    judged: 187,
+    drift: 187,
+    references: 203,
+    webfonts: 2,
+  },
   bezier: {
     annotated: 439,
     judged: 439,
     drift: 482,
     references: 1004,
-    webfont: true,
+    webfonts: 1,
   },
-  chzzk: { annotated: 50, judged: 50, drift: 50 },
+  chzzk: { annotated: 50, judged: 50, drift: 50, webfonts: 1 },
   class101: { annotated: 98, judged: 98, drift: 98 },
   codeit: {
     annotated: 180,
     judged: 173,
     drift: 180,
     references: 16,
-    webfont: true,
+    webfonts: 1,
   },
   gmarket: { annotated: 75, judged: 75, drift: 75, references: 17 },
-  greeting: { annotated: 112, judged: 112, drift: 130, references: 51 },
+  greeting: {
+    annotated: 112,
+    judged: 112,
+    drift: 130,
+    references: 51,
+    webfonts: 1,
+  },
   "gs-retail": { annotated: 23, judged: 23, drift: 23 },
-  "gs-shop": { annotated: 52, judged: 52, drift: 52, references: 1 },
+  "gs-shop": {
+    annotated: 52,
+    judged: 52,
+    drift: 52,
+    references: 1,
+    webfonts: 1,
+  },
   kbstar: { annotated: 61, judged: 61, drift: 61 },
-  krds: { annotated: 44, judged: 44, drift: 55, references: 1, webfont: true },
+  krds: { annotated: 44, judged: 44, drift: 55, references: 1, webfonts: 1 },
   kyobobook: {
     annotated: 26,
     judged: 26,
     drift: 56,
     references: 1,
-    webfont: true,
+    webfonts: 1,
   },
   laftel: { annotated: 32, judged: 32, drift: 32 },
-  "lg-electronics": { annotated: 67, judged: 67, drift: 67 },
-  likelion: { annotated: 39, judged: 39, drift: 39, references: 51 },
+  "lg-electronics": { annotated: 67, judged: 67, drift: 67, webfonts: 1 },
+  likelion: {
+    annotated: 39,
+    judged: 39,
+    drift: 39,
+    references: 51,
+    webfonts: 1,
+  },
   "line-design-system": {
     annotated: 24,
     judged: 24,
     drift: 24,
     references: 1,
-    webfont: true,
+    webfonts: 1,
   },
-  nol: { annotated: 37, judged: 37, drift: 39, references: 1 },
-  remember: { annotated: 76, judged: 76, drift: 76 },
-  ridi: { annotated: 141, judged: 141, drift: 142, references: 240 },
-  "samsung-one-ui": { annotated: 7, judged: 7, drift: 7, webfont: true },
-  "seed-design": { annotated: 229, judged: 229, drift: 241, references: 146 },
+  nol: { annotated: 37, judged: 37, drift: 39, references: 1, webfonts: 1 },
+  remember: { annotated: 76, judged: 76, drift: 76, webfonts: 1 },
+  ridi: {
+    annotated: 141,
+    judged: 141,
+    drift: 142,
+    references: 240,
+    webfonts: 2,
+  },
+  "samsung-one-ui": { annotated: 7, judged: 7, drift: 7, webfonts: 1 },
+  "seed-design": {
+    annotated: 229,
+    judged: 229,
+    drift: 241,
+    references: 146,
+    webfonts: 1,
+  },
   // 39 role literals became reference rows (no `oklch` of their own) and the
   // 20 palette steps they point at were added (#630): 56 − 39 + 20, 59 − 39 + 20.
-  socar: { annotated: 37, judged: 37, drift: 40, references: 41 },
+  socar: { annotated: 37, judged: 37, drift: 40, references: 41, webfonts: 1 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
   toss: { annotated: 30, judged: 30, drift: 52, references: 2 },
   "vapor-ui": {
@@ -154,17 +193,17 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     judged: 226,
     drift: 226,
     references: 153,
-    webfont: true,
+    webfonts: 2,
   },
   wanted: {
     annotated: 29,
     judged: 28,
     drift: 121,
     references: 1,
-    webfont: true,
+    webfonts: 1,
   },
-  yeogi: { annotated: 51, judged: 51, drift: 73, references: 1, webfont: true },
-  zigbang: { annotated: 37, judged: 37, drift: 43 },
+  yeogi: { annotated: 51, judged: 51, drift: 73, references: 1, webfonts: 1 },
+  zigbang: { annotated: 37, judged: 37, drift: 43, webfonts: 1 },
 }
 // Column sums when the table was written (2026-09-12): annotated 1136, judged
 // 1127, drift 1472. Deliberately not asserted — a total is the shared line
@@ -187,13 +226,14 @@ describe("token gate coverage", () => {
       }
       const references = readReferenceRows(raw).size
       if (references > 0) row.references = references
-      if (findFontDisplaySrc(raw) !== null) row.webfont = true
+      const webfonts = findFontSrcs(raw).length
+      if (webfonts > 0) row.webfonts = webfonts
       return [slug, row]
     })
   )
 
   function moved(
-    field: "annotated" | "judged" | "drift" | "references"
+    field: "annotated" | "judged" | "drift" | "references" | "webfonts"
   ): Array<string> {
     const out: Array<string> = []
     for (const [slug, m] of measured) {
@@ -223,7 +263,7 @@ describe("token gate coverage", () => {
     const rows = unrecorded
       .map(
         ([slug, m]) =>
-          `  "${slug}": { annotated: ${m.annotated}, judged: ${m.judged}, drift: ${m.drift}${m.references ? `, references: ${m.references}` : ""}${m.webfont ? ", webfont: true" : ""} },`
+          `  "${slug}": { annotated: ${m.annotated}, judged: ${m.judged}, drift: ${m.drift}${m.references ? `, references: ${m.references}` : ""}${m.webfonts ? `, webfonts: ${m.webfonts}` : ""} },`
       )
       .join("\n")
     expect(
@@ -286,10 +326,11 @@ describe("token gate coverage", () => {
   })
 
   it("keeps every webfont source reachable to the preview validator", () => {
-    // `findFontDisplaySrc` is how the validator learns which webfont address
-    // the preview `<head>` has to carry. When it stops matching, a preview that
-    // never loads the face falls back silently and nothing fails — the gap that
-    // shipped on `wanted`.
+    // `findFontSrcs` is how the validator learns which webfont addresses the
+    // preview has to load. When it stops matching a key, a preview that never
+    // loads the face falls back silently and nothing fails — the gap that
+    // shipped on `wanted`, and the one a reader of the first key alone left on
+    // every later key.
     //
     // This calls the real function rather than re-testing its regex against the
     // raw file. An earlier version of this assertion did the latter, and would
@@ -297,20 +338,13 @@ describe("token gate coverage", () => {
     // moving the webfont line into frontmatter makes the function return null
     // for every entry while a raw-text regex still finds the same matches.
     //
-    // Compared as a set derived from the table, not as a literal list. The
-    // list was the last line every webfont-bearing entry had to edit — the
-    // same shared line the totals were.
-    const recorded = Object.entries(TOKEN_COVERAGE)
-      .filter(([, c]) => c?.webfont === true)
-      .map(([slug]) => slug)
-      .sort()
-    const resolved = [...measured]
-      .filter(([, m]) => m.webfont === true)
-      .map(([slug]) => slug)
-      .sort()
+    // Compared through `moved`, not as a literal list. The list was the last
+    // line every webfont-bearing entry had to edit — the same shared line the
+    // totals were.
+    const diffs = moved("webfonts")
     expect(
-      resolved,
-      `entries whose font-*-src address the validator resolves differ from the rows marked \`webfont: true\` — if the function stopped matching, a preview that never loads the face falls back silently; if an entry gained a webfont address, mark its row.`
-    ).toEqual(recorded)
+      diffs,
+      `recorded → measured: ${diffs.join(", ")}. DOWN with no font-*-src key deleted means the validator stopped reading a key, and a preview that never loads that face falls back silently. UP is legitimate only if THIS change added the address to that entry: record the new count in its row.`
+    ).toEqual([])
   })
 })

@@ -70,10 +70,7 @@ describe("dedupeFindings", () => {
     expect(got).toHaveLength(2)
   })
 
-  it("separates a fluid heading that changed threshold band across widths", () => {
-    // clamp()/vw type crosses 18pt between widths, so the same element is held
-    // to 4.5:1 on a phone and 3:1 on a desktop. Folding those together would
-    // report one of the two thresholds for both.
+  it("separates a fluid heading whose clamp()/vw size crosses 18pt between widths", () => {
     const got = dedupeFindings([
       at(375, { ratio: 3.42, threshold: 4.5 }),
       at(1440, { ratio: 3.42, threshold: 3 }),
@@ -136,9 +133,7 @@ describe("totalsBySlug", () => {
     expect(dark).toMatchObject({ measured: 1, fail: 0, borderline: 1 })
   })
 
-  it("counts deduped rows, not one per width", () => {
-    // The totals table seeds the next session's ratchet. Counting per width
-    // would make the number depend on how many widths were swept.
+  it("counts deduped rows, so the totals do not depend on how many widths were swept", () => {
     const got = totalsBySlug(
       dedupeFindings([at(375), at(768), at(976), at(1440)])
     )
@@ -229,9 +224,8 @@ describe("renderFindingsTable", () => {
     const out = renderFindingsTable(
       dedupeFindings([at(375, { sample: "a | b" })])
     )
-    // Counted against the header rather than a literal, which is the claim
-    // being made — the row has the columns the table declares — and does not
-    // need rewriting every time the table gains one.
+    // Counted against the header rather than a literal: the claim is that the row
+    // has the columns the table declares, and a new column needs no rewrite here.
     const lines = out.split("\n")
     const row = lines.find((l) => l.includes("a "))
     expect(row?.split("|")).toHaveLength(lines[0].split("|").length)
@@ -260,9 +254,7 @@ describe("blockerTally", () => {
     ])
   })
 
-  it("ignores blockers on rows that still got a verdict", () => {
-    // `root-transparent` alone holds a reading, so a judged row carrying a
-    // blocker would mean the two disagree. Counting it would inflate the tally.
+  it("ignores blockers on rows that still got a verdict, so the tally is not inflated", () => {
     expect(
       blockerTally(dedupeFindings([at(375, { verdict: "fail" })]))
     ).toEqual([])
@@ -311,9 +303,7 @@ describe("the hold-reason table", () => {
     })
   })
 
-  it("refuses a block without the held-row line", () => {
-    // The line is what the corpus test compares; a table pasted without it
-    // would otherwise read as zero held rows.
+  it("refuses a block without the held-row line rather than read zero held rows", () => {
     expect(() =>
       parseHeldReasons(block.split("\n").slice(0, -2).join("\n"))
     ).toThrow(/보류 행 수/)
@@ -331,9 +321,7 @@ describe("the hold-reason table", () => {
     ).toThrow(/gradient/)
   })
 
-  it("refuses a reason the measurer never gives", () => {
-    // Shaped like one, so only a check against the real reasons catches a
-    // typo such as `gradiant`, which would otherwise be read as a reason.
+  it("refuses a reason-shaped typo the measurer never gives", () => {
     expect(() =>
       parseHeldReasons(block.replace("| gradient | 2 |", "| gradiant | 2 |"))
     ).toThrow(/gradiant.*not a hold reason/)
@@ -356,10 +344,6 @@ describe("the hold-reason table", () => {
 
 describe("totalsBySlug — text and non-text are counted apart", () => {
   it("gives a slug one row per kind", () => {
-    // The two kinds answer different success criteria (1.4.3 and 1.4.11) and a
-    // non-text reading needs a human to say whether the surface is a component
-    // at all. A ratchet that added them together could not be moved for one
-    // without moving it for the other.
     const got = totalsBySlug(
       dedupeFindings([
         at(375),
@@ -404,10 +388,8 @@ describe("totalsBySlug — text and non-text are counted apart", () => {
 
 describe("dedupeFindings — a verdict is not folded into another verdict", () => {
   it("keeps a held width apart from a judged one at the same ratio", () => {
-    // A responsive width that introduces a gradient behind the same element
-    // without moving the sampled ratio. Folding the two together reports the
-    // judged one for both, so the totals say that width was measured when it
-    // could not be judged.
+    // A width that puts a gradient behind the same element without moving the
+    // sampled ratio.
     const got = dedupeFindings([
       at(375),
       at(1440, {
@@ -447,18 +429,12 @@ describe("dedupeFindings — a verdict is not folded into another verdict", () =
 
 describe("dedupeFindings — how many elements a row stands for", () => {
   it("counts repeated elements that fold into one row", () => {
-    // A showcase grid repeats one component with one CSS rule behind it, so
-    // every copy reads the same and folds together. The row is the right unit
-    // for a ratchet — adding a fifth copy of a card does not make the preview
-    // worse — but the count of copies is what says how much of the screen the
-    // finding covers, and a row alone hides it.
     const got = dedupeFindings([at(375), at(375), at(375)])
     expect(got).toHaveLength(1)
     expect(got[0].occurrences).toBe(3)
   })
 
   it("counts per width, not across them", () => {
-    // The same three elements seen at four widths is still three elements.
     const widths = [375, 768, 976, 1440]
     const got = dedupeFindings(widths.flatMap((w) => [at(w), at(w), at(w)]))
     expect(got).toHaveLength(1)
@@ -556,10 +532,7 @@ describe("parseTotalsTable", () => {
 })
 
 describe("the reported colour pair", () => {
-  it("does not split a row when only the pair differs", () => {
-    // The pair is displayed but deliberately out of the dedupe key: the ratio
-    // already stands in for it. Splitting here would move the counts the
-    // recorded baseline pins, for a reason that is not about contrast.
+  it("does not split a row when only the pair differs, since the ratio stands in for it", () => {
     const got = dedupeFindings([
       at(375, { fg: "#7a7a7a", bg: "#ffffff" }),
       at(1440, { fg: "#7b7b7b", bg: "#fefefe" }),
@@ -584,12 +557,7 @@ describe("the reported colour pair", () => {
 })
 
 describe("totalsBySlug, told what the sweep covered", () => {
-  // `totalsBySlug` builds a row when it meets a finding, so a preview with no
-  // measurable non-text surface — every painted thing owning its own label —
-  // produces text rows and nothing else. That shape has no way into the
-  // recorded baseline: leaving the row out fails the four-rows-per-slug
-  // invariant, and writing a zero row in by hand makes the comparison call it
-  // a recorded row the sweep produced nothing for, forever.
+  // Why the zero rows matter: the comment on the seeding in `totalsBySlug`.
   const swept = { slugs: ["toss"], themes: ["light", "dark"] as const }
 
   it("emits a zero row for a kind that measured nothing", () => {

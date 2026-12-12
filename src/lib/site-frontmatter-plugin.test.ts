@@ -46,7 +46,7 @@ interface Loaded {
   warnings: Array<string>
 }
 
-// eslint-disable-next-line no-restricted-syntax -- Vite hooks are typed as unions of function/object forms; the test calls the function form.
+// eslint-disable-next-line no-restricted-syntax -- Vite types hooks as function-or-object unions
 type AnyHook = (this: unknown, ...args: Array<any>) => unknown
 
 function load(): Loaded {
@@ -126,8 +126,8 @@ describe("site frontmatter plugin", () => {
     expect(() => load()).toThrow(/services\/toss\.md.*`category`/)
   })
 
-  // The hand parser could only ever hand the site text; YAML can hand it a
-  // list or a number, which the site would render or sort as something else.
+  // YAML can hand the site a list or a number, which it would render or sort
+  // as something else.
   it("fails the build when a text key reads as something other than text", () => {
     entry(
       "toss.md",
@@ -137,10 +137,10 @@ describe("site frontmatter plugin", () => {
     expect(() => load()).toThrow(/services\/toss\.md.*`lang`/)
   })
 
-  // `slug` and `estimated_tokens` already fall back to another source when
-  // absent (the file name, the estimate). Written empty, they fall back the
-  // same way — the draft validator accepts both (#488), so failing the build
-  // would let a file pass the gate and then break the site.
+  // `slug` and `estimated_tokens` fall back to another source when absent (the
+  // file name, the estimate). Written empty, they fall back the same way — the
+  // draft validator accepts both, so failing the build would let a file pass
+  // the gate and then break the site.
   it.each(["slug:", "slug: ~", "estimated_tokens:", "estimated_tokens: null"])(
     "leaves `%s` out so the site derives it, as when the key is absent",
     async (line) => {
@@ -153,7 +153,6 @@ describe("site frontmatter plugin", () => {
     }
   )
 
-  // The date check used to run in the browser; it runs in the build now.
   it("fails the build on a date that is not a real calendar date", () => {
     entry(
       "toss.md",
@@ -166,8 +165,8 @@ describe("site frontmatter plugin", () => {
   })
 
   // In dev, an edited, added or removed entry must reach the next page load in
-  // every environment (server and browser). Measured on the dev server too:
-  // without this hook the browser kept the old module.
+  // every environment (server and browser); without this hook the browser keeps
+  // the old module.
   it("drops its module in dev when an entry file changes, and only then", () => {
     const plugin = siteFrontmatterPlugin()
     ;(plugin.configResolved as AnyHook).call({}, { root })

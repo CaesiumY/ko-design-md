@@ -1,18 +1,11 @@
 // `pnpm gates` — the checks CI's build job runs before `pnpm build`, as one
-// local command. CLI wrapper: scripts/gates.ts. The step list here is held to
-// .github/workflows/ci.yml by gates.test.ts, so the two cannot drift apart
-// quietly.
+// local command that names the step it stopped at. CLI wrapper: scripts/gates.ts.
+// gates.test.ts holds the step list here to .github/workflows/ci.yml.
 //
-// Why it exists: before a merge the pre-build checks were re-run on the merged
-// tree by hand-chaining them, and in #642 one such chain had a wrong log path,
-// ran nothing, and still ended on `exit=0`. A single command that names the
-// step it stopped at cannot fail that way.
-//
-// What the contract guards against is drift: an honest edit to the workflow
-// that `pnpm gates` does not follow. It is not a sandbox against someone who
-// can edit the workflow and wants a check to hide (a lifecycle script run by
-// `pnpm install`, a shell expansion inside an env value); that edit is
-// reviewed like any other, and no reader of YAML could stop it.
+// The contract guards against drift: an honest edit to the workflow that
+// `pnpm gates` does not follow. It is not a sandbox against someone who edits
+// the workflow to hide a check (a lifecycle script run by `pnpm install`, a
+// shell expansion inside an env value); that edit is reviewed like any other.
 
 import { parse } from "yaml"
 
@@ -57,11 +50,10 @@ export const GATE_STEPS: ReadonlyArray<GateStep> = [
     guards:
       "public/preview/*/ 전수의 구조(block), 반응형과 움직임 줄이기 휴리스틱(warn)",
   },
-  // CI passes the PR's merge base (or the commit a push replaced) through
-  // `$BASE_REF`. Locally `origin/main` is that base for a PR on main; a branch
-  // stacked on another passes that one with `pnpm gates --base <ref>`
-  // (`withBase`). When the ref is missing the script fails loudly and says to
-  // fetch it, so the gate cannot pass on zero files.
+  // CI passes the PR's merge base (or the commit a push replaced) as
+  // `$BASE_REF`. Locally that is `origin/main`; a stacked branch passes its
+  // base with `pnpm gates --base <ref>`. A missing ref fails loudly, so the
+  // gate cannot pass on zero files.
   {
     script: "check:last-updated",
     args: ["--base", "origin/main"],

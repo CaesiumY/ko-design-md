@@ -32,8 +32,7 @@ export interface CollectedText {
    * Not truncated here: the sweep decides from it whether the run is emoji
    * (and therefore not measurable through `color`) and truncates afterwards.
    * Judging a truncated sample would drop a run whose first 60 units happen to
-   * be emoji — the same shape of defect as counting digits as emoji, reporting
-   * a real failure as nothing at all.
+   * be emoji, reporting a real failure as nothing at all.
    */
   text: string
   fontSizePx: number
@@ -52,8 +51,7 @@ export interface CollectedText {
 
 /**
  * A surface, read raw: the judge's own input with a path. Extending it, not
- * restating it, keeps a field the judge reads — `ahead` (#692) — from being
- * dropped on its way there.
+ * restating it, keeps a field the judge reads from being dropped on its way.
  */
 export interface CollectedNonText extends RawNonTextSample {
   path: string
@@ -66,9 +64,8 @@ export interface Collected {
   text: Array<CollectedText>
   nonText: Array<CollectedNonText>
   /**
-   * Form controls, whose text the text pass does not measure (#400). Optional so a
-   * collection built without it — #412 asked that `Collected` be extended,
-   * never replaced — still reads as before.
+   * Form controls, whose text the text pass does not measure. Optional so a
+   * collection built without it still reads.
    */
   controls?: Array<CollectedControl>
   /** How many candidate overlays the page carries, for the run's own report. */
@@ -78,10 +75,8 @@ export interface Collected {
 /**
  * The selectors a `:hover` rule targets, with the `:hover` taken off.
  *
- * Hover is where one of the samsung defects lived — the accent button's hover
- * background sat at 3.60:1 in both themes — and a static render cannot see it.
- * The caller forces the state through CDP, which needs to be told WHICH
- * elements, so the sheets are read for the answer.
+ * A static render cannot see a hover state. The caller forces it through CDP,
+ * which needs to be told WHICH elements, so the sheets are read for the answer.
  *
  * Only a `:hover` that ends a compound is returned. `.card:hover .label` names
  * an element that is not the one hovered, and forcing the state on the wrong
@@ -93,11 +88,9 @@ export function collectHoverSelectors(): Array<string> {
   const walk = (rules: CSSRuleList): void => {
     for (const rule of rules) {
       // A rule is read for its own selector AND walked for nested rules, not
-      // one or the other. Since CSS Nesting shipped, an ordinary
-      // `CSSStyleRule` also exposes `cssRules` — an empty list — so treating
-      // "has cssRules" as "is a group rule" sorted EVERY rule into the group
-      // branch and never looked at a selector. Measured: zero hover selectors
-      // found on a file with eight of them.
+      // one or the other: with CSS Nesting an ordinary `CSSStyleRule` also
+      // exposes `cssRules` (an empty list), so "has cssRules" does not mean
+      // "is a group rule".
       const selector = (rule as CSSStyleRule).selectorText
       if (typeof selector === "string" && selector.includes(":hover")) {
         for (const part of selector.split(",")) {
@@ -205,7 +198,7 @@ export function collectContrast(): Collected {
   // paints, handed across as computed style writes them. Nothing is decided
   // about them here — whether it is a gradient that can be enumerated or an
   // image that cannot is `contrast-gradient.ts`'s to say, where that answer
-  // can be tested (#402).
+  // can be tested.
   const imageOf = (cs: CSSStyleDeclaration): Pick<RawLayer, "image"> =>
     cs.backgroundImage === "none"
       ? {}
@@ -248,13 +241,8 @@ export function collectContrast(): Collected {
     return Number.isFinite(raw) ? raw : 1
   }
 
-  // The four sides of a border, top first and clockwise, as computed style
-  // names them.
   const BORDER_SIDES = ["top", "right", "bottom", "left"] as const
 
-  // Whether a box paints a side of its border on screen: wider than 0, a
-  // style other than `none` or `hidden`, a colour that is not transparent,
-  // and it is visible.
   const paintsBorder = (cs: CSSStyleDeclaration): boolean =>
     cs.visibility === "visible" &&
     cs.display !== "none" &&
@@ -267,15 +255,13 @@ export function collectContrast(): Collected {
         !isTransparent(cs.getPropertyValue(`border-${at}-color`))
     )
 
-  // Whether a box has a `box-shadow` and is visible. Whether a layer's
-  // colour is transparent is `reach`'s to read from the value as written.
+  // The shadow's colour is not tested here: whether a layer of it is
+  // transparent is `reach`'s to read from the value as written.
   const paintsShadow = (cs: CSSStyleDeclaration): boolean =>
     cs.visibility === "visible" &&
     cs.display !== "none" &&
     cs.boxShadow !== "none"
 
-  // Whether a box paints its outline on screen: a style other than `none`,
-  // wider than 0, a colour that is not transparent, and it is visible.
   const paintsOutline = (cs: CSSStyleDeclaration): boolean =>
     cs.visibility === "visible" &&
     cs.display !== "none" &&
@@ -286,12 +272,12 @@ export function collectContrast(): Collected {
   // Whether a `::before` or `::after`, by its computed style, paints a
   // background, or — with nothing in its `content` — a side of its border,
   // a shadow or an outline: a box `reach` (src/lib/contrast-pseudo.ts) can
-  // place, the border by its bands (#699), a shadow or an outline by where
-  // it paints (#702). One that draws with glyphs or an image as well stays
-  // unread: the glyphs can spill past a small box onto the line while the
-  // box misses it. `none` is what an undeclared pseudo-element reports for
-  // `content` too, so that one test covers both; see `paintedPseudos` for why
-  // each of the others is there.
+  // place, the border by its bands, a shadow or an outline by where it
+  // paints. One that draws with glyphs or an image as well stays unread: the
+  // glyphs can spill past a small box onto the line while the box misses it.
+  // `none` is what an undeclared pseudo-element reports for `content` too, so
+  // that one test covers both; see `paintedPseudos` for why each of the others
+  // is there.
   const pseudoPaints = (cs: CSSStyleDeclaration): boolean => {
     if (cs.content === "none") return false
     if (ownOpacity(cs) === 0) return false
@@ -397,8 +383,6 @@ export function collectContrast(): Collected {
     )
   }
 
-  // Whether a box draws anything besides its background: a border, a
-  // shadow, an outline, or a backdrop filter over what is behind it.
   const drawsEdgeOrFilter = (cs: CSSStyleDeclaration): boolean => {
     const edged = BORDER_SIDES.some(
       (at) =>
@@ -421,8 +405,6 @@ export function collectContrast(): Collected {
   const elementShown = (cs: CSSStyleDeclaration): boolean =>
     cs.visibility === "visible" && cs.display !== "none" && ownOpacity(cs) !== 0
 
-  // Whether an element draws anything on screen: a background, or a border,
-  // shadow, outline or backdrop filter, and it is not hidden or faded out.
   const elementDraws = (cs: CSSStyleDeclaration): boolean =>
     paintsBackground(cs) ||
     (cs.visibility === "visible" &&
@@ -443,7 +425,7 @@ export function collectContrast(): Collected {
 
   // Whether anything inside `owner` that is not `from` or one of its
   // ancestors is shown with `pointer-events: none`, or has a pseudo-element
-  // that draws with it: no hit list shows it (#692). Each owner's painters are
+  // that draws with it: no hit list shows it. Each owner's painters are
   // listed once per page.
   const unhitPainters = new Map<Element, Array<Element>>()
   const unhitPaintIn = (owner: Element, from: Element): boolean => {
@@ -469,7 +451,7 @@ export function collectContrast(): Collected {
   // with `pointer-events: none` themselves (`own`), or with a pseudo-element
   // that draws with it, in flow (`inflow`, inside the element's box) or
   // placed (`placed`, anywhere its own geometry puts it). Listed once per
-  // page; boxes are read at sample time (#692).
+  // page; boxes are read at sample time.
   interface Painter {
     el: Element
     own: boolean
@@ -498,7 +480,7 @@ export function collectContrast(): Collected {
   // included: what is read and the layers it is read through, which the hit
   // test sees or `chain` reads. Every other element is off it — the owner's
   // ancestors too, whose placed pseudo-elements can paint between the
-  // owner's and the text in the context around the owner (#692).
+  // owner's and the text in the context around the owner.
   const onChain = (d: Element, owner: Element, from: Element): boolean =>
     d.contains(from) && owner.contains(d)
 
@@ -597,8 +579,8 @@ export function collectContrast(): Collected {
   // computed geometry and its containing block's box, its paint, and the
   // values that place it in the paint order against `from`, the element
   // read. `reach` and `paintOrder` (src/lib/contrast-pseudo.ts) decide
-  // whether it reaches `area`, the box of what is read (#691), and on which
-  // side of it it paints (#692).
+  // whether it reaches `area`, the box of what is read, and on which side of
+  // it it paints.
   function paintedPseudos(
     el: Element,
     area: DOMRect,
@@ -616,15 +598,9 @@ export function collectContrast(): Collected {
       const cs = getComputedStyle(el, pseudo)
       // `pseudoPaints` tests `content` against `none`, never against an EMPTY
       // value: Chromium serialises `content: ""` as the two characters `""`,
-      // quotes included — measured — so comparing against the empty string is
-      // a test that can never pass. It would also be the wrong test if it did:
-      // vapor-ui's `.vp-btn::before` is `content: ""` WITH a background, and
-      // skipping on empty content would step over a layer that really paints.
-      // What makes that one harmless is the opacity test: a declared
-      // pseudo-element that paints nothing is not in the way. vapor-ui's
-      // buttons carry `::before { background: …; opacity: 0 }` for a hover
-      // wash, so without the hidden, opacity and background tests every
-      // vapor-ui button reading was held for a layer that is not on screen.
+      // quotes included, and a `content: ""` box WITH a background really
+      // paints. A declared one that paints nothing — a hover wash at
+      // `opacity: 0` — is left out by the hidden, opacity and background tests.
       if (!(opts.accept ?? pseudoPaints)(cs)) continue
       out.push({
         position: cs.position,
@@ -700,8 +676,8 @@ export function collectContrast(): Collected {
   // Whether a `::before` or `::after` that `pseudoPaints` does not read still
   // draws: glyphs or an image by its `content` (with a border, a shadow or
   // an outline, or without), a backdrop filter over what is behind it, or a
-  // border or an outline nothing of which shows.
-  // Such a one is not read, but the hit test can meet it (#692).
+  // border or an outline nothing of which shows. Such a one is not read, but
+  // the hit test can meet it.
   const pseudoDrawsUnread = (cs: CSSStyleDeclaration): boolean =>
     pseudoDraws(cs) && !pseudoPaints(cs)
 
@@ -735,10 +711,10 @@ export function collectContrast(): Collected {
   // elements a stack was read from — nor in front of `from` in `hit`, which
   // `aheadOf` hands over. One past the opaque layer a stack stopped at is
   // never read, and one that takes no pointer events is in no hit list at
-  // all, yet either can paint or draw over the line. Whether it reaches the line, or paints under
-  // `stopped` — the opaque layer the stack stopped at, if it did — is
-  // `pseudoEffect`'s to say, so each one's chain runs from `stopped`, and
-  // that layer's box goes with them.
+  // all, yet either can paint or draw over the line. Whether it reaches the
+  // line, or paints under `stopped` — the opaque layer the stack stopped at,
+  // if it did — is `pseudoEffect`'s to say, so each one's chain runs from
+  // `stopped`, and that layer's box goes with them.
   function pastOf(
     from: Element,
     start: Element | null,
@@ -985,7 +961,7 @@ export function collectContrast(): Collected {
   // background over a descendant with a negative `z-index`. These are not
   // called an `overlay` here: `pseudoEffect` lets the first through when that
   // pseudo-element is judged to paint over the area whole, whether it is then
-  // composed or held, and calls anything else an `overlay` (#692).
+  // composed or held, and calls anything else an `overlay`.
   const aheadOf = (
     hit: Array<Element>,
     end: number,
@@ -1009,8 +985,7 @@ export function collectContrast(): Collected {
   // Whether an element is the containing block of a FIXED descendant, by the
   // rules this walk models: a transform of any kind or a filter. An ABSOLUTE
   // descendant is captured by those and by any `position` but `static`. With
-  // none of them above it, a fixed box belongs to the viewport. These are the
-  // rules the #402 survey released 103 rows with and got none wrong.
+  // none of them above it, a fixed box belongs to the viewport.
   //
   // A containing block found one ancestor too near is as wrong as one too far
   // — either moves the origin, and a box that covers the line read can come
@@ -1056,9 +1031,9 @@ export function collectContrast(): Collected {
   // pseudo-element's own count too — a motion path moves it while its
   // `transform` still reads `none` — and so do any paint of its own that
   // reaches past its box, a legacy `clip` that paints only part of it, a grid
-  // placement, which makes a grid area its
-  // containing block, and self-alignment or anchor positioning, which move it
-  // past what `left` and `top` say.
+  // placement, which makes a grid area its containing block, and
+  // self-alignment or anchor positioning, which move it past what `left` and
+  // `top` say.
   //
   // `placeOnly` asks only where the box lies, not what it paints there (the
   // placed pseudo-elements of `nearPseudosOf`): its own `backdrop-filter`
@@ -1067,7 +1042,7 @@ export function collectContrast(): Collected {
   // of. An ancestor's still does.
   //
   // Its own shadows and outline are not here at all: `reach` works out where
-  // they paint from the record (#702).
+  // they paint from the record.
   function unsureFor(
     el: Element,
     pseudo: CSSStyleDeclaration,
@@ -1212,10 +1187,9 @@ export function collectContrast(): Collected {
    * `inset 0 0 0 999px <overlay>` fills the whole box, which is how toss
    * paints a pressed button — `background-color` then describes a surface
    * nobody sees. But `inset 0 0 0 1px` is the ordinary way to draw a hairline
-   * border and covers nothing, and treating the two alike held 352 readings
-   * on the catalogue. So the spread is read and compared against the box: a
-   * shadow reaching half the shorter side has covered the sample point at the
-   * centre.
+   * border and covers nothing. So the spread is read and compared against the
+   * box: a shadow reaching half the shorter side has covered the sample point
+   * at the centre.
    */
   function insetShadowCoversBox(
     cs: CSSStyleDeclaration,
@@ -1244,12 +1218,10 @@ export function collectContrast(): Collected {
    *
    * `from` is the element the colour belongs to, and the walk starts there
    * rather than at the top of the hit list. Anything in front of it is covering
-   * it, not backing it: socar's demo snackbar sits over a price label, and
-   * taking the hit list from the top made the snackbar's fill — the same dark
-   * navy as the label's text — its background, reporting 1.00:1 for a label
-   * that is simply hidden. A covered reading is held, not scored, because the
-   * text is not on screen to be read at all. An ancestor in front is the one
-   * exception, handed over as `ahead` instead: see `aheadOf`.
+   * it, not backing it: a snackbar over a label is not the label's background.
+   * A covered reading is held, not scored, because the text is not on screen
+   * to be read at all. An ancestor in front is the one exception, handed over
+   * as `ahead` instead: see `aheadOf`.
    */
   function backdropAt(
     x: number,
@@ -1326,7 +1298,7 @@ export function collectContrast(): Collected {
   }
 
   // One read point as a line for the judge. `ahead` is absent, not empty,
-  // when nothing is ahead: the shape a line had before #692.
+  // when nothing is ahead.
   const lineOf = (read: ReturnType<typeof backdropAt>): RawTextLine => ({
     stack: read.stack,
     blockers: [...read.blockers],
@@ -1345,7 +1317,6 @@ export function collectContrast(): Collected {
     // the bottom edge passes the looser test, and then its centre — the point
     // every sample is taken at — is off-screen, `elementsFromPoint` returns an
     // empty list and the reading comes back as a `root-transparent` hold.
-    // Measured: two of samsung's list rows held for exactly that reason.
     if (r.top < 0 || r.bottom > window.innerHeight) {
       // `instant`, never the default `auto`. `auto` follows the document's
       // `scroll-behavior`, and under `smooth` the scroll becomes an animation
@@ -1355,7 +1326,7 @@ export function collectContrast(): Collected {
       // sweep's `NO_TRANSITION` reaches this path — both only touch
       // `animation` and `transition`. It is an option here and not an injected
       // `scroll-behavior: auto !important`, which a preview's own `!important`
-      // could outrank. The self-check's smooth-scroll pass holds this (#490).
+      // could outrank. The self-check's smooth-scroll pass holds this.
       el.scrollIntoView({ block: "center", behavior: "instant" })
     }
   }
@@ -1378,8 +1349,7 @@ export function collectContrast(): Collected {
     if (opacityOf(parent) === 0) continue
     // WCAG 2.x SC 1.4.3 exempts text that is part of an inactive user
     // interface component, and a preview demonstrates disabled states on
-    // purpose. Without this, samsung's faded `disabled` button reports 1.26:1
-    // and reads as the worst defect in the catalogue.
+    // purpose.
     if (parent.closest(":disabled, [aria-disabled='true']") !== null) continue
 
     const range = document.createRange()
@@ -1419,10 +1389,8 @@ export function collectContrast(): Collected {
     // discarded whenever the passing one came first.
     //
     // Each line keeps its OWN blockers rather than adding them to the node's
-    // set. Merging them was the defect: an overlay over a line the verdict
-    // cannot rest on would hold a verdict the other lines support, which hides
-    // a failure instead of reporting it — the exact outcome `evaluateText`'s
-    // comment says it avoids.
+    // set: merged, an overlay over a line the verdict cannot rest on would
+    // hold a verdict the other lines support, hiding a failure.
     const lines: Array<RawTextLine> = []
     for (const r of rects) {
       const px = r.left + r.width / 2
@@ -1445,7 +1413,7 @@ export function collectContrast(): Collected {
     })
   }
 
-  // ---- Form-control text (#400) ----------------------------------------------
+  // ---- Form-control text ----------------------------------------------------
   //
   // A placeholder, a typed value and a closed select's option are on screen as
   // text the walker above does not measure — the first two are not text nodes,
@@ -1521,24 +1489,20 @@ export function collectContrast(): Collected {
   //
   // The obvious selector — interactive elements and their descendants — is the
   // wrong one HERE. This catalogue's previews are deliberately non-semantic
-  // mockups: samsung's toggle is `<span class="switch" aria-hidden="true">`
-  // with no role at all (the `role="switch"` it used to carry was removed so a
-  // `role="img"` mockup would not hold phantom focus targets), and #370 turned
-  // yeogi's map buttons into spans for the same reason. An interactive selector
-  // would find the toggle in the pre-fix oracle and nothing in the shipped
-  // catalogue — passing its own test while measuring none of the real files.
+  // mockups: a toggle can be `<span class="switch" aria-hidden="true">` with no
+  // role at all, so that a `role="img"` mockup holds no phantom focus targets.
+  // An interactive selector would measure none of the real files.
   //
   // So every painted surface is measured and the noise is absorbed by the
   // three-value verdict: a false positive costs a reader one line, a false
   // negative costs the survey its point.
   //
-  // That trade survives the gate `--check-baseline` added. The shape heuristic
-  // still picks up decoration alongside the real components, and none of it is
-  // filtered out — those readings are counted into the recorded baseline as
-  // they stand, and what blocks is whether the COUNT moved, never a reading's
-  // own verdict. Which is why no exclusion rule was written for them: a filter
-  // here would have to decide what is a component, and deciding it wrongly
-  // removes a real failure from a gate rather than a line from a report.
+  // The `--check-baseline` gate keeps that trade. The shape heuristic picks up
+  // decoration alongside the real components, and none of it is filtered out —
+  // those readings are counted into the recorded baseline as they stand, and
+  // what blocks is whether the COUNT moved, never a reading's own verdict. A
+  // filter here would have to decide what is a component, and deciding it
+  // wrongly removes a real failure from a gate rather than a line from a report.
   const nonText: Array<CollectedNonText> = []
   const viewportArea = window.innerWidth * window.innerHeight
   const SIDES = ["Top", "Right", "Bottom", "Left"] as const
@@ -1562,10 +1526,9 @@ export function collectContrast(): Collected {
     if (el.closest(":disabled, [aria-disabled='true']") !== null) continue
     // A table's own boxes are a data structure, not components or graphics:
     // a cell's surface differing from the page is how a table is read, and
-    // empty cells slip past the "owns text" test above. Only those boxes are
-    // excluded — `closest("table")` also removed the real controls inside one,
-    // and class101's admin table holds four live checkbox inputs that have no
-    // text node for the text pass to reach them through.
+    // empty cells slip past the "owns text" test below. Only those boxes are
+    // excluded, not what is inside them: a table can hold live checkbox inputs
+    // that have no text node for the text pass to reach them through.
     if (TABLE_BOXES.includes(el.localName)) continue
     // Text inside it already answers for it under SC 1.4.3, and a control
     // identified by its own label needs no separate boundary.
@@ -1573,19 +1536,16 @@ export function collectContrast(): Collected {
     // `textContent`, not the direct child nodes: a label is usually wrapped.
     // `<button class="chip"><span class="chip-label">전체</span></button>` is
     // the ordinary shape in this catalogue and its direct children are one
-    // element and no text, so a direct-child test let every such button
-    // through as a non-text surface — measured, 128 of 446 collected surfaces
-    // across eight slugs carried a label this way. The child-count cut above
-    // is what keeps this from swallowing whole cards.
+    // element and no text, so a direct-child test would let every such button
+    // through as a non-text surface. The child-count cut below is what keeps
+    // this from swallowing whole cards.
     if (el.textContent.trim() !== "") continue
 
     const rect = el.getBoundingClientRect()
     if (rect.width < 2 || rect.height < 2) continue
     // A card, a list row, a table cell and a bottom bar are layout, not
     // components or graphics, and their surfaces differ from what is behind
-    // them by design. Measured against the samsung fixture with only an area
-    // cut at 5%, they were most of what came back and every one of them was a
-    // false positive.
+    // them by design.
     //
     // Two conditions, because these previews give their surfaces no reliable
     // markup to ask instead: a control is SMALL and holds almost nothing. At 1%
@@ -1609,9 +1569,8 @@ export function collectContrast(): Collected {
         break
       }
     }
-    // Which elements are measured is decided by colour and border alone, as it
-    // was before images were read: an image-only surface with no border is
-    // still not one of them (a Known gap).
+    // Which elements are measured is decided by colour and border alone: an
+    // image-only surface with no border is not one of them (a Known gap).
     if (!paintsColour && border === null) continue
     // A surface's own image is part of its fill — over a transparent colour,
     // it is the whole fill — and is enumerated with it, as behind text.
@@ -1637,8 +1596,8 @@ export function collectContrast(): Collected {
     // sibling is over it, so its own fill and the layers behind it are not the
     // pixels a viewer sees. Its OWN descendants do not count — a radio's inner
     // dot sits over its centre and is part of the control, not something
-    // covering it; counting those held 628 readings on the catalogue. Its
-    // ancestors are handed over as `ahead` instead: see `aheadOf`.
+    // covering it. Its ancestors are handed over as `ahead` instead: see
+    // `aheadOf`.
     const covered = hit
       .slice(0, index)
       .some((front) => !el.contains(front) && !front.contains(el))
@@ -1649,11 +1608,10 @@ export function collectContrast(): Collected {
     for (const [at, behind] of hit.entries()) {
       if (at <= index) continue
       const bcs = getComputedStyle(behind)
-      // The same four tests the text path's `backdropAt` runs on every layer.
-      // These two were missing here, so a surface sitting over a filtered or
-      // shadow-covered ancestor was judged on that ancestor's pre-filter
-      // `background-color` — a colour nobody sees, reported as a verdict. It
-      // is the defect this audit was built to find, in the audit.
+      // The same tests the text path's `backdropAt` runs on every layer:
+      // without them a surface over a filtered or shadow-covered ancestor is
+      // judged on that ancestor's pre-filter `background-color`, a colour
+      // nobody sees.
       for (const b of paintBlockers(bcs, behind.getBoundingClientRect())) {
         blockers.add(b)
       }
