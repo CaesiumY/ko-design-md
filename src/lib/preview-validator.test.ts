@@ -941,15 +941,15 @@ describe("rights-reserved-claim", () => {
 // ── typography & theme warns ─────────────────────────────────────────────────
 
 describe("validatePreviewPair — typography and themes", () => {
-  it("warns when the design.md names a font-display-src that no <link> loads", () => {
+  it("blocks when the design.md names a font-display-src that no <link> loads", () => {
     const src = "https://cdn.example.com/wanted-sans.css"
     const input = makeInput({
       designMdRaw: makeDesignMd({ fontDisplaySrc: src }),
     })
-    expect(rulesOf(input, "warn")).toContain("font-display-link-missing")
+    expect(rulesOf(input, "block")).toContain("font-display-link-missing")
   })
 
-  it("does not warn when the font-display-src is loaded via <link>", () => {
+  it("does not block when the font-display-src is loaded via <link>", () => {
     const src = "https://cdn.example.com/wanted-sans.css"
     const link = `<link rel="stylesheet" href="${src}">`
     const input = makeInput({
@@ -957,14 +957,14 @@ describe("validatePreviewPair — typography and themes", () => {
       lightRaw: makeHtml({ extraHead: link }),
       darkRaw: makeHtml({ theme: "dark", extraHead: link }),
     })
-    expect(rulesOf(input, "warn")).not.toContain("font-display-link-missing")
+    expect(rulesOf(input, "block")).not.toContain("font-display-link-missing")
   })
 
   describe("every font address key's address, however the preview loads it", () => {
     const DISPLAY = "https://cdn.example.com/display.css"
     const BODY = "https://cdn.example.com/body.css"
     const link = (href: string) => `<link rel="stylesheet" href="${href}">`
-    const fontWarnings = (input: PreviewValidationInput) =>
+    const missingFontIssues = (input: PreviewValidationInput) =>
       validatePreviewPair(input).issues.filter(
         (i) => i.rule === "font-display-link-missing"
       )
@@ -973,21 +973,21 @@ describe("validatePreviewPair — typography and themes", () => {
       darkRaw: makeHtml({ theme: "dark", extraHead, style }),
     })
 
-    it("warns when the preview leaves out the second address, naming its key", () => {
+    it("blocks when the preview leaves out the second address, and passes once it loads", () => {
       const designMdRaw = makeDesignMd({
         fontDisplaySrc: DISPLAY,
         fontSrcs: { "font-sans-src": BODY },
       })
-      const missing = fontWarnings(
+      const missing = missingFontIssues(
         makeInput({ designMdRaw, ...both(link(DISPLAY)) })
       )
-      expect(missing).toHaveLength(2)
+      expect(missing.map((i) => i.severity)).toEqual(["block", "block"])
       for (const issue of missing) {
         expect(issue.fix).toContain("font-sans-src")
         expect(issue.fix).toContain(BODY)
       }
       expect(
-        fontWarnings(
+        missingFontIssues(
           makeInput({ designMdRaw, ...both(link(DISPLAY) + link(BODY)) })
         )
       ).toEqual([])
@@ -997,20 +997,20 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({
         fontSrcs: { "font-family-mono-src": BODY },
       })
-      const missing = fontWarnings(makeInput({ designMdRaw }))
+      const missing = missingFontIssues(makeInput({ designMdRaw }))
       expect(missing.map((i) => i.fix).join("\n")).toContain(
         "font-family-mono-src"
       )
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both(link(BODY)) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both(link(BODY)) }))
       ).toEqual([])
     })
 
     it("reads the address of a stack whose name does not start with font-", () => {
       const designMdRaw = makeDesignMd({ fontSrcs: { "kr-sans-src": BODY } })
-      expect(fontWarnings(makeInput({ designMdRaw }))).toHaveLength(2)
+      expect(missingFontIssues(makeInput({ designMdRaw }))).toHaveLength(2)
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both(link(BODY)) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both(link(BODY)) }))
       ).toEqual([])
     })
 
@@ -1018,7 +1018,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const style = `@import url("${DISPLAY}"); :root { --primary: oklch(0.62 0.18 250); }`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both("", style) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both("", style) }))
       ).toEqual([])
     })
 
@@ -1027,7 +1027,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: file })
       const style = `@font-face { font-family: "Face"; src: url("${file}") format("woff2"); } :root { --primary: oklch(0.62 0.18 250); }`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both("", style) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both("", style) }))
       ).toEqual([])
     })
 
@@ -1035,7 +1035,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const body = `<main class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1><a href="${DISPLAY}">글꼴</a></main>`
       expect(
-        fontWarnings(
+        missingFontIssues(
           makeInput({
             designMdRaw,
             lightRaw: makeHtml({ body }),
@@ -1054,7 +1054,9 @@ describe("validatePreviewPair — typography and themes", () => {
 
       it("counts the base sheet's address when the preview links the sheet", () => {
         const designMdRaw = makeDesignMd({ fontDisplaySrc: BASE })
-        expect(fontWarnings(makeInput({ designMdRaw, readSheet }))).toEqual([])
+        expect(
+          missingFontIssues(makeInput({ designMdRaw, readSheet }))
+        ).toEqual([])
       })
 
       it("does not count it when the preview does not link the sheet", () => {
@@ -1065,23 +1067,25 @@ describe("validatePreviewPair — typography and themes", () => {
           lightRaw: makeHtml({ tokensCss: false }),
           darkRaw: makeHtml({ theme: "dark", tokensCss: false }),
         })
-        expect(fontWarnings(input)).toHaveLength(2)
+        expect(missingFontIssues(input)).toHaveLength(2)
       })
 
       it("does not count it when the caller gives no way to read the sheet", () => {
         const designMdRaw = makeDesignMd({ fontDisplaySrc: BASE })
-        expect(fontWarnings(makeInput({ designMdRaw }))).toHaveLength(2)
+        expect(missingFontIssues(makeInput({ designMdRaw }))).toHaveLength(2)
       })
     })
 
-    it("warns, rather than throwing, on a preview whose loads it cannot read", () => {
+    it("only warns, under its own rule, on a preview whose loads it cannot read", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const extraHead = `${link(DISPLAY)}<base href="https://elsewhere.example/">`
-      const missing = fontWarnings(
-        makeInput({ designMdRaw, ...both(extraHead) })
+      const input = makeInput({ designMdRaw, ...both(extraHead) })
+      const unreadable = validatePreviewPair(input).issues.filter(
+        (i) => i.rule === "font-load-unreadable"
       )
-      expect(missing).toHaveLength(2)
-      expect(missing[0].fix).toContain("<base href>")
+      expect(unreadable.map((i) => i.severity)).toEqual(["warn", "warn"])
+      expect(unreadable[0].fix).toContain("<base href>")
+      expect(missingFontIssues(input)).toEqual([])
     })
 
     // `new URL` throws on such an address, and the browser loads nothing from it.
@@ -1092,8 +1096,8 @@ describe("validatePreviewPair — typography and themes", () => {
       })
       const extraHead = link(DISPLAY) + link("//[")
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both(extraHead) })).map((i) =>
-          i.fix.includes(BODY)
+        missingFontIssues(makeInput({ designMdRaw, ...both(extraHead) })).map(
+          (i) => i.fix.includes(BODY)
         )
       ).toEqual([true, true])
     })
@@ -1116,18 +1120,18 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const late = `:root { --primary: oklch(0.62 0.18 250); } @import url("${DISPLAY}");`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both("", late) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both("", late) }))
       ).toHaveLength(2)
       const early = `@charset "utf-8"; @import url("${BODY}"); @import url("${DISPLAY}"); :root { --x: 1px; }`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both("", early) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both("", early) }))
       ).toEqual([])
     })
 
     it("says the @import's place is why the address does not load", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const late = `:root { --x: 1px; } @import url("${DISPLAY}");`
-      const [issue] = fontWarnings(
+      const [issue] = missingFontIssues(
         makeInput({ designMdRaw, ...both("", late) })
       )
       expect(issue.fix).toContain("after another rule")
@@ -1146,7 +1150,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const close = before.endsWith("{") ? " }" : ""
       const style = `${before} @import url("${DISPLAY}");${close} :root { --x: 1px; }`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both("", style) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both("", style) }))
       ).toHaveLength(loads ? 0 : 2)
     })
 
@@ -1156,7 +1160,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const extraHead = `<style media="screen">@import url("${DISPLAY}"); :root { --x: 1px; }</style>`
       expect(
-        fontWarnings(makeInput({ designMdRaw, ...both(extraHead) }))
+        missingFontIssues(makeInput({ designMdRaw, ...both(extraHead) }))
       ).toEqual([])
     })
 
@@ -1190,19 +1194,19 @@ describe("validatePreviewPair — typography and themes", () => {
 
       it("counts what its page sheet loads for the dark theme too", () => {
         expect(
-          fontWarnings(mergedFontInput(`@import url("${BODY}");`, ""))
+          missingFontIssues(mergedFontInput(`@import url("${BODY}");`, ""))
         ).toEqual([])
       })
 
       // An @font-face in the dark sheet is not scoped to the dark theme.
       it("counts what its dark sheet loads for the light theme too", () => {
         const face = `@font-face { font-family: "B"; src: url("${BODY}"); }`
-        expect(fontWarnings(mergedFontInput("", face))).toEqual([])
+        expect(missingFontIssues(mergedFontInput("", face))).toEqual([])
       })
 
-      it("warns once, on the file as served, when nothing loads the address", () => {
+      it("reports once, on the file as served, when nothing loads the address", () => {
         expect(
-          fontWarnings(mergedFontInput("", "")).map((i) => i.section)
+          missingFontIssues(mergedFontInput("", "")).map((i) => i.section)
         ).toEqual(["preview.html"])
       })
     })
@@ -1230,15 +1234,15 @@ describe("validatePreviewPair — typography and themes", () => {
     "does not warn when a merged preview links an address with a query, written with %s",
     (ampersand) => {
       const href = QUERY_SRC.replace("&", ampersand)
-      expect(rulesOf(mergedInput(QUERY_SRC, href), "warn")).not.toContain(
+      expect(rulesOf(mergedInput(QUERY_SRC, href), "block")).not.toContain(
         "font-display-link-missing"
       )
     }
   )
 
-  it("warns when only the design.md writes the ampersand of the address as &amp;", () => {
+  it("blocks when only the design.md writes the ampersand of the address as &amp;", () => {
     const doc = QUERY_SRC.replace("&", "&amp;")
-    expect(rulesOf(mergedInput(doc, QUERY_SRC), "warn")).toContain(
+    expect(rulesOf(mergedInput(doc, QUERY_SRC), "block")).toContain(
       "font-display-link-missing"
     )
   })

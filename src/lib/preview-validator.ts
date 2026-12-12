@@ -23,10 +23,10 @@ import {
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
 import { pageFontUrls } from "./preview-external-fonts"
-import type { PageFontLoads } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
+import type { PageFontLoads } from "./preview-external-fonts"
 
 // Deterministic validator for preview HTML pairs — CODEGEN/CI ONLY. Encodes
 // the mechanically checkable half of
@@ -2450,7 +2450,8 @@ function checkDarkSheetCopy(
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word.
+ * stack without a word, so it blocks. What this check cannot read only warns,
+ * under another rule: the author may have no spelling that would satisfy it.
  */
 function checkFontSrcsLoaded(
   name: string,
@@ -2466,7 +2467,7 @@ function checkFontSrcsLoaded(
     if (!(e instanceof UnreadableStylesheetError)) throw e
     issues.push(
       warn(
-        "font-display-link-missing",
+        "font-load-unreadable",
         name,
         `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
       )
@@ -2487,7 +2488,7 @@ function checkFontSrcsLoaded(
   for (const { key, address } of fontSrcs) {
     if (loaded.has(address)) continue
     issues.push(
-      warn(
+      block(
         "font-display-link-missing",
         name,
         late.has(address)
