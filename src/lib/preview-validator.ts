@@ -1337,8 +1337,8 @@ export interface DarkSheetReport {
  *
  * A dark declaration **restates** light when its pair gives the property the
  * same value, or when the last light rule for that selector does (the value
- * light ends up with, where a preview has since been walked and the two sheets
- * no longer line up one to one). A dark rule is a **copy** when
+ * light ends up with, where a walked preview's two sheets do not line up one to
+ * one). A dark rule is a **copy** when
  *
  * - every declaration in it restates light, or
  * - any declaration that is not a custom property does.
@@ -1572,10 +1572,6 @@ export function darkSheetReport(
 // unterminated call runs to the end of the value (EOF closes what is open),
 // which errs toward fewer tracks and no warning — the direction that cannot
 // manufacture a finding out of broken CSS.
-//
-// Measured when this replaced the regex: 387 `grid-template-columns`
-// declarations inside the catalogue's `<style>` blocks, none with a nested
-// call, every bare-1fr verdict and track count unchanged.
 function replaceMinmax(value: string, replacement: string): string {
   const head = "minmax("
   let out = ""
@@ -1615,7 +1611,7 @@ function replaceMinmax(value: string, replacement: string): string {
 // (`repeat(1, minmax(0,1fr)) minmax(0,1fr)`) count correctly. It still splits
 // the repeat body on whitespace and stops at the first ")", so
 // `repeat(2, calc(50% - 1rem))` is over-counted (6, not 2); no preview writes
-// that today, and fixing it means a real track tokenizer, not another regex.
+// that, and fixing it means a real track tokenizer, not another regex.
 function countTracks(value: string): number {
   let v = value.trim()
   if (/repeat\(\s*(auto-fill|auto-fit)/.test(v)) return 1
@@ -1642,9 +1638,8 @@ interface FileScan {
 // into the `font` shorthand (`font: 700 15px/1 inherit`) it makes the
 // declaration invalid, and the browser drops it at parse time — silently, and
 // while the same rule's `color` still applies, so the page looks nearly right.
-// wanted shipped 48 of these and teamsparta 4 before this rule (#355). Unlike
-// the grid heuristics below this is not a guess about layout: the declaration
-// is invalid by the spec, so it blocks.
+// Unlike the grid heuristics below this is not a guess about layout: the
+// declaration is invalid by the spec, so it blocks.
 const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i
 
 function fontShorthandMixesKeyword(value: string): boolean {
@@ -1660,9 +1655,9 @@ function fontShorthandMixesKeyword(value: string): boolean {
 }
 
 // The same drop happens when the shorthand ends without its required
-// `font-family`: `font: 500 13px/1.2` is invalid and discarded whole. wanted
-// shipped 34 of these beside the 48 keyword ones (#355). The size token is the
-// anchor — the family must follow it (after an optional `/line-height`).
+// `font-family`: `font: 500 13px/1.2` is invalid and discarded whole. The size
+// token is the anchor — the family must follow it (after an optional
+// `/line-height`).
 const FONT_SIZE_TOKEN =
   /^(?:[\d.]+(?:[a-z]+|%)|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|(?:calc|clamp|min|max)§)$/i
 const SYSTEM_FONT =
@@ -1801,20 +1796,18 @@ function scanCss(css: string): FileScan {
 
 /**
  * A preview that moves must carry a reduced-motion block, or a viewer who asked
- * their system for less motion still gets all of it (#395). Nothing caught a
- * missing one: #393 fixed eight previews by hand, and the count turned up only
- * in the middle of other work.
+ * their system for less motion still gets all of it.
  *
  * What counts as motion and what counts as an applied block are not decided
  * here. `hasCssMotion` and `hasAppliedReduceBlock` are the definitions the
- * shipped-catalogue gate (#443) holds every preview to, so this warn — which
- * reaches a draft in the skill loop, before it lands — does not pass a file the
- * gate would block for a missing, misplaced, second or differently headed
- * block. A first version decided both for itself and did: it accepted a block
- * nested in `@supports`, motion behind a no-preference query, and heads the
- * browser reads alike but the gate does not (`screen and …`), all of which #443
- * rejects (PR #519 review). What is left to the gate alone is the block's body —
- * whether the declarations inside are the prescribed ones.
+ * shipped-catalogue gate holds every preview to, so this warn — which reaches a
+ * draft in the skill loop, before it lands — does not pass a file the gate
+ * would block for a missing, misplaced, second or differently headed block.
+ * Deciding either here would drift from the gate: a block nested in `@supports`,
+ * motion behind a no-preference query, and heads the browser reads alike but
+ * the gate does not (`screen and …`) are all what the gate rejects. What is left
+ * to the gate alone is the block's body — whether the declarations inside are
+ * the prescribed ones.
  *
  * A warn, not a block: leaving the block out breaks no spec, it is policy.
  * Whether the block actually stops anything takes a render.
@@ -1941,18 +1934,16 @@ function coverage(html: string, values: Array<string>): CoverageMetric {
 // ── per-half checks ──────────────────────────────────────────────────────────
 
 // These labels name a THEME, not a file. Under the merged layout there is one
-// `preview.html`; `light.html` and `dark.html` no longer exist, so telling an
-// author to fix `dark.html` names a path they cannot open. That matters beyond
-// readability: this output is fed back to `preview-html-author` as
-// `prior_review_path` JSON by the skill's Stage 6a2/9a2 gate, and that agent is
-// instructed to clear every blocking issue while being allowed to write exactly
-// one file. Pointing it at a deleted path is an instruction it cannot follow.
+// `preview.html` and no `light.html` or `dark.html`, so telling an author to fix
+// `dark.html` names a path they cannot open. That matters beyond readability:
+// this output is fed back to `preview-html-author` as `prior_review_path` JSON
+// by the skill's Stage 6a2/9a2 gate, and that agent is instructed to clear every
+// blocking issue while being allowed to write exactly one file. Pointing it at a
+// path that does not exist is an instruction it cannot follow.
 //
-// The pair-wise SHAPE of these checks is deliberately unchanged — see the
-// layout note above `splitMergedPreview`. What the validator actually holds is
-// still two halves; after the merge they arrive as the `:root` scope and the
-// `[data-theme="dark"]` scope of one document rather than as two files, which is
-// what `preview-halves.ts` reconstructs. Only the noun changed.
+// The checks stay pair-wise (the head comment of `preview-halves.ts` says why):
+// the validator holds two halves, the `:root` scope and the `[data-theme="dark"]`
+// scope of one document, which `preview-halves.ts` reconstructs.
 
 /**
  * The size gate, and the ONE check here that is not about a theme.
