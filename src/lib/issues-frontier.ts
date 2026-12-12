@@ -117,7 +117,7 @@ export interface Place {
 export interface LocalWork {
   branches: Array<{
     name: string
-    /** Commits not in origin/main; null when the branch shares no history with it. */
+    /** Commits not in origin/main; null when git's output gave no count to read. */
     ahead: number | null
     worktree: string | null
   }>
@@ -241,7 +241,7 @@ const ISSUE_REF = /(?<![\w/])#(\d+)/g
 // higher level, or a rule; a section with no reference (`None - can start
 // immediately`) blocks nothing. A setext heading (text underlined with `===`)
 // does not end it.
-// `#968` alone on a line is not a heading: a heading needs a space after `#`.
+// `#123` alone on a line is not a heading: a heading needs a space after `#`.
 const BLOCKED_BY_HEADING = /^ {0,3}(#{1,6})[ \t]+\**blocked[ \t-]+by\b(.*)$/i
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
 const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
@@ -340,12 +340,31 @@ function visibleLines(body: string): Array<string> {
   return lines
 }
 
+// A `Blocked by:` or bold `**Blocked by**` line naming nothing leads a list
+// on the lines below; it runs to the first blank line after its items, or to
+// a heading or a rule.
+const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
+const leadsList = (line: string) =>
+  BLOCKED_BY_LEAD.exec(line)?.[2].replace(/[*:\s]/g, "") === ""
+
 function blockedBySection(
   lines: Array<string>,
   open: ReadonlySet<number>
 ): boolean {
   let sectionLevel: number | null = null
+  let lead: { items: boolean } | null = null
   for (const line of lines) {
+    if (lead !== null && !HEADING.test(line) && !RULE.test(line)) {
+      if (line.trim() === "") {
+        if (lead.items) lead = null
+      } else if (namesOpen(line, open)) {
+        return true
+      } else {
+        lead.items = true
+      }
+      continue
+    }
+    lead = leadsList(line) ? { items: false } : null
     const blockedBy = BLOCKED_BY_HEADING.exec(line)
     const heading = HEADING.exec(line)
     if (blockedBy) {

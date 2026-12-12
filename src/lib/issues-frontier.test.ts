@@ -296,6 +296,18 @@ describe("buildFrontier", () => {
       "```md\n## Blocked by\n\n#882\n```",
     ],
     [
+      "an issue in the paragraph after a Blocked by: list",
+      "Blocked by:\n- #12\n\n관련: #882",
+    ],
+    [
+      "a list under a Blocked by line that names something",
+      "Blocked by: 없음\n- #882",
+    ],
+    [
+      "an issue after a heading that ends a Blocked by: list",
+      "Blocked by:\n- #12\n## 메모\n#882",
+    ],
+    [
       "a Blocked by line inside a code block",
       "## 재현\n\n```\nBlocked by: #882\n```",
     ],
@@ -367,6 +379,13 @@ describe("buildFrontier", () => {
     ["in a comma list", "### Blocked by\n#12, #882"],
     ["on the heading line", "## Blocked by: #882"],
     ["in a bold heading", "## **Blocked by**\n\n#882"],
+    ["in a list under a Blocked by: line", "Blocked by:\n- #882"],
+    ["in a list under a bold Blocked by line", "**Blocked by**\n- #882"],
+    [
+      "in a list after a blank line under a Blocked by: line",
+      "Blocked by:\n\n- #12\n- #882",
+    ],
+    ["on the line under a bold Blocked by: line", "**Blocked by:**\n#882"],
     ["in a hyphenated heading", "## Blocked-by\n\n#882"],
     [
       "after a fence indented four spaces, which is not a fence",
