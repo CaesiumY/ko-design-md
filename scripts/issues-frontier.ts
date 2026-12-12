@@ -2,10 +2,11 @@
 //
 //   pnpm issues:frontier
 //
-// Asks GitHub for every open issue (one GraphQL query a page), leaves out the
-// ones an open issue blocks, and marks the rest that may already be taken: an
-// assignee, a local branch named after the issue, or a commit missing from
-// origin/main whose subject names it, on any branch or worktree of this clone.
+// Asks GitHub for every open issue (one GraphQL query a page, or REST pages
+// where GraphQL is refused), leaves out the ones an open issue blocks, and
+// marks the rest that may already be taken: an assignee, a local branch named
+// after the issue, or a commit missing from origin/main whose subject names it,
+// on any branch or worktree of this clone.
 // origin/main is read as the last fetch left it; this command does not fetch.
 //
 // Limits, each a reason to read a clue before trusting it:
@@ -28,53 +29,90 @@ import {
   formatFrontier,
   readIssuePage,
   readLocalWork,
+  readRestIssues,
 } from "../src/lib/issues-frontier"
 import type { OpenIssue } from "../src/lib/issues-frontier"
 
 // An argument list and no shell: the query holds quotes and `$`. `gh` and
 // `git` are real executables on Windows too, so no shell is needed to find them.
-function run(command: string, args: Array<string>): string {
+function attempt(command: string, args: Array<string>): string {
   const result = spawnSync(command, args, {
     encoding: "utf8",
     maxBuffer: 64 << 20,
   })
   if (result.status !== 0) {
     const reason = result.error?.message ?? result.stderr.trim()
-    console.error(`${command} ${args[0]} failed: ${reason}`)
-    process.exit(1)
+    throw new Error(`${command} ${args[0]} failed: ${reason}`)
   }
   return result.stdout
 }
 
-const issues: Array<OpenIssue> = []
-let after: string | null = null
-let totalCount = 0
-do {
-  // `{owner}` and `{repo}` are filled in by gh from this clone's remote.
-  const args = [
-    "api",
-    "graphql",
-    "-f",
-    `query=${FRONTIER_QUERY}`,
-    "-F",
-    "owner={owner}",
-    "-F",
-    "name={repo}",
-  ]
-  if (after !== null) args.push("-f", `after=${after}`)
-  let page
+function run(command: string, args: Array<string>): string {
   try {
-    page = readIssuePage(JSON.parse(run("gh", args)))
+    return attempt(command, args)
   } catch (error) {
     console.error(error instanceof Error ? error.message : error)
     process.exit(1)
   }
-  issues.push(...page.issues)
-  totalCount = page.totalCount
-  after = page.endCursor
-} while (after !== null)
+}
 
-const incomplete = checkComplete(issues, totalCount)
+/** Every open issue through GraphQL, with GitHub's count to check against. */
+function readByGraphql(): { issues: Array<OpenIssue>; totalCount: number } {
+  const issues: Array<OpenIssue> = []
+  let after: string | null = null
+  let totalCount = 0
+  do {
+    // `{owner}` and `{repo}` are filled in by gh from this clone's remote.
+    const args = [
+      "api",
+      "graphql",
+      "-f",
+      `query=${FRONTIER_QUERY}`,
+      "-F",
+      "owner={owner}",
+      "-F",
+      "name={repo}",
+    ]
+    if (after !== null) args.push("-f", `after=${after}`)
+    const page = readIssuePage(JSON.parse(attempt("gh", args)))
+    issues.push(...page.issues)
+    totalCount = page.totalCount
+    after = page.endCursor
+  } while (after !== null)
+  return { issues, totalCount }
+}
+
+// Some environments (cloud sessions among them) refuse GraphQL and allow REST;
+// docs/agents/issue-tracker.md names them. REST gives no count of open issues
+// to check against, so that read is only checked for an issue read twice.
+let read: { issues: Array<OpenIssue>; totalCount: number }
+try {
+  read = readByGraphql()
+} catch (graphqlError) {
+  console.error(
+    graphqlError instanceof Error ? graphqlError.message : graphqlError
+  )
+  console.error("GraphQL 로 읽지 못해 REST 로 읽는다.")
+  try {
+    const issues = readRestIssues(
+      JSON.parse(
+        attempt("gh", [
+          "api",
+          "--paginate",
+          "--slurp",
+          "repos/{owner}/{repo}/issues?state=open&per_page=100",
+        ])
+      )
+    )
+    read = { issues, totalCount: new Set(issues.map((i) => i.number)).size }
+  } catch (restError) {
+    console.error(restError instanceof Error ? restError.message : restError)
+    process.exit(1)
+  }
+}
+const { issues } = read
+
+const incomplete = checkComplete(issues, read.totalCount)
 if (incomplete !== null) {
   console.error(incomplete)
   process.exit(1)

@@ -7,6 +7,7 @@ import {
   mentionsIssue,
   readIssuePage,
   readLocalWork,
+  readRestIssues,
 } from "./issues-frontier"
 import type { LocalWork, OpenIssue } from "./issues-frontier"
 
@@ -268,6 +269,22 @@ describe("buildFrontier", () => {
       "this repository's issue in full form",
       "Blocked by: CaesiumY/ko-design-md#882",
     ],
+    [
+      "this repository's issue as an address",
+      "Blocked by: https://github.com/CaesiumY/ko-design-md/issues/882",
+    ],
+    [
+      "a Blocked by heading with no issue under it",
+      "## Blocked by\n\nNone - can start immediately",
+    ],
+    [
+      "an issue named after the Blocked by section ends",
+      "## Blocked by\n\n#12\n\n## Notes\n\n#882 과 비슷하다",
+    ],
+    [
+      "an issue named after a rule ends the section",
+      "## Blocked by\n\n#12\n\n---\n\n#882",
+    ],
   ])("keeps an issue with %s", (_, body) => {
     const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
     expect(frontier.blocked).toEqual([])
@@ -296,6 +313,23 @@ describe("buildFrontier", () => {
       waiting,
     ])
   })
+
+  it.each([
+    [
+      "one per line as a list",
+      "## Parent\n\n#380\n\n## Blocked by\n\n- #384 — 파일럿\n",
+    ],
+    ["on the line below", "## Blocked by\r\n\r\n#968\r\n"],
+    ["in a comma list", "### Blocked by\n#12, #882"],
+    ["on the heading line", "## Blocked by: #882"],
+  ])(
+    "drops an issue whose Blocked by heading names an open issue %s",
+    (_, body) => {
+      const waiting = issue(883, { body })
+      const open = [issue(882), issue(384), issue(968), waiting]
+      expect(buildFrontier(open, NO_WORK).blocked).toEqual([waiting])
+    }
+  )
 
   it("marks an assigned issue with who has it", () => {
     const taken = issue(877, { assignees: ["caesiumy", "bot"] })
@@ -410,5 +444,60 @@ describe("checkComplete", () => {
     expect(checkComplete([issue(1), issue(2), issue(2)], 2)).toMatch(
       /2개를 알렸는데 3건\(서로 다른 이슈 2개\)을 읽었다/
     )
+  })
+})
+
+describe("readRestIssues", () => {
+  // One item of `gh api --paginate --slurp 'repos/{owner}/{repo}/issues?state=open'`
+  // as GitHub's REST API returns it.
+  function restItem(
+    over: Record<string, object | string | number | null> = {}
+  ) {
+    return {
+      number: 877,
+      title: "글꼴 주소를 적용한다",
+      body: null,
+      labels: [{ name: "ready-for-agent" }],
+      assignees: [{ login: "caesiumy" }],
+      issue_dependencies_summary: { blocked_by: 1, total_blocked_by: 2 },
+      ...over,
+    }
+  }
+
+  it("reads the same fields as the GraphQL page, from every page", () => {
+    const pages = [[restItem()], [restItem({ number: 878, assignees: [] })]]
+    expect(readRestIssues(pages)).toEqual([
+      {
+        number: 877,
+        title: "글꼴 주소를 적용한다",
+        body: "",
+        labels: ["ready-for-agent"],
+        assignees: ["caesiumy"],
+        openBlockers: 1,
+      },
+      {
+        number: 878,
+        title: "글꼴 주소를 적용한다",
+        body: "",
+        labels: ["ready-for-agent"],
+        assignees: [],
+        openBlockers: 1,
+      },
+    ])
+  })
+
+  it("leaves out pull requests, which the issues endpoint lists too", () => {
+    expect(
+      readRestIssues([[restItem({ pull_request: { url: "x" } })]])
+    ).toEqual([])
+  })
+
+  it("reads a missing dependency summary as no blocker", () => {
+    const item = restItem({ issue_dependencies_summary: null })
+    expect(readRestIssues([[item]])[0].openBlockers).toBe(0)
+  })
+
+  it("throws when the response is not a list of pages", () => {
+    expect(() => readRestIssues({ message: "Not Found" })).toThrow(/REST/)
   })
 })

@@ -232,15 +232,36 @@ export interface Frontier {
 const BLOCKED_BY_LINE =
   /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?\**blocked[ \t-]+by\b\**(:?)\**[ \t]*(.*)$/gim
 const STARTS_WITH_REF = /^[[(`]*(?:[\w.-]+\/[\w.-]+)?#\d/
-// `#123` and not `owner/repo#123`. The full form of this repository's own
-// issues is not read either: this module does not know the repository's name.
+// `#123` and not `owner/repo#123`. The full form and the address of this
+// repository's own issues are not read either: this module does not know the
+// repository's name.
 const ISSUE_REF = /(?<![\w/])#(\d+)/g
+// The form most tickets here use: a `Blocked by` heading with the blockers on
+// the lines under it. The section runs to the next heading or rule, and a
+// section with no reference (`None - can start immediately`) blocks nothing.
+// `#968` alone on a line is not a heading: a heading needs a space after `#`.
+const BLOCKED_BY_HEADING = /^ {0,3}#{1,6}[ \t]+\**blocked[ \t-]+by\b(.*)$/i
+const SECTION_END =
+  /^ {0,3}(?:#{1,6}(?:[ \t]|$)|(?:-[ \t]*){3,}$|(?:\*[ \t]*){3,}$|(?:_[ \t]*){3,}$)/
+
+const namesOpen = (text: string, open: ReadonlySet<number>) =>
+  [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   for (const [, colon, rest] of body.matchAll(BLOCKED_BY_LINE)) {
     if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
-    for (const [, n] of rest.matchAll(ISSUE_REF)) {
-      if (open.has(Number(n))) return true
+    if (namesOpen(rest, open)) return true
+  }
+  let inSection = false
+  for (const line of body.split(/\r?\n/)) {
+    const heading = BLOCKED_BY_HEADING.exec(line)
+    if (heading) {
+      inSection = true
+      if (namesOpen(heading[1], open)) return true
+    } else if (SECTION_END.test(line)) {
+      inSection = false
+    } else if (inSection && namesOpen(line, open)) {
+      return true
     }
   }
   return false
@@ -373,4 +394,37 @@ export function checkComplete(
     `${issues.length}건(서로 다른 이슈 ${read}개)을 읽었다. ` +
     "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
   )
+}
+
+interface RestIssue {
+  number: number
+  title: string
+  body: string | null
+  labels: Array<{ name: string }>
+  assignees: Array<{ login: string }>
+  issue_dependencies_summary?: { blocked_by: number } | null
+  pull_request?: object
+}
+
+/**
+ * Reads `gh api --paginate --slurp 'repos/{owner}/{repo}/issues?state=open'`,
+ * the REST read for sessions where GraphQL is refused. The endpoint lists
+ * pull requests too; they are left out.
+ */
+// eslint-disable-next-line no-restricted-syntax -- Parsed `gh` JSON, untyped until read here.
+export function readRestIssues(pages: unknown): Array<OpenIssue> {
+  if (!Array.isArray(pages) || !pages.every((page) => Array.isArray(page))) {
+    throw new Error("GitHub REST: the response is not a list of issue pages")
+  }
+  return (pages as Array<Array<RestIssue>>)
+    .flat()
+    .filter((item) => item.pull_request === undefined)
+    .map((item) => ({
+      number: item.number,
+      title: item.title,
+      body: item.body ?? "",
+      labels: item.labels.map((l) => l.name),
+      assignees: item.assignees.map((a) => a.login),
+      openBlockers: item.issue_dependencies_summary?.blocked_by ?? 0,
+    }))
 }
