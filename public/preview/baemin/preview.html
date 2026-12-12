@@ -7,36 +7,44 @@
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 
-<!-- BM 한나체 시리즈 (SIL OFL 1.1, jsDelivr fonts-archive 미러 — woff2 전부 HTTP 200)
-     11yrs / GLIM 은 fonts-archive에 부재하므로 @font-face 미발행 → "BM HANNA Pro"로 폴백 -->
+<!-- BM 한나체 시리즈 (SIL OFL 1.1). design.md 의 font-display*-src 와 같은 주소로, fonts-archive 의 제3자 복사본을
+     커밋으로 고정한 글꼴 파일이다. 같은 저장소의 동적 서브셋 시트는 작은 글자에서 줄 높이가 1px 달라져 쓰지 않는다.
+     미리 불러오기 링크는 라이트와 다크 양쪽이 같은 주소를 불러온다는 것을 검사가 읽는 자리다.
+     11yrs 는 fonts-archive 에 있지만 font-display 목록의 둘째 이름이라 첫째인 "BM HANNA Pro" 가 그리고,
+     GLIM 은 웹글꼴이 없다 -->
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/BMHANNAPro.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/BMHANNAAir.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/BMJUA.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/BMDOHYEON.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/BMYEONSUNG.woff2">
 <style>
   @font-face {
     font-family: "BM HANNA Pro";
-    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro/BMHANNAPro.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/BMHANNAPro.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
   }
   @font-face {
     font-family: "BM HANNA Air";
-    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir/BMHANNAAir.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/BMHANNAAir.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
   }
   @font-face {
     font-family: "BM JUA";
-    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA/BMJUA.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/BMJUA.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
   }
   @font-face {
     font-family: "BM DOHYEON";
-    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON/BMDOHYEON.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/BMDOHYEON.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
   }
   @font-face {
     font-family: "BM YEONSUNG";
-    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG/BMYEONSUNG.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/BMYEONSUNG.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
   }

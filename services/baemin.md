@@ -404,11 +404,11 @@ fonts:
   font-display-script: BM YEONSUNG   # 연성체
   font-body: Pretendard Variable, Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif
   font-display-cursive: BM GLIM   # "그림글자" — 배달이 마스코트가 한글 신체를 이룸 [src:12]
-font-display-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/subsets/BMHANNAPro-dynamic-subset.css
-font-display-thin-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css
-font-display-rounded-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/subsets/BMJUA-dynamic-subset.css
-font-display-bold-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css
-font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/subsets/BMYEONSUNG-dynamic-subset.css
+font-display-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/BMHANNAPro.woff2
+font-display-thin-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/BMHANNAAir.woff2
+font-display-rounded-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/BMJUA.woff2
+font-display-bold-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/BMDOHYEON.woff2
+font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/BMYEONSUNG.woff2
 ---
 
 배달의민족은 음식 배달과 장보기 쇼핑 앱이고 [src:2], 밝은 민트 [src:1][src:14]와 길거리 간판에서 모티브를 얻은 서체 [src:7]로 손맛을 낸다.
@@ -597,7 +597,7 @@ font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@92
 
 BM 시리즈는 모두 SIL Open Font License 1.1로 상업·임베딩 무료다 [src:5][src:10][src:11]. 핸드오프는 5종을 jsDelivr `fonts-archive` 미러를 통해 woff2/woff로 로드한다. 2024 리브랜드 시점에 자체 폰트 **WORK**가 공개됐지만 외부 배포 전이므로 본 문서 스택은 한나체 시리즈를 유지한다 [src:1].
 
-불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 시트이고, 각 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 에서 불러온다. 이 시트가 선언하는 이름도 `BM HANNA 11yrs` 다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
+불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 woff2 글꼴 파일이고, 스타일시트가 아니다. 그래서 `@import` 나 `<link rel="stylesheet">` 가 아니라 `@font-face` 를 직접 선언해 불러온다. 이때 `font-family` 는 글꼴 목록의 이름(`BM HANNA Pro`, `BM HANNA Air`, `BM JUA`, `BM DOHYEON`, `BM YEONSUNG`)으로, `font-weight` 는 400 으로, `src` 는 `format("woff2")` 로 적는다. 같은 저장소의 루트 스타일시트는 글꼴 파일을 고정 없는 주소로 부르고, `subsets/` 의 동적 서브셋 시트는 작은 글자에서 줄 높이가 1px 달라져(2026-12-12 Chrome 실측) 파일을 적는다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/BMHANNA11yrs.woff2 를 `font-family: "BM HANNA 11yrs"` 로 선언해 불러온다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
 
 ### Type scale & semantic classes
 

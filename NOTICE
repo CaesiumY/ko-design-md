@@ -61,17 +61,18 @@ does not read.
   11st            https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff
   11st            https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff
   11st            https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON/BMDOHYEON.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir/BMHANNAAir.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro/BMHANNAPro.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA/BMJUA.woff2
-  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG/BMYEONSUNG.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/BMDOHYEON.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/BMHANNAAir.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/BMHANNAPro.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/BMJUA.woff2
+  baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/BMYEONSUNG.woff2
   banksalad       https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   bezier          https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
   chzzk           https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2
   codeit          https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css
   gmarket         https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
   gmarket         https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
+  gmarket         https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap
   greeting        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   gs-shop         https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   kbstar          https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2
@@ -91,6 +92,7 @@ does not read.
   nol             https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   remember        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   samsung-one-ui  https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css
+  toss            https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css
   toss            https://static.toss.im/tps/main.css
   toss            https://static.toss.im/tps/others.css
   vapor-ui        https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
