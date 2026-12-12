@@ -344,6 +344,12 @@ describe("buildFrontier", () => {
       "a Blocked by line in a code block on a list item",
       "- ```\n  Blocked by: #882\n  ```",
     ],
+    // GitHub ends the item's block at the unindented `x`, so the fence line
+    // after it opens a new block, and the Blocked by line is drawn as code.
+    [
+      "a Blocked by line after a block whose code is not indented under its item",
+      "- ```\nx\n```\nBlocked by: #882",
+    ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
       "an issue after a ~~~ line inside a ``` block",
