@@ -302,8 +302,9 @@ export function mergeIntoMachineReport(
     issues: [],
     verdict: "0 block / 0 warn — render observation only",
   }
-  // Both of this stage's rules, so a rerun replaces its earlier result — a
-  // preview padded past the floor must lose the old thin item with it.
+  // Every rule this stage writes, so a rerun replaces its earlier result — a
+  // preview padded past the floor loses the old thin item, and one that now
+  // uses its font loses the old unused-font item.
   const kept = base.issues.filter(
     (i) =>
       i.rule !== STAGED_CONTRAST_RULE &&
