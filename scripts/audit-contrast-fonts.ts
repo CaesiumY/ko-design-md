@@ -14,7 +14,7 @@
 // `@import` is the preview's own on the same terms: it hangs off a
 // `CSSImportRule`, not off `document.styleSheets`, so the walk follows it.
 // Cross-origin sheets refuse to show their rules and are skipped; that is also
-// what keeps external stylesheets out (their faces belong to the weekly font-load job).
+// what keeps external stylesheets out; this check does not see their faces (ADR 0021).
 //
 // A declaration inside a condition no swept screen meets (a `@media` that never
 // matches) is not in `document.fonts`, so it is not returned here (ADR 0021).

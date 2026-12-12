@@ -21,9 +21,9 @@
 // later preview change (removing them is its own work); a font a preview
 // should show and does not is a defect to fix, not a line to add here.
 //
-// Only the unused-declaration check reads this list. Load failures are the
-// weekly job's, and sharing one two-way list between the two would make
-// every font wrong for one of them.
+// Only the unused-declaration check reads this list. Load failures are not
+// judged here (ADR 0021); a check for them would need a list of its own, since
+// one two-way list shared by both would make every font wrong for one of them.
 
 import type { UnusedFontList } from "./font-usage"
 
