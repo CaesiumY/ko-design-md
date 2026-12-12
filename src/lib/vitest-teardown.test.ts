@@ -38,11 +38,15 @@ function runVitestOnce(): VitestRun {
   )
   return {
     status: result.status,
-    // spawnSync sets error when the child can't finish on its own (killed at the
-    // limit, failed to start, too much output), and the output alone would not
-    // say so.
     out: stripVTControlCharacters(
-      `${result.stdout}${result.stderr}${result.error ? `\n${result.error.message}` : ""}`
+      [
+        result.stdout,
+        result.stderr,
+        result.error?.message,
+        result.signal && `child stopped by ${result.signal}`,
+      ]
+        .filter(Boolean)
+        .join("\n")
     ),
   }
 }
