@@ -68,6 +68,7 @@ export type ProblemKind =
   | "not-opened"
   | "request-failed"
   | "http-status"
+  | "no-response"
   | "font-error"
   | "font-loading"
   | "unused-family"
@@ -210,7 +211,7 @@ export function readingProblems(
       "not-opened",
       `${siteOrigin}/preview/${r.slug}/preview.html`,
       r.pageStatus === null
-        ? (r.pageError ?? "no answer")
+        ? (r.pageError ?? "응답 없음")
         : String(r.pageStatus)
     )
   }
@@ -226,8 +227,10 @@ export function readingProblems(
           ? request.error
           : `${request.error}, 서버 상태 ${request.status}`
       )
-    } else if (request.status === null || request.status >= 400) {
-      add("http-status", request.url, String(request.status ?? "no answer"))
+    } else if (request.status === null) {
+      add("no-response", request.url, "pending")
+    } else if (request.status >= 400) {
+      add("http-status", request.url, String(request.status))
     }
   }
   for (const face of r.faces) {
@@ -378,6 +381,7 @@ const REASON: Record<ProblemKind, (p: FontProblem) => string> = {
   "not-opened": (p) => `프리뷰가 열리지 않았다 (${p.detail})`,
   "request-failed": (p) => `요청이 실패했다 (${p.detail})`,
   "http-status": (p) => `서버가 ${p.detail} 로 답했다`,
+  "no-response": () => "시간 안에 응답이 오지 않았다",
   "font-error": () =>
     "글꼴 상태가 error 다. 받은 파일이 글꼴이 아니거나 읽을 수 없다",
   "font-loading": () => "글꼴이 끝내 불러와지지 않았다 (서버가 답하지 않았다)",

@@ -289,6 +289,27 @@ describe("readingProblems", () => {
   })
 })
 
+describe("a request still unanswered when the reading ends", () => {
+  const pending = reading({
+    requests: [
+      {
+        url: "https://static.toss.im/fonts/slow.woff2",
+        resourceType: "font",
+        status: null,
+        error: null,
+      },
+    ],
+  })
+
+  it("is its own finding, not a status the server answered with", () => {
+    const [problem] = readingProblems(pending, SITE)
+    expect(problem).toMatchObject({ kind: "no-response" })
+    const line = formatProblem(problem)
+    expect(line).toContain("응답이 오지 않았다")
+    expect(line).not.toMatch(/no answer|답했다/)
+  })
+})
+
 describe("judgeFontHealth", () => {
   it("passes when every preview is clean and its sheets are used", () => {
     expect(judgeFontHealth([reading()], opts())).toEqual([])
