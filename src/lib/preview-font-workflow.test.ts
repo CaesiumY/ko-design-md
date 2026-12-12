@@ -50,6 +50,7 @@ describe("preview-fonts workflow", () => {
     // The budget is what ends a stalled font server with failure lines; the job
     // limit only has to leave room for installing and one read in flight.
     const limits = Object.values(workflow.jobs).map((j) => j["timeout-minutes"])
+    expect(limits.length).toBeGreaterThan(0)
     for (const limit of limits)
       expect(limit).toBeGreaterThanOrEqual(DEFAULT_BUDGET_MINUTES + 10)
   })
