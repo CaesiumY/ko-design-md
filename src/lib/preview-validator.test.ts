@@ -1161,6 +1161,22 @@ describe("validatePreviewPair — typography and themes", () => {
         const head = link(DISPLAY) + swap("", ' data-theme-op="insert"')
         expect(issuesFor(head)).toEqual([])
       })
+
+      const imports = `<style>@import url("${DISPLAY}");</style>`
+      const declares = `<style>@font-face { font-family: "F"; src: url("${DISPLAY}"); }</style>`
+
+      it.each([
+        ["an @import in a swapped-out <style>", imports + swap("")],
+        ["an @font-face in a swapped-out <style>", declares + swap("")],
+        ["a <style> only dark gets", swap(imports, ' data-theme-op="insert"')],
+      ])("does not count %s as loading", (_, head) => {
+        expect(issuesFor(head)).toHaveLength(2)
+      })
+
+      it("counts a <style> both themes keep", () => {
+        const head = imports + swap("", ' data-theme-op="insert"')
+        expect(issuesFor(head)).toEqual([])
+      })
     })
 
     it.each([
