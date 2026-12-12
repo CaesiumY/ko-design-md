@@ -31,15 +31,20 @@ export function parseRebaselineArgs(
 ): RebaselineArgs | { error: string } {
   let run: string | undefined
   let from: string | undefined
-  let base: PremergeBase = { ref: "origin/main", branch: "main" }
+  let base: PremergeBase | undefined
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === "--from" || a === "--base") {
       const val = argv.at(++i)
-      if (val === undefined || val.startsWith("--")) {
+      if (val === undefined || val === "" || val.startsWith("--")) {
         return {
           error: `Error: ${a} requires ${a === "--from" ? "a folder" : "origin/<branch>"}`,
         }
+      }
+      // Twice is refused rather than one silently winning: the record names
+      // whatever the command was pointed at.
+      if ((a === "--from" ? from : base) !== undefined) {
+        return { error: `Error: ${a} given twice` }
       }
       if (a === "--from") from = val
       else {
@@ -56,6 +61,7 @@ export function parseRebaselineArgs(
     else return { error: `Error: one run id, got ${run} and ${a}` }
   }
   if (run === undefined || !isRunId(run)) return { error: USAGE }
+  base ??= { ref: "origin/main", branch: "main" }
   return from === undefined ? { run, base } : { run, from, base }
 }
 

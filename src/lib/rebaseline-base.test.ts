@@ -106,6 +106,11 @@ describe("parseRebaselineArgs", () => {
     [[RUN, "--nope"], /Unknown argument: --nope/],
     [[RUN, "123"], /one run id/],
     [["abc"], /usage/],
+    [[], /usage/],
+    [[RUN, "--from", ""], /--from/],
+    [[RUN, "--base", ""], /--base/],
+    [[RUN, "--from", "a", "--from", "b"], /--from given twice/],
+    [[RUN, "--base", "origin/a", "--base", "origin/b"], /--base given twice/],
   ])("refuses %j", (argv, message) => {
     const got = parseRebaselineArgs(argv)
     expect("error" in got && got.error).toMatch(message)
