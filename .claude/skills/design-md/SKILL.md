@@ -597,6 +597,8 @@ covered above are:
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
 
+`UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded.
+
 ## Stage 11 — Build OG image
 
 ```bash
