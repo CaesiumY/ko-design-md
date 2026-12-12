@@ -2,7 +2,7 @@ name: Preview fonts
 
 # Opens every preview with the network on and fails when an external style
 # sheet or font does not load, or a font a style sheet declares is never asked
-# for (issue #876, ADR 0016). The judging is `src/lib/preview-font-health.ts`;
+# for (ADR 0016). The judging is `src/lib/preview-font-health.ts`;
 # `pnpm check:preview-fonts` runs the same thing locally.
 #
 # Deliberately NOT part of CI's `build`, `contrast`, `e2e` or `dco`: those decide
@@ -57,8 +57,9 @@ concurrency:
 jobs:
   fonts:
     runs-on: ubuntu-latest
-    # Far above a healthy run; it ends a stall, which would otherwise run to
-    # the 6-hour default.
+    # Far above a healthy run, and above the script's own read budget (18
+    # minutes by default), which is what ends a stalled font server with failure
+    # lines. This limit only catches a hang the script cannot end itself.
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

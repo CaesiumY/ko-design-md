@@ -14,8 +14,7 @@
 //     for. That is a sheet loaded for nothing, and it is read from the faces'
 //     statuses: a face nobody needed stays `unloaded`.
 //
-// The spec this implements is issue #876; the reason fonts are fetched from
-// other servers at all is ADR 0016.
+// The reason fonts are fetched from other servers at all is ADR 0016.
 
 export type PreviewTheme = "light" | "dark"
 

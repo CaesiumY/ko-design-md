@@ -20,7 +20,7 @@ describe("parseFontCheckArgs", () => {
       widths: [375, 768, 976, 1440],
       attempts: 3,
     })
-    // The four widths issue #876 names.
+    // Phone, tablet, the detail page's embed, desktop.
     expect(DEFAULT_WIDTHS).toEqual([375, 768, 976, 1440])
   })
 
@@ -122,12 +122,18 @@ describe("parseFontCheckArgs", () => {
     )
   })
 
-  it("bounds --attempts and --workers", () => {
-    expect(parsed("--attempts", "5", "--workers", "2")).toMatchObject({
+  it("bounds --attempts, --workers and --budget", () => {
+    expect(
+      parsed("--attempts", "5", "--workers", "2", "--budget", "7")
+    ).toMatchObject({
       attempts: 5,
       workers: 2,
+      budgetMinutes: 7,
     })
-    for (const flag of ["--attempts", "--workers"])
+    // The default ends well before the workflow's 30 minute job limit.
+    expect(parsed().budgetMinutes).toBe(18)
+    expect(parseFontCheckArgs(["--budget", "26"])).toMatch(/1 이상 25 이하/)
+    for (const flag of ["--attempts", "--workers", "--budget"])
       for (const bad of [
         "",
         "0",

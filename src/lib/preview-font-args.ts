@@ -12,6 +12,11 @@ const MIN_WIDTH = 200
 const MAX_WIDTH = 4000
 const MAX_ATTEMPTS = 10
 const MAX_WORKERS = 16
+/** Under the workflow's 30 minute job limit, which the budget has to end before. */
+const MAX_BUDGET_MINUTES = 25
+
+/** Minutes the run may read for before it stops starting new reads and judges what it has. */
+export const DEFAULT_BUDGET_MINUTES = 18
 
 export interface FontCheckArgs {
   /** The origin to open; `null` serves this checkout's `public/` instead. */
@@ -21,11 +26,12 @@ export interface FontCheckArgs {
   widths: Array<number>
   attempts: number
   workers: number
+  budgetMinutes: number
   verbose: boolean
 }
 
 export const FONT_CHECK_USAGE =
-  "사용법: check-preview-fonts [--site <주소> | --local] [--slug a,b] [--widths 375,1440] [--attempts N] [--workers N] [--verbose]"
+  "사용법: check-preview-fonts [--site <주소> | --local] [--slug a,b] [--widths 375,1440] [--attempts N] [--workers N] [--budget 분] [--verbose]"
 
 /**
  * An origin from what a person typed: `https://host`, with a trailing slash
@@ -86,6 +92,7 @@ export function parseFontCheckArgs(
     widths: [...DEFAULT_WIDTHS],
     attempts: 3,
     workers: 4,
+    budgetMinutes: DEFAULT_BUDGET_MINUTES,
     verbose: false,
   }
   let siteGiven = false
@@ -100,7 +107,8 @@ export function parseFontCheckArgs(
       flag === "--slug" ||
       flag === "--widths" ||
       flag === "--attempts" ||
-      flag === "--workers"
+      flag === "--workers" ||
+      flag === "--budget"
     ) {
       // `argv[i]` is typed as always present, so the end of the list is told by
       // the index.
@@ -134,12 +142,18 @@ export function parseFontCheckArgs(
           return `--widths 는 ${MIN_WIDTH} 이상 ${MAX_WIDTH} 이하의 정수를 쉼표로 이은 것이어야 한다: ${value}`
         args.widths = widths
       } else {
-        const max = flag === "--attempts" ? MAX_ATTEMPTS : MAX_WORKERS
+        const max =
+          flag === "--attempts"
+            ? MAX_ATTEMPTS
+            : flag === "--workers"
+              ? MAX_WORKERS
+              : MAX_BUDGET_MINUTES
         const number = wholeNumber(value, 1, max)
         if (number === null)
           return `${flag} 는 1 이상 ${max} 이하의 정수 하나여야 한다: ${value}`
         if (flag === "--attempts") args.attempts = number
-        else args.workers = number
+        else if (flag === "--workers") args.workers = number
+        else args.budgetMinutes = number
       }
     } else return `알 수 없는 인자: ${flag}`
   }

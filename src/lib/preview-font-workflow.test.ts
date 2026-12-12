@@ -4,8 +4,7 @@ import { parse } from "yaml"
 import { describe, expect, it } from "vitest"
 
 // The font check lives in three places that have to agree: the workflow, the
-// script it runs, and the package.json entry both mention. Issue #876 asks for
-// two things a typo would undo without a failing run to show it: that a PR
+// script it runs, and the package.json entry both mention. Two things a typo would undo without a failing run to show it: that a PR
 // editing the check runs it (a manual run is impossible before the workflow
 // file is on main), and that the check is never one of the merge gates.
 

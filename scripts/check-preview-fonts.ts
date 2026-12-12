@@ -6,7 +6,7 @@
 // only compares addresses with NOTICE. Nothing else has ever fetched a font
 // from a brand's server, so a moved address or a server that began refusing
 // other sites (ADR 0016 expects both) would stay invisible until someone saw a
-// preview in the wrong typeface. Spec: issue #876. The judging is in
+// preview in the wrong typeface. The judging is in
 // `src/lib/preview-font-health.ts`; this file only drives the browser.
 //
 //   pnpm check:preview-fonts                  the deployed site (www.getdesign.kr)
@@ -294,14 +294,27 @@ async function main(): Promise<number> {
     `${siteOrigin} 의 프리뷰 ${slugs.length}장을 폭 ${args.widths.join(", ")} 로 읽는다 (다시 읽기 최대 ${args.attempts}번)`
   )
   const readings: Array<PageReading> = []
+  // A server every preview shares (the base style sheet's font CDN) that holds
+  // its answers makes each read cost its full wait and each retry too, which
+  // would run past the job's time limit before a failure line is printed. Past
+  // the budget no new read starts and no read is repeated, so what was read is
+  // still judged and printed.
+  const deadline = Date.now() + args.budgetMinutes * 60_000
+  const overBudget = () => Date.now() >= deadline
+  const unread: Array<{ slug: string; width: number }> = []
   try {
     const tasks = slugs.flatMap((slug) =>
       args.widths.map((width) => ({ slug, width }))
     )
     const done = await pool(tasks, args.workers, async ({ slug, width }) => {
+      if (overBudget()) {
+        unread.push({ slug, width })
+        return []
+      }
       const { reading, attempts } = await readUntilClean(
         () => observe(browser, siteOrigin, slug, width),
         (pair) =>
+          overBudget() ||
           pair.every((r) => readingProblems(r, siteOrigin).length === 0),
         { attempts: args.attempts, wait: () => sleep(RETRY_WAIT_MS) }
       )
@@ -321,20 +334,28 @@ async function main(): Promise<number> {
       `  ${line.host}  응답 ${line.answered}건, 실패 ${line.failed}건`
     )
 
+  // Which families were requested is only known from every read, so with reads
+  // missing an unused-family finding could be false.
   const problems = judgeFontHealth(readings, {
     siteOrigin,
     expectedSlugs: slugs,
     sharedSheetUrls,
-  })
-  if (problems.length === 0) {
+  }).filter((p) => unread.length === 0 || p.kind !== "unused-family")
+  if (problems.length === 0 && unread.length === 0) {
     console.log(
       `\n통과 — 프리뷰 ${slugs.length}장, 읽기 ${readings.length}번, 문제 없음`
     )
     return 0
   }
-  console.log(`\n실패 ${problems.length}건:`)
-  for (const problem of problems) {
-    const line = formatProblem(problem)
+  const lines = problems.map(formatProblem)
+  if (unread.length > 0)
+    lines.push(
+      `시간 한도(${args.budgetMinutes}분)에 닿아 읽지 못한 것 ${unread.length}건: ` +
+        `${unread.map((t) => `${t.slug} ${t.width}`).join(", ")}. ` +
+        "쓰이지 않는 글꼴 판정은 이 실행에서 건너뛴다. 위의 실패가 시간을 잡아먹었는지 먼저 본다"
+    )
+  console.log(`\n실패 ${lines.length}건:`)
+  for (const line of lines) {
     console.log(`  ${line}`)
     // A line GitHub shows on the run's summary page, not only in its log.
     if (process.env.GITHUB_ACTIONS === "true")
