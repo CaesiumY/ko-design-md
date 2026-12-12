@@ -295,6 +295,23 @@ describe("buildFrontier", () => {
       "a Blocked by heading inside a code block",
       "```md\n## Blocked by\n\n#882\n```",
     ],
+    ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
+    [
+      "an issue inside a code block a longer fence closes",
+      "## Blocked by\n\n```\n#882\n`````",
+    ],
+    [
+      "an issue after a ~~~ line inside a ``` block",
+      "## Blocked by\n\n```\n~~~\n#882\n```",
+    ],
+    [
+      "an issue inside a code block never closed",
+      "## Blocked by\n\n```\n#12\n\n#882",
+    ],
+    [
+      "an issue after a fence line with text, which does not close the block",
+      "## Blocked by\n\n```\n``` js\n#882\n```",
+    ],
   ])("keeps an issue with %s", (_, body) => {
     const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
     expect(frontier.blocked).toEqual([])
@@ -334,6 +351,11 @@ describe("buildFrontier", () => {
     ["on the heading line", "## Blocked by: #882"],
     ["in a bold heading", "## **Blocked by**\n\n#882"],
     ["in a hyphenated heading", "## Blocked-by\n\n#882"],
+    [
+      "after a fence indented four spaces, which is not a fence",
+      "## Blocked by\n\n    ```\n#882",
+    ],
+    ["after a closed code block", "## Blocked by\n\n~~~\n# 주석\n~~~\n\n#882"],
     [
       "under a lower heading inside the section",
       "## Blocked by\n\n### 코드\n\n#882",

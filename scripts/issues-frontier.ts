@@ -3,7 +3,7 @@
 //   pnpm issues:frontier
 //
 // Asks GitHub for every open issue (one GraphQL query a page, or REST pages
-// where GraphQL is refused), leaves out the ones an open issue blocks, and
+// when the GraphQL read fails), leaves out the ones an open issue blocks, and
 // marks the rest that may already be taken: an assignee, a local branch named
 // after the issue, or a commit missing from origin/main whose subject names it,
 // on any branch or worktree of this clone.

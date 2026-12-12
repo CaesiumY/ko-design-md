@@ -246,6 +246,9 @@ const BLOCKED_BY_HEADING = /^ {0,3}(#{1,6})[ \t]+\**blocked[ \t-]+by\b(.*)$/i
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
 const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
+// A closing fence carries nothing after its marks; `` ``` js `` inside a block
+// opened by ``` is a line of code, as CommonMark reads it.
+const CLOSING_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
 
 const namesOpen = (text: string, open: ReadonlySet<number>) =>
   [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
@@ -256,10 +259,11 @@ function blockedBySection(body: string, open: ReadonlySet<number>): boolean {
   for (const line of body.split(/\r?\n/)) {
     const fenceMark = FENCE.exec(line)?.[1] ?? null
     if (fence !== null) {
+      const closer = CLOSING_FENCE.exec(line)?.[1] ?? null
       const closes =
-        fenceMark !== null &&
-        fenceMark[0] === fence[0] &&
-        fenceMark.length >= fence.length
+        closer !== null &&
+        closer[0] === fence[0] &&
+        closer.length >= fence.length
       if (closes) fence = null
       continue
     }
