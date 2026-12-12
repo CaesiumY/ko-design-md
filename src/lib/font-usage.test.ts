@@ -261,8 +261,8 @@ describe("judgeFontUsage", () => {
     })
 
     it("does not call a list line stale for what was not swept", () => {
-      // The declaration is not in this reading, but a dark-only @font-face
-      // would not be in a light-only one either.
+      // The declaration is not in this reading, but a @font-face inside a
+      // width-conditioned @media would not be in a narrow-widths one either.
       const j = judgeFontUsage(
         narrow([{ family: "BM HANNA Pro", status: "error" }]),
         { baemin: ["BM HANNA Air"] },

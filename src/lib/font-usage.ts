@@ -197,7 +197,8 @@ export function judgeFontUsage(
       }
     }
     // Absence is a claim about every screen. On a narrow run a declaration may
-    // simply sit in the half that was not opened (a dark-only @font-face).
+    // simply sit in the half that was not opened (a @font-face inside a
+    // width-conditioned @media, on a run that swept only some widths).
     if (usage.complete) {
       for (const family of firstSpelling.values()) {
         if (!declared.has(nameKey(family))) {
