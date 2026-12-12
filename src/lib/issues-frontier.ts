@@ -344,9 +344,10 @@ function visibleLines(body: string): Array<string> {
 }
 
 // A `Blocked by` line naming nothing (`Blocked by:`, `**Blocked by**`, or
-// bare) leads a list on the lines below. It runs to the first blank line after
-// its items, or to a heading or a rule; past a blank line before any item only
-// list items count, so a paragraph that follows is not read.
+// bare) leads a list on the lines below, to a heading or a rule. Blank lines
+// do not end it, as GitHub draws a list with blank lines between its items as
+// one list; the first line after a blank one has to be a list item, so a
+// paragraph that follows is not read.
 const LIST_ITEM = /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]/
 const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
 const leadsList = (line: string) =>
@@ -357,27 +358,19 @@ function blockedBySection(
   open: ReadonlySet<number>
 ): boolean {
   let sectionLevel: number | null = null
-  let lead: { items: boolean; gap: boolean } | null = null
+  let lead: { gap: boolean } | null = null
   for (const line of lines) {
+    const blank = line.trim() === ""
     const ends =
       HEADING.test(line) ||
       RULE.test(line) ||
-      (lead?.gap === true &&
-        !lead.items &&
-        line.trim() !== "" &&
-        !LIST_ITEM.test(line))
+      (lead?.gap === true && !blank && !LIST_ITEM.test(line))
     if (lead !== null && !ends) {
-      if (line.trim() === "") {
-        if (lead.items) lead = null
-        else lead.gap = true
-      } else if (namesOpen(line, open)) {
-        return true
-      } else {
-        lead.items = true
-      }
+      lead.gap = blank
+      if (namesOpen(line, open)) return true
       continue
     }
-    lead = leadsList(line) ? { items: false, gap: false } : null
+    lead = leadsList(line) ? { gap: false } : null
     const blockedBy = BLOCKED_BY_HEADING.exec(line)
     const heading = HEADING.exec(line)
     if (blockedBy) {
