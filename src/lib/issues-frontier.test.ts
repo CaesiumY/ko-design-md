@@ -380,6 +380,19 @@ describe("buildFrontier", () => {
       "after a code span that quotes a comment mark",
       "`<!--` 를 쓴다\nBlocked by: #882",
     ],
+    [
+      "after a comment mark mid-line that never closes",
+      "메모 <!-- 예\n\n## Blocked by\n\n#882",
+    ],
+    [
+      "as a line after an unpaired backtick and comment mark",
+      "`foo <!-- x\nBlocked by: #882",
+    ],
+    ["after an empty comment that closes itself", "<!-->\nBlocked by: #882"],
+    [
+      "after a comment that ends right after it opens",
+      "<!--->\nBlocked by: #882",
+    ],
     ["after a fence line inside a comment", "<!--\n```\n-->\nBlocked by: #882"],
     ["after a comment that quotes a fence", "<!-- ```\n-->\nBlocked by: #882"],
     [
