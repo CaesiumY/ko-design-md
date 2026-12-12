@@ -126,9 +126,9 @@ function makeInput(
     darkBytes: Buffer.byteLength(dark),
     designMdRaw: makeDesignMd(),
     variantAnchors: [],
-    // These fixtures are written the way previews were before the preview
-    // standard, so they are held to it the way such a preview is: warned.
-    // The standard's own tests are in preview-standard.test.ts.
+    // These fixtures do not follow the preview standard, so they are held to it
+    // the way such a preview is: warned. The standard's own tests are in
+    // preview-standard.test.ts.
     standard: "warn",
     ...overrides,
   }
@@ -183,8 +183,8 @@ describe("validatePreviewPair — structure", () => {
   })
 
   it("does not block or warn on raw size alone below the raw safety net", () => {
-    // 크기 게이트는 이제 brotli 기준이다 (Task 4). raw 바이트는 안전망 전용이라
-    // 256 KiB 아래에서는 아무 이슈도 만들지 않는다 — 실제 전송량이 아니기 때문.
+    // 크기 게이트는 brotli 기준이다. raw 바이트는 안전망 전용이라 256 KiB
+    // 아래에서는 아무 이슈도 만들지 않는다 — 실제 전송량이 아니기 때문.
     const rawHeavy = makeInput({ lightBytes: 130 * 1024 })
     expect(rulesOf(rawHeavy, "block")).not.toContain("file-too-large")
     expect(rulesOf(rawHeavy, "block")).not.toContain("file-too-large-raw")
@@ -218,16 +218,11 @@ describe("validatePreviewPair — size gate (brotli)", () => {
   }
 
   it("does not warn on a large but highly repetitive file", () => {
-    // Repeated markup compresses to a few KiB — exactly the "duplicated
-    // markup" case the old raw cap punished for no user cost. Repeat count is
-    // pinned well below BLOCK_RAW_BYTES (256 KiB): at .repeat(6000) this
-    // fixture's raw size sat ~252.1 KiB, a 1.5% margin that a small bump in
-    // the fixture or in makeHtml's boilerplate could silently cross — the
-    // test would keep passing green while testing the block path instead of
-    // "large raw, tiny brotli, passes clean". .repeat(4000) restores headroom
-    // (measured ~168.5 KiB raw), and the explicit file-too-large-raw
-    // assertion below makes the raw-safety-net boundary a visible failure
-    // instead of a silent scope change if it's ever crossed again.
+    // Repeated markup compresses to a few KiB, so its raw size costs the user
+    // nothing. The repeat count stays well below BLOCK_RAW_BYTES (256 KiB):
+    // close to it, a small bump in the fixture or in makeHtml's boilerplate
+    // would move the test onto the block path while it kept passing. The
+    // file-too-large-raw assertion below makes crossing that line a failure.
     const repeated = '<div class="row"><span>본문</span></div>\n'.repeat(4000)
     const html = makeHtml({ body: `<main>${repeated}</main>` })
     const input = makeInput({
@@ -285,7 +280,7 @@ describe("validatePreviewPair — size gate (brotli)", () => {
     expect(rulesOf(input, "block")).toContain("file-too-large-raw")
   })
 
-  // The merged layout (#235) breaks the assumption every test above rests on:
+  // The merged layout breaks the assumption every test above rests on:
   // `lightRaw`/`darkRaw` stop being files. Each is a RECONSTRUCTION — the
   // document minus one stylesheet — and no browser receives either; both
   // themes download the whole `preview.html`. Weighing the halves therefore
@@ -333,10 +328,9 @@ describe("validatePreviewPair — size gate (brotli)", () => {
         lightBytes: Buffer.byteLength(servedHtml),
         darkBytes: Buffer.byteLength(servedHtml),
       })
-      // The control: measured per half, this is the state that shipped — not
-      // merely under the hard cap but under the advisory budget too, so the
-      // gate says nothing whatsoever about a payload that is 9% over its
-      // blocking limit on the wire.
+      // The control: measured per half, the payload is under the hard cap and
+      // the advisory budget too, so a per-half gate says nothing about a
+      // payload 9% over its blocking limit on the wire.
       expect(rulesOf(halvesOnly)).not.toContain("file-too-large")
       expect(rulesOf(halvesOnly)).not.toContain("file-size-budget")
 
@@ -372,8 +366,8 @@ describe("validatePreviewPair — size gate (brotli)", () => {
         "file-too-large-raw",
         "file-too-large",
       ])
-      // And it names a path the author can open — `light.html` no longer
-      // exists under this layout, so a section naming it is unactionable.
+      // And it names a path the author can open — `light.html` does not exist
+      // under this layout, so a section naming it is unactionable.
       expect(new Set(issues.map((i) => i.section))).toEqual(
         new Set(["preview.html"])
       )
@@ -475,8 +469,8 @@ describe("validatePreviewPair — disclosure banner", () => {
   })
 
   // The wording has to be checked inside the strip, not across the document:
-  // five previews carry .catalog-dummy captions that also say "더미 데이터", so a
-  // document-wide search keeps passing after the sentence leaves the strip.
+  // .catalog-dummy captions also say "더미 데이터", so a document-wide search
+  // keeps passing after the sentence leaves the strip.
   it("flags a gutted strip even when a caption elsewhere repeats the wording", () => {
     const gutted =
       '<div class="catalog-disclaimer" role="note">이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다.</div>'
@@ -506,9 +500,8 @@ describe("validatePreviewPair — disclosure banner", () => {
     )
   })
 
-  // Entries are Korean-only (docs/adr/0001-korean-design-md-only.md). This used
-  // to exempt a `lang: en` preview; declaring English must not buy a way out of
-  // the Korean disclosure sentences.
+  // Entries are Korean-only (docs/adr/0001-korean-design-md-only.md), so
+  // declaring English must not buy a way out of the Korean disclosure sentences.
   it("holds a preview declaring lang: en to the Korean wording too", () => {
     const english =
       '<div class="catalog-disclaimer" role="note">This catalog is not affiliated with any brand. Values shown are dummy data.</div>'
@@ -546,14 +539,11 @@ describe("validatePreviewPair — disclosure banner", () => {
     expect(rules).not.toContain("missing-disclaimer-banner")
   })
 
-  // Promoted to `block` in D-2, together with the skill files that teach the
-  // strip. The dependency matters: a `block` rule landing before
-  // preview-html-author.md knows about the strip leaves the pipeline unable to
-  // satisfy its own Stage 9a2 gate — the author cannot fix what it was never
-  // told about, K=2 exhausts, Stage 9c ships anyway, and main fails. The author
-  // prompt's side is asserted in `design-md-preview-disclaimer.test.ts`; this
-  // test pins only the verdict.
-  it("blocks", () => {
+  // The block depends on preview-html-author.md teaching the strip: without it
+  // the author cannot fix what it was never told about, the Stage 9a2 gate's
+  // K=2 exhausts, Stage 9c ships anyway, and main fails. The author prompt's side is asserted in
+  // `design-md-preview-disclaimer.test.ts`; this test pins only the verdict.
+  it("blocks a missing strip rather than warning", () => {
     expect(rulesOf(bothThemes(""), "block")).toContain(
       "missing-disclaimer-banner"
     )
@@ -599,11 +589,10 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // The change this rule exists for. A caption that is merely a following
+  // The case this rule exists for. A caption that is merely a following
   // sibling under <body> shares no container with the identifier, so it labels
   // nothing — a reader of the strip sees the government sentence and no
-  // qualifier. Counting captions document-wide accepted this; structure does
-  // not. `public/preview/krds` was in exactly this shape.
+  // qualifier. Counting captions document-wide would accept it.
   it("rejects a caption that only shares <body> with the identifier", () => {
     const siblings =
       '<div class="gov-strip">이 누리집은 대한민국 공식 전자정부 누리집입니다.</div>' +
@@ -618,7 +607,7 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // services/krds.md:486 makes the footer the one sanctioned slot for source
+  // services/krds.md makes the footer the one sanctioned slot for source
   // attribution, so the footer heading naming the publisher is true. Captioning
   // it "표시 예시" would write a falsehood, which is why the exemption is a
   // marker rather than a caption.
@@ -657,9 +646,8 @@ describe("validatePreviewPair — government identifiers", () => {
 
   // An identifier can live in an attribute rather than in prose. A screen
   // reader announces `alt`, and a crawler indexes it, so a standalone copy of
-  // the file carries the claim just as plainly. The old raw-string search
-  // caught these by accident; reading only text nodes would have narrowed the
-  // rule silently.
+  // the file carries the claim just as plainly. Reading only text nodes would
+  // narrow the rule silently.
   it("blocks an identifier that only appears in an attribute value", () => {
     const inAlt =
       '<img src="/logos/demo.svg" alt="대한민국정부 상징">' +
@@ -706,9 +694,8 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // The other half of the scope change: the old check searched the raw file, so
-  // an identifier inside a <style> body counted. Nobody reads a CSS comment, so
-  // this one is dropped on purpose.
+  // Nobody reads a CSS comment, so an identifier inside a <style> body is left
+  // out on purpose.
   it("does not count an identifier that only appears inside a style block", () => {
     const inStyle =
       "<style>/* 대한민국정부 워드마크 자리 */ .x { color: red }</style>" +
@@ -722,12 +709,11 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // Reproduces the historical miss: krds/light.html at b0d88f5 (pre-branch)
-  // carried "공식 전자정부 누리집" captioned in the disclosure strip and
-  // "대한민국정부" uncaptioned in the masthead, 458 chars away. A document-wide
-  // presence check (`html.includes(DUMMY_CAPTION_CLASS)`) was already true
-  // because of the first caption, so the rule stayed silent on the second,
-  // uncaptioned identifier — exactly the case it exists to catch.
+  // One identifier captioned in the disclosure strip, another uncaptioned in
+  // the masthead. A document-wide presence check
+  // (`html.includes(DUMMY_CAPTION_CLASS)`) is true because of the first
+  // caption, so it stays silent on the second, uncaptioned identifier —
+  // exactly the case the rule exists to catch.
   it("blocks when one identifier is captioned and another is not", () => {
     const twoIdentifiersOneCaption =
       '<div class="gov-strip">이 누리집은 대한민국 공식 전자정부 누리집입니다.</div>' +
@@ -765,11 +751,9 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // The masthead seal (services/krds.md:236) is a 44×44 circular emblem
-  // rendered as `<div class="seal" aria-hidden="true"><img … alt=""></div>` —
-  // no text at all. None of the literal phrases can ever match it, so a
-  // preview that renders the seal with zero captions produced
-  // `govIdentifierCount === 0` and the guard never fired. `class="seal"` is a
+  // The masthead seal (services/krds.md) is a 44×44 circular emblem rendered
+  // as `<div class="seal" aria-hidden="true"><img … alt=""></div>` — no text
+  // at all, so none of the literal phrases can match it. `class="seal"` is a
   // structural signal that counts the emblem whether or not any text names it.
   it('counts the masthead seal via class="seal" even though it renders no identifying text', () => {
     const body =
@@ -800,13 +784,10 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // A raw string literal `'class="seal"'` (the first form this rule used) only
-  // matches that exact spelling — it misses a class list like `seal
-  // brand-mark`. A regex over the raw attribute (`classAttrPattern`) fixed that
-  // and was itself replaced by #214: the walk parses attributes, so the class
-  // is a token in a list rather than a substring in a string, and quote style
-  // stops being a variable at all. Three mechanisms, one behaviour — this must
-  // block exactly like the plain `class="seal"` case above.
+  // A search for the literal `class="seal"` misses a class list like `seal
+  // brand-mark`. The walk parses attributes, so the class is a token in a list
+  // rather than a substring, and quote style is not a variable at all. This
+  // must block exactly like the plain `class="seal"` case above.
   it("counts a seal written as part of a class list the same as a bare seal class", () => {
     const body =
       '<div class="seal brand-mark" aria-hidden="true"><img src="/logos/demo.svg" alt=""></div>' +
@@ -820,16 +801,12 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // The disclosure banner is a fixed, page-level notice present in all 34
-  // previews and says nothing about government identifiers — it is not a
-  // per-identifier label, and an identifier inside its own prose is as
-  // unlabelled as one anywhere else. The counting rule had a version of this
-  // bug for a different reason (it erased banner prose from the identifier side
-  // while never counting the banner on the caption side, so the identifier
-  // vanished from both); the structural rule cannot repeat that, because
-  // `.catalog-disclaimer` is simply not one of the two classes that make a
-  // label host. The fixture stays either way: this markup has no
-  // `.catalog-dummy` anywhere, so the rule must block.
+  // The disclosure banner is a fixed, page-level notice in every preview and
+  // says nothing about government identifiers — it is not a per-identifier
+  // label, and an identifier inside its own prose is as unlabelled as one
+  // anywhere else. `.catalog-disclaimer` is not one of the two classes that
+  // make a label host, and this markup has no `.catalog-dummy` anywhere, so the
+  // rule must block.
   it("blocks a government identifier that appears only inside the disclosure banner's own prose", () => {
     const disclaimerWithIdentifier =
       '<div class="catalog-disclaimer" role="note">이 카탈로그는 대한민국정부 누리집과 ' +
@@ -846,13 +823,11 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // This shipped as a warn on purpose: a block would have left the pipeline
-  // unable to satisfy its own Stage 9a2 gate, because preview-html-author.md
-  // said nothing about government identity and no author could fix what it had
-  // never been told. Both halves of that transition are done — the prompt now
-  // teaches the axis and `public/preview` is at zero occurrences — so the two
-  // assertions live in one test. If the guidance is ever stripped back out of
-  // the author, this fails here rather than silently on the next onboarding.
+  // The block depends on preview-html-author.md teaching government identity:
+  // no author can fix what it was never told, so without it the pipeline cannot
+  // satisfy its own Stage 9a2 gate. The two assertions live in one test, so if
+  // the guidance is stripped out of the author, this fails here rather than
+  // silently on the next onboarding.
   it("blocks, and the author prompt it depends on teaches the axis", () => {
     const input = makeInput({
       lightRaw: makeHtml({ body: GOV_BODY }),
@@ -874,9 +849,9 @@ describe("validatePreviewPair — government identifiers", () => {
 })
 
 describe("rights-reserved-claim", () => {
-  // krds carried `© Ministry of the Interior and Safety, Republic of Korea. All
-  // rights reserved.` in a footer this repository wrote. Bucket E removed it, so
-  // public/preview is at zero — this rule exists to keep it there.
+  // A footer this repository writes must not reserve rights in a brand's voice,
+  // as `© Ministry of the Interior and Safety, Republic of Korea. All rights
+  // reserved.` does.
   it("blocks a reservation of rights in a brand's voice", () => {
     const body =
       "<footer>© Demo Ministry, Republic of Korea. All rights reserved.</footer>" +
@@ -1316,8 +1291,9 @@ describe("validatePreviewPair — responsive heuristics", () => {
     expect(rulesOf(input, "warn")).not.toContain("no-mobile-collapse")
   })
 
-  // `/minmax\([^)]*\)/` stopped at min()'s ")", leaving ", 1fr)" behind —
-  // read as a bare track by scanCss and as a second track by countTracks.
+  // A regex like `/minmax\([^)]*\)/` stops at min()'s ")", leaving ", 1fr)"
+  // behind — read as a bare track by scanCss and as a second track by
+  // countTracks.
   it("does not read a nested minmax() as a bare 1fr track", () => {
     const input = makeInput({
       lightRaw: makeHtml({
@@ -1329,7 +1305,7 @@ describe("validatePreviewPair — responsive heuristics", () => {
   })
 
   it("counts a nested minmax() as a single track", () => {
-    // One column, no @media needed — the leftover used to make it two.
+    // One column, no @media needed — a leftover ", 1fr)" would make it two.
     const input = makeInput({
       lightRaw: makeHtml({
         style:
@@ -1354,7 +1330,7 @@ describe("validatePreviewPair — responsive heuristics", () => {
 
   it("counts only the genuinely bare declaration", () => {
     // bareOneFr counts declarations, so "exactly once" needs two of them.
-    // Before the fix this message said "has 2 bare".
+    // Counting the nested minmax() as bare would say "has 2 bare".
     const input = makeInput({
       lightRaw: makeHtml({
         style:
@@ -1400,8 +1376,8 @@ describe("validatePreviewPair — responsive heuristics", () => {
 
   it("expands a numeric repeat() holding a nested minmax()", () => {
     // replaceMinmax runs before the repeat() expansion, so the inner call is
-    // one token by the time the body is split — the leftover used to read as
-    // a bare track AND as extra tracks.
+    // one token by the time the body is split — a leftover would read as a
+    // bare track AND as extra tracks.
     const input = makeInput({
       lightRaw: makeHtml({
         style:
@@ -1430,11 +1406,10 @@ describe("validatePreviewPair — responsive heuristics", () => {
 
 // ── reduced motion ───────────────────────────────────────────────────────────
 
-// #395: a preview that moves must carry a reduced-motion block that applies.
-// Motion and "applies" are the shipped-catalogue gate's definitions (#443,
-// `reduced-motion-block.ts`), so a draft the warn passes is one the gate
-// passes, short of the declarations inside the block — the cases that flipped
-// from a first version say why.
+// A preview that moves must carry a reduced-motion block that applies.
+// Motion and "applies" are the shipped-catalogue gate's definitions
+// (`reduced-motion-block.ts`), so a draft the warn passes is one the gate
+// passes, short of the declarations inside the block.
 describe("validatePreviewPair — reduced motion", () => {
   const RULE = "reduced-motion-missing"
   const RESET =
@@ -1446,9 +1421,8 @@ describe("validatePreviewPair — reduced motion", () => {
     makeInput({ lightRaw: makeHtml({ style, body }) })
   // The gate's verdict on the same file. Every case below that judges a whole
   // file asserts the warn agrees with it, so "a draft the warn passes is one
-  // the gate passes" is checked, not just claimed — a first version claimed it
-  // and was wrong. The halves-only case at the end is the exception, and says
-  // why.
+  // the gate passes" is checked, not just claimed. The halves-only case at the
+  // end is the exception, and says why.
   const FORM = normalizeCss(
     reducedMotionBlock(
       readRepoFile(PREVIEW_HTML_AUTHOR_AGENT),
@@ -1521,10 +1495,10 @@ describe("validatePreviewPair — reduced motion", () => {
   it("does not take another spelling of the head for the block", () => {
     // The gate compares the block letter for letter with the author prompt's,
     // so a head written any other way fails it — even one the browser reads
-    // the same (`screen and`, the boolean form, `not (… no-preference)`). A
-    // first version accepted those three and so passed drafts the gate blocks
-    // (PR #519 review). The last two the browser rejects outright: `only` needs
-    // a media type after it, and `not(` is a function token.
+    // the same (`screen and`, the boolean form, `not (… no-preference)`).
+    // Accepting those would pass drafts the gate blocks. The last two the
+    // browser rejects outright: `only` needs a media type after it, and `not(`
+    // is a function token.
     for (const prelude of [
       "screen and (prefers-reduced-motion: reduce)",
       "(prefers-reduced-motion)",
@@ -1539,8 +1513,7 @@ describe("validatePreviewPair — reduced motion", () => {
 
   it("does not take a block that misses some viewers for one", () => {
     // Each of these stops motion only in some contexts or for some widths —
-    // the gate rejects every one, so the warn must not pass them. A first
-    // version accepted the `@supports` nesting and the `not … and` forms.
+    // the gate rejects every one, so the warn must not pass them.
     for (const style of [
       `@supports (display: grid) { ${REDUCE} }`,
       `@media print { ${REDUCE} }`,
@@ -1639,8 +1612,7 @@ describe("validatePreviewPair — reduced motion", () => {
 // A CSS-wide keyword is only valid as the *whole* value. `font: 700 15px/1
 // inherit` is invalid, so the browser drops the declaration at parse time and
 // the element keeps the inherited (or UA button) font — while the same rule's
-// `color` still applies, so the page looks nearly right. wanted shipped 48 of
-// these and teamsparta 4 (#355).
+// `color` still applies, so the page looks nearly right.
 describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () => {
   function withStyle(style: string): PreviewValidationInput {
     return makeInput({
@@ -1693,15 +1665,15 @@ describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () =>
 
   it("blocks a shorthand with no font-family", () => {
     // `font-family` is required at the end of the shorthand; without it the
-    // declaration is invalid and dropped just like the keyword case. wanted
-    // shipped 34 of these (`.field-label { font: 500 13px/1.2; }`).
+    // declaration is invalid and dropped just like the keyword case
+    // (`.field-label { font: 500 13px/1.2; }`).
     for (const value of [
       "500 13px/1.2",
       "500 16px/1",
       "700 12px",
       "13px",
-      // A spaced math function used to split into several tokens, so the size
-      // was never the last one and the missing family went unnoticed.
+      // A spaced math function is one token: split into several, the size is
+      // never the last one and the missing family goes unnoticed.
       "700 calc(1rem + 2px)/1.2",
       "500 clamp(13px, 2vw, 15px)",
       "700 clamp(1rem, 2vw, 1.5rem)",
@@ -1754,7 +1726,7 @@ describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () =>
   })
 
   it("blocks a keyword followed by a quoted family", () => {
-    // Stripping quotes before the keyword-alone test used to reduce this to a
+    // Stripping quotes before the keyword-alone test would reduce this to a
     // bare `inherit` and pass it.
     expect(
       rulesOf(withStyle(`.a { font: inherit "Open Sans"; }`), "block")
@@ -1774,9 +1746,9 @@ describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () =>
   })
 
   it("sees the rule right after a statement at-rule", () => {
-    // `@import …;` / `@layer a, b;` have no block. The rule splitter used to
-    // glue them onto the next rule's selector and skip that rule — gmarket
-    // opens with two @imports, so its first rule was never scanned.
+    // `@import …;` / `@layer a, b;` have no block. Glued onto the next rule's
+    // selector, they would make the splitter skip that rule — a sheet that
+    // opens with @imports would never have its first rule scanned.
     for (const style of [
       '@import url("https://example.com/x.css");\n.btn { font: 700 15px/1 inherit; }',
       "@layer reset, base;\n.btn { font: 700 15px/1 inherit; }",
@@ -1838,10 +1810,9 @@ describe("validatePreviewPair — font shorthand with a CSS-wide keyword", () =>
 
 // A browser does not skip a "}" that closes nothing. It reads it into the next
 // rule's prelude, finds no selector there, and drops that rule with its block.
-// seed-design shipped two from the commit its samples section came in with: a
-// bare one in the page's sheet and one with the dark scope in front of it in
-// the dark sheet. Each took the `@media (max-width: 720px)` block behind it,
-// so the sample grids never collapsed at any width. Nothing here reported it.
+// A stray brace can sit bare in the page's sheet or with the dark scope in
+// front of it in the dark sheet. Either takes an `@media (max-width: 720px)`
+// block behind it, and the grids it collapses never collapse at any width.
 describe("validatePreviewPair — stray closing brace", () => {
   const RULE = "stray-closing-brace"
   const MEDIA = "@media (max-width: 720px) { .b { color: blue; } }"
@@ -2296,7 +2267,7 @@ describe("validatePreviewPair — stray closing brace", () => {
 
 // A `role="img"` mockup is flattened to one picture for assistive tech, but a
 // real control inside it still takes Tab focus — a focus stop with nothing to
-// announce. yeogi's map mockup carried two zoom buttons (#356).
+// announce.
 describe("validatePreviewPair — focusable control inside role=img", () => {
   function withBody(inner: string): PreviewValidationInput {
     const body = `<main class="hero"><img src="/logos/demo.png" alt="데모">${inner}</main>`
@@ -2405,9 +2376,9 @@ describe("validatePreviewPair — focusable control inside role=img", () => {
   })
 })
 
-// ── review-hardening regressions (PR #166 Gemini feedback) ───────────────────
+// ── markup and CSS edge cases ────────────────────────────────────────────────
 
-describe("validatePreviewPair — review hardening", () => {
+describe("validatePreviewPair — markup and CSS edge cases", () => {
   it("accepts single-quoted attributes in structural checks", () => {
     const single = (theme: "light" | "dark") =>
       [
@@ -2457,9 +2428,9 @@ describe("validatePreviewPair — review hardening", () => {
   })
 
   it("scopes color hygiene to CSS surfaces, not display text", () => {
-    // bezier precedent: hero copy and stat cards legitimately *display* the
-    // brand hex as text — only CSS-bearing surfaces (style blocks, style/fill/
-    // stroke attributes) are hygiene targets.
+    // Hero copy and stat cards legitimately *display* the brand hex as text —
+    // only CSS-bearing surfaces (style blocks, style/fill/stroke attributes)
+    // are hygiene targets.
     const textOnly = makeInput({
       lightRaw: makeHtml({
         body: '<main><img src="/logos/demo.png" alt=""><p>Primary #6157ea</p></main>',
@@ -2796,10 +2767,9 @@ describe("validatePreviewPair — swatch-catalog", () => {
     expect(rulesOf(input, "block")).not.toContain("swatch-catalog")
   })
 
-  // ── issue #222: the four escape paths of the old line-based scan ───────────
-  // Each fixture flips the verdict. They are written before the fix so the
-  // failures are visible in history — `git show` on the test commit reproduces
-  // the old behaviour of every path.
+  // ── how a line-based scan miscounts ────────────────────────────────────────
+  // Each fixture is a layout a line-based scan miscounts, and flips the verdict
+  // if the count stops following the markup's structure.
 
   /** A single fill-only chip. */
   function chip(i: number): string {
@@ -2807,9 +2777,9 @@ describe("validatePreviewPair — swatch-catalog", () => {
   }
 
   it("counts a fill whose start tag is wrapped across lines", () => {
-    // Path 1. A line-based scan cannot match an element whose open tag, style,
-    // and close tag land on different lines, so it read 24 as 0 — a false pass:
-    // the gate went green while the swatch catalogue rendered.
+    // A line-based scan cannot match an element whose open tag, style, and
+    // close tag land on different lines, so it reads 24 as 0 — a false pass:
+    // the gate goes green while the swatch catalogue renders.
     const body = Array.from(
       { length: 24 },
       (_, i) =>
@@ -2823,9 +2793,9 @@ describe("validatePreviewPair — swatch-catalog", () => {
   })
 
   it("does not over-count when a data-theme-only wrapper is wrapped across lines", () => {
-    // Path 2, and the one that errs the other way. 9 shared + 9 light + 9 dark
-    // renders 18 per theme and must pass, but splitting the wrapper attribute
-    // from its fill broke attribution and read 27 — the false block that the
+    // The one that errs the other way. 9 shared + 9 light + 9 dark renders 18
+    // per theme and must pass, but splitting the wrapper attribute from its
+    // fill breaks attribution and reads 27 — the false block that the
     // `shared + max` formula exists to prevent.
     const group = (n: number, theme?: "light" | "dark", offset = 0): string => {
       const attr = theme ? `\n  data-theme-only="${theme}"` : ""
@@ -2843,10 +2813,9 @@ describe("validatePreviewPair — swatch-catalog", () => {
   })
 
   it("attributes a fill that follows a closed wrapper to no theme", () => {
-    // Path 3. Six lines of light1 + shared1 + dark3 render shared 6 +
-    // max(6, 18) = 24 and must block. The old scan never checked whether the
-    // wrapper had already closed, so it bound each shared chip to the light
-    // wrapper before it and read 18.
+    // Six lines of light1 + shared1 + dark3 render shared 6 + max(6, 18) = 24
+    // and must block. A scan that does not check whether the wrapper has
+    // closed binds each shared chip to the light wrapper before it and reads 18.
     const line = (i: number): string =>
       `<div data-theme-only="light">${chip(i)}</div>${chip(i + 100)}` +
       `<div data-theme-only="dark">${chip(i + 200)}${chip(i + 300)}${chip(i + 400)}</div>`
@@ -2859,10 +2828,9 @@ describe("validatePreviewPair — swatch-catalog", () => {
   })
 
   it("counts both elements when the same tag nests on one line", () => {
-    // Path 4, and the only one already live in a shipped file: bezier uses
-    // `<span class="av" …><span class="ic" …>`. Non-greedy matching stopped at
-    // the inner close tag, so the outer fill was never counted — bezier read 7
-    // by scan and 12 by DOM. 12 nested pairs render 24 and must block.
+    // Markup can nest the same tag on one line (`<span …><span …></span></span>`).
+    // Non-greedy matching stops at the inner close tag, so the outer fill is
+    // never counted. 12 nested pairs render 24 and must block.
     const body = Array.from(
       { length: 12 },
       (_, i) =>
@@ -2917,11 +2885,11 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
       '<style>[data-theme="dark"]{}</style>\n</head>'
     )
 
-  // gs-shop after PR #316 trimmed a caption: the elevation cell's template
-  // stayed, the `<p class="cell-note">` in front of it went, and the swap took
-  // the demo `<div>` — dark lost the dialog and snackbar. End to end, through
-  // the same parse the shipping gate uses.
-  it("blocks the incident, read from the file the way the gate reads it", () => {
+  // A caption trimmed from in front of a template: the template stays, the
+  // `<p class="cell-note">` in front of it goes, and the swap takes the demo
+  // `<div>` — dark loses the dialog and snackbar. End to end, through the same
+  // parse the shipping gate uses.
+  it("blocks a swap left facing the wrong node, read the way the gate reads it", () => {
     const html = mergedFile(
       '<div class="demo demo--stack"><div class="snackbar">장바구니에 담았습니다</div></div>' +
         '<template data-theme-variant="dark"><p class="cell-note">다크 메모</p></template>'
@@ -2936,7 +2904,7 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
       })
     ).issues.find((i) => i.rule === "dark-swap-anchor")
     // block, not warn: bulk CI prints warns only with --verbose and never
-    // fails on them, and the incident was a hand edit only CI could catch.
+    // fails on them, and such a slip is a hand edit only CI can catch.
     expect(found?.severity).toBe("block")
     expect(found?.section).toBe("preview.html")
     expect(found?.fix).toContain("div.demo.demo--stack → p.cell-note")

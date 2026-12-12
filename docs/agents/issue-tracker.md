@@ -54,6 +54,17 @@ GitHub 이슈를 만든다.
 
 위 **이슈 읽기**대로 읽는다.
 
+## 티켓 집기
+
+티켓(이슈)을 집어 작업을 시작하는 모든 세션에 적용한다. `/implement` 로 시작하든, `/tdd` 나 `/diagnosing-bugs` 로 시작하든, 손으로 시작하든 같다. 아래 「웨이파인딩 조작」의 맵 자식 티켓도 이 절대로 집는다.
+
+1. **고르기 전에 본다**: `pnpm issues:frontier` 가 열린 이슈를 한 번에 읽어 표로 보여 준다. 열린 선행 이슈가 있는 것(아래 **블로킹**의 이슈 의존성, 또는 본문의 `## Blocked by` 머리글 아래나 `Blocked by:` 줄에 적힌 열린 이슈)은 빼고, 나머지 가운데 담당자가 있거나 이 클론의 로컬 브랜치 이름, 또는 `origin/main` 에 없는 로컬 커밋 제목(어느 브랜치와 워크트리, 분리된 HEAD 든)에 그 번호가 나오는 것을 "진행 중일 수 있음"으로 표시하고 그 단서를 아래 줄에 적는다. `origin/main` 은 마지막 fetch 기준이고(없으면 `git fetch origin` 하라고 알리고 멈춘다, 비교에 git 2.41 이상이 필요하다), 다른 PC 나 클라우드 세션의 작업은 담당자로만 보인다. 본문의 선행은 세 꼴을 읽는다. `## Blocked by` 머리글은 같거나 높은 단계의 다음 머리글이나 가로줄(`---`) 전까지의 `#<n>` 을 모두 읽고, 번호가 없으면(`None - can start immediately`) 막히지 않은 것으로 본다. 한 줄 `Blocked by` 는 `by` 뒤에 콜론이 있으면(`Blocked by : #<n>` 처럼 앞에 공백이 있어도) 그 줄의 `#<n>` 을 모두 읽고, 콜론이 없으면 다음 낱말이 `#<n>` 일 때만 읽는다(굵게 쓴 `**#<n>**`, 링크, 인라인 코드 안의 번호도 된다. 콜론 없는 줄을 이렇게 좁히는 것은 `Blocked by design, …` 같은 문장을 거르려는 것이다). 번호 없는 `Blocked by` 줄(`Blocked by:`, 굵은 `**Blocked by**` 나 `__Blocked by__`, 맨 `Blocked by`)은 그 아래 목록을 머리글이나 가로줄 전까지 읽는다. 빈 줄은 목록을 끝내지 않지만(항목 사이에 빈 줄을 둔 목록도 하나로 읽는다), 빈 줄 다음 줄이 목록 항목이나 항목 아래 들여 쓴 줄이 아니면 거기서 끝난다. 세 꼴 모두 펜스 코드 블록(```` ``` ````, `~~~`, 목록 항목이나 인용 안에서 연 것과 목록 항목 아래 들여 쓴 것 포함. 그렇게 연 블록은 닫히지 않아도 그 항목이나 인용이 끝나는 줄에서 끝난다)과 HTML 주석(`<!-- -->`) 안은 읽지 않고, 네 칸 들여쓴 코드는 일반 글로 읽는다. `CaesiumY/ko-design-md#<n>` 같은 완전 표기와 이슈 주소는 읽지 않으니 선행은 `#<n>` 으로 적는다. GraphQL 로 읽지 못하면(위 **GraphQL 이 막힌 환경**, 네트워크 오류 등) 이 명령이 첫 오류를 찍고 REST 로 읽는다. REST 는 열린 이슈 수를 주지 않아, 읽는 사이 닫힌 이슈가 빠진 것은 알아채지 못한다.
+2. **집기**: 고른 이슈에 `gh issue edit <n> --add-assignee @me` 를 한다. 이것이 세션의 첫 쓰기다. GraphQL 이 막힌 환경에서는 `gh issue edit` 도 실패하니 REST 로 지정한다: `gh api --method POST "repos/{owner}/{repo}/issues/<n>/assignees" -f "assignees[]=$(gh api user --jq .login)"`. REST 에서는 `@me` 가 풀리지 않아 로그인 이름을 `gh api user --jq .login` 으로 얻는다. 브랜치를 만들거나 파일을 고치기 전에 한다. 담당자는 모든 세션과 사람에게 보이는 흔적이지만, 로컬 브랜치는 이 클론에서만, 원격에 올리지 않은 커밋은 그 워크트리에서만 보인다.
+3. "진행 중일 수 있음"인 이슈는 단서(그 브랜치의 커밋, 담당자)를 확인해 멈춘 일로 판단될 때만 집는다. 이 저장소는 PR 을 squash 로 머지하므로 머지된 브랜치의 커밋도 `origin/main` 에 없는 것으로 남아, 로컬 브랜치를 지우기 전까지 단서로 나온다. 브랜치 단서는 `gh pr list --head <브랜치> --state merged` 로 머지됐는지 먼저 본다. 단서의 한계는 둘 더 있다. 두 브랜치가 나눈 커밋은 그중 한 브랜치에만 세어지고, 날짜나 폭 같은 숫자가 이슈 번호와 같으면 그 번호의 단서로 잡힌다.
+4. 일을 놓으면 `gh issue edit <n> --remove-assignee @me` 로 담당자를 푼다. GraphQL 이 막혔으면 2단계의 REST 명령을 `--method DELETE` 로, 같은 `assignees[]` 인자와 함께 쓴다.
+
+본문이나 제목에 `@claude` 가 든 이슈는 담당자를 지정하는 순간 Claude Code 워크플로가 돈다(`.github/workflows/claude.yml` 의 `assigned` 이벤트). 그런 이슈는 담당자를 지정하기 전에 사용자에게 확인한다.
+
 ## 웨이파인딩 조작
 
 `/wayfinder` 가 쓴다. **맵**은 이슈 하나이고 **자식** 이슈가 티켓이다.
@@ -61,8 +72,8 @@ GitHub 이슈를 만든다.
 `wayfinder:*` 라벨은 아직 이 저장소에 없다. 처음 쓸 때 `gh label create` 로 만들고 `.github/labels.json` 에도 반영한다(`CONTRIBUTING.md` §6).
 
 - **맵**: `wayfinder:map` 라벨이 붙은 이슈 하나. 본문은 쉬운 말 요약 1~3줄로 시작하고, 그 아래에 Notes / Decisions-so-far / Fog 를 담는다. `gh issue create --label wayfinder:map`.
-- **자식 티켓**: GitHub 서브이슈로 맵에 연결한 이슈(위 **이슈를 부모의 서브이슈로 붙이기** 참고). 서브이슈를 못 쓰면 맵 본문의 태스크 리스트에 넣고 자식 본문 맨 위에 `Part of #<map>` 을 적는다. 라벨은 `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). 집으면 그 티켓을 작업자에게 할당한다.
+- **자식 티켓**: GitHub 서브이슈로 맵에 연결한 이슈(위 **이슈를 부모의 서브이슈로 붙이기** 참고). 서브이슈를 못 쓰면 맵 본문의 태스크 리스트에 넣고 자식 본문 맨 위에 `Part of #<map>` 을 적는다. 라벨은 `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`).
 - **블로킹**: GitHub **네이티브 이슈 의존성** — UI 에 보이는 정본 표현이다. `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>` 로 간선을 추가한다. `<blocker-db-id>` 는 블로커의 숫자 **database id** 다(`gh api repos/<owner>/<repo>/issues/<n> --jq .id` — `#number` 도 `node_id` 도 _아니다_). GitHub 이 `issue_dependencies_summary.blocked_by`(열린 블로커만 — 실시간 게이트)를 보고한다. 의존성을 못 쓰면 자식 본문 맨 위의 `Blocked by: #<n>, #<n>` 줄로 대신한다. 블로커가 전부 닫히면 풀린다.
-- **프런티어 조회**: 맵의 열린 자식을 나열하고(`gh issue list --state open`, 맵의 서브이슈 / 태스크 리스트로 한정) 열린 블로커가 있거나(`issue_dependencies_summary.blocked_by > 0`, 또는 `Blocked by` 줄의 열린 이슈) 담당자가 있는 것을 뺀다. 맵 순서상 첫 번째가 이긴다.
-- **집기**: `gh issue edit <n> --add-assignee @me` — 세션의 첫 쓰기.
+- **프런티어 조회**: 맵의 열린 자식을 나열하고(`gh issue list --state open`, 맵의 서브이슈 / 태스크 리스트로 한정) 열린 블로커가 있거나(`issue_dependencies_summary.blocked_by > 0`, 또는 `Blocked by` 줄의 열린 이슈) 담당자가 있는 것을 뺀다. 맵 순서상 첫 번째가 이긴다. `pnpm issues:frontier` 는 같은 블로커 기준으로 저장소 전체를 보여 주되 담당자가 있는 것을 빼지 않고 표시만 하므로, 맵의 자식으로 좁히고 표시된 것을 빼서 읽는다.
+- **집기**: 위 「티켓 집기」대로 한다.
 - **해소**: `gh issue comment <n> --body "<answer>"`, 이어서 `gh issue close <n>`, 그리고 맵의 Decisions-so-far 에 컨텍스트 포인터(요지 + 링크)를 덧붙인다.

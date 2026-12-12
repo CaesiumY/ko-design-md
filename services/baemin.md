@@ -2,7 +2,7 @@
 name: 배달의민족
 slug: baemin
 category: delivery
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: 2026-05-18
 lang: ko
 logo: https://getdesign.kr/logos/baemin.svg
@@ -404,6 +404,12 @@ fonts:
   font-display-script: BM YEONSUNG   # 연성체
   font-body: Pretendard Variable, Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif
   font-display-cursive: BM GLIM   # "그림글자" — 배달이 마스코트가 한글 신체를 이룸 [src:12]
+font-display-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/subsets/BMHANNAPro-dynamic-subset.css
+font-display-thin-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css
+font-display-rounded-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/subsets/BMJUA-dynamic-subset.css
+font-display-bold-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css
+font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/subsets/BMYEONSUNG-dynamic-subset.css
+font-body-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 ---
 
 배달의민족은 음식 배달과 장보기 쇼핑 앱이고 [src:2], 밝은 민트 [src:1][src:14]와 길거리 간판에서 모티브를 얻은 서체 [src:7]로 손맛을 낸다.
@@ -584,11 +590,15 @@ fonts:
 
 ## Typography
 
+> **글꼴 주소 추가(2026-12-12).** 표시 서체 여섯(한나체 Pro, 한나체 Air, 주아체, 도현체, 연성체, 그리고 `font-display` 목록의 둘째 이름인 한나체)의 불러오는 주소를 적었다. 앞의 다섯은 각자의 주소 키에, 한나체는 키 하나에 주소 하나라 아래 본문 문장에 적는다. 우아한형제들의 글꼴 라이선스 정책은 이 여섯을 이름으로 들어 무료 배포 글꼴로 적고, SIL Open Font License 1.1 로 허락한다 [src:16]. 주소는 우아한형제들 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다. 본문 서체 Pretendard Variable 의 주소도 적었다. 배민 웹은 이 서체의 v1.3.9 variable 스타일시트를 jsDelivr 에서 불러오고(2026-12-12 확인) [src:14], 주소 키에는 같은 판의 동적 서브셋 시트를 적었다. Pretendard 는 SIL Open Font License 1.1 이다 [src:17]. 글림체는 주소를 적지 않는다. 배민은 글림체를 설치할 수 있는 폰트가 아닌 그림글자로 내놓았고, 자음과 모음을 하나씩 끌어다 조합해 쓰는 것이라고 적는다 [src:9].
+
 배민의 타이포그래피는 두 갈래로 분리된다. **헤드라인은 한글 손글씨 시리즈(BM 한나/주아/도현/연성/글림체)**, **본문은 Pretendard Variable**. 한나체 line-height는 1.0~1.1로 본문 1.5보다 훨씬 좁고, 디스플레이 사이즈는 일반 웹 폰트 스케일보다 1.5~2배 크다 [src:12].
 
 ### Font families
 
 BM 시리즈는 모두 SIL Open Font License 1.1로 상업·임베딩 무료다 [src:5][src:10][src:11]. 핸드오프는 5종을 jsDelivr `fonts-archive` 미러를 통해 woff2/woff로 로드한다. 2024 리브랜드 시점에 자체 폰트 **WORK**가 공개됐지만 외부 배포 전이므로 본 문서 스택은 한나체 시리즈를 유지한다 [src:1].
+
+불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 스타일시트다. `<link rel="stylesheet">` 나 `@import` 로 부르면 `font-family` 가 글꼴 목록의 이름(`BM HANNA Pro`, `BM HANNA Air`, `BM JUA`, `BM DOHYEON`, `BM YEONSUNG`)으로, 굵기는 400 으로 선언된다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 를 같은 방법으로 불러오면 `BM HANNA 11yrs` 로 선언된다. 본문 서체 Pretendard Variable 은 `font-body-src` 의 동적 서브셋 스타일시트에서 불러온다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
 
 ### Type scale & semantic classes
 
@@ -1270,5 +1280,7 @@ iOS 상태표시줄 아래 위치하는 검색 화면 헤더. 좌측 `←` back,
 11. https://noonnu.cc/en/font_page/55 — 도현체 SIL OFL 1.1 라이선스
 12. https://www.newswatch.kr/news/articleView.html?idxno=57219 — 배달이친구들 한명수 CCO 인용
 13. https://www.iconsumer.or.kr/news/articleView.html?idxno=4988 — 배민 폰트 마케팅, B급 문화 페르소나
-14. https://www.baemin.com — 배민 웹. 페이지가 싣는 `_next/static/css/` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-color-*`·`--sem-*`·`--com-*` 커스텀 프로퍼티를 담는다.
+14. https://www.baemin.com — 배민 웹. 페이지가 싣는 `_next/static/css/` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-color-*`·`--sem-*`·`--com-*` 커스텀 프로퍼티를 담는다. 같은 페이지가 jsDelivr 의 Pretendard Variable v1.3.9 스타일시트를 `<link rel="stylesheet">` 로 부른다.
 15. https://ceo.baemin.com — 배민 사장님 사이트. 페이지가 싣는 `ceo-cdn.baemin.com` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-blue-*`·`--sem-blue-*` 커스텀 프로퍼티를 담는다.
+16. https://www.woowahan.com/fonts/license — 우아한형제들의 배달의민족 글꼴 라이선스 정책. 무료 배포 글꼴(한나체, 한나체 Air, 한나체 Pro, 주아체, 도현체, 연성체 등)의 사용 범위, 예약 글꼴 이름과 SIL Open Font License 1.1 전문을 싣는다. **봇 요청에는 403을 반환한다(WAF)** — 브라우저로 열어야 읽힌다.
+17. https://github.com/orioncactus/pretendard — Pretendard 저장소. 글꼴과 라이선스(SIL Open Font License 1.1), 버전별 웹 글꼴 스타일시트를 싣는다.
