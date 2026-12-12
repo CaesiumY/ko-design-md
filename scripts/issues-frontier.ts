@@ -118,6 +118,17 @@ if (incomplete !== null) {
   process.exit(1)
 }
 
+// Every local clue is measured against origin/main; without it git stops at
+// the first comparison, so say what to do instead of passing on git's error.
+try {
+  attempt("git", ["rev-parse", "--verify", "--quiet", "origin/main^{commit}"])
+} catch {
+  console.error(
+    "origin/main 이 없다. `git fetch origin` 으로 받은 뒤 다시 돌린다(원격 이름이 origin 이어야 한다)."
+  )
+  process.exit(1)
+}
+
 const worktrees = run("git", ["worktree", "list", "--porcelain"])
 const work = readLocalWork(
   run("git", [

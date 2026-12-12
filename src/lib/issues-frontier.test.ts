@@ -295,6 +295,23 @@ describe("buildFrontier", () => {
       "a Blocked by heading inside a code block",
       "```md\n## Blocked by\n\n#882\n```",
     ],
+    [
+      "a Blocked by line inside a code block",
+      "## 재현\n\n```\nBlocked by: #882\n```",
+    ],
+    ["a Blocked by line inside an HTML comment", "<!-- Blocked by: #882 -->"],
+    [
+      "an issue inside an HTML comment in the section",
+      "## Blocked by\n\n<!-- 예: #882 -->\nNone",
+    ],
+    [
+      "an issue inside an HTML comment over several lines",
+      "## Blocked by\n\n<!--\n#882\n-->\nNone",
+    ],
+    [
+      "an issue after an HTML comment never closed",
+      "## Blocked by\n\n<!-- 예시\n#882",
+    ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
       "an issue after a ~~~ line inside a ``` block",
@@ -351,6 +368,8 @@ describe("buildFrontier", () => {
       "after a fence indented four spaces, which is not a fence",
       "## Blocked by\n\n    ```\n#882",
     ],
+    ["after a closed HTML comment", "## Blocked by\n\n<!-- 예: #12 -->\n#882"],
+    ["as a line after a closed code block", "```\n예시\n```\nBlocked by: #882"],
     ["after a closed code block", "## Blocked by\n\n~~~\n# 주석\n~~~\n\n#882"],
     [
       "after a code block a longer fence closes",

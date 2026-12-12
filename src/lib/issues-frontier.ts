@@ -117,7 +117,7 @@ export interface Place {
 export interface LocalWork {
   branches: Array<{
     name: string
-    /** Commits not in origin/main; null when git could not compare the two. */
+    /** Commits not in origin/main; null when the branch shares no history with it. */
     ahead: number | null
     worktree: string | null
   }>
@@ -239,8 +239,8 @@ const ISSUE_REF = /(?<![\w/])#(\d+)/g
 // The form most tickets here use: a `Blocked by` heading with the blockers on
 // the lines under it. The section runs to the next heading of the same or a
 // higher level, or a rule; a section with no reference (`None - can start
-// immediately`) blocks nothing. Lines in fenced code are neither headings nor
-// blockers. A setext heading (text underlined with `===`) does not end it.
+// immediately`) blocks nothing. A setext heading (text underlined with `===`)
+// does not end it.
 // `#968` alone on a line is not a heading: a heading needs a space after `#`.
 const BLOCKED_BY_HEADING = /^ {0,3}(#{1,6})[ \t]+\**blocked[ \t-]+by\b(.*)$/i
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
@@ -253,11 +253,18 @@ const CLOSING_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
 const namesOpen = (text: string, open: ReadonlySet<number>) =>
   [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
 
-function blockedBySection(body: string, open: ReadonlySet<number>): boolean {
-  let sectionLevel: number | null = null
+// An HTML comment, closed or running to the end of the body, as GitHub hides it.
+const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g
+
+/**
+ * The body's lines a reader sees: HTML comments and fenced code removed, so
+ * that a template or an example quoted in code names no blocker. Both forms
+ * of the Blocked by fallback read only these lines.
+ */
+function visibleLines(body: string): Array<string> {
+  const lines: Array<string> = []
   let fence: string | null = null
-  for (const line of body.split(/\r?\n/)) {
-    const fenceMark = FENCE.exec(line)?.[1] ?? null
+  for (const line of body.replace(HTML_COMMENT, "").split(/\r?\n/)) {
     if (fence !== null) {
       const closer = CLOSING_FENCE.exec(line)?.[1] ?? null
       const closes =
@@ -267,10 +274,19 @@ function blockedBySection(body: string, open: ReadonlySet<number>): boolean {
       if (closes) fence = null
       continue
     }
-    if (fenceMark !== null) {
-      fence = fenceMark
-      continue
-    }
+    const fenceMark = FENCE.exec(line)?.[1] ?? null
+    if (fenceMark !== null) fence = fenceMark
+    else lines.push(line)
+  }
+  return lines
+}
+
+function blockedBySection(
+  lines: Array<string>,
+  open: ReadonlySet<number>
+): boolean {
+  let sectionLevel: number | null = null
+  for (const line of lines) {
     const blockedBy = BLOCKED_BY_HEADING.exec(line)
     const heading = HEADING.exec(line)
     if (blockedBy) {
@@ -288,11 +304,12 @@ function blockedBySection(body: string, open: ReadonlySet<number>): boolean {
 }
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
-  for (const [, colon, rest] of body.matchAll(BLOCKED_BY_LINE)) {
+  const lines = visibleLines(body)
+  for (const [, colon, rest] of lines.join("\n").matchAll(BLOCKED_BY_LINE)) {
     if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
     if (namesOpen(rest, open)) return true
   }
-  return blockedBySection(body, open)
+  return blockedBySection(lines, open)
 }
 
 function where(place: Place): string {
