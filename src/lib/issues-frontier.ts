@@ -262,7 +262,7 @@ const SPAN_OR_COMMENT = /`+|<!--/g
  * span is text. A comment opening a line hides up to its `-->` or the end of
  * the body; one opened mid-line hides only if a `-->` follows somewhere in
  * the body, else it stays text (GitHub ends it at the paragraph; a close past
- * a blank line is a limit here). `<!-->` and `<!--->` close themselves.
+ * a blank line or a fence, as in `A --> B`, is a limit here). `<!-->` and `<!--->` close themselves.
  * Code indented four spaces is read as text, as a fence indented so is.
  */
 function stripComments(

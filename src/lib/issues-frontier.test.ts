@@ -309,6 +309,10 @@ describe("buildFrontier", () => {
       "## Blocked by\n\n<!--\n#882\n-->\nNone",
     ],
     [
+      "an issue inside a comment opened mid-line and closed later",
+      "## Blocked by\n\n예 <!-- #882\n-->\nNone",
+    ],
+    [
       "an issue after an HTML comment never closed",
       "## Blocked by\n\n<!-- 예시\n#882",
     ],
