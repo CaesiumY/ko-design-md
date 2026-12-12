@@ -2550,10 +2550,11 @@ function checkDarkSheetCopy(
 }
 
 /**
- * Whether a half loads every address the design.md records under a
- * font address key (a `fonts:` stack name plus `-src`), in any way a browser takes it: a stylesheet or fetched-ahead
- * `<link>`, an `@import`, an `@font-face` `src`, or the same in a sheet on this
- * site the half links (the shared base sheet), as `pageFontUrls` reads them.
+ * Whether a half loads every address the design.md records under a font
+ * address key (a `fonts:` stack name plus `-src`), in any way a browser takes
+ * it: a stylesheet or fetched-ahead `<link>`, an `@import`, an `@font-face`
+ * `src`, or the same in a sheet on this site the half links (the shared base
+ * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * `shared` is a merged file as served: its `<style>` sheets apply in both
  * themes, though the dark half rebuilt from it keeps only the dark sheet.

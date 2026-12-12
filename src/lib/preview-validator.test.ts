@@ -21,7 +21,7 @@ function makeDesignMd(
   opts: {
     fontDisplaySrc?: string
     logo?: boolean
-    /** Further top-level `font-*-src` keys, key → address. */
+    /** Further top-level font address keys (a `fonts:` stack name plus `-src`), key → address. */
     fontSrcs?: Record<string, string>
   } = {}
 ) {
@@ -985,7 +985,7 @@ describe("validatePreviewPair — typography and themes", () => {
     expect(rulesOf(input, "warn")).not.toContain("font-display-link-missing")
   })
 
-  describe("every font-*-src address, however the preview loads it", () => {
+  describe("every font address key's address, however the preview loads it", () => {
     const DISPLAY = "https://cdn.example.com/display.css"
     const BODY = "https://cdn.example.com/body.css"
     const link = (href: string) => `<link rel="stylesheet" href="${href}">`
@@ -1201,8 +1201,6 @@ describe("validatePreviewPair — typography and themes", () => {
         })
       }
 
-      // The merged file keeps its page sheets in both themes, while the dark
-      // half rebuilt from it keeps only the dark sheet.
       it("counts what its page sheet loads for the dark theme too", () => {
         expect(
           fontWarnings(mergedFontInput(`@import url("${BODY}");`, ""))

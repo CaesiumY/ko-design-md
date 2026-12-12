@@ -74,8 +74,9 @@ interface Coverage {
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
    *  the drift gate's role-chain check (#660). Absent means 0. */
   references?: number
-  /** How many webfont addresses the entry records under font address keys (a `fonts:` stack name plus `-src`), as
-   *  the preview validator reads them. Absent means 0. A count rather than a
+  /** How many webfont addresses the entry records under font address keys (a
+   *  `fonts:` stack name plus `-src`), as the preview validator reads them.
+   *  Absent means 0. A count rather than a
    *  flag, so a reader that saw the first address and dropped the second shows
    *  here. */
   webfonts?: number
