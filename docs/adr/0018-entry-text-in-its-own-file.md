@@ -21,4 +21,3 @@
 - **상세 loader 가 돌려주는 문서는 서버의 것과 키 순서와 빈 키까지 같아야 한다.** loader 의 값은 키마다 상세 HTML 에 직렬화되므로(`design_system_name: void 0`), 가상 모듈은 JSON 이 아니라 `undefined` 를 지키는 리터럴로 쓰고, `entry-catalog.test.ts` 가 모든 항목을 서버의 문서와 대조한다. 밖에서 보이는 결과는 `pnpm test:http` 가 본다. 빌드된 서버가 항목마다 내는 `DESIGN.md`, `llms.txt`, Markdown 응답이 `services/` 의 원본과 바이트째 같고, 상세 HTML 이 원본을 강조한 HTML 을 그대로 싣는지 대조한다.
 - **토큰 사이드카는 빌드 때 한 번 더 검사된다.** 항목 파일을 만들 때 서버와 같은 `coerceServiceTokens` 를 거치므로, 잘못된 사이드카는 두 경로에서 같은 메시지로 실패한다.
 - 개발 서버에서는 항목 파일이나 그 토큰 사이드카를 만들거나 고치거나 지우면 그 항목의 모듈이, 항목을 더하거나 지우면 요약 모듈이 갱신된다.
-- design-md 스킬 Stage 8 은 아직 Tokens 탭이 `content-collection.ts` 의 `doc.tokens` 를 읽는다고 적는다. 스킬 문장은 이슈에서 합의한 뒤 고치므로 따로 다룬다(#904).
