@@ -473,7 +473,7 @@ purple만 시맨틱 토큰을 거치고 나머지 5종은 프리미티브 스텝
 
 ## Typography
 
-> **라이선스 출처 보강(2026-12-12).** `font-display-src` 에 주소만 있고 그 서체를 불러 써도 된다는 근거가 문서에 없었다. 같은 판(3.3.0)에 실린 라이선스 전문과 권리자 저장소의 라이선스 전문을 출처로 더했다 [src:41][src:42]. 주소와 값은 바뀌지 않았다.
+> **라이선스 출처 보강(2026-12-13).** `font-display-src` 에 주소만 있고 그 서체를 불러 써도 된다는 근거가 문서에 없었다. 같은 판(3.3.0)에 실린 라이선스 전문과 권리자 저장소의 라이선스 전문을 출처로 더했다 [src:41][src:42]. 주소와 값은 바뀌지 않았다.
 
 **서체 2종만 사용한다** [src:9]: **Spoqa Han Sans Neo**(국문·영문·숫자, 제목~본문 전 구간)와 **Menlo**(코드 텍스트, 고정폭). 토큰명은 docs 기준 `glyph{N}`(N = px 절대 크기) 형식이며, frontmatter `typography:` 맵에서는 weight를 구분하기 위해 `glyph-{N}-{weight}`로 정규화해 기록한다 [src:9]. Weight는 Regular(400)/Medium(500)/Bold(600) 3단계다 [src:9]. 코드잇은 별도 디스플레이 서체를 두지 않는다 — Spoqa Han Sans Neo 하나가 glyph82부터 glyph11까지 전 구간을 담당한다 [src:9].
 
@@ -483,7 +483,7 @@ purple만 시맨틱 토큰을 거치고 나머지 5종은 프리미티브 스텝
 
 ⚠ **docs↔웹폰트 weight 불일치**: docs는 Bold를 600으로 정의하나 [src:9], 공개 웹폰트(핀 고정본 [src:40], 공식 비고정본 [src:39] 둘 다)에는 600 페이스가 없다(100/300/400/500/700만 제공). `font-weight: 600` 지정 시 브라우저가 반올림/합성한다 — docs 정의(600)를 frontmatter `typography:` 맵에 그대로 채택하고 웹폰트 갭은 이 문단으로 병기한다. **소비자 구현 시 주의**: 600 페이스가 실재하지 않으므로, 이 카탈로그의 프리뷰 HTML은 실제로 렌더 가능한 **700**(웹폰트가 제공하는 최근접 Bold)을 사용한다. `font-weight: 600`을 그대로 쓰면 브라우저별 합성 결과(700 또는 500로 스냅)가 달라질 수 있으니, Bold 표현은 700로 고정하는 편이 프리뷰와 일치한다. 웹폰트 로드 URL은 핀 고정본(`spoqa-han-sans@3.3.0`, [src:40])을 우선하며, 공식 경로([src:39])는 `@latest`라 재현성이 낮다.
 
-Spoqa Han Sans Neo 는 Spoqa 가 저작권자이고 SIL Open Font License 1.1 이 적용된 서체다 [src:41][src:42]. 이 라이선스는 사용, 임베딩, 수정, 재배포를 허용하되 조건이 붙는다. 주요 조건은 서체만 따로 팔 수 없고, 재배포하는 사본마다 저작권 고지와 라이선스 전문을 함께 실으며, 수정한 판도 같은 라이선스로 배포하고 허락 없이 예약 글꼴 이름(`Spoqa Han Sans Neo` 등)을 쓸 수 없다는 것이다 [src:41]. `font-display-src` 에는 3.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css 를 적었다 [src:40]. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Spoqa Han Sans Neo` 와 같다.
+Spoqa Han Sans Neo 는 Spoqa 가 저작권자이고 SIL Open Font License 1.1 이 적용된 서체다 [src:41][src:42]. 이 라이선스는 사용, 임베딩, 수정, 재배포를 허용하되 조건이 붙는다. 주요 조건은 서체만 따로 팔 수 없고, 재배포하는 사본마다 저작권 고지와 라이선스 전문을 함께 실어야 한다는 것이다. 서체는 수정 여부와 관계없이 이 라이선스로만 배포해야 하고, 수정한 판에는 허락 없이 예약 글꼴 이름(`Spoqa Han Sans Neo` 등)을 붙일 수 없다 [src:41]. `font-display-src` 에는 3.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css 를 적었다 [src:40]. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Spoqa Han Sans Neo` 와 같다.
 
 ## Spacing
 
