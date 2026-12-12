@@ -359,7 +359,10 @@ function blockedBySection(
     const ends =
       HEADING.test(line) ||
       RULE.test(line) ||
-      (lead?.gap === true && !lead.items && !LIST_ITEM.test(line))
+      (lead?.gap === true &&
+        !lead.items &&
+        line.trim() !== "" &&
+        !LIST_ITEM.test(line))
     if (lead !== null && !ends) {
       if (line.trim() === "") {
         if (lead.items) lead = null
