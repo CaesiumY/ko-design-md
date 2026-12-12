@@ -733,6 +733,32 @@ describe("validateDraft — frontmatter", () => {
     })
 
     it.each([
+      ["Pretendard JP", "static/pretendard-jp"],
+      ["Pretendard Std Variable", "variable/pretendardvariable-std"],
+      ["Pretendard GOV Variable", "variable/pretendardvariable-gov"],
+    ])("names the file that declares %s", (family, path) => {
+      const url = family.endsWith("Variable") ? STATIC : VARIABLE
+      expect(issueOf(withSource(`"${family}"`, url))?.fix).toContain(
+        `dist/web/${path}-dynamic-subset.min.css`
+      )
+    })
+
+    it("does not claim the face goes unasked when the stack lists it later", () => {
+      const fix = issueOf(
+        withSource('Pretendard, "Pretendard Variable"', VARIABLE)
+      )?.fix
+      expect(fix).toContain(
+        "does not load the family the stack looks for first"
+      )
+      expect(fix).not.toContain("never asks")
+    })
+
+    it("reads a CSS escape in a family name as the character it stands for", () => {
+      const stack = '"Pretendard\\ Variable", sans-serif'
+      expect(rulesAbout(withSource(stack, VARIABLE))).toEqual([])
+    })
+
+    it.each([
       STATIC.replace("https:", ""),
       STATIC.replace("https:", "http:"),
       STATIC.replace("cdn.jsdelivr", "fastly.jsdelivr"),

@@ -2041,6 +2041,15 @@ const PRETENDARD_VARIANTS: Record<string, string> = {
   std: " Std",
 }
 
+/** The dynamic subset sheet under `dist/web/` that declares a
+ *  `PRETENDARD_FAMILY` name. */
+function pretendardSheetPath(family: string): string {
+  const variant = /\b(gov|jp|std)\b/i.exec(family)?.[1].toLowerCase()
+  const build = / variable$/i.test(family) ? "variable" : "static"
+  const file = build === "variable" ? "pretendardvariable" : "pretendard"
+  return `dist/web/${build}/${file}${variant ? `-${variant}` : ""}-dynamic-subset.min.css`
+}
+
 /** Whether a Pretendard address is pinned, and whether it loads the face its
  *  `fonts:` stack asks for: the family the sheet declares is the first
  *  Pretendard name in the stack. A font file address declares no family, so
@@ -2071,6 +2080,8 @@ function checkPretendardSource(
       name
         .trim()
         .replace(/^["']|["']$/g, "")
+        // A CSS escape such as `\ ` stands for the character after it.
+        .replace(/\\([^0-9a-f\n\r\f])/gi, "$1")
         .replace(/\s+/g, " ")
         .trim()
     )
@@ -2079,18 +2090,18 @@ function checkPretendardSource(
   const [problem, fix] =
     asked === undefined
       ? [
-          `the \`${stackName}\` stack names no family a Pretendard sheet declares`,
+          `the \`${stackName}\` stack names no family a Pretendard sheet declares, so the stack never asks for the loaded face and another font is drawn`,
           "Name the key after the stack that asks for Pretendard, or remove the line.",
         ]
       : [
-          `the first Pretendard name in the \`${stackName}\` stack is \`${asked}\``,
-          "Change the address to the build that declares that name, under `dist/web/`: `variable/pretendardvariable-dynamic-subset.min.css` declares `Pretendard Variable`, `static/pretendard-dynamic-subset.min.css` declares `Pretendard`, `static/pretendard-gov-dynamic-subset.min.css` declares `Pretendard GOV`. The stack's order is what the brand publishes: do not rewrite it to fit the address.",
+          `the first Pretendard name in the \`${stackName}\` stack is \`${asked}\`, so this address does not load the family the stack looks for first`,
+          `Change the address to the build that declares that name: \`${pretendardSheetPath(asked)}\`. The stack's order is what the brand publishes: do not rewrite it to fit the address.`,
         ]
   issues.push(
     block(
       "pretendard-src-build-mismatch",
       "frontmatter",
-      `\`${key}\` loads a sheet that declares \`${declared}\`, and ${problem}, so the stack never asks for the loaded face and another font is drawn. ${fix}`
+      `\`${key}\` loads a sheet that declares \`${declared}\`, and ${problem}. ${fix}`
     )
   )
   return issues
