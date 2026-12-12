@@ -753,9 +753,52 @@ describe("validateDraft — frontmatter", () => {
       expect(fix).not.toContain("never asks")
     })
 
-    it("reads a CSS escape in a family name as the character it stands for", () => {
-      const stack = '"Pretendard\\ Variable", sans-serif'
-      expect(rulesAbout(withSource(stack, VARIABLE))).toEqual([])
+    // The expected readings are what Chromium draws for each list.
+    const NBSP = String.fromCharCode(160)
+
+    it.each([
+      "Pretendard   Variable",
+      String.raw`"Pretendard\20 Variable"`,
+      String.raw`Pretendard\20 Variable`,
+      String.raw`"Pretendard\000020Variable"`,
+      String.raw`"Pretendard\ Variable"`,
+      String.raw`Pretendard\ Variable`,
+      '"pretendard variable"',
+      "Pretendard /* a */ Variable",
+    ])("reads %s as Pretendard Variable", (name) => {
+      expect(rulesAbout(withSource(`${name}, sans-serif`, VARIABLE))).toEqual(
+        []
+      )
+    })
+
+    it.each([
+      '"Pretendard  Variable"',
+      String.raw`Pretendard\  Variable`,
+      '" Pretendard Variable"',
+      '"Pretendard Variable "',
+      `Pretendard${NBSP}Variable`,
+      `Pretendard Variable${NBSP}`,
+    ])("reads %s as another name than Pretendard Variable", (name) => {
+      expect(rulesAbout(withSource(`${name}, sans-serif`, VARIABLE))).toEqual([
+        "pretendard-src-build-mismatch",
+      ])
+    })
+
+    it.each([
+      String.raw`"Pretendard\20 Variable", Pretendard`,
+      String.raw`Pretendard\,x, "Pretendard Variable"`,
+    ])("does not pass over the first name in %s", (stack) => {
+      expect(rulesAbout(withSource(stack, STATIC))).toEqual([
+        "pretendard-src-build-mismatch",
+      ])
+    })
+
+    it.each([
+      '"Pretendard" Variable, Pretendard',
+      '"Pretendard Variable, Pretendard',
+      "Pretendard Variable\\",
+    ])("gives no pair verdict on a list it cannot read: %s", (stack) => {
+      expect(rulesAbout(withSource(stack, STATIC))).toEqual([])
     })
 
     it.each([

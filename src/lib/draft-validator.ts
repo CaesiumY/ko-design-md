@@ -25,7 +25,6 @@ import { LOGO_TAKEDOWNS } from "./logo-takedowns"
 import { isPngLogoName, webpLogoName } from "./logo-copy-src"
 import { readTagline, taglineIssues } from "./tagline-lint"
 import { CSS_COLOUR_FUNCTION } from "./colour-function"
-import { splitSelectorList } from "./selector-text"
 import {
   ColorRefError,
   TYPE_STYLE_PROPERTIES,
@@ -2041,6 +2040,55 @@ const PRETENDARD_VARIANTS: Record<string, string> = {
   std: " Std",
 }
 
+/** One token of a `font-family` list: a quoted string, a comment, a comma, CSS
+ *  white space (narrower than `\s`: a no-break space is part of a name), or a
+ *  run of identifier characters. */
+const FAMILY_TOKEN =
+  /"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)'|\/\*[\s\S]*?\*\/|(,)|[ \t\n\r\f]+|((?:\\[0-9a-f]{1,6}[ \t\n\r\f]?|\\[\s\S]|(?!\/\*)[^ \t\n\r\f,"'\\])+)/giy
+
+const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([\s\S]))/gi
+
+function decodeCssEscapes(text: string): string {
+  return text.replace(
+    CSS_ESCAPE,
+    (_, hex: string | undefined, char: string) => {
+      if (!hex) return char
+      const code = Number.parseInt(hex, 16)
+      return String.fromCodePoint(code > 0 && code <= 0x10ffff ? code : 0xfffd)
+    }
+  )
+}
+
+/** The names a `font-family` list asks for, as a browser reads them: a quoted
+ *  name is its contents exactly, an unquoted one is its identifiers joined by
+ *  one space, and an escape stands for its character. `null` for a list with an
+ *  unclosed quote or comment, a dangling backslash, or a quoted name with text
+ *  beside it: a browser drops or rereads such a list, so there is no first name
+ *  to judge. Other syntax errors are not looked for. */
+function familyNamesOf(list: string): Array<string> | null {
+  const names: Array<string> = []
+  let strings: Array<string> = []
+  let words: Array<string> = []
+  let mixed = 0
+  const endName = () => {
+    if (strings.length + Math.min(words.length, 1) > 1) mixed++
+    names.push(strings.at(0) ?? words.join(" "))
+    strings = []
+    words = []
+  }
+  let read = 0
+  for (const found of list.matchAll(FAMILY_TOKEN)) {
+    read = found.index + found[0].length
+    const [, double, single, comma, word] = found as Array<string | undefined>
+    const quoted = double ?? single
+    if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
+    else if (word !== undefined) words.push(decodeCssEscapes(word))
+    else if (comma !== undefined) endName()
+  }
+  endName()
+  return read === list.length && mixed === 0 ? names : null
+}
+
 /** The dynamic subset sheet under `dist/web/` that declares a
  *  `PRETENDARD_FAMILY` name. */
 function pretendardSheetPath(family: string): string {
@@ -2075,23 +2123,15 @@ function checkPretendardSource(
   if (!sheet) return issues
   const [, variableBefore, variant, variableAfter] = sheet
   const declared = `Pretendard${variant ? PRETENDARD_VARIANTS[variant.toLowerCase()] : ""}${variableBefore || variableAfter ? " Variable" : ""}`
-  const asked = splitSelectorList(stack)
-    .map((name) =>
-      name
-        .trim()
-        .replace(/^["']|["']$/g, "")
-        // A CSS escape such as `\ ` stands for the character after it.
-        .replace(/\\([^0-9a-f\n\r\f])/gi, "$1")
-        .replace(/\s+/g, " ")
-        .trim()
-    )
-    .find((name) => PRETENDARD_FAMILY.test(name))
+  const names = familyNamesOf(stack)
+  if (!names) return issues
+  const asked = names.find((name) => PRETENDARD_FAMILY.test(name))
   if (asked?.toLowerCase() === declared.toLowerCase()) return issues
   const [problem, fix] =
     asked === undefined
       ? [
           `the \`${stackName}\` stack names no family a Pretendard sheet declares, so the stack never asks for the loaded face and another font is drawn`,
-          "Name the key after the stack that asks for Pretendard, or remove the line.",
+          "Name the key after the stack that asks for Pretendard, or remove the line. A quoted name is matched with every space it holds.",
         ]
       : [
           `the first Pretendard name in the \`${stackName}\` stack is \`${asked}\`, so this address does not load the family the stack looks for first`,
