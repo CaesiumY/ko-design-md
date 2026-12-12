@@ -12,8 +12,8 @@ const MIN_WIDTH = 200
 const MAX_WIDTH = 4000
 const MAX_ATTEMPTS = 10
 const MAX_WORKERS = 16
-/** Under the workflow's 30 minute job limit, which the budget has to end before. */
-const MAX_BUDGET_MINUTES = 25
+/** Leaves the workflow's 30 minute job limit room for installing and a read in flight. */
+const MAX_BUDGET_MINUTES = 20
 
 /** Minutes the run may read for before it stops starting new reads and judges what it has. */
 export const DEFAULT_BUDGET_MINUTES = 18

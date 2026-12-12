@@ -132,7 +132,7 @@ describe("parseFontCheckArgs", () => {
     })
     // The default ends well before the workflow's 30 minute job limit.
     expect(parsed().budgetMinutes).toBe(18)
-    expect(parseFontCheckArgs(["--budget", "26"])).toMatch(/1 이상 25 이하/)
+    expect(parseFontCheckArgs(["--budget", "21"])).toMatch(/1 이상 20 이하/)
     for (const flag of ["--attempts", "--workers", "--budget"])
       for (const bad of [
         "",

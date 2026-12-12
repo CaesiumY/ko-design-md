@@ -2,11 +2,14 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { describe, expect, it } from "vitest"
+import { DEFAULT_BUDGET_MINUTES } from "./preview-font-args"
 
 // The font check lives in three places that have to agree: the workflow, the
-// script it runs, and the package.json entry both mention. Two things a typo would undo without a failing run to show it: that a PR
-// editing the check runs it (a manual run is impossible before the workflow
-// file is on main), and that the check is never one of the merge gates.
+// script it runs, and the package.json entry both mention. Three things a typo
+// would undo without a failing run to show it: that a PR editing the check runs
+// it (a manual run is impossible before the workflow
+// file is on main), that the check is never one of the merge gates, and that
+// the script's read budget ends before the job's time limit does.
 
 const root = process.cwd()
 const read = (path: string) => readFileSync(join(root, path), "utf8")
@@ -17,7 +20,13 @@ interface Workflow {
     workflow_dispatch?: { inputs?: Record<string, { default?: string }> }
     pull_request?: { paths?: Array<string> }
   }
-  jobs: Record<string, { steps: Array<{ run?: string; if?: string }> }>
+  jobs: Record<
+    string,
+    {
+      "timeout-minutes"?: number
+      steps: Array<{ run?: string; if?: string }>
+    }
+  >
 }
 
 const workflow = parse(read(".github/workflows/preview-fonts.yml")) as Workflow
@@ -35,6 +44,14 @@ describe("preview-fonts workflow", () => {
     expect(`${minute}${hour}${dayOfWeek}`).toMatch(/^\d+\d+\d$/)
     expect(workflow.on.workflow_dispatch).toBeDefined()
     expect(workflow.on.pull_request).toBeDefined()
+  })
+
+  it("sets a job time limit well past the script's read budget", () => {
+    // The budget is what ends a stalled font server with failure lines; the job
+    // limit only has to leave room for installing and one read in flight.
+    const limits = Object.values(workflow.jobs).map((j) => j["timeout-minutes"])
+    for (const limit of limits)
+      expect(limit).toBeGreaterThanOrEqual(DEFAULT_BUDGET_MINUTES + 10)
   })
 
   it("lists the workflow, the script and the files the script imports directly among the PR paths", () => {

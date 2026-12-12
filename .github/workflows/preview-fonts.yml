@@ -58,7 +58,7 @@ jobs:
   fonts:
     runs-on: ubuntu-latest
     # Far above a healthy run, and above the script's own read budget (18
-    # minutes by default), which is what ends a stalled font server with failure
+    # minutes by default, 20 at most), which is what ends a stalled font server with failure
     # lines. This limit only catches a hang the script cannot end itself.
     timeout-minutes: 30
     steps:

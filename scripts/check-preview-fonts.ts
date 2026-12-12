@@ -185,7 +185,9 @@ async function observe(
           await applyTheme(page, "dark")
         }
         await settle(page)
-        await Promise.all(reading)
+        // A server that sends the headers and stalls the body would hold the
+        // read past the budget; the sheet is then simply not listed.
+        await Promise.race([Promise.all(reading), sleep(SETTLE_MS)])
       }
       const faces =
         pageStatus !== null && pageStatus < 400 ? await readFaces(page) : []
@@ -234,6 +236,14 @@ async function pool<T, TResult>(
     })
   )
   return results
+}
+
+/** `slug(375, 768), other(375)`: one entry per preview, not one per width. */
+function unreadBySlug(unread: Array<{ slug: string; width: number }>): string {
+  const widths = new Map<string, Array<number>>()
+  for (const t of unread)
+    widths.set(t.slug, [...(widths.get(t.slug) ?? []), t.width])
+  return [...widths].map(([slug, ws]) => `${slug}(${ws.join(", ")})`).join(", ")
 }
 
 async function main(): Promise<number> {
@@ -351,7 +361,7 @@ async function main(): Promise<number> {
   if (unread.length > 0)
     lines.push(
       `시간 한도(${args.budgetMinutes}분)에 닿아 읽지 못한 것 ${unread.length}건: ` +
-        `${unread.map((t) => `${t.slug} ${t.width}`).join(", ")}. ` +
+        `${unreadBySlug(unread)}. ` +
         "쓰이지 않는 글꼴 판정은 이 실행에서 건너뛴다. 위의 실패가 시간을 잡아먹었는지 먼저 본다"
     )
   console.log(`\n실패 ${lines.length}건:`)
