@@ -393,8 +393,8 @@ type ReadSheet = (path: string) => string | undefined
  * the root, or undefined when it has none; what it cannot give counts as
  * loading nothing. Unlike NOTICE's list, a `<link>` inside a `<template>` is
  * not taken as loading, and neither is an @import below another rule, since a
- * browser ignores it; the latter is reported in `lateImports`. A sheet address
- * that does not parse as a URL loads nothing and is reported in `unparsed`.
+ * browser ignores it; the latter is reported in `lateImports`. Of the loads
+ * left, a sheet address that does not parse as a URL is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(

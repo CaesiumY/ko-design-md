@@ -2451,7 +2451,7 @@ function checkDarkSheetCopy(
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
  * stack without a word, so it blocks. Where this check cannot tell (a load it
- * cannot read, or a recorded address that names no other server), it only warns,
+ * cannot read, or a recorded address that does not name another server), it warns,
  * under another rule, since no edit to the preview might answer a block.
  */
 function checkFontSrcsLoaded(
@@ -2494,7 +2494,7 @@ function checkFontSrcsLoaded(
         warn(
           "font-load-unreadable",
           name,
-          `the design.md's \`${key}\` address (${address}) names no other server, and this check compares only addresses that do, so it cannot tell whether ${name} loads it. Check it by hand, or record in the design.md the full https:// address the face loads from.`
+          `the design.md's \`${key}\` address (${address}) cannot be read as an address on another server, and this check compares only those, so it cannot tell whether ${name} loads it. Check it by hand, or record in the design.md the full https:// address the face loads from.`
         )
       )
       continue

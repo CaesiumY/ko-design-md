@@ -1124,7 +1124,12 @@ describe("validatePreviewPair — typography and themes", () => {
       ).toHaveLength(2)
     })
 
-    it.each(["/fonts/face.woff2", "fonts/face.woff2", "data:font/woff2,AA"])(
+    it.each([
+      "/fonts/face.woff2",
+      "fonts/face.woff2",
+      "data:font/woff2,AA",
+      "https://[",
+    ])(
       "only warns about a recorded address that names no other server: %s",
       (address) => {
         const designMdRaw = makeDesignMd({ fontDisplaySrc: address })
