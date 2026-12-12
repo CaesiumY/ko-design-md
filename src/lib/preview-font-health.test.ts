@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   errorAnnotation,
+  facesAddedSince,
   fontFamiliesOfCss,
   formatProblem,
   hostSummary,
@@ -307,6 +308,29 @@ describe("a request still unanswered when the reading ends", () => {
     const line = formatProblem(problem)
     expect(line).toContain("응답이 오지 않았다")
     expect(line).not.toMatch(/no answer|답했다/)
+  })
+})
+
+describe("facesAddedSince", () => {
+  const face = (family: string, status: string) => ({ family, status })
+
+  it("keeps a face that loaded after a face ahead of it went away", () => {
+    const light = [face("A", "loaded"), face("C", "unloaded")]
+    expect(facesAddedSince(light, [face("C", "loaded")])).toEqual([
+      face("C", "loaded"),
+    ])
+  })
+
+  it("drops what was already there, wherever it now sits", () => {
+    const light = [face("A", "loaded"), face("B", "error")]
+    const dark = [face("B", "error"), face("A", "loaded")]
+    expect(facesAddedSince(light, dark)).toEqual([])
+  })
+
+  it("counts faces of one family and status one by one", () => {
+    const light = [face("A", "loaded")]
+    const dark = [face("A", "loaded"), face("A", "loaded")]
+    expect(facesAddedSince(light, dark)).toEqual([face("A", "loaded")])
   })
 })
 

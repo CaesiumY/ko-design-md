@@ -189,6 +189,25 @@ function fallbacksOf(
   return behind
 }
 
+/**
+ * The faces of `after` that `before` does not account for. Matched by family and
+ * status, not by position: markup that brings or takes a `@font-face` moves
+ * every face behind it in `document.fonts`.
+ */
+export function facesAddedSince(
+  before: ReadonlyArray<FaceReading>,
+  after: ReadonlyArray<FaceReading>
+): Array<FaceReading> {
+  const key = (f: FaceReading) => `${f.status}\n${f.family}`
+  const left = new Map<string, number>()
+  for (const f of before) left.set(key(f), (left.get(key(f)) ?? 0) + 1)
+  return after.filter((f) => {
+    const count = left.get(key(f)) ?? 0
+    left.set(key(f), count - 1)
+    return count <= 0
+  })
+}
+
 /** Whether a request went to a site other than the one serving the previews. */
 function isOtherSite(url: string, siteOrigin: string): boolean {
   const origin = originOf(url)

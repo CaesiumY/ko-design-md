@@ -30,6 +30,7 @@ import {
 } from "../src/lib/preview-font-args"
 import {
   errorAnnotation,
+  facesAddedSince,
   fontFamiliesOfCss,
   formatProblem,
   hostSummary,
@@ -214,13 +215,7 @@ async function observe(
         pageError,
         requests: allRequests.slice(seenRequests),
         // Dark carries the faces that appeared or changed since light.
-        faces:
-          theme === "light"
-            ? faces
-            : faces.filter(
-                (f, i) =>
-                  i >= lightFaces.length || lightFaces[i].status !== f.status
-              ),
+        faces: theme === "light" ? faces : facesAddedSince(lightFaces, faces),
         stacks,
         sheets: sheets.slice(seenSheets),
       })
