@@ -8,7 +8,11 @@
 // (슬러그별 총계): whether the run measured this HEAD, and the base the run merged.
 
 import { isRunId } from "./contrast-report"
-import { parseOriginBranch, remoteCommit } from "./gates-premerge"
+import {
+  BRANCH_NAME_RULE,
+  parseOriginBranch,
+  remoteCommit,
+} from "./gates-premerge"
 import type { PremergeBase } from "./gates-premerge"
 
 export interface RebaselineArgs {
@@ -51,7 +55,7 @@ export function parseRebaselineArgs(
         const parsed = parseOriginBranch(val)
         if (parsed === null) {
           return {
-            error: `Error: --base takes origin/<branch> (ASCII letters, digits and "_", ".", "/", "-"), got ${val}`,
+            error: `Error: --base takes origin/<branch>, got ${val}; ${BRANCH_NAME_RULE}`,
           }
         }
         base = parsed

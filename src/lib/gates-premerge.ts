@@ -30,13 +30,17 @@ export interface PremergeBase {
 //
 // Narrower than git on purpose: git also takes `;`, `$` and non-ASCII names,
 // and none of those has been run through this command end to end. Widen the
-// class and `PREMERGE_USAGE` together.
+// class and `BRANCH_NAME_RULE` together.
 const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
+
+/** `ORIGIN_BRANCH` in words, for every command that refuses a name with it. */
+export const BRANCH_NAME_RULE =
+  '<branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".'
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */
 export const PREMERGE_USAGE: ReadonlyArray<string> = [
   "usage: pnpm gates:premerge [--base origin/<branch>]",
-  '  <branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".',
+  `  ${BRANCH_NAME_RULE}`,
 ]
 
 /** `origin/<branch>` as a base, or null when `ORIGIN_BRANCH` refuses it. */

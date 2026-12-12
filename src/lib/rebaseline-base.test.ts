@@ -123,6 +123,7 @@ describe("parseRebaselineArgs", () => {
   it.each([
     [["--base", "main", RUN], /--base/],
     [["--base", "origin/;rm", RUN], /--base/],
+    [["--base", "origin/-x", RUN], /starts with a letter, digit or "_"/],
     [[RUN, "--base"], /--base/],
     [[RUN, "--from"], /--from/],
     [[RUN, "--nope"], /Unknown argument: --nope/],
