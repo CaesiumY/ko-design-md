@@ -74,8 +74,9 @@ interface Coverage {
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
    *  the drift gate's role-chain check (#660). Absent means 0. */
   references?: number
-  /** How many webfont addresses the entry records under `font-*-src` keys, as
-   *  the preview validator reads them. Absent means 0. A count rather than a
+  /** How many webfont addresses the entry records under font address keys (a
+   *  `fonts:` stack name plus `-src`), as the preview validator reads them.
+   *  Absent means 0. A count rather than a
    *  flag, so a reader that saw the first address and dropped the second shows
    *  here. */
   webfonts?: number
@@ -344,7 +345,7 @@ describe("token gate coverage", () => {
     const diffs = moved("webfonts")
     expect(
       diffs,
-      `recorded → measured: ${diffs.join(", ")}. DOWN with no font-*-src key deleted means the validator stopped reading a key, and a preview that never loads that face falls back silently. UP is legitimate only if THIS change added the address to that entry: record the new count in its row.`
+      `recorded → measured: ${diffs.join(", ")}. DOWN with no font address key deleted means the validator stopped reading a key, and a preview that never loads that face falls back silently. UP is legitimate only if THIS change added the address to that entry: record the new count in its row.`
     ).toEqual([])
   })
 })

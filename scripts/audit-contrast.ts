@@ -18,11 +18,17 @@
 // measured text rows to `MIN_TEXT_ELEMENTS`, a floor on how much a preview
 // shows rather than on contrast.
 //
+// It also reads, off the same screens, which of a preview's own `@font-face`
+// families the page never asks the browser for, and `--check-baseline` holds
+// those to `UNUSED_FONT_DECLARATIONS` too (ADR 0021). Without the flag the same
+// judgement is printed and blocks nothing.
+//
 // Exit 1 belongs to the self-check alone, which asks whether the measurement
 // itself still works. That is why baseline drift exits 3 and not 1 (so does a
-// thin preview, ADR 0013): a broken measurement and a moved number are
-// different findings, and a CI log that spelled them the same way would send a
-// reader to the wrong file.
+// thin preview, ADR 0013, and so does an unused font declaration or a font
+// still loading when read, ADR 0021): a broken measurement and a moved number
+// are different findings, and a CI log that spelled them the same way would
+// send a reader to the wrong file. Each prints in a section of its own.
 //
 // It also cannot live inside `src/lib/preview-validator.ts`, which is
 // deliberately dependency-free so the gate cannot fail on a devDependency.
@@ -38,6 +44,15 @@ import {
   compareToBaseline,
   renderBaselineFailure,
 } from "../src/lib/contrast-baseline"
+import {
+  foldFontReadings,
+  fontUsageHolds,
+  judgeFontUsage,
+  renderFontUsageFailure,
+  renderFontUsageNotes,
+  renderFontUsageSummary,
+} from "../src/lib/font-usage"
+import { UNUSED_FONT_DECLARATIONS } from "../src/lib/unused-font-declarations"
 import { readPreviewSlugs, skippedNotices } from "./audit-contrast-slugs"
 import type { SweepArgs } from "./audit-contrast-sweep"
 
@@ -178,7 +193,8 @@ async function main(): Promise<void> {
     const result = await selfCheck(ROOT)
     for (const line of result.lines) console.log(line)
     // Exit 1 belongs to the self-check alone, and baseline drift (or a thin
-    // preview, ADR 0013) exits 3 so the two never wear the same code. A sweep
+    // preview, ADR 0013, or a font finding, ADR 0021) exits 3 so the two never
+    // wear the same code. A sweep
     // that merely finds low contrast still exits 0: those readings are
     // recorded, not blocked.
     if (!result.ok) process.exitCode = 1
@@ -186,13 +202,34 @@ async function main(): Promise<void> {
   }
 
   const { sweep } = await import("./audit-contrast-sweep")
-  const { totals } = await sweep({
+  const { totals, fonts } = await sweep({
     slugs,
     themes,
     args,
     root: ROOT,
     writeOut,
   })
+
+  // Judged from the readings the sweep took, never from a second render. Every
+  // run prints it; only `--check-baseline` lets it decide the exit code, since
+  // a run with a width or a theme left out cannot say a font is never used.
+  const usages = foldFontReadings(fonts, {
+    widths: args.widths,
+    themes,
+  })
+  const fontJudgement = judgeFontUsage(usages, UNUSED_FONT_DECLARATIONS, {
+    // The list names slugs of the whole catalogue, so a run of one slug has no
+    // ground to call another slug's line stale.
+    wholeCatalogue: args.slug === undefined,
+  })
+  console.log(renderFontUsageSummary(usages, fontJudgement))
+  for (const line of renderFontUsageFailure(
+    fontJudgement,
+    args.checkBaseline ? "FAIL" : "note"
+  )) {
+    console.log(line)
+  }
+  for (const line of renderFontUsageNotes(fontJudgement)) console.log(line)
 
   if (args.checkBaseline) {
     // Compared against the totals the run already printed, not a second fold
@@ -206,7 +243,9 @@ async function main(): Promise<void> {
     )) {
       console.log(line)
     }
-    if (!baselineHolds(comparison)) process.exitCode = 3
+    if (!baselineHolds(comparison) || !fontUsageHolds(fontJudgement)) {
+      process.exitCode = 3
+    }
   }
 }
 

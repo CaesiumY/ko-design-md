@@ -16,7 +16,8 @@ const RAW_MODULES: Record<string, string> = import.meta.glob("/services/*.md", {
 })
 
 // Token sidecars (`services/{slug}.tokens.json`, from `pnpm tokens:build`). An
-// entry without one leaves `doc.tokens` undefined and its page shows no token cards.
+// entry without one has no `doc.tokens` here or from `loadEntry`, so its page shows no
+// token cards.
 // eslint-disable-next-line no-restricted-syntax -- Vite JSON module values are untyped input.
 const TOKEN_MODULES: Record<string, unknown> = import.meta.glob(
   "/services/*.tokens.json",

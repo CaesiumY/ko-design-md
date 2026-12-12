@@ -77,6 +77,7 @@ paths:
   | missing-primary 배열 | `google-designmd-corpus.test.ts` | `primary` 라는 이름의 토큰이 **없을 때** |
   | `KNOWN_SPEC_LIMITATIONS` | `src/lib/spec-limitations.ts` | `%` radius 를 쓸 때 |
   | `COMPONENT_COUNTS` | `google-designmd-corpus.test.ts` | frontmatter `components:` 를 쓸 때 (정확값 — 새 항목은 사실상 늘) |
+  | `UNUSED_FONT_DECLARATIONS` | `src/lib/unused-font-declarations.ts` | 프리뷰가 `@font-face` 로 선언하고 어떤 글자도 쓰지 않는 글꼴을 일부러 남길 때 (정확값 — 적힌 이름이 집합으로 딱 맞아야 하고 실패 메시지가 적을 이름을 말한다. 이름은 `@font-face` 가 적은 대로 쓰되 대소문자는 가리지 않고 맞춘다(CSS 와 같다). 새 항목은 줄 없이 시작하고, 안 쓰는 선언이 있으면 먼저 쓰거나 지운다(강제하지 않는 상태에서만 쓰는 글꼴이면 지우지 말고 사람이 줄을 적는다). 대비 잡이 읽는다, `.claude/rules/preview.md` 의 대비 게이트 항) |
   | `DARK_OVERRIDE_RULES` | `src/lib/dark-sheet-backlog.ts` | 프리뷰의 다크가 토큰 밖에서 라이트와 다르게 적는 것이 있을 때 (정확값 — 실패 메시지가 적을 줄을 낸다. `.claude/rules/preview.md` 의 다크 항) |
   | 역할 표 대조 함수 (`CASES`) | `role-reference-rows.test.ts` | 본문 역할 표의 역할을 frontmatter 참조 행으로도 실을 때 — 브랜드가 역할 계층을 발행했고 상류가 단일 팔레트 토큰이나 다른 역할을 가리키는 역할이 있으면 늘 그렇다 (양방향 · 등록 누락은 가드가 막는다) |
 

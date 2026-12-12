@@ -229,13 +229,17 @@ const config = defineConfig({
     entryModulesPlugin(),
     previewCacheHeadersPlugin(),
     devtools(),
-    nitro({
-      rollupConfig: nitroRollupOptions,
-      routeRules: {
-        ...productionCacheRouteRules,
-        ...legacyLogoRedirectRouteRules,
-      },
-    }),
+    // Nitro starts a dev server runner on any Vite dev server, vitest's
+    // included, and vitest's close never stops it. Tests need no Nitro.
+    process.env.VITEST
+      ? null
+      : nitro({
+          rollupConfig: nitroRollupOptions,
+          routeRules: {
+            ...productionCacheRouteRules,
+            ...legacyLogoRedirectRouteRules,
+          },
+        }),
     tailwindcss(),
     tanstackStart(),
     // React Compiler, Rust port (oxc-transform-react, experimental upstream):

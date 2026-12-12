@@ -2033,7 +2033,7 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
           warn(
             "font-src-without-stack",
             "frontmatter",
-            `\`${key}\` records where the \`fonts:\` stack \`${stack}\` loads from, and the \`fonts:\` map has no \`${stack}\`, so no reader can tell which face the address is for. If the key is misspelt, name it after the stack it loads (\`<stack>-src\`); otherwise add the \`${stack}\` stack to \`fonts:\`.`
+            `\`${key}\` ends in \`-src\`, so it reads as where the \`fonts:\` stack \`${stack}\` loads from, and the \`fonts:\` map has no \`${stack}\`, so no reader can tell which face the address is for. Two causes are possible. If it is a font address, either the key is misspelt (name it after the stack it loads, \`<stack>-src\`) or the \`${stack}\` stack is missing from \`fonts:\` (add it). If it is not a font address (a mistyped key such as \`logo-src\`), it is no frontmatter key this catalog reads: rename it to the key you meant or remove it.`
           )
         )
       continue

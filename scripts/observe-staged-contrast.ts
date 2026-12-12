@@ -40,7 +40,9 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { BASELINE_WIDTHS } from "../src/lib/contrast-baseline"
 import { dedupeFindings } from "../src/lib/contrast-report"
+import { foldFontReadings, unusedFamilies } from "../src/lib/font-usage"
 import {
+  MAX_RENDER_ISSUES,
   mergeIntoMachineReport,
   observedRender,
   skippedRender,
@@ -55,6 +57,7 @@ import {
 } from "./audit-contrast-sweep"
 import type { StaticServer } from "./audit-contrast-sweep"
 import type { Browser } from "playwright"
+import type { FontReading } from "../src/lib/font-usage"
 import type { Finding, State, Theme } from "../src/lib/contrast-report"
 import type {
   MachineReport,
@@ -190,6 +193,7 @@ async function observe(
   const widths = [...BASELINE_WIDTHS]
   const hoverWidth = hoverWidthOf(widths)
   const findings: Array<Finding> = []
+  const fonts: Array<FontReading> = []
   // Both handles are closed in one `finally`, each on its own, whichever of
   // them got opened. A browser left running keeps this process alive, and a
   // 9a3 that never exits stalls the loop it is meant never to stop.
@@ -215,6 +219,7 @@ async function observe(
           withHover: width === hoverWidth,
         })
         findings.push(...measured.findings)
+        fonts.push(measured.fonts)
         if (args.verbose) {
           console.log(
             `  ${theme} @${width} — ${measured.collected.text.length} text, ` +
@@ -233,11 +238,22 @@ async function observe(
   // `hoverWidthOf` picks one of `widths`, and a run that stops part way is
   // reported as skipped above, so a returned observation always measured hover.
   const states: Array<State> = ["default", "hover"]
-  return observedRender(dedupeFindings(findings), {
-    widths,
-    themes: THEMES,
-    states,
-  })
+  // The staged file has no register line to lean on, so every declared font
+  // no text asked for is reported, and the warn says to use the font or delete
+  // the declaration, never to add a register line.
+  // The run is whole (every baseline width, both themes), so "unused" is a
+  // verdict here and not a note (ADR 0021). A font still `loading` when
+  // read is left out: it cannot be called unused.
+  const unusedFonts = unusedFamilies(
+    foldFontReadings(fonts, { widths, themes: THEMES }),
+    SLUG
+  )
+  return observedRender(
+    dedupeFindings(findings),
+    { widths, themes: THEMES, states },
+    MAX_RENDER_ISSUES,
+    unusedFonts
+  )
 }
 
 // Make sure the report's directory exists and takes a file before anything is

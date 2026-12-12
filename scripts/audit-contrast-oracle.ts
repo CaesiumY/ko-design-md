@@ -31,6 +31,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { foldFontReadings } from "../src/lib/font-usage"
 import {
   measureOne,
   newMeasuringContext,
@@ -38,6 +39,7 @@ import {
 } from "./audit-contrast-sweep"
 import type { Blocker, ControlTextSource } from "../src/lib/contrast"
 import type { Finding, Judgement, Theme } from "../src/lib/contrast-report"
+import type { FontReading } from "../src/lib/font-usage"
 
 // The fixture is a committed file, not a `git show` of history.
 //
@@ -63,6 +65,11 @@ const PSEUDO_FILE = join("scripts", "fixtures", "pseudo-background.html")
 const CANVAS_BODY_FILE = join("scripts", "fixtures", "pseudo-canvas-body.html")
 const CANVAS_ROOT_FILE = join("scripts", "fixtures", "pseudo-canvas-root.html")
 const CANVAS_STOP_FILE = join("scripts", "fixtures", "pseudo-canvas-stop.html")
+const FONT_FILE = join("scripts", "fixtures", "font-usage.html")
+const FONT_SHEET_FILES = {
+  "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
+  "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
+}
 const ORACLE_URL_PATH = "/__oracle/preview.html"
 const ORACLE_WIDTH = 976
 /** Wide enough to absorb 8-bit quantisation, tight enough to catch a drift. */
@@ -1597,6 +1604,13 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasBodyFixture = readFileSync(join(root, CANVAS_BODY_FILE), "utf8")
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
+  const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
+  const fontSheets = Object.fromEntries(
+    Object.entries(FONT_SHEET_FILES).map(([name, file]) => [
+      name,
+      readFileSync(join(root, file), "utf8"),
+    ])
+  )
   const server = await serveStatic(`${root}/public`)
   const browser = await chromium.launch()
   const lines: Array<string> = []
@@ -1768,6 +1782,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     lines.push(
       `fixture: ${CANVAS_STOP_FILE} (${canvasStopFixture.length} bytes, synthetic)`
     )
+    lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
       variant = current
@@ -1846,6 +1861,68 @@ export async function selfCheck(root: string): Promise<CheckResult> {
         canvasStopFixture
       )
       for (const anchor of CANVAS_STOP_ANCHORS) checkPath(canvasStop, anchor)
+
+      // The unused-font reading. The fixture declares seven families:
+      // the three its text asks for must read as used (one of them only on
+      // hover, one only in the dark theme), the four nothing sets as unused.
+      // Held in both directions on purpose — a reader that returns
+      // nothing, or that calls everything requested, or that never walks into
+      // the `@media` group, follows no `@import` or drops a linked sheet, or
+      // looks before a hover or dark rule has asked for its face, fails one of
+      // these, where a check that only looked for "no unused font found"
+      // would pass on any of them.
+      heading("fonts the text uses, and fonts it does not")
+      server.setOracle(fontFixture, fontSheets)
+      const fontReadings: Array<FontReading> = []
+      for (const theme of ["light", "dark"] as const) {
+        const measured = await measureOne(
+          context,
+          page,
+          `${base}${ORACLE_URL_PATH}?fixture=font-usage`,
+          {
+            slug: "oracle-font-usage",
+            theme,
+            width: ORACLE_WIDTH,
+            withHover: true,
+            extraStyle: variant.style,
+          }
+        )
+        fontReadings.push(measured.fonts)
+      }
+      const fontUsage = foldFontReadings(fontReadings, {
+        widths: [ORACLE_WIDTH],
+        themes: ["light", "dark"],
+      }).at(0)
+      const verdictOf = (family: string): string =>
+        fontUsage?.families.find((f) => f.family === family)?.verdict ??
+        "not read"
+      const statusesOf = fontReadings
+        .flatMap((r) => r.faces)
+        .map((f) => `${f.family}=${f.status}`)
+        .join(", ")
+      for (const [family, want] of [
+        ["Oracle Used", "used"],
+        ["Oracle Unused", "unused"],
+        ["Oracle Nested Unused", "unused"],
+        ["Oracle Imported Unused", "unused"],
+        ["Oracle Linked Unused", "unused"],
+        // Asked for only once a state is applied: a `:hover` rule on the
+        // hover pass, a dark-theme rule on the dark screen. A reader that
+        // looked before that state, or that meets the request before it has
+        // settled, would call these unused or leave them unsettled.
+        ["Oracle Hover Only", "used"],
+        ["Oracle Dark Only", "used"],
+      ] as const) {
+        note(
+          verdictOf(family) === want,
+          `${family} reads ${verdictOf(family)}, expected ${want}` +
+            (verdictOf(family) === want ? "" : ` (faces read: ${statusesOf})`)
+        )
+      }
+      note(
+        fontUsage?.families.length === 7,
+        `exactly the fixture's seven families are read, got ${fontUsage?.families.length ?? 0}`
+      )
 
       // `CSS.forcePseudoState` is accepted and ignored when it is handed a
       // node id the document no longer has, so a hover pass can look like it
