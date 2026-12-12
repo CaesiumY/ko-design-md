@@ -340,6 +340,10 @@ describe("buildFrontier", () => {
       "an issue after an HTML comment never closed",
       "## Blocked by\n\n<!-- 예시\n#882",
     ],
+    [
+      "a Blocked by line in a code block on a list item",
+      "- ```\n  Blocked by: #882\n  ```",
+    ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
       "an issue after a ~~~ line inside a ``` block",
@@ -432,6 +436,15 @@ describe("buildFrontier", () => {
       "after a nested Blocked by heading inside the section",
       "## Blocked by\n### Blocked by\n#12\n### 다른\n#882",
     ],
+    [
+      "after a code block opened on a list item",
+      "- ```\n  code\n  ```\nBlocked by: #882",
+    ],
+    [
+      "after a code block opened on a numbered item",
+      "1. ```bash\n   x\n   ```\nBlocked by: #882",
+    ],
+    ["after a code block in a quote", "> ```\n> #12\n> ```\nBlocked by: #882"],
     ["on an underscore bold Blocked by: line", "__Blocked by:__ #882"],
     [
       "in a list under an underscore bold Blocked by line",

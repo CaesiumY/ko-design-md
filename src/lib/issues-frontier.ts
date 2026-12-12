@@ -247,12 +247,17 @@ const BLOCKED_BY_HEADING =
   /^ {0,3}(#{1,6})[ \t]+[*_]*blocked[ \t-]+by(?![0-9A-Za-z])(.*)$/i
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
 const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
-// A backtick fence opens only if no backtick follows on its line, as CommonMark
-// reads it; "```pnpm x```" is inline code, and the lines after it stay text.
-const FENCE = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/
+// A fence opens at the start of a line, in a quote, or right after a list
+// marker, as in "- ```" or "1. ```bash". A backtick fence opens only if no
+// backtick follows on its line, as CommonMark reads it; "```pnpm x```" is inline code,
+// and the lines after it stay text.
+const FENCE =
+  /^(?:[ \t]*>[ \t]?)*(?: {0,3}|[ \t]*(?:[-*+]|\d+[.)])[ \t]+)(`{3,}(?=[^`]*$)|~{3,})/
 // A closing fence carries nothing after its marks; `` ``` js `` inside a block
-// opened by ``` is a line of code, as CommonMark reads it.
-const CLOSING_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
+// opened by ``` is a line of code, as CommonMark reads it. It may be indented
+// or quoted, as one closing a block in a list item or a quote is. A fence line
+// indented four spaces inside a block also closes it, which shows more text.
+const CLOSING_FENCE = /^[ \t>]*(`{3,}|~{3,})[ \t]*$/
 
 const namesOpen = (text: string, open: ReadonlySet<number>) =>
   [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
