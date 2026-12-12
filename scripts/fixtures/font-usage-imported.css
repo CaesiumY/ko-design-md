@@ -1,0 +1,11 @@
+/*
+  Served at /__oracle/fonts.css for scripts/fixtures/font-usage.html,
+  which pulls it in with `@import`. One family declared here and set nowhere:
+  a reader that only walks the top-level rules of each sheet in
+  `document.styleSheets` never sees it, because an imported sheet hangs off a
+  `CSSImportRule`, not off that list.
+*/
+@font-face {
+  font-family: "Oracle Imported Unused";
+  src: url("https://fonts.oracle.invalid/imported.woff2") format("woff2");
+}

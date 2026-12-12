@@ -4,6 +4,7 @@ import {
   MAX_RENDER_ISSUES,
   STAGED_CONTRAST_RULE,
   STAGED_THIN_RULE,
+  STAGED_UNUSED_FONT_RULE,
   mergeIntoMachineReport,
   observedRender,
   skippedRender,
@@ -201,6 +202,7 @@ describe("observedRender", () => {
       omittedDarkText: 0,
       // Four light text rows of one element each; nothing in dark.
       textElements: { light: 4, dark: 0 },
+      unusedFonts: [],
     })
   })
 
@@ -522,5 +524,74 @@ describe("mergeIntoMachineReport — the thin-preview item", () => {
     })
     expect(skipped.issues).toEqual(stage9a2Report().issues)
     expect(skipped.render).toEqual({ skipped: { reason: "x" } })
+  })
+})
+
+describe("observedRender — fonts the preview declares and never uses", () => {
+  const swept = SWEPT
+  // At the floor, so the thin-preview item is not part of what is asked here.
+  const failing = [...AT_FLOOR, row("fail", 2.1)]
+
+  it("adds no item when every declared font is used", () => {
+    const { issues, render } = observedRender(
+      failing,
+      swept,
+      MAX_RENDER_ISSUES,
+      []
+    )
+    expect(issues.map((i) => i.rule)).toEqual([STAGED_CONTRAST_RULE])
+    expect(render.observed.unusedFonts).toEqual([])
+  })
+
+  it("warns once for all of them, naming each family and the two ways out", () => {
+    const { issues, render } = observedRender(
+      AT_FLOOR,
+      swept,
+      MAX_RENDER_ISSUES,
+      ["BM HANNA Air", "BM YEONSUNG"]
+    )
+    const [item] = issues
+    expect(issues).toHaveLength(1)
+    expect(item.rule).toBe(STAGED_UNUSED_FONT_RULE)
+    expect(item.severity).toBe("warn")
+    expect(item.section.startsWith("unused font declaration")).toBe(true)
+    expect(item.section).toContain("BM HANNA Air")
+    expect(item.section).toContain("BM YEONSUNG")
+    expect(item.fix).toMatch(/font-family/)
+    expect(item.fix).toMatch(/delete the @font-face/i)
+    // Onboarding never starts a line on the register, and says so.
+    expect(item.fix).toMatch(/do not add one/i)
+    expect(render.observed.unusedFonts).toEqual(["BM HANNA Air", "BM YEONSUNG"])
+  })
+
+  it("sits after the thin-preview item and ahead of the contrast items, outside the cap", () => {
+    const { issues } = observedRender(
+      [...textIn("light", 5), ...textIn("dark", 5), row("fail", 2.1)],
+      swept,
+      0,
+      ["BM HANNA Air"]
+    )
+    expect(issues.map((i) => i.rule)).toEqual([
+      STAGED_THIN_RULE,
+      STAGED_UNUSED_FONT_RULE,
+    ])
+  })
+
+  it("is dropped, with the rest of 9a3's items, when the rerun finds none", () => {
+    const once = mergeIntoMachineReport(
+      stage9a2Report(),
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, ["BM HANNA Air"]),
+      { iteration: 2 }
+    )
+    expect(once.issues.map((i) => i.rule)).toContain(STAGED_UNUSED_FONT_RULE)
+    const again = mergeIntoMachineReport(
+      once,
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, []),
+      { iteration: 2 }
+    )
+    expect(again.issues.map((i) => i.rule)).not.toContain(
+      STAGED_UNUSED_FONT_RULE
+    )
+    expect(again.issues).toEqual(stage9a2Report().issues)
   })
 })

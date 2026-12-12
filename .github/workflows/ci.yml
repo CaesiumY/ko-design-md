@@ -263,6 +263,12 @@ jobs:
       # Before the gate, always. A broken collector and a moved number are
       # different findings — "the measurement no longer works" versus "the
       # catalogue changed" — and they exit 1 and 3 so a log tells them apart.
+      # Exit 3 also carries the thin previews (ADR 0013) and the font findings
+      # (ADR 0021), each in a section of its own in the gate's log; a font
+      # still loading when read is this run's reading not settling, and prints
+      # under the font findings. This step is stricter about its own sample: the
+      # sample's fonts are meant to settle, so one still loading fails here with
+      # exit 1 and its status in the line; run it again.
       - name: Does the measurement still work?
         run: pnpm audit:contrast --self-check
 
@@ -274,6 +280,11 @@ jobs:
       # question about a `borderline` has to be answered from — and answering it
       # from a local sweep would be answering it about a different rendering
       # than the one the recorded table describes.
+      #
+      # The same run also reads which of a preview's own `@font-face` families
+      # no text asks the browser for, and fails on one that is not on
+      # UNUSED_FONT_DECLARATIONS (ADR 0021). Exit 3 covers it too, in a section
+      # of its own in the log.
       - name: Contrast baseline
         run: pnpm gate:contrast --report-out .claude/cache/contrast-report.md --json-out .claude/cache/contrast-findings.json
 

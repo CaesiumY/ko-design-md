@@ -1,0 +1,11 @@
+/*
+  Served at /__oracle/linked.css for scripts/fixtures/font-usage.html,
+  which loads it with a `<link rel="stylesheet">`. One family declared here and
+  set nowhere: a reader that drops a same-origin file sheet (not under
+  /preview/_runtime/) as foreign, or that reads only inline `<style>`, never
+  sees it.
+*/
+@font-face {
+  font-family: "Oracle Linked Unused";
+  src: url("https://fonts.oracle.invalid/linked.woff2") format("woff2");
+}
