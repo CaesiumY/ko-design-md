@@ -752,17 +752,12 @@ function stripCssComments(css: string): string {
   return css.replace(CSS_COMMENT, " ")
 }
 
-// Minimal rule splitter: enough to attribute `grid-template-columns`
-// declarations to selectors inside vs outside @media blocks. Conditional
-// group rules (@media/@supports/@container) recurse; other at-rules
-// (@font-face, @keyframes) are skipped wholesale.
 // Block-less statement at-rules (`@import url(…);`, `@layer a, b;`) sit in
-// front of the next rule's selector, because the splitter below reads
-// everything up to the next "{" as the selector. Left there, they make the
-// selector start with "@" and the real rule is skipped — gmarket opens with two
-// @imports, so its first rule went unscanned. Keep only what follows the last
-// top-level ";". Quotes and parentheses are skipped because an @import URL
-// carries its own semicolons (`wght@400;500;700`).
+// front of the next rule's selector, because the rule walk (`walkCssRules`)
+// reads everything up to the next "{" as the selector. Left there, they make
+// the selector start with "@" and the real rule is skipped. Keep only what
+// follows the last top-level ";". Quotes and parentheses are skipped because
+// an @import URL carries its own semicolons (`wght@400;500;700`).
 function dropStatementAtRules(prelude: string): string {
   let cut = 0
   let depth = 0
@@ -962,13 +957,12 @@ function quotePrelude(text: string): string {
  * token of the rule being read, so it becomes part of the next rule's prelude
  * (`} @media (max-width: 720px)`), that prelude is no selector, and the rule is
  * dropped with its block — all the rules of an `@media`, when that is what the
- * block was. Nothing reports it: the page renders, without those rules. A scope
- * written in front of the brace (`[data-theme="dark"] }`) is the same brace in
- * the same prelude. A statement at-rule written behind the brace
- * (`} @layer x;`) is in that prelude too: it goes with the rule, and with
- * nothing more than the end of the sheet behind it, it goes alone. So is a
- * second brace: the prelude runs on to the next "{", and one block is dropped
- * however many braces are in front of it.
+ * block was. Nothing reports it: the page renders, without those rules. The
+ * same prelude takes in a scope written in front of the brace
+ * (`[data-theme="dark"] }`), a statement at-rule written behind it
+ * (`} @layer x;`, dropped alone when only the end of the sheet follows) and a
+ * second brace: it runs on to the next "{", and one block is dropped however
+ * many braces are in front of it.
  *
  * Each sheet is read on its own, as a browser reads it: a block left open in
  * one `<style>` ends with that element, and a "}" in the next one closes
@@ -976,39 +970,33 @@ function quotePrelude(text: string): string {
  *
  * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
  * over inside the next rule's selector, but not one at the end of a sheet,
- * where no rule follows, and not one in front of a statement at-rule
- * (`} @import url(x.css);`): `dropStatementAtRules` keeps what follows the
- * statement's ";" and cuts the brace off with it. The braces themselves
- * are read as the walk reads them — comments out, then `endOfSpelling` — so the
- * two agree on which brace opens or closes a block. They part over comments,
- * in the two places `blankCssComments` names: a comment opener inside a string
- * or a url, and a comment that is never closed. There this reads what a
- * browser reads and the walk does not.
+ * and not one in front of a statement at-rule (`} @import url(x.css);`),
+ * which `dropStatementAtRules` cuts off with the statement. The braces are
+ * read as the walk reads them — comments out, then `endOfSpelling` — so the
+ * two agree on which brace opens or closes a block, except over the comments
+ * `blankCssComments` names (an opener inside a string or a url, a comment
+ * never closed): there this reads what a browser reads.
  *
  * Two readings are inherited, and each can refuse a document in which a
  * browser drops no rule:
  *
  * - From the walk (`unreadDarkScopes` lists what gets past it): a "}" inside
- *   round or square brackets that nothing spells (`--x: (})`). It is counted
- *   as closing a block where a browser reads it as part of the bracket. That
- *   is no CSS a browser accepts either — it drops the declaration.
- * - From `styleSheets`: the text it hands over where its pattern and a browser
- *   part (its comment names some of the places). A "}" with nothing to close
- *   in a `<style>` written in one of them — commented out, say — is refused
- *   like any other. The same cut can hide a brace of a real sheet instead
- *   (the last paragraph).
+ *   round or square brackets that nothing spells (`--x: (})`) is counted as
+ *   closing a block. A browser reads it as part of the bracket, and drops the
+ *   declaration as CSS it does not accept.
+ * - From `styleSheets`: a "}" with nothing to close in text it hands over as a
+ *   sheet where a browser reads none — a `<style>` commented out, say — is
+ *   refused like any other.
  *
  * Not asked here: a block that is never closed. A browser closes it at the end
  * of the sheet and applies it, with every rule written after it inside.
  *
- * Not found, both times by way of `styleSheets`: a brace in a `<style>` with no
- * end tag behind it, which is not read at all, and a brace in a sheet that is
- * cut together with dead text in front of it. That text is a `<style>` with no
- * end tag of its own, written anywhere a browser reads it as text and not as a
- * tag — for example in an HTML comment, a script's string, a `<textarea>` or
- * `<title>`, an attribute's value (the `styleSheets` comment says why, and
- * does not claim to name every such place). Where it leaves a "{" open, the
- * brace is read as closing it.
+ * Not found, both by way of `styleSheets` (its comment names such places): a
+ * brace in a `<style>` with no end tag behind it, which is not read at all,
+ * and a brace in a sheet cut together with dead text in front of it — a
+ * `<style>` with no end tag of its own, written where a browser reads it as
+ * text and not as a tag. Where that text leaves a "{" open, the brace is read
+ * as closing it.
  */
 function strayClosingBraces(html: string): Array<StrayBraces> {
   const out: Array<StrayBraces> = []
