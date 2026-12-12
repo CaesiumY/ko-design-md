@@ -392,6 +392,18 @@ describe("buildFrontier", () => {
       "in a list after two blank lines under a Blocked by: line",
       "Blocked by:\n\n\n- #882",
     ],
+    [
+      "after inline code written with three backticks",
+      "```pnpm issues:frontier```\n\nBlocked by: #882",
+    ],
+    [
+      "after a backtick line whose info string has a backtick",
+      "``` js`x\n\nBlocked by: #882",
+    ],
+    [
+      "after a ~~~ line whose info string has a backtick",
+      "~~~ js`x\n#12\n~~~\nBlocked by: #882",
+    ],
     ["in a list under a bare Blocked by line", "Blocked by\n- #882"],
     ["in a list under a bold Blocked by line", "**Blocked by**\n- #882"],
     [
