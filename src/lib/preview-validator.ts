@@ -22,7 +22,7 @@ import {
   withoutStrings,
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
-import { pageFontUrls } from "./preview-external-fonts"
+import { pageFontUrls, pageStyleFontUrls } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
@@ -1984,7 +1984,7 @@ function hasAttrValue(
 
 // ── design.md helpers ────────────────────────────────────────────────────────
 
-/** A top-level `font-*-src` key and the address it records. */
+/** A top-level font address key (a `fonts:` stack name plus `-src`) and the address it records. */
 export interface FontSrc {
   key: string
   address: string
@@ -2550,30 +2550,43 @@ function checkDarkSheetCopy(
 }
 
 /**
- * Whether a half loads every address the design.md records under a
- * `font-*-src` key, in any way a browser takes it: a stylesheet or fetched-ahead
- * `<link>`, an `@import`, an `@font-face` `src`, or the same in a sheet on this
- * site the half links (the shared base sheet), as `pageFontUrls` reads them.
+ * Whether a half loads every address the design.md records under a font
+ * address key (a `fonts:` stack name plus `-src`), in any way a browser takes
+ * it: a stylesheet or fetched-ahead `<link>`, an `@import`, an `@font-face`
+ * `src`, or the same in a sheet on this site the half links (the shared base
+ * sheet), as `pageFontUrls` reads them.
+ * An @import below another rule does not count, since a browser ignores it.
+ * `shared` is a merged file as served: its `<style>` sheets apply in both
+ * themes, though the dark half rebuilt from it keeps only the dark sheet.
  * An address left out leaves its face to fall back to the next family in its
  * stack without a word.
  */
 function checkFontSrcsLoaded(
   name: string,
   html: string,
+  shared: string | undefined,
   fontSrcs: ReadonlyArray<FontSrc>,
   readSheet: PreviewValidationInput["readSheet"],
   issues: Array<ValidationIssue>
 ): void {
   let loaded: ReadonlySet<string>
+  let late: ReadonlySet<string>
   try {
-    loaded = new Set(pageFontUrls(html, readSheet ?? (() => undefined)))
+    const read = readSheet ?? (() => undefined)
+    const own = pageFontUrls(html, read)
+    const common =
+      shared === undefined
+        ? { loaded: [], lateImports: [] }
+        : pageStyleFontUrls(shared, read)
+    loaded = new Set([...own.loaded, ...common.loaded])
+    late = new Set([...own.lateImports, ...common.lateImports])
   } catch (e) {
     if (!(e instanceof UnreadableStylesheetError)) throw e
     issues.push(
       warn(
         "font-display-link-missing",
         name,
-        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font-*-src addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
+        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
       )
     )
     return
@@ -2584,7 +2597,9 @@ function checkFontSrcsLoaded(
       warn(
         "font-display-link-missing",
         name,
-        `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written: a stylesheet <link>, an @import, or an @font-face src for a font file.`
+        late.has(address)
+          ? `${name} names the design.md's \`${key}\` address (${address}) only in an @import written after another rule, and a browser ignores an @import there, so the face that loads from it will silently fall back to the next family in its stack. Move the @import to the top of its sheet, behind nothing but @charset, an @layer with no block and other @imports.`
+          : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written: a stylesheet <link>, an @import, or an @font-face src for a font file.`
       )
     )
   }
@@ -2756,11 +2771,13 @@ export function validatePreviewPair(
   }
 
   if (fontSrcs.length > 0) {
+    // One served document is the merged layout (see `PreviewHalves.served`).
+    const shared = input.served?.length === 1 ? input.served[0].html : undefined
     for (const [name, html] of [
       ["the light half", input.lightRaw],
       ["the dark half", input.darkRaw],
     ] as const) {
-      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
+      checkFontSrcsLoaded(name, html, shared, fontSrcs, input.readSheet, issues)
     }
   }
 

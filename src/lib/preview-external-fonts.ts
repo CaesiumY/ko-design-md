@@ -71,6 +71,8 @@ interface Load {
   address: string
   /** Asked for as a style sheet, which may load further. */
   sheet: boolean
+  /** An @import a browser ignores for where it stands (see `importWindowEnd`). */
+  late?: boolean
 }
 
 const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
@@ -138,6 +140,38 @@ function matchAt(
 const captured = (match: RegExpExecArray): string =>
   (match.slice(1).find(Boolean) ?? "").trim()
 
+// What may stand ahead of an @import a browser takes: @charset, a statement
+// @layer (with no block) and other @imports.
+const PRELUDE_STATEMENT = /@(?:charset|layer|import)(?![\w-])/iy
+// `styleBlocks` wraps a sheet that applies only under a condition (a `media`
+// attribute, a <template>) in this, and an @import at the top of such a sheet
+// still loads when the condition holds (src/lib/oklch-drift.ts).
+const CONDITIONAL_WRAPPER = /\s*@conditional-style \{/y
+
+/**
+ * Where the stretch of a comment-blanked sheet in which a browser takes an
+ * @import ends: at the first thing that is neither white space nor one of the
+ * statements above. Strings and urls are stepped over, so a ";" in
+ * `wght@400;700` ends nothing. Anything this does not recognise ends the
+ * stretch, which errs toward "not loaded": a warning the author can act on
+ * rather than a silent pass.
+ */
+function importWindowEnd(css: string): number {
+  let i = 0
+  if (matchAt(CONDITIONAL_WRAPPER, css, 0)) i = CONDITIONAL_WRAPPER.lastIndex
+  for (;;) {
+    while (i < css.length && /\s/.test(css[i])) i++
+    if (!matchAt(PRELUDE_STATEMENT, css, i)) return i
+    let k = i
+    for (; k < css.length && css[k] !== ";"; k++) {
+      // A block: `@layer a { }`, or something this does not read.
+      if (css[k] === "{" || css[k] === "}") return i
+      k = endOfSpelling(css, k)
+    }
+    i = k + 1
+  }
+}
+
 /**
  * The `@import` addresses of a sheet and the `url()`s of its `@font-face`
  * blocks. Any other `url()` is an image, which this list is not about.
@@ -145,10 +179,13 @@ const captured = (match: RegExpExecArray): string =>
  * Strings, escapes and unquoted urls are stepped over (`endOfSpelling`), so what
  * they spell loads nothing and a "}" in a family name does not close its block.
  * A block left open runs to the end of the sheet, as in a browser. An @import
- * below other rules counts too, although a browser ignores it there.
+ * below other rules counts too, although a browser ignores it there: NOTICE's
+ * list errs toward counting. It is marked `late`, so the check of whether a
+ * font loads (`pageFontUrls`) can leave it out.
  */
 function cssLoads(sheet: string): Array<Load> {
   const css = blankCssComments(sheet)
+  const window = importWindowEnd(css)
   const found: Array<Load> = []
   // Brace depth inside the @font-face block being read; 0 outside one.
   let depth = 0
@@ -167,7 +204,12 @@ function cssLoads(sheet: string): Array<Load> {
       continue
     }
     const load = matchAt(depth > 0 ? URL_VALUE : IMPORT, css, i)
-    if (load) found.push({ address: captured(load), sheet: depth === 0 })
+    if (load)
+      found.push({
+        address: captured(load),
+        sheet: depth === 0,
+        late: depth === 0 && i >= window,
+      })
     if (depth > 0 && css[i] === "{") depth++
     else if (depth > 0 && css[i] === "}") depth--
     else i = endOfSpelling(css, i)
@@ -324,30 +366,69 @@ function refuseUnreadSheets(loads: ReadonlyArray<Load>): void {
     )
 }
 
+/** What a preview page loads fonts from, as `pageFontUrls` reads it. */
+export interface PageFontLoads {
+  /** External font addresses the page loads. */
+  loaded: Array<string>
+  /** External addresses only an @import a browser ignores for where it stands
+   *  names (below another rule), so they do not load. */
+  lateImports: Array<string>
+}
+
+type ReadSheet = (path: string) => string | undefined
+
 /**
  * The external font addresses a preview page loads, as `externalFontUrls`
  * reads them, together with those the sheets on this site that it links load
  * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
  * the base face). `readSheet` gives the text of such a sheet by its path from
  * the root, or undefined when it has none; what it cannot give counts as
- * loading nothing. Throws `UnreadableStylesheetError` as `externalFontUrls`
- * does.
+ * loading nothing. Unlike NOTICE's list, an @import below another rule is not
+ * taken as loading, since a browser ignores it; it is reported in
+ * `lateImports`. An address that does not parse as a URL loads nothing.
+ * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(
   page: string,
-  readSheet: (path: string) => string | undefined
-): Array<string> {
+  readSheet: ReadSheet
+): PageFontLoads {
+  return followLoads(htmlLoads(page), readSheet)
+}
+
+/**
+ * What the `<style>` elements of a page load, as `pageFontUrls` reads them,
+ * leaving out its `<link>`s. A merged preview keeps these sheets in both
+ * themes, while the dark half rebuilt from it keeps only the dark sheet.
+ */
+export function pageStyleFontUrls(
+  page: string,
+  readSheet: ReadSheet
+): PageFontLoads {
+  return followLoads(styleBlocks(page).flatMap(cssLoads), readSheet)
+}
+
+function followLoads(
+  loads: ReadonlyArray<Load>,
+  readSheet: ReadSheet
+): PageFontLoads {
   const found: Array<string> = []
+  const late: Array<string> = []
   const followed = new Set<string>()
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
     for (const load of loads) {
+      if (load.late) {
+        if (leavesSite(load.address)) late.push(load.address)
+        continue
+      }
       if (leavesSite(load.address)) {
         found.push(load.address)
         continue
       }
-      // What `unreadSheet` lets through: a walked sheet written from the root.
+      // What `unreadSheet` lets through: a walked sheet written from the root,
+      // or an address that does not parse, which a browser cannot load.
       if (!load.sheet || !load.address.startsWith("/")) continue
+      if (!URL.canParse(load.address, PREVIEW_PAGE)) continue
       const { pathname } = new URL(load.address, PREVIEW_PAGE)
       if (followed.has(pathname)) continue
       followed.add(pathname)
@@ -355,6 +436,10 @@ export function pageFontUrls(
       if (sheet !== undefined) take(cssLoads(sheet))
     }
   }
-  take(htmlLoads(page))
-  return [...new Set(found)]
+  take(loads)
+  const loaded = new Set(found)
+  return {
+    loaded: [...loaded],
+    lateImports: [...new Set(late)].filter((a) => !loaded.has(a)),
+  }
 }
