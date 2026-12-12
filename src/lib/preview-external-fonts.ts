@@ -73,8 +73,9 @@ interface Load {
   sheet: boolean
   /** An @import a browser ignores for where it stands (see `importWindowEnd`). */
   late?: boolean
-  /** A <link> inside a <template>, which the page does not ask for as it stands. */
-  templated?: boolean
+  /** A <link> that not both themes have: one inside a <template>, or in a node a
+   *  dark variant swaps out. */
+  oneThemeAtMost?: boolean
 }
 
 const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
@@ -219,6 +220,36 @@ function cssLoads(sheet: string): Array<Load> {
   return found
 }
 
+/**
+ * The nodes a dark variant swap takes out of the dark theme: for each such
+ * `<template>` among the siblings, the one in front of it, comments and blank
+ * text aside. That is the pairing `_runtime/iframe.js` acts on.
+ */
+function swappedOut(
+  siblings: ReadonlyArray<DefaultTreeAdapterTypes.ChildNode>
+): ReadonlySet<DefaultTreeAdapterTypes.ChildNode> {
+  const out = new Set<DefaultTreeAdapterTypes.ChildNode>()
+  let previous: DefaultTreeAdapterTypes.ChildNode | undefined
+  for (const node of siblings) {
+    if (node.nodeName === "#comment") continue
+    if ("value" in node && node.value.trim() === "") continue
+    if (
+      "tagName" in node &&
+      node.tagName === "template" &&
+      node.attrs.some(
+        (a) => a.name === "data-theme-variant" && a.value === "dark"
+      ) &&
+      !node.attrs.some(
+        (a) => a.name === "data-theme-op" && a.value === "insert"
+      ) &&
+      previous
+    )
+      out.add(previous)
+    previous = node
+  }
+  return out
+}
+
 function htmlLoads(page: string): Array<Load> {
   // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
@@ -226,8 +257,9 @@ function htmlLoads(page: string): Array<Load> {
   const found = styleBlocks(page).flatMap(cssLoads)
   const walk = (
     parent: DefaultTreeAdapterTypes.ParentNode,
-    templated: boolean
+    oneThemeAtMost: boolean
   ): void => {
+    const swapped = swappedOut(parent.childNodes)
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
       // Wherever it is and whatever it holds, since no preview needs one:
@@ -248,14 +280,15 @@ function htmlLoads(page: string): Array<Load> {
           "In HTML a <noscript> is text to a browser with scripts on and markup to one with scripts off, and the two need not end it at the same place. " +
             "This check reads the page only the first way, so it cannot tell what a visitor with scripts off loads. Remove the <noscript>."
         )
+      const dropped = oneThemeAtMost || swapped.has(node)
       if (node.tagName === "link") {
         const load = linkedLoad(node)
-        if (load) found.push({ ...load, templated })
+        if (load) found.push({ ...load, oneThemeAtMost: dropped })
       }
       // A <template>'s markup is its content fragment, not its children, and a
       // dark variant kept there loads its fonts once the theme switches.
       if ("content" in node) walk(node.content, true)
-      else walk(node, templated)
+      else walk(node, dropped)
     }
   }
   walk(parse(page), false)
@@ -391,10 +424,11 @@ type ReadSheet = (path: string) => string | undefined
  * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
  * the base face). `readSheet` gives the text of such a sheet by its path from
  * the root, or undefined when it has none; what it cannot give counts as
- * loading nothing. Unlike NOTICE's list, a `<link>` inside a `<template>` is
- * not taken as loading, and neither is an @import below another rule, since a
- * browser ignores it; the latter is reported in `lateImports`. Of the loads
- * left, a sheet address that does not parse as a URL is reported in `unparsed`.
+ * loading nothing. Unlike NOTICE's list, what counts is what both themes load:
+ * a `<link>` inside a `<template>` or in a node a dark variant swaps out is not
+ * taken, and neither is an @import below another rule, since a browser ignores
+ * it; the latter is reported in `lateImports`. Of the loads left, a sheet
+ * address that does not parse as a URL is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(
@@ -408,7 +442,7 @@ export function pageFontUrls(
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
     for (const load of loads) {
-      if (load.templated) continue
+      if (load.oneThemeAtMost) continue
       if (load.late) {
         if (leavesSite(load.address)) late.push(load.address)
         continue

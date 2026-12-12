@@ -2505,7 +2505,7 @@ function checkFontSrcsLoaded(
         name,
         late.has(address)
           ? `${name} names the design.md's \`${key}\` address (${address}) only in an @import written after another rule, and a browser ignores an @import there, so the face that loads from it will silently fall back to the next family in its stack. Move the @import to the top of its sheet, behind nothing but @charset, an @layer with no block and other @imports.`
-          : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written: a stylesheet <link>, an @import, or an @font-face src for a font file.`
+          : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written, where both themes keep it: a stylesheet <link>, an @import, or an @font-face src for a font file. A <link> inside a <template>, or one a dark variant swaps out, does not count.`
       )
     )
   }

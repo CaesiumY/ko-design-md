@@ -1124,6 +1124,45 @@ describe("validatePreviewPair — typography and themes", () => {
       ).toHaveLength(2)
     })
 
+    // A swap takes the node in front of it out of the dark theme, and the face
+    // its <link> loads goes with it.
+    describe("a <link> a dark variant swaps out", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const swap = (dark: string, op = "") =>
+        `<template data-theme-variant="dark"${op}>${dark}</template>`
+      const issuesFor = (extraHead: string) =>
+        missingFontIssues(makeInput({ designMdRaw, ...both(extraHead) }))
+
+      it.each([
+        ["nothing", link(DISPLAY) + swap("")],
+        ["another sheet", link(DISPLAY) + swap(link(BODY))],
+        [
+          "nothing, past a comment and a line break",
+          `${link(DISPLAY)}\n<!-- dark -->\n${swap("")}`,
+        ],
+      ])(
+        "does not count as loading when dark takes %s in its place",
+        (_, head) => {
+          expect(issuesFor(head)).toHaveLength(2)
+        }
+      )
+
+      it("does not count as loading inside an element that is swapped out", () => {
+        const body = `<main class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1><div>${link(DISPLAY)}</div>${swap("<div></div>")}</main>`
+        const input = makeInput({
+          designMdRaw,
+          lightRaw: makeHtml({ body }),
+          darkRaw: makeHtml({ theme: "dark", body }),
+        })
+        expect(missingFontIssues(input)).toHaveLength(2)
+      })
+
+      it("counts as loading when the template only inserts", () => {
+        const head = link(DISPLAY) + swap("", ' data-theme-op="insert"')
+        expect(issuesFor(head)).toEqual([])
+      })
+    })
+
     it.each([
       "/fonts/face.woff2",
       "fonts/face.woff2",
