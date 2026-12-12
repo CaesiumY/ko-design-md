@@ -12,11 +12,13 @@
 //     page that is not a font passes the request check; only the face knows.
 //   - a family an external style sheet declares that no width or theme asked
 //     for. That is a sheet loaded for nothing, and it is read from the faces'
-//     statuses: a face nobody needed stays `unloaded`.
+//     statuses: a face nobody needed stays `unloaded`. A family that a font
+//     stack on the page names behind a font that was asked for is not counted:
+//     it is a fallback, fetched only when the one ahead cannot draw.
 //
 // The reason fonts are fetched from other servers at all is ADR 0016.
 
-import { blankCssComments } from "./selector-text"
+import { blankCssComments, splitSelectorList } from "./selector-text"
 
 export type PreviewTheme = "light" | "dark"
 
@@ -54,6 +56,8 @@ export interface PageReading {
   pageError: string | null
   requests: Array<RequestReading>
   faces: Array<FaceReading>
+  /** The computed `font-family` of the page's elements, each list once. */
+  stacks: Array<string>
   sheets: Array<SheetReading>
 }
 
@@ -160,6 +164,28 @@ function originOf(url: string): string | null {
   } catch {
     return null
   }
+}
+
+/**
+ * The families a font stack names behind one the page asked for. A system font
+ * ahead does not count: it has no face, so it is never among the asked-for.
+ */
+function fallbacksOf(
+  readings: ReadonlyArray<PageReading>,
+  requested: ReadonlySet<string>
+): Set<string> {
+  const behind = new Set<string>()
+  for (const r of readings)
+    for (const stack of r.stacks) {
+      // A font stack is cut at the same commas a selector list is: those
+      // outside quotes.
+      let covered = false
+      for (const family of splitSelectorList(stack).map(normalizeFamily)) {
+        if (covered) behind.add(family)
+        else covered = requested.has(family)
+      }
+    }
+  return behind
 }
 
 /** Whether a request went to a site other than the one serving the previews. */
@@ -317,14 +343,16 @@ export function judgeFontHealth(
       for (const face of r.faces)
         if (face.status !== "unloaded")
           requested.add(normalizeFamily(face.family))
+    const fallbacks = fallbacksOf(own, requested)
 
     const reported = new Set<string>()
     for (const r of own) {
       for (const sheet of r.sheets) {
         if (shared.has(sheet.url)) continue
         for (const family of sheet.families) {
-          const key = `${sheet.url}\n${normalizeFamily(family)}`
-          if (requested.has(normalizeFamily(family)) || reported.has(key))
+          const name = normalizeFamily(family)
+          const key = `${sheet.url}\n${name}`
+          if (requested.has(name) || fallbacks.has(name) || reported.has(key))
             continue
           reported.add(key)
           problems.push({
@@ -354,7 +382,7 @@ const REASON: Record<ProblemKind, (p: FontProblem) => string> = {
     "글꼴 상태가 error 다. 받은 파일이 글꼴이 아니거나 읽을 수 없다",
   "font-loading": () => "글꼴이 끝내 불러와지지 않았다 (서버가 답하지 않았다)",
   "unused-family": (p) =>
-    `외부 스타일시트(${p.detail})가 선언한 글꼴인데 어느 폭과 테마에서도 요청되지 않았다`,
+    `외부 스타일시트(${p.detail})가 선언한 글꼴인데 어느 폭과 테마에서도 요청되지 않았고, 요청된 글꼴 뒤의 예비로도 적혀 있지 않다`,
 }
 
 /** One line a person can act on: which preview, which address or font, what failed. */

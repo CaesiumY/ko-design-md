@@ -34,6 +34,7 @@ function reading(over: Partial<PageReading> = {}): PageReading {
       ok("https://static.toss.im/fonts/a.woff2", "font"),
     ],
     faces: [{ family: "Toss Product Sans", status: "loaded" }],
+    stacks: [],
     sheets: [
       {
         url: "https://static.toss.im/tps/main.css",
@@ -446,6 +447,57 @@ describe("judgeFontHealth", () => {
     )
     expect(problems).toHaveLength(1)
     expect(problems[0].where).toEqual(["1440 light", "375 dark", "375 light"])
+  })
+})
+
+describe("a family an external sheet declares as a fallback", () => {
+  const sheetUrl = "https://x.test/static.css"
+  /** `Base` is drawn by the shared sheet; `Backup` comes from the preview's own sheet. */
+  const backup = (stacks: Array<string>, over: Partial<PageReading> = {}) =>
+    reading({
+      faces: [
+        { family: "Base Variable", status: "loaded" },
+        { family: "Backup", status: "unloaded" },
+      ],
+      sheets: [{ url: sheetUrl, families: ["Backup"] }],
+      stacks,
+      ...over,
+    })
+  const unused = [{ kind: "unused-family", target: "Backup" }]
+
+  it("passes when a stack names it behind a font the page asked for", () => {
+    const r = backup(['"Base Variable", Backup, sans-serif'])
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
+  it("matches the stack's spelling the way CSS matches names", () => {
+    const r = backup(["'base variable' , \"BACKUP\", serif"])
+    expect(judgeFontHealth([r], opts())).toEqual([])
+  })
+
+  it("passes when only the dark reading has that stack", () => {
+    const dark = backup(["Base Variable, Backup"], { theme: "dark" })
+    expect(judgeFontHealth([backup([]), dark], opts())).toEqual([])
+  })
+
+  it.each([
+    ["no stack names it", ['"Base Variable", sans-serif']],
+    ["it leads its stack", ['Backup, "Base Variable"']],
+    ["only a system font is ahead of it", ["system-ui, Arial, Backup"]],
+    ["the web font ahead was never asked for", ["Idle Sans, Backup"]],
+    ["the comma is inside a quoted name", ['"Base Variable, Backup"']],
+  ])("fails when %s", (_case, stacks) => {
+    const r = backup(stacks)
+    r.faces.push({ family: "Idle Sans", status: "unloaded" })
+    expect(judgeFontHealth([r], opts())).toMatchObject(unused)
+  })
+
+  it("does not take a stack from another preview", () => {
+    const problems = judgeFontHealth(
+      [backup([]), backup(["Base Variable, Backup"], { slug: "other" })],
+      opts({ expectedSlugs: ["toss", "other"] })
+    )
+    expect(problems).toMatchObject([{ ...unused[0], slug: "toss" }])
   })
 })
 

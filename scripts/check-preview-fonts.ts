@@ -1,5 +1,6 @@
 // Opens every preview with the network left on and says which external style
-// sheets and fonts did not load, and which declared fonts nobody asked for.
+// sheets and fonts did not load, and which declared fonts nobody asked for
+// (fallbacks behind a font that was asked for excepted).
 //
 // Why a script of its own: the contrast job blocks every outside request
 // (ADR 0007), and the static check in `license-notice-consistency.test.ts`
@@ -105,6 +106,16 @@ const readFaces = (page: Page): Promise<Array<FaceReading>> =>
     Array.from(document.fonts, (f) => ({ family: f.family, status: f.status }))
   )
 
+const readStacks = (page: Page): Promise<Array<string>> =>
+  page.evaluate(() => [
+    ...new Set(
+      Array.from(
+        document.querySelectorAll("*"),
+        (el) => getComputedStyle(el).fontFamily
+      )
+    ),
+  ])
+
 /**
  * One cold browser context, one preview, both themes. Returns a reading for
  * each theme; the dark one holds only what the switch added, so a failure from
@@ -190,8 +201,9 @@ async function observe(
         // read past the budget; the sheet is then simply not listed.
         await Promise.race([Promise.all(reading), sleep(SETTLE_MS)])
       }
-      const faces =
-        pageStatus !== null && pageStatus < 400 ? await readFaces(page) : []
+      const opened = pageStatus !== null && pageStatus < 400
+      const faces = opened ? await readFaces(page) : []
+      const stacks = opened ? await readStacks(page) : []
       const allRequests = [...records.values()]
       readings.push({
         slug,
@@ -208,6 +220,7 @@ async function observe(
                 (f, i) =>
                   i >= lightFaces.length || lightFaces[i].status !== f.status
               ),
+        stacks,
         sheets: sheets.slice(seenSheets),
       })
       seenRequests = allRequests.length
