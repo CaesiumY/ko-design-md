@@ -1,12 +1,12 @@
-// Board prep, screen collection (#790): the pure half. A browser hands over
+// Board prep, screen collection: the pure half. A browser hands over
 // raw computed-style samples (`page.ts`); this module counts them into the
 // record the collector writes. The record's shape is the one the kbstar
 // reference inputs hold (`board-prep/fixtures/kbstar/collect/`), and its
 // `collected` block is the shape the nol inputs hold on their own.
 //
 // Kept apart from the browser so the counting is testable without one, and so
-// a later extractor that measures something other than a live URL (#763's
-// preview extractor) can hand its samples to the same functions.
+// a later extractor that measures something other than a live URL (a local
+// preview) can hand its samples to the same functions.
 
 /** The counted kinds, in the order the record lists them. */
 export const TALLY_KINDS = [
@@ -52,7 +52,7 @@ export const COMPONENT_SELECTORS = [
 ] as const
 export type ComponentRole = (typeof COMPONENT_SELECTORS)[number][0]
 /** The component roles a page is sampled for, in the order the record lists them. */
-export const COMPONENT_ROLES: readonly ComponentRole[] =
+export const COMPONENT_ROLES: ReadonlyArray<ComponentRole> =
   COMPONENT_SELECTORS.map(([role]) => role)
 
 export interface BorderSide {
@@ -138,7 +138,8 @@ export function normalizeColor(css: string): string {
       css.trim()
     )
   if (!match) return css.trim()
-  const [, r, g, b, a] = match
+  const [, r, g, b] = match
+  const a = match.at(4)
   const hex = `#${hex2(Number(r))}${hex2(Number(g))}${hex2(Number(b))}`
   if (a === undefined) return hex
   const alpha = a.endsWith("%") ? Number(a.slice(0, -1)) / 100 : Number(a)

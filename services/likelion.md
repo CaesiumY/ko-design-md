@@ -3,7 +3,7 @@ name: 멋쟁이사자처럼
 design_system_name: LIKELION Design System
 slug: likelion
 category: education
-last_updated: 2026-11-02
+last_updated: 2026-12-12
 created_at: 2026-08-30
 lang: ko
 logo: https://getdesign.kr/logos/likelion.svg
@@ -103,6 +103,9 @@ colors:
   info-black: "{colors.black}"
   info-negative: "{colors.red-600}"
   info-positive: "{colors.light-green-500}"
+fonts:
+  font-sans: 'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif'   # 발행값 · 토큰 번들 CSS 순서, 맨 앞 변수 값 pretendard 와 뒤의 "Pretendard" 를 한 번으로 적음
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   display-d1: # 미확인 — fontWeight/lineHeight는 스케일 범위 안에서 고른 예시 조합
     fontSize: 52px
@@ -270,7 +273,11 @@ rounded:
 
 ## Typography
 
-전 스케일이 단일 서체 **Pretendard** 하나로 통일돼 있다 — display 단계와 heading/body 단계가 모두 같은 `pretendard` 패밀리를 참조하며, 별도의 브랜드 전용 디스플레이 서체는 확인되지 않았다 [src:4]. 토큰 번들은 `pretendard.css` CDN을 직접 `@import`하므로, 프리뷰 런타임이 이미 번들링한 Pretendard와 겹쳐 별도의 `font-display-src`가 필요 없다 [src:4].
+> **글꼴 목록 추가(2026-12-12).** 본문 글꼴 목록을 `fonts.font-sans` 로 새로 두고, Pretendard 를 불러오는 주소를 `font-sans-src` 에 적었다. 목록은 토큰 번들 CSS 가 발행한 순서다 [src:4]. 맨 앞 글꼴 변수의 값이 `pretendard` 라서 바로 뒤의 `"Pretendard"` 와 같은 이름이므로 한 번만 적었다.
+
+전 스케일이 단일 서체 **Pretendard** 하나로 통일돼 있다 — display 단계와 heading/body 단계가 모두 같은 `pretendard` 패밀리를 참조하며, 별도의 브랜드 전용 디스플레이 서체는 확인되지 않았다 [src:4]. 토큰 번들은 버전을 고정하지 않은 정적 빌드 `pretendard.css` 를 jsDelivr 에서 직접 `@import` 한다 [src:4]. 디스플레이 서체가 따로 없어 `font-display-src` 는 두지 않았다.
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:16], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 
 사이즈 스케일은 양 끝이 넓다 — body-p5 11px부터 display-d1 52px까지, 5단계 굵기(400/500/600/700/800)와 3단계 자간(`-tight -0.3px` · `-normal 0px` · `-loose 1px`)이 공개돼 있다 [src:4]. 다만 이 세 축(사이즈/굵기/자간)이 각 명명된 스타일에 정확히 어떻게 짝지어지는지는 코퍼스에서 개별 확인되지 않아, 위 frontmatter의 `fontWeight` 값은 문서화된 굵기 스케일 범위 안에서 고른 예시 조합이다 — Known Gaps 참고. `lineHeight`는 한 걸음 더 나아가 코퍼스에 스케일 자체가 공개돼 있지 않아, 스타일 크기별로 통상적인 비율을 적용한 완전한 추정값이다. 큰 사이즈일수록 굵고 좁은 자간(`-tight`), 본문 사이즈는 400 굵기·`normal` 자간을 쓰는 것이 스케일 구조상 자연스러운 짝짓기로 보인다 — 스케일 값에서 읽은 해석이다.
 
@@ -402,3 +409,4 @@ Foundation의 Brand Logo 그룹은 컴포넌트가 아니라 자산 규정이지
 13. https://designsystem.likelion.net/img/BrandLogo/03_Clearspace.png — Brand Logo 문서의 Clear space 다이어그램 이미지. 여백 사방을 "0.2X"로 표기해, 같은 문서 본문 텍스트의 "8.2배" 서술과 어긋남을 확인하는 근거.
 14. https://unpkg.com/@likelion-design/ui@1.0.32/tailwind.theme.css — npm 패키지의 Tailwind v4 테마 파일. 시맨틱 역할을 `--color-semantic-` 를 뗀 이름의 테마 변수(`--color-fg-primary`)와 유틸리티(`@utility bg-normal`, `@utility border-primary`)로 발행한다.
 15. https://unpkg.com/@likelion-design/ui@1.0.32/dist/colors.css.css — npm 패키지의 토큰 CSS(파일 이름은 colors 지만 `--spacing-primitive-*` 도 담는다). `--color-semantic-*` 역할이 어느 팔레트 변수를 가리키는지의 1차 근거이고, 시맨틱 정의는 [src:4] 와 같다.
+16. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

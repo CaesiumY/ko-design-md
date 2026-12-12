@@ -13,20 +13,17 @@ import type { Oklab } from "./oklch-convert"
 // `audit:oklch` for one design.md: judge every `token: oklch(…)  # …#hex` row
 // against its hex, and with `fix` write the hex-derived value back.
 //
-// Moved out of `scripts/audit-oklch.ts` so `--fix` can be tested — `scripts/`
-// has no tests, and a rewrite that touches more than the one value it means to
-// fix is exactly the kind of damage nobody sees in a diff of hundreds of rows.
+// Lives here, not in `scripts/`, so `--fix` can be tested: a rewrite that touches
+// more than the one value it means to fix hides in a diff of hundreds of rows.
 //
-// The rows come from `readFrontmatter` (docs/adr/0011): which rows are colour
-// definitions, their values, their line-end comments and their lines. Judging a
-// row still goes through `OKLCH_DEFINITION` — the one rule, shared with the
-// draft validator's `oklch-hex-mismatch` — applied to the row as YAML read it.
-// That keeps every judging rule as it was: the first hex in the comment is the
-// colour, and a comment naming a second hex is counted but never judged.
+// The rows come from `readFrontmatter` (docs/adr/0011). Judging a row goes through
+// `OKLCH_DEFINITION`, the rule shared with the draft validator's
+// `oklch-hex-mismatch`: the first hex in the comment is the colour, and a comment
+// naming a second hex is counted but never judged.
 
-/** An 8-digit hex pins opacity as well as colour, and ΔE alone cannot see it:
- *  `oklch(0 0 0 / 30%)  # #00000008` scores a perfect 0 while rendering at ten
- *  times the annotated 3%. See src/lib/oklch-tolerance.ts for the calibration. */
+/** ΔE alone cannot see the opacity an 8-digit hex pins:
+ *  `oklch(0 0 0 / 30%)  # #00000008` scores 0 while rendering at ten times the
+ *  annotated 3%, so alpha is judged separately. Calibration: oklch-tolerance.ts. */
 const DELTA_E = DELTA_E_TOLERANCE
 
 export interface OklchFinding {
@@ -48,10 +45,9 @@ export interface OklchAudit {
   /** The subset with exactly one hex, which the audit compares. */
   judged: number
   findings: Array<OklchFinding>
-  /** Findings `fix` left as written, because the value's literal is not whole
-   *  on one line where it can be found without a guess (a value split across
-   *  lines). The subset of `findings` the caller must fix by hand; empty when
-   *  not fixing. */
+  /** Findings `fix` left as written because the literal cannot be found whole
+   *  on one line without a guess; the caller fixes these by hand. Empty when not
+   *  fixing. */
   unfixed: Array<OklchFinding>
   /** The document after `fix`: only the corrected values differ, every other
    *  byte — line endings included — is the input's. The input itself when not
@@ -96,14 +92,11 @@ function rebuildLiteral(
  * `parts` of the one file line that holds it whole, and its column there. Null
  * when the value is not written so the literal can be found without a guess.
  *
- * The literal starts the value, so it is found where the value starts, not on
- * the key's line: a block scalar's text starts on the line after its `>`/`|`
- * header, as the first thing on its first line with text; any other value
- * starts with it, after an opening quote and blanks, at the column the reading
- * module gives — not where the line first holds the literal, since a flow map
- * can write the same literal for an earlier pair on that line. A value whose
- * literal runs onto the next line, or is written with escapes, does not start
- * with the literal and is left alone.
+ * The literal is looked for where the value starts: for a block scalar, the first
+ * line with text after its `>`/`|` header; otherwise after an opening quote and
+ * blanks at the column the reading module gives. Not where the line first holds
+ * the literal, since a flow map can write the same literal for an earlier pair.
+ * A literal split across lines or written with escapes is left alone.
  */
 function locate(
   parts: ReadonlyArray<string>,
@@ -118,7 +111,6 @@ function locate(
   )
     return null
   if (/^[|>]/.test(source)) {
-    // The first line after the header with text on it.
     for (let line = sourceLines[0] + 1; line <= sourceLines[1]; line++) {
       const index = (line - 1) * 2
       const at = parts[index].search(/\S/)
@@ -157,10 +149,9 @@ function judge(d: DefinitionMatch, line: number): Judgement | null {
   const from: [string, string, string] = [d.L, d.C, d.H]
   const target = labToLch(want.lab)
   const chroma = like(d.C, target.C)
-  // A pure grey carries float residue on a/b (#111111 lands at a≈1e-11), so
-  // atan2 reports an arbitrary angle — 90° rather than the author's 0. Once
-  // chroma rounds to zero the hue is unobservable, so keep what was written
-  // instead of churning the diff with a meaningless number.
+  // A pure grey carries float residue on a/b (#111111 lands at a≈1e-11), so atan2
+  // reports an arbitrary angle. Once chroma rounds to zero the hue is unobservable,
+  // so keep what was written instead of churning the diff.
   const hueIsMeaningless = Number(chroma) === 0
   // An alpha-only mismatch leaves the colour itself inside tolerance, so keep
   // the authored L/C/H rather than restating them at full precision.
@@ -233,8 +224,8 @@ export function auditOklch(
     const literal = entry.value.match(LEADING_OKLCH)?.[0]
     const spot = literal === undefined ? null : locate(parts, entry, literal)
     if (literal === undefined || spot === null) {
-      // Not thrown: the script walks the whole catalogue, and a throw here
-      // left the slugs before this one rewritten and the ones after untouched.
+      // Not thrown: the script walks the whole catalogue, and a throw would leave
+      // earlier slugs rewritten and later ones untouched.
       result.unfixed.push(judged.finding)
       continue
     }

@@ -6,7 +6,7 @@ import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
 import type { Category } from "@/lib/content-types"
-import { getServiceSummaries } from "@/lib/content-collection"
+import { getEntrySummaries } from "@/lib/entry-catalog"
 import { CATEGORIES } from "@/lib/content-types"
 import { buildHomeSeo } from "@/lib/seo"
 
@@ -16,17 +16,13 @@ interface HomeSearch {
 }
 
 // Which search params narrow the catalogue list, which is the question the home
-// head's indexing policy turns on (issue #269).
+// head's indexing policy turns on.
 //
-// The annotation is the point of the map: `Record<keyof HomeSearch, boolean>`
-// requires every key, so adding a param to `HomeSearch` is a compile error here
-// until someone says whether it narrows. (An annotation rather than `satisfies`
-// — the latter keeps the literal `true` types, which makes the `narrows` check
-// below dead code.) Written as a bare `search.cat !== undefined || search.q !== undefined`
-// the two would drift apart silently — the new param would just never be counted,
-// and a filtered view would go on advertising itself as the canonical list.
-// A param that changes the view without narrowing it gets `false` rather than an
-// exemption from the map.
+// `Record<keyof HomeSearch, boolean>` requires every key, so a new param in
+// `HomeSearch` is a compile error here until someone says whether it narrows.
+// (Not `satisfies`: it keeps the literal `true` types and makes the `narrows`
+// check below dead code.) A param that changes the view without narrowing it
+// gets `false`.
 const NARROWS_MAP: Record<keyof HomeSearch, boolean> = {
   cat: true,
   q: true,
@@ -39,16 +35,14 @@ function isFiltered(search: HomeSearch): boolean {
 }
 
 export const Route = createFileRoute("/")({
-  // `validateSearch` below already normalizes an unknown `cat` and an empty `q`
-  // to undefined, so those URLs are NOT filtered views and stay indexable —
-  // they render the full list. Reading the validated search rather than the raw
-  // query is what makes that true.
+  // Reads the validated search, where an unknown `cat` and an empty `q` are
+  // undefined, so those URLs render the full list and stay indexable.
   head: ({ match }) =>
     buildHomeSeo({
       isFiltered: isFiltered(match.search),
       // The full catalog, not the filtered view: a filtered head canonicals to
       // `/`, so the list it advertises has to be `/`'s list.
-      services: getServiceSummaries(),
+      services: getEntrySummaries(),
     }),
   // eslint-disable-next-line no-restricted-syntax -- URL search params are untyped external input.
   validateSearch: (raw: Record<string, unknown>): HomeSearch => {
@@ -61,12 +55,10 @@ export const Route = createFileRoute("/")({
     return { cat, q }
   },
   component: HomePage,
-  // Summaries, never whole docs. A loader's return value is serialized into
-  // the SSR hydration stream verbatim, so `getAllServices()` here put every
-  // entry's full design.md body in the HTML - 1.51 MB of the homepage's 2.19 MB
-  // (measured 2026-09-12), none of which this page renders. See
-  // `ServiceSummary` in content-types for the numbers.
-  loader: () => ({ services: getServiceSummaries() }),
+  // Summaries, never whole docs: a loader's return value is serialized into the
+  // SSR hydration stream verbatim, and this page renders no entry body. The
+  // summaries are built at build time (docs/adr/0018).
+  loader: () => ({ services: getEntrySummaries() }),
 })
 
 function HomePage() {
@@ -77,7 +69,7 @@ function HomePage() {
   // in on the next paint without a hydration warning.
   const [nowMs, setNowMs] = useState<number | null>(null)
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- The post-mount render is what keeps SSR and hydration in agreement.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- after mount on purpose (above).
     setNowMs(Date.now())
   }, [])
 
@@ -93,11 +85,10 @@ function HomePage() {
           </p>
         ) : (
           <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
-            {/* Same as the detail sidebar: overflow-y: auto makes overflow-x
-                auto too, so the scroller clipped the category buttons' focus
-                outline at both sides and, on the last button, at the bottom.
-                Padding gives it room on every edge (pt-8 already covers the
-                top); the negative side margin keeps the 220px column in place. */}
+            {/* Same fix as the detail sidebar in `services/$slug.tsx`. overflow-y:
+                auto makes overflow-x auto too, so the scroller would clip the
+                buttons' focus outline. Padding gives it room (pt-8 covers
+                the top); the negative side margin keeps the 220px column in place. */}
             <aside className="mb-4 lg:sticky lg:top-14 lg:-mx-2 lg:mb-0 lg:max-h-[calc(100svh-3.5rem)] lg:self-start lg:overflow-y-auto lg:px-2 lg:pt-8 lg:pb-2">
               <CategorySidebar
                 totalCount={filter.totalCount}

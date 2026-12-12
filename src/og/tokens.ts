@@ -1,6 +1,6 @@
 // Editorial Hangul OG tokens — mirror styles.css `:root` light-theme values.
-// Hex equivalents are pre-computed because satori's CSS color parser does
-// not handle oklch reliably across versions.
+// Hex equivalents are pre-computed so the card does not depend on how satori
+// parses oklch.
 
 export const CANVAS = { width: 1200, height: 630 } as const
 
@@ -49,20 +49,12 @@ export const TYPE = {
   },
 } as const
 
-// Korean glyphs render ~1.6x wider than lowercase Latin at the same SUIT Heavy
-// point size, so a flat character count under-estimates how much of the
-// 1040px content column a Korean title will actually eat. Weighting CJK code
-// points before the threshold check keeps short Korean names at the
-// larger 140px size while stepping down before titles like
-// "야놀자모텔체크인" (8 glyphs ≈ 13 Latin-equiv) overflow.
+// Korean glyphs render ~1.6x wider than lowercase Latin in SUIT Heavy, so CJK
+// code points are weighted before the threshold check; otherwise a flat count
+// lets titles like "야놀자모텔체크인" (≈ 13 Latin-equiv) overflow the 1040px column.
 const TITLE_WIDTH_BUDGET = 14
-// When a brand logo sits next to the title (see template.tsx), the title's
-// usable width shrinks by ~159px (logo ~119px + 40px gap) out of the 1040px
-// content column — about 15%. Drop the budget by the same proportion
-// (14 × 0.85 ≈ 12) so titles that JUST fit without a logo get stepped
-// down to the 108px compact style when a logo is present, preventing
-// silent overflow / wrap. The 108px case shrinks logo to ~92px so the
-// math works out to roughly the same ratio there too.
+// A logo beside the title (template.tsx) takes ~159px (mark + 40px gap) of the
+// 1040px column, about 15%, so the budget drops by the same share (14 × 0.85 ≈ 12).
 const TITLE_WIDTH_BUDGET_WITH_LOGO = 12
 const CJK_WIDTH_FACTOR = 1.6
 
@@ -74,10 +66,8 @@ function titleWidthScore(rendered: string): number {
   return score
 }
 
-// Pick a title size based on weighted character width so long Korean service
-// names don't overflow the 1040px content width at 140px. Pass
-// `hasLogo: true` when the brand mark is rendered on the same row as the
-// title so the budget accounts for the reduced usable width.
+// Picks the compact title size when the weighted width would overflow at 140px.
+// Pass `hasLogo` when the brand mark shares the title's row.
 export function pickTitleStyle(rendered: string, hasLogo = false) {
   const budget = hasLogo ? TITLE_WIDTH_BUDGET_WITH_LOGO : TITLE_WIDTH_BUDGET
   return titleWidthScore(rendered) > budget ? TYPE.titleCompact : TYPE.title

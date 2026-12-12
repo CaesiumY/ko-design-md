@@ -2,10 +2,10 @@
 name: 치지직
 slug: chzzk
 category: content
-last_updated: 2026-12-06
+last_updated: 2026-12-12
 created_at: 2026-10-27
 lang: ko
-logo: https://getdesign.kr/logos/chzzk.png
+logo: https://getdesign.kr/logos/chzzk.webp
 colors:
   ## Brand (라이트 #1BB373 · 다크 네온 #00FFA3)
   brand-neon: oklch(0.881 0.205 158.3)            # #00FFA3 공식 브랜드 컬러 Neon Green, 다크 테마 최강 브랜드 면
@@ -67,6 +67,7 @@ colors:
 fonts:
   font-sans: "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Helvetica Neue\", Helvetica, NanumGothic, \"Malgun Gothic\", sans-serif"
   font-display: "\"Sandoll Nemony2\", \"Apple SD Gothic Neo\", \"Helvetica Neue\", Helvetica, NanumGothic, \"Malgun Gothic\", sans-serif"
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
 typography:
   display-40:
     fontSize: 40px
@@ -256,6 +257,8 @@ components:
 
 토큰상 기본 서체(`font-style-default`)는 Pretendard 계열이고 장식 서체(`font-style-decorative`)는 Sandoll Nemony2 다. 컴포넌트 CSS 는 `Pretendard Variable, Pretendard, …`와 `Sandoll Nemony2, …` 폴백 스택으로 [src:2], 토큰 층 CSS 는 `Pretendard`와 `Sandoll Nemony2 TTF` 한 이름씩으로 적는다 [src:9]. Nemony는 버튼, 소제목, 채팅 헤더 같은 장식 자리에 들어간다 [src:2]. 반면 전역 기본 규칙(`body, input, textarea, select, button, table, pre`)은 시스템 서체 스택(`-apple-system … Malgun Gothic`)이다 [src:2]. Pretendard는 jsDelivr의 가변 서브셋 CSS로 로드된다 [src:2][src:7]. 렌더된 화면에서도 채팅 메시지, 검색 입력, 카테고리 카드, 가로형 추천 카드 제목은 시스템 폰트로 렌더링된다 — 같은 화면 안에서 서체가 둘 섞인다 [src:1][src:2].
 
+Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:10], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다. 같은 주소가 서비스의 가변 서브셋 로드 경로이기도 하다 [src:7].
+
 스케일은 합성 타이포 토큰 기준으로 label 10~18px, body 12~18px, title 20~26px, display 28~40px 네 그룹이고, TV용 단계(`--sem-typography-tv-*`)가 따로 있다. Pretendard 단계는 굵기 400~800 다섯 단계에 자간 `-0.3px`이고, Nemony 단계는 굵기 400 하나에 자간 `0px`다 [src:9]. 라이브 카드 제목은 15px/19px 600(`{typography.label-15}`, Pretendard)이고 색은 `{colors.text-secondary}`(다크 `{colors.dark-text-secondary}`)다. 홈 추천 콘텐츠 패널의 가로형 카드 제목만 15px/21px 500 시스템 폰트(`{typography.body-15}`)로 렌더된다. 상단 탭 링크는 17px/21px 800, LIVE 배지는 12px/20px 700이다 [src:1][src:2]. frontmatter의 스케일은 이 중 화면에서 확인한 대표 단계만 옮겼다.
 
 Nemony는 한글 서브셋 121조각의 자체 호스팅 woff2로 `font-weight: 400` 하나만 선언돼 있어 단일 CSS 진입점이 없다 [src:2]. 그래서 `font-display-src`는 적지 않았다. 프리뷰는 Nemony를 불러오지 않고 장식 자리를 대체 글꼴 Paperlogy 8 ExtraBold로 그리며, 이 자리의 스펙 값 라벨에 `(대체 글꼴)` 표지를 붙였다.
@@ -373,3 +376,4 @@ LIVE 배지는 `{colors.live-red}` 배경에 흰 글자, 높이 20px, radius 4px
 7. https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css — Pretendard 가변 서브셋 로드 경로.
 8. https://m.chzzk.naver.com/ — 모바일 웹. 휴대폰 UA 로 chzzk.naver.com 에 접속하면 이 주소로 넘어가며, 데스크톱 웹과 별도의 레이아웃·번들(m/index-*.js)을 쓴다. 렌더해야 읽히는 JS 셸이다.
 9. https://ssl.pstatic.net/static/nng/glive/resource/p/static/css/vendor-JDVjTL6M.css — 서비스 CSS 의 토큰 층. `--ref-*`, `--sem-*` 정의(다크 `:root`, 라이트 `[data-theme=light]`)와 일부 컴포넌트 규칙이 있다. 해시 경로라 바뀔 수 있다.
+10. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

@@ -66,29 +66,37 @@ does not read.
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro/BMHANNAPro.woff2
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA/BMJUA.woff2
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG/BMYEONSUNG.woff2
+  banksalad       https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   bezier          https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
   chzzk           https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2
   codeit          https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css
   gmarket         https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
   gmarket         https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
+  greeting        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
+  gs-shop         https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   kbstar          https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2
   kbstar          https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2
   kbstar          https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Light.subset.woff2
   kbstar          https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-SemiBold.subset.woff2
   krds            https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css
   kyobobook       https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap
+  lg-electronics  https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   lg-electronics  https://www.lg.com/us/static-resources/fonts/LGEIHeadline-Semibold.woff2
   lg-electronics  https://www.lg.com/us/static-resources/fonts/LGEIText-Bold.woff2
   lg-electronics  https://www.lg.com/us/static-resources/fonts/LGEIText-Light.woff2
   lg-electronics  https://www.lg.com/us/static-resources/fonts/LGEIText-Regular.woff2
   lg-electronics  https://www.lg.com/us/static-resources/fonts/LGEIText-SemiBold.woff2
+  likelion        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   line-design-system  https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css
+  nol             https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
+  remember        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
   samsung-one-ui  https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css
   toss            https://static.toss.im/tps/main.css
   toss            https://static.toss.im/tps/others.css
   vapor-ui        https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap
   wanted          https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css
   yeogi           https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff
+  zigbang         https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 
 Preview asset inventory — brand imagery embedded in mockups
 
@@ -109,52 +117,66 @@ Asset inventory — which brand each file belongs to
 This list is maintained by hand. Automating it is tracked separately;
 until then, update this section whenever a logo file is added or removed.
 
-  11st-logotype.png              11번가
-  11st.png                       11번가
+Raster logos: the .webp files below were PNG files until #946 converted them
+to lossless WebP with their pixels, size and transparency unchanged
+(docs/adr/0020). Where a row names a PNG, it names the file the brand
+published. The old /logos/{name}.png addresses redirect to the .webp files.
+
+Display copies: at build time (`pnpm build`) the site writes reduced lossless
+WebP copies of the WebP logos below under public/logos/w72/ and
+public/logos/w240/ (git-ignored, never committed). They are display-size
+copies of the listed original, an exception
+the design-md skill's Logo candidates paragraph names (maintainer decision,
+#895), not new assets: the original stays the catalogued file, and a copy
+exists only while its original does. A note such as "가공 없음" below describes
+the catalogued original, not the display copy.
+
+  11st-logotype.webp             11번가
+  11st.webp                      11번가
   baemin.svg                     배달의민족
-  banksalad-logotype-dark.png    뱅크샐러드 (banksalad.com 헤더 워드마크 다크 모드 PNG — cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1-darkmode.png)
-  banksalad-logotype.png         뱅크샐러드 (banksalad.com 헤더 워드마크 PNG — cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1.png)
-  banksalad.png                  뱅크샐러드 (App Store 앱 아이콘 1024px — 심볼을 웹 아이콘(PWA 아이콘·파비콘)으로만 발행해 앱 아이콘)
-  bezier.png                     채널톡
-  chzzk.png                      치지직 (공식 브랜드 가이드 아이콘 다운로드 묶음의 chzzk Icon_01.png 1024px — 검은 정사각 바탕의 번개 Z, 가이드가 아이콘을 이 형태로만 낸다)
-  class101.png                   클래스101
-  codeit-logotype.png            코드잇
-  codeit.png                     코드잇
-  gmarket-logotype.png           지마켓
-  gmarket.png                    지마켓
-  goorm.png                      구름
+  banksalad-logotype-dark.webp   뱅크샐러드 (banksalad.com 헤더 워드마크 다크 모드 PNG — cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1-darkmode.png)
+  banksalad-logotype.webp        뱅크샐러드 (banksalad.com 헤더 워드마크 PNG — cdn.banksalad.com/graphic/color/illustration/setting/banksalad-signature1.png)
+  banksalad.webp                 뱅크샐러드 (App Store 앱 아이콘 1024px — 심볼을 웹 아이콘(PWA 아이콘·파비콘)으로만 발행해 앱 아이콘)
+  bezier.webp                    채널톡
+  chzzk.webp                     치지직 (공식 브랜드 가이드 아이콘 다운로드 묶음의 chzzk Icon_01.png 1024px — 검은 정사각 바탕의 번개 Z, 가이드가 아이콘을 이 형태로만 낸다)
+  class101.webp                  클래스101
+  codeit-logotype.webp           코드잇
+  codeit.webp                    코드잇
+  gmarket-logotype.webp          지마켓
+  gmarket.webp                   지마켓
+  goorm.webp                     구름
   greeting.svg                   그리팅
-  gs-retail-logotype.png         우리동네GS
-  gs-retail.png                  우리동네GS
+  gs-retail-logotype.webp        우리동네GS
+  gs-retail.webp                 우리동네GS
   gs-shop-logotype.svg           GS SHOP
-  gs-shop.png                    GS SHOP
-  kbstar-logotype-dark.png       KB국민은행 (KB금융그룹 CI 페이지의 시그니처 PNG 묶음 가운데 가로형 국문 negative 판 2839x469 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음)
-  kbstar-logotype.png            KB국민은행 (KB금융그룹 CI 페이지의 시그니처 PNG 묶음 가운데 가로형 국문 판 2839x469 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음)
-  kbstar.png                     KB국민은행 (KB금융그룹 CI 페이지의 심볼마크 PNG 1686x1201 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음, 정사각 아님)
+  gs-shop.webp                   GS SHOP
+  kbstar-logotype-dark.webp      KB국민은행 (KB금융그룹 CI 페이지의 시그니처 PNG 묶음 가운데 가로형 국문 negative 판 2839x469 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음)
+  kbstar-logotype.webp           KB국민은행 (KB금융그룹 CI 페이지의 시그니처 PNG 묶음 가운데 가로형 국문 판 2839x469 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음)
+  kbstar.webp                    KB국민은행 (KB금융그룹 CI 페이지의 심볼마크 PNG 1686x1201 — kbfg.com/kor/about/corporate/ci.htm, 가공 없음, 정사각 아님)
   krds.svg                       KRDS (national emblem — see above)
-  kyobobook-logotype.png         교보문고
-  kyobobook.png                  교보문고
-  laftel.png                     라프텔 (laftel.net apple-touch-icon 152px — 푸밍 캐릭터 단독 마크, 투명 배경, 심볼을 웹 아이콘으로만 발행. App Store 1024px 앱 아이콘은 워드마크와 한 장인 락업이라 쓰지 않음)
+  kyobobook-logotype.webp        교보문고
+  kyobobook.webp                 교보문고
+  laftel.webp                    라프텔 (laftel.net apple-touch-icon 152px — 푸밍 캐릭터 단독 마크, 투명 배경, 심볼을 웹 아이콘으로만 발행. App Store 1024px 앱 아이콘은 워드마크와 한 장인 락업이라 쓰지 않음)
   lg-electronics-logotype.svg    LG전자 (lg.com 헤더 락업 SVG)
-  lg-electronics.png             LG전자 (lg.com 사이트 아이콘 512px — 얼굴 심볼 단독)
+  lg-electronics.webp            LG전자 (lg.com 사이트 아이콘 512px — 얼굴 심볼 단독)
   likelion.svg                   멋쟁이사자처럼
-  line-design-system.png         라인
-  nol-logotype.png               NOL (놀유니버스 에셋 센터 PLATFORM_NOL.png 워드마크)
-  nol.png                        NOL (놀유니버스 에셋 센터 APP_ICON.png — 워드마크 브랜드라 심볼 없음, 앱 아이콘)
+  line-design-system.webp        라인
+  nol-logotype.webp              NOL (놀유니버스 에셋 센터 PLATFORM_NOL.png 워드마크)
+  nol.webp                       NOL (놀유니버스 에셋 센터 APP_ICON.png — 워드마크 브랜드라 심볼 없음, 앱 아이콘)
   remember-logotype.svg          리멤버앤컴퍼니
   remember.svg                   리멤버앤컴퍼니
   ridi-logotype.svg              리디 (ridibooks.com 헤더 워드마크 SVG)
-  ridi.png                       리디 (ridibooks.com 사이트 아이콘 512px — R 심볼, 흰 바탕 원본)
+  ridi.webp                      리디 (ridibooks.com 사이트 아이콘 512px — R 심볼, 흰 바탕 원본)
   samsung-one-ui-logotype.svg    삼성 One UI
-  samsung-one-ui.png             삼성 One UI (런처 앱 One UI Home의 앱 아이콘 — OS 디자인 언어 자체의 심볼이 아님)
-  seed-design-symbol.png         당근
+  samsung-one-ui.webp            삼성 One UI (런처 앱 One UI Home의 앱 아이콘 — OS 디자인 언어 자체의 심볼이 아님)
+  seed-design-symbol.webp        당근
   seed-design.svg                당근
-  socar.png                      쏘카
+  socar.webp                     쏘카
   socar.svg                      쏘카
-  teamsparta-favicon.png         팀스파르타
-  toss-logotype.png              토스
-  toss.png                       토스
-  wanted.png                     원티드
-  yeogi-logotype.png             여기어때
-  yeogi.png                      여기어때
-  zigbang.png                    직방 (s.zigbang.com favicon — 심볼 단독 파일 미수집, 앱 아이콘형)
+  teamsparta-favicon.webp        팀스파르타
+  toss-logotype.webp             토스
+  toss.webp                      토스
+  wanted.webp                    원티드
+  yeogi-logotype.webp            여기어때
+  yeogi.webp                     여기어때
+  zigbang.webp                   직방 (s.zigbang.com favicon — 심볼 단독 파일 미수집, 앱 아이콘형)

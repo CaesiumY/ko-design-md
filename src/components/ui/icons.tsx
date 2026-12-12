@@ -1,7 +1,5 @@
-// Icons for the copy affordances. They were hand-inlined in four components
-// (the three copy buttons plus the home skill hint), so a stroke or viewBox
-// tweak had to be repeated four times to stay consistent — and the swatch card
-// already drifted to a thicker stroke without the others knowing.
+// Icons for the copy affordances, shared so a stroke or viewBox tweak stays
+// consistent across every copy button and the home skill hint.
 //
 // Sized by the caller through `className` (Tailwind `size-*`) rather than
 // width/height attributes, so the icon inherits the surrounding type scale.

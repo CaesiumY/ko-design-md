@@ -1,4 +1,3 @@
-// e2e/helpers/ToggleButtonHelper.ts
 // Not one of the e2e-flow skill's nine templates — added for this repo. Maps to
 // buttons whose state is `aria-pressed`: the home category filter and the
 // detail page's preview theme switch.

@@ -3,10 +3,10 @@ name: LG전자
 design_system_name: LG EI Design
 slug: lg-electronics
 category: etc
-last_updated: "2026-12-06"
+last_updated: "2026-12-12"
 created_at: "2026-10-05"
 lang: ko
-logo: https://getdesign.kr/logos/lg-electronics.png
+logo: https://getdesign.kr/logos/lg-electronics.webp
 colors:
   ## (a) EI 브랜드 — 발행 5색 (lg.com/global/our-identity/color)
   active-red: oklch(0.644 0.237 28)   # #FD312E · 발행 · R253 G49 B46 · PMS 2034C
@@ -82,6 +82,7 @@ fonts:
   ei-headline: '"LGEI Headline", sans-serif'   # 발행명 LG EI Headline · 웹 CSS 패밀리 문자열(공백 없음) · 재배포 허락 없음
   ei-text: '"LGEI Text", sans-serif'   # 발행명 LG EI Text · 웹 CSS 패밀리 문자열(공백 없음) · 재배포 허락 없음
   kr-sans: '"Pretendard", "맑은 고딕", "malgun gothic", "돋움", "dotum", sans-serif'   # 국내 운영 CSS --font-family 원문 순서
+kr-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   ## (a) EI 브랜드 — lg.com/global 관측(미발행)
   ei-hero: # 관측(미발행) · lg.com/global @1425 · h1.cmp-title__text · @360 28/32/600
@@ -396,6 +397,8 @@ LG전자는 에너지의 Active Red와 로고를 받치는 Heritage Red, 두 빨
 **웹 패밀리 문자열은 발행명과 철자가 다르다.** lg.com은 공백 없는 `"LGEI Headline"`·`"LGEI Text"` 로 로드하므로 토큰 값은 CSS 문자열(`{fonts.ei-headline}`·`{fonts.ei-text}`)로 쓰고 발행명은 줄 주석에 두었다 [src:12]. lg.com/global은 Headline 600과 Text 300·400·600을, lg.com/us는 Headline 500·700과 Text 400·500·700을 로드해 두 사이트의 굵기 집합이 다르다 — 한 타입 스케일을 공유한다고 볼 수 없다(해석) [src:12][src:13]. 그래서 (a)와 (b)를 따로 실었다.
 
 **국내는 Pretendard다.** lge.co.kr는 Pretendard 400·500·600·700만 로드하고 LG EI를 쓰지 않으며, 그 사유는 발행되지 않았다 [src:15]. 스택은 국내 `--font-family` 원문 순서 그대로 `{fonts.kr-sans}` 이고, 굵기 변수 `--fw--400`~`--fw--700` 은 있지만 크기·줄높이·자간 변수는 없다 [src:15]. (c) 국내형 화면의 한글은 이 스택을 쓴다. LG EI 서체 zip 안 파일의 한글 글리프 범위는 확인되지 않았고 [src:18], LG 서버의 웹 글꼴에서 본 것은 이 절 첫머리 메모에 있다. (a)·(b) 표면에서 한글을 어느 스택으로 그리는지는 관측하지 않았다.
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:27], `kr-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다.
 
 **스케일은 전부 관측이다.** frontmatter `typography:` 는 세 그룹으로 나뉘고 각 스타일 줄 주석에 페이지·폭·클래스와 모바일 값을 적었다. 줄높이와 자간은 관측 px 그대로이고 자간 normal은 `0em` 이다.
 
@@ -806,3 +809,4 @@ kr-pdp-buybox                                               [src:17]
 24. https://en.sandoll.co.kr/Pressrelease/?bmode=view&idx=19553161 — 산돌 영문 보도자료
 25. https://www.lge.co.kr/company/info/brandAsset — 국내 브랜드 자산 다운로드 페이지
 26. https://www.lge.co.kr/story/trend/new-lge-vi — 국내 새 VI 소개 스토리
+27. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

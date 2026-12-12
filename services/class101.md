@@ -6,7 +6,7 @@ category: education
 last_updated: "2026-10-29"
 created_at: "2026-07-04"
 lang: ko
-logo: https://getdesign.kr/logos/class101.png
+logo: https://getdesign.kr/logos/class101.webp
 colors:
   # Basic — 브랜드·상태 (라이트 모드 값 [src:2][src:3])
   primary: oklch(0.685 0.211 41)   # #ff5d00 — 유일한 히어로 컬러, 다크에서도 동일값

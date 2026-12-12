@@ -3,12 +3,12 @@
  *
  * The contrast sweep reads colour from computed style, never from pixels, and
  * that is what makes its recorded counts repeat to the row: it does not stop
- * animations (the gate's own decision, #390), so a skeleton shimmer read off
- * the screen would land on a different frame every run. A gradient is
- * therefore read the same way — as the set of colours it is able to put
- * behind the text, from its stops and the path between them. Where the text
- * sits along it is left unknown on purpose: `contrast.ts` judges a reading
- * only when every colour in the set agrees, and holds it otherwise (#402).
+ * animations, so a skeleton shimmer read off the screen would land on a
+ * different frame every run. A gradient is therefore read the same way — as
+ * the set of colours it is able to put behind the text, from its stops and
+ * the path between them. Where the text sits along it is left unknown on
+ * purpose: `contrast.ts` judges a reading only when every colour in the set
+ * agrees, and holds it otherwise.
  *
  * Positions, angles and colour hints are skipped for the same reason. They
  * decide where a colour lands, not which colours there are.
@@ -58,12 +58,9 @@ export type PaintedImage =
   | { kind: "blocked"; blocker: "image" | "gradient" }
 
 /**
- * Points sampled on each run between two stops, per space. Contrast moves
- * smoothly along the path, so what sampling can miss is a sliver at an
- * extremum between two samples. That sliver is smaller than the ±0.1 band
- * `judge` leaves around every threshold, so a verdict cannot move two steps —
- * but right at a band's edge it can move one (pass ↔ borderline,
- * borderline ↔ fail). Recorded as a Known gap.
+ * Points sampled on each run between two stops, per space. What sampling can
+ * miss between two samples, and why a verdict can move at most one step for
+ * it, is a Known gap in `docs/preview-contrast-baseline.md`.
  */
 const SAMPLES = 16
 
@@ -100,7 +97,6 @@ export function paintableColours(image: BackgroundImage): PaintedImage {
   if (values.some((v) => IMAGE.test(v))) {
     return { kind: "blocked", blocker: "image" }
   }
-  // Each longhand repeats its list to the number of images.
   const at = (list: Array<string>, i: number): string => list[i % list.length]
   const layers: Array<ImageLayer> = []
   for (const [i, value] of values.entries()) {

@@ -6,18 +6,10 @@ import { afterAll, describe, expect, it } from "vitest"
 import { STAGED_CONTRAST_RULE } from "./staged-contrast-report"
 import type { MachineReport } from "./staged-contrast-report"
 
-// scripts/observe-staged-contrast.ts is the onboarding loop's Stage 9a3. What
-// it measures needs a browser, which `pnpm test` does not have — but the two
-// things the loop most depends on do not:
-//
-// - a bad invocation stops with exit 2 before any browser is looked for, and
-// - a missing browser is NOT a failure. The loop must go on to the reviewer
-//   with a report that says the render was not observed.
-//
-// The second is tested for real rather than with a stub: pointing
-// PLAYWRIGHT_BROWSERS_PATH at an empty directory makes `chromium.launch()`
-// reject exactly as it does on a machine that never installed one, so the
-// path under test is the one a contributor without Chromium actually takes.
+// scripts/observe-staged-contrast.ts (the onboarding loop's Stage 9a3) needs a
+// browser to measure, which `pnpm test` does not have. A missing browser is
+// tested for real: PLAYWRIGHT_BROWSERS_PATH at an empty directory makes
+// `chromium.launch()` reject as it does on a machine that never installed one.
 
 const ROOT = process.cwd()
 const CLI_TIMEOUT = 60_000
@@ -112,9 +104,7 @@ describe("observe-staged-contrast CLI — arguments", () => {
     "refuses a staged path that is a directory",
     { timeout: CLI_TIMEOUT },
     () => {
-      // A cache directory passed instead of its preview.html used to reach
-      // `readFileSync` and die with EISDIR — exit 1 and a stack trace, which
-      // the skill gives no meaning to.
+      // EISDIR would end in exit 1, which the skill gives no meaning to.
       const r = run([
         "--staged",
         scratch,
@@ -154,9 +144,7 @@ describe("observe-staged-contrast CLI — arguments", () => {
     { timeout: CLI_TIMEOUT },
     () => {
       // The parent of the report path is a file, so no directory can be made
-      // for it. That used to escape as an uncaught error with exit 1, which
-      // the skill gives no meaning to — and then only after every width and
-      // theme had been measured and thrown away. It is checked up front now.
+      // for it; checked before measuring so no sweep is thrown away.
       const blocker = join(scratch, "blocker")
       writeFileSync(blocker, "")
       const r = run(
@@ -199,7 +187,7 @@ describe("observe-staged-contrast CLI — arguments", () => {
     "refuses a report whose issues are not issue objects",
     { timeout: CLI_TIMEOUT },
     () => {
-      // `Array.isArray` alone let `[null]` through to a TypeError — exit 1.
+      // `[null]` passes `Array.isArray` but is not an issue object.
       const path = join(scratch, "preview-review-machine-null.json")
       const gate = JSON.stringify({
         machine: true,

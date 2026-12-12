@@ -6,7 +6,7 @@ category: commerce
 last_updated: "2026-12-01"
 created_at: 2026-05-30
 lang: ko
-logo: https://getdesign.kr/logos/kyobobook.png
+logo: https://getdesign.kr/logos/kyobobook.webp
 colors:
   # Brand identity — LOGO ONLY (화면 작업/액션 색으로 사용 금지)
   brand-navy: oklch(0.340 0.126 258)   # #003477 — KYOBO 워드마크

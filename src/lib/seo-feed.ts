@@ -69,9 +69,8 @@ export function buildSitemapXml({ siteUrl, services }: FeedInput): string {
     ]
       .filter(Boolean)
       .join("\n"),
-    // No `lastmod` for the static pages: these are hand-written and the
-    // catalog has no edit date for them, and a fabricated one is worse than an
-    // absent one - a crawler treats lastmod as a claim about freshness.
+    // No `lastmod` for the static pages: they have no edit date, and a crawler
+    // treats lastmod as a claim about freshness.
     ...STATIC_PAGE_PATHS.map((path) =>
       [
         "  <url>",
@@ -105,10 +104,8 @@ export function buildSitemapXml({ siteUrl, services }: FeedInput): string {
 export function buildRssXml({ siteUrl, services }: FeedInput): string {
   const origin = normalizeSiteUrl(siteUrl)
   const latest = latestUpdated(services)
-  // Callers hand over the catalog in "recently added" order (see sortDocsByAdded).
-  // A feed must lead with what changed, and every item below publishes
-  // last_updated as its pubDate — so re-sort here rather than relying on the
-  // caller, and keep the invariant local to the builder that owns feed semantics.
+  // Callers pass "recently added" order; a feed leads with what changed and
+  // publishes last_updated as pubDate, so re-sort here.
   const items = sortDocsByUpdated(services).map((doc) => {
     const itemUrl = canonicalUrl(
       origin,
@@ -153,19 +150,13 @@ export function buildRssXml({ siteUrl, services }: FeedInput): string {
 }
 
 // Agent-facing catalog index following the llms.txt convention
-// (https://llmstxt.org). Complements the per-entry `/services/{slug}/llms.txt`
-// raw-markdown endpoints: this root index is what an agent reads first to learn
-// which entries exist and resolve a brand name to a slug. Built from the same
-// `getAllServices()` source as the sitemap, so new entries appear automatically
-// — no hand-maintained list to drift.
+// (https://llmstxt.org): what an agent reads first to resolve a brand name to a
+// slug and its per-entry `/services/{slug}/llms.txt`.
 export function buildLlmsTxt({ siteUrl, services }: FeedInput): string {
   const origin = normalizeSiteUrl(siteUrl)
-  // Escape markdown link-text brackets: a `]` in a brand name would otherwise
-  // close the link text early and corrupt the entry. The backslash is escaped
-  // too, or a name ending in `\` would turn the closing `]` into `\]` and the
-  // link would never close for a reader who finds its end by structure (the
-  // consumer skill's endpoints reference). No current entry hits either, but
-  // the index must stay valid markdown as the catalog grows.
+  // A `]` in a brand name would close the link text early, and a trailing `\`
+  // would escape the closing `]`, so both are escaped (the format the
+  // use-design-md skill's `references/endpoints.md` documents).
   const escapeBrackets = (text: string): string =>
     text.replace(/[[\]\\]/g, "\\$&")
   // Every field written into an entry stays on its one line.
@@ -175,26 +166,17 @@ export function buildLlmsTxt({ siteUrl, services }: FeedInput): string {
     const { name, slug, category, design_system_name } = doc.frontmatter
     const url = canonicalUrl(origin, `/services/${slug}/llms.txt`)
     const safeName = escapeBrackets(name)
-    // The design-system name goes after the category, in every entry that
-    // publishes one (#466). It is often not the brand's name — class101's
-    // system is Vibrant — and the tagline names it only when the prose happens
-    // to, so an agent asked for a system by name had nothing to match. It is
-    // written even when the tagline already says it, so a reader looks in one
-    // place. An entry without the field keeps its line byte for byte. A blank
-    // value is blocked by the validator (`bad-design-system-name`); folding
-    // here only keeps an unvalidated whitespace-only one from leaving a bare
-    // `category ·` behind. The validator's wider notion of blank — zero-width
-    // and filler characters — is not repeated here.
-    // Readers end the name at the first ` — `, so a name holding one would be
-    // cut short; the validator blocks that too (`design-system-name-separator`).
+    // The design-system name goes after the category, even when the tagline
+    // says it: it is often not the brand's name (class101's is Vibrant), so an
+    // agent asking for a system by name needs one place to match. An entry
+    // without the field keeps its line byte for byte. Blank names and names
+    // holding ` — ` (where readers end the name) are the validator's to block;
+    // folding here only keeps a whitespace-only one from leaving `category ·`.
     const system = foldWhitespace(design_system_name ?? "")
     const meta =
       system === "" ? category : `${category} · ${escapeBrackets(system)}`
-    // Collapse whitespace before truncating: taglines are derived from prose and
-    // may contain newlines, which would break the one-line-per-entry list. Clean
-    // first, THEN fall back to the brand name — a whitespace-only tagline is
-    // truthy, so `doc.tagline || name` alone would let it through and trim to an
-    // empty string, leaving a dangling "— " at the end of the entry.
+    // Fold first, THEN fall back: a whitespace-only tagline is truthy and would
+    // otherwise leave a dangling "— " at the end of the entry.
     const cleaned = foldWhitespace(doc.tagline || "")
     const tagline = truncateForMeta(cleaned || name, 160)
     return `- [${safeName}](${url}): ${meta} — ${tagline}`
@@ -205,16 +187,12 @@ export function buildLlmsTxt({ siteUrl, services }: FeedInput): string {
     "",
     `> ${SITE_DESCRIPTION}`,
     "> 각 항목의 DESIGN.md는 링크(.../llms.txt)에서 평문 마크다운 그대로 받을 수 있습니다.",
-    // The same document is also served under the filename Google's DESIGN.md
-    // spec uses — the entry file is itself a spec document (#421). Announced
-    // here because an endpoint nobody can discover is an endpoint nobody uses —
-    // llms.txt is the one document every agent fetches first.
+    // The same document is also served under the spec's DESIGN.md filename;
+    // announced here because llms.txt is what every agent fetches first.
     "> 같은 문서를 DESIGN.md 명세의 파일명으로 받으려면 `.../llms.txt`를 `.../DESIGN.md`로 바꾸세요 — 내용은 같고, 토큰은 명세대로 YAML frontmatter에 있습니다.",
     "",
-    // An agent that has fetched this file still has to decide whether this
-    // catalog is the right tool for the job it was given. The Catalog list
-    // answers "which brands", not "when to reach for this at all" - so say it
-    // outright, including the cases where the honest answer is to decline.
+    // The Catalog list answers "which brands", not "when to use this at all",
+    // so say it outright, including when to decline.
     `## When to use ${SITE_NAME}`,
     "",
     "한국 서비스의 UI를 그 브랜드답게 만들어야 할 때 씁니다 — 색·타이포그래피·간격·라운드·그림자·컴포넌트 규칙이 추정값이 아니라 공개 출처에서 확인된 실제 값으로 들어 있습니다. 브랜드 톤으로 화면을 새로 짜거나 기존 화면을 다시 입힐 때, 특정 한국 서비스의 디자인 시스템이 무엇을 규정하는지 확인해야 할 때가 제 자리입니다.",
@@ -227,9 +205,7 @@ export function buildLlmsTxt({ siteUrl, services }: FeedInput): string {
     "",
     ...entries,
     "",
-    // Every surface the site publishes that is not a catalog entry. Grouped
-    // here rather than scattered through the prose above, so one fetch of
-    // this file is enough to reach all of them.
+    // Every non-entry surface, so one fetch of this file reaches all of them.
     "## Main pages",
     "",
     `- [카탈로그 홈](${canonicalUrl(origin, "/")}) — 브라우저용 목록·검색·필터`,

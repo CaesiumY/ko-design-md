@@ -3,12 +3,8 @@
 // Everything here is pure and works on sRGB 8-bit channels, because that is
 // what the browser hands back: the collector paints each computed colour onto a
 // canvas and reads the pixel, so no OKLCH, `color-mix()` or `var()` chain ever
-// reaches this file. That split is deliberate — Chromium resolves
-// `color-mix(in oklab, ...)` to an `oklab()` string in computed style, and the
-// catalogue does not resolve that itself. `./oklch-convert`'s `oklabToRgb`
-// paints a single token (the pair classifier paints tokens with it, then
-// composites them with `compositeOver` here); it does not parse a computed
-// `oklab()` string, a `color-mix()` or a `var()` chain.
+// reaches this file as a colour, and nothing here parses what computed style
+// writes for one, such as the `oklab()` a `color-mix()` resolves to.
 //
 // The one string that does arrive is a layer's computed `background-image`,
 // which no canvas read can flatten into one colour. `./contrast-gradient` turns
@@ -38,8 +34,7 @@ export interface Rgb {
 // 0.04045. The two curves meet there to within 1e-9 — the piecewise branches
 // are continuous across the whole interval between them — so reusing the
 // catalogue's own `srgbToLinear` costs nothing measurable and keeps one
-// implementation of the gamma decode in the repository, which is the same
-// reason the OKLCH conversions live only in `oklch-convert.ts`.
+// implementation of the gamma decode in the repository.
 const relativeLuminance = (c: Rgb): number =>
   0.2126 * srgbToLinear(c.r / 255) +
   0.7152 * srgbToLinear(c.g / 255) +
@@ -112,9 +107,8 @@ export function recoverAlpha(onWhite: Rgb, onBlack: Rgb): Rgba {
  * `#rrggbb` because that is the spelling a reading has to be compared against:
  * the entries annotate every OKLCH token with a hex in a trailing comment, and
  * `audit:oklch` already holds the two to each other. Channels arrive here as
- * the reals compositing produces, so they are rounded — the browser handed
- * back 8-bit values in the first place and a reading is only ever as precise
- * as that.
+ * the reals compositing produces, so they are rounded — the browser hands
+ * back 8-bit values and a reading is only ever as precise as that.
  */
 export function toHex(c: Rgb): string {
   const channel = (v: number): string =>
@@ -196,10 +190,10 @@ export function textThreshold(fontSizePx: number, fontWeight: number): number {
  *
  * Colours come back from the canvas as 8-bit channels, which quantises the
  * ratio by roughly ±0.02. A pass/fail split would therefore report a verdict it
- * cannot support for anything sitting on the line — and the case that prompted
- * this audit, samsung's white-on-primary-dark at 4.52:1, sits there. The band
- * is an order of magnitude wider than the quantisation so a `borderline` says
- * "this is on the line", not "the reader is unsure of the arithmetic".
+ * cannot support for anything sitting on the line, such as 4.52:1 against 4.5.
+ * The band is an order of magnitude wider than the quantisation so a
+ * `borderline` says "this is on the line", not "the reader is unsure of the
+ * arithmetic".
  */
 export const JUDGE_BAND = 0.1
 
@@ -240,9 +234,8 @@ export interface RawColor {
  */
 export type Blocker =
   /**
-   * A `background-image` gradient that could not be judged (#402). One whose
-   * colours all agree on a verdict is judged, not held; this is every other
-   * case:
+   * A `background-image` gradient that could not be judged. One whose colours
+   * all agree on a verdict is judged, not held; this is every other case:
    * - its colours disagree — some pass, some do not — and where the text sits
    *   along it is not known;
    * - `./contrast-gradient` cannot read it (a colour spelling or interpolation
@@ -319,10 +312,10 @@ export interface RawLayer extends RawColor {
    * The element draws by a `::before` or `::after` that is not among
    * `pseudos`, since it paints neither a background nor, with an empty
    * `content`, a side of its border, a shadow or an outline: glyphs of its
-   * `content`, or a backdrop filter. That one may be over
-   * the same line — out of the hit test's sight with `pointer-events: none`
-   * — or be why the element is in front of the text, so `pseudoEffect`
-   * composes none of the element's pseudo-elements, on any side.
+   * `content`, or a backdrop filter. That one may be over the same line —
+   * out of the hit test's sight with `pointer-events: none` — or be why the
+   * element is in front of the text, so `pseudoEffect` composes none of the
+   * element's pseudo-elements, on any side.
    */
   unreadPseudo?: true
 }
@@ -347,7 +340,7 @@ export interface RawTextLine {
    * over the line, or by its own background over a descendant with a negative
    * `z-index`. The collector does not call one an `overlay`; `pseudoEffect`
    * does, unless a pseudo-element of that ancestor paints over the line and
-   * nothing else of it draws unread (`unreadPseudo`, #692).
+   * nothing else of it draws unread (`unreadPseudo`).
    */
   ahead?: Array<number>
   /**
@@ -408,9 +401,9 @@ export interface RawControlStyle {
  * None of its text is measured by the text pass. A placeholder and a value are
  * an attribute and form state, not text nodes at all; a select's options ARE
  * text nodes, but in Chromium they have no client rects, so the pass reaches
- * them and drops them. The collector hands every candidate back
- * with all of it, and `controlTextSample` decides what is on screen — the
- * collector cannot import, so a decision made there could not be tested.
+ * them and drops them. The collector hands every candidate back with all of
+ * it, and `controlTextSample` decides what is on screen — the collector
+ * cannot import, so a decision made there could not be tested.
  */
 export interface RawControl {
   path: string
@@ -426,10 +419,9 @@ export interface RawControl {
   selectedText: string
   /**
    * A select that lays its options out as a list (`multiple`, or `size` over
-   * 1) rather than showing one closed choice. No path measures it. Its options'
-   * text nodes have no client rects in Chromium, just as a closed select's
-   * have none, so the text pass skips them too. Recorded as a Known gap in
-   * `docs/preview-contrast-baseline.md`; the catalogue has none today.
+   * 1) rather than showing one closed choice. No path measures it, the text
+   * pass included. A Known gap in `docs/preview-contrast-baseline.md`; the
+   * catalogue has none today.
    */
   listbox: boolean
   own: RawControlStyle
@@ -546,13 +538,8 @@ export interface Measurement {
    * one between colours nobody chose, and only the pair can tell them apart.
    *
    * Carried for display, and read by `contrast-pairs.ts` to classify a row
-   * against the entry's tokens (#397) — never to judge it. It is deliberately
-   * absent from the dedupe key in `contrast-report.ts`, where the ratio
-   * already stands in for the pair: two colour pairs reaching the same ratio
-   * on the same element are the same reading, and splitting on the pair would
-   * move the recorded baseline for reasons that are not about contrast at all.
-   * The classifier refuses to run on a folded row whose widths disagree about
-   * the pair, so the fold cannot hand it a pair at random.
+   * against the entry's tokens — never to judge it. Why it is not in the
+   * fold's key is at `keyOf` in `contrast-report.ts`.
    */
   fg: string
   bg: string
@@ -575,7 +562,7 @@ const MAX_BACKDROPS = 4096
 /**
  * Every colour one layer can paint: its `background-color` with each
  * combination of its image layers' colours drawn over it, then faded by the
- * layer's opacity. A layer with no image paints one colour, as before.
+ * layer's opacity. A layer with no image paints one colour.
  */
 function layerPaints(layer: RawLayer): Array<Rgba> | Blocker {
   const image =
@@ -696,8 +683,8 @@ const paintsNothing = (layer: RawLayer): boolean =>
   recoverAlpha(layer.onWhite, layer.onBlack).a === 0
 
 /**
- * Where each painted pseudo-element in a stack goes (#692), or why that is
- * not known.
+ * Where each painted pseudo-element in a stack goes, or why that is not
+ * known.
  *
  * `read` says what the stack is behind. Text: the stack starts with the
  * element read itself, whose own background is under its glyphs, so the
@@ -724,8 +711,8 @@ const paintsNothing = (layer: RawLayer): boolean =>
  *   more than its box, one whose owner, a layer between it and what is
  *   read, or — reading text — the element read itself, draws by a
  *   pseudo-element that is not read (`unreadPseudo`; a surface's own
- *   pseudo-elements are not read, here or without one), and
- *   one with anything that draws and takes no pointer events — an element
+ *   pseudo-elements are not read, here or without one), and one with
+ *   anything that draws and takes no pointer events — an element
  *   from the one read up to the owner, anything else inside the owner, or
  *   anything near the area outside an owner that is no stacking context
  *   (`unhitPaintBetween`);
@@ -736,10 +723,10 @@ const paintsNothing = (layer: RawLayer): boolean =>
  * - under its owner's background: one whose owner's colour is not opaque;
  * - under the text or under its owner's background, either way: one whose
  *   owner's own box does not hold the whole area, so its background is not
- *   under all of it, one whose owner's
- *   background is the canvas's — the root, or a `body` whose background
- *   passes on to the canvas — so is not painted on its box, and one whose
- *   owner's background colour is clipped short of its border box.
+ *   under all of it, one whose owner's background is the canvas's — the
+ *   root, or a `body` whose background passes on to the canvas — so is not
+ *   painted on its box, and one whose owner's background colour is clipped
+ *   short of its border box.
  *
  * One under the text is composed by source-over whatever its
  * `mix-blend-mode`, as every layer of a stack is.
@@ -798,9 +785,9 @@ function pseudoEffect(
       // is read, or of the element read itself when that is text (`stack[0]`;
       // a surface's own layer is not in `stack`, and its pseudo-elements are
       // not read at all), draws and is not read — glyphs, a backdrop filter —
-      // and may be over the same line, out of the hit test's sight
-      // with `pointer-events: none`, or be why the owner is in front of the
-      // text. The paint alone is not what is there.
+      // and may be over the same line, out of the hit test's sight with
+      // `pointer-events: none`, or be why the owner is in front of the text.
+      // The paint alone is not what is there.
       if (
         layer.unreadPseudo === true ||
         stack.slice(0, index).some((l) => l.unreadPseudo === true)
@@ -833,8 +820,7 @@ function pseudoEffect(
   }
   // An ancestor in front is explained by a pseudo-element of its own judged
   // to paint over the area whole, whether it is then composed or held — so
-  // nothing else of it draws unread.
-  // Anything else in front is a cover, as it always was.
+  // nothing else of it draws unread. Anything else in front is a cover.
   const overlay = ahead.some(
     (i) => i === -1 || !over.some((o) => o.index === i)
   )
@@ -888,10 +874,9 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // A line is an interval, not a point: the weakest and the strongest backdrop
   // it can have, a plain line's two ends being the same. The run reads as its
   // weakest LINE, so its contrast lies between the lowest floor and the lowest
-  // ceiling of its lines. Ranking a line by its `background-color` alone let a
-  // gradient line read as the colour under its gradient and lose to a plain
-  // line, so the run was judged on the plain one while the gradient line sat
-  // on something darker.
+  // ceiling of its lines. Ranking a line by its `background-color` alone would
+  // judge the run on a plain line while a gradient line beside it sat on
+  // something darker.
   const readings = lines.map((line) => readLine(line, fg))
   const floor = readings.reduce((a, b) =>
     b.weakest.ratio < a.weakest.ratio ? b : a
@@ -906,10 +891,10 @@ export function evaluateText(sample: RawTextSample): Measurement {
     judge(ceiling.strongest, threshold)
   // The lines the verdict could rest on: the one that caps the run, and every
   // line that could be weaker than that cap. A plain run has exactly one, its
-  // weakest line, as before — the comparison is strict so a tie keeps the
-  // first, also as before. A cap that already fails is the exception: the run
-  // reads as its weakest line, so a line that might be weaker can only pull it
-  // lower, and whatever holds that line cannot lift the run to a pass.
+  // weakest line, and the comparison is strict so a tie keeps the first. A
+  // cap that already fails is the exception: the run reads as its weakest
+  // line, so a line that might be weaker can only pull it lower, and whatever
+  // holds that line cannot lift the run to a pass.
   const capFails = judge(ceiling.strongest, threshold) === "fail"
   const contenders = readings.filter(
     (r) => r === ceiling || (!capFails && r.weakest.ratio < ceiling.strongest)
@@ -918,8 +903,7 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // The blockers describe the lines the verdict rests on, plus whatever holds
   // for the whole run. NOT the union of every line's: that would let one
   // unreadable line withhold a verdict the rest of the run can support, which
-  // hides failures rather than reporting them. The collector used to hand over
-  // that union and this is the half that makes the intent real.
+  // hides failures rather than reporting them.
   const blockers = [
     ...new Set([
       ...sample.blockers,
@@ -1041,10 +1025,8 @@ function bestSeparation(
   const veiled = (c: Rgb): Rgb => (veil === null ? c : compositeOver(veil, c))
   const outer = veiled(behind)
   const inner = veiled(fill === null ? behind : compositeOver(fill, behind))
-  // Each candidate carries the pair it was taken between, not just its number.
-  // A border used to be scored with `Math.max` over its two comparisons, which
-  // answered how well it separates but forgot WHICH separation answered — so a
-  // reported pair would have been free to name the side that lost.
+  // Each candidate carries the pair it was taken between, not just its number,
+  // so the reported pair is the separation that won, never the side that lost.
   const candidates: Array<{
     ratio: number
     basis: "fill" | "border"
@@ -1171,13 +1153,11 @@ export function evaluateNonText(
 const KEYCAP_SEQUENCE = /[\u0023\u002A0-9]\uFE0F?\u20E3/gu
 // What can appear inside an emoji without being text.
 //
-// NOT `\p{Emoji_Component}`, which is what this started as: that property is
-// the set of characters a keycap sequence is BUILT from and therefore includes
-// ASCII 0-9, `#` and `*`. With it in the class, every digit-only run counted as
-// emoji — toss's calendar cells and gmarket's count badges vanished from the
-// sweep, and a survey whose point is to report how many readings fail reported
-// fewer. Regional indicators (flags) and modifiers (skin tones) are named
-// explicitly instead, since neither is `Extended_Pictographic` on its own.
+// NOT `\p{Emoji_Component}`: that property is the set of characters a keycap
+// sequence is BUILT from and therefore includes ASCII 0-9, `#` and `*`, so
+// every digit-only run would count as emoji and drop out of the sweep.
+// Regional indicators (flags) and modifiers (skin tones) are named explicitly
+// instead, since neither is `Extended_Pictographic` on its own.
 const EMOJI_PARTS =
   /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\p{Default_Ignorable_Code_Point}\s]/gu
 
@@ -1186,8 +1166,7 @@ const EMOJI_PARTS =
  *
  * Such a run is not measured. A colour emoji is painted from its own glyph
  * table (COLR/CBDT), so `color` does not reach it and the inherited value the
- * collector reads says nothing about the pixels — toss's cake and lion came
- * back at 1.37:1 while being perfectly legible.
+ * collector reads says nothing about the pixels.
  *
  * A run that MIXES emoji with words is measured: the words are still coloured
  * text whatever sits beside them.

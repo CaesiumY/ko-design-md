@@ -31,6 +31,7 @@ const SOURCE_PATHS = [
   "public",
   ".claude/skills/use-design-md/SKILL.md",
   "scripts/build-og.ts",
+  "scripts/build-logo-copies.ts",
   "vite.config.ts",
   "tsconfig.json",
   "package.json",

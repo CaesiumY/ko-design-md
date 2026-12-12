@@ -5,8 +5,8 @@ import type { ReactNode } from "react"
 // folder), which stays true whatever the reader uses. Closed by default so the
 // sidebar still opens on the buttons above it, and a native <details> like
 // the token sections' `MoreDetails`, so it needs no client JS. The example
-// request has no copy button on purpose: a paste-this prompt is what the sidebar
-// dropped (ADR 0010).
+// request has no copy button on purpose: the sidebar offers no paste-this prompt
+// (ADR 0010).
 export function UsageGuide() {
   return (
     <details className="group/guide mt-4">
@@ -60,13 +60,10 @@ export function UsageGuide() {
         </Step>
         {/* Calls the file DESIGN.md, as the download button's label does,
             although it is saved under the brand's name (`toss.md`): the step
-            then reads the same on every brand's page. A folder-working agent
-            told "이 DESIGN.md" still found the saved file in a sample project
-            (2026-10-20, two models - one asked to confirm first). That
-            project held one Markdown file. Not measured, and the known risk:
-            a project that already has its own DESIGN.md, or several brands'
-            files, where the agent may take the wrong one without asking. A
-            maintainer decision; keep it as written. */}
+            then reads the same on every brand's page. Known risk: in a project
+            that already has its own DESIGN.md, or several brands' files, the
+            agent may take the wrong one. A maintainer decision; keep it as
+            written. */}
         <Step label="2-B">
           프로젝트 폴더에서 작업하는 AI 라면, 다운로드한 DESIGN.md 를 프로젝트에
           넣고 &ldquo;이 DESIGN.md 대로 구현해 줘&rdquo; 라고 요청합니다.

@@ -10,18 +10,13 @@ import {
 } from "./skill-asset-paths"
 
 // Three independent mechanisms decide whether a project skill leaves this repo,
-// and until this test nothing checked that they agree:
+// and this test checks that they agree:
 //
 //   1. `metadata.internal: true` in SKILL.md — hides it from skills.sh discovery
 //   2. `.claude-plugin/marketplace.json` `skills` — the plugin channel whitelist
 //   3. `PUBLIC_SKILLS` / `INTERNAL_SKILLS` — the declaration in this repo
 //
-// They had already drifted once: CHANGELOG listed two internal skills after
-// `preview-prose-audit` became the third. The boundary is enforced here rather
-// than by splitting public and internal skills into separate directories because
-// skills.sh walks `.claude/skills/` for both local and remote installs — moving
-// the public skill out would buy no discovery change and would cost its in-repo
-// use plus every external link to its current path.
+// Why not separate directories: .claude/rules/skill-wiring.md.
 
 interface MarketplaceManifest {
   plugins: Array<{ name: string; skills?: Array<string> }>
@@ -47,8 +42,7 @@ interface SkillFrontmatter {
   metadata?: { internal?: boolean }
 }
 
-// Parsed with the same `yaml` package draft-validator uses. A frontmatter
-// library pulled in only for this test would be a dependency nothing else needs.
+// The `yaml` package the validators already use, not a frontmatter library.
 function isMarkedInternal(slug: string): boolean {
   const raw = readRepoFile(`${SKILLS_DIR}/${slug}/SKILL.md`)
   const block = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ""
@@ -101,8 +95,7 @@ describe("project skill distribution boundary", () => {
   const EVAL_ASSET = /(^|[\\/._-])evals?([\\/._-]|$)|(^|[\\/])case\.yaml$/i
 
   // skills.sh copies a public skill's whole directory into consumer projects,
-  // so anything beside SKILL.md ships too. The trigger queries did, until the
-  // eval suite moved to evals/.
+  // so anything beside SKILL.md ships too.
   it.each(PUBLIC_SKILLS)(
     "%s ships nothing eval-shaped in its directory",
     (slug) => {

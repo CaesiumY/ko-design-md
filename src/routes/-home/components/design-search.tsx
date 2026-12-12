@@ -21,8 +21,7 @@ export function DesignSearch({ value, onChange, className }: Props) {
   // An outside change (e.g., the header link clearing `?q=`) replaces the local
   // text during render, so the first commit already shows it and the debounce
   // below never arms a timer for the old text — React's "adjusting state when
-  // a prop changes" pattern (#537). An outside change wins over a pending
-  // keystroke, as it did when this sync ran in an effect.
+  // a prop changes" pattern. An outside change wins over a pending keystroke.
   const [seenValue, setSeenValue] = useState(value)
   if (value !== seenValue) {
     setSeenValue(value)

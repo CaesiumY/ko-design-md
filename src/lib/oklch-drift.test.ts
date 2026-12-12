@@ -18,12 +18,8 @@ brand:   oklch(0.62 0.24 27) # #FF0038
 `
 
 describe("readDefinitions", () => {
-  // A design.md may restate the same semantic alias per theme — `wanted` once
-  // did, under `### Semantic alias — Light` and `— Dark` (it now prefixes the
-  // dark side, `dark-bg-canvas`; this fixture keeps the shape). With no theme context to
-  // choose with, the old last-wins behaviour handed the gate the DARK value
-  // while it compares a LIGHT preview, and every such token reported a
-  // disagreement that did not exist.
+  // A design.md may restate the same alias per theme. With no theme context, any pick
+  // could hand the gate the DARK value while it compares a LIGHT preview.
   const themed = `
 ### Semantic alias — Light
 
@@ -45,9 +41,7 @@ brand: oklch(0.62 0.24 27)
     expect(readDefinitions(doc).get("brand")).toBe("oklch(0.62 0.24 27)")
   })
 
-  it("keeps a name restated with the SAME value", () => {
-    // Repetition is not ambiguity. `wanted` restates `fg-on-brand` as
-    // `oklch(1 0 0)` in both theme blocks, and that value is still checkable.
+  it("keeps a name restated with the SAME value, however it is written", () => {
     const doc = `
 fg-on-brand: oklch(1 0 0)
 fg-on-brand: oklch(1.000 0 0)
@@ -55,10 +49,7 @@ fg-on-brand: oklch(1.000 0 0)
     expect(readDefinitions(doc).get("fg-on-brand")).toBe("oklch(1 0 0)")
   })
 
-  it("does not care what a token name contains", () => {
-    // The rule is about conflicting definitions, not about the word "dark"
-    // appearing anywhere — `codeit` has 78 uniquely-named `dark-gray-*` tokens
-    // that must stay checkable.
+  it("keeps a `dark-` name that conflicts with nothing", () => {
     const doc = `
 dark-gray-00: oklch(0.2 0 0)
 `
@@ -78,9 +69,8 @@ bg-canvas: oklch(0.148 0.004 277)
   })
 
   it("counts distinct values, not declarations", () => {
-    // Three declarations, two answers. A caller that reads this length as
-    // "declared N times" reports 2 for a name written 3 times — the message in
-    // draft-validator did exactly that until this fixture pinned the meaning.
+    // Three declarations, two answers: callers must not read the length as a
+    // declaration count.
     const doc = `
 x: oklch(1 0 0)
 x: oklch(0.5 0 0)
@@ -92,8 +82,7 @@ x: oklch(1 0 0)
     ])
   })
 
-  it("says nothing about a name restated with the same value", () => {
-    // Normalised before comparing, so trailing zeros are not a disagreement.
+  it("says nothing about a name restated with the same normalised value", () => {
     const doc = `
 fg-on-brand: oklch(1 0 0)
 fg-on-brand: oklch(1.000 0 0)
@@ -102,8 +91,7 @@ fg-on-brand: oklch(1.000 0 0)
   })
 
   it("reports exactly what readDefinitions drops", () => {
-    // The two must not drift apart: the warn built on this function would
-    // otherwise describe a different set than the gate actually skips.
+    // The warn built on this function must describe the set the gate skips.
     const doc = `
 bg-canvas: oklch(1 0 0)
 bg-canvas: oklch(0.148 0.004 277)
@@ -117,10 +105,8 @@ brand: oklch(0.62 0.24 27)
   })
 })
 
-// The frontmatter is read by `readFrontmatter` (docs/adr/0011), as YAML reads
-// it — not by a line regex of this file's own. What YAML calls a token value is
-// what the gate compares, whatever its quoting or indentation, and text that
-// YAML does not read as a `key: value` row is not a definition.
+// Read through `readFrontmatter` (docs/adr/0011), not a line regex: text that YAML
+// does not read as a `key: value` row is not a definition.
 describe("readDefinitions — frontmatter as YAML reads it", () => {
   it("reads a token however deep it is indented", () => {
     const doc = `---
@@ -230,11 +216,8 @@ describe("alignToPreviewNames", () => {
   })
 
   it("never overwrites a name the md already defines", () => {
-    // class101's preview declares BOTH `--primary` and `--c101-primary`, so the
-    // alias for `primary` collides with a real md token. The md definition is
-    // the authority; letting the alias win would report the wrong expected
-    // value for whichever token loses. They agree in the catalogue today, which
-    // is exactly why this needs a fixture rather than a corpus assertion.
+    // class101's preview declares both `--primary` and `--c101-primary`. They agree
+    // in the catalogue, so this needs a fixture rather than a corpus assertion.
     const out = alignToPreviewNames(
       defs({
         primary: "oklch(0.68 0.21 41)",
@@ -261,11 +244,8 @@ describe("alignToPreviewNames", () => {
   })
 
   it("drops an alias that two md names would fold onto with different values", () => {
-    // yeogi's rules are `yeogi-` -> `yg-` then a `yg-` catch-all, so
-    // `yeogi-red` and a bare `red` both produce `yg-red`. Whichever came first
-    // in the md would win on declaration order alone and the gate would compare
-    // against a value chosen by nothing. The catalogue has no such collision
-    // today, which is why this is a fixture.
+    // yeogi's `yeogi-red` and a bare `red` both alias to `yg-red`, and either pick
+    // would rest on declaration order. The catalogue has no such collision.
     const out = alignToPreviewNames(
       defs({ "yeogi-red": "oklch(0.61 0.21 19)", red: "oklch(0.5 0.2 19)" }),
       "yeogi"
@@ -282,8 +262,7 @@ describe("alignToPreviewNames", () => {
   })
 
   it("does not double a namespace the md name already carries", () => {
-    // class101's only rule is a catch-all prepend, so an md name that already
-    // reads `c101-…` would gain `c101-c101-…` — a name no preview declares.
+    // class101's only rule is a catch-all prepend.
     const out = alignToPreviewNames(
       defs({ "c101-primary": "oklch(0.68 0.21 41)" }),
       "class101"
@@ -292,9 +271,8 @@ describe("alignToPreviewNames", () => {
   })
 
   it("still rewrites a name that starts with a replacement rule's target", () => {
-    // The guard above must not catch this: `ldsg-color-` -> `ldsg-` legitimately
-    // rewrites a name that already starts with `ldsg-`. Applying the guard to
-    // replacement rules as well would silently drop this slug's whole palette.
+    // Applying the catch-all guard to replacement rules too would silently drop
+    // this slug's whole palette.
     const out = alignToPreviewNames(
       defs({ "ldsg-color-linegreen": "oklch(0.72 0.205 149)" }),
       "line-design-system"
@@ -307,11 +285,8 @@ describe("alignToPreviewNames", () => {
     expect([...alignToPreviewNames(input, "11st")]).toEqual([...input])
   })
 
-  it("never hands back the caller's own map", () => {
-    // The contract has to be the same for every slug. Returning the input for
-    // the no-rules case and a copy otherwise means a caller that mutates the
-    // result corrupts `readDefinitions` output for half the catalogue and not
-    // the other half — a bug that would reproduce per slug.
+  it("never hands back the caller's own map, with or without an alias entry for the slug", () => {
+    // A caller that mutates the result would corrupt `readDefinitions` output.
     const input = defs({ "gray-06": "oklch(0.67 0 0)" })
     expect(alignToPreviewNames(input, "11st")).not.toBe(input)
     expect(alignToPreviewNames(input, "toss")).not.toBe(input)
@@ -320,7 +295,6 @@ describe("alignToPreviewNames", () => {
 
 describe("findPreviewDrift", () => {
   it("catches a preview value that drifted from its md definition", () => {
-    // The shipped 11st defect: gray-06 holding gray-07's colour.
     const found = findPreviewDrift(
       ":root { --gray-06: oklch(0.68 0 0); --gray-07: oklch(0.68 0 0); }",
       readDefinitions(md)
@@ -371,8 +345,6 @@ describe("findPreviewDrift", () => {
   })
 
   it("counts braces inside <style> only, so script literals cannot skew depth", () => {
-    // An unbalanced-looking object literal outside the stylesheet must not shift
-    // the nesting depth the dark-scope test relies on.
     const html = `<script>const cfg = { theme: { mode: "dark" } }</script>
       <style>
         :root { --gray-06: oklch(0.68 0 0); }
@@ -391,10 +363,6 @@ describe("findPreviewDrift", () => {
     expect(found).toEqual([])
   })
 
-  // The scanner reads raw CSS, so anything a comment happens to contain is read
-  // as if it were code. That is not hypothetical: codeit's preview documents its
-  // own theme layering in a banner comment, and the sentence disabled the check
-  // for that whole file. A comment describing the rule must not switch it off.
   it("does not let a dark selector inside a comment close the light scope", () => {
     const found = findPreviewDrift(
       `/* THEME-VARIANT (re-declared under [data-theme="dark"]): gray ramp */
@@ -414,10 +382,8 @@ describe("findPreviewDrift", () => {
   })
 
   it("treats a comment as a token separator, not as nothing", () => {
-    // In CSS a comment separates tokens, so `--gray-0<comment>6` is not the
-    // property `--gray-06`. Blanking the comment to spaces keeps the halves
-    // apart; deleting it would splice them and invent a declaration that the
-    // stylesheet does not contain — and then compare it against the md.
+    // `--gray-0<comment>6` is not the property `--gray-06`: deleting the comment
+    // would splice a declaration the stylesheet does not contain.
     const found = findPreviewDrift(
       ":root { --gray-0/**/6: oklch(0.68 0 0); }",
       readDefinitions(md)
@@ -426,7 +392,6 @@ describe("findPreviewDrift", () => {
   })
 
   it("still honours a real dark block that follows a comment mentioning one", () => {
-    // Removing comment text must not make the scanner blind to the real thing.
     const found = findPreviewDrift(
       `/* tokens below are re-declared under [data-theme="dark"] */
        :root { --gray-06: oklch(0.67 0 0); }
@@ -436,8 +401,6 @@ describe("findPreviewDrift", () => {
     expect(found).toEqual([])
   })
 
-  // The two inputs a late review of PR #670 found the regex scanner read
-  // differently from the HTML tokenizer (#624).
   // `<title-card>` is a custom element, not `<title>`: its content is markup,
   // and the stylesheet after it applies. `<style-guide>` is not a stylesheet
   // either.
@@ -528,7 +491,7 @@ describe("findPreviewDrift", () => {
     expect(() => findPreviewDrift(sheet + select, readDefinitions(md))).toThrow(
       UnreadableStylesheetError
     )
-    // A <select> with no <style> in it reads as before.
+    // A <select> with no <style> in it is read normally.
     expect(
       findPreviewDrift(
         sheet + "<select><option>A</option></select>",
@@ -621,9 +584,8 @@ describe("findPreviewDrift", () => {
 
 describe("findRoleChainDrift", () => {
   // A role published as a reference row (`text-primary: "{colors.gray-800}"`)
-  // carries no `oklch` of its own, so findPreviewDrift never sees it, and the
-  // preview wires it as `--sf-text-primary: var(--sf-gray-800)`. Repointing that
-  // `var()` at another step used to pass every gate.
+  // carries no `oklch` of its own, so findPreviewDrift never sees it; the
+  // preview wires it as `--sf-text-primary: var(--sf-gray-800)`.
   const roles = `---
 colors:
   gray-800: oklch(0.3 0 0)
@@ -732,7 +694,7 @@ colors:
   })
 
   it("does not let a conditional root block hide a wrong base value", () => {
-    // Codex's socar reproduction: the base is wrong below 1000px.
+    // The base is wrong below 1000px.
     const chains = roleChainsForSlug(roles, "socar")
     const html = `:root { --sf-text-primary: var(--sf-gray-100); }
        @media (min-width: 1000px) { :root { --sf-text-primary: var(--sf-gray-800); } }`
@@ -968,7 +930,7 @@ colors:
         selector
       ).toContain(scope)
     }
-    // The reviewer's: neither names the theme root, so both are scoped.
+    // Neither names the theme root, so both are scoped.
     for (const selector of [":root:where(.never)", '[data-theme="sepia"]']) {
       const html = `:root { --sf-text-primary: var(--sf-gray-800); }
         ${wrong(selector)}`

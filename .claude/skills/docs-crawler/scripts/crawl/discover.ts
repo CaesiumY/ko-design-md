@@ -68,7 +68,7 @@ export function extractLinks(html: string, baseUrl: string): Array<string> {
   const links: Array<string> = []
   const pattern = /href\s*=\s*(?:["']([^"'#][^"']*)["']|([^"'#\s>]+))/gi
   for (const match of html.matchAll(pattern)) {
-    const href = match[1] ?? match[2]
+    const href = match.at(1) ?? match.at(2)
     if (!href) continue
     try {
       const resolved = new URL(href, baseUrl)
@@ -106,7 +106,6 @@ export function filterUrls(
     if (parsed.origin !== origin) continue
     if (NON_HTML.test(parsed.pathname)) continue
     parsed.hash = ""
-    // Normalize trailing slash on directory-like paths (no file extension).
     // `/` stays `/`, `/foo` becomes `/foo/`, `/foo/bar.html` is left alone.
     if (
       parsed.pathname !== "/" &&
@@ -209,9 +208,8 @@ export async function discoverUrls(
   opts: CrawlOptions
 ): Promise<Array<string>> {
   const origin = new URL(rootUrl).origin
-  // Explicit seed URLs win over sitemap discovery — the caller already knows
-  // exactly which pages they want, so don't second-guess them with a sitemap
-  // that may be missing or stale (common on SPA/SSG sites).
+  // Explicit seed URLs win over sitemap discovery: the caller knows which pages
+  // they want, and the sitemap may be missing or stale (common on SPA/SSG sites).
   if (opts.seeds && opts.seeds.length > 0) {
     const sameOriginSeeds = opts.seeds.filter((seed) => {
       try {

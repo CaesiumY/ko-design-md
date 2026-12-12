@@ -28,10 +28,6 @@ function makeDoc(
 const names = (docs: Array<ServiceDoc>): Array<string> =>
   docs.map((d) => d.frontmatter.name)
 
-// The catalog's two orderings are deliberately different signals: the list,
-// llms.txt, sitemap and OG build read "recently added", while RSS reads
-// "recently changed". Keeping them as two named comparators makes the split
-// explicit instead of leaving it to whoever calls sort last.
 describe("sortDocsByAdded", () => {
   it("orders by created_at descending — newest addition first", () => {
     const sorted = sortDocsByAdded([

@@ -4,13 +4,10 @@ import { readSiteFrontmatter } from "./site-frontmatter"
 import type { SiteFrontmatter } from "./content-types"
 import type { Plugin } from "vite"
 
-// The site's frontmatter, read at build time (docs/adr/0011, #585).
-//
-// The site used to read each entry's frontmatter in the browser bundle with a
-// hand parser, because a YAML library there costs ~29KB gzip and 77–111ms on
-// first read. This plugin reads every `services/*.md` in Node with the one
-// frontmatter reader and hands the site only the keys it consumes, as JSON —
-// the same build-time pattern as `virtual:preview-slugs`.
+// The site's frontmatter, read at build time so no YAML library reaches the
+// browser bundle (docs/adr/0011). This plugin reads every
+// `services/*.md` in Node with the one frontmatter reader and hands the site only
+// the keys it consumes, as JSON — the same pattern as `virtual:preview-slugs`.
 //
 // What the site accepts — and the build failure for an empty value, a value
 // that is not text, a date that is not a real day — is decided once in
@@ -73,8 +70,8 @@ export function siteFrontmatterPlugin(): Plugin {
       }
       return `export const siteFrontmatter = ${JSON.stringify(byPath)};\n`
     },
-    // `addWatchFile` alone refreshed the server's copy but left the browser's
-    // stale (measured in dev, 2026-10-20), and it never sees a new entry file.
+    // `addWatchFile` alone refreshes the server's copy but leaves the browser's
+    // stale, and it never sees a new entry file.
     // So every environment drops its copy when any entry is created, edited or
     // deleted, and the module joins that update.
     hotUpdate({ file, modules }) {

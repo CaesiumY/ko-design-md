@@ -42,7 +42,7 @@
 조치 후 반드시 `pnpm build`로 파서·빌드 통과를 확인한다. (DCO 서명 `git commit -s`, 커밋 scope 예: `chore(takedown): …`)
 
 **로고만 제거**
-- `public/logos/{slug}.{svg|png|webp|avif}` 삭제. 단, 프리뷰가 워드마크 등 **추가 로고 자산**(예: `{slug}-logotype.png`)을 참조할 수 있으니, 아래 명령으로 실제 참조를 모두 찾아 함께 제거한다.
+- `public/logos/{slug}.{svg|png|webp|avif}` 삭제. **캐시 주의**: 로고는 CDN 과 방문자 브라우저에 최대 7일(`max-age`), 그 뒤 30일(`stale-while-revalidate`)까지 남아 있을 수 있어, 파일을 지워도 그 기간 동안 옛 로고가 보일 수 있다(값은 `src/lib/cache-headers.ts`). 즉시 사라져야 하면 CDN 캐시를 수동으로 비우고(홈과 상세 화면이 받는 작은 사본 `/logos/w72/{같은 이름}.webp`, `/logos/w240/{같은 이름}.webp` 주소도 같은 값으로 캐시되니 함께 비운다), 요청자에게 이 지연을 알린다. 지운 파일 이름이 `src/lib/legacy-logo-redirects.ts` 의 `LEGACY_PNG_LOGOS` 에 있으면 그 이름도 목록에서 뺀다(옛 `.png` 주소가 지운 파일로 리다이렉트하지 않게, [ADR 0020](adr/0020-catalog-logos-are-lossless-webp.md)). 단, 프리뷰가 워드마크 등 **추가 로고 자산**(예: `{slug}-logotype.webp`)을 참조할 수 있으니, 아래 명령으로 실제 참조를 모두 찾아 함께 제거한다.
 - `services/{slug}.md`의 프론트매터 `logo:` 줄도 제거하고, 그 slug를 `src/lib/logo-takedowns.ts`의 `LOGO_TAKEDOWNS`에 **요청 참조와 함께** 추가한다 — 공개 이슈면 `["slug", "#123"]`, 비공개 Security Advisory 면 `["slug", "GHSA-xxxx-xxxx-xxxx"]`. 비공개 건이라도 로고만 빼면 그 커밋과 이 목록에 slug 가 공개로 남는다(목록은 `missing-logo` 게이트를 통과시키는 유일한 길이다). 이 점을 요청자에게 먼저 알리고, 그마저 공개되면 안 된다고 하면 그때만 「항목 콘텐츠 전체 제거」로 처리한다 — §4 「과잉 삭제는 피한다」의 명시적 예외다. 로고는 필수라서 이 목록에 없으면 `validate:catalog`가 `missing-logo`로 막는다. → OG는 `src/og/load-logo.ts`의 **text-only 폴백**으로 자동 처리되어 빌드가 깨지지 않는다. (`logo:`를 남기고 파일만 지우면 빌드 경고가 뜨고, 목록에 오른 slug 에 `logo:` 줄이 어떤 형태로든 남으면 `validate:catalog`가 `takedown-logo-declared` 등으로 막으므로 프론트매터까지 함께 정리한다.)
 - **프리뷰 HTML 처리(필수)**: `public/preview/{slug}/preview.html`은 로고를 base64로 내장하지 않고 `<img src="/logos/…">` 경로로 **참조**한다. 따라서 로고 파일만 지우면 프리뷰에 **깨진 이미지**가 남는다. 프리뷰에서 해당 `<img>` 참조를 제거하거나 프리뷰를 재생성한다.
   ```bash
@@ -63,7 +63,7 @@
 - `services/{slug}.md` 삭제. 그 slug가 `src/lib/logo-takedowns.ts`의 `LOGO_TAKEDOWNS`에 있으면 함께 뺀다(남기면 같은 slug의 새 항목이 `missing-logo` 면제를 물려받는다 — 테스트가 막는다).
 - `public/preview/{slug}/preview.html` 삭제(프리뷰를 통째로 지우므로 깨진 이미지 우려는 없다).
 - [NOTICE](../NOTICE)의 「External preview fonts」 목록에 그 slug의 줄이 있으면 지운다(남기면 테스트가 막는다).
-- 로고 자산도 삭제한다 — `public/logos/{slug}.*` 및 프리뷰가 참조하던 추가 자산(위 '로고만 제거'의 `grep` 참조).
+- 로고 자산도 삭제한다 — `public/logos/{slug}.*` 및 프리뷰가 참조하던 추가 자산(위 '로고만 제거'의 `grep` 참조). 지운 이름이 `LEGACY_PNG_LOGOS` 에 있으면 목록에서도 뺀다(위 '로고만 제거'). 로고는 최대 7일 + 30일, 프리뷰는 최대 1시간 + 1일 동안 CDN 과 방문자 브라우저에 남을 수 있으니(값은 `src/lib/cache-headers.ts`) 즉시 사라져야 하면 CDN 캐시를 수동으로 비우고(로고는 `/logos/w72/{같은 이름}.webp`, `/logos/w240/{같은 이름}.webp` 주소도 함께) 요청자에게 지연을 알린다.
 - OG PNG(`public/og/{slug}.png`)는 **`.gitignore`된 빌드 산출물**이라 커밋된 파일이 없다 — 재배포 시 자동 반영된다.
 - **필수**: 삭제한 slug를 다른 항목이 본문에서 언급하는지 확인한다. 남겨두면 존재하지 않는 항목을 가리키는 서술이 잔존한다.
   ```bash

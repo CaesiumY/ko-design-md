@@ -12,16 +12,10 @@ import { afterEach, describe, expect, it } from "vitest"
 import { buildServiceSeo } from "./seo"
 import type { ServiceDoc } from "./content-types"
 
-// The note at the top of `seo.ts` says a catalog string cannot break out of the
-// JSON-LD script element, and until now that was a measurement taken by hand
-// against a dev server (issue #270). Review kept returning to the same gap: the
-// claim was pinned only by `MEASURED_MAJOR`, which assumes the router treats its
-// escaping as part of the semver contract. Nothing re-took the measurement.
-//
-// This does, on every run, through the router's own head pipeline. It needs no
-// SSR harness — `buildTagsFromMatches` applies the escaping on both paths, so a
-// client render in jsdom observes the same output the server writes. (Verified:
-// the string below comes out identical here and from `pnpm dev`.)
+// Re-takes the measurement behind the note at the top of `seo.ts` on every run,
+// through the router's own head pipeline, rather than trusting `MEASURED_MAJOR`
+// alone. No SSR harness is needed: `buildTagsFromMatches` applies the escaping
+// on both paths, so a client render in jsdom sees what the server writes.
 const HOSTILE = "A</script><script>alert(1)</script>B & <!-- C"
 
 const doc = {
@@ -82,9 +76,8 @@ describe("JSON-LD escaping, through the router that does it", () => {
   })
 
   it("still parses back to the original characters", async () => {
-    // Escaping that damaged the value would be its own bug — a crawler has to
-    // read the real name. This is why `seo.ts` adds no encoder of its own: the
-    // router's escaping is already lossless and a second pass would not be.
+    // A crawler has to read the real name, which is why `seo.ts` adds no
+    // encoder of its own.
     const parsed: { headline: string; description: string } = JSON.parse(
       await renderJsonLd()
     )

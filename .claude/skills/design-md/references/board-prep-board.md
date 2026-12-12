@@ -1,0 +1,233 @@
+# 보드 준비 — 보드 쪽
+
+보드 준비(온보딩 스킬에 깊은 조사와 디자인 보드를 더하는 작업) 가운데 디자인 보드를 만드는 쪽의 형식과 도구를 담는다. 조사 쪽은 `board-prep-research.md` 에 있다.
+
+이 문서가 아트보드 파일 형식과 캔버스 색인 형식의 정본이다. 아트보드를 쓰거나 고치는 에이전트, 캔버스에 자리를 놓는 스크립트, 보드를 그려 재는 스크립트가 모두 이 문서의 규칙을 따른다.
+
+지금 있는 것은 부품이다. 캔버스에 자리를 놓는 명령과 보드를 로컬에서 그려 재는 명령이 있고, `SKILL.md` 는 아직 이 문서를 가리키지 않는다. 아트보드를 쓰는 단계가 붙을 때 그 단계가 이 문서로 보낸다.
+
+## 파일이 놓이는 곳
+
+모두 `.claude/cache/design-md/{slug}/board-prep/` 아래다. 두 명령은 `--cache` 를 조사 쪽 스크립트와 같은 방식으로 풀어, 이 저장소의 `.claude/cache/design-md` 바로 아래 폴더 하나가 아니면 거절한다(종료 2).
+
+| 파일                                                    | 쓰는 것                        | 내용                                          |
+| ------------------------------------------------------- | ------------------------------ | --------------------------------------------- |
+| `board-prep/board-src/project/{name}.dc.html`           | 아트보드를 쓰는 에이전트       | 아트보드 한 장. 형식은 아래 「아트보드 형식」 |
+| `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
+| `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
+| `board-prep/board-render/out/{name}/{name}.png`         | `pnpm board-prep:render`       | 한 장의 화면, 루트 크기 그대로                |
+
+## 캔버스에 자리 놓기
+
+```bash
+cd "${repo_root}" && pnpm board-prep:place-canvas --cache "${repo_root}/.claude/cache/design-md/{slug}" --layout "<plan.json>"
+```
+
+`--layout` 은 줄 계획 파일이다. 캔버스 제목(`title`), `Main` 옆 스티키 메모 글(`intro`), 줄의 목록(`rows`)을 담는다. 줄마다 제목(`title`, 있으면)과 장의 목록(`boards`)이 있고, 장마다 파일 이름(`file`), 번호(`n`), 제목(`title`), 동작하는 컨트롤이 있으면 `is_interactive: true` 를 준다. 첫 줄은 `Main.dc.html` 한 장이다.
+
+```json
+{
+  "title": "<브랜드 이름> 디자인 보드",
+  "intro": "<보드를 읽는 법>",
+  "rows": [
+    { "boards": [{ "file": "Main.dc.html", "n": 1, "title": "개요" }] },
+    {
+      "title": "2. 발행 값",
+      "boards": [
+        { "file": "Published.dc.html", "n": 2, "title": "발행 색" },
+        { "file": "Logos.dc.html", "n": 3, "title": "로고" }
+      ]
+    }
+  ]
+}
+```
+
+크기는 폴더의 각 아트보드의 `$preview` 에서 읽는다. 크기를 읽을 수 없는 장은 건너뛰고 나머지를 같은 규칙으로 놓는다. 색인이 이미 있으면 메모 글, 프레임 제목, `is_interactive` 를 살린다. 쓴 뒤 아래 형식 규칙과 자리 규칙으로 다시 검사해 어긴 것을 한 줄씩 찍는다.
+
+종료 코드의 뜻:
+
+- **0** — 놓았고 규칙을 모두 지킨다.
+- **2** — 잘못 불렀다. 같은 플래그를 두 번 줬거나, 계획 파일이나 이미 있는 `canvas.json` 을 읽을 수 없거나, 첫 줄이 `Main` 한 장이 아니면 여기에 든다. 이미 있는 색인은 덮어쓰지 않으니 손으로 고친 뒤 다시 부른다. 메시지가 이유를 말한다.
+- **4** — 놓고 썼지만 어긴 규칙이 있거나 건너뛴 장이 있다. 찍힌 줄을 보고 아트보드나 계획을 고친 뒤 다시 부른다.
+- **1** — 스크립트가 실패했다.
+
+## 보드를 로컬에서 그려 재기
+
+```bash
+cd "${repo_root}" && pnpm board-prep:render --cache "${repo_root}/.claude/cache/design-md/{slug}" --boards "<name1>,<name2>"
+```
+
+`--boards` 는 `.dc.html` 을 뗀 파일 이름이다. 주지 않으면 폴더의 아트보드를 모두 그린다. 장마다 한 줄을 찍는다.
+
+```
+Main: taller=0 wider=0 clipped=0 overlaps=0 brokenImg=0 holes=0 err=0
+```
+
+- `taller` — 내용이 루트보다 아래로 몇 px 넘쳤는가.
+- `wider` — 내용이 루트보다 옆으로 몇 px 넘쳤는가.
+- `clipped` — 잘린 요소 수. 루트 밖으로 나갔거나, 자리를 잡아 주는 상자(보통은 부모, `position: absolute` 는 가장 가까운 위치 지정 조상, `position: fixed` 는 아래 같은 조상이 없으면 루트) 가운데 넘침을 숨기는 것(`overflow` 가 `visible` 이 아니거나, `contain: paint` 나 `content-visibility` 로 그림을 가두는 것)에 1px 넘게 가린 요소와 글자다. 잘린 요소나 글자가 잘린 요소 안의 요소는 따로 세지 않는다. 그 안에서 다른 상자에 잘린 것도 바깥 요소를 고치며 함께 보게 된다. 루트에 바로 든 글이 잘린 것만은 예외로, 그 안의 잘림을 따로 센다.
+- `overlaps` — 서로 다른 요소의 글자 줄이 가로와 세로 모두 2px 넘게 겹친 쌍의 수.
+- `brokenImg` — 그려지지 않은 그림 수. 올린 자산 주소(`/_blob/…`)의 그림은 로컬에서 받을 수 없으므로 여기에 세지 않고 보고의 `unservedImg` 에 따로 적는다. 줄 끝에 `(unserved uploads: N)` 이 붙는다.
+- `holes` — 풀리지 않고 남은 `{{…}}` 구멍 수(글자와 속성).
+- `err` — 콘솔 오류, 페이지 오류, 스크립트 오류, 형식이 허락하지 않은 네트워크 요청, 루트가 없거나 루트 크기가 `$preview` 와 다른 경우.
+
+자세한 자리(요소 경로, 글자, 몇 px)는 `render-report.json` 에 있다. 그리고 PNG 를 Read 로 열어 눈으로 본다. 의도한 겹침(카드 모서리에 걸친 배지)이나 화면 재현에서 일부러 자른 것은 남겨도 된다.
+
+종료 코드의 뜻:
+
+- **0** — 모든 장이 깨끗하다.
+- **2** — 잘못 불렀다. 같은 플래그를 두 번 줬거나, 이름이 틀렸거나 같은 이름을 두 번 넣었거나, 폴더에 그 아트보드가 없다.
+- **3** — 브라우저가 없거나 뜨지 않는다. 메시지가 찍은 설치 명령과 괄호 안의 이유를 사용자에게 알리고 멈춘다. 직접 설치하지 않는다. 아무것도 쓰지 않는다.
+- **4** — 그렸고, 볼 것이 있는 장이 하나 이상 있다. 찍힌 줄과 보고를 보고 고친다.
+- **1** — 스크립트가 실패했다.
+
+### 로컬 렌더가 실제와 다를 수 있는 곳
+
+Design 캔버스의 런타임(`support.js`)은 이 저장소에 없다. 이 명령은 형식이 약속한 것만 하는 대역으로 그린다. `<helmet>` 을 머리로 옮기고, `renderVals()` 의 값으로 `{{a.b}}` 를 채우고, `on…` 속성에 처리기를 달고, `<sc-for>` 와 `<sc-if>` 를 풀어 자기 요소 없이 자식만 남긴다. 그래서 다음은 실제 캔버스와 다를 수 있다.
+
+- 실제 런타임이 `<sc-for>`, `<sc-if>` 를 감싸는 요소로 남기면 flex 와 grid 배치가 달라진다.
+- `hint-placeholder-*` 는 쓰지 않는다. 값이 없으면 구멍이 그대로 남아 `holes` 에 센다.
+- 올린 자산의 그림은 받지 않는다. 그림 크기를 고정하지 않은 자리는 실제보다 작게 그려질 수 있다.
+- 구글 폰트를 받지 못하는 환경이면 대체 서체로 그려 글자 폭이 달라진다.
+- 잘림은 루트와, 자리를 잡아 주는 상자 가운데 넘침을 숨기는 것만 본다. `transform`, `filter`, `contain`, `container-type` 처럼 위치 지정 없이 그런 상자가 되는 조상은 따르지만, `clip-path` 나 `mask` 로 가린 것은 보지 않는다.
+
+## 아트보드 형식
+
+`.dc.html` 한 장의 형식이다. Design 캔버스의 타입 지침에서 옮긴 규칙이고, 어기면 조용히 깨진다(오류가 나지 않고 안 보인다). 아트보드를 쓰거나 고치는 에이전트가 가장 먼저 읽는다. 자리 계산과 렌더 명령도 3번 규칙(크기)에 기댄다.
+
+### 뼈대 (그대로 지킬 것)
+
+```html
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>아트보드마다 다른 짧은 제목</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #1b6da6;
+          }
+          a:hover {
+            color: #06809b;
+          }
+        </style>
+      </helmet>
+      <div
+        style="width: 1440px; height: 1800px; box-sizing: border-box; padding: 64px 72px; background: #FFFFFF; color: #222222; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; gap: 40px"
+      >
+        …내용…
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":1800}}'
+    >
+      class Component extends DCLogic {
+      renderVals() {
+      return {};
+      }
+      }
+    </script>
+  </body>
+</html>
+```
+
+### 반드시 지킬 규칙
+
+1. `<script src="./support.js"></script>` 줄은 글자 그대로 둔다.
+2. 닫는 태그를 빠뜨리지 않고(빈 요소 제외) 모든 속성에 따옴표를 쓴다.
+3. 루트 `div` 는 고정 크기다: `width` 와 `height` 를 px 로 주고, 그 값이 `data-props` 의 `$preview` 와 같아야 한다. 작성 뒤 반환값으로 그 w, h 를 알려 준다(캔버스 자리 계산이 그 값을 쓴다). **내용이 잘리느니 높이를 넉넉히 잡는다.** 높이는 8000 을 넘을 수 없다.
+4. 꾸밈은 요소의 인라인 `style="…"` 로 쓴다. `<helmet><style>` 에는 `body{margin:0}`, 링크 색, 그리고 호버와 포커스처럼 인라인으로 못 쓰는 상태 규칙(`.btn:hover{…}`, `.field:focus-within{…}`)만 둔다. 상태 규칙용 class 는 써도 된다.
+5. 형제 요소 배치는 flex 나 grid 와 `gap` 으로 한다. grid 는 `grid-template-columns: repeat(N, minmax(0, 1fr))` 꼴.
+6. 화면은 전부 `<x-dc>` 안의 마크업으로 쓴다. 스크립트로 DOM 을 만들지 않는다(`innerHTML`, `appendChild` 금지).
+7. `{{이름}}` 은 `renderVals()` 가 돌려준 값의 점 경로 조회만 된다. 식(`{{a+b}}`, `{{!x}}`)은 안 된다. 계산은 `renderVals()` 에서 하고 이름으로 내보낸다.
+8. 스크립트 블록은 항상 넣는다. 평범한 JS 로 `class Component extends DCLogic`. import 없음, TypeScript 없음.
+9. 네트워크는 구글 폰트 css2 `<link>` 와 올린 자산 주소(`/_blob/<id>`)뿐이다. **그림 파일 이름이나 `data:` URI 를 html 에 쓰지 않는다.** 그림은 자산 표(`assets.md`)에 있는 주소를 **복사해** 글자 그대로 `<img src>` 에 쓴다. 32자리 주소를 손으로 옮겨 적지 않는다. 표에 없는 그림은 쓸 수 없다(필요하면 반환값 `image_requests` 에 적는다).
+10. `<iframe>`, `<object>`, `<embed>`, 전역 키 입력 처리기, 이모지 아이콘 금지. 아이콘은 인라인 선 SVG(`aria-hidden="true"`).
+11. 접근성: 누를 수 있는 것은 진짜 `<button>`, `<a href>`, `<input>` 과 `<label>`. div 에 onClick 을 달지 않는다. 글자 대비 4.5:1 이상(보드 자체의 설명 글자 기준. 브랜드 값을 그대로 재현한 견본 안의 글자는 원래 값을 따른다).
+12. 서체: 구글 폰트만 불러올 수 있다. 브랜드의 전용 서체는 불러올 수 없으므로 보드 명세가 정한 대체 서체를 쓰고, 서체 견본 자리에는 "대체 서체로 렌더" 표지를 단다.
+
+### 동작(인터랙션)이 필요할 때
+
+- 상태: `this.state = {…}` 와 `this.setState`. 이벤트는 `onClick="{{ pick }}"` 처럼 속성 값 전체를 구멍으로.
+- 반복: `<sc-for list="{{ items }}" as="item" hint-placeholder-count="3">…{{ item.label }}…</sc-for>`. 항목별 처리기는 `renderVals()` 에서 `items: xs.map((x) => ({ ...x, pick: () => this.setState({ picked: x.id }) }))` 로 붙이고 `onClick="{{ item.pick }}"`.
+- 분기: `<sc-if value="{{ cond }}" hint-placeholder-val="{{ true }}">…</sc-if>`. 부정이 필요하면 `renderVals()` 에서 반대 플래그를 따로 내보낸다.
+- 상태에 따라 달라지는 스타일 값은 `renderVals()` 에서 계산해 `style="background: {{ item.bg }}"` 처럼 건다. 고정 값은 구멍 없이 그대로 적는다.
+- `data-props` 는 작은따옴표로 감싼 JSON 이다. 값 안의 `&` 는 `&amp;`, 작은따옴표는 `&#39;`.
+- 동작하는 컨트롤이 있는 아트보드는 반환값에 `is_interactive: true`.
+
+### 보드에 쓰는 글
+
+- 디자인 값을 설명하는 표지 어휘는 보드 명세의 것만 쓴다(발행, 관측(미발행), 스크린샷 판독, (보드 명명), (가정), 미확인).
+- 지어낸 수치, 채우기용 문구, lorem ipsum 을 쓰지 않는다. 화면 재현 안의 계좌번호, 금액, 이름은 한눈에 가짜임이 드러나는 더미로 쓰고 목업 밖 이름표에 "더미 데이터" 라고 적는다.
+- 가운뎃점 문자를 쓰지 않는다. 나열은 쉼표로.
+
+### 맞는 기준 입력
+
+`board-prep/fixtures/sample-board/Sample.dc.html` 이 이 형식으로 손수 그린 작은 견본이다.
+
+## 캔버스 색인 형식
+
+Design 캔버스의 색인 파일이다. `project/canvas.json` 한 개가 아트보드의 자리와 캔버스 위 메모를 정한다. `pnpm board-prep:place-canvas` 가 쓰고 검사한다.
+
+### 뼈대
+
+```json
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-01-01T00:00:00Z" },
+  "title": "<브랜드 이름> 디자인 보드",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1240, "title": "1. 개요" }
+  },
+  "order": ["Main.dc.html"],
+  "notes": {},
+  "designSystems": []
+}
+```
+
+### 형식 규칙
+
+1. `boards` 의 키는 `project/` 아래 파일 경로(예: `Main.dc.html`). 아트보드 파일마다 한 항목. `w`, `h` 는 그 파일의 `$preview` 의 width, height 와 같아야 한다(40~8000).
+2. 첫 아트보드 이름은 `Main.dc.html`. `order` 는 같은 경로들의 배열(뒤에서 앞 순서. 겹치지 않게 놓으므로 읽는 순서대로 적으면 된다).
+3. 프레임끼리 겹치지 않는다. 같은 줄의 프레임 사이 가로 80px, 줄과 줄 사이 세로 120px 이상. 줄의 높이는 그 줄에서 가장 큰 `h`.
+4. 선택 키: `title`(프레임 이름 띠에 보이는 제목), `is_interactive: true`(동작하는 컨트롤이 있는 아트보드), `expand: "fill"`(반응형 페이지일 때만. 보드의 아트보드는 고정 크기라 쓰지 않는다).
+5. `notes`: `{"<id>": {"x","y","text", …}}`. id 는 영문자, 숫자, 밑줄, 붙임표로 1~40자.
+   - `kind: "title1"` 은 **여러 아트보드를 묶는 줄 제목**이다(72px 굵은 한 줄). 아트보드 하나에만 붙이지 않는다. `maxW` 를 그 줄의 전체 폭으로 준다. 그 줄 아트보드의 `y` 보다 **223px 이상 위**에 두고, 위 줄 아트보드나 다른 메모와 겹치지 않게 한다. 그러므로 제목이 붙는 줄은 위 줄과의 간격을 120 이 아니라 380px 이상으로 잡는다.
+   - `kind` 없는 메모는 스티키 노트다. `w` 를 반드시 준다. 높이는 `w` 의 4/3 까지 자란다(그 자리를 비워 둔다). `fill` 은 gray, red, orange, green, teal, blue, purple, pink 중 하나.
+   - 메모 글에 가운뎃점 문자를 쓰지 않는다. 나열은 쉼표로.
+6. 색인 전체는 1MB 미만. JSON 은 주석 없이, 끝 쉼표 없이.
+
+### 자리 규칙
+
+`pnpm board-prep:place-canvas` 가 이 규칙으로 자리를 계산한다. 에이전트가 손으로 놓지 않는다. 입력은 줄의 목록이다. 줄마다 장 이름들과, 있으면 줄 제목. 파일이 없는 장은 건너뛰고 나머지를 같은 규칙으로 놓는다.
+
+- 첫 줄은 `Main` 한 장이고 `(0, 0)` 에서 시작한다.
+- 같은 줄의 프레임 사이 가로 80px. 줄의 높이는 그 줄에서 가장 큰 `h`.
+- 줄 제목이 붙는 줄은 위 줄 끝에서 420px 아래에서 시작하고, 제목 메모는 그 줄 `y` 보다 260px 위에 둔다.
+- 제목이 없는 줄은 위 줄 끝에서 160px 아래에서 시작한다.
+- 줄에 장이 하나뿐이면 제목 메모를 달지 않는다.
+- `w`, `h` 는 각 파일의 `$preview` 에서 읽는다. 추측하지 않는다.
+- 프레임 `title` 은 "N. 제목" 꼴. `order` 는 장 번호 순.
+- `Main` 오른쪽(`x` 는 `Main` 의 `w` 에 80 을 더한 값, `y` 는 0)에 스티키 메모 하나(`w` 440, `fill` gray)를 둔다. 보드가 무엇인지, 값 옆 표지의 뜻, 결정할 것을 모은 장이 어디인지를 여섯 줄 안팎으로 적는다.
+- 색인 파일이 이미 있으면 메모 글과 프레임 `title`, `is_interactive` 는 살리고 자리와 크기만 다시 계산한다.
+
+### 맞는 기준 입력
+
+`board-prep/fixtures/kbstar/board/canvas.json` 은 실제 보드의 색인을 줄이지 않고 옮긴 것이다. 아트보드와 줄 제목, 스티키 메모가 위 자리 규칙대로 놓여 있고, 자리 계산 스크립트의 단위 테스트가 이 색인을 그대로 다시 만드는지 본다.

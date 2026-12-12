@@ -2,9 +2,12 @@ import { lint } from "@google/design.md/linter"
 import { buildSiteDoc } from "./content-parser"
 import {
   CONSUMED_KEYS,
+  FONT_SRC_KEY_SHAPE,
   KNOWN_FRONTMATTER_KEYS,
   entriesOf,
   findKey,
+  fontSrcStack,
+  isKnownFrontmatterKey,
   readFrontmatter,
   tokenText,
 } from "./frontmatter"
@@ -19,6 +22,7 @@ import { LEADING_OKLCH, definitionRow, matchDefinition } from "./oklch-sync"
 import { conflictingDefinitions } from "./oklch-drift"
 import { KNOWN_SPEC_LIMITATIONS } from "./spec-limitations"
 import { LOGO_TAKEDOWNS } from "./logo-takedowns"
+import { isPngLogoName, webpLogoName } from "./logo-copy-src"
 import { readTagline, taglineIssues } from "./tagline-lint"
 import { CSS_COLOUR_FUNCTION } from "./colour-function"
 import {
@@ -91,7 +95,15 @@ export const REQUIRED_SECTIONS = [
 ] as const
 
 const LOGO_URL_FORM =
-  /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.(?:svg|png|webp|avif)$/
+  /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.(?:svg|webp|avif)$/
+// A catalog logo URL in the PNG form, which gets its own block naming the WebP
+// to make instead of the generic URL-form one (docs/adr/0020).
+const LOGO_PNG_URL = /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.png$/
+
+// How to turn a PNG logo into the form the catalog takes. The commands live in
+// the skill step this names, so they are written once.
+const LOGO_PNG_FIX =
+  "convert it to lossless WebP with its pixels, size and transparency unchanged (the commands are in .claude/skills/design-md/SKILL.md, Stage 4a step 1)"
 const SLUG_FORM = /^[a-z0-9-]+$/
 // A value that opens with a hex or an `rgb(`/`hsl(` colour is not OKLCH. Judged
 // for the token maps other than `colors:` and for a body yaml fence row that
@@ -2003,6 +2015,9 @@ function separatorFix(name: string): string {
 
 function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
   const issues: Array<ValidationIssue> = []
+  const fontStacks = new Set(
+    entriesOf(findKey(read.keys, "fonts")).map((row) => row.key)
+  )
   // Judged on the keys as YAML reads them, so a quoted or escaped spelling
   // (`"sources"`, `"sour\u0063es"`) is the key it reads as.
   for (const { key } of read.keys) {
@@ -2011,11 +2026,28 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
       continue
     }
-    if (KNOWN_FRONTMATTER_KEYS.includes(key)) continue
+    const stack = fontSrcStack(key)
+    if (stack !== undefined) {
+      if (!fontStacks.has(stack))
+        issues.push(
+          warn(
+            "font-src-without-stack",
+            "frontmatter",
+            `\`${key}\` records where the \`fonts:\` stack \`${stack}\` loads from, and the \`fonts:\` map has no \`${stack}\`, so no reader can tell which face the address is for. If the key is misspelt, name it after the stack it loads (\`<stack>-src\`); otherwise add the \`${stack}\` stack to \`fonts:\`.`
+          )
+        )
+      continue
+    }
+    if (isKnownFrontmatterKey(key)) continue
     // A known key followed at once by a colon (`name:: 토스`,
     // `design_system_name:x: y`) is an extra colon: YAML reads the key up to
     // the colon-space, so the value meant for the known key is lost.
-    const meant = KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`))
+    // A font source key is a shape, not a list entry, so it is matched on what
+    // stands before the first colon.
+    const head = key.split(":")[0]
+    const meant =
+      KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`)) ??
+      (key.includes(":") && fontSrcStack(head) !== undefined ? head : undefined)
     if (meant !== undefined) {
       issues.push(
         block(
@@ -2029,7 +2061,7 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
         warn(
           "unknown-frontmatter-key",
           "frontmatter",
-          `Unknown frontmatter key \`${key}\` (ignored by the site) — likely a typo for one of: ${KNOWN_FRONTMATTER_KEYS.join(", ")}.`
+          `Unknown frontmatter key \`${key}\` (ignored by the site) — likely a typo for one of: ${[...KNOWN_FRONTMATTER_KEYS, FONT_SRC_KEY_SHAPE].join(", ")}.`
         )
       )
     }
@@ -2264,7 +2296,16 @@ function checkFields(
       block(
         "missing-logo",
         "frontmatter",
-        `frontmatter \`logo\` is missing — every entry needs a logo (symbol preferred; app icon or confirmed wordmark as the /design-md fallbacks) as ${opts.expectedLogoUrl ? `\`logo: ${opts.expectedLogoUrl}\`` : "`logo: https://getdesign.kr/logos/{slug}.{svg,png,webp,avif}`"}.`
+        `frontmatter \`logo\` is missing — every entry needs a logo (symbol preferred; app icon or confirmed wordmark as the /design-md fallbacks) as ${opts.expectedLogoUrl ? `\`logo: ${opts.expectedLogoUrl}\`` : "`logo: https://getdesign.kr/logos/{slug}.{svg,webp,avif}`"}.`
+      )
+    )
+  } else if (LOGO_PNG_URL.test(logo)) {
+    const webp = webpLogoName(logo)
+    issues.push(
+      block(
+        "logo-png",
+        "frontmatter",
+        `frontmatter \`logo\` \`${logo}\` is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it under the same name with \`.webp\`, and write \`logo: ${webp}\`.`
       )
     )
   } else if (opts.expectedLogoUrl) {
@@ -2282,11 +2323,25 @@ function checkFields(
       block(
         "logo-url-form",
         "frontmatter",
-        `frontmatter \`logo\` \`${logo}\` must be a fully-qualified https://getdesign.kr/logos/*.{svg,png,webp,avif} URL.`
+        `frontmatter \`logo\` \`${logo}\` must be a fully-qualified https://getdesign.kr/logos/*.{svg,webp,avif} URL.`
       )
     )
   }
   return issues
+}
+
+// Blocks each PNG among the catalog logo folder's file names (docs/adr/0020).
+export function logoFolderIssues(
+  names: ReadonlyArray<string>
+): Array<ValidationIssue> {
+  return names.filter(isPngLogoName).map((name) => {
+    const webp = webpLogoName(name)
+    return block(
+      "logo-png-file",
+      `public/logos/${name}`,
+      `public/logos/${name} is a PNG — a raster logo is lossless WebP: ${LOGO_PNG_FIX}, save it as public/logos/${webp}, delete the PNG, and point \`logo\` and the previews at /logos/${webp}.`
+    )
+  })
 }
 
 // A token name stated twice with different values has no single answer, and
@@ -2473,7 +2528,7 @@ function checkSpecLint(
     // so the cause is not a stray fence or a typo: one of its values looks
     // like a token (a CSS dimension such as `16px`/`40%`, or a hex), and the
     // linter reports the whole map as tokens it will ignore.
-    if (KNOWN_FRONTMATTER_KEYS.includes(key)) {
+    if (isKnownFrontmatterKey(key)) {
       issues.push(
         block(
           "spec-token-like-map",

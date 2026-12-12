@@ -5,7 +5,7 @@ category: finance
 last_updated: "2026-12-07"
 created_at: "2026-11-25"
 lang: ko
-logo: https://getdesign.kr/logos/kbstar.png
+logo: https://getdesign.kr/logos/kbstar.webp
 colors:
   ## 발행 CI 색 (그룹 CI 와 은행 CI 의 Main Color, Sub Color)
   kb-yellow-positive: oklch(0.835 0.172 83)   # 발행, KB Yellow Positive, R255 G188 B0 발행, #FFBC00 은 인쇄 RGB 255 188 0 을 옮긴 값(hex 미발행), Pantone 130 C, 은행 화면에서는 거의 관측되지 않음

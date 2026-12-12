@@ -46,10 +46,8 @@ describe("buildDoc", () => {
     )
   })
 
-  // `_` used to be stripped so demo fixtures got a clean slug. The fixtures
-  // are gone and a `_` file is now blocked by `underscore-entry-file`; keeping
-  // the prefix means the slug check fails too instead of a `_foo.md` quietly
-  // publishing as `foo`.
+  // A `_` file is blocked by `underscore-entry-file`; keeping the prefix makes
+  // the slug check fail too, instead of a `_foo.md` quietly publishing as `foo`.
   it("keeps a leading underscore in the file-name slug fallback", () => {
     const raw = frontmatter().replace("slug: demo\n", "")
     expect(buildDoc("/services/_demo-pay.md", raw).frontmatter.slug).toBe(
@@ -89,8 +87,8 @@ describe("buildDoc", () => {
     spy.mockRestore()
   })
 
-  // An empty value used to fall back to a default; an empty name became the
-  // slug without anyone noticing (2026-10-03). Now it is refused.
+  // A default here would turn an empty name into the slug without anyone
+  // noticing.
   it("refuses a key the site reads written with no value", () => {
     expect(() => buildDoc(FILE, frontmatter("design_system_name:"))).toThrow(
       /`design_system_name` has no value/

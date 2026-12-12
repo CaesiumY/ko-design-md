@@ -107,10 +107,7 @@ describe("paletteOf", () => {
   })
 
   it("keeps a translucent token as paint, not as a colour to match directly", () => {
-    // A reading is already composited onto what is behind it, so matching it
-    // to `oklch(0 0 0 / 5%)` itself would call a shadow tint "black". The
-    // token is carried the way the browser paints it — 8-bit channels and an
-    // alpha of 5% × 255 = 12.75, rounded to 13/255.
+    // 5% × 255 = 12.75, which the browser paints as 13/255.
     const got = paletteOf(md, { groups: ["관측(미발행)"] })
     expect(got.entries.map((e) => e.name)).not.toContain("veil")
     expect(got.translucent).toEqual([
@@ -142,8 +139,6 @@ describe("paletteOf", () => {
   })
 
   it("pairs a token with a dark- twin that is a reference row", () => {
-    // The twin's value is a reference, not a colour of its own, but it still
-    // says `veil` is the light side.
     const md = [
       "---",
       "colors:",
@@ -220,9 +215,7 @@ describe("paletteOf", () => {
     expect(paletteOf(md, {}).entries.map((e) => e.theme)).toEqual(["both"])
   })
 
-  it("reads a token's theme off the catalogue's dark- prefix", () => {
-    // `dark-` opens a dark-theme token; an unprefixed token whose `dark-` twin
-    // is declared is that twin's light side; any other token serves both.
+  it("reads dark- as dark, a token with a declared dark- twin as light, and any other as both", () => {
     const themed = [
       "---",
       "colors:",
@@ -458,9 +451,7 @@ describe("pairClass with a translucent token", () => {
 
 describe("pairClass in a theme", () => {
   // The veil over white reads `#7f7f7f` (see above). Where the veil is one
-  // theme's token, a row of the other theme cannot have been painted with it,
-  // so the composite is not looked for there — wanted's dark footer once
-  // matched a light-only overlay laid over a dark grey this way.
+  // theme's token, a row of the other theme cannot have been painted with it.
   const veiled = (veil: TokenTheme, white: TokenTheme = "both"): Palette => ({
     ...palette(entry("white", 1, false, white)),
     translucent: [{ ...VEIL, theme: veil }],
@@ -794,10 +785,9 @@ describe("readArtifactPalettes", () => {
 })
 
 describe("paletteFingerprint", () => {
-  // What the classification reads from an entry, summarised: a pair table
-  // classified against one fingerprint is stale once the entry gives another
-  // (#669). Each case below edits one line of this entry and asks only whether
-  // the fingerprint moved — not what it is.
+  // A pair table classified against one fingerprint is stale once the entry
+  // gives another. Each case below edits one line of this entry and asks only
+  // whether the fingerprint moved — not what it is.
   const md = [
     "---",
     "name: 예시",

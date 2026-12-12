@@ -1,10 +1,7 @@
 import type { Category } from "./content-types"
 
 export interface CategoryStyle {
-  /**
-   * English label. Retained for tests and a future English locale;
-   * not currently rendered in the UI (display uses `koLabel`).
-   */
+  /** English label, drawn in the OG card breadcrumb; the site UI renders `koLabel`. */
   label: string
   /** Korean display label, e.g. "결제". */
   koLabel: string

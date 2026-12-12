@@ -46,7 +46,7 @@ describe("validate-preview CLI — staging mode", () => {
     "--design-md",
     "services/gs-shop.md",
     "--expected-logo-src",
-    "/logos/gs-shop.png",
+    "/logos/gs-shop.webp",
     "--json-out",
     json,
   ]

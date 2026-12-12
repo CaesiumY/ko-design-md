@@ -14,8 +14,7 @@ afterEach(cleanup)
 
 describe("SiteFooter", () => {
   // The sitemap and llms.txt list these pages from the same constant, but
-  // neither is something a visitor or an HTML-following crawler reads. Until the
-  // footer carried them, /privacy had no inbound link on the site at all.
+  // neither is something a visitor or an HTML-following crawler reads.
   it("links every standing page", async () => {
     const rootRoute = createRootRoute({ component: SiteFooter })
     const router = createRouter({

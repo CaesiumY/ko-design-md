@@ -2,10 +2,10 @@
 name: NOL
 slug: nol
 category: travel
-last_updated: "2026-11-16"
+last_updated: "2026-12-12"
 created_at: "2026-10-12"
 lang: ko
-logo: https://getdesign.kr/logos/nol.png
+logo: https://getdesign.kr/logos/nol.webp
 colors:
   ## 발행 팔레트 — NOL 브랜드 컬러 · 놀유니버스 기업 컬러 (nol-universe.com 에셋 센터)
   primary: "{colors.nol-blue}"   # 명세 대표색 별칭 — 발행 놀 블루를 가리킨다 · 서비스 CTA 파랑 primary-main 과 다른 값
@@ -51,6 +51,9 @@ colors:
   opacity-black-60: oklch(0.000 0.000 0.0 / 0.6)   # #000000 · 알파 0.6 · 관측(미발행) · 이미지 위 카운터 알약
   opacity-black-10: oklch(0.000 0.000 0.0 / 0.1)   # #000000 · 알파 0.1 · 관측(미발행) · outline-opacity-black-10 · 캐러셀 화살표 외곽선
   opacity-black-5: oklch(0.000 0.000 0.0 / 0.05)   # #000000 · 알파 0.05 · 관측(미발행) · 하단 내비 상단선·이미지 인셋 외곽
+fonts:
+  font-sans: 'Pretendard, "Apple SD Gothic Neo", Roboto, "Arial Helvetica", sans-serif'   # 관측(미발행) · 홈 배포 CSS body 규칙 순서, 원문에 Arial 과 Helvetica 사이 쉼표 없음
+font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css
 typography:
   ## headline — 관측(미발행) · 번들 typography-* 이름에서 typography- 를 뗐다 · 자간 ≈ 렌더 판독
   headline-40-bold:
@@ -349,7 +352,11 @@ NOL은 흰 바탕 위에 채도 높은 파랑을 예약·선택·포커스에 �
 
 ## Typography
 
-**서체는 Pretendard 하나이고 서비스가 직접 호스팅한다.** 폰트 청크 CSS 에 `@font-face` 88개가 있고 가변 굵기 45–920, `font-display: swap` 이다 [src:11]. 에셋 센터·회사소개·브랜드 스토리 어디에도 서체 명시가 없어 브랜드 전용 디스플레이 서체는 발행되지 않았다 [src:1][src:2][src:3]. 에셋 센터 페이지 자체의 Noto Sans KR 은 그 사이트의 폰트일 뿐 발행 서체가 아니다 [src:1]. 그래서 `fonts:` 맵과 `font-display-src` 를 두지 않았다 — Pretendard 는 프리뷰 런타임이 이미 싣는다.
+> **글꼴 목록 추가(2026-12-12).** 본문 글꼴 목록을 `fonts.font-sans` 로 새로 두고, Pretendard 를 불러오는 주소를 `font-sans-src` 에 적었다. 목록은 홈 배포 CSS 의 `body` 규칙에서 관찰한 순서다 [src:8]. 원문에 `Arial` 과 `Helvetica` 사이 쉼표가 없어 한 이름으로 읽히므로 그대로 옮겼다.
+
+**서체는 Pretendard 하나이고 서비스가 직접 호스팅한다.** 폰트 청크 CSS 에 `@font-face` 88개가 있고 가변 굵기 45–920, `font-display: swap` 이다 [src:11]. 에셋 센터·회사소개·브랜드 스토리 어디에도 서체 명시가 없어 브랜드 전용 디스플레이 서체는 발행되지 않았다 [src:1][src:2][src:3]. 에셋 센터 페이지 자체의 Noto Sans KR 은 그 사이트의 폰트일 뿐 발행 서체가 아니다 [src:1]. 디스플레이 서체가 없어 `font-display-src` 는 두지 않았고, 본문 목록은 `{fonts.font-sans}` 다.
+
+Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:26], `font-sans-src` 에는 v1.3.9 로 고정한 정적 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard` 와 같다. 브랜드가 직접 호스팅하는 파일 [src:11] 대신, 같은 서체를 가져다 쓰는 쪽이 부를 수 있는 공개 배포본을 적은 것이다.
 
 **1rem = 10px 이다.** `html{font-size:62.5%}` 이고 유틸리티는 rem 으로 쓰인다(`1.2rem/1.4rem` = 12/14px) [src:8]. frontmatter 값은 px 로 환산해 적었다.
 
@@ -718,3 +725,4 @@ bottom-nav                                                  [src:5][src:8]
 23. https://nol-universe.com/design/app/icon — 에셋 센터 다운로드 핸들러(앱 아이콘 PNG). HEAD 요청에는 404, GET 에는 200 을 돌려준다
 24. https://www.yanoljagroup.com/ko/brand_center — 야놀자 그룹 브랜드센터. 이 항목이 다루지 않는 그룹 CI
 25. https://www.yanolja.com — nol.yanolja.com 으로 301 리다이렉트되는 옛 도메인
+26. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

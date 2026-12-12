@@ -4,11 +4,8 @@ import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { readPreviewSlugs } from "../../scripts/audit-contrast-slugs"
 
-// `resolvePreviewLayout` states its contract in `src/lib/preview-layout.ts`:
-// "Callers must treat `null` as an error, never as 'nothing to check'". The
-// other two callers do — `audit-oklch.ts` prints and sets an exit code,
-// `validate-preview.ts` raises a `missing-preview-file` block. This reader has
-// to as well, which means naming what it left out rather than filtering it away.
+// `resolvePreviewLayout` (`src/lib/preview-layout.ts`) returns `null` as an
+// error, so this reader names what it left out rather than filtering it away.
 
 describe("readPreviewSlugs", () => {
   let dir: string
@@ -34,17 +31,14 @@ describe("readPreviewSlugs", () => {
   })
 
   it("names the split slugs it cannot read", () => {
-    // The sweep asks for `preview.html` and switches themes on the one
-    // document, so a split slug would 404 and be reported with no findings —
-    // a zero indistinguishable from a clean bill.
+    // The sweep loads `preview.html` only, so a split slug would 404 and report
+    // no findings, which reads as a clean bill.
     expect(readPreviewSlugs(dir).split).toEqual(["charlie"])
   })
 
-  it("names the slugs with no usable preview at all", () => {
-    // An empty directory and a half-generated one. Filtering these away was
-    // the defect: this reader was the only one of three that treated `null` as
-    // "nothing to check", so a slug mid-onboarding would drop out of a sweep
-    // that calls itself exhaustive, and the report would look untroubled.
+  it("names the slugs with no usable preview at all instead of dropping them", () => {
+    // An empty directory and a half-generated one: a slug mid-onboarding must
+    // not silently drop out of a sweep that calls itself exhaustive.
     expect(readPreviewSlugs(dir).unusable).toEqual(["delta", "echo"])
   })
 

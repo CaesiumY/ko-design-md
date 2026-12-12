@@ -29,20 +29,15 @@ import type { OklchFinding } from "../src/lib/oklch-audit"
 //
 // Why this exists as its own tool rather than living in the validator:
 //
-//   1. The validator only judges `name: oklch(…)  # #hex` token rows, because
-//      that is the one shape where "these two describe the same colour" is
-//      unambiguous. But a corrected primitive is echoed in three
-//      OTHER shapes that the validator deliberately ignores — semantic aliases
-//      (`fg-2: oklch(…)  # gray-80`), composite values (gradients), and prose
-//      citations. Those cannot be validated (there is no hex to compare) but
-//      they CAN be swept once a primitive changes, which is what `--sync` does.
+//   1. The validator only judges `name: oklch(…)  # #hex` token rows, the one
+//      shape where "these two describe the same colour" is unambiguous. A
+//      corrected primitive is also echoed in semantic aliases
+//      (`fg-2: oklch(…)  # gray-80`), gradients and prose citations. Those have
+//      no hex to compare, but `--sync` can sweep them once a primitive changes.
 //   2. Preview HTML under `public/preview/{slug}/` hardcodes the same values and
 //      is not markdown at all, so no md-level rule reaches it.
 //
-// Every one of those three shapes shipped a stale value at least once because
-// ad-hoc `oklch(L C H)`-only regexes missed them. This script matches an oklch
-// literal regardless of what follows it (`)`, ` / alpha)`), across md, sidecar
-// and preview HTML, so the sweep is complete by construction.
+// The sweep matches an oklch literal whatever follows it (`)`, ` / alpha)`).
 //
 //   pnpm audit:oklch              # report mismatches vs the annotated hex
 //   pnpm audit:oklch --fix        # rewrite those tokens to the hex-derived value
@@ -53,19 +48,17 @@ import type { OklchFinding } from "../src/lib/oklch-audit"
 // which is generated rather than hand-edited. Follow a fix with
 // `pnpm tokens:build <slug>…` or the `tokens:check` gate will fail in CI.
 //
-// `--sync` implies `--fix` rather than standing alone. Propagation searches for
-// the OLD triple, which only exists while the mismatch is still on the
-// definition line — so a SEPARATE `--sync` pass after `--fix` finds nothing and
-// silently no-ops, leaving exactly the stale derived copies this script exists
-// to catch.
+// `--sync` implies `--fix`. Propagation searches for the OLD triple, which exists
+// only while the mismatch is still on the definition line, so a separate `--sync`
+// pass after `--fix` would silently find nothing.
 
 const cwd = process.cwd()
 const SERVICES = path.resolve(cwd, "services")
 const PREVIEW = path.resolve(cwd, "public/preview")
 
-// Judging one document — and `--fix`'s rewrite of it — lives in
-// src/lib/oklch-audit.ts, where it is tested. This file walks the catalogue,
-// writes what that returns, and runs `--sync` and the drift check.
+// Judging one document and `--fix`'s rewrite live in src/lib/oklch-audit.ts,
+// where they are tested. This file walks the catalogue, writes the result, and
+// runs `--sync` and the drift check.
 interface Finding extends OklchFinding {
   slug: string
 }
@@ -93,9 +86,8 @@ const unsynced: Array<{ slug: string; conflicts: Array<CorrectionConflict> }> =
 // collected the same way, and left exactly as written.
 const unfixed: Array<Finding> = []
 
-// Coverage, not just findings. "No mismatches" and "matched nothing" produce
-// identical output otherwise — the failure mode that let 102 annotated pairs go
-// unjudged while this gate reported a clean catalogue.
+// Coverage, not just findings: otherwise "no mismatches" and "matched nothing"
+// print the same.
 const coverage = { annotated: 0, judged: 0 }
 
 for (const slug of slugs) {
@@ -113,15 +105,12 @@ for (const slug of slugs) {
     .filter((f) => f.colourOff && !audit.unfixed.includes(f))
     .map((f) => ({ old: f.from, neu: f.to }))
 
-  // `auditOklch` rewrites only the corrected values, on the lines the
-  // frontmatter reader gave their rows, and keeps every other byte — line
-  // endings included. Its tests pin that; this file has none of its own.
+  // `auditOklch` keeps every byte but the corrected values, line endings
+  // included. Its tests pin that; this file has none of its own.
   if (fix && audit.text !== md) fs.writeFileSync(mdPath, audit.text)
 
-  // --sync: a corrected primitive is echoed in aliases, composites, prose and
-  // preview HTML. Those carry no hex of their own, so they can only be swept by
-  // matching the OLD triple wherever it appears — including `… / alpha)` forms
-  // that a `)`-anchored regex would skip.
+  // --sync: copies carry no hex of their own, so they are swept by matching the
+  // OLD triple wherever it appears, `… / alpha)` forms included.
   if (!sync || corrections.length === 0) continue
   // 파생 리터럴은 md 뿐 아니라 프리뷰 HTML 에도 복사돼 있다. 파일명을 박아두면
   // 이름이 다른 프리뷰(단일 파일 병합 등)가 sync 에서 조용히 빠져 낡은 값이
@@ -137,17 +126,15 @@ for (const slug of slugs) {
   const targets = [mdPath, ...previewFiles].filter((p) => fs.existsSync(p))
 
   // Substitution lives in src/lib/oklch-sync.ts — see the note there on why it
-  // must be a single pass (sequential passes shipped a wrong colour to main).
+  // must be a single pass.
   const { byOld, conflicts } = indexCorrections(corrections)
   if (conflicts.length > 0) {
     // Two tokens shared an old value but want different new ones, so there is no
     // single right answer for the literals that copied it. Refuse rather than
     // pick one — this slug's md definitions are already fixed and correct.
     //
-    // Skip only THIS slug and keep going. Exiting here killed the loop, so every
-    // slug that readdirSync happened to order later got neither its md fix nor
-    // its sync — and the documented invocation carries no slug filter, so one
-    // service's conflict silently stranded all the ones behind it.
+    // Skip only THIS slug: the usual run has no slug filter, and exiting would
+    // leave every later slug without its md fix and its sync.
     unsynced.push({ slug, conflicts })
     continue
   }
@@ -200,20 +187,13 @@ console.log(
 )
 
 // A pattern that matches nothing is the one failure this tool cannot express as
-// a finding, so it needs its own signal. Anything above zero is left to the
-// coverage line above and the per-entry ratchet in token-coverage.test.ts.
+// a finding, so it needs its own signal. A PARTIAL regression only lowers the
+// coverage line here; the exact annotated/judged counts in
+// token-coverage.test.ts (`pnpm test`) make it an error, so a local
+// `pnpm audit:oklch --fix` alone does not enforce it.
 //
-// Know where that split leaves a gap. A PARTIAL regression — the pattern still
-// matching most lines but losing, say, one brand's — prints a lower coverage
-// line here but does not fail; only that ratchet's exact annotated/judged
-// counts turn it into an error, and it runs under `pnpm test`. CI runs both, so
-// the gate is whole there. A local `pnpm audit:oklch --fix` on its own is not:
-// the drop is on screen for a human to notice, and nothing enforces it.
-//
-// Recorded rather than exited on: the preview drift check below does not judge
-// against hexes (`oklch-drift.ts` compares values only), so it still produces
-// real diagnostics on a run where this pattern is broken. Exiting here would
-// bury them.
+// Recorded rather than exited on: the preview drift check below compares values,
+// not hexes, so it still gives real diagnostics when this pattern is broken.
 const patternDead = coverage.annotated > 0 && coverage.judged === 0
 if (patternDead) {
   console.error(
@@ -223,8 +203,7 @@ if (patternDead) {
   )
 }
 
-// Reported after the whole catalogue is walked, so the count is the real one —
-// the earlier per-slug abort could only ever name the first conflict it hit.
+// Reported after the whole catalogue is walked, so every conflicting slug is named.
 if (unsynced.length > 0) {
   console.error(
     `\n${unsynced.length} slug(s) corrected but NOT synced — ` +
@@ -263,23 +242,17 @@ ${unfixed.length} mismatched token(s) NOT corrected — the value is not ` +
 
 // Second check: does the preview still agree with the md it was built from?
 //
-// The definition audit above cannot see this. Neither can validate:catalog or
-// validate:previews. That blind spot is not hypothetical — a bad `--sync` wrote
-// gray-07's colour into 11st's `--gray-06` and every gate stayed green.
+// The definition audit above cannot see this, and neither can validate:catalog
+// or validate:previews.
 let drift = 0
 for (const slug of slugs) {
   // 값(oklch) 비교는 라이트 스코프만 본다 — 다크는 [data-theme="dark"] 에서
   // 토큰을 설계상 다른 값으로 재정의하므로 라이트 기준 md 와 비교하면 오탐이
-  // 쏟아진다(이슈 #187, 측정 231건). 아래 역할 사슬 비교는 다크 스코프도 읽는다.
+  // 쏟아진다. 아래 역할 사슬 비교는 다크 스코프도 읽는다.
   //
-  // 어느 파일이 라이트 스코프를 갖는지는 resolvePreviewLayout 이 답한다 —
-  // 병합 레이아웃(preview.html 하나)에서는 그 한 파일이고, 분리 레이아웃에서는
-  // light.html 이다. 여기서 파일명을 직접 조립하지 않는 이유가 곧 그 모듈의
-  // 존재 이유다: 레이아웃이 바뀌었을 때 이 루프가 실패하는 게 아니라 조용히
-  // 아무것도 검사하지 않게 되는 것을 막는다.
-  //
-  // 없으면 조용히 넘기지 않는다. exit 0 에 아무 출력 없이 통과하면
-  // "게이트는 초록인데 검사는 안 됨" 상태가 된다.
+  // 라이트 스코프 파일은 resolvePreviewLayout 이 고른다. 파일명을 여기서 조립하면
+  // 레이아웃이 바뀔 때 이 루프가 실패하지 않고 조용히 아무것도 검사하지 않는다.
+  // 같은 이유로 프리뷰가 없으면 조용히 넘기지 않고 실패한다.
   const dir = path.join(PREVIEW, slug)
   const layout = resolvePreviewLayout((file) =>
     fs.existsSync(path.join(dir, file))
@@ -353,10 +326,8 @@ if (drift > 0) {
 }
 
 // Report-only mode is a check: non-zero exit lets CI or a pre-commit hook gate on it.
-// An unsynced slug fails in either mode — it means the tree is now half-updated.
-// So does a token `--fix` could not rewrite: the run left a mismatch behind.
-// A dead pattern fails in either mode too: with nothing judged, a `--fix` run
-// that "corrected" nothing is not a success, it is a no-op on a broken tool.
+// In either mode, an unsynced slug (the tree is half-updated), a token `--fix`
+// could not rewrite, and a dead pattern (nothing judged) also fail.
 if (patternDead) process.exit(1)
 if (unsynced.length > 0) process.exit(1)
 if (unfixed.length > 0) process.exit(1)

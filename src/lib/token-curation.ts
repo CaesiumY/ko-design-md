@@ -1,9 +1,8 @@
 import type { ColorToken } from "./content-types"
 
-// Colors lead with a SIGNATURE palette (getdesign.md level) instead of an
-// exhaustive dump: brand + accent hues stay visible while grayscale ramps, alpha
-// overlays, and every non-anchor scale step collapse behind a disclosure. The
-// full palette stays intact in the sidecar / DESIGN.md.
+// Colors lead with a signature palette instead of an exhaustive dump: brand and accent hues stay
+// visible while grayscale ramps, alpha overlays and non-anchor scale steps collapse behind a
+// disclosure. The full palette stays intact in the sidecar / DESIGN.md.
 const COLORS_CAP = 16
 const COLORS_FALLBACK = 8
 const NEUTRAL_CHROMA = 0.04
@@ -31,27 +30,20 @@ export function colorChroma(value: string): number {
 /**
  * Semi-transparent (`oklch(... / a)`) — an overlay/scrim, not a signature hue.
  *
- * Both CSS alpha spellings count. `%` is not a stylistic variant the catalog
- * could normalise away: `yeogi` writes 27 of its overlays that way and
- * `class101` 6, and while the number-only form was the one this matched, every
- * one of those read as an opaque signature colour and took a slot in the
- * visible palette that a brand hue should have had.
+ * Both CSS alpha spellings count: entries write `%` alpha (yeogi, class101), and an overlay
+ * read as opaque takes a visible-palette slot a brand hue should have.
  */
 export function isAlphaColor(value: string): boolean {
   return /\/\s*[\d.]+%?\s*\)/.test(value)
 }
 
 /**
- * A numbered scale step (`gray-100`, `blue-500`, `gray-1000`, `mint8`) →
- * {family, step}.
+ * A numbered scale step (`gray-100`, `blue-500`, `gray-1000`, `mint8`) → {family, step}.
  *
- * The unhyphenated form is a word of letters followed by the number: baemin
- * keeps www.baemin.com's deployed `--ref-color-*` names (`mint8`, `gray12`)
- * and greeting writes `blue100` and `murkyBlue200`. Without it each step read
- * as its own signature colour and filled the headline. The family must be
- * letters only so a name that merely ends in a digit after other parts stays
- * out of it. The name alone does not make it a ramp — `rampMembers` also asks
- * the values (see there).
+ * The unhyphenated form (baemin `mint8`, greeting `murkyBlue200`) is read too, or each step
+ * would count as its own signature colour. Its family must be letters only, so a name that
+ * merely ends in a digit after other parts stays out. The name alone does not make it a ramp —
+ * `rampMembers` also asks the values.
  */
 export function rampStep(
   name: string
@@ -79,15 +71,11 @@ function lightness(value: string): number | null {
 /**
  * Which colours are steps of a numbered ramp, by name → {family, step}.
  *
- * A hyphenated step (`gray-100`) is a ramp step by its name, as it always was.
- * An unhyphenated one (`mint8`) is only when its family has at least
- * MIN_BARE_RAMP steps and their lightness moves one way, strictly, along the
- * step numbers. The catalogue writes both shapes of unhyphenated name:
- * baemin's `mint1`…`mint8` and greeting's `blue100`…`blue900` are lightness
- * ramps, but zigbang numbers each hue's colours without ordering them
- * (`orange1` is its accent, `orange2` the near-white tint), and folding those
- * to a median step hid the accent behind its tint. A family with a value whose
- * lightness cannot be read is not treated as a ramp.
+ * A hyphenated step (`gray-100`) is a ramp step by its name. An unhyphenated one (`mint8`) is
+ * one only when its family has at least MIN_BARE_RAMP steps whose lightness moves strictly one
+ * way along the step numbers: zigbang numbers each hue's colours without ordering them
+ * (`orange1` is its accent, `orange2` the near-white tint), and folding those to a median step
+ * would hide the accent behind its tint. A family with an unreadable lightness is not a ramp.
  */
 export function rampMembers(
   colors: Array<ColorToken>
@@ -156,16 +144,11 @@ function anchorsOf(
 }
 
 /**
- * Split a palette into the SIGNATURE set (shown) and the long tail (collapsed),
- * so the card leads with a getdesign.md-level headline instead of an exhaustive
- * dump. A color is signature when it's an opaque, chromatic hue that is either a
- * named token (brand/accent/semantic) or the single anchor step of its ramp.
- * Grayscale ramps, alpha overlays, and every non-anchor scale step fall to the
- * tail. The set is capped so even hue-rich systems (vapor-ui's 11 ramps → ~10
- * swatches) stay scannable; a fully neutral palette with no chromatic hue falls
- * back to its first few swatches so the card never opens empty. Document order
- * is preserved — curators list the hero token first. The full palette stays
- * intact in the sidecar / DESIGN.md, one disclosure click away.
+ * Split a palette into the signature set (shown) and the long tail (collapsed). A color is
+ * signature when it's an opaque, chromatic hue that is either a named token or the single
+ * anchor step of its ramp. The set is capped so hue-rich systems stay scannable; a fully
+ * neutral palette falls back to its first few swatches so the card never opens empty.
+ * Document order is preserved — curators list the hero token first.
  */
 export function curateColors(colors: Array<ColorToken>): {
   visible: Array<ColorToken>
@@ -184,52 +167,35 @@ export function curateColors(colors: Array<ColorToken>): {
     if (signature && visible.length < COLORS_CAP) visible.push(c)
     else hidden.push(c)
   }
-  // A monochrome palette yields no chromatic signature — surface the first few
-  // rather than an empty headline.
   if (visible.length === 0) {
     visible.push(...hidden.splice(0, Math.min(COLORS_FALLBACK, hidden.length)))
   }
-  // A tail of MIN_COLLAPSE or fewer isn't worth a disclosure — inline it.
   if (hidden.length <= MIN_COLLAPSE) visible.push(...hidden.splice(0))
   return { visible, hidden }
 }
 
 // The card filter recognises a dark-theme token two ways:
-//   1. name prefix   — seed-design writes `dark-gray-00` against a bare
-//      `gray-00`, shadows included (`s1`/`dark-s1`…), the pair this filter
-//      most recently missed. codeit prefixes BOTH palettes instead
-//      (`light-gray-00` / `dark-gray-00`), which is the reason the test names
-//      `dark-` alone: `light-` tokens are light and have to survive it.
-//   2. group heading — a defence for an entry that writes its dark palette
-//      without the prefix under a heading like `## Dark palette`. No entry does
-//      today: the catalogue writes every dark twin with the prefix (#625). Only
-//      a heading that OPENS with the theme counts (`Dark palette`, `dark gray —
-//      …`, `다크 모드 값 — …`). Matched anywhere, it dropped ridi's and
-//      banksalad's light role cards, whose headings merely talk about the
-//      dark twins — "… — dark- 행은 …", "… · dark- 짝 없음". A heading that
-//      names the theme last (`Semantic alias — Dark`) is not read; the
-//      prefix is what covers it.
+//   1. name prefix — `dark-` alone: codeit prefixes both palettes (`light-gray-00` /
+//      `dark-gray-00`), and `light-` tokens have to survive.
+//   2. group heading — a defence for a dark palette written without the prefix under a heading
+//      like `## Dark palette`. Only a heading that OPENS with the theme counts: ridi's and
+//      banksalad's light role headings mention their dark twins mid-text ("… — dark- 행은 …").
+//      A heading that names the theme last (`Semantic alias — Dark`) relies on the prefix.
 const DARK_NAME_PREFIX = /^dark-/
 const DARK_GROUP = /^\s*(?:dark|다크)(?![a-z])/i
 
 /**
- * The card view is light-only: the sidecar carries both themes (so a token copy
- * reproduces dark mode), but rendering every near-identical dark entry would
- * double the list. This is the render-layer filter that keeps that split at the
- * component boundary — the extractor stays faithful to the source md.
+ * The card view is light-only: the sidecar carries both themes (so a token copy reproduces dark
+ * mode), but rendering every dark twin would double the list. The extractor stays faithful to
+ * the source md; this render-layer filter does the split.
  *
- * The name test is a *prefix*, not a substring, so a light token that merely
- * contains "dark" (socar's `pressed-dark-regular` press-ripple) is kept.
+ * The name test is a prefix, not a substring, so a light token that merely contains "dark"
+ * (socar's `pressed-dark-regular`) is kept.
  *
- * Generic over the token shape rather than typed to ColorToken, because the rule
- * belongs to the light-fixed card view, not to colors: every category rendered
- * there has to come through here. Shadows first shipped without it and
- * seed-design drew `dark-s1..s3` — 50–80% black, authored for a dark canvas —
- * on light tiles beside their 8–12% light counterparts. A per-category copy of
- * the filter would have drifted the same way the next time.
- *
- * `group` is optional in the constraint because only ColorToken carries one;
- * for the others the name prefix is the whole test.
+ * Generic over the token shape because every category the light-fixed card renders has to come
+ * through here: a dark shadow (seed-design `dark-s1`, authored for a dark canvas) on a light
+ * tile is as wrong as a dark colour, and per-category copies drift. `group` is optional because
+ * only ColorToken carries one.
  */
 export function lightTokensOnly<T extends { name: string; group?: string }>(
   tokens: Array<T>

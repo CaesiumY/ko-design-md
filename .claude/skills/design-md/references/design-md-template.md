@@ -47,7 +47,7 @@ category: {{finance|messenger|commerce|delivery|mobility|content|community|trave
 last_updated: "{{YYYY-MM-DD — 기억이 아니라 조회한 날짜}}"
 created_at: "{{YYYY-MM-DD — 카탈로그 정렬 키. last_updated 보다 이를 수 없다}}"
 lang: ko
-logo: https://getdesign.kr/logos/{{slug}}.{{svg|png|webp|avif}}
+logo: https://getdesign.kr/logos/{{slug}}.{{svg|webp|avif}}
 colors:
   ## {{그룹 라벨 — 이 주석 행이 그룹을 연다. 사이드카 `group` 이 되어 Tokens 탭의 구분 라벨로 렌더된다}}
   {{token-name}}: oklch({{L C H}})   # {{용도. 브랜드 발행 #HEX}} ← 트레일링 주석이 사이드카 `note`
@@ -106,11 +106,16 @@ components:
 
 {{서체 선택의 근거와 역할 배분. 값은 frontmatter `typography:` 에.
   본문, 제목, 코드, 지정 자리의 서체는 브랜드가 쓰는 것을 적는다. Pretendard 는 자료에 한글 서체의
-  근거가 없을 때의 기본이다. Pretendard 밖의 서체 스택은 frontmatter `fonts:` 맵에 적는다.
-  불러오는 주소는 공개 라이선스를 확인한 브랜드 서체만 **최상위** `font-display-src:`,
-  `font-sans-src:`, `font-mono-src:` 키에 적고(가능하면 버전이나 커밋 고정), 브랜드 전용 서체와 대체
-  글꼴의 주소는 적지 않는다(stitch-format.md "Webfont source URLs"). 공개 서체인데 주소가 없으면
-  프리뷰에서 그 서체가 없는 기기는 다음 순위 글꼴로 보인다.}}
+  근거가 없을 때의 기본이다(카탈로그가 고른 대체 글꼴). 브랜드가 쓰는 서체 스택은 Pretendard 를
+  포함해 frontmatter `fonts:` 맵에 적는다.
+  불러오는 주소는 공개 라이선스를 확인한 브랜드 서체만 그 서체가 든 `fonts:` 스택 이름 뒤에 `-src` 를
+  붙인 **최상위** 키(`font-display-src:`, `font-sans-src:`, `font-mono-src:` 등)에 적고(가능하면
+  버전이나 커밋 고정), 브랜드 전용 서체와 대체 글꼴의 주소는 적지 않는다. 브랜드가 쓰는 Pretendard 도
+  주소를 적고, 두 빌드 가운데 스택에 처음 나오는 Pretendard 이름에 맞는 주소를 고른다. 스택 맨 앞이
+  다른 서체라 그 키가 이미 차 있으면 Pretendard 주소는 키 대신 이 절에서 불러오는 곳을 말하는 문장에
+  적는다. 무료 배포 서체의 예외는 여기어때 잘난체와 11번가 고딕 두 건뿐이다(stitch-format.md "Webfont
+  source URLs"). 주소를 적은 서체는 이 절에 어디서 불러오는지 한 문장을 적는다. 공개 서체인데 주소가
+  없으면 그 서체가 없는 기기는 다음 순위 글꼴로 보인다.}}
 
 ## Spacing
 

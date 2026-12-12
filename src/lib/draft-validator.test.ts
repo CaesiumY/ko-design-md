@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { lint } from "@google/design.md/linter"
-import { REQUIRED_SECTIONS, validateDraft } from "./draft-validator"
+import {
+  REQUIRED_SECTIONS,
+  logoFolderIssues,
+  validateDraft,
+} from "./draft-validator"
 import { findKey, readFrontmatter } from "./frontmatter"
 import { FRONTMATTER_MAPS } from "./frontmatter-map-table"
 import { taglineAsShown } from "./content-parser"
@@ -54,7 +58,7 @@ function makeDraft(overrides: FixtureOverrides = {}): string {
       'last_updated: "2026-07-03"',
       'created_at: "2026-07-03"',
       "lang: ko",
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       // A token map the official linter resolves — `validateDraft` runs it
       // (#421), and a document it reads nothing from is blocked.
       "colors:",
@@ -122,7 +126,7 @@ function makeDraft(overrides: FixtureOverrides = {}): string {
 const OPTS: DraftValidationOptions = {
   filePath: "/services/demo.md",
   expectedSlug: "demo",
-  expectedLogoUrl: "https://getdesign.kr/logos/demo.png",
+  expectedLogoUrl: "https://getdesign.kr/logos/demo.webp",
 }
 
 function rulesOf(
@@ -265,8 +269,8 @@ describe("validateDraft — frontmatter", () => {
 
   it("blocks when the expected logo URL is missing or downgraded", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png",
-      "logo: /logos/demo.png"
+      "logo: https://getdesign.kr/logos/demo.webp",
+      "logo: /logos/demo.webp"
     )
     expect(rulesOf(raw, OPTS, "block")).toContain("expected-logo-mismatch")
   })
@@ -275,7 +279,7 @@ describe("validateDraft — frontmatter", () => {
   // both have a slot for it, and the pipeline no longer lets one be skipped.
   it("blocks a draft with no logo, with or without an expected logo", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png\n",
+      "logo: https://getdesign.kr/logos/demo.webp\n",
       ""
     )
     expect(raw).not.toContain("logo:")
@@ -288,7 +292,7 @@ describe("validateDraft — frontmatter", () => {
 
   it("reports an empty `logo:` value as missing-logo, not as a URL-form error", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       "logo:"
     )
     for (const opts of [OPTS, { ...OPTS, expectedLogoUrl: undefined }]) {
@@ -301,7 +305,7 @@ describe("validateDraft — frontmatter", () => {
 
   it("exempts a slug whose logo was removed by a takedown", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png\n",
+      "logo: https://getdesign.kr/logos/demo.webp\n",
       ""
     )
     const opts = { ...OPTS, logoTakedowns: new Set(["demo"]) }
@@ -315,7 +319,7 @@ describe("validateDraft — frontmatter", () => {
   // refuses a key it reads with no value.
   it("blocks an exempt slug's empty `logo:` line — only an absent key is exempt", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       "logo:"
     )
     const opts = {
@@ -333,7 +337,7 @@ describe("validateDraft — frontmatter", () => {
   // slug that declares a logo). Every form is the one rule with that one
   // message, and the draft it describes passes (#492 review, #589).
   it("tells every logo form on a taken-down slug the takedown's one fix", () => {
-    const logo = "logo: https://getdesign.kr/logos/demo.png"
+    const logo = "logo: https://getdesign.kr/logos/demo.webp"
     const url = logo.slice("logo: ".length)
     const takedown = {
       ...OPTS,
@@ -433,7 +437,7 @@ describe("validateDraft — frontmatter", () => {
     // is its file name — still `demo`, still taken down, and the absent logo
     // is the takedown itself. The cut key is its own block (#589).
     const raw = makeDraft()
-      .replace("logo: https://getdesign.kr/logos/demo.png\n", "")
+      .replace("logo: https://getdesign.kr/logos/demo.webp\n", "")
       .replace("slug: demo", "slug:: demo")
     const opts = {
       ...OPTS,
@@ -445,11 +449,45 @@ describe("validateDraft — frontmatter", () => {
 
   it("blocks a malformed logo URL even without an expected logo", () => {
     const raw = makeDraft().replace(
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       "logo: https://example.com/logo.jpg"
     )
     const opts = { ...OPTS, expectedLogoUrl: undefined }
     expect(rulesOf(raw, opts, "block")).toContain("logo-url-form")
+  })
+
+  // docs/adr/0020: a raster logo is lossless WebP. A PNG URL is blocked with or
+  // without an expected logo, and the block says how to fix it.
+  it("blocks a .png logo URL and says to convert it to lossless WebP", () => {
+    const png = "https://getdesign.kr/logos/demo.png"
+    const raw = makeDraft().replace(
+      "logo: https://getdesign.kr/logos/demo.webp",
+      `logo: ${png}`
+    )
+    for (const opts of [
+      { ...OPTS, expectedLogoUrl: undefined },
+      { ...OPTS, expectedLogoUrl: png },
+    ]) {
+      const issue = validateDraft(raw, opts).issues.find(
+        (i) => i.rule === "logo-png"
+      )
+      expect(issue?.severity).toBe("block")
+      expect(issue?.fix).toContain("lossless WebP")
+      expect(issue?.fix).toContain("https://getdesign.kr/logos/demo.webp")
+    }
+  })
+
+  it("accepts svg, webp and avif logo URLs", () => {
+    const opts = { ...OPTS, expectedLogoUrl: undefined }
+    for (const ext of ["svg", "webp", "avif"]) {
+      const raw = makeDraft().replace(
+        "logo: https://getdesign.kr/logos/demo.webp",
+        `logo: https://getdesign.kr/logos/demo.${ext}`
+      )
+      const blocks = rulesOf(raw, opts, "block")
+      expect(blocks, ext).not.toContain("logo-png")
+      expect(blocks, ext).not.toContain("logo-url-form")
+    }
   })
 
   it("warns on unknown frontmatter keys", () => {
@@ -508,6 +546,64 @@ describe("validateDraft — frontmatter", () => {
     )
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
     expect(rulesOf(raw, OPTS, "block")).toEqual([])
+  })
+
+  describe("a font source key is its fonts: stack's name with -src after it", () => {
+    const withStack = (stack: string, srcKey: string) =>
+      makeDraft().replace(
+        "lang: ko",
+        [
+          "lang: ko",
+          "fonts:",
+          `  ${stack}: '"Face", monospace'`,
+          `${srcKey}: https://cdn.example.com/face.css`,
+        ].join("\n")
+      )
+
+    it("accepts the source of a stack whose name has several words", () => {
+      const raw = withStack("font-family-mono", "font-family-mono-src")
+      const warns = rulesOf(raw, OPTS, "warn")
+      expect(warns).not.toContain("unknown-frontmatter-key")
+      expect(warns).not.toContain("font-src-without-stack")
+      expect(rulesOf(raw, OPTS, "block")).toEqual([])
+    })
+
+    it("accepts the source of a stack whose name does not start with font-", () => {
+      // lg-electronics names its stacks `ei-headline`, `ei-text`, `kr-sans`.
+      const raw = withStack("kr-sans", "kr-sans-src")
+      const warns = rulesOf(raw, OPTS, "warn")
+      expect(warns).not.toContain("unknown-frontmatter-key")
+      expect(warns).not.toContain("font-src-without-stack")
+    })
+
+    it("blocks a source key cut at a doubled colon, as it does a listed key", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nfont-sans-src:: https://cdn.example.com/face.css"
+      )
+      expect(rulesOf(raw, OPTS, "block")).toContain("colon-cut-frontmatter-key")
+    })
+
+    it("reports a source key whose stack the fonts: map does not have", () => {
+      const raw = withStack("font-mono", "font-family-mono-src")
+      const issue = validateDraft(raw, OPTS).issues.find(
+        (i) => i.rule === "font-src-without-stack"
+      )
+      expect(issue?.severity).toBe("warn")
+      expect(issue?.fix).toContain("font-family-mono-src")
+      expect(issue?.fix).toContain("font-family-mono")
+      expect(rulesOf(raw, OPTS, "warn")).not.toContain(
+        "unknown-frontmatter-key"
+      )
+    })
+
+    it("reports a source key when the entry has no fonts: map at all", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nfont-display-src: https://cdn.example.com/display.css"
+      )
+      expect(rulesOf(raw, OPTS, "warn")).toContain("font-src-without-stack")
+    })
   })
 
   it("blocks an empty design_system_name", () => {
@@ -730,7 +826,7 @@ describe("validateDraft — frontmatter", () => {
       validateDraft(raw, opts).issues.find(
         (i) => i.rule === "list-frontmatter-value"
       )?.fix
-    const logo = "logo: https://getdesign.kr/logos/demo.png"
+    const logo = "logo: https://getdesign.kr/logos/demo.webp"
 
     // Keys an entry may leave out: the hint says drop the line, and the
     // draft without it passes.
@@ -785,8 +881,8 @@ describe("validateDraft — frontmatter", () => {
       // `[1200]` would be a misread — numbers to YAML, text to the site.
       ["lang: ko", "lang: ko\nestimated_tokens: [many]"],
       [
-        "logo: https://getdesign.kr/logos/demo.png",
-        "logo: [https://getdesign.kr/logos/demo.png]",
+        "logo: https://getdesign.kr/logos/demo.webp",
+        "logo: [https://getdesign.kr/logos/demo.webp]",
       ],
       // An explicit `[]` is a list to YAML, unlike a bare `key:` (null), even
       // where the site reads both as no value (#488 local review).
@@ -903,7 +999,7 @@ describe("where the retired rules' inputs go (#589)", () => {
   }
   const TYPE_SCALE = /typography:\n(?: {2,}[^\n]*\n)+/
   const COLOUR_ROW = "  primary: oklch(0.62 0.19 258)   # #3182F6"
-  const LOGO = "logo: https://getdesign.kr/logos/demo.png"
+  const LOGO = "logo: https://getdesign.kr/logos/demo.webp"
   const DATE = 'last_updated: "2026-07-03"'
   const aliases = [
     "grid:",
@@ -1446,6 +1542,28 @@ describe("where the retired rules' inputs go (#589)", () => {
 
 // ── section structure rules ──────────────────────────────────────────────────
 
+// validate:catalog also reads public/logos: a raster logo is lossless WebP
+// (docs/adr/0020), so a PNG file there blocks with the fix spelled out.
+describe("logoFolderIssues — the catalog logo folder", () => {
+  it("blocks each .png file and says to convert it to lossless WebP", () => {
+    const issues = logoFolderIssues(["toss.webp", "demo.png", "ab.svg"])
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({
+      severity: "block",
+      rule: "logo-png-file",
+      section: "public/logos/demo.png",
+    })
+    expect(issues[0].fix).toContain("lossless WebP")
+    expect(issues[0].fix).toContain("public/logos/demo.webp")
+  })
+
+  it("passes svg, webp and avif files and the w72/w240 copy folders", () => {
+    expect(
+      logoFolderIssues(["a.svg", "b.webp", "c.avif", "w72", "w240"])
+    ).toEqual([])
+  })
+})
+
 describe("validateDraft — sections", () => {
   it("blocks a missing standard section", () => {
     const raw = makeDraft({ dropSection: "Shapes" })
@@ -1746,6 +1864,21 @@ describe("validateDraft — official spec linter", () => {
     }).issues.find((i) => i.rule === "spec-unrecorded-limitation")
     expect(issue?.fix).toContain("lower")
     expect(issue?.fix).not.toMatch(/\. \./)
+  })
+
+  it("names a font source key of a stack not named font- as a catalog key, not a stray schema key", () => {
+    // lg-electronics loads its `kr-sans` stack from `kr-sans-src`. The
+    // unknown-key rule already knows that shape; the spec branch must agree, or
+    // the same key is known in one place and blamed on a body fence in another.
+    // The linter reports such a key only when it holds a token-like map.
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nkr-sans-src:\n  weight: 16px"
+    )
+    const issues = validateDraft(raw, OPTS).issues
+    const issue = issues.find((i) => i.rule === "spec-token-like-map")
+    expect(issue?.fix).toContain("`kr-sans-src:`")
+    expect(issues.map((i) => i.rule)).not.toContain("spec-schema-key")
   })
 
   it("blocks a key the linter reads as schema but does not know", () => {
@@ -2207,7 +2340,7 @@ function draftWithFrontmatterColors(rows: Array<string>): string {
       'last_updated: "2026-07-03"',
       'created_at: "2026-07-03"',
       "lang: ko",
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       "colors:",
       ...rows.map((r) => `  ${r}`),
       // Required alongside `colors:` (#428), so the rows under test are the
@@ -2636,7 +2769,7 @@ function draftWithRawColorRows(rows: Array<string>): string {
       'last_updated: "2026-07-03"',
       'created_at: "2026-07-03"',
       "lang: ko",
-      "logo: https://getdesign.kr/logos/demo.png",
+      "logo: https://getdesign.kr/logos/demo.webp",
       "colors:",
       ...rows,
       "---",
@@ -3139,7 +3272,7 @@ describe("every component value the gate admits is one the linter reads", () => 
         'last_updated: "2026-07-03"',
         'created_at: "2026-07-03"',
         "lang: ko",
-        "logo: https://getdesign.kr/logos/demo.png",
+        "logo: https://getdesign.kr/logos/demo.webp",
         "colors:",
         "  primary: oklch(0.62 0.19 258)",
         "typography:",
@@ -3443,7 +3576,7 @@ describe("every map in the table reaches every rule its traits name", () => {
         'last_updated: "2026-07-03"',
         'created_at: "2026-07-03"',
         "lang: ko",
-        "logo: https://getdesign.kr/logos/demo.png",
+        "logo: https://getdesign.kr/logos/demo.webp",
         `${map}:`,
         ...rows,
         "---",

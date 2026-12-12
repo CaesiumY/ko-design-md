@@ -1,20 +1,14 @@
-// Renumbers a design.md's `## References` after removing some entries (e.g.
-// label-only ephemeral sources), shifting every body `[src:N]` to match.
+// Renumbers a design.md's `## References` after removing some entries, shifting
+// every body `[src:N]` to match. Manual renumbering across many files reliably
+// produces mis-citations, so the label-only migration builds on this.
 //
-// Manual renumbering across many files reliably produces mis-citations
-// (see memory: PR #105), so this is the single mechanical primitive the
-// label-only migration builds on. It REPORTS removed refs that are still cited
-// (`unresolvedRemovedCitations`) rather than silently dropping them — the caller
-// must first clear those citations (move to a public source or delete the claim)
-// so no body claim is left pointing at a deleted reference.
+// Removed refs that are still cited are REPORTED (`unresolvedRemovedCitations`),
+// not dropped: the caller must clear those citations first so no claim points at
+// a deleted reference. Reuses parseReferences() so this and the validator read
+// the References block the same way.
 //
-// Pure function — reuses parseReferences() so the renumberer and the validator
-// share one interpretation of the References block.
-//
-// Assumes `## References` is the LAST section of the doc (the catalog standard
-// per stitch-format.md). Lines after the References block are NOT preserved —
-// the body up to References is kept, then the renumbered References list is
-// appended. Do not use on docs that have sections after References.
+// Assumes `## References` is the LAST section (stitch-format.md). Lines after it
+// are NOT preserved.
 
 import { parseReferences } from "./source-citations"
 
@@ -35,9 +29,7 @@ export function renumberReferences(
   const mapping = keep.map((r, i) => ({ from: r.num, to: i + 1 }))
   const fromTo = new Map(mapping.map((m) => [m.from, m.to]))
   const unresolved = new Set<number>()
-  // shift() is only ever called on KEPT refs (shiftCites reports removed refs
-  // via unresolved and leaves them; unlinkCites filters them out), so fromTo
-  // always has n — the `?? n` is a defensive no-op, not a live path.
+  // shift() only sees KEPT refs, so the `?? n` is a defensive no-op.
   const shift = (n: number): number => fromTo.get(n) ?? n
 
   // Default mode: shift kept citations, report removed-but-still-cited ones.
@@ -51,9 +43,7 @@ export function renumberReferences(
       return `[src:${shift(n)}]`
     })
 
-  // unlink mode: drop removed-ref citations from each citation group. If the
-  // whole group is removed the leading whitespace goes too (solo → uncited);
-  // survivors stay and are renumbered (accompanied → keeps the public ref).
+  // unlink mode: a group left empty takes its leading whitespace with it.
   const citeNum = (c: string): number => Number(c.replace(/\D/g, ""))
   const unlinkCites = (text: string): string =>
     text.replace(/(\s*)((?:\[src:\d+\])+)/g, (_m, ws: string, grp: string) => {
