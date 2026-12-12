@@ -3,7 +3,7 @@ name: 지마켓
 design_system_name: Gmarket Design System
 slug: gmarket
 category: commerce
-last_updated: "2026-11-02"
+last_updated: "2026-12-12"
 created_at: "2026-05-23"
 lang: ko
 logo: https://getdesign.kr/logos/gmarket.webp
@@ -182,6 +182,9 @@ fonts:
   font-heading: "Gmarket Sans"   # 헤딩·가격·할인율 한정, Bold/Medium/Light 3굵기 제작
   font-body: "Noto Sans KR"   # 한국어 본문, 안드로이드 베이스라인
   font-latin: "Roboto"   # 안드로이드 라틴·숫자
+font-heading-src: https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
+font-body-src: https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
+font-latin-src: https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap
 ---
 
 # Gmarket Design System — design.md
@@ -234,7 +237,11 @@ GDS는 팔레트 위에 쓰임새 이름의 역할 계층을 발행한다 — Co
 
 ## Typography
 
+> **글꼴 주소 추가(2026-12-12).** 글꼴 목록의 세 서체에 불러오는 주소를 적었다. 세 서체 모두 만든 곳이 SIL Open Font License 로 공개한다 [src:34][src:35][src:36]. Gmarket Sans 주소는 지마켓 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다.
+
 GDS는 OS별 시스템 폰트와 공통 웹 폰트로 구성된 3패밀리 구조다. 시안 작업의 기본 타입페이스는 안드로이드 기준(국문 Noto Sans KR, 영문·숫자 Roboto)이며, 웹 폰트 Gmarket Sans는 OS 공통으로 브랜드 가치 전달이 필요한 헤딩·가격·할인율·일부 컴포넌트에 **한정** 사용된다 — 본문에는 쓰지 않는다 [src:30][src:4].
+
+불러오는 법: Gmarket Sans 는 `font-heading-src` 의 https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css (fonts-archive 의 제3자 복사본, 커밋 고정), Noto Sans KR 는 `font-body-src` 의 https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap , Roboto 는 `font-latin-src` 의 https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap 에서 불러온다. 두 Google Fonts 주소는 버전 고정이 없다. 세 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다.
 
 대표적으로 제목은 20px, 본문은 14px이다 [src:30]. 헤딩 4종은 `{fonts.font-heading}`(Gmarket Sans), 본문 3종(`body-1`·`body-2`·`detail`)은 `{fonts.font-body}`(Noto Sans KR)를 쓰며, 본문은 Regular 또는 Bold를 취한다 [src:30]. 줄 높이는 canonical 번들이 정의한다 — 헤딩 `line-tight`(1.25), 본문 `line-normal`(1.45), 여유 `line-relaxed`(1.6)다 [src:30]. letter-spacing 토큰은 여전히 공개되지 않았다.
 
@@ -646,3 +653,6 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 31. https://gds.gmarket.co.kr/overview/introduction
 32. https://gds.gmarket.co.kr/foundation
 33. https://gds.gmarket.co.kr/
+34. https://corp.gmarket.com/fonts/ — 지마켓 기업 사이트의 Gmarket Sans 배포 페이지. Gmarket Sans 를 SIL Open Font License 에 따라 개인과 기업이 영리, 비영리 목적으로 자유롭게 쓸 수 있다고 적는다.
+35. https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt — Google Fonts 저장소의 Noto Sans KR 라이선스 파일(SIL Open Font License 1.1, © Adobe, 예약 글꼴 이름 'Source').
+36. https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/OFL.txt — Google Fonts 저장소의 Roboto 라이선스 파일(SIL Open Font License 1.1, © The Roboto Project Authors).
