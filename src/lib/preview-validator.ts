@@ -1946,40 +1946,28 @@ function coverage(html: string, values: Array<string>): CoverageMetric {
 // scope of one document, which `preview-halves.ts` reconstructs.
 
 /**
- * The size gate, and the ONE check here that is not about a theme.
+ * The size gate, weighed per download rather than per theme.
  *
  * It lives outside `checkFile` because its unit is a download, and under the
  * merged layout a download is not a half. Both themes fetch the same
  * `preview.html` carrying both stylesheets, so there is one thing to weigh and
- * one issue to report; `checkFile`'s two calls would weigh two reconstructions
- * nobody receives and report the same file twice.
+ * one issue to report. Weighing each half would report one file twice, and
+ * `brotliBytes` would weigh reconstructions nobody receives: each half holds
+ * only part of the payload, so two halves under the cap can be one download
+ * well over it.
  *
- * That split was the defect this function exists to close. `bytes` was already
- * the served figure (the merged file's `fs.stat` size, handed to both halves),
- * so the raw net was honest — but it fired TWICE for one path, telling an
- * author to fix a file that appears once. `brotliBytes` recompresses whatever
- * string it is given, so on the merged layout it silently weighed the larger
- * reconstruction instead: 9–26% under the served figure across the 17 slugs
- * (greeting 18,099 measured vs 21,003 served), which put greeting 17% from a
- * WARN it would not have reported. A fixture with 38 KiB of incompressible
- * filler in each sheet — 78 KiB served, 1.9x the 40 KiB hard cap — passed as
- * two warns.
+ * The thresholds are set for the served file and not for a half. Its brotli
+ * size is what a viewer downloads, the catalogue's largest (about 20.5 KiB when
+ * measured) sits inside the 24 KiB advisory budget and at half the 40 KiB
+ * cap, and the second sheet in every download is part of the cost these
+ * numbers express, so there is no per-half headroom to give back. Retuning
+ * them, or changing what is weighed, means recomputing the docs' 200 KiB raw
+ * self-check line too; the comment above the thresholds says how.
  *
- * The thresholds are deliberately NOT retuned along with the unit. The comment
- * above them requires that decision be written down, so: the merged file is
- * what a viewer downloads and its brotli max across the catalogue is greeting
- * at 20.5 KiB, still inside the 24 KiB advisory budget and half the 40 KiB
- * cap. Raising them to restore the old per-half headroom would be paying for
- * the merge twice — the merge already made the second sheet part of every
- * download, which is the cost these numbers are meant to express.
- *
- * Rejected: keeping the check inside `checkFile` and dividing the caps by the
- * number of halves. That is the same reconstruction measured with a different
- * ruler — it still cannot see a payload that lands entirely in one sheet, and
- * it would invent a per-theme budget that no HTTP response corresponds to.
- * Rejected: measuring the served document but reporting it once per half so
- * the issue count stays two. Two issues for one file is what the raw net was
- * already doing wrong.
+ * Rejected: dividing the caps by the number of halves. That is the same
+ * reconstruction measured with a different ruler — it still cannot see a
+ * payload that lands entirely in one sheet, and it invents a per-theme budget
+ * that no HTTP response corresponds to.
  */
 function checkServedSize(
   { name, html, bytes }: ServedDocument,
@@ -2022,16 +2010,14 @@ function checkServedSize(
 // (`_runtime/iframe.js`) and `preview-halves.ts` both lift that node out of
 // dark and put the template's content in its place. Nothing records which node
 // the template was written for, so when the light node is deleted the swap
-// silently takes whatever now stands in front of it. Trimming a caption in
-// gs-shop (PR #316) did exactly that: dark lost its dialog and snackbar demos,
-// and every gate was green.
+// silently takes whatever now stands in front of it: trimming one caption can
+// cost dark its demos with every other gate green.
 //
 // The pairing is read with jsdom by `readVariantAnchors` in
 // `preview-halves.ts` and handed over as `variantAnchors`; this file only
-// judges it and stays dependency-free. A first version paired templates with
-// the `html-walk.ts` walker and disagreed with the parser on stray end tags,
-// character references, comments and templates in <head> — only a parser can
-// say what dark removes.
+// judges it and stays dependency-free. Only a parser can say what dark
+// removes: the `html-walk.ts` walker disagrees with it on stray end tags,
+// character references, comments and templates in <head>.
 //
 // What is judged: both sides of the swap boundary. The node in front must be an
 // element, and so must the first node the template renders, with the same tag
@@ -2269,11 +2255,9 @@ function checkFile(
   }
 
   // `block`, matching the sibling structural rules (missing-tokens-css,
-  // missing-iframe-js, hero-logo-missing). D-1 shipped these at `warn` only as a
-  // transition: promoting before .claude/agents/preview-html-author.md taught the
-  // strip would have left the pipeline unable to satisfy its own Stage 9a2 gate.
-  // That file now carries the verbatim strip and its halt conditions, so the
-  // false-positive rate is zero and the fix is mechanical.
+  // missing-iframe-js, hero-logo-missing). .claude/agents/preview-html-author.md
+  // carries the verbatim strip and its halt conditions, so the pipeline can
+  // always satisfy its own Stage 9a2 gate and the fix is mechanical.
   if (!DISCLAIMER_PRESENT.test(html)) {
     issues.push(
       block(
@@ -2326,21 +2310,16 @@ function checkFile(
     )
   }
 
-  // `block` on the first pass, unlike `missing-disclaimer-banner` (D-1) and
-  // `government-identifier-unlabelled` (E), which both shipped at `warn` first
-  // and were promoted once the author prompt taught their axis. Those two needed
-  // a transition because existing files violated them and the prompt was silent.
-  // Neither holds here: bucket E
-  // removed the last occurrence, so `public/preview` is at zero, and the
-  // pipeline has never prescribed this phrase — no author can emit it and then
-  // be unable to fix itself against a Stage 9a2 block.
+  // `block`: `public/preview` carries no occurrence and the pipeline never
+  // prescribes this phrase, so no author can emit it and then be unable to fix
+  // itself against a Stage 9a2 block.
   //
   // No `.catalog-dummy` exemption, unlike the government-identifier rule above.
   // That rule asks "is this identifier labelled?", so a caption answers it. This
-  // one asks something a label cannot answer: bucket E's finding was that the
-  // phrase is wrong in a file this catalog wrote *regardless* of how it is
-  // framed, because the reservation is asserted in a brand's voice either way.
-  // The fix is to rewrite it, and the message below says which way.
+  // one asks something a label cannot answer: the phrase is wrong in a file this
+  // catalog wrote *regardless* of how it is framed, because the reservation is
+  // asserted in a brand's voice either way. The fix is to rewrite it, and the
+  // message below says which way.
   if (RIGHTS_RESERVED.test(visibleText(html))) {
     issues.push(
       block(
@@ -2649,10 +2628,9 @@ export function validatePreviewPair(
   )
 
   // Sizes, the reduced-motion block and stray braces are per download, not per
-  // theme — see `checkServedSize`, `checkReducedMotion` and
-  // `checkStrayBraces`. The fallback
-  // treats each half as its own file, which is what the split layout is and
-  // what every fixture that omits `served` means.
+  // theme — see `checkServedSize`, `checkReducedMotion` and `checkStrayBraces`.
+  // The fallback treats each half as its own file, which is what the split
+  // layout is and what every fixture that omits `served` means.
   for (const doc of input.served ?? [
     { name: "the light half", html: input.lightRaw, bytes: input.lightBytes },
     { name: "the dark half", html: input.darkRaw, bytes: input.darkBytes },
@@ -2698,56 +2676,42 @@ export function validatePreviewPair(
   // dark file that differs only by a `/* dark */` comment is still a copy.
   //
   // Whitespace AROUND the structural punctuation goes too, and that is not
-  // cosmetic tidying: on the merged layout the dark sheet reaches this
-  // comparison having been reserialised by `scopeBlock`
-  // (`scripts/merge-preview-themes.mjs`, removed once #235 had merged every
-  // preview), which always emitted `prelude + " {"`, joined a selector list
-  // with `", "` and its rules with "\n". Its light twin still carries the
-  // author's own bytes. So a dark half that is a verbatim copy of light still
-  // differed here — measured on a slug whose dark half was `cp`'d from its
-  // light half: 36,303 normalised chars vs 36,632, first divergence `.ic{`
-  // against `.ic {`, and the difference was 100% spacing. The rule went silent
-  // on exactly the file it exists to catch. The catalogue keeps that spacing
-  // for good; `preview-halves.test.ts` pins it with the converter's captured
-  // output.
-  //
-  // `src/lib/preview-halves.ts` takes the scope prefix back off before handing
-  // the sheets over, but it cannot put those bytes back — they were gone before
-  // it saw the file. So the comparison meets that spacing on a canonical form
-  // instead. Nothing is lost by it: two sheets that agree once brace and comma
-  // spacing is normalised ARE the same sheet, which is what the rule asks.
+  // cosmetic tidying. The catalogue's dark sheets keep the spacing of the
+  // converter that merged them (`prelude + " {"`, a selector list joined with
+  // `", "`, rules with "\n"), and their light twins keep the author's own bytes,
+  // so a dark sheet copied verbatim from light would still differ here by
+  // spacing alone. `preview-halves.test.ts` pins that spacing with the
+  // converter's captured output. `src/lib/preview-halves.ts` takes the scope
+  // prefix back off but cannot put those bytes back, so the comparison meets
+  // the spacing on a canonical form instead. Nothing is lost by it: two sheets
+  // that agree once brace and comma spacing is normalised ARE the same sheet.
   //
   // The two spellings of the theme root are folded together for the same
-  // reason. `scopeSelector` REPLACES a leading `:root` with the attribute and
-  // leaves an author's own `[data-theme="dark"]` alone, so the merged file no
-  // longer records which was which, and the deal-out has to guess (it guesses
-  // `:root`). codeit is the slug that shows it: both its halves ship the same
-  // dual-theme sheet, carrying a `:root` block AND a `[data-theme="dark"]` one.
-  // Split, that pair fires this rule. Merged, the dark half's two blocks both
-  // came back as `:root` while light kept one of each, so the copy went unseen —
-  // a finding origin/main reported and this layout dropped. Folding asks the
-  // question in the vocabulary that survived the merge, on both sides equally.
+  // reason. The merge replaced a leading `:root` with the attribute and left an
+  // author's own `[data-theme="dark"]` alone, so the merged file does not record
+  // which was which, and the deal-out guesses `:root`. A dark sheet carrying a
+  // `:root` block AND a `[data-theme="dark"]` one (codeit's) comes back as two
+  // `:root` blocks while light keeps one of each, and without the fold the copy
+  // goes unseen. Folding asks the question in the vocabulary that survived the
+  // merge, on both sides equally.
   //
   // Neither normalisation can invent a match: a pair that agrees only after
-  // whitespace and root-scope spelling are folded is a copy. Measured across the
-  // catalogue, folding changes exactly one verdict — codeit's, back to what the
-  // split layout said — and leaves the other 16 unchanged.
+  // whitespace and root-scope spelling are folded is a copy.
   //
   // The fold does not ask which layout it was handed, and that is deliberate
   // rather than an oversight to guard later. A split `dark.html` whose rules
   // differ from `light.html` only in spelling the root as the attribute is a
   // copy under a new scope, which is the thing this rule exists to name — so
   // reading both spellings as one is the right answer for a pair too, not a
-  // merged-only shortcut. No catalogue slug ships split any more; the path is
-  // reachable from staging mode, where an author may hand over two files.
+  // merged-only shortcut. A pair reaches here from staging mode, where an
+  // author may hand over two files.
   //
-  // The fold is textual, and it does not always leave valid CSS behind: the
-  // catalogue's 3,998 occurrences include 4 where the attribute compounds onto
-  // an element (`html[data-theme="dark"]`), which comes out as `html:root`.
-  // That is harmless HERE and only here — both sides get the identical rewrite
-  // and the result is never parsed, only compared for equality. Anything that
-  // reuses this to reason about selectors, rather than to test two strings for
-  // sameness, needs a real parser instead.
+  // The fold is textual, and it does not always leave valid CSS behind: an
+  // attribute compounded onto an element (`html[data-theme="dark"]`) comes out
+  // as `html:root`. That is harmless HERE and only here — both sides get the
+  // identical rewrite and the result is never parsed, only compared for
+  // equality. Anything that reuses this to reason about selectors, rather than
+  // to test two strings for sameness, needs a real parser instead.
   const normalizeStyle = (css: string): string =>
     stripCssComments(css)
       .replace(/\s+/g, " ")
