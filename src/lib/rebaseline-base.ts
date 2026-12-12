@@ -23,7 +23,7 @@ const USAGE =
   "Error: usage: pnpm audit:contrast:rebaseline <run id> [--from <folder>] [--base origin/<branch>]" +
   " — the CI run whose contrast job uploaded the contrast-report artifact" +
   " (a --from folder must hold that same run's artifact; it is not checked)." +
-  " --base names the branch this one merges into when that is not main."
+  " --base names the branch this one merges into when that is not main (its PR's base; another branch makes the check meaningless)."
 
 /** `pnpm audit:contrast:rebaseline <argv>`, or the error line to print. */
 export function parseRebaselineArgs(
