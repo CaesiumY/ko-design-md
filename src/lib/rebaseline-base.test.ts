@@ -26,12 +26,14 @@ describe("checkBaseMerged", () => {
     expect(text).toContain("Nothing written")
     expect(text).toContain("origin/main")
     expect(text).toContain(BASE)
-    expect(text).toMatch(/git merge origin\/main/)
+    // The commit, not origin/main: a single-branch checkout's fetch by name
+    // leaves no origin/main to merge, or an old one.
+    expect(text).toContain(`git merge ${BASE}`)
     expect(text).toMatch(/push/)
     expect(text).toMatch(/--base origin\/<branch>/)
   })
 
-  it("stops without asking HEAD when the fetch fails, since a stale base would pass", () => {
+  it("stops without asking HEAD when the fetch fails, since the pinned commit may not be local", () => {
     const asked: Array<string> = []
     const got = checkBaseMerged(
       MAIN,

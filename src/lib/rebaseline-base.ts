@@ -141,7 +141,8 @@ export function checkBaseMerged(
         `Nothing written — this branch does not hold ${base.ref} (${sha}).`,
         "  A pull_request run measures the branch merged with its base, so the base's newer",
         "  commits would be recorded as this branch's.",
-        `  Fix: git merge ${base.ref}, push, and rebaseline with the run CI makes for that push.`,
+        `  Fix: git merge ${sha} (that ${base.ref}), push, and rebaseline with the run CI makes`,
+        "  for that push.",
         "  A branch stacked on another names that one instead: --base origin/<branch>.",
       ],
     }
