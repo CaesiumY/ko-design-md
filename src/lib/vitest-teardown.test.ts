@@ -7,10 +7,15 @@ import { beforeAll, describe, expect, it } from "vitest"
 // A real vitest run is the only place that shows it.
 
 const ROOT = process.cwd()
+// Any small test file that imports no plugin-built module will do: the run
+// is here for its startup and teardown, not for what it tests.
 const TARGET = "src/lib/cache-headers.test.ts"
+// Short enough that a hang fails this test in about a second, not the default 10.
 const TEARDOWN_MS = 1000
 
-function runVitestOnce(): { status: number | null; out: string } {
+type VitestRun = { status: number | null; out: string }
+
+function runVitestOnce(): VitestRun {
   // Drop the variables this outer run set, so the child starts as a fresh
   // `pnpm test` would.
   const env = Object.fromEntries(
@@ -30,14 +35,14 @@ function runVitestOnce(): { status: number | null; out: string } {
 }
 
 describe("vitest with the site config", () => {
-  let run: { status: number | null; out: string }
+  let run: VitestRun
   beforeAll(() => {
     run = runVitestOnce()
   }, 60_000)
 
   it("passes the one file it runs", () => {
     expect(run.status, run.out).toBe(0)
-    expect(run.out).toContain("1 passed")
+    expect(run.out).toMatch(/Test Files\s+1 passed/)
   })
 
   it("closes its Vite servers within the teardown timeout", () => {
@@ -45,6 +50,8 @@ describe("vitest with the site config", () => {
     expect(run.out).not.toMatch(/prevents \d+ Vite servers? from exiting/)
   })
 
+  // A server-side runner that a plugin starts on the test server reads the app
+  // entry and fails on React's CommonJS build with this error.
   it("loads no module that fails to evaluate", () => {
     expect(run.out).not.toContain("module is not defined")
   })
