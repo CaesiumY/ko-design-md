@@ -1136,6 +1136,13 @@ describe("validatePreviewPair — typography and themes", () => {
       it.each([
         ["nothing", link(DISPLAY) + swap("")],
         ["another sheet", link(DISPLAY) + swap(link(BODY))],
+        // The runtime leaves a comment where a variant stood, so the next swap
+        // passes over it to the same node.
+        [
+          "nothing, behind an insert template",
+          link(DISPLAY) + swap("", ' data-theme-op="insert"') + swap(""),
+        ],
+        ["nothing, behind another swap", link(DISPLAY) + swap("") + swap("")],
         [
           "nothing, past a comment and a line break",
           `${link(DISPLAY)}\n<!-- dark -->\n${swap("")}`,
@@ -1171,6 +1178,12 @@ describe("validatePreviewPair — typography and themes", () => {
         ["a <style> only dark gets", swap(imports, ' data-theme-op="insert"')],
       ])("does not count %s as loading", (_, head) => {
         expect(issuesFor(head)).toHaveLength(2)
+      })
+
+      // The runtime keeps a template that is no variant, so the swap takes it.
+      it("counts a <link> behind a plain <template> that the swap takes", () => {
+        const head = `${link(DISPLAY)}<template></template>${swap("")}`
+        expect(issuesFor(head)).toEqual([])
       })
 
       // Both themes do load it, but the check reads what stays put, and the

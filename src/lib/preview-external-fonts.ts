@@ -222,8 +222,9 @@ function cssLoads(sheet: string): Array<Load> {
 /**
  * The nodes among these siblings that not both themes have: a `<template>`,
  * whose markup only a dark variant ever shows, and the node a dark variant swap
- * takes out, which is the one in front of the `<template>`, comments and blank
- * text aside. That is the pairing `_runtime/iframe.js` acts on.
+ * takes out, which is the one in front of the `<template>`, comments, blank text
+ * and earlier variant templates aside. That is the pairing `_runtime/iframe.js`
+ * acts on: it leaves a comment where each variant stood.
  */
 function oneThemeOnly(
   siblings: ReadonlyArray<DefaultTreeAdapterTypes.ChildNode>
@@ -237,12 +238,10 @@ function oneThemeOnly(
       out.add(node)
       const has = (name: string, value: string) =>
         node.attrs.some((a) => a.name === name && a.value === value)
-      if (
-        previous &&
-        has("data-theme-variant", "dark") &&
-        !has("data-theme-op", "insert")
-      )
-        out.add(previous)
+      if (has("data-theme-variant", "dark")) {
+        if (previous && !has("data-theme-op", "insert")) out.add(previous)
+        continue
+      }
     }
     previous = node
   }
