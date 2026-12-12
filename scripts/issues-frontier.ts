@@ -8,6 +8,14 @@
 // origin/main whose subject names it, on any branch or worktree of this clone.
 // origin/main is read as the last fetch left it; this command does not fetch.
 //
+// Limits, each a reason to read a clue before trusting it:
+// - A branch merged by squash keeps its own commits out of origin/main, so its
+//   name and subjects stay clues until the local branch is deleted. Check with
+//   `gh pr list --head <branch> --state merged`.
+// - A commit two branches share is counted on one of them only, the one
+//   `git log --source` reached it from first.
+// - Work on another computer or in a cloud session shows only as an assignee.
+//
 // What counts as blocked or taken and every printed line live in
 // src/lib/issues-frontier.ts, where they are unit-tested; this file only runs
 // gh and git.
@@ -15,6 +23,7 @@ import { spawnSync } from "node:child_process"
 import {
   FRONTIER_QUERY,
   buildFrontier,
+  checkComplete,
   detachedHeads,
   formatFrontier,
   readIssuePage,
@@ -65,12 +74,9 @@ do {
   after = page.endCursor
 } while (after !== null)
 
-// An issue opened or closed between two pages shifts the cursor; a table built
-// from such a read can leave an issue out without saying so.
-if (issues.length !== totalCount) {
-  console.error(
-    `GitHub reported ${totalCount} open issues but ${issues.length} were read; run it again.`
-  )
+const incomplete = checkComplete(issues, totalCount)
+if (incomplete !== null) {
+  console.error(incomplete)
   process.exit(1)
 }
 

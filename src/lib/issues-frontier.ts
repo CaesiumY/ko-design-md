@@ -10,7 +10,9 @@
 export function mentionsIssue(text: string, n: number): boolean {
   // Letters count as part of the number's neighbourhood so that hex runs in
   // worktree names (`be0838`, `a6d243f`) and units (`375px`) are not issues.
-  // Korean and punctuation do not, so `이슈 876`, `(#893)` and `-877` match.
+  // Korean and punctuation do not, so `이슈 123`, `(#123)` and `-123` match.
+  // The cost: a date or version names small numbers (`2026-12-09` holds 12),
+  // which is harmless while open issue numbers are in the hundreds.
   return new RegExp(`(?<![0-9A-Za-z])${n}(?![0-9A-Za-z])`).test(text)
 }
 
@@ -132,6 +134,12 @@ interface Worktree {
 const outputLines = (out: string): Array<string> =>
   out.split(/\r?\n/).filter((line) => line !== "")
 
+/** A line split at its first tab; the rest is empty when there is none. */
+function atFirstTab(line: string): [string, string] {
+  const tab = line.indexOf("\t")
+  return tab === -1 ? [line, ""] : [line.slice(0, tab), line.slice(tab + 1)]
+}
+
 function readWorktrees(porcelain: string): Array<Worktree> {
   return porcelain
     .split(/\r?\n\r?\n/)
@@ -178,9 +186,8 @@ export function readLocalWork(
   const checkedOut = (branch: string) =>
     worktrees.find((w) => w.branch === branch)?.name ?? null
   const branches = outputLines(branchesOut).map((line) => {
-    const tab = line.indexOf("\t")
-    const name = tab === -1 ? line : line.slice(0, tab)
-    const ahead = /^(\d+) \d+$/.exec(tab === -1 ? "" : line.slice(tab + 1))
+    const [name, counts] = atFirstTab(line)
+    const ahead = /^(\d+) \d+$/.exec(counts)
     return {
       name,
       ahead: ahead ? Number(ahead[1]) : null,
@@ -191,9 +198,7 @@ export function readLocalWork(
   // name, or the commit id passed for a detached HEAD. The subject may itself
   // hold a tab, so only the first one separates.
   const commits = outputLines(logOut).map((line) => {
-    const tab = line.indexOf("\t")
-    const source = line.slice(0, tab)
-    const subject = line.slice(tab + 1)
+    const [source, subject] = atFirstTab(line)
     const detached = worktrees.find(
       (w) => w.branch === null && w.head === source
     )
@@ -219,13 +224,16 @@ export interface Frontier {
 }
 
 // The wayfinder fallback for repositories without issue dependencies: a line
-// that starts with `Blocked by:`. Only the start of a line counts, so prose
-// that mentions being blocked does not.
-const BLOCKED_BY_LINE = /^[ \t]*Blocked by:(.*)$/gm
+// that starts with `Blocked by`, in any case, bold or not, as a list item or
+// not, with or without a colon. Only the start of a line counts, so prose that
+// mentions being blocked does not.
+const BLOCKED_BY_LINE = /^[ \t]*(?:[-*+][ \t]+)?\**blocked by\**:?\**(.*)$/gim
+// `#123` and not `other/repo#123`, which is an issue of another repository.
+const ISSUE_REF = /(?<![\w/])#(\d+)/g
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   for (const [, rest] of body.matchAll(BLOCKED_BY_LINE)) {
-    for (const [, n] of rest.matchAll(/#(\d+)/g)) {
+    for (const [, n] of rest.matchAll(ISSUE_REF)) {
       if (open.has(Number(n))) return true
     }
   }
@@ -340,4 +348,22 @@ export function formatFrontier(frontier: Frontier): Array<string> {
     for (const clue of r.clues) lines.push(`        - ${clue}`)
   })
   return lines
+}
+
+/**
+ * Null when `issues` holds each of the `totalCount` open issues once; else
+ * why the read cannot be trusted. Counting distinct numbers catches a page
+ * shift that repeats one issue and drops another, which a plain length check
+ * reads as complete.
+ */
+export function checkComplete(
+  issues: Array<OpenIssue>,
+  totalCount: number
+): string | null {
+  const read = new Set(issues.map((i) => i.number)).size
+  if (read === totalCount && issues.length === totalCount) return null
+  return (
+    `GitHub 이 열린 이슈 ${totalCount}개를 알렸는데 ${read}개를 읽었다. ` +
+    "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
+  )
 }

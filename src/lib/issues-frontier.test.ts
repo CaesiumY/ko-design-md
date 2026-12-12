@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   buildFrontier,
+  checkComplete,
   detachedHeads,
   formatFrontier,
   mentionsIssue,
@@ -254,9 +255,22 @@ describe("buildFrontier", () => {
       "이 일은 is blocked by #882 일 수도 있다",
     ],
     ["a Blocked by line naming no issue", "Blocked by: 디자인 결정"],
+    ["a blocker in another repository", "Blocked by: other/repo#882"],
   ])("keeps an issue with %s", (_, body) => {
     const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
     expect(frontier.blocked).toEqual([])
+  })
+
+  it.each([
+    ["in bold", "**Blocked by:** #882"],
+    ["in lower case", "blocked by: #882"],
+    ["without a colon", "Blocked by #882"],
+    ["as a list item", "- Blocked by: #882"],
+  ])("drops an issue whose Blocked by line is written %s", (_, body) => {
+    const waiting = issue(883, { body })
+    expect(buildFrontier([issue(882), waiting], NO_WORK).blocked).toEqual([
+      waiting,
+    ])
   })
 
   it("marks an assigned issue with who has it", () => {
@@ -347,5 +361,21 @@ describe("formatFrontier", () => {
       "",
       "막히지 않은 열린 이슈가 없다.",
     ])
+  })
+})
+
+describe("checkComplete", () => {
+  it("accepts a read that holds every open issue once", () => {
+    expect(checkComplete([issue(1), issue(2)], 2)).toBeNull()
+  })
+
+  it("refuses a read with fewer issues than GitHub reported", () => {
+    expect(checkComplete([issue(1)], 2)).toBe(
+      "GitHub 이 열린 이슈 2개를 알렸는데 1개를 읽었다. 페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
+    )
+  })
+
+  it("refuses a read where a repeat hides a missing issue", () => {
+    expect(checkComplete([issue(1), issue(1)], 2)).toMatch(/1개를 읽었다/)
   })
 })
