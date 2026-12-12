@@ -381,7 +381,8 @@ function blockedBySection(
     const blockedBy = BLOCKED_BY_HEADING.exec(line)
     const heading = HEADING.exec(line)
     if (blockedBy) {
-      sectionLevel = blockedBy[1].length
+      // A Blocked by heading nested in a section keeps the outer level.
+      sectionLevel = Math.min(sectionLevel ?? 6, blockedBy[1].length)
       if (namesOpen(blockedBy[2], open)) return true
     } else if (heading && sectionLevel !== null) {
       if (heading[1].length <= sectionLevel) sectionLevel = null
