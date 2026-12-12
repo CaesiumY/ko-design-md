@@ -12,8 +12,8 @@ const ROOT = process.cwd()
 // is here for its startup and teardown, not for what it tests.
 const TARGET = "src/lib/cache-headers.test.ts"
 // A server that never closes makes the run wait this long before vitest gives
-// up, so the run's time shows the hang even if vitest rewords its warnings. A
-// healthy run takes a few seconds.
+// up, so this is also the cap on the whole run's time: a run that reaches it
+// hung, even if vitest rewords its warnings. A healthy run takes a few seconds.
 const TEARDOWN_MS = 15_000
 const CHILD_LIMIT_MS = 60_000
 // Longer than the child's limit, so a killed child still reaches the assertions
