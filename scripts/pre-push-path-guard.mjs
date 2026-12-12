@@ -1,0 +1,225 @@
+// 올라갈 커밋들이 파일에 더한 줄에서 작업한 PC 의 사용자 폴더 경로를 찾는다.
+// .githooks/pre-push 가 부른다. 훅은 node_modules 가 없는 워크트리에서도 돌아야 하므로
+// Node 기본 모듈만 쓴다(tsx 도, 패키지도 쓰지 않는다).
+
+import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
+import { pathToFileURL } from "node:url"
+
+const BACKTICK = "`"
+// 이름 자리가 <이름>, {user}, $USER, %USERNAME% 처럼 자리표시면 실제 경로가 아니다.
+const NAME = String.raw`(?![<{$%])[^\\/\s"'` + BACKTICK + "]+"
+
+const USER_FOLDER_PATTERNS = [
+  // 드라이브 문자 뒤의 Users 폴더. 드라이브 문자만 찾으면 https:// 의 "s:/" 에 걸린다.
+  new RegExp(
+    String.raw`(?<![A-Za-z0-9])[A-Za-z]:[\\/]+Users[\\/]+` + NAME,
+    "i"
+  ),
+  // 맥 홈 폴더와 Git Bash 의 /c/Users. 주소와 상대 경로 안의 /Users/ 를 피하려고
+  // 줄 머리, 공백, 따옴표, 여는 괄호류, file:// 뒤에서만 찾는다.
+  new RegExp(
+    String.raw`(?<=^|[\s"'(=,[{` +
+      BACKTICK +
+      String.raw`]|file://)(?:/[A-Za-z])?/Users/` +
+      NAME +
+      "/"
+  ),
+  new RegExp(String.raw`(?<![A-Za-z0-9%])AppData[\\/]+[^\\/\s"'%]+`, "i"),
+]
+
+/**
+ * 줄에서 사용자 폴더 경로를 찾아 그 부분을 돌려준다. 없으면 null.
+ * @param {string} line
+ * @returns {string | null}
+ */
+export function findUserFolderPath(line) {
+  for (const pattern of USER_FOLDER_PATTERNS) {
+    const match = pattern.exec(line)
+    if (match) return match[0]
+  }
+  return null
+}
+
+/** git log 출력에서 커밋이 시작하는 줄의 머리. diff 의 내용 줄은 +, -, 공백, \ 로 시작해 겹치지 않는다. */
+export const COMMIT_MARK = "\x1e"
+
+/**
+ * `git log --format=<COMMIT_MARK>%H %s -p --unified=0` 출력에서 커밋마다 더한 줄을 뽑는다.
+ * @param {string} log
+ * @returns {{ commit: string, subject: string, file: string, line: number, text: string }[]}
+ */
+export function parseAddedLines(log) {
+  const added = []
+  let commit = ""
+  let subject = ""
+  let file = null
+  let nextLine = 0
+  let inHunk = false
+  for (const raw of log.split("\n")) {
+    if (raw.startsWith(COMMIT_MARK)) {
+      const head = raw.slice(COMMIT_MARK.length)
+      const space = head.indexOf(" ")
+      commit = space === -1 ? head : head.slice(0, space)
+      subject = space === -1 ? "" : head.slice(space + 1)
+      file = null
+      inHunk = false
+      continue
+    }
+    if (raw.startsWith("diff ")) {
+      file = null
+      inHunk = false
+      continue
+    }
+    if (!inHunk) {
+      if (raw.startsWith("+++ ")) file = targetPath(raw.slice(4))
+      const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)
+      if (hunk) {
+        inHunk = true
+        nextLine = Number(hunk[1])
+      }
+      continue
+    }
+    if (raw.startsWith("@@")) {
+      const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)
+      if (hunk) nextLine = Number(hunk[1])
+      continue
+    }
+    if (raw.startsWith("+") && file !== null) {
+      added.push({
+        commit,
+        subject,
+        file,
+        line: nextLine,
+        text: raw.slice(1).replace(/\r$/, ""),
+      })
+      nextLine += 1
+    }
+  }
+  return added
+}
+
+/** `+++ b/경로` 의 경로. 지운 파일(/dev/null)은 null. */
+function targetPath(spec) {
+  const unquoted =
+    spec.startsWith('"') && spec.endsWith('"') ? spec.slice(1, -1) : spec
+  if (unquoted === "/dev/null") return null
+  return unquoted.startsWith("b/") ? unquoted.slice(2) : unquoted
+}
+
+const ZERO_SHA = /^0+$/
+
+/**
+ * pre-push 훅이 표준 입력으로 받는 줄(`<로컬 ref> <로컬 sha> <원격 ref> <원격 sha>`)에서
+ * 가지마다 올라갈 커밋을 고르는 git rev-list 인자를 낸다.
+ * 원격 추적 가지에 이미 있는 커밋은 공개된 것이라 다시 보지 않는다.
+ * @param {string} stdin
+ * @param {(sha: string) => boolean} hasCommit 원격 끝 커밋이 로컬에 있는지
+ * @returns {{ ref: string, revs: string[] }[]}
+ */
+export function pushRanges(stdin, hasCommit) {
+  const ranges = []
+  for (const line of stdin.split(/\r?\n/)) {
+    const [localRef, localSha, , remoteSha] = line.trim().split(/\s+/)
+    if (!localSha || !remoteSha || ZERO_SHA.test(localSha)) continue
+    const revs =
+      ZERO_SHA.test(remoteSha) || !hasCommit(remoteSha)
+        ? [localSha, "--not", "--remotes"]
+        : [localSha, `^${remoteSha}`]
+    ranges.push({ ref: localRef, revs })
+  }
+  return ranges
+}
+
+/**
+ * 더한 줄 가운데 사용자 폴더 경로가 든 것을 걸린 부분과 함께 낸다.
+ * @param {ReturnType<typeof parseAddedLines>} addedLines
+ */
+export function findOffendingLines(addedLines) {
+  return addedLines.flatMap((added) => {
+    const found = findUserFolderPath(added.text)
+    return found === null ? [] : [{ ...added, found }]
+  })
+}
+
+/** @param {ReturnType<typeof findOffendingLines>} hits */
+export function formatReport(hits) {
+  const lines = [
+    "올리기를 멈췄습니다: 올라갈 커밋이 작업한 PC 의 사용자 폴더 경로를 파일에 더합니다.",
+    "공개 저장소라 한번 올라간 커밋은 가지를 지워도 받아 간 사본에 남습니다.",
+    "",
+  ]
+  for (const hit of hits) {
+    lines.push(`  ${hit.commit.slice(0, 10)} ${hit.subject}`)
+    lines.push(`    ${hit.file}:${hit.line}  ${hit.found}`)
+  }
+  lines.push(
+    "",
+    "고치는 법: 그 줄에서 경로를 지우거나 저장소 기준 상대 경로로 바꾸고, 그 커밋을 다시 만듭니다.",
+    "  마지막 커밋이면 고친 뒤 git commit --amend, 더 앞 커밋이면 git rebase -i 로 그 커밋을 edit 합니다.",
+    "  뒤 커밋에서 지운 줄이어도 앞 커밋이 남아 있으면 이력에 실려 올라갑니다.",
+    "경로가 아닌데 걸렸다면 scripts/pre-push-path-guard.test.ts 의 표에 그 줄을 더하고 판정을 고칩니다."
+  )
+  return lines.join("\n")
+}
+
+function git(args) {
+  return execFileSync("git", ["-c", "core.quotePath=false", ...args], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  })
+}
+
+function commitExists(sha) {
+  try {
+    git(["cat-file", "-e", `${sha}^{commit}`])
+    return true
+  } catch {
+    return false
+  }
+}
+
+function addedLinesIn(revs) {
+  const log = git([
+    "log",
+    `--format=${COMMIT_MARK}%H %s`,
+    "-p",
+    "--unified=0",
+    "--no-color",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--no-renames",
+    "--diff-merges=first-parent",
+    ...revs,
+    "--",
+  ])
+  return parseAddedLines(log)
+}
+
+function main() {
+  const stdin = readFileSync(0, "utf8")
+  let hits
+  try {
+    hits = pushRanges(stdin, commitExists).flatMap(({ revs }) =>
+      findOffendingLines(addedLinesIn(revs))
+    )
+  } catch (error) {
+    console.error("사용자 폴더 경로 검사를 돌리지 못해 올리기를 멈췄습니다.")
+    console.error(String(error instanceof Error ? error.message : error))
+    console.error(
+      "검사 없이 올려야 하면 원인을 확인한 뒤 git push --no-verify 로 올립니다."
+    )
+    return 1
+  }
+  if (hits.length === 0) return 0
+  console.error(formatReport(hits))
+  return 1
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  process.exitCode = main()
+}
