@@ -237,34 +237,58 @@ const STARTS_WITH_REF = /^[[(`]*(?:[\w.-]+\/[\w.-]+)?#\d/
 // repository's name.
 const ISSUE_REF = /(?<![\w/])#(\d+)/g
 // The form most tickets here use: a `Blocked by` heading with the blockers on
-// the lines under it. The section runs to the next heading or rule, and a
-// section with no reference (`None - can start immediately`) blocks nothing.
+// the lines under it. The section runs to the next heading of the same or a
+// higher level, or a rule; a section with no reference (`None - can start
+// immediately`) blocks nothing. Lines in fenced code are neither headings nor
+// blockers. A setext heading (text underlined with `===`) does not end it.
 // `#968` alone on a line is not a heading: a heading needs a space after `#`.
-const BLOCKED_BY_HEADING = /^ {0,3}#{1,6}[ \t]+\**blocked[ \t-]+by\b(.*)$/i
-const SECTION_END =
-  /^ {0,3}(?:#{1,6}(?:[ \t]|$)|(?:-[ \t]*){3,}$|(?:\*[ \t]*){3,}$|(?:_[ \t]*){3,}$)/
+const BLOCKED_BY_HEADING = /^ {0,3}(#{1,6})[ \t]+\**blocked[ \t-]+by\b(.*)$/i
+const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
+const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
+const FENCE = /^ {0,3}(`{3,}|~{3,})/
 
 const namesOpen = (text: string, open: ReadonlySet<number>) =>
   [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
+
+function blockedBySection(body: string, open: ReadonlySet<number>): boolean {
+  let sectionLevel: number | null = null
+  let fence: string | null = null
+  for (const line of body.split(/\r?\n/)) {
+    const fenceMark = FENCE.exec(line)?.[1] ?? null
+    if (fence !== null) {
+      const closes =
+        fenceMark !== null &&
+        fenceMark[0] === fence[0] &&
+        fenceMark.length >= fence.length
+      if (closes) fence = null
+      continue
+    }
+    if (fenceMark !== null) {
+      fence = fenceMark
+      continue
+    }
+    const blockedBy = BLOCKED_BY_HEADING.exec(line)
+    const heading = HEADING.exec(line)
+    if (blockedBy) {
+      sectionLevel = blockedBy[1].length
+      if (namesOpen(blockedBy[2], open)) return true
+    } else if (heading && sectionLevel !== null) {
+      if (heading[1].length <= sectionLevel) sectionLevel = null
+    } else if (RULE.test(line)) {
+      sectionLevel = null
+    } else if (sectionLevel !== null && namesOpen(line, open)) {
+      return true
+    }
+  }
+  return false
+}
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   for (const [, colon, rest] of body.matchAll(BLOCKED_BY_LINE)) {
     if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
     if (namesOpen(rest, open)) return true
   }
-  let inSection = false
-  for (const line of body.split(/\r?\n/)) {
-    const heading = BLOCKED_BY_HEADING.exec(line)
-    if (heading) {
-      inSection = true
-      if (namesOpen(heading[1], open)) return true
-    } else if (SECTION_END.test(line)) {
-      inSection = false
-    } else if (inSection && namesOpen(line, open)) {
-      return true
-    }
-  }
-  return false
+  return blockedBySection(body, open)
 }
 
 function where(place: Place): string {
@@ -381,18 +405,23 @@ export function formatFrontier(frontier: Frontier): Array<string> {
  * Null when `issues` holds each of the `totalCount` open issues once; else
  * why the read cannot be trusted. Counting distinct numbers catches a page
  * shift that repeats one issue and drops another, which a plain length check
- * reads as complete.
+ * reads as complete. `totalCount` is null for a REST read, which gives no
+ * count; then only a repeat is caught, and an issue lost in a shift is not.
  */
 export function checkComplete(
   issues: Array<OpenIssue>,
-  totalCount: number
+  totalCount: number | null
 ): string | null {
   const read = new Set(issues.map((i) => i.number)).size
+  const again = "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
+  if (totalCount === null) {
+    if (read === issues.length) return null
+    return `REST 로 읽은 ${issues.length}건에 같은 이슈가 겹쳤다(서로 다른 이슈 ${read}개). ${again}`
+  }
   if (read === totalCount && issues.length === totalCount) return null
   return (
     `GitHub 이 열린 이슈 ${totalCount}개를 알렸는데 ` +
-    `${issues.length}건(서로 다른 이슈 ${read}개)을 읽었다. ` +
-    "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
+    `${issues.length}건(서로 다른 이슈 ${read}개)을 읽었다. ${again}`
   )
 }
 

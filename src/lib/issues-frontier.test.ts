@@ -285,6 +285,16 @@ describe("buildFrontier", () => {
       "an issue named after a rule ends the section",
       "## Blocked by\n\n#12\n\n---\n\n#882",
     ],
+    ["an issue named after a *** rule", "## Blocked by\n\n#12\n\n***\n\n#882"],
+    ["an issue named after a ___ rule", "## Blocked by\n\n#12\n\n___\n\n#882"],
+    [
+      "an issue named after an empty heading",
+      "## Blocked by\n\n#12\n\n##\n\n#882",
+    ],
+    [
+      "a Blocked by heading inside a code block",
+      "```md\n## Blocked by\n\n#882\n```",
+    ],
   ])("keeps an issue with %s", (_, body) => {
     const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
     expect(frontier.blocked).toEqual([])
@@ -322,6 +332,16 @@ describe("buildFrontier", () => {
     ["on the line below", "## Blocked by\r\n\r\n#968\r\n"],
     ["in a comma list", "### Blocked by\n#12, #882"],
     ["on the heading line", "## Blocked by: #882"],
+    ["in a bold heading", "## **Blocked by**\n\n#882"],
+    ["in a hyphenated heading", "## Blocked-by\n\n#882"],
+    [
+      "under a lower heading inside the section",
+      "## Blocked by\n\n### 코드\n\n#882",
+    ],
+    [
+      "after a code block whose comment line looks like a heading",
+      "## Blocked by\n\n```sh\n# 먼저 할 일\n```\n\n#882",
+    ],
   ])(
     "drops an issue whose Blocked by heading names an open issue %s",
     (_, body) => {
@@ -437,6 +457,14 @@ describe("checkComplete", () => {
   it("refuses a read where a repeat hides a missing issue", () => {
     expect(checkComplete([issue(1), issue(1)], 2)).toMatch(
       /2개를 알렸는데 2건\(서로 다른 이슈 1개\)을 읽었다/
+    )
+  })
+
+  it("refuses a REST read, which has no count, only for a repeated issue", () => {
+    expect(checkComplete([issue(1), issue(2)], null)).toBeNull()
+    expect(checkComplete([issue(1), issue(1)], null)).toBe(
+      "REST 로 읽은 2건에 같은 이슈가 겹쳤다(서로 다른 이슈 1개). " +
+        "페이지를 읽는 사이 이슈가 바뀌었을 수 있으니 다시 돌린다."
     )
   })
 

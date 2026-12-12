@@ -83,9 +83,9 @@ function readByGraphql(): { issues: Array<OpenIssue>; totalCount: number } {
 }
 
 // Some environments (cloud sessions among them) refuse GraphQL and allow REST;
-// docs/agents/issue-tracker.md names them. REST gives no count of open issues
-// to check against, so that read is only checked for an issue read twice.
-let read: { issues: Array<OpenIssue>; totalCount: number }
+// docs/agents/issue-tracker.md names them. Any GraphQL failure falls back, a
+// network one too: REST reads the same fields, and the first error is printed.
+let read: { issues: Array<OpenIssue>; totalCount: number | null }
 try {
   read = readByGraphql()
 } catch (graphqlError) {
@@ -104,7 +104,7 @@ try {
         ])
       )
     )
-    read = { issues, totalCount: new Set(issues.map((i) => i.number)).size }
+    read = { issues, totalCount: null }
   } catch (restError) {
     console.error(restError instanceof Error ? restError.message : restError)
     process.exit(1)
