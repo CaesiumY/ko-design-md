@@ -435,7 +435,7 @@ border 만 선언하므로 후보가 각각 하나로 CSS 에서 확정된다.
 **참고 열은 갱신이 강제되지 않으므로 낡을 수 있다.** 마지막으로 전수 갱신한 것은
 2026-12-09 이다(run `48130168946`). 게이트는 warn 행에도 붙여넣을 줄을 출력하므로, 낡은 것을 보면 그 줄로
 갱신하면 된다. 이미 분류된 항목의 `fail`, `borderline`, `indeterminate` 을 바꾸면(텍스트·비텍스트 모두) 그 수를 낸 CI
-run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run 은 브랜치에 최신 main 을 합쳐 push 한 뒤의 것이어야 한다** — CI 는 브랜치를 그때의 main 과 합쳐 재므로, 명령은 `origin/main` 을 받아 와 HEAD 에 없으면 아무것도 쓰지 않고 멈춘다(다른 브랜치 위에 쌓은 브랜치는 `--base origin/<그 브랜치>`). 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)만 바꾼 PR 도
+run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run 은 브랜치에 최신 main 을 합쳐 push 한 뒤의 것이어야 한다** — CI 는 브랜치를 그때의 main 과 합쳐 재므로, 명령은 `origin/main` 을 받아 와 HEAD 에 없으면 아무것도 쓰지 않고 멈춘다(다른 브랜치 위에 쌓은 브랜치는 `--base origin/<그 브랜치>`). 기준은 명령을 돌리는 순간의 `origin/main` 이라, CI run 뒤에 main 이 움직이면 그 run 이 맞아도 멈춘다. 그때는 다시 합쳐 push 하고 새 run 으로 돌린다. 반대로 합치기 전 run 의 번호를 넘기는 것은 막지 못한다. 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)만 바꾼 PR 도
 그 PR 의 CI run 으로 같은 명령을 돌린다(「발행색끼리의 경계선」 절 끝). 산출물을 받기 전에 묻고, 이 표와
 `BASELINE_TABLE`, 아래 두 분류표, 「유보 사유」의 표와 보류 행 수 줄, 분류 run 기록(`src/lib/contrast-classified-run.json`),
 분류표 절의 run 번호를 그 run 으로 함께 다시 쓴다(「게이트는 이것을 어떻게 다루나」). 이 문단의 날짜와 run 처럼
@@ -861,7 +861,7 @@ class101, lg-electronics, line-design-system, ridi 의 행이 늘었다. 그 run
 경계선이 모두 0 인 항목도 표에 없다.
 
 ```bash
-# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다)
+# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다. 최신 main 을 합쳐 push 한 뒤의 run — 「슬러그별 총계」 절)
 pnpm audit:contrast:rebaseline <run id>
 # 표와 허용폭 띠(`readings …` 줄)를 찍어 보기만 한다
 gh run download <run id> -n contrast-report -D <폴더>
@@ -1016,7 +1016,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 
 **두 표는 기록된 총계 표와 묶여 있다.** 슬러그·종류마다 이 절 표의 `total` 은 총계 표의 `borderline` 을,
 다음 절 표의 `total` 은 `fail` 을 두 테마 합으로 같아야 한다(`contrast-baseline-corpus.test.ts`). 텍스트 수를
-움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다 — 텍스트
+움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) — 텍스트
 `fail`·`borderline` 은 게이트가 정확값으로 강제하므로, 갱신하지 않으면 게이트나 이 테스트 중 하나가 막는다.
 **비텍스트 행은 그렇지 않다.** 비텍스트 `fail`·`borderline` 은 총계 표의 참고 열(「슬러그별 총계」 절의 열별 게이트 표 — 어긋나면
 warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행은 그 참고 열과 같게만 묶여 있어 그 열과 함께 낡을
@@ -1237,7 +1237,7 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
 위 「남은 오탐 유형」 네 가지는 이렇게 간다 — 단일 구분자 문자와 투명도 상태 시연 라벨은 **둠**, 클래스로만 표현한
 비활성 시연은 **선언**, 비텍스트의 장식 부품은 이 절의 범위 밖(비텍스트)이다.
 
-고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려 총계 표, 위 두
+고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) 총계 표, 위 두
 분류표, 「유보 사유」 표를 함께 다시 쓴다(위 「게이트는 이것을 어떻게 다루나」). 줄어든 미달이 판정만 바뀐 것이 아니라 실제 수정의 결과임은 그 PR 에서 행의
 수정 전/후 비율로 보인다.
 

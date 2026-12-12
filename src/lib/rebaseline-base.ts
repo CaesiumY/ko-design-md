@@ -5,7 +5,9 @@
 // which holds the git calls; the order and every message are decided here.
 //
 // What this cannot see: whether the run id given measured this HEAD. A run of
-// the branch from before the merge still passes once the merge is in.
+// the branch from before the merge still passes once the merge is in. And the
+// base is the remote's as the command runs, not the one the run merged: if it
+// moves after the run, a run that does fit is refused until another merge.
 
 import { isRunId } from "./contrast-report"
 import { parseOriginBranch } from "./gates-premerge"
