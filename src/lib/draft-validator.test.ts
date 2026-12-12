@@ -597,6 +597,21 @@ describe("validateDraft — frontmatter", () => {
       )
     })
 
+    it("names an unrelated mistyped key as the other cause", () => {
+      // Every top-level `-src` key reads as a font address, so a `logo-src`
+      // typo lands here and the message must not read as only a missing or
+      // misspelt font stack.
+      const raw = makeDraft().replace(
+        "lang: ko",
+        "lang: ko\nlogo-src: https://cdn.example.com/logo.png"
+      )
+      const issue = validateDraft(raw, OPTS).issues.find(
+        (i) => i.rule === "font-src-without-stack"
+      )
+      expect(issue?.fix).toContain("logo-src")
+      expect(issue?.fix).toMatch(/not a font address/)
+    })
+
     it("reports a source key when the entry has no fonts: map at all", () => {
       const raw = makeDraft().replace(
         "lang: ko",

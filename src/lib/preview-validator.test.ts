@@ -21,7 +21,7 @@ function makeDesignMd(
   opts: {
     fontDisplaySrc?: string
     logo?: boolean
-    /** Further top-level `font-*-src` keys, key → address. */
+    /** Further top-level font address keys (a `fonts:` stack name plus `-src`), key → address. */
     fontSrcs?: Record<string, string>
   } = {}
 ) {
@@ -985,7 +985,7 @@ describe("validatePreviewPair — typography and themes", () => {
     expect(rulesOf(input, "warn")).not.toContain("font-display-link-missing")
   })
 
-  describe("every font-*-src address, however the preview loads it", () => {
+  describe("every font address key's address, however the preview loads it", () => {
     const DISPLAY = "https://cdn.example.com/display.css"
     const BODY = "https://cdn.example.com/body.css"
     const link = (href: string) => `<link rel="stylesheet" href="${href}">`
@@ -1107,6 +1107,115 @@ describe("validatePreviewPair — typography and themes", () => {
       )
       expect(missing).toHaveLength(2)
       expect(missing[0].fix).toContain("<base href>")
+    })
+
+    // `new URL` throws on such an address, and the browser loads nothing from it.
+    it("reads a stylesheet <link> whose address does not parse as loading nothing, without throwing", () => {
+      const designMdRaw = makeDesignMd({
+        fontDisplaySrc: DISPLAY,
+        fontSrcs: { "font-sans-src": BODY },
+      })
+      const extraHead = link(DISPLAY) + link("//[")
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both(extraHead) })).map((i) =>
+          i.fix.includes(BODY)
+        )
+      ).toEqual([true, true])
+    })
+
+    // A browser drops an @import written after another rule, so the address
+    // does not load (NOTICE's list still counts it, to stay on the safe side).
+    it("does not take an @import below another rule as loading the address", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const late = `:root { --primary: oklch(0.62 0.18 250); } @import url("${DISPLAY}");`
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both("", late) }))
+      ).toHaveLength(2)
+      const early = `@charset "utf-8"; @import url("${BODY}"); @import url("${DISPLAY}"); :root { --x: 1px; }`
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both("", early) }))
+      ).toEqual([])
+    })
+
+    it("says the @import's place is why the address does not load", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const late = `:root { --x: 1px; } @import url("${DISPLAY}");`
+      const [issue] = fontWarnings(
+        makeInput({ designMdRaw, ...both("", late) })
+      )
+      expect(issue.fix).toContain("after another rule")
+    })
+
+    const WGHT = "https://fonts.example.com/css2?family=A:wght@400;700"
+    it.each([
+      ["a quoted earlier @import holding ;", `@import "${WGHT}";`, true],
+      ["a bare url() earlier @import holding ;", `@import url(${WGHT});`, true],
+      ["a statement @layer", "@layer base, theme;", true],
+      ["an @layer block", "@layer base { :root { --x: 1px; } }", false],
+      ["an @font-face block", '@font-face { font-family: "F"; }', false],
+      ["an @media block holding it", "@media screen {", false],
+    ])("after %s, reads the @import as loading: %s", (_, before, loads) => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const close = before.endsWith("{") ? " }" : ""
+      const style = `${before} @import url("${DISPLAY}");${close} :root { --x: 1px; }`
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both("", style) }))
+      ).toHaveLength(loads ? 0 : 2)
+    })
+
+    // `styleBlocks` wraps such a sheet in an at-rule, and the @import at its top
+    // still loads when the media matches.
+    it("takes an @import at the top of a <style media> sheet as loading", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const extraHead = `<style media="screen">@import url("${DISPLAY}"); :root { --x: 1px; }</style>`
+      expect(
+        fontWarnings(makeInput({ designMdRaw, ...both(extraHead) }))
+      ).toEqual([])
+    })
+
+    // The merged file keeps its page sheets in both themes, while the dark half
+    // rebuilt from it keeps only the dark sheet.
+    describe("a merged preview", () => {
+      const designMdRaw = makeDesignMd({
+        fontDisplaySrc: DISPLAY,
+        fontSrcs: { "font-sans-src": BODY },
+      })
+      const mergedFontInput = (pageStyle: string, darkSheet: string) => {
+        const merged = makeHtml({
+          extraHead: link(DISPLAY),
+          style: `${pageStyle} :root { --primary: oklch(0.62 0.18 250); }`,
+        }).replace(
+          "</head>",
+          `<style>${darkSheet} [data-theme="dark"] { --surface: oklch(0.22 0.01 250) }</style></head>`
+        )
+        const bytes = Buffer.byteLength(merged)
+        const halves = splitMergedPreview(merged, bytes)
+        return makeInput({
+          designMdRaw,
+          lightRaw: halves.light,
+          darkRaw: halves.dark,
+          lightBytes: bytes,
+          darkBytes: bytes,
+          served: halves.served,
+          variantAnchors: halves.variantAnchors,
+        })
+      }
+
+      it("counts what its page sheet loads for the dark theme too", () => {
+        expect(
+          fontWarnings(mergedFontInput(`@import url("${BODY}");`, ""))
+        ).toEqual([])
+      })
+
+      // An @font-face in the dark sheet is not scoped to the dark theme.
+      it("counts what its dark sheet loads for the light theme too", () => {
+        const face = `@font-face { font-family: "B"; src: url("${BODY}"); }`
+        expect(fontWarnings(mergedFontInput("", face))).toEqual([])
+      })
+
+      it("still warns in both themes when no sheet loads the address", () => {
+        expect(fontWarnings(mergedFontInput("", ""))).toHaveLength(2)
+      })
     })
   })
 

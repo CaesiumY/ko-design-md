@@ -16,6 +16,7 @@ import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
   STAGED_THIN_RULE,
+  STAGED_UNUSED_FONT_RULE,
   observedRender,
   skippedRender,
 } from "./staged-contrast-report"
@@ -640,9 +641,12 @@ describe("/design-md machine gates", () => {
         // as they find every other one (#682) — see "names the thin-preview
         // item by the section the 9a3 report gives it".
         STAGED_THIN_RULE,
+        // And the unused-font item, found in the docs by its section
+        // as the thin-preview item is.
+        STAGED_UNUSED_FONT_RULE,
         // The preview standard's findings are built in a module of their own
         // and reach the report through the validator, so the pattern above
-        // sees none of them. Imported for the same reason as the two above.
+        // sees none of them. Imported for the same reason as the ones above.
         ...STANDARD_RULES,
       ]),
     ]
@@ -974,9 +978,11 @@ describe("/design-md machine gates", () => {
       ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
       [`${PREVIEW_HTML_REVIEWER_AGENT} Item 4`, reviewerItem4],
     ] as const) {
-      const quoted = [...text.matchAll(/`section` starts with `([^`]+)`/g)].map(
-        (m) => m[1]
-      )
+      // The unused-font item is found by the same kind of words (below) and
+      // is not this one.
+      const quoted = [
+        ...text.matchAll(/`section` starts with `((?!unused font)[^`]+)`/g),
+      ].map((m) => m[1])
       expect(
         quoted,
         `${where} must say which section the item has`
@@ -985,6 +991,69 @@ describe("/design-md machine gates", () => {
         expect(
           thin.section.startsWith(words),
           `${where} looks for a section starting "${words}", but the 9a3 report writes "${thin.section}"`
+        ).toBe(true)
+      }
+    }
+  })
+
+  // The unused-font item is described in 9a3 and, like the
+  // thin-preview item, found by the words its section is headed with and not
+  // by its rule id. Nothing scores it; 9b, the reviewer and the rubric name it
+  // only to have it copied on (the next test).
+  it("names the unused-font item by the section the 9a3 report gives it", () => {
+    const item = observedRender(
+      [],
+      { widths: [976], themes: ["light", "dark"], states: ["default"] },
+      20,
+      ["BM HANNA Air"]
+    ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
+    expect(item).toBeDefined()
+
+    const stage = skillBetween("### 9a3.", "### 9b.")
+    const quoted = [...stage.matchAll(/section is headed `([^`]+)`/g)].map(
+      (m) => m[1]
+    )
+    expect(
+      quoted,
+      "SKILL.md Stage 9a3 must say which section the unused-font item has"
+    ).not.toEqual([])
+    for (const words of quoted) {
+      expect(
+        item?.section.startsWith(words),
+        `SKILL.md Stage 9a3 looks for a section headed "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
+      ).toBe(true)
+    }
+  })
+
+  // The item only reaches anyone if the reviewer is told to copy it. The 9b
+  // prompt, the reviewer's definition and the rubric each find it by the same
+  // section words the 9a3 report writes.
+  it("finds the unused-font item by the section words the 9a3 report writes, in 9b, the reviewer and the rubric", () => {
+    const item = observedRender(
+      [],
+      { widths: [976], themes: ["light", "dark"], states: ["default"] },
+      20,
+      ["BM HANNA Air"]
+    ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
+    expect(item).toBeDefined()
+
+    const sites: Array<[string, string]> = [
+      ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ]
+    for (const [where, text] of sites) {
+      const quoted = [
+        ...text.matchAll(/`section` starts with `(unused font[^`]+)`/g),
+      ].map((m) => m[1])
+      expect(
+        quoted,
+        `${where} must say how the reviewer finds the unused-font item`
+      ).not.toEqual([])
+      for (const words of quoted) {
+        expect(
+          item?.section.startsWith(words),
+          `${where} looks for a section starting "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
         ).toBe(true)
       }
     }
