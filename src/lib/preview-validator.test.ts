@@ -1124,9 +1124,9 @@ describe("validatePreviewPair — typography and themes", () => {
       ).toHaveLength(2)
     })
 
-    // A swap takes the node in front of it out of the dark theme, and the face
-    // its <link> loads goes with it.
-    describe("a <link> a dark variant swaps out", () => {
+    // A swap takes the node in front of it out of the dark theme, and a
+    // <template>'s markup never shows in light: what either loads, one theme has.
+    describe("a load only one theme keeps", () => {
       const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
       const swap = (dark: string, op = "") =>
         `<template data-theme-variant="dark"${op}>${dark}</template>`
@@ -1171,6 +1171,12 @@ describe("validatePreviewPair — typography and themes", () => {
         ["a <style> only dark gets", swap(imports, ' data-theme-op="insert"')],
       ])("does not count %s as loading", (_, head) => {
         expect(issuesFor(head)).toHaveLength(2)
+      })
+
+      // Both themes do load it, but the check reads what stays put, and the
+      // message says to write the <link> where no swap reaches it.
+      it("does not count a <link> swapped for a copy of itself", () => {
+        expect(issuesFor(link(DISPLAY) + swap(link(DISPLAY)))).toHaveLength(2)
       })
 
       it("counts a <style> both themes keep", () => {
