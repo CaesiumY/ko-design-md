@@ -8,8 +8,7 @@
 // First it fetches origin and refuses unless HEAD holds the base, because a
 // pull_request run measures the branch merged with its base and a branch that
 // lacks the base's newer commits would record their numbers as its own. The
-// check and its messages are `checkBaseMerged` in `src/lib/rebaseline-base.ts`;
-// it cannot tell whether the run id given measured this HEAD.
+// check, its messages and what it cannot see are `src/lib/rebaseline-base.ts`.
 //
 // Without `--from` it asks before running `gh run download <run id> -n
 // contrast-report` into a new temporary folder, and refuses outside a terminal
@@ -51,11 +50,38 @@ import {
 import { readPreviewSlugs } from "./audit-contrast-slugs"
 import { ROOT, fail, readEntries, readFindings } from "./contrast-artifact-io"
 import type { RecordFiles } from "../src/lib/contrast-rebaseline"
+import type { BaseCheckIo } from "../src/lib/rebaseline-base"
 
 const PATHS: Record<keyof RecordFiles, string> = {
   doc: "docs/preview-contrast-baseline.md",
   baseline: "src/lib/contrast-baseline.ts",
   classifiedRun: "src/lib/contrast-classified-run.json",
+}
+
+/** The base check's git, each answer read from the command's exit status. */
+const GIT: BaseCheckIo = {
+  fetch: () =>
+    spawnSync("git", ["fetch", "origin"], { stdio: "inherit" }).status === 0,
+  resolve: (ref) => {
+    const got = spawnSync(
+      "git",
+      ["rev-parse", "-q", "--verify", `${ref}^{commit}`],
+      {
+        encoding: "utf8",
+      }
+    )
+    return got.status === 0 ? got.stdout.trim() : null
+  },
+  // 1 is "not held"; any other nonzero status is git failing to answer.
+  contains: (sha) => {
+    const { status } = spawnSync("git", [
+      "merge-base",
+      "--is-ancestor",
+      sha,
+      "HEAD",
+    ])
+    return status === 0 ? true : status === 1 ? false : null
+  },
 }
 
 /** Ask, then download the run's artifact into a new folder. */
@@ -97,30 +123,7 @@ async function main(): Promise<void> {
   const args = parseRebaselineArgs(process.argv.slice(2))
   if ("error" in args) fail(args.error)
   // Before the download, so a branch that may not write is told so first.
-  const check = checkBaseMerged(args.base, {
-    fetch: () =>
-      spawnSync("git", ["fetch", "origin"], { stdio: "inherit" }).status === 0,
-    resolve: (ref) => {
-      const got = spawnSync(
-        "git",
-        ["rev-parse", "-q", "--verify", `${ref}^{commit}`],
-        {
-          encoding: "utf8",
-        }
-      )
-      return got.status === 0 ? got.stdout.trim() : null
-    },
-    // The exit status itself: 1 is "not held", anything else nonzero an error.
-    contains: (sha) => {
-      const status = spawnSync("git", [
-        "merge-base",
-        "--is-ancestor",
-        sha,
-        "HEAD",
-      ]).status
-      return status === 0 ? true : status === 1 ? false : null
-    },
-  })
+  const check = checkBaseMerged(args.base, GIT)
   if (!check.ok) {
     for (const line of check.lines) console.error(line)
     process.exit(check.code)

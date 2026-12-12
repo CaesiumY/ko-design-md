@@ -101,8 +101,8 @@ export function checkBaseMerged(
       ],
     }
   }
-  const holds = io.contains(sha)
-  if (holds === null) {
+  const contained = io.contains(sha)
+  if (contained === null) {
     return {
       ok: false,
       code: 1,
@@ -112,7 +112,7 @@ export function checkBaseMerged(
       ],
     }
   }
-  if (!holds) {
+  if (!contained) {
     return {
       ok: false,
       code: 2,
