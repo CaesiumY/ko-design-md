@@ -77,7 +77,7 @@ The `[data-theme="dark"]` scope uses brand-appropriate dark variants — not a l
 - All component surfaces, text, and accents are updated to dark-mode token values.
 - Text remains comfortably legible (WCAG AA contrast at minimum).
 
-**Unused font (9a3).** When the machine report carries an item in its `issues` whose `section` starts with `unused font declaration —`, the preview declares a font in its own `@font-face` that no text asks the browser for. It is not a contrast shortfall and is not part of Item 5's legibility input: mirror it into `issues` as `warn` with its `section` and `fix`, and take no points for it in any item. The loop decision does not read it either; it reaches the author on the next pass and the person in the final report.
+**Unused font (9a3).** When the machine report carries an item in its `issues` whose `section` starts with `unused font declaration —`, the preview declares a font in its own `@font-face` that no text asks the browser for. It is not a contrast shortfall and is not part of Item 5's legibility input: mirror it into `issues` as `warn` with its `section` and `fix`, and take no points for it in any item. The loop decision does not read it either; it reaches the author on the next author pass if there is one, and otherwise the person in the final report's warn list.
 
 **Render observation (9a3).** When the machine report carries `render.observed`, its contrast `warn` items are shortfalls measured on the rendered file, and they are this item's legibility input. Mirror every one into `issues` as `warn` — that is how the next author pass sees it — but only some count against the score:
 
