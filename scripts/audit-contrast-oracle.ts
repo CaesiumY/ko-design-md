@@ -1864,7 +1864,8 @@ export async function selfCheck(root: string): Promise<CheckResult> {
 
       // The unused-font reading. The fixture declares seven families:
       // the three its text asks for must read as used (one of them only on
-      // hover, one only in the dark theme), the four nothing sets as unused. Held in both directions on purpose — a reader that returns
+      // hover, one only in the dark theme), the four nothing sets as unused.
+      // Held in both directions on purpose — a reader that returns
       // nothing, or that calls everything requested, or that never walks into
       // the `@media` group, follows no `@import` or drops a linked sheet, or
       // looks before a hover or dark rule has asked for its face, fails one of

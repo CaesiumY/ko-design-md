@@ -646,7 +646,7 @@ describe("/design-md machine gates", () => {
         STAGED_UNUSED_FONT_RULE,
         // The preview standard's findings are built in a module of their own
         // and reach the report through the validator, so the pattern above
-        // sees none of them. Imported for the same reason as the two above.
+        // sees none of them. Imported for the same reason as the ones above.
         ...STANDARD_RULES,
       ]),
     ]
