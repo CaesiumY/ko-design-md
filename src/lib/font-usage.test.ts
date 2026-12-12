@@ -229,7 +229,7 @@ describe("judgeFontUsage", () => {
     expect(fontUsageHolds(j)).toBe(true)
   })
 
-  it("blocks a measurement that was still loading, and says it is not a list problem", () => {
+  it("blocks a reading that was still loading, as neither unused nor a list problem", () => {
     const j = judgeFontUsage(usages(baemin("loading")), {
       baemin: ["BM HANNA Air"],
     })
@@ -282,7 +282,7 @@ describe("judgeFontUsage", () => {
       ])
     })
 
-    it("still reports a measurement fault", () => {
+    it("still reports the reading that did not settle", () => {
       const j = judgeFontUsage(
         narrow(baemin("loading")),
         {},
@@ -343,7 +343,7 @@ describe("renderFontUsageFailure", () => {
     expect(missing).toMatch(/no usable preview/i)
   })
 
-  it("prints a measurement fault in its own section that does not send the reader to the list", () => {
+  it("prints a reading that did not settle in its own section, not pointing at the list", () => {
     const text = renderFontUsageFailure(j(baemin("loading"))).join("\n")
     expect(text).toMatch(/still loading/i)
     expect(text).toMatch(/not .*judged|could not/i)
