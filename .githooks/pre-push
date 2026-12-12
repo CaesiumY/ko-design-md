@@ -1,0 +1,9 @@
+#!/bin/sh
+# 올라갈 커밋이 파일에 더한 줄에서 작업한 PC 의 사용자 폴더 경로를 찾아 올리기를 막는다.
+# 판정과 안내는 scripts/pre-push-path-guard.mjs 에 있다. 표준 입력(올라갈 가지 목록)을 그대로 넘긴다.
+if ! command -v node >/dev/null 2>&1; then
+  echo "사용자 폴더 경로 검사를 돌릴 node 를 찾지 못해 올리기를 멈췄습니다." >&2
+  echo "git 을 부르는 프로그램의 PATH 에 node 를 넣거나, 확인한 뒤 git push --no-verify 로 올립니다." >&2
+  exit 1
+fi
+exec node "$(git rev-parse --show-toplevel)/scripts/pre-push-path-guard.mjs" "$@"

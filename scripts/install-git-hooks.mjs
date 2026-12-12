@@ -1,0 +1,33 @@
+// pnpm install 의 prepare 단계에서 git 이 추적되는 훅 폴더(.githooks)를 쓰게 한다.
+// git 저장소 밖(압축 파일로 받은 소스, git 이 없는 빌드 환경)에서는 아무것도 하지 않고 넘어간다.
+// 값은 상대 경로여야 한다. 이 설정은 워크트리가 함께 쓰므로, 각 워크트리가 자기 .githooks 를 쓴다.
+// 이 저장소에 이미 다른 훅 폴더를 정해 두었으면 덮지 않는다. 전역 설정의 훅 폴더는 보지 않는다.
+// 전역 값을 보고 건너뛰면 설치한 클론에서 검사가 말없이 빠진다.
+
+import { execFileSync } from "node:child_process"
+
+const HOOKS_PATH = ".githooks"
+
+function git(args) {
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim()
+}
+
+function currentHooksPath() {
+  try {
+    return git(["config", "--local", "core.hooksPath"])
+  } catch {
+    return "" // 정해지지 않았다.
+  }
+}
+
+try {
+  git(["rev-parse", "--is-inside-work-tree"])
+  if (currentHooksPath() === "") {
+    git(["config", "core.hooksPath", HOOKS_PATH])
+  }
+} catch {
+  // git 이 없거나 저장소 밖이다.
+}
