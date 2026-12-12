@@ -321,24 +321,42 @@ function stripComments(
  * that a template or an example quoted in code names no blocker. Both forms
  * of the Blocked by fallback read only these lines.
  */
+// A block opened in a quote or a list item ends with it, closed or not: at a
+// line without `>`, or at a non-blank line indented less than the item's text.
+// That line is read again as text.
+type OpenFence = { mark: string; quoted: boolean; indent: number | null }
+const AFTER_LIST_MARKER = /(?:[-*+]|\d+[.)])[ \t]+$/
+const leavesContainer = (line: string, fence: OpenFence) =>
+  fence.quoted
+    ? !/^[ \t]*>/.test(line)
+    : fence.indent !== null &&
+      line.trim() !== "" &&
+      line.length - line.trimStart().length < fence.indent
+
 function visibleLines(body: string): Array<string> {
   const lines: Array<string> = []
-  let fence: string | null = null
+  let fence: OpenFence | null = null
   let inComment = false
   const all = body.split(/\r?\n/)
   for (const [i, line] of all.entries()) {
+    if (fence !== null && leavesContainer(line, fence)) fence = null
     if (fence !== null) {
       const closer = CLOSING_FENCE.exec(line)?.[1] ?? null
       const closes =
         closer !== null &&
-        closer[0] === fence[0] &&
-        closer.length >= fence.length
+        closer[0] === fence.mark[0] &&
+        closer.length >= fence.mark.length
       if (closes) fence = null
       continue
     }
-    const fenceMark = inComment ? null : (FENCE.exec(line)?.[1] ?? null)
-    if (fenceMark !== null) {
-      fence = fenceMark
+    const opener = inComment ? null : FENCE.exec(line)
+    if (opener !== null) {
+      const prefix = line.slice(0, opener[0].length - opener[1].length)
+      fence = {
+        mark: opener[1],
+        quoted: prefix.includes(">"),
+        indent: AFTER_LIST_MARKER.test(prefix) ? prefix.length : null,
+      }
       continue
     }
     const closesLater = all.slice(i + 1).some((later) => later.includes("-->"))

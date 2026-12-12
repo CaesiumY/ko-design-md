@@ -445,6 +445,18 @@ describe("buildFrontier", () => {
       "1. ```bash\n   x\n   ```\nBlocked by: #882",
     ],
     ["after a code block in a quote", "> ```\n> #12\n> ```\nBlocked by: #882"],
+    [
+      "after an unclosed code block in a quote",
+      "> ```\n> x\n\nBlocked by: #882",
+    ],
+    [
+      "after an unclosed code block in a list item",
+      "- ```\n  x\n\nBlocked by: #882",
+    ],
+    [
+      "after an unclosed code block on an indented item",
+      "    - ```\nBlocked by: #882",
+    ],
     ["on an underscore bold Blocked by: line", "__Blocked by:__ #882"],
     [
       "in a list under an underscore bold Blocked by line",
