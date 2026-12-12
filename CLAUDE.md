@@ -88,6 +88,7 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 이슈는 GitHub Issues(`CaesiumY/ko-design-md`)에 있고 `gh` CLI 로 다룬다. 자세한 것은 `docs/agents/issue-tracker.md`.
 티켓의 선행 관계는 본문이 아니라 GitHub 이슈 의존성에 걸려 있을 수 있고, 그것을 읽는 법은 그 파일의 「웨이파인딩 조작」에 있다.
+티켓을 집을 때는 먼저 `pnpm issues:frontier` 로 다른 세션이 잡았을 수 있는 이슈를 보고, 고른 이슈에 담당자를 지정하는 것(`gh issue edit <n> --add-assignee @me`)을 세션의 첫 쓰기로 한다. `/implement` 로 시작할 때도 같다. 자세한 것은 그 파일의 「티켓 집기」.
 
 ### Triage labels
 
