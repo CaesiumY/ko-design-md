@@ -311,7 +311,7 @@ async function main(): Promise<number> {
   const browser = await chromium.launch()
 
   console.log(
-    `${siteOrigin} 의 프리뷰 ${slugs.length}장을 폭 ${args.widths.join(", ")} 로 읽는다 (다시 읽기 최대 ${args.attempts}번)`
+    `${siteOrigin} 의 프리뷰 ${slugs.length}장을 폭 ${args.widths.join(", ")} 로 읽는다 (프리뷰와 폭마다 읽기 최대 ${args.attempts}번)`
   )
   const readings: Array<PageReading> = []
   // A server every preview shares (the base style sheet's font CDN) that holds
