@@ -2,9 +2,8 @@
 //
 // A preview that declares `@font-face { font-family: "X" }` and then never
 // sets `font-family: "X"` anywhere costs nothing visible: the browser fetches a
-// face only when text needs it, so the declaration just sits there. Nothing in
-// the catalogue noticed one such declaration until a person looked at baemin's
-// rendered page. The browser does tell: with every outside request
+// face only when text needs it, so the declaration just sits there and nothing
+// on the page shows it. The browser does tell: with every outside request
 // blocked (the contrast job's setup, ADR 0007) a face the page used reads
 // `error` — it went to fetch and was refused — and a face the page never used
 // reads `unloaded`. This module is the judging of those readings; the browser

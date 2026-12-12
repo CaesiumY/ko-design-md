@@ -16,6 +16,9 @@
 // Cross-origin sheets refuse to show their rules and are skipped; that is also
 // what keeps external stylesheets out (their faces belong to the weekly font-load job).
 //
+// A declaration inside a condition no swept screen meets (a `@media` that never
+// matches) is not in `document.fonts`, so it is not returned here (ADR 0021).
+//
 // What is read: `FontFace.status`, nothing else. `FontFaceSet.load()` would
 // ask for the face — it would change the very thing being observed — and
 // `fonts.ready` is not awaited, because the status of a face the page used is
