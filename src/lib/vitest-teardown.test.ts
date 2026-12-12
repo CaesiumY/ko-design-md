@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process"
+import { stripVTControlCharacters } from "node:util"
 import { beforeAll, describe, expect, it } from "vitest"
 
 // vitest loads vite.config.ts with every site plugin. A plugin that starts
@@ -31,7 +32,10 @@ function runVitestOnce(): VitestRun {
     ],
     { cwd: ROOT, encoding: "utf8", env, timeout: 60_000 }
   )
-  return { status: r.status, out: `${r.stdout}${r.stderr}` }
+  return {
+    status: r.status,
+    out: stripVTControlCharacters(`${r.stdout}${r.stderr}`),
+  }
 }
 
 describe("vitest with the site config", () => {
@@ -47,7 +51,7 @@ describe("vitest with the site config", () => {
 
   it("closes its Vite servers within the teardown timeout", () => {
     expect(run.out).not.toContain("close timed out")
-    expect(run.out).not.toMatch(/prevents \d+ Vite servers? from exiting/)
+    expect(run.out).not.toMatch(/prevents (\d+ )?Vite servers? from exiting/)
   })
 
   // A server-side runner that a plugin starts on the test server reads the app
