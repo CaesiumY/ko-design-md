@@ -358,7 +358,7 @@ alias는 **5개 군 109종**으로 구성된다 [src:13].
 
 문서가 지정한 것은 **Pretendard 한 가지**이며 [src:14], 위 스택에서 그 뒤에 붙은 시스템 폴백은 카탈로그 관례다. Pretendard Variable 은 SIL Open Font License 로 공개된 서체이고 [src:45], v1.3.9 로 고정한 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 에서 불러온다. 글꼴 목록에서 잘난체 다음이라 `font-display-src` 는 잘난체의 주소다.
 
-브랜드 전용 서체는 **잘난체**다. Brand 개요가 "로고, 브랜드 컬러, 전용 서체(잘난체) 등 브랜드를 구성하는 요소"로 직접 명시한다 [src:4]. 공식 배포처는 여기어때컴퍼니의 글꼴 안내 페이지이고 [src:46], 그 페이지가 링크하는 사용 가이드(2023-09-27 판)가 지적재산권이 ㈜여기어때컴퍼니에 있다고 밝힌다 [src:47]. 가이드는 "여기어때 잘난체"를 잘난체, 잘난체2, 잘난체 고딕을 모두 포함하는 이름으로 쓴다 [src:47]. 이용 조건은 가이드 기준으로 다음과 같다 [src:47].
+브랜드 전용 서체는 **잘난체**다. Brand 개요가 "로고, 브랜드 컬러, 전용 서체(잘난체) 등 브랜드를 구성하는 요소"로 직접 명시한다 [src:4]. 공식 배포처는 여기어때컴퍼니의 글꼴 안내 페이지이고 [src:46], 그 페이지가 링크하는 사용 가이드(2023-09-27 판)가 지식재산권이 ㈜여기어때컴퍼니에 있다고 밝힌다 [src:47]. 가이드는 "여기어때 잘난체"를 잘난체, 잘난체2, 잘난체 고딕을 모두 포함하는 이름으로 쓴다 [src:47]. 이용 조건은 가이드 기준으로 다음과 같다 [src:47].
 
 - 개인과 기업을 포함한 누구나 무료로 쓸 수 있고, 인쇄물, 광고물(온라인과 오프라인), 상품, CI와 BI 같은 상업적 목적에도 쓸 수 있다. CI와 BI에 쓴 글꼴로 상표권을 등록할 수는 없다.
 - 금지하는 것은 글꼴 파일 자체를 유료로 판매하는 것과 임의로 수정하거나 개작해 재배포하는 것이다. 재배포 전체를 막지는 않는다.
@@ -653,7 +653,7 @@ Button 개요에 변종으로 이름만 공개된다 [src:29]. "필 없이 텍�
 39. https://designlibrary.yeogi.com/components/search-bar/spec/ — Search bar spec(로그인 게이트 — 게이트 사실 자체의 근거)
 40. https://designlibrary.yeogi.com/components/price-marker/spec/ — Price marker spec(로그인 게이트 — 게이트 사실 자체의 근거)
 41. https://techblog.gccompany.co.kr/여기어때-비주얼-에셋-새롭게-정의하다-a247c28bc5d8 — GC COMPANY 기술블로그(Design Library 아카이브 정의 인용문 1건). 근거 강도: 이 인용문은 2026-07-16 리서치 단계의 fetch로 확보해 독립 검증(3표 일치)을 거쳤고, 이후 재확인 시도는 Medium 인증벽(본문 미로드)에 막혀 원문 대조가 불가능하다 — 인용문 자체는 검증된 fetch 산출물이나 상시 재확인은 되지 않는 소스로 취급할 것
-42. https://noonnu.cc/font_page/115 — 글꼴 목록 사이트 눈누의 여기어때 잘난체 페이지. 여기어때와 무관한 제3자 사이트이며, 라이선스 본문을 옮겨 싣고 저장소 복사본을 가리키는 웹폰트 @font-face 스니펫을 안내한다.
+42. https://noonnu.cc/font_page/115 — 글꼴 목록 사이트 눈누의 여기어때 잘난체 페이지. 제3자 사이트이며, 라이선스 본문을 옮겨 싣고 저장소 복사본을 가리키는 웹폰트 @font-face 스니펫을 안내한다.
 43. https://data.jsdelivr.com/v1/packages/gh/projectnoonnu/noonfonts_four@1.2 — jsDelivr 파일 인덱스(JalnanOTF00.woff 실재 및 CSS 엔트리포인트 부재 검증)
 44. https://www.yeogi.com/ — 여기어때 예약 서비스 홈. 페이지 제목에 예약 상품의 범위가 있다.
 45. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
