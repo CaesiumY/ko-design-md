@@ -2,7 +2,9 @@
 //
 // The contrast job reads every preview's own `@font-face` families and blocks
 // one the page never asks the browser for (`font-usage.ts`). This is the
-// register of the ones that are allowed to stay unused.
+// register of the ones that are allowed to stay unused, including one used
+// only in a state the sweep does not force (a `:focus` rule, a `:hover`
+// descendant rule).
 //
 // One record, per slug so previews edited in parallel PRs do not collide, and
 // exact in both directions — the same shape as `DARK_OVERRIDE_RULES`. A family

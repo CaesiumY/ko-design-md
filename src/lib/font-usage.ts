@@ -261,7 +261,7 @@ export function renderFontUsageFailure(
       "  A face is fetched only when text needs it, so these declarations do nothing. Pick one:",
       "    - use it: a rule that sets `font-family` to the name, so text reaches it;",
       "    - delete the declaration (and its NOTICE line, if it has one);",
-      `    - if it is declared on purpose and stays unused, add the exact name to the slug's line in UNUSED_FONT_DECLARATIONS (${UNUSED_FONT_DECLARATIONS_FILE}).`,
+      `    - if it is declared on purpose and stays unused, or is used only in a state the sweep does not force (a \`:focus\` rule, a \`:hover\` descendant rule), add the exact name to the slug's line in UNUSED_FONT_DECLARATIONS (${UNUSED_FONT_DECLARATIONS_FILE}).`,
       ""
     )
     for (const r of j.unlisted) out.push(name(r))
