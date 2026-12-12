@@ -8,25 +8,25 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
-    /* 11번가 전용 서체는 11번가 서버에서 불러온다(ADR 0016). 700 은 별도의 bold 파일이다.
-       300 과 500 의 Optimizing 파일은 한글 일부만 담으므로, 지정 자리의 글을 바꾸면 글자를 확인한다. */
+    /* 11STREET Gothic 은 눈누가 안내하는 jsDelivr 버전 고정 복사본(제3자)에서 불러온다.
+       굵기마다 파일이 하나씩이고, 400 파일은 design.md 의 font-brand-src 와 같은 주소다. */
     @font-face {
       font-family: "11StreetGothic";
       font-weight: 300;
       font-display: swap;
-      src: url("https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff") format("woff");
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-KorLight.woff2") format("woff2");
     }
     @font-face {
       font-family: "11StreetGothic";
-      font-weight: 500;
+      font-weight: 400;
       font-display: swap;
-      src: url("https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff") format("woff");
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-Kor.woff2") format("woff2");
     }
     @font-face {
       font-family: "11StreetGothic";
       font-weight: 700;
       font-display: swap;
-      src: url("https://c.011st.com/css/fonts/11STREET_Gothic_bold.woff") format("woff");
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-KorBold.woff2") format("woff2");
     }
 
     /* ============================================
