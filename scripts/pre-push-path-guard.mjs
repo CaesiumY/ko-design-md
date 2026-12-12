@@ -6,15 +6,16 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
-const SEGMENT_STOP = String.raw`\\/\s"'()<>|` + "`"
+// 경로 한 마디를 끊는 글자. 닫는 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
+// 여는 괄호는 넣지 않는다. 윈도 계정 이름이 괄호로 시작할 수 있다.
+const SEGMENT_STOP = String.raw`\\/\s"')<>|` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
 // 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 말줄임이면
 // 실제 경로가 아니다.
 const NAME =
-  String.raw`(?![<{$%:])(?!(?:Public|Default|All|Shared|USERNAME|username|\.\.\.|…)` +
+  String.raw`(?![<{$%:])(?!(?:Public|Default|All Users|Shared|USERNAME|username|\.\.\.|…)` +
   SEGMENT_END +
   ")" +
   SEGMENT_CHAR +
@@ -33,10 +34,7 @@ const USER_FOLDER_PATTERNS = [
     String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
   ),
   // $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다.
-  new RegExp(
-    String.raw`(?<![\w$%:.-])AppData[\\/]+[^\\/\s"'%` + "`" + "]+",
-    "i"
-  ),
+  new RegExp(String.raw`(?<![\w$%:.-])AppData[\\/]+[^${SEGMENT_STOP}%]+`, "i"),
 ]
 
 /**
@@ -212,14 +210,25 @@ function addedLinesIn(revs) {
   return parseAddedLines(log)
 }
 
+/**
+ * 올라갈 가지 전부의 더한 줄을 모아 걸린 줄을 낸다. 가지마다 따로 거르면 두 가지가 나눠 가진
+ * 커밋의 줄이 두 번 나오므로, 모은 뒤 한 번에 거른다.
+ * @param {string} stdin
+ * @param {{ hasCommit: (sha: string) => boolean,
+ *   addedLinesIn: (revs: string[]) => ReturnType<typeof parseAddedLines> }} git
+ */
+export function scanPush(stdin, { hasCommit, addedLinesIn: readAdded }) {
+  const added = pushRanges(stdin, hasCommit).flatMap(({ revs }) =>
+    readAdded(revs)
+  )
+  return findOffendingLines(added)
+}
+
 function main() {
   const stdin = readFileSync(0, "utf8")
   let hits
   try {
-    const added = pushRanges(stdin, commitExists).flatMap(({ revs }) =>
-      addedLinesIn(revs)
-    )
-    hits = findOffendingLines(added)
+    hits = scanPush(stdin, { hasCommit: commitExists, addedLinesIn })
   } catch (error) {
     console.error("사용자 폴더 경로 검사를 돌리지 못해 올리기를 멈췄습니다.")
     console.error(String(error instanceof Error ? error.message : error))

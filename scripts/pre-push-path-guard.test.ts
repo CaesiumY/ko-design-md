@@ -7,6 +7,7 @@ import {
   formatReport,
   parseAddedLines,
   pushRanges,
+  scanPush,
 } from "./pre-push-path-guard.mjs"
 
 // 걸려야 하는 문자열은 조각을 이어 붙여 만든다. 그대로 적으면 이 파일을 더하는
@@ -41,6 +42,8 @@ describe("findUserFolderPath", () => {
     ["HTML 태그 바로 뒤의 맥 경로", `<code>/${USERS}/kim/x</code>`],
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
+    ["이름이 All 인 계정", `C:${BS}${USERS}${BS}All${BS}x`],
+    ["괄호로 시작하는 이름", `C:${BS}${USERS}${BS}(kim)${BS}x`],
   ])("걸린다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).not.toBeNull()
   })
@@ -76,8 +79,17 @@ describe("findUserFolderPath", () => {
     )
   })
 
-  it("걸린 부분에 뒤따르는 닫는 괄호를 넣지 않는다", () => {
-    expect(findUserFolderPath(`(경로: /${USERS}/kim)`)).toBe(`/${USERS}/kim`)
+  it.each([
+    ["닫는 괄호", `(경로: /${USERS}/kim)`, `/${USERS}/kim`],
+    ["꺾쇠", `<code>/${USERS}/kim</code>`, `/${USERS}/kim`],
+    ["표 칸 구분", `|/${USERS}/kim|`, `/${USERS}/kim`],
+    [
+      "AppData 뒤 닫는 괄호",
+      `(${APPDATA}${BS}Roaming)`,
+      `${APPDATA}${BS}Roaming`,
+    ],
+  ])("걸린 부분에 뒤따르는 %s 를 넣지 않는다", (_name, line, found) => {
+    expect(findUserFolderPath(line)).toBe(found)
   })
 })
 
@@ -211,5 +223,28 @@ describe("findOffendingLines 와 formatReport", () => {
     expect(report).toContain(`docs/note.md:3  C:/${USERS}/kim`)
     expect(report).toContain("git commit --amend")
     expect(report).toContain("git rebase -i")
+  })
+})
+
+describe("scanPush", () => {
+  const ZERO = "0".repeat(40)
+  const shared = {
+    commit: "d".repeat(40),
+    subject: "두 가지가 나눠 가진 커밋",
+    file: "a.txt",
+    line: 1,
+    text: `C:/${USERS}/kim/x`,
+  }
+
+  it("한 번에 올리는 두 가지가 같은 커밋을 가지면 그 줄을 한 번만 낸다", () => {
+    const stdin = [
+      `refs/heads/a ${"1".repeat(40)} refs/heads/a ${ZERO}`,
+      `refs/heads/b ${"2".repeat(40)} refs/heads/b ${ZERO}`,
+    ].join("\n")
+    const hits = scanPush(stdin, {
+      hasCommit: () => true,
+      addedLinesIn: () => [shared],
+    })
+    expect(hits).toHaveLength(1)
   })
 })
