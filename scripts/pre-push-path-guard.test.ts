@@ -43,7 +43,6 @@ describe("findUserFolderPath", () => {
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
     ["이름이 All 인 계정", `C:${BS}${USERS}${BS}All${BS}x`],
-    ["괄호로 시작하는 이름", `C:${BS}${USERS}${BS}(kim)${BS}x`],
   ])("걸린다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).not.toBeNull()
   })
@@ -67,6 +66,10 @@ describe("findUserFolderPath", () => {
     ["셸 변수", `$${APPDATA.toUpperCase()}/x`],
     ["주소 경로 안의 Git Bash 꼴", `https://example.com/c/${USERS}/kim/`],
     ["API 경로 자리표시", `GET /${USERS}/:id`],
+    ["괄호로 쓴 자리표시", `C:${BS}${USERS}${BS}(사용자 이름)${BS}x`],
+    ["괄호로 쓴 자리표시(맥)", `/${USERS}/(name)/x`],
+    ["공용 이름 뒤 괄호 풀이", `C:${BS}${USERS}${BS}Public(공용)${BS}x`],
+    ["AppData 아래 자리표시", `${APPDATA}${BS}<user>${BS}x`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {

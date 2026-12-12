@@ -6,9 +6,9 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-// 경로 한 마디를 끊는 글자. 닫는 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
-// 여는 괄호는 넣지 않는다. 윈도 계정 이름이 괄호로 시작할 수 있다.
-const SEGMENT_STOP = String.raw`\\/\s"')<>|` + "`"
+// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
+// 문서는 (사용자 이름) 처럼 괄호로 자리표시를 쓰므로, 괄호로 시작하는 계정 이름은 놓친다.
+const SEGMENT_STOP = String.raw`\\/\s"'()<>|` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
