@@ -197,21 +197,15 @@ export function splitSelectorList(list: string): Array<string> {
  * (`scopeSelector` REPLACES a leading `:root` with the attribute rather than
  * descending from it). Reading the two apart is impossible after the fact: the
  * merge collapses `:root.panel` and an author's own `[data-theme="dark"].panel`
- * onto the same text. Inverting is the same bet the bare form already makes, and
- * it loses nothing measurable — no `:root` compound exists anywhere in the
- * catalogue's halves, so this arm is unreachable today and only stops a future
- * one from arriving unnoticed.
+ * onto the same text. Inverting is the same bet the bare form already makes.
  *
- * The `html` arm is NOT that bet, and the difference matters because this one
- * has been reached: seed-design wrote `html[data-theme="dark"] .snackbar` by
- * hand until its dark rules were moved into tokens (#737), and nothing stops
- * the next preview writing one. That arm is exact only because `scopeSelector`
- * refuses to treat such a selector as already-scoped and lets it come out with
- * the attribute twice — stripping one prefix lands on the author's own text.
- * Take the doubling away
- * (it reads like a defect; it has been "fixed" once) and this arm starts
- * inventing `html .snackbar`, a selector neither half ever held. If you change
- * either side, change both: they are one function and its inverse.
+ * The `html` arm is NOT that bet: a preview may write
+ * `html[data-theme="dark"] .snackbar` by hand. That arm is exact only because
+ * `scopeSelector` refuses to treat such a selector as already-scoped and lets
+ * it come out with the attribute twice — stripping one prefix lands on the
+ * author's own text. Take the doubling away (it reads like a defect) and this
+ * arm starts inventing `html .snackbar`, a selector neither half ever held. If
+ * you change either side, change both: they are one function and its inverse.
  */
 export function unscopeSelector(sel: string): string {
   const s = sel.trim()
@@ -233,15 +227,15 @@ export function unscopeSelector(sel: string): string {
  * line breaks behind, so an index into the result is one into the sheet. For a
  * reader that reports where in the text it found something.
  *
- * The comments are the ones a browser reads, which `stripCssComments` (`preview-validator.ts`) does not
- * quite give. A comment opener that only spells characters — in a string, in
- * an unquoted `url(…)` — opens nothing (`content: "/*"`), and a comment that
- * is never closed runs to the end of the sheet. The stripper takes the first
- * for a comment and leaves the second standing. A reader that refuses a file
- * over a brace cannot afford either: the first hides every brace up to the
- * next comment closer, or pairs one that was not there; the second shows it a
- * "}" that is part of a comment. `blankInert` in `preview-halves.ts` reads
- * comments this same way.
+ * The comments are the ones a browser reads, which `stripCssComments`
+ * (`preview-validator.ts`) does not quite give. A comment opener that only
+ * spells characters — in a string, in an unquoted `url(…)` — opens nothing
+ * (`content: "/*"`), and a comment that is never closed runs to the end of the
+ * sheet. The stripper takes the first for a comment and leaves the second
+ * standing. A reader that refuses a file over a brace cannot afford either: the
+ * first hides every brace up to the next comment closer, or pairs one that was
+ * not there; the second shows it a "}" that is part of a comment. `blankInert`
+ * in `preview-halves.ts` reads comments this same way.
  */
 export function blankCssComments(css: string): string {
   let out = ""
