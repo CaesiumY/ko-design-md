@@ -57,9 +57,9 @@ which loads it reads, which spellings it refuses and which it
 does not read.
 
   _runtime        https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css
-  11st            https://c.011st.com/css/fonts/11STREET_Gothic_bold.woff
-  11st            https://c.011st.com/css/fonts/11StreetGothic_Light_Optimizing.woff
-  11st            https://c.011st.com/css/fonts/11StreetGothic_Optimizing.woff
+  11st            https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-Kor.woff2
+  11st            https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-KorBold.woff2
+  11st            https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/11StreetGothic-KorLight.woff2
   11st            https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css
   baemin          https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css
