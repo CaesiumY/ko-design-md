@@ -11,14 +11,16 @@ const ROOT = process.cwd()
 // Any small test file that imports no plugin-built module will do: the run
 // is here for its startup and teardown, not for what it tests.
 const TARGET = "src/lib/cache-headers.test.ts"
-// Short enough that a hang fails this test in about a second, not the default 10.
-const TEARDOWN_MS = 1000
+// A server that never closes makes the run wait this long before vitest gives
+// up, so the run's time shows the hang even if vitest rewords its warnings. A
+// healthy run takes a few seconds.
+const TEARDOWN_MS = 15_000
 const CHILD_LIMIT_MS = 60_000
 // Longer than the child's limit, so a killed child still reaches the assertions
 // with its output instead of failing the hook on time.
 const HOOK_LIMIT_MS = CHILD_LIMIT_MS + 10_000
 
-type VitestRun = { status: number | null; out: string }
+type VitestRun = { status: number | null; out: string; durationMs: number }
 
 function runVitestOnce(): VitestRun {
   // Drop the variables this outer run set, so the child starts as a fresh
@@ -26,6 +28,7 @@ function runVitestOnce(): VitestRun {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith("VITEST"))
   )
+  const startedAt = performance.now()
   const result = spawnSync(
     process.execPath,
     [
@@ -36,8 +39,10 @@ function runVitestOnce(): VitestRun {
     ],
     { cwd: ROOT, encoding: "utf8", env, timeout: CHILD_LIMIT_MS }
   )
+  const durationMs = performance.now() - startedAt
   return {
     status: result.status,
+    durationMs,
     out: stripVTControlCharacters(
       [
         result.stdout,
@@ -63,6 +68,7 @@ describe("vitest with the site config", () => {
   })
 
   it("closes its Vite servers within the teardown timeout", () => {
+    expect(run.durationMs, run.out).toBeLessThan(TEARDOWN_MS)
     expect(run.out).not.toContain("close timed out")
     expect(run.out).not.toMatch(/prevents (\d+ )?Vite servers? from exiting/)
   })
