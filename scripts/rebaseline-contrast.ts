@@ -28,11 +28,11 @@
 // writes. It then prints the ratchet rows that moved and the judgement prose
 // it left for a person — dated observations are not something to generate.
 //
-// Exit 2 for a bad invocation, a branch that does not hold its base, unreadable
-// input, or an artifact this checkout cannot take (the reasons are printed and
-// nothing is written); exit 1 when git cannot answer the base check (fetch or
-// merge-base fails), or the download is declined (at the prompt, or for want
-// of a terminal to ask in) or fails.
+// Exit 2 for a bad invocation, a base origin does not have, a branch that does
+// not hold its base, unreadable input, or an artifact this checkout cannot take
+// (the reasons are printed and nothing is written); exit 1 when git cannot
+// answer the base check (ls-remote, fetch or merge-base fails), or the download
+// is declined (at the prompt, or for want of a terminal to ask in) or fails.
 
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"

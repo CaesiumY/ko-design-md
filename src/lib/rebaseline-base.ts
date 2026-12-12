@@ -4,10 +4,8 @@
 // record their numbers as its own. CLI wrapper: scripts/rebaseline-contrast.ts,
 // which holds the git calls; the order and every message are decided here.
 //
-// What this cannot see: whether the run id given measured this HEAD. A run of
-// the branch from before the merge still passes once the merge is in. And the
-// base is the remote's as the command runs, not the one the run merged: if it
-// moves after the run, a run that does fit is refused until another merge.
+// What this cannot see is written once, in docs/preview-contrast-baseline.md
+// (슬러그별 총계): whether the run measured this HEAD, and the base the run merged.
 
 import { isRunId } from "./contrast-report"
 import { parseOriginBranch, remoteCommit } from "./gates-premerge"
@@ -81,25 +79,16 @@ export type BaseCheck =
   { ok: true } | { ok: false; code: number; lines: Array<string> }
 
 /**
- * Fetch, ask origin once which commit `base` is, and ask whether HEAD holds it.
+ * Ask origin once which commit `base` is, fetch, and ask whether HEAD holds it.
  * The remote is asked rather than `origin/<branch>` read: a plain fetch leaves
- * the tracking ref of a branch origin deleted, and that old commit passes. Not ok,
+ * the tracking ref of a branch origin deleted, and that old commit passes. It is
+ * asked before the fetch so the commit it names is one the fetch brings. Not ok,
  * with the lines to print, when it does not or when git could not tell.
  */
 export function checkBaseMerged(
   base: PremergeBase,
   io: BaseCheckIo
 ): BaseCheck {
-  if (!io.fetch()) {
-    return {
-      ok: false,
-      code: 1,
-      lines: [
-        "Nothing written — git fetch origin failed, so whether this branch holds the",
-        `  newest ${base.ref} cannot be told. Fix the fetch (network, auth) and run it again.`,
-      ],
-    }
-  }
   const listed = io.lsRemote(base.branch)
   if (listed === null) {
     return {
@@ -119,6 +108,16 @@ export function checkBaseMerged(
       lines: [
         `Nothing written — origin has no branch ${base.branch} (${base.ref}).`,
         "  If this branch's PR now merges into another branch, pass that one (--base).",
+      ],
+    }
+  }
+  if (!io.fetch()) {
+    return {
+      ok: false,
+      code: 1,
+      lines: [
+        "Nothing written — git fetch origin failed, so whether this branch holds the",
+        `  newest ${base.ref} cannot be told. Fix the fetch (network, auth) and run it again.`,
       ],
     }
   }

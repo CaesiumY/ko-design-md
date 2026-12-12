@@ -136,3 +136,27 @@ describe("parseRebaselineArgs", () => {
     expect("error" in got && got.error).toMatch(message)
   })
 })
+
+describe("checkBaseMerged order", () => {
+  it("asks origin for the base before fetching, so the commit it pins is fetched", () => {
+    const calls: Array<string> = []
+    checkBaseMerged(
+      MAIN,
+      git({
+        lsRemote: (branch) => {
+          calls.push("ls-remote")
+          return `${BASE}\trefs/heads/${branch}\n`
+        },
+        fetch: () => {
+          calls.push("fetch")
+          return true
+        },
+        contains: () => {
+          calls.push("contains")
+          return true
+        },
+      })
+    )
+    expect(calls).toEqual(["ls-remote", "fetch", "contains"])
+  })
+})
