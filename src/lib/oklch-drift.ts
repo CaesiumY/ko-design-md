@@ -703,19 +703,35 @@ const SELECT_KEEPS: ReadonlySet<string> = new Set([
  * a theme root, as an `@media` block's are not.
  */
 export function styleBlocks(previewHtml: string): Array<string> {
+  return styleSheets(previewHtml).map((sheet) => sheet.css)
+}
+
+/**
+ * The sheets `styleBlocks` returns, each marked `leftOut` when its `<style>` is,
+ * or is inside, one of the nodes `leftOutOf` picks among a parent's children.
+ */
+export function styleSheets(
+  previewHtml: string,
+  leftOutOf: (
+    siblings: ReadonlyArray<DefaultTreeAdapterTypes.ChildNode>
+  ) => ReadonlySet<DefaultTreeAdapterTypes.ChildNode> = () => new Set()
+): Array<{ css: string; leftOut: boolean }> {
   // parse5 rather than jsdom: its scripting flag is on, as in the browser and
   // the Chromium that measures contrast, so `<noscript>` content is raw text
   // (jsdom parses with scripting off unless scripts may run), and it builds no
   // CSSOM, which makes jsdom twice as slow here. Only scripts and validators
   // import this module, so a devDependency is enough.
   const document = parse(previewHtml, { sourceCodeLocationInfo: true })
-  const blocks: Array<string> = []
+  const blocks: Array<{ css: string; leftOut: boolean }> = []
   const walk = (
     parent: DefaultTreeAdapterTypes.ParentNode,
-    conditional: boolean
+    conditional: boolean,
+    inLeftOut: boolean
   ): void => {
+    const picked = leftOutOf(parent.childNodes)
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
+      const leftOut = inLeftOut || picked.has(node)
       // The parser drops most start tags inside <select>, so the tree cannot
       // show them; the element's own source can.
       if (node.tagName === "select" && node.namespaceURI === html.NS.HTML) {
@@ -741,11 +757,11 @@ export function styleBlocks(previewHtml: string): Array<string> {
       // <svg> or <math> the tag is a foreign element with no fragment, so it is
       // walked like any other element (preview-halves.ts makes the same cut).
       if (node.tagName === "template" && node.namespaceURI === html.NS.HTML) {
-        walk((node as DefaultTreeAdapterTypes.Template).content, true)
+        walk((node as DefaultTreeAdapterTypes.Template).content, true, leftOut)
         continue
       }
       if (node.tagName !== "style") {
-        walk(node, conditional)
+        walk(node, conditional, leftOut)
         continue
       }
       // A browser applies an HTML or SVG <style>; one parsed inside <math> is a
@@ -755,7 +771,7 @@ export function styleBlocks(previewHtml: string): Array<string> {
         node.namespaceURI !== html.NS.HTML &&
         node.namespaceURI !== html.NS.SVG
       ) {
-        walk(node, conditional)
+        walk(node, conditional, leftOut)
         continue
       }
       // A <style> applies when its type is absent, empty or `text/css`, as the
@@ -782,13 +798,16 @@ export function styleBlocks(previewHtml: string): Array<string> {
       // CSS drops CDO and CDC (`<!--`, `-->`) as tokens; blanked to spaces.
       const body = text.replace(/<!--|-->/g, (t) => " ".repeat(t.length))
       if (isCss)
-        blocks.push(applies ? body : `@conditional-style {\n${body}\n}`)
+        blocks.push({
+          css: applies ? body : `@conditional-style {\n${body}\n}`,
+          leftOut,
+        })
       // An SVG <style> holds markup, so an element inside it may hold another
       // stylesheet (an HTML <style> is raw text and has no element children).
-      walk(node, conditional)
+      walk(node, conditional, leftOut)
     }
   }
-  walk(document, false)
+  walk(document, false, false)
   return blocks
 }
 

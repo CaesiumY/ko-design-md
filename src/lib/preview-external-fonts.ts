@@ -1,5 +1,5 @@
 import { parse } from "parse5"
-import { UnreadableStylesheetError, styleBlocks } from "./oklch-drift"
+import { UnreadableStylesheetError, styleSheets } from "./oklch-drift"
 import { blankCssComments, endOfSpelling } from "./selector-text"
 import type { DefaultTreeAdapterTypes } from "parse5"
 
@@ -37,7 +37,7 @@ const PREVIEW_PAGE = new URL("https://preview.invalid/preview/x/preview.html")
  * backslash counts as leaving — the URL parser takes it for "/" and CSS for an
  * escape, so what it names is not what it spells.
  */
-function leavesSite(address: string): boolean {
+export function leavesSite(address: string): boolean {
   if (/^data:/i.test(address)) return false
   if (address.includes("\\")) return true
   if (!URL.canParse(address, PREVIEW_PAGE)) return false
@@ -73,6 +73,8 @@ interface Load {
   sheet: boolean
   /** An @import a browser ignores for where it stands (see `importWindowEnd`). */
   late?: boolean
+  /** Named by a <link> or <style> that not both themes have (`oneThemeOnly`). */
+  oneThemeAtMost?: boolean
 }
 
 const FETCHED_AHEAD = new Set(["preload", "modulepreload", "prefetch"])
@@ -217,12 +219,48 @@ function cssLoads(sheet: string): Array<Load> {
   return found
 }
 
+/**
+ * The nodes among these siblings that not both themes have: a `<template>`,
+ * whose markup only a dark variant ever shows, and the node a dark variant swap
+ * takes out, which is the one in front of the `<template>`, comments and blank
+ * text aside. That is the pairing `_runtime/iframe.js` acts on.
+ */
+function oneThemeOnly(
+  siblings: ReadonlyArray<DefaultTreeAdapterTypes.ChildNode>
+): ReadonlySet<DefaultTreeAdapterTypes.ChildNode> {
+  const out = new Set<DefaultTreeAdapterTypes.ChildNode>()
+  let previous: DefaultTreeAdapterTypes.ChildNode | undefined
+  for (const node of siblings) {
+    if (node.nodeName === "#comment") continue
+    if ("value" in node && node.value.trim() === "") continue
+    if ("content" in node) {
+      out.add(node)
+      const has = (name: string, value: string) =>
+        node.attrs.some((a) => a.name === name && a.value === value)
+      if (
+        previous &&
+        has("data-theme-variant", "dark") &&
+        !has("data-theme-op", "insert")
+      )
+        out.add(previous)
+    }
+    previous = node
+  }
+  return out
+}
+
 function htmlLoads(page: string): Array<Load> {
-  // `styleBlocks` reads the sheets a browser applies, and throws on a <select>
+  // `styleSheets` reads the sheets a browser applies, and throws on a <select>
   // whose markup parse5 drops — a <link> there would be lost to the walk below,
   // so it runs first.
-  const found = styleBlocks(page).flatMap(cssLoads)
-  const walk = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+  const found = styleSheets(page, oneThemeOnly).flatMap(({ css, leftOut }) =>
+    cssLoads(css).map((load) => ({ ...load, oneThemeAtMost: leftOut }))
+  )
+  const walk = (
+    parent: DefaultTreeAdapterTypes.ParentNode,
+    oneThemeAtMost: boolean
+  ): void => {
+    const picked = oneThemeOnly(parent.childNodes)
     for (const node of parent.childNodes) {
       if (!("tagName" in node)) continue
       // Wherever it is and whatever it holds, since no preview needs one:
@@ -243,16 +281,18 @@ function htmlLoads(page: string): Array<Load> {
           "In HTML a <noscript> is text to a browser with scripts on and markup to one with scripts off, and the two need not end it at the same place. " +
             "This check reads the page only the first way, so it cannot tell what a visitor with scripts off loads. Remove the <noscript>."
         )
+      const dropped = oneThemeAtMost || picked.has(node)
       if (node.tagName === "link") {
         const load = linkedLoad(node)
-        if (load) found.push(load)
+        if (load) found.push({ ...load, oneThemeAtMost: dropped })
       }
       // A <template>'s markup is its content fragment, not its children, and a
       // dark variant kept there loads its fonts once the theme switches.
-      walk("content" in node ? node.content : node)
+      if ("content" in node) walk(node.content, dropped)
+      else walk(node, dropped)
     }
   }
-  walk(parse(page))
+  walk(parse(page), false)
   return found
 }
 
@@ -373,6 +413,8 @@ export interface PageFontLoads {
   /** External addresses only an @import a browser ignores for where it stands
    *  names (below another rule), so they do not load. */
   lateImports: Array<string>
+  /** Style sheet addresses that do not parse as a URL, so nothing loads from them. */
+  unparsed: Array<string>
 }
 
 type ReadSheet = (path: string) => string | undefined
@@ -383,40 +425,26 @@ type ReadSheet = (path: string) => string | undefined
  * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
  * the base face). `readSheet` gives the text of such a sheet by its path from
  * the root, or undefined when it has none; what it cannot give counts as
- * loading nothing. Unlike NOTICE's list, an @import below another rule is not
- * taken as loading, since a browser ignores it; it is reported in
- * `lateImports`. An address that does not parse as a URL loads nothing.
+ * loading nothing. Unlike NOTICE's list, what counts is what both themes load:
+ * what a `<link>` or `<style>` inside a `<template>`, or in a node a dark
+ * variant swaps out, names is not taken, and neither is an @import below
+ * another rule, since a browser ignores it; the latter is reported in
+ * `lateImports`. Of the loads left, a sheet
+ * address that does not parse as a URL is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(
   page: string,
   readSheet: ReadSheet
 ): PageFontLoads {
-  return followLoads(htmlLoads(page), readSheet)
-}
-
-/**
- * What the `<style>` elements of a page load, as `pageFontUrls` reads them,
- * leaving out its `<link>`s. A merged preview keeps these sheets in both
- * themes, while the dark half rebuilt from it keeps only the dark sheet.
- */
-export function pageStyleFontUrls(
-  page: string,
-  readSheet: ReadSheet
-): PageFontLoads {
-  return followLoads(styleBlocks(page).flatMap(cssLoads), readSheet)
-}
-
-function followLoads(
-  loads: ReadonlyArray<Load>,
-  readSheet: ReadSheet
-): PageFontLoads {
   const found: Array<string> = []
   const late: Array<string> = []
+  const unparsed: Array<string> = []
   const followed = new Set<string>()
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
     for (const load of loads) {
+      if (load.oneThemeAtMost) continue
       if (load.late) {
         if (leavesSite(load.address)) late.push(load.address)
         continue
@@ -425,10 +453,14 @@ function followLoads(
         found.push(load.address)
         continue
       }
-      // What `unreadSheet` lets through: a walked sheet written from the root,
-      // or an address that does not parse, which a browser cannot load.
-      if (!load.sheet || !load.address.startsWith("/")) continue
-      if (!URL.canParse(load.address, PREVIEW_PAGE)) continue
+      if (!load.sheet) continue
+      if (!URL.canParse(load.address, PREVIEW_PAGE)) {
+        unparsed.push(load.address)
+        continue
+      }
+      // What `unreadSheet` lets through otherwise: a walked sheet written from
+      // the root.
+      if (!load.address.startsWith("/")) continue
       const { pathname } = new URL(load.address, PREVIEW_PAGE)
       if (followed.has(pathname)) continue
       followed.add(pathname)
@@ -436,10 +468,11 @@ function followLoads(
       if (sheet !== undefined) take(cssLoads(sheet))
     }
   }
-  take(loads)
+  take(htmlLoads(page))
   const loaded = new Set(found)
   return {
     loaded: [...loaded],
     lateImports: [...new Set(late)].filter((a) => !loaded.has(a)),
+    unparsed: [...new Set(unparsed)],
   }
 }

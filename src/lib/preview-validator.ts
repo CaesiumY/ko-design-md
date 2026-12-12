@@ -22,10 +22,11 @@ import {
   withoutStrings,
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
-import { pageFontUrls, pageStyleFontUrls } from "./preview-external-fonts"
+import { leavesSite, pageFontUrls } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
+import type { PageFontLoads } from "./preview-external-fonts"
 
 // Deterministic validator for preview HTML pairs — CODEGEN/CI ONLY. Encodes
 // the mechanically checkable half of
@@ -2442,56 +2443,69 @@ function checkDarkSheetCopy(
 }
 
 /**
- * Whether a half loads every address the design.md records under a font
+ * Whether a preview document loads every address the design.md records under a font
  * address key (a `fonts:` stack name plus `-src`), in any way a browser takes
  * it: a stylesheet or fetched-ahead `<link>`, an `@import`, an `@font-face`
- * `src`, or the same in a sheet on this site the half links (the shared base
+ * `src`, or the same in a sheet on this site the document links (the shared base
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
- * `shared` is a merged file as served: its `<style>` sheets apply in both
- * themes, though the dark half rebuilt from it keeps only the dark sheet.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word.
+ * stack without a word, so it blocks. Where this check cannot tell (a load it
+ * cannot read, or a recorded address that does not name another server), it warns,
+ * under another rule, since no edit to the preview might answer a block.
  */
 function checkFontSrcsLoaded(
   name: string,
   html: string,
-  shared: string | undefined,
   fontSrcs: ReadonlyArray<FontSrc>,
   readSheet: PreviewValidationInput["readSheet"],
   issues: Array<ValidationIssue>
 ): void {
-  let loaded: ReadonlySet<string>
-  let late: ReadonlySet<string>
+  let found: PageFontLoads
   try {
-    const read = readSheet ?? (() => undefined)
-    const own = pageFontUrls(html, read)
-    const common =
-      shared === undefined
-        ? { loaded: [], lateImports: [] }
-        : pageStyleFontUrls(shared, read)
-    loaded = new Set([...own.loaded, ...common.loaded])
-    late = new Set([...own.lateImports, ...common.lateImports])
+    found = pageFontUrls(html, readSheet ?? (() => undefined))
   } catch (e) {
     if (!(e instanceof UnreadableStylesheetError)) throw e
     issues.push(
       warn(
-        "font-display-link-missing",
+        "font-load-unreadable",
         name,
         `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
       )
     )
     return
   }
-  for (const { key, address } of fontSrcs) {
-    if (loaded.has(address)) continue
+  const loaded = new Set(found.loaded)
+  const late = new Set(found.lateImports)
+  for (const address of found.unparsed) {
     issues.push(
       warn(
+        "font-load-unreadable",
+        name,
+        `${name} asks for a style sheet at an address that does not parse as a URL (${address}), so a browser loads nothing from it. Fix the address or remove the line.`
+      )
+    )
+  }
+  for (const { key, address } of fontSrcs) {
+    if (loaded.has(address)) continue
+    // `loaded` holds only addresses on another server.
+    if (!leavesSite(address)) {
+      issues.push(
+        warn(
+          "font-load-unreadable",
+          name,
+          `the design.md's \`${key}\` address (${address}) cannot be read as an address on another server, and this check compares only those, so it cannot tell whether ${name} loads it. Check it by hand, or record in the design.md the full https:// address the face loads from.`
+        )
+      )
+      continue
+    }
+    issues.push(
+      block(
         "font-display-link-missing",
         name,
         late.has(address)
           ? `${name} names the design.md's \`${key}\` address (${address}) only in an @import written after another rule, and a browser ignores an @import there, so the face that loads from it will silently fall back to the next family in its stack. Move the @import to the top of its sheet, behind nothing but @charset, an @layer with no block and other @imports.`
-          : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written: a stylesheet <link>, an @import, or an @font-face src for a font file.`
+          : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written, where both themes keep it: a stylesheet <link>, an @import, or an @font-face src for a font file. A <link> or <style> inside a <template>, or in what a dark variant swaps out, does not count.`
       )
     )
   }
@@ -2631,10 +2645,11 @@ export function validatePreviewPair(
   // theme — see `checkServedSize`, `checkReducedMotion` and `checkStrayBraces`.
   // The fallback treats each half as its own file, which is what the split
   // layout is and what every fixture that omits `served` means.
-  for (const doc of input.served ?? [
+  const served = input.served ?? [
     { name: "the light half", html: input.lightRaw, bytes: input.lightBytes },
     { name: "the dark half", html: input.darkRaw, bytes: input.darkBytes },
-  ]) {
+  ]
+  for (const doc of served) {
     checkServedSize(doc, issues)
     checkReducedMotion(doc, issues)
     checkStrayBraces(doc, issues)
@@ -2661,14 +2676,10 @@ export function validatePreviewPair(
     }
   }
 
+  // Fonts are per download too: a merged file is one page to the browser.
   if (fontSrcs.length > 0) {
-    // One served document is the merged layout (see `PreviewHalves.served`).
-    const shared = input.served?.length === 1 ? input.served[0].html : undefined
-    for (const [name, html] of [
-      ["the light half", input.lightRaw],
-      ["the dark half", input.darkRaw],
-    ] as const) {
-      checkFontSrcsLoaded(name, html, shared, fontSrcs, input.readSheet, issues)
+    for (const { name, html } of served) {
+      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
     }
   }
 
