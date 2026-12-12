@@ -2,7 +2,7 @@
 name: 코드잇
 slug: codeit
 category: education
-last_updated: "2026-11-15"
+last_updated: "2026-12-12"
 created_at: "2026-07-16"
 lang: ko
 logo: https://getdesign.kr/logos/codeit.webp
@@ -473,6 +473,8 @@ purple만 시맨틱 토큰을 거치고 나머지 5종은 프리미티브 스텝
 
 ## Typography
 
+> **라이선스 출처 보강(2026-12-12).** `font-display-src` 에 주소만 있고 그 서체를 불러 써도 된다는 근거가 문서에 없었다. 같은 판(3.3.0)에 실린 라이선스 전문과 권리자 저장소의 라이선스 전문을 출처로 더했다 [src:41][src:42]. 주소와 값은 바뀌지 않았다.
+
 **서체 2종만 사용한다** [src:9]: **Spoqa Han Sans Neo**(국문·영문·숫자, 제목~본문 전 구간)와 **Menlo**(코드 텍스트, 고정폭). 토큰명은 docs 기준 `glyph{N}`(N = px 절대 크기) 형식이며, frontmatter `typography:` 맵에서는 weight를 구분하기 위해 `glyph-{N}-{weight}`로 정규화해 기록한다 [src:9]. Weight는 Regular(400)/Medium(500)/Bold(600) 3단계다 [src:9]. 코드잇은 별도 디스플레이 서체를 두지 않는다 — Spoqa Han Sans Neo 하나가 glyph82부터 glyph11까지 전 구간을 담당한다 [src:9].
 
 용도 구간 [src:9]: `glyph-48` 이상 = 메인 타이틀·페이지 헤더 / `glyph-38`~`glyph-24` = 서브타이틀·주요 본문·카드 타이틀 / `glyph-20`~`glyph-14`(일부 갭 포함) = 일반 본문·버튼 레이블·메뉴 텍스트 / `glyph-13` 이하 = 캡션·보조 정보·모바일 전용 세부 텍스트. **Don't**: `glyph-12` 이하는 PC에서 사용 금지(가독성 저하) [src:9].
@@ -480,6 +482,8 @@ purple만 시맨틱 토큰을 거치고 나머지 5종은 프리미티브 스텝
 관찰: 본문 구간 line-height는 대략 1.6배로 일정(20/32, 18/30, 11/18)하고, 디스플레이 구간으로 갈수록 조여진다(82/100 ≈ 1.22). Letter-spacing은 본문 전 구간 `-0.3px`로 고정되고 `glyph-48` 이상에서만 `-1px`~`-3px`로 커진다 [src:9]. 텍스트 컬러는 "웹 표준 체크 과정을 거쳐 가독성을 해치지 않는 범위 내의 컬러"를 사용해야 하나 구체 hex·대비 등급은 명시돼 있지 않다 [src:9].
 
 ⚠ **docs↔웹폰트 weight 불일치**: docs는 Bold를 600으로 정의하나 [src:9], 공개 웹폰트(핀 고정본 [src:40], 공식 비고정본 [src:39] 둘 다)에는 600 페이스가 없다(100/300/400/500/700만 제공). `font-weight: 600` 지정 시 브라우저가 반올림/합성한다 — docs 정의(600)를 frontmatter `typography:` 맵에 그대로 채택하고 웹폰트 갭은 이 문단으로 병기한다. **소비자 구현 시 주의**: 600 페이스가 실재하지 않으므로, 이 카탈로그의 프리뷰 HTML은 실제로 렌더 가능한 **700**(웹폰트가 제공하는 최근접 Bold)을 사용한다. `font-weight: 600`을 그대로 쓰면 브라우저별 합성 결과(700 또는 500로 스냅)가 달라질 수 있으니, Bold 표현은 700로 고정하는 편이 프리뷰와 일치한다. 웹폰트 로드 URL은 핀 고정본(`spoqa-han-sans@3.3.0`, [src:40])을 우선하며, 공식 경로([src:39])는 `@latest`라 재현성이 낮다.
+
+Spoqa Han Sans Neo 는 Spoqa 가 SIL Open Font License 1.1 로 배포하는 서체다 [src:41][src:42]. 이 라이선스는 서체만 따로 파는 것이 아니면 사용, 임베딩, 재배포를 허용한다 [src:41]. `font-display-src` 에는 3.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css 를 적었다 [src:40]. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Spoqa Han Sans Neo` 와 같다.
 
 ## Spacing
 
@@ -835,3 +839,5 @@ Anatomy 3요소 — Filter Button(적용 필터 유무로 on/off), Filter Header
 38. https://design.codeit.com/ux-writing — 빈 스텁(UX Writing 가이드 부재의 근거)
 39. https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css — 공식 웹폰트 CSS(비고정 @latest 경로)
 40. https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css — 핀 고정 웹폰트 CSS(font-display-src로 채택)
+41. https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/LICENSE — [src:40] 과 같은 패키지 판에 실린 라이선스 전문. Spoqa Han Sans Neo 를 예약 글꼴 이름으로 두고 SIL Open Font License 1.1 을 적용한다고 밝힌다.
+42. https://github.com/spoqa/spoqa-han-sans/blob/master/LICENSE — 권리자 Spoqa 의 서체 저장소에 있는 라이선스 전문. [src:41] 과 같은 저작권 줄과 SIL Open Font License 1.1 을 싣는다.
