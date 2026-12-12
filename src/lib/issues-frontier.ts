@@ -224,19 +224,21 @@ export interface Frontier {
 }
 
 // The wayfinder fallback for repositories without issue dependencies: a line
-// that starts with `Blocked by` (any case, `Blocked-by`, bold, colon or not,
-// as a list item or a quote) and whose next word is an issue reference. That
-// last condition keeps prose out, `Blocked by design, ...` included.
+// that starts with `Blocked by` (any case, `Blocked-by`, bold; as a list or
+// checkbox item, or in a quote). With a colon right after `by` every issue
+// reference on the line counts. Without one the next word has to be a
+// reference, which keeps prose out (`Blocked by design, ...`); the price is
+// that such a line counts later references too (`Blocked by #1's author, #2`).
 const BLOCKED_BY_LINE =
-  /^[ \t]*(?:(?:[-*+>]|\d+[.)])[ \t]+)?\**blocked[ -]by\b\**:?\**[ \t]*(.*)$/gim
-const STARTS_WITH_REF = /^(?:[\w.-]+\/[\w.-]+)?#\d/
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?\**blocked[ \t-]+by\b\**(:?)\**[ \t]*(.*)$/gim
+const STARTS_WITH_REF = /^[[(`]*(?:[\w.-]+\/[\w.-]+)?#\d/
 // `#123` and not `owner/repo#123`. The full form of this repository's own
 // issues is not read either: this module does not know the repository's name.
 const ISSUE_REF = /(?<![\w/])#(\d+)/g
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
-  for (const [, rest] of body.matchAll(BLOCKED_BY_LINE)) {
-    if (!STARTS_WITH_REF.test(rest)) continue
+  for (const [, colon, rest] of body.matchAll(BLOCKED_BY_LINE)) {
+    if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
     for (const [, n] of rest.matchAll(ISSUE_REF)) {
       if (open.has(Number(n))) return true
     }

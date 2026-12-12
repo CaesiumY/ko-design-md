@@ -261,6 +261,7 @@ describe("buildFrontier", () => {
       "Blocked by design, we keep #882 open",
     ],
     ["a longer word after blocked", "Blocked bystander #882"],
+    ["a colon after a later word", "Blocked by design: see #882"],
     // The full form of this repository's own issue is not read: the logic does
     // not know the repository's name.
     [
@@ -281,6 +282,14 @@ describe("buildFrontier", () => {
     ["as a quote", "> Blocked by: #882"],
     ["with a hyphen", "Blocked-by: #882"],
     ["after a closed blocker", "Blocked by: #12, #882"],
+    ["with a word before the reference", "Blocked by: 이슈 #882"],
+    ["with a link", "Blocked by: [#882](https://github.com/o/r/issues/882)"],
+    ["in code", "Blocked by: `#882`"],
+    ["in parentheses without a colon", "Blocked by (#882)"],
+    ["as a checkbox item", "- [ ] Blocked by #882"],
+    ["as a list item in a quote", "> - Blocked by: #882"],
+    ["as a quote with no space", ">Blocked by: #882"],
+    ["with two spaces", "Blocked  by: #882"],
   ])("drops an issue whose Blocked by line is written %s", (_, body) => {
     const waiting = issue(883, { body })
     expect(buildFrontier([issue(882), waiting], NO_WORK).blocked).toEqual([
