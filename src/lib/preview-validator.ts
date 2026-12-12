@@ -226,12 +226,13 @@ const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 //   1. **Presence** of any caption in the file. An unrelated caption elsewhere
 //      satisfies it, so a masthead "대한민국정부" with nothing labelling it
 //      passes — the exact state the rule exists to catch.
-//   2. **Distance.** A window tight enough to catch a masthead ~460 characters
-//      from its caption also fires on the footer heading ("대한민국정부 —
-//      KRDS"), whose nearest caption is thousands of characters away and which
-//      is a correct attribution rather than a display sample. No threshold
-//      separates them. Tree depth ("common ancestor within N levels") is the
-//      same threshold in another unit and breaks one nesting level later.
+//   2. **Distance.** A window tight enough to catch a masthead a few hundred
+//      characters from its caption also fires on the footer heading
+//      ("대한민국정부 — KRDS"), whose nearest caption is thousands of characters
+//      away and which is a correct attribution rather than a display sample.
+//      No threshold separates them. Tree depth ("common ancestor within N
+//      levels") is the same threshold in another unit and breaks one nesting
+//      level later.
 //   3. **Counting** identifiers against captions document-wide. Any caption
 //      anywhere satisfies any identifier anywhere, so krds can carry more
 //      captions than identifiers while some identifiers share no container
@@ -553,7 +554,8 @@ function uniqueTokenNameCount(names: Array<string>): number {
  * This walks `<body>` and reads text nodes plus every attribute value — an
  * identifier in `alt` or `aria-label` is read aloud and indexed, so it is as
  * unlabelled as one in prose. `<head>` and `<style>` bodies, which a reader
- * never sees, are not read. Fixtures pin both halves.
+ * never sees, are not read. Fixtures pin both: attribute values are read, and
+ * `<head>` and `<style>` bodies are not.
  */
 interface GovNode {
   isDummy: boolean
@@ -1957,12 +1959,11 @@ function coverage(html: string, values: Array<string>): CoverageMetric {
  * well over it.
  *
  * The thresholds are set for the served file and not for a half. Its brotli
- * size is what a viewer downloads, the catalogue's largest (about 20.5 KiB when
- * measured) sits inside the 24 KiB advisory budget and at half the 40 KiB
- * cap, and the second sheet in every download is part of the cost these
- * numbers express, so there is no per-half headroom to give back. Retuning
- * them, or changing what is weighed, means recomputing the docs' 200 KiB raw
- * self-check line too; the comment above the thresholds says how.
+ * size is what a viewer downloads, the catalogue's largest sits inside the
+ * 24 KiB advisory budget, and the second sheet in every download is part of
+ * the cost these numbers express, so there is no per-half headroom to give
+ * back. The comment above the thresholds says what else to recompute when
+ * they change.
  *
  * Rejected: dividing the caps by the number of halves. That is the same
  * reconstruction measured with a different ruler — it still cannot see a

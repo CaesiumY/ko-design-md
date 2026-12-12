@@ -2378,7 +2378,7 @@ describe("validatePreviewPair — focusable control inside role=img", () => {
 
 // ── parsing edge cases ───────────────────────────────────────────────────────
 
-describe("validatePreviewPair — parsing edge cases", () => {
+describe("validatePreviewPair — markup and CSS edge cases", () => {
   it("accepts single-quoted attributes in structural checks", () => {
     const single = (theme: "light" | "dark") =>
       [
@@ -2828,7 +2828,7 @@ describe("validatePreviewPair — swatch-catalog", () => {
   })
 
   it("counts both elements when the same tag nests on one line", () => {
-    // Shipped markup nests the same tag (`<span class="av" …><span class="ic" …>`).
+    // Markup can nest the same tag on one line (`<span …><span …></span></span>`).
     // Non-greedy matching stops at the inner close tag, so the outer fill is
     // never counted. 12 nested pairs render 24 and must block.
     const body = Array.from(
