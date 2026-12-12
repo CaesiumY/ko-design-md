@@ -621,6 +621,135 @@ describe("validateDraft — frontmatter", () => {
     })
   })
 
+  describe("a Pretendard address declares the Pretendard family its stack names first", () => {
+    const WEB =
+      "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web"
+    const STATIC = `${WEB}/static/pretendard-dynamic-subset.min.css`
+    const VARIABLE = `${WEB}/variable/pretendardvariable-dynamic-subset.min.css`
+    const GOV = `${WEB}/static/pretendard-gov-dynamic-subset.min.css`
+    const withSource = (stack: string, url: string) =>
+      makeDraft().replace(
+        "lang: ko",
+        [
+          "lang: ko",
+          "fonts:",
+          `  font-sans: '${stack}'`,
+          `font-sans-src: ${url}`,
+        ].join("\n")
+      )
+    const issueOf = (raw: string) =>
+      validateDraft(raw, OPTS).issues.find(
+        (i) => i.rule === "pretendard-src-build-mismatch"
+      )
+
+    it("blocks a static sheet on a stack that asks for the variable family", () => {
+      const issue = issueOf(
+        withSource('"Pretendard Variable", Pretendard, sans-serif', STATIC)
+      )
+      expect(issue?.severity).toBe("block")
+      expect(issue?.fix).toContain("font-sans-src")
+      expect(issue?.fix).toContain("`Pretendard`")
+      expect(issue?.fix).toContain("`Pretendard Variable`")
+    })
+
+    const rulesAbout = (raw: string) =>
+      validateDraft(raw, OPTS)
+        .issues.map((i) => i.rule)
+        .filter((rule) => rule.startsWith("pretendard-src-"))
+
+    it.each([
+      ['"Pretendard Variable", Pretendard, sans-serif', VARIABLE],
+      ['Pretendard, -apple-system, "Apple SD Gothic Neo"', STATIC],
+      ["Pretendard GOV", GOV],
+    ])("accepts the stack %s with its own build", (stack, url) => {
+      expect(rulesAbout(withSource(stack, url))).toEqual([])
+    })
+
+    it.each([
+      ["no tag", ""],
+      ["a branch", "@main"],
+      ["a version range", "@1.3"],
+    ])("warns about an address with %s", (_, tag) => {
+      const url = STATIC.replace("@v1.3.9", tag)
+      const issue = validateDraft(
+        withSource("Pretendard", url),
+        OPTS
+      ).issues.find((i) => i.rule === "pretendard-src-unpinned")
+      expect(issue?.severity).toBe("warn")
+      expect(issue?.fix).toContain("font-sans-src")
+      expect(rulesAbout(withSource("Pretendard", url))).toEqual([
+        "pretendard-src-unpinned",
+      ])
+    })
+
+    it("accepts a commit as the pin", () => {
+      const url = STATIC.replace("@v1.3.9", "@5c41199")
+      expect(rulesAbout(withSource("Pretendard", url))).toEqual([])
+    })
+
+    // Each pair is what the v1.3.9 sheet itself writes in `font-family`.
+    it.each([
+      ["static/pretendard.css", "Pretendard"],
+      ["static/Pretendard-Regular.css", "Pretendard"],
+      ["static/pretendard-jp.css", "Pretendard JP"],
+      ["static/pretendard-std-dynamic-subset.min.css", "Pretendard Std"],
+      ["static/PretendardGOV-Regular.css", "Pretendard GOV"],
+      ["variable/PretendardVariable-VF.css", "Pretendard Variable"],
+      [
+        "variable/pretendardvariable-gov-dynamic-subset.min.css",
+        "Pretendard GOV Variable",
+      ],
+    ])("reads %s as declaring %s", (path, family) => {
+      const url = `${WEB}/${path}`
+      expect(rulesAbout(withSource(family, url))).toEqual([])
+      expect(issueOf(withSource("sans-serif", url))?.fix).toContain(
+        `declares \`${family}\``
+      )
+    })
+
+    it("judges by the first Pretendard name, wherever it stands in the stack", () => {
+      const late = '-apple-system, "Apple SD Gothic Neo", "Pretendard Variable"'
+      expect(rulesAbout(withSource(`${late}, Pretendard`, VARIABLE))).toEqual(
+        []
+      )
+      // The name the sheet declares comes second here, so it is not the pair.
+      expect(
+        rulesAbout(withSource('Pretendard, "Pretendard Variable"', VARIABLE))
+      ).toEqual(["pretendard-src-build-mismatch"])
+    })
+
+    it("says to move or drop the address when the stack names no Pretendard", () => {
+      const issue = issueOf(withSource('"Malgun Gothic", sans-serif', STATIC))
+      expect(issue?.fix).toContain("names no Pretendard family")
+      expect(issue?.fix).toContain("remove the line")
+    })
+
+    it("checks the pair of an unpinned address too", () => {
+      const url = STATIC.replace("@v1.3.9", "")
+      expect(rulesAbout(withSource("Pretendard Variable", url))).toEqual([
+        "pretendard-src-unpinned",
+        "pretendard-src-build-mismatch",
+      ])
+    })
+
+    it.each([
+      "https://cdn.example.com/pretendard/pretendard.css",
+      "https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css",
+    ])("leaves an address of another origin unjudged: %s", (url) => {
+      expect(rulesAbout(withSource("Pretendard Variable", url))).toEqual([])
+    })
+
+    it("says nothing about a source whose stack is missing", () => {
+      // `font-src-without-stack` is that entry's report.
+      const raw = withSource("Pretendard", STATIC).replace(
+        "font-sans-src:",
+        "font-mono-src:"
+      )
+      expect(rulesOf(raw, OPTS, "warn")).toContain("font-src-without-stack")
+      expect(rulesAbout(raw)).toEqual([])
+    })
+  })
+
   it("blocks an empty design_system_name", () => {
     // The site would show no name while YAML consumers get an empty string
     // or null.
