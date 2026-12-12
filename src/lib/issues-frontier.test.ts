@@ -308,6 +308,14 @@ describe("buildFrontier", () => {
       "Blocked by:\n- #12\n## 메모\n#882",
     ],
     [
+      "a paragraph after a blank line under a bold Blocked by line",
+      "**Blocked by**\n\n관련: #882",
+    ],
+    [
+      "a paragraph after a blank line under a bare Blocked by line",
+      "Blocked by\n\n관련: #882",
+    ],
+    [
       "a Blocked by line inside a code block",
       "## 재현\n\n```\nBlocked by: #882\n```",
     ],

@@ -129,13 +129,26 @@ try {
   process.exit(1)
 }
 
-const worktrees = run("git", ["worktree", "list", "--porcelain"])
-const work = readLocalWork(
-  run("git", [
+// `%(ahead-behind)` needs git 2.41 or later; an older git stops at the
+// unknown field, so name the version instead of passing on git's error alone.
+let branches: string
+try {
+  branches = attempt("git", [
     "for-each-ref",
     "refs/heads",
     "--format=%(refname:short)%09%(ahead-behind:origin/main)",
-  ]),
+  ])
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error)
+  console.error(
+    "브랜치를 origin/main 과 비교하려면 git 2.41 이상이 필요하다(`git --version`)."
+  )
+  process.exit(1)
+}
+
+const worktrees = run("git", ["worktree", "list", "--porcelain"])
+const work = readLocalWork(
+  branches,
   run("git", [
     "log",
     "--source",
