@@ -1984,7 +1984,7 @@ function hasAttrValue(
 
 // ── design.md helpers ────────────────────────────────────────────────────────
 
-/** A top-level `font-*-src` key and the address it records. */
+/** A top-level font address key (a `fonts:` stack name plus `-src`) and the address it records. */
 export interface FontSrc {
   key: string
   address: string
@@ -2551,7 +2551,7 @@ function checkDarkSheetCopy(
 
 /**
  * Whether a half loads every address the design.md records under a
- * `font-*-src` key, in any way a browser takes it: a stylesheet or fetched-ahead
+ * font address key (a `fonts:` stack name plus `-src`), in any way a browser takes it: a stylesheet or fetched-ahead
  * `<link>`, an `@import`, an `@font-face` `src`, or the same in a sheet on this
  * site the half links (the shared base sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
@@ -2585,7 +2585,7 @@ function checkFontSrcsLoaded(
       warn(
         "font-display-link-missing",
         name,
-        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font-*-src addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
+        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
       )
     )
     return

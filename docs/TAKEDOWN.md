@@ -54,7 +54,7 @@
 - 서체 파일은 저장소에 없다. 프리뷰가 남의 서버에서 주소로 불러오고, 그 주소는 [NOTICE](../NOTICE)의 「External preview fonts」 목록에 프리뷰 폴더별로 적혀 있다(브랜드 서버에서 불러오는 결정과 그 위험은 [ADR 0016](adr/0016-brand-fonts-from-brand-servers.md)). 요청받은 서체의 줄을 모두 찾으면 고칠 폴더가 정해진다.
 - `public/preview/{폴더}/`에서 그 주소를 불러오는 선언을 지운다: 스타일시트 `<link>`, `@import`, `@font-face`의 `src`, 미리 불러오기 `<link>`(`rel="preload"`, `rel="modulepreload"`, `rel="prefetch"`). 같은 주소가 두 곳 이상에 있을 수 있다. 글꼴 목록(`font-family`)의 이름은 남아도 되며, 불러올 곳이 없으면 방문자 기기에 있는 글꼴이나 다음 순위 글꼴로 그려진다.
 - NOTICE의 그 줄을 지운다. `license-notice-consistency.test.ts`가 프리뷰와 목록을 양방향으로 대조해, 한쪽만 지우면 막는다.
-- `services/{slug}.md`에 그 서체의 글꼴 주소(`font-*-src`)가 있으면 지운다.
+- `services/{slug}.md`에 그 서체의 글꼴 주소(`<스택 이름>-src` 꼴 키)가 있으면 지운다.
 - 폴더가 `_runtime`인 줄은 모든 프리뷰가 함께 쓰는 `public/preview/_runtime/tokens.css`의 불러오기라, 지우면 모든 프리뷰의 바탕 글꼴이 바뀐다.
 - 서체나 불러오기를 말하는 프리뷰 문구, 주석, 문서 문장이 거짓이 되면 함께 고친다.
 - `pnpm gates`로 확인한다. 문서를 고치면 따라오는 일(갱신 날짜, 토큰 커버리지 표의 웹폰트 표시)은 검사가 알려 준다.
