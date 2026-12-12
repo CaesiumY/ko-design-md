@@ -27,9 +27,11 @@ const CLEAR = {
 // A `::before` filling its 300x120 containing block at (100, 200), so its box
 // is x 100..400, y 200..320, over a line box at x 200..300, y 248..272. Its
 // owner is `box()`, and the text read is the owner's own (an empty chain).
-// It paints an opaque black background over that box: a test of what a
-// shadow, an outline or a border alone paints sets `paint: CLEAR`, or the
-// background holds or covers the line first.
+// It paints an opaque black background over that box. Where its shadows and
+// its outline miss the line, `reach` goes on to that background, which covers
+// the line (`all`) or holds it (`unsure`) but never leaves it clear: a test
+// that wants `none` over the box from a shadow, an outline or a border alone
+// sets `paint: CLEAR`.
 const pseudo = (over: Partial<RawPseudo> = {}): RawPseudo => ({
   position: "absolute",
   transform: "none",
