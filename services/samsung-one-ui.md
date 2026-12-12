@@ -4,7 +4,7 @@ design_system_name: One UI
 slug: samsung-one-ui
 category: developer
 logo: https://getdesign.kr/logos/samsung-one-ui.webp
-last_updated: "2026-10-31"
+last_updated: "2026-12-13"
 created_at: "2026-08-13"
 lang: ko
 colors:
@@ -84,7 +84,7 @@ palette 운용 모델: One UI의 팔레트는 Android 테마 시스템의 카테
 
 ## Typography
 
-> **스케일 발굴(2026-09-12).** 이 절은 "폰트 스케일 미발행"으로 적혀 있었으나 재대조에서 뒤집혔다. 2019 가이드라인 p.65 `03. Typography`에 **9단 컴포넌트 스케일이 발행돼 있다** [src:9]. 표 본문이 텍스트 레이어가 아니라 벡터 아웃라인이라(그 페이지의 임베드 폰트 목록에 Roboto가 없다) 텍스트 추출에서는 비어 보였을 뿐이고, 렌더하면 읽힌다. 동일 판 한국어판으로 교차 확인했다 [src:39]. line-height와 weight 숫자는 여전히 미발행이다.
+> **라이선스 출처 보강(2026-12-13).** `font-sans-src` 에 Roboto 주소만 있고 그 서체를 불러 써도 된다는 근거가 문서에 없었다. 같은 판(5.3.0)의 패키지에 실린 라이선스 전문과 권리자 저장소의 라이선스 전문을 출처로 더했다 [src:42][src:43]. 주소와 값은 바뀌지 않았다. 9단 스케일이 p.65 에 발행돼 있고 그 표가 렌더해야 읽힌다는 사실은 [src:9] 의 설명에 있다.
 
 One UI는 컴포넌트별 권장 폰트 크기를 **9단**으로 발행한다 — `{typography.extend-title}`(40sp)부터 `{typography.sub-list}`(13sp)까지이고, 최소단에는 "가시성을 위한 최소 권장 크기"라는 단서가 붙는다 [src:9][src:39]. 발행 스타일은 Light(Extend title) · Medium(Dialog title · Sub header) · Regular(나머지 여섯)로 명시된다 [src:9].
 
@@ -97,6 +97,8 @@ One UI는 컴포넌트별 권장 폰트 크기를 **9단**으로 발행한다 �
 - 접근성 요구가 타이포그래피의 실질 규칙이다: 가변 폰트 크기 지원 [src:1], 자막·이미지 내 텍스트를 제외한 모든 텍스트는 콘텐츠·기능 손실 없이 **200%까지 확대 가능**해야 한다 [src:30].
 
 `{fonts.font-sans}` 스택은 카탈로그 해석이다 — 라틴은 2019년 발행 기준 Roboto를 로드하고 [src:9], 한글 글리프는 Roboto가 커버하지 않으므로 웹 환경 대체로 Pretendard를 폴백에 둔다. 한글 시스템 폰트(SamsungOneKorean 등)의 공식 웹 배포는 확인되지 않았다. **발행된 weight 정책은 스타일 라벨(Light/Medium/Regular)까지이고 숫자 매핑은 없다** [src:9] — 프리뷰가 쓰는 400/500/700은 이 라벨을 옮긴 값이 아니라 카탈로그 선택이다. line-height 역시 발행되지 않았다.
+
+Roboto 는 The Roboto Project Authors 가 저작권자이고 SIL Open Font License 1.1 이 적용된 서체다 [src:42][src:43]. 이 라이선스는 사용, 임베딩, 수정, 재배포를 허용하되 조건이 붙는다. 주요 조건은 서체만 따로 팔 수 없고, 재배포하는 사본마다 저작권 고지와 라이선스 전문을 함께 실으며, 수정한 판도 같은 라이선스로 배포한다는 것이다 [src:42]. `font-sans-src` 에는 Fontsource 가 npm 에 묶어 낸 가변 빌드를 5.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/index.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Roboto Variable` 과 같다. 폴백의 Pretendard 는 카탈로그가 고른 대체 글꼴이라 주소를 적지 않았다.
 
 ## Spacing
 
@@ -368,3 +370,5 @@ One UI는 모든 디스플레이 크기·해상도·화면비(폰·태블릿·�
 39. https://design.samsung.com/kr/contents/one-ui/download/oneui_design_guide_kor.pdf — One UI Design Guidelines 한국어판(2019-10, 영문판과 동일 93쪽 판). 값은 [src:9]와 같다. 영문판 p.65 타이포그래피 표는 본문이 아웃라인이라 인용이 불가하지만, 한국어판은 같은 페이지의 산문·열 이름("분류 · 폰트 스타일 · 폰트 크기")·각주가 텍스트 레이어에 남아 있어 축자 인용이 가능하다.
 40. https://d3unf4s5rp9dfh.cloudfront.net/ONEUI/color_system_img-01.png — "Color palette for One UI Primary colors" 도형. [src:7] 본문이 "(below)"로 가리키는 명도·채도 허용 범위가 여기 있다. 권장 구간 S50/B100–S100/B50, 비권장 S20–S40@B100 및 S100/B42–B19, 색상 H41–65 배제. 값이 라벨로 인쇄된 도형이며 본문 텍스트에는 없다.
 41. https://d3unf4s5rp9dfh.cloudfront.net/ONEUI/accessibility_layout_img-04.png — [src:30]의 Touch target spacing 도식. "8dp or more"가 탭 사이 2회·버튼 사이 1회 인쇄돼 있다. 타겟 크기 수치는 이 도식에도 없다.
+42. https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto@5.3.0/LICENSE — `font-sans-src` 가 가리키는 Fontsource 패키지와 같은 판에 실린 라이선스 전문. 저작권자를 The Roboto Project Authors 로 적고 SIL Open Font License 1.1 을 적용한다고 밝힌다.
+43. https://github.com/googlefonts/roboto-3-classic/blob/main/OFL.txt — [src:42] 의 저작권 줄이 가리키는 Roboto 저장소(그 줄의 이름은 `roboto-classic`, 지금 주소는 `roboto-3-classic`)의 라이선스 전문. 같은 저작권자와 SIL Open Font License 1.1 을 싣는다.
