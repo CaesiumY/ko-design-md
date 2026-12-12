@@ -297,10 +297,6 @@ describe("buildFrontier", () => {
     ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
-      "an issue inside a code block a longer fence closes",
-      "## Blocked by\n\n```\n#882\n`````",
-    ],
-    [
       "an issue after a ~~~ line inside a ``` block",
       "## Blocked by\n\n```\n~~~\n#882\n```",
     ],
@@ -356,6 +352,10 @@ describe("buildFrontier", () => {
       "## Blocked by\n\n    ```\n#882",
     ],
     ["after a closed code block", "## Blocked by\n\n~~~\n# 주석\n~~~\n\n#882"],
+    [
+      "after a code block a longer fence closes",
+      "## Blocked by\n\n```\n# 주석\n`````\n\n#882",
+    ],
     [
       "under a lower heading inside the section",
       "## Blocked by\n\n### 코드\n\n#882",
