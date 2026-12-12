@@ -281,7 +281,7 @@ export function renderFontUsageFailure(
         r.why === "used"
           ? "is now used (text reaches it)"
           : r.why === "undeclared"
-            ? "the preview no longer declares it"
+            ? "no swept screen has this declaration in effect (gone, or inside a condition no screen meets)"
             : r.why === "duplicate"
               ? "is already on this line (names match without regard to case)"
               : "the sweep found no usable preview for this slug"

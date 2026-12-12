@@ -336,7 +336,7 @@ describe("renderFontUsageFailure", () => {
         baemin: ["BM HANNA Air"],
       })
     ).join("\n")
-    expect(gone).toMatch(/no longer declares/i)
+    expect(gone).toMatch(/no swept screen has this declaration in effect/i)
     const missing = renderFontUsageFailure(
       judgeFontUsage([], { gone: ["Old"] })
     ).join("\n")
