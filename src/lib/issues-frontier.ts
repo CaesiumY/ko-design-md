@@ -253,8 +253,43 @@ const CLOSING_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
 const namesOpen = (text: string, open: ReadonlySet<number>) =>
   [...text.matchAll(ISSUE_REF)].some(([, n]) => open.has(Number(n)))
 
-// An HTML comment, closed or running to the end of the body, as GitHub hides it.
-const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g
+// Code spans and comment marks, in the order they open on a line.
+const SPAN_OR_COMMENT = /`+|<!--/g
+
+/**
+ * What a reader sees of one line outside fenced code, and whether an HTML
+ * comment is still open after it. `<!--` inside a code span is text, as
+ * GitHub shows it; a comment left open hides the rest of the body.
+ */
+function stripComments(line: string, inComment: boolean): [string, boolean] {
+  let seen = ""
+  let at = 0
+  while (at <= line.length) {
+    if (inComment) {
+      const end = line.indexOf("-->", at)
+      if (end === -1) return [seen, true]
+      at = end + 3
+      inComment = false
+      continue
+    }
+    SPAN_OR_COMMENT.lastIndex = at
+    const mark = SPAN_OR_COMMENT.exec(line)
+    if (!mark) break
+    const [token] = mark
+    if (token === "<!--") {
+      seen += line.slice(at, mark.index)
+      at = mark.index + token.length
+      inComment = true
+      continue
+    }
+    const close = line.indexOf(token, mark.index + token.length)
+    const spanEnd =
+      close === -1 ? mark.index + token.length : close + token.length
+    seen += line.slice(at, spanEnd)
+    at = spanEnd
+  }
+  return [seen + line.slice(at), inComment]
+}
 
 /**
  * The body's lines a reader sees: HTML comments and fenced code removed, so
@@ -264,7 +299,8 @@ const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g
 function visibleLines(body: string): Array<string> {
   const lines: Array<string> = []
   let fence: string | null = null
-  for (const line of body.replace(HTML_COMMENT, "").split(/\r?\n/)) {
+  let inComment = false
+  for (const line of body.split(/\r?\n/)) {
     if (fence !== null) {
       const closer = CLOSING_FENCE.exec(line)?.[1] ?? null
       const closes =
@@ -274,9 +310,14 @@ function visibleLines(body: string): Array<string> {
       if (closes) fence = null
       continue
     }
-    const fenceMark = FENCE.exec(line)?.[1] ?? null
-    if (fenceMark !== null) fence = fenceMark
-    else lines.push(line)
+    const fenceMark = inComment ? null : (FENCE.exec(line)?.[1] ?? null)
+    if (fenceMark !== null) {
+      fence = fenceMark
+      continue
+    }
+    const [seen, open] = stripComments(line, inComment)
+    inComment = open
+    lines.push(seen)
   }
   return lines
 }

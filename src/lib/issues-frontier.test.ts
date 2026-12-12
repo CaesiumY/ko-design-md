@@ -368,6 +368,24 @@ describe("buildFrontier", () => {
       "after a fence indented four spaces, which is not a fence",
       "## Blocked by\n\n    ```\n#882",
     ],
+    [
+      "after a code block that quotes an unclosed comment",
+      "```\n<!-- x\n```\n## Blocked by\n\n#882",
+    ],
+    [
+      "as a line after a code block that quotes an unclosed comment",
+      "```html\n<!-- 틀\n```\nBlocked by: #882",
+    ],
+    [
+      "after a code span that quotes a comment mark",
+      "`<!--` 를 쓴다\nBlocked by: #882",
+    ],
+    ["after a fence line inside a comment", "<!--\n```\n-->\nBlocked by: #882"],
+    ["after a comment that quotes a fence", "<!-- ```\n-->\nBlocked by: #882"],
+    [
+      "after an inline comment on the same line",
+      "Blocked by: <!-- 메모 --> #882",
+    ],
     ["after a closed HTML comment", "## Blocked by\n\n<!-- 예: #12 -->\n#882"],
     ["as a line after a closed code block", "```\n예시\n```\nBlocked by: #882"],
     ["after a closed code block", "## Blocked by\n\n~~~\n# 주석\n~~~\n\n#882"],
