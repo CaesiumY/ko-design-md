@@ -4,7 +4,7 @@
 // one the page never asks the browser for (`font-usage.ts`). This is the
 // register of the ones that are allowed to stay unused, including one used
 // only in a state the sweep does not force (a `:focus` rule, a `:hover`
-// descendant rule).
+// descendant rule, a `:hover` rule that only applies at a width other than 976).
 //
 // One record, per slug so previews edited in parallel PRs do not collide, and
 // exact in both directions — the same shape as `DARK_OVERRIDE_RULES`. A family

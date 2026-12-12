@@ -261,7 +261,7 @@ _Avoid_: 회귀, 드리프트
 _Avoid_: 빈약한 프리뷰, 작은 프리뷰
 
 **안 쓰는 글꼴 선언 (unused font declaration)**:
-프리뷰가 자기 `@font-face` 로 선언했는데 어느 폭, 테마, 기본 상태와 `:hover` 를 강제한 상태에서도 어떤 글자도 그 이름으로 받으러 가지 않은 글꼴. 글꼴 이름 단위로 센다. 일부러 남기는 것은 `UNUSED_FONT_DECLARATIONS` 에 적는다.
+프리뷰가 자기 `@font-face` 로 선언했는데 어느 폭, 테마, 기본 상태에서도, 그리고 한 폭(976)에서 `:hover` 를 강제한 상태에서도 어떤 글자도 그 이름으로 받으러 가지 않은 글꼴. 글꼴 이름 단위로 센다. 일부러 남기는 것은 `UNUSED_FONT_DECLARATIONS` 에 적는다.
 _Avoid_: 죽은 글꼴, 미사용 폰트
 
 **래칫 줄 (ratchet row)**:
