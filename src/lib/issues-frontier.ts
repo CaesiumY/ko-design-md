@@ -323,7 +323,18 @@ type OpenFence = { mark: string; quoted: boolean; indent: number | null }
 const AFTER_LIST_MARKER = /(?:[-*+]|\d+[.)])[ \t]+$/
 // A fence indented more than three spaces opens a block in the list item
 // above when it sits within three spaces of that item's text column.
-const ITEM_TEXT = /^ *(?:[-*+]|\d+[.)])[ \t]+/
+// An item starts at most three spaces in, or nested in the item above; a rule
+// such as `- - -` is not one. Five or more spaces after the marker make its
+// text start one space after it, the rest being indented code.
+const ITEM_TEXT = /^( *)([-*+]|\d+[.)])([ \t]+)/
+const itemTextColumn = (line: string, above: number | null) => {
+  const item = RULE.test(line) ? null : ITEM_TEXT.exec(line)
+  if (item === null) return null
+  const indent = item[1].length
+  if (indent > 3 && (above === null || indent >= above + 4)) return null
+  const gap = item[3].length >= 5 ? 1 : item[3].length
+  return indent + item[2].length + gap
+}
 const INDENTED_FENCE = /^( +)(`{3,}(?=[^`]*$)|~{3,})/
 const leavesContainer = (line: string, fence: OpenFence) =>
   fence.quoted
@@ -346,9 +357,9 @@ function visibleLines(body: string): Array<string> {
   for (const [i, line] of all.entries()) {
     if (fence !== null && leavesContainer(line, fence)) fence = null
     if (fence === null && line.trim() !== "") {
-      const item = ITEM_TEXT.exec(line)
+      const column = itemTextColumn(line, itemText)
       const indent = line.length - line.trimStart().length
-      if (item !== null) itemText = item[0].length
+      if (column !== null) itemText = column
       else if (itemText !== null && indent < itemText) itemText = null
     }
     if (fence !== null) {

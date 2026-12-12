@@ -358,6 +358,10 @@ describe("buildFrontier", () => {
       "a Blocked by line in a block indented under a nested item",
       "- a\n  - b\n\n    ```md\n    Blocked by: #882\n    ```",
     ],
+    [
+      "a Blocked by line in a block under a third-level item",
+      "- a\n  - b\n    - c\n\n        ```md\n        Blocked by: #882\n        ```",
+    ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
       "an issue after a ~~~ line inside a ``` block",
@@ -470,6 +474,18 @@ describe("buildFrontier", () => {
     [
       "after an unclosed code block on an indented item",
       "    - ```\nBlocked by: #882",
+    ],
+    [
+      "in a four-space fence after a rule drawn with dashes",
+      "- - -\n    ```\n    Blocked by: #882\n    ```",
+    ],
+    [
+      "in a fence under a list marker inside indented code",
+      "    - x\n      ```\n      Blocked by: #882\n      ```",
+    ],
+    [
+      "in a deep fence under an item whose text is indented code",
+      "-      code\n\n        ```\n        Blocked by: #882\n        ```",
     ],
     // Past the list a four-space fence is indented code, which is read as text.
     [
