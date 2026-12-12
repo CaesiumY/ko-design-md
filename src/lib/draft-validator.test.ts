@@ -797,8 +797,32 @@ describe("validateDraft — frontmatter", () => {
       '"Pretendard" Variable, Pretendard',
       '"Pretendard Variable, Pretendard',
       "Pretendard Variable\\",
-    ])("gives no pair verdict on a list it cannot read: %s", (stack) => {
+      '"Pretendard Variable",',
+      ', "Pretendard Variable"',
+      "inherit, Pretendard",
+      "1x, Pretendard",
+      "Pretendard/Variable, Pretendard",
+      '"Pretendard\nVariable", Pretendard',
+    ])("warns that it cannot check the pair of the list %j", (stack) => {
+      // A JSON string is a YAML double-quoted scalar, so line breaks survive.
+      const raw = withSource("x", STATIC).replace("'x'", JSON.stringify(stack))
+      expect(rulesAbout(raw)).toEqual(["pretendard-src-stack-unread"])
+    })
+
+    it("reads identifiers that start with a dash, a bar or a non-ASCII letter", () => {
+      const stack = "-apple-system, --face, _face, 애플고딕, Pretendard"
       expect(rulesAbout(withSource(stack, STATIC))).toEqual([])
+    })
+
+    it.each([
+      '"Pretendard \\\nVariable"',
+      String.raw`"Pretendard\20` + '\r\nVariable"',
+    ])("reads the line break in %j as CSS does", (stack) => {
+      const raw = withSource("x", VARIABLE).replace(
+        "'x'",
+        JSON.stringify(stack)
+      )
+      expect(rulesAbout(raw)).toEqual([])
     })
 
     it.each([

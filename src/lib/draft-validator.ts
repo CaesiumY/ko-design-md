@@ -2040,19 +2040,31 @@ const PRETENDARD_VARIANTS: Record<string, string> = {
   std: " Std",
 }
 
-/** One token of a `font-family` list: a quoted string, a comment, a comma, CSS
- *  white space (narrower than `\s`: a no-break space is part of a name), or a
- *  run of identifier characters. */
+/** One token of a `font-family` list, after line breaks are made `\n`: a
+ *  quoted string, a comment, a comma, CSS white space (narrower than `\s`: a
+ *  no-break space is part of a name), or a run of identifier characters. */
 const FAMILY_TOKEN =
-  /"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)'|\/\*[\s\S]*?\*\/|(,)|[ \t\n\r\f]+|((?:\\[0-9a-f]{1,6}[ \t\n\r\f]?|\\[\s\S]|(?!\/\*)[^ \t\n\r\f,"'\\])+)/giy
+  /"((?:\\[0-9a-f]{1,6}\n|\\[\s\S]|[^"\\\n])*)"|'((?:\\[0-9a-f]{1,6}\n|\\[\s\S]|[^'\\\n])*)'|\/\*[\s\S]*?\*\/|(,)|[ \t\n]+|((?:\\[0-9a-f]{1,6}[ \t\n]?|\\[\s\S]|(?!\/\*)[^ \t\n,"'\\])+)/giy
 
-const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([\s\S]))/gi
+const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})[ \t\n]?|([\s\S]))/gi
+
+// What an unquoted word has to be for the list to be valid CSS.
+const IDENT_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}[ \t\n]?|[^0-9a-f\n])`
+const CSS_IDENT = new RegExp(
+  String.raw`^(?:--|-?(?:[a-z_]|[\u0080-\uffff]|${IDENT_ESCAPE}))(?:[a-z0-9_-]|[\u0080-\uffff]|${IDENT_ESCAPE})*$`,
+  "i"
+)
+
+/** Keywords that a list cannot hold beside other names. */
+const CSS_WIDE_KEYWORD =
+  /^(?:inherit|initial|unset|revert|revert-layer|default)$/i
 
 function decodeCssEscapes(text: string): string {
   return text.replace(
     CSS_ESCAPE,
     (_, hex: string | undefined, char: string) => {
-      if (!hex) return char
+      // A backslash before a line break continues a string.
+      if (!hex) return char === "\n" ? "" : char
       const code = Number.parseInt(hex, 16)
       return String.fromCodePoint(code > 0 && code <= 0x10ffff ? code : 0xfffd)
     }
@@ -2061,32 +2073,39 @@ function decodeCssEscapes(text: string): string {
 
 /** The names a `font-family` list asks for, as a browser reads them: a quoted
  *  name is its contents exactly, an unquoted one is its identifiers joined by
- *  one space, and an escape stands for its character. `null` for a list with an
- *  unclosed quote or comment, a dangling backslash, or a quoted name with text
- *  beside it: a browser drops or rereads such a list, so there is no first name
- *  to judge. Other syntax errors are not looked for. */
+ *  one space, and an escape stands for its character. `null` for a list a
+ *  browser drops or rereads (an empty name, an unclosed quote or comment, a
+ *  quoted name with text beside it, a word that is no identifier, a CSS-wide
+ *  keyword among other names), so it has no first name to judge. */
 function familyNamesOf(list: string): Array<string> | null {
+  const text = list.replace(/\r\n?|\f/g, "\n")
   const names: Array<string> = []
   let strings: Array<string> = []
   let words: Array<string> = []
-  let mixed = 0
+  let broken = 0
+  let keywords = 0
   const endName = () => {
-    if (strings.length + Math.min(words.length, 1) > 1) mixed++
+    if (strings.length + Math.min(words.length, 1) !== 1) broken++
+    if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
     names.push(strings.at(0) ?? words.join(" "))
     strings = []
     words = []
   }
   let read = 0
-  for (const found of list.matchAll(FAMILY_TOKEN)) {
+  for (const found of text.matchAll(FAMILY_TOKEN)) {
     read = found.index + found[0].length
     const [, double, single, comma, word] = found as Array<string | undefined>
     const quoted = double ?? single
     if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
-    else if (word !== undefined) words.push(decodeCssEscapes(word))
     else if (comma !== undefined) endName()
+    else if (word !== undefined) {
+      if (!CSS_IDENT.test(word)) broken++
+      words.push(decodeCssEscapes(word))
+    }
   }
   endName()
-  return read === list.length && mixed === 0 ? names : null
+  if (read !== text.length || broken > 0) return null
+  return keywords > 0 && names.length > 1 ? null : names
 }
 
 /** The dynamic subset sheet under `dist/web/` that declares a
@@ -2124,7 +2143,16 @@ function checkPretendardSource(
   const [, variableBefore, variant, variableAfter] = sheet
   const declared = `Pretendard${variant ? PRETENDARD_VARIANTS[variant.toLowerCase()] : ""}${variableBefore || variableAfter ? " Variable" : ""}`
   const names = familyNamesOf(stack)
-  if (!names) return issues
+  if (!names) {
+    issues.push(
+      warn(
+        "pretendard-src-stack-unread",
+        "frontmatter",
+        `the \`${stackName}\` stack is not a list a browser takes as written, so its pair with \`${key}\` was not checked. Look for a stray or missing comma or quote, or a name that needs quotes.`
+      )
+    )
+    return issues
+  }
   const asked = names.find((name) => PRETENDARD_FAMILY.test(name))
   if (asked?.toLowerCase() === declared.toLowerCase()) return issues
   const [problem, fix] =
