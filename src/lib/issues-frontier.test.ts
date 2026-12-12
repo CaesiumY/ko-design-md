@@ -380,6 +380,7 @@ describe("buildFrontier", () => {
     ["on the heading line", "## Blocked by: #882"],
     ["in a bold heading", "## **Blocked by**\n\n#882"],
     ["in a list under a Blocked by: line", "Blocked by:\n- #882"],
+    ["in a list under a bare Blocked by line", "Blocked by\n- #882"],
     ["in a list under a bold Blocked by line", "**Blocked by**\n- #882"],
     [
       "in a list after a blank line under a Blocked by: line",

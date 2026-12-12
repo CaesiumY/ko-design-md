@@ -340,8 +340,8 @@ function visibleLines(body: string): Array<string> {
   return lines
 }
 
-// A `Blocked by:` or bold `**Blocked by**` line naming nothing leads a list
-// on the lines below; it runs to the first blank line after its items, or to
+// A `Blocked by` line naming nothing (`Blocked by:`, `**Blocked by**`, or
+// bare) leads a list on the lines below; it runs to the first blank line after its items, or to
 // a heading or a rule.
 const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
 const leadsList = (line: string) =>
