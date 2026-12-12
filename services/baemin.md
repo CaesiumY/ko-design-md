@@ -1280,7 +1280,7 @@ iOS 상태표시줄 아래 위치하는 검색 화면 헤더. 좌측 `←` back,
 11. https://noonnu.cc/en/font_page/55 — 도현체 SIL OFL 1.1 라이선스
 12. https://www.newswatch.kr/news/articleView.html?idxno=57219 — 배달이친구들 한명수 CCO 인용
 13. https://www.iconsumer.or.kr/news/articleView.html?idxno=4988 — 배민 폰트 마케팅, B급 문화 페르소나
-14. https://www.baemin.com — 배민 웹. 페이지가 싣는 `_next/static/css/` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-color-*`·`--sem-*`·`--com-*` 커스텀 프로퍼티를 담는다.
+14. https://www.baemin.com — 배민 웹. 페이지가 싣는 `_next/static/css/` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-color-*`·`--sem-*`·`--com-*` 커스텀 프로퍼티를 담는다. 같은 페이지가 jsDelivr 의 Pretendard Variable v1.3.9 스타일시트를 `<link rel="stylesheet">` 로 부른다.
 15. https://ceo.baemin.com — 배민 사장님 사이트. 페이지가 싣는 `ceo-cdn.baemin.com` 스타일시트(해시 파일명이라 페이지에서 찾아 연다)가 `--ref-blue-*`·`--sem-blue-*` 커스텀 프로퍼티를 담는다.
 16. https://www.woowahan.com/fonts/license — 우아한형제들의 배달의민족 글꼴 라이선스 정책. 무료 배포 글꼴(한나체, 한나체 Air, 한나체 Pro, 주아체, 도현체, 연성체 등)의 사용 범위, 예약 글꼴 이름과 SIL Open Font License 1.1 전문을 싣는다. **봇 요청에는 403을 반환한다(WAF)** — 브라우저로 열어야 읽힌다.
 17. https://github.com/orioncactus/pretendard — Pretendard 저장소. 글꼴과 라이선스(SIL Open Font License 1.1), 버전별 웹 글꼴 스타일시트를 싣는다.

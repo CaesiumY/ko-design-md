@@ -18,10 +18,8 @@
 // "exact" above is about the set (no headroom, no repeats) and not about
 // spelling; the same name written twice, however cased, fails as a repeat.
 //
-// What the register is not: it does not say a font is *wanted*. baemin keeps
-// "BM HANNA Air" because its declaration and `NOTICE` line are there for a
-// later preview change (removing them is its own work); a font a preview
-// should show and does not is a defect to fix, not a line to add here.
+// What the register is not: it does not say a font is *wanted*. A font a
+// preview should show and does not is a defect to fix, not a line to add here.
 //
 // Only the unused-declaration check reads this list. Load failures are not
 // judged here (ADR 0021); a check for them would need a list of its own, since
@@ -33,6 +31,4 @@ import type { UnusedFontList } from "./font-usage"
 export const UNUSED_FONT_DECLARATIONS_FILE =
   "src/lib/unused-font-declarations.ts"
 
-export const UNUSED_FONT_DECLARATIONS: UnusedFontList = {
-  baemin: ["BM HANNA Air"],
-}
+export const UNUSED_FONT_DECLARATIONS: UnusedFontList = {}
