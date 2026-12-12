@@ -419,7 +419,10 @@ describe("buildFrontier", () => {
       "in a loose list under a Blocked by: line",
       "Blocked by:\n\n- #1\n\n- #882\n",
     ],
-    ["in an indented line after a blank line in an item", "Blocked by:\n- #1\n\n  also #882"],
+    [
+      "in an indented line after a blank line in an item",
+      "Blocked by:\n- #1\n\n  also #882",
+    ],
     ["in the second item of a loose list", "Blocked by:\n- #1\n\n- #882\n"],
     [
       "in a loose numbered list under a bold line",
@@ -429,6 +432,12 @@ describe("buildFrontier", () => {
       "after a nested Blocked by heading inside the section",
       "## Blocked by\n### Blocked by\n#12\n### 다른\n#882",
     ],
+    ["on an underscore bold Blocked by: line", "__Blocked by:__ #882"],
+    [
+      "in a list under an underscore bold Blocked by line",
+      "__Blocked by__\n- #882",
+    ],
+    ["in an underscore bold heading", "## __Blocked by__\n\n#882"],
     [
       "in a lower heading inside the section",
       "## Blocked by\n### Waiting on #882",

@@ -224,14 +224,14 @@ export interface Frontier {
 }
 
 // The wayfinder fallback for repositories without issue dependencies: a line
-// that starts with `Blocked by` (any case, `Blocked-by`, bold; as a list or
-// checkbox item, or in a quote). With a colon after `by` (spaces before it
+// that starts with `Blocked by` (any case, `Blocked-by`, bold with `*` or `_`;
+// as a list or checkbox item, or in a quote). With a colon after `by` (spaces before it
 // too) every issue reference on the line counts. Without one the next word
 // has to be a reference, bold or in a link or code, which keeps prose out
 // (`Blocked by design, ...`); the price is that such a line counts later
 // references too (`Blocked by #1's author, #2`).
 const BLOCKED_BY_LINE =
-  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?\**blocked[ \t-]+by\b\**[ \t]*(:?)\**[ \t]*(.*)$/gim
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?[*_]*blocked[ \t-]+by(?![0-9A-Za-z])[*_]*[ \t]*(:?)[*_]*[ \t]*(.*)$/gim
 const STARTS_WITH_REF = /^[[(`*_]*(?:[\w.-]+\/[\w.-]+)?#\d/
 // `#123` and not `owner/repo#123`. The full form and the address of this
 // repository's own issues are not read either: this module does not know the
@@ -243,7 +243,8 @@ const ISSUE_REF = /(?<![0-9A-Za-z/])#(\d+)/g
 // immediately`) blocks nothing. A setext heading (text underlined with `===`)
 // does not end it.
 // `#123` alone on a line is not a heading: a heading needs a space after `#`.
-const BLOCKED_BY_HEADING = /^ {0,3}(#{1,6})[ \t]+\**blocked[ \t-]+by\b(.*)$/i
+const BLOCKED_BY_HEADING =
+  /^ {0,3}(#{1,6})[ \t]+[*_]*blocked[ \t-]+by(?![0-9A-Za-z])(.*)$/i
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]|$)/
 const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
 // A backtick fence opens only if no backtick follows on its line, as CommonMark
@@ -352,7 +353,7 @@ const LIST_ITEM = /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]/
 const ITEM_CONTINUATION = /^(?: {2,}|\t)\S/
 const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
 const leadsList = (line: string) =>
-  BLOCKED_BY_LEAD.exec(line)?.[2].replace(/[*:\s]/g, "") === ""
+  BLOCKED_BY_LEAD.exec(line)?.[2].replace(/[*_:\s]/g, "") === ""
 
 function blockedBySection(
   lines: Array<string>,
