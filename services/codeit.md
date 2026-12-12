@@ -2,7 +2,7 @@
 name: 코드잇
 slug: codeit
 category: education
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 created_at: "2026-07-16"
 lang: ko
 logo: https://getdesign.kr/logos/codeit.webp
@@ -483,7 +483,7 @@ purple만 시맨틱 토큰을 거치고 나머지 5종은 프리미티브 스텝
 
 ⚠ **docs↔웹폰트 weight 불일치**: docs는 Bold를 600으로 정의하나 [src:9], 공개 웹폰트(핀 고정본 [src:40], 공식 비고정본 [src:39] 둘 다)에는 600 페이스가 없다(100/300/400/500/700만 제공). `font-weight: 600` 지정 시 브라우저가 반올림/합성한다 — docs 정의(600)를 frontmatter `typography:` 맵에 그대로 채택하고 웹폰트 갭은 이 문단으로 병기한다. **소비자 구현 시 주의**: 600 페이스가 실재하지 않으므로, 이 카탈로그의 프리뷰 HTML은 실제로 렌더 가능한 **700**(웹폰트가 제공하는 최근접 Bold)을 사용한다. `font-weight: 600`을 그대로 쓰면 브라우저별 합성 결과(700 또는 500로 스냅)가 달라질 수 있으니, Bold 표현은 700로 고정하는 편이 프리뷰와 일치한다. 웹폰트 로드 URL은 핀 고정본(`spoqa-han-sans@3.3.0`, [src:40])을 우선하며, 공식 경로([src:39])는 `@latest`라 재현성이 낮다.
 
-Spoqa Han Sans Neo 는 Spoqa 가 저작권자이고 SIL Open Font License 1.1 이 적용된 서체다 [src:41][src:42]. 이 라이선스는 서체만 따로 파는 것이 아니면 사용, 임베딩, 재배포를 허용한다 [src:41]. `font-display-src` 에는 3.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css 를 적었다 [src:40]. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Spoqa Han Sans Neo` 와 같다.
+Spoqa Han Sans Neo 는 Spoqa 가 저작권자이고 SIL Open Font License 1.1 이 적용된 서체다 [src:41][src:42]. 이 라이선스는 사용, 임베딩, 수정, 재배포를 허용하되 조건이 붙는다. 주요 조건은 서체만 따로 팔 수 없고, 재배포하는 사본마다 저작권 고지와 라이선스 전문을 함께 실으며, 수정한 판도 같은 라이선스로 배포하고 허락 없이 예약 글꼴 이름(`Spoqa Han Sans Neo` 등)을 쓸 수 없다는 것이다 [src:41]. `font-display-src` 에는 3.3.0 으로 고정한 https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css 를 적었다 [src:40]. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Spoqa Han Sans Neo` 와 같다.
 
 ## Spacing
 
@@ -840,4 +840,4 @@ Anatomy 3요소 — Filter Button(적용 필터 유무로 on/off), Filter Header
 39. https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css — 공식 웹폰트 CSS(비고정 @latest 경로)
 40. https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css — 핀 고정 웹폰트 CSS(font-display-src로 채택)
 41. https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/LICENSE — [src:40] 과 같은 패키지 판에 실린 라이선스 전문. Spoqa Han Sans Neo 를 예약 글꼴 이름으로 두고 SIL Open Font License 1.1 을 적용한다고 밝힌다.
-42. https://github.com/spoqa/spoqa-han-sans/blob/master/LICENSE — 권리자 Spoqa 의 서체 저장소에 있는 라이선스 전문. [src:41] 과 같은 저작권 줄과 SIL Open Font License 1.1 을 싣는다.
+42. https://github.com/spoqa/spoqa-han-sans/blob/main/LICENSE — 권리자 Spoqa 의 서체 저장소에 있는 라이선스 전문. [src:41] 과 같은 저작권 줄과 SIL Open Font License 1.1 을 싣는다.
