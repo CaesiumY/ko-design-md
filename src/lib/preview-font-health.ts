@@ -113,11 +113,12 @@ function normalizeFamily(name: string): string {
  * (line breaks, runs of space and comments between them included); a quoted
  * name keeps the text as written, `/*` inside the quotes included.
  *
- * Read by pattern, not by a CSS parser, so three spellings are outside it and
+ * Read by pattern, not by a CSS parser, so four spellings are outside it and
  * a family written that way is simply not listed: a CSS escape in the name
  * (`\\30 `), a `}` inside the block before `font-family` (a `data:` URI in an
  * earlier descriptor; Google Fonts and the font CDNs here write `font-family`
- * first), and a family list with commas, which `@font-face` does not allow.
+ * first), a quoted name holding `;`, and a family list with commas, which
+ * `@font-face` does not allow.
  * A family not listed cannot be reported unused, so each of these errs towards
  * silence, never towards a false failure.
  */
@@ -132,6 +133,10 @@ export function fontFamiliesOfCss(css: string): Array<string> {
     if (!family) continue
     const written = family[1].trim()
     const unquoted = !/^["']/.test(written)
+    // A quoted name holding `;` or `}` is cut short by the pattern above, and
+    // the cut name is not the one `document.fonts` reports.
+    if (!unquoted && !(written.length > 1 && written.endsWith(written[0])))
+      continue
     const stripped = written.replace(/^["']|["']$/g, "")
     // Only an unquoted name is read as words joined by one space.
     const name = unquoted ? stripped.replace(/\s+/g, " ") : stripped

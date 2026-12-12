@@ -99,6 +99,22 @@ describe("fontFamiliesOfCss", () => {
     ).toEqual(["Foo /* x */ Bar"])
   })
 
+  it("leaves out a quoted name that a semicolon or brace cuts short", () => {
+    expect(
+      fontFamiliesOfCss(
+        "@font-face { font-family: 'A;B'; src: url(a) } @font-face { font-family: 'C}D'; src: url(b) } @font-face { font-family: 'E'; src: url(c) }"
+      )
+    ).toEqual(["E"])
+  })
+
+  it("is not confused by a brace or a rule inside a comment, or an unclosed comment", () => {
+    expect(
+      fontFamiliesOfCss(
+        "/* } ; @font-face { font-family: Ghost; src: url(g) } */ @font-face { font-family: Real; src: url(r) } /* never closed @font-face { font-family: Late; src: url(l) }"
+      )
+    ).toEqual(["Real"])
+  })
+
   it("keeps the text of a quoted name as it was written", () => {
     expect(
       fontFamiliesOfCss("@font-face { font-family: 'Noto  Sans'; src: url(a) }")
