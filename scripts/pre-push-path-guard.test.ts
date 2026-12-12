@@ -161,6 +161,34 @@ describe("parseAddedLines", () => {
       },
     ])
   })
+
+  it("합치기 커밋은 어느 부모에도 없던 줄(합치며 새로 쓴 줄)만 낸다", () => {
+    // git log -p --cc 가 합치기 커밋에 내는 꼴. 앞 두 칸이 부모마다의 표시다.
+    // " +" 와 "+ " 는 한쪽 부모에서 온 줄이라 그 부모의 커밋에서 이미 본다.
+    const merge = [
+      `${COMMIT_MARK}eeee555 main 을 합친다`,
+      "",
+      "diff --cc f.txt",
+      "index bec2106,460fe7d..3eacd84",
+      "--- a/f.txt",
+      "+++ b/f.txt",
+      "@@@ -2,1 -2,1 +2,3 @@@",
+      " -옆 가지 줄",
+      " +main 에서 온 줄",
+      "+ 옆 가지에서 온 줄",
+      "++합치며 쓴 줄",
+      "",
+    ].join("\n")
+    expect(parseAddedLines(merge)).toEqual([
+      {
+        commit: "eeee555",
+        subject: "main 을 합친다",
+        file: "f.txt",
+        line: 4,
+        text: "합치며 쓴 줄",
+      },
+    ])
+  })
 })
 
 describe("pushRanges", () => {

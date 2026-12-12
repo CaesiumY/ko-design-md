@@ -53,8 +53,11 @@ export function findUserFolderPath(line) {
 /** git log 출력에서 커밋이 시작하는 줄의 머리. diff 의 내용 줄은 +, -, 공백, \ 로 시작해 겹치지 않는다. */
 export const COMMIT_MARK = "\x1e"
 
-/** 덩이 머리 `@@ -옛 시작[,줄 수] +새 시작[,줄 수] @@`. 새 시작이 더한 첫 줄의 번호다. */
-const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/
+/**
+ * 덩이 머리 `@@ -옛 시작[,줄 수] +새 시작[,줄 수] @@`. 새 시작이 더한 첫 줄의 번호다.
+ * 합치기 커밋의 결합 diff(--cc)는 부모마다 `-옛 시작` 이 붙고 `@` 가 부모 수보다 하나 많다.
+ */
+const HUNK_HEADER = /^(@{2,}) (?:-\d+(?:,\d+)? )+\+(\d+)(?:,\d+)? \1/
 
 /**
  * `git log --format=<COMMIT_MARK>%H %s -p --unified=0` 출력에서 커밋마다 더한 줄을 뽑는다.
@@ -68,6 +71,8 @@ export function parseAddedLines(log) {
   let file = null
   let nextLine = 0
   let inHunk = false
+  // 줄 머리에서 부모마다 한 칸씩 쓰는 표시의 칸 수. 보통 커밋은 1, 합치기 커밋은 부모 수.
+  let parents = 1
   for (const raw of log.split("\n")) {
     if (raw.startsWith(COMMIT_MARK)) {
       const head = raw.slice(COMMIT_MARK.length)
@@ -86,23 +91,28 @@ export function parseAddedLines(log) {
     const hunk = HUNK_HEADER.exec(raw)
     if (hunk) {
       inHunk = true
-      nextLine = Number(hunk[1])
+      parents = hunk[1].length - 1
+      nextLine = Number(hunk[2])
       continue
     }
     if (!inHunk) {
       if (raw.startsWith("+++ ")) file = targetPath(raw.slice(4))
       continue
     }
-    if (raw.startsWith("+") && file !== null) {
+    const marks = raw.slice(0, parents)
+    // "-" 가 든 줄은 결과에 없는 줄이다. 결과에 있는 줄 가운데 모든 부모에 대해 "+" 인 줄만
+    // 이 커밋이 새로 쓴 줄이다. 한쪽 부모에서 온 줄은 그 부모의 커밋에서 본다.
+    if (file === null || marks.includes("-") || marks.length < parents) continue
+    if (/^\+*$/.test(marks)) {
       added.push({
         commit,
         subject,
         file,
         line: nextLine,
-        text: raw.slice(1).replace(/\r$/, ""),
+        text: raw.slice(parents).replace(/\r$/, ""),
       })
-      nextLine += 1
     }
+    nextLine += 1
   }
   return added
 }
@@ -203,7 +213,7 @@ function addedLinesIn(revs) {
     "--no-ext-diff",
     "--no-textconv",
     "--no-renames",
-    "--diff-merges=first-parent",
+    "--cc",
     ...revs,
     "--",
   ])
