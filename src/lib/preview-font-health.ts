@@ -16,6 +16,8 @@
 //
 // The reason fonts are fetched from other servers at all is ADR 0016.
 
+import { blankCssComments } from "./selector-text"
+
 export type PreviewTheme = "light" | "dark"
 
 /** One request the page made, as the browser reported it. */
@@ -109,8 +111,7 @@ function normalizeFamily(name: string): string {
  * Found wherever the rule sits (inside `@media` too), `@FONT-FACE` included.
  * An unquoted name is returned as CSS reads it, its words joined by one space
  * (line breaks, runs of space and comments between them included); a quoted
- * name keeps the text as written, except that a comment written inside the
- * quotes is taken out and leaves a space (a misreading, but towards silence).
+ * name keeps the text as written, `/*` inside the quotes included.
  *
  * Read by pattern, not by a CSS parser, so three spellings are outside it and
  * a family written that way is simply not listed: a CSS escape in the name
@@ -121,8 +122,9 @@ function normalizeFamily(name: string): string {
  * silence, never towards a false failure.
  */
 export function fontFamiliesOfCss(css: string): Array<string> {
-  // A comment between the words of an unquoted name is white space to CSS.
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, " ")
+  // A comment between the words of an unquoted name is white space to CSS; the
+  // same characters inside quotes are part of the name and stay.
+  const text = blankCssComments(css)
   const found: Array<string> = []
   const seen = new Set<string>()
   for (const block of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {

@@ -91,6 +91,14 @@ describe("fontFamiliesOfCss", () => {
     ).toEqual(["Noto Sans KR", "Foo Bar"])
   })
 
+  it("keeps a comment-looking text inside a quoted name, as the browser reports it", () => {
+    expect(
+      fontFamiliesOfCss(
+        "@font-face { font-family: 'Foo /* x */ Bar'; src: url(a) }"
+      )
+    ).toEqual(["Foo /* x */ Bar"])
+  })
+
   it("keeps the text of a quoted name as it was written", () => {
     expect(
       fontFamiliesOfCss("@font-face { font-family: 'Noto  Sans'; src: url(a) }")
