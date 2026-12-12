@@ -75,6 +75,10 @@
       --ll-fs-body1: 17px;
       --ll-fs-body3: 13px;
       --ll-fs-body5: 11px;
+      /* Pretendard 는 앞의 Variable 글꼴을 못 받을 때 이어받는 예비 */
+      --ll-font-sans: "Pretendard Variable", Pretendard, -apple-system,
+        BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR",
+        sans-serif;
 
       /* ---- Spacing (design.md Spacing, 4px base) ---- */
       --ll-space-1: 4px;
@@ -110,7 +114,7 @@
       --rule-strong: var(--ll-border-normal);
     }
 
-    body { overflow-x: hidden; }
+    body { overflow-x: hidden; font-family: var(--ll-font-sans); }
 
     .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
