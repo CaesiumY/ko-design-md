@@ -2,10 +2,11 @@ import { spawnSync } from "node:child_process"
 import { stripVTControlCharacters } from "node:util"
 import { beforeAll, describe, expect, it } from "vitest"
 
-// vitest loads vite.config.ts with every site plugin. A plugin that starts
-// something on the test server and never stops it costs every test run the
-// full teardown timeout, and the run still passes, so nothing else notices.
-// A real vitest run is the only place that shows it.
+// vitest loads vite.config.ts and the site plugins it keeps for tests (all but
+// Nitro, see vite.config.ts). A plugin that starts something on the test server
+// and never stops it costs every test run the full teardown timeout, and the
+// run still passes, so nothing else notices. A real vitest run is the only
+// place that shows it.
 
 const ROOT = process.cwd()
 // Any small test file that imports no plugin-built module will do: the run
