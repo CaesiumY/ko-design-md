@@ -124,7 +124,10 @@ function verdictOf(statuses: ReadonlySet<string>): FamilyVerdict {
   return "unsettled"
 }
 
-/** Declared on purpose and never used: `slug` → family names, exact. */
+/**
+ * Declared on purpose and never used: `slug` → family names, exact as a set
+ * and matched without regard to case.
+ */
 export type UnusedFontList = Readonly<Record<string, ReadonlyArray<string>>>
 
 export interface FamilyRef {
