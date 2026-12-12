@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   COMMIT_MARK,
+  findOffendingLines,
   findUserFolderPath,
+  formatReport,
   parseAddedLines,
   pushRanges,
 } from "./pre-push-path-guard.mjs"
@@ -33,6 +35,12 @@ describe("findUserFolderPath", () => {
     ["file 주소의 맥 경로", `file:///${USERS}/kim/a.html`],
     ["AppData 아래(역슬래시)", `${APPDATA}${BS}Local${BS}Temp${BS}x`],
     ["AppData 아래(빗금)", `~/${APPDATA}/Roaming/Claude`],
+    ["끝에 빗금이 없는 맥 홈 폴더", `cd /${USERS}/kim`],
+    ["따옴표로 끝나는 맥 홈 폴더", `p = "/${USERS}/kim"`],
+    ["콜론 뒤에 붙은 맥 경로", `cwd:/${USERS}/kim/x`],
+    ["HTML 태그 바로 뒤의 맥 경로", `<code>/${USERS}/kim/x</code>`],
+    ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
+    ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
   ])("걸린다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).not.toBeNull()
   })
@@ -47,8 +55,22 @@ describe("findUserFolderPath", () => {
     ["환경 변수 자리표시", `%${APPDATA.toUpperCase()}%${BS}Claude`],
     ["AppData 낱말만", `${APPDATA} 폴더는 올리지 않는다`],
     ["Users 폴더 자체", `C:${BS}${USERS}${BS}`],
+    ["공용 폴더", `C:${BS}${USERS}${BS}Public${BS}Documents`],
+    ["기본 프로필 폴더", `C:${BS}${USERS}${BS}Default${BS}`],
+    ["맥 공유 폴더", `/${USERS}/Shared/x`],
+    ["이름 자리에 USERNAME", `C:${BS}${USERS}${BS}USERNAME${BS}`],
+    ["이름 자리에 말줄임", `C:${BS}${USERS}${BS}...${BS}x`],
+    ["PowerShell 환경 변수", `$env:${APPDATA.toUpperCase()}${BS}Claude`],
+    ["셸 변수", `$${APPDATA.toUpperCase()}/x`],
+    ["주소 경로 안의 Git Bash 꼴", `https://example.com/c/${USERS}/kim/`],
   ])("걸리지 않는다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).toBeNull()
+  })
+
+  it("걸린 부분은 경로부터 시작하고 앞의 따옴표나 공백을 넣지 않는다", () => {
+    expect(findUserFolderPath(`cwd: "/${USERS}/kim/projects"`)).toBe(
+      `/${USERS}/kim`
+    )
   })
 })
 
@@ -161,10 +183,26 @@ describe("pushRanges", () => {
   })
 })
 
-describe("findUserFolderPath 가 돌려주는 부분", () => {
-  it("경로 앞의 따옴표나 공백은 넣지 않는다", () => {
-    expect(findUserFolderPath(`cwd: "/${USERS}/kim/projects"`)).toBe(
-      `/${USERS}/kim/`
-    )
+describe("findOffendingLines 와 formatReport", () => {
+  const pathLine = {
+    commit: "c".repeat(40),
+    subject: "경로를 넣은 커밋",
+    file: "docs/note.md",
+    line: 3,
+    text: `결과: C:/${USERS}/kim/out.json`,
+  }
+  const cleanLine = { ...pathLine, line: 4, text: "결과: out.json" }
+
+  it("두 가지가 같은 커밋을 나눠 가져 같은 줄이 두 번 와도 한 번만 낸다", () => {
+    const hits = findOffendingLines([pathLine, cleanLine, pathLine])
+    expect(hits.map((hit) => hit.line)).toEqual([3])
+  })
+
+  it("알림이 커밋, 파일과 줄, 걸린 경로, 고치는 법을 말한다", () => {
+    const report = formatReport(findOffendingLines([pathLine]))
+    expect(report).toContain("cccccccccc 경로를 넣은 커밋")
+    expect(report).toContain(`docs/note.md:3  C:/${USERS}/kim`)
+    expect(report).toContain("git commit --amend")
+    expect(report).toContain("git rebase -i")
   })
 })

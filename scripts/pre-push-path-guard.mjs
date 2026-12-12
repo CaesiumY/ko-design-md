@@ -6,9 +6,16 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-const BACKTICK = "`"
-// 이름 자리가 <이름>, {user}, $USER, %USERNAME% 처럼 자리표시면 실제 경로가 아니다.
-const NAME = String.raw`(?![<{$%])[^\\/\s"'` + BACKTICK + "]+"
+const SEGMENT_CHAR = String.raw`[^\\/\s"'` + "`" + "]"
+const SEGMENT_END = String.raw`(?:[\\/\s"'` + "`" + "]|$)"
+// 이름 자리가 <이름>, {user}, $USER, %USERNAME% 같은 자리표시이거나, 사람이 아닌 공용 프로필
+// (Public, Default, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 ... 이면 실제 경로가 아니다.
+const NAME =
+  String.raw`(?![<{$%])(?!(?:Public|Default|Shared|USERNAME|username|\.\.\.)` +
+  SEGMENT_END +
+  ")" +
+  SEGMENT_CHAR +
+  "+"
 
 const USER_FOLDER_PATTERNS = [
   // 드라이브 문자 뒤의 Users 폴더. 드라이브 문자만 찾으면 https:// 의 "s:/" 에 걸린다.
@@ -16,16 +23,16 @@ const USER_FOLDER_PATTERNS = [
     String.raw`(?<![A-Za-z0-9])[A-Za-z]:[\\/]+Users[\\/]+` + NAME,
     "i"
   ),
-  // 맥 홈 폴더와 Git Bash 의 /c/Users. 주소와 상대 경로 안의 /Users/ 를 피하려고
-  // 줄 머리, 공백, 따옴표, 여는 괄호류, file:// 뒤에서만 찾는다.
+  // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
+  // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
   new RegExp(
-    String.raw`(?<=^|[\s"'(=,[{` +
-      BACKTICK +
-      String.raw`]|file://)(?:/[A-Za-z])?/Users/` +
-      NAME +
-      "/"
+    String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
   ),
-  new RegExp(String.raw`(?<![A-Za-z0-9%])AppData[\\/]+[^\\/\s"'%]+`, "i"),
+  // $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다.
+  new RegExp(
+    String.raw`(?<![\w$%:.-])AppData[\\/]+[^\\/\s"'%` + "`" + "]+",
+    "i"
+  ),
 ]
 
 /**
@@ -71,18 +78,14 @@ export function parseAddedLines(log) {
       inHunk = false
       continue
     }
-    if (!inHunk) {
-      if (raw.startsWith("+++ ")) file = targetPath(raw.slice(4))
-      const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)
-      if (hunk) {
-        inHunk = true
-        nextLine = Number(hunk[1])
-      }
+    const hunk = HUNK_HEADER.exec(raw)
+    if (hunk) {
+      inHunk = true
+      nextLine = Number(hunk[1])
       continue
     }
-    if (raw.startsWith("@@")) {
-      const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)
-      if (hunk) nextLine = Number(hunk[1])
+    if (!inHunk) {
+      if (raw.startsWith("+++ ")) file = targetPath(raw.slice(4))
       continue
     }
     if (raw.startsWith("+") && file !== null) {
@@ -98,6 +101,9 @@ export function parseAddedLines(log) {
   }
   return added
 }
+
+/** 덩이 머리 `@@ -옛 시작[,줄 수] +새 시작[,줄 수] @@`. 새 시작이 더한 첫 줄의 번호다. */
+const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/
 
 /** `+++ b/경로` 의 경로. 지운 파일(/dev/null)은 null. */
 function targetPath(spec) {
@@ -136,9 +142,14 @@ export function pushRanges(stdin, hasCommit) {
  * @param {ReturnType<typeof parseAddedLines>} addedLines
  */
 export function findOffendingLines(addedLines) {
+  // 한 번에 올리는 가지 둘이 같은 커밋을 나눠 가지면 같은 줄이 두 번 온다.
+  const seen = new Set()
   return addedLines.flatMap((added) => {
     const found = findUserFolderPath(added.text)
-    return found === null ? [] : [{ ...added, found }]
+    const key = `${added.commit}\0${added.file}\0${added.line}`
+    if (found === null || seen.has(key)) return []
+    seen.add(key)
+    return [{ ...added, found }]
   })
 }
 

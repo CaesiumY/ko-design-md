@@ -165,16 +165,17 @@ git rebase --signoff origin/main
 git push --force-with-lease
 ```
 
-
 ## 5-1. 올리기 전 경로 검사
 
 `pnpm install` 을 하면 git 이 저장소의 `.githooks` 폴더를 훅 폴더로 씁니다(`prepare` 스크립트가 `core.hooksPath` 를 정합니다). 그 안의 `pre-push` 훅은 올라갈 커밋을 하나씩 보고, 파일에 더한 줄에 작업한 PC 의 사용자 폴더 경로(드라이브 문자 뒤의 `Users\<이름>\`, 맥의 `/Users/<이름>/`, `AppData` 아래 경로)가 있으면 올리기를 멈춥니다. 공개 저장소라 한번 올라간 커밋은 가지를 지워도 받아 간 사본에 남기 때문입니다.
 
 - 가지 끝이 아니라 커밋마다 봅니다. 중간 커밋에서 넣고 뒤 커밋에서 지운 줄도 걸립니다.
-- 커밋 메시지는 보지 않습니다.
+- 커밋 메시지와 바이너리 파일(이미지, 글꼴 등)의 내용은 보지 않습니다.
 - 걸리면 커밋과 파일, 줄을 알려 줍니다. 그 줄을 고쳐 그 커밋을 다시 만드세요(마지막 커밋은 `git commit --amend`, 앞 커밋은 `git rebase -i`).
 - 판정은 `scripts/pre-push-path-guard.mjs` 에 있고, 걸려야 하는 줄과 걸리면 안 되는 줄의 표는 `scripts/pre-push-path-guard.test.ts` 에 있습니다. 경로가 아닌데 걸린 줄은 그 표에 더해 고칩니다.
-- 훅은 Node 기본 기능만 써서 `node_modules` 가 없는 워크트리에서도 돕니다. `pnpm install` 을 한 번도 하지 않은 클론에서는 돌지 않습니다.
+- 훅은 Node 기본 기능만 써서 `node_modules` 가 없는 워크트리에서도 돕니다. git 을 부르는 프로그램이 `node` 를 찾지 못하면 그렇다고 알리고 올리기를 멈춥니다.
+- `pnpm install` 을 한 번도 하지 않은 클론에서는 돌지 않습니다. `core.hooksPath` 를 이미 다른 폴더로 정해 두었으면 `prepare` 는 그 값을 덮지 않으므로, 이 검사를 쓰려면 직접 `git config core.hooksPath .githooks` 로 바꿉니다. 이 값이 정해지면 `.git/hooks` 안의 로컬 훅은 더는 돌지 않습니다.
+- 검사가 오류로 돌지 못하면 올리기를 멈춥니다. 원인을 확인한 뒤 꼭 올려야 하면 `git push --no-verify` 로 검사를 건너뜁니다.
 
 ---
 
