@@ -356,7 +356,8 @@ function visibleLines(body: string): Array<string> {
   const all = body.split(/\r?\n/)
   for (const [i, line] of all.entries()) {
     if (fence !== null && leavesContainer(line, fence)) fence = null
-    if (fence === null && line.trim() !== "") {
+    // A list inside an HTML comment is not drawn, so it sets no item column.
+    if (fence === null && !inComment && line.trim() !== "") {
       const column = itemTextColumn(line, itemText)
       const indent = line.length - line.trimStart().length
       if (column !== null) itemText = column

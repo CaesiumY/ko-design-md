@@ -487,6 +487,14 @@ describe("buildFrontier", () => {
       "in a deep fence under an item whose text is indented code",
       "-      code\n\n        ```\n        Blocked by: #882\n        ```",
     ],
+    [
+      "in a four-space fence after a list marker inside a comment",
+      "<!--\n- 예: #1 -->\n\n    ```\n    Blocked by: #882\n    ```",
+    ],
+    [
+      "in a four-space fence after a comment holding a list",
+      "<!--\n- 예\n  -->\n\n    ```\n    Blocked by: #882\n    ```",
+    ],
     // Past the list a four-space fence is indented code, which is read as text.
     [
       "in a four-space fence after a paragraph ends the list",
