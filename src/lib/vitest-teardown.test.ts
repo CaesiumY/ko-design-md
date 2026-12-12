@@ -2,11 +2,10 @@ import { spawnSync } from "node:child_process"
 import { stripVTControlCharacters } from "node:util"
 import { beforeAll, describe, expect, it } from "vitest"
 
-// vitest loads vite.config.ts and the site plugins in it (Nitro is left out
-// for tests, see vite.config.ts). A plugin that starts something on the test
-// server and never stops it costs every test run the full teardown timeout,
-// and the run still passes, so nothing else notices. A real vitest run is the
-// only place that shows it.
+// vitest builds its server from vite.config.ts. A plugin there that starts
+// something on the test server and never stops it costs every test run the
+// full teardown timeout, and the run still passes, so nothing else notices.
+// A real vitest run is the only place that shows it.
 
 const ROOT = process.cwd()
 // Any small test file that imports no plugin-built module will do: the run
@@ -14,8 +13,10 @@ const ROOT = process.cwd()
 const TARGET = "src/lib/cache-headers.test.ts"
 // Short enough that a hang fails this test in about a second, not the default 10.
 const TEARDOWN_MS = 1000
-// The child run and the hook that waits for it share one limit.
-const RUN_LIMIT_MS = 60_000
+const CHILD_LIMIT_MS = 60_000
+// Longer than the child's limit, so a killed child still reaches the assertions
+// with its output instead of failing the hook on time.
+const HOOK_LIMIT_MS = CHILD_LIMIT_MS + 10_000
 
 type VitestRun = { status: number | null; out: string }
 
@@ -33,7 +34,7 @@ function runVitestOnce(): VitestRun {
       TARGET,
       `--teardownTimeout=${TEARDOWN_MS}`,
     ],
-    { cwd: ROOT, encoding: "utf8", env, timeout: RUN_LIMIT_MS }
+    { cwd: ROOT, encoding: "utf8", env, timeout: CHILD_LIMIT_MS }
   )
   return {
     status: result.status,
@@ -45,7 +46,7 @@ describe("vitest with the site config", () => {
   let run: VitestRun
   beforeAll(() => {
     run = runVitestOnce()
-  }, RUN_LIMIT_MS)
+  }, HOOK_LIMIT_MS)
 
   it("passes the one file it runs", () => {
     expect(run.status, run.out).toBe(0)
