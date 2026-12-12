@@ -1,0 +1,343 @@
+// `pnpm issues:frontier` — the open issues a session can start, and which of
+// them another session may already be on. CLI wrapper:
+// scripts/issues-frontier.ts, which runs `gh` and `git`; what counts as
+// blocked or taken is decided here, where it is unit-tested.
+
+/**
+ * True when `text` (a branch name or a commit subject) names issue `n`: the
+ * number stands with no ASCII letter or digit on either side.
+ */
+export function mentionsIssue(text: string, n: number): boolean {
+  // Letters count as part of the number's neighbourhood so that hex runs in
+  // worktree names (`be0838`, `a6d243f`) and units (`375px`) are not issues.
+  // Korean and punctuation do not, so `이슈 876`, `(#893)` and `-877` match.
+  return new RegExp(`(?<![0-9A-Za-z])${n}(?![0-9A-Za-z])`).test(text)
+}
+
+/** An open issue as the frontier reads it. */
+export interface OpenIssue {
+  number: number
+  title: string
+  body: string
+  labels: Array<string>
+  assignees: Array<string>
+  /** Open issues blocking this one through GitHub's issue dependencies. */
+  openBlockers: number
+}
+
+/** One page of open issues, and where the next page starts. */
+export interface IssuePage {
+  issues: Array<OpenIssue>
+  /** Open issues in the repository, to check that every page was read. */
+  totalCount: number
+  /** The cursor for the next page; null on the last one. */
+  endCursor: string | null
+}
+
+// `issueDependenciesSummary.blockedBy` counts open blockers only, so a
+// blocker that is closed stops counting without any reading on this side.
+// `$owner` and `$name` are filled by `gh api graphql -F owner='{owner}'`,
+// which takes the repository from the clone's remote.
+export const FRONTIER_QUERY = `query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    issues(states: OPEN, first: 100, after: $after, orderBy: {field: CREATED_AT, direction: ASC}) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        body
+        labels(first: 30) { nodes { name } }
+        assignees(first: 10) { nodes { login } }
+        issueDependenciesSummary { blockedBy }
+      }
+    }
+  }
+}`
+
+interface IssueNode {
+  number: number
+  title: string
+  body: string | null
+  labels: { nodes: Array<{ name: string }> }
+  assignees: { nodes: Array<{ login: string }> }
+  issueDependenciesSummary: { blockedBy: number }
+}
+
+interface FrontierResponse {
+  data?: {
+    repository?: {
+      issues?: {
+        totalCount: number
+        pageInfo: { hasNextPage: boolean; endCursor: string | null }
+        nodes: Array<IssueNode>
+      }
+    } | null
+  }
+  errors?: Array<{ message: string }>
+}
+
+/** Reads one `gh api graphql` response to `FRONTIER_QUERY`; throws on anything else. */
+// eslint-disable-next-line no-restricted-syntax -- Parsed `gh` JSON, untyped until read here.
+export function readIssuePage(response: unknown): IssuePage {
+  const { data, errors } = (response ?? {}) as FrontierResponse
+  if (errors && errors.length > 0) {
+    throw new Error(
+      `GitHub GraphQL: ${errors.map((e) => e.message).join("; ")}`
+    )
+  }
+  const issues = data?.repository?.issues
+  if (!issues)
+    throw new Error("GitHub GraphQL: the response has no repository.issues")
+  return {
+    totalCount: issues.totalCount,
+    endCursor: issues.pageInfo.hasNextPage ? issues.pageInfo.endCursor : null,
+    issues: issues.nodes.map((n) => ({
+      number: n.number,
+      title: n.title,
+      body: n.body ?? "",
+      labels: n.labels.nodes.map((l) => l.name),
+      assignees: n.assignees.nodes.map((a) => a.login),
+      openBlockers: n.issueDependenciesSummary.blockedBy,
+    })),
+  }
+}
+
+/** Where a local commit or branch lives: its branch, and the worktree it is checked out in. */
+export interface Place {
+  /** Null for a worktree on a detached HEAD. */
+  branch: string | null
+  /** The worktree folder's name; null when no worktree has it checked out. */
+  worktree: string | null
+}
+
+/** Local work that may belong to an issue another session is on. */
+export interface LocalWork {
+  branches: Array<{
+    name: string
+    /** Commits not in origin/main; null when git could not compare the two. */
+    ahead: number | null
+    worktree: string | null
+  }>
+  /** Commits on local branches or worktree HEADs that origin/main does not have. */
+  commits: Array<{ subject: string; place: Place }>
+}
+
+interface Worktree {
+  name: string
+  head: string
+  branch: string | null
+}
+
+const outputLines = (out: string): Array<string> =>
+  out.split(/\r?\n/).filter((line) => line !== "")
+
+function readWorktrees(porcelain: string): Array<Worktree> {
+  return porcelain
+    .split(/\r?\n\r?\n/)
+    .map((block) => {
+      const field = (key: string) =>
+        outputLines(block)
+          .find((line) => line.startsWith(`${key} `))
+          ?.slice(key.length + 1) ?? null
+      const path = field("worktree")
+      const head = field("HEAD")
+      if (path === null || head === null) return null
+      return {
+        name: path.split(/[\\/]/).pop() ?? path,
+        head,
+        branch: field("branch")?.replace(/^refs\/heads\//, "") ?? null,
+      }
+    })
+    .filter((w): w is Worktree => w !== null)
+}
+
+/**
+ * The commits of worktrees on a detached HEAD, from `git worktree list
+ * --porcelain`. No branch reaches them, so `git log --branches` misses them
+ * unless they are passed as revisions too.
+ */
+export function detachedHeads(worktreePorcelain: string): Array<string> {
+  return readWorktrees(worktreePorcelain)
+    .filter((w) => w.branch === null)
+    .map((w) => w.head)
+}
+
+/**
+ * Reads the three git outputs the CLI collects: `git for-each-ref refs/heads
+ * --format=%(refname:short)%09%(ahead-behind:origin/main)`, `git log --source
+ * --format=%S%x09%s --branches <detached heads> --not origin/main`, and `git
+ * worktree list --porcelain`.
+ */
+export function readLocalWork(
+  branchesOut: string,
+  logOut: string,
+  worktreePorcelain: string
+): LocalWork {
+  const worktrees = readWorktrees(worktreePorcelain)
+  const checkedOut = (branch: string) =>
+    worktrees.find((w) => w.branch === branch)?.name ?? null
+  const branches = outputLines(branchesOut).map((line) => {
+    const tab = line.indexOf("\t")
+    const name = tab === -1 ? line : line.slice(0, tab)
+    const ahead = /^(\d+) \d+$/.exec(tab === -1 ? "" : line.slice(tab + 1))
+    return {
+      name,
+      ahead: ahead ? Number(ahead[1]) : null,
+      worktree: checkedOut(name),
+    }
+  })
+  // `%S` names the revision the walk reached the commit from: a branch's short
+  // name, or the commit id passed for a detached HEAD. The subject may itself
+  // hold a tab, so only the first one separates.
+  const commits = outputLines(logOut).map((line) => {
+    const tab = line.indexOf("\t")
+    const source = line.slice(0, tab)
+    const subject = line.slice(tab + 1)
+    const detached = worktrees.find(
+      (w) => w.branch === null && w.head === source
+    )
+    const place: Place = detached
+      ? { branch: null, worktree: detached.name }
+      : { branch: source, worktree: checkedOut(source) }
+    return { subject, place }
+  })
+  return { branches, commits }
+}
+
+/** An unblocked open issue, and the traces that another session may be on it. */
+export interface FrontierRow {
+  issue: OpenIssue
+  /** Empty when nothing points at the issue being taken. */
+  clues: Array<string>
+}
+
+export interface Frontier {
+  rows: Array<FrontierRow>
+  /** Open issues left out because an open issue blocks them. */
+  blocked: Array<OpenIssue>
+}
+
+// The wayfinder fallback for repositories without issue dependencies: a line
+// that starts with `Blocked by:`. Only the start of a line counts, so prose
+// that mentions being blocked does not.
+const BLOCKED_BY_LINE = /^[ \t]*Blocked by:(.*)$/gm
+
+function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
+  for (const [, rest] of body.matchAll(BLOCKED_BY_LINE)) {
+    for (const [, n] of rest.matchAll(/#(\d+)/g)) {
+      if (open.has(Number(n))) return true
+    }
+  }
+  return false
+}
+
+function where(place: Place): string {
+  const at = place.branch ?? "분리된 HEAD"
+  return place.worktree === null ? at : `${at} (워크트리 ${place.worktree})`
+}
+
+function cluesFor(issue: OpenIssue, work: LocalWork): Array<string> {
+  const clues: Array<string> = []
+  if (issue.assignees.length > 0)
+    clues.push(`담당자 ${issue.assignees.join(", ")}`)
+  for (const branch of work.branches) {
+    if (!mentionsIssue(branch.name, issue.number)) continue
+    const facts = [
+      branch.ahead === null
+        ? "main 과 비교 못 함"
+        : `main 에 없는 커밋 ${branch.ahead}개`,
+    ]
+    if (branch.worktree !== null) facts.push(`워크트리 ${branch.worktree}`)
+    clues.push(`브랜치 ${branch.name} (${facts.join(", ")})`)
+  }
+  const perPlace = new Map<string, number>()
+  for (const commit of work.commits) {
+    if (!mentionsIssue(commit.subject, issue.number)) continue
+    const key = where(commit.place)
+    perPlace.set(key, (perPlace.get(key) ?? 0) + 1)
+  }
+  for (const [place, count] of perPlace) clues.push(`커밋 ${count}개 ${place}`)
+  return clues
+}
+
+/**
+ * Splits the open issues into those blocked by another open issue and the
+ * rest, each with the traces (assignee, local branch, local commit) that it
+ * may already be taken. Assigned issues stay in the rows, marked, so a person
+ * can see who has them; the wayfinder frontier drops them instead.
+ */
+export function buildFrontier(
+  issues: Array<OpenIssue>,
+  work: LocalWork
+): Frontier {
+  const open = new Set(issues.map((i) => i.number))
+  const rows: Array<FrontierRow> = []
+  const blocked: Array<OpenIssue> = []
+  for (const issue of issues) {
+    if (issue.openBlockers > 0 || blockedByBody(issue.body, open))
+      blocked.push(issue)
+    else rows.push({ issue, clues: cluesFor(issue, work) })
+  }
+  return { rows, blocked }
+}
+
+// Terminal columns a string takes: Hangul syllables and jamo take two, which
+// `padEnd` does not know about.
+function displayWidth(text: string): number {
+  let width = 0
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0
+    const wide =
+      (code >= 0x1100 && code <= 0x115f) ||
+      (code >= 0x3130 && code <= 0x318f) ||
+      (code >= 0xac00 && code <= 0xd7a3)
+    width += wide ? 2 : 1
+  }
+  return width
+}
+
+const pad = (text: string, width: number) =>
+  text + " ".repeat(Math.max(0, width - displayWidth(text)))
+
+const FREE = "시작 가능"
+const MAYBE_TAKEN = "진행 중일 수 있음"
+
+/** The frontier as the lines `pnpm issues:frontier` prints. */
+export function formatFrontier(frontier: Frontier): Array<string> {
+  const { rows, blocked } = frontier
+  const blockedList = blocked.map((i) => `#${i.number}`).join(", ")
+  const lines = [
+    `열린 이슈 ${rows.length + blocked.length}개: 시작할 수 있는 것 ${rows.length}개, ` +
+      `열린 선행 이슈에 막혀 뺀 것 ${blocked.length}개${blocked.length > 0 ? `(${blockedList})` : ""}`,
+    "",
+  ]
+  if (rows.length === 0) return [...lines, "막히지 않은 열린 이슈가 없다."]
+
+  const byNumber = (a: FrontierRow, b: FrontierRow) =>
+    a.issue.number - b.issue.number
+  const ordered = [
+    ...rows.filter((r) => r.clues.length === 0).sort(byNumber),
+    ...rows.filter((r) => r.clues.length > 0).sort(byNumber),
+  ]
+  const table = [
+    ["번호", "상태", "라벨", "제목"],
+    ...ordered.map((r) => [
+      `#${r.issue.number}`,
+      r.clues.length === 0 ? FREE : MAYBE_TAKEN,
+      r.issue.labels.join(", "),
+      r.issue.title,
+    ]),
+  ]
+  const widths = [0, 1, 2].map((col) =>
+    Math.max(...table.map((row) => displayWidth(row[col])))
+  )
+  const render = (row: Array<string>) =>
+    [...widths.map((w, col) => pad(row[col], w + 2)), row[3]].join("")
+  lines.push(render(table[0]))
+  ordered.forEach((r, index) => {
+    lines.push(render(table[index + 1]))
+    for (const clue of r.clues) lines.push(`        - ${clue}`)
+  })
+  return lines
+}

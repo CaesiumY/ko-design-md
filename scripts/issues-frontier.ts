@@ -1,0 +1,97 @@
+// The open issues a session can start, as one command, before picking a ticket:
+//
+//   pnpm issues:frontier
+//
+// Asks GitHub for every open issue (one GraphQL query a page), leaves out the
+// ones an open issue blocks, and marks the rest that may already be taken: an
+// assignee, a local branch named after the issue, or a commit missing from
+// origin/main whose subject names it, on any branch or worktree of this clone.
+// origin/main is read as the last fetch left it; this command does not fetch.
+//
+// What counts as blocked or taken and every printed line live in
+// src/lib/issues-frontier.ts, where they are unit-tested; this file only runs
+// gh and git.
+import { spawnSync } from "node:child_process"
+import {
+  FRONTIER_QUERY,
+  buildFrontier,
+  detachedHeads,
+  formatFrontier,
+  readIssuePage,
+  readLocalWork,
+} from "../src/lib/issues-frontier"
+import type { OpenIssue } from "../src/lib/issues-frontier"
+
+// An argument list and no shell: the query holds quotes and `$`. `gh` and
+// `git` are real executables on Windows too, so no shell is needed to find them.
+function run(command: string, args: Array<string>): string {
+  const result = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+  })
+  if (result.status !== 0) {
+    const reason = result.error?.message ?? result.stderr.trim()
+    console.error(`${command} ${args[0]} failed: ${reason}`)
+    process.exit(1)
+  }
+  return result.stdout
+}
+
+const issues: Array<OpenIssue> = []
+let after: string | null = null
+let totalCount = 0
+do {
+  // `{owner}` and `{repo}` are filled in by gh from this clone's remote.
+  const args = [
+    "api",
+    "graphql",
+    "-f",
+    `query=${FRONTIER_QUERY}`,
+    "-F",
+    "owner={owner}",
+    "-F",
+    "name={repo}",
+  ]
+  if (after !== null) args.push("-f", `after=${after}`)
+  let page
+  try {
+    page = readIssuePage(JSON.parse(run("gh", args)))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error)
+    process.exit(1)
+  }
+  issues.push(...page.issues)
+  totalCount = page.totalCount
+  after = page.endCursor
+} while (after !== null)
+
+// An issue opened or closed between two pages shifts the cursor; a table built
+// from such a read can leave an issue out without saying so.
+if (issues.length !== totalCount) {
+  console.error(
+    `GitHub reported ${totalCount} open issues but ${issues.length} were read; run it again.`
+  )
+  process.exit(1)
+}
+
+const worktrees = run("git", ["worktree", "list", "--porcelain"])
+const work = readLocalWork(
+  run("git", [
+    "for-each-ref",
+    "refs/heads",
+    "--format=%(refname:short)%09%(ahead-behind:origin/main)",
+  ]),
+  run("git", [
+    "log",
+    "--source",
+    "--format=%S%x09%s",
+    "--branches",
+    ...detachedHeads(worktrees),
+    "--not",
+    "origin/main",
+  ]),
+  worktrees
+)
+
+for (const line of formatFrontier(buildFrontier(issues, work)))
+  console.log(line)

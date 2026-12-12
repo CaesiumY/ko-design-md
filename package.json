@@ -57,6 +57,7 @@
     "preview:dom-diff": "tsx scripts/preview-dom-diff.ts",
     "validate:spec": "tsx scripts/validate-spec.ts",
     "check:last-updated": "tsx scripts/check-last-updated.ts",
+    "issues:frontier": "tsx scripts/issues-frontier.ts",
     "comments:compare": "tsx scripts/compare-comments.ts",
     "gates": "tsx scripts/gates.ts",
     "gates:premerge": "tsx scripts/gates-premerge.ts",

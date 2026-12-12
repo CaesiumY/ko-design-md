@@ -1,0 +1,351 @@
+import { describe, expect, it } from "vitest"
+import {
+  buildFrontier,
+  detachedHeads,
+  formatFrontier,
+  mentionsIssue,
+  readIssuePage,
+  readLocalWork,
+} from "./issues-frontier"
+import type { LocalWork, OpenIssue } from "./issues-frontier"
+
+describe("mentionsIssue", () => {
+  // Branch names and commit subjects as this repository writes them. The
+  // number has to stand on its own: a letter or digit beside it makes it part
+  // of something else (a worktree hash, a width, a longer number).
+  it.each([
+    ["claude/font-apply-877", 877],
+    ["claude/649-653-judge-properties", 649],
+    ["claude/649-653-judge-properties", 653],
+    ["claude/contrast-turned-rect-878", 878],
+    ["fix(preview): 글꼴 이름의 공백을 읽는다 (이슈 876)", 876],
+    ["fix(audit): 사각형이 뒤집히면 보류한다 (#893)", 893],
+    ["docs: #877 후속", 877],
+    ["feat/issue_877_fonts", 877],
+  ])("finds the number in %s (#%i)", (text, n) => {
+    expect(mentionsIssue(text, n)).toBe(true)
+  })
+
+  it.each([
+    ["claude/catalog-preview-standards-5bce94", 94],
+    ["claude/happy-shaw-be0838", 838],
+    ["worktree-agent-a6d243f67f8713290", 243],
+    ["fix(preview): 375px 에서 넘치는 칸을 고친다", 375],
+    ["docs(adr): ADR 0016 의 판정", 16],
+    ["claude/font-apply-8770", 877],
+    ["claude/font-apply-1877", 877],
+    ["", 877],
+  ])("does not find #%i in %s", (text, n) => {
+    expect(mentionsIssue(text, n)).toBe(false)
+  })
+})
+
+/** One issue node as the frontier query returns it. */
+function node(over: Record<string, object | string | null> = {}) {
+  return {
+    number: 877,
+    title: "글꼴 주소를 적용한다",
+    body: "",
+    labels: { nodes: [{ name: "enhancement" }, { name: "ready-for-agent" }] },
+    assignees: { nodes: [] },
+    issueDependenciesSummary: { blockedBy: 0 },
+    ...over,
+  }
+}
+
+function page(
+  nodes: Array<object>,
+  next: string | null,
+  totalCount = nodes.length
+) {
+  return {
+    data: {
+      repository: {
+        issues: {
+          totalCount,
+          pageInfo: { hasNextPage: next !== null, endCursor: next ?? "last" },
+          nodes,
+        },
+      },
+    },
+  }
+}
+
+describe("readIssuePage", () => {
+  it("reads number, title, labels, assignees and the open-blocker count", () => {
+    const read = readIssuePage(
+      page(
+        [
+          node({
+            assignees: { nodes: [{ login: "caesiumy" }] },
+            issueDependenciesSummary: { blockedBy: 2 },
+            body: "Blocked by: #12",
+          }),
+        ],
+        "c1",
+        77
+      )
+    )
+    expect(read).toEqual({
+      totalCount: 77,
+      endCursor: "c1",
+      issues: [
+        {
+          number: 877,
+          title: "글꼴 주소를 적용한다",
+          body: "Blocked by: #12",
+          labels: ["enhancement", "ready-for-agent"],
+          assignees: ["caesiumy"],
+          openBlockers: 2,
+        },
+      ],
+    })
+  })
+
+  it("gives no cursor on the last page, so the caller stops", () => {
+    expect(readIssuePage(page([node()], null)).endCursor).toBeNull()
+  })
+
+  it("reads a null body as empty", () => {
+    expect(
+      readIssuePage(page([node({ body: null })], null)).issues[0].body
+    ).toBe("")
+  })
+
+  it("throws with GitHub's message when the response carries errors", () => {
+    expect(() =>
+      readIssuePage({
+        errors: [{ message: "Field 'blockedBy' doesn't exist" }],
+      })
+    ).toThrow(/Field 'blockedBy' doesn't exist/)
+  })
+
+  it("throws when the response is not the frontier query's shape", () => {
+    expect(() => readIssuePage({ data: { repository: null } })).toThrow(
+      /issues/
+    )
+  })
+})
+
+// Output as git 2.55 prints it on Windows: `git for-each-ref refs/heads
+// --format=%(refname:short)%09%(ahead-behind:origin/main)`, `git log --source
+// --format=%S%x09%s` and `git worktree list --porcelain`.
+const DETACHED = "f3ea0b05".padEnd(40, "0")
+const WORKTREES = [
+  "worktree C:/repo",
+  "HEAD efd90fb971fdb143a880189622acd73b06bc0110",
+  "branch refs/heads/main",
+  "",
+  "worktree C:/repo/.claude/worktrees/objective-driscoll-56248d",
+  "HEAD cf1688b5".padEnd(45, "0"),
+  "branch refs/heads/claude/font-apply-877",
+  "",
+  "worktree C:/repo/.claude/worktrees/agent-abfc87cee895eda42",
+  `HEAD ${DETACHED}`,
+  "detached",
+  "",
+].join("\r\n")
+
+describe("readLocalWork", () => {
+  it("reads each branch with its commits ahead of origin/main and its worktree", () => {
+    const work = readLocalWork(
+      "main\t0 3\r\nclaude/font-apply-877\t2 24\nbackup/old-649\t0 90\n",
+      "",
+      WORKTREES
+    )
+    expect(work.branches).toEqual([
+      { name: "main", ahead: 0, worktree: "repo" },
+      {
+        name: "claude/font-apply-877",
+        ahead: 2,
+        worktree: "objective-driscoll-56248d",
+      },
+      { name: "backup/old-649", ahead: 0, worktree: null },
+    ])
+  })
+
+  it("reads a branch git could not compare as an unknown count", () => {
+    expect(readLocalWork("orphan-877\t\n", "", "").branches).toEqual([
+      { name: "orphan-877", ahead: null, worktree: null },
+    ])
+  })
+
+  it("places each commit on its branch, or on the worktree whose detached HEAD reached it", () => {
+    const work = readLocalWork(
+      "",
+      [
+        "claude/font-apply-877\tfix(validate): 글꼴 주소 검사를 고친다",
+        `${DETACHED}\tdocs: 분리된 HEAD 의 커밋 (이슈 880)`,
+        "claude/quirky\tfix: 탭\t이 든 제목",
+      ].join("\r\n"),
+      WORKTREES
+    )
+    expect(work.commits).toEqual([
+      {
+        subject: "fix(validate): 글꼴 주소 검사를 고친다",
+        place: {
+          branch: "claude/font-apply-877",
+          worktree: "objective-driscoll-56248d",
+        },
+      },
+      {
+        subject: "docs: 분리된 HEAD 의 커밋 (이슈 880)",
+        place: { branch: null, worktree: "agent-abfc87cee895eda42" },
+      },
+      {
+        subject: "fix: 탭\t이 든 제목",
+        place: { branch: "claude/quirky", worktree: null },
+      },
+    ])
+  })
+
+  it("lists the detached HEADs the log has to start from", () => {
+    expect(detachedHeads(WORKTREES)).toEqual([DETACHED])
+  })
+
+  it("reads empty output as no local work", () => {
+    expect(readLocalWork("", "", "")).toEqual({ branches: [], commits: [] })
+    expect(detachedHeads("")).toEqual([])
+  })
+})
+
+function issue(number: number, over: Partial<OpenIssue> = {}): OpenIssue {
+  return {
+    number,
+    title: `이슈 ${number}`,
+    body: "",
+    labels: [],
+    assignees: [],
+    openBlockers: 0,
+    ...over,
+  }
+}
+
+const NO_WORK: LocalWork = { branches: [], commits: [] }
+
+describe("buildFrontier", () => {
+  it("keeps an issue with no blocker and no trace as free to start", () => {
+    expect(buildFrontier([issue(330)], NO_WORK)).toEqual({
+      rows: [{ issue: issue(330), clues: [] }],
+      blocked: [],
+    })
+  })
+
+  it("drops an issue with an open blocker in GitHub's issue dependencies", () => {
+    const blocked = issue(882, { openBlockers: 1 })
+    expect(buildFrontier([issue(330), blocked], NO_WORK)).toEqual({
+      rows: [{ issue: issue(330), clues: [] }],
+      blocked: [blocked],
+    })
+  })
+
+  it("drops an issue whose Blocked by line names an issue that is still open", () => {
+    const waiting = issue(883, {
+      body: "Part of #700\r\nBlocked by: #12, #882\r\n\r\n요약",
+    })
+    const frontier = buildFrontier([issue(882), waiting], NO_WORK)
+    expect(frontier.blocked).toEqual([waiting])
+  })
+
+  it.each([
+    ["a Blocked by line whose issues are all closed", "Blocked by: #12, #13"],
+    [
+      "blocked by in the middle of a sentence",
+      "이 일은 is blocked by #882 일 수도 있다",
+    ],
+    ["a Blocked by line naming no issue", "Blocked by: 디자인 결정"],
+  ])("keeps an issue with %s", (_, body) => {
+    const frontier = buildFrontier([issue(882), issue(883, { body })], NO_WORK)
+    expect(frontier.blocked).toEqual([])
+  })
+
+  it("marks an assigned issue with who has it", () => {
+    const taken = issue(877, { assignees: ["caesiumy", "bot"] })
+    expect(buildFrontier([taken], NO_WORK).rows[0].clues).toEqual([
+      "담당자 caesiumy, bot",
+    ])
+  })
+
+  it("marks an issue a local branch is named after, with its commits ahead and worktree", () => {
+    const work: LocalWork = {
+      branches: [
+        {
+          name: "claude/font-apply-877",
+          ahead: 2,
+          worktree: "objective-driscoll-56248d",
+        },
+        { name: "backup/font-877-old", ahead: 0, worktree: null },
+        { name: "claude/orphan-877", ahead: null, worktree: null },
+        { name: "claude/happy-shaw-be0877", ahead: 5, worktree: null },
+      ],
+      commits: [],
+    }
+    expect(buildFrontier([issue(877)], work).rows[0].clues).toEqual([
+      "브랜치 claude/font-apply-877 (main 에 없는 커밋 2개, 워크트리 objective-driscoll-56248d)",
+      "브랜치 backup/font-877-old (main 에 없는 커밋 0개)",
+      "브랜치 claude/orphan-877 (main 과 비교 못 함)",
+    ])
+  })
+
+  it("marks an issue a commit missing from origin/main names, counted per place", () => {
+    const work: LocalWork = {
+      branches: [],
+      commits: [
+        {
+          subject: "fix: 첫 수정 (이슈 876)",
+          place: { branch: "claude/quirky", worktree: "w1" },
+        },
+        {
+          subject: "docs: 둘째 (#876)",
+          place: { branch: "claude/quirky", worktree: "w1" },
+        },
+        {
+          subject: "test: 셋째 876",
+          place: { branch: null, worktree: "agent-abfc" },
+        },
+        {
+          subject: "fix: 다른 이슈 (이슈 875)",
+          place: { branch: "claude/quirky", worktree: "w1" },
+        },
+      ],
+    }
+    expect(buildFrontier([issue(876)], work).rows[0].clues).toEqual([
+      "커밋 2개 claude/quirky (워크트리 w1)",
+      "커밋 1개 분리된 HEAD (워크트리 agent-abfc)",
+    ])
+  })
+})
+
+describe("formatFrontier", () => {
+  it("lists free issues first, then the ones that may be taken with their clues", () => {
+    const lines = formatFrontier({
+      rows: [
+        {
+          issue: issue(877, { labels: ["ready-for-agent"] }),
+          clues: ["담당자 caesiumy"],
+        },
+        {
+          issue: issue(330, { labels: ["enhancement", "ready-for-human"] }),
+          clues: [],
+        },
+      ],
+      blocked: [issue(882), issue(883)],
+    })
+    expect(lines).toEqual([
+      "열린 이슈 4개: 시작할 수 있는 것 2개, 열린 선행 이슈에 막혀 뺀 것 2개(#882, #883)",
+      "",
+      "번호  상태               라벨                          제목",
+      "#330  시작 가능          enhancement, ready-for-human  이슈 330",
+      "#877  진행 중일 수 있음  ready-for-agent               이슈 877",
+      "        - 담당자 caesiumy",
+    ])
+  })
+
+  it("says so in words when nothing is left to start", () => {
+    expect(formatFrontier({ rows: [], blocked: [issue(882)] })).toEqual([
+      "열린 이슈 1개: 시작할 수 있는 것 0개, 열린 선행 이슈에 막혀 뺀 것 1개(#882)",
+      "",
+      "막히지 않은 열린 이슈가 없다.",
+    ])
+  })
+})

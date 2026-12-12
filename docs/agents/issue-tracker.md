@@ -54,6 +54,17 @@ GitHub 이슈를 만든다.
 
 위 **이슈 읽기**대로 읽는다.
 
+## 티켓 집기
+
+티켓(이슈)을 집어 작업을 시작하는 모든 세션에 적용한다. `/implement` 로 시작하든, `/tdd` 나 `/diagnosing-bugs` 로 시작하든, 손으로 시작하든 같다. 아래 「웨이파인딩 조작」의 맵 자식 티켓도 이 절대로 집는다.
+
+1. **고르기 전에 본다**: `pnpm issues:frontier` 가 열린 이슈를 한 번에 읽어 표로 보여 준다. 열린 선행 이슈가 있는 것(아래 **블로킹**의 이슈 의존성, 또는 본문의 `Blocked by:` 줄에 적힌 열린 이슈)은 빼고, 나머지 가운데 담당자가 있거나 이 클론의 로컬 브랜치 이름, 또는 `origin/main` 에 없는 로컬 커밋 제목(어느 브랜치와 워크트리, 분리된 HEAD 든)에 그 번호가 나오는 것을 "진행 중일 수 있음"으로 표시하고 그 단서를 아래 줄에 적는다. `origin/main` 은 마지막 fetch 기준이고, 다른 PC 나 클라우드 세션의 작업은 담당자로만 보인다.
+2. **집기**: 고른 이슈에 `gh issue edit <n> --add-assignee @me` 를 한다. 이것이 세션의 첫 쓰기다. 브랜치를 만들거나 파일을 고치기 전에 한다. 담당자는 모든 세션과 사람에게 보이는 흔적이지만, 로컬 브랜치는 이 클론에서만, 원격에 올리지 않은 커밋은 그 워크트리에서만 보인다.
+3. "진행 중일 수 있음"인 이슈는 단서(그 브랜치의 커밋, 담당자)를 확인해 멈춘 일로 판단될 때만 집는다.
+4. 일을 놓으면 `gh issue edit <n> --remove-assignee @me` 로 담당자를 푼다.
+
+본문이나 제목에 `@claude` 가 든 이슈는 담당자를 지정하는 순간 Claude Code 워크플로가 돈다(`.github/workflows/claude.yml` 의 `assigned` 이벤트).
+
 ## 웨이파인딩 조작
 
 `/wayfinder` 가 쓴다. **맵**은 이슈 하나이고 **자식** 이슈가 티켓이다.
@@ -61,8 +72,8 @@ GitHub 이슈를 만든다.
 `wayfinder:*` 라벨은 아직 이 저장소에 없다. 처음 쓸 때 `gh label create` 로 만들고 `.github/labels.json` 에도 반영한다(`CONTRIBUTING.md` §6).
 
 - **맵**: `wayfinder:map` 라벨이 붙은 이슈 하나. 본문은 쉬운 말 요약 1~3줄로 시작하고, 그 아래에 Notes / Decisions-so-far / Fog 를 담는다. `gh issue create --label wayfinder:map`.
-- **자식 티켓**: GitHub 서브이슈로 맵에 연결한 이슈(위 **이슈를 부모의 서브이슈로 붙이기** 참고). 서브이슈를 못 쓰면 맵 본문의 태스크 리스트에 넣고 자식 본문 맨 위에 `Part of #<map>` 을 적는다. 라벨은 `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). 집으면 그 티켓을 작업자에게 할당한다.
+- **자식 티켓**: GitHub 서브이슈로 맵에 연결한 이슈(위 **이슈를 부모의 서브이슈로 붙이기** 참고). 서브이슈를 못 쓰면 맵 본문의 태스크 리스트에 넣고 자식 본문 맨 위에 `Part of #<map>` 을 적는다. 라벨은 `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`).
 - **블로킹**: GitHub **네이티브 이슈 의존성** — UI 에 보이는 정본 표현이다. `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>` 로 간선을 추가한다. `<blocker-db-id>` 는 블로커의 숫자 **database id** 다(`gh api repos/<owner>/<repo>/issues/<n> --jq .id` — `#number` 도 `node_id` 도 _아니다_). GitHub 이 `issue_dependencies_summary.blocked_by`(열린 블로커만 — 실시간 게이트)를 보고한다. 의존성을 못 쓰면 자식 본문 맨 위의 `Blocked by: #<n>, #<n>` 줄로 대신한다. 블로커가 전부 닫히면 풀린다.
-- **프런티어 조회**: 맵의 열린 자식을 나열하고(`gh issue list --state open`, 맵의 서브이슈 / 태스크 리스트로 한정) 열린 블로커가 있거나(`issue_dependencies_summary.blocked_by > 0`, 또는 `Blocked by` 줄의 열린 이슈) 담당자가 있는 것을 뺀다. 맵 순서상 첫 번째가 이긴다.
-- **집기**: `gh issue edit <n> --add-assignee @me` — 세션의 첫 쓰기.
+- **프런티어 조회**: 맵의 열린 자식을 나열하고(`gh issue list --state open`, 맵의 서브이슈 / 태스크 리스트로 한정) 열린 블로커가 있거나(`issue_dependencies_summary.blocked_by > 0`, 또는 `Blocked by` 줄의 열린 이슈) 담당자가 있는 것을 뺀다. 맵 순서상 첫 번째가 이긴다. `pnpm issues:frontier` 는 같은 블로커 기준으로 저장소 전체를 보여 주되 담당자가 있는 것을 빼지 않고 표시만 하므로, 맵의 자식으로 좁히고 표시된 것을 빼서 읽는다.
+- **집기**: 위 「티켓 집기」대로 한다.
 - **해소**: `gh issue comment <n> --body "<answer>"`, 이어서 `gh issue close <n>`, 그리고 맵의 Decisions-so-far 에 컨텍스트 포인터(요지 + 링크)를 덧붙인다.
