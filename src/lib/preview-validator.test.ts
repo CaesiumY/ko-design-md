@@ -1098,6 +1098,18 @@ describe("validatePreviewPair — typography and themes", () => {
       ).toEqual([true, true])
     })
 
+    it("warns about a sheet address that does not parse, even with every address loaded", () => {
+      const designMdRaw = makeDesignMd({ fontDisplaySrc: DISPLAY })
+      const extraHead = link(DISPLAY) + link("//[")
+      const issues = validatePreviewPair(
+        makeInput({ designMdRaw, ...both(extraHead) })
+      ).issues.filter((i) => i.rule === "font-load-unreadable")
+      expect(issues.map((i) => [i.severity, i.fix.includes("//[")])).toEqual([
+        ["warn", true],
+        ["warn", true],
+      ])
+    })
+
     // A browser drops an @import written after another rule, so the address
     // does not load (NOTICE's list still counts it, to stay on the safe side).
     it("does not take an @import below another rule as loading the address", () => {
@@ -1188,8 +1200,10 @@ describe("validatePreviewPair — typography and themes", () => {
         expect(fontWarnings(mergedFontInput("", face))).toEqual([])
       })
 
-      it("still warns in both themes when no sheet loads the address", () => {
-        expect(fontWarnings(mergedFontInput("", ""))).toHaveLength(2)
+      it("warns once, on the file as served, when nothing loads the address", () => {
+        expect(
+          fontWarnings(mergedFontInput("", "")).map((i) => i.section)
+        ).toEqual(["preview.html"])
       })
     })
   })

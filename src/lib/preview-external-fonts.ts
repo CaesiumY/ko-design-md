@@ -373,6 +373,8 @@ export interface PageFontLoads {
   /** External addresses only an @import a browser ignores for where it stands
    *  names (below another rule), so they do not load. */
   lateImports: Array<string>
+  /** Style sheet addresses that do not parse as a URL, so nothing loads from them. */
+  unparsed: Array<string>
 }
 
 type ReadSheet = (path: string) => string | undefined
@@ -385,34 +387,17 @@ type ReadSheet = (path: string) => string | undefined
  * the root, or undefined when it has none; what it cannot give counts as
  * loading nothing. Unlike NOTICE's list, an @import below another rule is not
  * taken as loading, since a browser ignores it; it is reported in
- * `lateImports`. An address that does not parse as a URL loads nothing.
+ * `lateImports`. A sheet address that does not parse as a URL loads nothing and
+ * is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */
 export function pageFontUrls(
   page: string,
   readSheet: ReadSheet
 ): PageFontLoads {
-  return followLoads(htmlLoads(page), readSheet)
-}
-
-/**
- * What the `<style>` elements of a page load, as `pageFontUrls` reads them,
- * leaving out its `<link>`s. A merged preview keeps these sheets in both
- * themes, while the dark half rebuilt from it keeps only the dark sheet.
- */
-export function pageStyleFontUrls(
-  page: string,
-  readSheet: ReadSheet
-): PageFontLoads {
-  return followLoads(styleBlocks(page).flatMap(cssLoads), readSheet)
-}
-
-function followLoads(
-  loads: ReadonlyArray<Load>,
-  readSheet: ReadSheet
-): PageFontLoads {
   const found: Array<string> = []
   const late: Array<string> = []
+  const unparsed: Array<string> = []
   const followed = new Set<string>()
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
@@ -425,10 +410,14 @@ function followLoads(
         found.push(load.address)
         continue
       }
-      // What `unreadSheet` lets through: a walked sheet written from the root,
-      // or an address that does not parse, which a browser cannot load.
-      if (!load.sheet || !load.address.startsWith("/")) continue
-      if (!URL.canParse(load.address, PREVIEW_PAGE)) continue
+      if (!load.sheet) continue
+      if (!URL.canParse(load.address, PREVIEW_PAGE)) {
+        unparsed.push(load.address)
+        continue
+      }
+      // What `unreadSheet` lets through otherwise: a walked sheet written from
+      // the root.
+      if (!load.address.startsWith("/")) continue
       const { pathname } = new URL(load.address, PREVIEW_PAGE)
       if (followed.has(pathname)) continue
       followed.add(pathname)
@@ -436,10 +425,11 @@ function followLoads(
       if (sheet !== undefined) take(cssLoads(sheet))
     }
   }
-  take(loads)
+  take(htmlLoads(page))
   const loaded = new Set(found)
   return {
     loaded: [...loaded],
     lateImports: [...new Set(late)].filter((a) => !loaded.has(a)),
+    unparsed: [...new Set(unparsed)],
   }
 }

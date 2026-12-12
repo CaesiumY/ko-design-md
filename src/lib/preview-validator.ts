@@ -22,7 +22,8 @@ import {
   withoutStrings,
 } from "./selector-text"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
-import { pageFontUrls, pageStyleFontUrls } from "./preview-external-fonts"
+import { pageFontUrls } from "./preview-external-fonts"
+import type { PageFontLoads } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
@@ -2442,36 +2443,25 @@ function checkDarkSheetCopy(
 }
 
 /**
- * Whether a half loads every address the design.md records under a font
+ * Whether a preview document loads every address the design.md records under a font
  * address key (a `fonts:` stack name plus `-src`), in any way a browser takes
  * it: a stylesheet or fetched-ahead `<link>`, an `@import`, an `@font-face`
- * `src`, or the same in a sheet on this site the half links (the shared base
+ * `src`, or the same in a sheet on this site the document links (the shared base
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
- * `shared` is a merged file as served: its `<style>` sheets apply in both
- * themes, though the dark half rebuilt from it keeps only the dark sheet.
  * An address left out leaves its face to fall back to the next family in its
  * stack without a word.
  */
 function checkFontSrcsLoaded(
   name: string,
   html: string,
-  shared: string | undefined,
   fontSrcs: ReadonlyArray<FontSrc>,
   readSheet: PreviewValidationInput["readSheet"],
   issues: Array<ValidationIssue>
 ): void {
-  let loaded: ReadonlySet<string>
-  let late: ReadonlySet<string>
+  let found: PageFontLoads
   try {
-    const read = readSheet ?? (() => undefined)
-    const own = pageFontUrls(html, read)
-    const common =
-      shared === undefined
-        ? { loaded: [], lateImports: [] }
-        : pageStyleFontUrls(shared, read)
-    loaded = new Set([...own.loaded, ...common.loaded])
-    late = new Set([...own.lateImports, ...common.lateImports])
+    found = pageFontUrls(html, readSheet ?? (() => undefined))
   } catch (e) {
     if (!(e instanceof UnreadableStylesheetError)) throw e
     issues.push(
@@ -2482,6 +2472,17 @@ function checkFontSrcsLoaded(
       )
     )
     return
+  }
+  const loaded = new Set(found.loaded)
+  const late = new Set(found.lateImports)
+  for (const address of found.unparsed) {
+    issues.push(
+      warn(
+        "font-load-unreadable",
+        name,
+        `${name} asks for a style sheet at an address that does not parse as a URL (${address}), so a browser loads nothing from it. Fix the address or remove the line.`
+      )
+    )
   }
   for (const { key, address } of fontSrcs) {
     if (loaded.has(address)) continue
@@ -2662,13 +2663,17 @@ export function validatePreviewPair(
   }
 
   if (fontSrcs.length > 0) {
-    // One served document is the merged layout (see `PreviewHalves.served`).
-    const shared = input.served?.length === 1 ? input.served[0].html : undefined
-    for (const [name, html] of [
-      ["the light half", input.lightRaw],
-      ["the dark half", input.darkRaw],
-    ] as const) {
-      checkFontSrcsLoaded(name, html, shared, fontSrcs, input.readSheet, issues)
+    // A browser loads a merged file's fonts as one page, so it is checked once,
+    // as served. One served document is that layout (see `PreviewHalves.served`).
+    const documents =
+      input.served?.length === 1
+        ? input.served
+        : [
+            { name: "the light half", html: input.lightRaw },
+            { name: "the dark half", html: input.darkRaw },
+          ]
+    for (const { name, html } of documents) {
+      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
     }
   }
 
