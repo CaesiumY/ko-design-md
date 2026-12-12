@@ -321,6 +321,10 @@ function stripComments(
 // That line is read again as text.
 type OpenFence = { mark: string; quoted: boolean; indent: number | null }
 const AFTER_LIST_MARKER = /(?:[-*+]|\d+[.)])[ \t]+$/
+// A fence indented more than three spaces opens a block in the list item
+// above when it sits within three spaces of that item's text column.
+const ITEM_TEXT = /^ *(?:[-*+]|\d+[.)])[ \t]+/
+const INDENTED_FENCE = /^( +)(`{3,}(?=[^`]*$)|~{3,})/
 const leavesContainer = (line: string, fence: OpenFence) =>
   fence.quoted
     ? !/^[ \t]*>/.test(line)
@@ -337,9 +341,16 @@ function visibleLines(body: string): Array<string> {
   const lines: Array<string> = []
   let fence: OpenFence | null = null
   let inComment = false
+  let itemText: number | null = null
   const all = body.split(/\r?\n/)
   for (const [i, line] of all.entries()) {
     if (fence !== null && leavesContainer(line, fence)) fence = null
+    if (fence === null && line.trim() !== "") {
+      const item = ITEM_TEXT.exec(line)
+      const indent = line.length - line.trimStart().length
+      if (item !== null) itemText = item[0].length
+      else if (itemText !== null && indent < itemText) itemText = null
+    }
     if (fence !== null) {
       const closer = CLOSING_FENCE.exec(line)?.[1] ?? null
       const closes =
@@ -357,6 +368,15 @@ function visibleLines(body: string): Array<string> {
         quoted: prefix.includes(">"),
         indent: AFTER_LIST_MARKER.test(prefix) ? prefix.length : null,
       }
+      continue
+    }
+    const indented = inComment ? null : INDENTED_FENCE.exec(line)
+    if (
+      indented !== null &&
+      itemText !== null &&
+      indented[1].length <= itemText + 3
+    ) {
+      fence = { mark: indented[2], quoted: false, indent: itemText }
       continue
     }
     const closesLater = all.slice(i + 1).some((later) => later.includes("-->"))

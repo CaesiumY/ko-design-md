@@ -350,6 +350,14 @@ describe("buildFrontier", () => {
       "a Blocked by line after a block whose code is not indented under its item",
       "- ```\nx\n```\nBlocked by: #882",
     ],
+    [
+      "a Blocked by line in a block indented under a numbered item",
+      "1. 템플릿 예:\n\n    ```md\n    Blocked by: #882\n    ```",
+    ],
+    [
+      "a Blocked by line in a block indented under a nested item",
+      "- a\n  - b\n\n    ```md\n    Blocked by: #882\n    ```",
+    ],
     ["an issue inside a ~~~ code block", "## Blocked by\n\n~~~\n#882\n~~~"],
     [
       "an issue after a ~~~ line inside a ``` block",
@@ -462,6 +470,15 @@ describe("buildFrontier", () => {
     [
       "after an unclosed code block on an indented item",
       "    - ```\nBlocked by: #882",
+    ],
+    // Past the list a four-space fence is indented code, which is read as text.
+    [
+      "in a four-space fence after a paragraph ends the list",
+      "- a\n\npara\n\n    ```\n    Blocked by: #882\n    ```",
+    ],
+    [
+      "after a block indented under a numbered item",
+      "1. 예:\n\n    ```\n    x\n    ```\nBlocked by: #882",
     ],
     ["on an underscore bold Blocked by: line", "__Blocked by:__ #882"],
     [
