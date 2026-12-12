@@ -73,6 +73,16 @@ describe("preview-fonts workflow", () => {
     expect(wanted.filter((w) => !paths.includes(w))).toEqual([])
   })
 
+  it("lists the files the judging module imports among the PR paths", () => {
+    // Its verdicts come out of them, so a change there needs the check too.
+    const imported = [
+      ...read("src/lib/preview-font-health.ts").matchAll(/from "\.\/([^"]+)"/g),
+    ].map((m) => `src/lib/${m[1]}.ts`)
+    expect(imported.length).toBeGreaterThan(0)
+    const paths = workflow.on.pull_request?.paths ?? []
+    expect(imported.filter((i) => !paths.includes(i))).toEqual([])
+  })
+
   it("opens the PR's own files on a pull request and the deployed site otherwise", () => {
     const steps = Object.values(workflow.jobs).flatMap((j) => j.steps)
     const forPr = steps.find((s) => s.if?.includes("== 'pull_request'"))

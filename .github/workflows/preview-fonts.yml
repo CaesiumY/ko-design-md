@@ -18,8 +18,8 @@ name: Preview fonts
 #     site or any other origin. The workflow file has to be on main first;
 #   - on a PR that changes a preview, against that PR's own files.
 #
-# The PR paths name this workflow, its script and the files the script imports
-# directly as well. That is what makes the PR that edits them run it once,
+# The PR paths name this workflow, its script and the files the script or the
+# judging module imports directly as well. That is what makes the PR that edits them run it once,
 # since a manual run is not possible before the file is on main. Files those
 # import in turn (the HTML and CSS readers behind the shared-sheet address, the
 # contrast sweep's own imports), and the Playwright version in package.json,
@@ -45,6 +45,7 @@ on:
       - "src/lib/preview-font-args.ts"
       - "src/lib/preview-font-health.ts"
       - "src/lib/preview-external-fonts.ts"
+      - "src/lib/selector-text.ts"
 
 permissions:
   contents: read
