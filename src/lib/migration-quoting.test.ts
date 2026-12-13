@@ -3,11 +3,10 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { readFrontmatter } from "./frontmatter"
 
-// The migration wrapped values that were ALREADY quoted in the body fence, so
-// the parsed string kept a literal quote at each end — `"…"` where the CSS
-// wanted `…`. It shipped: 23 rows across four entries. Nothing caught it,
-// because the result is still valid YAML, `fontFamily` is not a sidecar field,
-// and the spec linter does not judge font-stack contents.
+// A value quoted in the body fence and quoted again on its way into the
+// frontmatter keeps a literal quote at each end — `"…"` where the CSS wants
+// `…`. Nothing else catches it: the result is still valid YAML, `fontFamily` is
+// not a sidecar field, and the spec linter does not judge font-stack contents.
 
 const QUOTE = String.fromCharCode(34)
 const SERVICES = path.resolve(process.cwd(), "services")

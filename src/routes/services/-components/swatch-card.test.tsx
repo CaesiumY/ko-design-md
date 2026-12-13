@@ -126,8 +126,8 @@ describe("SwatchCard", () => {
     expect(screen.getByRole("status").textContent).toBe("")
   })
 
-  // The revert timer is now cleared on unmount — the ref that the re-click fix
-  // needed made that free. This guards the result rather than the mechanism: a
+  // The revert timer is cleared on unmount. The test reads the outcome, not
+  // how it is reached, so it guards the result rather than the mechanism: a
   // card left mid-confirmation must neither warn nor throw, whether the timer
   // was cancelled or simply fired into a dead component.
   it("leaves quietly when unmounted inside the confirmation window", async () => {
@@ -145,8 +145,8 @@ describe("SwatchCard", () => {
     consoleError.mockRestore()
   })
 
-  // As a <div> the note was plain text and got read in browse mode. Promoting
-  // the card to a <button> with an aria-label replaced the accessible name
+  // The card is a <button>, so its aria-label is the whole accessible name and
+  // replaces its content
   // outright, and a button is announced atomically — so the usage note went
   // silent. It rides aria-describedby rather than the label because the label
   // doubles as the voice-control target (WCAG 2.5.3) and must stay short.

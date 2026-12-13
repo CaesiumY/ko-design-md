@@ -6,11 +6,9 @@
 // gate never sees. The document is served at the self-check's virtual path,
 // on top of the real `public/` tree, so its absolute `/preview/_runtime/*`
 // links resolve exactly as they will once it ships. Widths, themes, the hover
-// pass and the browser context are the gate's own — but the numbers are this
-// machine's, not CI's. CI measures with pinned Noto CJK and its own fontconfig,
-// and a different Korean fallback face breaks lines differently, which moves
-// the lines a verdict rests on. So a reading here can pass where CI's fails or
-// the other way round; the baseline numbers stay CI's (.claude/rules/preview.md).
+// pass and the browser context are the gate's own, but the numbers are this
+// machine's: a reading here can disagree with CI's, whose numbers stay the
+// baseline (.claude/rules/preview.md).
 //
 // Two outcomes, both exit 0, because the loop must go on to the reviewer
 // either way:
@@ -21,11 +19,9 @@
 //
 // Exit 2 is a bad invocation — the arguments, the staged file, the report to
 // join and the directory the report goes in — decided before Playwright is
-// even imported. That is the split `scripts/audit-contrast.ts` makes, for the
-// same reason: the contract can then be tested where no browser is installed,
-// and a wrong path never costs a full measurement. Only a write that still
-// fails after that check (a full disk, a lock) is caught after measuring, and
-// it exits 2 as well.
+// imported, so the contract can be tested where no browser is installed and a
+// wrong path never costs a full measurement. A write that still fails after
+// that check (a full disk, a lock) exits 2 as well.
 
 import {
   existsSync,

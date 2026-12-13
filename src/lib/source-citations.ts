@@ -1,9 +1,7 @@
 // Audits source-citation integrity in a catalog design.md.
 //
 // The contract (see .claude/skills/design-md/references/{stitch-format,rubric-design}.md):
-//   - `## References` is the entry's one list of sources. Frontmatter used to
-//     carry the same URLs as `sources`, but the only reader of that copy was
-//     the rule that checked the two lists were equal, so it was removed
+//   - `## References` is the entry's one list of sources
 //     (docs/adr/0004-public-sources-listed-once.md).
 //   - Body `[src:N]` cites the Nth entry of `## References`. `[src:N]` is
 //     stripped at render time, so there is no runtime mapping beyond this list.
@@ -89,9 +87,8 @@ const HTML_TAG = /^<\/?[a-z][\w-]*\/?>$/i
 // reference, and that still matter:
 //   - `unnumbered`: a URL, link, or forbidden path with no `N.` prefix. The
 //     parser skips it, so a source whose number was dropped would vanish from
-//     every check below and still be published. Frontmatter `sources` used to
-//     expose that as a count mismatch; with References as the only list
-//     nothing else would.
+//     every check below and still be published. With References as the only
+//     list, nothing else catches it.
 //   - `subheadings`: an H3 or deeper. The parser (and the draft validator's
 //     References scope) end the section there, but Markdown keeps what follows
 //     inside the H2 — so anything under it is published and never audited.
@@ -126,9 +123,8 @@ function referencesLeftovers(body: string): {
 
 // Not only http(s): a `file://`, cache or site-relative path that lost its
 // number would otherwise skip `forbidden-url` as well. Every token is tested
-// rather than "the first after a list marker" — review found `-`, then `+`, in
-// front of the path; any prefix at all hides a first token. URL schemes are
-// case-insensitive, so `HTTPS://` counts.
+// rather than "the first after a list marker": any prefix at all (`-`, `+`, …)
+// hides a first token. URL schemes are case-insensitive, so `HTTPS://` counts.
 function isUnnumberedSourceLine(trimmed: string): boolean {
   return (
     /https?:\/\//i.test(trimmed) ||
@@ -163,9 +159,8 @@ export function auditSourceCitations(
   const refs = parseReferences(body)
   const R = refs.length
 
-  // An entry must name at least one public source. This used to be the
-  // frontmatter `empty-sources` rule; with References as the only list, an
-  // entry with none would otherwise pass every numbering and range check.
+  // An entry must name at least one public source. With References as the only
+  // list, an entry with none would otherwise pass every numbering and range check.
   if (!refs.some((r) => isPublicUrlRef(r.text))) {
     issues.push({
       severity: "block",

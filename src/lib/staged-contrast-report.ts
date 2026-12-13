@@ -15,9 +15,9 @@
 // It also counts the text elements per theme against the CI gate's floor
 // (ADR 0013) — a number CI does block on, even for an entry with no baseline
 // row — so a thin preview is in the report inside the loop, before the first
-// CI run. The report is all this module decides: the reviewer carrying the item
-// into its review, and the final report saying it, are the skill's wiring
-// (#682). Still a `warn` here, for the reason above.
+// CI run. The report is all this module decides; what the reviewer and the
+// final report do with the item is the skill's wiring (.claude/rules/preview.md).
+// Still a `warn` here, for the reason above.
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
@@ -50,8 +50,8 @@ export const STAGED_CONTRAST_TOOL = "observe-staged-contrast"
 
 /**
  * How many shortfalls go to the reviewer as items. The rest are counted, not
- * listed: a shipped preview has carried up to 84 failing text rows in one theme
- * after folding, and a list that long buries the few the reviewer should act on.
+ * listed: a preview can carry dozens of failing text rows in one theme after
+ * folding, and a list that long buries the few the reviewer should act on.
  */
 export const MAX_RENDER_ISSUES = 20
 
@@ -151,7 +151,7 @@ function rank(f: DedupedFinding): number {
 const VALUE_GUIDANCE =
   'Keep colours the design.md publishes — a frontmatter token, or a step its body table names (an opacity-ramp step, a translucent tier); a translucent one only when laid as published over an underlying colour that is itself published (every layer, if several stack), with every layer and the colour beneath usable in that theme (a `dark-` token is dark-only; `x` or `light-x` is light-only when a `dark-x` token exists, unless that `dark-x` only points back to the same token, directly or through references; the rest serve both; a body-table step belongs to the theme its table gives it for, or to both when the table does not split by theme). If this element demonstrates a disabled state, declare it with `aria-disabled="true"` (the `disabled` attribute only works on a form control) instead of raising its contrast; leave decoration, opacity-faded state-demo labels and single separator glyphs as they are. Otherwise adjust only a derived colour — one the preview made: a mix, an opacity or alpha the preview added (not one kept above), or a hardcoded value.'
 
-// A form control's text is named by where it came from (#400): the colour to
+// A form control's text is named by where it came from: the colour to
 // change for a placeholder is `::placeholder`'s, not the field's `color`, and
 // an issue that called it plain text would send the author looking for a text
 // node that is not there.
@@ -218,8 +218,8 @@ export function observedRender(
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
   // By rank, then worst first. Ratio alone is the wrong key across ranks: a
-  // decorative 1.2:1 edge always sorts below a 4.1:1 caption, and on the
-  // samsung fixture it filled every slot.
+  // decorative 1.2:1 edge always sorts below a 4.1:1 caption and can fill
+  // every slot.
   const failures = deduped
     .filter((f) => f.verdict === "fail")
     .sort(

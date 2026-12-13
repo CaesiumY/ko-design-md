@@ -78,7 +78,7 @@ export interface DraftValidationResult {
   tagline: TaglineReading | null
 }
 
-// The 10 standard Stitch v0.1 sections, in required order. Entries may add
+// The standard Stitch v0.1 sections, in required order. Entries may add
 // non-standard sections between them (baemin `Key Screens`, krds `Patterns`),
 // so coverage is checked as an ordered subsequence, not an exact list.
 export const REQUIRED_SECTIONS = [
@@ -114,10 +114,10 @@ const NON_OKLCH_VALUE = /^(?:#[0-9a-f]{3,8}\b|(?:rgba?|hsla?)\s*\()/i
 // A `colors:` value: one `oklch(…)` and nothing after it — the sidecar carries
 // the whole string as the colour.
 const OKLCH_COLOUR = new RegExp(`${LEADING_OKLCH.source}$`)
-// Prose hex: 3-8 hex digits after `#`, not preceded by URL/fragment/heading
-// characters. URLs are masked before matching.
+// Prose hex, not preceded by URL, fragment or heading characters. URLs are
+// masked before matching.
 const PROSE_HEX = /(?<![\w&#/])#[0-9a-fA-F]{3,8}\b/
-// The four H2s whose tokens live in frontmatter maps. A yaml fence under one of
+// The H2s whose tokens live in frontmatter maps. A yaml fence under one of
 // them is the retired token fence; under any other heading it is a spec fence
 // (shadows, motion, component specs) and stays, scanned by the token rules.
 const TOKEN_SECTIONS: ReadonlySet<string> = new Set([
@@ -147,15 +147,11 @@ function stripYamlComment(value: string): string {
 // The catalog writes color tokens as `name: oklch(L C H)  # #RRGGBB`, where the
 // hex comment is the provenance record (the brand's published value). Checking
 // only the FORMAT lets a wrong conversion ship: a consumer copying the OKLCH
-// then renders a different colour than the brand actually uses. That is not
-// hypothetical — an audit of the catalog found a systematic lightness bias in
-// hand-computed values (the authoring agent has no shell to run the Oklab
-// matrix with), so this rule closes the loop. The onboarding skill's colour table
-// now spares the author that conversion for the research colours it has a row
-// for; a value copied from it is measured here like any other.
+// then renders a different colour than the brand actually uses (why the hex
+// stays: docs/adr/0005). A value copied from the onboarding colour table is
+// measured here like any other.
 //
-// Deliberate scope limits — each is a silent pass, so they are listed here
-// rather than left for the next reader to rediscover:
+// Deliberate scope limits — each is a silent pass:
 //   • Only the `oklch(…)  # #hex` order is recognized. The catalog also permits
 //     the reverse prose form (`#00C01E (≈ oklch(…))`), but that appears only in
 //     prose, never inside a yaml token fence, where this scan runs.
@@ -165,13 +161,9 @@ function stripYamlComment(value: string): string {
 //     rather than reported; `non-oklch-token-value` and the prose-hex rule are
 //     the checks that would notice a badly-shaped colour.
 
-// The judgeable-definition shape is shared with `audit:oklch` rather than
-// restated here. A private copy drifted once already: this file required the
-// hex to sit immediately after the `#` marker, so the two annotation styles the
-// catalog actually uses (`# ≈ #HEX`, `# prose (#HEX)`) were never checked by
-// the authoring gate even though it advertises an OKLCH↔hex comparison.
-// `matchDefinition` returns the parts by name, so this file never counts
-// capture positions.
+// The judgeable-definition shape is `audit:oklch`'s (`matchDefinition`), not a
+// copy here, so both judge the same annotation styles (`# ≈ #HEX`,
+// `# prose (#HEX)`).
 
 /**
  * sRGB hex → Oklch, plus the alpha channel when the hex carries one.
@@ -213,14 +205,13 @@ function compareOklchToHex(
   // Oklch → Oklab so the two colours can be compared as one distance. Hue needs
   // no special-casing for near-neutrals here: as chroma → 0 the a/b coordinates
   // collapse toward the origin, so a "wrong" hue on a grey contributes almost
-  // nothing to ΔE — exactly the behaviour the old NEUTRAL_CHROMA branch faked.
+  // nothing to ΔE.
   const got = lchToOklab(wrote.L, wrote.C, wrote.H)
   const want = lchToOklab(expected.L, expected.C, expected.H)
   const distance = deltaE(got, want)
 
   // Transparency is part of the colour: `oklch(0 0 0 / 3%)  # #00000008` must
-  // agree on alpha too, or the token renders at the wrong opacity. Only compared
-  // when BOTH sides declare it — a 6-digit hex simply carries no alpha to check.
+  // agree on alpha too, or the token renders at the wrong opacity.
   const wroteA = oklchAlpha(`${alphaPart})`)
   const alphaOff =
     wroteA != null &&
@@ -246,10 +237,8 @@ function oklchHexMismatch(line: string): string | null {
   )
 }
 
-// A re-audit note, per .claude/rules/audit-notes.md: `> **<label>(YYYY-MM-DD).** …`. Only the
-// blockquote, the parenthesised date, and the section-head position are fixed —
-// the label is free text, because a label that says what happened ("팔레트 정정")
-// carries more than one that says a note exists.
+// A re-audit note, in the shape .claude/rules/audit-notes.md fixes. The label
+// is free text.
 const AUDIT_NOTE = /^>\s*\*\*[^*]*\(\d{4}-\d{2}-\d{2}\)\s*\.?\s*\*\*/
 // A dated check stamp inside a References entry. References describes what a
 // source *is*; when it was last read is audit history and belongs in the commit.
@@ -257,15 +246,14 @@ const AUDIT_NOTE = /^>\s*\*\*[^*]*\(\d{4}-\d{2}-\d{2}\)\s*\.?\s*\*\*/
 // The verb must qualify the date directly. Finding the two tokens anywhere in
 // one parenthetical also flags `(v1.2, 2025-03-19 배포 확인)`, where the date is
 // the source's release — a static fact References is *supposed* to carry.
-// Synonyms are listed because pinning one word lets the next author write 조회
-// and wonder why the rule stayed quiet; the list is still a list, so a verb
-// outside it passes silently.
+// Synonyms are listed so one word swapped for another (조회) is still caught;
+// a verb outside the list passes silently.
 //
-// Two more blind spots, both shared rather than introduced here. Only the
-// date→verb order is matched (`확인일: 2026-08-02` passes), which is the order
-// the stamp `(YYYY-MM-DD 확인)` takes. And the rule rides on `inReferences`, which an `###`
-// inside References switches off — `parseReferences` stops there too, so the
-// two agree; a References subsection would go unchecked by both, not just this.
+// Two more blind spots. Only the date→verb order is matched
+// (`확인일: 2026-08-02` passes), which is the order the stamp
+// `(YYYY-MM-DD 확인)` takes. And the rule rides on `inReferences`, which an
+// `###` inside References switches off — `parseReferences` stops there too, so
+// a References subsection goes unchecked by both.
 const REF_DATE_STAMP = /\d{4}-\d{2}-\d{2}(?:에)?\s*(?:확인|조회|검증|대조)/
 
 interface BodyScan {
@@ -286,8 +274,7 @@ interface BodyScan {
  *  `colours` is the `colors:` map's rows, name to value, given for a row of that
  *  map: there a value must be one `oklch(…)`. The linter also reads a named colour
  *  (`white`) or an upper-case function (`RGB(…)`) as a colour, but the sidecar
- *  keeps neither, so one mixed into an OKLCH palette would leave it silently
- *  (#597). */
+ *  keeps neither, so one mixed into an OKLCH palette would leave it silently. */
 function tokenLineIssues(
   name: string,
   value: string,
@@ -354,11 +341,10 @@ function frontmatterReadIssue(
 /**
  * Working notes must not ship.
  *
- * The migration script left `<!-- 이전 시 보존된 값. 산문으로 다듬을 것. -->` above
- * the rows it could not place, and eight entries were published with it — an
- * internal TODO addressed to the author, sitting in a document that agents and
- * readers consume. No gate looked for it: an HTML comment is not a token, not
- * prose the citation rules judge, and not a section heading.
+ * A marker such as `<!-- … 다듬을 것. -->` is an internal TODO addressed to the
+ * author, in a document that agents and readers consume. No other gate looks
+ * for it: an HTML comment is not a token, not prose the citation rules judge,
+ * and not a section heading.
  */
 function checkWorkingMarkers(body: string): Array<ValidationIssue> {
   const issues: Array<ValidationIssue> = []
@@ -393,8 +379,8 @@ const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/
 // The frontmatter maps a `{map.name}` reference can point into — the
 // `reference` trait in the map table, so a new map cannot drop out of this check.
 const REFERENCE_MAPS: ReadonlySet<string> = new Set(REFERENCE_MAP_KEYS)
-// Namespaces authors reach for that no entry declares as a map. Each was found
-// in the catalog pointing at nothing; the advice says where the value lives.
+// Namespaces authors reach for that no entry declares as a map. The advice says
+// where the value lives.
 const PHANTOM_MAPS: ReadonlyMap<string, (name: string) => string> = new Map([
   [
     "motion",
@@ -412,7 +398,7 @@ const PHANTOM_MAPS: ReadonlyMap<string, (name: string) => string> = new Map([
 // Where a reference may start. What follows the dot is read up to the matching
 // brace by `readReference`, not by this pattern: a character class for the name
 // would decide what counts as a reference, and whatever it left out would pass
-// unjudged (`{motion.dur-fast/base/slow}` did).
+// unjudged (`{motion.dur-fast/base/slow}`).
 // Letters of either case: map names are lowercase, so a capitalised namespace
 // (`{Colors.primary}`) is a typo to judge, not something to skip.
 // Not after another `{` or a `\`: a doubled brace (`{{user.name}}`) is
@@ -423,7 +409,7 @@ const PHANTOM_MAPS: ReadonlyMap<string, (name: string) => string> = new Map([
 // comment written `#{colors.x}` is still the sidecar's `note` (see
 // `stylesheetFenceTest`).
 // A namespace may carry `-`, digits or `_` (`{z-index.modal}`, `{colors2.x}`):
-// a namespace pattern narrower than that let those skip the check entirely.
+// a narrower pattern would let those skip the check entirely.
 const REFERENCE_START = /(?<![{\\$])\{([A-Za-z][\w-]*)\./g
 // Namespaces that are not frontmatter maps and are left alone on purpose:
 // `{component.x}` points at a `###` heading, and `{group.name}` is how prose
@@ -499,11 +485,10 @@ function writtenTree(keys: ReadonlyArray<FrontmatterKey>): {
 }
 
 // A standalone `{word}`: not glued, on either side, to an ASCII identifier
-// character, a `=`
-// (JSX `spacing={4}`), a `$` or `@` (SCSS `#{$x}`, LESS `@{name}`) or a `/`
-// (a path segment such as `/{section}/llms.txt`), which is how template
-// segments, props, interpolation and routes are written. Korean text may touch it — `{typography}로` is prose with a particle,
-// not a template.
+// character, a `=` (JSX `spacing={4}`), a `$` or `@` (SCSS `#{$x}`, LESS
+// `@{name}`) or a `/` (a path segment such as `/{section}/llms.txt`), which is
+// how template segments, props, interpolation and routes are written. Korean
+// text may touch it — `{typography}로` is prose with a particle, not a template.
 // A doubled brace (`{{primary}}`) is handlebars-style template syntax and is
 // left out too.
 const DOTLESS_REFERENCE =
@@ -576,9 +561,8 @@ interface SourceScan {
 /**
  * One source-code line with everything but its comments and string literals
  * blanked to spaces. A block comment (slash-star, JSDoc, or `<!-- -->`) and a
- * template literal
- * carry over to the next line through `state`, which lives for one fence;
- * a `'` or `"` string ends with its line. An apostrophe inside a word is not
+ * template literal carry over to the next line through `state`, which lives
+ * for one fence; a `'` or `"` string ends with its line. An apostrophe inside a word is not
  * a quote, so JSX text (`Don't`) does not unmask what follows it.
  */
 function keepCommentsAndLiterals(
@@ -771,12 +755,11 @@ function segmentPattern(pattern: string): RegExp {
  * The entry is published verbatim as the standard DESIGN.md, and the reference
  * syntax exists so a consumer can resolve "use `{colors.primary-50}`" to a value
  * without guessing (stitch-format.md). A reference to a key that is not there
- * promises a lookup that fails. A 2026-09 sweep found 221 such references in 11
- * entries, and none of the gates saw them: a `radius-` prefix dropped
+ * promises a lookup that fails. The usual causes: a `radius-` prefix dropped
  * (`{rounded.pill}`), a font from `fonts:` filed under `typography`, a
  * `motion:` map no entry has, and brand role names (`bg-brand-solid`) the entry
- * lists only in a prose table. Four of them sat in token-line comments, so they
- * reached the sidecar's `note` and `use-design-md` with it.
+ * lists only in a prose table. One in a token-line comment reaches the
+ * sidecar's `note` and `use-design-md` with it.
  *
  * Three shapes, judged differently:
  *   • one key (`{colors.primary}`, `{typography.body-m.fontSize}`) must exist
@@ -810,12 +793,11 @@ function segmentPattern(pattern: string): RegExp {
  *     and declared-key checks also run inside a `text` fence; the fence-row
  *     check runs in prose only, since `'{company}'` inside a fence is that
  *     spec's own template syntax. A whole `colors:` value that is a
- *     standalone `{word}` is skipped inside that value: the OKLCH rule blocks it and names
- *     the fix (#600). The same word in prose is judged as ever.
+ *     standalone `{word}` is skipped inside that value: the OKLCH rule blocks
+ *     it and names the fix. The same word in prose is still judged.
  *   • Prose and stylesheet fences are read in full; data fences (json) are
  *     not read at all (see DATA_FENCE_LANGUAGES). In a source-code fence,
- *     only `//`,
- *     `/* … *\/` and `<!-- -->` comments and string literals are read — the
+ *     only `//`, `/* … *\/` and `<!-- -->` comments and string literals are read — the
  *     rest is the language's own syntax (see PROSE_FENCE_LANGUAGES). There,
  *     only this catalog's map names are judged inside a string literal: an
  *     unknown or phantom namespace there may be another token system's alias
@@ -824,16 +806,16 @@ function segmentPattern(pattern: string): RegExp {
  *     a string (`6.1"`).
  *   • Out of scope by design: bare braces in source code, `#` comments and
  *     HTML text nodes inside a source fence (the frontmatter's `#` comments
- *     are read), template interpolation (`${x.y}`, and SCSS `#{x.y}` in a stylesheet fence), a dotless `{word}`
- *     glued to an ASCII identifier character or to `=`/`$`/`@`/`/` (`color-{role}`, `spacing={4}`, `@{name}`,
- *     `/{section}/` — a dotted reference is judged glued or not, so a JSX
- *     example belongs in a `tsx` fence),
- *     doubled braces (`{{user.name}}`), escaped braces (`\{colors.x\}`),
- *     whitespace inside the braces (`{ colors.x }`), a reference split across
- *     lines, and backticks inside a
- *     four-space indented code block, which read as a fence like one nested in
- *     a list item. None is the reference syntax, and chasing each one adds a
- *     heuristic with its own false positives.
+ *     are read), template interpolation (`${x.y}`, and SCSS `#{x.y}` in a
+ *     stylesheet fence), a dotless `{word}` glued to an ASCII identifier
+ *     character or to `=`/`$`/`@`/`/` (`color-{role}`, `spacing={4}`,
+ *     `@{name}`, `/{section}/` — a dotted reference is judged glued or not, so
+ *     a JSX example belongs in a `tsx` fence), doubled braces
+ *     (`{{user.name}}`), escaped braces (`\{colors.x\}`), whitespace inside the
+ *     braces (`{ colors.x }`), a reference split across lines, and backticks
+ *     inside a four-space indented code block, which read as a fence like one
+ *     nested in a list item. None is the reference syntax, and chasing each one
+ *     adds a heuristic with its own false positives.
  *   • `//` in a source fence is a line comment whatever the language, so the
  *     rest of the line is read after an unquoted URL or Python's `//`. A data
  *     fence is known by the first word of its info string only (`{.json}` and
@@ -1022,13 +1004,12 @@ function checkTokenReferences(
   // A reference that lost its dot. `{word}` is also ordinary template syntax
   // (`color-{role}-{intent}`, `spacing={4}`, `'{company} · {region}'`), so only
   // a standalone one is read, and only when the word is a name this entry
-  // defines: a map, a declared key, or a row of a text fence. baemin's
-  // `{ease-out}` and wanted's `{typography}` were both this shape.
+  // defines: a map, a declared key, or a row of a text fence.
   const fenceNames = proseFenceKeys(raw)
   // A `colors:` value that is a reference outside `colors:` (`"{brand}"`) is
   // blocked by the OKLCH rule, which names the fix; a finding here would
-  // repeat it (#600). Only inside that value: its row's comment, a sound
-  // `{colors.…}` row and the same `{word}` in prose are judged as ever.
+  // repeat it. Only inside that value: its row's comment, a sound
+  // `{colors.…}` row and the same `{word}` in prose are still judged.
   const lineStarts = [0]
   for (const nl of raw.matchAll(/\n/g)) lineStarts.push(nl.index + 1)
   const colorsKey = findKey(read.keys, "colors")
@@ -1121,8 +1102,7 @@ function commentHex(row: FrontmatterKey): string | undefined {
  * neither hide a token from these rules nor block one by themselves.
  *
  * Without this the catalog's central policy checks nothing: a `#3182F6` or an
- * `rgba(…)` written into `colors:` passes `validate:catalog` outright — verified
- * by injecting both into an entry and watching it report PASSED.
+ * `rgba(…)` written into `colors:` would pass `validate:catalog` outright.
  *
  * Colour VALUES only. `typography:` holds font stacks and sizes that the OKLCH
  * rule has no business judging, and a reference (`{colors.x}`) is not a literal.
@@ -1170,7 +1150,7 @@ function scanFrontmatterTokens(read: FrontmatterRead): Array<ValidationIssue> {
       const value = tokenText(row)
       if (value === undefined) {
         // No value, or a list: the sidecar keeps neither, so in `colors:` the
-        // colour would vanish from it without a word (#597). A row aliasing a
+        // colour would vanish from it without a word. A row aliasing a
         // map is `aliased-map-value`'s to name.
         if (colours && !isAliasedMap(row))
           issues.push(
@@ -1231,8 +1211,8 @@ function isAliasedMap(entry: FrontmatterKey): boolean {
  * its own in the file — no lines, `## group` headings or comments — so every
  * reader of rows (the sidecar, the token rules, the drift check, `audit:oklch`)
  * would have to borrow the anchor's, and `--fix` would rewrite one line on
- * behalf of two maps. The sidecar carried none of its tokens. Writing the map
- * out costs nothing; an `&anchor` on the map it copies is harmless.
+ * behalf of two maps. Writing the map out costs nothing; an `&anchor` on the
+ * map it copies is harmless.
  */
 function checkAliasedMaps(read: FrontmatterRead): Array<ValidationIssue> {
   const issues: Array<ValidationIssue> = []
@@ -1332,7 +1312,7 @@ export const BARE_REFERENCE = /^\{[a-zA-Z0-9._-]+\}$/
 /** A `colors:` value skipped as a reference: one into `colors:` itself, which
  *  the reference check resolves. The linter drops any other reference there
  *  without a word — a map-less `{word}`, `{fonts.x}`, an unknown `{zzz.x}` —
- *  so those are the OKLCH rule's to block (#600). Built on `BARE_REFERENCE`. */
+ *  so those are the OKLCH rule's to block. Built on `BARE_REFERENCE`. */
 function isColourReference(value: string): boolean {
   return BARE_REFERENCE.test(value) && value.startsWith("{colors.")
 }
@@ -1495,14 +1475,14 @@ function spreadValueFix(prop: string, value: string): string | undefined {
 const GLUED_PROPERTY = /^([A-Za-z]+):(\S.*)$/
 
 /**
- * The spec's `components:` map (#384), as `readFrontmatter` reads it.
+ * The spec's `components:` map, as `readFrontmatter` reads it.
  *
  * Its shape is two levels — a component, then its properties — and each
- * property is one of the spec's eight, its value one of the two forms a
- * standard tool reads (#525): a quoted reference, or one `px`/`em`/`rem`
- * dimension. The linter accepts everything else without a finding — an
- * unquoted reference reaches it as a YAML map, a shorthand or a note as raw
- * text, `48` as a bare number — so this is the only check on the form. Whether
+ * property is one of `COMPONENT_PROPERTIES`, its value one of the two forms a
+ * standard tool reads: a quoted reference, or one `px`/`em`/`rem` dimension.
+ * The linter accepts everything else without a finding — an unquoted
+ * reference reaches it as a YAML map, a shorthand or a note as raw text, `48`
+ * as a bare number — so this is the only check on the form. Whether
  * a reference resolves is `checkTokenReferences`'s and the linter's; whether a
  * row matches its body spec is the reviewer's.
  *
@@ -1612,11 +1592,8 @@ function scanBody(body: string): BodyScan {
   const proseHexLines: Array<string> = []
   const auditNoteIssues: Array<ValidationIssue> = []
   let fence: "yaml" | "other" | null = null
-  // The marker run that opened `fence` — backticks or tildes, and how many. A
-  // fence closes only on a bare run of the same character at least that long,
-  // as in CommonMark, so a ````md example that shows a ```yaml block does not
-  // end at the inner marker and leave the rest of the section read with the
-  // fence state inverted.
+  // The marker run that opened `fence` — backticks or tildes, and how many —
+  // for the closing rule at `FENCE_CLOSE`.
   let fenceRun = ""
   // Where the open fence started, for the unclosed-fence report.
   let fenceOpenedAt = ""
@@ -1653,7 +1630,7 @@ function scanBody(body: string): BodyScan {
       fenceOpenedAt = `${section}: ${line.trim()}`
       fence = /^ya?ml$/i.test(fenceOpen[2]) ? "yaml" : "other"
       sectionHasContent = true
-      // Blocked, not tolerated: the extractor never reads the body (#429), so
+      // Blocked, not tolerated: the extractor never reads the body, so
       // a token written back here reaches no sidecar and no drift check while
       // every other gate stays green.
       if (fence === "yaml" && TOKEN_SECTIONS.has(section)) {
@@ -1665,13 +1642,13 @@ function scanBody(body: string): BodyScan {
           )
         )
       } else if (fence === "yaml") {
-        // Blocked everywhere else too (#421). The entry file IS the published
-        // standard DESIGN.md — no adapter reshapes it any more — and the
-        // official linter merges every body yaml fence into the frontmatter's
-        // schema namespace: each row becomes a top-level key, and two fences
-        // sharing a key zeroed `wanted`'s whole document once. Shadows have a
-        // frontmatter home; motion and component specs are for readers, and a
-        // `text` fence carries them there without reaching the linter.
+        // Blocked everywhere else too. The entry file IS the published
+        // standard DESIGN.md, and the official linter merges every body yaml
+        // fence into the frontmatter's schema namespace: each row becomes a
+        // top-level key, and two fences sharing a key can zero the whole
+        // document. Shadows have a frontmatter home; motion and component specs
+        // are for readers, and a `text` fence carries them there without
+        // reaching the linter.
         tokenFenceIssues.push(
           block(
             "body-yaml-fence",
@@ -1692,14 +1669,14 @@ function scanBody(body: string): BodyScan {
     // source-citations.ts. Two readings of "where References ends" inside one
     // validator is how a rule goes quiet on a shape nobody tested. `headings`
     // stays H2-only regardless: it feeds the Stitch section-order check, which
-    // is about the ten standard H2s.
+    // is about the standard H2s.
     if (/^#{2,}\s+/.test(line)) inReferences = heading?.[1] === "References"
     // Two boundaries, deliberately different. `inReferences` ends at any
     // `#{2,}` to match `parseReferences`. The audit-note scope is the H2:
-    // "one note per section" means one per `## Colors`, and 9 of 17
-    // entries nest `###` inside it — sharing the wider boundary would let a note
-    // under a subsection restart the count and pass the very duplicate this
-    // rule exists to catch. An H3 is content, so it also ends "first paragraph".
+    // "one note per section" means one per `## Colors`, and entries nest `###`
+    // inside it — sharing the wider boundary would let a note under a
+    // subsection restart the count and pass the very duplicate this rule exists
+    // to catch. An H3 is content, so it also ends "first paragraph".
     if (heading) {
       section = heading[1]
       sectionHasContent = false
@@ -1738,20 +1715,19 @@ function scanBody(body: string): BodyScan {
     if (line.trim() !== "") sectionHasContent = true
     // A numbered citation entry is not prose. Its human description routinely
     // quotes a brand constant as provenance (`… brand.primaryColor: #3182F6
-    // 예시 …`), and URL masking removes the link but not that text — so the rule
-    // fired on a line where an inline OKLCH would be pure clutter. Narrowed to
-    // the entry shape rather than "everything after the heading" so ordinary
-    // prose below References (some entries carry trailing notes) still counts.
+    // 예시 …`), and URL masking removes the link but not that text, on a line
+    // where an inline OKLCH would be pure clutter. Narrowed to the entry shape
+    // rather than "everything after the heading" so ordinary prose below
+    // References (some entries carry trailing notes) still counts.
     if (inReferences && /^\s*\d+\.\s+https?:\/\//.test(line)) continue
-    // NOTE: markdown-table palettes (stitch-format.md allows them; class101 ships
-    // 22 such rows) are deliberately NOT scanned. Unlike yaml — where `value #
-    // comment` makes adjacency mean "these two describe the same colour" — table
-    // column layouts differ per entry (class101 is name|oklch|hex, codeit pairs
+    // NOTE: markdown-table palettes (stitch-format.md allows them) are
+    // deliberately NOT scanned. Unlike yaml — where `value # comment` makes
+    // adjacency mean "these two describe the same colour" — table column
+    // layouts differ per entry (class101 is name|oklch|hex, codeit pairs
     // light-hex|light-oklch|dark-hex|dark-oklch), so positional matching pairs an
     // OKLCH with the *wrong* theme's hex and reports phantom mismatches. Doing it
     // right needs header-row parsing to resolve column roles; until then a table
-    // palette is simply out of this rule's scope rather than noisily wrong. An
-    // audit of the 22 existing table rows found 0 actual mismatches.
+    // palette is out of this rule's scope rather than noisily wrong.
     const masked = line.replace(/https?:\/\/\S+/g, "")
     if (PROSE_HEX.test(masked) && !/oklch\s*\(/i.test(masked)) {
       proseHexLines.push(line.trim().slice(0, 80))
@@ -1759,9 +1735,8 @@ function scanBody(body: string): BodyScan {
   }
 
   // A fence still open at the end swallowed everything after it, headings
-  // included. validateDraft drops the missing-section reports for sections that
-  // would have come after it, so this one issue is what points at the line that
-  // needs fixing instead of a cascade of missing sections that are really there.
+  // included. This one issue points at the line that needs fixing; validateDraft
+  // drops the missing-section reports the swallowing causes.
   const unclosedFenceIssues = fence
     ? [
         block(
@@ -1838,8 +1813,8 @@ function checkSections(headings: Array<string>): Array<ValidationIssue> {
   return issues
 }
 
-// Keys the catalog used to carry and removed on purpose. An unknown key is only
-// a warning (usually a typo the site ignores), but one of these coming back —
+// Keys the catalog removed on purpose. An unknown key is only a warning
+// (usually a typo the site ignores), but one of these coming back —
 // from an old fork, or an agent working from an old example — restores what
 // the removal was for, so it blocks and says why.
 const RETIRED_FRONTMATTER_KEYS: ReadonlyMap<string, string> = new Map([
@@ -1867,10 +1842,9 @@ function shownValue(value: ReadValue): string {
 
 /** Consumed keys an entry may leave out: the site shows nothing
  *  (`design_system_name`) or estimates the value (`estimated_tokens`). Every
- *  other consumed key needs one — the design-md rubric requires `name`, `slug`,
- *  `category`, `last_updated`, `created_at` and `lang`, and a dropped `slug`
- *  reads as the file name (`draft` in the pipeline, a `slug-arg-mismatch`);
- *  `logo` is required outside a takedown (`missing-logo`). */
+ *  other consumed key needs one (the design-md rubric lists them): a dropped
+ *  `slug` reads as the file name (`draft` in the pipeline, a
+ *  `slug-arg-mismatch`), and `logo` is required outside a takedown. */
 const OMITTABLE_KEYS: ReadonlySet<string> = new Set([
   "design_system_name",
   "estimated_tokens",
@@ -1918,7 +1892,7 @@ function emptyListFix(
 
 /** A character a card or title shows: a letter, digit, punctuation or symbol
  *  (`\p{L}`·`\p{N}`·`\p{P}`·`\p{S}`), less the characters in those categories
- *  known to render blank — the four Hangul fillers (letters), the blank
+ *  known to render blank — the Hangul fillers (letters), the blank
  *  braille pattern and the musical null notehead (symbols). Judged by the
  *  categories that show, so whitespace, zero-width, format, combining and
  *  private-use characters need no list. The exclusions are a known list, not
@@ -1990,13 +1964,14 @@ function withoutStandaloneDashes(name: string): string {
  * would both pass it — checked, not assumed — and only as a line YAML reads
  * back as exactly that name (`lineReadAs`). The value here has had its
  * quotes stripped, and written bare it can break (`Foo: - Bar`), turn into a
- * list (`- Foo`) or lose a tail to a comment (`Foo - #1`) (#508 review).
+ * list (`- Foo`) or lose a tail to a comment (`Foo - #1`).
  *
  * A name that needs quoting yet holds both kinds of quote mark (`[a] "b" 'c'`)
  * fits no one line — a quote mark inside quotes of its kind would need an
- * escape, which changes the name — so the marks and backslashes go, and the dashes are dealt
- * with again: removing quotes can free one (`"—"` becomes `—`). If nothing is
- * left to offer, the key may be left out, which is always accepted.
+ * escape, which changes the name — so the marks and backslashes go, and the
+ * dashes are dealt with again: removing quotes can free one (`"—"` becomes
+ * `—`). If nothing is left to offer, the key may be left out, which is always
+ * accepted.
  */
 function separatorFix(name: string): string {
   const offered = (candidate: string): string | null =>
@@ -2187,8 +2162,8 @@ function checkFields(
     )
   }
   // The catalog index writes the name as `: category · {name} — tagline`,
-  // whitespace folded, and readers end it at the first ` — ` (#466,
-  // `buildLlmsTxt` and the consumer skill's endpoints reference). The name
+  // whitespace folded, and readers end it at the first ` — ` (`buildLlmsTxt`
+  // and the consumer skill's endpoints reference). The name
   // sits between ` · ` and ` — `, so in its folded form no em dash may
   // stand as a word of its own — `Foo —` and `— Foo` are cut as surely as
   // `Foo — Bar`. A dash without spaces on both sides is not a split point
@@ -2243,8 +2218,8 @@ function checkFields(
   }
   // The catalog list, llms.txt, sitemap and OG build are all ordered by
   // created_at, so an entry without one sinks to the bottom regardless of
-  // when it was actually added. Blocking here is what stops the skill from
-  // shipping another undated entry.
+  // when it was actually added. Blocking here stops the skill from shipping an
+  // undated entry.
   if (!written.has("created_at") || createdAt === null) {
     issues.push(
       block(
@@ -2254,9 +2229,7 @@ function checkFields(
       )
     )
   }
-  // An entry cannot be added after the last time it was synced. The #194
-  // backfill relied on exactly this invariant to pick created_at for four
-  // undated entries, so encode it rather than leave it in a commit message.
+  // An entry cannot be added after the last time it was synced.
   // Warn, not block: it flags a likely typo in one of the two dates, and a
   // genuine historical oddity should not stop a contribution.
   if (
@@ -2285,9 +2258,8 @@ function checkFields(
     )
   }
   // Every entry carries a logo: without one the catalog grid card falls back
-  // to a first-letter badge and the OG image to text only, and the /design-md
-  // skill no longer lets intake skip it. The one exemption is a recorded
-  // takedown (docs/TAKEDOWN.md, ./logo-takedowns), judged above.
+  // to a first-letter badge and the OG image to text only. The one exemption
+  // is a recorded takedown (docs/TAKEDOWN.md, ./logo-takedowns), judged above.
   const logo = value("logo")
   if (takenDown || (written.has("logo") && !single.has("logo"))) {
     // The takedown's block, or the list's.
@@ -2346,9 +2318,8 @@ export function logoFolderIssues(
 
 // A token name stated twice with different values has no single answer, and
 // every consumer resolves it differently and silently: `token-extractor` picks
-// one for the sidecar, and the drift gate drops it rather than guess (#243).
-// Until that drop landed, a real typo was caught only by the accident of a
-// preview disagreeing with whichever value happened to come last.
+// one for the sidecar, and the drift gate drops it rather than guess, so
+// nothing else reports a typo in one of the values.
 //
 // Not a block, because the shape is sometimes deliberate — `services/wanted.md`
 // restates its semantic aliases under `— Light` and `— Dark` headings, and that
@@ -2358,12 +2329,11 @@ export function logoFolderIssues(
 // Reuses `conflictingDefinitions` rather than re-scanning: the set warned about
 // and the set the gate skips are the same question, and two regexes kept in
 // step by hand would eventually answer it differently.
-// Scans BOTH regions. Tokens live in frontmatter now, and `conflictingDefinitions`
-// slices that out itself — so passing only `doc.body` left this judging a
-// token-free region and reporting nothing, forever. But the body still has to be
-// checked too: a draft the skill pipeline hands over may not be migrated yet, and
-// component sections legitimately keep fences. A name is reported once even when
-// it collides in both.
+// Scans BOTH regions. Tokens live in frontmatter, which `conflictingDefinitions`
+// slices out of `raw` itself, so `body` alone would judge a token-free region.
+// The body is checked too: a draft the skill pipeline hands over may not be
+// migrated yet, and component sections legitimately keep fences. A name is
+// reported once even when it collides in both.
 function checkDuplicateTokens(
   raw: string,
   body: string
@@ -2405,13 +2375,13 @@ const SCHEMA_KEY_RULES: ReadonlySet<string> = new Set([
  * `use-design-md` keeps only a hex or a lower-case colour function. The
  * linter also reads a named colour (`white`, `transparent`) and an upper-case
  * function (`OKLCH(…)`, `RGB(…)`). `non-oklch-token-value` blocks each such
- * row where it is written (#597); this measures what the two readers actually
+ * row where it is written; this measures what the two readers actually
  * resolve, so a palette of nothing else also says its sidecar would be empty.
  * Only the empty case: the two readers count differently in a sound entry, so
  * a lower sidecar count is not a finding.
  *
  * It also names the one reference-row failure no other check sees — a loop of
- * `"{colors.…}"` rows, which the extractor refuses (#626) and the linter
+ * `"{colors.…}"` rows, which the extractor refuses and the linter
  * passes without a finding, so it would surface only at `pnpm tokens:build`.
  *
  * A map whose shape already blocks — a row holding a map
@@ -2464,7 +2434,7 @@ function checkSidecarColours(
 }
 
 /**
- * The official DESIGN.md linter's verdict, as draft issues (#421).
+ * The official DESIGN.md linter's verdict, as draft issues.
  *
  * The entry file is published verbatim as the standard DESIGN.md, and CI's
  * corpus test lints every committed entry with this same linter. Running it
@@ -2573,9 +2543,7 @@ export function validateDraft(
   const issues: Array<ValidationIssue> = []
 
   // The site's content collection loads every services/*.md, `_`-prefixed or
-  // not, but the catalog checks used to skip `_` files as demo fixtures — so
-  // such a file was published without ever being validated. The fixtures are
-  // gone; the prefix now blocks instead of exempting.
+  // not, so the prefix exempts nothing from the catalog: it blocks.
   const fileName = opts.filePath.split("/").pop() ?? ""
   const fileSlug = fileName.replace(/\.md$/, "")
   if (fileName.startsWith("_")) {

@@ -142,7 +142,7 @@ describe("swatch-catalog — corpus cross-check against a DOM walk", () => {
   }
 })
 
-// The corpus is 34 files in one generator's house style, so it never exercises
+// The corpus is written in one generator's house style, so it never exercises
 // single-quoted attributes, unquoted values, stray close tags, `<template>`, or
 // comment-only children — all of which a hand-authored entry may carry
 // (CONTRIBUTING allows hand-authoring, and `hasAttrValue`'s note says so). The

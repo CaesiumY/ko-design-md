@@ -44,8 +44,7 @@ describe("auditSourceCitations", () => {
     expect(blocks(auditSourceCitations("demo", body))).toEqual([])
   })
 
-  // docs/adr/0004-public-sources-listed-once.md. Frontmatter `sources` used to
-  // be the list that could not be empty; References is now the only list, and
+  // References is the only list (docs/adr/0004-public-sources-listed-once.md):
   // without this an entry with no sources passes every numbering check.
   it("blocks a body whose References lists no public URL", () => {
     expect(
@@ -80,9 +79,8 @@ describe("auditSourceCitations", () => {
     expect(hasRule(issues, "block", "references-numbering")).toBe(true)
   })
 
-  // The handoff link is an https:// URL, so `non-public-reference` passes it.
-  // Before References became the only list this was caught in frontmatter
-  // `sources`; it has to be caught here now or nothing catches it.
+  // The handoff link is an https:// URL, so `non-public-reference` passes it;
+  // nothing but this check catches it.
   it("blocks ephemeral handoff / cache / relative / file URLs placed in References", () => {
     for (const bad of [
       "https://api.anthropic.com/v1/design/h/abc123",
@@ -99,9 +97,8 @@ describe("auditSourceCitations", () => {
     }
   })
 
-  // Codex review on #364: parseReferences skips a line without `N.`, so the
-  // source disappeared from every check. The old frontmatter comparison caught
-  // the count difference; nothing else did once References became the only list.
+  // parseReferences skips a line without `N.`, so without this check the source
+  // would vanish from every other one.
   it("blocks a URL line in References that lost its number", () => {
     const body = makeBody("[src:1]", [
       "1. https://a.example — A 설명",
@@ -111,8 +108,8 @@ describe("auditSourceCitations", () => {
     expect(hasRule(issues, "block", "unnumbered-reference")).toBe(true)
   })
 
-  // Codex review round 2 on #364: the scan knew only http(s), so a numberless
-  // file:// / cache / site-relative line skipped both checks.
+  // A numberless file:// / cache / site-relative line would otherwise skip both
+  // checks.
   it("blocks numberless forbidden paths, not only http(s) lines", () => {
     for (const bad of [
       "file:///tmp/x",
@@ -121,12 +118,12 @@ describe("auditSourceCitations", () => {
       "- file:///tmp/y",
       "+ file:///tmp/z",
       "> .claude/cache/q.md",
-      // Codex review round 4: link syntax put punctuation in front of the path.
+      // Link syntax puts punctuation in front of the path.
       "[logo](/logos/x.png)",
       "<file:///tmp/x>",
       "(/logos/x.png)",
       '"file:///tmp/w"',
-      // Codex review round 6: raw HTML keeps the destination behind href=.
+      // Raw HTML keeps the destination behind href=.
       '<a href="file:///tmp/x">local</a>',
       "<img src='/logos/x.png'>",
     ]) {
@@ -142,8 +139,8 @@ describe("auditSourceCitations", () => {
     }
   })
 
-  // Codex review round 5: an H3 ended the scan while Markdown kept the lines
-  // under it in References — a numbered file:// there was published unaudited.
+  // Markdown keeps the lines under an H3 in References, so a numbered file://
+  // there would be published unaudited if the H3 ended the scan.
   it("blocks a subheading inside References and audits what sits under it", () => {
     const body = makeBody("[src:1]", [
       "1. https://a.example — A 설명",

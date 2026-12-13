@@ -133,8 +133,9 @@ export interface StandardDocument {
   selectors: ReadonlyArray<string>
   /**
    * The selectors the sheets write anywhere else: the prelude of each
-   * `@scope`, and the selector of each rule nested in another rule's body. Read for the frame's names only. A rule nested in
-   * another is not held to selecting something, and no real preview has one.
+   * `@scope`, and the selector of each rule nested in another rule's body.
+   * Read for the frame's names only. A rule nested in another is not held to
+   * selecting something, and no real preview has one.
    */
   selectorsElsewhere?: ReadonlyArray<string>
 }
@@ -606,8 +607,9 @@ export function previewStandardProblems(
 
   // A script of the preview's own, in three of the ways a document writes
   // one. A `<script src>` that is not the shared script is stopped by the
-  // older `foreign-script` rule of the preview validator. One in a `<template>` is counted too: it runs once the
-  // template's content is put in the page.
+  // older `foreign-script` rule of the preview validator. One in a
+  // `<template>` is counted too: it runs once the template's content is put in
+  // the page.
   const ownScripts = tags.filter(
     (el) => el.tag === "script" && !el.attrs.has("src")
   )

@@ -71,12 +71,7 @@ export const ERROR_MARKDOWN_HEADERS = {
 /**
  * The 404 for a per-entry text endpoint - `/services/{slug}/llms.txt` and
  * `/services/{slug}/DESIGN.md`. A plain body an agent can read, on the error
- * cache terms above.
- *
- * Those two routes used to answer their 404 with the success headers, so a
- * slug requested just before its entry shipped could stay a 404 at the edge
- * for up to an hour after the entry existed - the same stale negative answer
- * `ERROR_MARKDOWN_HEADERS` was introduced to avoid on the negotiated paths.
+ * cache terms above, for the reason given on `ERROR_MARKDOWN_HEADERS`.
  */
 export function textNotFoundResponse(slug: string): Response {
   return new Response(`Not found: ${slug}\n`, {
@@ -94,11 +89,9 @@ export function textNotFoundResponse(slug: string): Response {
 // something parseable and have no markdown token.
 const MARKDOWN_TYPES = ["text/markdown", "text/x-markdown", "text/plain"]
 // The type the server-rendered page is actually sent as - and only that one.
-// This used to list `application/xhtml+xml` too, which the site never serves.
-// Once media ranges are resolved by specificity, that extra entry undid the
-// refusal it was meant to respect: `text/html;q=0` plus the full wildcard left
-// xhtml acceptable through the wildcard, so the request still counted as
-// taking HTML and was handed the page it had just ruled out.
+// Adding `application/xhtml+xml`, which the site never serves, would undo a
+// refusal: `text/html;q=0` plus the full wildcard leaves xhtml acceptable
+// through the wildcard, so the request would still count as taking HTML.
 const HTML_TYPES = ["text/html"]
 
 // The one charset every body on this site is sent in.
@@ -120,8 +113,8 @@ interface AcceptEntry {
  *
  * The q value is the half a prefix scan misses: `text/html;q=0` is an explicit
  * REFUSAL of HTML, not a request for it (RFC 9110 §12.4.2 — "a value of 0 means
- * not acceptable"). Reading it as acceptance handed HTML to a client that had
- * just said it could not use it.
+ * not acceptable"). Reading it as acceptance would hand HTML to a client that
+ * just said it cannot use it.
  */
 function parseAccept(accept: string | null): Array<AcceptEntry> {
   const raw = (accept ?? "").trim()
@@ -158,8 +151,8 @@ function parseAccept(accept: string | null): Array<AcceptEntry> {
 function rangeMatches(entry: AcceptEntry, candidate: string): boolean {
   // A range that names a charset covers the representation only if it is the
   // one this site sends. `text/plain;charset=iso-8859-1` does not accept a
-  // UTF-8 plain-text body - reading it as if it did labelled that body
-  // `text/plain` for a client that ranked a representation it could take lower.
+  // UTF-8 plain-text body - reading it as if it did would label that body
+  // `text/plain` for a client that ranked a representation it can take lower.
   if (entry.charset !== undefined && entry.charset !== SERVED_CHARSET) {
     return false
   }
@@ -224,7 +217,7 @@ export function acceptsHtml(accept: string | null): boolean {
 // the full wildcard or nothing at all, which `parseAccept` normalises to the
 // same thing: "anything you have". That is not a request for a page, and on a
 // path with no page to render it is the difference between a rendered 404 shell
-// and the recovery body an agent can act on (#349).
+// and the recovery body an agent can act on.
 //
 // A refusal still wins, as everywhere else here: a header that names
 // `text/html;q=0` beside the wildcard makes this false, and the markdown
@@ -257,7 +250,7 @@ export function prefersMarkdown(accept: string | null): boolean {
  *
  * `prefersMarkdown` only decides "send the source text", and it is true for
  * `text/markdown;q=0, text/plain` because `text/plain` is acceptable. Labelling
- * that body `text/markdown` handed the client the one type it had just refused.
+ * that body `text/markdown` would hand the client the one type it just refused.
  * When none of the three is acceptable - a 406 for `application/json` - the body
  * is still markdown, so that is what it is called.
  */
@@ -286,19 +279,16 @@ function exactPath(path: string): RegExp {
  * a working endpoint with a guess.
  *
  * Spelled out rather than inferred from "the last segment has a dot". That
- * shortcut also swallowed paths that do NOT exist (`/missing.html`, or a typo
- * like `/services/toss/llms.tx`), handing them back to the SSR handler that
+ * shortcut would also swallow paths that do NOT exist (`/missing.html`, or a
+ * typo like `/services/toss/llms.tx`), handing them back to the SSR handler that
  * rejects non-HTML Accept with a framework-level 406. The application handles
  * these requests here so it can preserve route-specific 404/406 bodies.
  * `agent-representation.test.ts` walks the route files and `public/` so neither
  * list can drift.
  *
- * The two `/.well-known/agent-skills/` routes are new with this module, so no
- * earlier measurement covered them. Measured 2026-09-13 on the production
- * node-server output: `index.json` and `SKILL.md` both answer 200 with their
- * own content type for `application/json`, `text/markdown`, `text/html`, a
- * browser Accept and no Accept at all - the route handler answers before the
- * SSR rejection is reached, the same as for the older four.
+ * The two `/.well-known/agent-skills/` routes belong here too: `index.json` and
+ * `SKILL.md` answer with their own content type for any Accept, because the
+ * route handler answers before the SSR rejection is reached.
  */
 const MACHINE_ENDPOINTS: ReadonlyArray<RegExp> = [
   /^\/llms\.txt$/,
@@ -348,9 +338,7 @@ const UNDERSCORE_MOUNTS = ["/_serverFn/", "/_vercel/"]
 // reads a leading `_` in a route file as a PATHLESS layout, so no page can
 // produce one), which leaves SSR. The framework now answers a non-HTML Accept
 // with 406; this path lets the application provide the recovery body with the
-// same contract. Before that upstream change, production measured `/_probe`
-// and `/__ora-404-probe-test` with `Accept: text/markdown` as returning
-// `{"error":"Only HTML requests are supported here"}` (#376).
+// same contract.
 function isUnclaimedUnderscorePath(pathname: string): boolean {
   if (!pathname.startsWith("/_")) return false
   // The mount's own root counts as claimed. `normalizePathname` strips the
@@ -380,22 +368,21 @@ export function isHandledElsewhere(pathname: string): boolean {
 /**
  * Drop trailing slashes, so `/about/` and `/about` decide the same way.
  *
- * Without this the three path families answered a trailing-slash URL three
- * different ways: `/services/toss/` returned 200 (the slug pattern absorbed the
- * slash), `/about/` returned a markdown 404 claiming the page does not exist,
- * and the HTML router redirected both to the canonical form. The 404 was the
- * damaging one - `notAcceptableMarkdown` exists precisely because telling an
- * agent that a real page is missing stops it asking again.
+ * Without this the path families disagree on a trailing-slash URL: the slug
+ * pattern absorbs the slash on `/services/toss/`, `/about/` gets a markdown 404
+ * claiming the page does not exist, and the HTML router redirects both to the
+ * canonical form. The 404 is the damaging one - `notAcceptableMarkdown` exists
+ * precisely because telling an agent that a real page is missing stops it
+ * asking again.
  *
  * All of them, not one: the router answers `/about//` with the same redirect it
- * gives `/about/`, so stripping a single slash left the identical mismatch one
+ * gives `/about/`, so stripping a single slash would leave the same mismatch one
  * level deeper. The root keeps its slash.
  *
- * And anywhere in the path, not only at the end. Measured on the production
- * build: the HTML router redirects `/services//toss` to `/services/toss`
- * (307), while this module answered it with a markdown 404 claiming no such
- * page exists - the same false "not found", in a third shape. A leading `//`
- * never gets here: the server layer redirects it (308) for every Accept.
+ * And anywhere in the path, not only at the end: the HTML router redirects
+ * `/services//toss` to `/services/toss`, so a markdown 404 there would be the
+ * same false "not found". A leading `//` never gets here: the server layer
+ * redirects it for every Accept.
  */
 export function normalizePathname(pathname: string): string {
   const collapsed = pathname.replace(/\/{2,}/g, "/").replace(/\/+$/, "")
@@ -529,14 +516,8 @@ export function notAcceptableMarkdown(
  */
 export function agentResponse(request: Request): Response | undefined {
   // HEAD answers with the same status and headers as GET, and the body built
-  // below is discarded by the runtime. Measured 2026-09-13 over raw sockets:
-  // on the node-server preview every HEAD (200, 404, 406) delivered 0 body
-  // bytes while the matching GET delivered 10,057; on production (Vercel), HEAD
-  // to /, /llms.txt, /services/toss/llms.txt and /sitemap.xml delivered 0 bytes
-  // against 8,013 and 2,191,182 for GET. The production check exercised the
-  // runtime's stripping on routes already deployed, not this function, which
-  // was not live yet. Branching on the method here would add a code path with
-  // no difference on the wire.
+  // below is discarded by the runtime, so branching on the method here would
+  // add a code path with no difference on the wire.
   if (request.method !== "GET" && request.method !== "HEAD") return undefined
 
   const accept = request.headers.get("Accept")
@@ -608,7 +589,7 @@ export function applyAcceptVary(headers: Headers, pathname: string): void {
   // full Accept string - one resource, many cache entries, on exactly the
   // endpoints agents hit most.
   //
-  // The exception is a `/_` path no mount owns: since #376 it answers markdown
+  // The exception is a `/_` path no mount owns: it answers markdown
   // to a client that cannot take html and the SSR html 404 to everyone else,
   // so the sentence above stops being true for it and a shared cache would
   // otherwise hand one representation to the other's client.

@@ -61,7 +61,7 @@ export function DownloadButton({ raw, slug }: Props) {
     saveAs(raw, downloadFilename(slug))
 
     // Its own event rather than `design_md_copy`. The primary metric counts
-    // copies and downloads together (#336); a separate name keeps the split
+    // copies and downloads together; a separate name keeps the split
     // between the two visible. Guarded for the same reason
     // as the copy hook — a dropped analytics event must not cost the reader.
     try {
