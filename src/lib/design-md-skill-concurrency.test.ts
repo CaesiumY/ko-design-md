@@ -142,15 +142,32 @@ describe("/design-md concurrent places", () => {
     ).toBeGreaterThan(0)
     for (const [whole, n] of reruns)
       expect(steps.get(Number(n)), whole).toContain("pnpm build:og")
-    // Any other step Stage 11 reruns comes before the build, and only the token
-    // check may run there: it is what sends a draft without tokens back to Stage 6.
-    const before = [...stage11.matchAll(/Stage 8 step (\d+)\b(?! command)/g)]
+    // Any other step Stage 11 reruns, alone or as a range, comes before the
+    // build. The token check is among them, since it is what sends a draft
+    // without tokens back to Stage 6, and so is the step that places the cache
+    // draft, since a hand edit to the placed md is lost when Stage 8 runs again.
+    const buildStep = [...steps].find(([, s]) => s.includes("pnpm build:og"))
+    if (buildStep === undefined)
+      throw new Error("Stage 8 must hold the build as a numbered step")
+    const rerun = new Set<number>()
+    for (const m of stage11.matchAll(
+      /Stage 8 steps? (\d+)(?: to (\d+))?\b(?! command)/g
+    )) {
+      const [whole, from, to = from] = m
+      for (let n = Number(from); n <= Number(to); n++) {
+        expect(steps.has(n), `${whole} names step ${n}`).toBe(true)
+        expect(n, `${whole} runs after the build`).toBeLessThan(buildStep[0])
+        rerun.add(n)
+      }
+    }
+    const rerunText = [...rerun].map((n) => steps.get(n)).join("\n")
+    expect(rerunText, "Stage 11 must rerun the token check").toContain(
+      "pnpm tokens:build"
+    )
     expect(
-      before.length,
-      "Stage 11 must rerun the token check"
-    ).toBeGreaterThan(0)
-    for (const [whole, n] of before)
-      expect(steps.get(Number(n)), whole).toContain("pnpm tokens:build")
+      rerunText,
+      "Stage 11 must rerun the step that places the cache draft"
+    ).toMatch(/\bcp \S*draft\.md \S*services\/\{slug\}\.md/)
   })
 
   // A step pointing at another by number is the only thing that tells the
