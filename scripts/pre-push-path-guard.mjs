@@ -41,11 +41,15 @@ const WHOLE_NAME = new RegExp(`^${NAME}$`)
 // AppData 바로 앞이 Users 다음 마디인 꼴(…/Users/<마디>/AppData)에서 그 마디를 꺼낸다.
 const USERS_SEGMENT_BEFORE = /Users[\\/]+([^\\/]*)[\\/]+$/i
 
+// 컴파일러와 링커 옵션(-I, -L, -F 등) 바로 뒤에 붙은 경로. 옵션 글자는 낱말 글자지만 경계로 본다.
+// 한 글자 옵션만 받으므로 -isystem/Users/... 처럼 글자가 여럿인 옵션에 붙인 경로는 놓친다.
+const AFTER_OPTION = String.raw`(?<=(?:^|[\s"'=])-[A-Za-z])`
+
 const USER_FOLDER_PATTERNS = [
   // 드라이브 문자(C:) 또는 UNC 관리 공유(\\host\c$) 뒤의 Users 폴더. 드라이브 문자만 찾으면
   // https:// 의 "s:/" 에 걸린다.
   new RegExp(
-    String.raw`(?:(?<![A-Za-z0-9])[A-Za-z]:|(?:\\\\|//)[^\\/\s]+[\\/]+[A-Za-z]\$)` +
+    String.raw`(?:(?:${AFTER_OPTION}|(?<![A-Za-z0-9]))[A-Za-z]:|(?:\\\\|//)[^\\/\s]+[\\/]+[A-Za-z]\$)` +
       String.raw`[\\/]+Users[\\/]+` +
       NAME,
     "i"
@@ -54,7 +58,8 @@ const USER_FOLDER_PATTERNS = [
   // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
   // 그래서 /cygdrive/c/Users, /Volumes/<디스크>/Users 처럼 더 깊은 접두사가 붙은 꼴은 놓친다.
   new RegExp(
-    String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
+    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z])?/Users/` +
+      NAME
   ),
 ]
 
