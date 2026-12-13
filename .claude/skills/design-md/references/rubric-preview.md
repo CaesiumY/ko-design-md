@@ -13,7 +13,7 @@ The HTML file exists and conforms:
   `[data-theme="dark"]` scope with nothing after it** — the sheets are read by position, so a
   sheet written after the dark one stands in for it and the file is refused. Two is the floor,
   not the ceiling: a light scope plus the trailing dark scope. Every shipped preview carries
-  two or three. Beyond tokens.css, external stylesheets are for fonts only — as many as the
+  two or three. Beyond tokens.css and the shared frame (`/preview/_runtime/frame.css`), external stylesheets are for fonts only — as many as the
   page's faces need (`<link>` or `@import`), next to `@font-face` rules with an external
   `src` and font preloads, whether or not the design.md records the address (this item judges only what a load is for; where an address came from is Item 3's check). A stylesheet
   that exists for anything else (a CSS framework, a reset, an icon kit, a site's page
@@ -57,16 +57,38 @@ No standalone type-scale showcase — the documented scale lives in the token ca
 
 ## Item 4 — Component coverage (2 pts)
 
-Each component named in `## Components` of the design.md is visibly rendered in the preview, with documented variants and states (hover, active, disabled where applicable).
+Each component named in `## Components` of the design.md is visibly rendered in the preview, with documented variants and states (hover, active, disabled where applicable), in the zone the preview standard (ADR 0015) puts it.
+
+**Zone composition.** Every preview shows these zones in this order, under these titles; the required ones are in every preview:
+
+| Zone | Title | Required |
+| --- | --- | --- |
+| `hero` | — | yes |
+| `screens` | 화면 | yes |
+| `buttons` | 버튼 | no |
+| `inputs` | 입력 | no |
+| `selection` | 선택 | no |
+| `navigation` | 내비게이션 | no |
+| `content` | 콘텐츠 | no |
+| `feedback` | 피드백 | no |
+| `brand` | 브랜드 고유 | no |
+
+Which use belongs to which zone is defined in ADR 0015's 「구역」 (`docs/adr/0015-preview-shows-screen-then-same-zones.md`): a component goes in a zone by its use, not its look, and one whose use spans two zones goes where its main job on the screen puts it (tabs in navigation, an accordion in content, the open look of a select or a menu beside its closed look in that component's zone). The machine gate holds what the HTML alone settles — the frame's markup and link, the zones present in this order under these titles, the required ones there, each cell's label and stage — and its blocks reach this review through Item 1's adopt-wholesale rule. What needs the design.md is yours:
+
+- **No made-up zone.** A zone that is not required is there only when the design.md defines a component that belongs in it. A zone filled with components the design.md does not define (drawn from another zone's tokens to fill the slot) shows the brand a component it never defined: a `block` naming the zone and those components, and at most 1 pt for this item. A component the design.md defines counts whether it records published values or observed ones.
+- **Each component in its zone.** A component in a zone its use does not belong to is a `warn` naming the zone it belongs in, and counts as one component missing. A zone left out although the design.md defines a component for it is that component missing.
+- **The responses the design.md defines.** The hover, press and focus responses the design.md defines respond as real styles (`:hover`, `:active`, `:focus-visible`), with its motion values where it gives them. One it defines and the preview does not carry is a `warn` and counts as a state missing; a response it does not define is a `warn` asking for that response to go. States drawn side by side in a cell stay either way.
+
+The frame's styles are not in this file: the zone titles, the cell grid and the labels are styled by the shared `/preview/_runtime/frame.css` the preview links. Do not look for those styles in the file and do not mark it down for lacking them — the gate checks the frame.
 
 **Render size (9a3).** When the machine report carries `render.observed` and an item in its `issues` whose `section` starts with `text elements —`, the preview shows fewer text elements in some theme than the CI contrast job's floor (`MIN_TEXT_ELEMENTS`), and that job blocks the PR on it (ADR 0013). Mirror the item into `issues` as `warn` with its `section` and `fix` — that is how the next author pass learns which theme is short and by how much — and give this item at most 1 pt, however complete the components look. Without that item, judge this item by the criteria below. The count is the text the contrast collector reads, so disabled demos do not raise it; the item's `fix` says what does. Under `render.skipped` nothing was counted: judge from the HTML alone and say so in this item's notes.
 
 **Pass criteria**:
-- 2 pts: every named component rendered; primary variant + at least one state variation per interactive component; no thin-preview item (see **Render size (9a3)**).
-- 1 pt: most components present but one missing or showing only a default state.
+- 2 pts: every named component rendered, in the zone its use belongs to; primary variant + at least one state variation per interactive component; the responses the design.md defines respond; no made-up zone; no thin-preview item (see **Render size (9a3)**).
+- 1 pt: most components present but one missing, in the wrong zone, showing only a default state or lacking a response the design.md defines; or a made-up zone.
 - 0 pts: ≥ 2 named components absent.
 
-**Failure modes**: naming `EtaBanner` and `RiderMapPin` in design.md but only rendering generic buttons; showing buttons but no hover/disabled states.
+**Failure modes**: naming `EtaBanner` and `RiderMapPin` in design.md but only rendering generic buttons; showing buttons but no hover/disabled states; a feedback zone of toasts drawn from the primary token when the design.md defines no toast; tabs put in the selection zone; a press response the design.md never defines.
 
 ## Item 5 — Light↔dark distinction (2 pts)
 
@@ -151,18 +173,18 @@ restating `services/remember.md`. The reviewer did not err; the axis did not exi
 points** — append one `warn` per gap.
 
 A preview carries **no design-explanation caption**. The demo's own text is not in question — the
-hero's brand name, slogan and CTA, section headings, the copy inside each component and mock. Any
+hero's brand name, slogan and CTA, zone titles, the copy inside each component and screen reproduction. Any
 other text on the screen is one of a closed list, and these are out of scope:
 
 - the `catalog-disclaimer` strip (Item 1);
 - `catalog-dummy` labels and `catalog-attribution` lines (the section above — required);
-- component and state labels — a cell kicker, a state name, a button reading `검색`, a tab reading
+- component and state labels — a cell's label, a state name, a button reading `검색`, a tab reading
   `전체` — and spec and value labels (`Title 1 · 20/600` inside a component spec, a swatch's value),
   which are the demo, not an explanation of it;
 - interaction hints — how to trigger what the demo animates; without one nobody finds the animation;
 - image placeholders — the text standing in for a photo the preview does not ship.
 
-Every other explanatory element — a hero lede about the system, a section description, a note or
+Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it
 whether or not the design.md says the same thing. The detail page carries the token cards and the
 design.md itself in tabs beside this iframe (`DetailTabsList` in `src/routes/services/$slug.tsx`);
@@ -183,7 +205,7 @@ reason a caption goes. It goes because **a preview demonstrates and the md state
   an assumption to be disclosed — and the next round deleted all twelve. Ask for the sentence to go.
 - **An assumption is a label, not a sentence.** Where a demo rests on a value the md does not give,
   the disclosure is a short label on the element itself — a state label reading `활성 (가정)`. When
-  the element sits inside a mock's `.screen`, the label goes on the cell kicker or state label
+  the element sits inside a mock's `.screen`, the label goes on the cell's label or state label
   outside it, never into the mocked app's own text — the same rule as the dummy-data label. When
   you would otherwise ask the author to admit an assumption, ask for that label instead.
 - **Volume is the symptom, not the rule.** Do not compute a percentage — you cannot render, and a
