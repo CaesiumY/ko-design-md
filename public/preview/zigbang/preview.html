@@ -603,16 +603,17 @@
       line-height: 18px;
       font-weight: 500;
       white-space: nowrap;
+      border: 0;
       cursor: pointer;
     }
 
     .chip.is-on,
-    .chip:has(input:checked) {
+    .chip[aria-pressed="true"] {
       box-shadow: inset 0 0 0 1.4px var(--zg-orange1);
       color: var(--zg-orange1);
     }
 
-    .chip:has(input:focus-visible) {
+    .chip:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: 2px;
     }
@@ -625,7 +626,7 @@
     }
 
     .chip.c36.is-on,
-    .chip.c36:has(input:checked) {
+    .chip.c36[aria-pressed="true"] {
       background: var(--zg-gray30);
       box-shadow: inset 0 0 0 1px var(--zg-gray30);
       color: var(--zg-white);
@@ -709,6 +710,8 @@
       align-items: center;
       justify-content: center;
       padding: 16px 12px 12px;
+      border: 0;
+      background: transparent;
       font-size: 14px;
       line-height: 20px;
       color: var(--zg-ink-2);
@@ -723,12 +726,12 @@
       white-space: nowrap;
     }
 
-    .tab-i:has(input:checked) {
+    .tab-i[aria-selected="true"] {
       color: var(--zg-orange1);
       font-weight: 700;
     }
 
-    .tab-i:has(input:focus-visible) {
+    .tab-i:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: -2px;
     }
@@ -743,9 +746,9 @@
       transition: transform var(--zg-dur-tab);
     }
 
-    .tabs:has(> .tab-i:nth-child(2) input:checked) .tab-ink { transform: translateX(100%); }
-    .tabs:has(> .tab-i:nth-child(3) input:checked) .tab-ink { transform: translateX(200%); }
-    .tabs:has(> .tab-i:nth-child(4) input:checked) .tab-ink { transform: translateX(300%); }
+    .tabs:has(> .tab-i:nth-child(2)[aria-selected="true"]) .tab-ink { transform: translateX(100%); }
+    .tabs:has(> .tab-i:nth-child(3)[aria-selected="true"]) .tab-ink { transform: translateX(200%); }
+    .tabs:has(> .tab-i:nth-child(4)[aria-selected="true"]) .tab-ink { transform: translateX(300%); }
 
     .seg {
       position: relative;
@@ -779,6 +782,8 @@
       min-width: 0;
       height: 26px;
       padding: 0 4px;
+      border: 0;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -792,19 +797,19 @@
       color: var(--zg-ink);
     }
 
-    .seg-i:has(input:checked) {
+    .seg-i[aria-pressed="true"] {
       color: var(--zg-navy1);
       font-weight: 700;
     }
 
-    .seg-i:has(input:focus-visible) {
+    .seg-i:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: 1px;
       border-radius: var(--zg-r-4);
     }
 
-    .seg:has(> .seg-i:nth-child(2) input:checked) .seg-pill { transform: translateX(100%); }
-    .seg:has(> .seg-i:nth-child(3) input:checked) .seg-pill { transform: translateX(200%); }
+    .seg:has(> .seg-i:nth-child(2)[aria-pressed="true"]) .seg-pill { transform: translateX(100%); }
+    .seg:has(> .seg-i:nth-child(3)[aria-pressed="true"]) .seg-pill { transform: translateX(200%); }
 
     .tbox-row {
       display: flex;
@@ -3452,17 +3457,17 @@
           <p class="hint">칩·탭·세그먼트·체크·스위치·타일·정렬은 눌러서 바꿀 수 있다.</p>
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
-              <div class="row" role="radiogroup" aria-label="방 구조">
-                <label class="chip"><input class="sr" type="radio" name="chip32">원룸</label>
-                <label class="chip"><input class="sr" type="radio" name="chip32" checked>투룸</label>
-                <label class="chip"><input class="sr" type="radio" name="chip32">쓰리룸+</label>
-                <label class="chip"><input class="sr" type="radio" name="chip32">오피스텔</label>
+              <div class="row" role="group" aria-label="방 구조" data-pv-toggle="aria-pressed">
+                <button type="button" class="chip" data-pv-option aria-pressed="false">원룸</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="true">투룸</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="false">쓰리룸+</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="false">오피스텔</button>
               </div>
               <p class="kicker">36 · selected gray30</p>
-              <div class="row" role="radiogroup" aria-label="거래 범위">
-                <label class="chip c36"><input class="sr" type="radio" name="chip36" checked>전체</label>
-                <label class="chip c36"><input class="sr" type="radio" name="chip36">매매</label>
-                <label class="chip c36"><input class="sr" type="radio" name="chip36">전월세</label>
+              <div class="row" role="group" aria-label="거래 범위" data-pv-toggle="aria-pressed">
+                <button type="button" class="chip c36" data-pv-option aria-pressed="true">전체</button>
+                <button type="button" class="chip c36" data-pv-option aria-pressed="false">매매</button>
+                <button type="button" class="chip c36" data-pv-option aria-pressed="false">전월세</button>
               </div>
               <p class="kicker">theme · lineGray30 · bgOrange2</p>
               <div class="row">
@@ -3506,19 +3511,19 @@
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
               <div class="cf">
-                <div class="cf-track" role="radiogroup" aria-label="지역">
-                  <label class="chip"><input class="sr" type="radio" name="region">무순위</label>
-                  <label class="chip"><input class="sr" type="radio" name="region" checked>전국</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">서울</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">경기</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">인천</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">부산</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">대구</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">광주</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">대전</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">울산</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">세종</label>
-                  <label class="chip"><input class="sr" type="radio" name="region">강원</label>
+                <div class="cf-track" role="group" aria-label="지역" data-pv-toggle="aria-pressed">
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">무순위</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="true">전국</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">서울</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">경기</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">인천</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">부산</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">대구</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">광주</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">대전</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">울산</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">세종</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">강원</button>
                 </div>
               </div>
               <p class="kicker">filter · active · selected · normal</p>
@@ -3537,10 +3542,10 @@
           <p class="pv-label">tab-filter</p>
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
-              <div class="seg" role="radiogroup" aria-label="거래 유형">
-                <label class="seg-i"><input class="sr" type="radio" name="seg3" checked><span>매매</span></label>
-                <label class="seg-i"><input class="sr" type="radio" name="seg3"><span>전세</span></label>
-                <label class="seg-i"><input class="sr" type="radio" name="seg3"><span>월세</span></label>
+              <div class="seg" role="group" aria-label="거래 유형" data-pv-toggle="aria-pressed">
+                <button type="button" class="seg-i" data-pv-option aria-pressed="true"><span>매매</span></button>
+                <button type="button" class="seg-i" data-pv-option aria-pressed="false"><span>전세</span></button>
+                <button type="button" class="seg-i" data-pv-option aria-pressed="false"><span>월세</span></button>
                 <span class="seg-pill" aria-hidden="true"></span>
               </div>
               <p class="kicker">tab-box · orange · gray · 선택 표시 (가정)</p>
@@ -3611,11 +3616,11 @@
           <p class="pv-label">tab · 52</p>
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
-              <div class="tabs" role="radiogroup" aria-label="매물 종류">
-                <label class="tab-i"><input class="sr" type="radio" name="tab4" checked><span>아파트</span></label>
-                <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>빌라·투룸</span></label>
-                <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>원룸</span></label>
-                <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>분양</span></label>
+              <div class="tabs" role="tablist" aria-label="매물 종류" data-pv-toggle="aria-selected">
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="true"><span>아파트</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>빌라·투룸</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>원룸</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>분양</span></button>
                 <span class="tab-ink" aria-hidden="true"></span>
               </div>
             </div>
