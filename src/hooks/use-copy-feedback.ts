@@ -35,7 +35,7 @@ export interface CopyEvent {
  * The two surfaces that hand over a whole design.md.
  *
  * These carry the conversion `docs/PRD.md` names as the primary metric — counted
- * together with `design_md_download` from the sidebar download button (#336) —
+ * together with `design_md_download` from the sidebar download button —
  * and they get an event name of their own for that reason. Under one shared `copy`
  * event the headline total would also count every colour swatch a reader
  * clicks - a session that copies eight swatches and no design.md would read as

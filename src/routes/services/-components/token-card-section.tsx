@@ -47,8 +47,8 @@ export function TokenCardSection({
   // the card view is light-only — dark-* entries would just double the list with
   // near-identical chips. Filter at the render boundary so the badge counts and
   // the blocks agree. Every category rendered here goes through the same filter;
-  // shadows were briefly exempt and seed-design showed six chips for three
-  // tokens, the dark trio drawn nearly opaque on light tiles.
+  // shadows too, since a dark-canvas shadow drawn on a light tile looks like a
+  // separate, nearly opaque chip.
   const cardColors = lightTokensOnly(colors)
   // A reference row (`ref`) is a role pointing at a palette key. Roles skip the
   // palette curation below — a role named like a ramp step

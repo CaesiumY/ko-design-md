@@ -69,16 +69,13 @@ const VIEWPORT_HEIGHT = 800
 
 // Switching `data-theme` starts every colour transition the preview declares,
 // and `getComputedStyle` reports the INTERPOLATED value while one runs. Read a
-// frame after the switch, samsung`s `.btn` — `transition: background 250ms,
-// color 250ms` — still reports the light colours, in `oklab()` because that is
-// how Chromium writes an interpolated colour. Measured before this: the whole
-// dark sweep came back with light values, and the dark accent button reported
-// its light ratio. Waiting out the transitions instead would cost a wait per
-// page and still guess at the longest one.
+// frame after the switch, a transitioned button still reports its light
+// colours, so a dark sweep would read light values. Waiting out the transitions
+// instead would cost a wait per page and still guess at the longest one.
 const NO_TRANSITION = "*, *::before, *::after { transition: none !important; }"
 
-// How much of a run the report shows. Applied after the emoji judgement, never
-// before it.
+// How much of a run the report shows. Applied after the emoji judgement (see
+// `toFindings`).
 const SAMPLE_LIMIT = 60
 
 const MIME: Record<string, string> = {
@@ -232,7 +229,7 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
  * unaffected. Keeping only what changed is what stops the report from carrying
  * a second copy of itself — and it doubles as the check that the forcing
  * worked at all: `CSS.forcePseudoState` does nothing, silently, when it is
- * handed a node id that no longer matches the document.
+ * handed a node id that does not match the document.
  */
 export function hoverDelta(
   defaults: Array<Finding>,
@@ -242,22 +239,17 @@ export function hoverDelta(
   // can change what a reading MEANS without moving its number: toss hovers
   // every button with `filter: brightness(0.96)`, and a filter transforms the
   // painted pixels but not `color` or `background-color`, so the collector
-  // reads the same ratio and flags the reading instead. On a ratio-only key
-  // that flagged row looked unchanged and was dropped — the hover pass
-  // reported nothing at all for the one preview that filters its hovers.
+  // reads the same ratio and flags the reading instead; a ratio-only key would
+  // drop that row as unchanged.
   //
   // It is NOT `contrast-report.ts`'s `keyOf`: that one carries the slug, theme
   // and state, and state is exactly what differs here — sharing it would call
   // every hover row new. What the two must agree on is which FIELDS make a
-  // reading a different reading, and `threshold` is one of them: a `:hover`
-  // rule that enlarges text past 18pt moves the bar from 4.5:1 to 3:1, and a
-  // ratio that lands the same to three decimals on both sides would otherwise
-  // look unchanged while the audit's question about it had changed. No preview
-  // resizes text on hover today, so that one is latent. `opacityApprox` is
-  // there for the same reason and is not latent: seven `:hover` rules in the
-  // catalogue fade their element, and when the faded ratio lands the same to
-  // three decimals that flag is all that is left to say the reading now rests
-  // on an approximation.
+  // reading a different reading. `threshold` is one: a `:hover` rule that
+  // enlarges text past 18pt moves the bar from 4.5:1 to 3:1 while the ratio
+  // can land the same. `opacityApprox` is another: `:hover` rules in the
+  // catalogue fade their element, and when the faded ratio lands the same that
+  // flag is all that says the reading now rests on an approximation.
   const keyOf = (f: Finding): string =>
     [
       f.path,
@@ -286,11 +278,9 @@ export function toFindings(
   const out: Array<Finding> = []
   for (const t of collected.text) {
     // Judged here, not in the collector: the collector cannot import, so a
-    // test could never reach a predicate written inside it — and the first one
-    // written there was wrong in a way nobody could see, swallowing every
-    // digit-only run along with the emoji.
+    // test could never reach a predicate written inside it.
     //
-    // On the WHOLE run, before truncation. Judging the 60-unit sample would
+    // On the WHOLE run, before truncation. Judging the truncated sample would
     // drop a run whose opening is a long enough stretch of emoji, which is the
     // same defect in a different place.
     if (isEmojiOnly(t.text)) continue
@@ -393,9 +383,8 @@ async function forceHover(
           selector,
         }))
       } catch {
-        // A selector CDP will not parse — `:has()` and friends have been
-        // rejected by older protocol builds. Skipping one loses that element's
-        // hover state, not the pass.
+        // A selector CDP will not parse, such as `:has()` on some protocol
+        // builds. Skipping one loses that element's hover state, not the pass.
         continue
       }
       for (const nodeId of nodeIds) {
@@ -412,8 +401,8 @@ async function forceHover(
   }
   // The session is deliberately left attached. Detaching drops every forced
   // pseudo-state with it, so closing here would put the page back to rest
-  // before it could be re-measured — the hover pass would run, report that it
-  // had forced hundreds of elements, and collect the resting values.
+  // before it could be re-measured, and the hover pass would collect the
+  // resting values.
   return {
     forced,
     release: async () => {
@@ -425,9 +414,8 @@ async function forceHover(
 /**
  * Measure one document in one theme, optionally with hover forced as well.
  *
- * Shared with `--self-check`, which runs the same steps against the pre-fix
- * samsung fixture. A separate copy for the oracle would be a check that the
- * copy works, not that the sweep does.
+ * Shared with `--self-check`, because a separate copy for the oracle would be
+ * a check that the copy works, not that the sweep does.
  */
 export async function measureOne(
   context: BrowserContext,
@@ -519,7 +507,7 @@ export function hoverWidthOf(widths: Array<number>): number {
  *
  * The sweep, the self-check and the onboarding loop's staged observation all
  * open their contexts here, so a reading taken in one is a reading the others
- * would take too — a third copy of this setup is how they would drift apart.
+ * would take too — another copy of this setup is how they would drift apart.
  */
 export async function newMeasuringContext(
   browser: Browser,
@@ -527,31 +515,17 @@ export async function newMeasuringContext(
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport: { width: opts.width, height: VIEWPORT_HEIGHT },
-    // Deterministic where a preview asks to be: several animate `opacity`,
-    // and a `prefers-reduced-motion` branch pins those demos to a fixed
-    // frame.
-    //
-    // This does NOT make the sweep deterministic on its own, because it
-    // relies on the preview carrying such a branch — five of twenty-two
-    // did when this gate was built (#390), and three when the one reading
-    // that moved between runs was found:
-    // toss's `div.loader-3 > span.dot`, whose `tds-pulse` keyframes
-    // nothing in that file responded to.
+    // Deterministic where a preview asks to be: a `prefers-reduced-motion`
+    // branch pins animated demos to a fixed frame. Every preview with CSS
+    // motion carries the global reset that does it, which
+    // `preview-reduced-motion-corpus.test.ts` holds.
     //
     // The animations are deliberately not paused here. Pinning them would
-    // make every run agree on one frame forever, for every preview, and a
-    // frame that happens to pass would hide a defect for good. The preview
-    // whose animation did move its numbers declares its own reduced-motion
-    // frame instead — a document saying what it renders, which is the same
-    // thing the collector honours in `:disabled` and `[aria-disabled="true"]`.
-    // That declaration now has one form, the global reset the
-    // preview-html-author prompt teaches (#394). It is not the pinning
-    // rejected above: removing the animation measures each element's own
-    // declared style — the frame a reduced-motion reader actually sees —
-    // not whichever keyframe a harness happened to stop on. Since #443
-    // every preview with CSS motion carries it, which
-    // preview-reduced-motion-corpus.test.ts holds — so the branch this
-    // context relies on is no longer something only some previews have.
+    // make every run agree on one frame forever, and a frame that happens to
+    // pass would hide a defect for good. The reset instead measures each
+    // element's own declared style — the frame a reduced-motion reader sees —
+    // a document saying what it renders, as the collector honours `:disabled`
+    // and `[aria-disabled="true"]`.
     reducedMotion: "reduce",
   })
   // Fonts come from jsDelivr, so an offline or slow run would otherwise
@@ -639,7 +613,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
   const deduped = dedupeFindings(findings)
   // Told what was swept, so a slug and theme that produced no non-text reading
   // still gets a zero row. Without it that shape could never be recorded: the
-  // baseline wants four rows per slug, and a hand-written zero row would be
+  // baseline wants every row of a slug, and a hand-written zero row would be
   // reported as a recorded row the sweep produced nothing for, every run.
   const totals = totalsBySlug(deduped, {
     slugs: opts.slugs,

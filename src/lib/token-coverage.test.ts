@@ -7,46 +7,32 @@ import { findFontSrcs } from "./preview-validator"
 
 // Coverage ratchets for the token gates.
 //
-// WHY THIS FILE EXISTS. Every gate that reads design tokens does so with a
-// regex, and every one of them fails the same way: it matches nothing and
-// reports success. `audit:oklch` prints "0 token(s) mismatched" whether it
-// compared 918 definitions or zero. The drift gate is the same. So is the spec
-// linter, which swallows an unresolvable token reference without a finding.
-// Four gates, four green exits, nothing checked.
+// Every gate that reads design tokens can fail the same way: it matches nothing
+// and reports success. `audit:oklch` prints "0 token(s) mismatched" whether it
+// compared any definitions or none; the drift gate is the same, and so is the
+// spec linter, which swallows an unresolvable token reference without a
+// finding. The gates read rows through `readFrontmatter` (docs/adr/0011), but a
+// reader can still stop matching, and this table is what notices.
 //
-// That is not hypothetical. Moving tokens into YAML frontmatter — the migration
-// this file was written to protect — breaks both regexes at once if the emitter
-// quotes values or the reader keeps its column-0 anchor. Measured on a synthetic
-// migrated line: quoting dropped the audit's line count from 1 to 0 and
-// `readDefinitions` from 1 to 0; indenting alone still dropped `readDefinitions`.
-// Both gates then passed. Both now read rows through `readFrontmatter`
-// (docs/adr/0011), where quoting and indentation no longer change what is
-// read — but a reader can still stop matching, and this table is what notices.
-//
-// `oklch-drift-corpus.test.ts` already carries this idea for one gate (its
-// MATCH_FLOOR exists because "a regex that silently stops matching" must fail
-// loudly). These assertions extend it to the rest.
+// `oklch-drift-corpus.test.ts` carries this idea for one gate (its MATCH_FLOOR
+// exists because "a regex that silently stops matching" must fail loudly).
+// These assertions extend it to the rest.
 //
 // WHEN A NUMBER MOVES, DO NOT EDIT IT TO MATCH. Find out what stopped being
 // seen first. A number that legitimately changes — a new catalog entry, a token
 // added — moves UP; a number that drops is the failure this file exists to
 // catch.
 //
-// PER ENTRY, NOT A CATALOG TOTAL (issue #324). Two exact totals used to live
-// here, and every catalog PR had to rewrite the same two lines for its own
-// base — so of two PRs open at once, whichever merged second failed, and its
-// author then re-counted the whole catalog to get green. That re-count is
-// where a drop elsewhere hides: the number that lands is "what makes the test
-// pass", not "what this entry contributed". A row per entry means a PR touches
-// only its own row, and the diff of that row IS the claim.
+// PER ENTRY, NOT A CATALOG TOTAL. Every catalog PR would rewrite a shared
+// total, so of two PRs open at once the second to merge fails, and the re-count
+// that gets it green is where a drop elsewhere hides. A row per entry means a
+// PR touches only its own row, and the diff of that row IS the claim.
 //
 // EXACT IN BOTH DIRECTIONS, unlike `MATCH_FLOOR` next door. A floor is right
 // there because more coverage is strictly better; here a number that RISES can
-// mean the reader widened. Measured with the real reader, not a regex of this
-// file's own: dropping the frontmatter scope in `allDefinitions` moves the
-// catalog from 1472 to 1474 — teamsparta 28 → 29 (`input-focus-ring`) and
-// wanted 111 → 112 (`fg`), the two body-fence rows the scope exists to
-// exclude. A floor passes that. This table does not.
+// mean the reader widened — dropping the frontmatter scope in `allDefinitions`
+// would count the body-fence rows the scope exists to exclude. A floor passes
+// that. This table does not.
 
 const SERVICES_DIR = path.resolve(process.cwd(), "services")
 
@@ -72,7 +58,7 @@ interface Coverage {
   /** Names `readDefinitions` resolves for the drift gate, self-conflicts dropped. */
   drift: number
   /** Reference rows (`role: "{colors.step}"`) `readReferenceRows` resolves for
-   *  the drift gate's role-chain check (#660). Absent means 0. */
+   *  the drift gate's role-chain check. Absent means 0. */
   references?: number
   /** How many webfont addresses the entry records under font address keys (a
    *  `fonts:` stack name plus `-src`), as the preview validator reads them.
@@ -86,20 +72,16 @@ interface Coverage {
 // the failure messages below print the measured numbers, and nothing else in
 // the repo does.
 //
+// Some entries annotate only part of their palette, so drift exceeds annotated.
 // baemin annotates only the palette taken from www.baemin.com's deployed
-// `--ref-color-*` (#663): each step in its light and its `dark-*` block. Its
-// 27 handoff-bundle usage colours carry no hex, so drift 199 = annotated
-// 172 + 27; `primary` and the `base-*` / `mint-*` role rows (#665) are
-// reference rows and count in neither. bezier annotates only the steps taken
-// from the beta, stable (`stable-*`) and alpha (`alpha-*`) tiers of
-// `@channel.io/bezier-tokens` (#569, #628, #664); the 43 bundle steps stay
-// unannotated, so drift 482 = annotated 439 + 43; role rows count in neither.
-// toss annotates only the steps whose name maps to
-// Toss's published `@toss/tds-colors` (15 light + 15 `dark-*`); its bundle-only
-// steps stay unannotated. teamsparta likewise annotates only the 52
-// `@teamsparta/stack-tokens` steps its role layer, component tokens and specs
-// point at (#659); its 2 bundle-only blues stay unannotated, so drift 54 =
-// annotated 52 + 2. `drift: 0` is a different claim and is refused below.
+// `--ref-color-*`, light and `dark-*`; its handoff-bundle usage colours carry
+// no hex. bezier annotates only the steps taken from the beta, stable
+// (`stable-*`) and alpha (`alpha-*`) tiers of `@channel.io/bezier-tokens`.
+// toss annotates only the steps whose name maps to Toss's published
+// `@toss/tds-colors`. teamsparta annotates only the `@teamsparta/stack-tokens`
+// steps its role layer, component tokens and specs point at. Their role rows
+// are reference rows and count in neither column. `drift: 0` is a different claim
+// and is refused below.
 const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   "11st": { annotated: 31, judged: 31, drift: 33, webfonts: 2 },
   baemin: {
@@ -196,8 +178,6 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 146,
     webfonts: 1,
   },
-  // 39 role literals became reference rows (no `oklch` of their own) and the
-  // 20 palette steps they point at were added (#630): 56 − 39 + 20, 59 − 39 + 20.
   socar: { annotated: 37, judged: 37, drift: 40, references: 41, webfonts: 1 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
   toss: { annotated: 30, judged: 30, drift: 52, references: 2, webfonts: 1 },
@@ -218,17 +198,13 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   yeogi: { annotated: 51, judged: 51, drift: 73, references: 1, webfonts: 1 },
   zigbang: { annotated: 37, judged: 37, drift: 43, webfonts: 1 },
 }
-// Column sums when the table was written (2026-09-12): annotated 1136, judged
-// 1127, drift 1472. Deliberately not asserted — a total is the shared line
-// this table exists to remove.
 
 describe("token gate coverage", () => {
   const docs = readAll()
 
   // Measured once, through the real readers. Never re-derive these with a
-  // regex of this file's own: a hand-written proxy over-counted the scope-drop
-  // figure above by one, because it kept a name `readDefinitions` drops as a
-  // self-conflict.
+  // regex of this file's own: a proxy can keep a name `readDefinitions` drops
+  // as a self-conflict.
   const measured = new Map<string, Coverage>(
     docs.map(({ slug, raw }) => {
       const c = auditOklch(raw, { fix: false })
@@ -316,7 +292,7 @@ describe("token gate coverage", () => {
   it("keeps the drift gate reading the reference rows it compares", () => {
     // `readReferenceRows` is what `roleChainsForSlug` builds the role-chain
     // comparison from. It reads `{colors.x}` values only; a row it stops
-    // reading is a role whose preview wiring nothing checks any more.
+    // reading is a role whose preview wiring nothing checks.
     const diffs = moved("references")
     expect(
       diffs,
@@ -341,19 +317,15 @@ describe("token gate coverage", () => {
   it("keeps every webfont source reachable to the preview validator", () => {
     // `findFontSrcs` is how the validator learns which webfont addresses the
     // preview has to load. When it stops matching a key, a preview that never
-    // loads the face falls back silently and nothing fails — the gap that
-    // shipped on `wanted`, and the one a reader of the first key alone left on
-    // every later key.
+    // loads the face falls back silently and nothing fails.
     //
     // This calls the real function rather than re-testing its regex against the
-    // raw file. An earlier version of this assertion did the latter, and would
-    // have stayed green through exactly the breakage it was written to catch:
-    // moving the webfont line into frontmatter makes the function return null
-    // for every entry while a raw-text regex still finds the same matches.
+    // raw file: moving the webfont line into frontmatter makes the function
+    // return null for every entry while a raw-text regex still finds the same
+    // matches.
     //
-    // Compared through `moved`, not as a literal list. The list was the last
-    // line every webfont-bearing entry had to edit — the same shared line the
-    // totals were.
+    // Compared through `moved`, not as a literal list: a list is a line every
+    // webfont-bearing entry would have to edit, like a shared total.
     const diffs = moved("webfonts")
     expect(
       diffs,

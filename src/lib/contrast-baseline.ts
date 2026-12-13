@@ -361,7 +361,8 @@ export function renderBaselineFailure(
       "surface the collector stopped reaching. The same line belongs in",
       "src/lib/contrast-baseline.ts and in docs/preview-contrast-baseline.md;",
       "`pnpm audit:contrast:rebaseline <run id>` writes a CI run's lines into",
-      "both, with the tables the document ties to them.",
+      "both, with the tables the document ties to them; use the run of a push made",
+      "after merging the newest main (docs/preview-contrast-baseline.md, 슬러그별 총계).",
       "",
       // Said here and not only in the document, because this is the moment
       // someone is about to paste a number, and a local run on another OS can

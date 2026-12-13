@@ -18,25 +18,36 @@
 export interface PremergeBase {
   /** `origin/main` — the remote-tracking ref, resolved once per run. */
   ref: string
-  /** `main` — the branch asked of the remote when the run ends. */
+  /** `main` — the branch the remote is asked about. */
   branch: string
 }
 
-// Only a branch on `origin`: the last step asks the remote whether that branch
-// still points at the commit that was checked, and a local branch or a bare
+// Only a branch on `origin`: both commands that take it ask the remote about
+// that branch (gates:premerge whether it still points at the commit checked,
+// the contrast rebaseline which commit it is), and a local branch or a bare
 // commit has no remote to ask. Refusing here keeps "safe to merge" from ever
 // being printed without that comparison.
 //
 // Narrower than git on purpose: git also takes `;`, `$` and non-ASCII names,
 // and none of those has been run through this command end to end. Widen the
-// class and `PREMERGE_USAGE` together.
+// class and `BRANCH_NAME_RULE` together.
 const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
+
+/** `ORIGIN_BRANCH` in words, for every command that refuses a name with it. */
+export const BRANCH_NAME_RULE =
+  '<branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".'
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */
 export const PREMERGE_USAGE: ReadonlyArray<string> = [
   "usage: pnpm gates:premerge [--base origin/<branch>]",
-  '  <branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".',
+  `  ${BRANCH_NAME_RULE}`,
 ]
+
+/** `origin/<branch>` as a base, or null when `ORIGIN_BRANCH` refuses it. */
+export function parseOriginBranch(ref: string): PremergeBase | null {
+  const match = ORIGIN_BRANCH.exec(ref)
+  return match ? { ref, branch: match[1] } : null
+}
 
 /**
  * The base `pnpm gates:premerge <argv>` checks against: `origin/main` with no
@@ -48,8 +59,7 @@ export function parsePremergeArgs(
 ): PremergeBase | null {
   if (argv.length === 0) return { ref: "origin/main", branch: "main" }
   if (argv.length !== 2 || argv[0] !== "--base") return null
-  const match = ORIGIN_BRANCH.exec(argv[1])
-  return match ? { ref: argv[1], branch: match[1] } : null
+  return parseOriginBranch(argv[1])
 }
 
 /**

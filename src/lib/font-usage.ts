@@ -136,8 +136,8 @@ export interface FamilyRef {
 
 export interface StaleLine extends FamilyRef {
   /**
-   * `used`: the family is requested now. `undeclared`: the preview no longer
-   * declares it. `no-preview`: the slug has no preview at all. `duplicate`:
+   * `used`: the family is requested now. `undeclared`: the preview does not
+   * declare it. `no-preview`: the slug has no preview at all. `duplicate`:
    * the same name is on the slug's line twice (names match without regard to
    * case), and the list is exact.
    */
@@ -147,7 +147,7 @@ export interface StaleLine extends FamilyRef {
 export interface FontUsageJudgement {
   /** Unused, and the list does not name it: the gate blocks. */
   unlisted: Array<FamilyRef>
-  /** A list line that no longer holds: the gate blocks. */
+  /** A list line that does not hold: the gate blocks. */
   stale: Array<StaleLine>
   /** The gate blocks: this run's reading did not settle (not a broken measurement). */
   unsettled: Array<FamilyRef>

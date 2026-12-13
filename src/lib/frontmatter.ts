@@ -13,12 +13,8 @@ import type { Document, Node, YAMLMap } from "yaml"
 
 // The frontmatter, read ONCE, as YAML reads it (docs/adr/0011).
 //
-// Six places in this repo read the frontmatter, each its own way — the site's
-// hand parser, the draft validator's YAML, the token extractor's line regexes,
-// the drift check, `audit:oklch` and the date check — and the validator grew a
-// rule for every shape on which they disagreed. This module is the one reader
-// they all use now (#582). A reader that goes around it is the bug to fix, not
-// a reason for a new validator rule (docs/adr/0011).
+// Every reader of the frontmatter in this repo uses this module. A reader that
+// goes around it is the bug to fix, not a reason for a new validator rule.
 //
 // It uses `yaml` with its default schema (YAML 1.2 core), the library and
 // schema the official DESIGN.md linter uses, so a date stays the text written
@@ -111,7 +107,8 @@ interface CommentToken {
  *  quoted value or a block scalar is never mistaken for one. */
 function commentTokens(text: string): Array<CommentToken> {
   const out: Array<CommentToken> = []
-  // eslint-disable-next-line no-restricted-syntax -- The CST is walked generically: comment tokens sit in several differently-typed slots.
+  // The CST is walked generically: comment tokens sit in several differently-typed slots.
+  // eslint-disable-next-line no-restricted-syntax
   const walk = (node: unknown): void => {
     if (Array.isArray(node)) {
       for (const item of node) walk(item)
@@ -459,7 +456,7 @@ export const CONSUMED_KEYS: ReadonlyArray<keyof ServiceFrontmatter> = [
 // Keys that are valid in the file but that the site never reads. Tokens live
 // here in the Google DESIGN.md shape; the site takes them from the
 // `{slug}.tokens.json` sidecar instead. They are listed so the unknown-key rule
-// stops reporting ~100 false warnings. The maps come from the table in
+// does not report them. The maps come from the table in
 // `frontmatter-map-table`, which every other reader of them derives its list
 // from too.
 const FILE_ONLY_KEYS: ReadonlyArray<string> = [
@@ -476,8 +473,8 @@ export const KNOWN_FRONTMATTER_KEYS: ReadonlyArray<string> = [
 // loads, with `-src` after it (`font-sans` → `font-sans-src`). A stack name may
 // hold several words (`font-family-mono` → `font-family-mono-src`) and need not
 // start with `font-` (lg-electronics has `kr-sans`), so the keys are a shape
-// rather than a list: a list of three let every other stack's address read as
-// an unknown key, and the preview check skipped it. No other top-level key
+// rather than a list: a fixed list would read every other stack's address as
+// an unknown key, and the preview check would skip it. No other top-level key
 // ends in `-src`; one whose stack the entry lacks is the draft validator's to
 // report.
 const FONT_SRC_KEY = /^([A-Za-z0-9_-]+)-src$/

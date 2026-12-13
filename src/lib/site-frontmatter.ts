@@ -8,7 +8,7 @@ import type { FrontmatterKey, FrontmatterRead } from "./frontmatter"
 import type { ServiceDoc, SiteFrontmatter } from "./content-types"
 
 // The site's frontmatter as the build takes it from the one reader
-// (docs/adr/0011, #585) — NOT for the browser bundle.
+// (docs/adr/0011) — NOT for the browser bundle.
 //
 // The build plugin (`site-frontmatter-plugin.ts`) hands these values to the
 // site; `buildDoc` assembles the same document for the Node tools (the OG
@@ -18,17 +18,16 @@ import type { ServiceDoc, SiteFrontmatter } from "./content-types"
 // the build takes.
 //
 // A consumed key written with no value (`name:`, or YAML's `name: ~`) fails
-// here instead of falling back to a default on the site, which turned an empty
-// name into the slug without anyone noticing. A key left out entirely keeps the
-// site's existing derivation (slug from the file name, token estimate from the
-// text, and so on). The exception is `FALLBACK_KEYS`, whose value has always
-// come from another source when missing: written empty, they are left out like
-// an absent key.
+// here instead of falling back to a default on the site, where an empty name
+// would silently become the slug. A key left out entirely keeps the site's
+// derivation (slug from the file name, token estimate from the text, and so
+// on). The exception is `FALLBACK_KEYS`, whose value comes from another source
+// when missing: written empty, they are left out like an absent key.
 
 /** Keys that derive from another source when missing — the slug from the file
- *  name, the token count from the text. Spec #582 keeps that rule for an empty
- *  value too, and the draft validator accepts both written empty (#488), so a
- *  build failure here would break the site for a file that passed the gate. */
+ *  name, the token count from the text — and when written empty too. The draft
+ *  validator accepts both written empty, so a build failure here would break
+ *  the site for a file that passed the gate. */
 const FALLBACK_KEYS: ReadonlyArray<string> = ["slug", "estimated_tokens"]
 
 /** Keys whose value is one line of text. `estimated_tokens` is the only
