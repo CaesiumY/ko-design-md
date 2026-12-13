@@ -19,7 +19,6 @@ import type { ValidationIssue } from "./draft-validator"
 export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "11st",
   "baemin",
-  "banksalad",
   "bezier",
   "class101",
   "codeit",
