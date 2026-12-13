@@ -52,7 +52,7 @@ const CODE_SPAN = /`[^`]*`/g
 // A CSS declaration in lower case, as a stylesheet writes it, up to the hex:
 // `color: #222`, `--brand: #333`, `border: 1px solid #333`.
 const COLOUR_PROPERTY =
-  /(?:^|[\s;{,(])(?:--[\w-]+|color|background|fill|stroke|border(?:-[a-z-]+)?|outline|[a-z-]+-color):\s*(?:(?:\d[\w.%]*|solid|dashed|dotted|double|inset)\s+)*$/
+  /(?:^|[\s;{,(])(?:--[a-z0-9-]+|color|background|fill|stroke|border(?:-[a-z-]+)?|outline|[a-z-]+-color)\s*:\s*(?:(?:\d+(?:\.\d+)?(?:px|em|rem|%)|solid|dashed|dotted|double|inset)\s+)*$/
 
 // A hex colour can be all digits (`#808080`). Issue numbers stay under five
 // digits, so six or eight digits are a colour; three or four are one only as

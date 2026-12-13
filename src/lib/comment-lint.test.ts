@@ -99,11 +99,13 @@ describe("lintComments", () => {
 
   it("reads a number after a label's colon as an issue, not a colour", () => {
     const source =
-      "// 근거: #400\n// Fixes: #1234\n// Border: #915 moved this\n"
+      "// 근거: #400\n// Fixes: #1234\n// Border: #915 moved this\n// --Brand: #916 and outline: 2 #917\n"
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "issue or PR number: #400" },
       { line: 2, reason: "issue or PR number: #1234" },
       { line: 3, reason: "issue or PR number: #915" },
+      { line: 4, reason: "issue or PR number: #916" },
+      { line: 4, reason: "issue or PR number: #917" },
     ])
   })
 
@@ -111,7 +113,7 @@ describe("lintComments", () => {
     const source = [
       "// fill: #333 and border-color: #4444",
       "// --brand: #333, outline: #333",
-      "// border: 1px solid #333",
+      "// border: 1px solid #333, border: #333 and color : #222",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([])
   })
