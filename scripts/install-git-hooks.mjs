@@ -23,7 +23,8 @@ function git(args) {
 }
 
 function samePath(a, b) {
-  const [x, y] = [realpathSync(a), realpathSync(b)]
+  // native 는 subst 드라이브와 정션을 실제 경로로 푼다. git 이 돌려주는 맨 위 폴더도 실제 경로다.
+  const [x, y] = [realpathSync.native(a), realpathSync.native(b)]
   return process.platform === "win32"
     ? x.toLowerCase() === y.toLowerCase()
     : x === y

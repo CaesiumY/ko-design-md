@@ -48,6 +48,18 @@ describe("findUserFolderPath", () => {
       "주소와 한 줄에 있는 윈도 경로",
       `see https://x.dev/a and C:/${USERS}/kim/b`,
     ],
+    ["표 칸에서 주소 옆 칸", `|https://x.dev|C:${BS}${USERS}${BS}kim${BS}x|`],
+    ["쉼표로 주소에 이은 경로", `https://x/a,C:/${USERS}/kim`],
+    ["주소 뒤에 띄어 쓰지 않은 경로", `https://x.dev/aC:/${USERS}/kim`],
+    ["VS Code 파일 주소", `vscode-file://vscode-app/c:/${USERS}/kim/x`],
+    ["git+file 주소", `git+file:///C:/${USERS}/kim/repo`],
+    ["주소 옆 칸의 AppData", `|https://x.dev|${APPDATA}${BS}Local${BS}x|`],
+    ["파일 주소 안의 AppData", `file:///D:/x/${APPDATA}/Local/y`],
+    ["git+file 주소 안의 AppData", `git+file:///D:/x/${APPDATA}/Local/y`],
+    [
+      "괄호로 끝나는 폴더 아래 AppData",
+      `D:${BS}backup(1)${BS}${APPDATA}${BS}Local`,
+    ],
   ])("걸린다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).not.toBeNull()
   })
@@ -81,6 +93,7 @@ describe("findUserFolderPath", () => {
     ],
     ["자리표시(중괄호) 아래 AppData", `/${USERS}/{user}/${APPDATA}/Roaming`],
     ["주소 경로 안의 AppData", `https://example.com/${APPDATA}/Local`],
+    ["변수 자리표시 아래 AppData", `%USERPROFILE%${BS}${APPDATA}${BS}Local`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {

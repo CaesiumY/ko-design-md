@@ -33,17 +33,19 @@ const USER_FOLDER_PATTERNS = [
   new RegExp(
     String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
   ),
-  // $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다. <name>/AppData,
-  // {user}/AppData 처럼 바로 앞 마디가 자리표시인 꼴도 실제 경로가 아니다.
-  new RegExp(
-    String.raw`(?<![\w$%:.-]|[>})%][\\/]+)AppData[\\/]+[^${SEGMENT_STOP}%]+`,
-    "i"
-  ),
 ]
 
-// file:// 밖의 주소. 주소의 경로 마디는 PC 의 폴더가 아니므로 판정 전에 공백으로 지운다.
-// 이름이 두 글자 이상인 것만 주소로 본다. C:// 는 드라이브 문자다.
-const URL_PATTERN = /\b(?!file:)[a-z][a-z0-9+.-]+:\/\/[^\s"'<>()`]*/gi
+// $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다. <name>/AppData,
+// {user}/AppData, %USERPROFILE%/AppData 처럼 바로 앞 마디가 자리표시인 꼴도 실제 경로가 아니다.
+const APPDATA_PATTERN = new RegExp(
+  String.raw`(?<![\w$%:.-]|[>}%][\\/]+)AppData[\\/]+[^${SEGMENT_STOP}%]+`,
+  "gi"
+)
+
+// file 이 아닌 주소. 주소 경로 안의 AppData 는 PC 의 폴더가 아니다. 이름이 두 글자 이상인
+// 것만 주소로 본다(C:// 는 드라이브 문자다). 표 칸(|)이나 쉼표, 세미콜론에서 주소가 끝난다.
+const URL_PATTERN =
+  /\b(?![a-z0-9+.-]*file:)[a-z][a-z0-9+.-]+:\/\/[^\s"'<>()`|,;]*/gi
 
 /**
  * 줄에서 사용자 폴더 경로를 찾아 그 부분을 돌려준다. 없으면 null.
@@ -51,10 +53,19 @@ const URL_PATTERN = /\b(?!file:)[a-z][a-z0-9+.-]+:\/\/[^\s"'<>()`]*/gi
  * @returns {string | null}
  */
 export function findUserFolderPath(line) {
-  const withoutUrls = line.replace(URL_PATTERN, (url) => " ".repeat(url.length))
   for (const pattern of USER_FOLDER_PATTERNS) {
-    const match = pattern.exec(withoutUrls)
+    const match = pattern.exec(line)
     if (match) return match[0]
+  }
+  const urls = [...line.matchAll(URL_PATTERN)].map((u) => [
+    u.index,
+    u.index + u[0].length,
+  ])
+  for (const match of line.matchAll(APPDATA_PATTERN)) {
+    const inUrl = urls.some(
+      ([start, end]) => match.index >= start && match.index < end
+    )
+    if (!inUrl) return match[0]
   }
   return null
 }
