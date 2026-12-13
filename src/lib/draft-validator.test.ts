@@ -4874,14 +4874,27 @@ describe("a font list a browser would drop", () => {
     expect(fix).toContain("an empty name")
   })
 
-  it.each([BARE, "Pretendard, sans-serif Apple", "Pretendard, sans-serif;"])(
-    "says nothing of other faults when %j has one",
-    (list) => {
-      expect(fixOf(inStack(JSON.stringify(list)))).not.toContain(
-        "more than this one fault"
-      )
-    }
-  )
+  it("names every kind of other fault, a missing comma included", () => {
+    const fix = fixOf(
+      inStack(JSON.stringify("Pretendard, sans-serif Apple, 11yrs"))
+    )
+    expect(fix).toContain("words after a generic keyword")
+  })
+
+  // One name, however many of its words are at fault.
+  it.each([
+    BARE,
+    "Pretendard, sans-serif Apple",
+    "Pretendard, sans-serif;",
+    "500 16px Pretendard",
+    "Noto Sans 2 3, serif",
+    "Foo (Bar Baz), serif",
+    "sans-serif 11yrs",
+  ])("says nothing of other faults when %j has one", (list) => {
+    expect(fixOf(inStack(JSON.stringify(list)))).not.toContain(
+      "more than this one fault"
+    )
+  })
 
   // Quoting `1x` here would leave the list as broken as before.
   it("does not ask to quote a word that stands beside a quoted name", () => {

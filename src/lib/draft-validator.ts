@@ -1285,7 +1285,7 @@ function checkTypographyStyles(read: FrontmatterRead): Array<ValidationIssue> {
 
 /** The faults that are no one word's or name's. */
 const LIST_FAULTS =
-  "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
+  "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), words after a generic keyword such as `sans-serif`, `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
 
 /** Why a browser would not take a font list, and what to write instead.
  *  `written` is the value as YAML has it, which decides the quotes a name takes. */
@@ -2126,7 +2126,8 @@ interface FamilyList {
    *  words after a generic keyword, `default` alone, a CSS-wide keyword among
    *  other names), so it has no first name to judge. */
   names: Array<string> | null
-  /** How many faults the list has; 0 exactly when `names` is set. */
+  /** How many names are at fault, and faults of the list as a whole; 0 exactly
+   *  when `names` is set. */
   faults: number
   /** The first unquoted word that is no identifier in a name with no quoted part,
    *  with that name. */
@@ -2149,17 +2150,19 @@ function readFamilyList(list: string): FamilyList {
   let badWord: FamilyList["badWord"]
   let genericLed: string | undefined
   const endName = () => {
-    if (strings.length === 0) {
-      if (nameBadWord !== undefined)
-        badWord ??= { word: nameBadWord, name: words.join(" ") }
-      if (words.length > 1 && GENERIC_KEYWORD.test(words[0])) {
-        broken++
-        genericLed ??= words.join(" ")
-      }
-      if (words.length === 1 && /^default$/i.test(words[0])) broken++
-    }
+    const bare = strings.length === 0
+    const led = bare && words.length > 1 && GENERIC_KEYWORD.test(words[0])
+    if (led) genericLed ??= words.join(" ")
+    if (bare && nameBadWord !== undefined)
+      badWord ??= { word: nameBadWord, name: words.join(" ") }
+    if (
+      led ||
+      nameBadWord !== undefined ||
+      (bare && words.length === 1 && /^default$/i.test(words[0])) ||
+      strings.length + Math.min(words.length, 1) !== 1
+    )
+      broken++
     nameBadWord = undefined
-    if (strings.length + Math.min(words.length, 1) !== 1) broken++
     if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
     names.push(strings.at(0) ?? words.join(" "))
     strings = []
@@ -2173,10 +2176,7 @@ function readFamilyList(list: string): FamilyList {
     if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
     else if (comma !== undefined) endName()
     else if (word !== undefined) {
-      if (!CSS_IDENT.test(word)) {
-        broken++
-        nameBadWord ??= word
-      }
+      if (!CSS_IDENT.test(word)) nameBadWord ??= word
       words.push(decodeCssEscapes(word))
     }
   }
