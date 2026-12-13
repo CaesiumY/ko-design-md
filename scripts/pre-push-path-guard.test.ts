@@ -102,6 +102,9 @@ describe("findUserFolderPath", () => {
     ["자리표시(중괄호) 아래 AppData", `/${USERS}/{user}/${APPDATA}/Roaming`],
     ["주소 경로 안의 AppData", `https://example.com/${APPDATA}/Local`],
     ["변수 자리표시 아래 AppData", `%USERPROFILE%${BS}${APPDATA}${BS}Local`],
+    ["인코딩한 웹 주소 질의", `https://a.com/login?next=%2F${USERS}%2Fprofile`],
+    ["글 속 인코딩한 빗금", `%2F${USERS}%2Fname 처럼 인코딩한다`],
+    ["코드 속 정규식", `/^${BS}/${USERS}${BS}/[^/]+/`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {

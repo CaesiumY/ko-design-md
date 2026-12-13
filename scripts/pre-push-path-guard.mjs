@@ -13,9 +13,9 @@ const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
 // 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 말줄임이면
-// 실제 경로가 아니다.
+// 실제 경로가 아니다. 정규식의 [^/] 같은 문자 묶음도 이름이 아니다.
 const NAME =
-  String.raw`(?![<{$%:])(?!(?:Public|Default|All Users|Shared|USERNAME|username|\.\.\.|…)` +
+  String.raw`(?![<{[$%:])(?!(?:Public|Default|All Users|Shared|USERNAME|username|\.\.\.|…)` +
   SEGMENT_END +
   ")" +
   SEGMENT_CHAR +
@@ -61,15 +61,17 @@ export function findUserFolderPath(line) {
 }
 
 /**
- * 파일 주소의 퍼센트 인코딩(%3A, %2F, %5C)과 JSON 의 빗금 이스케이프(\/)를 푼다.
- * VS Code 는 윈도 경로를 file:///c%3A/... 로 적고, JSON 은 / 를 \/ 로 적기도 한다.
+ * JSON 의 빗금 이스케이프(\\/)를 풀고, 인코딩한 드라이브 문자(c%3A)가 있는 줄만 퍼센트
+ * 인코딩(%3A, %2F, %5C)을 푼다. VS Code 는 윈도 경로를 file:///c%3A/... 로 적는다.
+ * 드라이브 문자가 없는 줄까지 풀면 웹 주소 질의의 %2FUsers%2F... 가 걸린다.
  */
 function decodePathMarks(line) {
-  return line
+  const unescaped = line.replaceAll("\\/", "/")
+  if (!/(?<![A-Za-z0-9])[A-Za-z]%3A/i.test(unescaped)) return unescaped
+  return unescaped
     .replace(/%3A/gi, ":")
     .replace(/%2F/gi, "/")
     .replace(/%5C/gi, "\\")
-    .replaceAll("\\/", "/")
 }
 
 function findInLine(line) {
