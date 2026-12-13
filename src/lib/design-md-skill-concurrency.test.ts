@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { markdownSection } from "./markdown-section"
 import { DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
 
 // Wiring of the places the /design-md skill runs at the same time: where the
@@ -6,19 +7,8 @@ import { DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
 // its result between the two. Wording is free; the commands, the stage each sits
 // in and the file they pass between them are what these hold.
 
-function skill(): string {
+function skillText(): string {
   return readRepoFile(DESIGN_MD_SKILL)
-}
-
-// The text from one heading to the next heading of the same or a higher level.
-function section(text: string, heading: string): string {
-  const start = text.indexOf(heading)
-  expect(start, `${heading} must exist`).toBeGreaterThan(-1)
-  const level = /^#+/.exec(heading)?.[0] ?? "##"
-  const next = new RegExp(`\\n#{1,${level.length}} `, "g")
-  next.lastIndex = start + heading.length
-  const end = next.exec(text)?.index ?? text.length
-  return text.slice(start, end)
 }
 
 // The file the background OG build writes its exit status into. Stage 11 reads
@@ -29,7 +19,7 @@ function exitFileOf(text: string): string | undefined {
 
 describe("/design-md concurrent places", () => {
   it("starts the OG build in Stage 8 only after the token sidecar is built", () => {
-    const stage8 = section(skill(), "## Stage 8 —")
+    const stage8 = markdownSection(skillText(), "## Stage 8 —")
     const tokens = stage8.indexOf("pnpm tokens:build")
     const og = stage8.indexOf("pnpm build:og")
     expect(tokens, "Stage 8 must build the token sidecar").toBeGreaterThan(-1)
@@ -45,18 +35,18 @@ describe("/design-md concurrent places", () => {
   })
 
   it("has Stage 11 read the exit status the Stage 8 build writes", () => {
-    const text = skill()
-    const written = exitFileOf(section(text, "## Stage 8 —"))
+    const text = skillText()
+    const written = exitFileOf(markdownSection(text, "## Stage 8 —"))
     expect(written).toBeDefined()
-    expect(section(text, "## Stage 11 —")).toContain(written as string)
+    expect(markdownSection(text, "## Stage 11 —")).toContain(written as string)
   })
 
   // The render measurement and the registration tests both load the CPU, and a
-  // registration test has timed out with the OG build running beside it. A
-  // failed build also has to surface before Stage 10 registers the entry.
+  // registration test that shares it with the OG build can hit its time limit.
+  // A failed build also has to surface before Stage 10 registers the entry.
   it("confirms the OG build before the render measurement and the registration tests", () => {
-    const text = skill()
-    const observe = section(text, "### 9a3.")
+    const text = skillText()
+    const observe = markdownSection(text, "### 9a3.")
     const measure = observe.indexOf("pnpm audit:contrast:staged")
     expect(measure, "9a3 must run the render measurement").toBeGreaterThan(-1)
     const wait9a3 = observe.indexOf("Stage 11")
@@ -85,11 +75,49 @@ describe("/design-md concurrent places", () => {
     expect(wait10).toBeLessThan(firstTest)
   })
 
+  // A later check can send the run back through Stage 6, so Stage 8 runs
+  // again and starts another build. A pass for the earlier build says nothing
+  // about that one: the command clears the status file before building, and
+  // the points that wait for the build have to name the rerun.
+  it("confirms a build that a rerun of Stage 8 starts before the next measurement and tests", () => {
+    const text = skillText()
+    const stage8 = markdownSection(text, "## Stage 8 —")
+    const exitFile = exitFileOf(stage8)
+    expect(exitFile).toBeDefined()
+    const clear = stage8.indexOf(`rm -f ${exitFile as string}`)
+    expect(clear, "the OG command must clear its status file").toBeGreaterThan(
+      -1
+    )
+    expect(clear).toBeLessThan(stage8.indexOf("pnpm build:og"))
+
+    const rerun = markdownSection(text, "## Stage 11 —")
+      .split(/(?<=\.)\s+/)
+      .find(
+        (s) =>
+          s.includes("Stage 8") &&
+          /\bagain\b/.test(s) &&
+          s.includes("9a3") &&
+          s.includes("Stage 10")
+      )
+    expect(
+      rerun,
+      "Stage 11 must say a rerun of Stage 8 needs a new pass before 9a3 and Stage 10"
+    ).toBeDefined()
+
+    const head10 = text.slice(
+      text.indexOf("## Stage 10 —"),
+      text.indexOf("```", text.indexOf("## Stage 10 —"))
+    )
+    expect(head10, "Stage 10 must account for a rerun of Stage 8").toContain(
+      "Stage 8"
+    )
+  })
+
   // A step pointing at another by number is the only thing that tells the
   // reader when to start the request-only check and when to read it, so both
   // pointers have to land on the steps that open the page and stop the server.
   it("sends the request-only check of Stage 12 alongside the browser steps", () => {
-    const text = skill()
+    const text = skillText()
     const stage12 = text.slice(
       text.indexOf("## Stage 12 —"),
       text.indexOf("## Stage 13 —")
@@ -122,8 +150,8 @@ describe("/design-md concurrent places", () => {
   // The must-not list defers to this table for what may overlap, so every stage
   // the table names has to be one the skill has.
   it("names only stages the skill has in its table of concurrent places", () => {
-    const text = skill()
-    const table = section(text, "## Concurrent places")
+    const text = skillText()
+    const table = markdownSection(text, "## Concurrent places")
     const rows = table.split("\n").filter((l) => /^\| Stage /.test(l))
     expect(
       rows.length,

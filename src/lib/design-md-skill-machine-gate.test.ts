@@ -166,13 +166,16 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile(DESIGN_MD_RUBRIC_DESIGN)).toContain(`\`${field}\``)
   })
 
-  it("pins every pipeline agent to its model tier from the table", () => {
+  it("pins every pipeline agent to its model and effort from the table", () => {
     for (const path of DESIGN_MD_AGENT_PATHS) {
-      const models = [...readFrontmatter(path).matchAll(/^model:\s*(.*)$/gm)]
+      const frontmatter = readFrontmatter(path)
+      const tier = DESIGN_MD_AGENT_MODELS[path]
+      const models = [...frontmatter.matchAll(/^model:\s*(.*)$/gm)]
       expect(models, `${path} needs exactly one model line`).toHaveLength(1)
-      expect(models[0][1].trim(), `${path} model`).toBe(
-        DESIGN_MD_AGENT_MODELS[path]
-      )
+      expect(models[0][1].trim(), `${path} model`).toBe(tier.model)
+      const efforts = [...frontmatter.matchAll(/^effort:\s*(.*)$/gm)]
+      expect(efforts, `${path} needs exactly one effort line`).toHaveLength(1)
+      expect(efforts[0][1].trim(), `${path} effort`).toBe(tier.effort)
     }
   })
 

@@ -395,7 +395,7 @@ It hard-checks the structural rubric items (data-theme/lang, absolute runtime pa
 
 ### 9a3. Render contrast observation
 
-Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass, confirm the OG image Stage 8 started in the background before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
+Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass after Stage 8 started a build (a rerun of Stage 8 starts another), confirm that OG image before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
 
 ```bash
 cd "${repo_root}" && pnpm audit:contrast:staged \
@@ -459,7 +459,7 @@ CSS alone.
 
 ## Stage 10 — Write previews to public/
 
-**Stage 11** has to have passed before this stage runs any test. It normally has, at the first 9a3; a run resumed past that point runs it now.
+**Stage 11** has to have passed, for the build Stage 8 last started, before this stage runs any test. It normally has, at the first 9a3 after that build started; a run resumed past that point runs it now.
 
 ```bash
 mkdir -p ${repo_root}/public/preview/{slug}
@@ -609,7 +609,7 @@ All are outside this skill's write scope: the operator edits them by hand, the s
 
 ## Stage 11 — Confirm OG image
 
-Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed, later points have nothing to wait for.
+Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
 
 Wait for the exit status, then read it:
 
@@ -798,7 +798,7 @@ Pairs that read each other's results run in order. The places in this table run 
 | Place | What runs at the same time | Condition |
 | --- | --- | --- |
 | Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
-| Stage 8 to Stage 10 | The OG image build (Stage 8 step 4) beside the preview author, gate and reviewer of Stage 9 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test. |
+| Stage 8 to Stage 10 | The OG image build (Stage 8 step 4) beside the preview author, gate and reviewer of Stage 9 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
 | Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 13 stops the server. |
 
 These stay in order, each for the reason given:
@@ -821,7 +821,7 @@ These stay in order, each for the reason given:
 ## Why this design
 
 - **Five specialized subagents (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias; a separate prompt produces noticeably stricter reviews even on the same model.
-- **Each stage uses a fixed model tier**: the five agent definitions pin their model by the nature of the work, and the table of which agent sits on which model lives in one place, `DESIGN_MD_AGENT_MODELS`, which the contract test holds every definition to. Switching the session model does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
+- **Each stage uses a fixed model and effort**: every pipeline agent definition pins its model and effort by the nature of the work, and the table of which agent sits on which model and effort lives in one place, `DESIGN_MD_AGENT_MODELS`, which the contract test holds every definition to. Switching the session model or effort does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
 - **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
