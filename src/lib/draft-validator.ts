@@ -1988,14 +1988,179 @@ function separatorFix(name: string): string {
   return "remove the line"
 }
 
+/** A jsDelivr address in the orioncactus/pretendard repository, with its `@`
+ *  tag when it has one. Only these `/gh/` addresses are judged: the npm package
+ *  (`/npm/pretendard@…`) and other origins are not. */
+const PRETENDARD_ADDRESS =
+  /^(?:https?:)?\/\/[a-z]+\.jsdelivr\.net\/gh\/orioncactus\/pretendard(?:@([^/]*))?\//i
+
+/** A tag that names one set of files: a full version or a commit. A branch or a
+ *  version range (`@1.3`) moves. */
+const PINNED_REF = /^(?:v?\d+\.\d+\.\d+|[0-9a-f]{7,40})$/i
+
+/** A Pretendard style sheet's file name, whole: the build (`variable`), the
+ *  variant (GOV, JP, Std) and the subset or weight tail. The name the sheet
+ *  declares follows from the first two, so a prefix such as `pretendard-`
+ *  would read a JP or Std sheet as the base family. */
+const PRETENDARD_SHEET =
+  /\/pretendard(variable)?(?:-?(gov|jp|std))?(variable)?(?:-[a-z]+)*(?:\.min)?\.css(?:[?#].*)?$/i
+
+/** The family names the sheets declare. A name such as `PretendardFallback` is
+ *  none of them, so a stack that lists it does not ask a sheet for anything. */
+const PRETENDARD_FAMILY = /^pretendard(?: (?:gov|jp|std))?(?: variable)?$/i
+
+const PRETENDARD_VARIANTS: Record<string, string> = {
+  gov: " GOV",
+  jp: " JP",
+  std: " Std",
+}
+
+/** One token of a `font-family` list, after line breaks are made `\n`: a
+ *  quoted string, a comment, a comma, CSS white space (narrower than `\s`: a
+ *  no-break space is part of a name), or a run of identifier characters. */
+const FAMILY_TOKEN =
+  /"((?:\\[0-9a-f]{1,6}\n|\\[\s\S]|[^"\\\n])*)"|'((?:\\[0-9a-f]{1,6}\n|\\[\s\S]|[^'\\\n])*)'|\/\*[\s\S]*?\*\/|(,)|[ \t\n]+|((?:\\[0-9a-f]{1,6}[ \t\n]?|\\[\s\S]|(?!\/\*)[^ \t\n,"'\\])+)/giy
+
+const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})[ \t\n]?|([\s\S]))/gi
+
+// What an unquoted word has to be for the list to be valid CSS.
+const IDENT_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}[ \t\n]?|[^0-9a-f\n])`
+const CSS_IDENT = new RegExp(
+  String.raw`^(?:--|-?(?:[a-z_]|[\u0080-\uffff]|${IDENT_ESCAPE}))(?:[a-z0-9_-]|[\u0080-\uffff]|${IDENT_ESCAPE})*$`,
+  "i"
+)
+
+/** Keywords that a list cannot hold beside other names. */
+const CSS_WIDE_KEYWORD =
+  /^(?:inherit|initial|unset|revert|revert-layer|default)$/i
+
+function decodeCssEscapes(text: string): string {
+  return text.replace(
+    CSS_ESCAPE,
+    (_, hex: string | undefined, char: string) => {
+      // A backslash before a line break continues a string.
+      if (!hex) return char === "\n" ? "" : char
+      const code = Number.parseInt(hex, 16)
+      return String.fromCodePoint(code > 0 && code <= 0x10ffff ? code : 0xfffd)
+    }
+  )
+}
+
+/** The names a `font-family` list asks for, as a browser reads them: a quoted
+ *  name is its contents exactly, an unquoted one is its identifiers joined by
+ *  one space, and an escape stands for its character. `null` for a list a
+ *  browser drops or rereads (an empty name, an unclosed quote or comment, a
+ *  quoted name with text beside it, a word that is no identifier, a CSS-wide
+ *  keyword among other names), so it has no first name to judge. */
+function familyNamesOf(list: string): Array<string> | null {
+  const text = list.replace(/\r\n?|\f/g, "\n")
+  const names: Array<string> = []
+  let strings: Array<string> = []
+  let words: Array<string> = []
+  let broken = 0
+  let keywords = 0
+  const endName = () => {
+    if (strings.length + Math.min(words.length, 1) !== 1) broken++
+    if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
+    names.push(strings.at(0) ?? words.join(" "))
+    strings = []
+    words = []
+  }
+  let read = 0
+  for (const found of text.matchAll(FAMILY_TOKEN)) {
+    read = found.index + found[0].length
+    const [, double, single, comma, word] = found as Array<string | undefined>
+    const quoted = double ?? single
+    if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
+    else if (comma !== undefined) endName()
+    else if (word !== undefined) {
+      if (!CSS_IDENT.test(word)) broken++
+      words.push(decodeCssEscapes(word))
+    }
+  }
+  endName()
+  if (read !== text.length || broken > 0) return null
+  return keywords > 0 && names.length > 1 ? null : names
+}
+
+/** The dynamic subset sheet under `dist/web/` that declares a
+ *  `PRETENDARD_FAMILY` name. */
+function pretendardSheetPath(family: string): string {
+  const variant = /\b(gov|jp|std)\b/i.exec(family)?.[1].toLowerCase()
+  const build = / variable$/i.test(family) ? "variable" : "static"
+  const file = build === "variable" ? "pretendardvariable" : "pretendard"
+  return `dist/web/${build}/${file}${variant ? `-${variant}` : ""}-dynamic-subset.min.css`
+}
+
+/** Whether a Pretendard address is pinned, and whether it loads the face its
+ *  `fonts:` stack asks for: the family the sheet declares is the first
+ *  Pretendard name in the stack. A font file address declares no family, so
+ *  only its pin is checked. */
+function checkPretendardSource(
+  key: string,
+  address: string,
+  stackName: string,
+  stack: string
+): Array<ValidationIssue> {
+  const found = PRETENDARD_ADDRESS.exec(address)
+  if (!found) return []
+  const issues: Array<ValidationIssue> = []
+  if (!PINNED_REF.test(found.at(1) ?? ""))
+    issues.push(
+      warn(
+        "pretendard-src-unpinned",
+        "frontmatter",
+        `\`${key}\` is not pinned to a version or commit, so what it loads can change under the entry. Put a release tag or a commit after the repository name, as \`orioncactus/pretendard@v1.3.9/…\`.`
+      )
+    )
+  const sheet = PRETENDARD_SHEET.exec(address)
+  if (!sheet) return issues
+  const [, variableBefore, variant, variableAfter] = sheet
+  const declared = `Pretendard${variant ? PRETENDARD_VARIANTS[variant.toLowerCase()] : ""}${variableBefore || variableAfter ? " Variable" : ""}`
+  const names = familyNamesOf(stack)
+  if (!names) {
+    issues.push(
+      warn(
+        "pretendard-src-stack-unread",
+        "frontmatter",
+        `the \`${stackName}\` stack is not a list a browser takes as written, so its pair with \`${key}\` was not checked. Look for a stray or missing comma or quote, or a name that needs quotes.`
+      )
+    )
+    return issues
+  }
+  const asked = names.find((name) => PRETENDARD_FAMILY.test(name))
+  if (asked?.toLowerCase() === declared.toLowerCase()) return issues
+  const [problem, fix] =
+    asked === undefined
+      ? [
+          `the \`${stackName}\` stack names no family a Pretendard sheet declares, so the stack never asks for the loaded face and another font is drawn`,
+          "Name the key after the stack that asks for Pretendard, or remove the line. A quoted name is matched with every space it holds.",
+        ]
+      : [
+          `the first Pretendard name in the \`${stackName}\` stack is \`${asked}\`, so this address does not load the family the stack looks for first`,
+          `Change the address to the build that declares that name: \`${pretendardSheetPath(asked)}\`. The stack's order is what the brand publishes: do not rewrite it to fit the address.`,
+        ]
+  issues.push(
+    block(
+      "pretendard-src-build-mismatch",
+      "frontmatter",
+      `\`${key}\` loads a sheet that declares \`${declared}\`, and ${problem}. ${fix}`
+    )
+  )
+  return issues
+}
+
 function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
   const issues: Array<ValidationIssue> = []
-  const fontStacks = new Set(
-    entriesOf(findKey(read.keys, "fonts")).map((row) => row.key)
+  const fontStacks = new Map(
+    entriesOf(findKey(read.keys, "fonts")).map((row) => [
+      row.key,
+      tokenText(row),
+    ])
   )
   // Judged on the keys as YAML reads them, so a quoted or escaped spelling
   // (`"sources"`, `"sour\u0063es"`) is the key it reads as.
-  for (const { key } of read.keys) {
+  for (const { key, value } of read.keys) {
     const retired = RETIRED_FRONTMATTER_KEYS.get(key)
     if (retired) {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
@@ -2011,6 +2176,9 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
             `\`${key}\` ends in \`-src\`, so it reads as where the \`fonts:\` stack \`${stack}\` loads from, and the \`fonts:\` map has no \`${stack}\`, so no reader can tell which face the address is for. Two causes are possible. If it is a font address, either the key is misspelt (name it after the stack it loads, \`<stack>-src\`) or the \`${stack}\` stack is missing from \`fonts:\` (add it). If it is not a font address (a mistyped key such as \`logo-src\`), it is no frontmatter key this catalog reads: rename it to the key you meant or remove it.`
           )
         )
+      const families = fontStacks.get(stack)
+      if (typeof value === "string" && families !== undefined)
+        issues.push(...checkPretendardSource(key, value, stack, families))
       continue
     }
     if (isKnownFrontmatterKey(key)) continue
