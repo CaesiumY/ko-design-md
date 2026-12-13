@@ -244,8 +244,103 @@ export function parseAddedLines(log) {
   return added
 }
 
+/**
+ * git log -p 에서 내용 줄 없이 바이너리로 나온 파일. 지운 파일은 뺀다. 윈도 PowerShell 5.1 의
+ * > 와 Out-File 은 UTF-16 으로 쓰는데, git 은 NUL 바이트 때문에 그 글 파일을 바이너리로 본다.
+ * @param {string} log
+ * @returns {{ commit: string, subject: string, file: string }[]}
+ */
+export function parseBinaryFiles(log) {
+  const files = []
+  let commit = ""
+  let subject = ""
+  let combinedName = null
+  for (const raw of log.split("\n")) {
+    if (raw.startsWith(COMMIT_MARK)) {
+      const head = raw.slice(COMMIT_MARK.length)
+      const space = head.indexOf(" ")
+      commit = space === -1 ? head : head.slice(0, space)
+      subject = space === -1 ? "" : head.slice(space + 1)
+      combinedName = null
+      continue
+    }
+    if (raw.startsWith("diff --cc ")) {
+      // 합치기 커밋의 머리는 a/, b/ 없이 이름만 적는다.
+      combinedName = targetPath(raw.slice("diff --cc ".length), "")
+      continue
+    }
+    if (raw.startsWith("diff ")) {
+      combinedName = null
+      continue
+    }
+    // 합치기 커밋은 이름 없이 "Binary files differ" 만 낸다.
+    const file =
+      raw === "Binary files differ" ? combinedName : binaryTarget(raw)
+    if (file) files.push({ commit, subject, file })
+  }
+  return files
+}
+
+// "Binary files <앞> and <뒤> differ" 의 뒤 이름. 이름에 " and " 가 들 수 있으므로 이름을 바꾸지
+// 않는 출력(--no-renames)에서 앞뒤 이름이 같아지는 자리로 가른다.
+function binaryTarget(raw) {
+  const match = /^Binary files (.+) differ$/.exec(raw)
+  if (!match) return null
+  const inner = match[1]
+  for (
+    let at = inner.indexOf(" and ");
+    at !== -1;
+    at = inner.indexOf(" and ", at + 1)
+  ) {
+    const before = inner.slice(0, at)
+    const after = inner.slice(at + " and ".length)
+    if (
+      before === "/dev/null" ||
+      targetPath(before, "a/") === targetPath(after)
+    ) {
+      return targetPath(after)
+    }
+  }
+  return null
+}
+
+/**
+ * BOM 으로 시작하는 UTF-16 내용의 줄 가운데 어느 부모에도 없던 줄. BOM 이 없으면 빈 목록이다.
+ * @param {Buffer} blob
+ * @param {Buffer[]} parents
+ * @returns {{ line: number, text: string }[]}
+ */
+export function newUtf16Lines(blob, parents) {
+  const lines = utf16Lines(blob)
+  if (lines === null) return []
+  const before = parents.map(
+    (parent) =>
+      new Set(utf16Lines(parent) ?? textLines(parent.toString("utf8")))
+  )
+  return lines.flatMap((text, index) =>
+    before.some((seen) => seen.has(text)) ? [] : [{ line: index + 1, text }]
+  )
+}
+
+function utf16Lines(blob) {
+  if (blob[0] === 0xff && blob[1] === 0xfe) {
+    return textLines(blob.subarray(2).toString("utf16le"))
+  }
+  if (blob[0] === 0xfe && blob[1] === 0xff) {
+    const body = Buffer.from(blob.subarray(2, 2 + ((blob.length - 2) & ~1)))
+    return textLines(body.swap16().toString("utf16le"))
+  }
+  return null
+}
+
+function textLines(text) {
+  const lines = text.split(/\r?\n/)
+  if (lines.at(-1) === "") lines.pop()
+  return lines
+}
+
 /** `+++ b/경로` 의 경로. 지운 파일(/dev/null)은 null. */
-function targetPath(spec) {
+function targetPath(spec, prefix = "b/") {
   // 이름에 공백이 든 파일은 git 이 머리 끝에 탭을 붙인다.
   const bare = spec.replace(/\t$/, "")
   const unquoted =
@@ -253,7 +348,7 @@ function targetPath(spec) {
       ? unquoteC(bare.slice(1, -1))
       : bare
   if (unquoted === "/dev/null") return null
-  return unquoted.startsWith("b/") ? unquoted.slice(2) : unquoted
+  return unquoted.startsWith(prefix) ? unquoted.slice(prefix.length) : unquoted
 }
 
 // 따옴표, 역슬래시, 제어 문자가 든 파일 이름을 git 은 C 문자열처럼 감싸고 이스케이프한다.
@@ -382,15 +477,52 @@ function addedLinesIn(revs) {
     "--no-ext-diff",
     // 바이너리(속성의 binary, -diff 포함)는 --text 로 풀지 않는다. 이미지와 글꼴을 올릴 때마다
     // 큰 내용을 글로 읽게 되기 때문이다. 그래서 속성으로 바이너리가 된 글 파일은 보지 않는다.
+    // 바이너리 가운데 BOM 이 있는 UTF-16 글 파일만 따로 꺼내 본다(utf16AddedLines).
     "--no-textconv",
     "--no-renames",
+    // diff.noprefix, diff.mnemonicPrefix 설정이 있어도 이름 앞머리를 a/, b/ 로 고정한다.
+    "--src-prefix=a/",
+    "--dst-prefix=b/",
     "--cc",
     // log.showRoot=false 설정이 있어도 첫 커밋의 내용을 빠뜨리지 않는다.
     "--root",
     ...revs,
     "--",
   ])
-  return parseAddedLines(log)
+  return [...parseAddedLines(log), ...utf16AddedLines(log)]
+}
+
+// 바이너리로 나온 파일 가운데 UTF-16 글 파일의 새 줄.
+function utf16AddedLines(log) {
+  return parseBinaryFiles(log).flatMap(({ commit, subject, file }) => {
+    const blob = blobAt(commit, file)
+    if (blob === null) return []
+    const parents = git(["rev-list", "--parents", "-n", "1", commit])
+      .trim()
+      .split(" ")
+      .slice(1)
+    const before = parents
+      .map((parent) => blobAt(parent, file))
+      .filter((parentBlob) => parentBlob !== null)
+    return newUtf16Lines(blob, before).map(({ line, text }) => ({
+      commit,
+      subject,
+      file,
+      line,
+      text,
+    }))
+  })
+}
+
+function blobAt(rev, file) {
+  try {
+    return execFileSync("git", ["cat-file", "blob", `${rev}:${file}`], {
+      maxBuffer: 1024 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+  } catch {
+    return null // 그 커밋에 없는 파일이다.
+  }
 }
 
 /**

@@ -10,7 +10,9 @@ import {
   findUserFolderPath,
   formatReport,
   isEntryScript,
+  newUtf16Lines,
   parseAddedLines,
+  parseBinaryFiles,
   pushRanges,
   scanPush,
 } from "./pre-push-path-guard.mjs"
@@ -443,6 +445,69 @@ describe("parseAddedLines", () => {
         text: "합치며 쓴 줄",
       },
     ])
+  })
+})
+
+describe("parseBinaryFiles", () => {
+  it("바이너리로 나온 파일을 커밋과 함께 낸다(공백, 따옴표 이름, 합치기 포함)", () => {
+    const log = [
+      `${COMMIT_MARK}aaaa111 합치기`,
+      "",
+      "diff --cc b/m.txt",
+      "index 0000000,0000000..5403790",
+      "new file mode 100644",
+      "Binary files differ",
+      `${COMMIT_MARK}bbbb222 기록`,
+      "",
+      "diff --git a/sp ace.txt b/sp ace.txt",
+      "new file mode 100644",
+      "Binary files /dev/null and b/sp ace.txt differ",
+      String.raw`diff --git "a/a\"b.txt" "b/a\"b.txt"`,
+      String.raw`Binary files "a/a\"b.txt" and "b/a\"b.txt" differ`,
+      "diff --git a/gone.bin b/gone.bin",
+      "Binary files a/gone.bin and /dev/null differ",
+    ].join("\n")
+    expect(parseBinaryFiles(log)).toEqual([
+      { commit: "aaaa111", subject: "합치기", file: "b/m.txt" },
+      { commit: "bbbb222", subject: "기록", file: "sp ace.txt" },
+      { commit: "bbbb222", subject: "기록", file: 'a"b.txt' },
+    ])
+  })
+})
+
+describe("newUtf16Lines", () => {
+  const utf16le = (text: string) =>
+    Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")])
+  const utf16be = (text: string) => {
+    const le = Buffer.from(text, "utf16le")
+    for (let i = 0; i < le.length; i += 2)
+      [le[i], le[i + 1]] = [le[i + 1], le[i]]
+    return Buffer.concat([Buffer.from([0xfe, 0xff]), le])
+  }
+  const pathLine = `C:${BS}${USERS}${BS}zed${BS}${APPDATA}${BS}Local${BS}Temp${BS}out.log`
+
+  it("BOM 이 있는 UTF-16 의 줄을 줄 번호와 함께 낸다(CRLF 와 빅 엔디언 포함)", () => {
+    expect(newUtf16Lines(utf16le(`첫 줄\r\n${pathLine}\r\n`), [])).toEqual([
+      { line: 1, text: "첫 줄" },
+      { line: 2, text: pathLine },
+    ])
+    expect(newUtf16Lines(utf16be(`a\n${pathLine}`), [])).toEqual([
+      { line: 1, text: "a" },
+      { line: 2, text: pathLine },
+    ])
+  })
+
+  it("부모 어느 쪽에든 있던 줄은 내지 않는다", () => {
+    const parent = utf16le(`${pathLine}\r\n`)
+    expect(
+      newUtf16Lines(utf16le(`${pathLine}\r\n새 줄\r\n`), [parent])
+    ).toEqual([{ line: 2, text: "새 줄" }])
+  })
+
+  it("BOM 이 없는 바이너리는 보지 않는다", () => {
+    expect(
+      newUtf16Lines(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0]), [])
+    ).toEqual([])
   })
 })
 

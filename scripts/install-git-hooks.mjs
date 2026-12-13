@@ -3,8 +3,8 @@
 // 이 소스가 다른 저장소 안에 풀려 있으면 git 은 바깥 저장소를 찾는다. 그 설정을 바꾸지 않도록
 // 저장소의 맨 위 폴더가 이 패키지의 폴더일 때만 설치한다.
 // 값은 상대 경로여야 한다. 이 설정은 워크트리가 함께 쓰므로, 각 워크트리가 자기 .githooks 를 쓴다.
-// 이 저장소에 이미 다른 훅 폴더를 정해 두었으면 덮지 않는다. 전역 설정의 훅 폴더는 보지 않는다.
-// 전역 값을 보고 건너뛰면 설치한 클론에서 검사가 말없이 빠진다.
+// 이 저장소에 이미 다른 훅 폴더를 정해 두었으면 덮지 않는다. 전역이나 시스템 설정의 훅 폴더가
+// 있어도 설치를 건너뛰지 않고 알리기만 한다. 건너뛰면 설치한 클론에서 검사가 말없이 빠진다.
 
 import { execFileSync } from "node:child_process"
 import { readdirSync, realpathSync } from "node:fs"
@@ -40,15 +40,16 @@ function currentHooksPath() {
 
 // 이 설정으로 더는 돌지 않게 되는 훅. 기여자가 모르는 채 비밀 값 검사 같은 훅이 꺼지지 않게 알린다.
 function hooksThatStopRunning() {
-  const found = []
   try {
-    // 저장소 값을 정하기 전이라 전역이나 시스템 설정의 값이 나온다.
+    // 저장소 값을 정하기 전이라 전역이나 시스템 설정의 값이 나온다. 그 값이 있으면 .git/hooks 는
+    // 원래 돌지 않던 폴더다.
     if (git(["config", "core.hooksPath"])) {
-      found.push("전역이나 시스템 설정의 core.hooksPath 훅")
+      return ["전역이나 시스템 설정의 core.hooksPath 훅"]
     }
   } catch {
     // 정해진 값이 없다.
   }
+  const found = []
   try {
     // --git-path hooks 는 전역 core.hooksPath 를 따르므로 저장소 폴더에서 직접 찾는다.
     const dir = resolve(
