@@ -1486,7 +1486,8 @@ const FORM_ANCHORS: Array<PathAnchor> = [
  * The weakest reading at an anchor.
  *
  * An anchor names a kind of element, not one node: samsung renders the accent
- * button more than once.
+ * button more than once. Those readings agree, and the weakest is the one a
+ * reader would judge the page by.
  */
 function atAnchor(
   findings: Array<Finding>,

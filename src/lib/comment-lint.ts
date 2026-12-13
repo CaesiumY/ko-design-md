@@ -10,59 +10,62 @@ function scriptKind(file: string): ts.ScriptKind {
 }
 
 // Every comment once, read from the trivia around each token. A scan of the raw
-// text would also take `//` inside strings, regexes and JSX text for comments.
+// text would also take `//` inside strings, regexes and JSX text for comments,
+// and the trivia scan does the same with JSX text, so ranges inside it go.
 function commentRanges(source: ts.SourceFile): Array<ts.CommentRange> {
   const text = source.text
   const found = new Map<number, ts.CommentRange>()
+  const jsxText: Array<ts.Node> = []
   const visit = (node: ts.Node) => {
     const ranges = [
       ...(ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []),
       ...(ts.getTrailingCommentRanges(text, node.getEnd()) ?? []),
     ]
     for (const range of ranges) found.set(range.pos, range)
-    if (node.kind === ts.SyntaxKind.JsxText) return
+    if (node.kind === ts.SyntaxKind.JsxText) {
+      jsxText.push(node)
+      return
+    }
     for (const child of node.getChildren(source)) visit(child)
   }
   visit(source)
-  return [...found.values()].sort((a, b) => a.pos - b.pos)
+  return [...found.values()]
+    .filter(({ pos }) => !jsxText.some((n) => pos >= n.pos && pos < n.end))
+    .sort((a, b) => a.pos - b.pos)
 }
 
-// `#` and digits, or a word that names an issue or a PR before a number. A
-// leading `&` is an HTML character reference (`&#106;`), not a number.
-const ISSUE_NUMBER = /(?<![&\w])(?:(?:PRs?|[Ii]ssues?|이슈)\s*#?\d+|#\d+)\b/g
+// `#` and digits, a word that names an issue or a PR before a number, or the
+// number in an issue or pull request address. A leading `&` is an HTML
+// character reference (`&#106;`), not a number.
+const ISSUE_NUMBER =
+  /(?<![&\w])(?:(?:pr|prs|issues?|이슈)\s*#?\d+|#\d+)\b|\/(?:pull|issues)\/\d+\b/gi
 // Code spans: what sits between backticks is an example, a selector or a value.
 const CODE_SPAN = /`[^`]*`/g
+const COLOUR_PROPERTY =
+  /(?:^|[\s;{])(?:color|background|fill|stroke|[\w-]+-color)\s*:\s*$/i
 
 // A hex colour can be all digits (`#808080`). Issue numbers stay under five
-// digits, so six or eight digits are a colour; three or four are one only
-// right after a CSS property's colon (`color: #222`).
-function isColour(body: string, index: number, match: string): boolean {
+// digits, so six or eight digits are a colour; three or four are one only as
+// a CSS colour property's value (`color: #222`).
+function isColour(prose: string, index: number, match: string): boolean {
   if (!match.startsWith("#")) return false
   const digits = match.length - 1
   if (digits === 6 || digits === 8) return true
-  return (digits === 3 || digits === 4) && /:\s*$/.test(body.slice(0, index))
+  return (
+    (digits === 3 || digits === 4) &&
+    COLOUR_PROPERTY.test(prose.slice(0, index))
+  )
 }
 
 // The one list of phrases that put a past state in a comment. `used to` after a
-// form of "be" is the passive (`is used to build`), which tells no story.
+// form of "be", with or without an adverb between, is the passive
+// (`is also used to build`), which tells no story.
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+)\bused to\b|\b(?:no longer|previously|formerly|anymore|any more)\b|이전에는|예전에는/gi
+  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly|anymore)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는|더 이상/gi
 
-// The comment with its code spans blanked, so indexes still line up.
-function prose(body: string): string {
-  return body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
-}
-
-function issueNumbers(body: string): Array<string> {
-  const text = prose(body)
-  return [...text.matchAll(ISSUE_NUMBER)]
-    .filter((match) => !isColour(text, match.index, match[0]))
-    .map((match) => match[0])
-}
-
-// Comments that tools read. What follows them is theirs to judge, length too.
+// Comments that tools read. Their rule lists can run past the line limit.
 const DIRECTIVE =
-  /^(?:\/\/|\/\*)\s*(?:eslint[- ]|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul |c8 |\/\s*<reference)/
+  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
 
 const MAX_LINE = 100
 
@@ -78,25 +81,30 @@ export function lintComments(
     true,
     scriptKind(file)
   )
+  // Line numbers count line feeds only, as editors and `git grep` do; the
+  // compiler also breaks lines at U+2028.
   const lines = text.split("\n")
+  const lineOf = (pos: number) => text.slice(0, pos).split("\n").length
   const problems: Array<CommentProblem> = []
-  const commentLines = new Set<number>()
+  const measured = new Set<number>()
   for (const range of commentRanges(source)) {
     const comment = text.slice(range.pos, range.end)
-    if (DIRECTIVE.test(comment)) continue
-    const first = source.getLineAndCharacterOfPosition(range.pos).line
+    const directive = DIRECTIVE.test(comment)
+    const first = lineOf(range.pos)
     comment.split("\n").forEach((body, i) => {
-      const line = first + i + 1
-      commentLines.add(line)
-      for (const number of issueNumbers(body)) {
-        problems.push({ line, reason: `issue or PR number: ${number}` })
+      const line = first + i
+      if (!directive) measured.add(line)
+      const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
+      for (const match of prose.matchAll(ISSUE_NUMBER)) {
+        if (isColour(prose, match.index, match[0])) continue
+        problems.push({ line, reason: `issue or PR number: ${match[0]}` })
       }
-      for (const match of prose(body).matchAll(PAST_TENSE)) {
+      for (const match of prose.matchAll(PAST_TENSE)) {
         problems.push({ line, reason: `past-tense phrase: ${match[0]}` })
       }
     })
   }
-  for (const line of commentLines) {
+  for (const line of measured) {
     const length = [...lines[line - 1].replace(/\r$/, "")].length
     if (length > MAX_LINE) {
       problems.push({

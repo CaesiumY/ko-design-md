@@ -329,7 +329,7 @@ describe("agentResponse", () => {
 
   // Only mounts with evidence behind them are excluded. `/_build/` was in that
   // list on the first pass and nothing in this app serves it - a prefix nobody
-  // owns keeps the 500 alive under it, which is the defect this guards against.
+  // owns leaves paths under it with no recovery body, which this guards against.
   it("answers a /_build path, since no mount here owns that prefix", () => {
     expect(
       agentResponse(get("/_build/anything", "text/markdown"))?.status

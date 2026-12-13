@@ -41,18 +41,23 @@ describe("lintComments", () => {
       "/* The parser no longer reads tabs,",
       " * and Previously it did. */",
       "// 이전에는 두 곳에서 읽었다.",
+      "// 기존에는 표가 없었고, 원래는 한 줄이었다.",
+      "// 이 값은 더 이상 쓰지 않는다.",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "past-tense phrase: used to" },
       { line: 2, reason: "past-tense phrase: no longer" },
       { line: 3, reason: "past-tense phrase: Previously" },
       { line: 4, reason: "past-tense phrase: 이전에는" },
+      { line: 5, reason: "past-tense phrase: 기존에는" },
+      { line: 5, reason: "past-tense phrase: 원래는" },
+      { line: 6, reason: "past-tense phrase: 더 이상" },
     ])
   })
 
   it("lets the passive 'is used to' and phrases in backticks pass", () => {
     const source =
-      "// The length is used to spot an empty shell page.\n// The list holds `no longer` and `used to`.\n"
+      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n"
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
@@ -72,13 +77,39 @@ describe("lintComments", () => {
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
-  it("lets lint and type directives pass whatever they hold", () => {
+  it("lets a long directive line pass, but still reads its reason", () => {
     const source = [
-      "// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any -- see #12",
+      "// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any -- the types lie",
       "// @ts-expect-error the fixture is wrong on purpose (#34)",
       "const a: number = 'x'",
+      "// eslint rules forbid this one, see #56",
     ].join("\n")
-    expect(lintComments("a.ts", source)).toEqual([])
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 2, reason: "issue or PR number: #34" },
+      { line: 4, reason: "issue or PR number: #56" },
+    ])
+  })
+
+  it("reads a number after a label's colon as an issue, not a colour", () => {
+    const source =
+      "// 근거: #400\n// Fixes: #1234\n// fill: #333 and border-color: #4444\n"
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "issue or PR number: #400" },
+      { line: 2, reason: "issue or PR number: #1234" },
+    ])
+  })
+
+  it("blocks lower-case PR numbers and issue and pull request addresses", () => {
+    const source = [
+      "// see pr #12",
+      "// https://github.com/CaesiumY/ko-design-md/pull/545 has the numbers.",
+      "// https://github.com/CaesiumY/ko-design-md/issues/77",
+    ].join("\n")
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "issue or PR number: pr #12" },
+      { line: 2, reason: "issue or PR number: /pull/545" },
+      { line: 3, reason: "issue or PR number: /issues/77" },
+    ])
   })
 
   it("reads comments only, in JSX too, and leaves strings and text alone", () => {
@@ -87,12 +118,20 @@ describe("lintComments", () => {
       "const view = (",
       "  <p>",
       "    Ticket #34 used to ship here.",
+      "    <span>// see #78 is text too</span>",
       "    {/* Moved in #56. */}",
       "  </p>",
       ")",
     ].join("\n")
     expect(lintComments("a.tsx", source)).toEqual([
-      { line: 5, reason: "issue or PR number: #56" },
+      { line: 6, reason: "issue or PR number: #56" },
+    ])
+  })
+
+  it("counts lines by line feeds alone", () => {
+    const source = 'const s = "a\u2028b"\n// see #9\n'
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 2, reason: "issue or PR number: #9" },
     ])
   })
 })

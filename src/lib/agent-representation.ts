@@ -502,7 +502,7 @@ export function notAcceptableMarkdown(
  * Answer a request the SSR handler would reject, or `undefined` to let the
  * router handle it.
  *
- * TanStack Start now answers an Accept header that takes neither `text/html` nor
+ * TanStack Start answers an Accept header that takes neither `text/html` nor
  * the wildcard range with HTTP 406. That framework response does not know about
  * this app's Markdown routes or its recovery guidance, so this function answers
  * first and preserves those application-level semantics.
@@ -528,7 +528,7 @@ export function agentResponse(request: Request): Response | undefined {
   // prefixes: a browser fetching `/_vercel/insights/script.js` sends the bare
   // wildcard, and the static layer must answer it. Only a client that cannot
   // use html at all reaches past the prefix, and only for a `/_` path no mount
-  // claims — where the alternative is the framework's 500, not a working
+  // claims — where the alternative is the framework's bare 406, not a working
   // endpoint.
   if (isHandledElsewhere(pathname)) {
     if (acceptsHtml(accept) || !isUnclaimedUnderscorePath(pathname)) {
