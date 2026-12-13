@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>직방 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -117,6 +118,15 @@
       --zg-divide: var(--zg-gray95);
       --zg-fill: var(--zg-gray97);
       --zg-tint-orange: var(--zg-orange2);
+
+      /* ── 공용 틀이 받는 변수 ── */
+      --pv-font: var(--zg-font-sans);
+      --pv-ink: var(--zg-ink);
+      --pv-ink-muted: var(--zg-ink-sub);
+      --pv-canvas: var(--zg-canvas);
+      --pv-surface: var(--zg-canvas);
+      --pv-line: var(--zg-line);
+      --pv-radius: var(--zg-r-4);
 
       /* ── 런타임 토큰 재매핑 ── */
       --background: var(--zg-canvas);
@@ -315,49 +325,18 @@
       outline-offset: -1.5px;
     }
 
-    .band {
-      height: 12px;
-      background: var(--zg-divide);
-    }
-
-    /* ── Section scaffolding ─────────────────────────────────────────────── */
-    .sec {
-      padding: 40px 0 8px;
-    }
-
-    .sec-h {
-      margin: 0 0 12px;
-      font-size: 20px;
-      line-height: 30px;
-      font-weight: 700;
-      color: var(--zg-ink);
-    }
-
+    /* ── 칸 안쪽 ──────────────────────────────────────────────────────────── */
     .hint {
-      margin: -8px 0 16px;
+      margin: 0 0 12px;
       font-size: 13px;
       line-height: 18px;
       color: var(--zg-ink-sub);
     }
 
-    .showcase {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-      gap: 16px;
-    }
-
-    /* 실제 테두리 — 셀 안에서 좌우로 -20 번지는 컴포넌트(TopBar · Filter ·
-       BottomNavigation)가 테두리를 덮지 않고 그 안쪽에서 멈춘다. */
-    .cell {
+    /* 칸의 시연을 담는 블록. 칸의 패딩 20 안으로 좌우 -20 번지는 컴포넌트(TopBar ·
+       Filter · BottomNavigation)가 칸 테두리를 덮지 않고 그 안쪽에서 멈춘다. */
+    .demo {
       min-width: 0;
-      padding: 20px;
-      border: 1px solid var(--zg-line);
-      border-radius: var(--zg-r-4);
-      background: var(--zg-canvas);
-    }
-
-    .cell.wide {
-      grid-column: 1 / -1;
     }
 
     .kicker {
@@ -369,7 +348,7 @@
       overflow-wrap: anywhere;
     }
 
-    .cell > * + .kicker {
+    .demo > * + .kicker {
       margin-top: 20px;
     }
 
@@ -624,16 +603,17 @@
       line-height: 18px;
       font-weight: 500;
       white-space: nowrap;
+      border: 0;
       cursor: pointer;
     }
 
     .chip.is-on,
-    .chip:has(input:checked) {
+    .chip[aria-pressed="true"] {
       box-shadow: inset 0 0 0 1.4px var(--zg-orange1);
       color: var(--zg-orange1);
     }
 
-    .chip:has(input:focus-visible) {
+    .chip:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: 2px;
     }
@@ -646,7 +626,7 @@
     }
 
     .chip.c36.is-on,
-    .chip.c36:has(input:checked) {
+    .chip.c36[aria-pressed="true"] {
       background: var(--zg-gray30);
       box-shadow: inset 0 0 0 1px var(--zg-gray30);
       color: var(--zg-white);
@@ -730,6 +710,8 @@
       align-items: center;
       justify-content: center;
       padding: 16px 12px 12px;
+      border: 0;
+      background: transparent;
       font-size: 14px;
       line-height: 20px;
       color: var(--zg-ink-2);
@@ -744,12 +726,12 @@
       white-space: nowrap;
     }
 
-    .tab-i:has(input:checked) {
+    .tab-i[aria-selected="true"] {
       color: var(--zg-orange1);
       font-weight: 700;
     }
 
-    .tab-i:has(input:focus-visible) {
+    .tab-i:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: -2px;
     }
@@ -764,9 +746,9 @@
       transition: transform var(--zg-dur-tab);
     }
 
-    .tabs:has(> .tab-i:nth-child(2) input:checked) .tab-ink { transform: translateX(100%); }
-    .tabs:has(> .tab-i:nth-child(3) input:checked) .tab-ink { transform: translateX(200%); }
-    .tabs:has(> .tab-i:nth-child(4) input:checked) .tab-ink { transform: translateX(300%); }
+    .tabs:has(> .tab-i:nth-child(2)[aria-selected="true"]) .tab-ink { transform: translateX(100%); }
+    .tabs:has(> .tab-i:nth-child(3)[aria-selected="true"]) .tab-ink { transform: translateX(200%); }
+    .tabs:has(> .tab-i:nth-child(4)[aria-selected="true"]) .tab-ink { transform: translateX(300%); }
 
     .seg {
       position: relative;
@@ -800,6 +782,8 @@
       min-width: 0;
       height: 26px;
       padding: 0 4px;
+      border: 0;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -813,19 +797,19 @@
       color: var(--zg-ink);
     }
 
-    .seg-i:has(input:checked) {
+    .seg-i[aria-pressed="true"] {
       color: var(--zg-navy1);
       font-weight: 700;
     }
 
-    .seg-i:has(input:focus-visible) {
+    .seg-i:focus-visible {
       outline: 2px solid var(--zg-ink);
       outline-offset: 1px;
       border-radius: var(--zg-r-4);
     }
 
-    .seg:has(> .seg-i:nth-child(2) input:checked) .seg-pill { transform: translateX(100%); }
-    .seg:has(> .seg-i:nth-child(3) input:checked) .seg-pill { transform: translateX(200%); }
+    .seg:has(> .seg-i:nth-child(2)[aria-pressed="true"]) .seg-pill { transform: translateX(100%); }
+    .seg:has(> .seg-i:nth-child(3)[aria-pressed="true"]) .seg-pill { transform: translateX(200%); }
 
     .tbox-row {
       display: flex;
@@ -851,9 +835,11 @@
       background: var(--zg-canvas);
       box-shadow: inset 0 0 0 1px var(--zg-line);
       color: var(--zg-ink-sub);
+      border: 0;
+      cursor: pointer;
     }
 
-    .tbox.is-on {
+    .tbox[aria-pressed="true"] {
       box-shadow: inset 0 0 0 1px var(--zg-orange1);
       color: var(--zg-orange1);
     }
@@ -864,7 +850,7 @@
       color: var(--zg-gray50);
     }
 
-    .tbox-gray .tbox.is-on {
+    .tbox-gray .tbox[aria-pressed="true"] {
       color: var(--zg-navy1);
     }
 
@@ -1265,7 +1251,7 @@
       box-shadow: inset 0 1px 0 var(--zg-divide);
     }
 
-    .cell > .bnav {
+    .demo > .bnav {
       margin: 0 -20px -20px;
       border-radius: 0 0 3px 3px;
     }
@@ -2723,7 +2709,7 @@
       display: flex;
       flex-direction: column;
       gap: 40px;
-      /* 실제 화면은 1440 안의 1080 본문이다. 재현 틀(.wrap)이 그보다 좁아, 떠 있는
+      /* 실제 화면은 1440 안의 1080 본문이다. 재현 칸이 그보다 좁아, 떠 있는
          광고 버튼(80 + 오른쪽 24)이 들어갈 여백 120 을 양쪽에 남긴다. 패널이 히어로
          아래쪽 90 에 걸치는 것은 실측 그대로다(히어로 360 · 패널 top 270). */
       width: min(1080px, calc(100% - 240px));
@@ -2927,13 +2913,7 @@
     }
 
     /* ── Footer ──────────────────────────────────────────────────────────── */
-    .foot {
-      margin-top: 40px;
-      padding: 24px 0 40px;
-      box-shadow: inset 0 1px 0 var(--zg-line);
-    }
-
-    .foot p {
+    .catalog-attribution {
       margin: 0;
       max-width: 78ch;
       font-size: 12px;
@@ -2995,7 +2975,6 @@
         gap: 28px;
       }
 
-      .showcase,
       .phones {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -3097,709 +3076,824 @@
     </defs>
   </svg>
 
-  <header class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <div class="lockup">
-          <img class="hero-logo" src="/logos/zigbang.webp" alt="직방" width="48" height="48">
-          <span class="lockup-name">직방</span>
-          <span class="tag tag-sm tag-gray">ZUIX</span>
-        </div>
-        <h1>어떤 집을 찾고 계세요?</h1>
-        <p class="hero-sub">아파트 · 빌라·투룸 · 원룸 · 오피스텔 · 분양</p>
-        <div class="hero-cta">
-          <button type="button" class="btn s48">지도에서 방 찾기</button>
-          <button type="button" class="btn s48 t-lineGray30">분양 둘러보기</button>
-        </div>
-      </div>
-      <div class="hero-card">
-        <p class="hero-card-t">단기임대</p>
-        <label class="sfield"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><input type="text" placeholder="어디로 갈까요?" aria-label="지역"></label>
-        <label class="sfield"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><input type="text" placeholder="언제 머무르세요?" aria-label="기간"></label>
-        <button type="button" class="btn s48 btn-block">방 찾기</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="band"></div>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">버튼</h2>
-      <p class="hint">칩·탭·세그먼트·체크·스위치·타일·정렬은 눌러서 바꿀 수 있다.</p>
-      <div class="showcase">
-        <div class="cell wide">
-          <p class="kicker">button-primary · 48 · 44 · 40 · 32 · 28 · 24</p>
-          <div class="row end">
-            <button type="button" class="btn s48">문의하기</button>
-            <button type="button" class="btn">문의하기</button>
-            <button type="button" class="btn s40">문의하기</button>
-            <button type="button" class="btn s32">문의</button>
-            <button type="button" class="btn s28">문의</button>
-            <button type="button" class="btn s24">문의</button>
+  <main class="pv-page">
+    <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="lockup">
+            <img class="hero-logo" src="/logos/zigbang.webp" alt="직방" width="48" height="48">
+            <span class="lockup-name">직방</span>
+            <span class="tag tag-sm tag-gray">ZUIX</span>
           </div>
-          <p class="kicker">button-primary-disabled · 44 · 32</p>
-          <div class="row end">
-            <button type="button" class="btn" disabled>문의하기</button>
-            <button type="button" class="btn s32" disabled>문의</button>
+          <h1>어떤 집을 찾고 계세요?</h1>
+          <p class="hero-sub">아파트 · 빌라·투룸 · 원룸 · 오피스텔 · 분양</p>
+          <div class="hero-cta">
+            <button type="button" class="btn s48">지도에서 방 찾기</button>
+            <button type="button" class="btn s48 t-lineGray30">분양 둘러보기</button>
           </div>
         </div>
-
-        <div class="cell wide">
-          <p class="kicker">theme · 44</p>
-          <div class="row">
-            <button type="button" class="btn">primary</button>
-            <button type="button" class="btn t-orange1G">orange1G</button>
-            <button type="button" class="btn t-red1">red1</button>
-            <button type="button" class="btn t-gray30">gray30</button>
-            <button type="button" class="btn t-orange2">orange2</button>
-            <button type="button" class="btn t-bgOrange2">bgOrange2</button>
-            <button type="button" class="btn t-lineOrange">lineOrange</button>
-            <button type="button" class="btn t-lineGray10">lineGray10</button>
-            <button type="button" class="btn t-lineGray30">lineGray30</button>
-            <button type="button" class="btn t-lineGray90">lineGray90</button>
-            <button type="button" class="btn t-transparent">transparent</button>
-          </div>
-          <p class="kicker">disabled</p>
-          <div class="row">
-            <button type="button" class="btn t-red1" disabled>red1</button>
-            <button type="button" class="btn t-bgOrange2" disabled>bgOrange2</button>
-            <button type="button" class="btn t-lineGray90" disabled>lineGray90</button>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">bottom-cta · vertical · 1to2 · 5to5</p>
-          <div class="bcta">
-            <span class="bcta-t">방문 예약</span>
-            <span class="bcta-s">원하는 시간을 고르면 중개사가 확인해요</span>
-            <button type="button" class="btn btn-block">문의하기</button>
-            <button type="button" class="btn btn-block t-lineGray30">전화하기</button>
-          </div>
-          <div class="bcta">
-            <div class="bcta-row">
-              <button type="button" class="btn t-lineGray30 f1">전화</button>
-              <button type="button" class="btn f2">문의하기</button>
-            </div>
-          </div>
-          <div class="bcta">
-            <div class="bcta-row">
-              <button type="button" class="btn t-lineGray30 f5">취소</button>
-              <button type="button" class="btn f5">확인</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">floating-button · 72</p>
-          <div class="row">
-            <button type="button" class="fab"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>지도<span class="fab-badge">12</span></button>
-          </div>
-          <p class="kicker">button-gray30 · grayOpacity08 on photo</p>
-          <div class="thumb">
-            <span class="thumb-bottom">
-              <button type="button" class="btn s40 t-grayOpacity08">사진 전체보기</button>
-              <button type="button" class="btn s40 t-gray30">저장</button>
-            </span>
-          </div>
+        <div class="hero-card">
+          <p class="hero-card-t">단기임대</p>
+          <label class="sfield"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><input type="text" placeholder="어디로 갈까요?" aria-label="지역"></label>
+          <label class="sfield"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><input type="text" placeholder="언제 머무르세요?" aria-label="기간"></label>
+          <button type="button" class="btn s48 btn-block">방 찾기</button>
         </div>
       </div>
     </div>
-  </section>
+    </header>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">선택 · 필터</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">chip · chip-selected · 32</p>
-          <div class="row" role="radiogroup" aria-label="방 구조">
-            <label class="chip"><input class="sr" type="radio" name="chip32">원룸</label>
-            <label class="chip"><input class="sr" type="radio" name="chip32" checked>투룸</label>
-            <label class="chip"><input class="sr" type="radio" name="chip32">쓰리룸+</label>
-            <label class="chip"><input class="sr" type="radio" name="chip32">오피스텔</label>
-          </div>
-          <p class="kicker">36 · selected gray30</p>
-          <div class="row" role="radiogroup" aria-label="거래 범위">
-            <label class="chip c36"><input class="sr" type="radio" name="chip36" checked>전체</label>
-            <label class="chip c36"><input class="sr" type="radio" name="chip36">매매</label>
-            <label class="chip c36"><input class="sr" type="radio" name="chip36">전월세</label>
-          </div>
-          <p class="kicker">theme · lineGray30 · bgOrange2</p>
-          <div class="row">
-            <span class="chip c-gray30">주차 가능</span>
-            <span class="chip c-bgOrange2">반려동물</span>
-          </div>
-        </div>
+    <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+      <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+      <div class="pv-cells">
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">앱</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="phones">
+              <div class="phone-col">
+                <p class="catalog-dummy">아래 화면의 지역명·주간 가격·방 구성·매물 설명과 ‘4주 이상 할인’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 매물이나 할인 조건을 나타내지 않습니다.</p>
+                <div class="screen phone" role="img" aria-label="직방 앱 단기임대 홈 화면의 비공식 재현">
+                  <span class="m-head">
+                    <span class="m-h1">단기임대</span>
+                    <span class="m-icons">
+                      <span class="btn s28 t-lineGray90">임대인</span>
+                      <svg class="ic ic-22" aria-hidden="true"><use href="#i-chat"/></svg>
+                      <svg class="ic ic-22" aria-hidden="true"><use href="#i-bell"/></svg>
+                      <svg class="ic ic-22" aria-hidden="true"><use href="#i-gear"/></svg>
+                    </span>
+                  </span>
+                  <span class="m-search">
+                    <span class="m-field"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="m-ell">어디로 갈까요?</span></span>
+                    <span class="m-field"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="m-ell">언제 머무르세요?</span></span>
+                    <span class="btn s48 btn-block">방 찾기</span>
+                  </span>
+                  <span class="m-sec"><span class="m-h2">최근 관심있게 보신 방이에요!</span><span class="btn s28 t-lineGray90">더보기</span></span>
+                  <span class="m-rooms">
+                    <span class="m-room">
+                      <span class="m-photo"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
+                      <span class="m-price">42만<span class="m-unit"> / 주</span></span>
+                      <span class="m-meta">방 1 · 화장실 1</span>
+                      <span class="m-desc">역 도보 5분, 풀옵션 원룸</span>
+                      <span class="m-tags"><span class="tag tag-sm tag-blue">4주 이상 할인</span></span>
+                    </span>
+                    <span class="m-room">
+                      <span class="m-photo alt"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>성수동</span></span>
+                      <span class="m-price">57만<span class="m-unit"> / 주</span></span>
+                      <span class="m-meta">방 2 · 화장실 1</span>
+                      <span class="m-desc">복층 구조, 테라스 있음</span>
+                      <span class="m-tags"><span class="tag tag-sm tag-blue">4주 이상 할인</span></span>
+                    </span>
+                  </span>
+                  <span class="m-sec"><span class="m-h2">찜한 방도 바로 확인해보세요!</span><span class="btn s28 t-lineGray90">더보기</span></span>
+                  <span class="m-float">
+                    <span class="m-home"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>직방홈</span>
+                    <span class="m-pill">
+                      <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>단기임대</span>
+                      <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>지도</span>
+                      <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-cal"/></svg>MY예약</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
 
-        <div class="cell">
-          <p class="kicker">checkbox · radio-button · switch</p>
-          <div class="stack">
-            <div class="row">
-              <label class="cb"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>주차</label>
-              <label class="cb"><input class="sr" type="checkbox"><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>엘리베이터</label>
-              <label class="cb cb-circle"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>전체 동의</label>
-              <label class="cb cb-mark"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>필수</label>
-            </div>
-            <div class="row" role="radiogroup" aria-label="입주 시기">
-              <label class="rd"><input class="sr" type="radio" name="move" checked><span class="rd-dot"></span>즉시 입주</label>
-              <label class="rd"><input class="sr" type="radio" name="move"><span class="rd-dot"></span>날짜 협의</label>
-            </div>
-            <div class="row">
-              <label class="sw"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>새 매물 알림</label>
-              <label class="sw sw-navy"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>navy</label>
-            </div>
-            <div class="row">
-              <label class="sw"><input class="sr" type="checkbox" role="switch" checked disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 켜짐</label>
-              <label class="sw"><input class="sr" type="checkbox" role="switch" disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 꺼짐</label>
-            </div>
-          </div>
-        </div>
+              <div class="phone-col">
+                <p class="catalog-dummy">아래 화면의 단지명·주소·분양가·세대수·방문 수·알림 수와 ‘청약중’·‘특별공급 청약 오늘’·‘특별공급 청약 D-3’·‘인기’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 분양 단지나 청약 일정·인기 순위를 나타내지 않습니다.</p>
+                <div class="screen phone" role="img" aria-label="직방 앱 분양 목록 화면의 비공식 재현">
+                  <span class="m-head">
+                    <span class="m-h1">분양</span>
+                    <span class="m-icons">
+                      <svg class="ic ic-22" aria-hidden="true"><use href="#i-search"/></svg>
+                      <span class="m-bell"><svg class="ic ic-22" aria-hidden="true"><use href="#i-bell"/></svg><span class="m-n">N</span></span>
+                      <svg class="ic ic-22" aria-hidden="true"><use href="#i-gear"/></svg>
+                    </span>
+                  </span>
+                  <span class="m-tab2"><span class="on">민간분양</span><span>공공분양</span></span>
+                  <span class="m-chips">
+                    <span class="chip">무순위</span>
+                    <span class="chip c-bgOrange2">전국</span>
+                    <span class="chip">서울</span>
+                    <span class="chip">경기</span>
+                    <span class="chip">인천</span>
+                    <span class="chip">부산</span>
+                  </span>
+                  <span class="m-two">
+                    <span class="btn s40 t-lineGray90">관심 지역 설정</span>
+                    <span class="btn s40 t-lineGray90">청약 진단 받기</span>
+                  </span>
+                  <span class="m-label">청약중</span>
+                  <span class="m-item">
+                    <span class="m-badge">특별공급 청약 오늘</span>
+                    <span class="m-name">[단지명 A]<span class="tag tag-xs tag-solid-red">인기</span></span>
+                    <span class="m-strong">분양가 4억 1,200 ~ 6억 3,500</span>
+                    <span class="m-sub">[주소 A] · 1,024세대</span>
+                    <span class="m-stat">1,320회 방문 | 210명 알림받는 중</span>
+                    <span class="btn t-lineOrange btn-block">청약 신청하기</span>
+                  </span>
+                  <span class="m-item">
+                    <span class="m-badge">특별공급 청약 D-3</span>
+                    <span class="m-name">[단지명 B]</span>
+                    <span class="m-strong">분양가 5억 8,000 ~ 7억 2,400</span>
+                    <span class="m-sub">[주소 B] · 640세대</span>
+                    <span class="m-stat">860회 방문 | 95명 알림받는 중</span>
+                  </span>
+                  <span class="m-fabrow"><span class="m-mapbtn"><svg class="ic ic-16" aria-hidden="true"><use href="#i-map"/></svg>분양 지도 보기</span></span>
+                  <span class="bnav">
+                    <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>부동산</span>
+                    <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>분양</span>
+                    <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg>우리집</span>
+                  </span>
+                </div>
+              </div>
 
-        <div class="cell wide">
-          <p class="kicker">chip-filter · 60</p>
-          <div class="cf">
-            <div class="cf-track" role="radiogroup" aria-label="지역">
-              <label class="chip"><input class="sr" type="radio" name="region">무순위</label>
-              <label class="chip"><input class="sr" type="radio" name="region" checked>전국</label>
-              <label class="chip"><input class="sr" type="radio" name="region">서울</label>
-              <label class="chip"><input class="sr" type="radio" name="region">경기</label>
-              <label class="chip"><input class="sr" type="radio" name="region">인천</label>
-              <label class="chip"><input class="sr" type="radio" name="region">부산</label>
-              <label class="chip"><input class="sr" type="radio" name="region">대구</label>
-              <label class="chip"><input class="sr" type="radio" name="region">광주</label>
-              <label class="chip"><input class="sr" type="radio" name="region">대전</label>
-              <label class="chip"><input class="sr" type="radio" name="region">울산</label>
-              <label class="chip"><input class="sr" type="radio" name="region">세종</label>
-              <label class="chip"><input class="sr" type="radio" name="region">강원</label>
-            </div>
-          </div>
-          <p class="kicker">filter · active · selected · normal</p>
-          <div class="flt">
-            <button type="button" class="btn s32 t-lineOrange">가격<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
-            <button type="button" class="btn s32 t-orange2">방 2개<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
-            <button type="button" class="btn s32 t-lineGray90">면적<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
-            <button type="button" class="btn s32 t-lineGray90">층수<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
-            <button type="button" class="btn s32 t-lineGray90">옵션<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
-          </div>
-        </div>
-
-        <div class="cell wide">
-          <p class="kicker">tab · 52</p>
-          <div class="tabs" role="radiogroup" aria-label="매물 종류">
-            <label class="tab-i"><input class="sr" type="radio" name="tab4" checked><span>아파트</span></label>
-            <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>빌라·투룸</span></label>
-            <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>원룸</span></label>
-            <label class="tab-i"><input class="sr" type="radio" name="tab4"><span>분양</span></label>
-            <span class="tab-ink" aria-hidden="true"></span>
-          </div>
-          <p class="kicker">tab-filter</p>
-          <div class="seg" role="radiogroup" aria-label="거래 유형">
-            <label class="seg-i"><input class="sr" type="radio" name="seg3" checked><span>매매</span></label>
-            <label class="seg-i"><input class="sr" type="radio" name="seg3"><span>전세</span></label>
-            <label class="seg-i"><input class="sr" type="radio" name="seg3"><span>월세</span></label>
-            <span class="seg-pill" aria-hidden="true"></span>
-          </div>
-          <p class="kicker">tab-box · orange · gray · 선택 표시 (가정)</p>
-          <div class="tbox-row">
-            <span class="tbox is-on">전체</span>
-            <span class="tbox">59㎡</span>
-            <span class="tbox">84㎡</span>
-            <span class="tbox">114㎡</span>
-          </div>
-          <div class="tbox-row tbox-gray">
-            <span class="tbox is-on">1년</span>
-            <span class="tbox">3년</span>
-            <span class="tbox">5년</span>
-            <span class="tbox">전체</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">stepper · 132</p>
-          <div class="stp" role="group" aria-label="방 개수 2">
-            <span class="stp-b" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></span>
-            <span class="stp-v">2</span>
-            <span class="stp-b" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>
-          </div>
-          <p class="kicker">rating · control 40 · readonly 16</p>
-          <div class="rate rate-ctl" role="img" aria-label="별점 5점 중 4점">
-            <svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>
-          </div>
-          <div class="rate" role="img" aria-label="별점 5점 중 3점">
-            <svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16" aria-hidden="true"><use href="#i-star"/></svg>
-          </div>
-          <p class="kicker">slider · knob 20</p>
-          <div class="sld" role="img" aria-label="보증금 범위 슬라이더">
-            <span class="sld-bar"></span>
-            <span class="sld-on"></span>
-            <span class="sld-k k1"></span>
-            <span class="sld-k k2"></span>
-          </div>
-          <div class="sld-v"><span>최소</span><span>최대</span></div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">bottom-sheet · selector</p>
-          <div class="sheet-stage">
-            <div class="sheet">
-              <div class="sheet-handle"></div>
-              <p class="sheet-t" id="sort-t">정렬</p>
-              <div class="sel" role="radiogroup" aria-labelledby="sort-t">
-                <label class="sel-i"><input class="sr" type="radio" name="sort" checked>최신순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
-                <label class="sel-i"><input class="sr" type="radio" name="sort">가격 낮은순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
-                <label class="sel-i"><input class="sr" type="radio" name="sort">면적 넓은순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
+              <div class="phone-col">
+                <p class="catalog-dummy">아래 화면의 단지·동·호수, 예상 가격과 제안가, 받은 제안 수, 중개사무소명, 날짜·마감일, 제안 근거와 ‘제안 도착’·‘제안 모두 반영됨’·‘읽음’·‘중개사’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 거래 제안이나 중개사무소의 자격을 나타내지 않습니다.</p>
+                <div class="screen phone" role="img" aria-label="직방 앱 받은 매도 제안 화면의 비공식 재현">
+                  <span class="m-head">
+                    <svg class="ic ic-24" aria-hidden="true"><use href="#i-back"/></svg>
+                    <svg class="ic ic-24" aria-hidden="true"><use href="#i-more"/></svg>
+                  </span>
+                  <span class="m-offer-top">
+                    <span class="m-split"><span class="tag tag-md tag-green">제안 도착</span><span class="m-sub">3일 후 마감</span></span>
+                    <span class="m-title">[단지명 C] 101동 1203호</span>
+                    <span class="m-box">
+                      <span class="m-split"><span class="m-sub">예상 가격</span><span class="m-hl">✓ 제안 모두 반영됨</span></span>
+                      <span class="m-big">매매 <b>9억 2,000 ~ 9억 8,000</b></span>
+                    </span>
+                  </span>
+                  <span class="dv-sec"></span>
+                  <span class="m-count">받은 제안 <em>3</em></span>
+                  <span class="m-offer">
+                    <span class="m-offer-l">
+                      <span class="m-sub">09.28 · 읽음</span>
+                      <span class="m-big"><b>매매 9억 5,000</b></span>
+                      <span class="m-strong">[중개사무소 A]</span>
+                      <span class="m-sub">같은 평형 최근 거래가를 반영했어요</span>
+                    </span>
+                    <span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>
+                  </span>
+                  <span class="m-offer">
+                    <span class="m-offer-l">
+                      <span class="m-sub">09.27 · 읽음</span>
+                      <span class="m-big"><b>매매 9억 3,000</b></span>
+                      <span class="m-strong">[중개사무소 B]</span>
+                      <span class="m-sub">남향 고층이라 시세보다 높게 봤어요</span>
+                    </span>
+                    <span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>
+                  </span>
+                  <span class="m-foot"><span class="btn s48 t-lineGray10 btn-block">이 집 부동산에 내놓기</span></span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="cell wide">
-          <p class="kicker">tile · linePrimary · lineGray90 · gray</p>
-          <div class="tiles" role="radiogroup" aria-label="찾는 집">
-            <label class="tile"><input class="sr" type="radio" name="tile" checked><span class="tile-t">아파트</span><span class="tile-s">매매 · 전월세</span></label>
-            <label class="tile"><input class="sr" type="radio" name="tile"><span class="tile-t">빌라·투룸</span><span class="tile-s">전월세</span></label>
-            <label class="tile"><input class="sr" type="radio" name="tile"><span class="tile-t">원룸</span><span class="tile-s">월세</span></label>
-            <div class="tile tile-gray"><span class="tile-t">오피스텔</span><span class="tile-s">준비 중</span></div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">웹 홈</p>
+          <p class="catalog-dummy">아래 화면의 기사 제목·날짜·조회 수·좋아요 수, 새 글 표시(제목 뒤 오렌지 점)와 공지 제목·날짜는 레이아웃 시연용 더미 데이터입니다. 실제 기사나 공지를 나타내지 않습니다.</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="screen dhome" role="img" aria-label="직방 웹 홈 화면의 비공식 재현">
+              <span class="dh-hero">
+                <span class="dh-head">
+                  <img class="dm-logo" src="/logos/zigbang.webp" alt="" width="28" height="28">
+                  <span class="dm-acts"><span class="dm-hbtn">로그인 및 회원가입</span><span class="dm-hbtn">중개사무소 가입 및 상품문의</span></span>
+                </span>
+                <span class="dh-title"><b>부동산은 직방으로</b><span>원룸에서 빌라, 투룸+부터 오피스텔, 아파트 그리고 상가, 사무실까지</span></span>
+              </span>
+              <span class="dh-body">
+                <span class="dh-panel"><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>아파트</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>빌라, 투룸+</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>원룸</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>오피스텔</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>상가, 사무실</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>단기임대</span></span>
+                <span class="dh-sec-t"><b>발빠르게 전달하는 <strong>최신 부동산 동향</strong></b><span>부동산 소식을 요점만 정리해서 알려드려요</span></span>
+                <span class="dh-news">
+                  <span class="dh-card"><b>[부동산 동향 기사 제목이 두 줄까지 들어갑니다]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
+                  <span class="dh-card"><b>[분양 소식 기사 제목]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
+                  <span class="dh-card"><b>[공급 정책 기사 제목]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
+                  <span class="dh-card dh-more"><span>더 많은<br><b>부동산 동향</b><br>보러 가기</span></span>
+                </span>
+                <span class="dh-notice">
+                  <span class="dh-nh"><b>공지사항</b><span>더보기 ›</span></span>
+                  <span class="dh-row"><span>[공지] [개인정보 처리방침 개정 안내]</span><span>[날짜]</span></span>
+                  <span class="dh-row"><span>[공지] [서비스 이용 약관 개정 안내]</span><span>[날짜]</span></span>
+                  <span class="dh-row"><span>[공지] [서비스 점검 안내]</span><span>[날짜]</span></span>
+                </span>
+              </span>
+              <span class="dh-fabs"><span class="dh-fab">일반<br>광고 문의</span><span class="dh-fab dh-fab-ink">분양<br>광고 문의</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">웹 아파트 지도</p>
+          <p class="catalog-dummy">아래 화면의 동네 이름과 시세 패널 표기는 레이아웃 시연용 더미 데이터입니다. 실제 지역 시세를 나타내지 않습니다.</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="screen dmap" role="img" aria-label="직방 웹 아파트 지도 화면의 비공식 재현">
+              <span class="dm-head">
+                <img class="dm-logo" src="/logos/zigbang.webp" alt="" width="28" height="28">
+                <span class="dm-cats"><span class="on">아파트</span><span>빌라·투룸</span><span>원룸</span><span>오피스텔</span><span>상가·사무실</span><span>단기임대</span></span>
+                <span class="dm-acts"><span class="dm-hbtn">로그인 및 회원가입</span><span class="dm-hbtn">중개사무소 가입 및 상품문의</span></span>
+                <svg class="ic ic-24 dm-burger" aria-hidden="true"><use href="#i-menu"/></svg>
+              </span>
+              <span class="dm-sub"><span class="on">매매/전·월세</span><span>신축분양</span><span>인구흐름</span></span>
+              <span class="dm-map">
+                <svg class="dm-roads" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect class="blk" x="90" y="40" width="210" height="130" rx="6"/>
+                  <rect class="blk" x="360" y="30" width="260" height="150" rx="6"/>
+                  <rect class="blk" x="680" y="50" width="230" height="120" rx="6"/>
+                  <rect class="blk" x="120" y="250" width="240" height="160" rx="6"/>
+                  <rect class="blk" x="430" y="260" width="200" height="150" rx="6"/>
+                  <rect class="blk" x="700" y="240" width="250" height="170" rx="6"/>
+                  <path class="dm-rd dm-rd-main" d="M-20 215C200 205 420 230 620 212S900 190 1020 205"/>
+                  <path class="dm-rd dm-rd-main" d="M650 -20C640 120 670 300 655 480"/>
+                  <path class="dm-rd dm-rd-sub" d="M330 -20L340 480"/>
+                  <path class="dm-rd dm-rd-sub" d="M-20 400L1020 380"/>
+                  <path class="dm-rd dm-rd-sub" d="M-20 30L1020 22"/>
+                </svg>
+                <span class="dm-ctl">
+                  <span class="dm-search"><span class="dm-q">아파트, 지역, 지하철역, 학교 검색</span><span class="dm-go"><svg class="ic ic-16" aria-hidden="true"><use href="#i-search"/></svg></span></span>
+                  <span class="dm-filters">
+                    <span class="dm-f">분양만 보기<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
+                    <span class="dm-f">면적<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
+                    <span class="dm-f">준공년도<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
+                  </span>
+                </span>
+                <span class="dm-price"><b>시세</b><span>최근</span></span>
+                <span class="dm-zoom"><span><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span>+</span><span>−</span></span>
+                <span class="btn dm-cta">역삼동 주변 매물보기</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">입력 · 내비게이션</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">text-field · default · focus · error · disabled</p>
-          <div class="stack">
-            <label class="tf"><span class="tf-title">희망 지역</span><span class="tf-card"><input type="text" value="역삼동"></span></label>
-            <label class="tf"><span class="tf-title">보증금</span><span class="tf-card is-focus"><input type="text" value="3억"></span></label>
-            <label class="tf"><span class="tf-title">연락처</span><span class="tf-card is-error"><input type="tel" value="010-12" aria-invalid="true" aria-describedby="tf-err"></span><span class="tf-err" id="tf-err">휴대폰 번호를 다시 확인해 주세요</span></label>
-            <label class="tf"><span class="tf-title">매물 번호</span><span class="tf-card is-off"><input type="text" value="자동 입력" disabled></span></label>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">top-bar · 52</p>
-          <div class="topbar">
-            <span class="topbar-slot"><svg class="ic ic-24" aria-hidden="true"><use href="#i-back"/></svg></span>
-            <span class="topbar-t">매물 상세</span>
-            <span class="topbar-slot end"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg></span>
-          </div>
-          <p class="kicker">search-bar · 52 / 40</p>
-          <div class="sbar">
-            <label class="sbar-in"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="지역, 단지, 지하철역 검색" aria-label="지역, 단지, 지하철역 검색"></label>
-          </div>
-          <p class="kicker">bottom-navigation · 68</p>
-          <div class="bnav">
-            <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>홈</span>
-            <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>지도</span>
-            <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg>관심</span>
-            <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg>MY</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">divider · linePadding · lineFull · section</p>
-          <div class="li-list">
-            <div class="li">알림 설정<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
-            <div class="dv-pad"></div>
-            <div class="li">공지사항<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
-            <div class="dv-full"></div>
-            <div class="li">자주 묻는 질문<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
-            <div class="dv-sec"></div>
-            <div class="li li-off">로그아웃</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">피드백 · 오버레이</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">dialog · 340 · 3to7</p>
-          <div class="scrim">
-            <div class="dlg">
-              <div class="dlg-head">
-                <span class="dlg-t">관심 목록에서 뺄까요?</span>
-                <span class="dlg-s">최근 본 방에는 남아 있어요.</span>
+    <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+      <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+      <div class="pv-cells">
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">button-primary · 48 · 44 · 40 · 32 · 28 · 24</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="row end">
+                <button type="button" class="btn s48">문의하기</button>
+                <button type="button" class="btn">문의하기</button>
+                <button type="button" class="btn s40">문의하기</button>
+                <button type="button" class="btn s32">문의</button>
+                <button type="button" class="btn s28">문의</button>
+                <button type="button" class="btn s24">문의</button>
               </div>
-              <div class="bcta-row">
-                <button type="button" class="btn s40 t-lineGray30 f3">취소</button>
-                <button type="button" class="btn s40 f7">빼기</button>
+              <p class="kicker">button-primary-disabled · 44 · 32</p>
+              <div class="row end">
+                <button type="button" class="btn" disabled>문의하기</button>
+                <button type="button" class="btn s32" disabled>문의</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="cell">
-          <p class="kicker">snackbar · snackbar-vertical · 세로형 바탕 (가정)</p>
-          <div class="snack">
-            <span class="snack-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg></span>
-            <span class="snack-txt"><span class="snack-t">관심 목록에 담았어요</span><span class="snack-s">관심 탭에서 다시 볼 수 있어요</span></span>
-            <button type="button" class="snack-act">보기</button>
-          </div>
-          <div class="snackv-stage">
-            <div class="snackv"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>신고가 접수됐어요</div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">tooltip · 260</p>
-          <span class="tip-anchor">관리비<svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg></span>
-          <div class="tip">
-            <span class="tip-t">관리비에 포함된 항목</span>
-            <span class="tip-s">수도·인터넷·청소비가 포함되고 전기·가스는 따로 내요.</span>
-            <button type="button" class="tip-a">자세히</button>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">notification · gray97 · orange2 · blue2 · red2</p>
-          <template data-theme-variant="dark">
-            <p class="kicker">notification · gray30 · orange1 16% · blue2 · red2</p>
-          </template>
-          <div class="stack">
-            <div class="nt nt-gray"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>입주 가능일이 바뀌었어요</div>
-            <div class="nt nt-orange"><svg class="ic ic-16" aria-hidden="true"><use href="#i-bell"/></svg>관심 단지에 새 매물이 올라왔어요</div>
-            <div class="nt nt-blue"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>계약 만기가 90일 남았어요</div>
-            <div class="nt nt-red"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>본인 확인이 만료됐어요</div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">notification-extend · notice-text</p>
-          <div class="stack">
-            <div class="nx">
-              <span class="nx-t">청약 일정 안내</span>
-              <span class="nx-b">관심 등록한 단지의 접수가 곧 시작돼요.</span>
-              <button type="button" class="nx-a">일정 보기</button>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">theme · 44</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="row">
+                <button type="button" class="btn">primary</button>
+                <button type="button" class="btn t-orange1G">orange1G</button>
+                <button type="button" class="btn t-red1">red1</button>
+                <button type="button" class="btn t-gray30">gray30</button>
+                <button type="button" class="btn t-orange2">orange2</button>
+                <button type="button" class="btn t-bgOrange2">bgOrange2</button>
+                <button type="button" class="btn t-lineOrange">lineOrange</button>
+                <button type="button" class="btn t-lineGray10">lineGray10</button>
+                <button type="button" class="btn t-lineGray30">lineGray30</button>
+                <button type="button" class="btn t-lineGray90">lineGray90</button>
+                <button type="button" class="btn t-transparent">transparent</button>
+              </div>
+              <p class="kicker">disabled</p>
+              <div class="row">
+                <button type="button" class="btn t-red1" disabled>red1</button>
+                <button type="button" class="btn t-bgOrange2" disabled>bgOrange2</button>
+                <button type="button" class="btn t-lineGray90" disabled>lineGray90</button>
+              </div>
             </div>
-            <div class="nx nx-orange">
-              <span class="nx-t">내 집 내놓기</span>
-              <span class="nx-b">여러 중개사의 제안을 한 번에 받아 보세요.</span>
-              <button type="button" class="nx-a">시작하기</button>
-            </div>
-            <ul class="notice-list">
-              <li>중개보수는 거래 금액에 따라 달라요.</li>
-              <li>계약 전 등기부등본을 꼭 확인하세요.</li>
-            </ul>
           </div>
         </div>
 
-        <div class="cell">
-          <p class="kicker">loading · empty</p>
-          <div class="ld" role="img" aria-label="불러오는 중">
-            <span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span>
+        <div class="pv-cell">
+          <p class="pv-label">bottom-cta · vertical · 1to2 · 5to5</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="bcta">
+                <span class="bcta-t">방문 예약</span>
+                <span class="bcta-s">원하는 시간을 고르면 중개사가 확인해요</span>
+                <button type="button" class="btn btn-block">문의하기</button>
+                <button type="button" class="btn btn-block t-lineGray30">전화하기</button>
+              </div>
+              <div class="bcta">
+                <div class="bcta-row">
+                  <button type="button" class="btn t-lineGray30 f1">전화</button>
+                  <button type="button" class="btn f2">문의하기</button>
+                </div>
+              </div>
+              <div class="bcta">
+                <div class="bcta-row">
+                  <button type="button" class="btn t-lineGray30 f5">취소</button>
+                  <button type="button" class="btn f5">확인</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <p class="ld-cap">조건에 맞는 방을 찾고 있어요</p>
-          <div class="empty">
-            <span class="empty-t">조건에 맞는 방이 없어요</span>
-            <span class="empty-s">필터를 바꿔 다시 찾아보세요</span>
-            <button type="button" class="btn s32 t-lineGray90">필터 초기화</button>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">floating-button · 72</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="row">
+                <button type="button" class="fab"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>지도<span class="fab-badge">12</span></button>
+              </div>
+              <p class="kicker">button-gray30 · grayOpacity08 on photo</p>
+              <div class="thumb">
+                <span class="thumb-bottom">
+                  <button type="button" class="btn s40 t-grayOpacity08">사진 전체보기</button>
+                  <button type="button" class="btn s40 t-gray30">저장</button>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">콘텐츠</h2>
-      <div class="showcase">
-        <div class="cell wide">
-          <p class="kicker">tag · large · medium · small · xsmall · hug / badge</p>
-          <p class="catalog-dummy">아래 태그·배지 문구(신축·역세권·주차·급매·안심 전세·인기·신규 분양·마감·3D 투어·영상)는 레이아웃 시연용 예시이며 실제 매물의 속성이나 자격을 나타내지 않습니다.</p>
-          <div class="row">
-            <span class="tag">신축</span>
-            <span class="tag tag-md tag-blue">역세권</span>
-            <span class="tag tag-sm tag-gray">주차</span>
-            <span class="tag tag-xs tag-red">급매</span>
-            <span class="tag tag-md tag-hug">안심 전세</span>
-          </div>
-          <div class="row">
-            <span class="tag tag-md tag-solid-red">인기</span>
-            <span class="tag tag-md tag-solid-navy">신규 분양</span>
-            <span class="tag tag-md tag-solid-gray">마감</span>
-            <span class="badge badge-pink"><svg class="ic ic-16" aria-hidden="true"><use href="#i-cube"/></svg>3D 투어</span>
-            <span class="badge badge-blue"><svg class="ic ic-16" aria-hidden="true"><use href="#i-play"/></svg>영상</span>
+    <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+      <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label">text-field · default · focus · error · disabled</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="stack">
+                <label class="tf"><span class="tf-title">희망 지역</span><span class="tf-card"><input type="text" value="역삼동"></span></label>
+                <label class="tf"><span class="tf-title">보증금</span><span class="tf-card is-focus"><input type="text" value="3억"></span></label>
+                <label class="tf"><span class="tf-title">연락처</span><span class="tf-card is-error"><input type="tel" value="010-12" aria-invalid="true" aria-describedby="tf-err"></span><span class="tf-err" id="tf-err">휴대폰 번호를 다시 확인해 주세요</span></label>
+                <label class="tf"><span class="tf-title">매물 번호</span><span class="tf-card is-off"><input type="text" value="자동 입력" disabled></span></label>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="cell">
-          <p class="kicker">thumbnail · full · half</p>
-          <div class="thumb">
-            <span class="thumb-top"><span class="thumb-cap">[매물 사진]</span><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
-            <span class="thumb-bottom"><span class="thumb-cap"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
-          </div>
-          <div class="thumb-half">
-            <div class="thumb"></div>
-            <span class="thumb-half-t">투룸 · 엘리베이터 있음</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">profile · circle · square</p>
-          <div class="prof-row">
-            <div class="prof"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>[이름 A]</div>
-            <div class="prof"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span></span>[이름 B]</div>
-            <div class="prof prof-sq"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg></span></span>[사무소]</div>
-          </div>
-          <p class="kicker">card-info · 12</p>
-          <div class="cinfo">
-            <span class="cinfo-s">시세 조회</span>
-            <span class="cinfo-t">우리 집, 지금 얼마일까?</span>
-            <span class="cinfo-m">주소만 입력하면 바로 알려드려요</span>
-            <button type="button" class="btn s32 t-lineGray30">내 집 등록</button>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">chart · 매매 · 전세 · 월세 · 전체</p>
-          <svg class="chart" viewBox="0 0 320 150" role="img" aria-label="거래 유형별 시세 선 차트 예시">
-            <path class="ch-grid" d="M0 30H320M0 75H320M0 120H320"/>
-            <path class="ch-area" d="M0 128L64 122L128 116L192 119L256 108L320 104V150H0Z"/>
-            <path class="ch-all" d="M0 128L64 122L128 116L192 119L256 108L320 104"/>
-            <path class="ch-sale" d="M0 64L64 56L128 50L192 42L256 36L320 26"/>
-            <path class="ch-jeonse" d="M0 88L64 84L128 76L192 78L256 70L320 66"/>
-            <path class="ch-rent" d="M0 104L64 100L128 102L192 96L256 94L320 90"/>
-          </svg>
-          <div class="legend">
-            <span><i class="lg-sale"></i>매매</span>
-            <span><i class="lg-jeonse"></i>전세</span>
-            <span><i class="lg-rent"></i>월세</span>
-            <span><i class="lg-all"></i>전체</span>
+        <div class="pv-cell">
+          <p class="pv-label">search-bar · 52 / 40</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="sbar">
+                <label class="sbar-in"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="지역, 단지, 지하철역 검색" aria-label="지역, 단지, 지하철역 검색"></label>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — 앱</h2>
-      <div class="phones">
-        <div class="phone-col">
-          <p class="catalog-dummy">아래 화면의 지역명·주간 가격·방 구성·매물 설명과 ‘4주 이상 할인’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 매물이나 할인 조건을 나타내지 않습니다.</p>
-          <div class="screen phone" role="img" aria-label="직방 앱 단기임대 홈 화면의 비공식 재현">
-            <span class="m-head">
-              <span class="m-h1">단기임대</span>
-              <span class="m-icons">
-                <span class="btn s28 t-lineGray90">임대인</span>
-                <svg class="ic ic-22" aria-hidden="true"><use href="#i-chat"/></svg>
-                <svg class="ic ic-22" aria-hidden="true"><use href="#i-bell"/></svg>
-                <svg class="ic ic-22" aria-hidden="true"><use href="#i-gear"/></svg>
-              </span>
-            </span>
-            <span class="m-search">
-              <span class="m-field"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="m-ell">어디로 갈까요?</span></span>
-              <span class="m-field"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="m-ell">언제 머무르세요?</span></span>
-              <span class="btn s48 btn-block">방 찾기</span>
-            </span>
-            <span class="m-sec"><span class="m-h2">최근 관심있게 보신 방이에요!</span><span class="btn s28 t-lineGray90">더보기</span></span>
-            <span class="m-rooms">
-              <span class="m-room">
-                <span class="m-photo"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
-                <span class="m-price">42만<span class="m-unit"> / 주</span></span>
-                <span class="m-meta">방 1 · 화장실 1</span>
-                <span class="m-desc">역 도보 5분, 풀옵션 원룸</span>
-                <span class="m-tags"><span class="tag tag-sm tag-blue">4주 이상 할인</span></span>
-              </span>
-              <span class="m-room">
-                <span class="m-photo alt"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>성수동</span></span>
-                <span class="m-price">57만<span class="m-unit"> / 주</span></span>
-                <span class="m-meta">방 2 · 화장실 1</span>
-                <span class="m-desc">복층 구조, 테라스 있음</span>
-                <span class="m-tags"><span class="tag tag-sm tag-blue">4주 이상 할인</span></span>
-              </span>
-            </span>
-            <span class="m-sec"><span class="m-h2">찜한 방도 바로 확인해보세요!</span><span class="btn s28 t-lineGray90">더보기</span></span>
-            <span class="m-float">
-              <span class="m-home"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>직방홈</span>
-              <span class="m-pill">
-                <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>단기임대</span>
+    <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+      <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label">chip · chip-selected · 32</p>
+          <p class="hint">칩·탭·세그먼트·체크·스위치·타일·정렬은 눌러서 바꿀 수 있다.</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="row" role="group" aria-label="방 구조" data-pv-toggle="aria-pressed">
+                <button type="button" class="chip" data-pv-option aria-pressed="false">원룸</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="true">투룸</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="false">쓰리룸+</button>
+                <button type="button" class="chip" data-pv-option aria-pressed="false">오피스텔</button>
+              </div>
+              <p class="kicker">36 · selected gray30</p>
+              <div class="row" role="group" aria-label="거래 범위" data-pv-toggle="aria-pressed">
+                <button type="button" class="chip c36" data-pv-option aria-pressed="true">전체</button>
+                <button type="button" class="chip c36" data-pv-option aria-pressed="false">매매</button>
+                <button type="button" class="chip c36" data-pv-option aria-pressed="false">전월세</button>
+              </div>
+              <p class="kicker">theme · lineGray30 · bgOrange2</p>
+              <div class="row">
+                <span class="chip c-gray30">주차 가능</span>
+                <span class="chip c-bgOrange2">반려동물</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">checkbox · radio-button · switch</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="stack">
+                <div class="row">
+                  <label class="cb"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>주차</label>
+                  <label class="cb"><input class="sr" type="checkbox"><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>엘리베이터</label>
+                  <label class="cb cb-circle"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>전체 동의</label>
+                  <label class="cb cb-mark"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>필수</label>
+                </div>
+                <div class="row" role="radiogroup" aria-label="입주 시기">
+                  <label class="rd"><input class="sr" type="radio" name="move" checked><span class="rd-dot"></span>즉시 입주</label>
+                  <label class="rd"><input class="sr" type="radio" name="move"><span class="rd-dot"></span>날짜 협의</label>
+                </div>
+                <div class="row">
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>새 매물 알림</label>
+                  <label class="sw sw-navy"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>navy</label>
+                </div>
+                <div class="row">
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 켜짐</label>
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 꺼짐</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">chip-filter · 60</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="cf">
+                <div class="cf-track" role="group" aria-label="지역" data-pv-toggle="aria-pressed">
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">무순위</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="true">전국</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">서울</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">경기</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">인천</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">부산</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">대구</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">광주</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">대전</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">울산</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">세종</button>
+                  <button type="button" class="chip" data-pv-option aria-pressed="false">강원</button>
+                </div>
+              </div>
+              <p class="kicker">filter · active · selected · normal</p>
+              <div class="flt">
+                <button type="button" class="btn s32 t-lineOrange">가격<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <button type="button" class="btn s32 t-orange2">방 2개<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <button type="button" class="btn s32 t-lineGray90">면적<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <button type="button" class="btn s32 t-lineGray90">층수<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <button type="button" class="btn s32 t-lineGray90">옵션<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">tab-filter</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="seg" role="group" aria-label="거래 유형" data-pv-toggle="aria-pressed">
+                <button type="button" class="seg-i" data-pv-option aria-pressed="true"><span>매매</span></button>
+                <button type="button" class="seg-i" data-pv-option aria-pressed="false"><span>전세</span></button>
+                <button type="button" class="seg-i" data-pv-option aria-pressed="false"><span>월세</span></button>
+                <span class="seg-pill" aria-hidden="true"></span>
+              </div>
+              <p class="kicker">tab-box · orange · gray · 선택 표시 (가정)</p>
+              <div class="tbox-row" data-pv-toggle="aria-pressed">
+                <button type="button" class="tbox" data-pv-option aria-pressed="true">전체</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">59㎡</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">84㎡</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">114㎡</button>
+              </div>
+              <div class="tbox-row tbox-gray" data-pv-toggle="aria-pressed">
+                <button type="button" class="tbox" data-pv-option aria-pressed="true">1년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">3년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">5년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">전체</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">stepper · 132</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="stp" role="group" aria-label="방 개수 2">
+                <span class="stp-b" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></span>
+                <span class="stp-v">2</span>
+                <span class="stp-b" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>
+              </div>
+              <p class="kicker">rating · control 40 · readonly 16</p>
+              <div class="rate rate-ctl" role="img" aria-label="별점 5점 중 4점">
+                <svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>
+              </div>
+              <div class="rate" role="img" aria-label="별점 5점 중 3점">
+                <svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16 on" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16" aria-hidden="true"><use href="#i-star"/></svg><svg class="ic ic-16" aria-hidden="true"><use href="#i-star"/></svg>
+              </div>
+              <p class="kicker">slider · knob 20</p>
+              <div class="sld" role="img" aria-label="보증금 범위 슬라이더">
+                <span class="sld-bar"></span>
+                <span class="sld-on"></span>
+                <span class="sld-k k1"></span>
+                <span class="sld-k k2"></span>
+              </div>
+              <div class="sld-v"><span>최소</span><span>최대</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">tile · linePrimary · lineGray90 · gray</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="tiles" role="radiogroup" aria-label="찾는 집">
+                <label class="tile"><input class="sr" type="radio" name="tile" checked><span class="tile-t">아파트</span><span class="tile-s">매매 · 전월세</span></label>
+                <label class="tile"><input class="sr" type="radio" name="tile"><span class="tile-t">빌라·투룸</span><span class="tile-s">전월세</span></label>
+                <label class="tile"><input class="sr" type="radio" name="tile"><span class="tile-t">원룸</span><span class="tile-s">월세</span></label>
+                <div class="tile tile-gray"><span class="tile-t">오피스텔</span><span class="tile-s">준비 중</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+      <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label">tab · 52</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="tabs" role="tablist" aria-label="매물 종류" data-pv-toggle="aria-selected">
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="true"><span>아파트</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>빌라·투룸</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>원룸</span></button>
+                <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>분양</span></button>
+                <span class="tab-ink" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">top-bar · 52</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="topbar">
+                <span class="topbar-slot"><svg class="ic ic-24" aria-hidden="true"><use href="#i-back"/></svg></span>
+                <span class="topbar-t">매물 상세</span>
+                <span class="topbar-slot end"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">bottom-navigation · 68</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="bnav">
+                <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>홈</span>
                 <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>지도</span>
-                <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-cal"/></svg>MY예약</span>
-              </span>
-            </span>
-          </div>
-        </div>
-
-        <div class="phone-col">
-          <p class="catalog-dummy">아래 화면의 단지명·주소·분양가·세대수·방문 수·알림 수와 ‘청약중’·‘특별공급 청약 오늘’·‘특별공급 청약 D-3’·‘인기’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 분양 단지나 청약 일정·인기 순위를 나타내지 않습니다.</p>
-          <div class="screen phone" role="img" aria-label="직방 앱 분양 목록 화면의 비공식 재현">
-            <span class="m-head">
-              <span class="m-h1">분양</span>
-              <span class="m-icons">
-                <svg class="ic ic-22" aria-hidden="true"><use href="#i-search"/></svg>
-                <span class="m-bell"><svg class="ic ic-22" aria-hidden="true"><use href="#i-bell"/></svg><span class="m-n">N</span></span>
-                <svg class="ic ic-22" aria-hidden="true"><use href="#i-gear"/></svg>
-              </span>
-            </span>
-            <span class="m-tab2"><span class="on">민간분양</span><span>공공분양</span></span>
-            <span class="m-chips">
-              <span class="chip">무순위</span>
-              <span class="chip c-bgOrange2">전국</span>
-              <span class="chip">서울</span>
-              <span class="chip">경기</span>
-              <span class="chip">인천</span>
-              <span class="chip">부산</span>
-            </span>
-            <span class="m-two">
-              <span class="btn s40 t-lineGray90">관심 지역 설정</span>
-              <span class="btn s40 t-lineGray90">청약 진단 받기</span>
-            </span>
-            <span class="m-label">청약중</span>
-            <span class="m-item">
-              <span class="m-badge">특별공급 청약 오늘</span>
-              <span class="m-name">[단지명 A]<span class="tag tag-xs tag-solid-red">인기</span></span>
-              <span class="m-strong">분양가 4억 1,200 ~ 6억 3,500</span>
-              <span class="m-sub">[주소 A] · 1,024세대</span>
-              <span class="m-stat">1,320회 방문 | 210명 알림받는 중</span>
-              <span class="btn t-lineOrange btn-block">청약 신청하기</span>
-            </span>
-            <span class="m-item">
-              <span class="m-badge">특별공급 청약 D-3</span>
-              <span class="m-name">[단지명 B]</span>
-              <span class="m-strong">분양가 5억 8,000 ~ 7억 2,400</span>
-              <span class="m-sub">[주소 B] · 640세대</span>
-              <span class="m-stat">860회 방문 | 95명 알림받는 중</span>
-            </span>
-            <span class="m-fabrow"><span class="m-mapbtn"><svg class="ic ic-16" aria-hidden="true"><use href="#i-map"/></svg>분양 지도 보기</span></span>
-            <span class="bnav">
-              <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg>부동산</span>
-              <span class="bnav-i is-on"><svg class="ic ic-24" aria-hidden="true"><use href="#i-map"/></svg>분양</span>
-              <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg>우리집</span>
-            </span>
-          </div>
-        </div>
-
-        <div class="phone-col">
-          <p class="catalog-dummy">아래 화면의 단지·동·호수, 예상 가격과 제안가, 받은 제안 수, 중개사무소명, 날짜·마감일, 제안 근거와 ‘제안 도착’·‘제안 모두 반영됨’·‘읽음’·‘중개사’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 거래 제안이나 중개사무소의 자격을 나타내지 않습니다.</p>
-          <div class="screen phone" role="img" aria-label="직방 앱 받은 매도 제안 화면의 비공식 재현">
-            <span class="m-head">
-              <svg class="ic ic-24" aria-hidden="true"><use href="#i-back"/></svg>
-              <svg class="ic ic-24" aria-hidden="true"><use href="#i-more"/></svg>
-            </span>
-            <span class="m-offer-top">
-              <span class="m-split"><span class="tag tag-md tag-green">제안 도착</span><span class="m-sub">3일 후 마감</span></span>
-              <span class="m-title">[단지명 C] 101동 1203호</span>
-              <span class="m-box">
-                <span class="m-split"><span class="m-sub">예상 가격</span><span class="m-hl">✓ 제안 모두 반영됨</span></span>
-                <span class="m-big">매매 <b>9억 2,000 ~ 9억 8,000</b></span>
-              </span>
-            </span>
-            <span class="dv-sec"></span>
-            <span class="m-count">받은 제안 <em>3</em></span>
-            <span class="m-offer">
-              <span class="m-offer-l">
-                <span class="m-sub">09.28 · 읽음</span>
-                <span class="m-big"><b>매매 9억 5,000</b></span>
-                <span class="m-strong">[중개사무소 A]</span>
-                <span class="m-sub">같은 평형 최근 거래가를 반영했어요</span>
-              </span>
-              <span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>
-            </span>
-            <span class="m-offer">
-              <span class="m-offer-l">
-                <span class="m-sub">09.27 · 읽음</span>
-                <span class="m-big"><b>매매 9억 3,000</b></span>
-                <span class="m-strong">[중개사무소 B]</span>
-                <span class="m-sub">남향 고층이라 시세보다 높게 봤어요</span>
-              </span>
-              <span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>
-            </span>
-            <span class="m-foot"><span class="btn s48 t-lineGray10 btn-block">이 집 부동산에 내놓기</span></span>
+                <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg>관심</span>
+                <span class="bnav-i"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg>MY</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — 웹 홈</h2>
-      <p class="catalog-dummy">아래 화면의 기사 제목·날짜·조회 수·좋아요 수, 새 글 표시(제목 뒤 오렌지 점)와 공지 제목·날짜는 레이아웃 시연용 더미 데이터입니다. 실제 기사나 공지를 나타내지 않습니다.</p>
-      <div class="screen dhome" role="img" aria-label="직방 웹 홈 화면의 비공식 재현">
-        <span class="dh-hero">
-          <span class="dh-head">
-            <img class="dm-logo" src="/logos/zigbang.webp" alt="" width="28" height="28">
-            <span class="dm-acts"><span class="dm-hbtn">로그인 및 회원가입</span><span class="dm-hbtn">중개사무소 가입 및 상품문의</span></span>
-          </span>
-          <span class="dh-title"><b>부동산은 직방으로</b><span>원룸에서 빌라, 투룸+부터 오피스텔, 아파트 그리고 상가, 사무실까지</span></span>
-        </span>
-        <span class="dh-body">
-          <span class="dh-panel"><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>아파트</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>빌라, 투룸+</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>원룸</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>오피스텔</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>상가, 사무실</span><span class="dh-cat"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>단기임대</span></span>
-          <span class="dh-sec-t"><b>발빠르게 전달하는 <strong>최신 부동산 동향</strong></b><span>부동산 소식을 요점만 정리해서 알려드려요</span></span>
-          <span class="dh-news">
-            <span class="dh-card"><b>[부동산 동향 기사 제목이 두 줄까지 들어갑니다]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
-            <span class="dh-card"><b>[분양 소식 기사 제목]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
-            <span class="dh-card"><b>[공급 정책 기사 제목]<i></i></b><span>[날짜] · 조회 [N] · 좋아요 [N]</span></span>
-            <span class="dh-card dh-more"><span>더 많은<br><b>부동산 동향</b><br>보러 가기</span></span>
-          </span>
-          <span class="dh-notice">
-            <span class="dh-nh"><b>공지사항</b><span>더보기 ›</span></span>
-            <span class="dh-row"><span>[공지] [개인정보 처리방침 개정 안내]</span><span>[날짜]</span></span>
-            <span class="dh-row"><span>[공지] [서비스 이용 약관 개정 안내]</span><span>[날짜]</span></span>
-            <span class="dh-row"><span>[공지] [서비스 점검 안내]</span><span>[날짜]</span></span>
-          </span>
-        </span>
-        <span class="dh-fabs"><span class="dh-fab">일반<br>광고 문의</span><span class="dh-fab dh-fab-ink">분양<br>광고 문의</span></span>
+    <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+      <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+      <div class="pv-cells">
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">tag · large · medium · small · xsmall · hug / badge</p>
+          <p class="catalog-dummy">아래 태그·배지 문구(신축·역세권·주차·급매·안심 전세·인기·신규 분양·마감·3D 투어·영상)는 레이아웃 시연용 예시이며 실제 매물의 속성이나 자격을 나타내지 않습니다.</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="row">
+                <span class="tag">신축</span>
+                <span class="tag tag-md tag-blue">역세권</span>
+                <span class="tag tag-sm tag-gray">주차</span>
+                <span class="tag tag-xs tag-red">급매</span>
+                <span class="tag tag-md tag-hug">안심 전세</span>
+              </div>
+              <div class="row">
+                <span class="tag tag-md tag-solid-red">인기</span>
+                <span class="tag tag-md tag-solid-navy">신규 분양</span>
+                <span class="tag tag-md tag-solid-gray">마감</span>
+                <span class="badge badge-pink"><svg class="ic ic-16" aria-hidden="true"><use href="#i-cube"/></svg>3D 투어</span>
+                <span class="badge badge-blue"><svg class="ic ic-16" aria-hidden="true"><use href="#i-play"/></svg>영상</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">thumbnail · full · half</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="thumb">
+                <span class="thumb-top"><span class="thumb-cap">[매물 사진]</span><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
+                <span class="thumb-bottom"><span class="thumb-cap"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
+              </div>
+              <div class="thumb-half">
+                <div class="thumb"></div>
+                <span class="thumb-half-t">투룸 · 엘리베이터 있음</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">profile · circle · square</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="prof-row">
+                <div class="prof"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span><span class="prof-badge">중개사</span></span>[이름 A]</div>
+                <div class="prof"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-user"/></svg></span></span>[이름 B]</div>
+                <div class="prof prof-sq"><span class="prof-pic"><span class="prof-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg></span></span>[사무소]</div>
+              </div>
+              <p class="kicker">card-info · 12</p>
+              <div class="cinfo">
+                <span class="cinfo-s">시세 조회</span>
+                <span class="cinfo-t">우리 집, 지금 얼마일까?</span>
+                <span class="cinfo-m">주소만 입력하면 바로 알려드려요</span>
+                <button type="button" class="btn s32 t-lineGray30">내 집 등록</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">chart · 매매 · 전세 · 월세 · 전체</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <svg class="chart" viewBox="0 0 320 150" role="img" aria-label="거래 유형별 시세 선 차트 예시">
+                <path class="ch-grid" d="M0 30H320M0 75H320M0 120H320"/>
+                <path class="ch-area" d="M0 128L64 122L128 116L192 119L256 108L320 104V150H0Z"/>
+                <path class="ch-all" d="M0 128L64 122L128 116L192 119L256 108L320 104"/>
+                <path class="ch-sale" d="M0 64L64 56L128 50L192 42L256 36L320 26"/>
+                <path class="ch-jeonse" d="M0 88L64 84L128 76L192 78L256 70L320 66"/>
+                <path class="ch-rent" d="M0 104L64 100L128 102L192 96L256 94L320 90"/>
+              </svg>
+              <div class="legend">
+                <span><i class="lg-sale"></i>매매</span>
+                <span><i class="lg-jeonse"></i>전세</span>
+                <span><i class="lg-rent"></i>월세</span>
+                <span><i class="lg-all"></i>전체</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">divider · linePadding · lineFull · section</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="li-list">
+                <div class="li">알림 설정<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
+                <div class="dv-pad"></div>
+                <div class="li">공지사항<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
+                <div class="dv-full"></div>
+                <div class="li">자주 묻는 질문<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
+                <div class="dv-sec"></div>
+                <div class="li li-off">로그아웃</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — 웹 아파트 지도</h2>
-      <p class="catalog-dummy">아래 화면의 동네 이름과 시세 패널 표기는 레이아웃 시연용 더미 데이터입니다. 실제 지역 시세를 나타내지 않습니다.</p>
-      <div class="screen dmap" role="img" aria-label="직방 웹 아파트 지도 화면의 비공식 재현">
-        <span class="dm-head">
-          <img class="dm-logo" src="/logos/zigbang.webp" alt="" width="28" height="28">
-          <span class="dm-cats"><span class="on">아파트</span><span>빌라·투룸</span><span>원룸</span><span>오피스텔</span><span>상가·사무실</span><span>단기임대</span></span>
-          <span class="dm-acts"><span class="dm-hbtn">로그인 및 회원가입</span><span class="dm-hbtn">중개사무소 가입 및 상품문의</span></span>
-          <svg class="ic ic-24 dm-burger" aria-hidden="true"><use href="#i-menu"/></svg>
-        </span>
-        <span class="dm-sub"><span class="on">매매/전·월세</span><span>신축분양</span><span>인구흐름</span></span>
-        <span class="dm-map">
-          <svg class="dm-roads" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect class="blk" x="90" y="40" width="210" height="130" rx="6"/>
-            <rect class="blk" x="360" y="30" width="260" height="150" rx="6"/>
-            <rect class="blk" x="680" y="50" width="230" height="120" rx="6"/>
-            <rect class="blk" x="120" y="250" width="240" height="160" rx="6"/>
-            <rect class="blk" x="430" y="260" width="200" height="150" rx="6"/>
-            <rect class="blk" x="700" y="240" width="250" height="170" rx="6"/>
-            <path class="dm-rd dm-rd-main" d="M-20 215C200 205 420 230 620 212S900 190 1020 205"/>
-            <path class="dm-rd dm-rd-main" d="M650 -20C640 120 670 300 655 480"/>
-            <path class="dm-rd dm-rd-sub" d="M330 -20L340 480"/>
-            <path class="dm-rd dm-rd-sub" d="M-20 400L1020 380"/>
-            <path class="dm-rd dm-rd-sub" d="M-20 30L1020 22"/>
-          </svg>
-          <span class="dm-ctl">
-            <span class="dm-search"><span class="dm-q">아파트, 지역, 지하철역, 학교 검색</span><span class="dm-go"><svg class="ic ic-16" aria-hidden="true"><use href="#i-search"/></svg></span></span>
-            <span class="dm-filters">
-              <span class="dm-f">분양만 보기<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
-              <span class="dm-f">면적<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
-              <span class="dm-f">준공년도<svg class="ic ic-16" aria-hidden="true"><use href="#i-down"/></svg></span>
-            </span>
-          </span>
-          <span class="dm-price"><b>시세</b><span>최근</span></span>
-          <span class="dm-zoom"><span><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span>+</span><span>−</span></span>
-          <span class="btn dm-cta">역삼동 주변 매물보기</span>
-        </span>
+    <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+      <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label">dialog · 340 · 3to7</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="scrim">
+                <div class="dlg">
+                  <div class="dlg-head">
+                    <span class="dlg-t">관심 목록에서 뺄까요?</span>
+                    <span class="dlg-s">최근 본 방에는 남아 있어요.</span>
+                  </div>
+                  <div class="bcta-row">
+                    <button type="button" class="btn s40 t-lineGray30 f3">취소</button>
+                    <button type="button" class="btn s40 f7">빼기</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">snackbar · snackbar-vertical · 세로형 바탕 (가정)</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="snack">
+                <span class="snack-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg></span>
+                <span class="snack-txt"><span class="snack-t">관심 목록에 담았어요</span><span class="snack-s">관심 탭에서 다시 볼 수 있어요</span></span>
+                <button type="button" class="snack-act">보기</button>
+              </div>
+              <div class="snackv-stage">
+                <div class="snackv"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>신고가 접수됐어요</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">tooltip · 260</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <span class="tip-anchor">관리비<svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg></span>
+              <div class="tip">
+                <span class="tip-t">관리비에 포함된 항목</span>
+                <span class="tip-s">수도·인터넷·청소비가 포함되고 전기·가스는 따로 내요.</span>
+                <button type="button" class="tip-a">자세히</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">notification · gray97 · orange2 · blue2 · red2</p>
+          <template data-theme-variant="dark"><p class="pv-label">notification · gray30 · orange1 16% · blue2 · red2</p></template>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="stack">
+                <div class="nt nt-gray"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>입주 가능일이 바뀌었어요</div>
+                <div class="nt nt-orange"><svg class="ic ic-16" aria-hidden="true"><use href="#i-bell"/></svg>관심 단지에 새 매물이 올라왔어요</div>
+                <div class="nt nt-blue"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>계약 만기가 90일 남았어요</div>
+                <div class="nt nt-red"><svg class="ic ic-16" aria-hidden="true"><use href="#i-info"/></svg>본인 확인이 만료됐어요</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">notification-extend · notice-text</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="stack">
+                <div class="nx">
+                  <span class="nx-t">청약 일정 안내</span>
+                  <span class="nx-b">관심 등록한 단지의 접수가 곧 시작돼요.</span>
+                  <button type="button" class="nx-a">일정 보기</button>
+                </div>
+                <div class="nx nx-orange">
+                  <span class="nx-t">내 집 내놓기</span>
+                  <span class="nx-b">여러 중개사의 제안을 한 번에 받아 보세요.</span>
+                  <button type="button" class="nx-a">시작하기</button>
+                </div>
+                <ul class="notice-list">
+                  <li>중개보수는 거래 금액에 따라 달라요.</li>
+                  <li>계약 전 등기부등본을 꼭 확인하세요.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">loading · empty</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="ld" role="img" aria-label="불러오는 중">
+                <span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span>
+              </div>
+              <p class="ld-cap">조건에 맞는 방을 찾고 있어요</p>
+              <div class="empty">
+                <span class="empty-t">조건에 맞는 방이 없어요</span>
+                <span class="empty-s">필터를 바꿔 다시 찾아보세요</span>
+                <button type="button" class="btn s32 t-lineGray90">필터 초기화</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">bottom-sheet · selector</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="sheet-stage">
+                <div class="sheet">
+                  <div class="sheet-handle"></div>
+                  <p class="sheet-t" id="sort-t">정렬</p>
+                  <div class="sel" role="radiogroup" aria-labelledby="sort-t">
+                    <label class="sel-i"><input class="sr" type="radio" name="sort" checked>최신순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
+                    <label class="sel-i"><input class="sr" type="radio" name="sort">가격 낮은순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
+                    <label class="sel-i"><input class="sr" type="radio" name="sort">면적 넓은순<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer class="foot">
-    <div class="wrap">
+    <footer class="pv-foot">
       <p class="catalog-attribution">ZUIX 는 직방이 만든 공통 컴포넌트 라이브러리이며, 이 화면은 ko/design.md 카탈로그가 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
-    </div>
-  </footer>
+    </footer>
+  </main>
 </body>
 </html>

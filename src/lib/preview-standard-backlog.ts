@@ -21,7 +21,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "baemin",
   "banksalad",
   "bezier",
-  "chzzk",
   "class101",
   "codeit",
   "gmarket",
@@ -31,7 +30,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "kbstar",
   "krds",
   "kyobobook",
-  "laftel",
   "lg-electronics",
   "likelion",
   "line-design-system",
@@ -46,7 +44,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "vapor-ui",
   "wanted",
   "yeogi",
-  "zigbang",
 ]
 
 /** How much the standard's findings weigh for one slug's preview. */
