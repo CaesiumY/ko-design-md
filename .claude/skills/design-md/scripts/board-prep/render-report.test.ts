@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "../../../../../src/lib/defined"
 import { judgeRender, summaryLine } from "./render-report"
 import type { RenderMeasure, TextRun } from "./render-report"
 
@@ -7,6 +8,11 @@ import type { RenderMeasure, TextRun } from "./render-report"
 // `pnpm test` does not launch; what it hands over is judged here.
 
 const ROOT = { x: 0, y: 0, w: 400, h: 300 }
+
+const textAt = (board: RenderMeasure, at: number) =>
+  defined(board.texts[at], `text run ${at}`)
+const boxAt = (board: RenderMeasure, at: number) =>
+  defined(board.boxes[at], `box ${at}`)
 
 /** A clean board: a title, a line of body text and a loaded picture in a card. */
 const cleanBoard = (): RenderMeasure => ({
@@ -101,7 +107,7 @@ describe("judgeRender", () => {
     const board = cleanBoard()
     // The card hides its overflow: the paragraph's long line runs 40px past
     // its right edge.
-    board.texts[1].rects[0].w = 410
+    defined(textAt(board, 1).rects[0], "its first line").w = 410
     const report = judgeRender(board)
     expect(report.clipped).toEqual([
       {
@@ -124,7 +130,7 @@ describe("judgeRender", () => {
       rects: [{ x: 20, y: 260, w: 420, h: 20 }],
       clip: { ...ROOT },
     })
-    board.texts[1].rects[0].w = 410
+    defined(textAt(board, 1).rects[0], "its first line").w = 410
     expect(judgeRender(board).clipped.map((c) => c.path)).toEqual([
       "div",
       "div>section>p",
@@ -135,10 +141,10 @@ describe("judgeRender", () => {
   // is cut inside it, by the same block or another, is found by opening it.
   it("counts one cut for an element whose text and contents are cut", () => {
     const board = cleanBoard()
-    board.texts[1].rects[0].w = 410
+    defined(textAt(board, 1).rects[0], "its first line").w = 410
     board.texts.push({
       ...run("div>section>p>b", 380, 60, 60),
-      clip: board.texts[1].clip,
+      clip: textAt(board, 1).clip,
     })
     expect(judgeRender(board).clipped.map((c) => c.path)).toEqual([
       "div>section>p",
@@ -147,8 +153,8 @@ describe("judgeRender", () => {
 
   it("finds content running past the root, as clipped and as taller", () => {
     const board = cleanBoard()
-    board.boxes[0].rect.h = 290 // the card now ends at 340, past 300
-    board.boxes[1].rect.y = 260 // and the picture in it at 340 too
+    boxAt(board, 0).rect.h = 290 // the card now ends at 340, past 300
+    boxAt(board, 1).rect.y = 260 // and the picture in it at 340 too
     board.scroll.h = 340
     const report = judgeRender(board)
     // The picture is cut too, but inside the card that is already reported.

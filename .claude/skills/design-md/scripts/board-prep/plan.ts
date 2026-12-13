@@ -9,6 +9,7 @@
 
 import { createHash } from "node:crypto"
 import { dirname, join, resolve } from "node:path"
+import { defined } from "../../../../../src/lib/defined"
 
 export const COLLECT_DIR = "board-prep/collect"
 export const DONE_FILE = "done.json"
@@ -218,7 +219,7 @@ export function parseCollectArgs(
 ): CollectArgs {
   const values = new Map<string, string>()
   for (let i = 0; i < argv.length; i++) {
-    const flag = argv[i]
+    const flag = defined(argv[i], `argument ${i}`)
     if (!["--cache", "--urls", "--widths"].includes(flag))
       throw new UsageError(`Unknown argument: ${flag}`)
     const value = argv.at(i + 1)

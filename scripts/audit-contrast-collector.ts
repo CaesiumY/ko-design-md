@@ -136,6 +136,14 @@ export function collectContrast(): Collected {
   // does not carry a null check into a function declared after it.
   const ctx = maybeCtx
 
+  // `defined` from `src/lib/defined.ts` cannot be imported here (see the top of
+  // the file), so the same check lives in the body: a value that cannot be
+  // missing when the page is read right throws, naming what it was.
+  function present<T>(value: T | undefined, what: string): T {
+    if (value === undefined) throw new Error(`expected ${what}, got undefined`)
+    return value
+  }
+
   const colourCache = new Map<string, RawColor>()
 
   function readColour(css: string): RawColor {
@@ -151,9 +159,10 @@ export function collectContrast(): Collected {
     ctx.fillStyle = css
     ctx.fillRect(0, 0, 2, 1)
     const d = ctx.getImageData(0, 0, 2, 1).data
+    const channel = (i: number): number => present(d[i], `pixel byte ${i}`)
     const value: RawColor = {
-      onWhite: { r: d[0], g: d[1], b: d[2] },
-      onBlack: { r: d[4], g: d[5], b: d[6] },
+      onWhite: { r: channel(0), g: channel(1), b: channel(2) },
+      onBlack: { r: channel(4), g: channel(5), b: channel(6) },
       opacity: 1,
     }
     colourCache.set(css, value)
@@ -980,7 +989,9 @@ export function collectContrast(): Collected {
   // `again` for the layer hit at `at`, when the same element is hit again
   // further down — see `RawLayer.again`. Absent otherwise.
   const againOf = (hit: Array<Element>, at: number): { again?: true } =>
-    hit.indexOf(hit[at], at + 1) === -1 ? {} : { again: true }
+    hit.indexOf(present(hit[at], `layer hit at ${at}`), at + 1) === -1
+      ? {}
+      : { again: true }
 
   // Whether an element is the containing block of a FIXED descendant, by the
   // rules this walk models: a transform of any kind or a filter. An ABSOLUTE
@@ -1204,7 +1215,7 @@ export function collectContrast(): Collected {
     for (const part of shadow.split(/,(?![^(]*\))/)) {
       if (!part.includes("inset")) continue
       const lengths = [...part.matchAll(/(-?[\d.]+)px/g)].map((m) =>
-        Number.parseFloat(m[1])
+        Number.parseFloat(present(m[1], "length in a box-shadow part"))
       )
       const spread = lengths.at(3)
       if (spread === undefined || spread >= reach) return true

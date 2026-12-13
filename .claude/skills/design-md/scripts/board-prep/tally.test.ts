@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "../../../../../src/lib/defined"
 import {
   DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440,
   DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375,
@@ -43,7 +44,7 @@ const countedOf = (path: string): Counted =>
 // `#5A5A5A@0.15` back to what getComputedStyle returns.
 function cssColor(hex: string): string {
   const parts = hex.split("@")
-  const [rgb] = parts
+  const rgb = defined(parts[0], "the colour before the @")
   const alpha = parts.at(1)
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(rgb.slice(i, i + 2), 16))
   return alpha === undefined
@@ -61,7 +62,9 @@ function sampleFor(kind: string, value: string): Partial<ElementSample> {
     case "bg":
       return { backgroundColor: cssColor(value) }
     case "border": {
-      const [hex, width] = value.split(" ")
+      const parts = value.split(" ")
+      const hex = defined(parts[0], "a border colour")
+      const width = defined(parts[1], "a border width")
       const none = { color: "rgb(0, 0, 0)", width: "0px", style: "none" }
       // On the third side, so the first side drawn is what gets counted.
       return {
@@ -74,7 +77,11 @@ function sampleFor(kind: string, value: string): Partial<ElementSample> {
       }
     }
     case "type": {
-      const [size, lineHeight, weight, letterSpacing] = value.split(" / ")
+      const parts = value.split(" / ")
+      const size = defined(parts[0], "a font size")
+      const lineHeight = defined(parts[1], "a line height")
+      const weight = defined(parts[2], "a font weight")
+      const letterSpacing = defined(parts[3], "a letter spacing")
       return { type: { size, lineHeight, weight, letterSpacing } }
     }
     case "font":
@@ -84,9 +91,17 @@ function sampleFor(kind: string, value: string): Partial<ElementSample> {
     case "shadow":
       return { shadow: cssColors(value) }
     case "trans": {
-      const [, property, duration, timing] =
-        /^(.+) (\d[\d.]*m?s) (.+)$/.exec(value) ?? []
-      return { transition: { property, duration, timing } }
+      const match = defined(
+        /^(.+) (\d[\d.]*m?s) (.+)$/.exec(value),
+        `a transition in ${value}`
+      )
+      return {
+        transition: {
+          property: defined(match[1], "a transition property"),
+          duration: defined(match[2], "a transition duration"),
+          timing: defined(match[3], "a transition timing"),
+        },
+      }
     }
   }
   throw new Error(`unknown kind ${kind}`)
@@ -98,7 +113,10 @@ function sampleFor(kind: string, value: string): Partial<ElementSample> {
 function samplesOf(counted: Counted): Array<ElementSample> {
   const queues = TALLY_KINDS.flatMap((kind) =>
     counted[kind].map((line) => {
-      const [count, value, example] = line.split("\t")
+      const parts = line.split("\t")
+      const count = defined(parts[0], "a count")
+      const value = defined(parts[1], "a counted value")
+      const example = defined(parts[2], "an example selector")
       return {
         left: Number(count),
         make: (first: boolean): ElementSample => ({

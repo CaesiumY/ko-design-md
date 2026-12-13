@@ -16,6 +16,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { defined } from "../src/lib/defined"
 import { logoFolderIssues, validateDraft } from "../src/lib/draft-validator"
 import { taglineReport } from "../src/lib/tagline-lint"
 import type {
@@ -50,7 +51,7 @@ function parseArgs(argv: Array<string>): CliArgs {
     return val
   }
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
+    const a = defined(argv[i], `argument ${i}`)
     if (a === "--services") args.services = true
     else if (a === "--slug") args.slug = getValue(a, ++i)
     else if (a === "--expected-logo") {

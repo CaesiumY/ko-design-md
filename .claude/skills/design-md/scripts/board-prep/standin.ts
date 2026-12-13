@@ -65,9 +65,17 @@ export function runBoard(doc: Document): Array<string> {
       Array.from(el.childNodes).flatMap((child) =>
         draw(child, { ...scope, ...extra })
       )
+    // `runBoard` is shipped to the page as source, so it cannot import
+    // `defined`; WHOLE_HOLE has one group, so a match always carries a name.
+    const lookupHole = (hole: RegExpExecArray | null): unknown => {
+      if (!hole) return undefined
+      const name = hole[1]
+      if (name === undefined) throw new Error("a hole matched without a name")
+      return lookup(scope, name)
+    }
     if (tag === "sc-for") {
       const hole = holeIn("list")
-      const list = hole ? lookup(scope, hole[1]) : undefined
+      const list = lookupHole(hole)
       if (!Array.isArray(list)) return [el]
       const as = el.getAttribute("as") || "item"
       return list.flatMap((item, index) =>
@@ -78,13 +86,13 @@ export function runBoard(doc: Document): Array<string> {
     }
     if (tag === "sc-if") {
       const hole = holeIn("value")
-      const value = hole ? lookup(scope, hole[1]) : undefined
+      const value = lookupHole(hole)
       if (value === undefined) return [el]
       return value ? children({}) : []
     }
     for (const attr of Array.from(el.attributes)) {
       const hole = WHOLE_HOLE.exec(attr.value)
-      const value = hole ? lookup(scope, hole[1]) : undefined
+      const value = lookupHole(hole)
       if (attr.name.startsWith("on") && hole && typeof value === "function") {
         el.removeAttribute(attr.name)
         el.addEventListener(attr.name.slice(2).toLowerCase(), (event) =>

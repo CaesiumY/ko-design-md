@@ -61,12 +61,11 @@ async function mapLimit<T, TResult>(
   fn: (item: T) => Promise<TResult>
 ): Promise<Array<TResult>> {
   const results: Array<TResult> = new Array(items.length)
-  let cursor = 0
+  // One shared iterator: each worker takes the next unclaimed entry.
+  const queue = items.entries()
   async function worker(): Promise<void> {
-    while (cursor < items.length) {
-      const index = cursor
-      cursor++
-      results[index] = await fn(items[index])
+    for (const [index, item] of queue) {
+      results[index] = await fn(item)
     }
   }
   const workerCount = Math.min(Math.max(limit, 1), items.length)

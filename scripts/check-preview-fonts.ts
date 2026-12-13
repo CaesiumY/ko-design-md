@@ -23,6 +23,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { defined } from "../src/lib/defined"
 import { externalFontUrls } from "../src/lib/preview-external-fonts"
 import {
   FONT_CHECK_USAGE,
@@ -184,7 +185,9 @@ async function observe(
       pageStatus = response?.status() ?? null
     } catch (error) {
       pageError =
-        error instanceof Error ? error.message.split("\n")[0] : "error"
+        error instanceof Error
+          ? defined(error.message.split("\n")[0], "the first line of the error")
+          : "error"
     }
 
     const readings: Array<PageReading> = []
@@ -236,12 +239,11 @@ async function pool<T, TResult>(
   task: (item: T) => Promise<TResult>
 ): Promise<Array<TResult>> {
   const results = new Array<TResult>(items.length)
-  let next = 0
+  const queue = items.entries()
   await Promise.all(
     Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const at = next++
-        results[at] = await task(items[at])
+      for (const [at, item] of queue) {
+        results[at] = await task(item)
       }
     })
   )

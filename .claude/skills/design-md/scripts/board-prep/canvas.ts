@@ -3,6 +3,8 @@
 // (`references/board-prep-board.md`); this file computes them so no agent
 // places frames by hand. Pure, so the placement is testable without files.
 
+import { defined } from "../../../../../src/lib/defined"
+
 /** An artboard's file name is its name and this. */
 export const BOARD_SUFFIX = ".dc.html"
 export const MAIN_FILE = `Main${BOARD_SUFFIX}`
@@ -133,8 +135,10 @@ export function placeCanvas(
     }))
     .filter((row) => row.boards.length > 0)
   const first = rows[0]?.boards ?? []
-  if (first.length !== 1 || first[0].file !== MAIN_FILE)
+  if (first.length !== 1 || first[0]?.file !== MAIN_FILE)
     throw new Error(`the first row must be ${MAIN_FILE} alone, with its size`)
+  // Only boards whose file has a size survive the filter above.
+  const sizeOf = (file: string) => defined(sizes[file], `a size for ${file}`)
 
   const boards: Record<string, Frame> = {}
   const notes: Record<string, Note> = {}
@@ -144,7 +148,7 @@ export function placeCanvas(
     const y = i === 0 ? 0 : bottom + (titled ? TITLED_ROW_GAP : ROW_GAP)
     let x = 0
     for (const board of row.boards) {
-      const { w, h } = sizes[board.file]
+      const { w, h } = sizeOf(board.file)
       const kept = previous?.boards[board.file]
       const interactive = kept ? kept.is_interactive : board.is_interactive
       boards[board.file] = {
@@ -165,12 +169,12 @@ export function placeCanvas(
         kind: "title1",
         maxW: x - GAP_X,
       }
-    bottom = y + Math.max(...row.boards.map((board) => sizes[board.file].h))
+    bottom = y + Math.max(...row.boards.map((board) => sizeOf(board.file).h))
   })
   // A previous index is read from disk and may have no intro note.
   const previousIntro: Note | undefined = previous?.notes.intro
   notes.intro = {
-    x: sizes[MAIN_FILE].w + GAP_X,
+    x: sizeOf(MAIN_FILE).w + GAP_X,
     y: 0,
     w: INTRO_W,
     fill: "gray",
@@ -277,7 +281,7 @@ export function checkCanvas(
         `boards list ${listed.join(", ")} but the artboards are ${files.join(", ")}`
       )
     for (const frame of frames) {
-      const size = sizes[frame.file] as Sizes[string] | undefined
+      const size = sizes[frame.file]
       if (size && (size.w !== frame.w || size.h !== frame.h))
         add(
           "size",
@@ -305,14 +309,13 @@ export function checkCanvas(
   )
     add("order", "order must list every board once, Main first, by number")
 
-  const main = index.boards[MAIN_FILE] as Frame | undefined
+  const main = index.boards[MAIN_FILE]
   if (!main || main.x !== 0 || main.y !== 0)
     add("main", `${MAIN_FILE} must sit at (0, 0)`)
 
-  for (let i = 0; i < frames.length; i++)
-    for (let j = i + 1; j < frames.length; j++)
-      if (overlaps(frames[i], frames[j]))
-        add("overlap", `${frames[i].file} and ${frames[j].file} overlap`)
+  for (const [i, a] of frames.entries())
+    for (const b of frames.slice(i + 1))
+      if (overlaps(a, b)) add("overlap", `${a.file} and ${b.file} overlap`)
 
   // Frames sharing a y make a row; rows run top to bottom.
   const rows = [...new Set(frames.map((frame) => frame.y))]
@@ -324,7 +327,7 @@ export function checkCanvas(
       return {
         y,
         members,
-        x: members[0].x,
+        x: defined(members[0], `a frame at y ${y}`).x,
         right: Math.max(...members.map((f) => f.x + f.w)),
         bottom: y + Math.max(...members.map((f) => f.h)),
       }
@@ -333,12 +336,13 @@ export function checkCanvas(
     add("main", `${MAIN_FILE} must be alone in the first row`)
   for (const row of rows)
     for (let k = 1; k < row.members.length; k++) {
-      const left = row.members[k - 1]
-      const gap = row.members[k].x - (left.x + left.w)
+      const left = defined(row.members[k - 1], `frame ${k - 1} of a row`)
+      const right = defined(row.members[k], `frame ${k} of a row`)
+      const gap = right.x - (left.x + left.w)
       if (gap !== GAP_X)
         add(
           "gap-x",
-          `${left.file} and ${row.members[k].file} are ${gap}px apart, not ${GAP_X}`
+          `${left.file} and ${right.file} are ${gap}px apart, not ${GAP_X}`
         )
     }
 
@@ -349,7 +353,7 @@ export function checkCanvas(
     .map(([id, note]) => ({ id, note, row: rows.find((r) => r.y > note.y) }))
   rows.forEach((row, k) => {
     if (k === 0) return
-    const above = rows[k - 1]
+    const above = defined(rows[k - 1], `the row above row ${k}`)
     const titled = titles.some((t) => t.row === row)
     const gap = row.y - above.bottom
     const need = titled ? MIN_TITLED_ROW_GAP : MIN_ROW_GAP
@@ -369,8 +373,7 @@ export function checkCanvas(
         "title-gap",
         `row title ${id} is ${row.y - note.y}px above its row, under ${MIN_TITLE_ABOVE_ROW}`
       )
-    const above = rows[rows.indexOf(row) - 1] as
-      (typeof rows)[number] | undefined
+    const above = rows[rows.indexOf(row) - 1]
     if (above && note.y < above.bottom)
       add("title-overlap", `row title ${id} reaches into the row above`)
     if (row.members.length < 2)
@@ -436,7 +439,9 @@ export function previewSize(html: string): { w: number; h: number } {
   try {
     if (attr === undefined) throw new Error("missing")
     props = JSON.parse(
-      attr.replace(/&(?:amp|#39|quot|lt|gt);/g, (e) => ENTITIES[e])
+      attr.replace(/&(?:amp|#39|quot|lt|gt);/g, (e) =>
+        defined(ENTITIES[e], `an entity for ${e}`)
+      )
     )
   } catch {
     throw new Error("no readable data-props on the data-dc-script script")
