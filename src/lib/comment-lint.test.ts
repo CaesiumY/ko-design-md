@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { lintComments } from "./comment-lint"
 
@@ -67,6 +67,20 @@ describe("lintComments", () => {
       "// The flag was used to gate the path.\n// It has been used to build the page.\n"
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "past-tense phrase: used to" },
+    ])
+  })
+
+  it("lets a passive with any adverb pass and still reads 'was often used to'", () => {
+    const source = [
+      "// It is often used to build the page.",
+      "// It is still used to size the cache.",
+      "// They are both used to pick a font.",
+      "// It is now used to gate the path.",
+      "// The flag was often used to gate the path.",
+      "",
+    ].join("\n")
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 5, reason: "past-tense phrase: used to" },
     ])
   })
 
@@ -190,7 +204,8 @@ describe("the repository's code comments", () => {
       { encoding: "utf8" }
     )
       .split("\n")
-      .filter((file) => file !== "" && !GENERATED.has(file))
+      // A tracked file deleted without `git rm` is still listed; skip it.
+      .filter((file) => file !== "" && !GENERATED.has(file) && existsSync(file))
     expect(files.length).toBeGreaterThan(0)
     const problems = files.flatMap((file) =>
       lintComments(file, readFileSync(file, "utf8")).map(
