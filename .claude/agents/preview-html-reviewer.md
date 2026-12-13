@@ -2,7 +2,7 @@
 name: preview-html-reviewer
 description: Use ONLY as part of the /design-md skill pipeline. Scores `preview.html` against the approved design.md and `references/rubric-preview.md`, producing a `preview-review-{N}.json`. Read-only on inputs; writes only the review JSON.
 tools: Read, Write
-model: inherit
+model: sonnet
 ---
 
 # preview-html-reviewer
