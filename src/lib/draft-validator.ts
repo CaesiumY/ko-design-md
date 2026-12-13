@@ -11,7 +11,7 @@ import {
   readFrontmatter,
   tokenText,
 } from "./frontmatter"
-import { defined } from "./defined"
+import { captured, defined } from "./defined"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { siteFrontmatterFrom, siteValue } from "./site-frontmatter"
 import { REFERENCE_MAP_KEYS, ROW_SCAN_MAP_KEYS } from "./frontmatter-map-table"
@@ -495,11 +495,6 @@ function writtenTree(keys: ReadonlyArray<FrontmatterKey>): {
 // left out too.
 const DOTLESS_REFERENCE =
   /(?<![A-Za-z0-9_=$@{/\\-])\{([\p{L}\p{N}_-]+)\}(?![A-Za-z0-9_}=$@/-])/gu
-
-/** Capture group `group` of a match whose pattern always fills it (ADR 0022). */
-function captured(match: RegExpMatchArray, group: number): string {
-  return defined(match[group], `capture group ${group} of ${match[0]}`)
-}
 
 /** The marker run and the language of a `FENCE_OPEN` match (language may be ""). */
 function fenceOpening(match: RegExpMatchArray): {
@@ -1048,9 +1043,12 @@ function checkTokenReferences(
       if (!BARE_REFERENCE.test(value) || isColourReference(value)) return []
       if (source === undefined || !sourceLines || sourceColumn === undefined)
         return []
-      const lineStart = lineStarts[sourceLines[0] - 1]
-      if (lineStart === undefined) return []
-      const start = lineStart + sourceColumn
+      // `read` is this file's frontmatter, so its lines are lines of `raw`.
+      const start =
+        defined(
+          lineStarts[sourceLines[0] - 1],
+          "the start of a colors row's line"
+        ) + sourceColumn
       return [[start, start + source.length] as const]
     }
   )

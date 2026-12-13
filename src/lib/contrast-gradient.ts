@@ -17,7 +17,7 @@
  * never with a partial set — a stop dropped from the set is a colour the
  * verdict never saw, which is a false pass waiting to happen.
  */
-import { defined } from "./defined"
+import { captured, defined } from "./defined"
 import { oklabToRgb, parseOklch, rgbToOklab } from "./oklch-convert"
 import type { Oklab } from "./oklch-convert"
 import type { Rgba } from "./contrast"
@@ -271,10 +271,6 @@ function readStop(arg: string): Stop | null {
   return readColour(arg.slice(0, close + 1))
 }
 
-/** A capture group the pattern cannot match without. */
-const group = (m: RegExpExecArray, i: number): string =>
-  defined(m[i], `capture group ${i}`)
-
 /**
  * The spellings Chromium writes in a computed gradient, measured on the
  * sweep's browser. Anything else — `lab()`, `color(display-p3 …)` — is refused
@@ -288,9 +284,9 @@ function readColour(text: string): Stop | null {
     )
   if (legacy !== null) {
     const rgb = {
-      r: +group(legacy, 1),
-      g: +group(legacy, 2),
-      b: +group(legacy, 3),
+      r: +captured(legacy, 1),
+      g: +captured(legacy, 2),
+      b: +captured(legacy, 3),
     }
     return { rgb, lab: rgbToOklab(rgb), alpha: alphaOf(legacy[4]) }
   }
@@ -308,9 +304,9 @@ function readColour(text: string): Stop | null {
     )
   if (oklab !== null) {
     const lab = {
-      L: +group(oklab, 1),
-      a: +group(oklab, 2),
-      b: +group(oklab, 3),
+      L: +captured(oklab, 1),
+      a: +captured(oklab, 2),
+      b: +captured(oklab, 3),
     }
     return { rgb: oklabToRgb(lab), lab, alpha: alphaOf(oklab[4]) }
   }
@@ -322,9 +318,9 @@ function readColour(text: string): Stop | null {
     // The Oklab path starts from the value as written, outside sRGB if it is;
     // only the sRGB stop is clipped, the way the sweep's Chromium paints it.
     const raw = {
-      r: +group(srgb, 1) * 255,
-      g: +group(srgb, 2) * 255,
-      b: +group(srgb, 3) * 255,
+      r: +captured(srgb, 1) * 255,
+      g: +captured(srgb, 2) * 255,
+      b: +captured(srgb, 3) * 255,
     }
     // A negative channel would go through `srgbToLinear`'s linear segment,
     // which is not the sign-symmetric curve CSS extends sRGB with, so the

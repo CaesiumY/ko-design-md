@@ -4,7 +4,7 @@
 // values instead, and the draft reviewer compares against the same table.
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
-import { defined } from "../../../../../src/lib/defined"
+import { captured, defined } from "../../../../../src/lib/defined"
 import {
   hexToOklab,
   oklabToLch,
@@ -97,8 +97,7 @@ function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
 function rgbRow(args: string): Row | null {
   const match = RGB_ARGUMENTS.map((form) => form.exec(args)).find(Boolean)
   if (!match) return null
-  const channel = (group: number) =>
-    Number(defined(match[group], `channel ${group} of rgb()`))
+  const channel = (group: number) => Number(captured(match, group))
   const r = channel(1)
   const g = channel(2)
   const b = channel(3)

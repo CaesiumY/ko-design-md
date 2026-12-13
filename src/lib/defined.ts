@@ -11,3 +11,20 @@ export function defined<T>(value: T, what = "a value"): NonNullable<T> {
   }
   return value
 }
+
+/**
+ * Group `group` (a number, or a name) of a regular-expression match, or a
+ * thrown error when the match did not take part in it. For a group the
+ * pattern cannot match without; an optional group the input may skip is a
+ * normal case, read as `match[i]` and handled there.
+ */
+export function captured(
+  match: RegExpMatchArray,
+  group: number | string,
+  what = `capture group ${group} of ${match[0]}`
+): string {
+  return defined(
+    typeof group === "number" ? match[group] : match.groups?.[group],
+    what
+  )
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { defined } from "./defined"
+import { captured, defined } from "./defined"
 
 describe("defined", () => {
   it("returns a present value, falsy ones included", () => {
@@ -16,5 +16,35 @@ describe("defined", () => {
 
   it("throws on null, as querySelector returns for no match", () => {
     expect(() => defined(null)).toThrow("expected a value, got null")
+  })
+})
+
+describe("captured", () => {
+  it("returns a numbered group, an empty one included", () => {
+    const match = defined(/^(\w+)=(\d*)$/.exec("width="))
+    expect(captured(match, 1)).toBe("width")
+    expect(captured(match, 2)).toBe("")
+  })
+
+  it("returns a named group", () => {
+    const match = defined(/^(?<key>\w+)=/.exec("width=4"))
+    expect(captured(match, "key")).toBe("width")
+  })
+
+  it("throws on a group the match did not take part in, naming it and the match", () => {
+    const match = defined(/^(\w+)(?:=(\d+))?$/.exec("width"))
+    expect(() => captured(match, 2)).toThrow(
+      "expected capture group 2 of width, got undefined"
+    )
+    expect(() => captured(match, "key")).toThrow(
+      "expected capture group key of width, got undefined"
+    )
+  })
+
+  it("names what the group holds when told", () => {
+    const match = defined(/^(\w+)(?:=(\d+))?$/.exec("width"))
+    expect(() => captured(match, 2, "the width's value")).toThrow(
+      "expected the width's value, got undefined"
+    )
   })
 })
