@@ -44,7 +44,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "vapor-ui",
   "wanted",
   "yeogi",
-  "zigbang",
 ]
 
 /** How much the standard's findings weigh for one slug's preview. */
