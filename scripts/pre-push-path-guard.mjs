@@ -81,14 +81,21 @@ export function findUserFolderPath(line) {
 /**
  * JSON 의 빗금 이스케이프(\\/)를 풀고, file 주소 안의 퍼센트 인코딩을 푼다.
  * 호스트를 적은 file://localhost/ 는 file:/// 와 같다.
+ * 문자열 이스케이프 \n, \t, \r 는 공백으로 바꾼다. 여러 줄 출력은 그 바로 뒤에 경로를 둔다.
  * VS Code 는 윈도 경로를 file:///c%3A/... 로 적는다. 웹 주소 질의의 %2FUsers%2F... 는 풀지
  * 않는다. 그래서 file 주소 밖에서 빗금만 인코딩한 꼴(?path=C:%5CUsers%5C...)은 놓친다.
  */
 function decodePathMarks(line) {
-  return line
-    .replaceAll("\\/", "/")
-    .replace(/(?<![\w+.-])file:\/\/localhost\//gi, "file:///")
-    .replace(/file:[^\s"'<>`|]*/gi, decodeFileUrl)
+  return (
+    line
+      // 역슬래시가 홀수 개일 때만 마지막 하나가 이스케이프를 연다.
+      .replace(/(\\+)[ntr]/g, (run, slashes) =>
+        slashes.length % 2 === 1 ? `${slashes.slice(1)} ` : run
+      )
+      .replaceAll("\\/", "/")
+      .replace(/(?<![\w+.-])file:\/\/localhost\//gi, "file:///")
+      .replace(/file:[^\s"'<>`|]*/gi, decodeFileUrl)
+  )
 }
 
 // 한글 같은 계정 이름도 인코딩되므로 주소 전체를 푼다. 깨진 인코딩이면 경로 기호만 푼다.
