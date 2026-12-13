@@ -41,6 +41,7 @@ function nameExcept(extra) {
 const NAME = nameExcept("")
 // 맥 꼴(/Users/<이름>)에서만 숫자만으로 된 마디를 API 경로의 ID(/Users/42)로 보아 이름에서
 // 뺀다. 그래서 숫자만으로 된 맥 계정 이름은 놓친다. 드라이브 문자와 /c/Users 꼴은 숫자도 건다.
+// 낱말 마디는 맥 계정 이름(admin 등)과 가를 수 없어, 대문자 /Users/<낱말> 라우트도 건다.
 const MAC_NAME = nameExcept(String.raw`|\d+`)
 
 // 마디 하나 전체가 실제 계정 이름인지. AppData 앞의 Users 다음 마디에도 같은 제외를 쓴다.

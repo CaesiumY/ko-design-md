@@ -75,6 +75,9 @@ describe("findUserFolderPath", () => {
     ["UNC 관리 공유", `${BS}${BS}localhost${BS}c$${BS}${USERS}${BS}kim${BS}x`],
     ["UNC 관리 공유(빗금)", `//host/c$/${USERS}/kim`],
     ["숫자로 끝나는 이름", `/${USERS}/kim42/x`],
+    // 맥 계정 이름은 admin 같은 낱말일 수 있어, 대문자 /Users/<낱말> 라우트도 경로로 본다.
+    ["낱말 마디의 대문자 Users 라우트", `fetch("/${USERS}/profile")`],
+    ["admin 계정의 맥 경로", `/${USERS}/admin/x`],
     [
       "숫자만인 윈도 계정",
       `C:${BS}${USERS}${BS}20231234${BS}Desktop${BS}a.png`,
