@@ -79,7 +79,10 @@ const lensFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
     ? [
         {
           bundle: defined(match[1], "the bundle in a verdict file name"),
-          lens: match[2] as Lens,
+          lens: defined(
+            LENSES.find((lens) => lens === match[2]),
+            "the lens in a verdict file name"
+          ),
           path,
         },
       ]

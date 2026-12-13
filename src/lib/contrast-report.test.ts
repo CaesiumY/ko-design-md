@@ -523,6 +523,21 @@ describe("parseTotalsTable", () => {
     expect(() => parseTotalsTable(table)).toThrow(/11st/)
   })
 
+  it("refuses a theme or kind renderTotalsTable never writes", () => {
+    const header = `| slug | theme | kind | measured | elements | fail | borderline | indeterminate |
+| --- | --- | --- | --- | --- | --- | --- | --- |`
+    expect(() =>
+      parseTotalsTable(
+        `${header}\n| 11st | dusk | text | 95 | 183 | 12 | 0 | 12 |`
+      )
+    ).toThrow(/11st.*theme.*dusk/)
+    expect(() =>
+      parseTotalsTable(
+        `${header}\n| 11st | dark | glyph | 95 | 183 | 12 | 0 | 12 |`
+      )
+    ).toThrow(/11st.*kind.*glyph/)
+  })
+
   it("round-trips a table renderTotalsTable wrote", () => {
     const written = renderTotalsTable(
       totalsBySlug(

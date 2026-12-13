@@ -384,10 +384,23 @@ export function parseTotalsTable(table: string): Array<SlugTotals> {
       }
       return n
     }
+    const oneOf = <T extends string>(
+      i: number,
+      field: string,
+      allowed: ReadonlyArray<T>
+    ): T => {
+      const found = allowed.find((value) => value === c[i])
+      if (found === undefined) {
+        throw new Error(
+          `totals table row for ${c[0]} ${c[1]} ${c[2]} has ${field} = ${JSON.stringify(c[i])}, expected one of ${allowed.join(", ")}`
+        )
+      }
+      return found
+    }
     return {
       slug: defined(c[0], "the slug cell"),
-      theme: c[1] as Theme,
-      kind: c[2] as "text" | "non-text",
+      theme: oneOf(1, "theme", ["light", "dark"]),
+      kind: oneOf(2, "kind", ["text", "non-text"]),
       measured: count(3, "measured"),
       elements: count(4, "elements"),
       fail: count(5, "fail"),
