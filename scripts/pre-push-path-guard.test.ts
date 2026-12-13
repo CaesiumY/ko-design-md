@@ -75,6 +75,15 @@ describe("findUserFolderPath", () => {
     ["UNC 관리 공유", `${BS}${BS}localhost${BS}c$${BS}${USERS}${BS}kim${BS}x`],
     ["UNC 관리 공유(빗금)", `//host/c$/${USERS}/kim`],
     ["숫자로 끝나는 이름", `/${USERS}/kim42/x`],
+    ["윈도 계정 Shared", `C:${BS}${USERS}${BS}Shared${BS}x`],
+    ["Git Bash 꼴 윈도 계정 Shared", `/c/${USERS}/Shared/x`],
+    ["파일 주소 속 Git Bash 꼴", `file:///c/${USERS}/kim`],
+    ["git+file 주소 속 Git Bash 꼴", `git+file:///c/${USERS}/kim`],
+    [
+      "호스트를 적은 파일 주소 속 Git Bash 꼴",
+      `file://localhost/c/${USERS}/kim`,
+    ],
+    ["VS Code 링크 속 Git Bash 꼴", `vscode://file/c/${USERS}/kim/x`],
     // 국내 제조사 PC 와 기본 설치 윈도는 계정 이름이 user 인 경우가 흔하다.
     [
       "계정 이름 user 의 임시 폴더",
@@ -183,6 +192,9 @@ describe("findUserFolderPath", () => {
     ["드라이브 문자만", `D:${BS}work${BS}repo`],
     ["주소 경로 안의 Users", `https://api.example.com/${USERS}/kim/profile`],
     ["상대 경로 안의 Users", `src/${USERS}/kim/list.ts`],
+    ["한글 폴더 아래 상대 경로", `디자인/${USERS}/kim`],
+    ["한 글자 호스트 주소", `http://x/${USERS}/kim`],
+    ["스킴 없는 주소의 한 글자 호스트", `"//c/${USERS}/kim"`],
     ["주소 안의 file/ 아래 Users", `https://example.com/file/${USERS}/kim`],
     ["다른 앱 링크의 file/ 아래 Users", `myvscode://file/${USERS}/kim`],
     ["상대 경로 안의 소문자 users", `src/${USERS.toLowerCase()}/kim/list.ts`],

@@ -13,12 +13,16 @@ import { fileURLToPath } from "node:url"
 const SEGMENT_STOP = String.raw`\\/\s"'()<>|:,\]` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
-// 사람이 아닌 공용 프로필. 윈도와 맥(기본 APFS)은 폴더 이름의 대소문자를 가리지 않으므로
-// 소문자 꼴도 같은 공용 폴더다.
-const SHARED_PROFILES = ["Public", "Default", "All Users", "Shared"]
-  .map((word) =>
-    word.replace(/[a-z]/gi, (c) => `[${c.toUpperCase()}${c.toLowerCase()}]`)
+// 윈도와 맥(기본 APFS)은 폴더 이름의 대소문자를 가리지 않으므로 소문자 꼴도 같은 폴더다.
+function anyCase(word) {
+  return word.replace(
+    /[a-z]/gi,
+    (c) => `[${c.toUpperCase()}${c.toLowerCase()}]`
   )
+}
+// 사람이 아닌 윈도 공용 프로필. 맥의 공용 폴더 Shared 는 맥 꼴에서만 뺀다(윈도 계정일 수 있다).
+const SHARED_PROFILES = ["Public", "Default", "All Users"]
+  .map(anyCase)
   .join("|")
 // 문서가 예시 경로에 쓰는 영어 자리표시. your 로 시작하는 꼴은 대소문자를 가리지 않고, 마이크로
 // 소프트 문서의 USERNAME 은 대문자만 본다. user, me, name, 소문자 username 같은 맨 낱말은 실제
@@ -30,9 +34,9 @@ const DOC_PLACEHOLDERS = [
   "USERNAME",
 ].join("|")
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
-// 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면
-// 실제 경로가 아니다. 정규식 기호([, ., ^, *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정
-// 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다.
+// 프로필이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면 실제 경로가 아니다. 정규식 기호([, ., ^,
+// *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정 이름에는 [ 를 쓸 수 없다. 그래서 <, {, $, %,
+// :, ., ^, *, +, ? 로 시작하는 실제 계정 이름은 놓친다.
 function nameExcept(extra) {
   return (
     String.raw`(?![<{[$%:.^*+?])(?!(?:${SHARED_PROFILES}|${DOC_PLACEHOLDERS}${extra}|\.\.\.|…)` +
@@ -43,10 +47,10 @@ function nameExcept(extra) {
   )
 }
 const NAME = nameExcept("")
-// 맥 꼴(/Users/<이름>)에서만 숫자만으로 된 마디를 API 경로의 ID(/Users/42)로 보아 이름에서
-// 뺀다. 그래서 숫자만으로 된 맥 계정 이름은 놓친다. 드라이브 문자와 /c/Users 꼴은 숫자도 건다.
+// 맥 꼴(/Users/<이름>)에서만 공용 폴더 Shared 와, API 경로의 ID(/Users/42)로 보는 숫자만으로
+// 된 마디를 이름에서 뺀다. 그래서 숫자만으로 된 맥 계정 이름은 놓친다. 드라이브 문자와 /c/Users 꼴은 숫자도 건다.
 // 낱말 마디는 맥 계정 이름(admin 등)과 가를 수 없어, 대문자 /Users/<낱말> 라우트도 건다.
-const MAC_NAME = nameExcept(String.raw`|\d+`)
+const MAC_NAME = nameExcept(`|${anyCase("Shared")}|\\d+`)
 
 // 마디 하나 전체가 실제 계정 이름인지. AppData 앞의 Users 다음 마디에도 같은 제외를 쓴다.
 const WHOLE_NAME = new RegExp(`^${NAME}$`)
@@ -70,16 +74,19 @@ const USER_FOLDER_PATTERNS = [
       String.raw`[\\/]+[Uu][Ss][Ee][Rr][Ss][\\/]+` +
       NAME
   ),
-  // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
-  // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
+  // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 글자나 숫자(한글 포함)
+  // 이거나 "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
+  // http://x 와 //x 처럼 빗금 둘 바로 뒤 마디는 주소의 호스트라 드라이브 마디로 보지 않는다.
+  // file:///c 처럼 빗금이 셋이면 경로다.
   // 그래서 /cygdrive/c/Users, /Volumes/<디스크>/Users 처럼 더 깊은 접두사가 붙은 꼴은 놓친다.
   // 드라이브 마디(/c) 뒤의 users 는 NTFS 처럼 대소문자를 가리지 않는다. 맥의 /Users 는 대문자만 본다.
   new RegExp(
-    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z]/[Uu][Ss][Ee][Rr][Ss]/` +
+    String.raw`(?:${AFTER_OPTION}|(?<![\p{L}\p{N}_.~$%-]|[\p{L}\p{N}_.-]/))(?:/mnt)?(?:(?<!(?<!/)/)/[A-Za-z]/[Uu][Ss][Ee][Rr][Ss]/` +
       NAME +
       "|/Users/" +
       MAC_NAME +
-      ")"
+      ")",
+    "u"
   ),
 ]
 

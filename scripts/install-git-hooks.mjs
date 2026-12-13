@@ -7,7 +7,7 @@
 // 전역 값을 보고 건너뛰면 설치한 클론에서 검사가 말없이 빠진다.
 
 import { execFileSync } from "node:child_process"
-import { realpathSync } from "node:fs"
+import { readdirSync, realpathSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -38,10 +38,43 @@ function currentHooksPath() {
   }
 }
 
+// 이 설정으로 더는 돌지 않게 되는 훅. 기여자가 모르는 채 비밀 값 검사 같은 훅이 꺼지지 않게 알린다.
+function hooksThatStopRunning() {
+  const found = []
+  try {
+    // 저장소 값을 정하기 전이라 전역이나 시스템 설정의 값이 나온다.
+    if (git(["config", "core.hooksPath"])) {
+      found.push("전역이나 시스템 설정의 core.hooksPath 훅")
+    }
+  } catch {
+    // 정해진 값이 없다.
+  }
+  try {
+    // --git-path hooks 는 전역 core.hooksPath 를 따르므로 저장소 폴더에서 직접 찾는다.
+    const dir = resolve(
+      PACKAGE_ROOT,
+      git(["rev-parse", "--git-common-dir"]),
+      "hooks"
+    )
+    const local = readdirSync(dir).filter((name) => !name.endsWith(".sample"))
+    if (local.length > 0) found.push(`.git/hooks 의 ${local.join(", ")}`)
+  } catch {
+    // 훅 폴더가 없다.
+  }
+  return found
+}
+
 try {
   const top = git(["rev-parse", "--show-toplevel"])
   if (samePath(top, PACKAGE_ROOT) && currentHooksPath() === "") {
+    const stopped = hooksThatStopRunning()
     git(["config", "core.hooksPath", HOOKS_PATH])
+    if (stopped.length > 0) {
+      console.warn(
+        `git 훅 폴더를 ${HOOKS_PATH} 로 정했습니다. 이 저장소에서는 ${stopped.join(", ")} 이 더는 ` +
+          "돌지 않습니다(CONTRIBUTING.md 5-1)."
+      )
+    }
   }
 } catch {
   // git 이 없거나 저장소 밖이다.
