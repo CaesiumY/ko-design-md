@@ -142,10 +142,15 @@ describe("/design-md concurrent places", () => {
     ).toBeGreaterThan(0)
     for (const [whole, n] of reruns)
       expect(steps.get(Number(n)), whole).toContain("pnpm build:og")
-    for (const [whole, n] of stage11.matchAll(/Stage 8 step (\d+)/g))
-      expect(steps.has(Number(n)), `${whole} must be a step of Stage 8`).toBe(
-        true
-      )
+    // Any other step Stage 11 reruns comes before the build, and only the token
+    // check may run there: it is what sends a draft without tokens back to Stage 6.
+    const before = [...stage11.matchAll(/Stage 8 step (\d+)\b(?! command)/g)]
+    expect(
+      before.length,
+      "Stage 11 must rerun the token check"
+    ).toBeGreaterThan(0)
+    for (const [whole, n] of before)
+      expect(steps.get(Number(n)), whole).toContain("pnpm tokens:build")
   })
 
   // A step pointing at another by number is the only thing that tells the
