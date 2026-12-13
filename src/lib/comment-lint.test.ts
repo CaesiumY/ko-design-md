@@ -79,18 +79,21 @@ describe("lintComments", () => {
       "// It is only ever used to warm the cache.",
       "// The flag is heavily used to gate the path.",
       "// It's used to build, and the list isn't used to sort.",
+      "// They're used to it, and they aren’t used to that.",
       "// This is what used to happen when the page loads.",
       "// The flag was often used to gate the path.",
       "// The key is what was used to sign it.",
       "// It is what we used to do.",
       "// This is how it used to work.",
+      "// The app's old loader used to retry.",
       "",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
-      { line: 9, reason: "past-tense phrase: used to" },
       { line: 10, reason: "past-tense phrase: used to" },
       { line: 11, reason: "past-tense phrase: used to" },
       { line: 12, reason: "past-tense phrase: used to" },
+      { line: 13, reason: "past-tense phrase: used to" },
+      { line: 14, reason: "past-tense phrase: used to" },
     ])
   })
 

@@ -69,12 +69,13 @@ function isColour(prose: string, index: number, match: string): boolean {
   )
 }
 
-// The one list of phrases that put a past state in a comment. `used to` up to two
-// words after a present or present-perfect form of "be" or "get" (`'s`, `isn't`
-// too) is the passive
-// (`is often used to build`), which tells no story; `was used to` tells one.
+// The one list of phrases that put a past state in a comment. A passive tells no
+// story, so `used to` passes up to two words after a present or present-perfect
+// form of "be" or "get" (`is often used to build`, `isn't used to`), and right
+// after `'s` or `'re` (`it's used to`). `was used to` tells one and is reported.
 // The two words may not be `was`, `were` or a subject pronoun, so `is what we used to`
 // is reported, while `is what used to happen` passes and review reads it.
+// `'s` gets no two-word slot, since `the app's old loader used to` is a possessive.
 // Each comment line is read alone, so a phrase split over two lines passes too.
 // Four present-tense forms are still reported, and a rewording clears them:
 // - a question with a pronoun: `why is it used to build`, `are you used to it`
@@ -82,7 +83,7 @@ function isColour(prose: string, index: number, match: string): boolean {
 // - `previously` in its present sense: `the previously focused element`
 // - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`
 const PAST_TENSE =
-  /(?<!(?:\b(?:is|are|be|being|get|gets|isn't|aren't|(?:has|have)\s+been)|'s|'re)\s+(?:(?!(?:was|were|i|we|you|they|he|she|it)\b)\w+\s+){0,2})\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
+  /(?<!\b(?:is|are|be|being|get|gets|is[’']?n[’']?t|are[’']?n[’']?t|(?:has|have)\s+been)\s+(?:(?!(?:was|were|i|we|you|they|he|she|it)\b)\w+\s+){0,2}|[’'](?:s|re)\s+)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
 const MAX_LINE = 100
 

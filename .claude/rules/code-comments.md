@@ -49,7 +49,8 @@ paths:
 - 과거 말투. 위 「지우는 주석」의 말은 예시이고, 검사가 막는 목록은 `src/lib/comment-lint.ts` 의 `PAST_TENSE` 한 곳에
   있다. 현재형과 현재완료 수동태(`is used to`, `It's used to`, `is often used to`, `has been used to`)는 통과하고
   `was used to` 는 막는다. be 동사와 `used to` 사이에 두 낱말까지 받되 `was`, `were`, 주어 대명사는 받지 않으므로
-  `is what we used to` 는 막고 `is what used to` 는 지나간다. 주석은 줄마다 따로 읽으므로 두 줄에 걸친 말도
+  `is what we used to` 는 막고 `is what used to` 는 지나간다. `'s`, `'re` 는 바로 뒤의 `used to` 만 받는다. `'s` 는
+  소유격(`the app's old loader used to`)일 수 있어서다. 주석은 줄마다 따로 읽으므로 두 줄에 걸친 말도
   지나간다. 지나가는 이 둘은 리뷰가 본다. 「더 이상」, `anymore` 처럼 지금의 한계에도 쓰는 말도 목록에 없으니 리뷰가
   본다. 거꾸로 지금 일을 말하는데 걸리는 꼴(be 없는 `used to`, 대명사가 낀 의문문 `is it used to`, `are you used to`,
   "앞서"라는 뜻의 `previously`, 「렌더 이전에는」)은 그 주석에 적어 두었고, 고쳐 쓰면 통과한다.
