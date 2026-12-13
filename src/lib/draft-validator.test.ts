@@ -4879,12 +4879,10 @@ describe("a font list a browser would drop", () => {
       expect(offered(fixOf(raw))).toBeUndefined()
     })
 
-    it("keeps a no-break space that ends a name", () => {
-      const raw = styled(`fontFamily: ${JSON.stringify("11yrs\u00a0, serif")}`)
-      const line = offered(fixOf(raw))
-      expect(
-        line === undefined || valueOf(styled(line)) === '"11yrs\u00a0", serif'
-      ).toBe(true)
+    it("keeps a no-break space that stands before a line break", () => {
+      const list = "11yrs, Foo\u00a0\n, serif"
+      const line = offered(fixOf(styled(`fontFamily: ${JSON.stringify(list)}`)))
+      expect(valueOf(styled(line ?? ""))).toBe('"11yrs", Foo\u00a0 , serif')
     })
   })
 
