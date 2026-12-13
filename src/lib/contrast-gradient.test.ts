@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { paintableColours } from "./contrast-gradient"
 import type { BackgroundImage } from "./contrast-gradient"
 import type { Rgba } from "./contrast"
@@ -142,7 +143,11 @@ describe("paintableColours", () => {
     if (got.kind !== "colours") return
     expect(got.layers).toHaveLength(2)
     expect(got.layers.map((l) => l.covers)).toEqual([true, false])
-    expect(got.layers[1].colours.every((c) => near(c, 255, 0, 0))).toBe(true)
+    expect(
+      defined(got.layers[1], "got.layers[1]").colours.every((c) =>
+        near(c, 255, 0, 0)
+      )
+    ).toBe(true)
   })
 
   it("treats a tile as covering its box only when it repeats on both axes", () => {
@@ -150,7 +155,9 @@ describe("paintableColours", () => {
       const got = paintableColours(
         bg("linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))", repeat)
       )
-      return got.kind === "colours" && got.layers[0].covers
+      return (
+        got.kind === "colours" && defined(got.layers[0], "got.layers[0]").covers
+      )
     }
     expect(covers("repeat")).toBe(true)
     expect(covers("round")).toBe(true)
@@ -168,7 +175,9 @@ describe("paintableColours", () => {
         "content-box"
       )
     )
-    expect(got.kind === "colours" && got.layers[0].covers).toBe(false)
+    expect(
+      got.kind === "colours" && defined(got.layers[0], "got.layers[0]").covers
+    ).toBe(false)
   })
 
   it("holds a layer that blends with what is under it, or paints inside glyphs", () => {

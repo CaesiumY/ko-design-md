@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   blockerTally,
   dedupeFindings,
@@ -38,13 +39,14 @@ describe("dedupeFindings", () => {
   it("folds one finding seen at every width into a single row", () => {
     const got = dedupeFindings([at(375), at(768), at(976), at(1440)])
     expect(got).toHaveLength(1)
-    expect(got[0].widths).toEqual([375, 768, 976, 1440])
+    expect(defined(got[0], "got[0]").widths).toEqual([375, 768, 976, 1440])
   })
 
   it("keeps the widths sorted however they arrived", () => {
-    expect(dedupeFindings([at(1440), at(375), at(976)])[0].widths).toEqual([
-      375, 976, 1440,
-    ])
+    expect(
+      defined(dedupeFindings([at(1440), at(375), at(976)])[0], "the folded row")
+        .widths
+    ).toEqual([375, 976, 1440])
   })
 
   it("separates two elements that happen to measure the same", () => {
@@ -137,8 +139,8 @@ describe("totalsBySlug", () => {
     const got = totalsBySlug(
       dedupeFindings([at(375), at(768), at(976), at(1440)])
     )
-    expect(got[0].measured).toBe(1)
-    expect(got[0].fail).toBe(1)
+    expect(defined(got[0], "got[0]").measured).toBe(1)
+    expect(defined(got[0], "got[0]").fail).toBe(1)
   })
 
   it("sorts by slug so the committed report does not churn", () => {
@@ -228,7 +230,9 @@ describe("renderFindingsTable", () => {
     // has the columns the table declares, and a new column needs no rewrite here.
     const lines = out.split("\n")
     const row = lines.find((l) => l.includes("a "))
-    expect(row?.split("|")).toHaveLength(lines[0].split("|").length)
+    expect(row?.split("|")).toHaveLength(
+      defined(lines[0], "lines[0]").split("|").length
+    )
   })
 })
 
@@ -431,33 +435,35 @@ describe("dedupeFindings — how many elements a row stands for", () => {
   it("counts repeated elements that fold into one row", () => {
     const got = dedupeFindings([at(375), at(375), at(375)])
     expect(got).toHaveLength(1)
-    expect(got[0].occurrences).toBe(3)
+    expect(defined(got[0], "got[0]").occurrences).toBe(3)
   })
 
   it("counts per width, not across them", () => {
     const widths = [375, 768, 976, 1440]
     const got = dedupeFindings(widths.flatMap((w) => [at(w), at(w), at(w)]))
     expect(got).toHaveLength(1)
-    expect(got[0].occurrences).toBe(3)
-    expect(got[0].widths).toEqual(widths)
+    expect(defined(got[0], "got[0]").occurrences).toBe(3)
+    expect(defined(got[0], "got[0]").widths).toEqual(widths)
   })
 
   it("reports one occurrence for an element seen once", () => {
-    expect(dedupeFindings([at(375)])[0].occurrences).toBe(1)
+    expect(
+      defined(dedupeFindings([at(375)])[0], "the folded row").occurrences
+    ).toBe(1)
   })
 
   it("takes the widest count when a width sees more copies", () => {
     // A responsive grid can render more cards at a wider viewport.
     const got = dedupeFindings([at(375), at(1440), at(1440), at(1440)])
-    expect(got[0].occurrences).toBe(3)
+    expect(defined(got[0], "got[0]").occurrences).toBe(3)
   })
 })
 
 describe("totalsBySlug — elements alongside rows", () => {
   it("counts elements as well as rows", () => {
     const got = totalsBySlug(dedupeFindings([at(375), at(375), at(375)]))
-    expect(got[0].measured).toBe(1)
-    expect(got[0].elements).toBe(3)
+    expect(defined(got[0], "got[0]").measured).toBe(1)
+    expect(defined(got[0], "got[0]").elements).toBe(3)
   })
 
   it("renders both", () => {
@@ -538,14 +544,14 @@ describe("the reported colour pair", () => {
       at(1440, { fg: "#7b7b7b", bg: "#fefefe" }),
     ])
     expect(got).toHaveLength(1)
-    expect(got[0].widths).toEqual([375, 1440])
+    expect(defined(got[0], "got[0]").widths).toEqual([375, 1440])
   })
 
   it("keeps the totals unchanged when only the pair differs", () => {
     const got = totalsBySlug(
       dedupeFindings([at(375, { fg: "#7a7a7a" }), at(1440, { fg: "#7b7b7b" })])
     )
-    expect(got[0].measured).toBe(1)
+    expect(defined(got[0], "got[0]").measured).toBe(1)
   })
 
   it("renders the pair in the findings table", () => {

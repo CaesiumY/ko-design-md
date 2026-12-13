@@ -17,6 +17,7 @@
  * never with a partial set — a stop dropped from the set is a colour the
  * verdict never saw, which is a false pass waiting to happen.
  */
+import { defined } from "./defined"
 import { oklabToRgb, parseOklch, rgbToOklab } from "./oklch-convert"
 import type { Oklab } from "./oklch-convert"
 import type { Rgba } from "./contrast"
@@ -97,7 +98,8 @@ export function paintableColours(image: BackgroundImage): PaintedImage {
   if (values.some((v) => IMAGE.test(v))) {
     return { kind: "blocked", blocker: "image" }
   }
-  const at = (list: Array<string>, i: number): string => list[i % list.length]
+  const at = (list: Array<string>, i: number): string =>
+    defined(list[i % list.length], "a layer value")
   const layers: Array<ImageLayer> = []
   for (const [i, value] of values.entries()) {
     // Anything but `normal` mixes the image with what is under it, which the
@@ -130,7 +132,7 @@ const GRADIENT =
 function gradientColours(value: string): Array<Rgba> | null {
   const m = GRADIENT.exec(value)
   if (m === null) return null
-  const args = splitTopLevel(m[1])
+  const args = splitTopLevel(defined(m[1], "the gradient arguments"))
   if (args === null || args.length === 0) return null
 
   let spaces: Array<Space> = ["srgb", "oklab"]
@@ -153,7 +155,8 @@ function gradientColours(value: string): Array<Rgba> | null {
       spaces = [named[1]]
     }
   }
-  if (stops.length === 0) return null
+  const [first] = stops
+  if (first === undefined) return null
 
   // Which space Chromium interpolates in when the gradient names none is not
   // knowable from here (the spec's default turns on whether every stop is a
@@ -167,13 +170,15 @@ function gradientColours(value: string): Array<Rgba> | null {
     seen.add(key)
     out.push(c)
   }
-  add(toRgba(stops[0]))
-  for (let s = 1; s < stops.length; s++) {
+  add(toRgba(first))
+  let prev = first
+  for (const next of stops.slice(1)) {
     for (const space of spaces) {
       for (let k = 1; k <= SAMPLES; k++) {
-        add(mix(stops[s - 1], stops[s], k / SAMPLES, space))
+        add(mix(prev, next, k / SAMPLES, space))
       }
     }
+    prev = next
   }
   return out
 }
@@ -266,6 +271,10 @@ function readStop(arg: string): Stop | null {
   return readColour(arg.slice(0, close + 1))
 }
 
+/** A capture group the pattern cannot match without. */
+const group = (m: RegExpExecArray, i: number): string =>
+  defined(m[i], `capture group ${i}`)
+
 /**
  * The spellings Chromium writes in a computed gradient, measured on the
  * sweep's browser. Anything else — `lab()`, `color(display-p3 …)` — is refused
@@ -278,7 +287,11 @@ function readColour(text: string): Stop | null {
       text
     )
   if (legacy !== null) {
-    const rgb = { r: +legacy[1], g: +legacy[2], b: +legacy[3] }
+    const rgb = {
+      r: +group(legacy, 1),
+      g: +group(legacy, 2),
+      b: +group(legacy, 3),
+    }
     return { rgb, lab: rgbToOklab(rgb), alpha: alphaOf(legacy[4]) }
   }
   const oklch = parseOklch(text)
@@ -294,7 +307,11 @@ function readColour(text: string): Stop | null {
       text
     )
   if (oklab !== null) {
-    const lab = { L: +oklab[1], a: +oklab[2], b: +oklab[3] }
+    const lab = {
+      L: +group(oklab, 1),
+      a: +group(oklab, 2),
+      b: +group(oklab, 3),
+    }
     return { rgb: oklabToRgb(lab), lab, alpha: alphaOf(oklab[4]) }
   }
   const srgb =
@@ -304,7 +321,11 @@ function readColour(text: string): Stop | null {
   if (srgb !== null) {
     // The Oklab path starts from the value as written, outside sRGB if it is;
     // only the sRGB stop is clipped, the way the sweep's Chromium paints it.
-    const raw = { r: +srgb[1] * 255, g: +srgb[2] * 255, b: +srgb[3] * 255 }
+    const raw = {
+      r: +group(srgb, 1) * 255,
+      g: +group(srgb, 2) * 255,
+      b: +group(srgb, 3) * 255,
+    }
     // A negative channel would go through `srgbToLinear`'s linear segment,
     // which is not the sign-symmetric curve CSS extends sRGB with, so the
     // Oklab path would start from the wrong colour. Held rather than misread.

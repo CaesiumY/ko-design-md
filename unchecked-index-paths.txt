@@ -17,6 +17,9 @@ src/lib/client*
 src/lib/colour*
 src/lib/comment*
 src/lib/content*
+src/lib/contrast-*
+src/lib/contrast.test.ts
+src/lib/contrast.ts
 src/lib/dark*
 src/lib/defined*
 src/lib/design-*
@@ -54,6 +57,7 @@ src/lib/site*
 src/lib/skill*
 src/lib/source*
 src/lib/spec*
+src/lib/staged-contrast-*
 src/lib/suit*
 src/lib/tagline*
 src/lib/token*
