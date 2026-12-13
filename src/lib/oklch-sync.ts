@@ -121,15 +121,17 @@ export function definitionRow(
 export function matchDefinition(line: string): DefinitionMatch | null {
   const m = line.match(OKLCH_DEFINITION)
   if (!m) return null
+  const group = (name: string) =>
+    captured(m, name, `the ${name} group of an OKLCH definition`)
   return {
-    token: captured(m, "token"),
-    L: captured(m, "L"),
-    sepLC: captured(m, "sepLC"),
-    C: captured(m, "C"),
-    sepCH: captured(m, "sepCH"),
-    H: captured(m, "H"),
-    tail: captured(m, "tail"),
-    hex: captured(m, "hex"),
+    token: group("token"),
+    L: group("L"),
+    sepLC: group("sepLC"),
+    C: group("C"),
+    sepCH: group("sepCH"),
+    H: group("H"),
+    tail: group("tail"),
+    hex: group("hex"),
   }
 }
 

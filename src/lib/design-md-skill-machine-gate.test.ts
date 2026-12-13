@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { defined } from "./defined"
+import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
 // section gate enforces, so adding a required section can never leave the
 // template behind.
@@ -65,11 +65,6 @@ function readFrontmatter(path: string): string {
   const raw = readRepoFile(path)
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
   return match?.[1] ?? ""
-}
-
-/** Capture group `n` of a match whose pattern always fills it (ADR 0022). */
-function capture(match: RegExpMatchArray, n = 1): string {
-  return defined(match[n], `capture group ${n} of ${match[0]}`)
 }
 
 // The docs state their counts in words ("these six patterns", "four follow-up
@@ -140,9 +135,9 @@ describe("/design-md machine gates", () => {
       ),
       "Stage 5b's package script command"
     )
-    const script = capture(buildCommand, 1)
-    const source = capture(buildCommand, 2)
-    const table = capture(buildCommand, 3)
+    const script = captured(buildCommand, 1)
+    const source = captured(buildCommand, 2)
+    const table = captured(buildCommand, 3)
     const pkg = JSON.parse(readRepoFile("package.json")) as {
       scripts: Record<string, string>
     }
@@ -157,7 +152,10 @@ describe("/design-md machine gates", () => {
     const handedTo = (from: string, to: string): string => {
       const block = skillBetween(from, to)
       const field = new RegExp(`^(\\w+_path): \\S+/${file}$`, "m").exec(block)
-      return capture(defined(field, `${from} handing ${file} over in a field`))
+      return captured(
+        defined(field, `${from} handing ${file} over in a field`),
+        1
+      )
     }
     const field = handedTo("### 6a. Dispatch", "### 6a2.")
     expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
@@ -266,11 +264,11 @@ describe("/design-md machine gates", () => {
       throw new Error(
         "SKILL.md must keep its 'The rest of the per-slug rows' section"
       )
-    const sectionBody = capture(section)
+    const sectionBody = captured(section, 1)
     const stated = /\b(\w+) more registries remain/.exec(sectionBody)
     if (stated === null)
       throw new Error("the section must state how many registries remain")
-    const statedWord = capture(stated)
+    const statedWord = captured(stated, 1)
     const expected = NUMBER_WORDS[statedWord.toLowerCase()]
     if (expected === undefined)
       throw new Error(
@@ -388,7 +386,7 @@ describe("/design-md machine gates", () => {
       // misspelling (`empty-components`) is caught rather than skipped.
       const ids = new Set(
         [...readRepoFile(doc).matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)]
-          .map((m) => capture(m))
+          .map((m) => captured(m, 1))
           .filter((id) => id.split("-").some((p) => p.startsWith("component")))
       )
       named += ids.size
@@ -635,8 +633,10 @@ describe("/design-md machine gates", () => {
       ...new Set([
         ...[
           ...validator.matchAll(/(?:block|warn)\(\s*\n?\s*"([a-z0-9-]+)"/g),
-        ].map((m) => capture(m)),
-        ...[...cli.matchAll(/rule: "([a-z0-9-]+)"/g)].map((m) => capture(m)),
+        ].map((m) => captured(m, 1)),
+        ...[...cli.matchAll(/rule: "([a-z0-9-]+)"/g)].map((m) =>
+          captured(m, 1)
+        ),
         // Stage 9a3 adds its contrast items to the same machine report, so its
         // id is held to the same rule. Imported, not grepped: the constant is
         // the one the report is built with.
@@ -724,7 +724,7 @@ describe("/design-md machine gates", () => {
     const stated = /[Ss]can for these (\w+) patterns/.exec(section)
     if (stated === null)
       throw new Error("the section must state its pattern count")
-    const statedCount = capture(stated)
+    const statedCount = captured(stated, 1)
     const expected = /^\d+$/.test(statedCount)
       ? Number(statedCount)
       : NUMBER_WORDS[statedCount]
@@ -982,7 +982,7 @@ describe("/design-md machine gates", () => {
       // is not this one.
       const quoted = [
         ...text.matchAll(/`section` starts with `((?!unused font)[^`]+)`/g),
-      ].map((m) => capture(m))
+      ].map((m) => captured(m, 1))
       expect(
         quoted,
         `${where} must say which section the item has`
@@ -1011,7 +1011,7 @@ describe("/design-md machine gates", () => {
 
     const stage = skillBetween("### 9a3.", "### 9b.")
     const quoted = [...stage.matchAll(/section is headed `([^`]+)`/g)].map(
-      (m) => capture(m)
+      (m) => captured(m, 1)
     )
     expect(
       quoted,
@@ -1045,7 +1045,7 @@ describe("/design-md machine gates", () => {
     for (const [where, text] of sites) {
       const quoted = [
         ...text.matchAll(/`section` starts with `(unused font[^`]+)`/g),
-      ].map((m) => capture(m))
+      ].map((m) => captured(m, 1))
       expect(
         quoted,
         `${where} must say how the reviewer finds the unused-font item`
@@ -1071,7 +1071,7 @@ describe("/design-md machine gates", () => {
       DESIGN_MD_RUBRIC_PREVIEW,
     ].map((path) => {
       const rules = [...readRepoFile(path).matchAll(/`passed = ([^`]+)`/g)].map(
-        (m) => capture(m)
+        (m) => captured(m, 1)
       )
       expect(rules, `${path} must write the pass rule once`).toHaveLength(1)
       return [path, defined(rules[0], `the pass rule in ${path}`)] as const
@@ -1132,7 +1132,7 @@ describe("/design-md machine gates", () => {
     const exported = new Map(Object.entries(contrastBaseline))
     for (const [where, text] of docs) {
       const named = [...text.matchAll(/`(MIN_[A-Z_]+)`/g)].map((m) =>
-        capture(m)
+        captured(m, 1)
       )
       expect(named, `${where} must name the floor's constant`).not.toEqual([])
       for (const name of named) {
@@ -1169,7 +1169,7 @@ describe("/design-md machine gates", () => {
   it("reads only the size results Stage 9a3 records", () => {
     const values = (text: string): Array<string> => [
       ...new Set(
-        [...text.matchAll(/`size_result = (\w+)`/g)].map((m) => capture(m))
+        [...text.matchAll(/`size_result = (\w+)`/g)].map((m) => captured(m, 1))
       ),
     ]
     const recorded = values(skillBetween("### 9a3.", "### 9b."))
@@ -1274,7 +1274,7 @@ describe("/design-md machine gates", () => {
       throw new Error(
         "SKILL.md must name the rubric's advisory sections where it reports their warns"
       )
-    const statedWord = capture(rollCall, 1)
+    const statedWord = captured(rollCall, 1)
     const stated = NUMBER_WORDS[statedWord]
     if (stated === undefined)
       throw new Error(
@@ -1285,7 +1285,7 @@ describe("/design-md machine gates", () => {
       `SKILL.md says "${statedWord} advisory sections" but the rubric declares ${headings.length}`
     ).toBe(headings.length)
     expect(
-      [...capture(rollCall, 2).matchAll(/`([^`]+)`/g)].map((m) => m[1]),
+      [...captured(rollCall, 2).matchAll(/`([^`]+)`/g)].map((m) => m[1]),
       "SKILL.md must name the rubric's advisory sections, in the rubric's order"
     ).toEqual(headings)
   })
@@ -1312,8 +1312,8 @@ describe("/design-md machine gates", () => {
       throw new Error(
         `the author's block must be one reduce media query around one rule, got: ${block}`
       )
-    const selector = capture(shape, 1)
-    const body = capture(shape, 2)
+    const selector = captured(shape, 1)
+    const body = captured(shape, 2)
     // Global, not named: a named rule loses to any dark-sheet rule that sets
     // motion on the same element, so it holds only until the next dark-only
     // restyle — or until it is written a second time in that sheet.

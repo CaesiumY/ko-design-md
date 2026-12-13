@@ -97,7 +97,8 @@ function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
 function rgbRow(args: string): Row | null {
   const match = RGB_ARGUMENTS.map((form) => form.exec(args)).find(Boolean)
   if (!match) return null
-  const channel = (group: number) => Number(captured(match, group))
+  const channel = (group: number) =>
+    Number(captured(match, group, `channel ${group} of rgb()`))
   const r = channel(1)
   const g = channel(2)
   const b = channel(3)

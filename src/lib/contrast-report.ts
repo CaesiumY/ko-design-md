@@ -9,7 +9,11 @@ import { BLOCKERS, isBlocker } from "./contrast"
 import { defined } from "./defined"
 import type { Blocker, ControlTextSource, Verdict } from "./contrast"
 
-export type Theme = "light" | "dark"
+/** The themes and element kinds a totals table can hold, in the order it writes them. */
+const THEMES = ["light", "dark"] as const
+const KINDS = ["text", "non-text"] as const
+export type Theme = (typeof THEMES)[number]
+type Kind = (typeof KINDS)[number]
 export type State = "default" | "hover"
 export type Judgement = Verdict | "indeterminate"
 
@@ -19,7 +23,7 @@ export interface Finding {
   theme: Theme
   state: State
   width: number
-  kind: "text" | "non-text"
+  kind: Kind
   /** Where the element sits, as a chain of tag and class names. */
   path: string
   /** The first of the text, or null for a non-text surface. */
@@ -126,7 +130,7 @@ export interface SlugTotals {
    * say whether the surface is a component at all. One combined number could
    * not be ratcheted for one without ratcheting it for the other.
    */
-  kind: "text" | "non-text"
+  kind: Kind
   /**
    * Rows — distinct (element shape x ratio) readings. The colour pair is not
    * part of the fold; see the comment on `keyOf`.
@@ -243,11 +247,7 @@ export function totalsBySlug(
   swept?: { slugs: Array<string>; themes: Array<Theme> }
 ): Array<SlugTotals> {
   const byKey = new Map<string, SlugTotals>()
-  const blank = (
-    slug: string,
-    theme: Theme,
-    kind: "text" | "non-text"
-  ): SlugTotals => ({
+  const blank = (slug: string, theme: Theme, kind: Kind): SlugTotals => ({
     slug,
     theme,
     kind,
@@ -268,7 +268,7 @@ export function totalsBySlug(
   if (swept !== undefined) {
     for (const slug of swept.slugs) {
       for (const theme of swept.themes) {
-        for (const kind of ["text", "non-text"] as const) {
+        for (const kind of KINDS) {
           byKey.set(`${slug}|${theme}|${kind}`, blank(slug, theme, kind))
         }
       }
@@ -399,8 +399,8 @@ export function parseTotalsTable(table: string): Array<SlugTotals> {
     }
     return {
       slug: defined(c[0], "the slug cell"),
-      theme: oneOf(1, "theme", ["light", "dark"]),
-      kind: oneOf(2, "kind", ["text", "non-text"]),
+      theme: oneOf(1, "theme", THEMES),
+      kind: oneOf(2, "kind", KINDS),
       measured: count(3, "measured"),
       elements: count(4, "elements"),
       fail: count(5, "fail"),

@@ -54,9 +54,9 @@ function load(slug: string): {
   }
   // Only the `## Colors` section: other sections have two-column tables too
   // (radius aliases, type ramps) whose cells could look like palette steps.
-  const [, afterHeading = ""] = body.split(/^## Colors[ \t]*$/m)
+  const [, afterHeading] = body.split(/^## Colors[ \t]*$/m)
   const colorsSection = defined(
-    afterHeading.split(/^## /m)[0],
+    defined(afterHeading, `the ## Colors heading in ${slug}`).split(/^## /m)[0],
     "the Colors section"
   )
   const tableRows = colorsSection
