@@ -2,7 +2,7 @@
 name: 배달의민족
 slug: baemin
 category: delivery
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 created_at: 2026-05-18
 lang: ko
 logo: https://getdesign.kr/logos/baemin.svg
@@ -318,12 +318,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.02
   display-2:   # {fonts.font-display}
-    fontFamily: BM HANNA Pro, BM HANNA 11yrs, BM JUA
+    fontFamily: BM HANNA Pro, "BM HANNA 11yrs", BM JUA
     fontSize: 72px
     fontWeight: 400
     lineHeight: 1.04
   display-3:   # {fonts.font-display}
-    fontFamily: BM HANNA Pro, BM HANNA 11yrs, BM JUA
+    fontFamily: BM HANNA Pro, "BM HANNA 11yrs", BM JUA
     fontSize: 56px
     fontWeight: 400
     lineHeight: 1.06
@@ -397,7 +397,7 @@ elevation:
   # 시그니처 — 손그림 스티커 드롭 (블랙 단색 6px 오프셋, 만화·스티커 톤)
   shadow-sticker: 0 6px 0 oklch(0.18 0 0 / 1.0)
 fonts:
-  font-display: BM HANNA Pro, BM HANNA 11yrs, BM JUA   # 1960~70년대 아크릴 컷팅 간판 모티브 [src:12]
+  font-display: BM HANNA Pro, "BM HANNA 11yrs", BM JUA   # 1960~70년대 아크릴 컷팅 간판 모티브 [src:12]
   font-display-thin: BM HANNA Air   # 한나체 라이트 변형
   font-display-rounded: BM JUA   # 붓글씨 간판 모티브 [src:12]
   font-display-bold: BM DOHYEON   # 아크릴판 간판 — 제목용 꽉찬 고딕 [src:12][src:11]
