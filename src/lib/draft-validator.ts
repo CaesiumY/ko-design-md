@@ -1283,7 +1283,7 @@ function checkTypographyStyles(read: FrontmatterRead): Array<ValidationIssue> {
   return issues
 }
 
-/** The faults that are no one word's or name's. */
+/** The causes a message lists beside, or instead of, the one it spells out. */
 const LIST_FAULTS =
   "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), words after a generic keyword such as `sans-serif`, `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
 
@@ -1299,6 +1299,7 @@ function fontListProblem(
       ? ""
       : ` A value that starts with a quote also needs a pair of the other kind around all of it for YAML (\`'"${name}", …'\`), or the whole frontmatter stops parsing.`
   // Only one fault is spelled out, and fixing it alone may leave the list blocked.
+  // A second fault inside that same name is left to the next run.
   const rest =
     faults > 1
       ? ` The list has more than this one fault: check every other name for the same, and the list for ${LIST_FAULTS}.`
