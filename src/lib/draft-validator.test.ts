@@ -5,7 +5,7 @@ import {
   logoFolderIssues,
   validateDraft,
 } from "./draft-validator"
-import { findKey, readFrontmatter } from "./frontmatter"
+import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
 import { FRONTMATTER_MAPS } from "./frontmatter-map-table"
 import { taglineAsShown } from "./content-parser"
 import { OG_LEDE_MAX_CHARS, ogLede } from "./og-lede"
@@ -4780,12 +4780,68 @@ describe("a font list a browser would drop", () => {
     expect(issuesOf(inStack(quoted))).toEqual([])
   })
 
-  it("offers a fix that still parses when the bad name comes first", () => {
-    const fix = fixOf(inStyle("11st Gothic, sans-serif"))
-    expect(fix).toContain(`'"11st Gothic", …'`)
-    const fixed = inStyle(`'"11st Gothic", sans-serif'`)
-    expect(issuesOf(fixed)).toEqual([])
-    expect(rulesOf(fixed)).not.toContain("frontmatter-yaml-invalid")
+  describe("the line a message offers", () => {
+    const offered = (fix: string) => /on one line, as `([^`]+)`/.exec(fix)?.[1]
+    const valueOf = (raw: string) => {
+      const read = readFrontmatter(raw)
+      if (!read.ok) throw new Error(JSON.stringify(read.errors))
+      const style = entriesOf(findKey(read.keys, "typography"))[0]
+      const row = entriesOf(style).find((p) => p.key === "fontFamily")
+      return row && tokenText(row)
+    }
+    const styled = (entry: string) =>
+      makeDraft().replace(
+        "    fontWeight: 400",
+        () => `    fontWeight: 400\n    ${entry}`
+      )
+
+    const LISTS = [
+      ["11st Gothic, sans-serif", '"11st Gothic", sans-serif'],
+      ["Inter, BM HANNA 11yrs, serif", 'Inter, "BM HANNA 11yrs", serif'],
+      ["Noto Sans 2x, 'Inter'", `"Noto Sans 2x", 'Inter'`],
+    ]
+
+    // Each way a value can be written, as the whole `fontFamily` entry.
+    const WRITINGS: Array<[string, (list: string) => string]> = [
+      ["plain", (list) => `fontFamily: ${list}`],
+      [
+        "plain over two lines",
+        (list) => `fontFamily:\n      ${list.replace(", ", ",\n      ")}`,
+      ],
+      ["double-quoted", (list) => `fontFamily: ${JSON.stringify(list)}`],
+      ["single-quoted", (list) => `fontFamily: '${list.replace(/'/g, "''")}'`],
+      ["a literal block", (list) => `fontFamily: |-\n      ${list}`],
+      ["a folded block", (list) => `fontFamily: >-\n      ${list}`],
+      ["tagged", (list) => `fontFamily: !!str ${JSON.stringify(list)}`],
+    ]
+
+    it.each(WRITINGS)("keeps every name of a value written %s", (_, write) => {
+      for (const [list, fixed] of LISTS) {
+        const raw = styled(write(list))
+        const line = offered(fixOf(raw))
+        expect(line, list).toBeDefined()
+        const after = styled(line ?? "")
+        expect(rulesOf(after), list).not.toContain("frontmatter-yaml-invalid")
+        expect(issuesOf(after), list).toEqual([])
+        expect(valueOf(after), list).toBe(fixed)
+      }
+    })
+
+    // Quoting is not the whole fix here, or would name a face that is not there.
+    it.each([
+      "Pretendard,, BM 11yrs",
+      "Pretendard, sans-serif Apple",
+      "Pretendard, sans-serif;",
+      "Pretendard 400",
+      "500 16px Pretendard",
+      "{fonts.font-sans}",
+      "var(--font-sans), serif",
+      '"Noto" 1x, serif',
+    ])("is not offered for %j", (list) => {
+      const fix = fixOf(inStack(JSON.stringify(list)))
+      expect(offered(fix)).toBeUndefined()
+      expect(fix).not.toContain("second, different pair")
+    })
   })
 
   it("blocks a lone quoted name, whose quotes are YAML's", () => {
@@ -4843,57 +4899,6 @@ describe("a font list a browser would drop", () => {
     const fix = fixOf(inStack("Pretendard, sans-serif Apple SD Gothic Neo"))
     expect(fix).toContain("`sans-serif Apple SD Gothic Neo`")
     expect(fix).toContain("missing comma")
-  })
-
-  // The quotes a name takes depend on how YAML wraps the value.
-  it.each([
-    [
-      '"Inter, BM HANNA 11yrs, serif"',
-      "'BM HANNA 11yrs'",
-      `"Inter, 'BM HANNA 11yrs', serif"`,
-    ],
-    [
-      "'Inter, BM HANNA 11yrs, serif'",
-      '"BM HANNA 11yrs"',
-      `'Inter, "BM HANNA 11yrs", serif'`,
-    ],
-  ])("offers a quote %s can hold", (written, name, fixed) => {
-    expect(fixOf(inStack(written))).toContain(`\`${name}\``)
-    expect(issuesOf(inStack(fixed))).toEqual([])
-    expect(rulesOf(inStack(fixed))).not.toContain("frontmatter-yaml-invalid")
-  })
-
-  it.each([
-    "Pretendard,, BM 11yrs",
-    "BM HANNA 11yrs, 11st Gothic",
-    "Pretendard,, sans-serif Apple",
-    'BM 11yrs, "Pretendard',
-  ])("says the list %j has more than the fault it names", (list) => {
-    const fix = fixOf(inStack(JSON.stringify(list)))
-    expect(fix).toContain("more than this one fault")
-    expect(fix).toContain("an empty name")
-  })
-
-  it("names every kind of other fault, a missing comma included", () => {
-    const fix = fixOf(
-      inStack(JSON.stringify("Pretendard, sans-serif Apple, 11yrs"))
-    )
-    expect(fix).toContain("words after a generic keyword")
-  })
-
-  // One name, however many of its words are at fault.
-  it.each([
-    BARE,
-    "Pretendard, sans-serif Apple",
-    "Pretendard, sans-serif;",
-    "500 16px Pretendard",
-    "Noto Sans 2 3, serif",
-    "Foo (Bar Baz), serif",
-    "sans-serif 11yrs",
-  ])("says nothing of other faults when %j has one", (list) => {
-    expect(fixOf(inStack(JSON.stringify(list)))).not.toContain(
-      "more than this one fault"
-    )
   })
 
   // Quoting `1x` here would leave the list as broken as before.

@@ -1288,16 +1288,20 @@ const LIST_FAULTS =
   "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), words after a generic keyword such as `sans-serif`, `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
 
 /** Why a browser would not take a font list, and what to write instead.
- *  `written` is the value as YAML has it, which decides the quotes a name takes. */
+ *  `written` is the value as YAML has it, which decides the quotes a name takes.
+ *  A whole line is offered only when it reads back as a list: advice on wrapping
+ *  a value in place can't hold for every way YAML lets one be written. */
 function fontListProblem(
-  { faults, badWord, genericLed }: FamilyList,
+  { faults, badWord, genericLed, quoted }: FamilyList,
+  key: string,
   written: string
 ): string {
   const mark = written.startsWith('"') ? "'" : '"'
-  const wrap = (name: string): string =>
-    /^["']/.test(written)
-      ? ""
-      : ` A value that starts with a quote also needs a pair of the other kind around all of it for YAML (\`'"${name}", …'\`), or the whole frontmatter stops parsing.`
+  const fixed = quoted.replace(/\s*\n\s*/g, " ").trim()
+  const line =
+    !fixed.includes("`") && readFamilyList(fixed).names
+      ? `: write the entry, on one line, as \`${key}: '${fixed.replaceAll("'", "''")}'\``
+      : ""
   // Only one fault is spelled out, and fixing it alone may leave the list blocked.
   // A second fault inside that same name is left to the next run.
   const rest =
@@ -1305,9 +1309,9 @@ function fontListProblem(
       ? ` The list has more than this one fault: check every other name for the same, and the list for ${LIST_FAULTS}.`
       : ""
   if (badWord !== undefined)
-    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`.${wrap(badWord.name)} If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.${rest}`
+    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`${line}. If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.${rest}`
   if (genericLed !== undefined)
-    return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${wrap(genericLed)}${rest}`
+    return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${rest}`
   return `it has ${LIST_FAULTS}. Write names separated by single commas, each one either quoted whole or not at all.`
 }
 
@@ -1342,7 +1346,7 @@ export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
       ]
     const family = readFamilyList(list)
     if (family.names) return []
-    const why = fontListProblem(family, row.source ?? "")
+    const why = fontListProblem(family, row.key, row.source ?? "")
     return [
       block(
         "unreadable-font-family",
@@ -2100,6 +2104,9 @@ const CSS_IDENT = new RegExp(
   "i"
 )
 
+// A word a face's name may well hold, as opposed to a size or a weight.
+const NUMBERED_WORD = /^\d+(?!(?:px|pt|em|rem)$)[a-z]+$/i
+
 /** Keywords that a list cannot hold beside other names. */
 const CSS_WIDE_KEYWORD =
   /^(?:inherit|initial|unset|revert|revert-layer|revert-rule|default)$/i
@@ -2135,6 +2142,9 @@ interface FamilyList {
   badWord?: { word: string; name: string }
   /** The first unquoted name that starts with a generic keyword and goes on. */
   genericLed?: string
+  /** The list with quotes put round each unquoted name whose only words that are
+   *  no identifier are a number run into letters, as in face names (`11yrs`). */
+  quoted: string
 }
 
 /** A `font-family` list as a browser reads it: a quoted name is its contents
@@ -2150,6 +2160,9 @@ function readFamilyList(list: string): FamilyList {
   let nameBadWord: string | undefined
   let badWord: FamilyList["badWord"]
   let genericLed: string | undefined
+  let span: { start: number; end: number } | undefined
+  let quotable = true
+  const wraps: Array<{ start: number; end: number; name: string }> = []
   const endName = () => {
     const bare = strings.length === 0
     const led = bare && words.length > 1 && GENERIC_KEYWORD.test(words[0])
@@ -2163,7 +2176,11 @@ function readFamilyList(list: string): FamilyList {
       strings.length + Math.min(words.length, 1) !== 1
     )
       broken++
+    if (bare && nameBadWord !== undefined && quotable && !led && span)
+      wraps.push({ ...span, name: words.join(" ") })
     nameBadWord = undefined
+    span = undefined
+    quotable = true
     if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
     names.push(strings.at(0) ?? words.join(" "))
     strings = []
@@ -2177,18 +2194,26 @@ function readFamilyList(list: string): FamilyList {
     if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
     else if (comma !== undefined) endName()
     else if (word !== undefined) {
-      if (!CSS_IDENT.test(word)) nameBadWord ??= word
+      if (!CSS_IDENT.test(word)) {
+        nameBadWord ??= word
+        quotable &&= NUMBERED_WORD.test(word)
+      }
+      span = { start: span?.start ?? found.index, end: read }
       words.push(decodeCssEscapes(word))
     }
   }
   endName()
   if (read !== text.length) broken++
   if (keywords > 0 && names.length > 1) broken++
+  let quoted = text
+  for (const { start, end, name } of wraps.reverse())
+    quoted = `${quoted.slice(0, start)}"${name}"${quoted.slice(end)}`
   return {
     names: broken > 0 ? null : names,
     faults: broken,
     badWord,
     genericLed,
+    quoted,
   }
 }
 
