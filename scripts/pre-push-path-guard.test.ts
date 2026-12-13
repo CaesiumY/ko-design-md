@@ -54,6 +54,10 @@ describe("findUserFolderPath", () => {
     ["VS Code 파일 주소", `vscode-file://vscode-app/c:/${USERS}/kim/x`],
     ["git+file 주소", `git+file:///C:/${USERS}/kim/repo`],
     ["주소 옆 칸의 AppData", `|https://x.dev|${APPDATA}${BS}Local${BS}x|`],
+    [
+      "주소 안의 AppData 뒤에 진짜 AppData 경로",
+      `https://x.dev/${APPDATA}/Local D:${BS}x${BS}${APPDATA}${BS}Local`,
+    ],
     ["파일 주소 안의 AppData", `file:///D:/x/${APPDATA}/Local/y`],
     ["git+file 주소 안의 AppData", `git+file:///D:/x/${APPDATA}/Local/y`],
     [
