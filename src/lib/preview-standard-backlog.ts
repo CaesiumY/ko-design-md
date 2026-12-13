@@ -30,7 +30,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "krds",
   "kyobobook",
   "lg-electronics",
-  "likelion",
   "line-design-system",
   "nol",
   "remember",
