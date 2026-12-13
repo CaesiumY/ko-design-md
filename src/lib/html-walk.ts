@@ -143,12 +143,12 @@ function parseAttrs(attrs: string): {
   selfClosing: boolean
 } {
   const map = new Map<string, string>()
-  const isSpace = (c: string | undefined): boolean =>
-    c !== undefined && (c === " " || /\s/.test(c))
+  // Each call reads `attrs.charAt(j)` behind a `j < attrs.length` check.
+  const isSpace = (c: string): boolean => c === " " || /\s/.test(c)
   let selfClosing = false
   let j = 0
   while (j < attrs.length) {
-    while (j < attrs.length && (isSpace(attrs[j]) || attrs[j] === "/")) {
+    while (j < attrs.length && (isSpace(attrs.charAt(j)) || attrs[j] === "/")) {
       selfClosing = attrs[j] === "/"
       j++
     }
@@ -158,19 +158,19 @@ function parseAttrs(attrs: string): {
     const nameStart = j
     while (
       j < attrs.length &&
-      !isSpace(attrs[j]) &&
+      !isSpace(attrs.charAt(j)) &&
       attrs[j] !== "=" &&
       attrs[j] !== "/"
     ) {
       j++
     }
     const name = attrs.slice(nameStart, j).toLowerCase()
-    while (j < attrs.length && isSpace(attrs[j])) j++
+    while (j < attrs.length && isSpace(attrs.charAt(j))) j++
 
     let value = ""
     if (attrs[j] === "=") {
       j++
-      while (j < attrs.length && isSpace(attrs[j])) j++
+      while (j < attrs.length && isSpace(attrs.charAt(j))) j++
       const quote = attrs[j]
       if (quote === '"' || quote === "'") {
         j++
@@ -180,7 +180,7 @@ function parseAttrs(attrs: string): {
         j++
       } else {
         const start = j
-        while (j < attrs.length && !isSpace(attrs[j])) j++
+        while (j < attrs.length && !isSpace(attrs.charAt(j))) j++
         value = attrs.slice(start, j)
       }
     }
@@ -423,13 +423,7 @@ export function walkHtml<T>(html: string, h: WalkHandlers<T>): void {
       i = end + 1
       // 스택에 없는 닫는 태그는 무시한다. 흩어진 `</span>` 하나에 트리가
       // 풀리면 그 뒤 계수가 전부 어긋나는데, 파서도 이 경우를 버린다.
-      let at = -1
-      for (let k = stack.length - 1; k >= 0; k--) {
-        if (stack[k]?.tag === tag) {
-          at = k
-          break
-        }
-      }
+      const at = stack.map((el) => el.tag).lastIndexOf(tag)
       if (at === -1) continue
       while (stack.length > at) {
         const el = stack.pop()
