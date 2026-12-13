@@ -610,6 +610,7 @@ All are outside this skill's write scope: the operator edits them by hand, the s
 ## Stage 11 — Confirm OG image
 
 Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
+
 Wait for the exit status, then read it:
 
 ```bash
