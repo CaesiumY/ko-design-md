@@ -4814,6 +4814,7 @@ describe("a font list a browser would drop", () => {
     "Monospace Neo, serif",
     String.raw`\73 erif Foo`,
     "default",
+    "Pretendard, revert-rule",
   ])("blocks the list %j", (list) => {
     expect(issuesOf(inStack(JSON.stringify(list)))).toHaveLength(1)
   })
@@ -4825,9 +4826,16 @@ describe("a font list a browser would drop", () => {
     "{fonts.font-sans}",
     "var(--font-sans), serif",
     "font-family: Pretendard",
-  ])("offers deleting what is no name, in %j", (list) => {
+  ])("offers removing what is no name, in %j", (list) => {
+    // The word may hold a name too (`sans-serif;`), so the word is not what goes.
     expect(fixOf(inStack(JSON.stringify(list)))).toContain(
-      "delete it: the list holds family names only"
+      "remove only the extra text, keeping every family name"
+    )
+  })
+
+  it("names an unquoted `default` as a cause wherever it stands", () => {
+    expect(fixOf(inStack("Pretendard, default"))).toContain(
+      "`default` unquoted"
     )
   })
 
@@ -4887,6 +4895,14 @@ describe("a font list a browser would drop", () => {
 
   it("blocks a map under a `fonts:` row", () => {
     expect(fixOf(inStack("\n    ko: Pretendard"))).toContain("one line of text")
+  })
+
+  it("says to quote the value when a flow map cuts it at a comma", () => {
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nfonts: { font-sans: Inter, serif }"
+    )
+    expect(fixOf(raw)).toContain("inside a `{…}` map, quote the whole value")
   })
 
   it("leaves a nested map under a style to the style shape rule", () => {

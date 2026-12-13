@@ -1295,10 +1295,10 @@ function fontListProblem(
       ? ""
       : ` A value that starts with a quote also needs a pair of the other kind around all of it for YAML (\`'"${name}", …'\`), or the whole frontmatter stops parsing.`
   if (badWord !== undefined)
-    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`.${wrap(badWord.name)} If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), delete it: the list holds family names only, separated by commas.`
+    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`.${wrap(badWord.name)} If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.`
   if (genericLed !== undefined)
     return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${wrap(genericLed)}`
-  return "it has an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), `default` on its own, or `inherit`, `initial`, `unset`, `revert` or `revert-layer` beside other names. Write names separated by single commas, each one either quoted whole or not at all."
+  return "it has an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names. Write names separated by single commas, each one either quoted whole or not at all."
 }
 
 /** Blocks a font list a browser would not take, in the `fonts:` stacks and in
@@ -1306,7 +1306,7 @@ function fontListProblem(
  *  its good names with it. `var()` is blocked though CSS takes it: the document
  *  defines no property for it to read. Judged as YAML hands each value over, so
  *  these pass unread: a `fonts:` that is no map, a style key spelt `font-family`,
- *  and the part of a flow-map value cut off at its commas. */
+ *  and what a style's flow map cuts off `fontFamily` at its commas. */
 export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
   const stacks = entriesOf(findKey(read.keys, "fonts")).map(
     (row) => [`fonts.${row.key}`, row] as const
@@ -1327,7 +1327,7 @@ export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
         block(
           "unreadable-font-family",
           "tokens",
-          `${where} is not one line of text, so no reader gets a font list from it. Write the family names as one value, separated by commas.`
+          `${where} is not one line of text, so no reader gets a font list from it. Write the family names as one value, separated by commas; inside a \`{…}\` map, quote the whole value, or YAML cuts it at each comma.`
         ),
       ]
     const family = readFamilyList(list)
@@ -2092,7 +2092,7 @@ const CSS_IDENT = new RegExp(
 
 /** Keywords that a list cannot hold beside other names. */
 const CSS_WIDE_KEYWORD =
-  /^(?:inherit|initial|unset|revert|revert-layer|default)$/i
+  /^(?:inherit|initial|unset|revert|revert-layer|revert-rule|default)$/i
 
 /** Chromium drops a list with an unquoted name that starts with one of these and
  *  goes on (`sans-serif Apple`); `ui-serif` or `emoji` may be followed. */
