@@ -137,10 +137,8 @@ describe("observedRender", () => {
   })
 
   it("hands on text shortfalls before non-text ones, however low the non-text ratio", () => {
-    // Measured on the samsung fixture: ranking by ratio alone filled all twenty
-    // slots with 1.2:1 decorative edges and dropped every text shortfall —
-    // the criterion the reviewer can judge with least doubt (ADR 0007's
-    // false-positive list is mostly non-text parts).
+    // Text is the criterion the reviewer can judge with least doubt: ADR 0007's
+    // false-positive list is mostly non-text parts.
     const edges = Array.from({ length: MAX_RENDER_ISSUES }, (_, i) =>
       row("fail", 1.1 + i / 100, {
         kind: "non-text",
@@ -156,9 +154,6 @@ describe("observedRender", () => {
   })
 
   it("hands on dark-theme text shortfalls first, even when light ones fill the cap", () => {
-    // Dark text is the only shortfall the rubric's Item 5 scores, and the
-    // reviewer sees only the items handed on. Ranking light before dark by
-    // ratio would leave the scored rows in `omitted` exactly when the cap fills.
     const light = Array.from({ length: MAX_RENDER_ISSUES }, (_, i) =>
       row("fail", 1.5 + i / 100)
     )
@@ -207,8 +202,6 @@ describe("observedRender", () => {
   })
 
   it("counts the dark-theme text rows pushed past the cap on their own", () => {
-    // Dark text is what the rubric scores, and the reviewer cannot tell from
-    // a bare `omitted` whether any of it is missing from the list.
     const dark = Array.from({ length: MAX_RENDER_ISSUES + 3 }, (_, i) =>
       row("fail", 1 + i / 100, { theme: "dark" })
     )
@@ -324,9 +317,6 @@ describe("mergeIntoMachineReport", () => {
 
 describe("observedRender — a form control's text says where it came from", () => {
   it("names a placeholder as one, so the author edits ::placeholder", () => {
-    // The colour an author must change for a placeholder is `::placeholder`'s,
-    // not the field's `color`; an issue that called it plain text sends them
-    // looking for a text node "이메일" that does not exist.
     const { issues } = observeAtFloor([
       row("fail", 1.91, { sample: "이메일", source: "placeholder" }),
     ])
@@ -479,8 +469,8 @@ describe("observedRender — a preview under the text-element floor", () => {
   })
 
   it("is not read as a contrast shortfall", () => {
-    // Before the rubric learns this item, it reads `contrast —` sections under
-    // `render.observed` as its legibility input.
+    // The rubric reads `contrast —` sections as its legibility input, and this
+    // item is not one.
     const [thin] = observedRender([], SWEPT).issues
     expect(thin.section.startsWith("contrast")).toBe(false)
   })

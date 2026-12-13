@@ -59,7 +59,6 @@
     "check:last-updated": "tsx scripts/check-last-updated.ts",
     "issues:frontier": "tsx scripts/issues-frontier.ts",
     "check:preview-fonts": "tsx scripts/check-preview-fonts.ts",
-    "comments:compare": "tsx scripts/compare-comments.ts",
     "gates": "tsx scripts/gates.ts",
     "gates:premerge": "tsx scripts/gates-premerge.ts",
     "build": "pnpm run build:og && pnpm run logos:build && vite build",

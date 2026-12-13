@@ -13,7 +13,7 @@ export interface ExtractResult {
    * afterward. Non-base64 data URIs are dropped to a placeholder here.
    */
   markdown: string
-  /** Length of extracted plain text — used to detect JS-shell pages. */
+  /** Length of extracted plain text — for spotting JS-shell pages. */
   chars: number
 }
 

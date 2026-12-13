@@ -13,8 +13,8 @@ import type { FrontmatterMapTraits } from "./frontmatter-map-table"
 import type { DraftValidationOptions } from "./draft-validator"
 
 // ── fixture ──────────────────────────────────────────────────────────────────
-// A minimal draft that satisfies every block rule: full frontmatter, all 10
-// Stitch sections in order, public References, citations in range,
+// A minimal draft that satisfies every block rule: full frontmatter, every
+// Stitch section in order, public References, citations in range,
 // OKLCH-only yaml token values.
 
 const SOURCES = [
@@ -59,8 +59,8 @@ function makeDraft(overrides: FixtureOverrides = {}): string {
       'created_at: "2026-07-03"',
       "lang: ko",
       "logo: https://getdesign.kr/logos/demo.webp",
-      // A token map the official linter resolves — `validateDraft` runs it
-      // (#421), and a document it reads nothing from is blocked.
+      // A token map the official linter resolves — `validateDraft` runs it, and
+      // a document it reads nothing from is blocked.
       "colors:",
       "  primary: oklch(0.62 0.19 258)   # #3182F6",
       "typography:",
@@ -71,11 +71,10 @@ function makeDraft(overrides: FixtureOverrides = {}): string {
     ].join("\n")
 
   // A component spec under Components, in the shape a valid entry carries it:
-  // a `text` fence, which readers see and the spec linter does not (#421). A
-  // test that passes its own ```yaml `specFence` gets the rows the token rules
-  // still scan — and, now that the entry file is the published standard
-  // DESIGN.md, a `body-yaml-fence` block alongside. Rows are nested under a
-  // component name on the way in.
+  // a `text` fence, which readers see and the spec linter does not. A test that
+  // passes its own ```yaml `specFence` gets the rows the token rules still scan,
+  // and a `body-yaml-fence` block alongside, since the entry file is served as
+  // the standard DESIGN.md.
   const specFence = nestUnderComponent(
     overrides.specFence ??
       [
@@ -227,8 +226,8 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toContain("slug-arg-mismatch")
   })
 
-  // docs/adr/0004 — an unknown key only warns, but `sources` coming back
-  // restores the duplicate list the removal was for (Codex review on #364).
+  // docs/adr/0004 — an unknown key only warns, but `sources` would bring back
+  // the duplicate source list the ADR removes.
   it("blocks the retired frontmatter sources list", () => {
     const raw = makeDraft().replace(
       "lang: ko",
@@ -238,9 +237,9 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
   })
 
-  // Codex review round 3: `"sources":` is valid YAML the site parser ignores.
+  // `"sources":` is valid YAML the site parser ignores.
   it("blocks the retired key in its quoted spellings too", () => {
-    // Codex review round 6: an escaped spelling YAML resolves to `sources`.
+    // An escaped spelling YAML resolves to `sources`.
     for (const key of ['"sources"', "'sources'", '"sour\\u0063es"']) {
       const raw = makeDraft().replace(
         "lang: ko",
@@ -252,8 +251,8 @@ describe("validateDraft — frontmatter", () => {
     }
   })
 
-  // The site publishes `_`-prefixed entry files; the catalog checks used to
-  // skip them. Now the prefix blocks.
+  // The site publishes `_`-prefixed entry files, so the catalog checks cannot
+  // skip them.
   it("blocks an entry file whose name starts with an underscore", () => {
     const raw = makeDraft()
     const opts = { ...OPTS, filePath: "/services/_demo.md" }
@@ -261,7 +260,7 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).not.toContain("underscore-entry-file")
   })
 
-  // docs/adr/0001-korean-design-md-only.md — `en` used to pass this rule.
+  // docs/adr/0001-korean-design-md-only.md
   it("blocks any lang other than ko", () => {
     const raw = makeDraft().replace("lang: ko", "lang: en")
     expect(rulesOf(raw, OPTS, "block")).toContain("bad-lang")
@@ -275,8 +274,8 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toContain("expected-logo-mismatch")
   })
 
-  // A catalog entry always carries a logo — the grid card and the OG image
-  // both have a slot for it, and the pipeline no longer lets one be skipped.
+  // A catalog entry always carries a logo: the grid card and the OG image both
+  // have a slot for it.
   it("blocks a draft with no logo, with or without an expected logo", () => {
     const raw = makeDraft().replace(
       "logo: https://getdesign.kr/logos/demo.webp\n",
@@ -334,8 +333,7 @@ describe("validateDraft — frontmatter", () => {
   // fix does not depend on the form: drop the line, or — when the caller
   // names the expected logo, so a restore was decided — write that value and
   // take the slug off LOGO_TAKEDOWNS (the logo-policy test blocks a listed
-  // slug that declares a logo). Every form is the one rule with that one
-  // message, and the draft it describes passes (#492 review, #589).
+  // slug that declares a logo).
   it("tells every logo form on a taken-down slug the takedown's one fix", () => {
     const logo = "logo: https://getdesign.kr/logos/demo.webp"
     const url = logo.slice("logo: ".length)
@@ -406,7 +404,7 @@ describe("validateDraft — frontmatter", () => {
   // Which entry is taken down is the caller's expected slug when it gives
   // one — `slug-arg-mismatch` holds the written slug to it — and the logo is
   // judged from the key as written, so neither a wrong slug line nor an
-  // unrelated refused value hides the takedown for a run (#494 Codex).
+  // unrelated refused value hides the takedown for a run.
   it("finds a takedown by the expected slug and without a built document", () => {
     const takedown = {
       ...OPTS,
@@ -435,7 +433,7 @@ describe("validateDraft — frontmatter", () => {
   it("finds a takedown when the slug key is cut at a doubled colon", () => {
     // `slug:: demo` is the unknown key `slug:` to YAML, so the entry's slug
     // is its file name — still `demo`, still taken down, and the absent logo
-    // is the takedown itself. The cut key is its own block (#589).
+    // is the takedown itself. The cut key is its own block.
     const raw = makeDraft()
       .replace("logo: https://getdesign.kr/logos/demo.webp\n", "")
       .replace("slug: demo", "slug:: demo")
@@ -456,8 +454,8 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, opts, "block")).toContain("logo-url-form")
   })
 
-  // docs/adr/0020: a raster logo is lossless WebP. A PNG URL is blocked with or
-  // without an expected logo, and the block says how to fix it.
+  // docs/adr/0020: a raster logo is lossless WebP, so a PNG URL is blocked with
+  // or without an expected logo.
   it("blocks a .png logo URL and says to convert it to lossless WebP", () => {
     const png = "https://getdesign.kr/logos/demo.png"
     const raw = makeDraft().replace(
@@ -496,7 +494,7 @@ describe("validateDraft — frontmatter", () => {
   })
 
   // A quoted top-level key is the key YAML reads, so it is judged like a bare
-  // one (#447 found a bare scan that never saw it).
+  // one.
   it("warns on an unknown key in its quoted spellings too", () => {
     for (const key of ['"notes"', "'notes'", '"not\\u0065s"']) {
       const raw = makeDraft().replace("lang: ko", `lang: ko\n${key}: draft`)
@@ -510,7 +508,7 @@ describe("validateDraft — frontmatter", () => {
 
   it("warns once on a key YAML resolves to another spelling", () => {
     // `True:` resolves to the key `true`. The bare scan is a fallback for a
-    // block YAML cannot parse; running it on a clean one named the key twice.
+    // block YAML cannot parse; running it on a clean one would name the key twice.
     const raw = makeDraft().replace("lang: ko", "lang: ko\nTrue: x")
     const warns = rulesOf(raw, OPTS, "warn").filter(
       (r) => r === "unknown-frontmatter-key"
@@ -642,9 +640,7 @@ describe("validateDraft — frontmatter", () => {
   })
 
   // The catalog index writes the name as `: category · {name} — tagline`, and
-  // a reader ends the name at the first ` — ` (#466). A name holding ` — `
-  // there would be cut short — and before this rule only `pnpm test` noticed,
-  // after the pipeline had passed the draft.
+  // a reader ends the name at the first ` — `.
   it("blocks a design_system_name the catalog index would cut at its ` — `", () => {
     const withName = (value: string): string =>
       makeDraft().replace(
@@ -673,7 +669,7 @@ describe("validateDraft — frontmatter", () => {
   // stripped, and written back bare it could be invalid YAML (`Foo: - Bar`), a
   // list (`- Foo`, `[Foo]`), an alias, or quietly shorter (`Foo - #1` loses
   // `#1` to a comment and still passes) — so each applied line is also read
-  // back, and must give the whole name (#508 review).
+  // back, and must give the whole name.
   it("tells a cut design_system_name a fix the next run accepts", () => {
     // [the value as written in the draft, the line the hint offers]
     const cases: Array<[string, string | null]> = [
@@ -728,18 +724,16 @@ describe("validateDraft — frontmatter", () => {
     }
   })
 
-  // The cases above are shapes reviews found one round at a time. This holds
-  // the property itself: for any name this rule blocks, applying its hint as
-  // written leaves nothing blocked. Names are drawn, deterministically, as
-  // words YAML treats specially — drawn by word, not by
-  // character, because the shapes that matter (a quoted dash beside both kinds
-  // of quote mark) almost never come out of single characters.
+  // The cases above are hand-picked shapes; this holds the property itself: for
+  // any name this rule blocks, applying its hint as written leaves nothing
+  // blocked. Names are drawn, deterministically, as words YAML treats specially
+  // — by word, not by character, because the shapes that matter (a quoted dash
+  // beside both kinds of quote mark) almost never come out of single characters.
   //
-  // The cost is inherent: a full `validateDraft` (official linter included) for
-  // each drawn name, and again for each applied hint. Inside a full local
-  // `pnpm test` on Windows it twice crossed vitest's 5s default (6.7s and 5.2s,
-  // 2026-10-18) while passing alone. Drawing fewer names would weaken the
-  // property, so the limit is raised instead (the last argument).
+  // Each drawn name costs a full `validateDraft` (official linter included), and
+  // its applied hint another, which can cross vitest's 5s default inside a full
+  // `pnpm test`. Drawing fewer names would weaken the property, so the limit is
+  // raised instead (the last argument).
   it("offers a hint the next run accepts for any name it blocks", () => {
     const backslash = String.fromCharCode(92)
     const vocabulary = [
@@ -766,8 +760,7 @@ describe("validateDraft — frontmatter", () => {
     ]
     // mulberry32: 32-bit integer arithmetic throughout. A textbook LCG written
     // with plain `*` overflows 2^53 here and loses its low bits, and the draws
-    // collapse onto a few values — the first version of this test never once
-    // produced a name with both kinds of quote mark.
+    // collapse onto a few values.
     let seed = 466
     const next = (n: number): number => {
       seed = (seed + 0x6d2b79f5) | 0
@@ -815,19 +808,16 @@ describe("validateDraft — frontmatter", () => {
     // property to have been exercised.
     expect(tried).toBeGreaterThan(30)
     // And the rescue branch — quote marks dropped — was reached too, or the
-    // property would hold only for the easy shapes (#508 review: a quoted dash
-    // freed by that branch was the defect the hand-picked cases missed).
+    // property would hold only for the easy shapes.
     expect(unquoted).toBeGreaterThan(3)
   }, 30_000)
 
-  // Every consumed key holds one value. A list used to reach each field
-  // rule, whose message then contradicted itself: "slug
-  // `demo` differs from the expected `demo`", "lang `ko` must be exactly
-  // `ko`", or "logo is missing" (#454 review, sixth and seventh rounds).
-  // `[]` means no value. Each hint must name the one fix the next run accepts
-  // — checked by applying it, not by reading the wording (#488 final review;
-  // #492 review found "remove the line" for `slug`, which the pipeline then
-  // reads as the file name `draft`). Run as the skill pipeline runs it.
+  // Every consumed key holds one value; a list reaching a field rule makes its
+  // message contradict itself ("slug `demo` differs from the expected `demo`").
+  // `[]` means no value. Each hint must name the one fix the next run accepts,
+  // checked by applying it, not by reading the wording: "remove the line" for
+  // `slug` would have the pipeline read the file name `draft`. Run as the skill
+  // pipeline runs it.
   it("tells an explicit empty list the fix the next run accepts", () => {
     const pipeline: DraftValidationOptions = {
       ...OPTS,
@@ -900,7 +890,7 @@ describe("validateDraft — frontmatter", () => {
         "logo: [https://getdesign.kr/logos/demo.webp]",
       ],
       // An explicit `[]` is a list to YAML, unlike a bare `key:` (null), even
-      // where the site reads both as no value (#488 local review).
+      // where the site reads both as no value.
       ["name: 데모", "name: []"],
       ["slug: demo", "slug: []"],
       ["lang: ko", "lang: ko\nestimated_tokens: []"],
@@ -931,7 +921,7 @@ describe("validateDraft — frontmatter", () => {
     const zeroWidth = String.fromCharCode(0x200b)
     const hangulFiller = String.fromCharCode(0x3164)
     const brailleBlank = String.fromCharCode(0x2800)
-    // A symbol outside the BMP (#488 review): MUSICAL SYMBOL NULL NOTEHEAD.
+    // A symbol outside the BMP: MUSICAL SYMBOL NULL NOTEHEAD.
     const nullNotehead = String.fromCodePoint(0x1d159)
     for (const to of [
       'name: ""',
@@ -978,7 +968,7 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
   })
 
-  // #421 — shadows moved out of the body into frontmatter.
+  // Shadows live in frontmatter, not in a body fence.
   it("knows the elevation map", () => {
     const raw = makeDraft().replace(
       "lang: ko",
@@ -987,7 +977,6 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
   })
 
-  // #384 — the spec's component map is a real field, not a typo.
   it("knows the spec's components map", () => {
     const raw = makeDraft().replace(
       "lang: ko",
@@ -997,15 +986,11 @@ describe("validateDraft — frontmatter", () => {
   })
 })
 
-// ── where the retired rules' inputs go (#589) ───────────────────────────────
-// The validator used to block every shape on which the site's hand parser, the
-// line-based token readers and YAML disagreed (`misread-frontmatter-value`,
-// `nonbare-frontmatter-key`, `quoted-token-value`, `block-scalar-token-value`,
-// `unreadable-token-map`, the indentation rule). One reader now reads the
-// frontmatter for all of them (docs/adr/0011), so each input those rules
-// caught is one of: read as the same value (passes), blocked by another rule,
-// or blocked as YAML that does not read. Each row below is one such input and
-// its outcome — the whereabouts table of #589, pinned.
+// ── where the retired rules' inputs go ───────────────────────────────────────
+// One reader reads the frontmatter for every rule (docs/adr/0011, which names
+// the retired rules), so each input a retired rule caught is one of: read as
+// the same value (passes), blocked by another rule, or blocked as YAML that
+// does not read. Each row below is one such input and its outcome.
 
 describe("where the retired rules' inputs go (#589)", () => {
   const PIPELINE: DraftValidationOptions = {
@@ -1216,8 +1201,8 @@ describe("where the retired rules' inputs go (#589)", () => {
       `"lang": ko\n${broken}`,
       ["frontmatter-yaml-invalid"],
     ],
-    // list-frontmatter-value — reduced to a type check, so its old cross-reader
-    // message has nothing left to say about a block YAML cannot read.
+    // list-frontmatter-value — only a type check, so it has nothing to say about
+    // a block YAML cannot read.
     [
       "L1 a list in a block YAML cannot read",
       "lang: ko",
@@ -1275,8 +1260,8 @@ describe("where the retired rules' inputs go (#589)", () => {
       ["elevation-not-shadow"],
     ],
     // unreadable-token-map — the linter read a style the extractor did not.
-    // A style that is not a map with one of the four sized properties is now
-    // one shape rule's (`typography-style-shape`).
+    // A style that is not a map with a sized property is the shape rule's
+    // (`typography-style-shape`).
     [
       "U1 an inline style",
       "typography:",
@@ -1326,7 +1311,7 @@ describe("where the retired rules' inputs go (#589)", () => {
       ["frontmatter-yaml-invalid"],
     ],
     // Its colours half — the linter resolves a colour the extractor drops.
-    // Each such row is not OKLCH, so it is blocked where it is written (#597);
+    // Each such row is not OKLCH, so it is blocked where it is written;
     // a palette of nothing else also leaves the sidecar empty, which the
     // linter-against-extractor count names as well.
     [
@@ -1373,7 +1358,7 @@ describe("where the retired rules' inputs go (#589)", () => {
       "typography:\n  title:\n    fontSize: 24px\n    mobile:\n      fontSize: 20px",
       ["typography-style-shape"],
     ],
-    // frontmatter-parse — the fence it used to report is the read gate's now.
+    // frontmatter-parse — the unclosed fence is the read gate's to report.
     [
       "P1 a frontmatter with no closing fence",
       "\n---\n",
@@ -1491,7 +1476,7 @@ describe("where the retired rules' inputs go (#589)", () => {
   })
 
   it("passes the pipeline's quoted keys as the values they hold (N4–N10)", () => {
-    // In the pipeline a dropped slug read as the file name, `draft`, and a
+    // In the pipeline a dropped slug reads as the file name, `draft`, and a
     // dropped logo as none. Read once, both are the values written.
     for (const [from, to] of [
       ["slug: demo", '"slug": demo'],
@@ -1636,7 +1621,7 @@ describe("validateDraft — token fences", () => {
     )
   })
 
-  // Nine entries nest `###` groups inside `## Colors`; the section is the H2.
+  // Catalog entries nest `###` groups inside `## Colors`; the section is the H2.
   it("blocks a fence under an H3 inside a token section", () => {
     const raw = makeDraft({
       body: (sections) =>
@@ -1648,8 +1633,8 @@ describe("validateDraft — token fences", () => {
     expect(rulesOf(raw, OPTS, "block")).toContain("token-fence")
   })
 
-  // #421 — the entry is served verbatim as the standard DESIGN.md, and the
-  // official linter merges every body yaml fence into the frontmatter's schema
+  // The entry is served verbatim as the standard DESIGN.md, and the official
+  // linter merges every body yaml fence into the frontmatter's schema
   // namespace. Outside the four token sections the fence is not a token fence,
   // but it is no safer: it is the one shape that makes the raw file lint
   // differently from itself.
@@ -1675,9 +1660,9 @@ describe("validateDraft — token fences", () => {
   })
 
   // A ````md example that shows a ```yaml block is documentation, not a token
-  // fence, and must not flip the scanner: the inner ``` used to close the outer
-  // fence, so the example's rows were read as prose and the prose after it was
-  // swallowed as fence content.
+  // fence, and must not flip the scanner: if the inner ``` closed the outer
+  // fence, the example's rows would read as prose and the prose after it would
+  // be swallowed as fence content.
   it("reads a four-backtick example as one fence", () => {
     const raw = makeDraft({
       body: (sections) =>
@@ -1726,8 +1711,7 @@ describe("validateDraft — token fences", () => {
     expect(blocks.map((i) => i.rule)).not.toContain("missing-section")
   })
 
-  // Only what the fence could have swallowed is excused. A section left out
-  // before the fence opened is still reported in the same pass.
+  // Only what the fence could have swallowed is excused.
   it("still reports a section missing before an unclosed fence", () => {
     const raw = makeDraft({
       dropSection: "Shapes",
@@ -1797,7 +1781,7 @@ describe("validateDraft — official spec linter", () => {
   })
 
   it("blocks a document with no type scale", () => {
-    // `colors:` and `typography:` are the two required maps (#428).
+    // `colors:` and `typography:` are the two required maps.
     const raw = makeDraft().replace(/typography:\n(?: {2,}[^\n]*\n)+/, "")
     expect(rulesOf(raw, OPTS, "block")).toContain("spec-no-typography")
   })
@@ -1846,7 +1830,7 @@ describe("validateDraft — official spec linter", () => {
 
   it("stays quiet about the spec when the frontmatter itself is invalid", () => {
     // One cause, one message: an unparseable frontmatter already blocks, and
-    // the linter's empty model would add three wrong instructions to it.
+    // the linter's empty model would add wrong instructions to it.
     const raw = makeDraft().replace(
       "lang: ko",
       "lang: ko\nelevation:\n  s1: 0 1px 2px oklch(0 0 0 / 0.1)\n  s1: 0 2px 4px oklch(0 0 0 / 0.1)"
@@ -1897,7 +1881,7 @@ describe("validateDraft — official spec linter", () => {
   })
 
   it("blocks a key the linter reads as schema but does not know", () => {
-    // What a body yaml fence used to produce; a frontmatter typo does too.
+    // A body yaml fence produces it too, and so does a frontmatter typo.
     const raw = makeDraft().replace("lang: ko", "lang: ko\nease: linear")
     expect(rulesOf(raw, OPTS, "block")).toContain("spec-schema-key")
   })
@@ -1971,8 +1955,8 @@ describe("validateDraft — token values", () => {
   it("warns when a token's OKLCH does not match the hex annotated beside it", () => {
     // The hex comment is the provenance record; if the OKLCH beside it decodes to
     // a different colour, a downstream consumer copying the token renders the
-    // WRONG brand colour. Format-only checks can't catch this — every entry's
-    // OKLCH was hand-computed, and an audit found a systematic lightness bias.
+    // WRONG brand colour. Format-only checks can't catch this, since every
+    // entry's OKLCH is hand-computed.
     // #3182F6 is oklch(0.620 0.191 258); 0.42 lightness is far off.
     const raw = makeDraft({
       specFence: [
@@ -2039,10 +2023,9 @@ describe("validateDraft — token values", () => {
   })
 
   it("scales with chroma: catches a small hue error on a saturated colour", () => {
-    // The reason this rule measures ΔE instead of per-component bounds. Both
-    // rows below sit inside the OLD tolerance (ΔH ≤ 5°), but on a saturated
-    // colour a 4° error moves the rendered pixel ~37/255 — visibly wrong —
-    // while the same tolerance was far too loose to notice.
+    // The reason this rule measures ΔE instead of per-component bounds: on a
+    // saturated colour a 4° hue error visibly moves the rendered pixel, though
+    // a ΔH ≤ 5° bound would pass it.
     // #256EF4 is oklch(0.575 0.214 261); 257 is only 4° off yet must be caught.
     const saturated = makeDraft({
       specFence: [
@@ -2132,10 +2115,8 @@ describe("validateDraft — citations", () => {
 })
 
 describe("oklch-hex-mismatch — annotation forms", () => {
-  // The authoring gate advertises an OKLCH↔hex check, but its own pattern used
-  // to require the hex immediately after the `#` marker. Catalog files mostly
-  // write `# ≈ #HEX` or `# prose (#HEX)`, so a wrong conversion in those shapes
-  // sailed through `validate:draft` and was only caught by `audit:oklch`.
+  // Catalog files mostly write `# ≈ #HEX` or `# prose (#HEX)` rather than the
+  // hex right after the `#` marker, so the check has to read those shapes too.
   const wrong = "oklch(0.5 0.2 30)" // #58CF04 is nowhere near this
 
   it("flags a mismatch written as `# ≈ #hex`", () => {
@@ -2172,8 +2153,8 @@ describe("oklch-hex-mismatch — annotation forms", () => {
 
 // `## References` entries are citations, not prose. Their human description
 // routinely quotes a brand constant as provenance ("…brand.primaryColor:
-// #3182F6 예시…"), and URL masking strips the link but leaves that text, so the
-// prose rule fired on a line where an inline OKLCH would be pure clutter.
+// #3182F6 예시…"), and URL masking strips the link but leaves that text,
+// where an inline OKLCH would be pure clutter.
 describe("hex-in-prose — References is not prose", () => {
   it("ignores a hex inside a References entry description", () => {
     const raw = makeDraft({
@@ -2219,10 +2200,7 @@ describe("hex-in-prose — References is not prose", () => {
 })
 
 // ── audit-note format ────────────────────────────────────────────────────────
-// .claude/rules/audit-notes.md fixes the shape of a re-audit note: a `> **<label>(YYYY-MM-DD).**`
-// blockquote, at the head of its section, one per section. The rule existed for
-// one batch before it was broken nine times in a row — every violation was
-// caught by a human reviewer, which is why it is mechanical now.
+// The shape of a re-audit note is defined in .claude/rules/audit-notes.md.
 
 describe("audit-note format", () => {
   const NOTE = "> **대조 결과(2026-08-02).** 값 43개를 발행 팔레트와 맞춰 봤다."
@@ -2235,8 +2213,8 @@ describe("audit-note format", () => {
   })
 
   it("flags a note that is not the first paragraph of its section", () => {
-    // The failure this rule exists for: bezier and vapor-ui both buried the
-    // note under two paragraphs, so a reader met the values before the caveat.
+    // A note buried under other paragraphs has the reader meet the values
+    // before the caveat.
     const raw = makeDraft({
       body: (s) =>
         s.replace(
@@ -2324,8 +2302,8 @@ describe("audit-note format", () => {
   it("counts a second note under an H3 inside the same H2 section", () => {
     // The scope of "one note per section" is the standard H2. Resetting on any
     // `#{2,}` — the boundary `inReferences` needs to match `parseReferences` —
-    // would let a note tucked under a `### 서브섹션` restart the count, and 9 of
-    // 17 catalog entries have exactly that shape inside `## Colors`.
+    // would let a note tucked under a `### 서브섹션` restart the count, and
+    // catalog entries use that shape inside `## Colors`.
     const older = "> **팔레트 정정(2026-07-29).** 이전 라운드 결과다."
     const raw = makeDraft({
       body: (s) =>
@@ -2339,11 +2317,9 @@ describe("audit-note format", () => {
 })
 
 // ── frontmatter token rules ──────────────────────────────────────────────────
-// Tokens moved from body fences into frontmatter maps. The token rules kept
-// scanning the body, so they judged an empty region: a `#3182F6` written into
-// `colors:` passed `validate:catalog` outright. These tests fail if that
-// happens again — each asserts a finding the rule can only produce by actually
-// reading the frontmatter.
+// Tokens live in frontmatter maps, so each test asserts a finding the rule
+// can only produce by reading the frontmatter: a rule scanning the body
+// would judge an empty region and pass a `#3182F6` written into `colors:`.
 
 function draftWithFrontmatterColors(rows: Array<string>): string {
   return makeDraft({
@@ -2358,7 +2334,7 @@ function draftWithFrontmatterColors(rows: Array<string>): string {
       "logo: https://getdesign.kr/logos/demo.webp",
       "colors:",
       ...rows.map((r) => `  ${r}`),
-      // Required alongside `colors:` (#428), so the rows under test are the
+      // Required alongside `colors:`, so the rows under test are the
       // only thing that can fail.
       "typography:",
       "  body:",
@@ -2373,7 +2349,7 @@ function rulesFor(raw: string): Array<string> {
 }
 
 describe("colour reference rows the sidecar cannot resolve", () => {
-  // The extractor refuses these rather than drop the row (#626); the draft
+  // The extractor refuses these rather than drop the row; the draft
   // gate has to say so at Stage 6a2, not leave it to `pnpm tokens:build`.
   it("blocks references that loop, naming the loop", () => {
     const { issues } = validateDraft(
@@ -2412,8 +2388,6 @@ describe("colour reference rows the sidecar cannot resolve", () => {
     expect(nonColour).not.toContain("unresolvable-colour-ref")
   })
 
-  // One run names every problem: a missing key earlier in the map must not
-  // hide a loop below it, and a loop is named once, not once per row in it.
   it("names a loop even behind a missing key, once per loop", () => {
     const rules = rulesFor(
       draftWithFrontmatterColors([
@@ -2450,8 +2424,8 @@ describe("token rules read the frontmatter maps", () => {
 
   it("blocks a colour the sidecar would drop, even beside an OKLCH one", () => {
     // The linter reads a named colour or an upper-case function as a colour
-    // and the extractor keeps neither, so one mixed into an OKLCH palette left
-    // the sidecar while the gate passed (#597).
+    // and the extractor keeps neither, so one mixed into an OKLCH palette would
+    // leave the sidecar while the gate passed.
     for (const value of [
       "white",
       "transparent",
@@ -2569,7 +2543,7 @@ describe("token rules read the frontmatter maps", () => {
   })
 
   it("blocks a colour reference with no map name", () => {
-    // The linter drops it without a word, so nothing else would (#600).
+    // The linter drops it without a word, so nothing else would.
     expect(
       rulesFor(
         draftWithFrontmatterColors([
@@ -2666,7 +2640,7 @@ describe("token rules read the frontmatter maps", () => {
   })
 
   it("blocks a value that only opens like a reference", () => {
-    // Skipped as a reference, it was found by no reference check and dropped
+    // Skipped as a reference, it would meet no reference check and be dropped
     // by the sidecar.
     for (const value of ['"{not-a-reference"', '"{colors.brand} x"']) {
       expect(
@@ -2767,10 +2741,9 @@ describe("token rules read the frontmatter maps", () => {
   })
 })
 
-// ── the shapes a regex-only reader used to miss ───────────────────────────────
-// Every case below passed the gate before the fix, silently. They share one
-// cause: the frontmatter is real YAML now, but the rules approximated YAML with
-// regexes, and each approximation differed from the language in some corner.
+// ── shapes a regex reading of YAML misses ────────────────────────────────────
+// Each case below is a corner where a regex approximation of YAML differs
+// from the language, so the rules read the frontmatter as YAML does.
 
 /** Colour rows verbatim — the caller controls indentation, so a column-0 line
  *  (which YAML treats as still inside the map) can be exercised. */
@@ -2795,8 +2768,7 @@ function draftWithRawColorRows(rows: Array<string>): string {
 describe("quoting cannot hide a token from the rules", () => {
   // A bare `primary: #FF0038` is not valid YAML — the `#` opens a comment and
   // the value becomes null. So the quoted spelling is the ONLY way an author can
-  // actually write a hex, which made it the one spelling that had to be caught
-  // and the one that was not: the rule only rejected the form YAML rejects too.
+  // actually write a hex, and the one spelling the rule has to catch.
   it("blocks a quoted hex, in both quote styles", () => {
     for (const value of ['"#FF0038"', "'#FF0038'"]) {
       expect(
@@ -2810,9 +2782,8 @@ describe("quoting cannot hide a token from the rules", () => {
 describe("a column-0 comment does not end the token map", () => {
   it("keeps checking rows that follow one", () => {
     // YAML keeps the mapping open across a comment at any indentation. Reading
-    // the comment as the end of the map left every later token unexamined —
-    // measured on a real entry, 22 of 33 colours went unchecked while the
-    // validator printed PASSED.
+    // the comment as the end of the map would leave every later token
+    // unexamined while the validator printed PASSED.
     expect(
       rulesFor(
         draftWithRawColorRows([
@@ -2840,9 +2811,8 @@ describe("a column-0 comment does not end the token map", () => {
 
 describe("frontmatter must parse as YAML", () => {
   it("blocks a font stack whose leading quote breaks the document", () => {
-    // The historical failure: this exact shape made seven entries parse to zero
-    // tokens with every gate still green, because nothing in the repo read the
-    // frontmatter with a YAML parser.
+    // This shape parses to zero tokens, so a gate that does not read the
+    // frontmatter with a YAML parser stays green.
     const draft = makeDraft({
       frontmatter: [
         "---",
@@ -2890,7 +2860,7 @@ describe("indentation cannot hide a token either", () => {
   })
 
   it("reads a map indented by four spaces as the same tokens", () => {
-    // Indentation is YAML's business: four spaces is the same flat map (#589).
+    // Indentation is YAML's business: four spaces is the same flat map.
     expect(
       rulesFor(draftWithRawColorRows(["    primary: oklch(0.62 0.19 258)"]))
     ).toEqual(
@@ -2904,7 +2874,7 @@ describe("the token map's canonical shape is enforced, not just its values", () 
     // A VALID colour under a group key is the dangerous case: nothing objects
     // to the value, but the extractor reads the map's own rows, so the token
     // never reaches the sidecar — and `tokens:check` then agrees with the
-    // truncated file it just generated. Measured: 33 colours became 32.
+    // truncated file it just generated.
     expect(
       rulesFor(
         draftWithRawColorRows(["  brand:", "    primary: oklch(0.62 0.19 258)"])
@@ -2936,10 +2906,8 @@ describe("a BOM cannot switch the YAML check off", () => {
   ].join("\n")
 
   it("still reads keys through a BOM, so the unknown-key rule keeps working", () => {
-    // Two separate readers slice the frontmatter, and only one of them was
-    // pinned. `checkFrontmatterKeys` could lose its BOM strip with every other
-    // test still green — and that rule fails SILENTLY when it misses, since a
-    // key it never sees raises nothing.
+    // The unknown-key rule fails SILENTLY when it misses, since a key it never
+    // sees raises nothing: a lost BOM strip would leave every other test green.
     const withTypo = makeDraft({
       frontmatter: [
         "---",
@@ -3039,8 +3007,7 @@ describe("the elevation map is held to the token rules", () => {
 })
 
 describe("the spec's components map takes only what standard tools read", () => {
-  // #384 — no catalog gate read this map, so a quoted hex in a component slid
-  // past the OKLCH-only policy while validate:catalog and audit:oklch passed.
+  // A quoted hex in a component must not slip past the OKLCH-only policy.
   const withComponents = (rows: Array<string>) =>
     draftWithRawColorRows([
       "  brand: oklch(0.62 0.19 258)",
@@ -3058,8 +3025,8 @@ describe("the spec's components map takes only what standard tools read", () => 
     expect(rules).not.toContain("non-oklch-token-value")
   })
 
-  // #525 — each of these passed every gate: the linter keeps the value as raw
-  // text, a bare number or (unquoted reference) a YAML map, with no finding.
+  // The linter keeps each of these as raw text, a bare number or (unquoted
+  // reference) a YAML map, with no finding of its own.
   it.each([
     ["an unquoted reference", "backgroundColor: {colors.brand}", "YAML reads"],
     ["a multi-value shorthand", "padding: 12px 16px", "write one value"],
@@ -3218,7 +3185,7 @@ describe("the spec's components map takes only what standard tools read", () => 
 
   it("judges a one-line flow-map component's values like any other", () => {
     // YAML reads `{ … }` as the same component a block is, so its values are
-    // judged — this one is a literal colour (#589).
+    // judged — this one is a literal colour.
     const rules = rulesFor(
       withComponents(['  pill: { backgroundColor: "#FF0038" }'])
     )
@@ -3265,14 +3232,12 @@ describe("the spec's components map takes only what standard tools read", () => 
 })
 
 describe("every component value the gate admits is one the linter reads", () => {
-  // #525 — four review rounds each found a row the line-based check passed and
-  // the pinned linter did not read as a value (a number shape, a reference
-  // character, a no-break space, a missing space after the colon). This holds
-  // the two together: the gate may be stricter (it blocks a literal colour the
-  // linter would read), never looser. Cases are whole rows, so a fault in the
-  // row's own shape can be written down, not only one in its value — and a
-  // case may hold several, since a row the line scan skips hides best beside
-  // one it reads.
+  // Holds the line-based check to the pinned linter: a row the check passes
+  // must be one the linter reads as a value. The gate may be stricter (it
+  // blocks a literal colour the linter would read), never looser. Cases are
+  // whole rows, so a fault in the row's own shape can be written down, not only
+  // one in its value — and a case may hold several, since a row the line scan
+  // skips hides best beside one it reads.
   const rowsOf = (c: string | Array<string>) =>
     (typeof c === "string" ? [c] : c).map((r) =>
       r.startsWith(" ") ? r : `    ${r}`
@@ -3342,7 +3307,7 @@ describe("every component value the gate admits is one the linter reads", () => 
     `height: ${"1".repeat(62)}px`,
   ]
   // A block scalar has no quotes of its own: its value is the exact string
-  // YAML yields, and that string is what the linter tests (#589 review). So a
+  // YAML yields, and that string is what the linter tests. So a
   // reference is bare braces inside it, and quotes written inside stay in the
   // value — the linter reads `"{colors.primary}"` as text, not a reference.
   // A `|` or `>` header without `-` keeps a trailing newline, text again.
@@ -3455,7 +3420,7 @@ describe("every component value the gate admits is one the linter reads", () => 
 })
 
 describe("components as YAML reads them", () => {
-  // One reader decides what is there (#589): a head written `chip :` is the
+  // One reader decides what is there: a head written `chip :` is the
   // component `chip` to YAML, so only the empty one above it is named.
   it("names the component YAML reads as empty, and only that", () => {
     const rules = rulesFor(
@@ -3554,8 +3519,7 @@ describe("components as YAML reads them", () => {
 
 describe("nesting, in every token map", () => {
   it("applies the flat-shape rule to spacing and rounded too", () => {
-    // The colour map was the only one checked, but the sidecar reads all
-    // three as flat maps.
+    // The sidecar reads `spacing` and `rounded` as flat maps too.
     for (const map of ["spacing", "rounded"]) {
       const draft = makeDraft({
         frontmatter: [
@@ -3578,9 +3542,8 @@ describe("nesting, in every token map", () => {
 })
 
 describe("every map in the table reaches every rule its traits name", () => {
-  // #432: these rules used to keep their own lists of map names, and a map
-  // missing from one was skipped in silence. Driving the cases from the table
-  // means a new map gets them without anyone writing a test for it.
+  // Driving the cases from the table means a new map gets them without anyone
+  // writing a test for it, and a map a rule skips fails here, not in silence.
   const draftWithMap = (map: string, rows: Array<string>, body = "") =>
     makeDraft({
       frontmatter: [
@@ -3605,7 +3568,7 @@ describe("every map in the table reaches every rule its traits name", () => {
     FRONTMATTER_MAPS
   )) {
     it(`${map}: a block scalar is judged as the same value on one line`, () => {
-      // YAML reads `>` + `x` as `x`; so does every rule (#589).
+      // YAML reads `>` + `x` as `x`; so does every rule.
       expect(rulesFor(draftWithMap(map, ["  a: >", "    x"]))).toEqual(
         rulesFor(draftWithMap(map, ["  a: x"]))
       )
@@ -3635,9 +3598,9 @@ describe("every map in the table reaches every rule its traits name", () => {
 
 describe("working notes never reach a published entry", () => {
   it("blocks an author-facing marker left in the body", () => {
-    // The migration script writes one above rows it could not place, and eight
-    // entries shipped with it. Nothing looked: an HTML comment is not a token,
-    // not prose the citation rules judge, and not a heading.
+    // The migration script writes one above rows it could not place, and nothing
+    // else looks: an HTML comment is not a token, not prose the citation rules
+    // judge, and not a heading.
     for (const marker of [
       "<!-- 이전 시 보존된 값. 산문으로 다듬을 것. -->",
       "<!-- TODO: 값 확인 -->",
@@ -3687,8 +3650,8 @@ describe("every {map.name} reference names a declared key", () => {
   })
 
   it("blocks a key the map does not declare", () => {
-    // The shape the sweep found most: a prefix the frontmatter key carries and
-    // the reference dropped (`{rounded.pill}` against `radius-pill`).
+    // The common shape: a prefix the frontmatter key carries and the reference
+    // dropped (`{rounded.pill}` against `radius-pill`).
     const issues = refIssues(draftWithRefs("버튼은 `{colors.brand}` 채움이다"))
     expect(issues.map((i) => i.severity)).toEqual(["block"])
     expect(issues[0].fix).toContain("`{colors.brand}`")
@@ -3746,9 +3709,8 @@ describe("every {map.name} reference names a declared key", () => {
   })
 
   it("blocks a pattern no declared key matches", () => {
-    // vapor-ui wrote `{colors.background-{intent}-100}` against keys spelled
-    // `color-background-primary-100` — the same dropped prefix as its 71 plain
-    // references, invisible while only name-shaped references were read.
+    // A pattern can drop the prefix too: `{colors.background-{intent}-100}`
+    // against keys spelled `color-background-primary-100`.
     const [issue] = refIssues(
       draftWithRefs("배경은 `{colors.background-{intent}-100}` 이다")
     )
@@ -3756,8 +3718,8 @@ describe("every {map.name} reference names a declared key", () => {
   })
 
   it("blocks shorthand that is not one reference", () => {
-    // toss wrote `{motion.dur-fast/base/slow}`; a name-shaped pattern let it
-    // through while every other motion reference in the file was fixed.
+    // `{motion.dur-fast/base/slow}` packs three names into one, and a
+    // name-shaped pattern would let it through.
     const [issue] = refIssues(
       draftWithRefs("색은 `{colors.primary/surface}` 중 하나다")
     )
@@ -3767,7 +3729,7 @@ describe("every {map.name} reference names a declared key", () => {
   it("does not mistake inline code at the start of a line for a fence", () => {
     // Read as a fence, ```yaml``` would open one that never closes and hide
     // every reference after it; scanBody already reads it as prose. The
-    // inline code has to START a line — mid-line it was never at risk.
+    // inline code has to START a line — mid-line it is not at risk.
     const raw = draftWithRefs(
       "본문이다.\n\n```yaml``` 는 쓰지 않는다.\n\n`{colors.brand}` 이다"
     )
@@ -3831,8 +3793,8 @@ describe("every {map.name} reference names a declared key", () => {
 
   it("still blocks a yaml fence nested in a list item", () => {
     // A fence inside `- ` item content sits four spaces in. Restricting fence
-    // markers to three spaces (as for top-level CommonMark) let it slip past
-    // body-yaml-fence; the block gate keeps reading any indent.
+    // markers to three spaces (as for top-level CommonMark) would let it slip
+    // past body-yaml-fence; the block gate keeps reading any indent.
     const raw = draftWithRefs(
       "본문이다.\n\n- 그림자 예시:\n\n    ```yaml\n    card: 0 1px 2px oklch(0 0 0 / 0.1)\n    ```"
     )
@@ -3994,7 +3956,7 @@ describe("every {map.name} reference names a declared key", () => {
 
   it("reads a namespace with a hyphen, digit or underscore", () => {
     // Named after CSS properties or a second palette; a letters-only namespace
-    // let each of these skip the check entirely.
+    // would let each of these skip the check entirely.
     const fixes = refIssues(
       draftWithRefs(
         "`{z-index.modal}` · `{colors2.primary}` · `{line_height.body}`"
