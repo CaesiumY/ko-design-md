@@ -4802,6 +4802,18 @@ describe("a font list a browser would drop", () => {
     '"Pretendard Variable, Pretendard',
     "Pretendard /* a",
     "inherit, Pretendard",
+    // The CSS Fonts examples of names that need quotes.
+    "Red/Black, sans-serif",
+    '"Lucida" Grande, sans-serif',
+    "Ahem!, sans-serif",
+    "test@foo, sans-serif",
+    "#POUND, sans-serif",
+    "Hawaii 5-0, sans-serif",
+    // Keyword positions Chromium drops.
+    "Pretendard, sans-serif Apple SD Gothic Neo",
+    "Monospace Neo, serif",
+    String.raw`\73 erif Foo`,
+    "default",
   ])("blocks the list %j", (list) => {
     expect(issuesOf(inStack(JSON.stringify(list)))).toHaveLength(1)
   })
@@ -4809,13 +4821,38 @@ describe("a font list a browser would drop", () => {
   it.each([
     "Pretendard, sans-serif;",
     "Pretendard !important",
+    "Pretendard 400",
     "{fonts.font-sans}",
     "var(--font-sans), serif",
     "font-family: Pretendard",
-  ])("asks for names alone in %j, not for quotes", (list) => {
-    const fix = fixOf(inStack(JSON.stringify(list)))
-    expect(fix).toContain("family names")
-    expect(fix).not.toContain("in quotes")
+  ])("offers deleting what is no name, in %j", (list) => {
+    expect(fixOf(inStack(JSON.stringify(list)))).toContain(
+      "delete it: the list holds family names only"
+    )
+  })
+
+  it("says a comma is missing after a generic keyword", () => {
+    const fix = fixOf(inStack("Pretendard, sans-serif Apple SD Gothic Neo"))
+    expect(fix).toContain("`sans-serif Apple SD Gothic Neo`")
+    expect(fix).toContain("missing comma")
+  })
+
+  // The quotes a name takes depend on how YAML wraps the value.
+  it.each([
+    [
+      '"Inter, BM HANNA 11yrs, serif"',
+      "'BM HANNA 11yrs'",
+      `"Inter, 'BM HANNA 11yrs', serif"`,
+    ],
+    [
+      "'Inter, BM HANNA 11yrs, serif'",
+      '"BM HANNA 11yrs"',
+      `'Inter, "BM HANNA 11yrs", serif'`,
+    ],
+  ])("offers a quote %s can hold", (written, name, fixed) => {
+    expect(fixOf(inStack(written))).toContain(`\`${name}\``)
+    expect(issuesOf(inStack(fixed))).toEqual([])
+    expect(rulesOf(inStack(fixed))).not.toContain("frontmatter-yaml-invalid")
   })
 
   // Quoting `1x` here would leave the list as broken as before.
@@ -4832,6 +4869,9 @@ describe("a font list a browser would drop", () => {
     String.raw`"Roboto, \"Noto Sans KR\", sans-serif"`,
     `'"11st Gothic", sans-serif'`,
     "inherit",
+    "PT Serif, serif",
+    "Some Math, ui-serif, emoji",
+    `'"Foo, Bar", "default", "sans-serif Neo"'`,
   ])("passes %s", (value) => {
     expect(issuesOf(inStack(value))).toEqual([])
     expect(issuesOf(inStyle(value))).toEqual([])
@@ -4844,6 +4884,10 @@ describe("a font list a browser would drop", () => {
       expect(fixOf(inStack(value))).toContain("one line of text")
     }
   )
+
+  it("blocks a map under a `fonts:` row", () => {
+    expect(fixOf(inStack("\n    ko: Pretendard"))).toContain("one line of text")
+  })
 
   it("leaves a nested map under a style to the style shape rule", () => {
     const raw = inStyle("\n      ko: Pretendard")
