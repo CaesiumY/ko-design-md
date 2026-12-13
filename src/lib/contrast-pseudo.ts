@@ -36,6 +36,12 @@ interface Radius {
 /** The four corner radii as lengths, top-left first and clockwise. */
 type Radii = [Radius, Radius, Radius, Radius]
 
+/** One side of a border in `borderBands`: whether it draws, and where. */
+interface SideBand {
+  drawn: boolean
+  band: Rect
+}
+
 /** One side of a border: its computed style, and its colour as read back. */
 export interface BorderSide {
   style: string
@@ -505,24 +511,49 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
   if (p.content !== EMPTY_CONTENT) return null
   if (p.backdropFilter !== "none") return null
   const v = box.lengths
-  const widths: [number, number, number, number] = [
-    v.borderTopWidth,
-    v.borderRightWidth,
-    v.borderBottomWidth,
-    v.borderLeftWidth,
+  const left = box.x
+  const top = box.y
+  const right = box.x + box.w
+  const bottom = box.y + box.h
+  const side = (
+    border: BorderSide,
+    width: number,
+    band: (w: number) => Rect
+  ): SideBand => ({
+    drawn:
+      width > 0 &&
+      border.style !== "none" &&
+      border.style !== "hidden" &&
+      !transparent(border.colour),
+    band: band(width),
+  })
+  const sides: [SideBand, SideBand, SideBand, SideBand] = [
+    side(p.borders[0], v.borderTopWidth, (w) => ({
+      left,
+      top,
+      right,
+      bottom: top + w,
+    })),
+    side(p.borders[1], v.borderRightWidth, (w) => ({
+      left: right - w,
+      top,
+      right,
+      bottom,
+    })),
+    side(p.borders[2], v.borderBottomWidth, (w) => ({
+      left,
+      top: bottom - w,
+      right,
+      bottom,
+    })),
+    side(p.borders[3], v.borderLeftWidth, (w) => ({
+      left,
+      top,
+      right: left + w,
+      bottom,
+    })),
   ]
-  const [wTop, wRight, wBottom, wLeft] = widths
-  const sideDrawn = (side: BorderSide, width: number): boolean =>
-    width > 0 &&
-    side.style !== "none" &&
-    side.style !== "hidden" &&
-    !transparent(side.colour)
-  const [bTop, bRight, bBottom, bLeft] = p.borders
-  const dTop = sideDrawn(bTop, wTop)
-  const dRight = sideDrawn(bRight, wRight)
-  const dBottom = sideDrawn(bBottom, wBottom)
-  const dLeft = sideDrawn(bLeft, wLeft)
-  if (!(dTop || dRight || dBottom || dLeft)) return []
+  if (!sides.some((s) => s.drawn)) return []
   const [rtl, rtr, rbr, rbl] = mapFour(p.radii, (r) =>
     radiusOf(r, box.w, box.h)
   )
@@ -533,32 +564,23 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
     return null
   }
 
-  const left = box.x
-  const top = box.y
-  const right = box.x + box.w
-  const bottom = box.y + box.h
-  const sides: Array<[boolean, Rect]> = [
-    [dTop, { left, top, right, bottom: top + wTop }],
-    [dRight, { left: right - wRight, top, right, bottom }],
-    [dBottom, { left, top: bottom - wBottom, right, bottom }],
-    [dLeft, { left, top, right: left + wLeft, bottom }],
-  ]
-  const bands: Array<Rect> = []
-  for (const [on, band] of sides) {
-    if (on) bands.push(band)
-  }
+  const bands = sides.filter((s) => s.drawn).map((s) => s.band)
   // Corners top-left first and clockwise, each with the two sides that meet
   // there (sides are top, right, bottom, left).
   const [tl, tr, br, bl] = corners
+  const [onTop, onRight, onBottom, onLeft] = mapFour(sides, (s) => s.drawn)
   const squares: Array<[boolean, Rect]> = [
-    [dTop || dLeft, { left, top, right: left + tl.rx, bottom: top + tl.ry }],
-    [dTop || dRight, { left: right - tr.rx, top, right, bottom: top + tr.ry }],
+    [onTop || onLeft, { left, top, right: left + tl.rx, bottom: top + tl.ry }],
     [
-      dRight || dBottom,
+      onTop || onRight,
+      { left: right - tr.rx, top, right, bottom: top + tr.ry },
+    ],
+    [
+      onRight || onBottom,
       { left: right - br.rx, top: bottom - br.ry, right, bottom },
     ],
     [
-      dBottom || dLeft,
+      onBottom || onLeft,
       { left, top: bottom - bl.ry, right: left + bl.rx, bottom },
     ],
   ]
