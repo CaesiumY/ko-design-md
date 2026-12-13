@@ -53,6 +53,10 @@ describe("findUserFolderPath", () => {
     ["주소 뒤에 띄어 쓰지 않은 경로", `https://x.dev/aC:/${USERS}/kim`],
     ["VS Code 파일 주소", `vscode-file://vscode-app/c:/${USERS}/kim/x`],
     ["git+file 주소", `git+file:///C:/${USERS}/kim/repo`],
+    ["퍼센트 인코딩한 파일 주소", `file:///c%3A/${USERS}/kim/repo`],
+    ["빗금을 인코딩한 주소 경로", `file:///c%3A%2F${USERS}%2Fkim`],
+    ["JSON 의 빗금 이스케이프", `"${BS}/${USERS}${BS}/kim${BS}/x"`],
+    ["JSON 의 윈도 경로", `"C:${BS}${BS}${USERS}${BS}${BS}kim"`],
     ["주소 옆 칸의 AppData", `|https://x.dev|${APPDATA}${BS}Local${BS}x|`],
     [
       "주소 안의 AppData 뒤에 진짜 AppData 경로",
@@ -188,6 +192,20 @@ describe("parseAddedLines", () => {
         text: "첫 줄",
       },
     ])
+  })
+
+  it("이름에 공백이 든 파일의 머리 끝 탭을 경로에 넣지 않는다", () => {
+    const spaced = [
+      `${COMMIT_MARK}abab777 공백 이름`,
+      "",
+      "diff --git a/sp ace.md b/sp ace.md",
+      "--- a/sp ace.md\t",
+      "+++ b/sp ace.md\t",
+      "@@ -0,0 +1 @@",
+      "+줄",
+      "",
+    ].join("\n")
+    expect(parseAddedLines(spaced).map((a) => a.file)).toEqual(["sp ace.md"])
   })
 
   it("끝 줄바꿈 없음 표시 줄은 줄 번호를 세지 않는다", () => {

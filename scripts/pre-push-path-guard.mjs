@@ -54,6 +54,25 @@ const URL_PATTERN =
  * @returns {string | null}
  */
 export function findUserFolderPath(line) {
+  const found = findInLine(line)
+  if (found !== null) return found
+  const decoded = decodePathMarks(line)
+  return decoded === line ? null : findInLine(decoded)
+}
+
+/**
+ * 파일 주소의 퍼센트 인코딩(%3A, %2F, %5C)과 JSON 의 빗금 이스케이프(\/)를 푼다.
+ * VS Code 는 윈도 경로를 file:///c%3A/... 로 적고, JSON 은 / 를 \/ 로 적기도 한다.
+ */
+function decodePathMarks(line) {
+  return line
+    .replace(/%3A/gi, ":")
+    .replace(/%2F/gi, "/")
+    .replace(/%5C/gi, "\\")
+    .replaceAll("\\/", "/")
+}
+
+function findInLine(line) {
   for (const pattern of USER_FOLDER_PATTERNS) {
     const match = pattern.exec(line)
     if (match) return match[0]
@@ -142,8 +161,10 @@ export function parseAddedLines(log) {
 
 /** `+++ b/경로` 의 경로. 지운 파일(/dev/null)은 null. */
 function targetPath(spec) {
+  // 이름에 공백이 든 파일은 git 이 머리 끝에 탭을 붙인다.
+  const bare = spec.replace(/\t$/, "")
   const unquoted =
-    spec.startsWith('"') && spec.endsWith('"') ? spec.slice(1, -1) : spec
+    bare.startsWith('"') && bare.endsWith('"') ? bare.slice(1, -1) : bare
   if (unquoted === "/dev/null") return null
   return unquoted.startsWith("b/") ? unquoted.slice(2) : unquoted
 }
