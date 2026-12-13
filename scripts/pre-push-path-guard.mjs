@@ -27,9 +27,10 @@ const DOC_PLACEHOLDERS = [
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
 // 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면
 // 실제 경로가 아니다. 정규식 기호([, ., ^, *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정
-// 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다.
+// 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다. 숫자만으로 된 마디는 API
+// 경로의 ID(/Users/42)로 보아 이름이 아니다.
 const NAME =
-  String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}|\.\.\.|…)` +
+  String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}|\d+|\.\.\.|…)` +
   SEGMENT_END +
   ")" +
   SEGMENT_CHAR +
@@ -41,9 +42,12 @@ const WHOLE_NAME = new RegExp(`^${NAME}$`)
 const USERS_SEGMENT_BEFORE = /Users[\\/]+([^\\/]*)[\\/]+$/i
 
 const USER_FOLDER_PATTERNS = [
-  // 드라이브 문자 뒤의 Users 폴더. 드라이브 문자만 찾으면 https:// 의 "s:/" 에 걸린다.
+  // 드라이브 문자(C:) 또는 UNC 관리 공유(\\host\c$) 뒤의 Users 폴더. 드라이브 문자만 찾으면
+  // https:// 의 "s:/" 에 걸린다.
   new RegExp(
-    String.raw`(?<![A-Za-z0-9])[A-Za-z]:[\\/]+Users[\\/]+` + NAME,
+    String.raw`(?:(?<![A-Za-z0-9])[A-Za-z]:|(?:\\\\|//)[^\\/\s]+[\\/]+[A-Za-z]\$)` +
+      String.raw`[\\/]+Users[\\/]+` +
+      NAME,
     "i"
   ),
   // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
@@ -296,6 +300,8 @@ function addedLinesIn(revs) {
     "--unified=0",
     "--no-color",
     "--no-ext-diff",
+    // 바이너리(속성의 binary, -diff 포함)는 --text 로 풀지 않는다. 이미지와 글꼴을 올릴 때마다
+    // 큰 내용을 글로 읽게 되기 때문이다. 그래서 속성으로 바이너리가 된 글 파일은 보지 않는다.
     "--no-textconv",
     "--no-renames",
     "--cc",
