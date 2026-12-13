@@ -37,7 +37,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "ridi",
   "samsung-one-ui",
   "seed-design",
-  "socar",
   "teamsparta",
   "toss",
   "vapor-ui",
