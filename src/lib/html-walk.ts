@@ -143,7 +143,8 @@ function parseAttrs(attrs: string): {
   selfClosing: boolean
 } {
   const map = new Map<string, string>()
-  const isSpace = (c: string): boolean => c === " " || /\s/.test(c)
+  const isSpace = (c: string | undefined): boolean =>
+    c !== undefined && (c === " " || /\s/.test(c))
   let selfClosing = false
   let j = 0
   while (j < attrs.length) {
@@ -264,7 +265,8 @@ export function startTagsOf(html: string): Array<StartTag> {
           .map((mark) => ({ at: html.indexOf(mark, lt + 4), mark }))
           .filter((end) => end.at !== -1)
           .sort((a, b) => a.at - b.at)
-        i = ends.length === 0 ? html.length : ends[0].at + ends[0].mark.length
+        const [first] = ends
+        i = first === undefined ? html.length : first.at + first.mark.length
       }
       continue
     }
@@ -369,8 +371,7 @@ export interface WalkHandlers<T> {
 export function walkHtml<T>(html: string, h: WalkHandlers<T>): void {
   const body = bodyOf(html)
   const stack: Array<WalkNode<T>> = []
-  const top = (): WalkNode<T> | null =>
-    stack.length > 0 ? stack[stack.length - 1] : null
+  const top = (): WalkNode<T> | null => stack[stack.length - 1] ?? null
 
   const open = (
     tag: string,
@@ -424,7 +425,7 @@ export function walkHtml<T>(html: string, h: WalkHandlers<T>): void {
       // 풀리면 그 뒤 계수가 전부 어긋나는데, 파서도 이 경우를 버린다.
       let at = -1
       for (let k = stack.length - 1; k >= 0; k--) {
-        if (stack[k].tag === tag) {
+        if (stack[k]?.tag === tag) {
           at = k
           break
         }

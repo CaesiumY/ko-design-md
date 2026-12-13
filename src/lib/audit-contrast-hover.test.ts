@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { hoverDelta } from "../../scripts/audit-contrast-sweep"
+import { defined } from "./defined"
 import type { Finding } from "./contrast-report"
 
 // The hover pass re-measures every element on the page, so a key that is too
@@ -45,7 +46,7 @@ describe("hoverDelta", () => {
       [hovered({ verdict: "indeterminate", blockers: ["filter"] })]
     )
     expect(got).toHaveLength(1)
-    expect(got[0].blockers).toEqual(["filter"])
+    expect(defined(got[0], "the hover finding").blockers).toEqual(["filter"])
   })
 
   it("keeps a row whose verdict hover changed without the ratio moving much", () => {

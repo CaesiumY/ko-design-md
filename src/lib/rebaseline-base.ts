@@ -13,6 +13,7 @@ import {
   parseOriginBranch,
   remoteCommit,
 } from "./gates-premerge"
+import { defined } from "./defined"
 import type { PremergeBase } from "./gates-premerge"
 
 export interface RebaselineArgs {
@@ -37,7 +38,7 @@ export function parseRebaselineArgs(
   let from: string | undefined
   let base: PremergeBase | undefined
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
+    const a = defined(argv[i], `argument ${i}`)
     if (a === "--from" || a === "--base") {
       const val = argv.at(++i)
       if (val === undefined || val === "" || val.startsWith("--")) {

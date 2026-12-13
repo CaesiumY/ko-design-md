@@ -2,6 +2,7 @@
 // them another session may already be on. CLI wrapper:
 // scripts/issues-frontier.ts, which runs `gh` and `git`; what counts as
 // blocked or taken is decided here, where it is unit-tested.
+import { defined } from "./defined"
 
 /**
  * True when `text` (a branch name or a commit subject) names issue `n`: the
@@ -330,10 +331,11 @@ const ITEM_TEXT = /^( *)([-*+]|\d+[.)])([ \t]+)/
 const itemTextColumn = (line: string, above: number | null) => {
   const item = RULE.test(line) ? null : ITEM_TEXT.exec(line)
   if (item === null) return null
-  const indent = item[1].length
+  const indent = defined(item[1], "the item's indent").length
   if (indent > 3 && (above === null || indent >= above + 4)) return null
-  const gap = item[3].length >= 5 ? 1 : item[3].length
-  return indent + item[2].length + gap
+  const spaces = defined(item[3], "the space after the list marker").length
+  const gap = spaces >= 5 ? 1 : spaces
+  return indent + defined(item[2], "the list marker").length + gap
 }
 const INDENTED_FENCE = /^( +)(`{3,}(?=[^`]*$)|~{3,})/
 const leavesContainer = (line: string, fence: OpenFence) =>
@@ -374,9 +376,10 @@ function visibleLines(body: string): Array<string> {
     }
     const opener = inComment ? null : FENCE.exec(line)
     if (opener !== null) {
-      const prefix = line.slice(0, opener[0].length - opener[1].length)
+      const mark = defined(opener[1], "the opening fence's mark")
+      const prefix = line.slice(0, opener[0].length - mark.length)
       fence = {
-        mark: opener[1],
+        mark,
         quoted: prefix.includes(">"),
         indent: AFTER_LIST_MARKER.test(prefix) ? prefix.length : null,
       }
@@ -386,9 +389,13 @@ function visibleLines(body: string): Array<string> {
     if (
       indented !== null &&
       itemText !== null &&
-      indented[1].length <= itemText + 3
+      defined(indented[1], "the fence's indent").length <= itemText + 3
     ) {
-      fence = { mark: indented[2], quoted: false, indent: itemText }
+      fence = {
+        mark: defined(indented[2], "the indented fence's mark"),
+        quoted: false,
+        indent: itemText,
+      }
       continue
     }
     const closesLater = all.slice(i + 1).some((later) => later.includes("-->"))
@@ -407,8 +414,14 @@ function visibleLines(body: string): Array<string> {
 const LIST_ITEM = /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]/
 const ITEM_CONTINUATION = /^(?: {2,}|\t)\S/
 const BLOCKED_BY_LEAD = new RegExp(BLOCKED_BY_LINE.source, "i")
-const leadsList = (line: string) =>
-  BLOCKED_BY_LEAD.exec(line)?.[2].replace(/[*_:\s]/g, "") === ""
+const leadsList = (line: string) => {
+  const match = BLOCKED_BY_LEAD.exec(line)
+  if (match === null) return false
+  return (
+    defined(match[2], "the text after `Blocked by`").replace(/[*_:\s]/g, "") ===
+    ""
+  )
+}
 
 function blockedBySection(
   lines: Array<string>,
@@ -435,11 +448,15 @@ function blockedBySection(
     const heading = HEADING.exec(line)
     if (blockedBy) {
       // A Blocked by heading nested in a section keeps the outer level.
-      sectionLevel = Math.min(sectionLevel ?? 6, blockedBy[1].length)
-      if (namesOpen(blockedBy[2], open)) return true
+      const level = defined(blockedBy[1], "the heading's # marks").length
+      sectionLevel = Math.min(sectionLevel ?? 6, level)
+      if (namesOpen(defined(blockedBy[2], "the heading's text"), open)) {
+        return true
+      }
     } else if (heading && sectionLevel !== null) {
-      if (heading[1].length <= sectionLevel) sectionLevel = null
-      else if (namesOpen(line, open)) return true
+      if (defined(heading[1], "the heading's # marks").length <= sectionLevel) {
+        sectionLevel = null
+      } else if (namesOpen(line, open)) return true
     } else if (RULE.test(line)) {
       sectionLevel = null
     } else if (sectionLevel !== null && namesOpen(line, open)) {
@@ -451,7 +468,9 @@ function blockedBySection(
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   const lines = visibleLines(body)
-  for (const [, colon, rest] of lines.join("\n").matchAll(BLOCKED_BY_LINE)) {
+  for (const [, colon, rest = ""] of lines
+    .join("\n")
+    .matchAll(BLOCKED_BY_LINE)) {
     if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
     if (namesOpen(rest, open)) return true
   }
@@ -555,14 +574,18 @@ export function formatFrontier(frontier: Frontier): Array<string> {
       r.issue.title,
     ]),
   ]
+  const cell = (row: Array<string>, col: number) =>
+    defined(row[col], `column ${col} of a table row`)
   const widths = [0, 1, 2].map((col) =>
-    Math.max(...table.map((row) => displayWidth(row[col])))
+    Math.max(...table.map((row) => displayWidth(cell(row, col))))
   )
   const render = (row: Array<string>) =>
-    [...widths.map((w, col) => pad(row[col], w + 2)), row[3]].join("")
-  lines.push(render(table[0]))
+    [...widths.map((w, col) => pad(cell(row, col), w + 2)), cell(row, 3)].join(
+      ""
+    )
+  lines.push(render(defined(table[0], "the table's header row")))
   ordered.forEach((r, index) => {
-    lines.push(render(table[index + 1]))
+    lines.push(render(defined(table[index + 1], `table row ${index + 1}`)))
     for (const clue of r.clues) lines.push(`        - ${clue}`)
   })
   return lines

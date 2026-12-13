@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import { describe, expect, it } from "vitest"
 import { findUnregisteredAssetReads } from "./skill-asset-path-guard"
+import { defined } from "./defined"
 
 const BOARD_PREP_TEST = ".claude/skills/design-md/board-prep/fixtures.test.ts"
 const SRC_TEST = "src/lib/example.test.ts"
@@ -173,9 +174,12 @@ describe("findUnregisteredAssetReads", () => {
   })
 
   it("says why it blocks and how to fix it", () => {
-    const [finding] = findUnregisteredAssetReads(
-      BOARD_PREP_TEST,
-      "const u = import.meta.url"
+    const finding = defined(
+      findUnregisteredAssetReads(
+        BOARD_PREP_TEST,
+        "const u = import.meta.url"
+      )[0],
+      "the finding"
     )
     expect(finding.message).toContain("src/lib/skill-asset-paths.ts")
     expect(finding.message).toContain("process.cwd()")

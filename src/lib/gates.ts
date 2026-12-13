@@ -8,6 +8,7 @@
 // shell expansion inside an env value); that edit is reviewed like any other.
 
 import { parse } from "yaml"
+import { defined } from "./defined"
 
 export interface GateStep {
   /** A package.json script name, run as `pnpm run <script>`. */
@@ -215,7 +216,8 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
   const scripts: Array<CiStep> = []
   for (const step of steps) {
     if (typeof step.uses === "string") {
-      if (SETUP_ACTIONS.includes(step.uses.split("@")[0])) {
+      const [action = ""] = step.uses.split("@")
+      if (SETUP_ACTIONS.includes(action)) {
         refuseHiddenSettings(step, step.uses)
         continue
       }
@@ -241,7 +243,7 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
           'A `${{ }}` value belongs in the step\'s `env`, passed to the script as `"$NAME"`'
       )
     }
-    const script = match[1]
+    const script = defined(match[1], "the pnpm script name")
     if (PNPM_COMMANDS.has(script)) {
       throw new Error(
         `CI build step \`${line}\` uses pnpm's own \`${script}\` command; ` +
@@ -354,8 +356,14 @@ export function parseGatesArgs(
   argv: ReadonlyArray<string>
 ): ReadonlyArray<GateStep> | null {
   if (argv.length === 0) return GATE_STEPS
-  if (argv.length === 2 && argv[0] === "--base" && BASE_REF.test(argv[1])) {
-    return withBase(GATE_STEPS, argv[1])
+  const [flag, ref] = argv
+  if (
+    argv.length === 2 &&
+    flag === "--base" &&
+    ref !== undefined &&
+    BASE_REF.test(ref)
+  ) {
+    return withBase(GATE_STEPS, ref)
   }
   return null
 }

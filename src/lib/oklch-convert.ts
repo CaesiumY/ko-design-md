@@ -7,6 +7,7 @@
 // `./contrast-pairs` and `./contrast-gradient` go back to sRGB through `oklabToRgb`.
 // The round trip in `oklch-convert.test.ts` (hex → Oklab → the same 8-bit channels)
 // is the test that holds it to the forward transform.
+import { defined } from "./defined"
 
 export interface Oklab {
   L: number
@@ -126,11 +127,11 @@ export function parseOklch(
       value.trim()
     )
   if (!m) return null
-  const [L, C, H] = [m[1], m[2], m[3]].map(Number)
+  const L = Number(defined(m[1], "the lightness"))
+  const C = Number(defined(m[2], "the chroma"))
+  const H = Number(defined(m[3], "the hue"))
   if (![L, C, H].every(Number.isFinite)) return null
-  // An optional group the input skipped is `undefined` at run time, whatever
-  // `RegExpExecArray`'s element type says.
-  const alphaText = m[4] as string | undefined
+  const alphaText = m[4]
   const alpha =
     alphaText === undefined
       ? null

@@ -5,6 +5,7 @@ import {
   externalFontListProblems,
   externalFontUrls,
 } from "./preview-external-fonts"
+import { defined } from "./defined"
 
 const ROOT = process.cwd()
 
@@ -116,7 +117,7 @@ describe("license and notice consistency", () => {
     const section = notice.slice(start, notice.indexOf("Asset inventory —"))
 
     const listed = [...section.matchAll(/^ {4}(\S+)\s/gm)]
-      .map((m) => m[1])
+      .map((m) => defined(m[1], "a listed preview asset"))
       .sort()
 
     const previewRoot = join(ROOT, "public/preview")
@@ -167,7 +168,7 @@ describe("license and notice consistency", () => {
     ).toBeGreaterThan(0)
 
     const listed = [...inventorySection.matchAll(/^ {2}(\S+)\s/gm)]
-      .map((match) => match[1])
+      .map((match) => defined(match[1], "a listed logo file"))
       .filter((name) => LOGO_IMAGE_EXTENSIONS.test(name))
       .sort()
 
@@ -616,7 +617,10 @@ describe("the NOTICE list of external preview fonts", () => {
   })
 
   it("reports a deleted row with the line to put back", () => {
-    const problems = externalFontListProblems(notice(complete[0]), loaded)
+    const problems = externalFontListProblems(
+      notice(defined(complete[0], "the first complete row")),
+      loaded
+    )
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("public/preview/one/")

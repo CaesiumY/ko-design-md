@@ -14,6 +14,7 @@ import {
   prefersMarkdown,
 } from "./agent-representation"
 import { STATIC_PAGE_PATHS } from "./site-config"
+import { defined } from "./defined"
 
 const ORIGIN = "https://example.test"
 const REPO_ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..")
@@ -472,8 +473,8 @@ describe("isHandledElsewhere is in step with the repo", () => {
       join(REPO_ROOT, "src", "routeTree.gen.ts"),
       "utf8"
     )
-    const paths = [...tree.matchAll(/path: '([^']+)'/g)].map(
-      (match) => match[1]
+    const paths = [...tree.matchAll(/path: '([^']+)'/g)].map((match) =>
+      defined(match[1], "a route path")
     )
 
     expect(paths.length).toBeGreaterThan(0)

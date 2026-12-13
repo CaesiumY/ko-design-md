@@ -7,6 +7,7 @@ import {
   reducedMotionViolations,
 } from "./reduced-motion-block"
 import { PREVIEW_HTML_AUTHOR_AGENT, readRepoFile } from "./skill-asset-paths"
+import { defined } from "./defined"
 
 const texts = (css: string) => reducedMotionMediaBlocks(css).map((b) => b.text)
 
@@ -36,9 +37,10 @@ describe("reducedMotionMediaBlocks", () => {
     const css = `.a { color: red; }\n${open} .spin { animation: none; } }\n.b { color: blue; }`
     const blocks = reducedMotionMediaBlocks(css)
     expect(blocks).toHaveLength(1)
-    expect(blocks[0].text.startsWith(open)).toBe(true)
-    expect(blocks[0].text.endsWith("} }")).toBe(true)
-    expect(blocks[0].topLevel).toBe(true)
+    const [block] = blocks
+    expect(defined(block, "the block").text.startsWith(open)).toBe(true)
+    expect(defined(block, "the block").text.endsWith("} }")).toBe(true)
+    expect(defined(block, "the block").topLevel).toBe(true)
   })
 
   it("matches each block to its own closing brace", () => {
@@ -83,7 +85,7 @@ describe("reducedMotionMediaBlocks", () => {
     const css = `${parent} .grid { gap: 0; } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } } }`
     const blocks = reducedMotionMediaBlocks(css)
     expect(blocks).toHaveLength(1)
-    expect(blocks[0].topLevel).toBe(false)
+    expect(defined(blocks[0], "the block").topLevel).toBe(false)
   })
 
   // Comments and strings are read as CSS reads them: a brace inside one does
@@ -94,7 +96,7 @@ describe("reducedMotionMediaBlocks", () => {
       "@media (prefers-reduced-motion: reduce) { .b::after { content: '{'; } }"
     const blocks = reducedMotionMediaBlocks(css)
     expect(blocks.map((b) => b.topLevel)).toEqual([true])
-    expect(blocks[0].text).toBe(
+    expect(defined(blocks[0], "the block").text).toBe(
       "@media (prefers-reduced-motion: reduce) { .b::after { content: '{'; } }"
     )
   })

@@ -45,8 +45,8 @@ export const PREMERGE_USAGE: ReadonlyArray<string> = [
 
 /** `origin/<branch>` as a base, or null when `ORIGIN_BRANCH` refuses it. */
 export function parseOriginBranch(ref: string): PremergeBase | null {
-  const match = ORIGIN_BRANCH.exec(ref)
-  return match ? { ref, branch: match[1] } : null
+  const [, branch] = ORIGIN_BRANCH.exec(ref) ?? []
+  return branch === undefined ? null : { ref, branch }
 }
 
 /**
@@ -58,8 +58,9 @@ export function parsePremergeArgs(
   argv: ReadonlyArray<string>
 ): PremergeBase | null {
   if (argv.length === 0) return { ref: "origin/main", branch: "main" }
-  if (argv.length !== 2 || argv[0] !== "--base") return null
-  return parseOriginBranch(argv[1])
+  const [flag, ref] = argv
+  if (argv.length !== 2 || flag !== "--base" || ref === undefined) return null
+  return parseOriginBranch(ref)
 }
 
 /**
@@ -70,7 +71,11 @@ export function parsePremergeArgs(
 export function remoteCommit(lsRemote: string, branch: string): string | null {
   for (const line of lsRemote.split(/\r?\n/)) {
     const [sha, ref] = line.trim().split(/\s+/)
-    if (ref === `refs/heads/${branch}` && /^[0-9a-f]{40,64}$/.test(sha)) {
+    if (
+      sha !== undefined &&
+      ref === `refs/heads/${branch}` &&
+      /^[0-9a-f]{40,64}$/.test(sha)
+    ) {
       return sha
     }
   }

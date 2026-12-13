@@ -126,7 +126,7 @@ function parseAccept(accept: string | null): Array<AcceptEntry> {
   // header gets HTML either way instead of a 406 here and HTML one hop later.
   if (!raw) return [{ type: "*/*", charset: undefined, q: 1 }]
   return raw.split(",").map((part) => {
-    const [mediaRange, ...params] = part.trim().split(";")
+    const [mediaRange = "", ...params] = part.trim().split(";")
     const lowered = params.map((param) => param.trim().toLowerCase())
     const qParam = lowered.find((param) => param.startsWith("q="))
     const charsetParam = lowered.find((param) => param.startsWith("charset="))
@@ -390,10 +390,10 @@ export function normalizePathname(pathname: string): string {
 }
 
 function serviceSlug(pathname: string): string | undefined {
-  const match = /^\/services\/([^/]+)$/.exec(pathname)
-  if (!match) return undefined
+  const [, encoded] = /^\/services\/([^/]+)$/.exec(pathname) ?? []
+  if (encoded === undefined) return undefined
   try {
-    return decodeURIComponent(match[1])
+    return decodeURIComponent(encoded)
   } catch {
     // A malformed escape (`/services/%ZZ`) names a slug that cannot exist, so
     // it is a miss rather than a fault. Unguarded, decodeURIComponent throws
