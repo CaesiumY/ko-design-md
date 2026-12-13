@@ -48,10 +48,6 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
-      # noUncheckedIndexedAccess for the paths moved so far (ADR 0022).
-      - name: Type check migrated paths with noUncheckedIndexedAccess
-        run: pnpm typecheck:unchecked-index
-
       - name: Lint
         run: pnpm lint
 

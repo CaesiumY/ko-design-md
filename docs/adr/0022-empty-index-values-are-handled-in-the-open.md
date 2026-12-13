@@ -1,6 +1,6 @@
 # 배열과 키로 꺼낸 빈 값은 드러내서 처리한다
 
-`noUncheckedIndexedAccess` 를 켜면 `arr[0]`, `record[key]` 의 타입에 `undefined` 가 붙는다. 저장소 전체를 한 번에 옮기면 오류가 900개가 넘어서, 옮긴 경로만 검사하는 점진 검사(`pnpm typecheck:unchecked-index`, 목록은 `unchecked-index-paths.txt`)를 거쳐 묶음마다 옮긴다(스펙 967). 여러 묶음이 나란히 고치므로 빈 값을 어떻게 다룰지를 여기서 한 번 정한다.
+`noUncheckedIndexedAccess` 를 켜면 `arr[0]`, `record[key]` 의 타입에 `undefined` 가 붙는다. 저장소 전체를 한 번에 옮기면 오류가 900개가 넘어서, 옮긴 경로만 검사하는 점진 검사를 거쳐 묶음마다 옮겼고(스펙 967), 지금은 `tsconfig.json` 에 플래그가 저장소 전체로 켜져 있다. 여러 묶음이 나란히 고치므로 빈 값을 어떻게 다룰지를 여기서 한 번 정했고, 그 규칙은 앞으로 쓰는 코드에도 그대로 적용된다.
 
 **빈 값은 그 값이 비면 무엇이 맞는지에 따라 셋 가운데 하나로 처리한다.** 검사를 지우는 길(`!` 단언, `as` 타입 단언, `@ts-expect-error`, `@ts-ignore`, `eslint-disable`)로 오류를 없애지 않는다.
 
@@ -25,7 +25,6 @@
 
 ## Consequences
 
-- 점진 검사는 플래그를 켠 `tsconfig.unchecked-index.json` 으로 저장소 전체를 검사하고, 목록 안 경로의 오류만 실패로 친다. include 를 좁히지 않는 것은 목록 안 파일이 import 하는 목록 밖 파일의 오류까지 끌려오지 않게 하기 위해서다. 오류에 파일이 없거나(설정 오류), tsc 가 끝나지 못했거나, 오류 없이 실패하면 막는다. 목록 항목이 추적 중인 파일을 하나도 덮지 않아도(오타) 막는다.
-- 린트는 목록 경로에서 같은 tsconfig 를 타입 정보로 쓴다. 그래야 `@typescript-eslint/no-unnecessary-condition` 이 새 빈 값 처리를 불필요하다고 잡지 않는다. `eslint.config.js` 가 목록을 직접 읽고, `src/lib/unchecked-index-lint.test.ts` 가 두 읽기가 같은 파일을 가리키는지 고정한다.
-- 플래그를 켠 타입에서는 기존의 `as X | undefined` 단언이 불필요 단언(`no-unnecessary-type-assertion`)으로 잡힌다. 그 경로를 옮길 때 단언을 지운다.
-- 모든 경로를 옮기면 `tsconfig.json` 에 플래그를 켜고, 별도 tsconfig, 검사 스크립트, 목록, 린트 덮어쓰기를 지운다. 이 ADR 의 처리 규칙은 그 뒤에도 남는다.
+- `tsconfig.json` 의 `noUncheckedIndexedAccess` 는 저장소 전체에서 켜져 있고, `pnpm typecheck` 와 린트가 같은 설정을 쓴다. 옮기는 동안 쓰던 별도 tsconfig, 점진 검사 스크립트, 이관 목록, 린트 덮어쓰기는 모두 지웠다.
+- 플래그를 켠 타입에서는 `as X | undefined` 같은 단언이 불필요 단언(`no-unnecessary-type-assertion`)으로 잡히고, 빈 값 처리가 불필요한 조건(`no-unnecessary-condition`)으로 잡히지 않는다. 새 코드는 단언을 쓰지 않는다.
+- 위의 처리 규칙은 플래그가 켜진 뒤에도 남아, 새 인덱스 접근의 오류를 지울 때 따르는 기준이 된다.
