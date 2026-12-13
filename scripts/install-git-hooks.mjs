@@ -1,18 +1,32 @@
 // pnpm install 의 prepare 단계에서 git 이 추적되는 훅 폴더(.githooks)를 쓰게 한다.
 // git 저장소 밖(압축 파일로 받은 소스, git 이 없는 빌드 환경)에서는 아무것도 하지 않고 넘어간다.
+// 이 소스가 다른 저장소 안에 풀려 있으면 git 은 바깥 저장소를 찾는다. 그 설정을 바꾸지 않도록
+// 저장소의 맨 위 폴더가 이 패키지의 폴더일 때만 설치한다.
 // 값은 상대 경로여야 한다. 이 설정은 워크트리가 함께 쓰므로, 각 워크트리가 자기 .githooks 를 쓴다.
 // 이 저장소에 이미 다른 훅 폴더를 정해 두었으면 덮지 않는다. 전역 설정의 훅 폴더는 보지 않는다.
 // 전역 값을 보고 건너뛰면 설치한 클론에서 검사가 말없이 빠진다.
 
 import { execFileSync } from "node:child_process"
+import { realpathSync } from "node:fs"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 const HOOKS_PATH = ".githooks"
+const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
 function git(args) {
   return execFileSync("git", args, {
+    cwd: PACKAGE_ROOT,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   }).trim()
+}
+
+function samePath(a, b) {
+  const [x, y] = [realpathSync(a), realpathSync(b)]
+  return process.platform === "win32"
+    ? x.toLowerCase() === y.toLowerCase()
+    : x === y
 }
 
 function currentHooksPath() {
@@ -24,8 +38,8 @@ function currentHooksPath() {
 }
 
 try {
-  git(["rev-parse", "--is-inside-work-tree"])
-  if (currentHooksPath() === "") {
+  const top = git(["rev-parse", "--show-toplevel"])
+  if (samePath(top, PACKAGE_ROOT) && currentHooksPath() === "") {
     git(["config", "core.hooksPath", HOOKS_PATH])
   }
 } catch {

@@ -43,6 +43,11 @@ describe("findUserFolderPath", () => {
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
     ["이름이 All 인 계정", `C:${BS}${USERS}${BS}All${BS}x`],
+    ["드라이브 문자 뒤 빗금 둘", `C://${USERS}/kim/x`],
+    [
+      "주소와 한 줄에 있는 윈도 경로",
+      `see https://x.dev/a and C:/${USERS}/kim/b`,
+    ],
   ])("걸린다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).not.toBeNull()
   })
@@ -70,6 +75,12 @@ describe("findUserFolderPath", () => {
     ["괄호로 쓴 자리표시(맥)", `/${USERS}/(name)/x`],
     ["공용 이름 뒤 괄호 풀이", `C:${BS}${USERS}${BS}Public(공용)${BS}x`],
     ["AppData 아래 자리표시", `${APPDATA}${BS}<user>${BS}x`],
+    [
+      "자리표시 사용자 폴더 아래 AppData",
+      `C:/${USERS}/<name>/${APPDATA}/Local`,
+    ],
+    ["자리표시(중괄호) 아래 AppData", `/${USERS}/{user}/${APPDATA}/Roaming`],
+    ["주소 경로 안의 AppData", `https://example.com/${APPDATA}/Local`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {
@@ -160,6 +171,23 @@ describe("parseAddedLines", () => {
         text: "첫 줄",
       },
     ])
+  })
+
+  it("끝 줄바꿈 없음 표시 줄은 줄 번호를 세지 않는다", () => {
+    const noNewline = [
+      `${COMMIT_MARK}ffff666 끝 줄을 바꾼다`,
+      "",
+      "diff --git a/n.txt b/n.txt",
+      "--- a/n.txt",
+      "+++ b/n.txt",
+      "@@ -3 +3 @@",
+      "-옛 끝 줄",
+      "\\ No newline at end of file",
+      "+새 끝 줄",
+      "\\ No newline at end of file",
+      "",
+    ].join("\n")
+    expect(parseAddedLines(noNewline).map((a) => a.line)).toEqual([3])
   })
 
   it("합치기 커밋은 어느 부모에도 없던 줄(합치며 새로 쓴 줄)만 낸다", () => {

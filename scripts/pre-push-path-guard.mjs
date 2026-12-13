@@ -33,9 +33,17 @@ const USER_FOLDER_PATTERNS = [
   new RegExp(
     String.raw`(?<![\w.~$%-]|[\w.-]/)(?:/mnt)?(?:/[A-Za-z])?/Users/` + NAME
   ),
-  // $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다.
-  new RegExp(String.raw`(?<![\w$%:.-])AppData[\\/]+[^${SEGMENT_STOP}%]+`, "i"),
+  // $env:APPDATA, $APPDATA, %APPDATA% 같은 변수 이름은 경로가 아니다. <name>/AppData,
+  // {user}/AppData 처럼 바로 앞 마디가 자리표시인 꼴도 실제 경로가 아니다.
+  new RegExp(
+    String.raw`(?<![\w$%:.-]|[>})%][\\/]+)AppData[\\/]+[^${SEGMENT_STOP}%]+`,
+    "i"
+  ),
 ]
+
+// file:// 밖의 주소. 주소의 경로 마디는 PC 의 폴더가 아니므로 판정 전에 공백으로 지운다.
+// 이름이 두 글자 이상인 것만 주소로 본다. C:// 는 드라이브 문자다.
+const URL_PATTERN = /\b(?!file:)[a-z][a-z0-9+.-]+:\/\/[^\s"'<>()`]*/gi
 
 /**
  * 줄에서 사용자 폴더 경로를 찾아 그 부분을 돌려준다. 없으면 null.
@@ -43,8 +51,9 @@ const USER_FOLDER_PATTERNS = [
  * @returns {string | null}
  */
 export function findUserFolderPath(line) {
+  const withoutUrls = line.replace(URL_PATTERN, (url) => " ".repeat(url.length))
   for (const pattern of USER_FOLDER_PATTERNS) {
-    const match = pattern.exec(line)
+    const match = pattern.exec(withoutUrls)
     if (match) return match[0]
   }
   return null
@@ -60,7 +69,7 @@ export const COMMIT_MARK = "\x1e"
 const HUNK_HEADER = /^(@{2,}) (?:-\d+(?:,\d+)? )+\+(\d+)(?:,\d+)? \1/
 
 /**
- * `git log --format=<COMMIT_MARK>%H %s -p --unified=0` 출력에서 커밋마다 더한 줄을 뽑는다.
+ * `git log --format=<COMMIT_MARK>%H %s -p --cc --unified=0` 출력에서 커밋마다 더한 줄을 뽑는다.
  * @param {string} log
  * @returns {{ commit: string, subject: string, file: string, line: number, text: string }[]}
  */
@@ -99,6 +108,8 @@ export function parseAddedLines(log) {
       if (raw.startsWith("+++ ")) file = targetPath(raw.slice(4))
       continue
     }
+    // "\ No newline at end of file" 은 앞 줄에 붙는 표시라 줄 번호를 세지 않는다.
+    if (raw.startsWith("\\")) continue
     const marks = raw.slice(0, parents)
     // "-" 가 든 줄은 결과에 없는 줄이다. 결과에 있는 줄 가운데 모든 부모에 대해 "+" 인 줄만
     // 이 커밋이 새로 쓴 줄이다. 한쪽 부모에서 온 줄은 그 부모의 커밋에서 본다.
@@ -214,6 +225,8 @@ function addedLinesIn(revs) {
     "--no-textconv",
     "--no-renames",
     "--cc",
+    // log.showRoot=false 설정이 있어도 첫 커밋의 내용을 빠뜨리지 않는다.
+    "--root",
     ...revs,
     "--",
   ])
