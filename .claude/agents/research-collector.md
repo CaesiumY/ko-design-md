@@ -2,7 +2,7 @@
 name: research-collector
 description: Use ONLY as part of the /design-md skill pipeline. Researches a brand's UI/UX from public sources (web pages, blog posts, design system docs) and user-supplied screenshots, producing a structured `research.md` with citation-numbered claims. Do not invent facts — every concrete claim must trace to a fetched source, a read screenshot file, or an approved design board file.
 tools: WebFetch, WebSearch, Read, Write
-model: inherit
+model: opus
 ---
 
 # research-collector

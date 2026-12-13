@@ -10,6 +10,7 @@ import {
   validateDraft,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
+import { DESIGN_MD_AGENT_MODELS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
@@ -165,10 +166,12 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile(DESIGN_MD_RUBRIC_DESIGN)).toContain(`\`${field}\``)
   })
 
-  it("pins model: inherit on every pipeline agent", () => {
+  it("pins every pipeline agent to its model tier from the table", () => {
     for (const path of DESIGN_MD_AGENT_PATHS) {
-      expect(readFrontmatter(path), `${path} frontmatter`).toMatch(
-        /^model: inherit$/m
+      const models = [...readFrontmatter(path).matchAll(/^model:\s*(.*)$/gm)]
+      expect(models, `${path} needs exactly one model line`).toHaveLength(1)
+      expect(models[0][1].trim(), `${path} model`).toBe(
+        DESIGN_MD_AGENT_MODELS[path]
       )
     }
   })
