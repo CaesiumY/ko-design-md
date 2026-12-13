@@ -7,9 +7,10 @@ import { readFileSync, realpathSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
-// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분, 콜론은 글 속에서 경로를 둘러싸거나 뒤따른다.
+// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분, 콜론, 쉼표는 글 속에서 경로를 둘러싸거나
+// 뒤따른다. 윈도 계정 이름에는 쉼표와 대괄호를 쓸 수 없다.
 // 문서는 (사용자 이름) 처럼 괄호로 자리표시를 쓰므로, 괄호로 시작하는 계정 이름은 놓친다.
-const SEGMENT_STOP = String.raw`\\/\s"'()<>|:\]` + "`"
+const SEGMENT_STOP = String.raw`\\/\s"'()<>|:,\]` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
 // 문서가 예시 경로에 쓰는 영어 자리표시. 대소문자를 가리지 않는다. 이 이름의 실제 계정은 놓친다.
@@ -103,12 +104,17 @@ export function findUserFolderPath(line) {
 function decodePathMarks(line) {
   return (
     line
-      // 역슬래시가 홀수 개일 때만 마지막 하나가 이스케이프를 연다.
-      .replace(/(\\+)[ntr]/g, (run, slashes) =>
-        slashes.length % 2 === 1 ? `${slashes.slice(1)} ` : run
+      // 역슬래시가 홀수 개일 때만 마지막 하나가 이스케이프를 연다. 경로 마디인
+      // \Users, /Users 바로 뒤는 이름 마디(\Users\name)라 풀지 않는다. 풀면 자리표시 이름이 지워져 그 아래 AppData 가 걸린다.
+      .replace(
+        /(?<!\\)(?<![\\/][Uu][Ss][Ee][Rr][Ss])(\\+)[ntr]/g,
+        (run, slashes) =>
+          slashes.length % 2 === 1 ? `${slashes.slice(1)} ` : run
       )
       .replaceAll("\\/", "/")
       .replace(/(?<![\w+.-])file:\/\/localhost\//gi, "file:///")
+      // VS Code 가 터미널과 에디터에 내는 파일 링크.
+      .replace(/(?<![\w+.-])vscode(?:-insiders)?:\/\/file\//gi, "file:///")
       .replace(/file:[^\s"'<>`|]*/gi, decodeFileUrl)
   )
 }

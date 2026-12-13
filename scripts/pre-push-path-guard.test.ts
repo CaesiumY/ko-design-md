@@ -47,6 +47,29 @@ describe("findUserFolderPath", () => {
     ["HTML 태그 바로 뒤의 맥 경로", `<code>/${USERS}/kim/x</code>`],
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
+    [
+      "n 으로 시작하는 이름 아래 AppData",
+      `C:${BS}${USERS}${BS}nobody${BS}${APPDATA}${BS}Local`,
+    ],
+    [
+      "t 로 시작하는 이름 아래 AppData",
+      `C:${BS}${USERS}${BS}tom${BS}${APPDATA}${BS}Local`,
+    ],
+    [
+      "r 로 시작하는 이름 아래 AppData",
+      `C:${BS}${USERS}${BS}rob${BS}${APPDATA}${BS}Local`,
+    ],
+    ["VS Code 링크의 맥 경로", `vscode://file/${USERS}/kim/x`],
+    ["낱말 Users 뒤 이스케이프 다음 경로", `"${USERS}${BS}n/${USERS}/kim/x"`],
+    ["붙은 낱말 Users 뒤 이스케이프 다음 경로", `x${USERS}${BS}n/${USERS}/kim`],
+    [
+      "로그 속 Users 뒤 탭 이스케이프 다음 경로",
+      `log: ${USERS}${BS}t/${USERS}/kim/x`,
+    ],
+    [
+      "VS Code Insiders 링크의 맥 경로",
+      `vscode-insiders://file/${USERS}/kim/x:3`,
+    ],
     ["Git Bash 꼴 소문자", `cd /c/${USERS.toLowerCase()}/kim/repo`],
     ["WSL 꼴 소문자", `/mnt/c/${USERS.toLowerCase()}/kim/x`],
     ["UNC 관리 공유", `${BS}${BS}localhost${BS}c$${BS}${USERS}${BS}kim${BS}x`],
@@ -118,6 +141,8 @@ describe("findUserFolderPath", () => {
     ["드라이브 문자만", `D:${BS}work${BS}repo`],
     ["주소 경로 안의 Users", `https://api.example.com/${USERS}/kim/profile`],
     ["상대 경로 안의 Users", `src/${USERS}/kim/list.ts`],
+    ["주소 안의 file/ 아래 Users", `https://example.com/file/${USERS}/kim`],
+    ["다른 앱 링크의 file/ 아래 Users", `myvscode://file/${USERS}/kim`],
     ["상대 경로 안의 소문자 users", `src/${USERS.toLowerCase()}/kim/list.ts`],
     ["맥 꼴 소문자", `/${USERS.toLowerCase()}/kim`],
     ["자리표시 이름(꺾쇠)", `C:${BS}${USERS}${BS}<이름>${BS}`],
@@ -188,6 +213,7 @@ describe("findUserFolderPath", () => {
     ...[
       "you",
       "user",
+      "name",
       "YOUR_NAME",
       "$USER",
       "...",
@@ -214,6 +240,7 @@ describe("findUserFolderPath", () => {
     ["표 칸 구분", `|/${USERS}/kim|`, `/${USERS}/kim`],
     ["콜론", `cwd /${USERS}/kim: not found`, `/${USERS}/kim`],
     ["닫는 대괄호", `[C:${BS}${USERS}${BS}kim]`, `C:${BS}${USERS}${BS}kim`],
+    ["쉼표", `C:${BS}${USERS}${BS}kim,${BS}x`, `C:${BS}${USERS}${BS}kim`],
     [
       "AppData 뒤 닫는 괄호",
       `(${APPDATA}${BS}Roaming)`,
