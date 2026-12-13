@@ -1283,6 +1283,54 @@ function checkTypographyStyles(read: FrontmatterRead): Array<ValidationIssue> {
   return issues
 }
 
+/** Why a browser would not take a font list, and what to write instead. */
+function fontListProblem({ badWord }: FamilyList): string {
+  if (badWord === undefined)
+    return "it has an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), or `inherit`, `initial`, `unset` or `revert` beside other names. Write names separated by single commas, each one either quoted whole or not at all."
+  // Quoting these would pass a name that no face has.
+  if (/[(){};:!]/.test(badWord.word))
+    return `\`${badWord.word}\` is no part of a name. Write only the family names, separated by commas: no property name, \`;\`, \`!important\`, \`{…}\` reference or \`var()\`.`
+  return `\`${badWord.word}\` is not a word CSS reads without quotes (one that starts with a digit, for example). Put that family's whole name in quotes, \`"${badWord.name}"\`. A value that starts with a quote also needs a second, different pair around all of it for YAML (\`'"${badWord.name}", …'\`), or the whole frontmatter stops parsing.`
+}
+
+/** Blocks a font list a browser would not take, in the `fonts:` stacks and in
+ *  each `typography:` style's `fontFamily`. One bad name drops the whole list,
+ *  its good names with it. */
+export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
+  const stacks = entriesOf(findKey(read.keys, "fonts")).map(
+    (row) => [`fonts.${row.key}`, row] as const
+  )
+  const styles = entriesOf(findKey(read.keys, "typography")).flatMap((style) =>
+    entriesOf(style)
+      // A nested map under a style is `typography-style-shape`'s to name.
+      .filter((row) => row.key === "fontFamily" && !row.rows)
+      .map((row) => [`typography.${style.key}.${row.key}`, row] as const)
+  )
+  return [...stacks, ...styles].flatMap(([path, row]) => {
+    // `aliased-map-value` names this one.
+    if (isAliasedMap(row)) return []
+    const list = tokenText(row)
+    const where = `line ${row.line}: \`${path}\``
+    if (list === undefined)
+      return [
+        block(
+          "unreadable-font-family",
+          "tokens",
+          `${where} is not one line of text, so no reader gets a font list from it. Write the family names as one value, separated by commas.`
+        ),
+      ]
+    const family = readFamilyList(list)
+    if (family.names) return []
+    return [
+      block(
+        "unreadable-font-family",
+        "tokens",
+        `${where} is \`${list}\`, which a browser does not take as a font list, so not even its first face is asked for: ${fontListProblem(family)}`
+      ),
+    ]
+  })
+}
+
 /** The spec's component properties — `component_sub_tokens` in the pinned
  *  linter's `spec-config.yaml`, which the package does not export. A contract
  *  test compares the two, so a linter upgrade that changes the list fails until
@@ -2046,20 +2094,32 @@ function decodeCssEscapes(text: string): string {
   )
 }
 
-/** The names a `font-family` list asks for, as a browser reads them: a quoted
- *  name is its contents exactly, an unquoted one is its identifiers joined by
- *  one space, and an escape stands for its character. `null` for a list a
- *  browser drops or rereads (an empty name, an unclosed quote or comment, a
- *  quoted name with text beside it, a word that is no identifier, a CSS-wide
- *  keyword among other names), so it has no first name to judge. */
-function familyNamesOf(list: string): Array<string> | null {
+interface FamilyList {
+  /** null for a list a browser drops or rereads (an empty name, an unclosed quote
+   *  or comment, a quoted name with text beside it, a word that is no identifier,
+   *  a CSS-wide keyword among other names), so it has no first name to judge. */
+  names: Array<string> | null
+  /** The first unquoted word that is no identifier in a name with no quoted part,
+   *  with that name. */
+  badWord?: { word: string; name: string }
+}
+
+/** A `font-family` list as a browser reads it: a quoted name is its contents
+ *  exactly, an unquoted one is its identifiers joined by one space, and an
+ *  escape stands for its character. */
+function readFamilyList(list: string): FamilyList {
   const text = list.replace(/\r\n?|\f/g, "\n")
   const names: Array<string> = []
   let strings: Array<string> = []
   let words: Array<string> = []
   let broken = 0
   let keywords = 0
+  let bad: string | undefined
+  let badWord: FamilyList["badWord"]
   const endName = () => {
+    if (bad !== undefined && strings.length === 0)
+      badWord ??= { word: bad, name: words.join(" ") }
+    bad = undefined
     if (strings.length + Math.min(words.length, 1) !== 1) broken++
     if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
     names.push(strings.at(0) ?? words.join(" "))
@@ -2074,13 +2134,17 @@ function familyNamesOf(list: string): Array<string> | null {
     if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
     else if (comma !== undefined) endName()
     else if (word !== undefined) {
-      if (!CSS_IDENT.test(word)) broken++
+      if (!CSS_IDENT.test(word)) {
+        broken++
+        bad ??= word
+      }
       words.push(decodeCssEscapes(word))
     }
   }
   endName()
-  if (read !== text.length || broken > 0) return null
-  return keywords > 0 && names.length > 1 ? null : names
+  const dropped =
+    read !== text.length || broken > 0 || (keywords > 0 && names.length > 1)
+  return { names: dropped ? null : names, badWord }
 }
 
 /** The dynamic subset sheet under `dist/web/` that declares a
@@ -2117,7 +2181,7 @@ function checkPretendardSource(
   if (!sheet) return issues
   const [, variableBefore, variant, variableAfter] = sheet
   const declared = `Pretendard${variant ? PRETENDARD_VARIANTS[variant.toLowerCase()] : ""}${variableBefore || variableAfter ? " Variable" : ""}`
-  const names = familyNamesOf(stack)
+  const { names } = readFamilyList(stack)
   if (!names) {
     issues.push(
       warn(
@@ -2755,6 +2819,7 @@ export function validateDraft(
     issues.push(...checkTokenReferences(raw, read))
     issues.push(...scanFrontmatterTokens(read))
     issues.push(...checkTypographyStyles(read))
+    issues.push(...checkFontLists(read))
     issues.push(...componentIssues)
     // The document the site builds, for callers that want it; null when the
     // site's build would refuse a value (a field rule above says which).

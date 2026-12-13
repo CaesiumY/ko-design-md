@@ -4736,3 +4736,118 @@ describe("validateDraft — tagline reading", () => {
     expect(rulesOf(raw).filter((r) => r.startsWith("tagline-"))).toEqual([])
   })
 })
+
+describe("a font list a browser would drop", () => {
+  // `value` goes into the YAML as written, so the outer quotes of a value are YAML's.
+  const inStyle = (value: string) =>
+    makeDraft().replace(
+      "    fontWeight: 400",
+      () => `    fontWeight: 400\n    fontFamily: ${value}`
+    )
+  const inStack = (value: string) =>
+    makeDraft().replace(
+      "lang: ko",
+      () => `lang: ko\nfonts:\n  font-sans: ${value}`
+    )
+  const issuesOf = (raw: string) =>
+    validateDraft(raw, OPTS).issues.filter(
+      (i) => i.rule === "unreadable-font-family"
+    )
+  const fixOf = (raw: string) => {
+    const issues = issuesOf(raw)
+    expect(issues.map((i) => i.severity)).toEqual(["block"])
+    return issues[0].fix
+  }
+  const lineOf = (raw: string, start: string) =>
+    raw.split("\n").findIndex((line) => line.trim().startsWith(start)) + 1
+
+  const BARE = "BM HANNA Pro, BM HANNA 11yrs, BM JUA"
+
+  it.each([
+    ["typography.body.fontFamily", inStyle(BARE), "fontFamily:"],
+    ["fonts.font-sans", inStack(BARE), "font-sans:"],
+  ])("blocks %s, naming the line and the word", (path, raw, start) => {
+    const fix = fixOf(raw)
+    expect(fix).toContain(`line ${lineOf(raw, start)}`)
+    expect(fix).toContain(`\`${path}\``)
+    expect(fix).toContain("`11yrs`")
+    expect(fix).toContain('`"BM HANNA 11yrs"`')
+  })
+
+  it("passes the same list once the name is quoted", () => {
+    const quoted = 'BM HANNA Pro, "BM HANNA 11yrs", BM JUA'
+    expect(issuesOf(inStyle(quoted))).toEqual([])
+    expect(issuesOf(inStack(quoted))).toEqual([])
+  })
+
+  it("offers a fix that still parses when the bad name comes first", () => {
+    const fix = fixOf(inStyle("11st Gothic, sans-serif"))
+    expect(fix).toContain(`'"11st Gothic", …'`)
+    const fixed = inStyle(`'"11st Gothic", sans-serif'`)
+    expect(issuesOf(fixed)).toEqual([])
+    expect(rulesOf(fixed)).not.toContain("frontmatter-yaml-invalid")
+  })
+
+  it("blocks a lone quoted name, whose quotes are YAML's", () => {
+    expect(fixOf(inStyle('"11st Gothic"'))).toContain("`11st`")
+  })
+
+  // JSON.stringify gives a YAML double-quoted scalar: the rule reads `list` exactly.
+  it.each([
+    "Pretendard,, sans-serif",
+    "Pretendard, sans-serif,",
+    ", Pretendard",
+    '"Noto" Sans, serif',
+    'Roboto "Noto Sans KR", serif',
+    '"Pretendard Variable, Pretendard',
+    "Pretendard /* a",
+    "inherit, Pretendard",
+  ])("blocks the list %j", (list) => {
+    expect(issuesOf(inStack(JSON.stringify(list)))).toHaveLength(1)
+  })
+
+  it.each([
+    "Pretendard, sans-serif;",
+    "Pretendard !important",
+    "{fonts.font-sans}",
+    "var(--font-sans), serif",
+    "font-family: Pretendard",
+  ])("asks for names alone in %j, not for quotes", (list) => {
+    const fix = fixOf(inStack(JSON.stringify(list)))
+    expect(fix).toContain("family names")
+    expect(fix).not.toContain("in quotes")
+  })
+
+  // Quoting `1x` here would leave the list as broken as before.
+  it("does not ask to quote a word that stands beside a quoted name", () => {
+    const fix = fixOf(inStack(JSON.stringify('"Noto" 1x, serif')))
+    expect(fix).toContain("a quoted name with other text beside it")
+    expect(fix).not.toContain("whole name in quotes")
+  })
+
+  it.each([
+    "-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, sans-serif",
+    "나눔고딕, sans-serif",
+    `"'Inter', 'Noto Sans KR', system-ui"`,
+    String.raw`"Roboto, \"Noto Sans KR\", sans-serif"`,
+    `'"11st Gothic", sans-serif'`,
+    "inherit",
+  ])("passes %s", (value) => {
+    expect(issuesOf(inStack(value))).toEqual([])
+    expect(issuesOf(inStyle(value))).toEqual([])
+  })
+
+  it.each(["[Pretendard, sans-serif]", ""])(
+    "blocks the value %j, which is no line of text",
+    (value) => {
+      expect(fixOf(inStyle(value))).toContain("one line of text")
+      expect(fixOf(inStack(value))).toContain("one line of text")
+    }
+  )
+
+  it("leaves a nested map under a style to the style shape rule", () => {
+    const raw = inStyle("\n      ko: Pretendard")
+    expect(issuesOf(raw)).toEqual([])
+    expect(rulesOf(raw)).toContain("typography-style-shape")
+  })
+})
