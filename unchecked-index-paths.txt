@@ -11,6 +11,8 @@ scripts/typecheck-unchecked-index.ts
 src/lib/defined*
 src/lib/design-*
 src/lib/draft-*
+src/lib/preview-*
+src/lib/role-reference-*
 src/lib/unchecked-index*
 src/og/
 src/routes/

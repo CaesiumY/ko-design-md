@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { DEFAULT_BUDGET_MINUTES } from "./preview-font-args"
 
 // The font check lives in three places that have to agree: the workflow, the
@@ -36,8 +37,10 @@ describe("preview-fonts workflow", () => {
   it("runs weekly, by hand, and on pull requests", () => {
     const crons = workflow.on.schedule ?? []
     expect(crons).toHaveLength(1)
-    const [minute, hour, dayOfMonth, month, dayOfWeek] =
-      crons[0].cron.split(" ")
+    const [minute, hour, dayOfMonth, month, dayOfWeek] = defined(
+      crons[0],
+      "the schedule entry"
+    ).cron.split(" ")
     // A fixed minute, hour and weekday, and `*` for the day of month and month:
     // once a week and nothing more often.
     expect([dayOfMonth, month]).toEqual(["*", "*"])
@@ -57,8 +60,8 @@ describe("preview-fonts workflow", () => {
 
   it("lists the workflow, the script and the files the script imports directly among the PR paths", () => {
     const paths = workflow.on.pull_request?.paths ?? []
-    const imported = [...script.matchAll(/from "(\.\.?\/[^"]+)"/g)].map(
-      (m) => m[1]
+    const imported = [...script.matchAll(/from "(\.\.?\/[^"]+)"/g)].map((m) =>
+      defined(m[1], "an import path")
     )
     expect(imported.length).toBeGreaterThan(0)
     const wanted = [
