@@ -4858,6 +4858,21 @@ describe("a font list a browser would drop", () => {
       expect(offered(fixOf(raw))).toBeUndefined()
     })
 
+    // The line stops at the value, and a token's note and sources follow it.
+    it("says to keep the comment after the value", () => {
+      const fix = fixOf(inStack("11yrs Mono, monospace # note [src:1]"))
+      expect(offered(fix)).toBeDefined()
+      expect(fix).toContain("keeping any comment after the value")
+    })
+
+    it("is not offered for a key that a flow map would split", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        () => 'lang: ko\nfonts: {"a,b": 11yrs Sans, mono: serif}'
+      )
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
     it("keeps a no-break space that ends a name", () => {
       const raw = styled(`fontFamily: ${JSON.stringify("11yrs\u00a0, serif")}`)
       const line = offered(fixOf(raw))

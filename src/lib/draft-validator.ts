@@ -1300,14 +1300,15 @@ function fontListProblem(
   const mark = written.startsWith('"') ? "'" : '"'
   const fixed = quoted.replace(/[ \t\n]*\n[ \t\n]*/g, " ")
   const entry = `${key}: '${fixed.replaceAll("'", "''")}'`
-  const back = readFrontmatter(`---\n${entry}\n---\n`)
+  // Read inside braces, where a key has the fewest spellings open to it.
+  const back = readFrontmatter(`---\n{${entry}}\n---\n`)
   const value = back.ok ? findKey(back.keys, key) : undefined
   const text = value && tokenText(value)
   const line =
     text !== undefined &&
     !entry.includes("`") &&
     JSON.stringify(readFamilyList(text).names) === JSON.stringify(asRead)
-      ? `: write the entry, on one line, as \`${entry}\``
+      ? `: write the entry, on one line, as \`${entry}\`, keeping any comment after the value`
       : ""
   // Only one fault is spelled out, and fixing it alone may leave the list blocked.
   // A second fault inside that same name is left to the next run.
