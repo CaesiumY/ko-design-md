@@ -6,9 +6,12 @@
 #   디렉터리      src/og/              그 아래 전부
 #   파일 이름 접두 src/lib/contrast*    그 디렉터리 바로 안에서 이름이 그렇게 시작하는 파일
 #   파일 하나     src/lib/defined.ts
+
 e2e/
 scripts/typecheck-unchecked-index.ts
 src/lib/defined*
+src/lib/preview-*
+src/lib/role-reference-*
 src/lib/unchecked-index*
 src/og/
 src/routes/

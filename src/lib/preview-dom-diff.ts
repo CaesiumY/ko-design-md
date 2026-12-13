@@ -6,6 +6,7 @@
 // TRANSITIONAL: it exists for the preview-standard migration, whose edits must
 // not change what a visitor sees, and goes when that migration ends.
 
+import { defined } from "./defined"
 import { splitSelectorList } from "./selector-text"
 
 /** One element as one pass saw it. */
@@ -73,10 +74,9 @@ export function compareDomPasses(a: DomPasses, b: DomPasses): Array<DomDiff> {
         b: String(rowsB.length),
       })
     }
-    const n = Math.min(rowsA.length, rowsB.length)
-    for (let i = 0; i < n; i++) {
-      const ra = rowsA[i]
+    for (const [i, ra] of rowsA.entries()) {
       const rb = rowsB[i]
+      if (rb === undefined) break
       if (ra.who !== rb.who) {
         diffs.push({
           pass,
@@ -98,15 +98,17 @@ export function compareDomPasses(a: DomPasses, b: DomPasses): Array<DomDiff> {
           b: rb.text,
         })
       }
-      for (let k = 0; k < BOX_SIDES.length; k++) {
-        if (Math.abs(ra.rect[k] - rb.rect[k]) > BOX_TOLERANCE) {
+      for (const [k, side] of BOX_SIDES.entries()) {
+        const boxA = defined(ra.rect[k], `side ${side} of a box on side a`)
+        const boxB = defined(rb.rect[k], `side ${side} of a box on side b`)
+        if (Math.abs(boxA - boxB) > BOX_TOLERANCE) {
           diffs.push({
             pass,
             index: i,
             who: ra.who,
-            what: `box ${BOX_SIDES[k]}`,
-            a: String(ra.rect[k]),
-            b: String(rb.rect[k]),
+            what: `box ${side}`,
+            a: String(boxA),
+            b: String(boxB),
           })
         }
       }
@@ -173,7 +175,7 @@ function compoundSpans(selector: string): Array<[number, number]> {
   let quote: string | null = null
   for (let i = 0; i <= selector.length; i++) {
     if (i < selector.length) {
-      const ch = selector[i]
+      const ch = selector.charAt(i)
       if (quote !== null) {
         if (ch === "\\") i++
         else if (ch === quote) quote = null
@@ -248,9 +250,10 @@ export function selfCheckProblems(
 ): Array<string> {
   const problems: Array<string> = []
   const show = (d: DomDiff) => `[${d.pass}] ${d.who} ${d.what}: ${d.a} → ${d.b}`
-  if (same.length > 0) {
+  const [first] = same
+  if (first !== undefined) {
     problems.push(
-      `a document compared with itself shows ${same.length} difference(s), first: ${show(same[0])}`
+      `a document compared with itself shows ${same.length} difference(s), first: ${show(first)}`
     )
   }
   const is = (p: PlantedDifference) => (d: DomDiff) =>
@@ -263,9 +266,10 @@ export function selfCheckProblems(
     }
   }
   const stray = changed.filter((d) => !planted.some((p) => is(p)(d)))
-  if (stray.length > 0) {
+  const [firstStray] = stray
+  if (firstStray !== undefined) {
     problems.push(
-      `${planted.length} rule(s) were changed, but ${stray.length} difference(s) showed up outside them, first: ${show(stray[0])}`
+      `${planted.length} rule(s) were changed, but ${stray.length} difference(s) showed up outside them, first: ${show(firstStray)}`
     )
   }
   return problems
