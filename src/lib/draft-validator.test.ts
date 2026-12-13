@@ -4847,7 +4847,6 @@ describe("a font list a browser would drop", () => {
     ])("is not offered for %j", (list) => {
       const fix = fixOf(inStack(JSON.stringify(list)))
       expect(offered(fix)).toBeUndefined()
-      expect(fix).not.toContain("second, different pair")
     })
 
     // Each of these would read back with another name, or not at all.

@@ -2158,8 +2158,8 @@ interface FamilyList {
   genericLed?: string
   /** Each name as read, whether or not the list has faults. */
   asRead: Array<string>
-  /** The list with quotes put round each unquoted name whose only words that are
-   *  no identifier are `NUMBERED_WORD`s, as face names hold (`11yrs`). */
+  /** The list with quotes put round each unquoted name that is no identifier only
+   *  for its `NUMBERED_WORD`s (`11yrs`), unless a generic keyword leads it. */
   quoted: string
 }
 
