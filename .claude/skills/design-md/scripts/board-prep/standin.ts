@@ -65,8 +65,7 @@ export function runBoard(doc: Document): Array<string> {
       Array.from(el.childNodes).flatMap((child) =>
         draw(child, { ...scope, ...extra })
       )
-    // `runBoard` is shipped to the page as source, so it cannot import
-    // `defined`; WHOLE_HOLE has one group, so a match always carries a name.
+    // WHOLE_HOLE has one group, so a match always carries a name.
     const lookupHole = (hole: RegExpExecArray | null): unknown => {
       if (!hole) return undefined
       const name = hole[1]

@@ -115,7 +115,10 @@ export function decodeDataUri(
   const match = DATA_URI_RE.exec(uri)
   if (!match) return null
   const [, mime, payload] = match
-  if (mime === undefined || payload === undefined) return null
+  // Both groups always take part in a match; this only narrows the type.
+  if (mime === undefined || payload === undefined) {
+    throw new Error("a data URI matched without its MIME type and payload")
+  }
   const ext = DATA_URI_EXT[mime.toLowerCase()]
   if (!ext) return null
   const buffer = Buffer.from(payload, "base64")
@@ -131,9 +134,11 @@ export function decodeDataUri(
 export function localDataUriName(uri: string): string {
   const hash = createHash("sha1").update(uri).digest("hex").slice(0, 8)
   const match = DATA_URI_RE.exec(uri)
-  const mime = match?.[1]
-  const ext = mime === undefined ? "" : (DATA_URI_EXT[mime.toLowerCase()] ?? "")
-  return `${hash}${ext}`
+  if (!match) return hash
+  const mime = match[1]
+  if (mime === undefined)
+    throw new Error("a data URI matched without its MIME type")
+  return `${hash}${DATA_URI_EXT[mime.toLowerCase()] ?? ""}`
 }
 
 /**
