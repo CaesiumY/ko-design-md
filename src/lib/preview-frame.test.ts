@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { FRAME_CLASSES, frameSheetProblems } from "./preview-standard"
 
 // The frame's stylesheet (ADR 0017). The preview validator reads the CSS a
@@ -119,7 +120,7 @@ describe("the frame's stylesheet — as shipped", () => {
   it("selects by the frame's classes alone", () => {
     const css = FRAME.replace(/\/\*[\s\S]*?\*\//g, "")
     const selectors = [...css.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)]
-      .map((m) => m[1])
+      .map((m) => defined(m[1], "a selector list"))
       .flatMap((list) => list.split(","))
       .map((s) => s.trim())
     expect(selectors.length).toBeGreaterThan(0)
@@ -130,18 +131,18 @@ describe("the frame's stylesheet — as shipped", () => {
   it("names in its header every variable it takes from the entry", () => {
     const header = /\/\*[\s\S]*?\*\//.exec(FRAME)?.[0] ?? ""
     const css = FRAME.replace(/\/\*[\s\S]*?\*\//g, "")
-    const defined = new Set(
+    const declared = new Set(
       [...css.matchAll(/(--pv-[\w-]+)\s*:/g)].map((m) => m[1])
     )
     const taken = new Set(
       [...css.matchAll(/var\(\s*(--pv-[\w-]+)/g)]
         .map((m) => m[1])
-        .filter((name) => !defined.has(name))
+        .filter((name) => !declared.has(name))
     )
     const named = new Set(
       [...header.matchAll(/--pv-[\w-]+/g)]
         .map((m) => m[0])
-        .filter((name) => !defined.has(name))
+        .filter((name) => !declared.has(name))
     )
     expect(taken.size).toBeGreaterThan(0)
     expect([...named].sort()).toEqual([...taken].sort())

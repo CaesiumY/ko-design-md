@@ -7,6 +7,7 @@ import {
   MERGED_PREVIEW_FILE,
   resolvePreviewLayout,
 } from "./preview-layout"
+import { defined } from "./defined"
 import { DARK_SCOPE, endOfSpelling, unscopeSelector } from "./selector-text"
 import type {
   AnchorSig,
@@ -163,7 +164,7 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   // a `<noscript>` there as live (it parses with scripting off; a browser does not apply it).
   // Either lands after the dark sheet. A light sheet may carry the dark scope too, so only the
   // last is checked.
-  const darkSheet = lightStyles[lightStyles.length - 1]
+  const darkSheet = defined(lightStyles.at(-1), "the last <style> block")
   const darkCss = darkSheet.textContent
   if (!darkCss.includes(DARK_SCOPE)) {
     throw new UnreadablePreviewError(
@@ -314,7 +315,11 @@ const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/gi
  */
 function unscopeDarkBlock(raw: string, darkCss: string): string {
   const matches = [...raw.matchAll(STYLE_BLOCK)].filter(
-    (block) => block[1].replace(/\r\n?/g, "\n") === darkCss
+    (block) =>
+      defined(block[1], "the body of a <style> block").replace(
+        /\r\n?/g,
+        "\n"
+      ) === darkCss
   )
   if (matches.length > 1) {
     throw new UnreadablePreviewError(
@@ -333,7 +338,8 @@ function unscopeDarkBlock(raw: string, darkCss: string): string {
     )
   }
   const { index } = dark
-  const [whole, css] = dark
+  const [whole, bodyOfBlock] = dark
+  const css = defined(bodyOfBlock, "the body of the dark <style> block")
   // A function replacement, so `$&`-style sequences in the CSS stay literal.
   const rewritten = whole.replace(css, () => unscopeDarkSheet(css))
   return raw.slice(0, index) + rewritten + raw.slice(index + whole.length)

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   PREVIEW_STANDARD_BACKLOG,
   backlogProblem,
@@ -69,7 +70,11 @@ describe("the preview-standard backlog — the list only shrinks", () => {
 
 describe("the preview-standard backlog — who is held to what", () => {
   it("warns a slug on the list and blocks every other", () => {
-    expect(standardSeverity(PREVIEW_STANDARD_BACKLOG[0])).toBe("warn")
+    expect(
+      standardSeverity(
+        defined(PREVIEW_STANDARD_BACKLOG[0], "a slug on the backlog")
+      )
+    ).toBe("warn")
     expect(standardSeverity("a-new-entry")).toBe("block")
   })
 })

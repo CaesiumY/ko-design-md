@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   DESIGN_MD_STITCH_FORMAT,
   USE_DESIGN_MD_APPLY_GUIDE,
@@ -32,8 +33,7 @@ function webfontSection(): string {
 function runtimePretendardImport(): string {
   const css = readRepoFile(TOKENS_CSS)
   const m = css.match(/@import url\("([^"]*pretendard[^"]*)"\)/i)
-  expect(m, "tokens.css no longer imports Pretendard").not.toBeNull()
-  return m![1]
+  return defined(m?.[1], "the Pretendard import in tokens.css")
 }
 
 const pretendardAddresses = (text: string) => [

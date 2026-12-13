@@ -110,14 +110,14 @@ export function parseFontCheckArgs(
       flag === "--workers" ||
       flag === "--budget"
     ) {
-      // `argv[i]` is typed as always present, so the end of the list is told by
-      // the index.
-      if (i + 1 >= argv.length || argv[i + 1].startsWith("--"))
+      const next = argv[i + 1]
+      if (next === undefined || next.startsWith("--"))
         return `${flag} 뒤에 값이 필요하다`
       // Given twice, one of the two would silently win.
       if (given.has(flag)) return `${flag} 는 한 번만 쓸 수 있다`
       given.add(flag)
-      const value = argv[++i]
+      const value = next
+      i++
       if (flag === "--site") {
         const origin = bareOriginOf(value)
         if (origin === null)
