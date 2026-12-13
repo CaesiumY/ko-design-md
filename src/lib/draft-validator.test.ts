@@ -4863,6 +4863,26 @@ describe("a font list a browser would drop", () => {
     expect(rulesOf(inStack(fixed))).not.toContain("frontmatter-yaml-invalid")
   })
 
+  it.each([
+    "Pretendard,, BM 11yrs",
+    "BM HANNA 11yrs, 11st Gothic",
+    "Pretendard,, sans-serif Apple",
+    'BM 11yrs, "Pretendard',
+  ])("says the list %j has more than the fault it names", (list) => {
+    const fix = fixOf(inStack(JSON.stringify(list)))
+    expect(fix).toContain("more than this one fault")
+    expect(fix).toContain("an empty name")
+  })
+
+  it.each([BARE, "Pretendard, sans-serif Apple", "Pretendard, sans-serif;"])(
+    "says nothing of other faults when %j has one",
+    (list) => {
+      expect(fixOf(inStack(JSON.stringify(list)))).not.toContain(
+        "more than this one fault"
+      )
+    }
+  )
+
   // Quoting `1x` here would leave the list as broken as before.
   it("does not ask to quote a word that stands beside a quoted name", () => {
     const fix = fixOf(inStack(JSON.stringify('"Noto" 1x, serif')))

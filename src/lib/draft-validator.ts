@@ -1283,10 +1283,14 @@ function checkTypographyStyles(read: FrontmatterRead): Array<ValidationIssue> {
   return issues
 }
 
+/** The faults that are no one word's or name's. */
+const LIST_FAULTS =
+  "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
+
 /** Why a browser would not take a font list, and what to write instead.
  *  `written` is the value as YAML has it, which decides the quotes a name takes. */
 function fontListProblem(
-  { badWord, genericLed }: FamilyList,
+  { faults, badWord, genericLed }: FamilyList,
   written: string
 ): string {
   const mark = written.startsWith('"') ? "'" : '"'
@@ -1294,11 +1298,16 @@ function fontListProblem(
     /^["']/.test(written)
       ? ""
       : ` A value that starts with a quote also needs a pair of the other kind around all of it for YAML (\`'"${name}", …'\`), or the whole frontmatter stops parsing.`
+  // Only one fault is spelled out, and fixing it alone may leave the list blocked.
+  const rest =
+    faults > 1
+      ? ` The list has more than this one fault: check every other name for the same, and the list for ${LIST_FAULTS}.`
+      : ""
   if (badWord !== undefined)
-    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`.${wrap(badWord.name)} If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.`
+    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`.${wrap(badWord.name)} If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.${rest}`
   if (genericLed !== undefined)
-    return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${wrap(genericLed)}`
-  return "it has an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names. Write names separated by single commas, each one either quoted whole or not at all."
+    return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${wrap(genericLed)}${rest}`
+  return `it has ${LIST_FAULTS}. Write names separated by single commas, each one either quoted whole or not at all.`
 }
 
 /** Blocks a font list a browser would not take, in the `fonts:` stacks and in
@@ -2117,6 +2126,8 @@ interface FamilyList {
    *  words after a generic keyword, `default` alone, a CSS-wide keyword among
    *  other names), so it has no first name to judge. */
   names: Array<string> | null
+  /** How many faults the list has; 0 exactly when `names` is set. */
+  faults: number
   /** The first unquoted word that is no identifier in a name with no quoted part,
    *  with that name. */
   badWord?: { word: string; name: string }
@@ -2170,9 +2181,14 @@ function readFamilyList(list: string): FamilyList {
     }
   }
   endName()
-  const dropped =
-    read !== text.length || broken > 0 || (keywords > 0 && names.length > 1)
-  return { names: dropped ? null : names, badWord, genericLed }
+  if (read !== text.length) broken++
+  if (keywords > 0 && names.length > 1) broken++
+  return {
+    names: broken > 0 ? null : names,
+    faults: broken,
+    badWord,
+    genericLed,
+  }
 }
 
 /** The dynamic subset sheet under `dist/web/` that declares a
