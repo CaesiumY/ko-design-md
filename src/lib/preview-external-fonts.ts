@@ -97,7 +97,12 @@ function linkedLoad(link: DefaultTreeAdapterTypes.Element): Load | undefined {
       .find((a) => a.name === name && a.namespace === undefined)
       ?.value.trim()
   const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
-  const type = (attr("type") ?? "").split(";")[0]?.trim().toLowerCase() ?? ""
+  const type = defined(
+    (attr("type") ?? "").split(";")[0],
+    "the media type before its parameters"
+  )
+    .trim()
+    .toLowerCase()
   const sheet =
     rel.includes("stylesheet") && (type === "" || type === "text/css")
   const ahead = rel.some((token) => FETCHED_AHEAD.has(token))

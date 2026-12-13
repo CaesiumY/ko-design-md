@@ -366,7 +366,10 @@ export function readFrontmatter(raw: string): FrontmatterResult {
       ok: false,
       reason: "yaml",
       errors: doc.errors.map((e) => ({
-        message: e.message.split("\n")[0] ?? "",
+        message: defined(
+          e.message.split("\n")[0],
+          "the first line of a YAML error"
+        ),
         line: reading.fileLine(e.pos[0]),
       })),
     }

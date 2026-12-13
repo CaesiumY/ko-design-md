@@ -1688,7 +1688,9 @@ function fontShorthandMissesFamily(value: string): boolean {
   )
   const tokens = flat.replace(/\s*\/\s*/g, "/").split(/\s+/)
   const size = tokens.findIndex((t) =>
-    FONT_SIZE_TOKEN.test(t.split("/", 1).join(""))
+    FONT_SIZE_TOKEN.test(
+      defined(t.split("/")[0], "the size before a line height")
+    )
   )
   if (size === -1) return false
   // Something after the size is not enough: every comma-separated entry of

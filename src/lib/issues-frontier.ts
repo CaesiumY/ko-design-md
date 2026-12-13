@@ -468,9 +468,9 @@ function blockedBySection(
 
 function blockedByBody(body: string, open: ReadonlySet<number>): boolean {
   const lines = visibleLines(body)
-  for (const [, colon, rest = ""] of lines
-    .join("\n")
-    .matchAll(BLOCKED_BY_LINE)) {
+  for (const match of lines.join("\n").matchAll(BLOCKED_BY_LINE)) {
+    const colon = defined(match[1], "the colon after `Blocked by`")
+    const rest = defined(match[2], "the text after `Blocked by`")
     if (colon === "" && !STARTS_WITH_REF.test(rest)) continue
     if (namesOpen(rest, open)) return true
   }

@@ -211,7 +211,7 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
   const scripts: Array<CiStep> = []
   for (const step of steps) {
     if (typeof step.uses === "string") {
-      const [action = ""] = step.uses.split("@")
+      const action = defined(step.uses.split("@")[0], "the action before `@`")
       if (SETUP_ACTIONS.includes(action)) {
         refuseHiddenSettings(step, step.uses)
         continue
