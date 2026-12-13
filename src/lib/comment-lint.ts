@@ -43,15 +43,20 @@ function isColour(body: string, index: number, match: string): boolean {
   return (digits === 3 || digits === 4) && /:\s*$/.test(body.slice(0, index))
 }
 
-// The one list of phrases that put a past state in a comment. "used to" after a
-// form of "be" is the passive ("is used to build"), which tells no story.
+// The one list of phrases that put a past state in a comment. `used to` after a
+// form of "be" is the passive (`is used to build`), which tells no story.
 const PAST_TENSE =
   /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+)\bused to\b|\b(?:no longer|previously|formerly|anymore|any more)\b|이전에는|예전에는/gi
 
+// The comment with its code spans blanked, so indexes still line up.
+function prose(body: string): string {
+  return body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
+}
+
 function issueNumbers(body: string): Array<string> {
-  const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
-  return [...prose.matchAll(ISSUE_NUMBER)]
-    .filter((match) => !isColour(prose, match.index, match[0]))
+  const text = prose(body)
+  return [...text.matchAll(ISSUE_NUMBER)]
+    .filter((match) => !isColour(text, match.index, match[0]))
     .map((match) => match[0])
 }
 
@@ -86,7 +91,7 @@ export function lintComments(
       for (const number of issueNumbers(body)) {
         problems.push({ line, reason: `issue or PR number: ${number}` })
       }
-      for (const match of body.matchAll(PAST_TENSE)) {
+      for (const match of prose(body).matchAll(PAST_TENSE)) {
         problems.push({ line, reason: `past-tense phrase: ${match[0]}` })
       }
     })
