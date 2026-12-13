@@ -61,8 +61,9 @@ const USER_FOLDER_PATTERNS = [
   // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
   // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.
   // 그래서 /cygdrive/c/Users, /Volumes/<디스크>/Users 처럼 더 깊은 접두사가 붙은 꼴은 놓친다.
+  // 드라이브 마디(/c) 뒤의 users 는 NTFS 처럼 대소문자를 가리지 않는다. 맥의 /Users 는 대문자만 본다.
   new RegExp(
-    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z])?/Users/` +
+    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z]/[Uu][Ss][Ee][Rr][Ss]|/Users)/` +
       NAME
   ),
 ]
