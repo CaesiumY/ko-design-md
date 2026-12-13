@@ -34,7 +34,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "line-design-system",
   "nol",
   "remember",
-  "ridi",
   "samsung-one-ui",
   "seed-design",
   "socar",
