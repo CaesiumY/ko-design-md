@@ -105,6 +105,13 @@ describe("findUserFolderPath", () => {
     ["인코딩한 웹 주소 질의", `https://a.com/login?next=%2F${USERS}%2Fprofile`],
     ["글 속 인코딩한 빗금", `%2F${USERS}%2Fname 처럼 인코딩한다`],
     ["코드 속 정규식", `/^${BS}/${USERS}${BS}/[^/]+/`],
+    ["코드 속 정규식(아무 글자)", `/${BS}/${USERS}${BS}/.+/`],
+    ["코드 속 정규식(줄 끝까지)", `/^${BS}/${USERS}${BS}/.*$/`],
+    [
+      "인코딩한 파일 주소와 웹 질의가 한 줄에",
+      `file:///c%3A/repo https://a.com/login?next=%2F${USERS}%2Fprofile`,
+    ],
+    ["웹 질의 값의 %3A", `https://a.com/?t=a%3Ab&next=%2F${USERS}%2Fx`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
   ])("걸리지 않는다: %s", (_name, line) => {
