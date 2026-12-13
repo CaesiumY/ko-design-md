@@ -2112,8 +2112,14 @@ const CSS_IDENT = new RegExp(
   "i"
 )
 
-// A word a face's name may well hold, as opposed to a size or a weight.
-const NUMBERED_WORD = /^\d+(?!(?:px|pt|em|rem)$)[a-z]+$/i
+// Every unit CSS gives a number, so a size or a time is not taken for a name.
+const CSS_UNIT = String.raw`px|cm|mm|q|in|pt|pc|r?(?:em|ex|ch|cap|ic|lh)|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|deg|grad|rad|turn|s|ms|k?hz|dpi|dpcm|dppx|x|fr`
+
+// A word a face's name may well hold: a number run into letters that are no unit.
+const NUMBERED_WORD = new RegExp(
+  String.raw`^\d+(?!(?:${CSS_UNIT})$)[a-z]+$`,
+  "i"
+)
 
 /** Keywords that a list cannot hold beside other names. */
 const CSS_WIDE_KEYWORD =
@@ -2153,7 +2159,7 @@ interface FamilyList {
   /** Each name as read, whether or not the list has faults. */
   asRead: Array<string>
   /** The list with quotes put round each unquoted name whose only words that are
-   *  no identifier are a number run into letters, as in face names (`11yrs`). */
+   *  no identifier are `NUMBERED_WORD`s, as face names hold (`11yrs`). */
   quoted: string
 }
 

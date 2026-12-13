@@ -4798,7 +4798,7 @@ describe("a font list a browser would drop", () => {
     const LISTS = [
       ["11st Gothic, sans-serif", '"11st Gothic", sans-serif'],
       ["Inter, BM HANNA 11yrs, serif", 'Inter, "BM HANNA 11yrs", serif'],
-      ["Noto Sans 2x, 'Inter'", `"Noto Sans 2x", 'Inter'`],
+      ["Noto Sans 2nd, 'Inter'", `"Noto Sans 2nd", 'Inter'`],
     ]
 
     // Each way a value can be written, as the whole `fontFamily` entry.
@@ -4834,6 +4834,13 @@ describe("a font list a browser would drop", () => {
       "Pretendard, sans-serif;",
       "Pretendard 400",
       "500 16px Pretendard",
+      "Pretendard 16vw",
+      "Pretendard 2ch",
+      "Pretendard 100dvh",
+      "Pretendard 1lh",
+      "Pretendard 50cqmin",
+      "Pretendard 200ms",
+      "Pretendard 2x",
       "{fonts.font-sans}",
       "var(--font-sans), serif",
       '"Noto" 1x, serif',
