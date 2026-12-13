@@ -58,7 +58,13 @@ describe("lintComments", () => {
 
   it("lets the passive 'is used to' and phrases in backticks pass", () => {
     const source =
-      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n// 글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.\n"
+      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n"
+    expect(lintComments("a.ts", source)).toEqual([])
+  })
+
+  it("lets a present limit pass, since it tells no story", () => {
+    const source =
+      "// The buffer can't shrink anymore.\n// 글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.\n"
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
@@ -93,11 +99,21 @@ describe("lintComments", () => {
 
   it("reads a number after a label's colon as an issue, not a colour", () => {
     const source =
-      "// 근거: #400\n// Fixes: #1234\n// fill: #333 and border-color: #4444\n// --brand: #333, border: #333 and outline: #333\n"
+      "// 근거: #400\n// Fixes: #1234\n// Border: #915 moved this\n"
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "issue or PR number: #400" },
       { line: 2, reason: "issue or PR number: #1234" },
+      { line: 3, reason: "issue or PR number: #915" },
     ])
+  })
+
+  it("lets a short hex pass as a CSS colour value", () => {
+    const source = [
+      "// fill: #333 and border-color: #4444",
+      "// --brand: #333, outline: #333",
+      "// border: 1px solid #333",
+    ].join("\n")
+    expect(lintComments("a.ts", source)).toEqual([])
   })
 
   it("blocks lower-case PR numbers and issue and pull request addresses", () => {

@@ -49,8 +49,10 @@ const ISSUE_NUMBER =
   /(?<![&\w])(?:(?:pr|prs|issues?|이슈)\s*#?\d+|#\d+)\b|\/(?:pull|issues)\/\d+\b/gi
 // Code spans: what sits between backticks is an example, a selector or a value.
 const CODE_SPAN = /`[^`]*`/g
+// A CSS declaration in lower case, as a stylesheet writes it, up to the hex:
+// `color: #222`, `--brand: #333`, `border: 1px solid #333`.
 const COLOUR_PROPERTY =
-  /(?:^|[\s;{,(])(?:--[\w-]+|color|background|fill|stroke|border(?:-[\w-]+)?|outline|[\w-]+-color)\s*:\s*$/i
+  /(?:^|[\s;{,(])(?:--[\w-]+|color|background|fill|stroke|border(?:-[a-z-]+)?|outline|[a-z-]+-color):\s*(?:(?:\d[\w.%]*|solid|dashed|dotted|double|inset)\s+)*$/
 
 // A hex colour can be all digits (`#808080`). Issue numbers stay under five
 // digits, so six or eight digits are a colour; three or four are one only as
@@ -69,7 +71,7 @@ function isColour(prose: string, index: number, match: string): boolean {
 // form of "be", with or without an adverb between, is the passive
 // (`is also used to build`), which tells no story.
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly|anymore)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
+  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
 // Comments that tools read. A directive's first line holds its rule list, which
 // can run past the line limit; the lines under it are measured.
