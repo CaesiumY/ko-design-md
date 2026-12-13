@@ -42,7 +42,7 @@ describe("lintComments", () => {
       " * and Previously it did. */",
       "// 이전에는 두 곳에서 읽었다.",
       "// 기존에는 표가 없었고, 원래는 한 줄이었다.",
-      "// 이 값은 더 이상 쓰지 않는다.",
+      "// 이전엔 달랐고 예전엔 표가 없었다.",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "past-tense phrase: used to" },
@@ -51,13 +51,14 @@ describe("lintComments", () => {
       { line: 4, reason: "past-tense phrase: 이전에는" },
       { line: 5, reason: "past-tense phrase: 기존에는" },
       { line: 5, reason: "past-tense phrase: 원래는" },
-      { line: 6, reason: "past-tense phrase: 더 이상" },
+      { line: 6, reason: "past-tense phrase: 이전엔" },
+      { line: 6, reason: "past-tense phrase: 예전엔" },
     ])
   })
 
   it("lets the passive 'is used to' and phrases in backticks pass", () => {
     const source =
-      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n"
+      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n// 글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.\n"
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
@@ -92,7 +93,7 @@ describe("lintComments", () => {
 
   it("reads a number after a label's colon as an issue, not a colour", () => {
     const source =
-      "// 근거: #400\n// Fixes: #1234\n// fill: #333 and border-color: #4444\n"
+      "// 근거: #400\n// Fixes: #1234\n// fill: #333 and border-color: #4444\n// --brand: #333, border: #333 and outline: #333\n"
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "issue or PR number: #400" },
       { line: 2, reason: "issue or PR number: #1234" },
@@ -125,6 +126,20 @@ describe("lintComments", () => {
     ].join("\n")
     expect(lintComments("a.tsx", source)).toEqual([
       { line: 6, reason: "issue or PR number: #56" },
+    ])
+  })
+
+  it("measures every line of a directive block after its first", () => {
+    const source = `/* eslint-disable no-console --\n * ${"x".repeat(98)}\n */\n`
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 2, reason: "comment line over 100 characters: 101" },
+    ])
+  })
+
+  it("reports a comment once when it holds another comment's marker", () => {
+    const source = "/** @example // see #12 */\nexport const a = 1\n"
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "issue or PR number: #12" },
     ])
   })
 

@@ -12,6 +12,8 @@ function scriptKind(file: string): ts.ScriptKind {
 // Every comment once, read from the trivia around each token. A scan of the raw
 // text would also take `//` inside strings, regexes and JSX text for comments,
 // and the trivia scan does the same with JSX text, so ranges inside it go.
+// JSDoc nodes are walked too, so a `//` inside a doc comment comes back as a
+// range of its own; a range that starts inside an earlier one goes.
 function commentRanges(source: ts.SourceFile): Array<ts.CommentRange> {
   const text = source.text
   const found = new Map<number, ts.CommentRange>()
@@ -29,9 +31,15 @@ function commentRanges(source: ts.SourceFile): Array<ts.CommentRange> {
     for (const child of node.getChildren(source)) visit(child)
   }
   visit(source)
-  return [...found.values()]
+  const sorted = [...found.values()]
     .filter(({ pos }) => !jsxText.some((n) => pos >= n.pos && pos < n.end))
     .sort((a, b) => a.pos - b.pos)
+  let end = -1
+  return sorted.filter((range) => {
+    if (range.pos < end) return false
+    end = range.end
+    return true
+  })
 }
 
 // `#` and digits, a word that names an issue or a PR before a number, or the
@@ -42,7 +50,7 @@ const ISSUE_NUMBER =
 // Code spans: what sits between backticks is an example, a selector or a value.
 const CODE_SPAN = /`[^`]*`/g
 const COLOUR_PROPERTY =
-  /(?:^|[\s;{])(?:color|background|fill|stroke|[\w-]+-color)\s*:\s*$/i
+  /(?:^|[\s;{,(])(?:--[\w-]+|color|background|fill|stroke|border(?:-[\w-]+)?|outline|[\w-]+-color)\s*:\s*$/i
 
 // A hex colour can be all digits (`#808080`). Issue numbers stay under five
 // digits, so six or eight digits are a colour; three or four are one only as
@@ -61,9 +69,10 @@ function isColour(prose: string, index: number, match: string): boolean {
 // form of "be", with or without an adverb between, is the passive
 // (`is also used to build`), which tells no story.
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly|anymore)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는|더 이상/gi
+  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly|anymore)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
-// Comments that tools read. Their rule lists can run past the line limit.
+// Comments that tools read. A directive's first line holds its rule list, which
+// can run past the line limit; the lines under it are measured.
 const DIRECTIVE =
   /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
 
@@ -93,7 +102,7 @@ export function lintComments(
     const first = lineOf(range.pos)
     comment.split("\n").forEach((body, i) => {
       const line = first + i
-      if (!directive) measured.add(line)
+      if (!directive || i > 0) measured.add(line)
       const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
       for (const match of prose.matchAll(ISSUE_NUMBER)) {
         if (isColour(prose, match.index, match[0])) continue
