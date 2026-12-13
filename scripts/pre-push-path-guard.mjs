@@ -249,9 +249,47 @@ function targetPath(spec) {
   // 이름에 공백이 든 파일은 git 이 머리 끝에 탭을 붙인다.
   const bare = spec.replace(/\t$/, "")
   const unquoted =
-    bare.startsWith('"') && bare.endsWith('"') ? bare.slice(1, -1) : bare
+    bare.startsWith('"') && bare.endsWith('"')
+      ? unquoteC(bare.slice(1, -1))
+      : bare
   if (unquoted === "/dev/null") return null
   return unquoted.startsWith("b/") ? unquoted.slice(2) : unquoted
+}
+
+// 따옴표, 역슬래시, 제어 문자가 든 파일 이름을 git 은 C 문자열처럼 감싸고 이스케이프한다.
+// 8진 이스케이프는 UTF-8 바이트 하나씩이므로 바이트로 모아 푼다.
+const C_ESCAPES = {
+  a: 7,
+  b: 8,
+  t: 9,
+  n: 10,
+  v: 11,
+  f: 12,
+  r: 13,
+  '"': 34,
+  "\\": 92,
+}
+function unquoteC(text) {
+  const bytes = []
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch !== "\\") {
+      bytes.push(...Buffer.from(ch, "utf8"))
+      continue
+    }
+    const next = text[i + 1]
+    const octal = /^[0-7]{3}/.exec(text.slice(i + 1))
+    if (octal) {
+      bytes.push(parseInt(octal[0], 8))
+      i += 3
+    } else if (next in C_ESCAPES) {
+      bytes.push(C_ESCAPES[next])
+      i += 1
+    } else {
+      bytes.push(92)
+    }
+  }
+  return Buffer.from(bytes).toString("utf8")
 }
 
 const ZERO_SHA = /^0+$/
@@ -259,7 +297,7 @@ const ZERO_SHA = /^0+$/
 /**
  * pre-push 훅이 표준 입력으로 받는 줄(`<로컬 ref> <로컬 sha> <원격 ref> <원격 sha>`)에서
  * 가지마다 올라갈 커밋을 고르는 git rev-list 인자를 낸다.
- * 원격 추적 가지에 이미 있는 커밋은 공개된 것이라 다시 보지 않는다.
+ * 어느 원격이든 추적 가지에 이미 있는 커밋은 다시 보지 않는다. 그 원격이 비공개여도 같다.
  * @param {string} stdin
  * @param {(sha: string) => boolean} hasCommit 원격 끝 커밋이 로컬에 있는지
  * @returns {{ ref: string, revs: string[] }[]}

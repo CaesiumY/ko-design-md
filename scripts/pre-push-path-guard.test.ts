@@ -377,6 +377,29 @@ describe("parseAddedLines", () => {
     expect(parseAddedLines(spaced).map((a) => a.file)).toEqual(["sp ace.md"])
   })
 
+  it.each([
+    ["따옴표", String.raw`"b/a\"b.md"`, 'a"b.md'],
+    ["역슬래시", String.raw`"b/a\\b.md"`, "a\\b.md"],
+    ["탭", String.raw`"b/t\tab.md"`, "t\tab.md"],
+    ["줄바꿈", String.raw`"b/n\nl.md"`, "n\nl.md"],
+    ["8진 바이트(UTF-8)", String.raw`"b/\355\225\234.md"`, "한.md"],
+  ])(
+    "git 이 따옴표로 감싼 파일 이름의 %s 이스케이프를 푼다",
+    (_name, header, file) => {
+      const quoted = [
+        `${COMMIT_MARK}abab888 따옴표 이름`,
+        "",
+        "diff --git x y",
+        "--- /dev/null",
+        `+++ ${header}`,
+        "@@ -0,0 +1 @@",
+        "+줄",
+        "",
+      ].join("\n")
+      expect(parseAddedLines(quoted).map((a) => a.file)).toEqual([file])
+    }
+  )
+
   it("끝 줄바꿈 없음 표시 줄은 줄 번호를 세지 않는다", () => {
     const noNewline = [
       `${COMMIT_MARK}ffff666 끝 줄을 바꾼다`,
