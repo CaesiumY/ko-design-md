@@ -424,7 +424,8 @@ Follow your agent definition. Write exactly one file at output_path.
 
 The machine report has already verified the structural Item 1 checks
 (data-theme, absolute runtime paths, foreign scripts, transfer size, hero
-logo src, catalog disclosure strip). Do not re-verify those — adopt the
+logo src, catalog disclosure strip, the preview standard's frame and zone
+order). Do not re-verify those — adopt the
 report's result for Item 1. It also carries two content blocks: a swatch
 catalog forces Item 2 to 0 and a type-scale showcase forces Item 3 to 0,
 adopted wholesale on the same rule and mirrored into `issues` as `block`.

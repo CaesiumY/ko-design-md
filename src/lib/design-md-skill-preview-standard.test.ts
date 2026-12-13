@@ -10,6 +10,7 @@ import {
   DESIGN_MD_RUBRIC_PREVIEW,
   DESIGN_MD_SKILL,
   PREVIEW_HTML_AUTHOR_AGENT,
+  PREVIEW_HTML_REVIEWER_AGENT,
   readRepoFile,
 } from "./skill-asset-paths"
 import type { PreviewZone } from "./preview-zones"
@@ -267,5 +268,29 @@ describe("/design-md preview prompts — what the author is handed", () => {
     expect(
       named.filter((dir) => !["_runtime", "{slug}"].includes(dir))
     ).toEqual([])
+  })
+})
+
+describe("/design-md preview prompts — where the reviewer judges the zones", () => {
+  // The zone judgement is written once, in the rubric; the reviewer's Item 4
+  // only points at it, and the pointer has to land on a paragraph there.
+  it("points the reviewer's Item 4 at a rubric Item 4 paragraph that exists", () => {
+    const reviewer = readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)
+    const at = reviewer.indexOf("**Item 4 (")
+    const item4 = reviewer.slice(at, reviewer.indexOf("**Item 5 (", at))
+    const label = /rubric Item 4's \*\*([^*]+)\*\* paragraph/.exec(item4)?.[1]
+    expect(
+      label,
+      "the reviewer's Item 4 must point at a rubric paragraph"
+    ).toBeDefined()
+
+    const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
+    const start = rubric.indexOf("## Item 4")
+    const rubricItem4 = rubric.slice(start, rubric.indexOf("\n## ", start + 1))
+    expect(rubricItem4).toContain(`**${label}.**`)
+    expect(
+      zoneTables(rubricItem4),
+      "the zone table sits in that item"
+    ).toHaveLength(1)
   })
 })

@@ -85,7 +85,8 @@ The file must include:
     /* page-specific styles, light scope */
     :root {
       /* the brand's tokens, then the frame's variables as references to them */
-      --pv-font: var(--font-sans); /* your body stack, --{prefix}-font-sans */
+      --brand-font-sans: "Pretendard Variable", sans-serif; /* your body stack: --{prefix}-font-sans */
+      --pv-font: var(--brand-font-sans);
       --pv-ink: var(--foreground);
       --pv-ink-muted: var(--muted-foreground);
       --pv-canvas: var(--background);

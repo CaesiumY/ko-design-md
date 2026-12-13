@@ -77,7 +77,8 @@ export interface PreviewValidationInput {
   // for a preview that has moved to the standard, "warn" for one that has not
   // yet. Required, so a caller cannot leave it out and switch the standard off
   // without the compiler noticing; which of the two a slug gets is decided in
-  // one place, `standardSeverity` (`preview-standard-backlog.ts`).
+  // one place, `standardSeverity` (`preview-standard-backlog.ts`). A preview
+  // staged by the onboarding skill is a new entry and is passed "block".
   standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
