@@ -40,7 +40,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "seed-design",
   "socar",
   "teamsparta",
-  "toss",
   "vapor-ui",
   "yeogi",
 ]
