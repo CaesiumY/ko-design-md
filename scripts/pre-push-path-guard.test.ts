@@ -54,6 +54,8 @@ describe("findUserFolderPath", () => {
     ["VS Code 파일 주소", `vscode-file://vscode-app/c:/${USERS}/kim/x`],
     ["git+file 주소", `git+file:///C:/${USERS}/kim/repo`],
     ["퍼센트 인코딩한 파일 주소", `file:///c%3A/${USERS}/kim/repo`],
+    ["파일 주소 속 인코딩한 한글 이름", `file:///c%3A/${USERS}/%EA%B9%80/x`],
+    ["깨진 인코딩이 섞인 파일 주소", `file:///c%3A/${USERS}/kim/100%/x`],
     ["빗금을 인코딩한 주소 경로", `file:///c%3A%2F${USERS}%2Fkim`],
     ["JSON 의 빗금 이스케이프", `"${BS}/${USERS}${BS}/kim${BS}/x"`],
     ["JSON 의 윈도 경로", `"C:${BS}${BS}${USERS}${BS}${BS}kim"`],
