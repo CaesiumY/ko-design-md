@@ -18,6 +18,7 @@
 //
 // The reason fonts are fetched from other servers at all is ADR 0016.
 
+import { defined } from "./defined"
 import { blankCssComments, splitSelectorList } from "./selector-text"
 
 export type PreviewTheme = "light" | "dark"
@@ -134,13 +135,18 @@ export function fontFamiliesOfCss(css: string): Array<string> {
   const found: Array<string> = []
   const seen = new Set<string>()
   for (const block of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-    const family = /font-family\s*:\s*([^;}]+)/i.exec(block[1])
+    const family = /font-family\s*:\s*([^;}]+)/i.exec(
+      defined(block[1], "the body of an @font-face block")
+    )
     if (!family) continue
-    const written = family[1].trim()
+    const written = defined(family[1], "a font-family value").trim()
     const unquoted = !/^["']/.test(written)
     // A quoted name holding `;` or `}` is cut short by the pattern above, and
     // the cut name is not the one `document.fonts` reports.
-    if (!unquoted && !(written.length > 1 && written.endsWith(written[0])))
+    if (
+      !unquoted &&
+      !(written.length > 1 && written.endsWith(written.charAt(0)))
+    )
       continue
     const stripped = written.replace(/^["']|["']$/g, "")
     // Only an unquoted name is read as words joined by one space.

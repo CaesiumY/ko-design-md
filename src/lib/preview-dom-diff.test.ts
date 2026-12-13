@@ -24,7 +24,7 @@ function passes(entries: Record<string, Array<DomRow>>): DomPasses {
   return new Map(Object.entries(entries))
 }
 
-const PAGE = [
+const PAGE: [DomRow, DomRow, DomRow] = [
   row("body"),
   row("main.hero"),
   row("button.btn", { text: "확인" }),
@@ -115,6 +115,20 @@ describe("compareDomPasses", () => {
       )
     expect(diffsFor(0.5)).toEqual([])
     expect(diffsFor(1)).toMatchObject([{ what: "box x", a: "0", b: "1" }])
+  })
+
+  it("refuses a capture whose box is missing a side instead of reading it as unmoved", () => {
+    const short = [
+      PAGE[0],
+      PAGE[1],
+      row("button.btn", { text: "확인", rect: [0, 0, 100] }),
+    ]
+    expect(() =>
+      compareDomPasses(
+        passes({ "light @375": PAGE }),
+        passes({ "light @375": short })
+      )
+    ).toThrow(/expected side height of a box on side b, got undefined/)
   })
 
   // Rows are paired by position. Past the first element that is not the same
