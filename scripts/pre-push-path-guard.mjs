@@ -13,25 +13,29 @@ import { fileURLToPath } from "node:url"
 const SEGMENT_STOP = String.raw`\\/\s"'()<>|:,\]` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
-// 문서가 예시 경로에 쓰는 영어 자리표시. 대소문자를 가리지 않는다. 이 이름의 실제 계정은 놓친다.
-const DOC_PLACEHOLDERS = [
-  "me",
-  "you",
-  "name",
-  "user",
-  "username",
-  "your[-_]?name",
-  "your[-_]?user(?:[-_]?name)?",
-]
-  .map((word) => word.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`))
+// 사람이 아닌 공용 프로필. 윈도와 맥(기본 APFS)은 폴더 이름의 대소문자를 가리지 않으므로
+// 소문자 꼴도 같은 공용 폴더다.
+const SHARED_PROFILES = ["Public", "Default", "All Users", "Shared"]
+  .map((word) =>
+    word.replace(/[a-z]/gi, (c) => `[${c.toUpperCase()}${c.toLowerCase()}]`)
+  )
   .join("|")
+// 문서가 예시 경로에 쓰는 영어 자리표시. your 로 시작하는 꼴은 대소문자를 가리지 않고, 마이크로
+// 소프트 문서의 USERNAME 은 대문자만 본다. user, me, name, 소문자 username 같은 맨 낱말은 실제
+// 계정 이름(국내 PC 의 기본 계정 user 등)일 수 있어 건다.
+const DOC_PLACEHOLDERS = [
+  ...["your[-_]?name", "your[-_]?user(?:[-_]?name)?"].map((word) =>
+    word.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`)
+  ),
+  "USERNAME",
+].join("|")
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
 // 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면
 // 실제 경로가 아니다. 정규식 기호([, ., ^, *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정
 // 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다.
 function nameExcept(extra) {
   return (
-    String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}${extra}|\.\.\.|…)` +
+    String.raw`(?![<{[$%:.^*+?])(?!(?:${SHARED_PROFILES}|${DOC_PLACEHOLDERS}${extra}|\.\.\.|…)` +
     SEGMENT_END +
     ")" +
     SEGMENT_CHAR +
@@ -62,9 +66,9 @@ const USER_FOLDER_PATTERNS = [
   // https:// 의 "s:/" 에 걸린다.
   new RegExp(
     String.raw`(?:(?:${AFTER_OPTION}|(?<![A-Za-z0-9]))[A-Za-z]:|(?:\\\\|//)[^\\/\s]+[\\/]+[A-Za-z]\$)` +
-      String.raw`[\\/]+Users[\\/]+` +
-      NAME,
-    "i"
+      // 이름 쪽은 대소문자를 가려야 대문자 USERNAME 만 자리표시로 볼 수 있다.
+      String.raw`[\\/]+[Uu][Ss][Ee][Rr][Ss][\\/]+` +
+      NAME
   ),
   // 맥 홈 폴더, Git Bash 의 /c/Users, WSL 의 /mnt/c/Users. 앞 글자가 낱말 글자이거나
   // "낱말/" 이면 주소나 상대 경로의 한 마디라 보지 않는다. file:/// 의 빗금 셋은 통과한다.

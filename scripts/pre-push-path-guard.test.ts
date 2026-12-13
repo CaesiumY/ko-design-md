@@ -75,6 +75,27 @@ describe("findUserFolderPath", () => {
     ["UNC 관리 공유", `${BS}${BS}localhost${BS}c$${BS}${USERS}${BS}kim${BS}x`],
     ["UNC 관리 공유(빗금)", `//host/c$/${USERS}/kim`],
     ["숫자로 끝나는 이름", `/${USERS}/kim42/x`],
+    // 국내 제조사 PC 와 기본 설치 윈도는 계정 이름이 user 인 경우가 흔하다.
+    [
+      "계정 이름 user 의 임시 폴더",
+      `C:${BS}${USERS}${BS}user${BS}${APPDATA}${BS}Local${BS}Temp${BS}x`,
+    ],
+    ["계정 이름 user", `C:${BS}${USERS}${BS}user${BS}Desktop${BS}x`],
+    ["계정 이름 User", `C:${BS}${USERS}${BS}User${BS}Documents`],
+    [
+      "계정 이름 user 의 AppData(빗금)",
+      `/${USERS}/user/${APPDATA}/Roaming/Code`,
+    ],
+    ["계정 이름 Me", `C:${BS}${USERS}${BS}Me${BS}x`],
+    ["계정 이름 me", `/${USERS}/me/code`],
+    ["계정 이름 you", `/${USERS}/you/x`],
+    ["계정 이름 name", `/${USERS}/name/code`],
+    ["계정 이름 username", `/${USERS}/username/x`],
+    ["계정 이름 Username", `C:${BS}${USERS}${BS}Username${BS}x`],
+    [
+      "계정 이름 name 아래 AppData",
+      `C:${BS}${USERS}${BS}name${BS}${APPDATA}${BS}Local`,
+    ],
     // 맥 계정 이름은 admin 같은 낱말일 수 있어, 대문자 /Users/<낱말> 라우트도 경로로 본다.
     ["낱말 마디의 대문자 Users 라우트", `fetch("/${USERS}/profile")`],
     ["admin 계정의 맥 경로", `/${USERS}/admin/x`],
@@ -203,6 +224,10 @@ describe("findUserFolderPath", () => {
     ["웹 질의 값의 %3A", `https://a.com/?t=a%3Ab&next=%2F${USERS}%2Fx`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
+    ["소문자 공용 폴더", `c:${BS}${USERS.toLowerCase()}${BS}public${BS}x`],
+    ["소문자 기본 프로필", `C:${BS}${USERS}${BS}default${BS}x`],
+    ["맥 꼴 소문자 공용 폴더", `/${USERS}/shared/x`],
+    ["Git Bash 꼴 소문자 공용 폴더", `/c/${USERS.toLowerCase()}/public/x`],
     ["숫자 ID 를 쓴 API 경로", `GET /${USERS}/42/orders`],
     ["버전 붙은 API 경로의 숫자 ID", `GET /api/v1/${USERS.toLowerCase()}/42`],
     [
@@ -226,26 +251,13 @@ describe("findUserFolderPath", () => {
       "호스트를 적은 파일 주소 속 자리표시",
       `file://localhost/${USERS}/<name>/x`,
     ],
-    ["문서 자리표시 you", `/${USERS}/you/x`],
-    ["문서 자리표시 me", `/${USERS}/me/projects`],
-    ["문서 자리표시 name", `/${USERS}/name/x`],
-    ["문서 자리표시 user", `C:${BS}${USERS}${BS}user${BS}x`],
     ["문서 자리표시 YOUR_NAME", `/${USERS}/YOUR_NAME/x`],
     ["문서 자리표시 your-username", `/${USERS}/your-username/x`],
-    ...[
-      "you",
-      "user",
-      "name",
-      "YOUR_NAME",
-      "$USER",
-      "...",
-      "Public",
-      "(사용자 이름)",
-    ].map((name) => [
+    ...["YOUR_NAME", "$USER", "...", "Public", "(사용자 이름)"].map((name) => [
       `자리표시 ${name} 아래 AppData`,
       `C:${BS}${USERS}${BS}${name}${BS}${APPDATA}${BS}Local`,
     ]),
-    ["자리표시 아래 AppData(빗금)", `/${USERS}/user/${APPDATA}/Roaming/Code`],
+    ["자리표시 아래 AppData(빗금)", `/${USERS}/<user>/${APPDATA}/Roaming/Code`],
   ])("걸리지 않는다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).toBeNull()
   })
