@@ -10,7 +10,10 @@ import type { DESIGN_MD_AGENT_PATHS } from "./skill-asset-paths"
 /** A model an agent definition can pin in its `model:` frontmatter line. */
 export type DesignMdAgentModel = "opus" | "sonnet"
 
-/** The values Claude Code accepts in an agent's `effort:` frontmatter line. */
+/**
+ * The values Claude Code accepts in an agent's `effort:` frontmatter line, as
+ * the `effort` field of https://code.claude.com/docs/en/sub-agents lists them.
+ */
 export type DesignMdAgentEffort = "low" | "medium" | "high" | "xhigh" | "max"
 
 /** The model and effort one agent definition pins. */
@@ -26,7 +29,7 @@ export type DesignMdAgentTier = {
  * agent file to this table, and the Record type makes a new agent path fail to
  * compile until it has a row here.
  */
-export const DESIGN_MD_AGENT_MODELS: Record<
+export const DESIGN_MD_AGENT_TIERS: Record<
   (typeof DESIGN_MD_AGENT_PATHS)[number],
   DesignMdAgentTier
 > = {

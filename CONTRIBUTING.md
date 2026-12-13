@@ -66,7 +66,7 @@
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성. 토큰 파일이 통과하면 공유 이미지(`pnpm build:og`)를 뒤에서 만들기 시작하고, 그동안 Stage 9 가 돈다
 9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행.
 10. **Stage 10: Write Preview** — `public/preview/{slug}/preview.html` 저장
-11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 첫 렌더 대비 측정(9a3)과 Stage 10 의 테스트 전에 돌아, 실패하면 등록 전에 드러난다
+11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 첫 렌더 대비 측정(9a3)과 Stage 10 의 테스트 전에 돌아, 실패하면 등록 전에 드러난다. Stage 8 이 다시 돌면 이미지를 다시 만들고, 같은 자리에서 다시 확인한다
 12. **Stage 12: Verify** — 상세 페이지와 반응형 폭(375/768/976/1440) 확인
 13. **Stage 13: 종료** — 결과 보고·캐시 정리
 

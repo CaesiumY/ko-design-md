@@ -17,6 +17,17 @@ function exitFileOf(text: string): string | undefined {
   return /echo \$\? > "?([^"\s;]+)/.exec(text)?.[1]
 }
 
+// The heading a stage reference such as `Stage 8`, `Stage 9a3` or a bare `6a2`
+// points at: `## Stage 8 —` for a stage, `### Stage 4b —` or `### 9a3. ` below it.
+function stageHeading(ref: string): RegExp {
+  const m = /^(?:Stage )?(\d+)([a-z]\d*)?$/.exec(ref)
+  if (m === null) throw new Error(`${ref} is not a stage reference`)
+  const [, n, sub = ""] = m
+  return sub === ""
+    ? new RegExp(`^## Stage ${n} —`, "m")
+    : new RegExp(`^### (Stage ${n}${sub} —|${n}${sub}\\. )`, "m")
+}
+
 describe("/design-md concurrent places", () => {
   it("starts the OG build in Stage 8 only after the token sidecar is built", () => {
     const stage8 = markdownSection(skillText(), "## Stage 8 —")
@@ -76,38 +87,59 @@ describe("/design-md concurrent places", () => {
   })
 
   // A later check can send the run back through Stage 6, so Stage 8 runs
-  // again and starts another build. A pass for the earlier build says nothing
-  // about that one: the command clears the status file before building, and
-  // the points that wait for the build have to name the rerun.
-  it("confirms a build that a rerun of Stage 8 starts before the next measurement and tests", () => {
-    const text = skillText()
-    const stage8 = markdownSection(text, "## Stage 8 —")
+  // again. A status file an earlier build left would then sit beside the new md
+  // and read as a result for it, so Stage 8 clears it before it places the md,
+  // ahead of both the build and a route back to Stage 6 that starts none.
+  it("clears the old OG exit status before Stage 8 places the md and builds", () => {
+    const stage8 = markdownSection(skillText(), "## Stage 8 —")
     const exitFile = exitFileOf(stage8)
-    expect(exitFile).toBeDefined()
-    const clear = stage8.indexOf(`rm -f ${exitFile as string}`)
-    expect(clear, "the OG command must clear its status file").toBeGreaterThan(
-      -1
-    )
-    expect(clear).toBeLessThan(stage8.indexOf("pnpm build:og"))
+    if (exitFile === undefined)
+      throw new Error("the OG build must record its exit status")
+    const clear =
+      [...stage8.matchAll(/rm -f "?([^"`\s;]+)/g)].find((m) =>
+        m[1].endsWith(exitFile)
+      )?.index ?? -1
+    expect(clear, "Stage 8 must clear the status file").toBeGreaterThan(-1)
+    const place = stage8.search(/\bcp \S*draft\.md \S*services\/\{slug\}\.md/)
+    expect(place, "Stage 8 must place the md").toBeGreaterThan(-1)
+    expect(clear).toBeLessThan(place)
+    expect(place).toBeLessThan(stage8.indexOf("pnpm build:og"))
+  })
 
-    const rerun = markdownSection(text, "## Stage 11 —")
-      .split(/(?<=\.)\s+/)
-      .find(
-        (s) =>
-          s.includes("Stage 8") && s.includes("9a3") && s.includes("Stage 10")
-      )
+  // Stage 11 and the head of Stage 10 tell the reader where to go back and
+  // what to rerun by stage and step number, so each number has to land on a
+  // stage the skill has, and the step Stage 11 reruns has to be the build.
+  it("points the stage and step numbers Stage 11 and the head of Stage 10 name at real places", () => {
+    const text = skillText()
+    const stage10 = text.indexOf("## Stage 10 —")
+    const fence = text.indexOf("```", stage10)
+    if (stage10 === -1 || fence === -1)
+      throw new Error("Stage 10 must open with a code block")
+    const head10 = text.slice(stage10, fence)
+    const stage11 = markdownSection(text, "## Stage 11 —")
+    for (const prose of [head10, stage11]) {
+      const named = [
+        ...prose.matchAll(/\bStage (\d+)([a-c]\d*)?\b/g),
+        ...prose.matchAll(/(?<!Stage )\b(\d+)([a-c]\d*)\b/g),
+      ]
+      expect(named.length).toBeGreaterThan(0)
+      for (const [whole] of named)
+        expect(text, whole).toMatch(stageHeading(whole))
+    }
+
+    const stage8 = markdownSection(text, "## Stage 8 —")
+    const steps = new Map<number, string>()
+    for (const m of stage8.matchAll(
+      /^(\d+)\. [\s\S]*?(?=^\d+\. |(?![\s\S]))/gm
+    ))
+      steps.set(Number(m[1]), m[0])
+    const reruns = [...stage11.matchAll(/Stage 8 step (\d+)/g)]
     expect(
-      rerun,
-      "Stage 11 must say a rerun of Stage 8 needs a new pass before 9a3 and Stage 10"
-    ).toBeDefined()
-
-    const head10 = text.slice(
-      text.indexOf("## Stage 10 —"),
-      text.indexOf("```", text.indexOf("## Stage 10 —"))
-    )
-    expect(head10, "Stage 10 must account for a rerun of Stage 8").toContain(
-      "Stage 8"
-    )
+      reruns.length,
+      "Stage 11 must say which step reruns the build"
+    ).toBeGreaterThan(0)
+    for (const [whole, n] of reruns)
+      expect(steps.get(Number(n)), whole).toContain("pnpm build:og")
   })
 
   // A step pointing at another by number is the only thing that tells the
@@ -157,13 +189,8 @@ describe("/design-md concurrent places", () => {
     for (const row of rows) {
       const named = [...row.matchAll(/\bStage (\d+)([a-z]\d*)?/g)]
       expect(named.length, `${row} names no stage`).toBeGreaterThan(0)
-      for (const [whole, n, sub] of named) {
-        const heading =
-          whole === `Stage ${n}`
-            ? new RegExp(`^## Stage ${n} —`, "m")
-            : new RegExp(`^### (Stage ${n}${sub} —|${n}${sub}\\. )`, "m")
-        expect(text, `the table names ${whole}`).toMatch(heading)
-      }
+      for (const [whole] of named)
+        expect(text, `the table names ${whole}`).toMatch(stageHeading(whole))
     }
   })
 })

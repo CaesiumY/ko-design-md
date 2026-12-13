@@ -10,7 +10,7 @@ import {
   validateDraft,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
-import { DESIGN_MD_AGENT_MODELS } from "./design-md-agent-models"
+import { DESIGN_MD_AGENT_TIERS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
@@ -169,7 +169,7 @@ describe("/design-md machine gates", () => {
   it("pins every pipeline agent to its model and effort from the table", () => {
     for (const path of DESIGN_MD_AGENT_PATHS) {
       const frontmatter = readFrontmatter(path)
-      const tier = DESIGN_MD_AGENT_MODELS[path]
+      const tier = DESIGN_MD_AGENT_TIERS[path]
       const models = [...frontmatter.matchAll(/^model:\s*(.*)$/gm)]
       expect(models, `${path} needs exactly one model line`).toHaveLength(1)
       expect(models[0][1].trim(), `${path} model`).toBe(tier.model)

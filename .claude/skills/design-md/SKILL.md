@@ -7,7 +7,7 @@ description: Add a new design.md catalog entry to ko-design-md. Use this skill I
 
 # /design-md skill — orchestration body
 
-This skill builds a complete catalog entry through a 5-subagent pipeline with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence — no separate state.json needed for v1.
+This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence — no separate state.json needed for v1.
 
 ## Pipeline shape
 
@@ -22,7 +22,8 @@ This skill builds a complete catalog entry through a 5-subagent pipeline with on
                                                           ↓
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
                                                           machine gate + render contrast before each review;
-                                                          BUILD_OG confirmed before the first render contrast)
+                                                          BUILD_OG confirmed before the first render contrast;
+                                                          a rerun of Stage 8 rebuilds it and confirms it again)
                                                           ↓
                                                    [WRITE_PREVIEW]
                                                           ↓
@@ -335,7 +336,7 @@ Then `AskUserQuestion`:
 
 ## Stage 8 — Write design.md to services/
 
-After approval:
+After approval, first clear the exit status an earlier OG build left, so a pass of this stage that goes back to Stage 6 (step 3) leaves no stale status beside the new md — `Bash`: `rm -f ${repo_root}/.claude/cache/design-md/{slug}/og-build.exit`. Then:
 
 1. `Bash`: `cp ${repo_root}/.claude/cache/design-md/{slug}/draft.md ${repo_root}/services/{slug}.md`
 2. `Read` the placed file to confirm content arrived intact.
@@ -343,7 +344,7 @@ After approval:
 4. **Start the OG image in the background** — only once step 3 has passed; a route back to Stage 6 starts nothing. `Bash` (run_in_background):
 
    ```bash
-   cd "${repo_root}" && rm -f .claude/cache/design-md/{slug}/og-build.exit && { pnpm build:og > .claude/cache/design-md/{slug}/og-build.log 2>&1; echo $? > .claude/cache/design-md/{slug}/og-build.exit; }
+   cd "${repo_root}" && { pnpm build:og > .claude/cache/design-md/{slug}/og-build.log 2>&1; echo $? > .claude/cache/design-md/{slug}/og-build.exit; }
    ```
 
    The build reads `services/*.md`, the logo Stage 4a placed and fonts from `node_modules`, none of which Stage 9 writes, so it runs while the preview author and reviewer work. Do not wait for it here. Stage 11 confirms it, at the points that stage names.
@@ -619,7 +620,7 @@ f="${repo_root}/.claude/cache/design-md/{slug}/og-build.exit"; for i in $(seq 1 
 
 `OG_NO_STATUS` with the Stage 8 background task still running means the build is slow: wait for its completion notice and read the file again. `OG_NO_STATUS` with no such task means no build ran for this run (a resumed session does not carry the background task over): run the Stage 8 step 4 command in the foreground now, so its exit code lands in the same file, and judge it the same way. Never judge from the PNG alone: an image from an earlier run passes the checks below without this run having built anything.
 
-**If the status is non-zero**: read `.claude/cache/design-md/{slug}/og-build.log` (it holds stderr). Likely cause is frontmatter that the site's reading (`buildDoc` in `src/lib/site-frontmatter.ts`) rejects after slipping past the 6a2 gate (e.g. a hand edit at the Stage 7 checkpoint): a `last_updated` / `created_at` that is not a real `YYYY-MM-DD` date, or an `estimated_tokens` that is not a number. An off-enum category does not fail `build:og` (the site's reading does not judge the enum); once the draft is past 6a2, only `pnpm validate:catalog` catches it, so run it before finishing. Surface stderr via text. Offer via `AskUserQuestion`: "frontmatter 직접 수정 후 재시도" (open `${repo_root}/services/{slug}.md` for editing; on user confirmation that they've edited, re-run the Stage 8 step 4 command in the foreground and re-validate, so `og-build.exit` holds the latest result — loop up to 3 retries), "취소 (파일 유지)" (partial state is acceptable since the index works without an OG image — the route falls back per `build-og.ts`). Do NOT auto-rollback the placed .md. After 3 failed retries, fall through to "취소" with a diagnostic message. When this stage runs at its first point, before 9a3, "취소" stops the run there, before the preview is placed; the cache keeps the preview work for a resume.
+**If the status is non-zero**: read `.claude/cache/design-md/{slug}/og-build.log` (it holds stderr). Likely cause is frontmatter that the site's reading (`buildDoc` in `src/lib/site-frontmatter.ts`) rejects after slipping past the 6a2 gate (e.g. a hand edit at the Stage 7 checkpoint): a `last_updated` / `created_at` that is not a real `YYYY-MM-DD` date, or an `estimated_tokens` that is not a number. An off-enum category does not fail `build:og` (the site's reading does not judge the enum); once the draft is past 6a2, only `pnpm validate:catalog` catches it, so run it before finishing. Surface stderr via text. Offer via `AskUserQuestion`: "frontmatter 직접 수정 후 재시도" (open `${repo_root}/services/{slug}.md` for editing; on user confirmation that they've edited, re-run the Stage 8 step 4 command in the foreground and re-validate, so `og-build.exit` holds the latest result — loop up to 3 retries), "취소 (파일 유지)" (partial state is acceptable since the index works without an OG image — the route falls back per `build-og.ts`). Do NOT auto-rollback the placed .md. After 3 failed retries, fall through to "취소" with a diagnostic message. "취소" stops the run wherever this stage ran (before a 9a3 measurement or at the head of Stage 10): whatever was already placed stays as it is, under the same partial-state reasoning, the cache keeps the rest of the work for a resume, and the registration does not continue.
 
 **If the status is zero**: validate the OG output (catches the corrupt-PNG silent failure mode that happens on satori panic):
 
@@ -820,8 +821,8 @@ These stay in order, each for the reason given:
 
 ## Why this design
 
-- **Five specialized subagents (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias; a separate prompt produces noticeably stricter reviews even on the same model.
-- **Each stage uses a fixed model and effort**: every pipeline agent definition pins its model and effort by the nature of the work, and the table of which agent sits on which model and effort lives in one place, `DESIGN_MD_AGENT_MODELS`, which the contract test holds every definition to. Switching the session model or effort does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
+- **Specialized subagents per role (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias; a separate prompt produces noticeably stricter reviews even on the same model.
+- **Each stage uses a fixed model and effort**: every pipeline agent definition pins its model and effort by the nature of the work, and the table of which agent sits on which model and effort lives in one place, `DESIGN_MD_AGENT_TIERS`, which the contract test holds every definition to. Switching the session model or effort does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
 - **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
