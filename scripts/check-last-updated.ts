@@ -20,6 +20,7 @@ import {
   isExempt,
   mergeMismatchNote,
 } from "../src/lib/last-updated-check"
+import { defined } from "../src/lib/defined"
 import type { LastUpdatedIssue } from "../src/lib/last-updated-check"
 
 function git(...args: Array<string>): string {
@@ -223,7 +224,7 @@ function main(): void {
       issue.rule !== "unreadable-frontmatter" &&
       !dirty &&
       touching.length > 0 &&
-      touching.every(([sha]) => marked.has(sha))
+      touching.every(([sha]) => marked.has(defined(sha, "a commit hash")))
     ;(covered ? exempted : issues).push(issue)
   }
 

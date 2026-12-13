@@ -244,15 +244,19 @@ function ruleForm(rule: string): string {
 function robotsMatch(rule: string, target: string): boolean {
   const anchored = rule.endsWith("$")
   const pieces = (anchored ? rule.slice(0, -1) : rule).split("*")
-  if (!target.startsWith(pieces[0])) return false
-  let at = pieces[0].length
+  // `split` always returns at least one piece.
+  const [head, ...rest] = pieces
+  if (head === undefined) throw new Error("a robots pattern split into nothing")
+  if (!target.startsWith(head)) return false
+  let at = head.length
   if (pieces.length === 1) return !anchored || at === target.length
   for (const piece of pieces.slice(1, -1)) {
     const found = target.indexOf(piece, at)
     if (found === -1) return false
     at = found + piece.length
   }
-  const last = pieces[pieces.length - 1]
+  const last = rest[rest.length - 1]
+  if (last === undefined) throw new Error("a robots pattern has no last piece")
   return anchored
     ? target.length - last.length >= at && target.endsWith(last)
     : target.includes(last, at)

@@ -162,12 +162,12 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
 
   const overlaps: Array<Overlap> = []
   const { texts } = measure
-  for (let i = 0; i < texts.length; i++)
-    for (let j = i + 1; j < texts.length; j++) {
-      if (texts[i].path === texts[j].path) continue
+  for (const [i, first] of texts.entries())
+    for (const second of texts.slice(i + 1)) {
+      if (first.path === second.path) continue
       let at: Rect | null = null
-      for (const a of texts[i].rects) {
-        for (const b of texts[j].rects) {
+      for (const a of first.rects) {
+        for (const b of second.rects) {
           const meet = intersect(a, b)
           if (
             meet &&
@@ -182,9 +182,9 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
       }
       if (at)
         overlaps.push({
-          a: texts[i].path,
-          b: texts[j].path,
-          texts: [texts[i].text, texts[j].text],
+          a: first.path,
+          b: second.path,
+          texts: [first.text, second.text],
           at: { x: px(at.x), y: px(at.y), w: px(at.w), h: px(at.h) },
         })
     }
