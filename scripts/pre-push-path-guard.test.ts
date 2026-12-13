@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -5,6 +9,7 @@ import {
   findOffendingLines,
   findUserFolderPath,
   formatReport,
+  isEntryScript,
   parseAddedLines,
   pushRanges,
   scanPush,
@@ -407,5 +412,34 @@ describe("scanPush", () => {
       addedLinesIn: () => [shared],
     })
     expect(hits).toHaveLength(1)
+  })
+})
+
+describe("isEntryScript", () => {
+  const script = fileURLToPath(
+    new URL("./pre-push-path-guard.mjs", import.meta.url)
+  )
+
+  it("훅이 스크립트 경로를 그대로 넘기면 직접 실행으로 본다", () => {
+    expect(isEntryScript(script)).toBe(true)
+  })
+
+  it("링크(정션)를 거친 경로로 불러도 직접 실행으로 본다", () => {
+    const temp = mkdtempSync(join(tmpdir(), "guard-entry-"))
+    try {
+      const linked = join(temp, "linked")
+      symlinkSync(dirname(script), linked, "junction")
+      expect(isEntryScript(join(linked, "pre-push-path-guard.mjs"))).toBe(true)
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
+  })
+
+  it("다른 파일이나 빈 값은 직접 실행이 아니다", () => {
+    expect(isEntryScript(join(dirname(script), "install-git-hooks.mjs"))).toBe(
+      false
+    )
+    expect(isEntryScript(undefined)).toBe(false)
+    expect(isEntryScript(join(dirname(script), "없는 파일.mjs"))).toBe(false)
   })
 })

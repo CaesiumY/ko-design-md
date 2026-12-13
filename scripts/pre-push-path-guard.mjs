@@ -3,8 +3,9 @@
 // Node 기본 모듈만 쓴다(tsx 도, 패키지도 쓰지 않는다).
 
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
-import { pathToFileURL } from "node:url"
+import { readFileSync, realpathSync } from "node:fs"
+import { resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 // 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분, 콜론은 글 속에서 경로를 둘러싸거나 뒤따른다.
 // 문서는 (사용자 이름) 처럼 괄호로 자리표시를 쓰므로, 괄호로 시작하는 계정 이름은 놓친다.
@@ -338,9 +339,32 @@ function main() {
   return 1
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+/**
+ * 이 파일이 node 로 직접 실행됐는지. 훅이 넘긴 경로는 링크나 정션을 거칠 수 있고
+ * import.meta.url 은 실제 경로라, 둘 다 실제 경로로 풀어 비교한다. 틀리게 false 가 나면
+ * 검사가 말없이 건너뛰어진다.
+ * @param {string | undefined} argvPath
+ * @returns {boolean}
+ */
+export function isEntryScript(argvPath) {
+  if (!argvPath) return false
+  const run = actualPath(argvPath)
+  const self = actualPath(fileURLToPath(import.meta.url))
+  return process.platform === "win32"
+    ? run.toLowerCase() === self.toLowerCase()
+    : run === self
+}
+
+// 실제 경로로 풀지 못하는 드라이브(일부 가상, 네트워크 드라이브)에서는 글자 그대로의
+// 절대 경로로 비교한다.
+function actualPath(path) {
+  try {
+    return realpathSync.native(path)
+  } catch {
+    return resolve(path)
+  }
+}
+
+if (isEntryScript(process.argv[1])) {
   process.exitCode = main()
 }
