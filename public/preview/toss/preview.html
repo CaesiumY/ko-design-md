@@ -11,7 +11,7 @@
      목록에만 넣는다. 출처 표시 줄은 페이지 맨 아래에 있다 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css">
 <script>
-  // 위 스타일시트 셋의 글꼴 선언에는 font-display 가 없어, 받는 동안 글자와 이모지가 비어 보인다.
+  // 위 토스 스타일시트 셋의 글꼴 선언에는 font-display 가 없어, 받는 동안 글자와 이모지가 비어 보인다.
   // 토스의 파일이라 선언을 고칠 수 없어, 읽힌 선언을 여기서 swap 으로 바꾼다
   document.fonts.forEach(function (face) {
     if (/Toss Product Sans|Tossface/.test(face.family)) face.display = "swap"
