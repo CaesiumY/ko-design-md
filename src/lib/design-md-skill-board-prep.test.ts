@@ -21,6 +21,7 @@ import {
   SCHEME,
   TALLY_KINDS,
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
+import { defined } from "./defined"
 import {
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
@@ -110,13 +111,15 @@ describe("/design-md board prep wiring", () => {
         scripts[name],
         `package.json has no "${name}" script`
       ).toBeDefined()
-      const file = /tsx (\S+\.ts)/.exec(scripts[name])?.[1]
+      const file = /tsx (\S+\.ts)/.exec(
+        defined(scripts[name], `script ${name}`)
+      )?.[1]
       expect(BOARD_PREP_SCRIPTS, `"${name}" runs ${file}`).toContain(file)
     }
-    const defined = Object.keys(scripts).filter((s) =>
+    const declared = Object.keys(scripts).filter((s) =>
       s.startsWith("board-prep:")
     )
-    expect([...named].sort()).toEqual([...defined].sort())
+    expect([...named].sort()).toEqual([...declared].sort())
   })
 
   // Every flag the reference writes anywhere, command line or prose, is one
