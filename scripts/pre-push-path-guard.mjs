@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url"
 
 // 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분, 콜론은 글 속에서 경로를 둘러싸거나 뒤따른다.
 // 문서는 (사용자 이름) 처럼 괄호로 자리표시를 쓰므로, 괄호로 시작하는 계정 이름은 놓친다.
-const SEGMENT_STOP = String.raw`\\/\s"'()<>|:` + "`"
+const SEGMENT_STOP = String.raw`\\/\s"'()<>|:\]` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
 // 문서가 예시 경로에 쓰는 영어 자리표시. 대소문자를 가리지 않는다. 이 이름의 실제 계정은 놓친다.
@@ -40,6 +40,10 @@ const NAME =
 const WHOLE_NAME = new RegExp(`^${NAME}$`)
 // AppData 바로 앞이 Users 다음 마디인 꼴(…/Users/<마디>/AppData)에서 그 마디를 꺼낸다.
 const USERS_SEGMENT_BEFORE = /Users[\\/]+([^\\/]*)[\\/]+$/i
+// AppData 바로 앞 마디가 홈 폴더 변수(~, $HOME, $env:USERPROFILE, ${HOME}, %USERPROFILE%)인 꼴.
+// 마디 앞이 줄 머리, 공백, 따옴표, 괄호, = 일 때만 본다. D:\$work\AppData 는 실제 폴더다.
+const HOME_VARIABLE_BEFORE =
+  /(?:^|[\s"'`(=])(?:~|\$(?:env:)?\w+|\$\{\w+\}|%\w+%)[\\/]+$/i
 
 // 컴파일러와 링커 옵션(-I, -L, -F 등) 바로 뒤에 붙은 경로. 옵션 글자는 낱말 글자지만 경계로 본다.
 // 한 글자 옵션만 받으므로 -isystem/Users/... 처럼 글자가 여럿인 옵션에 붙인 경로는 놓친다.
@@ -134,7 +138,10 @@ function findInLine(line) {
       ([start, end]) => match.index >= start && match.index < end
     )
     const owner = USERS_SEGMENT_BEFORE.exec(line.slice(0, match.index))
-    const placeholder = owner !== null && !WHOLE_NAME.test(owner[1])
+    const before = line.slice(0, match.index)
+    const placeholder =
+      (owner !== null && !WHOLE_NAME.test(owner[1])) ||
+      HOME_VARIABLE_BEFORE.test(before)
     if (!inUrl && !placeholder) return match[0]
   }
   return null
