@@ -4842,6 +4842,29 @@ describe("a font list a browser would drop", () => {
       expect(offered(fix)).toBeUndefined()
       expect(fix).not.toContain("second, different pair")
     })
+
+    // Each of these would read back with another name, or not at all.
+    it.each([
+      ["a backslash in a name", inStack(String.raw`11yrs Foo\\Bar, serif`)],
+      [
+        "a string carried over a line",
+        styled('fontFamily: |-\n      "Foo\\\n      Bar", 11yrs, serif'),
+      ],
+      [
+        "a key that YAML needs quoted",
+        inStack("x").replace("font-sans: x", '"#mono": 11yrs Mono'),
+      ],
+    ])("is not offered for %s", (_, raw) => {
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
+    it("keeps a no-break space that ends a name", () => {
+      const raw = styled(`fontFamily: ${JSON.stringify("11yrs\u00a0, serif")}`)
+      const line = offered(fixOf(raw))
+      expect(
+        line === undefined || valueOf(styled(line)) === '"11yrs\u00a0", serif'
+      ).toBe(true)
+    })
   })
 
   it("blocks a lone quoted name, whose quotes are YAML's", () => {

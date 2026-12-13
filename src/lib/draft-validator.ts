@@ -1289,18 +1289,25 @@ const LIST_FAULTS =
 
 /** Why a browser would not take a font list, and what to write instead.
  *  `written` is the value as YAML has it, which decides the quotes a name takes.
- *  A whole line is offered only when it reads back as a list: advice on wrapping
- *  a value in place can't hold for every way YAML lets one be written. */
+ *  A whole line is offered only when it reads back with the same key and names:
+ *  advice on wrapping a value in place can't hold for every way YAML lets one be
+ *  written. */
 function fontListProblem(
-  { faults, badWord, genericLed, quoted }: FamilyList,
+  { faults, badWord, genericLed, asRead, quoted }: FamilyList,
   key: string,
   written: string
 ): string {
   const mark = written.startsWith('"') ? "'" : '"'
-  const fixed = quoted.replace(/\s*\n\s*/g, " ").trim()
+  const fixed = quoted.replace(/[ \t\n]*\n[ \t\n]*/g, " ")
+  const entry = `${key}: '${fixed.replaceAll("'", "''")}'`
+  const back = readFrontmatter(`---\n${entry}\n---\n`)
+  const value = back.ok ? findKey(back.keys, key) : undefined
+  const text = value && tokenText(value)
   const line =
-    !fixed.includes("`") && readFamilyList(fixed).names
-      ? `: write the entry, on one line, as \`${key}: '${fixed.replaceAll("'", "''")}'\``
+    text !== undefined &&
+    !entry.includes("`") &&
+    JSON.stringify(readFamilyList(text).names) === JSON.stringify(asRead)
+      ? `: write the entry, on one line, as \`${entry}\``
       : ""
   // Only one fault is spelled out, and fixing it alone may leave the list blocked.
   // A second fault inside that same name is left to the next run.
@@ -2142,6 +2149,8 @@ interface FamilyList {
   badWord?: { word: string; name: string }
   /** The first unquoted name that starts with a generic keyword and goes on. */
   genericLed?: string
+  /** Each name as read, whether or not the list has faults. */
+  asRead: Array<string>
   /** The list with quotes put round each unquoted name whose only words that are
    *  no identifier are a number run into letters, as in face names (`11yrs`). */
   quoted: string
@@ -2213,6 +2222,7 @@ function readFamilyList(list: string): FamilyList {
     faults: broken,
     badWord,
     genericLed,
+    asRead: names,
     quoted,
   }
 }
