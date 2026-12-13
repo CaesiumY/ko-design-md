@@ -835,9 +835,11 @@
       background: var(--zg-canvas);
       box-shadow: inset 0 0 0 1px var(--zg-line);
       color: var(--zg-ink-sub);
+      border: 0;
+      cursor: pointer;
     }
 
-    .tbox.is-on {
+    .tbox[aria-pressed="true"] {
       box-shadow: inset 0 0 0 1px var(--zg-orange1);
       color: var(--zg-orange1);
     }
@@ -848,7 +850,7 @@
       color: var(--zg-gray50);
     }
 
-    .tbox-gray .tbox.is-on {
+    .tbox-gray .tbox[aria-pressed="true"] {
       color: var(--zg-navy1);
     }
 
@@ -3549,17 +3551,17 @@
                 <span class="seg-pill" aria-hidden="true"></span>
               </div>
               <p class="kicker">tab-box · orange · gray · 선택 표시 (가정)</p>
-              <div class="tbox-row">
-                <span class="tbox is-on">전체</span>
-                <span class="tbox">59㎡</span>
-                <span class="tbox">84㎡</span>
-                <span class="tbox">114㎡</span>
+              <div class="tbox-row" data-pv-toggle="aria-pressed">
+                <button type="button" class="tbox" data-pv-option aria-pressed="true">전체</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">59㎡</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">84㎡</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">114㎡</button>
               </div>
-              <div class="tbox-row tbox-gray">
-                <span class="tbox is-on">1년</span>
-                <span class="tbox">3년</span>
-                <span class="tbox">5년</span>
-                <span class="tbox">전체</span>
+              <div class="tbox-row tbox-gray" data-pv-toggle="aria-pressed">
+                <button type="button" class="tbox" data-pv-option aria-pressed="true">1년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">3년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">5년</button>
+                <button type="button" class="tbox" data-pv-option aria-pressed="false">전체</button>
               </div>
             </div>
           </div>
