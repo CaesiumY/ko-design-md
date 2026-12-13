@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>라프텔 preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <script src="/preview/_runtime/iframe.js" defer></script>
 <style>
   :root {
@@ -68,6 +69,14 @@
     --primary: var(--accent);
     --primary-foreground: var(--accent-ink);
     --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+    --pv-font: var(--font);
+    --pv-ink: var(--ink);
+    --pv-ink-muted: var(--ink-2);
+    --pv-canvas: var(--canvas);
+    --pv-surface: var(--canvas);
+    --pv-line: var(--line);
+    --pv-radius: 8px;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 24px; }
@@ -106,23 +115,13 @@
   .btn-cta { display: inline-flex; align-items: center; justify-content: center; height: 45px; padding: 9px 13.5px 9px 18px; border-radius: 3px; font-size: 18px; line-height: 27px; font-weight: 700; background: var(--cta-bg); color: var(--cta-ink); }
   .btn-cta.is-hover { background: var(--cta-hover); }
 
-  /* sections and cells */
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; }
-  .sec { padding: 40px 0 0; min-width: 0; }
-  .sec-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; }
-  .sec-idx { font-size: 14px; line-height: 21px; font-weight: 700; color: var(--ink-2); }
-  .sec-head h2 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 700; }
-  .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  .cell { min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); }
-  .cell.wide { grid-column: 1 / -1; }
-  .kicker { font-size: 14px; line-height: 21px; font-weight: 700; color: var(--ink); }
+  /* state and spec labels inside a stage */
   .specs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .spec, .state-label { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink-2); overflow-wrap: anywhere; }
   .states { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; min-width: 0; }
   .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
   .state.full { width: 100%; }
   .states.is-top { align-items: flex-start; }
-  .catalog-dummy { margin: 0; }
 
   /* header demo bars */
   .bar-stage { width: 100%; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
@@ -222,8 +221,6 @@
     .screen-desk .hdr-logo { margin-right: auto; }
   }
   @media (max-width: 720px) {
-    .cells { grid-template-columns: minmax(0, 1fr); }
-    .cell { padding: 16px; }
     .hero, .dk-hero { grid-template-columns: minmax(0, 1fr); }
     .img-ph-label { text-align: left; }
     .hero h1 { font-size: 24px; line-height: 36px; }
@@ -232,7 +229,6 @@
     .hdr-logo { margin-right: auto; }
     .days { gap: 8px; }
     .day { width: 40px; height: 40px; font-size: 16px; line-height: 24px; }
-    .wrap { padding: 0 16px 32px; }
     .hero { padding: 64px 16px 28px; min-height: 300px; }
     .dk-body { padding: 16px; }
     .dk-hero { padding: 24px 16px; min-height: 200px; }
@@ -273,349 +269,403 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-<div class="top">
-  <div class="top-in">
-    <header class="hdr is-clear">
-      <div class="hdr-logo"><img src="/logos/laftel.webp" alt="라프텔"></div>
-      <nav class="hdr-nav" aria-label="상단 메뉴"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></nav>
-      <button class="s-ic" type="button" aria-label="검색"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></button>
-      <span class="login">로그인/가입</span>
-    </header>
-    <section class="hero">
-      <div>
-        <h1>덕후를 위한 모든 애니</h1>
-        <p>보고 싶은 작품을 마음 놓고 즐기세요</p>
-        <span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="top">
+      <div class="top-in">
+        <header class="hdr is-clear">
+          <div class="hdr-logo"><img src="/logos/laftel.webp" alt="라프텔"></div>
+          <nav class="hdr-nav" aria-label="상단 메뉴"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></nav>
+          <button class="s-ic" type="button" aria-label="검색"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></button>
+          <span class="login">로그인/가입</span>
+        </header>
+        <div class="hero">
+          <div>
+            <h1>덕후를 위한 모든 애니</h1>
+            <p>보고 싶은 작품을 마음 놓고 즐기세요</p>
+            <span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          </div>
+          <span class="img-ph-label">[히어로 작품 이미지 자리]</span>
+        </div>
       </div>
-      <span class="img-ph-label">[히어로 작품 이미지 자리]</span>
-    </section>
-  </div>
-</div>
+    </div>
+  </header>
 
-<div class="wrap">
-  <section class="sec" aria-labelledby="s1">
-    <div class="sec-head"><span class="sec-idx">01</span><h2 id="s1">헤더와 검색</h2></div>
-    <div class="cells">
-      <div class="cell wide">
-        <span class="kicker">header</span>
-        <div class="state full">
-          <span class="state-label">홈 최상단, 이미지 위 투명</span>
-          <div class="bar-stage on-ph">
-            <div class="hdr is-clear" aria-hidden="true">
-              <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
-              <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
-              <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
-              <span class="login">로그인/가입</span>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">홈, 데스크톱 (배치 가정)</p>
+        <p class="catalog-dummy">히어로 문구, 이어보기 콜렉션 제목과 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률은 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="screen-desk" role="img" aria-label="라프텔 홈 화면 재현">
+            <div class="dk-top">
+              <div class="hdr is-clear" aria-hidden="true">
+                <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
+                <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
+                <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span class="login">로그인/가입</span>
+              </div>
+              <div class="dk-hero" aria-hidden="true">
+                <div><b>[작품 홍보 문구 자리]</b><span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+                <span class="img-ph-label">[히어로 작품 이미지 자리]</span>
+              </div>
+            </div>
+            <div class="dk-body" aria-hidden="true">
+              <div class="coll">
+                <div class="coll-h"><span class="coll-t">요일별 신작</span><span class="btn-sub">업로드 공지</span></div>
+                <div class="days"><span class="day is-on">월</span><span class="day">화</span><span class="day">수</span><span class="day">목</span><span class="day">금</span><span class="day">토</span><span class="day">일</span></div>
+                <div class="pgrid">
+                  <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                </div>
+              </div>
+              <div class="coll">
+                <div class="coll-h"><span class="coll-t">이어보기</span></div>
+                <div class="chips"><span class="chip is-on">최근 본</span><span class="chip">보고싶다</span><span class="chip">구매한</span></div>
+                <div class="pgrid">
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w20"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="state full">
-          <span class="state-label">서브페이지, 불투명 면과 하단 1px 선</span>
-          <div class="bar-stage">
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">요일별 신작, 모바일 390 (배치 가정)</p>
+        <p class="catalog-dummy">장르 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률, 토스트 문구는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="phone" role="img" aria-label="라프텔 요일별 신작 모바일 화면 재현">
             <div class="hdr is-sub" aria-hidden="true">
               <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
-              <span class="hdr-nav"><span class="navl is-on">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
               <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
-              <span class="login">로그인/가입</span>
+              <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></span>
             </div>
-          </div>
-        </div>
-        <div class="specs">
-          <span class="spec">높이 64</span>
-          <span class="spec">서브페이지 면 bg-1, 선 0 1px 0 0 border-1</span>
-          <template data-theme-variant="dark"><span class="spec">서브페이지 면 dark-bg-1, 선 0 1px 0 0 dark-border-1</span></template>
-          <span class="spec">배경과 그림자 전환 .4s</span>
-          <span class="spec">아이콘 버튼 40 x 40 원형</span>
-        </div>
-      </div>
-
-      <div class="cell">
-        <span class="kicker">nav-link</span>
-        <div class="states">
-          <div class="state"><span class="state-label">기본</span><span class="navl">요일별 신작</span></div>
-          <div class="state"><span class="state-label">활성, hover</span><span class="navl is-on">태그검색</span></div>
-          <div class="state"><span class="state-label">N 배지</span><span class="navl">루프<i class="nbadge">N</i></span></div>
-        </div>
-        <div class="states">
-          <div class="state"><span class="state-label">투명 헤더 기본, hover 흰색 80%</span><span class="mini-ph"><span class="navl on-img">멤버십</span><span class="navl on-img is-hover">스토어</span></span></div>
-          <div class="state"><span class="state-label">로그인/가입</span><span class="login">로그인/가입</span></div>
-        </div>
-        <div class="specs"><span class="spec">14 / 21 / 700</span><span class="spec">로그인/가입 14 / 21 / 800</span><span class="spec">활성, hover point</span></div>
-      </div>
-
-      <div class="cell">
-        <span class="kicker">search-field</span>
-        <div class="states is-top">
-          <div class="state"><span class="state-label">접힘 40 x 40</span><button class="s-ic is-solid" type="button" aria-label="검색"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></button></div>
-          <div class="state s-col">
-            <span class="state-label">펼침 288 x 40, 인기 검색어 드롭다운</span>
-            <input class="s-field" type="search" placeholder="제목(초성), 제작사, 감독으로 검색" aria-label="검색어">
-            <p class="catalog-dummy">인기 검색어와 그 순위는 레이아웃 시연용 더미 데이터입니다.</p>
-            <div class="pop">
-              <p class="pop-h">인기 검색어</p>
-              <ol>
-                <li><b>1</b><span>[검색어 자리]</span></li>
-                <li class="is-hl"><b>2</b><span>[검색어 자리]</span></li>
-                <li><b>3</b><span>[검색어 자리]</span></li>
-                <li><b>4</b><span>[검색어 자리]</span></li>
-                <li><b>5</b><span>[검색어 자리]</span></li>
-              </ol>
+            <div class="ph-body" aria-hidden="true">
+              <span class="ph-title">요일별 신작</span>
+              <div class="ph-days"><span class="day">월</span><span class="day is-on">화</span><span class="day">수</span><span class="day">목</span><span class="day">금</span><span class="day">토</span><span class="day">일</span></div>
+              <div class="coll is-touch">
+                <div class="chips"><span class="chip is-on">전체</span><span class="chip">판타지</span><span class="chip">일상</span></div>
+              </div>
+              <div class="coll is-touch">
+                <div class="pgrid">
+                  <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">두 줄까지 늘어나는 작품 제목 예시</p></div>
+                  <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                  <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+                </div>
+              </div>
             </div>
+            <div class="ph-toast" aria-hidden="true"><span class="toast">보고싶다 목록에 쏙 넣어 뒀어요</span></div>
           </div>
-        </div>
-        <div class="specs">
-          <span class="spec">radius 4, 패딩 0 12 0 16, 입력 14 / 21 / 600</span>
-          <span class="spec">드롭다운 0 0 16px 검정 25%, 보더 1px, radius 0.25rem</span>
-          <template data-theme-variant="dark"><span class="spec">드롭다운 0 0 16px 검정 50%, 보더 1px, radius 0.25rem</span></template>
-          <span class="spec">2번 행 hover 하이라이트 point-slight-1 (가정)</span>
-          <template data-theme-variant="dark"><span class="spec">2번 행 hover 하이라이트 point 10% (가정)</span></template>
-          <span class="spec">항목 글자, 여백 (가정)</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="s2">
-    <div class="sec-head"><span class="sec-idx">02</span><h2 id="s2">작품 카드와 배지</h2></div>
-    <div class="cells">
-      <div class="cell wide">
-        <span class="kicker">poster-card, 홈 콜렉션</span>
-        <p class="catalog-dummy">장르 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률은 레이아웃 시연용 더미 데이터입니다.</p>
-        <div class="coll">
-          <div class="coll-h"><h3 class="coll-t">요일별 신작</h3><span class="btn-sub">업로드 공지</span></div>
-          <div class="chips"><span class="chip is-on">전체</span><span class="chip">판타지</span><span class="chip">일상</span><span class="chip">개그</span></div>
-          <div class="pgrid">
-            <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-            <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">두 줄까지 늘어나고 그 뒤는 말줄임으로 잘리는 긴 작품 제목 예시</p></div>
-            <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목</p></div>
-            <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-            <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-          </div>
-        </div>
-        <div class="specs">
-          <span class="spec">기준 글자 폭 비례, 1401 이상 0.82646vw</span>
-          <span class="spec">콜렉션 제목 1.75em 700, 카드 제목 1.125em 400 두 줄</span>
-          <span class="spec">카드 폭 222 (1440), 썸네일 높이 55.7%, radius 0.25em</span>
-          <span class="spec">진행바 4.46, 좌우 아래 12 들여, radius 16, 채움 point</span><span class="spec">트랙 색 (가정)</span>
-        </div>
-      </div>
-
-      <div class="cell">
-        <span class="kicker">badge-up, badge-new, 작품 라벨</span>
-        <div class="states">
-          <div class="state"><span class="state-label">UP 카드형</span><span class="up in-row">UP</span></div>
-          <div class="state"><span class="state-label">UP 텍스트형</span><span class="tag-up">UP</span></div>
-          <div class="state"><span class="state-label">N 원형</span><span class="nbadge">N</span></div>
-          <div class="state"><span class="state-label">선독점 (크기 가정)</span><span class="wlabel in-row">선독점</span></div>
-          <div class="state"><span class="state-label">ONLY (크기 가정)</span><span class="wlabel in-row">ONLY</span></div>
-        </div>
-        <div class="specs">
-          <span class="spec">카드형 badge-red, 10.4 / 700, 높이 17, radius 3</span>
-          <span class="spec">텍스트형 badge-red-weak 위 badge-red, 높이 20, radius 4</span>
-          <span class="spec">N 높이 17, 10 / 700</span>
-          <span class="spec">작품 라벨 point 채움</span>
-          <span class="spec">배지 여백, 위치 (가정)</span>
-        </div>
-      </div>
-
-      <div class="cell">
-        <span class="kicker">요일 탭, chip-active, chip-inactive</span>
-        <div class="states">
-          <div class="state"><span class="state-label">활성</span><button class="day" type="button" aria-pressed="true">월</button></div>
-          <div class="state"><span class="state-label">기본 (면, 글자색 가정)</span><button class="day" type="button" aria-pressed="false">화</button></div>
-          <div class="state"><span class="state-label">focus (가정)</span><button class="day is-focus" type="button" aria-pressed="false">수</button></div>
-        </div>
-        <div class="coll">
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">보라 1차 버튼</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="states">
-            <div class="state"><span class="state-label">활성</span><button class="chip" type="button" aria-pressed="true">전체</button></div>
-            <div class="state"><span class="state-label">비활성</span><button class="chip" type="button" aria-pressed="false">판타지</button></div>
-            <div class="state"><span class="state-label">focus (가정)</span><button class="chip is-focus" type="button" aria-pressed="false">일상</button></div>
+            <div class="state"><span class="state-label">사각 기본</span><button class="btn-p sq" type="button">홈으로 이동</button></div>
+            <div class="state"><span class="state-label">사각 비활성 (가정)</span><button class="btn-p sq" type="button" aria-disabled="true">홈으로 이동</button></div>
+            <div class="state"><span class="state-label">알약 기본</span><button class="btn-p pill" type="button">멤버십 시작하기</button></div>
+          </div>
+          <div class="specs">
+            <span class="spec">사각 160 x 56, radius 4</span>
+            <span class="spec">알약 251 x 56, radius 40</span>
+            <span class="spec">글자 16 / 24 / 700 (가정)</span>
+            <span class="spec">비활성 button-disable, 글자 fg-4</span>
+            <template data-theme-variant="dark"><span class="spec">비활성 dark-button-slight, 글자 dark-fg-4</span></template>
           </div>
         </div>
-        <div class="specs">
-          <span class="spec">요일 원형 45, 활성 point 위 흰 글자</span><span class="spec">요일 크기, 글자, 간격 (가정)</span><span class="spec">비활성 면 bg-3, 글자 fg-2 (가정)</span><template data-theme-variant="dark"><span class="spec">비활성 면 dark-bg-3, 글자 dark-fg-2 (가정)</span></template>
-          <span class="spec">칩 높이 3em, 패딩 0 1em, 알약 9999px</span><span class="spec">칩 굵기 (가정)</span>
-          <span class="spec">비활성 보더 1px border-1</span>
-          <template data-theme-variant="dark"><span class="spec">비활성 보더 1px dark-border-1</span></template>
-          <span class="spec">focus 링 point 2px (가정)</span>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-cta</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="cta-stage">
+            <div class="state"><span class="state-label">기본</span><span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+            <div class="state"><span class="state-label">hover 흰색 70%</span><span class="btn-cta is-hover">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+          </div>
+          <div class="specs"><span class="spec">흰 면, 글자 fg-1</span><span class="spec">높이 45 (1440), radius 3</span><span class="spec">글자 크기 (가정)</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">button-secondary와 보조 버튼</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">테두리 보조</span><span class="btn-s line">업로드 공지</span></div>
+            <div class="state"><span class="state-label">slight-1 (크기, 글자색 가정)</span><span class="btn-s sl1">찜하기</span></div>
+            <div class="state"><span class="state-label">slight-2 (크기, 글자색 가정)</span><span class="btn-s sl2">공유하기</span></div>
+            <template data-theme-variant="dark"><div class="state"><span class="state-label">slight-2 (면, 크기, 글자색 가정)</span><span class="btn-s sl2">공유하기</span></div></template>
+            <div class="state"><span class="state-label">보라 회색 (크기, 글자색 가정)</span><span class="btn-s pg">더보기</span></div>
+            <div class="state"><span class="state-label">비활성 (가정)</span><span class="btn-s" aria-disabled="true">업로드 공지</span></div>
+          </div>
+          <div class="specs">
+            <span class="spec">테두리 보조 1px border-2, 글자 fg-2 1em 700, 높이 29.8, 패딩 0 1em</span>
+            <template data-theme-variant="dark"><span class="spec">테두리 보조 1px dark-border-2, 글자 dark-fg-2 1em 700, 높이 29.8, 패딩 0 1em</span></template>
+            <span class="spec">slight 면 point-slight-1, point-slight-2</span>
+            <template data-theme-variant="dark"><span class="spec">slight 면 dark-button-slight</span></template>
+            <span class="spec">보라 회색 button-purple-gray</span>
+            <template data-theme-variant="dark"><span class="spec">보라 회색 dark-button-purple-gray</span></template>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="s3">
-    <div class="sec-head"><span class="sec-idx">03</span><h2 id="s3">버튼</h2></div>
-    <div class="cells">
-      <div class="cell">
-        <span class="kicker">보라 1차 버튼</span>
-        <div class="states">
-          <div class="state"><span class="state-label">사각 기본</span><button class="btn-p sq" type="button">홈으로 이동</button></div>
-          <div class="state"><span class="state-label">사각 비활성 (가정)</span><button class="btn-p sq" type="button" aria-disabled="true">홈으로 이동</button></div>
-          <div class="state"><span class="state-label">알약 기본</span><button class="btn-p pill" type="button">멤버십 시작하기</button></div>
-        </div>
-        <div class="specs">
-          <span class="spec">사각 160 x 56, radius 4</span>
-          <span class="spec">알약 251 x 56, radius 40</span>
-          <span class="spec">글자 16 / 24 / 700 (가정)</span>
-          <span class="spec">비활성 button-disable, 글자 fg-4</span>
-          <template data-theme-variant="dark"><span class="spec">비활성 dark-button-slight, 글자 dark-fg-4</span></template>
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">search-field</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states is-top">
+            <div class="state"><span class="state-label">접힘 40 x 40</span><button class="s-ic is-solid" type="button" aria-label="검색"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></button></div>
+            <div class="state s-col">
+              <span class="state-label">펼침 288 x 40, 인기 검색어 드롭다운</span>
+              <input class="s-field" type="search" placeholder="제목(초성), 제작사, 감독으로 검색" aria-label="검색어">
+              <p class="catalog-dummy">인기 검색어와 그 순위는 레이아웃 시연용 더미 데이터입니다.</p>
+              <div class="pop">
+                <p class="pop-h">인기 검색어</p>
+                <ol>
+                  <li><b>1</b><span>[검색어 자리]</span></li>
+                  <li class="is-hl"><b>2</b><span>[검색어 자리]</span></li>
+                  <li><b>3</b><span>[검색어 자리]</span></li>
+                  <li><b>4</b><span>[검색어 자리]</span></li>
+                  <li><b>5</b><span>[검색어 자리]</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div class="specs">
+            <span class="spec">radius 4, 패딩 0 12 0 16, 입력 14 / 21 / 600</span>
+            <span class="spec">드롭다운 0 0 16px 검정 25%, 보더 1px, radius 0.25rem</span>
+            <template data-theme-variant="dark"><span class="spec">드롭다운 0 0 16px 검정 50%, 보더 1px, radius 0.25rem</span></template>
+            <span class="spec">2번 행 hover 하이라이트 point-slight-1 (가정)</span>
+            <template data-theme-variant="dark"><span class="spec">2번 행 hover 하이라이트 point 10% (가정)</span></template>
+            <span class="spec">항목 글자, 여백 (가정)</span>
+          </div>
         </div>
       </div>
 
-      <div class="cell">
-        <span class="kicker">button-cta</span>
-        <div class="cta-stage">
-          <div class="state"><span class="state-label">기본</span><span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
-          <div class="state"><span class="state-label">hover 흰색 70%</span><span class="btn-cta is-hover">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
-        </div>
-        <div class="specs"><span class="spec">흰 면, 글자 fg-1</span><span class="spec">높이 45 (1440), radius 3</span><span class="spec">글자 크기 (가정)</span></div>
-      </div>
-
-      <div class="cell wide">
-        <span class="kicker">button-secondary와 보조 버튼</span>
-        <div class="states">
-          <div class="state"><span class="state-label">테두리 보조</span><span class="btn-s line">업로드 공지</span></div>
-          <div class="state"><span class="state-label">slight-1 (크기, 글자색 가정)</span><span class="btn-s sl1">찜하기</span></div>
-          <div class="state"><span class="state-label">slight-2 (크기, 글자색 가정)</span><span class="btn-s sl2">공유하기</span></div>
-          <template data-theme-variant="dark"><div class="state"><span class="state-label">slight-2 (면, 크기, 글자색 가정)</span><span class="btn-s sl2">공유하기</span></div></template>
-          <div class="state"><span class="state-label">보라 회색 (크기, 글자색 가정)</span><span class="btn-s pg">더보기</span></div>
-          <div class="state"><span class="state-label">비활성 (가정)</span><span class="btn-s" aria-disabled="true">업로드 공지</span></div>
-        </div>
-        <div class="specs">
-          <span class="spec">테두리 보조 1px border-2, 글자 fg-2 1em 700, 높이 29.8, 패딩 0 1em</span>
-          <template data-theme-variant="dark"><span class="spec">테두리 보조 1px dark-border-2, 글자 dark-fg-2 1em 700, 높이 29.8, 패딩 0 1em</span></template>
-          <span class="spec">slight 면 point-slight-1, point-slight-2</span>
-          <template data-theme-variant="dark"><span class="spec">slight 면 dark-button-slight</span></template>
-          <span class="spec">보라 회색 button-purple-gray</span>
-          <template data-theme-variant="dark"><span class="spec">보라 회색 dark-button-purple-gray</span></template>
+      <div class="pv-cell">
+        <p class="pv-label">드롭다운 리스트 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="dd">
+            <span class="dd-trig">최신순<svg class="ic" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            <ul class="dd-list"><li class="is-on">최신순</li><li>인기순</li><li>이름순</li></ul>
+          </div>
+          <div class="specs">
+            <span class="spec">그림자 0 0.125rem 0.5rem 검정 16%</span>
+            <template data-theme-variant="dark"><span class="spec">그림자 0 0.125rem 0.5rem 검정 60%</span></template>
+            <span class="spec">radius, 크기, 선택 글자색 (가정)</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="s4">
-    <div class="sec-head"><span class="sec-idx">04</span><h2 id="s4">알림과 카드</h2></div>
-    <div class="cells">
-      <div class="cell">
-        <span class="kicker">토스트</span>
-        <p class="catalog-dummy">토스트 문구는 레이아웃 시연용 더미 데이터입니다.</p>
-        <span class="toast">보고싶다 목록에 쏙 넣어 뒀어요</span>
-        <div class="specs">
-          <span class="spec">면 bg-toast</span>
-          <template data-theme-variant="dark"><span class="spec">면 dark-bg-toast</span></template>
-          <span class="spec">글자색, radius, 크기 (가정)</span>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">chip-active, chip-inactive</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="coll">
+            <div class="states">
+              <div class="state"><span class="state-label">활성</span><button class="chip" type="button" aria-pressed="true">전체</button></div>
+              <div class="state"><span class="state-label">비활성</span><button class="chip" type="button" aria-pressed="false">판타지</button></div>
+              <div class="state"><span class="state-label">focus (가정)</span><button class="chip is-focus" type="button" aria-pressed="false">일상</button></div>
+            </div>
+            <div class="states"><div class="state"><span class="state-label">직접 선택</span><div class="chips" role="group" aria-label="칩 시연" data-pv-toggle="aria-pressed"><button class="chip" type="button" data-pv-option aria-pressed="true">전체</button><button class="chip" type="button" data-pv-option aria-pressed="false">판타지</button><button class="chip" type="button" data-pv-option aria-pressed="false">일상</button><button class="chip" type="button" data-pv-option aria-pressed="false">개그</button></div></div></div>
+          </div>
+          <div class="specs">
+            <span class="spec">칩 높이 3em, 패딩 0 1em, 알약 9999px</span>
+            <span class="spec">칩 굵기 (가정)</span>
+            <span class="spec">비활성 보더 1px border-1</span>
+            <template data-theme-variant="dark"><span class="spec">비활성 보더 1px dark-border-1</span></template>
+            <span class="spec">focus 링 point 2px (가정)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">header</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="state full">
+            <span class="state-label">홈 최상단, 이미지 위 투명</span>
+            <div class="bar-stage on-ph">
+              <div class="hdr is-clear" aria-hidden="true">
+                <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
+                <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
+                <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span class="login">로그인/가입</span>
+              </div>
+            </div>
+          </div>
+          <div class="state full">
+            <span class="state-label">서브페이지, 불투명 면과 하단 1px 선</span>
+            <div class="bar-stage">
+              <div class="hdr is-sub" aria-hidden="true">
+                <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
+                <span class="hdr-nav"><span class="navl is-on">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
+                <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span class="login">로그인/가입</span>
+              </div>
+            </div>
+          </div>
+          <div class="specs">
+            <span class="spec">높이 64</span>
+            <span class="spec">서브페이지 면 bg-1, 선 0 1px 0 0 border-1</span>
+            <template data-theme-variant="dark"><span class="spec">서브페이지 면 dark-bg-1, 선 0 1px 0 0 dark-border-1</span></template>
+            <span class="spec">배경과 그림자 전환 .4s</span>
+            <span class="spec">아이콘 버튼 40 x 40 원형</span>
+          </div>
         </div>
       </div>
 
-      <div class="cell">
-        <span class="kicker">드롭다운 리스트 (가정)</span>
-        <div class="dd">
-          <span class="dd-trig">최신순<svg class="ic" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-          <ul class="dd-list"><li class="is-on">최신순</li><li>인기순</li><li>이름순</li></ul>
-        </div>
-        <div class="specs">
-          <span class="spec">그림자 0 0.125rem 0.5rem 검정 16%</span>
-          <template data-theme-variant="dark"><span class="spec">그림자 0 0.125rem 0.5rem 검정 60%</span></template>
-          <span class="spec">radius, 크기, 선택 글자색 (가정)</span>
+      <div class="pv-cell">
+        <p class="pv-label">nav-link</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">기본</span><span class="navl">요일별 신작</span></div>
+            <div class="state"><span class="state-label">활성, hover</span><span class="navl is-on">태그검색</span></div>
+            <div class="state"><span class="state-label">N 배지</span><span class="navl">루프<i class="nbadge">N</i></span></div>
+          </div>
+          <div class="states">
+            <div class="state"><span class="state-label">투명 헤더 기본, hover 흰색 80%</span><span class="mini-ph"><span class="navl on-img">멤버십</span><span class="navl on-img is-hover">스토어</span></span></div>
+            <div class="state"><span class="state-label">로그인/가입</span><span class="login">로그인/가입</span></div>
+          </div>
+          <div class="specs"><span class="spec">14 / 21 / 700</span><span class="spec">로그인/가입 14 / 21 / 800</span><span class="spec">활성, hover point</span></div>
         </div>
       </div>
 
-      <div class="cell wide">
-        <span class="kicker">membership-card</span>
+      <div class="pv-cell">
+        <p class="pv-label">요일 탭</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">활성</span><button class="day" type="button" aria-pressed="true">월</button></div>
+            <div class="state"><span class="state-label">기본 (면, 글자색 가정)</span><button class="day" type="button" aria-pressed="false">화</button></div>
+            <div class="state"><span class="state-label">focus (가정)</span><button class="day is-focus" type="button" aria-pressed="false">수</button></div>
+          </div>
+          <div class="state"><span class="state-label">직접 선택</span><div class="days" role="group" aria-label="요일 탭 시연" data-pv-toggle="aria-pressed"><button class="day" type="button" data-pv-option aria-pressed="true">월</button><button class="day" type="button" data-pv-option aria-pressed="false">화</button><button class="day" type="button" data-pv-option aria-pressed="false">수</button><button class="day" type="button" data-pv-option aria-pressed="false">목</button><button class="day" type="button" data-pv-option aria-pressed="false">금</button><button class="day" type="button" data-pv-option aria-pressed="false">토</button><button class="day" type="button" data-pv-option aria-pressed="false">일</button></div></div>
+          <div class="specs">
+            <span class="spec">요일 원형 45, 활성 point 위 흰 글자</span>
+            <span class="spec">요일 크기, 글자, 간격 (가정)</span>
+            <span class="spec">비활성 면 bg-3, 글자 fg-2 (가정)</span>
+            <template data-theme-variant="dark"><span class="spec">비활성 면 dark-bg-3, 글자 dark-fg-2 (가정)</span></template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">poster-card, 홈 콜렉션</p>
+        <p class="catalog-dummy">장르 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률은 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="coll">
+            <div class="coll-h"><h3 class="coll-t">요일별 신작</h3><span class="btn-sub">업로드 공지</span></div>
+            <div class="chips"><span class="chip is-on">전체</span><span class="chip">판타지</span><span class="chip">일상</span><span class="chip">개그</span></div>
+            <div class="pgrid">
+              <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+              <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">두 줄까지 늘어나고 그 뒤는 말줄임으로 잘리는 긴 작품 제목 예시</p></div>
+              <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목</p></div>
+              <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
+              <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
+            </div>
+          </div>
+          <div class="specs">
+            <span class="spec">기준 글자 폭 비례, 1401 이상 0.82646vw</span>
+            <span class="spec">콜렉션 제목 1.75em 700, 카드 제목 1.125em 400 두 줄</span>
+            <span class="spec">카드 폭 222 (1440), 썸네일 높이 55.7%, radius 0.25em</span>
+            <span class="spec">진행바 4.46, 좌우 아래 12 들여, radius 16, 채움 point</span><span class="spec">트랙 색 (가정)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">badge-up, badge-new, 작품 라벨</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">UP 카드형</span><span class="up in-row">UP</span></div>
+            <div class="state"><span class="state-label">UP 텍스트형</span><span class="tag-up">UP</span></div>
+            <div class="state"><span class="state-label">N 원형</span><span class="nbadge">N</span></div>
+            <div class="state"><span class="state-label">선독점 (크기 가정)</span><span class="wlabel in-row">선독점</span></div>
+            <div class="state"><span class="state-label">ONLY (크기 가정)</span><span class="wlabel in-row">ONLY</span></div>
+          </div>
+          <div class="specs">
+            <span class="spec">카드형 badge-red, 10.4 / 700, 높이 17, radius 3</span>
+            <span class="spec">텍스트형 badge-red-weak 위 badge-red, 높이 20, radius 4</span>
+            <span class="spec">N 높이 17, 10 / 700</span>
+            <span class="spec">작품 라벨 point 채움</span>
+            <span class="spec">배지 여백, 위치 (가정)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">membership-card</p>
         <p class="catalog-dummy">상품명, 혜택 문구, 가격은 레이아웃 시연용 더미 데이터입니다.</p>
-        <div class="m-stage">
-          <div class="m-card">
-            <h4>[상품명] 멤버십</h4>
-            <p class="m-desc">[혜택 문구 자리]</p>
-            <p class="m-price">월 [가격 자리]</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <div class="m-card">
+              <h4>[상품명] 멤버십</h4>
+              <p class="m-desc">[혜택 문구 자리]</p>
+              <p class="m-price">월 [가격 자리]</p>
+            </div>
           </div>
-        </div>
-        <div class="specs">
-          <span class="spec">폭 580, 패딩 24, radius 4, 보더 없음</span>
-          <span class="spec">카드 타이틀 24 / 36 / 700</span>
-          <span class="spec">본문 글자, 간격 (가정)</span>
-          <span class="spec">bg-2 페이지 위 bg-1 카드</span>
-          <template data-theme-variant="dark"><span class="spec">dark-bg-2 페이지 위 dark-bg-1 카드</span></template>
+          <div class="specs">
+            <span class="spec">폭 580, 패딩 24, radius 4, 보더 없음</span>
+            <span class="spec">카드 타이틀 24 / 36 / 700</span>
+            <span class="spec">본문 글자, 간격 (가정)</span>
+            <span class="spec">bg-2 페이지 위 bg-1 카드</span>
+            <template data-theme-variant="dark"><span class="spec">dark-bg-2 페이지 위 dark-bg-1 카드</span></template>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="s5">
-    <div class="sec-head"><span class="sec-idx">05</span><h2 id="s5">화면</h2></div>
-    <div class="cells">
-      <div class="cell wide">
-        <span class="kicker">홈, 데스크톱 (배치 가정)</span>
-        <p class="catalog-dummy">히어로 문구, 이어보기 콜렉션 제목과 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률은 레이아웃 시연용 더미 데이터입니다.</p>
-        <div class="screen-desk" role="img" aria-label="라프텔 홈 화면 재현">
-          <div class="dk-top">
-            <div class="hdr is-clear" aria-hidden="true">
-              <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
-              <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
-              <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
-              <span class="login">로그인/가입</span>
-            </div>
-            <div class="dk-hero" aria-hidden="true">
-              <div><b>[작품 홍보 문구 자리]</b><span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
-              <span class="img-ph-label">[히어로 작품 이미지 자리]</span>
-            </div>
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">토스트</p>
+        <p class="catalog-dummy">토스트 문구는 레이아웃 시연용 더미 데이터입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <span class="toast">보고싶다 목록에 쏙 넣어 뒀어요</span>
+          <div class="specs">
+            <span class="spec">면 bg-toast</span>
+            <template data-theme-variant="dark"><span class="spec">면 dark-bg-toast</span></template>
+            <span class="spec">글자색, radius, 크기 (가정)</span>
           </div>
-          <div class="dk-body" aria-hidden="true">
-            <div class="coll">
-              <div class="coll-h"><span class="coll-t">요일별 신작</span><span class="btn-sub">업로드 공지</span></div>
-              <div class="days"><span class="day is-on">월</span><span class="day">화</span><span class="day">수</span><span class="day">목</span><span class="day">금</span><span class="day">토</span><span class="day">일</span></div>
-              <div class="pgrid">
-                <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-              </div>
-            </div>
-            <div class="coll">
-              <div class="coll-h"><span class="coll-t">이어보기</span></div>
-              <div class="chips"><span class="chip is-on">최근 본</span><span class="chip">보고싶다</span><span class="chip">구매한</span></div>
-              <div class="pgrid">
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w20"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w75"></i></div></div><p class="ptitle">작품 제목 자리</p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cell wide">
-        <span class="kicker">요일별 신작, 모바일 390 (배치 가정)</span>
-        <p class="catalog-dummy">장르 칩 이름, 작품 제목, UP 배지, 선독점 라벨, 시청 진행률, 토스트 문구는 레이아웃 시연용 더미 데이터입니다.</p>
-        <div class="phone" role="img" aria-label="라프텔 요일별 신작 모바일 화면 재현">
-          <div class="hdr is-sub" aria-hidden="true">
-            <span class="hdr-logo"><img src="/logos/laftel.webp" alt=""></span>
-            <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
-            <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></span>
-          </div>
-          <div class="ph-body" aria-hidden="true">
-            <span class="ph-title">요일별 신작</span>
-            <div class="ph-days"><span class="day">월</span><span class="day is-on">화</span><span class="day">수</span><span class="day">목</span><span class="day">금</span><span class="day">토</span><span class="day">일</span></div>
-            <div class="coll is-touch">
-              <div class="chips"><span class="chip is-on">전체</span><span class="chip">판타지</span><span class="chip">일상</span></div>
-            </div>
-            <div class="coll is-touch">
-              <div class="pgrid">
-                <div class="pcard"><div class="poster"><span class="up">UP</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]<div class="pbar"><i class="w40"></i></div></div><p class="ptitle">두 줄까지 늘어나는 작품 제목 예시</p></div>
-                <div class="pcard"><div class="poster"><span class="wlabel">선독점</span>[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-                <div class="pcard"><div class="poster">[썸네일 자리]</div><p class="ptitle">작품 제목 자리</p></div>
-              </div>
-            </div>
-          </div>
-          <div class="ph-toast" aria-hidden="true"><span class="toast">보고싶다 목록에 쏙 넣어 뒀어요</span></div>
         </div>
       </div>
     </div>
   </section>
-</div>
+</main>
 </body>
 </html>
