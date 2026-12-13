@@ -79,9 +79,9 @@ function isColour(prose: string, index: number, match: string): boolean {
 const PAST_TENSE =
   /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
-// Comments that tools read. A directive's first line holds a rule list, a path
-// or a tool's argument and is not measured, wherever it sits; the reason text
-// on it is still checked, and the lines under it are measured.
+// Comments that tools read. The first line of a directive comment is not
+// measured, since rule lists and tool arguments run long; the reason text on it
+// is still checked, and the lines under it are measured.
 const DIRECTIVE =
   /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
 
