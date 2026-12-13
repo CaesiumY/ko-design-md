@@ -62,7 +62,7 @@ function isColour(prose: string, index: number, match: string): boolean {
   if (!match.startsWith("#")) return false
   const digits = match.length - 1
   if (digits === 6 || digits === 8) return true
-  if (/^#0{3,4}$/.test(match)) return true
+  if (match === "#000") return true
   return (
     (digits === 3 || digits === 4) &&
     COLOUR_PROPERTY.test(prose.slice(0, index))
@@ -79,11 +79,11 @@ function isColour(prose: string, index: number, match: string): boolean {
 const PAST_TENSE =
   /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
-// The directives whose first line holds a rule list or a path, which can run
-// past the line limit. That line is left unmeasured only when the comment
-// starts it; a directive after code, and the lines under it, are measured.
-const LIST_DIRECTIVE =
-  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|\/\s*<reference)/
+// Comments that tools read. A directive's first line holds a rule list, a path
+// or a tool's argument and is not measured, wherever it sits; the reason text
+// on it is still checked, and the lines under it are measured.
+const DIRECTIVE =
+  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
 
 const MAX_LINE = 100
 
@@ -108,12 +108,10 @@ export function lintComments(
   for (const range of commentRanges(source)) {
     const comment = text.slice(range.pos, range.end)
     const first = lineOf(range.pos)
-    const lineStart = text.lastIndexOf("\n", range.pos - 1) + 1
-    const startsLine = text.slice(lineStart, range.pos).trim() === ""
-    const listLine = startsLine && LIST_DIRECTIVE.test(comment) ? first : 0
+    const directive = DIRECTIVE.test(comment)
     comment.split("\n").forEach((body, i) => {
       const line = first + i
-      if (line !== listLine) measured.add(line)
+      if (!directive || i > 0) measured.add(line)
       const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
       for (const match of prose.matchAll(ISSUE_NUMBER)) {
         if (isColour(prose, match.index, match[0])) continue

@@ -90,6 +90,7 @@ describe("lintComments", () => {
       "// @ts-expect-error the fixture is wrong on purpose (#34)",
       "const a: number = 'x'",
       "// eslint rules forbid this one, see #56",
+      `const longName = computeTheValue(${"argument, ".repeat(6)}last) // eslint-disable-line no-x`,
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 2, reason: "issue or PR number: #34" },
@@ -97,21 +98,8 @@ describe("lintComments", () => {
     ])
   })
 
-  it("measures a type directive and a code line that ends in a directive", () => {
-    const code = `const longName = computeTheValue(${"argument, ".repeat(6)}last)`
-    const source = [
-      `// @ts-expect-error ${"the fixture lies about its type ".repeat(3)}`,
-      `${code} // eslint-disable-line`,
-    ].join("\n")
-    expect(lintComments("a.ts", source)).toEqual([
-      { line: 1, reason: "comment line over 100 characters: 116" },
-      { line: 2, reason: "comment line over 100 characters: 121" },
-    ])
-  })
-
-  it("leaves the open limits of the past-tense list to review", () => {
-    // Pinned so a change to the list is a choice: present-sense `previously`,
-    // a noun before `이전에는` and a participle `used to` are still reported.
+  it("still reports three present-tense forms the past-tense list catches", () => {
+    // Rewording clears these; the rules file and `PAST_TENSE` name them.
     const source = [
       "// Restore the previously focused element.",
       "// 렌더 이전에는 값이 없다.",
