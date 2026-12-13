@@ -173,7 +173,7 @@ git push --force-with-lease
 - 어느 원격 추적 가지(`origin/main` 등)에든 이미 있는 커밋은 공개된 것으로 보고 다시 보지 않습니다. 그래서 `origin` 이 아닌 원격(포크 등)의 추적 가지에만 있는 커밋을 `origin` 에 올릴 때도 그 커밋은 보지 않습니다.
 - main 을 합친 뒤 올려도 main 쪽 커밋 때문에 막히지 않습니다. 합치기 커밋에서는 합치며 새로 쓴 줄(어느 부모에도 없던 줄)만 봅니다.
 - 커밋 메시지와 바이너리 파일(이미지, 글꼴 등)의 내용은 보지 않습니다. 내용이 글이어도 `.gitattributes` 나 `.git/info/attributes` 에서 `binary`, `-diff` 로 정한 파일은 git 이 바이너리로 내므로 보지 않습니다.
-- 예시 경로의 자리표시(`<name>`, `{user}`, `you`, `me`, `user`, `YOUR_NAME` 등)는 걸지 않습니다. 그래서 이런 이름이거나 괄호나 점으로 시작하는 실제 계정 이름은 놓칩니다. `/cygdrive/c/Users`, `/Volumes/<디스크>/Users` 처럼 앞에 폴더가 더 붙은 꼴과 `file://` 주소 밖에서 빗금만 인코딩한 꼴, `-isystem/Users/...` 처럼 글자가 여럿인 옵션에 붙여 쓴 경로도 놓칩니다(`-I`, `-L` 같은 한 글자 옵션에 붙인 경로는 잡습니다).
+- 예시 경로의 자리표시(`<name>`, `{user}`, `you`, `me`, `user`, `YOUR_NAME` 등)는 걸지 않습니다. 그래서 이런 이름이거나 괄호나 점으로 시작하는 실제 계정 이름은 놓칩니다. 맥 꼴 `/Users/<숫자>` 는 API 경로의 ID 와 헷갈려 걸지 않으므로 숫자만으로 된 맥 계정 이름도 놓칩니다(드라이브 문자 꼴과 `/c/Users` 꼴은 숫자 이름도 잡습니다). `/cygdrive/c/Users`, `/Volumes/<디스크>/Users` 처럼 앞에 폴더가 더 붙은 꼴과 `file://` 주소 밖에서 빗금만 인코딩한 꼴, `-isystem/Users/...` 처럼 글자가 여럿인 옵션에 붙여 쓴 경로도 놓칩니다(`-I`, `-L` 같은 한 글자 옵션에 붙인 경로는 잡습니다).
 - 걸리면 커밋과 파일, 줄을 알려 줍니다. 그 줄을 고쳐 그 커밋을 다시 만드세요(마지막 커밋은 `git commit --amend`, 앞 커밋은 `git rebase -i`). 걸린 커밋이 합치기 커밋이면 `git rebase -i` 는 합치기를 빼고 이력을 한 줄로 펴므로 `git rebase -i --rebase-merges` 를 쓰고, 할 일 목록에서 그 합치기의 `merge` 줄 뒤에 `break` 를 넣어 멈춘 곳에서 고쳐 `git commit --amend` 한 뒤 `git rebase --continue` 합니다. 저장소의 첫 커밋이면 `git rebase -i --root` 를 씁니다.
 - 판정은 `scripts/pre-push-path-guard.mjs` 에 있고, 걸려야 하는 줄과 걸리면 안 되는 줄의 표는 `scripts/pre-push-path-guard.test.ts` 에 있습니다. 경로가 아닌데 걸린 줄은 그 표에 더해 고칩니다.
 - 훅은 Node 기본 기능만 써서 `node_modules` 가 없는 워크트리에서도 돕니다. git 을 부르는 프로그램이 `node` 를 찾지 못하면 그렇다고 알리고 올리기를 멈춥니다.

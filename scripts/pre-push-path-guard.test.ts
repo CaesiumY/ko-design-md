@@ -76,6 +76,24 @@ describe("findUserFolderPath", () => {
     ["UNC 관리 공유(빗금)", `//host/c$/${USERS}/kim`],
     ["숫자로 끝나는 이름", `/${USERS}/kim42/x`],
     [
+      "숫자만인 윈도 계정",
+      `C:${BS}${USERS}${BS}20231234${BS}Desktop${BS}a.png`,
+    ],
+    [
+      "숫자만인 윈도 계정 아래 AppData",
+      `C:${BS}${USERS}${BS}20231234${BS}${APPDATA}${BS}Local${BS}x`,
+    ],
+    [
+      "숫자만인 윈도 계정(JSON)",
+      `"C:${BS}${BS}${USERS}${BS}${BS}20231234${BS}${BS}x"`,
+    ],
+    ["숫자만인 계정의 Git Bash 꼴", `/c/${USERS}/1001/x`],
+    ["숫자만인 계정의 WSL 꼴", `/mnt/c/${USERS.toLowerCase()}/1001/x`],
+    [
+      "숫자만인 계정의 UNC 관리 공유",
+      `${BS}${BS}host${BS}c$${BS}${USERS}${BS}1001${BS}x`,
+    ],
+    [
       "$ 로 시작하는 실제 폴더 아래 AppData",
       `D:${BS}$work${BS}${APPDATA}${BS}x`,
     ],
@@ -183,6 +201,7 @@ describe("findUserFolderPath", () => {
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
     ["숫자 ID 를 쓴 API 경로", `GET /${USERS}/42/orders`],
+    ["버전 붙은 API 경로의 숫자 ID", `GET /api/v1/${USERS.toLowerCase()}/42`],
     [
       "PowerShell 변수 아래 AppData",
       `$env:USERPROFILE${BS}${APPDATA}${BS}Local${BS}pnpm`,

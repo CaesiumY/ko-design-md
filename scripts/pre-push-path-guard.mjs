@@ -28,14 +28,20 @@ const DOC_PLACEHOLDERS = [
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
 // 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면
 // 실제 경로가 아니다. 정규식 기호([, ., ^, *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정
-// 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다. 숫자만으로 된 마디는 API
-// 경로의 ID(/Users/42)로 보아 이름이 아니다.
-const NAME =
-  String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}|\d+|\.\.\.|…)` +
-  SEGMENT_END +
-  ")" +
-  SEGMENT_CHAR +
-  "+"
+// 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다.
+function nameExcept(extra) {
+  return (
+    String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}${extra}|\.\.\.|…)` +
+    SEGMENT_END +
+    ")" +
+    SEGMENT_CHAR +
+    "+"
+  )
+}
+const NAME = nameExcept("")
+// 맥 꼴(/Users/<이름>)에서만 숫자만으로 된 마디를 API 경로의 ID(/Users/42)로 보아 이름에서
+// 뺀다. 그래서 숫자만으로 된 맥 계정 이름은 놓친다. 드라이브 문자와 /c/Users 꼴은 숫자도 건다.
+const MAC_NAME = nameExcept(String.raw`|\d+`)
 
 // 마디 하나 전체가 실제 계정 이름인지. AppData 앞의 Users 다음 마디에도 같은 제외를 쓴다.
 const WHOLE_NAME = new RegExp(`^${NAME}$`)
@@ -64,8 +70,11 @@ const USER_FOLDER_PATTERNS = [
   // 그래서 /cygdrive/c/Users, /Volumes/<디스크>/Users 처럼 더 깊은 접두사가 붙은 꼴은 놓친다.
   // 드라이브 마디(/c) 뒤의 users 는 NTFS 처럼 대소문자를 가리지 않는다. 맥의 /Users 는 대문자만 본다.
   new RegExp(
-    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z]/[Uu][Ss][Ee][Rr][Ss]|/Users)/` +
-      NAME
+    String.raw`(?:${AFTER_OPTION}|(?<![\w.~$%-]|[\w.-]/))(?:/mnt)?(?:/[A-Za-z]/[Uu][Ss][Ee][Rr][Ss]/` +
+      NAME +
+      "|/Users/" +
+      MAC_NAME +
+      ")"
   ),
 ]
 
