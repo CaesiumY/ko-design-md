@@ -627,9 +627,9 @@ An empty file counts as not yet written, so it reads as `OG_NO_STATUS` too: the 
 
 "취소" stops the run wherever this stage ran (before a 9a3 measurement or at the head of Stage 10). Whatever was already placed stays as it is, the cache keeps the rest of the work for a resume, and the registration does not continue. That state is not one to commit, so tell the person what it is:
 
-- After a non-zero status, the placed md is one the site's reading rejects, and `pnpm build` runs `build:og` before the site build (`package.json`), so the whole site build fails until the frontmatter is fixed. Only the image is missing after `OG_EMPTY` or `OG_NOT_PNG`, and a missing image does not stop the site: `public/og/` is a build output the repository does not commit.
+- After a non-zero status, `pnpm build` runs the same `build:og` before the site build (`package.json`), so the site build fails the same way until the cause in the log is fixed. After `OG_EMPTY` or `OG_NOT_PNG` only the image is missing, and `public/og/` is a build output the repository does not commit.
+- Stage 10's registrations have not all run, with or without a preview placed; Stage 10 says which checks fail on a missing row.
 - When no preview has been placed yet, `services/{slug}.md` and its token file sit without `public/preview/{slug}/preview.html`. `pnpm validate:catalog` and `pnpm validate:previews` still pass (the preview validator walks only the directories under `public/preview/`), and the detail page shows its no-preview notice, but `pnpm test` fails: `src/lib/design-md-skill-logo-policy.test.ts` reads that preview for every `services/*.md`, and flags a wordmark Stage 4a placed that only the preview references.
-- When Stage 10 had already placed the preview before a check sent the run back through Stage 8, the registrations Stage 10 makes after it have not all run; Stage 10 names the checks that fail without them.
 
 Before committing, the person either resumes the run from the cache, or undoes what this run placed, as `git status` lists it: delete the new files (`services/{slug}.md`, `services/{slug}.tokens.json`, any preview under `public/preview/{slug}/`, and what Stage 4a placed under `public/logos/`, which the same test flags once nothing references it), and with `mode = update` bring back the existing entry's files with `git restore` instead of deleting them.
 
