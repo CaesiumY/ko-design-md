@@ -55,12 +55,14 @@ const COLOUR_PROPERTY =
   /(?:^|[\s;{,(])(?:--[a-z0-9-]+|color|background|fill|stroke|border(?:-[a-z-]+)?|outline|[a-z-]+-color)\s*:\s*(?:(?:\d+(?:\.\d+)?(?:px|em|rem|%)|solid|dashed|dotted|double|inset)\s+)*$/
 
 // A hex colour can be all digits (`#808080`). Issue numbers stay under five
-// digits, so six or eight digits are a colour; three or four are one only as
-// a CSS colour property's value (`color: #222`).
+// digits, so six or eight digits are a colour, and so is black (`#000`), which
+// no issue has. Other three or four digits are one only as a CSS colour
+// property's value (`color: #222`); in prose they go in backticks.
 function isColour(prose: string, index: number, match: string): boolean {
   if (!match.startsWith("#")) return false
   const digits = match.length - 1
   if (digits === 6 || digits === 8) return true
+  if (/^#0{3,4}$/.test(match)) return true
   return (
     (digits === 3 || digits === 4) &&
     COLOUR_PROPERTY.test(prose.slice(0, index))
@@ -69,14 +71,19 @@ function isColour(prose: string, index: number, match: string): boolean {
 
 // The one list of phrases that put a past state in a comment. `used to` after a
 // form of "be", with or without an adverb between, is the passive
-// (`is also used to build`), which tells no story.
+// (`is also used to build`), which tells no story. Three present-tense forms
+// are still reported, and a rewording clears them:
+// - `used to` as a participle with no "be": `the tool used to build`
+// - `previously` in its present sense: `the previously focused element`
+// - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`
 const PAST_TENSE =
   /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
-// Comments that tools read. A directive's first line holds its rule list, which
-// can run past the line limit; the lines under it are measured.
-const DIRECTIVE =
-  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
+// The directives whose first line holds a rule list or a path, which can run
+// past the line limit. That line is left unmeasured only when the comment
+// starts it; a directive after code, and the lines under it, are measured.
+const LIST_DIRECTIVE =
+  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|\/\s*<reference)/
 
 const MAX_LINE = 100
 
@@ -100,11 +107,13 @@ export function lintComments(
   const measured = new Set<number>()
   for (const range of commentRanges(source)) {
     const comment = text.slice(range.pos, range.end)
-    const directive = DIRECTIVE.test(comment)
     const first = lineOf(range.pos)
+    const lineStart = text.lastIndexOf("\n", range.pos - 1) + 1
+    const startsLine = text.slice(lineStart, range.pos).trim() === ""
+    const listLine = startsLine && LIST_DIRECTIVE.test(comment) ? first : 0
     comment.split("\n").forEach((body, i) => {
       const line = first + i
-      if (!directive || i > 0) measured.add(line)
+      if (line !== listLine) measured.add(line)
       const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
       for (const match of prose.matchAll(ISSUE_NUMBER)) {
         if (isColour(prose, match.index, match[0])) continue
