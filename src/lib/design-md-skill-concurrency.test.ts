@@ -111,15 +111,17 @@ describe("/design-md concurrent places", () => {
   // stage the skill has, and the step Stage 11 reruns has to be the build.
   it("points the stage and step numbers Stage 11 and the head of Stage 10 name at real places", () => {
     const text = skillText()
-    const stage10 = text.indexOf("## Stage 10 —")
-    const fence = text.indexOf("```", stage10)
-    if (stage10 === -1 || fence === -1)
-      throw new Error("Stage 10 must open with a code block")
-    const head10 = text.slice(stage10, fence)
+    const stage10 = markdownSection(text, "## Stage 10 —")
+    const fence = stage10.indexOf("```")
+    if (fence === -1)
+      throw new Error("Stage 10 must hold a code block after its opening prose")
+    const head10 = stage10.slice(0, fence)
     const stage11 = markdownSection(text, "## Stage 11 —")
     for (const prose of [head10, stage11]) {
+      // A bare number takes only the sub-stage letters the skill uses, so
+      // units such as `90s` or `2x` are not read as stage names.
       const named = [
-        ...prose.matchAll(/\bStage (\d+)([a-c]\d*)?\b/g),
+        ...prose.matchAll(/\bStage (\d+)([a-z]\d*)?\b/g),
         ...prose.matchAll(/(?<!Stage )\b(\d+)([a-c]\d*)\b/g),
       ]
       expect(named.length).toBeGreaterThan(0)
@@ -133,13 +135,17 @@ describe("/design-md concurrent places", () => {
       /^(\d+)\. [\s\S]*?(?=^\d+\. |(?![\s\S]))/gm
     ))
       steps.set(Number(m[1]), m[0])
-    const reruns = [...stage11.matchAll(/Stage 8 step (\d+)/g)]
+    const reruns = [...stage11.matchAll(/Stage 8 step (\d+) command/g)]
     expect(
       reruns.length,
       "Stage 11 must say which step reruns the build"
     ).toBeGreaterThan(0)
     for (const [whole, n] of reruns)
       expect(steps.get(Number(n)), whole).toContain("pnpm build:og")
+    for (const [whole, n] of stage11.matchAll(/Stage 8 step (\d+)/g))
+      expect(steps.has(Number(n)), `${whole} must be a step of Stage 8`).toBe(
+        true
+      )
   })
 
   // A step pointing at another by number is the only thing that tells the
