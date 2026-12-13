@@ -322,14 +322,12 @@ function runStaging(args: CliArgs): void {
       expectedLogoSrc: normalizeLogoSrc(args.expectedLogoSrc),
       expectedWordmarkSrc: normalizeLogoSrc(args.expectedWordmarkSrc),
       readSheet,
-      // A staged preview is a new entry and belongs to no backlog, so the
-      // standard is its to follow, and the same file is blocked once it is
-      // placed under public/preview/. It only warns here: the author's prompt
-      // does not teach the frame yet, so the skeleton the author is handed
-      // does not pass the standard itself, and a block here would send the
-      // retry loop against the author's own prompt. Make it "block" once the
-      // skeleton passes.
-      standard: "warn",
+      // A staged preview is a new entry and belongs to no backlog, so it is
+      // held to the standard here as it is once placed under public/preview/.
+      // The author prompt's skeleton passes the standard
+      // (`design-md-skill-preview-standard.test.ts`), so a block here never
+      // sends the retry loop against the author's own prompt.
+      standard: "block",
     })
   )
 }
