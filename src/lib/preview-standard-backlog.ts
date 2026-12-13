@@ -28,7 +28,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "gs-retail",
   "gs-shop",
   "kbstar",
-  "krds",
   "kyobobook",
   "lg-electronics",
   "likelion",
