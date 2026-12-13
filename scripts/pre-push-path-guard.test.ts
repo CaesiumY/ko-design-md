@@ -42,6 +42,8 @@ describe("findUserFolderPath", () => {
     ["HTML 태그 바로 뒤의 맥 경로", `<code>/${USERS}/kim/x</code>`],
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
+    ["자리표시와 앞이 같은 실제 이름", `/${USERS}/username2/x`],
+    ["자리표시와 앞이 같은 실제 이름(me)", `/${USERS}/meghan/x`],
     ["이름이 All 인 계정", `C:${BS}${USERS}${BS}All${BS}x`],
     ["드라이브 문자 뒤 빗금 둘", `C://${USERS}/kim/x`],
     [
@@ -116,6 +118,12 @@ describe("findUserFolderPath", () => {
     ["웹 질의 값의 %3A", `https://a.com/?t=a%3Ab&next=%2F${USERS}%2Fx`],
     ["이름 자리에 말줄임표", `C:${BS}${USERS}${BS}…${BS}x`],
     ["모든 사용자 폴더", `C:${BS}${USERS}${BS}All ${USERS}${BS}x`],
+    ["문서 자리표시 you", `/${USERS}/you/x`],
+    ["문서 자리표시 me", `/${USERS}/me/projects`],
+    ["문서 자리표시 name", `/${USERS}/name/x`],
+    ["문서 자리표시 user", `C:${BS}${USERS}${BS}user${BS}x`],
+    ["문서 자리표시 YOUR_NAME", `/${USERS}/YOUR_NAME/x`],
+    ["문서 자리표시 your-username", `/${USERS}/your-username/x`],
   ])("걸리지 않는다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).toBeNull()
   })
@@ -130,6 +138,7 @@ describe("findUserFolderPath", () => {
     ["닫는 괄호", `(경로: /${USERS}/kim)`, `/${USERS}/kim`],
     ["꺾쇠", `<code>/${USERS}/kim</code>`, `/${USERS}/kim`],
     ["표 칸 구분", `|/${USERS}/kim|`, `/${USERS}/kim`],
+    ["콜론", `cwd /${USERS}/kim: not found`, `/${USERS}/kim`],
     [
       "AppData 뒤 닫는 괄호",
       `(${APPDATA}${BS}Roaming)`,

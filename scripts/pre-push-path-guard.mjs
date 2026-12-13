@@ -6,17 +6,29 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분은 글 속에서 경로를 둘러싸는 쪽으로 본다.
+// 경로 한 마디를 끊는 글자. 괄호, 꺾쇠, 표 칸 구분, 콜론은 글 속에서 경로를 둘러싸거나 뒤따른다.
 // 문서는 (사용자 이름) 처럼 괄호로 자리표시를 쓰므로, 괄호로 시작하는 계정 이름은 놓친다.
-const SEGMENT_STOP = String.raw`\\/\s"'()<>|` + "`"
+const SEGMENT_STOP = String.raw`\\/\s"'()<>|:` + "`"
 const SEGMENT_CHAR = `[^${SEGMENT_STOP}]`
 const SEGMENT_END = `(?:[${SEGMENT_STOP}]|$)`
+// 문서가 예시 경로에 쓰는 영어 자리표시. 대소문자를 가리지 않는다. 이 이름의 실제 계정은 놓친다.
+const DOC_PLACEHOLDERS = [
+  "me",
+  "you",
+  "name",
+  "user",
+  "username",
+  "your[-_]?name",
+  "your[-_]?user(?:[-_]?name)?",
+]
+  .map((word) => word.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`))
+  .join("|")
 // 이름 자리가 <이름>, {user}, $USER, %USERNAME%, :id 같은 자리표시이거나, 사람이 아닌 공용
-// 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 USERNAME 과 말줄임이면
+// 프로필(Public, Default, All Users, 맥의 Shared)이거나, 문서가 흔히 쓰는 자리표시와 말줄임이면
 // 실제 경로가 아니다. 정규식 기호([, ., ^, *, +, ?)로 시작하는 것도 이름이 아니다. 윈도 계정
 // 이름에는 [ 를 쓸 수 없고, 점으로 시작하는 계정 이름은 놓친다.
 const NAME =
-  String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|USERNAME|username|\.\.\.|…)` +
+  String.raw`(?![<{[$%:.^*+?])(?!(?:Public|Default|All Users|Shared|${DOC_PLACEHOLDERS}|\.\.\.|…)` +
   SEGMENT_END +
   ")" +
   SEGMENT_CHAR +
