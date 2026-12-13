@@ -930,8 +930,8 @@
       position: relative;
     }
 
-    /* md checkbox, radio: press scale(0.96) + pressed-regular */
-    .control-row:not(.dis):active { transform: scale(0.96); background: var(--sf-pressed-regular); }
+    /* md checkbox: press scale(0.96) + pressed-regular. radio 는 값이 없어 checkbox 행만 */
+    .control-row:not(.dis):has(.ck-box):active { transform: scale(0.96); background: var(--sf-pressed-regular); }
 
     .control-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
