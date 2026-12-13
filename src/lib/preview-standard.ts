@@ -657,14 +657,14 @@ export function previewStandardProblems(
 
   const { roots, text: bodyText } = bodyTree(html)
   const pages = roots.filter((el) => is(el, "main", PAGE_CLASS))
-  const [page] = pages
-  if (pages.length !== 1 || page === undefined) {
+  const [onlyPage] = pages
+  if (pages.length !== 1 || onlyPage === undefined) {
     add(
       "standard-page",
       `<body> holds ${pages.length} <main class="${PAGE_CLASS}"> element(s) as a direct child; the standard asks for exactly one. Put one <main class="${PAGE_CLASS}"> right after the ${DISCLAIMER_CLASS} strip and move the hero and every zone into it.`
     )
   } else {
-    checkPage(page)
+    checkPage(onlyPage)
     // Beside the page: one disclaimer strip, icon sprites, and the elements a
     // browser does not render (the shared script's tag is one). A dark
     // variant is rendered: the shared script puts what it holds on screen
