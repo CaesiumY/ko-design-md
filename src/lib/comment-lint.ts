@@ -70,14 +70,14 @@ function isColour(prose: string, index: number, match: string): boolean {
 }
 
 // The one list of phrases that put a past state in a comment. `used to` after a
-// present form of "be", with or without an adverb between, is the passive
+// present or present-perfect form of "be", with or without an adverb between, is the passive
 // (`is also used to build`), which tells no story; `was used to` tells one.
 // Three present-tense forms are still reported, and a rewording clears them:
 // - `used to` as a participle with no "be": `the tool used to build`
 // - `previously` in its present sense: `the previously focused element`
 // - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|being|get|gets)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
+  /(?<!\b(?:is|are|be|being|get|gets|(?:has|have)\s+been)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
 const MAX_LINE = 100
 

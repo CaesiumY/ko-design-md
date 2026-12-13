@@ -62,8 +62,9 @@ describe("lintComments", () => {
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
-  it("reads a past passive 'was used to' as a past story", () => {
-    const source = "// The flag was used to gate the path.\n"
+  it("reads 'was used to' as a past story and 'has been used to' as a passive", () => {
+    const source =
+      "// The flag was used to gate the path.\n// It has been used to build the page.\n"
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "past-tense phrase: used to" },
     ])
@@ -96,12 +97,11 @@ describe("lintComments", () => {
       "// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any",
       "// @ts-expect-error the fixture is wrong on purpose (#34)",
       "const a: number = 'x'",
-      "// eslint rules forbid this one, see #56",
+      "// eslint-disable-next-line no-console -- the CLI prints its report",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "comment line over 100 characters: 107" },
       { line: 2, reason: "issue or PR number: #34" },
-      { line: 4, reason: "issue or PR number: #56" },
     ])
   })
 
