@@ -42,6 +42,14 @@ describe("findUserFolderPath", () => {
     ["HTML 태그 바로 뒤의 맥 경로", `<code>/${USERS}/kim/x</code>`],
     ["마크다운 표 칸 안의 맥 경로", `|/${USERS}/kim/x|`],
     ["WSL 꼴", `/mnt/c/${USERS}/kim/x`],
+    [
+      "실제 이름 아래 AppData",
+      `C:${BS}${USERS}${BS}kim${BS}${APPDATA}${BS}Local`,
+    ],
+    [
+      "자리표시와 앞이 같은 이름 아래 AppData",
+      `/${USERS}/username2/${APPDATA}/x`,
+    ],
     ["자리표시와 앞이 같은 실제 이름", `/${USERS}/username2/x`],
     ["자리표시와 앞이 같은 실제 이름(me)", `/${USERS}/meghan/x`],
     ["이름이 All 인 계정", `C:${BS}${USERS}${BS}All${BS}x`],
@@ -124,6 +132,19 @@ describe("findUserFolderPath", () => {
     ["문서 자리표시 user", `C:${BS}${USERS}${BS}user${BS}x`],
     ["문서 자리표시 YOUR_NAME", `/${USERS}/YOUR_NAME/x`],
     ["문서 자리표시 your-username", `/${USERS}/your-username/x`],
+    ...[
+      "you",
+      "user",
+      "YOUR_NAME",
+      "$USER",
+      "...",
+      "Public",
+      "(사용자 이름)",
+    ].map((name) => [
+      `자리표시 ${name} 아래 AppData`,
+      `C:${BS}${USERS}${BS}${name}${BS}${APPDATA}${BS}Local`,
+    ]),
+    ["자리표시 아래 AppData(빗금)", `/${USERS}/user/${APPDATA}/Roaming/Code`],
   ])("걸리지 않는다: %s", (_name, line) => {
     expect(findUserFolderPath(line)).toBeNull()
   })

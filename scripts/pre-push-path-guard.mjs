@@ -34,6 +34,11 @@ const NAME =
   SEGMENT_CHAR +
   "+"
 
+// 마디 하나 전체가 실제 계정 이름인지. AppData 앞의 Users 다음 마디에도 같은 제외를 쓴다.
+const WHOLE_NAME = new RegExp(`^${NAME}$`)
+// AppData 바로 앞이 Users 다음 마디인 꼴(…/Users/<마디>/AppData)에서 그 마디를 꺼낸다.
+const USERS_SEGMENT_BEFORE = /Users[\\/]+([^\\/]*)[\\/]+$/i
+
 const USER_FOLDER_PATTERNS = [
   // 드라이브 문자 뒤의 Users 폴더. 드라이브 문자만 찾으면 https:// 의 "s:/" 에 걸린다.
   new RegExp(
@@ -109,7 +114,9 @@ function findInLine(line) {
     const inUrl = urls.some(
       ([start, end]) => match.index >= start && match.index < end
     )
-    if (!inUrl) return match[0]
+    const owner = USERS_SEGMENT_BEFORE.exec(line.slice(0, match.index))
+    const placeholder = owner !== null && !WHOLE_NAME.test(owner[1])
+    if (!inUrl && !placeholder) return match[0]
   }
   return null
 }
