@@ -72,14 +72,16 @@ function isColour(prose: string, index: number, match: string): boolean {
 // The one list of phrases that put a past state in a comment. `used to` up to two
 // words after a present or present-perfect form of "be" is the passive
 // (`is often used to build`), which tells no story; `was used to` tells one.
-// The two-word slot also lets `is what used to happen` pass, so review reads those.
+// The two words may not be `was`, `were` or a subject pronoun, so `is what we used to`
+// is reported, while `is what used to happen` passes and review reads it.
 // Each comment line is read alone, so a phrase split over two lines passes too.
-// Three present-tense forms are still reported, and a rewording clears them:
+// Four present-tense forms are still reported, and a rewording clears them:
+// - a passive question with a pronoun: `why is it used to build`
 // - `used to` as a participle with no "be": `the tool used to build`
 // - `previously` in its present sense: `the previously focused element`
 // - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|being|get|gets|(?:has|have)\s+been)\s+(?:\w+\s+){0,2})\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
+  /(?<!\b(?:is|are|be|being|get|gets|(?:has|have)\s+been)\s+(?:(?!(?:was|were|i|we|you|they|he|she|it)\b)\w+\s+){0,2})\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
 const MAX_LINE = 100
 

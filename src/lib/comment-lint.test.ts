@@ -70,17 +70,23 @@ describe("lintComments", () => {
     ])
   })
 
-  it("lets a passive with any adverb pass and still reads 'was often used to'", () => {
+  it("lets two words between 'is' and 'used to' pass, but not a past verb or a subject", () => {
     const source = [
       "// It is often used to build the page.",
       "// It is still used to size the cache.",
       "// They are both used to pick a font.",
       "// It is now used to gate the path.",
       "// The flag was often used to gate the path.",
+      "// The key is what was used to sign it.",
+      "// It is what we used to do.",
+      "// This is how it used to work.",
       "",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 5, reason: "past-tense phrase: used to" },
+      { line: 6, reason: "past-tense phrase: used to" },
+      { line: 7, reason: "past-tense phrase: used to" },
+      { line: 8, reason: "past-tense phrase: used to" },
     ])
   })
 
@@ -119,15 +125,16 @@ describe("lintComments", () => {
     ])
   })
 
-  it("still reports three present-tense forms the past-tense list catches", () => {
+  it("still reports four present-tense forms the past-tense list catches", () => {
     // Rewording clears these; the rules file and `PAST_TENSE` name them.
     const source = [
       "// Restore the previously focused element.",
       "// 렌더 이전에는 값이 없다.",
       "// the dependency used to build",
+      "// Why is it used to build the page?",
     ].join("\n")
     expect(lintComments("a.ts", source).map(({ line }) => line)).toEqual([
-      1, 2, 3,
+      1, 2, 3, 4,
     ])
   })
 
