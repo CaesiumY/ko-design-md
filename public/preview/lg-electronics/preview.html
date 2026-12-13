@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LG전자 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -209,6 +210,14 @@
       --kr-sel-bg: var(--lg-kr-black111);
       --kr-sel-fg: var(--lg-kr-white);
 
+      /* ── 틀 변수(frame.css) — 역할 층을 가리킨다 ── */
+      --pv-font: var(--lg-font-kr-sans);
+      --pv-ink: var(--page-ink);
+      --pv-ink-muted: var(--ei-ink-2);
+      --pv-canvas: var(--page-bg);
+      --pv-surface: var(--page-bg);
+      --pv-line: color-mix(in oklab, var(--page-ink) 15%, transparent);
+
       /* ── 런타임 토큰 재매핑 ── */
       --background: var(--page-bg);
       --foreground: var(--page-ink);
@@ -255,38 +264,8 @@
     .ic-22 { width: 22px; height: 22px; }
     .ic-24 { width: 24px; height: 24px; }
 
-    .wrap {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* ── 쇼케이스 골격 ──────────────────────────────────────────────────── */
-    .sec {
-      padding-top: 56px;
-    }
-
-    .sec-h {
-      margin: 0 0 20px;
-      font-family: var(--lg-font-kr-sans);
-      font-size: 20px;
-      line-height: 28px;
-      font-weight: 700;
-    }
-
-    .sec-h span {
-      margin-left: 8px;
-      font-size: 14px;
-      font-weight: 400;
-    }
-
-    .showcase {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-      gap: 16px;
-    }
-
-    .cell {
+    /* ── 칸 안의 그룹 면 ─────────────────────────────────────────────────── */
+    .face {
       min-width: 0;
       padding: 20px;
       display: flex;
@@ -294,15 +273,7 @@
       gap: 14px;
     }
 
-    .cell.wide {
-      grid-column: 1 / -1;
-    }
-
-    .cell.span2 {
-      grid-column: span 2;
-    }
-
-    .cell > .catalog-dummy {
+    .face > .catalog-dummy {
       margin: 0;
       flex-grow: 0;
     }
@@ -311,12 +282,14 @@
     .g-ei {
       background: var(--ei-ground);
       color: var(--ei-ink);
+      font-family: var(--lg-font-sans);
       box-shadow: var(--ei-card-line);
     }
 
     .g-us {
       background: var(--us-ground);
       color: var(--us-ink);
+      font-family: var(--lg-font-sans);
       box-shadow: inset 0 0 0 1px var(--us-line);
     }
 
@@ -337,7 +310,7 @@
       overflow-wrap: anywhere;
     }
 
-    .kicker b {
+    .kicker-group {
       margin-right: 6px;
       font-weight: 700;
     }
@@ -381,6 +354,7 @@
     .hero {
       background: var(--ei-ground);
       color: var(--ei-ink);
+      font-family: var(--lg-font-sans);
     }
 
     .ei-gnb {
@@ -622,22 +596,11 @@
       outline-offset: 1px;
     }
 
-    /* ── 쇼케이스 머리 ──────────────────────────────────────────────────── */
-    .intro {
-      padding-top: 56px;
-      font-family: var(--lg-font-kr-sans);
-    }
-
-    .intro-title {
-      margin: 0;
-      font-size: 24px;
-      line-height: 32px;
-      font-weight: 700;
-    }
-
+    /* ── 안내 문장 ──────────────────────────────────────────────────────── */
     .intro-note {
-      margin: 8px 0 0;
+      margin: 0 0 14px;
       max-width: 72ch;
+      font-family: var(--lg-font-kr-sans);
       font-size: 14px;
       line-height: 22px;
     }
@@ -3198,10 +3161,6 @@
     }
 
     /* ── 바닥 ────────────────────────────────────────────────────────────── */
-    .foot {
-      padding: 56px 0 48px;
-    }
-
     .catalog-attribution {
       margin: 0;
       font-family: var(--lg-font-kr-sans);
@@ -3232,10 +3191,6 @@
     }
 
     @media (max-width: 720px) {
-      .wrap { padding: 0 16px; }
-      .sec { padding-top: 40px; }
-      .showcase { grid-template-columns: minmax(0, 1fr); }
-      .cell.span2 { grid-column: auto; }
       .repro.g-us,
       .repro.g-kr { padding: 16px; }
 
@@ -3358,821 +3313,884 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <!-- ── Hero — (a) EI 브랜드 · lg.com/global ─────────────────────────── -->
-  <section class="hero" lang="en">
-    <header class="ei-gnb">
-      <div class="ei-gnb-in">
-        <img class="ei-logo" src="/logos/lg-electronics-logotype.svg" alt="LG전자" width="225" height="99">
-        <nav class="ei-nav" aria-label="Main">
-          <a href="#">About LG</a>
-          <a href="#">Our business</a>
-          <a href="#">Our identity</a>
-          <a href="#">Newsroom</a>
-          <a href="#">Sustainability</a>
-          <a href="#">Investor Relations</a>
-          <a href="#">LG AI</a>
-        </nav>
-        <div class="ei-out"><a href="#">Business ↗</a><a href="#">Careers ↗</a></div>
+  <main class="pv-page">
+    <header class="pv-hero" data-pv-zone="hero">
+      <div class="hero" lang="en">
+        <div class="ei-gnb">
+          <div class="ei-gnb-in">
+            <img class="ei-logo" src="/logos/lg-electronics-logotype.svg" alt="LG전자" width="225" height="99">
+            <nav class="ei-nav" aria-label="Main">
+              <a href="#">About LG</a>
+              <a href="#">Our business</a>
+              <a href="#">Our identity</a>
+              <a href="#">Newsroom</a>
+              <a href="#">Sustainability</a>
+              <a href="#">Investor Relations</a>
+              <a href="#">LG AI</a>
+            </nav>
+            <div class="ei-out"><a href="#">Business ↗</a><a href="#">Careers ↗</a></div>
+          </div>
+        </div>
+
+        <div class="ei-stage">
+          <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
+          <template data-theme-variant="dark">
+            <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
+          </template>
+          <div class="ei-stage-copy">
+            <h1>Free up your mind<br>for the stuff that matters.</h1>
+            <a class="ei-pill" href="#">Learn more</a>
+          </div>
+          <span class="slogan-ph" lang="ko">[Life's Good. 슬로건 락업 자리 — 조판하지 않음]</span>
+          <div class="ei-ctl">
+            <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="0" y="0" width="120" height="2"/>
+              <rect x="128" y="0" width="120" height="2"/>
+              <rect class="on" x="256" y="0" width="120" height="2"/>
+              <rect x="384" y="0" width="120" height="2"/>
+            </svg>
+            <div class="ei-capsule" role="group" aria-label="Carousel controls">
+              <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
+              <button class="cap-b" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
+              <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <div class="ei-stage">
-      <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
-      <template data-theme-variant="dark">
-        <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
-      </template>
-      <div class="ei-stage-copy">
-        <h1>Free up your mind<br>for the stuff that matters.</h1>
-        <a class="ei-pill" href="#">Learn more</a>
-      </div>
-      <span class="slogan-ph" lang="ko">[Life's Good. 슬로건 락업 자리 — 조판하지 않음]</span>
-      <div class="ei-ctl">
-        <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
-          <rect x="0" y="0" width="120" height="2"/>
-          <rect x="128" y="0" width="120" height="2"/>
-          <rect class="on" x="256" y="0" width="120" height="2"/>
-          <rect x="384" y="0" width="120" height="2"/>
-        </svg>
-        <div class="ei-capsule" role="group" aria-label="Carousel controls">
-          <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
-          <button class="cap-b" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
-          <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main>
-    <section class="intro wrap">
-      <h2 class="intro-title">세 표면, 세 토큰 그룹</h2>
-      <p class="intro-note">탭·토글·썸네일은 눌러 볼 수 있다.</p>
-    </section>
-
-    <!-- ── 버튼 ─────────────────────────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-btn">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-btn">버튼</h2>
-        <div class="showcase">
-          <div class="cell g-ei" lang="en">
-            <p class="kicker" lang="ko"><b>(a) EI 브랜드</b>ei-pill-button</p>
-            <div class="ei-tile">
-              <div class="states">
-                <span class="st"><button class="ei-pill" type="button">Learn more</button><span class="st-l">default</span></span>
-                <span class="st"><button class="ei-pill is-hover" type="button">Learn more</button><span class="st-l" lang="ko">hover (가정)</span></span>
-                <span class="st"><button class="ei-pill is-focus" type="button">Learn more</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-                <span class="st"><button class="ei-pill" type="button" disabled>Learn more</button><span class="st-l" lang="ko">disabled (가정)</span></span>
-              </div>
-              <div class="states">
-                <span class="st"><button class="ei-pill is-sm" type="button">Learn more</button><span class="st-l" lang="ko">360폭</span></span>
-              </div>
+    <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+      <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+      <div class="pv-cells">
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">화면 재현 — lg.com/global 360폭</p>
+          <div class="pv-stage pv-stage--stack">
+          <div class="repro repro-a g-ei">
+            <p class="catalog-attribution">헤드라인과 카드 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
+            <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 히어로 사진 위 헤드라인과 Learn more 알약, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
+              <span class="pe-top"><img src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99"></span>
+              <span class="pe-stage">
+                <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
+                <template data-theme-variant="dark">
+                  <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
+                </template>
+                <span class="pe-h">Free up your mind for the stuff that matters.</span>
+                <span class="ei-pill is-sm">Learn more</span>
+                <span class="ei-ctl">
+                  <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="0" y="0" width="120" height="2"/>
+                    <rect x="128" y="0" width="120" height="2"/>
+                    <rect class="on" x="256" y="0" width="120" height="2"/>
+                    <rect x="384" y="0" width="120" height="2"/>
+                  </svg>
+                  <span class="ei-capsule"><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span></span>
+                </span>
+              </span>
+              <span class="pe-cards">
+                <span class="pe-card">
+                  <span class="ph-tag" lang="ko">[사진 자리]</span>
+                  <b>About LG</b>
+                  <span class="t">Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</span>
+                  <span class="ei-pill is-sm">Learn more</span>
+                </span>
+                <span class="pe-card">
+                  <span class="ph-tag" lang="ko">[사진 자리]</span>
+                  <b>Newsroom</b>
+                </span>
+              </span>
+              <span class="pe-pager">1 / 2</span>
             </div>
           </div>
-
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-cta-pill · us-outline-pill</p>
-            <div class="states">
-              <span class="st"><button class="us-cta" type="button">Shop Now</button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-cta is-hover" type="button">Shop Now</button><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><button class="us-cta is-focus" type="button">Shop Now</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-              <span class="st"><button class="us-cta" type="button" disabled>Shop Now</button><span class="st-l" lang="ko">disabled (가정)</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><button class="us-cta is-pdp" type="button">Add to Cart</button><span class="st-l" lang="ko">PDP 구매 박스</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><button class="us-outline" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-outline is-hover" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><button class="us-outline is-focus" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-              <span class="st"><button class="us-outline" type="button" disabled><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">disabled (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-pdp-buybox — 흰 알약 · 쿠폰받기</p>
-            <div class="states">
-              <span class="st"><button class="kr-white-pill" type="button">제품 스펙 더보기</button><span class="st-l">default</span></span>
-              <span class="st"><button class="kr-white-pill is-hover" type="button">제품 스펙 더보기</button><span class="st-l">hover (가정)</span></span>
-              <span class="st"><button class="kr-white-pill is-focus" type="button">제품 스펙 더보기</button><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><button class="kr-white-pill" type="button" disabled>제품 스펙 더보기</button><span class="st-l">disabled (가정)</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><button class="kr-coupon-btn" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">default</span></span>
-              <span class="st"><button class="kr-coupon-btn is-hover" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">hover (가정)</span></span>
-              <span class="st"><button class="kr-coupon-btn is-focus" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><button class="kr-coupon-btn" type="button" disabled>쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">disabled (가정)</span></span>
-            </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ── 선택·필터 ────────────────────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-sel">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-sel">선택·필터</h2>
-        <div class="showcase">
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-tab — 홈 카테고리 · PDP 서브 탭</p>
-            <div class="us-tabs" role="tablist" aria-label="Deal categories" data-group>
-              <button class="us-tab" type="button" role="tab" aria-selected="true" data-pick="aria-selected">Top Deals</button>
-              <button class="us-tab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Kitchen</button>
-              <button class="us-tab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Laundry</button>
-              <button class="us-tab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">TV &amp; Audio</button>
-              <button class="us-tab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Laptops &amp; Monitors</button>
-              <button class="us-tab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Vacuum &amp; AC</button>
-            </div>
-            <div class="states">
-              <span class="st"><button class="us-tab" type="button">Kitchen</button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-tab is-hover" type="button">Kitchen</button><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><button class="us-tab is-focus" type="button">Kitchen</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-              <span class="st"><button class="us-tab is-on" type="button">Kitchen</button><span class="st-l">selected</span></span>
-            </div>
-            <div class="us-subtabs" role="tablist" aria-label="Product sections" data-group>
-              <button class="us-subtab" type="button" role="tab" aria-selected="true" data-pick="aria-selected">Overview</button>
-              <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Specifications</button>
-              <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Features</button>
-              <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Reviews</button>
-              <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pick="aria-selected">Q&amp;A</button>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-segment-toggle — 데스크톱 · 모바일</p>
-            <div class="kr-seg" role="tablist" aria-label="구매 방식" data-group>
-              <button class="kr-seg-b" type="button" role="tab" aria-selected="true" data-pick="aria-selected">구매</button>
-              <button class="kr-seg-b" type="button" role="tab" aria-selected="false" data-pick="aria-selected">구독</button>
-            </div>
-            <div class="states">
-              <span class="st"><button class="kr-seg-b" type="button">구독</button><span class="st-l">default</span></span>
-              <span class="st"><button class="kr-seg-b is-hover" type="button">구독</button><span class="st-l">hover (가정)</span></span>
-              <span class="st"><button class="kr-seg-b is-focus" type="button">구독</button><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><button class="kr-seg-b is-on" type="button">구독</button><span class="st-l">selected</span></span>
-              <span class="st"><button class="kr-seg-b" type="button" disabled>구독</button><span class="st-l">disabled (가정)</span></span>
-            </div>
-            <div class="m-seg" role="tablist" aria-label="구매 방식 — 모바일" data-group>
-              <button class="m-seg-b" type="button" role="tab" aria-selected="true" data-pick="aria-selected">구매</button>
-              <button class="m-seg-b" type="button" role="tab" aria-selected="false" data-pick="aria-selected">구독</button>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-category-chip</p>
-            <div class="states">
-              <span class="st"><button class="kr-chip" type="button">냉장고</button><span class="st-l">default</span></span>
-              <span class="st"><button class="kr-chip is-hover" type="button">TV</button><span class="st-l">hover (가정)</span></span>
-              <span class="st"><button class="kr-chip is-focus" type="button">세탁기</button><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><button class="kr-chip" type="button" disabled>에어컨</button><span class="st-l">disabled (가정)</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><button class="kr-chip is-m" type="button">냉장고</button><span class="st-l">모바일 베스트 랭킹 칩</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 입력·내비게이션 ──────────────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-nav">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-nav">입력·내비게이션</h2>
-        <div class="showcase">
-          <div class="cell g-ei" lang="en">
-            <p class="kicker" lang="ko"><b>(a) EI 브랜드</b>ei-gnb — 메뉴 링크 · 아웃링크</p>
-            <div class="states">
-              <span class="st"><a class="ei-link" href="#">Our identity</a><span class="st-l">default</span></span>
-              <span class="st"><a class="ei-link is-hover" href="#">Newsroom</a><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><a class="ei-link is-focus" href="#">LG AI</a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><a class="ei-outl" href="#">Business ↗</a><span class="st-l">default</span></span>
-              <span class="st"><a class="ei-outl is-hover" href="#">Careers ↗</a><span class="st-l" lang="ko">hover (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell g-ei" lang="en">
-            <p class="kicker" lang="ko"><b>(a) EI 브랜드</b>ei-carousel-capsule</p>
-            <div class="ei-tile">
-              <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
-                <rect x="0" y="0" width="120" height="2"/>
-                <rect class="on" x="128" y="0" width="120" height="2"/>
-                <rect x="256" y="0" width="120" height="2"/>
-                <rect x="384" y="0" width="120" height="2"/>
-              </svg>
-              <div class="states">
-                <span class="st">
-                  <span class="ei-capsule" role="group" aria-label="Carousel controls">
-                    <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
-                    <button class="cap-b" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
-                    <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">화면 재현 — lg.com/us</p>
+          <div class="pv-stage pv-stage--stack">
+          <div class="repro g-us">
+            <p class="catalog-dummy">프로모 띠·히어로의 행사명(CLEARANCE EVENT)과 문구, 혜택 띠의 Free Delivery·14 Day Return·Extended Coverage 항목은 레이아웃 시연용이며 현재 제공되는 행사·배송·반품·보증 조건이 아니다.</p>
+            <div class="screen us-site" role="img" aria-label="lg.com/us 홈의 비공식 재현 — 프로모 띠, 내비 행, Shop Now 알약이 있는 히어로, 혜택 띠, 카테고리 카드 줄, Discover LG Deals 와 View All Deals 알약·카테고리 탭" lang="en">
+              <span class="us-promo">
+                <span class="us-promo-msg">[promo message]<u>Shop Now</u></span>
+                <span class="us-count"><span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>2 / 4<span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span></span>
+              </span>
+              <span class="us-nav-row">
+                <img class="us-logo" src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99">
+                <span class="us-nav"><span>Shop ⌄</span><span>Parts &amp; Accessories ⌄</span><span>Support</span></span>
+                <span class="us-icons">
+                  <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+                  <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
+                  <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg></span>
+                </span>
+              </span>
+              <span class="us-hero">
+                <span class="us-ph" lang="ko">[히어로 이미지 자리]</span>
+                <span class="us-overline">CLEARANCE EVENT</span>
+                <span class="us-hero-title">Perfect opportunity to bring home LG Appliances</span>
+                <span class="us-hero-sub">[supporting sentence]</span>
+                <span class="us-cta">Shop Now</span>
+                <span class="us-hero-ctl">
+                  <svg class="us-prog" viewBox="0 0 632 3" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="0" y="0" width="120" height="3" rx="1.5"/>
+                    <rect x="128" y="0" width="120" height="3" rx="1.5"/>
+                    <rect class="on" x="128" y="0" width="18" height="3" rx="1.5"/>
+                    <rect x="256" y="0" width="120" height="3" rx="1.5"/>
+                    <rect x="384" y="0" width="120" height="3" rx="1.5"/>
+                    <rect x="512" y="0" width="120" height="3" rx="1.5"/>
+                  </svg>
+                  <span class="us-round">
+                    <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span>
+                    <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>
+                    <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
                   </span>
+                </span>
+              </span>
+              <span class="us-trust"><span>Free Delivery ›</span><span>14 Day Return ›</span><span>Extended Coverage ›</span></span>
+              <span class="us-sec">
+                <span class="us-sec-title">Shop top appliances and electronics</span>
+                <span class="us-cats">
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></span>
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Refrigerators</span></span>
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></span>
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></span>
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Cooking</span></span>
+                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laptops</span></span>
+                </span>
+              </span>
+              <span class="us-sec">
+                <span class="us-sec-title">Discover LG Deals</span>
+                <span class="us-cta">View All Deals</span>
+                <span class="us-tabs">
+                  <span class="us-tab is-on">Top Deals</span>
+                  <span class="us-tab">Kitchen</span>
+                  <span class="us-tab">Laundry</span>
+                  <span class="us-tab">TV &amp; Audio</span>
+                  <span class="us-tab">Laptops &amp; Monitors</span>
+                  <span class="us-tab">Vacuum &amp; AC</span>
+                </span>
+              </span>
+            </div>
+
+            <p class="kicker">제품 상세 — 브레드크럼 · 요약 바 · 서브 탭</p>
+            <p class="catalog-dummy">요약 바의 제품명·SKU·가격($1,099.99)은 시연용 더미이며 실제 상품의 사양·가격이 아니다.</p>
+            <div class="screen us-site" role="img" aria-label="lg.com/us 제품 상세 머리의 비공식 재현 — 브레드크럼 띠, 제품명·가격 옆에 Add to Cart 알약과 그 아래 Special Offers 외곽선 알약, Overview 가 선택된 서브 탭 행" lang="en">
+              <span class="us-crumb"><span>Home</span><span>/</span><span>TVs</span><span>/</span><span>[category]</span><span>/</span><span>[SKU]</span></span>
+              <span class="us-sum">
+                <span class="us-sum-name"><span class="us-pname">[Product name — 65 Inch Class]</span><span class="us-sku">[SKU]</span></span>
+                <span class="us-sum-buy">
+                  <span class="us-price-wrap"><span class="us-price">$1,099.99</span><span class="us-fin" lang="ko">[할부 안내 — 서드파티 위젯 자리]</span></span>
+                  <span class="us-buy-btns">
+                    <span class="us-cta">Add to Cart</span>
+                    <span class="us-outline"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</span>
+                  </span>
+                </span>
+              </span>
+              <span class="us-subtabs">
+                <span class="us-subtab is-on">Overview</span>
+                <span class="us-subtab">Specifications</span>
+                <span class="us-subtab">Features</span>
+                <span class="us-subtab">Reviews</span>
+                <span class="us-subtab">Q&amp;A</span>
+                <span class="us-subtab">Limited Warranty &amp; Support</span>
+              </span>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label">화면 재현 — lge.co.kr</p>
+          <div class="pv-stage pv-stage--stack">
+          <div class="repro g-kr">
+            <p class="catalog-dummy">히어로 헤드라인·설명·할인율은 시연용 더미이며 실제 진행 중인 행사가 아니다.</p>
+            <p class="catalog-dummy">프로모 배너의 방송 문구는 시연용 더미이며 실제 편성이 아니다.</p>
+            <div class="screen kr-site" role="img" aria-label="lge.co.kr 홈의 비공식 재현 — 두 줄 GNB, 히어로 배너, 원형 아이콘 14개 퀵메뉴, 프로모 배너">
+              <span class="kr-gnb">
+                <span class="kr-gnb-top">
+                  <img class="kr-logo" src="/logos/lg-electronics.webp" alt="" width="512" height="512">
+                  <span class="kr-spacer"></span>
+                  <span class="kr-icons">
+                    <svg class="ic ic-22" aria-hidden="true"><use href="#i-search"/></svg>
+                    <svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg>
+                    <svg class="ic ic-22" aria-hidden="true"><use href="#i-cart"/></svg>
+                  </span>
+                  <span class="kr-util"><span>회사소개</span><i>|</i><span>지속가능경영</span><i>|</i><span>사업자몰</span></span>
+                </span>
+                <span class="kr-gnb-menu">
+                  <span class="kr-menu">
+                    <span>제품/소모품</span>
+                    <span>가전 구독</span>
+                    <span>고객지원</span>
+                    <span>혜택/이벤트</span>
+                    <span>스토리<span class="kr-dot"></span></span>
+                    <span>베스트샵</span>
+                    <span>LG AI</span>
+                  </span>
+                  <span class="kr-sep"></span>
+                  <span class="kr-homestyle">홈스타일</span>
+                  <span class="kr-brands"><span>SKS</span><span>LG SIGNATURE</span><span>LG ThinQ</span><span>Let's gram</span></span>
+                </span>
+              </span>
+              <span class="kr-hero">
+                <span class="kr-hero-ph">[히어로 이미지 — 연출컷]</span>
+                <span class="kr-hero-copy">
+                  <span class="kr-hero-title">가을맞이 가전 세일</span>
+                  <span class="kr-hero-desc">구독 혜택까지 한 번에</span>
+                </span>
+                <span class="kr-imgtext"><span>[이미지 속 글자]</span><strong>남다르게 ~[할인율]% SALE</strong></span>
+                <span class="kr-hero-ctl"><span class="hb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span><span class="hc">1 | 16</span></span>
+                <span class="kr-hero-arrow is-prev"><svg class="ic ic-16" aria-hidden="true"><use href="#i-prev"/></svg></span>
+                <span class="kr-hero-arrow is-next"><svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></span>
+              </span>
+              <span class="kr-quick">
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-sub"/></svg></span><span class="kr-q-label">가전구독</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-drop"/></svg></span><span class="kr-q-label">소모품</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-home"/></svg></span><span class="kr-q-label">홈스타일</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-help"/></svg></span><span class="kr-q-label">고객지원</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-biz"/></svg></span><span class="kr-q-label">사업자몰</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-sofa"/></svg></span><span class="kr-q-label">인테리어</span></span>
+                <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-chat"/></svg></span><span class="kr-q-label">커뮤니티</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">남다르게</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">구독세일</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">홈스타일세일</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">라이브</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">냉장고 추천</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">세탁기 추천</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">이사&amp;웨딩</span></span>
+              </span>
+              <span class="kr-banner"><small>[프로모 배너 이미지 자리]</small><strong>이번 주 라이브 특가 방송</strong><span>라이브 보러 가기</span></span>
+            </div>
+
+            <p class="kicker">제품 상세 — 하단 에디토리얼 영역</p>
+            <p class="catalog-dummy">에디토리얼 문구는 시연용 더미이며 실제 제품 설명이 아니다.</p>
+            <div class="screen kr-edit" role="img" aria-label="lge.co.kr 제품 상세 하단 에디토리얼 영역의 비공식 재현 — 큰 제목, 소제목, 기능 본문">
+              <span class="kr-edit-title">벽에 그림처럼</span>
+              <span class="kr-edit-sub">화면 하나로 바뀌는 공간</span>
+              <span class="kr-edit-body">[기능 본문 — 에디토리얼 영역의 설명 문단 자리]</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+      <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(a) EI 브랜드</b>ei-pill-button</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-ei" lang="en">
+              <div class="ei-tile">
+                <div class="states">
+                  <span class="st"><button class="ei-pill" type="button">Learn more</button><span class="st-l">default</span></span>
+                  <span class="st"><button class="ei-pill is-hover" type="button">Learn more</button><span class="st-l" lang="ko">hover (가정)</span></span>
+                  <span class="st"><button class="ei-pill is-focus" type="button">Learn more</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                  <span class="st"><button class="ei-pill" type="button" disabled>Learn more</button><span class="st-l" lang="ko">disabled (가정)</span></span>
+                </div>
+                <div class="states">
+                  <span class="st"><button class="ei-pill is-sm" type="button">Learn more</button><span class="st-l" lang="ko">360폭</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-cta-pill · us-outline-pill</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <div class="states">
+                <span class="st"><button class="us-cta" type="button">Shop Now</button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-cta is-hover" type="button">Shop Now</button><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><button class="us-cta is-focus" type="button">Shop Now</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-cta" type="button" disabled>Shop Now</button><span class="st-l" lang="ko">disabled (가정)</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><button class="us-cta is-pdp" type="button">Add to Cart</button><span class="st-l" lang="ko">PDP 구매 박스</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><button class="us-outline" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-outline is-hover" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><button class="us-outline is-focus" type="button"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-outline" type="button" disabled><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</button><span class="st-l" lang="ko">disabled (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-pdp-buybox — 흰 알약 · 쿠폰받기</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="states">
+                <span class="st"><button class="kr-white-pill" type="button">제품 스펙 더보기</button><span class="st-l">default</span></span>
+                <span class="st"><button class="kr-white-pill is-hover" type="button">제품 스펙 더보기</button><span class="st-l">hover (가정)</span></span>
+                <span class="st"><button class="kr-white-pill is-focus" type="button">제품 스펙 더보기</button><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><button class="kr-white-pill" type="button" disabled>제품 스펙 더보기</button><span class="st-l">disabled (가정)</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><button class="kr-coupon-btn" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="kr-coupon-btn is-hover" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">hover (가정)</span></span>
+                <span class="st"><button class="kr-coupon-btn is-focus" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><button class="kr-coupon-btn" type="button" disabled>쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button><span class="st-l">disabled (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+      <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-pdp-buybox — 문의 검색 입력</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="states is-col">
+                <span class="st"><label class="kr-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색"></label><span class="st-l">default</span></span>
+                <span class="st"><label class="kr-search is-focus"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색 — focus 예시"></label><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><label class="kr-search is-off"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색 — disabled 예시" disabled></label><span class="st-l">disabled (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+      <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-segment-toggle — 데스크톱 · 모바일</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="kr-seg" role="tablist" aria-label="구매 방식" data-pv-toggle="aria-selected">
+                <button class="kr-seg-b" type="button" role="tab" aria-selected="true" data-pv-option>구매</button>
+                <button class="kr-seg-b" type="button" role="tab" aria-selected="false" data-pv-option>구독</button>
+              </div>
+              <div class="states">
+                <span class="st"><button class="kr-seg-b" type="button">구독</button><span class="st-l">default</span></span>
+                <span class="st"><button class="kr-seg-b is-hover" type="button">구독</button><span class="st-l">hover (가정)</span></span>
+                <span class="st"><button class="kr-seg-b is-focus" type="button">구독</button><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><button class="kr-seg-b is-on" type="button">구독</button><span class="st-l">selected</span></span>
+                <span class="st"><button class="kr-seg-b" type="button" disabled>구독</button><span class="st-l">disabled (가정)</span></span>
+              </div>
+              <div class="m-seg" role="tablist" aria-label="구매 방식 — 모바일" data-pv-toggle="aria-selected">
+                <button class="m-seg-b" type="button" role="tab" aria-selected="true" data-pv-option>구매</button>
+                <button class="m-seg-b" type="button" role="tab" aria-selected="false" data-pv-option>구독</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-category-chip</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="states">
+                <span class="st"><button class="kr-chip" type="button">냉장고</button><span class="st-l">default</span></span>
+                <span class="st"><button class="kr-chip is-hover" type="button">TV</button><span class="st-l">hover (가정)</span></span>
+                <span class="st"><button class="kr-chip is-focus" type="button">세탁기</button><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><button class="kr-chip" type="button" disabled>에어컨</button><span class="st-l">disabled (가정)</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><button class="kr-chip is-m" type="button">냉장고</button><span class="st-l">모바일 베스트 랭킹 칩</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+      <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-tab — 홈 카테고리 · PDP 서브 탭</p>
+          <p class="intro-note">탭·토글·썸네일은 눌러 볼 수 있다.</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <div class="us-tabs" role="tablist" aria-label="Deal categories" data-pv-toggle="aria-selected">
+                <button class="us-tab" type="button" role="tab" aria-selected="true" data-pv-option>Top Deals</button>
+                <button class="us-tab" type="button" role="tab" aria-selected="false" data-pv-option>Kitchen</button>
+                <button class="us-tab" type="button" role="tab" aria-selected="false" data-pv-option>Laundry</button>
+                <button class="us-tab" type="button" role="tab" aria-selected="false" data-pv-option>TV &amp; Audio</button>
+                <button class="us-tab" type="button" role="tab" aria-selected="false" data-pv-option>Laptops &amp; Monitors</button>
+                <button class="us-tab" type="button" role="tab" aria-selected="false" data-pv-option>Vacuum &amp; AC</button>
+              </div>
+              <div class="states">
+                <span class="st"><button class="us-tab" type="button">Kitchen</button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-tab is-hover" type="button">Kitchen</button><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><button class="us-tab is-focus" type="button">Kitchen</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-tab is-on" type="button">Kitchen</button><span class="st-l">selected</span></span>
+              </div>
+              <div class="us-subtabs" role="tablist" aria-label="Product sections" data-pv-toggle="aria-selected">
+                <button class="us-subtab" type="button" role="tab" aria-selected="true" data-pv-option>Overview</button>
+                <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pv-option>Specifications</button>
+                <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pv-option>Features</button>
+                <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pv-option>Reviews</button>
+                <button class="us-subtab" type="button" role="tab" aria-selected="false" data-pv-option>Q&amp;A</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(a) EI 브랜드</b>ei-gnb — 메뉴 링크 · 아웃링크</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-ei" lang="en">
+              <div class="states">
+                <span class="st"><a class="ei-link" href="#">Our identity</a><span class="st-l">default</span></span>
+                <span class="st"><a class="ei-link is-hover" href="#">Newsroom</a><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><a class="ei-link is-focus" href="#">LG AI</a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><a class="ei-outl" href="#">Business ↗</a><span class="st-l">default</span></span>
+                <span class="st"><a class="ei-outl is-hover" href="#">Careers ↗</a><span class="st-l" lang="ko">hover (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(a) EI 브랜드</b>ei-carousel-capsule</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-ei" lang="en">
+              <div class="ei-tile">
+                <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="0" y="0" width="120" height="2"/>
+                  <rect class="on" x="128" y="0" width="120" height="2"/>
+                  <rect x="256" y="0" width="120" height="2"/>
+                  <rect x="384" y="0" width="120" height="2"/>
+                </svg>
+                <div class="states">
+                  <span class="st">
+                    <span class="ei-capsule" role="group" aria-label="Carousel controls">
+                      <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
+                      <button class="cap-b" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
+                      <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
+                    </span>
+                    <span class="st-l">default</span>
+                  </span>
+                  <span class="st">
+                    <span class="ei-capsule" role="group" aria-label="Carousel controls — focus example">
+                      <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
+                      <button class="cap-b is-focus" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
+                      <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
+                    </span>
+                    <span class="st-l" lang="ko">focus-visible (가정)</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-header — 프로모 띠 · 내비 링크 · 아이콘 버튼</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <div class="us-promo">
+                <span class="us-promo-msg">[promo message]<a href="#">Shop Now</a></span>
+                <span class="us-count"><button class="uc" type="button" aria-label="Previous message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>2 / 4<button class="uc" type="button" aria-label="Next message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button></span>
+              </div>
+              <div class="states">
+                <span class="st"><a class="us-navl" href="#">Shop ⌄</a><span class="st-l">default</span></span>
+                <span class="st"><a class="us-navl is-hover" href="#">Support</a><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><a class="us-navl is-focus" href="#">Parts &amp; Accessories ⌄</a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+              </div>
+              <div class="states">
+                <span class="st"><button class="us-icon" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-icon is-focus" type="button" aria-label="Cart"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-gnb — 로고 · 메뉴 · 브랜드 알약 · 모바일 화살표</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="states">
+                <img class="kr-logo" src="/logos/lg-electronics.webp" alt="LG전자" width="512" height="512">
+              </div>
+              <div class="states">
+                <span class="st"><a class="kr-mlink" href="#">제품/소모품</a><span class="st-l">default</span></span>
+                <span class="st"><a class="kr-mlink is-hover" href="#">가전 구독</a><span class="st-l">hover (가정)</span></span>
+                <span class="st"><a class="kr-mlink is-focus" href="#">고객지원</a><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><a class="kr-mlink" href="#">스토리<span class="kr-dot" aria-hidden="true"></span></a><span class="st-l">붉은 점</span></span>
+              </div>
+              <div class="states">
+                <a class="kr-homestyle" href="#">홈스타일</a>
+                <nav class="kr-brands" aria-label="브랜드"><a href="#">SKS</a><a href="#">LG SIGNATURE</a><a href="#">LG ThinQ</a><a href="#">Let's gram</a></nav>
+              </div>
+              <div class="states">
+                <span class="st"><button class="m-arrow" type="button" aria-label="이전 메뉴"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="m-arrow is-focus" type="button" aria-label="다음 메뉴"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-quick-menu — 데스크톱 항목 · 모바일 3열 × 2행</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="states">
+                <span class="st"><a class="kr-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-sub"/></svg></span><span class="kr-q-label">가전구독</span></a><span class="st-l">default</span></span>
+                <span class="st"><a class="kr-q is-hover" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-drop"/></svg></span><span class="kr-q-label">소모품</span></a><span class="st-l">hover (가정)</span></span>
+                <span class="st"><a class="kr-q is-focus" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-help"/></svg></span><span class="kr-q-label">고객지원</span></a><span class="st-l">focus-visible (가정)</span></span>
+              </div>
+              <div class="m-quick">
+                <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-sub"/></svg></span>가전구독</a>
+                <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-drop"/></svg></span>소모품</a>
+                <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-home"/></svg></span>홈스타일</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>남다르게</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>구독세일</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>라이브</a>
+              </div>
+              <div class="m-pager" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-pdp-gallery — 썸네일 · 화살표 · 혜택 페이저</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <p class="catalog-dummy" lang="ko">제품명·SKU·가격($1,099.99), 칩의 '5% Back MyLG Rewards'·'LG.com Exclusive'·'New' 표기, 혜택 패널은 시연용 더미이며 실제 상품의 사양·가격·혜택이 아니다.</p>
+              <div class="us-pdp-grid">
+                <div class="us-gallery">
+                  <div class="us-thumbs" data-pv-toggle="aria-pressed">
+                    <button class="us-thumb-arrow" type="button" aria-label="Previous thumbnails" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-up"/></svg></button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 1" aria-pressed="true" data-pv-option lang="ko">[썸네일]</button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 2" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 3" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 4" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
+                    <button class="us-thumb-arrow" type="button" aria-label="Next thumbnails"><svg class="ic ic-14" aria-hidden="true"><use href="#i-down"/></svg></button>
+                  </div>
+                  <div class="us-stage">
+                    <div class="us-stage-top">
+                      <span class="us-chip">5% Back MyLG Rewards</span>
+                      <span class="us-chip">LG.com Exclusive</span>
+                      <span class="us-chip">New</span>
+                      <button class="us-heart" type="button" aria-label="Add to wishlist"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></button>
+                    </div>
+                    <div class="us-main-img">
+                      <span lang="ko">[제품 이미지]</span>
+                      <button class="us-arrow is-prev" type="button" aria-label="Previous image" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button>
+                      <button class="us-arrow is-next" type="button" aria-label="Next image"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="us-side">
+                  <span class="us-pname">[Product name — 65 Inch Class]</span>
+                  <span class="us-sku">[SKU]</span>
+                  <span class="us-price">$1,099.99</span>
+                  <div class="us-benefit">
+                    <div class="us-benefit-panel"><span>[rewards offer line]</span><span class="us-pager">‹ 1/3 ›</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="states">
+                <span class="st"><button class="us-thumb is-sm" type="button" aria-label="Thumbnail — default" lang="ko">[썸네일]</button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-thumb is-sm is-hover" type="button" aria-label="Thumbnail — hover" lang="ko">[썸네일]</button><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><button class="us-thumb is-sm is-focus" type="button" aria-label="Thumbnail — focus" lang="ko">[썸네일]</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-thumb is-sm is-on" type="button" aria-label="Thumbnail — selected" lang="ko">[썸네일]</button><span class="st-l">selected</span></span>
+                <span class="st"><button class="us-arrow is-static" type="button" aria-label="Next image — default"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-arrow is-static is-focus" type="button" aria-label="Next image — focus"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-arrow is-static" type="button" aria-label="Previous image — disabled" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button><span class="st-l">disabled</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label"><b class="kicker-group">(a) EI 브랜드</b>ei-footer</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-ei" lang="en">
+              <div class="ei-footer">
+                <div class="ei-foot-about"><span lang="ko">[About LG 소개 한 줄 자리]</span><a href="#">More</a></div>
+                <div class="ei-foot-map">
+                  <div class="ei-foot-col"><a class="d1" href="#">About LG</a><a href="#">Brand story</a><a href="#">Company history</a><a href="#">Corporate information</a></div>
+                  <div class="ei-foot-col"><a class="d1" href="#">Our business</a><a href="#">Consumer product</a><a href="#">Business Solutions</a></div>
+                  <div class="ei-foot-col"><a class="d1" href="#">Our identity</a><a href="#">Logo</a><a href="#">Color &amp; Gradient</a><a href="#">Typography</a><a href="#">Design System</a></div>
+                  <div class="ei-foot-col"><a class="d1" href="#">Sustainability</a><a href="#">Carbon neutrality</a><a href="#">Circularity</a><a href="#">Design for all</a></div>
+                  <div class="ei-foot-col"><a class="d1" href="#">Investor Relations</a><a href="#">Corporate governance</a><a href="#">Financial information</a></div>
+                  <div class="ei-foot-col"><a class="d1" href="#">LG AI</a><a href="#">Why LG AI TV</a><a href="#">LG AI Mobility</a></div>
+                </div>
+                <div class="ei-foot-legal">
+                  <div>
+                    <div class="ei-legal-links"><a href="#">Site map</a><a href="#">Privacy Policy</a><a href="#">Cookie Policy</a><a href="#">Legal</a><a href="#">LG Affiliates</a></div>
+                    <span class="ei-copy" lang="ko">[저작권 표기 자리]</span>
+                  </div>
+                  <a class="ei-hotline" href="#">LG Jeong-Do Management Ethics Hotline</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+      <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+      <div class="pv-cells">
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label"><b class="kicker-group">(a) EI 브랜드</b>ei-hero-card</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-ei" lang="en">
+              <p class="catalog-attribution" lang="ko">아래 두 카드의 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
+              <div class="ei-cards">
+                <article class="ei-card">
+                  <span class="ph-tag" lang="ko">[사진 자리 — Life’s Good 빌보드]</span>
+                  <h3>About LG</h3>
+                  <p>Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</p>
+                  <a class="ei-pill" href="#">Learn more</a>
+                </article>
+                <article class="ei-card">
+                  <span class="ph-tag" lang="ko">[사진 자리 — 도시 야경]</span>
+                  <h3>Newsroom</h3>
+                  <p>Learn more about LG’s latest innovations and stories of how the company aims to make “Life’s good.”</p>
+                  <a class="ei-pill" href="#">Learn more</a>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-product-card — MD's CHOICE 줄</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <div class="kr-sec-head">
+                <div>
+                  <h3 class="kr-sec-title">MD's CHOICE</h3>
+                  <p class="kr-sec-sub">놓치기 아쉬운 특별한 가격</p>
+                </div>
+                <a class="kr-more" href="#">더보기 ›</a>
+              </div>
+              <div class="kr-controls">
+                <div class="kr-seg" role="tablist" aria-label="구매 방식 — MD's CHOICE" data-pv-toggle="aria-selected">
+                  <button class="kr-seg-b" type="button" role="tab" aria-selected="true" data-pv-option>구매</button>
+                  <button class="kr-seg-b" type="button" role="tab" aria-selected="false" data-pv-option>구독</button>
+                </div>
+                <div class="kr-chips" role="group" aria-label="카테고리">
+                  <button class="kr-chip" type="button">냉장고</button>
+                  <button class="kr-chip" type="button">TV</button>
+                  <button class="kr-chip" type="button">세탁기</button>
+                </div>
+              </div>
+              <p class="catalog-dummy">제품명·가격·'최대혜택가' 금액과 '닷컴 ONLY'(판매처 한정)·'2026년 출시'·'다품목할인' 뱃지는 시연용 더미이며 실제 상품의 판매 조건·출시 연도·할인이 아니다.</p>
+              <div class="kr-cards">
+                <span class="st">
+                  <a class="kr-card" href="#">
+                    <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
+                    <span class="kr-sq">2026년 출시</span>
+                    <span class="kr-card-title">LG DIOS 냉장고 (양문형)</span>
+                    <span class="kr-sku">[SKU]</span>
+                    <span class="kr-spec">[용량] · [에너지 등급]</span>
+                    <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">1,890,000원</strong></span>
+                  </a>
                   <span class="st-l">default</span>
                 </span>
                 <span class="st">
-                  <span class="ei-capsule" role="group" aria-label="Carousel controls — focus example">
-                    <button class="cap-b" type="button" aria-label="Previous"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>
-                    <button class="cap-b is-focus" type="button" aria-label="Pause"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></button>
-                    <button class="cap-b" type="button" aria-label="Next"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button>
-                  </span>
-                  <span class="st-l" lang="ko">focus-visible (가정)</span>
+                  <a class="kr-card is-hover" href="#">
+                    <span class="kr-card-img">[제품 이미지]</span>
+                    <span class="kr-sq">다품목할인</span>
+                    <span class="kr-card-title">LG QNED evo AI (벽걸이형)</span>
+                    <span class="kr-sku">[SKU]</span>
+                    <span class="kr-spec">[화면 크기] · [해상도]</span>
+                    <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">2,290,000원</strong></span>
+                  </a>
+                  <span class="st-l">hover (가정)</span>
+                </span>
+                <span class="st">
+                  <a class="kr-card is-focus" href="#">
+                    <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
+                    <span class="kr-sq">2026년 출시</span>
+                    <span class="kr-card-title">LG 트롬 세탁기 [모델명]</span>
+                    <span class="kr-sku">[SKU]</span>
+                    <span class="kr-spec">[용량] · [에너지 등급]</span>
+                    <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">1,190,000원</strong></span>
+                  </a>
+                  <span class="st-l">focus-visible (가정)</span>
                 </span>
               </div>
             </div>
           </div>
-
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-header — 프로모 띠 · 내비 링크 · 아이콘 버튼</p>
-            <div class="us-promo">
-              <span class="us-promo-msg">[promo message]<a href="#">Shop Now</a></span>
-              <span class="us-count"><button class="uc" type="button" aria-label="Previous message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>2 / 4<button class="uc" type="button" aria-label="Next message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button></span>
-            </div>
-            <div class="states">
-              <span class="st"><a class="us-navl" href="#">Shop ⌄</a><span class="st-l">default</span></span>
-              <span class="st"><a class="us-navl is-hover" href="#">Support</a><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><a class="us-navl is-focus" href="#">Parts &amp; Accessories ⌄</a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-            </div>
-            <div class="states">
-              <span class="st"><button class="us-icon" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-icon is-focus" type="button" aria-label="Cart"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-gnb — 로고 · 메뉴 · 브랜드 알약 · 모바일 화살표</p>
-            <div class="states">
-              <img class="kr-logo" src="/logos/lg-electronics.webp" alt="LG전자" width="512" height="512">
-            </div>
-            <div class="states">
-              <span class="st"><a class="kr-mlink" href="#">제품/소모품</a><span class="st-l">default</span></span>
-              <span class="st"><a class="kr-mlink is-hover" href="#">가전 구독</a><span class="st-l">hover (가정)</span></span>
-              <span class="st"><a class="kr-mlink is-focus" href="#">고객지원</a><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><a class="kr-mlink" href="#">스토리<span class="kr-dot" aria-hidden="true"></span></a><span class="st-l">붉은 점</span></span>
-            </div>
-            <div class="states">
-              <a class="kr-homestyle" href="#">홈스타일</a>
-              <nav class="kr-brands" aria-label="브랜드"><a href="#">SKS</a><a href="#">LG SIGNATURE</a><a href="#">LG ThinQ</a><a href="#">Let's gram</a></nav>
-            </div>
-            <div class="states">
-              <span class="st"><button class="m-arrow" type="button" aria-label="이전 메뉴"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="st-l">default</span></span>
-              <span class="st"><button class="m-arrow is-focus" type="button" aria-label="다음 메뉴"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-quick-menu — 데스크톱 항목 · 모바일 3열 × 2행</p>
-            <div class="states">
-              <span class="st"><a class="kr-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-sub"/></svg></span><span class="kr-q-label">가전구독</span></a><span class="st-l">default</span></span>
-              <span class="st"><a class="kr-q is-hover" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-drop"/></svg></span><span class="kr-q-label">소모품</span></a><span class="st-l">hover (가정)</span></span>
-              <span class="st"><a class="kr-q is-focus" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-24"><use href="#q-help"/></svg></span><span class="kr-q-label">고객지원</span></a><span class="st-l">focus-visible (가정)</span></span>
-            </div>
-            <div class="m-quick">
-              <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-sub"/></svg></span>가전구독</a>
-              <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-drop"/></svg></span>소모품</a>
-              <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-home"/></svg></span>홈스타일</a>
-              <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>남다르게</a>
-              <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>구독세일</a>
-              <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>라이브</a>
-            </div>
-            <div class="m-pager" aria-hidden="true"><span></span></div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-pdp-buybox — 문의 검색 입력</p>
-            <div class="states is-col">
-              <span class="st"><label class="kr-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색"></label><span class="st-l">default</span></span>
-              <span class="st"><label class="kr-search is-focus"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색 — focus 예시"></label><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><label class="kr-search is-off"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="[문의 검색어]" aria-label="문의 검색 — disabled 예시" disabled></label><span class="st-l">disabled (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell wide g-ei" lang="en">
-            <p class="kicker" lang="ko"><b>(a) EI 브랜드</b>ei-footer</p>
-            <div class="ei-footer">
-              <div class="ei-foot-about"><span lang="ko">[About LG 소개 한 줄 자리]</span><a href="#">More</a></div>
-              <div class="ei-foot-map">
-                <div class="ei-foot-col"><a class="d1" href="#">About LG</a><a href="#">Brand story</a><a href="#">Company history</a><a href="#">Corporate information</a></div>
-                <div class="ei-foot-col"><a class="d1" href="#">Our business</a><a href="#">Consumer product</a><a href="#">Business Solutions</a></div>
-                <div class="ei-foot-col"><a class="d1" href="#">Our identity</a><a href="#">Logo</a><a href="#">Color &amp; Gradient</a><a href="#">Typography</a><a href="#">Design System</a></div>
-                <div class="ei-foot-col"><a class="d1" href="#">Sustainability</a><a href="#">Carbon neutrality</a><a href="#">Circularity</a><a href="#">Design for all</a></div>
-                <div class="ei-foot-col"><a class="d1" href="#">Investor Relations</a><a href="#">Corporate governance</a><a href="#">Financial information</a></div>
-                <div class="ei-foot-col"><a class="d1" href="#">LG AI</a><a href="#">Why LG AI TV</a><a href="#">LG AI Mobility</a></div>
-              </div>
-              <div class="ei-foot-legal">
-                <div>
-                  <div class="ei-legal-links"><a href="#">Site map</a><a href="#">Privacy Policy</a><a href="#">Cookie Policy</a><a href="#">Legal</a><a href="#">LG Affiliates</a></div>
-                  <span class="ei-copy" lang="ko">[저작권 표기 자리]</span>
-                </div>
-                <a class="ei-hotline" href="#">LG Jeong-Do Management Ethics Hotline</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="cell wide g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-pdp-gallery — 썸네일 · 화살표 · 혜택 페이저</p>
-            <p class="catalog-dummy" lang="ko">제품명·SKU·가격($1,099.99), 칩의 '5% Back MyLG Rewards'·'LG.com Exclusive'·'New' 표기, 혜택 패널은 시연용 더미이며 실제 상품의 사양·가격·혜택이 아니다.</p>
-            <div class="us-pdp-grid">
-              <div class="us-gallery">
-                <div class="us-thumbs" data-group>
-                  <button class="us-thumb-arrow" type="button" aria-label="Previous thumbnails" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-up"/></svg></button>
-                  <button class="us-thumb" type="button" aria-label="Thumbnail 1" aria-pressed="true" data-pick="aria-pressed" lang="ko">[썸네일]</button>
-                  <button class="us-thumb" type="button" aria-label="Thumbnail 2" aria-pressed="false" data-pick="aria-pressed" lang="ko">[썸네일]</button>
-                  <button class="us-thumb" type="button" aria-label="Thumbnail 3" aria-pressed="false" data-pick="aria-pressed" lang="ko">[썸네일]</button>
-                  <button class="us-thumb" type="button" aria-label="Thumbnail 4" aria-pressed="false" data-pick="aria-pressed" lang="ko">[썸네일]</button>
-                  <button class="us-thumb-arrow" type="button" aria-label="Next thumbnails"><svg class="ic ic-14" aria-hidden="true"><use href="#i-down"/></svg></button>
-                </div>
-                <div class="us-stage">
-                  <div class="us-stage-top">
-                    <span class="us-chip">5% Back MyLG Rewards</span>
-                    <span class="us-chip">LG.com Exclusive</span>
-                    <span class="us-chip">New</span>
-                    <button class="us-heart" type="button" aria-label="Add to wishlist"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></button>
+        </div>
+        <div class="pv-cell pv-cell--wide">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-pdp-buybox — 제품 상세</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <p class="catalog-dummy">'2026년 출시'·'닷컴 ONLY' 표기, 제품명·SKU·옵션, 타임딜 D-3과 타임딜할인가·쿠폰할인가·최대혜택가 금액은 시연용 더미이며 실제 상품의 출시 연도·판매 조건·가격이 아니다.</p>
+              <div class="kr-pdp">
+                <div class="kr-pdp-gal">
+                  <div class="kr-pdp-img">
+                    [제품 이미지]
+                    <span class="kr-only is-lg">닷컴<br>ONLY</span>
+                    <span class="kr-pdp-note">※소비자의 이해를 돕기 위해 연출된 이미지입니다.</span>
+                    <button class="kr-gal-arrow is-prev" type="button" aria-label="이전 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-prev"/></svg></button>
+                    <button class="kr-gal-arrow is-next" type="button" aria-label="다음 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></button>
                   </div>
-                  <div class="us-main-img">
-                    <span lang="ko">[제품 이미지]</span>
-                    <button class="us-arrow is-prev" type="button" aria-label="Previous image" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button>
-                    <button class="us-arrow is-next" type="button" aria-label="Next image"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button>
+                  <div class="kr-thumbs">
+                    <span class="kr-thumb">[썸네일]</span>
+                    <span class="kr-thumb">[썸네일]</span>
+                    <span class="kr-thumb">[썸네일]</span>
+                    <span class="kr-thumb">[썸네일]</span>
+                  </div>
+                </div>
+                <div class="kr-buy">
+                  <span class="kr-buy-year">2026년 출시</span>
+                  <h3 class="kr-buy-name">LG QNED evo AI (벽걸이형) [모델명]</h3>
+                  <span class="kr-buy-sku">[SKU]</span>
+                  <div class="kr-td-box"><strong>타임딜</strong><strong class="kr-dday">D-3</strong><span class="kr-td-left">[남은 시간]</span></div>
+                  <span class="kr-buy-label">옵션 선택</span>
+                  <button class="kr-option" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button>
+                  <div class="kr-buy-line"><span>타임딜할인가</span><span>2,490,000원</span></div>
+                  <div class="kr-buy-line"><span>쿠폰할인가</span><button class="kr-coupon-btn" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button></div>
+                  <div class="kr-buy-max"><span>최대혜택가</span><strong>2,290,000원 ›</strong></div>
+                  <span class="kr-buy-fine">[혜택 계산 안내 문구]</span>
+                  <div class="kr-buy-act">
+                    <span class="kr-qty"><button type="button" aria-label="수량 줄이기" disabled>−</button><span>1</span><button type="button" aria-label="수량 늘리기">+</button></span>
+                    <a class="kr-buy-btn" href="#">[구매 버튼]</a>
                   </div>
                 </div>
               </div>
-              <div class="us-side">
-                <span class="us-pname">[Product name — 65 Inch Class]</span>
-                <span class="us-sku">[SKU]</span>
-                <span class="us-price">$1,099.99</span>
-                <div class="us-benefit">
-                  <div class="us-benefit-panel"><span>[rewards offer line]</span><span class="us-pager">‹ 1/3 ›</span></div>
-                </div>
+              <div class="opt-states">
+                <span class="st"><button class="kr-option" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="kr-option is-hover" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">hover (가정)</span></span>
+                <span class="st"><button class="kr-option is-focus" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
+                <span class="st"><button class="kr-option" type="button" disabled><span>[사이즈] / 스탠드형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">disabled (가정)</span></span>
               </div>
             </div>
-            <div class="states">
-              <span class="st"><button class="us-thumb is-sm" type="button" aria-label="Thumbnail — default" lang="ko">[썸네일]</button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-thumb is-sm is-hover" type="button" aria-label="Thumbnail — hover" lang="ko">[썸네일]</button><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><button class="us-thumb is-sm is-focus" type="button" aria-label="Thumbnail — focus" lang="ko">[썸네일]</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-              <span class="st"><button class="us-thumb is-sm is-on" type="button" aria-label="Thumbnail — selected" lang="ko">[썸네일]</button><span class="st-l">selected</span></span>
-              <span class="st"><button class="us-arrow is-static" type="button" aria-label="Next image — default"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l">default</span></span>
-              <span class="st"><button class="us-arrow is-static is-focus" type="button" aria-label="Next image — focus"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-              <span class="st"><button class="us-arrow is-static" type="button" aria-label="Previous image — disabled" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button><span class="st-l">disabled</span></span>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-category-card</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <div class="us-cats">
+                <span class="st"><a class="us-cat" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></a><span class="st-l">default</span></span>
+                <span class="st"><a class="us-cat is-hover" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></a><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><a class="us-cat is-focus" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-reward-chip</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <p class="catalog-dummy" lang="ko">칩의 '5% Back MyLG Rewards' 적립률·'LG.com Exclusive' 독점·'New' 신제품 표기는 시연용 더미이며 실제 상품의 혜택·판매처·출시 여부가 아니다.</p>
+              <div class="us-cell-body us-chips">
+                <span class="us-chip">5% Back MyLG Rewards</span>
+                <span class="us-chip">LG.com Exclusive</span>
+                <span class="us-chip">New</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(b) EI 커머스</b>us-trust-strip</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-us" lang="en">
+              <p class="catalog-dummy" lang="ko">혜택 띠의 Free Delivery·14 Day Return·Extended Coverage 항목은 레이아웃 시연용이며 현재 제공되는 배송·반품·보증 조건이 아니다.</p>
+              <div class="us-trust">
+                <a href="#">Free Delivery ›</a>
+                <a href="#">14 Day Return ›</a>
+                <a href="#">Extended Coverage ›</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-square-badge · 원형 뱃지</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <p class="catalog-dummy">'닷컴 ONLY'(판매처 한정) 표기와 '2026년 출시'·'다품목할인' 뱃지는 시연용 더미이며 실제 상품의 판매 조건·출시 연도·할인이 아니다.</p>
+              <div class="states">
+                <span class="kr-sq">2026년 출시</span>
+                <span class="kr-sq">다품목할인</span>
+              </div>
+              <div class="states">
+                <span class="st"><span class="kr-only is-lg is-static">닷컴<br>ONLY</span><span class="st-l">PDP</span></span>
+                <span class="st"><span class="kr-only is-static">닷컴<br>ONLY</span><span class="st-l">홈</span></span>
+                <span class="st"><span class="kr-only is-sm is-static">닷컴<br>ONLY</span><span class="st-l">모바일</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-timedeal · kr-rank-chip</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <p class="catalog-dummy">타임딜 마감 표기(D-3·D-1·D-5)와 베스트 랭킹의 순위는 시연용 더미이며 실제 판매 순위·행사 기간이 아니다.</p>
+              <span class="kr-sec-title">LGE.COM 타임딜</span>
+              <div class="kr-td-grid">
+                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-3</b></div><span class="kr-td-name">[제품명]</span></div>
+                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-1</b></div><span class="kr-td-name">[제품명]</span></div>
+                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-5</b></div><span class="kr-td-name">[제품명]</span></div>
+              </div>
+              <span class="kr-sec-title">베스트 랭킹</span>
+              <ol class="kr-rank-list">
+                <li><span class="kr-rank-chip">1</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
+                <li><span class="kr-rank-chip">2</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
+                <li><span class="kr-rank-chip">3</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
+              </ol>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── 피드백·오버레이 ──────────────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-fb">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-fb">피드백·오버레이</h2>
-        <div class="showcase">
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-reward-chip</p>
-            <p class="catalog-dummy" lang="ko">칩의 '5% Back MyLG Rewards' 적립률·'LG.com Exclusive' 독점·'New' 신제품 표기는 시연용 더미이며 실제 상품의 혜택·판매처·출시 여부가 아니다.</p>
-            <div class="us-cell-body us-chips">
-              <span class="us-chip">5% Back MyLG Rewards</span>
-              <span class="us-chip">LG.com Exclusive</span>
-              <span class="us-chip">New</span>
-            </div>
-          </div>
-
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-trust-strip</p>
-            <p class="catalog-dummy" lang="ko">혜택 띠의 Free Delivery·14 Day Return·Extended Coverage 항목은 레이아웃 시연용이며 현재 제공되는 배송·반품·보증 조건이 아니다.</p>
-            <div class="us-trust">
-              <a href="#">Free Delivery ›</a>
-              <a href="#">14 Day Return ›</a>
-              <a href="#">Extended Coverage ›</a>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-square-badge · 원형 뱃지</p>
-            <p class="catalog-dummy">'닷컴 ONLY'(판매처 한정) 표기와 '2026년 출시'·'다품목할인' 뱃지는 시연용 더미이며 실제 상품의 판매 조건·출시 연도·할인이 아니다.</p>
-            <div class="states">
-              <span class="kr-sq">2026년 출시</span>
-              <span class="kr-sq">다품목할인</span>
-            </div>
-            <div class="states">
-              <span class="st"><span class="kr-only is-lg is-static">닷컴<br>ONLY</span><span class="st-l">PDP</span></span>
-              <span class="st"><span class="kr-only is-static">닷컴<br>ONLY</span><span class="st-l">홈</span></span>
-              <span class="st"><span class="kr-only is-sm is-static">닷컴<br>ONLY</span><span class="st-l">모바일</span></span>
-            </div>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-timedeal · kr-rank-chip</p>
-            <p class="catalog-dummy">타임딜 마감 표기(D-3·D-1·D-5)와 베스트 랭킹의 순위는 시연용 더미이며 실제 판매 순위·행사 기간이 아니다.</p>
-            <span class="kr-sec-title">LGE.COM 타임딜</span>
-            <div class="kr-td-grid">
-              <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-3</b></div><span class="kr-td-name">[제품명]</span></div>
-              <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-1</b></div><span class="kr-td-name">[제품명]</span></div>
-              <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-5</b></div><span class="kr-td-name">[제품명]</span></div>
-            </div>
-            <span class="kr-sec-title">베스트 랭킹</span>
-            <ol class="kr-rank-list">
-              <li><span class="kr-rank-chip">1</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
-              <li><span class="kr-rank-chip">2</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
-              <li><span class="kr-rank-chip">3</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
-            </ol>
-          </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-coupon-modal — 데스크톱</p>
-            <p class="catalog-dummy">쿠폰 금액(50,000원)은 시연용 더미이며 실제 발급 조건이 아니다.</p>
-            <div class="kr-modal" role="img" aria-label="앱 전용 쿠폰 안내 팝업 재현 — 세일도 혜택도 남다르게, 쿠폰 티켓, 닫기와 다시 보지 않기">
-              <div class="kr-modal-body">
-                <span class="kr-modal-sub">세일도 혜택도</span>
-                <strong class="kr-modal-title">남다르게</strong>
-                <span class="kr-modal-ph">[제품 연출 이미지]</span>
-                <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰</span><strong>50,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
+    <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+      <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+      <div class="pv-cells">
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-coupon-modal — 데스크톱</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <p class="catalog-dummy">쿠폰 금액(50,000원)은 시연용 더미이며 실제 발급 조건이 아니다.</p>
+              <div class="kr-modal" role="img" aria-label="앱 전용 쿠폰 안내 팝업 재현 — 세일도 혜택도 남다르게, 쿠폰 티켓, 닫기와 다시 보지 않기">
+                <div class="kr-modal-body">
+                  <span class="kr-modal-sub">세일도 혜택도</span>
+                  <strong class="kr-modal-title">남다르게</strong>
+                  <span class="kr-modal-ph">[제품 연출 이미지]</span>
+                  <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰</span><strong>50,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
+                </div>
+                <div class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></div>
               </div>
-              <div class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></div>
             </div>
           </div>
-
-          <div class="cell g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-coupon-sheet — 모바일 /m/home 위</p>
-            <p class="catalog-dummy">쿠폰팩 금액(30,000원)은 시연용 더미이며 실제 쿠폰 조건이 아니다.</p>
-            <div class="sheet-frame" role="img" aria-label="lge.co.kr 모바일 웹 홈 위로 열린 쿠폰 바텀시트 재현 — 상단 로고와 메뉴 줄이 스크림 뒤에 보이고, 시트에 세일도 혜택도 남다르게, 쿠폰 티켓, 닫기와 다시 보지 않기">
-              <span class="sf-page">
-                <span class="m-top"><img class="m-logo" src="/logos/lg-electronics.webp" alt="" width="512" height="512"><span class="m-util">[/m/home 화면]</span></span>
-                <span class="m-menu">
-                  <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>
-                  <span class="m-menu-items"><span>제품/소모품</span><span>가전 구독</span><span>고객지원</span><span>혜택/이벤트</span></span>
-                  <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
-                </span>
-                <span class="m-hero-ph">[히어로 배너 자리]</span>
-              </span>
-              <span class="m-scrim">
-                <span class="m-sheet">
-                  <span class="kr-modal-body">
-                    <span class="kr-modal-sub">세일도 혜택도</span>
-                    <strong class="kr-modal-title">남다르게</strong>
-                    <span class="kr-modal-ph">[제품 연출 이미지]</span>
-                    <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰팩</span><strong>30,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
+        </div>
+        <div class="pv-cell">
+          <p class="pv-label"><b class="kicker-group">(c) 국내</b>kr-coupon-sheet — 모바일 /m/home 위</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="face g-kr">
+              <p class="catalog-dummy">쿠폰팩 금액(30,000원)은 시연용 더미이며 실제 쿠폰 조건이 아니다.</p>
+              <div class="sheet-frame" role="img" aria-label="lge.co.kr 모바일 웹 홈 위로 열린 쿠폰 바텀시트 재현 — 상단 로고와 메뉴 줄이 스크림 뒤에 보이고, 시트에 세일도 혜택도 남다르게, 쿠폰 티켓, 닫기와 다시 보지 않기">
+                <span class="sf-page">
+                  <span class="m-top"><img class="m-logo" src="/logos/lg-electronics.webp" alt="" width="512" height="512"><span class="m-util">[/m/home 화면]</span></span>
+                  <span class="m-menu">
+                    <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>
+                    <span class="m-menu-items"><span>제품/소모품</span><span>가전 구독</span><span>고객지원</span><span>혜택/이벤트</span></span>
+                    <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
                   </span>
-                  <span class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></span>
+                  <span class="m-hero-ph">[히어로 배너 자리]</span>
                 </span>
-              </span>
+                <span class="m-scrim">
+                  <span class="m-sheet">
+                    <span class="kr-modal-body">
+                      <span class="kr-modal-sub">세일도 혜택도</span>
+                      <strong class="kr-modal-title">남다르게</strong>
+                      <span class="kr-modal-ph">[제품 연출 이미지]</span>
+                      <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰팩</span><strong>30,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
+                    </span>
+                    <span class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></span>
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── 콘텐츠 ───────────────────────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-ct">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-ct">콘텐츠</h2>
-        <div class="showcase">
-          <div class="cell wide g-ei" lang="en">
-            <p class="kicker" lang="ko"><b>(a) EI 브랜드</b>ei-hero-card</p>
-            <p class="catalog-attribution" lang="ko">아래 두 카드의 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
-            <div class="ei-cards">
-              <article class="ei-card">
-                <span class="ph-tag" lang="ko">[사진 자리 — Life’s Good 빌보드]</span>
-                <h3>About LG</h3>
-                <p>Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</p>
-                <a class="ei-pill" href="#">Learn more</a>
-              </article>
-              <article class="ei-card">
-                <span class="ph-tag" lang="ko">[사진 자리 — 도시 야경]</span>
-                <h3>Newsroom</h3>
-                <p>Learn more about LG’s latest innovations and stories of how the company aims to make “Life’s good.”</p>
-                <a class="ei-pill" href="#">Learn more</a>
-              </article>
-            </div>
-          </div>
-
-          <div class="cell span2 g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-product-card — MD's CHOICE 줄</p>
-            <div class="kr-sec-head">
-              <div>
-                <h3 class="kr-sec-title">MD's CHOICE</h3>
-                <p class="kr-sec-sub">놓치기 아쉬운 특별한 가격</p>
-              </div>
-              <a class="kr-more" href="#">더보기 ›</a>
-            </div>
-            <div class="kr-controls">
-              <div class="kr-seg" role="tablist" aria-label="구매 방식 — MD's CHOICE" data-group>
-                <button class="kr-seg-b" type="button" role="tab" aria-selected="true" data-pick="aria-selected">구매</button>
-                <button class="kr-seg-b" type="button" role="tab" aria-selected="false" data-pick="aria-selected">구독</button>
-              </div>
-              <div class="kr-chips" role="group" aria-label="카테고리">
-                <button class="kr-chip" type="button">냉장고</button>
-                <button class="kr-chip" type="button">TV</button>
-                <button class="kr-chip" type="button">세탁기</button>
-              </div>
-            </div>
-            <p class="catalog-dummy">제품명·가격·'최대혜택가' 금액과 '닷컴 ONLY'(판매처 한정)·'2026년 출시'·'다품목할인' 뱃지는 시연용 더미이며 실제 상품의 판매 조건·출시 연도·할인이 아니다.</p>
-            <div class="kr-cards">
-              <span class="st">
-                <a class="kr-card" href="#">
-                  <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
-                  <span class="kr-sq">2026년 출시</span>
-                  <span class="kr-card-title">LG DIOS 냉장고 (양문형)</span>
-                  <span class="kr-sku">[SKU]</span>
-                  <span class="kr-spec">[용량] · [에너지 등급]</span>
-                  <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">1,890,000원</strong></span>
-                </a>
-                <span class="st-l">default</span>
-              </span>
-              <span class="st">
-                <a class="kr-card is-hover" href="#">
-                  <span class="kr-card-img">[제품 이미지]</span>
-                  <span class="kr-sq">다품목할인</span>
-                  <span class="kr-card-title">LG QNED evo AI (벽걸이형)</span>
-                  <span class="kr-sku">[SKU]</span>
-                  <span class="kr-spec">[화면 크기] · [해상도]</span>
-                  <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">2,290,000원</strong></span>
-                </a>
-                <span class="st-l">hover (가정)</span>
-              </span>
-              <span class="st">
-                <a class="kr-card is-focus" href="#">
-                  <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
-                  <span class="kr-sq">2026년 출시</span>
-                  <span class="kr-card-title">LG 트롬 세탁기 [모델명]</span>
-                  <span class="kr-sku">[SKU]</span>
-                  <span class="kr-spec">[용량] · [에너지 등급]</span>
-                  <span class="kr-price-row"><span>최대혜택가</span><strong class="kr-price">1,190,000원</strong></span>
-                </a>
-                <span class="st-l">focus-visible (가정)</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="cell g-us" lang="en">
-            <p class="kicker" lang="ko"><b>(b) EI 커머스</b>us-category-card</p>
-            <div class="us-cats">
-              <span class="st"><a class="us-cat" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></a><span class="st-l">default</span></span>
-              <span class="st"><a class="us-cat is-hover" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></a><span class="st-l" lang="ko">hover (가정)</span></span>
-              <span class="st"><a class="us-cat is-focus" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-            </div>
-          </div>
-
-          <div class="cell wide g-kr">
-            <p class="kicker"><b>(c) 국내</b>kr-pdp-buybox — 제품 상세</p>
-            <p class="catalog-dummy">'2026년 출시'·'닷컴 ONLY' 표기, 제품명·SKU·옵션, 타임딜 D-3과 타임딜할인가·쿠폰할인가·최대혜택가 금액은 시연용 더미이며 실제 상품의 출시 연도·판매 조건·가격이 아니다.</p>
-            <div class="kr-pdp">
-              <div class="kr-pdp-gal">
-                <div class="kr-pdp-img">
-                  [제품 이미지]
-                  <span class="kr-only is-lg">닷컴<br>ONLY</span>
-                  <span class="kr-pdp-note">※소비자의 이해를 돕기 위해 연출된 이미지입니다.</span>
-                  <button class="kr-gal-arrow is-prev" type="button" aria-label="이전 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-prev"/></svg></button>
-                  <button class="kr-gal-arrow is-next" type="button" aria-label="다음 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></button>
-                </div>
-                <div class="kr-thumbs">
-                  <span class="kr-thumb">[썸네일]</span>
-                  <span class="kr-thumb">[썸네일]</span>
-                  <span class="kr-thumb">[썸네일]</span>
-                  <span class="kr-thumb">[썸네일]</span>
-                </div>
-              </div>
-              <div class="kr-buy">
-                <span class="kr-buy-year">2026년 출시</span>
-                <h3 class="kr-buy-name">LG QNED evo AI (벽걸이형) [모델명]</h3>
-                <span class="kr-buy-sku">[SKU]</span>
-                <div class="kr-td-box"><strong>타임딜</strong><strong class="kr-dday">D-3</strong><span class="kr-td-left">[남은 시간]</span></div>
-                <span class="kr-buy-label">옵션 선택</span>
-                <button class="kr-option" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button>
-                <div class="kr-buy-line"><span>타임딜할인가</span><span>2,490,000원</span></div>
-                <div class="kr-buy-line"><span>쿠폰할인가</span><button class="kr-coupon-btn" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button></div>
-                <div class="kr-buy-max"><span>최대혜택가</span><strong>2,290,000원 ›</strong></div>
-                <span class="kr-buy-fine">[혜택 계산 안내 문구]</span>
-                <div class="kr-buy-act">
-                  <span class="kr-qty"><button type="button" aria-label="수량 줄이기" disabled>−</button><span>1</span><button type="button" aria-label="수량 늘리기">+</button></span>
-                  <a class="kr-buy-btn" href="#">[구매 버튼]</a>
-                </div>
-              </div>
-            </div>
-            <div class="opt-states">
-              <span class="st"><button class="kr-option" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">default</span></span>
-              <span class="st"><button class="kr-option is-hover" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">hover (가정)</span></span>
-              <span class="st"><button class="kr-option is-focus" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">focus-visible (가정)</span></span>
-              <span class="st"><button class="kr-option" type="button" disabled><span>[사이즈] / 스탠드형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="st-l">disabled (가정)</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 화면 재현 — (a) lg.com/global 360폭 ─────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-ra">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-ra">화면 재현 — lg.com/global<span>360폭</span></h2>
-        <div class="repro repro-a g-ei">
-          <p class="catalog-attribution">헤드라인과 카드 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
-          <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 히어로 사진 위 헤드라인과 Learn more 알약, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
-            <span class="pe-top"><img src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99"></span>
-            <span class="pe-stage">
-              <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
-              <template data-theme-variant="dark">
-                <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
-              </template>
-              <span class="pe-h">Free up your mind for the stuff that matters.</span>
-              <span class="ei-pill is-sm">Learn more</span>
-              <span class="ei-ctl">
-                <svg class="ei-progress" viewBox="0 0 504 2" preserveAspectRatio="none" aria-hidden="true">
-                  <rect x="0" y="0" width="120" height="2"/>
-                  <rect x="128" y="0" width="120" height="2"/>
-                  <rect class="on" x="256" y="0" width="120" height="2"/>
-                  <rect x="384" y="0" width="120" height="2"/>
-                </svg>
-                <span class="ei-capsule"><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span><span class="cap-b"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span></span>
-              </span>
-            </span>
-            <span class="pe-cards">
-              <span class="pe-card">
-                <span class="ph-tag" lang="ko">[사진 자리]</span>
-                <b>About LG</b>
-                <span class="t">Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</span>
-                <span class="ei-pill is-sm">Learn more</span>
-              </span>
-              <span class="pe-card">
-                <span class="ph-tag" lang="ko">[사진 자리]</span>
-                <b>Newsroom</b>
-              </span>
-            </span>
-            <span class="pe-pager">1 / 2</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 화면 재현 — (b) lg.com/us ──────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-rb">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-rb">화면 재현 — lg.com/us</h2>
-        <div class="repro g-us">
-          <p class="catalog-dummy">프로모 띠·히어로의 행사명(CLEARANCE EVENT)과 문구, 혜택 띠의 Free Delivery·14 Day Return·Extended Coverage 항목은 레이아웃 시연용이며 현재 제공되는 행사·배송·반품·보증 조건이 아니다.</p>
-          <div class="screen us-site" role="img" aria-label="lg.com/us 홈의 비공식 재현 — 프로모 띠, 내비 행, Shop Now 알약이 있는 히어로, 혜택 띠, 카테고리 카드 줄, Discover LG Deals 와 View All Deals 알약·카테고리 탭" lang="en">
-            <span class="us-promo">
-              <span class="us-promo-msg">[promo message]<u>Shop Now</u></span>
-              <span class="us-count"><span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>2 / 4<span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span></span>
-            </span>
-            <span class="us-nav-row">
-              <img class="us-logo" src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99">
-              <span class="us-nav"><span>Shop ⌄</span><span>Parts &amp; Accessories ⌄</span><span>Support</span></span>
-              <span class="us-icons">
-                <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
-                <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
-                <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg></span>
-              </span>
-            </span>
-            <span class="us-hero">
-              <span class="us-ph" lang="ko">[히어로 이미지 자리]</span>
-              <span class="us-overline">CLEARANCE EVENT</span>
-              <span class="us-hero-title">Perfect opportunity to bring home LG Appliances</span>
-              <span class="us-hero-sub">[supporting sentence]</span>
-              <span class="us-cta">Shop Now</span>
-              <span class="us-hero-ctl">
-                <svg class="us-prog" viewBox="0 0 632 3" preserveAspectRatio="none" aria-hidden="true">
-                  <rect x="0" y="0" width="120" height="3" rx="1.5"/>
-                  <rect x="128" y="0" width="120" height="3" rx="1.5"/>
-                  <rect class="on" x="128" y="0" width="18" height="3" rx="1.5"/>
-                  <rect x="256" y="0" width="120" height="3" rx="1.5"/>
-                  <rect x="384" y="0" width="120" height="3" rx="1.5"/>
-                  <rect x="512" y="0" width="120" height="3" rx="1.5"/>
-                </svg>
-                <span class="us-round">
-                  <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span>
-                  <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>
-                  <span class="rb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
-                </span>
-              </span>
-            </span>
-            <span class="us-trust"><span>Free Delivery ›</span><span>14 Day Return ›</span><span>Extended Coverage ›</span></span>
-            <span class="us-sec">
-              <span class="us-sec-title">Shop top appliances and electronics</span>
-              <span class="us-cats">
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></span>
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Refrigerators</span></span>
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></span>
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></span>
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Cooking</span></span>
-                <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laptops</span></span>
-              </span>
-            </span>
-            <span class="us-sec">
-              <span class="us-sec-title">Discover LG Deals</span>
-              <span class="us-cta">View All Deals</span>
-              <span class="us-tabs">
-                <span class="us-tab is-on">Top Deals</span>
-                <span class="us-tab">Kitchen</span>
-                <span class="us-tab">Laundry</span>
-                <span class="us-tab">TV &amp; Audio</span>
-                <span class="us-tab">Laptops &amp; Monitors</span>
-                <span class="us-tab">Vacuum &amp; AC</span>
-              </span>
-            </span>
-          </div>
-
-          <p class="kicker">제품 상세 — 브레드크럼 · 요약 바 · 서브 탭</p>
-          <p class="catalog-dummy">요약 바의 제품명·SKU·가격($1,099.99)은 시연용 더미이며 실제 상품의 사양·가격이 아니다.</p>
-          <div class="screen us-site" role="img" aria-label="lg.com/us 제품 상세 머리의 비공식 재현 — 브레드크럼 띠, 제품명·가격 옆에 Add to Cart 알약과 그 아래 Special Offers 외곽선 알약, Overview 가 선택된 서브 탭 행" lang="en">
-            <span class="us-crumb"><span>Home</span><span>/</span><span>TVs</span><span>/</span><span>[category]</span><span>/</span><span>[SKU]</span></span>
-            <span class="us-sum">
-              <span class="us-sum-name"><span class="us-pname">[Product name — 65 Inch Class]</span><span class="us-sku">[SKU]</span></span>
-              <span class="us-sum-buy">
-                <span class="us-price-wrap"><span class="us-price">$1,099.99</span><span class="us-fin" lang="ko">[할부 안내 — 서드파티 위젯 자리]</span></span>
-                <span class="us-buy-btns">
-                  <span class="us-cta">Add to Cart</span>
-                  <span class="us-outline"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg>Special Offers</span>
-                </span>
-              </span>
-            </span>
-            <span class="us-subtabs">
-              <span class="us-subtab is-on">Overview</span>
-              <span class="us-subtab">Specifications</span>
-              <span class="us-subtab">Features</span>
-              <span class="us-subtab">Reviews</span>
-              <span class="us-subtab">Q&amp;A</span>
-              <span class="us-subtab">Limited Warranty &amp; Support</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 화면 재현 — (c) lge.co.kr ──────────────────────────────────────── -->
-    <section class="sec" aria-labelledby="s-rc">
-      <div class="wrap">
-        <h2 class="sec-h" id="s-rc">화면 재현 — lge.co.kr</h2>
-        <div class="repro g-kr">
-          <p class="catalog-dummy">히어로 헤드라인·설명·할인율은 시연용 더미이며 실제 진행 중인 행사가 아니다.</p>
-          <p class="catalog-dummy">프로모 배너의 방송 문구는 시연용 더미이며 실제 편성이 아니다.</p>
-          <div class="screen kr-site" role="img" aria-label="lge.co.kr 홈의 비공식 재현 — 두 줄 GNB, 히어로 배너, 원형 아이콘 14개 퀵메뉴, 프로모 배너">
-            <span class="kr-gnb">
-              <span class="kr-gnb-top">
-                <img class="kr-logo" src="/logos/lg-electronics.webp" alt="" width="512" height="512">
-                <span class="kr-spacer"></span>
-                <span class="kr-icons">
-                  <svg class="ic ic-22" aria-hidden="true"><use href="#i-search"/></svg>
-                  <svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg>
-                  <svg class="ic ic-22" aria-hidden="true"><use href="#i-cart"/></svg>
-                </span>
-                <span class="kr-util"><span>회사소개</span><i>|</i><span>지속가능경영</span><i>|</i><span>사업자몰</span></span>
-              </span>
-              <span class="kr-gnb-menu">
-                <span class="kr-menu">
-                  <span>제품/소모품</span>
-                  <span>가전 구독</span>
-                  <span>고객지원</span>
-                  <span>혜택/이벤트</span>
-                  <span>스토리<span class="kr-dot"></span></span>
-                  <span>베스트샵</span>
-                  <span>LG AI</span>
-                </span>
-                <span class="kr-sep"></span>
-                <span class="kr-homestyle">홈스타일</span>
-                <span class="kr-brands"><span>SKS</span><span>LG SIGNATURE</span><span>LG ThinQ</span><span>Let's gram</span></span>
-              </span>
-            </span>
-            <span class="kr-hero">
-              <span class="kr-hero-ph">[히어로 이미지 — 연출컷]</span>
-              <span class="kr-hero-copy">
-                <span class="kr-hero-title">가을맞이 가전 세일</span>
-                <span class="kr-hero-desc">구독 혜택까지 한 번에</span>
-              </span>
-              <span class="kr-imgtext"><span>[이미지 속 글자]</span><strong>남다르게 ~[할인율]% SALE</strong></span>
-              <span class="kr-hero-ctl"><span class="hb"><svg class="ic ic-12" aria-hidden="true"><use href="#i-pause"/></svg></span><span class="hc">1 | 16</span></span>
-              <span class="kr-hero-arrow is-prev"><svg class="ic ic-16" aria-hidden="true"><use href="#i-prev"/></svg></span>
-              <span class="kr-hero-arrow is-next"><svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></span>
-            </span>
-            <span class="kr-quick">
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-sub"/></svg></span><span class="kr-q-label">가전구독</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-drop"/></svg></span><span class="kr-q-label">소모품</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-home"/></svg></span><span class="kr-q-label">홈스타일</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-help"/></svg></span><span class="kr-q-label">고객지원</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-biz"/></svg></span><span class="kr-q-label">사업자몰</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-sofa"/></svg></span><span class="kr-q-label">인테리어</span></span>
-              <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-chat"/></svg></span><span class="kr-q-label">커뮤니티</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">남다르게</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">구독세일</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">홈스타일세일</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">라이브</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">냉장고 추천</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">세탁기 추천</span></span>
-              <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">이사&amp;웨딩</span></span>
-            </span>
-            <span class="kr-banner"><small>[프로모 배너 이미지 자리]</small><strong>이번 주 라이브 특가 방송</strong><span>라이브 보러 가기</span></span>
-          </div>
-
-          <p class="kicker">제품 상세 — 하단 에디토리얼 영역</p>
-          <p class="catalog-dummy">에디토리얼 문구는 시연용 더미이며 실제 제품 설명이 아니다.</p>
-          <div class="screen kr-edit" role="img" aria-label="lge.co.kr 제품 상세 하단 에디토리얼 영역의 비공식 재현 — 큰 제목, 소제목, 기능 본문">
-            <span class="kr-edit-title">벽에 그림처럼</span>
-            <span class="kr-edit-sub">화면 하나로 바뀌는 공간</span>
-            <span class="kr-edit-body">[기능 본문 — 에디토리얼 영역의 설명 문단 자리]</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap">
+    <footer class="pv-foot">
       <p class="catalog-attribution">LG EI Design 은 LG전자의 브랜드 아이덴티티이며, 이 화면은 ko/design.md 카탈로그가 lg.com·lge.co.kr 의 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
-    </div>
-  </footer>
+    </footer>
+  </main>
 
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-prev" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -4198,19 +4216,5 @@
     <symbol id="q-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <script>
-    // 탭·세그먼트·썸네일: 같은 [data-group] 안에서 하나만 선택된다.
-    document.addEventListener("click", function (e) {
-      var el = e.target.closest ? e.target.closest("[data-pick]") : null
-      if (!el) return
-      var group = el.closest("[data-group]")
-      if (!group) return
-      var attr = el.getAttribute("data-pick")
-      var items = group.querySelectorAll("[data-pick]")
-      for (var i = 0; i < items.length; i++) {
-        items[i].setAttribute(attr, items[i] === el ? "true" : "false")
-      }
-    })
-  </script>
 </body>
 </html>
