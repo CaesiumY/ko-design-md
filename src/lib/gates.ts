@@ -30,6 +30,11 @@ export interface GateStep {
  */
 export const GATE_STEPS: ReadonlyArray<GateStep> = [
   { script: "typecheck", guards: "TypeScript 타입 오류" },
+  {
+    script: "typecheck:unchecked-index",
+    guards:
+      "unchecked-index-paths.txt 에 옮긴 경로의 noUncheckedIndexedAccess 오류(빈 값 처리는 ADR 0022)",
+  },
   { script: "lint", guards: "ESLint 규칙 위반" },
   {
     script: "format:check",

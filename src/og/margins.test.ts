@@ -17,7 +17,12 @@ async function inkColumns(png: Buffer): Promise<[number, number]> {
   let left = info.width
   let right = -1
   for (let i = 0; i < data.length; i += info.channels) {
-    if (data[i] >= 245 && data[i + 1] >= 245 && data[i + 2] >= 245) continue
+    const ink = [
+      data.readUInt8(i),
+      data.readUInt8(i + 1),
+      data.readUInt8(i + 2),
+    ]
+    if (ink.every((channel) => channel >= 245)) continue
     const x = (i / info.channels) % info.width
     left = Math.min(left, x)
     right = Math.max(right, x)

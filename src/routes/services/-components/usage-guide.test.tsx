@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
 import { UsageGuide } from "./usage-guide"
+import { defined } from "@/lib/defined"
 
 afterEach(cleanup)
 
@@ -28,8 +29,12 @@ describe("UsageGuide", () => {
       "2-A",
       "2-B",
     ])
-    expect(steps[1].textContent).toContain("대화창")
-    expect(steps[2].textContent).toContain("프로젝트 폴더")
+    expect(defined(steps[1], "the chat-box step").textContent).toContain(
+      "대화창"
+    )
+    expect(defined(steps[2], "the project-folder step").textContent).toContain(
+      "프로젝트 폴더"
+    )
   })
 
   // The example is for reading, not copying: the sidebar offers no paste-this
@@ -37,7 +42,10 @@ describe("UsageGuide", () => {
   it("shows an example request under the chat-box step with nothing to copy", () => {
     const { container } = render(<UsageGuide />)
 
-    expect(screen.getAllByRole("listitem")[1].textContent).toContain(
+    expect(
+      defined(screen.getAllByRole("listitem")[1], "the chat-box step")
+        .textContent
+    ).toContain(
       "예: 아래 DESIGN.md 대로 지금 화면을 다시 디자인해 줘. 기능은 그대로 둬."
     )
     expect(container.querySelector("button")).toBeNull()
@@ -47,7 +55,10 @@ describe("UsageGuide", () => {
   it("calls the downloaded file DESIGN.md in the project-folder step", () => {
     render(<UsageGuide />)
 
-    const folderStep = screen.getAllByRole("listitem")[2].textContent
+    const folderStep = defined(
+      screen.getAllByRole("listitem")[2],
+      "the project-folder step"
+    ).textContent
     expect(folderStep).toContain("다운로드한 DESIGN.md 를 프로젝트에 넣고")
     expect(folderStep).toContain("“이 DESIGN.md 대로 구현해 줘”")
   })

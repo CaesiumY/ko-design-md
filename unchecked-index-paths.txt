@@ -1,0 +1,14 @@
+# noUncheckedIndexedAccess 로 옮긴 경로. 여기 있는 경로의 타입 오류만
+# pnpm typecheck:unchecked-index 를 실패시키고, 린트도 이 경로는 플래그를 켠
+# tsconfig.unchecked-index.json 으로 타입을 본다. 빈 값 처리는 ADR 0022.
+#
+# 한 줄에 한 항목, 정렬(JavaScript 기본 문자열 순서), 중복 없음.
+#   디렉터리      src/og/              그 아래 전부
+#   파일 이름 접두 src/lib/contrast*    그 디렉터리 바로 안에서 이름이 그렇게 시작하는 파일
+#   파일 하나     src/lib/defined.ts
+e2e/
+scripts/typecheck-unchecked-index.ts
+src/lib/defined*
+src/lib/unchecked-index*
+src/og/
+src/routes/

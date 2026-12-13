@@ -63,6 +63,7 @@ describe("formatShortDate", () => {
 
   it("passes through anything that is not a three-part ISO date", () => {
     expect(formatShortDate("2026-05")).toBe("2026-05")
+    expect(formatShortDate("2026-05-09-01")).toBe("2026-05-09-01")
   })
 })
 

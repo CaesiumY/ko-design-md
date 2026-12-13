@@ -70,7 +70,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "typecheck:unchecked-index": "tsx scripts/typecheck-unchecked-index.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
