@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { findKey, readFrontmatter } from "./frontmatter"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { deltaE, hexToOklab, parseOklch } from "./oklch-convert"
@@ -18,6 +19,9 @@ import { ALPHA_TOLERANCE, DELTA_E_TOLERANCE } from "./oklch-tolerance"
 // another such role, has its row(s) — save one under a spec colour-role name, which
 // stays in the table — and no row exists without a table role behind it.
 
+/** A table row: the role cell first, the cells after it as written. */
+type TableRow = [string, ...Array<string>]
+
 const SERVICES = join(
   fileURLToPath(new URL("../..", import.meta.url)),
   "services"
@@ -26,7 +30,7 @@ const SERVICES = join(
 function load(slug: string): {
   literals: Set<string>
   refs: Map<string, string>
-  tableRows: Array<Array<string>>
+  tableRows: Array<TableRow>
   colorsSection: string
 } {
   // Normalised: a Windows checkout can leave a `w/crlf` entry (CLAUDE.md 「Windows 로컬
@@ -51,17 +55,18 @@ function load(slug: string): {
   // Only the `## Colors` section: other sections have two-column tables too
   // (radius aliases, type ramps) whose cells could look like palette steps.
   const [, afterHeading = ""] = body.split(/^## Colors[ \t]*$/m)
-  const colorsSection = afterHeading.split(/^## /m)[0]
+  const [colorsSection = ""] = afterHeading.split(/^## /m)
   const tableRows = colorsSection
     .split("\n")
     .filter((line) => /^\s*\|\s*`/.test(line))
-    .map((line) =>
-      line
+    .map((line): TableRow => {
+      const [first, ...rest] = line
         .trim()
         .split("|")
         .slice(1, -1)
         .map((cell) => cell.trim())
-    )
+      return [defined(first, `the first cell of the row ${line}`), ...rest]
+    })
   return { literals, refs, tableRows, colorsSection }
 }
 
@@ -78,7 +83,9 @@ const SPEC_COLOR_ROLES = new Set([
 const bare = (key: string): string => key.replace(/^dark-/, "")
 
 const spans = (cell: string): Array<string> =>
-  [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1])
+  [...cell.matchAll(/`([^`]+)`/g)].map((m) =>
+    defined(m[1], "the text of a code span")
+  )
 
 // A cell that is exactly one `{colors.x}` reference. Anything else — color-mix,
 // a literal, an opacity note — carries prose and lives in the table only.
@@ -90,9 +97,7 @@ const single = (cell: string): string | undefined =>
 // points — a `dark-` palette, an unprefixed key, or another role's `dark-`
 // twin — is each entry's own upstream; `expectRowsToMatch` holds only that a
 // role → role twin keeps its theme.
-function singleReferenceRoles(
-  tableRows: Array<Array<string>>
-): Map<string, string> {
+function singleReferenceRoles(tableRows: Array<TableRow>): Map<string, string> {
   const expected = new Map<string, string>()
   for (const [roleCell, light = "", dark = ""] of tableRows) {
     const [name] = spans(roleCell)
@@ -116,7 +121,7 @@ function singleReferenceRoles(
 // The third column is read as the dark cell, as `singleReferenceRoles` reads
 // it; a table whose third column is something else (likelion's upstream
 // variable names) reads every role as themed — again the refusing side.
-function themedRoles(tableRows: Array<Array<string>>): Set<string> {
+function themedRoles(tableRows: Array<TableRow>): Set<string> {
   const themed = new Set<string>()
   for (const [roleCell, light = "", dark = ""] of tableRows) {
     const [name] = spans(roleCell)
@@ -130,7 +135,7 @@ function expectRowsToMatch(
   expected: Map<string, string>,
   refs: Map<string, string>,
   literals: Set<string>,
-  tableRows: Array<Array<string>>
+  tableRows: Array<TableRow>
 ): void {
   // A target is a palette key, or another role's row that ends at one — the
   // upstream's role → role hop is kept, not collapsed. Walked here so
@@ -267,9 +272,12 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       const hexCells = literalCells.filter(({ cell }) => HEX_CELL.test(cell))
       expect(hexCells.length, "baemin: hex cells parsed").toBeGreaterThan(0)
       const off = hexCells.filter(({ cell }) => {
-        const [, hex, oklch] = HEX_CELL.exec(cell) ?? []
-        const want = hexToOklab(hex)
-        const wrote = parseOklch(oklch)
+        const [, hex, oklch] = defined(
+          HEX_CELL.exec(cell),
+          `a hex cell ${cell}`
+        )
+        const want = hexToOklab(defined(hex, `the hex of ${cell}`))
+        const wrote = parseOklch(defined(oklch, `the OKLCH of ${cell}`))
         return (
           !want || !wrote || deltaE(wrote.lab, want.lab) > DELTA_E_TOLERANCE
         )
@@ -293,7 +301,10 @@ const CASES: Record<string, { title: string; check: () => void }> = {
           ...raw.matchAll(
             /^ {2}([a-z0-9-]+): oklch\([^)]*\) +# (#[0-9a-f]+)/gm
           ),
-        ].map((m) => [m[1], m[2].toLowerCase()])
+        ].map((m) => [
+          defined(m[1], "a palette key"),
+          defined(m[2], "a palette hex").toLowerCase(),
+        ])
       )
       const long = (hex: string): string =>
         hex.length === 4
@@ -416,9 +427,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       // Which tier a bare role name belongs to — the one place that decides it.
       const tierOf = (name: string): "stable" | "beta" | "alpha" =>
         ALPHA.test(name) ? "alpha" : STABLE_ROLE.test(name) ? "stable" : "beta"
-      const rowsOf = (
-        tier: "stable" | "beta" | "alpha"
-      ): Array<Array<string>> =>
+      const rowsOf = (tier: "stable" | "beta" | "alpha"): Array<TableRow> =>
         tableRows.filter(([cell]) => {
           const name = spans(cell)[0] ?? ""
           return !name.startsWith("{colors.") && tierOf(name) === tier
@@ -493,8 +502,17 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         "bezier: literal cells parsed"
       ).toBeGreaterThan(0)
       const pairs = literalCells.map(({ cell }) => {
-        const [, hex, oklch, carried, uncarried] = LITERAL_CELL.exec(cell) ?? []
-        return { cell, hex, oklch, carried, uncarried }
+        const [, hex, oklch, carried, uncarried] = defined(
+          LITERAL_CELL.exec(cell),
+          `a literal cell ${cell}`
+        )
+        return {
+          cell,
+          hex: defined(hex, `the hex of ${cell}`),
+          oklch: defined(oklch, `the OKLCH of ${cell}`),
+          carried,
+          uncarried,
+        }
       })
       // ΔE always. Alpha always too: an 8-digit hex below `ff` needs the
       // OKLCH to carry that alpha, so a dropped `/ 0.30` fails.
@@ -518,7 +536,10 @@ const CASES: Record<string, { title: string; check: () => void }> = {
           ...raw.matchAll(
             /^ {2}([a-z0-9-]+): oklch\([^)]*\) +# (#[0-9a-f]+)/gm
           ),
-        ].map((m) => [m[1], m[2].toLowerCase()])
+        ].map((m) => [
+          defined(m[1], "a palette key"),
+          defined(m[2], "a palette hex").toLowerCase(),
+        ])
       )
       const wrongNote = pairs.flatMap(({ cell, hex, carried, uncarried }) => {
         if (carried && lineHex.get(carried) !== hex.toLowerCase()) return [cell]
@@ -540,7 +561,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
       // (84 + 46) is a dated record, not a table count, and stays unpinned.
       const alphaRows = rowsOf("alpha")
       const betaRows = rowsOf("beta")
-      const literalOnly = (rows: Array<Array<string>>): Array<Array<string>> =>
+      const literalOnly = (rows: Array<TableRow>): Array<TableRow> =>
         rows.filter(([, light = "", dark = ""]) =>
           [light, dark].every((cell) => single(cell) === undefined)
         )
@@ -671,7 +692,8 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         const [l] = spans(light)
         const [d] = spans(dark)
         // Other backticked rows in `## Colors` are not role mappings.
-        if (!/^(bg|fg|stroke)-/.test(name) || !l || !d) continue
+        if (name === undefined || !/^(bg|fg|stroke)-/.test(name) || !l || !d)
+          continue
         expected.set(name, l)
         // `static-*` is theme-invariant, so it has no `dark-` twin to point at.
         expected.set(`dark-${name}`, d.startsWith("static-") ? d : `dark-${d}`)
@@ -708,13 +730,19 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         "disabled",
       ])
       const textColours = new Set<string>()
-      for (const [roleCell, paletteCell] of tableRows) {
+      for (const [roleCell, cellOfPalette] of tableRows) {
+        const paletteCell = defined(
+          cellOfPalette,
+          `the palette cell of ${roleCell}`
+        )
         const roles = spans(roleCell)
         // The table names one palette step per role, and the dark twin points
         // at that step's `dark-` key. A `x`(L) / `y`(D) cell — `baseBackground`,
         // which picks another step in dark — names each theme's step itself.
         const split = /^`([^`]+)`\(L\) \/ `([^`]+)`\(D\)$/.exec(paletteCell)
-        const palette = split ? [split[1]] : spans(paletteCell)
+        const palette = split
+          ? [defined(split[1], "the light palette step")]
+          : spans(paletteCell)
         const darkPalette = split
           ? [`dark-${split[2]}`]
           : palette.map((p) => `dark-${p}`)
@@ -722,9 +750,13 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         if (roles.length !== palette.length) continue
         if (!palette.every((p) => literals.has(p))) continue
         roles.forEach((role, i) => {
-          expected.set(role, palette[i])
-          expected.set(`dark-${role}`, darkPalette[i])
-          if (TEXT_ROLES.has(role)) textColours.add(palette[i])
+          const step = defined(palette[i], `the palette step of ${role}`)
+          expected.set(role, step)
+          expected.set(
+            `dark-${role}`,
+            defined(darkPalette[i], `the dark palette step of ${role}`)
+          )
+          if (TEXT_ROLES.has(role)) textColours.add(step)
         })
       }
       expect(textColours.size, "text ladder parsed").toBe(4)
@@ -744,14 +776,15 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         docs.replace(/^txt-/, "text-").replace(/^bg-/, "background-")
       const STEP = /^[a-z]+-\d+$/
       const expected = new Map<string, string>()
-      for (const [roleCell, basis] of tableRows) {
+      for (const [roleCell, basis = ""] of tableRows) {
         const [docs] = spans(roleCell)
         // `gray-00` serves both themes; `x(L) / y(D)` splits them. `gray-100 @ 60%`
         // (the opacity ramp) and `리터럴` fall out here.
         const m = /^([a-z]+-\d+)(?:\(L\) \/ ([a-z0-9-]+)\(D\))?$/.exec(basis)
         if (!m) continue
-        const [, light, dark = light] = m
-        const name = bundleName(docs)
+        const light = defined(m[1], "the light step")
+        const dark = m[2] ?? light
+        const name = bundleName(defined(docs, `the name in ${roleCell}`))
         expected.set(name, `light-${light}`)
         // A dark side that is not a single step — `bg-purple-primary` points at
         // `purple-opacity-15` in the dark bundle — has no palette key to alias.
@@ -943,10 +976,11 @@ describe("role reference rows agree with the body role tables", () => {
       ["bg-blue-normal", "blue-400"],
       ["dark-bg-blue-normal", "blue-300"],
     ]
-    for (const [key, to] of [
+    const crosses: Array<[string, string]> = [
       ["dark-primary-bg-normal", "bg-blue-normal"],
       ["primary-bg-normal", "dark-bg-blue-normal"],
-    ]) {
+    ]
+    for (const [key, to] of crosses) {
       const crossed = new Map([...roles, [key, to]])
       expect(() =>
         expectRowsToMatch("fixture", crossed, new Map(crossed), literals, [])
@@ -961,12 +995,13 @@ describe("role reference rows agree with the body role tables", () => {
     // paint the light colour in dark; the rule keeps the pointing role's dark
     // side in the table instead.
     const literals = new Set(["blue-300", "blue-400"])
-    const tableRows = [
-      [
-        "`bg-blue-normal`",
-        "`{colors.blue-400}`",
-        "`{colors.blue-300}` × 불투명도 0.8",
-      ],
+    const themedRow: TableRow = [
+      "`bg-blue-normal`",
+      "`{colors.blue-400}`",
+      "`{colors.blue-300}` × 불투명도 0.8",
+    ]
+    const tableRows: Array<TableRow> = [
+      themedRow,
       [
         "`primary-bg-normal`",
         "`{colors.bg-blue-normal}`",
@@ -984,8 +1019,8 @@ describe("role reference rows agree with the body role tables", () => {
       )
     ).toThrow(/dark-primary-bg-normal points at bg-blue-normal/)
     // Kept in the table, the pointing role's dark side owes no row and passes.
-    const tableOnly = [
-      tableRows[0],
+    const tableOnly: Array<TableRow> = [
+      themedRow,
       [
         "`primary-bg-normal`",
         "`{colors.bg-blue-normal}`",
