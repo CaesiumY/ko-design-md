@@ -32,7 +32,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "lg-electronics",
   "likelion",
   "line-design-system",
-  "nol",
   "samsung-one-ui",
   "seed-design",
   "socar",

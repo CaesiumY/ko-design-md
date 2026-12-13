@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOL preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -98,6 +99,16 @@
       --nol-ink-medium: var(--nol-neutral-medium);
       --nol-line-3: var(--nol-neutral-weak3);
       --nol-line-2: var(--nol-neutral-weak2);
+
+      /* 틀이 받는 변수 */
+      --pv-font: var(--nol-font-sans);
+      --pv-ink: var(--nol-ink);
+      --pv-ink-muted: var(--nol-ink-sub);
+      --pv-canvas: var(--nol-canvas);
+      --pv-surface: var(--nol-canvas);
+      --pv-line: var(--nol-line-2);
+      --pv-radius: var(--nol-r-16);
+      --pv-title-weight: 700;
       --nol-line-1: var(--nol-neutral-weak1);
       --nol-fill: var(--nol-neutral-weak);
       --nol-fill-1: var(--nol-neutral-weak1);
@@ -198,16 +209,9 @@
       opacity: 0;
     }
 
-    .wrap {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 var(--nol-pc-gutter);
-    }
-
     /* ── Hero ────────────────────────────────────────────────────────────── */
     .hero {
-      padding: 40px 0 48px;
-      box-shadow: inset 0 -1px 0 var(--nol-line-1);
+      padding: 40px var(--pv-gutter) 48px;
     }
 
     .hero-grid {
@@ -310,46 +314,16 @@
     .hero-banner .arrow.next,
     .dsk-banner .arrow.next { right: 16px; }
 
-    /* ── Sections ────────────────────────────────────────────────────────── */
-    .sec {
-      padding: 48px 0 0;
-    }
-
-    .sec-h {
-      margin: 0 0 8px;
-      font-size: 24px;
-      line-height: 29px;
-      font-weight: 700;
-    }
-
+    /* ── Cells ───────────────────────────────────────────────────────────── */
     .hint {
-      margin: 0 0 20px;
+      margin: 0 0 14px;
       font-size: 13px;
       line-height: 16px;
       color: var(--nol-ink-sub);
     }
 
-    .sec-h + .showcase,
-    .sec-h + .phones {
-      margin-top: 20px;
-    }
-
-    .showcase {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-      gap: 20px;
-    }
-
-    .cell {
+    .demo {
       min-width: 0;
-      padding: 24px;
-      border: 1px solid var(--nol-line-2);
-      border-radius: var(--nol-r-16);
-      background: var(--nol-canvas);
-    }
-
-    .cell.wide {
-      grid-column: 1 / -1;
     }
 
     .kicker {
@@ -361,7 +335,7 @@
       overflow-wrap: anywhere;
     }
 
-    .cell > * + .kicker {
+    .demo > * + .kicker {
       margin-top: 24px;
     }
 
@@ -738,6 +712,21 @@
       background: var(--nol-fill-1);
     }
 
+    /* 켜고 끄는 탭, 하단 내비, 장르 칩은 실제 버튼이다 */
+    .stab-i,
+    .mtab-i,
+    .bnav-i,
+    .schip {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      text-align: inherit;
+    }
+
     .stab {
       display: flex;
       align-items: center;
@@ -769,13 +758,13 @@
       cursor: pointer;
     }
 
-    .stab-i:has(input:checked) {
+    .stab-i[aria-selected="true"] {
       color: var(--nol-blue-ink);
       font-weight: 700;
       box-shadow: inset 0 -2px 0 var(--nol-blue-ink);
     }
 
-    .stab-i.is-em:not(:has(input:checked)) {
+    .stab-i.is-em:not([aria-selected="true"]) {
       color: var(--nol-ink);
       font-weight: 700;
     }
@@ -793,10 +782,10 @@
       background: var(--nol-blue-ink);
     }
 
-    .stab-i:has(input:focus-visible),
-    .mtab-i:has(input:focus-visible),
-    .schip:has(input:focus-visible),
-    .bnav-i:has(input:focus-visible) {
+    .stab-i:focus-visible,
+    .mtab-i:focus-visible,
+    .schip:focus-visible,
+    .bnav-i:focus-visible {
       outline: 2px solid var(--nol-focus);
       outline-offset: -2px;
     }
@@ -845,14 +834,14 @@
       right: 6px;
     }
 
-    .mtab-i:has(input:checked),
+    .mtab-i[aria-selected="true"],
     .mtab-i.on {
       background: var(--nol-pill-bg);
       color: var(--nol-pill-ink);
       font-weight: 700;
     }
 
-    .mtab-i:has(input:checked)::after {
+    .mtab-i[aria-selected="true"]::after {
       display: none;
     }
 
@@ -871,7 +860,7 @@
       box-shadow: inset 0 1px 0 var(--nol-hairline), var(--nol-shadow-2);
     }
 
-    .cell .bnav {
+    .demo > .bnav {
       border-radius: var(--nol-r-12);
     }
 
@@ -905,17 +894,17 @@
       white-space: nowrap;
     }
 
-    .bnav-i:has(input:checked),
+    .bnav-i[aria-selected="true"],
     .bnav-i.on {
       color: var(--nol-ink);
     }
 
-    .bnav-i:has(input:checked) .bnav-l,
+    .bnav-i[aria-selected="true"] .bnav-l,
     .bnav-i.on .bnav-l {
       font-weight: 700;
     }
 
-    .bnav-i:has(input:checked) .ic,
+    .bnav-i[aria-selected="true"] .ic,
     .bnav-i.on .ic {
       stroke-width: 2.2;
     }
@@ -942,7 +931,7 @@
       line-height: 17px;
     }
 
-    .schip:has(input:checked),
+    .schip[aria-pressed="true"],
     .schip.on {
       background: var(--nol-sel-bg);
       color: var(--nol-sel-ink);
@@ -1820,13 +1809,6 @@
     }
 
     /* Phones */
-    .phones {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-      gap: 24px;
-      justify-items: center;
-    }
-
     .phone-col {
       display: flex;
       flex-direction: column;
@@ -2105,28 +2087,7 @@
     }
 
     /* ── Footer ──────────────────────────────────────────────────────────── */
-    .foot {
-      margin-top: 48px;
-      padding: 24px 0 40px;
-      box-shadow: inset 0 1px 0 var(--nol-line-1);
-    }
-
-    .foot-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .foot-mark {
-      display: block;
-      flex: 0 0 auto;
-      width: 28px;
-      height: 28px;
-      border-radius: var(--nol-r-8);
-    }
-
-    .foot p {
+    .catalog-attribution {
       margin: 0;
       max-width: 78ch;
       color: var(--nol-ink-sub);
@@ -2186,12 +2147,9 @@
     }
 
     @media (max-width: 720px) {
-      .wrap {
-        padding: 0 var(--nol-mobile-gutter-home);
-      }
-
       .hero {
-        padding: 28px 0 36px;
+        padding-top: 28px;
+        padding-bottom: 36px;
       }
 
       .hero-grid {
@@ -2205,15 +2163,6 @@
 
       .hero-banner {
         border-radius: var(--nol-r-20);
-      }
-
-      .showcase,
-      .phones {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .cell {
-        padding: 20px;
       }
 
       .cgrid,
@@ -2352,8 +2301,10 @@
     </defs>
   </svg>
 
-  <header class="hero">
-    <div class="wrap hero-grid">
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+    <div class="hero-grid">
       <div class="hero-copy">
         <div class="lockup">
           <span class="logo-plate"><img class="hero-logo" src="/logos/nol-logotype.webp" alt="NOL" height="40"></span>
@@ -2380,612 +2331,678 @@
         <button type="button" class="arrow pc next" aria-label="다음 배너"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </div>
+    </div>
   </header>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">버튼 · 포커스</h2>
-      <p class="hint">버튼에 마우스를 올리거나 Tab 키로 포커스를 옮겨 보세요.</p>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">button-primary · 52 · r16 / 44 · r12 (가정)</p>
-          <div class="row end">
-            <button type="button" class="btn btn-primary h52">예약하기</button>
-            <button type="button" class="btn btn-primary h44">객실 전체보기</button>
-          </div>
-          <p class="kicker">button-primary-pressed · hover · 눌림</p>
-          <div class="row">
-            <button type="button" class="btn btn-primary h52 is-pressed">예약하기</button>
-          </div>
-          <p class="kicker">disabled</p>
-          <div class="row">
-            <button type="button" class="btn btn-primary h52" disabled>예약하기</button>
-            <button type="button" class="btn btn-primary h44" disabled>객실 전체보기</button>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">button-secondary · 외곽선 capsule 32 · 약면 (가정)</p>
-          <div class="row">
-            <button type="button" class="btn btn-outline">알림받기</button>
-            <button type="button" class="btn btn-weak">로그인</button>
-          </div>
-          <p class="kicker">약면 · pressed (가정)</p>
-          <div class="row">
-            <button type="button" class="btn btn-weak is-pressed">로그인</button>
-          </div>
-          <p class="kicker">button-banner-cta · 28 · r8</p>
-          <div class="row">
-            <button type="button" class="btn btn-banner">로그인/가입하기 ›</button>
-          </div>
-          <p class="kicker">focus-ring · 2px · offset 2 / -2</p>
-          <div class="row">
-            <button type="button" class="btn btn-primary h44 is-focus">예약하기</button>
-            <span class="fchip is-focus-in">무료취소</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">carousel-arrow · 44 r12 / 48 r16 · shadow-2</p>
-          <div class="row">
-            <button type="button" class="arrow" aria-label="이전"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></button>
-            <button type="button" class="arrow" aria-label="다음"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
-            <button type="button" class="arrow pc" aria-label="이전"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></button>
-            <button type="button" class="arrow pc" aria-label="다음"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
-          </div>
-          <p class="kicker">scroll-top-button · 크기 · 외곽선 (가정)</p>
-          <div class="row">
-            <button type="button" class="scrolltop" aria-label="맨 위로"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
-          </div>
-          <p class="kicker">모바일 '지도' 필 버튼 · shadow-3 · 치수 (가정)</p>
-          <div class="row">
-            <button type="button" class="fpill"><svg class="ic ic-18" aria-hidden="true"><use href="#i-map"/></svg>지도</button>
-          </div>
-          <p class="kicker">'전체 사진' 버튼 · shadow-3 · 모양·치수 (가정)</p>
-          <div class="media gal-sample">
-            <span>[숙소 사진]</span>
-            <button type="button" class="photo-btn"><svg class="ic ic-16" aria-hidden="true"><use href="#i-photo"/></svg>전체 사진</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">검색</h2>
-      <p class="hint">검색창을 눌러 포커스 테두리를 확인해 보세요.</p>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">search-bar-pc · 48 · max 400 · capsule</p>
-          <label class="sbar-pc">
-            <span class="sr">검색</span>
-            <input type="text" placeholder="국내여행 준비 모두 NOL에서">
-            <svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
-          </label>
-          <p class="kicker">search-bar-chip</p>
-          <div class="sbar-pc has-chip">
-            <span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span>
-            <span class="q">[검색어]</span>
-            <svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">search-bar-mobile · 44 · 1.5px · capsule</p>
-          <label class="sbar-m">
-            <span class="sr">검색</span>
-            <input type="text" placeholder="국내여행 준비 모두 NOL에서">
-            <svg class="ic ic-22 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
-          </label>
-          <p class="kicker">search-bar-mobile · 상세 · 회색 채움</p>
-          <div class="sbar-m is-fill">
-            <span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span>
-            <span class="q">[검색어]</span>
-            <svg class="ic ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">헤더 · 탭 · 내비게이션</h2>
-      <p class="hint">탭과 하단 내비 항목은 눌러서 바꿀 수 있어요.</p>
-      <div class="showcase">
-        <div class="cell wide">
-          <p class="kicker">header-action · min 64×52 · r16</p>
-          <div class="hacts">
-            <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-user"/></svg>마이</button>
-            <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</button>
-            <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-cart"/></svg>장바구니</button>
-            <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-clock"/></svg>최근 본 상품</button>
-          </div>
-          <p class="kicker">hover</p>
-          <div class="hacts">
-            <span class="hact is-hover"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</span>
-          </div>
-          <p class="kicker">service-tab-pc · 선택 · 강조 · 비선택 — 선택색·밑줄 (가정)</p>
-          <div class="stab" role="radiogroup" aria-label="서비스 탭">
-            <label class="stab-i"><input class="sr" type="radio" name="stab" checked>홈</label>
-            <label class="stab-i is-em"><input class="sr" type="radio" name="stab">티켓</label>
-            <span class="stab-sep" aria-hidden="true"></span>
-            <label class="stab-i"><input class="sr" type="radio" name="stab">특가</label>
-            <label class="stab-i"><input class="sr" type="radio" name="stab">쿠폰·혜택</label>
-            <label class="stab-i"><input class="sr" type="radio" name="stab">뭐하고놀까?</label>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">service-tab-mobile · min 32 · capsule</p>
-          <div class="mtab" role="radiogroup" aria-label="모바일 서비스 탭">
-            <label class="mtab-i"><input class="sr" type="radio" name="mtab" checked>홈</label>
-            <label class="mtab-i is-em"><input class="sr" type="radio" name="mtab">티켓</label>
-            <span class="mtab-sep" aria-hidden="true"></span>
-            <label class="mtab-i"><input class="sr" type="radio" name="mtab">특가</label>
-            <label class="mtab-i"><input class="sr" type="radio" name="mtab">쿠폰·혜택</label>
-            <label class="mtab-i"><input class="sr" type="radio" name="mtab">뭐하고놀까?</label>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">bottom-nav · 57 · 활성 굵기</p>
-          <div class="bnav" role="radiogroup" aria-label="하단 내비">
-            <label class="bnav-i"><input class="sr" type="radio" name="bnav"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-cat"/></svg></span><span class="bnav-l">카테고리</span></label>
-            <label class="bnav-i"><input class="sr" type="radio" name="bnav"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-near"/></svg></span><span class="bnav-l">내주변</span></label>
-            <label class="bnav-i"><input class="sr" type="radio" name="bnav" checked><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bnav-l">홈</span></label>
-            <label class="bnav-i"><input class="sr" type="radio" name="bnav"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="bnav-l">찜</span></label>
-            <label class="bnav-i"><input class="sr" type="radio" name="bnav"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg></span><span class="bnav-l">마이</span></label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">칩 · 필터</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">section-chip-selected · section-chip · PC 42 · 글자 16 (가정)</p>
-          <div class="row tight" role="radiogroup" aria-label="장르">
-            <label class="schip"><input class="sr" type="radio" name="genre" checked>뮤지컬</label>
-            <label class="schip"><input class="sr" type="radio" name="genre">콘서트</label>
-            <label class="schip"><input class="sr" type="radio" name="genre">스포츠</label>
-            <label class="schip"><input class="sr" type="radio" name="genre">전시/행사</label>
-          </div>
-          <p class="kicker">모바일 36</p>
-          <div class="row tight" role="radiogroup" aria-label="지역">
-            <label class="schip m"><input class="sr" type="radio" name="region" checked>부산</label>
-            <label class="schip m"><input class="sr" type="radio" name="region">서울/강북</label>
-            <label class="schip m"><input class="sr" type="radio" name="region">서울/강남</label>
-          </div>
-          <p class="kicker">filter-chip · 36 · PC / 모바일</p>
-          <div class="row tight">
-            <span class="fchip">가격<svg class="ic ic-16" aria-hidden="true"><use href="#i-right"/></svg></span>
-            <span class="fchip">무료취소</span>
-            <span class="fchip m">조식포함</span>
-            <span class="fchip m">수영장</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">filter-panel · 320 · r16 · 토글 (가정)</p>
-          <div class="fpanel">
-            <span class="fp-h">필터</span>
-            <label class="tgl">무료취소 가능<input class="sr" type="checkbox" role="switch" checked><span class="tgl-track"><span class="tgl-knob"></span></span></label>
-            <div class="fp-group">
-              <span class="fp-h">가격</span>
-              <div class="rng" aria-hidden="true"><span class="rng-bar"></span><span class="rng-on"></span><span class="rng-k k1"></span><span class="rng-k k2"></span></div>
-              <div class="rng-v"><span>[최저]</span><span>[최고]</span></div>
-            </div>
-            <div class="fp-group">
-              <span class="fp-h">편의시설</span>
-              <div class="row tight">
-                <span class="fchip">주차</span>
-                <span class="fchip">수영장</span>
-                <span class="fchip">조식</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">filter-bottom-sheet · 상단 r28 · scrim · 그림자 (가정)</p>
-          <div class="sheet-stage">
-            <div class="sheet">
-              <span class="sheet-h">필터<svg class="ic ic-22" aria-hidden="true"><use href="#i-close"/></svg></span>
-              <div class="row tight">
-                <span class="fchip m">무료취소</span>
-                <span class="fchip m">조식포함</span>
-                <span class="fchip m">주차</span>
-              </div>
-              <button type="button" class="btn btn-primary h52">적용하기</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">배지 · 공지 · 배너</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">badge-notice · 모바일 20 / PC 26</p>
-          <p class="catalog-dummy">아래 배지 문구(공지·신규오픈·지금예매·좌석우위·선착순쿠폰·1박·인증·방송예정)와 멤버십 등급 글자(다이아·골드·플래티넘)는 레이아웃 시연용 예시이며 실제 상품의 판매 상태·혜택·인증이나 회원 등급을 나타내지 않습니다.</p>
-          <div class="row tight">
-            <span class="bdg-notice">공지</span>
-            <span class="bdg-notice pc">공지</span>
-          </div>
-          <p class="kicker">badge-new · 22 · 말풍선</p>
-          <div class="row tight">
-            <span class="bdg-new">신규오픈</span>
-            <span class="bdg-new">지금예매</span>
-          </div>
-          <p class="kicker">badge-label · r6 · 인증 r4 · 치수 (가정)</p>
-          <div class="row tight">
-            <span class="bdg-label is-seat">좌석우위</span>
-            <span class="bdg-label is-coupon">선착순쿠폰</span>
-            <span class="bdg-label is-night">1박</span>
-            <span class="bdg-label is-cert">인증</span>
-          </div>
-          <div class="row tight">
-            <span class="media onimg-sample"><span class="bdg-label is-onimg tl">방송예정</span></span>
-          </div>
-          <p class="kicker">멤버십 등급 글자 · 다이아 · 골드 · 플래티넘</p>
-          <div class="row">
-            <span class="grade is-dia">다이아</span>
-            <span class="grade is-gold">골드</span>
-            <span class="grade is-plat">플래티넘</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">notice-bar · PC r16 / 모바일 r12</p>
-          <p class="catalog-dummy">아래 공지 제목과 가입 혜택 문구는 레이아웃 시연용이며 실제 공지나 혜택 조건을 나타내지 않습니다.</p>
-          <div class="stack">
-            <div class="nbar"><span class="bdg-notice pc">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></div>
-            <div class="nbar m"><span class="bdg-notice">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></div>
-          </div>
-          <p class="kicker">signup-banner · 바탕 (가정)</p>
-          <div class="signup">
-            <span class="signup-t"><b>가입하고 쿠폰 받으세요!</b><span>신규회원 전용 혜택 지급</span></span>
-            <button type="button" class="btn btn-banner">로그인/가입하기 ›</button>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">login-gradient-banner · 1px brand-border · r16 · 계산 그라디언트 (가정)</p>
-          <div class="lgb">
-            <span>[로그인 안내 문구]</span>
-            <button type="button" class="btn btn-weak">로그인</button>
-          </div>
-          <p class="kicker">coupon-closed-row · r16 (가정)</p>
-          <p class="catalog-dummy">아래 ‘쿠폰 마감’ 표기는 레이아웃 시연용이며 실제 쿠폰 발급 상태를 나타내지 않습니다.</p>
-          <div class="ccr"><span>쿠폰 마감</span><span aria-hidden="true">›</span></div>
-          <p class="kicker">footer</p>
-          <div class="ftr">
-            <span class="ftr-a">서비스 이용약관</span>
-            <span class="ftr-a">광고제휴문의</span>
-            <span class="ftr-a">[링크]</span>
-            <span class="ftr-line">[사업자 정보]</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">카드</h2>
-      <div class="showcase">
-        <div class="cell wide">
-          <p class="kicker">card-hotel-pick · 3:4</p>
-          <p class="catalog-dummy">아래 카드의 숙소명·공연명·공연장·공연 일정·라이브 제목, 가격·할인율·원가·회원가·입실 시간(‘숙박 15:00~’), 별점·리뷰 수, 역 출구·도보 시간과 순위 숫자, ‘4성급’·‘좌석우위’·‘선착순쿠폰’·‘방송예정’·‘다른 날짜 확인’·‘예약마감’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 상품의 가격·평점·등급·순위·혜택이나 판매 상태를 나타내지 않습니다.</p>
-          <div class="cgrid">
-            <div class="hcard">
-              <span class="media">[숙소 사진]</span>
-              <span class="hcard-name">[숙소명 A]</span>
-              <span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span>
-            </div>
-            <div class="hcard">
-              <span class="media">[숙소 사진]</span>
-              <span class="hcard-name">[숙소명 B]</span>
-              <span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span>
-            </div>
-            <div class="hcard">
-              <span class="media">[숙소 사진]</span>
-              <span class="hcard-name">[숙소명 C]</span>
-              <span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span>
-            </div>
-            <div class="hcard">
-              <span class="media">[숙소 사진]</span>
-              <span class="hcard-name">[숙소명 D]</span>
-              <span class="alt-date">다른 날짜 확인</span>
-            </div>
-          </div>
-
-          <p class="kicker">card-ticket-rank · 3:4 · 순위</p>
-          <div class="cgrid">
-            <div class="tcard">
-              <span class="media">[포스터]<b class="rank">1</b></span>
-              <span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span>
-              <span class="tcard-v">[공연장 A]</span>
-              <span class="tcard-d">26.12.22 ~ 27.02.28</span>
-              <span class="bdg-label is-seat">좌석우위</span>
-            </div>
-            <div class="tcard">
-              <span class="media">[포스터]<b class="rank">2</b></span>
-              <span class="tcard-t">[공연명 B]</span>
-              <span class="tcard-v">[공연장 B]</span>
-              <span class="tcard-d">26.11.24 ~ 27.03.14</span>
-            </div>
-            <div class="tcard">
-              <span class="media">[포스터]<b class="rank">3</b></span>
-              <span class="tcard-t">[공연명 C]</span>
-              <span class="tcard-v">[공연장 A]</span>
-              <span class="tcard-d">26.08.16 ~ 26.11.15</span>
-              <span class="bdg-label is-seat">좌석우위</span>
-            </div>
-            <div class="tcard">
-              <span class="media">[포스터]<b class="rank">4</b></span>
-              <span class="tcard-t">[공연명 D]</span>
-              <span class="tcard-v">[공연장 C]</span>
-              <span class="tcard-d">26.09.06 ~ 26.11.15</span>
-            </div>
-          </div>
-
-          <p class="kicker">card-live · 240:360 · r16</p>
-          <div class="cgrid live">
-            <div class="lcard">
-              <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
-              <span class="lcard-t">[라이브 제목 A]</span>
-            </div>
-            <div class="lcard">
-              <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
-              <span class="lcard-t">[라이브 제목 B]</span>
-            </div>
-            <div class="lcard">
-              <span class="media">[라이브 썸네일]</span>
-              <span class="lcard-t">[라이브 제목 C]</span>
-            </div>
-          </div>
-
-          <p class="kicker">card-listing · PC 가로형 · 3:2 r12 · 마감</p>
-          <div class="lst">
-            <span class="media">[숙소 사진 3:2]<span class="img-bdg tl">[배지 이미지]</span></span>
-            <div class="lst-body">
-              <span class="lst-cat">4성급 호텔</span>
-              <span class="lst-name">[숙소명 E]</span>
-              <span class="lst-loc">[역] 3번 출구 도보 1분</span>
-              <span class="rate"><svg class="ic ic-16 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.8</b><span class="cnt">(37)</span></span>
-              <span class="bdg-label is-coupon">선착순쿠폰</span>
-              <div class="lst-price">
-                <span class="lst-line">숙박 15:00~<span class="vsep" aria-hidden="true"></span>52%<span class="strike">900,000</span></span>
-                <span class="price-row"><span class="member">회원가</span><span class="price">431,665</span><span class="won">원~</span></span>
-              </div>
-            </div>
-          </div>
-          <div class="lst">
-            <span class="media">[숙소 사진 3:2]</span>
-            <div class="lst-body">
-              <span class="lst-cat">4성급 호텔</span>
-              <span class="lst-name">[숙소명 F]</span>
-              <span class="lst-loc">[역] 5번 출구 도보 4분</span>
-              <span class="rate"><svg class="ic ic-16 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.6</b><span class="cnt">(112)</span></span>
-              <div class="lst-price">
-                <span class="lst-line">숙박</span>
-                <span class="closed">예약마감</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — 웹 홈</h2>
-      <p class="kicker">nol home · desktop · 가입 배너 바탕 (가정)</p>
-      <p class="catalog-dummy">아래 화면의 공지 제목·가입 혜택 문구, 배너 장수(‘5 / 16 +’), 공연명·공연장·공연 일정·순위 숫자, 숙소명·할인율·가격과 ‘신규오픈’·‘지금예매’·‘좌석우위’·‘다른 날짜 확인’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 상품·가격·순위·혜택이나 판매 상태를 나타내지 않습니다.</p>
-      <div class="screen dsk" role="img" aria-label="NOL 웹 홈 화면의 비공식 재현">
-        <span class="dsk-head">
-          <span class="dsk-top">
-            <span class="logo-plate"><img class="dsk-logo" src="/logos/nol-logotype.webp" alt="" height="25"></span>
-            <span class="sbar-pc"><span class="ph">국내여행 준비 모두 NOL에서</span><svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
-            <span class="hacts">
-              <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-user"/></svg>마이</span>
-              <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</span>
-              <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-cart"/></svg>장바구니</span>
-              <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-clock"/></svg>최근 본 상품</span>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">nol home · desktop · 가입 배너 바탕 (가정)</p>
+        <p class="catalog-dummy">아래 화면의 공지 제목·가입 혜택 문구, 배너 장수(‘5 / 16 +’), 공연명·공연장·공연 일정·순위 숫자, 숙소명·할인율·가격과 ‘신규오픈’·‘지금예매’·‘좌석우위’·‘다른 날짜 확인’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 상품·가격·순위·혜택이나 판매 상태를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="screen dsk" role="img" aria-label="NOL 웹 홈 화면의 비공식 재현">
+            <span class="dsk-head">
+              <span class="dsk-top">
+                <span class="logo-plate"><img class="dsk-logo" src="/logos/nol-logotype.webp" alt="" height="25"></span>
+                <span class="sbar-pc"><span class="ph">국내여행 준비 모두 NOL에서</span><svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
+                <span class="hacts">
+                  <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-user"/></svg>마이</span>
+                  <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</span>
+                  <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-cart"/></svg>장바구니</span>
+                  <span class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-clock"/></svg>최근 본 상품</span>
+                </span>
+              </span>
+              <span class="dsk-tabs">
+                <span class="dtab all"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-menu"/></svg>전체 카테고리</span>
+                <span class="dtab on">홈</span>
+                <span class="dtab em">티켓</span>
+                <span class="dtab-sep"></span>
+                <span class="dtab">특가</span>
+                <span class="dtab">쿠폰·혜택</span>
+                <span class="dtab">뭐하고놀까?<sup>Beta</sup></span>
+              </span>
             </span>
-          </span>
-          <span class="dsk-tabs">
-            <span class="dtab all"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-menu"/></svg>전체 카테고리</span>
-            <span class="dtab on">홈</span>
-            <span class="dtab em">티켓</span>
-            <span class="dtab-sep"></span>
-            <span class="dtab">특가</span>
-            <span class="dtab">쿠폰·혜택</span>
-            <span class="dtab">뭐하고놀까?<sup>Beta</sup></span>
-          </span>
-        </span>
-        <span class="dsk-main">
-          <span class="dsk-banner">
-            <span>[배너 이미지 — 카피 포함]</span>
-            <span class="arrow pc prev"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></span>
-            <span class="arrow pc next"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></span>
-            <span class="counter">5 / 16 +</span>
-          </span>
-          <span class="nbar"><span class="bdg-notice pc">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></span>
-          <span class="signup center">
-            <span class="signup-t"><b>가입하고 쿠폰 받으세요!</b><span>신규회원 전용 혜택 지급</span></span>
-            <span class="btn btn-banner">로그인/가입하기 ›</span>
-          </span>
-          <span class="dsk-cats">
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
-            <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-            <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
-            <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
-            <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-          </span>
-          <span class="dsk-sec">
-            <span class="dsk-h">티켓 장르별 랭킹</span>
-            <span class="row tight">
-              <span class="schip on">뮤지컬</span>
-              <span class="schip">콘서트</span>
-              <span class="schip">스포츠</span>
-              <span class="schip">전시/행사</span>
-              <span class="schip">클래식/무용</span>
-              <span class="schip">아동/가족</span>
-              <span class="schip">연극</span>
-            </span>
-            <span class="dsk-tickets">
-              <span class="tcard"><span class="media">[포스터]<b class="rank">1</b></span><span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.12.22 ~ 27.02.28</span><span class="bdg-label is-seat">좌석우위</span></span>
-              <span class="tcard"><span class="media">[포스터]<b class="rank">2</b></span><span class="tcard-t">[공연명 B]</span><span class="tcard-v">[공연장 B]</span><span class="tcard-d">26.11.24 ~ 27.03.14</span></span>
-              <span class="tcard"><span class="media">[포스터]<b class="rank">3</b></span><span class="tcard-t">[공연명 C]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.08.16 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
-              <span class="tcard"><span class="media">[포스터]<b class="rank">4</b></span><span class="tcard-t">[공연명 D]</span><span class="tcard-v">[공연장 C]</span><span class="tcard-d">26.09.06 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
-              <span class="tcard"><span class="media">[포스터]<b class="rank">5</b></span><span class="tcard-t">[공연명 E]</span><span class="tcard-v">[공연장 D]</span><span class="tcard-d">26.12.03 ~ 27.02.21</span></span>
-            </span>
-          </span>
-          <span class="dsk-sec">
-            <span class="dsk-h">[호텔 섹션 제목]</span>
-            <span class="dsk-hotels">
-              <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span></span>
-              <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span></span>
-              <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span></span>
-              <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 D]</span><span class="alt-date">다른 날짜 확인</span></span>
-            </span>
-          </span>
-          <span class="dsk-sec">
-            <span class="dsk-h">지금 떠나는 도심 호캉스!</span>
-            <span class="row tight">
-              <span class="schip on">부산</span>
-              <span class="schip">서울/강북</span>
-              <span class="schip">서울/강남</span>
-              <span class="schip">경기·인천</span>
-            </span>
-          </span>
-        </span>
-        <span class="ftr">
-          <span class="ftr-a">서비스 이용약관</span>
-          <span class="ftr-a">광고제휴문의</span>
-          <span class="ftr-a">[링크]</span>
-          <span class="ftr-line">[고객센터 번호]</span>
-          <span class="ftr-line">[저작권 표기]</span>
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — 모바일</h2>
-      <div class="phones">
-        <div class="phone-col">
-          <p class="kicker">nol home · mobile · 가입 배너 바탕 (가정)</p>
-          <p class="catalog-dummy">아래 화면의 공지 제목·가입 혜택 문구, 배너 장수(‘2 / 16 +’)와 ‘신규오픈’·‘지금예매’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 공지·혜택이나 판매 상태를 나타내지 않습니다.</p>
-          <div class="screen phone" role="img" aria-label="NOL 모바일 홈 화면의 비공식 재현">
-            <span class="m-head">
-              <span class="logo-plate"><img class="m-logo" src="/logos/nol-logotype.webp" alt="" height="22"></span>
-              <span class="sbar-m"><span class="ph">국내여행 준비 모두 NOL에서</span><svg class="ic ic-22 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
-            </span>
-            <span class="mtab m-tabs">
-              <span class="mtab-i on">홈</span>
-              <span class="mtab-i is-em">티켓</span>
-              <span class="mtab-sep"></span>
-              <span class="mtab-i">특가</span>
-              <span class="mtab-i">쿠폰·혜택</span>
-              <span class="mtab-i">뭐하고놀까?</span>
-            </span>
-            <span class="m-banner"><span>[배너 이미지 — 카피·배지 포함]</span><span class="m-count">2 / 16 +</span></span>
-            <span class="m-stack">
-              <span class="nbar m"><span class="bdg-notice">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></span>
-              <span class="signup">
+            <span class="dsk-main">
+              <span class="dsk-banner">
+                <span>[배너 이미지 — 카피 포함]</span>
+                <span class="arrow pc prev"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></span>
+                <span class="arrow pc next"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></span>
+                <span class="counter">5 / 16 +</span>
+              </span>
+              <span class="nbar"><span class="bdg-notice pc">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></span>
+              <span class="signup center">
                 <span class="signup-t"><b>가입하고 쿠폰 받으세요!</b><span>신규회원 전용 혜택 지급</span></span>
                 <span class="btn btn-banner">로그인/가입하기 ›</span>
               </span>
+              <span class="dsk-cats">
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+              </span>
+              <span class="dsk-sec">
+                <span class="dsk-h">티켓 장르별 랭킹</span>
+                <span class="row tight">
+                  <span class="schip on">뮤지컬</span>
+                  <span class="schip">콘서트</span>
+                  <span class="schip">스포츠</span>
+                  <span class="schip">전시/행사</span>
+                  <span class="schip">클래식/무용</span>
+                  <span class="schip">아동/가족</span>
+                  <span class="schip">연극</span>
+                </span>
+                <span class="dsk-tickets">
+                  <span class="tcard"><span class="media">[포스터]<b class="rank">1</b></span><span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.12.22 ~ 27.02.28</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media">[포스터]<b class="rank">2</b></span><span class="tcard-t">[공연명 B]</span><span class="tcard-v">[공연장 B]</span><span class="tcard-d">26.11.24 ~ 27.03.14</span></span>
+                  <span class="tcard"><span class="media">[포스터]<b class="rank">3</b></span><span class="tcard-t">[공연명 C]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.08.16 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media">[포스터]<b class="rank">4</b></span><span class="tcard-t">[공연명 D]</span><span class="tcard-v">[공연장 C]</span><span class="tcard-d">26.09.06 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media">[포스터]<b class="rank">5</b></span><span class="tcard-t">[공연명 E]</span><span class="tcard-v">[공연장 D]</span><span class="tcard-d">26.12.03 ~ 27.02.21</span></span>
+                </span>
+              </span>
+              <span class="dsk-sec">
+                <span class="dsk-h">[호텔 섹션 제목]</span>
+                <span class="dsk-hotels">
+                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 D]</span><span class="alt-date">다른 날짜 확인</span></span>
+                </span>
+              </span>
+              <span class="dsk-sec">
+                <span class="dsk-h">지금 떠나는 도심 호캉스!</span>
+                <span class="row tight">
+                  <span class="schip on">부산</span>
+                  <span class="schip">서울/강북</span>
+                  <span class="schip">서울/강남</span>
+                  <span class="schip">경기·인천</span>
+                </span>
+              </span>
             </span>
-            <span class="m-cats">
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
-              <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
-              <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-              <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-            </span>
-            <span class="m-h">티켓 장르별 랭킹</span>
-            <span class="m-chips">
-              <span class="schip m on">뮤지컬</span>
-              <span class="schip m">콘서트</span>
-              <span class="schip m">스포츠</span>
-              <span class="schip m">전시/행사</span>
-            </span>
-            <span class="bnav">
-              <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-cat"/></svg></span><span class="bnav-l">카테고리</span></span>
-              <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-near"/></svg></span><span class="bnav-l">내주변</span></span>
-              <span class="bnav-i on"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bnav-l">홈</span></span>
-              <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="bnav-l">찜</span></span>
-              <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg></span><span class="bnav-l">마이</span></span>
+            <span class="ftr">
+              <span class="ftr-a">서비스 이용약관</span>
+              <span class="ftr-a">광고제휴문의</span>
+              <span class="ftr-a">[링크]</span>
+              <span class="ftr-line">[고객센터 번호]</span>
+              <span class="ftr-line">[저작권 표기]</span>
             </span>
           </div>
         </div>
+      </div>
 
-        <div class="phone-col">
-          <p class="kicker">stay detail · mobile · 갤러리 r20 · 하단바 버튼 치수 (가정)</p>
-          <p class="catalog-dummy">아래 화면의 숙소명·역 출구·도보 시간, ‘3성급’·‘인증’·‘무료취소’·‘쿠폰 마감’ 표기, 별점·리뷰 수, 사진 장수(‘1 / 87’), 날짜·요일·인원과 ‘DayUse’·숙박 가격은 레이아웃 시연용 더미 데이터입니다. 실제 숙소의 등급·인증·평점·가격이나 취소 조건을 나타내지 않습니다.</p>
-          <div class="screen phone" role="img" aria-label="NOL 숙소 상세 모바일 화면의 비공식 재현">
-            <span class="d-head">
-              <span class="logo-plate"><img class="m-logo" src="/logos/nol-logotype.webp" alt="" height="22"></span>
-              <span class="sbar-m is-fill"><span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span><span class="q">[숙소명 G]</span><svg class="ic ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
-              <svg class="ic ic-24" aria-hidden="true"><use href="#i-cart"/></svg>
-            </span>
-            <span class="media d-gal">[숙소 갤러리]<span class="counter">1 / 87</span></span>
-            <span class="d-info">
-              <span class="d-title"><b>[숙소명 G]</b><span class="d-icons"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg><svg class="ic ic-24" aria-hidden="true"><use href="#i-share"/></svg></span></span>
-              <span class="d-loc">[역] 6번출구 도보 6분 ›</span>
-              <span class="d-meta">3성급<span class="bdg-label is-cert">인증</span><span class="d-free">무료취소</span></span>
-            </span>
-            <span class="d-sec">
-              <span class="d-review">
-                <span class="d-review-h"><span class="rate"><svg class="ic ic-18 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.8</b><span class="cnt">(9,303)</span></span><span class="more">전체보기</span></span>
-                <span class="d-review-b">[리뷰 본문]</span>
+      <div class="pv-cell">
+        <p class="pv-label">nol home · mobile · 가입 배너 바탕 (가정)</p>
+        <p class="catalog-dummy">아래 화면의 공지 제목·가입 혜택 문구, 배너 장수(‘2 / 16 +’)와 ‘신규오픈’·‘지금예매’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 공지·혜택이나 판매 상태를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="phone-col">
+            <div class="screen phone" role="img" aria-label="NOL 모바일 홈 화면의 비공식 재현">
+              <span class="m-head">
+                <span class="logo-plate"><img class="m-logo" src="/logos/nol-logotype.webp" alt="" height="22"></span>
+                <span class="sbar-m"><span class="ph">국내여행 준비 모두 NOL에서</span><svg class="ic ic-22 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
               </span>
-              <span class="ccr d-coupon"><span>쿠폰 마감</span><span>›</span></span>
-            </span>
-            <span class="m-bar">
-              <span class="m-bar-l">
-                <b>10.14(수) ~ 10.15(목) · 2명</b>
-                <span>DayUse <b class="big">95,000원~</b></span>
-                <span>숙박 <b class="big">247,641원~</b></span>
+              <span class="mtab m-tabs">
+                <span class="mtab-i on">홈</span>
+                <span class="mtab-i is-em">티켓</span>
+                <span class="mtab-sep"></span>
+                <span class="mtab-i">특가</span>
+                <span class="mtab-i">쿠폰·혜택</span>
+                <span class="mtab-i">뭐하고놀까?</span>
               </span>
-              <span class="btn btn-primary h52">객실 전체보기</span>
-            </span>
+              <span class="m-banner"><span>[배너 이미지 — 카피·배지 포함]</span><span class="m-count">2 / 16 +</span></span>
+              <span class="m-stack">
+                <span class="nbar m"><span class="bdg-notice">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></span>
+                <span class="signup">
+                  <span class="signup-t"><b>가입하고 쿠폰 받으세요!</b><span>신규회원 전용 혜택 지급</span></span>
+                  <span class="btn btn-banner">로그인/가입하기 ›</span>
+                </span>
+              </span>
+              <span class="m-cats">
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
+                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+              </span>
+              <span class="m-h">티켓 장르별 랭킹</span>
+              <span class="m-chips">
+                <span class="schip m on">뮤지컬</span>
+                <span class="schip m">콘서트</span>
+                <span class="schip m">스포츠</span>
+                <span class="schip m">전시/행사</span>
+              </span>
+              <span class="bnav">
+                <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-cat"/></svg></span><span class="bnav-l">카테고리</span></span>
+                <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-near"/></svg></span><span class="bnav-l">내주변</span></span>
+                <span class="bnav-i on"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bnav-l">홈</span></span>
+                <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="bnav-l">찜</span></span>
+                <span class="bnav-i"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg></span><span class="bnav-l">마이</span></span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">stay detail · mobile · 갤러리 r20 · 하단바 버튼 치수 (가정)</p>
+        <p class="catalog-dummy">아래 화면의 숙소명·역 출구·도보 시간, ‘3성급’·‘인증’·‘무료취소’·‘쿠폰 마감’ 표기, 별점·리뷰 수, 사진 장수(‘1 / 87’), 날짜·요일·인원과 ‘DayUse’·숙박 가격은 레이아웃 시연용 더미 데이터입니다. 실제 숙소의 등급·인증·평점·가격이나 취소 조건을 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="phone-col">
+            <div class="screen phone" role="img" aria-label="NOL 숙소 상세 모바일 화면의 비공식 재현">
+              <span class="d-head">
+                <span class="logo-plate"><img class="m-logo" src="/logos/nol-logotype.webp" alt="" height="22"></span>
+                <span class="sbar-m is-fill"><span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span><span class="q">[숙소명 G]</span><svg class="ic ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
+                <svg class="ic ic-24" aria-hidden="true"><use href="#i-cart"/></svg>
+              </span>
+              <span class="media d-gal">[숙소 갤러리]<span class="counter">1 / 87</span></span>
+              <span class="d-info">
+                <span class="d-title"><b>[숙소명 G]</b><span class="d-icons"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg><svg class="ic ic-24" aria-hidden="true"><use href="#i-share"/></svg></span></span>
+                <span class="d-loc">[역] 6번출구 도보 6분 ›</span>
+                <span class="d-meta">3성급<span class="bdg-label is-cert">인증</span><span class="d-free">무료취소</span></span>
+              </span>
+              <span class="d-sec">
+                <span class="d-review">
+                  <span class="d-review-h"><span class="rate"><svg class="ic ic-18 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.8</b><span class="cnt">(9,303)</span></span><span class="more">전체보기</span></span>
+                  <span class="d-review-b">[리뷰 본문]</span>
+                </span>
+                <span class="ccr d-coupon"><span>쿠폰 마감</span><span>›</span></span>
+              </span>
+              <span class="m-bar">
+                <span class="m-bar-l">
+                  <b>10.14(수) ~ 10.15(목) · 2명</b>
+                  <span>DayUse <b class="big">95,000원~</b></span>
+                  <span>숙박 <b class="big">247,641원~</b></span>
+                </span>
+                <span class="btn btn-primary h52">객실 전체보기</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="foot">
-    <div class="wrap foot-row">
-      <img class="foot-mark" src="/logos/nol.webp" alt="" width="28" height="28">
-      <p class="catalog-attribution">NOL 은 ㈜놀유니버스가 운영하는 여행·여가 플랫폼이며, 이 화면은 ko/design.md 카탈로그가 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">button-primary · 52 · r16 / 44 · r12 (가정)</p>
+        <p class="hint">버튼에 마우스를 올리거나 Tab 키로 포커스를 옮겨 보세요.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="row end">
+              <button type="button" class="btn btn-primary h52">예약하기</button>
+              <button type="button" class="btn btn-primary h44">객실 전체보기</button>
+            </div>
+            <p class="kicker">button-primary-pressed · hover · 눌림</p>
+            <div class="row">
+              <button type="button" class="btn btn-primary h52 is-pressed">예약하기</button>
+            </div>
+            <p class="kicker">disabled</p>
+            <div class="row">
+              <button type="button" class="btn btn-primary h52" disabled>예약하기</button>
+              <button type="button" class="btn btn-primary h44" disabled>객실 전체보기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-secondary · 외곽선 capsule 32 · 약면 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="row">
+              <button type="button" class="btn btn-outline">알림받기</button>
+              <button type="button" class="btn btn-weak">로그인</button>
+            </div>
+            <p class="kicker">약면 · pressed (가정)</p>
+            <div class="row">
+              <button type="button" class="btn btn-weak is-pressed">로그인</button>
+            </div>
+            <p class="kicker">button-banner-cta · 28 · r8</p>
+            <div class="row">
+              <button type="button" class="btn btn-banner">로그인/가입하기 ›</button>
+            </div>
+            <p class="kicker">focus-ring · 2px · offset 2 / -2</p>
+            <div class="row">
+              <button type="button" class="btn btn-primary h44 is-focus">예약하기</button>
+              <span class="fchip is-focus-in">무료취소</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">carousel-arrow · 44 r12 / 48 r16 · shadow-2</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="row">
+              <button type="button" class="arrow" aria-label="이전"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button type="button" class="arrow" aria-label="다음"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
+              <button type="button" class="arrow pc" aria-label="이전"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button type="button" class="arrow pc" aria-label="다음"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <p class="kicker">scroll-top-button · 크기 · 외곽선 (가정)</p>
+            <div class="row">
+              <button type="button" class="scrolltop" aria-label="맨 위로"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+            </div>
+            <p class="kicker">모바일 '지도' 필 버튼 · shadow-3 · 치수 (가정)</p>
+            <div class="row">
+              <button type="button" class="fpill"><svg class="ic ic-18" aria-hidden="true"><use href="#i-map"/></svg>지도</button>
+            </div>
+            <p class="kicker">'전체 사진' 버튼 · shadow-3 · 모양·치수 (가정)</p>
+            <div class="media gal-sample">
+              <span>[숙소 사진]</span>
+              <button type="button" class="photo-btn"><svg class="ic ic-16" aria-hidden="true"><use href="#i-photo"/></svg>전체 사진</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">search-bar-pc · 48 · max 400 · capsule</p>
+        <p class="hint">검색창을 눌러 포커스 테두리를 확인해 보세요.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <label class="sbar-pc">
+              <span class="sr">검색</span>
+              <input type="text" placeholder="국내여행 준비 모두 NOL에서">
+              <svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
+            </label>
+            <p class="kicker">search-bar-chip</p>
+            <div class="sbar-pc has-chip">
+              <span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span>
+              <span class="q">[검색어]</span>
+              <svg class="ic ic-24 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">search-bar-mobile · 44 · 1.5px · capsule</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <label class="sbar-m">
+              <span class="sr">검색</span>
+              <input type="text" placeholder="국내여행 준비 모두 NOL에서">
+              <svg class="ic ic-22 ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
+            </label>
+            <p class="kicker">search-bar-mobile · 상세 · 회색 채움</p>
+            <div class="sbar-m is-fill">
+              <span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span>
+              <span class="q">[검색어]</span>
+              <svg class="ic ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">section-chip-selected · section-chip · PC 42 · 글자 16 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="row tight" role="group" aria-label="장르" data-pv-toggle="aria-pressed">
+              <button type="button" class="schip" data-pv-option aria-pressed="true">뮤지컬</button>
+              <button type="button" class="schip" data-pv-option aria-pressed="false">콘서트</button>
+              <button type="button" class="schip" data-pv-option aria-pressed="false">스포츠</button>
+              <button type="button" class="schip" data-pv-option aria-pressed="false">전시/행사</button>
+            </div>
+            <p class="kicker">모바일 36</p>
+            <div class="row tight" role="group" aria-label="지역" data-pv-toggle="aria-pressed">
+              <button type="button" class="schip m" data-pv-option aria-pressed="true">부산</button>
+              <button type="button" class="schip m" data-pv-option aria-pressed="false">서울/강북</button>
+              <button type="button" class="schip m" data-pv-option aria-pressed="false">서울/강남</button>
+            </div>
+            <p class="kicker">filter-chip · 36 · PC / 모바일</p>
+            <div class="row tight">
+              <span class="fchip">가격<svg class="ic ic-16" aria-hidden="true"><use href="#i-right"/></svg></span>
+              <span class="fchip">무료취소</span>
+              <span class="fchip m">조식포함</span>
+              <span class="fchip m">수영장</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">filter-panel · 320 · r16 · 토글 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="fpanel">
+              <span class="fp-h">필터</span>
+              <label class="tgl">무료취소 가능<input class="sr" type="checkbox" role="switch" checked><span class="tgl-track"><span class="tgl-knob"></span></span></label>
+              <div class="fp-group">
+                <span class="fp-h">가격</span>
+                <div class="rng" aria-hidden="true"><span class="rng-bar"></span><span class="rng-on"></span><span class="rng-k k1"></span><span class="rng-k k2"></span></div>
+                <div class="rng-v"><span>[최저]</span><span>[최고]</span></div>
+              </div>
+              <div class="fp-group">
+                <span class="fp-h">편의시설</span>
+                <div class="row tight">
+                  <span class="fchip">주차</span>
+                  <span class="fchip">수영장</span>
+                  <span class="fchip">조식</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">header-action · min 64×52 · r16</p>
+        <p class="hint">탭과 하단 내비 항목은 눌러서 바꿀 수 있어요.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="hacts">
+              <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-user"/></svg>마이</button>
+              <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</button>
+              <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-cart"/></svg>장바구니</button>
+              <button type="button" class="hact"><svg class="ic ic-18" aria-hidden="true"><use href="#i-clock"/></svg>최근 본 상품</button>
+            </div>
+            <p class="kicker">hover</p>
+            <div class="hacts">
+              <span class="hact is-hover"><svg class="ic ic-18" aria-hidden="true"><use href="#i-heart"/></svg>찜</span>
+            </div>
+            <p class="kicker">service-tab-pc · 선택 · 강조 · 비선택 — 선택색·밑줄 (가정)</p>
+            <div class="stab" role="tablist" aria-label="서비스 탭" data-pv-toggle="aria-selected">
+              <button type="button" class="stab-i" role="tab" data-pv-option aria-selected="true">홈</button>
+              <button type="button" class="stab-i is-em" role="tab" data-pv-option aria-selected="false">티켓</button>
+              <span class="stab-sep" aria-hidden="true"></span>
+              <button type="button" class="stab-i" role="tab" data-pv-option aria-selected="false">특가</button>
+              <button type="button" class="stab-i" role="tab" data-pv-option aria-selected="false">쿠폰·혜택</button>
+              <button type="button" class="stab-i" role="tab" data-pv-option aria-selected="false">뭐하고놀까?</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">service-tab-mobile · min 32 · capsule</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="mtab" role="tablist" aria-label="모바일 서비스 탭" data-pv-toggle="aria-selected">
+              <button type="button" class="mtab-i" role="tab" data-pv-option aria-selected="true">홈</button>
+              <button type="button" class="mtab-i is-em" role="tab" data-pv-option aria-selected="false">티켓</button>
+              <span class="mtab-sep" aria-hidden="true"></span>
+              <button type="button" class="mtab-i" role="tab" data-pv-option aria-selected="false">특가</button>
+              <button type="button" class="mtab-i" role="tab" data-pv-option aria-selected="false">쿠폰·혜택</button>
+              <button type="button" class="mtab-i" role="tab" data-pv-option aria-selected="false">뭐하고놀까?</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">bottom-nav · 57 · 활성 굵기</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="bnav" role="tablist" aria-label="하단 내비" data-pv-toggle="aria-selected">
+              <button type="button" class="bnav-i" role="tab" data-pv-option aria-selected="false"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-cat"/></svg></span><span class="bnav-l">카테고리</span></button>
+              <button type="button" class="bnav-i" role="tab" data-pv-option aria-selected="false"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-near"/></svg></span><span class="bnav-l">내주변</span></button>
+              <button type="button" class="bnav-i" role="tab" data-pv-option aria-selected="true"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bnav-l">홈</span></button>
+              <button type="button" class="bnav-i" role="tab" data-pv-option aria-selected="false"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="bnav-l">찜</span></button>
+              <button type="button" class="bnav-i" role="tab" data-pv-option aria-selected="false"><span class="bnav-ic"><svg class="ic ic-22" aria-hidden="true"><use href="#i-user"/></svg></span><span class="bnav-l">마이</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">footer</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="ftr">
+              <span class="ftr-a">서비스 이용약관</span>
+              <span class="ftr-a">광고제휴문의</span>
+              <span class="ftr-a">[링크]</span>
+              <span class="ftr-line">[사업자 정보]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">badge-notice · 모바일 20 / PC 26</p>
+        <p class="catalog-dummy">아래 배지 문구(공지·신규오픈·지금예매·좌석우위·선착순쿠폰·1박·인증·방송예정)와 멤버십 등급 글자(다이아·골드·플래티넘)는 레이아웃 시연용 예시이며 실제 상품의 판매 상태·혜택·인증이나 회원 등급을 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="row tight">
+              <span class="bdg-notice">공지</span>
+              <span class="bdg-notice pc">공지</span>
+            </div>
+            <p class="kicker">badge-new · 22 · 말풍선</p>
+            <div class="row tight">
+              <span class="bdg-new">신규오픈</span>
+              <span class="bdg-new">지금예매</span>
+            </div>
+            <p class="kicker">badge-label · r6 · 인증 r4 · 치수 (가정)</p>
+            <div class="row tight">
+              <span class="bdg-label is-seat">좌석우위</span>
+              <span class="bdg-label is-coupon">선착순쿠폰</span>
+              <span class="bdg-label is-night">1박</span>
+              <span class="bdg-label is-cert">인증</span>
+            </div>
+            <div class="row tight">
+              <span class="media onimg-sample"><span class="bdg-label is-onimg tl">방송예정</span></span>
+            </div>
+            <p class="kicker">멤버십 등급 글자 · 다이아 · 골드 · 플래티넘</p>
+            <div class="row">
+              <span class="grade is-dia">다이아</span>
+              <span class="grade is-gold">골드</span>
+              <span class="grade is-plat">플래티넘</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">coupon-closed-row · r16 (가정)</p>
+        <p class="catalog-dummy">아래 ‘쿠폰 마감’ 표기는 레이아웃 시연용이며 실제 쿠폰 발급 상태를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="ccr"><span>쿠폰 마감</span><span aria-hidden="true">›</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">card-hotel-pick · 3:4</p>
+        <p class="catalog-dummy">아래 카드의 숙소명·공연명·공연장·공연 일정·라이브 제목, 가격·할인율·원가·회원가·입실 시간(‘숙박 15:00~’), 별점·리뷰 수, 역 출구·도보 시간과 순위 숫자, ‘4성급’·‘좌석우위’·‘선착순쿠폰’·‘방송예정’·‘다른 날짜 확인’·‘예약마감’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 상품의 가격·평점·등급·순위·혜택이나 판매 상태를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="cgrid">
+              <div class="hcard">
+                <span class="media">[숙소 사진]</span>
+                <span class="hcard-name">[숙소명 A]</span>
+                <span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span>
+              </div>
+              <div class="hcard">
+                <span class="media">[숙소 사진]</span>
+                <span class="hcard-name">[숙소명 B]</span>
+                <span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span>
+              </div>
+              <div class="hcard">
+                <span class="media">[숙소 사진]</span>
+                <span class="hcard-name">[숙소명 C]</span>
+                <span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span>
+              </div>
+              <div class="hcard">
+                <span class="media">[숙소 사진]</span>
+                <span class="hcard-name">[숙소명 D]</span>
+                <span class="alt-date">다른 날짜 확인</span>
+              </div>
+            </div>
+
+            <p class="kicker">card-ticket-rank · 3:4 · 순위</p>
+            <div class="cgrid">
+              <div class="tcard">
+                <span class="media">[포스터]<b class="rank">1</b></span>
+                <span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span>
+                <span class="tcard-v">[공연장 A]</span>
+                <span class="tcard-d">26.12.22 ~ 27.02.28</span>
+                <span class="bdg-label is-seat">좌석우위</span>
+              </div>
+              <div class="tcard">
+                <span class="media">[포스터]<b class="rank">2</b></span>
+                <span class="tcard-t">[공연명 B]</span>
+                <span class="tcard-v">[공연장 B]</span>
+                <span class="tcard-d">26.11.24 ~ 27.03.14</span>
+              </div>
+              <div class="tcard">
+                <span class="media">[포스터]<b class="rank">3</b></span>
+                <span class="tcard-t">[공연명 C]</span>
+                <span class="tcard-v">[공연장 A]</span>
+                <span class="tcard-d">26.08.16 ~ 26.11.15</span>
+                <span class="bdg-label is-seat">좌석우위</span>
+              </div>
+              <div class="tcard">
+                <span class="media">[포스터]<b class="rank">4</b></span>
+                <span class="tcard-t">[공연명 D]</span>
+                <span class="tcard-v">[공연장 C]</span>
+                <span class="tcard-d">26.09.06 ~ 26.11.15</span>
+              </div>
+            </div>
+
+            <p class="kicker">card-live · 240:360 · r16</p>
+            <div class="cgrid live">
+              <div class="lcard">
+                <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
+                <span class="lcard-t">[라이브 제목 A]</span>
+              </div>
+              <div class="lcard">
+                <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
+                <span class="lcard-t">[라이브 제목 B]</span>
+              </div>
+              <div class="lcard">
+                <span class="media">[라이브 썸네일]</span>
+                <span class="lcard-t">[라이브 제목 C]</span>
+              </div>
+            </div>
+
+            <p class="kicker">card-listing · PC 가로형 · 3:2 r12 · 마감</p>
+            <div class="lst">
+              <span class="media">[숙소 사진 3:2]<span class="img-bdg tl">[배지 이미지]</span></span>
+              <div class="lst-body">
+                <span class="lst-cat">4성급 호텔</span>
+                <span class="lst-name">[숙소명 E]</span>
+                <span class="lst-loc">[역] 3번 출구 도보 1분</span>
+                <span class="rate"><svg class="ic ic-16 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.8</b><span class="cnt">(37)</span></span>
+                <span class="bdg-label is-coupon">선착순쿠폰</span>
+                <div class="lst-price">
+                  <span class="lst-line">숙박 15:00~<span class="vsep" aria-hidden="true"></span>52%<span class="strike">900,000</span></span>
+                  <span class="price-row"><span class="member">회원가</span><span class="price">431,665</span><span class="won">원~</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="lst">
+              <span class="media">[숙소 사진 3:2]</span>
+              <div class="lst-body">
+                <span class="lst-cat">4성급 호텔</span>
+                <span class="lst-name">[숙소명 F]</span>
+                <span class="lst-loc">[역] 5번 출구 도보 4분</span>
+                <span class="rate"><svg class="ic ic-16 ic-star" aria-hidden="true"><use href="#i-star"/></svg><b>4.6</b><span class="cnt">(112)</span></span>
+                <div class="lst-price">
+                  <span class="lst-line">숙박</span>
+                  <span class="closed">예약마감</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">filter-bottom-sheet · 상단 r28 · scrim · 그림자 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="sheet-stage">
+              <div class="sheet">
+                <span class="sheet-h">필터<svg class="ic ic-22" aria-hidden="true"><use href="#i-close"/></svg></span>
+                <div class="row tight">
+                  <span class="fchip m">무료취소</span>
+                  <span class="fchip m">조식포함</span>
+                  <span class="fchip m">주차</span>
+                </div>
+                <button type="button" class="btn btn-primary h52">적용하기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">notice-bar · PC r16 / 모바일 r12</p>
+        <p class="catalog-dummy">아래 공지 제목과 가입 혜택 문구는 레이아웃 시연용이며 실제 공지나 혜택 조건을 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="stack">
+              <div class="nbar"><span class="bdg-notice pc">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></div>
+              <div class="nbar m"><span class="bdg-notice">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></div>
+            </div>
+            <p class="kicker">signup-banner · 바탕 (가정)</p>
+            <div class="signup">
+              <span class="signup-t"><b>가입하고 쿠폰 받으세요!</b><span>신규회원 전용 혜택 지급</span></span>
+              <button type="button" class="btn btn-banner">로그인/가입하기 ›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">login-gradient-banner · 1px brand-border · r16 · 계산 그라디언트 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="lgb">
+              <span>[로그인 안내 문구]</span>
+              <button type="button" class="btn btn-weak">로그인</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <p class="catalog-attribution">NOL 은 ㈜놀유니버스가 운영하는 여행·여가 플랫폼이며, 이 화면은 ko/design.md 카탈로그가 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
   </footer>
+</main>
 </body>
 </html>
