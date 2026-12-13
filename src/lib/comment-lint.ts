@@ -70,20 +70,14 @@ function isColour(prose: string, index: number, match: string): boolean {
 }
 
 // The one list of phrases that put a past state in a comment. `used to` after a
-// form of "be", with or without an adverb between, is the passive
-// (`is also used to build`), which tells no story. Three present-tense forms
-// are still reported, and a rewording clears them:
+// present form of "be", with or without an adverb between, is the passive
+// (`is also used to build`), which tells no story; `was used to` tells one.
+// Three present-tense forms are still reported, and a rewording clears them:
 // - `used to` as a participle with no "be": `the tool used to build`
 // - `previously` in its present sense: `the previously focused element`
 // - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`
 const PAST_TENSE =
-  /(?<!\b(?:is|are|be|been|being|was|were|get|gets|got)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
-
-// Comments that tools read. The first line of a directive comment is not
-// measured, since rule lists and tool arguments run long; the reason text on it
-// is still checked, and the lines under it are measured.
-const DIRECTIVE =
-  /^(?:\/\/|\/\*)\s*(?:eslint-(?:disable|enable)|eslint\s+[\w@/-]+\s*:|@ts-|prettier-ignore|@vite-ignore|@vitest-environment|istanbul ignore|c8 ignore|\/\s*<reference)/
+  /(?<!\b(?:is|are|be|being|get|gets)\s+(?:\w+ly\s+|also\s+|only\s+)?)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
 const MAX_LINE = 100
 
@@ -108,10 +102,9 @@ export function lintComments(
   for (const range of commentRanges(source)) {
     const comment = text.slice(range.pos, range.end)
     const first = lineOf(range.pos)
-    const directive = DIRECTIVE.test(comment)
     comment.split("\n").forEach((body, i) => {
       const line = first + i
-      if (!directive || i > 0) measured.add(line)
+      measured.add(line)
       const prose = body.replace(CODE_SPAN, (span) => " ".repeat(span.length))
       for (const match of prose.matchAll(ISSUE_NUMBER)) {
         if (isColour(prose, match.index, match[0])) continue

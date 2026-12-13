@@ -107,7 +107,8 @@ interface CommentToken {
  *  quoted value or a block scalar is never mistaken for one. */
 function commentTokens(text: string): Array<CommentToken> {
   const out: Array<CommentToken> = []
-  // eslint-disable-next-line no-restricted-syntax -- The CST is walked generically: comment tokens sit in several differently-typed slots.
+  // The CST is walked generically: comment tokens sit in several differently-typed slots.
+  // eslint-disable-next-line no-restricted-syntax
   const walk = (node: unknown): void => {
     if (Array.isArray(node)) {
       for (const item of node) walk(item)

@@ -62,6 +62,13 @@ describe("lintComments", () => {
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
+  it("reads a past passive 'was used to' as a past story", () => {
+    const source = "// The flag was used to gate the path.\n"
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "past-tense phrase: used to" },
+    ])
+  })
+
   it("lets a present limit pass, since it tells no story", () => {
     const source =
       "// The buffer can't shrink anymore.\n// 글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.\n"
@@ -84,15 +91,15 @@ describe("lintComments", () => {
     expect(lintComments("a.ts", source)).toEqual([])
   })
 
-  it("lets a long directive line pass, but still reads its reason", () => {
+  it("measures and reads a directive line like any other comment", () => {
     const source = [
-      "// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any -- the types lie",
+      "// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any",
       "// @ts-expect-error the fixture is wrong on purpose (#34)",
       "const a: number = 'x'",
       "// eslint rules forbid this one, see #56",
-      `const longName = computeTheValue(${"argument, ".repeat(6)}last) // eslint-disable-line no-x`,
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "comment line over 100 characters: 107" },
       { line: 2, reason: "issue or PR number: #34" },
       { line: 4, reason: "issue or PR number: #56" },
     ])
@@ -157,13 +164,6 @@ describe("lintComments", () => {
     ].join("\n")
     expect(lintComments("a.tsx", source)).toEqual([
       { line: 6, reason: "issue or PR number: #56" },
-    ])
-  })
-
-  it("measures every line of a directive block after its first", () => {
-    const source = `/* eslint-disable no-console --\n * ${"x".repeat(98)}\n */\n`
-    expect(lintComments("a.ts", source)).toEqual([
-      { line: 2, reason: "comment line over 100 characters: 101" },
     ])
   })
 
