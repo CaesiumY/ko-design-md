@@ -282,6 +282,8 @@ export function formatReport(hits) {
     "",
     "고치는 법: 그 줄에서 경로를 지우거나 저장소 기준 상대 경로로 바꾸고, 그 커밋을 다시 만듭니다.",
     "  마지막 커밋이면 고친 뒤 git commit --amend, 더 앞 커밋이면 git rebase -i 로 그 커밋을 edit 합니다.",
+    "  합치기 커밋이면 git rebase -i --rebase-merges 를 쓰고, 그 merge 줄 뒤에 break 를 넣어 멈춘 곳에서 amend 합니다.",
+    "  걸린 커밋이 저장소의 첫 커밋이면 git rebase -i --root 로 그 커밋을 edit 합니다.",
     "  뒤 커밋에서 지운 줄이어도 앞 커밋이 남아 있으면 이력에 실려 올라갑니다.",
     "경로가 아닌데 걸렸다면 scripts/pre-push-path-guard.test.ts 의 표에 그 줄을 더하고 판정을 고칩니다."
   )

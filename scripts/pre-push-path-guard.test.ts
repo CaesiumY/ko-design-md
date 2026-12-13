@@ -418,6 +418,8 @@ describe("findOffendingLines 와 formatReport", () => {
     expect(report).toContain(`docs/note.md:3  C:/${USERS}/kim`)
     expect(report).toContain("git commit --amend")
     expect(report).toContain("git rebase -i")
+    expect(report).toContain("git rebase -i --rebase-merges")
+    expect(report).toContain("git rebase -i --root")
   })
 })
 
