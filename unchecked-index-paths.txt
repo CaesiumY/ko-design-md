@@ -8,7 +8,11 @@
 #   파일 하나     src/lib/defined.ts
 e2e/
 scripts/typecheck-unchecked-index.ts
+src/lib/contrast-*
+src/lib/contrast.test.ts
+src/lib/contrast.ts
 src/lib/defined*
+src/lib/staged-contrast-*
 src/lib/unchecked-index*
 src/og/
 src/routes/

@@ -6,6 +6,7 @@
 // nothing it owns can be covered by `pnpm test`. The comparison IS the gate, so
 // it lives where the gate's own tests can reach it.
 
+import { defined } from "./defined"
 import { parseTotalsTable, renderTotalsTable } from "./contrast-report"
 import type { SlugTotals, Theme } from "./contrast-report"
 
@@ -226,7 +227,8 @@ export function baselineHolds(c: BaselineComparison): boolean {
 // spelled again here: the whole point of printing it is that it can be pasted
 // into `BASELINE_TABLE` and into `docs/preview-contrast-baseline.md`, and a
 // second spelling would be free to drift from the one the parser accepts.
-const lineFor = (t: SlugTotals): string => renderTotalsTable([t]).split("\n")[2]
+const lineFor = (t: SlugTotals): string =>
+  defined(renderTotalsTable([t]).split("\n")[2], "the row of the totals table")
 
 const groupBy = <T>(
   items: Array<T>,

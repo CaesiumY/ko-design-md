@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { readPreviewSlugs } from "../../scripts/audit-contrast-slugs"
+import { defined } from "./defined"
 import {
   BASELINE_TABLE,
   CONTRAST_BASELINE,
@@ -53,10 +54,16 @@ const read = (file: string): string =>
  */
 const tableInDoc = (): string => {
   const lines = read(DOC).split("\n")
-  const start = lines.indexOf(BASELINE_TABLE.split("\n")[0])
+  const start = lines.indexOf(
+    defined(BASELINE_TABLE.split("\n")[0], "the header of the totals table")
+  )
   if (start === -1) return "(no totals table found in the document)"
   let end = start
-  while (end + 1 < lines.length && lines[end + 1].startsWith("|")) end += 1
+  while (
+    end + 1 < lines.length &&
+    defined(lines[end + 1], "lines[end + 1]").startsWith("|")
+  )
+    end += 1
   return lines.slice(start, end + 1).join("\n")
 }
 
@@ -225,7 +232,11 @@ describe("the published-pair tables against the recorded totals", () => {
       throw new Error(`no pair table under "${heading}" in ${DOC}`)
     }
     let end = start
-    while (end + 1 < lines.length && lines[end + 1].startsWith("|")) end += 1
+    while (
+      end + 1 < lines.length &&
+      defined(lines[end + 1], "lines[end + 1]").startsWith("|")
+    )
+      end += 1
     return parsePairTable(lines.slice(start, end + 1).join("\n"))
   }
 
