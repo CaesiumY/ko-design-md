@@ -76,6 +76,10 @@ describe("lintComments", () => {
       "// It is still used to size the cache.",
       "// They are both used to pick a font.",
       "// It is now used to gate the path.",
+      "// It is only ever used to warm the cache.",
+      "// The flag is heavily used to gate the path.",
+      "// It's used to build, and the list isn't used to sort.",
+      "// This is what used to happen when the page loads.",
       "// The flag was often used to gate the path.",
       "// The key is what was used to sign it.",
       "// It is what we used to do.",
@@ -83,10 +87,10 @@ describe("lintComments", () => {
       "",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
-      { line: 5, reason: "past-tense phrase: used to" },
-      { line: 6, reason: "past-tense phrase: used to" },
-      { line: 7, reason: "past-tense phrase: used to" },
-      { line: 8, reason: "past-tense phrase: used to" },
+      { line: 9, reason: "past-tense phrase: used to" },
+      { line: 10, reason: "past-tense phrase: used to" },
+      { line: 11, reason: "past-tense phrase: used to" },
+      { line: 12, reason: "past-tense phrase: used to" },
     ])
   })
 
@@ -132,9 +136,10 @@ describe("lintComments", () => {
       "// 렌더 이전에는 값이 없다.",
       "// the dependency used to build",
       "// Why is it used to build the page?",
+      "// Are you used to it?",
     ].join("\n")
     expect(lintComments("a.ts", source).map(({ line }) => line)).toEqual([
-      1, 2, 3, 4,
+      1, 2, 3, 4, 5,
     ])
   })
 
