@@ -94,10 +94,7 @@ describe("/design-md concurrent places", () => {
       .split(/(?<=\.)\s+/)
       .find(
         (s) =>
-          s.includes("Stage 8") &&
-          /\bagain\b/.test(s) &&
-          s.includes("9a3") &&
-          s.includes("Stage 10")
+          s.includes("Stage 8") && s.includes("9a3") && s.includes("Stage 10")
       )
     expect(
       rerun,

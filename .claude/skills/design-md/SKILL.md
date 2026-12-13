@@ -459,7 +459,7 @@ CSS alone.
 
 ## Stage 10 — Write previews to public/
 
-**Stage 11** has to have passed, for the build Stage 8 last started, before this stage runs any test. It normally has, at the first 9a3 after that build started; a run resumed past that point runs it now.
+**Stage 11** has to have passed, for the build Stage 8 last started, before this stage runs any test. It normally has, at the first 9a3 after that build started; a run that reaches this stage without that pass, by any path (resumed past that point, or sent back through Stage 8 without a 9a3 since), runs it now.
 
 ```bash
 mkdir -p ${repo_root}/public/preview/{slug}
@@ -610,7 +610,6 @@ All are outside this skill's write scope: the operator edits them by hand, the s
 ## Stage 11 — Confirm OG image
 
 Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
-
 Wait for the exit status, then read it:
 
 ```bash
