@@ -14,7 +14,7 @@
 /*
  * Theme variants
  * --------------
- * A merged preview holds one document for both themes (issue #235). Most of it
+ * A merged preview holds one document for both themes. Most of it
  * is shared, but each theme has prose the other does not — dark explains what
  * dark does, and saying it in light would be wrong. Those passages ship as
  * `<template data-theme-variant="dark">`.
@@ -38,12 +38,9 @@
  * -------------------------------------------------
  * `<template>` is inert as CONTENT but it is still an element, so leaving it in
  * the flow puts a node between siblings that a selector expects to be adjacent.
- * baemin's `.section + .section { border-top }` is the case that surfaced it:
- * `insert` places the dark section before the anchor, so in dark the order
- * became [dark section][template][section] and the `+` stopped matching —
- * border-top-color fell back to currentColor. Light was unaffected only by
- * accident, because the element before that anchor happens not to be a
- * `.section`.
+ * With `.section + .section { border-top }`, an `insert` that places a dark
+ * section before the template would order dark as [dark section][template]
+ * [section], and the `+` would stop matching.
  *
  * So `collect()` swaps each <template> for a comment node and keeps the parsed
  * content in memory. A comment is not an element: it breaks no `+`/`~` chain,
@@ -52,7 +49,7 @@
  *
  * What a `swap` swaps, and what a template holds
  * ----------------------------------------------
- * Both were read too literally at first, and both fail silently.
+ * Both fail silently when read too literally.
  *
  * The light node is the previous CONTENT sibling, not `previousSibling`. A
  * hand-written file indents its markup, so a `swap` template's immediate
@@ -75,10 +72,8 @@
  * (`.claude/agents/preview-html-author.md`) and what `src/lib/preview-halves.ts`
  * reconstructs the two halves from; moving the dark markup into comment data
  * would make authors hand-escape markup that must never contain `-->`, and would
- * hide it from the validator's element walk. Measured: with the runtime blocked
- * entirely — templates left in the flow, which is the only case this does not
- * reach — light still renders exactly like the original light.html on all 17
- * slugs. The trap is latent there, not live.
+ * hide it from the validator's element walk. With the runtime blocked entirely,
+ * the templates stay in the flow: the one case this does not reach.
  */
 ;(function () {
   var variants = []
@@ -98,7 +93,7 @@
   function collect() {
     // Static NodeList in every browser that has <template>, so replacing each
     // node while iterating is safe. (querySelectorAll also does not descend into
-    // template content, so a nested variant is left alone — as it always was.)
+    // template content, so a nested variant is left alone.)
     var tpls = document.querySelectorAll('template[data-theme-variant="dark"]')
     for (var i = 0; i < tpls.length; i++) {
       var tpl = tpls[i]
@@ -173,9 +168,8 @@
   // The embedding page asks for a theme when it cannot reach into this document
   // directly. Only our own origin may ask: this file is meant to be embeddable
   // elsewhere, and a foreign embedder should not be able to drive its state.
-  // The outbound height message stays targetOrigin "*" for the same reason it
-  // always did — a height is not sensitive — but inbound control is not
-  // symmetrical with that.
+  // The outbound height message stays targetOrigin "*" because a height is not
+  // sensitive, but inbound control is not symmetrical with that.
   window.addEventListener("message", function (e) {
     if (e.origin !== window.location.origin) return
     var d = e.data

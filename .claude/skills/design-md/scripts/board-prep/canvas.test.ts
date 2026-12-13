@@ -216,7 +216,7 @@ describe("checkCanvas", () => {
       "gap-x",
       "gap-x",
     ])
-    // Captures ends its row, so the row title no longer spans the row either.
+    // Captures ends its row, so the row title does not span the row either.
     expect(broken((i) => (i.boards["Captures.dc.html"].x += 1))).toEqual([
       "gap-x",
       "title-width",

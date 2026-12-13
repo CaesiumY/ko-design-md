@@ -24,11 +24,9 @@ describe("CopyButton", () => {
     expect(screen.getByRole("button").textContent).toContain("복사됨")
   })
 
-  // This button used to rely on its own label flipping to "복사됨" to convey the
-  // copy, since its accessible name comes from its content. Whether a screen
-  // reader re-announces a focused control whose name changed varies by AT, so
-  // the name is now pinned and the confirmation rides a live region — the same
-  // mechanism the swatch cards and the inline button already use.
+  // Whether a screen reader re-announces a focused control whose name changed
+  // varies by AT, so the name stays pinned and the confirmation rides a live
+  // region — the same mechanism the swatch cards and the inline button use.
   it("announces the copy without letting its accessible name change", async () => {
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },

@@ -31,7 +31,8 @@ type DetailSearch = {
   tab?: string
 }
 
-// eslint-disable-next-line no-restricted-syntax -- URL search param values are untyped external input.
+// URL search param values are untyped external input.
+// eslint-disable-next-line no-restricted-syntax
 function parseTab(value: unknown): DetailTab | undefined {
   if (value === "md") return "md"
   if (value === "tokens") return "tokens"
@@ -98,7 +99,8 @@ function ServiceDetailPage() {
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("light")
   useEffect(() => {
     const saved = window.localStorage.getItem(PREVIEW_THEME_STORAGE_KEY)
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is readable only after mount.
+    // localStorage is readable only after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved === "light" || saved === "dark") setPreviewTheme(saved)
   }, [])
   function handleThemeChange(next: PreviewTheme) {

@@ -9,7 +9,7 @@
 // One record, per slug so previews edited in parallel PRs do not collide, and
 // exact in both directions — the same shape as `DARK_OVERRIDE_RULES`. A family
 // that is unused and not here fails the job. A family that is here and is used
-// now, or is no longer declared, fails it too, so the record follows a preview
+// now, or is not declared, fails it too, so the record follows a preview
 // down when a declaration leaves it and cannot sit as headroom. A new entry
 // starts with no line; the failure names the family to add if it must.
 //

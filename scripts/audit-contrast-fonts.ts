@@ -1,29 +1,20 @@
-// The page-side half of the unused-font check: what the sweep reads off
-// a screen it has already opened. The judging is `src/lib/font-usage.ts`.
+// The page-side half of the unused-font check: what the sweep reads off a
+// screen it has already opened. The judging is `src/lib/font-usage.ts`, and
+// which faces count is ADR 0021.
 //
 // A function that runs inside the page, so — like the collector — it cannot
 // import and must not close over anything outside itself.
 //
-// Which faces: the preview's OWN declarations, not every face the document
-// ended up with. `document.fonts` also holds what a shared base stylesheet or
-// an external stylesheet declares (Pretendard Variable, in the online runs
-// where the CDN is not blocked), and those are not the preview's to use or not.
-// So the families are first read off the sheets that belong to the preview —
-// inline `<style>` and its own same-origin files, never `_runtime` — and only
-// faces of those families are returned. A sheet the preview pulls in with
-// `@import` is the preview's own on the same terms: it hangs off a
-// `CSSImportRule`, not off `document.styleSheets`, so the walk follows it.
-// Cross-origin sheets refuse to show their rules and are skipped; that is also
-// what keeps external stylesheets out; this check does not see their faces (ADR 0021).
+// The families are read off the preview's own sheets first and only faces of
+// those families are returned, because `document.fonts` also holds what the
+// shared base stylesheet and external stylesheets declare. An `@import`ed sheet
+// hangs off a `CSSImportRule`, not `document.styleSheets`, so the walk follows
+// it. Cross-origin sheets refuse to show their rules and are skipped.
 //
-// A declaration inside a condition no swept screen meets (a `@media` that never
-// matches) is not in `document.fonts`, so it is not returned here (ADR 0021).
-//
-// What is read: `FontFace.status`, nothing else. `FontFaceSet.load()` would
-// ask for the face — it would change the very thing being observed — and
-// `fonts.ready` is not awaited, because the status of a face the page used is
-// already past `unloaded` once layout has run, which the collection before
-// this call guarantees. A face still `loading` here is reported as it is.
+// Only `FontFace.status` is read. `FontFaceSet.load()` would ask for the face
+// and change what is observed, and `fonts.ready` is not awaited: the collection
+// before this call has run layout, so a face the page used is already past
+// `unloaded`. A face still `loading` here is reported as it is.
 
 import type { FontReading } from "../src/lib/font-usage"
 

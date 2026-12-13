@@ -1,37 +1,26 @@
 // Measure WCAG 2.x contrast across every published preview, in both themes, at
 // the widths the catalogue validates at.
 //
-// Why a browser (issue #359): a preview's colours are OKLCH, `color-mix()` and
-// `var()` chains, and Chromium reports a resolved `color-mix(in oklab, ...)` as
-// an `oklab()` string. The catalogue does not resolve that itself —
-// `src/lib/oklch-convert.ts`'s `oklabToRgb` paints a single token, and parses
-// no computed `oklab()` string, `color-mix()` or `var()` chain — and jsdom
-// resolves neither the cascade nor `var()`. So the page is really rendered and
-// each computed colour is painted onto a canvas and read back as sRGB bytes.
+// Why a browser: a preview's colours are OKLCH, `color-mix()` and `var()`
+// chains, and Chromium reports a resolved `color-mix(in oklab, ...)` as an
+// `oklab()` string. `src/lib/oklch-convert.ts` paints a single token and parses
+// none of those, and jsdom resolves neither the cascade nor `var()`. So the page
+// is rendered and each computed colour is painted onto a canvas and read back as
+// sRGB bytes. For the same reason this cannot live in
+// `src/lib/preview-validator.ts`, which stays dependency-free so the gate cannot
+// fail on a devDependency.
 //
-// A preview below threshold still does not fail the run, and that has not
-// changed: the catalogue carries over a thousand such readings and they are
-// reported, not blocked. What `--check-baseline` adds is a different question —
-// whether the COUNTS have moved away from the table `contrast-baseline.ts` and
-// `docs/preview-contrast-baseline.md` both publish. A new shortfall moves them,
-// and so does a quiet fix, and both should be said out loud. It also holds the
-// measured text rows to `MIN_TEXT_ELEMENTS`, a floor on how much a preview
-// shows rather than on contrast.
-//
-// It also reads, off the same screens, which of a preview's own `@font-face`
-// families the page never asks the browser for, and `--check-baseline` holds
-// those to `UNUSED_FONT_DECLARATIONS` too (ADR 0021). Without the flag the same
+// A reading below threshold does not fail the run. `--check-baseline` holds the
+// per-slug counts to the baseline table (ADR 0007), the measured text rows to
+// `MIN_TEXT_ELEMENTS` (ADR 0013), and the preview's own unused `@font-face`
+// families to `UNUSED_FONT_DECLARATIONS` (ADR 0021). Without the flag the font
 // judgement is printed and blocks nothing.
 //
-// Exit 1 belongs to the self-check alone, which asks whether the measurement
-// itself still works. That is why baseline drift exits 3 and not 1 (so does a
-// thin preview, ADR 0013, and so does an unused font declaration or a font
-// still loading when read, ADR 0021): a broken measurement and a moved number
-// are different findings, and a CI log that spelled them the same way would
-// send a reader to the wrong file. Each prints in a section of its own.
-//
-// It also cannot live inside `src/lib/preview-validator.ts`, which is
-// deliberately dependency-free so the gate cannot fail on a devDependency.
+// Exit codes: 1 belongs to `--self-check` alone (the measurement is broken),
+// 2 is an argument error, 3 is anything `--check-baseline` holds, a font still
+// loading when read included. A broken measurement and a moved number send a
+// reader to different files, so they never share a code, and each prints in a
+// section of its own.
 
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -59,18 +48,11 @@ import type { SweepArgs } from "./audit-contrast-sweep"
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 const PREVIEW_DIR = join(ROOT, "public", "preview")
 
-// The widths .claude/rules/preview.md fixes for preview validation. 976 is the detail page's
-// embed width, historically the blind spot — overflow and media-query colour
-// changes hide at the middle multi-column widths, so 375 alone is not a sweep.
-//
-// Taken from the baseline rather than spelled again here. A second literal
-// would be free to diverge, and the failure would not be a loud one: the sweep
-// would measure widths the table does not describe and report every row as
-// drift.
-//
-// Copied rather than aliased: `SweepArgs.widths` is handed around as a mutable
-// array, and an in-place sort anywhere downstream would otherwise edit the
-// recorded constant that `baselineArgConflicts` compares against.
+// The widths .claude/rules/preview.md fixes for preview validation, taken from
+// the baseline: a second literal could diverge, and the sweep would then report
+// every row as drift. Copied rather than aliased, because `SweepArgs.widths` is
+// a mutable array and an in-place sort downstream would edit the recorded
+// constant that `baselineArgConflicts` compares against.
 const DEFAULT_WIDTHS = [...BASELINE_WIDTHS]
 
 type ThemeArg = "light" | "dark" | "both"
@@ -82,10 +64,7 @@ function fail(message: string): never {
 
 function parseArgs(argv: Array<string>): SweepArgs {
   const args: SweepArgs = {
-    // Spread, for the reason `DEFAULT_WIDTHS` itself is a copy: `SweepArgs.widths`
-    // is a mutable array that travels, and handing out the module-level one
-    // would let an in-place sort added downstream edit the default every later
-    // call reads.
+    // A copy, for the reason `DEFAULT_WIDTHS` is one.
     widths: [...DEFAULT_WIDTHS],
     theme: "both",
     online: false,
@@ -139,12 +118,7 @@ function parseTheme(raw: string): ThemeArg {
   fail(`Error: --theme takes light, dark or both; got "${raw}"`)
 }
 
-/**
- * Every slug with a readable preview, the way the other readers find them.
- *
- * `_runtime` and anything else beginning with an underscore is shared
- * machinery, not an entry — the same filter `scripts/validate-preview.ts` uses.
- */
+/** Every slug with a readable preview, the way the other readers find them. */
 function resolveSlugs(args: SweepArgs): Array<string> {
   const found = readPreviewSlugs(PREVIEW_DIR)
   // Printed, never swallowed. `resolvePreviewLayout` asks callers to treat an
@@ -192,11 +166,6 @@ async function main(): Promise<void> {
     const { selfCheck } = await import("./audit-contrast-oracle")
     const result = await selfCheck(ROOT)
     for (const line of result.lines) console.log(line)
-    // Exit 1 belongs to the self-check alone, and baseline drift (or a thin
-    // preview, ADR 0013, or a font finding, ADR 0021) exits 3 so the two never
-    // wear the same code. A sweep
-    // that merely finds low contrast still exits 0: those readings are
-    // recorded, not blocked.
     if (!result.ok) process.exitCode = 1
     return
   }

@@ -43,9 +43,9 @@ const DOCUMENT_LINKS = [
 
 export const Route = createRootRoute({
   head: ({ matches }) => {
-    // _notFound is an undocumented RouteMatch field (router-core internal,
-    // renamed from `globalNotFound` as of 1.171.19) — flags a match with no
-    // matching route in the tree at all, vs. a route-level notFound() call.
+    // _notFound is an undocumented RouteMatch field (router-core internal) —
+    // flags a match with no matching route in the tree at all, vs. a
+    // route-level notFound() call.
     const isNotFound = matches.some(
       (match) => match.status === "notFound" || match._notFound
     )
@@ -121,15 +121,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="ko" data-theme="light">
       <head>
         <HeadContent />
-        {/* No window.Buffer stub here. One used to exist for gray-matter, which
-            the site no longer runs in the browser — the build reads the
-            frontmatter (virtual:site-frontmatter). The only
-            client code that still looks for Buffer is @tanstack/router-core's
-            RawStream serializer, and it feature-detects it and falls back to
-            atob/btoa - a stub whose `from` returns its input defeated that
-            check and sent it down the Buffer path with no real encoding. If a
-            dependency ever needs Buffer in the browser, polyfill it properly;
-            do not stub it. */}
+        {/* No window.Buffer stub here. The only client code that looks for
+            Buffer is @tanstack/router-core's RawStream serializer, which
+            feature-detects it and falls back to atob/btoa - a stub whose `from`
+            returns its input would defeat that check and send it down the
+            Buffer path with no real encoding. If a dependency ever needs Buffer
+            in the browser, polyfill it properly; do not stub it. */}
       </head>
       <body className="min-h-svh bg-background text-foreground antialiased">
         <JotaiProvider>

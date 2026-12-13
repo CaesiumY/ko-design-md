@@ -43,7 +43,7 @@ const onRollupWarn: NonNullable<RollupOptions["onwarn"]> = (warning, warn) => {
 }
 
 // Shiki and everything it depends on, so none of it lands in vendor-misc,
-// which every page loads up front (#901, src/lib/vendor-chunks.ts).
+// which every page loads up front (src/lib/vendor-chunks.ts).
 const SHIKI_PACKAGES = packageClosure(
   dirname(fileURLToPath(import.meta.url)),
   "shiki"
@@ -185,9 +185,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 
 const config = defineConfig({
   resolve: {
-    // Native tsconfig path alias resolution (vite >= 8). Replaces the
-    // previous `vite-tsconfig-paths` plugin — vite auto-discovers the root
-    // `tsconfig.json` and honors the `paths` field (`@/* → ./src/*`).
+    // Native tsconfig path alias resolution (vite >= 8): vite auto-discovers the
+    // root `tsconfig.json` and honors the `paths` field (`@/* → ./src/*`).
     tsconfigPaths: true,
     // Explicit alias fallback for environments where the native resolver
     // does not apply (notably vitest's SSR worker). Keeps `@/...` imports

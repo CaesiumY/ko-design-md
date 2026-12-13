@@ -80,8 +80,8 @@ describe("acceptsHtml", () => {
 // RFC 9110 12.5.1: when several ranges match a type, the MOST SPECIFIC one
 // decides its quality. So `text/html;q=0, */*` refuses HTML even though the
 // wildcard, taken alone, would accept it - the specific refusal overrides the
-// general acceptance. Reading every matching range independently let the
-// wildcard win and handed HTML to a client that had just ruled it out.
+// general acceptance. Reading every matching range independently would let the
+// wildcard win and hand HTML to a client that just ruled it out.
 describe("media range specificity", () => {
   it.each([
     "text/html;q=0, */*",
@@ -177,7 +177,7 @@ describe("agentResponse", () => {
   // A client that never named a type - `curl`, a crawler, an agent with no
   // Accept header - takes HTML only because `*/*` matches everything, not
   // because it asked for a page. On a path that does not exist there is no page
-  // to render, so the recovery body is what it can actually use (#349).
+  // to render, so the recovery body is what it can actually use.
   it("answers an unknown path with markdown when the client named no type", async () => {
     for (const accept of [undefined, "*/*", ""]) {
       const response = agentResponse(get("/nope", accept))
@@ -226,8 +226,7 @@ describe("agentResponse", () => {
     }
   )
 
-  // These used to reach the framework's hardcoded 500. Every one of them is a
-  // negotiation outcome, not a server fault.
+  // Every one of these is a negotiation outcome, not a server fault.
   it("answers an unsupported type with 406 on a real page", () => {
     expect(agentResponse(get("/", "application/json"))?.status).toBe(406)
     expect(
@@ -241,7 +240,7 @@ describe("agentResponse", () => {
 
   it("answers a dotted path that no handler owns", () => {
     // `/missing.html`, or a typo like `/services/toss/llms.tx`. Treating "has a
-    // dot" as "someone else handles it" sent these back to the SSR rejection.
+    // dot" as "someone else handles it" would send these to the SSR rejection.
     expect(agentResponse(get("/missing.html", "text/markdown"))?.status).toBe(
       404
     )
@@ -262,21 +261,19 @@ describe("agentResponse", () => {
     )
   })
 
-  // A trailing slash used to split the three path families apart: the slug
-  // pattern absorbed it (200), the static-page list did not (a 404 claiming a
-  // real page was missing), and the HTML router redirected. One normalisation
-  // makes all of them agree.
+  // One normalisation makes the path families agree on a trailing slash; the
+  // comment on `normalizePathname` says how they split without it.
   it.each([
     ["/services/toss/", 200],
     ["/about/", 406],
     ["/contact/", 406],
     ["/privacy/", 406],
     ["/nope/", 404],
-    // The router collapses repeats too, so one strip was not enough.
+    // The router collapses repeats too, so one strip is not enough.
     ["/about//", 406],
     ["/services/toss//", 200],
     // Repeats inside the path, not only at the end: the HTML router redirects
-    // `/services//toss` to the real entry, so a markdown 404 there was false.
+    // `/services//toss` to the real entry, so a markdown 404 there is false.
     ["/services//toss", 200],
     ["/services//toss/", 200],
   ] as Array<[path: string, status: number]>)(
@@ -310,9 +307,8 @@ describe("agentResponse", () => {
   })
 
   // The same `/_` prefix also covers paths no mount owns at all. Those fall to
-  // SSR, which rejects a non-HTML Accept with the hardcoded 500 this module
-  // exists to remove - and the is-agentic scanner probes exactly such a path
-  // (`/__ora-404-probe-…`), so the 500 was live (#376).
+  // SSR, whose framework rejection carries no recovery body - and the
+  // is-agentic scanner probes exactly such a path (`/__ora-404-probe-…`).
   it("answers a /_ path no mount owns instead of letting SSR reject it", async () => {
     for (const accept of ["text/markdown", "application/json"]) {
       const response = agentResponse(get("/__ora-404-probe-u1hfek7v", accept))
@@ -333,7 +329,7 @@ describe("agentResponse", () => {
 
   // Only mounts with evidence behind them are excluded. `/_build/` was in that
   // list on the first pass and nothing in this app serves it - a prefix nobody
-  // owns keeps the 500 alive under it, which is the defect this fixes (#376).
+  // owns leaves paths under it with no recovery body, which this guards against.
   it("answers a /_build path, since no mount here owns that prefix", () => {
     expect(
       agentResponse(get("/_build/anything", "text/markdown"))?.status
@@ -359,10 +355,9 @@ describe("agentResponse", () => {
   })
 
   it("never returns a 5xx", () => {
-    // The whole point of this module: the SSR handler answers any non-HTML
-    // Accept with a hardcoded 500, so nothing may reach it. A status is also
-    // always produced - returning undefined here would hand the request back
-    // to that same handler.
+    // Every case here is a negotiation outcome, not a server fault. A status is
+    // also always produced - returning undefined here would hand the request
+    // back to the SSR handler, whose rejection carries no recovery body.
     const paths = [
       "/",
       "/about",
@@ -372,8 +367,8 @@ describe("agentResponse", () => {
       "/missing.html",
       "/services/%ZZ",
       "/deeply/nested/unknown/path",
-      // A `/_` path no mount owns. Absent from this list, the 500 it used to
-      // produce stayed invisible for as long as the prefix covered it (#376).
+      // A `/_` path no mount owns. The asset prefix covers it, so it needs its
+      // own entry here.
       "/__ora-404-probe-u1hfek7v",
     ]
     for (const path of paths) {
@@ -558,9 +553,9 @@ describe("recovery bodies", () => {
   })
 })
 
-// The Vary rules used to live inline in the request middleware, where nothing
-// exercised them short of a production build. They are the part of the
-// framework integration most likely to regress quietly.
+// The Vary rules are the part of the framework integration most likely to
+// regress quietly, and nothing short of a production build exercises the
+// request middleware that calls them.
 describe("applyAcceptVary", () => {
   it("marks a negotiated page as varying by Accept", () => {
     const headers = new Headers()
@@ -603,7 +598,7 @@ describe("applyAcceptVary", () => {
     expect(headers.get("vary")).toBe("Accept")
   })
 
-  // A `/_` path no mount owns has two representations since #376 - markdown
+  // A `/_` path no mount owns has two representations - markdown
   // from this module, the SSR html 404 for everyone else - so the html one
   // must say so, or a shared cache hands an agent the page shell.
   it.each(["/__ora-404-probe-u1hfek7v", "/_probe"])(

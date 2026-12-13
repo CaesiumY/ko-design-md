@@ -40,7 +40,7 @@ import {
 // something the skill prose says — a threshold, a rule id, a command, a file
 // path, a code identifier — against the code or repo fact it names, so a
 // change on the code side makes the prompt follow. Sentences that merely have
-// to be present are not pinned here (#424): rewording a prompt should not
+// to be present are not pinned here: rewording a prompt should not
 // break a test, and keeping a rule is the job of the validators and the
 // reviewer agents.
 
@@ -117,7 +117,7 @@ describe("/design-md machine gates", () => {
     expect(pkg.scripts["validate:previews"]).toContain("validate-preview")
   })
 
-  // #786: Stage 5b builds the colour table and 6a and 6b hand it on. Each
+  // Stage 5b builds the colour table and 6a and 6b hand it on. Each
   // check joins a name on one side to the same name on the other — the package
   // script to the file it runs, the table the command writes to the one the
   // re-research step removes and the dispatches pass, and the dispatch field to
@@ -178,9 +178,8 @@ describe("/design-md machine gates", () => {
   // `primary`), so each slug needs a rewrite rule declared in `src/lib`. A new
   // entry without one contributes nothing and the corpus test fails — on the
   // PR, in CI, with a message the person onboarding has never seen, because the
-  // skill never runs `pnpm test`. The gate existed with no way for the author
-  // to know about it (#246). These assertions pin both ends: the skill names
-  // the two tables, and the two tables still exist under those names.
+  // skill never runs `pnpm test`. These assertions pin both ends: the skill
+  // names the two tables, and the two tables still exist under those names.
   it("tells onboarding to register a preview token alias rule", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
 
@@ -192,7 +191,7 @@ describe("/design-md machine gates", () => {
     expect(skill).toContain("oklch-drift-corpus.test.ts")
 
     // Without these, a rename in src/lib leaves the skill pointing at symbols
-    // that no longer exist and the prose rots silently.
+    // that do not exist and the prose rots silently.
     expect(readRepoFile("src/lib/oklch-drift.ts")).toContain(
       "PREVIEW_TOKEN_ALIASES"
     )
@@ -201,8 +200,8 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // Issue #324: the token gates' coverage ratchet is a row per entry now, and
-  // a new entry owes it one the same way it owes MATCH_FLOOR one. Same wiring,
+  // The token gates' coverage ratchet is a row per entry, and a new entry owes
+  // it one the same way it owes MATCH_FLOOR one. Same wiring,
   // same failure mode if the pointer goes missing — the message lands in CI on
   // a person who never saw the table. Pinned at both ends, in its own test so
   // a failure names which of the two tables the skill stopped mentioning.
@@ -215,7 +214,7 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // Issue #448: the template invites `{{alias-name}}: "{colors.x}"` rows,
+  // The template invites `{{alias-name}}: "{colors.x}"` rows,
   // and an alias named like a role in the entry's own `## Colors` table trips
   // the role-reference-rows guard, which wants a hand-written comparison in
   // CASES. Pinned at both ends: the skill and the format reference name the
@@ -248,8 +247,8 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile("NOTICE")).toContain(EXTERNAL_FONT_LIST_HEADING)
   })
 
-  // The section said "Four more tables" while listing four, then the list grew
-  // and the word stayed (#448). Count the bullets instead of trusting the word.
+  // A word count goes stale when the list grows. Count the bullets instead of
+  // trusting the word.
   it("states how many remaining per-slug registries it lists", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
     const section =
@@ -284,13 +283,13 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // #389. The authoring spec names the properties a `components:` row may
+  // The authoring spec names the properties a `components:` row may
   // carry; the pinned linter decides which it reads — any other is reported
   // as "not a recognized component sub-token" and dropped by standard tools.
   // Read from the linter's own spec config, so an upgrade that changes the
   // list fails here until the prompt follows. The examples the template and
   // the spec show must stay inside it too. The draft gate holds its own copy of
-  // the list and of the Dimension units (#525 — the package exports neither),
+  // the list and of the Dimension units (the package exports neither),
   // pinned to the same file so the gate and the prompt cannot part.
   it("names the component properties the pinned linter reads", () => {
     const specConfig = readRepoFile(
@@ -317,7 +316,7 @@ describe("/design-md machine gates", () => {
     expect([...COMPONENT_DIMENSION_UNITS].sort()).toEqual([...units].sort())
 
     // The gate's copy of the linter's `isTokenReference` (block-scalar component
-    // values are judged by it, #591) — not exported either, so read its body.
+    // values are judged by it) — not exported either, so read its body.
     const linterSource = readRepoFile(
       "node_modules/@google/design.md/dist/linter/index.js"
     )
@@ -354,7 +353,7 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // #525. The prompts hand the components map's form checks to the draft gate
+  // The prompts hand the components map's form checks to the draft gate
   // by rule id — the reviewer adopts them instead of judging — so every id they
   // name has to be one the gate actually raises.
   it("names component rule ids the draft gate raises", () => {
@@ -394,9 +393,8 @@ describe("/design-md machine gates", () => {
 
   // created_at is the catalog's sort key, but nothing in the pipeline would
   // notice its absence: an entry missing it still renders, just pinned to the
-  // bottom of the list. Four entries shipped that way before the field became
-  // required (#194), all because the author template never emitted it. These
-  // assertions pin the three places that have to agree.
+  // bottom of the list. These assertions pin the three places that have to
+  // agree.
   it("wires created_at through the author template, the rubric, and the draft gate", () => {
     const author = readRepoFile(DESIGN_MD_AUTHOR_AGENT)
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_DESIGN)
@@ -431,11 +429,9 @@ describe("/design-md machine gates", () => {
   })
 
   // The fill-in skeleton is only useful if the author subagent is actually
-  // handed it. A template nobody is pointed at is a file that rots — the repo
-  // carried one such artifact until docs/PRD.md was rewritten: a pre-Stitch
-  // skeleton appendix whose Korean headings matched none of the current
-  // sections. These assertions pin the three places that have to agree for the
-  // skeleton to reach the author.
+  // handed it. A template nobody is pointed at is a file that rots. These
+  // assertions pin the three places that have to agree for the skeleton to
+  // reach the author.
   it("wires the design.md template through the skill and the author agent", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
     const author = readRepoFile(DESIGN_MD_AUTHOR_AGENT)
@@ -458,8 +454,8 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // Two stages render the preview at the catalog's widths — 976, the detail
-  // page's embed width and the historical overflow blind spot, among them:
+  // Two stages render the preview at the catalog's widths — the detail page's
+  // embed width among them:
   // Stage 9a3 measures contrast with the CI harness, and Stage 12's responsive
   // sweep probes for overflow by hand. Those widths are a code constant, so both
   // lists are held to it rather than to numbers written here.
@@ -477,7 +473,7 @@ describe("/design-md machine gates", () => {
     expect(widths.join("/")).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
   })
 
-  // PR #221 moved the preview size gate from raw bytes to brotli. The byte
+  // The preview size gate measures brotli, with a raw backstop. The byte
   // figures the prompts give are read out of the gate, so a recalibration
   // that leaves a prompt citing the old number fails here.
   it("states the size gate's own thresholds in the rubric and author prompt", () => {
@@ -503,7 +499,7 @@ describe("/design-md machine gates", () => {
     expect(validator).toContain("file-size-budget")
   })
 
-  // The two content rules PR #221 mechanized. Each validator block message
+  // Two content rules the validator mechanizes. Each validator block message
   // quotes a rubric phrase back at the reader ("component demo, not a swatch
   // catalog" / "standalone type-scale showcase") — that quotation is how a
   // reviewer maps a machine block onto a rubric item without either side
@@ -547,18 +543,17 @@ describe("/design-md machine gates", () => {
     expect(validator).toContain("type-scale-showcase")
   })
 
-  // The swap-anchor block (#321) joins the author prompt the same way: the
+  // The swap-anchor block joins the author prompt the same way: the
   // prompt states the convention in prose, the validator's message quotes the
   // phrase, and no rule id crosses over. Reword one side alone and the block
   // stops pointing at the sentence the author was given.
   it("joins the dark swap-anchor block to the author prompt by phrase", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
     const validator = readRepoFile("src/lib/preview-validator.ts")
-    // A phrase only this rule uses: "defined by the node in front of it" was in
-    // the insert bullet before the rule existed, so deleting the rule's own
-    // bullet left that assertion green. It is looked for in the block call, not
-    // the whole file, because the rule's header comment says it too — a
-    // reworded message would still have matched.
+    // A phrase only this rule uses: a phrase another bullet also carries stays
+    // green with the rule's own bullet deleted. It is looked for in the block
+    // call, not the whole file, because the rule's header comment says it too —
+    // a reworded message would still match.
     const call =
       /block\(\s*"dark-swap-anchor",[\s\S]*?\n\s*\)/.exec(validator)?.[0] ?? ""
     expect(call, "the dark-swap-anchor block call").not.toBe("")
@@ -575,7 +570,7 @@ describe("/design-md machine gates", () => {
   // are the halves that actually break: the three surfaces must agree with
   // each other (updating two and forgetting the third is the realistic
   // mistake), and the line must sit inside the raw hard cap it is supposed to
-  // keep an author away from. The ratio-based reasoning that produced 150
+  // keep an author away from. The ratio-based reasoning behind the line
   // lives beside the brotli constants in preview-validator.ts, where a
   // recalibration will be read.
   it("keeps the raw self-check line consistent and inside the raw cap", () => {
@@ -617,10 +612,8 @@ describe("/design-md machine gates", () => {
   // implementation detail it cannot act on, and the phrase-level join stops
   // being the only thing holding the two surfaces together.
   //
-  // This is not hypothetical. Writing "the swatch-catalog clause above" in the
-  // rubric put one id into the docs during this very change; review caught the
-  // hyphen. Deriving the id list from the validator keeps the guard honest as
-  // rules are added.
+  // An id slips in easily ("the swatch-catalog clause above"). Deriving the id
+  // list from the validator keeps the guard honest as rules are added.
   it("keeps validator rule ids out of the skill prompts and rubrics", () => {
     const validator = readRepoFile("src/lib/preview-validator.ts")
     // The CLI defines a few ids of its own inline, as `rule: "…"` (a missing
@@ -638,7 +631,7 @@ describe("/design-md machine gates", () => {
         // the one the report is built with.
         STAGED_CONTRAST_RULE,
         // Its thin-preview item too. The docs find that item by its section,
-        // as they find every other one (#682) — see "names the thin-preview
+        // as they find every other one — see "names the thin-preview
         // item by the section the 9a3 report gives it".
         STAGED_THIN_RULE,
         // And the unused-font item, found in the docs by its section
@@ -671,8 +664,8 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The draft gate's frontmatter is read by one module now (docs/adr/0011,
-  // #589), and the rules that reconciled two readers are gone. A prompt that
+  // The draft gate's frontmatter is read by one module (docs/adr/0011), and
+  // the rules that reconciled two readers are gone. A prompt that
   // still teaches one would send the author after a block that never comes —
   // or, worse, to re-quote and re-indent a file that was fine.
   it("names none of the draft-gate rules #589 retired", () => {
@@ -708,8 +701,7 @@ describe("/design-md machine gates", () => {
   })
 
   // The rubric states how many static-scan patterns it lists. A bullet added
-  // without the count is the drift nobody would notice, and it happened in
-  // the very change that added the sixth.
+  // without the count is the drift nobody would notice.
   it("keeps the rubric's stated static-scan pattern count equal to its bullet count", () => {
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
     // The section runs to the next heading, whichever it is, so a section
@@ -737,11 +729,11 @@ describe("/design-md machine gates", () => {
     ).toBe(expected)
   })
 
-  // Issue #404. Two facts the prose states that something else decides: the
-  // number of Stage 2 follow-up questions (an intake agent asks as many as the
-  // sentence says, so a stale count drops the last one — the board question,
-  // when #404 added it), and the research-collector's tool list, which is why
-  // Stage 4c's handover has to expand a directory into files.
+  // Two facts the prose states that something else decides: the number of
+  // Stage 2 follow-up questions (an intake agent asks as many as the sentence
+  // says, so a stale count drops the last one), and the research-collector's
+  // tool list, which is why Stage 4c's handover has to expand a directory into
+  // files.
   it("keeps Stage 2's question count and the Stage 4c directory expansion honest", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
 
@@ -776,8 +768,8 @@ describe("/design-md machine gates", () => {
     // Stage 2 accepts a directory for convenience, so the handover has to
     // expand it. research-collector has no `Bash` to list a directory and
     // `Read` cannot open one, which makes a directory string a source that is
-    // silently never read — the "value is right, the place is wrong" failure
-    // this PR documents elsewhere. Both halves are asserted: if the agent ever
+    // silently never read — the value is right, the place is wrong. Both
+    // halves are asserted: if the agent ever
     // gains `Bash`, the first fails and whoever added it reads this comment
     // before deciding the prose can relax.
     const collectorTools = /^tools: (.+)$/m.exec(
@@ -793,9 +785,7 @@ describe("/design-md machine gates", () => {
     ).not.toContain("Bash")
     // Scoped to the handover paragraph, not the whole stage: 4c's preflight
     // already says a directory is expanded and its files read, so a
-    // stage-wide match stayed green with the handover's own sentence deleted.
-    // The mutation that proved it: replacing the paragraph with "Append every
-    // approved path to `screenshot_paths`" left all assertions passing.
+    // stage-wide match stays green with the handover's own sentence deleted.
     const handover = /\*\*On approval[\s\S]*?(?=\n\n)/.exec(gate)?.[0] ?? ""
     expect(handover, "Stage 4c must have an on-approval handover").not.toBe("")
     expect(
@@ -806,10 +796,8 @@ describe("/design-md machine gates", () => {
 
   it("expects as many research.md sections as research-collector declares", () => {
     // Stage 5 counts `^## ` lines in research.md to catch a malformed file.
-    // The collector lists ten sections — nine content sections and
-    // `## Sources` — while the skill expected nine, so a well-formed file
-    // never matched the number it was checked against. Derived, not
-    // restated: the expected count is read from the collector's own list.
+    // Derived, not restated: the expected count is read from the collector's
+    // own list (`## Sources` included), so a well-formed file matches it.
     const declared = readRepoFile(RESEARCH_COLLECTOR_AGENT).match(
       /^\d+\. `## /gm
     )
@@ -821,12 +809,8 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // Issue #404, the other half. The same instruction produced three procedures
-  // and the skill absorbed two. The third — comparing the finished preview back
-  // against the board — left a mark anyway: 4c's asymmetry note said approving
-  // a board "pays off at Stage 12", and the audit:oklch caveat said checking the
-  // application site was "Stage 12's work and a human's", while `## Stage 12`
-  // held no such step. Prose naming a stage is the only pointer a reader has;
+  // The skill's prose sends comparing the finished preview back against the
+  // board to Stage 12. Prose naming a stage is the only pointer a reader has;
   // when the stage does not carry it, the reader believes the comparison is
   // automatic and stops looking. This pins that Stage 12 holds the step and that
   // its pointer resolves.
@@ -841,20 +825,17 @@ describe("/design-md machine gates", () => {
 
     // Scoped to the step, not the stage: step 11 already sweeps both themes at
     // four widths, so a stage-wide match for "theme" or "board" would stay
-    // green with the cross-check deleted — the vacuous-assertion failure this
-    // file has already hit once (see the dark-swap anchor note).
+    // green with the cross-check deleted (see the dark-swap anchor note).
     const step =
       /^\d+\. \*\*Design-board cross-check[\s\S]*?(?=^\d+\. )/m.exec(
         stage12
       )?.[0] ?? ""
     expect(step, "the cross-check must be its own numbered step").not.toBe("")
 
-    // Its cross-reference has to resolve. The first draft of this sentence
-    // said the blind spot was noted "under Stage 9"; it is under Stage 10's
-    // `### Preview token alias registration`. A pointer naming a stage that
-    // does not hold the thing is the exact defect this step exists to end, and
-    // it got reproduced inside the fix for it — so the pointer is checked here
-    // instead of being left to a reader who will believe it.
+    // Its cross-reference has to resolve. A pointer naming a stage that does
+    // not hold the thing is the exact defect this step exists to end, so the
+    // pointer is checked here instead of being left to a reader who will
+    // believe it.
     const pointer = /see \*\*([^*]+)\*\* in (Stage \d+)/.exec(step)
     if (pointer === null)
       throw new Error(
@@ -878,7 +859,7 @@ describe("/design-md machine gates", () => {
     ).toBe(true)
   })
 
-  // Issue #442 / ADR 0009: Stage 9a3 renders the staged preview and writes its
+  // ADR 0009: Stage 9a3 renders the staged preview and writes its
   // contrast observation into the machine report 9a2 just wrote. Each check
   // here joins the skill's command to something outside the prose — the script
   // package.json runs, the flags that script parses, the report path the
@@ -926,8 +907,8 @@ describe("/design-md machine gates", () => {
 
   // The reviewer reads both its own prompt and the rubric (`rubric_path`), so a
   // scoring rule written in each drifts into two rules that score the same
-  // measurement in opposite directions — PR #513's first draft did exactly
-  // that. The rule lives once, in the rubric's Item 5; the prompt only points
+  // measurement in opposite directions. The rule lives once, in the rubric's
+  // Item 5; the prompt only points
   // at it, and this pins that the pointer lands inside Item 5.
   it("points the reviewer at the rubric's render-observation rule instead of restating it", () => {
     const reviewer = readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)
@@ -947,12 +928,12 @@ describe("/design-md machine gates", () => {
     ).toContain(`**${label}.**`)
   })
 
-  // The thin-preview item (#680) is scored under Item 4 and reported on its
+  // The thin-preview item is scored under Item 4 and reported on its
   // own line at Stage 13. Like every other machine item, the docs find it by
   // the words its `section` starts with, never by its rule id (which the
   // guard above keeps out of them) — so those words are the join, and a
   // section reworded in code would leave the rubric and the orchestrator
-  // looking for an item that no longer exists, and reading its absence as a
+  // looking for an item that does not exist, and reading its absence as a
   // preview that clears the floor.
   it("names the thin-preview item by the section the 9a3 report gives it", () => {
     const [thin] = observedRender([], {
@@ -1225,7 +1206,7 @@ describe("/design-md machine gates", () => {
   // if they collapse: "no board existed", "compared, nothing disagreed", "never
   // ran". SKILL.md hands this rule to this test in so many words ("that is what
   // the contract test pins"), so it stays though it reads the skill alone — with
-  // it gone, nothing would hold the rule the prompt says is held (#424).
+  // it gone, nothing would hold the rule the prompt says is held.
   it("reports the board cross-check's four states distinctly", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
     const report = skill.slice(
@@ -1285,18 +1266,16 @@ describe("/design-md machine gates", () => {
     ).toEqual(headings)
   })
 
-  // Issue #394. The skill never mentioned reduced motion, so new previews
-  // arrived running infinite animations for readers who asked for none — #393
-  // fixed eight by hand. Triage settled on ONE form: a single global
-  // `!important` reset outside the dark sheet, spinners included. Two facts
-  // carry it. `!important` beats any ordinary `[data-theme="dark"]` rule that
-  // sets motion, whatever the specificity, so the block need not be written
-  // twice — which is why no motion declaration is itself `!important`.
-  // And the contrast sweep renders under reduce: toss's loading dots, left
-  // pulsing, changed its non-text row count from run to run, which is why
-  // there are no exceptions. The block's content is held to that decision
-  // below; the rubric and the reviewer are compared against the author's fence
-  // rather than against a third copy kept here.
+  // A preview must not run animations for readers who asked for none, and the
+  // skill teaches ONE form for that: a single global `!important` reset outside
+  // the dark sheet, spinners included. Two facts carry it. `!important` beats
+  // any ordinary `[data-theme="dark"]` rule that sets motion, whatever the
+  // specificity, so the block need not be written twice — which is why no
+  // motion declaration is itself `!important`. And the contrast sweep renders
+  // under reduce: an animation left running changes the row counts from run to
+  // run, which is why there are no exceptions. The block's content is held to
+  // that decision below; the rubric and the reviewer are compared against the
+  // author's fence rather than against a third copy kept here.
   it("teaches one reduced-motion form on the author, the rubric, and the reviewer", () => {
     const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
     const block = reducedMotionBlock(author, "preview-html-author.md")
@@ -1317,8 +1296,8 @@ describe("/design-md machine gates", () => {
       "*, *::before, *::after"
     )
     // No exceptions: every declaration stops motion outright. A slowed
-    // spinner (`animation-duration: 3s`, the form codeit shipped before #443) is the exception that
-    // would come back first.
+    // spinner (`animation-duration: 3s`) is the exception most likely to be
+    // written.
     const declarations = body
       .split(";")
       .map((d) => d.trim())
@@ -1348,7 +1327,7 @@ describe("/design-md machine gates", () => {
 
     // The "no exceptions" reason is that the sweep renders under reduce. If
     // the sweep stops doing that, the prompt is defending a rule with a reason
-    // that no longer exists — this is where that becomes visible.
+    // that does not hold — this is where that becomes visible.
     expect(
       readRepoFile("scripts/audit-contrast-sweep.ts"),
       "the author prompt justifies no exceptions by the contrast sweep rendering under reduce"

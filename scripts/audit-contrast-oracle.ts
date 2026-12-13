@@ -3,31 +3,16 @@
 // A sweep that reports no failures is either good news or a broken collector,
 // and nothing in the numbers tells the two apart. So the audit is pointed at a
 // file whose defects are already known: samsung-one-ui as it stood before
-// `2ead71d`, the commit that fixed the seven rows issue #359 tabulates.
+// `2ead71d`, the commit that fixed the rows `ANCHORS` lists. Their numbers are
+// that commit's own accounting — its message and its issue's table, not this
+// file's output.
 //
-// The table below is that commit's own accounting — its message and the issue
-// body, not this file's output. Each row names WHERE the value has to appear,
-// because "3.01 turned up somewhere among a few hundred readings" is not a
-// check anything can fail.
-//
-// WHAT THIS FIXTURE CANNOT COVER, AND WHAT DOES. One branch of the collector
-// cannot get an anchor here: the `paintBlockers` run over the layers BEHIND a
-// non-text surface, which is where a filtered ancestor's pre-filter
-// `background-color` was once judged as though it were the colour on screen.
-// Reaching it needs a `filter` or a wide inset `box-shadow` on something behind
-// a measured surface, and samsung's file has neither. Adding one would end the
-// fixture's only claim to authority — that it is a file whose defects are
-// already known, unedited.
-//
-// No shipped preview has the shape either. Six of them declare `filter` and
-// none puts it behind a small text-free surface — toss filters its buttons,
-// which carry their own label, so its filter is caught on the TEXT path. So
-// the branch is covered by a synthetic fixture (#399), written for this check
-// alone. Its authority is of a different kind and the two are kept apart:
-// nothing in it is a record of a past defect, and every expectation on it is
-// derived from its CSS by hand, next to the anchor that claims it. Form-control
-// text (#400) and readings over a background image (#402) are covered the
-// same way, each by a synthetic fixture of its own.
+// Each anchor names WHERE its value has to appear, because "3.01 turned up
+// somewhere among a few hundred readings" is not a check anything can fail.
+// Collector branches the samsung file does not reach are covered by synthetic
+// fixtures, each expectation derived by hand next to the anchor that claims it.
+// Why the record and the synthetic fixtures are kept apart:
+// `scripts/fixtures/README.md`.
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -41,14 +26,8 @@ import type { Blocker, ControlTextSource } from "../src/lib/contrast"
 import type { Finding, Judgement, Theme } from "../src/lib/contrast-report"
 import type { FontReading } from "../src/lib/font-usage"
 
-// The fixture is a committed file, not a `git show` of history.
-//
-// `2ead71d` is a commit on PR #291's branch and this catalogue merges with
-// squash, so it never became an ancestor of `main`: `git merge-base
-// --is-ancestor 2ead71d HEAD` says no and `git rev-list --all` does not list
-// it. Reading it out of history worked only in a clone that still held the
-// branch's objects — which is to say, on the machine that wrote this, and
-// nowhere else. See `scripts/fixtures/README.md`.
+// A committed file, because `2ead71d` is not reachable from `main`'s history:
+// `scripts/fixtures/README.md`.
 const FIXTURE_FILE = join(
   "scripts",
   "fixtures",
@@ -99,8 +78,7 @@ interface Anchor {
 }
 
 const ANCHORS: Array<Anchor> = [
-  // Issue #359's table, seven rows — the hover row covers both themes, so eight
-  // readings.
+  // The issue's table. Its hover row covers both themes, so it is two anchors.
   {
     id: "dark accent button label",
     pathEnds: "button.btn.btn-contained-high",
@@ -174,7 +152,7 @@ const ANCHORS: Array<Anchor> = [
     after: 3.58,
     basis: "fill",
   },
-  // Two more the commit message accounts for that the issue table folded away.
+  // Rows the commit message accounts for and the issue table folds away.
   {
     id: "light radio border",
     pathEnds: "div.li > span.radio",
@@ -241,7 +219,7 @@ interface PathAnchor {
    * CSS — the derivation sits next to the anchor that claims it.
    */
   ratio?: number
-  /** Where a text reading's text came from (#400); see `Finding.source`. */
+  /** Where a text reading's text came from; see `Finding.source`. */
   source?: ControlTextSource
   /**
    * The claim is that NO reading of this kind exists at the path — an empty
@@ -294,7 +272,7 @@ const PATH_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
- * The synthetic fixture's claims (#399): the same dot over three panels, and
+ * The synthetic fixture's claims: the same dot over three panels, and
  * only the panel differs.
  *
  * The control is there so the other two cannot pass by the dot not being
@@ -345,7 +323,7 @@ const SYNTHETIC_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
- * The background-image fixture's claims (#402): a gradient is judged by every
+ * The background-image fixture's claims: a gradient is judged by every
  * colour it can paint, and held when those colours disagree.
  *
  * Every colour is an achromatic OKLCH, so relative luminance is L³, the text
@@ -423,7 +401,7 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
- * The pseudo-element fixture's claims (#691): a painted pseudo-element holds a
+ * The pseudo-element fixture's claims: a painted pseudo-element holds a
  * reading only when it can reach the line read — its box overlaps the line's
  * box, or the box or what it paints cannot be pinned down.
  *
@@ -436,13 +414,12 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  * and well under the panel's 120px, so the y range is not its:
  *
  * - `.side` draws a block level with the line at x 0..60 of the panel, so the
- *   block is not in the way and the run is judged — a pass at 21. Before
- *   #691 any painted pseudo-element held it. The block is over-constrained
- *   (`left: 0; right: 100px; width: 60px`), and placed from `right` it would
- *   sit at x 140..200 over the line: the pass also says the box came from
- *   `left`.
- * - `.cover` washes the whole panel, line included, with 10% black. Since
- *   #692 it is composed where it paints: its `::before` and the run are both
+ *   block is not in the way and the run is judged — a pass at 21. The block
+ *   is over-constrained (`left: 0; right: 100px; width: 60px`), and placed
+ *   from `right` it would sit at x 140..200 over the line: the pass also says
+ *   the box came from `left`.
+ * - `.cover` washes the whole panel, line included, with 10% black. It is
+ *   composed where it paints: its `::before` and the run are both
  *   positioned with `z-index` auto, so document order puts the wash under
  *   the run, over the white panel. The canvas reads 10% black back at alpha
  *   26/255 (25.5 rounded), turning white into rgb(229), luminance 0.7835:
@@ -455,8 +432,8 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   root's `scrollTop` off a second time would lift the box clear and read
  *   21.
  * - `.mark` lays a band at y 62..76 under the lower part of the line: clear of
- *   its centre (y 60), over its rect (down to about y 69). The run is held. Testing the
- *   centre alone would release it and read the panel, a pass at 21.
+ *   its centre (y 60), over its rect (down to about y 69). The run is held.
+ *   Testing the centre alone would release it and read the panel, a pass at 21.
  * - `.grid` places both its run and its wash in the second of two 150px grid
  *   columns. The wash's `left: 0` is an offset from that grid area, so it
  *   covers the run, and a grid placement on a pseudo-element holds the
@@ -485,7 +462,7 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   y 40..80, over the line. Paint past the box holds the reading; read from
  *   the box alone, the run would be a pass.
  *
- * Those that follow are #692's: which side of the text a pseudo-element
+ * Those that follow are about which side of the text a pseudo-element
  * covering the line paints on, and what that does to the colours.
  *
  * - `.disc` raises its run (`position: relative; z-index: 1`) over a 120px
@@ -560,14 +537,14 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   since the wash puts the panel in front, where it would read a pass.
  * - `.between` lays the panel's grey wash under a wrapper that paints no
  *   background but turns what is behind it black by a `::before` with only a
- *   `backdrop-filter`, not read: held,
- *   where read as the grey alone it would pass at 5.32. The wrapper is the
+ *   `backdrop-filter`, not read: held, where read as the grey alone it would
+ *   pass at 5.32. The wrapper is the
  *   run's ancestor, so its `::before` is read past the stack too and holds
  *   it on its own.
  * - `.selfdraw` lays the `.cover` wash under a run whose own `::before`
  *   turns what is behind it black by a `backdrop-filter` in its negative
- *   layer, not read: held, where
- *   read as the wash over white it would pass at 16.67.
+ *   layer, not read: held, where read as the wash over white it would pass
+ *   at 16.67.
  * - `.beyond` raises its run over the grey wash of a panel that is no
  *   stacking context, under a black `::before` of a later sibling taking no
  *   pointer events: held, where read as the grey over white it would pass.
@@ -622,8 +599,7 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  * - `.pastescape` puts that clip on the owner of the wash, a static 40px
  *   wrapper whose absolute `::before` is placed in the panel, outside the
  *   clip, as is the absolute run inside the wrapper: the run's ends sit on
- *   the wash, 1.55, a fail; released it would
- *   read 21. Held.
+ *   the wash, 1.55, a fail; released it would read 21. Held.
  * - `.pastimage` is `.past` with a `::before` that paints only a filled
  *   60px `border-image` of flat oklch(0.3 0 0) over the panel: on screen
  *   rgb(45) to rgb(46) as the gradient rounds, about 1.55, a fail, where the
@@ -666,29 +642,29 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
  *   span's rect holds the line and released it would read 21. Held.
  * - `.tail` puts a border triangle, no background, on the `::before` of an
  *   empty block behind the run that is no ancestor of it: its top band,
- *   x 140..160 and y 46..66, crosses the line's centre, so held (#699).
+ *   x 140..160 and y 46..66, crosses the line's centre, so held.
  *   Collected for a background alone, the triangle is not seen at all and
  *   the run reads 21.
  * - `.frame` draws a 4px black border around the whole panel from its own
  *   `::before`, no background: the box covers the line, the bands miss it,
- *   so a pass at 21 (#699). Tested by the box alone, it is held.
+ *   so a pass at 21. Tested by the box alone, it is held.
  * - `.inkbox` lays `.cover`'s wash under the run, with an `::after` that
  *   draws a border on a small box clear of the line and 80px glyphs that
  *   spill from it over the line: not read, so the wash is held. Read by its
  *   border, its box misses the line and the run reads 16.67, a pass.
  * - `.hairline` draws a 2px black inset shadow round the whole panel from
  *   its own `::before`, no background: the box covers the line, the ring
- *   misses it, so a pass at 21 (#702). Tested by the box alone, it is held.
+ *   misses it, so a pass at 21. Tested by the box alone, it is held.
  * - `.cast` puts a grey block clear of the line at the panel's top, with a
- *   black shadow 50px down across the line, under the run: held (#702).
+ *   black shadow 50px down across the line, under the run: held.
  *   With no shadow counted, the box misses the line and the run reads 21.
  * - `.distant` puts a black block at the panel's foot with a shadow 4px
- *   further down, both clear of the line: a pass at 21 (#702). Held for any
- *   shadow at all, as before, it is not judged.
+ *   further down, both clear of the line: a pass at 21. Held for any shadow
+ *   at all, it would not be judged.
  * - `.smudge` is `.tail` with a black shadow round a small box for the
- *   triangle, across the line: held (#702). Not collected for its shadow,
+ *   triangle, across the line: held. Not collected for its shadow,
  *   the run reads 21.
- * - `.lasso` is the same with an outline round the small box: held (#702).
+ * - `.lasso` is the same with an outline round the small box: held.
  *   Not collected for its outline, the run reads 21.
  */
 const PSEUDO_ANCHORS: Array<PathAnchor> = [
@@ -1393,7 +1369,7 @@ const CANVAS_STOP_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
- * The form-control fixture's claims (#400): text that is on screen but that
+ * The form-control fixture's claims: text that is on screen but that
  * the text pass does not measure, so the collector has to read it from the
  * control.
  *
@@ -1510,8 +1486,8 @@ const FORM_ANCHORS: Array<PathAnchor> = [
  * The weakest reading at an anchor.
  *
  * An anchor names a kind of element, not one node: samsung renders the accent
- * button three times. They agree, and taking the worst is what a reader would
- * do anyway.
+ * button more than once. Those readings agree, and the weakest is the one a
+ * reader would judge the page by.
  */
 function atAnchor(
   findings: Array<Finding>,
@@ -1555,22 +1531,19 @@ function describePath(anchor: PathAnchor, found: Finding): string {
  * the next line. Left to the document's `scroll-behavior`, a preview that asked
  * for `smooth` would turn that scroll into an animation the synchronous
  * collector never waits for, and every reading below the first screen would be
- * taken from where the page was, not where it went. No preview declares it
- * (#490), so the default pass alone cannot tell a collector that ignores the
+ * taken from where the page was, not where it went. No preview declares it,
+ * so the default pass alone cannot tell a collector that ignores the
  * declaration from one that obeys it. The second pass can.
  *
  * Expected values are the same records as the default pass — the issue and the
  * commit, never the default pass's own output — so a collector that broke in
  * both passes alike would still fail here.
  *
- * What it pins is the default-state collection. The hover re-collection does
- * scroll — a working default collection leaves the fixture about 1,900px
- * down, so the accent button every hover anchor names starts above the
- * viewport — but a collector whose scrolls never land also never leaves the
- * top of the page, and then that button is on screen anyway. Measured: with
- * the scroll left to `smooth`, the default collection ended at `scrollY` 0 and
- * every hover anchor still passed. So the hover re-collection is held only
- * because it runs the same `collectContrast` and the same `bringIntoView`.
+ * What it pins is the default-state collection. A collector whose scrolls
+ * never land never leaves the top of the page either, where the accent button
+ * every hover anchor names is on screen anyway, so the hover anchors pass
+ * regardless. The hover re-collection is held only because it runs the same
+ * `collectContrast` and the same `bringIntoView`.
  */
 interface Variant {
   name: string
@@ -1634,14 +1607,10 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     })
     const page = await context.newPage()
 
-    // The fixtures take turns at the one virtual path, so every collection
-    // says what must be served there — the document, or `null` for a page under
-    // `public/` that does not use the path. It is required and always set —
-    // `null` empties the path, which then answers 404 — so a call cannot
-    // measure whichever fixture the previous one left behind. Each fixture also
-    // gets its own query string, which the server ignores: nothing here sends
-    // caching headers, so this only guards against a cache keeping one document
-    // under the other's URL.
+    // The fixtures take turns at the one virtual path, so every call says what
+    // is served there (`null` empties it, which answers 404) and cannot measure
+    // the fixture the previous call left behind. The query string, which the
+    // server ignores, keeps a cache from holding one document under another's URL.
     const collect = async (
       url: string,
       slug: string,
@@ -1862,14 +1831,10 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       )
       for (const anchor of CANVAS_STOP_ANCHORS) checkPath(canvasStop, anchor)
 
-      // The unused-font reading. The fixture declares seven families:
-      // the three its text asks for must read as used (one of them only on
-      // hover, one only in the dark theme), the four nothing sets as unused.
-      // Held in both directions on purpose — a reader that returns
-      // nothing, or that calls everything requested, or that never walks into
-      // the `@media` group, follows no `@import` or drops a linked sheet, or
-      // looks before a hover or dark rule has asked for its face, fails one of
-      // these, where a check that only looked for "no unused font found"
+      // Held in both directions: a reader that returns nothing, calls
+      // everything requested, skips the `@media` group, an `@import` or a
+      // linked sheet, or looks before a hover or dark rule has asked for its
+      // face fails one of these, where a check for "no unused font found"
       // would pass on any of them.
       heading("fonts the text uses, and fonts it does not")
       server.setOracle(fontFixture, fontSheets)
@@ -1924,12 +1889,10 @@ export async function selfCheck(root: string): Promise<CheckResult> {
         `exactly the fixture's seven families are read, got ${fontUsage?.families.length ?? 0}`
       )
 
-      // `CSS.forcePseudoState` is accepted and ignored when it is handed a
-      // node id the document no longer has, so a hover pass can look like it
-      // ran and measure nothing. The fixture's light accent button reads 4.51
-      // at rest and 3.60 hovered; if those come back equal the forcing did not
-      // take, and the anchor checks above would have been comparing the
-      // resting value.
+      // `CSS.forcePseudoState` accepts and ignores a node id that is gone
+      // from the document, so a hover pass can look like it ran and measure
+      // nothing. The light accent button reads differently at rest and
+      // hovered; equal readings mean the forcing did not take.
       lines.push("")
       const rest = atAnchor(before, {
         ...ANCHORS[1],
@@ -1947,12 +1910,9 @@ export async function selfCheck(root: string): Promise<CheckResult> {
         `hover was really forced: at rest ${restText}, hovered ${hoverText}`
       )
 
-      // Every anchor on the shipped file clears its threshold. This is about
-      // the ten rows the fix moved, not about the file as a whole: "the
-      // catalogue has no failures" is a claim the sweep's report makes, and
-      // wiring it in here would break the self-check every time the sweep found
-      // something new — which it did, the first time hover worked, on a
-      // `.btn-flat:hover` pair issue #359 never listed.
+      // The anchors only, not the file as a whole: "the catalogue has no
+      // failures" is the sweep's report's claim, and here it would break the
+      // self-check every time the sweep found something new.
       const unfixed = ANCHORS.filter((anchor) => {
         const found = atAnchor(after, anchor)
         return found === undefined || found.verdict === "fail"

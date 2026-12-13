@@ -8,10 +8,10 @@ interface Props {
   slug: string
 }
 
-// Pinned as the accessible name so it survives the swap to "복사됨". This
-// button's name used to come from its own text, which meant the confirmation
-// depended on a screen reader re-announcing a focused control whose name
-// changed — behaviour that varies by AT. The live region beside the button
+// Pinned as the accessible name so it survives the swap to "복사됨". A name
+// taken from the button's own text would make the confirmation depend on a
+// screen reader re-announcing a focused control whose name changed —
+// behaviour that varies by AT. The live region beside the button
 // carries it instead, matching InlineCopyButton and SwatchCard.
 const IDLE_LABEL = "DESIGN.md 전체 복사"
 

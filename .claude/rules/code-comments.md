@@ -33,22 +33,28 @@ paths:
 ## 형식과 범위
 
 - 주석 언어는 바꾸지 않는다.
-- 주석이 든 줄은 100자를 넘기지 않는다.
-- 색 값(`#000`, `#FFFFFF`)은 이슈 번호가 아니다.
 - 코드 파일의 주석만 다룬다. `services/*.md` 의 토큰 노트와 YAML 주석, 마크다운 문서, 생성 파일
   (`src/routeTree.gen.ts`)은 대상이 아니다.
 
-## 주석만 바꾼 PR
+## 검사가 막는 것
 
-`pnpm comments:compare [--base <ref>]` 가 기준(기본 `origin/main`)과의 merge-base 와 작업 트리의 코드를 주석을
-뺀 상태로 비교한다. 줄바꿈, 그리고 Prettier 가 줄 수에 따라 넣고 빼는 괄호와 끝 쉼표는 차이로 보지 않는다. 다만 주석 안
-줄바꿈이 구문을 바꾸면(`return /*` 다음 줄 `*/ 1` 처럼 문장이 끊기는 경우) 차이로 본다.
+`pnpm test` 의 `src/lib/comment-lint.test.ts` 가 추적 중인 코드 파일의 주석을 모두 읽어 아래 셋을 파일과 줄과
+이유로 찍고 실패한다. 검사는 정해 둔 꼴만 막는다. 그 밖의 번호(`GH-432`, 백틱 안의 번호)와 지난 일 이야기는
+위 「지우는 주석」대로 리뷰가 계속 본다.
 
-- 코드가 같으면 통과한다.
-- 코드가 다르면 파일과 첫 차이의 위치를 찍고 실패한다. 더하거나 지운 파일, 파싱되지 않는 파일도 실패다.
-- 지시문 주석(`@ts-expect-error`, `eslint-disable`, `@vite-ignore`, `@vitest-environment` 등)은 코드로 본다. 지시문
-  뒤의 이유 글은 고쳐도 된다. 줄에 붙는 지시문(`eslint-disable-line`, `eslint-disable-next-line`, `@ts-expect-error`,
-  `@ts-ignore`)은 붙는 줄의 코드가 달라져도 차이로 본다.
-- 테스트 이름(`describe`, `it`, `test` 의 첫 인자)만 바뀐 곳은 실패하지 않고 따로 목록으로 낸다.
+- 이슈와 PR 번호(`#123`, `PR #545`, `issue 222`, 이슈와 PR 주소). 색 값, 백틱 안의 코드, 문자 참조(`&#106;`)는
+  번호가 아니다. 색 값은 6자리나 8자리 hex(`#808080`, `#00000008`), 글자가 섞인 hex(`#FFFFFF`), 검정 `#000`, 소문자 CSS
+  선언 뒤의 짧은 hex(`color: #222`, `border: 1px solid #333`)다. 숫자만 있는 다른 짧은 hex 를 글에 쓰려면 백틱으로
+  감싼다.
+- 과거 말투. 위 「지우는 주석」의 말은 예시이고, 검사가 막는 목록은 `src/lib/comment-lint.ts` 의 `PAST_TENSE` 한 곳에
+  있다. 현재형과 현재완료 수동태(`is used to`, `It's used to`, `is often used to`, `has been used to`)는 통과하고
+  `was used to` 는 막는다. be 동사와 `used to` 사이에 두 낱말까지 받되 `was`, `were`, 주어 대명사는 받지 않으므로
+  `is what we used to` 는 막고 `is what used to` 는 지나간다. `'s`, `'re` 는 바로 뒤의 `used to` 만 받는다. `'s` 는
+  소유격(`the app's old loader used to`)일 수 있어서다. 주석은 줄마다 따로 읽으므로 두 줄에 걸친 말도
+  지나간다. 지나가는 이 둘은 리뷰가 본다. 「더 이상」, `anymore` 처럼 지금의 한계에도 쓰는 말도 목록에 없으니 리뷰가
+  본다. 거꾸로 지금 일을 말하는데 걸리는 꼴(be 없는 `used to`, 대명사가 낀 의문문 `is it used to`, `are you used to`,
+  "앞서"라는 뜻의 `previously`, 「렌더 이전에는」)은 그 주석에 적어 두었고, 고쳐 쓰면 통과한다.
+- 주석이 든 줄 가운데 100자를 넘는 줄. 코드까지 줄 전체를 글자 수로 센다. 린트와 타입 지시문 줄도 같다. 이유가
+  길면 지시문 위 줄에 따로 쓴다.
 
-주석 정리 PR 은 이 결과를 Evidence 에 그대로 적는다.
+코드 되풀이, 사본, 정본 주석, 테스트가 고정하지 않는 개수는 검사가 판단하지 못하니 리뷰가 본다.
