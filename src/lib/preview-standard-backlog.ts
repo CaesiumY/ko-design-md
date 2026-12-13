@@ -42,7 +42,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "teamsparta",
   "toss",
   "vapor-ui",
-  "wanted",
   "yeogi",
 ]
 

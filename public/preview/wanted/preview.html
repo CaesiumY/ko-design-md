@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>원티드 preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
@@ -119,6 +120,14 @@
     --w-toast-fg: oklch(1 0 0);
     --w-alert-info-bg: color-mix(in srgb, var(--w-bg-brand) 5%, var(--w-bg-surface));
     --w-alert-info-icon-bg: var(--w-bg-brand);
+
+    --pv-font: var(--w-font-sans);
+    --pv-ink: var(--w-fg-strong);
+    --pv-ink-muted: var(--w-fg-secondary);
+    --pv-canvas: var(--w-bg-subtle);
+    --pv-surface: var(--w-bg-surface);
+    --pv-line: var(--w-border-subtle);
+    --pv-radius: 12px;
   }
 
   html, body {
@@ -130,7 +139,7 @@
   }
   body { margin: 0; }
   * { box-sizing: border-box; }
-  .container { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .container { padding: 0 var(--pv-gutter); }
 
   /* === STRIP === */
   .strip {
@@ -178,30 +187,8 @@
   }
   .hero .cta-row { margin-top: 36px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-
-  /* === Section frame === */
-  .section { padding: 80px 0; border-top: 1px solid var(--w-border-subtle); background: var(--w-bg-subtle); }
-  .section.canvas { background: var(--w-bg-canvas); }
-  .section-head {
-    display: flex; align-items: baseline; gap: 12px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid var(--w-fg-strong);
-    margin-bottom: 36px;
-  }
-  .section-head .num {
-    color: var(--w-accent-text); font-weight: 800; font-size: 13px;
-    letter-spacing: 0.04em; font-family: ui-monospace, monospace;
-  }
-  .section-head h2 {
-    font-size: 28px; line-height: 1.358; letter-spacing: -0.0236em;
-    font-weight: 700; margin: 0; color: var(--w-fg-strong);
-  }
-  .row-label {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 11px; letter-spacing: 0.06em; color: var(--w-fg-tertiary);
-    margin: 0 0 12px; font-weight: 600; text-transform: uppercase;
-  }
-  .palette-row + .palette-row { margin-top: 36px; }
+  /* state label of a row of real controls inside a stage */
+  .direct-l { margin: 18px 0 12px; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--w-fg-secondary); }
 
   /* === Buttons === */
   .btn {
@@ -261,7 +248,10 @@
     color: var(--w-fg-default);
     font-size: 13px; font-weight: 500; line-height: 1; font-family: inherit;
   }
-  .chip.active { background: var(--w-fg-strong); color: var(--w-chip-active-fg); border-color: var(--w-fg-strong); font-weight: 600; }
+  button.chip { cursor: pointer; }
+  /* md chip 절 hover 행: bg-muted */
+  button.chip[aria-pressed="false"]:hover { background: var(--w-bg-muted); }
+  .chip.active, .chip[aria-pressed="true"] { background: var(--w-fg-strong); color: var(--w-chip-active-fg); border-color: var(--w-fg-strong); font-weight: 600; }
   .chip.brand  { background: var(--w-bg-brand-subtle); color: var(--w-accent-text); border-color: transparent; font-weight: 600; }
   .chip.muted  { background: var(--w-bg-muted); border-color: transparent; }
   .chip-tag { font-weight: 600; }
@@ -277,6 +267,16 @@
   .checkbox.checked { background: var(--w-bg-brand); border-color: var(--w-bg-brand); }
   .checkbox.checked svg { display: block; }
   .checkbox svg { display: none; }
+  label.ctrl-pair { position: relative; cursor: pointer; }
+  .ctrl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  .ctrl-input:checked + .checkbox { background: var(--w-bg-brand); border-color: var(--w-bg-brand); }
+  .ctrl-input:checked + .checkbox svg { display: block; stroke: var(--w-fg-on-brand); }
+  .ctrl-input:checked + .toggle { background: var(--w-bg-brand); }
+  .ctrl-input:checked + .toggle::after { left: 21px; }
+  .ctrl-input:checked + .radio { border: 2px solid var(--w-fg-brand); }
+  .ctrl-input:checked + .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--w-fg-brand); }
+  /* md checkbox 절, radio 절: focus-visible 링 oklch(0.563 0.241 261 / 0.2) */
+  .ctrl-input:focus-visible + .checkbox, .ctrl-input:focus-visible + .radio { box-shadow: 0 0 0 3px oklch(0.563 0.241 261 / 0.2); }
   .ctrl-pair { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-default); }
 
   /* === Job card — SSOT preview/components-job-cards.html 1:1 === */
@@ -351,30 +351,45 @@
     background: var(--w-green-600); display: flex; align-items: center; justify-content: center;
   }
   .toast .ic svg { width: 10px; height: 10px; stroke: oklch(1 0 0); stroke-width: 3; fill: none; }
-  /* === Footer === */
-  .footer {
-    padding: 40px 0 56px;
-    border-top: 1px solid var(--w-border-subtle);
-    color: var(--w-fg-tertiary); font-size: 12px;
-  }
-  .footer .container { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .footer .sep { color: var(--w-border-default); }
+  .catalog-attribution { margin: 0; font-size: 12px; }
+
+  /* === Screen: job list (header, filter-bar, job-card from the md) === */
+  .ws { min-width: 0; border: 1px solid var(--w-border-subtle); border-radius: 12px; overflow: hidden; background: var(--w-bg-canvas); }
+  .ws-head { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 24px; background: var(--w-bg-surface); border-bottom: 1px solid var(--w-border-subtle); min-width: 0; }
+  .ws-logo { width: 28px; height: 28px; object-fit: contain; flex: none; }
+  .ws-nav { display: flex; align-items: center; gap: 28px; min-width: 0; }
+  .ws-link { position: relative; font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: var(--w-fg-default); white-space: nowrap; }
+  .ws-link.on { color: var(--w-fg-strong); }
+  .ws-link.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -22px; height: 2px; background: var(--w-fg-strong); }
+  .ws-pro { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--w-border-subtle); }
+  .ws-search { display: flex; align-items: center; gap: 6px; flex: 0 1 240px; min-width: 0; height: 38px; margin-left: auto; padding: 0 14px; border-radius: 9999px; background: var(--w-bg-subtle); color: var(--w-fg-tertiary); font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+  .ws-search svg { width: 16px; height: 16px; flex: none; }
+  .ws-ib { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--w-fg-default); cursor: pointer; }
+  /* md icon-button 절: hover-bg bg-muted */
+  .ws-ib:hover { background: var(--w-bg-muted); }
+  .ws-ib svg { width: 20px; height: 20px; }
+  .ws-dot { position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--w-red-700); }
+  .ws-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--w-grad-stop-1) 0%, var(--w-grad-stop-2) 50%, var(--w-grad-stop-3) 100%); color: oklch(1 0 0); font-size: 12px; font-weight: 700; }
+  .ws-body { padding: 0 24px 24px; }
+  .ws-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 0 16px; border-top: 1px solid var(--w-border-subtle); }
+  .ws-pill { height: auto; padding: 6px 12px; }
+  .ws-sort { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--w-fg-secondary); }
+  .ws-sort .on { color: var(--w-fg-strong); font-weight: 600; }
+  .ws-sort-div { width: 1px; height: 10px; background: var(--w-border-default); }
+  .ws-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
   /* === Responsive: tablet (≤ 1023px) === */
   @media (max-width: 1023px) {
-    .container { padding: 0 20px; }
-    .section { padding: 56px 0; }
     .hero { padding: 64px 0 48px; }
     .hero h1 { font-size: clamp(36px, 5.6vw, 56px); }
     .hero .subtitle { font-size: clamp(18px, 2.6vw, 24px); }
     .form-grid { grid-template-columns: repeat(2, 1fr); }
     .jobcard-grid { grid-template-columns: repeat(2, 1fr); }
+    .ws-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* === Responsive: mobile (≤ 640px) === */
   @media (max-width: 640px) {
-    .container { padding: 0 16px; }
-    .section { padding: 40px 0; }
     .hero { padding: 40px 0 32px; }
     .hero h1 { font-size: clamp(28px, 9vw, 40px); line-height: 1.2; letter-spacing: -0.028em; }
     .hero .subtitle { font-size: 18px; }
@@ -385,21 +400,18 @@
     .strip .row { gap: 8px; }
     .wordmark { font-size: 15px; }
     .wordmark .symbol { width: 24px; height: 24px; }
-    .section-head { flex-wrap: wrap; gap: 8px; }
-    .section-head h2 { font-size: 22px; line-height: 1.36; letter-spacing: -0.02em; }
-    .palette-row + .palette-row { margin-top: 24px; }
     .control-row { gap: 14px; }
     .mhero { height: auto; padding: 28px 24px; }
     .mhero .title { font-size: 26px; max-width: none; }
     .mhero .sub { font-size: 14px; }
+    .ws-nav, .ws-search { display: none; }
+    .ws-ib { margin-left: auto; }
+    .ws-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* ============================================================
      신규 컴포넌트군 (components.css 번들) — --w-* 테마 토큰만 사용, light/dark 공통
      ============================================================ */
-  .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-  .comp-cell { background: var(--w-bg-surface); border: 1px solid var(--w-border-subtle); border-radius: 12px; padding: 20px; }
-  .comp-cell .cl { font-family: ui-monospace,"SF Mono",Menlo,monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--w-fg-tertiary); margin: 0 0 14px; font-weight: 600; text-transform: uppercase; }
   .comp-flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .comp-stack { display: flex; flex-direction: column; gap: 10px; }
 
@@ -445,14 +457,18 @@
 
   .wseg { display: inline-flex; padding: 3px; background: var(--w-bg-muted); border-radius: 10px; gap: 2px; }
   .wseg button { border: 0; background: transparent; font-size: 14px; font-weight: 600; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); padding: 8px 16px; border-radius: 8px; cursor: pointer; }
-  .wseg button.on { background: var(--w-bg-elevated); color: var(--w-fg-strong); box-shadow: var(--w-shadow-1); }
+  .wseg button[aria-pressed="true"] { background: var(--w-bg-elevated); color: var(--w-fg-strong); box-shadow: var(--w-shadow-1); }
 
   .wtabs { display: flex; gap: 0; border-bottom: 1px solid var(--w-border-subtle); }
   .wtabs button { padding: 12px 16px; font-size: 15px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); border: 0; background: transparent; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
-  .wtabs button.on { color: var(--w-fg-strong); font-weight: 600; border-bottom-color: var(--w-fg-strong); }
+  /* md tabs 절: hover 시 fg-default */
+  .wtabs button:hover { color: var(--w-fg-default); }
+  .wtabs button[aria-selected="true"] { color: var(--w-fg-strong); font-weight: 600; border-bottom-color: var(--w-fg-strong); }
 
   .wpage { display: inline-flex; align-items: center; gap: 4px; }
   .wpage button { min-width: 36px; height: 36px; padding: 0 8px; border: 0; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); cursor: pointer; }
+  /* md pagination 절: hover bg-muted */
+  .wpage button:not(.on):not(:disabled):hover { background: var(--w-bg-muted); }
   .wpage button.on { background: var(--w-fg-strong); color: var(--w-bg-surface); font-weight: 600; }
   .wpage button:disabled { color: var(--w-fg-disabled); cursor: not-allowed; }
 
@@ -520,6 +536,8 @@
 
   .wcrumb { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; line-height: 1; font-family: inherit; flex-wrap: wrap; }
   .wcrumb a { color: var(--w-fg-secondary); text-decoration: none; }
+  /* md breadcrumb 절: 링크 hover fg-default */
+  .wcrumb a:hover { color: var(--w-fg-default); }
   .wcrumb .sep { color: var(--w-fg-tertiary); }
   .wcrumb .current { color: var(--w-fg-strong); font-weight: 600; }
 
@@ -528,13 +546,6 @@
   .wempty-ti { font-size: 18px; font-weight: 700; line-height: 1.4; font-family: inherit; color: var(--w-fg-strong); }
   .wempty-ms { font-size: 14px; font-weight: 500; line-height: 1.5; font-family: inherit; color: var(--w-fg-secondary); margin-top: 6px; }
 
-  /* === Responsive: new component groups === */
-  @media (max-width: 1023px) {
-    .comp-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 640px) {
-    .comp-cell { padding: 16px; }
-  }
   /* Reduced motion — one global reset, no exceptions. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -611,441 +622,619 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <header class="strip">
-    <div class="container row">
-      <a class="wordmark" href="/services/wanted">
-        <img class="symbol" src="/logos/wanted.webp" alt="Wanted" width="28" height="28">
-        <span>원티드 · ko/design.md</span>
-      </a>
-      <span class="right">
-        <span class="meta"><span data-theme-text="">Light · 2026-05-31</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">Dark · 2026-05-31</span></template></span>
-      </span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="strip">
+      <div class="container row">
+        <a class="wordmark" href="/services/wanted">
+          <img class="symbol" src="/logos/wanted.webp" alt="Wanted" width="28" height="28">
+          <span>원티드 · ko/design.md</span>
+        </a>
+        <span class="right">
+          <span class="meta"><span data-theme-text="">Light · 2026-05-31</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">Dark · 2026-05-31</span></template></span>
+        </span>
+      </div>
     </div>
-  </header>
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <span class="eyebrow">350만+ 회원이 함께하는 커리어</span>
-      <h1>커리어를 시작하는<br>가장 가까운 방법.</h1>
-      <p class="subtitle">잡 마켓플레이스에서 채용보상금까지, 같은 시스템으로.</p>
-      <div class="cta-row">
-        <button class="btn btn-xl btn-primary">지원하기</button>
-        <button class="btn btn-xl btn-secondary">컴포넌트 둘러보기</button>
-        <button class="btn btn-xl btn-ghost">개발자 문서
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-        </button>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 01 COMPONENTS -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">01.</span>
-        <h2>Components — 잡카드의 채용보상금이 시그너처</h2>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">BUTTONS · 6 variants × 5 sizes</p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <button class="btn btn-primary">지원하기</button>
-          <button class="btn btn-secondary">저장하기</button>
-          <button class="btn btn-tertiary">자세히 보기</button>
-          <button class="btn btn-ghost">더보기</button>
-          <button class="btn btn-assistive-text">취소</button>
-          <button class="btn btn-danger">삭제</button>
-          <button class="btn btn-disabled" disabled="">지원완료</button>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px;">
-          <button class="btn btn-primary btn-xs">버튼</button>
-          <button class="btn btn-primary btn-sm">버튼</button>
-          <button class="btn btn-primary">버튼</button>
-          <button class="btn btn-primary btn-lg">버튼</button>
-          <button class="btn btn-primary btn-xl">지원하기</button>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label"><span data-theme-text="">INPUTS · 48 height · radius-12 · focus glow 3px rgba blue 16%</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">INPUTS · 48 height · radius-12 · focus glow 3px rgba blue 20%</span></template></p>
-        <div class="form-grid">
-          <div class="field">
-            <span class="field-label">이메일</span>
-            <input class="input" placeholder="email@wanted.co.kr">
-            <span class="helper">회사 이메일 권장</span>
-          </div>
-          <div class="field">
-            <span class="field-label">비밀번호</span>
-            <input class="input focused" type="password" value="········">
-            <span class="helper">8자 이상 · 영문+숫자</span>
-          </div>
-          <div class="field">
-            <span class="field-label">전화번호</span>
-            <input class="input error" value="010-12">
-            <span class="helper error">올바른 형식이 아니에요</span>
-          </div>
-          <div class="field">
-            <span class="field-label">회사명</span>
-            <input class="input" value="원티드랩">
-          </div>
-          <div class="field">
-            <span class="field-label">직무</span>
-            <input class="input" value="프론트엔드 개발자">
-          </div>
-          <div class="field">
-            <span class="field-label">상태 (잠김)</span>
-            <input class="input disabled" value="인증 완료" disabled="">
-          </div>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">CHIPS · invert-fill active · brand variant · #태그 패턴</p>
-        <div class="chip-row" style="margin-bottom: 8px;">
-          <span class="chip active">전체</span>
-          <span class="chip">개발</span>
-          <span class="chip">디자인</span>
-          <span class="chip">기획·PM</span>
-          <span class="chip">마케팅</span>
-          <span class="chip">영업·세일즈</span>
-          <span class="chip">데이터</span>
-          <span class="chip">HR</span>
-        </div>
-        <div class="chip-row">
-          <span class="chip brand">서울 전체</span>
-          <span class="chip brand">경력 3~7년</span>
-          <span class="chip">재택 가능</span>
-          <span class="chip">정규직</span>
-          <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">성장가능성</span>
-          <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스타트업</span>
-          <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">유연근무</span>
-          <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스톡옵션</span>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">TOGGLE · CHECKBOX · 44×26 / 20 · radius-full / 6</p>
-        <div class="control-row">
-          <div class="ctrl-pair">
-            <span class="checkbox checked">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
-            </span>
-            이메일 수신 동의
-          </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ctrl-pair">
-            <span class="checkbox checked">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
-            </span>
-            이메일 수신 동의
-          </div></template>
-          <div class="ctrl-pair">
-            <span class="checkbox"></span>
-            마케팅 정보 수신
-          </div>
-          <div class="ctrl-pair">
-            <span class="toggle on"></span>
-            알림 받기
-          </div>
-          <div class="ctrl-pair">
-            <span class="toggle"></span>
-            비공개 모드
-          </div>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">FEEDBACK · toast (bg-inverse + green-600 ic)</p>
-        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-          <span class="toast">
-            <span class="ic"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"></polyline></svg></span>
-            지원이 완료되었어요
-          </span>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">JOB CARD</p>
-        <p class="catalog-dummy">카드에 표시된 회사명·근무지·공고 제목·경력 조건·채용보상금과 마감 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 채용 공고나 보상금 액수가 아닙니다.</p>
-        <div class="jobcard-grid">
-          <div class="jobcard">
-            <div class="jobcard-thumb">
-              <span class="jobcard-pill">D-3</span>
-              <span class="jobcard-save on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
-            </div>
-            <div class="jobcard-body">
-              <div class="jobcard-co">원티드랩 · 서울 강남</div>
-              <div class="jobcard-ti">시니어 프론트엔드 개발자</div>
-              <div class="jobcard-me">경력 5-10년 · 정규직</div>
-              <div class="jobcard-pay">채용보상금 1,500,000원</div>
-            </div>
-          </div>
-          <div class="jobcard">
-            <div class="jobcard-thumb alt">
-              <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
-            </div>
-            <div class="jobcard-body">
-              <div class="jobcard-co">토스 · 서울 역삼</div>
-              <div class="jobcard-ti">프로덕트 디자이너</div>
-              <div class="jobcard-me">경력 3-7년 · 정규직</div>
-              <div class="jobcard-pay">채용보상금 2,000,000원</div>
-            </div>
-          </div>
-          <div class="jobcard">
-            <div class="jobcard-thumb alt2">
-              <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
-            </div>
-            <div class="jobcard-body">
-              <div class="jobcard-co">당근 · 서울 서초</div>
-              <div class="jobcard-ti">백엔드 엔지니어 (Go)</div>
-              <div class="jobcard-me">경력 무관 · 정규직</div>
-              <div class="jobcard-pay">채용보상금 1,200,000원</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">MARKETING HERO BANNER · navy → blue-800 → magenta @ 120°</p>
-        <div class="mhero">
-          <div>
-            <p class="eyebrow">원티드 PRO</p>
-            <h3 class="title">커리어 코칭과 함께,<br>이번 분기의 다음 단계로.</h3>
-            <p class="sub">1:1 코칭 + 시장 데이터 + 회사 매칭을 한 구독으로 묶었어요.</p>
-            <button class="cta">무료로 시작하기
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-            </button>
-          </div>
+    <div class="hero">
+      <div class="container">
+        <span class="eyebrow">350만+ 회원이 함께하는 커리어</span>
+        <h1>커리어를 시작하는<br>가장 가까운 방법.</h1>
+        <p class="subtitle">잡 마켓플레이스에서 채용보상금까지, 같은 시스템으로.</p>
+        <div class="cta-row">
+          <button class="btn btn-xl btn-primary">지원하기</button>
+          <button class="btn btn-xl btn-secondary">컴포넌트 둘러보기</button>
+          <button class="btn btn-xl btn-ghost">개발자 문서
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- 02 SELECTION · NAVIGATION -->
-  <section class="section canvas">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">02.</span>
-        <h2>Selection &amp; navigation — radio · tag · badge · avatar · tooltip · segmented · tabs · pagination · stepper · breadcrumb</h2>
-      </div>
-      <div class="comp-grid">
-        <div class="comp-cell">
-          <p class="cl">RADIO · checkbox와 짝 · 20px</p>
-          <div class="comp-flow" style="gap: 18px;">
-            <span class="ctrl-pair"><span class="radio on"></span> 후보자</span>
-            <span class="ctrl-pair"><span class="radio"></span> 리크루터</span>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">TAG · # 접두 정적 라벨</p>
-          <div class="comp-flow">
-            <span class="tag">성장가능성</span><span class="tag">스타트업</span><span class="tag">유연근무</span><span class="tag">스톡옵션</span>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">BADGE · 시맨틱 + dot + count</p>
-          <div class="comp-flow">
-            <span class="badge brand">D-3</span>
-            <span class="badge solid">NEW</span>
-            <span class="badge danger">마감임박</span>
-            <span class="badge success">합격</span>
-            <span class="badge warning">검토중</span>
-            <span class="badge neutral">비공개</span>
-            <span class="badge danger dot">지연</span>
-            <span class="badge count">5</span>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">AVATAR · 브랜드 그라디언트 · company · 그룹</p>
-          <div class="comp-flow">
-            <span class="avatar brand">원</span>
-            <span class="avatar company">W</span>
-            <span class="avatar">김</span>
-            <span class="avatar-group">
-              <span class="avatar brand">A</span><span class="avatar">B</span><span class="avatar">C</span>
-            </span>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">TOOLTIP · 다크 버블</p>
-          <div class="comp-flow" style="padding-top: 6px;">
-            <span class="wtip"><span class="wtip-bubble">지원 마감 D-3</span></span>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">SEGMENTED · 상호배타 뷰 전환</p>
-          <div class="wseg">
-            <button class="on">추천</button><button>최신</button><button>마감임박</button>
-          </div>
-        </div>
-        <div class="comp-cell" style="grid-column: 1 / -1;">
-          <p class="cl">TABS · 언더라인 active</p>
-          <div class="wtabs">
-            <button class="on">포지션</button><button>회사 정보</button><button>합격 후기</button><button>복지</button>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">PAGINATION · invert-fill active</p>
-          <div class="wpage">
-            <button disabled="">‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">STEPPER · 수량 입력</p>
-          <div class="comp-flow">
-            <div class="wstepper"><button>−</button><span class="val">1</span><button>+</button></div>
-          </div>
-        </div>
-        <div class="comp-cell" style="grid-column: 1 / -1;">
-          <p class="cl">BREADCRUMB · 경로</p>
-          <nav class="wcrumb">
-            <a href="#">홈</a><span class="sep">›</span><a href="#">채용</a><span class="sep">›</span><a href="#">개발</a><span class="sep">›</span><span class="current">프론트엔드</span>
-          </nav>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 DATA · LOADING -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">03.</span>
-        <h2>Data &amp; loading — list-cell · card · table · accordion · divider · progress · skeleton · spinner</h2>
-      </div>
-      <div class="comp-grid">
-        <div class="comp-cell">
-          <p class="cl">LIST CELL · leading / body / trailing</p>
-          <div class="comp-stack">
-            <div class="wcell card">
-              <span class="avatar company">W</span>
-              <span class="wcell-bd"><span class="wcell-ti">원티드랩</span><span class="wcell-sub">서울 강남 · 채용중 12</span></span>
-              <span class="wcell-tr">›</span>
+  </header>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">채용 목록, 데스크톱</p>
+        <p class="catalog-dummy">화면의 메뉴 이름, 검색 문구, 알림 표시, 필터 조건, 회사명, 근무지, 공고 제목, 경력 조건, 채용보상금과 마감 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 채용 공고나 보상금 액수가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ws">
+            <div class="ws-head">
+              <img class="ws-logo" src="/logos/wanted.webp" alt="Wanted" width="28" height="28">
+              <div class="ws-nav">
+                <span class="ws-link on">채용</span>
+                <span class="ws-link">커리어</span>
+                <span class="ws-link">이벤트</span>
+                <span class="ws-link ws-pro">Pro</span>
+              </div>
+              <span class="ws-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg>회사, 포지션 검색</span>
+              <button type="button" class="ws-ib" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span class="ws-dot"></span></button>
+              <span class="ws-av">원</span>
             </div>
-            <div class="wcell card">
-              <span class="avatar company">T</span>
-              <span class="wcell-bd"><span class="wcell-ti">토스</span><span class="wcell-sub">서울 역삼 · 채용중 34</span></span>
-              <span class="wcell-tr">›</span>
-            </div>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">CARD · 기본(헤어라인) + shadow 변형</p>
-          <div class="comp-stack">
-            <div class="wcard"><div class="wcard-ti">헤어라인 카드</div></div>
-            <div class="wcard shadow"><div class="wcard-ti">elevated 카드</div></div>
-          </div>
-        </div>
-        <div class="comp-cell" style="grid-column: 1 / -1;">
-          <p class="cl">TABLE · tabular-nums 숫자 열 · row hover</p>
-          <p class="catalog-dummy">표에 든 회사명·포지션·경력 조건·채용보상금은 레이아웃 시연용 더미 데이터입니다 — 실제 채용 공고나 보상금 액수가 아닙니다.</p>
-          <div class="table-scroll">
-            <table class="wtable">
-              <thead><tr><th>회사</th><th>포지션</th><th>경력</th><th class="num">채용보상금</th></tr></thead>
-              <tbody>
-                <tr><td>원티드랩</td><td>프론트엔드</td><td>5–10년</td><td class="num">1,500,000</td></tr>
-                <tr><td>토스</td><td>프로덕트 디자이너</td><td>3–7년</td><td class="num">2,000,000</td></tr>
-                <tr><td>당근</td><td>백엔드 (Go)</td><td>무관</td><td class="num">1,200,000</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">ACCORDION · 회전 chevron</p>
-          <details class="wacc" open=""><summary>지원 자격</summary><div class="wacc-bd">경력 5년 이상, 대규모 트래픽 서비스 경험.</div></details>
-          <details class="wacc"><summary>우대 사항</summary><div class="wacc-bd">디자인 시스템 운영 경험.</div></details>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">DIVIDER · subtle / strong / thick</p>
-          <div class="comp-stack">
-            <span style="font-size: 13px; color: var(--w-fg-secondary);">subtle</span><hr class="wdivider">
-            <span style="font-size: 13px; color: var(--w-fg-secondary);">strong</span><hr class="wdivider strong">
-            <hr class="wdivider thick">
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">PROGRESS · SKELETON · SPINNER</p>
-          <div class="comp-stack">
-            <div class="progress"><i style="width: 64%;"></i></div>
-            <div class="skeleton text" style="width: 80%;"></div>
-            <div class="skeleton text" style="width: 55%;"></div>
-            <div class="comp-flow"><span class="spinner sm"></span><span class="spinner"></span><span class="spinner lg"></span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 OVERLAYS · FEEDBACK -->
-  <section class="section canvas">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">04.</span>
-        <h2>Overlays &amp; feedback — modal · bottom-sheet · dropdown menu · inline alert</h2>
-      </div>
-      <div class="comp-grid">
-        <div class="comp-cell">
-          <p class="cl">MODAL · 중앙 다이얼로그</p>
-          <div class="wscrim">
-            <div class="wmodal">
-              <div class="wmodal-ti">지원을 취소할까요?</div>
-              <p class="wmodal-ms">작성한 지원서는 저장되지 않아요.</p>
-              <div class="wmodal-ac">
-                <button class="btn btn-assistive-text">계속 작성</button>
-                <button class="btn btn-danger">취소하기</button>
+            <div class="ws-body">
+              <div class="ws-bar">
+                <span class="chip brand ws-pill">개발 전체</span>
+                <span class="chip brand ws-pill">경력 3~7년</span>
+                <span class="chip ws-pill">서울</span>
+                <span class="chip ws-pill">정규직</span>
+                <span class="ws-sort"><span class="on">추천순</span><span class="ws-sort-div"></span><span>최신순</span></span>
+              </div>
+              <div class="ws-grid">
+                <div class="jobcard">
+                  <div class="jobcard-thumb">
+                    <span class="jobcard-pill">D-3</span>
+                    <span class="jobcard-save on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                  </div>
+                  <div class="jobcard-body">
+                    <div class="jobcard-co">원티드랩 · 서울 강남</div>
+                    <div class="jobcard-ti">시니어 프론트엔드 개발자</div>
+                    <div class="jobcard-me">경력 5-10년 · 정규직</div>
+                    <div class="jobcard-pay">채용보상금 1,500,000원</div>
+                  </div>
+                </div>
+                <div class="jobcard">
+                  <div class="jobcard-thumb alt">
+                    <span class="jobcard-pill">NEW</span>
+                    <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                  </div>
+                  <div class="jobcard-body">
+                    <div class="jobcard-co">토스 · 서울 역삼</div>
+                    <div class="jobcard-ti">프로덕트 디자이너</div>
+                    <div class="jobcard-me">경력 3-7년 · 정규직</div>
+                    <div class="jobcard-pay">채용보상금 2,000,000원</div>
+                  </div>
+                </div>
+                <div class="jobcard">
+                  <div class="jobcard-thumb alt2">
+                    <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                  </div>
+                  <div class="jobcard-body">
+                    <div class="jobcard-co">당근 · 서울 서초</div>
+                    <div class="jobcard-ti">백엔드 엔지니어 (Go)</div>
+                    <div class="jobcard-me">경력 무관 · 정규직</div>
+                    <div class="jobcard-pay">채용보상금 1,200,000원</div>
+                  </div>
+                </div>
+                <div class="jobcard">
+                  <div class="jobcard-thumb">
+                    <span class="jobcard-pill">마감임박</span>
+                    <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                  </div>
+                  <div class="jobcard-body">
+                    <div class="jobcard-co">원티드랩 · 서울 송파</div>
+                    <div class="jobcard-ti">데이터 분석가</div>
+                    <div class="jobcard-me">경력 2-5년 · 정규직</div>
+                    <div class="jobcard-pay">채용보상금 1,000,000원</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="comp-cell">
-          <p class="cl">BOTTOM SHEET · 모바일</p>
-          <div class="wscrim" style="align-items: flex-end; padding-bottom: 0;">
-            <div class="wmodal wsheet">
-              <div class="wsheet-grip"></div>
-              <div class="wmodal-ti">정렬 기준</div>
-              <p class="wmodal-ms">추천순 · 최신순 · 마감임박순</p>
+      </div>
+    </div>
+  </section>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">BUTTONS · 6 variants × 5 sizes</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button class="btn btn-primary">지원하기</button>
+              <button class="btn btn-secondary">저장하기</button>
+              <button class="btn btn-tertiary">자세히 보기</button>
+              <button class="btn btn-ghost">더보기</button>
+              <button class="btn btn-assistive-text">취소</button>
+              <button class="btn btn-danger">삭제</button>
+              <button class="btn btn-disabled" disabled="">지원완료</button>
             </div>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">DROPDOWN MENU</p>
-          <div class="wmenu">
-            <button>프로필 보기</button>
-            <button>지원 현황</button>
-            <div class="wmenu-sep"></div>
-            <button class="danger">로그아웃</button>
-          </div>
-        </div>
-        <div class="comp-cell">
-          <p class="cl">INLINE ALERT · info / success / warning / danger</p>
-          <div class="comp-stack">
-            <div class="walert info"><i class="walert-ic" aria-hidden="true"></i><span><b>맞춤 제안 도착</b>새 포지션 3건이 등록됐어요.</span></div>
-            <div class="walert success"><i class="walert-ic" aria-hidden="true"></i><span><b>지원 완료</b>결과는 1주일 안에 알려드려요.</span></div>
-            <div class="walert warning"><i class="walert-ic" aria-hidden="true"></i><span><b>이력서 확인</b>누락된 항목이 있어요.</span></div>
-            <div class="walert danger"><i class="walert-ic" aria-hidden="true"></i><span><b>오류</b>잠시 후 다시 시도해 주세요.</span></div>
-          </div>
-        </div>
-        <div class="comp-cell" style="grid-column: 1 / -1;">
-          <p class="cl">EMPTY STATE · 56px 아이콘 원형 + CTA</p>
-          <div class="wempty">
-            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg></div>
-            <div class="wempty-ti">아직 받은 제안이 없어요</div>
-            <p class="wempty-ms">이력서를 등록하면 맞춤 포지션을 추천해 드려요.</p>
-            <button class="btn btn-primary" style="margin-top: 16px;">이력서 등록하기</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px;">
+              <button class="btn btn-primary btn-xs">버튼</button>
+              <button class="btn btn-primary btn-sm">버튼</button>
+              <button class="btn btn-primary">버튼</button>
+              <button class="btn btn-primary btn-lg">버튼</button>
+              <button class="btn btn-primary btn-xl">지원하기</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-  <footer class="footer">
-    <div class="container">
-      <span><span data-theme-text="">원티드 · ko/design.md preview · light theme</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">원티드 · ko/design.md preview · dark theme</span></template></span>
-      <span class="sep">•</span>
-      <span class="catalog-attribution">원티드랩 발행 몽타주(Montage) · Wanted Sans (OFL) · Pretendard</span>
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label"><span data-theme-text="">INPUTS · 48 height · radius-12 · focus glow 3px rgba blue 16%</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">INPUTS · 48 height · radius-12 · focus glow 3px rgba blue 20%</span></template></p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="form-grid">
+              <div class="field">
+                <span class="field-label">이메일</span>
+                <input class="input" placeholder="email@wanted.co.kr">
+                <span class="helper">회사 이메일 권장</span>
+              </div>
+              <div class="field">
+                <span class="field-label">비밀번호</span>
+                <input class="input focused" type="password" value="········">
+                <span class="helper">8자 이상 · 영문+숫자</span>
+              </div>
+              <div class="field">
+                <span class="field-label">전화번호</span>
+                <input class="input error" value="010-12">
+                <span class="helper error">올바른 형식이 아니에요</span>
+              </div>
+              <div class="field">
+                <span class="field-label">회사명</span>
+                <input class="input" value="원티드랩">
+              </div>
+              <div class="field">
+                <span class="field-label">직무</span>
+                <input class="input" value="프론트엔드 개발자">
+              </div>
+              <div class="field">
+                <span class="field-label">상태 (잠김)</span>
+                <input class="input disabled" value="인증 완료" disabled="">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">STEPPER · 수량 입력</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow">
+              <div class="wstepper"><button>−</button><span class="val">1</span><button>+</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">CHIPS · invert-fill active · brand variant · #태그 패턴</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="chip-row" style="margin-bottom: 8px;" role="group" aria-label="직군 칩 시연" data-pv-toggle="aria-pressed">
+              <button type="button" class="chip" data-pv-option aria-pressed="true">전체</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">개발</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">디자인</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">기획·PM</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">마케팅</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">영업·세일즈</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">데이터</button>
+              <button type="button" class="chip" data-pv-option aria-pressed="false">HR</button>
+            </div>
+            <div class="chip-row">
+              <span class="chip brand">서울 전체</span>
+              <span class="chip brand">경력 3~7년</span>
+              <span class="chip">재택 가능</span>
+              <span class="chip">정규직</span>
+              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">성장가능성</span>
+              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스타트업</span>
+              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">유연근무</span>
+              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스톡옵션</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">TOGGLE · CHECKBOX · 44×26 / 20 · radius-full / 6</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="control-row">
+              <div class="ctrl-pair">
+                <span class="checkbox checked">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
+                </span>
+                이메일 수신 동의
+              </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ctrl-pair">
+                <span class="checkbox checked">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
+                </span>
+                이메일 수신 동의
+              </div></template>
+              <div class="ctrl-pair">
+                <span class="checkbox"></span>
+                마케팅 정보 수신
+              </div>
+              <div class="ctrl-pair">
+                <span class="toggle on"></span>
+                알림 받기
+              </div>
+              <div class="ctrl-pair">
+                <span class="toggle"></span>
+                비공개 모드
+              </div>
+            </div>
+            <p class="direct-l">직접 선택</p>
+            <div class="control-row">
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" checked=""><span class="checkbox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>이메일 수신 동의</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox"><span class="checkbox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>마케팅 정보 수신</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch" checked=""><span class="toggle"></span>알림 받기</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch"><span class="toggle"></span>비공개 모드</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">RADIO · checkbox와 짝 · 20px</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow" style="gap: 18px;">
+              <span class="ctrl-pair"><span class="radio on"></span> 후보자</span>
+              <span class="ctrl-pair"><span class="radio"></span> 리크루터</span>
+            </div>
+            <p class="direct-l">직접 선택</p>
+            <div class="comp-flow" style="gap: 18px;">
+              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role" checked=""><span class="radio"></span> 후보자</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role"><span class="radio"></span> 리크루터</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">SEGMENTED · 상호배타 뷰 전환</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wseg" role="group" aria-label="세그먼트 시연" data-pv-toggle="aria-pressed">
+              <button type="button" data-pv-option aria-pressed="true">추천</button><button type="button" data-pv-option aria-pressed="false">최신</button><button type="button" data-pv-option aria-pressed="false">마감임박</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">TABS · 언더라인 active</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wtabs" role="tablist" aria-label="탭 시연" data-pv-toggle="aria-selected">
+              <button type="button" role="tab" data-pv-option aria-selected="true">포지션</button><button type="button" role="tab" data-pv-option aria-selected="false">회사 정보</button><button type="button" role="tab" data-pv-option aria-selected="false">합격 후기</button><button type="button" role="tab" data-pv-option aria-selected="false">복지</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">PAGINATION · invert-fill active</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wpage">
+              <button disabled="">‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">DROPDOWN MENU</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wmenu">
+              <button>프로필 보기</button>
+              <button>지원 현황</button>
+              <div class="wmenu-sep"></div>
+              <button class="danger">로그아웃</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">BREADCRUMB · 경로</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <nav class="wcrumb">
+              <a href="#">홈</a><span class="sep">›</span><a href="#">채용</a><span class="sep">›</span><a href="#">개발</a><span class="sep">›</span><span class="current">프론트엔드</span>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">JOB CARD</p>
+        <p class="catalog-dummy">카드에 표시된 회사명·근무지·공고 제목·경력 조건·채용보상금과 마감 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 채용 공고나 보상금 액수가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="jobcard-grid">
+              <div class="jobcard">
+                <div class="jobcard-thumb">
+                  <span class="jobcard-pill">D-3</span>
+                  <span class="jobcard-save on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                </div>
+                <div class="jobcard-body">
+                  <div class="jobcard-co">원티드랩 · 서울 강남</div>
+                  <div class="jobcard-ti">시니어 프론트엔드 개발자</div>
+                  <div class="jobcard-me">경력 5-10년 · 정규직</div>
+                  <div class="jobcard-pay">채용보상금 1,500,000원</div>
+                </div>
+              </div>
+              <div class="jobcard">
+                <div class="jobcard-thumb alt">
+                  <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                </div>
+                <div class="jobcard-body">
+                  <div class="jobcard-co">토스 · 서울 역삼</div>
+                  <div class="jobcard-ti">프로덕트 디자이너</div>
+                  <div class="jobcard-me">경력 3-7년 · 정규직</div>
+                  <div class="jobcard-pay">채용보상금 2,000,000원</div>
+                </div>
+              </div>
+              <div class="jobcard">
+                <div class="jobcard-thumb alt2">
+                  <span class="jobcard-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+                </div>
+                <div class="jobcard-body">
+                  <div class="jobcard-co">당근 · 서울 서초</div>
+                  <div class="jobcard-ti">백엔드 엔지니어 (Go)</div>
+                  <div class="jobcard-me">경력 무관 · 정규직</div>
+                  <div class="jobcard-pay">채용보상금 1,200,000원</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">MARKETING HERO BANNER · navy → blue-800 → magenta @ 120°</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="mhero">
+              <div>
+                <p class="eyebrow">원티드 PRO</p>
+                <h3 class="title">커리어 코칭과 함께,<br>이번 분기의 다음 단계로.</h3>
+                <p class="sub">1:1 코칭 + 시장 데이터 + 회사 매칭을 한 구독으로 묶었어요.</p>
+                <button class="cta">무료로 시작하기
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TAG · # 접두 정적 라벨</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow">
+              <span class="tag">성장가능성</span><span class="tag">스타트업</span><span class="tag">유연근무</span><span class="tag">스톡옵션</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BADGE · 시맨틱 + dot + count</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow">
+              <span class="badge brand">D-3</span>
+              <span class="badge solid">NEW</span>
+              <span class="badge danger">마감임박</span>
+              <span class="badge success">합격</span>
+              <span class="badge warning">검토중</span>
+              <span class="badge neutral">비공개</span>
+              <span class="badge danger dot">지연</span>
+              <span class="badge count">5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">AVATAR · 브랜드 그라디언트 · company · 그룹</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow">
+              <span class="avatar brand">원</span>
+              <span class="avatar company">W</span>
+              <span class="avatar">김</span>
+              <span class="avatar-group">
+                <span class="avatar brand">A</span><span class="avatar">B</span><span class="avatar">C</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">LIST CELL · leading / body / trailing</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-stack">
+              <div class="wcell card">
+                <span class="avatar company">W</span>
+                <span class="wcell-bd"><span class="wcell-ti">원티드랩</span><span class="wcell-sub">서울 강남 · 채용중 12</span></span>
+                <span class="wcell-tr">›</span>
+              </div>
+              <div class="wcell card">
+                <span class="avatar company">T</span>
+                <span class="wcell-bd"><span class="wcell-ti">토스</span><span class="wcell-sub">서울 역삼 · 채용중 34</span></span>
+                <span class="wcell-tr">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">CARD · 기본(헤어라인) + shadow 변형</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-stack">
+              <div class="wcard"><div class="wcard-ti">헤어라인 카드</div></div>
+              <div class="wcard shadow"><div class="wcard-ti">elevated 카드</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">ACCORDION · 회전 chevron</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <details class="wacc" open=""><summary>지원 자격</summary><div class="wacc-bd">경력 5년 이상, 대규모 트래픽 서비스 경험.</div></details>
+            <details class="wacc"><summary>우대 사항</summary><div class="wacc-bd">디자인 시스템 운영 경험.</div></details>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">TABLE · tabular-nums 숫자 열 · row hover</p>
+        <p class="catalog-dummy">표에 든 회사명·포지션·경력 조건·채용보상금은 레이아웃 시연용 더미 데이터입니다 — 실제 채용 공고나 보상금 액수가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="table-scroll">
+              <table class="wtable">
+                <thead><tr><th>회사</th><th>포지션</th><th>경력</th><th class="num">채용보상금</th></tr></thead>
+                <tbody>
+                  <tr><td>원티드랩</td><td>프론트엔드</td><td>5–10년</td><td class="num">1,500,000</td></tr>
+                  <tr><td>토스</td><td>프로덕트 디자이너</td><td>3–7년</td><td class="num">2,000,000</td></tr>
+                  <tr><td>당근</td><td>백엔드 (Go)</td><td>무관</td><td class="num">1,200,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">DIVIDER · subtle / strong / thick</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-stack">
+              <span style="font-size: 13px; color: var(--w-fg-secondary);">subtle</span><hr class="wdivider">
+              <span style="font-size: 13px; color: var(--w-fg-secondary);">strong</span><hr class="wdivider strong">
+              <hr class="wdivider thick">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">FEEDBACK · toast (bg-inverse + green-600 ic)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <span class="toast">
+                <span class="ic"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"></polyline></svg></span>
+                지원이 완료되었어요
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TOOLTIP · 다크 버블</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-flow" style="padding-top: 6px;">
+              <span class="wtip"><span class="wtip-bubble">지원 마감 D-3</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">PROGRESS · SKELETON · SPINNER</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-stack">
+              <div class="progress"><i style="width: 64%;"></i></div>
+              <div class="skeleton text" style="width: 80%;"></div>
+              <div class="skeleton text" style="width: 55%;"></div>
+              <div class="comp-flow"><span class="spinner sm"></span><span class="spinner"></span><span class="spinner lg"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">INLINE ALERT · info / success / warning / danger</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="comp-stack">
+              <div class="walert info"><i class="walert-ic" aria-hidden="true"></i><span><b>맞춤 제안 도착</b>새 포지션 3건이 등록됐어요.</span></div>
+              <div class="walert success"><i class="walert-ic" aria-hidden="true"></i><span><b>지원 완료</b>결과는 1주일 안에 알려드려요.</span></div>
+              <div class="walert warning"><i class="walert-ic" aria-hidden="true"></i><span><b>이력서 확인</b>누락된 항목이 있어요.</span></div>
+              <div class="walert danger"><i class="walert-ic" aria-hidden="true"></i><span><b>오류</b>잠시 후 다시 시도해 주세요.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">MODAL · 중앙 다이얼로그</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wscrim">
+              <div class="wmodal">
+                <div class="wmodal-ti">지원을 취소할까요?</div>
+                <p class="wmodal-ms">작성한 지원서는 저장되지 않아요.</p>
+                <div class="wmodal-ac">
+                  <button class="btn btn-assistive-text">계속 작성</button>
+                  <button class="btn btn-danger">취소하기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BOTTOM SHEET · 모바일</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wscrim" style="align-items: flex-end; padding-bottom: 0;">
+              <div class="wmodal wsheet">
+                <div class="wsheet-grip"></div>
+                <div class="wmodal-ti">정렬 기준</div>
+                <p class="wmodal-ms">추천순 · 최신순 · 마감임박순</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">EMPTY STATE · 56px 아이콘 원형 + CTA</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="wempty">
+              <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg></div>
+              <div class="wempty-ti">아직 받은 제안이 없어요</div>
+              <p class="wempty-ms">이력서를 등록하면 맞춤 포지션을 추천해 드려요.</p>
+              <button class="btn btn-primary" style="margin-top: 16px;">이력서 등록하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer class="pv-foot">
+    <p class="catalog-attribution">원티드랩 발행 몽타주(Montage) · Wanted Sans (OFL) · Pretendard</p>
   </footer>
-
-
+</main>
 
 </body></html>
