@@ -360,12 +360,13 @@ lang: ko
 design_md_path: {abs path}/services/{slug}.md
 runtime_tokens_path: {abs path}/public/preview/_runtime/tokens.css
 runtime_iframe_path: {abs path}/public/preview/_runtime/iframe.js
+runtime_frame_path: {abs path}/public/preview/_runtime/frame.css
+standard_example_path: {abs path}/docs/preview-standard-example.html
 logo_src_path: {logo_src_path}
 logo_wordmark_src_path: {logo_wordmark_src_path or "none"}
-demo_html_paths: (none — leave empty by default; pass an existing {abs path}/public/preview/*/preview.html only if a visual peer genuinely fits. The early demo-courier/demo-pay previews have been removed.)
 prior_review_path: {cache_dir}/preview-review-{M-1}.json or "none"
 
-Follow your agent definition. Write {cache_dir}/preview.html. If `logo_wordmark_src_path` is not "none", render that wordmark `<img>` in the hero brand lockup (the hero has room for the brand name) and reserve `logo_src_path` (the small symbol) for compact references inside the component showcase, favicons, or chip-sized contexts. If `logo_wordmark_src_path` is "none", use `logo_src_path` in the hero too. Size hero `<img>` by `height` + `width: auto` so either aspect ratio (square symbol or horizontal wordmark) renders correctly.
+Follow your agent definition. Write {cache_dir}/preview.html in the preview standard's frame and zones, copying the frame from standard_example_path. If `logo_wordmark_src_path` is not "none", render that wordmark `<img>` in the hero brand lockup (the hero has room for the brand name) and reserve `logo_src_path` (the small symbol) for compact references inside the zones' cells, favicons, or chip-sized contexts. If `logo_wordmark_src_path` is "none", use `logo_src_path` in the hero too. Size hero `<img>` by `height` + `width: auto` so either aspect ratio (square symbol or horizontal wordmark) renders correctly.
 ```
 
 ### 9a2. Deterministic preview gate (machine validation)
@@ -381,7 +382,7 @@ cd "${repo_root}" && pnpm validate:previews \
   --iteration {M} --json-out "${repo_root}/.claude/cache/design-md/{slug}/preview-review-machine-{M}.json"
 ```
 
-It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules that used to be reviewer judgment** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3). Size is weighed in **brotli** bytes, the form Vercel actually serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
+It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules that used to be reviewer judgment** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in **brotli** bytes, the form Vercel actually serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
 
 - **Exit 0** → proceed to 9a3, then 9b with the machine report path.
 - **Exit 1** → do NOT dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter **K (max 2) and do not increment M**.
@@ -423,12 +424,15 @@ Follow your agent definition. Write exactly one file at output_path.
 
 The machine report has already verified the structural Item 1 checks
 (data-theme, absolute runtime paths, foreign scripts, transfer size, hero
-logo src, catalog disclosure strip). Do not re-verify those — adopt the
+logo src, catalog disclosure strip, the preview standard's frame and zone
+order). Do not re-verify those — adopt the
 report's result for Item 1. It also carries two content blocks: a swatch
 catalog forces Item 2 to 0 and a type-scale showcase forces Item 3 to 0,
 adopted wholesale on the same rule and mirrored into `issues` as `block`.
 Spend the rest of your review on judgment: Color fidelity semantics (use the
-report's oklch coverage metric as the Item 2 input), Component coverage,
+report's oklch coverage metric as the Item 2 input), Component coverage
+(with the zones the gate cannot judge: a made-up zone, a component in the
+wrong zone, the hover, press and focus responses the design.md defines),
 Typography hierarchy, and dark-mode appropriateness.
 
 The report's `render` object is the one rendered observation in the loop.

@@ -75,6 +75,25 @@ describe("validate-preview CLI — staging mode", () => {
     }
   )
 
+  // A staged preview is a new entry, on no backlog: the author is taught the
+  // frame, so the standard blocks it here as it will once it is placed.
+  it(
+    "holds a staged preview to the preview standard as a block",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const { status, out } = run([
+        "--preview",
+        staged(
+          "unframed",
+          '<section class="hero"><img src="/logos/gs-shop.webp" alt="GS SHOP"><h1>GS SHOP</h1></section>'
+        ),
+        ...reportFlags(join(dir, "unframed.json")),
+      ])
+      expect(status).toBe(1)
+      expect(out).toContain("BLOCK [standard-page]")
+    }
+  )
+
   it("judges the swap pairing it reads", { timeout: CLI_TIMEOUT }, () => {
     const { status, out } = run([
       "--preview",
