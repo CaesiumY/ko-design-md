@@ -208,7 +208,7 @@ describe("dark-sheet-copy", () => {
 
   // The remedy is the half an author acts on. Deleting a same-valued dark rule
   // can change the dark rendering, so the message has to say tokens and say
-  // compare — and point at the tool by the name it is run with.
+  // compare, and name no tool the repository does not have.
   it("says to move colours into tokens and to compare the rendering", () => {
     const [issue] = found(
       mergedInput(
@@ -218,7 +218,8 @@ describe("dark-sheet-copy", () => {
     )
     expect(issue.fix).toContain("custom property")
     expect(issue.fix).toContain("Do not delete on sight")
-    expect(issue.fix).toContain("pnpm preview:dom-diff")
+    expect(issue.fix).toContain("in dark before and after")
+    expect(issue.fix).not.toContain("preview:dom-diff")
   })
 })
 

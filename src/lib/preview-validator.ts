@@ -2432,7 +2432,8 @@ function checkDarkSheetCopy(
     "keep a colour-property rule only where a token cannot carry the " +
     "change, and let the rest go. Do not delete on sight — the dark scope " +
     "outranks light rules a same-valued copy would otherwise lose to, so " +
-    "compare the rendering before and after with `pnpm preview:dom-diff`."
+    "open the preview in dark before and after, at every width and with " +
+    "hover, press and focus, and check that nothing moved."
   issues.push(block("dark-sheet-copy", name, what + remedy))
 }
 
