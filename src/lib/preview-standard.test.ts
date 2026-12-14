@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { splitMergedPreview } from "./preview-halves"
+import { STANDARD_RULES } from "./preview-standard"
 import { validatePreviewPair } from "./preview-validator"
 import { PREVIEW_ZONES } from "./preview-zones"
 import type { ValidationIssue } from "./draft-validator"
@@ -149,10 +150,10 @@ ${body}
 }
 
 /** One served document through the whole validator. */
-function validated(html: string) {
+function validated(html: string, slug = "demo") {
   const halves = splitMergedPreview(html, Buffer.byteLength(html))
   return validatePreviewPair({
-    slug: "demo",
+    slug,
     lightRaw: halves.light,
     darkRaw: halves.dark,
     lightBytes: halves.lightBytes,
@@ -169,9 +170,10 @@ function issuesOf(html: string): Array<ValidationIssue> {
 
 /** The standard's findings only, as `rule` ids. */
 function standardRules(html: string): Array<string> {
+  const standard: ReadonlyArray<string> = STANDARD_RULES
   return issuesOf(html)
     .map((i) => i.rule)
-    .filter((rule) => rule.startsWith("standard-"))
+    .filter((rule) => standard.includes(rule))
 }
 
 function finding(html: string, rule: string): ValidationIssue {
@@ -195,18 +197,7 @@ describe("the preview standard — who is held to it", () => {
   // entry written before it and one added today are stopped alike.
   for (const slug of ["toss", "a-new-entry"]) {
     it(`fails "${slug}" when its preview does not follow the standard`, () => {
-      const html = preview({ body: LEGACY_BODY })
-      const halves = splitMergedPreview(html, Buffer.byteLength(html))
-      const result = validatePreviewPair({
-        slug,
-        lightRaw: halves.light,
-        darkRaw: halves.dark,
-        lightBytes: halves.lightBytes,
-        darkBytes: halves.darkBytes,
-        served: halves.served,
-        variantAnchors: halves.variantAnchors,
-        designMdRaw: DESIGN_MD,
-      })
+      const result = validated(preview({ body: LEGACY_BODY }), slug)
       const found = result.issues.filter((i) => i.rule === "standard-page")
       expect(found.map((i) => i.severity)).toEqual(["block"])
       expect(result.passed).toBe(false)
@@ -214,7 +205,9 @@ describe("the preview standard — who is held to it", () => {
   }
 
   it("leaves a preview that follows the standard alone, under every rule of the validator", () => {
-    expect(issuesOf(preview())).toEqual([])
+    const result = validated(preview())
+    expect(result.issues).toEqual([])
+    expect(result.passed).toBe(true)
   })
 
   it("reports a finding both files of a split pair carry once", () => {
@@ -1480,18 +1473,7 @@ describe("the preview standard — no leftover code", () => {
     )
 
   it("warns about a style written on three elements, and never fails for it", () => {
-    const html = spaced(3)
-    const halves = splitMergedPreview(html, Buffer.byteLength(html))
-    const result = validatePreviewPair({
-      slug: "demo",
-      lightRaw: halves.light,
-      darkRaw: halves.dark,
-      lightBytes: halves.lightBytes,
-      darkBytes: halves.darkBytes,
-      served: halves.served,
-      variantAnchors: halves.variantAnchors,
-      designMdRaw: DESIGN_MD,
-    })
+    const result = validated(spaced(3))
     expect(result.issues.map((i) => [i.rule, i.severity])).toEqual([
       ["standard-inline-style-repeat", "warn"],
     ])

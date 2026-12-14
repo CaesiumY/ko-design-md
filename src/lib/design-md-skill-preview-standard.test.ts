@@ -152,7 +152,7 @@ const BARE_DESIGN_MD = [
 ].join("\n")
 
 describe("/design-md preview prompts — the skeleton the author starts from", () => {
-  it("passes the whole preview validator with the standard held to block", () => {
+  it("passes the whole preview validator, the standard included", () => {
     const html = skeleton()
     const halves = splitMergedPreview(html, Buffer.byteLength(html))
     const { issues } = validatePreviewPair({

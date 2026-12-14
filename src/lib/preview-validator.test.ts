@@ -153,8 +153,10 @@ function blocksOutsideStandard(input: PreviewValidationInput): Array<string> {
 // ── structure blocks ─────────────────────────────────────────────────────────
 
 describe("validatePreviewPair — structure", () => {
-  it("finds nothing to block in a valid pair outside the preview standard", () => {
-    expect(blocksOutsideStandard(makeInput())).toEqual([])
+  it("fails a valid pair on the preview standard alone", () => {
+    const input = makeInput()
+    expect(blocksOutsideStandard(input)).toEqual([])
+    expect(validatePreviewPair(input).passed).toBe(false)
   })
 
   it("blocks when data-theme does not match the file role", () => {
