@@ -24,7 +24,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "codeit",
   "gmarket",
   "greeting",
-  "kbstar",
   "kyobobook",
   "line-design-system",
   "teamsparta",
