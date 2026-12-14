@@ -22,7 +22,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "banksalad",
   "bezier",
   "class101",
-  "codeit",
   "gmarket",
   "greeting",
   "gs-shop",

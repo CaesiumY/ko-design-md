@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코드잇 preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/css/SpoqaHanSansNeo.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
@@ -172,6 +173,16 @@
   --ci-ic-bg: var(--ci-bg-purple-primary);
   --ci-ic-fg: var(--ci-purple-70);
   --ci-toast-fg: var(--ci-purple-70);
+
+  /* 틀(frame.css)이 구역 제목, 칸, 이름표에 쓰는 서체와 색 */
+  --pv-font: var(--ci-font-sans);
+  --pv-ink: var(--ci-txt-primary);
+  --pv-ink-muted: var(--ci-txt-tertiary);
+  --pv-canvas: var(--ci-bg-secondary);
+  --pv-surface: var(--ci-bg-primary);
+  --pv-line: var(--ci-border-tertiary);
+  --pv-radius: var(--ci-corner-M);
+  --pv-tracking: var(--ci-ls-body);
 }
 
 /* Tablet 768–1199 / Mobile <768 — the system's single real boundary is 768px */
@@ -201,22 +212,18 @@ body {
   color: var(--ci-txt-primary);
 }
 img { max-width: 100%; }
-.wrap {
-  max-width: var(--ci-container-max);
-  margin: 0 auto;
-  padding-inline: var(--ci-container-padding);
-}
 .i { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none;
      stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .i-s { width: 18px; height: 18px; }
 .i-xs { width: 16px; height: 16px; }
+.i-bold { stroke-width: 2.4; }
 
 /* ===== hero ===== */
 .hero {
   background: var(--ci-bg-primary);
-  border-bottom: 1px solid var(--ci-border-tertiary);
   padding-block: var(--ci-section-padding-80) var(--ci-section-padding-80);
 }
+.hero-in { padding-inline: var(--pv-gutter); }
 .hero-in h1, .hero-in p { max-width: 62ch; }
 .hero-logo { display: block; height: 44px; width: auto; margin-bottom: var(--ci-spacing-32); }
 .hero h1 {
@@ -254,35 +261,6 @@ img { max-width: 100%; }
   .hero-logo { height: 34px; }
 }
 
-/* ===== showcase shell ===== */
-.showcase { padding-block: var(--ci-section-padding-80); }
-.sec-head { max-width: 720px; margin-bottom: var(--ci-spacing-40); }
-.sec-head h2 {
-  font-size: var(--ci-glyph-32); line-height: var(--ci-glyph-32-lh);
-  letter-spacing: var(--ci-glyph-32-ls); font-weight: var(--ci-w-bold); margin: var(--ci-spacing-12) 0 0;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ci-content-gap-L);
-}
-.span-2 { grid-column: span 2; }
-@media (max-width: 719px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .span-2 { grid-column: span 1; }
-}
-.cell {
-  min-width: 0;
-  background: var(--ci-bg-primary);
-  border: 1px solid var(--ci-border-tertiary);
-  border-radius: var(--ci-corner-M);
-  padding: var(--ci-spacing-20);
-  display: flex; flex-direction: column; gap: var(--ci-content-gap-M);
-}
-.cell-title {
-  font-size: var(--ci-glyph-18); line-height: var(--ci-glyph-18-lh);
-  font-weight: var(--ci-w-bold); margin: 0;
-}
 /* demo canvas — nested one radius step below its container (중첩 규칙) */
 .stage {
   min-width: 0; flex: 1;
@@ -293,11 +271,11 @@ img { max-width: 100%; }
   gap: var(--ci-content-gap-M);
 }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ci-content-gap-S); min-width: 0; }
-.col { display: flex; flex-direction: column; gap: var(--ci-content-gap-S); min-width: 0; }
 .tag {
   font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh);
   color: var(--ci-txt-caption); font-weight: var(--ci-w-medium);
 }
+.tag.direct { display: block; margin: 0 0 var(--ci-spacing-16); }
 
 /* ===== buttons ===== */
 .btn {
@@ -461,10 +439,18 @@ img { max-width: 100%; }
 .opt.is-on .box { background: var(--ci-purple-60); border-color: var(--ci-purple-60); color: var(--ci-ink-on-violet); }
 .opt.is-on .dot-in { border-color: var(--ci-purple-60); border-width: 6px; }
 .opt.is-off .box, .opt.is-off .dot-in { opacity: .5; }
+.opt-c { align-items: center; }
+.opt-c .box, .opt-c .dot-in { margin-top: 0; }
 .opt-txt { min-width: 0; }
 .opt-txt b { display: block; font-size: var(--ci-glyph-16); line-height: var(--ci-glyph-16-lh); font-weight: var(--ci-w-medium); }
 .opt-txt small { display: block; font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh); color: var(--ci-txt-tertiary); }
 .opt.is-disabled { cursor: not-allowed; }
+/* 직접 선택: 실제 입력은 보이지 않게 두고, 그린 표식이 체크 상태를 따른다(값은 위 is-on, is-off 와 같다) */
+.opt { position: relative; }
+.opt-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.opt-in:checked + .box { background: var(--ci-purple-60); border-color: var(--ci-purple-60); color: var(--ci-ink-on-violet); }
+.opt-in:checked + .dot-in { border-color: var(--ci-purple-60); border-width: 6px; }
+.opt-in:not(:checked) + .box, .opt-in:not(:checked) + .dot-in { opacity: .5; }
 .opt.is-disabled .opt-txt b, .opt.is-disabled .opt-txt small { color: var(--ci-txt-disabled); }
 
 /* ===== accordion ===== */
@@ -476,14 +462,16 @@ img { max-width: 100%; }
   padding: var(--ci-spacing-20) var(--ci-spacing-24);
   min-width: 0;
 }
-.acc-hd { display: flex; align-items: center; gap: var(--ci-spacing-12); min-width: 0; }
+.acc-hd { display: flex; align-items: center; gap: var(--ci-spacing-12); min-width: 0; cursor: pointer; list-style: none; }
+.acc-hd::-webkit-details-marker { display: none; }
 .acc-q { flex: none; font-weight: var(--ci-w-bold); color: var(--ci-txt-purple-primary); font-size: var(--ci-glyph-18); }
 .acc-hd h4 {
   flex: 1; min-width: 0; margin: 0;
   font-size: var(--ci-glyph-18); line-height: var(--ci-glyph-18-lh); font-weight: var(--ci-w-bold);
 }
 .acc-hd .i { color: var(--ci-txt-purple-primary); }
-.acc-item.is-open .acc-hd h4 { color: var(--ci-txt-purple-primary); }   /* 펼친 상태 타이틀 = txt-purple-primary */
+.acc-item[open] .acc-hd h4 { color: var(--ci-txt-purple-primary); }   /* 펼친 상태 타이틀 = txt-purple-primary */
+.acc-item[open] .acc-ic--shut, .acc-item:not([open]) .acc-ic--open { display: none; }
 .acc-body {
   max-width: 700px; margin-top: var(--ci-spacing-12);
   font-size: var(--ci-glyph-16); line-height: var(--ci-glyph-16-lh);
@@ -593,6 +581,7 @@ img { max-width: 100%; }
 .tbl tbody tr:nth-child(even) { background: var(--ci-bg-secondary); }
 .tbl tbody tr:hover, .tbl tr.is-hover { background: var(--ci-bg-tertiary); }
 .tbl .sel { width: 1%; }
+.tbl .nm { color: var(--ci-txt-primary); font-weight: var(--ci-w-medium); }
 .tbl .box { margin-top: 0; }
 
 /* ===== pagination ===== */
@@ -682,17 +671,11 @@ img { max-width: 100%; }
 }
 .fl { font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh); font-weight: var(--ci-w-medium); color: var(--ci-txt-secondary); }
 
-/* ===== footer ===== */
-.foot {
-  border-top: 1px solid var(--ci-border-tertiary);
-  padding-block: var(--ci-spacing-40);
-  font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh);
-  color: var(--ci-txt-tertiary);
-}
+/* ===== attribution ===== */
+.catalog-attribution { margin: 0; font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh); }
 /* txt-link (#20A7B1) is theme-invariant and only reaches ~2.9:1 on a light
    surface, so the underline — not the colour — carries the affordance. */
-.foot a { color: var(--ci-txt-link); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.foot p { margin: 0 0 var(--ci-spacing-6); }
+.catalog-attribution a { color: var(--ci-txt-link); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 /* Reduced motion — one global reset, no exceptions. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -779,615 +762,654 @@ img { max-width: 100%; }
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-<!-- ================= HERO ================= -->
-<header class="hero">
-  <div class="wrap hero-in">
-    <img class="hero-logo" src="/logos/codeit-logotype.webp" width="436" height="124" alt="codeit;">
-    <span class="lb lb-purple">Design System</span>
-    <h1>배움의 기쁨을<br>세상 모두에게</h1>
-    <p>명확한 원칙과 유연한 컴포넌트로 협업을 효율화하고, 더 나은 사용자 경험을 제공합니다. 어디서든 같은 원칙으로 일관된 경험을 전하기 위한 약속입니다.</p>
-    <div class="hero-cta">
-      <button class="btn btn-primary btn-l"><span class="btn-label">시작하기</span>
-        <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-      </button>
-      <button class="btn btn-tertiary is-purple btn-l"><span class="btn-label">더 알아보기</span></button>
-    </div>
-    <div class="hero-keys">
-      <b>긍정적인</b><i class="dot"></i><b>진정성 있는</b><i class="dot"></i><b>몰입하는</b><i class="dot"></i>
-      <b>깔끔한</b><i class="dot"></i><b>보편적인</b><i class="dot"></i><b>스마트한</b>
-    </div>
-  </div>
-</header>
-
-<!-- ================= SHOWCASE ================= -->
-<main class="wrap showcase">
-  <div class="sec-head">
-    <span class="lb lb-gray lb-rect">Components · Patterns</span>
-    <h2>일관성 속의 자율성</h2>
-  </div>
-
-  <div class="grid">
-
-    <!-- Buttons: Primary / Secondary -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Button — Primary · Secondary</h3>
-      </div>
-      <div class="stage">
-        <div class="row">
-          <span class="tag">Primary</span>
-          <button class="btn btn-primary btn-l"><span class="btn-label">저장하기</span></button>
-          <button class="btn btn-primary btn-m is-hover"><span class="btn-label">저장하기</span></button>
-          <button class="btn btn-primary btn-s"><span class="btn-label">저장하기</span></button>
-          <button class="btn btn-primary btn-m is-disabled" disabled=""><span class="btn-label">저장하기</span></button>
-        </div>
-        <div class="row">
-          <span class="tag">Secondary</span>
-          <button class="btn btn-secondary btn-l"><span class="btn-label">취소하기</span></button>
-          <button class="btn btn-secondary btn-m is-hover"><span class="btn-label">취소하기</span></button>
-          <button class="btn btn-secondary btn-s"><span class="btn-label">취소하기</span></button>
-          <button class="btn btn-secondary btn-m is-disabled" disabled=""><span class="btn-label">취소하기</span></button>
-        </div>
-        <div class="row">
-          <span class="tag">Icon</span>
-          <button class="btn btn-primary btn-m">
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
-            <span class="btn-label">내려받기</span>
-          </button>
-          <button class="btn btn-primary btn-m"><span class="btn-label">다음으로</span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="hero-in">
+        <img class="hero-logo" src="/logos/codeit-logotype.webp" width="436" height="124" alt="codeit;">
+        <span class="lb lb-purple">Design System</span>
+        <h1>배움의 기쁨을<br>세상 모두에게</h1>
+        <p>명확한 원칙과 유연한 컴포넌트로 협업을 효율화하고, 더 나은 사용자 경험을 제공합니다. 어디서든 같은 원칙으로 일관된 경험을 전하기 위한 약속입니다.</p>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primary btn-l"><span class="btn-label">시작하기</span>
             <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
           </button>
+          <button type="button" class="btn btn-tertiary is-purple btn-l"><span class="btn-label">더 알아보기</span></button>
+        </div>
+        <div class="hero-keys">
+          <b>긍정적인</b><i class="dot"></i><b>진정성 있는</b><i class="dot"></i><b>몰입하는</b><i class="dot"></i>
+          <b>깔끔한</b><i class="dot"></i><b>보편적인</b><i class="dot"></i><b>스마트한</b>
         </div>
       </div>
-    </article>
+    </div>
+  </header>
 
-    <!-- Buttons: Tertiary / Text / Icon -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Button — Tertiary · Text · Icon</h3>
-      </div>
-      <div class="stage">
-        <div class="row">
-          <span class="tag">Tertiary</span>
-          <button class="btn btn-tertiary is-purple btn-m"><span class="btn-label">더 알아보기</span></button>
-          <button class="btn btn-tertiary btn-m"><span class="btn-label">더 알아보기</span></button>
-          <button class="btn btn-tertiary btn-m is-disabled" disabled=""><span class="btn-label">더 알아보기</span></button>
-        </div>
-        <div class="row">
-          <span class="tag">Text</span>
-          <button class="btn btn-text is-purple btn-m"><span class="btn-label">더보기</span>
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-          </button>
-          <button class="btn btn-text btn-m"><span class="btn-label">더보기</span></button>
-          <button class="btn btn-text btn-m" disabled=""><span class="btn-label">더보기</span></button>
-        </div>
-        <div class="row">
-          <span class="tag">Icon</span>
-          <button class="btn btn-icon" aria-label="북마크">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5V3z"></path></svg>
-          </button>
-          <button class="btn btn-icon" aria-label="복사">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>
-          </button>
-          <button class="btn btn-icon" aria-label="삭제">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
-          </button>
-          <button class="btn btn-icon is-invert" aria-label="초기화">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"></path></svg>
-          </button>
-          <button class="btn btn-icon" aria-label="내려받기" disabled="">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
-          </button>
-        </div>
-      </div>
-    </article>
-
-    <!-- Label -->
-    <article class="cell">
-      <div><h3 class="cell-title">Label</h3>
-      </div>
-      <div class="stage">
-        <div class="row" style="gap:var(--ci-spacing-6)">
-          <span class="lb lb-purple">진행 중</span>
-          <span class="lb lb-green">완료</span>
-          <span class="lb lb-pink">신규</span>
-          <span class="lb lb-yellow">대기</span>
-          <span class="lb lb-gray">종료</span>
-          <span class="lb lb-blue">안내</span>
-        </div>
-        <div class="row" style="gap:var(--ci-spacing-6)">
-          <span class="lb lb-rect lb-purple">진행 중</span>
-          <span class="lb lb-rect lb-green">완료</span>
-          <span class="lb lb-rect lb-gray">종료</span>
-          <span class="lb lb-invert">Invert</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- Tooltip -->
-    <article class="cell">
-      <div><h3 class="cell-title">Tooltip</h3>
-      </div>
-      <div class="stage">
-        <div class="tip-wrap">
-          <span class="tip"><span>툴팁 텍스트</span>
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-          </span>
-          <span class="tip is-purple"><span>추가 설명</span></span>
-        </div>
-      </div>
-    </article>
-
-    <!-- Tabs -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Tabs</h3>
-      </div>
-      <div class="stage">
-        <div class="tabs tabs-purple" role="tablist">
-          <button class="tab" role="tab" aria-selected="true">전체 <span class="cnt">24</span></button>
-          <button class="tab" role="tab" aria-selected="false">진행 중 <span class="cnt">7</span></button>
-          <button class="tab" role="tab" aria-selected="false">완료 <span class="cnt">17</span></button>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="tab" role="tab" aria-selected="false">메뉴명</button>
-          <button class="tab" role="tab" aria-selected="true">메뉴명</button>
-          <button class="tab" role="tab" aria-selected="false">메뉴명</button>
-        </div>
-      </div>
-    </article>
-
-    <!-- Text Field -->
-    <article class="cell">
-      <div><h3 class="cell-title">Text Field</h3>
-      </div>
-      <div class="stage">
-        <div class="field">
-          <div class="ctrl"><span class="ph">레이블</span></div>
-        </div>
-        <div class="field notch">
-          <span class="lbl">레이블</span>
-          <div class="ctrl is-focused"><span class="val">코드잇</span>
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-tertiary)"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-          </div>
-        </div>
-        <div class="field">
-          <div class="ctrl is-error"><span class="val">codeit</span></div>
-          <p class="help is-error">
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
-            <span>이메일 형식으로 입력해 주세요.</span>
-          </p>
-        </div>
-        <div class="field">
-          <div class="ctrl is-positive"><span class="val">codeit@example.com</span></div>
-          <p class="help is-positive">
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg>
-            <span>사용할 수 있는 주소입니다.</span>
-          </p>
-        </div>
-      </div>
-    </article>
-
-    <!-- Textarea -->
-    <article class="cell">
-      <div><h3 class="cell-title">Textarea</h3>
-      </div>
-      <div class="stage">
-        <div class="field">
-          <div class="ctrl ta"><span class="ph">내용을 입력해 주세요.</span></div>
-          <p class="help"><span>한 문단 이내로 작성해 주세요.</span><span class="wl">0 / 500</span></p>
-        </div>
-        <div class="field">
-          <div class="ctrl ta is-disabled" aria-disabled="true"><span class="ph" style="color:var(--ci-txt-disabled)">입력할 수 없는 상태입니다.</span></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Select -->
-    <article class="cell">
-      <div><h3 class="cell-title">Select</h3>
-      </div>
-      <div class="stage">
-        <div class="field">
-          <div class="ctrl"><span class="ph">선택해 주세요</span>
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-secondary)"><path d="M6 9l6 6 6-6"></path></svg>
-          </div>
-        </div>
-        <div class="field">
-          <div class="ctrl is-focused"><span class="val">아이템 2</span>
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-purple-primary)"><path d="M6 15l6-6 6 6"></path></svg>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Dropdown -->
-    <article class="cell">
-      <div><h3 class="cell-title">Dropdown</h3>
-      </div>
-      <div class="stage">
-        <div class="field notch">
-          <span class="lbl">레이블</span>
-          <div class="ctrl is-focused"><span class="val">아이템 2</span>
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-purple-primary)"><path d="M6 15l6-6 6 6"></path></svg>
-          </div>
-        </div>
-        <div class="menu">
-          <div class="mi"><span>아이템 1</span></div>
-          <div class="mi is-selected"><span>아이템 2</span>
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="margin-left:auto"><path d="M5 12.5 9.5 17 19 7"></path></svg>
-          </div>
-          <div class="mi is-hover"><span>아이템 3</span></div>
-          <div class="mi"><span>아이템 4</span></div>
-          <div class="mi"><span>아이템 5</span></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Checkbox -->
-    <article class="cell">
-      <div><h3 class="cell-title">Checkbox</h3>
-      </div>
-      <div class="stage">
-        <div>
-          <label class="opt is-on">
-            <span class="box"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-            <span class="opt-txt"><b>이용약관에 동의합니다</b><small>서비스 이용을 위한 필수 항목입니다.</small></span>
-          </label>
-          <label class="opt is-off is-hover">
-            <span class="box"></span>
-            <span class="opt-txt"><b>마케팅 수신에 동의합니다</b></span>
-          </label>
-          <label class="opt is-off is-disabled" aria-disabled="true">
-            <span class="box"></span>
-            <span class="opt-txt"><b>선택할 수 없는 항목</b></span>
-          </label>
-        </div>
-      </div>
-    </article>
-
-    <!-- Radio Button -->
-    <article class="cell">
-      <div><h3 class="cell-title">Radio Button</h3>
-      </div>
-      <div class="stage">
-        <div>
-          <label class="opt is-on">
-            <span class="dot-in"></span>
-            <span class="opt-txt"><b>카드결제</b><small>등록된 카드로 바로 결제됩니다.</small></span>
-          </label>
-          <label class="opt is-off is-hover">
-            <span class="dot-in"></span>
-            <span class="opt-txt"><b>계좌이체</b></span>
-          </label>
-          <label class="opt is-off is-disabled" aria-disabled="true">
-            <span class="dot-in"></span>
-            <span class="opt-txt"><b>휴대폰 결제</b></span>
-          </label>
-        </div>
-      </div>
-    </article>
-
-    <!-- Accordion -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Accordion</h3>
-      </div>
-      <p class="catalog-dummy">FAQ 답변의 환불 기한·환불 범위 안내는 펼침 동작을 보여 주기 위한 레이아웃 시연용 더미 데이터이며, 실제 코드잇 환불 정책이 아닙니다.</p>
-      <div class="stage">
-        <div class="acc">
-          <div class="acc-item is-open">
-            <div class="acc-hd">
-              <span class="acc-q">Q</span>
-              <h4>환불 정책이 궁금해요</h4>
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
-            </div>
-            <p class="acc-body">결제일로부터 7일 이내에 신청하시면 전액 환불됩니다. 자세한 내용은 이용약관을 확인해 주세요.</p>
-          </div>
-          <div class="acc-item">
-            <div class="acc-hd">
-              <span class="acc-q">Q</span>
-              <h4>결제 수단은 어떻게 변경하나요?</h4>
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Modal -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Modal</h3>
-      </div>
-      <div class="stage">
-        <div class="modal">
-          <div class="modal-ic">
-            <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 4h11l-2 4 2 4H6"></path></svg>
-          </div>
-          <h4>변경사항을 저장할까요?</h4>
-          <p>저장하지 않으면 작성한 내용이<br>모두 삭제됩니다.</p>
-          <div class="modal-ft">
-            <button class="btn btn-secondary btn-m"><span class="btn-label">취소하기</span></button>
-            <button class="btn btn-primary btn-m"><span class="btn-label">저장하기</span></button>
-          </div>
-          <div class="modal-opt">
-            <label class="opt is-off" style="align-items:center">
-              <span class="box" style="margin-top:0"></span>
-              <span class="opt-txt"><b style="font-weight:var(--ci-w-regular);color:var(--ci-txt-tertiary)">다시 보지 않기</b></span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Toast -->
-    <article class="cell">
-      <div><h3 class="cell-title">Toast</h3>
-      </div>
-      <div class="stage">
-        <div class="toast">
-          <span class="toast-ic"><svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-          <span class="toast-tx"><b>토픽 생성 완료</b><small>부가 설명</small></span>
-        </div>
-        <div class="toast">
-          <span class="toast-ic"><svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-          <span class="toast-tx"><b>저장되었습니다</b></span>
-          <span class="toast-box">+120</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- Snackbar -->
-    <article class="cell">
-      <div><h3 class="cell-title">Snackbar</h3>
-      </div>
-      <div class="stage">
-        <div class="snack">
-          <div class="snack-hd">
-            <span class="snack-ic"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-            <b>설문에 참여해주세요!</b>
-            <button class="btn btn-icon" aria-label="닫기" style="padding:2px;margin:-2px">
-              <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-            </button>
-          </div>
-          <p>더 나은 경험을 만들기 위해 짧은 의견을 들려주세요.</p>
-          <div class="snack-ft">
-            <button class="btn btn-primary btn-s"><span class="btn-label">의견 남기기</span></button>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Table -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Table</h3>
-      </div>
-      <div class="stage">
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th class="sel"><span class="box" style="opacity:.5"></span></th>
-                <th>이름</th><th>상태</th><th>담당</th><th>수정일</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="sel"><span class="box"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;color:transparent"><path d="M5 12.5 9.5 17 19 7"></path></svg></span></td>
-                <td style="color:var(--ci-txt-primary);font-weight:var(--ci-w-medium)">기본 설정</td>
-                <td><span class="lb lb-purple">진행 중</span></td>
-                <td>김코드</td><td>2026.07.16</td>
-              </tr>
-              <tr class="is-hover">
-                <td class="sel"><span class="box" style="background:var(--ci-purple-60);border-color:var(--ci-purple-60);color:var(--ci-ink-on-violet)"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span></td>
-                <td style="color:var(--ci-txt-primary);font-weight:var(--ci-w-medium)">알림 설정</td>
-                <td><span class="lb lb-green">완료</span></td>
-                <td>이잇</td><td>2026.07.14</td>
-              </tr>
-              <tr>
-                <td class="sel"><span class="box"></span></td>
-                <td style="color:var(--ci-txt-primary);font-weight:var(--ci-w-medium)">보안 설정</td>
-                <td><span class="lb lb-gray">종료</span></td>
-                <td>박디자</td><td>2026.07.02</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </article>
-
-    <!-- Pagination -->
-    <article class="cell">
-      <div><h3 class="cell-title">Pagination</h3>
-      </div>
-      <div class="stage">
-        <nav class="pg" aria-label="페이지">
-          <button aria-label="첫 페이지" disabled="">«</button>
-          <button aria-label="이전" disabled="">‹</button>
-          <button aria-current="page">1</button>
-          <button>2</button><button>3</button><button>4</button><button>5</button>
-          <button aria-label="다음">›</button>
-          <button aria-label="마지막 페이지">»</button>
-        </nav>
-      </div>
-    </article>
-
-    <!-- Bottom Sheet -->
-    <article class="cell">
-      <div><h3 class="cell-title">Bottom Sheet</h3>
-      </div>
-      <div class="stage" style="justify-content:flex-end;padding-bottom:0;overflow:hidden">
-        <div class="sheet">
-          <span class="handle"></span>
-          <h4>정렬 기준</h4>
-          <label class="opt is-on" style="align-items:center">
-            <span class="dot-in" style="margin-top:0"></span>
-            <span class="opt-txt"><b>최신순</b></span>
-          </label>
-          <label class="opt is-off" style="align-items:center">
-            <span class="dot-in" style="margin-top:0"></span>
-            <span class="opt-txt"><b>이름순</b></span>
-          </label>
-          <div style="margin-top:var(--ci-spacing-16)">
-            <button class="btn btn-primary btn-m" style="width:100%"><span class="btn-label">적용하기</span></button>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Empty Section -->
-    <article class="cell">
-      <div><h3 class="cell-title">Pattern — Empty Section</h3>
-      </div>
-      <div class="stage">
-        <div class="empty">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5M4.5 13 7 5h10l2.5 8v6H4.5v-6z"></path></svg>
-          <p>표시할 콘텐츠가 없습니다</p>
-          <button class="btn btn-tertiary is-purple btn-s"><span class="btn-label">새로 만들기</span></button>
-        </div>
-      </div>
-    </article>
-
-    <!-- Filter -->
-    <article class="cell">
-      <div><h3 class="cell-title">Pattern — Filter</h3>
-      </div>
-      <div class="stage">
-        <div class="row">
-          <button class="btn btn-tertiary is-purple btn-s">
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"></path></svg>
-            <span class="btn-label">필터 2</span>
-          </button>
-          <button class="btn btn-tertiary btn-s"><span class="btn-label">필터</span></button>
-        </div>
-        <div class="filt">
-          <div class="filt-hd">
-            <b>필터 <span class="n">2</span></b>
-            <button class="btn btn-icon" aria-label="닫기" style="padding:2px;margin:-2px">
-              <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-            </button>
-          </div>
-          <div class="filt-bd">
-            <label class="opt is-on" style="align-items:center">
-              <span class="box" style="margin-top:0"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-              <span class="opt-txt"><b>입문</b></span>
-            </label>
-            <label class="opt is-off" style="align-items:center">
-              <span class="box" style="margin-top:0"></span>
-              <span class="opt-txt"><b>심화</b></span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Title pattern -->
-    <article class="cell">
-      <div><h3 class="cell-title">Pattern — Title</h3>
-      </div>
-      <div class="stage">
-        <div class="title-p">
-          <span class="lb lb-purple lb-rect">Foundations</span>
-          <h4>Color</h4>
-          <p>시맨틱 컬러를 정의하고 모든 컴포넌트의 기준을 세웁니다.</p>
-          <button class="btn btn-text is-purple btn-m"><span class="btn-label">더보기</span>
-            <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-          </button>
-        </div>
-      </div>
-    </article>
-
-    <!-- Loading -->
-    <article class="cell">
-      <div><h3 class="cell-title">Pattern — Loading</h3>
-      </div>
-      <div class="stage">
-        <div class="load">
-          <span class="spin" role="status" aria-label="불러오는 중"></span>
-          <span class="skel"><i></i><i></i><i></i></span>
-        </div>
-      </div>
-    </article>
-
-    <!-- Diff -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">Diff — 코드 비교 파운데이션</h3>
-      </div>
-      <div class="stage">
-        <pre class="code"><code><span class="ln">function count(items) {</span><span class="ln del">-   const total = items.length</span><span class="ln add">+   const total = items?.length ?? 0</span><span class="ln">    return total</span><span class="ln">}</span></code></pre>
-      </div>
-    </article>
-
-    <!-- Key screen -->
-    <article class="cell span-2">
-      <div><h3 class="cell-title">화면 조합 — 설정</h3>
-      </div>
-      <div class="stage">
-        <div class="screen">
-          <div class="appbar">
-            <img class="appbar-logo" src="/logos/codeit.webp" width="161" height="161" alt="">
-            <b>설정</b>
-            <button class="btn btn-icon" aria-label="초기화">
-              <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"></path></svg>
-            </button>
-            <button class="btn btn-icon" aria-label="내려받기">
-              <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
-            </button>
-          </div>
-          <div class="screen-bd">
-            <div class="title-p">
-              <span class="lb lb-purple lb-rect">계정</span>
-              <h4>프로필 설정</h4>
-              <p>다른 사용자에게 보여지는 정보입니다.</p>
-            </div>
-            <div class="tabs tabs-purple" role="tablist">
-              <button class="tab" role="tab" aria-selected="true">프로필</button>
-              <button class="tab" role="tab" aria-selected="false">알림 <span class="cnt">3</span></button>
-              <button class="tab" role="tab" aria-selected="false">보안</button>
-            </div>
-            <div class="f2">
-              <div class="field">
-                <span class="fl">이름</span>
-                <div class="ctrl"><span class="val">김코드</span></div>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">화면 조합 — 설정</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="screen">
+              <div class="appbar">
+                <img class="appbar-logo" src="/logos/codeit.webp" width="161" height="161" alt="">
+                <b>설정</b>
+                <button type="button" class="btn btn-icon" aria-label="초기화">
+                  <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"></path></svg>
+                </button>
+                <button type="button" class="btn btn-icon" aria-label="내려받기">
+                  <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
+                </button>
               </div>
-              <div class="field">
-                <span class="fl">이메일</span>
-                <div class="ctrl"><span class="val">codeit@example.com</span></div>
-                <p class="help"><span>로그인에 사용됩니다.</span></p>
+              <div class="screen-bd">
+                <div class="title-p">
+                  <span class="lb lb-purple lb-rect">계정</span>
+                  <h4>프로필 설정</h4>
+                  <p>다른 사용자에게 보여지는 정보입니다.</p>
+                </div>
+                <div class="tabs tabs-purple" role="tablist">
+                  <button type="button" class="tab" role="tab" aria-selected="true">프로필</button>
+                  <button type="button" class="tab" role="tab" aria-selected="false">알림 <span class="cnt">3</span></button>
+                  <button type="button" class="tab" role="tab" aria-selected="false">보안</button>
+                </div>
+                <div class="f2">
+                  <div class="field">
+                    <span class="fl">이름</span>
+                    <div class="ctrl"><span class="val">김코드</span></div>
+                  </div>
+                  <div class="field">
+                    <span class="fl">이메일</span>
+                    <div class="ctrl"><span class="val">codeit@example.com</span></div>
+                    <p class="help"><span>로그인에 사용됩니다.</span></p>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="fl">소개</span>
+                  <div class="ctrl ta"><span class="val" style="white-space:normal;overflow:visible">간단한 소개를 남겨 주세요.</span></div>
+                  <p class="help"><span class="wl">14 / 500</span></p>
+                </div>
+                <div>
+                  <span class="fl" style="display:block;margin-bottom:var(--ci-spacing-12)">결제 수단</span>
+                  <label class="opt opt-c is-on">
+                    <span class="dot-in"></span>
+                    <span class="opt-txt"><b>카드결제</b></span>
+                  </label>
+                  <label class="opt opt-c is-off">
+                    <span class="dot-in"></span>
+                    <span class="opt-txt"><b>계좌이체</b></span>
+                  </label>
+                </div>
+                <label class="opt opt-c is-on">
+                  <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                  <span class="opt-txt"><b>이용약관에 동의합니다</b></span>
+                </label>
+              </div>
+              <div class="screen-ft">
+                <button type="button" class="btn btn-secondary btn-m"><span class="btn-label">취소하기</span></button>
+                <button type="button" class="btn btn-primary btn-m"><span class="btn-label">저장하기</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Button — Primary · Secondary</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="row">
+              <span class="tag">Primary</span>
+              <button type="button" class="btn btn-primary btn-l"><span class="btn-label">저장하기</span></button>
+              <button type="button" class="btn btn-primary btn-m is-hover"><span class="btn-label">저장하기</span></button>
+              <button type="button" class="btn btn-primary btn-s"><span class="btn-label">저장하기</span></button>
+              <button type="button" class="btn btn-primary btn-m is-disabled" disabled=""><span class="btn-label">저장하기</span></button>
+            </div>
+            <div class="row">
+              <span class="tag">Secondary</span>
+              <button type="button" class="btn btn-secondary btn-l"><span class="btn-label">취소하기</span></button>
+              <button type="button" class="btn btn-secondary btn-m is-hover"><span class="btn-label">취소하기</span></button>
+              <button type="button" class="btn btn-secondary btn-s"><span class="btn-label">취소하기</span></button>
+              <button type="button" class="btn btn-secondary btn-m is-disabled" disabled=""><span class="btn-label">취소하기</span></button>
+            </div>
+            <div class="row">
+              <span class="tag">Icon</span>
+              <button type="button" class="btn btn-primary btn-m">
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
+                <span class="btn-label">내려받기</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-m"><span class="btn-label">다음으로</span>
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Button — Tertiary · Text · Icon</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="row">
+              <span class="tag">Tertiary</span>
+              <button type="button" class="btn btn-tertiary is-purple btn-m"><span class="btn-label">더 알아보기</span></button>
+              <button type="button" class="btn btn-tertiary btn-m"><span class="btn-label">더 알아보기</span></button>
+              <button type="button" class="btn btn-tertiary btn-m is-disabled" disabled=""><span class="btn-label">더 알아보기</span></button>
+            </div>
+            <div class="row">
+              <span class="tag">Text</span>
+              <button type="button" class="btn btn-text is-purple btn-m"><span class="btn-label">더보기</span>
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+              <button type="button" class="btn btn-text btn-m"><span class="btn-label">더보기</span></button>
+              <button type="button" class="btn btn-text btn-m" disabled=""><span class="btn-label">더보기</span></button>
+            </div>
+            <div class="row">
+              <span class="tag">Icon</span>
+              <button type="button" class="btn btn-icon" aria-label="북마크">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5V3z"></path></svg>
+              </button>
+              <button type="button" class="btn btn-icon" aria-label="복사">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>
+              </button>
+              <button type="button" class="btn btn-icon" aria-label="삭제">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+              </button>
+              <button type="button" class="btn btn-icon is-invert" aria-label="초기화">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"></path></svg>
+              </button>
+              <button type="button" class="btn btn-icon" aria-label="내려받기" disabled="">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Text Field</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="field">
+              <div class="ctrl"><span class="ph">레이블</span></div>
+            </div>
+            <div class="field notch">
+              <span class="lbl">레이블</span>
+              <div class="ctrl is-focused"><span class="val">코드잇</span>
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-tertiary)"><path d="M6 6l12 12M18 6L6 18"></path></svg>
               </div>
             </div>
             <div class="field">
-              <span class="fl">소개</span>
-              <div class="ctrl ta"><span class="val" style="white-space:normal;overflow:visible">간단한 소개를 남겨 주세요.</span></div>
-              <p class="help"><span class="wl">14 / 500</span></p>
+              <div class="ctrl is-error"><span class="val">codeit</span></div>
+              <p class="help is-error">
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+                <span>이메일 형식으로 입력해 주세요.</span>
+              </p>
             </div>
-            <div>
-              <span class="fl" style="display:block;margin-bottom:var(--ci-spacing-12)">결제 수단</span>
-              <label class="opt is-on" style="align-items:center">
-                <span class="dot-in" style="margin-top:0"></span>
-                <span class="opt-txt"><b>카드결제</b></span>
-              </label>
-              <label class="opt is-off" style="align-items:center">
-                <span class="dot-in" style="margin-top:0"></span>
-                <span class="opt-txt"><b>계좌이체</b></span>
-              </label>
+            <div class="field">
+              <div class="ctrl is-positive"><span class="val">codeit@example.com</span></div>
+              <p class="help is-positive">
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg>
+                <span>사용할 수 있는 주소입니다.</span>
+              </p>
             </div>
-            <label class="opt is-on" style="align-items:center">
-              <span class="box" style="margin-top:0"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
-              <span class="opt-txt"><b>이용약관에 동의합니다</b></span>
-            </label>
-          </div>
-          <div class="screen-ft">
-            <button class="btn btn-secondary btn-m"><span class="btn-label">취소하기</span></button>
-            <button class="btn btn-primary btn-m"><span class="btn-label">저장하기</span></button>
           </div>
         </div>
       </div>
-    </article>
+      <div class="pv-cell">
+        <p class="pv-label">Textarea</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="field">
+              <div class="ctrl ta"><span class="ph">내용을 입력해 주세요.</span></div>
+              <p class="help"><span>한 문단 이내로 작성해 주세요.</span><span class="wl">0 / 500</span></p>
+            </div>
+            <div class="field">
+              <div class="ctrl ta is-disabled" aria-disabled="true"><span class="ph" style="color:var(--ci-txt-disabled)">입력할 수 없는 상태입니다.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Select</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="field">
+              <div class="ctrl"><span class="ph">선택해 주세요</span>
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-secondary)"><path d="M6 9l6 6 6-6"></path></svg>
+              </div>
+            </div>
+            <div class="field">
+              <div class="ctrl is-focused"><span class="val">아이템 2</span>
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-purple-primary)"><path d="M6 15l6-6 6 6"></path></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Dropdown</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="field notch">
+              <span class="lbl">레이블</span>
+              <div class="ctrl is-focused"><span class="val">아이템 2</span>
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ci-txt-purple-primary)"><path d="M6 15l6-6 6 6"></path></svg>
+              </div>
+            </div>
+            <div class="menu">
+              <div class="mi"><span>아이템 1</span></div>
+              <div class="mi is-selected"><span>아이템 2</span>
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="margin-left:auto"><path d="M5 12.5 9.5 17 19 7"></path></svg>
+              </div>
+              <div class="mi is-hover"><span>아이템 3</span></div>
+              <div class="mi"><span>아이템 4</span></div>
+              <div class="mi"><span>아이템 5</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  </div>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Checkbox</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div>
+              <label class="opt is-on">
+                <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                <span class="opt-txt"><b>이용약관에 동의합니다</b><small>서비스 이용을 위한 필수 항목입니다.</small></span>
+              </label>
+              <label class="opt is-off is-hover">
+                <span class="box"></span>
+                <span class="opt-txt"><b>마케팅 수신에 동의합니다</b></span>
+              </label>
+              <label class="opt is-off is-disabled" aria-disabled="true">
+                <span class="box"></span>
+                <span class="opt-txt"><b>선택할 수 없는 항목</b></span>
+              </label>
+            </div>
+            <div>
+              <p class="tag direct">직접 선택</p>
+              <label class="opt">
+                <input class="opt-in" type="checkbox" checked>
+                <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                <span class="opt-txt"><b>이용약관에 동의합니다</b></span>
+              </label>
+              <label class="opt">
+                <input class="opt-in" type="checkbox">
+                <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                <span class="opt-txt"><b>마케팅 수신에 동의합니다</b></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Radio Button</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div>
+              <label class="opt is-on">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>카드결제</b><small>등록된 카드로 바로 결제됩니다.</small></span>
+              </label>
+              <label class="opt is-off is-hover">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>계좌이체</b></span>
+              </label>
+              <label class="opt is-off is-disabled" aria-disabled="true">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>휴대폰 결제</b></span>
+              </label>
+            </div>
+            <div>
+              <p class="tag direct">직접 선택</p>
+              <label class="opt">
+                <input class="opt-in" type="radio" name="ci-pay" checked>
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>카드결제</b></span>
+              </label>
+              <label class="opt">
+                <input class="opt-in" type="radio" name="ci-pay">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>계좌이체</b></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Pattern — Filter</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="row">
+              <button type="button" class="btn btn-tertiary is-purple btn-s">
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"></path></svg>
+                <span class="btn-label">필터 2</span>
+              </button>
+              <button type="button" class="btn btn-tertiary btn-s"><span class="btn-label">필터</span></button>
+            </div>
+            <div class="filt">
+              <div class="filt-hd">
+                <b>필터 <span class="n">2</span></b>
+                <button type="button" class="btn btn-icon" aria-label="닫기" style="padding:2px;margin:-2px">
+                  <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+              </div>
+              <div class="filt-bd">
+                <label class="opt opt-c is-on">
+                  <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                  <span class="opt-txt"><b>입문</b></span>
+                </label>
+                <label class="opt opt-c is-off">
+                  <span class="box"></span>
+                  <span class="opt-txt"><b>심화</b></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Tabs</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="tabs tabs-purple" role="tablist" aria-label="강의 상태" data-pv-toggle="aria-selected">
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">전체 <span class="cnt">24</span></button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">진행 중 <span class="cnt">7</span></button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">완료 <span class="cnt">17</span></button>
+            </div>
+            <div class="tabs" role="tablist" aria-label="메뉴" data-pv-toggle="aria-selected">
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">메뉴명</button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">메뉴명</button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">메뉴명</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Pagination</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <nav class="pg" aria-label="페이지">
+              <button type="button" aria-label="첫 페이지" disabled="">«</button>
+              <button type="button" aria-label="이전" disabled="">‹</button>
+              <button type="button" aria-current="page">1</button>
+              <button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button>
+              <button type="button" aria-label="다음">›</button>
+              <button type="button" aria-label="마지막 페이지">»</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Label</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="row" style="gap:var(--ci-spacing-6)">
+              <span class="lb lb-purple">진행 중</span>
+              <span class="lb lb-green">완료</span>
+              <span class="lb lb-pink">신규</span>
+              <span class="lb lb-yellow">대기</span>
+              <span class="lb lb-gray">종료</span>
+              <span class="lb lb-blue">안내</span>
+            </div>
+            <div class="row" style="gap:var(--ci-spacing-6)">
+              <span class="lb lb-rect lb-purple">진행 중</span>
+              <span class="lb lb-rect lb-green">완료</span>
+              <span class="lb lb-rect lb-gray">종료</span>
+              <span class="lb lb-invert">Invert</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Accordion</p>
+        <p class="catalog-dummy">FAQ 답변의 환불 기한·환불 범위 안내는 펼침 동작을 보여 주기 위한 레이아웃 시연용 더미 데이터이며, 실제 코드잇 환불 정책이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="acc">
+              <details class="acc-item" open>
+                <summary class="acc-hd">
+                  <span class="acc-q">Q</span>
+                  <h4>환불 정책이 궁금해요</h4>
+                  <svg class="i acc-ic acc-ic--open" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+                  <svg class="i acc-ic acc-ic--shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </summary>
+                <p class="acc-body">결제일로부터 7일 이내에 신청하시면 전액 환불됩니다. 자세한 내용은 이용약관을 확인해 주세요.</p>
+              </details>
+              <details class="acc-item">
+                <summary class="acc-hd">
+                  <span class="acc-q">Q</span>
+                  <h4>결제 수단은 어떻게 변경하나요?</h4>
+                  <svg class="i acc-ic acc-ic--open" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+                  <svg class="i acc-ic acc-ic--shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </summary>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Table</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th class="sel"><span class="box" style="opacity:.5"></span></th>
+                    <th>이름</th><th>상태</th><th>담당</th><th>수정일</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="sel"><span class="box"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;color:transparent"><path d="M5 12.5 9.5 17 19 7"></path></svg></span></td>
+                    <td class="nm">기본 설정</td>
+                    <td><span class="lb lb-purple">진행 중</span></td>
+                    <td>김코드</td><td>2026.07.16</td>
+                  </tr>
+                  <tr class="is-hover">
+                    <td class="sel"><span class="box" style="background:var(--ci-purple-60);border-color:var(--ci-purple-60);color:var(--ci-ink-on-violet)"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span></td>
+                    <td class="nm">알림 설정</td>
+                    <td><span class="lb lb-green">완료</span></td>
+                    <td>이잇</td><td>2026.07.14</td>
+                  </tr>
+                  <tr>
+                    <td class="sel"><span class="box"></span></td>
+                    <td class="nm">보안 설정</td>
+                    <td><span class="lb lb-gray">종료</span></td>
+                    <td>박디자</td><td>2026.07.02</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Pattern — Title</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="title-p">
+              <span class="lb lb-purple lb-rect">Foundations</span>
+              <h4>Color</h4>
+              <p>시맨틱 컬러를 정의하고 모든 컴포넌트의 기준을 세웁니다.</p>
+              <button type="button" class="btn btn-text is-purple btn-m"><span class="btn-label">더보기</span>
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Modal</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="modal">
+              <div class="modal-ic">
+                <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 4h11l-2 4 2 4H6"></path></svg>
+              </div>
+              <h4>변경사항을 저장할까요?</h4>
+              <p>저장하지 않으면 작성한 내용이<br>모두 삭제됩니다.</p>
+              <div class="modal-ft">
+                <button type="button" class="btn btn-secondary btn-m"><span class="btn-label">취소하기</span></button>
+                <button type="button" class="btn btn-primary btn-m"><span class="btn-label">저장하기</span></button>
+              </div>
+              <div class="modal-opt">
+                <label class="opt opt-c is-off">
+                  <span class="box"></span>
+                  <span class="opt-txt"><b style="font-weight:var(--ci-w-regular);color:var(--ci-txt-tertiary)">다시 보지 않기</b></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Toast</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="toast">
+              <span class="toast-ic"><svg class="i i-s i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+              <span class="toast-tx"><b>토픽 생성 완료</b><small>부가 설명</small></span>
+            </div>
+            <div class="toast">
+              <span class="toast-ic"><svg class="i i-s i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+              <span class="toast-tx"><b>저장되었습니다</b></span>
+              <span class="toast-box">+120</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Snackbar</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="snack">
+              <div class="snack-hd">
+                <span class="snack-ic"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
+                <b>설문에 참여해주세요!</b>
+                <button type="button" class="btn btn-icon" aria-label="닫기" style="padding:2px;margin:-2px">
+                  <svg class="i i-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+              </div>
+              <p>더 나은 경험을 만들기 위해 짧은 의견을 들려주세요.</p>
+              <div class="snack-ft">
+                <button type="button" class="btn btn-primary btn-s"><span class="btn-label">의견 남기기</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Tooltip</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="tip-wrap">
+              <span class="tip"><span>툴팁 텍스트</span>
+                <svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </span>
+              <span class="tip is-purple"><span>추가 설명</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Bottom Sheet</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage" style="justify-content:flex-end;padding-bottom:0;overflow:hidden">
+            <div class="sheet">
+              <span class="handle"></span>
+              <h4>정렬 기준</h4>
+              <label class="opt opt-c is-on">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>최신순</b></span>
+              </label>
+              <label class="opt opt-c is-off">
+                <span class="dot-in"></span>
+                <span class="opt-txt"><b>이름순</b></span>
+              </label>
+              <div style="margin-top:var(--ci-spacing-16)">
+                <button type="button" class="btn btn-primary btn-m" style="width:100%"><span class="btn-label">적용하기</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Pattern — Empty Section</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="empty">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5M4.5 13 7 5h10l2.5 8v6H4.5v-6z"></path></svg>
+              <p>표시할 콘텐츠가 없습니다</p>
+              <button type="button" class="btn btn-tertiary is-purple btn-s"><span class="btn-label">새로 만들기</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Pattern — Loading</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <div class="load">
+              <span class="spin" role="status" aria-label="불러오는 중"></span>
+              <span class="skel"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+    <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Diff — 코드 비교 파운데이션</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stage">
+            <pre class="code"><code><span class="ln">function count(items) {</span><span class="ln del">-   const total = items.length</span><span class="ln add">+   const total = items?.length ?? 0</span><span class="ln">    return total</span><span class="ln">}</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer class="pv-foot">
+    <p class="catalog-attribution">코드잇 디자인 시스템 · <a href="https://design.codeit.com">design.codeit.com</a></p>
+  </footer>
 </main>
-
-<footer class="wrap foot">
-  <p>코드잇 디자인 시스템 · <a href="https://design.codeit.com">design.codeit.com</a></p>
-</footer>
-
-
-
 </body></html>
