@@ -451,6 +451,7 @@ img { max-width: 100%; }
 .opt-in:checked + .box { background: var(--ci-purple-60); border-color: var(--ci-purple-60); color: var(--ci-ink-on-violet); }
 .opt-in:checked + .dot-in { border-color: var(--ci-purple-60); border-width: 6px; }
 .opt-in:not(:checked) + .box, .opt-in:not(:checked) + .dot-in { opacity: .5; }
+.opt-in:not(:checked) + .box .i { visibility: hidden; }
 .opt.is-disabled .opt-txt b, .opt.is-disabled .opt-txt small { color: var(--ci-txt-disabled); }
 
 /* ===== accordion ===== */
