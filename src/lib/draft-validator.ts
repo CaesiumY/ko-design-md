@@ -1312,6 +1312,88 @@ function checkTypographyStyles(read: FrontmatterRead): Array<ValidationIssue> {
   return issues
 }
 
+/** The causes a message lists beside, or instead of, the one it spells out. */
+const LIST_FAULTS =
+  "an empty name (a stray comma), a quote or comment left open, a quoted name with other text beside it (often a missing comma), words after a generic keyword such as `sans-serif`, `default` unquoted, or `inherit`, `initial`, `unset`, `revert`, `revert-layer` or `revert-rule` beside other names"
+
+/** Why a browser would not take a font list, and what to write instead.
+ *  `written` is the value as YAML has it, which decides the quotes a name takes.
+ *  A whole line is offered only when it reads back with the same key and names:
+ *  advice on wrapping a value in place can't hold for every way YAML lets one be
+ *  written. */
+function fontListProblem(
+  { faults, badWord, genericLed, asRead, quoted }: FamilyList,
+  key: string,
+  written: string
+): string {
+  const mark = written.startsWith('"') ? "'" : '"'
+  const fixed = quoted.replace(/[ \t\n]*\n[ \t\n]*/g, " ")
+  const entry = `${key}: '${fixed.replaceAll("'", "''")}'`
+  // Read inside braces, where a key has the fewest spellings open to it.
+  const back = readFrontmatter(`---\n{${entry}}\n---\n`)
+  const value = back.ok ? findKey(back.keys, key) : undefined
+  const text = value && tokenText(value)
+  const line =
+    text !== undefined &&
+    !entry.includes("`") &&
+    JSON.stringify(readFamilyList(text).names) === JSON.stringify(asRead)
+      ? `: write the entry, on one line, as \`${entry}\`, keeping any comment after the value`
+      : ""
+  // Only one fault is spelled out, and fixing it alone may leave the list blocked.
+  // A second fault inside that same name is left to the next run.
+  const rest =
+    faults > 1
+      ? ` The list has more than this one fault: check every other name for the same, and the list for ${LIST_FAULTS}.`
+      : ""
+  if (badWord !== undefined)
+    return `\`${badWord.word}\` is not a word CSS reads without quotes. If it belongs to a face's name, put that family's whole name in quotes, \`${mark}${badWord.name}${mark}\`${line}. If it does not (punctuation, a size or weight, \`!important\`, a \`{…}\` reference, \`var()\`), remove only the extra text, keeping every family name: the list holds names only, with one comma between two of them.${rest}`
+  if (genericLed !== undefined)
+    return `the name \`${genericLed}\` starts with a generic family keyword, after which a browser takes no word. Add the missing comma, or, if one face has that whole name, quote it, \`${mark}${genericLed}${mark}\`.${rest}`
+  return `it has ${LIST_FAULTS}. Write names separated by single commas, each one either quoted whole or not at all.`
+}
+
+/** Blocks a font list a browser would not take, in the `fonts:` stacks and in
+ *  each `typography:` style's `fontFamily`. One bad name drops the whole list,
+ *  its good names with it. `var()` is blocked though CSS takes it: the document
+ *  defines no property for it to read. Judged as YAML hands each value over, so
+ *  these pass unread: a `fonts:` that is no map, a style key spelt `font-family`,
+ *  and what a style's flow map cuts off `fontFamily` at its commas. */
+export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
+  const stacks = entriesOf(findKey(read.keys, "fonts")).map(
+    (row) => [`fonts.${row.key}`, row] as const
+  )
+  const styles = entriesOf(findKey(read.keys, "typography")).flatMap((style) =>
+    entriesOf(style)
+      // A nested map under a style is `typography-style-shape`'s to name.
+      .filter((row) => row.key === "fontFamily" && !row.rows)
+      .map((row) => [`typography.${style.key}.${row.key}`, row] as const)
+  )
+  return [...stacks, ...styles].flatMap(([path, row]) => {
+    // `aliased-map-value` names this one.
+    if (isAliasedMap(row)) return []
+    const list = tokenText(row)
+    const where = `line ${row.line}: \`${path}\``
+    if (list === undefined)
+      return [
+        block(
+          "unreadable-font-family",
+          "tokens",
+          `${where} is not one line of text, so no reader gets a font list from it. Write the family names as one value, separated by commas; inside a \`{…}\` map, quote the whole value, or YAML cuts it at each comma.`
+        ),
+      ]
+    const family = readFamilyList(list)
+    if (family.names) return []
+    const why = fontListProblem(family, row.key, row.source ?? "")
+    return [
+      block(
+        "unreadable-font-family",
+        "tokens",
+        `${where} is \`${list}\`, which a browser does not take as a font list, so not even its first face is asked for: ${why}`
+      ),
+    ]
+  })
+}
+
 /** The spec's component properties — `component_sub_tokens` in the pinned
  *  linter's `spec-config.yaml`, which the package does not export. A contract
  *  test compares the two, so a linter upgrade that changes the list fails until
@@ -2068,9 +2150,23 @@ const CSS_IDENT = new RegExp(
   "i"
 )
 
+// Every unit CSS gives a number, so a size or a time is not taken for a name.
+const CSS_UNIT = String.raw`px|cm|mm|q|in|pt|pc|r?(?:em|ex|ch|cap|ic|lh)|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|deg|grad|rad|turn|s|ms|k?hz|dpi|dpcm|dppx|x|fr`
+
+// A word a face's name may well hold: a number run into letters that are no unit.
+const NUMBERED_WORD = new RegExp(
+  String.raw`^\d+(?!(?:${CSS_UNIT})$)[a-z]+$`,
+  "i"
+)
+
 /** Keywords that a list cannot hold beside other names. */
 const CSS_WIDE_KEYWORD =
-  /^(?:inherit|initial|unset|revert|revert-layer|default)$/i
+  /^(?:inherit|initial|unset|revert|revert-layer|revert-rule|default)$/i
+
+/** Chromium drops a list with an unquoted name that starts with one of these and
+ *  goes on (`sans-serif Apple`); `ui-serif` or `emoji` may be followed. */
+const GENERIC_KEYWORD =
+  /^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|math|-webkit-body)$/i
 
 function decodeCssEscapes(text: string): string {
   return text.replace(
@@ -2084,28 +2180,68 @@ function decodeCssEscapes(text: string): string {
   )
 }
 
-/** The names a `font-family` list asks for, as a browser reads them: a quoted
- *  name is its contents exactly, an unquoted one is its identifiers joined by
- *  one space, and an escape stands for its character. `null` for a list a
- *  browser drops or rereads (an empty name, an unclosed quote or comment, a
- *  quoted name with text beside it, a word that is no identifier, a CSS-wide
- *  keyword among other names), so it has no first name to judge. */
-function familyNamesOf(list: string): Array<string> | null {
+interface FamilyList {
+  /** null for a list a browser drops or rereads (an empty name, an unclosed quote
+   *  or comment, a quoted name with text beside it, a word that is no identifier,
+   *  words after a generic keyword, `default` alone, a CSS-wide keyword among
+   *  other names), so it has no first name to judge. */
+  names: Array<string> | null
+  /** How many names are at fault, and faults of the list as a whole; 0 exactly
+   *  when `names` is set. */
+  faults: number
+  /** The first unquoted word that is no identifier in a name with no quoted part,
+   *  with that name. */
+  badWord?: { word: string; name: string }
+  /** The first unquoted name that starts with a generic keyword and goes on. */
+  genericLed?: string
+  /** Each name as read, whether or not the list has faults. */
+  asRead: Array<string>
+  /** The list with quotes put round each unquoted name that is no identifier only
+   *  for its `NUMBERED_WORD`s (`11yrs`), unless a generic keyword leads it. */
+  quoted: string
+}
+
+/** A `font-family` list as a browser reads it: a quoted name is its contents
+ *  exactly, an unquoted one is its identifiers joined by one space, and an
+ *  escape stands for its character. */
+function readFamilyList(list: string): FamilyList {
   const text = list.replace(/\r\n?|\f/g, "\n")
   const names: Array<string> = []
   let strings: Array<string> = []
   let words: Array<string> = []
   let broken = 0
   let keywords = 0
+  let nameBadWord: string | undefined
+  let badWord: FamilyList["badWord"]
+  let genericLed: string | undefined
+  let span: { start: number; end: number } | undefined
+  let quotable = true
+  const wraps: Array<{ start: number; end: number; name: string }> = []
   const endName = () => {
-    if (strings.length + Math.min(words.length, 1) !== 1) broken++
-    const [onlyWord] = words
+    const bare = strings.length === 0
+    const [firstWord] = words
+    const onlyWord = words.length === 1 ? firstWord : undefined
+    const led =
+      bare &&
+      words.length > 1 &&
+      firstWord !== undefined &&
+      GENERIC_KEYWORD.test(firstWord)
+    if (led) genericLed ??= words.join(" ")
+    if (bare && nameBadWord !== undefined)
+      badWord ??= { word: nameBadWord, name: words.join(" ") }
     if (
-      onlyWord !== undefined &&
-      words.length === 1 &&
-      CSS_WIDE_KEYWORD.test(onlyWord)
+      led ||
+      nameBadWord !== undefined ||
+      (bare && onlyWord !== undefined && /^default$/i.test(onlyWord)) ||
+      strings.length + Math.min(words.length, 1) !== 1
     )
-      keywords++
+      broken++
+    if (bare && nameBadWord !== undefined && quotable && !led && span)
+      wraps.push({ ...span, name: words.join(" ") })
+    nameBadWord = undefined
+    span = undefined
+    quotable = true
+    if (onlyWord !== undefined && CSS_WIDE_KEYWORD.test(onlyWord)) keywords++
     names.push(strings.at(0) ?? words.join(" "))
     strings = []
     words = []
@@ -2118,13 +2254,28 @@ function familyNamesOf(list: string): Array<string> | null {
     if (quoted !== undefined) strings.push(decodeCssEscapes(quoted))
     else if (comma !== undefined) endName()
     else if (word !== undefined) {
-      if (!CSS_IDENT.test(word)) broken++
+      if (!CSS_IDENT.test(word)) {
+        nameBadWord ??= word
+        quotable &&= NUMBERED_WORD.test(word)
+      }
+      span = { start: span?.start ?? found.index, end: read }
       words.push(decodeCssEscapes(word))
     }
   }
   endName()
-  if (read !== text.length || broken > 0) return null
-  return keywords > 0 && names.length > 1 ? null : names
+  if (read !== text.length) broken++
+  if (keywords > 0 && names.length > 1) broken++
+  let quoted = text
+  for (const { start, end, name } of wraps.reverse())
+    quoted = `${quoted.slice(0, start)}"${name}"${quoted.slice(end)}`
+  return {
+    names: broken > 0 ? null : names,
+    faults: broken,
+    badWord,
+    genericLed,
+    asRead: names,
+    quoted,
+  }
 }
 
 /** The dynamic subset sheet under `dist/web/` that declares a
@@ -2161,7 +2312,7 @@ function checkPretendardSource(
   if (!sheet) return issues
   const [, variableBefore, variant, variableAfter] = sheet
   const declared = `Pretendard${variant ? PRETENDARD_VARIANTS[variant.toLowerCase()] : ""}${variableBefore || variableAfter ? " Variable" : ""}`
-  const names = familyNamesOf(stack)
+  const { names } = readFamilyList(stack)
   if (!names) {
     issues.push(
       warn(
@@ -2799,6 +2950,7 @@ export function validateDraft(
     issues.push(...checkTokenReferences(raw, read))
     issues.push(...scanFrontmatterTokens(read))
     issues.push(...checkTypographyStyles(read))
+    issues.push(...checkFontLists(read))
     issues.push(...componentIssues)
     // The document the site builds, for callers that want it; null when the
     // site's build would refuse a value (a field rule above says which).
