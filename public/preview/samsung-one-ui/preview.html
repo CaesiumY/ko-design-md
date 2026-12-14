@@ -167,20 +167,20 @@
   .li:last-child { border-bottom: 0; }
   .li .txt { min-width: 0; }
   /* 리스트 글자 = 발행 컴포넌트 스케일 Main List Regular 18sp · Sub List Regular 13sp (Roboto 기준 발행을 한글 카피에 옮긴 카탈로그 해석) */
-  .li .t1 { font-size: 18px; color: var(--text-strong); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .li .t2 { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li .t1 { display: block; font-size: 18px; color: var(--text-strong); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li .t2 { display: block; font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 토글: color-control-activated 활성색 — 발행상 양 테마 동일값 */
   .switch { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--control-off); transition: background 250ms var(--ease-oneui); }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); transition: left 250ms var(--ease-oneui); }
-  .switch.on { background: var(--color-control-activated); }
-  .switch.on::after { left: 19px; }
+  .switch.on, .ctl-in:checked + .switch { background: var(--color-control-activated); }
+  .switch.on::after, .ctl-in:checked + .switch::after { left: 19px; }
   .bottom-nav {
     margin-top: auto;
     display: flex;
     border-top: 1px solid var(--hairline);
     background: var(--surface-card);
   }
-  .bottom-nav span {
+  .bottom-nav span, .bottom-nav button {
     flex: 1 1 0; min-width: 0;
     text-align: center;
     padding: 12px 4px;
@@ -189,7 +189,13 @@
     text-decoration: none;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .bottom-nav span.active { color: var(--accent-text); font-weight: 700; }
+  .bottom-nav span.active, .bottom-nav button[aria-selected="true"] { color: var(--accent-text); font-weight: 700; }
+  .bottom-nav button { appearance: none; border: 0; background: none; font-family: inherit; cursor: pointer; }
+  /* 구역 칸에 꺼낸 화면 조각: 화면 재현의 쪽 바탕 위에 두고, 실제 입력은 숨겨 그린 표식으로 보인다 */
+  .part { padding: 12px 0; }
+  .part .searchbar { margin-bottom: 0; }
+  label.li, label.select-all { position: relative; cursor: pointer; }
+  .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
   .catalog-dummy { font-size: 11.5px; color: var(--text-sub); margin: 0 4px 10px; text-align: center; }
 
   /* ── 다이얼로그 목업 ── */
@@ -260,11 +266,11 @@
 
   /* ── 선택 컨트롤: 선택 모드 목업 ── */
   .select-all { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 28px; font-size: 13px; color: var(--text-sub); }
-  .li.sel { background: color-mix(in oklab, var(--color-control-activated) 10%, var(--surface-card)); }
+  .li.sel, .li:has(> .ctl-in:checked + .radio) { background: color-mix(in oklab, var(--color-control-activated) 10%, var(--surface-card)); }
   .li .radio + .txt { flex: 1 1 auto; }
   .radio { position: relative; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--control-off); }
-  .radio.on { border-color: var(--color-control-activated); background: var(--color-control-activated); }
-  .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--white); }
+  .radio.on, .ctl-in:checked + .radio { border-color: var(--color-control-activated); background: var(--color-control-activated); }
+  .radio.on::after, .ctl-in:checked + .radio::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--white); }
   .phone-bar { display: flex; margin-top: 16px; border-top: 1px solid var(--hairline); background: var(--surface-card); }
   .phone-bar .b { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 11.5px; line-height: 1.3; color: var(--text-body); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 
@@ -490,9 +496,40 @@
     </div>
   </section>
 
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <!-- 검색: 화면 칸 "뷰잉 / 인터랙션 영역" 의 검색창 -->
+      <div class="pv-cell">
+        <p class="pv-label">검색</p>
+        <div class="pv-stage">
+          <div class="phone part">
+            <div class="searchbar"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>설정 검색</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
     <h2 class="pv-zone-title" id="pv-selection">선택</h2>
     <div class="pv-cells">
+      <!-- 선택 컨트롤: 화면 칸 "선택 모드" 의 목록을 실제 체크박스로 -->
+      <div class="pv-cell">
+        <p class="pv-label">선택 컨트롤</p>
+        <p class="catalog-dummy">화면 속 항목 이름·크기·선택 상태는 레이아웃 시연용 더미 데이터다.</p>
+        <div class="pv-stage">
+          <div class="phone part">
+            <label class="select-all"><input class="ctl-in" type="checkbox"><span class="radio"></span>전체</label>
+            <div class="list-group">
+              <label class="li"><input class="ctl-in" type="checkbox" checked><span class="radio"></span><span class="txt"><span class="t1">여행 사진 01</span><span class="t2">2.4MB</span></span></label>
+              <label class="li"><input class="ctl-in" type="checkbox" checked><span class="radio"></span><span class="txt"><span class="t1">여행 사진 02</span><span class="t2">3.1MB</span></span></label>
+              <label class="li"><input class="ctl-in" type="checkbox"><span class="radio"></span><span class="txt"><span class="t1">회의 메모</span><span class="t2">48KB</span></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 슬라이더: 2019 가이드라인 06. Slider -->
       <div class="pv-cell">
         <p class="pv-label">슬라이더</p>
@@ -508,6 +545,52 @@
             <div class="state-grid">
               <div><span class="state-label">Normal</span><div class="vol" role="img" aria-label="볼륨 슬라이더 Normal 상태"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><div class="sl"><span class="tr"></span><span class="fi" style="width: 30%"></span><span class="th" style="left: 30%"></span></div></div></div>
               <div><span class="state-label">Click</span><div class="vol" role="img" aria-label="볼륨 슬라이더 Click 상태"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><div class="vol-bar"><span class="fi" style="width: 48%"></span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <!-- 확장 앱바와 바텀 내비게이션: 화면 칸 "뷰잉 / 인터랙션 영역" 의 머리와 바닥 -->
+      <div class="pv-cell">
+        <p class="pv-label">확장 앱바</p>
+        <div class="pv-stage">
+          <div class="phone">
+            <div class="appbar-ext"><div class="big-title">설정</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">바텀 내비게이션</p>
+        <div class="pv-stage">
+          <div class="phone">
+            <div class="bottom-nav" role="tablist" aria-label="바텀 내비게이션" data-pv-toggle="aria-selected">
+              <button type="button" role="tab" data-pv-option aria-selected="true">홈</button><button type="button" role="tab" data-pv-option aria-selected="false">라이브러리</button><button type="button" role="tab" data-pv-option aria-selected="false">알림</button><button type="button" role="tab" data-pv-option aria-selected="false">메뉴</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <!-- 리스트 항목: 화면 칸 "뷰잉 / 인터랙션 영역" 의 목록을 실제 스위치로 -->
+      <div class="pv-cell">
+        <p class="pv-label">리스트 항목</p>
+        <p class="catalog-dummy"><span data-theme-text="">화면 속 연결 상태·예약 여부는 레이아웃 시연용 더미 데이터다.</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">화면 속 연결 상태·사용 여부는 레이아웃 시연용 더미 데이터다.</span></template></p>
+        <div class="pv-stage">
+          <div class="phone part">
+            <div class="list-group">
+              <label class="li"><span class="txt"><span class="t1">Wi-Fi</span><span class="t2">연결됨</span></span><input class="ctl-in" type="checkbox" role="switch" checked><span class="switch"></span></label>
+              <label class="li"><span class="txt"><span class="t1">블루투스</span><span class="t2">꺼짐</span></span><input class="ctl-in" type="checkbox" role="switch"><span class="switch"></span></label>
+              <label class="li"><span class="txt"><span class="t1">다크 모드</span><span class="t2"><span data-theme-text="">예약됨</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">사용 중</span></template></span></span><input class="ctl-in" type="checkbox" role="switch" checked><span class="switch"></span></label>
             </div>
           </div>
         </div>
