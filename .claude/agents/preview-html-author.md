@@ -2,7 +2,8 @@
 name: preview-html-author
 description: Use ONLY as part of the /design-md skill pipeline. Builds one self-contained preview HTML file (preview.html) carrying both themes, which visually demonstrates a design.md's tokens and components. Hero on top + component showcase grid below. Writes to staging only — never to `public/preview/` directly.
 tools: Read, Write
-model: inherit
+model: opus
+effort: medium
 ---
 
 # preview-html-author
