@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>멋쟁이사자처럼 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -112,11 +113,18 @@
       --border: var(--ll-border-normal);
       --accent-glow: var(--ll-bg-primary);
       --rule-strong: var(--ll-border-normal);
+
+      /* ---- Frame variables (frame.css), as this entry's tokens ---- */
+      --pv-font: var(--ll-font-sans);
+      --pv-ink: var(--ll-fg-normal);
+      --pv-ink-muted: var(--ll-fg-secondary);
+      --pv-canvas: var(--ll-bg-white);
+      --pv-surface: var(--ll-bg-white);
+      --pv-line: var(--ll-border-weak);
+      --pv-radius: var(--ll-radius-4);
     }
 
     body { overflow-x: hidden; font-family: var(--ll-font-sans); }
-
-    .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
     /* ============ Hero ============ */
     .hero { background: var(--ll-bg-normal); border-bottom: 1px solid var(--ll-border-weak); }
@@ -125,7 +133,7 @@
       grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.85fr);
       gap: 48px;
       align-items: center;
-      padding: 72px 24px 64px;
+      padding: 72px var(--pv-gutter) 64px;
     }
     .hero-visual { min-width: 0; }
 
@@ -200,7 +208,7 @@
     }
 
     @media (max-width: 860px) {
-      .hero-grid { grid-template-columns: minmax(0, 1fr); padding: 48px 20px 40px; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); padding: 48px var(--pv-gutter) 40px; }
       .hero-visual { max-width: 420px; }
     }
 
@@ -277,10 +285,12 @@
       color: var(--ll-fg-secondary);
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
     }
-    .chip.selected { background: var(--ll-bg-primary-weak); border-color: var(--ll-border-primary); color: var(--ll-fg-primary); }
+    .chip.selected,
+    .chip[aria-pressed="true"] { background: var(--ll-bg-primary-weak); border-color: var(--ll-border-primary); color: var(--ll-fg-primary); }
 
     .tag {
       display: inline-flex;
@@ -309,7 +319,8 @@
 
     /* ============ Checkbox / Radio / Toggle ============ */
     .form-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
-    .checkbox, .radio { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ll-fg-normal); }
+    .checkbox, .radio { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ll-fg-normal); }
+    .checkbox input, .radio input, .toggle-row input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
     .checkbox .box {
       display: inline-flex;
       align-items: center;
@@ -322,8 +333,10 @@
       background: var(--ll-bg-white);
     }
     .checkbox .box svg { width: 13px; height: 13px; color: var(--ll-primary-foreground); opacity: 0; }
-    .checkbox.checked .box { background: var(--ll-bg-primary); border-color: var(--ll-border-primary); }
-    .checkbox.checked .box svg { opacity: 1; }
+    .checkbox.checked .box,
+    .checkbox input:checked + .box { background: var(--ll-bg-primary); border-color: var(--ll-border-primary); }
+    .checkbox.checked .box svg,
+    .checkbox input:checked + .box svg { opacity: 1; }
     .checkbox.disabled { color: var(--ll-fg-disabled); }
     .checkbox.disabled .box { border-color: var(--ll-border-weak); background: var(--ll-bg-normal); }
 
@@ -339,8 +352,10 @@
       background: var(--ll-bg-white);
     }
     .radio .dot i { width: 10px; height: 10px; border-radius: 50%; background: var(--ll-bg-primary); opacity: 0; }
-    .radio.checked .dot { border-color: var(--ll-border-primary); }
-    .radio.checked .dot i { opacity: 1; }
+    .radio.checked .dot,
+    .radio input:checked + .dot { border-color: var(--ll-border-primary); }
+    .radio.checked .dot i,
+    .radio input:checked + .dot i { opacity: 1; }
 
     .toggle {
       position: relative;
@@ -364,9 +379,11 @@
       box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
       transition: transform 0.15s ease;
     }
-    .toggle.on { background: var(--ll-bg-primary); }
-    .toggle.on .knob { transform: translateX(18px); }
-    .toggle-row { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ll-fg-normal); }
+    .toggle.on,
+    .toggle-row input:checked + .toggle { background: var(--ll-bg-primary); }
+    .toggle.on .knob,
+    .toggle-row input:checked + .toggle .knob { transform: translateX(18px); }
+    .toggle-row { position: relative; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ll-fg-normal); }
 
     /* ============ TextField / DatePicker ============ */
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ll-space-4); }
@@ -404,7 +421,8 @@
       color: inherit;
     }
     .text-field input::placeholder { color: var(--ll-fg-disabled); }
-    .text-field.is-focus { border-color: var(--ll-border-primary); }
+    .text-field.is-focus,
+    .text-field:focus-within { border-color: var(--ll-border-primary); }
     .text-field.is-disabled { background: var(--ll-bg-normal); color: var(--ll-fg-disabled); }
     .text-field.is-disabled svg { color: var(--ll-fg-disabled); }
     .field .help { font-size: var(--ll-fs-body5); color: var(--ll-fg-secondary); }
@@ -477,7 +495,8 @@
       text-overflow: ellipsis;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--ll-bg-primary); color: var(--ll-primary-foreground); }
+    .tab-btn.active,
+    .tab-btn[aria-selected="true"] { background: var(--ll-bg-primary); color: var(--ll-primary-foreground); }
 
     /* ============ Pagination ============ */
     .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -564,56 +583,8 @@
       border-top-color: var(--ll-gray-800);
     }
 
-    /* ============ Showcase shell (section / grid / panel) ============ */
-    .section { padding: 64px 0; }
-    .section-head {
-      max-width: 720px;
-      margin: 0 auto 34px;
-      padding-bottom: 22px;
-      border-bottom: 2px solid var(--rule-strong);
-    }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--ll-fg-secondary);
-    }
-    .section-head h2 {
-      margin: 10px 0 0;
-      font-size: var(--ll-fs-h1);
-      font-weight: 700;
-      line-height: 1.3;
-      letter-spacing: -0.3px;
-      color: var(--ll-fg-normal);
-      word-break: keep-all;
-    }
-
-    /* .span-6 collapses to full width only under 720px (below); it stays
-       side-by-side through the 721-1024px band on purpose — tracks are
-       minmax(0, 1fr) and .panel children carry min-width: 0 + keep-all, so a
-       half-width column never overflows there. */
-    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
-    .span-6 { grid-column: span 6; }
-    .span-12 { grid-column: 1 / -1; }
-
-    .panel {
-      min-width: 0;
-      padding: var(--ll-space-6);
-      border-radius: var(--ll-radius-4);
-      border: 1px solid var(--ll-border-weak);
-      background: var(--ll-bg-white);
-    }
-    .panel-title {
-      margin: 0 0 var(--ll-space-5);
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ll-fg-normal);
-    }
-    .panel-title small { display: block; margin-top: 2px; font-size: var(--ll-fs-body5); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ll-fg-secondary); }
+    /* ============ Cell sub-label (the old panel title's small line) ============ */
+    .label-sub { display: block; margin-top: 2px; font-size: var(--ll-fs-body5); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ll-fg-secondary); }
 
     .demo-block + .demo-block { margin-top: var(--ll-space-5); padding-top: var(--ll-space-5); border-top: 1px dashed var(--ll-border-weak); }
     .demo-label { margin: 0 0 10px; font-size: var(--ll-fs-body5); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ll-fg-secondary); }
@@ -727,10 +698,6 @@
     .page-foot { display: flex; justify-content: center; padding: 0 28px 28px; }
 
     @media (max-width: 720px) {
-      .shell { padding-left: 18px; padding-right: 18px; }
-      .section { padding: 48px 0; }
-      .grid { gap: 16px; }
-      .span-6, .span-12 { grid-column: 1 / -1; }
       .field-grid { grid-template-columns: minmax(0, 1fr); }
       .hero-copy h1 { font-size: 38px; }
       .page-nav { padding: 12px 18px; }
@@ -795,253 +762,40 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-<section class="hero">
-  <div class="shell hero-grid">
-    <div class="hero-copy">
-      <div class="hero-brand">
-        <img class="hero-logo" src="/logos/likelion.svg" alt="멋쟁이사자처럼 심볼 마크" width="112" height="56">
-        <span class="hero-name">멋쟁이사자처럼</span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-brand">
+          <img class="hero-logo" src="/logos/likelion.svg" alt="멋쟁이사자처럼 심볼 마크" width="112" height="56">
+          <span class="hero-name">멋쟁이사자처럼</span>
+        </div>
+        <p class="eyebrow">Coding Education Community · Since 2013</p>
+        <h1>가능성을 현실로<span class="accent">POSSIBILITY TO REALITY</span></h1>
+        <div class="hero-cta">
+          <button class="action-btn primary" type="button">컴포넌트 살펴보기</button>
+          <button class="action-btn ghost" type="button">브랜드 소개</button>
+        </div>
       </div>
-      <p class="eyebrow">Coding Education Community · Since 2013</p>
-      <h1>가능성을 현실로<span class="accent">POSSIBILITY TO REALITY</span></h1>
-      <div class="hero-cta">
-        <button class="action-btn primary" type="button">컴포넌트 살펴보기</button>
-        <button class="action-btn ghost" type="button">브랜드 소개</button>
+      <div class="hero-visual">
+        <div class="quote-card">
+          <span class="mark">“</span>
+          <p>완벽한 시작을 하려고 하지 마세요.</p>
+          <cite>공식 Brunch 채널 게시물 중</cite>
+        </div>
+      </div>
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="quote-card">
-        <span class="mark">“</span>
-        <p>완벽한 시작을 하려고 하지 마세요.</p>
-        <cite>공식 Brunch 채널 게시물 중</cite>
-      </div>
-    </div>
-  </div>
-</section>
+  </header>
 
-<main>
-  <section class="section" id="components">
-    <div class="shell">
-      <div class="section-head">
-        <span class="kicker"><span class="hangul-idx">01</span> Components</span>
-        <h2>18개 재사용 컴포넌트를 시그니처 오렌지 + 쿨톤 그레이 팔레트로 렌더링했다</h2>
-      </div>
-
-      <div class="grid">
-        <!-- ActionButton + IconButton -->
-        <div class="panel span-6">
-          <p class="panel-title">Button<small>ActionButton · IconButton</small></p>
-          <div class="demo-block">
-            <p class="demo-label">ActionButton — primary · hover · disabled</p>
-            <div class="demo-row">
-              <button class="action-btn primary" type="button">신청하기</button>
-              <button class="action-btn primary is-hover" type="button">신청하기</button>
-              <button class="action-btn primary is-disabled" type="button" disabled>신청하기</button>
-              <button class="action-btn ghost" type="button">더 알아보기</button>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">IconButton — default · hover · active</p>
-            <div class="demo-row">
-              <button class="icon-btn" type="button" aria-label="검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-              </button>
-              <button class="icon-btn is-hover" type="button" aria-label="알림">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
-              </button>
-              <button class="icon-btn is-active" type="button" aria-label="즐겨찾기">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Badge / Chip / Tag -->
-        <div class="panel span-6">
-          <p class="panel-title">Label<small>Badge · Chip · Tag</small></p>
-          <div class="demo-block">
-            <p class="demo-label">Badge — solid · soft · outline</p>
-            <div class="demo-row">
-              <span class="badge solid">신규</span>
-              <span class="badge soft">이벤트</span>
-              <span class="badge outline">커뮤니티</span>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">Chip — default · selected</p>
-            <div class="demo-row">
-              <span class="chip selected">전체</span>
-              <span class="chip">공지</span>
-              <span class="chip">스터디</span>
-              <span class="chip">행사</span>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">Tag — default · removable</p>
-            <div class="demo-row">
-              <span class="tag">커뮤니티</span>
-              <span class="tag pill">온라인</span>
-              <span class="tag removable">오프라인<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Checkbox / Radio / Toggle -->
-        <div class="panel span-6">
-          <p class="panel-title">Selection<small>Checkbox · RadioButton · Toggle</small></p>
-          <div class="demo-block">
-            <p class="demo-label">Checkbox — unchecked · checked · disabled</p>
-            <div class="form-row">
-              <label class="checkbox"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>알림 수신 동의</label>
-              <label class="checkbox checked"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>이용약관 동의</label>
-              <label class="checkbox disabled" aria-disabled="true"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>선택 불가 항목</label>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">RadioButton — unselected · selected</p>
-            <div class="form-row">
-              <label class="radio"><span class="dot"><i></i></span>온라인</label>
-              <label class="radio checked"><span class="dot"><i></i></span>오프라인</label>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">Toggle — off · on</p>
-            <div class="form-row">
-              <span class="toggle-row"><span class="toggle"><span class="knob"></span></span>야간 알림</span>
-              <span class="toggle-row"><span class="toggle on"><span class="knob"></span></span>주간 다이제스트</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- TextField / DatePicker -->
-        <div class="panel span-6">
-          <p class="panel-title">Input<small>TextField · DatePicker</small></p>
-          <div class="demo-block field-grid">
-            <div class="field">
-              <label for="demo-email">이메일</label>
-              <div class="text-field is-focus">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
-                <input id="demo-email" type="email" value="hello@example.com">
-              </div>
-              <span class="help">포커스 상태</span>
-            </div>
-            <div class="field">
-              <label class="is-disabled" for="demo-nickname" aria-disabled="true">닉네임</label>
-              <div class="text-field is-disabled">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
-                <input id="demo-nickname" type="text" placeholder="비활성 필드" disabled>
-              </div>
-              <span class="help">비활성 상태</span>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">DatePicker — trigger · open</p>
-            <div class="field" style="max-width: 260px;">
-              <div class="text-field">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-                <input type="text" value="2026.08.30" readonly>
-              </div>
-              <div class="datepicker-pop">
-                <div class="dp-head"><span>‹</span><span>2026년 8월</span><span>›</span></div>
-                <div class="dp-grid">
-                  <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-                  <span class="day muted">26</span><span class="day muted">27</span><span class="day muted">28</span><span class="day muted">29</span><span class="day muted">30</span><span class="day muted">31</span><span class="day">1</span>
-                  <span class="day">2</span><span class="day">3</span><span class="day">4</span><span class="day">5</span><span class="day">6</span><span class="day">7</span><span class="day">8</span>
-                  <span class="day">9</span><span class="day">10</span><span class="day">11</span><span class="day">12</span><span class="day">13</span><span class="day">14</span><span class="day">15</span>
-                  <span class="day">16</span><span class="day">17</span><span class="day">18</span><span class="day">19</span><span class="day">20</span><span class="day">21</span><span class="day">22</span>
-                  <span class="day">23</span><span class="day">24</span><span class="day">25</span><span class="day">26</span><span class="day">27</span><span class="day">28</span><span class="day">29</span>
-                  <span class="day today sel">30</span><span class="day">31</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SelectBox / SelectHeader / SelectMenu -->
-        <div class="panel span-6">
-          <p class="panel-title">Dropdown<small>SelectBox · SelectHeader · SelectMenu</small></p>
-          <div class="demo-block">
-            <p class="demo-label">SelectHeader trigger · SelectMenu open</p>
-            <div class="field" style="max-width: 280px;">
-              <div class="text-field is-focus">
-                <input type="text" value="스터디" readonly>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-              </div>
-              <div class="select-menu">
-                <div class="opt">전체</div>
-                <div class="opt hover">공지</div>
-                <div class="opt sel">스터디<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></div>
-                <div class="opt">행사</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab / Pagination -->
-        <div class="panel span-6">
-          <p class="panel-title">Navigation<small>Tab · Pagination</small></p>
-          <div class="demo-block">
-            <p class="demo-label">Tab — segmented, active state</p>
-            <div class="tabbar">
-              <button class="tab-btn active" type="button">전체</button>
-              <button class="tab-btn" type="button">공지</button>
-              <button class="tab-btn" type="button">스터디</button>
-              <button class="tab-btn" type="button">행사</button>
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">Pagination — current page 2</p>
-            <div class="pagination">
-              <span class="page-btn disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></span>
-              <span class="page-btn">1</span>
-              <span class="page-btn active">2</span>
-              <span class="page-btn">3</span>
-              <span class="page-btn">4</span>
-              <span class="page-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dialog -->
-        <div class="panel span-6">
-          <p class="panel-title">Dialog<small>modal, default state</small></p>
-          <div class="demo-block dialog-stage">
-            <div class="dialog">
-              <h4>게시글을 삭제할까요?</h4>
-              <p>삭제한 게시글은 다시 볼 수 없어요. 커뮤니티 이용 가이드를 확인해 주세요.</p>
-              <div class="actions">
-                <button class="action-btn ghost sm" type="button">취소</button>
-                <button class="action-btn primary sm" type="button">삭제</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Toast / Tooltip -->
-        <div class="panel span-6">
-          <p class="panel-title">Feedback<small>Toast · Tooltip</small></p>
-          <div class="demo-block">
-            <p class="demo-label">Toast — transient notice</p>
-            <div class="toast">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
-              게시글을 저장했어요
-            </div>
-          </div>
-          <div class="demo-block">
-            <p class="demo-label">Tooltip — visible on hover</p>
-            <div class="tooltip-demo">
-              <button class="icon-btn is-hover" type="button" aria-label="즐겨찾기">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
-              </button>
-              <span class="tooltip">즐겨찾기에 담기</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Key screen mock -->
-        <div class="panel span-12">
-          <p class="panel-title">Page mock<small>커뮤니티 홈 — 데스크톱 페이지 레이아웃</small></p>
-          <p class="catalog-dummy">아래 내비게이션 메뉴·게시글 카드 제목/설명·조회수·경과 시간은 모두 레이아웃 시연용 더미 데이터이며, 실제 멋쟁이사자처럼 페이지가 아닙니다.</p>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Page mock<small class="label-sub">커뮤니티 홈 — 데스크톱 페이지 레이아웃</small></p>
+        <p class="catalog-dummy">아래 내비게이션 메뉴·게시글 카드 제목/설명·조회수·경과 시간은 모두 레이아웃 시연용 더미 데이터이며, 실제 멋쟁이사자처럼 페이지가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="page-mock" aria-label="멋쟁이사자처럼 커뮤니티 홈 데스크톱 페이지 목업">
             <div class="page-nav">
               <div class="page-nav-brand">
@@ -1151,17 +905,300 @@
       </div>
     </div>
   </section>
-</main>
 
-<footer style="border-top: 1px solid var(--ll-border-weak); padding: 28px 0;">
-  <div class="shell" style="display:flex; flex-wrap:wrap; align-items:center; gap: 12px; justify-content: space-between;">
-    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Button<small class="label-sub">ActionButton · IconButton</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">ActionButton — primary · hover · disabled</p>
+            <div class="demo-row">
+              <button class="action-btn primary" type="button">신청하기</button>
+              <button class="action-btn primary is-hover" type="button">신청하기</button>
+              <button class="action-btn primary is-disabled" type="button" disabled>신청하기</button>
+              <button class="action-btn ghost" type="button">더 알아보기</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">IconButton — default · hover · active</p>
+            <div class="demo-row">
+              <button class="icon-btn" type="button" aria-label="검색">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+              </button>
+              <button class="icon-btn is-hover" type="button" aria-label="알림">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+              </button>
+              <button class="icon-btn is-active" type="button" aria-label="즐겨찾기">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Input<small class="label-sub">TextField · DatePicker</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block field-grid">
+            <div class="field">
+              <label for="demo-email">이메일</label>
+              <div class="text-field is-focus">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+                <input id="demo-email" type="email" value="hello@example.com">
+              </div>
+              <span class="help">포커스 상태</span>
+            </div>
+            <div class="field">
+              <label class="is-disabled" for="demo-nickname" aria-disabled="true">닉네임</label>
+              <div class="text-field is-disabled">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+                <input id="demo-nickname" type="text" placeholder="비활성 필드" disabled>
+              </div>
+              <span class="help">비활성 상태</span>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">DatePicker — trigger · open</p>
+            <div class="field" style="max-width: 260px;">
+              <div class="text-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                <input type="text" value="2026.08.30" readonly>
+              </div>
+              <div class="datepicker-pop">
+                <div class="dp-head"><span>‹</span><span>2026년 8월</span><span>›</span></div>
+                <div class="dp-grid">
+                  <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+                  <span class="day muted">26</span><span class="day muted">27</span><span class="day muted">28</span><span class="day muted">29</span><span class="day muted">30</span><span class="day muted">31</span><span class="day">1</span>
+                  <span class="day">2</span><span class="day">3</span><span class="day">4</span><span class="day">5</span><span class="day">6</span><span class="day">7</span><span class="day">8</span>
+                  <span class="day">9</span><span class="day">10</span><span class="day">11</span><span class="day">12</span><span class="day">13</span><span class="day">14</span><span class="day">15</span>
+                  <span class="day">16</span><span class="day">17</span><span class="day">18</span><span class="day">19</span><span class="day">20</span><span class="day">21</span><span class="day">22</span>
+                  <span class="day">23</span><span class="day">24</span><span class="day">25</span><span class="day">26</span><span class="day">27</span><span class="day">28</span><span class="day">29</span>
+                  <span class="day today sel">30</span><span class="day">31</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Dropdown<small class="label-sub">SelectBox · SelectHeader · SelectMenu</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">SelectHeader trigger · SelectMenu open</p>
+            <div class="field" style="max-width: 280px;">
+              <div class="text-field is-focus">
+                <input type="text" value="스터디" readonly>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+              </div>
+              <div class="select-menu">
+                <div class="opt">전체</div>
+                <div class="opt hover">공지</div>
+                <div class="opt sel">스터디<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></div>
+                <div class="opt">행사</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Selection<small class="label-sub">Checkbox · RadioButton · Toggle</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Checkbox — unchecked · checked · disabled</p>
+            <div class="form-row">
+              <label class="checkbox"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>알림 수신 동의</label>
+              <label class="checkbox checked"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>이용약관 동의</label>
+              <label class="checkbox disabled" aria-disabled="true"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>선택 불가 항목</label>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">RadioButton — unselected · selected</p>
+            <div class="form-row">
+              <label class="radio"><span class="dot"><i></i></span>온라인</label>
+              <label class="radio checked"><span class="dot"><i></i></span>오프라인</label>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Toggle — off · on</p>
+            <div class="form-row">
+              <span class="toggle-row"><span class="toggle"><span class="knob"></span></span>야간 알림</span>
+              <span class="toggle-row"><span class="toggle on"><span class="knob"></span></span>주간 다이제스트</span>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">직접 선택</p>
+            <div class="form-row">
+              <label class="checkbox"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>알림 수신 동의</label>
+              <label class="radio"><input type="radio" name="ll-live-place"><span class="dot"><i></i></span>온라인</label>
+              <label class="radio"><input type="radio" name="ll-live-place" checked><span class="dot"><i></i></span>오프라인</label>
+              <label class="toggle-row"><input type="checkbox" role="switch"><span class="toggle"><span class="knob"></span></span>야간 알림</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Label<small class="label-sub">Chip</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Chip — default · selected</p>
+            <div class="demo-row">
+              <span class="chip selected">전체</span>
+              <span class="chip">공지</span>
+              <span class="chip">스터디</span>
+              <span class="chip">행사</span>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">직접 선택</p>
+            <div class="demo-row" role="group" aria-label="칩 시연" data-pv-toggle="aria-pressed">
+              <button class="chip" type="button" data-pv-option aria-pressed="true">전체</button>
+              <button class="chip" type="button" data-pv-option aria-pressed="false">공지</button>
+              <button class="chip" type="button" data-pv-option aria-pressed="false">스터디</button>
+              <button class="chip" type="button" data-pv-option aria-pressed="false">행사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Navigation<small class="label-sub">Tab · Pagination</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Tab — segmented, active state</p>
+            <div class="tabbar" role="tablist" aria-label="게시판 분류" data-pv-toggle="aria-selected">
+              <button class="tab-btn" type="button" role="tab" data-pv-option aria-selected="true">전체</button>
+              <button class="tab-btn" type="button" role="tab" data-pv-option aria-selected="false">공지</button>
+              <button class="tab-btn" type="button" role="tab" data-pv-option aria-selected="false">스터디</button>
+              <button class="tab-btn" type="button" role="tab" data-pv-option aria-selected="false">행사</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Pagination — current page 2</p>
+            <div class="pagination">
+              <span class="page-btn disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></span>
+              <span class="page-btn">1</span>
+              <span class="page-btn active">2</span>
+              <span class="page-btn">3</span>
+              <span class="page-btn">4</span>
+              <span class="page-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Label<small class="label-sub">Badge</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Badge — solid · soft · outline</p>
+            <div class="demo-row">
+              <span class="badge solid">신규</span>
+              <span class="badge soft">이벤트</span>
+              <span class="badge outline">커뮤니티</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Label<small class="label-sub">Tag</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Tag — default · removable</p>
+            <div class="demo-row">
+              <span class="tag">커뮤니티</span>
+              <span class="tag pill">온라인</span>
+              <span class="tag removable">오프라인<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Dialog<small class="label-sub">modal, default state</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block dialog-stage">
+            <div class="dialog">
+              <h4>게시글을 삭제할까요?</h4>
+              <p>삭제한 게시글은 다시 볼 수 없어요. 커뮤니티 이용 가이드를 확인해 주세요.</p>
+              <div class="actions">
+                <button class="action-btn ghost sm" type="button">취소</button>
+                <button class="action-btn primary sm" type="button">삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Feedback<small class="label-sub">Toast · Tooltip</small></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Toast — transient notice</p>
+            <div class="toast">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+              게시글을 저장했어요
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Tooltip — visible on hover</p>
+            <div class="tooltip-demo">
+              <button class="icon-btn is-hover" type="button" aria-label="즐겨찾기">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
+              </button>
+              <span class="tooltip">즐겨찾기에 담기</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+    <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">brand-logo</p>
+        <div class="pv-stage">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
       <img src="/logos/likelion.svg" alt="멋쟁이사자처럼 심볼 마크" style="height:20px;width:auto;display:block;">
       <span style="font-size:13px; font-weight:700; color:var(--ll-fg-normal);">멋쟁이사자처럼</span>
     </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
     <p class="catalog-attribution" style="margin:0; font-size:11px; line-height:1.5; color:var(--ll-fg-secondary); word-break:keep-all;">이 프리뷰는 ko-design-md 카탈로그가 공개된 토큰·컴포넌트 정보를 바탕으로 재구성한 비공식 문서이며, 멋쟁이사자처럼이 직접 배포한 화면이 아닙니다.</p>
-  </div>
-</footer>
+  </footer>
+</main>
 
 </body>
 </html>
