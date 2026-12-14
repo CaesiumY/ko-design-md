@@ -5,7 +5,7 @@ import {
   logoFolderIssues,
   validateDraft,
 } from "./draft-validator"
-import { findKey, readFrontmatter } from "./frontmatter"
+import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
 import { FRONTMATTER_MAPS } from "./frontmatter-map-table"
 import { taglineAsShown } from "./content-parser"
 import { OG_LEDE_MAX_CHARS, ogLede } from "./og-lede"
@@ -4734,5 +4734,260 @@ describe("validateDraft — tagline reading", () => {
     const raw = makeDraft().replace(/^---\n/, "")
     expect(validateDraft(raw, OPTS).tagline).toBeNull()
     expect(rulesOf(raw).filter((r) => r.startsWith("tagline-"))).toEqual([])
+  })
+})
+
+describe("a font list a browser would drop", () => {
+  // `value` goes into the YAML as written, so the outer quotes of a value are YAML's.
+  const inStyle = (value: string) =>
+    makeDraft().replace(
+      "    fontWeight: 400",
+      () => `    fontWeight: 400\n    fontFamily: ${value}`
+    )
+  const inStack = (value: string) =>
+    makeDraft().replace(
+      "lang: ko",
+      () => `lang: ko\nfonts:\n  font-sans: ${value}`
+    )
+  const issuesOf = (raw: string) =>
+    validateDraft(raw, OPTS).issues.filter(
+      (i) => i.rule === "unreadable-font-family"
+    )
+  const fixOf = (raw: string) => {
+    const issues = issuesOf(raw)
+    expect(issues.map((i) => i.severity)).toEqual(["block"])
+    return issues[0].fix
+  }
+  const lineOf = (raw: string, start: string) =>
+    raw.split("\n").findIndex((line) => line.trim().startsWith(start)) + 1
+
+  const BARE = "BM HANNA Pro, BM HANNA 11yrs, BM JUA"
+
+  it.each([
+    ["typography.body.fontFamily", inStyle(BARE), "fontFamily:"],
+    ["fonts.font-sans", inStack(BARE), "font-sans:"],
+  ])("blocks %s, naming the line and the word", (path, raw, start) => {
+    const fix = fixOf(raw)
+    expect(fix).toContain(`line ${lineOf(raw, start)}`)
+    expect(fix).toContain(`\`${path}\``)
+    expect(fix).toContain("`11yrs`")
+    expect(fix).toContain('`"BM HANNA 11yrs"`')
+  })
+
+  it("passes the same list once the name is quoted", () => {
+    const quoted = 'BM HANNA Pro, "BM HANNA 11yrs", BM JUA'
+    expect(issuesOf(inStyle(quoted))).toEqual([])
+    expect(issuesOf(inStack(quoted))).toEqual([])
+  })
+
+  describe("the line a message offers", () => {
+    const offered = (fix: string) => /on one line, as `([^`]+)`/.exec(fix)?.[1]
+    const valueOf = (raw: string) => {
+      const read = readFrontmatter(raw)
+      if (!read.ok) throw new Error(JSON.stringify(read.errors))
+      const style = entriesOf(findKey(read.keys, "typography"))[0]
+      const row = entriesOf(style).find((p) => p.key === "fontFamily")
+      return row && tokenText(row)
+    }
+    const styled = (entry: string) =>
+      makeDraft().replace(
+        "    fontWeight: 400",
+        () => `    fontWeight: 400\n    ${entry}`
+      )
+
+    const LISTS = [
+      ["11st Gothic, sans-serif", '"11st Gothic", sans-serif'],
+      ["Inter, BM HANNA 11yrs, serif", 'Inter, "BM HANNA 11yrs", serif'],
+      ["Noto Sans 2nd, 'Inter'", `"Noto Sans 2nd", 'Inter'`],
+    ]
+
+    // Each way a value can be written, as the whole `fontFamily` entry.
+    const WRITINGS: Array<[string, (list: string) => string]> = [
+      ["plain", (list) => `fontFamily: ${list}`],
+      [
+        "plain over two lines",
+        (list) => `fontFamily:\n      ${list.replace(", ", ",\n      ")}`,
+      ],
+      ["double-quoted", (list) => `fontFamily: ${JSON.stringify(list)}`],
+      ["single-quoted", (list) => `fontFamily: '${list.replace(/'/g, "''")}'`],
+      ["a literal block", (list) => `fontFamily: |-\n      ${list}`],
+      ["a folded block", (list) => `fontFamily: >-\n      ${list}`],
+      ["tagged", (list) => `fontFamily: !!str ${JSON.stringify(list)}`],
+    ]
+
+    it.each(WRITINGS)("keeps every name of a value written %s", (_, write) => {
+      for (const [list, fixed] of LISTS) {
+        const raw = styled(write(list))
+        const line = offered(fixOf(raw))
+        expect(line, list).toBeDefined()
+        const after = styled(line ?? "")
+        expect(rulesOf(after), list).not.toContain("frontmatter-yaml-invalid")
+        expect(issuesOf(after), list).toEqual([])
+        expect(valueOf(after), list).toBe(fixed)
+      }
+    })
+
+    // Quoting is not the whole fix here, or would name a face that is not there.
+    it.each([
+      "Pretendard,, BM 11yrs",
+      "Pretendard, sans-serif Apple",
+      "Pretendard, sans-serif;",
+      "Pretendard 400",
+      "500 16px Pretendard",
+      "Pretendard 16vw",
+      "Pretendard 2ch",
+      "Pretendard 100dvh",
+      "Pretendard 1lh",
+      "Pretendard 50cqmin",
+      "Pretendard 200ms",
+      "Pretendard 2x",
+      "{fonts.font-sans}",
+      "var(--font-sans), serif",
+      '"Noto" 1x, serif',
+    ])("is not offered for %j", (list) => {
+      const fix = fixOf(inStack(JSON.stringify(list)))
+      expect(offered(fix)).toBeUndefined()
+    })
+
+    // Each of these would read back with another name, or not at all.
+    it.each([
+      ["a backslash in a name", inStack(String.raw`11yrs Foo\\Bar, serif`)],
+      [
+        "a string carried over a line",
+        styled('fontFamily: |-\n      "Foo\\\n      Bar", 11yrs, serif'),
+      ],
+      [
+        "a key that YAML needs quoted",
+        inStack("x").replace("font-sans: x", '"#mono": 11yrs Mono'),
+      ],
+    ])("is not offered for %s", (_, raw) => {
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
+    // The line stops at the value, and a token's note and sources follow it.
+    it("says to keep the comment after the value", () => {
+      const fix = fixOf(inStack("11yrs Mono, monospace # note [src:1]"))
+      expect(offered(fix)).toBeDefined()
+      expect(fix).toContain("keeping any comment after the value")
+    })
+
+    it("is not offered for a key that a flow map would split", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        () => 'lang: ko\nfonts: {"a,b": 11yrs Sans, mono: serif}'
+      )
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
+    it("keeps a no-break space that stands before a line break", () => {
+      const list = "11yrs, Foo\u00a0\n, serif"
+      const line = offered(fixOf(styled(`fontFamily: ${JSON.stringify(list)}`)))
+      expect(valueOf(styled(line ?? ""))).toBe('"11yrs", Foo\u00a0 , serif')
+    })
+  })
+
+  it("blocks a lone quoted name, whose quotes are YAML's", () => {
+    expect(fixOf(inStyle('"11st Gothic"'))).toContain("`11st`")
+  })
+
+  // JSON.stringify gives a YAML double-quoted scalar: the rule reads `list` exactly.
+  it.each([
+    "Pretendard,, sans-serif",
+    "Pretendard, sans-serif,",
+    ", Pretendard",
+    '"Noto" Sans, serif',
+    'Roboto "Noto Sans KR", serif',
+    '"Pretendard Variable, Pretendard',
+    "Pretendard /* a",
+    "inherit, Pretendard",
+    // The CSS Fonts examples of names that need quotes.
+    "Red/Black, sans-serif",
+    '"Lucida" Grande, sans-serif',
+    "Ahem!, sans-serif",
+    "test@foo, sans-serif",
+    "#POUND, sans-serif",
+    "Hawaii 5-0, sans-serif",
+    // Keyword positions Chromium drops.
+    "Pretendard, sans-serif Apple SD Gothic Neo",
+    "Monospace Neo, serif",
+    String.raw`\73 erif Foo`,
+    "default",
+    "Pretendard, revert-rule",
+  ])("blocks the list %j", (list) => {
+    expect(issuesOf(inStack(JSON.stringify(list)))).toHaveLength(1)
+  })
+
+  it.each([
+    "Pretendard, sans-serif;",
+    "Pretendard !important",
+    "Pretendard 400",
+    "{fonts.font-sans}",
+    "var(--font-sans), serif",
+    "font-family: Pretendard",
+  ])("offers removing what is no name, in %j", (list) => {
+    // The word may hold a name too (`sans-serif;`), so the word is not what goes.
+    expect(fixOf(inStack(JSON.stringify(list)))).toContain(
+      "remove only the extra text, keeping every family name"
+    )
+  })
+
+  it("names an unquoted `default` as a cause wherever it stands", () => {
+    expect(fixOf(inStack("Pretendard, default"))).toContain(
+      "`default` unquoted"
+    )
+  })
+
+  it("says a comma is missing after a generic keyword", () => {
+    const fix = fixOf(inStack("Pretendard, sans-serif Apple SD Gothic Neo"))
+    expect(fix).toContain("`sans-serif Apple SD Gothic Neo`")
+    expect(fix).toContain("missing comma")
+  })
+
+  // Quoting `1x` here would leave the list as broken as before.
+  it("does not ask to quote a word that stands beside a quoted name", () => {
+    const fix = fixOf(inStack(JSON.stringify('"Noto" 1x, serif')))
+    expect(fix).toContain("a quoted name with other text beside it")
+    expect(fix).not.toContain("whole name in quotes")
+  })
+
+  it.each([
+    "-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, sans-serif",
+    "나눔고딕, sans-serif",
+    `"'Inter', 'Noto Sans KR', system-ui"`,
+    String.raw`"Roboto, \"Noto Sans KR\", sans-serif"`,
+    `'"11st Gothic", sans-serif'`,
+    "inherit",
+    "PT Serif, serif",
+    "Some Math, ui-serif, emoji",
+    `'"Foo, Bar", "default", "sans-serif Neo"'`,
+  ])("passes %s", (value) => {
+    expect(issuesOf(inStack(value))).toEqual([])
+    expect(issuesOf(inStyle(value))).toEqual([])
+  })
+
+  it.each(["[Pretendard, sans-serif]", ""])(
+    "blocks the value %j, which is no line of text",
+    (value) => {
+      expect(fixOf(inStyle(value))).toContain("one line of text")
+      expect(fixOf(inStack(value))).toContain("one line of text")
+    }
+  )
+
+  it("blocks a map under a `fonts:` row", () => {
+    expect(fixOf(inStack("\n    ko: Pretendard"))).toContain("one line of text")
+  })
+
+  it("says to quote the value when a flow map cuts it at a comma", () => {
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nfonts: { font-sans: Inter, serif }"
+    )
+    expect(fixOf(raw)).toContain("inside a `{…}` map, quote the whole value")
+  })
+
+  it("leaves a nested map under a style to the style shape rule", () => {
+    const raw = inStyle("\n      ko: Pretendard")
+    expect(issuesOf(raw)).toEqual([])
+    expect(rulesOf(raw)).toContain("typography-style-shape")
   })
 })

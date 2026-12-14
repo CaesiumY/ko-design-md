@@ -7,7 +7,7 @@ description: Add a new design.md catalog entry to ko-design-md. Use this skill I
 
 # /design-md skill — orchestration body
 
-This skill builds a complete catalog entry through a 5-subagent pipeline with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence — no separate state.json needed for v1.
+This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence — no separate state.json needed for v1.
 
 ## Pipeline shape
 
@@ -18,14 +18,14 @@ This skill builds a complete catalog entry through a 5-subagent pipeline with on
                                                           ↓ pass or N=3
                                                     [USER CHECKPOINT]
                                                           ↓ approve
-                                                [WRITE_MD] → [TOKENS]
+                                                [WRITE_MD] → [TOKENS] → [BUILD_OG] (background)
                                                           ↓
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
-                                                          machine gate + render contrast before each review)
+                                                          machine gate + render contrast before each review;
+                                                          BUILD_OG confirmed before the first render contrast;
+                                                          a rerun of Stage 8 rebuilds it and confirms it again)
                                                           ↓
                                                    [WRITE_PREVIEW]
-                                                          ↓
-                                                       [BUILD_OG]
                                                           ↓
                                                        [VERIFY]
                                                           ↓
@@ -336,11 +336,18 @@ Then `AskUserQuestion`:
 
 ## Stage 8 — Write design.md to services/
 
-After approval:
+After approval, first clear the exit status an earlier OG build left, so a pass of this stage that goes back to Stage 6 (step 3) leaves no stale status beside the new md — `Bash`: `rm -f ${repo_root}/.claude/cache/design-md/{slug}/og-build.exit`. Then:
 
 1. `Bash`: `cp ${repo_root}/.claude/cache/design-md/{slug}/draft.md ${repo_root}/services/{slug}.md`
 2. `Read` the placed file to confirm content arrived intact.
-3. **Generate the token sidecar** — `Bash`: `pnpm tokens:build {slug}` extracts `services/{slug}.tokens.json` from the design.md you just placed. This is the visual design-token data (colors / typography / spacing / radius / elevation) that drives the detail page's **Tokens** tab (`TokenCardSection`, `src/routes/services/-components/token-card-section.tsx`). The detail page gets it from the entry's own module (`src/lib/entry-modules-plugin.ts`, read through `loadEntry` in `src/lib/entry-catalog.ts`); `src/lib/content-collection.ts`, which the server-only routes use, attaches it as `doc.tokens` too. Both run it through `coerceServiceTokens`; neither parses markdown. Inspect the printed `Nc Nt Ns Nr` line (a trailing `Ne` appears when the frontmatter `elevation:` map holds shadow values). The extractor reads only the frontmatter token maps (`colors:` / `typography:` / `spacing:` / `rounded:`) — nothing in the body — and reads them as YAML does, so how a flat map is indented or broken across lines changes nothing (a token indented under another token is a nested map, which the Stage 6a2 machine gate blocks): a token is one `name: value` entry — `name: oklch(...)` (colors), `name: 16px` (spacing/rounded). **Typography is the exception: it nests.** A style name, then `fontSize` / `fontWeight` / `lineHeight` / `letterSpacing` under it (the inline `name: { fontSize: 24px }` reads the same). A style that sets none of those four — `name: { size, weight, line-height }`, `name: 16 / 24 / 700`, a whole-style alias — yields **zero** type tokens, so the Stage 6a2 machine gate blocks it. **Reference rows** (alias tokens such as `fill-brand: "{colors.blue-500}"` — always quoted; a bare `fill-brand: blue-500` is blocked) are carried too, as the colour they resolve to with `ref` naming the key they point at — the Tokens tab shows them as role cards, except the `primary` brand-colour alias, which sits with the palette. If **any** of the four counts is unexpectedly `0`, that frontmatter map isn't in a codegen-readable form. (`Nc` and `Nt` are already guarded by now: the Stage 6a2 machine gate blocks a draft whose `typography:` holds any style the extractor cannot read, and one whose `colors:` it reads nothing from — it keeps a lower-case colour function or a hex, not a named colour (`white`) or an upper-case function (`OKLCH(…)`), which the linter still counts. `Nc` counts those reference rows as well as the palette; a named colour or an upper-case function beside `oklch(…)` ones is blocked row by row (`non-oklch-token-value`), so write every colour as `oklch(…)`. Those two maps are required; `spacing:` and `rounded:` are not, since a brand may publish neither. So this check mostly guards `Ns` / `Nr`; a `0` there is only a signal when the research shows the brand publishes that scale.) **`Ne` is exempt from that rule** — it is absent whenever the entry publishes no shadow values (bezier and class101 carry usage labels and z-indices in a `text` fence instead, and are legitimately shadow-less), so a missing `Ne` is only a signal when you authored real `box-shadow` values in `elevation:`. The deterministic path is to **route back to a Stage 6 draft revision** with a blocking prior-review issue naming the unreadable section (a human operator running the skill by hand may instead fix the section directly), then re-run `pnpm tokens:build {slug}` so the entry ships with full token cards.
+3. **Generate the token sidecar** — `Bash`: `pnpm tokens:build {slug}` extracts `services/{slug}.tokens.json` from the design.md you just placed. This is the visual design-token data (colors / typography / spacing / radius / elevation) that drives the detail page's **Tokens** tab (`TokenCardSection`, `src/routes/services/-components/token-card-section.tsx`). The detail page gets it from the entry's own module (`src/lib/entry-modules-plugin.ts`, read through `loadEntry` in `src/lib/entry-catalog.ts`); `src/lib/content-collection.ts`, which the server-only routes use, attaches it as `doc.tokens` too. Both run it through `coerceServiceTokens`; neither parses markdown. Inspect the printed `Nc Nt Ns Nr` line (a trailing `Ne` appears when the frontmatter `elevation:` map holds shadow values). The extractor reads only the frontmatter token maps (`colors:` / `typography:` / `spacing:` / `rounded:`) — nothing in the body — and reads them as YAML does, so how a flat map is indented or broken across lines changes nothing (a token indented under another token is a nested map, which the Stage 6a2 machine gate blocks): a token is one `name: value` entry — `name: oklch(...)` (colors), `name: 16px` (spacing/rounded). **Typography is the exception: it nests.** A style name, then `fontSize` / `fontWeight` / `lineHeight` / `letterSpacing` under it (the inline `name: { fontSize: 24px }` reads the same). A style that sets none of those four — `name: { size, weight, line-height }`, `name: 16 / 24 / 700`, a whole-style alias — yields **zero** type tokens, so the Stage 6a2 machine gate blocks it. **Reference rows** (alias tokens such as `fill-brand: "{colors.blue-500}"` — always quoted; a bare `fill-brand: blue-500` is blocked) are carried too, as the colour they resolve to with `ref` naming the key they point at — the Tokens tab shows them as role cards, except the `primary` brand-colour alias, which sits with the palette. If **any** of the four counts is unexpectedly `0`, that frontmatter map isn't in a codegen-readable form. (`Nc` and `Nt` are already guarded by now: the Stage 6a2 machine gate blocks a draft whose `typography:` holds any style the extractor cannot read, and one whose `colors:` it reads nothing from — it keeps a lower-case colour function or a hex, not a named colour (`white`) or an upper-case function (`OKLCH(…)`), which the linter still counts. `Nc` counts those reference rows as well as the palette; a named colour or an upper-case function beside `oklch(…)` ones is blocked row by row (`non-oklch-token-value`), so write every colour as `oklch(…)`. Those two maps are required; `spacing:` and `rounded:` are not, since a brand may publish neither. So this check mostly guards `Ns` / `Nr`; a `0` there is only a signal when the research shows the brand publishes that scale.) **`Ne` is exempt from that rule** — it is absent whenever the entry publishes no shadow values (bezier and class101 carry usage labels and z-indices in a `text` fence instead, and are legitimately shadow-less), so a missing `Ne` is only a signal when you authored real `box-shadow` values in `elevation:`. The deterministic path is to **route back to a Stage 6 draft revision** with a blocking prior-review issue naming the unreadable section (a human operator running the skill by hand may instead fix the section in the cache `draft.md` and re-run Stage 8 from step 1, since step 1 copies that file over the placed one), then re-run `pnpm tokens:build {slug}` so the entry ships with full token cards.
+4. **Start the OG image in the background** — only once step 3 has passed; a route back to Stage 6 starts nothing. `Bash` (run_in_background):
+
+   ```bash
+   cd "${repo_root}" && { pnpm build:og > .claude/cache/design-md/{slug}/og-build.log 2>&1; echo $? > .claude/cache/design-md/{slug}/og-build.exit; }
+   ```
+
+   The build reads `services/*.md`, the logo Stage 4a placed and fonts from `node_modules`, none of which Stage 9 writes, so it runs beside the start of Stage 9: the preview author's passes and the 9a2 machine gate (with any machine retries it sends back to the author) up to the first 9a3, which waits for the build before it measures. The reviewer (9b) runs only after that measurement, so it never overlaps the build. Do not wait for it here. Stage 11 confirms it, at the points that stage names.
 
 If the `cp` itself fails (filesystem error), surface the error and route back to the checkpoint.
 
@@ -390,7 +397,7 @@ It hard-checks the structural rubric items (data-theme/lang, absolute runtime pa
 
 ### 9a3. Render contrast observation
 
-Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976:
+Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass after Stage 8 started a build (a rerun of Stage 8 starts another), confirm that OG image before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
 
 ```bash
 cd "${repo_root}" && pnpm audit:contrast:staged \
@@ -457,6 +464,8 @@ CSS alone.
 
 ## Stage 10 — Write previews to public/
 
+**Stage 11** has to have passed, for the build Stage 8 last started, before this stage runs any test. It normally has, at the first 9a3 after that build started; a run that reaches this stage without that pass, by any path (resumed past that point, or sent back through Stage 8 without a 9a3 since), runs it now.
+
 ```bash
 mkdir -p ${repo_root}/public/preview/{slug}
 cp ${repo_root}/.claude/cache/design-md/{slug}/preview.html ${repo_root}/public/preview/{slug}/preview.html
@@ -481,7 +490,7 @@ fi
 rg -q -F "src=\"${HERO_SRC}\"" "${repo_root}/public/preview/{slug}/preview.html" || echo "LOGO_MISSING"
 ```
 
-If any sentinel prints, do not proceed to Stage 11. If the markdown is missing the logo, re-run Stage 6a with a blocking prior-review issue that says `logo_url` must appear as frontmatter `logo` (the exact fully-qualified URL — not a site-relative shortcut). If the preview is missing the hero logo, re-run Stage 9a with a blocking prior-preview issue that says the exact `HERO_SRC` (site-relative form — wordmark when defined, else symbol) must render as an `<img src>` in the shared markup — not inside a theme variant.
+If any sentinel prints, do not proceed to Stage 12. If the markdown is missing the logo, re-run Stage 6a with a blocking prior-review issue that says `logo_url` must appear as frontmatter `logo` (the exact fully-qualified URL — not a site-relative shortcut). If the preview is missing the hero logo, re-run Stage 9a with a blocking prior-preview issue that says the exact `HERO_SRC` (site-relative form — wordmark when defined, else symbol) must render as an `<img src>` in the shared markup — not inside a theme variant.
 
 ### Catalog disclosure deterministic check
 
@@ -501,7 +510,7 @@ rg -qU '<body>(\s|<!--[\s\S]*?-->)*<div class="catalog-disclaimer"' "$F" || echo
 
 The two phrase sentinels are literal (`-F`) for the same reason: the non-affiliation sentence is shared verbatim with `src/components/site/footer.tsx` and pinned by `src/lib/license-notice-consistency.test.ts`.
 
-If any `DISCLAIMER_*` sentinel prints, do not proceed to Stage 11. Re-run Stage 9a with a blocking prior-preview issue quoting the verbatim strip from `.claude/agents/preview-html-author.md` and stating it must be the first child of `<body>` — in the shared markup, not inside a theme variant.
+If any `DISCLAIMER_*` sentinel prints, do not proceed to Stage 12. Re-run Stage 9a with a blocking prior-preview issue quoting the verbatim strip from `.claude/agents/preview-html-author.md` and stating it must be the first child of `<body>` — in the shared markup, not inside a theme variant.
 
 ### Preview token alias registration
 
@@ -603,17 +612,32 @@ All are outside this skill's write scope: the operator edits them by hand, the s
 
 `UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded. The exception is a font the preview does use, only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule): keep it and leave the register line to the operator.
 
-## Stage 11 — Build OG image
+## Stage 11 — Confirm OG image
+
+Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
+
+Wait for the exit status, then read it:
 
 ```bash
-cd "${repo_root}" && pnpm build:og
+f="${repo_root}/.claude/cache/design-md/{slug}/og-build.exit"; for i in $(seq 1 90); do [ -s "$f" ] && break; sleep 1; done; if [ -s "$f" ]; then cat "$f"; else echo OG_NO_STATUS; fi
 ```
 
-After the command:
+An empty file counts as not yet written, so it reads as `OG_NO_STATUS` too: the shell creates the file before the build's exit code lands in it. `OG_NO_STATUS` with the Stage 8 background task still running means the build is slow: wait for its completion notice and read the file again. `OG_NO_STATUS` with no such task means no build ran for this run (a resumed session does not carry the background task over): run Stage 8 step 3 again first, since the placed md may be one that step 3 sent back to Stage 6; if it routes back to Stage 6 again, follow that route and build nothing. Once it passes, run the Stage 8 step 4 command in the foreground now, so its exit code lands in the same file, and judge it the same way. Never judge from the PNG alone: an image from an earlier run passes the checks below without this run having built anything.
 
-**If exit non-zero**: capture stderr. Likely cause is frontmatter that the site's reading (`buildDoc` in `src/lib/site-frontmatter.ts`) rejects after slipping past the 6a2 gate (e.g. a hand edit at the Stage 7 checkpoint): a `last_updated` / `created_at` that is not a real `YYYY-MM-DD` date, or an `estimated_tokens` that is not a number. An off-enum category does not fail `build:og` (the site's reading does not judge the enum); once the draft is past 6a2, only `pnpm validate:catalog` catches it, so run it before finishing. Surface stderr via text. Offer via `AskUserQuestion`: "frontmatter 직접 수정 후 재시도" (open `${repo_root}/services/{slug}.md` for editing; on user confirmation that they've edited, re-run `pnpm build:og` and re-validate — loop up to 3 retries), "취소 (파일 유지)" (partial state is acceptable since the index works without an OG image — the route falls back per `build-og.ts`). Do NOT auto-rollback the placed .md. After 3 failed retries, fall through to "취소" with a diagnostic message.
+**If the status is non-zero**: read `.claude/cache/design-md/{slug}/og-build.log` (it holds stderr). Likely cause is frontmatter that the site's reading (`buildDoc` in `src/lib/site-frontmatter.ts`) rejects after slipping past the 6a2 gate (e.g. a hand edit at the Stage 7 checkpoint): a `last_updated` / `created_at` that is not a real `YYYY-MM-DD` date, or an `estimated_tokens` that is not a number. An off-enum category does not fail `build:og` (the site's reading does not judge the enum); once the draft is past 6a2, only `pnpm validate:catalog` catches it, so run it before finishing. Surface stderr via text. Offer via `AskUserQuestion`: "frontmatter 직접 수정 후 재시도" or "취소 (파일 유지)".
 
-**If exit zero**: validate the OG output (catches the corrupt-PNG silent failure mode that happens on satori panic):
+- **"frontmatter 직접 수정 후 재시도"**: have the person edit the cache draft `${repo_root}/.claude/cache/design-md/{slug}/draft.md`, the copy Stage 8 places, not `services/{slug}.md`. Any later pass through Stage 8 (Stage 10's `LOGO_MISSING_MD` re-running Stage 6a, or step 3 sending the run back to Stage 6) copies that draft over the placed md, so an edit made only to the placed md would be lost. On their confirmation that they have edited it, rerun Stage 8 steps 1 to 3: place the draft, read it back, then the token check, since an edit to the frontmatter can empty a token map. A route back to Stage 6 builds nothing and ends this retry loop. Once step 3 passes, run the Stage 8 step 4 command in the foreground and re-validate; it overwrites `og-build.exit`, so the file holds the latest result. Loop up to 3 retries.
+- **"취소 (파일 유지)"**: stop the run here. Do NOT auto-rollback the placed .md. After 3 failed retries, fall through to "취소" with a diagnostic message.
+
+"취소" stops the run wherever this stage ran (before a 9a3 measurement or at the head of Stage 10). Whatever was already placed stays as it is, the cache keeps the rest of the work for a resume, and the registration does not continue. That state is not one to commit, so tell the person what it is:
+
+- After a non-zero status, `pnpm build` runs the same `build:og` before the site build (`package.json`), so the site build fails the same way until the cause in the log is fixed. After `OG_EMPTY` or `OG_NOT_PNG` only the image is missing, and `public/og/` is a build output the repository does not commit.
+- Stage 10's registrations have not all run, with or without a preview placed; Stage 10 says which checks fail on a missing row.
+- When no preview has been placed yet, `services/{slug}.md` and its token file sit without `public/preview/{slug}/preview.html`. `pnpm validate:catalog` and `pnpm validate:previews` still pass (the preview validator walks only the directories under `public/preview/`), and the detail page shows its no-preview notice, but `pnpm test` fails: `src/lib/design-md-skill-logo-policy.test.ts` reads that preview for every `services/*.md`, and flags a wordmark Stage 4a placed that only the preview references.
+
+Before committing, the person either resumes the run from the cache, or undoes what this run placed, as `git status` lists it: delete the new files (`services/{slug}.md`, `services/{slug}.tokens.json`, any preview under `public/preview/{slug}/`, and what Stage 4a placed under `public/logos/`, which the same test flags once nothing references it), and with `mode = update` bring back the existing entry's files with `git restore` instead of deleting them.
+
+**If the status is zero**: validate the OG output (catches the corrupt-PNG silent failure mode that happens on satori panic):
 
 ```bash
 [ -s "${repo_root}/public/og/{slug}.png" ] || echo "OG_EMPTY"
@@ -635,7 +659,7 @@ Start the dev server and confirm the new entry renders correctly. This is the st
 7. `preview_screenshot` once on the default tab.
 8. `preview_eval`: navigate to `?tab=md` and confirm DESIGN.md tab renders the syntax-highlighted markdown.
 9. `preview_screenshot` once on the `?tab=md` view.
-10. **Agent endpoint check**: `Bash`: `curl -sf -o /dev/null -w "%{http_code} %{content_type}\n" http://localhost:3000/services/{slug}/llms.txt` — expect `200 text/plain; charset=utf-8`. This raw-markdown sibling route reads from `services/{slug}.md` directly, so a failure here means either the file wasn't placed correctly or the project's `/services/$slug/llms.txt` route regressed. Surface non-200 output to the user before stopping the server.
+10. **Agent endpoint check** — a request only, with no page in the browser, so it does not wait for steps 4 to 9: start it alongside step 4, in the same message as `preview_start`, and read its output before step 13. `Bash` (run_in_background): `curl -sf -o /dev/null -w "%{http_code} %{content_type}\n" http://localhost:3000/services/{slug}/llms.txt` — expect `200 text/plain; charset=utf-8`. This raw-markdown sibling route reads from `services/{slug}.md` directly, so a failure here means either the file wasn't placed correctly or the project's `/services/$slug/llms.txt` route regressed. Surface non-200 output to the user before stopping the server.
 11. **Responsive sweep (mobile / tablet / desktop)** — confirm the preview demo doesn't break at narrow widths (the regression class hotfixed in PR #77). Load each demo **top-level**, not through the width-constrained detail-page iframe. Sweep **both themes** of the one file: load it, then run the probe once with `data-theme="light"` and once with `"dark"`. They share layout, but PR #77's lesson is that a fix can miss one theme, and the two scopes can still size text differently. `preview_eval`: `window.location.href = "http://localhost:3000/preview/{slug}/preview.html"`, and set the theme with `document.documentElement.setAttribute('data-theme', '{theme}')` before each probe, then at **375 (mobile) / 768 (tablet) / 976 (detail-page embed width — the historical blind spot where multi-column cells are tightest, see PR #150) / 1440 (desktop)** × 900 run `mcp__Claude_Preview__preview_resize` to `{width} × 900` followed by `preview_eval` of the overflow probe:
 
     ```js
@@ -783,17 +807,37 @@ Print a summary message containing:
 - **External font dependencies** — tokens.css imports Pretendard from jsDelivr, and the placed preview may load further faces from other hosts (a font address key's CDN (`<stack>-src`), a brand's own server). Online-only assumption; flag it in the final report and name every external font host the preview loads.
 - **Preview HTML / logo cache policy** — `/preview/*` and `/logos/*` are served with `Cache-Control: no-cache` by `previewCacheHeadersPlugin` in `vite.config.ts` (both `vite dev` and `vite preview`). This prevents browsers heuristic-caching iframe HTML and logo files after entry edits — the cache trap that previously required users to hard-refresh after every preview/logo change. Per-entry HTML does NOT need its own `<meta http-equiv="Cache-Control">` (unreliable across browsers anyway); the server-level header is the source of truth. Production is different on purpose: nitro `routeRules` (`productionCacheRouteRules` in `src/lib/cache-headers.ts`) give `/logos/**` `public, max-age=604800, stale-while-revalidate=2592000` and `/preview/**` `public, max-age=3600, stale-while-revalidate=86400`, so a changed logo reaches returning visitors within at most 7 days + 30 days stale-while-revalidate (a first revisit inside the stale window still shows the old file once), and a changed preview within 1 hour + 1 day (no hard refresh needed locally; none can force one in production).
 
+## Concurrent places
+
+Pairs that read each other's results run in order. The places in this table run at the same time.
+
+| Place | What runs at the same time | Condition |
+| --- | --- | --- |
+| Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
+| Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
+| Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 13 stops the server. |
+
+These stay in order, each for the reason given:
+
+- **Each author and its reviewer** (Stages 6 and 9): the reviewer reads what the author wrote.
+- **The preview gate, then the render observation** (9a2, then 9a3): both write the same machine report, one after the other, and the contract test holds that order.
+- **The browser steps of Stage 12**: one server and one page; each resize or theme change sets the page the next probe reads.
+- **Research** (Stage 5): research-collector numbers the sources once, in one file.
+- **Each reviewer's scoring**: one file sums the score, and the reviewer looks for contradictions across the whole document.
+- **The takedown check (Stage 4a) and the token sidecar (Stage 8)**: either can stop the run or send it back, so what follows waits for them.
+
 ## What this skill must NOT do
 
 - Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
-- Run subagents in parallel within a stage. The design-md author and reviewer are explicitly sequential because the reviewer needs the author's output. Same for preview HTML.
+- Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in **Concurrent places** run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).
 - Write outside `cache_dir` from any subagent. Subagents have constrained tool access for this reason; respect that.
 
 ## Why this design
 
-- **Five specialized subagents (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias. Same model in both roles with different prompts produces noticeably stricter reviews. All five agent definitions pin `model: inherit` (the documented default, stated explicitly) so the whole pipeline follows the session model — no stage silently runs on a different tier when the operator switches models.
+- **Specialized subagents per role (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias; a separate prompt produces noticeably stricter reviews even on the same model.
+- **Each stage uses a fixed model and effort**: every pipeline agent definition pins its model and effort by the nature of the work, and the table of which agent sits on which model and effort lives in one place, `DESIGN_MD_AGENT_TIERS`, which the contract test holds every definition to. Switching the session model or effort does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
 - **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
@@ -801,3 +845,4 @@ Print a summary message containing:
 - **Stitch v0.1 standard sections**: every catalog entry follows the Stitch v0.1 structure (English headings, OKLCH tokens, citation hygiene). The early `_demo-*.md` fixtures that used Korean editorial headings have been removed; if older entries surface in git history they are superseded.
 - **OKLCH everywhere, never hex**: downstream LLMs (which are the primary audience for design.md) reason about lightness/chroma/hue components more reliably than hex codes.
 - **File-presence state encoding**: simpler than a state.json for v1; resumable because the cache dir's contents fully describe pipeline progress.
+- **Steps that do not read each other run at the same time (Concurrent places)**: the order that matters is the one where a step reads another's result, author before reviewer above all, so that is the only order the skill keeps. The OG image reads nothing Stage 9 writes (`services/*.md`, the placed logo, its own fonts), so it no longer waits for the preview loop and the placed preview. It still has to finish before the render measurement and the registration tests: both load the CPU, and a registration test has timed out with the build beside it. Waiting there also brings a failed build to the person before Stage 10, instead of after the entry is registered. The `llms.txt` request of Stage 12 needs only the server, not the page the browser steps hold, so it runs beside them.

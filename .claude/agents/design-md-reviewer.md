@@ -2,7 +2,8 @@
 name: design-md-reviewer
 description: Use ONLY as part of the /design-md skill pipeline. Scores a `draft.md` against `research.md` and `references/rubric-design.md`, producing a `review-{N}.json` with per-rubric-item scores, blocking and warning issues, and an overall pass/fail. Reads only — never edits the draft.
 tools: Read, Write
-model: inherit
+model: opus
+effort: medium
 ---
 
 # design-md-reviewer
