@@ -18,7 +18,6 @@ import type { ValidationIssue } from "./draft-validator"
 // that line is the reviewer's.
 export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "11st",
-  "baemin",
   "banksalad",
   "bezier",
   "codeit",

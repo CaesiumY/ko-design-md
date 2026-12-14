@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>배달의민족 preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 
 <!-- BM 한나체 시리즈 (SIL OFL 1.1). design.md 의 font-display*-src 와 같은 주소로, fonts-archive 의 제3자 복사본을
@@ -125,6 +126,16 @@
     --bm-badge-new-bg: var(--bm-pink);
     --bm-toast-bg: var(--bm-bg-inverse);
     --bm-ad-label-fg: var(--bm-fg-3);
+
+    /* 틀 변수(frame.css). 구역 제목과 이름표는 옛 절 제목의 도현체로, 도현체는 400 한 벌이라 제목 굵기도 400 */
+    --pv-font: var(--bm-display-bold);
+    --pv-title-weight: 400;
+    --pv-ink: var(--bm-fg-1);
+    --pv-ink-muted: var(--bm-fg-3);
+    --pv-canvas: var(--bm-bg-page);
+    --pv-surface: var(--bm-bg-surface);
+    --pv-line: var(--bm-border-1);
+    --pv-radius: 20px;
   }
 
   body {
@@ -134,15 +145,14 @@
     letter-spacing: -0.01em;
   }
 
-  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
   /* ============ HERO ============ */
   .hero {
     background: var(--bm-primary);
     color: var(--bm-on-mint);
-    padding: 80px 0 96px;
+    padding: 80px var(--pv-gutter) 96px;
     overflow: hidden;
     position: relative;
+    font-family: var(--bm-body);
   }
   .hero-inner {
     display: grid;
@@ -225,208 +235,11 @@
   }
   .hero-dots .dot.is-active { background: var(--bm-on-mint); width: 8px; height: 22px; border-radius: 4px; }
 
-  /* ============ SECTION SCAFFOLD ============ */
-  .section { padding: 80px 0; }
-  .section + .section { border-top: 1px solid var(--bm-border-1); }
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 24px;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-  }
-  .section-eyebrow {
-    font-family: var(--bm-body);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--bm-fg-3);
-  }
-  .section-title {
-    font-family: var(--bm-display-bold);
-    font-size: 40px;
-    line-height: 1.15;
-    margin: 8px 0 0;
-    letter-spacing: -0.02em;
-    color: var(--bm-fg-1);
-  }
-
-  /* ============ COLOR SWATCHES ============ */
-  .swatch-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 16px;
-  }
-  .swatch {
-    background: var(--bm-bg-surface);
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid var(--bm-border-1);
-    min-width: 0;
-  }
-  .swatch-chip {
-    height: 96px;
+  /* ============ 칸 안의 시연 — 틀이 페이지에 거는 도현체 대신 본문 서체로 ============ */
+  .demo {
     width: 100%;
-  }
-  .swatch-meta {
-    padding: 14px 16px 16px;
-  }
-  .swatch-name {
-    font-family: var(--bm-body);
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: -0.01em;
-    color: var(--bm-fg-1);
-    margin: 0;
-  }
-  .swatch-role {
-    font-size: 11px;
-    color: var(--bm-fg-3);
-    margin: 2px 0 8px;
-  }
-  .swatch-value {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11px;
-    color: var(--bm-fg-2);
-    letter-spacing: -0.005em;
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  /* ============ TYPOGRAPHY SCALE ============ */
-  .type-stack { display: grid; gap: 24px; }
-  .type-row {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 32px;
-    align-items: baseline;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--bm-border-1);
-  }
-  .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
-  .type-meta {
-    font-size: 12px;
-    color: var(--bm-fg-3);
-    font-family: var(--bm-body);
-  }
-  .type-meta strong {
-    display: block;
-    color: var(--bm-fg-1);
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 4px;
-  }
-  .type-sample-display1 {
-    font-family: var(--bm-display);
-    font-size: 72px;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-  }
-  .type-sample-air {
-    font-family: var(--bm-display-thin);
-    font-size: 44px;
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-    color: var(--bm-fg-1);
-  }
-  .type-sample-display3 {
-    font-family: var(--bm-display);
-    font-size: 40px;
-    line-height: 1.06;
-    letter-spacing: -0.02em;
-  }
-  .type-sample-h1 {
-    font-family: var(--bm-display-bold);
-    font-size: 40px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-  .type-sample-jua {
-    font-family: var(--bm-display-rounded);
-    font-size: 32px;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-  .type-sample-script {
-    font-family: var(--bm-display-script);
-    font-size: 34px;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    color: var(--bm-mint-text);
-  }
-  .type-sample-h3 {
-    font-family: var(--bm-body);
-    font-weight: 700;
-    font-size: 24px;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-  }
-  .type-sample-body {
-    font-family: var(--bm-body);
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--bm-fg-1);
-  }
-  .type-sample-caption {
-    font-family: var(--bm-body);
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--bm-fg-3);
-  }
-  .type-sample-price {
-    font-family: var(--bm-body);
-    font-weight: 800;
-    font-size: 28px;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-  .type-sample-price .sale { color: var(--bm-red); margin-right: 8px; }
-  .type-sample-price .strike { color: var(--bm-fg-3); text-decoration: line-through; font-weight: 400; font-size: 16px; margin-left: 10px; }
-
-  /* ============ SHOWCASE GRID ============ */
-  .showcase {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 20px;
-  }
-  .card {
-    background: var(--bm-bg-surface);
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid var(--bm-border-1);
     min-width: 0;
-  }
-  .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .card-name {
     font-family: var(--bm-body);
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: -0.005em;
-    color: var(--bm-fg-1);
-    margin: 0;
-  }
-  .card-tag {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--bm-fg-3);
-    white-space: nowrap;
-  }
-  .col-12 { grid-column: span 12; }
-  .col-8  { grid-column: span 8; }
-  .col-6  { grid-column: span 6; }
-  .col-4  { grid-column: span 4; }
-  @media (max-width: 880px) {
-    .col-12, .col-8, .col-6, .col-4 { grid-column: span 12; }
   }
 
   /* ============ LOGO / APP ICON CARD ============ */
@@ -642,6 +455,7 @@
     gap: 8px;
     min-width: 0;
   }
+  .cat-tile:active { transform: scale(0.96); }
   .cat-circle {
     width: 100%;
     max-width: 64px;
@@ -833,7 +647,8 @@
   .btn:active { transform: scale(0.98); }
   .btn-primary { background: var(--bm-fg-1); color: var(--bm-on-primary); }
   .btn-mint    { background: var(--bm-primary); color: var(--bm-on-mint); box-shadow: var(--bm-shadow-sticker); }
-  .btn-mint:hover { background: var(--bm-primary-hover); color: var(--bm-on-primary); }
+  .btn-mint:hover,
+  .btn-mint:active { background: var(--bm-primary-hover); color: var(--bm-on-primary); }
   .btn-ghost   { background: transparent; color: var(--bm-fg-1); border: 1.5px solid var(--bm-border-2); }
   /* On color-fill backgrounds (e.g. hero mint), invert ghost to a solid white pill +
      near-black text so it reads against the primary CTA. Stays the same in dark mode —
@@ -940,6 +755,11 @@
     align-items: center;
   }
   .tabbar .tab {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -950,7 +770,7 @@
     min-width: 0;
   }
   .tabbar .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .tabbar .tab.is-active { color: var(--bm-fg-1); font-weight: 700; }
+  .tabbar .tab[aria-selected="true"] { color: var(--bm-fg-1); font-weight: 700; }
   .tabbar .tab svg { width: 24px; height: 24px; flex-shrink: 0; }
 
   /* ============ TOAST ============ */
@@ -1111,7 +931,7 @@
     letter-spacing: -0.01em;
     flex-shrink: 0;
   }
-  .tab-bar-scroll .tab.is-active {
+  .tab-bar-scroll .tab[aria-selected="true"] {
     color: var(--bm-fg-1); font-weight: 700;
     border-bottom-color: var(--bm-fg-1);
   }
@@ -1233,39 +1053,20 @@
     letter-spacing: -0.01em;
   }
 
-  /* ============ FOOTER ============ */
-  .foot {
-    background: var(--bm-bg-page);
-    border-top: 1px solid var(--bm-border-1);
-    padding: 48px 0 64px;
-    color: var(--bm-fg-3);
+  /* ============ 출처 표기 ============ */
+  .catalog-attribution {
+    margin: 0;
+    max-width: 56em;
+    font-family: var(--bm-body);
     font-size: 12px;
     line-height: 1.6;
+    color: var(--bm-fg-3);
   }
-  .foot p { margin: 0 0 8px; max-width: 56em; }
 
   @media (max-width: 880px) {
     .hero-inner { grid-template-columns: minmax(0, 1fr); }
     .hero-illust { display: none; }
-    .section { padding: 56px 0; }
-    .section-title { font-size: 30px; }
     .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
-    .type-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .type-sample-display1 { font-size: 44px; line-height: 1.05; }
-    .type-sample-air { font-size: 32px; }
-    .type-sample-display3,
-    .type-sample-h1 { font-size: 28px; }
-    .type-sample-jua { font-size: 24px; }
-    .type-sample-script { font-size: 28px; }
-    .type-sample-h3 { font-size: 20px; }
-    .type-sample-display1,
-    .type-sample-air,
-    .type-sample-display3,
-    .type-sample-h1,
-    .type-sample-jua,
-    .type-sample-script,
-    .type-sample-h3,
-    .type-sample-body { word-break: keep-all; overflow-wrap: anywhere; }
   }
   @media (max-width: 420px) {
     .service-cards { gap: 6px; }
@@ -1376,9 +1177,10 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-<!-- ============ HERO ============ -->
-<section class="hero">
-  <div class="container hero-inner">
+<main class="pv-page">
+<header class="pv-hero" data-pv-zone="hero">
+<div class="hero">
+  <div class="hero-inner">
     <div>
       <p class="hero-eyebrow"><span data-theme-text="">BAEMIN 2.0 · 2024</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">BAEMIN 2.0 · 2024 · DARK</span></template></p>
       <p class="hero-wordmark">배달의민족</p>
@@ -1430,447 +1232,457 @@
       </svg></template>
     </div>
   </div>
-</section>
+</div>
+</header>
 
-<!-- ============ COMPONENT SHOWCASE ============ -->
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <div class="section-eyebrow">01 · Components</div>
-        <h2 class="section-title">시그니처 컴포넌트</h2>
-      </div>
-    </div>
-
-    <div class="showcase">
-      <!-- 로고 / 앱 아이콘 — 워드마크는 한나체 텍스트, 앱 아이콘은 /logos/baemin.svg -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">로고 / 앱 아이콘</h3>
-          <span class="card-tag">wordmark + mark</span>
-        </div>
-        <div class="brand-mark">
-          <div class="brand-mark-app">
-            <img src="/logos/baemin.svg" alt="배달의민족 앱 아이콘" width="46" height="46">
-          </div>
-          <div>
-            <p class="brand-mark-word">배달의민족</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- search-bar -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">search-bar</h3>
-          <span class="card-tag">primary fill</span>
-        </div>
-        <div class="demo-search">
-          <div class="demo-search-label">찾는 메뉴가<br>뭐예요?</div>
-          <div class="demo-search-field">
-            <span class="glyph" aria-hidden="true"></span>
-            <span class="placeholder">브런치 나와라 뚝딱!!</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- service-cards (가게배달 / B마트 / 배민스토어) -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">service-cards · 3분할</h3>
-          <span class="card-tag">entry cards</span>
-        </div>
-        <div class="service-cards">
-          <div class="service-card">
-            <div>
-              <p class="sc-title">가게배달</p>
-              <p class="sc-sub">가게에서
-자체 배달</p>
+<section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+  <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+  <div class="pv-cells">
+    <div class="pv-cell pv-cell--wide">
+      <p class="pv-label">key-screen · 가게 목록 (배달 99+) · 390pt mobile</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <p class="catalog-dummy">가게명·메뉴·별점·배달 시간·최소주문·배달팁 면제 안내와 '이마트슈퍼무배' 같은 제휴 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 가게 정보나 배달·제휴 조건이 아닙니다.</p>
+          <div class="screen-mock">
+            <div class="ios-statusbar">
+              <span>9:41</span>
+              <span class="status-glyphs">
+                <svg viewBox="0 0 18 12" width="16" height="12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="0.5"></rect><rect x="4" y="5" width="3" height="7" rx="0.5"></rect><rect x="8" y="2" width="3" height="10" rx="0.5"></rect><rect x="12" y="0" width="3" height="12" rx="0.5"></rect></svg>
+                <svg viewBox="0 0 18 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6 C 5 3, 13 3, 16 6"></path><path d="M4 8 C 6.5 6, 11.5 6, 14 8"></path><circle cx="9" cy="11" r="1" fill="currentColor"></circle></svg>
+                <svg viewBox="0 0 26 12" width="22" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="0.5" y="1.5" width="22" height="9" rx="2"></rect><rect x="2" y="3" width="18" height="6" rx="1" fill="currentColor"></rect><rect x="23.5" y="4" width="2" height="4" rx="0.5" fill="currentColor"></rect></svg>
+              </span>
             </div>
-            <span class="sc-illust" aria-hidden="true">🍔</span>
-          </div>
-          <div class="service-card">
-            <div>
-              <p class="sc-title">B마트</p>
-              <p class="sc-sub">장보기도
-더 빠르게!</p>
-            </div>
-            <span class="sc-illust" aria-hidden="true">🛍️</span>
-          </div>
-          <div class="service-card">
-            <div>
-              <p class="sc-title">배민스토어</p>
-              <p class="sc-sub">배달은 지금
-옵니다</p>
-            </div>
-            <span class="sc-illust" aria-hidden="true">🛒</span>
-          </div>
-        </div>
-      </article>
 
-      <!-- coupon-card-light (흰 카드 + 민트 보더 + 오렌지 티켓 + B코인) -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">coupon-card-light</h3>
-          <span class="card-tag">mint border + ticket</span>
-        </div>
-        <div class="coupon-card-light">
-          <p class="ccl-text">고객님을 위해 준비한 <strong>할인 쿠폰</strong></p>
-          <div class="ccl-ticket">
-            쿠폰
-            <span class="ccl-bcoin">B</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- rating (★ + 점수 + 리뷰수) -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">rating</h3>
-          <span class="card-tag">star-gold compound</span>
-        </div>
-        <div class="rating-stack">
-          <span class="rating"><span class="star">★</span><span class="score">4.8</span><span class="reviews">리뷰 999</span></span>
-          <span class="rating"><span class="star">★</span><span class="score">4.7</span><span class="reviews">리뷰 1만+</span></span>
-          <span class="rating"><span class="star">★</span><span class="score">5.0</span><span class="reviews">리뷰 9</span></span>
-        </div>
-      </article>
-
-      <!-- badge-status (냉동 원 / NEW / 민트 분류 / 핑크 아웃라인) -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">badge-status · 4 variants</h3>
-          <span class="card-tag">status + classify</span>
-        </div>
-        <div class="badge-row" style="margin-bottom: 12px">
-          <span class="badge-frozen-circle">냉동</span>
-          <span class="badge-new">NEW</span>
-          <span class="badge-mint-tag">이마트슈퍼무배</span>
-          <span class="badge-pink-outline">혼밥추천</span>
-        </div>
-        <div class="badge-row">
-          <span class="badge-mint-tag">✓ 5회 구매한 상품</span>
-          <span class="badge-new">신규</span>
-        </div>
-      </article>
-
-      <!-- role-title-banner -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">role-title-banner</h3>
-          <span class="card-tag">honor + name</span>
-        </div>
-        <div class="role-banner">
-          <h4 class="role-title"><span class="role-honor">고마운분, </span>홍길동</h4>
-          <button class="btn btn-ghost btn-sm">등급별 혜택 ›</button>
-        </div>
-      </article>
-
-      <!-- grade-strip (My배민) -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">grade-strip (My배민)</h3>
-          <span class="card-tag">display-script</span>
-        </div>
-        <div class="role-banner">
-          <p class="grade-copy">고마운분 출두요~!</p>
-          <button class="btn btn-ghost btn-sm">등급별 혜택</button>
-        </div>
-      </article>
-
-      <!-- category-grid -->
-      <article class="card col-12">
-        <div class="card-head">
-          <h3 class="card-name">category-grid · 5×2</h3>
-          <span class="card-tag">circle container</span>
-        </div>
-        <div class="cat-grid">
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="14" r="6"></circle><path d="M9 30 C9 22 27 22 27 30"></path></svg>
-            </div>
-            <span class="cat-label">한그릇</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22 C10 14 26 14 26 22 L24 30 L12 30 Z"></path><path d="M16 18 L20 14"></path></svg>
-            </div>
-            <span class="cat-label">치킨</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="20" height="14" rx="2"></rect><path d="M12 16 L24 16 M12 20 L20 20"></path></svg>
-            </div>
-            <span class="cat-label">중식</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 C12 12 24 12 30 18 C24 24 12 24 6 18 Z"></path><circle cx="14" cy="18" r="1.5"></circle></svg>
-            </div>
-            <span class="cat-label">돈까스·회</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 L30 28 L6 28 Z"></path><circle cx="14" cy="22" r="2"></circle><circle cx="22" cy="22" r="2"></circle></svg>
-            </div>
-            <span class="cat-label">피자</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="18" height="8" rx="4"></rect><path d="M11 18 L25 18"></path></svg>
-            </div>
-            <span class="cat-label">패스트푸드</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 L27 14 L25 28 L11 28 Z"></path><path d="M14 10 C14 6 22 6 22 10"></path></svg>
-            </div>
-            <span class="cat-label">찜·탕</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="18" cy="18" rx="11" ry="7"></ellipse><path d="M14 16 L22 16"></path></svg>
-            </div>
-            <span class="cat-label">족발·보쌈</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="10"></circle><path d="M12 18 L24 18 M18 12 L18 24"></path></svg>
-            </div>
-            <span class="cat-label">한식</span>
-          </div>
-          <div class="cat-tile">
-            <div class="cat-circle">
-              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26 C10 18 26 18 26 26 Z"></path><path d="M14 20 L18 12 L22 20"></path></svg>
-            </div>
-            <span class="cat-label">분식</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- product-card + tag-discount -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">product-card · B마트</h3>
-          <span class="card-tag">1:1 thumb</span>
-        </div>
-        <div class="product-stage">
-          <div class="product-card">
-            <div class="product-thumb">
-              <span class="product-badge">23%</span>
-              <svg class="icon-fish" viewBox="0 0 64 64" fill="none" stroke="oklch(0.18 0 0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 32 C16 18 36 18 48 32 C36 46 16 46 8 32 Z"></path>
-                <path d="M48 32 L60 22 L60 42 Z"></path>
-                <circle cx="20" cy="30" r="2" fill="oklch(0.18 0 0)"></circle>
-              </svg>
-              <span class="product-frozen">냉동</span>
-              <span class="product-add">+</span>
-            </div>
-            <h4 class="product-title">노르웨이산 생연어 200g</h4>
-            <p class="product-meta">B마트 · 1시간 배송</p>
-            <div class="product-price"><span class="pct">23%</span>11,900원</div>
-          </div>
-        </div>
-      </article>
-
-      <!-- tag-discount variants -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">tag-discount · 4 variants</h3>
-          <span class="card-tag">pill 22px</span>
-        </div>
-        <div class="tag-row" style="margin-bottom: 12px">
-          <span class="tag tag-discount">23%</span>
-          <span class="tag tag-discount">50%</span>
-          <span class="tag tag-mint">NEW</span>
-          <span class="tag tag-mint">환영</span>
-          <span class="tag tag-purple">한그릇</span>
-          <span class="tag tag-purple">알뜰배달</span>
-          <span class="tag tag-frozen-circle">냉동</span>
-        </div>
-        <div class="tag-row">
-          <span class="tag tag-discount">10%</span>
-          <span class="tag tag-mint">신규</span>
-          <span class="tag tag-purple">선물</span>
-        </div>
-      </article>
-
-      <!-- button-primary / mint / ghost -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">button · primary / mint / ghost</h3>
-          <span class="card-tag">pill · 높이 (가정)</span>
-        </div>
-        <div class="btn-row" style="margin-bottom: 12px">
-          <button class="btn btn-primary">단골메뉴 바로 주문하기 ›</button>
-        </div>
-        <div class="btn-row" style="margin-bottom: 12px">
-          <button class="btn btn-mint">주문해 보세요</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-ghost">등급별 혜택 ›</button>
-        </div>
-      </article>
-
-      <!-- empty-state-clay -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">empty-state-clay</h3>
-          <span class="card-tag">single hangul</span>
-        </div>
-        <div class="empty-state">
-          <div class="clay-letter">찜</div>
-          <p class="empty-caption">자주 찾는 가게를 찜 해보세요</p>
-        </div>
-      </article>
-
-      <!-- toast -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">toast-notice</h3>
-          <span class="card-tag">black pill</span>
-        </div>
-        <div class="toast-stage">
-          <div class="toast">잠깐! 이 주소가 맞나요?</div>
-        </div>
-      </article>
-
-      <!-- coupon-banner -->
-      <article class="card col-6">
-        <div class="card-head">
-          <h3 class="card-name">coupon-banner</h3>
-          <span class="card-tag">orange fill</span>
-        </div>
-        <p class="catalog-dummy">쿠폰 금액과 보유 안내는 레이아웃 시연용 더미 데이터이며, 실제 배민 쿠폰이나 혜택이 아닙니다.</p>
-        <div class="coupon">
-          <div>
-            <h4 class="coupon-head">왓더님, 바로 쓸 수 있는<br>5,000원 쿠폰이 있어요!</h4>
-            <p class="coupon-sub">쿠폰함에서 확인하기</p>
-          </div>
-          <span class="coupon-cta">›</span>
-        </div>
-      </article>
-
-      <!-- bottom-tab-bar -->
-      <article class="card col-12">
-        <div class="card-head">
-          <h3 class="card-name">bottom-tab-bar · 5 탭</h3>
-          <span class="card-tag">84px height</span>
-        </div>
-        <nav class="tabbar">
-          <div class="tab is-active">
-            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16 L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
-            <span>검색</span>
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 L5 5 L19 5 L21 9 L21 20 L3 20 Z"></path><path d="M3 9 L21 9"></path></svg>
-            <span>배민스토어</span>
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20 C6 14 3 11 3 7.5 A4.5 4.5 0 0 1 12 6 A4.5 4.5 0 0 1 21 7.5 C21 11 18 14 12 20 Z"></path></svg>
-            <span>찜</span>
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 L18 3 L18 21 L6 21 Z"></path><path d="M9 8 L15 8 M9 12 L15 12 M9 16 L13 16"></path></svg>
-            <span>주문내역</span>
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M4 20 C4 15 20 15 20 20"></path></svg>
-            <span>my배민</span>
-          </div>
-        </nav>
-      </article>
-
-      <!-- KEY SCREEN MOCK · 가게 목록 (배달 99+) -->
-      <article class="card col-12">
-        <div class="card-head">
-          <h3 class="card-name">key-screen · 가게 목록 (배달 99+)</h3>
-          <span class="card-tag">390pt mobile</span>
-        </div>
-        <p class="catalog-dummy">가게명·메뉴·별점·배달 시간·최소주문·배달팁 면제 안내와 '이마트슈퍼무배' 같은 제휴 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 가게 정보나 배달·제휴 조건이 아닙니다.</p>
-        <div class="screen-mock">
-          <div class="ios-statusbar">
-            <span>9:41</span>
-            <span class="status-glyphs">
-              <svg viewBox="0 0 18 12" width="16" height="12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="0.5"></rect><rect x="4" y="5" width="3" height="7" rx="0.5"></rect><rect x="8" y="2" width="3" height="10" rx="0.5"></rect><rect x="12" y="0" width="3" height="12" rx="0.5"></rect></svg>
-              <svg viewBox="0 0 18 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6 C 5 3, 13 3, 16 6"></path><path d="M4 8 C 6.5 6, 11.5 6, 14 8"></path><circle cx="9" cy="11" r="1" fill="currentColor"></circle></svg>
-              <svg viewBox="0 0 26 12" width="22" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="0.5" y="1.5" width="22" height="9" rx="2"></rect><rect x="2" y="3" width="18" height="6" rx="1" fill="currentColor"></rect><rect x="23.5" y="4" width="2" height="4" rx="0.5" fill="currentColor"></rect></svg>
-            </span>
-          </div>
-
-          <header class="search-app-bar">
-            <button class="iconbtn" aria-label="뒤로">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
-            </button>
-            <div class="search-field-compact">
-              <svg class="search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>
-              <span class="search-text">칭찬강정 딜리점</span>
-              <button class="clear-btn" aria-label="지우기">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9 9l6 6 M15 9l-6 6"></path></svg>
+            <div class="search-app-bar">
+              <button class="iconbtn" aria-label="뒤로">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+              </button>
+              <div class="search-field-compact">
+                <svg class="search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>
+                <span class="search-text">칭찬강정 딜리점</span>
+                <button class="clear-btn" aria-label="지우기">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9 9l6 6 M15 9l-6 6"></path></svg>
+                </button>
+              </div>
+              <button class="iconbtn-cart" aria-label="장바구니">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-2 11H5z"></path><circle cx="9" cy="20" r="1.5" fill="currentColor"></circle><circle cx="17" cy="20" r="1.5" fill="currentColor"></circle></svg>
+                <span class="cart-badge">2</span>
               </button>
             </div>
-            <button class="iconbtn-cart" aria-label="장바구니">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-2 11H5z"></path><circle cx="9" cy="20" r="1.5" fill="currentColor"></circle><circle cx="17" cy="20" r="1.5" fill="currentColor"></circle></svg>
-              <span class="cart-badge">2</span>
-            </button>
-          </header>
 
-          <nav class="tab-bar-scroll" role="tablist">
-            <button class="tab" role="tab" aria-selected="false">전체</button>
-            <button class="tab is-active" role="tab" aria-selected="true">배달 <em>99+</em></button>
-            <button class="tab" role="tab" aria-selected="false">포장 <em>99+</em></button>
-            <button class="tab" role="tab" aria-selected="false">B마트 <em>6</em></button>
-            <button class="tab" role="tab" aria-selected="false">배민스</button>
-          </nav>
+            <nav class="tab-bar-scroll" role="tablist" aria-label="배달 방식" data-pv-toggle="aria-selected">
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">전체</button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">배달 <em>99+</em></button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">포장 <em>99+</em></button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">B마트 <em>6</em></button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">배민스</button>
+            </nav>
 
-          <div class="filter-chip-row">
-            <button class="filter-chip"><span class="chip-glyph-sort">↕</span>기본순</button>
-            <button class="filter-chip"><span class="chip-glyph-cross">✕</span>무료배달</button>
-            <button class="filter-chip"><span class="chip-glyph-cross">✕</span>쿠폰</button>
-            <button class="filter-chip">배달방식<span class="chip-glyph-caret">⌄</span></button>
-          </div>
-
-          <div class="list-subhdr">
-            <span class="sort-label">기본순<span class="info-i"> ⓘ</span></span>
-            <span class="ad-label">광고</span>
-          </div>
-
-          <article class="restaurant-row">
-            <div class="rest-thumb" aria-hidden="true"></div>
-            <div class="rest-body">
-              <h4 class="rest-name">칭찬강정 딜리점</h4>
-              <p class="rest-rating"><span class="star">★</span>4.7<span class="rating-count">(312)</span> <span class="rest-cats">순살 후라이드 치킨, 통통양념강정…</span></p>
-              <p class="rest-eta">⏱ 30~45분 <span class="free-delivery-pill">무료배달</span></p>
-              <p class="rest-min">최소주문 14,000원</p>
+            <div class="filter-chip-row">
+              <button class="filter-chip"><span class="chip-glyph-sort">↕</span>기본순</button>
+              <button class="filter-chip"><span class="chip-glyph-cross">✕</span>무료배달</button>
+              <button class="filter-chip"><span class="chip-glyph-cross">✕</span>쿠폰</button>
+              <button class="filter-chip">배달방식<span class="chip-glyph-caret">⌄</span></button>
             </div>
-            <span class="club-mini-badge">배민클럽</span>
-          </article>
 
-          <div class="ad-banner-dark">
-            <p class="ad-text">쉿~ 고객님은 <strong>배달팁이 무료!</strong></p>
-            <span class="ad-character" aria-hidden="true">
-              <svg viewBox="0 0 88 60" fill="none" stroke="oklch(0.18 0 0)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="22" y="6" width="44" height="28" rx="6" fill="oklch(0.93 0.20 100)"></rect>
-                <text x="44" y="19" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">배달팁</text>
-                <text x="44" y="30" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">무료</text>
-                <path d="M12 40 C 18 52, 38 54, 56 48 L 62 58 L 20 58 Z" fill="oklch(0.93 0.20 100)"></path>
-              </svg>
-            </span>
+            <div class="list-subhdr">
+              <span class="sort-label">기본순<span class="info-i"> ⓘ</span></span>
+              <span class="ad-label">광고</span>
+            </div>
+
+            <article class="restaurant-row">
+              <div class="rest-thumb" aria-hidden="true"></div>
+              <div class="rest-body">
+                <h4 class="rest-name">칭찬강정 딜리점</h4>
+                <p class="rest-rating"><span class="star">★</span>4.7<span class="rating-count">(312)</span> <span class="rest-cats">순살 후라이드 치킨, 통통양념강정…</span></p>
+                <p class="rest-eta">⏱ 30~45분 <span class="free-delivery-pill">무료배달</span></p>
+                <p class="rest-min">최소주문 14,000원</p>
+              </div>
+              <span class="club-mini-badge">배민클럽</span>
+            </article>
+
+            <div class="ad-banner-dark">
+              <p class="ad-text">쉿~ 고객님은 <strong>배달팁이 무료!</strong></p>
+              <span class="ad-character" aria-hidden="true">
+                <svg viewBox="0 0 88 60" fill="none" stroke="oklch(0.18 0 0)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="22" y="6" width="44" height="28" rx="6" fill="oklch(0.93 0.20 100)"></rect>
+                  <text x="44" y="19" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">배달팁</text>
+                  <text x="44" y="30" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">무료</text>
+                  <path d="M12 40 C 18 52, 38 54, 56 48 L 62 58 L 20 58 Z" fill="oklch(0.93 0.20 100)"></path>
+                </svg>
+              </span>
+            </div>
+
+            <p class="empty-area-note">설정하신 주소 근처 가게만 보여요.</p>
           </div>
-
-          <p class="empty-area-note">설정하신 주소 근처 가게만 보여요.</p>
         </div>
-      </article>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ FOOTER ============ -->
-<footer class="foot">
-  <div class="container">
-    <p class="catalog-attribution">BM 한나체·주아체·도현체·연성체 — SIL Open Font License 1.1 (jsDelivr fonts-archive 미러)</p>
+<section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+  <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">button · primary / mint / ghost · pill · 높이 (가정)</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="btn-row" style="margin-bottom: 12px">
+            <button class="btn btn-primary">단골메뉴 바로 주문하기 ›</button>
+          </div>
+          <div class="btn-row" style="margin-bottom: 12px">
+            <button class="btn btn-mint">주문해 보세요</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost">등급별 혜택 ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
+</section>
+
+<section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+  <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">search-bar · primary fill</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="demo-search">
+            <div class="demo-search-label">찾는 메뉴가<br>뭐예요?</div>
+            <div class="demo-search-field">
+              <span class="glyph" aria-hidden="true"></span>
+              <span class="placeholder">브런치 나와라 뚝딱!!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+  <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">service-cards · 3분할 · entry cards</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="service-cards">
+            <div class="service-card">
+              <div>
+                <p class="sc-title">가게배달</p>
+                <p class="sc-sub">가게에서
+자체 배달</p>
+              </div>
+              <span class="sc-illust" aria-hidden="true">🍔</span>
+            </div>
+            <div class="service-card">
+              <div>
+                <p class="sc-title">B마트</p>
+                <p class="sc-sub">장보기도
+더 빠르게!</p>
+              </div>
+              <span class="sc-illust" aria-hidden="true">🛍️</span>
+            </div>
+            <div class="service-card">
+              <div>
+                <p class="sc-title">배민스토어</p>
+                <p class="sc-sub">배달은 지금
+옵니다</p>
+              </div>
+              <span class="sc-illust" aria-hidden="true">🛒</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">bottom-tab-bar · 5 탭 · 84px height</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="tabbar" role="tablist" aria-label="하단 탭" data-pv-toggle="aria-selected">
+            <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16 L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+              <span>검색</span>
+            </button>
+            <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 L5 5 L19 5 L21 9 L21 20 L3 20 Z"></path><path d="M3 9 L21 9"></path></svg>
+              <span>배민스토어</span>
+            </button>
+            <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20 C6 14 3 11 3 7.5 A4.5 4.5 0 0 1 12 6 A4.5 4.5 0 0 1 21 7.5 C21 11 18 14 12 20 Z"></path></svg>
+              <span>찜</span>
+            </button>
+            <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 L18 3 L18 21 L6 21 Z"></path><path d="M9 8 L15 8 M9 12 L15 12 M9 16 L13 16"></path></svg>
+              <span>주문내역</span>
+            </button>
+            <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M4 20 C4 15 20 15 20 20"></path></svg>
+              <span>my배민</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell pv-cell--wide">
+      <p class="pv-label">category-grid · 5×2 · circle container</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="cat-grid">
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="14" r="6"></circle><path d="M9 30 C9 22 27 22 27 30"></path></svg>
+              </div>
+              <span class="cat-label">한그릇</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22 C10 14 26 14 26 22 L24 30 L12 30 Z"></path><path d="M16 18 L20 14"></path></svg>
+              </div>
+              <span class="cat-label">치킨</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="20" height="14" rx="2"></rect><path d="M12 16 L24 16 M12 20 L20 20"></path></svg>
+              </div>
+              <span class="cat-label">중식</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 C12 12 24 12 30 18 C24 24 12 24 6 18 Z"></path><circle cx="14" cy="18" r="1.5"></circle></svg>
+              </div>
+              <span class="cat-label">돈까스·회</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 L30 28 L6 28 Z"></path><circle cx="14" cy="22" r="2"></circle><circle cx="22" cy="22" r="2"></circle></svg>
+              </div>
+              <span class="cat-label">피자</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="18" height="8" rx="4"></rect><path d="M11 18 L25 18"></path></svg>
+              </div>
+              <span class="cat-label">패스트푸드</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 L27 14 L25 28 L11 28 Z"></path><path d="M14 10 C14 6 22 6 22 10"></path></svg>
+              </div>
+              <span class="cat-label">찜·탕</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="18" cy="18" rx="11" ry="7"></ellipse><path d="M14 16 L22 16"></path></svg>
+              </div>
+              <span class="cat-label">족발·보쌈</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="10"></circle><path d="M12 18 L24 18 M18 12 L18 24"></path></svg>
+              </div>
+              <span class="cat-label">한식</span>
+            </div>
+            <div class="cat-tile">
+              <div class="cat-circle">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26 C10 18 26 18 26 26 Z"></path><path d="M14 20 L18 12 L22 20"></path></svg>
+              </div>
+              <span class="cat-label">분식</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+  <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">product-card · B마트 · 1:1 thumb</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="product-stage">
+            <div class="product-card">
+              <div class="product-thumb">
+                <span class="product-badge">23%</span>
+                <svg class="icon-fish" viewBox="0 0 64 64" fill="none" stroke="oklch(0.18 0 0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 32 C16 18 36 18 48 32 C36 46 16 46 8 32 Z"></path>
+                  <path d="M48 32 L60 22 L60 42 Z"></path>
+                  <circle cx="20" cy="30" r="2" fill="oklch(0.18 0 0)"></circle>
+                </svg>
+                <span class="product-frozen">냉동</span>
+                <span class="product-add">+</span>
+              </div>
+              <h4 class="product-title">노르웨이산 생연어 200g</h4>
+              <p class="product-meta">B마트 · 1시간 배송</p>
+              <div class="product-price"><span class="pct">23%</span>11,900원</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">tag-discount · 4 variants · pill 22px</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="tag-row" style="margin-bottom: 12px">
+            <span class="tag tag-discount">23%</span>
+            <span class="tag tag-discount">50%</span>
+            <span class="tag tag-mint">NEW</span>
+            <span class="tag tag-mint">환영</span>
+            <span class="tag tag-purple">한그릇</span>
+            <span class="tag tag-purple">알뜰배달</span>
+            <span class="tag tag-frozen-circle">냉동</span>
+          </div>
+          <div class="tag-row">
+            <span class="tag tag-discount">10%</span>
+            <span class="tag tag-mint">신규</span>
+            <span class="tag tag-purple">선물</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">badge-status · 4 variants · status + classify</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="badge-row" style="margin-bottom: 12px">
+            <span class="badge-frozen-circle">냉동</span>
+            <span class="badge-new">NEW</span>
+            <span class="badge-mint-tag">이마트슈퍼무배</span>
+            <span class="badge-pink-outline">혼밥추천</span>
+          </div>
+          <div class="badge-row">
+            <span class="badge-mint-tag">✓ 5회 구매한 상품</span>
+            <span class="badge-new">신규</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">rating · star-gold compound</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="rating-stack">
+            <span class="rating"><span class="star">★</span><span class="score">4.8</span><span class="reviews">리뷰 999</span></span>
+            <span class="rating"><span class="star">★</span><span class="score">4.7</span><span class="reviews">리뷰 1만+</span></span>
+            <span class="rating"><span class="star">★</span><span class="score">5.0</span><span class="reviews">리뷰 9</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">coupon-card-light · mint border + ticket</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="coupon-card-light">
+            <p class="ccl-text">고객님을 위해 준비한 <strong>할인 쿠폰</strong></p>
+            <div class="ccl-ticket">
+              쿠폰
+              <span class="ccl-bcoin">B</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">coupon-banner · orange fill</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <p class="catalog-dummy">쿠폰 금액과 보유 안내는 레이아웃 시연용 더미 데이터이며, 실제 배민 쿠폰이나 혜택이 아닙니다.</p>
+          <div class="coupon">
+            <div>
+              <h4 class="coupon-head">왓더님, 바로 쓸 수 있는<br>5,000원 쿠폰이 있어요!</h4>
+              <p class="coupon-sub">쿠폰함에서 확인하기</p>
+            </div>
+            <span class="coupon-cta">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">role-title-banner · honor + name</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="role-banner">
+            <h4 class="role-title"><span class="role-honor">고마운분, </span>홍길동</h4>
+            <button class="btn btn-ghost btn-sm">등급별 혜택 ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">grade-strip (My배민) · display-script</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="role-banner">
+            <p class="grade-copy">고마운분 출두요~!</p>
+            <button class="btn btn-ghost btn-sm">등급별 혜택</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+  <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">toast-notice · black pill</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="toast-stage">
+            <div class="toast">잠깐! 이 주소가 맞나요?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">empty-state-clay · single hangul</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="empty-state">
+            <div class="clay-letter">찜</div>
+            <p class="empty-caption">자주 찾는 가게를 찜 해보세요</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+  <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+  <div class="pv-cells">
+    <div class="pv-cell">
+      <p class="pv-label">로고 / 앱 아이콘 · wordmark + mark</p>
+      <div class="pv-stage">
+        <div class="demo">
+          <div class="brand-mark">
+            <div class="brand-mark-app">
+              <img src="/logos/baemin.svg" alt="배달의민족 앱 아이콘" width="46" height="46">
+            </div>
+            <div>
+              <p class="brand-mark-word">배달의민족</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pv-foot">
+  <p class="catalog-attribution">BM 한나체·주아체·도현체·연성체 — SIL Open Font License 1.1 (jsDelivr fonts-archive 미러)</p>
 </footer>
+</main>
 
 
 
