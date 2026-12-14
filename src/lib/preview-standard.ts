@@ -1,3 +1,4 @@
+import { defined } from "./defined"
 import { isBlankText, startTagsOf, walkHtml } from "./html-walk"
 import {
   ATTRIBUTION_CLASS,
@@ -461,8 +462,12 @@ function frameNamesIn(selector: string): Array<string> {
       /^\[\s*(?:[\w*-]*\|)?([\w-]+)\s*([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\s\]]*)/.exec(
         written
       )
-    if (test === null || !FRAME_NAMED_IN.has(test[1].toLowerCase())) continue
-    const value = test[3].replace(/^["']|["']$/g, "").toLowerCase()
+    if (test === null) continue
+    const attrName = defined(test[1], "the attribute name of a frame selector")
+    if (!FRAME_NAMED_IN.has(attrName.toLowerCase())) continue
+    const value = defined(test[3], "the value of a frame selector")
+      .replace(/^["']|["']$/g, "")
+      .toLowerCase()
     const prefixAsked = test[2] === "^=" || test[2] === "|="
     if (
       value.split(/\s+/).some((word) => word.startsWith(FRAME_PREFIX)) ||
@@ -513,8 +518,9 @@ function missingName(
     text = text.replace(/\([^()]*\)/g, " ")
   }
   for (const m of text.matchAll(CLASS_OR_ID)) {
-    if (m[1] === "." && !written.classes.has(m[2])) return `class "${m[2]}"`
-    if (m[1] === "#" && !written.ids.has(m[2])) return `id "${m[2]}"`
+    const name = defined(m[2], "the name of a class or id selector")
+    if (m[1] === "." && !written.classes.has(name)) return `class "${name}"`
+    if (m[1] === "#" && !written.ids.has(name)) return `id "${name}"`
   }
   return null
 }
@@ -650,13 +656,14 @@ export function previewStandardProblems(
 
   const { roots, text: bodyText } = bodyTree(html)
   const pages = roots.filter((el) => is(el, "main", PAGE_CLASS))
-  if (pages.length !== 1) {
+  const [onlyPage] = pages
+  if (pages.length !== 1 || onlyPage === undefined) {
     add(
       "standard-page",
       `<body> holds ${pages.length} <main class="${PAGE_CLASS}"> element(s) as a direct child; the standard asks for exactly one. Put one <main class="${PAGE_CLASS}"> right after the ${DISCLAIMER_CLASS} strip and move the hero and every zone into it.`
     )
   } else {
-    checkPage(pages[0])
+    checkPage(onlyPage)
     // Beside the page: one disclaimer strip, icon sprites, and the elements a
     // browser does not render (the shared script's tag is one). A dark
     // variant is rendered: the shared script puts what it holds on screen
@@ -699,10 +706,11 @@ export function previewStandardProblems(
   // ── no leftover code (ADR 0017) ──────────────────────────────────────────
 
   const unused = unusedRules(doc.selectors, tags)
-  if (unused.length > 0)
+  const [firstUnused] = unused
+  if (firstUnused !== undefined)
     add(
       "standard-unused-rule",
-      `${unused.length} style rule(s) select nothing in the document: ${firstFewQuoted(unused.map((u) => u.rule))}. Each asks for a class or an id that no element carries (the first: ${unused[0].missing}). Take the rule out; if the element it was written for is missing, add the element instead.`
+      `${unused.length} style rule(s) select nothing in the document: ${firstFewQuoted(unused.map((u) => u.rule))}. Each asks for a class or an id that no element carries (the first: ${firstUnused.missing}). Take the rule out; if the element it was written for is missing, add the element instead.`
     )
 
   const styles = new Map<string, number>()
@@ -767,7 +775,8 @@ export function previewStandardProblems(
       const first = firstZone
       firstZone = false
       const index = TITLED_ZONES.findIndex((zone) => zone.id === id)
-      if (index === -1) {
+      const titled = TITLED_ZONES[index]
+      if (index === -1 || titled === undefined) {
         add(
           "standard-zone-unknown",
           `The zone "${id}" is not in the zone list. ${ZONE_ATTR} is one of ${zoneIds()} (src/lib/preview-zones.ts): move its cells into the zone their use belongs to, or into "brand" when no fixed zone fits.`
@@ -796,7 +805,7 @@ export function previewStandardProblems(
       } else {
         last = { id, index }
       }
-      checkZone(el, TITLED_ZONES[index])
+      checkZone(el, titled)
     }
     for (const zone of TITLED_ZONES) {
       if (!zone.required || seen.has(zone.id)) continue
@@ -909,10 +918,11 @@ export function previewStandardProblems(
     }
     const labels = el.children.filter((child) => is(child, "p", LABEL_CLASS))
     const first = el.children.at(0)
+    const [firstLabel] = labels
     const named =
-      first !== undefined && labels[0] === first && shownText(first) !== ""
+      first !== undefined && firstLabel === first && shownText(first) !== ""
     const where = named
-      ? `The cell "${shownText(labels[0])}" of the "${zoneId}" zone`
+      ? `The cell "${shownText(first)}" of the "${zoneId}" zone`
       : `cell ${nth} of the "${zoneId}" zone`
     if (!named)
       add(
@@ -925,12 +935,13 @@ export function previewStandardProblems(
         `${where} has ${labels.length} labels of its own. A cell has one <p class="${LABEL_CLASS}">: put the names and values on one line, or give the second label its own cell.`
       )
     const stages = el.children.filter((child) => is(child, "div", STAGE_CLASS))
-    if (stages.length !== 1)
+    const [stage] = stages
+    if (stages.length !== 1 || stage === undefined)
       add(
         "standard-cell-stage",
         `${where} has ${stages.length} stages. A cell shows its component in exactly one <div class="${STAGE_CLASS}">: put what the cell demonstrates inside it.`
       )
-    else if (!rendersSomething(stages[0]))
+    else if (!rendersSomething(stage))
       add(
         "standard-cell-stage",
         `${where} has an empty stage. Put the component the label names inside <div class="${STAGE_CLASS}">, or take the cell out.`
@@ -1116,7 +1127,7 @@ export function frameSheetProblems(css: string): Array<string> {
 
   const colours = new Set<string>()
   for (const m of text.matchAll(/:\s*([^;{}]+)[;}]/g)) {
-    const value = m[1]
+    const value = defined(m[1], "the value of a declaration")
     for (const hex of value.matchAll(HEX_COLOR)) colours.add(hex[0])
     for (const fn of value.matchAll(COLOR_FUNCTION)) colours.add(fn[0])
     for (const word of value.matchAll(WORD))

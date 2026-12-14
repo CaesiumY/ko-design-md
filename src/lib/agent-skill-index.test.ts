@@ -8,6 +8,7 @@ import {
 } from "./agent-skill-index"
 import { AGENT_SKILL_MD_PATH } from "./site-config"
 import { USE_DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
+import { defined } from "./defined"
 
 const ORIGIN = "https://ko-design.example"
 
@@ -36,26 +37,31 @@ describe("buildAgentSkillsIndex", () => {
       "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
     )
     expect(doc.skills).toHaveLength(1)
-    expect(doc.skills[0].type).toBe("skill-md")
+    expect(defined(doc.skills[0], "the first skill").type).toBe("skill-md")
   })
 
   it("points at the url this site actually serves the skill from", async () => {
     const doc = await index()
-    expect(doc.skills[0].url).toBe(`${ORIGIN}${AGENT_SKILL_MD_PATH}`)
+    expect(defined(doc.skills[0], "the first skill").url).toBe(
+      `${ORIGIN}${AGENT_SKILL_MD_PATH}`
+    )
   })
 
   it("digests the exact bytes it serves", async () => {
     const expected = createHash("sha256").update(SKILL_MARKDOWN).digest("hex")
     const doc = await index()
-    expect(doc.skills[0].digest).toBe(`sha256:${expected}`)
+    expect(defined(doc.skills[0], "the first skill").digest).toBe(
+      `sha256:${expected}`
+    )
   })
 
   it("takes name and description from the skill's own frontmatter", async () => {
     const doc = await index()
-    expect(doc.skills[0].name).toBe("use-design-md")
-    expect(SKILL_MARKDOWN).toContain(`name: ${doc.skills[0].name}`)
-    expect(SKILL_MARKDOWN).toContain(doc.skills[0].description)
-    expect(doc.skills[0].description.length).toBeGreaterThan(50)
+    const skill = defined(doc.skills[0], "the first skill")
+    expect(skill.name).toBe("use-design-md")
+    expect(SKILL_MARKDOWN).toContain(`name: ${skill.name}`)
+    expect(SKILL_MARKDOWN).toContain(skill.description)
+    expect(skill.description.length).toBeGreaterThan(50)
   })
 })
 
@@ -130,7 +136,7 @@ describe("agentSkillsIndexResponse", () => {
     expect(response.headers.get("cache-control")).toContain("s-maxage")
     expect(response.headers.get("access-control-allow-origin")).toBe("*")
     const doc: AgentSkillsIndexDoc = JSON.parse(await response.text())
-    expect(doc.skills[0].name).toBe("use-design-md")
+    expect(defined(doc.skills[0], "the first skill").name).toBe("use-design-md")
   })
 
   it("turns a failed build into a 500 no shared cache keeps", async () => {

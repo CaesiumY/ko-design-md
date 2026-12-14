@@ -23,7 +23,7 @@ export const CONTRAST_MUTATIONS: ReadonlyArray<ContrastMutation> = [
     label: "안쪽 그림자를 고리 대신 패딩 상자 전체로 봄",
     file: PSEUDO,
     from: "out.push(hollow(padding, grow(padding, -depth), Math.max(0, -s.spread)))",
-    to: "out.push({ outer: padding, hole: null, corners: [] })",
+    to: "out.push({ outer: padding, hole: null })",
     expect: ["text inside a hairline ring an inset shadow draws"],
   },
   {

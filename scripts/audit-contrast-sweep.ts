@@ -21,6 +21,7 @@ import {
   evaluateText,
   isEmojiOnly,
 } from "../src/lib/contrast"
+import { defined } from "../src/lib/defined"
 import { openOnAllowedPort } from "../src/lib/restricted-ports"
 import {
   collectContrast,
@@ -78,9 +79,12 @@ const NO_TRANSITION = "*, *::before, *::after { transition: none !important; }"
 // `toFindings`).
 const SAMPLE_LIMIT = 60
 
+const HTML_TYPE = "text/html; charset=utf-8"
+const CSS_TYPE = "text/css; charset=utf-8"
+
 const MIME: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
+  ".html": HTML_TYPE,
+  ".css": CSS_TYPE,
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -141,14 +145,14 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
   }
 
   function handle(rawUrl: string, res: ServerResponse): void {
-    const url = rawUrl.split("?")[0]
+    const url = defined(rawUrl.split("?")[0], "the path before the query")
     if (url === "/__oracle/preview.html") {
       if (oracle === null) {
         res.statusCode = 404
         res.end("no oracle loaded")
         return
       }
-      res.setHeader("content-type", MIME[".html"])
+      res.setHeader("content-type", HTML_TYPE)
       res.end(oracle)
       return
     }
@@ -162,7 +166,7 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
         res.end("no oracle sheet loaded")
         return
       }
-      res.setHeader("content-type", MIME[".css"])
+      res.setHeader("content-type", CSS_TYPE)
       res.end(sheet)
       return
     }
@@ -499,7 +503,7 @@ export async function measureOne(
  * detail page's embed width, so it is the one to keep if it is being swept.
  */
 export function hoverWidthOf(widths: Array<number>): number {
-  return widths.includes(976) ? 976 : widths[0]
+  return widths.includes(976) ? 976 : defined(widths[0], "at least one width")
 }
 
 /**

@@ -6,6 +6,7 @@ import {
   hexToOklab,
   parseOklch,
 } from "../../../../src/lib/oklch-convert"
+import { defined } from "../../../../src/lib/defined"
 import { DELTA_E_TOLERANCE } from "../../../../src/lib/oklch-tolerance"
 import {
   DESIGN_MD_BOARD_PREP_DIR,
@@ -69,12 +70,23 @@ type Lens = (typeof LENSES)[number]
 // A bundle is whatever the verify folder has a cluster file for; its verdict
 // files are found the same way, by the lens their name ends in.
 const clusterFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
-  const match = /^(.+)-clusters\.json$/.exec(name)
-  return match ? [{ bundle: match[1], path }] : []
+  const bundle = /^(.+)-clusters\.json$/.exec(name)?.[1]
+  return bundle === undefined ? [] : [{ bundle, path }]
 })
 const lensFiles = listed(VERIFY_DIR).flatMap(({ name, path }) => {
   const match = /^(.+)-(value|layer|reach)\.json$/.exec(name)
-  return match ? [{ bundle: match[1], lens: match[2] as Lens, path }] : []
+  return match
+    ? [
+        {
+          bundle: defined(match[1], "the bundle in a verdict file name"),
+          lens: defined(
+            LENSES.find((lens) => lens === match[2]),
+            "the lens in a verdict file name"
+          ),
+          path,
+        },
+      ]
+    : []
 })
 const BUNDLES = clusterFiles.map(({ bundle }) => bundle)
 
@@ -436,7 +448,10 @@ describe("board-prep reference inputs: ids line up after the cut", () => {
       .map((line) => line.split("|").map((cell) => cell.trim()))
       .filter((cells) => cells[1]?.startsWith("#"))
     expect(rows.length).toBeGreaterThan(0)
-    for (const [, hex, oklch, rowKeys] of rows) {
+    for (const cells of rows) {
+      const hex = defined(cells[1], "the hex cell of a table row")
+      const oklch = defined(cells[2], "the oklch cell of a table row")
+      const rowKeys = defined(cells[3], "the keys cell of a table row")
       const source = hexToOklab(hex)
       const stated = parseOklch(oklch)
       expect(source, hex).not.toBeNull()

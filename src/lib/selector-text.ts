@@ -113,16 +113,16 @@ export function endOfSpelling(css: string, at: number): number {
     for (let k = at + 1; k < css.length; k++) {
       if (css[k] === "\\") k++
       else if (css[k] === ch) return k
-      else if (/[\n\r\f]/.test(css[k])) return k - 1
+      else if (/[\n\r\f]/.test(css.charAt(k))) return k - 1
     }
     return css.length - 1
   }
   if (ch !== "u" && ch !== "U") return at
   if (css.slice(at, at + 4).toLowerCase() !== "url(") return at
-  if (at > 0 && /[\w-]/.test(css[at - 1])) return at
+  if (at > 0 && /[\w-]/.test(css.charAt(at - 1))) return at
   let k = at + 4
-  while (k < css.length && /\s/.test(css[k])) k++
-  if (k === css.length || /["')]/.test(css[k])) return at
+  while (k < css.length && /\s/.test(css.charAt(k))) k++
+  if (k === css.length || /["')]/.test(css.charAt(k))) return at
   for (; k < css.length; k++) {
     if (css[k] === "\\") k++
     else if (css[k] === ")") return k

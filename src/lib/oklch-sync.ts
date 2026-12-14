@@ -1,5 +1,6 @@
 import { entriesOf, readFrontmatter, tokenText } from "./frontmatter"
 import { splitFrontmatter } from "./frontmatter-fence"
+import { captured } from "./defined"
 import type { FrontmatterKey } from "./frontmatter"
 
 // Propagating a corrected OKLCH primitive into the places that copied it —
@@ -119,17 +120,18 @@ export function definitionRow(
 /** Parse one line as a judgeable definition, or `null` when it is not one. */
 export function matchDefinition(line: string): DefinitionMatch | null {
   const m = line.match(OKLCH_DEFINITION)
-  const g = m?.groups
-  if (!m || !g) return null
+  if (!m) return null
+  const group = (name: string) =>
+    captured(m, name, `the ${name} group of an OKLCH definition`)
   return {
-    token: g.token,
-    L: g.L,
-    sepLC: g.sepLC,
-    C: g.C,
-    sepCH: g.sepCH,
-    H: g.H,
-    tail: g.tail,
-    hex: g.hex,
+    token: group("token"),
+    L: group("L"),
+    sepLC: group("sepLC"),
+    C: group("C"),
+    sepCH: group("sepCH"),
+    H: group("H"),
+    tail: group("tail"),
+    hex: group("hex"),
   }
 }
 

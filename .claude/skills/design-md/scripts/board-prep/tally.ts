@@ -8,6 +8,8 @@
 // a later extractor that measures something other than a live URL (a local
 // preview) can hand its samples to the same functions.
 
+import { defined } from "../../../../../src/lib/defined"
+
 /** The counted kinds, in the order the record lists them. */
 export const TALLY_KINDS = [
   "color",
@@ -219,7 +221,9 @@ function valueOf(kind: TallyKind, sample: ElementSample): string | undefined {
       // timing list and ignoring entries past the property list.
       const properties = topLevelList(t.property)
       const repeat = (list: Array<string>) =>
-        properties.map((_, i) => list[i % list.length])
+        properties.map((_, i) =>
+          defined(list[i % list.length], `entry ${i} of a transition list`)
+        )
       const durations = repeat(topLevelList(t.duration))
       const timings = repeat(topLevelList(t.timing))
       if (durations.every((d) => parseFloat(d) === 0)) return undefined

@@ -1,4 +1,5 @@
 import { brotliCompressSync, constants } from "node:zlib"
+import { defined } from "./defined"
 import { fontSrcStack, readFrontmatter } from "./frontmatter"
 import { buildDoc } from "./site-frontmatter"
 import { bodyOf, isBlankText, walkHtml } from "./html-walk"
@@ -891,7 +892,7 @@ const STYLE_ELEMENT = new RegExp(
  */
 function styleSheets(html: string): Array<{ css: string; start: number }> {
   return [...html.matchAll(STYLE_ELEMENT)].map((m) => ({
-    css: m[1],
+    css: defined(m[1], "the body of a <style> element"),
     start: m.index + m[0].indexOf(">") + 1,
   }))
 }
@@ -1680,7 +1681,11 @@ function fontShorthandMissesFamily(value: string): boolean {
     "oblique"
   )
   const tokens = flat.replace(/\s*\/\s*/g, "/").split(/\s+/)
-  const size = tokens.findIndex((t) => FONT_SIZE_TOKEN.test(t.split("/")[0]))
+  const size = tokens.findIndex((t) =>
+    FONT_SIZE_TOKEN.test(
+      defined(t.split("/")[0], "the size before a line height")
+    )
+  )
   if (size === -1) return false
   // Something after the size is not enough: every comma-separated entry of
   // what follows must be a family name, or `font: 700 16px/1.2 50%` would pass
@@ -1719,7 +1724,9 @@ function invalidFontDeclarations(declarations: string): Array<string> {
   const problems: Array<string> = []
   // `(?:^|;)` anchors on the property name, so `font-size:` never matches.
   for (const decl of declarations.matchAll(/(?:^|;)\s*font\s*:\s*([^;]+)/gi)) {
-    const problem = fontShorthandProblem(decl[1])
+    const problem = fontShorthandProblem(
+      defined(decl[1], "a font shorthand value")
+    )
     if (problem !== null) problems.push(problem)
   }
   return problems
@@ -1771,7 +1778,7 @@ function scanCss(css: string): FileScan {
     for (const decl of rule.declarations.matchAll(
       /grid-template-columns\s*:\s*([^;]+)/g
     )) {
-      const value = decl[1]
+      const value = defined(decl[1], "a grid-template-columns value")
       const bare = replaceMinmax(value, "")
       if (/\b1fr\b/.test(bare)) bareOneFr++
       if (rule.inMedia) {
@@ -2106,7 +2113,9 @@ function checkVariantAnchors(
   if (bad.length === 0) return
   const served = input.served
   const name =
-    served !== undefined && served.length === 1 ? served[0].name : "pair"
+    served?.length === 1
+      ? defined(served[0], "the served document").name
+      : "pair"
   const list = bad
     .slice(0, 5)
     .map((m) => `${describeSig(m.light)} → ${describeSig(m.dark)}`)
@@ -2398,7 +2407,7 @@ function checkDarkSheetCopy(
 ): void {
   const served = input.served
   if (served?.length !== 1) return
-  const [{ name }] = served
+  const { name } = defined(served[0], "the served document")
   // Before the copies: a rule the pairing cannot read is not one it found
   // clean.
   const unread = unreadDarkScopes(input.lightRaw, input.darkRaw)

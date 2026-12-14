@@ -90,7 +90,7 @@ describe("dark-sheet-copy", () => {
       )
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain(".hero")
+    expect(issues[0]?.fix).toContain(".hero")
   })
 
   it("stays quiet on a dark sheet that only redefines tokens", () => {
@@ -130,7 +130,7 @@ describe("dark-sheet-copy", () => {
       )
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain(".btn")
+    expect(issues[0]?.fix).toContain(".btn")
   })
 
   it("reads spacing the merge reserialised as the same rule", () => {
@@ -163,7 +163,7 @@ describe("dark-sheet-copy", () => {
       )
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain("@media (max-width: 720px) / .hero")
+    expect(issues[0]?.fix).toContain("@media (max-width: 720px) / .hero")
   })
 
   // A copied sheet repeats a selector as often as light does, in the same
@@ -188,7 +188,7 @@ describe("dark-sheet-copy", () => {
       mergedInput(`${LIGHT}\n${spin}`, `${DARK_TOKENS}\n${spin}`)
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain("@keyframes spin")
+    expect(issues[0]?.fix).toContain("@keyframes spin")
   })
 
   it("reports once per document, with a count and the first rules", () => {
@@ -202,8 +202,8 @@ describe("dark-sheet-copy", () => {
     const light = `${LIGHT}\n:root :root { --bg: oklch(1 0 0); }`
     const issues = found(mergedInput(light, dark))
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain("restates 4 light rule(s)")
-    expect(issues[0].fix).toContain(".hero; .btn; .btn:hover and 1 more")
+    expect(issues[0]?.fix).toContain("restates 4 light rule(s)")
+    expect(issues[0]?.fix).toContain(".hero; .btn; .btn:hover and 1 more")
   })
 
   // The remedy is the half an author acts on. Deleting a same-valued dark rule
@@ -216,10 +216,10 @@ describe("dark-sheet-copy", () => {
         `${DARK_TOKENS}\n[data-theme="dark"] .btn:hover { background: oklch(0.56 0.18 250); }`
       )
     )
-    expect(issue.fix).toContain("custom property")
-    expect(issue.fix).toContain("Do not delete on sight")
-    expect(issue.fix).toContain("in dark before and after")
-    expect(issue.fix).not.toContain("preview:dom-diff")
+    expect(issue?.fix).toContain("custom property")
+    expect(issue?.fix).toContain("Do not delete on sight")
+    expect(issue?.fix).toContain("in dark before and after")
+    expect(issue?.fix).not.toContain("preview:dom-diff")
   })
 })
 
@@ -242,7 +242,7 @@ describe("dark rules a light sheet carries", () => {
       )
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].fix).toContain('[data-theme="dark"] .btn')
+    expect(issues[0]?.fix).toContain('[data-theme="dark"] .btn')
   })
 
   it("counts one that sets something outside tokens", () => {
@@ -640,7 +640,7 @@ describe("dark-sheet-copy — an at-rule prelude spelled another way", () => {
       )
     )
     expect(issues).toHaveLength(1)
-    expect(issues[0].severity).toBe("block")
+    expect(issues[0]?.severity).toBe("block")
   })
 
   it("pairs a dark rule an earlier sheet carries the same way", () => {
@@ -791,7 +791,7 @@ describe("dark-scope-unread", () => {
   ])("blocks a dark-sheet rule scoped with %s, and names it", (scope) => {
     const issues = unread(LIGHT, `${DARK_TOKENS}\n${scope} ${COPIED_BTN}`)
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain(".btn")
+    expect(issues[0]?.fix).toContain(".btn")
   })
 
   it("blocks one in an earlier sheet, named as it is written", () => {
@@ -800,7 +800,7 @@ describe("dark-scope-unread", () => {
       DARK_TOKENS
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain('.wrap [data-theme="dark"] .btn')
+    expect(issues[0]?.fix).toContain('.wrap [data-theme="dark"] .btn')
   })
 
   // Light is what is written bare, so "everywhere but dark" is no scope the
@@ -811,7 +811,7 @@ describe("dark-scope-unread", () => {
       DARK_TOKENS
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain("needs no scope")
+    expect(issues[0]?.fix).toContain("needs no scope")
   })
 
   // The attribute is the page's theme switch. A demo element that carries it
@@ -822,7 +822,7 @@ describe("dark-scope-unread", () => {
       DARK_TOKENS
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain("another name")
+    expect(issues[0]?.fix).toContain("another name")
   })
 
   it("names one under an at-rule with the at-rule it sits in", () => {
@@ -831,7 +831,7 @@ describe("dark-scope-unread", () => {
       `${DARK_TOKENS}\n@media (min-width: 600px) { :is([data-theme="dark"]) ${COPIED_BTN} }`
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain("600px")
+    expect(issues[0]?.fix).toContain("600px")
   })
 
   it("blocks a rule for one unread arm of its selector list", () => {
@@ -855,7 +855,7 @@ describe("dark-scope-unread", () => {
       `[data-theme="dark"] { --bg: oklch(0.2 0 0); ${COPIED_HERO} ${COPIED_BTN} }`
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain(":root [nests a rule]")
+    expect(issues[0]?.fix).toContain(":root [nests a rule]")
   })
 
   it("blocks an earlier-sheet rule that nests its dark rule", () => {
@@ -864,7 +864,7 @@ describe("dark-scope-unread", () => {
       DARK_TOKENS
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain(".card [nests a rule]")
+    expect(issues[0]?.fix).toContain(".card [nests a rule]")
   })
 
   it("blocks an earlier-sheet dark rule that nests another", () => {
@@ -882,7 +882,9 @@ describe("dark-scope-unread", () => {
       `${DARK_TOKENS}\n@scope ([data-theme="dark"]) { ${COPIED_HERO} }`
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain(".hero [under an at-rule naming the theme]")
+    expect(issues[0]?.fix).toContain(
+      ".hero [under an at-rule naming the theme]"
+    )
   })
 
   it("blocks earlier-sheet rules under an at-rule that names the theme", () => {
@@ -891,7 +893,7 @@ describe("dark-scope-unread", () => {
       DARK_TOKENS
     )
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain(
+    expect(issues[0]?.fix).toContain(
       '@scope ([data-theme="dark"]) / .btn [under an at-rule naming the theme]'
     )
   })
@@ -1019,7 +1021,7 @@ describe("dark rules behind text that only spells a brace or a quote", () => {
         input(first, `:is(${D}) .btn${COPY}`)
       ).issues.filter((i) => i.rule === "dark-scope-unread")
       expect(issues.map((i) => i.severity)).toEqual(["block"])
-      expect(issues[0].fix).toContain(`:is(${D}) .btn [scope not leading]`)
+      expect(issues[0]?.fix).toContain(`:is(${D}) .btn [scope not leading]`)
     }
   )
 

@@ -114,9 +114,14 @@ export function decodeDataUri(
 ): { buffer: Buffer; ext: string } | null {
   const match = DATA_URI_RE.exec(uri)
   if (!match) return null
-  const ext = DATA_URI_EXT[match[1].toLowerCase()]
+  const [, mime, payload] = match
+  // Both groups always take part in a match; this only narrows the type.
+  if (mime === undefined || payload === undefined) {
+    throw new Error("a data URI matched without its MIME type and payload")
+  }
+  const ext = DATA_URI_EXT[mime.toLowerCase()]
   if (!ext) return null
-  const buffer = Buffer.from(match[2], "base64")
+  const buffer = Buffer.from(payload, "base64")
   if (buffer.length === 0) return null
   return { buffer, ext }
 }
@@ -129,8 +134,11 @@ export function decodeDataUri(
 export function localDataUriName(uri: string): string {
   const hash = createHash("sha1").update(uri).digest("hex").slice(0, 8)
   const match = DATA_URI_RE.exec(uri)
-  const ext = match ? (DATA_URI_EXT[match[1].toLowerCase()] ?? "") : ""
-  return `${hash}${ext}`
+  if (!match) return hash
+  const mime = match[1]
+  if (mime === undefined)
+    throw new Error("a data URI matched without its MIME type")
+  return `${hash}${DATA_URI_EXT[mime.toLowerCase()] ?? ""}`
 }
 
 /**
@@ -233,13 +241,12 @@ export async function downloadAllImages(
   // file, and whichever download finishes last wins. Accepted as rare enough.
   const plan = dedupedUrls.map((url) => ({ url, name: localImageName(url) }))
   const result = new Map<string, string>()
-  let cursor = 0
+  const queue = plan.values()
   let done = 0
   async function worker(): Promise<void> {
-    // Claim the index before the bound check, so an `await` added between them
-    // can't let two workers take the same one.
-    for (let idx = cursor++; idx < plan.length; idx = cursor++) {
-      const { url, name } = plan[idx]
+    // Workers share one iterator, so an `await` in the loop body can't let two
+    // of them take the same entry.
+    for (const { url, name } of queue) {
       const ok = await downloadImage(url, join(imagesDir, name), userAgent)
       if (ok) result.set(url, name)
       done++

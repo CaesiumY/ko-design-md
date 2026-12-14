@@ -129,10 +129,11 @@ describe("board-prep collection plan", () => {
   // whose name an earlier call already wrote would overwrite that record while
   // the marker kept both addresses as finished.
   it("refuses a page whose name an earlier call already finished", () => {
-    for (const [earlier, later] of [
+    const pairs: Array<[string, string]> = [
       ["https://a.test/x", "https://a.test/x/"],
       ["https://a.test/Products", "https://a.test/products"],
-    ]) {
+    ]
+    for (const [earlier, later] of pairs) {
       const marker = JSON.stringify(
         doneMarker(
           pendingTargets(null, planOf([earlier], [375])),

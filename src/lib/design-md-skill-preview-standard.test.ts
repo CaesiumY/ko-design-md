@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import { captured, defined } from "./defined"
 import { splitMergedPreview } from "./preview-halves"
 import { STANDARD_RULES, TOGGLE_STATES } from "./preview-standard"
 import { FRAME_CSS_HREF } from "./preview-marks"
@@ -38,15 +39,16 @@ function zoneTables(text: string): Array<Array<PreviewZone>> {
     // The line after the header is the table's rule (`| --- | … |`).
     for (const row of lines.slice(at + 2)) {
       if (!row.startsWith("|")) break
-      const cells = row
+      // A missing cell reads as empty, which no zone has, so it shows as drift.
+      const [idCell = "", titleCell = "", requiredCell = ""] = row
         .split("|")
         .slice(1, -1)
         .map((cell) => cell.trim())
-      const id = /^`([a-z-]+)`$/.exec(cells[0] ?? "")?.[1] ?? cells[0]
+      const id = /^`([a-z-]+)`$/.exec(idCell)?.[1] ?? idCell
       rows.push({
         id,
-        title: cells[1] === NO_TITLE ? null : cells[1],
-        required: cells[2] === "yes",
+        title: titleCell === NO_TITLE ? null : titleCell,
+        required: requiredCell === "yes",
       })
     }
     tables.push(rows)
@@ -65,7 +67,7 @@ function zoneTableDrift(
   const tables = zoneTables(text)
   if (tables.length !== 1)
     return [`${tables.length} zone tables, where one is expected`]
-  const [rows] = tables
+  const rows = defined(tables[0], "the one zone table")
   const drift: Array<string> = []
   const length = Math.max(rows.length, zones.length)
   for (let i = 0; i < length; i++) {
@@ -102,7 +104,10 @@ describe("/design-md preview prompts — the zone list", () => {
     "%s would no longer match a zone list changed in the module",
     (path) => {
       const text = readRepoFile(path)
-      const [hero, screens, buttons, ...rest] = PREVIEW_ZONES
+      const [first, second, third, ...rest] = PREVIEW_ZONES
+      const hero = defined(first, "the first zone in preview-zones.ts")
+      const screens = defined(second, "the second zone in preview-zones.ts")
+      const buttons = defined(third, "the third zone in preview-zones.ts")
       const changed: Array<[string, ReadonlyArray<PreviewZone>]> = [
         [
           "a zone renamed",
@@ -129,13 +134,13 @@ describe("/design-md preview prompts — the zone list", () => {
 function skeleton(): string {
   const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
   const blocks = [...author.matchAll(/```html\r?\n([\s\S]*?)```/g)]
-    .map((m) => m[1])
+    .map((m) => captured(m, 1))
     .filter((block) => block.startsWith("<!doctype html>"))
   expect(
     blocks,
     "the author prompt has one whole-file html block"
   ).toHaveLength(1)
-  return blocks[0]
+  return defined(blocks[0], "the author prompt's whole-file html block")
 }
 
 /** A design.md with nothing in it that the skeleton is asked to show. */
@@ -188,7 +193,7 @@ function frameVariables(): Map<string, boolean> {
   const header = frameHeader()
   const listed = new Map<string, boolean>()
   for (const m of header.matchAll(/^ \*\s+(--pv-[a-z-]+)\s+(.*)$/gm))
-    listed.set(m[1], /\(optional\b/.test(m[2]))
+    listed.set(captured(m, 1), /\(optional\b/.test(captured(m, 2)))
   return listed
 }
 
@@ -263,7 +268,7 @@ describe("/design-md preview prompts — what the author is handed", () => {
   it("points the author at no other brand's preview", () => {
     const named = [
       ...`${dispatch}\n${author}`.matchAll(/public\/preview\/([^/\s`]+)\//g),
-    ].map((m) => m[1])
+    ].map((m) => captured(m, 1))
     expect(
       named.filter((dir) => !["_runtime", "{slug}"].includes(dir))
     ).toEqual([])

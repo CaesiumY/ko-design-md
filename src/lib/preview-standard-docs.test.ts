@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { PREVIEW_ZONES } from "./preview-zones"
 import { PREVIEW_RULES, readRepoFile } from "./skill-asset-paths"
 
@@ -143,7 +144,11 @@ describe("the preview rules — the zone list", () => {
     // a name are not joined into one.
     const items = ["- 먼저 화면", "  - 버튼", "    1. 입력은 나중"].join("\n")
     expect(unwrapped(items)).toBe(items)
-    expect(listOf(titles).test(unwrapped(items).split("\n")[0])).toBe(false)
+    expect(
+      listOf(titles).test(
+        defined(unwrapped(items).split("\n")[0], "the first line")
+      )
+    ).toBe(false)
   })
 
   it("would catch a copy written one name to a line", () => {

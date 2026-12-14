@@ -7,6 +7,7 @@
 // with whitespace collapsed (their fences are written alike, and the gate test
 // parses that shape); a preview's copy is formatted freely, so it and the
 // fence are both put through `normalizeCss` before comparing.
+import { defined } from "./defined"
 
 /**
  * The reduced-motion block a skill surface prescribes, whitespace-collapsed.
@@ -122,7 +123,10 @@ export interface PreviewSheet {
  */
 export function previewSheets(html: string): Array<PreviewSheet> {
   return [...html.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi)].map(
-    (m) => ({ attrs: m[1], css: m[2] })
+    (m) => ({
+      attrs: defined(m[1], "a <style> tag's attributes"),
+      css: defined(m[2], "a <style> element's text"),
+    })
   )
 }
 
@@ -155,7 +159,8 @@ export function hasCssMotion(html: string): boolean {
     // lookbehind keeps `animation` inside a longer word from matching.
     /(?<!--[\w-]*)(?<!\w)((?:animation|transition)(?:-[a-z-]+)?)\s*:\s*([^;}"']+)/gi
   )) {
-    const [, property, raw] = m
+    const property = defined(m[1], "a motion property's name")
+    const raw = defined(m[2], "a motion property's value")
     // The shorthand, or the longhands that alone decide whether anything
     // moves; `-delay`, `-easing` and the rest only shape motion set elsewhere.
     if (!/^(animation|transition)(-name|-property|-duration)?$/i.test(property))
@@ -188,9 +193,8 @@ export const PRESCRIBED_REDUCE_HEAD = "@media (prefers-reduced-motion: reduce)"
  */
 export function hasAppliedReduceBlock(html: string): boolean {
   if ((html.match(/prefers-reduced-motion/gi)?.length ?? 0) !== 1) return false
-  const sheets = previewSheets(html)
-  if (sheets.length === 0) return false
-  const page = sheets[0]
+  const [page] = previewSheets(html)
+  if (page === undefined) return false
   if (/\bmedia\s*=/i.test(page.attrs)) return false
   return reducedMotionMediaBlocks(page.css).some(
     (b) =>
@@ -222,9 +226,8 @@ export function reducedMotionViolations(
   form: string
 ): Array<string> {
   const out: Array<string> = []
-  const sheets = previewSheets(html)
-  if (sheets.length === 0) return ["the file has no <style> element"]
-  const page = sheets[0]
+  const [page] = previewSheets(html)
+  if (page === undefined) return ["the file has no <style> element"]
   if (/\bmedia\s*=/i.test(page.attrs))
     out.push(
       `the page sheet carries a media attribute (<style${page.attrs}>), so the block applies only where it matches`

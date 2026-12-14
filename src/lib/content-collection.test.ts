@@ -58,7 +58,10 @@ describe("content-collection", () => {
 
   it("orders the catalog by created_at descending, so re-syncing an old entry never reshuffles the list", () => {
     const dates = getAllServices().map((doc) => doc.frontmatter.created_at)
-    const outOfOrder = dates.filter((date, i) => i > 0 && dates[i - 1] < date)
+    const outOfOrder = dates.filter((date, i) => {
+      const previous = dates[i - 1]
+      return previous !== undefined && previous < date
+    })
     expect(outOfOrder).toEqual([])
   })
 
@@ -93,7 +96,10 @@ describe("content-collection", () => {
     for (const file of files) {
       const raw = readFileSync(new URL(file, dir), "utf8")
       const read = readFrontmatter(raw)
-      if (!read.ok) throw new Error(`${file}: ${read.errors[0].message}`)
+      if (!read.ok) {
+        const [first] = read.errors
+        throw new Error(`${file}: ${first?.message}`)
+      }
       const doc = site.get(`/services/${file}`)
       const written = Object.fromEntries(
         read.keys

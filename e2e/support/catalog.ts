@@ -15,6 +15,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { buildDoc } from "../../src/lib/site-frontmatter"
 import { getCategoryStyle } from "../../src/lib/category-style"
+import { defined } from "../../src/lib/defined"
 import type { ServiceDoc } from "../../src/lib/content-types"
 
 const SERVICES_DIR = fileURLToPath(new URL("../../services", import.meta.url))
@@ -53,10 +54,13 @@ export function largestCategory(): CategoryFacet {
     const category = doc.frontmatter.category
     groups.set(category, [...(groups.get(category) ?? []), doc])
   }
-  const [category, docs] = [...groups.entries()].sort(
-    ([a, aDocs], [b, bDocs]) =>
-      bDocs.length - aDocs.length || a.localeCompare(b)
-  )[0]
+  const [category, docs] = defined(
+    [...groups.entries()].sort(
+      ([a, aDocs], [b, bDocs]) =>
+        bDocs.length - aDocs.length || a.localeCompare(b)
+    )[0],
+    "at least one entry in services/"
+  )
   return {
     category,
     buttonName: `${getCategoryStyle(category).koLabel} ${docs.length}`,

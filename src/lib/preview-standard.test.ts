@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { splitMergedPreview } from "./preview-halves"
 import { STANDARD_RULES } from "./preview-standard"
 import { validatePreviewPair } from "./preview-validator"
@@ -179,7 +180,7 @@ function standardRules(html: string): Array<string> {
 function finding(html: string, rule: string): ValidationIssue {
   const found = issuesOf(html).filter((i) => i.rule === rule)
   expect(found, `expected exactly one ${rule}`).toHaveLength(1)
-  return found[0]
+  return defined(found[0], `the ${rule} finding`)
 }
 
 /** A preview not built on the frame: sections straight under `<body>`. */
@@ -1477,8 +1478,8 @@ describe("the preview standard — no leftover code", () => {
     expect(result.issues.map((i) => [i.rule, i.severity])).toEqual([
       ["standard-inline-style-repeat", "warn"],
     ])
-    expect(result.issues[0].fix).toContain('style="margin-top: 8px"')
-    expect(result.issues[0].fix).toContain("3 times")
+    expect(result.issues[0]?.fix).toContain('style="margin-top: 8px"')
+    expect(result.issues[0]?.fix).toContain("3 times")
     expect(result.passed).toBe(true)
   })
 

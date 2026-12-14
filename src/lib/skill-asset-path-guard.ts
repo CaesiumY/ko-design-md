@@ -161,6 +161,18 @@ function isRelativeImportMetaGlob(node: ts.Node): boolean {
   return pattern !== undefined && /^\.{1,2}\//.test(leadingText(pattern) ?? "")
 }
 
+// `new URL(<asset path>, import.meta.url)`: exactly two arguments.
+function isAssetUrlAgainstImportMeta(node: ts.NewExpression): boolean {
+  const [path, base] = node.arguments ?? []
+  return (
+    node.arguments?.length === 2 &&
+    path !== undefined &&
+    base !== undefined &&
+    importMetaProperty(base) === "url" &&
+    isAssetArgument(path)
+  )
+}
+
 /**
  * `relPath` must be the repo-relative POSIX path of the test file (forward
  * slashes, no leading `./`): the self-location rule keys off it.
@@ -201,9 +213,7 @@ export function findUnregisteredAssetReads(
       ts.isNewExpression(node) &&
       ts.isIdentifier(node.expression) &&
       node.expression.text === "URL" &&
-      node.arguments?.length === 2 &&
-      importMetaProperty(node.arguments[1]) === "url" &&
-      isAssetArgument(node.arguments[0])
+      isAssetUrlAgainstImportMeta(node)
     ) {
       report(
         node,

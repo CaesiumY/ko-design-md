@@ -3,18 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { track } from "@vercel/analytics"
 import { DownloadButton } from "./download-button"
+import type { Mock } from "vitest"
+import { defined } from "@/lib/defined"
 
 vi.mock("@vercel/analytics", () => ({ track: vi.fn() }))
 
 // jsdom implements neither object URLs nor navigation on anchor click, so both
 // are stubbed and the assertions read what the button handed them.
-let createObjectURL: ReturnType<typeof vi.fn>
+let createObjectURL: Mock<(blob: Blob) => string>
 let revokeObjectURL: ReturnType<typeof vi.fn>
 let clicked: Array<HTMLAnchorElement>
 let attachedAtClick: Array<boolean>
 
 beforeEach(() => {
-  createObjectURL = vi.fn(() => "blob:toss")
+  createObjectURL = vi.fn<(blob: Blob) => string>(() => "blob:toss")
   revokeObjectURL = vi.fn()
   Object.assign(URL, { createObjectURL, revokeObjectURL })
   clicked = []
@@ -39,12 +41,16 @@ describe("DownloadButton", () => {
     fireEvent.click(screen.getByRole("button", { name: /DESIGN\.md 다운로드/ }))
 
     expect(createObjectURL).toHaveBeenCalledTimes(1)
-    const blob = createObjectURL.mock.calls[0][0] as Blob
+    const [blob] = defined(
+      createObjectURL.mock.calls[0],
+      "a createObjectURL call"
+    )
     expect(await blob.text()).toBe("# Toss design.md")
 
     expect(clicked).toHaveLength(1)
-    expect(clicked[0].download).toBe("toss.md")
-    expect(clicked[0].getAttribute("href")).toBe("blob:toss")
+    const anchor = defined(clicked[0], "a clicked anchor")
+    expect(anchor.download).toBe("toss.md")
+    expect(anchor.getAttribute("href")).toBe("blob:toss")
   })
 
   // Older WebKit drops a click on a detached anchor, and revoking in the same
@@ -56,7 +62,8 @@ describe("DownloadButton", () => {
       fireEvent.click(screen.getByRole("button"))
 
       expect(attachedAtClick).toEqual([true])
-      expect(document.body.contains(clicked[0])).toBe(false)
+      const anchor = defined(clicked[0], "a clicked anchor")
+      expect(document.body.contains(anchor)).toBe(false)
       expect(revokeObjectURL).not.toHaveBeenCalled()
 
       vi.runAllTimers()

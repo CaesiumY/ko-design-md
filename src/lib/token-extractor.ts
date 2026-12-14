@@ -1,4 +1,5 @@
 import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
+import { defined } from "./defined"
 import type { FrontmatterKey } from "./frontmatter"
 import type {
   ColorToken,
@@ -368,7 +369,10 @@ function frontmatterTypography(keys: Array<FrontmatterKey>): Array<TypeToken> {
       // is discarded rather than added to the shape the site consumes.
       const raw = stylePropertyValue(row)
       if (raw === undefined) continue
-      STYLE_PROPERTY_FIELDS[row.key](current, raw)
+      defined(
+        STYLE_PROPERTY_FIELDS[row.key],
+        `the field setter for style property ${row.key}`
+      )(current, raw)
       read = true
     }
     // Only a style with a readable property becomes a token, so the skill's zero-count guard
@@ -403,7 +407,7 @@ export function extractTokensFromMarkdown(text: string): ServiceTokens {
     return { colors: [], typography: [], spacing: [], radius: [] }
   }
   if (!read.ok) {
-    const [first] = read.errors
+    const first = defined(read.errors[0], "the error the reader gave")
     // YAML's own position counts from the block, not the file; `line` is the
     // file's, so the block-relative one is dropped rather than shown beside it.
     const message = first.message.replace(/ at line \d+, column \d+:?$/, "")

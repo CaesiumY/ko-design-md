@@ -1,4 +1,5 @@
 import { parse } from "parse5"
+import { defined } from "./defined"
 import { UnreadableStylesheetError, styleSheets } from "./oklch-drift"
 import { blankCssComments, endOfSpelling } from "./selector-text"
 import type { DefaultTreeAdapterTypes } from "parse5"
@@ -96,7 +97,12 @@ function linkedLoad(link: DefaultTreeAdapterTypes.Element): Load | undefined {
       .find((a) => a.name === name && a.namespace === undefined)
       ?.value.trim()
   const rel = (attr("rel") ?? "").toLowerCase().split(/\s+/)
-  const type = (attr("type") ?? "").split(";")[0].trim().toLowerCase()
+  const type = defined(
+    (attr("type") ?? "").split(";")[0],
+    "the media type before its parameters"
+  )
+    .trim()
+    .toLowerCase()
   const sheet =
     rel.includes("stylesheet") && (type === "" || type === "text/css")
   const ahead = rel.some((token) => FETCHED_AHEAD.has(token))
@@ -162,7 +168,7 @@ function importWindowEnd(css: string): number {
   let i = 0
   if (matchAt(CONDITIONAL_WRAPPER, css, 0)) i = CONDITIONAL_WRAPPER.lastIndex
   for (;;) {
-    while (i < css.length && /\s/.test(css[i])) i++
+    while (i < css.length && /\s/.test(css.charAt(i))) i++
     if (!matchAt(PRELUDE_STATEMENT, css, i)) return i
     let k = i
     for (; k < css.length && css[k] !== ";"; k++) {
@@ -340,12 +346,16 @@ export function externalFontListProblems(
       )
       continue
     }
-    const listedRow = row(match[1], match[2])
+    const directory = defined(match[1], "the directory of an external font row")
+    const listedRow = row(
+      directory,
+      defined(match[2], "the address of an external font row")
+    )
     if (listed.has(listedRow))
       problems.push(
         `NOTICE's external font list writes this row more than once. Delete one of them:\n${listedRow}`
       )
-    listed.set(listedRow, match[1])
+    listed.set(listedRow, directory)
   }
 
   const wanted = new Set<string>()

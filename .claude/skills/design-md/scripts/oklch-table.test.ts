@@ -15,6 +15,7 @@ import {
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
+import { defined } from "../../../../src/lib/defined"
 import { buildOklchTable, writeOklchTable } from "./oklch-table/table"
 
 const SCRIPT = join(process.cwd(), DESIGN_MD_OKLCH_TABLE_SCRIPT)
@@ -25,7 +26,10 @@ const rowsOf = (table: string): Array<[string, string]> =>
     .split("\n")
     .map((line) => line.split("|").map((cell) => cell.trim()))
     .filter((cells) => cells[2]?.startsWith("oklch("))
-    .map((cells) => [cells[1], cells[2]])
+    .map((cells): [string, string] => [
+      defined(cells[1], "the value cell of a table row"),
+      defined(cells[2], "the oklch cell of a table row"),
+    ])
 
 describe("colour table: values", () => {
   // The expected side is the table an earlier onboarding computed with the

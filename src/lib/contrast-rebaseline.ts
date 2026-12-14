@@ -26,6 +26,7 @@ import {
   renderTotalsTable,
   totalsBySlug,
 } from "./contrast-report"
+import { defined } from "./defined"
 import type { ClassifiedVerdict, Palette } from "./contrast-pairs"
 import type { Finding, SlugTotals } from "./contrast-report"
 
@@ -119,20 +120,26 @@ class DocEditor {
     this.lines = text.split("\n")
   }
 
+  /** The line at `i`, which the callers keep inside the document. */
+  private line(i: number): string {
+    return defined(this.lines[i], `line ${i} of the document`)
+  }
+
   /** The line range of the section whose heading starts with `heading`. */
   section(heading: string): [number, number] | null {
     const at = this.lines.flatMap((l, i) => (l.startsWith(heading) ? [i] : []))
-    if (at.length !== 1) {
+    const [first] = at
+    if (at.length !== 1 || first === undefined) {
       this.reasons.push(
         `the document has ${at.length} sections headed "${heading}", expected one`
       )
       return null
     }
-    let end = at[0] + 1
-    while (end < this.lines.length && !this.lines[end].startsWith("## ")) {
+    let end = first + 1
+    while (end < this.lines.length && !this.line(end).startsWith("## ")) {
       end += 1
     }
-    return [at[0], end]
+    return [first, end]
   }
 
   /**
@@ -143,19 +150,20 @@ class DocEditor {
     if (range === null) return
     const at: Array<number> = []
     for (let i = range[0]; i < range[1]; i++) {
-      if (this.lines[i].startsWith(start)) at.push(i)
+      if (this.line(i).startsWith(start)) at.push(i)
     }
-    if (at.length !== 1) {
+    const [first] = at
+    if (at.length !== 1 || first === undefined) {
       this.reasons.push(
-        `found ${at.length} tables starting "${start}" under "${this.lines[range[0]]}", expected one`
+        `found ${at.length} tables starting "${start}" under "${this.line(range[0])}", expected one`
       )
       return
     }
-    let end = at[0]
-    while (end + 1 < this.lines.length && this.lines[end + 1].startsWith("|")) {
+    let end = first
+    while (end + 1 < this.lines.length && this.line(end + 1).startsWith("|")) {
       end += 1
     }
-    this.lines.splice(at[0], end - at[0] + 1, ...block.split("\n"))
+    this.lines.splice(first, end - first + 1, ...block.split("\n"))
   }
 
   /**
@@ -172,19 +180,27 @@ class DocEditor {
     const inRange = (prefix: string, from: number): Array<number> => {
       const at: Array<number> = []
       for (let i = from; i < range[1]; i++) {
-        if (this.lines[i].startsWith(prefix)) at.push(i)
+        if (this.line(i).startsWith(prefix)) at.push(i)
       }
       return at
     }
     const first = inRange(start, range[0])
-    const end = first.length === 1 ? inRange(last, first[0]) : []
-    if (first.length !== 1 || end.length !== 1) {
+    const [firstAt] = first
+    const end =
+      firstAt !== undefined && first.length === 1 ? inRange(last, firstAt) : []
+    const [endAt] = end
+    if (
+      firstAt === undefined ||
+      endAt === undefined ||
+      first.length !== 1 ||
+      end.length !== 1
+    ) {
       this.reasons.push(
-        `found ${first.length} blocks from "${start}" with ${end.length} "${last}" lines under "${this.lines[range[0]]}", expected one of each`
+        `found ${first.length} blocks from "${start}" with ${end.length} "${last}" lines under "${this.line(range[0])}", expected one of each`
       )
       return
     }
-    this.lines.splice(first[0], end[0] - first[0] + 1, ...block.split("\n"))
+    this.lines.splice(firstAt, endAt - firstAt + 1, ...block.split("\n"))
   }
 
   /**
@@ -201,7 +217,7 @@ class DocEditor {
     const found = text.match(pattern)?.length ?? 0
     if (found !== 1) {
       this.reasons.push(
-        `found ${found} matches of ${pattern} under "${this.lines[range[0]]}", expected one`
+        `found ${found} matches of ${pattern} under "${this.line(range[0])}", expected one`
       )
       return
     }
@@ -246,7 +262,10 @@ function baselineBody(
   return { body, closing }
 }
 
-const TOTALS_HEADER = renderTotalsTable([]).split("\n")[0]
+const TOTALS_HEADER = defined(
+  renderTotalsTable([]).split("\n")[0],
+  "the header of the totals table"
+)
 
 const FIELDS = [
   "measured",
@@ -256,7 +275,8 @@ const FIELDS = [
   "indeterminate",
 ] as const
 
-const lineOf = (t: SlugTotals): string => renderTotalsTable([t]).split("\n")[2]
+const lineOf = (t: SlugTotals): string =>
+  defined(renderTotalsTable([t]).split("\n")[2], "the row of the totals table")
 
 /**
  * The ratchet rows the rewrite moved, with both lines of each as the gate's

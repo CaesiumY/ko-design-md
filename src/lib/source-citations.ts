@@ -13,6 +13,7 @@
 // This module is a pure function so both the Node CI script
 // (scripts/validate-sources.ts) and vitest can reuse it without depending on
 // Vite's import.meta.glob.
+import { defined } from "./defined"
 
 export type CitationSeverity = "block" | "warn"
 
@@ -64,10 +65,15 @@ export function parseReferences(body: string): Array<Reference> {
   if (start === -1) return []
   const refs: Array<Reference> = []
   for (let i = start + 1; i < lines.length; i++) {
-    const trimmed = lines[i].trim()
+    const trimmed = defined(lines[i], `body line ${i}`).trim()
     if (/^#{2,}\s+/.test(trimmed)) break // stop at the next section (## or deeper)
     const m = trimmed.match(/^(\d+)\.\s+(.*)$/)
-    if (m) refs.push({ num: Number(m[1]), text: m[2].trim() })
+    if (m) {
+      refs.push({
+        num: Number(defined(m[1], "a reference number")),
+        text: defined(m[2], "a reference's text").trim(),
+      })
+    }
   }
   return refs
 }
@@ -106,7 +112,7 @@ function referencesLeftovers(body: string): {
   if (start === -1) return out
   let inSub = false
   for (let i = start + 1; i < lines.length; i++) {
-    const trimmed = lines[i].trim()
+    const trimmed = defined(lines[i], `body line ${i}`).trim()
     if (/^#{1,2}\s+/.test(trimmed)) break
     if (/^#{3,}\s+/.test(trimmed)) {
       out.subheadings.push(trimmed)
@@ -148,7 +154,7 @@ function isPublicUrlRef(text: string): boolean {
 // The URL is the first whitespace-delimited token of a reference line
 // (`https://x — 설명` → `https://x`).
 function refUrl(text: string): string {
-  return text.split(/\s+/)[0]
+  return defined(text.split(/\s+/)[0], "a reference's first token")
 }
 
 export function auditSourceCitations(

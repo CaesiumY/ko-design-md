@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { splitMergedPreview } from "./preview-halves"
 import { STANDARD_RULES } from "./preview-standard"
 import { validatePreviewPair } from "./preview-validator"
@@ -1091,7 +1092,7 @@ describe("validatePreviewPair — typography and themes", () => {
         (i) => i.rule === "font-load-unreadable"
       )
       expect(unreadable.map((i) => i.severity)).toEqual(["warn", "warn"])
-      expect(unreadable[0].fix).toContain("<base href>")
+      expect(unreadable[0]?.fix).toContain("<base href>")
       expect(missingFontIssues(input)).toEqual([])
     })
 
@@ -1245,7 +1246,7 @@ describe("validatePreviewPair — typography and themes", () => {
       const [issue] = missingFontIssues(
         makeInput({ designMdRaw, ...both("", late) })
       )
-      expect(issue.fix).toContain("after another rule")
+      expect(issue?.fix).toContain("after another rule")
     })
 
     const WGHT = "https://fonts.example.com/css2?family=A:wght@400;700"
@@ -1472,7 +1473,7 @@ describe("validatePreviewPair — responsive heuristics", () => {
       (i) => i.rule === "bare-1fr"
     )
     expect(bare).toHaveLength(1)
-    expect(bare[0].fix).toContain("has 1 bare")
+    expect(bare[0]?.fix).toContain("has 1 bare")
   })
 
   it("strips a minmax() at any nesting depth", () => {
@@ -1957,6 +1958,10 @@ describe("validatePreviewPair — stray closing brace", () => {
     return validatePreviewPair(input).issues.filter((i) => i.rule === RULE)
   }
 
+  function strayIssue(input: PreviewValidationInput) {
+    return defined(strays(input)[0], "the stray-brace finding")
+  }
+
   /** The 1-based line of `html` that `needle` starts on. */
   function lineOf(html: string, needle: string): number {
     return html.slice(0, html.indexOf(needle)).split("\n").length
@@ -1988,7 +1993,7 @@ describe("validatePreviewPair — stray closing brace", () => {
   // A browser reads the statement into the same prelude as the brace, and
   // drops it with the rule behind it.
   it("names a statement behind the brace with the block it takes", () => {
-    const [issue] = strays(
+    const issue = strayIssue(
       withStyle(
         ".a { color: red; }\n}\n@import url(x.css);\n.b { color: blue; }"
       )
@@ -2001,7 +2006,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     const html = makeHtml({
       style: `.a { color: red; }\n.fx-grad::after {\n  content: "";\n}\n}\n\n${MEDIA}`,
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.section).toBe("the light half")
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n\n@media") + 1}`)
     expect(issue.fix).toContain("<style> #1")
@@ -2010,7 +2015,7 @@ describe("validatePreviewPair — stray closing brace", () => {
   })
 
   it("shows the scope written in front of the brace", () => {
-    const [issue] = strays(
+    const issue = strayIssue(
       withStyle(`.a { color: red; }\n[data-theme="dark"] }\n${MEDIA}`)
     )
     expect(issue.fix).toContain('`[data-theme="dark"] }`')
@@ -2019,7 +2024,7 @@ describe("validatePreviewPair — stray closing brace", () => {
   // Nothing is dropped yet, so the finding must not say something was. It is
   // still refused: the next rule appended to the sheet would be the one lost.
   it("blocks a brace that ends the sheet, without naming a dropped block", () => {
-    const [issue] = strays(withStyle(".a { color: red; }\n}\n"))
+    const issue = strayIssue(withStyle(".a { color: red; }\n}\n"))
     expect(issue.severity).toBe("block")
     expect(issue.fix).toContain("after `.a`")
     expect(issue.fix).toContain("ends the sheet")
@@ -2031,7 +2036,7 @@ describe("validatePreviewPair — stray closing brace", () => {
   // and a prelude the sheet ends on is dropped like one with a block. So it is
   // lost already, and the finding names it.
   it("names a statement between the brace and the end of the sheet", () => {
-    const [issue] = strays(withStyle(".a { color: red; }\n}\n@layer x;\n"))
+    const issue = strayIssue(withStyle(".a { color: red; }\n}\n@layer x;\n"))
     expect(issue.severity).toBe("block")
     expect(issue.fix).toContain("after `.a`")
     expect(issue.fix).toContain("takes `@layer x;` with it")
@@ -2041,13 +2046,15 @@ describe("validatePreviewPair — stray closing brace", () => {
   })
 
   it("names a block with nothing written in front of it in words", () => {
-    const [issue] = strays(withStyle(".a { color: red; }\n}\n{ color: blue; }"))
+    const issue = strayIssue(
+      withStyle(".a { color: red; }\n}\n{ color: blue; }")
+    )
     expect(issue.fix).toContain("takes the block behind it { … } with it")
     expect(issue.fix).not.toContain("``")
   })
 
   it("reads a comment behind the last brace as nothing written", () => {
-    const [issue] = strays(withStyle(".a { color: red; }\n}\n/* end */\n"))
+    const issue = strayIssue(withStyle(".a { color: red; }\n}\n/* end */\n"))
     expect(issue.fix).toContain("ends the sheet, so")
   })
 
@@ -2055,7 +2062,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     const html = makeHtml({
       style: `.a { color: red; }\n}\n${MEDIA}\n.c { gap: 0; }\n}\n.d { gap: 0; }`,
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("2 closing brace(s)")
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n@media") + 1}`)
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.d") + 1}`)
@@ -2073,7 +2080,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       const html = makeHtml({
         style: "}\n}\n.a { color: red; }\n.b { color: blue; }",
       })
-      const [issue] = strays(makeInput({ lightRaw: html }))
+      const issue = strayIssue(makeInput({ lightRaw: html }))
       const first = lineOf(html, "}\n}\n.a")
       expect(issue.fix).toContain("2 closing brace(s)")
       expect(places(issue.fix)).toBe(1)
@@ -2084,7 +2091,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     })
 
     it("are placed after the block closed in front of the first", () => {
-      const [issue] = strays(
+      const issue = strayIssue(
         withStyle(".z { color: red; }\n}\n}\n.a { color: red; }")
       )
       expect(places(issue.fix)).toBe(1)
@@ -2093,7 +2100,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     })
 
     it("are quoted with what is written between them", () => {
-      const [issue] = strays(
+      const issue = strayIssue(
         withStyle(".z { color: red; }\n}\n@layer x;\n}\n.a { color: red; }")
       )
       expect(issue.fix).toContain("2 closing brace(s)")
@@ -2102,7 +2109,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     })
 
     it("end the sheet together", () => {
-      const [issue] = strays(withStyle(".z { color: red; }\n}\n}\n"))
+      const issue = strayIssue(withStyle(".z { color: red; }\n}\n}\n"))
       expect(issue.fix).toContain("2 closing brace(s)")
       expect(places(issue.fix)).toBe(1)
       expect(issue.fix).toContain("`} }` ends the sheet, so")
@@ -2112,7 +2119,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       const html = makeHtml({
         style: ".z { color: red; }\n} }\n.a { color: red; }",
       })
-      const [issue] = strays(makeInput({ lightRaw: html }))
+      const issue = strayIssue(makeInput({ lightRaw: html }))
       expect(issue.fix).toContain("2 closing brace(s)")
       expect(issue.fix).toContain(
         `line ${lineOf(html, "\n} }\n.a") + 1} (<style> #1), after \`.z\`: \`} }\``
@@ -2122,7 +2129,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     // The pair sits behind the places named, where a count of places would
     // come out short.
     it("are counted by the brace, behind the places named too", () => {
-      const [issue] = strays(
+      const issue = strayIssue(
         withStyle(
           "}\n.a { gap: 0; }\n}\n.b { gap: 0; }\n}\n.c { gap: 0; }\n}\n.d { gap: 0; }\n}\n}\n.e { gap: 0; }"
         )
@@ -2134,7 +2141,7 @@ describe("validatePreviewPair — stray closing brace", () => {
 
     // The statement is a rule of its own, and a browser keeps it.
     it("leave out a statement in front of the first", () => {
-      const [issue] = strays(
+      const issue = strayIssue(
         withStyle("@layer x;\n}\n}\n.a { color: red; }\n.b { color: blue; }")
       )
       expect(places(issue.fix)).toBe(1)
@@ -2147,7 +2154,7 @@ describe("validatePreviewPair — stray closing brace", () => {
         extraHead: "<style>.a { color: red; }\n}</style>",
         style: "}\n.b { color: blue; }",
       })
-      const [issue] = strays(makeInput({ lightRaw: html }))
+      const issue = strayIssue(makeInput({ lightRaw: html }))
       expect(issue.fix).toContain("2 closing brace(s)")
       expect(places(issue.fix)).toBe(2)
       expect(issue.fix).toContain(
@@ -2159,7 +2166,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     })
 
     it("are each to be deleted", () => {
-      const [issue] = strays(withStyle("}\n}\n.a { color: red; }"))
+      const issue = strayIssue(withStyle("}\n}\n.a { color: red; }"))
       expect(issue.fix).toContain("Delete each brace")
     })
   })
@@ -2212,7 +2219,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       const html = makeHtml({
         style: `.a::before {\n  content: "/*";\n}\n}\n.b { color: blue; }${tail}`,
       })
-      const [issue] = strays(makeInput({ lightRaw: html }))
+      const issue = strayIssue(makeInput({ lightRaw: html }))
       expect(issue.severity).toBe("block")
       expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.b") + 1}`)
       expect(issue.fix).toContain("after `.a::before`")
@@ -2224,7 +2231,7 @@ describe("validatePreviewPair — stray closing brace", () => {
     const html = makeHtml({
       style: `/* one\n   two } */\n.a { color: red; }\n}\n.b { color: blue; }\n/* } never\n closed`,
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain(`line ${lineOf(html, "\n}\n.b") + 1}`)
   })
@@ -2237,7 +2244,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       extraHead: "<style>.a { color: red;</style>",
       style: `}\n.b { color: blue; }`,
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("<style> #2")
     expect(issue.fix).toContain("1 closing brace(s)")
   })
@@ -2255,7 +2262,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       extraHead: `<style>.a { color: red;${endTag}`,
       style: `}\n${MEDIA}`,
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain("<style> #2")
     expect(issue.fix).toContain("at the top of the sheet")
@@ -2269,7 +2276,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       extraHead: "<style>.a { color: red; } </stylex> }</style>",
       style: ".b { color: blue; }",
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain("<style> #1")
     expect(issue.fix).toContain("after `.a`")
@@ -2281,7 +2288,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       extraHead: `<style>.a { color: red; } </style${NBSP}> }</style>`,
       style: ".b { color: blue; }",
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain("<style> #1")
     expect(issue.fix).toContain("after `.a`")
@@ -2310,7 +2317,7 @@ describe("validatePreviewPair — stray closing brace", () => {
       extraHead: `${startTag}.a { color: red; } }</style>`,
       style: ".b { color: blue; }",
     })
-    const [issue] = strays(makeInput({ lightRaw: html }))
+    const issue = strayIssue(makeInput({ lightRaw: html }))
     expect(issue.fix).toContain("1 closing brace(s)")
     expect(issue.fix).toContain("<style> #1")
     expect(issue.fix).toContain("after `.a`")
@@ -2372,13 +2379,13 @@ describe("validatePreviewPair — stray closing brace", () => {
       })
     )
     expect(found).toHaveLength(1)
-    expect(found[0].section).toBe("preview.html")
-    expect(found[0].fix).toContain("<style> #2")
-    expect(found[0].fix).toContain(
+    expect(found[0]?.section).toBe("preview.html")
+    expect(found[0]?.fix).toContain("<style> #2")
+    expect(found[0]?.fix).toContain(
       `line ${lineOf(html, '\n[data-theme="dark"] }') + 1}`
     )
-    expect(found[0].fix).toContain('after `[data-theme="dark"] .a`')
-    expect(found[0].fix).toContain('`[data-theme="dark"] }`')
+    expect(found[0]?.fix).toContain('after `[data-theme="dark"] .a`')
+    expect(found[0]?.fix).toContain('`[data-theme="dark"] }`')
   })
 
   it("blocks the example the author prompt teaches the rule with", () => {
@@ -3139,9 +3146,9 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
       withAnchors(Array.from({ length: 6 }, () => bad))
     ).issues.filter((i) => i.rule === "dark-swap-anchor")
     expect(found).toHaveLength(1)
-    expect(found[0].fix).toContain("6 dark swap template(s)")
-    expect(found[0].fix.match(/div\.demo → p\.cell-note/g)).toHaveLength(5)
-    expect(found[0].fix).toContain(", …")
+    expect(found[0]?.fix).toContain("6 dark swap template(s)")
+    expect(found[0]?.fix.match(/div\.demo → p\.cell-note/g)).toHaveLength(5)
+    expect(found[0]?.fix).toContain(", …")
   })
 
   it("judges nothing when the file has no templates", () => {

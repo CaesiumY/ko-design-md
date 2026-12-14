@@ -252,7 +252,7 @@ describe("splitMergedPreview — what each dark variant swaps", () => {
         '<div class="demo&nbsp;stack">X</div><template data-theme-variant="dark"><div class="stack">D</div></template>'
       )
     )
-    expect(anchor.light).toEqual({
+    expect(anchor?.light).toEqual({
       kind: "element",
       tag: "div",
       classes: ["demo" + String.fromCharCode(0xa0) + "stack"],

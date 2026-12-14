@@ -9,6 +9,7 @@ import {
   renderFontUsageSummary,
   unusedFamilies,
 } from "./font-usage"
+import { defined } from "./defined"
 import type { FontReading } from "./font-usage"
 
 const FULL = {
@@ -37,34 +38,35 @@ const baemin = (airStatus: string): FontReading["faces"] => [
   { family: "BM HANNA Air", status: airStatus },
 ]
 
+/** The first slug's usage in a fold, which the tests read one slug at a time. */
+const firstUsage = (
+  readings: Array<FontReading>,
+  sweep: Parameters<typeof foldFontReadings>[1] = FULL
+) => defined(foldFontReadings(readings, sweep)[0], "the first slug's usage")
+
+/** The first family of a slug's usage. */
+const firstFamily = (usage: ReturnType<typeof firstUsage>) =>
+  defined(usage.families[0], "the slug's first family")
+
 describe("foldFontReadings", () => {
   it("calls a family used when any face of it was requested on any screen", () => {
     const readings = [
       screen("kbstar", [{ family: "Sub", status: "unloaded" }], { width: 375 }),
       screen("kbstar", [{ family: "Sub", status: "error" }], { width: 1440 }),
     ]
-    const [kbstar] = foldFontReadings(readings, FULL)
+    const kbstar = firstUsage(readings)
     expect(kbstar.families).toEqual([{ family: "Sub", verdict: "used" }])
   })
 
   it("counts a loaded face and a failed face alike as requested", () => {
-    const [a] = foldFontReadings(
-      [screen("a", [{ family: "F", status: "loaded" }])],
-      FULL
-    )
-    const [b] = foldFontReadings(
-      [screen("b", [{ family: "F", status: "error" }])],
-      FULL
-    )
-    expect(a.families[0].verdict).toBe("used")
-    expect(b.families[0].verdict).toBe("used")
+    const a = firstUsage([screen("a", [{ family: "F", status: "loaded" }])])
+    const b = firstUsage([screen("b", [{ family: "F", status: "error" }])])
+    expect(firstFamily(a).verdict).toBe("used")
+    expect(firstFamily(b).verdict).toBe("used")
   })
 
   it("calls a family unused only when every face stayed unloaded on every screen", () => {
-    const [baeminUsage] = foldFontReadings(
-      everywhere("baemin", baemin("unloaded")),
-      FULL
-    )
+    const baeminUsage = firstUsage(everywhere("baemin", baemin("unloaded")))
     expect(baeminUsage.families).toEqual([
       { family: "BM HANNA Pro", verdict: "used" },
       { family: "BM HANNA Air", verdict: "unused" },
@@ -72,10 +74,7 @@ describe("foldFontReadings", () => {
   })
 
   it("does not call a family unused while a face is still loading", () => {
-    const [usage] = foldFontReadings(
-      everywhere("baemin", baemin("loading")),
-      FULL
-    )
+    const usage = firstUsage(everywhere("baemin", baemin("loading")))
     expect(
       usage.families.find((f) => f.family === "BM HANNA Air")?.verdict
     ).toBe("unsettled")
@@ -86,15 +85,12 @@ describe("foldFontReadings", () => {
       screen("a", [{ family: "F", status: "loading" }], { width: 375 }),
       screen("a", [{ family: "F", status: "error" }], { width: 768 }),
     ]
-    expect(foldFontReadings(readings, FULL)[0].families[0].verdict).toBe("used")
+    expect(firstFamily(firstUsage(readings)).verdict).toBe("used")
   })
 
   it("reads a status it does not know as unsettled, never as unused", () => {
-    const [usage] = foldFontReadings(
-      [screen("a", [{ family: "F", status: "weird" }])],
-      FULL
-    )
-    expect(usage.families[0].verdict).toBe("unsettled")
+    const usage = firstUsage([screen("a", [{ family: "F", status: "weird" }])])
+    expect(firstFamily(usage).verdict).toBe("unsettled")
   })
 
   it("names each family once however many faces and screens carry it", () => {
@@ -102,7 +98,7 @@ describe("foldFontReadings", () => {
       { family: "F", status: "unloaded" },
       { family: "F", status: "unloaded" },
     ])
-    expect(foldFontReadings(readings, FULL)[0].families).toHaveLength(1)
+    expect(firstUsage(readings).families).toHaveLength(1)
   })
 
   it("reads two spellings of one name as one family, as CSS does", () => {
@@ -112,30 +108,26 @@ describe("foldFontReadings", () => {
         { family: "foo", status: "error" },
       ]),
     ]
-    expect(foldFontReadings(readings, FULL)[0].families).toEqual([
+    expect(firstUsage(readings).families).toEqual([
       { family: "Foo", verdict: "used" },
     ])
   })
 
   it("keeps a slug with no declared faces, so its list line can be found stale", () => {
-    const [usage] = foldFontReadings([screen("banksalad", [])], FULL)
+    const usage = firstUsage([screen("banksalad", [])])
     expect(usage).toMatchObject({ slug: "banksalad", families: [] })
   })
 
   it("marks a slug complete only when every baseline width and both themes were swept", () => {
     const readings = [screen("a", [])]
-    expect(foldFontReadings(readings, FULL)[0].complete).toBe(true)
+    expect(firstUsage(readings).complete).toBe(true)
     expect(
-      foldFontReadings(readings, {
-        widths: [976],
-        themes: ["light", "dark"],
-      })[0].complete
+      firstUsage(readings, { widths: [976], themes: ["light", "dark"] })
+        .complete
     ).toBe(false)
     expect(
-      foldFontReadings(readings, {
-        widths: [...BASELINE_WIDTHS],
-        themes: ["dark"],
-      })[0].complete
+      firstUsage(readings, { widths: [...BASELINE_WIDTHS], themes: ["dark"] })
+        .complete
     ).toBe(false)
   })
 })

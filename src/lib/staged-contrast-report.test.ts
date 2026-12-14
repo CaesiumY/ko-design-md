@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import {
   MAX_RENDER_ISSUES,
@@ -113,14 +114,17 @@ describe("observedRender", () => {
       STAGED_CONTRAST_RULE,
       STAGED_CONTRAST_RULE,
     ])
-    expect(issues[0].fix).toContain("2.10:1")
-    expect(issues[1].fix).toContain("3.90:1")
+    expect(defined(issues[0], "issues[0]").fix).toContain("2.10:1")
+    expect(defined(issues[1], "issues[1]").fix).toContain("3.90:1")
   })
 
   it("names the element, the sample, the measured and required ratio and the colour pair", () => {
-    const [issue] = observeAtFloor([
-      row("fail", 2.1, { theme: "dark", state: "hover", widths: [976] }),
-    ]).issues
+    const issue = defined(
+      observeAtFloor([
+        row("fail", 2.1, { theme: "dark", state: "hover", widths: [976] }),
+      ]).issues[0],
+      "the issue"
+    )
     expect(issue.section).toContain("dark")
     expect(issue.section).toContain("hover")
     expect(issue.section).toContain("976")
@@ -149,8 +153,8 @@ describe("observedRender", () => {
     )
     const { issues } = observeAtFloor([...edges, row("fail", 4.1)])
     expect(issues).toHaveLength(MAX_RENDER_ISSUES)
-    expect(issues[0].fix).toContain("4.10:1")
-    expect(issues[0].fix).toContain('text "가입하기"')
+    expect(defined(issues[0], "issues[0]").fix).toContain("4.10:1")
+    expect(defined(issues[0], "issues[0]").fix).toContain('text "가입하기"')
   })
 
   it("hands on dark-theme text shortfalls first, even when light ones fill the cap", () => {
@@ -160,8 +164,8 @@ describe("observedRender", () => {
     const dark = row("fail", 4.2, { theme: "dark" })
     const { issues } = observeAtFloor([...light, dark])
     expect(issues).toHaveLength(MAX_RENDER_ISSUES)
-    expect(issues[0].section).toContain("dark")
-    expect(issues[0].fix).toContain("4.20:1")
+    expect(defined(issues[0], "issues[0]").section).toContain("dark")
+    expect(defined(issues[0], "issues[0]").fix).toContain("4.20:1")
   })
 
   it("caps the items it hands on and counts the rest as omitted", () => {
@@ -170,7 +174,7 @@ describe("observedRender", () => {
     )
     const { render, issues } = observeAtFloor(many)
     expect(issues).toHaveLength(MAX_RENDER_ISSUES)
-    expect(issues[0].fix).toContain("1.00:1")
+    expect(defined(issues[0], "issues[0]").fix).toContain("1.00:1")
     expect(render.observed.fail).toBe(MAX_RENDER_ISSUES + 7)
     expect(render.observed.reported).toBe(MAX_RENDER_ISSUES)
     expect(render.observed.omitted).toBe(7)
@@ -320,13 +324,15 @@ describe("observedRender — a form control's text says where it came from", () 
     const { issues } = observeAtFloor([
       row("fail", 1.91, { sample: "이메일", source: "placeholder" }),
     ])
-    expect(issues[0].fix).toContain('placeholder "이메일"')
-    expect(issues[0].fix).toContain("::placeholder")
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      'placeholder "이메일"'
+    )
+    expect(defined(issues[0], "issues[0]").fix).toContain("::placeholder")
   })
 
   it("leaves an ordinary text node's wording as it was", () => {
     const { issues } = observeAtFloor([row("fail", 4.1)])
-    expect(issues[0].fix).toContain('text "가입하기"')
+    expect(defined(issues[0], "issues[0]").fix).toContain('text "가입하기"')
   })
 })
 
@@ -344,7 +350,7 @@ describe("observedRender — a preview under the text-element floor", () => {
       STAGED_THIN_RULE,
       STAGED_CONTRAST_RULE,
     ])
-    const [thin] = issues
+    const thin = defined(issues[0], "the thin-preview item")
     expect(thin.severity).toBe("warn")
     expect(thin.fix).toContain(`light shows ${MIN_TEXT_ELEMENTS - 10}`)
     expect(thin.fix).toContain("10 short")
@@ -360,8 +366,12 @@ describe("observedRender — a preview under the text-element floor", () => {
     )
     const thin = issues.filter((i) => i.rule === STAGED_THIN_RULE)
     expect(thin).toHaveLength(1)
-    expect(thin[0].fix).toContain("light shows 79 (1 short)")
-    expect(thin[0].fix).toContain("dark shows 51 (29 short)")
+    expect(defined(thin[0], "thin[0]").fix).toContain(
+      "light shows 79 (1 short)"
+    )
+    expect(defined(thin[0], "thin[0]").fix).toContain(
+      "dark shows 51 (29 short)"
+    )
   })
 
   it("says nothing at exactly the floor", () => {
@@ -410,7 +420,9 @@ describe("observedRender — a preview under the text-element floor", () => {
       light: 40,
       dark: 40,
     })
-    expect(thinButBusy.issues[0].rule).toBe(STAGED_THIN_RULE)
+    expect(defined(thinButBusy.issues[0], "thinButBusy.issues[0]").rule).toBe(
+      STAGED_THIN_RULE
+    )
   })
 
   it("warns when no text was measured at all", () => {
@@ -419,8 +431,8 @@ describe("observedRender — a preview under the text-element floor", () => {
     const { render, issues } = observedRender([], SWEPT)
     expect(render.observed.textElements).toEqual({ light: 0, dark: 0 })
     expect(issues.map((i) => i.rule)).toEqual([STAGED_THIN_RULE])
-    expect(issues[0].fix).toContain("light shows 0")
-    expect(issues[0].fix).toContain("dark shows 0")
+    expect(defined(issues[0], "issues[0]").fix).toContain("light shows 0")
+    expect(defined(issues[0], "issues[0]").fix).toContain("dark shows 0")
   })
 
   it("counts the elements CI counts: every copy, hover rows included, per theme", () => {
@@ -450,9 +462,11 @@ describe("observedRender — a preview under the text-element floor", () => {
       )?.elements
       expect(elements, theme).toBe(render.observed.textElements[theme])
     }
-    expect(issues[0].rule).toBe(STAGED_THIN_RULE)
-    expect(issues[0].fix).toContain("light shows 67 (13 short)")
-    expect(issues[0].fix).not.toContain("dark shows")
+    expect(defined(issues[0], "issues[0]").rule).toBe(STAGED_THIN_RULE)
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      "light shows 67 (13 short)"
+    )
+    expect(defined(issues[0], "issues[0]").fix).not.toContain("dark shows")
   })
 
   it("stays first and outside the cap when the shortfalls overflow it", () => {
@@ -460,7 +474,7 @@ describe("observedRender — a preview under the text-element floor", () => {
       row("fail", 1 + i / 100, { path: `p.m-${i}` })
     )
     const { render, issues } = observedRender(many, SWEPT)
-    expect(issues[0].rule).toBe(STAGED_THIN_RULE)
+    expect(defined(issues[0], "issues[0]").rule).toBe(STAGED_THIN_RULE)
     expect(issues.filter((i) => i.rule === STAGED_CONTRAST_RULE)).toHaveLength(
       MAX_RENDER_ISSUES
     )
@@ -471,7 +485,10 @@ describe("observedRender — a preview under the text-element floor", () => {
   it("is not read as a contrast shortfall", () => {
     // The rubric reads `contrast —` sections as its legibility input, and this
     // item is not one.
-    const [thin] = observedRender([], SWEPT).issues
+    const thin = defined(
+      observedRender([], SWEPT).issues[0],
+      "the thin-preview item"
+    )
     expect(thin.section.startsWith("contrast")).toBe(false)
   })
 })
@@ -540,7 +557,7 @@ describe("observedRender — fonts the preview declares and never uses", () => {
       MAX_RENDER_ISSUES,
       ["BM HANNA Air", "BM YEONSUNG"]
     )
-    const [item] = issues
+    const item = defined(issues[0], "the unused-font item")
     expect(issues).toHaveLength(1)
     expect(item.rule).toBe(STAGED_UNUSED_FONT_RULE)
     expect(item.severity).toBe("warn")
