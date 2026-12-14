@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { lint } from "@google/design.md/linter"
+import { defined } from "./defined"
 import {
   REQUIRED_SECTIONS,
   logoFolderIssues,
   validateDraft,
 } from "./draft-validator"
-import { findKey, readFrontmatter } from "./frontmatter"
+import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
 import { FRONTMATTER_MAPS } from "./frontmatter-map-table"
 import { taglineAsShown } from "./content-parser"
 import { OG_LEDE_MAX_CHARS, ogLede } from "./og-lede"
@@ -42,7 +43,7 @@ const TAGLINE =
 
 function nestUnderComponent(fence: string): string {
   const [open, ...rest] = fence.split("\n")
-  if (!/^```ya?ml$/.test(open)) return fence
+  if (open === undefined || !/^```ya?ml$/.test(open)) return fence
   const rows = rest.map((l) => (l.startsWith("```") ? l : `  ${l}`))
   return [open, "button:", ...rows].join("\n")
 }
@@ -107,7 +108,10 @@ function makeDraft(overrides: FixtureOverrides = {}): string {
     const [a, b] = overrides.swapSections
     const ia = names.indexOf(a)
     const ib = names.indexOf(b)
-    ;[names[ia], names[ib]] = [names[ib], names[ia]]
+    ;[names[ia], names[ib]] = [
+      defined(names[ib], `section ${b}`),
+      defined(names[ia], `section ${a}`),
+    ]
   }
   if (overrides.duplicateSection) {
     names.push(overrides.duplicateSection)
@@ -366,18 +370,18 @@ describe("validateDraft — frontmatter", () => {
         ).toEqual([rule])
         // A form may run over several lines (`logo:\n  - url`); the fix
         // covers all of them, or what is left reads as the line above's.
-        expect(blocks[0].fix, label).toContain("every line of its value")
+        expect(blocks[0]?.fix, label).toContain("every line of its value")
         // Apply the fix to this form's draft, and the next run passes.
         if (opts.expectedLogoUrl) {
-          expect(blocks[0].fix, label).toContain(`\`${logo}\``)
-          expect(blocks[0].fix, label).toContain("LOGO_TAKEDOWNS")
+          expect(blocks[0]?.fix, label).toContain(`\`${logo}\``)
+          expect(blocks[0]?.fix, label).toContain("LOGO_TAKEDOWNS")
           const restored = { ...opts, logoTakedowns: new Set<string>() }
           expect(
             rulesOf(raw.replace(line, logo), restored, "block"),
             label
           ).toEqual([])
         } else {
-          expect(blocks[0].fix, label).toContain("remove")
+          expect(blocks[0]?.fix, label).toContain("remove")
           expect(
             rulesOf(raw.replace(`${line}\n`, ""), opts, "block"),
             label
@@ -392,10 +396,10 @@ describe("validateDraft — frontmatter", () => {
       (i) => i.severity === "block"
     )
     expect(absent.map((i) => i.rule)).toEqual(["expected-logo-mismatch"])
-    expect(absent[0].fix).toContain("LOGO_TAKEDOWNS")
+    expect(absent[0]?.fix).toContain("LOGO_TAKEDOWNS")
     // No key to replace: the restore adds the line.
-    expect(absent[0].fix).toContain(`add \`${logo}\``)
-    expect(absent[0].fix).not.toContain("replace")
+    expect(absent[0]?.fix).toContain(`add \`${logo}\``)
+    expect(defined(absent[0], "a logo issue").fix).not.toContain("replace")
     const added = dropped.replace("lang: ko", `lang: ko\n${logo}`)
     const restored = { ...expectsLogo, logoTakedowns: new Set<string>() }
     expect(rulesOf(added, restored, "block")).toEqual([])
@@ -1037,7 +1041,7 @@ describe("validateDraft — frontmatter", () => {
       const rules = blocks.map((issue) => issue.rule)
       if (rules.join() !== "design-system-name-separator") continue
       tried++
-      const fix = blocks[0].fix
+      const fix = defined(blocks[0], "a block").fix
       if (fix.includes("without its quote marks")) unquoted++
       const offered = /as `(design_system_name: .*)`\.?$/.exec(fix)?.[1]
       const fixed =
@@ -1137,7 +1141,7 @@ describe("validateDraft — frontmatter", () => {
       ["name: 데모", "name: []"],
       ["slug: demo", "slug: []"],
       ["lang: ko", "lang: ko\nestimated_tokens: []"],
-    ]) {
+    ] as const) {
       const raw = makeDraft().replace(from, to)
       expect(rulesOf(raw, noLogoArg, "block"), to).toEqual([
         "list-frontmatter-value",
@@ -1627,7 +1631,10 @@ describe("where the retired rules' inputs go (#589)", () => {
     // Passing is not enough: the site gets the value the author wrote.
     const read = (raw: string) => {
       const result = readFrontmatter(raw)
-      if (!result.ok) throw new Error(result.errors[0].message)
+      if (!result.ok)
+        throw new Error(
+          defined(result.errors[0], "a frontmatter error").message
+        )
       return Object.fromEntries(result.keys.map((k) => [k.key, k.value]))
     }
     const at = (from: string, to: string) => read(makeDraft().replace(from, to))
@@ -1698,15 +1705,15 @@ describe("where the retired rules' inputs go (#589)", () => {
     for (const [to, meant] of [
       ["name:: 토스", "name"],
       ["name: 데모\ndesign_system_name:x: y", "design_system_name"],
-    ]) {
+    ] as const) {
       const issues = validateDraft(
         makeDraft().replace("name: 데모", to),
         OPTS
       ).issues
       const cut = issues.filter((i) => i.rule === "colon-cut-frontmatter-key")
       expect(cut, to).toHaveLength(1)
-      expect(cut[0].severity).toBe("block")
-      expect(cut[0].fix).toContain(`\`${meant}: value\``)
+      expect(cut[0]?.severity).toBe("block")
+      expect(cut[0]?.fix).toContain(`\`${meant}: value\``)
       expect(
         issues.map((i) => i.rule),
         to
@@ -1726,7 +1733,7 @@ describe("where the retired rules' inputs go (#589)", () => {
       [LOGO, `"logo": ${LOGO.slice(6)}`],
       ["category: finance", '"category": finance'],
       ["lang: ko", '"lang": ko'],
-    ]) {
+    ] as const) {
       expect(
         rulesOf(makeDraft().replace(from, to), PIPELINE, "block"),
         to
@@ -1796,8 +1803,8 @@ describe("logoFolderIssues — the catalog logo folder", () => {
       rule: "logo-png-file",
       section: "public/logos/demo.png",
     })
-    expect(issues[0].fix).toContain("lossless WebP")
-    expect(issues[0].fix).toContain("public/logos/demo.webp")
+    expect(issues[0]?.fix).toContain("lossless WebP")
+    expect(issues[0]?.fix).toContain("public/logos/demo.webp")
   })
 
   it("passes svg, webp and avif files and the w72/w240 copy folders", () => {
@@ -2806,7 +2813,7 @@ describe("token rules read the frontmatter maps", () => {
       OPTS
     ).issues.filter((i) => i.fix.includes("{brand}"))
     expect(issues.map((i) => i.rule)).toEqual(["non-oklch-token-value"])
-    expect(issues[0].fix).toContain('`fill-brand: "{colors.brand}"`')
+    expect(issues[0]?.fix).toContain('`fill-brand: "{colors.brand}"`')
   })
 
   it("gives a block-scalar map-less reference one message too", () => {
@@ -3324,8 +3331,8 @@ describe("the spec's components map takes only what standard tools read", () => 
     )
     const form = result.issues.filter((i) => i.rule === "component-value-form")
     expect(form).toHaveLength(1)
-    expect(form[0].severity).toBe("block")
-    expect(form[0].fix).toContain(hint)
+    expect(form[0]?.severity).toBe("block")
+    expect(form[0]?.fix).toContain(hint)
     expect(result.issues.map((i) => i.rule)).not.toContain(
       "non-oklch-token-value"
     )
@@ -3344,8 +3351,8 @@ describe("the spec's components map takes only what standard tools read", () => 
         (i) => i.rule === "unknown-component-property"
       )
       expect(unknown).toHaveLength(1)
-      expect(unknown[0].severity).toBe("block")
-      expect(unknown[0].fix).toContain("backgroundColor")
+      expect(unknown[0]?.severity).toBe("block")
+      expect(unknown[0]?.fix).toContain("backgroundColor")
       const rules = result.issues.map((i) => i.rule)
       expect(rules).not.toContain("component-value-form")
       expect(rules).not.toContain("noncanonical-component-shape")
@@ -3387,8 +3394,8 @@ describe("the spec's components map takes only what standard tools read", () => 
     const { issues } = validateDraft(withComponents(rows), OPTS)
     const empty = issues.filter((i) => i.rule === "empty-component")
     expect(empty).toHaveLength(1)
-    expect(empty[0].severity).toBe("block")
-    expect(empty[0].fix).toContain(`\`${name}\``)
+    expect(empty[0]?.severity).toBe("block")
+    expect(empty[0]?.fix).toContain(`\`${name}\``)
     const rules = issues.map((i) => i.rule)
     expect(rules).not.toContain("spec-no-colors")
     expect(rules).not.toContain("spec-no-typography")
@@ -3897,7 +3904,7 @@ describe("every {map.name} reference names a declared key", () => {
     // dropped (`{rounded.pill}` against `radius-pill`).
     const issues = refIssues(draftWithRefs("버튼은 `{colors.brand}` 채움이다"))
     expect(issues.map((i) => i.severity)).toEqual(["block"])
-    expect(issues[0].fix).toContain("`{colors.brand}`")
+    expect(issues[0]?.fix).toContain("`{colors.brand}`")
   })
 
   it("names the map that does declare the key", () => {
@@ -3907,7 +3914,7 @@ describe("every {map.name} reference names a declared key", () => {
         '  font-heading: "Gmarket Sans"',
       ])
     )
-    expect(issue.fix).toContain("`{fonts.font-heading}`")
+    expect(issue?.fix).toContain("`{fonts.font-heading}`")
   })
 
   it("blocks a namespace no entry declares as a map, and says where the value lives", () => {
@@ -3919,9 +3926,9 @@ describe("every {map.name} reference names a declared key", () => {
         "  dur-base: 200ms",
       ])
     )
-    expect(issue.rule).toBe("unresolved-token-ref")
-    expect(issue.fix).toContain("There is no `motion:` map")
-    expect(issue.fix).toContain("Write `dur-base` as a plain code span")
+    expect(issue?.rule).toBe("unresolved-token-ref")
+    expect(issue?.fix).toContain("There is no `motion:` map")
+    expect(issue?.fix).toContain("Write `dur-base` as a plain code span")
   })
 
   it("points a phantom namespace at the exact key when another map has it", () => {
@@ -3931,7 +3938,7 @@ describe("every {map.name} reference names a declared key", () => {
         "  card: 0 1px 2px oklch(0 0 0 / 0.1)",
       ])
     )
-    expect(issue.fix).toContain("`{elevation.card}`")
+    expect(issue?.fix).toContain("`{elevation.card}`")
   })
 
   it("treats a key declared with no value as unresolved", () => {
@@ -3957,7 +3964,7 @@ describe("every {map.name} reference names a declared key", () => {
     const [issue] = refIssues(
       draftWithRefs("배경은 `{colors.background-{intent}-100}` 이다")
     )
-    expect(issue.fix).toContain("is a pattern that no key")
+    expect(issue?.fix).toContain("is a pattern that no key")
   })
 
   it("blocks shorthand that is not one reference", () => {
@@ -3966,7 +3973,7 @@ describe("every {map.name} reference names a declared key", () => {
     const [issue] = refIssues(
       draftWithRefs("색은 `{colors.primary/surface}` 중 하나다")
     )
-    expect(issue.fix).toContain("is not one reference")
+    expect(issue?.fix).toContain("is not one reference")
   })
 
   it("does not mistake inline code at the start of a line for a fence", () => {
@@ -3999,8 +4006,8 @@ describe("every {map.name} reference names a declared key", () => {
 
   it("tells a packed phantom reference to name each value", () => {
     const [issue] = refIssues(draftWithRefs("`{motion.dur-fast/base/slow}` 다"))
-    expect(issue.fix).toContain("Write `dur-fast` as a plain code span")
-    expect(issue.fix).toContain("packs several names into one")
+    expect(issue?.fix).toContain("Write `dur-fast` as a plain code span")
+    expect(issue?.fix).toContain("packs several names into one")
   })
 
   it("does not read braces inside a source-code fence", () => {
@@ -4279,9 +4286,11 @@ describe("every {map.name} reference names a declared key", () => {
     // One letter too many: without the hint the generic advice has the author
     // strip the braces and lose the link to the `###` entry.
     const [issue] = refIssues(draftWithRefs("`{components.button-primary}` 다"))
-    expect(issue.fix).toContain("`{component.button-primary}` (singular)")
+    expect(issue?.fix).toContain("`{component.button-primary}` (singular)")
     const [other] = refIssues(draftWithRefs("`{colors.brand}` 다"))
-    expect(other.fix).not.toContain("singular")
+    expect(
+      defined(other, "an issue for the colours reference").fix
+    ).not.toContain("singular")
   })
 
   it("reports each distinct reference once", () => {
@@ -4293,12 +4302,12 @@ describe("every {map.name} reference names a declared key", () => {
 
   it("blocks a misspelled map namespace and names the one it meant", () => {
     const [issue] = refIssues(draftWithRefs("`{colours.primary}` 이다"))
-    expect(issue.fix).toContain("is not a frontmatter map")
-    expect(issue.fix).toContain("Did you mean `{colors.primary}`?")
+    expect(issue?.fix).toContain("is not a frontmatter map")
+    expect(issue?.fix).toContain("Did you mean `{colors.primary}`?")
     // The nearest name wins, heading namespace included: following the advice
     // must not lead into another block.
     const [heading] = refIssues(draftWithRefs("`{componet.button}` 과 같다"))
-    expect(heading.fix).toContain("Did you mean `{component.button}`?")
+    expect(heading?.fix).toContain("Did you mean `{component.button}`?")
   })
 
   it("leaves a packed shape under an unknown namespace, near miss or not", () => {
@@ -4337,7 +4346,7 @@ describe("every {map.name} reference names a declared key", () => {
 
   it("blocks a capitalised namespace and names the lowercase map", () => {
     const [issue] = refIssues(draftWithRefs("`{Colors.primary}` 이다"))
-    expect(issue.fix).toContain("Did you mean `{colors.primary}`?")
+    expect(issue?.fix).toContain("Did you mean `{colors.primary}`?")
   })
 
   it("leaves a capitalised brace list that is not a reference", () => {
@@ -4361,7 +4370,7 @@ describe("every {map.name} reference names a declared key", () => {
       ["unresolved-token-ref", "block"],
       ["dotless-token-ref", "warn"],
     ])
-    expect(issues[1].fix).toContain("write `{colors.primary}`")
+    expect(issues[1]?.fix).toContain("write `{colors.primary}`")
   })
 
   it("warns on a text-fence name in prose, not in the fence itself", () => {
@@ -4734,5 +4743,260 @@ describe("validateDraft — tagline reading", () => {
     const raw = makeDraft().replace(/^---\n/, "")
     expect(validateDraft(raw, OPTS).tagline).toBeNull()
     expect(rulesOf(raw).filter((r) => r.startsWith("tagline-"))).toEqual([])
+  })
+})
+
+describe("a font list a browser would drop", () => {
+  // `value` goes into the YAML as written, so the outer quotes of a value are YAML's.
+  const inStyle = (value: string) =>
+    makeDraft().replace(
+      "    fontWeight: 400",
+      () => `    fontWeight: 400\n    fontFamily: ${value}`
+    )
+  const inStack = (value: string) =>
+    makeDraft().replace(
+      "lang: ko",
+      () => `lang: ko\nfonts:\n  font-sans: ${value}`
+    )
+  const issuesOf = (raw: string) =>
+    validateDraft(raw, OPTS).issues.filter(
+      (i) => i.rule === "unreadable-font-family"
+    )
+  const fixOf = (raw: string) => {
+    const issues = issuesOf(raw)
+    expect(issues.map((i) => i.severity)).toEqual(["block"])
+    return defined(issues[0], "the unreadable-font-family issue").fix
+  }
+  const lineOf = (raw: string, start: string) =>
+    raw.split("\n").findIndex((line) => line.trim().startsWith(start)) + 1
+
+  const BARE = "BM HANNA Pro, BM HANNA 11yrs, BM JUA"
+
+  it.each([
+    ["typography.body.fontFamily", inStyle(BARE), "fontFamily:"],
+    ["fonts.font-sans", inStack(BARE), "font-sans:"],
+  ])("blocks %s, naming the line and the word", (path, raw, start) => {
+    const fix = fixOf(raw)
+    expect(fix).toContain(`line ${lineOf(raw, start)}`)
+    expect(fix).toContain(`\`${path}\``)
+    expect(fix).toContain("`11yrs`")
+    expect(fix).toContain('`"BM HANNA 11yrs"`')
+  })
+
+  it("passes the same list once the name is quoted", () => {
+    const quoted = 'BM HANNA Pro, "BM HANNA 11yrs", BM JUA'
+    expect(issuesOf(inStyle(quoted))).toEqual([])
+    expect(issuesOf(inStack(quoted))).toEqual([])
+  })
+
+  describe("the line a message offers", () => {
+    const offered = (fix: string) => /on one line, as `([^`]+)`/.exec(fix)?.[1]
+    const valueOf = (raw: string) => {
+      const read = readFrontmatter(raw)
+      if (!read.ok) throw new Error(JSON.stringify(read.errors))
+      const style = entriesOf(findKey(read.keys, "typography"))[0]
+      const row = entriesOf(style).find((p) => p.key === "fontFamily")
+      return row && tokenText(row)
+    }
+    const styled = (entry: string) =>
+      makeDraft().replace(
+        "    fontWeight: 400",
+        () => `    fontWeight: 400\n    ${entry}`
+      )
+
+    const LISTS: Array<[list: string, fixed: string]> = [
+      ["11st Gothic, sans-serif", '"11st Gothic", sans-serif'],
+      ["Inter, BM HANNA 11yrs, serif", 'Inter, "BM HANNA 11yrs", serif'],
+      ["Noto Sans 2nd, 'Inter'", `"Noto Sans 2nd", 'Inter'`],
+    ]
+
+    // Each way a value can be written, as the whole `fontFamily` entry.
+    const WRITINGS: Array<[string, (list: string) => string]> = [
+      ["plain", (list) => `fontFamily: ${list}`],
+      [
+        "plain over two lines",
+        (list) => `fontFamily:\n      ${list.replace(", ", ",\n      ")}`,
+      ],
+      ["double-quoted", (list) => `fontFamily: ${JSON.stringify(list)}`],
+      ["single-quoted", (list) => `fontFamily: '${list.replace(/'/g, "''")}'`],
+      ["a literal block", (list) => `fontFamily: |-\n      ${list}`],
+      ["a folded block", (list) => `fontFamily: >-\n      ${list}`],
+      ["tagged", (list) => `fontFamily: !!str ${JSON.stringify(list)}`],
+    ]
+
+    it.each(WRITINGS)("keeps every name of a value written %s", (_, write) => {
+      for (const [list, fixed] of LISTS) {
+        const raw = styled(write(list))
+        const line = offered(fixOf(raw))
+        expect(line, list).toBeDefined()
+        const after = styled(line ?? "")
+        expect(rulesOf(after), list).not.toContain("frontmatter-yaml-invalid")
+        expect(issuesOf(after), list).toEqual([])
+        expect(valueOf(after), list).toBe(fixed)
+      }
+    })
+
+    // Quoting is not the whole fix here, or would name a face that is not there.
+    it.each([
+      "Pretendard,, BM 11yrs",
+      "Pretendard, sans-serif Apple",
+      "Pretendard, sans-serif;",
+      "Pretendard 400",
+      "500 16px Pretendard",
+      "Pretendard 16vw",
+      "Pretendard 2ch",
+      "Pretendard 100dvh",
+      "Pretendard 1lh",
+      "Pretendard 50cqmin",
+      "Pretendard 200ms",
+      "Pretendard 2x",
+      "{fonts.font-sans}",
+      "var(--font-sans), serif",
+      '"Noto" 1x, serif',
+    ])("is not offered for %j", (list) => {
+      const fix = fixOf(inStack(JSON.stringify(list)))
+      expect(offered(fix)).toBeUndefined()
+    })
+
+    // Each of these would read back with another name, or not at all.
+    it.each([
+      ["a backslash in a name", inStack(String.raw`11yrs Foo\\Bar, serif`)],
+      [
+        "a string carried over a line",
+        styled('fontFamily: |-\n      "Foo\\\n      Bar", 11yrs, serif'),
+      ],
+      [
+        "a key that YAML needs quoted",
+        inStack("x").replace("font-sans: x", '"#mono": 11yrs Mono'),
+      ],
+    ])("is not offered for %s", (_, raw) => {
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
+    // The line stops at the value, and a token's note and sources follow it.
+    it("says to keep the comment after the value", () => {
+      const fix = fixOf(inStack("11yrs Mono, monospace # note [src:1]"))
+      expect(offered(fix)).toBeDefined()
+      expect(fix).toContain("keeping any comment after the value")
+    })
+
+    it("is not offered for a key that a flow map would split", () => {
+      const raw = makeDraft().replace(
+        "lang: ko",
+        () => 'lang: ko\nfonts: {"a,b": 11yrs Sans, mono: serif}'
+      )
+      expect(offered(fixOf(raw))).toBeUndefined()
+    })
+
+    it("keeps a no-break space that stands before a line break", () => {
+      const list = "11yrs, Foo\u00a0\n, serif"
+      const line = offered(fixOf(styled(`fontFamily: ${JSON.stringify(list)}`)))
+      expect(valueOf(styled(line ?? ""))).toBe('"11yrs", Foo\u00a0 , serif')
+    })
+  })
+
+  it("blocks a lone quoted name, whose quotes are YAML's", () => {
+    expect(fixOf(inStyle('"11st Gothic"'))).toContain("`11st`")
+  })
+
+  // JSON.stringify gives a YAML double-quoted scalar: the rule reads `list` exactly.
+  it.each([
+    "Pretendard,, sans-serif",
+    "Pretendard, sans-serif,",
+    ", Pretendard",
+    '"Noto" Sans, serif',
+    'Roboto "Noto Sans KR", serif',
+    '"Pretendard Variable, Pretendard',
+    "Pretendard /* a",
+    "inherit, Pretendard",
+    // The CSS Fonts examples of names that need quotes.
+    "Red/Black, sans-serif",
+    '"Lucida" Grande, sans-serif',
+    "Ahem!, sans-serif",
+    "test@foo, sans-serif",
+    "#POUND, sans-serif",
+    "Hawaii 5-0, sans-serif",
+    // Keyword positions Chromium drops.
+    "Pretendard, sans-serif Apple SD Gothic Neo",
+    "Monospace Neo, serif",
+    String.raw`\73 erif Foo`,
+    "default",
+    "Pretendard, revert-rule",
+  ])("blocks the list %j", (list) => {
+    expect(issuesOf(inStack(JSON.stringify(list)))).toHaveLength(1)
+  })
+
+  it.each([
+    "Pretendard, sans-serif;",
+    "Pretendard !important",
+    "Pretendard 400",
+    "{fonts.font-sans}",
+    "var(--font-sans), serif",
+    "font-family: Pretendard",
+  ])("offers removing what is no name, in %j", (list) => {
+    // The word may hold a name too (`sans-serif;`), so the word is not what goes.
+    expect(fixOf(inStack(JSON.stringify(list)))).toContain(
+      "remove only the extra text, keeping every family name"
+    )
+  })
+
+  it("names an unquoted `default` as a cause wherever it stands", () => {
+    expect(fixOf(inStack("Pretendard, default"))).toContain(
+      "`default` unquoted"
+    )
+  })
+
+  it("says a comma is missing after a generic keyword", () => {
+    const fix = fixOf(inStack("Pretendard, sans-serif Apple SD Gothic Neo"))
+    expect(fix).toContain("`sans-serif Apple SD Gothic Neo`")
+    expect(fix).toContain("missing comma")
+  })
+
+  // Quoting `1x` here would leave the list as broken as before.
+  it("does not ask to quote a word that stands beside a quoted name", () => {
+    const fix = fixOf(inStack(JSON.stringify('"Noto" 1x, serif')))
+    expect(fix).toContain("a quoted name with other text beside it")
+    expect(fix).not.toContain("whole name in quotes")
+  })
+
+  it.each([
+    "-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, sans-serif",
+    "나눔고딕, sans-serif",
+    `"'Inter', 'Noto Sans KR', system-ui"`,
+    String.raw`"Roboto, \"Noto Sans KR\", sans-serif"`,
+    `'"11st Gothic", sans-serif'`,
+    "inherit",
+    "PT Serif, serif",
+    "Some Math, ui-serif, emoji",
+    `'"Foo, Bar", "default", "sans-serif Neo"'`,
+  ])("passes %s", (value) => {
+    expect(issuesOf(inStack(value))).toEqual([])
+    expect(issuesOf(inStyle(value))).toEqual([])
+  })
+
+  it.each(["[Pretendard, sans-serif]", ""])(
+    "blocks the value %j, which is no line of text",
+    (value) => {
+      expect(fixOf(inStyle(value))).toContain("one line of text")
+      expect(fixOf(inStack(value))).toContain("one line of text")
+    }
+  )
+
+  it("blocks a map under a `fonts:` row", () => {
+    expect(fixOf(inStack("\n    ko: Pretendard"))).toContain("one line of text")
+  })
+
+  it("says to quote the value when a flow map cuts it at a comma", () => {
+    const raw = makeDraft().replace(
+      "lang: ko",
+      "lang: ko\nfonts: { font-sans: Inter, serif }"
+    )
+    expect(fixOf(raw)).toContain("inside a `{…}` map, quote the whole value")
+  })
+
+  it("leaves a nested map under a style to the style shape rule", () => {
+    const raw = inStyle("\n      ko: Pretendard")
+    expect(issuesOf(raw)).toEqual([])
+    expect(rulesOf(raw)).toContain("typography-style-shape")
   })
 })

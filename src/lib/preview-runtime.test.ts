@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { JSDOM } from "jsdom"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import { TOGGLE_STATES } from "./preview-standard"
 
 // The shipped runtime, executed rather than read. `preview-halves.ts` performs
@@ -167,7 +168,7 @@ describe("the preview iframe runtime — choosing one of a set", () => {
 
   it("chooses the option that was pressed, and only that one", () => {
     const { doc } = open(TABS)
-    doc.querySelectorAll("button")[2].click()
+    defined(doc.querySelectorAll("button")[2], "button 2").click()
     expect(chosen(doc)).toEqual(["false", "false", "true"])
   })
 
@@ -180,7 +181,7 @@ describe("the preview iframe runtime — choosing one of a set", () => {
   it("shows and hides nothing", () => {
     const { doc } = open(TABS)
     const before = rest(doc, "aria-selected")
-    doc.querySelectorAll("button")[1].click()
+    defined(doc.querySelectorAll("button")[1], "button 1").click()
     expect(rest(doc, "aria-selected")).toBe(before)
     expect(text(doc)).toContain("추천 목록")
   })
@@ -191,7 +192,7 @@ describe("the preview iframe runtime — choosing one of a set", () => {
         `<button data-pv-option ${attr}="true">가</button>` +
         `<button data-pv-option ${attr}="false">나</button></div>`
     )
-    doc.querySelectorAll("button")[1].click()
+    defined(doc.querySelectorAll("button")[1], "button 1").click()
     expect(chosen(doc, attr)).toEqual(["false", "true"])
   })
 
@@ -206,7 +207,7 @@ describe("the preview iframe runtime — choosing one of a set", () => {
           `<button data-pv-option>가</button><button data-pv-option>나</button></div>`
       )
       const before = doc.body.innerHTML
-      doc.querySelectorAll("button")[1].click()
+      defined(doc.querySelectorAll("button")[1], "button 1").click()
       expect(doc.body.innerHTML).toBe(before)
     }
   )
@@ -217,7 +218,7 @@ describe("the preview iframe runtime — choosing one of a set", () => {
         `<button data-pv-option aria-pressed="true">가</button>` +
         `<button data-pv-option aria-pressed="false" aria-disabled="true">나</button></div>`
     )
-    doc.querySelectorAll("button")[1].click()
+    defined(doc.querySelectorAll("button")[1], "button 1").click()
     expect(chosen(doc, "aria-pressed")).toEqual(["true", "false"])
   })
 
@@ -298,7 +299,10 @@ describe("the preview iframe runtime — choosing one of a set", () => {
     )
     theme("dark")
     await settle()
-    doc.querySelectorAll<HTMLElement>(".dark button")[1].click()
+    defined(
+      doc.querySelectorAll<HTMLElement>(".dark button")[1],
+      "button 1"
+    ).click()
     expect(chosen(doc, "aria-pressed")).toEqual(["false", "true"])
 
     theme("light")

@@ -10,6 +10,7 @@ import {
   serviceCanonicalPath,
 } from "./seo"
 import { GITHUB_REPO_URL } from "./site-config"
+import { defined } from "./defined"
 import type { JsonLdObject, SeoHead, SeoMeta } from "./seo"
 import type { ServiceDoc } from "./content-types"
 
@@ -374,7 +375,12 @@ describe("organization node", () => {
     const blocks = jsonLdBlocks(
       buildHomeSeo({ isFiltered: false, services: [] })
     )
-    const website = (blocks[0]["@graph"] as Array<JsonLdObject>)[0]
+    const website = defined(
+      (
+        defined(blocks[0], "the JSON-LD block")["@graph"] as Array<JsonLdObject>
+      )[0],
+      "the first graph node"
+    )
     const org = website.publisher as JsonLdObject
     const contact = org.contactPoint as JsonLdObject
 
@@ -387,7 +393,12 @@ describe("organization node", () => {
     const blocks = jsonLdBlocks(
       buildHomeSeo({ isFiltered: false, services: [] })
     )
-    const website = (blocks[0]["@graph"] as Array<JsonLdObject>)[0]
+    const website = defined(
+      (
+        defined(blocks[0], "the JSON-LD block")["@graph"] as Array<JsonLdObject>
+      )[0],
+      "the first graph node"
+    )
     const org = website.publisher as JsonLdObject
 
     expect(org.address).toBeUndefined()
@@ -418,7 +429,7 @@ describe("buildStaticPageSeo", () => {
   })
 
   it("declares WebPage, not Article", () => {
-    const block = jsonLdBlocks(head)[0]
+    const block = defined(jsonLdBlocks(head)[0], "the JSON-LD block")
     expect(block["@type"]).toBe("WebPage")
     expect(block.publisher).toBeDefined()
   })
@@ -442,7 +453,9 @@ function jsonLdBlocks(head: SeoHead): Array<JsonLdObject> {
 // The home head's single block is an `@graph`; reach its nodes by type, not by
 // index, so adding a node ahead of one does not fail unrelated assertions.
 function homeGraph(head: SeoHead): Array<JsonLdObject> {
-  return jsonLdBlocks(head)[0]["@graph"] as Array<JsonLdObject>
+  return defined(jsonLdBlocks(head)[0], "the home JSON-LD block")[
+    "@graph"
+  ] as Array<JsonLdObject>
 }
 
 // Type-level, and `pnpm typecheck` is the gate: an `@ts-expect-error` that does

@@ -5,6 +5,7 @@ import {
   isRestrictedPort,
   openOnAllowedPort,
 } from "./restricted-ports"
+import { defined } from "./defined"
 
 describe("isRestrictedPort", () => {
   it.each([
@@ -31,7 +32,7 @@ describe("openOnAllowedPort", () => {
     let next = 0
     const open = () => {
       if (next >= ports.length) return Promise.reject(new Error("bind failed"))
-      const port = ports[next++]
+      const port = defined(ports[next++], "the next port to hand out")
       log.push(`open ${port}`)
       return Promise.resolve({
         port,

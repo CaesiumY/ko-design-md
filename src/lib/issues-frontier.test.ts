@@ -9,7 +9,8 @@ import {
   readLocalWork,
   readRestIssues,
 } from "./issues-frontier"
-import type { LocalWork, OpenIssue } from "./issues-frontier"
+import { defined } from "./defined"
+import type { Frontier, LocalWork, OpenIssue } from "./issues-frontier"
 
 describe("mentionsIssue", () => {
   // Branch names and commit subjects as this repository writes them. The
@@ -109,9 +110,8 @@ describe("readIssuePage", () => {
   })
 
   it("reads a null body as empty", () => {
-    expect(
-      readIssuePage(page([node({ body: null })], null)).issues[0].body
-    ).toBe("")
+    const [first] = readIssuePage(page([node({ body: null })], null)).issues
+    expect(defined(first, "the issue").body).toBe("")
   })
 
   it("throws with GitHub's message when the response carries errors", () => {
@@ -210,6 +210,11 @@ describe("readLocalWork", () => {
     expect(detachedHeads("")).toEqual([])
   })
 })
+
+/** The first row of a frontier, which these tests build from one issue. */
+function firstRow(frontier: Frontier) {
+  return defined(frontier.rows[0], "the frontier's first row")
+}
 
 function issue(number: number, over: Partial<OpenIssue> = {}): OpenIssue {
   return {
@@ -583,7 +588,7 @@ describe("buildFrontier", () => {
 
   it("marks an assigned issue with who has it", () => {
     const taken = issue(877, { assignees: ["caesiumy", "bot"] })
-    expect(buildFrontier([taken], NO_WORK).rows[0].clues).toEqual([
+    expect(firstRow(buildFrontier([taken], NO_WORK)).clues).toEqual([
       "담당자 caesiumy, bot",
     ])
   })
@@ -602,7 +607,7 @@ describe("buildFrontier", () => {
       ],
       commits: [],
     }
-    expect(buildFrontier([issue(877)], work).rows[0].clues).toEqual([
+    expect(firstRow(buildFrontier([issue(877)], work)).clues).toEqual([
       "브랜치 claude/font-apply-877 (main 에 없는 커밋 2개, 워크트리 objective-driscoll-56248d)",
       "브랜치 backup/font-877-old (main 에 없는 커밋 0개)",
       "브랜치 claude/orphan-877 (main 과 비교 못 함)",
@@ -631,7 +636,7 @@ describe("buildFrontier", () => {
         },
       ],
     }
-    expect(buildFrontier([issue(876)], work).rows[0].clues).toEqual([
+    expect(firstRow(buildFrontier([issue(876)], work)).clues).toEqual([
       "커밋 2개 claude/quirky (워크트리 w1)",
       "커밋 1개 분리된 HEAD (워크트리 agent-abfc)",
     ])
@@ -752,7 +757,9 @@ describe("readRestIssues", () => {
 
   it("reads a missing dependency summary as no blocker", () => {
     const item = restItem({ issue_dependencies_summary: null })
-    expect(readRestIssues([[item]])[0].openBlockers).toBe(0)
+    expect(defined(readRestIssues([[item]])[0], "the issue").openBlockers).toBe(
+      0
+    )
   })
 
   it("throws when the response is not a list of pages", () => {

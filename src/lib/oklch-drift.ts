@@ -2,6 +2,7 @@ import { html, parse } from "parse5"
 import { findKey, readFrontmatter } from "./frontmatter"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { LEADING_OKLCH, oklchEntries } from "./oklch-sync"
+import { defined } from "./defined"
 import type { DefaultTreeAdapterTypes } from "parse5"
 // Detect preview CSS that disagrees with the design.md it was built from.
 // `audit:oklch` runs this after its definition audit. That audit and
@@ -90,7 +91,10 @@ function allDefinitions(markdown: string): Array<[string, string]> {
 function bodyDefinitions(text: string): Array<[string, string]> {
   return [
     ...text.matchAll(/^[ \t]*([a-z][\w-]*):[ \t]+(oklch\([^)]*\))/gm),
-  ].map((m) => [m[1], normalise(m[2])])
+  ].map((m): [string, string] => [
+    defined(m[1], "a custom property name"),
+    normalise(defined(m[2], "an oklch value")),
+  ])
 }
 
 /**
@@ -577,7 +581,10 @@ function roleDeclarations(
   }> = []
   const compared = []
   for (const list of atRoot.values()) {
-    const last = list[list.length - 1]
+    const last = defined(
+      list[list.length - 1],
+      "a declaration list's last entry"
+    )
     if (!isRole(last)) continue
     const forms = new Set(list.map((d) => d.root))
     const late = !last.dark && lightAfterDark.has(last.name)
@@ -744,7 +751,7 @@ export function styleSheets(
             )
           : "<style>"
         const dropped = [...inner.matchAll(/<([a-z][^\s/>]*)/gi)]
-          .map((m) => m[1].toLowerCase())
+          .map((m) => defined(m[1], "a tag name").toLowerCase())
           .find((tag) => !SELECT_KEEPS.has(tag))
         if (dropped !== undefined)
           throw new UnreadableStylesheetError(
@@ -867,14 +874,16 @@ function declarations(previewHtml: string): Array<Declaration> {
       pendingDark = true
       continue
     }
+    const [outer] = open
     out.push({
-      name: m[1],
-      value: m[2].trim(),
+      name: defined(m[1], "a custom property name"),
+      value: defined(m[2], "a custom property value").trim(),
       dark: darkDepth !== null,
       root:
         open.length === 1 &&
-        THEME_ROOTS[darkDepth !== null ? "dark" : "light"].has(open[0])
-          ? open[0]
+        outer !== undefined &&
+        THEME_ROOTS[darkDepth !== null ? "dark" : "light"].has(outer)
+          ? outer
           : undefined,
     })
   }

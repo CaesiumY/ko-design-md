@@ -16,6 +16,9 @@
 // (scripts/check-page-code.ts). A chunk given a fixed name (a hashless `manualChunks` group)
 // would be skipped silently, so such a naming rule in vite.config.ts changes
 // `CHUNK` too.
+
+import { defined } from "./defined"
+
 const CHUNK = String.raw`\.{1,2}\/(?:[\w.-]+\/)*[\w.-]+-[\w-]{8}\.js`
 
 // A dynamic `import("./x.js")` has a parenthesis between the keyword and the
@@ -79,7 +82,9 @@ export async function upFrontChunks({
     const imports = followDynamic
       ? [...code.matchAll(STATIC_IMPORT), ...code.matchAll(DYNAMIC_IMPORT)]
       : code.matchAll(STATIC_IMPORT)
-    for (const match of imports) queue.push(resolve(file, match[1]))
+    for (const match of imports) {
+      queue.push(resolve(file, defined(match[1], "an import specifier")))
+    }
   }
   return [...chunks]
     .map(([file, code]) => ({ file, code }))
@@ -93,9 +98,10 @@ function attributes(source: string): Map<string, string> {
   const attrs = new Map<string, string>()
   for (const match of source.matchAll(ATTR)) {
     // An unmatched group is undefined at runtime though typed as a string.
-    const values: Array<string | undefined> = match.slice(2)
+    const [, name, ...rest] = match
+    const values: Array<string | undefined> = rest
     attrs.set(
-      match[1].toLowerCase(),
+      defined(name, "an attribute name").toLowerCase(),
       values.find((value) => value !== undefined) ?? ""
     )
   }
@@ -111,9 +117,9 @@ function attributes(source: string): Map<string, string> {
 export function pageModuleScripts(html: string): Array<string> {
   const found = new Set<string>()
   for (const match of html.matchAll(TAG)) {
-    const attrs = attributes(match[2])
+    const attrs = attributes(defined(match[2], "a tag's attribute text"))
     const url =
-      match[1].toLowerCase() === "script"
+      defined(match[1], "a tag name").toLowerCase() === "script"
         ? attrs.get("type")?.toLowerCase() === "module"
           ? attrs.get("src")
           : undefined

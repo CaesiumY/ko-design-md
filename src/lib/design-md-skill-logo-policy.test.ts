@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   CATALOG_RULES,
   DESIGN_MD_AUTHOR_AGENT,
@@ -69,7 +70,7 @@ describe("/design-md logo policy", () => {
       []
     )
     for (const named of lists)
-      expect(named.split(",").sort()).toEqual(accepted?.split("|").sort())
+      expect(named?.split(",").sort()).toEqual(accepted?.split("|").sort())
     // The frontmatter line the author writes and the gate reads.
     expect(skill).toContain("logo: {logo_url}")
     expect(author).toContain("logo: {logo_url}")
@@ -110,7 +111,7 @@ describe("/design-md logo policy", () => {
         []
       )
       for (const named of lists)
-        expect(named.split(/[|,]/).sort(), path).toEqual(accepted)
+        expect(named?.split(/[|,]/).sort(), path).toEqual(accepted)
     }
   })
 
@@ -119,7 +120,10 @@ describe("/design-md logo policy", () => {
   // must be ones the gates emit.
   it("points the PNG logo blocks at a skill step that exists, under the gates' rule ids", () => {
     const skill = readRepoFile(DESIGN_MD_SKILL)
-    const issue = logoFolderIssues(["demo.png"])[0]
+    const issue = defined(
+      logoFolderIssues(["demo.png"])[0],
+      "an issue for demo.png"
+    )
     expect(issue.rule).toBe("logo-png-file")
     const fix = issue.fix
     const step = new RegExp(

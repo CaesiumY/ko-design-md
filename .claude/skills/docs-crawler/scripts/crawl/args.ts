@@ -21,6 +21,7 @@ export function parseArgs(argv: Array<string>): CliArgs {
   const extraPositionals: Array<string> = []
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
+    if (arg === undefined) throw new Error(`no argument at index ${i}`)
     if (arg === "--out") {
       outDir = args[i + 1] ?? ""
       i++

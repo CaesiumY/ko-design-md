@@ -1,3 +1,4 @@
+import { defined } from "./defined"
 import type { ColorToken } from "./content-types"
 
 // Colors lead with a signature palette instead of an exhaustive dump: brand and accent hues stay
@@ -49,7 +50,11 @@ export function rampStep(
   name: string
 ): { family: string; step: number } | null {
   const m = name.match(HYPHENATED_STEP) ?? name.match(BARE_STEP)
-  return m ? { family: m[1], step: Number(m[2]) } : null
+  if (!m) return null
+  return {
+    family: defined(m[1], "a ramp step's family"),
+    step: Number(defined(m[2], "a ramp step's number")),
+  }
 }
 
 // \d{1,4} so 4-digit steps (gray-1000, carrot-1000) collapse with their ramp
@@ -88,14 +93,22 @@ export function rampMembers(
   for (const c of colors) {
     const hyphenated = c.name.match(HYPHENATED_STEP)
     if (hyphenated) {
-      out.set(c.name, { family: hyphenated[1], step: Number(hyphenated[2]) })
+      out.set(c.name, {
+        family: defined(hyphenated[1], "a ramp step's family"),
+        step: Number(defined(hyphenated[2], "a ramp step's number")),
+      })
       continue
     }
     const m = c.name.match(BARE_STEP)
     if (!m) continue
-    const arr = bare.get(m[1]) ?? []
-    arr.push({ name: c.name, step: Number(m[2]), l: lightness(c.value) })
-    bare.set(m[1], arr)
+    const bareFamily = defined(m[1], "a bare ramp step's family")
+    const arr = bare.get(bareFamily) ?? []
+    arr.push({
+      name: c.name,
+      step: Number(defined(m[2], "a bare ramp step's number")),
+      l: lightness(c.value),
+    })
+    bare.set(bareFamily, arr)
   }
   for (const [family, arr] of bare) {
     const ls = [...arr].sort((a, b) => a.step - b.step).map((x) => x.l)
@@ -128,8 +141,11 @@ function anchorsOf(
   const anchors = new Set<string>()
   for (const arr of fams.values()) {
     const steps = arr.map((x) => x.step).sort((a, b) => a - b)
-    const mid = steps[Math.floor((steps.length - 1) / 2)]
-    let best = arr[0]
+    const mid = defined(
+      steps[Math.floor((steps.length - 1) / 2)],
+      "a ramp family's median step"
+    )
+    let best = defined(arr[0], "a ramp family's first member")
     let bestDist = Infinity
     for (const x of arr) {
       const d = Math.abs(x.step - mid)

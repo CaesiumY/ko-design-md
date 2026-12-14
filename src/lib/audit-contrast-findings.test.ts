@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { toFindings } from "../../scripts/audit-contrast-sweep"
+import { defined } from "./defined"
 import type { Collected } from "../../scripts/audit-contrast-collector"
 
 // `toFindings` is where a collected reading becomes a judged one. The emoji
@@ -56,20 +57,22 @@ describe("toFindings — emoji runs", () => {
     expect(prefix.length).toBeGreaterThan(60)
     const got = run(`${prefix} 실제 문구`)
     expect(got).toHaveLength(1)
-    expect(got[0].ratio).toBeCloseTo(21, 5)
+    expect(defined(got[0], "the finding").ratio).toBeCloseTo(21, 5)
   })
 
   it("still truncates what it reports", () => {
     const got = run(`${"가".repeat(200)}`)
     expect(got).toHaveLength(1)
-    expect((got[0].sample ?? "").length).toBeLessThanOrEqual(60)
+    expect(
+      (defined(got[0], "the finding").sample ?? "").length
+    ).toBeLessThanOrEqual(60)
   })
 })
 
 describe("toFindings — the measured colour pair", () => {
   it("carries the pair the judgement rests on onto the finding", () => {
     // Without these the report cannot answer which published colours a row is.
-    const [f] = run("결제 수단")
+    const f = defined(run("결제 수단")[0], "the finding")
     expect(f.fg).toBe("#000000")
     expect(f.bg).toBe("#ffffff")
   })
@@ -117,8 +120,9 @@ describe("toFindings — the text a form control shows", () => {
     })
 
   it("reports a shown placeholder as a text row that names its source", () => {
-    const [f, ...rest] = runControls(field({}))
+    const [first, ...rest] = runControls(field({}))
     expect(rest).toHaveLength(0)
+    const f = defined(first, "the finding")
     expect(f.kind).toBe("text")
     expect(f.source).toBe("placeholder")
     expect(f.sample).toBe("이메일")
@@ -135,7 +139,7 @@ describe("toFindings — the text a form control shows", () => {
 
   it("leaves a collection without controls as it was", () => {
     // `controls` is optional for the collections other callers build.
-    expect(run("결제 수단")[0].source).toBeUndefined()
+    expect(defined(run("결제 수단")[0], "the finding").source).toBeUndefined()
   })
 })
 
@@ -184,15 +188,16 @@ describe("toFindings — a background image travels with its layer", () => {
     })
 
   it("judges text on a gradient every colour of which fails", () => {
-    const [finding] = judged(
-      "linear-gradient(rgb(60, 60, 60), rgb(30, 30, 30))"
+    const finding = defined(
+      judged("linear-gradient(rgb(60, 60, 60), rgb(30, 30, 30))")[0],
+      "the finding"
     )
     expect(finding.verdict).toBe("fail")
     expect(finding.blockers).toEqual([])
   })
 
   it("holds text on an image as `image`", () => {
-    const [finding] = judged('url("a.png")')
+    const finding = defined(judged('url("a.png")')[0], "the finding")
     expect(finding.verdict).toBe("indeterminate")
     expect(finding.blockers).toEqual(["image"])
   })

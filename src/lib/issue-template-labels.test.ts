@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 
 const ROOT = process.cwd()
 const TEMPLATE_DIR = join(ROOT, ".github/ISSUE_TEMPLATE")
@@ -54,7 +55,9 @@ describe("issue template labels", () => {
 
       let declared: Array<string>
       try {
-        declared = JSON.parse(match![1]) as Array<string>
+        declared = JSON.parse(
+          defined(match?.[1], `${file}'s labels array`)
+        ) as Array<string>
       } catch (err) {
         // A regex match doesn't guarantee valid JSON inside the brackets
         // (trailing comma, single-quoted strings, …); fail with a message, not

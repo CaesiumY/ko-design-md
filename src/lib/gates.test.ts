@@ -10,6 +10,7 @@ import {
   stepListMismatch,
   withBase,
 } from "./gates"
+import { defined } from "./defined"
 import type { GateStep } from "./gates"
 
 const STEPS: ReadonlyArray<GateStep> = [
@@ -169,11 +170,12 @@ describe("ciPreBuildSteps", () => {
   })
 
   it("throws on a pre-build step setting what its run line does not show", () => {
-    for (const [key, value] of [
+    const hidden: Array<[string, string]> = [
       ["if", "github.event_name == 'push'"],
       ["continue-on-error", "true"],
       ["working-directory", "sub"],
-    ]) {
+    ]
+    for (const [key, value] of hidden) {
       const keyed = WORKFLOW.replace(
         "        run: pnpm typecheck\n",
         `        run: pnpm typecheck\n        ${key}: ${value}\n`
@@ -359,7 +361,9 @@ describe("withBase", () => {
       [],
       ["--base", "origin/feature"],
     ])
-    expect(got[2].ciArgs).toEqual(STEPS[2].ciArgs)
+    expect(defined(got[2], "the third step").ciArgs).toEqual(
+      defined(STEPS[2], "the third source step").ciArgs
+    )
   })
 })
 

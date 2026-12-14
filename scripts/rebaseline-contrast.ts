@@ -46,6 +46,7 @@ import {
   checkBaseMerged,
   parseRebaselineArgs,
 } from "../src/lib/rebaseline-base"
+import { defined } from "../src/lib/defined"
 import { readPreviewSlugs } from "./audit-contrast-slugs"
 import { ROOT, fail, readEntries, readFindings } from "./contrast-artifact-io"
 import type { RecordFiles } from "../src/lib/contrast-rebaseline"
@@ -109,7 +110,8 @@ async function download(run: string): Promise<string> {
     fail("Not downloaded; nothing written.", 1)
   }
   const dir = mkdtempSync(join(tmpdir(), `contrast-report-${run}-`))
-  const got = spawnSync(command(dir)[0], command(dir).slice(1), {
+  const [program, ...programArgs] = command(dir)
+  const got = spawnSync(defined(program, "the download program"), programArgs, {
     stdio: "inherit",
   })
   if (got.status !== 0) fail(`Error: ${command(dir).join(" ")} failed`, 1)

@@ -16,6 +16,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { defined } from "../src/lib/defined"
 import { foldFontReadings } from "../src/lib/font-usage"
 import {
   measureOne,
@@ -1590,7 +1591,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   let ok = true
   // Every line names its pass, so a failure says at once whether it is the
   // collector itself or only its handling of the injected declaration.
-  let variant: Variant = VARIANTS[0]
+  let variant: Variant = defined(VARIANTS[0], "the first variant")
   const note = (passed: boolean, text: string): void => {
     if (!passed) ok = false
     lines.push(`${passed ? "ok  " : "FAIL"} [${variant.name}] ${text}`)
@@ -1894,11 +1895,12 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       // nothing. The light accent button reads differently at rest and
       // hovered; equal readings mean the forcing did not take.
       lines.push("")
+      const accentButton = defined(ANCHORS[1], "the light accent button anchor")
       const rest = atAnchor(before, {
-        ...ANCHORS[1],
+        ...accentButton,
         state: "default",
       })
-      const hovered = atAnchor(before, ANCHORS[1])
+      const hovered = atAnchor(before, accentButton)
       const restText =
         rest === undefined ? "not measured" : rest.ratio.toFixed(2)
       const hoverText =
@@ -1928,7 +1930,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       // describes: white on the published primary-dark, a pair that cannot be
       // moved without changing a published colour.
       const guarded = atAnchor(after, {
-        ...ANCHORS[1],
+        ...accentButton,
         theme: "light",
         state: "default",
       })

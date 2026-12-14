@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   compositeOver,
   contrastRatio,
@@ -3345,7 +3346,7 @@ const runOf = (
     fontWeight: 400,
     fg: grey(0),
     lines: lines.map(({ name, blockers }) => ({
-      stack: stacks[name],
+      stack: defined(stacks[name], `the stack of ${name}`),
       blockers,
     })),
     blockers: [],

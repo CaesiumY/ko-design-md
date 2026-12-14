@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 
 // The keyboard focus indicator is `--ring`, drawn by `ring-ring` and the base
 // `outline-ring`. An alpha on the token or a use (`/30`) drops it under the 3:1
@@ -40,7 +41,7 @@ describe("focus ring opacity", () => {
           ...readFileSync(f, "utf8").matchAll(
             /--(?:sidebar-)?ring:\s*([^;]+);/g
           ),
-        ].map((m) => m[1].trim())
+        ].map((m) => defined(m[1], "a ring colour").trim())
       )
 
     expect(decls.length).toBeGreaterThan(0)
@@ -55,7 +56,7 @@ describe("focus ring opacity", () => {
     const mapped = Object.fromEntries(
       [...CSS.matchAll(/--color-((?:sidebar-)?ring):\s*([^;]+);/g)].map((m) => [
         m[1],
-        m[2].trim(),
+        defined(m[2], "a mapped ring token").trim(),
       ])
     )
 

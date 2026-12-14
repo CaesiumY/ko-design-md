@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_REVIEWER_AGENT,
@@ -137,11 +138,11 @@ describe("design-md tagline line rule", () => {
   it("CODING_STANDARDS names the exclusive forms the gate searches", () => {
     const standards = readRepoFile("CODING_STANDARDS.md")
     const listed = standards.match(/draft 검사기 경고\(([^)]*)\)/)
-    expect(
-      listed,
-      "the 출처 대조 line no longer lists the gate's forms"
-    ).not.toBeNull()
-    expect([...listed![1].matchAll(/`([^`]+)`/g)].map((m) => m[1])).toEqual([
+    const list = defined(
+      listed?.[1],
+      "the 출처 대조 line listing the gate's forms"
+    )
+    expect([...list.matchAll(/`([^`]+)`/g)].map((m) => m[1])).toEqual([
       ...TAGLINE_EXCLUSIVE_FORMS,
     ])
   })

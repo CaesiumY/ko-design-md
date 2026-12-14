@@ -479,10 +479,8 @@ describe("newUtf16Lines", () => {
   const utf16le = (text: string) =>
     Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")])
   const utf16be = (text: string) => {
-    const le = Buffer.from(text, "utf16le")
-    for (let i = 0; i < le.length; i += 2)
-      [le[i], le[i + 1]] = [le[i + 1], le[i]]
-    return Buffer.concat([Buffer.from([0xfe, 0xff]), le])
+    const be = Buffer.from(text, "utf16le").swap16()
+    return Buffer.concat([Buffer.from([0xfe, 0xff]), be])
   }
   const pathLine = `C:${BS}${USERS}${BS}zed${BS}${APPDATA}${BS}Local${BS}Temp${BS}out.log`
 

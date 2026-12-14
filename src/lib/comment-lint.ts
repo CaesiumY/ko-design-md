@@ -1,4 +1,5 @@
 import ts from "typescript"
+import { defined } from "./defined"
 
 /** A comment line that breaks `.claude/rules/code-comments.md`. */
 export type CommentProblem = { line: number; reason: string }
@@ -122,7 +123,8 @@ export function lintComments(
     })
   }
   for (const line of measured) {
-    const length = [...lines[line - 1].replace(/\r$/, "")].length
+    const row = defined(lines[line - 1], `comment line ${line}`)
+    const length = [...row.replace(/\r$/, "")].length
     if (length > MAX_LINE) {
       problems.push({
         line,

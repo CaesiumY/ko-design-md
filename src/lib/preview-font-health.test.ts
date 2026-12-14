@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 import {
   errorAnnotation,
   facesAddedSince,
@@ -213,7 +214,7 @@ describe("readingProblems", () => {
         },
       ],
     })
-    expect(readingProblems(r, SITE)[0].detail).toBe(
+    expect(readingProblems(r, SITE)[0]?.detail).toBe(
       "net::ERR_BLOCKED_BY_ORB, 서버 상태 404"
     )
   })
@@ -305,7 +306,7 @@ describe("a request still unanswered when the reading ends", () => {
   it("is its own finding, not a status the server answered with", () => {
     const [problem] = readingProblems(pending, SITE)
     expect(problem).toMatchObject({ kind: "no-response" })
-    const line = formatProblem(problem)
+    const line = formatProblem(defined(problem, "a font problem"))
     expect(line).toContain("응답이 오지 않았다")
     expect(line).not.toMatch(/no answer|답했다/)
   })
@@ -491,7 +492,7 @@ describe("judgeFontHealth", () => {
       opts()
     )
     expect(problems).toHaveLength(1)
-    expect(problems[0].where).toEqual(["1440 light", "375 dark", "375 light"])
+    expect(problems[0]?.where).toEqual(["1440 light", "375 dark", "375 light"])
   })
 })
 
@@ -571,7 +572,7 @@ describe("formatProblem", () => {
       }),
       SITE
     )
-    const line = formatProblem(problem)
+    const line = formatProblem(defined(problem, "a font problem"))
     expect(line).toContain("toss")
     expect(line).toContain("https://static.toss.im/tps/gone.css")
     expect(line).toContain("404")
@@ -596,7 +597,7 @@ describe("a family name from someone else's style sheet in the output", () => {
 
   it("stays on one line, so a `::` command cannot start a new one", () => {
     expect(problems).toHaveLength(1)
-    const line = formatProblem(problems[0])
+    const line = formatProblem(defined(problems[0], "a font problem"))
     expect(line).not.toMatch(/[\r\n]/)
     expect(line).toContain("x ::stop-commands::tok")
   })

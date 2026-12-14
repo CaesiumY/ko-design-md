@@ -7,6 +7,7 @@ import {
   USE_DESIGN_MD_SKILL_DIR,
   readRepoFile,
 } from "./skill-asset-paths"
+import { defined } from "./defined"
 
 // The eval suite is run by hand (`claude plugin eval`, see the README next to
 // it) because every case is a paid model call. What CI can still hold without a
@@ -150,7 +151,7 @@ describe("use-design-md eval suite wiring", () => {
     ).toHaveLength(1)
     const graders = skillGraders(data)
     expect(graders).toHaveLength(1)
-    const [grader] = graders
+    const grader = defined(graders[0], "the trigger grader")
     // A regex that matches nothing makes every should-not case pass silently.
     // Check it against the call shape the child session actually produces: the
     // skill loads as an inline plugin, so its name arrives namespaced.

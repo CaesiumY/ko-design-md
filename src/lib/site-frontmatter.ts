@@ -4,6 +4,7 @@ import {
   isKnownFrontmatterKey,
   readFrontmatter,
 } from "./frontmatter"
+import { defined } from "./defined"
 import type { FrontmatterKey, FrontmatterRead } from "./frontmatter"
 import type { ServiceDoc, SiteFrontmatter } from "./content-types"
 
@@ -50,7 +51,9 @@ const TEXT_KEYS: ReadonlyArray<string> = CONSUMED_KEYS.filter(
 function isRealIsoDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   if (!match) return false
-  const [year, month, day] = match.slice(1).map(Number)
+  const year = Number(defined(match[1], "the year"))
+  const month = Number(defined(match[2], "the month"))
+  const day = Number(defined(match[3], "the day"))
   const parsed = new Date(Date.UTC(year, month - 1, day))
   return (
     parsed.getUTCFullYear() === year &&
@@ -111,7 +114,7 @@ export function readSiteFrontmatter(
 ): SiteFrontmatter {
   const result = readFrontmatter(raw)
   if (!result.ok) {
-    const [first] = result.errors
+    const first = defined(result.errors[0], "the error the reader gave")
     throw new Error(
       `[site-frontmatter] ${path}:${first.line}: frontmatter does not read as YAML — ${first.message}`
     )

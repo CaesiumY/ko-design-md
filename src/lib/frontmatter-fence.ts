@@ -2,7 +2,6 @@
 // only, never the block's contents. Kept apart from the reader
 // (`frontmatter.ts`) because the site needs the body in the browser bundle,
 // where the YAML library must not go (docs/adr/0011). No imports, on purpose.
-
 /**
  * The frontmatter block and the body that follows it, or null when the document
  * has no frontmatter.
@@ -19,5 +18,11 @@ export function splitFrontmatter(
 ): { frontmatter: string; body: string } | null {
   const source = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
   const m = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
-  return m ? { frontmatter: m[1], body: m[2] } : null
+  if (!m) return null
+  const [, frontmatter, body] = m
+  // Both groups always take part in a match; this only narrows the type.
+  if (frontmatter === undefined || body === undefined) {
+    throw new Error("the fence pattern matched without its two groups")
+  }
+  return { frontmatter, body }
 }

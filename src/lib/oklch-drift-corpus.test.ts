@@ -10,6 +10,7 @@ import {
   roleChainsForSlug,
 } from "./oklch-drift"
 import { lightScopeFile, resolvePreviewLayout } from "./preview-layout"
+import { defined } from "./defined"
 import type { RoleChains } from "./oklch-drift"
 
 // `oklch-drift.test.ts` proves the algorithm on synthetic strings; this file pins
@@ -36,7 +37,7 @@ const SENTINEL = "SENTINEL_NEVER_EQUAL"
 function consideredCount(html: string): number {
   const names = new Map<string, string>()
   for (const m of html.matchAll(/--([\w-]+):\s*(?=oklch\()/g)) {
-    names.set(m[1], SENTINEL)
+    names.set(defined(m[1], "a custom property name"), SENTINEL)
   }
   return findPreviewDrift(html, names).length
 }
@@ -261,14 +262,19 @@ describe("oklch-drift — catalogue coverage", () => {
           if (darkDepth === depth) darkDepth = null
           depth--
         } else if (tok.startsWith("[")) pendingDark = true
-        else if (darkDepth === null) names.push(m[1])
+        else if (darkDepth === null) {
+          names.push(defined(m[1], "a custom property name"))
+        }
       }
       return names
     }
     const changed = all.flatMap((slug) => {
       const { html } = lightScope(slug)
       const every = new Map(
-        [...html.matchAll(/--([\w-]+):/g)].map((m) => [m[1], SENTINEL])
+        [...html.matchAll(/--([\w-]+):/g)].map((m): [string, string] => [
+          defined(m[1], "a custom property name"),
+          SENTINEL,
+        ])
       )
       const now = findPreviewDrift(html, every).map((f) => f.name)
       return now.join(" ") === before(html).join(" ") ? [] : [slug]

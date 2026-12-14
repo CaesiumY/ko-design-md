@@ -6,9 +6,14 @@
 // covered by `pnpm test`.
 
 import { BLOCKERS, isBlocker } from "./contrast"
+import { defined } from "./defined"
 import type { Blocker, ControlTextSource, Verdict } from "./contrast"
 
-export type Theme = "light" | "dark"
+/** The themes and element kinds a totals table can hold, in the order it writes them. */
+const THEMES = ["light", "dark"] as const
+const KINDS = ["text", "non-text"] as const
+export type Theme = (typeof THEMES)[number]
+type Kind = (typeof KINDS)[number]
 export type State = "default" | "hover"
 export type Judgement = Verdict | "indeterminate"
 
@@ -18,7 +23,7 @@ export interface Finding {
   theme: Theme
   state: State
   width: number
-  kind: "text" | "non-text"
+  kind: Kind
   /** Where the element sits, as a chain of tag and class names. */
   path: string
   /** The first of the text, or null for a non-text surface. */
@@ -125,7 +130,7 @@ export interface SlugTotals {
    * say whether the surface is a component at all. One combined number could
    * not be ratcheted for one without ratcheting it for the other.
    */
-  kind: "text" | "non-text"
+  kind: Kind
   /**
    * Rows — distinct (element shape x ratio) readings. The colour pair is not
    * part of the fold; see the comment on `keyOf`.
@@ -242,11 +247,7 @@ export function totalsBySlug(
   swept?: { slugs: Array<string>; themes: Array<Theme> }
 ): Array<SlugTotals> {
   const byKey = new Map<string, SlugTotals>()
-  const blank = (
-    slug: string,
-    theme: Theme,
-    kind: "text" | "non-text"
-  ): SlugTotals => ({
+  const blank = (slug: string, theme: Theme, kind: Kind): SlugTotals => ({
     slug,
     theme,
     kind,
@@ -267,7 +268,7 @@ export function totalsBySlug(
   if (swept !== undefined) {
     for (const slug of swept.slugs) {
       for (const theme of swept.themes) {
-        for (const kind of ["text", "non-text"] as const) {
+        for (const kind of KINDS) {
           byKey.set(`${slug}|${theme}|${kind}`, blank(slug, theme, kind))
         }
       }
@@ -383,10 +384,23 @@ export function parseTotalsTable(table: string): Array<SlugTotals> {
       }
       return n
     }
+    const oneOf = <T extends string>(
+      i: number,
+      field: string,
+      allowed: ReadonlyArray<T>
+    ): T => {
+      const found = allowed.find((value) => value === c[i])
+      if (found === undefined) {
+        throw new Error(
+          `totals table row for ${c[0]} ${c[1]} ${c[2]} has ${field} = ${JSON.stringify(c[i])}, expected one of ${allowed.join(", ")}`
+        )
+      }
+      return found
+    }
     return {
-      slug: c[0],
-      theme: c[1] as Theme,
-      kind: c[2] as "text" | "non-text",
+      slug: defined(c[0], "the slug cell"),
+      theme: oneOf(1, "theme", THEMES),
+      kind: oneOf(2, "kind", KINDS),
       measured: count(3, "measured"),
       elements: count(4, "elements"),
       fail: count(5, "fail"),
@@ -560,23 +574,34 @@ export function parseHeldReasons(text: string): HeldReasons {
       .split("|")
       .map((c) => c.trim())
   const start = lines.findIndex((l) => l.startsWith("|"))
-  const header = start === -1 ? [] : cellsOf(lines[start])
+  const header =
+    start === -1 ? [] : cellsOf(defined(lines[start], "the header row"))
   if (header.join("|") !== HELD_REASON_COLUMNS.join("|")) {
     throw new Error(
       `hold-reason table header is ${JSON.stringify(header)}, expected ${JSON.stringify(HELD_REASON_COLUMNS)}`
     )
   }
   let end = start
-  while (end + 1 < lines.length && lines[end + 1].startsWith("|")) end += 1
+  while (
+    end + 1 < lines.length &&
+    defined(lines[end + 1], "a table row").startsWith("|")
+  )
+    end += 1
   const seen = new Set<string>()
   const tally = lines.slice(start + 2, end + 1).map((l) => {
-    const c = cellsOf(l)
-    if (c.length !== 2 || !/^[a-z-]+$/.test(c[0]) || !/^\d+$/.test(c[1])) {
+    const cells = cellsOf(l)
+    const [blocker, count] = cells
+    if (
+      blocker === undefined ||
+      count === undefined ||
+      !/^[a-z-]+$/.test(blocker) ||
+      !/^\d+$/.test(count) ||
+      cells.length !== 2
+    ) {
       throw new Error(
         `hold-reason table row ${JSON.stringify(l)} is not a reason and a whole count`
       )
     }
-    const blocker = c[0]
     if (!isBlocker(blocker)) {
       throw new Error(
         `hold-reason table row ${JSON.stringify(l)}: ${blocker} is not a hold reason (${BLOCKERS.join(", ")})`
@@ -586,15 +611,20 @@ export function parseHeldReasons(text: string): HeldReasons {
       throw new Error(`hold-reason table row for ${blocker} is written twice`)
     }
     seen.add(blocker)
-    return { blocker, count: Number(c[1]) }
+    return { blocker, count: Number(count) }
   })
   const held = lines
     .map((l) => HELD_ROWS_LINE.exec(l))
     .filter((m) => m !== null)
-  if (held.length !== 1) {
+  const [heldRow] = held
+  if (held.length !== 1 || heldRow === undefined) {
     throw new Error(
       `expected one line "${heldRowsLine(0, "<run id>").replace("0", "<n>")}" with a run id, found ${held.length}`
     )
   }
-  return { tally, held: Number(held[0][1]), run: held[0][2] }
+  return {
+    tally,
+    held: Number(defined(heldRow[1], "the held-row count")),
+    run: defined(heldRow[2], "the run id"),
+  }
 }

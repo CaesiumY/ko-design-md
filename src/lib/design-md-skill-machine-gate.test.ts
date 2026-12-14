@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
 // section gate enforces, so adding a required section can never leave the
 // template behind.
@@ -10,6 +11,7 @@ import {
   validateDraft,
 } from "./draft-validator"
 import * as contrastBaseline from "./contrast-baseline"
+import { DESIGN_MD_AGENT_TIERS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
@@ -128,11 +130,15 @@ describe("/design-md machine gates", () => {
     const research = skillBetween("## Stage 5 —", "### Stage 5b")
     const build = skillBetween("### Stage 5b", "## Stage 6 —")
 
-    const [, script, source, table] =
+    const buildCommand = defined(
       /pnpm (build:[a-z-]+) \\\r?\n\s*"([^"]+)" \\\r?\n\s*"([^"]+)"/.exec(
         build
-      ) ?? []
-    expect(script, "Stage 5b must run a package script").toBeDefined()
+      ),
+      "Stage 5b's package script command"
+    )
+    const script = captured(buildCommand, 1)
+    const source = captured(buildCommand, 2)
+    const table = captured(buildCommand, 3)
     const pkg = JSON.parse(readRepoFile("package.json")) as {
       scripts: Record<string, string>
     }
@@ -147,8 +153,10 @@ describe("/design-md machine gates", () => {
     const handedTo = (from: string, to: string): string => {
       const block = skillBetween(from, to)
       const field = new RegExp(`^(\\w+_path): \\S+/${file}$`, "m").exec(block)
-      expect(field, `${from} must hand ${file} over in a field`).not.toBeNull()
-      return field![1]
+      return captured(
+        defined(field, `${from} handing ${file} over in a field`),
+        1
+      )
     }
     const field = handedTo("### 6a. Dispatch", "### 6a2.")
     expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
@@ -165,11 +173,18 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile(DESIGN_MD_RUBRIC_DESIGN)).toContain(`\`${field}\``)
   })
 
-  it("pins model: inherit on every pipeline agent", () => {
+  it("pins every pipeline agent to its model and effort from the table", () => {
     for (const path of DESIGN_MD_AGENT_PATHS) {
-      expect(readFrontmatter(path), `${path} frontmatter`).toMatch(
-        /^model: inherit$/m
-      )
+      const frontmatter = readFrontmatter(path)
+      const tier = DESIGN_MD_AGENT_TIERS[path]
+      const models = [...frontmatter.matchAll(/^model:\s*(.*)$/gm)]
+      expect(models, `${path} needs exactly one model line`).toHaveLength(1)
+      const model = captured(defined(models[0], `${path} model line`), 1)
+      expect(model.trim(), `${path} model`).toBe(tier.model)
+      const efforts = [...frontmatter.matchAll(/^effort:\s*(.*)$/gm)]
+      expect(efforts, `${path} needs exactly one effort line`).toHaveLength(1)
+      const effort = captured(defined(efforts[0], `${path} effort line`), 1)
+      expect(effort.trim(), `${path} effort`).toBe(tier.effort)
     }
   })
 
@@ -257,18 +272,20 @@ describe("/design-md machine gates", () => {
       throw new Error(
         "SKILL.md must keep its 'The rest of the per-slug rows' section"
       )
-    const stated = /\b(\w+) more registries remain/.exec(section[1])
+    const sectionBody = captured(section, 1)
+    const stated = /\b(\w+) more registries remain/.exec(sectionBody)
     if (stated === null)
       throw new Error("the section must state how many registries remain")
-    const expected = NUMBER_WORDS[stated[1].toLowerCase()]
+    const statedWord = captured(stated, 1)
+    const expected = NUMBER_WORDS[statedWord.toLowerCase()]
     if (expected === undefined)
       throw new Error(
-        `the section says "${stated[1]} more registries" — a count this test cannot read; extend NUMBER_WORDS`
+        `the section says "${statedWord} more registries" — a count this test cannot read; extend NUMBER_WORDS`
       )
-    const bullets = section[1].match(/^- \*\*/gm) ?? []
+    const bullets = sectionBody.match(/^- \*\*/gm) ?? []
     expect(
       bullets.length,
-      `the section says "${stated[1]} more registries" but lists ${bullets.length}`
+      `the section says "${statedWord} more registries" but lists ${bullets.length}`
     ).toBe(expected)
   })
 
@@ -377,7 +394,7 @@ describe("/design-md machine gates", () => {
       // misspelling (`empty-components`) is caught rather than skipped.
       const ids = new Set(
         [...readRepoFile(doc).matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)]
-          .map((m) => m[1])
+          .map((m) => captured(m, 1))
           .filter((id) => id.split("-").some((p) => p.startsWith("component")))
       )
       named += ids.size
@@ -624,8 +641,10 @@ describe("/design-md machine gates", () => {
       ...new Set([
         ...[
           ...validator.matchAll(/(?:block|warn)\(\s*\n?\s*"([a-z0-9-]+)"/g),
-        ].map((m) => m[1]),
-        ...[...cli.matchAll(/rule: "([a-z0-9-]+)"/g)].map((m) => m[1]),
+        ].map((m) => captured(m, 1)),
+        ...[...cli.matchAll(/rule: "([a-z0-9-]+)"/g)].map((m) =>
+          captured(m, 1)
+        ),
         // Stage 9a3 adds its contrast items to the same machine report, so its
         // id is held to the same rule. Imported, not grepped: the constant is
         // the one the report is built with.
@@ -713,12 +732,13 @@ describe("/design-md machine gates", () => {
     const stated = /[Ss]can for these (\w+) patterns/.exec(section)
     if (stated === null)
       throw new Error("the section must state its pattern count")
-    const expected = /^\d+$/.test(stated[1])
-      ? Number(stated[1])
-      : NUMBER_WORDS[stated[1]]
+    const statedCount = captured(stated, 1)
+    const expected = /^\d+$/.test(statedCount)
+      ? Number(statedCount)
+      : NUMBER_WORDS[statedCount]
     if (expected === undefined)
       throw new Error(
-        `the rubric says "${stated[1]} patterns" — a count this test cannot read; extend NUMBER_WORDS`
+        `the rubric says "${statedCount} patterns" — a count this test cannot read; extend NUMBER_WORDS`
       )
     // Counts every bold bullet in the section — the list is the only bold
     // bullets it has. A non-pattern bold bullet would have to be fenced off.
@@ -878,16 +898,22 @@ describe("/design-md machine gates", () => {
     const observe = skill.slice(at9a3, at9b)
     expect(observe, "Stage 9a3 must exist").not.toBe("")
 
-    const script = /pnpm ([a-z:-]+)/.exec(observe)?.[1]
-    expect(script, "9a3 must run a pnpm script").toBeDefined()
+    const script = defined(
+      /pnpm ([a-z:-]+)/.exec(observe)?.[1],
+      "the pnpm script 9a3 runs"
+    )
     const pkg = JSON.parse(readRepoFile("package.json")) as {
       scripts: Record<string, string>
     }
-    const command = pkg.scripts[script as string]
-    expect(command, `package.json has no "${script}" script`).toBeDefined()
-    const source = /scripts\/[\w-]+\.ts/.exec(command)?.[0]
-    expect(source, `"${script}" must run a script under scripts/`).toBeDefined()
-    const cli = readRepoFile(source as string)
+    const command = defined(
+      pkg.scripts[script],
+      `a "${script}" script in package.json`
+    )
+    const source = defined(
+      /scripts\/[\w-]+\.ts/.exec(command)?.[0],
+      `a script under scripts/ run by "${script}"`
+    )
+    const cli = readRepoFile(source)
     const flags = [...new Set(observe.match(/--[a-z][a-z-]*/g) ?? [])]
     expect(flags.length).toBeGreaterThan(0)
     for (const flag of flags) {
@@ -936,11 +962,12 @@ describe("/design-md machine gates", () => {
   // looking for an item that does not exist, and reading its absence as a
   // preview that clears the floor.
   it("names the thin-preview item by the section the 9a3 report gives it", () => {
-    const [thin] = observedRender([], {
+    const [firstIssue] = observedRender([], {
       widths: [976],
       themes: ["light", "dark"],
       states: ["default"],
     }).issues
+    const thin = defined(firstIssue, "the thin-preview issue")
     expect(thin.rule).toBe(STAGED_THIN_RULE)
 
     // Only the reviewer's Item 4 instruction: another item pointed at by the
@@ -963,7 +990,7 @@ describe("/design-md machine gates", () => {
       // is not this one.
       const quoted = [
         ...text.matchAll(/`section` starts with `((?!unused font)[^`]+)`/g),
-      ].map((m) => m[1])
+      ].map((m) => captured(m, 1))
       expect(
         quoted,
         `${where} must say which section the item has`
@@ -992,7 +1019,7 @@ describe("/design-md machine gates", () => {
 
     const stage = skillBetween("### 9a3.", "### 9b.")
     const quoted = [...stage.matchAll(/section is headed `([^`]+)`/g)].map(
-      (m) => m[1]
+      (m) => captured(m, 1)
     )
     expect(
       quoted,
@@ -1026,7 +1053,7 @@ describe("/design-md machine gates", () => {
     for (const [where, text] of sites) {
       const quoted = [
         ...text.matchAll(/`section` starts with `(unused font[^`]+)`/g),
-      ].map((m) => m[1])
+      ].map((m) => captured(m, 1))
       expect(
         quoted,
         `${where} must say how the reviewer finds the unused-font item`
@@ -1052,12 +1079,12 @@ describe("/design-md machine gates", () => {
       DESIGN_MD_RUBRIC_PREVIEW,
     ].map((path) => {
       const rules = [...readRepoFile(path).matchAll(/`passed = ([^`]+)`/g)].map(
-        (m) => m[1]
+        (m) => captured(m, 1)
       )
       expect(rules, `${path} must write the pass rule once`).toHaveLength(1)
-      return [path, rules[0]] as const
+      return [path, defined(rules[0], `the pass rule in ${path}`)] as const
     })
-    const [, rule] = stated[0]
+    const [, rule] = defined(stated[0], "the first pass rule")
     for (const [path, other] of stated) {
       expect(other, `${path} writes a different pass rule`).toBe(rule)
     }
@@ -1085,7 +1112,7 @@ describe("/design-md machine gates", () => {
       const exit = /^- If `([^`]+)`.*$/m.exec(decision)
       // 6c names the fields through the review it read; 9c names them bare.
       expect(
-        exit?.[1].replaceAll("review.", ""),
+        exit?.[1]?.replaceAll("review.", ""),
         `${where} must leave its loop on the pass rule`
       ).toBe(`passed && ${rule}`)
 
@@ -1112,7 +1139,9 @@ describe("/design-md machine gates", () => {
     ] as const
     const exported = new Map(Object.entries(contrastBaseline))
     for (const [where, text] of docs) {
-      const named = [...text.matchAll(/`(MIN_[A-Z_]+)`/g)].map((m) => m[1])
+      const named = [...text.matchAll(/`(MIN_[A-Z_]+)`/g)].map((m) =>
+        captured(m, 1)
+      )
       expect(named, `${where} must name the floor's constant`).not.toEqual([])
       for (const name of named) {
         expect(
@@ -1147,7 +1176,9 @@ describe("/design-md machine gates", () => {
   // exits the loop on its score anyway.
   it("reads only the size results Stage 9a3 records", () => {
     const values = (text: string): Array<string> => [
-      ...new Set([...text.matchAll(/`size_result = (\w+)`/g)].map((m) => m[1])),
+      ...new Set(
+        [...text.matchAll(/`size_result = (\w+)`/g)].map((m) => captured(m, 1))
+      ),
     ]
     const recorded = values(skillBetween("### 9a3.", "### 9b."))
     expect(recorded, "Stage 9a3 must record size_result").not.toEqual([])
@@ -1251,17 +1282,18 @@ describe("/design-md machine gates", () => {
       throw new Error(
         "SKILL.md must name the rubric's advisory sections where it reports their warns"
       )
-    const stated = NUMBER_WORDS[rollCall[1]]
+    const statedWord = captured(rollCall, 1)
+    const stated = NUMBER_WORDS[statedWord]
     if (stated === undefined)
       throw new Error(
-        `SKILL.md says "${rollCall[1]} advisory sections" — a count this test cannot read; extend NUMBER_WORDS`
+        `SKILL.md says "${statedWord} advisory sections" — a count this test cannot read; extend NUMBER_WORDS`
       )
     expect(
       stated,
-      `SKILL.md says "${rollCall[1]} advisory sections" but the rubric declares ${headings.length}`
+      `SKILL.md says "${statedWord} advisory sections" but the rubric declares ${headings.length}`
     ).toBe(headings.length)
     expect(
-      [...rollCall[2].matchAll(/`([^`]+)`/g)].map((m) => m[1]),
+      [...captured(rollCall, 2).matchAll(/`([^`]+)`/g)].map((m) => m[1]),
       "SKILL.md must name the rubric's advisory sections, in the rubric's order"
     ).toEqual(headings)
   })
@@ -1288,7 +1320,8 @@ describe("/design-md machine gates", () => {
       throw new Error(
         `the author's block must be one reduce media query around one rule, got: ${block}`
       )
-    const [, selector, body] = shape
+    const selector = captured(shape, 1)
+    const body = captured(shape, 2)
     // Global, not named: a named rule loses to any dark-sheet rule that sets
     // motion on the same element, so it holds only until the next dark-only
     // restyle — or until it is written a second time in that sheet.

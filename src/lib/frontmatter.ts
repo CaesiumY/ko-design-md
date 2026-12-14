@@ -8,6 +8,7 @@ import {
 } from "yaml"
 import { FRONTMATTER_MAP_KEYS } from "./frontmatter-map-table"
 import { splitFrontmatter } from "./frontmatter-fence"
+import { defined } from "./defined"
 import type { ServiceFrontmatter } from "./content-types"
 import type { Document, Node, YAMLMap } from "yaml"
 
@@ -172,8 +173,12 @@ class Reading {
         continue
       }
       const heading = source.match(GROUP_HEADING)
-      if (heading && col > 1)
-        this.groupHeadings.set(line + 1, heading[1].trim())
+      if (heading && col > 1) {
+        this.groupHeadings.set(
+          line + 1,
+          defined(heading[1], "a group heading's text").trim()
+        )
+      }
     }
   }
 
@@ -361,7 +366,10 @@ export function readFrontmatter(raw: string): FrontmatterResult {
       ok: false,
       reason: "yaml",
       errors: doc.errors.map((e) => ({
-        message: e.message.split("\n")[0],
+        message: defined(
+          e.message.split("\n")[0],
+          "the first line of a YAML error"
+        ),
         line: reading.fileLine(e.pos[0]),
       })),
     }

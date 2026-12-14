@@ -21,6 +21,7 @@ import {
   SCHEME,
   TALLY_KINDS,
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
+import { defined } from "./defined"
 import {
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
@@ -34,6 +35,7 @@ import {
   DESIGN_MD_SKILL,
   readRepoFile,
 } from "./skill-asset-paths"
+import { markdownSection } from "./markdown-section"
 
 // Contract tests for board prep's wiring into /design-md: the stage it adds,
 // the package scripts the skill and its reference doc run, and the facts the
@@ -58,17 +60,6 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
 ]
 
-// The text from one heading to the next heading of the same or a higher level.
-function section(text: string, heading: string): string {
-  const start = text.indexOf(heading)
-  expect(start, `${heading} must exist`).toBeGreaterThan(-1)
-  const level = /^#+/.exec(heading)?.[0] ?? "##"
-  const next = new RegExp(`\\n#{1,${level.length}} `, "g")
-  next.lastIndex = start + heading.length
-  const end = next.exec(text)?.index ?? text.length
-  return text.slice(start, end)
-}
-
 describe("/design-md board prep wiring", () => {
   it("keeps the stage numbers and puts 4b2 between 4b and 4c", () => {
     const text = skill()
@@ -82,13 +73,13 @@ describe("/design-md board prep wiring", () => {
   })
 
   it("points 4b2 at the research reference", () => {
-    expect(section(skill(), "### Stage 4b2 —")).toContain(
+    expect(markdownSection(skill(), "### Stage 4b2 —")).toContain(
       DESIGN_MD_BOARD_PREP_RESEARCH
     )
   })
 
   it("runs the browser check before the crawl", () => {
-    const stage = section(skill(), "### Stage 4b —")
+    const stage = markdownSection(skill(), "### Stage 4b —")
     const check = stage.indexOf("pnpm board-prep:check-browser")
     const crawl = stage.indexOf("pnpm crawl:docs")
     expect(check, "4b must run the browser check").toBeGreaterThan(-1)
@@ -110,13 +101,15 @@ describe("/design-md board prep wiring", () => {
         scripts[name],
         `package.json has no "${name}" script`
       ).toBeDefined()
-      const file = /tsx (\S+\.ts)/.exec(scripts[name])?.[1]
+      const file = /tsx (\S+\.ts)/.exec(
+        defined(scripts[name], `script ${name}`)
+      )?.[1]
       expect(BOARD_PREP_SCRIPTS, `"${name}" runs ${file}`).toContain(file)
     }
-    const defined = Object.keys(scripts).filter((s) =>
+    const declared = Object.keys(scripts).filter((s) =>
       s.startsWith("board-prep:")
     )
-    expect([...named].sort()).toEqual([...defined].sort())
+    expect([...named].sort()).toEqual([...declared].sort())
   })
 
   // Every flag the reference writes anywhere, command line or prose, is one
@@ -155,7 +148,7 @@ describe("/design-md board prep wiring", () => {
       .map(Number)
     expect(widths).toEqual([...DEFAULT_WIDTHS])
 
-    const collect = section(doc, "## 화면 수집")
+    const collect = markdownSection(doc, "## 화면 수집")
     const stated = [...collect.matchAll(/^- \*\*(\d)\*\* —/gm)].map((m) =>
       Number(m[1])
     )
@@ -192,7 +185,7 @@ describe("/design-md board prep board reference", () => {
       ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
     ] as const) {
       const stated = [
-        ...section(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
+        ...markdownSection(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
       ].map((m) => Number(m[1]))
       const declared = [
         ...readRepoFile(script).matchAll(/^\/\/ {3}(\d) {2}/gm),
@@ -203,7 +196,7 @@ describe("/design-md board prep board reference", () => {
   })
 
   it("states the placement numbers the placer uses", () => {
-    const rules = section(board(), "## 캔버스 색인 형식")
+    const rules = markdownSection(board(), "## 캔버스 색인 형식")
     const num = (pattern: RegExp) => Number(pattern.exec(rules)?.[1])
     expect(num(/같은 줄의 프레임 사이 가로 (\d+)px\. 줄의 높이/)).toBe(GAP_X)
     expect(num(/줄 제목이 붙는 줄은 위 줄 끝에서 (\d+)px/)).toBe(TITLED_ROW_GAP)
@@ -223,7 +216,7 @@ describe("/design-md board prep board reference", () => {
   })
 
   it("explains every field of the render's summary line", () => {
-    const render = section(board(), "## 보드를 로컬에서 그려 재기")
+    const render = markdownSection(board(), "## 보드를 로컬에서 그려 재기")
     const line = summaryLine(
       "Main",
       judgeRender({

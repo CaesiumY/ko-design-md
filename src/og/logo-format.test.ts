@@ -1,6 +1,7 @@
 // @vitest-environment node
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
+import { defined } from "../lib/defined"
 import { loadOgLogo } from "./load-logo"
 import { renderOgPng } from "./render"
 import type { RenderOgOptions } from "./render"
@@ -46,9 +47,14 @@ function dataUri(mime: string, bytes: Buffer): string {
 describe("OG card logo formats", () => {
   it("draws a WebP logo exactly as the same logo in PNG", async () => {
     // toss.webp is a lossless WebP catalog logo; the PNG holds the same pixels.
-    const webpUri = loadOgLogo("https://getdesign.kr/logos/toss.webp")
-    expect(webpUri).toBeDefined()
-    const webpBytes = Buffer.from(webpUri!.split(",")[1], "base64")
+    const webpUri = defined(
+      loadOgLogo("https://getdesign.kr/logos/toss.webp"),
+      "a data URI for the toss logo"
+    )
+    const webpBytes = Buffer.from(
+      defined(webpUri.split(",")[1], "the data URI's base64 part"),
+      "base64"
+    )
     const pngBytes = await sharp(webpBytes).png().toBuffer()
     const { width, height } = await sharp(webpBytes).metadata()
     const blankBytes = await sharp({
@@ -62,15 +68,13 @@ describe("OG card logo formats", () => {
       .png()
       .toBuffer()
 
-    const [withPng, withWebp, withBlank] = await Promise.all(
-      [
-        dataUri("image/png", pngBytes),
-        webpUri!,
-        dataUri("image/png", blankBytes),
-      ].map(async (logoDataUri) =>
-        rawPixels(await renderOgPng({ ...CARD, logoDataUri }))
-      )
-    )
+    const pixelsWith = async (logoDataUri: string) =>
+      rawPixels(await renderOgPng({ ...CARD, logoDataUri }))
+    const [withPng, withWebp, withBlank] = await Promise.all([
+      pixelsWith(dataUri("image/png", pngBytes)),
+      pixelsWith(webpUri),
+      pixelsWith(dataUri("image/png", blankBytes)),
+    ])
 
     // Same layout as a card whose logo slot holds nothing, so any difference
     // is logo ink.

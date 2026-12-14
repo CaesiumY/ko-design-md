@@ -4,6 +4,7 @@
 // artboard templates name the same `board-src/` and `board-render/` places.
 
 import { join } from "node:path"
+import { defined } from "../../../../../src/lib/defined"
 import { BOARD_SUFFIX } from "./canvas"
 import { UsageError, entryCache } from "./plan"
 
@@ -52,7 +53,7 @@ export function parseBoardArgs(
 ): BoardArgs {
   const values = new Map<string, string>()
   for (let i = 0; i < argv.length; i++) {
-    const flag = argv[i]
+    const flag = defined(argv[i], `argument ${i}`)
     if (flag !== "--cache" && !(flags as Array<string>).includes(flag))
       throw new UsageError(`Unknown argument: ${flag}`)
     const value = argv.at(i + 1)

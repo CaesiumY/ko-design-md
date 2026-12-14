@@ -917,14 +917,15 @@ colors:
     const chains = roleChainsForSlug(roles, "socar")
     const wrong = (selector: string): string =>
       `${selector} { --sf-text-primary: var(--sf-gray-600); --sf-bg-base: var(--sf-gray-600); }`
-    for (const [selector, scope] of [
+    const roots: Array<[string, string]> = [
       ["html", "light"],
       [":root, [data-theme='light']", "light"],
       ['[data-theme="dark"]', "dark"],
       ["[data-theme=dark]", "dark"],
       [':root[data-theme="dark"]', "dark"],
       ['html[data-theme="dark"]', "dark"],
-    ]) {
+    ]
+    for (const [selector, scope] of roots) {
       expect(
         findRoleChainDrift(wrong(selector), chains).map((f) => f.scope),
         selector

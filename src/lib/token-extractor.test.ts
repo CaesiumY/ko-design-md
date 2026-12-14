@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { DESIGN_MD_TEMPLATE, readRepoFile } from "./skill-asset-paths"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
+import { defined } from "./defined"
 
 /** A real catalog entry, frontmatter included — exactly what the codegen
  *  script feeds the extractor. Handing it only `doc.body` would read zero
@@ -75,8 +76,8 @@ describe("extractTokensFromMarkdown — structure", () => {
     )
     const { colors } = extractTokensFromMarkdown(doc)
     expect(colors.map((c) => c.name)).toEqual(["blue-500", "grey-900"])
-    expect(colors[0].group).toBe("Brand")
-    expect(colors[1].group).toBe("Greyscale")
+    expect(defined(colors[0], "the first colour").group).toBe("Brand")
+    expect(defined(colors[1], "the second colour").group).toBe("Greyscale")
   })
 })
 
@@ -493,7 +494,9 @@ describe("elevation", () => {
     const t = extractTokensFromMarkdown(
       withElevation('shadow-toast: "0 4px 16px oklch(0 0 0 / 0.16)"')
     ).elevation
-    expect(t?.[0].value).toBe("0 4px 16px oklch(0 0 0 / 0.16)")
+    expect(defined(t?.[0], "the elevation token").value).toBe(
+      "0 4px 16px oklch(0 0 0 / 0.16)"
+    )
   })
 
   it("ignores a body fence — frontmatter is the only source", () => {
@@ -628,7 +631,9 @@ describe("quoted token values", () => {
     const t = extractTokensFromMarkdown(
       fm("elevation:", `  e1: "'0 1px 2px oklch(0 0 0 / 0.1)'"`)
     ).elevation
-    expect(t?.[0].value).toBe("'0 1px 2px oklch(0 0 0 / 0.1)'")
+    expect(defined(t?.[0], "the elevation token").value).toBe(
+      "'0 1px 2px oklch(0 0 0 / 0.1)'"
+    )
   })
 
   it("refuses a value carrying more than one quoted item", () => {
@@ -706,7 +711,12 @@ describe("the skill template prescribes a shape the extractor reads", () => {
       "산문.",
     ].join("\n")
     expect(extractTokensFromMarkdown(doc).typography).toHaveLength(1)
-    expect(extractTokensFromMarkdown(doc).typography[0].size).toBe("56px")
+    expect(
+      defined(
+        extractTokensFromMarkdown(doc).typography[0],
+        "the typography token"
+      ).size
+    ).toBe("56px")
   })
 })
 
@@ -879,9 +889,12 @@ describe("reads the token maps as YAML reads them (ADR 0011)", () => {
 
   it("reads a quoted value as YAML unescapes it", () => {
     const body = fm("elevation:", `  e1: '0 1px 2px oklch(0 0 0 / 0.1)'`)
-    expect(extractTokensFromMarkdown(body).elevation?.[0].value).toBe(
-      "0 1px 2px oklch(0 0 0 / 0.1)"
-    )
+    expect(
+      defined(
+        extractTokensFromMarkdown(body).elevation?.[0],
+        "the elevation token"
+      ).value
+    ).toBe("0 1px 2px oklch(0 0 0 / 0.1)")
   })
 
   it("reads no tokens from a block that never closes", () => {
