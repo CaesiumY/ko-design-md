@@ -22,7 +22,7 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   likelion: 1,
   "line-design-system": 6,
   nol: 5,
-  remember: 3,
+  remember: 2,
   socar: 5,
   teamsparta: 1,
   toss: 2,

@@ -17,25 +17,17 @@ import type { ValidationIssue } from "./draft-validator"
 // is not failed by it: the test keeps no record of who left, and refusing
 // that line is the reviewer's.
 export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
-  "banksalad",
   "bezier",
   "codeit",
   "gmarket",
   "greeting",
-  "gs-shop",
   "kbstar",
-  "krds",
   "kyobobook",
   "line-design-system",
-  "nol",
-  "remember",
-  "ridi",
   "samsung-one-ui",
   "seed-design",
-  "socar",
   "teamsparta",
   "toss",
-  "vapor-ui",
   "wanted",
   "yeogi",
 ]
