@@ -194,8 +194,9 @@
   /* 구역 칸에 꺼낸 화면 조각: 화면 재현의 쪽 바탕 위에 두고, 실제 입력은 숨겨 그린 표식으로 보인다 */
   .part { padding: 12px 0; }
   .part .searchbar { margin-bottom: 0; }
-  label.li, label.select-all { position: relative; cursor: pointer; }
+  label.li { position: relative; cursor: pointer; }
   .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  .part > .state-label { padding: 0 28px 8px; }
   .catalog-dummy { font-size: 11.5px; color: var(--text-sub); margin: 0 4px 10px; text-align: center; }
 
   /* ── 다이얼로그 목업 ── */
@@ -534,16 +535,23 @@
   <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
     <h2 class="pv-zone-title" id="pv-selection">선택</h2>
     <div class="pv-cells">
-      <!-- 선택 컨트롤: 화면 칸 "선택 모드" 의 목록을 실제 체크박스로 -->
+      <!-- 선택 컨트롤: 화면 칸 "선택 모드" 의 목록, 그 아래 실제 체크박스 줄 -->
       <div class="pv-cell">
         <p class="pv-label">선택 컨트롤</p>
         <p class="catalog-dummy">화면 속 항목 이름·크기·선택 상태는 레이아웃 시연용 더미 데이터다.</p>
         <div class="pv-stage">
           <div class="phone part">
-            <label class="select-all"><input class="ctl-in" type="checkbox"><span class="radio"></span>전체</label>
+            <div class="select-all"><span class="radio" aria-hidden="true"></span>전체</div>
+            <div class="list-group">
+              <div class="li sel"><span class="radio on" aria-hidden="true"></span><div class="txt"><div class="t1">여행 사진 01</div><div class="t2">2.4MB</div></div></div>
+              <div class="li sel"><span class="radio on" aria-hidden="true"></span><div class="txt"><div class="t1">여행 사진 02</div><div class="t2">3.1MB</div></div></div>
+              <div class="li"><span class="radio" aria-hidden="true"></span><div class="txt"><div class="t1">회의 메모</div><div class="t2">48KB</div></div></div>
+            </div>
+          </div>
+          <div class="phone part">
+            <span class="state-label">직접 선택</span>
             <div class="list-group">
               <label class="li"><input class="ctl-in" type="checkbox" checked><span class="radio"></span><span class="txt"><span class="t1">여행 사진 01</span><span class="t2">2.4MB</span></span></label>
-              <label class="li"><input class="ctl-in" type="checkbox" checked><span class="radio"></span><span class="txt"><span class="t1">여행 사진 02</span><span class="t2">3.1MB</span></span></label>
               <label class="li"><input class="ctl-in" type="checkbox"><span class="radio"></span><span class="txt"><span class="t1">회의 메모</span><span class="t2">48KB</span></span></label>
             </div>
           </div>
@@ -581,16 +589,22 @@
   <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
     <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
     <div class="pv-cells">
-      <!-- 리스트 항목: 화면 칸 "뷰잉 / 인터랙션 영역" 의 목록을 실제 스위치로 -->
+      <!-- 리스트 항목: 화면 칸 "뷰잉 / 인터랙션 영역" 의 목록, 그 아래 실제 스위치 줄 -->
       <div class="pv-cell">
         <p class="pv-label">리스트 항목</p>
         <p class="catalog-dummy"><span data-theme-text="">화면 속 연결 상태·예약 여부는 레이아웃 시연용 더미 데이터다.</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">화면 속 연결 상태·사용 여부는 레이아웃 시연용 더미 데이터다.</span></template></p>
         <div class="pv-stage">
           <div class="phone part">
             <div class="list-group">
-              <label class="li"><span class="txt"><span class="t1">Wi-Fi</span><span class="t2">연결됨</span></span><input class="ctl-in" type="checkbox" role="switch" checked><span class="switch"></span></label>
-              <label class="li"><span class="txt"><span class="t1">블루투스</span><span class="t2">꺼짐</span></span><input class="ctl-in" type="checkbox" role="switch"><span class="switch"></span></label>
-              <label class="li"><span class="txt"><span class="t1">다크 모드</span><span class="t2"><span data-theme-text="">예약됨</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">사용 중</span></template></span></span><input class="ctl-in" type="checkbox" role="switch" checked><span class="switch"></span></label>
+              <div class="li"><div class="txt"><div class="t1">Wi-Fi</div><div class="t2">연결됨</div></div><span class="switch on" aria-hidden="true"></span></div>
+              <div class="li"><div class="txt"><div class="t1">블루투스</div><div class="t2">꺼짐</div></div><span class="switch" aria-hidden="true"></span></div>
+              <div class="li"><div class="txt"><div class="t1">다크 모드</div><div class="t2"><span data-theme-text="">예약됨</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">사용 중</span></template></div></div><span class="switch on" aria-hidden="true"></span></div>
+            </div>
+          </div>
+          <div class="phone part">
+            <span class="state-label">직접 선택</span>
+            <div class="list-group">
+              <label class="li"><span class="txt"><span class="t1">블루투스</span></span><input class="ctl-in" type="checkbox" role="switch"><span class="switch"></span></label>
             </div>
           </div>
         </div>
