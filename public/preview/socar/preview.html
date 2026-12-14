@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SOCAR Frame 2.0 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
     /*
@@ -93,6 +94,15 @@
 
       /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
       --shell-accent: var(--sf-primary-regular);
+
+      /* 틀: 구역 제목은 셸 위, 칸은 뒤집히지 않는 SOCAR 흰 표면 */
+      --pv-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --pv-ink: var(--shell-fg);
+      --pv-ink-muted: var(--sf-text-secondary);
+      --pv-canvas: var(--shell-bg);
+      --pv-surface: var(--sf-white);
+      --pv-line: var(--shell-line);
+      --pv-radius: 16px;
     }
 
     body {
@@ -189,11 +199,6 @@
     }
 
     .hero .shell {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
-      gap: 56px;
-      align-items: center;
-      min-height: 660px;
       padding-top: 72px;
       padding-bottom: 72px;
     }
@@ -423,15 +428,23 @@
       background: var(--sf-white);
       /* SOCAR title4: 13 / 20 / 600 */
       font-size: 13px;
+      font-family: inherit;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
     }
 
-    .sf-chip.selected {
+    .sf-chip.selected,
+    .sf-chip[aria-pressed="true"] {
       color: var(--sf-primary-regular);
       border-color: var(--sf-primary-regular);
       background: var(--sf-blue-50);
+    }
+
+    /* md chip: press scale(0.95) + pressed-regular */
+    .sf-chip:active {
+      transform: scale(0.95);
+      background-image: linear-gradient(var(--sf-pressed-regular), var(--sf-pressed-regular));
     }
 
     /* SOCAR date-time-picker input cards */
@@ -607,97 +620,6 @@
 
     .screen-cta .sf-action { width: 100%; }
 
-    /* ---- Showcase sections ---- */
-    .section {
-      border-bottom: 1px solid var(--shell-line);
-      background: var(--shell-bg);
-    }
-
-    .section .shell {
-      padding-top: 78px;
-      padding-bottom: 78px;
-    }
-
-    .section-head {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.4fr);
-      gap: 44px;
-      align-items: end;
-      margin-bottom: 34px;
-      padding-bottom: 22px;
-      border-bottom: 2px solid var(--shell-rule);
-    }
-
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--shell-muted);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .kicker .hangul-idx { font-size: 13px; }
-
-    .section h2 {
-      margin: 10px 0 0;
-      color: var(--shell-fg);
-      font-size: 32px;
-      line-height: 1.3;
-      font-weight: 700;
-      letter-spacing: -0.6px;
-    }
-
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .span-4 { grid-column: span 4; }
-    .span-5 { grid-column: span 5; }
-    .span-6 { grid-column: span 6; }
-    .span-7 { grid-column: span 7; }
-    .span-12 { grid-column: 1 / -1; }
-
-    /*
-     * .panel is a SOCAR product surface — always SOCAR-light values,
-     * never the dark shell. Separation is a 1px divider + faint shadow,
-     * matching SOCAR's restrained elevation language.
-     */
-    .panel {
-      border: 1px solid var(--sf-border-regular);
-      border-radius: 16px;
-      background: var(--sf-white);
-      overflow: hidden;
-      min-width: 0;
-    }
-
-    .panel.pad { padding: 22px; }
-
-    .panel-title {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0 0 18px;
-      color: var(--sf-text-strong);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .panel-title small {
-      color: var(--sf-text-tertiary);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
 
     .demo-label code { overflow-wrap: anywhere; }
 
@@ -840,8 +762,13 @@
       border-bottom: 1px solid var(--sf-divider-regular);
     }
 
-    .sf-tab span {
+    .sf-tab button {
       position: relative;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       min-height: 42px;
@@ -850,9 +777,12 @@
       font-weight: 600;
     }
 
-    .sf-tab span.active { color: var(--sf-text-strong); }
+    .sf-tab button[aria-selected="true"] { color: var(--sf-text-strong); }
 
-    .sf-tab span.active::after {
+    /* md tab: press scale(0.94) */
+    .sf-tab button:active { transform: scale(0.94); }
+
+    .sf-tab button[aria-selected="true"]::after {
       content: "";
       position: absolute;
       left: 0;
@@ -923,7 +853,10 @@
       cursor: pointer;
       font-family: inherit;
       text-align: left;
+      list-style: none;
     }
+
+    .acc-trigger::-webkit-details-marker { display: none; }
 
     .acc-trigger .acc-label {
       flex: 1;
@@ -953,7 +886,7 @@
       transition: transform 0.1s var(--sf-ease-standard);
     }
 
-    .acc-item.open .acc-chev { transform: rotate(180deg); }
+    .acc-item[open] .acc-chev { transform: rotate(180deg); }
 
     .acc-panel {
       padding: 0 18px 15px;
@@ -963,6 +896,8 @@
     }
 
     /* ---- Checkbox / Radio ---- */
+    .control-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
     .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
     .control-legend {
@@ -992,7 +927,13 @@
       color: var(--sf-text-primary);
       cursor: pointer;
       user-select: none;
+      position: relative;
     }
+
+    /* md checkbox: press scale(0.96) + pressed-regular. radio 는 값이 없어 checkbox 행만 */
+    .control-row:not(.dis):has(.ck-box):active { transform: scale(0.96); background: var(--sf-pressed-regular); }
+
+    .control-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
     .control-row.is-pressed { transform: scale(0.97); background: var(--sf-pressed-regular); }
     .control-row.dis { color: var(--sf-text-disabled); cursor: not-allowed; }
@@ -1011,12 +952,20 @@
     .ck-box.on { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
     .ck-box.dis { background: var(--sf-gray-300); border-color: var(--sf-gray-300); }
     .rd-box.on { border-color: var(--sf-primary-strong); }
+    .control-input:checked + .ck-box { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
+    .control-input:not(:checked) + .ck-box svg { visibility: hidden; }
+    .control-input:checked + .rd-box { border-color: var(--sf-primary-strong); }
+    .control-input:not(:checked) + .rd-box .rd-dot { visibility: hidden; }
     .rd-box .rd-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--sf-primary-strong); }
 
     /* ---- SelectionBox ---- */
     .selbox-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
+    .selbox-legend { padding-left: 0; margin-bottom: 8px; }
+
     .selbox {
+      position: relative;
+      display: block;
       border: 1px solid var(--sf-divider-regular);
       border-radius: 14px;
       padding: 14px 16px;
@@ -1024,13 +973,18 @@
       cursor: pointer;
     }
 
-    .selbox.sel {
+    .selbox:has(.selbox-input:checked) {
       border-color: var(--sf-primary-regular);
       background: var(--sf-blue-50);
       box-shadow: inset 0 0 0 1px var(--sf-primary-regular);
     }
 
     .selbox.is-pressed { transform: scale(0.97); }
+
+    /* md selection-box: press scale(0.96) + pressed-regular */
+    .selbox:active { transform: scale(0.96); background: var(--sf-pressed-regular); }
+
+    .selbox-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
     .selbox-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .selbox-row > div { min-width: 0; }
@@ -1143,6 +1097,22 @@
       border-color: var(--sf-divider-regular);
     }
 
+    .input-wrap:focus-within { border-color: var(--sf-blue-200); }
+
+    .input-real {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--sf-text-strong);
+    }
+
+    .input-real::placeholder { color: var(--sf-text-tertiary); }
+
     .input-text { flex: 1; min-width: 0; font-size: 15px; line-height: 24px; color: var(--sf-text-strong); }
     .input-text.placeholder { color: var(--sf-text-tertiary); }
     .input-ta-text { min-height: 44px; font-size: 15px; line-height: 24px; color: var(--sf-text-strong); }
@@ -1213,14 +1183,18 @@
       gap: 6px;
       min-width: 0;
       min-height: 36px;
+      border: 0;
       border-radius: 6px;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
       color: var(--sf-text-secondary);
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .sf-segment.active { color: var(--sf-text-strong); background: var(--sf-white); box-shadow: var(--sf-shadow-card); }
+    .sf-segment[aria-pressed="true"] { color: var(--sf-text-strong); background: var(--sf-white); box-shadow: var(--sf-shadow-card); }
 
     .seg-count {
       display: inline-grid;
@@ -1424,6 +1398,8 @@
 
 
 
+    .snack-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
     /* Footer */
     .brand-footer {
       display: grid;
@@ -1438,20 +1414,6 @@
     .footer-group strong { color: var(--shell-fg); font-size: 14px; font-weight: 700; }
     .footer-group span { color: var(--shell-muted); font-size: 13px; line-height: 1.4; }
 
-    @media (max-width: 1040px) {
-      .hero .shell,
-      .section-head {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .hero .shell { min-height: 0; }
-      .device-stage { justify-content: center; }
-      .phone-wrap { margin: 0 auto; }
-
-      .span-4, .span-5, .span-6, .span-7, .span-12 {
-        grid-column: 1 / -1;
-      }
-    }
 
     @media (max-width: 720px) {
       .shell { padding: 0 18px; }
@@ -1474,17 +1436,17 @@
 
       .theme-pill { margin-left: auto; }
 
-      .hero .shell,
-      .section .shell {
+      .hero .shell {
         padding-top: 52px;
         padding-bottom: 52px;
       }
 
       h1 { max-width: 340px; font-size: 36px; }
-      .section h2 { font-size: 26px; }
 
       .skel-grid,
-      .field-grid {
+      .field-grid,
+      .control-pair,
+      .snack-pair {
         grid-template-columns: minmax(0, 1fr);
       }
 
@@ -1602,555 +1564,30 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
-  <header class="site-header">
-    <div class="shell">
-      <a class="brand" href="#hero">
-        <img src="/logos/socar.svg" alt="쏘카">
-        <span>Frame 2.0</span>
-      </a>
-      <nav class="nav" aria-label="SOCAR Frame preview sections">
-        <a href="#hero">개요</a>
-        <a href="#components">컴포넌트</a>
-      </nav>
-      <span class="theme-pill"><span data-theme-text="">light · 라이트 전용</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">dark shell · 브랜드는 라이트 전용</span></template></span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="site-header">
+      <div class="shell">
+        <a class="brand" href="#hero">
+          <img src="/logos/socar.svg" alt="쏘카">
+          <span>Frame 2.0</span>
+        </a>
+        <nav class="nav" aria-label="SOCAR Frame preview sections">
+          <a href="#hero">개요</a>
+          <a href="#pv-buttons">컴포넌트</a>
+        </nav>
+        <span class="theme-pill"><span data-theme-text="">light · 라이트 전용</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">dark shell · 브랜드는 라이트 전용</span></template></span>
+      </div>
     </div>
-  </header>
-
-  <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="hero">
+    <div class="hero" id="hero">
       <div class="shell">
-        <div>
-          <span class="hero-logo"><img src="/logos/socar.svg" alt="쏘카"></span>
-          <span class="eyebrow">SOCAR Frame 2.0 · 쏘카프레임</span>
-          <h1>복잡함을 덜어내고 이동의 본질에 집중하는 화면.</h1>
-          <div class="hero-cta-row">
-            <button class="sf-action primary" type="button">대여하기</button>
-            <button class="sf-action secondary" type="button">쏘카존 찾기</button>
-          </div>
+        <span class="hero-logo"><img src="/logos/socar.svg" alt="쏘카"></span>
+        <span class="eyebrow">SOCAR Frame 2.0 · 쏘카프레임</span>
+        <h1>복잡함을 덜어내고 이동의 본질에 집중하는 화면.</h1>
+        <div class="hero-cta-row">
+          <button class="sf-action primary" type="button">대여하기</button>
+          <button class="sf-action secondary" type="button">쏘카존 찾기</button>
         </div>
-
-        <div class="device-stage" aria-label="SOCAR product surface">
-          <div class="phone-wrap">
-            <div class="phone">
-              <div class="screen">
-                <div class="app-top">
-                  <button class="app-back" aria-label="뒤로가기">‹</button>
-                  <div class="app-title">SOCAR</div>
-                  <div class="top-actions">
-                    <button class="sf-icon-button" aria-label="검색">⌕</button>
-                    <button class="sf-icon-button bell" aria-label="알림">
-                      ◔<span class="sf-badge-dot"></span>
-                    </button>
-                  </div>
-                </div>
-                <div class="screen-content">
-                  <p class="screen-eyebrow">역삼역 쏘카존 · 도보 3분</p>
-                  <h2 class="screen-title">언제, 어디서 빌릴까요?</h2>
-
-                  <div class="schedule-card">
-                    <div class="schedule-slot">
-                      <span class="slot-label">대여</span>
-                      <span class="slot-value">5월 24일 (토)</span>
-                      <span class="slot-time">오전 10:00</span>
-                    </div>
-                    <div class="schedule-divider"></div>
-                    <div class="schedule-slot">
-                      <span class="slot-label">반납</span>
-                      <span class="slot-value">5월 25일 (일)</span>
-                      <span class="slot-time">오후 6:00</span>
-                    </div>
-                  </div>
-
-                  <div class="zone-map" aria-label="쏘카존 지도">
-                    <span class="road h"></span>
-                    <span class="road v"></span>
-                    <span class="map-marker rental"><span>P</span></span>
-                    <span class="map-marker return"><span>R</span></span>
-                    <div class="map-legend">
-                      <span class="legend-pill rental"><i></i>대여존</span>
-                      <span class="legend-pill return"><i></i>반납존</span>
-                    </div>
-                  </div>
-
-                  <div class="chips-row">
-                    <span class="sf-chip selected">전체</span>
-                    <span class="sf-chip">경/소형</span>
-                    <span class="sf-chip">중형</span>
-                    <span class="sf-chip">SUV</span>
-                  </div>
-
-                  <div class="car-card">
-                    <span class="car-thumb">⛟</span>
-                    <div>
-                      <div class="car-tagrow">
-                        <span class="sf-tag electric">전기차</span>
-                        <span class="sf-tag discount">10% 할인</span>
-                      </div>
-                      <span class="car-name">아이오닉 5</span>
-                      <span class="car-zone">역삼역 4번 출구 쏘카존</span>
-                      <span class="car-price">12,400원 <small>/ 시간</small></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="screen-snackbar">
-                  <span>예약이 임시 저장되었습니다</span>
-                  <b>되돌리기</b>
-                </div>
-                <div class="screen-cta">
-                  <button class="sf-action primary" type="button">이 차 대여하기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ COMPONENTS ============ -->
-    <section class="section" id="components">
-      <div class="shell">
-        <div class="section-head">
-          <div>
-            <span class="kicker"><span class="hangul-idx">01</span> Components</span>
-            <h2>24개 컴포넌트가 쏘카 제품의 실제 흐름 위에서 보여야 한다.</h2>
-          </div>
-        </div>
-
-        <div class="grid">
-          <!-- ActionButton hierarchy -->
-          <div class="panel pad span-7">
-            <p class="panel-title">ActionButton <small>fill · outlined · state</small></p>
-            <div class="demo-block">
-              <p class="demo-label">Fill — primary / secondary / tertiary</p>
-              <div class="demo-row">
-                <button class="sf-action md primary" type="button">대여하기</button>
-                <button class="sf-action md secondary" type="button">나중에 하기</button>
-                <button class="sf-action md tertiary" type="button">취소</button>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Outlined — primary / secondary</p>
-              <div class="demo-row">
-                <button class="sf-action md outlined primary" type="button">자세히 보기</button>
-                <button class="sf-action md outlined secondary" type="button">위치 변경</button>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">State — pressed (92%) / loading / disabled</p>
-              <div class="demo-row">
-                <button class="sf-action md primary is-pressed" type="button">대여하기</button>
-                <button class="sf-action md loading" type="button"><span class="sf-spinner"></span>처리 중</button>
-                <button class="sf-action md primary is-disabled" type="button" disabled="">대여하기</button>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">TextButton — primary / secondary / underline</p>
-              <div class="demo-row">
-                <button class="sf-text-button primary" type="button">전체 보기</button>
-                <button class="sf-text-button secondary" type="button">더 알아보기</button>
-                <button class="sf-text-button tertiary underline" type="button">건너뛰기</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- IconButton + Badge -->
-          <div class="panel pad span-5">
-            <p class="panel-title">IconButton &amp; Badge <small>circle · content · dot</small></p>
-            <div class="demo-block">
-              <p class="demo-label">IconButton — full circle, sm / md / lg</p>
-              <div class="demo-row">
-                <button class="sf-icon-button framed sm" aria-label="차량">⛟</button>
-                <button class="sf-icon-button framed" aria-label="충전">⚡</button>
-                <button class="sf-icon-button framed lg" aria-label="위치">⌖</button>
-                <button class="sf-icon-button framed fill lg" aria-label="대여">▸</button>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Badge — content / dot</p>
-              <div class="demo-row" style="gap:14px;">
-                <span class="badge-host">
-                  <span class="host-box">◔</span>
-                  <span class="sf-badge-content">9+</span>
-                </span>
-                <span class="badge-host">
-                  <span class="host-box">✉</span>
-                  <span class="sf-badge-content">3</span>
-                </span>
-                <span class="badge-host">
-                  <span class="host-box">⚑</span>
-                  <span class="sf-badge-dot"></span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Chip + Tag -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Chip &amp; Tag <small>pill · label</small></p>
-            <div class="demo-block">
-              <p class="demo-label">Chip — selectable pill (radius 50px)</p>
-              <div class="demo-row" style="gap:8px;">
-                <span class="sf-chip selected">전체</span>
-                <span class="sf-chip">경/소형</span>
-                <span class="sf-chip">중형</span>
-                <span class="sf-chip">SUV</span>
-                <span class="sf-chip">전기</span>
-                <span class="sf-chip">수입</span>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Tag — non-interactive label (radius 6px)</p>
-              <div class="demo-row" style="gap:8px;">
-                <span class="sf-tag info">쏘카세이브</span>
-                <span class="sf-tag electric">전기차</span>
-                <span class="sf-tag discount">10% 할인</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- TopAppBar + Tab -->
-          <div class="panel pad span-7">
-            <p class="panel-title">TopAppBar &amp; Tab <small>navigation</small></p>
-            <p class="demo-label">TopAppBar — min height 52px (max 3 trailing)</p>
-            <div class="app-top" style="border:1px solid var(--sf-border-regular);border-radius:12px;">
-              <button class="app-back" aria-label="뒤로가기">‹</button>
-              <div class="app-title">예약 내역</div>
-              <div class="top-actions">
-                <button class="sf-icon-button" aria-label="검색">⌕</button>
-                <button class="sf-icon-button" aria-label="필터">⚙</button>
-                <button class="sf-icon-button" aria-label="더보기">⋯</button>
-              </div>
-            </div>
-            <p class="demo-label" style="margin-top:18px;">Tab — 2px sliding indicator (gray-800)</p>
-            <div class="sf-tab">
-              <span class="active">이용 중</span>
-              <span>예정</span>
-              <span>지난 이용</span>
-            </div>
-          </div>
-
-          <!-- Accordion -->
-          <div class="panel pad span-7">
-            <p class="panel-title">Accordion <small>collapsible · radius-150</small></p>
-            <div class="sf-accordion">
-              <div class="acc-item open">
-                <button class="acc-trigger" type="button">
-                  <span class="acc-label">대여 요금은 어떻게 계산되나요?</span>
-                  <span class="acc-badge">필수</span>
-                  <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
-                </button>
-                <div class="acc-panel">기본 요금과 시간당 요금을 합산해 계산합니다. 보험 옵션에 따라 금액이 달라질 수 있습니다.</div>
-              </div>
-              <div class="acc-item">
-                <button class="acc-trigger" type="button">
-                  <span class="acc-label">취소 수수료가 발생하나요?</span>
-                  <span class="acc-badge gray">기본</span>
-                  <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
-                </button>
-              </div>
-              <div class="acc-item">
-                <button class="acc-trigger" type="button">
-                  <span class="acc-label">반납 시 주의 사항이 있나요?</span>
-                  <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Status surfaces -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Status <small>weak surface</small></p>
-            <div class="status-demo">
-              <div class="status-bar information">
-                <i>i</i><span>예약 확정까지 결제만 남았습니다</span>
-              </div>
-              <div class="status-bar positive">
-                <i>✓</i><span>차량 잠금이 해제되었습니다</span>
-              </div>
-              <div class="status-bar caution">
-                <i>!</i><span>반납 시간 30분 전입니다</span>
-              </div>
-              <div class="status-bar negative">
-                <i>×</i><span>결제 수단을 확인해 주세요</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Checkbox + Radio -->
-          <div class="panel pad span-6">
-            <p class="panel-title">Checkbox &amp; Radio <small>20px · circular</small></p>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;">
-              <div class="control-group">
-                <div class="control-legend">옵션 선택</div>
-                <div class="control-rows">
-                  <label class="control-row">
-                    <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
-                    자차 손해 보험
-                  </label>
-                  <label class="control-row is-pressed">
-                    <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
-                    부속품 보장
-                  </label>
-                  <label class="control-row">
-                    <span class="ck-box"></span>
-                    운전자 추가
-                  </label>
-                  <label class="control-row dis">
-                    <span class="ck-box dis"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
-                    일일 한도 해제
-                  </label>
-                </div>
-              </div>
-              <div class="control-group">
-                <div class="control-legend">결제 수단</div>
-                <div class="control-rows">
-                  <label class="control-row">
-                    <span class="rd-box on"><span class="rd-dot"></span></span>
-                    카카오페이
-                  </label>
-                  <label class="control-row">
-                    <span class="rd-box"></span>
-                    토스
-                  </label>
-                  <label class="control-row">
-                    <span class="rd-box"></span>
-                    신용 / 체크카드
-                  </label>
-                  <label class="control-row">
-                    <span class="rd-box"></span>
-                    쏘카크레딧 사용
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SelectionBox -->
-          <div class="panel pad span-6">
-            <p class="panel-title">SelectionBox <small>radius-350 card · single · 틴트 (가정)</small></p>
-            <div class="control-legend" style="padding-left:0;margin-bottom:8px;">보험 선택</div>
-            <div class="selbox-stack">
-              <div class="selbox sel">
-                <div class="selbox-row">
-                  <div>
-                    <div class="selbox-title">기본 자기부담금 <span class="selbox-mini">추천</span></div>
-                    <div class="selbox-sub">사고 시 본인 부담 30만원</div>
-                  </div>
-                  <div class="selbox-price">
-                    <div class="pv">+0원</div>
-                    <div class="pt">기본 포함</div>
-                  </div>
-                </div>
-              </div>
-              <div class="selbox">
-                <div class="selbox-row">
-                  <div>
-                    <div class="selbox-title">완전 면책</div>
-                    <div class="selbox-sub">사고 시 본인 부담 0원</div>
-                  </div>
-                  <div class="selbox-price">
-                    <div class="pv">+8,000<span class="pu"> / 일</span></div>
-                    <div class="pt">안심 옵션</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Input + TextArea -->
-          <div class="panel pad span-7">
-            <p class="panel-title">Input &amp; TextArea <small>filled · outlined · underline</small></p>
-            <div class="field-grid">
-              <div class="sf-field">
-                <label>이름</label>
-                <div class="input-wrap filled">
-                  <span class="input-text">홍길동</span>
-                  <span class="input-clear">×</span>
-                </div>
-                <span class="input-help">filled · 기본</span>
-              </div>
-              <div class="sf-field">
-                <label>휴대폰 번호</label>
-                <div class="input-wrap outlined focused">
-                  <span class="input-text">010-1234-5678</span>
-                </div>
-                <span class="input-help">outlined</span>
-              </div>
-              <div class="sf-field">
-                <label>이메일</label>
-                <div class="input-wrap under">
-                  <span class="input-text placeholder">name@socar.kr</span>
-                </div>
-                <span class="input-help">underline</span>
-              </div>
-              <div class="sf-field">
-                <label>요청 사항</label>
-                <div class="input-wrap ta">
-                  <span class="input-ta-text">차량 인수 전에 차량 사진을 확인하고 싶어요.</span>
-                  <span class="input-counter">28/200</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Skeleton -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Skeleton <small>wave shimmer</small></p>
-            <div class="skel-grid">
-              <div class="skel-card">
-                <div class="sk rect" style="height:80px;border-radius:12px;"></div>
-                <div class="sk rect" style="height:14px;width:80%;margin-top:14px;"></div>
-                <div class="sk rect" style="height:11px;width:60%;margin-top:8px;"></div>
-              </div>
-              <div class="skel-card">
-                <div class="skel-row">
-                  <div class="sk circle" style="width:44px;height:44px;flex:none;"></div>
-                  <div>
-                    <div class="sk rect" style="height:12px;width:70%;"></div>
-                    <div class="sk rect" style="height:10px;width:45%;margin-top:8px;"></div>
-                  </div>
-                </div>
-                <div class="sk rect" style="height:9px;width:100%;margin-top:14px;"></div>
-                <div class="sk rect" style="height:9px;width:80%;margin-top:6px;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- BottomSheet -->
-          <div class="panel pad span-4">
-            <p class="panel-title">BottomSheet <small>detent · 24px</small></p>
-            <div class="sheet-demo">
-              <div class="sheet-backdrop"></div>
-              <div class="sheet">
-                <span class="handle"></span>
-                <h3>대여를 시작할까요?</h3>
-                <div class="sheet-actions">
-                  <button class="sf-action primary" type="button">대여 시작</button>
-                  <button class="sf-action tertiary" type="button">조금 더 둘러보기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Alert -->
-          <div class="panel pad span-4">
-            <p class="panel-title">Alert <small>dialog · imperative</small></p>
-            <div class="alert-demo">
-              <div class="alert-backdrop"></div>
-              <div class="alert-card">
-                <h3>예약을 취소하시겠어요?</h3>
-                <p>취소 수수료 3,000원이 발생합니다. 취소 후에는 복구할 수 없어요.</p>
-                <div class="alert-actions">
-                  <button class="sf-action sm outlined secondary" type="button">닫기</button>
-                  <button class="sf-action sm primary" type="button">취소하기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- DatePicker / TimePicker -->
-          <div class="panel pad span-4">
-            <p class="panel-title">Date / Time <small>range · wheel</small></p>
-            <div class="cal">
-              <div class="cal-head">
-                <span class="cal-nav">‹</span>
-                <span class="cal-month">5월</span>
-                <span class="cal-nav">›</span>
-              </div>
-              <div class="cal-grid">
-                <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
-                <span class="cal-day mute">28</span><span class="cal-day mute">29</span><span class="cal-day mute">30</span><span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span>
-                <span class="cal-day">5</span><span class="cal-day">6</span><span class="cal-day">7</span><span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span>
-                <span class="cal-day range-start"><span>24</span></span><span class="cal-day range">25</span><span class="cal-day range-end end-cap"><span>26</span></span><span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span>
-              </div>
-            </div>
-            <div class="time-wheel">
-              <div class="time-seg"><span class="tv">오전</span><span class="tl">AM / PM</span></div>
-              <div class="time-seg"><span class="tv">10</span><span class="tl">시</span></div>
-              <div class="time-seg"><span class="tv">00</span><span class="tl">분 · 10단위</span></div>
-            </div>
-          </div>
-
-          <!-- Carousel -->
-          <div class="panel pad span-4">
-            <p class="panel-title">Carousel <small>track · pill dots</small></p>
-            <div class="carousel-demo">
-              <div class="carousel-track">
-                <span class="carousel-slide">쏘카패스</span>
-                <span class="carousel-slide">주말 특가</span>
-                <span class="carousel-slide">전기차</span>
-              </div>
-              <div class="demo-row" style="justify-content:space-between;">
-                <span class="carousel-nav">‹</span>
-                <div class="carousel-dots">
-                  <i class="active"></i><i></i><i></i><i></i>
-                </div>
-                <span class="carousel-nav">›</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- SegmentedControl -->
-          <div class="panel pad span-4">
-            <p class="panel-title">SegmentedControl <small>toggle · count</small></p>
-            <div class="demo-block">
-              <p class="demo-label">2-up · count badge</p>
-              <div class="sf-segmented">
-                <span class="sf-segment active">단기 대여</span>
-                <span class="sf-segment">쏘카플랜 <span class="seg-count">N</span></span>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">3-up</p>
-              <div class="sf-segmented three">
-                <span class="sf-segment active">전체</span>
-                <span class="sf-segment">진행 중</span>
-                <span class="sf-segment">완료 <span class="seg-count">9+</span></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tips -->
-          <div class="panel pad span-4">
-            <p class="panel-title">Tips <small>accent · info</small></p>
-            <div class="tip-stack">
-              <div class="tip-block">
-                <p class="demo-label" style="margin:0;">AccentTip · purple</p>
-                <span class="sf-tip purple">최대 30% 할인 중</span>
-                <button class="sf-text-button primary" type="button" style="padding:2px 4px;font-size:13px;">위치 변경</button>
-              </div>
-              <div class="tip-block">
-                <p class="demo-label" style="margin:0;">InfoTip · dark</p>
-                <span class="sf-tip dark">면책금은 사고 시 본인 부담 한도입니다</span>
-                <button class="sf-text-button secondary underline" type="button" style="padding:2px 4px;font-size:13px;">무엇을 의미하나요?</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Snackbar -->
-          <div class="panel pad span-12">
-            <p class="panel-title">Snackbar <small>transient bottom toast</small></p>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
-              <div class="screen-snackbar" style="position:static;">
-                <span>✓ 쿠폰이 적용되었어요</span>
-                <b>실행 취소</b>
-              </div>
-              <div class="screen-snackbar" style="position:static;">
-                <span>쏘카존 위치를 클립보드에 복사했습니다</span>
-                <b>지도 열기</b>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ============ FOOTER ============ -->
-    <section class="section" style="border-bottom:0;">
-      <div class="shell">
         <div class="brand-footer">
           <div>
             <span class="brand-footer-logo"><img src="/logos/socar.svg" alt="쏘카"></span>
@@ -2174,7 +1611,596 @@
           </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">홈, 모바일</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="device-stage" aria-label="SOCAR product surface">
+            <div class="phone-wrap">
+              <div class="phone">
+                <div class="screen">
+                  <div class="app-top">
+                    <button class="app-back" aria-label="뒤로가기">‹</button>
+                    <div class="app-title">SOCAR</div>
+                    <div class="top-actions">
+                      <button class="sf-icon-button" aria-label="검색">⌕</button>
+                      <button class="sf-icon-button bell" aria-label="알림">
+                        ◔<span class="sf-badge-dot"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="screen-content">
+                    <p class="screen-eyebrow">역삼역 쏘카존 · 도보 3분</p>
+                    <h2 class="screen-title">언제, 어디서 빌릴까요?</h2>
+
+                    <div class="schedule-card">
+                      <div class="schedule-slot">
+                        <span class="slot-label">대여</span>
+                        <span class="slot-value">5월 24일 (토)</span>
+                        <span class="slot-time">오전 10:00</span>
+                      </div>
+                      <div class="schedule-divider"></div>
+                      <div class="schedule-slot">
+                        <span class="slot-label">반납</span>
+                        <span class="slot-value">5월 25일 (일)</span>
+                        <span class="slot-time">오후 6:00</span>
+                      </div>
+                    </div>
+
+                    <div class="zone-map" aria-label="쏘카존 지도">
+                      <span class="road h"></span>
+                      <span class="road v"></span>
+                      <span class="map-marker rental"><span>P</span></span>
+                      <span class="map-marker return"><span>R</span></span>
+                      <div class="map-legend">
+                        <span class="legend-pill rental"><i></i>대여존</span>
+                        <span class="legend-pill return"><i></i>반납존</span>
+                      </div>
+                    </div>
+
+                    <div class="chips-row">
+                      <span class="sf-chip selected">전체</span>
+                      <span class="sf-chip">경/소형</span>
+                      <span class="sf-chip">중형</span>
+                      <span class="sf-chip">SUV</span>
+                    </div>
+
+                    <div class="car-card">
+                      <span class="car-thumb">⛟</span>
+                      <div>
+                        <div class="car-tagrow">
+                          <span class="sf-tag electric">전기차</span>
+                          <span class="sf-tag discount">10% 할인</span>
+                        </div>
+                        <span class="car-name">아이오닉 5</span>
+                        <span class="car-zone">역삼역 4번 출구 쏘카존</span>
+                        <span class="car-price">12,400원 <small>/ 시간</small></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="screen-snackbar">
+                    <span>예약이 임시 저장되었습니다</span>
+                    <b>되돌리기</b>
+                  </div>
+                  <div class="screen-cta">
+                    <button class="sf-action primary" type="button">이 차 대여하기</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">ActionButton — fill · outlined · state</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Fill — primary / secondary / tertiary</p>
+            <div class="demo-row">
+              <button class="sf-action md primary" type="button">대여하기</button>
+              <button class="sf-action md secondary" type="button">나중에 하기</button>
+              <button class="sf-action md tertiary" type="button">취소</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Outlined — primary / secondary</p>
+            <div class="demo-row">
+              <button class="sf-action md outlined primary" type="button">자세히 보기</button>
+              <button class="sf-action md outlined secondary" type="button">위치 변경</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">State — pressed (92%) / loading / disabled</p>
+            <div class="demo-row">
+              <button class="sf-action md primary is-pressed" type="button">대여하기</button>
+              <button class="sf-action md loading" type="button"><span class="sf-spinner"></span>처리 중</button>
+              <button class="sf-action md primary is-disabled" type="button" disabled="">대여하기</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">TextButton — primary / secondary / underline</p>
+            <div class="demo-row">
+              <button class="sf-text-button primary" type="button">전체 보기</button>
+              <button class="sf-text-button secondary" type="button">더 알아보기</button>
+              <button class="sf-text-button tertiary underline" type="button">건너뛰기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">IconButton — full circle, sm / md / lg</p>
+        <div class="pv-stage">
+          <div class="demo-row">
+            <button class="sf-icon-button framed sm" aria-label="차량">⛟</button>
+            <button class="sf-icon-button framed" aria-label="충전">⚡</button>
+            <button class="sf-icon-button framed lg" aria-label="위치">⌖</button>
+            <button class="sf-icon-button framed fill lg" aria-label="대여">▸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Input &amp; TextArea — filled · outlined · underline</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="field-grid">
+            <div class="sf-field">
+              <label>이름</label>
+              <div class="input-wrap filled">
+                <span class="input-text">홍길동</span>
+                <span class="input-clear">×</span>
+              </div>
+              <span class="input-help">filled · 기본</span>
+            </div>
+            <div class="sf-field">
+              <label>휴대폰 번호</label>
+              <div class="input-wrap outlined focused">
+                <span class="input-text">010-1234-5678</span>
+              </div>
+              <span class="input-help">outlined</span>
+            </div>
+            <div class="sf-field">
+              <label>이메일</label>
+              <div class="input-wrap under">
+                <span class="input-text placeholder">name@socar.kr</span>
+              </div>
+              <span class="input-help">underline</span>
+            </div>
+            <div class="sf-field">
+              <label>요청 사항</label>
+              <div class="input-wrap ta">
+                <span class="input-ta-text">차량 인수 전에 차량 사진을 확인하고 싶어요.</span>
+                <span class="input-counter">28/200</span>
+              </div>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">직접 입력</p>
+            <div class="sf-field">
+              <label for="socar-direct-name">이름</label>
+              <div class="input-wrap outlined">
+                <input class="input-real" id="socar-direct-name" type="text" placeholder="이름 입력">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Date / Time — range · wheel</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="cal">
+            <div class="cal-head">
+              <span class="cal-nav">‹</span>
+              <span class="cal-month">5월</span>
+              <span class="cal-nav">›</span>
+            </div>
+            <div class="cal-grid">
+              <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
+              <span class="cal-day mute">28</span><span class="cal-day mute">29</span><span class="cal-day mute">30</span><span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span>
+              <span class="cal-day">5</span><span class="cal-day">6</span><span class="cal-day">7</span><span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span>
+              <span class="cal-day range-start"><span>24</span></span><span class="cal-day range">25</span><span class="cal-day range-end end-cap"><span>26</span></span><span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span>
+            </div>
+          </div>
+          <div class="time-wheel">
+            <div class="time-seg"><span class="tv">오전</span><span class="tl">AM / PM</span></div>
+            <div class="time-seg"><span class="tv">10</span><span class="tl">시</span></div>
+            <div class="time-seg"><span class="tv">00</span><span class="tl">분 · 10단위</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Chip — selectable pill (radius 50px)</p>
+        <div class="pv-stage">
+          <div class="demo-row" style="gap:8px;" role="group" aria-label="차종" data-pv-toggle="aria-pressed">
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="true">전체</button>
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="false">경/소형</button>
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="false">중형</button>
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="false">SUV</button>
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="false">전기</button>
+            <button class="sf-chip" type="button" data-pv-option aria-pressed="false">수입</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">SegmentedControl — toggle · count</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">2-up · count badge</p>
+            <div class="sf-segmented" role="group" aria-label="대여 유형" data-pv-toggle="aria-pressed">
+              <button class="sf-segment" type="button" data-pv-option aria-pressed="true">단기 대여</button>
+              <button class="sf-segment" type="button" data-pv-option aria-pressed="false">쏘카플랜 <span class="seg-count">N</span></button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">3-up</p>
+            <div class="sf-segmented three" role="group" aria-label="이용 상태" data-pv-toggle="aria-pressed">
+              <button class="sf-segment" type="button" data-pv-option aria-pressed="true">전체</button>
+              <button class="sf-segment" type="button" data-pv-option aria-pressed="false">진행 중</button>
+              <button class="sf-segment" type="button" data-pv-option aria-pressed="false">완료 <span class="seg-count">9+</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Checkbox &amp; Radio — 20px · circular</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="control-pair">
+            <div class="control-group">
+              <div class="control-legend">옵션 선택</div>
+              <div class="control-rows">
+                <label class="control-row">
+                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  자차 손해 보험
+                </label>
+                <label class="control-row is-pressed">
+                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  부속품 보장
+                </label>
+                <label class="control-row">
+                  <span class="ck-box"></span>
+                  운전자 추가
+                </label>
+                <label class="control-row dis">
+                  <span class="ck-box dis"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  일일 한도 해제
+                </label>
+              </div>
+            </div>
+            <div class="control-group">
+              <div class="control-legend">결제 수단</div>
+              <div class="control-rows">
+                <label class="control-row">
+                  <span class="rd-box on"><span class="rd-dot"></span></span>
+                  카카오페이
+                </label>
+                <label class="control-row">
+                  <span class="rd-box"></span>
+                  토스
+                </label>
+                <label class="control-row">
+                  <span class="rd-box"></span>
+                  신용 / 체크카드
+                </label>
+                <label class="control-row">
+                  <span class="rd-box"></span>
+                  쏘카크레딧 사용
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">직접 선택</p>
+            <div class="control-pair">
+              <div class="control-rows">
+                <label class="control-row">
+                  <input class="control-input" type="checkbox" checked>
+                  <span class="ck-box"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  자차 손해 보험
+                </label>
+                <label class="control-row">
+                  <input class="control-input" type="checkbox">
+                  <span class="ck-box"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  운전자 추가
+                </label>
+              </div>
+              <div class="control-rows">
+                <label class="control-row">
+                  <input class="control-input" type="radio" name="socar-pay" checked>
+                  <span class="rd-box"><span class="rd-dot"></span></span>
+                  카카오페이
+                </label>
+                <label class="control-row">
+                  <input class="control-input" type="radio" name="socar-pay">
+                  <span class="rd-box"><span class="rd-dot"></span></span>
+                  토스
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">SelectionBox — radius-350 card · single · 틴트 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="control-legend selbox-legend">보험 선택</div>
+          <div class="selbox-stack">
+            <label class="selbox">
+            <input class="selbox-input" type="radio" name="socar-insurance" checked>
+              <div class="selbox-row">
+                <div>
+                  <div class="selbox-title">기본 자기부담금 <span class="selbox-mini">추천</span></div>
+                  <div class="selbox-sub">사고 시 본인 부담 30만원</div>
+                </div>
+                <div class="selbox-price">
+                  <div class="pv">+0원</div>
+                  <div class="pt">기본 포함</div>
+                </div>
+              </div>
+            </label>
+            <label class="selbox">
+            <input class="selbox-input" type="radio" name="socar-insurance">
+              <div class="selbox-row">
+                <div>
+                  <div class="selbox-title">완전 면책</div>
+                  <div class="selbox-sub">사고 시 본인 부담 0원</div>
+                </div>
+                <div class="selbox-price">
+                  <div class="pv">+8,000<span class="pu"> / 일</span></div>
+                  <div class="pt">안심 옵션</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">TopAppBar — min height 52px (max 3 trailing)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="app-top" style="border:1px solid var(--sf-border-regular);border-radius:12px;">
+            <button class="app-back" aria-label="뒤로가기">‹</button>
+            <div class="app-title">예약 내역</div>
+            <div class="top-actions">
+              <button class="sf-icon-button" aria-label="검색">⌕</button>
+              <button class="sf-icon-button" aria-label="필터">⚙</button>
+              <button class="sf-icon-button" aria-label="더보기">⋯</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Tab — 2px sliding indicator (gray-800)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="sf-tab" role="tablist" aria-label="이용 내역" data-pv-toggle="aria-selected">
+            <button type="button" role="tab" data-pv-option aria-selected="true">이용 중</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">예정</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">지난 이용</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Badge — content / dot</p>
+        <div class="pv-stage">
+          <div class="demo-row" style="gap:14px;">
+            <span class="badge-host">
+              <span class="host-box">◔</span>
+              <span class="sf-badge-content">9+</span>
+            </span>
+            <span class="badge-host">
+              <span class="host-box">✉</span>
+              <span class="sf-badge-content">3</span>
+            </span>
+            <span class="badge-host">
+              <span class="host-box">⚑</span>
+              <span class="sf-badge-dot"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Tag — non-interactive label (radius 6px)</p>
+        <div class="pv-stage">
+          <div class="demo-row" style="gap:8px;">
+            <span class="sf-tag info">쏘카세이브</span>
+            <span class="sf-tag electric">전기차</span>
+            <span class="sf-tag discount">10% 할인</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Accordion — collapsible · radius-150</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="sf-accordion">
+            <details class="acc-item" open>
+              <summary class="acc-trigger">
+                <span class="acc-label">대여 요금은 어떻게 계산되나요?</span>
+                <span class="acc-badge">필수</span>
+                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+              </summary>
+              <div class="acc-panel">기본 요금과 시간당 요금을 합산해 계산합니다. 보험 옵션에 따라 금액이 달라질 수 있습니다.</div>
+            </details>
+            <details class="acc-item">
+              <summary class="acc-trigger">
+                <span class="acc-label">취소 수수료가 발생하나요?</span>
+                <span class="acc-badge gray">기본</span>
+                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+              </summary>
+            </details>
+            <details class="acc-item">
+              <summary class="acc-trigger">
+                <span class="acc-label">반납 시 주의 사항이 있나요?</span>
+                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+              </summary>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Carousel — track · pill dots</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="carousel-demo">
+            <div class="carousel-track">
+              <span class="carousel-slide">쏘카패스</span>
+              <span class="carousel-slide">주말 특가</span>
+              <span class="carousel-slide">전기차</span>
+            </div>
+            <div class="demo-row" style="justify-content:space-between;">
+              <span class="carousel-nav">‹</span>
+              <div class="carousel-dots">
+                <i class="active"></i><i></i><i></i><i></i>
+              </div>
+              <span class="carousel-nav">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Status — weak surface</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="status-demo">
+            <div class="status-bar information">
+              <i>i</i><span>예약 확정까지 결제만 남았습니다</span>
+            </div>
+            <div class="status-bar positive">
+              <i>✓</i><span>차량 잠금이 해제되었습니다</span>
+            </div>
+            <div class="status-bar caution">
+              <i>!</i><span>반납 시간 30분 전입니다</span>
+            </div>
+            <div class="status-bar negative">
+              <i>×</i><span>결제 수단을 확인해 주세요</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Skeleton — wave shimmer</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="skel-grid">
+            <div class="skel-card">
+              <div class="sk rect" style="height:80px;border-radius:12px;"></div>
+              <div class="sk rect" style="height:14px;width:80%;margin-top:14px;"></div>
+              <div class="sk rect" style="height:11px;width:60%;margin-top:8px;"></div>
+            </div>
+            <div class="skel-card">
+              <div class="skel-row">
+                <div class="sk circle" style="width:44px;height:44px;flex:none;"></div>
+                <div>
+                  <div class="sk rect" style="height:12px;width:70%;"></div>
+                  <div class="sk rect" style="height:10px;width:45%;margin-top:8px;"></div>
+                </div>
+              </div>
+              <div class="sk rect" style="height:9px;width:100%;margin-top:14px;"></div>
+              <div class="sk rect" style="height:9px;width:80%;margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BottomSheet — detent · 24px</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="sheet-demo">
+            <div class="sheet-backdrop"></div>
+            <div class="sheet">
+              <span class="handle"></span>
+              <h3>대여를 시작할까요?</h3>
+              <div class="sheet-actions">
+                <button class="sf-action primary" type="button">대여 시작</button>
+                <button class="sf-action tertiary" type="button">조금 더 둘러보기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Alert — dialog · imperative</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="alert-demo">
+            <div class="alert-backdrop"></div>
+            <div class="alert-card">
+              <h3>예약을 취소하시겠어요?</h3>
+              <p>취소 수수료 3,000원이 발생합니다. 취소 후에는 복구할 수 없어요.</p>
+              <div class="alert-actions">
+                <button class="sf-action sm outlined secondary" type="button">닫기</button>
+                <button class="sf-action sm primary" type="button">취소하기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Tips — accent · info</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="tip-stack">
+            <div class="tip-block">
+              <p class="demo-label" style="margin:0;">AccentTip · purple</p>
+              <span class="sf-tip purple">최대 30% 할인 중</span>
+              <button class="sf-text-button primary" type="button" style="padding:2px 4px;font-size:13px;">위치 변경</button>
+            </div>
+            <div class="tip-block">
+              <p class="demo-label" style="margin:0;">InfoTip · dark</p>
+              <span class="sf-tip dark">면책금은 사고 시 본인 부담 한도입니다</span>
+              <button class="sf-text-button secondary underline" type="button" style="padding:2px 4px;font-size:13px;">무엇을 의미하나요?</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Snackbar — transient bottom toast</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="snack-pair">
+            <div class="screen-snackbar" style="position:static;">
+              <span>✓ 쿠폰이 적용되었어요</span>
+              <b>실행 취소</b>
+            </div>
+            <div class="screen-snackbar" style="position:static;">
+              <span>쏘카존 위치를 클립보드에 복사했습니다</span>
+              <b>지도 열기</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
 </body></html>
