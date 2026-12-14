@@ -519,20 +519,11 @@
         color var(--rui-duration-fast) var(--rui-ease-standard);
     }
 
-    /* 하나 고르는 분류 칩 줄은 실제 버튼이다 */
-    button.chip {
-      border: 0;
-      font-family: inherit;
-      letter-spacing: inherit;
-      cursor: pointer;
-    }
-
-    .chip:not(.is-on):not([aria-pressed="true"]):hover {
+    .chip:not(.is-on):hover {
       color: var(--rui-secondary100);
     }
 
-    .chip.is-on,
-    .chip[aria-pressed="true"] {
+    .chip.is-on {
       background: var(--rui-contents000);
       color: var(--rui-contents999);
     }
@@ -1581,18 +1572,6 @@
           </div>
         </div>
       </div>
-
-      <div class="pv-cell">
-        <p class="pv-label">chip</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="row" role="group" aria-label="분류" data-pv-toggle="aria-pressed">
-            <button type="button" class="chip" data-pv-option aria-pressed="true">이직</button>
-            <button type="button" class="chip" data-pv-option aria-pressed="false">연봉</button>
-            <button type="button" class="chip" data-pv-option aria-pressed="false">커리어</button>
-            <button type="button" class="chip" data-pv-option aria-pressed="false">사내 문화</button>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1625,6 +1604,18 @@
             <span class="avatar">[이]</span>
             <span class="avatar sm">[김]</span>
             <span class="avatar sm">[박]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">chip</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="row">
+            <span class="chip is-on">이직</span>
+            <span class="chip">연봉</span>
+            <span class="chip">커리어</span>
+            <span class="chip">사내 문화</span>
           </div>
         </div>
       </div>
