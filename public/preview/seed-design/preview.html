@@ -90,10 +90,13 @@
       --snack-bg: oklch(0.226 0.008 264);
       --snackbar-bg: var(--surface);
 
-      /* 공용 틀이 쓰는 서체와 색 — 구역 바탕은 layer, 칸은 surface 와 stroke */
-      --pv-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard,
+      /* The body stack is SEED's published --seed-font-family, in its order. No face is loaded here. */
+      --seed-font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard,
         "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
         "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+      /* 공용 틀이 쓰는 서체와 색 — 구역 바탕은 layer, 칸은 surface 와 stroke */
+      --pv-font: var(--seed-font-family);
       --pv-ink: var(--fg);
       --pv-ink-muted: var(--fg-muted);
       --pv-canvas: var(--layer);
@@ -102,11 +105,8 @@
       --pv-radius: 12px;
     }
 
-    /* The body stack is SEED's published --seed-font-family, in its order. No face is loaded here. */
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard,
-        "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
-        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+      font-family: var(--seed-font-family);
       min-width: 320px;
       overflow-x: hidden;
       background: var(--page);

@@ -36,8 +36,7 @@
       src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2") format("woff2");
     }
     body {
-      font-family: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
-        "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: var(--kb-font-body);
     }
     /* 카탈로그 고지(면책 띠, 더미 데이터 표기, 출처 줄)는 브랜드 시연이 아니라 카탈로그의 글이라 공통 바탕
        스타일시트(tokens.css)의 본문 글꼴 그대로 둔다. 별칭에는 500, 900 면이 없다. */
@@ -150,9 +149,11 @@
     }
 
     :root {
-      /* 공용 틀이 쓰는 서체와 색 — 본문 서체, 바탕, 글자색, 테두리. 칸 바탕은 쪽 바탕과 같게 둔다 */
-      --pv-font: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
+      --kb-font-body: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
         "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+      /* 공용 틀이 쓰는 서체와 색 — 본문 서체, 바탕, 글자색, 테두리. 칸 바탕은 쪽 바탕과 같게 둔다 */
+      --pv-font: var(--kb-font-body);
       --pv-ink: var(--foreground);
       --pv-ink-muted: var(--muted-foreground);
       --pv-canvas: var(--background);

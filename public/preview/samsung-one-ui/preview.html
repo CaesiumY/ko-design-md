@@ -52,10 +52,11 @@
     --toast-bg: color-mix(in oklab, var(--black) 88%, transparent);
     --pane-first-bg: color-mix(in oklab, var(--primary) 16%, var(--surface-card));
     --pane-first-fg: var(--text-strong);
+    --font-sans: "Roboto Variable", Roboto, "Pretendard Variable", Pretendard, system-ui, sans-serif;
 
     /* 공용 틀이 쓰는 서체와 색 — 쪽 글자색, 카드와 쪽 바탕.
        --pv-ink 는 틀이 쪽 전체에 물려주므로 본문 글자색(text-body)이어야 시연 글자색이 맞는다 */
-    --pv-font: "Roboto Variable", Roboto, "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    --pv-font: var(--font-sans);
     --pv-ink: var(--text-body);
     --pv-ink-muted: var(--text-sub);
     --pv-canvas: var(--surface-page);
@@ -68,7 +69,7 @@
     margin: 0;
     background: var(--surface-page);
     color: var(--text-body);
-    font-family: "Roboto Variable", Roboto, "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.55;
   }
 

@@ -132,8 +132,11 @@
       --accent-glow: var(--rui-secondary100);
       --ghost: var(--rui-bg300);
 
+      /* the runtime loads Pretendard under its Variable name only */
+      --rui-font-body: "Pretendard Variable", var(--rui-font-sans);
+
       /* 틀이 받는 변수 */
-      --pv-font: "Pretendard Variable", var(--rui-font-sans);
+      --pv-font: var(--rui-font-body);
       --pv-ink: var(--foreground);
       --pv-ink-muted: var(--rui-contents150);
       --pv-canvas: var(--background);
@@ -144,8 +147,7 @@
     }
 
     body {
-      /* the runtime loads Pretendard under its Variable name only */
-      font-family: "Pretendard Variable", var(--rui-font-sans);
+      font-family: var(--rui-font-body);
       font-size: 14px;
       line-height: 1.45;
       background: var(--background);

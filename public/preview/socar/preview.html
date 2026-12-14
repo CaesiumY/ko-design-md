@@ -95,8 +95,10 @@
       /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
       --shell-accent: var(--sf-primary-regular);
 
+      --sf-font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
       /* 틀: 구역 제목은 셸 위, 칸은 뒤집히지 않는 SOCAR 흰 표면 */
-      --pv-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --pv-font: var(--sf-font-sans);
       --pv-ink: var(--shell-fg);
       --pv-ink-muted: var(--sf-text-secondary);
       --pv-canvas: var(--shell-bg);
@@ -110,8 +112,7 @@
       overflow-x: hidden;
       background: var(--shell-bg);
       color: var(--shell-fg);
-      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
-        system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: var(--sf-font-sans);
       letter-spacing: 0;
       font-feature-settings: "tnum";
     }

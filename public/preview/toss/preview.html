@@ -130,9 +130,13 @@
     --tds-line-key: var(--tds-grey-100);
     --tds-shadow-done: 0 8px 24px oklch(0.620 0.191 258 / 0.32);
 
-    /* 공용 틀이 읽는 값 */
-    --pv-font: "Toss Product Sans", "Pretendard Variable", -apple-system,
+    /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
+       불러오지 못할 때의 대체 글꼴이고, 공통 바탕의 본문 목록과 같다 */
+    --tds-font-sans: "Toss Product Sans", "Pretendard Variable", -apple-system,
       BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+    /* 공용 틀이 읽는 값 */
+    --pv-font: var(--tds-font-sans);
     --pv-ink: var(--tds-grey-900);
     --pv-ink-muted: var(--tds-fg-secondary);
     --pv-canvas: var(--tds-grey-50);
@@ -141,11 +145,8 @@
     --pv-radius: 20px;
   }
 
-  /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
-     불러오지 못할 때의 대체 글꼴이고, 공통 바탕의 본문 목록과 같다 */
   body {
-    font-family: "Toss Product Sans", "Pretendard Variable", -apple-system,
-      BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-family: var(--tds-font-sans);
     background: var(--tds-grey-50);
     color: var(--tds-grey-900);
     font-feature-settings: "ss03", "tnum";

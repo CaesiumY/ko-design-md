@@ -315,8 +315,10 @@
       --rule-strong: var(--bs-line-strong);
       --ghost: var(--bs-background-layer3);
 
+      --bs-font-body: "Pretendard Variable", var(--bs-font-sans);
+
       /* 틀이 받는 변수 */
-      --pv-font: "Pretendard Variable", var(--bs-font-sans);
+      --pv-font: var(--bs-font-body);
       --pv-ink: var(--bs-text-strong);
       --pv-ink-muted: var(--bs-text-neutral);
       --pv-canvas: var(--bs-background-white);
@@ -327,7 +329,7 @@
     }
 
     body {
-      font-family: "Pretendard Variable", var(--bs-font-sans);
+      font-family: var(--bs-font-body);
       font-feature-settings: "tnum", "ss01", "ss07";
       font-size: 14px;
       line-height: 20px;
