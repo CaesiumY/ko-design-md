@@ -25,7 +25,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "gmarket",
   "greeting",
   "kbstar",
-  "line-design-system",
   "samsung-one-ui",
   "seed-design",
   "toss",
