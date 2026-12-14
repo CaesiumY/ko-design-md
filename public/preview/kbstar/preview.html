@@ -150,7 +150,7 @@
     }
 
     :root {
-      /* 공용 틀이 쓰는 서체와 색 — 옛 쪽 서체, 바탕, 글자색, 테두리를 그대로 넘긴다. 옛 절은 칸 바탕이 따로 없었다 */
+      /* 공용 틀이 쓰는 서체와 색 — 본문 서체, 바탕, 글자색, 테두리. 칸 바탕은 쪽 바탕과 같게 둔다 */
       --pv-font: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
         "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       --pv-ink: var(--foreground);
@@ -227,7 +227,7 @@
     .mark-img { height: 120px; width: auto; }
     .mark-k { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 
-    /* 출처 줄 — 옛 바닥글 규칙의 크기와 색 */
+    /* 출처 줄 — 작은 흐린 글 */
     .catalog-attribution { margin: 0; font-size: 12px; color: var(--muted-foreground); }
     .tier {
       font-size: 12px;
@@ -241,7 +241,7 @@
     }
     /* 직접 선택, 직접 입력 줄의 이름표 */
     .live-label { font-size: 11px; line-height: 1.4; color: var(--muted-foreground); }
-    /* 실제 단추와 입력란이 옛 span 시연의 글꼴과 색을 그대로 받게 한다. 바탕, 여백, 테두리는 뒤의 시연 규칙이 준다 */
+    /* 실제 단추와 입력란이 그린 span 시연과 같은 글꼴과 색을 물려받게 한다. 바탕, 여백, 테두리는 뒤의 시연 규칙이 준다 */
     :where(.m-tab01 button, .m-home-tab button, button.a-chip, input.w-input) {
       margin: 0;
       border: 0;
@@ -1066,7 +1066,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-    /* 시연 폭 — 옛 인라인 style 의 폭을 한 번만 적는다 */
+    /* 시연 폭 — 여러 칸이 함께 쓰는 폭 */
     .w-full { width: 100%; }
     .w-84 { width: 84px; }
   </style>
