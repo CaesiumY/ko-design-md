@@ -148,6 +148,9 @@
   .progress-fill { height: 100%; width: 67%; border-radius: 50px; background: var(--sp-brand-default); }
   .main { min-width: 0; background: var(--bg); }
   .topbar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+  /* 내비게이션 구역 칸의 사이드바와 탑바: 화면 칸의 대시보드 테두리를 그대로 두른다 */
+  .side-cell { width: 240px; max-width: 100%; border: 1px solid var(--line-soft); border-radius: 16px; }
+  .top-cell { gap: 12px; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 16px; }
   .search { width: 280px; height: 36px; border-radius: 50px; background: var(--sp-background-subtle); display: flex; align-items: center; padding: 0 14px; color: var(--text-2); font-size: 13px; }
   .content { padding: 32px; display: grid; gap: 16px; }
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -216,7 +219,7 @@
   .dot.now { background: var(--sp-brand-default); color: var(--sp-neutral-0); }
   @media (max-width: 860px) {
     .dash, .dash-grid, .forms, .player-grid { grid-template-columns: minmax(0, 1fr); }
-    .sidebar { display: none; }
+    .dash .sidebar { display: none; }
     .stats, .cards { grid-template-columns: minmax(0, 1fr); }
     .course-row { grid-template-columns: 52px minmax(0, 1fr); }
     .metric { grid-column: 2; }
@@ -463,6 +466,37 @@
         <p class="pv-label">switch</p>
         <div class="pv-stage">
           <label class="check switch" for="notify"><input id="notify" type="checkbox" role="switch" checked=""><span>학습 알림 받기</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Sidebar</p>
+        <div class="pv-stage">
+          <div class="sidebar side-cell">
+            <div class="logo"><img class="brand-mark" src="/logos/teamsparta-favicon.webp" alt="" width="30" height="30"><span>스파르타클럽</span></div>
+            <nav class="nav">
+              <div class="nav-item">홈</div>
+              <div class="nav-item">내 학습</div>
+              <div class="nav-item active">강의 탐색</div>
+              <div class="nav-item">커리어</div>
+              <div class="nav-item">커뮤니티</div>
+              <div class="nav-item">학습 통계</div>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Topbar and search</p>
+        <div class="pv-stage">
+          <div class="topbar top-cell">
+            <div class="course-sub">홈 / 내 학습 / ChatGPT 활용법</div>
+            <div class="search">강의, 튜터, 트랙 검색</div>
+          </div>
         </div>
       </div>
     </div>
