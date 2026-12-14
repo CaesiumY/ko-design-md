@@ -63,10 +63,10 @@
 5. **Stage 5: Research** — `research-collector`가 공개 자료를 수집해 `research.md` 작성. 이어지는 **5b: 색 변환표**에서 `pnpm build:oklch-table`이 그 hex, `rgb()`, `rgba()` 색을 OKLCH 로 바꾼 `oklch-table.md`를 만들고, Stage 6 의 author 와 reviewer 가 함께 읽는다 (조사를 다시 맡기면 지우고 새로 만든다)
 6. **Stage 6: Author ⇄ Reviewer 루프 (≤3회)** — `design-md-author`가 `draft.md`를 카탈로그 형식으로 작성하면, 먼저 **기계 게이트**(`pnpm validate:draft` — frontmatter·섹션 순서·OKLCH·인용 무결성)를 통과해야 `design-md-reviewer`가 점수화. 기계 실패는 리뷰 횟수를 소모하지 않고 author에게 즉시 되먹임. 리뷰가 통과(score ≥ 8/10 이고 `block` 지적이 없음)하거나 3회에 도달하면 종료.
 7. **Stage 7: 사용자 체크포인트** — 직접 검토·수정 후 승인
-8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성
+8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성. 토큰 파일이 통과하면 공유 이미지(`pnpm build:og`)를 뒤에서 만들기 시작하고, 그동안 Stage 9 의 프리뷰 작성과 기계 게이트가 돈다. 리뷰는 첫 렌더 대비 측정(9a3) 뒤에 돌므로 이 빌드와 겹치지 않는다
 9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행.
 10. **Stage 10: Write Preview** — `public/preview/{slug}/preview.html` 저장
-11. **Stage 11: Build OG** — `pnpm build:og` 실행으로 `public/og/{slug}.png` 생성
+11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 첫 렌더 대비 측정(9a3)과 Stage 10 의 테스트 전에 돌아, 실패하면 등록 전에 드러난다. Stage 8 이 다시 돌면 이미지를 다시 만들고, 같은 자리에서 다시 확인한다
 12. **Stage 12: Verify** — 상세 페이지와 반응형 폭(375/768/976/1440) 확인
 13. **Stage 13: 종료** — 결과 보고·캐시 정리
 
@@ -164,6 +164,22 @@ git commit -s -m "feat(catalog): add 토스"
 git rebase --signoff origin/main
 git push --force-with-lease
 ```
+
+## 5-1. 올리기 전 경로 검사
+
+`pnpm install` 을 하면 git 이 저장소의 `.githooks` 폴더를 훅 폴더로 씁니다(`prepare` 스크립트가 `core.hooksPath` 를 정합니다). 그 안의 `pre-push` 훅은 올라갈 커밋을 하나씩 보고, 파일에 더한 줄에 작업한 PC 의 사용자 폴더 경로(드라이브 문자 뒤의 `Users\<이름>\`, 맥의 `/Users/<이름>/`, `AppData` 아래 경로)가 있으면 올리기를 멈춥니다. 공개 저장소라 한번 올라간 커밋은 가지를 지워도 받아 간 사본에 남기 때문입니다.
+
+- 가지 끝이 아니라 커밋마다 봅니다. 중간 커밋에서 넣고 뒤 커밋에서 지운 줄도 걸립니다.
+- 어느 원격 추적 가지(`origin/main` 등)에든 이미 있는 커밋은 공개된 것으로 보고 다시 보지 않습니다. 그래서 `origin` 이 아닌 원격의 추적 가지에만 있는 커밋을 `origin` 에 올릴 때도 그 커밋은 보지 않습니다. 그 원격이 개인 백업용이나 비공개 저장소여도 마찬가지이므로, 그런 원격에 먼저 올린 커밋은 `origin` 에 올리기 전에 직접 확인합니다.
+- main 을 합친 뒤 올려도 main 쪽 커밋 때문에 막히지 않습니다. 합치기 커밋에서는 합치며 새로 쓴 줄(어느 부모에도 없던 줄)만 봅니다.
+- 커밋 메시지와 바이너리 파일(이미지, 글꼴 등)의 내용은 보지 않습니다. 내용이 글이어도 `.gitattributes` 나 `.git/info/attributes` 에서 `binary`, `-diff` 로 정한 파일은 git 이 바이너리로 내므로 보지 않습니다. 다만 BOM 으로 시작하는 UTF-16 글 파일(윈도 PowerShell 5.1 의 `>`, `Out-File` 이 기본으로 만드는 꼴)은 git 이 바이너리로 내도 꺼내 봅니다. BOM 이 없는 UTF-16 이나 UTF-32 처럼 다른 인코딩으로 쓴 글 파일은 보지 않습니다.
+- 예시 경로의 자리표시(`<name>`, `{user}`, `$USER`, `%USERNAME%`, 대문자 `USERNAME`, `YOUR_NAME` 등)는 걸지 않습니다. `user`, `me`, `name` 같은 맨 낱말은 실제 계정 이름일 수 있어(국내 PC 의 기본 계정 `user` 등) 겁니다. 예시에는 `<user>` 처럼 꺾쇠를 씁니다. 그래서 `yourname`, `your_user`, `yourusername` 처럼 자리표시와 같은 이름(대소문자 무관)이거나, 괄호나 `<`, `{`, `$`, `%`, `:`, `.`, `^`, `*`, `+`, `?` 로 시작하는 실제 계정 이름은 놓칩니다. 맥 꼴의 `/Users/Shared` 는 맥의 공용 폴더라 걸지 않습니다(드라이브 문자 꼴의 윈도 계정 `Shared` 는 잡습니다). 맥 꼴 `/Users/<숫자>` 는 API 경로의 ID 와 헷갈려 걸지 않으므로 숫자만으로 된 맥 계정 이름도 놓칩니다(드라이브 문자 꼴과 `/c/Users` 꼴은 숫자 이름도 잡습니다). 반대로 `/Users/<낱말>` 처럼 대문자 `Users` 로 시작하는 API 라우트는 맥 계정 이름(`admin` 등)과 가를 수 없어 경로로 보고 겁니다. 라우트가 걸리면 그 줄을 소문자 `users` 로 쓰거나, 경로가 아님을 확인한 뒤 `git push --no-verify` 로 올립니다. `/cygdrive/c/Users`, `/Volumes/<디스크>/Users` 처럼 앞에 폴더가 더 붙은 꼴과 `file://` 주소 밖에서 빗금만 인코딩한 꼴, `-isystem/Users/...` 처럼 글자가 여럿인 옵션에 붙여 쓴 경로도 놓칩니다(`-I`, `-L` 같은 한 글자 옵션에 붙인 경로는 잡습니다).
+- 걸리면 커밋과 파일, 줄을 알려 줍니다. 그 줄을 고쳐 그 커밋을 다시 만드세요(마지막 커밋은 `git commit --amend`, 앞 커밋은 `git rebase -i`). 걸린 커밋이 합치기 커밋이면 `git rebase -i` 는 합치기를 빼고 이력을 한 줄로 펴므로 `git rebase -i --rebase-merges` 를 쓰고, 할 일 목록에서 그 합치기의 `merge` 줄 뒤에 `break` 를 넣어 멈춘 곳에서 고쳐 `git commit --amend` 한 뒤 `git rebase --continue` 합니다. 저장소의 첫 커밋이면 `git rebase -i --root` 를 씁니다.
+- 판정은 `scripts/pre-push-path-guard.mjs` 에 있고, 걸려야 하는 줄과 걸리면 안 되는 줄의 표는 `scripts/pre-push-path-guard.test.ts` 에 있습니다. 경로가 아닌데 걸린 줄은 그 표에 더해 고칩니다.
+- 훅은 Node 기본 기능만 써서 `node_modules` 가 없는 워크트리에서도 돕니다. git 을 부르는 프로그램이 `node` 를 찾지 못하면 그렇다고 알리고 올리기를 멈춥니다.
+- `pnpm install` 을 한 번도 하지 않은 클론에서는 돌지 않습니다. 이 저장소의 `core.hooksPath` 를 이미 다른 폴더로 정해 두었으면 `prepare` 는 그 값을 덮지 않으므로, 이 검사를 쓰려면 직접 `git config core.hooksPath .githooks` 로 바꿉니다. 전역 설정의 훅 폴더는 이 저장소 안에서는 `.githooks` 가 대신합니다. 이 값이 정해지면 `.git/hooks` 안의 로컬 훅도 더는 돌지 않습니다. 그런 훅이 있으면 `pnpm install` 이 한 줄로 알립니다.
+- 훅은 체크아웃한 커밋의 `.githooks` 폴더를 씁니다. 이 검사가 들어오기 전의 main 에서 갈라진 가지는 그 폴더가 없어 검사 없이 올라가므로, main 위로 rebase 하거나 main 을 합친 뒤 올립니다.
+- 검사가 오류로 돌지 못하면 올리기를 멈춥니다. 원인을 확인한 뒤 꼭 올려야 하면 `git push --no-verify` 로 검사를 건너뜁니다.
 
 ---
 
