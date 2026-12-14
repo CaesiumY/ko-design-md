@@ -39,11 +39,16 @@ function zoneTables(text: string): Array<Array<PreviewZone>> {
     // The line after the header is the table's rule (`| --- | … |`).
     for (const row of lines.slice(at + 2)) {
       if (!row.startsWith("|")) break
-      // A missing cell reads as empty, which no zone has, so it shows as drift.
+      // A missing id or title cell reads as empty, which no zone has, so it
+      // shows as drift. Required has only two answers, so anything else stops.
       const [idCell = "", titleCell = "", requiredCell = ""] = row
         .split("|")
         .slice(1, -1)
         .map((cell) => cell.trim())
+      if (requiredCell !== "yes" && requiredCell !== "no")
+        throw new Error(
+          `zone table row "${row}" says "${requiredCell}" under Required, where yes or no is written`
+        )
       const id = /^`([a-z-]+)`$/.exec(idCell)?.[1] ?? idCell
       rows.push({
         id,
