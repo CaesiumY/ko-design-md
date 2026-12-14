@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>그리팅 · Doodlin UI preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
   /* ==========================================================================
      그리팅 — Doodlin UI preview (LIGHT)
-     구성은 카드 갤러리다 — Brand(3) · Colors(5) · Components(19) ·
-     Greeting ATS(1) · Shape(4) · Spacing(1) · Type(2) = 35장.
      값은 services/greeting.md 의 라이트 토큰을 그대로 옮긴 것이다.
      아이콘 글리프 도형은 비공개이므로 재현하지 않는다 — 아이콘 자리는
      중립 슬롯(.isl)으로 비워 둔다. 제품 UI에 이미지·그라디언트·일러스트는 없다.
@@ -180,12 +179,21 @@
          font-size: 14px; line-height: 22.4px; font-weight: 400; }
   img { display: block; }
   code { font-size: 11px; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  :root {
+    --pv-font: var(--font-sans);
+    --pv-ink: var(--text-1);
+    --pv-ink-muted: var(--text-2);
+    --pv-canvas: var(--base-bg);
+    --pv-surface: var(--base-bg);
+    --pv-line: var(--border-2);
+    --pv-radius: var(--r8);
+    --pv-title-weight: 600;
+  }
   .req { color: var(--danger); }
 
   /* ── topbar ────────────────────────────────────────────────────────────── */
   .topbar { border-bottom: 1px solid var(--border-2); background: var(--base-bg); }
-  .topbar-in { height: 56px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .topbar-in { padding-inline: var(--pv-gutter); height: 56px; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .mark-sym { width: 20px; height: 20px; flex: none; }
   .topbar-nm { font-size: 14px; line-height: 22.4px; font-weight: 600; white-space: nowrap; }
   .topbar-sys { font-size: 12px; line-height: 18px; color: var(--text-3); white-space: nowrap;
@@ -194,7 +202,7 @@
 
   /* ── hero ──────────────────────────────────────────────────────────────── */
   .hero { padding: 72px 0 64px; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  .hero-grid { padding-inline: var(--pv-gutter); display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
                gap: 40px; align-items: start; }
   .hero-l, .hero-r { min-width: 0; }
   .hero-wordmark { display: block; font-size: 32px; line-height: 1.4; font-weight: 600;
@@ -218,63 +226,11 @@
   .ap-nm i { display: block; font-style: normal; font-size: 12px; line-height: 18px; color: var(--text-3);
              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ── group frame ───────────────────────────────────────────────────────── */
-  .grp { padding: 76px 0; border-top: 1px solid var(--border-2); }
-  .grp-hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 34px; min-width: 0; }
-  .grp-no { font-size: 12px; line-height: 18px; font-weight: 600; color: var(--brand); }
-  .grp-hd h2 { margin: 0; font-size: 22px; line-height: 30.8px; font-weight: 600; }
-  .grp-ct { font-size: 12px; line-height: 18px; color: var(--text-3); }
-
-  /* ── card gallery ──────────────────────────────────────────────────────── */
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .card { border: 1px solid var(--border-2); border-radius: var(--r8); background: var(--base-bg);
-          padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .card.wide { grid-column: 1 / -1; }
-  .card-hd { min-width: 0; }
-  .card-hd b { display: block; font-size: 14px; line-height: 21px; font-weight: 600; overflow-wrap: anywhere; }
   .card-bd { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
   .row-t { align-items: flex-start; }
+  .row-16 { gap: 16px; }
   .lbl { font-size: 12px; line-height: 18px; color: var(--text-3); }
-
-  /* ── swatches ──────────────────────────────────────────────────────────── */
-  .swg { display: grid; gap: 8px; min-width: 0; }
-  .n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .n7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .n9 { grid-template-columns: repeat(9, minmax(0, 1fr)); }
-  .n10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .n13 { grid-template-columns: repeat(13, minmax(0, 1fr)); }
-  .sw { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .chip { height: 44px; border-radius: var(--r6); }
-  .chip.ring { box-shadow: inset 0 0 0 1px var(--border-2); }
-  .sw-nm { font-size: 12px; line-height: 16px; color: var(--text-1); overflow-wrap: anywhere; }
-  .sw-val { font-size: 11px; line-height: 15px; color: var(--text-3); overflow-wrap: anywhere;
-            font-variant-numeric: tabular-nums; }
-
-  /* ── brand asset slots (제품 UI 에 이미지가 없으므로 자리만 표시한다) ──── */
-  .ok { color: var(--success); }
-  .no { color: var(--danger); }
-
-  /* ── dark mirror pane (양 테마 공통 — 미러 자체를 보여 주는 카드) ──────── */
-  .mirror { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .pane { padding: 12px; border-radius: var(--r8); background: var(--p-bg);
-          box-shadow: inset 0 0 0 1px var(--p-b2); min-width: 0; }
-  .pane-l { --p-bg: oklch(1.000 0.000 0); --p-t1: oklch(0.000 0.000 0 / 0.85);
-            --p-t2: oklch(0.000 0.000 0 / 0.6); --p-t3: oklch(0.000 0.000 0 / 0.45);
-            --p-b2: oklch(0.000 0.000 0 / 0.11); --p-s1: oklch(0.000 0.000 0 / 0.02);
-            --p-s2: oklch(0.000 0.000 0 / 0.04); --p-s3: oklch(0.000 0.000 0 / 0.06);
-            --p-s4: oklch(0.000 0.000 0 / 0.11); }
-  .pane-d { --p-bg: oklch(0.000 0.000 0); --p-t1: oklch(1.000 0.000 0 / 0.85);
-            --p-t2: oklch(1.000 0.000 0 / 0.6); --p-t3: oklch(1.000 0.000 0 / 0.45);
-            --p-b2: oklch(1.000 0.000 0 / 0.11); --p-s1: oklch(1.000 0.000 0 / 0.02);
-            --p-s2: oklch(1.000 0.000 0 / 0.04); --p-s3: oklch(1.000 0.000 0 / 0.06);
-            --p-s4: oklch(1.000 0.000 0 / 0.11); }
-  .pane .p1 { font-size: 15px; line-height: 24px; color: var(--p-t1); }
-  .pane .p2 { font-size: 13px; line-height: 20px; color: var(--p-t2); }
-  .pane .p3 { font-size: 11px; line-height: 16px; color: var(--p-t3); margin-bottom: 8px; }
-  .pane .tints { display: flex; gap: 6px; margin-top: 10px; }
-  .pane .tints i { width: 32px; height: 20px; border-radius: var(--r4); box-shadow: inset 0 0 0 1px var(--p-b2); }
 
   /* ── button ────────────────────────────────────────────────────────────── */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -362,15 +318,15 @@
   .cb { width: 16px; height: 16px; border-radius: var(--r4); background: var(--base-bg);
         box-shadow: inset 0 0 0 1px var(--border-3); flex: none; position: relative;
         transition: background-color var(--d-fast) var(--ease); }
-  .cb.on { background: var(--brand); box-shadow: none; }
-  .cb.on::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px;
+  .cb.on, .ctl-in:checked + .cb { background: var(--brand); box-shadow: none; }
+  .cb.on::after, .ctl-in:checked + .cb::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px;
                   border: solid var(--on-color); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   .cb.off { background: var(--bg-3); box-shadow: none; }
   .rd { width: 16px; height: 16px; border-radius: 50%; background: var(--base-bg);
         box-shadow: inset 0 0 0 1px var(--border-3); flex: none; }
-  .rd.on { box-shadow: inset 0 0 0 1px var(--brand); }
+  .rd.on, .ctl-in:checked + .rd { box-shadow: inset 0 0 0 1px var(--brand); }
   .rd i { display: none; }
-  .rd.on i { display: block; width: 8px; height: 8px; margin: 4px; border-radius: 50%; background: var(--brand); }
+  .rd.on i, .ctl-in:checked + .rd i { display: block; width: 8px; height: 8px; margin: 4px; border-radius: 50%; background: var(--brand); }
   .rdbox { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 56px;
            border: 1px solid var(--border-3); border-radius: var(--r6); font-size: 14px; line-height: 21px;
            min-width: 0; transition: border-color var(--d-fast) var(--ease); }
@@ -384,8 +340,11 @@
   .sw-t i { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
             background: var(--on-color); box-shadow: var(--sh-lifted);
             transition: left var(--d-base) var(--ease); }
-  .sw-t.on { background: var(--brand); }
-  .sw-t.on i { left: 22px; }
+  .sw-t.on, .ctl-in:checked + .sw-t { background: var(--brand); }
+  .sw-t.on i, .ctl-in:checked + .sw-t i { left: 22px; }
+  .ctl-direct { position: relative; cursor: pointer; }
+  .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .direct-tag { margin: 0; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-2); }
 
   /* ── tabs / rail / menu ────────────────────────────────────────────────── */
   .tabs { box-shadow: inset 0 -1px 0 var(--border-2); min-width: 0; max-width: 100%; }
@@ -395,7 +354,7 @@
          font-size: 14px; line-height: 21px; color: var(--text-2); white-space: nowrap; cursor: pointer;
          transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease); }
   .tab:hover { background: var(--bg-2); }
-  .tab.on { color: var(--brand); background: var(--bg-2); font-weight: 600; }
+  .tab.on, .tab[aria-selected="true"] { color: var(--brand); background: var(--bg-2); font-weight: 600; }
   .rail { display: flex; flex-direction: column; gap: 4px; box-shadow: inset -1px 0 0 var(--border-2);
           padding-right: 8px; min-width: 0; }
   .rail-item { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
@@ -536,63 +495,16 @@
   .bulk .count { font-size: 14px; line-height: 21px; color: var(--text-2); white-space: nowrap; }
   .bulk .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
 
-  /* ── shape / spacing / type specimens ──────────────────────────────────── */
-  .r-demo { height: 60px; background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--border-2); }
-  .mo-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .mo-row .k { flex: none; width: 92px; font-size: 11px; line-height: 15px; color: var(--text-3);
-               font-variant-numeric: tabular-nums; }
-  .mo-row .u { flex: none; width: 150px; font-size: 11px; line-height: 15px; color: var(--text-3);
-               overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .track { flex: 1; min-width: 0; height: 12px; border-radius: 6px; background: var(--bg-3);
-           position: relative; overflow: hidden; }
-  .track i { position: absolute; inset: 0; width: 22%; border-radius: 6px; background: var(--brand);
-             animation: gr-slide 2.4s var(--ease) infinite alternate; }
-  @keyframes gr-slide { from { transform: translateX(0); } to { transform: translateX(355%); } }
-  .sp-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; }
-  .sp { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
-  .sp i { display: block; height: 44px; background: var(--g-murky-blue-200); border-radius: 2px; }
-  .ty-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-  .ty-row .k { flex: none; width: 76px; font-size: 11px; line-height: 15px; color: var(--text-3);
-               font-variant-numeric: tabular-nums; }
-  .ty-row .s { min-width: 0; }
-  .lh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .lh-k { padding: 12px; border-radius: var(--r6); background: var(--bg-1); min-width: 0; }
-
-  /* ── footer ────────────────────────────────────────────────────────────── */
-  .foot { border-top: 1px solid var(--border-2); padding: 20px 0 32px; }
-  .foot-in { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
-  .foot-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .foot-l b { font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap; }
-  .foot p { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-3); overflow-wrap: anywhere; }
-
-  /* ── responsive — 375 / 768 / 976 / 1440 에서 가로 오버플로 0 ───────────── */
-  @media (max-width: 1000px) {
-    .cards { grid-template-columns: minmax(0, 1fr); }
-  }
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .hero { padding: 44px 0 40px; }
     .shell, .shell.mini { grid-template-columns: minmax(0, 1fr); }
     .shell-side { display: none; }
   }
-  @media (max-width: 720px) {
-    .lh-grid { grid-template-columns: minmax(0, 1fr); }
-    .mo-row .u { display: none; }
-  }
   @media (max-width: 600px) {
-    .wrap { padding: 0 16px; }
-    .grp { padding: 52px 0; }
-    .grp-hd { margin: 0 0 24px; }
     .hero-wordmark { font-size: 25px; }
     .hero h1 { font-size: 28px; line-height: 39.2px; }
-    .grp-hd h2 { font-size: 18px; line-height: 25.2px; }
     .topbar-sys { display: none; }
-    .mirror { grid-template-columns: minmax(0, 1fr); }
-    .n13, .n10, .n9 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .n7, .n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ty-row { flex-direction: column; align-items: flex-start; gap: 2px; }
-    .ty-row .k { width: auto; }
   }
   /* Reduced motion — one global reset, no exceptions. */
   @media (prefers-reduced-motion: reduce) {
@@ -602,8 +514,6 @@
 <style>
 /* ==========================================================================
      그리팅 — Doodlin UI preview (DARK)
-     구성은 카드 갤러리다 — Brand(3) · Colors(5) · Components(19) ·
-     Greeting ATS(1) · Shape(4) · Spacing(1) · Type(2) = 35장.
      다크는 별도 팔레트가 아니라 같은 이름의 값 반전이다. gray 램프가 자리를
      바꾸고, neutral 은 알파 값을 유지한 채 검정→흰색으로 뒤집힌다. 그래서
      시맨틱 별칭의 이름과 컴포넌트 CSS 는 라이트와 동일하고, 바뀌는 것은 값뿐이다 —
@@ -769,773 +679,667 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <img class="mark-sym" src="/logos/greeting.svg" alt="그리팅 심볼" width="20" height="20">
-    <span class="topbar-nm">그리팅</span>
-    <span class="topbar-sys">Doodlin UI · 32 cards</span>
-    <span class="topbar-r">
-      <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
-    </span>
-  </div>
-</header>
-
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-l">
-      <span class="hero-wordmark">그리팅</span>
-      <p class="hero-eyebrow">채용 관리 SaaS · 기업 채용 담당자</p>
-      <h1>밀도 높고, 조용하고, 사무적이다</h1>
-      <div class="hero-cta">
-        <button type="button" class="btn btn-fill"><span>전송</span></button>
-        <button type="button" class="btn btn-out"><span>취소</span></button>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="topbar">
+      <div class="topbar-in">
+        <img class="mark-sym" src="/logos/greeting.svg" alt="그리팅 심볼" width="20" height="20">
+        <span class="topbar-nm">그리팅</span>
+        <span class="topbar-sys">Doodlin UI</span>
+        <span class="topbar-r">
+          <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
+        </span>
       </div>
     </div>
-
-    <div class="hero-r">
-      <div class="ap-card">
-        <div class="ap-hd">
-          <span class="ap-ttl">지원자</span>
-          <span class="badge">48</span>
-          <span class="ap-meta">2023. 08. 31</span>
-        </div>
-        <ul class="ap-list">
-          <li class="ap-row">
-            <span class="av">김서</span>
-            <span class="ap-nm"><b>김서연</b><i>1월 12일 (목) 오전 9:00 ~ 오전 10:00</i></span>
-            <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
-          </li>
-          <li class="ap-row">
-            <span class="av">박지</span>
-            <span class="ap-nm"><b>박지훈</b><i>1월 12일 (목) 오전 11:00 ~ 오후 12:00</i></span>
-            <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
-          </li>
-          <li class="ap-row">
-            <span class="av">이수</span>
-            <span class="ap-nm"><b>이수민</b><i>1월 11일 (수) 오후 2:00 ~ 오후 3:00</i></span>
-            <span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span>
-          </li>
-          <li class="ap-row">
-            <span class="av">정하</span>
-            <span class="ap-nm"><b>정하늘</b><i>1월 10일 (화) 오전 9:00 ~ 오전 10:00</i></span>
-            <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 01 Colors ═════════════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">01</span><h2>Colors</h2><span class="grp-ct">5장</span>
-    </div>
-    <div class="cards">
-
-      <article class="card wide">
-        <div class="card-hd"><b>Brand &amp; System</b></div>
-        <div class="card-bd">
-          <div class="swg n6">
-            <div class="sw"><div class="chip" style="background:var(--brand)"></div><div class="sw-nm">brand · blue500</div><div class="sw-val"><span data-theme-text="">oklch(0.651 0.191 252.8)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.627 0.170 249.0)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--link)"></div><div class="sw-nm">link · blue600</div><div class="sw-val"><span data-theme-text="">oklch(0.548 0.185 256.3)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.708 0.142 243.8)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--info)"></div><div class="sw-nm">info · blue500</div><div class="sw-val"><span data-theme-text="">oklch(0.651 0.191 252.8)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.627 0.170 249.0)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--success)"></div><div class="sw-nm">success · green500</div><div class="sw-val"><span data-theme-text="">oklch(0.717 0.228 141.5)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.661 0.157 140.5)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--warning)"></div><div class="sw-nm">warning · gold500</div><div class="sw-val"><span data-theme-text="">oklch(0.782 0.163 74.8)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.739 0.139 82.7)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--danger)"></div><div class="sw-nm">danger · red400</div><div class="sw-val"><span data-theme-text="">oklch(0.673 0.214 24.5)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">oklch(0.610 0.173 21.0)</span></template></div></div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>InterviewColor</b></div>
-        <div class="card-bd">
-          <div class="swg n4">
-            <div class="sw"><div class="chip" style="background:var(--iv-ready)"></div><div class="sw-nm">ready · 면접 준비됨</div><div class="sw-val"><span data-theme-text="">orange500 · oklch(0.729 0.160 60.7)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">orange500 · oklch(0.713 0.131 67.4)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--iv-request)"></div><div class="sw-nm">request · 요청됨</div><div class="sw-val">gray300 · oklch(0.640 0.000 0)</div></div>
-            <div class="sw"><div class="chip" style="background:var(--iv-complete)"></div><div class="sw-nm">complete · 완료</div><div class="sw-val"><span data-theme-text="">gray200 · oklch(0.805 0.000 0)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">gray200 · oklch(0.464 0.000 0)</span></template></div></div>
-            <div class="sw"><div class="chip" style="background:var(--iv-change)"></div><div class="sw-nm">changeRequest · 변경 요청</div><div class="sw-val"><span data-theme-text="">red400 · oklch(0.673 0.214 24.5)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">red400 · oklch(0.610 0.173 21.0)</span></template></div></div>
-          </div>
-          <div class="row">
-            <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
-            <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
-            <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
-            <span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Murky in use</b></div>
-        <div class="card-bd">
-          <div class="row">
-            <span class="tag tag-mb"><span>murky blue</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>murky green</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>murky gold</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>murky purple</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-magenta-500)"><span>murky magenta</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>murky cyan</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-red-500)"><span>murky red</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-orange-500)"><span>murky orange</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Borders &amp; surfaces</b></div>
-        <div class="card-bd">
-          <div class="row row-t" style="gap:20px">
-            <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px">
-              <span class="row" style="gap:8px"><i style="width:100px;height:0;border-top:1px solid var(--border-1)"></i><span class="sw-val">border1 · neutral75 · 0.06</span></span>
-              <span class="row" style="gap:8px"><i style="width:100px;height:0;border-top:1px solid var(--border-2)"></i><span class="sw-val">border2 · neutral100 · 0.11</span></span>
-              <span class="row" style="gap:8px"><i style="width:100px;height:0;border-top:1px solid var(--border-3)"></i><span class="sw-val">border3 · neutral200 · 0.18</span></span>
-              <span class="row" style="gap:8px"><i style="width:100px;height:0;border-top:1px solid var(--border-4)"></i><span class="sw-val">border4 · neutral400 · 0.45</span></span>
-              <span class="row" style="gap:8px"><i style="width:100px;height:0;border-top:1px solid var(--border-5)"></i><span class="sw-val">border5 · neutral500 · 0.60</span></span>
-            </div>
-            <div class="swg n4" style="flex:2;min-width:200px">
-              <div class="sw"><div class="chip ring" style="background:var(--bg-1)"></div><div class="sw-nm">background1</div><div class="sw-val">사이드바</div></div>
-              <div class="sw"><div class="chip ring" style="background:var(--bg-2)"></div><div class="sw-nm">background2</div><div class="sw-val">hover · Callout</div></div>
-              <div class="sw"><div class="chip ring" style="background:var(--bg-3)"></div><div class="sw-nm">background3</div><div class="sw-val">disabled · Tag</div></div>
-              <div class="sw"><div class="chip ring" style="background:var(--bg-4)"></div><div class="sw-nm">background4</div><div class="sw-val">effect2</div></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Text colours</b></div>
-        <div class="card-bd">
-          <div style="font-size:18px;line-height:27px;color:var(--text-1)">primary — 지원자 현황 <span class="sw-val" style="display:inline">neutral600 · oklch(0.000 0.000 0 / 0.85)</span></div><template data-theme-variant="dark" data-theme-op="swap"><div style="font-size:18px;line-height:27px;color:var(--text-1)">primary — 지원자 현황 <span class="sw-val" style="display:inline">neutral600 · oklch(1.000 0.000 0 / 0.85)</span></div></template>
-          <div style="font-size:16px;line-height:24px;color:var(--text-2)">secondary — 응답일: 2023. 08. 31 <span class="sw-val" style="display:inline">neutral500 · oklch(0.000 0.000 0 / 0.6)</span></div><template data-theme-variant="dark" data-theme-op="swap"><div style="font-size:16px;line-height:24px;color:var(--text-2)">secondary — 응답일: 2023. 08. 31 <span class="sw-val" style="display:inline">neutral500 · oklch(1.000 0.000 0 / 0.6)</span></div></template>
-          <div style="font-size:14px;line-height:21px;color:var(--text-3)">tertiary — 짧은 글 <span class="sw-val" style="display:inline">neutral400 · oklch(0.000 0.000 0 / 0.45)</span></div><template data-theme-variant="dark" data-theme-op="swap"><div style="font-size:14px;line-height:21px;color:var(--text-3)">tertiary — 짧은 글 <span class="sw-val" style="display:inline">neutral400 · oklch(1.000 0.000 0 / 0.45)</span></div></template>
-          <div style="font-size:14px;line-height:21px;color:var(--text-off)">disabled — 비활성 <span class="sw-val" style="display:inline">neutral300 · oklch(0.000 0.000 0 / 0.25)</span></div><template data-theme-variant="dark" data-theme-op="swap"><div style="font-size:14px;line-height:21px;color:var(--text-off)">disabled — 비활성 <span class="sw-val" style="display:inline">neutral300 · oklch(1.000 0.000 0 / 0.25)</span></div></template>
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 02 Components ═════════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">02</span><h2>Components</h2><span class="grp-ct">19장</span>
-    </div>
-    <div class="cards">
-
-      <article class="card">
-        <div class="card-hd"><b>QuestionAnswer</b></div>
-        <div class="card-bd">
-          <div class="qa"><p class="q">전공학과</p><p class="a">산업디자인학과</p></div>
-          <div class="qa"><p class="q">학력</p><p class="a">학사 · 재학기간 2019. 03 ~ 2023. 02</p></div>
-          <div class="qa"><p class="q">특이사항</p><p class="a archived">보관된 응답</p></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>RecommendationInfo</b></div>
-        <div class="card-bd">
-          <div class="rec">
-            <span class="av av-40">최민</span>
-            <span class="body"><b>최민준</b><i>경영지원팀 · 추천인</i></span>
-          </div>
-          <div class="rec">
-            <span class="av">한지</span>
-            <span class="body"><b>한지우</b><i>RecommenderInfo · 2023. 08. 31</i></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Tag · Badge · Avatar · StatusDot</b></div>
-        <div class="card-bd">
-          <div class="row">
-            <span class="tag"><span>지원서</span></span>
-            <span class="tag tag-mb"><span>면접 일정</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>채용팀</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>학력</span></span>
-          </div>
-          <div class="row">
-            <span class="badge">48</span><span class="badge">9</span><span class="badge badge-mute">12</span>
-            <span class="av av-40">김서</span><span class="av">박지</span><span class="av av-24">이수</span>
-          </div>
-          <div class="row">
-            <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
-            <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
-            <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Table</b></div>
-        <div class="card-bd">
-          <div class="tbl-scroll">
-            <table class="tbl">
-              <thead><tr><th class="col-no">No.</th><th>지원자</th><th>면접 일정</th><th>전공학과</th><th>채용팀</th><th>상태</th></tr></thead>
-              <tbody>
-                <tr class="on">
-                  <td class="col-no">01</td>
-                  <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">김서</span>김서연</span></td>
-                  <td class="sub">1월 12일 (목) 오전 9:00 ~ 오전 10:00</td>
-                  <td><span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>산업디자인학과</span></span></td>
-                  <td class="sub">경영지원팀</td>
-                  <td><span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span></td>
-                </tr>
-                <tr>
-                  <td class="col-no">02</td>
-                  <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">박지</span>박지훈</span></td>
-                  <td class="sub">1월 12일 (목) 오전 11:00 ~ 오후 12:00</td>
-                  <td><span class="tag tag-mb"><span>컴퓨터공학과</span></span></td>
-                  <td class="sub">경영지원팀</td>
-                  <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
-                </tr>
-                <tr>
-                  <td class="col-no">03</td>
-                  <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">정하</span>정하늘</span></td>
-                  <td class="sub">1월 10일 (화) 오전 9:00 ~ 오전 10:00</td>
-                  <td><span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>산업공학과</span></span></td>
-                  <td class="sub">경영지원팀</td>
-                  <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Tabs · TabsRail · Tooltip</b></div>
-        <div class="card-bd">
-          <div class="tabs">
-            <div class="tabs-list">
-              <button type="button" class="tab on">전체</button>
-              <button type="button" class="tab">면접 준비됨</button>
-              <button type="button" class="tab">요청됨</button>
-              <button type="button" class="tab">완료</button>
-              <button type="button" class="tab">변경 요청</button>
-            </div>
-          </div>
-          <div class="row row-t" style="gap:16px">
-            <span class="rail" style="min-width:120px">
-              <span class="rail-item on"><i class="isl"></i><span>지원자</span></span>
-              <span class="rail-item"><i class="isl"></i><span>지원서</span></span>
-              <span class="rail-item"><i class="isl"></i><span>추천인</span></span>
-            </span>
-            <span class="tip"><span>면접 일정</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>TextArea · FileBox</b></div>
-        <div class="card-bd">
-          <div class="ta">
-            <div class="ta-in">공고 내 모든 멤버에게 알립니다.</div>
-            <div class="ta-file"><i class="isl"></i><span>지원서.pdf</span><span class="lbl">128 KB</span></div>
-            <div class="ta-tools">
-              <i class="isl"></i><i class="isl"></i><i class="isl"></i>
-              <span class="ta-count">0/ 50</span>
-              <button type="button" class="btn btn-fill btn-32"><span>전송</span></button>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Fields</b></div>
-        <div class="card-bd">
-          <div class="tf"><span class="ph">알림 제목을 입력해주세요.</span></div>
-          <div class="tf is-focus"><span class="val">경영지원팀</span><span class="affix">Suffix</span></div>
-          <div class="tf"><span class="val">전체 공고</span><i class="caret"></i></div>
-          <div class="tf"><span class="val">3</span><span class="step"><i></i><i></i></span></div>
-          <div class="tf multi">
-            <span class="tag tag-mb"><span>면접 일정</span></span>
-            <span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>공고</span></span>
-            <span class="ph" style="font-size:14px;line-height:21px">선택</span>
-          </div>
-          <div class="tf is-off" aria-disabled="true"><span class="ph">disabled</span></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Selection</b></div>
-        <div class="card-bd">
-          <div class="row" style="gap:16px">
-            <span class="ctl"><i class="cb on"></i><span>동의함</span></span>
-            <span class="ctl"><i class="cb"></i><span>지원서 보관</span></span>
-            <span class="ctl"><i class="rd on"><i></i></i><span>공고</span></span>
-            <span class="ctl"><i class="rd"><i></i></i><span>지원자</span></span>
-          </div>
-          <div class="rdbox on"><i class="rd on"><i></i></i><span>면접 준비됨</span></div>
-          <div class="rdbox"><i class="rd"><i></i></i><span>요청됨</span></div>
-          <div class="row" style="gap:16px">
-            <span class="ctl"><i class="sw-t on"><i></i></i><span>면접 일정 알림</span></span>
-            <span class="ctl"><i class="sw-t"><i></i></i><span>보관</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Callout</b></div>
-        <div class="card-bd">
-          <div class="callout">
-            <i class="isl isl-20 isl-info"></i>
-            <div class="body"><h3>알림</h3><p>공고 내 모든 멤버에게 알립니다.</p></div>
-          </div>
-          <div class="callout-inline"><i class="isl isl-success"></i><span>지원서가 저장되었습니다.</span></div>
-          <div class="callout-inline"><i class="isl isl-warning"></i><span>응답일이 지난 지원서가 있습니다.</span></div>
-          <div class="callout-inline"><i class="isl isl-danger"></i><span>내보냈을 시 해당 공고에 속해있는 지원자 정보를 열람할 수 없습니다.</span></div>
-          <div class="callout-inline"><i class="isl"></i><span>보관된 지원서입니다.</span></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Modal · ModalConfirm</b></div>
-        <div class="card-bd">
-          <div class="stage">
-            <div class="modal">
-              <div class="modal-bd">
-                <h3>알림 전송</h3>
-                <p>공고 내 모든 멤버에게 알립니다. 알림 제목을 입력해주세요.</p>
-              </div>
-              <div class="modal-ft">
-                <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
-                <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="stage">
-            <div class="modal">
-              <div class="modal-bd">
-                <h3>잠깐!</h3>
-                <p>혹시 마지막 채용 담당자인 공고가 있지는 않은지 확인해 보셨나요?</p>
-              </div>
-              <div class="modal-ft">
-                <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
-                <button type="button" class="btn btn-fill btn-40"><span>동의함</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Drawer</b></div>
-        <div class="card-bd">
-          <div class="stage right">
-            <div class="panel">
-              <div class="panel-hd"><b>지원자 정보</b><span class="badge badge-mute" style="margin-left:auto">03</span><i class="isl"></i></div>
-              <div class="panel-bd">
-                <div class="rec"><span class="av">이수</span><span class="body"><b>이수민</b><i>경영지원팀 · 지원서</i></span></div>
-                <div class="qa"><p class="q">면접 일정</p><p class="a">1월 11일 (수) 오후 2:00 ~ 오후 3:00</p></div>
-              </div>
-              <div class="panel-ft">
-                <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
-                <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Toast · Spinner</b></div>
-        <div class="card-bd">
-          <div class="toast">
-            <i class="isl isl-20"></i>
-            <div class="body"><b class="t-hd">전송</b><p>공고 내 모든 멤버에게 알립니다.</p></div>
-            <i class="x"></i>
-          </div>
-          <div class="toast-inline">
-            <i class="isl"></i>
-            <span class="body">지원서를 보관함으로 옮겼습니다.</span>
-            <button type="button" class="undo">실행 취소</button>
-          </div>
-          <div class="row"><i class="spin"></i><span class="lbl">Spinner · radius 100%</span></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Forms</b></div>
-        <div class="card-bd">
-          <div class="banner"><i class="isl isl-20 isl-info"></i><b>2023 상반기 만족도 조사</b><span class="lbl" style="margin-left:auto">응답일 2023. 08. 31</span></div>
-          <div class="rec"><span class="av">안은</span><span class="body"><b>안은결</b><i>Respondent · 경영지원팀</i></span></div>
-          <div class="qa"><p class="q">현재 업무에 만족하십니까? <span class="lbl">단일 선택</span></p><p class="a">매우 만족</p></div>
-          <div class="qa"><p class="q">개선이 필요한 점 <span class="lbl">짧은 글</span></p><p class="a archived">보관된 응답입니다 — ArchivedAnswer</p></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Button</b></div>
-        <div class="card-bd">
-          <div class="row">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-l">
+          <span class="hero-wordmark">그리팅</span>
+          <p class="hero-eyebrow">채용 관리 SaaS · 기업 채용 담당자</p>
+          <h1>밀도 높고, 조용하고, 사무적이다</h1>
+          <div class="hero-cta">
             <button type="button" class="btn btn-fill"><span>전송</span></button>
             <button type="button" class="btn btn-out"><span>취소</span></button>
           </div>
-          <div class="row">
-            <button type="button" class="btn btn-fill is-hover"><span>hover</span></button>
-            <button type="button" class="btn btn-fill is-press"><span>press</span></button>
-            <button type="button" class="btn btn-out is-focus"><span>focus</span></button>
-            <button type="button" class="btn btn-fill" disabled=""><span>disabled</span></button>
-          </div>
-          <div class="row">
-            <button type="button" class="btn btn-fill btn-40"><i class="isl isl-20" style="background:var(--on-color)"></i><span>메일쓰기</span></button>
-            <button type="button" class="btn btn-out btn-40"><i class="dot dot-ready"></i><span>면접 준비됨</span></button>
-            <button type="button" class="btn btn-out btn-32"><span>바로가기</span></button>
-          </div>
         </div>
-      </article>
 
-      <article class="card">
-        <div class="card-hd"><b>Icon</b></div>
-        <div class="card-bd">
-          <div class="row">
-            <span class="tag"><i class="isl"></i><span>arrowChevronDefaultBottom</span></span>
-            <span class="tag"><i class="isl"></i><span>arrowSolidDoubleLeft</span></span>
-            <span class="tag"><i class="isl"></i><span>lockBorderUnlock</span></span>
-            <span class="tag"><i class="isl"></i><span>mailBorder / mailSolid</span></span>
-          </div>
-          <div class="row">
-            <span class="tag"><i class="isl"></i><span>calendarRequest</span></span>
-            <span class="tag"><i class="isl"></i><span>calendarChangeRequest</span></span>
-            <span class="tag"><i class="isl"></i><span>codingTest</span></span>
-            <span class="tag"><i class="isl"></i><span>shakeHands</span></span>
-            <span class="tag"><i class="isl"></i><span>interworkJobplanet</span></span>
-            <span class="tag"><i class="isl"></i><span>blockOpeningList</span></span>
-          </div>
-          <div class="row"><i class="isl"></i><i class="isl isl-20"></i><i class="isl isl-24"></i><span class="lbl">16px 버튼·태그·입력·메뉴 행 · 20px 단독/Callout 선두 · 24px 56px 버튼 안</span></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Text · Link · Divider</b></div>
-        <div class="card-bd">
-          <div style="font-size:16px;line-height:22.4px;font-weight:600">title7 · 16 / 22.4 — 공고 내 모든 멤버에게 알립니다.</div>
-          <div style="font-size:14px;line-height:22.4px;color:var(--text-2)">body6 · 14 / 22.4 — 공고 내 모든 멤버에게 알립니다.</div>
-          <div style="font-size:14px;line-height:21px">item6 · 14 / 21 — 공고 내 모든 멤버에게 알립니다.</div>
-          <div class="divider"></div>
-          <div class="row" style="gap:16px">
-            <span style="color:var(--link)">링크 · 바로가기</span>
-            <span style="color:var(--text-2)">secondary</span>
-            <span style="color:var(--text-3)">tertiary</span>
-            <span style="color:var(--text-off)">disabled</span>
-            <span>전공학과 <b class="req">*</b></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Dropdown</b></div>
-        <div class="card-bd">
-          <div class="picker"><span>전체 공고</span><i class="caret"></i></div>
-          <div class="fbox">
-            <span class="fitem on"><i class="isl"></i><span class="nm">전체 공고</span></span>
-            <span class="fitem"><i class="isl"></i><span class="nm">경영지원팀</span></span>
-            <span class="fitem avr"><span class="av av-24">최민</span><span class="nm">최민준</span></span>
-            <span class="fitem avr"><span class="av av-24">한지</span><span class="nm">한지우</span></span>
-            <span class="fitem"><span class="nm">면접 일정</span><i class="tick"></i></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>MenuItem</b></div>
-        <div class="card-bd">
-          <span class="mi on"><i class="isl"></i><span class="nm">공고</span><span class="ct">12</span></span>
-          <span class="mi is-hover"><i class="isl"></i><span class="nm">지원자</span><span class="ct">48</span></span>
-          <span class="mi"><i class="isl"></i><span class="nm">지원서</span><span class="badge">9</span></span>
-          <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-hd"><b>Utility</b></div>
-        <div class="card-bd">
-          <div class="shell mini">
-            <aside class="shell-side">
-              <span class="mi on"><i class="isl"></i></span>
-              <span class="mi"><i class="isl"></i></span>
-              <span class="mi"><i class="isl"></i></span>
-            </aside>
-            <div class="shell-main">
-              <div class="shell-head"><span class="h-ttl">지원자</span><span class="h-r"><span class="av av-24">최민</span></span></div>
-              <div class="shell-body">
-                <div class="row"><i class="sk-av"></i><i class="sk sk-70"></i></div>
-                <i class="sk sk-100"></i>
-                <i class="sk sk-40"></i>
-              </div>
+        <div class="hero-r">
+          <div class="ap-card">
+            <div class="ap-hd">
+              <span class="ap-ttl">지원자</span>
+              <span class="badge">48</span>
+              <span class="ap-meta">2023. 08. 31</span>
             </div>
+            <ul class="ap-list">
+              <li class="ap-row">
+                <span class="av">김서</span>
+                <span class="ap-nm"><b>김서연</b><i>1월 12일 (목) 오전 9:00 ~ 오전 10:00</i></span>
+                <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
+              </li>
+              <li class="ap-row">
+                <span class="av">박지</span>
+                <span class="ap-nm"><b>박지훈</b><i>1월 12일 (목) 오전 11:00 ~ 오후 12:00</i></span>
+                <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
+              </li>
+              <li class="ap-row">
+                <span class="av">이수</span>
+                <span class="ap-nm"><b>이수민</b><i>1월 11일 (수) 오후 2:00 ~ 오후 3:00</i></span>
+                <span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span>
+              </li>
+              <li class="ap-row">
+                <span class="av">정하</span>
+                <span class="ap-nm"><b>정하늘</b><i>1월 10일 (화) 오전 9:00 ~ 오전 10:00</i></span>
+                <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
+              </li>
+            </ul>
           </div>
         </div>
-      </article>
-
+      </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<!-- ═══ 03 Greeting ATS ═══════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">03</span><h2>Greeting ATS</h2><span class="grp-ct">1장</span>
-    </div>
-    <div class="cards">
+    <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+      <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+      <div class="pv-cells">
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">Greeting — 채용 관리</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="shell">
+                  <aside class="shell-side">
+                    <div class="shell-brand">
+                      <img class="mark-sym" src="/logos/greeting.svg" alt="" width="20" height="20">
+                      <b>그리팅</b>
+                    </div>
+                    <span class="mi on"><i class="isl"></i><span class="nm">채용</span><span class="ct">48</span></span>
+                    <span class="mi"><i class="isl"></i><span class="nm">채용 홈페이지</span></span>
+                    <span class="mi"><i class="isl"></i><span class="nm">설문</span><span class="ct">3</span></span>
+                    <span class="mi"><i class="isl"></i><span class="nm">인재영입</span></span>
+                    <span class="mi"><i class="isl"></i><span class="nm">분석</span></span>
+                    <p class="side-lbl">공고</p>
+                    <span class="mi"><i class="isl"></i><span class="nm">경영지원팀</span><span class="ct">12</span></span>
+                    <span class="mi"><i class="isl"></i><span class="nm">지원서 보관함</span></span>
+                    <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
+                  </aside>
 
-      <article class="card wide">
-        <div class="card-hd"><b>Greeting — 채용 관리</b></div>
-        <div class="card-bd">
-          <div class="shell">
-            <aside class="shell-side">
-              <div class="shell-brand">
-                <img class="mark-sym" src="/logos/greeting.svg" alt="" width="20" height="20">
-                <b>그리팅</b>
-              </div>
-              <span class="mi on"><i class="isl"></i><span class="nm">채용</span><span class="ct">48</span></span>
-              <span class="mi"><i class="isl"></i><span class="nm">채용 홈페이지</span></span>
-              <span class="mi"><i class="isl"></i><span class="nm">설문</span><span class="ct">3</span></span>
-              <span class="mi"><i class="isl"></i><span class="nm">인재영입</span></span>
-              <span class="mi"><i class="isl"></i><span class="nm">분석</span></span>
-              <p class="side-lbl">공고</p>
-              <span class="mi"><i class="isl"></i><span class="nm">경영지원팀</span><span class="ct">12</span></span>
-              <span class="mi"><i class="isl"></i><span class="nm">지원서 보관함</span></span>
-              <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
-            </aside>
+                  <div class="shell-main">
+                    <div class="shell-head">
+                      <span class="h-ttl">지원자</span>
+                      <span class="badge badge-mute">48</span>
+                      <span class="h-r">
+                        <span class="picker"><span>전체 공고</span><i class="caret"></i></span>
+                        <span class="av av-24">최민</span>
+                      </span>
+                    </div>
 
-            <div class="shell-main">
-              <div class="shell-head">
-                <span class="h-ttl">지원자</span>
-                <span class="badge badge-mute">48</span>
-                <span class="h-r">
-                  <span class="picker"><span>전체 공고</span><i class="caret"></i></span>
-                  <span class="av av-24">최민</span>
-                </span>
-              </div>
+                    <div class="shell-tabs">
+                      <div class="tabs">
+                        <div class="tabs-list">
+                          <button type="button" class="tab on">전체</button>
+                          <button type="button" class="tab">면접 준비됨</button>
+                          <button type="button" class="tab">요청됨</button>
+                          <button type="button" class="tab">완료</button>
+                          <button type="button" class="tab">변경 요청</button>
+                        </div>
+                      </div>
+                    </div>
 
-              <div class="shell-tabs">
-                <div class="tabs">
-                  <div class="tabs-list">
-                    <button type="button" class="tab on">전체</button>
-                    <button type="button" class="tab">면접 준비됨</button>
-                    <button type="button" class="tab">요청됨</button>
-                    <button type="button" class="tab">완료</button>
-                    <button type="button" class="tab">변경 요청</button>
+                    <div class="tbl-scroll">
+                      <table class="tbl">
+                        <thead>
+                          <tr><th class="col-no">No.</th><th>지원자</th><th>면접 일정</th><th>학력</th><th>전공학과</th><th>채용팀</th><th>상태</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr class="on">
+                            <td class="col-no">01</td>
+                            <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">김서</span>김서연</span></td>
+                            <td class="sub">1월 12일 (목) 오전 9:00 ~ 오전 10:00</td>
+                            <td class="sub">학사</td>
+                            <td><span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>산업디자인학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span></td>
+                          </tr>
+                          <tr class="on">
+                            <td class="col-no">02</td>
+                            <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">박지</span>박지훈</span></td>
+                            <td class="sub">1월 12일 (목) 오전 11:00 ~ 오후 12:00</td>
+                            <td class="sub">석사</td>
+                            <td><span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>컴퓨터공학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
+                          </tr>
+                          <tr>
+                            <td class="col-no">03</td>
+                            <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">이수</span>이수민</span></td>
+                            <td class="sub">1월 11일 (수) 오후 2:00 ~ 오후 3:00</td>
+                            <td class="sub">학사</td>
+                            <td><span class="tag tag-mb"><span>경영학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span></td>
+                          </tr>
+                          <tr>
+                            <td class="col-no">04</td>
+                            <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">정하</span>정하늘</span></td>
+                            <td class="sub">1월 10일 (화) 오전 9:00 ~ 오전 10:00</td>
+                            <td class="sub">학사</td>
+                            <td><span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>산업공학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
+                          </tr>
+                          <tr>
+                            <td class="col-no">05</td>
+                            <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">최민</span>최민준</span></td>
+                            <td class="sub">2023. 08. 31</td>
+                            <td class="sub">석사</td>
+                            <td><span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>경영정보학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
+                          </tr>
+                          <tr>
+                            <td class="col-no">06</td>
+                            <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">한지</span>한지우</span></td>
+                            <td class="sub">2023. 08. 31</td>
+                            <td class="sub">학사</td>
+                            <td><span class="tag tag-m" style="--ramp:var(--g-murky-volcano-500)"><span>시각디자인학과</span></span></td>
+                            <td class="sub">경영지원팀</td>
+                            <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="bulk">
+                      <i class="cb on"></i>
+                      <span class="count">2/ 48</span>
+                      <span class="acts">
+                        <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
+                        <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+      </div>
+    </section>
 
-              <div class="tbl-scroll">
-                <table class="tbl">
-                  <thead>
-                    <tr><th class="col-no">No.</th><th>지원자</th><th>면접 일정</th><th>학력</th><th>전공학과</th><th>채용팀</th><th>상태</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr class="on">
-                      <td class="col-no">01</td>
-                      <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">김서</span>김서연</span></td>
-                      <td class="sub">1월 12일 (목) 오전 9:00 ~ 오전 10:00</td>
-                      <td class="sub">학사</td>
-                      <td><span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>산업디자인학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span></td>
-                    </tr>
-                    <tr class="on">
-                      <td class="col-no">02</td>
-                      <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">박지</span>박지훈</span></td>
-                      <td class="sub">1월 12일 (목) 오전 11:00 ~ 오후 12:00</td>
-                      <td class="sub">석사</td>
-                      <td><span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>컴퓨터공학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
-                    </tr>
-                    <tr>
-                      <td class="col-no">03</td>
-                      <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">이수</span>이수민</span></td>
-                      <td class="sub">1월 11일 (수) 오후 2:00 ~ 오후 3:00</td>
-                      <td class="sub">학사</td>
-                      <td><span class="tag tag-mb"><span>경영학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span></td>
-                    </tr>
-                    <tr>
-                      <td class="col-no">04</td>
-                      <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">정하</span>정하늘</span></td>
-                      <td class="sub">1월 10일 (화) 오전 9:00 ~ 오전 10:00</td>
-                      <td class="sub">학사</td>
-                      <td><span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>산업공학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
-                    </tr>
-                    <tr>
-                      <td class="col-no">05</td>
-                      <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">최민</span>최민준</span></td>
-                      <td class="sub">2023. 08. 31</td>
-                      <td class="sub">석사</td>
-                      <td><span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>경영정보학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
-                    </tr>
-                    <tr>
-                      <td class="col-no">06</td>
-                      <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">한지</span>한지우</span></td>
-                      <td class="sub">2023. 08. 31</td>
-                      <td class="sub">학사</td>
-                      <td><span class="tag tag-m" style="--ramp:var(--g-murky-volcano-500)"><span>시각디자인학과</span></span></td>
-                      <td class="sub">경영지원팀</td>
-                      <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="bulk">
-                <i class="cb on"></i>
-                <span class="count">2/ 48</span>
-                <span class="acts">
-                  <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
-                  <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
-                </span>
+    <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+      <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Button</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row">
+                  <button type="button" class="btn btn-fill"><span>전송</span></button>
+                  <button type="button" class="btn btn-out"><span>취소</span></button>
+                </div>
+                <div class="row">
+                  <button type="button" class="btn btn-fill is-hover"><span>hover</span></button>
+                  <button type="button" class="btn btn-fill is-press"><span>press</span></button>
+                  <button type="button" class="btn btn-out is-focus"><span>focus</span></button>
+                  <button type="button" class="btn btn-fill" disabled=""><span>disabled</span></button>
+                </div>
+                <div class="row">
+                  <button type="button" class="btn btn-fill btn-40"><i class="isl isl-20" style="background:var(--on-color)"></i><span>메일쓰기</span></button>
+                  <button type="button" class="btn btn-out btn-40"><i class="dot dot-ready"></i><span>면접 준비됨</span></button>
+                  <button type="button" class="btn btn-out btn-32"><span>바로가기</span></button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </article>
+      </div>
+    </section>
 
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 04 Shape ══════════════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">04</span><h2>Shape</h2><span class="grp-ct">4장</span>
-    </div>
-    <div class="cards">
-
-      <article class="card wide">
-        <div class="card-hd"><b>Motion</b><em>Hover the bars.</em></div>
-        <div class="card-bd">
-          <div class="mo-row"><span class="k">fast · 0.1s</span><span class="track"><i></i></span><span class="u">버튼 · 입력 · 탭 · 메뉴 행</span></div>
-          <div class="mo-row"><span class="k">base · 0.15s</span><span class="track"><i></i></span><span class="u">ToggleSwitch 노브</span></div>
-          <div class="mo-row"><span class="k">slow · 0.3s</span><span class="track"><i></i></span><span class="u">ToggleSwitch 트랙 · Drawer</span></div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Radius in use</b></div>
-        <div class="card-bd">
-          <div class="row" style="gap:14px">
-            <span class="tag"><span>4 · Tag</span></span>
-            <button type="button" class="btn btn-fill btn-40"><span>6 · Button</span></button>
-            <span style="height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r8);box-shadow:inset 0 0 0 1px var(--border-2)">8 · Card</span>
-            <span style="height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r10);box-shadow:inset 0 0 0 1px var(--border-2)">10 · Badge</span>
-            <span class="badge">9</span>
-            <span class="rd"><i></i></span>
-            <span class="sw-t on"><i></i></span>
+    <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+      <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Fields</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="tf"><span class="ph">알림 제목을 입력해주세요.</span></div>
+                <div class="tf is-focus"><span class="val">경영지원팀</span><span class="affix">Suffix</span></div>
+                <div class="tf"><span class="val">전체 공고</span><i class="caret"></i></div>
+                <div class="tf"><span class="val">3</span><span class="step"><i></i><i></i></span></div>
+                <div class="tf multi">
+                  <span class="tag tag-mb"><span>면접 일정</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>공고</span></span>
+                  <span class="ph" style="font-size:14px;line-height:21px">선택</span>
+                </div>
+                <div class="tf is-off" aria-disabled="true"><span class="ph">disabled</span></div>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Radius</b></div>
-        <div class="card-bd">
-          <div class="swg n7">
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r0)"></div><div class="sw-nm">radius0</div><div class="sw-val">0px</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r4)"></div><div class="sw-nm">radius4</div><div class="sw-val">4px</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r6)"></div><div class="sw-nm">radius6</div><div class="sw-val">6px</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r8)"></div><div class="sw-nm">radius8</div><div class="sw-val">8px</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r10)"></div><div class="sw-nm">radius10</div><div class="sw-val">10px</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r14)"></div><div class="sw-nm">radius14</div><div class="sw-val">14px · 미사용</div></div>
-            <div class="sw"><div class="r-demo" style="border-radius:var(--r20)"></div><div class="sw-nm">radius20</div><div class="sw-val">20px · 미사용</div></div>
+          <div class="pv-cell">
+            <p class="pv-label">TextArea · FileBox</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="ta">
+                  <div class="ta-in">공고 내 모든 멤버에게 알립니다.</div>
+                  <div class="ta-file"><i class="isl"></i><span>지원서.pdf</span><span class="lbl">128 KB</span></div>
+                  <div class="ta-tools">
+                    <i class="isl"></i><i class="isl"></i><i class="isl"></i>
+                    <span class="ta-count">0/ 50</span>
+                    <button type="button" class="btn btn-fill btn-32"><span>전송</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Shadow</b></div>
-        <div class="card-bd">
-          <div class="row" style="gap:16px;padding:6px 0">
-            <span class="sw" style="flex:1;min-width:150px"><span style="display:block;height:64px;border-radius:var(--r8);background:var(--float-bg);box-shadow:var(--sh-lifted)"></span><span class="sw-nm">lifted</span><span class="sw-val">0 1px 2px 0 oklch(0 0 0 / 0.04), 0 2px 6px 0 oklch(0 0 0 / 0.16)</span></span>
-            <span class="sw" style="flex:1;min-width:150px"><span style="display:block;height:64px;border-radius:var(--r8);background:var(--float-bg);box-shadow:var(--sh-overlay)"></span><span class="sw-nm">overlay</span><span class="sw-val">+ 0 4px 10px 0 oklch(0 0 0 / 0.05), 0 6px 14px 0 oklch(0 0 0 / 0.16)</span></span>
-            <span class="sw" style="flex:1;min-width:150px"><span style="display:block;height:64px;border-radius:var(--r8);background:var(--float-bg);box-shadow:inset 0 0 0 1px var(--border-3)"></span><span class="sw-nm">inset ring</span><span class="sw-val">inset 0 0 0 1px border3 — Avatar · Radio</span></span>
+          <div class="pv-cell">
+            <p class="pv-label">Dropdown</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="picker"><span>전체 공고</span><i class="caret"></i></div>
+                <div class="fbox">
+                  <span class="fitem on"><i class="isl"></i><span class="nm">전체 공고</span></span>
+                  <span class="fitem"><i class="isl"></i><span class="nm">경영지원팀</span></span>
+                  <span class="fitem avr"><span class="av av-24">최민</span><span class="nm">최민준</span></span>
+                  <span class="fitem avr"><span class="av av-24">한지</span><span class="nm">한지우</span></span>
+                  <span class="fitem"><span class="nm">면접 일정</span><i class="tick"></i></span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
+      </div>
+    </section>
 
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 05 Spacing ════════════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">05</span><h2>Spacing</h2><span class="grp-ct">1장</span>
-    </div>
-    <div class="cards">
-
-      <article class="card wide">
-        <div class="card-hd"><b>No spacing scale</b></div>
-        <div class="card-bd">
-          <div class="sp-row">
-            <span class="sp"><i style="width:6px"></i><span class="sw-nm">2</span></span>
-            <span class="sp"><i style="width:12px"></i><span class="sw-nm">4</span></span>
-            <span class="sp"><i style="width:18px"></i><span class="sw-nm">6</span></span>
-            <span class="sp"><i style="width:24px"></i><span class="sw-nm">8</span></span>
-            <span class="sp"><i style="width:36px"></i><span class="sw-nm">12</span></span>
-            <span class="sp"><i style="width:48px"></i><span class="sw-nm">16</span></span>
-            <span class="sp"><i style="width:60px"></i><span class="sw-nm">20</span></span>
+    <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+      <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Selection</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row row-16">
+                  <span class="ctl"><i class="cb on"></i><span>동의함</span></span>
+                  <span class="ctl"><i class="cb"></i><span>지원서 보관</span></span>
+                  <span class="ctl"><i class="rd on"><i></i></i><span>공고</span></span>
+                  <span class="ctl"><i class="rd"><i></i></i><span>지원자</span></span>
+                </div>
+                <div class="rdbox on"><i class="rd on"><i></i></i><span>면접 준비됨</span></div>
+                <div class="rdbox"><i class="rd"><i></i></i><span>요청됨</span></div>
+                <div class="row row-16">
+                  <span class="ctl"><i class="sw-t on"><i></i></i><span>면접 일정 알림</span></span>
+                  <span class="ctl"><i class="sw-t"><i></i></i><span>보관</span></span>
+                </div>
+                <p class="direct-tag">직접 선택</p>
+                <div class="row row-16">
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" checked><i class="cb"></i><span>동의함</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox"><i class="cb"></i><span>지원서 보관</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope" checked><i class="rd"><i></i></i><span>공고</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope"><i class="rd"><i></i></i><span>지원자</span></label>
+                </div>
+                <div class="row row-16">
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch" checked><i class="sw-t"><i></i></i><span>면접 일정 알림</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch"><i class="sw-t"><i></i></i><span>보관</span></label>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
+      </div>
+    </section>
 
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 06 Type ═══════════════════════════════════════════════════════════ -->
-<section class="grp">
-  <div class="wrap">
-    <div class="grp-hd">
-      <span class="grp-no">06</span><h2>Type</h2><span class="grp-ct">2장</span>
-    </div>
-    <div class="cards">
-
-      <article class="card wide">
-        <div class="card-hd"><b>Pretendard</b></div>
-        <div class="card-bd">
-          <div style="font-size:32px;line-height:1.4;font-weight:400">그리팅 지원자 Greeting 123 <span class="sw-val" style="display:inline">regular 400</span></div>
-          <div style="font-size:32px;line-height:1.4;font-weight:600">그리팅 지원자 Greeting 123 <span class="sw-val" style="display:inline">medium 600</span></div>
-          <div style="font-size:32px;line-height:1.4;font-weight:700">그리팅 지원자 Greeting 123 <span class="sw-val" style="display:inline">bold 700</span></div>
-        </div>
-      </article>
-
-      <article class="card wide">
-        <div class="card-hd"><b>Line-height roles</b></div>
-        <div class="card-bd">
-          <div class="lh-grid">
-            <div class="lh-k"><div class="sw-val" style="margin-bottom:8px">title · 1.4em</div><div style="font-size:16px;line-height:1.4em">공고 내 모든 멤버에게 알립니다. 알림 제목을 입력해주세요.</div></div>
-            <div class="lh-k"><div class="sw-val" style="margin-bottom:8px">body · 1.6em</div><div style="font-size:16px;line-height:1.6em">공고 내 모든 멤버에게 알립니다. 알림 제목을 입력해주세요.</div></div>
-            <div class="lh-k"><div class="sw-val" style="margin-bottom:8px">item · 1.5em</div><div style="font-size:16px;line-height:1.5em">공고 내 모든 멤버에게 알립니다. 알림 제목을 입력해주세요.</div></div>
+    <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+      <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Tabs · TabsRail</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="tabs">
+                  <div class="tabs-list" role="tablist" aria-label="지원자 상태" data-pv-toggle="aria-selected">
+                    <button type="button" class="tab" role="tab" aria-selected="true" data-pv-option>전체</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>면접 준비됨</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>요청됨</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>완료</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>변경 요청</button>
+                  </div>
+                </div>
+                <div class="row row-t row-16">
+                  <span class="rail" style="min-width:120px">
+                    <span class="rail-item on"><i class="isl"></i><span>지원자</span></span>
+                    <span class="rail-item"><i class="isl"></i><span>지원서</span></span>
+                    <span class="rail-item"><i class="isl"></i><span>추천인</span></span>
+                  </span>
+                  </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
+          <div class="pv-cell">
+            <p class="pv-label">MenuItem</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <span class="mi on"><i class="isl"></i><span class="nm">공고</span><span class="ct">12</span></span>
+                <span class="mi is-hover"><i class="isl"></i><span class="nm">지원자</span><span class="ct">48</span></span>
+                <span class="mi"><i class="isl"></i><span class="nm">지원서</span><span class="badge">9</span></span>
+                <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
+              </div>
+            </div>
+          </div>
+      </div>
+    </section>
 
-    </div>
-  </div>
-</section>
+    <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+      <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Tag · Badge · Avatar · StatusDot</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row">
+                  <span class="tag"><span>지원서</span></span>
+                  <span class="tag tag-mb"><span>면접 일정</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>채용팀</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>학력</span></span>
+                </div>
+                <div class="row">
+                  <span class="badge">48</span><span class="badge">9</span><span class="badge badge-mute">12</span>
+                  <span class="av av-40">김서</span><span class="av">박지</span><span class="av av-24">이수</span>
+                </div>
+                <div class="row">
+                  <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
+                  <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
+                  <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">InterviewColor</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row">
+                  <span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span>
+                  <span class="st"><i class="dot dot-request"></i><span>요청됨</span></span>
+                  <span class="st"><i class="dot dot-complete"></i><span>완료</span></span>
+                  <span class="st"><i class="dot dot-change"></i><span>변경 요청</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Murky in use</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row">
+                  <span class="tag tag-mb"><span>murky blue</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>murky green</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-gold-500)"><span>murky gold</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>murky purple</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-magenta-500)"><span>murky magenta</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>murky cyan</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-red-500)"><span>murky red</span></span>
+                  <span class="tag tag-m" style="--ramp:var(--g-murky-orange-500)"><span>murky orange</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Text · Link · Divider</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div style="font-size:16px;line-height:22.4px;font-weight:600">title7 · 16 / 22.4 — 공고 내 모든 멤버에게 알립니다.</div>
+                <div style="font-size:14px;line-height:22.4px;color:var(--text-2)">body6 · 14 / 22.4 — 공고 내 모든 멤버에게 알립니다.</div>
+                <div style="font-size:14px;line-height:21px">item6 · 14 / 21 — 공고 내 모든 멤버에게 알립니다.</div>
+                <div class="divider"></div>
+                <div class="row row-16">
+                  <span style="color:var(--link)">링크 · 바로가기</span>
+                  <span style="color:var(--text-2)">secondary</span>
+                  <span style="color:var(--text-3)">tertiary</span>
+                  <span style="color:var(--text-off)">disabled</span>
+                  <span>전공학과 <b class="req">*</b></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Icon</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row">
+                  <span class="tag"><i class="isl"></i><span>arrowChevronDefaultBottom</span></span>
+                  <span class="tag"><i class="isl"></i><span>arrowSolidDoubleLeft</span></span>
+                  <span class="tag"><i class="isl"></i><span>lockBorderUnlock</span></span>
+                  <span class="tag"><i class="isl"></i><span>mailBorder / mailSolid</span></span>
+                </div>
+                <div class="row">
+                  <span class="tag"><i class="isl"></i><span>calendarRequest</span></span>
+                  <span class="tag"><i class="isl"></i><span>calendarChangeRequest</span></span>
+                  <span class="tag"><i class="isl"></i><span>codingTest</span></span>
+                  <span class="tag"><i class="isl"></i><span>shakeHands</span></span>
+                  <span class="tag"><i class="isl"></i><span>interworkJobplanet</span></span>
+                  <span class="tag"><i class="isl"></i><span>blockOpeningList</span></span>
+                </div>
+                <div class="row"><i class="isl"></i><i class="isl isl-20"></i><i class="isl isl-24"></i><span class="lbl">16px 버튼·태그·입력·메뉴 행 · 20px 단독/Callout 선두 · 24px 56px 버튼 안</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Utility</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="shell mini">
+                  <aside class="shell-side">
+                    <span class="mi on"><i class="isl"></i></span>
+                    <span class="mi"><i class="isl"></i></span>
+                    <span class="mi"><i class="isl"></i></span>
+                  </aside>
+                  <div class="shell-main">
+                    <div class="shell-head"><span class="h-ttl">지원자</span><span class="h-r"><span class="av av-24">최민</span></span></div>
+                    <div class="shell-body">
+                      <div class="row"><i class="sk-av"></i><i class="sk sk-70"></i></div>
+                      <i class="sk sk-100"></i>
+                      <i class="sk sk-40"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">Radius in use</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="row" style="gap:14px">
+                  <span class="tag"><span>4 · Tag</span></span>
+                  <button type="button" class="btn btn-fill btn-40"><span>6 · Button</span></button>
+                  <span style="height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r8);box-shadow:inset 0 0 0 1px var(--border-2)">8 · Card</span>
+                  <span style="height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r10);box-shadow:inset 0 0 0 1px var(--border-2)">10 · Badge</span>
+                  <span class="badge">9</span>
+                  <span class="rd"><i></i></span>
+                  <span class="sw-t on"><i></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">Table</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="tbl-scroll">
+                  <table class="tbl">
+                    <thead><tr><th class="col-no">No.</th><th>지원자</th><th>면접 일정</th><th>전공학과</th><th>채용팀</th><th>상태</th></tr></thead>
+                    <tbody>
+                      <tr class="on">
+                        <td class="col-no">01</td>
+                        <td><span class="cell-nm"><i class="cb on"></i><span class="av av-24">김서</span>김서연</span></td>
+                        <td class="sub">1월 12일 (목) 오전 9:00 ~ 오전 10:00</td>
+                        <td><span class="tag tag-m" style="--ramp:var(--g-murky-purple-500)"><span>산업디자인학과</span></span></td>
+                        <td class="sub">경영지원팀</td>
+                        <td><span class="st"><i class="dot dot-ready"></i><span>면접 준비됨</span></span></td>
+                      </tr>
+                      <tr>
+                        <td class="col-no">02</td>
+                        <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">박지</span>박지훈</span></td>
+                        <td class="sub">1월 12일 (목) 오전 11:00 ~ 오후 12:00</td>
+                        <td><span class="tag tag-mb"><span>컴퓨터공학과</span></span></td>
+                        <td class="sub">경영지원팀</td>
+                        <td><span class="st"><i class="dot dot-request"></i><span>요청됨</span></span></td>
+                      </tr>
+                      <tr>
+                        <td class="col-no">03</td>
+                        <td><span class="cell-nm"><i class="cb"></i><span class="av av-24">정하</span>정하늘</span></td>
+                        <td class="sub">1월 10일 (화) 오전 9:00 ~ 오전 10:00</td>
+                        <td><span class="tag tag-m" style="--ramp:var(--g-murky-green-500)"><span>산업공학과</span></span></td>
+                        <td class="sub">경영지원팀</td>
+                        <td><span class="st"><i class="dot dot-complete"></i><span>완료</span></span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+    </section>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <span class="foot-l">
-      <img class="mark-sym" src="/logos/greeting.svg" alt="" width="20" height="20">
-      <b>그리팅 · Doodlin UI</b>
-    </span>
-  </div>
-</footer>
+    <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+      <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">Callout</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="callout">
+                  <i class="isl isl-20 isl-info"></i>
+                  <div class="body"><h3>알림</h3><p>공고 내 모든 멤버에게 알립니다.</p></div>
+                </div>
+                <div class="callout-inline"><i class="isl isl-success"></i><span>지원서가 저장되었습니다.</span></div>
+                <div class="callout-inline"><i class="isl isl-warning"></i><span>응답일이 지난 지원서가 있습니다.</span></div>
+                <div class="callout-inline"><i class="isl isl-danger"></i><span>내보냈을 시 해당 공고에 속해있는 지원자 정보를 열람할 수 없습니다.</span></div>
+                <div class="callout-inline"><i class="isl"></i><span>보관된 지원서입니다.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Modal · ModalConfirm</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="stage">
+                  <div class="modal">
+                    <div class="modal-bd">
+                      <h3>알림 전송</h3>
+                      <p>공고 내 모든 멤버에게 알립니다. 알림 제목을 입력해주세요.</p>
+                    </div>
+                    <div class="modal-ft">
+                      <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
+                      <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage">
+                  <div class="modal">
+                    <div class="modal-bd">
+                      <h3>잠깐!</h3>
+                      <p>혹시 마지막 채용 담당자인 공고가 있지는 않은지 확인해 보셨나요?</p>
+                    </div>
+                    <div class="modal-ft">
+                      <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
+                      <button type="button" class="btn btn-fill btn-40"><span>동의함</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Drawer</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="stage right">
+                  <div class="panel">
+                    <div class="panel-hd"><b>지원자 정보</b><span class="badge badge-mute" style="margin-left:auto">03</span><i class="isl"></i></div>
+                    <div class="panel-bd">
+                      <div class="rec"><span class="av">이수</span><span class="body"><b>이수민</b><i>경영지원팀 · 지원서</i></span></div>
+                      <div class="qa"><p class="q">면접 일정</p><p class="a">1월 11일 (수) 오후 2:00 ~ 오후 3:00</p></div>
+                    </div>
+                    <div class="panel-ft">
+                      <button type="button" class="btn btn-out btn-40"><span>취소</span></button>
+                      <button type="button" class="btn btn-fill btn-40"><span>전송</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Toast · Spinner</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="toast">
+                  <i class="isl isl-20"></i>
+                  <div class="body"><b class="t-hd">전송</b><p>공고 내 모든 멤버에게 알립니다.</p></div>
+                  <i class="x"></i>
+                </div>
+                <div class="toast-inline">
+                  <i class="isl"></i>
+                  <span class="body">지원서를 보관함으로 옮겼습니다.</span>
+                  <button type="button" class="undo">실행 취소</button>
+                </div>
+                <div class="row"><i class="spin"></i><span class="lbl">Spinner · radius 100%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Tooltip</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <span class="tip"><span>면접 일정</span></span>
+              </div>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+      <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">QuestionAnswer</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="qa"><p class="q">전공학과</p><p class="a">산업디자인학과</p></div>
+                <div class="qa"><p class="q">학력</p><p class="a">학사 · 재학기간 2019. 03 ~ 2023. 02</p></div>
+                <div class="qa"><p class="q">특이사항</p><p class="a archived">보관된 응답</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">RecommendationInfo</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="rec">
+                  <span class="av av-40">최민</span>
+                  <span class="body"><b>최민준</b><i>경영지원팀 · 추천인</i></span>
+                </div>
+                <div class="rec">
+                  <span class="av">한지</span>
+                  <span class="body"><b>한지우</b><i>RecommenderInfo · 2023. 08. 31</i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">Forms</p>
+            <div class="pv-stage pv-stage--stack">
+              <div class="card-bd">
+                <div class="banner"><i class="isl isl-20 isl-info"></i><b>2023 상반기 만족도 조사</b><span class="lbl" style="margin-left:auto">응답일 2023. 08. 31</span></div>
+                <div class="rec"><span class="av">안은</span><span class="body"><b>안은결</b><i>Respondent · 경영지원팀</i></span></div>
+                <div class="qa"><p class="q">현재 업무에 만족하십니까? <span class="lbl">단일 선택</span></p><p class="a">매우 만족</p></div>
+                <div class="qa"><p class="q">개선이 필요한 점 <span class="lbl">짧은 글</span></p><p class="a archived">보관된 응답입니다 — ArchivedAnswer</p></div>
+              </div>
+            </div>
+          </div>
+      </div>
+    </section>
+
+  <footer class="pv-foot">
+    <p class="catalog-attribution">그리팅 · Doodlin UI</p>
+  </footer>
+</main>
 
 
 
