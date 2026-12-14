@@ -85,7 +85,7 @@
       --ui-hero-cta-fg: var(--ldsg-linegreen);
       --ui-hero-badge-bg: oklch(1 0 0 / 0.18);
       --ui-accent: var(--ldsg-linegreen);
-      /* 결정 · 발행 토큰 교체 — 카탈로그 셸 부제. 셸 바닥(#FAFAFA) 위 gray-600 은 4.29 라 gray-700(7.14). 셸 바닥이 바뀌면 다시 잰다. */
+      /* 결정 · 발행 토큰 교체 — 칸 이름표(--pv-ink-muted)가 읽는다. 흰 칸 바탕 위 gray-600 은 4.5 에 못 미쳐 gray-700. 칸 바탕이 바뀌면 다시 잰다. */
       --ui-section-sub: var(--ldsg-gray-700);
       --ui-on-accent: var(--ldsg-white);
       --ui-disabled-bg: var(--ldsg-disabled-gray);
@@ -626,6 +626,7 @@
     .check-label-block { min-width: 0; }
     .check-label { font-size: 14px; font-weight: 600; color: var(--shell-fg); }
     .check-desc { font-size: 12px; color: var(--shell-muted); margin-top: 2px; }
+    .check-desc--err { color: var(--ui-negative); }
     .check-nest { margin-left: 32px; }
 
     /* ---------- Radio ---------- */
@@ -1746,7 +1747,7 @@
               <div class="check-box err"></div>
               <div class="check-label-block">
                 <div class="check-label korean">오류 상태</div>
-                <div class="check-desc korean" style="color: var(--ldsg-role-negative);">필수 항목입니다</div><template data-theme-variant="dark" data-theme-op="swap"><div class="check-desc korean" style="color: var(--ldsg-role-negative-dark);">필수 항목입니다</div></template>
+                <div class="check-desc check-desc--err korean">필수 항목입니다</div>
               </div>
             </div>
             <div class="sub-label korean">직접 선택</div>
