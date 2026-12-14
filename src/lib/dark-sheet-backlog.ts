@@ -11,7 +11,7 @@
  * as headroom: more or fewer fails `pnpm test`, and the failure names the line.
  */
 export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
-  "11st": 2,
+  "11st": 1,
   baemin: 1,
   bezier: 2,
   chzzk: 3,
