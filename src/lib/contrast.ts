@@ -11,6 +11,7 @@
 // it into the set of colours it can paint; everything after that is here.
 
 import { paintableColours, rgbaKey } from "./contrast-gradient"
+import { defined } from "./defined"
 import { srgbToLinear } from "./oklch-convert"
 import {
   EMPTY_CONTENT,
@@ -150,7 +151,7 @@ export function flattenStack(layers: Array<Rgba>): {
   rootTransparent: boolean
 } {
   let acc: Rgba = { r: 0, g: 0, b: 0, a: 0 }
-  for (let i = layers.length - 1; i >= 0; i--) acc = paintOver(layers[i], acc)
+  for (const layer of [...layers].reverse()) acc = paintOver(layer, acc)
   // Nothing in the document painted an opaque backdrop under this point. The
   // preview is served in an iframe on a page whose chrome is pinned to light
   // (`__root.tsx` hardcodes data-theme="light"), so white is what shows
@@ -601,7 +602,7 @@ function layerPaints(layer: RawLayer): Array<Rgba> | Blocker {
  * enumerated at all, so it outranks a gradient that merely could not be read.
  */
 const strongerOf = (reasons: Array<Blocker>): Blocker =>
-  reasons.includes("image") ? "image" : reasons[0]
+  reasons.includes("image") ? "image" : defined(reasons[0], "a blocker reason")
 
 interface Backdrop {
   color: Rgb
@@ -836,9 +837,10 @@ function pseudoEffect(
   let veil: Rgba | null = null
   let faded = false
   if (over.length === 1) {
-    const paint = over[0].p.paint
+    const { p: only } = defined(over[0], "the pseudo-element in front")
+    const paint = only.paint
     if (paint.image !== undefined) return held()
-    if (over[0].p.mixBlendMode !== "normal") return held()
+    if (only.mixBlendMode !== "normal") return held()
     const colour = recoverAlpha(paint.onWhite, paint.onBlack)
     veil = { ...colour, a: colour.a * paint.opacity }
     if (veil.a >= 1) return held()
@@ -847,11 +849,16 @@ function pseudoEffect(
 
   let out = stack
   if (under.length === 1) {
-    const { index, p } = under[0]
+    const { index, p } = defined(under[0], "the pseudo-element behind")
     // Its owner hit again further down: something paints between the two,
     // and this layer is the pseudo-element's place, not the owner's
     // background, which may lie past where the stack stopped.
-    if (stack[index].again === true) return held()
+    if (
+      defined(stack[index], "the layer of the pseudo-element's owner").again ===
+      true
+    ) {
+      return held()
+    }
     if (stack.slice(between, index).some((l) => !paintsNothing(l))) {
       return held()
     }

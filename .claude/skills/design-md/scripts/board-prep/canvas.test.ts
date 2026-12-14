@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { defined } from "../../../../../src/lib/defined"
 import {
   DESIGN_MD_BOARD_PREP_KB_CANVAS,
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
@@ -40,23 +41,36 @@ const ROW_TITLES = [
   "결정할 것과 남은 것",
 ]
 
+const frameIn = (index: CanvasIndex, file: string) =>
+  defined(index.boards[file], `the frame of ${file}`)
+const noteIn = (index: CanvasIndex, id: string) =>
+  defined(index.notes[id], `the note ${id}`)
+const rowOf = (plan: CanvasPlan, at: number) =>
+  defined(plan.rows[at], `row ${at} of the plan`)
+
 const boardOf = (file: string) => {
-  const frame = KB.boards[file]
-  const [, n, title] = /^(\d+)\. (.+)$/.exec(frame.title ?? "") ?? []
+  const frame = frameIn(KB, file)
+  const match = defined(
+    /^(\d+)\. (.+)$/.exec(frame.title ?? ""),
+    `a numbered title on ${file}`
+  )
   return {
     file,
-    n: Number(n),
-    title,
+    n: Number(match[1]),
+    title: defined(match[2], `the title after the number on ${file}`),
     ...(frame.is_interactive ? { is_interactive: true } : {}),
   }
 }
 const kbPlan = (): CanvasPlan => ({
   title: KB.title,
-  intro: KB.notes.intro.text,
-  rows: KB_ROWS.map((files, i) => ({
-    ...(ROW_TITLES[i] ? { title: ROW_TITLES[i] } : {}),
-    boards: files.map(boardOf),
-  })),
+  intro: noteIn(KB, "intro").text,
+  rows: KB_ROWS.map((files, i) => {
+    const title = ROW_TITLES[i]
+    return {
+      ...(title ? { title } : {}),
+      boards: files.map(boardOf),
+    }
+  }),
 })
 const kbSizes = (): Sizes =>
   Object.fromEntries(
@@ -82,45 +96,47 @@ describe("placeCanvas", () => {
     expect(Object.keys(placed.boards)).toHaveLength(10)
     expect(placed.order).not.toContain("Voice.dc.html")
     // Two frames left in the first titled row: 1440 + 80 + 1440.
-    expect(placed.notes.row1.maxW).toBe(2960)
+    expect(noteIn(placed, "row1").maxW).toBe(2960)
     // The second titled row now starts under Logos (7043 high), not Voice.
-    expect(placed.boards["ObservedColors.dc.html"].y).toBe(3592 + 7043 + 420)
+    expect(frameIn(placed, "ObservedColors.dc.html").y).toBe(3592 + 7043 + 420)
     expect(placed.notes.row4).toBeUndefined()
   })
 
   it("puts no title note over a row of one board and leaves the plain gap", () => {
     const plan = kbPlan()
-    plan.rows[4].boards = plan.rows[4].boards.slice(0, 1)
+    rowOf(plan, 4).boards = rowOf(plan, 4).boards.slice(0, 1)
     const placed = placeCanvas(plan, kbSizes(), null, AT)
     expect(placed.notes.row4).toBeUndefined()
     // Under the third titled row (Captures, 4290 high, is its tallest frame).
-    expect(placed.boards["Open.dc.html"].y).toBe(20362 + 4290 + 160)
+    expect(frameIn(placed, "Open.dc.html").y).toBe(20362 + 4290 + 160)
   })
 
   it("keeps a previous index's note texts, frame titles and is_interactive", () => {
     const previous = structuredClone(KB)
-    previous.notes.intro.text = "고쳐 쓴 소개"
-    previous.notes.row2.text = "고쳐 쓴 줄 제목"
-    previous.boards["Shape.dc.html"].title = "6. 손으로 고친 제목"
-    delete previous.boards["Components.dc.html"].is_interactive
+    noteIn(previous, "intro").text = "고쳐 쓴 소개"
+    noteIn(previous, "row2").text = "고쳐 쓴 줄 제목"
+    frameIn(previous, "Shape.dc.html").title = "6. 손으로 고친 제목"
+    delete frameIn(previous, "Components.dc.html").is_interactive
     previous.createdOnFiles.at = "2026-12-01T00:00:00Z"
     const sizes = kbSizes()
     sizes["Main.dc.html"] = { w: 1440, h: 3000 }
 
     const placed = placeCanvas(kbPlan(), sizes, previous, new Date())
-    expect(placed.notes.intro.text).toBe("고쳐 쓴 소개")
-    expect(placed.notes.row2.text).toBe("고쳐 쓴 줄 제목")
-    expect(placed.boards["Shape.dc.html"].title).toBe("6. 손으로 고친 제목")
-    expect(placed.boards["Components.dc.html"].is_interactive).toBeUndefined()
+    expect(noteIn(placed, "intro").text).toBe("고쳐 쓴 소개")
+    expect(noteIn(placed, "row2").text).toBe("고쳐 쓴 줄 제목")
+    expect(frameIn(placed, "Shape.dc.html").title).toBe("6. 손으로 고친 제목")
+    expect(frameIn(placed, "Components.dc.html").is_interactive).toBeUndefined()
     expect(placed.createdOnFiles.at).toBe("2026-12-01T00:00:00Z")
     // Places and sizes are computed again: Main is 172px shorter.
-    expect(placed.boards["Main.dc.html"].h).toBe(3000)
-    expect(placed.boards["Published.dc.html"].y).toBe(3592 - 172)
+    expect(frameIn(placed, "Main.dc.html").h).toBe(3000)
+    expect(frameIn(placed, "Published.dc.html").y).toBe(3592 - 172)
   })
 
   it("refuses a plan whose first row is not Main alone", () => {
     const plan = kbPlan()
-    plan.rows[0].boards.push(plan.rows[1].boards[0])
+    rowOf(plan, 0).boards.push(
+      defined(rowOf(plan, 1).boards[0], "the first board of row 1")
+    )
     expect(() => placeCanvas(plan, kbSizes(), null, AT)).toThrow(
       /Main.dc.html alone/
     )
@@ -206,25 +222,25 @@ describe("checkCanvas", () => {
 
   it("passes what placeCanvas places", () => {
     const plan = kbPlan()
-    plan.rows[4].boards = plan.rows[4].boards.slice(0, 1)
+    rowOf(plan, 4).boards = rowOf(plan, 4).boards.slice(0, 1)
     expect(checkCanvas(placeCanvas(plan, kbSizes(), null, AT))).toEqual([])
   })
 
   it("catches a frame moved so the gap beside it is not 80px", () => {
     // Logos sits between two frames, so both of its gaps change.
-    expect(broken((i) => (i.boards["Logos.dc.html"].x -= 10))).toEqual([
+    expect(broken((i) => (frameIn(i, "Logos.dc.html").x -= 10))).toEqual([
       "gap-x",
       "gap-x",
     ])
     // Captures ends its row, so the row title does not span the row either.
-    expect(broken((i) => (i.boards["Captures.dc.html"].x += 1))).toEqual([
+    expect(broken((i) => (frameIn(i, "Captures.dc.html").x += 1))).toEqual([
       "gap-x",
       "title-width",
     ])
   })
 
   it("catches frames that overlap", () => {
-    expect(broken((i) => (i.boards["Logos.dc.html"].x -= 200))).toContain(
+    expect(broken((i) => (frameIn(i, "Logos.dc.html").x -= 200))).toContain(
       "overlap"
     )
   })
@@ -234,7 +250,7 @@ describe("checkCanvas", () => {
     const rules = broken((i) => {
       delete i.notes.row4
       for (const file of ["Open.dc.html", "OpenNotes.dc.html"])
-        i.boards[file].y = 24652 + 100
+        frameIn(i, file).y = 24652 + 100
     })
     expect(rules).toEqual(["gap-y"])
   })
@@ -242,53 +258,61 @@ describe("checkCanvas", () => {
   it("catches a titled row closer than 380px under the row above", () => {
     const rules = broken((i) => {
       for (const file of ["Open.dc.html", "OpenNotes.dc.html"])
-        i.boards[file].y = 24652 + 300
-      i.notes.row4.y = 24652 + 300 - 260
+        frameIn(i, file).y = 24652 + 300
+      noteIn(i, "row4").y = 24652 + 300 - 260
     })
     expect(rules).toEqual(["gap-y"])
   })
 
   it("catches a row title less than 223px above its row or over the row above", () => {
-    expect(broken((i) => (i.notes.row2.y = 11942 - 200))).toEqual(["title-gap"])
+    expect(broken((i) => (noteIn(i, "row2").y = 11942 - 200))).toEqual([
+      "title-gap",
+    ])
     // Row 1 ends at 3592 + 7930.
-    expect(broken((i) => (i.notes.row2.y = 11522 - 10))).toEqual([
+    expect(broken((i) => (noteIn(i, "row2").y = 11522 - 10))).toEqual([
       "title-overlap",
     ])
   })
 
   it("catches a row title that does not span its row or sits over one board", () => {
-    expect(broken((i) => (i.notes.row1.maxW = 4400))).toEqual(["title-width"])
+    expect(broken((i) => (noteIn(i, "row1").maxW = 4400))).toEqual([
+      "title-width",
+    ])
     expect(
       broken((i) => {
-        i.boards["OpenNotes.dc.html"].x = 0
-        i.boards["OpenNotes.dc.html"].y = 25072 + 7795 + 160
-        i.notes.row4.maxW = 1440
+        frameIn(i, "OpenNotes.dc.html").x = 0
+        frameIn(i, "OpenNotes.dc.html").y = 25072 + 7795 + 160
+        noteIn(i, "row4").maxW = 1440
       })
     ).toEqual(["title-single"])
   })
 
   it("catches a sticky note over a frame, or one without a width or a known fill", () => {
-    expect(broken((i) => (i.notes.intro.x = 1400))).toEqual(["note-overlap"])
+    expect(broken((i) => (noteIn(i, "intro").x = 1400))).toEqual([
+      "note-overlap",
+    ])
     // Its box grows to 4/3 of its width: 587px under y 0 reaches row 1 at 520.
     expect(
       broken((i) => {
-        i.notes.intro.y = 3592 - 500
-        i.notes.intro.x = 0
+        noteIn(i, "intro").y = 3592 - 500
+        noteIn(i, "intro").x = 0
       })
     ).toContain("note-overlap")
-    expect(broken((i) => delete i.notes.intro.w)).toEqual(["note-width"])
-    expect(broken((i) => (i.notes.intro.fill = "black"))).toEqual(["note-fill"])
+    expect(broken((i) => delete noteIn(i, "intro").w)).toEqual(["note-width"])
+    expect(broken((i) => (noteIn(i, "intro").fill = "black"))).toEqual([
+      "note-fill",
+    ])
   })
 
   it("catches a note id outside the allowed letters and a middle dot in a note", () => {
     expect(
       broken((i) => {
-        i.notes["줄 제목"] = i.notes.row1
+        i.notes["줄 제목"] = noteIn(i, "row1")
         delete i.notes.row1
       })
     ).toEqual(["note-id"])
     expect(
-      broken((i) => (i.notes.row3.text = "화면 재현\u00b7원본 캡처"))
+      broken((i) => (noteIn(i, "row3").text = "화면 재현\u00b7원본 캡처"))
     ).toEqual(["middle-dot"])
   })
 
@@ -302,17 +326,23 @@ describe("checkCanvas", () => {
   })
 
   it("catches a frame size outside 40 to 8000, a bad order and a misplaced Main", () => {
-    expect(broken((i) => (i.boards["Components.dc.html"].h = 8001))).toContain(
-      "size"
-    )
+    expect(
+      broken((i) => (frameIn(i, "Components.dc.html").h = 8001))
+    ).toContain("size")
     expect(broken((i) => i.order.pop())).toEqual(["order"])
     expect(
-      broken((i) => (i.order = [...i.order.slice(1), i.order[0]]))
+      broken(
+        (i) =>
+          (i.order = [
+            ...i.order.slice(1),
+            defined(i.order[0], "the first board"),
+          ])
+      )
     ).toEqual(["order"])
     expect(
       broken((i) => {
-        i.boards["Main.dc.html"].y = 100
-        i.notes.intro.y = 100
+        frameIn(i, "Main.dc.html").y = 100
+        noteIn(i, "intro").y = 100
       })
     ).toContain("main")
   })

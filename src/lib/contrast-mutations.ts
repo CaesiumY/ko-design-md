@@ -14,6 +14,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { isAbsolute, join, relative, resolve, sep } from "node:path"
+import { defined } from "./defined"
 
 /** One deliberate break of the measuring code and the anchors it must fail. */
 export type ContrastMutation = {
@@ -90,7 +91,11 @@ function judgements(output: string): Array<{ failed: boolean; text: string }> {
   const out: Array<{ failed: boolean; text: string }> = []
   for (const line of output.split(/\r?\n/)) {
     const m = JUDGEMENT.exec(line)
-    if (m !== null) out.push({ failed: m[1] === "FAIL", text: m[2] })
+    if (m !== null)
+      out.push({
+        failed: m[1] === "FAIL",
+        text: defined(m[2], "the judgement text"),
+      })
   }
   return out
 }

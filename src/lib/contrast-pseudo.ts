@@ -16,10 +16,31 @@
  * toward a pass.
  */
 
+import { defined } from "./defined"
 import type { RawColor, RawLayer } from "./contrast"
 
 /** Four per-corner values, top-left first and clockwise. */
 export type Corners = [string, string, string, string]
+
+/** `f` of each of four values, still four: `Array.map` would lose the tuple. */
+const mapFour = <TIn, TOut>(
+  four: [TIn, TIn, TIn, TIn],
+  f: (value: TIn) => TOut
+): [TOut, TOut, TOut, TOut] => [f(four[0]), f(four[1]), f(four[2]), f(four[3])]
+
+interface Radius {
+  rx: number
+  ry: number
+}
+
+/** The four corner radii as lengths, top-left first and clockwise. */
+type Radii = [Radius, Radius, Radius, Radius]
+
+/** One side of a border in `borderBands`: whether it draws, and where. */
+interface SideBand {
+  drawn: boolean
+  band: Rect
+}
 
 /** One side of a border: its computed style, and its colour as read back. */
 export interface BorderSide {
@@ -393,9 +414,10 @@ function paddingHolds(
   b: { box: Rect; borders: Corners; radii: Corners; cornerShapes: Corners },
   area: Rect
 ): boolean {
-  const widths = b.borders.map(px)
-  if (widths.some((w) => w === null)) return false
-  const [top, right, bottom, left] = widths as Array<number>
+  const [top, right, bottom, left] = mapFour(b.borders, px)
+  if (top === null || right === null || bottom === null || left === null) {
+    return false
+  }
   const padding = {
     left: b.box.left + left,
     top: b.box.top + top,
@@ -489,60 +511,76 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
   if (p.content !== EMPTY_CONTENT) return null
   if (p.backdropFilter !== "none") return null
   const v = box.lengths
-  const widths = [
-    v.borderTopWidth,
-    v.borderRightWidth,
-    v.borderBottomWidth,
-    v.borderLeftWidth,
+  const left = box.x
+  const top = box.y
+  const right = box.x + box.w
+  const bottom = box.y + box.h
+  const side = (
+    border: BorderSide,
+    width: number,
+    band: (w: number) => Rect
+  ): SideBand => ({
+    drawn:
+      width > 0 &&
+      border.style !== "none" &&
+      border.style !== "hidden" &&
+      !transparent(border.colour),
+    band: band(width),
+  })
+  const sides: [SideBand, SideBand, SideBand, SideBand] = [
+    side(p.borders[0], v.borderTopWidth, (w) => ({
+      left,
+      top,
+      right,
+      bottom: top + w,
+    })),
+    side(p.borders[1], v.borderRightWidth, (w) => ({
+      left: right - w,
+      top,
+      right,
+      bottom,
+    })),
+    side(p.borders[2], v.borderBottomWidth, (w) => ({
+      left,
+      top: bottom - w,
+      right,
+      bottom,
+    })),
+    side(p.borders[3], v.borderLeftWidth, (w) => ({
+      left,
+      top,
+      right: left + w,
+      bottom,
+    })),
   ]
-  const draws = p.borders.map(
-    (side, i) =>
-      widths[i] > 0 &&
-      side.style !== "none" &&
-      side.style !== "hidden" &&
-      !transparent(side.colour)
+  if (!sides.some((s) => s.drawn)) return []
+  const [rtl, rtr, rbr, rbl] = mapFour(p.radii, (r) =>
+    radiusOf(r, box.w, box.h)
   )
-  if (!draws.some(Boolean)) return []
-  const radii = p.radii.map((r) => radiusOf(r, box.w, box.h))
-  if (radii.some((r) => r === null)) return null
-  const corners = radii as Array<{ rx: number; ry: number }>
+  if (rtl === null || rtr === null || rbr === null || rbl === null) return null
+  const corners: Radii = [rtl, rtr, rbr, rbl]
   const rounded = corners.some((r) => r.rx !== 0 || r.ry !== 0)
   if (rounded && !p.cornerShapes.every((c) => ROUND_CORNER.has(c))) {
     return null
   }
 
-  const left = box.x
-  const top = box.y
-  const right = box.x + box.w
-  const bottom = box.y + box.h
-  const along: Array<(w: number) => Rect> = [
-    (w) => ({ left, top, right, bottom: top + w }),
-    (w) => ({ left: right - w, top, right, bottom }),
-    (w) => ({ left, top: bottom - w, right, bottom }),
-    (w) => ({ left, top, right: left + w, bottom }),
-  ]
-  const bands: Array<Rect> = []
-  for (const [i, drawn] of draws.entries()) {
-    if (drawn) bands.push(along[i](widths[i]))
-  }
+  const bands = sides.filter((s) => s.drawn).map((s) => s.band)
   // Corners top-left first and clockwise, each with the two sides that meet
   // there (sides are top, right, bottom, left).
   const [tl, tr, br, bl] = corners
+  const [onTop, onRight, onBottom, onLeft] = mapFour(sides, (s) => s.drawn)
   const squares: Array<[boolean, Rect]> = [
+    [onTop || onLeft, { left, top, right: left + tl.rx, bottom: top + tl.ry }],
     [
-      draws[0] || draws[3],
-      { left, top, right: left + tl.rx, bottom: top + tl.ry },
-    ],
-    [
-      draws[0] || draws[1],
+      onTop || onRight,
       { left: right - tr.rx, top, right, bottom: top + tr.ry },
     ],
     [
-      draws[1] || draws[2],
+      onRight || onBottom,
       { left: right - br.rx, top: bottom - br.ry, right, bottom },
     ],
     [
-      draws[2] || draws[3],
+      onBottom || onLeft,
       { left, top: bottom - bl.ry, right: left + bl.rx, bottom },
     ],
   ]
@@ -562,11 +600,8 @@ function borderBands(p: RawPseudo, box: Box): Array<Rect> | null {
  * the hole (top-left first, clockwise) is counted as painted too. A null
  * hole leaves all of `outer` painted.
  */
-interface EdgePaint {
-  outer: Rect
-  hole: Rect | null
-  corners: Array<{ rx: number; ry: number }>
-}
+type EdgePaint =
+  { outer: Rect; hole: null } | { outer: Rect; hole: Rect; corners: Radii }
 
 /**
  * How far past the edge a shadow's blur paints, in blur radii. By the spec
@@ -614,21 +649,17 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
   }
   const curve = (r: number, radiusGrowth: number): number =>
     r === 0 ? 0 : Math.max(0, r + radiusGrowth)
-  const hollow = (
-    outer: Rect,
-    hole: Rect,
-    radiusGrowth: number
-  ): EdgePaint => ({
-    outer,
-    hole:
-      radii === null || hole.right <= hole.left || hole.bottom <= hole.top
-        ? null
-        : hole,
-    corners: (radii ?? []).map((r) => ({
-      rx: curve(r.rx, radiusGrowth),
-      ry: curve(r.ry, radiusGrowth),
-    })),
-  })
+  const hollow = (outer: Rect, hole: Rect, radiusGrowth: number): EdgePaint =>
+    radii === null || hole.right <= hole.left || hole.bottom <= hole.top
+      ? { outer, hole: null }
+      : {
+          outer,
+          hole,
+          corners: mapFour(radii, (r) => ({
+            rx: curve(r.rx, radiusGrowth),
+            ry: curve(r.ry, radiusGrowth),
+          })),
+        }
   const square = radii !== null && radii.every((r) => r.rx === 0 && r.ry === 0)
   const out: Array<EdgePaint> = []
   for (const s of shadows) {
@@ -644,7 +675,7 @@ function edgePaints(p: RawPseudo, box: Box): Array<EdgePaint> | null {
         },
         Math.max(s.spread, 0) + blur
       )
-      out.push({ outer: moved, hole: null, corners: [] })
+      out.push({ outer: moved, hole: null })
       continue
     }
     const depth = s.spread + blur + Math.hypot(s.x, s.y)
@@ -712,8 +743,8 @@ const turned = (e: EdgePaint): boolean =>
 /** Whether an `EdgePaint` paints anywhere over the area. */
 function touches(e: EdgePaint, a: Rect): boolean {
   if (!overlaps(e.outer, a)) return false
+  if (e.hole === null) return true
   const h = e.hole
-  if (h === null) return true
   // Only the part of the area inside the outer rectangle can be painted.
   const i = {
     left: Math.max(a.left, e.outer.left),
@@ -787,11 +818,14 @@ function shadowsOf(value: string): Array<Shadow> | null {
       if (/^[-+.\d]/.test(token)) return null
       colours.push(token)
     }
-    if (lengths.length < 2 || lengths.length > 4) return null
+    if (lengths.length > 4) return null
     if (colours.length > 1) return null
     const [x, y, blur = 0, spread = 0] = lengths
+    if (x === undefined || y === undefined) return null
     if (blur < 0) return null
-    const clear = colours.length === 1 && clearColour(colours[0])
+    const [colour] = colours
+    const clear =
+      colours.length === 1 && colour !== undefined && clearColour(colour)
     out.push({ inset, x, y, blur, spread, clear })
   }
   return out
@@ -825,11 +859,12 @@ function clearColour(colour: string): boolean {
   const zero = (n: string) => Number(n.replace(/%$/, "")) === 0
   const rgba = /^rgba?\(([^)]*)\)$/.exec(colour)
   if (rgba !== null) {
-    const parts = rgba[1].split(",")
-    if (parts.length === 4) return zero(parts[3].trim())
+    const parts = defined(rgba[1], "the rgba arguments").split(",")
+    const [, , , alpha] = parts
+    if (parts.length === 4 && alpha !== undefined) return zero(alpha.trim())
   }
   const slash = /\/\s*(-?[\d.]+%?)\s*\)$/.exec(colour)
-  return slash !== null && zero(slash[1])
+  return slash !== null && zero(defined(slash[1], "the alpha after the slash"))
 }
 
 /**
@@ -838,14 +873,9 @@ function clearColour(colour: string): boolean {
  * any side needs (CSS Backgrounds 3, "Overlapping Curves"); null when one
  * cannot be read.
  */
-function fittedRadii(
-  w: number,
-  h: number,
-  radii: Corners
-): Array<{ rx: number; ry: number }> | null {
-  const read = radii.map((r) => radiusOf(r, w, h))
-  if (read.some((r) => r === null)) return null
-  const [tl, tr, br, bl] = read as Array<{ rx: number; ry: number }>
+function fittedRadii(w: number, h: number, radii: Corners): Radii | null {
+  const [tl, tr, br, bl] = mapFour(radii, (r) => radiusOf(r, w, h))
+  if (tl === null || tr === null || br === null || bl === null) return null
   const fit = (side: number, sum: number) => (sum > side ? side / sum : 1)
   const f = Math.min(
     fit(w, tl.rx + tr.rx),
@@ -853,7 +883,7 @@ function fittedRadii(
     fit(h, tl.ry + bl.ry),
     fit(h, tr.ry + br.ry)
   )
-  return [tl, tr, br, bl].map((r) => ({ rx: r.rx * f, ry: r.ry * f }))
+  return mapFour([tl, tr, br, bl], (r) => ({ rx: r.rx * f, ry: r.ry * f }))
 }
 
 /**

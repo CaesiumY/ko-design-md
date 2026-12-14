@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import { isNode, isScalar, parseDocument } from "yaml"
 import { entriesOf, findKey, readFrontmatter } from "./frontmatter"
 import { splitFrontmatter } from "./frontmatter-fence"
+import { defined } from "./defined"
 import type { Node } from "yaml"
 import type { FrontmatterEntryRow, FrontmatterKey } from "./frontmatter"
 import type { ServiceTokens } from "./content-types"
@@ -62,7 +63,7 @@ function inOrder<T extends { name: string }>(
 ): Array<[T, FrontmatterEntryRow | undefined]> {
   let at = 0
   return tokens.map((token) => {
-    while (at < rows.length && rows[at].key !== token.name) at++
+    while (at < rows.length && rows[at]?.key !== token.name) at++
     const row = rows[at]
     at++
     return [token, row]
@@ -133,7 +134,7 @@ function siteReachable(): Set<string> {
     for (const m of text.matchAll(
       /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g
     )) {
-      const target = resolveImport(file, m[1])
+      const target = resolveImport(file, defined(m[1], "an import specifier"))
       if (target && !seen.has(target)) queue.push(target)
     }
   }

@@ -15,6 +15,7 @@ import {
   SKILL_INSTALL_CMD,
   STATIC_PAGE_PATHS,
 } from "./site-config"
+import { defined } from "./defined"
 import type { ServiceDoc } from "./content-types"
 
 // Lines of the Catalog list only: "Main pages" is a `- [` list too.
@@ -36,7 +37,8 @@ function entryParts(line: string): { url: string; slot: string } | null {
   const link = /^- \[(?:\\.|[^\\\]])*\]\(([^\s()]+)\): /.exec(line)
   if (link === null) return null
   const start = link[0].length
-  return { url: link[1], slot: line.slice(start, line.indexOf(" — ", start)) }
+  const url = defined(link[1], "the entry's url")
+  return { url, slot: line.slice(start, line.indexOf(" — ", start)) }
 }
 
 const SITE_URL = "https://ko-design.example/"
@@ -97,7 +99,9 @@ describe("buildSitemapXml", () => {
   })
 
   it("uses the shared indexable service path for sitemap URLs", () => {
-    const path = serviceCanonicalPath(docs[0].frontmatter.slug)
+    const path = serviceCanonicalPath(
+      defined(docs[0], "the first doc").frontmatter.slug
+    )
     const xml = buildSitemapXml({ siteUrl: SITE_URL, services: docs })
 
     expect(xml).toContain(`<loc>https://ko-design.example${path}</loc>`)
@@ -206,7 +210,7 @@ describe("buildRssXml", () => {
     const match = xml.match(/<description>([\s\S]*?)<\/description>/g)
     // first <description> is channel-level, second is the item
     expect(match).not.toBeNull()
-    const itemDescription = match![1]
+    const itemDescription = defined(match?.[1], "the item's description")
     const inner = itemDescription
       .replace(/^<description>/, "")
       .replace(/<\/description>$/, "")
@@ -257,7 +261,11 @@ describe("buildRssXml with real /services/*.md content", () => {
     // DOM, not regex, so only <item>'s own <description> is read.
     const doc = new DOMParser().parseFromString(xml, "application/xml")
     return Array.from(doc.getElementsByTagName("item")).map(
-      (item) => item.getElementsByTagName("description")[0].textContent
+      (item) =>
+        defined(
+          item.getElementsByTagName("description")[0],
+          "the item's description"
+        ).textContent
     )
   }
 
@@ -500,10 +508,12 @@ describe("buildLlmsTxt", () => {
         ],
       })
       const [line] = catalogEntryLines(txt)
-      expect(entryParts(line), name).toEqual({
-        url: "https://ko-design.example/services/tricky/llms.txt",
-        slot: "etc · Vibrant",
-      })
+      expect(entryParts(defined(line, "the catalog entry line")), name).toEqual(
+        {
+          url: "https://ko-design.example/services/tricky/llms.txt",
+          slot: "etc · Vibrant",
+        }
+      )
     }
   })
 
@@ -589,7 +599,7 @@ describe("feed ordering is independent of catalog ordering", () => {
 
   function itemTitles(xml: string): Array<string> {
     return [...xml.matchAll(/<item>[\s\S]*?<title>([^<]+)<\/title>/g)].map(
-      (m) => m[1]
+      (m) => defined(m[1], "an item title")
     )
   }
 

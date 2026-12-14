@@ -14,9 +14,9 @@ interface Props {
 }
 
 function pickInitial(name: string): string {
-  const trimmed = name.trim()
-  if (trimmed.length === 0) return "?"
-  return Array.from(trimmed)[0].toUpperCase()
+  const [first] = Array.from(name.trim())
+  if (first === undefined) return "?"
+  return first.toUpperCase()
 }
 
 function FallbackBadge({

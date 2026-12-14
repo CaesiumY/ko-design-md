@@ -21,7 +21,12 @@ async function titleRightEdge(
     .toBuffer({ resolveWithObject: true })
   let edge = -1
   for (let i = 0; i < data.length; i += info.channels) {
-    if (data[i] >= 120 || data[i + 1] >= 120 || data[i + 2] >= 120) continue
+    const ink = [
+      data.readUInt8(i),
+      data.readUInt8(i + 1),
+      data.readUInt8(i + 2),
+    ]
+    if (ink.some((channel) => channel >= 120)) continue
     edge = Math.max(edge, (i / info.channels) % info.width)
   }
   return edge

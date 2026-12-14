@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { readFrontmatter } from "./frontmatter"
+import { defined } from "./defined"
 import type { FrontmatterKey, FrontmatterRow } from "./frontmatter"
 
 /** A document whose frontmatter is `lines`, so a line index in the test reads
@@ -36,8 +37,9 @@ describe("readFrontmatter", () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.errors.length).toBeGreaterThan(0)
-    expect(result.errors[0].line).toBe(4)
-    expect(result.errors[0].message).not.toBe("")
+    const first = defined(result.errors[0], "the first error")
+    expect(first.line).toBe(4)
+    expect(first.message).not.toBe("")
   })
 
   it("marks a bare `key:` empty and keeps `key: []` an empty list", () => {
@@ -462,6 +464,6 @@ describe("readFrontmatter", () => {
   it("keeps a date as the text written, not a Date", () => {
     const fm = readOk(doc("last_updated: 2026-10-19"))
 
-    expect(fm.keys[0].value).toBe("2026-10-19")
+    expect(defined(fm.keys[0], "the first key").value).toBe("2026-10-19")
   })
 })

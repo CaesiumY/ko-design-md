@@ -8,6 +8,7 @@ import { splitFrontmatter } from "./frontmatter-fence"
 import { deltaE, hexToOklab, parseOklch } from "./oklch-convert"
 import { DELTA_E_TOLERANCE } from "./oklch-tolerance"
 import { applyDarkVariants } from "./preview-halves"
+import { defined } from "./defined"
 
 // bezier's primary button is the one place where the preview, the md's
 // 「beta hover」 table and upstream must agree on a value that no other gate
@@ -44,13 +45,16 @@ const preview = readFileSync(
 function colorsTableCells(role: string): [string, string] {
   const body = splitFrontmatter(md)?.body ?? ""
   const [, afterHeading = ""] = body.split(/^## Colors[ \t]*$/m)
-  const section = afterHeading.split(/^## /m)[0]
+  const section = defined(afterHeading.split(/^## /m)[0], "the Colors section")
   const row = section
     .split("\n")
     .find((line) => line.startsWith(`| \`${role}\` |`))
   if (row === undefined) throw new Error(`no \`${role}\` row in ## Colors`)
   const cells = row.split("|").map((c) => c.trim())
-  return [cells[2], cells[3]]
+  return [
+    defined(cells[2], `the first value cell of \`${role}\``),
+    defined(cells[3], `the second value cell of \`${role}\``),
+  ]
 }
 
 interface Rule {
@@ -78,14 +82,17 @@ function rulesOf(document: Document): Array<Rule> {
     ([, prelude, body]) => ({
       // Only commas outside parentheses separate selectors — the one in
       // `.btn.pri:not(.s, .l)` does not.
-      selectors: prelude
+      selectors: defined(prelude, "a rule's selectors")
         .split(/,(?![^()]*\))/)
         .map((s) => s.trim().replace(/\s+/g, " ")),
-      declarations: body
+      declarations: defined(body, "a rule's declarations")
         .split(";")
         .map((d) => /^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d))
         .filter((m): m is RegExpExecArray => m !== null)
-        .map((m): [string, string] => [m[1], m[2]]),
+        .map((m): [string, string] => [
+          defined(m[1], "a property name"),
+          defined(m[2], "a property value"),
+        ]),
     })
   )
 }
@@ -273,7 +280,8 @@ function paintingValue(html: string, theme: Theme, state: State): string {
       )
     }
   }
-  return painters.at(-1)!.backgrounds[0][1]
+  const last = defined(painters.at(-1), "a rule that paints the button")
+  return defined(last.backgrounds[0], "the rule's background")[1]
 }
 
 /**
@@ -317,7 +325,12 @@ function resolveVar(
     const inline = new RegExp(`(?:^|;)\\s*${ref}\\s*:\\s*([^;]+)`).exec(
       e.getAttribute("style") ?? ""
     )
-    if (inline) declarers.push({ selector: 'style="…"', value: inline[1] })
+    if (inline) {
+      declarers.push({
+        selector: 'style="…"',
+        value: defined(inline[1], "the inline declaration's value"),
+      })
+    }
   }
   const found = declarers.map((d) => d.selector).join(" | ")
   const allowed =

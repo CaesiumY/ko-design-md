@@ -11,6 +11,7 @@ import {
   readFrontmatter,
   tokenText,
 } from "./frontmatter"
+import { captured, defined } from "./defined"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { siteFrontmatterFrom, siteValue } from "./site-frontmatter"
 import { REFERENCE_MAP_KEYS, ROW_SCAN_MAP_KEYS } from "./frontmatter-map-table"
@@ -327,7 +328,8 @@ function tokenLineIssues(
 function frontmatterReadIssue(
   failure: FrontmatterReadFailure
 ): ValidationIssue {
-  const [first, ...rest] = failure.errors
+  const [firstError, ...rest] = failure.errors
+  const first = defined(firstError, "a frontmatter error")
   const more = rest.length > 0 ? ` (and ${rest.length} more after it)` : ""
   return block(
     "frontmatter-yaml-invalid",
@@ -494,6 +496,24 @@ function writtenTree(keys: ReadonlyArray<FrontmatterKey>): {
 const DOTLESS_REFERENCE =
   /(?<![A-Za-z0-9_=$@{/\\-])\{([\p{L}\p{N}_-]+)\}(?![A-Za-z0-9_}=$@/-])/gu
 
+/** The marker run and the language of a `FENCE_OPEN` match (language may be ""). */
+function fenceOpening(match: RegExpMatchArray): {
+  marker: string
+  language: string
+} {
+  return { marker: captured(match, 1), language: captured(match, 2) }
+}
+
+/** Whether a `FENCE_CLOSE` match closes a fence opened with `char` x `length`. */
+function closesFence(
+  close: RegExpMatchArray,
+  char: string,
+  length: number
+): boolean {
+  const run = captured(close, 1)
+  return run.charAt(0) === char && run.length >= length
+}
+
 /** Whether an offset of `raw` lies inside a stylesheet fence (`css`, `scss`…). */
 function stylesheetFenceTest(raw: string): (offset: number) => boolean {
   const spans: Array<[number, number]> = []
@@ -503,17 +523,19 @@ function stylesheetFenceTest(raw: string): (offset: number) => boolean {
     const next = offset + line.length + 1
     if (open === null) {
       const fence = line.match(FENCE_OPEN)
-      if (fence && STYLESHEET_FENCE_LANGUAGES.has(fence[2].toLowerCase()))
-        open = { char: fence[1][0], length: fence[1].length, from: next }
-      else if (fence)
-        open = { char: fence[1][0], length: fence[1].length, from: -1 }
+      if (fence) {
+        const { marker, language } = fenceOpening(fence)
+        open = {
+          char: marker.charAt(0),
+          length: marker.length,
+          from: STYLESHEET_FENCE_LANGUAGES.has(language.toLowerCase())
+            ? next
+            : -1,
+        }
+      }
     } else {
       const close = line.match(FENCE_CLOSE)
-      if (
-        close &&
-        close[1][0] === open.char &&
-        close[1].length >= open.length
-      ) {
+      if (close && closesFence(close, open.char, open.length)) {
         if (open.from >= 0) spans.push([open.from, offset])
         open = null
       }
@@ -532,21 +554,22 @@ function proseFenceKeys(raw: string): Set<string> {
     if (open === null) {
       const fence = line.match(FENCE_OPEN)
       if (fence) {
+        const { marker, language } = fenceOpening(fence)
         open = {
-          char: fence[1][0],
-          length: fence[1].length,
-          prose: PROSE_FENCE_LANGUAGES.has(fence[2].toLowerCase()),
+          char: marker.charAt(0),
+          length: marker.length,
+          prose: PROSE_FENCE_LANGUAGES.has(language.toLowerCase()),
         }
       }
       continue
     }
     const close = line.match(FENCE_CLOSE)
-    if (close && close[1][0] === open.char && close[1].length >= open.length) {
+    if (close && closesFence(close, open.char, open.length)) {
       open = null
       continue
     }
     const row = open.prose ? line.match(/^\s*([\p{L}\p{N}_.-]+):/u) : null
-    if (row) keys.add(row[1])
+    if (row) keys.add(captured(row, 1))
   }
   return keys
 }
@@ -672,18 +695,15 @@ function maskFences(
       if (open === null) {
         const fence = line.match(FENCE_OPEN)
         if (!fence) return line
-        open = { char: fence[1][0], length: fence[1].length }
-        masking = !keep.has(fence[2].toLowerCase())
-        dataFence = DATA_FENCE_LANGUAGES.has(fence[2].toLowerCase())
+        const { marker, language } = fenceOpening(fence)
+        open = { char: marker.charAt(0), length: marker.length }
+        masking = !keep.has(language.toLowerCase())
+        dataFence = DATA_FENCE_LANGUAGES.has(language.toLowerCase())
         scan = { blockComment: false, htmlComment: false, template: false }
         return line
       }
       const close = line.match(FENCE_CLOSE)
-      if (
-        close &&
-        close[1][0] === open.char &&
-        close[1].length >= open.length
-      ) {
+      if (close && closesFence(close, open.char, open.length)) {
         open = null
         return line
       }
@@ -714,19 +734,21 @@ function readReference(text: string, from: number): string | null {
  */
 function closestNamespace(ns: string): string | undefined {
   const distance = (a: string, b: string): number => {
+    const cell = (cells: Array<number>, j: number): number =>
+      defined(cells[j], `edit-distance cell ${j}`)
     let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
     for (let i = 1; i <= a.length; i++) {
       const row = [i]
       for (let j = 1; j <= b.length; j++) {
         row[j] = Math.min(
-          prev[j] + 1,
-          row[j - 1] + 1,
-          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+          cell(prev, j) + 1,
+          cell(row, j - 1) + 1,
+          cell(prev, j - 1) + (a[i - 1] === b[j - 1] ? 0 : 1)
         )
       }
       prev = row
     }
-    return prev[b.length]
+    return cell(prev, b.length)
   }
   return [...NON_MAP_NAMESPACES, ...REFERENCE_MAPS, ...PHANTOM_MAPS.keys()]
     .map((m) => ({ m, d: distance(ns, m) }))
@@ -860,11 +882,12 @@ function checkTokenReferences(
       node: FrontmatterValue | undefined,
       segs: Array<string>
     ): boolean => {
-      if (segs.length === 0) return node !== null && node !== undefined
+      const [head, ...tail] = segs
+      if (head === undefined) return node !== null && node !== undefined
       if (!isYamlMap(node)) return false
-      const seg = segmentPattern(segs[0])
+      const seg = segmentPattern(head)
       return Object.keys(node).some(
-        (key) => seg.test(key) && walk(node[key], segs.slice(1))
+        (key) => seg.test(key) && walk(node[key], tail)
       )
     }
     return pattern.includes(".") && walk(map, pattern.split("."))
@@ -885,7 +908,7 @@ function checkTokenReferences(
   for (const start of text.matchAll(REFERENCE_START)) {
     // SCSS interpolation (`#{color.adjust($c, …)}`, `#{colors.x}`).
     if (text[start.index - 1] === "#" && inStylesheet(start.index)) continue
-    const ns = start[1]
+    const ns = captured(start, 1)
     const phantom = PHANTOM_MAPS.get(ns)
     if (NON_MAP_NAMESPACES.has(ns)) continue
     const known = phantom !== undefined || REFERENCE_MAPS.has(ns)
@@ -971,7 +994,7 @@ function checkTokenReferences(
         redirect ||
         (single || pattern
           ? phantom(name)
-          : `${phantom(name.split(/[^\p{L}\p{N}_.-]/u)[0])} \`${name}\` packs several names into one — write each on its own.`)
+          : `${phantom(defined(name.split(/[^\p{L}\p{N}_.-]/u)[0], "the first name in the reference"))} \`${name}\` packs several names into one — write each on its own.`)
     } else if (single) {
       what = `names no key in this entry's \`${ns}:\` map`
       // `{components.x}` is most often the heading reference `{component.x}`
@@ -1020,14 +1043,20 @@ function checkTokenReferences(
       if (!BARE_REFERENCE.test(value) || isColourReference(value)) return []
       if (source === undefined || !sourceLines || sourceColumn === undefined)
         return []
-      const start = lineStarts[sourceLines[0] - 1] + sourceColumn
+      // `read` is this file's frontmatter, so its lines are lines of `raw`.
+      const start =
+        defined(
+          lineStarts[sourceLines[0] - 1],
+          "the start of a colors row's line"
+        ) + sourceColumn
       return [[start, start + source.length] as const]
     }
   )
   const inBlockedValue = (index: number) =>
     blockedRefValues.some(([start, end]) => index >= start && index < end)
   for (const hit of text.matchAll(DOTLESS_REFERENCE)) {
-    const [ref, word] = hit
+    const ref = hit[0]
+    const word = captured(hit, 1)
     // Inside a source-code string it is someone else's placeholder — an i18n
     // key (`t("{title}")`) or another token system — as for dotted references.
     if (!withoutSourceStrings.startsWith(ref, hit.index)) continue
@@ -1603,9 +1632,9 @@ function checkComponents(read: FrontmatterRead): Array<ValidationIssue> {
         typeof component.value === "string"
           ? GLUED_PROPERTY.exec(component.value)
           : null
-      if (glued && COMPONENT_PROPERTIES.includes(glued[1])) {
+      if (glued && COMPONENT_PROPERTIES.includes(captured(glued, 1))) {
         form(
-          `component property \`${component.value as string}\` has no space after the colon — YAML reads the whole row as one string, so the component gets no property at all. ${rewrittenRow(glued[1], glued[2])}`
+          `component property \`${component.value as string}\` has no space after the colon — YAML reads the whole row as one string, so the component gets no property at all. ${rewrittenRow(captured(glued, 1), captured(glued, 2))}`
         )
       } else {
         shape(
@@ -1617,8 +1646,13 @@ function checkComponents(read: FrontmatterRead): Array<ValidationIssue> {
     for (const prop of entriesOf(component)) {
       // An unquoted reference: YAML reads `{colors.x}` as a map of one key.
       const inner = prop.rows ? entriesOf(prop) : []
-      const unquotedReference = inner.length === 1 && inner[0].value === null
-      if ((prop.rows && !unquotedReference) || Array.isArray(prop.value)) {
+      const [onlyInner] = inner
+      const unquotedReference =
+        inner.length === 1 && onlyInner?.value === null ? onlyInner : undefined
+      if (
+        (prop.rows && unquotedReference === undefined) ||
+        Array.isArray(prop.value)
+      ) {
         shape(
           `component property \`${name}.${prop.key}\` holds a ${prop.rows ? "map" : "list"}, not one value — \`components:\` is two levels, a component and its properties. Keep a state or an alternative in the body spec; ${ONLY_PROPERTY}.`
         )
@@ -1647,9 +1681,9 @@ function checkComponents(read: FrontmatterRead): Array<ValidationIssue> {
         }
         continue
       }
-      if (unquotedReference) {
+      if (unquotedReference !== undefined) {
         form(
-          `component property \`${prop.key}\` — ${componentValueFix(`{${inner[0].key}}`)}.`
+          `component property \`${prop.key}\` — ${componentValueFix(`{${unquotedReference.key}}`)}.`
         )
         continue
       }
@@ -1688,11 +1722,7 @@ function scanBody(body: string): BodyScan {
   for (const line of body.split(/\r?\n/)) {
     if (fence) {
       const close = line.match(FENCE_CLOSE)
-      if (
-        close &&
-        close[1][0] === fenceRun[0] &&
-        close[1].length >= fenceRun.length
-      ) {
+      if (close && closesFence(close, fenceRun.charAt(0), fenceRun.length)) {
         fence = null
         continue
       }
@@ -1701,16 +1731,19 @@ function scanBody(body: string): BodyScan {
         if (trimmed === "" || trimmed.startsWith("#")) continue
         const m = line.match(/^\s*([^:]+?):\s+(.*\S)\s*$/)
         if (!m) continue
-        const value = stripYamlComment(m[2])
-        yamlTokenIssues.push(...tokenLineIssues(m[1].trim(), value, line))
+        const value = stripYamlComment(captured(m, 2))
+        yamlTokenIssues.push(
+          ...tokenLineIssues(captured(m, 1).trim(), value, line)
+        )
       }
       continue
     }
     const fenceOpen = line.match(FENCE_OPEN)
     if (fenceOpen) {
-      fenceRun = fenceOpen[1]
+      const opening = fenceOpening(fenceOpen)
+      fenceRun = opening.marker
       fenceOpenedAt = `${section}: ${line.trim()}`
-      fence = /^ya?ml$/i.test(fenceOpen[2]) ? "yaml" : "other"
+      fence = /^ya?ml$/i.test(opening.language) ? "yaml" : "other"
       sectionHasContent = true
       // Blocked, not tolerated: the extractor never reads the body, so
       // a token written back here reaches no sidecar and no drift check while
@@ -1760,10 +1793,10 @@ function scanBody(body: string): BodyScan {
     // subsection restart the count and pass the very duplicate this rule exists
     // to catch. An H3 is content, so it also ends "first paragraph".
     if (heading) {
-      section = heading[1]
+      section = captured(heading, 1)
       sectionHasContent = false
       sectionNoteCount = 0
-      headings.push(heading[1])
+      headings.push(section)
       continue
     }
     if (AUDIT_NOTE.test(line)) {
@@ -1880,8 +1913,8 @@ function checkSections(headings: Array<string>): Array<ValidationIssue> {
   // ARE present must appear in the standard relative order.
   const present = REQUIRED_SECTIONS.filter((s) => firstIndex.has(s))
   for (let i = 1; i < present.length; i++) {
-    const prev = present[i - 1]
-    const curr = present[i]
+    const prev = defined(present[i - 1], "the previous standard section")
+    const curr = defined(present[i], "the current standard section")
     if ((firstIndex.get(prev) ?? 0) > (firstIndex.get(curr) ?? 0)) {
       issues.push(
         block(
@@ -2016,7 +2049,12 @@ function lineReadAs(value: string): string | null {
     const read = readFrontmatter(`---\n${line}\n---\n`)
     if (!read.ok) continue
     const [only] = read.keys
-    if (read.keys.length === 1 && only.key === key && only.value === value)
+    if (
+      only !== undefined &&
+      read.keys.length === 1 &&
+      only.key === key &&
+      only.value === value
+    )
       return line
   }
   return null
@@ -2181,14 +2219,20 @@ function readFamilyList(list: string): FamilyList {
   const wraps: Array<{ start: number; end: number; name: string }> = []
   const endName = () => {
     const bare = strings.length === 0
-    const led = bare && words.length > 1 && GENERIC_KEYWORD.test(words[0])
+    const [firstWord] = words
+    const onlyWord = words.length === 1 ? firstWord : undefined
+    const led =
+      bare &&
+      words.length > 1 &&
+      firstWord !== undefined &&
+      GENERIC_KEYWORD.test(firstWord)
     if (led) genericLed ??= words.join(" ")
     if (bare && nameBadWord !== undefined)
       badWord ??= { word: nameBadWord, name: words.join(" ") }
     if (
       led ||
       nameBadWord !== undefined ||
-      (bare && words.length === 1 && /^default$/i.test(words[0])) ||
+      (bare && onlyWord !== undefined && /^default$/i.test(onlyWord)) ||
       strings.length + Math.min(words.length, 1) !== 1
     )
       broken++
@@ -2197,7 +2241,7 @@ function readFamilyList(list: string): FamilyList {
     nameBadWord = undefined
     span = undefined
     quotable = true
-    if (words.length === 1 && CSS_WIDE_KEYWORD.test(words[0])) keywords++
+    if (onlyWord !== undefined && CSS_WIDE_KEYWORD.test(onlyWord)) keywords++
     names.push(strings.at(0) ?? words.join(" "))
     strings = []
     words = []
@@ -2237,7 +2281,7 @@ function readFamilyList(list: string): FamilyList {
 /** The dynamic subset sheet under `dist/web/` that declares a
  *  `PRETENDARD_FAMILY` name. */
 function pretendardSheetPath(family: string): string {
-  const variant = /\b(gov|jp|std)\b/i.exec(family)?.[1].toLowerCase()
+  const variant = /\b(gov|jp|std)\b/i.exec(family)?.[1]?.toLowerCase()
   const build = / variable$/i.test(family) ? "variable" : "static"
   const file = build === "variable" ? "pretendardvariable" : "pretendard"
   return `dist/web/${build}/${file}${variant ? `-${variant}` : ""}-dynamic-subset.min.css`
@@ -2338,7 +2382,7 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
     // the colon-space, so the value meant for the known key is lost.
     // A font source key is a shape, not a list entry, so it is matched on what
     // stands before the first colon.
-    const head = key.split(":")[0]
+    const head = defined(key.split(":")[0], "the text before the first colon")
     const meant =
       KNOWN_FRONTMATTER_KEYS.find((k) => key.startsWith(`${k}:`)) ??
       (key.includes(":") && fontSrcStack(head) !== undefined ? head : undefined)

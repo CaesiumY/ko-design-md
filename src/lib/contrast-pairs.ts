@@ -15,6 +15,7 @@
 import { createHash } from "node:crypto"
 import { compositeOver } from "./contrast"
 import { keyOf, measuredSlugs } from "./contrast-report"
+import { defined } from "./defined"
 import {
   deltaE,
   hexToOklab,
@@ -709,9 +710,10 @@ export function parsePairTable(table: string): Array<PairTally> {
       throw new Error(`pair table row for ${key} is written twice`)
     }
     seen.add(key)
+    const cell = (i: number): string => defined(c[i], `cell ${i}`)
     const count = (i: number): number => {
       // `Number("")` is 0, so a blank cell is refused by shape, not by value.
-      const n = /^\d+$/.test(c[i]) ? Number(c[i]) : NaN
+      const n = /^\d+$/.test(cell(i)) ? Number(cell(i)) : NaN
       if (!Number.isInteger(n) || n < 0) {
         throw new Error(
           `pair table row for ${c[0]} ${c[1]} has ${PAIR_COLUMNS[i]} = ${JSON.stringify(c[i])}, expected a whole number`
@@ -720,7 +722,7 @@ export function parsePairTable(table: string): Array<PairTally> {
       return n
     }
     const t: PairTally = {
-      slug: c[0],
+      slug: cell(0),
       kind: c[1],
       bothPublished: count(2),
       observedPair: count(3),
@@ -825,9 +827,10 @@ export function readArtifactPalettes(
       out.problems.push(noEntryReason(slug))
       continue
     }
+    const markdown = defined(entries[slug], `the entry of ${slug}`)
     let palette: Palette
     try {
-      palette = paletteOf(entries[slug], OBSERVED_COLOURS[slug] ?? {})
+      palette = paletteOf(markdown, OBSERVED_COLOURS[slug] ?? {})
     } catch (e) {
       out.problems.push(`${slug}: ${(e as Error).message}`)
       continue

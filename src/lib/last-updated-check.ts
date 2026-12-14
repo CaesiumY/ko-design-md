@@ -11,6 +11,7 @@
 // wrong shows one. Comparing values judges both correctly.
 
 import { findKey, readFrontmatter } from "./frontmatter"
+import { defined } from "./defined"
 
 /**
  * Is an edit exempted by a commit in range? Which edits may carry the trailer
@@ -201,7 +202,12 @@ type DateReading =
  */
 function readLastUpdated(raw: string): DateReading {
   const read = readFrontmatter(raw)
-  if (!read.ok) return { ok: false, ...read.errors[0] }
+  if (!read.ok) {
+    return {
+      ok: false,
+      ...defined(read.errors[0], "the error the frontmatter reader gave"),
+    }
+  }
   const value = findKey(read.keys, "last_updated")?.value
   const date =
     typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)

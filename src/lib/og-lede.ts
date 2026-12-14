@@ -4,6 +4,9 @@
 //
 // The design-md format guide's tagline rule states this same limit;
 // `design-md-skill-tagline.test.ts` holds the two together.
+
+import { defined } from "./defined"
+
 export const OG_LEDE_MAX_CHARS = 90
 
 // What ends a sentence, as a regex source: a terminator the share card cuts
@@ -21,7 +24,7 @@ const FIRST_SENTENCE = new RegExp(
 /** Cuts a tagline to its first sentence, or to the OG lede's length. */
 export function ogLede(tagline: string): string {
   const match = tagline.match(FIRST_SENTENCE)
-  if (match) return match[1]
+  if (match) return defined(match[1], "the first sentence")
   if (tagline.length <= OG_LEDE_MAX_CHARS) return tagline
   return tagline.slice(0, OG_LEDE_MAX_CHARS - 3).trimEnd() + "…"
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest"
+import { defined } from "../../../../../src/lib/defined"
 import { runBoard } from "./standin"
 
 const board = (body: string, script: string) =>
@@ -68,13 +69,19 @@ describe("runBoard", () => {
       )
     )
     runBoard(doc)
-    const second = doc.querySelectorAll("button")[1]
+    const second = defined(
+      doc.querySelectorAll("button")[1],
+      "the second button"
+    )
     expect(second.hasAttribute("onclick")).toBe(false)
     second.click()
     expect(doc.querySelector("p")?.textContent).toBe("b")
-    expect(doc.querySelectorAll("button")[1].getAttribute("style")).toBe(
-      "color: red"
-    )
+    expect(
+      defined(
+        doc.querySelectorAll("button")[1],
+        "the second button"
+      ).getAttribute("style")
+    ).toBe("color: red")
   })
 
   it("reports a script that throws or defines no Component", () => {

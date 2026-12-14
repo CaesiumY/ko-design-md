@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { captured } from "./defined"
 import { markdownSection } from "./markdown-section"
 import { DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
 
@@ -97,7 +98,7 @@ describe("/design-md concurrent places", () => {
       throw new Error("the OG build must record its exit status")
     const clear =
       [...stage8.matchAll(/rm -f "?([^"`\s;]+)/g)].find((m) =>
-        m[1].endsWith(exitFile)
+        captured(m, 1).endsWith(exitFile)
       )?.index ?? -1
     expect(clear, "Stage 8 must clear the status file").toBeGreaterThan(-1)
     const place = stage8.search(/\bcp \S*draft\.md \S*services\/\{slug\}\.md/)

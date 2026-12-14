@@ -4,6 +4,7 @@
 // values instead, and the draft reviewer compares against the same table.
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
+import { captured, defined } from "../../../../../src/lib/defined"
 import {
   hexToOklab,
   oklabToLch,
@@ -96,10 +97,14 @@ function hexRow(hex: string, writtenAlpha: string | undefined): Row | null {
 function rgbRow(args: string): Row | null {
   const match = RGB_ARGUMENTS.map((form) => form.exec(args)).find(Boolean)
   if (!match) return null
-  const [r, g, b] = [match[1], match[2], match[3]].map(Number)
+  const channel = (group: number) =>
+    Number(captured(match, group, `channel ${group} of rgb()`))
+  const r = channel(1)
+  const g = channel(2)
+  const b = channel(3)
   if (Math.max(r, g, b) > 255) return null
   // An optional group the input skipped is `undefined` at run time.
-  const written = match[4] as string | undefined
+  const written = match[4]
   const alpha = written === undefined ? null : readAlpha(written)
   if (written !== undefined && alpha === null) return null
   const spelling =
@@ -111,9 +116,11 @@ function rgbRow(args: string): Row | null {
 export function buildOklchTable(research: string): string {
   const found = [
     ...[...research.replace(ADDRESS, " ").matchAll(HEX)].map((m) =>
-      hexRow(m[1], m[2])
+      hexRow(defined(m[1], "the hex colour"), m[2])
     ),
-    ...[...research.matchAll(RGB_CALL)].map((m) => rgbRow(m[1])),
+    ...[...research.matchAll(RGB_CALL)].map((m) =>
+      rgbRow(defined(m[1], "the rgb() arguments"))
+    ),
   ]
   const rows = new Map(found.filter((row) => row !== null))
   return [

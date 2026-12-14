@@ -6,6 +6,7 @@ import {
 } from "./oklch-sync"
 import { ALPHA_TOLERANCE, DELTA_E_TOLERANCE } from "./oklch-tolerance"
 import { deltaE, hexToOklab, lchToOklab, oklabToLch } from "./oklch-convert"
+import { defined } from "./defined"
 import type { FrontmatterKey } from "./frontmatter"
 import type { DefinitionMatch } from "./oklch-sync"
 import type { Oklab } from "./oklch-convert"
@@ -113,9 +114,10 @@ function locate(
   if (/^[|>]/.test(source)) {
     for (let line = sourceLines[0] + 1; line <= sourceLines[1]; line++) {
       const index = (line - 1) * 2
-      const at = parts[index].search(/\S/)
+      const text = defined(parts[index], `file line ${index}`)
+      const at = text.search(/\S/)
       if (at < 0) continue
-      return parts[index].startsWith(literal, at) ? { index, at } : null
+      return text.startsWith(literal, at) ? { index, at } : null
     }
     return null
   }
@@ -124,7 +126,8 @@ function locate(
   if (!source.startsWith(literal, lead)) return null
   const index = (sourceLines[0] - 1) * 2
   const at = sourceColumn + lead
-  return parts[index].startsWith(literal, at) ? { index, at } : null
+  const text = defined(parts[index], `file line ${index}`)
+  return text.startsWith(literal, at) ? { index, at } : null
 }
 
 interface Judgement {
@@ -229,7 +232,7 @@ export function auditOklch(
       result.unfixed.push(judged.finding)
       continue
     }
-    const fileLine = parts[spot.index]
+    const fileLine = defined(parts[spot.index], `file line ${spot.index}`)
     // Spliced by position, not `String.replace`: a replacement string would
     // read a `$&` or `$1` in the author's comment as a substitution pattern.
     parts[spot.index] =

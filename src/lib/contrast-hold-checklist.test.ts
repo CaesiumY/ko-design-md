@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { defined } from "./defined"
 
 // The checklist in `docs/preview-contrast-baseline.md` says a new self-check
 // panel adds its branch there; a panel left off it is a silent gap for reviewers.
@@ -22,7 +23,7 @@ const anchored = new Set(
     ...oracle
       .slice(anchorsFrom, anchorsTo)
       .matchAll(/pathEnds: "div\.([^\s.>:#[\]"]+)/g),
-  ].map((m) => m[1])
+  ].map((m) => defined(m[1], "the panel name"))
 )
 
 const fixture = read("scripts/fixtures/pseudo-background.html")
@@ -33,7 +34,11 @@ const described = new Set(
     ...header.matchAll(
       /^\s*- (`\.[\w-]+(?:::[\w-]+)?`(?:(?:,| and|, and) `\.[\w-]+(?:::[\w-]+)?`)*)/gm
     ),
-  ].flatMap((m) => [...m[1].matchAll(NAME)].map((n) => n[1]))
+  ].flatMap((m) =>
+    [...defined(m[1], "the panel list").matchAll(NAME)].map((n) =>
+      defined(n[1], "the panel name")
+    )
+  )
 )
 
 const doc = read("docs/preview-contrast-baseline.md")
@@ -42,7 +47,7 @@ const to = doc.indexOf("## Known gaps", from)
 const section = doc.slice(from, to)
 const firstBranch = section.indexOf("\n- **")
 const names = (text: string): Set<string> =>
-  new Set([...text.matchAll(NAME)].map((n) => n[1]))
+  new Set([...text.matchAll(NAME)].map((n) => defined(n[1], "the panel name")))
 // The panels the section names before its first branch are the basic ones it
 // says it leaves out; a panel counts as listed only under a branch, a bullet
 // opening `- **…**`.

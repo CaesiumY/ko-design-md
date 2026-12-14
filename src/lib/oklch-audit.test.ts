@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { auditOklch } from "./oklch-audit"
+import { defined } from "./defined"
 
 // The rows come from `readFrontmatter` (docs/adr/0011), so the line a finding
 // names and the line `--fix` rewrites are the module's, not a regex's guess.
@@ -269,7 +270,10 @@ describe("auditOklch — --fix", () => {
   it("survives a dollar sign in the comment", () => {
     // `String.replace` with a string replacement reads `$&` as a pattern.
     const md = doc(["brand: oklch(0.9 0.02 90)   # #3182F6 ($& 표기)"])
-    const line = auditOklch(md, { fix: true }).text.split("\n")[3]
+    const line = defined(
+      auditOklch(md, { fix: true }).text.split("\n")[3],
+      "the fourth line"
+    )
     expect(line.endsWith("# #3182F6 ($& 표기)")).toBe(true)
   })
 })

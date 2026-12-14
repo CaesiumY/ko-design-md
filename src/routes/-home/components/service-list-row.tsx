@@ -38,9 +38,16 @@ function formatTokensCompact(n: number): string {
  */
 export function formatShortDate(iso: string): string {
   if (!iso) return ""
-  const parts = iso.split("-")
-  if (parts.length !== 3) return iso
-  return `${parts[0].slice(2)}/${parts[1]}/${parts[2]}`
+  const [year, month, day, ...rest] = iso.split("-")
+  if (
+    year === undefined ||
+    month === undefined ||
+    day === undefined ||
+    rest.length > 0
+  ) {
+    return iso
+  }
+  return `${year.slice(2)}/${month}/${day}`
 }
 
 /**
