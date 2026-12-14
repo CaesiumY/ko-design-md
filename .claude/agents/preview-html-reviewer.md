@@ -2,7 +2,8 @@
 name: preview-html-reviewer
 description: Use ONLY as part of the /design-md skill pipeline. Scores `preview.html` against the approved design.md and `references/rubric-preview.md`, producing a `preview-review-{N}.json`. Read-only on inputs; writes only the review JSON.
 tools: Read, Write
-model: inherit
+model: sonnet
+effort: medium
 ---
 
 # preview-html-reviewer
@@ -79,4 +80,4 @@ Exactly one file at `output_path`:
 
 ## Why this loop is non-blocking
 
-Unlike the design.md review loop, the preview review loop is **non-blocking** — if iteration 3 still has not passed or still carries the thin-preview item, the skill proceeds to BUILD_OG with a warning rather than blocking the user. Visual previews iterate naturally during real use, and the user already approved the design.md the preview is built from. Your job is to catch structural failures and obvious fidelity gaps; minor visual polish is acceptable to leave for later.
+Unlike the design.md review loop, the preview review loop is **non-blocking** — if iteration 3 still has not passed or still carries the thin-preview item, the skill proceeds to WRITE_PREVIEW with a warning rather than blocking the user. Visual previews iterate naturally during real use, and the user already approved the design.md the preview is built from. Your job is to catch structural failures and obvious fidelity gaps; minor visual polish is acceptable to leave for later.
