@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>뱅크샐러드 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -313,6 +314,16 @@
       --accent-glow: var(--bs-green-normal);
       --rule-strong: var(--bs-line-strong);
       --ghost: var(--bs-background-layer3);
+
+      /* 틀이 받는 변수 */
+      --pv-font: "Pretendard Variable", var(--bs-font-sans);
+      --pv-ink: var(--bs-text-strong);
+      --pv-ink-muted: var(--bs-text-neutral);
+      --pv-canvas: var(--bs-background-white);
+      --pv-surface: var(--bs-background-layer1);
+      --pv-line: var(--bs-line-normal);
+      --pv-radius: var(--bs-medium);
+      --pv-title-weight: 800;
     }
 
     body {
@@ -330,12 +341,11 @@
       position: absolute; width: 1px; height: 1px; overflow: hidden;
       clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
     .wm-box { display: inline-flex; align-items: center; max-width: 100%; }
     .wm-box img { display: block; width: auto; max-width: 100%; }
 
     /* ── hero ── */
-    .hero { padding: 48px 0 56px; border-bottom: 1px solid var(--bs-line-normal); }
+    .hero { padding: 48px var(--pv-gutter) 56px; color: var(--bs-text-normal); }
     .hero-grid {
       display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       gap: 48px; align-items: center;
@@ -429,20 +439,7 @@
     .btn-text.no-line { box-shadow: none; }
     .btn-block { display: flex; width: 100%; }
 
-    /* ── sections & cells ── */
-    .sec { padding: 56px 0 0; }
-    main.wrap { padding-bottom: 80px; }
-    .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
-    .sec-idx { font-size: 13px; line-height: 20px; font-weight: 700; color: var(--bs-green-strong); }
-    .sec-head h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 800; color: var(--bs-text-strong); }
-    .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .cell {
-      min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px;
-      border: 1px solid var(--bs-line-normal); border-radius: var(--bs-medium);
-      background: var(--bs-background-layer1);
-    }
-    .cell.wide { grid-column: 1 / -1; }
-    .kicker { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--bs-text-neutral); letter-spacing: 0; }
+    /* ── state and spec labels inside a stage ── */
     .specs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
     .spec, .hint { font-size: 12px; line-height: 18px; color: var(--bs-text-neutral); letter-spacing: 0; }
     .states { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; }
@@ -458,20 +455,20 @@
       max-width: 100%; min-width: 0; border-bottom: 1px solid var(--bs-line-normal);
     }
     .seg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .seg-in { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
     .seg-tab {
-      min-width: 0; padding: 14px 4px 12px; text-align: center; font-size: 16px; line-height: 24px;
+      min-width: 0; padding: 14px 4px 12px; border: 0; background: none; font-family: inherit;
+      text-align: center; font-size: 16px; line-height: 24px;
       font-weight: 700; color: var(--bs-text-alternative); cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .seg-in:checked + .seg-tab, .seg-tab.on { color: var(--bs-text-normal); }
-    .seg-in:focus-visible + .seg-tab { outline: 2px solid var(--bs-green-strong); outline-offset: -2px; }
+    .seg-tab[aria-selected="true"], .seg-tab.on { color: var(--bs-text-normal); }
+    .seg-tab:focus-visible { outline: 2px solid var(--bs-green-strong); outline-offset: -2px; }
     .seg-bar {
       position: absolute; left: 0; bottom: -1px; width: calc(100% / 3); height: 2px;
       background: var(--bs-text-normal); transition: transform 0.3s cubic-bezier(.7, 0, .4, 1);
     }
-    #sg1:checked ~ .seg-bar { transform: translateX(100%); }
-    #sg2:checked ~ .seg-bar { transform: translateX(200%); }
+    .seg:has(.seg-tab:nth-of-type(2)[aria-selected="true"]) .seg-bar { transform: translateX(100%); }
+    .seg:has(.seg-tab:nth-of-type(3)[aria-selected="true"]) .seg-bar { transform: translateX(200%); }
     .seg.lg .seg-tab { font-size: 18px; line-height: 26px; }
     .seg.lg .seg-tab.on { color: var(--bs-text-strong); }
     .seg-tab.on { box-shadow: inset 0 -2px 0 currentColor; }
@@ -768,24 +765,18 @@
       .hm-menu { display: none; }
       .hm-burger { display: flex; }
     }
-    @media (max-width: 959px) {
-      .cell.phone-cell { grid-column: 1 / -1; }
-    }
     @media (max-width: 860px) {
       .trio { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 767px) {
-      .wrap { padding: 0 16px; }
       .pick-img { height: 56px; }
       .hm-title { font-size: 36px; line-height: 41px; }
     }
     @media (max-width: 720px) {
-      .hero { padding: 28px 0 40px; }
+      .hero { padding-top: 28px; padding-bottom: 40px; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
       .hero-visual { align-items: center; }
       .hero h1 { font-size: 36px; line-height: 41px; }
-      .cells { grid-template-columns: minmax(0, 1fr); }
-      .cell { padding: 16px; }
       .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hm-hero { padding: 32px 20px 64px; }
       .hm-hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -855,8 +846,10 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <header class="hero">
-    <div class="wrap hero-grid">
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+    <div class="hero-grid">
       <div class="hero-copy">
         <div class="lockup wm-box"><img src="/logos/banksalad-logotype.webp" alt="뱅크샐러드" height="30"><template data-theme-variant="dark"><img src="/logos/banksalad-logotype-dark.webp" alt="뱅크샐러드" height="30"></template></div>
         <p class="hero-kicker">자산관리 · 금융상품 비교 · 건강 자산</p>
@@ -886,278 +879,16 @@
         <span class="hint">점을 눌러 슬라이드를 바꿔 보세요</span>
       </div>
     </div>
+    </div>
   </header>
 
-  <main class="wrap">
-    <section class="sec" aria-labelledby="s1">
-      <div class="sec-head"><span class="sec-idx">01</span><h2 id="s1">버튼</h2></div>
-      <div class="cells">
-        <div class="cell wide">
-          <span class="kicker">button-primary · button-primary-pressed</span>
-          <div class="states">
-            <div class="state"><span class="state-label">기본</span><a class="btn btn-primary" href="#">최저금리 대출 찾기</a></div>
-            <div class="state"><span class="state-label">눌림 · 검정 0.04 덮개</span><span class="btn btn-primary is-pressed">최저금리 대출 찾기</span></div>
-            <div class="state"><span class="state-label">비활성 (가정)</span><a class="btn btn-primary" aria-disabled="true">최저금리 대출 찾기</a></div>
-          </div>
-          <div class="state state-full"><span class="state-label">전폭</span><a class="btn btn-primary btn-block" href="#">지금 보험료로 더 많이 보장 받기</a></div>
-          <div class="specs">
-            <span class="spec">16 / 24 · 700 · 반경 16 · 패딩 16 20 · 높이 56</span>
-            <span class="spec">덮개 100ms</span>
-            <span class="hint">버튼에 마우스를 올리거나 눌러 보세요</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">button-secondary</span>
-          <div class="states">
-            <div class="state"><span class="state-label">기본</span><a class="btn btn-secondary" href="#">건강정보 연결하고 확인하기</a></div>
-            <div class="state"><span class="state-label">눌림</span><span class="btn btn-secondary is-pressed">건강정보 연결하고 확인하기</span></div>
-          </div>
-          <div class="specs"><span class="spec">16 / 24 · 700 · 반경 12 · 패딩 12 16 · 높이 48</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">button-text</span>
-          <div class="states">
-            <div class="state"><span class="state-label">얇은 테두리 (가정)</span><a class="btn btn-text" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
-            <div class="state"><span class="state-label">테두리 없음</span><a class="btn btn-text no-line" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
-          </div>
-          <div class="specs"><span class="spec">16 / 24 · 700 · 반경 16</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="s2">
-      <div class="sec-head"><span class="sec-idx">02</span><h2 id="s2">탭 · 배지 · 알약</h2></div>
-      <div class="cells">
-        <div class="cell">
-          <span class="kicker">tab-segment · tab-segment-active</span>
-          <div class="seg" role="radiogroup" aria-label="보험 메뉴">
-            <input class="seg-in" type="radio" name="sg" id="sg0">
-            <label class="seg-tab" for="sg0">내 보험</label>
-            <input class="seg-in" type="radio" name="sg" id="sg1" checked>
-            <label class="seg-tab" for="sg1">보장분석</label>
-            <input class="seg-in" type="radio" name="sg" id="sg2">
-            <label class="seg-tab" for="sg2">보험청구</label>
-            <span class="seg-bar" aria-hidden="true"></span>
-          </div>
-          <div class="state">
-            <span class="state-label">대출 허브 · 18 / 26</span>
-          </div>
-          <div class="seg two lg" aria-hidden="true">
-            <span class="seg-tab on">MY 대출</span>
-            <span class="seg-tab">대출 찾기</span>
-          </div>
-          <div class="specs">
-            <span class="spec">동일 폭 · 16 / 24 · 700 · 막대 2px</span>
-            <span class="hint">탭을 눌러 보세요</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">badge-count</span>
-          <p class="catalog-dummy">더미 데이터 — 이벤트 개수는 레이아웃 시연용이며 실제 진행 중인 이벤트 수가 아닙니다.</p>
-          <div class="states">
-            <div class="state"><span class="state-label">새 항목</span><span class="badge">N</span></div>
-            <div class="state"><span class="state-label">개수</span><span class="badge">3</span></div>
-            <div class="state"><span class="state-label">카드 이벤트 탭 변종</span><span class="evtab"><span class="badge">N</span><span>진행 중 이벤트 <span class="evtab-cnt">12</span></span></span></div>
-          </div>
-          <div class="specs"><span class="spec">10 / 14 · 700 · 999px · 패딩 1 4</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">pill-red · pill-light-blue</span>
-          <p class="catalog-dummy">더미 데이터 — 부족·이득 판정과 금액은 레이아웃 시연용이며 실제 보장분석 결과가 아닙니다.</p>
-          <div class="states">
-            <div class="state"><span class="state-label">빨강</span><span class="pill pill-red">부족</span></div>
-            <div class="state"><span class="state-label">파랑</span><span class="pill pill-lb">200만원 이득</span></div>
-            <div class="state"><span class="state-label">충분 · 초록 글자</span><span class="txt-ok">충분</span></div>
-          </div>
-          <div class="specs"><span class="spec">12 / 16 · 700 · 999px · 패딩 2 6</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">number-chip</span>
-          <template data-theme-variant="dark"><span class="kicker">number-chip · 다크 글자색 (가정)</span></template>
-          <div class="row">
-            <span class="nchip">1</span><span class="nchip">2</span><span class="nchip">3</span><span class="nchip">4</span><span class="nchip">5</span>
-          </div>
-          <div class="specs"><span class="spec">20 × 20 · 반경 6 · 14 / 20 · 700</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="s3">
-      <div class="sec-head"><span class="sec-idx">03</span><h2 id="s3">카드 · 배너 · 안내</h2></div>
-      <div class="cells">
-        <div class="cell wide">
-          <span class="kicker">card-section · card-outline</span>
-          <p class="catalog-dummy">더미 데이터 — 가입 금액과 보장 충분·부족 판정은 레이아웃 시연용이며 실제 보장분석 결과가 아닙니다.</p>
-          <div class="trio">
-            <div class="state">
-              <span class="state-label">card-section · 패딩 20</span>
-              <div class="card-sec fill"><span class="k13 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span></div>
-            </div>
-            <div class="state">
-              <span class="state-label">card-outline · 패딩 16</span>
-              <div class="card-ol fill">
-                <div class="co-head"><span>위암</span><span class="chev" aria-hidden="true">›</span></div>
-                <div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div>
-                <div class="co-line"><span>보장기간</span><span class="txt-ok">충분</span></div>
-              </div>
-            </div>
-            <div class="state">
-              <span class="state-label">부족 · 붉은 테두리 (가정)</span>
-              <div class="card-ol is-short fill">
-                <div class="co-head"><span>대장암</span><span class="chev" aria-hidden="true">›</span></div>
-                <div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div>
-                <div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="specs"><span class="spec">반경 16 · 그림자 없음 · 테두리 1px</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">banner-highlight · chip-loan-summary</span>
-          <p class="catalog-dummy">더미 데이터 — 혜택 이름·금액은 자리 표시이며 실제 뱅크샐러드 혜택 조건이 아닙니다.</p>
-          <div class="banner-hl"><span>[혜택 이름]</span><span class="amt">[금액]</span></div>
-          <div class="chip-loan"><span class="k">[혜택 이름]</span><span class="v">[혜택 금액 안내]</span></div>
-          <div class="specs"><span class="spec">배너 반경 12 · 패딩 20</span><span class="spec">칩 반경 16 · 패딩 12</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">notice-box</span>
-          <div class="notice">[안내 문구 자리 — 조회 조건 · 유의사항 한두 줄]</div>
-          <div class="specs"><span class="spec">12 / 18 · 반경 12 · 패딩 12</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="s4">
-      <div class="sec-head"><span class="sec-idx">04</span><h2 id="s4">행 · 하단 · 고지</h2></div>
-      <div class="cells">
-        <div class="cell">
-          <span class="kicker">list-row</span>
-          <div class="lrow-card">
-            <a class="lrow" href="#"><span class="ic ic-lb"></span><span class="lrow-t">신용 · 비상금대출</span><span class="chev" aria-hidden="true">›</span></a>
-            <a class="lrow" href="#"><span class="ic ic-pk"></span><span class="lrow-t">주택담보대출</span><span class="chev" aria-hidden="true">›</span></a>
-            <a class="lrow" href="#"><span class="ic ic-ms"></span><span class="lrow-t">대출 갈아타기</span><span class="chev" aria-hidden="true">›</span></a>
-          </div>
-          <div class="specs"><span class="spec">gap 14 · 패딩 16 20 · 18 / 26 · 700</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">card-event-row</span>
-          <template data-theme-variant="dark"><span class="kicker">card-event-row · 다크 글자색 (가정)</span></template>
-          <div class="erows">
-            <div class="erow"><span class="erow-tile">[발급사]</span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
-            <div class="erow"><span class="erow-tile">[발급사]</span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
-          </div>
-          <div class="specs"><span class="spec">패딩 20 24 · 타일 46 × 70 · 반경 8 · 구분선 없음</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">faq-row</span>
-          <div class="faq">
-            <details><summary><span>질병별 예상 보험금은 어떻게 계산되나요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
-            <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
-          </div>
-          <div class="specs"><span class="spec">높이 48 · 패딩 12 16 · 아래 1px 선</span><span class="hint">질문을 눌러 보세요</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">bottom-cta</span>
-          <div class="state state-full">
-            <span class="state-label">건강 · 안심 안내 + 위쪽 그림자 (가정)</span>
-            <div class="cta-frame">
-              <span class="ghost-line a"></span><span class="ghost-line b"></span>
-              <div class="bcta">
-                <span class="bcta-note">안심하세요. 전화 연락이 오지 않아요.</span>
-                <a class="btn btn-primary btn-block" href="#">지금 보험료로 더 많이 보장 받기</a>
-              </div>
-            </div>
-          </div>
-          <div class="state state-full">
-            <span class="state-label">대출 · 위쪽 페이드</span>
-            <div class="cta-frame">
-              <span class="ghost-line a"></span><span class="ghost-line b"></span>
-              <div class="bcta fade"><a class="btn btn-primary btn-block" href="#">최저금리 대출 찾기</a></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell wide">
-          <span class="kicker">legal-notice</span>
-          <div class="legal boxed">
-            <div class="legal-blk"><h4>[혜택] 안내</h4><ul><li>[안내 불릿 자리]</li><li>[안내 불릿 자리]</li></ul></div>
-            <div class="legal-blk"><h4>유의사항</h4><ul><li>[고지 불릿 자리]</li><li>[대출모집법인 등록번호 자리]</li></ul></div>
-            <div class="legal-meta">[고객센터 연락처]<br>[준법감시인 심의필 번호]</div>
-          </div>
-          <div class="specs"><span class="spec">소제목 18 / 26 · 700 · 불릿 14 / 22</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="s5">
-      <div class="sec-head"><span class="sec-idx">05</span><h2 id="s5">홈 셸 · 옛 층</h2></div>
-      <div class="cells">
-        <div class="cell wide">
-          <span class="kicker">gnb-desktop</span>
-          <template data-theme-variant="dark"><span class="kicker">gnb-desktop · 다크 글자색 (가정)</span></template>
-          <nav class="hgnb" aria-label="홈 메뉴 시연">
-            <a href="#">카드</a>
-            <a href="#" class="is-hover">대출</a>
-            <a href="#">예적금</a>
-            <a href="#">무료 건강 검사</a>
-            <a href="#">건강 보험</a>
-            <a href="#">자동차보험</a>
-            <a href="#">돈이 된다! 머니피드</a>
-          </nav>
-          <div class="specs">
-            <span class="spec">16 · 700 · 호버 legacy-green-100 · 높이 85</span>
-            <span class="hint">메뉴에 마우스를 올려 보세요</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">home-hero-pill</span>
-          <div class="states">
-            <div class="state"><span class="state-label">주</span><a class="hpill hpill-fill" href="#">뱅크샐러드 사용해보기</a></div>
-            <div class="state"><span class="state-label">보조 · 1px 테두리</span><a class="hpill hpill-line" href="#">서비스 더 알아보기</a></div>
-          </div>
-          <div class="specs"><span class="spec">반경 41 · 패딩 10 20 · 18 / 21 · 500</span></div>
-        </div>
-
-        <div class="cell">
-          <span class="kicker">home-loan-button</span>
-          <div class="states">
-            <div class="state"><span class="state-label">기본</span><a class="hloan" href="#"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 8.5h6M7 11.5h6M10 6v8" stroke="currentColor" stroke-width="1.4"/></svg>신용대출 금리 비교</a></div>
-          </div>
-          <div class="specs"><span class="spec">반경 8 · 패딩 12 20 · gap 6 · 18 / 26 · 700</span></div>
-        </div>
-
-        <div class="cell wide">
-          <span class="kicker">pick-card</span>
-          <template data-theme-variant="dark"><span class="kicker">pick-card · 다크 글자색 (가정)</span></template>
-          <p class="catalog-dummy">더미 데이터 — Pick 카드 항목은 레이아웃 시연용이며 실제 뱅크샐러드 추천 편성이 아닙니다.</p>
-          <div class="pick-grid">
-            <a class="pick" href="#"><span class="pick-img pk-a">[이미지]</span><span class="pick-body"><span class="pick-cat">카드</span><br><span class="pick-title">신용카드 추천</span></span></a>
-            <a class="pick" href="#"><span class="pick-img pk-b">[이미지]</span><span class="pick-body"><span class="pick-cat">보험</span><br><span class="pick-title">실비보험 비교</span></span></a>
-            <a class="pick" href="#"><span class="pick-img pk-c">[이미지]</span><span class="pick-body"><span class="pick-cat">대출</span><br><span class="pick-title">무직자 대출</span></span></a>
-            <a class="pick" href="#"><span class="pick-img pk-d">[이미지]</span><span class="pick-body"><span class="pick-cat">보험</span><br><span class="pick-title">숨은 보험금 찾기</span></span></a>
-          </div>
-          <div class="specs"><span class="spec">반경 2 · 그림자 0 0 2px · 이미지 130</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="s6">
-      <div class="sec-head"><span class="sec-idx">06</span><h2 id="s6">화면</h2></div>
-      <div class="cells">
-        <div class="cell phone-cell">
-          <span class="kicker">신용대출 사전조회 · 390</span>
-          <p class="catalog-dummy">더미 데이터 — 제목·혜택·안내 문구는 자리 표시이며 실제 대출 상품 조건이 아닙니다.</p>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">신용대출 사전조회 · 390</p>
+        <p class="catalog-dummy">더미 데이터 — 제목·혜택·안내 문구는 자리 표시이며 실제 대출 상품 조건이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="phone">
             <div class="screen">
               <div class="ph-head">
@@ -1186,10 +917,12 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="cell phone-cell">
-          <span class="kicker">보장분석 · 390</span>
-          <p class="catalog-dummy">더미 데이터 — 보장 충분·부족 판정, 가입 금액·이득 금액, 발병률, 상령일·청년보험 할인율은 레이아웃 시연용이며 실제 보장분석 결과·보험 조건이 아닙니다.</p>
+      <div class="pv-cell">
+        <p class="pv-label">보장분석 · 390</p>
+        <p class="catalog-dummy">더미 데이터 — 보장 충분·부족 판정, 가입 금액·이득 금액, 발병률, 상령일·청년보험 할인율은 레이아웃 시연용이며 실제 보장분석 결과·보험 조건이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="phone">
             <div class="screen">
               <div class="ph-head">
@@ -1267,11 +1000,13 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="cell wide">
-          <span class="kicker">홈 · 데스크톱</span>
-          <template data-theme-variant="dark"><span class="kicker">홈 · 데스크톱 · 다크 글자색 (가정)</span></template>
-          <p class="catalog-dummy">더미 데이터 — Pick 카드 항목, 푸터 서비스 목록과 BEST 표기는 레이아웃 시연용이며 실제 뱅크샐러드 편성·순위가 아닙니다.</p>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">홈 · 데스크톱</p>
+        <template data-theme-variant="dark"><p class="pv-label">홈 · 데스크톱 · 다크 글자색 (가정)</p></template>
+        <p class="catalog-dummy">더미 데이터 — Pick 카드 항목, 푸터 서비스 목록과 BEST 표기는 레이아웃 시연용이며 실제 뱅크샐러드 편성·순위가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="desk">
             <div class="hm-gnb">
               <span class="wm-box"><img src="/logos/banksalad-logotype.webp" alt="뱅크샐러드" height="23"><template data-theme-variant="dark"><img src="/logos/banksalad-logotype-dark.webp" alt="뱅크샐러드" height="23"></template></span>
@@ -1349,7 +1084,309 @@
           <div class="specs"><span class="spec">GNB 85 · 히어로 52 / 60 · 섹션 안쪽 946 · 구획 띠 12</span></div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">button-primary · button-primary-pressed</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">기본</span><a class="btn btn-primary" href="#">최저금리 대출 찾기</a></div>
+            <div class="state"><span class="state-label">눌림 · 검정 0.04 덮개</span><span class="btn btn-primary is-pressed">최저금리 대출 찾기</span></div>
+            <div class="state"><span class="state-label">비활성 (가정)</span><a class="btn btn-primary" aria-disabled="true">최저금리 대출 찾기</a></div>
+          </div>
+          <div class="state state-full"><span class="state-label">전폭</span><a class="btn btn-primary btn-block" href="#">지금 보험료로 더 많이 보장 받기</a></div>
+          <div class="specs">
+            <span class="spec">16 / 24 · 700 · 반경 16 · 패딩 16 20 · 높이 56</span>
+            <span class="spec">덮개 100ms</span>
+            <span class="hint">버튼에 마우스를 올리거나 눌러 보세요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-secondary</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">기본</span><a class="btn btn-secondary" href="#">건강정보 연결하고 확인하기</a></div>
+            <div class="state"><span class="state-label">눌림</span><span class="btn btn-secondary is-pressed">건강정보 연결하고 확인하기</span></div>
+          </div>
+          <div class="specs"><span class="spec">16 / 24 · 700 · 반경 12 · 패딩 12 16 · 높이 48</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-text</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">얇은 테두리 (가정)</span><a class="btn btn-text" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
+            <div class="state"><span class="state-label">테두리 없음</span><a class="btn btn-text no-line" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
+          </div>
+          <div class="specs"><span class="spec">16 / 24 · 700 · 반경 16</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">home-hero-pill, 홈 셸 · 옛 층</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">주</span><a class="hpill hpill-fill" href="#">뱅크샐러드 사용해보기</a></div>
+            <div class="state"><span class="state-label">보조 · 1px 테두리</span><a class="hpill hpill-line" href="#">서비스 더 알아보기</a></div>
+          </div>
+          <div class="specs"><span class="spec">반경 41 · 패딩 10 20 · 18 / 21 · 500</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">home-loan-button, 홈 셸 · 옛 층</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">기본</span><a class="hloan" href="#"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 8.5h6M7 11.5h6M10 6v8" stroke="currentColor" stroke-width="1.4"/></svg>신용대출 금리 비교</a></div>
+          </div>
+          <div class="specs"><span class="spec">반경 8 · 패딩 12 20 · gap 6 · 18 / 26 · 700</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">bottom-cta</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="state state-full">
+            <span class="state-label">건강 · 안심 안내 + 위쪽 그림자 (가정)</span>
+            <div class="cta-frame">
+              <span class="ghost-line a"></span><span class="ghost-line b"></span>
+              <div class="bcta">
+                <span class="bcta-note">안심하세요. 전화 연락이 오지 않아요.</span>
+                <a class="btn btn-primary btn-block" href="#">지금 보험료로 더 많이 보장 받기</a>
+              </div>
+            </div>
+          </div>
+          <div class="state state-full">
+            <span class="state-label">대출 · 위쪽 페이드</span>
+            <div class="cta-frame">
+              <span class="ghost-line a"></span><span class="ghost-line b"></span>
+              <div class="bcta fade"><a class="btn btn-primary btn-block" href="#">최저금리 대출 찾기</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">tab-segment · tab-segment-active</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="seg" role="tablist" aria-label="보험 메뉴" data-pv-toggle="aria-selected">
+            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="false">내 보험</button>
+            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="true">보장분석</button>
+            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="false">보험청구</button>
+            <span class="seg-bar" aria-hidden="true"></span>
+          </div>
+          <div class="state">
+            <span class="state-label">대출 허브 · 18 / 26</span>
+          </div>
+          <div class="seg two lg" aria-hidden="true">
+            <span class="seg-tab on">MY 대출</span>
+            <span class="seg-tab">대출 찾기</span>
+          </div>
+          <div class="specs">
+            <span class="spec">동일 폭 · 16 / 24 · 700 · 막대 2px</span>
+            <span class="hint">탭을 눌러 보세요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">gnb-desktop, 홈 셸 · 옛 층</p>
+        <template data-theme-variant="dark"><p class="pv-label">gnb-desktop · 다크 글자색 (가정), 홈 셸 · 옛 층</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <nav class="hgnb" aria-label="홈 메뉴 시연">
+            <a href="#">카드</a>
+            <a href="#" class="is-hover">대출</a>
+            <a href="#">예적금</a>
+            <a href="#">무료 건강 검사</a>
+            <a href="#">건강 보험</a>
+            <a href="#">자동차보험</a>
+            <a href="#">돈이 된다! 머니피드</a>
+          </nav>
+          <div class="specs">
+            <span class="spec">16 · 700 · 호버 legacy-green-100 · 높이 85</span>
+            <span class="hint">메뉴에 마우스를 올려 보세요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">list-row</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="lrow-card">
+            <a class="lrow" href="#"><span class="ic ic-lb"></span><span class="lrow-t">신용 · 비상금대출</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="lrow" href="#"><span class="ic ic-pk"></span><span class="lrow-t">주택담보대출</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="lrow" href="#"><span class="ic ic-ms"></span><span class="lrow-t">대출 갈아타기</span><span class="chev" aria-hidden="true">›</span></a>
+          </div>
+          <div class="specs"><span class="spec">gap 14 · 패딩 16 20 · 18 / 26 · 700</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">card-section · card-outline</p>
+        <p class="catalog-dummy">더미 데이터 — 가입 금액과 보장 충분·부족 판정은 레이아웃 시연용이며 실제 보장분석 결과가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="trio">
+            <div class="state">
+              <span class="state-label">card-section · 패딩 20</span>
+              <div class="card-sec fill"><span class="k13 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span></div>
+            </div>
+            <div class="state">
+              <span class="state-label">card-outline · 패딩 16</span>
+              <div class="card-ol fill">
+                <div class="co-head"><span>위암</span><span class="chev" aria-hidden="true">›</span></div>
+                <div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div>
+                <div class="co-line"><span>보장기간</span><span class="txt-ok">충분</span></div>
+              </div>
+            </div>
+            <div class="state">
+              <span class="state-label">부족 · 붉은 테두리 (가정)</span>
+              <div class="card-ol is-short fill">
+                <div class="co-head"><span>대장암</span><span class="chev" aria-hidden="true">›</span></div>
+                <div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div>
+                <div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="specs"><span class="spec">반경 16 · 그림자 없음 · 테두리 1px</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">badge-count</p>
+        <p class="catalog-dummy">더미 데이터 — 이벤트 개수는 레이아웃 시연용이며 실제 진행 중인 이벤트 수가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">새 항목</span><span class="badge">N</span></div>
+            <div class="state"><span class="state-label">개수</span><span class="badge">3</span></div>
+            <div class="state"><span class="state-label">카드 이벤트 탭 변종</span><span class="evtab"><span class="badge">N</span><span>진행 중 이벤트 <span class="evtab-cnt">12</span></span></span></div>
+          </div>
+          <div class="specs"><span class="spec">10 / 14 · 700 · 999px · 패딩 1 4</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">pill-red · pill-light-blue</p>
+        <p class="catalog-dummy">더미 데이터 — 부족·이득 판정과 금액은 레이아웃 시연용이며 실제 보장분석 결과가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="states">
+            <div class="state"><span class="state-label">빨강</span><span class="pill pill-red">부족</span></div>
+            <div class="state"><span class="state-label">파랑</span><span class="pill pill-lb">200만원 이득</span></div>
+            <div class="state"><span class="state-label">충분 · 초록 글자</span><span class="txt-ok">충분</span></div>
+          </div>
+          <div class="specs"><span class="spec">12 / 16 · 700 · 999px · 패딩 2 6</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">number-chip</p>
+        <template data-theme-variant="dark"><p class="pv-label">number-chip · 다크 글자색 (가정)</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="row">
+            <span class="nchip">1</span><span class="nchip">2</span><span class="nchip">3</span><span class="nchip">4</span><span class="nchip">5</span>
+          </div>
+          <div class="specs"><span class="spec">20 × 20 · 반경 6 · 14 / 20 · 700</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">chip-loan-summary</p>
+        <p class="catalog-dummy">더미 데이터 — 혜택 이름·금액은 자리 표시이며 실제 뱅크샐러드 혜택 조건이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="chip-loan"><span class="k">[혜택 이름]</span><span class="v">[혜택 금액 안내]</span></div>
+          <div class="specs"><span class="spec">칩 반경 16 · 패딩 12</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">card-event-row</p>
+        <template data-theme-variant="dark"><p class="pv-label">card-event-row · 다크 글자색 (가정)</p></template>
+        <div class="pv-stage pv-stage--stack">
+          <div class="erows">
+            <div class="erow"><span class="erow-tile">[발급사]</span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
+            <div class="erow"><span class="erow-tile">[발급사]</span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
+          </div>
+          <div class="specs"><span class="spec">패딩 20 24 · 타일 46 × 70 · 반경 8 · 구분선 없음</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">faq-row</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="faq">
+            <details open><summary><span>질병별 예상 보험금은 어떻게 계산되나요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
+            <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
+          </div>
+          <div class="specs"><span class="spec">높이 48 · 패딩 12 16 · 아래 1px 선</span><span class="hint">질문을 눌러 보세요</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">legal-notice</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="legal boxed">
+            <div class="legal-blk"><h4>[혜택] 안내</h4><ul><li>[안내 불릿 자리]</li><li>[안내 불릿 자리]</li></ul></div>
+            <div class="legal-blk"><h4>유의사항</h4><ul><li>[고지 불릿 자리]</li><li>[대출모집법인 등록번호 자리]</li></ul></div>
+            <div class="legal-meta">[고객센터 연락처]<br>[준법감시인 심의필 번호]</div>
+          </div>
+          <div class="specs"><span class="spec">소제목 18 / 26 · 700 · 불릿 14 / 22</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">pick-card, 홈 셸 · 옛 층</p>
+        <template data-theme-variant="dark"><p class="pv-label">pick-card · 다크 글자색 (가정), 홈 셸 · 옛 층</p></template>
+        <p class="catalog-dummy">더미 데이터 — Pick 카드 항목은 레이아웃 시연용이며 실제 뱅크샐러드 추천 편성이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="pick-grid">
+            <a class="pick" href="#"><span class="pick-img pk-a">[이미지]</span><span class="pick-body"><span class="pick-cat">카드</span><br><span class="pick-title">신용카드 추천</span></span></a>
+            <a class="pick" href="#"><span class="pick-img pk-b">[이미지]</span><span class="pick-body"><span class="pick-cat">보험</span><br><span class="pick-title">실비보험 비교</span></span></a>
+            <a class="pick" href="#"><span class="pick-img pk-c">[이미지]</span><span class="pick-body"><span class="pick-cat">대출</span><br><span class="pick-title">무직자 대출</span></span></a>
+            <a class="pick" href="#"><span class="pick-img pk-d">[이미지]</span><span class="pick-body"><span class="pick-cat">보험</span><br><span class="pick-title">숨은 보험금 찾기</span></span></a>
+          </div>
+          <div class="specs"><span class="spec">반경 2 · 그림자 0 0 2px · 이미지 130</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">banner-highlight</p>
+        <p class="catalog-dummy">더미 데이터 — 혜택 이름·금액은 자리 표시이며 실제 뱅크샐러드 혜택 조건이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="banner-hl"><span>[혜택 이름]</span><span class="amt">[금액]</span></div>
+          <div class="specs"><span class="spec">배너 반경 12 · 패딩 20</span></div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">notice-box</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="notice">[안내 문구 자리 — 조회 조건 · 유의사항 한두 줄]</div>
+          <div class="specs"><span class="spec">12 / 18 · 반경 12 · 패딩 12</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 </body>
 </html>
