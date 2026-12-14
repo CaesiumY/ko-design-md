@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>지마켓 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <!-- Gmarket Design System webfonts: design.md 의 font-heading-src, font-body-src, font-latin-src 와 같은 주소.
        Gmarket Sans 는 커밋 고정이 글꼴 파일까지 덮는다(시트가 파일을 상대 경로로 부른다) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css">
@@ -128,16 +129,20 @@
       color: var(--foreground);
       line-height: 1.45;
     }
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px 96px;
+    :root {
+      --pv-font: var(--gds-font-body);
+      --pv-ink: var(--gds-text-primary);
+      --pv-ink-muted: var(--gds-text-secondary);
+      --pv-canvas: var(--background);
+      --pv-surface: var(--card);
+      --pv-line: var(--gds-border-tertiary);
+      --pv-radius: var(--gds-r-l);
     }
     section { scroll-margin-top: 24px; }
 
     /* ===== HERO ================================================= */
     .hero {
-      margin-top: 40px;
+      margin: 40px var(--pv-gutter) 0;
       border-radius: 20px;
       overflow: hidden;
       background: var(--gds-brand-gradient);
@@ -251,67 +256,6 @@
     }
     .btn--ghost-hero:hover { background: var(--btn-ghost-hero-hover); }
 
-    /* ===== SECTION shell ======================================== */
-    .sec { margin-top: 64px; }
-    .sec__head {
-      border-top: 1.5px solid var(--rule-strong);
-      padding-top: 18px;
-      margin-bottom: 28px;
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .sec__idx {
-      font-family: var(--gds-font-heading);
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--gds-green-600);
-    }
-    .sec__title {
-      font-family: var(--gds-font-heading);
-      font-weight: 500;
-      font-size: 1.5rem;
-      letter-spacing: -0.01em;
-      margin: 0;
-      color: var(--gds-text-primary);
-    }
-
-    /* ===== COMPONENT GRID ======================================= */
-    .comp-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--gds-border-tertiary);
-      border-radius: var(--gds-r-l);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card--wide { grid-column: 1 / -1; }
-    .card__label {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .card__label h3 {
-      font-size: 0.86rem;
-      font-weight: 700;
-      margin: 0;
-      color: var(--gds-text-primary);
-    }
-    .card__label code {
-      font-family: "SF Mono", ui-monospace, Menlo, monospace;
-      font-size: 0.66rem;
-      color: var(--gds-green-700);
-      background: var(--gds-green-50);
-      padding: 2px 6px;
-      border-radius: var(--gds-r-s);
-    }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .col { display: flex; flex-direction: column; gap: 10px; }
 
@@ -429,6 +373,9 @@
       border-bottom: 1px solid var(--gds-bg-divider);
     }
     .tab {
+      background: none;
+      border: 0;
+      line-height: inherit;
       font-family: var(--gds-font-body);
       font-size: 0.86rem;
       font-weight: 500;
@@ -439,7 +386,7 @@
       margin-bottom: -1px;
       cursor: pointer;
     }
-    .tab--active {
+    .tab[aria-selected="true"] {
       color: var(--gds-text-primary);
       font-weight: 700;
       border-bottom-color: var(--gds-text-primary);
@@ -833,11 +780,9 @@
     .mock-bnav__item--active { color: var(--gds-green-500); font-weight: 700; }
     .mock-bnav__ic { font-size: 1rem; }
 
-    /* footer */
-    .pv-foot {
-      margin-top: 72px;
-      border-top: 1.5px solid var(--rule-strong);
-      padding-top: 22px;
+    /* footer lines, now under the hero */
+    .hero-meta {
+      margin: 22px var(--pv-gutter) 64px;
       display: flex;
       justify-content: space-between;
       gap: 16px;
@@ -845,7 +790,16 @@
       font-size: 0.72rem;
       color: var(--gds-text-tertiary);
     }
-    .pv-foot strong { color: var(--gds-text-secondary); font-weight: 700; }
+    .hero-meta strong { color: var(--gds-text-secondary); font-weight: 700; }
+    .cname {
+      margin-left: 4px;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace;
+      font-size: 0.66rem;
+      color: var(--gds-green-700);
+      background: var(--gds-green-50);
+      padding: 2px 6px;
+      border-radius: var(--gds-r-s);
+    }
 
 
     /* ===== NEW COMPONENTS — bundle parity ====================== */
@@ -856,11 +810,15 @@
       width: 100%; height: 48px; padding: 0 4px;
       background: none; border: 0; cursor: pointer; text-align: left;
       font-family: inherit;
+      font-size: 0.8333rem; /* was the button's own size */
+      line-height: normal;
+      list-style: none;
     }
+    .acc__hd::-webkit-details-marker { display: none; }
     .acc__title { font-size: 0.86rem; font-weight: 700; color: var(--gds-text-primary); }
     .acc__alert { flex: 1; min-width: 0; font-size: 0.76rem; color: var(--gds-green-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .acc__chev { margin-left: auto; color: var(--gds-text-primary); transition: transform .15s ease; }
-    .acc.is-open .acc__chev { transform: rotate(180deg); }
+    .acc[open] .acc__chev { transform: rotate(180deg); }
     .acc__body { padding: 0 4px 14px; font-size: 0.8rem; line-height: 1.5; color: var(--gds-text-secondary); }
 
     /* dropdown */
@@ -887,15 +845,15 @@
       display: inline-flex; align-items: center; justify-content: center;
       color: transparent; font-size: 0.78rem;
     }
-    .sel-check.is-on { background: var(--gds-green-500); border-color: var(--gds-green-500); color: var(--primary-foreground); }
+    .sel-check.is-on, .sel-in:checked + .sel-check { background: var(--gds-green-500); border-color: var(--gds-green-500); color: var(--primary-foreground); }
     .sel-radio {
       width: 20px; height: 20px; flex-shrink: 0;
       border: 1.5px solid var(--gds-border-secondary);
       border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .sel-radio.is-on { border-color: var(--gds-text-primary); border-width: 2px; }
-    .sel-radio.is-on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gds-text-primary); }
+    .sel-radio.is-on, .sel-in:checked + .sel-radio { border-color: var(--gds-text-primary); border-width: 2px; }
+    .sel-radio.is-on::after, .sel-in:checked + .sel-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gds-text-primary); }
     .sel-toggle {
       width: 44px; height: 24px; border-radius: 9999px;
       background: var(--gds-border-tertiary); position: relative; flex-shrink: 0;
@@ -905,8 +863,11 @@
       width: 20px; height: 20px; border-radius: 50%; background: oklch(1 0 0);
       box-shadow: var(--toggle-knob-shadow); transition: transform .15s ease;
     }
-    .sel-toggle.is-on { background: var(--gds-green-500); }
-    .sel-toggle.is-on::after { transform: translateX(20px); }
+    .sel-toggle.is-on, .sel-in:checked + .sel-toggle { background: var(--gds-green-500); }
+    .sel-toggle.is-on::after, .sel-in:checked + .sel-toggle::after { transform: translateX(20px); }
+    .sel-direct { position: relative; cursor: pointer; }
+    .sel-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+    .direct-tag { margin: 6px 0 0; font-size: 0.74rem; font-weight: 700; color: var(--gds-text-secondary); }
 
     /* info box */
     .infobox {
@@ -986,7 +947,6 @@
     }
 
     @media (max-width: 640px) {
-      .wrap { padding: 0 16px 64px; }
       .hero__inner { padding: 32px 22px; }
     }
     /* Reduced motion — one global reset, no exceptions. */
@@ -1092,483 +1052,505 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
-  <div class="wrap">
-
-    <!-- ============================ HERO ============================ -->
-    <header class="hero">
-      <div class="hero__glow"></div>
-      <div class="hero__inner">
-        <div class="hero__lockup">
-          <span class="hero__logoplate">
-            <img src="/logos/gmarket-logotype.webp" alt="지마켓 로고">
-          </span>
-          <span class="hero__sysname">
-            Gmarket Design System
-            <b>지마켓 · GDS v1.0.0</b>
-          </span><template data-theme-variant="dark" data-theme-op="swap"><span class="hero__sysname">
-            Gmarket Design System
-            <b>지마켓 · GDS v1.0.0 · derived dark</b>
-          </span></template>
-        </div>
-        <h1>연결로 완성하는 쇼핑 경험</h1>
-        <p class="hero__tag">
-          지마켓은 고객과 상품, 고객과 고객을 잇는 오픈마켓입니다. GDS는 모바일 앱·웹 전반의
-          일관성·확장성·효율성을 표준화하는 디자인 시스템입니다.
-        </p>
-        <div class="hero__ctarow">
-          <button class="btn btn--on-hero">구매하기</button>
-          <button class="btn btn--ghost-hero">컴포넌트 살펴보기</button>
-        </div>
-        <div class="hero__values">
-          <div class="hero__value">
-            <b>Center</b>
-            <span>시장과 일상의 중심</span>
+  <main class="pv-page">
+    <header class="pv-hero" data-pv-zone="hero">
+      <div class="hero">
+        <div class="hero__glow"></div>
+        <div class="hero__inner">
+          <div class="hero__lockup">
+            <span class="hero__logoplate">
+              <img src="/logos/gmarket-logotype.webp" alt="지마켓 로고">
+            </span>
+            <span class="hero__sysname">
+              Gmarket Design System
+              <b>지마켓 · GDS v1.0.0</b>
+            </span><template data-theme-variant="dark" data-theme-op="swap"><span class="hero__sysname">
+              Gmarket Design System
+              <b>지마켓 · GDS v1.0.0 · derived dark</b>
+            </span></template>
           </div>
-          <div class="hero__value">
-            <b>Forward</b>
-            <span>이커머스 흐름 선도</span>
+          <h1>연결로 완성하는 쇼핑 경험</h1>
+          <p class="hero__tag">
+            지마켓은 고객과 상품, 고객과 고객을 잇는 오픈마켓입니다. GDS는 모바일 앱·웹 전반의
+            일관성·확장성·효율성을 표준화하는 디자인 시스템입니다.
+          </p>
+          <div class="hero__ctarow">
+            <button type="button" class="btn btn--on-hero">구매하기</button>
+            <button type="button" class="btn btn--ghost-hero">컴포넌트 살펴보기</button>
           </div>
-          <div class="hero__value">
-            <b>Variety</b>
-            <span>각각의 삶에 맞는 제안</span>
+          <div class="hero__values">
+            <div class="hero__value">
+              <b>Center</b>
+              <span>시장과 일상의 중심</span>
+            </div>
+            <div class="hero__value">
+              <b>Forward</b>
+              <span>이커머스 흐름 선도</span>
+            </div>
+            <div class="hero__value">
+              <b>Variety</b>
+              <span>각각의 삶에 맞는 제안</span>
+            </div>
           </div>
         </div>
+      </div>
+      <div class="hero-meta">
+        <span><strong>지마켓 · Gmarket Design System</strong> — commerce · light theme</span><template data-theme-variant="dark" data-theme-op="swap"><span><strong>지마켓 · Gmarket Design System</strong> — commerce · derived dark rendering</span></template>
+        <span>OKLCH 토큰 · 8pt grid · ko/design.md preview</span>
       </div>
     </header>
 
-    <!-- ============================ COMPONENTS ============================ -->
-    <section class="sec" id="components">
-      <div class="sec__head">
-        <span class="sec__idx">01</span>
-        <h2 class="sec__title">컴포넌트</h2>
-        <p class="catalog-dummy">컴포넌트 안의 목업 카피는 레이아웃 시연용 더미 데이터입니다. 스마일클럽·스마일배송은 실재하는 서비스명이지만, 표시된 멤버십 혜택과 배송 도착 시각·재고 수량·취소 정책은 발명값입니다.</p>
-      </div>
+    <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+      <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+      <div class="pv-cells">
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">주문 배송 조회 화면</p>
+            <p class="catalog-dummy">아래 화면의 주문·배송 상태, 상품·가격, 송장번호와 택배사명은 모두 레이아웃 시연용 더미 데이터이며, 실제 주문 내역이나 배송 조회 정보가 아닙니다.</p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="mock-frame">
+              <div class="mock-status">
+                <span>9:41</span>
+                <span>5G &nbsp;100%</span>
+              </div>
+              <div class="mock-gnb">
+                <span class="mock-gnb__back">‹</span>
+                <span class="mock-gnb__title">주문 배송 조회</span>
+                <span class="mock-gnb__cart">🛒<span class="badge badge--cta">3</span></span>
+              </div>
 
-      <div class="comp-grid">
-
-        <!-- buttons -->
-        <div class="card">
-          <div class="card__label"><h3>버튼 — 위계</h3><code>button-cta</code></div>
-          <div class="col">
-            <div class="row">
-              <button class="btn btn--cta">구매하기</button>
-              <span class="btn-state">CTA · default</span>
-            </div>
-            <div class="row">
-              <button class="btn btn--cta" style="background:var(--gds-cta-press)">결제하기</button>
-              <span class="btn-state">CTA · pressed</span>
-            </div>
-            <div class="row">
-              <button class="btn btn--primary">장바구니 담기</button>
-              <span class="btn-state">PRIMARY</span>
-            </div>
-            <div class="row">
-              <button class="btn btn--secondary btn--sm">취소</button>
-              <button class="btn btn--action">전체보기 ›</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- disabled -->
-        <div class="card">
-          <div class="card__label"><h3>버튼 — Disabled</h3><code>button-disabled</code></div>
-          <div class="col">
-            <div class="row">
-              <button class="btn btn--disabled" disabled="">품절</button>
-              <span class="btn-state">opacity 40%</span>
-            </div>
-            <div class="row">
-              <button class="btn btn--primary" disabled="" style="opacity:.4;cursor:not-allowed">장바구니 담기</button>
-              <span class="btn-state">primary · disabled</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- badges -->
-        <div class="card">
-          <div class="card__label"><h3>카운터 뱃지</h3><code>badge-basic</code></div>
-          <div class="row" style="gap:20px">
-            <span class="badge-host">🛒<span class="badge badge--cta">3</span></span>
-            <span class="badge-host">🔔<span class="badge badge--primary">5</span></span>
-            <span class="badge-host">🎟️<span class="badge badge--smile">2</span></span>
-          </div>
-        </div>
-
-        <!-- nudging labels -->
-        <div class="card">
-          <div class="card__label"><h3>넛징 라벨</h3><code>nudging-label</code></div>
-          <div class="row">
-            <span class="nlabel nlabel--coupon">10% 쿠폰</span>
-            <span class="nlabel nlabel--card">카드 즉시할인</span>
-            <span class="nlabel nlabel--gift">사은품 증정</span>
-            <span class="nlabel nlabel--ad">광고</span>
-          </div>
-        </div>
-
-        <!-- chips -->
-        <div class="card">
-          <div class="card__label"><h3>필터 칩</h3><code>chip</code></div>
-          <div class="row">
-            <span class="chip chip--active">무료배송</span>
-            <span class="chip">스마일배송</span>
-            <span class="chip">오늘출발</span>
-            <span class="chip chip--curation">신선식품</span>
-          </div>
-        </div>
-
-        <!-- tabs -->
-        <div class="card">
-          <div class="card__label"><h3>탭</h3><code>tab</code></div>
-          <div class="tabs">
-            <span class="tab tab--active">전체<b>128</b></span>
-            <span class="tab">베스트</span>
-            <span class="tab">신상품</span>
-          </div>
-        </div>
-
-        <!-- thumbnail -->
-        <div class="card">
-          <div class="card__label"><h3>썸네일</h3><code>thumbnail</code></div>
-          <div class="row" style="gap:16px">
-            <span class="thumb">
-              👟
-              <span class="thumb__label">쿠폰</span>
-              <span class="thumb__badge">2</span>
-            </span>
-            <span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.977 0.011 49),oklch(0.931 0.038 47))">
-              ⏱️
-            </span><template data-theme-variant="dark" data-theme-op="swap"><span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.36 0.07 45),oklch(0.42 0.10 44))">
-              ⏱️
-            </span></template>
-          </div>
-        </div>
-
-        <!-- text field -->
-        <div class="card">
-          <div class="card__label"><h3>텍스트 필드</h3><code>text-field</code></div>
-          <div class="col">
-            <div class="field">
-              <span class="field__label">배송 메모 <span class="opt">선택</span></span>
-              <input class="field__input field__input--focus" value="부재 시 경비실에 맡겨주세요" readonly="">
-            </div>
-            <div class="field">
-              <span class="field__label">받는 분 연락처</span>
-              <input class="field__input" placeholder="예: 010-0000-0000">
-              <span class="field__hint field__hint--error">연락처를 입력하세요.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- dialog -->
-        <div class="card">
-          <div class="card__label"><h3>다이얼로그</h3><code>dialog</code></div>
-          <div class="dialog">
-            <div class="dialog__body">
-              <h4 class="dialog__title">주문을 취소할까요?</h4>
-              <p class="dialog__desc">취소 후에는 동일 혜택으로 재주문이 어려울 수 있습니다.</p>
-            </div>
-            <div class="dialog__actions">
-              <button class="dialog__action">이전</button>
-              <button class="dialog__action dialog__action--priority">확인</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- accordion -->
-        <div class="card">
-          <div class="card__label"><h3>아코디언</h3><code>accordion</code></div>
-          <div>
-            <div class="acc is-open">
-              <button class="acc__hd">
-                <span class="acc__title">배송 정보</span>
-                <span class="acc__alert">오늘(수) 도착</span>
-                <span class="acc__chev">⌄</span>
-              </button>
-              <div class="acc__body">스마일배송 · 오후 6시 이전 도착 예정입니다.</div>
-            </div>
-            <div class="acc">
-              <button class="acc__hd">
-                <span class="acc__title">교환·반품 안내</span>
-                <span class="acc__chev">⌄</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- dropdown -->
-        <div class="card">
-          <div class="card__label"><h3>드롭다운</h3><code>dropdown</code></div>
-          <div class="dropdown is-open">
-            <div class="dropdown__labels">
-              <span class="dropdown__label">배송지</span>
-              <span class="dropdown__value">서울특별시 강남구 테헤란로</span>
-            </div>
-            <span class="dropdown__chev">⌄</span>
-          </div>
-        </div>
-
-        <!-- selection controls -->
-        <div class="card">
-          <div class="card__label"><h3>선택 컨트롤</h3><code>selection-controls</code></div>
-          <div class="col">
-            <span class="sel-row"><span class="sel-check is-on">✓</span> 전체 동의</span>
-            <span class="sel-row"><span class="sel-check"></span> 마케팅 수신 동의</span>
-            <span class="sel-row"><span class="sel-radio is-on"></span> 스마일페이</span>
-            <span class="sel-row"><span class="sel-radio"></span> 신용카드</span>
-            <span class="sel-row"><span class="sel-toggle is-on"></span> 알림 받기</span>
-          </div>
-        </div>
-
-        <!-- info box -->
-        <div class="card">
-          <div class="card__label"><h3>인포박스</h3><code>info-box</code></div>
-          <div class="col">
-            <div class="infobox infobox--highlight">
-              <span class="infobox__ic">ℹ️</span>
-              <span><b>쿠폰 적용됨</b><br>최대 10%까지 중복 할인됩니다.</span>
-            </div>
-            <div class="infobox infobox--warning">
-              <span class="infobox__ic">⚠️</span>
-              <span><b>품절 임박</b><br>재고가 3개 남았습니다.</span>
-            </div>
-            <div class="infobox">
-              <span class="infobox__ic infobox__ic--default">●</span>
-              <span>주문 후 평균 1~2일 내 출고됩니다.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- popover -->
-        <div class="card">
-          <div class="card__label"><h3>팝오버</h3><code>popover</code></div>
-          <div class="popover">
-            <span class="popover__caret"></span>
-            <span class="popover__close">✕</span>
-            <p class="popover__title">스마일클럽 혜택</p>
-            <ul>
-              <li>무료 배송 쿠폰</li>
-              <li>적립 2배</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- list -->
-        <div class="card">
-          <div class="card__label"><h3>리스트</h3><code>list-row</code></div>
-          <div>
-            <div class="lrow"><span class="lrow__ic">🔔</span><span class="lrow__title">알림 설정</span><span class="lrow__alert"><b>2</b> 새 알림</span><span class="lrow__chev">›</span></div>
-            <div class="lrow"><span class="lrow__ic">📋</span><span class="lrow__title">주문 내역</span><span class="lrow__chev">›</span></div>
-            <div class="lrow"><span class="lrow__ic">🎟️</span><span class="lrow__title">쿠폰함</span><span class="lrow__alert"><b>5</b></span><span class="lrow__chev">›</span></div>
-          </div>
-        </div>
-
-        <!-- banner -->
-        <div class="card">
-          <div class="card__label"><h3>배너</h3><code>banner</code></div>
-          <div class="banner">
-            <div class="banner__body">
-              <p class="banner__title">스마일클럽 7일 무료</p>
-              <p class="banner__sub">지금 가입하고 혜택 받기</p>
-            </div>
-            <div class="banner__thumb">🎁</div>
-          </div>
-        </div>
-
-        <!-- slide indicators -->
-        <div class="card">
-          <div class="card__label"><h3>슬라이드 인디케이터</h3><code>slide-indicator</code></div>
-          <div class="col" style="gap:16px">
-            <div class="dots">
-              <span></span><span class="is-on"></span><span></span><span></span><span></span>
-            </div>
-            <div><span class="numind">3 / 12</span></div>
-          </div>
-        </div>
-
-        <!-- item cards: signature commerce surface -->
-        <div class="card card--wide">
-          <div class="card__label">
-            <h3>아이템 카드 — Gallery / Price 상태</h3>
-            <code>item-card-gallery</code>
-          </div>
-          <p class="catalog-dummy">상품명·브랜드·가격·할인율·평점과 '공식' 배지, 쿠폰·사은품 혜택 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매 정보나 공식 판매자 인증이 아닙니다.</p>
-          <div class="items-row">
-            <!-- normal + sale -->
-            <article class="item">
-              <div class="item__thumb item__thumb--a">👟</div>
-              <div class="item__body">
-                <div class="item__brand">
-                  <span class="official">공식</span> 나이키
+              <div class="mock-scroll">
+                <div class="mock-track">
+                  <h3 class="mock-track__state">배송 중</h3>
+                  <p class="mock-track__eta">오늘 <b>오후 6시 이전</b> 도착 예정</p>
+                  <div class="steps">
+                    <div class="step step--done">
+                      <div class="step__line"></div>
+                      <div class="step__dot">✓</div>
+                      <div class="step__label">결제완료</div>
+                    </div>
+                    <div class="step step--done">
+                      <div class="step__line"></div>
+                      <div class="step__dot">✓</div>
+                      <div class="step__label">상품준비</div>
+                    </div>
+                    <div class="step step--now">
+                      <div class="step__line"></div>
+                      <div class="step__dot">🚚</div>
+                      <div class="step__label">배송중</div>
+                    </div>
+                    <div class="step">
+                      <div class="step__dot"></div>
+                      <div class="step__label">배송완료</div>
+                    </div>
+                  </div>
                 </div>
-                <div class="item__name">나이키 에어맥스 97 트리플 화이트 러닝화 남녀공용</div>
-                <div class="item__price-line">
-                  <span class="item__rate">31%</span>
-                  <span class="item__price">132,000<span class="won">원</span></span>
+
+                <div class="mock-block">
+                  <h4 class="mock-block__hd">주문 상품</h4>
+                  <div class="mock-prod">
+                    <div class="mock-prod__thumb">👟</div>
+                    <div class="mock-prod__info">
+                      <p class="mock-prod__name">나이키 에어맥스 97 트리플 화이트 러닝화</p>
+                      <p class="mock-prod__opt">270mm / 화이트 · 1개</p>
+                      <span class="mock-prod__price">132,000<span class="won">원</span></span>
+                    </div>
+                  </div>
+                  <div class="mock-delivery">
+                    <span class="mock-delivery__ic">●</span>
+                    <span class="mock-delivery__txt">
+                      <b>스마일배송</b> 상품입니다. 송장번호 6184-2057-3391 (한진택배)
+                    </span>
+                  </div>
                 </div>
-                <div class="item__price-line">
-                  <span class="item__strike">189,000원</span>
+
+                <div class="mock-docked">
+                  <button type="button" class="btn btn--secondary btn--sm" style="flex:1">교환·반품 신청</button>
+                  <button type="button" class="btn btn--cta btn--sm" style="flex:1.4">배송 추적</button>
                 </div>
-                <div class="item__nudges">
-                  <span class="nlabel nlabel--coupon">10% 쿠폰</span>
-                  <span class="nlabel nlabel--gift">사은품</span>
+
+                <div class="mock-bnav">
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic">🏠</span>홈</div>
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic">▦</span>카테고리</div>
+                  <div class="mock-bnav__item mock-bnav__item--active"><span class="mock-bnav__ic">📋</span>구매내역</div>
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic">👤</span>MyG</div>
                 </div>
               </div>
-            </article>
-            <!-- informative star + card label -->
-            <article class="item">
-              <div class="item__thumb item__thumb--b">🎧</div>
-              <div class="item__body">
-                <div class="item__brand">
-                  <span class="official">공식</span> 소니
-                </div>
-                <div class="item__name">소니 WH-1000XM5 노이즈 캔슬링 무선 헤드폰</div>
-                <div class="item__price-line">
-                  <span class="item__rate">16%</span>
-                  <span class="item__price">499,000<span class="won">원</span></span>
-                </div>
-                <div class="item__price-line">
-                  <span class="item__strike">599,000원</span>
-                </div>
-                <div class="item__nudges">
-                  <span class="nlabel nlabel--card">카드 즉시할인</span>
-                  <span style="font-size:0.7rem;color:var(--gds-blue-500);font-weight:700">★ 4.9 (2,184)</span>
-                </div>
-              </div>
-            </article>
-            <!-- soldout -->
-            <article class="item">
-              <div class="item__thumb item__thumb--c item__thumb--soldout">☕</div>
-              <div class="item__body">
-                <div class="item__brand">
-                  <span class="official">공식</span> 스타벅스
-                </div>
-                <div class="item__name">스타벅스 스테인리스 텀블러 500ml 시즌 한정판</div>
-                <div class="item__price-line">
-                  <span class="item__soldprice">SOLD OUT</span>
-                </div>
-                <div class="item__nudges">
-                  <span class="nlabel nlabel--ad">광고</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- item-card list variant -->
-        <div class="card card--wide">
-          <div class="card__label">
-            <h3>아이템 카드 — List variant</h3>
-            <code>item-card-list</code>
-          </div>
-          <p class="catalog-dummy">상품명·브랜드·가격·할인율·평점과 '공식' 배지, 쿠폰·사은품 혜택 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매 정보나 공식 판매자 인증이 아닙니다.</p>
-          <div class="item-list">
-            <div class="item-list__thumb">🧴</div>
-            <div class="item-list__body">
-              <div class="item__brand"><span class="official">공식</span> 라운드랩</div>
-              <div class="item__name" style="-webkit-line-clamp:1;min-height:auto">라운드랩 1025 독도 토너 대용량 500ml 기획세트</div>
-              <div class="item__price-line">
-                <span class="item__rate">42%</span>
-                <span class="item__price">17,900<span class="won">원</span></span>
-                <span class="item__strike">31,000원</span>
-              </div>
-              <div class="item__nudges">
-                <span class="nlabel nlabel--coupon">중복쿠폰</span>
-                <span class="nlabel nlabel--gift">+미니어처 2종</span>
-              </div>
+            </div>
             </div>
           </div>
-        </div>
-
       </div>
     </section>
 
-    <!-- ============================ KEY SCREEN ============================ -->
-    <section class="sec" id="screen">
-      <div class="sec__head">
-        <span class="sec__idx">02</span>
-        <h2 class="sec__title">주문 배송 조회 화면</h2>
-        <p class="catalog-dummy">아래 화면의 주문·배송 상태, 상품·가격, 송장번호와 택배사명은 모두 레이아웃 시연용 더미 데이터이며, 실제 주문 내역이나 배송 조회 정보가 아닙니다.</p>
-      </div>
-
-      <div class="mock-frame">
-        <div class="mock-status">
-          <span>9:41</span>
-          <span>5G &nbsp;100%</span>
-        </div>
-        <div class="mock-gnb">
-          <span class="mock-gnb__back">‹</span>
-          <span class="mock-gnb__title">주문 배송 조회</span>
-          <span class="mock-gnb__cart">🛒<span class="badge badge--cta">3</span></span>
-        </div>
-
-        <div class="mock-scroll">
-          <div class="mock-track">
-            <h3 class="mock-track__state">배송 중</h3>
-            <p class="mock-track__eta">오늘 <b>오후 6시 이전</b> 도착 예정</p>
-            <div class="steps">
-              <div class="step step--done">
-                <div class="step__line"></div>
-                <div class="step__dot">✓</div>
-                <div class="step__label">결제완료</div>
+    <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+      <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">버튼 — 위계 <code class="cname">button-cta</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col">
+              <div class="row">
+                <button type="button" class="btn btn--cta">구매하기</button>
+                <span class="btn-state">CTA · default</span>
               </div>
-              <div class="step step--done">
-                <div class="step__line"></div>
-                <div class="step__dot">✓</div>
-                <div class="step__label">상품준비</div>
+              <div class="row">
+                <button type="button" class="btn btn--cta" style="background:var(--gds-cta-press)">결제하기</button>
+                <span class="btn-state">CTA · pressed</span>
               </div>
-              <div class="step step--now">
-                <div class="step__line"></div>
-                <div class="step__dot">🚚</div>
-                <div class="step__label">배송중</div>
+              <div class="row">
+                <button type="button" class="btn btn--primary">장바구니 담기</button>
+                <span class="btn-state">PRIMARY</span>
               </div>
-              <div class="step">
-                <div class="step__dot"></div>
-                <div class="step__label">배송완료</div>
+              <div class="row">
+                <button type="button" class="btn btn--secondary btn--sm">취소</button>
+                <button type="button" class="btn btn--action">전체보기 ›</button>
               </div>
+            </div>
             </div>
           </div>
-
-          <div class="mock-block">
-            <h4 class="mock-block__hd">주문 상품</h4>
-            <div class="mock-prod">
-              <div class="mock-prod__thumb">👟</div>
-              <div class="mock-prod__info">
-                <p class="mock-prod__name">나이키 에어맥스 97 트리플 화이트 러닝화</p>
-                <p class="mock-prod__opt">270mm / 화이트 · 1개</p>
-                <span class="mock-prod__price">132,000<span class="won">원</span></span>
+          <div class="pv-cell">
+            <p class="pv-label">버튼 — Disabled <code class="cname">button-disabled</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col">
+              <div class="row">
+                <button type="button" class="btn btn--disabled" disabled="">품절</button>
+                <span class="btn-state">opacity 40%</span>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn--primary" disabled="" style="opacity:.4;cursor:not-allowed">장바구니 담기</button>
+                <span class="btn-state">primary · disabled</span>
               </div>
             </div>
-            <div class="mock-delivery">
-              <span class="mock-delivery__ic">●</span>
-              <span class="mock-delivery__txt">
-                <b>스마일배송</b> 상품입니다. 송장번호 6184-2057-3391 (한진택배)
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+      <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">텍스트 필드 <code class="cname">text-field</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col">
+              <div class="field">
+                <span class="field__label">배송 메모 <span class="opt">선택</span></span>
+                <input class="field__input field__input--focus" value="부재 시 경비실에 맡겨주세요" readonly="">
+              </div>
+              <div class="field">
+                <span class="field__label">받는 분 연락처</span>
+                <input class="field__input" placeholder="예: 010-0000-0000">
+                <span class="field__hint field__hint--error">연락처를 입력하세요.</span>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">드롭다운 <code class="cname">dropdown</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="dropdown is-open">
+              <div class="dropdown__labels">
+                <span class="dropdown__label">배송지</span>
+                <span class="dropdown__value">서울특별시 강남구 테헤란로</span>
+              </div>
+              <span class="dropdown__chev">⌄</span>
+            </div>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+      <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">선택 컨트롤 <code class="cname">selection-controls</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col">
+              <span class="sel-row"><span class="sel-check is-on">✓</span> 전체 동의</span>
+              <span class="sel-row"><span class="sel-check"></span> 마케팅 수신 동의</span>
+              <span class="sel-row"><span class="sel-radio is-on"></span> 스마일페이</span>
+              <span class="sel-row"><span class="sel-radio"></span> 신용카드</span>
+              <span class="sel-row"><span class="sel-toggle is-on"></span> 알림 받기</span>
+              <p class="direct-tag">직접 선택</p>
+              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox" checked><span class="sel-check">✓</span> 전체 동의</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox"><span class="sel-check">✓</span> 마케팅 수신 동의</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="radio" name="gm-pay" checked><span class="sel-radio"></span> 스마일페이</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="radio" name="gm-pay"><span class="sel-radio"></span> 신용카드</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox" role="switch" checked><span class="sel-toggle"></span> 알림 받기</label>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">필터 칩 <code class="cname">chip</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="row">
+              <span class="chip chip--active">무료배송</span>
+              <span class="chip">스마일배송</span>
+              <span class="chip">오늘출발</span>
+              <span class="chip chip--curation">신선식품</span>
+            </div>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+      <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">탭 <code class="cname">tab</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="tabs" role="tablist" aria-label="상품 목록" data-pv-toggle="aria-selected">
+              <button type="button" class="tab" role="tab" aria-selected="true" data-pv-option>전체<b>128</b></button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>베스트</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-pv-option>신상품</button>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">슬라이드 인디케이터 <code class="cname">slide-indicator</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col" style="gap:16px">
+              <div class="dots">
+                <span></span><span class="is-on"></span><span></span><span></span><span></span>
+              </div>
+              <div><span class="numind">3 / 12</span></div>
+            </div>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+      <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">카운터 뱃지 <code class="cname">badge-basic</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="row" style="gap:20px">
+              <span class="badge-host">🛒<span class="badge badge--cta">3</span></span>
+              <span class="badge-host">🔔<span class="badge badge--primary">5</span></span>
+              <span class="badge-host">🎟️<span class="badge badge--smile">2</span></span>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">넛징 라벨 <code class="cname">nudging-label</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="row">
+              <span class="nlabel nlabel--coupon">10% 쿠폰</span>
+              <span class="nlabel nlabel--card">카드 즉시할인</span>
+              <span class="nlabel nlabel--gift">사은품 증정</span>
+              <span class="nlabel nlabel--ad">광고</span>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">썸네일 <code class="cname">thumbnail</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="row" style="gap:16px">
+              <span class="thumb">
+                👟
+                <span class="thumb__label">쿠폰</span>
+                <span class="thumb__badge">2</span>
               </span>
+              <span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.977 0.011 49),oklch(0.931 0.038 47))">
+                ⏱️
+              </span><template data-theme-variant="dark" data-theme-op="swap"><span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.36 0.07 45),oklch(0.42 0.10 44))">
+                ⏱️
+              </span></template>
+            </div>
             </div>
           </div>
-
-          <div class="mock-docked">
-            <button class="btn btn--secondary btn--sm" style="flex:1">교환·반품 신청</button>
-            <button class="btn btn--cta btn--sm" style="flex:1.4">배송 추적</button>
+          <div class="pv-cell">
+            <p class="pv-label">아코디언 <code class="cname">accordion</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div>
+              <details class="acc" open>
+                <summary class="acc__hd">
+                  <span class="acc__title">배송 정보</span>
+                  <span class="acc__alert">오늘(수) 도착</span>
+                  <span class="acc__chev">⌄</span>
+                </summary>
+                <div class="acc__body">스마일배송 · 오후 6시 이전 도착 예정입니다.</div>
+              </details>
+              <details class="acc">
+                <summary class="acc__hd">
+                  <span class="acc__title">교환·반품 안내</span>
+                  <span class="acc__chev">⌄</span>
+                </summary>
+              </details>
+            </div>
+            </div>
           </div>
-
-          <div class="mock-bnav">
-            <div class="mock-bnav__item"><span class="mock-bnav__ic">🏠</span>홈</div>
-            <div class="mock-bnav__item"><span class="mock-bnav__ic">▦</span>카테고리</div>
-            <div class="mock-bnav__item mock-bnav__item--active"><span class="mock-bnav__ic">📋</span>구매내역</div>
-            <div class="mock-bnav__item"><span class="mock-bnav__ic">👤</span>MyG</div>
+          <div class="pv-cell">
+            <p class="pv-label">리스트 <code class="cname">list-row</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div>
+              <div class="lrow"><span class="lrow__ic">🔔</span><span class="lrow__title">알림 설정</span><span class="lrow__alert"><b>2</b> 새 알림</span><span class="lrow__chev">›</span></div>
+              <div class="lrow"><span class="lrow__ic">📋</span><span class="lrow__title">주문 내역</span><span class="lrow__chev">›</span></div>
+              <div class="lrow"><span class="lrow__ic">🎟️</span><span class="lrow__title">쿠폰함</span><span class="lrow__alert"><b>5</b></span><span class="lrow__chev">›</span></div>
+            </div>
+            </div>
           </div>
-        </div>
+          <div class="pv-cell">
+            <p class="pv-label">배너 <code class="cname">banner</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="banner">
+              <div class="banner__body">
+                <p class="banner__title">스마일클럽 7일 무료</p>
+                <p class="banner__sub">지금 가입하고 혜택 받기</p>
+              </div>
+              <div class="banner__thumb">🎁</div>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">아이템 카드 — Gallery / Price 상태 <code class="cname">item-card-gallery</code></p>
+            <p class="catalog-dummy">상품명·브랜드·가격·할인율·평점과 '공식' 배지, 쿠폰·사은품 혜택 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매 정보나 공식 판매자 인증이 아닙니다.</p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="items-row">
+              <!-- normal + sale -->
+              <article class="item">
+                <div class="item__thumb item__thumb--a">👟</div>
+                <div class="item__body">
+                  <div class="item__brand">
+                    <span class="official">공식</span> 나이키
+                  </div>
+                  <div class="item__name">나이키 에어맥스 97 트리플 화이트 러닝화 남녀공용</div>
+                  <div class="item__price-line">
+                    <span class="item__rate">31%</span>
+                    <span class="item__price">132,000<span class="won">원</span></span>
+                  </div>
+                  <div class="item__price-line">
+                    <span class="item__strike">189,000원</span>
+                  </div>
+                  <div class="item__nudges">
+                    <span class="nlabel nlabel--coupon">10% 쿠폰</span>
+                    <span class="nlabel nlabel--gift">사은품</span>
+                  </div>
+                </div>
+              </article>
+              <!-- informative star + card label -->
+              <article class="item">
+                <div class="item__thumb item__thumb--b">🎧</div>
+                <div class="item__body">
+                  <div class="item__brand">
+                    <span class="official">공식</span> 소니
+                  </div>
+                  <div class="item__name">소니 WH-1000XM5 노이즈 캔슬링 무선 헤드폰</div>
+                  <div class="item__price-line">
+                    <span class="item__rate">16%</span>
+                    <span class="item__price">499,000<span class="won">원</span></span>
+                  </div>
+                  <div class="item__price-line">
+                    <span class="item__strike">599,000원</span>
+                  </div>
+                  <div class="item__nudges">
+                    <span class="nlabel nlabel--card">카드 즉시할인</span>
+                    <span style="font-size:0.7rem;color:var(--gds-blue-500);font-weight:700">★ 4.9 (2,184)</span>
+                  </div>
+                </div>
+              </article>
+              <!-- soldout -->
+              <article class="item">
+                <div class="item__thumb item__thumb--c item__thumb--soldout">☕</div>
+                <div class="item__body">
+                  <div class="item__brand">
+                    <span class="official">공식</span> 스타벅스
+                  </div>
+                  <div class="item__name">스타벅스 스테인리스 텀블러 500ml 시즌 한정판</div>
+                  <div class="item__price-line">
+                    <span class="item__soldprice">SOLD OUT</span>
+                  </div>
+                  <div class="item__nudges">
+                    <span class="nlabel nlabel--ad">광고</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell pv-cell--wide">
+            <p class="pv-label">아이템 카드 — List variant <code class="cname">item-card-list</code></p>
+            <p class="catalog-dummy">상품명·브랜드·가격·할인율·평점과 '공식' 배지, 쿠폰·사은품 혜택 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매 정보나 공식 판매자 인증이 아닙니다.</p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="item-list">
+              <div class="item-list__thumb">🧴</div>
+              <div class="item-list__body">
+                <div class="item__brand"><span class="official">공식</span> 라운드랩</div>
+                <div class="item__name" style="-webkit-line-clamp:1;min-height:auto">라운드랩 1025 독도 토너 대용량 500ml 기획세트</div>
+                <div class="item__price-line">
+                  <span class="item__rate">42%</span>
+                  <span class="item__price">17,900<span class="won">원</span></span>
+                  <span class="item__strike">31,000원</span>
+                </div>
+                <div class="item__nudges">
+                  <span class="nlabel nlabel--coupon">중복쿠폰</span>
+                  <span class="nlabel nlabel--gift">+미니어처 2종</span>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
       </div>
-
     </section>
 
-    <!-- ============================ FOOTER ============================ -->
-    <footer class="pv-foot">
-      <span><strong>지마켓 · Gmarket Design System</strong> — commerce · light theme</span><template data-theme-variant="dark" data-theme-op="swap"><span><strong>지마켓 · Gmarket Design System</strong> — commerce · derived dark rendering</span></template>
-      <span>OKLCH 토큰 · 8pt grid · ko/design.md preview</span>
-    </footer>
-
-  </div>
+    <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+      <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+      <div class="pv-cells">
+          <div class="pv-cell">
+            <p class="pv-label">다이얼로그 <code class="cname">dialog</code></p>
+            <p class="catalog-dummy">컴포넌트 안의 목업 카피는 레이아웃 시연용 더미 데이터입니다. 스마일클럽·스마일배송은 실재하는 서비스명이지만, 표시된 멤버십 혜택과 배송 도착 시각·재고 수량·취소 정책은 발명값입니다.</p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="dialog">
+              <div class="dialog__body">
+                <h4 class="dialog__title">주문을 취소할까요?</h4>
+                <p class="dialog__desc">취소 후에는 동일 혜택으로 재주문이 어려울 수 있습니다.</p>
+              </div>
+              <div class="dialog__actions">
+                <button type="button" class="dialog__action">이전</button>
+                <button type="button" class="dialog__action dialog__action--priority">확인</button>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">인포박스 <code class="cname">info-box</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="col">
+              <div class="infobox infobox--highlight">
+                <span class="infobox__ic">ℹ️</span>
+                <span><b>쿠폰 적용됨</b><br>최대 10%까지 중복 할인됩니다.</span>
+              </div>
+              <div class="infobox infobox--warning">
+                <span class="infobox__ic">⚠️</span>
+                <span><b>품절 임박</b><br>재고가 3개 남았습니다.</span>
+              </div>
+              <div class="infobox">
+                <span class="infobox__ic infobox__ic--default">●</span>
+                <span>주문 후 평균 1~2일 내 출고됩니다.</span>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="pv-cell">
+            <p class="pv-label">팝오버 <code class="cname">popover</code></p>
+            <div class="pv-stage pv-stage--stack">
+            <div class="popover">
+              <span class="popover__caret"></span>
+              <span class="popover__close">✕</span>
+              <p class="popover__title">스마일클럽 혜택</p>
+              <ul>
+                <li>무료 배송 쿠폰</li>
+                <li>적립 2배</li>
+              </ul>
+            </div>
+            </div>
+          </div>
+      </div>
+    </section>
+  </main>
 
 
 </body></html>

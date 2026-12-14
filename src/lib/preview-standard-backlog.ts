@@ -21,7 +21,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "baemin",
   "bezier",
   "class101",
-  "gmarket",
   "greeting",
   "kbstar",
   "kyobobook",
