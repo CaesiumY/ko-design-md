@@ -33,7 +33,6 @@ import {
   splitLayoutHalves,
   splitMergedPreview,
 } from "../src/lib/preview-halves"
-import { standardSeverity } from "../src/lib/preview-standard-backlog"
 import { validatePreviewPair } from "../src/lib/preview-validator"
 import { WALKED_SHEET } from "../src/lib/preview-external-fonts"
 import {
@@ -224,7 +223,6 @@ function validateSlugDir(
     expectedLogoSrc,
     expectedWordmarkSrc,
     readSheet,
-    standard: standardSeverity(slug),
   })
 }
 
@@ -322,12 +320,6 @@ function runStaging(args: CliArgs): void {
       expectedLogoSrc: normalizeLogoSrc(args.expectedLogoSrc),
       expectedWordmarkSrc: normalizeLogoSrc(args.expectedWordmarkSrc),
       readSheet,
-      // A staged preview is a new entry and belongs to no backlog, so it is
-      // held to the standard here as it is once placed under public/preview/.
-      // The author prompt's skeleton passes the standard
-      // (`design-md-skill-preview-standard.test.ts`), so a block here never
-      // sends the retry loop against the author's own prompt.
-      standard: "block",
     })
   )
 }

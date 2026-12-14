@@ -187,7 +187,6 @@ describe("the preview rules — what the standard's section names", () => {
   it.each([
     ["INLINE_STYLE_REPEAT_LIMIT", "src/lib/preview-standard.ts"],
     ["unusedRules", "src/lib/preview-standard.ts"],
-    ["PREVIEW_STANDARD_BACKLOG", "src/lib/preview-standard-backlog.ts"],
   ])("names %s, which %s defines", (name, path) => {
     expect(section).toContain(`\`${name}\``)
     const source = readRepoFile(path)

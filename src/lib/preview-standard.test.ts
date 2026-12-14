@@ -148,10 +148,8 @@ ${body}
 `
 }
 
-type Severity = ValidationIssue["severity"]
-
 /** One served document through the whole validator. */
-function validated(html: string, standard: Severity = "block") {
+function validated(html: string) {
   const halves = splitMergedPreview(html, Buffer.byteLength(html))
   return validatePreviewPair({
     slug: "demo",
@@ -162,23 +160,16 @@ function validated(html: string, standard: Severity = "block") {
     served: halves.served,
     variantAnchors: halves.variantAnchors,
     designMdRaw: DESIGN_MD,
-    standard,
   })
 }
 
-function issuesOf(
-  html: string,
-  standard: Severity = "block"
-): Array<ValidationIssue> {
-  return validated(html, standard).issues
+function issuesOf(html: string): Array<ValidationIssue> {
+  return validated(html).issues
 }
 
 /** The standard's findings only, as `rule` ids. */
-function standardRules(
-  html: string,
-  standard: Severity = "block"
-): Array<string> {
-  return issuesOf(html, standard)
+function standardRules(html: string): Array<string> {
+  return issuesOf(html)
     .map((i) => i.rule)
     .filter((rule) => rule.startsWith("standard-"))
 }
@@ -194,18 +185,33 @@ const LEGACY_BODY = `<section class="hero"><img src="/logos/demo.png" alt="데�
 <section class="section"><h2>Button</h2><button class="btn" type="button">확인</button></section>`
 
 describe("the preview standard — who is held to it", () => {
-  it("blocks a preview that has left the backlog and does not follow the standard", () => {
+  it("blocks a preview that does not follow the standard", () => {
     const issue = finding(preview({ body: LEGACY_BODY }), "standard-page")
     expect(issue.severity).toBe("block")
     expect(issue.fix).toContain('<main class="pv-page">')
   })
 
-  it("warns, and does not fail, a preview still on the backlog", () => {
-    const result = validated(preview({ body: LEGACY_BODY }), "warn")
-    const found = result.issues.filter((i) => i.rule === "standard-page")
-    expect(found.map((i) => i.severity)).toEqual(["warn"])
-    expect(result.passed).toBe(true)
-  })
+  // Nothing the caller passes, the slug included, softens the standard: an
+  // entry written before it and one added today are stopped alike.
+  for (const slug of ["toss", "a-new-entry"]) {
+    it(`fails "${slug}" when its preview does not follow the standard`, () => {
+      const html = preview({ body: LEGACY_BODY })
+      const halves = splitMergedPreview(html, Buffer.byteLength(html))
+      const result = validatePreviewPair({
+        slug,
+        lightRaw: halves.light,
+        darkRaw: halves.dark,
+        lightBytes: halves.lightBytes,
+        darkBytes: halves.darkBytes,
+        served: halves.served,
+        variantAnchors: halves.variantAnchors,
+        designMdRaw: DESIGN_MD,
+      })
+      const found = result.issues.filter((i) => i.rule === "standard-page")
+      expect(found.map((i) => i.severity)).toEqual(["block"])
+      expect(result.passed).toBe(false)
+    })
+  }
 
   it("leaves a preview that follows the standard alone, under every rule of the validator", () => {
     expect(issuesOf(preview())).toEqual([])
@@ -222,7 +228,6 @@ describe("the preview standard — who is held to it", () => {
       darkBytes: Buffer.byteLength(dark),
       variantAnchors: [],
       designMdRaw: DESIGN_MD,
-      standard: "block",
     }).issues.map((i) => i.rule)
     expect(rules.filter((rule) => rule === "standard-page")).toHaveLength(1)
   })
@@ -1418,13 +1423,6 @@ describe("the preview standard — no leftover code", () => {
     expect(standardRules(html)).toEqual(["standard-unused-rule"])
   })
 
-  it("only warns about one in a preview still on the backlog", () => {
-    const found = issuesOf(styled(".ghost { margin: 0; }"), "warn").filter(
-      (i) => i.rule === "standard-unused-rule"
-    )
-    expect(found.map((i) => i.severity)).toEqual(["warn"])
-  })
-
   it("names the first three and counts the rest", () => {
     const issue = finding(
       styled(
@@ -1493,7 +1491,6 @@ describe("the preview standard — no leftover code", () => {
       served: halves.served,
       variantAnchors: halves.variantAnchors,
       designMdRaw: DESIGN_MD,
-      standard: "block",
     })
     expect(result.issues.map((i) => [i.rule, i.severity])).toEqual([
       ["standard-inline-style-repeat", "warn"],

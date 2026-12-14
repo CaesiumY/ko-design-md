@@ -73,13 +73,6 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
-  // How the preview standard (ADR 0015) is held — see `checkStandard`. "block"
-  // for a preview that has moved to the standard, "warn" for one that has not
-  // yet. Required, so a caller cannot leave it out and switch the standard off
-  // without the compiler noticing; which of the two a slug gets is decided in
-  // one place, `standardSeverity` (`preview-standard-backlog.ts`). A preview
-  // staged by the onboarding skill is a new entry and is passed "block".
-  standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10
@@ -2578,7 +2571,7 @@ function checkStandard(
       if (seen.has(key)) continue
       seen.add(key)
       issues.push({
-        severity: problem.advisory ? "warn" : input.standard,
+        severity: problem.advisory ? "warn" : "block",
         rule: problem.rule,
         section: doc.name,
         fix: problem.fix,

@@ -5,7 +5,6 @@ import { JSDOM } from "jsdom"
 import { describe, expect, it } from "vitest"
 import { readPreviewHalves } from "./preview-halves"
 import { MERGED_PREVIEW_FILE, resolvePreviewLayout } from "./preview-layout"
-import { standardSeverity } from "./preview-standard-backlog"
 import { swatchFillCount, validatePreviewPair } from "./preview-validator"
 import type { PreviewHalves } from "./preview-halves"
 
@@ -109,7 +108,6 @@ describe("swatch-catalog — corpus cross-check against a DOM walk", () => {
         served: halves.served,
         variantAnchors: halves.variantAnchors,
         designMdRaw: readFileSync(join(SERVICES, `${slug}.md`), "utf8"),
-        standard: standardSeverity(slug),
       })
       const fired = result.issues.some((i) => i.rule === "swatch-catalog")
 
@@ -328,7 +326,6 @@ describe("reduced-motion — the shipped catalogue", () => {
       served: halves.served.map((d) => ({ ...d, html: edit(d.html) })),
       variantAnchors: halves.variantAnchors,
       designMdRaw: readFileSync(join(SERVICES, `${slug}.md`), "utf8"),
-      standard: standardSeverity(slug),
     }).issues.some((i) => i.rule === RULE)
   }
 

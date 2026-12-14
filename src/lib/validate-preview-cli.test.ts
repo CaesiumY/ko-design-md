@@ -75,8 +75,8 @@ describe("validate-preview CLI — staging mode", () => {
     }
   )
 
-  // A staged preview is a new entry, on no backlog: the author is taught the
-  // frame, so the standard blocks it here as it will once it is placed.
+  // The author is taught the frame, so the standard blocks a staged preview
+  // here as it will once it is placed.
   it(
     "holds a staged preview to the preview standard as a block",
     { timeout: CLI_TIMEOUT },

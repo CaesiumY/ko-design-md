@@ -164,7 +164,6 @@ describe("/design-md preview prompts — the skeleton the author starts from", (
       served: halves.served,
       variantAnchors: halves.variantAnchors,
       designMdRaw: BARE_DESIGN_MD,
-      standard: "block",
     })
     const rules: ReadonlyArray<string> = STANDARD_RULES
     expect(
