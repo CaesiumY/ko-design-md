@@ -30,7 +30,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "teamsparta",
   "toss",
   "wanted",
-  "yeogi",
 ]
 
 /** How much the standard's findings weigh for one slug's preview. */
