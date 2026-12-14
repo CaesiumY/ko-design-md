@@ -29,7 +29,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "line-design-system",
   "samsung-one-ui",
   "seed-design",
-  "teamsparta",
   "toss",
   "wanted",
   "yeogi",
