@@ -27,7 +27,6 @@ export const PREVIEW_STANDARD_BACKLOG: ReadonlyArray<string> = [
   "kbstar",
   "kyobobook",
   "line-design-system",
-  "seed-design",
   "teamsparta",
   "toss",
   "wanted",
