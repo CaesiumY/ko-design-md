@@ -180,7 +180,7 @@ function finding(html: string, rule: string): ValidationIssue {
   return found[0]
 }
 
-/** A preview written before the standard: sections straight under `<body>`. */
+/** A preview not built on the frame: sections straight under `<body>`. */
 const LEGACY_BODY = `<section class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1></section>
 <section class="section"><h2>Button</h2><button class="btn" type="button">확인</button></section>`
 

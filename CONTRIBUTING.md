@@ -88,6 +88,7 @@
 - `pnpm validate:catalog && pnpm validate:previews && pnpm tokens:check` 통과 (CI 게이트 중 항목 단위로 확인할 수 있는 셋 — 전체는 4절. 스킬 없이 손으로 작성한 항목도 이 커맨드로 자가 검증 가능)
 - `pnpm dev` → `http://localhost:3000/services/{slug}` 상세 페이지 정상 표시
 - `public/preview/{slug}/preview.html` 은 자급자족형(self-contained) HTML로 단독 열기 가능하며, 그 상태에서는 라이트 테마를 보여준다
+- 프리뷰는 프리뷰 기준(구역의 차례, 공용 틀, 방문자가 직접 해 볼 수 있는 범위)을 따른다. 따를 구성은 [`.claude/rules/preview.md`](./.claude/rules/preview.md) 의 「프리뷰 기준」 절 한 곳에, 틀을 옮겨 쓸 본보기는 [`docs/preview-standard-example.html`](./docs/preview-standard-example.html) 에 있다. 어기면 `pnpm validate:previews` 가 어느 항목이든 막는다
 - `public/og/{slug}.png` 생성 확인
 
 ### 1-5. PR 작성
