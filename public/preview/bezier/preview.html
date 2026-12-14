@@ -268,10 +268,10 @@
        background:var(--fill-grey); color:var(--txt-light); font:700 13px/18px var(--font-sans); white-space:nowrap;
        box-shadow:inset 0 0 0 1px var(--border-neutral); }
   .tg .ic{ width:18px; height:18px; }
-  .tg.on, .tg[aria-pressed="true"]{ background:var(--fill-accent-blue-heavy); color:var(--txt-accent-blue); box-shadow:none; }
+  .tg.on{ background:var(--fill-accent-blue-heavy); color:var(--txt-accent-blue); box-shadow:none; }
   .tg-group{ display:inline-flex; background:var(--fill-neutral-light); border-radius:var(--radius-12); padding:3px; gap:2px; }
   .tg-group .tg{ background:transparent; box-shadow:none; height:30px; }
-  .tg-group .tg.on, .tg-group .tg[aria-pressed="true"]{ background:var(--surface-pop); color:var(--txt); box-shadow:var(--elevation-1); }
+  .tg-group .tg[aria-pressed="true"]{ background:var(--surface-pop); color:var(--txt); box-shadow:var(--elevation-1); }
   .emoji-tg{ display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 10px; border-radius:999px; font:700 13px/18px var(--font-sans); white-space:nowrap; background:var(--fill-grey); box-shadow:inset 0 0 0 1px var(--border-neutral); color:var(--txt-light); }
   .emoji-tg.on{ background:var(--fill-accent-blue-heavy); color:var(--txt-accent-blue); box-shadow:var(--shadow-emoji-selected); }
 
@@ -416,9 +416,9 @@
   .tab{ display:flex; align-items:center; gap:6px; padding:9px 12px; font:700 14px/18px var(--font-sans); color:var(--txt-light); position:relative; cursor:pointer; white-space:nowrap; }
   .tab .ic{ width:18px; height:18px; }
   .tab .ct{ font:700 11px/16px var(--font-sans); background:var(--fill-neutral-light); color:var(--txt-light); padding:0 6px; border-radius:999px; }
-  .tab.on, .tab[aria-selected="true"]{ color:var(--txt-accent-blue); }
-  .tab.on .ct, .tab[aria-selected="true"] .ct{ background:var(--fill-accent-blue); color:var(--txt-accent-blue); }
-  .tab.on::after, .tab[aria-selected="true"]::after{ content:""; position:absolute; left:8px; right:8px; bottom:-1px; height:2px; border-radius:999px; background:var(--c-blue-400); }
+  .tab[aria-selected="true"]{ color:var(--txt-accent-blue); }
+  .tab[aria-selected="true"] .ct{ background:var(--fill-accent-blue); color:var(--txt-accent-blue); }
+  .tab[aria-selected="true"]::after{ content:""; position:absolute; left:8px; right:8px; bottom:-1px; height:2px; border-radius:999px; background:var(--c-blue-400); }
 
   /* ── Layout primitives ───────────────────────────────────────────────── */
   .box{ border-radius:var(--radius-12); padding:14px; background:var(--fill-grey); box-shadow:var(--state-input-default); }
