@@ -194,6 +194,8 @@
   /* 구역 칸에 꺼낸 화면 조각: 화면 재현의 쪽 바탕 위에 두고, 실제 입력은 숨겨 그린 표식으로 보인다 */
   .part { padding: 12px 0; }
   .part .searchbar { margin-bottom: 0; }
+  .searchbar input { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--text-strong); -webkit-appearance: none; appearance: none; }
+  .searchbar input::placeholder { color: var(--text-sub); opacity: 1; }
   label.li { position: relative; cursor: pointer; }
   .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
   .part > .state-label { padding: 0 28px 8px; }
@@ -500,12 +502,12 @@
   <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
     <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
     <div class="pv-cells">
-      <!-- 검색: 화면 칸 "뷰잉 / 인터랙션 영역" 의 검색창 -->
+      <!-- 검색: 화면 칸 "뷰잉 / 인터랙션 영역" 의 검색창을 실제 입력창으로 -->
       <div class="pv-cell">
         <p class="pv-label">검색</p>
         <div class="pv-stage">
           <div class="phone part">
-            <div class="searchbar"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>설정 검색</div>
+            <div class="searchbar" role="search"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><input type="search" placeholder="설정 검색" aria-label="설정 검색"></div>
           </div>
         </div>
       </div>
