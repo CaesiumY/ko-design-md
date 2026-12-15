@@ -296,6 +296,9 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   shown or hidden, so a tab has no panel.
 - The preview has no script of its own: no `<script>` without `src`, no `on…` event attribute, no
   `javascript:` address. A control meant to do nothing when pressed is `<button type="button">`.
+- A form that must not submit is not a `<form>`: wrap its fields in a `div` with the form's class
+  (`role="search"` on a search group) and make every button `type="button"`. A `<form>` submits
+  when Enter is pressed in a lone text field, so changing the buttons alone does not stop it.
 - A select, dialog or menu you draw yourself never opens: draw its open look in a cell — beside the
   closed look, for a select or a menu. A browser `<select>` opens as browsers open it.
 - Inside a `role="img"` screen reproduction controls are only drawn (see What you must NOT do);
