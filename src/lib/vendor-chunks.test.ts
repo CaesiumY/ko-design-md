@@ -60,7 +60,7 @@ describe("packageClosure", () => {
     return pkg
   }
 
-  it("follows dependencies through pnpm's nested layout", () => {
+  it("follows dependencies through pnpm's nested layout", (ctx) => {
     root = mkdtempSync(join(tmpdir(), "closure-"))
     const store = join(root, "node_modules", ".pnpm")
     // .pnpm/a@1/node_modules/{a, b}: b sits beside a, as pnpm links it.
@@ -69,7 +69,14 @@ describe("packageClosure", () => {
     install(aHome, "@s/b", ["c"])
     install(root, "c")
     install(root, "unrelated")
-    symlinkSync(a, join(root, "node_modules", "a"))
+    // A junction is what pnpm links with on Windows, and it needs no Developer
+    // Mode there. Other systems ignore the type and make a plain symlink.
+    try {
+      symlinkSync(a, join(root, "node_modules", "a"), "junction")
+    } catch (error) {
+      if (process.platform !== "win32") throw error
+      ctx.skip(`this disk cannot hold a directory junction: ${String(error)}`)
+    }
 
     expect([...packageClosure(root, "a")].sort()).toEqual(["@s/b", "a", "c"])
   })

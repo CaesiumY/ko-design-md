@@ -13,9 +13,11 @@ const ROOT = process.cwd()
 const TARGET = "src/lib/cache-headers.test.ts"
 // A server that never closes makes the run wait this long before vitest gives
 // up, so this is also the cap on the whole run's time: a run that reaches it
-// hung, even if vitest rewords its warnings. A healthy run takes a few seconds.
-const TEARDOWN_MS = 15_000
-const CHILD_LIMIT_MS = 60_000
+// hung, even if vitest rewords its warnings. A healthy run takes a few seconds
+// alone and can pass 20 s when the rest of `pnpm test` loads the machine, so
+// the cap sits well above that.
+const TEARDOWN_MS = 60_000
+const CHILD_LIMIT_MS = 120_000
 // Longer than the child's limit, so a killed child still reaches the assertions
 // with its output instead of failing the hook on time.
 const HOOK_LIMIT_MS = CHILD_LIMIT_MS + 10_000
