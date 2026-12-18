@@ -1352,12 +1352,6 @@ function fontListProblem(
   return `it has ${LIST_FAULTS}. Write names separated by single commas, each one either quoted whole or not at all.`
 }
 
-/** Blocks a font list a browser would not take, in the `fonts:` stacks and in
- *  each `typography:` style's `fontFamily`. One bad name drops the whole list,
- *  its good names with it. `var()` is blocked though CSS takes it: the document
- *  defines no property for it to read. Judged as YAML hands each value over, so
- *  these pass unread: a `fonts:` that is no map, a style key spelt `font-family`,
- *  and what a style's flow map cuts off `fontFamily` at its commas. */
 /** Each `typography:` style's `fontFamily` row, with its path. A nested map
  *  under a style is `typography-style-shape`'s to name, so it is left out. */
 function typographyFamilyRows(
@@ -1370,6 +1364,19 @@ function typographyFamilyRows(
   )
 }
 
+/** The family names a `fonts:` stack or a style's `fontFamily` holds, or null
+ *  when a browser would not read them as a font list. */
+function familyNames(row: FrontmatterKey): Array<string> | null {
+  const list = tokenText(row)
+  return list === undefined ? null : readFamilyList(list).names
+}
+
+/** Blocks a font list a browser would not take, in the `fonts:` stacks and in
+ *  each `typography:` style's `fontFamily`. One bad name drops the whole list,
+ *  its good names with it. `var()` is blocked though CSS takes it: the document
+ *  defines no property for it to read. Judged as YAML hands each value over, so
+ *  these pass unread: a `fonts:` that is no map, a style key spelt `font-family`,
+ *  and what a style's flow map cuts off `fontFamily` at its commas. */
 export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
   const stacks = entriesOf(findKey(read.keys, "fonts")).map(
     (row) => [`fonts.${row.key}`, row] as const
@@ -1423,8 +1430,7 @@ function checkLoadedFontsUsed(read: FrontmatterRead): Array<ValidationIssue> {
   )
   const styles: Array<{ path: string; names: Set<string> }> = []
   for (const [path, row] of styleRows) {
-    const list = tokenText(row)
-    const names = list === undefined ? null : readFamilyList(list).names
+    const names = familyNames(row)
     // An unreadable style could name any face, and `unreadable-font-family`
     // already blocks it.
     if (!names) return []
@@ -1438,9 +1444,7 @@ function checkLoadedFontsUsed(read: FrontmatterRead): Array<ValidationIssue> {
   )
   return entriesOf(findKey(read.keys, "fonts")).flatMap((row) => {
     if (isAliasedMap(row)) return []
-    const list = tokenText(row)
-    const first =
-      list === undefined ? undefined : readFamilyList(list).names?.[0]
+    const first = familyNames(row)?.[0]
     if (first === undefined) return []
     const comment = row.comment ?? ""
     const noted = comment.startsWith(OUT_OF_SCALE_FONT_NOTE)
