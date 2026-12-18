@@ -2,6 +2,7 @@
 //
 //   pnpm gates:premerge                          # a PR on main
 //   pnpm gates:premerge --base origin/<branch>   # a PR stacked on that branch
+//   pnpm gates:premerge --keep-going             # gates run every step past a failure
 //
 // The steps, their order and every message live in src/lib/gates-premerge.ts;
 // this file only runs git and pnpm.
@@ -14,8 +15,8 @@ import {
   runPremerge,
 } from "../src/lib/gates-premerge"
 
-const base = parsePremergeArgs(process.argv.slice(2))
-if (base === null) {
+const args = parsePremergeArgs(process.argv.slice(2))
+if (args === null) {
   for (const line of PREMERGE_USAGE) console.error(line)
   process.exit(2)
 }
@@ -39,7 +40,8 @@ const lines = (out: string | null): Array<string> =>
   (out ?? "").split(/\r?\n/).filter((line) => line.trim() !== "")
 
 // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
-// only a shell resolves. The one variable piece is a commit id `git rev-parse` printed.
+// only a shell resolves. The variable pieces are a commit id `git rev-parse`
+// printed and the flag parsePremergeArgs admitted.
 function pnpm(command: string): number | null {
   return spawnSync(`pnpm ${command}`, { stdio: "inherit", shell: true }).status
 }
@@ -48,7 +50,7 @@ const commit = (ref: string): string | null =>
   gitOutput("rev-parse", "-q", "--verify", `${ref}^{commit}`)?.trim() ?? null
 
 const code = runPremerge(
-  base,
+  args,
   {
     status: () => {
       const out = gitOutput("status", "--porcelain")
@@ -70,7 +72,7 @@ const code = runPremerge(
     install: () => pnpm("install --frozen-lockfile"),
     // As its own process, not `runGates` in this one: the step list has to be
     // the merged tree's, and this process loaded the branch's before the merge.
-    gates: (sha) => pnpm(`run gates --base ${sha}`),
+    gates: (gatesArgs) => pnpm(`run gates ${gatesArgs.join(" ")}`),
     lsRemote: (branch) =>
       gitOutput("ls-remote", "origin", `refs/heads/${branch}`),
   },

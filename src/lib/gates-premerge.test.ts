@@ -21,7 +21,7 @@ const NEWER = "c".repeat(40)
  * reports the commit that was merged. `over` replaces what a test is about;
  * `calls` records what ran, in order.
  */
-function harness(over: Partial<PremergeIo> = {}) {
+function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
   const calls: Array<string> = []
   const out: Array<string> = []
   let merging = false
@@ -49,8 +49,8 @@ function harness(over: Partial<PremergeIo> = {}) {
       calls.push("install")
       return 0
     },
-    gates: (sha) => {
-      calls.push(`gates ${sha}`)
+    gates: (args) => {
+      calls.push(`gates ${args.join(" ")}`)
       return 0
     },
     lsRemote: (branch) => {
@@ -59,7 +59,9 @@ function harness(over: Partial<PremergeIo> = {}) {
     },
     ...over,
   }
-  const code = runPremerge(MAIN, io, (line) => out.push(line))
+  const code = runPremerge({ base: MAIN, keepGoing }, io, (line) =>
+    out.push(line)
+  )
   return { code, calls, out, text: out.join("\n") }
 }
 
@@ -70,12 +72,19 @@ describe("runPremerge", () => {
     expect(calls).toEqual([
       "fetch",
       `merge ${BASE}`,
-      `gates ${BASE}`,
+      `gates --base ${BASE}`,
       "abort",
       "ls-remote main",
     ])
     expect(text).toContain("머지해도 된다")
     expect(text).toContain(`--match-head-commit ${HEAD}`)
+  })
+
+  it("passes --keep-going on to the gates, and shows it in the line it prints", () => {
+    const { code, calls, text } = harness({}, true)
+    expect(code).toBe(0)
+    expect(calls).toContain(`gates --base ${BASE} --keep-going`)
+    expect(text).toContain(`▶ pnpm gates --base ${BASE} --keep-going`)
   })
 
   it("merges and checks against the commit the ref named once, though the ref moves", () => {
@@ -90,7 +99,7 @@ describe("runPremerge", () => {
       },
     })
     expect(calls).toContain(`merge ${BASE}`)
-    expect(calls).toContain(`gates ${BASE}`)
+    expect(calls).toContain(`gates --base ${BASE}`)
     expect(calls.join(" ")).not.toContain(NEWER)
   })
 
@@ -208,7 +217,7 @@ describe("runPremerge", () => {
       merge: () => true,
     })
     expect(code).toBe(0)
-    expect(calls).toEqual(["fetch", `gates ${BASE}`, "ls-remote main"])
+    expect(calls).toEqual(["fetch", `gates --base ${BASE}`, "ls-remote main"])
     expect(text).toContain("이미 들어 있어")
   })
 
@@ -485,17 +494,31 @@ describe("remoteCommit", () => {
 
 describe("parsePremergeArgs", () => {
   it("checks against origin/main with no arguments", () => {
-    expect(parsePremergeArgs([])).toEqual({
-      ref: "origin/main",
-      branch: "main",
-    })
+    expect(parsePremergeArgs([])).toEqual({ base: MAIN, keepGoing: false })
   })
 
   it("takes another branch on origin with --base", () => {
     expect(parsePremergeArgs(["--base", "origin/claude/some-branch"])).toEqual({
-      ref: "origin/claude/some-branch",
-      branch: "claude/some-branch",
+      base: { ref: "origin/claude/some-branch", branch: "claude/some-branch" },
+      keepGoing: false,
     })
+  })
+
+  it("takes --keep-going for the gates, before or after --base", () => {
+    expect(parsePremergeArgs(["--keep-going"])).toEqual({
+      base: MAIN,
+      keepGoing: true,
+    })
+    for (const argv of [
+      ["--keep-going", "--base", "origin/x"],
+      ["--base", "origin/x", "--keep-going"],
+    ]) {
+      expect(parsePremergeArgs(argv), argv.join(" ")).toEqual({
+        base: { ref: "origin/x", branch: "x" },
+        keepGoing: true,
+      })
+    }
+    expect(PREMERGE_USAGE.join("\n")).toContain("[--keep-going]")
   })
 
   it("refuses a base the remote cannot be asked about, and anything the shell could misread", () => {
@@ -512,6 +535,9 @@ describe("parsePremergeArgs", () => {
       ["--base", "origin/a b"],
       ["--base", "origin/main", "--extra"],
       ["--nope"],
+      ["--keep-going", "--keep-going"],
+      ["--base", "origin/a", "--base", "origin/b"],
+      ["--base", "--keep-going"],
     ]) {
       expect(parsePremergeArgs(argv), argv.join(" ")).toBeNull()
     }
@@ -536,7 +562,7 @@ describe("parsePremergeArgs", () => {
   })
 
   it("takes every character the usage names", () => {
-    expect(parsePremergeArgs(["--base", "origin/_a/B-1.x_y"])).toEqual({
+    expect(parsePremergeArgs(["--base", "origin/_a/B-1.x_y"])?.base).toEqual({
       ref: "origin/_a/B-1.x_y",
       branch: "_a/B-1.x_y",
     })

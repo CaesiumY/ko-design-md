@@ -364,25 +364,36 @@ export function withBase(
 // because Windows' cmd reads it as an escape.
 const BASE_REF = /^[\w.][\w./~-]*$/
 
+/** What `pnpm gates <argv>` runs, and whether it stops at the first failure. */
+export interface GatesRun {
+  steps: ReadonlyArray<GateStep>
+  keepGoing: boolean
+}
+
 /**
- * The steps `pnpm gates <argv>` runs: `GATE_STEPS` with no arguments, or with
- * the date check's base pointed elsewhere by `--base <ref>`. Null for any
- * other argument list, which the CLI answers with its usage line.
+ * What `pnpm gates <argv>` runs: `GATE_STEPS`, with the date check's base
+ * pointed elsewhere by `--base <ref>`, and past failures with `--keep-going`.
+ * Each option at most once, in either order. Null for any other argument
+ * list, which the CLI answers with its usage line.
  */
-export function parseGatesArgs(
-  argv: ReadonlyArray<string>
-): ReadonlyArray<GateStep> | null {
-  if (argv.length === 0) return GATE_STEPS
-  const [flag, ref] = argv
-  if (
-    argv.length === 2 &&
-    flag === "--base" &&
-    ref !== undefined &&
-    BASE_REF.test(ref)
-  ) {
-    return withBase(GATE_STEPS, ref)
+export function parseGatesArgs(argv: ReadonlyArray<string>): GatesRun | null {
+  let ref: string | undefined
+  let keepGoing = false
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === "--keep-going" && !keepGoing) {
+      keepGoing = true
+    } else if (arg === "--base" && ref === undefined) {
+      ref = argv[++i]
+      if (ref === undefined || !BASE_REF.test(ref)) return null
+    } else {
+      return null
+    }
   }
-  return null
+  return {
+    steps: ref === undefined ? GATE_STEPS : withBase(GATE_STEPS, ref),
+    keepGoing,
+  }
 }
 
 /** `check:last-updated --base origin/main` — how a step is named in output. */
@@ -390,31 +401,50 @@ export function describeStep(step: GateStep): string {
   return [step.script, ...(step.args ?? [])].join(" ")
 }
 
+/** How `runGates` treats a failing step. */
+export interface RunGatesOptions {
+  /**
+   * Run the remaining steps after a failure instead of stopping there, and
+   * list every failure at the end (`pnpm gates --keep-going`).
+   */
+  keepGoing?: boolean
+}
+
 /**
- * Runs `steps` in order through `exec` and stops at the first failure.
+ * Runs `steps` in order through `exec` and stops at the first failure, or with
+ * `keepGoing` runs them all and lists the failures at the end.
  *
  * `exec` returns the step's exit code, or null when there is none (killed by a
  * signal, or the process never started) — that counts as a failure too, so a
  * step that did not run can never read as one that passed.
  *
- * Returns the exit code for the whole run: 0, or the failing step's code
+ * Returns the exit code for the whole run: 0, or the first failing step's code
  * (1 when it had none).
  */
 export function runGates(
   steps: ReadonlyArray<GateStep>,
   exec: (step: GateStep) => number | null,
-  out: (line: string) => void
+  out: (line: string) => void,
+  { keepGoing = false }: RunGatesOptions = {}
 ): number {
+  const failures: Array<string> = []
+  let code = 0
   for (const step of steps) {
     out(`[gates] ▶ ${describeStep(step)}`)
-    const code = exec(step)
-    if (code !== 0) {
-      const shown = code === null ? "no exit code" : `exit ${code}`
-      out(
-        `[gates] FAILED at step: ${describeStep(step)} (${shown}) — ${step.guards}`
-      )
-      return code === null ? 1 : code
-    }
+    const got = exec(step)
+    if (got === 0) continue
+    const shown = got === null ? "no exit code" : `exit ${got}`
+    out(
+      `[gates] FAILED at step: ${describeStep(step)} (${shown}) — ${step.guards}`
+    )
+    if (code === 0) code = got === null ? 1 : got
+    if (!keepGoing) return code
+    failures.push(`[gates]   ${describeStep(step)} (${shown}) — ${step.guards}`)
+  }
+  if (failures.length > 0) {
+    out(`[gates] FAILED steps (${failures.length} of ${steps.length}):`)
+    for (const line of failures) out(line)
+    return code
   }
   out(`[gates] all ${steps.length} steps passed`)
   return 0
