@@ -88,7 +88,6 @@ describe("runGates", () => {
 })
 
 describe("runGates with keepGoing", () => {
-  /** The keep-going run and the summary lines it ends with. */
   function keepGoing(codes: Record<string, number | null>) {
     const run = harness(codes, true)
     const at = run.out.findIndex((l) => l.startsWith("[gates] FAILED steps"))
