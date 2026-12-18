@@ -7,7 +7,11 @@ import {
   isExempt,
   mergeMismatchNote,
   pullRequestMarks,
+  settleExemptions,
 } from "./last-updated-check"
+import { githubReads } from "./github-pull-reads"
+import { defined } from "./defined"
+import type { ApiJson, FetchJson } from "./github-pull-reads"
 import type { PullRequestMarks, PullRequestReads } from "./last-updated-check"
 
 function doc(lastUpdated: string | null): string {
@@ -663,5 +667,178 @@ describe("exemptByPullMarks", () => {
       null
     )
     expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+})
+
+describe("settleExemptions, with GitHub stood in for (the push-to-main path)", () => {
+  const PUSH = {
+    GITHUB_EVENT_NAME: "push",
+    GITHUB_REPOSITORY: "owner/repo",
+    GITHUB_TOKEN: "t",
+  }
+  const SQUASH = "a380704"
+  const MARKED = "Rename logos\n\nSkip-Last-Updated: only the logo extension"
+  const finding = (file: string, shas = [SQUASH]) => ({
+    issue: { file },
+    shas,
+    eligible: true,
+  })
+
+  /** GitHub for one squash merge and the commits of its PR, answering each path by page. */
+  function github(
+    commits: Array<{ sha: string; message: string; files: Array<string> }>,
+    status = 200
+  ): { fetchJson: FetchJson; paths: Array<string> } {
+    const paths: Array<string> = []
+    const routes: Record<string, (page: number) => ApiJson> = {
+      [`/commits/${SQUASH}/pulls`]: () => [
+        {
+          number: 948,
+          merged_at: "2026-12-12T00:00:00Z",
+          merge_commit_sha: SQUASH,
+        },
+      ],
+      "/pulls/948/commits": (page) =>
+        page === 1
+          ? commits.map((c) => ({
+              sha: c.sha,
+              commit: { message: c.message },
+              parents: [{}],
+            }))
+          : [],
+    }
+    for (const c of commits) {
+      routes[`/commits/${c.sha}`] = (page) => ({
+        files: page === 1 ? c.files.map((filename) => ({ filename })) : [],
+      })
+    }
+    const fetchJson: FetchJson = (url) => {
+      const { pathname } = new URL(url)
+      const path = pathname.replace("/repos/owner/repo", "")
+      paths.push(path)
+      const page = Number(new URL(url).searchParams.get("page") ?? "1")
+      const route = defined(routes[path], `a route for ${path}`)
+      return Promise.resolve({
+        ok: status === 200,
+        status,
+        json: () => Promise.resolve(route(page)),
+      })
+    }
+    return { fetchJson, paths }
+  }
+
+  it("exempts every file when the squash lost the trailer its PR's commits carried", async () => {
+    const { fetchJson } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+      { sha: "c2", message: MARKED, files: ["services/b.md"] },
+    ])
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md"), finding("services/b.md")],
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }, { file: "services/b.md" }],
+      failed: [],
+    })
+    expect(lines).toEqual([
+      `[last-updated] commit ${SQUASH} lacks the trailer; read PR #948's commits for it.`,
+    ])
+  })
+
+  it("fails a file an unmarked commit of the same PR changed", async () => {
+    const { fetchJson } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+      { sha: "c2", message: "Tidy wording", files: ["services/b.md"] },
+    ])
+    const r = await settleExemptions(
+      [finding("services/a.md"), finding("services/b.md")],
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }],
+      failed: [{ file: "services/b.md" }],
+    })
+  })
+
+  it("reads nothing and fails off a push, as on a PR run or a local run", async () => {
+    const { fetchJson, paths } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+    ])
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md")],
+      new Set(),
+      githubReads({ ...PUSH, GITHUB_EVENT_NAME: "pull_request" }, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
+    expect(paths).toEqual([])
+    expect(lines).toEqual([])
+  })
+
+  it("fails, saying why, when the token is missing or GitHub refuses", async () => {
+    for (const [env, status, why] of [
+      [{ ...PUSH, GITHUB_TOKEN: undefined }, 200, "GITHUB_TOKEN is not set"],
+      [PUSH, 403, "HTTP 403"],
+    ] as const) {
+      const { fetchJson } = github(
+        [{ sha: "c1", message: MARKED, files: ["services/a.md"] }],
+        status
+      )
+      const lines: Array<string> = []
+      const r = await settleExemptions(
+        [finding("services/a.md")],
+        new Set(),
+        githubReads(env, fetchJson),
+        (line) => lines.push(line)
+      )
+      expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
+      expect(lines).toEqual([
+        expect.stringMatching(
+          new RegExp(
+            `^\\[last-updated\\] commit ${SQUASH} lacks the trailer, and its PR was not read: .*${why}`
+          )
+        ),
+      ])
+    }
+  })
+
+  it("reads the squash commit's PR once, however many files it touched", async () => {
+    const files = ["services/a.md", "services/b.md", "services/c.md"]
+    const { fetchJson, paths } = github([{ sha: "c1", message: MARKED, files }])
+    const r = await settleExemptions(
+      files.map((f) => finding(f)),
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r.exempted).toHaveLength(3)
+    expect(paths.filter((p) => p === `/commits/${SQUASH}/pulls`)).toHaveLength(
+      1
+    )
+    expect(paths.filter((p) => p === "/pulls/948/commits")).toHaveLength(1)
+  })
+
+  it("makes no API call when the range's own trailers settle every finding", async () => {
+    const { fetchJson, paths } = github([])
+    const r = await settleExemptions(
+      [
+        finding("services/a.md", ["m1"]),
+        { ...finding("services/b.md"), eligible: false },
+      ],
+      new Set(["m1"]),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }],
+      failed: [{ file: "services/b.md" }],
+    })
+    expect(paths).toEqual([])
   })
 })
