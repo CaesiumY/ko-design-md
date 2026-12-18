@@ -212,6 +212,7 @@ describe("lintComments", () => {
 })
 
 describe("the repository's code comments", () => {
+  // On a loaded machine this run goes past vitest's 5 s default with nothing wrong.
   it("break none of the comment rules", () => {
     const files = execFileSync(
       "git",
@@ -228,7 +229,5 @@ describe("the repository's code comments", () => {
       )
     )
     expect(problems).toEqual([])
-    // It reads every tracked code file, so on a loaded machine it runs past
-    // vitest's 5 s default while nothing is wrong.
   }, 120_000)
 })
