@@ -89,7 +89,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     judged: 172,
     drift: 199,
     references: 70,
-    webfonts: 6,
+    webfonts: 5,
   },
   banksalad: {
     annotated: 187,

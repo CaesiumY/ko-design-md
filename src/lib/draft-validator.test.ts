@@ -5086,6 +5086,40 @@ describe("validateDraft — a loaded font no typography style asks for", () => {
     expect(issue?.fix).toContain("typography.style-0")
   })
 
+  it.each([
+    ["after a citation", "# [src:3] 타입 스케일 밖: 큰 제목"],
+    ["without its colon", "# 타입 스케일 밖 큰 제목"],
+    ["with no place after it", "# 타입 스케일 밖:"],
+  ])("still blocks the loaded face when the note is written %s", (_, note) => {
+    const raw = withFonts(
+      [
+        DISPLAY[0] ?? "",
+        `  font-display: Display Face   ${note}`,
+        ...ADDRESSES,
+      ],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw, OPTS, "block")).toContain("loaded-font-unused")
+  })
+
+  it("blocks the out-of-scale note on a named face that has no address", () => {
+    const raw = withFonts(
+      ["  font-body: Body Sans   # 타입 스케일 밖: 본문"],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw, OPTS, "block")).toContain("out-of-scale-font-used")
+  })
+
+  it("leaves an entry with an unreadable style to the font list rule", () => {
+    const raw = withFonts(
+      [...DISPLAY, ...ADDRESSES],
+      ['"Body Sans", sans-serif', '"Display Face']
+    )
+    const blocks = rulesOf(raw, OPTS, "block")
+    expect(blocks).toContain("unreadable-font-family")
+    expect(blocks).not.toContain("loaded-font-unused")
+  })
+
   it("does not judge a stack with no address", () => {
     const raw = withFonts(
       ["  font-body: '\"Body Sans\", sans-serif'", "  font-mono: Mono Face"],
@@ -5095,7 +5129,6 @@ describe("validateDraft — a loaded font no typography style asks for", () => {
   })
 
   it("does not judge an entry whose styles name no family at all", () => {
-    // Fifteen catalog entries leave every style's face to the reader.
     const raw = makeDraft().replace(
       "lang: ko",
       [

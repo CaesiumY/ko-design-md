@@ -398,14 +398,13 @@ elevation:
   shadow-sticker: 0 6px 0 oklch(0.18 0 0 / 1.0)
 fonts:
   font-display: BM HANNA Pro, "BM HANNA 11yrs", BM JUA   # 1960~70년대 아크릴 컷팅 간판 모티브 [src:12]
-  font-display-thin: BM HANNA Air   # 타입 스케일 밖: 한나체의 가는 변형. 원문이 쓰는 자리를 정하지 않는다
+  font-display-thin: BM HANNA Air   # 한나체 라이트 변형. 쓰는 자리를 적은 곳이 없어 불러오는 주소는 두지 않는다
   font-display-rounded: BM JUA   # 붓글씨 간판 모티브 [src:12]
   font-display-bold: BM DOHYEON   # 아크릴판 간판 — 제목용 꽉찬 고딕 [src:12][src:11]
   font-display-script: BM YEONSUNG   # 타입 스케일 밖: 연성체. 등급 카피 같은 정감 포인트에 국소로 섞는다
   font-body: Pretendard Variable, Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif
   font-display-cursive: BM GLIM   # "그림글자" — 배달이 마스코트가 한글 신체를 이룸 [src:12]
 font-display-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/subsets/BMHANNAPro-dynamic-subset.css
-font-display-thin-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css
 font-display-rounded-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/subsets/BMJUA-dynamic-subset.css
 font-display-bold-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css
 font-display-script-src: https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/subsets/BMYEONSUNG-dynamic-subset.css
@@ -590,7 +589,7 @@ font-body-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-12).** 표시 서체 여섯(한나체 Pro, 한나체 Air, 주아체, 도현체, 연성체, 그리고 `font-display` 목록의 둘째 이름인 한나체)의 불러오는 주소를 적었다. 앞의 다섯은 각자의 주소 키에, 한나체는 키 하나에 주소 하나라 아래 본문 문장에 적는다. 우아한형제들의 글꼴 라이선스 정책은 이 여섯을 이름으로 들어 무료 배포 글꼴로 적고, SIL Open Font License 1.1 로 허락한다 [src:16]. 주소는 우아한형제들 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다. 본문 서체 Pretendard Variable 의 주소도 적었다. 배민 웹은 이 서체의 v1.3.9 variable 스타일시트를 jsDelivr 에서 불러오고(2026-12-12 확인) [src:14], 주소 키에는 같은 판의 동적 서브셋 시트를 적었다. Pretendard 는 SIL Open Font License 1.1 이다 [src:17]. 글림체는 주소를 적지 않는다. 배민은 글림체를 설치할 수 있는 폰트가 아닌 그림글자로 내놓았고, 자음과 모음을 하나씩 끌어다 조합해 쓰는 것이라고 적는다 [src:9].
+> **글꼴 주소 정리(2026-12-18).** 표시 서체 다섯(한나체 Pro, 주아체, 도현체, 연성체, 그리고 `font-display` 목록의 둘째 이름인 한나체)의 불러오는 주소를 적는다. 앞의 넷은 각자의 주소 키에, 한나체는 키 하나에 주소 하나라 아래 본문 문장에 적는다. 한나체 Air 는 2026-12-12 에 주소를 적었다가 이날 뺐다. 어느 글자 스타일도, 본문도 쓰는 자리를 적지 않아 불러와도 어디에도 보이지 않기 때문이다. 우아한형제들의 글꼴 라이선스 정책은 한나체 Air 를 포함한 여섯을 이름으로 들어 무료 배포 글꼴로 적고, SIL Open Font License 1.1 로 허락한다 [src:16]. 주소는 우아한형제들 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다. 본문 서체 Pretendard Variable 의 주소도 적었다. 배민 웹은 이 서체의 v1.3.9 variable 스타일시트를 jsDelivr 에서 불러오고(2026-12-12 확인) [src:14], 주소 키에는 같은 판의 동적 서브셋 시트를 적었다. Pretendard 는 SIL Open Font License 1.1 이다 [src:17]. 글림체는 주소를 적지 않는다. 배민은 글림체를 설치할 수 있는 폰트가 아닌 그림글자로 내놓았고, 자음과 모음을 하나씩 끌어다 조합해 쓰는 것이라고 적는다 [src:9].
 
 배민의 타이포그래피는 두 갈래로 분리된다. **헤드라인은 한글 손글씨 시리즈(BM 한나/주아/도현/연성/글림체)**, **본문은 Pretendard Variable**. 한나체 line-height는 1.0~1.1로 본문 1.5보다 훨씬 좁고, 디스플레이 사이즈는 일반 웹 폰트 스케일보다 1.5~2배 크다 [src:12].
 
@@ -598,7 +597,7 @@ font-body-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 
 BM 시리즈는 모두 SIL Open Font License 1.1로 상업·임베딩 무료다 [src:5][src:10][src:11]. 핸드오프는 5종을 jsDelivr `fonts-archive` 미러를 통해 woff2/woff로 로드한다. 2024 리브랜드 시점에 자체 폰트 **WORK**가 공개됐지만 외부 배포 전이므로 본 문서 스택은 한나체 시리즈를 유지한다 [src:1].
 
-불러오는 법: 한나체 Pro 는 `font-display-src`, 한나체 Air 는 `font-display-thin-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 다섯 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 스타일시트다. `<link rel="stylesheet">` 나 `@import` 로 부르면 `font-family` 가 글꼴 목록의 이름(`BM HANNA Pro`, `BM HANNA Air`, `BM JUA`, `BM DOHYEON`, `BM YEONSUNG`)으로, 굵기는 400 으로 선언된다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 를 같은 방법으로 불러오면 `BM HANNA 11yrs` 로 선언된다. 본문 서체 Pretendard Variable 은 `font-body-src` 의 동적 서브셋 스타일시트에서 불러온다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
+불러오는 법: 한나체 Pro 는 `font-display-src`, 주아체는 `font-display-rounded-src`, 도현체는 `font-display-bold-src`, 연성체는 `font-display-script-src` 의 주소에서 불러온다. 네 주소 모두 fonts-archive 저장소의 제3자 복사본을 커밋으로 고정한 동적 서브셋 스타일시트다. `<link rel="stylesheet">` 나 `@import` 로 부르면 `font-family` 가 글꼴 목록의 이름(`BM HANNA Pro`, `BM JUA`, `BM DOHYEON`, `BM YEONSUNG`)으로, 굵기는 400 으로 선언된다. `font-display` 목록의 둘째 이름인 한나체(`BM HANNA 11yrs`, 라이선스의 예약 글꼴 이름은 `BM HANNA 11yrs old` [src:16])는 키 하나에 주소 하나라 키에 싣지 못하고, 같은 저장소의 https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNA11yrs@2e023ed04e1e8f2140d12e7a97a0d3bfcd727238/subsets/BMHANNA11yrs-dynamic-subset.css 를 같은 방법으로 불러오면 `BM HANNA 11yrs` 로 선언된다. 본문 서체 Pretendard Variable 은 `font-body-src` 의 동적 서브셋 스타일시트에서 불러온다. 글림체(`{fonts.font-display-cursive}`)는 배민이 그림글자로 내놓아 불러올 주소가 없다 [src:9].
 
 ### Type scale & semantic classes
 
