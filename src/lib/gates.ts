@@ -141,13 +141,25 @@ interface WorkflowStep {
   env?: Record<string, YamlScalar>
 }
 
+// The date check reads the PR behind a squash commit on a push to main (see
+// `pullRequestMarks`), which needs the run's own read token. Only this one
+// spelling passes: the token judges nothing locally or on a PR run, where the
+// check never reads the API, while another value or name could hand it a wider
+// credential without the line showing it.
+const READ_TOKEN = { name: "GITHUB_TOKEN", value: "${{ github.token }}" }
+const READS_GITHUB = new Set(["check:last-updated"])
+
 /**
  * Throws when a pre-build step sets something its line does not show: a key
  * outside `STEP_KEYS`, or an `env` variable the run line does not pass as an
  * argument (one it does pass, like `"$BASE_REF"`, is compared through the
- * step's `ciArgs`).
+ * step's `ciArgs`). `READ_TOKEN` is the one exception, on `READS_GITHUB`.
  */
-function refuseHiddenSettings(step: WorkflowStep, label: string): void {
+function refuseHiddenSettings(
+  step: WorkflowStep,
+  label: string,
+  script?: string
+): void {
   for (const key of Object.keys(step)) {
     if (!STEP_KEYS.has(key)) {
       throw new Error(
@@ -156,7 +168,15 @@ function refuseHiddenSettings(step: WorkflowStep, label: string): void {
       )
     }
   }
-  for (const name of Object.keys(step.env ?? {})) {
+  for (const [name, value] of Object.entries(step.env ?? {})) {
+    if (
+      script !== undefined &&
+      READS_GITHUB.has(script) &&
+      name === READ_TOKEN.name &&
+      value === READ_TOKEN.value
+    ) {
+      continue
+    }
     const passed = new RegExp(String.raw`\$\{?${name}\b`)
     if (typeof step.run !== "string" || !passed.test(step.run)) {
       throw new Error(
@@ -246,7 +266,7 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
       )
     }
     if (script === "build") return scripts
-    refuseHiddenSettings(step, line)
+    refuseHiddenSettings(step, line, script)
     const args = line.split(/\s+/).slice(2)
     if (script !== "install") {
       scripts.push({ script, args })

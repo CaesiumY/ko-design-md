@@ -27,6 +27,70 @@ export function isExempt(commitMessages: string): boolean {
   return /^Skip-Last-Updated:[ \t]*\S/m.test(commitMessages)
 }
 
+/**
+ * The GitHub reads `pullRequestMarks` makes, passed in so the judgment does not
+ * reach the network itself.
+ */
+export interface PullRequestReads {
+  /** The PRs GitHub links to a commit, and whether each was merged. */
+  pullsOf: (sha: string) => Promise<Array<{ number: number; merged: boolean }>>
+  /** A PR's commits, each with its message and how many parents it has. */
+  commitsOf: (
+    pull: number
+  ) => Promise<Array<{ sha: string; message: string; parents: number }>>
+  /** The paths a commit changed against its first parent. */
+  filesOf: (sha: string) => Promise<Array<string>>
+}
+
+export type PullRequestMarks =
+  | { ok: true; pull: number; files: ReadonlySet<string> }
+  | { ok: false; reason: string }
+
+/**
+ * The files the trailer exempts when it lives on the commits of the PR a squash
+ * commit came from rather than on the squash commit: a merge-API squash takes
+ * whatever message it is handed, so the trailer can be lost on the way to main.
+ *
+ * Judged as the range rule judges commits: a file is exempt only when every
+ * non-merge PR commit that changed it carries the trailer. Merge commits are
+ * left out for the reason `git log --no-merges` leaves them out of the range.
+ *
+ * Anything but exactly one merged PR, or any read that fails, answers
+ * `ok: false`, so the caller judges the squash commit on its own message.
+ */
+export async function pullRequestMarks(
+  squash: string,
+  reads: PullRequestReads
+): Promise<PullRequestMarks> {
+  try {
+    const merged = (await reads.pullsOf(squash)).filter((p) => p.merged)
+    const [pull] = merged
+    if (pull === undefined || merged.length > 1) {
+      return {
+        ok: false,
+        reason:
+          `commit ${squash} is linked to ${merged.length} merged PR(s), ` +
+          "and only one can be read for trailers",
+      }
+    }
+    const marked = new Set<string>()
+    const unmarked = new Set<string>()
+    for (const commit of await reads.commitsOf(pull.number)) {
+      if (commit.parents > 1) continue
+      const into = isExempt(commit.message) ? marked : unmarked
+      for (const file of await reads.filesOf(commit.sha)) into.add(file)
+    }
+    return {
+      ok: true,
+      pull: pull.number,
+      files: new Set([...marked].filter((f) => !unmarked.has(f))),
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return { ok: false, reason: `the GitHub API could not be read: ${message}` }
+  }
+}
+
 /** What git reports about the catalog files, gathered by the script. */
 export interface GitChanges {
   /** Changed by this branch's commits: `diff base...HEAD`. */
