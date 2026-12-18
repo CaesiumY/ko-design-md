@@ -32,7 +32,7 @@ export interface GateStep {
  */
 export const GATE_STEPS: ReadonlyArray<GateStep> = [
   { script: "typecheck", guards: "TypeScript 타입 오류" },
-  { script: "lint", guards: "ESLint 규칙 위반" },
+  { script: "lint", guards: "ESLint 규칙 위반(경고도 실패)" },
   {
     script: "format:check",
     guards:
