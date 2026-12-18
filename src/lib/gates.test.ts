@@ -545,4 +545,10 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
   it("is wired to `pnpm gates`", () => {
     expect(pkg.scripts.gates).toBe("tsx scripts/gates.ts")
   })
+
+  it("fails the lint step on a warning, not only on an error", () => {
+    // ESLint exits 0 when it only warns, so without the cap a new warning
+    // passes `pnpm gates` and CI's build job alike.
+    expect(pkg.scripts.lint).toMatch(/^eslint\b.*\s--max-warnings[= ]0(\s|$)/)
+  })
 })
