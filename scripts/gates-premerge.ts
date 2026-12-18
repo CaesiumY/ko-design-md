@@ -15,8 +15,8 @@ import {
   runPremerge,
 } from "../src/lib/gates-premerge"
 
-const args = parsePremergeArgs(process.argv.slice(2))
-if (args === null) {
+const premerge = parsePremergeArgs(process.argv.slice(2))
+if (premerge === null) {
   for (const line of PREMERGE_USAGE) console.error(line)
   process.exit(2)
 }
@@ -50,7 +50,7 @@ const commit = (ref: string): string | null =>
   gitOutput("rev-parse", "-q", "--verify", `${ref}^{commit}`)?.trim() ?? null
 
 const code = runPremerge(
-  args,
+  premerge,
   {
     status: () => {
       const out = gitOutput("status", "--porcelain")

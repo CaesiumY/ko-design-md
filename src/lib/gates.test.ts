@@ -23,16 +23,18 @@ const STEPS: ReadonlyArray<GateStep> = [
   },
 ]
 
-function harness(codes: Record<string, number>) {
+/** Runs `STEPS` with the exit codes in `codes` (0 for the rest; null is none). */
+function harness(codes: Record<string, number | null>, keepGoing = false) {
   const ran: Array<string> = []
   const out: Array<string> = []
   const code = runGates(
     STEPS,
     (step) => {
       ran.push(step.script)
-      return codes[step.script] ?? 0
+      return step.script in codes ? (codes[step.script] ?? null) : 0
     },
-    (line) => out.push(line)
+    (line) => out.push(line),
+    { keepGoing }
   )
   return { code, ran, out }
 }
@@ -86,29 +88,18 @@ describe("runGates", () => {
 })
 
 describe("runGates with keepGoing", () => {
+  /** The keep-going run and the summary lines it ends with. */
   function keepGoing(codes: Record<string, number | null>) {
-    const ran: Array<string> = []
-    const out: Array<string> = []
-    const code = runGates(
-      STEPS,
-      (step) => {
-        ran.push(step.script)
-        return step.script in codes ? (codes[step.script] ?? null) : 0
-      },
-      (line) => out.push(line),
-      { keepGoing: true }
-    )
-    const summary = out.slice(
-      out.findIndex((l) => l.startsWith("[gates] FAILED steps"))
-    )
-    return { code, ran, out, summary }
+    const run = harness(codes, true)
+    const at = run.out.findIndex((l) => l.startsWith("[gates] FAILED steps"))
+    return { ...run, summary: at === -1 ? [] : run.out.slice(at) }
   }
 
   it("runs the steps after a failing one and lists only the failures at the end", () => {
     const { code, ran, out, summary } = keepGoing({ lint: 3 })
     expect(code).toBe(3)
     expect(ran).toEqual(["typecheck", "lint", "check:last-updated"])
-    expect(out.at(-1)).not.toContain("passed")
+    expect(out.some((l) => /passed/.test(l))).toBe(false)
     expect(summary).toEqual([
       "[gates] FAILED steps (1 of 3):",
       "[gates]   lint (exit 3) — lint rules",
@@ -129,10 +120,10 @@ describe("runGates with keepGoing", () => {
   })
 
   it("prints what the default run prints when every step passes", () => {
-    const quiet = keepGoing({})
-    const plain = harness({})
-    expect(quiet.code).toBe(0)
-    expect(quiet.out).toEqual(plain.out)
+    const keptGoing = keepGoing({})
+    expect(keptGoing.code).toBe(0)
+    expect(keptGoing.summary).toEqual([])
+    expect(keptGoing.out).toEqual(harness({}).out)
   })
 })
 
@@ -446,6 +437,7 @@ describe("parseGatesArgs", () => {
   it("refuses anything else, a ref the shell or the date check could misread among them", () => {
     for (const argv of [
       ["--base"],
+      ["--base", ""],
       ["--base", "x;echo"],
       ["--base", "a b"],
       ["--base", "--help"],

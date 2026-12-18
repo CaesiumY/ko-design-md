@@ -524,6 +524,7 @@ describe("parsePremergeArgs", () => {
   it("refuses a base the remote cannot be asked about, and anything the shell could misread", () => {
     for (const argv of [
       ["--base"],
+      ["--base", ""],
       ["--base", "main"],
       ["--base", "HEAD~1"],
       ["--base", BASE],

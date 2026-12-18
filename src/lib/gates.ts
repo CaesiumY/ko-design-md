@@ -1,5 +1,6 @@
 // `pnpm gates` — the checks CI's build job runs before `pnpm build`, as one
-// local command that names the step it stopped at. CLI wrapper: scripts/gates.ts.
+// local command that names the step that failed (each one, with
+// `--keep-going`). CLI wrapper: scripts/gates.ts.
 // gates.test.ts holds the step list here to .github/workflows/ci.yml.
 //
 // The contract guards against drift: an honest edit to the workflow that
@@ -434,12 +435,11 @@ export function runGates(
     const got = exec(step)
     if (got === 0) continue
     const shown = got === null ? "no exit code" : `exit ${got}`
-    out(
-      `[gates] FAILED at step: ${describeStep(step)} (${shown}) — ${step.guards}`
-    )
+    const failure = `${describeStep(step)} (${shown}) — ${step.guards}`
+    out(`[gates] FAILED at step: ${failure}`)
     if (code === 0) code = got === null ? 1 : got
     if (!keepGoing) return code
-    failures.push(`[gates]   ${describeStep(step)} (${shown}) — ${step.guards}`)
+    failures.push(`[gates]   ${failure}`)
   }
   if (failures.length > 0) {
     out(`[gates] FAILED steps (${failures.length} of ${steps.length}):`)
