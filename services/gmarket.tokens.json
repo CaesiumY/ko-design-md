@@ -507,19 +507,19 @@
       "name": "body-1",
       "size": "16px",
       "weight": 400,
-      "note": "Noto Sans KR · 주요 본문 (리스트·서브 타이틀)"
+      "note": "Roboto(영문, 숫자) + Noto Sans KR(한글) · 주요 본문 (리스트·서브 타이틀)"
     },
     {
       "name": "body-2",
       "size": "14px",
       "weight": 400,
-      "note": "Noto Sans KR · 보조 본문 (상품명·리스트)"
+      "note": "Roboto(영문, 숫자) + Noto Sans KR(한글) · 보조 본문 (상품명·리스트)"
     },
     {
       "name": "detail",
       "size": "12px",
       "weight": 400,
-      "note": "Noto Sans KR · 본문 보조·하위 위계 (인포박스 타이틀·본문)"
+      "note": "Roboto(영문, 숫자) + Noto Sans KR(한글) · 본문 보조·하위 위계 (인포박스 타이틀·본문)"
     }
   ],
   "spacing": [

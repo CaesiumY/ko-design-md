@@ -3,7 +3,7 @@ name: 지마켓
 design_system_name: Gmarket Design System
 slug: gmarket
 category: commerce
-last_updated: "2026-12-12"
+last_updated: "2026-12-15"
 created_at: "2026-05-23"
 lang: ko
 logo: https://getdesign.kr/logos/gmarket.webp
@@ -140,16 +140,16 @@ typography:
     fontFamily: "Gmarket Sans"
     fontSize: 18px
     fontWeight: 500
-  body-1:   # Noto Sans KR · 주요 본문 (리스트·서브 타이틀)
-    fontFamily: "Noto Sans KR"
+  body-1:   # Roboto(영문, 숫자) + Noto Sans KR(한글) · 주요 본문 (리스트·서브 타이틀)
+    fontFamily: "Roboto, \"Noto Sans KR\""
     fontSize: 16px
     fontWeight: 400
-  body-2:   # Noto Sans KR · 보조 본문 (상품명·리스트)
-    fontFamily: "Noto Sans KR"
+  body-2:   # Roboto(영문, 숫자) + Noto Sans KR(한글) · 보조 본문 (상품명·리스트)
+    fontFamily: "Roboto, \"Noto Sans KR\""
     fontSize: 14px
     fontWeight: 400
-  detail:   # Noto Sans KR · 본문 보조·하위 위계 (인포박스 타이틀·본문)
-    fontFamily: "Noto Sans KR"
+  detail:   # Roboto(영문, 숫자) + Noto Sans KR(한글) · 본문 보조·하위 위계 (인포박스 타이틀·본문)
+    fontFamily: "Roboto, \"Noto Sans KR\""
     fontSize: 12px
     fontWeight: 400
 spacing:
@@ -181,7 +181,7 @@ elevation:
 fonts:
   font-heading: "Gmarket Sans"   # 헤딩·가격·할인율 한정, Bold/Medium/Light 3굵기 제작
   font-body: "Noto Sans KR"   # 한국어 본문, 안드로이드 베이스라인
-  font-latin: "Roboto"   # 안드로이드 라틴·숫자
+  font-latin: "Roboto"   # 안드로이드 라틴·숫자, 본문 글꼴 목록에서 Noto Sans KR 앞에 둔다
 font-heading-src: https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css
 font-body-src: https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap
 font-latin-src: https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap
@@ -237,17 +237,17 @@ GDS는 팔레트 위에 쓰임새 이름의 역할 계층을 발행한다 — Co
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-12).** 글꼴 목록의 세 서체에 불러오는 주소를 적었다. 세 서체 모두 만든 곳이 SIL Open Font License 로 공개한다 [src:34][src:35][src:36]. Gmarket Sans 주소는 지마켓 서버가 아니라 글꼴 모음 저장소 fonts-archive 에 있는 제3자 복사본이고, 커밋으로 고정했다.
+> **본문 글꼴 순서 안내 추가(2026-12-15).** 본문 3종의 `fontFamily` 를 `Roboto, "Noto Sans KR"` 목록으로 바꾸고, 불러오는 법에 그 순서를 적었다. 문서만 받아 만든 화면이 `"Noto Sans KR", Roboto` 순서로 적어 본문 속 영문과 숫자가 대부분 Noto Sans KR 로 그려졌기 때문이다. 세 서체의 불러오는 주소는 그대로다.
 
 GDS는 OS별 시스템 폰트와 공통 웹 폰트로 구성된 3패밀리 구조다. 시안 작업의 기본 타입페이스는 안드로이드 기준(국문 Noto Sans KR, 영문·숫자 Roboto)이며, 웹 폰트 Gmarket Sans는 OS 공통으로 브랜드 가치 전달이 필요한 헤딩·가격·할인율·일부 컴포넌트에 **한정** 사용된다 — 본문에는 쓰지 않는다 [src:30][src:4].
 
-불러오는 법: Gmarket Sans 는 `font-heading-src` 의 https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css (fonts-archive 의 제3자 복사본, 커밋 고정), Noto Sans KR 는 `font-body-src` 의 https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap , Roboto 는 `font-latin-src` 의 https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap 에서 불러온다. 두 Google Fonts 주소는 버전 고정이 없다. 세 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다.
+불러오는 법: Gmarket Sans 는 `font-heading-src` 의 https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css (fonts-archive 의 제3자 복사본, 커밋 고정), Noto Sans KR 는 `font-body-src` 의 https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap , Roboto 는 `font-latin-src` 의 https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap 에서 불러온다. 두 Google Fonts 주소는 버전 고정이 없다. 세 서체 모두 만든 곳이 SIL Open Font License 로 공개한다 [src:34][src:35][src:36]. 세 시트가 선언하는 글꼴 이름은 글꼴 목록의 이름과 같다. 본문 글꼴 목록은 `Roboto, "Noto Sans KR"` 순서로 적는다(국문 Noto Sans KR, 영문과 숫자 Roboto [src:30]). 브라우저는 글자마다 목록의 앞 글꼴부터 찾으므로 영문과 숫자는 Roboto 로, Roboto 에 없는 한글은 Noto Sans KR 로 그려진다. 순서를 뒤집으면 Noto Sans KR 도 영문과 숫자를 가지고 있어 영문과 숫자에 Roboto 가 쓰이지 않는다.
 
-대표적으로 제목은 20px, 본문은 14px이다 [src:30]. 헤딩 4종은 `{fonts.font-heading}`(Gmarket Sans), 본문 3종(`body-1`·`body-2`·`detail`)은 `{fonts.font-body}`(Noto Sans KR)를 쓰며, 본문은 Regular 또는 Bold를 취한다 [src:30]. 줄 높이는 canonical 번들이 정의한다 — 헤딩 `line-tight`(1.25), 본문 `line-normal`(1.45), 여유 `line-relaxed`(1.6)다 [src:30]. letter-spacing 토큰은 여전히 공개되지 않았다.
+대표적으로 제목은 20px, 본문은 14px이다 [src:30]. 헤딩 4종은 `{fonts.font-heading}`(Gmarket Sans), 본문 3종(`body-1`·`body-2`·`detail`)은 `{fonts.font-latin}`(Roboto)을 앞에 둔 `{fonts.font-body}`(Noto Sans KR), 곧 위 순서의 본문 글꼴 목록을 쓰며, 본문은 Regular 또는 Bold를 취한다 [src:30]. 줄 높이는 canonical 번들이 정의한다 — 헤딩 `line-tight`(1.25), 본문 `line-normal`(1.45), 여유 `line-relaxed`(1.6)다 [src:30]. letter-spacing 토큰은 여전히 공개되지 않았다.
 
 **헤딩 weight — canonical은 Medium(500).** 공식 타이포그래피 표(1차)는 Heading 1~4를 모두 Regular(400)로 기재하나, canonical 번들의 재현 CSS 토큰(`colors_and_type.css`)이 헤딩에 Medium(500)을 적용한다 [src:30][src:32]. 위 토큰 블록은 번들을 따라 `500`으로 기록하되, 원 공식 표기는 400임을 함께 남긴다.
 
-타입 사용 규칙은 커머스 맥락에 강하게 묶여 있다 — 숫자 중 **가격과 할인율은 Gmarket Sans로 고정** 사용하고, 그 외 숫자는 OS별 시스템 폰트를 쓴다 [src:30]. Gmarket Sans Bold는 프로모션 메시지 강조용이며, Bold는 Medium 대비 직관성이 낮아 명확한 정보 전달 UI에서는 사용을 지양한다 [src:30]. 언더라인은 링크·텍스트 버튼에, 취소선(Strikethrough)은 할인 전 가격에 쓰되 도형 선이 아닌 텍스트 스타일 취소선을 사용하며, 이탤릭은 시스템 어디에도 없다 [src:30][src:33].
+타입 사용 규칙은 커머스 맥락에 강하게 묶여 있다 — 숫자 중 **가격과 할인율은 Gmarket Sans로 고정** 사용하고, 그 외 숫자는 OS별 시스템 폰트(시안 기준인 안드로이드에서는 Roboto)를 쓴다 [src:30]. Gmarket Sans Bold는 프로모션 메시지 강조용이며, Bold는 Medium 대비 직관성이 낮아 명확한 정보 전달 UI에서는 사용을 지양한다 [src:30]. 언더라인은 링크·텍스트 버튼에, 취소선(Strikethrough)은 할인 전 가격에 쓰되 도형 선이 아닌 텍스트 스타일 취소선을 사용하며, 이탤릭은 시스템 어디에도 없다 [src:30][src:33].
 
 스케일을 이루는 프리미티브는 굵기 3단계, 행간 3종, 그리고 별도로 정의된 크기 램프다:
 
@@ -567,7 +567,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 **Do** 전환 동선 버튼은 `{component.button-cta}`로 구현하고 레이블을 동선에 맞게 고정한다 — 상품 상세는 `구매하기`, 주문서는 `결제하기`이며, 주문과 결제는 다른 의미이므로 `주문하기`로 합치지 않는다 [src:10].
 
-**Do** 가격과 할인율 숫자는 `{fonts.font-heading}`(Gmarket Sans)로 고정 렌더한다 — 그 외 숫자는 OS별 시스템 폰트를 쓴다 [src:30].
+**Do** 가격과 할인율 숫자는 `{fonts.font-heading}`(Gmarket Sans)로 고정 렌더한다 — 그 외 숫자는 OS별 시스템 폰트(시안 기준인 안드로이드에서는 Roboto)를 쓴다 [src:30].
 
 **Do** 할인 전 원가는 텍스트 스타일 취소선과 `{colors.text-tertiary}`로, 일시품절은 가격 위치를 'SOLD OUT'(대문자, Gmarket Sans Bold, `{colors.gray-500}`)으로 대체한다 [src:16][src:30].
 
