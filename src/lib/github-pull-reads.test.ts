@@ -13,7 +13,7 @@ const PUSH = {
   GITHUB_TOKEN: "t",
 }
 
-/** A stand-in for GitHub that answers each path (query left off) with `body`. */
+/** A stand-in for GitHub: each route answers its path (query left off) by page. */
 function api(
   routes: Record<string, (page: number) => ApiJson>,
   status = 200
@@ -54,11 +54,13 @@ describe("githubReads", () => {
           merge_commit_sha: "sq",
         },
         { number: 2, merged_at: null, merge_commit_sha: "x" },
+        { number: 3, merge_commit_sha: "y" },
       ],
     })
     expect(await reads(fetchJson).pullsOf("sq")).toEqual([
       { number: 1, merged: true, mergeCommit: "sq" },
       { number: 2, merged: false, mergeCommit: "x" },
+      { number: 3, merged: false, mergeCommit: "y" },
     ])
   })
 
@@ -83,14 +85,15 @@ describe("githubReads", () => {
   })
 
   it("throws when a list reaches GitHub's cap, which may have cut it", async () => {
-    const page = (n: number) => (p: number) =>
-      Array.from({ length: Math.max(0, Math.min(100, n - (p - 1) * 100)) })
+    const itemsOnPage = (total: number) => (p: number) =>
+      Array.from({ length: Math.max(0, Math.min(100, total - (p - 1) * 100)) })
     const commit = { sha: "c", commit: { message: "m" }, parents: [{}] }
     const file = { filename: "f" }
     const { fetchJson } = api({
-      "/pulls/7/commits": (p) => page(PR_COMMIT_CAP)(p).map(() => commit),
+      "/pulls/7/commits": (p) =>
+        itemsOnPage(PR_COMMIT_CAP)(p).map(() => commit),
       "/commits/c1": (p) => ({
-        files: page(COMMIT_FILE_CAP)(p).map(() => file),
+        files: itemsOnPage(COMMIT_FILE_CAP)(p).map(() => file),
       }),
     })
     await expect(reads(fetchJson).commitsOf(7)).rejects.toThrow("GitHub's cap")

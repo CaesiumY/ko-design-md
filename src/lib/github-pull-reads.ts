@@ -63,14 +63,16 @@ export function githubReads(
     return body as Array<T>
   }
   return {
+    // One page only: a squash commit is linked to the PR that made it and
+    // rarely another, and a PR left off the page counts as none, which fails.
     pullsOf: async (sha) =>
       list<{
         number: number
-        merged_at: string | null
+        merged_at?: string | null
         merge_commit_sha: string | null
       }>(await get(`/commits/${sha}/pulls`), `the PRs of ${sha}`).map((p) => ({
         number: p.number,
-        merged: p.merged_at !== null,
+        merged: typeof p.merged_at === "string",
         mergeCommit: p.merge_commit_sha,
       })),
     commitsOf: async (pull) => {

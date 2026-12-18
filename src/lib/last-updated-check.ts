@@ -113,14 +113,18 @@ export async function exemptByPullMarks<T extends { file: string }>(
   marked: ReadonlySet<string>,
   marksOf: ((sha: string) => Promise<PullRequestMarks>) | null
 ): Promise<{ exempted: Array<T>; failed: Array<T> }> {
+  if (marksOf === null) {
+    return { exempted: [], failed: candidates.map((c) => c.issue) }
+  }
   const exempted: Array<T> = []
   const failed: Array<T> = []
   for (const { issue, shas } of candidates) {
-    let covered = marksOf !== null
+    let covered = true
     for (const sha of shas) {
-      if (!covered || marked.has(sha) || marksOf === null) continue
+      if (marked.has(sha)) continue
       const marks = await marksOf(sha)
       covered = marks.ok && marks.files.has(issue.file)
+      if (!covered) break
     }
     ;(covered ? exempted : failed).push(issue)
   }
