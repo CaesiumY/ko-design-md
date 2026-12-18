@@ -190,7 +190,7 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   socar: { chained: 48, literal: 0, scoped: 0 },
   // The 2 literals are `fill-default` and `fill-subtle` in the dark scope,
   // whose sccDark cells are opacity ramps.
-  teamsparta: { chained: 24, literal: 2, scoped: 0 },
+  teamsparta: { chained: 26, literal: 2, scoped: 0 },
   "vapor-ui": { chained: 71, literal: 1, scoped: 0 },
 }
 

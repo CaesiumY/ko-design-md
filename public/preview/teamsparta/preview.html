@@ -84,6 +84,26 @@
     --check-off-border: var(--sp-neutral-40);
     --check-off-bg: var(--sp-fill-default);
     --check-off-bg-hover: var(--sp-fill-subtle);
+    --sp-text-inverse: var(--sp-neutral-0);
+    --radio-on: var(--sp-brand-default);
+    --radio-on-hover: var(--sp-brand-strong);
+    --radio-off: var(--sp-neutral-40);
+    --radio-bg: var(--sp-fill-default);
+    --radio-bg-hover: var(--sp-fill-subtle);
+    --cal-nav-bg: var(--sp-neutral-0);
+    --cal-nav-bg-hover: var(--sp-neutral-10);
+    --cal-nav-border: var(--sp-neutral-30);
+    --cal-text: var(--sp-text-secondary);
+    --cal-bg-hover: var(--sp-background-subtle);
+    --cal-sel-bg: var(--sp-neutral-80);
+    --cal-sel-bg-hover: var(--sp-neutral-70);
+    --cal-sel-text: var(--sp-text-inverse);
+    --cal-mid-bg: var(--sp-neutral-20);
+    --cal-mid-bg-hover: var(--sp-neutral-30);
+    --cal-today-border: var(--sp-neutral-30);
+    --grabber: var(--sp-neutral-20);
+    --spinner: var(--sp-neutral-100);
+    --skeleton: oklch(0.328 0.100 252.6 / 0.06);
     --card-shadow: 0px 8px 24px 0px oklch(0.000 0.000 0 / 0.08), 0px 0px 4px 0px oklch(0.000 0.000 0 / 0.12);
 
     --bg: var(--sp-background-subtle);
@@ -204,6 +224,39 @@
   .switch input:checked { background: var(--switch-on); }
   .switch input:checked:hover { background: var(--switch-on-hover); }
   .switch input:checked::before { left: 18px; transform: none; }
+  .radio-group { display: grid; gap: 2px; }
+  .radio { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; user-select: none; color: var(--text); }
+  .radio input { appearance: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 1.5px solid var(--radio-off); border-radius: 50px; background: var(--radio-bg); display: grid; place-content: center; flex: 0 0 auto; }
+  .radio input:hover { background: var(--radio-bg-hover); }
+  .radio input::before { content: ""; width: 8px; height: 8px; border-radius: 50px; background: var(--radio-on); transform: scale(0); }
+  .radio input:checked { border-color: var(--radio-on); }
+  .radio input:checked::before { transform: scale(1); }
+  .radio input:checked:hover { border-color: var(--radio-on-hover); }
+  .radio input:checked:hover::before { background: var(--radio-on-hover); }
+  .cal { width: 280px; max-width: 100%; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: var(--text); font-size: 14px; font-weight: 800; }
+  .cal-nav { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 1px solid var(--cal-nav-border); border-radius: 50px; background: var(--cal-nav-bg); color: var(--text-2); font: inherit; font-size: 14px; line-height: 1; }
+  .cal-nav:hover { background: var(--cal-nav-bg-hover); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 0; }
+  .cal-dow { padding: 4px 0; text-align: center; color: var(--text-2); font-size: 11px; }
+  .cal-day { height: 36px; padding: 0; border: 1px solid transparent; border-radius: 50px; background: transparent; color: var(--cal-text); font: inherit; font-size: 13px; }
+  .cal-day:hover { background: var(--cal-bg-hover); }
+  .cal-day.today { border-color: var(--cal-today-border); }
+  .cal-day.mid { border-radius: 0; background: var(--cal-mid-bg); }
+  .cal-day.mid:hover { background: var(--cal-mid-bg-hover); }
+  .cal-day.sel { background: var(--cal-sel-bg); color: var(--cal-sel-text); font-weight: 700; }
+  .cal-day.sel:hover { background: var(--cal-sel-bg-hover); }
+  .sheet { width: 320px; max-width: 100%; padding: 8px 20px 20px; border: 1px solid var(--line-soft); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--surface); }
+  .grabber { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 50px; background: var(--grabber); }
+  .sheet-title { display: block; color: var(--text); font-size: 16px; font-weight: 800; }
+  .sheet .btn { width: 100%; margin-top: 16px; }
+  .spinner { width: 28px; height: 28px; border: 3px solid transparent; border-top-color: var(--spinner); border-right-color: var(--spinner); border-radius: 50px; animation: sp-spin 0.9s linear infinite; }
+  @keyframes sp-spin { to { transform: rotate(360deg); } }
+  .skel { width: 320px; max-width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .skel-box { height: 52px; border-radius: 16px; background: var(--skeleton); }
+  .skel-lines { display: grid; gap: 8px; }
+  .skel-line { height: 12px; border-radius: 50px; background: var(--skeleton); }
+  .skel-line.short { width: 60%; }
   .player-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
   .video { aspect-ratio: 16 / 9; border-radius: 16px; background: radial-gradient(circle at 50% 45%, oklch(0.621 0.251 24.0 / 0.22), transparent 54%), var(--sp-neutral-100); position: relative; display: grid; place-items: center; overflow: hidden; }
   .play { width: 72px; height: 72px; border-radius: 50px; background: var(--sp-neutral-0); color: var(--sp-brand-default); display: grid; place-items: center; }
@@ -217,6 +270,9 @@
   .dot { width: 26px; height: 26px; border-radius: 50px; display: grid; place-items: center; background: var(--sp-fill-subtle); color: var(--text-2); font-size: 11px; font-weight: 800; }
   .dot.done { background: var(--sp-status-success-default); color: var(--sp-neutral-0); }
   .dot.now { background: var(--sp-brand-default); color: var(--sp-neutral-0); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
   @media (max-width: 860px) {
     .dash, .dash-grid, .forms, .player-grid { grid-template-columns: minmax(0, 1fr); }
     .dash .sidebar { display: none; }
@@ -306,6 +362,19 @@
     --check-off-border: var(--sp-neutral-60);
     --check-off-bg: var(--sp-fill-default);
     --check-off-bg-hover: var(--sp-fill-subtle);
+    --sp-text-inverse: var(--sp-neutral-100);
+    --radio-off: var(--sp-neutral-60);
+    --cal-nav-bg: oklch(0.164 0.007 271.0 / 0);
+    --cal-nav-bg-hover: oklch(1.000 0.000 0.0 / 0.12);
+    --cal-nav-border: var(--sp-neutral-60);
+    --cal-sel-bg: var(--sp-neutral-20);
+    --cal-sel-bg-hover: var(--sp-neutral-30);
+    --cal-mid-bg: var(--sp-neutral-80);
+    --cal-mid-bg-hover: var(--sp-neutral-70);
+    --cal-today-border: var(--sp-neutral-60);
+    --grabber: var(--sp-neutral-80);
+    --spinner: var(--sp-neutral-0);
+    --skeleton: oklch(0.969 0.015 248.0 / 0.08);
     --card-shadow: 0px 18px 33px 0px oklch(0.000 0.000 0 / 0.02), 0px 8px 40px 0px oklch(0.000 0.000 0 / 0.10), 0px 0px 6px 0px oklch(0.000 0.000 0 / 0.10);
 
     --bg: var(--sp-background-subtle);
@@ -468,6 +537,57 @@
           <label class="check switch" for="notify"><input id="notify" type="checkbox" role="switch" checked=""><span>학습 알림 받기</span></label>
         </div>
       </div>
+      <div class="pv-cell">
+        <p class="pv-label">radio group (크기 가정)</p>
+        <div class="pv-stage">
+          <div class="radio-group" role="radiogroup" aria-label="수강 방식">
+            <label class="radio" for="mode-online"><input id="mode-online" type="radio" name="mode" checked=""><span>온라인 수강</span></label>
+            <label class="radio" for="mode-offline"><input id="mode-offline" type="radio" name="mode"><span>오프라인 수강</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">calendar (크기 가정)</p>
+        <div class="pv-stage">
+          <div class="cal">
+            <div class="cal-head"><button class="cal-nav" type="button" aria-label="이전 달">‹</button><span>2026년 6월</span><button class="cal-nav" type="button" aria-label="다음 달">›</button></div>
+            <div class="cal-grid">
+            <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
+            <span></span>
+            <button class="cal-day" type="button">1</button>
+            <button class="cal-day" type="button">2</button>
+            <button class="cal-day today" type="button">3</button>
+            <button class="cal-day" type="button">4</button>
+            <button class="cal-day" type="button">5</button>
+            <button class="cal-day" type="button">6</button>
+            <button class="cal-day" type="button">7</button>
+            <button class="cal-day sel" type="button">8</button>
+            <button class="cal-day mid" type="button">9</button>
+            <button class="cal-day mid" type="button">10</button>
+            <button class="cal-day mid" type="button">11</button>
+            <button class="cal-day sel" type="button">12</button>
+            <button class="cal-day" type="button">13</button>
+            <button class="cal-day" type="button">14</button>
+            <button class="cal-day" type="button">15</button>
+            <button class="cal-day" type="button">16</button>
+            <button class="cal-day" type="button">17</button>
+            <button class="cal-day" type="button">18</button>
+            <button class="cal-day" type="button">19</button>
+            <button class="cal-day" type="button">20</button>
+            <button class="cal-day" type="button">21</button>
+            <button class="cal-day" type="button">22</button>
+            <button class="cal-day" type="button">23</button>
+            <button class="cal-day" type="button">24</button>
+            <button class="cal-day" type="button">25</button>
+            <button class="cal-day" type="button">26</button>
+            <button class="cal-day" type="button">27</button>
+            <button class="cal-day" type="button">28</button>
+            <button class="cal-day" type="button">29</button>
+            <button class="cal-day" type="button">30</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -538,6 +658,35 @@
             <div class="week"><span class="dot">3</span><div><strong>3주차 · 자동화 프로젝트</strong><div class="course-sub">0/7 완료</div></div></div>
           </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">bottom sheet (크기 가정)</p>
+        <div class="pv-stage">
+          <div class="sheet">
+            <div class="grabber"></div>
+            <strong class="sheet-title">개강 알림을 받을까요?</strong>
+            <p class="course-sub">개강 하루 전에 알려 드립니다.</p>
+            <button class="btn btn-primary" type="button">알림 받기</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">spinner (크기와 속도 가정)</p>
+        <div class="pv-stage">
+          <div class="spinner" role="status" aria-label="불러오는 중"></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">skeleton (모양 가정)</p>
+        <div class="pv-stage">
+          <div class="skel" aria-hidden="true"><div class="skel-box"></div><div class="skel-lines"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
         </div>
       </div>
     </div>
