@@ -17,16 +17,15 @@ import {
   changedEntries,
   changedOn,
   checkLastUpdated,
-  exemptByPullMarks,
   isExempt,
   mergeMismatchNote,
-  pullRequestMarks,
+  settleExemptions,
 } from "../src/lib/last-updated-check"
 import { githubReads } from "../src/lib/github-pull-reads"
 import { defined } from "../src/lib/defined"
 import type {
   LastUpdatedIssue,
-  PullRequestMarks,
+  TrailerFinding,
 } from "../src/lib/last-updated-check"
 
 function git(...args: Array<string>): string {
@@ -162,13 +161,8 @@ async function main(): Promise<void> {
     }
   }
 
-  const issues: Array<LastUpdatedIssue> = []
-  const exempted: Array<LastUpdatedIssue> = []
   const warnings: Array<LastUpdatedIssue> = []
-  // Not exempt by the range's own trailers, but eligible for one from the PR
-  // behind an unmarked commit.
-  const prCandidates: Array<{ issue: LastUpdatedIssue; shas: Array<string> }> =
-    []
+  const findings: Array<TrailerFinding<LastUpdatedIssue>> = []
   for (const { file, edited: dirty } of entries) {
     // Deleted in this branch: nothing left to date.
     if (!existsSync(file)) continue
@@ -222,51 +216,28 @@ async function main(): Promise<void> {
       continue
     }
 
-    // Exempt only when every commit that touched this file is marked. One
-    // unmarked commit means somebody edited it for a reason a reader tracks.
-    //
     // An uncommitted edit cannot carry a trailer yet, so `!dirty` keeps it from
     // riding in on a sweep's exemption; no in-range commits is the same case.
     //
     // An unreadable frontmatter is never exempted: the trailer waives a date,
     // and here no date was judged at all.
     const shas = touching.map(([sha]) => defined(sha, "a commit hash"))
-    const eligible =
-      issue.rule !== "unreadable-frontmatter" && !dirty && shas.length > 0
-    if (eligible && shas.every((sha) => marked.has(sha))) {
-      exempted.push(issue)
-    } else if (eligible) {
-      prCandidates.push({ issue, shas })
-    } else {
-      issues.push(issue)
-    }
+    findings.push({
+      issue,
+      shas,
+      eligible:
+        issue.rule !== "unreadable-frontmatter" && !dirty && shas.length > 0,
+    })
   }
 
   // On a push to main the range is one squash commit, whose message can lack
-  // a trailer its PR's commits carried (see `pullRequestMarks`). The PR is
-  // read only for files that would fail, so a clean push makes no API call.
-  const reads = prCandidates.length > 0 ? githubReads(process.env) : null
-  const fromPull = new Map<string, Promise<PullRequestMarks>>()
-  const marksOf =
-    reads === null
-      ? null
-      : (sha: string): Promise<PullRequestMarks> => {
-          const known = fromPull.get(sha)
-          if (known) return known
-          const marks = pullRequestMarks(sha, reads).then((m) => {
-            console.log(
-              m.ok
-                ? `[last-updated] commit ${sha} lacks the trailer; read PR #${m.pull}'s commits for it.`
-                : `[last-updated] commit ${sha} lacks the trailer, and its PR was not read: ${m.reason}.`
-            )
-            return m
-          })
-          fromPull.set(sha, marks)
-          return marks
-        }
-  const byPull = await exemptByPullMarks(prCandidates, marked, marksOf)
-  exempted.push(...byPull.exempted)
-  issues.push(...byPull.failed)
+  // a trailer its PR's commits carried; `settleExemptions` reads that PR.
+  const { exempted, failed: issues } = await settleExemptions(
+    findings,
+    marked,
+    githubReads(process.env),
+    (line) => console.log(line)
+  )
 
   // Exempted findings are printed too, never swallowed: an exemption that reads
   // as a clean pass is how a sweep quietly ages the whole catalog.

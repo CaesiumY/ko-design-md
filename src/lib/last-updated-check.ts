@@ -109,7 +109,7 @@ export async function pullRequestMarks(
  * push to main, none is.
  */
 export async function exemptByPullMarks<T extends { file: string }>(
-  candidates: ReadonlyArray<{ issue: T; shas: ReadonlyArray<string> }>,
+  candidates: ReadonlyArray<Omit<TrailerFinding<T>, "eligible">>,
   marked: ReadonlySet<string>,
   marksOf: ((sha: string) => Promise<PullRequestMarks>) | null
 ): Promise<{ exempted: Array<T>; failed: Array<T> }> {
@@ -129,6 +129,66 @@ export async function exemptByPullMarks<T extends { file: string }>(
     ;(covered ? exempted : failed).push(issue)
   }
   return { exempted, failed }
+}
+
+/** A failing finding with the in-range commits that touched its file. */
+export interface TrailerFinding<T> {
+  issue: T
+  /** The commits in range that touched the file, newest first. */
+  shas: ReadonlyArray<string>
+  /** False when no trailer may waive it; the script decides which those are. */
+  eligible: boolean
+}
+
+/**
+ * Splits failing findings into exempted and failed by the `Skip-Last-Updated`
+ * trailer: on the commits in range (`marked`), and else on the commits of the
+ * PR behind each unmarked commit (`pullRequestMarks`). A finding is exempt only
+ * when every commit that touched its file is marked; one unmarked commit means
+ * somebody edited it for a reason a reader tracks.
+ *
+ * With `reads` null (see `githubReads`) only the range's own trailers count.
+ * Each squash commit's PR is read once, however many files it touched, and
+ * only when some finding needs it, so a push the range's trailers settle makes
+ * no API call. `log` gets one line for each PR read or not read.
+ */
+export async function settleExemptions<T extends { file: string }>(
+  findings: ReadonlyArray<TrailerFinding<T>>,
+  marked: ReadonlySet<string>,
+  reads: PullRequestReads | null,
+  log: (line: string) => void
+): Promise<{ exempted: Array<T>; failed: Array<T> }> {
+  const exempted: Array<T> = []
+  const failed: Array<T> = []
+  const candidates: Array<Omit<TrailerFinding<T>, "eligible">> = []
+  for (const { issue, shas, eligible } of findings) {
+    if (!eligible) failed.push(issue)
+    else if (shas.every((sha) => marked.has(sha))) exempted.push(issue)
+    else candidates.push({ issue, shas })
+  }
+  const fromPull = new Map<string, Promise<PullRequestMarks>>()
+  const marksOf =
+    reads === null
+      ? null
+      : (sha: string): Promise<PullRequestMarks> => {
+          const known = fromPull.get(sha)
+          if (known) return known
+          const marks = pullRequestMarks(sha, reads).then((m) => {
+            log(
+              m.ok
+                ? `[last-updated] commit ${sha} lacks the trailer; read PR #${m.pull}'s commits for it.`
+                : `[last-updated] commit ${sha} lacks the trailer, and its PR was not read: ${m.reason}.`
+            )
+            return m
+          })
+          fromPull.set(sha, marks)
+          return marks
+        }
+  const byPull = await exemptByPullMarks(candidates, marked, marksOf)
+  return {
+    exempted: [...exempted, ...byPull.exempted],
+    failed: [...failed, ...byPull.failed],
+  }
 }
 
 /** What git reports about the catalog files, gathered by the script. */
