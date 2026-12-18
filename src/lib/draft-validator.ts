@@ -1394,6 +1394,76 @@ export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
   })
 }
 
+/** The phrase that opens a `fonts:` line's comment when the stack is loaded for
+ *  a place outside the type scale (an emoji face, a marketing headline), so
+ *  `loaded-font-unused` does not report it. What follows it says the place. */
+export const OUT_OF_SCALE_FONT_NOTE = "타입 스케일 밖:"
+
+/**
+ * A `fonts:` stack the entry loads (`<stack>-src`) whose first face no
+ * `typography:` style names. A reader building a screen from the styles never
+ * asks for that face, so it downloads and shows nowhere: the gmarket body face
+ * sat unused this way. The stack's own line can say it is meant for a
+ * place outside the scale, by opening its comment with `OUT_OF_SCALE_FONT_NOTE`.
+ *
+ * An entry whose styles name no family at all leaves every face to the reader,
+ * so it is not judged; nor is a stack or style whose list `checkFontLists`
+ * cannot read.
+ */
+function checkLoadedFontsUsed(read: FrontmatterRead): Array<ValidationIssue> {
+  const styleFaces = entriesOf(findKey(read.keys, "typography")).flatMap(
+    (style) =>
+      entriesOf(style)
+        .filter((row) => row.key === "fontFamily" && !row.rows)
+        .map((row) => {
+          const list = tokenText(row)
+          return {
+            style: `typography.${style.key}`,
+            names: new Set(
+              (list === undefined ? null : readFamilyList(list).names)?.map(
+                (name) => name.toLowerCase()
+              )
+            ),
+          }
+        })
+  )
+  if (styleFaces.length === 0) return []
+  const loaded = new Set(
+    read.keys
+      .map(({ key }) => fontSrcStack(key))
+      .filter((stack) => stack !== undefined)
+  )
+  return entriesOf(findKey(read.keys, "fonts")).flatMap((row) => {
+    if (!loaded.has(row.key) || isAliasedMap(row)) return []
+    const list = tokenText(row)
+    const first =
+      list === undefined ? undefined : readFamilyList(list).names?.[0]
+    if (first === undefined) return []
+    const marked = (row.comment ?? "").startsWith(OUT_OF_SCALE_FONT_NOTE)
+    const users = styleFaces
+      .filter(({ names }) => names.has(first.toLowerCase()))
+      .map(({ style }) => `\`${style}\``)
+    const where = `line ${row.line}: \`fonts.${row.key}\``
+    if (users.length === 0 && !marked)
+      return [
+        block(
+          "loaded-font-unused",
+          "tokens",
+          `${where} is loaded by \`${row.key}-src\`, and no \`typography:\` style names its first face \`${first}\`, so a reader building screens from the styles never asks for it: the face downloads and shows nowhere. Name it in the styles that use it, or, if it is meant for a place outside the type scale (emoji, a marketing headline), open the comment on its \`fonts:\` line with \`${OUT_OF_SCALE_FONT_NOTE}\` and say that place (\`# ${OUT_OF_SCALE_FONT_NOTE} 이모지 글리프\`). If nothing uses it, remove the stack and its address.`
+        ),
+      ]
+    if (users.length > 0 && marked)
+      return [
+        block(
+          "out-of-scale-font-used",
+          "tokens",
+          `${where} says \`${OUT_OF_SCALE_FONT_NOTE}\`, and ${users.join(", ")} names its first face \`${first}\`, so the face is in the type scale and the note misleads the reader. Remove \`${OUT_OF_SCALE_FONT_NOTE}\` from the comment, or, if those styles should use another face, change their \`fontFamily\`.`
+        ),
+      ]
+    return []
+  })
+}
+
 /** The spec's component properties — `component_sub_tokens` in the pinned
  *  linter's `spec-config.yaml`, which the package does not export. A contract
  *  test compares the two, so a linter upgrade that changes the list fails until
@@ -2951,6 +3021,7 @@ export function validateDraft(
     issues.push(...scanFrontmatterTokens(read))
     issues.push(...checkTypographyStyles(read))
     issues.push(...checkFontLists(read))
+    issues.push(...checkLoadedFontsUsed(read))
     issues.push(...componentIssues)
     // The document the site builds, for callers that want it; null when the
     // site's build would refuse a value (a field rule above says which).

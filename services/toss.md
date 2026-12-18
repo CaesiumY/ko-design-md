@@ -2,7 +2,7 @@
 name: 토스
 slug: toss
 category: finance
-last_updated: "2026-12-12"
+last_updated: "2026-12-18"
 created_at: "2026-05-11"
 lang: ko
 logo: https://getdesign.kr/logos/toss.webp
@@ -198,7 +198,7 @@ opacity:
   disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용
   tds-disabled-opacity: 0.30
 fonts:
-  font-family-emoji: "Tossface"
+  font-family-emoji: "Tossface"   # 타입 스케일 밖: 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산
 font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css
 ---
 
