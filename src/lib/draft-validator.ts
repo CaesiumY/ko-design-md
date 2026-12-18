@@ -1352,6 +1352,25 @@ function fontListProblem(
   return `it has ${LIST_FAULTS}. Write names separated by single commas, each one either quoted whole or not at all.`
 }
 
+/** Each `typography:` style's `fontFamily` row, with its path. A nested map
+ *  under a style is `typography-style-shape`'s to name, so it is left out. */
+function typographyFamilyRows(
+  read: FrontmatterRead
+): Array<readonly [string, FrontmatterKey]> {
+  return entriesOf(findKey(read.keys, "typography")).flatMap((style) =>
+    entriesOf(style)
+      .filter((row) => row.key === "fontFamily" && !row.rows)
+      .map((row) => [`typography.${style.key}.${row.key}`, row] as const)
+  )
+}
+
+/** The family names a `fonts:` stack or a style's `fontFamily` holds, or null
+ *  when a browser would not read them as a font list. */
+function familyNames(row: FrontmatterKey): Array<string> | null {
+  const list = tokenText(row)
+  return list === undefined ? null : readFamilyList(list).names
+}
+
 /** Blocks a font list a browser would not take, in the `fonts:` stacks and in
  *  each `typography:` style's `fontFamily`. One bad name drops the whole list,
  *  its good names with it. `var()` is blocked though CSS takes it: the document
@@ -1362,13 +1381,7 @@ export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
   const stacks = entriesOf(findKey(read.keys, "fonts")).map(
     (row) => [`fonts.${row.key}`, row] as const
   )
-  const styles = entriesOf(findKey(read.keys, "typography")).flatMap((style) =>
-    entriesOf(style)
-      // A nested map under a style is `typography-style-shape`'s to name.
-      .filter((row) => row.key === "fontFamily" && !row.rows)
-      .map((row) => [`typography.${style.key}.${row.key}`, row] as const)
-  )
-  return [...stacks, ...styles].flatMap(([path, row]) => {
+  return [...stacks, ...typographyFamilyRows(read)].flatMap(([path, row]) => {
     // `aliased-map-value` names this one.
     if (isAliasedMap(row)) return []
     const list = tokenText(row)
@@ -1391,6 +1404,74 @@ export function checkFontLists(read: FrontmatterRead): Array<ValidationIssue> {
         `${where} is \`${list}\`, which a browser does not take as a font list, so not even its first face is asked for: ${why}`
       ),
     ]
+  })
+}
+
+/** The phrase that opens a `fonts:` line's comment when the stack is loaded for
+ *  a place outside the type scale (an emoji face, a marketing headline), so
+ *  `loaded-font-unused` does not report it. What follows it says the place. */
+export const OUT_OF_SCALE_FONT_NOTE = "타입 스케일 밖:"
+
+/**
+ * A `fonts:` stack the entry loads (`<stack>-src`) whose first face no
+ * `typography:` style names. A reader building a screen from the styles never
+ * asks for that face, so it downloads and shows nowhere. The stack's own line
+ * can say it is meant for a place outside the scale, by opening its comment
+ * with `OUT_OF_SCALE_FONT_NOTE` and naming the place after it. That note on a
+ * face a style does name, loaded or not, misleads the reader and is reported.
+ *
+ * An entry whose styles name no family at all leaves every face to the reader,
+ * so it is not judged; nor is an entry with a style whose list
+ * `checkFontLists` cannot read, or a stack whose list it cannot read.
+ */
+function checkLoadedFontsUsed(read: FrontmatterRead): Array<ValidationIssue> {
+  const styleRows = typographyFamilyRows(read).filter(
+    ([, row]) => !isAliasedMap(row)
+  )
+  const styles: Array<{ path: string; names: Set<string> }> = []
+  for (const [path, row] of styleRows) {
+    const names = familyNames(row)
+    // An unreadable style could name any face, and `unreadable-font-family`
+    // already blocks it.
+    if (!names) return []
+    styles.push({ path, names: new Set(names.map((n) => n.toLowerCase())) })
+  }
+  if (styles.length === 0) return []
+  const loaded = new Set(
+    read.keys
+      .map(({ key }) => fontSrcStack(key))
+      .filter((stack) => stack !== undefined)
+  )
+  return entriesOf(findKey(read.keys, "fonts")).flatMap((row) => {
+    if (isAliasedMap(row)) return []
+    const first = familyNames(row)?.[0]
+    if (first === undefined) return []
+    const comment = row.comment ?? ""
+    const noted = comment.startsWith(OUT_OF_SCALE_FONT_NOTE)
+    const place = noted
+      ? comment.slice(OUT_OF_SCALE_FONT_NOTE.length).trim()
+      : ""
+    const users = styles
+      .filter(({ names }) => names.has(first.toLowerCase()))
+      .map(({ path }) => `\`${path}\``)
+    const where = `line ${row.line}: \`fonts.${row.key}\``
+    if (users.length > 0 && noted)
+      return [
+        block(
+          "out-of-scale-font-used",
+          "tokens",
+          `${where} says \`${OUT_OF_SCALE_FONT_NOTE}\`, and ${users.join(", ")} names its first face \`${first}\`, so the face is in the type scale and the note misleads the reader. Remove \`${OUT_OF_SCALE_FONT_NOTE}\` from the comment, or, if those styles should use another face, change their \`fontFamily\`.`
+        ),
+      ]
+    if (users.length === 0 && loaded.has(row.key) && place === "")
+      return [
+        block(
+          "loaded-font-unused",
+          "tokens",
+          `${where} is loaded by \`${row.key}-src\`, and no \`typography:\` style names its first face \`${first}\`, so a reader building screens from the styles never asks for it: the face downloads and shows nowhere. Name it in the styles that use it, or, if it is meant for a place outside the type scale (emoji, a marketing headline), open the comment on its \`fonts:\` line with \`${OUT_OF_SCALE_FONT_NOTE}\` and say that place after it (\`# ${OUT_OF_SCALE_FONT_NOTE} 이모지 글리프\`). If nothing uses it, remove its address.`
+        ),
+      ]
+    return []
   })
 }
 
@@ -2951,6 +3032,7 @@ export function validateDraft(
     issues.push(...scanFrontmatterTokens(read))
     issues.push(...checkTypographyStyles(read))
     issues.push(...checkFontLists(read))
+    issues.push(...checkLoadedFontsUsed(read))
     issues.push(...componentIssues)
     // The document the site builds, for callers that want it; null when the
     // site's build would refuse a value (a field rule above says which).
