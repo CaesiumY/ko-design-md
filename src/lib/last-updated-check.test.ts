@@ -3,9 +3,12 @@ import {
   changedEntries,
   changedOn,
   checkLastUpdated,
+  exemptByPullMarks,
   isExempt,
   mergeMismatchNote,
+  pullRequestMarks,
 } from "./last-updated-check"
+import type { PullRequestMarks, PullRequestReads } from "./last-updated-check"
 
 function doc(lastUpdated: string | null): string {
   const lu = lastUpdated === null ? "" : `last_updated: "${lastUpdated}"\n`
@@ -479,5 +482,186 @@ describe("changedOn", () => {
     expect(
       changedOn({ edited: false, committed: null, today: "2026-11-08" })
     ).toBe("2026-11-08")
+  })
+})
+
+describe("pullRequestMarks", () => {
+  const SQUASH = "s0"
+  const marked = "Fix logos\n\nSkip-Last-Updated: only the logo extension"
+  const plain = "Tidy wording"
+
+  function reads(
+    over: Partial<PullRequestReads> & {
+      commits?: Array<{ sha: string; message: string; parents?: number }>
+      files?: Record<string, Array<string>>
+    } = {}
+  ): PullRequestReads {
+    const commits = over.commits ?? []
+    const files = over.files ?? {}
+    return {
+      pullsOf:
+        over.pullsOf ??
+        (() =>
+          Promise.resolve([
+            { number: 948, merged: true, mergeCommit: SQUASH },
+          ])),
+      commitsOf:
+        over.commitsOf ??
+        (() => Promise.resolve(commits.map((c) => ({ parents: 1, ...c })))),
+      filesOf: over.filesOf ?? ((sha) => Promise.resolve(files[sha] ?? [])),
+    }
+  }
+
+  it("exempts a file the PR's marked commit changed when the squash message lost the trailer", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [{ sha: "c1", message: marked }],
+        files: { c1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("exempts nothing when no PR commit carries the trailer either", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [{ sha: "c1", message: plain }],
+        files: { c1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({ ok: true, pull: 948, files: new Set() })
+  })
+
+  it("leaves out a file in the same PR that only an unmarked commit changed", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "c2", message: plain },
+        ],
+        files: { c1: ["services/a.md"], c2: ["services/b.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("leaves out a file that a marked and an unmarked commit both changed", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "c2", message: plain },
+        ],
+        files: { c1: ["services/a.md"], c2: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({ ok: true, pull: 948, files: new Set() })
+  })
+
+  it("does not count a merge of the base into the PR as an unmarked edit", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "m1", message: "Merge branch 'main'", parents: 2 },
+        ],
+        files: { c1: ["services/a.md"], m1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("refuses when no merged PR made the commit, or more than one did", async () => {
+    for (const pulls of [
+      [],
+      [{ number: 1, merged: false, mergeCommit: null }],
+      [{ number: 1, merged: true, mergeCommit: "another-squash" }],
+      [
+        { number: 1, merged: true, mergeCommit: SQUASH },
+        { number: 2, merged: true, mergeCommit: SQUASH },
+      ],
+    ]) {
+      const r = await pullRequestMarks(
+        SQUASH,
+        reads({ pullsOf: () => Promise.resolve(pulls) })
+      )
+      expect(r.ok).toBe(false)
+    }
+  })
+
+  it("refuses, naming the error, when the API cannot be read", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({ pullsOf: () => Promise.reject(new Error("HTTP 403")) })
+    )
+    expect(r).toEqual({
+      ok: false,
+      reason: expect.stringContaining("HTTP 403"),
+    })
+  })
+})
+
+describe("exemptByPullMarks", () => {
+  const issue = (file: string) => ({ file })
+  const marks =
+    (files: Record<string, Array<string>>) =>
+    (sha: string): Promise<PullRequestMarks> =>
+      Promise.resolve(
+        sha in files
+          ? { ok: true, pull: 1, files: new Set(files[sha]) }
+          : { ok: false, reason: "no PR" }
+      )
+
+  it("exempts a file every unmarked commit's PR marks", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1", "m1"] }],
+      new Set(["m1"]),
+      marks({ s1: ["services/a.md"] })
+    )
+    expect(r).toEqual({ exempted: [issue("services/a.md")], failed: [] })
+  })
+
+  it("fails a file one unmarked commit's PR does not mark", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1", "s2"] }],
+      new Set(),
+      marks({ s1: ["services/a.md"], s2: ["services/b.md"] })
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+
+  it("fails a file whose commit's PR was not read", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1"] }],
+      new Set(),
+      marks({})
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+
+  it("fails every file when no PR can be read, as off a push to main", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1"] }],
+      new Set(),
+      null
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
   })
 })
