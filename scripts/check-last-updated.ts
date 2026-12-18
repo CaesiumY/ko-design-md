@@ -8,7 +8,7 @@
 // commit that was merged (see `changedEntries` and `mergeMismatchNote`).
 //
 // The judgment lives in src/lib/last-updated-check.ts; this file is the git
-// and GitHub API plumbing around it.
+// plumbing around it; the GitHub API reads are src/lib/github-pull-reads.ts.
 //
 // Exits 1 when any file fails.
 import { execFileSync } from "node:child_process"
@@ -17,15 +17,16 @@ import {
   changedEntries,
   changedOn,
   checkLastUpdated,
+  exemptByPullMarks,
   isExempt,
   mergeMismatchNote,
   pullRequestMarks,
 } from "../src/lib/last-updated-check"
+import { githubReads } from "../src/lib/github-pull-reads"
 import { defined } from "../src/lib/defined"
 import type {
   LastUpdatedIssue,
   PullRequestMarks,
-  PullRequestReads,
 } from "../src/lib/last-updated-check"
 
 function git(...args: Array<string>): string {
@@ -57,90 +58,6 @@ function parseBase(argv: Array<string>): string {
   // string the workflow's `|| 'HEAD~1'` does not catch.
   if (!given || /^0{40}$/.test(given)) return given ? "HEAD~1" : "origin/main"
   return given
-}
-
-// GitHub lists at most this many commits for a PR. A PR at the cap may have
-// more, and a commit left unread could be the unmarked edit that keeps a file
-// from being exempt, so reading stops there.
-const PR_COMMIT_CAP = 250
-const PAGE = 100
-
-/**
- * The reads `pullRequestMarks` makes, against this repository with the run's
- * token. Null outside a GitHub Actions push, where nothing is read.
- */
-function githubReads(): PullRequestReads | null {
-  const env = process.env
-  if (env.GITHUB_EVENT_NAME !== "push") return null
-  const api = env.GITHUB_API_URL ?? "https://api.github.com"
-  const repo = env.GITHUB_REPOSITORY ?? ""
-  const token = env.GITHUB_TOKEN ?? ""
-  const get = async (path: string): Promise<unknown> => {
-    if (!repo || !token) {
-      throw new Error("GITHUB_REPOSITORY or GITHUB_TOKEN is not set")
-    }
-    const response = await fetch(`${api}/repos/${repo}${path}`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-    })
-    if (!response.ok) throw new Error(`GET ${path}: HTTP ${response.status}`)
-    return response.json()
-  }
-  const pages = async <T>(
-    path: string,
-    pick: (body: unknown) => Array<T>
-  ): Promise<Array<T>> => {
-    const all: Array<T> = []
-    for (let page = 1; ; page++) {
-      const sep = path.includes("?") ? "&" : "?"
-      const items = pick(
-        await get(`${path}${sep}per_page=${PAGE}&page=${page}`)
-      )
-      all.push(...items)
-      if (items.length < PAGE) return all
-    }
-  }
-  return {
-    pullsOf: async (sha) =>
-      (
-        (await get(`/commits/${sha}/pulls`)) as Array<{
-          number: number
-          merged_at: string | null
-        }>
-      ).map((p) => ({ number: p.number, merged: p.merged_at !== null })),
-    commitsOf: async (pull) => {
-      const commits = await pages(
-        `/pulls/${pull}/commits`,
-        (body) =>
-          body as Array<{
-            sha: string
-            commit: { message: string }
-            parents: Array<unknown>
-          }>
-      )
-      if (commits.length >= PR_COMMIT_CAP) {
-        throw new Error(
-          `PR ${pull} lists ${commits.length} commits, GitHub's cap, so some may be missing`
-        )
-      }
-      return commits.map((c) => ({
-        sha: c.sha,
-        message: c.commit.message,
-        parents: c.parents.length,
-      }))
-    },
-    filesOf: async (sha) =>
-      (
-        await pages(
-          `/commits/${sha}`,
-          (body) =>
-            (body as { files?: Array<{ filename: string }> }).files ?? []
-        )
-      ).map((f) => f.filename),
-  }
 }
 
 /** Today in the local timezone — the date an author would write by hand. */
@@ -250,7 +167,8 @@ async function main(): Promise<void> {
   const warnings: Array<LastUpdatedIssue> = []
   // Not exempt by the range's own trailers, but eligible for one from the PR
   // behind an unmarked commit.
-  const blocked: Array<{ issue: LastUpdatedIssue; shas: Array<string> }> = []
+  const prCandidates: Array<{ issue: LastUpdatedIssue; shas: Array<string> }> =
+    []
   for (const { file, edited: dirty } of entries) {
     // Deleted in this branch: nothing left to date.
     if (!existsSync(file)) continue
@@ -318,36 +236,37 @@ async function main(): Promise<void> {
     if (eligible && shas.every((sha) => marked.has(sha))) {
       exempted.push(issue)
     } else if (eligible) {
-      blocked.push({ issue, shas })
+      prCandidates.push({ issue, shas })
     } else {
       issues.push(issue)
     }
   }
 
-  // On a push to main the range is a squash commit, whose message is whatever
-  // the merge was handed; a trailer the PR's commits carried can be missing
-  // from it. Those commits are read only for files that would fail, so a
-  // clean push makes no API call, and a PR run or a local run never does.
-  const reads = blocked.length > 0 ? githubReads() : null
-  const fromPull = new Map<string, PullRequestMarks>()
-  for (const { issue, shas } of blocked) {
-    let covered = reads !== null
-    for (const sha of shas) {
-      if (!covered || marked.has(sha)) continue
-      let marks = fromPull.get(sha)
-      if (marks === undefined && reads !== null) {
-        marks = await pullRequestMarks(sha, reads)
-        fromPull.set(sha, marks)
-        console.log(
-          marks.ok
-            ? `[last-updated] commit ${sha} lacks the trailer; read PR #${marks.pull}'s commits for it.`
-            : `[last-updated] commit ${sha} lacks the trailer, and its PR was not read: ${marks.reason}.`
-        )
-      }
-      covered = marks?.ok === true && marks.files.has(issue.file)
-    }
-    ;(covered ? exempted : issues).push(issue)
-  }
+  // On a push to main the range is one squash commit, whose message can lack
+  // a trailer its PR's commits carried (see `pullRequestMarks`). The PR is
+  // read only for files that would fail, so a clean push makes no API call.
+  const reads = prCandidates.length > 0 ? githubReads(process.env) : null
+  const fromPull = new Map<string, Promise<PullRequestMarks>>()
+  const marksOf =
+    reads === null
+      ? null
+      : (sha: string): Promise<PullRequestMarks> => {
+          const known = fromPull.get(sha)
+          if (known) return known
+          const marks = pullRequestMarks(sha, reads).then((m) => {
+            console.log(
+              m.ok
+                ? `[last-updated] commit ${sha} lacks the trailer; read PR #${m.pull}'s commits for it.`
+                : `[last-updated] commit ${sha} lacks the trailer, and its PR was not read: ${m.reason}.`
+            )
+            return m
+          })
+          fromPull.set(sha, marks)
+          return marks
+        }
+  const byPull = await exemptByPullMarks(prCandidates, marked, marksOf)
+  exempted.push(...byPull.exempted)
+  issues.push(...byPull.failed)
 
   // Exempted findings are printed too, never swallowed: an exemption that reads
   // as a clean pass is how a sweep quietly ages the whole catalog.

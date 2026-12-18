@@ -32,8 +32,15 @@ export function isExempt(commitMessages: string): boolean {
  * reach the network itself.
  */
 export interface PullRequestReads {
-  /** The PRs GitHub links to a commit, and whether each was merged. */
-  pullsOf: (sha: string) => Promise<Array<{ number: number; merged: boolean }>>
+  /**
+   * The PRs GitHub links to a commit: whether each was merged, and the commit
+   * its merge made on the base (`merge_commit_sha`; for a squash, the squash).
+   */
+  pullsOf: (
+    sha: string
+  ) => Promise<
+    Array<{ number: number; merged: boolean; mergeCommit: string | null }>
+  >
   /** A PR's commits, each with its message and how many parents it has. */
   commitsOf: (
     pull: number
@@ -55,21 +62,25 @@ export type PullRequestMarks =
  * non-merge PR commit that changed it carries the trailer. Merge commits are
  * left out for the reason `git log --no-merges` leaves them out of the range.
  *
- * Anything but exactly one merged PR, or any read that fails, answers
- * `ok: false`, so the caller judges the squash commit on its own message.
+ * Only a merged PR whose merge made this very commit counts: GitHub also links
+ * a commit to PRs that merely contain it. Anything but exactly one such PR, or
+ * any read that fails, answers `ok: false`, so the caller judges the squash
+ * commit on its own message.
  */
 export async function pullRequestMarks(
   squash: string,
   reads: PullRequestReads
 ): Promise<PullRequestMarks> {
   try {
-    const merged = (await reads.pullsOf(squash)).filter((p) => p.merged)
+    const merged = (await reads.pullsOf(squash)).filter(
+      (p) => p.merged && p.mergeCommit === squash
+    )
     const [pull] = merged
     if (pull === undefined || merged.length > 1) {
       return {
         ok: false,
         reason:
-          `commit ${squash} is linked to ${merged.length} merged PR(s), ` +
+          `commit ${squash} was made by ${merged.length} PR merge(s), ` +
           "and only one can be read for trailers",
       }
     }
@@ -89,6 +100,31 @@ export async function pullRequestMarks(
     const message = error instanceof Error ? error.message : String(error)
     return { ok: false, reason: `the GitHub API could not be read: ${message}` }
   }
+}
+
+/**
+ * Splits the findings the range's own trailers did not exempt: a finding is
+ * exempt when, for every unmarked commit that touched its file, the PR behind
+ * that commit marks the file (`pullRequestMarks`). With no `marksOf`, as off a
+ * push to main, none is.
+ */
+export async function exemptByPullMarks<T extends { file: string }>(
+  candidates: ReadonlyArray<{ issue: T; shas: ReadonlyArray<string> }>,
+  marked: ReadonlySet<string>,
+  marksOf: ((sha: string) => Promise<PullRequestMarks>) | null
+): Promise<{ exempted: Array<T>; failed: Array<T> }> {
+  const exempted: Array<T> = []
+  const failed: Array<T> = []
+  for (const { issue, shas } of candidates) {
+    let covered = marksOf !== null
+    for (const sha of shas) {
+      if (!covered || marked.has(sha) || marksOf === null) continue
+      const marks = await marksOf(sha)
+      covered = marks.ok && marks.files.has(issue.file)
+    }
+    ;(covered ? exempted : failed).push(issue)
+  }
+  return { exempted, failed }
 }
 
 /** What git reports about the catalog files, gathered by the script. */

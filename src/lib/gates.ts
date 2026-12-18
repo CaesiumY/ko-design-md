@@ -146,14 +146,17 @@ interface WorkflowStep {
 // spelling passes: the token judges nothing locally or on a PR run, where the
 // check never reads the API, while another value or name could hand it a wider
 // credential without the line showing it.
-const READ_TOKEN = { name: "GITHUB_TOKEN", value: "${{ github.token }}" }
-const READS_GITHUB = new Set(["check:last-updated"])
+const READ_TOKEN = {
+  name: "GITHUB_TOKEN",
+  value: "${{ github.token }}",
+  script: "check:last-updated",
+}
 
 /**
  * Throws when a pre-build step sets something its line does not show: a key
  * outside `STEP_KEYS`, or an `env` variable the run line does not pass as an
  * argument (one it does pass, like `"$BASE_REF"`, is compared through the
- * step's `ciArgs`). `READ_TOKEN` is the one exception, on `READS_GITHUB`.
+ * step's `ciArgs`). `READ_TOKEN` is the one exception, on its own script.
  */
 function refuseHiddenSettings(
   step: WorkflowStep,
@@ -170,8 +173,7 @@ function refuseHiddenSettings(
   }
   for (const [name, value] of Object.entries(step.env ?? {})) {
     if (
-      script !== undefined &&
-      READS_GITHUB.has(script) &&
+      script === READ_TOKEN.script &&
       name === READ_TOKEN.name &&
       value === READ_TOKEN.value
     ) {
