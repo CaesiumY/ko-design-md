@@ -684,44 +684,40 @@ describe("settleExemptions, with GitHub stood in for (the push-to-main path)", (
     eligible: true,
   })
 
-  /** GitHub for one squash merge and the commits of its PR, answering each path by page. */
+  /** GitHub for one squash merge and the commits of its PR, answering each path. */
   function github(
     commits: Array<{ sha: string; message: string; files: Array<string> }>,
     status = 200
   ): { fetchJson: FetchJson; paths: Array<string> } {
     const paths: Array<string> = []
-    const routes: Record<string, (page: number) => ApiJson> = {
-      [`/commits/${SQUASH}/pulls`]: () => [
+    const routes: Record<string, ApiJson> = {
+      [`/commits/${SQUASH}/pulls`]: [
         {
           number: 948,
           merged_at: "2026-12-12T00:00:00Z",
           merge_commit_sha: SQUASH,
         },
       ],
-      "/pulls/948/commits": (page) =>
-        page === 1
-          ? commits.map((c) => ({
-              sha: c.sha,
-              commit: { message: c.message },
-              parents: [{}],
-            }))
-          : [],
+      "/pulls/948/commits": commits.map((c) => ({
+        sha: c.sha,
+        commit: { message: c.message },
+        parents: [{}],
+      })),
     }
     for (const c of commits) {
-      routes[`/commits/${c.sha}`] = (page) => ({
-        files: page === 1 ? c.files.map((filename) => ({ filename })) : [],
-      })
+      routes[`/commits/${c.sha}`] = {
+        files: c.files.map((filename) => ({ filename })),
+      }
     }
     const fetchJson: FetchJson = (url) => {
       const { pathname } = new URL(url)
       const path = pathname.replace("/repos/owner/repo", "")
       paths.push(path)
-      const page = Number(new URL(url).searchParams.get("page") ?? "1")
       const route = defined(routes[path], `a route for ${path}`)
       return Promise.resolve({
         ok: status === 200,
         status,
-        json: () => Promise.resolve(route(page)),
+        json: () => Promise.resolve(route),
       })
     }
     return { fetchJson, paths }
@@ -781,31 +777,34 @@ describe("settleExemptions, with GitHub stood in for (the push-to-main path)", (
     expect(lines).toEqual([])
   })
 
-  it("fails, saying why, when the token is missing or GitHub refuses", async () => {
-    for (const [env, status, why] of [
-      [{ ...PUSH, GITHUB_TOKEN: undefined }, 200, "GITHUB_TOKEN is not set"],
-      [PUSH, 403, "HTTP 403"],
-    ] as const) {
-      const { fetchJson } = github(
-        [{ sha: "c1", message: MARKED, files: ["services/a.md"] }],
-        status
-      )
-      const lines: Array<string> = []
-      const r = await settleExemptions(
-        [finding("services/a.md")],
-        new Set(),
-        githubReads(env, fetchJson),
-        (line) => lines.push(line)
-      )
-      expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
-      expect(lines).toEqual([
-        expect.stringMatching(
-          new RegExp(
-            `^\\[last-updated\\] commit ${SQUASH} lacks the trailer, and its PR was not read: .*${why}`
-          )
-        ),
-      ])
-    }
+  it.each([
+    [
+      "the token is missing",
+      { ...PUSH, GITHUB_TOKEN: undefined },
+      200,
+      "GITHUB_TOKEN is not set",
+    ],
+    ["GitHub refuses", PUSH, 403, "HTTP 403"],
+  ] as const)("fails, saying why, when %s", async (_, env, status, why) => {
+    const { fetchJson } = github(
+      [{ sha: "c1", message: MARKED, files: ["services/a.md"] }],
+      status
+    )
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md")],
+      new Set(),
+      githubReads(env, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
+    expect(lines).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^\\[last-updated\\] commit ${SQUASH} lacks the trailer, and its PR was not read: .*${why}`
+        )
+      ),
+    ])
   })
 
   it("reads the squash commit's PR once, however many files it touched", async () => {

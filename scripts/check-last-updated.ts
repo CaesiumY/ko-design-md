@@ -216,9 +216,6 @@ async function main(): Promise<void> {
       continue
     }
 
-    // Exempt only when every commit that touched this file is marked. One
-    // unmarked commit means somebody edited it for a reason a reader tracks.
-    //
     // An uncommitted edit cannot carry a trailer yet, so `!dirty` keeps it from
     // riding in on a sweep's exemption; no in-range commits is the same case.
     //
