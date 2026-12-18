@@ -27,6 +27,110 @@ export function isExempt(commitMessages: string): boolean {
   return /^Skip-Last-Updated:[ \t]*\S/m.test(commitMessages)
 }
 
+/**
+ * The GitHub reads `pullRequestMarks` makes, passed in so the judgment does not
+ * reach the network itself.
+ */
+export interface PullRequestReads {
+  /**
+   * The PRs GitHub links to a commit: whether each was merged, and the commit
+   * its merge made on the base (`merge_commit_sha`; for a squash, the squash).
+   */
+  pullsOf: (
+    sha: string
+  ) => Promise<
+    Array<{ number: number; merged: boolean; mergeCommit: string | null }>
+  >
+  /** A PR's commits, each with its message and how many parents it has. */
+  commitsOf: (
+    pull: number
+  ) => Promise<Array<{ sha: string; message: string; parents: number }>>
+  /** The paths a commit changed against its first parent. */
+  filesOf: (sha: string) => Promise<Array<string>>
+}
+
+export type PullRequestMarks =
+  | { ok: true; pull: number; files: ReadonlySet<string> }
+  | { ok: false; reason: string }
+
+/**
+ * The files the trailer exempts when it lives on the commits of the PR a squash
+ * commit came from rather than on the squash commit: a merge-API squash takes
+ * whatever message it is handed, so the trailer can be lost on the way to main.
+ *
+ * Judged as the range rule judges commits: a file is exempt only when every
+ * non-merge PR commit that changed it carries the trailer. Merge commits are
+ * left out for the reason `git log --no-merges` leaves them out of the range.
+ *
+ * Only a merged PR whose merge made this very commit counts: GitHub also links
+ * a commit to PRs that merely contain it. Anything but exactly one such PR, or
+ * any read that fails, answers `ok: false`, so the caller judges the squash
+ * commit on its own message.
+ */
+export async function pullRequestMarks(
+  squash: string,
+  reads: PullRequestReads
+): Promise<PullRequestMarks> {
+  try {
+    const merged = (await reads.pullsOf(squash)).filter(
+      (p) => p.merged && p.mergeCommit === squash
+    )
+    const [pull] = merged
+    if (pull === undefined || merged.length > 1) {
+      return {
+        ok: false,
+        reason:
+          `commit ${squash} was made by ${merged.length} PR merge(s), ` +
+          "and only one can be read for trailers",
+      }
+    }
+    const marked = new Set<string>()
+    const unmarked = new Set<string>()
+    for (const commit of await reads.commitsOf(pull.number)) {
+      if (commit.parents > 1) continue
+      const into = isExempt(commit.message) ? marked : unmarked
+      for (const file of await reads.filesOf(commit.sha)) into.add(file)
+    }
+    return {
+      ok: true,
+      pull: pull.number,
+      files: new Set([...marked].filter((f) => !unmarked.has(f))),
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return { ok: false, reason: `the GitHub API could not be read: ${message}` }
+  }
+}
+
+/**
+ * Splits the findings the range's own trailers did not exempt: a finding is
+ * exempt when, for every unmarked commit that touched its file, the PR behind
+ * that commit marks the file (`pullRequestMarks`). With no `marksOf`, as off a
+ * push to main, none is.
+ */
+export async function exemptByPullMarks<T extends { file: string }>(
+  candidates: ReadonlyArray<{ issue: T; shas: ReadonlyArray<string> }>,
+  marked: ReadonlySet<string>,
+  marksOf: ((sha: string) => Promise<PullRequestMarks>) | null
+): Promise<{ exempted: Array<T>; failed: Array<T> }> {
+  if (marksOf === null) {
+    return { exempted: [], failed: candidates.map((c) => c.issue) }
+  }
+  const exempted: Array<T> = []
+  const failed: Array<T> = []
+  for (const { issue, shas } of candidates) {
+    let covered = true
+    for (const sha of shas) {
+      if (marked.has(sha)) continue
+      const marks = await marksOf(sha)
+      covered = marks.ok && marks.files.has(issue.file)
+      if (!covered) break
+    }
+    ;(covered ? exempted : failed).push(issue)
+  }
+  return { exempted, failed }
+}
+
 /** What git reports about the catalog files, gathered by the script. */
 export interface GitChanges {
   /** Changed by this branch's commits: `diff base...HEAD`. */

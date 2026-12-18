@@ -192,6 +192,43 @@ describe("ciPreBuildSteps", () => {
     expect(() => ciPreBuildSteps(env)).toThrow(/STRICT/)
   })
 
+  it("lets the run's own read token through on the date check, which reads PRs on a push", () => {
+    const token = WORKFLOW.replace(
+      "          BASE_REF: origin/main\n",
+      "          BASE_REF: origin/main\n          GITHUB_TOKEN: ${{ github.token }}\n"
+    )
+    expect(ciPreBuildScripts(token)).toEqual([
+      "typecheck",
+      "check:last-updated",
+    ])
+  })
+
+  it("throws on that token anywhere else, or on any other token", () => {
+    for (const [where, line] of [
+      ["        run: pnpm typecheck\n", "GITHUB_TOKEN: ${{ github.token }}"],
+      [
+        "        run: pnpm typecheck\n",
+        "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+      ],
+    ] as const) {
+      const yaml = WORKFLOW.replace(
+        where,
+        `        env:\n          ${line}\n${where}`
+      )
+      expect(() => ciPreBuildSteps(yaml), line).toThrow(/GITHUB_TOKEN/)
+    }
+    for (const line of [
+      "GITHUB_TOKEN: ${{ secrets.ADMIN_PAT }}",
+      "GH_TOKEN: ${{ github.token }}",
+    ]) {
+      const yaml = WORKFLOW.replace(
+        "          BASE_REF: origin/main\n",
+        `          BASE_REF: origin/main\n          ${line}\n`
+      )
+      expect(() => ciPreBuildSteps(yaml), line).toThrow(/TOKEN/)
+    }
+  })
+
   it("reads each step's arguments as written in CI", () => {
     expect(ciPreBuildSteps(WORKFLOW)).toEqual([
       { script: "typecheck", args: [] },
