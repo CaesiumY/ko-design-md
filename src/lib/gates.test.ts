@@ -23,7 +23,6 @@ const STEPS: ReadonlyArray<GateStep> = [
   },
 ]
 
-/** Runs `STEPS` with the exit codes in `codes` (0 for the rest; null is none). */
 function harness(codes: Record<string, number | null>, keepGoing = false) {
   const ran: Array<string> = []
   const out: Array<string> = []
