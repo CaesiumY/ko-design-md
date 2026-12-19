@@ -1,7 +1,11 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { PREVIEW_HTML_AUTHOR_AGENT, readRepoFile } from "./skill-asset-paths"
+import {
+  PREVIEW_HTML_AUTHOR_AGENT,
+  readPreviewValidator,
+  readRepoFile,
+} from "./skill-asset-paths"
 
 const ROOT = process.cwd()
 
@@ -52,7 +56,7 @@ describe("/design-md catalog disclosure wiring", () => {
   // checks. The rubric's and skill's wording about it is not pinned.
   it("teaches the author the strip and the classes the validator checks", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    const validator = readPreviewValidator()
     const tokensCss = readRepoFile("public/preview/_runtime/tokens.css")
 
     // Author: the verbatim strip and both sentences. Without them the

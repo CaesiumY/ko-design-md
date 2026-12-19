@@ -1,4 +1,3 @@
-import { readdirSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
@@ -37,6 +36,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   RESEARCH_COLLECTOR_AGENT,
   readAsAgentReads,
+  readPreviewValidator,
   readRepoFile,
 } from "./skill-asset-paths"
 
@@ -85,7 +85,7 @@ const NUMBER_WORDS: Partial<Record<string, number>> = {
   ten: 10,
 }
 
-// Reads a threshold out of preview-validator.ts rather than restating it, so
+// Reads a threshold out of the validator rather than restating it, so
 // the doc assertions below are derived from the gate instead of duplicating
 // it. Hardcoding the numbers here would leave the tests green while the
 // prompts went stale on the next recalibration — the same drift this file
@@ -95,7 +95,8 @@ function validatorThreshold(source: string, name: string): number {
   const kib = source.match(new RegExp(`const ${name} = (\\d+) \\* 1024\\b`))
   if (kib) return Number(kib[1])
   const plain = source.match(new RegExp(`const ${name} = ([\\d.]+)`))
-  if (!plain) throw new Error(`${name} not found in preview-validator.ts`)
+  if (!plain)
+    throw new Error(`${name} not found in the preview-validator*.ts modules`)
   return Number(plain[1])
 }
 
@@ -504,7 +505,7 @@ describe("/design-md machine gates", () => {
   it("states the size gate's own thresholds in the rubric and author prompt", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    const validator = readPreviewValidator()
 
     // The rubric is the surface that states the gate in its real unit, so its
     // three byte figures must be the gate's own. The author deliberately gets
@@ -533,7 +534,7 @@ describe("/design-md machine gates", () => {
   it("joins the swatch-catalog and type-scale blocks to the rubric and author", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    const validator = readPreviewValidator()
 
     // The quoted prose, both sides.
     expect(rubric).toContain("not a swatch catalog")
@@ -574,7 +575,7 @@ describe("/design-md machine gates", () => {
   // stops pointing at the sentence the author was given.
   it("joins the dark swap-anchor block to the author prompt by phrase", () => {
     const previewAuthor = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    const validator = readPreviewValidator()
     // A phrase only this rule uses: a phrase another bullet also carries stays
     // green with the rule's own bullet deleted. It is looked for in the block
     // call, not the whole file, because the rule's header comment says it too —
@@ -596,10 +597,10 @@ describe("/design-md machine gates", () => {
   // each other (updating two and forgetting the third is the realistic
   // mistake), and the line must sit inside the raw hard cap it is supposed to
   // keep an author away from. The ratio-based reasoning behind the line
-  // lives beside the brotli constants in preview-validator.ts, where a
+  // lives beside the brotli constants in preview-validator-size.ts, where a
   // recalibration will be read.
   it("keeps the raw self-check line consistent and inside the raw cap", () => {
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    const validator = readPreviewValidator()
     const rawCapKib = validatorThreshold(validator, "BLOCK_RAW_BYTES")
 
     const surfaces = [
@@ -642,10 +643,7 @@ describe("/design-md machine gates", () => {
   it("keeps validator rule ids out of the skill prompts and rubrics", () => {
     // The validator is split over the `preview-validator*.ts` modules, and
     // each one names the ids it reports, so all of them are read.
-    const validator = readdirSync("src/lib")
-      .filter((f) => /^preview-validator.*(?<!\.test)\.ts$/.test(f))
-      .map((f) => readRepoFile(`src/lib/${f}`))
-      .join("\n")
+    const validator = readPreviewValidator()
     // The CLI defines a few ids of its own inline, as `rule: "…"` (a missing
     // preview file, an unreadable merged preview). They reach the same machine
     // report, so they must stay out of the same docs.

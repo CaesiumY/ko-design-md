@@ -48,7 +48,7 @@ advisory 로 다룬다(warn 만 내고 10점 총점은 건드리지 않는다). 
 가정을 밝혀야 하면 문장이 아니라 그 요소의 짧은 표지(`활성 (가정)`)로 한다. 요소가 화면 재현
 `.screen` 안이면 표지는 화면 재현 밖 칸의 이름표나 상태 이름표에 단다(더미 데이터 표기와 같은 규칙). 판정 근거도
 "한 화면에 세 번"이 아니다 — `Live Preview` · `Tokens` · `DESIGN.md` 세 탭은 배타적이라
-(`src/routes/services/$slug.tsx` 의 `DetailTabsList`) md 는 탭 하나 거리에 있다. 근거는
+(`src/routes/services/-components/detail-tabs.tsx` 의 `DetailTabsList`) md 는 탭 하나 거리에 있다. 근거는
 "프리뷰의 일은 설명이 아니라 시연" 이다.
 
 리멤버가 렌더 텍스트의 61% 가 설명인 채 10/10 을 받은 것이 그 축이 없던 시절의

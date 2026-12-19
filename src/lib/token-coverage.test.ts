@@ -3,7 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { auditOklch } from "./oklch-audit"
 import { readDefinitions, readReferenceRows } from "./oklch-drift"
-import { findFontSrcs } from "./preview-validator"
+import { findFontSrcs } from "./preview-validator-fonts"
 
 // Coverage ratchets for the token gates.
 //

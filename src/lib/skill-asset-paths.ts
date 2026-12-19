@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
 // Every repo-relative path under `.claude/` that a test asserts against, plus the
@@ -260,4 +260,17 @@ export function readAsAgentReads(path: string): string {
       throw new Error(`${named} is not in DESIGN_MD_STAGE_REFERENCES`)
     return stageReferenceBody(ref.path)
   })
+}
+
+/**
+ * The preview validator's source, read across every `preview-validator*.ts`
+ * module (tests aside), so a test that looks for a rule id, a message or a
+ * threshold finds it in whichever module holds that check.
+ */
+export function readPreviewValidator(): string {
+  return readdirSync(join(process.cwd(), "src/lib"))
+    .filter((f) => /^preview-validator.*(?<!\.test)\.ts$/.test(f))
+    .sort()
+    .map((f) => readRepoFile(`src/lib/${f}`))
+    .join("\n")
 }
