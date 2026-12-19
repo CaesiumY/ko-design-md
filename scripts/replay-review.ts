@@ -15,7 +15,8 @@
 // models on one prompt. --label names the output folder of these runs. --workflow and
 // --standards are git refs to read those files from: the working tree when
 // --workflow is omitted (the prompt being measured), origin/main for the
-// standards. --strip drops the standards' evidence bullets for those PRs,
+// standards; a PR that edits the standards needs --standards at its head.
+// --strip drops the standards' evidence bullets for those PRs,
 // which can quote the replayed PR's later findings.
 //
 // Run once per prompt with a different --label into the same --out; each run
@@ -122,6 +123,24 @@ try {
 } catch (error) {
   fail((error as Error).message)
 }
+// The bot reads the standards on disk as the PR left them, so a PR that edits them
+// replays only on its own head's copy.
+const standardsRef = git([
+  "rev-parse",
+  "--verify",
+  `${values.standards}^{commit}`,
+]).trim()
+if (
+  standardsRef !== head &&
+  git([
+    "diff",
+    "--name-only",
+    `${base}...${head}`,
+    "--",
+    STANDARDS_PATH,
+  ]).trim() !== ""
+)
+  fail(`--head changes ${STANDARDS_PATH}; pass --standards ${head.slice(0, 8)}`)
 const standards = stripEvidence(
   git(["show", `${values.standards}:${STANDARDS_PATH}`]),
   strip
@@ -166,6 +185,8 @@ const leftover = [
   .trim()
 if (leftover !== "")
   fail(`${repo} still has refs, remotes or reflog; delete it and run again`)
+// A clone whose gc stopped halfway still holds the later commits as loose objects.
+git(["gc", "-q", "--prune=now"], repo)
 
 // The bot is told the working tree may hold uncommitted edits and then reads
 // the committed standards instead; skip-worktree hides the overlay from git.
