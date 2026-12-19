@@ -1947,15 +1947,22 @@ function typographySection(raw: string): string {
   return next ? after.slice(0, next.index) : after
 }
 
+// What may stand right after an address that ends there: white space, a mark that
+// closes a quote, bracket or emphasis (`*`, `|` close bold and table cells), or a
+// character outside ASCII such as a Korean particle.
+const AFTER_ADDRESS = "[\\s`\"'<>)\\]}*|]|\\P{ASCII}"
+const ADDRESS_ENDS = new RegExp(
+  `^(?:$|${AFTER_ADDRESS}|[.,;:!?](?:$|${AFTER_ADDRESS}))`,
+  "u"
+)
+
 /**
- * Whether `text` writes `address` whole, not as the start of a longer one. The
- * address ends at the end of the text, at white space, at a closing mark or
- * quote, at a Korean letter, or at a full stop, comma, semicolon, colon or
- * mark that a space or the end follows. Anything else (a query `?v=2`,
- * `&display=swap`, a family chosen after `?family=`, `#x`, `.map`) goes on.
+ * Whether `text` writes `address` whole, not as the start of a longer one. It ends
+ * at the end of the text or at a character in `AFTER_ADDRESS`, with or without
+ * a full stop, comma, semicolon, colon or mark in between. Anything else (a query
+ * `?v=2`, `&display=swap`, a family chosen after `?family=`, `#x`, `.map`)
+ * goes on.
  */
-const ADDRESS_ENDS =
-  /^(?:$|[\s`"'<>)\]}]|\P{ASCII}|[.,;:!?](?:$|\s|\P{ASCII}))/u
 function writesAddress(text: string, address: string): boolean {
   let at = text.indexOf(address)
   while (at !== -1) {

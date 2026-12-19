@@ -437,11 +437,12 @@ type ReadSheet = (path: string) => string | undefined
  * in turn (the shared base sheet /preview/_runtime/tokens.css, which imports
  * the base face). `readSheet` gives the text of such a sheet by its path from
  * the root, or undefined when it has none; what it cannot give counts as
- * loading nothing. Unlike NOTICE's list, what counts is what both themes load:
- * what a `<link>` or `<style>` inside a `<template>`, or in a node a dark
- * variant swaps out, names is not taken, and neither is an @import below
- * another rule, since a browser ignores it; the latter is reported in
- * `lateImports`. Of the loads left, a sheet
+ * loading nothing. Unlike NOTICE's list, `loaded` holds what both themes load.
+ * What a `<link>` or `<style>` inside a `<template>`, or in a node a dark
+ * variant swaps out, names goes to `oneThemeOnly` instead (only its addresses
+ * that leave the site; a sheet on this site that only one theme links is not
+ * followed). An @import below another rule, which a browser ignores, is in
+ * neither and is reported in `lateImports`. Of the loads left, a sheet
  * address that does not parse as a URL is reported in `unparsed`.
  * Throws `UnreadableStylesheetError` as `externalFontUrls` does.
  */

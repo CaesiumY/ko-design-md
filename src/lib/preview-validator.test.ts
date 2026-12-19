@@ -3254,6 +3254,10 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
     })
 
     it.each([
+      ["bold that closes right after it", "**"],
+      ["a table cell's edge", " |"],
+      ["a full stop and a closing parenthesis", ".)"],
+      ["a comma and a closing backtick", ",`"],
       ["a closing backtick", "`"],
       ["a closing parenthesis", ")"],
       ["a sentence's full stop", "."],
