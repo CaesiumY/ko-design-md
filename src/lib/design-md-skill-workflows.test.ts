@@ -1,0 +1,110 @@
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import {
+  BOARD_PREP_ENV_CHECK_WORKFLOW,
+  DESIGN_MD_REFERENCES_DIR,
+  DESIGN_MD_SKILL,
+  WORKFLOWS_DIR,
+  readRepoFile,
+} from "./skill-asset-paths"
+import {
+  brandNames,
+  checkWorkflowScript,
+  unnamedWorkflowCalls,
+  workflowNamesIn,
+  workflowScriptName,
+} from "./workflow-script"
+import { WORKFLOW_TIERS } from "./workflow-tiers"
+
+// Contract tests for the saved workflows /design-md runs: each name its prose
+// runs has a script that answers to it, and every saved script takes its models
+// from the shared tier table and its work list from args. Wiring only.
+
+const scripts = () =>
+  readdirSync(join(process.cwd(), WORKFLOWS_DIR))
+    .filter((f) => f.endsWith(".js"))
+    .sort()
+    .map((f) => ({ file: f, source: readRepoFile(`${WORKFLOWS_DIR}/${f}`) }))
+
+const prose = () => [
+  readRepoFile(DESIGN_MD_SKILL),
+  ...readdirSync(join(process.cwd(), DESIGN_MD_REFERENCES_DIR))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)),
+]
+
+// Plain English words a prompt may use that are also a slug or a design
+// system's name; the entries' Korean names still count.
+const WORD_SLUGS = ["bezier", "greeting", "remember", "wanted"]
+
+// What people call a brand that no catalog file carries: short names, Latin
+// spellings, the company behind it and the front of a name (교보 of 교보문고).
+const NICKNAMES = [
+  "배민",
+  "우아한형제들",
+  "Woowa",
+  "멋사",
+  "Samsung",
+  "goorm",
+  "Karrot",
+  "Daangn",
+  "야놀자",
+  "Yanolja",
+  "Naver",
+  "네이버",
+  "교보",
+  "스파르타",
+]
+
+// Catalog slugs, the names their entries carry and the pieces of those names:
+// what a script must not say.
+const brands = () => [
+  ...NICKNAMES,
+  ...readdirSync(join(process.cwd(), "services"))
+    .filter((f) => f.endsWith(".md"))
+    .flatMap((f) => {
+      const text = readRepoFile(`services/${f}`)
+      const field = (key: string) =>
+        new RegExp(`^${key}:\\s*(.+?)\\s*$`, "m").exec(text)?.[1]
+      return [
+        f.replace(/\.md$/, ""),
+        ...[field("name"), field("design_system_name")].flatMap((n) =>
+          n ? brandNames(n) : []
+        ),
+      ]
+    })
+    .filter((b) => !WORD_SLUGS.includes(b.toLowerCase())),
+]
+
+describe("/design-md saved workflows", () => {
+  it("has saved scripts to check", () => {
+    expect(scripts().length).toBeGreaterThan(0)
+  })
+
+  it("names every script after its meta.name", () => {
+    for (const { file, source } of scripts())
+      expect(workflowScriptName(source), file).toBe(file.replace(/\.js$/, ""))
+  })
+
+  it("gives every name the skill runs a saved script", () => {
+    // A call the name reader cannot read would slip past this check unseen.
+    expect(prose().flatMap(unnamedWorkflowCalls)).toEqual([])
+    const run = [...new Set(prose().flatMap(workflowNamesIn))]
+    expect(run).toContain(
+      workflowScriptName(readRepoFile(BOARD_PREP_ENV_CHECK_WORKFLOW))
+    )
+    const saved = scripts().map(({ source }) => workflowScriptName(source))
+    expect(run.filter((name) => !saved.includes(name))).toEqual([])
+  })
+
+  it("holds every script to the tier table, args and the path rules", () => {
+    const list = brands()
+    const problems = scripts().flatMap(({ file, source }) =>
+      checkWorkflowScript(source, { tiers: WORKFLOW_TIERS, brands: list }).map(
+        (p) => `${file}: ${p}`
+      )
+    )
+    expect(problems).toEqual([])
+  })
+})

@@ -1,0 +1,684 @@
+import ts from "typescript"
+import { MODEL_NAME } from "./workflow-tiers"
+import type { WorkflowTier } from "./workflow-tiers"
+
+/**
+ * Wiring checks for a saved workflow script (`.claude/workflows/*.js`), read
+ * with the TypeScript parser so a model name inside prompt prose is told apart
+ * from one passed as a value. Each problem is one line saying what is wrong and
+ * where, for the contract test to print.
+ */
+
+type Options = {
+  /** The shared tier table every script's `TIER` constant must equal. */
+  tiers: Readonly<Record<string, WorkflowTier>>
+  /** Catalog slugs and brand names a script must not carry. */
+  brands: ReadonlyArray<string>
+}
+
+const parse = (source: string) =>
+  ts.createSourceFile("workflow.js", source, ts.ScriptTarget.Latest, true)
+
+// Syntax errors, which the parser recovers from without telling. The runtime
+// runs the body as an async function with `meta` exported, so it is read the
+// same way: `export` is blanked and the body wrapped, one line above. The
+// TypeScript parser names the line; the engine then compiles the body without
+// running it, which also catches rules the parser lets by (`await` in a plain
+// arrow, `break` outside a loop).
+const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
+  body: string
+) => () => Promise<void>
+const syntaxErrors = (source: string): Array<string> => {
+  const body = source.replace(/^export(?=\s)/m, "      ")
+  const last = source.split("\n").length
+  const parsed = (
+    ts.transpileModule(`async function workflow() {\n${body}\n}`, {
+      reportDiagnostics: true,
+      fileName: "workflow.js",
+    }).diagnostics ?? []
+  ).map((d) => {
+    const at =
+      d.file && d.start !== undefined
+        ? d.file.getLineAndCharacterOfPosition(d.start).line
+        : last
+    const message = ts.flattenDiagnosticMessageText(d.messageText, " ")
+    return `line ${Math.min(Math.max(at, 1), last)}: syntax error: ${message}`
+  })
+  if (parsed.length > 0) return parsed
+  try {
+    new AsyncFunction(body)
+    return []
+  } catch (e) {
+    return [`syntax error: ${e instanceof Error ? e.message : String(e)}`]
+  }
+}
+
+const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
+  visit(node)
+  node.forEachChild((child) => walk(child, visit))
+}
+
+// Only a top-level const carries a list from args: a let can be given another
+// list later, and a name declared inside a function would also vouch for a
+// top-level name it shadows.
+const isTopLevelConst = (d: ts.VariableDeclaration) =>
+  ts.isVariableDeclarationList(d.parent) &&
+  (d.parent.flags & ts.NodeFlags.Const) !== 0 &&
+  ts.isVariableStatement(d.parent.parent) &&
+  ts.isSourceFile(d.parent.parent.parent)
+
+// A tier table as JSON with tiers and fields in key order, so the order the
+// table is written in does not count.
+const byKey = <T>([a]: [string, T], [b]: [string, T]) => (a < b ? -1 : 1)
+const sorted = (table: Record<string, WorkflowTier>) =>
+  JSON.stringify(
+    Object.entries(table)
+      .sort(byKey)
+      .map(([name, tier]) => [name, Object.entries(tier).sort(byKey)])
+  )
+
+// The names a node binds, and whether it binds them at the top of the
+// script: a parameter, a declaration, a catch variable, a function or class.
+const boundNames = (n: ts.Node): { names: Array<string>; top: boolean } => {
+  if (ts.isParameter(n)) return { names: bindingNames(n.name), top: false }
+  if (ts.isVariableDeclaration(n))
+    return {
+      names: bindingNames(n.name),
+      top:
+        ts.isVariableDeclarationList(n.parent) &&
+        ts.isVariableStatement(n.parent.parent) &&
+        ts.isSourceFile(n.parent.parent.parent),
+    }
+  if (
+    (ts.isFunctionDeclaration(n) ||
+      ts.isFunctionExpression(n) ||
+      ts.isClassDeclaration(n) ||
+      ts.isClassExpression(n)) &&
+    n.name
+  )
+    return { names: [n.name.text], top: ts.isSourceFile(n.parent) }
+  return { names: [], top: false }
+}
+
+// Steps on one result, not on a list (agent(…).then(r => agent(…))).
+const PROMISE_STEPS = ["then", "catch", "finally"]
+
+// The names a declaration binds. With `plain`, a destructured name with a
+// default (`{ a = ["x"] } = args`) is left out, since it may hold the default.
+const bindingNames = (name: ts.BindingName, plain = false): Array<string> =>
+  ts.isIdentifier(name)
+    ? [name.text]
+    : name.elements.flatMap((e) =>
+        ts.isBindingElement(e) && !(plain && e.initializer)
+          ? bindingNames(e.name, plain)
+          : []
+      )
+
+// `Array.from({ length: n }, …)` runs n times, so n is the list to judge.
+const lengthOf = (e: ts.Expression): ts.Expression => {
+  const length =
+    ts.isObjectLiteralExpression(e) &&
+    e.properties.find(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        ts.isIdentifier(p.name) &&
+        p.name.text === "length"
+    )
+  return length && ts.isPropertyAssignment(length) ? length.initializer : e
+}
+
+// A function written in place, or a name declared as one, that calls agent().
+// Brackets and casts are looked through and either branch of `?:` counts.
+const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
+  let e = a
+  while (
+    ts.isParenthesizedExpression(e) ||
+    ts.isAsExpression(e) ||
+    ts.isSatisfiesExpression(e) ||
+    ts.isNonNullExpression(e)
+  )
+    e = e.expression
+  if (ts.isConditionalExpression(e))
+    return [e.whenTrue, e.whenFalse].some((b) => agentFunction(file, b, depth))
+  if (ts.isIdentifier(e)) {
+    const found = depth < 3 ? declaredAs(file, e.text) : undefined
+    return !!found && agentFunction(file, found, depth + 1)
+  }
+  return (
+    (ts.isArrowFunction(e) ||
+      ts.isFunctionExpression(e) ||
+      ts.isFunctionDeclaration(e)) &&
+    callsAgent(e)
+  )
+}
+
+// Objects a script could reach the agent() hook through.
+const GLOBALS = ["globalThis", "this", "window", "self", "global"]
+
+// A property name (`x.agent`) or an object key (`{ agent: … }`), not a value.
+const isKey = (n: ts.Identifier) =>
+  (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) ||
+  (ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+
+// What a name is declared as: a variable's initializer or a function.
+const declaredAs = (file: ts.SourceFile, name: string): ts.Node | undefined => {
+  let found: ts.Node | undefined
+  walk(file, (n) => {
+    if (ts.isFunctionDeclaration(n) && n.name?.text === name) found = n
+  })
+  return found ?? constInit(file, name)
+}
+
+const constInit = (file: ts.SourceFile, name: string) => {
+  let found: ts.Expression | undefined
+  walk(file, (n) => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.name.text === name &&
+      n.initializer
+    )
+      found = n.initializer
+  })
+  return found
+}
+
+const propName = (p: ts.ObjectLiteralElementLike) =>
+  p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
+    ? p.name.text
+    : undefined
+
+const prop = (obj: ts.ObjectLiteralExpression, name: string) => {
+  const p = obj.properties.find((q) => propName(q) === name)
+  return p && ts.isPropertyAssignment(p) ? p.initializer : undefined
+}
+
+type Literal =
+  string | number | undefined | Array<Literal> | { [key: string]: Literal }
+
+// `literal` reads only plain members, so a table is held to its written
+// values only when every member is a plain key with a string or a nested table.
+const writtenOut = (e: ts.Expression): boolean =>
+  ts.isStringLiteralLike(e) ||
+  (ts.isObjectLiteralExpression(e) &&
+    e.properties.every(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
+        writtenOut(p.initializer)
+    ))
+
+/** Turns a literal-only expression into a plain value, or `undefined`. */
+const literal = (e: ts.Expression | undefined): Literal => {
+  if (!e) return undefined
+  if (ts.isStringLiteralLike(e)) return e.text
+  if (ts.isNumericLiteral(e)) return Number(e.text)
+  if (ts.isArrayLiteralExpression(e)) return e.elements.map(literal)
+  if (ts.isObjectLiteralExpression(e))
+    return Object.fromEntries(
+      e.properties.map((p) => [
+        propName(p) ?? "",
+        ts.isPropertyAssignment(p) ? literal(p.initializer) : undefined,
+      ])
+    )
+  return undefined
+}
+
+const within = (n: ts.Node, outer: ts.Node | undefined) =>
+  !!outer && n.pos >= outer.pos && n.end <= outer.end
+
+const calleeName = (call: ts.CallExpression) =>
+  ts.isIdentifier(call.expression)
+    ? call.expression.text
+    : ts.isPropertyAccessExpression(call.expression) &&
+        ts.isIdentifier(call.expression.expression)
+      ? `${call.expression.expression.text}.${call.expression.name.text}`
+      : undefined
+
+const FAN_OUTS = [
+  "parallel",
+  "pipeline",
+  "Promise.all",
+  "Promise.allSettled",
+  "Promise.any",
+  "Promise.race",
+]
+
+const callsAgent = (node: ts.Node): boolean => {
+  let found = false
+  walk(node, (n) => {
+    if (ts.isCallExpression(n) && calleeName(n) === "agent") found = true
+  })
+  return found
+}
+
+const MUTATORS = ["push", "unshift", "splice", "fill", "copyWithin"]
+
+const SAME_ITEMS = ["map", "flatMap", "filter", "slice", "sort", "toSorted"]
+
+const LIST_OF = ["Object.keys", "Object.values", "Object.entries", "Array.from"]
+
+/** The identifier an expression chain like `args.a.map(f)` starts from. */
+const rootOf = (e: ts.Expression): string | undefined => {
+  if (ts.isIdentifier(e)) return e.text
+  if (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e))
+    return rootOf(e.expression)
+  if (ts.isCallExpression(e)) {
+    // Object.entries(args.a), Array.from(args.a): the list is the argument.
+    const callee = calleeName(e)
+    if (callee && LIST_OF.includes(callee) && e.arguments[0])
+      return rootOf(lengthOf(e.arguments[0]))
+    // A method that keeps to its own items (args.a.filter(…)) leads back to
+    // its receiver; one that can take items in (concat) has no known source.
+    // A map or flatMap that turns args' items into fixed words is not caught
+    // here.
+    return ts.isPropertyAccessExpression(e.expression) &&
+      SAME_ITEMS.includes(e.expression.name.text)
+      ? rootOf(e.expression.expression)
+      : undefined
+  }
+  if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
+  return undefined
+}
+
+const tierOf = (p: ts.SpreadAssignment) =>
+  ts.isPropertyAccessExpression(p.expression) &&
+  ts.isIdentifier(p.expression.expression) &&
+  p.expression.expression.text === "TIER"
+    ? p.expression.name.text
+    : undefined
+
+/** The script's `meta.name`, or `undefined` when meta has no literal name. */
+export function workflowScriptName(source: string): string | undefined {
+  const meta = constInit(parse(source), "meta")
+  if (!meta || !ts.isObjectLiteralExpression(meta)) return undefined
+  const name = literal(prop(meta, "name"))
+  return typeof name === "string" ? name : undefined
+}
+
+const LOOPS = [
+  ts.SyntaxKind.ForStatement,
+  ts.SyntaxKind.ForOfStatement,
+  ts.SyntaxKind.ForInStatement,
+  ts.SyntaxKind.WhileStatement,
+  ts.SyntaxKind.DoStatement,
+]
+
+// A backslash not starting an escape a prompt uses (\n \r \t \u \x, quotes).
+const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
+
+// A path from the root or home: /a/…, ~/a/…, not a URL (://) or a/b.
+const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])~?\/[\w.-]+\//
+const ABSOLUTE_INSIDE = /[\s"'`([=,:]~?\/[\w.-]+\//
+
+const PATH_PATTERNS: Array<[string, RegExp]> = [
+  ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
+  ["a home directory", /[\\/](?:Users|home)[\\/]/],
+  ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
+]
+
+// A Korean name may run on into a particle or a longer name (토스에서,
+// 토스뱅크), so only the start is bounded; that keeps 라인 out of 가이드라인.
+// Plain words that start with a name are taken out before matching. A name
+// that is itself a plain word (구름, 라인) still matches.
+const PLAIN_WORDS = [
+  "토스트",
+  "라인업",
+  "리디자인",
+  "리디렉트",
+  "리디렉션",
+  "라인 높이",
+  "라인 하이트",
+]
+
+// An all-caps name (LINE, SEED, KB) matches only in capitals, so the plain
+// words it spells (line, seed) stay usable.
+const brandPattern = (brand: string) => {
+  const text = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  if (!/^[\x20-\x7e]+$/.test(brand)) return new RegExp(`(?<![가-힣])${text}`)
+  const flags = /^[A-Z0-9]+$/.test(brand) ? "" : "i"
+  return new RegExp(`(?<![\\w-])${text}(?![\\w-])`, flags)
+}
+
+// Words in catalog names that say what a thing is, not whose it is.
+const NAME_WORDS = [
+  "design",
+  "system",
+  "ui",
+  "one",
+  "for",
+  "global",
+  "family",
+  "service",
+  "frame",
+  "shop",
+  "vibrant",
+  "전자",
+]
+
+/**
+ * The names a catalog name stands for: the whole name and each Latin or
+ * Hangul run in it (삼성 One UI → 삼성, LG전자 → LG, Kyobo Design System (KDS)
+ * → Kyobo, KDS), less the words in `NAME_WORDS` (a one-word name such as
+ * Vibrant included).
+ */
+export const brandNames = (name: string): Array<string> =>
+  [
+    name,
+    ...(
+      name.match(/[0-9]*[A-Za-z][A-Za-z0-9]*|[0-9]*[가-힣][가-힣0-9]*/g) ?? []
+    ).filter((w) => w !== name && w.length > 1),
+  ].filter((w) => !NAME_WORDS.includes(w.toLowerCase()))
+
+/** Every wiring problem in one saved workflow script; empty when it passes. */
+export function checkWorkflowScript(
+  source: string,
+  opts: Options
+): Array<string> {
+  const broken = syntaxErrors(source)
+  if (broken.length > 0) return broken
+  const file = parse(source)
+  const out: Array<string> = []
+  const line = (n: ts.Node) =>
+    file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
+
+  const meta = constInit(file, "meta")
+  const tier = constInit(file, "TIER")
+  if (!meta || !ts.isObjectLiteralExpression(meta))
+    return ["no literal `export const meta = { … }`"]
+  if (!tier || !ts.isObjectLiteralExpression(tier))
+    return ["no literal `const TIER = { … }` tier constant"]
+
+  const written = writtenOut(tier)
+  if (!written)
+    out.push(
+      "the TIER tier constant is not written out: every tier and field needs" +
+        " a plain key and a quoted value, with no spread or computed key"
+    )
+  const tierValue = literal(tier) as Record<string, WorkflowTier>
+  const tierName = ts.isVariableDeclaration(tier.parent)
+    ? tier.parent.name
+    : undefined
+  if (written && sorted(tierValue) !== sorted(opts.tiers))
+    out.push(
+      "the TIER tier constant differs from WORKFLOW_TIERS in src/lib/workflow-tiers.ts:" +
+        ` ${JSON.stringify(tierValue)}`
+    )
+
+  // A spread entry reads as undefined, so it is named as a phase with no model.
+  const phases = (literal(prop(meta, "phases")) ?? []) as Array<
+    { title?: string; model?: string } | undefined
+  >
+  // Required here, though Workflow takes a phase without one: it is what the
+  // agent calls below are held to, so a phase and its agents cannot drift.
+  for (const p of phases)
+    if (!p?.model)
+      out.push(
+        `meta phase "${p?.title}" has no model; give the tier model its agents get`
+      )
+
+  // Model names may appear only as values in TIER and in meta's phase entries.
+  walk(file, (n) => {
+    if (
+      ts.isStringLiteralLike(n) &&
+      MODEL_NAME.test(n.text) &&
+      !within(n, tier) &&
+      !within(n, meta)
+    )
+      out.push(`line ${line(n)}: model name "${n.text}" outside TIER and meta`)
+  })
+
+  // Names a list taken from args may travel under (`const list = args.a`,
+  // `const { a } = args`). The walk is in source order, so a declaration is
+  // seen before the fan-out that uses it.
+  const fromArgs = new Set(["args"])
+  const topLevel = new Set(
+    file.statements.flatMap((st) =>
+      ts.isVariableStatement(st)
+        ? st.declarationList.declarations.flatMap((d) => bindingNames(d.name))
+        : []
+    )
+  )
+  const overArgs = (e: ts.Expression | undefined) => {
+    const root = e && rootOf(e)
+    return !!root && fromArgs.has(root)
+  }
+
+  let agents = 0
+  walk(file, (n) => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      isTopLevelConst(n) &&
+      overArgs(n.initializer)
+    )
+      bindingNames(n.name, true).forEach((b) => fromArgs.add(b))
+    // The tier table is read from its literal, and options from agent() calls
+    // by that name, so TIER is used only as `...TIER.<tier>` and agent only as
+    // the callee; anything else (TIER.probe = …, const run = agent) could hand
+    // an agent a model the checks never saw.
+    if (
+      ts.isIdentifier(n) &&
+      n.text === "TIER" &&
+      n !== tierName &&
+      !isKey(n)
+    ) {
+      const p = n.parent
+      if (!(
+        ts.isPropertyAccessExpression(p) &&
+        p.expression === n &&
+        ts.isSpreadAssignment(p.parent)
+      ))
+        out.push(`line ${line(n)}: TIER used other than as ...TIER.<tier>`)
+    }
+    if (
+      ts.isIdentifier(n) &&
+      n.text === "agent" &&
+      !(ts.isCallExpression(n.parent) && n.parent.expression === n) &&
+      !isKey(n)
+    )
+      out.push(`line ${line(n)}: agent used other than by calling it`)
+    if (
+      (ts.isPropertyAccessExpression(n) &&
+        n.name.text === "agent" &&
+        GLOBALS.includes(n.expression.getText(file))) ||
+      (ts.isElementAccessExpression(n) &&
+        ts.isStringLiteralLike(n.argumentExpression) &&
+        n.argumentExpression.text === "agent")
+    )
+      out.push(`line ${line(n)}: agent reached through an object`)
+    // The work list is what the caller passed: args, and any name holding a
+    // list from it, is read, never changed.
+    if (
+      (ts.isBinaryExpression(n) &&
+        n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+        n.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+        fromArgs.has(rootOf(n.left) ?? "")) ||
+      (ts.isCallExpression(n) &&
+        ts.isPropertyAccessExpression(n.expression) &&
+        MUTATORS.includes(n.expression.name.text) &&
+        fromArgs.has(rootOf(n.expression.expression) ?? ""))
+    )
+      out.push(`line ${line(n)}: args changed in the script`)
+    // Sources are read by name, so a name that hides args or a top-level
+    // name inside a function would let a written list pass as that name.
+    const bound = boundNames(n)
+    for (const name of bound.names)
+      if (name === "args" || (!bound.top && topLevel.has(name)))
+        out.push(
+          `line ${line(n)}: "${name}" declared again inside the script; give it another name`
+        )
+    // A var hoists out of its block, so a list kept in one would be judged
+    // as a name declared inside a function.
+    if (
+      ts.isVariableDeclarationList(n) &&
+      !(n.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let))
+    )
+      out.push(`line ${line(n)}: var declares a name; use const or let`)
+    if (LOOPS.includes(n.kind))
+      out.push(
+        `line ${line(n)}: a loop; rounds are driven by the main conversation`
+      )
+    if (!ts.isCallExpression(n)) return
+    const name = calleeName(n)
+    if (name && FAN_OUTS.includes(name) && !overArgs(n.arguments[0]))
+      out.push(
+        `line ${line(n)}: ${name}() fans out over a list not taken from args`
+      )
+    // Any method handed a function that calls agent() runs it over its list
+    // (map, filter, some, Array.from({ length: 5 }, …)), so that list is held
+    // to args when it can be read here: a literal (`[…]`, `"…".split()`,
+    // `{ length: 5 }`) or a name declared at the top of the script. A
+    // callback's parameter or a name inside a function is not judged, and
+    // neither are recursion, reduce chains or a method reached another way
+    // (`list["map"](…)`, `Array.prototype.map.call(…)`); review sees those.
+    const callee = calleeName(n) ?? ""
+    if (
+      !(
+        ts.isCallExpression(n.parent) &&
+        FAN_OUTS.includes(calleeName(n.parent) ?? "")
+      ) &&
+      ts.isPropertyAccessExpression(n.expression) &&
+      !FAN_OUTS.includes(callee) &&
+      !PROMISE_STEPS.includes(n.expression.name.text) &&
+      n.arguments.some((a) => agentFunction(file, a))
+    ) {
+      const list = LIST_OF.includes(callee)
+        ? n.arguments[0] && lengthOf(n.arguments[0])
+        : n.expression.expression
+      const root = list && rootOf(list)
+      if (!root || (topLevel.has(root) && !fromArgs.has(root)))
+        out.push(
+          `line ${line(n)}: .${n.expression.name.text}() runs agents over a list not taken from args`
+        )
+    }
+    if (name !== "agent") return
+    agents++
+    const opt = n.arguments[1]
+    if (!opt || !ts.isObjectLiteralExpression(opt)) {
+      out.push(
+        `line ${line(n)}: agent() has no options object with ...TIER.<tier>`
+      )
+      return
+    }
+    // Any other way in (shorthand, a computed key, another spread) could set
+    // the model or effort past the tier, so only plain keys and tiers pass.
+    for (const p of opt.properties) {
+      if (ts.isSpreadAssignment(p)) {
+        if (!tierOf(p))
+          out.push(
+            `line ${line(n)}: agent() spreads something other than ...TIER.<tier>`
+          )
+        continue
+      }
+      if (ts.isComputedPropertyName(p.name)) {
+        out.push(`line ${line(n)}: agent() options use a computed key`)
+        continue
+      }
+      const key = ts.isShorthandPropertyAssignment(p)
+        ? p.name.text
+        : propName(p)
+      if (key === "model" || key === "effort")
+        out.push(
+          `line ${line(n)}: agent() sets ${key} itself; spread ...TIER.<tier>`
+        )
+    }
+    const tierKeys = opt.properties.flatMap((p) => {
+      const key = ts.isSpreadAssignment(p) ? tierOf(p) : undefined
+      return key ? [key] : []
+    })
+    if (tierKeys.length > 1)
+      out.push(
+        `line ${line(n)}: agent() spreads more than one tier; the last one wins`
+      )
+    const tierKey = tierKeys.at(-1)
+    if (!tierKey || !(tierKey in tierValue)) {
+      out.push(`line ${line(n)}: agent() does not spread a TIER tier`)
+      return
+    }
+    const phase = literal(prop(opt, "phase"))
+    const entry = phases.find((p) => p?.title === phase)
+    if (typeof phase !== "string" || !entry)
+      out.push(
+        `line ${line(n)}: agent() phase "${String(phase)}" is not a meta phase title`
+      )
+    else if (entry.model && entry.model !== tierValue[tierKey]?.model)
+      out.push(
+        `meta phase "${phase}" shows ${entry.model} but its agent gets TIER.${tierKey}`
+      )
+  })
+  if (agents === 0) out.push("no agent() call")
+
+  for (const [what, pattern] of PATH_PATTERNS)
+    if (pattern.test(source)) out.push(`carries ${what}`)
+  // Strings only, so regex literals pass. The value catches an escaped \\;
+  // the source catches a lone \ before a letter, which JS folds away (\e -> e).
+  walk(file, (n) => {
+    if (
+      !ts.isStringLiteralLike(n) &&
+      !ts.isTemplateHead(n) &&
+      !ts.isTemplateMiddle(n) &&
+      !ts.isTemplateTail(n)
+    )
+      return
+    if (n.text.includes("\\") || LONE_BACKSLASH.test(n.getText()))
+      out.push(`line ${line(n)}: a string carries a backslash path separator`)
+    // A path starting at / or ~/ inside a string. A piece joined after a value
+    // (`${D}/x/y`, `D + "/x/y"`) may start with /; that is a path under D.
+    const piece =
+      ts.isTemplateMiddle(n) ||
+      ts.isTemplateTail(n) ||
+      (ts.isBinaryExpression(n.parent) &&
+        n.parent.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+        n.parent.right === n &&
+        !ts.isStringLiteralLike(n.parent.left))
+    if ((piece ? ABSOLUTE_INSIDE : ABSOLUTE_PATH).test(n.text))
+      out.push(`line ${line(n)}: a string carries an absolute path`)
+  })
+  // A size after a number (500 KB) is a unit, not the brand KB.
+  const prose = PLAIN_WORDS.reduce(
+    (t, w) => t.replaceAll(w, ""),
+    source.replace(/\d[ \t]*[KMGT]B\b/g, "")
+  )
+  for (const brand of opts.brands)
+    if (brandPattern(brand).test(prose)) out.push(`names the brand "${brand}"`)
+
+  return out
+}
+
+// The argument object of each `Workflow({ … })` call; the lazy body still
+// spans a nested object, since it only stops at a brace closing the call.
+const WORKFLOW_CALL = /Workflow\s*\(\s*\{([^]*?)\}\s*\)/g
+const NAME_KEY = /(?<![\w.])name:\s*["']([\w-]+)["']/
+const PATH_KEY = /scriptPath:\s*["'][^"']*\.claude\/workflows\/([\w-]+)\.js["']/
+
+// An inline `script:` may carry its own meta name; it runs no saved script.
+// Nested objects (`args: { name: … }`) are dropped so only a top-level name counts.
+const topLevel = (body: string): string => {
+  const flat = body.replace(/\{[^{}]*\}/g, "")
+  return flat === body ? body : topLevel(flat)
+}
+
+const callName = (body = "") => {
+  const top = topLevel(body)
+  return (
+    PATH_KEY.exec(top)?.[1] ??
+    (/(?<![\w.])script:/.test(top) ? undefined : NAME_KEY.exec(top)?.[1])
+  )
+}
+
+/**
+ * Saved workflow names a skill's prose runs: `Workflow({ name: "x" … })` and
+ * `Workflow({ scriptPath: "…/.claude/workflows/x.js" … })`, keys in any order
+ * and either quote, in order, once each.
+ */
+export function workflowNamesIn(prose: string): Array<string> {
+  const names = [...prose.matchAll(WORKFLOW_CALL)].map((m) => callName(m[1]))
+  return [...new Set(names.filter((n): n is string => !!n))]
+}
+
+/** `Workflow({ … })` calls in prose that run no saved script by name or path. */
+export function unnamedWorkflowCalls(prose: string): Array<string> {
+  return [...prose.matchAll(WORKFLOW_CALL)]
+    .filter((m) => !callName(m[1]))
+    .map((m) => m[0])
+}
