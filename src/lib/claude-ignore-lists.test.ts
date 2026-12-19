@@ -5,8 +5,8 @@ import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import {
   claudeIgnoredDirs,
-  findUnlistedDirs,
   typecheckedFiles,
+  unlistedDirMessages,
 } from "./claude-ignore-lists"
 import { DESIGN_MD_OKLCH_TABLE_SCRIPT } from "./skill-asset-paths"
 
@@ -44,7 +44,7 @@ describe("this repository's .gitignore, eslint.config.js and tsconfig.json", () 
   it(
     "leave every .gitignore'd .claude/ folder out of lint and type-check",
     async () => {
-      const found = await findUnlistedDirs(dirs, eslint, tsconfig)
+      const found = await unlistedDirMessages(dirs, eslint, tsconfig)
       expect(found, found.join("\n")).toEqual([])
     },
     ESLINT_TIMEOUT
@@ -57,13 +57,13 @@ const DIRS = [".claude/cache", ".claude/skills/*-workspace"]
 // inline config has to claim .ts files for a missing `ignores` entry to show.
 function inlineEslint(ignores: Array<string>): ESLint {
   return new ESLint({
-    cwd: process.cwd(),
+    cwd: ROOT,
     overrideConfigFile: true,
     overrideConfig: [{ files: ["**/*.ts"] }, { ignores }],
   })
 }
 
-describe("findUnlistedDirs", () => {
+describe("unlistedDirMessages", () => {
   const tsconfig = {
     include: ["**/*.ts", ".claude/skills/**/*.ts"],
     exclude: [".claude/skills/*-workspace"],
@@ -74,12 +74,12 @@ describe("findUnlistedDirs", () => {
       ".claude/cache/**",
       ".claude/skills/*-workspace/**",
     ])
-    expect(await findUnlistedDirs(DIRS, eslint, tsconfig)).toEqual([])
+    expect(await unlistedDirMessages(DIRS, eslint, tsconfig)).toEqual([])
   })
 
   it("names the ESLint entry to add when a folder is linted", async () => {
     const eslint = inlineEslint([".claude/skills/*-workspace/**"])
-    const found = await findUnlistedDirs(DIRS, eslint, tsconfig)
+    const found = await unlistedDirMessages(DIRS, eslint, tsconfig)
     expect(found).toEqual([
       expect.stringContaining(
         'add ".claude/cache/**" to `ignores` in eslint.config.js'
@@ -92,7 +92,7 @@ describe("findUnlistedDirs", () => {
       ".claude/cache/**",
       ".claude/skills/*-workspace/**",
     ])
-    const found = await findUnlistedDirs(DIRS, eslint, {
+    const found = await unlistedDirMessages(DIRS, eslint, {
       ...tsconfig,
       exclude: [],
     })
@@ -128,7 +128,12 @@ describe("claudeIgnoredDirs", () => {
     { name: "a ** segment", line: ".claude/**/tmp/" },
     { name: "a ? wildcard", line: ".claude/cache?/" },
     { name: "a bracket class", line: ".claude/[ab]/" },
+    { name: "a .claude/ folder at any depth", line: "**/.claude/tmp/" },
+    { name: "the bare .claude folder", line: ".claude" },
+    { name: "a leading space, which gitignore keeps", line: " .claude/x/" },
   ])("refuses $name instead of skipping it", ({ line }) => {
-    expect(() => claudeIgnoredDirs(line)).toThrow(/claude-ignore-lists\.ts/)
+    expect(() => claudeIgnoredDirs(line)).toThrow(
+      /src\/lib\/claude-ignore-lists\.ts/
+    )
   })
 })

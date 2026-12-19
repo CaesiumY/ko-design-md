@@ -14,19 +14,22 @@ import type { ESLint } from "eslint"
 
 const HERE = "src/lib/claude-ignore-lists.ts"
 
-// Only the pattern shapes the probe below can stand in for. Anything else in
-// a `.claude/` line throws, so a new kind of entry is read here on purpose
-// rather than skipped and passed.
-const UNSUPPORTED = /^!|\*\*|[?[\]]/
+// Only the pattern shapes the probe below can stand in for. Any other line
+// that names `.claude` throws, so a new kind of entry is read here on purpose
+// rather than skipped and passed. A pattern that reaches into `.claude/`
+// without naming it (`*-workspace/`, `node_modules`) is not probed: those are
+// repository-wide entries, not the `.claude/` local folders this checks.
+const SUPPORTED = /^\.claude\/([^*?[\]!/]*\*?[^*?[\]!/]*\/)+$/
 
 /** The `.claude/` folders `.gitignore` ignores, without the trailing slash. */
 export function claudeIgnoredDirs(gitignore: string): Array<string> {
   return gitignore.split(/\r?\n/).flatMap((raw) => {
-    const line = raw.trim()
+    // gitignore drops trailing spaces only; a leading one is part of the name.
+    const line = raw.trimEnd()
     if (line === "" || line.startsWith("#")) return []
+    if (!line.includes(".claude")) return []
     const path = line.startsWith("/") ? line.slice(1) : line
-    if (!/^!?\.claude\//.test(path)) return []
-    if (UNSUPPORTED.test(path) || !path.endsWith("/")) {
+    if (!SUPPORTED.test(path)) {
       throw new Error(
         `.gitignore entry "${line}" is a shape ${HERE} cannot probe. ` +
           "Use a folder pattern ending in / with at most single * segments, " +
@@ -38,7 +41,7 @@ export function claudeIgnoredDirs(gitignore: string): Array<string> {
 }
 
 /** A file that would sit inside `dir`, its `*` segments filled in. */
-export function probeFile(dir: string): string {
+function probeFile(dir: string): string {
   return `${dir.replaceAll("*", "probe")}/probe.ts`
 }
 
@@ -78,7 +81,7 @@ export function typecheckedFiles(
  * One message per `.gitignore` folder that ESLint lints or tsc compiles, each
  * naming the entry to add and the file to add it to. Empty when all agree.
  */
-export async function findUnlistedDirs(
+export async function unlistedDirMessages(
   dirs: Array<string>,
   eslint: ESLint,
   tsconfig: object
