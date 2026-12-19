@@ -436,6 +436,21 @@ describe("the preview iframe runtime — links that go nowhere", () => {
     expect(window.location.href).toBe(URL)
   })
 
+  it("leaves a checkbox inside such a link to toggle", async () => {
+    const { window, press } = openLinks(
+      `<a href="#"><label><input type="checkbox" /> 알림</label></a>`
+    )
+    expect(await press("input")).toBe(false)
+    expect(window.document.querySelector("input")?.checked).toBe(true)
+  })
+
+  it("leaves a button inside such a link alone", async () => {
+    const { press } = openLinks(
+      `<a href="#"><button type="button">더 보기</button></a>`
+    )
+    expect(await press("button")).toBe(false)
+  })
+
   it("lets a link with a fragment go to it", async () => {
     const { window, press } = openLinks(
       `<a href="#section">구역</a><h2 id="section">구역</h2>`

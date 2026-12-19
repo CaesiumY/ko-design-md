@@ -227,12 +227,17 @@
   // A press on an `<a>` whose href is exactly "#" would carry the visitor to the
   // top of the document. That move is stopped, and only that move: a link with a
   // fragment goes where it says, and the press styles (:active, :focus) and the
-  // option choosing above still run.
+  // option choosing above still run. The nearest control the press landed on has
+  // to be the link itself: cancelling a press that landed on a checkbox or a
+  // button inside the link would undo that control's own action.
+  var PRESSABLE = "a[href], button, input, label, select, summary, textarea"
   document.addEventListener("click", function (e) {
     var target = e.target
     if (target === null || typeof target.closest !== "function") return
-    var link = target.closest("a[href]")
-    if (link !== null && link.getAttribute("href") === "#") e.preventDefault()
+    var hit = target.closest(PRESSABLE)
+    if (hit !== null && hit.matches("a") && hit.getAttribute("href") === "#") {
+      e.preventDefault()
+    }
   })
 
   // Fonts that arrive late
