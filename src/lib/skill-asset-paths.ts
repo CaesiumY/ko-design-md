@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
 // Every repo-relative path under `.claude/` that a test asserts against, plus the
@@ -225,4 +225,17 @@ export const ALL_SKILL_ASSET_PATHS = [
 
 export function readRepoFile(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8")
+}
+
+/**
+ * The preview validator's source, read across every `preview-validator*.ts`
+ * module (tests aside), so a test that looks for a rule id, a message or a
+ * threshold finds it in whichever module holds that check.
+ */
+export function readPreviewValidator(): string {
+  return readdirSync(join(process.cwd(), "src/lib"))
+    .filter((f) => /^preview-validator.*(?<!\.test)\.ts$/.test(f))
+    .sort()
+    .map((f) => readRepoFile(`src/lib/${f}`))
+    .join("\n")
 }

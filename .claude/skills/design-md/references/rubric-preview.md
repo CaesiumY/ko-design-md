@@ -190,7 +190,7 @@ other text on the screen is one of a closed list, and these are out of scope:
 Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it
 whether or not the design.md says the same thing. The detail page carries the token cards and the
-design.md itself in tabs beside this iframe (`DetailTabsList` in `src/routes/services/$slug.tsx`);
+design.md itself in tabs beside this iframe (`DetailTabsList` in `src/routes/services/-components/detail-tabs.tsx`);
 those tabs are exclusive, so the md is a tab away rather than on screen at once, and that is not the
 reason a caption goes. It goes because **a preview demonstrates and the md states**.
 

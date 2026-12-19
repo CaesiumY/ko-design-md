@@ -885,10 +885,19 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // judge the run on a plain line while a gradient line beside it sat on
   // something darker.
   const readings = lines.map((line) => readLine(line, fg))
-  const floor = readings.reduce((a, b) =>
+  // A line held for a reason of its own has a reading that is not its value:
+  // what is over it or under it was left out. So it is not ranked. The run is
+  // judged on the lines that have no reason, and a held line is a contender
+  // whenever those lines do not already fail. With no such line, every line
+  // is ranked as read, and the run is held anyway.
+  const known = readings.filter((r) => r.blockers.length === 0)
+  const unknown = readings.filter((r) => r.blockers.length > 0)
+  const allHeld = known.length === 0
+  const ranked = allHeld ? readings : known
+  const floor = ranked.reduce((a, b) =>
     b.weakest.ratio < a.weakest.ratio ? b : a
   )
-  const ceiling = readings.reduce((a, b) => (b.strongest < a.strongest ? b : a))
+  const ceiling = ranked.reduce((a, b) => (b.strongest < a.strongest ? b : a))
   // Where along a gradient the text sits is not known, so the run is judged
   // only when both ends of its interval agree — a plain line failing at 4.00
   // fails the run however a split gradient line beside it falls. When the ends
@@ -903,14 +912,17 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // line, so a line that might be weaker can only pull it lower, and whatever
   // holds that line cannot lift the run to a pass.
   const capFails = judge(ceiling.strongest, threshold) === "fail"
-  const contenders = readings.filter(
-    (r) => r === ceiling || (!capFails && r.weakest.ratio < ceiling.strongest)
-  )
+  const contenders = [
+    ...ranked.filter(
+      (r) => r === ceiling || (!capFails && r.weakest.ratio < ceiling.strongest)
+    ),
+    ...(capFails || allHeld ? [] : unknown),
+  ]
 
   // The blockers describe the lines the verdict rests on, plus whatever holds
   // for the whole run. NOT the union of every line's: that would let one
-  // unreadable line withhold a verdict the rest of the run can support, which
-  // hides failures rather than reporting them.
+  // unreadable line withhold a failure the rest of the run already makes,
+  // which hides failures rather than reporting them.
   const blockers = [
     ...new Set([
       ...sample.blockers,
@@ -925,7 +937,12 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // certainly no stronger than that line, so the pair is one a fix has to
   // move. Every other run — a pass, a borderline, a held one — reports the
   // weakest it could be, the number its verdict still has to survive.
-  const chosen = blockers.length === 0 && capFails ? ceiling : floor
+  // A held line that could be weaker counts here at the one reading it has.
+  const weakest = contenders.reduce(
+    (a, b) => (b.weakest.ratio < a.weakest.ratio ? b : a),
+    floor
+  )
+  const chosen = blockers.length === 0 && capFails ? ceiling : weakest
   const ratio = chosen.weakest.ratio
   return {
     ratio,
@@ -983,7 +1000,7 @@ function readLine(
     strongest,
     rootTransparent: backdrops.some((b) => b.rootTransparent),
     // A stack that cannot be listed is read as one backdrop, its images left
-    // out, and ranked by it — the same as any other held line.
+    // out, and held like any other line with a reason (see `evaluateText`).
     blockers: [
       ...line.blockers,
       ...(blocker === null ? [] : [blocker]),
