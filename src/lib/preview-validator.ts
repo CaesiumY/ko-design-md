@@ -214,10 +214,11 @@ const DISCLAIMER_NON_AFFILIATION = "제휴·후원 관계가 없습니다"
 const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 
 // A preview may legitimately render a government identifier — KRDS documents the
-// seal and the official-site strip as components (services/krds.md:236, :331), and
-// removing them would stop the preview demonstrating what it exists to show. What
-// it must not do is render one with nothing saying it is a display sample: the
-// same file is a standalone, indexable page that a non-government site hosts.
+// seal and the official-site strip as components (`services/krds.md`,
+// `government-identifier-strip` and `header-brand-block`), and removing them
+// would stop the preview demonstrating what it exists to show. What it must not
+// do is render one with nothing saying it is a display sample: the same file is
+// a standalone, indexable page that a non-government site hosts.
 // Kept to a few high-signal literals so this does not fire on ordinary prose.
 //
 // The question is answered structurally — see `unlabelledGovernmentIdentifiers`
@@ -265,8 +266,8 @@ const GOVERNMENT_IDENTIFIER_TEXT = [
 const GOVERNMENT_IDENTIFIER_CLASS = "seal"
 const DUMMY_CAPTION_CLASS = "catalog-dummy"
 // Marks an element as the catalog's own attribution rather than a display
-// sample. `services/krds.md:486` makes the footer the one sanctioned slot for
-// source attribution, so the footer's `대한민국정부 — KRDS` heading is a true
+// sample. The Don'ts in `services/krds.md` make the footer the one sanctioned
+// slot for source attribution, so the footer's `대한민국정부 — KRDS` heading is a true
 // statement about who publishes KRDS — captioning it "표시 예시" would write a
 // falsehood. The marker says "this answers the question a caption answers, and
 // it answers it by being accurate rather than by disclaiming".

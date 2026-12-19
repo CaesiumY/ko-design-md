@@ -203,6 +203,18 @@ describe("lintComments", () => {
     ])
   })
 
+  it("blocks a file and line reference, in backticks too, since lines move", () => {
+    const source = [
+      "// The footer slot is set at services/krds.md:486.",
+      "// See `src/lib/contrast.ts:120` for the knee.",
+      "// A time like 10:30 and a port like localhost:3000 are not lines.",
+    ].join("\n")
+    expect(lintComments("a.ts", source)).toEqual([
+      { line: 1, reason: "file and line reference: services/krds.md:486" },
+      { line: 2, reason: "file and line reference: src/lib/contrast.ts:120" },
+    ])
+  })
+
   it("counts lines by line feeds alone", () => {
     const source = 'const s = "a\u2028b"\n// see #9\n'
     expect(lintComments("a.ts", source)).toEqual([
