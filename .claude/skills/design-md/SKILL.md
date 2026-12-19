@@ -134,7 +134,7 @@ category: {category}
 lang: ko
 cache_dir: {absolute path to .claude/cache/design-md/{slug}/}
 
-Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If crawl_corpus_path is not "none", read that corpus next as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only if crawl_corpus_path is "none" AND fewer than 2 URLs return 2xx.
+Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If crawl_corpus_path is not "none", read that corpus next as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only if crawl_corpus_path is "none" and fewer than 2 URLs return 2xx.
 ```
 
 After the agent returns, `Read` `{cache_dir}/research.md`.
@@ -447,7 +447,7 @@ These stay in order, each for the reason given:
 
 - Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
-- Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in Concurrent places run at the same time.
+- Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in the **Concurrent places** section run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.
 - Write outside `cache_dir` from any subagent. Subagents have constrained tool access for this reason; respect that.
 

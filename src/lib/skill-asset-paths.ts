@@ -242,7 +242,7 @@ export const STAGE_REFERENCE_POINTER =
 /** A stage reference's text below its `# ` title line, as the body takes it in. */
 export function stageReferenceBody(path: string): string {
   return readRepoFile(path)
-    .replace(/^# [^\n]*\r?\n\r?\n/, "")
+    .replace(/^# [^\n]*\n\r?\n/, "")
     .replace(/\r?\n$/, "")
 }
 
@@ -253,9 +253,10 @@ export function stageReferenceBody(path: string): string {
  * stored. A pointer to a file missing from `DESIGN_MD_STAGE_REFERENCES` throws.
  */
 export function readAsAgentReads(path: string): string {
+  const dir = path.slice(0, path.lastIndexOf("/") + 1)
   return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, name) => {
-    const ref = DESIGN_MD_STAGE_REFERENCES.find((r) =>
-      r.path.endsWith(`/references/${name}`)
+    const ref = DESIGN_MD_STAGE_REFERENCES.find(
+      (r) => r.path === `${dir}references/${name}`
     )
     if (ref === undefined)
       throw new Error(`references/${name} is not in DESIGN_MD_STAGE_REFERENCES`)
