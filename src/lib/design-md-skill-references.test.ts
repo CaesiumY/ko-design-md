@@ -35,6 +35,15 @@ describe("/design-md stage references", () => {
     }
   })
 
+  // A pointer glued under a list item reads as that item's aside.
+  it("sets each pointer apart as its own paragraph", () => {
+    const lines = readRepoFile(DESIGN_MD_SKILL).split(/\r?\n/)
+    lines.forEach((line, i) => {
+      if (line.match(STAGE_REFERENCE_POINTER) === null) return
+      expect([lines[i - 1], lines[i + 1]], line).toEqual(["", ""])
+    })
+  })
+
   // The agent reads the whole body on every call; the stage detail waits in
   // the references until its stage.
   it("keeps the body at 500 lines or fewer", () => {
