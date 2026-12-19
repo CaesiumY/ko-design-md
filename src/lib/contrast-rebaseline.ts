@@ -507,7 +507,7 @@ export function rewriteRecord(
     values.held
   )
   // Only the run a test ties to the classified run. The totals sentence names
-  // its run beside the day that run measured, so it is written with the day
+  // its run beside the day that run was created, so it is written with the day
   // (`writeDates`) or not at all, never half of it.
   doc.phrase(
     doc.section(BORDERLINE_SECTION),
@@ -534,7 +534,7 @@ const LIST_END = new RegExp(
 )
 
 /**
- * The places that pair a run with the day it measured. The totals sentence
+ * The places that pair a run with the day it was created. The totals sentence
  * and the three headings always take the new day; the dated recount lists
  * take the run only when `listed`, since each of them states what the bands
  * looked like in every run it names.

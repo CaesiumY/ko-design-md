@@ -241,7 +241,7 @@ describe("the published-pair tables against the recorded totals", () => {
   }
 
   const HOW =
-    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from (a push made after merging the newest main; docs/preview-contrast-baseline.md, 슬러그별 총계) — it rewrites the totals, both pair tables, the hold-reason table, src/lib/contrast-classified-run.json and the borderline section's '입력은 run' id from that run's contrast-report artifact, and, when gh can say the day the run measured, the totals sentence's date and run, the recount dates in the headings and (if the tolerance bands held) the dated recount lists; it lists the judgement prose it leaves for you, those dated places among it when the day is unknown"
+    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from (a push made after merging the newest main; docs/preview-contrast-baseline.md, 슬러그별 총계) — it rewrites the totals, both pair tables, the hold-reason table, src/lib/contrast-classified-run.json and the borderline section's '입력은 run' id from that run's contrast-report artifact, and, when gh can say the day the run was created, the totals sentence's date and run, the recount dates in the headings and (if the tolerance bands held) the dated recount lists; it lists the judgement prose it leaves for you, those dated places among it when the day is unknown"
 
   const cases = [
     {
