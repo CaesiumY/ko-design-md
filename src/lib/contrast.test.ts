@@ -606,7 +606,7 @@ describe("evaluateText — a blocker belongs to the line it came from", () => {
       blockers: [],
     })
 
-  it("does not let a stronger line's blocker withhold the verdict", () => {
+  it("does not let a held line's blocker withhold a failure the plain lines already make", () => {
     // The weak first line sits on a plain surface; the stronger second line
     // sits over a painted `::before`, which says nothing about the first.
     const got = twoLines([
@@ -617,7 +617,7 @@ describe("evaluateText — a blocker belongs to the line it came from", () => {
     expect(got.blockers).toEqual([])
   })
 
-  it("does hold when the blocker is on the line the verdict rests on", () => {
+  it("holds a run on a held line's blocker when the plain lines pass", () => {
     const got = twoLines([
       { stack: [opaque(80, 80, 80)], blockers: ["pseudo-background"] },
       { stack: [opaque(255, 255, 255)], blockers: [] },

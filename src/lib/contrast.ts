@@ -921,8 +921,8 @@ export function evaluateText(sample: RawTextSample): Measurement {
 
   // The blockers describe the lines the verdict rests on, plus whatever holds
   // for the whole run. NOT the union of every line's: that would let one
-  // unreadable line withhold a verdict the rest of the run can support, which
-  // hides failures rather than reporting them.
+  // unreadable line withhold a failure the rest of the run already makes,
+  // which hides failures rather than reporting them.
   const blockers = [
     ...new Set([
       ...sample.blockers,
