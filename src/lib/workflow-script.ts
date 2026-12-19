@@ -382,6 +382,17 @@ const rootOf = (e: ts.Expression): string | undefined => {
       : undefined
   }
   if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
+  // A missing argument falling back to no items (`args.a ?? []`) adds none;
+  // a default with items in it is a written list and has no known source.
+  if (
+    ts.isBinaryExpression(e) &&
+    [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(
+      e.operatorToken.kind
+    ) &&
+    ts.isArrayLiteralExpression(e.right) &&
+    e.right.elements.length === 0
+  )
+    return rootOf(e.left)
   return undefined
 }
 

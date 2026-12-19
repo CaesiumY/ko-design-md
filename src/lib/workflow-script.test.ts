@@ -715,6 +715,29 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad).join("\n")).toMatch(/"L" declared more than once/)
   })
 
+  it.each([["??"], ["||"]])(
+    "passes a list from args with an empty default after %s",
+    (op) => {
+      const ok = script(
+        `const items = args.angles ${op} []\nconst r = await parallel(items.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r`
+      )
+      expect(problems(ok)).toEqual([])
+    }
+  )
+
+  it.each([
+    ["a written default", "args.angles ?? ['a']"],
+    ["items added after the default", "(args.angles ?? []).concat(['x'])"],
+    ["the empty list on the left", "[] ?? args.angles"],
+  ])("catches a list from args with %s", (_what, list) => {
+    const bad = script(
+      `const items = ${list}\nconst r = await parallel(items.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r`
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /parallel\(\) fans out over a list not taken from args/
+    )
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
