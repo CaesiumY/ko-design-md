@@ -606,7 +606,7 @@ describe("evaluateText — a blocker belongs to the line it came from", () => {
       blockers: [],
     })
 
-  it("does not let a stronger line's blocker withhold the verdict", () => {
+  it("does not let a held line's blocker withhold a failure the plain lines already make", () => {
     // The weak first line sits on a plain surface; the stronger second line
     // sits over a painted `::before`, which says nothing about the first.
     const got = twoLines([
@@ -617,7 +617,7 @@ describe("evaluateText — a blocker belongs to the line it came from", () => {
     expect(got.blockers).toEqual([])
   })
 
-  it("does hold when the blocker is on the line the verdict rests on", () => {
+  it("holds a run on a held line's blocker when the plain lines pass", () => {
     const got = twoLines([
       { stack: [opaque(80, 80, 80)], blockers: ["pseudo-background"] },
       { stack: [opaque(255, 255, 255)], blockers: [] },
@@ -3311,9 +3311,9 @@ const discUnder = (paint: RawLayer): Array<RawLayer> => [
 ]
 
 /**
- * Lines with no reason of their own, named by what black body text reads on
- * them alone. Plain and gradient lines, around each side of the 4.5:1 bar and
- * inside its band.
+ * Lines named by what black body text reads on them alone: plain and gradient
+ * lines, around each side of the 4.5:1 bar and inside its band. The "covered"
+ * ones are held, as listed in `HELD`; the rest have no reason of their own.
  */
 const GRID: Record<string, Array<RawLayer>> = {
   "plain 108": [grey(108)],
@@ -3335,6 +3335,15 @@ const GRID: Record<string, Array<RawLayer>> = {
   "disc 255→100 under": discUnder(
     painted("linear-gradient(rgb(255, 255, 255), rgb(100, 100, 100))")
   ),
+  // Lines held for a reason of their own, something over them: what they read
+  // is not their value, so one reading weak and one reading strong.
+  "covered 90": [grey(90)],
+  "covered 200": [grey(200)],
+}
+
+const HELD: Record<string, Array<Blocker>> = {
+  "covered 90": ["overlay"],
+  "covered 200": ["overlay"],
 }
 
 const runOf = (
@@ -3354,7 +3363,7 @@ const runOf = (
 
 const gridRun = (names: Array<string>) =>
   runOf(
-    names.map((name) => ({ name, blockers: [] })),
+    names.map((name) => ({ name, blockers: HELD[name] ?? [] })),
     GRID
   )
 
@@ -3436,6 +3445,8 @@ describe("adding a line can only lower a run's contrast", () => {
       "wash 0.6 over": "fail", // 3.66:1, rgb(102)
       "disc 116 under": "borderline", // 4.49:1, as "plain 116"
       "disc 255→100 under": "indeterminate", // as "gradient 255→100"
+      "covered 90": "indeterminate",
+      "covered 200": "indeterminate",
     })
   })
 
@@ -3457,51 +3468,19 @@ describe("adding a line can only lower a run's contrast", () => {
       .map(change)
     expect(broken).toEqual([])
   })
-})
 
-// Both properties break today when a line is held for a reason of its own —
-// something over it, here an `overlay`. Such a line is still ranked by the one
-// reading it has, as if that reading were true: it can become the run's cap,
-// and then its reason holds a run that was already a certain failure, or it
-// ranks as strong and its reason is dropped from a run it might drag below the
-// bar. The two cases below pin that as it is now. Of the two, the false pass is
-// the dangerous one: a hold sends the run to a person, a pass sends it nowhere.
-// When the ranking is fixed, these tests fail: move the cases into the grid above.
-describe("known gap: a line held for its own reason breaks both properties", () => {
-  const stacks = {
-    "plain 90": [grey(90)],
-    "plain 108": [grey(108)],
-    "plain 130": [grey(130)],
-    "plain 200": [grey(200)],
-  }
-  const plain = (name: string) => ({ name, blockers: [] as Array<Blocker> })
-  const covered = (name: string) => ({
-    name,
-    blockers: ["overlay"] as Array<Blocker>,
-  })
-  const closed = "the gap is closed: move this case into the grid above"
-
-  it("still holds a certain failure once a covered line is added (over-hold)", () => {
-    const before = runOf([plain("plain 108")], stacks)
-    expect(before.verdict).toBe("fail") // 4.00:1
-    const after = runOf([plain("plain 108"), covered("plain 90")], stacks)
-    // Should fail: the plain line caps the run at 4.00 whatever is over the
-    // other one. The covered line reads weaker, so it is ranked as the cap,
-    // and its `overlay` holds the run.
-    expect(after.verdict, closed).toBe("indeterminate")
-    expect(after.blockers, closed).toEqual(["overlay"])
-  })
-
-  it("still passes a run once a covered line it cannot read is added (false pass)", () => {
-    const before = runOf([plain("plain 130")], stacks)
-    expect(before.verdict).toBe("pass") // 5.46:1
-    const alone = runOf([covered("plain 200")], stacks)
-    expect(alone.verdict).toBe("indeterminate")
-    const after = runOf([plain("plain 130"), covered("plain 200")], stacks)
-    // Should hold: what is under the overlay is not known, so the covered line
-    // could be the weakest. It reads 12.55:1 as measured, ranks as stronger
-    // than the plain line, and its reason is dropped.
-    expect(after.verdict, closed).toBe("pass")
-    expect(after.blockers, closed).toEqual([])
+  it("does not rank a held line by the reading it has", () => {
+    // A certain failure beside a held line that reads weaker stays a failure:
+    // the plain line caps the run whatever is over the other one.
+    const capped = gridRun(["plain 108", "covered 90"])
+    expect([capped.verdict, capped.blockers]).toEqual(["fail", []])
+    expect(capped.ratio).toBeCloseTo(4.0, 2)
+    // A pass beside a held line that reads stronger is held: what is under the
+    // overlay is not known, so that line could be the weakest.
+    const covered = gridRun(["plain 130", "covered 200"])
+    expect([covered.verdict, covered.blockers]).toEqual([
+      "indeterminate",
+      ["overlay"],
+    ])
   })
 })

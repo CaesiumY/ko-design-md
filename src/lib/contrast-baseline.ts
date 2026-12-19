@@ -547,9 +547,9 @@ export const BASELINE_TABLE = `\
 | krds | dark | non-text | 24 | 31 | 10 | 0 | 1 |
 | krds | light | text | 142 | 287 | 6 | 31 | 0 |
 | krds | light | non-text | 23 | 27 | 7 | 0 | 1 |
-| kyobobook | dark | text | 99 | 169 | 0 | 0 | 4 |
+| kyobobook | dark | text | 98 | 168 | 0 | 0 | 4 |
 | kyobobook | dark | non-text | 13 | 13 | 6 | 0 | 0 |
-| kyobobook | light | text | 99 | 169 | 23 | 0 | 5 |
+| kyobobook | light | text | 98 | 168 | 23 | 0 | 5 |
 | kyobobook | light | non-text | 13 | 13 | 5 | 3 | 0 |
 | laftel | dark | text | 108 | 310 | 21 | 0 | 0 |
 | laftel | dark | non-text | 5 | 17 | 1 | 3 | 0 |
