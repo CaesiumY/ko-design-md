@@ -67,14 +67,18 @@ const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
   node.forEachChild((child) => walk(child, visit))
 }
 
-// Only a top-level const carries a list from args: a let can be given another
-// list later, and a name declared inside a function would also vouch for a
-// top-level name it shadows.
-const isTopLevelConst = (d: ts.VariableDeclaration) =>
+// Whether a node sits in no function: at the top of the script or in a block
+// there (`if`, `try`, `{ }`), where a name holds one value for the whole run.
+const outsideFunctions = (n: ts.Node): boolean =>
+  !ts.findAncestor(n.parent, ts.isFunctionLike)
+
+// Only a const outside functions carries a list from args: a let can be given
+// another list later, and a name declared inside a function would also vouch
+// for an outer name it shadows.
+const isOuterConst = (d: ts.VariableDeclaration) =>
   ts.isVariableDeclarationList(d.parent) &&
   (d.parent.flags & ts.NodeFlags.Const) !== 0 &&
-  ts.isVariableStatement(d.parent.parent) &&
-  ts.isSourceFile(d.parent.parent.parent)
+  outsideFunctions(d)
 
 // A tier table as JSON with tiers and fields in key order, so the order the
 // table is written in does not count.
@@ -492,8 +496,9 @@ export function checkWorkflowScript(
   // Names are looked up by text across the script, so a name declared twice
   // (two functions each with a local `run`) leaves it unclear which one is
   // meant. Only what the lookup reads counts: functions and names given a value
-  // (not parameters, catch names or destructured names). Top-level names and
-  // args have their own rule.
+  // (not parameters, catch names or destructured names), and outside functions
+  // every declared name, since a list is judged there by name. Top-level names
+  // and args have their own rule.
   const declared: Array<{ name: string; at: number }> = []
   const line = (n: ts.Node) =>
     file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
@@ -558,16 +563,24 @@ export function checkWorkflowScript(
         : []
     )
   )
+  // Names a list is judged by: those declared outside functions, top-level
+  // ones and ones in a block there alike.
+  const outer = new Set<string>()
+  const outerConsts: Array<ts.VariableDeclaration> = []
+  walk(file, (n) => {
+    if (ts.isVariableDeclaration(n) && outsideFunctions(n)) {
+      bindingNames(n.name).forEach((b) => outer.add(b))
+      if (isOuterConst(n)) outerConsts.push(n)
+    }
+  })
   const overArgs = (e: ts.Expression | undefined) => {
     const root = e && rootOf(e)
     return !!root && fromArgs.has(root)
   }
 
-  for (const st of file.statements)
-    if (ts.isVariableStatement(st))
-      for (const d of st.declarationList.declarations)
-        if (isTopLevelConst(d) && overArgs(d.initializer))
-          bindingNames(d.name, true).forEach((b) => fromArgs.add(b))
+  for (const d of outerConsts)
+    if (overArgs(d.initializer))
+      bindingNames(d.name, true).forEach((b) => fromArgs.add(b))
 
   let agents = 0
   walk(file, (n) => {
@@ -675,7 +688,14 @@ export function checkWorkflowScript(
     // Sources are read by name, so a name that hides args or a top-level
     // name inside a function would let a written list pass as that name.
     const bound = boundNames(n)
-    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer)
+    if (ts.isVariableDeclaration(n) && outsideFunctions(n))
+      for (const name of bindingNames(n.name))
+        declared.push({ name, at: line(n) })
+    else if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.initializer
+    )
       declared.push({ name: n.name.text, at: line(n) })
     if (ts.isFunctionDeclaration(n) && n.name)
       declared.push({ name: n.name.text, at: line(n) })
@@ -704,7 +724,7 @@ export function checkWorkflowScript(
     // Any method handed a function that calls agent() runs it over its list
     // (map, filter, some, Array.from({ length: 5 }, …)), so that list is held
     // to args when it can be read here: a literal (`[…]`, `"…".split()`,
-    // `{ length: 5 }`) or a name declared at the top of the script. A
+    // `{ length: 5 }`) or a name declared outside functions. A
     // callback's parameter or a name inside a function is not judged, and
     // neither are recursion, reduce chains, a method reached another way
     // (`list["map"](…)`, `Array.prototype.map.call(…)`), or a callback reached
@@ -725,7 +745,7 @@ export function checkWorkflowScript(
         ? n.arguments[0] && lengthOf(n.arguments[0])
         : n.expression.expression
       const root = list && rootOf(list)
-      if (!root || (topLevel.has(root) && !fromArgs.has(root)))
+      if (!root || (outer.has(root) && !fromArgs.has(root)))
         out.push(
           `line ${line(n)}: .${n.expression.name.text}() runs agents over a list not taken from args`
         )

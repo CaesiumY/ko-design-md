@@ -667,6 +667,54 @@ describe("checkWorkflowScript", () => {
     expect(problems(ok)).toEqual([])
   })
 
+  it.each([
+    [
+      "an if block",
+      `if (args.angles) {\n  const L = ['a', 'b']\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n}`,
+    ],
+    [
+      "a try block",
+      `try {\n  const L = ['a', 'b']\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n} catch (e) {}`,
+    ],
+    [
+      "a bare block",
+      `{\n  const L = ['a', 'b']\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n}`,
+    ],
+  ])(
+    "catches a written list declared in %s outside functions",
+    (_what, extra) => {
+      const bad = GOOD.replace("return r", `${extra}\nreturn r`)
+      expect(bad).not.toBe(GOOD)
+      expect(problems(bad).join("\n")).toMatch(
+        /runs agents over a list not taken from args/
+      )
+    }
+  )
+
+  it("passes a list from args declared in a block outside functions", () => {
+    const ok = GOOD.replace(
+      "return r",
+      `try {\n  const L = args.angles\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n} catch (e) {}\nreturn r`
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("catches one name given args in one block and a written list in another", () => {
+    const bad = GOOD.replace(
+      "return r",
+      `if (args.angles) {\n  const L = args.angles\n} else {\n  const L = ['a']\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n}\nreturn r`
+    )
+    expect(problems(bad).join("\n")).toMatch(/"L" declared more than once/)
+  })
+
+  it("catches one destructured name from args in one block and a written list in another", () => {
+    const bad = GOOD.replace(
+      "return r",
+      `if (args.angles) {\n  const { L } = args\n} else {\n  const [L] = [['a']]\n  L.forEach((x) => agent(x, { phase: '뽑기', ...TIER.read }))\n}\nreturn r`
+    )
+    expect(problems(bad).join("\n")).toMatch(/"L" declared more than once/)
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
