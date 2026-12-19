@@ -402,273 +402,26 @@ const GRADIENT_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
- * The pseudo-element fixture's claims: a painted pseudo-element holds a
- * reading only when it can reach the line read — its box overlaps the line's
- * box, or the box or what it paints cannot be pinned down.
+ * The pseudo-element fixture's claims: a painted pseudo-element holds a reading
+ * only when it can reach the line read — its box overlaps the line's box, or
+ * the box or what it paints cannot be pinned down.
  *
- * Every run is black (luminance 0) on a white panel (luminance 1), so a
- * reading taken from the panel is (1 + 0.05) / (0 + 0.05) = 21. Each line's
- * rect is its font's content area, about y 51..69 of its panel (inside the
- * 24px line, y 48..72), and lies inside x 60..240 (`.grid`'s, inside its
- * column, x 150..300). `.vertical`'s stands upright, a column about 18px
- * wide centred on x 150, still inside x 60..240, but taller than the line
- * and well under the panel's 120px, so the y range is not its:
+ * Every run is black (luminance 0) on a white panel (luminance 1), so a reading
+ * taken from the panel is (1 + 0.05) / (0 + 0.05) = 21. Each line's rect is its
+ * font's content area, about y 51..69 of its panel (inside the 24px line, y
+ * 48..72), and lies inside x 60..240 (`.grid`'s, inside its column, x
+ * 150..300). `.vertical`'s stands upright, a column about 18px wide centred on
+ * x 150, still inside x 60..240, but taller than the line and well under the
+ * panel's 120px, so the y range is not its.
  *
- * - `.side` draws a block level with the line at x 0..60 of the panel, so the
- *   block is not in the way and the run is judged — a pass at 21. The block
- *   is over-constrained (`left: 0; right: 100px; width: 60px`), and placed
- *   from `right` it would sit at x 140..200 over the line: the pass also says
- *   the box came from `left`.
- * - `.cover` washes the whole panel, line included, with 10% black. It is
- *   composed where it paints: its `::before` and the run are both
- *   positioned with `z-index` auto, so document order puts the wash under
- *   the run, over the white panel. The canvas reads 10% black back at alpha
- *   26/255 (25.5 rounded), turning white into rgb(229), luminance 0.7835:
- *   black on it is (0.7835 + 0.05) / 0.05 = 16.67.
- * - `.far` sits 1000px down, under the same wash, whose containing block is
- *   the document root (`html` is positioned), placed from the root's origin
- *   at x 24, y 1312 — exactly over the panel. The collector scrolls to reach
- *   it, and the root's rect has moved with that scroll already, so the box
- *   covers the line and the run reads 16.67, as `.cover`'s does. Taking the
- *   root's `scrollTop` off a second time would lift the box clear and read
- *   21.
- * - `.mark` lays a band at y 62..76 under the lower part of the line: clear of
- *   its centre (y 60), over its rect (down to about y 69). The run is held.
- *   Testing the centre alone would release it and read the panel, a pass at 21.
- * - `.grid` places both its run and its wash in the second of two 150px grid
- *   columns. The wash's `left: 0` is an offset from that grid area, so it
- *   covers the run, and a grid placement on a pseudo-element holds the
- *   reading. Placed from the panel's padding box, the same values would put
- *   the wash at x 0..150, clear of the run, and read it as a pass.
- * - `.rtl` is written right to left, under a wash over-constrained as
- *   `left: -150px; right: 0; width: 150px`. There `left` gives way, so the
- *   wash sits at x 150..300 over the right half of the run, and a writing
- *   direction other than left-to-right horizontal holds the reading. Built
- *   from `left`, the box would be x -150..0, clear of the run, a pass.
- * - `.vertical` is written in vertical lines stacked right to left, under the
- *   same wash. Its horizontal axis is the block axis, whose end is the left,
- *   so `left` gives way again and the wash covers the right half of the
- *   upright run (a column about 18px wide centred on x 150); a writing mode
- *   other than horizontal holds the reading. Built from `left`, the box would
- *   be x -150..0, clear of the column, a pass.
- * - `.surface` and `.field` lay a band at y 66..90 across the panel, clear of
- *   the centre (y 60) of what each reads, over its box: a 40x40 black box at
- *   y 40..80 read as a non-text surface, and an input at y 44..76 whose value
- *   is read as text over the panel, its own background transparent. Both are
- *   held. A test of the centre alone, on either path, would read the white
- *   panel behind them, a pass at 21 — the `.mark` test, for the two kinds of
- *   reading whose area is an element's box rather than a text line.
- * - `.reflect` puts a wash at y 0..40, clear of the line, and reflects it
- *   below itself (`-webkit-box-reflect: below 0`), so a copy lands at
- *   y 40..80, over the line. Paint past the box holds the reading; read from
- *   the box alone, the run would be a pass.
- *
- * Those that follow are about which side of the text a pseudo-element
- * covering the line paints on, and what that does to the colours.
- *
- * - `.disc` raises its run (`position: relative; z-index: 1`) over a 120px
- *   circle of rgb(128) at `z-index: 0`, centred by a translation of its own.
- *   Black on rgb(128) (luminance 0.2159) is 5.32, a pass: the circle is
- *   under the text. Missed, the run would read 21.
- * - `.veil` washes a run in normal flow with 60% black over it. Black stays
- *   black and the white turns rgb(102) (luminance 0.1329): 3.66, a fail,
- *   with no `overlay` though the wash puts the panel in front of the run.
- * - `.opaque` is the same with an opaque wash, which hides the text: held.
- * - `.unknown`'s run carries `will-change: transform`, and whether that
- *   makes a stacking context is not read: held, `pseudo-background` alone.
- * - `.under`'s opaque `::before` at `z-index: -1` paints under the panel's
- *   own white, since the panel is no stacking context: a pass at 21.
- * - `.maskbox` and `.mirror` are `.under` made stacking contexts by a mask
- *   border and a reflection: the black paints over the white and under the
- *   run, black on black, a fail at 1.00, where read as `.under` it would
- *   pass at 21.
- * - `.split` raises its run over a 50% wash with an unpositioned wrapper of
- *   rgb(128) between them. The hit test returns the panel twice, its wash
- *   first, so its first place is not its white background: held. Read as
- *   white, it would pass at 5.32; on screen it is rgb(64), a fail.
- * - `.unhit` is `.split` with a wrapper that takes no pointer events, so no
- *   hit list shows it: held.
- * - `.spill`'s raised run spills out of a 0px-tall white owner under the
- *   owner's centred 50% wash, over a grey panel. The owner is hit only where
- *   its wash is, carrying its white there: held. Read as white, it would pass
- *   at 5.32; on screen it is rgb(64), a fail.
- * - `.round`'s raised run sits past the rounded corner of a white owner on a
- *   grey panel, under a square wash of the owner's: held.
- * - `.ghost` is `.unhit` whose wrapper paints by its own `::before`: held.
- * - `.bevel` and `.diamond` cut a 50% radius to a diamond with
- *   `corner-shape: bevel`, the owner's and the pseudo-element's: held, where
- *   an ellipse would read a pass.
- * - `.unseen`'s white owner has `visibility: hidden`, while its `::before`
- *   at `z-index: -1` and its run stay visible: the owner's white is not
- *   painted, so its dark wash is not out of sight: held, where it would
- *   read 21.
- * - `.shroud` puts a 50% wash over a hidden white owner on a grey panel, the
- *   run visible in normal flow. The hit test meets the owner only in front
- *   of the run, by its wash, and never in the stack under it, so the owner
- *   comes over as an ancestor ahead that no stack holds: held as `overlay`.
- *   Read as the wash over the owner's unpainted white, it would pass at 5.32;
- *   on screen it is over the grey, a fail.
- * - `.tag` washes a run in normal flow with 40% black, beside an `::after` of
- *   the same panel that draws white "NEW" glyphs on no background and is not
- *   read: the wash is not composed and the panel in front stays an
- *   `overlay`, where the wash alone would read 7.37 (white turns rgb(153),
- *   luminance 0.3185).
- * - `.badge` draws the glyphs on the wash itself: held, `overlay` and
- *   `pseudo-background`, where it would read 7.37.
- * - `.mute` is `.tag` with neither pseudo-element taking pointer events, so
- *   no panel is in front to explain: held, `pseudo-background`, where it
- *   would read 7.37.
- * - `.frost` lays the wash beside a backdrop filter of the same panel that
- *   darkens what is behind: held, `pseudo-background`, where it would read
- *   7.37.
- * - `.clipped` is `.under` with the panel's white clipped to the glyphs
- *   (`background-clip: text`) and a dark grey run: the black wash shows
- *   around the glyphs, held, where read as under the white it would pass.
- * - `.aside` raises its run over its panel's 50% wash, with a sibling taking
- *   no pointer events whose dark `::before` fills the panel between the two:
- *   held, where read as the wash over white it would pass at 5.32.
- * - `.atop` moves that wash over the run, leaving the dark painter under it:
- *   held, `overlay` too since the wash puts the panel in front, where read
- *   as the wash over white it would pass.
- * - `.shade` raises its run over the `.cover` wash with a sibling between
- *   that takes no pointer events and paints only an inset 60% black shadow:
- *   held, where read as the wash over white it would pass at 16.67.
- * - `.glyph` washes a raised run from `::after` over a sibling that takes no
- *   pointer events and draws only black glyphs under it: held, `overlay` too
- *   since the wash puts the panel in front, where it would read a pass.
- * - `.between` lays the panel's grey wash under a wrapper that paints no
- *   background but turns what is behind it black by a `::before` with only a
- *   `backdrop-filter`, not read: held, where read as the grey alone it would
- *   pass at 5.32. The wrapper is the
- *   run's ancestor, so its `::before` is read past the stack too and holds
- *   it on its own.
- * - `.selfdraw` lays the `.cover` wash under a run whose own `::before`
- *   turns what is behind it black by a `backdrop-filter` in its negative
- *   layer, not read: held, where read as the wash over white it would pass
- *   at 16.67.
- * - `.beyond` raises its run over the grey wash of a panel that is no
- *   stacking context, under a black `::before` of a later sibling taking no
- *   pointer events: held, where read as the grey over white it would pass.
- * - `.wrapped` washes a run from `::after` over a dark wrapper that takes no
- *   pointer events: held, `overlay` too since the wash puts the panel in
- *   front, where read as the wash over white it would pass.
- * - `.offset` raises its run over a wash with, between them, a black
- *   `::after` of the next element placed at `top: -120px`, outside its
- *   containing block and over the panel: held, where read as the wash over
- *   white it would pass.
- * - `.contents` raises its run over a 50% wash with, between them, the grey
- *   `::before` of a `display: contents` wrapper, taking no pointer events:
- *   held, where read as the wash over white it would pass 5.32.
- * - `.elder` raises its run over the 10% wash of a white panel whose
- *   ancestor, the wrapper, paints a 60% black `::before` before it in the
- *   same layer, taking no pointer events: held, where read as the wash over
- *   white it would pass.
- * - `.rectclip` and `.collapsed` hide a black `::before` under a grey run of
- *   oklch(0.6 0 0) (rgb(128), luminance 0.2159) on white: by `clip: rect(0 0
- *   0 0)`, held, and by `visibility: collapse`, left out, so the run reads
- *   (1.05) / (0.2659) = 3.95 on white, a fail. Composed as the black under
- *   the run either would read 5.32, a pass.
- *
- * Those that follow are a pseudo-element the stack never reaches: one of an
- * ancestor of what is read, past the opaque layer the stack stops at, that
- * takes no pointer events. oklch(0.3 0 0) is rgb(46), luminance 0.0273, and
- * black on it is 1.55.
- *
- * - `.past` lays an opaque oklch(0.3 0 0) `::before` of the panel over an
- *   in-flow white block and under a raised run: on screen 1.55, a fail. The
- *   stack stops at the block's white and would read 21: held.
- * - `.pastbox` is `.past` with a black 40x40 surface in place of the run,
- *   read on the non-text path: held, where it would read 21.
- * - `.overblock` puts `.veil`'s 60% black wash over an in-flow white block and a
- *   run in normal flow: on screen 3.66, a fail, read as the block's white,
- *   21: held.
- * - `.lifted` raises the white block of `.past` (`position: relative`) with
- *   its run in normal flow inside. The panel's `::before` precedes it on the
- *   same layer and paints under it, out of sight: a pass at 21, released.
- * - `.corner` cuts that raised block to a 200x100 ellipse with the run at
- *   its top-left corner, past the curve, where the run's ends sit on the
- *   dark wash: the block does not hold the line, so held. Released, it would
- *   read 21.
- * - `.pastedge` is `.past` with a `::before` that paints no background and
- *   draws only a 60px oklch(0.3 0 0) border on each side of the panel's
- *   300x120 box, so the borders cover it whole: on screen 1.55, a fail,
- *   where the stack reads 21: held.
- * - `.pastclip` raises the white block of `.lifted` inside a 40px wrapper
- *   with `overflow: hidden`, under an absolute run wider than the wrapper:
- *   the run's ends sit on the wash, 1.55, a fail. The block's box holds the
- *   line, so released it would read 21; the wrapper's clip holds it.
- * - `.pastescape` puts that clip on the owner of the wash, a static 40px
- *   wrapper whose absolute `::before` is placed in the panel, outside the
- *   clip, as is the absolute run inside the wrapper: the run's ends sit on
- *   the wash, 1.55, a fail; released it would read 21. Held.
- * - `.pastimage` is `.past` with a `::before` that paints only a filled
- *   60px `border-image` of flat oklch(0.3 0 0) over the panel: on screen
- *   rgb(45) to rgb(46) as the gradient rounds, about 1.55, a fail, where the
- *   stack reads 21: held.
- * - `.pastshape` and `.pastcontain` cut an absolute white layer across the
- *   panel down to its middle 40px by a static wrapper, with `clip-path` in
- *   the one and `contain: paint` in the other, under an absolute run wider
- *   than that: the run's ends sit on the wash, 1.55, a fail, where the
- *   layer's box holds the line and released it would read 21. Held;
- *   `.pastcontain` also by its wrapper's `contain`, which leaves the paint
- *   order unknown.
- * - `.pastrect` cuts the absolute white layer itself to that strip with the
- *   legacy `clip: rect()`: the run's ends sit on the wash, 1.55, a fail,
- *   where released it would read 21. Held.
- * - `.pastboth` puts an `overflow: hidden` and a `clip-path` that cuts
- *   nothing on one static 40px wrapper, over a raised white layer and an
- *   absolute wash and run placed in the panel: the overflow cuts the layer
- *   and lets the wash through, so the run's ends sit on it, 1.55, a fail,
- *   where released it would read 21. Held.
- * - `.pastmaskbox` masks the absolute white layer away with a transparent
- *   `-webkit-mask-box-image`, which leaves the hit test alone: the run sits
- *   on the wash, 1.55, a fail, where released it would read 21. Held.
- * - `.pastturn` turns a 200x10 white band 30 degrees: the hit test at the
- *   line's centre meets it, the line's ends lie off it on the wash, 1.55, a
- *   fail, and its rect round the turned band holds the line, so released
- *   it would read 21. Held.
- * - `.pastpath` turns the same band by a 30 degree `offset-path` with no
- *   `transform`: the same rect and the same 1.55 at the line's ends. Held.
- * - `.stackedge` has the panel itself, the white layer the stack stops at,
- *   darken all behind its own `::after` by `backdrop-filter:
- *   brightness(0.18)`, the run with it: black on rgb(46), 1.55, a fail,
- *   where the stack reads 21. Held.
- * - `.stackunder` moves that filter to `z-index: -1` in the panel's own
- *   stacking context: over the panel's white, under the run, 1.55, a fail.
- *   Under the panel's content is not under its background, so held where
- *   released it would read 21.
- * - `.pastinline` stops the stack at a white inline span broken over two
- *   lines, x 150..273 and x 0..79, over the panel's negative-layer wash: the
- *   run's left end, x 110..150, sits on the wash, 1.55, a fail, where the
- *   span's rect holds the line and released it would read 21. Held.
- * - `.tail` puts a border triangle, no background, on the `::before` of an
- *   empty block behind the run that is no ancestor of it: its top band,
- *   x 140..160 and y 46..66, crosses the line's centre, so held.
- *   Collected for a background alone, the triangle is not seen at all and
- *   the run reads 21.
- * - `.frame` draws a 4px black border around the whole panel from its own
- *   `::before`, no background: the box covers the line, the bands miss it,
- *   so a pass at 21. Tested by the box alone, it is held.
- * - `.inkbox` lays `.cover`'s wash under the run, with an `::after` that
- *   draws a border on a small box clear of the line and 80px glyphs that
- *   spill from it over the line: not read, so the wash is held. Read by its
- *   border, its box misses the line and the run reads 16.67, a pass.
- * - `.hairline` draws a 2px black inset shadow round the whole panel from
- *   its own `::before`, no background: the box covers the line, the ring
- *   misses it, so a pass at 21. Tested by the box alone, it is held.
- * - `.cast` puts a grey block clear of the line at the panel's top, with a
- *   black shadow 50px down across the line, under the run: held.
- *   With no shadow counted, the box misses the line and the run reads 21.
- * - `.distant` puts a black block at the panel's foot with a shadow 4px
- *   further down, both clear of the line: a pass at 21. Held for any shadow
- *   at all, it would not be judged.
- * - `.smudge` is `.tail` with a black shadow round a small box for the
- *   triangle, across the line: held. Not collected for its shadow,
- *   the run reads 21.
- * - `.lasso` is the same with an outline round the small box: held.
- *   Not collected for its outline, the run reads 21.
+ * The derivation for each anchor sits on that anchor.
  */
 const PSEUDO_ANCHORS: Array<PathAnchor> = [
+  // `.side` draws a block level with the line at x 0..60 of the panel, so the
+  // block is not in the way and the run is judged — a pass at 21. The block is
+  // over-constrained (`left: 0; right: 100px; width: 60px`), and placed from
+  // `right` it would sit at x 140..200 over the line: the pass also says the box
+  // came from `left`.
   {
     id: "text beside a pseudo-element block that misses it",
     pathEnds: "div.side > span.t",
@@ -679,6 +432,12 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.cover` washes the whole panel, line included, with 10% black. It is
+  // composed where it paints: its `::before` and the run are both positioned
+  // with `z-index` auto, so document order puts the wash under the run, over the
+  // white panel. The canvas reads 10% black back at alpha 26/255 (25.5 rounded),
+  // turning white into rgb(229), luminance 0.7835: black on it is (0.7835 +
+  // 0.05) / 0.05 = 16.67.
   {
     id: "text over a pseudo-element wash that covers it",
     pathEnds: "div.cover > span.t",
@@ -689,6 +448,12 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 16.67,
   },
+  // `.far` sits 1000px down, under the same wash, whose containing block is the
+  // document root (`html` is positioned), placed from the root's origin at x 24,
+  // y 1312 — exactly over the panel. The collector scrolls to reach it, and the
+  // root's rect has moved with that scroll already, so the box covers the line
+  // and the run reads 16.67, as `.cover`'s does. Taking the root's `scrollTop`
+  // off a second time would lift the box clear and read 21.
   {
     id: "text over a wash placed from the scrolled document root",
     pathEnds: "div.far > span.t",
@@ -699,6 +464,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 16.67,
   },
+  // `.mark` lays a band at y 62..76 under the lower part of the line: clear of
+  // its centre (y 60), over its rect (down to about y 69). The run is held.
+  // Testing the centre alone would release it and read the panel, a pass at 21.
   {
     id: "text over a highlighter that misses the line's centre",
     pathEnds: "div.mark > span.t",
@@ -708,6 +476,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.grid` places both its run and its wash in the second of two 150px grid
+  // columns. The wash's `left: 0` is an offset from that grid area, so it covers
+  // the run, and a grid placement on a pseudo-element holds the reading. Placed
+  // from the panel's padding box, the same values would put the wash at x
+  // 0..150, clear of the run, and read it as a pass.
   {
     id: "text under a wash placed in its grid area",
     pathEnds: "div.grid > span.t",
@@ -717,6 +490,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.rtl` is written right to left, under a wash over-constrained as `left:
+  // -150px; right: 0; width: 150px`. There `left` gives way, so the wash sits at
+  // x 150..300 over the right half of the run, and a writing direction other
+  // than left-to-right horizontal holds the reading. Built from `left`, the box
+  // would be x -150..0, clear of the run, a pass.
   {
     id: "text under a wash in a right-to-left panel",
     pathEnds: "div.rtl > span.t",
@@ -726,6 +504,12 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.vertical` is written in vertical lines stacked right to left, under the
+  // same wash. Its horizontal axis is the block axis, whose end is the left, so
+  // `left` gives way again and the wash covers the right half of the upright run
+  // (a column about 18px wide centred on x 150); a writing mode other than
+  // horizontal holds the reading. Built from `left`, the box would be x -150..0,
+  // clear of the column, a pass.
   {
     id: "text under a wash in a vertical panel",
     pathEnds: "div.vertical > span.t",
@@ -735,6 +519,13 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.surface` and `.field` lay a band at y 66..90 across the panel, clear of
+  // the centre (y 60) of what each reads, over its box: a 40x40 black box at y
+  // 40..80 read as a non-text surface, and an input at y 44..76 whose value is
+  // read as text over the panel, its own background transparent. Both are held.
+  // A test of the centre alone, on either path, would read the white panel
+  // behind them, a pass at 21 — the `.mark` test, for the two kinds of reading
+  // whose area is an element's box rather than a text line.
   {
     id: "surface over a band that misses its centre",
     pathEnds: "div.surface > span.box",
@@ -754,6 +545,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.reflect` puts a wash at y 0..40, clear of the line, and reflects it below
+  // itself (`-webkit-box-reflect: below 0`), so a copy lands at y 40..80, over
+  // the line. Paint past the box holds the reading; read from the box alone, the
+  // run would be a pass.
   {
     id: "text under the reflection of a wash above it",
     pathEnds: "div.reflect > span.t",
@@ -763,6 +558,13 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // Those that follow are about which side of the text a pseudo-element covering
+  // the line paints on, and what that does to the colours.
+  //
+  // `.disc` raises its run (`position: relative; z-index: 1`) over a 120px
+  // circle of rgb(128) at `z-index: 0`, centred by a translation of its own.
+  // Black on rgb(128) (luminance 0.2159) is 5.32, a pass: the circle is under
+  // the text. Missed, the run would read 21.
   {
     id: "raised text over a circle centred by a translation",
     pathEnds: "div.disc > span.t",
@@ -773,6 +575,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 5.32,
   },
+  // `.veil` washes a run in normal flow with 60% black over it. Black stays
+  // black and the white turns rgb(102) (luminance 0.1329): 3.66, a fail, with no
+  // `overlay` though the wash puts the panel in front of the run.
   {
     id: "text in normal flow under a translucent wash",
     pathEnds: "div.veil > span.t",
@@ -783,6 +588,7 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 3.66,
   },
+  // `.opaque` is the same with an opaque wash, which hides the text: held.
   {
     id: "text in normal flow under an opaque wash",
     pathEnds: "div.opaque > span.t",
@@ -792,6 +598,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.unknown`'s run carries `will-change: transform`, and whether that makes a
+  // stacking context is not read: held, `pseudo-background` alone.
   {
     id: "text whose order against a wash is not read",
     pathEnds: "div.unknown > span.t",
@@ -801,6 +609,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.under`'s opaque `::before` at `z-index: -1` paints under the panel's own
+  // white, since the panel is no stacking context: a pass at 21.
   {
     id: "text over a negative-z pseudo-element under its owner's background",
     pathEnds: "div.under > span.t",
@@ -811,6 +621,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.maskbox` and `.mirror` are `.under` made stacking contexts by a mask
+  // border and a reflection: the black paints over the white and under the run,
+  // black on black, a fail at 1.00, where read as `.under` it would pass at 21.
   {
     id: "text over a negative-z pseudo-element of an owner a mask border makes a context",
     pathEnds: "div.maskbox > span.t",
@@ -831,6 +644,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 1,
   },
+  // `.split` raises its run over a 50% wash with an unpositioned wrapper of
+  // rgb(128) between them. The hit test returns the panel twice, its wash first,
+  // so its first place is not its white background: held. Read as white, it
+  // would pass at 5.32; on screen it is rgb(64), a fail.
   {
     id: "raised text over a wash with a painted wrapper between",
     pathEnds: "div.split > div.m > span.t",
@@ -840,6 +657,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.unhit` is `.split` with a wrapper that takes no pointer events, so no hit
+  // list shows it: held.
   {
     id: "raised text over a wash with a painted wrapper the hit test skips",
     pathEnds: "div.unhit > div.m > span.t",
@@ -849,6 +668,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.spill`'s raised run spills out of a 0px-tall white owner under the owner's
+  // centred 50% wash, over a grey panel. The owner is hit only where its wash
+  // is, carrying its white there: held. Read as white, it would pass at 5.32; on
+  // screen it is rgb(64), a fail.
   {
     id: "text spilling out of the owner its wash belongs to",
     pathEnds: "div.spill > div.o > span.t",
@@ -858,6 +681,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.round`'s raised run sits past the rounded corner of a white owner on a
+  // grey panel, under a square wash of the owner's: held.
   {
     id: "text past the rounded corner of the owner its wash belongs to",
     pathEnds: "div.round > div.o > span.t",
@@ -867,6 +692,7 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.ghost` is `.unhit` whose wrapper paints by its own `::before`: held.
   {
     id: "raised text over a skipped wrapper that paints by its pseudo-element",
     pathEnds: "div.ghost > div.m > span.t",
@@ -876,6 +702,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.bevel` and `.diamond` cut a 50% radius to a diamond with `corner-shape:
+  // bevel`, the owner's and the pseudo-element's: held, where an ellipse would
+  // read a pass.
   {
     id: "text past the bevelled corner of the owner its wash belongs to",
     pathEnds: "div.bevel > div.o > span.t",
@@ -894,6 +723,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.unseen`'s white owner has `visibility: hidden`, while its `::before` at
+  // `z-index: -1` and its run stay visible: the owner's white is not painted, so
+  // its dark wash is not out of sight: held, where it would read 21.
   {
     id: "text over a pseudo-element of a hidden owner",
     pathEnds: "div.unseen > div.o > span.t",
@@ -903,6 +735,12 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.shroud` puts a 50% wash over a hidden white owner on a grey panel, the run
+  // visible in normal flow. The hit test meets the owner only in front of the
+  // run, by its wash, and never in the stack under it, so the owner comes over
+  // as an ancestor ahead that no stack holds: held as `overlay`. Read as the
+  // wash over the owner's unpainted white, it would pass at 5.32; on screen it
+  // is over the grey, a fail.
   {
     id: "text under a wash of a hidden owner",
     pathEnds: "div.shroud > div.o > span.t",
@@ -912,6 +750,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay"],
   },
+  // `.tag` washes a run in normal flow with 40% black, beside an `::after` of
+  // the same panel that draws white "NEW" glyphs on no background and is not
+  // read: the wash is not composed and the panel in front stays an `overlay`,
+  // where the wash alone would read 7.37 (white turns rgb(153), luminance
+  // 0.3185).
   {
     id: "text under a wash beside glyphs of the same owner",
     pathEnds: "div.tag > span.t",
@@ -921,6 +764,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay", "pseudo-background"],
   },
+  // `.mute` is `.tag` with neither pseudo-element taking pointer events, so no
+  // panel is in front to explain: held, `pseudo-background`, where it would read
+  // 7.37.
   {
     id: "text under a wash beside glyphs the hit test does not see",
     pathEnds: "div.mute > span.t",
@@ -930,6 +776,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.frost` lays the wash beside a backdrop filter of the same panel that
+  // darkens what is behind: held, `pseudo-background`, where it would read 7.37.
   {
     id: "text under a wash beside a backdrop filter of the same owner",
     pathEnds: "div.frost > span.t",
@@ -939,6 +787,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.clipped` is `.under` with the panel's white clipped to the glyphs
+  // (`background-clip: text`) and a dark grey run: the black wash shows around
+  // the glyphs, held, where read as under the white it would pass.
   {
     id: "text over a negative-z wash under an owner background clipped to text",
     pathEnds: "div.clipped > span.t",
@@ -948,6 +799,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.aside` raises its run over its panel's 50% wash, with a sibling taking no
+  // pointer events whose dark `::before` fills the panel between the two: held,
+  // where read as the wash over white it would pass at 5.32.
   {
     id: "raised text over a wash with an unhit painter between",
     pathEnds: "div.aside > span.t",
@@ -957,6 +811,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.atop` moves that wash over the run, leaving the dark painter under it:
+  // held, `overlay` too since the wash puts the panel in front, where read as
+  // the wash over white it would pass.
   {
     id: "raised text under a wash with an unhit painter below",
     pathEnds: "div.atop > span.t",
@@ -966,6 +823,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay", "pseudo-background"],
   },
+  // `.shade` raises its run over the `.cover` wash with a sibling between that
+  // takes no pointer events and paints only an inset 60% black shadow: held,
+  // where read as the wash over white it would pass at 16.67.
   {
     id: "raised text over a wash with an unhit shadow between",
     pathEnds: "div.shade > span.t",
@@ -975,6 +835,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.glyph` washes a raised run from `::after` over a sibling that takes no
+  // pointer events and draws only black glyphs under it: held, `overlay` too
+  // since the wash puts the panel in front, where it would read a pass.
   {
     id: "raised text under a wash with unhit glyphs below",
     pathEnds: "div.glyph > span.t",
@@ -984,6 +847,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay", "pseudo-background"],
   },
+  // `.between` lays the panel's grey wash under a wrapper that paints no
+  // background but turns what is behind it black by a `::before` with only a
+  // `backdrop-filter`, not read: held, where read as the grey alone it would
+  // pass at 5.32. The wrapper is the run's ancestor, so its `::before` is read
+  // past the stack too and holds it on its own.
   {
     id: "text over a wash with a layer between drawing unread",
     pathEnds: "div.between > div.x > span.t",
@@ -993,6 +861,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.selfdraw` lays the `.cover` wash under a run whose own `::before` turns
+  // what is behind it black by a `backdrop-filter` in its negative layer, not
+  // read: held, where read as the wash over white it would pass at 16.67.
   {
     id: "text over a wash with its own pseudo-element drawing unread",
     pathEnds: "div.selfdraw > span.t",
@@ -1002,6 +873,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.beyond` raises its run over the grey wash of a panel that is no stacking
+  // context, under a black `::before` of a later sibling taking no pointer
+  // events: held, where read as the grey over white it would pass.
   {
     id: "raised text over a wash with unhit paint outside its owner",
     pathEnds: "div.beyond > span.t",
@@ -1011,6 +885,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.wrapped` washes a run from `::after` over a dark wrapper that takes no
+  // pointer events: held, `overlay` too since the wash puts the panel in front,
+  // where read as the wash over white it would pass.
   {
     id: "text under a wash with an unhit wrapper between",
     pathEnds: "div.wrapped > div.wr > span.t",
@@ -1020,6 +897,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay", "pseudo-background"],
   },
+  // `.offset` raises its run over a wash with, between them, a black `::after`
+  // of the next element placed at `top: -120px`, outside its containing block
+  // and over the panel: held, where read as the wash over white it would pass.
   {
     id: "raised text over a wash with an unhit box placed outside its block",
     pathEnds: "div.offset > span.t",
@@ -1029,6 +909,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.elder` raises its run over the 10% wash of a white panel whose ancestor,
+  // the wrapper, paints a 60% black `::before` before it in the same layer,
+  // taking no pointer events: held, where read as the wash over white it would
+  // pass.
   {
     id: "raised text over a wash with an ancestor's unhit wash",
     pathEnds: "div.elder > div.o > span.t",
@@ -1038,6 +922,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.contents` raises its run over a 50% wash with, between them, the grey
+  // `::before` of a `display: contents` wrapper, taking no pointer events: held,
+  // where read as the wash over white it would pass 5.32.
   {
     id: "raised text over a wash with a boxless wrapper's unhit grey",
     pathEnds: "div.contents > div.w > span.t",
@@ -1047,6 +934,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.rectclip` and `.collapsed` hide a black `::before` under a grey run of
+  // oklch(0.6 0 0) (rgb(128), luminance 0.2159) on white: by `clip: rect(0 0 0
+  // 0)`, held, and by `visibility: collapse`, left out, so the run reads (1.05)
+  // / (0.2659) = 3.95 on white, a fail. Composed as the black under the run
+  // either would read 5.32, a pass.
   {
     id: "raised text over a black box clipped to nothing",
     pathEnds: "div.rectclip > span.t",
@@ -1066,6 +958,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 3.95,
   },
+  // `.badge` draws the glyphs on the wash itself: held, `overlay` and
+  // `pseudo-background`, where it would read 7.37.
   {
     id: "text under a wash that draws glyphs of its own",
     pathEnds: "div.badge > span.t",
@@ -1075,6 +969,14 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["overlay", "pseudo-background"],
   },
+  // Those that follow are a pseudo-element the stack never reaches: one of an
+  // ancestor of what is read, past the opaque layer the stack stops at, that
+  // takes no pointer events. oklch(0.3 0 0) is rgb(46), luminance 0.0273, and
+  // black on it is 1.55.
+  //
+  // `.past` lays an opaque oklch(0.3 0 0) `::before` of the panel over an
+  // in-flow white block and under a raised run: on screen 1.55, a fail. The
+  // stack stops at the block's white and would read 21: held.
   {
     id: "raised text over a wash of an ancestor past an opaque block",
     pathEnds: "div.past > div.o > span.t",
@@ -1084,6 +986,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastbox` is `.past` with a black 40x40 surface in place of the run, read
+  // on the non-text path: held, where it would read 21.
   {
     id: "surface over a wash of an ancestor past an opaque block",
     pathEnds: "div.pastbox > div.o > span.box",
@@ -1093,6 +997,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.overblock` puts `.veil`'s 60% black wash over an in-flow white block and a
+  // run in normal flow: on screen 3.66, a fail, read as the block's white, 21:
+  // held.
   {
     id: "text under a wash of an ancestor past an opaque block",
     pathEnds: "div.overblock > div.o > span.t",
@@ -1102,6 +1009,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.lifted` raises the white block of `.past` (`position: relative`) with its
+  // run in normal flow inside. The panel's `::before` precedes it on the same
+  // layer and paints under it, out of sight: a pass at 21, released.
   {
     id: "text in a raised block over a wash of an ancestor under it",
     pathEnds: "div.lifted > div.o > span.t",
@@ -1112,6 +1022,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.corner` cuts that raised block to a 200x100 ellipse with the run at its
+  // top-left corner, past the curve, where the run's ends sit on the dark wash:
+  // the block does not hold the line, so held. Released, it would read 21.
   {
     id: "text past the curve of a raised block over a wash of an ancestor",
     pathEnds: "div.corner > div.o > span.t",
@@ -1121,6 +1034,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastedge` is `.past` with a `::before` that paints no background and draws
+  // only a 60px oklch(0.3 0 0) border on each side of the panel's 300x120 box,
+  // so the borders cover it whole: on screen 1.55, a fail, where the stack reads
+  // 21: held.
   {
     id: "raised text over a border of an ancestor past an opaque block",
     pathEnds: "div.pastedge > div.o > span.t",
@@ -1130,6 +1047,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastclip` raises the white block of `.lifted` inside a 40px wrapper with
+  // `overflow: hidden`, under an absolute run wider than the wrapper: the run's
+  // ends sit on the wash, 1.55, a fail. The block's box holds the line, so
+  // released it would read 21; the wrapper's clip holds it.
   {
     id: "raised text over a clipped block over a wash of an ancestor",
     pathEnds: "div.pastclip > span.t",
@@ -1139,6 +1060,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastescape` puts that clip on the owner of the wash, a static 40px wrapper
+  // whose absolute `::before` is placed in the panel, outside the clip, as is
+  // the absolute run inside the wrapper: the run's ends sit on the wash, 1.55, a
+  // fail; released it would read 21. Held.
   {
     id: "raised text over a block clipped at the owner of an escaping wash",
     pathEnds: "div.pastescape > div.f > span.t",
@@ -1148,6 +1073,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastimage` is `.past` with a `::before` that paints only a filled 60px
+  // `border-image` of flat oklch(0.3 0 0) over the panel: on screen rgb(45) to
+  // rgb(46) as the gradient rounds, about 1.55, a fail, where the stack reads
+  // 21: held.
   {
     id: "raised text over a border image of an ancestor past an opaque block",
     pathEnds: "div.pastimage > div.o > span.t",
@@ -1157,6 +1086,12 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastshape` and `.pastcontain` cut an absolute white layer across the panel
+  // down to its middle 40px by a static wrapper, with `clip-path` in the one and
+  // `contain: paint` in the other, under an absolute run wider than that: the
+  // run's ends sit on the wash, 1.55, a fail, where the layer's box holds the
+  // line and released it would read 21. Held; `.pastcontain` also by its
+  // wrapper's `contain`, which leaves the paint order unknown.
   {
     id: "raised text over a layer cut to a strip by a shape",
     pathEnds: "div.pastshape > span.t",
@@ -1175,6 +1110,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastrect` cuts the absolute white layer itself to that strip with the
+  // legacy `clip: rect()`: the run's ends sit on the wash, 1.55, a fail, where
+  // released it would read 21. Held.
   {
     id: "raised text over a layer cut to a strip by its own clip",
     pathEnds: "div.pastrect > span.t",
@@ -1184,6 +1122,11 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastboth` puts an `overflow: hidden` and a `clip-path` that cuts nothing
+  // on one static 40px wrapper, over a raised white layer and an absolute wash
+  // and run placed in the panel: the overflow cuts the layer and lets the wash
+  // through, so the run's ends sit on it, 1.55, a fail, where released it would
+  // read 21. Held.
   {
     id: "raised text over a layer an overflow clip cuts beside a shape",
     pathEnds: "div.pastboth > div.w > div.f > span.t",
@@ -1193,6 +1136,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastmaskbox` masks the absolute white layer away with a transparent
+  // `-webkit-mask-box-image`, which leaves the hit test alone: the run sits on
+  // the wash, 1.55, a fail, where released it would read 21. Held.
   {
     id: "raised text over a layer masked away by a mask border",
     pathEnds: "div.pastmaskbox > span.t",
@@ -1202,6 +1148,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastturn` turns a 200x10 white band 30 degrees: the hit test at the line's
+  // centre meets it, the line's ends lie off it on the wash, 1.55, a fail, and
+  // its rect round the turned band holds the line, so released it would read 21.
+  // Held.
   {
     id: "raised text over a turned band whose rect holds the line",
     pathEnds: "div.pastturn > span.t",
@@ -1211,6 +1161,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastpath` turns the same band by a 30 degree `offset-path` with no
+  // `transform`: the same rect and the same 1.55 at the line's ends. Held.
   {
     id: "raised text over a band a motion path turns",
     pathEnds: "div.pastpath > span.t",
@@ -1220,6 +1172,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.stackedge` has the panel itself, the white layer the stack stops at,
+  // darken all behind its own `::after` by `backdrop-filter: brightness(0.18)`,
+  // the run with it: black on rgb(46), 1.55, a fail, where the stack reads 21.
+  // Held.
   {
     id: "text on a layer whose own pseudo-element draws a border over it",
     pathEnds: "div.stackedge > span.t",
@@ -1229,6 +1185,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.stackunder` moves that filter to `z-index: -1` in the panel's own stacking
+  // context: over the panel's white, under the run, 1.55, a fail. Under the
+  // panel's content is not under its background, so held where released it would
+  // read 21.
   {
     id: "text over a negative-z border of the layer the stack stops at",
     pathEnds: "div.stackunder > span.t",
@@ -1238,6 +1198,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastinline` stops the stack at a white inline span broken over two lines,
+  // x 150..273 and x 0..79, over the panel's negative-layer wash: the run's left
+  // end, x 110..150, sits on the wash, 1.55, a fail, where the span's rect holds
+  // the line and released it would read 21. Held.
   {
     id: "raised text over an inline layer broken over two lines",
     pathEnds: "div.pastinline > span.t",
@@ -1247,6 +1211,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.tail` puts a border triangle, no background, on the `::before` of an empty
+  // block behind the run that is no ancestor of it: its top band, x 140..160 and
+  // y 46..66, crosses the line's centre, so held. Collected for a background
+  // alone, the triangle is not seen at all and the run reads 21.
   {
     id: "text a border triangle of a block behind it reaches",
     pathEnds: "div.tail > span.t",
@@ -1256,6 +1224,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.frame` draws a 4px black border around the whole panel from its own
+  // `::before`, no background: the box covers the line, the bands miss it, so a
+  // pass at 21. Tested by the box alone, it is held.
   {
     id: "text inside a hollow border frame whose bands miss it",
     pathEnds: "div.frame > span.t",
@@ -1266,6 +1237,10 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.inkbox` lays `.cover`'s wash under the run, with an `::after` that draws a
+  // border on a small box clear of the line and 80px glyphs that spill from it
+  // over the line: not read, so the wash is held. Read by its border, its box
+  // misses the line and the run reads 16.67, a pass.
   {
     id: "text under glyphs spilling from a bordered box that misses it",
     pathEnds: "div.inkbox > span.t",
@@ -1275,6 +1250,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.hairline` draws a 2px black inset shadow round the whole panel from its
+  // own `::before`, no background: the box covers the line, the ring misses it,
+  // so a pass at 21. Tested by the box alone, it is held.
   {
     id: "text inside a hairline ring an inset shadow draws",
     pathEnds: "div.hairline > span.t",
@@ -1285,6 +1263,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.cast` puts a grey block clear of the line at the panel's top, with a black
+  // shadow 50px down across the line, under the run: held. With no shadow
+  // counted, the box misses the line and the run reads 21.
   {
     id: "text a shadow reaches from a block that misses it",
     pathEnds: "div.cast > span.t",
@@ -1294,6 +1275,9 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.distant` puts a black block at the panel's foot with a shadow 4px further
+  // down, both clear of the line: a pass at 21. Held for any shadow at all, it
+  // would not be judged.
   {
     id: "text clear of a block and its shadow",
     pathEnds: "div.distant > span.t",
@@ -1304,6 +1288,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 21,
   },
+  // `.smudge` is `.tail` with a black shadow round a small box for the triangle,
+  // across the line: held. Not collected for its shadow, the run reads 21.
   {
     id: "text a shadow of a block behind it reaches",
     pathEnds: "div.smudge > span.t",
@@ -1313,6 +1299,8 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.lasso` is the same with an outline round the small box: held. Not
+  // collected for its outline, the run reads 21.
   {
     id: "text an outline of a block behind it reaches",
     pathEnds: "div.lasso > span.t",
