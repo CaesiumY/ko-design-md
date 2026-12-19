@@ -297,12 +297,11 @@ jobs:
       #
       # On a PR whose head lacks commits of its base, the run's report should
       # not be rebaselined from. `pnpm audit:contrast:rebaseline` checks the
-      # branch it runs on, not the run it is given, so it cannot refuse that run
-      # (docs/preview-contrast-baseline.md, 슬러그별 총계); this line is what
-      # tells. A failed gate says so as an error line in
-      # the failed log, where whoever reads the failure looks first; a passed
-      # gate says it as a warning, since a palette-only PR rebaselines from a
-      # run that passes.
+      # branch it runs on, not the run it is given, so it cannot refuse that
+      # run (docs/preview-contrast-baseline.md, 슬러그별 총계); this line tells.
+      # A failed gate says so as an error line in the failed log, where whoever
+      # reads the failure looks first; a passed gate says it as a warning, since
+      # a palette-only PR rebaselines from a run that passes.
       - name: Contrast baseline
         env:
           GH_TOKEN: ${{ github.token }}
@@ -319,7 +318,7 @@ jobs:
             fi
             behind=${behind:-unknown}
             if [ "$behind" = unknown ]; then
-              echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; pnpm audit:contrast:rebaseline checks it before writing."
+              echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; check it before rebaselining from this run (pnpm audit:contrast:rebaseline checks only the branch it runs on)."
             elif [ "$behind" != 0 ] && [ "$status" -eq 0 ]; then
               echo "::warning title=Not rebaselinable::The PR head is $behind commit(s) behind its base, so this run's contrast-report should not be rebaselined from, though the gate passed. Merge the base and push before rebaselining from this PR."
             elif [ "$behind" != 0 ]; then
