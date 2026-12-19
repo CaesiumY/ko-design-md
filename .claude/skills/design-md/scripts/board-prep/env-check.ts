@@ -134,9 +134,12 @@ export function judgeAnswer(
   } catch {
     return { ok: false, reason: "the answer file is not JSON" }
   }
-  const code = (answer as { code?: unknown } | null)?.code
+  // A number is the same digits written without quotes; no glyph is 0, so no
+  // leading zero is lost.
+  const raw = (answer as { code?: unknown } | null)?.code
+  const code = typeof raw === "number" ? String(raw) : raw
   if (typeof code !== "string")
-    return { ok: false, reason: 'the answer has no "code" string' }
+    return { ok: false, reason: 'the answer has no "code" string or number' }
   // The check is whether the agent opened the picture and wrote to the cache,
   // not how it wrote the digits, so spacing, commas and full-width digits pass.
   if (code.normalize("NFKC").replace(/\D/g, "") !== expected)

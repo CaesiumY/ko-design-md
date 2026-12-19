@@ -162,6 +162,38 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
+  // The env check declares its codes on one header line ("Exit codes: 0 …,
+  // 3 …, 2 …, 1 failed.") and returns them from main, or exits 1 on a throw.
+  it("states the env check's exit codes as the script has them", () => {
+    const script = readRepoFile(DESIGN_MD_ENV_CHECK_SCRIPT)
+    const header =
+      /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
+    expect(header).not.toBe("")
+    const declared = [...header.matchAll(/(?:^|[:,] |\/\/ )(\d) /gm)].map((m) =>
+      Number(m[1])
+    )
+    const returned = [
+      ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
+    ].map((m) => Number(m[1] ?? m[2]))
+    expect(declared.length).toBeGreaterThan(0)
+    expect(returned.length).toBeGreaterThan(0)
+    expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
+
+    const stated = [
+      ...markdownSection(research(), "## 환경 시험").matchAll(
+        /^- \*\*(\d)\*\* —/gm
+      ),
+    ].map((m) => Number(m[1]))
+    expect([...stated].sort()).toEqual([...new Set(declared)].sort())
+
+    const check =
+      /\*\*Workflow check, before Stage 4a\.\*\*[^\n]*/.exec(
+        readRepoFile(DESIGN_MD_SKILL)
+      )?.[0] ?? ""
+    for (const code of declared.filter((c) => c !== 0))
+      expect(check).toContain(`exit ${code}`)
+  })
+
   it("names the record's counted kinds and component roles as the tally does", () => {
     const record = /\*\*기록\.\*\*[\s\S]*?(?=\n## )/.exec(research())?.[0] ?? ""
     expect(record).not.toBe("")

@@ -84,6 +84,7 @@ describe("judgeAnswer", () => {
     ["spaces between digits", '{"code": "2 9 5 8"}'],
     ["commas between digits", '{"code": "2,9,5,8"}'],
     ["full-width digits", '{"code": "２９５８"}'],
+    ["a number in place of a string", '{"code": 2958}'],
   ])("passes the code read back with %s", (_what, text) => {
     expect(judgeAnswer("2958", text)).toEqual({ ok: true })
   })
@@ -95,6 +96,7 @@ describe("judgeAnswer", () => {
     ["a code with a digit too many", '{"code": "2 9 5 8 1"}', /2 9 5 8 1/],
     ["a code with no digits", '{"code": "모름"}', /모름/],
     ["no code field", '{"text": "2958"}', /code/],
+    ["a code that is neither string nor number", '{"code": [2958]}', /code/],
   ])("fails %s", (_what, text, reason) => {
     const verdict = judgeAnswer("2958", text)
     expect(verdict.ok).toBe(false)
