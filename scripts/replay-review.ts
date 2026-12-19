@@ -92,6 +92,8 @@ const base = git([
 // The clone keeps only the history of --head, so a base outside it is gone there.
 if (spawnSync("git", ["merge-base", "--is-ancestor", base, head]).status !== 0)
   fail(`--base ${base.slice(0, 8)} is not an ancestor of --head`)
+// A head already in origin/main is its own merge base, which leaves nothing to review.
+if (base === head) fail("--head is its own base; pass the PR's --base")
 const runs = Number(values.runs)
 if (!Number.isInteger(runs) || runs < 1)
   fail("--runs must be a positive whole number")
@@ -154,6 +156,16 @@ if (!existsSync(repo)) {
 }
 if (git(["rev-parse", "HEAD"], repo).trim() !== head)
   fail(`${repo} is not at ${head}; pick another --out`)
+// A clone whose setup stopped halfway is reused as it is, so check it every time.
+const leftover = [
+  git(["for-each-ref"], repo),
+  git(["remote"], repo),
+  git(["reflog", "show", "--all"], repo),
+]
+  .join("")
+  .trim()
+if (leftover !== "")
+  fail(`${repo} still has refs, remotes or reflog; delete it and run again`)
 
 // The bot is told the working tree may hold uncommitted edits and then reads
 // the committed standards instead; skip-worktree hides the overlay from git.
@@ -216,6 +228,7 @@ function replay(n: number): Promise<void> {
       failedToStart = true
       writeFileSync(join(labelDir, `error-${n}.txt`), error.message)
       console.log(`${label} ${n}: could not start claude (${error.message})`)
+      process.exitCode = 1
       resolve()
     })
     let stdout = ""
@@ -237,17 +250,17 @@ function replay(n: number): Promise<void> {
           duration_ms?: number
           is_error?: boolean
         }
+        if (code !== 0 || out.is_error) throw new Error("the run failed")
         writeFileSync(join(labelDir, `review-${n}.md`), out.result ?? "")
         const seconds = Math.round((out.duration_ms ?? 0) / 1000)
-        console.log(
-          `${label} ${n}: ${out.num_turns} turns, ${seconds}s${out.is_error ? ", error" : ""}`
-        )
+        console.log(`${label} ${n}: ${out.num_turns} turns, ${seconds}s`)
       } catch {
         writeFileSync(
           join(labelDir, `error-${n}.txt`),
           `exit ${code}\n${stderr}\n${stdout}`
         )
         console.log(`${label} ${n}: failed (exit ${code}), see error-${n}.txt`)
+        process.exitCode = 1
       }
       resolve()
     })

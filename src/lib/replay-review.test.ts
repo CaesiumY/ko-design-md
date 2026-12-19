@@ -79,6 +79,22 @@ describe("stripEvidence", () => {
   it("reports a number it could not find, so a renamed bullet does not leak silently", () => {
     expect(stripEvidence(STANDARDS, [851, 999]).removed).toEqual([851])
   })
+
+  it("reads the issue-then-PR and bare-number forms by either number", () => {
+    const standards = [
+      "- 근거: #400(PR #545)의 리뷰는 색 이름을 놓쳤다.",
+      "  계속되는 줄.",
+      "- 근거: #704 에서 뺀 서술이 남았다.",
+      "- 근거: #692(PR #705)는 남는다.",
+      "- 규칙 문장 안의 PR #545 는 근거 줄이 아니다.",
+    ].join("\n")
+    const byPr = stripEvidence(standards, [545, 704])
+    expect(byPr.removed).toEqual([545, 704])
+    expect(byPr.text).not.toContain("계속되는 줄.")
+    expect(byPr.text).toContain("#692(PR #705)")
+    expect(byPr.text).toContain("규칙 문장 안의 PR #545")
+    expect(stripEvidence(standards, [400]).removed).toEqual([400])
+  })
 })
 
 describe("harnessNote", () => {

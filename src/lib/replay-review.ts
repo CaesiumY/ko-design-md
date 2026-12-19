@@ -32,8 +32,10 @@ export function extractReviewStep(workflowYaml: string): ReviewStep {
 }
 
 /**
- * Drops the `- 근거: PR #N` bullets of the review standards for the given PR
- * numbers, with their indented continuation lines. A bullet written after the
+ * Drops the review standards' evidence bullets that name the given numbers,
+ * with their indented continuation lines. A bullet opens `- 근거: PR #N`,
+ * `- 근거: #issue(PR #N)` or `- 근거: #N`, and either number of the middle form
+ * matches. A bullet written after the
  * replayed PR can quote that PR's later findings word for word, which would
  * hand the replayed bot its answers. A bullet ends at the first line that is
  * not indented two spaces, so a continuation written flush left stays in.
@@ -46,12 +48,16 @@ export function stripEvidence(
   const removed: Array<number> = []
   let skipping = false
   for (const line of standards.split("\n")) {
-    const bullet = /^- 근거: PR #(\d+)/.exec(line)
+    const bullet = /^- 근거: (?:PR #(\d+)|#(\d+)(?:\(PR #(\d+)\))?)/.exec(line)
     if (bullet) {
-      const n = Number(bullet[1])
-      skipping = prNumbers.includes(n)
+      const hits = bullet
+        .slice(1)
+        .filter(Boolean)
+        .map(Number)
+        .filter((n) => prNumbers.includes(n))
+      skipping = hits.length > 0
       if (skipping) {
-        removed.push(n)
+        removed.push(...hits)
         continue
       }
     } else if (skipping && line.startsWith("  ")) {
