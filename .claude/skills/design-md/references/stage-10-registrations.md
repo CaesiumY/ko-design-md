@@ -35,7 +35,7 @@ rg -qU '<body>(\s|<!--[\s\S]*?-->)*<div class="catalog-disclaimer"' "$F" || echo
 
 `-U` (multiline) is required for the placement check — the strip sits on the line *after* `<body>`, so a line-scoped match never sees both. The comment alternation matches `DISCLAIMER_FIRST_CHILD` in `src/lib/preview-validator.ts`: a comment between `<body>` and the strip is still a strip-first document, and flagging it here would send Stage 9a back to fix markup that 9a2 already passed.
 
-**These sentinels are deliberately stricter than the validator on one axis: quoting.** `preview-validator.ts` accepts `class='catalog-disclaimer'` because it also validates hand-edited and pre-existing files. Stage 10 re-checks *pipeline output*, where `.claude/agents/preview-html-author.md` prescribes the strip **byte for byte** with double quotes — so `-F` on the verbatim form is the point, not an oversight. A single-quoted strip reaching here means the author deviated from a verbatim instruction, which is worth a Stage 9a round. Do not "fix" this by loosening it to match the validator.
+**These sentinels are deliberately stricter than the validator on one axis: quoting.** `preview-validator.ts` accepts `class='catalog-disclaimer'` because it also validates hand-edited and pre-existing files. Stage 10 re-checks *pipeline output*, where `.claude/agents/preview-html-author.md` prescribes the strip byte for byte with double quotes — so `-F` on the verbatim form is the point, not an oversight. A single-quoted strip reaching here means the author deviated from a verbatim instruction, which is worth a Stage 9a round. Do not "fix" this by loosening it to match the validator.
 
 The two phrase sentinels are literal (`-F`) for the same reason: the non-affiliation sentence is shared verbatim with `src/components/site/footer.tsx` and pinned by `src/lib/license-notice-consistency.test.ts`.
 
@@ -49,7 +49,7 @@ The moment the previews land in `public/`, the OKLCH drift gate starts expecting
 cd "${repo_root}" && pnpm test src/lib/oklch-drift-corpus.test.ts
 ```
 
-That gate compares each preview's `--custom-property: oklch(…)` declarations against the `name: oklch(…)` definitions in `services/{slug}.md`, by **exact name**. Previews almost always namespace their variables (`--tds-blue-500` for md `blue-500`), so each slug declares a rewrite rule in `PREVIEW_TOKEN_ALIASES` (`src/lib/oklch-drift.ts`). Without one, every declaration in this preview is unreachable and the gate silently checks nothing for the new entry — which is what the corpus test refuses to let happen.
+That gate compares each preview's `--custom-property: oklch(…)` declarations against the `name: oklch(…)` definitions in `services/{slug}.md`, by exact name. Previews almost always namespace their variables (`--tds-blue-500` for md `blue-500`), so each slug declares a rewrite rule in `PREVIEW_TOKEN_ALIASES` (`src/lib/oklch-drift.ts`). Without one, every declaration in this preview is unreachable and the gate silently checks nothing for the new entry — which is what the corpus test refuses to let happen.
 
 The same rules carry a second comparison: when the entry publishes its role layer as reference rows (`text-primary: "{colors.gray-800}"`) and the preview wires a role as `--x-text-primary: var(--x-gray-800)`, the gate checks that the `var()` points at the step the row names — the light scope against the row, the `[data-theme="dark"]` scope against its `dark-` twin (or, with no twin, against the same row). A role wired to another step fails `pnpm audit:oklch`. A role written as a literal is not compared, and neither is one redeclared outside a theme root (`:root`, `html`, `[data-theme="dark"]`, with no `@media` around it; the exact list is `THEME_ROOTS` in `src/lib/oklch-drift.ts`). Declare each role at one root form per theme: the same role under two forms, or at `:root` after the dark block, fails as ambiguous.
 
@@ -64,7 +64,7 @@ The same rules carry a second comparison: when the entry publishes its role laye
 are not scanned by either, so every value can be right and still be painted on the wrong
 element, in the wrong number or at the wrong size. Checking the application site means opening the research cache or the brand
 publication and comparing element by element — the Stage 12 board cross-check's work and a
-human's, not a gate's. **Do not read a clean `audit:oklch` as "the preview is faithful".**
+human's, not a gate's. Do not read a clean `audit:oklch` as "the preview is faithful".
 
 Three rule shapes are in use, all measured against real entries:
 

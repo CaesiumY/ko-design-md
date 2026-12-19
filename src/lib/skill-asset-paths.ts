@@ -239,17 +239,26 @@ export function readRepoFile(path: string): string {
 export const STAGE_REFERENCE_POINTER =
   /^Read `references\/([a-z0-9-]+\.md)` now\b[^\n]*$/gm
 
+/** A stage reference's text below its `# ` title line, as the body takes it in. */
+export function stageReferenceBody(path: string): string {
+  return readRepoFile(path)
+    .replace(/^# [^\n]*\r?\n\r?\n/, "")
+    .replace(/\r?\n$/, "")
+}
+
 /**
  * A prompt file as the agent reads it: each pointer line replaced by the
- * reference it names, without that reference's title line. Wiring tests read
- * prompts this way, so a rule keeps its stage and its order wherever its text
- * is stored. A file with no pointer line reads as it is.
+ * reference it names, through `stageReferenceBody`. Wiring tests read prompts
+ * this way, so a rule keeps its stage and its order wherever its text is
+ * stored. A pointer to a file missing from `DESIGN_MD_STAGE_REFERENCES` throws.
  */
 export function readAsAgentReads(path: string): string {
-  const dir = path.slice(0, path.lastIndexOf("/") + 1)
-  return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, name) =>
-    readRepoFile(`${dir}references/${name}`)
-      .replace(/^# [^\n]*\n\n/, "")
-      .replace(/\n$/, "")
-  )
+  return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, name) => {
+    const ref = DESIGN_MD_STAGE_REFERENCES.find((r) =>
+      r.path.endsWith(`/references/${name}`)
+    )
+    if (ref === undefined)
+      throw new Error(`references/${name} is not in DESIGN_MD_STAGE_REFERENCES`)
+    return stageReferenceBody(ref.path)
+  })
 }

@@ -10,6 +10,7 @@ import {
   STAGE_REFERENCE_POINTER,
   readAsAgentReads,
   readRepoFile,
+  stageReferenceBody,
 } from "./skill-asset-paths"
 
 // The /design-md body keeps the pipeline's shape and hands each stage's detail
@@ -45,17 +46,16 @@ describe("/design-md stage references", () => {
   })
 
   it("leaves no reference that nothing in the skill names", () => {
+    const dir = join(process.cwd(), DESIGN_MD_REFERENCES_DIR)
+    const files = readdirSync(dir).filter((f) => f.endsWith(".md"))
+    const read = (f: string) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)
     const skillTexts = [
       readRepoFile(DESIGN_MD_SKILL),
       readRepoFile(DESIGN_MD_BOARD_PREP_README),
-      ...readdirSync(join(process.cwd(), DESIGN_MD_REFERENCES_DIR)).map((f) =>
-        readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)
-      ),
+      ...files.map(read),
     ]
-    for (const file of readdirSync(
-      join(process.cwd(), DESIGN_MD_REFERENCES_DIR)
-    )) {
-      const own = readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${file}`)
+    for (const file of files) {
+      const own = read(file)
       expect(
         skillTexts.some((t) => t !== own && t.includes(`references/${file}`)),
         file
@@ -67,8 +67,7 @@ describe("/design-md stage references", () => {
     const asRead = readAsAgentReads(DESIGN_MD_SKILL)
     expect(asRead.match(STAGE_REFERENCE_POINTER)).toBeNull()
     for (const { path } of DESIGN_MD_STAGE_REFERENCES) {
-      const body = readRepoFile(path).split("\n").slice(2).join("\n").trimEnd()
-      expect(asRead, path).toContain(body)
+      expect(asRead, path).toContain(stageReferenceBody(path))
     }
   })
 })
