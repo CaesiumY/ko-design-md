@@ -162,8 +162,9 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
-  // The env check declares its codes on one header line ("Exit codes: 0 …,
-  // 3 …, 2 …, 1 failed.") and returns them from main, or exits 1 on a throw.
+  // The env check declares its codes in the header's "Exit codes:" sentence,
+  // read up to its full stop across comment lines ("0 …, 3 …, 2 …, 1 failed."),
+  // and returns them from main, or exits 1 on a throw.
   it("states the env check's exit codes as the script has them", () => {
     const script = readRepoFile(DESIGN_MD_ENV_CHECK_SCRIPT)
     const header =
