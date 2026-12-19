@@ -411,7 +411,7 @@ Print a summary message containing:
 - External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each font address key's CDN (`<stack>-src`), a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
 
-Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, and the leftover TODOs.
+Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
 
 `AskUserQuestion`: "캐시 정리할까요?"
 - "지금 삭제" → `rm -rf .claude/cache/design-md/{slug}/`

@@ -35,6 +35,26 @@ describe("/design-md stage references", () => {
     }
   })
 
+  // A stage reference missing from the registry is never expanded, so the
+  // contract tests would not read the rules in it.
+  it("registers every stage reference file", () => {
+    const onDisk = readdirSync(join(process.cwd(), DESIGN_MD_REFERENCES_DIR))
+      .filter((f) => /^stage-/i.test(f))
+      .map((f) => `${DESIGN_MD_REFERENCES_DIR}/${f}`)
+      .sort()
+    const registered = DESIGN_MD_STAGE_REFERENCES.map((r) => r.path).sort()
+    expect(onDisk).toEqual(registered)
+  })
+
+  // A mention in another form (indented, other casing) is neither expanded
+  // nor checked against the registry.
+  it("names stage references only in pointer lines", () => {
+    for (const line of readRepoFile(DESIGN_MD_SKILL).split(/\r?\n/)) {
+      if (!/references\/stage-/i.test(line)) continue
+      expect(line.match(STAGE_REFERENCE_POINTER), line).not.toBeNull()
+    }
+  })
+
   // A pointer glued under a list item reads as that item's aside.
   it("sets each pointer apart as its own paragraph", () => {
     const lines = readRepoFile(DESIGN_MD_SKILL).split(/\r?\n/)
