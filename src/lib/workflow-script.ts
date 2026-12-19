@@ -41,6 +41,15 @@ const isKey = (n: ts.Identifier) =>
   (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) ||
   (ts.isPropertyAssignment(n.parent) && n.parent.name === n)
 
+// What a name is declared as: a variable's initializer or a function.
+const declaredAs = (file: ts.SourceFile, name: string): ts.Node | undefined => {
+  let found: ts.Node | undefined
+  walk(file, (n) => {
+    if (ts.isFunctionDeclaration(n) && n.name?.text === name) found = n
+  })
+  return found ?? constInit(file, name)
+}
+
 const constInit = (file: ts.SourceFile, name: string) => {
   let found: ts.Expression | undefined
   walk(file, (n) => {
@@ -68,7 +77,6 @@ const prop = (obj: ts.ObjectLiteralExpression, name: string) => {
 type Literal =
   string | number | undefined | Array<Literal> | { [key: string]: Literal }
 
-/** Turns a literal-only expression into a plain value, or `undefined`. */
 // `literal` reads only plain members, so a table is held to its written
 // values only when every member is a plain key with a string or a nested table.
 const writtenOut = (e: ts.Expression): boolean =>
@@ -81,6 +89,7 @@ const writtenOut = (e: ts.Expression): boolean =>
         writtenOut(p.initializer)
     ))
 
+/** Turns a literal-only expression into a plain value, or `undefined`. */
 const literal = (e: ts.Expression | undefined): Literal => {
   if (!e) return undefined
   if (ts.isStringLiteralLike(e)) return e.text
@@ -361,16 +370,17 @@ export function checkWorkflowScript(
         n.argumentExpression.text === "agent")
     )
       out.push(`line ${line(n)}: agent reached through an object`)
-    // The work list is what the caller passed: args is read, never changed.
+    // The work list is what the caller passed: args, and any name holding a
+    // list from it, is read, never changed.
     if (
       (ts.isBinaryExpression(n) &&
         n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
         n.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
-        rootOf(n.left) === "args") ||
+        fromArgs.has(rootOf(n.left) ?? "")) ||
       (ts.isCallExpression(n) &&
         ts.isPropertyAccessExpression(n.expression) &&
         MUTATORS.includes(n.expression.name.text) &&
-        rootOf(n.expression.expression) === "args")
+        fromArgs.has(rootOf(n.expression.expression) ?? ""))
     )
       out.push(`line ${line(n)}: args changed in the script`)
     if (LOOPS.includes(n.kind))
@@ -395,7 +405,11 @@ export function checkWorkflowScript(
       ) &&
       ts.isPropertyAccessExpression(n.expression) &&
       ITERATORS.includes(n.expression.name.text) &&
-      n.arguments.some(callsAgent)
+      n.arguments.some(
+        (a) =>
+          callsAgent(a) ||
+          (ts.isIdentifier(a) && callsAgent(declaredAs(file, a.text) ?? a))
+      )
     ) {
       const root = rootOf(n.expression.expression)
       if (!root || (topLevel.has(root) && !fromArgs.has(root)))
@@ -486,7 +500,11 @@ export function checkWorkflowScript(
     if ((piece ? ABSOLUTE_INSIDE : ABSOLUTE_PATH).test(n.text))
       out.push(`line ${line(n)}: a string carries an absolute path`)
   })
-  const prose = PLAIN_WORDS.reduce((t, w) => t.replaceAll(w, ""), source)
+  // A size after a number (500 KB) is a unit, not the brand KB.
+  const prose = PLAIN_WORDS.reduce(
+    (t, w) => t.replaceAll(w, ""),
+    source.replace(/\d[ \t]*[KMGT]B\b/g, "")
+  )
   for (const brand of opts.brands)
     if (brandPattern(brand).test(prose)) out.push(`names the brand "${brand}"`)
 

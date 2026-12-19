@@ -142,6 +142,22 @@ describe("checkWorkflowScript", () => {
       "const ANGLES = ['색', '글자']\nconst f = () => { const ANGLES = args.a; return ANGLES }\nreturn await parallel(ANGLES.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
     [
+      "a word pushed onto a name from args",
+      "const list = args.angles\nlist.push('색')\nreturn await parallel(list.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "an item of a destructured list replaced",
+      "const { angles } = args\nangles[0] = '색'\nreturn await parallel(angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a written list mapped onto a named callback",
+      "const run = (s) => agent(s, { phase: '뽑기', ...TIER.read })\nconst outs = ['색', '글자'].map(run)\nreturn [await outs[0], await outs[1]]",
+    ],
+    [
+      "a written list mapped onto a named function",
+      "function run(s) { return agent(s, { phase: '뽑기', ...TIER.read }) }\nconst outs = ['색', '글자'].map(run)\nreturn [await outs[0], await outs[1]]",
+    ],
+    [
       "args given another list",
       "args.angles = ['색', '글자']\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
@@ -292,6 +308,12 @@ describe("checkWorkflowScript", () => {
     expect(check("라인에서 쓰는")).not.toEqual([])
     expect(check("라인처럼")).not.toEqual([])
     expect(check("라인 높이")).toEqual([])
+    expect(
+      checkWorkflowScript(
+        GOOD.replace("opus 라는 낱말이", "그림이 500 KB 를 넘으면"),
+        { tiers: WORKFLOW_TIERS, brands: ["KB"] }
+      )
+    ).toEqual([])
     expect(
       checkWorkflowScript(GOOD.replace("opus 라는 낱말이", "리디렉트로 닿은"), {
         tiers: WORKFLOW_TIERS,
