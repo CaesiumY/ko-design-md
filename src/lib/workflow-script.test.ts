@@ -53,10 +53,7 @@ describe("checkWorkflowScript", () => {
   })
 
   it("catches a tier constant that differs from the shared table", () => {
-    const bad = GOOD.replace(
-      '"effort": "high"',
-      '"effort": "max"'
-    )
+    const bad = GOOD.replace('"effort": "high"', '"effort": "max"')
     expect(problems(bad).join("\n")).toMatch(/tier constant/i)
   })
 
