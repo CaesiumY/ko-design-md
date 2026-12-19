@@ -64,3 +64,18 @@ paths:
   길면 지시문 위 줄에 따로 쓴다.
 
 코드 되풀이, 사본, 정본 주석, 테스트가 고정하지 않는 개수는 검사가 판단하지 못하니 리뷰가 본다.
+
+파일과 이름의 짝도 `pnpm test` 의 `src/lib/symbol-refs.test.ts` 가 본다. 주석만이 아니라 `.claude/rules/`,
+`.claude/skills/`, `docs/` 의 글과 코드 파일 전체(문자열 메시지 포함)를 읽는다. 코드 폴더(`src/`, `scripts/`, `e2e/`)나
+루트의 `*.config` 에 있는 `ts`, `tsx`, `mts`, `mjs`, `js` 파일을 가리키는 아래 세 꼴을 읽고, 그 파일이 없거나 그 이름의
+선언이 없으면 파일과 줄과 이유를 찍고 실패한다. 두 줄에 걸쳐 써도 읽는다.
+
+- `` `src/lib/symbol-refs.ts` 의 `findSymbolRefs` ``
+- `` `findSymbolRefs` (`src/lib/symbol-refs.ts`) ``
+- `` `findSymbolRefs` in `src/lib/symbol-refs.ts` ``, `` `findSymbolRefs()` from src/lib/symbol-refs.ts ``
+
+선언은 `function`, `class`, `interface`, `type`, `enum`, `namespace`, `const`, `let`, `var`(구조 분해
+포함)와 `export { 이름 }` 이다. 설정 파일은 객체 키(`ignores:`)도 선언으로 센다. 아래는 지나가니 리뷰가 본다.
+멤버 참조(`` `doc.tokens` ``), 경로 없이 이름만 쓴 말, 이름을 늘어놓은 목록, 「에 있다」고 말하지 않는
+문장(`` `findSymbolRefs` 를 `src/lib/symbol-refs.ts` 로 옮긴다 ``), `docs/` 나 md 파일 경로, 확장자 뒤가 더 이어지는
+경로(`src/lib/symbol-refs.ts.bak`).

@@ -1,0 +1,145 @@
+import { execFileSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
+import { declares, findSymbolRefs, isConfigPath } from "./symbol-refs"
+
+describe("findSymbolRefs", () => {
+  it.each([
+    ["`src/lib/a.ts` 의 `darkSheetReport`", "src/lib/a.ts", "darkSheetReport"],
+    ["`LOGO_TAKEDOWNS` (`src/lib/b.ts`)", "src/lib/b.ts", "LOGO_TAKEDOWNS"],
+    ["`UNUSED`(`src/lib/c.ts`)", "src/lib/c.ts", "UNUSED"],
+    ["`THEME_ROOTS` in `src/lib/d.ts`", "src/lib/d.ts", "THEME_ROOTS"],
+    ["`EMPTY` in src/lib/e.ts).", "src/lib/e.ts", "EMPTY"],
+    ["`defined` from `src/lib/f.ts`", "src/lib/f.ts", "defined"],
+    ["`buildDoc()` in `scripts/g.ts`", "scripts/g.ts", "buildDoc"],
+    ["`plugin` in `vite.config.ts`", "vite.config.ts", "plugin"],
+    [
+      "`List` in `src/routes/services/$slug.tsx`",
+      "src/routes/services/$slug.tsx",
+      "List",
+    ],
+  ])("reads %s", (text, path, symbol) => {
+    expect(findSymbolRefs(text)).toEqual([{ line: 1, path, symbol }])
+  })
+
+  it("reads a pointer wrapped onto the next line, in prose and in a comment", () => {
+    const prose = "정본은\n`src/lib/a.ts` 의\n`strayClosingBraces` 주석이다."
+    expect(findSymbolRefs(prose)).toEqual([
+      { line: 2, path: "src/lib/a.ts", symbol: "strayClosingBraces" },
+    ])
+    const comment =
+      "// judged unsure (`MAYBE` in\n// src/lib/contrast-pseudo.ts)."
+    expect(findSymbolRefs(comment)).toEqual([
+      { line: 1, path: "src/lib/contrast-pseudo.ts", symbol: "MAYBE" },
+    ])
+  })
+
+  it.each([
+    ["a member, not a declaration", "`doc.tokens` in `src/lib/a.ts`"],
+    ["a file named alone", "`src/lib/a.ts` reads the table"],
+    ["a name beside a file in a list", "(`TokenCardSection`, `src/lib/a.tsx`)"],
+    [
+      "a file the name is not said to be in",
+      "`readFile` 로 `src/lib/a.ts` 를 읽는다",
+    ],
+    ["a path outside the code folders", "`rubric` in `docs/a.ts`"],
+    ["a markdown file", "`Rounded` in `services/toss.md`"],
+    ["a longer path that starts the same", "`a` in src/lib/a.tsx.bak"],
+  ])("passes %s", (_, text) => {
+    expect(findSymbolRefs(text)).toEqual([])
+  })
+})
+
+describe("declares", () => {
+  it.each([
+    ["export function darkSheetReport(", "darkSheetReport"],
+    ["async function load() {", "load"],
+    ["function* walk() {", "walk"],
+    ["export const PAST_TENSE = [", "PAST_TENSE"],
+    ["let count = 0", "count"],
+    ["export interface RawLayer {", "RawLayer"],
+    ["export type Blocker =", "Blocker"],
+    ["class Sweep {", "Sweep"],
+    ["enum Kind {", "Kind"],
+    ["const [previewTheme, setPreviewTheme] = useState(", "previewTheme"],
+    ["const { stack, veil }: Effect = pseudoEffect(", "veil"],
+    ["export { lintComments, PAST_TENSE }", "PAST_TENSE"],
+    ["export { read as readFrontmatter }", "readFrontmatter"],
+    ["const $root = 1", "$root"],
+  ])("finds %s", (source, symbol) => {
+    expect(declares(source, symbol)).toBe(true)
+  })
+
+  it.each([
+    ["a use", "const a = darkSheetReport(x)", "darkSheetReport"],
+    [
+      "an import",
+      'import { DetailTabsList } from "./detail-tabs"',
+      "DetailTabsList",
+    ],
+    ["a longer name", "export const PAST_TENSE_LIST = []", "PAST_TENSE"],
+    ["an object key outside a config", "const o = { note: 1 }", "note"],
+    [
+      "a name in a comment only",
+      "// darkSheetReport reads the sheet",
+      "darkSheetReport",
+    ],
+  ])("does not count %s", (_, source, symbol) => {
+    expect(declares(source, symbol)).toBe(false)
+  })
+
+  it("counts an object key in a tool config", () => {
+    const config = "export default [{ ignores: ['dist'] }]"
+    expect(isConfigPath("eslint.config.js")).toBe(true)
+    expect(declares(config, "ignores", true)).toBe(true)
+    expect(declares(config, "ignores")).toBe(false)
+  })
+})
+
+// The checker's own files write example pointers to files that do not exist.
+const SELF = new Set(["src/lib/symbol-refs.ts", "src/lib/symbol-refs.test.ts"])
+
+describe("the repository's file-and-name pointers", () => {
+  it("each name the file it points at", () => {
+    const files = execFileSync(
+      "git",
+      [
+        "ls-files",
+        ".claude/rules",
+        ".claude/skills",
+        "docs",
+        "*.ts",
+        "*.tsx",
+        "*.js",
+        "*.mjs",
+      ],
+      { encoding: "utf8" }
+    )
+      .split("\n")
+      .filter(
+        (file) =>
+          file !== "" &&
+          !SELF.has(file) &&
+          !file.startsWith(".claude/worktrees/") &&
+          !file.startsWith(".claude/cache/") &&
+          existsSync(file)
+      )
+    const refs = files.flatMap((file) =>
+      findSymbolRefs(readFileSync(file, "utf8")).map((ref) => ({
+        file,
+        ...ref,
+      }))
+    )
+    // Checked against something: the shapes still match what the files write.
+    expect(refs.length).toBeGreaterThan(30)
+    const problems = refs.flatMap(({ file, line, path, symbol }) => {
+      const where = `${file}:${line}: \`${symbol}\` in ${path}`
+      if (!existsSync(path)) return [`${where}: no such file`]
+      const source = readFileSync(path, "utf8")
+      return declares(source, symbol, isConfigPath(path))
+        ? []
+        : [`${where}: the file declares no such name; point at where it is now`]
+    })
+    expect(problems).toEqual([])
+  }, 60_000)
+})
