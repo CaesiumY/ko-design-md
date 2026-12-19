@@ -12,6 +12,9 @@ export default [
       ".claude/design-previews/**",
       ".claude/skills/*-workspace/**",
       ".claude/worktrees/**",
+      // Saved workflow scripts run in Claude Code's workflow runtime, not in
+      // the TS project; src/lib/design-md-skill-workflows.test.ts checks them.
+      ".claude/workflows/**",
       ".codex/**",
       "dist/**",
       "node_modules/**",

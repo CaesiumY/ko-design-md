@@ -1,0 +1,72 @@
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import {
+  BOARD_PREP_ENV_CHECK_WORKFLOW,
+  DESIGN_MD_REFERENCES_DIR,
+  DESIGN_MD_SKILL,
+  WORKFLOWS_DIR,
+  readRepoFile,
+} from "./skill-asset-paths"
+import {
+  checkWorkflowScript,
+  workflowNamesIn,
+  workflowScriptName,
+} from "./workflow-script"
+import { WORKFLOW_TIERS } from "./workflow-tiers"
+
+// Contract tests for the saved workflows /design-md runs: each name its prose
+// runs has a script that answers to it, and every saved script takes its models
+// from the shared tier table and its work list from args. Wiring only.
+
+const scripts = () =>
+  readdirSync(join(process.cwd(), WORKFLOWS_DIR))
+    .filter((f) => f.endsWith(".js"))
+    .sort()
+    .map((f) => ({ file: f, source: readRepoFile(`${WORKFLOWS_DIR}/${f}`) }))
+
+const prose = () => [
+  readRepoFile(DESIGN_MD_SKILL),
+  ...readdirSync(join(process.cwd(), DESIGN_MD_REFERENCES_DIR))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)),
+]
+
+// Catalog slugs and the names their entries carry: what a script must not say.
+const brands = () =>
+  readdirSync(join(process.cwd(), "services"))
+    .filter((f) => f.endsWith(".md"))
+    .flatMap((f) => {
+      const name = /^name:\s*(.+?)\s*$/m.exec(readRepoFile(`services/${f}`))
+      return [f.replace(/\.md$/, ""), ...(name?.[1] ? [name[1]] : [])]
+    })
+
+describe("/design-md saved workflows", () => {
+  it("has saved scripts to check", () => {
+    expect(scripts().length).toBeGreaterThan(0)
+  })
+
+  it("names every script after its meta.name", () => {
+    for (const { file, source } of scripts())
+      expect(workflowScriptName(source), file).toBe(file.replace(/\.js$/, ""))
+  })
+
+  it("gives every name the skill runs a saved script", () => {
+    const run = [...new Set(prose().flatMap(workflowNamesIn))]
+    expect(run).toContain(
+      workflowScriptName(readRepoFile(BOARD_PREP_ENV_CHECK_WORKFLOW))
+    )
+    const saved = scripts().map(({ source }) => workflowScriptName(source))
+    expect(run.filter((name) => !saved.includes(name))).toEqual([])
+  })
+
+  it("holds every script to the tier table, args and the path rules", () => {
+    const list = brands()
+    const problems = scripts().flatMap(({ file, source }) =>
+      checkWorkflowScript(source, { tiers: WORKFLOW_TIERS, brands: list }).map(
+        (p) => `${file}: ${p}`
+      )
+    )
+    expect(problems).toEqual([])
+  })
+})

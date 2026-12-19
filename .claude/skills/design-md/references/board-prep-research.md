@@ -13,6 +13,42 @@
 | `board-prep/collect/{name}-{width}.json` | `pnpm board-prep:collect` | 화면 하나를 폭 하나로 연 기록 |
 | `board-prep/collect/done.json` | `pnpm board-prep:collect`, 마지막에 | 표지. 끝난 화면과 폭, 수집이 쓴 파일의 크기와 SHA-256 |
 | `board-prep/inventory.json` | `pnpm board-prep:list-files` | 항목별 캐시의 모든 파일과 그 크기, SHA-256 |
+| `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 숫자 네 개 |
+| `board-prep/env-check-code.json` | `pnpm board-prep:env-check prepare` | 그 숫자. 에이전트가 읽는 폴더 밖에 둔다 |
+| `board-prep/env-check/answer.json` | 환경 시험 워크플로의 에이전트 | 에이전트가 그림에서 읽은 숫자 |
+
+## 환경 시험
+
+보드 준비의 에이전트는 모두 저장한 워크플로로 돈다. 그래서 캐시를 만든 직후(Stage 4, 4a 보다 먼저) 이 세션이 워크플로를 돌릴 수 있는지 한 번 본다. 에이전트 하나가 캐시의 그림을 열어 읽고 캐시에 답 파일을 쓰는지를 보는 시험이다. 그림의 숫자는 부를 때마다 새로 정해지고 에이전트의 지시문에는 없으므로, 맞는 답은 에이전트가 그림을 열었고 캐시에 썼다는 뜻이다.
+
+`Workflow` 도구가 이 세션의 도구에 없으면 시험을 돌리지 않는다. 이 세션에서는 워크플로를 쓸 수 없어 보드 준비를 돌릴 수 없다고 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다).
+
+1. 그림을 그린다. 앞 실행이 남긴 답은 지운다.
+
+   ```bash
+   cd "${repo_root}" && pnpm board-prep:env-check prepare --cache "${repo_root}/.claude/cache/design-md/{slug}"
+   ```
+
+2. 시험 워크플로를 이름으로 부른다. `dir` 은 항목별 캐시의 절대 경로이고, 경로 구분자는 슬래시로 적는다(Windows 에서도).
+
+   ```js
+   Workflow({ name: "board-prep-env-check", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}" } })
+   ```
+
+3. 워크플로가 끝나면 답을 맞댄다.
+
+   ```bash
+   cd "${repo_root}" && pnpm board-prep:env-check verify --cache "${repo_root}/.claude/cache/design-md/{slug}"
+   ```
+
+종료 코드의 뜻:
+
+- **0** — 에이전트가 그림을 읽고 답을 썼다. Stage 4a 로 간다.
+- **3** — 답 파일이 없거나 숫자가 다르다. 메시지가 무엇이 어긋났는지 말한다. 사용자에게 그 줄을 알리고 실행을 멈춘다(캐시는 남긴다).
+- **2** — 잘못 불렀거나, 그림을 그리기 전에 맞대려 했다. 메시지대로 고쳐 다시 부른다.
+- **1** — 스크립트가 실패했다. 출력을 사용자에게 보이고 실행을 멈춘다.
+
+워크플로 호출이 거절되거나(사용자가 허락하지 않은 경우 포함) 오류로 끝나면 맞대기를 부르지 않고, 그 사실을 사용자에게 알리고 실행을 멈춘다.
 
 ## 순서
 

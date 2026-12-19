@@ -1,0 +1,233 @@
+import ts from "typescript"
+import { MODEL_NAME } from "./workflow-tiers"
+import type { WorkflowTier } from "./workflow-tiers"
+
+/**
+ * Wiring checks for a saved workflow script (`.claude/workflows/*.js`), read
+ * with the TypeScript parser so a model name inside prompt prose is told apart
+ * from one passed as a value. Each problem is one line saying what is wrong and
+ * where, for the contract test to print.
+ */
+
+type Options = {
+  /** The shared tier table every script's `TIER` constant must equal. */
+  tiers: Readonly<Record<string, WorkflowTier>>
+  /** Catalog slugs and brand names a script must not carry. */
+  brands: ReadonlyArray<string>
+}
+
+const parse = (source: string) =>
+  ts.createSourceFile("workflow.js", source, ts.ScriptTarget.Latest, true)
+
+const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
+  visit(node)
+  node.forEachChild((child) => walk(child, visit))
+}
+
+const constInit = (file: ts.SourceFile, name: string) => {
+  let found: ts.Expression | undefined
+  walk(file, (n) => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.name.text === name &&
+      n.initializer
+    )
+      found = n.initializer
+  })
+  return found
+}
+
+const propName = (p: ts.ObjectLiteralElementLike) =>
+  p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
+    ? p.name.text
+    : undefined
+
+const prop = (obj: ts.ObjectLiteralExpression, name: string) => {
+  const p = obj.properties.find((q) => propName(q) === name)
+  return p && ts.isPropertyAssignment(p) ? p.initializer : undefined
+}
+
+type Literal =
+  string | number | undefined | Array<Literal> | { [key: string]: Literal }
+
+/** Turns a literal-only expression into a plain value, or `undefined`. */
+const literal = (e: ts.Expression | undefined): Literal => {
+  if (!e) return undefined
+  if (ts.isStringLiteralLike(e)) return e.text
+  if (ts.isNumericLiteral(e)) return Number(e.text)
+  if (ts.isArrayLiteralExpression(e)) return e.elements.map(literal)
+  if (ts.isObjectLiteralExpression(e))
+    return Object.fromEntries(
+      e.properties.map((p) => [
+        propName(p) ?? "",
+        ts.isPropertyAssignment(p) ? literal(p.initializer) : undefined,
+      ])
+    )
+  return undefined
+}
+
+const within = (n: ts.Node, outer: ts.Node | undefined) =>
+  !!outer && n.pos >= outer.pos && n.end <= outer.end
+
+const calleeName = (call: ts.CallExpression) =>
+  ts.isIdentifier(call.expression) ? call.expression.text : undefined
+
+/** The identifier an expression chain like `args.a.map(f)` starts from. */
+const rootOf = (e: ts.Expression): string | undefined => {
+  if (ts.isIdentifier(e)) return e.text
+  if (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e))
+    return rootOf(e.expression)
+  if (ts.isCallExpression(e)) return rootOf(e.expression)
+  if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
+  return undefined
+}
+
+/** The script's `meta.name`, or `undefined` when meta has no literal name. */
+export function workflowScriptName(source: string): string | undefined {
+  const meta = constInit(parse(source), "meta")
+  if (!meta || !ts.isObjectLiteralExpression(meta)) return undefined
+  const name = literal(prop(meta, "name"))
+  return typeof name === "string" ? name : undefined
+}
+
+const LOOPS = [
+  ts.SyntaxKind.ForStatement,
+  ts.SyntaxKind.ForOfStatement,
+  ts.SyntaxKind.ForInStatement,
+  ts.SyntaxKind.WhileStatement,
+  ts.SyntaxKind.DoStatement,
+]
+
+const PATH_PATTERNS: Array<[string, RegExp]> = [
+  ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
+  ["a home directory", /[\\/](?:Users|home)[\\/]/],
+  ["a backslash path separator", /\\(?![nt"'`\\/u$])|\\\\/],
+]
+
+// A Korean name may take a particle after it (토스의), so only the start is
+// bounded; that start bound keeps 라인 from matching inside 가이드라인.
+const brandPattern = (brand: string) => {
+  const text = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return /^[\x20-\x7e]+$/.test(brand)
+    ? new RegExp(`(?<![\\w-])${text}(?![\\w-])`, "i")
+    : new RegExp(`(?<![가-힣])${text}`)
+}
+
+/** Every wiring problem in one saved workflow script; empty when it passes. */
+export function checkWorkflowScript(
+  source: string,
+  opts: Options
+): Array<string> {
+  const file = parse(source)
+  const out: Array<string> = []
+  const line = (n: ts.Node) =>
+    file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
+
+  const meta = constInit(file, "meta")
+  const tier = constInit(file, "TIER")
+  if (!meta || !ts.isObjectLiteralExpression(meta))
+    return ["no literal `export const meta = { … }`"]
+  if (!tier || !ts.isObjectLiteralExpression(tier))
+    return ["no literal `const TIER = { … }` tier constant"]
+
+  const tierValue = literal(tier) as Record<string, WorkflowTier>
+  if (JSON.stringify(tierValue) !== JSON.stringify(opts.tiers))
+    out.push(
+      "the TIER tier constant differs from WORKFLOW_TIERS in src/lib/workflow-tiers.ts:" +
+        ` ${JSON.stringify(tierValue)}`
+    )
+
+  const phases = (literal(prop(meta, "phases")) ?? []) as Array<{
+    title?: string
+    model?: string
+  }>
+  for (const p of phases)
+    if (!p.model)
+      out.push(`meta phase "${p.title}" has no model for the progress view`)
+
+  // Model names may appear only as values in TIER and in meta's phase entries.
+  walk(file, (n) => {
+    if (
+      ts.isStringLiteralLike(n) &&
+      MODEL_NAME.test(n.text) &&
+      !within(n, tier) &&
+      !within(n, meta)
+    )
+      out.push(`line ${line(n)}: model name "${n.text}" outside TIER and meta`)
+  })
+
+  let agents = 0
+  walk(file, (n) => {
+    if (LOOPS.includes(n.kind))
+      out.push(
+        `line ${line(n)}: a loop; rounds are driven by the main conversation`
+      )
+    if (!ts.isCallExpression(n)) return
+    const name = calleeName(n)
+    if (name === "parallel" || name === "pipeline") {
+      const first = n.arguments[0]
+      if (!first || rootOf(first) !== "args")
+        out.push(
+          `line ${line(n)}: ${name}() fans out over a list not taken from args`
+        )
+    }
+    if (name !== "agent") return
+    agents++
+    const opt = n.arguments[1]
+    if (!opt || !ts.isObjectLiteralExpression(opt)) {
+      out.push(
+        `line ${line(n)}: agent() has no options object with ...TIER.<tier>`
+      )
+      return
+    }
+    for (const key of ["model", "effort"])
+      if (prop(opt, key))
+        out.push(
+          `line ${line(n)}: agent() sets ${key} itself; spread ...TIER.<tier>`
+        )
+    const spread = opt.properties.find(ts.isSpreadAssignment)
+    const tierKey =
+      spread &&
+      ts.isPropertyAccessExpression(spread.expression) &&
+      ts.isIdentifier(spread.expression.expression) &&
+      spread.expression.expression.text === "TIER"
+        ? spread.expression.name.text
+        : undefined
+    if (!tierKey || !(tierKey in tierValue)) {
+      out.push(`line ${line(n)}: agent() does not spread a TIER tier`)
+      return
+    }
+    const phase = literal(prop(opt, "phase"))
+    const entry = phases.find((p) => p.title === phase)
+    if (typeof phase !== "string" || !entry)
+      out.push(
+        `line ${line(n)}: agent() phase "${String(phase)}" is not a meta phase title`
+      )
+    else if (entry.model && entry.model !== tierValue[tierKey]?.model)
+      out.push(
+        `meta phase "${phase}" shows ${entry.model} but its agent gets TIER.${tierKey}`
+      )
+  })
+  if (agents === 0) out.push("no agent() call")
+
+  for (const [what, pattern] of PATH_PATTERNS)
+    if (pattern.test(source)) out.push(`carries ${what}`)
+  for (const brand of opts.brands)
+    if (brandPattern(brand).test(source)) out.push(`names the brand "${brand}"`)
+
+  return out
+}
+
+/**
+ * Saved workflow names a skill's prose runs: `Workflow({ name: "x" … })` and
+ * `Workflow({ scriptPath: "…/.claude/workflows/x.js" … })`, in order, once each.
+ */
+export function workflowNamesIn(prose: string): Array<string> {
+  const names = [
+    ...prose.matchAll(
+      /Workflow\(\{\s*(?:name:\s*"([\w-]+)"|scriptPath:\s*"[^"]*\.claude\/workflows\/([\w-]+)\.js")/g
+    ),
+  ].map((m) => m[1] ?? m[2])
+  return [...new Set(names.filter((n): n is string => !!n))]
+}

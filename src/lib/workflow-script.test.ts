@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest"
+import { WORKFLOW_TIERS } from "./workflow-tiers"
+import {
+  checkWorkflowScript,
+  workflowNamesIn,
+  workflowScriptName,
+} from "./workflow-script"
+
+const TIER_BLOCK = `const TIER = {
+  probe: { model: 'haiku', effort: 'low' },
+  read_low: { model: 'sonnet', effort: 'low' },
+  read: { model: 'sonnet', effort: 'medium' },
+  judge: { model: 'opus', effort: 'medium' },
+  deep: { model: 'opus', effort: 'high' },
+}`
+
+const script = (
+  body: string,
+  phases = "[{ title: '뽑기', model: 'sonnet' }]"
+) =>
+  `export const meta = {
+  name: 'sample',
+  description: 'x',
+  phases: ${phases},
+}
+${TIER_BLOCK}
+${body}`
+
+const GOOD = script(
+  "const r = await parallel(args.angles.map((a) => () => agent('opus 라는 낱말이 든 프롬프트 ' + a, { label: a, phase: '뽑기', ...TIER.read })))\nreturn r"
+)
+
+const problems = (source: string) =>
+  checkWorkflowScript(source, {
+    tiers: WORKFLOW_TIERS,
+    brands: ["toss", "토스"],
+  })
+
+describe("checkWorkflowScript", () => {
+  it("passes a script that takes every model from the tier constant", () => {
+    expect(problems(GOOD)).toEqual([])
+  })
+
+  it("reads meta.name", () => {
+    expect(workflowScriptName(GOOD)).toBe("sample")
+  })
+
+  it("catches an agent call that writes its model as a literal", () => {
+    const bad = GOOD.replace(
+      "...TIER.read",
+      "model: 'sonnet', effort: 'medium'"
+    )
+    expect(problems(bad).join("\n")).toMatch(/TIER/)
+  })
+
+  it("catches a model name written outside the tier constant and meta", () => {
+    const bad = GOOD.replace("return r", "const fallback = 'opus'\nreturn r")
+    expect(problems(bad).join("\n")).toMatch(/opus/)
+  })
+
+  it("catches a tier constant that differs from the shared table", () => {
+    const bad = GOOD.replace(
+      "deep: { model: 'opus', effort: 'high' }",
+      "deep: { model: 'opus', effort: 'max' }"
+    )
+    expect(problems(bad).join("\n")).toMatch(/tier constant/i)
+  })
+
+  it("catches a phase whose model is not the model its agents get", () => {
+    const bad = GOOD.replace("model: 'sonnet' }]", "model: 'opus' }]")
+    expect(problems(bad).join("\n")).toMatch(/뽑기/)
+  })
+
+  it("catches a phase entry with no model", () => {
+    const bad = script(
+      "await agent('x', { phase: '뽑기', ...TIER.read })",
+      "[{ title: '뽑기' }]"
+    )
+    expect(problems(bad).join("\n")).toMatch(/뽑기/)
+  })
+
+  it("catches an agent call outside any meta phase", () => {
+    const bad = GOOD.replace("phase: '뽑기'", "phase: '없는 단계'")
+    expect(problems(bad).join("\n")).toMatch(/없는 단계/)
+  })
+
+  it("catches a work list written into the script", () => {
+    const bad = GOOD.replace("args.angles.map", "['a', 'b'].map")
+    expect(problems(bad).join("\n")).toMatch(/args/)
+  })
+
+  it.each([
+    [
+      "for (const a of args.angles) { await agent(a, { phase: '뽑기', ...TIER.read }) }",
+    ],
+    ["let i = 0\nwhile (i < 2) { i++ }"],
+    ["let i = 0\ndo { i++ } while (i < 2)"],
+  ])("catches a loop: %s", (body) => {
+    expect(problems(script(body)).join("\n")).toMatch(/loop/i)
+  })
+
+  it.each([
+    ["a brand name", "toss"],
+    ["a Korean brand name", "토스"],
+    ["a drive-letter path", "C:/repo/x"],
+    ["a home directory", "/Users/me/x"],
+    ["a backslash path separator", "cache\\\\x"],
+  ])("catches %s", (_what, text) => {
+    const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
+    expect(problems(bad)).not.toEqual([])
+  })
+
+  it("does not take a brand slug inside a longer word for the brand", () => {
+    const ok = GOOD.replace("opus 라는 낱말이", "tossing 낱말이")
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("takes a Korean name with a particle but not inside a longer word", () => {
+    const check = (text: string) =>
+      checkWorkflowScript(GOOD.replace("opus 라는 낱말이", text), {
+        tiers: WORKFLOW_TIERS,
+        brands: ["라인"],
+      })
+    expect(check("라인의 화면")).not.toEqual([])
+    expect(check("가이드라인 문서")).toEqual([])
+  })
+
+  it("catches a script with no agent call", () => {
+    expect(problems(script("return 1")).join("\n")).toMatch(/agent/)
+  })
+})
+
+describe("workflowNamesIn", () => {
+  it("reads names from Workflow calls by name and by saved script path", () => {
+    const prose = [
+      "```js",
+      'Workflow({ name: "board-prep-env-check", args: { dir } })',
+      "```",
+      'or `Workflow({ scriptPath: "${repo_root}/.claude/workflows/other-one.js" })`',
+    ].join("\n")
+    expect(workflowNamesIn(prose)).toEqual([
+      "board-prep-env-check",
+      "other-one",
+    ])
+  })
+})
