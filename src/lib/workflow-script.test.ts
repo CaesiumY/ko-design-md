@@ -330,6 +330,11 @@ describe("checkWorkflowScript", () => {
     ["a path from %UserProfile%", "%UserProfile%/x", /home variable/],
     ["a path from %homepath%", "%homepath%/x", /home variable/],
     ["a path from $env:USERPROFILE", "$env:USERPROFILE/x", /home variable/],
+    ["a path from $USERPROFILE", "$USERPROFILE/x/y.json", /home variable/],
+    ["a path from $env:HOMEPATH", "$env:HOMEPATH/x/y.json", /home variable/],
+    ["a path from ${env:USERPROFILE}", "${env:USERPROFILE}/x", /home variable/],
+    ["a drive from %HOMEDRIVE%", "%HOMEDRIVE%/x", /home variable/],
+    ["a path from $Env:HOME", "$Env:HOME/x", /home variable/],
   ])("catches %s by its rule", (_what, text, rule) => {
     const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
     expect(problems(bad).join("\n")).toMatch(rule)
@@ -379,6 +384,8 @@ describe("checkWorkflowScript", () => {
     ["a URL", "https://example.com/a/b"],
     ["a slash command", "온보딩 스킬(/design-md)"],
     ["a word starting with HOME", "$HOMEPAGE 값"],
+    ["a variable named past HOMEDRIVE", "$env:HOMEDRIVE_X 값"],
+    ["a variable named past USERPROFILE", "$USERPROFILES 값"],
     ["a tilde between numbers", "3~5개"],
     ["a path joined after a value", "' + args.dir + '/board-prep/env-check"],
   ])("lets %s through the path rules", (_what, text) => {

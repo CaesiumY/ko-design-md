@@ -315,10 +315,11 @@ const ABSOLUTE_INSIDE = /[\s"'`([=,:](?:~\/|\/[\w.-]+\/)/
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
-  // Shell and Windows names for home; Windows ignores case in them.
+  // Any way to write a home variable ($X, ${X}, $env:X, ${env:X}, %X%) with
+  // any home name. Windows ignores case in these names.
   [
     "a home variable",
-    /\$\{?HOME\b|%(?:USERPROFILE|HOMEPATH)%|\$env:(?:USERPROFILE|HOME)\b/i,
+    /(?:\$\{?(?:env:)?|%)(?:HOME|USERPROFILE|HOMEPATH|HOMEDRIVE)\b/i,
   ],
   ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
 ]
