@@ -94,8 +94,11 @@ function measuredOn(run: string): string | null {
     ["run", "view", run, "--json", "createdAt", "--jq", ".createdAt"],
     { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
   )
+  // Checked before stdout: without gh on PATH the status is null and stdout
+  // is missing, whatever its type says.
+  if (got.status !== 0) return null
   const at = Date.parse(got.stdout.trim())
-  if (got.status !== 0 || Number.isNaN(at)) return null
+  if (Number.isNaN(at)) return null
   return new Date(at + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 

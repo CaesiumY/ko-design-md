@@ -314,6 +314,7 @@ jobs:
             if ! behind=$(gh api "repos/$REPO/compare/$BASE_SHA...$HEAD_SHA" --jq .behind_by 2>/dev/null); then
               behind=unknown
             fi
+            behind=${behind:-unknown}
             if [ "$behind" = unknown ]; then
               echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; pnpm audit:contrast:rebaseline checks it before writing."
             elif [ "$behind" != 0 ]; then
