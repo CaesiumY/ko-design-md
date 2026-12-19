@@ -1937,7 +1937,9 @@ export function findFontSrcs(raw: string): Array<FontSrc> {
 /**
  * The text of the design.md's `## Typography` section, where a face shipped as
  * one file per weight lists its other weights' files by full address (the
- * `-src` key holds only the regular one). Empty when the document has none.
+ * `-src` key holds only the regular one). Empty when the document has none. An
+ * address written anywhere in the section counts, whatever the sentence says
+ * about it; reading the sentence is left to review.
  */
 function typographySection(raw: string): string {
   const start = /^## Typography[^\S\n]*$/m.exec(raw)
@@ -2642,7 +2644,7 @@ function checkFontLoadsRecorded(
           "font-load-unlisted",
           name,
           `${name} loads ${address}, which neither a font address key in the design.md nor its ## Typography section records. Decide which of three it is. ` +
-            "A face the brand uses and the design.md should say: record the address in the design.md, as the `-src` of the stack that names its family, or, for another weight file of a face the `-src` already records, by its full address in the ## Typography loading sentence. " +
+            "A face the brand uses and the design.md should say: record the address in the design.md, as the `-src` of the stack that names its family, or, for another weight file of a face the `-src` already records, by its full address in the ## Typography section. " +
             "A face the design.md names but records no address for (a proprietary face from the brand's own server, or a substitute for one): keep the load, add the address to this preview's line in " +
             `${UNLISTED_FONT_LOADS_FILE}, and say in the PR which face it is and why the design.md records no address. ` +
             "A face the design.md does not say the brand uses (a family it dropped, or one left behind): take the load out of the preview, with the @font-face or family name that only it feeds, and its row out of NOTICE's external font list. " +

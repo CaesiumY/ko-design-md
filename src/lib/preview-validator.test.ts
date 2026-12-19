@@ -3270,6 +3270,14 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
       )
     })
 
+    // The check reads where an address is written, not what the sentence says of it.
+    it("is recorded by an address in the Typography section even in a sentence that denies loading it", () => {
+      const designMdRaw = withTypography(`${LIGHT} 는 불러오지 않는다.`)
+      expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
+        []
+      )
+    })
+
     it("is not recorded by a longer address that starts with the same text", () => {
       const designMdRaw = withTypography(`${LIGHT}.map 은 지도 파일이다.`)
       expect(
