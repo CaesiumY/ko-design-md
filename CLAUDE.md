@@ -1,87 +1,81 @@
 # ko-design-md
 
 한국 브랜드의 디자인 언어를 DESIGN.md 문서(`services/{slug}.md`)로 정리한 오픈 카탈로그.
-TanStack Start 사이트(getdesign.kr)가 이를 서빙하고, `/design-md` 스킬(.claude/skills/design-md)이
-새 항목 온보딩 파이프라인을 자동화한다. 패키지 매니저는 **pnpm** (npm 금지).
+TanStack Start 사이트(getdesign.kr)가 이를 서빙하고, `/design-md` 스킬이 새 항목 온보딩 파이프라인을 자동화한다.
+패키지 매니저는 pnpm 이다. npm 으로 설치하면 `pnpm-lock.yaml` 을 무시한 다른 의존성 트리가 생긴다.
 
 ## 검증 커맨드 (CI 게이트와 동일)
 
 ```bash
-pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전부를 같은 순서로.
-                        # 첫 실패에서 멈추고 그 단계 이름과 그 단계가 막는 것을 찍는다.
-                        # --keep-going 은 실패해도 뒤 단계를 돌리고 끝에 실패한 단계를 모아 찍는다
-                        # (gates:premerge 도 받아 넘긴다)
-                        # 단계와 설명은 src/lib/gates.ts 의 GATE_STEPS, CI 에 그 밖의 단계가
-                        # 끼거나 목록, 인자, 단계와 job 의 설정이 어긋나면 pnpm test 가 막는다.
-                        # 준비 액션의 with(Node 버전 등)는 CI 환경이라 대조 밖이다
-                        # 날짜 검사의 기준은 origin/main, 다른 브랜치 위에 쌓은 브랜치는
+pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전부를 같은 순서로. 첫 실패에서 멈추고
+                        # 그 단계가 막는 것을 찍는다. --keep-going 은 끝까지 돌리고 실패한 단계를 모아 찍는다.
+                        # 날짜 검사의 기준은 origin/main 이라, 다른 브랜치 위에 쌓은 브랜치는
                         # pnpm gates --base origin/<그 브랜치>
-pnpm gates:premerge     # 머지 직전에만. 최신 origin/main 을 합쳐 본 상태에서 pnpm gates 를 돌리고
-                        # 되돌린다. CI 는 돌리지 않는 로컬 절차이고, 자세한 것은 아래 「기여 관례」
-pnpm build              # build:og + logos:build + vite build, VITE_SITE_URL 필요(셸이나 .env.production.local)
+pnpm gates:premerge     # 머지 직전에만(아래 「기여 관례」). CI 는 돌리지 않는 로컬 절차다
+pnpm build              # VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
-pnpm test:e2e           # E2E 스모크 — 빌드된 서버 + Chromium, CI 는 별도 e2e 잡
-pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의
-                        # google-designmd-corpus.test.ts (같은 공식 린터를 vitest 로)
+pnpm test:e2e           # E2E 스모크(빌드된 서버 + Chromium), CI 는 별도 e2e 잡
+pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의 google-designmd-corpus.test.ts
 ```
 
-`pnpm gates` 의 단계는 하나씩도 돌릴 수 있다(`pnpm test`, `pnpm validate:catalog` 등). `pnpm test` 는
-`.claude/worktrees`, `.claude/cache`, `e2e/` 를 제외한다.
+`pnpm gates` 의 단계는 하나씩도 돌릴 수 있다(`pnpm test`, `pnpm validate:catalog` 등). 단계 목록과 설명은
+`src/lib/gates.ts` 에 있다. `pnpm test` 는 `.claude/worktrees`, `.claude/cache`, `e2e/` 를 제외한다.
 
 단일 파일 검사: `pnpm validate:draft <file.md> [--slug X --expected-logo <url> --lang ko]`,
-`pnpm validate:previews --slug <slug> --verbose`. **검증기 메시지가 막는 이유와 고치는 법을 말한다** — 막히면
-메시지를 따르고, 통과하려고 값을 지어내지 말 것. 프리뷰 대비 기준선 게이트 `pnpm gate:contrast` 는 위 묶음에
-없다(`.claude/rules/preview.md`).
+`pnpm validate:previews --slug <slug> --verbose`. 검증기 메시지는 막는 이유와 고치는 법을 말한다. 막히면
+메시지를 따르고, 통과하려고 값을 지어내지 않는다(지어낸 값은 카탈로그에 출처 없는 주장으로 남는다).
+프리뷰 대비 기준선 게이트 `pnpm gate:contrast` 는 위 묶음에 없다(`.claude/rules/preview.md`).
 
 ## 규칙이 사는 곳
 
-카탈로그·프리뷰·스킬 규칙은 `.claude/rules/` 에 있다. Claude Code 는 그 `paths:` 에 맞는 파일을 다룰 때 읽고,
+카탈로그, 프리뷰, 스킬 규칙은 `.claude/rules/` 에 있다. Claude Code 는 그 `paths:` 에 맞는 파일을 다룰 때 읽고,
 그 밖의 에이전트는 작업 파일에 맞는 파일을 직접 읽는다. 아래 「주로 읽히는 때」는 안내이고, 정확한 목록은 각
 파일의 `paths:` 다.
 
 | 파일 | 내용 | 주로 읽히는 때 |
 | --- | --- | --- |
-| `catalog.md` | 카탈로그 정책 · Google DESIGN.md 표준 · 등록처 표 | 항목(`services/`) · 검사기 · 토큰 추출기 · 로고·`NOTICE` · design-md 스킬과 스테이징 |
-| `audit-notes.md` | 감사 메모 형식 · 날짜와 `Skip-Last-Updated` | 항목 · 날짜 검사 · OKLCH 감사 · 프리뷰 산문 감사 스킬 |
-| `preview.md` | 프리뷰 HTML 가드, 프리뷰 기준, 산문 감사, 대비 게이트와 분류표 | `public/preview/` · 프리뷰 검사기 · 대비 측정 · 프리뷰 산문 감사 스킬 · design-md 스킬과 스테이징 |
-| `e2e.md` | E2E 스모크 | `e2e/` · `playwright.config.ts` |
-| `skill-wiring.md` | 스킬↔계약 테스트 배선 · use-design-md 가 빌드 소스인 것 | `.claude/skills/` · `.claude/agents/` · 스킬 테스트 |
-| `code-comments.md` | 코드 주석에 남기는 것과 지우는 것 · `pnpm test` 의 주석 검사가 막는 것 | 코드 파일 |
+| `catalog.md` | 카탈로그 정책, Google DESIGN.md 표준, 등록처 표 | 항목(`services/`), 검사기, 토큰 추출기, 로고와 `NOTICE`, design-md 스킬과 스테이징 |
+| `audit-notes.md` | 감사 메모 형식, 날짜와 `Skip-Last-Updated` | 항목, 날짜 검사, OKLCH 감사, 프리뷰 산문 감사 스킬 |
+| `preview.md` | 프리뷰 HTML 가드, 프리뷰 기준, 산문 감사, 대비 게이트와 분류표 | `public/preview/`, 프리뷰 검사기, 대비 측정, 프리뷰 산문 감사 스킬, design-md 스킬과 스테이징 |
+| `e2e.md` | E2E 스모크 | `e2e/`, `playwright.config.ts` |
+| `skill-wiring.md` | 스킬과 계약 테스트의 배선, use-design-md 가 빌드 소스인 것 | `.claude/skills/`, `.claude/agents/`, 스킬 테스트 |
+| `code-comments.md` | 코드 주석에 남기는 것과 지우는 것, `pnpm test` 의 주석 검사가 막는 것 | 코드 파일 |
 
 ## 기여 관례
 
-- 커밋은 DCO 서명: `git commit -s`.
-- **에이전트가 쓰는 PR 본문은 쉬운 말 요약 아래에 Summary, Evidence, Merge Danger 세 절을 둔다**([mattpocock/skills](https://github.com/mattpocock/skills) 의
+- 커밋은 DCO 서명(`git commit -s`)을 단다. 서명이 없으면 CI 의 DCO 검사가 막는다.
+- PR 과 이슈 본문의 첫 1~3줄은 쉬운 말 요약이다. 무엇이 바뀌는지, 왜, 독자에게 무엇이 달라지는지를 함수명, 규칙 ID,
+  단계 번호 없이 쓰고, 저장소 은어(`block`, 게이트, 사이드카, 상류 등)는 괄호로 한 줄 풀이한다. 리뷰하는 사람이 diff 를
+  열기 전에 무엇을 볼지 정하게 하기 위해서다. 맨 위에 이슈 연결 줄(`Closes #N`, `Refs #N`, `Part of #N`,
+  `Blocked by:`)이 있으면 요약은 그 줄들 다음에 둔다. 이슈는 `gh issue create` 로 손수 쓰는 본문만 해당한다(웹 폼
+  이슈는 제외, `docs/agents/issue-tracker.md`).
+- 에이전트가 쓰는 PR 본문은 그 요약 아래에 Summary, Evidence, Merge Danger 세 절을 둔다([mattpocock/skills](https://github.com/mattpocock/skills) 의
   `/pr` 틀). Summary 는 바뀐 것을 가장 작은 그림(diff 스케치, 트리, 흐름)으로 보이고, Evidence 는 전과 후의 증거와 돌린 검사의
   결과를, Merge Danger 는 되돌릴 수 있는지(Door)와 영향 범위(Blast Radius)를 적는다. `.github/PULL_REQUEST_TEMPLATE.md` 의
   절과 체크 항목은 옮겨 적지 않고, 그 PR 에 해당하는 것의 결과를 Evidence 에 적는다. 예외는 둘이다. 이슈와 연결된 PR 은
-  템플릿 「관련 이슈」 절 대신 이슈 연결 줄(`Closes #N`, `Refs #N`, `Blocked by:` 같은 줄)을 본문 맨 위에 두고, 카탈로그
-  항목을 더하거나 고치는 PR 은 세 절 뒤에 템플릿의 「카탈로그 PR 체크」 절을 붙인다(`CONTRIBUTING.md`).
-- **에이전트는 리뷰 뒤에 더한 커밋도 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) push 하기 전에
-  로컬 리뷰를 거친다** — 방법은 `CODING_STANDARDS.md` 머리말, 무엇을 보는지는 그 파일의 「수정 커밋」.
-- **PR·이슈 본문의 첫 1~3줄은 쉬운 말 요약이다** — 무엇이 바뀌는지 · 왜 · 독자에게 무엇이 달라지는지를
-  함수명·규칙 ID·단계 번호 없이 쓰고, 저장소 은어(`block`·게이트·사이드카·상류 등)는 괄호로 한 줄 풀이한다.
-  PR 은 맨 위에 이슈 연결 줄이 있으면 요약을 그 줄들 다음에 둔다.
-  이슈는 `gh issue create` 로 손수 쓰는 본문만 해당하고(웹 폼 이슈는 제외), 맨 위 `Part of #N`·`Blocked by:` 줄 다음에 둔다(`docs/agents/issue-tracker.md`).
-- **여러 줄 문서·커밋 메시지는 인용 구분자 heredoc으로 넘긴다** — `cat > f <<'EOF'`.
-  `node -e "…"`나 `printf`에 큰따옴표로 넘기면 **백틱 안 내용을 셸이 명령 치환해 통째로 날린다.**
-  PowerShell here-string `@'…'@`을 Bash에 쓰면 리터럴 `@`가 박히는 것도 같은 계열이다.
-- 무관 파일 대량 재포맷은 별도 `style:` PR로 분리.
-- **내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다.** CI 리뷰 봇은 main 의
+  템플릿 「관련 이슈」 절 대신 이슈 연결 줄을 본문 맨 위에 두고, 카탈로그 항목을 더하거나 고치는 PR 은 세 절 뒤에 템플릿의
+  「카탈로그 PR 체크」 절을 붙인다(`CONTRIBUTING.md`).
+- 에이전트는 리뷰 뒤에 더한 커밋도 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) push 하기 전에
+  로컬 리뷰를 거친다. 방법은 `CODING_STANDARDS.md` 머리말, 무엇을 보는지는 그 파일의 「수정 커밋」.
+- 여러 줄 문서와 커밋 메시지는 인용 구분자 heredoc(`cat > f <<'EOF'`)으로 넘긴다. `node -e "…"` 나 `printf` 에
+  큰따옴표로 넘기면 셸이 백틱 안 내용을 명령 치환해 통째로 날린다. PowerShell here-string `@'…'@` 을 Bash 에 쓰면
+  리터럴 `@` 가 박히는 것도 같은 계열이다.
+- 무관 파일 대량 재포맷은 별도 `style:` PR 로 분리한다.
+- 내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다. CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.
-- **머지 직전 합본 검사 `pnpm gates:premerge` 를 돌린다** — 최신 `origin/main` 을 커밋 없이 합친 상태에서
+- 머지 직전에 합본 검사 `pnpm gates:premerge` 를 돌린다. 최신 `origin/main` 을 커밋 없이 합친 상태에서
   `pnpm gates` 를 돌리고 작업 트리를 되돌리며, 검사한 기준이 그사이 원격에서 움직였으면 실패한다. 다른 브랜치 위에 쌓은
   브랜치는 `pnpm gates:premerge --base origin/<그 브랜치>`. PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로,
-  둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가 새로 생긴 경우)를 못 잡는다. **나중에 머지하는 브랜치가
-  수정을 싣는다.**
+  둘 다 green 인데 합치면 깨지는 경우(예: 슬러그별 표가 새로 생긴 경우)를 못 잡는다. 나중에 머지하는 브랜치가
+  수정을 싣는다.
 
 ## Windows 로컬 주의
 
-- `pnpm format:check`·`pnpm tokens:check` 가 로컬에서만 실패하면 CRLF 체크아웃 오탐일 수 있다 — **CI 결과가
-  진실**이며, 해당 파일을 재포맷해 커밋하지 말 것. 판별은 `git ls-files --eol` 의 `i/` 열이 아니라 **`w/` 열**로
+- `pnpm format:check` 나 `pnpm tokens:check` 가 로컬에서만 실패하면 CRLF 체크아웃 오탐일 수 있다. CI 결과가
+  정본이므로 해당 파일을 재포맷해 커밋하지 않는다. 판별은 `git ls-files --eol` 의 `i/` 열이 아니라 `w/` 열로
   한다(`i/lf` 는 작업 트리를 보증하지 않는다). `w/crlf` 로 나온 파일은 지우고 `git checkout -- <파일>` 로
-  되살리면 된다 — 인덱스가 LF 라 내용 손실이 없다. `tokens:check` 는 사이드카(`services/*.tokens.json`)를 바이트로
-  비교하므로 md 쪽 CRLF 는 영향이 없다. `w/crlf` 가 0개인데도 실패하면 진짜 위반이다 — 포맷은 고치고, 토큰은
+  되살리면 된다. 인덱스가 LF 라 내용 손실이 없다. `tokens:check` 는 사이드카(`services/*.tokens.json`)를 바이트로
+  비교하므로 md 쪽 CRLF 는 영향이 없다. `w/crlf` 가 0개인데도 실패하면 진짜 위반이다. 포맷은 고치고, 토큰은
   `pnpm tokens:build <slug>…` 결과를 커밋한다.
 
 ## Agent skills
@@ -90,12 +84,12 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 이슈는 GitHub Issues(`CaesiumY/ko-design-md`)에 있고 `gh` CLI 로 다룬다. 자세한 것은 `docs/agents/issue-tracker.md`.
 티켓의 선행 관계는 본문이 아니라 GitHub 이슈 의존성에 걸려 있을 수 있고, 그것을 읽는 법은 그 파일의 「웨이파인딩 조작」에 있다.
-티켓을 집을 때는 먼저 `pnpm issues:frontier` 로 다른 세션이 잡았을 수 있는 이슈를 보고, 고른 이슈에 담당자를 지정하는 것(`gh issue edit <n> --add-assignee @me`)을 세션의 첫 쓰기로 한다. `/implement` 로 시작할 때도 같다. 자세한 것은 그 파일의 「티켓 집기」.
+티켓을 집을 때는 먼저 `pnpm issues:frontier` 로 다른 세션이 잡았을 수 있는 이슈를 보고, 고른 이슈에 담당자를 지정하는 것(`gh issue edit <n> --add-assignee @me`)을 세션의 첫 쓰기로 한다. 여러 세션이 같은 티켓을 동시에 집지 않게 하기 위해서다. `/implement` 로 시작할 때도 같다. 자세한 것은 그 파일의 「티켓 집기」.
 
 ### Triage labels
 
-기본 5종(`needs-triage` · `needs-info` · `ready-for-agent` · `ready-for-human` · `wontfix`)을 그대로 쓴다. 자세한 것은 `docs/agents/triage-labels.md`.
+기본 5종(`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`)을 그대로 쓴다. 자세한 것은 `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-single-context — 루트 `GLOSSARY.md`(용어집) + `docs/adr/`(결정 기록). 둘 다 `/domain-modeling` 이 갱신한다. 자세한 것은 `docs/agents/domain.md`.
+single-context. 루트 `GLOSSARY.md`(용어집)와 `docs/adr/`(결정 기록)이고, 둘 다 `/domain-modeling` 이 갱신한다. 자세한 것은 `docs/agents/domain.md`.
