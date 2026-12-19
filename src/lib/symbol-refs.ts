@@ -69,6 +69,8 @@ export function findSymbolRefs(text: string): Array<SymbolRef> {
 // `SYMBOL` lets no other regex character into a name, so `$` is the only one
 // to escape.
 const escapeDollar = (s: string) => s.replace(/[$]/g, "\\$")
+const IMPORT =
+  /\bimport\s+(?:type\s+)?(?:[\w$]+\s*,?\s*)?(?:\*\s*as\s+[\w$]+|\{[^}]*\})?\s*from\s*["'][^"']*["']/g
 // What declares nothing a reader would land on: block comments, whole-line
 // comments, imports, and names passed on from another file.
 const NOT_DECLARING = [
@@ -76,7 +78,7 @@ const NOT_DECLARING = [
   // Only a block that opens its line: `services/*.md` in a string opens none.
   /^[ \t]*\/\*[\s\S]*?\*\//gm,
   /^[ \t]*\*.*$/gm,
-  /\bimport\s+(?:type\s+)?(?:[\w$]+\s*,?\s*)?(?:\*\s*as\s+[\w$]+|\{[^}]*\})?\s*from\s*["'][^"']*["']/g,
+  IMPORT,
   /\bexport\s*(?:type\s*)?(?:\*|\{[^}]*\})(?:\s*as\s+[\w$]+)?\s*from\s*["'][^"']*["']/g,
 ]
 
@@ -94,11 +96,22 @@ export function declares(
 ): boolean {
   const s = escapeDollar(symbol)
   const code = NOT_DECLARING.reduce((text, re) => text.replace(re, ""), source)
+  // A name taken from another file and listed in `export { … }` is passed on,
+  // not declared here.
+  const imported = [...source.matchAll(IMPORT)].some((m) =>
+    new RegExp(String.raw`(?<![\w$])${s}(?![\w$])`).test(
+      m[0].replace(/from\s*\S+$/, "")
+    )
+  )
   const shapes = [
     ...(config ? [String.raw`(?<![\w$.])${s}\s*:`] : []),
     String.raw`\b(?:function\*?|class|interface|type|enum|namespace)\s+${s}(?![\w$])`,
     String.raw`\b(?:const|let|var)\s+${s}(?![\w$])`,
-    String.raw`\bexport\s*(?:type\s*)?\{[^}]*(?<![\w$])${s}(?![\w$]|\s+as\b)[^}]*\}`,
+    ...(imported
+      ? []
+      : [
+          String.raw`\bexport\s*(?:type\s*)?\{[^}]*(?<![\w$])${s}(?![\w$]|\s+as\b)[^}]*\}`,
+        ]),
   ]
   return (
     shapes.some((shape) => new RegExp(shape).test(code)) ||
@@ -142,8 +155,9 @@ function destructuredNames(code: string): Set<string> {
       else pattern += ch
     }
     const binding = /(?<![\w$.])[A-Za-z_$][\w$]*(?![\w$])(?!\s*:)/g
-    for (const name of pattern.replaceAll("...", " ").matchAll(binding))
-      names.add(name[0])
+    // A computed key (`[key]: v`) reads `key`; it binds only `v`.
+    const plain = pattern.replace(/\[[^\]]*\]\s*:/g, " ").replaceAll("...", " ")
+    for (const name of plain.matchAll(binding)) names.add(name[0])
   }
   return names
 }

@@ -75,6 +75,7 @@ describe("declares", () => {
     ["const { stack, veil }: Effect = pseudoEffect(", "veil"],
     ["const { a = 1, veil } = o", "veil"],
     ["const { a: veil } = o", "veil"],
+    ["const { [key]: veil } = o", "veil"],
     ["const [first, { inner = 2 }] = list", "inner"],
     ["let { ...rest }: Props = props", "rest"],
     ['// reads services/*.md\nexport const catalog = load("*/")', "catalog"],
@@ -121,6 +122,8 @@ describe("declares", () => {
     ["a type import", 'import type Foo from "./x"', "Foo"],
     ["a re-export", 'export type { Foo } from "./x"', "Foo"],
     ["a re-export of everything", 'export * as Foo from "./x"', "Foo"],
+    ["an import passed on", 'import { Foo } from "./x"\nexport { Foo }', "Foo"],
+    ["a computed key", "const { [key]: v } = o", "key"],
     [
       "a name in a comment only",
       "// darkSheetReport reads the sheet",

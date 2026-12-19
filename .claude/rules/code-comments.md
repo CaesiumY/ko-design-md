@@ -79,7 +79,8 @@ paths:
 
 선언은 `function`, `class`, `interface`, `type`, `enum`, `namespace`, `const`, `let`, `var`(구조 분해
 포함)와 `export { 이름 }` 이다. 설정 파일은 객체 키(`ignores:`)도 선언으로 센다. 블록 주석, `//` 나 `*` 로 시작하는
-줄, `import` 문, 다른 파일에서 받아 다시 내보내는 `export … from` 은 선언으로 세지 않는다.
+줄, `import` 문, 다른 파일에서 받아 다시 내보내는 것(`export … from`, `import` 한 이름을 담은 `export { }`),
+구조 분해의 계산된 키(`[key]:`)는 선언으로 세지 않는다.
 
 아래는 지나가니 리뷰가 본다. 멤버 참조(`` `doc.tokens` ``), 경로 없이 이름만 쓴 말, 이름을 늘어놓은 목록,
 「에 있다」고 말하지 않는 문장(`` `findSymbolRefs` 를 `src/lib/symbol-refs.ts` 로 옮긴다 ``), `docs/` 나 md 파일 경로,
