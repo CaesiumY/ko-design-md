@@ -31,7 +31,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const PREVIEW = join(ROOT, "public", "preview")
 const SERVICES = join(ROOT, "services")
 
-// Keep in step with SWATCH_FILL_LIMIT in preview-validator.ts. Duplicated
+// Keep in step with SWATCH_FILL_LIMIT in preview-validator-mockup.ts. Duplicated
 // rather than exported because the point of this test is to check the shipped
 // behaviour from the outside.
 const SWATCH_FILL_LIMIT = 24
