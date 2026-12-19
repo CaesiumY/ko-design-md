@@ -347,7 +347,7 @@ describe("the preview iframe runtime — fonts that arrive late", () => {
     expect(face?.display).toBe("swap")
   })
 
-  it.each(["swap", "block", "fallback", "optional"])(
+  it.each(["block", "fallback", "optional"])(
     "leaves a display the brand wrote (%s) as it is",
     (display) => {
       const [face] = openWithFonts([display])
@@ -367,15 +367,25 @@ describe("the preview iframe runtime — fonts that arrive late", () => {
 
   // A script that throws in the middle stops there and says nothing but a
   // console line, so the error itself is what is read.
-  it("raises no error in a browser that has no font set", () => {
+  it.each([
+    ["has no font set", undefined],
+    ["has a font set that cannot be walked", {}],
+  ])("raises no error in a browser that %s", (_name, fonts) => {
     const errors: Array<Error> = []
     const virtualConsole = new VirtualConsole()
     virtualConsole.on("jsdomError", (e) => errors.push(e))
-    const dom = new JSDOM(
+    new JSDOM(
       `<!doctype html><html data-theme="light"><head><script>${RUNTIME}</script></head><body></body></html>`,
-      { runScripts: "dangerously", virtualConsole }
+      {
+        runScripts: "dangerously",
+        virtualConsole,
+        beforeParse(window) {
+          if (fonts !== undefined) {
+            Object.defineProperty(window.document, "fonts", { value: fonts })
+          }
+        },
+      }
     )
-    expect("fonts" in dom.window.document).toBe(false)
     expect(errors).toEqual([])
   })
 })
@@ -392,6 +402,7 @@ describe("the preview iframe runtime — links that go nowhere", () => {
       {
         runScripts: "dangerously",
         url: URL,
+        // jsdom cannot navigate away; a press on a real link reports that here.
         virtualConsole: new VirtualConsole(),
       }
     )

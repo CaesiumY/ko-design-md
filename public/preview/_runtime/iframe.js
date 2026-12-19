@@ -2,8 +2,10 @@
  * ko/design.md — preview iframe runtime
  *
  * Reports body height to the parent window so the embedding page can grow the
- * iframe to fit the full preview, avoiding a nested scrollbar. The script only
- * runs when loaded inside an iframe (top window === self skips the work).
+ * iframe to fit the full preview, avoiding a nested scrollbar. That reporting
+ * only runs when loaded inside an iframe (top window === self skips it). The
+ * theme variants, choosing one of a set, links that go nowhere and fonts that
+ * arrive late below it work in a preview opened on its own too.
  *
  * targetOrigin is "*" because this script is meant to work when our preview
  * is embedded under a different origin too (the file is intentionally
