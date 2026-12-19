@@ -9,11 +9,11 @@ import {
 } from "./preview-layout"
 import { defined } from "./defined"
 import { DARK_SCOPE, endOfSpelling, unscopeSelector } from "./selector-text"
+import type { ServedDocument } from "./preview-validator-size"
 import type {
   AnchorSig,
-  ServedDocument,
   VariantAnchor,
-} from "./preview-validator"
+} from "./preview-validator-variant-anchors"
 
 // Give a caller two theme documents whichever layout is on disk.
 //
@@ -539,7 +539,7 @@ function variantTemplates(doc: Document): Array<HTMLTemplateElement> {
  * content node in front of it and the first node it renders. This is the
  * pairing `applyDarkVariants` below and `_runtime/iframe.js` act on, read
  * before `removeDarkVariants` takes the templates out; `checkVariantAnchors`
- * in `preview-validator.ts` judges it.
+ * in `preview-validator-variant-anchors.ts` judges it.
  *
  * `<template>`, `<script>` and `<style>` render nothing, so the dark side passes
  * over them: a template that opens with one still replaces the light node with

@@ -5,7 +5,8 @@ import { JSDOM } from "jsdom"
 import { describe, expect, it } from "vitest"
 import { readPreviewHalves } from "./preview-halves"
 import { MERGED_PREVIEW_FILE, resolvePreviewLayout } from "./preview-layout"
-import { swatchFillCount, validatePreviewPair } from "./preview-validator"
+import { validatePreviewPair } from "./preview-validator"
+import { swatchFillCount } from "./preview-validator-mockup"
 import type { PreviewHalves } from "./preview-halves"
 
 // `swatchFillCount` walks document structure, keeping a stack of open elements.

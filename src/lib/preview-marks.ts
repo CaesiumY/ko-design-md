@@ -3,6 +3,9 @@
 // (`preview-standard.ts`). Why each one is what it is stays with the rule that
 // asks for it, in the validator.
 
+/** The shared runtime stylesheet every preview links. */
+export const TOKENS_CSS_HREF = "/preview/_runtime/tokens.css"
+
 /** The shared script every preview loads, and the only script it may run. */
 export const IFRAME_JS_SRC = "/preview/_runtime/iframe.js"
 

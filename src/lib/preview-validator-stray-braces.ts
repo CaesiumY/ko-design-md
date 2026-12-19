@@ -6,7 +6,7 @@ import {
 } from "./preview-validator-css"
 import { block } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
-import type { ServedDocument } from "./preview-validator"
+import type { ServedDocument } from "./preview-validator-size"
 
 // A closing brace with no block to close.
 

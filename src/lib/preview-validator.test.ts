@@ -10,12 +10,12 @@ import {
   reducedMotionViolations,
 } from "./reduced-motion-block"
 import { PREVIEW_HTML_AUTHOR_AGENT, readRepoFile } from "./skill-asset-paths"
+import type { PreviewValidationInput } from "./preview-validator"
 import type {
   AnchorSig,
   ElementSig,
-  PreviewValidationInput,
   VariantAnchor,
-} from "./preview-validator"
+} from "./preview-validator-variant-anchors"
 
 // ── fixtures ─────────────────────────────────────────────────────────────────
 
