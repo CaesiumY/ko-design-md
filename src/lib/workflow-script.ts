@@ -307,13 +307,19 @@ const LOOPS = [
 // A backslash not starting an escape a prompt uses (\n \r \t \u \x, quotes).
 const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
 
-// A path from the root or home: /a/…, ~/a/…, not a URL (://) or a/b.
-const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])~?\/[\w.-]+\//
-const ABSOLUTE_INSIDE = /[\s"'`([=,:]~?\/[\w.-]+\//
+// A path from the root (/a/…) or home (~/…), not a URL (://) or a/b. From the
+// root it takes two pieces, since one piece (/design-md) is a slash command.
+const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])(?:~\/|\/[\w.-]+\/)/
+const ABSOLUTE_INSIDE = /[\s"'`([=,:](?:~\/|\/[\w.-]+\/)/
 
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
+  // Shell and Windows names for home; Windows ignores case in them.
+  [
+    "a home variable",
+    /\$\{?HOME\b|%(?:USERPROFILE|HOMEPATH)%|\$env:(?:USERPROFILE|HOME)\b/i,
+  ],
   ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
 ]
 

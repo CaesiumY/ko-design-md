@@ -323,6 +323,18 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad)).not.toEqual([])
   })
 
+  it.each([
+    ["a file right under home", "~/notes.md", /absolute path/],
+    ["a path from $HOME", "$HOME/x/y.json", /home variable/],
+    ["a path from ${HOME}", "${HOME}/x", /home variable/],
+    ["a path from %UserProfile%", "%UserProfile%/x", /home variable/],
+    ["a path from %homepath%", "%homepath%/x", /home variable/],
+    ["a path from $env:USERPROFILE", "$env:USERPROFILE/x", /home variable/],
+  ])("catches %s by its rule", (_what, text, rule) => {
+    const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
+    expect(problems(bad).join("\n")).toMatch(rule)
+  })
+
   it("does not take a brand slug inside a longer word for the brand", () => {
     const ok = GOOD.replace("opus 라는 낱말이", "tossing 낱말이")
     expect(problems(ok)).toEqual([])
@@ -366,6 +378,8 @@ describe("checkWorkflowScript", () => {
     ["a path under the cache dir", "${D}/probe.png 와 board-prep/env-check"],
     ["a URL", "https://example.com/a/b"],
     ["a slash command", "온보딩 스킬(/design-md)"],
+    ["a word starting with HOME", "$HOMEPAGE 값"],
+    ["a tilde between numbers", "3~5개"],
     ["a path joined after a value", "' + args.dir + '/board-prep/env-check"],
   ])("lets %s through the path rules", (_what, text) => {
     const ok = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
