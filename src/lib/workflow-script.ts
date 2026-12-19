@@ -33,6 +33,58 @@ const isTopLevelConst = (d: ts.VariableDeclaration) =>
   ts.isVariableStatement(d.parent.parent) &&
   ts.isSourceFile(d.parent.parent.parent)
 
+// Steps on one result, not on a list (agent(…).then(r => agent(…))).
+const PROMISE_STEPS = ["then", "catch", "finally"]
+
+// The names a declaration binds. With `plain`, a destructured name with a
+// default (`{ a = ["x"] } = args`) is left out, since it may hold the default.
+const bindingNames = (name: ts.BindingName, plain = false): Array<string> =>
+  ts.isIdentifier(name)
+    ? [name.text]
+    : name.elements.flatMap((e) =>
+        ts.isBindingElement(e) && !(plain && e.initializer)
+          ? bindingNames(e.name, plain)
+          : []
+      )
+
+// `Array.from({ length: n }, …)` runs n times, so n is the list to judge.
+const lengthOf = (e: ts.Expression): ts.Expression => {
+  const length =
+    ts.isObjectLiteralExpression(e) &&
+    e.properties.find(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        ts.isIdentifier(p.name) &&
+        p.name.text === "length"
+    )
+  return length && ts.isPropertyAssignment(length) ? length.initializer : e
+}
+
+// A function written in place, or a name declared as one, that calls agent().
+// Brackets and casts are looked through and either branch of `?:` counts.
+const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
+  let e = a
+  while (
+    ts.isParenthesizedExpression(e) ||
+    ts.isAsExpression(e) ||
+    ts.isSatisfiesExpression(e) ||
+    ts.isNonNullExpression(e)
+  )
+    e = e.expression
+  if (ts.isConditionalExpression(e))
+    return [e.whenTrue, e.whenFalse].some((b) => agentFunction(file, b, depth))
+  if (ts.isIdentifier(e)) {
+    const found = depth < 3 ? declaredAs(file, e.text) : undefined
+    return !!found && agentFunction(file, found, depth + 1)
+  }
+  return (
+    (ts.isArrowFunction(e) ||
+      ts.isFunctionExpression(e) ||
+      ts.isFunctionDeclaration(e)) &&
+    callsAgent(e)
+  )
+}
+
 // Objects a script could reach the agent() hook through.
 const GLOBALS = ["globalThis", "this", "window", "self", "global"]
 
@@ -124,8 +176,6 @@ const FAN_OUTS = [
   "Promise.any",
   "Promise.race",
 ]
-// Array methods whose callback may run one agent per item.
-const ITERATORS = ["map", "flatMap", "forEach"]
 
 const callsAgent = (node: ts.Node): boolean => {
   let found = false
@@ -150,7 +200,7 @@ const rootOf = (e: ts.Expression): string | undefined => {
     // Object.entries(args.a), Array.from(args.a): the list is the argument.
     const callee = calleeName(e)
     if (callee && LIST_OF.includes(callee) && e.arguments[0])
-      return rootOf(e.arguments[0])
+      return rootOf(lengthOf(e.arguments[0]))
     // A method that keeps to its own items (args.a.filter(…)) leads back to
     // its receiver; one that can take items in (concat) has no known source.
     // A map or flatMap that turns args' items into fixed words is not caught
@@ -315,9 +365,7 @@ export function checkWorkflowScript(
   const topLevel = new Set(
     file.statements.flatMap((st) =>
       ts.isVariableStatement(st)
-        ? st.declarationList.declarations.flatMap((d) =>
-            ts.isIdentifier(d.name) ? [d.name.text] : []
-          )
+        ? st.declarationList.declarations.flatMap((d) => bindingNames(d.name))
         : []
     )
   )
@@ -333,9 +381,7 @@ export function checkWorkflowScript(
       isTopLevelConst(n) &&
       overArgs(n.initializer)
     )
-      walk(n.name, (b) => {
-        if (ts.isIdentifier(b)) fromArgs.add(b.text)
-      })
+      bindingNames(n.name, true).forEach((b) => fromArgs.add(b))
     // The tier table is read from its literal, and options from agent() calls
     // by that name, so TIER is used only as `...TIER.<tier>` and agent only as
     // the callee; anything else (TIER.probe = …, const run = agent) could hand
@@ -393,25 +439,28 @@ export function checkWorkflowScript(
       out.push(
         `line ${line(n)}: ${name}() fans out over a list not taken from args`
       )
-    // A list mapped onto agent() calls is held to args when it can be read
-    // here: a literal (`[…]`, `"…".split()`, `Object.keys({…})`) or a name
-    // declared at the top of the script. A callback's parameter or a name
-    // inside a function is not judged, and neither are recursion or reduce
-    // chains; review sees those.
+    // Any method handed a function that calls agent() runs it over its list
+    // (map, filter, some, Array.from({ length: 5 }, …)), so that list is held
+    // to args when it can be read here: a literal (`[…]`, `"…".split()`,
+    // `{ length: 5 }`) or a name declared at the top of the script. A
+    // callback's parameter or a name inside a function is not judged, and
+    // neither are recursion, reduce chains or a method reached another way
+    // (`list["map"](…)`, `Array.prototype.map.call(…)`); review sees those.
+    const callee = calleeName(n) ?? ""
     if (
       !(
         ts.isCallExpression(n.parent) &&
         FAN_OUTS.includes(calleeName(n.parent) ?? "")
       ) &&
       ts.isPropertyAccessExpression(n.expression) &&
-      ITERATORS.includes(n.expression.name.text) &&
-      n.arguments.some(
-        (a) =>
-          callsAgent(a) ||
-          (ts.isIdentifier(a) && callsAgent(declaredAs(file, a.text) ?? a))
-      )
+      !FAN_OUTS.includes(callee) &&
+      !PROMISE_STEPS.includes(n.expression.name.text) &&
+      n.arguments.some((a) => agentFunction(file, a))
     ) {
-      const root = rootOf(n.expression.expression)
+      const list = LIST_OF.includes(callee)
+        ? n.arguments[0] && lengthOf(n.arguments[0])
+        : n.expression.expression
+      const root = list && rootOf(list)
       if (!root || (topLevel.has(root) && !fromArgs.has(root)))
         out.push(
           `line ${line(n)}: .${n.expression.name.text}() runs agents over a list not taken from args`

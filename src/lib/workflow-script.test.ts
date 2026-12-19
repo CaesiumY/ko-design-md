@@ -158,6 +158,30 @@ describe("checkWorkflowScript", () => {
       "function run(s) { return agent(s, { phase: '뽑기', ...TIER.read }) }\nconst outs = ['색', '글자'].map(run)\nreturn [await outs[0], await outs[1]]",
     ],
     [
+      "agents made a fixed number of times",
+      "const rs = Array.from({ length: 5 }, () => agent('a', { phase: '뽑기', ...TIER.read }))\nreturn await rs[0]",
+    ],
+    [
+      "a written list filtered through agents",
+      "return ['색', '글자'].filter((x) => agent(x, { phase: '뽑기', ...TIER.read }))",
+    ],
+    [
+      "a written list as a destructuring default",
+      "const { a = ['색', '글자'] } = args\nreturn await parallel(a.map((x) => () => agent(x, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a bracketed callback over a written list",
+      "return ['색', '글자'].map(((x) => agent(x, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a callback picked by ?: over a written list",
+      "const f = args.on ? (x) => agent(x, { phase: '뽑기', ...TIER.read }) : null\nreturn ['색', '글자'].map(f)",
+    ],
+    [
+      "a defaulted name mapped straight onto agents",
+      "const { a = ['색', '글자'] } = args\nreturn a.map((x) => agent(x, { phase: '뽑기', ...TIER.read }))",
+    ],
+    [
       "args given another list",
       "args.angles = ['색', '글자']\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
@@ -205,6 +229,14 @@ describe("checkWorkflowScript", () => {
     [
       "a schema with required fields",
       "const RET = { type: 'object', properties: { code: { type: 'string', enum: ['a', 'b'] } }, required: ['code'] }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, schema: RET })))",
+    ],
+    [
+      "an agent's result handed to list methods",
+      "const out = []\nout.push(await agent('a', { phase: '뽑기', ...TIER.read }))\nreturn Object.entries(await agent('b', { phase: '뽑기', ...TIER.read })).concat(out)",
+    ],
+    [
+      "agents made as many times as args says",
+      "return await Promise.all(Array.from({ length: args.n }, () => agent('a', { phase: '뽑기', ...TIER.read })))",
     ],
     [
       "entries of an object from args",
