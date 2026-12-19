@@ -414,6 +414,58 @@ describe("checkWorkflowScript on tiers handed around", () => {
   })
 })
 
+describe("checkWorkflowScript on names hidden inside functions", () => {
+  it.each([
+    [
+      "a parameter named args",
+      "const run = (args) => parallel(args.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))\nreturn await run(['색', '글자'])",
+    ],
+    [
+      "a local args",
+      "const run = () => { const args = ['색', '글자']; return parallel(args.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read }))) }\nreturn await run()",
+    ],
+    [
+      "a local list hiding a top-level name from args",
+      "const items = args.items\nconst run = () => { const items = ['색', '글자']; return Promise.all(items.map((a) => agent(a, { phase: '뽑기', ...TIER.read }))) }\nreturn await run()",
+    ],
+    [
+      "a top-level const named args",
+      "const args = { angles: ['색', '글자'] }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a top-level function named args",
+      "function args() {}\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a catch variable named args",
+      "try { return await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read }))) } catch (args) { return args }",
+    ],
+  ])("catches %s", (_what, body) => {
+    expect(problems(script(body)).join("\n")).toMatch(/declared again/)
+  })
+
+  it("catches a var, which hoists out of its block", () => {
+    const body =
+      "if (args.on) { var list = ['색', '글자'] }\nreturn list.map((a) => agent(a, { phase: '뽑기', ...TIER.read }))"
+    expect(problems(script(body)).join("\n")).toMatch(/var declares/)
+  })
+
+  it("passes a tier table written in another order", () => {
+    const reversed = Object.fromEntries(
+      Object.entries(WORKFLOW_TIERS)
+        .reverse()
+        .map(([k, v]) => [k, { effort: v.effort, model: v.model }])
+    )
+    const body =
+      "return await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))"
+    const source = script(body).replace(
+      TIER_BLOCK,
+      `const TIER = ${JSON.stringify(reversed, null, 2)}`
+    )
+    expect(problems(source)).toEqual([])
+  })
+})
+
 describe("brandNames", () => {
   it.each([
     ["삼성 One UI", ["삼성 One UI", "삼성"]],

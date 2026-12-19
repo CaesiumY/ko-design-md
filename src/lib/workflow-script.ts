@@ -33,6 +33,39 @@ const isTopLevelConst = (d: ts.VariableDeclaration) =>
   ts.isVariableStatement(d.parent.parent) &&
   ts.isSourceFile(d.parent.parent.parent)
 
+// A tier table as JSON with tiers and fields in key order, so the order the
+// table is written in does not count.
+const byKey = <T>([a]: [string, T], [b]: [string, T]) => (a < b ? -1 : 1)
+const sorted = (table: Record<string, WorkflowTier>) =>
+  JSON.stringify(
+    Object.entries(table)
+      .sort(byKey)
+      .map(([name, tier]) => [name, Object.entries(tier).sort(byKey)])
+  )
+
+// The names a node binds, and whether it binds them at the top of the
+// script: a parameter, a declaration, a catch variable, a function or class.
+const boundNames = (n: ts.Node): { names: Array<string>; top: boolean } => {
+  if (ts.isParameter(n)) return { names: bindingNames(n.name), top: false }
+  if (ts.isVariableDeclaration(n))
+    return {
+      names: bindingNames(n.name),
+      top:
+        ts.isVariableDeclarationList(n.parent) &&
+        ts.isVariableStatement(n.parent.parent) &&
+        ts.isSourceFile(n.parent.parent.parent),
+    }
+  if (
+    (ts.isFunctionDeclaration(n) ||
+      ts.isFunctionExpression(n) ||
+      ts.isClassDeclaration(n) ||
+      ts.isClassExpression(n)) &&
+    n.name
+  )
+    return { names: [n.name.text], top: ts.isSourceFile(n.parent) }
+  return { names: [], top: false }
+}
+
 // Steps on one result, not on a list (agent(…).then(r => agent(…))).
 const PROMISE_STEPS = ["then", "catch", "finally"]
 
@@ -320,7 +353,8 @@ export function checkWorkflowScript(
   if (!tier || !ts.isObjectLiteralExpression(tier))
     return ["no literal `const TIER = { … }` tier constant"]
 
-  if (!writtenOut(tier))
+  const written = writtenOut(tier)
+  if (!written)
     out.push(
       "the TIER tier constant is not written out: every tier and field needs" +
         " a plain key and a quoted value, with no spread or computed key"
@@ -329,7 +363,7 @@ export function checkWorkflowScript(
   const tierName = ts.isVariableDeclaration(tier.parent)
     ? tier.parent.name
     : undefined
-  if (JSON.stringify(tierValue) !== JSON.stringify(opts.tiers))
+  if (written && sorted(tierValue) !== sorted(opts.tiers))
     out.push(
       "the TIER tier constant differs from WORKFLOW_TIERS in src/lib/workflow-tiers.ts:" +
         ` ${JSON.stringify(tierValue)}`
@@ -429,6 +463,21 @@ export function checkWorkflowScript(
         fromArgs.has(rootOf(n.expression.expression) ?? ""))
     )
       out.push(`line ${line(n)}: args changed in the script`)
+    // Sources are read by name, so a name that hides args or a top-level
+    // name inside a function would let a written list pass as that name.
+    const bound = boundNames(n)
+    for (const name of bound.names)
+      if (name === "args" || (!bound.top && topLevel.has(name)))
+        out.push(
+          `line ${line(n)}: "${name}" declared again inside the script; give it another name`
+        )
+    // A var hoists out of its block, so a list kept in one would be judged
+    // as a name declared inside a function.
+    if (
+      ts.isVariableDeclarationList(n) &&
+      !(n.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let))
+    )
+      out.push(`line ${line(n)}: var declares a name; use const or let`)
     if (LOOPS.includes(n.kind))
       out.push(
         `line ${line(n)}: a loop; rounds are driven by the main conversation`
