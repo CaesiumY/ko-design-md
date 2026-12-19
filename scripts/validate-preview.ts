@@ -35,6 +35,7 @@ import {
 } from "../src/lib/preview-halves"
 import { validatePreviewPair } from "../src/lib/preview-validator"
 import { WALKED_SHEET } from "../src/lib/preview-external-fonts"
+import { UNLISTED_FONT_LOADS } from "../src/lib/unlisted-font-loads"
 import {
   DARK_PREVIEW_FILE,
   LIGHT_PREVIEW_FILE,
@@ -223,6 +224,7 @@ function validateSlugDir(
     expectedLogoSrc,
     expectedWordmarkSrc,
     readSheet,
+    knownUnlistedFontLoads: UNLISTED_FONT_LOADS[slug] ?? [],
   })
 }
 
