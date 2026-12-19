@@ -69,8 +69,16 @@ export function findSymbolRefs(text: string): Array<SymbolRef> {
 // `SYMBOL` lets no other regex character into a name, so `$` is the only one
 // to escape.
 const escapeDollar = (s: string) => s.replace(/[$]/g, "\\$")
-// Whole-line comments, so a comment that mentions `type Foo` declares nothing.
-const COMMENT_LINE = /^[ \t]*(?:\/\/|\/\*|\*).*$/gm
+// What declares nothing a reader would land on: block comments, whole-line
+// comments, imports, and names passed on from another file.
+const NOT_DECLARING = [
+  /^[ \t]*\/\/.*$/gm,
+  // Only a block that opens its line: `services/*.md` in a string opens none.
+  /^[ \t]*\/\*[\s\S]*?\*\//gm,
+  /^[ \t]*\*.*$/gm,
+  /\bimport\s+(?:type\s+)?(?:[\w$]+\s*,?\s*)?(?:\*\s*as\s+[\w$]+|\{[^}]*\})?\s*from\s*["'][^"']*["']/g,
+  /\bexport\s*(?:type\s*)?(?:\*|\{[^}]*\})(?:\s*as\s+[\w$]+)?\s*from\s*["'][^"']*["']/g,
+]
 
 /**
  * Whether `source` declares `symbol` at a place a reader would land on:
@@ -85,7 +93,7 @@ export function declares(
   config = false
 ): boolean {
   const s = escapeDollar(symbol)
-  const code = source.replace(COMMENT_LINE, "")
+  const code = NOT_DECLARING.reduce((text, re) => text.replace(re, ""), source)
   const shapes = [
     ...(config ? [String.raw`(?<![\w$.])${s}\s*:`] : []),
     String.raw`\b(?:function\*?|class|interface|type|enum|namespace)\s+${s}(?![\w$])`,
