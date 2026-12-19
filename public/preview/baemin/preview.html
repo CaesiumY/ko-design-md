@@ -11,7 +11,6 @@
      커밋으로 고정한 동적 서브셋 시트다. 본문 Pretendard 는 공용 tokens.css 가 불러온다.
      11yrs 는 font-display 목록의 둘째 이름이라 첫째인 "BM HANNA Pro" 가 그리고, GLIM 은 웹글꼴이 없다 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro@dbf1d575674d3ffdf015199adabce2c9f0c42f8a/subsets/BMHANNAPro-dynamic-subset.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMJUA@416565d4c043f60343eb5625a2f58c458bee4da3/subsets/BMJUA-dynamic-subset.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON@8b57428601b302d49ed511f68587afbf7ef5f504/subsets/BMDOHYEON-dynamic-subset.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/BMYEONSUNG@921da779f0e9d4634a4c063fc0a46c66fd0b113d/subsets/BMYEONSUNG-dynamic-subset.css">
@@ -81,7 +80,6 @@
 
     /* Type families — 패밀리 NAME은 기존과 동일 유지, 폴백 체인은 "BM HANNA Pro"로 수렴 */
     --bm-display: "BM HANNA Pro", "BM JUA", "Pretendard Variable", sans-serif;
-    --bm-display-thin: "BM HANNA Air", "BM HANNA Pro", "Pretendard Variable", sans-serif;
     --bm-display-rounded: "BM JUA", "BM HANNA Pro", "Pretendard Variable", sans-serif;
     --bm-display-bold: "BM DOHYEON", "BM HANNA Pro", "Pretendard Variable", sans-serif;
     --bm-display-script: "BM YEONSUNG", "BM HANNA Pro", "Pretendard Variable", sans-serif;
@@ -188,7 +186,7 @@
   .hero-headline .line { display: block; white-space: nowrap; }
   .hero-sub {
     margin: 28px 0 36px;
-    font-family: var(--bm-display-thin);
+    font-family: var(--bm-body);
     font-size: 17px;
     line-height: 1.55;
     color: var(--bm-on-mint);
@@ -323,13 +321,6 @@
     font-size: 72px;
     line-height: 1.02;
     letter-spacing: -0.02em;
-  }
-  .type-sample-air {
-    font-family: var(--bm-display-thin);
-    font-size: 44px;
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-    color: var(--bm-fg-1);
   }
   .type-sample-display3 {
     font-family: var(--bm-display);
@@ -1252,14 +1243,12 @@
     .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
     .type-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .type-sample-display1 { font-size: 44px; line-height: 1.05; }
-    .type-sample-air { font-size: 32px; }
     .type-sample-display3,
     .type-sample-h1 { font-size: 28px; }
     .type-sample-jua { font-size: 24px; }
     .type-sample-script { font-size: 28px; }
     .type-sample-h3 { font-size: 20px; }
     .type-sample-display1,
-    .type-sample-air,
     .type-sample-display3,
     .type-sample-h1,
     .type-sample-jua,
