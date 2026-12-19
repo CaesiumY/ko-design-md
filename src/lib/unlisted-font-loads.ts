@@ -2,14 +2,10 @@
 // under a `<stack>-src` key nor in its `## Typography` section.
 //
 // The preview validator blocks such a load (`font-load-unlisted`), because the
-// page then shows a face the document never says the brand uses. Two kinds of
-// load stay, each named here with the slug it belongs to:
-//
-// - A face the design.md names but records no address for: a proprietary face
-//   served from the brand's own server, or a substitute for one (the design.md
-//   skill's preview author may load these, and NOTICE lists them).
-// - A known gap, which the preview should stop loading. It stays only until the
-//   change that takes the load out of the preview.
+// page then shows a face the document never says the brand uses. A load stays
+// only for a face the design.md names but records no address for (a proprietary
+// face from the brand's own server, or a substitute for one); the rule is in
+// `.claude/rules/preview.md`. Name it here with the slug it belongs to.
 //
 // One record, per slug so previews edited in parallel PRs do not collide, and
 // exact in both directions, the same shape as `DARK_OVERRIDE_RULES`. A load
@@ -32,7 +28,8 @@ export const UNLISTED_FONT_LOADS_FILE = "src/lib/unlisted-font-loads.ts"
 export const UNLISTED_FONT_LOADS: Readonly<
   Record<string, ReadonlyArray<string>>
 > = {
-  // Known gap: the design.md says no address is loaded for BM HANNA Air.
+  // BM HANNA Air: named in the design.md, which says no address is loaded for it.
+  // The cleanup that takes the load out of the preview deletes this line.
   baemin: [
     "https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css",
   ],

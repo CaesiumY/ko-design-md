@@ -2485,9 +2485,10 @@ function checkDarkSheetCopy(
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word, so it blocks. Where this check cannot tell (a load it
- * cannot read, or a recorded address that does not name another server), it warns,
- * under another rule, since no edit to the preview might answer a block.
+ * stack without a word, so it blocks. Where this check cannot tell (a recorded
+ * address that does not name another server), it warns under another rule,
+ * since no edit to the preview might answer a block. A load `readFontLoads`
+ * cannot read is warned there.
  */
 function checkFontSrcsLoaded(
   name: string,
@@ -2598,9 +2599,16 @@ function checkFontLoadsRecorded(
   issues: Array<ValidationIssue>
 ): void {
   const recorded = new Set(fontSrcs.map((s) => s.address))
-  const shared = new Set(
-    pageFontUrls(SHARED_BASE_PAGE, readSheet ?? (() => undefined)).loaded
-  )
+  // A shared sheet this check cannot read leaves nothing to excuse; the
+  // documents' own read warns about it.
+  let shared = new Set<string>()
+  try {
+    shared = new Set(
+      pageFontUrls(SHARED_BASE_PAGE, readSheet ?? (() => undefined)).loaded
+    )
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+  }
   const allowed = new Set(known)
   // No register means a draft in staging: the author may not edit the register,
   // so a load it cannot clear stays a warning until the preview is placed.

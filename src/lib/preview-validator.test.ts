@@ -3266,6 +3266,28 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
     ])
   })
 
+  it("takes a font preload as a load", () => {
+    const file = "https://cdn.example.com/face.woff2"
+    const extraHead = `<link rel="preload" as="font" href="${file}" crossorigin>`
+    const issues = found(
+      judged({
+        lightRaw: makeHtml({ extraHead }),
+        darkRaw: makeHtml({ theme: "dark", extraHead }),
+      })
+    )
+    expect(issues).toHaveLength(2)
+    expect(issues[0]?.fix).toContain(file)
+  })
+
+  it("does not judge an @import below another rule, which a browser ignores", () => {
+    const style = `:root { --primary: oklch(0.62 0.18 250); } @import url("${UNLISTED}");`
+    const input = judged({
+      lightRaw: makeHtml({ style }),
+      darkRaw: makeHtml({ theme: "dark", style }),
+    })
+    expect(found(input)).toEqual([])
+  })
+
   it("does not judge a link only one theme has, which the other check does not count either", () => {
     const template = `<template data-theme-variant="dark">${link(UNLISTED)}</template>`
     const input = judged({
@@ -3288,6 +3310,14 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
 
     it("still judges what the preview adds beside it", () => {
       expect(found(judged({ readSheet, ...loading(UNLISTED) }))).toHaveLength(2)
+    })
+
+    it("warns instead of throwing when the shared sheet itself cannot be read", () => {
+      const unreadable = () => "@font-face { font-family: a\\62 ; }"
+      const result = validatePreviewPair(
+        makeInput({ readSheet: unreadable, ...loading(UNLISTED) })
+      )
+      expect(result.issues.map((i) => i.rule)).toContain("font-load-unreadable")
     })
 
     it("excuses the base address wherever the preview writes it, since it is the same face", () => {
