@@ -69,12 +69,17 @@ function main(): number {
   }
 
   if (!existsSync(codeFile)) {
-    console.error("[env-check] no code drawn yet: run prepare first")
+    console.error(
+      "[env-check] no code drawn since the last verify: run prepare first"
+    )
     return 2
   }
   const { code } = JSON.parse(readFileSync(codeFile, "utf8")) as {
     code: string
   }
+  // One verify per drawing: a later verify with no new prepare cannot pass on
+  // an earlier run's answer.
+  rmSync(codeFile, { force: true })
   const text = existsSync(answerFile) ? readFileSync(answerFile, "utf8") : ""
   const verdict = judgeAnswer(code, text.trim() === "" ? undefined : text)
   if (verdict.ok) {

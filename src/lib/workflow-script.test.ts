@@ -95,6 +95,22 @@ describe("checkWorkflowScript", () => {
       "a bare map",
       "const r = ['a', 'b'].map((a) => agent(a, { phase: '뽑기', ...TIER.read }))\nreturn r",
     ],
+    [
+      "a map inside a pipeline stage",
+      "phase('뽑기')\nreturn await pipeline(args.screens, (s) => ['색', '글자'].map((k) => agent(s + k, { label: k, phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a map inside a helper",
+      "const ANGLES = ['색', '글자']\nconst run = () => ANGLES.map((k) => agent(k, { label: k, phase: '뽑기', ...TIER.read }))\nreturn await run()",
+    ],
+    [
+      "a split string",
+      "return '색 글자'.split(' ').map((k) => agent(k, { phase: '뽑기', ...TIER.read }))",
+    ],
+    [
+      "a list of objects",
+      "return [{ a: '색' }, { a: '글자' }].map((k) => agent(k.a, { phase: '뽑기', ...TIER.read }))",
+    ],
   ])("catches a work list written into the script under %s", (_what, body) => {
     expect(problems(script(body)).join("\n")).toMatch(/args/)
   })
@@ -105,8 +121,32 @@ describe("checkWorkflowScript", () => {
       "const r = await parallel(args.groups.flatMap((g) => g.items.map((x) => () => agent(x, { phase: '뽑기', ...TIER.read }))))\nreturn r",
     ],
     [
-      "a map inside a pipeline stage",
-      "const r = await pipeline(args.angles, (y) => [y].map((z) => agent(z, { phase: '뽑기', ...TIER.read })))\nreturn r",
+      "a map over parts of an item from args",
+      "return await parallel(args.screens.flatMap((s) => s.parts.map((p) => () => agent(p, { phase: '뽑기', ...TIER.read }))))",
+    ],
+    [
+      "a pipeline stage over its own item",
+      "return await pipeline(args.screens, (s) => s.parts.map((p) => agent(p, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "prompt lines joined from a list",
+      "const P = ['1. 그림을 연다', '2. 답을 쓴다'].join('\\n')\nreturn await parallel(args.angles.map((a) => () => agent(P + a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a nullable schema type",
+      "const RET = { type: 'object', properties: { code: { type: ['string', 'null'] } } }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, schema: RET })))",
+    ],
+    [
+      "a helper passed by name",
+      "const run = (s) => s.parts.map((p) => agent(p, { phase: '뽑기', ...TIER.read }))\nreturn await parallel(args.screens.map((s) => () => run(s)))",
+    ],
+    [
+      "a schema with required fields",
+      "const RET = { type: 'object', properties: { code: { type: 'string', enum: ['a', 'b'] } }, required: ['code'] }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, schema: RET })))",
+    ],
+    [
+      "entries of an object from args",
+      "return await parallel(Object.entries(args.screens).map(([k, v]) => () => agent(k + v, { phase: '뽑기', ...TIER.read })))",
     ],
     [
       "a map over results with no agent call",

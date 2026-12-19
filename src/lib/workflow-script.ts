@@ -89,12 +89,28 @@ const FAN_OUTS = [
 // Array methods whose callback may run one agent per item.
 const ITERATORS = ["map", "flatMap", "forEach"]
 
+const callsAgent = (node: ts.Node): boolean => {
+  let found = false
+  walk(node, (n) => {
+    if (ts.isCallExpression(n) && calleeName(n) === "agent") found = true
+  })
+  return found
+}
+
+const LIST_OF = ["Object.keys", "Object.values", "Object.entries", "Array.from"]
+
 /** The identifier an expression chain like `args.a.map(f)` starts from. */
 const rootOf = (e: ts.Expression): string | undefined => {
   if (ts.isIdentifier(e)) return e.text
   if (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e))
     return rootOf(e.expression)
-  if (ts.isCallExpression(e)) return rootOf(e.expression)
+  if (ts.isCallExpression(e)) {
+    // Object.entries(args.a), Array.from(args.a): the list is the argument.
+    const callee = calleeName(e)
+    if (callee && LIST_OF.includes(callee) && e.arguments[0])
+      return rootOf(e.arguments[0])
+    return rootOf(e.expression)
+  }
   if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
   return undefined
 }
@@ -105,20 +121,6 @@ const tierOf = (p: ts.SpreadAssignment) =>
   p.expression.expression.text === "TIER"
     ? p.expression.name.text
     : undefined
-
-const insideFunction = (node: ts.Node) =>
-  !!ts.findAncestor(
-    node,
-    (p) => ts.isArrowFunction(p) || ts.isFunctionExpression(p)
-  )
-
-const callsAgent = (node: ts.Node): boolean => {
-  let found = false
-  walk(node, (n) => {
-    if (ts.isCallExpression(n) && calleeName(n) === "agent") found = true
-  })
-  return found
-}
 
 /** The script's `meta.name`, or `undefined` when meta has no literal name. */
 export function workflowScriptName(source: string): string | undefined {
@@ -209,45 +211,46 @@ export function checkWorkflowScript(
       out.push(`line ${line(n)}: model name "${n.text}" outside TIER and meta`)
   })
 
-  // Names a list taken from args may travel under (`const list = args.a`).
+  // Names a list taken from args may travel under (`const list = args.a`,
+  // `const { a } = args`). The walk is in source order, so a declaration is
+  // seen before the fan-out that uses it.
   const fromArgs = new Set(["args"])
-  walk(file, (n) => {
-    if (
-      !ts.isVariableDeclaration(n) ||
-      !n.initializer ||
-      rootOf(n.initializer) !== "args"
+  const topLevel = new Set(
+    file.statements.flatMap((st) =>
+      ts.isVariableStatement(st)
+        ? st.declarationList.declarations.flatMap((d) =>
+            ts.isIdentifier(d.name) ? [d.name.text] : []
+          )
+        : []
     )
-      return
-    if (ts.isIdentifier(n.name)) fromArgs.add(n.name.text)
-    else
-      walk(n.name, (b) => {
-        if (ts.isBindingElement(b) && ts.isIdentifier(b.name))
-          fromArgs.add(b.name.text)
-      })
-  })
+  )
+  const overArgs = (e: ts.Expression | undefined) => {
+    const root = e && rootOf(e)
+    return !!root && fromArgs.has(root)
+  }
 
   let agents = 0
   walk(file, (n) => {
+    if (ts.isVariableDeclaration(n) && overArgs(n.initializer))
+      walk(n.name, (b) => {
+        if (ts.isIdentifier(b)) fromArgs.add(b.text)
+      })
     if (LOOPS.includes(n.kind))
       out.push(
         `line ${line(n)}: a loop; rounds are driven by the main conversation`
       )
     if (!ts.isCallExpression(n)) return
     const name = calleeName(n)
-    if (name && FAN_OUTS.includes(name)) {
-      const first = n.arguments[0]
-      const root = first && rootOf(first)
-      if (!root || !fromArgs.has(root))
-        out.push(
-          `line ${line(n)}: ${name}() fans out over a list not taken from args`
-        )
-    }
-    // A list mapped onto agent() calls at the top level must come from args
-    // too. Maps inside a callback work on items already taken from a list, and
-    // a map handed to a fan-out is checked there. Recursion and reduce chains
-    // that drive rounds are not caught here; review sees them.
+    if (name && FAN_OUTS.includes(name) && !overArgs(n.arguments[0]))
+      out.push(
+        `line ${line(n)}: ${name}() fans out over a list not taken from args`
+      )
+    // A list mapped onto agent() calls is held to args when it can be read
+    // here: a literal (`[…]`, `"…".split()`, `Object.keys({…})`) or a name
+    // declared at the top of the script. A callback's parameter or a name
+    // inside a function is not judged, and neither are recursion or reduce
+    // chains; review sees those.
     if (
-      !insideFunction(n) &&
       !(
         ts.isCallExpression(n.parent) &&
         FAN_OUTS.includes(calleeName(n.parent) ?? "")
@@ -257,7 +260,7 @@ export function checkWorkflowScript(
       n.arguments.some(callsAgent)
     ) {
       const root = rootOf(n.expression.expression)
-      if (!root || !fromArgs.has(root))
+      if (!root || (topLevel.has(root) && !fromArgs.has(root)))
         out.push(
           `line ${line(n)}: .${n.expression.name.text}() runs agents over a list not taken from args`
         )
