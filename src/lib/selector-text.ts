@@ -228,7 +228,7 @@ export function unscopeSelector(sel: string): string {
  * reader that reports where in the text it found something.
  *
  * The comments are the ones a browser reads, which `stripCssComments`
- * (`preview-validator.ts`) does not quite give. A comment opener that only
+ * (`preview-validator-css.ts`) does not quite give. A comment opener that only
  * spells characters — in a string, in an unquoted `url(…)` — opens nothing
  * (`content: "/*"`), and a comment that is never closed runs to the end of the
  * sheet. The stripper takes the first for a comment and leaves the second

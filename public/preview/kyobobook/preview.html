@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>교보문고 Kyobo Design System preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
   <style>
@@ -142,6 +143,15 @@
       --rule-soft: var(--kds-gray-200);
       --sheet-opt-rule: var(--kds-gray-100);
       --symbol-bg: var(--kds-gray-50);
+      --cell-radius: 12px;
+
+      --pv-font: var(--kds-font);
+      --pv-ink: var(--shell-fg);
+      --pv-ink-muted: var(--shell-muted);
+      --pv-canvas: var(--shell-bg);
+      --pv-surface: var(--kds-white);
+      --pv-line: var(--shell-line);
+      --pv-radius: var(--cell-radius);
     }
 
     body {
@@ -154,9 +164,7 @@
     }
 
     .shell {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
+      padding: 0 var(--pv-gutter);
     }
 
     /* ============ Site header (shell chrome) ============ */
@@ -227,16 +235,10 @@
 
     /* ============ Hero ============ */
     .hero {
-      border-bottom: 1px solid var(--shell-line);
       background: var(--shell-bg);
     }
 
     .hero .shell {
-      display: grid;
-      grid-template-columns: minmax(0, 0.96fr) minmax(360px, 1.04fr);
-      gap: 56px;
-      align-items: center;
-      min-height: 700px;
       padding-top: 72px;
       padding-bottom: 72px;
     }
@@ -282,6 +284,7 @@
       gap: 10px;
       margin-top: 30px;
     }
+    .hero .demo-block { margin-top: 30px; }
 
     /* ============ KDS Button (real component CSS) ============ */
     .kds-btn {
@@ -347,7 +350,7 @@
       align-items: flex-start;
       justify-content: center;
       width: min(100%, 640px);
-      margin-left: auto;
+      margin: 0 auto;
     }
 
     .phone-wrap { width: min(100%, 312px); }
@@ -466,6 +469,8 @@
 
     /* KDS chip (specimen-exact) */
     .kds-chip {
+      font: inherit;
+      letter-spacing: inherit;
       flex: none;
       display: inline-flex;
       align-items: center;
@@ -482,7 +487,8 @@
       cursor: pointer;
     }
     .kds-chip svg { width: 14px; height: 14px; }
-    .kds-chip.on {
+    .kds-chip.on,
+    .kds-chip[aria-pressed="true"] {
       background: var(--kds-gray-900);
       border-color: var(--kds-gray-900);
       color: var(--kds-white);
@@ -721,80 +727,6 @@
     }
     .pd-cta .icon-btn svg { width: 22px; height: 22px; }
 
-    /* ============ Showcase sections (shell chrome) ============ */
-    .section {
-      border-bottom: 1px solid var(--shell-line);
-      background: var(--shell-bg);
-    }
-    .section .shell { padding-top: 76px; padding-bottom: 76px; }
-
-    .section-head {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.4fr);
-      gap: 44px;
-      align-items: end;
-      margin-bottom: 34px;
-      padding-bottom: 22px;
-      border-bottom: 2px solid var(--shell-rule);
-    }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--shell-muted);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-    .kicker .hangul-idx { font-size: 13px; }
-    .section h2 {
-      margin: 10px 0 0;
-      color: var(--shell-fg);
-      font-size: 32px;
-      line-height: 1.3;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      word-break: keep-all;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .span-5 { grid-column: span 5; }
-    .span-7 { grid-column: span 7; }
-    .span-12 { grid-column: 1 / -1; }
-
-    /* .panel is a KDS product surface — always KDS light values. Separation is a
-       1px gray-300 hairline + soft shadow, matching KDS's restrained depth. */
-    .panel {
-      border: 1px solid var(--kds-gray-300);
-      border-radius: 12px;
-      background: var(--kds-white);
-      overflow: hidden;
-    }
-    .panel.pad { padding: 22px; }
-
-    .panel-title {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0 0 18px;
-      color: var(--kds-gray-900);
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .panel-title small {
-      color: var(--kds-gray-500);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
     .demo-block + .demo-block { margin-top: 18px; }
     .demo-label {
       margin: 0 0 9px;
@@ -971,23 +903,18 @@
     .footer-group span { color: var(--shell-muted); font-size: 13px; line-height: 1.4; }
 
     @media (max-width: 1040px) {
-      .hero .shell, .section-head { grid-template-columns: minmax(0, 1fr); }
-      .hero .shell { min-height: 0; }
-      .device-stage { justify-content: center; margin-left: 0; min-width: 0; }
+      .device-stage { min-width: 0; }
       .phone-wrap { margin: 0 auto; }
       .phone-wrap.secondary { margin-top: 0; }
-      .span-5, .span-7, .span-12 { grid-column: 1 / -1; }
       .sheet-pair, .field-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 720px) {
-      .shell { padding: 0 18px; }
-      .site-header .shell { min-height: 78px; flex-wrap: wrap; gap: 8px 14px; padding: 12px 18px; }
+      .site-header .shell { min-height: 78px; flex-wrap: wrap; gap: 8px 14px; padding-top: 12px; padding-bottom: 12px; }
       .nav { order: 3; width: 100%; gap: 16px; overflow-x: auto; font-size: 13px; }
       .theme-pill { margin-left: auto; }
-      .hero .shell, .section .shell { padding-top: 52px; padding-bottom: 52px; }
+      .hero .shell { padding-top: 52px; padding-bottom: 52px; }
       h1 { font-size: 34px; }
-      .section h2 { font-size: 26px; }
       .brand-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; }
       .brand-footer > :first-child { grid-column: 1 / -1; }
       .footer-group span { overflow-wrap: anywhere; }
@@ -1159,23 +1086,22 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
-  <header class="site-header">
-    <div class="shell">
-      <a class="brand" href="#hero">
-        <img src="/logos/kyobobook-logotype.webp" alt="교보문고">
-        <span>KDS</span>
-      </a>
-      <nav class="nav" aria-label="교보문고 KDS 프리뷰 섹션">
-        <a href="#hero">개요</a>
-        <a href="#components">컴포넌트</a>
-      </nav>
-      <span class="theme-pill"><span data-theme-text="">light · 라이트 우선</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">dark · 다크 적응</span></template></span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="site-header">
+      <div class="shell">
+        <a class="brand" href="#">
+          <img src="/logos/kyobobook-logotype.webp" alt="교보문고">
+          <span>KDS</span>
+        </a>
+        <nav class="nav" aria-label="교보문고 KDS 프리뷰 섹션">
+          <a href="#">개요</a>
+          <a href="#">컴포넌트</a>
+        </nav>
+        <span class="theme-pill"><span data-theme-text="">light · 라이트 우선</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">dark · 다크 적응</span></template></span>
+      </div>
     </div>
-  </header>
-
-  <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="hero">
+    <div class="hero" id="hero">
       <div class="shell">
         <div>
           <span class="hero-logo"><img src="/logos/kyobobook-logotype.webp" alt="교보문고 KYOBO Book Centre"></span>
@@ -1192,581 +1118,464 @@
             </button>
           </div>
         </div>
-
-        <div class="device-stage" aria-label="교보문고 제품 표면">
-          <!-- Phone 1 — store home -->
-          <div class="phone-wrap">
-            <div class="phone">
-              <div class="screen">
-                <div class="statusbar">
-                  <span>9:41</span>
-                  <span class="sb-right">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M2 17h2v-5H2v5zm4 0h2V9H6v8zm4 0h2V6h-2v11zm4 0h2v-8h-2v8zm4 0h2V4h-2v13z"></path></svg>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4C7 4 2.7 6.6 1 10.5 2.7 14.4 7 17 12 17s9.3-2.6 11-6.5C21.3 6.6 17 4 12 4zm0 11a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"></path></svg>
-                    <svg viewBox="0 0 24 24" width="22" height="15" fill="none"><rect x="1" y="4" width="19" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect><rect x="3" y="6" width="14" height="11" rx="1.5" fill="currentColor"></rect><rect x="21" y="8" width="2" height="7" rx="1" fill="currentColor"></rect></svg>
-                  </span>
-                </div>
-                <div class="app-top">
-                  <button class="app-icon" aria-label="카테고리">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-                  </button>
-                  <span class="app-title">교보문고</span>
-                  <button class="app-icon" aria-label="알림">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
-                  </button>
-                  <button class="app-icon" aria-label="장바구니">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"></path></svg>
-                    <span class="nav-dot">2</span>
-                  </button>
-                </div>
-                <div class="searchfield">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-                  <span class="grow">제목, 저자, 출판사 검색</span>
-                </div>
-                <div class="scroll">
-                  <div class="chiprow">
-                    <span class="kds-chip on">전체</span>
-                    <span class="kds-chip">소설</span>
-                    <span class="kds-chip">에세이</span>
-                    <span class="kds-chip">경제경영</span>
-                  </div>
-                  <div class="book-hero">
-                    <span class="ey">이 달의 책</span>
-                    <span class="ti">조용히 펼치는<br>한 권의 깊이</span>
-                    <span class="pager">1 / 5</span>
-                  </div>
-                  <div class="scr-section">
-                    <div class="scr-section-head">
-                      <h3>오늘의 베스트</h3>
-                      <span class="more">전체
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="thumbrow">
-                    <div class="bookthumb">
-                      <span class="rankbadge">1</span>
-                      <span class="cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                      <div class="bt">물고기는 존재하지 않는다</div>
-                      <div class="ba">룰루 밀러</div>
-                      <div class="bp"><span class="disc">10%</span> 15,120원</div>
-                    </div>
-                    <div class="bookthumb">
-                      <span class="rankbadge">2</span>
-                      <span class="cover cv-b"><span>마음의 기술</span></span>
-                      <div class="bt">불안을 다루는 마음의 기술</div>
-                      <div class="ba">김혜남</div>
-                      <div class="bp"><span class="disc">10%</span> 16,200원</div>
-                    </div>
-                    <div class="bookthumb">
-                      <span class="rankbadge">3</span>
-                      <span class="cover cv-e"><span>도시와 그 불확실한 벽</span></span>
-                      <div class="bt">도시와 그 불확실한 벽</div>
-                      <div class="ba">무라카미 하루키</div>
-                      <div class="bp"><span class="disc">10%</span> 18,720원</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="scr-toast">장바구니에 담았어요</div>
-                <div class="bottomnav">
-                  <span class="navitem on">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
-                    홈
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>
-                    카테고리
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
-                    찜
-                  </span>
-                  <span class="navitem">
-                    <span class="my" aria-label="MY">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
-                    </span>
-                    MY
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Phone 2 — book detail -->
-          <div class="phone-wrap secondary">
-            <div class="phone">
-              <div class="screen">
-                <div class="app-top">
-                  <button class="app-icon" aria-label="뒤로가기">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
-                  </button>
-                  <span class="app-title">도서 상세</span>
-                  <button class="app-icon" aria-label="공유">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
-                  </button>
-                  <button class="app-icon" aria-label="검색">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-                  </button>
-                </div>
-                <div class="scroll">
-                  <div class="pd-hero">
-                    <span class="pd-cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                    <h3 class="pd-title">물고기는 존재하지 않는다</h3>
-                    <div class="pd-author">룰루 밀러 · <b>곰출판</b></div>
-                    <div class="pd-rating">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
-                      9.6 · 리뷰 2,481
-                    </div>
-                    <div class="pd-badges">
-                      <span class="kds-badge basic" style="color: var(--kds-blue-700)">베스트</span>
-                      <span class="kds-badge inter" style="background: var(--kds-blue-700)">바로드림</span>
-                      <span class="kds-badge basic" style="color: var(--kds-gray-600)">무료배송</span>
-                    </div>
-                  </div>
-                  <div class="pd-pricebox">
-                    <span class="disc">10%</span>
-                    <span class="won">15,120원</span>
-                    <span class="orig">16,800원</span>
-                  </div>
-                  <div class="pd-tabs">
-                    <span class="pd-tab on">소개</span>
-                    <span class="pd-tab">목차</span>
-                    <span class="pd-tab">리뷰</span>
-                    <span class="pd-tab">배송</span>
-                  </div>
-                </div>
-                <div class="pd-cta">
-                  <button class="icon-btn" aria-label="찜하기">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
-                  </button>
-                  <button class="kds-btn secondary" type="button">장바구니</button>
-                  <button class="kds-btn primary" type="button">구매하기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p class="catalog-dummy">기기 화면 속 도서 목록·베스트 순위·가격·할인율·평점·리뷰 수와 '베스트'·'바로드림'·'무료배송' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매가·재고 상태나 베스트셀러 순위가 아닙니다.</p>
-        </div><template data-theme-variant="dark" data-theme-op="swap"><div class="device-stage" aria-label="교보문고 제품 표면 (다크)">
-          <!-- Phone 1 — store home -->
-          <div class="phone-wrap">
-            <div class="phone">
-              <div class="screen">
-                <div class="statusbar">
-                  <span>9:41</span>
-                  <span class="sb-right">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M2 17h2v-5H2v5zm4 0h2V9H6v8zm4 0h2V6h-2v11zm4 0h2v-8h-2v8zm4 0h2V4h-2v13z"></path></svg>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4C7 4 2.7 6.6 1 10.5 2.7 14.4 7 17 12 17s9.3-2.6 11-6.5C21.3 6.6 17 4 12 4zm0 11a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"></path></svg>
-                    <svg viewBox="0 0 24 24" width="22" height="15" fill="none"><rect x="1" y="4" width="19" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect><rect x="3" y="6" width="14" height="11" rx="1.5" fill="currentColor"></rect><rect x="21" y="8" width="2" height="7" rx="1" fill="currentColor"></rect></svg>
-                  </span>
-                </div>
-                <div class="app-top">
-                  <button class="app-icon" aria-label="카테고리">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-                  </button>
-                  <span class="app-title">교보문고</span>
-                  <button class="app-icon" aria-label="알림">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
-                  </button>
-                  <button class="app-icon" aria-label="장바구니">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"></path></svg>
-                    <span class="nav-dot">2</span>
-                  </button>
-                </div>
-                <div class="searchfield">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-                  <span class="grow">제목, 저자, 출판사 검색</span>
-                </div>
-                <div class="scroll">
-                  <div class="chiprow">
-                    <span class="kds-chip on">전체</span>
-                    <span class="kds-chip">소설</span>
-                    <span class="kds-chip">에세이</span>
-                    <span class="kds-chip">경제경영</span>
-                  </div>
-                  <div class="book-hero">
-                    <span class="ey">이 달의 책</span>
-                    <span class="ti">조용히 펼치는<br>한 권의 깊이</span>
-                    <span class="pager">1 / 5</span>
-                  </div>
-                  <div class="scr-section">
-                    <div class="scr-section-head">
-                      <h3>오늘의 베스트</h3>
-                      <span class="more">전체
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="thumbrow">
-                    <div class="bookthumb">
-                      <span class="rankbadge">1</span>
-                      <span class="cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                      <div class="bt">물고기는 존재하지 않는다</div>
-                      <div class="ba">룰루 밀러</div>
-                      <div class="bp"><span class="disc">10%</span> 15,120원</div>
-                    </div>
-                    <div class="bookthumb">
-                      <span class="rankbadge">2</span>
-                      <span class="cover cv-b"><span>마음의 기술</span></span>
-                      <div class="bt">불안을 다루는 마음의 기술</div>
-                      <div class="ba">김혜남</div>
-                      <div class="bp"><span class="disc">10%</span> 16,200원</div>
-                    </div>
-                    <div class="bookthumb">
-                      <span class="rankbadge">3</span>
-                      <span class="cover cv-e"><span>도시와 그 불확실한 벽</span></span>
-                      <div class="bt">도시와 그 불확실한 벽</div>
-                      <div class="ba">무라카미 하루키</div>
-                      <div class="bp"><span class="disc">10%</span> 18,720원</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="scr-toast">장바구니에 담았어요</div>
-                <div class="bottomnav">
-                  <span class="navitem on">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
-                    홈
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>
-                    카테고리
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
-                    찜
-                  </span>
-                  <span class="navitem">
-                    <span class="my" aria-label="MY">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
-                    </span>
-                    MY
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Phone 2 — book detail -->
-          <div class="phone-wrap secondary">
-            <div class="phone">
-              <div class="screen">
-                <div class="app-top">
-                  <button class="app-icon" aria-label="뒤로가기">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
-                  </button>
-                  <span class="app-title">도서 상세</span>
-                  <button class="app-icon" aria-label="공유">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
-                  </button>
-                  <button class="app-icon" aria-label="검색">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-                  </button>
-                </div>
-                <div class="scroll">
-                  <div class="pd-hero">
-                    <span class="pd-cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                    <h3 class="pd-title">물고기는 존재하지 않는다</h3>
-                    <div class="pd-author">룰루 밀러 · <b>곰출판</b></div>
-                    <div class="pd-rating">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
-                      9.6 · 리뷰 2,481
-                    </div>
-                    <div class="pd-badges">
-                      <span class="kds-badge basic" style="color: var(--kds-blue-700)">베스트</span>
-                      <span class="kds-badge inter" style="background: var(--kds-blue-700)">바로드림</span>
-                      <span class="kds-badge basic" style="color: var(--kds-gray-600)">무료배송</span>
-                    </div>
-                  </div>
-                  <div class="pd-pricebox">
-                    <span class="disc">10%</span>
-                    <span class="won">15,120원</span>
-                    <span class="orig">16,800원</span>
-                  </div>
-                  <div class="pd-tabs">
-                    <span class="pd-tab on">소개</span>
-                    <span class="pd-tab">목차</span>
-                    <span class="pd-tab">리뷰</span>
-                    <span class="pd-tab">배송</span>
-                  </div>
-                </div>
-                <div class="pd-cta">
-                  <button class="icon-btn" aria-label="찜하기">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
-                  </button>
-                  <button class="kds-btn secondary" type="button">장바구니</button>
-                  <button class="kds-btn primary" type="button">구매하기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p class="catalog-dummy">기기 화면 속 도서 목록·베스트 순위·가격·할인율·평점·리뷰 수와 '베스트'·'바로드림'·'무료배송' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매가·재고 상태나 베스트셀러 순위가 아닙니다.</p>
-        </div></template>
-      </div>
-    </section>
-
-    <!-- ============ COMPONENTS ============ -->
-    <section class="section" id="components">
-      <div class="shell">
-        <div class="section-head">
-          <div>
-            <span class="kicker"><span class="hangul-idx">01</span> Components</span>
-            <h2><span data-theme-text="">시그니처 컴포넌트는 교보의 차분한 reading-first 표면 위에서 보여야 한다.</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">시그니처 컴포넌트는 다크 표면 위에서도 같은 위계로 읽혀야 한다.</span></template></h2>
+        <div class="demo-block">
+          <p class="demo-label">Symbol — compact / favicon scale (777×777 새 마크)</p>
+          <div class="symbol-ref">
+            <span class="sy s16"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 16px"></span>
+            <span class="sy s24"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 24px"></span>
+            <span class="sy s40"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 40px"></span>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="shell">
+      <div class="brand-footer">
+        <div>
+          <span class="brand-footer-logo"><img src="/logos/kyobobook-logotype.webp" alt="교보문고"></span>
+        </div>
+        <div class="footer-group">
+          <strong>서비스</strong>
+          <span>온라인 서점</span>
+          <span>sam / eBook</span>
+          <span>핫트랙스</span>
+          <span>바로드림</span>
+        </div>
+        <div class="footer-group">
+          <strong>디자인 시스템</strong>
+          <span>Foundation</span>
+          <span>Components</span>
+          <span>Brand &amp; Voice</span>
+        </div>
+        <div class="footer-group">
+          <strong>리소스</strong>
+          <span>design.kyobobook.co.kr</span>
+          <span>Roboto, Noto Sans KR</span>
+          <span>WCAG AA</span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-        <div class="grid">
-          <!-- Button hierarchy -->
-          <div class="panel pad span-7">
-            <p class="panel-title">Button <small>hierarchy · element · size</small></p>
-            <div class="demo-block">
-              <p class="demo-label">Hierarchy — primary / secondary / tertiary</p>
-              <div class="demo-row">
-                <button class="kds-btn md primary" type="button">구매하기</button>
-                <button class="kds-btn md secondary" type="button">장바구니 담기</button>
-                <button class="kds-btn md tertiary" type="button">미리보기</button>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">교보문고 제품 표면</p>
+        <p class="catalog-dummy">기기 화면 속 도서 목록·베스트 순위·가격·할인율·평점·리뷰 수와 '베스트'·'바로드림'·'무료배송' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매가·재고 상태나 베스트셀러 순위가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="device-stage" aria-label="교보문고 제품 표면">
+            <!-- Phone 1 — store home -->
+            <div class="phone-wrap">
+              <div class="phone">
+                <div class="screen">
+                  <div class="statusbar">
+                    <span>9:41</span>
+                    <span class="sb-right">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M2 17h2v-5H2v5zm4 0h2V9H6v8zm4 0h2V6h-2v11zm4 0h2v-8h-2v8zm4 0h2V4h-2v13z"></path></svg>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4C7 4 2.7 6.6 1 10.5 2.7 14.4 7 17 12 17s9.3-2.6 11-6.5C21.3 6.6 17 4 12 4zm0 11a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"></path></svg>
+                      <svg viewBox="0 0 24 24" width="22" height="15" fill="none"><rect x="1" y="4" width="19" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect><rect x="3" y="6" width="14" height="11" rx="1.5" fill="currentColor"></rect><rect x="21" y="8" width="2" height="7" rx="1" fill="currentColor"></rect></svg>
+                    </span>
+                  </div>
+                  <div class="app-top">
+                    <button class="app-icon" aria-label="카테고리">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                    </button>
+                    <span class="app-title">교보문고</span>
+                    <button class="app-icon" aria-label="알림">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+                    </button>
+                    <button class="app-icon" aria-label="장바구니">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"></path></svg>
+                      <span class="nav-dot">2</span>
+                    </button>
+                  </div>
+                  <div class="searchfield">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                    <span class="grow">제목, 저자, 출판사 검색</span>
+                  </div>
+                  <div class="scroll">
+                    <div class="chiprow">
+                      <span class="kds-chip on">전체</span>
+                      <span class="kds-chip">소설</span>
+                      <span class="kds-chip">에세이</span>
+                      <span class="kds-chip">경제경영</span>
+                    </div>
+                    <div class="book-hero">
+                      <span class="ey">이 달의 책</span>
+                      <span class="ti">조용히 펼치는<br>한 권의 깊이</span>
+                      <span class="pager">1 / 5</span>
+                    </div>
+                    <div class="scr-section">
+                      <div class="scr-section-head">
+                        <h3>오늘의 베스트</h3>
+                        <span class="more">전체
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="thumbrow">
+                      <div class="bookthumb">
+                        <span class="rankbadge">1</span>
+                        <span class="cover cv-a"><span>물고기는 존재하지 않는다</span></span>
+                        <div class="bt">물고기는 존재하지 않는다</div>
+                        <div class="ba">룰루 밀러</div>
+                        <div class="bp"><span class="disc">10%</span> 15,120원</div>
+                      </div>
+                      <div class="bookthumb">
+                        <span class="rankbadge">2</span>
+                        <span class="cover cv-b"><span>마음의 기술</span></span>
+                        <div class="bt">불안을 다루는 마음의 기술</div>
+                        <div class="ba">김혜남</div>
+                        <div class="bp"><span class="disc">10%</span> 16,200원</div>
+                      </div>
+                      <div class="bookthumb">
+                        <span class="rankbadge">3</span>
+                        <span class="cover cv-e"><span>도시와 그 불확실한 벽</span></span>
+                        <div class="bt">도시와 그 불확실한 벽</div>
+                        <div class="ba">무라카미 하루키</div>
+                        <div class="bp"><span class="disc">10%</span> 18,720원</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="scr-toast">장바구니에 담았어요</div>
+                  <div class="bottomnav">
+                    <span class="navitem on">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+                      홈
+                    </span>
+                    <span class="navitem">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>
+                      카테고리
+                    </span>
+                    <span class="navitem">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
+                      찜
+                    </span>
+                    <span class="navitem">
+                      <span class="my" aria-label="MY">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+                      </span>
+                      MY
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="demo-block">
-              <p class="demo-label">State — hover / disabled</p>
-              <div class="demo-row">
-                <button class="kds-btn md primary is-hover" type="button">구매하기</button>
-                <button class="kds-btn md secondary is-hover" type="button">장바구니 담기</button>
-                <button class="kds-btn md primary is-disabled" type="button" disabled="">구매하기</button>
-                <button class="kds-btn md secondary is-disabled" type="button" disabled="">품절</button>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Capsule — icon required, max radius, outlined (no fill)</p>
-              <div class="demo-row">
-                <button class="kds-btn capsule" type="button">
-                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.6 1.9 5 5.3 5c2 0 3.3 1.1 4.2 2.3.4.5 1.6.5 2 0C12.4 6.1 13.7 5 15.7 5c3.4 0 4.9 3.6 3.3 6.8C19.5 16.4 12 21 12 21z"></path></svg></span>
-                  찜하기
-                </button>
-                <button class="kds-btn capsule" type="button">
-                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
-                  미리보기/듣기
-                </button>
+
+            <!-- Phone 2 — book detail -->
+            <div class="phone-wrap secondary">
+              <div class="phone">
+                <div class="screen">
+                  <div class="app-top">
+                    <button class="app-icon" aria-label="뒤로가기">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+                    </button>
+                    <span class="app-title">도서 상세</span>
+                    <button class="app-icon" aria-label="공유">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
+                    </button>
+                    <button class="app-icon" aria-label="검색">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                    </button>
+                  </div>
+                  <div class="scroll">
+                    <div class="pd-hero">
+                      <span class="pd-cover cv-a"><span>물고기는 존재하지 않는다</span></span>
+                      <h3 class="pd-title">물고기는 존재하지 않는다</h3>
+                      <div class="pd-author">룰루 밀러 · <b>곰출판</b></div>
+                      <div class="pd-rating">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
+                        9.6 · 리뷰 2,481
+                      </div>
+                      <div class="pd-badges">
+                        <span class="kds-badge basic" style="color: var(--kds-blue-700)">베스트</span>
+                        <span class="kds-badge inter" style="background: var(--kds-blue-700)">바로드림</span>
+                        <span class="kds-badge basic" style="color: var(--kds-gray-600)">무료배송</span>
+                      </div>
+                    </div>
+                    <div class="pd-pricebox">
+                      <span class="disc">10%</span>
+                      <span class="won">15,120원</span>
+                      <span class="orig">16,800원</span>
+                    </div>
+                    <div class="pd-tabs">
+                      <span class="pd-tab on">소개</span>
+                      <span class="pd-tab">목차</span>
+                      <span class="pd-tab">리뷰</span>
+                      <span class="pd-tab">배송</span>
+                    </div>
+                  </div>
+                  <div class="pd-cta">
+                    <button class="icon-btn" aria-label="찜하기">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
+                    </button>
+                    <button class="kds-btn secondary" type="button">장바구니</button>
+                    <button class="kds-btn primary" type="button">구매하기</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <!-- Loading + symbol -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Loading <small>4-color · counter-clockwise</small></p>
-            <div class="loading-demo">
-              <span class="kds-spinner lg" role="status" aria-label="불러오는 중">
-                <i></i><i></i><i></i><i></i>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Button, hierarchy · element · size</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Hierarchy — primary / secondary / tertiary</p>
+            <div class="demo-row">
+              <button class="kds-btn md primary" type="button">구매하기</button>
+              <button class="kds-btn md secondary" type="button">장바구니 담기</button>
+              <button class="kds-btn md tertiary" type="button">미리보기</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">State — hover / disabled</p>
+            <div class="demo-row">
+              <button class="kds-btn md primary is-hover" type="button">구매하기</button>
+              <button class="kds-btn md secondary is-hover" type="button">장바구니 담기</button>
+              <button class="kds-btn md primary is-disabled" type="button" disabled="">구매하기</button>
+              <button class="kds-btn md secondary is-disabled" type="button" disabled="">품절</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Capsule — icon required, max radius, outlined (no fill)</p>
+            <div class="demo-row">
+              <button class="kds-btn capsule" type="button">
+                <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.6 1.9 5 5.3 5c2 0 3.3 1.1 4.2 2.3.4.5 1.6.5 2 0C12.4 6.1 13.7 5 15.7 5c3.4 0 4.9 3.6 3.3 6.8C19.5 16.4 12 21 12 21z"></path></svg></span>
+                찜하기
+              </button>
+              <button class="kds-btn capsule" type="button">
+                <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+                미리보기/듣기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Chip, action</p>
+        <div class="pv-stage">
+          <span class="kds-chip action"># 연관검색</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Input, states · H44(M)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="field-grid">
+            <div class="field">
+              <label>Default</label>
+              <div class="kds-input">검색어를 입력하세요
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label>Focused</label>
+              <div class="kds-input focused">홍길동<span class="caret"></span></div>
+            </div>
+            <div class="field">
+              <label>Success</label>
+              <div class="kds-input success">user@kyobobook.com
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+              </div>
+              <span class="help ok">사용할 수 있는 이메일이에요.</span>
+            </div>
+            <div class="field">
+              <label>Error</label>
+              <div class="kds-input error">user@mail
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+              </div>
+              <span class="help err">올바른 이메일을 입력해 주십시오.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Chip, basic · input</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Basic — single / multi-select filter (selected = gray-900)</p>
+            <div class="demo-row" role="group" aria-label="필터" data-pv-toggle="aria-pressed">
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="true">전체</button>
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="false">국내도서</button>
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="false">소설</button>
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="false">에세이</button>
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="false">경제경영</button>
+              <button class="kds-chip" type="button" data-pv-option aria-pressed="false">자기계발</button>
+            </div>
+          </div>
+          <div class="demo-block">
+            <p class="demo-label">Input (deletable)</p>
+            <div class="demo-row">
+              <span class="kds-chip input">SF/판타지
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </span>
+              <span class="kds-chip input">추리/미스터리
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
               </span>
             </div>
-            <div class="demo-block">
-              <p class="demo-label">Symbol — compact / favicon scale (777×777 새 마크)</p>
-              <div class="symbol-ref">
-                <span class="sy s16"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 16px"></span>
-                <span class="sy s24"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 24px"></span>
-                <span class="sy s40"><img src="/logos/kyobobook.webp" alt="교보문고 심볼 40px"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Bottom navigation, signature green MY · shadow-green-100</p>
+        <div class="pv-stage pv-stage--stack">
+          <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:center;">
+            <div style="flex:0 0 auto; width:320px; max-width:100%; border:1px solid var(--kds-gray-300); border-radius:16px; overflow:hidden;">
+              <div class="bottomnav" style="border-top:0;">
+                <span class="navitem on">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+                  홈
+                </span>
+                <span class="navitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>
+                  카테고리
+                </span>
+                <span class="navitem">
+                  <span class="my" aria-label="MY">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+                  </span>
+                  MY
+                </span>
+                <span class="navitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
+                  찜
+                </span>
+                <span class="navitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                  검색
+                </span>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">Chip, anchor</p>
+        <div class="pv-stage">
+          <span class="kds-chip">목차 바로가기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"></path></svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <!-- Chip -->
-          <div class="panel pad span-7">
-            <p class="panel-title">Chip <small>basic · input · anchor · action</small></p>
-            <div class="demo-block">
-              <p class="demo-label">Basic — single / multi-select filter (selected = gray-900)</p>
-              <div class="demo-row">
-                <span class="kds-chip on">전체</span>
-                <span class="kds-chip">국내도서</span>
-                <span class="kds-chip">소설</span>
-                <span class="kds-chip">에세이</span>
-                <span class="kds-chip">경제경영</span>
-                <span class="kds-chip">자기계발</span>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Input (deletable) · Anchor · Action</p>
-              <div class="demo-row">
-                <span class="kds-chip input">SF/판타지
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                </span>
-                <span class="kds-chip input">추리/미스터리
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                </span>
-                <span class="kds-chip">목차 바로가기
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"></path></svg>
-                </span>
-                <span class="kds-chip action"># 연관검색</span>
-              </div>
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Badge, basic · intermediate · special</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo-block">
+            <p class="demo-label">Basic — outlined, 22px, product status</p>
+            <div class="demo-row">
+              <span class="kds-badge basic" style="color: var(--kds-blue-700)">신간</span>
+              <span class="kds-badge basic" style="color: var(--kds-green-600)">베스트</span>
+              <span class="kds-badge basic" style="color: var(--kds-gray-600)">웹툰</span><template data-theme-variant="dark" data-theme-op="swap"><span class="kds-badge basic" style="color: var(--kds-gray-700)">웹툰</span></template>
+              <span class="kds-badge basic" style="color: var(--kds-gray-500)">무료배송</span><template data-theme-variant="dark" data-theme-op="swap"><span class="kds-badge basic" style="color: var(--kds-gray-600)">무료배송</span></template>
             </div>
           </div>
-
-          <!-- Badge -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Badge <small>basic · intermediate · special</small></p>
-            <div class="demo-block">
-              <p class="demo-label">Basic — outlined, 22px, product status</p>
-              <div class="demo-row">
-                <span class="kds-badge basic" style="color: var(--kds-blue-700)">신간</span>
-                <span class="kds-badge basic" style="color: var(--kds-green-600)">베스트</span>
-                <span class="kds-badge basic" style="color: var(--kds-gray-600)">웹툰</span><template data-theme-variant="dark" data-theme-op="swap"><span class="kds-badge basic" style="color: var(--kds-gray-700)">웹툰</span></template>
-                <span class="kds-badge basic" style="color: var(--kds-gray-500)">무료배송</span><template data-theme-variant="dark" data-theme-op="swap"><span class="kds-badge basic" style="color: var(--kds-gray-600)">무료배송</span></template>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Intermediate — filled, order / group status</p>
-              <div class="demo-row">
-                <span class="kds-badge inter" style="background: var(--kds-blue-700)">바로드림</span>
-                <span class="kds-badge inter" style="background: var(--kds-green-600)">신청완료</span>
-                <span class="kds-badge inter" style="background: var(--kds-gray-500)">일시품절</span>
-                <span class="kds-badge inter" style="background: var(--kds-red-600)">쿠폰</span>
-              </div>
-            </div>
-            <div class="demo-block">
-              <p class="demo-label">Special — ranking / promotion</p>
-              <div class="demo-row">
-                <span class="kds-badge special">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"></path></svg>
-                  교보 Best 1
-                </span>
-                <span class="kds-badge rank">2</span>
-                <span class="kds-badge ad">AD</span>
-              </div>
+          <div class="demo-block">
+            <p class="demo-label">Intermediate — filled, order / group status</p>
+            <div class="demo-row">
+              <span class="kds-badge inter" style="background: var(--kds-blue-700)">바로드림</span>
+              <span class="kds-badge inter" style="background: var(--kds-green-600)">신청완료</span>
+              <span class="kds-badge inter" style="background: var(--kds-gray-500)">일시품절</span>
+              <span class="kds-badge inter" style="background: var(--kds-red-600)">쿠폰</span>
             </div>
           </div>
+          <div class="demo-block">
+            <p class="demo-label">Special — ranking / promotion</p>
+            <div class="demo-row">
+              <span class="kds-badge special">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"></path></svg>
+                교보 Best 1
+              </span>
+              <span class="kds-badge rank">2</span>
+              <span class="kds-badge ad">AD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <!-- BottomSheet -->
-          <div class="panel pad span-7">
-            <p class="panel-title">BottomSheet <small>standard · modal · 16px corner</small></p>
-            <div class="sheet-pair">
-              <div>
-                <p class="demo-label">Standard — handle + chevron + fixed button</p>
-                <div class="sheet-stage">
-                  <div class="kds-sheet">
-                    <div class="handle"></div>
-                    <div class="sh-chev">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
-                    </div>
-                    <div class="sh-opt">새로운 순</div>
-                    <div class="sh-opt">인기 순</div>
-                    <div class="sh-opt">낮은 가격 순</div>
-                    <div class="sh-btn">확인</div>
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Loading, 4-color · counter-clockwise</p>
+        <div class="pv-stage">
+          <div class="loading-demo">
+            <span class="kds-spinner lg" role="status" aria-label="불러오는 중">
+              <i></i><i></i><i></i><i></i>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BottomSheet, standard · modal · 16px corner</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="sheet-pair">
+            <div>
+              <p class="demo-label">Standard — handle + chevron + fixed button</p>
+              <div class="sheet-stage">
+                <div class="kds-sheet">
+                  <div class="handle"></div>
+                  <div class="sh-chev">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
                   </div>
-                </div>
-              </div>
-              <div>
-                <p class="demo-label">Modal — scrim + close + header</p>
-                <div class="sheet-stage">
-                  <div class="sheet-scrim"></div>
-                  <div class="sheet-close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                  </div>
-                  <div class="kds-sheet">
-                    <div class="sh-title">받는 방법</div>
-                    <div class="sh-opt">선물하기</div>
-                    <div class="sh-opt">바로드림으로 받기</div>
-                    <div class="sh-btn">확인</div>
-                  </div>
+                  <div class="sh-opt">새로운 순</div>
+                  <div class="sh-opt">인기 순</div>
+                  <div class="sh-opt">낮은 가격 순</div>
+                  <div class="sh-btn">확인</div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Input -->
-          <div class="panel pad span-5">
-            <p class="panel-title">Input <small>states · H44(M)</small></p>
-            <div class="field-grid">
-              <div class="field">
-                <label>Default</label>
-                <div class="kds-input">검색어를 입력하세요
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+            <div>
+              <p class="demo-label">Modal — scrim + close + header</p>
+              <div class="sheet-stage">
+                <div class="sheet-scrim"></div>
+                <div class="sheet-close">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
                 </div>
-              </div>
-              <div class="field">
-                <label>Focused</label>
-                <div class="kds-input focused">홍길동<span class="caret"></span></div>
-              </div>
-              <div class="field">
-                <label>Success</label>
-                <div class="kds-input success">user@kyobobook.com
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
-                </div>
-                <span class="help ok">사용할 수 있는 이메일이에요.</span>
-              </div>
-              <div class="field">
-                <label>Error</label>
-                <div class="kds-input error">user@mail
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
-                </div>
-                <span class="help err">올바른 이메일을 입력해 주십시오.</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom-nav MY signature -->
-          <div class="panel pad span-12">
-            <p class="panel-title">Bottom navigation <small>signature green MY · shadow-green-100</small></p>
-            <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:center;">
-              <div style="flex:0 0 auto; width:320px; max-width:100%; border:1px solid var(--kds-gray-300); border-radius:16px; overflow:hidden;">
-                <div class="bottomnav" style="border-top:0;">
-                  <span class="navitem on">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
-                    홈
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>
-                    카테고리
-                  </span>
-                  <span class="navitem">
-                    <span class="my" aria-label="MY">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
-                    </span>
-                    MY
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
-                    찜
-                  </span>
-                  <span class="navitem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-                    검색
-                  </span>
+                <div class="kds-sheet">
+                  <div class="sh-title">받는 방법</div>
+                  <div class="sh-opt">선물하기</div>
+                  <div class="sh-opt">바로드림으로 받기</div>
+                  <div class="sh-btn">확인</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
-
-
-    <!-- ============ FOOTER ============ -->
-    <section class="section" style="border-bottom:0;">
-      <div class="shell">
-        <div class="brand-footer">
-          <div>
-            <span class="brand-footer-logo"><img src="/logos/kyobobook-logotype.webp" alt="교보문고"></span>
-          </div>
-          <div class="footer-group">
-            <strong>서비스</strong>
-            <span>온라인 서점</span>
-            <span>sam / eBook</span>
-            <span>핫트랙스</span>
-            <span>바로드림</span>
-          </div>
-          <div class="footer-group">
-            <strong>디자인 시스템</strong>
-            <span>Foundation</span>
-            <span>Components</span>
-            <span>Brand &amp; Voice</span>
-          </div>
-          <div class="footer-group">
-            <strong>리소스</strong>
-            <span>design.kyobobook.co.kr</span>
-            <span>Roboto, Noto Sans KR</span>
-            <span>WCAG AA</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-
+    </div>
+  </section>
+</main>
 </body></html>

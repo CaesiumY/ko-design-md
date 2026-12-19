@@ -7,11 +7,12 @@
 /**
  * How many dark rules each preview writes outside tokens. A slug that is not
  * here has none. What is counted is defined at `darkSheetReport`
- * (`preview-validator.ts`). The number is exact both ways, so it cannot be left
- * as headroom: more or fewer fails `pnpm test`, and the failure names the line.
+ * (`preview-validator-dark-sheet.ts`). The number is exact both ways, so it
+ * cannot be left as headroom: more or fewer fails `pnpm test`, and the failure
+ * names the line.
  */
 export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
-  "11st": 2,
+  "11st": 1,
   baemin: 1,
   bezier: 2,
   chzzk: 3,
@@ -20,9 +21,9 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   krds: 12,
   kyobobook: 13,
   likelion: 1,
-  "line-design-system": 6,
+  "line-design-system": 5,
   nol: 5,
-  remember: 3,
+  remember: 2,
   socar: 5,
   teamsparta: 1,
   toss: 2,

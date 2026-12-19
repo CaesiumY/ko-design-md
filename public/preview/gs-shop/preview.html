@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GS SHOP preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -179,6 +180,16 @@
       --gs-fs-body-small: 13px;
       --gs-lh-tight: 1.25;
       --gs-lh-body: 1.5;
+
+      /* 틀이 받는 변수 */
+      --pv-font: var(--gs-font-sans);
+      --pv-ink: var(--gs-content-primary);
+      --pv-ink-muted: var(--gs-content-tertiary);
+      --pv-canvas: var(--gs-bg-secondary);
+      --pv-surface: var(--gs-bg-primary);
+      --pv-line: var(--gs-border-secondary);
+      --pv-radius: var(--gs-radius-xl);
+      --pv-title-weight: 700;
     }
 
     /* ===== scaffold ===== */
@@ -188,11 +199,6 @@
       color: var(--gs-content-primary);
       font-size: var(--gs-fs-body-large);
       line-height: var(--gs-lh-body);
-    }
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 var(--gs-space-7) var(--gs-space-18);
     }
     h1, h2, h3, h4, p { margin: 0; }
     code {
@@ -224,9 +230,7 @@
     .hero-inner {
       position: relative;
       z-index: 1;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: var(--gs-space-16) var(--gs-space-7) var(--gs-space-17);
+      padding: var(--gs-space-16) var(--pv-gutter) var(--gs-space-17);
     }
     .hero-grid {
       display: grid;
@@ -302,65 +306,8 @@
       margin: var(--gs-space-5) 0;
     }
 
-    /* ===== sections ===== */
-    .sec { padding-top: var(--gs-space-16); }
-    .sec-head { margin-bottom: var(--gs-space-7); }
-    .sec-kicker {
-      font-size: var(--gs-fs-label-xsmall);
-      line-height: var(--gs-lh-tight);
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gs-primary-default);
-    }
-    .sec h2 {
-      font-size: var(--gs-fs-headline-small);
-      font-weight: 700;
-      line-height: var(--gs-lh-tight);
-      letter-spacing: -0.02em;
-      margin: var(--gs-space-2) 0 var(--gs-space-3);
-    }
-    .sec-lede {
-      font-size: var(--gs-fs-body-medium);
-      line-height: var(--gs-lh-body);
-      color: var(--gs-content-secondary);
-      max-width: 64ch;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--gs-space-5);
-      align-items: start;
-    }
-    .span-2 { grid-column: span 2; }
-    .span-4 { grid-column: span 4; }
-
-    .cell {
-      min-width: 0;
-      background: var(--gs-bg-primary);
-      border: 1px solid var(--gs-border-secondary);
-      border-radius: var(--gs-radius-xl);
-      padding: var(--gs-space-6);
-      box-shadow: var(--gs-shadow-1);
-    }
-    .cell-kicker {
-      font-size: var(--gs-fs-label-xsmall);
-      line-height: var(--gs-lh-tight);
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gs-content-tertiary);
-      overflow-wrap: anywhere;
-    }
-    .cell h3 {
-      font-size: var(--gs-fs-title-small);
-      font-weight: 700;
-      line-height: var(--gs-lh-tight);
-      margin: var(--gs-space-1) 0 var(--gs-space-3);
-    }
+    /* ===== cell demos ===== */
     .demo {
-      margin: var(--gs-space-5) 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -371,7 +318,6 @@
       align-items: stretch;
       gap: var(--gs-space-3);
     }
-    .demo--stack .demo { margin: 0; }
 
     /* ===== button ===== */
     .btn {
@@ -527,10 +473,14 @@
       overflow-x: auto;
       border-bottom: 1px solid var(--gs-border-secondary);
     }
-    .tabline a {
+    .tabline button {
       flex: 0 0 auto;
       min-width: 0;
       padding: 12px 2px;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
       font-size: var(--gs-fs-label-large);
       font-weight: 400;
       line-height: var(--gs-lh-tight);
@@ -540,7 +490,7 @@
       margin-bottom: -1px;
       white-space: nowrap;
     }
-    .tabline a.on {
+    .tabline button[aria-selected="true"] {
       color: var(--gs-content-primary);
       font-weight: 600;
       border-bottom-color: var(--gs-content-primary);
@@ -557,10 +507,14 @@
       padding: 0 var(--gs-space-5);
       box-shadow: var(--gs-shadow-1);
     }
-    .apptab span {
+    .apptab button {
       flex: 0 0 auto;
       min-width: 0;
       padding: 14px 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
       font-size: var(--gs-fs-label-large);
       font-weight: 400;
       line-height: var(--gs-lh-tight);
@@ -568,7 +522,7 @@
       border-bottom: 2px solid transparent;
       white-space: nowrap;
     }
-    .apptab span.on {
+    .apptab button[aria-selected="true"] {
       color: var(--gs-content-primary);
       font-weight: 600;
       border-bottom-color: var(--gs-primary-default);
@@ -1271,22 +1225,7 @@
     }
 
     /* ===== footer ===== */
-    .foot {
-      margin-top: var(--gs-space-18);
-      border-top: 1px solid var(--gs-border-secondary);
-      background: var(--gs-bg-primary);
-    }
-    .foot-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: var(--gs-space-13) var(--gs-space-7);
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--gs-space-7);
-      align-items: flex-start;
-    }
-    .foot-col { min-width: 0; flex: 1 1 240px; }
-    .foot-col p {
+    .catalog-attribution {
       font-size: var(--gs-fs-body-small);
       line-height: var(--gs-lh-body);
       color: var(--gs-content-tertiary);
@@ -1294,20 +1233,9 @@
     }
 
     /* ===== responsive ===== */
-    @media (max-width: 1180px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .span-4 { grid-column: span 2; }
-    }
     @media (max-width: 900px) {
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--gs-space-9); }
-      .hero-inner { padding: var(--gs-space-13) var(--gs-space-5) var(--gs-space-14); }
-    }
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: minmax(0, 1fr); }
-      .span-2, .span-4 { grid-column: auto; }
-      .wrap { padding: 0 var(--gs-space-5) var(--gs-space-16); }
-      .foot-inner { padding: var(--gs-space-11) var(--gs-space-5); }
-      .cell { padding: var(--gs-space-5); }
+      .hero-inner { padding-top: var(--gs-space-13); padding-bottom: var(--gs-space-14); }
     }
     /* Reduced motion — one global reset, no exceptions. */
     @media (prefers-reduced-motion: reduce) {
@@ -1438,7 +1366,9 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <header class="hero">
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
     <div class="hero-inner">
       <div class="hero-grid">
         <div class="hero-copy">
@@ -1463,349 +1393,16 @@
         </aside>
       </div>
     </div>
+    </div>
   </header>
 
-  <main class="wrap">
-
-    <!-- ============ 01 액션 ============ -->
-    <section class="sec">
-      <div class="sec-head">
-        <p class="sec-kicker">01 · Action</p>
-        <h2>버튼 — 색으로 갈라 둔 위계</h2>
-      </div>
-      <div class="grid">
-
-        <div class="cell">
-          <p class="cell-kicker">button-primary</p>
-          <h3>계정·인증 액션</h3>
-          <div class="demo demo--stack">
-            <button class="btn btn-primary btn-big btn-block" type="button">로그인</button>
-            <div class="demo">
-              <button class="btn btn-primary btn-small" type="button">확인</button>
-              <button class="btn btn-primary is-pressed" type="button">주소 등록</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="cell-kicker">button-cta</p>
-          <h3>구매·결제 전환</h3>
-          <div class="demo demo--stack">
-            <button class="btn btn-cta btn-big btn-block" type="button">구매하기</button>
-            <div class="demo">
-              <button class="btn btn-cta btn-small" type="button">구매하기</button>
-              <button class="btn" type="button" disabled>판매 종료</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="cell-kicker">button-outline</p>
-          <h3>2차 액션</h3>
-          <div class="demo demo--stack">
-            <button class="btn btn-outline btn-big btn-block" type="button">회원가입</button>
-            <div class="demo">
-              <button class="btn btn-outline-accent" type="button">찜하기</button>
-              <button class="btn btn-outline btn-small" type="button">더보기</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="cell-kicker">interaction states</p>
-          <h3>State Layer (가정)</h3>
-          <div class="demo">
-            <span class="state-chip">Default</span>
-            <span class="state-chip is-hover">Hover</span>
-            <span class="state-chip is-focus">Focus</span>
-            <span class="state-chip is-pressed">Pressed</span>
-            <span class="state-chip is-dragged">Dragged</span>
-            <span class="state-chip is-disabled" aria-disabled="true">Disabled</span>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">button variant · shape · icon</p>
-          <h3>공식 Button 속성축 (가정)</h3>
-          <div class="demo demo--stack">
-            <div class="demo">
-              <button class="btn btn-primary" type="button">contained</button>
-              <button class="btn btn-outline" type="button">outlined</button>
-              <button class="btn btn-text" type="button">text</button>
-            </div>
-            <div class="demo">
-              <button class="btn btn-primary" type="button">default</button>
-              <button class="btn btn-primary btn-round" type="button">round</button>
-            </div>
-            <div class="demo">
-              <button class="btn btn-primary" type="button">none</button>
-              <button class="btn btn-primary" type="button"><i class="btn-ic" aria-hidden="true"></i>startIcon</button>
-              <button class="btn btn-primary" type="button">endIcon<i class="btn-ic" aria-hidden="true"></i></button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ============ 02 입력과 탐색 ============ -->
-    <section class="sec">
-      <div class="sec-head">
-        <p class="sec-kicker">02 · Input &amp; Navigation</p>
-        <h2>입력과 탐색</h2>
-      </div>
-      <div class="grid">
-
-        <div class="cell span-2">
-          <p class="cell-kicker">textfield</p>
-          <h3>입력 필드 — large (가정)</h3>
-          <div class="demo demo--stack">
-            <label class="field">
-              <span class="field-label">아이디</span>
-              <span class="field-input"><i class="field-adorn" aria-hidden="true"></i><input type="text" placeholder="아이디를 입력하세요" aria-label="아이디"></span>
-            </label>
-            <label class="field">
-              <span class="field-label">이메일</span>
-              <span class="field-input is-focus"><input type="text" placeholder="이메일을 입력하세요" aria-label="이메일"></span>
-            </label>
-            <label class="field">
-              <span class="field-label">닉네임</span>
-              <span class="field-input"><input type="text" value="가나다라" aria-label="닉네임"></span>
-            </label>
-            <label class="field">
-              <span class="field-label">이메일 인증</span>
-              <span class="field-input is-positive"><input type="text" value="user@example.com" aria-label="이메일 인증"></span>
-              <span class="field-help">인증 가능한 이메일입니다.</span>
-            </label>
-            <label class="field">
-              <span class="field-label">비밀번호 <i aria-hidden="true">*</i></span>
-              <span class="field-input is-error"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="비밀번호"><i class="field-adorn" aria-hidden="true"></i></span>
-              <span class="field-help is-error">입력한 비밀번호가 잘못되었습니다.</span>
-            </label>
-            <label class="field">
-              <span class="field-label">추천인 코드</span>
-              <span class="field-input is-disabled"><input type="text" placeholder="입력할 수 없습니다" disabled aria-label="추천인 코드"></span>
-            </label>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">tab-line</p>
-          <h3>밑줄 탭 — 상품 상세</h3>
-          <nav class="tabline" aria-label="상품 상세 탭">
-            <a href="#tab" class="on">상세설명</a>
-            <a href="#tab">필수정보</a>
-            <a href="#tab">리뷰</a>
-            <a href="#tab">상품문의</a>
-          </nav>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">top-tab-app</p>
-          <h3>네이티브 앱 상단 탭</h3>
-          <div class="apptab">
-            <span>모바일 라이브</span>
-            <span>TV</span>
-            <span class="on">홈</span>
-            <span>매직딜데이</span>
-            <span>특가</span>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">accordion</p>
-          <h3>아코디언 — standard / compact (가정)</h3>
-          <details class="acc" open>
-            <summary>standard 항목<i class="acc-chev" aria-hidden="true"></i></summary>
-            <div class="acc-body">펼친 내용 영역</div>
-          </details>
-          <details class="acc">
-            <summary>standard 항목<i class="acc-chev" aria-hidden="true"></i></summary>
-            <div class="acc-body">펼친 내용 영역</div>
-          </details>
-          <details class="acc is-compact">
-            <summary>compact 항목<i class="acc-chev" aria-hidden="true"></i></summary>
-            <div class="acc-body">펼친 내용 영역</div>
-          </details>
-          <details class="acc is-compact" open>
-            <summary>compact 항목<i class="acc-chev" aria-hidden="true"></i></summary>
-            <div class="acc-body">펼친 내용 영역</div>
-          </details>
-        </div>
-
-        <div class="cell">
-          <p class="cell-kicker">size-chip</p>
-          <h3>사이즈 칩</h3>
-          <div class="demo">
-            <span class="size-chip">S</span>
-            <span class="size-chip">M</span>
-            <span class="size-chip">L</span>
-            <span class="size-chip">XL</span>
-            <span class="size-chip">FREE</span>
-          </div>
-        </div>
-
-        <div class="cell">
-          <p class="cell-kicker">avatar</p>
-          <h3>아바타 6단계</h3>
-          <div class="demo">
-            <span class="avatar av-18 is-round">ㄱ</span>
-            <span class="avatar av-24 is-round">ㄴ</span>
-            <span class="avatar av-32 is-round">ㄷ</span>
-            <span class="avatar av-40 is-round">ㄹ</span>
-            <span class="avatar av-48">ㅁ</span>
-            <span class="avatar av-56">ㅂ</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ============ 03 콘텐츠 표면 ============ -->
-    <section class="sec">
-      <div class="sec-head">
-        <p class="sec-kicker">03 · Surface</p>
-        <h2>콘텐츠 표면</h2>
-      </div>
-      <div class="grid">
-
-        <div class="cell span-2">
-          <p class="cell-kicker">product-card</p>
-          <h3>상품 카드 (가정)</h3>
-          <p class="catalog-dummy">아래 상품 카드의 상품명·판매가·원가·할인율·별점·리뷰수와 LIVE 방송 플래그, ‘내일도착’·‘무료배송’ 배송 배지는 전부 레이아웃 시연용 더미 데이터이며, 실제 판매·배송·편성 정보가 아닙니다.</p>
-          <div class="prod-row">
-            <article class="prod">
-              <div class="prod-thumb thumb-a"><span class="flag flag-live prod-flag"><i aria-hidden="true"></i>LIVE</span></div>
-              <div class="prod-body">
-                <span class="var-tag">default</span>
-                <p class="prod-name">메리노 혼방 니트 집업 카디건 (3컬러)</p>
-                <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span><span class="price-was">101,000원</span></p>
-                <p class="prod-rate">★ <b>4.8</b> · 리뷰 1,204</p>
-                <p class="prod-foot"><span class="badge-info is-positive"><i aria-hidden="true"></i>내일도착</span></p>
-              </div>
-            </article>
-            <article class="prod">
-              <div class="prod-thumb thumb-b"></div>
-              <div class="prod-body">
-                <span class="var-tag">deal</span>
-                <p class="prod-name">스테인리스 3중 바닥 냄비 5종 세트</p>
-                <p class="prod-price"><span class="price-discount">18%</span><span class="price-now">128,000원</span><span class="price-was">156,000원</span></p>
-                <p class="prod-rate">★ <b>4.6</b> · 리뷰 318</p>
-                <p class="prod-foot"><span class="badge-info"><i aria-hidden="true"></i>무료배송</span></p>
-              </div>
-            </article>
-            <article class="prod">
-              <div class="prod-thumb thumb-c"></div>
-              <div class="prod-body">
-                <span class="var-tag">tvSquare</span>
-                <p class="prod-name">미니 무선 선풍기</p>
-                <p class="prod-price"><span class="price-now">39,000원</span></p>
-              </div>
-            </article>
-            <article class="prod">
-              <div class="prod-thumb thumb-a"></div>
-              <div class="prod-body">
-                <span class="var-tag">tvCTA</span>
-                <p class="prod-name">에어프라이어 5.5L</p>
-                <p class="prod-price"><span class="price-now">89,000원</span></p>
-                <p class="prod-foot"><button class="btn btn-cta btn-small" type="button">구매하기</button></p>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">card · banner</p>
-          <h3>카드와 배너</h3>
-          <p class="catalog-dummy">아래 카드의 편성 문구(‘매일 저녁 편성 · 다시보기 제공’)와 배너의 쿠폰 장수·안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 편성이나 혜택 정보가 아닙니다.</p>
-          <div class="demo demo--stack">
-            <div class="gcard-row">
-              <article class="gcard">
-                <div class="gcard-media"></div>
-                <div class="gcard-body">
-                  <span class="var-tag">Card</span>
-                  <p class="gcard-title">이번 주 모바일 라이브 편성</p>
-                  <p class="gcard-sub">매일 저녁 편성 · 다시보기 제공</p>
-                </div>
-              </article>
-              <article class="gcard">
-                <div class="gcard-media"></div>
-                <div class="gcard-body">
-                  <span class="var-tag">Full Card</span>
-                  <p class="gcard-title is-full">이번 주 모바일 라이브 편성</p>
-                  <p class="gcard-sub">매일 저녁 편성 · 다시보기 제공</p>
-                </div>
-              </article>
-            </div>
-            <div class="banner">
-              <i class="banner-ic" aria-hidden="true"></i>
-              <div class="banner-body">
-                <p class="banner-title">장바구니에 담아 둔 상품</p>
-                <p class="banner-content">사용할 수 있는 쿠폰이 2장 있습니다.</p>
-                <p class="banner-sub">쿠폰함에서 적용 대상을 확인하세요</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">badge-notification · badge-informational · badge-ranking</p>
-          <h3>배지 3종 (가정)</h3>
-          <p class="catalog-dummy">아래 배지의 알림 개수·순위 숫자와 ‘품절 임박’·‘오늘 마감’·‘무이자 할부’ 안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 알림·판매 순위·결제 조건이 아닙니다.</p>
-          <div class="demo">
-            <span class="badge-noti">3</span>
-            <span class="badge-noti">12</span>
-            <span class="badge-info"><i aria-hidden="true"></i>품절 임박</span>
-            <span class="badge-info is-notice"><i aria-hidden="true"></i>오늘 마감</span>
-            <span class="badge-info is-info"><i aria-hidden="true"></i>무이자 할부</span>
-            <span class="badge-rank">1</span>
-            <span class="badge-rank">2</span>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">tier-badge</p>
-          <h3>멤버십 등급 배지</h3>
-          <div class="demo">
-            <span class="tier tier-welcome"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c0 9-5 14-11 14-1 0-2-.2-3-.6C7 12 12 8 18 7c-5 0-9 2-11 6-1-6 3-9 13-9Z" fill="currentColor"/></svg>welcome</span>
-            <span class="tier tier-gold"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.2 6.6.9-4.8 4.7 1.2 6.7L12 17.4 6.1 20.5l1.2-6.7L2.5 9.1l6.6-.9Z" fill="currentColor"/></svg>gold</span>
-            <span class="tier tier-vip"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5Z" fill="currentColor"/></svg>vip</span>
-            <span class="tier tier-vvip"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5Z" fill="currentColor"/></svg>vvip</span>
-            <span class="tier tier-diamond"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9Z" fill="currentColor"/></svg>diamond</span>
-          </div>
-        </div>
-
-        <div class="cell span-2">
-          <p class="cell-kicker">dialog · snackbar</p>
-          <h3>피드백 표면과 그림자 (가정)</h3>
-          <div class="demo demo--stack">
-            <div class="dialog" role="group" aria-label="다이얼로그 예시">
-              <h4>장바구니에서 뺄까요?</h4>
-              <p>담아 둔 옵션도 함께 사라집니다.</p>
-              <div class="dialog-actions">
-                <button class="btn btn-outline" type="button">취소</button>
-                <button class="btn btn-primary" type="button">빼기</button>
-              </div>
-            </div>
-            <div class="snackbar">장바구니에 담았습니다 <b>보기</b></div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ============ 04 화면 ============ -->
-    <section class="sec">
-      <div class="sec-head">
-        <p class="sec-kicker">04 · Screens</p>
-        <h2>화면</h2>
-      </div>
-      <div class="grid">
-
-        <div class="cell span-2">
-          <p class="cell-kicker">bottom-navigation-web</p>
-          <h3>모바일 웹 홈 (가정)</h3>
-          <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 카테고리 이름, 방송 제목과 종료 예정 시각, ‘다시보기 제공’ 문구, LIVE 플래그, 상품명·판매가·할인율·별점·리뷰수, 순위 배지와 알림 개수는 전부 레이아웃 시연용 더미 데이터이며, 실제 편성·판매·알림 정보가 아닙니다.</p>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">bottom-navigation-web, 모바일 웹 홈 (가정)</p>
+        <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 카테고리 이름, 방송 제목과 종료 예정 시각, ‘다시보기 제공’ 문구, LIVE 플래그, 상품명·판매가·할인율·별점·리뷰수, 순위 배지와 알림 개수는 전부 레이아웃 시연용 더미 데이터이며, 실제 편성·판매·알림 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="stage">
             <div class="phone">
               <div class="phone-status"><span>9:41</span><span>LTE</span></div>
@@ -1868,11 +1465,12 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="cell span-2">
-          <p class="cell-kicker">livetalk-overlay</p>
-          <h3>라이브톡 시청 화면</h3>
-          <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 남은 시간(55:03)과 시청자수(85), 채팅 닉네임과 메시지는 전부 레이아웃 시연용 더미 데이터이며, 실제 방송이나 시청 지표가 아닙니다.</p>
+      <div class="pv-cell">
+        <p class="pv-label">livetalk-overlay, 라이브톡 시청 화면</p>
+        <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 남은 시간(55:03)과 시청자수(85), 채팅 닉네임과 메시지는 전부 레이아웃 시연용 더미 데이터이며, 실제 방송이나 시청 지표가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="stage">
             <div class="phone">
               <div class="phone-status"><span>9:41</span><span>LTE</span></div>
@@ -1903,10 +1501,11 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="cell span-2">
-          <p class="cell-kicker">login-form</p>
-          <h3>로그인 화면</h3>
+      <div class="pv-cell">
+        <p class="pv-label">login-form, 로그인 화면</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="demo demo--stack">
             <label class="field">
               <span class="field-label">아이디</span>
@@ -1928,17 +1527,357 @@
             <a class="textlink" href="#login">비회원 배송조회</a>
           </div>
         </div>
-
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="foot-inner">
-      <div class="foot-col">
-        <p class="catalog-attribution">GS SHOP은 GS리테일의 TV·모바일 홈쇼핑 브랜드이고, 공식 디자인 시스템 문서는 design.gsshop.com에서 발행된다. 이 화면은 그 공개 문서와 서비스 중인 모바일 웹을 근거로 카탈로그가 만든 비공식 재현이다.</p>
       </div>
     </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">button-primary, 계정·인증 액션</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <button class="btn btn-primary btn-big btn-block" type="button">로그인</button>
+            <div class="demo">
+              <button class="btn btn-primary btn-small" type="button">확인</button>
+              <button class="btn btn-primary is-pressed" type="button">주소 등록</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-cta, 구매·결제 전환</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <button class="btn btn-cta btn-big btn-block" type="button">구매하기</button>
+            <div class="demo">
+              <button class="btn btn-cta btn-small" type="button">구매하기</button>
+              <button class="btn" type="button" disabled>판매 종료</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button-outline, 2차 액션</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <button class="btn btn-outline btn-big btn-block" type="button">회원가입</button>
+            <div class="demo">
+              <button class="btn btn-outline-accent" type="button">찜하기</button>
+              <button class="btn btn-outline btn-small" type="button">더보기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">interaction states, State Layer (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="state-chip">Default</span>
+            <span class="state-chip is-hover">Hover</span>
+            <span class="state-chip is-focus">Focus</span>
+            <span class="state-chip is-pressed">Pressed</span>
+            <span class="state-chip is-dragged">Dragged</span>
+            <span class="state-chip is-disabled" aria-disabled="true">Disabled</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">button variant · shape · icon, 공식 Button 속성축 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <div class="demo">
+              <button class="btn btn-primary" type="button">contained</button>
+              <button class="btn btn-outline" type="button">outlined</button>
+              <button class="btn btn-text" type="button">text</button>
+            </div>
+            <div class="demo">
+              <button class="btn btn-primary" type="button">default</button>
+              <button class="btn btn-primary btn-round" type="button">round</button>
+            </div>
+            <div class="demo">
+              <button class="btn btn-primary" type="button">none</button>
+              <button class="btn btn-primary" type="button"><i class="btn-ic" aria-hidden="true"></i>startIcon</button>
+              <button class="btn btn-primary" type="button">endIcon<i class="btn-ic" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">textfield, 입력 필드 — large (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <label class="field">
+              <span class="field-label">아이디</span>
+              <span class="field-input"><i class="field-adorn" aria-hidden="true"></i><input type="text" placeholder="아이디를 입력하세요" aria-label="아이디"></span>
+            </label>
+            <label class="field">
+              <span class="field-label">이메일</span>
+              <span class="field-input is-focus"><input type="text" placeholder="이메일을 입력하세요" aria-label="이메일"></span>
+            </label>
+            <label class="field">
+              <span class="field-label">닉네임</span>
+              <span class="field-input"><input type="text" value="가나다라" aria-label="닉네임"></span>
+            </label>
+            <label class="field">
+              <span class="field-label">이메일 인증</span>
+              <span class="field-input is-positive"><input type="text" value="user@example.com" aria-label="이메일 인증"></span>
+              <span class="field-help">인증 가능한 이메일입니다.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">비밀번호 <i aria-hidden="true">*</i></span>
+              <span class="field-input is-error"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="비밀번호"><i class="field-adorn" aria-hidden="true"></i></span>
+              <span class="field-help is-error">입력한 비밀번호가 잘못되었습니다.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">추천인 코드</span>
+              <span class="field-input is-disabled"><input type="text" placeholder="입력할 수 없습니다" disabled aria-label="추천인 코드"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">tab-line, 밑줄 탭 — 상품 상세</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="tabline" role="tablist" aria-label="상품 상세 탭" data-pv-toggle="aria-selected">
+            <button type="button" role="tab" data-pv-option aria-selected="true">상세설명</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">필수정보</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">리뷰</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">상품문의</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">top-tab-app, 네이티브 앱 상단 탭</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="apptab" role="tablist" aria-label="앱 상단 탭" data-pv-toggle="aria-selected">
+            <button type="button" role="tab" data-pv-option aria-selected="false">모바일 라이브</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">TV</button>
+            <button type="button" role="tab" data-pv-option aria-selected="true">홈</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">매직딜데이</button>
+            <button type="button" role="tab" data-pv-option aria-selected="false">특가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">accordion, 아코디언 — standard / compact (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <details class="acc" open>
+            <summary>standard 항목<i class="acc-chev" aria-hidden="true"></i></summary>
+            <div class="acc-body">펼친 내용 영역</div>
+          </details>
+          <details class="acc">
+            <summary>standard 항목<i class="acc-chev" aria-hidden="true"></i></summary>
+            <div class="acc-body">펼친 내용 영역</div>
+          </details>
+          <details class="acc is-compact">
+            <summary>compact 항목<i class="acc-chev" aria-hidden="true"></i></summary>
+            <div class="acc-body">펼친 내용 영역</div>
+          </details>
+          <details class="acc is-compact" open>
+            <summary>compact 항목<i class="acc-chev" aria-hidden="true"></i></summary>
+            <div class="acc-body">펼친 내용 영역</div>
+          </details>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">size-chip, 사이즈 칩</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="size-chip">S</span>
+            <span class="size-chip">M</span>
+            <span class="size-chip">L</span>
+            <span class="size-chip">XL</span>
+            <span class="size-chip">FREE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">avatar, 아바타 6단계</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="avatar av-18 is-round">ㄱ</span>
+            <span class="avatar av-24 is-round">ㄴ</span>
+            <span class="avatar av-32 is-round">ㄷ</span>
+            <span class="avatar av-40 is-round">ㄹ</span>
+            <span class="avatar av-48">ㅁ</span>
+            <span class="avatar av-56">ㅂ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">product-card, 상품 카드 (가정)</p>
+        <p class="catalog-dummy">아래 상품 카드의 상품명·판매가·원가·할인율·별점·리뷰수와 LIVE 방송 플래그, ‘내일도착’·‘무료배송’ 배송 배지는 전부 레이아웃 시연용 더미 데이터이며, 실제 판매·배송·편성 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="prod-row">
+            <article class="prod">
+              <div class="prod-thumb thumb-a"><span class="flag flag-live prod-flag"><i aria-hidden="true"></i>LIVE</span></div>
+              <div class="prod-body">
+                <span class="var-tag">default</span>
+                <p class="prod-name">메리노 혼방 니트 집업 카디건 (3컬러)</p>
+                <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span><span class="price-was">101,000원</span></p>
+                <p class="prod-rate">★ <b>4.8</b> · 리뷰 1,204</p>
+                <p class="prod-foot"><span class="badge-info is-positive"><i aria-hidden="true"></i>내일도착</span></p>
+              </div>
+            </article>
+            <article class="prod">
+              <div class="prod-thumb thumb-b"></div>
+              <div class="prod-body">
+                <span class="var-tag">deal</span>
+                <p class="prod-name">스테인리스 3중 바닥 냄비 5종 세트</p>
+                <p class="prod-price"><span class="price-discount">18%</span><span class="price-now">128,000원</span><span class="price-was">156,000원</span></p>
+                <p class="prod-rate">★ <b>4.6</b> · 리뷰 318</p>
+                <p class="prod-foot"><span class="badge-info"><i aria-hidden="true"></i>무료배송</span></p>
+              </div>
+            </article>
+            <article class="prod">
+              <div class="prod-thumb thumb-c"></div>
+              <div class="prod-body">
+                <span class="var-tag">tvSquare</span>
+                <p class="prod-name">미니 무선 선풍기</p>
+                <p class="prod-price"><span class="price-now">39,000원</span></p>
+              </div>
+            </article>
+            <article class="prod">
+              <div class="prod-thumb thumb-a"></div>
+              <div class="prod-body">
+                <span class="var-tag">tvCTA</span>
+                <p class="prod-name">에어프라이어 5.5L</p>
+                <p class="prod-price"><span class="price-now">89,000원</span></p>
+                <p class="prod-foot"><button class="btn btn-cta btn-small" type="button">구매하기</button></p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">card, 카드</p>
+        <p class="catalog-dummy">아래 카드의 편성 문구(‘매일 저녁 편성 · 다시보기 제공’)와 배너의 쿠폰 장수·안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 편성이나 혜택 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <div class="gcard-row">
+              <article class="gcard">
+                <div class="gcard-media"></div>
+                <div class="gcard-body">
+                  <span class="var-tag">Card</span>
+                  <p class="gcard-title">이번 주 모바일 라이브 편성</p>
+                  <p class="gcard-sub">매일 저녁 편성 · 다시보기 제공</p>
+                </div>
+              </article>
+              <article class="gcard">
+                <div class="gcard-media"></div>
+                <div class="gcard-body">
+                  <span class="var-tag">Full Card</span>
+                  <p class="gcard-title is-full">이번 주 모바일 라이브 편성</p>
+                  <p class="gcard-sub">매일 저녁 편성 · 다시보기 제공</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">badge-notification · badge-informational · badge-ranking, 배지 3종 (가정)</p>
+        <p class="catalog-dummy">아래 배지의 알림 개수·순위 숫자와 ‘품절 임박’·‘오늘 마감’·‘무이자 할부’ 안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 알림·판매 순위·결제 조건이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="badge-noti">3</span>
+            <span class="badge-noti">12</span>
+            <span class="badge-info"><i aria-hidden="true"></i>품절 임박</span>
+            <span class="badge-info is-notice"><i aria-hidden="true"></i>오늘 마감</span>
+            <span class="badge-info is-info"><i aria-hidden="true"></i>무이자 할부</span>
+            <span class="badge-rank">1</span>
+            <span class="badge-rank">2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">tier-badge, 멤버십 등급 배지</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="tier tier-welcome"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c0 9-5 14-11 14-1 0-2-.2-3-.6C7 12 12 8 18 7c-5 0-9 2-11 6-1-6 3-9 13-9Z" fill="currentColor"/></svg>welcome</span>
+            <span class="tier tier-gold"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.2 6.6.9-4.8 4.7 1.2 6.7L12 17.4 6.1 20.5l1.2-6.7L2.5 9.1l6.6-.9Z" fill="currentColor"/></svg>gold</span>
+            <span class="tier tier-vip"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5Z" fill="currentColor"/></svg>vip</span>
+            <span class="tier tier-vvip"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5Z" fill="currentColor"/></svg>vvip</span>
+            <span class="tier tier-diamond"><svg class="tier-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9Z" fill="currentColor"/></svg>diamond</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">banner, 배너</p>
+        <p class="catalog-dummy">아래 카드의 편성 문구(‘매일 저녁 편성 · 다시보기 제공’)와 배너의 쿠폰 장수·안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 편성이나 혜택 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <div class="banner">
+              <i class="banner-ic" aria-hidden="true"></i>
+              <div class="banner-body">
+                <p class="banner-title">장바구니에 담아 둔 상품</p>
+                <p class="banner-content">사용할 수 있는 쿠폰이 2장 있습니다.</p>
+                <p class="banner-sub">쿠폰함에서 적용 대상을 확인하세요</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">dialog · snackbar, 피드백 표면과 그림자 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo demo--stack">
+            <div class="dialog" role="group" aria-label="다이얼로그 예시">
+              <h4>장바구니에서 뺄까요?</h4>
+              <p>담아 둔 옵션도 함께 사라집니다.</p>
+              <div class="dialog-actions">
+                <button class="btn btn-outline" type="button">취소</button>
+                <button class="btn btn-primary" type="button">빼기</button>
+              </div>
+            </div>
+            <div class="snackbar">장바구니에 담았습니다 <b>보기</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
+    <p class="catalog-attribution">GS SHOP은 GS리테일의 TV·모바일 홈쇼핑 브랜드이고, 공식 디자인 시스템 문서는 design.gsshop.com에서 발행된다. 이 화면은 그 공개 문서와 서비스 중인 모바일 웹을 근거로 카탈로그가 만든 비공식 재현이다.</p>
   </footer>
+</main>
 </body>
 </html>

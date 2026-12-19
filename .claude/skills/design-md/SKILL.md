@@ -370,12 +370,13 @@ lang: ko
 design_md_path: {abs path}/services/{slug}.md
 runtime_tokens_path: {abs path}/public/preview/_runtime/tokens.css
 runtime_iframe_path: {abs path}/public/preview/_runtime/iframe.js
+runtime_frame_path: {abs path}/public/preview/_runtime/frame.css
+standard_example_path: {abs path}/docs/preview-standard-example.html
 logo_src_path: {logo_src_path}
 logo_wordmark_src_path: {logo_wordmark_src_path or "none"}
-demo_html_paths: (none — leave empty by default; pass an existing {abs path}/public/preview/*/preview.html only if a visual peer genuinely fits. The early demo-courier/demo-pay previews have been removed.)
 prior_review_path: {cache_dir}/preview-review-{M-1}.json or "none"
 
-Follow your agent definition. Write {cache_dir}/preview.html. If `logo_wordmark_src_path` is not "none", render that wordmark `<img>` in the hero brand lockup (the hero has room for the brand name) and reserve `logo_src_path` (the small symbol) for compact references inside the component showcase, favicons, or chip-sized contexts. If `logo_wordmark_src_path` is "none", use `logo_src_path` in the hero too. Size hero `<img>` by `height` + `width: auto` so either aspect ratio (square symbol or horizontal wordmark) renders correctly.
+Follow your agent definition. Write {cache_dir}/preview.html in the preview standard's frame and zones, copying the frame from standard_example_path. If `logo_wordmark_src_path` is not "none", render that wordmark `<img>` in the hero brand lockup (the hero has room for the brand name) and reserve `logo_src_path` (the small symbol) for compact references inside the zones' cells, favicons, or chip-sized contexts. If `logo_wordmark_src_path` is "none", use `logo_src_path` in the hero too. Size hero `<img>` by `height` + `width: auto` so either aspect ratio (square symbol or horizontal wordmark) renders correctly.
 ```
 
 ### 9a2. Deterministic preview gate (machine validation)
@@ -391,7 +392,7 @@ cd "${repo_root}" && pnpm validate:previews \
   --iteration {M} --json-out "${repo_root}/.claude/cache/design-md/{slug}/preview-review-machine-{M}.json"
 ```
 
-It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules that used to be reviewer judgment** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3). Size is weighed in **brotli** bytes, the form Vercel actually serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
+It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules that used to be reviewer judgment** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in **brotli** bytes, the form Vercel actually serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
 
 - **Exit 0** → proceed to 9a3, then 9b with the machine report path.
 - **Exit 1** → do NOT dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter **K (max 2) and do not increment M**.
@@ -433,12 +434,15 @@ Follow your agent definition. Write exactly one file at output_path.
 
 The machine report has already verified the structural Item 1 checks
 (data-theme, absolute runtime paths, foreign scripts, transfer size, hero
-logo src, catalog disclosure strip). Do not re-verify those — adopt the
+logo src, catalog disclosure strip, the preview standard's frame and zone
+order). Do not re-verify those — adopt the
 report's result for Item 1. It also carries two content blocks: a swatch
 catalog forces Item 2 to 0 and a type-scale showcase forces Item 3 to 0,
 adopted wholesale on the same rule and mirrored into `issues` as `block`.
 Spend the rest of your review on judgment: Color fidelity semantics (use the
-report's oklch coverage metric as the Item 2 input), Component coverage,
+report's oklch coverage metric as the Item 2 input), Component coverage
+(with the zones the gate cannot judge: a made-up zone, a component in the
+wrong zone, the hover, press and focus responses the design.md defines),
 Typography hierarchy, and dark-mode appropriateness.
 
 The report's `render` object is the one rendered observation in the loop.
@@ -567,7 +571,7 @@ This file is outside the skill's write scope too: the operator makes the edit by
 
 ### The rest of the per-slug rows
 
-Eight more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
+Nine more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
 and none is reachable from this stage: each fails in CI on
 someone who never saw it. `.claude/rules/catalog.md` carries the full list; the ones not already
 covered above are:
@@ -578,6 +582,7 @@ covered above are:
 - **The `NOTICE` asset inventory** — any file Stage 4a placed under `public/logos/` owes a row, and an app icon used under the web-icons exception names that reason in it (Stage 4a).
   `license-notice-consistency.test.ts` compares both directions.
 - **The `NOTICE` external font list** — only when `preview.html` loads a font from another server (a stylesheet `<link>`, an `@import`, a `@font-face` `src`, or a `preload`, `modulepreload` or `prefetch` link): one row for each address under "External preview fonts", which `license-notice-consistency.test.ts` compares in both directions; its failure prints the row to paste.
+- **`UNLISTED_FONT_LOADS`** (`src/lib/unlisted-font-loads.ts`) — only when `preview.html` loads a font address that `services/{slug}.md` records neither under a `-src` key nor in its `## Typography` section: a face the entry names but records no address for (a proprietary face from the brand's own server, or a substitute for it, as the preview author's font step allows). Add one line under the slug for each such address; `validate:previews` blocks the placed file without it and its failure names the address. A face the entry does not say the brand uses gets no line: take the load out of the preview. The draft gate at 9a2 only warns, since the author cannot edit this file.
 - **The missing-primary list** (`src/lib/google-designmd-corpus.test.ts`) — only when the entry has
   no token literally named `primary`. Do not invent one to avoid the row.
 - **`KNOWN_SPEC_LIMITATIONS`** (`src/lib/spec-limitations.ts`) — only when the entry publishes a `%` radius, which the
@@ -601,7 +606,7 @@ covered above are:
   this number instead. It is a copy all the same and is not recorded; the failure message says how
   to rewrite it. Where a token can carry the change, redefine the token under `[data-theme="dark"]`
   instead; the pull request says what each recorded rule is for. What is counted is defined at
-  `darkSheetReport` (`src/lib/preview-validator.ts`).
+  `darkSheetReport` (`src/lib/preview-validator-dark-sheet.ts`).
 - **`CASES`** (`src/lib/role-reference-rows.test.ts`) — when roles from the body's `## Colors` role
   table are also carried as frontmatter reference rows, which is always so when the brand publishes
   a role layer with a role the upstream points at a single palette token or at another role. Not a row but a comparison function written for
@@ -828,7 +833,7 @@ These stay in order, each for the reason given:
 
 ## What this skill must NOT do
 
-- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is the Stage 4 workflow check's answer key (the code the picture shows), which `pnpm board-prep:env-check` keeps under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer, `answer.json`, stays in the cache.
+- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in **Concurrent places** run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).

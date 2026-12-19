@@ -13,19 +13,24 @@ import {
   previewStandardProblems,
 } from "./preview-standard"
 import { hasAppliedReduceBlock, hasCssMotion } from "./reduced-motion-block"
+import { withoutStrings } from "./selector-text"
 import {
-  blankCssComments,
-  endOfSpelling,
-  lightSpellingOf,
-  mentionsDarkScope,
-  splitSelectorList,
-  unscopeSelector,
-  withoutStrings,
-} from "./selector-text"
+  holdsNestedBlock,
+  parseCssRules,
+  readSheets,
+  stripCssComments,
+  styleContent,
+  walkCssRules,
+} from "./preview-validator-css"
+import { checkDarkSheetCopy } from "./preview-validator-dark-sheet"
+import { block, warn } from "./preview-validator-issue"
+import { checkStrayBraces } from "./preview-validator-stray-braces"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
 import { leavesSite, pageFontUrls } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
+import { UNLISTED_FONT_LOADS_FILE } from "./unlisted-font-loads"
 import type { WalkNode } from "./html-walk"
+import type { CssRule } from "./preview-validator-css"
 import type { ValidationIssue } from "./draft-validator"
 import type { PageFontLoads } from "./preview-external-fonts"
 
@@ -74,12 +79,6 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
-  // How the preview standard (ADR 0015) is held — see `checkStandard`. "block"
-  // for a preview that has moved to the standard, "warn" for one that has not
-  // yet. Required, so a caller cannot leave it out and switch the standard off
-  // without the compiler noticing; which of the two a slug gets is decided in
-  // one place, `standardSeverity` (`preview-standard-backlog.ts`).
-  standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10
@@ -93,6 +92,11 @@ export interface PreviewValidationInput {
   // base sheet imports the base face. A caller without one leaves it out, and
   // such an address then reads as not loaded: a warning, never a silent pass.
   readSheet?: (path: string) => string | undefined
+  // Addresses this preview may load although its design.md records none of
+  // them under a font address key (`UNLISTED_FONT_LOADS[slug]`, `[]` for a slug
+  // with no line). A caller that gives a register judges a published preview;
+  // one that leaves it out is a draft, and an unrecorded load only warns.
+  knownUnlistedFontLoads?: ReadonlyArray<string>
 }
 
 export interface CoverageMetric {
@@ -171,10 +175,10 @@ const TYPE_SCALE_LABEL_RATIO = 0.7
 // 배포본 전부에서 두 수의 **일치**를 검사하므로, 어긋나면 그 자리에서 실패한다.
 const SWATCH_FILL_LIMIT = 24
 
-// The disclosure strip has to be static markup: _runtime/iframe.js returns early
-// when `window.parent === window`, so a standalone open, a screenshot, or a CC BY
-// redistributed copy would get nothing injected at runtime. (`DISCLAIMER_CLASS`,
-// in preview-marks.ts.)
+// The disclosure strip has to be static markup: _runtime/iframe.js injects no
+// disclosure, and its height reporting returns early when `window.parent === window`,
+// so a standalone open, a screenshot, or a CC BY redistributed copy gets none.
+// (`DISCLAIMER_CLASS`, in preview-marks.ts.)
 // The class value is matched as a whole token, not with \b — a hyphen is a
 // non-word character, so \b would also match inside `page-catalog-disclaimer`.
 function classAttrPattern(cls: string): string {
@@ -214,10 +218,11 @@ const DISCLAIMER_NON_AFFILIATION = "제휴·후원 관계가 없습니다"
 const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 
 // A preview may legitimately render a government identifier — KRDS documents the
-// seal and the official-site strip as components (services/krds.md:236, :331), and
-// removing them would stop the preview demonstrating what it exists to show. What
-// it must not do is render one with nothing saying it is a display sample: the
-// same file is a standalone, indexable page that a non-government site hosts.
+// seal and the official-site strip as components (`services/krds.md`,
+// `government-identifier-strip` and `header-brand-block`), and removing them
+// would stop the preview demonstrating what it exists to show. What it must not
+// do is render one with nothing saying it is a display sample: the same file is
+// a standalone, indexable page that a non-government site hosts.
 // Kept to a few high-signal literals so this does not fire on ordinary prose.
 //
 // The question is answered structurally — see `unlabelledGovernmentIdentifiers`
@@ -265,8 +270,8 @@ const GOVERNMENT_IDENTIFIER_TEXT = [
 const GOVERNMENT_IDENTIFIER_CLASS = "seal"
 const DUMMY_CAPTION_CLASS = "catalog-dummy"
 // Marks an element as the catalog's own attribution rather than a display
-// sample. `services/krds.md:486` makes the footer the one sanctioned slot for
-// source attribution, so the footer's `대한민국정부 — KRDS` heading is a true
+// sample. The Don'ts in `services/krds.md` make the footer the one sanctioned
+// slot for source attribution, so the footer's `대한민국정부 — KRDS` heading is a true
 // statement about who publishes KRDS — captioning it "표시 예시" would write a
 // falsehood. The marker says "this answers the question a caption answers, and
 // it answers it by being accurate rather than by disclaiming".
@@ -667,899 +672,10 @@ function unlabelledGovernmentIdentifiers(
   return out
 }
 
-function block(rule: string, section: string, fix: string): ValidationIssue {
-  return { severity: "block", rule, section, fix }
-}
-
-function warn(rule: string, section: string, fix: string): ValidationIssue {
-  return { severity: "warn", rule, section, fix }
-}
-
 function brotliBytes(html: string): number {
   return brotliCompressSync(Buffer.from(html, "utf8"), {
     params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY },
   }).length
-}
-
-// ── CSS segmentation (comment-stripped, depth-tracked) ───────────────────────
-
-interface CssRule {
-  selector: string
-  declarations: string
-  inMedia: boolean
-  /**
-   * The at-rule preludes this rule sits under, outermost first, each followed
-   * by " / " — empty at the top level. `.a` and `@media (…) { .a }` are
-   * different rules to anything that pairs rules across sheets, and `inMedia`
-   * alone cannot tell two media queries apart.
-   */
-  condition: string
-  /**
-   * `condition` as text two sheets can be paired on, whatever spelling each
-   * one used (`atRulePreludeKey`). `condition` stays as written, for naming
-   * the rule in a finding.
-   */
-  conditionKey: string
-}
-
-/** A block the splitter does not look inside: `@font-face`, `@keyframes`. */
-interface CssAtBlock {
-  prelude: string
-  body: string
-  condition: string
-  conditionKey: string
-}
-
-/**
- * An at-rule prelude as text two sheets can be paired on. The name is the same
- * at-rule in any case. In a media, supports or container query the spaces
- * just inside a bracket and around a colon, comma, slash or comparison sign
- * say nothing, so `(max-width:720px)` is `( max-width : 720px )`. Neither
- * does the space between the name and a bracket right behind it: a minifier
- * writes `@media(max-width:720px)`.
- *
- * Left as written: the space in front of any other bracket (`not (…)` is a
- * query, `not(…)` a function the browser does not know), a quoted string, and
- * the case of everything after the name — a container, a layer and a
- * keyframes block are named in a case, and a query's own words are simply not
- * folded.
- * A prelude that holds a selector (`@scope`, `@supports selector(…)`) or a
- * style query (`style(--k: a, b)`) keeps every space that is not a run of
- * them: in a selector a space is a combinator, in a custom property's value
- * it is part of the value.
- *
- * This reads text, it does not parse it. A run of spaces is one space
- * everywhere, a string included, and a string ends at its first closing
- * quote, an escaped one too. Text no browser accepts can fold onto text one
- * does (`< =` onto `<=`).
- */
-function atRulePreludeKey(prelude: string): string {
-  const text = prelude
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^@[\w-]+/, (name) => name.toLowerCase())
-  const isQuery =
-    /^@(media|container|supports)\b/.test(text) &&
-    !/(selector|style)\(/i.test(text)
-  if (!isQuery) return text
-  return text
-    .replace(/^(@[\w-]+) \(/, "$1(")
-    .replace(/"[^"]*"|'[^']*'|\(\s+|\s+\)|\s*[:,/<>=]\s*/g, (found) =>
-      /^["']/.test(found) ? found : found.trim()
-    )
-}
-
-const CSS_COMMENT = /\/\*[\s\S]*?\*\//g
-
-function stripCssComments(css: string): string {
-  return css.replace(CSS_COMMENT, " ")
-}
-
-// Block-less statement at-rules (`@import url(…);`, `@layer a, b;`) sit in
-// front of the next rule's selector, because the rule walk (`walkCssRules`)
-// reads everything up to the next "{" as the selector. Left there, they make
-// the selector start with "@" and the real rule is skipped. Keep only what
-// follows the last top-level ";". Quotes and parentheses are skipped because
-// an @import URL carries its own semicolons (`wght@400;500;700`).
-function dropStatementAtRules(prelude: string): string {
-  let cut = 0
-  let depth = 0
-  for (let k = 0; k < prelude.length; k++) {
-    const ch = prelude[k]
-    if (ch === "(") depth++
-    else if (ch === ")") depth--
-    else if (ch === ";" && depth === 0) cut = k + 1
-    else k = endOfSpelling(prelude, k)
-  }
-  return prelude.slice(cut)
-}
-
-/**
- * The "{" that opens the next block at or after `from`, or -1. One that only
- * spells a character (`[title="{"]`, `.a\{`) opens nothing: read as the end of
- * the prelude, it leaves the rest of the sheet inside one rule's body, and
- * every rule behind it unread.
- */
-function blockOpen(css: string, from: number): number {
-  for (let k = from; k < css.length; k++) {
-    if (css[k] === "{") return k
-    k = endOfSpelling(css, k)
-  }
-  return -1
-}
-
-function parseCssRules(css: string): Array<CssRule> {
-  const out: Array<CssRule> = []
-  walkCssRules(css, false, { text: "", key: "" }, out, [])
-  return out
-}
-
-/**
- * The walk behind `parseCssRules`. `atBlocks` collects the at-rule blocks the
- * walk does not descend into, for the one reader that asks whether a dark sheet
- * repeats them.
- */
-function walkCssRules(
-  css: string,
-  inMedia: boolean,
-  condition: { text: string; key: string },
-  out: Array<CssRule>,
-  atBlocks: Array<CssAtBlock>
-): void {
-  let i = 0
-  while (i < css.length) {
-    const open = blockOpen(css, i)
-    if (open === -1) break
-    const selector = dropStatementAtRules(css.slice(i, open)).trim()
-    let depth = 1
-    let j = open + 1
-    // Braces that only spell a character (`content: "{"`, a data URI, `\}`)
-    // must not distort the depth count — otherwise one such declaration
-    // swallows every later rule (including @media collapse redeclarations)
-    // into this rule.
-    while (j < css.length && depth > 0) {
-      const ch = css[j]
-      if (ch === "{") depth++
-      else if (ch === "}") depth--
-      else j = endOfSpelling(css, j)
-      j++
-    }
-    const inner = css.slice(open + 1, j - 1)
-    const nested = {
-      text: `${condition.text}${selector.replace(/\s+/g, " ")} / `,
-      key: `${condition.key}${atRulePreludeKey(selector)} / `,
-    }
-    // An at-rule's name is the same rule in any case.
-    if (/^@(media|supports|container)\b/i.test(selector)) {
-      walkCssRules(inner, true, nested, out, atBlocks)
-    } else if (/^@(layer|scope|starting-style)\b/i.test(selector)) {
-      // Rule-containing blocks that are not conditions: the browser applies
-      // their rules unconditionally, so they keep the enclosing `inMedia`.
-      walkCssRules(inner, inMedia, nested, out, atBlocks)
-    } else if (!selector.startsWith("@")) {
-      out.push({
-        selector,
-        declarations: inner,
-        inMedia,
-        condition: condition.text,
-        conditionKey: condition.key,
-      })
-    } else {
-      atBlocks.push({
-        prelude: selector,
-        body: inner,
-        condition: condition.text,
-        conditionKey: condition.key,
-      })
-    }
-    i = j
-  }
-}
-
-/** Where a tag's name ends: HTML's white space, a slash, or the tag's ">". */
-const TAG_NAME_END = String.raw`(?=[\t\n\f\r />])`
-
-const STYLE_ELEMENT = new RegExp(
-  `<style${TAG_NAME_END}[^>]*>([\\s\\S]*?)</style${TAG_NAME_END}[^>]*>`,
-  "gi"
-)
-
-/**
- * Each `<style>` element of a document as written: its text, and where that
- * text starts in the document.
- *
- * Both tags are read as a browser reads them. A tag's name ends at a tab, a
- * line break, a form feed, a space, a slash or ">", whatever is written from
- * there up to the first ">" (`<style media="all">`, `</style >`,
- * `</style/>`). A longer name is another element — `<style-guide>` opens no
- * sheet and `</stylex>` closes none — and no other space character ends a
- * name. Read loosely, the start tag hands the markup behind such an element
- * over as CSS, and the end tag read as `</style>` alone runs a sheet closed
- * any other way on into the next one.
- *
- * The sheets are still cut out of the document's text by a pattern, not found
- * in its tree, and where the two part this reads the text. Among those
- * places, with no claim to have them all:
- *
- * - Text a browser reads as no sheet is handed over as one, wherever
- *   `<style>` is written that a browser reads as text and not as a tag: inside
- *   an HTML comment, a script's string, an element whose content is text
- *   (`<textarea>`, `<title>`), an attribute's value. Every check that reads
- *   the sheets through this function reads it as live (`unreadDarkScopes`
- *   says what that does to a dark rule).
- *   Where it has no end tag of its own in there, the pattern runs on to the end
- *   tag of the real sheet behind it and the two are handed over as one: the
- *   real sheet's rules are read behind that text, and inside whatever block it
- *   leaves open (`strayClosingBraces` says what that hides from it).
- * - A start tag ends here at its first ">", so one with ">" inside a quoted
- *   attribute value hands the rest of the tag over as the sheet's first text.
- * - A `<style>` with no end tag anywhere behind it is no sheet here. A browser
- *   reads it to the end of the document.
- */
-function styleSheets(html: string): Array<{ css: string; start: number }> {
-  return [...html.matchAll(STYLE_ELEMENT)].map((m) => ({
-    css: defined(m[1], "the body of a <style> element"),
-    start: m.index + m[0].indexOf(">") + 1,
-  }))
-}
-
-function styleContent(html: string): string {
-  return styleSheets(html)
-    .map((sheet) => sheet.css)
-    .join("\n")
-}
-
-// ── a closing brace with no block to close ───────────────────────────────────
-
-/**
- * The stray braces of one prelude: one brace, or several with no block between
- * them. A browser reads those into the same prelude and drops one block for
- * all of them, so they are one finding.
- */
-interface StrayBraces {
-  /** 1-based line of the document each brace is on, in the order written. */
-  lines: Array<number>
-  /** Which `<style>` element of the document, counted from 1. */
-  sheet: number
-  /** The prelude of the top-level block closed in front of the first, if any. */
-  after: string | null
-  /**
-   * The braces with whatever is written between that block and the first of
-   * them, and between one and the next. A statement at-rule in front of the
-   * first is a rule of its own and is left out. Each stretch is cut short on
-   * its own (`PRELUDE_QUOTED`); the braces are all there, however many.
-   */
-  written: string
-  /**
-   * What a browser drops with them: the text behind the last, up to the "{" of
-   * the next block or, when no block follows, to the end of the sheet. Empty
-   * when a block follows with nothing written in front of it, and null when
-   * nothing is written between the last brace and the end of the sheet.
-   */
-  drops: string | null
-  /** Whether a block follows that text, and is dropped with it. */
-  dropsBlock: boolean
-}
-
-/** How much of a prelude a finding quotes before it cuts it short. */
-const PRELUDE_QUOTED = 80
-
-function quotePrelude(text: string): string {
-  const flat = text.replace(/\s+/g, " ").trim()
-  return flat.length > PRELUDE_QUOTED
-    ? `${flat.slice(0, PRELUDE_QUOTED)}…`
-    : flat
-}
-
-/**
- * Every "}" in a document's sheets that closes nothing: one met while no block
- * is open. They come back by the prelude they are in — one entry for a brace,
- * and one for several with no block between them (`} }`, `} @layer x; }`).
- *
- * A browser does not skip it. At the top level of a sheet a "}" is one more
- * token of the rule being read, so it becomes part of the next rule's prelude
- * (`} @media (max-width: 720px)`), that prelude is no selector, and the rule is
- * dropped with its block — all the rules of an `@media`, when that is what the
- * block was. Nothing reports it: the page renders, without those rules. The
- * same prelude takes in a scope written in front of the brace
- * (`[data-theme="dark"] }`), a statement at-rule written behind it
- * (`} @layer x;`, dropped alone when only the end of the sheet follows) and a
- * second brace: it runs on to the next "{", and one block is dropped however
- * many braces are in front of it.
- *
- * Each sheet is read on its own, as a browser reads it: a block left open in
- * one `<style>` ends with that element, and a "}" in the next one closes
- * nothing. `styleContent` joins the sheets and would have the two balance.
- *
- * The rule walk (`walkCssRules`) cannot be asked this. It hands such a brace
- * over inside the next rule's selector, but not one at the end of a sheet,
- * and not one in front of a statement at-rule (`} @import url(x.css);`),
- * which `dropStatementAtRules` cuts off with the statement. The braces are
- * read as the walk reads them — comments out, then `endOfSpelling` — so the
- * two agree on which brace opens or closes a block, except over the comments
- * `blankCssComments` names (an opener inside a string or a url, a comment
- * never closed): there this reads what a browser reads.
- *
- * Two readings are inherited, and each can refuse a document in which a
- * browser drops no rule:
- *
- * - From the walk (`unreadDarkScopes` lists what gets past it): a "}" inside
- *   round or square brackets that nothing spells (`--x: (})`) is counted as
- *   closing a block. A browser reads it as part of the bracket, and drops the
- *   declaration as CSS it does not accept.
- * - From `styleSheets`: a "}" with nothing to close in text it hands over as a
- *   sheet where a browser reads none — a `<style>` commented out, say — is
- *   refused like any other.
- *
- * Not asked here: a block that is never closed. A browser closes it at the end
- * of the sheet and applies it, with every rule written after it inside.
- *
- * Not found, both by way of `styleSheets` (its comment names such places): a
- * brace in a `<style>` with no end tag behind it, which is not read at all,
- * and a brace in a sheet cut together with dead text in front of it — a
- * `<style>` with no end tag of its own, written where a browser reads it as
- * text and not as a tag. Where that text leaves a "{" open, the brace is read
- * as closing it.
- */
-function strayClosingBraces(html: string): Array<StrayBraces> {
-  const out: Array<StrayBraces> = []
-  styleSheets(html).forEach(({ css: raw, start }, n) => {
-    const css = blankCssComments(raw)
-    let depth = 0
-    // Where the text now being read starts: behind the last "}" at the top
-    // level, whether it closed a block or nothing.
-    let mark = 0
-    let opening = ""
-    let after: string | null = null
-    // The entry for the prelude now being read, once a stray brace is met in
-    // it. The prelude ends at the next "{".
-    let found: StrayBraces | null = null
-    for (let k = 0; k < css.length; k++) {
-      const ch = css[k]
-      if (ch === "{") {
-        if (depth === 0) {
-          opening = css.slice(mark, k)
-          found = null
-        }
-        depth++
-      } else if (ch !== "}") {
-        k = endOfSpelling(css, k)
-      } else if (depth > 0) {
-        depth--
-        if (depth > 0) continue
-        after = quotePrelude(dropStatementAtRules(opening))
-        mark = k + 1
-      } else {
-        const open = blockOpen(css, k + 1)
-        const dropsBlock = open !== -1
-        const behind = quotePrelude(
-          css.slice(k + 1, dropsBlock ? open : css.length)
-        )
-        // A statement in front of the first brace is a rule of its own and
-        // stays. One behind it is in the prelude the braces spoil.
-        const inFront = css.slice(mark, k)
-        if (found === null) {
-          found = {
-            lines: [],
-            sheet: n + 1,
-            after,
-            written: quotePrelude(dropStatementAtRules(inFront)),
-            drops: null,
-            dropsBlock,
-          }
-          out.push(found)
-        } else {
-          found.written = `${found.written} ${quotePrelude(inFront)}`.trim()
-        }
-        found.lines.push(html.slice(0, start + k).split("\n").length)
-        found.written = `${found.written} }`.trim()
-        found.drops = dropsBlock || behind !== "" ? behind : null
-        mark = k + 1
-      }
-    }
-  })
-  return out
-}
-
-/** How many places a finding names before it only counts the braces left. */
-const STRAY_BRACE_NAMED = 3
-
-/**
- * Per download, like the size and reduced-motion checks: the finding places a
- * brace by line and by `<style>` element, and only the file as served has the
- * author's lines and sheets. The halves of a merged file are reconstructions —
- * the dark one holds the dark sheet alone, rewritten.
- */
-function checkStrayBraces(
-  doc: ServedDocument,
-  issues: Array<ValidationIssue>
-): void {
-  const strays = strayClosingBraces(doc.html)
-  if (strays.length === 0) return
-  const place = (s: StrayBraces): string => {
-    const lines = [...new Set(s.lines)]
-    return (
-      `line${lines.length > 1 ? "s" : ""} ${lines.join(", ")} (<style> #${s.sheet}), ` +
-      `${s.after === null ? "at the top of the sheet" : `after \`${s.after}\``}: ` +
-      `\`${s.written}\` ` +
-      (s.drops === null
-        ? "ends the sheet, so the next rule written behind it would be dropped"
-        : s.dropsBlock
-          ? `takes ${s.drops === "" ? "the block behind it" : `\`${s.drops}\``} { … } with it`
-          : `takes \`${s.drops}\` with it, up to the end of the sheet`)
-    )
-  }
-  // Counted by the brace, since each one is to be deleted.
-  const braces = (list: Array<StrayBraces>): number =>
-    list.reduce((sum, s) => sum + s.lines.length, 0)
-  const named = strays.slice(0, STRAY_BRACE_NAMED)
-  const total = braces(strays)
-  const rest = total - braces(named)
-  // Only where a block is dropped is there one to read again.
-  const reread = strays.some((s) => s.dropsBlock)
-    ? " Then read the block behind it before trusting it: it has never applied, so it was never seen at any width or in either theme. In the dark sheet, a block that only repeats light's rules goes out with the brace instead of coming back — the dark sheet says only what dark changes."
-    : ""
-  issues.push(
-    block(
-      "stray-closing-brace",
-      doc.name,
-      `${doc.name} has ${total} closing brace(s) "}" with no block to close — ` +
-        `${named.map(place).join("; ")}${rest > 0 ? `; and ${rest} more of them` : ""}. ` +
-        'A browser does not skip a stray "}": it reads it into the selector of the rule behind it, finds no selector it knows there, and drops that rule and everything in its block — every rule of an @media, when that is the block. Nothing reports it; the page renders without those rules. ' +
-        "Delete each brace, with the scope in front of it if one is written there, or put back the opening line it once closed." +
-        reread
-    )
-  )
-}
-
-// ── what the dark sheet repeats ──────────────────────────────────────────────
-
-/**
- * One rule body as `property → value`, split on the `;` that separate
- * declarations — not the ones inside a `url(…)`, a quoted string or a nested
- * block. A property written twice keeps its last value, as the cascade does.
- * Property names are folded to lower case, custom properties excepted: `--Bg`
- * and `--bg` are two properties.
- */
-function parseDeclarations(body: string): Map<string, string> {
-  const out = new Map<string, string>()
-  let depth = 0
-  let quote: '"' | "'" | null = null
-  let start = 0
-  for (let i = 0; i <= body.length; i++) {
-    const ch = body[i]
-    if (i < body.length) {
-      if (quote !== null) {
-        if (ch === "\\") i++
-        else if (ch === quote) quote = null
-        continue
-      }
-      if (ch === '"' || ch === "'") {
-        quote = ch
-        continue
-      }
-      if (ch === "(" || ch === "{") depth++
-      else if ((ch === ")" || ch === "}") && depth > 0) depth--
-      if (ch !== ";" || depth > 0) continue
-    }
-    const piece = body.slice(start, i)
-    start = i + 1
-    const colon = piece.indexOf(":")
-    if (colon === -1) continue
-    const name = piece.slice(0, colon).trim()
-    if (name === "") continue
-    out.set(
-      name.startsWith("--") ? name : name.toLowerCase(),
-      piece
-        .slice(colon + 1)
-        .replace(/\s+/g, " ")
-        .trim()
-    )
-  }
-  return out
-}
-
-/** Selector text two sheets can be paired on, whatever spacing each one used. */
-function selectorKey(selector: string): string {
-  return selector
-    .replace(/\s+/g, " ")
-    .replace(/\s*([,>+~])\s*/g, "$1")
-    .trim()
-}
-
-/** Every style rule and unopened at-rule block of a document's sheets. */
-function readSheets(html: string): {
-  rules: Array<CssRule>
-  atBlocks: Array<CssAtBlock>
-} {
-  const rules: Array<CssRule> = []
-  const atBlocks: Array<CssAtBlock> = []
-  walkCssRules(
-    stripCssComments(styleContent(html)),
-    false,
-    { text: "", key: "" },
-    rules,
-    atBlocks
-  )
-  return { rules, atBlocks }
-}
-
-/** A rule as a finding names it: its selector under the at-rules it sits in. */
-function cssRuleName(rule: CssRule): string {
-  return `${rule.condition}${rule.selector.replace(/\s+/g, " ").trim()}`
-}
-
-/** An at-rule block as a finding names it, under the at-rules it sits in. */
-function cssAtBlockName(at: CssAtBlock): string {
-  return `${at.condition}${at.prelude.replace(/\s+/g, " ")}`
-}
-
-/**
- * Does a rule body hold a block of its own — a rule or an at-rule nested in
- * it? The walk does not open one: it reaches the readers as part of a
- * declaration. A brace inside a string or a `url(…)` is not a block. A custom
- * property whose value is a brace block reads the same and is taken for one.
- */
-function holdsNestedBlock(body: string): boolean {
-  let depth = 0
-  for (const ch of withoutStrings(body)) {
-    if (ch === "(") depth++
-    else if (ch === ")" && depth > 0) depth--
-    else if (ch === "{" && depth === 0) return true
-  }
-  return false
-}
-
-/** Why `unreadDarkScopes` could not read a rule, as its finding says it. */
-const UNREAD_WHY = {
-  scope: "scope not leading",
-  atRule: "under an at-rule naming the theme",
-  nested: "nests a rule",
-} as const
-
-/**
- * The dark rules `darkSheetReport` cannot read, in either half, each named as
- * written and followed by why:
- *
- * - the selector names the dark theme anywhere but on the root element at its
- *   front (`:is([data-theme="dark"]) .btn`, `body[data-theme="dark"] .x`,
- *   `.wrap [data-theme="dark"] .y`)
- * - the rule sits under an at-rule whose prelude names the theme
- *   (`@scope ([data-theme="dark"]) { .btn { … } }`): a dark rule whose selector
- *   does not say so
- * - a rule is nested in it, and the rule is a dark one or the nested text
- *   names the theme (`[data-theme="dark"] { --bg: …; .hero { … } }`,
- *   `.btn { [data-theme="dark"] & { … } }`): the walk hands over flat rules,
- *   and the nested one arrives as part of a declaration
- *
- * Such a rule pairs with no light rule, so a copy behind it would be no copy.
- * It is refused instead of guessed at. Light nesting that says nothing of dark
- * is not this check's to refuse.
- *
- * A scope on the root at the front is read, with whatever else is written in
- * that compound. `html` and `:root` there name the root again and are folded
- * into it (`[data-theme="dark"]:root .btn` is read as `.btn`). Any other
- * compound is a condition on the root and is kept as written
- * (`[data-theme="dark"].panel .btn` is read as `:root.panel .btn`), also one
- * that names the root in other words (`:is(html)`, `:where(:root)`): that rule
- * is a copy beside a light rule written with the same compound, and beside a
- * bare `.btn` it is not refused and not a copy. It is counted in
- * `DARK_OVERRIDE_RULES` as any dark rule is (`darkSheetReport`): where it
- * writes a property that is not a custom one.
- *
- * This is a reading of the text in the document's `<style>` elements, not a
- * browser, and these get past it:
- *
- * - a dark rule that does not name the theme in so many words
- *   (`:root:not([data-theme="light"]) .x`, a CSS escape in the attribute or in
- *   an at-rule's name). Read as a light rule; if it is in the dark sheet,
- *   `DARK_OVERRIDE_RULES` counts it
- * - CSS that is not in a `<style>` element: imported, linked, or put in by a
- *   script
- * - text that throws the comment stripper: a comment opener inside a string
- *   or an unquoted `url(…)` (`content: "/*"`), which takes everything up to
- *   the next comment closer out with it. Strings, escaped characters and
- *   unquoted urls are otherwise read as a browser reads them, in a selector
- *   and in a body alike (`endOfSpelling`), so a brace or a quote that only
- *   spells a character does not move where a rule ends
- * - a brace inside round or square brackets that nothing spells
- *   (`[title={]`): no selector a browser accepts, and the rule is cut there
- *   all the same
- *
- * It errs the other way where `styleSheets` hands over text a browser reads
- * as no sheet (its comment names some of the places). A `<style>` element
- * inside an HTML comment is one: the sheets are cut out of the document's
- * text, so one that is commented out is read as live, and a dark rule in it
- * is judged like any other — refused, if it is written one of the ways this
- * function refuses.
- */
-function unreadDarkScopes(lightRaw: string, darkRaw: string): Array<string> {
-  const why = (rule: CssRule, isDark: boolean): string | null => {
-    // A stray "}" lands in the next rule's prelude, and the browser drops a
-    // rule whose prelude is no selector, block and all. Nothing in it
-    // applies, so nothing in it is a dark rule left unread. The brace is
-    // refused on its own account (`strayClosingBraces`).
-    if (withoutStrings(rule.selector).includes("}")) return null
-    const scopedElsewhere = splitSelectorList(rule.selector).some((arm) =>
-      mentionsDarkScope(lightSpellingOf(arm))
-    )
-    if (scopedElsewhere) return UNREAD_WHY.scope
-    if (mentionsDarkScope(rule.condition)) return UNREAD_WHY.atRule
-    const dark =
-      isDark ||
-      mentionsDarkScope(rule.selector) ||
-      mentionsDarkScope(rule.declarations)
-    return dark && holdsNestedBlock(rule.declarations)
-      ? UNREAD_WHY.nested
-      : null
-  }
-  const out: Array<string> = []
-  const halves: Array<[string, boolean]> = [
-    [darkRaw, true],
-    [lightRaw, false],
-  ]
-  for (const [raw, isDark] of halves) {
-    const { rules, atBlocks } = readSheets(raw)
-    for (const rule of rules) {
-      const reason = why(rule, isDark)
-      if (reason !== null) out.push(`${cssRuleName(rule)} [${reason}]`)
-    }
-    for (const at of atBlocks) {
-      if (mentionsDarkScope(at.condition))
-        out.push(`${cssAtBlockName(at)} [${UNREAD_WHY.atRule}]`)
-    }
-  }
-  return out
-}
-
-export interface DarkSheetReport {
-  /**
-   * The dark rules that restate light, each named by its selector under the
-   * at-rules it sits in (`.btn:hover`, `@media (max-width: 720px) / .grid`).
-   * Order and membership are defined at `darkSheetReport`.
-   */
-  copies: Array<string>
-  /**
-   * How many dark rules and at-rule blocks say something light does not —
-   * defined in full at `darkSheetReport`, recorded per slug in
-   * `DARK_OVERRIDE_RULES`.
-   */
-  overrideRules: number
-}
-
-/**
- * Read a dark sheet against the light sheets it ships beside (ADR 0015: the
- * dark sheet says only what dark changes).
- *
- * `lightRaw` and `darkRaw` are the two halves `preview-halves.ts` deals out of
- * a merged file — the dark one with its `[data-theme="dark"]` scope already
- * taken off, so a dark rule and the light rule it shadows carry the same
- * selector and can be paired on it. A pair is the same selector under the same
- * at-rules; where a sheet writes one selector several times, the nth dark rule
- * is read against the nth light one, which is how a copied sheet lines up.
- *
- * A dark declaration **restates** light when its pair gives the property the
- * same value, or when the last light rule for that selector does (the value
- * light ends up with, where a walked preview's two sheets do not line up one to
- * one). A dark rule is a **copy** when
- *
- * - every declaration in it restates light, or
- * - any declaration that is not a custom property does.
- *
- * The second arm is what keeps a half-walked rule from passing: `color`
- * retuned, `padding` and `border-radius` still carried along beside it. Custom
- * properties are left out of that arm on purpose. A dark token block that
- * redeclares a few tokens at their light value beside the ones it changes is
- * the shape this rule asks authors to write towards, and the catalogue's
- * token-only dark sheets do exactly that.
- *
- * Position is read before outcome. Where light writes one selector twice and
- * the later rule overrides the earlier, a lone dark rule that puts the earlier
- * value back is paired with that earlier rule and read as restating it, though
- * dark ends up unlike light. Light written as one rule leaves nothing to
- * mistake.
- *
- * Pairs are found by text, not by what a browser makes of it. The text is
- * folded where two spellings are plainly one thing: the spacing of a selector
- * (`selectorKey`), the spelling of the dark scope (`lightSpellingOf`), the
- * name of an at-rule and the spacing of its query (`atRulePreludeKey`), the
- * case of a property name, the run of spaces inside a value. Everything else
- * is compared as written — a value spelled another way (`#FFF` for `#fff`,
- * `.5` for `0.5`), a query's words in another case (`(MAX-WIDTH: 720px)`), a
- * renamed class, the body of an at-rule block. So is the light side of a
- * pair. A light rule written under a scope that names the light theme
- * (`[data-theme="light"] .btn`, `:where(html[data-theme="light"]) .btn`) is
- * not the light rule of `.btn`: the scope is not folded away, because a rule
- * light alone applies leaves the dark rule beside it the only one giving dark
- * that value, which is an override and no copy. And a selector list is one
- * selector: it pairs with the same list in the same order, not with one
- * selector out of it, the list reordered, or two rules gathered into one. A
- * copy behind such a difference is not found as one. It lands in
- * `overrideRules` instead, a count that has to be recorded and answered for.
- *
- * "Copy" is not "dead code". `[data-theme="dark"] .btn` outranks a light
- * `.btn:hover` it would otherwise lose to, so a same-valued dark rule can be
- * holding the dark rendering in place. That is why the finding's remedy is to
- * move the colours into tokens and compare the rendering, never to delete.
- *
- * An at-rule block the splitter does not open (`@font-face`, `@keyframes`) is a
- * copy when light carries the same block word for word.
- *
- * "The dark sheet" is where dark rules belong, not the only place they are
- * read. The layout deals out the LAST sheet as dark; a rule in an earlier sheet
- * that names the dark theme (`[data-theme="dark"] .btn`,
- * `html[data-theme="dark"] .snackbar`) stays in the light half with its scope
- * on, and it is a dark rule all the same. Such a rule is judged the way the
- * dark sheet's are, as a group of its own — paired with light by its own
- * position, so neither group moves how the other lines up — and a copy among
- * them is named as it is written, scope and all, so it can be found. Otherwise
- * which sheet a rule sits in would decide whether it is read at all.
- *
- * Such a rule also stays on the light side, under the selector it is written
- * with. A sheet copied whole repeats it with the scope on twice
- * (`html[data-theme="dark"][data-theme="dark"] .snackbar`), which comes off to
- * exactly that selector: the repeat pairs with the rule it repeats and is a
- * copy, and the override is counted once, where it is written. The rule
- * itself is read against the light rules that are not dark, so it can never be
- * paired with its own text.
- *
- * The scope has one spelling the merge writes and several a hand can
- * (`html[data-theme="dark"] .btn`, `:root[data-theme="dark"] .btn`,
- * `[data-theme='dark'] .btn`). A rule that pairs with nothing under its own
- * text is paired under the selector light would have written for it
- * (`lightSpellingOf`), in either group — or a sheet copied whole behind another
- * spelling would be no copy at all. Its own text comes first because the
- * doubled-scope repeat above must go on pairing with the rule it repeats.
- * The root named again beside the scope (`[data-theme="dark"]:root .btn`,
- * `html:root[data-theme="dark"] .btn`) is one more such spelling. Another
- * compound there (`.panel`, `:not(.x)`, `:is(html)`) is not: it is part of the
- * selector, and the rule pairs with a light rule that carries it or with none
- * (`unreadDarkScopes`).
- *
- * A rule that does pair under its own text, where light would have written
- * another, shares that text with a rule already there: an earlier sheet's
- * dark rule, or a light rule written out from the root (`html .btn`). It may
- * be that rule again or a copy of light's `.btn` behind the same spelling,
- * and nothing in the text says which. So besides its pairing it is
- * read against every light rule of its selector, and a declaration restates
- * when the pairing or any of those gives its value: were the earlier rule to
- * stand in for light, a rule restating light's `.btn` would stop being a copy
- * the moment an earlier sheet overrode `.btn` under that spelling. The reading
- * is added to the pairing, never put in its place, and takes no position among
- * light's rules, so no other rule is paired anywhere else for it. Two things
- * follow, both where light writes one selector more than once. Such a rule is
- * a copy when any light rule of its selector gives the value, a middle one
- * too, where a rule paired with light is held to its own position and the
- * last. And it uses up no position among light's rules though it would were
- * the earlier rule not there: with light's `.s` written three times, an
- * earlier sheet's `:root[data-theme="dark"] .s`, and a dark sheet of
- * `:root[data-theme="dark"] .s` then `.s`, `.s` copying the three in turn, the
- * second is read at the first position and is not named a copy.
- *
- * A scope written anywhere else (`:is([data-theme="dark"]) .btn`,
- * `body[data-theme="dark"] .btn`) cannot be taken off and is not judged here
- * at all: `unreadDarkScopes` names the rule and the validator refuses it. A
- * dark rule nested in another rule, or put under an at-rule that names the
- * theme, is refused the same way — the walk hands this function neither.
- *
- * What `overrideRules` counts, in full — the one place it is defined:
- *
- * - a dark rule, from either group, with at least one declaration that is not
- *   a custom property and does not restate light. A rule that pairs with no
- *   light rule restates nothing, so every such declaration in it counts
- * - a dark-sheet at-rule block the splitter does not open (`@keyframes`,
- *   `@font-face`) that light does not carry word for word, as one each
- *
- * A rule can be both a copy and counted: `color` retuned beside a `padding`
- * carried along. `copies` lists the dark sheet's rules, then an earlier
- * sheet's, then the at-rule blocks.
- */
-export function darkSheetReport(
-  lightRaw: string,
-  darkRaw: string
-): DarkSheetReport {
-  const light = readSheets(lightRaw)
-  const dark = readSheets(darkRaw)
-  const keyOf = (rule: CssRule) =>
-    `${rule.conditionKey}${selectorKey(rule.selector)}`
-  const nameOf = cssRuleName
-  const atBlockName = cssAtBlockName
-  const atBlockKey = (at: CssAtBlock) =>
-    `${at.conditionKey}${atRulePreludeKey(at.prelude)} { ${at.body.replace(/\s+/g, " ").trim()} }`
-
-  type Twins = Map<string, Array<Map<string, string>>>
-  // What the dark sheet's rules are read against: every rule of the light
-  // half, as written. What a dark rule from the light half is read against:
-  // the same without the rules that are dark themselves, or one whose scope
-  // does not come off would pair with itself and pass as a copy of nothing.
-  const lightByKey: Twins = new Map()
-  const plainLightByKey: Twins = new Map()
-  const addTwin = (twinsByKey: Twins, rule: CssRule) => {
-    const key = keyOf(rule)
-    const list = twinsByKey.get(key) ?? []
-    list.push(parseDeclarations(rule.declarations))
-    twinsByKey.set(key, list)
-  }
-  // A dark rule a light sheet carries: the rule with its scope taken off, to
-  // be paired on, and the name it is written under, to be found by.
-  const carried: Array<{ rule: CssRule; name: string }> = []
-  for (const rule of light.rules) {
-    const arms = splitSelectorList(rule.selector)
-    const scoped = arms.filter(mentionsDarkScope)
-    if (scoped.length > 0) {
-      carried.push({
-        rule: { ...rule, selector: scoped.map(unscopeSelector).join(", ") },
-        name: nameOf(rule),
-      })
-    }
-    addTwin(lightByKey, rule)
-    if (scoped.length < arms.length) addTwin(plainLightByKey, rule)
-  }
-  const lightAtBlocks = new Set(light.atBlocks.map(atBlockKey))
-
-  const copies: Array<string> = []
-  let overrideRules = 0
-  // One group of dark rules against the light rules it is read beside. The nth
-  // rule of a selector pairs with the nth light one, counted within the group:
-  // the dark sheet and an earlier sheet's dark rules each line up with light
-  // on their own, and neither uses up a position the other is paired at.
-  const judge = (
-    darkRules: Array<{ rule: CssRule; name: string }>,
-    twinsByKey: Twins
-  ) => {
-    const seen = new Map<string, number>()
-    for (const { rule, name } of darkRules) {
-      // Paired under its own text first; failing that, under the selector
-      // light would have written for it, so a scope spelled another way
-      // (`html[data-theme="dark"] .btn`) still finds the `.btn` it restates.
-      const ownKey = keyOf(rule)
-      const lightKey = keyOf({
-        ...rule,
-        selector: lightSpellingOf(rule.selector),
-      })
-      const key = twinsByKey.has(ownKey) ? ownKey : lightKey
-      const nth = seen.get(key) ?? 0
-      seen.set(key, nth + 1)
-      const twins = twinsByKey.get(key) ?? []
-      const pair = twins.at(nth)
-      const last = twins.at(-1)
-      // A rule paired under a text light would not have written shares that
-      // text with a rule already there. It may be that rule again or a copy
-      // of light behind the same spelling, and the text does not say which,
-      // so it is read against every light rule of its selector besides. That
-      // reading is added to the pairing and takes no position.
-      const lightToo = key === lightKey ? [] : (twinsByKey.get(lightKey) ?? [])
-      const declarations = [...parseDeclarations(rule.declarations)]
-      if (declarations.length === 0) continue
-      const restated = declarations.filter(
-        ([property, value]) =>
-          pair?.get(property) === value ||
-          last?.get(property) === value ||
-          lightToo.some((twin) => twin.get(property) === value)
-      )
-      const isToken = ([property]: [string, string]) =>
-        property.startsWith("--")
-      if (
-        restated.length === declarations.length ||
-        restated.some((d) => !isToken(d))
-      ) {
-        copies.push(name)
-      }
-      if (declarations.some((d) => !isToken(d) && !restated.includes(d))) {
-        overrideRules++
-      }
-    }
-  }
-  judge(
-    dark.rules.map((rule) => ({ rule, name: nameOf(rule) })),
-    lightByKey
-  )
-  judge(carried, plainLightByKey)
-  for (const at of dark.atBlocks) {
-    if (lightAtBlocks.has(atBlockKey(at))) copies.push(atBlockName(at))
-    else overrideRules++
-  }
-  return { copies, overrideRules }
 }
 
 // `minmax(min(170px, 100%), 1fr)` — the inner call's ")" is not the outer
@@ -1569,9 +685,10 @@ export function darkSheetReport(
 // parenthesis depth handles any nesting — a one-level regex
 // (`/minmax\((?:[^()]|\([^()]*\))*\)/`) would still miss
 // `minmax(calc(var(--gap) * 2), 1fr)`, and miss it silently. Same idiom as
-// `parseCssRules` above, including its string tracking: a `var()` fallback
-// may quote a parenthesis (`var(--min, "fallback(")`), and counting that one
-// would never close the call and swallow the genuine track behind it. An
+// `parseCssRules` (`preview-validator-css.ts`), including its string
+// tracking: a `var()` fallback may quote a parenthesis (`var(--min,
+// "fallback(")`), and counting that one would never close the call and
+// swallow the genuine track behind it. An
 // unterminated call runs to the end of the value (EOF closes what is open),
 // which errs toward fewer tracks and no warning — the direction that cannot
 // manufacture a finding out of broken CSS.
@@ -1932,6 +1049,47 @@ export function findFontSrcs(raw: string): Array<FontSrc> {
       ? [{ key, address: value }]
       : []
   )
+}
+
+/**
+ * The text of the design.md's `## Typography` section, where a face shipped as
+ * one file per weight lists its other weights' files by full address (the
+ * `-src` key holds only the regular one). Empty when the document has none. An
+ * address written anywhere in the section counts, whatever the sentence says
+ * about it; reading the sentence is left to review.
+ */
+function typographySection(raw: string): string {
+  const start = /^## Typography[^\S\n]*$/m.exec(raw)
+  if (!start) return ""
+  const after = raw.slice(start.index + start[0].length)
+  const next = /^## /m.exec(after)
+  return next ? after.slice(0, next.index) : after
+}
+
+// What may stand right after an address that ends there: white space, a mark that
+// closes a quote, bracket or emphasis (`*`, `|` close bold and table cells), or a
+// character outside ASCII such as a Korean particle.
+const AFTER_ADDRESS = "[\\s`\"'<>)\\]}*|]|\\P{ASCII}"
+const ADDRESS_ENDS = new RegExp(
+  `^(?:$|${AFTER_ADDRESS}|[.,;:!?](?:$|${AFTER_ADDRESS}))`,
+  "u"
+)
+
+/**
+ * Whether `text` writes `address` whole, not as the start of a longer one. It ends
+ * at the end of the text or at a character in `AFTER_ADDRESS`, with or without
+ * a full stop, comma, semicolon, colon or mark in between. Anything else (a query
+ * `?v=2`, `&display=swap`, a family chosen after `?family=`, `#x`, `.map`)
+ * goes on.
+ */
+function writesAddress(text: string, address: string): boolean {
+  let at = text.indexOf(address)
+  while (at !== -1) {
+    const end = at + address.length
+    if (ADDRESS_ENDS.test(text.slice(end))) return true
+    at = text.indexOf(address, end)
+  }
+  return false
 }
 
 function coverage(html: string, values: Array<string>): CoverageMetric {
@@ -2389,68 +1547,6 @@ function checkFile(
 
 // ── entry point ──────────────────────────────────────────────────────────────
 
-/** How many copied rules a finding names before it says "and N more". */
-const DARK_COPY_NAMED = 3
-
-/**
- * The dark sheet says only what dark changes (ADR 0015); a rule in it that
- * restates light is a finding. `darkSheetReport` decides what restating means.
- *
- * Only the merged layout is judged. A split pair's dark file is the whole page
- * and has to carry every structural rule itself, so there every rule would pair
- * as a copy. One download unit is how this file tells the two apart — the same
- * signal the size gate reads. A preview cannot leave this check by shipping as
- * a pair, because the catalogue ships none: `preview-dark-copy-corpus.test.ts`
- * fails on a slug in `public/preview/` that holds two files. A pair still
- * arrives here from staging (`--light` with `--dark`), and is not judged.
- *
- * A copy blocks, in every preview. One issue per document however many rules
- * there are: the finding is the sheet, not each rule in it.
- */
-function checkDarkSheetCopy(
-  input: PreviewValidationInput,
-  issues: Array<ValidationIssue>
-): void {
-  const served = input.served
-  if (served?.length !== 1) return
-  const { name } = defined(served[0], "the served document")
-  // Before the copies: a rule the pairing cannot read is not one it found
-  // clean.
-  const unread = unreadDarkScopes(input.lightRaw, input.darkRaw)
-  if (unread.length > 0) {
-    const rest = unread.length - DARK_COPY_NAMED
-    issues.push(
-      block(
-        "dark-scope-unread",
-        name,
-        `${unread.length} dark rule(s) are written where the copy check cannot read them — ` +
-          `${unread.slice(0, DARK_COPY_NAMED).join("; ")}${rest > 0 ? ` and ${rest} more` : ""}. ` +
-          'Write each dark rule flat, with the scope as a leading [data-theme="dark"] on its own selector (data-theme sits on the root element): ' +
-          '[data-theme="dark"] .btn, not :is([data-theme="dark"]) .btn or body[data-theme="dark"] .btn, not a rule nested inside another rule, and not a rule under an at-rule that names the theme. ' +
-          "A dark rule is read against the light rule with the same selector, and one written any other way pairs with nothing — a copied rule behind it would not be found. " +
-          "A rule meant for light only needs no scope: light is what is written bare, and the dark rule overrides it. " +
-          "data-theme is the page's theme switch and nothing else: a demo element that needs an attribute of its own (a theme picker's option) takes another name."
-      )
-    )
-  }
-  const { copies } = darkSheetReport(input.lightRaw, input.darkRaw)
-  if (copies.length === 0) return
-  // Joined with a semicolon: a selector list carries commas of its own.
-  const named = copies.slice(0, DARK_COPY_NAMED).join("; ")
-  const rest = copies.length - DARK_COPY_NAMED
-  const what =
-    `the [data-theme="dark"] sheet restates ${copies.length} light ` +
-    `rule(s) — ${named}${rest > 0 ? ` and ${rest} more` : ""}. `
-  const remedy =
-    "The dark sheet says only what dark changes: move each colour that " +
-    'differs into a custom property redefined under [data-theme="dark"], ' +
-    "keep a colour-property rule only where a token cannot carry the " +
-    "change, and let the rest go. Do not delete on sight — the dark scope " +
-    "outranks light rules a same-valued copy would otherwise lose to, so " +
-    "compare the rendering before and after with `pnpm preview:dom-diff`."
-  issues.push(block("dark-sheet-copy", name, what + remedy))
-}
-
 /**
  * Whether a preview document loads every address the design.md records under a font
  * address key (a `fonts:` stack name plus `-src`), in any way a browser takes
@@ -2459,31 +1555,17 @@ function checkDarkSheetCopy(
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word, so it blocks. Where this check cannot tell (a load it
- * cannot read, or a recorded address that does not name another server), it warns,
- * under another rule, since no edit to the preview might answer a block.
+ * stack without a word, so it blocks. Where this check cannot tell (a recorded
+ * address that does not name another server), it warns under another rule,
+ * since no edit to the preview might answer a block. A load `readFontLoads`
+ * cannot read is warned there.
  */
 function checkFontSrcsLoaded(
   name: string,
-  html: string,
+  found: PageFontLoads,
   fontSrcs: ReadonlyArray<FontSrc>,
-  readSheet: PreviewValidationInput["readSheet"],
   issues: Array<ValidationIssue>
 ): void {
-  let found: PageFontLoads
-  try {
-    found = pageFontUrls(html, readSheet ?? (() => undefined))
-  } catch (e) {
-    if (!(e instanceof UnreadableStylesheetError)) throw e
-    issues.push(
-      warn(
-        "font-load-unreadable",
-        name,
-        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
-      )
-    )
-    return
-  }
   const loaded = new Set(found.loaded)
   const late = new Set(found.lateImports)
   for (const address of found.unparsed) {
@@ -2515,6 +1597,124 @@ function checkFontSrcsLoaded(
         late.has(address)
           ? `${name} names the design.md's \`${key}\` address (${address}) only in an @import written after another rule, and a browser ignores an @import there, so the face that loads from it will silently fall back to the next family in its stack. Move the @import to the top of its sheet, behind nothing but @charset, an @layer with no block and other @imports.`
           : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written, where both themes keep it: a stylesheet <link>, an @import, or an @font-face src for a font file. A <link> or <style> inside a <template>, or in what a dark variant swaps out, does not count.`
+      )
+    )
+  }
+}
+
+/**
+ * What a preview document loads its fonts from, as `pageFontUrls` reads it, or
+ * undefined (with a warning) when the document loads them in a way that
+ * cannot be read. The two font checks share this one reading, so what the
+ * first counts as loaded is what the second counts as loaded.
+ */
+function readFontLoads(
+  name: string,
+  html: string,
+  fontSrcs: ReadonlyArray<FontSrc>,
+  readSheet: PreviewValidationInput["readSheet"],
+  issues: Array<ValidationIssue>
+): PageFontLoads | undefined {
+  try {
+    return pageFontUrls(html, readSheet ?? (() => undefined))
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+    const asked =
+      fontSrcs.length > 0
+        ? `whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded, or whether it loads an address the design.md does not record`
+        : "whether it loads an address the design.md does not record"
+    issues.push(
+      warn(
+        "font-load-unreadable",
+        name,
+        `${name} loads its fonts in a way this check cannot read, so it cannot tell ${asked}: ${e.message}`
+      )
+    )
+    return undefined
+  }
+}
+
+/**
+ * The sheet every preview links, read as a page of its own: what it loads for
+ * every preview is the shared base face, which no design.md has to record.
+ */
+const SHARED_BASE_PAGE = `<link rel="stylesheet" href="${TOKENS_CSS_HREF}">`
+
+/**
+ * Whether every address a preview loads its fonts from is one the design.md
+ * records: under a font address key (a `<stack>-src`), or written whole in its
+ * `## Typography` section, where a face with one file per weight lists the
+ * other weights. The reverse of `checkFontSrcsLoaded`.
+ * An address the design.md leaves out is a face the
+ * page loads and the document never says the brand uses, and nothing else
+ * reports it: the other direction passes while the preview keeps loading what
+ * the design.md dropped.
+ *
+ * Read as `checkFontSrcsLoaded` reads, except that a load only one theme
+ * makes (a `<link>` in a dark variant) is judged, and an @import below another
+ * rule, which a browser ignores, is not.
+ * What the shared base sheet loads is left out, since every preview links it.
+ * `known` holds addresses allowed to stay unrecorded (`UNLISTED_FONT_LOADS`),
+ * and one of those that is not a finding any more (not loaded, or recorded
+ * now) is itself blocked, so the register shrinks with the gap. A pair of
+ * documents is judged as one: an address either half loads is a finding, and a
+ * known address only has to be found in one of them.
+ */
+function checkFontLoadsRecorded(
+  reads: ReadonlyArray<{ name: string; found: PageFontLoads }>,
+  fontSrcs: ReadonlyArray<FontSrc>,
+  typography: string,
+  known: ReadonlyArray<string> | undefined,
+  readEveryDocument: boolean,
+  readSheet: PreviewValidationInput["readSheet"],
+  issues: Array<ValidationIssue>
+): void {
+  const recorded = new Set(fontSrcs.map((s) => s.address))
+  // A shared sheet this check cannot read leaves nothing to excuse; the
+  // documents' own read warns about it.
+  let shared = new Set<string>()
+  try {
+    shared = new Set(
+      pageFontUrls(SHARED_BASE_PAGE, readSheet ?? (() => undefined)).loaded
+    )
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+  }
+  const allowed = new Set(known)
+  // No register means a draft in staging: the author may not edit the register,
+  // so a load it cannot clear stays a warning until the preview is placed.
+  const report = known === undefined ? warn : block
+  const unrecorded = new Set<string>()
+  for (const { name, found } of reads) {
+    // Any theme's load counts here, unlike the other check: switching the
+    // theme loads what a variant names.
+    for (const address of [...found.loaded, ...found.oneThemeOnly]) {
+      if (recorded.has(address) || shared.has(address)) continue
+      if (writesAddress(typography, address)) continue
+      unrecorded.add(address)
+      if (allowed.has(address)) continue
+      issues.push(
+        report(
+          "font-load-unlisted",
+          name,
+          `${name} loads ${address}, which neither a font address key in the design.md nor its ## Typography section records. Decide which of three it is. ` +
+            "A face the brand uses and the design.md should say: record the address in the design.md, as the `-src` of the stack that names its family, or, for another weight file of a face the `-src` already records, by its full address in the ## Typography section. " +
+            "A face the design.md names but records no address for (a proprietary face from the brand's own server, or a substitute for one): keep the load, add the address to this preview's line in " +
+            `${UNLISTED_FONT_LOADS_FILE}, and say in the PR which face it is and why the design.md records no address. ` +
+            "A face the design.md does not say the brand uses (a family it dropped, or one left behind): take the load out of the preview, with the @font-face or family name that only it feeds, and its row out of NOTICE's external font list. " +
+            "Do not add a key you cannot source."
+        )
+      )
+    }
+  }
+  // A document that could not be read says nothing about what it loads.
+  for (const address of readEveryDocument ? (known ?? []) : []) {
+    if (unrecorded.has(address)) continue
+    issues.push(
+      block(
+        "font-load-register-stale",
+        "design.md",
+        `${UNLISTED_FONT_LOADS_FILE} lists ${address} for this preview, but it does not load it unrecorded: either the preview does not load it, or the design.md records it. Delete that line from the register.`
       )
     )
   }
@@ -2586,7 +1786,7 @@ function checkStandard(
       if (seen.has(key)) continue
       seen.add(key)
       issues.push({
-        severity: problem.advisory ? "warn" : input.standard,
+        severity: problem.advisory ? "warn" : "block",
         rule: problem.rule,
         section: doc.name,
         fix: problem.fix,
@@ -2605,6 +1805,8 @@ export function validatePreviewPair(
   let colorValues: Array<string> = []
   let typographyNames: Array<string> = []
   let fontSrcs: Array<FontSrc> = []
+  let typography = ""
+  let designMdRead = false
   try {
     const doc = buildDoc(`/services/${input.slug}.md`, input.designMdRaw)
     expectedLang = doc.frontmatter.lang
@@ -2617,6 +1819,8 @@ export function validatePreviewPair(
       .map((c) => c.value)
     typographyNames = tokens.typography.map((t) => t.name)
     fontSrcs = findFontSrcs(doc.raw)
+    typography = typographySection(doc.raw)
+    designMdRead = true
   } catch (e) {
     issues.push(
       block(
@@ -2686,11 +1890,25 @@ export function validatePreviewPair(
   }
 
   // Fonts are per download too: a merged file is one page to the browser.
-  if (fontSrcs.length > 0) {
-    for (const { name, html } of served) {
-      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
-    }
+  const fontReads: Array<{ name: string; found: PageFontLoads }> = []
+  for (const { name, html } of served) {
+    const found = readFontLoads(name, html, fontSrcs, input.readSheet, issues)
+    if (found === undefined) continue
+    fontReads.push({ name, found })
+    if (fontSrcs.length > 0) checkFontSrcsLoaded(name, found, fontSrcs, issues)
   }
+  // A design.md that could not be read records nothing, so judging against it
+  // would block an address it does record; `design-md-unreadable` already blocks.
+  if (designMdRead)
+    checkFontLoadsRecorded(
+      fontReads,
+      fontSrcs,
+      typography,
+      input.knownUnlistedFontLoads,
+      fontReads.length === served.length,
+      input.readSheet,
+      issues
+    )
 
   // Compare styles after stripping comments and collapsing whitespace — a
   // dark file that differs only by a `/* dark */` comment is still a copy.

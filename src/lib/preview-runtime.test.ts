@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { JSDOM } from "jsdom"
+import { JSDOM, VirtualConsole } from "jsdom"
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import { TOGGLE_STATES } from "./preview-standard"
@@ -312,6 +312,170 @@ describe("the preview iframe runtime — choosing one of a set", () => {
     theme("dark")
     await settle()
     expect(chosen(doc, "aria-pressed")).toEqual(["false", "true"])
+  })
+})
+
+// jsdom has no `document.fonts`; the stand-in has the one method the script
+// reads.
+describe("the preview iframe runtime — fonts that arrive late", () => {
+  type Face = { family: string; display: string }
+
+  function openWithFonts(displays: Array<string>): Array<Face> {
+    const faces = displays.map((display, i) => ({ family: `F${i}`, display }))
+    new JSDOM(
+      `<!doctype html><html data-theme="light"><head><script>${RUNTIME}</script></head><body></body></html>`,
+      {
+        runScripts: "dangerously",
+        beforeParse(window) {
+          Object.defineProperty(window.document, "fonts", {
+            value: {
+              forEach: (cb: (face: Face) => void) =>
+                faces.forEach((f) => cb(f)),
+            },
+          })
+        },
+      }
+    )
+    return faces
+  }
+
+  it("turns a face that wrote no display into swap", () => {
+    const [face] = openWithFonts(["auto"])
+    expect(face?.display).toBe("swap")
+  })
+
+  it.each(["block", "fallback", "optional"])(
+    "leaves a display the brand wrote (%s) as it is",
+    (display) => {
+      const [face] = openWithFonts([display])
+      expect(face?.display).toBe(display)
+    }
+  )
+
+  it("changes only the faces that wrote nothing", () => {
+    const faces = openWithFonts(["auto", "block", "auto", "optional"])
+    expect(faces.map((f) => f.display)).toEqual([
+      "swap",
+      "block",
+      "swap",
+      "optional",
+    ])
+  })
+
+  // A script that throws in the middle stops there and says nothing but a
+  // console line, so the error itself is what is read.
+  it.each([
+    ["has no font set", undefined],
+    ["has a font set that cannot be walked", {}],
+  ])("raises no error in a browser that %s", (_name, fonts) => {
+    const errors: Array<Error> = []
+    const virtualConsole = new VirtualConsole()
+    virtualConsole.on("jsdomError", (e) => errors.push(e))
+    new JSDOM(
+      `<!doctype html><html data-theme="light"><head><script>${RUNTIME}</script></head><body></body></html>`,
+      {
+        runScripts: "dangerously",
+        virtualConsole,
+        beforeParse(window) {
+          if (fonts !== undefined) {
+            Object.defineProperty(window.document, "fonts", { value: fonts })
+          }
+        },
+      }
+    )
+    expect(errors).toEqual([])
+  })
+})
+
+// `.click()` is used, not a dispatched event: only it moves jsdom's address.
+describe("the preview iframe runtime — links that go nowhere", () => {
+  const URL = "https://preview.test/"
+
+  function openLinks(body: string) {
+    const dom = new JSDOM(
+      `<!doctype html><html data-theme="light"><head><script>${RUNTIME}</script></head><body>${body}</body></html>`,
+      {
+        runScripts: "dangerously",
+        url: URL,
+        // jsdom cannot navigate away; a press on a real link reports that here.
+        virtualConsole: new VirtualConsole(),
+      }
+    )
+    const { window } = dom
+    let prevented = false
+    // Added after the script's own listener, so it sees what that listener did.
+    window.document.addEventListener("click", (e) => {
+      prevented = e.defaultPrevented
+    })
+    /** Presses the match; true when the script cancelled the default move. */
+    const press = async (selector: string): Promise<boolean> => {
+      defined(
+        window.document.querySelector<HTMLElement>(selector),
+        selector
+      ).click()
+      await new Promise((r) => setTimeout(r, 0))
+      return prevented
+    }
+    return { window, press }
+  }
+
+  it('stops a press on href="#" and stays where it is', async () => {
+    const { window, press } = openLinks(`<a href="#">더 보기</a>`)
+    expect(await press("a")).toBe(true)
+    expect(window.location.href).toBe(URL)
+  })
+
+  it("stops a press on something inside the link", async () => {
+    const { window, press } = openLinks(`<a href="#"><span>더 보기</span></a>`)
+    expect(await press("span")).toBe(true)
+    expect(window.location.href).toBe(URL)
+  })
+
+  it("leaves a checkbox inside such a link to toggle", async () => {
+    const { window, press } = openLinks(
+      `<a href="#"><label><input type="checkbox" /> 알림</label></a>`
+    )
+    expect(await press("input")).toBe(false)
+    expect(window.document.querySelector("input")?.checked).toBe(true)
+  })
+
+  it("leaves a button inside such a link alone", async () => {
+    const { press } = openLinks(
+      `<a href="#"><button type="button">더 보기</button></a>`
+    )
+    expect(await press("button")).toBe(false)
+  })
+
+  it("lets a link with a fragment go to it", async () => {
+    const { window, press } = openLinks(
+      `<a href="#section">구역</a><h2 id="section">구역</h2>`
+    )
+    expect(await press("a")).toBe(false)
+    expect(window.location.hash).toBe("#section")
+  })
+
+  it("lets any other link do what it does", async () => {
+    const { press } = openLinks(`<a href="/other">다른 곳</a>`)
+    expect(await press("a")).toBe(false)
+  })
+
+  it("lets a press on something that is not a link do what it does", async () => {
+    const { press } = openLinks(`<button type="button">누름</button>`)
+    expect(await press("button")).toBe(false)
+  })
+
+  it("still chooses the option when the option is such a link", async () => {
+    const { window, press } = openLinks(
+      `<div data-pv-toggle="aria-selected">` +
+        `<a href="#" data-pv-option aria-selected="true">가</a>` +
+        `<a href="#" data-pv-option aria-selected="false">나</a></div>`
+    )
+    expect(await press("a:nth-child(2)")).toBe(true)
+    expect(
+      [...window.document.querySelectorAll("a")].map((a) =>
+        a.getAttribute("aria-selected")
+      )
+    ).toEqual(["false", "true"])
   })
 })
 

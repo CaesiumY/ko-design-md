@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import { splitMergedPreview } from "./preview-halves"
+import { STANDARD_RULES } from "./preview-standard"
 import { validatePreviewPair } from "./preview-validator"
 import {
   hasCssMotion,
@@ -24,6 +25,10 @@ function makeDesignMd(
     logo?: boolean
     /** Further top-level font address keys (a `fonts:` stack name plus `-src`), key → address. */
     fontSrcs?: Record<string, string>
+    /** A line under `## Typography`, where a face's other weight files are listed. */
+    typography?: string
+    /** A line under `## Components`, a place that records no font address. */
+    components?: string
   } = {}
 ) {
   const logoLine =
@@ -56,9 +61,11 @@ function makeDesignMd(
     "",
     "## Typography",
     "",
+    opts.typography ?? "",
     "## Components",
     "",
     "버튼과 카드가 있다.",
+    opts.components ?? "",
   ]
     .filter((l) => l !== "")
     .join("\n")
@@ -127,10 +134,6 @@ function makeInput(
     darkBytes: Buffer.byteLength(dark),
     designMdRaw: makeDesignMd(),
     variantAnchors: [],
-    // These fixtures do not follow the preview standard, so they are held to it
-    // the way such a preview is: warned. The standard's own tests are in
-    // preview-standard.test.ts.
-    standard: "warn",
     ...overrides,
   }
 }
@@ -144,13 +147,23 @@ function rulesOf(
     .map((i) => i.rule)
 }
 
+/**
+ * What blocks, outside the preview standard. These fixtures are not built on
+ * the frame, so the standard stops every one of them; a document that follows
+ * it is held to the whole validator in preview-standard.test.ts.
+ */
+function blocksOutsideStandard(input: PreviewValidationInput): Array<string> {
+  const standard: ReadonlyArray<string> = STANDARD_RULES
+  return rulesOf(input, "block").filter((rule) => !standard.includes(rule))
+}
+
 // ── structure blocks ─────────────────────────────────────────────────────────
 
 describe("validatePreviewPair — structure", () => {
-  it("passes a valid pair with zero block issues", () => {
-    const result = validatePreviewPair(makeInput())
-    expect(result.issues.filter((i) => i.severity === "block")).toEqual([])
-    expect(result.passed).toBe(true)
+  it("fails a valid pair on the preview standard alone", () => {
+    const input = makeInput()
+    expect(blocksOutsideStandard(input)).toEqual([])
+    expect(validatePreviewPair(input).passed).toBe(false)
   })
 
   it("blocks when data-theme does not match the file role", () => {
@@ -2530,7 +2543,7 @@ describe("validatePreviewPair — markup and CSS edge cases", () => {
       darkRaw: single("dark"),
       expectedLogoSrc: "/logos/demo.png",
     })
-    expect(rulesOf(input, "block")).toEqual([])
+    expect(blocksOutsideStandard(input)).toEqual([])
   })
 
   it("keeps CSS rule attribution sane when a declaration embeds a brace in a string", () => {
@@ -3146,5 +3159,321 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
 
   it("judges nothing when the file has no templates", () => {
     expect(rulesOf(makeInput())).not.toContain("dark-swap-anchor")
+  })
+})
+
+// ── fonts the preview loads that the design.md does not record ───────────────
+
+describe("validatePreviewPair — a font load the design.md does not record", () => {
+  const LISTED = "https://cdn.example.com/listed.css"
+  const UNLISTED = "https://cdn.example.com/unlisted.css"
+  const RULE = "font-load-unlisted"
+  const link = (href: string) => `<link rel="stylesheet" href="${href}">`
+  const loading = (...hrefs: Array<string>) => {
+    const extraHead = hrefs.map(link).join("")
+    return {
+      lightRaw: makeHtml({ extraHead }),
+      darkRaw: makeHtml({ theme: "dark", extraHead }),
+    }
+  }
+  // A caller that hands over a register (even an empty one) is judging a
+  // published preview; one that does not is a draft in staging.
+  const judged = (overrides: Partial<PreviewValidationInput> = {}) =>
+    makeInput({ knownUnlistedFontLoads: [], ...overrides })
+  const found = (input: PreviewValidationInput) =>
+    validatePreviewPair(input).issues.filter((i) => i.rule === RULE)
+
+  it("blocks an address that no font address key records, and names the address", () => {
+    const input = judged({
+      designMdRaw: makeDesignMd({ fontSrcs: { "font-sans-src": LISTED } }),
+      ...loading(LISTED, UNLISTED),
+    })
+    const issues = found(input)
+    expect(issues.map((i) => i.severity)).toEqual(["block", "block"])
+    for (const issue of issues) {
+      expect(issue.fix).toContain(UNLISTED)
+      expect(issue.fix).not.toContain(LISTED)
+    }
+  })
+
+  it("only warns on a draft, which has no register to be judged against", () => {
+    const input = makeInput({ ...loading(UNLISTED) })
+    expect(found(input).map((i) => i.severity)).toEqual(["warn", "warn"])
+    expect(rulesOf(input, "block")).not.toContain("font-load-register-stale")
+  })
+
+  it("passes when every address the preview loads is recorded", () => {
+    const input = judged({
+      designMdRaw: makeDesignMd({ fontSrcs: { "font-sans-src": LISTED } }),
+      ...loading(LISTED),
+    })
+    expect(found(input)).toEqual([])
+  })
+
+  it("judges a design.md that records no font address at all", () => {
+    expect(found(judged({ ...loading(UNLISTED) }))).toHaveLength(2)
+  })
+
+  describe("another weight file of a recorded face", () => {
+    const LIGHT = "https://cdn.example.com/face-light.woff2"
+    const withTypography = (typography: string) =>
+      makeDesignMd({
+        fontSrcs: { "font-sans-src": LISTED },
+        typography,
+      })
+
+    it("is recorded by the address written in the Typography section", () => {
+      const designMdRaw = withTypography(
+        `Light 는 ${LIGHT} 에서 \`font-weight: 300\` 로 불러온다.`
+      )
+      expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
+        []
+      )
+    })
+
+    it("is not recorded by the address written in another section", () => {
+      const designMdRaw = makeDesignMd({
+        fontSrcs: { "font-sans-src": LISTED },
+        components: `참고: ${LIGHT}`,
+      })
+      expect(
+        found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))
+      ).toHaveLength(2)
+    })
+
+    it.each([
+      ["a query that continues it", "?v=2"],
+      ["a second query field", "&display=swap"],
+      ["a family chosen by the query", "?family=Noto+Sans+KR:wght@400;700"],
+      ["a fragment", "#x"],
+    ])("is not recorded by an address that goes on with %s", (_what, rest) => {
+      const designMdRaw = withTypography(`${LIGHT}${rest} 에서 불러온다.`)
+      expect(
+        found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))
+      ).toHaveLength(2)
+    })
+
+    it.each([
+      ["bold that closes right after it", "**"],
+      ["a table cell's edge", " |"],
+      ["a full stop and a closing parenthesis", ".)"],
+      ["a comma and a closing backtick", ",`"],
+      ["a closing backtick", "`"],
+      ["a closing parenthesis", ")"],
+      ["a sentence's full stop", "."],
+      ["a comma and a space", ", 굵게"],
+      ["a Korean particle", "에서"],
+    ])("is recorded when the address ends at %s", (_what, rest) => {
+      const designMdRaw = withTypography(`Light: ${LIGHT}${rest}`)
+      expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
+        []
+      )
+    })
+
+    // The check reads where an address is written, not what the sentence says of it.
+    it("is recorded by an address in the Typography section even in a sentence that denies loading it", () => {
+      const designMdRaw = withTypography(`${LIGHT} 는 불러오지 않는다.`)
+      expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
+        []
+      )
+    })
+
+    it("is not recorded by a longer address that starts with the same text", () => {
+      const designMdRaw = withTypography(`${LIGHT}.map 은 지도 파일이다.`)
+      expect(
+        found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))
+      ).toHaveLength(2)
+    })
+  })
+
+  it("takes an @import and an @font-face src as loads too", () => {
+    const file = "https://cdn.example.com/face.woff2"
+    const style = `@import url("${UNLISTED}"); @font-face { font-family: "Face"; src: url("${file}") format("woff2"); } :root { --primary: oklch(0.62 0.18 250); }`
+    const issues = found(
+      judged({
+        lightRaw: makeHtml({ style }),
+        darkRaw: makeHtml({ theme: "dark", style }),
+      })
+    )
+    expect(issues.map((i) => i.fix.match(/loads (\S+),/)?.[1])).toEqual([
+      UNLISTED,
+      file,
+      UNLISTED,
+      file,
+    ])
+  })
+
+  it("does not judge a font load against a design.md that could not be read", () => {
+    const input = judged({ designMdRaw: "not a design.md" })
+    const rules = validatePreviewPair({
+      ...input,
+      lightRaw: makeHtml({ extraHead: link(UNLISTED) }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: link(UNLISTED) }),
+    }).issues.map((i) => i.rule)
+    expect(rules).toContain("design-md-unreadable")
+    expect(rules).not.toContain("font-load-unlisted")
+  })
+
+  it("takes a font preload as a load", () => {
+    const file = "https://cdn.example.com/face.woff2"
+    const extraHead = `<link rel="preload" as="font" href="${file}" crossorigin>`
+    const issues = found(
+      judged({
+        lightRaw: makeHtml({ extraHead }),
+        darkRaw: makeHtml({ theme: "dark", extraHead }),
+      })
+    )
+    expect(issues).toHaveLength(2)
+    expect(issues[0]?.fix).toContain(file)
+  })
+
+  it("does not judge an @import below another rule, which a browser ignores", () => {
+    const style = `:root { --primary: oklch(0.62 0.18 250); } @import url("${UNLISTED}");`
+    const input = judged({
+      lightRaw: makeHtml({ style }),
+      darkRaw: makeHtml({ theme: "dark", style }),
+    })
+    expect(found(input)).toEqual([])
+  })
+
+  // The other check asks whether both themes load a recorded address; this one
+  // asks whether any theme loads an unrecorded one, so a dark variant counts.
+  it("judges a link only the dark variant has, since switching the theme loads it", () => {
+    const template = `<template data-theme-variant="dark">${link(UNLISTED)}</template>`
+    const input = judged({
+      lightRaw: makeHtml({ extraHead: template }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: template }),
+    })
+    expect(found(input).length).toBeGreaterThan(0)
+    expect(found(input)[0]?.fix).toContain(UNLISTED)
+  })
+
+  it("judges a font a dark variant's own style loads", () => {
+    const file = "https://cdn.example.com/dark-only.woff2"
+    const template = `<template data-theme-variant="dark"><style>@font-face { font-family: "D"; src: url("${file}"); }</style></template>`
+    const input = judged({
+      lightRaw: makeHtml({ extraHead: template }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: template }),
+    })
+    expect(found(input)[0]?.fix).toContain(file)
+  })
+
+  it("counts a register line for an address only the dark variant loads as in use", () => {
+    const template = `<template data-theme-variant="dark">${link(UNLISTED)}</template>`
+    const input = judged({
+      knownUnlistedFontLoads: [UNLISTED],
+      lightRaw: makeHtml({ extraHead: template }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: template }),
+    })
+    expect(found(input)).toEqual([])
+    expect(validatePreviewPair(input).issues.map((i) => i.rule)).not.toContain(
+      "font-load-register-stale"
+    )
+  })
+
+  describe("the shared base sheet", () => {
+    const BASE = "https://cdn.example.com/base-face.css"
+    const readSheet = (path: string) =>
+      path === "/preview/_runtime/tokens.css"
+        ? `@import url("${BASE}");\n:root { --x: 1px; }`
+        : undefined
+
+    it("does not count what it loads for every preview as unrecorded", () => {
+      expect(found(judged({ readSheet }))).toEqual([])
+    })
+
+    it("still judges what the preview adds beside it", () => {
+      expect(found(judged({ readSheet, ...loading(UNLISTED) }))).toHaveLength(2)
+    })
+
+    it("warns instead of throwing when the shared sheet itself cannot be read", () => {
+      const unreadable = () => "@font-face { font-family: a\\62 ; }"
+      const result = validatePreviewPair(
+        makeInput({ readSheet: unreadable, ...loading(UNLISTED) })
+      )
+      expect(result.issues.map((i) => i.rule)).toContain("font-load-unreadable")
+    })
+
+    it("excuses the base address wherever the preview writes it, since it is the same face", () => {
+      expect(found(judged({ readSheet, ...loading(BASE) }))).toEqual([])
+    })
+  })
+
+  describe("the register of known gaps", () => {
+    const stale = (input: PreviewValidationInput) =>
+      validatePreviewPair(input).issues.filter(
+        (i) => i.rule === "font-load-register-stale"
+      )
+
+    it("lets a listed address stay, and names no stale line", () => {
+      const input = judged({
+        knownUnlistedFontLoads: [UNLISTED],
+        ...loading(UNLISTED),
+      })
+      expect(found(input)).toEqual([])
+      expect(stale(input)).toEqual([])
+    })
+
+    it("still blocks an address the register does not list, beside one it does", () => {
+      const OTHER = "https://cdn.example.com/other.css"
+      const input = judged({
+        knownUnlistedFontLoads: [UNLISTED],
+        ...loading(UNLISTED, OTHER),
+      })
+      expect(found(input).map((i) => i.fix)).toEqual([
+        expect.stringContaining(OTHER),
+        expect.stringContaining(OTHER),
+      ])
+    })
+
+    it("blocks a line for an address the preview does not load", () => {
+      const issues = stale(judged({ knownUnlistedFontLoads: [UNLISTED] }))
+      expect(issues.map((i) => i.severity)).toEqual(["block"])
+      expect(issues[0]?.fix).toContain(UNLISTED)
+      expect(issues[0]?.fix).toContain("src/lib/unlisted-font-loads.ts")
+    })
+
+    it("blocks a line for an address the design.md records now", () => {
+      const input = judged({
+        designMdRaw: makeDesignMd({ fontSrcs: { "font-sans-src": UNLISTED } }),
+        knownUnlistedFontLoads: [UNLISTED],
+        ...loading(UNLISTED),
+      })
+      expect(stale(input)).toHaveLength(1)
+      expect(found(input)).toEqual([])
+    })
+
+    it("judges a line against both halves of a pair, not each half alone", () => {
+      const input = judged({
+        knownUnlistedFontLoads: [UNLISTED],
+        lightRaw: makeHtml({ extraHead: link(UNLISTED) }),
+        darkRaw: makeHtml({ theme: "dark" }),
+      })
+      expect(stale(input)).toEqual([])
+    })
+
+    it("names no stale line for a document it could not read", () => {
+      const extraHead = `${link(UNLISTED)}<base href="https://elsewhere.example/">`
+      const input = judged({
+        knownUnlistedFontLoads: [UNLISTED],
+        lightRaw: makeHtml({ extraHead }),
+        darkRaw: makeHtml({ theme: "dark", extraHead }),
+      })
+      expect(stale(input)).toEqual([])
+    })
+  })
+
+  it("warns, and does not block, on a document it cannot read when the design.md records no font address", () => {
+    const extraHead = `${link(UNLISTED)}<base href="https://elsewhere.example/">`
+    const input = judged({
+      lightRaw: makeHtml({ extraHead }),
+      darkRaw: makeHtml({ theme: "dark", extraHead }),
+    })
+    const unreadable = validatePreviewPair(input).issues.filter(
+      (i) => i.rule === "font-load-unreadable"
+    )
+    expect(unreadable.map((i) => i.severity)).toEqual(["warn", "warn"])
+    expect(unreadable[0]?.fix).toContain("does not record")
+    expect(found(input)).toEqual([])
   })
 })

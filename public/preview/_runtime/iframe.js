@@ -2,8 +2,10 @@
  * ko/design.md — preview iframe runtime
  *
  * Reports body height to the parent window so the embedding page can grow the
- * iframe to fit the full preview, avoiding a nested scrollbar. The script only
- * runs when loaded inside an iframe (top window === self skips the work).
+ * iframe to fit the full preview, avoiding a nested scrollbar. That reporting
+ * only runs when loaded inside an iframe (top window === self skips it). The
+ * theme variants, choosing one of a set, links that go nowhere and fonts that
+ * arrive late below it work in a preview opened on its own too.
  *
  * targetOrigin is "*" because this script is meant to work when our preview
  * is embedded under a different origin too (the file is intentionally
@@ -219,6 +221,40 @@
       other.setAttribute(state, other === option ? "true" : "false")
     }
   })
+
+  // Links that go nowhere
+  // ---------------------
+  // A press on an `<a>` whose href is exactly "#" would carry the visitor to the
+  // top of the document. That move is stopped, and only that move: a link with a
+  // fragment goes where it says, and the press styles (:active, :focus) and the
+  // option choosing above still run. The nearest control the press landed on has
+  // to be the link itself: cancelling a press that landed on a checkbox or a
+  // button inside the link would undo that control's own action.
+  var PRESSABLE = "a[href], button, input, label, select, summary, textarea"
+  document.addEventListener("click", function (e) {
+    var target = e.target
+    if (target === null || typeof target.closest !== "function") return
+    var hit = target.closest(PRESSABLE)
+    if (hit !== null && hit.matches("a") && hit.getAttribute("href") === "#") {
+      e.preventDefault()
+    }
+  })
+
+  // Fonts that arrive late
+  // ----------------------
+  // A face whose stylesheet writes no `font-display`, or writes `auto`, reads as
+  // `auto` and the two cannot be told apart. It keeps the text invisible until
+  // the file arrives. The brand's file cannot be edited from here, so such faces
+  // are moved to `swap` and the text shows in the fallback font meanwhile. Any
+  // other display the brand wrote is the brand's choice and stays. This runs
+  // once, when the script runs, so it covers the faces of the stylesheets loaded
+  // by then. It sits before the standalone return below so a preview opened on
+  // its own gets it too.
+  if (document.fonts && typeof document.fonts.forEach === "function") {
+    document.fonts.forEach(function (face) {
+      if (face.display === "auto") face.display = "swap"
+    })
+  }
 
   if (window.parent === window) return
 
