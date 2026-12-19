@@ -633,6 +633,40 @@ describe("checkWorkflowScript", () => {
     expect(problems(ok)).toEqual([])
   })
 
+  it.each([
+    ["eval", `await eval('agent("x", { phase: "뽑기", model: "op" + "us" })')`],
+    ["new Function", `new Function("a", 'return a("x")')(1)`],
+    ["Function called bare", `Function('return 1')()`],
+    [
+      "a constructor",
+      `const F = (async () => {}).constructor\nawait new F('return 1')()`,
+    ],
+    [
+      "a constructor by key",
+      `const F = (() => {})["constructor"]\nF('return 1')()`,
+    ],
+    ["dynamic import", `await import("node:fs")`],
+    ["globalThis.eval", `globalThis.eval("1")`],
+    ["globalThis by key", `globalThis["eval"]("1")`],
+    ["globalThis.Function", `globalThis.Function("return 1")()`],
+    [
+      "a destructured constructor",
+      `const { constructor: C } = () => {}\nC("return 1")()`,
+    ],
+  ])("catches code built from a string through %s", (_what, extra) => {
+    const bad = GOOD.replace("return r", `${extra}\nreturn r`)
+    expect(bad).not.toBe(GOOD)
+    expect(problems(bad).join("\n")).toMatch(/runs code built from a string/)
+  })
+
+  it("passes eval and constructor as keys and in prose", () => {
+    const ok = GOOD.replace(
+      "return r",
+      "const notes = { eval: 1, constructor: 2, Function: 3, run() { return 1 } }\nconst said = 'eval(x) and new Function'\nconst m = { eval() { return 1 } }\nreturn [r, notes, said, notes.eval, m]"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +

@@ -190,6 +190,10 @@ const callsAgentFunction = (
 // Objects a script could reach the agent() hook through.
 const GLOBALS = ["globalThis", "this", "window", "self", "global"]
 
+// Names that run a string as code. `.constructor` (the way to AsyncFunction)
+// and `import()` are judged where they are used.
+const EVALUATORS = ["eval", "Function"]
+
 // A property name (`x.agent`) or an object key (`{ agent: … }`), not a value.
 const isKey = (n: ts.Identifier) =>
   (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) ||
@@ -604,6 +608,36 @@ export function checkWorkflowScript(
         n.argumentExpression.text === "agent")
     )
       out.push(`line ${line(n)}: agent reached through an object`)
+    // Code built from a string is a string to these checks, so an agent() call
+    // inside it is never judged. Refused: eval and Function by name or off a
+    // global, `.constructor` read or destructured, and import(). Not judged, so
+    // review sees them: a key built at run time (`x["constr" + "uctor"]`),
+    // Reflect.get or a property descriptor, require, vm, WebAssembly.
+    const globalKey = (e: ts.Expression, key: ts.Node) =>
+      GLOBALS.includes(e.getText(file)) &&
+      (ts.isIdentifier(key) || ts.isStringLiteralLike(key)) &&
+      EVALUATORS.includes(key.text)
+    if (
+      (ts.isIdentifier(n) &&
+        EVALUATORS.includes(n.text) &&
+        !isKey(n) &&
+        !(ts.isMethodDeclaration(n.parent) && n.parent.name === n)) ||
+      (ts.isPropertyAccessExpression(n) && globalKey(n.expression, n.name)) ||
+      (ts.isElementAccessExpression(n) &&
+        globalKey(n.expression, n.argumentExpression)) ||
+      (ts.isBindingElement(n) &&
+        n.propertyName !== undefined &&
+        (ts.isIdentifier(n.propertyName) ||
+          ts.isStringLiteralLike(n.propertyName)) &&
+        n.propertyName.text === "constructor") ||
+      (ts.isPropertyAccessExpression(n) && n.name.text === "constructor") ||
+      (ts.isElementAccessExpression(n) &&
+        ts.isStringLiteralLike(n.argumentExpression) &&
+        n.argumentExpression.text === "constructor") ||
+      (ts.isCallExpression(n) &&
+        n.expression.kind === ts.SyntaxKind.ImportKeyword)
+    )
+      out.push(`line ${line(n)}: runs code built from a string`)
     // The work list is what the caller passed: args, and any name holding a
     // list from it, is read, never changed. Not judged here, so review sees
     // them: a changing function reached another way (`globalThis.Object.assign`,
