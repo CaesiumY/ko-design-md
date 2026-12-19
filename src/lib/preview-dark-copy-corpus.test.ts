@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest"
 import { readPreviewSlugs } from "../../scripts/audit-contrast-slugs"
 import { DARK_OVERRIDE_RULES } from "./dark-sheet-backlog"
 import { readPreviewHalves } from "./preview-halves"
-import { darkSheetReport } from "./preview-validator"
-import type { DarkSheetReport } from "./preview-validator"
+import { darkSheetReport } from "./preview-validator-dark-sheet"
+import type { DarkSheetReport } from "./preview-validator-dark-sheet"
 
 // The dark sheets of the shipped previews, held to ADR 0015's dark rule.
 //

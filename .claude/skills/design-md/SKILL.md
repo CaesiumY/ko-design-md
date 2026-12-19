@@ -35,6 +35,7 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
 **Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor.
 
 **Key reference files** (read these before dispatching subagents that need them):
+
 - `.claude/skills/design-md/references/stitch-format.md`
 - `.claude/skills/design-md/references/design-md-template.md`
 - `.claude/skills/design-md/references/rubric-design.md`
@@ -63,6 +64,7 @@ Do not ask for a language. An entry is one Korean design.md — `lang` is always
 Say in one line, with the form, that every onboarding runs board prep's deep research (Stage 4b2) — it is not a question and there is no way to skip it.
 
 Then ask four follow-up text inputs:
+
 - **스크린샷 경로** (optional) — comma-separated absolute paths to screenshot files. The user can type "없음" to skip.
 - **로고 자산 경로** (**required**) — an existing local file path for a brand logo. Accept only `.svg`, `.webp`, `.avif`, or `.png` — a `.png` is saved as lossless WebP at Stage 4a step 1, since the catalog keeps raster logos as WebP (docs/adr/0020). There is no "없음" answer: every catalog entry carries a logo, and `validate:draft` blocks a draft without one (`missing-logo`). If the user has no file at hand, they answer `후보 찾기`, which sets `logo_candidates_requested = true` and leaves `logo_asset_path` empty — the candidates are gathered at Stage 4a, once Stage 3 has derived the slug and Stage 4 has created the cache (see **Logo candidates** below).
 
@@ -73,6 +75,7 @@ Then ask four follow-up text inputs:
   - When a bundle provides multiple variants (e.g. `logo-brand.png` wordmark vs `logo-circular-g.png` symbol vs `logo-app-icon.png` framed), the **unframed symbol** is correct for the catalog grid. Filename hints for the GRID-WRONG forms: `*wordmark*`, `*logotype*`, `*-brand*`, `*-horizontal*`, `*-app-icon*` (framed). Filename hints for the GRID-RIGHT form: `*-symbol*`, `*-mark*`, `*-circular*`, `*-icon*` (when unframed), or a generic `{slug}.png` that is already a symbol.
 
   **Optional second asset — wordmark/logotype for the preview hero.** The catalog grid uses the symbol, but the preview HTML hero (`public/preview/{slug}/preview.html`) has room for a richer brand lockup with the brand name visible. If the source provides BOTH a symbol AND a horizontal wordmark/logotype, capture both paths. Stage 4a will place the wordmark at `public/logos/{slug}-logotype.{ext}` (matching the existing `toss-logotype.webp` convention), and the preview-html-author renders the wordmark in the hero where there is space. The grid card always uses the symbol; the **wordmark has no frontmatter field** — it stays a site-internal preview-only asset (the design.md's `logo` frontmatter URL still points to the grid logo (the symbol, or its **Logo candidates** fallback) so the file remains portable outside ko-design-md).
+
 - **디자인 시스템 문서 사이트 URL** (optional) — if the brand publishes its design system as a documentation website (not only Figma), the root URL of that site (e.g. `https://socarframe.socar.kr/`). Stage 4b crawls it into a research corpus. The user can type "없음" to skip.
 
 - **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. This is what makes **Stage 4c** fire; without it there is nothing to approve and the run goes straight from Stage 4b2 to Stage 5. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. **A handoff link expires; an artifact link does not.** A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
@@ -88,6 +91,7 @@ Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, 
 ## Stage 3 — Slug derivation + conflict resolution
 
 Derive `slug` from `brand_name`:
+
 1. NFD-normalize and strip diacritics/non-ASCII.
 2. Lowercase, replace `[^a-z0-9]+` with `-`, trim leading/trailing `-`.
 3. If the result is empty (Korean-only brand with no Latin form), prompt the user via `AskUserQuestion` for an explicit slug. Question wording: **"slug은 영문 소문자/숫자/하이픈만 가능합니다 (예: `toss`, `karrot-market`)."** Validate the user's input matches `^[a-z0-9-]+$`; on mismatch, re-prompt.
@@ -216,6 +220,7 @@ Follow your agent definition. If board_source_paths is not "none", read it first
 ```
 
 After the agent returns, `Read` `{cache_dir}/research.md`.
+
 - If the first line of `## Sources` is `INSUFFICIENT_SOURCES`, surface this to the user via `AskUserQuestion` with options: "URL 추가 입력" / "스크린샷 경로 추가" / "취소". On URL/screenshot addition, re-dispatch research-collector with the augmented inputs.
 - **Section sanity check**: `Bash`: `grep -c '^## ' {cache_dir}/research.md`. Expected output is `10` — the nine content sections plus `## Sources`, one per H2 section research-collector documents. If less than 10, the agent silently produced a malformed file — re-dispatch with an instruction prefixed: "Your previous research.md was malformed (only N sections found). Produce ALL 10 H2 sections in the documented order, including `## Sources`, even if some are `(no public evidence found)`."
 - Otherwise, proceed.
@@ -327,12 +332,11 @@ This is the gate **every** entry passes through — Stage 4c precedes it only wh
 
 Then `AskUserQuestion`:
 
-| Option | Effect |
-|---|---|
-| "승인하고 계속" | Approve as-is. Proceed to Stage 8. |
+| Option                        | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "승인하고 계속"               | Approve as-is. Proceed to Stage 8.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | "수정 사항 알려주고 한 번 더" | User provides feedback in the "Other" custom input. First take out any part asking to give a map key to a package component token that `references/stitch-format.md` "Variants are flat names" keeps out of the map, whether its key is undecided or the rule keeps it in the body's package token table only (one outside the eight properties, such as a shadow, or a colour whose final step starts with `border`, `icon`, `accent` or `color`), and whether or not the draft's `## Known Gaps` already lists it (only that part, when the note mixes it with other requests): the author and reviewer cannot act on it until that rule changes, so tell the user so and suggest recording it as an issue. If the token's key is undecided and the draft has no `## Known Gaps` bullet in the fixed form for it, put a note to add that bullet in its place; that note counts as a remaining note. If no note is left, do not re-dispatch the author: return to this checkpoint's `AskUserQuestion` with the same draft. Otherwise append the remaining notes to the prior review-N.json's issues array (with `severity: block`) and re-dispatch the author for one more revision. After this extra revision, run the reviewer once more, then return to checkpoint with the new draft. |
-| "취소" | Abort. Cache dir is left intact. Print: "취소되었습니다. 재개하려면 cache 디렉터리에서 작업을 이어가세요: `.claude/cache/design-md/{slug}/`" |
-
+| "취소"                        | Abort. Cache dir is left intact. Print: "취소되었습니다. 재개하려면 cache 디렉터리에서 작업을 이어가세요: `.claude/cache/design-md/{slug}/`"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## Stage 8 — Write design.md to services/
 
@@ -504,9 +508,9 @@ rg -q -F '더미 데이터' "$F" || echo "DISCLAIMER_NO_DUMMYDATA"
 rg -qU '<body>(\s|<!--[\s\S]*?-->)*<div class="catalog-disclaimer"' "$F" || echo "DISCLAIMER_MISPLACED"
 ```
 
-`-U` (multiline) is required for the placement check — the strip sits on the line *after* `<body>`, so a line-scoped match never sees both. The comment alternation matches `DISCLAIMER_FIRST_CHILD` in `src/lib/preview-validator.ts`: a comment between `<body>` and the strip is still a strip-first document, and flagging it here would send Stage 9a back to fix markup that 9a2 already passed.
+`-U` (multiline) is required for the placement check — the strip sits on the line _after_ `<body>`, so a line-scoped match never sees both. The comment alternation matches `DISCLAIMER_FIRST_CHILD` in `src/lib/preview-validator.ts`: a comment between `<body>` and the strip is still a strip-first document, and flagging it here would send Stage 9a back to fix markup that 9a2 already passed.
 
-**These sentinels are deliberately stricter than the validator on one axis: quoting.** `preview-validator.ts` accepts `class='catalog-disclaimer'` because it also validates hand-edited and pre-existing files. Stage 10 re-checks *pipeline output*, where `.claude/agents/preview-html-author.md` prescribes the strip **byte for byte** with double quotes — so `-F` on the verbatim form is the point, not an oversight. A single-quoted strip reaching here means the author deviated from a verbatim instruction, which is worth a Stage 9a round. Do not "fix" this by loosening it to match the validator.
+**These sentinels are deliberately stricter than the validator on one axis: quoting.** `preview-validator.ts` accepts `class='catalog-disclaimer'` because it also validates hand-edited and pre-existing files. Stage 10 re-checks _pipeline output_, where `.claude/agents/preview-html-author.md` prescribes the strip **byte for byte** with double quotes — so `-F` on the verbatim form is the point, not an oversight. A single-quoted strip reaching here means the author deviated from a verbatim instruction, which is worth a Stage 9a round. Do not "fix" this by loosening it to match the validator.
 
 The two phrase sentinels are literal (`-F`) for the same reason: the non-affiliation sentence is shared verbatim with `src/components/site/footer.tsx` and pinned by `src/lib/license-notice-consistency.test.ts`.
 
@@ -526,12 +530,12 @@ The same rules carry a second comparison: when the entry publishes its role laye
 
 `ROLE_CHAINS` in `src/lib/oklch-drift-corpus.test.ts` pins, per entry, how many roles the preview wires by `var()` (`chained`), declares as a value (`literal`) or redeclares outside a theme root (`scoped`). If the new preview declares a role a reference row names, that test fails and prints the row to paste; read why the numbers are what they are before pasting it.
 
-**Stage 9a2's `oklch coverage` metric does not cover this.** It searches the HTML for the design.md's OKLCH *values* as substrings; it never looks at custom-property *names*, and `src/lib/preview-validator.ts` does not consult the drift gate at all. A fully namespaced preview can score 100% coverage at 9a2 and still match zero declarations here.
+**Stage 9a2's `oklch coverage` metric does not cover this.** It searches the HTML for the design.md's OKLCH _values_ as substrings; it never looks at custom-property _names_, and `src/lib/preview-validator.ts` does not consult the drift gate at all. A fully namespaced preview can score 100% coverage at 9a2 and still match zero declarations here.
 
 **And no gate here looks at WHERE a value is painted.** The drift gate compares a preview's
-`--custom-property: oklch(…)` *declaration* against the md's definition of the same name.
+`--custom-property: oklch(…)` _declaration_ against the md's definition of the same name.
 `pnpm audit:oklch` compares an OKLCH literal against the hex annotated beside it. Both answer
-*"is this value right?"*; neither answers *"is it on the right element?"* — `var(--x)` usage sites
+_"is this value right?"_; neither answers _"is it on the right element?"_ — `var(--x)` usage sites
 are not scanned by either. remember declared its surface tokens correctly (light 10 and dark 10
 matched the design boards 20/20) and painted one of them on six cards where the research had
 observed a single 550px column, at `radius-md` where the observation said 4px. Every gate was
@@ -542,11 +546,11 @@ human's, not a gate's. **Do not read a clean `audit:oklch` as "the preview is fa
 
 Three rule shapes are in use, all measured against real entries:
 
-| md name | preview name | rule |
-|---|---|---|
-| `blue-500` | `--tds-blue-500` | `["", "tds-"]` — prepend |
-| `ldsg-color-linegreen` | `--ldsg-linegreen` | `["ldsg-color-", "ldsg-"]` — replace |
-| `gray0` | `--g-gray-0` | `[["gray", "g-gray-"], ["", "g-"]]` — one family differs from the rest |
+| md name                | preview name       | rule                                                                   |
+| ---------------------- | ------------------ | ---------------------------------------------------------------------- |
+| `blue-500`             | `--tds-blue-500`   | `["", "tds-"]` — prepend                                               |
+| `ldsg-color-linegreen` | `--ldsg-linegreen` | `["ldsg-color-", "ldsg-"]` — replace                                   |
+| `gray0`                | `--g-gray-0`       | `[["gray", "g-gray-"], ["", "g-"]]` — one family differs from the rest |
 
 Rules are tried in order, first match wins, and an empty `from` matches anything so it belongs last.
 
@@ -603,7 +607,7 @@ covered above are:
   this number instead. It is a copy all the same and is not recorded; the failure message says how
   to rewrite it. Where a token can carry the change, redefine the token under `[data-theme="dark"]`
   instead; the pull request says what each recorded rule is for. What is counted is defined at
-  `darkSheetReport` (`src/lib/preview-validator.ts`).
+  `darkSheetReport` (`src/lib/preview-validator-dark-sheet.ts`).
 - **`CASES`** (`src/lib/role-reference-rows.test.ts`) — when roles from the body's `## Colors` role
   table are also carried as frontmatter reference rows, which is always so when the brand publishes
   a role layer with a role the upstream points at a single palette token or at another role. Not a row but a comparison function written for
@@ -664,32 +668,48 @@ Start the dev server and confirm the new entry renders correctly. This is the st
 11. **Responsive sweep (mobile / tablet / desktop)** — confirm the preview demo doesn't break at narrow widths (the regression class hotfixed in PR #77). Load each demo **top-level**, not through the width-constrained detail-page iframe. Sweep **both themes** of the one file: load it, then run the probe once with `data-theme="light"` and once with `"dark"`. They share layout, but PR #77's lesson is that a fix can miss one theme, and the two scopes can still size text differently. `preview_eval`: `window.location.href = "http://localhost:3000/preview/{slug}/preview.html"`, and set the theme with `document.documentElement.setAttribute('data-theme', '{theme}')` before each probe, then at **375 (mobile) / 768 (tablet) / 976 (detail-page embed width — the historical blind spot where multi-column cells are tightest, see PR #150) / 1440 (desktop)** × 900 run `mcp__Claude_Preview__preview_resize` to `{width} × 900` followed by `preview_eval` of the overflow probe:
 
     ```js
-    (() => {
-      const d = document.documentElement;
-      const vw = d.clientWidth;
-      const overflowPx = d.scrollWidth - vw;
-      const broken = overflowPx > 1;
+    ;(() => {
+      const d = document.documentElement
+      const vw = d.clientWidth
+      const overflowPx = d.scrollWidth - vw
+      const broken = overflowPx > 1
       // Collect culprits only when the document actually overflows, AND skip any element
       // inside an overflow-x: hidden/auto/scroll ancestor: an intentional horizontally-
       // scrollable row (chip row, carousel) reports right > vw without extending the
       // document, so it is not the break even when another element broke the page.
-      const culprits = !broken ? [] : Array.from(document.querySelectorAll('body *'))
-        .filter(el => {
-          const r = el.getBoundingClientRect();
-          if (r.right <= vw + 1 && r.left >= -1) return false;
-          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-            const ox = getComputedStyle(p).overflowX;
-            if (ox === 'hidden' || ox === 'auto' || ox === 'scroll') return false;
-          }
-          return true;
-        })
-        .slice(0, 6)
-        .map(el => {
-          // getAttribute('class') works for SVG too (el.className is an SVGAnimatedString there).
-          const cls = (el.getAttribute('class') || '').trim();
-          return el.tagName.toLowerCase() + (cls ? '.' + cls.split(/\s+/).slice(0, 2).join('.') : '');
-        });
-      return { viewport: vw, scrollWidth: d.scrollWidth, overflowPx, broken, culprits };
+      const culprits = !broken
+        ? []
+        : Array.from(document.querySelectorAll("body *"))
+            .filter((el) => {
+              const r = el.getBoundingClientRect()
+              if (r.right <= vw + 1 && r.left >= -1) return false
+              for (
+                let p = el.parentElement;
+                p && p !== document.body;
+                p = p.parentElement
+              ) {
+                const ox = getComputedStyle(p).overflowX
+                if (ox === "hidden" || ox === "auto" || ox === "scroll")
+                  return false
+              }
+              return true
+            })
+            .slice(0, 6)
+            .map((el) => {
+              // getAttribute('class') works for SVG too (el.className is an SVGAnimatedString there).
+              const cls = (el.getAttribute("class") || "").trim()
+              return (
+                el.tagName.toLowerCase() +
+                (cls ? "." + cls.split(/\s+/).slice(0, 2).join(".") : "")
+              )
+            })
+      return {
+        viewport: vw,
+        scrollWidth: d.scrollWidth,
+        overflowPx,
+        broken,
+        culprits,
+      }
     })()
     ```
 
@@ -700,38 +720,41 @@ Start the dev server and confirm the new entry renders correctly. This is the st
     2. Dispatch `preview-html-author` exactly as in **Stage 9a**, with `prior_review_path` = that JSON. The author rewrites `{cache_dir}/preview.html`.
     3. Re-copy staging → public with the **Stage 10** `cp` commands (the Stage 10 logo deterministic check still applies).
     4. `preview_eval`: `window.location.reload()` (the `/preview/*` `no-cache` header serves the fresh file), then re-run the sweep.
-    Stop when `breaks` is empty or after 2 attempts.
+       Stop when `breaks` is empty or after 2 attempts.
 
     **Result**: if `breaks` is empty → `responsive_result = ok` (record the attempt count). If still non-empty after 2 attempts → `preview_screenshot` at the narrowest failing width for evidence and set `responsive_result = warn` with the residual `breaks`. Non-blocking either way (consistent with the non-blocking preview loop). The OG image is derived from design.md, so re-fixed previews do **not** trigger an OG rebuild. (The port-collision path never reaches this step — it returns to Stage 13 at step 1 — so handling for that case lives in the Stage 13 report, not here.)
-12. **Design-board cross-check (conditional)** — run when `design_board_paths` from Stage 2 is non-empty; otherwise set `board_result = skipped (no board)` and go to step 13. Stage 4c approved the board *before* anything was generated; this is the other half of that gate — the finished preview measured back against it. The question is **not whether the values are right**. `pnpm audit:oklch` and the drift gate already answered that, and on `remember` they answered it correctly: the board's twenty role colors reached the preview 20/20 unchanged. The question is **where each value landed**, which no gate in this pipeline asks — see **Preview token alias registration** in Stage 10, where that blind spot is stated against `audit:oklch` and the drift gate.
+
+12. **Design-board cross-check (conditional)** — run when `design_board_paths` from Stage 2 is non-empty; otherwise set `board_result = skipped (no board)` and go to step 13. Stage 4c approved the board _before_ anything was generated; this is the other half of that gate — the finished preview measured back against it. The question is **not whether the values are right**. `pnpm audit:oklch` and the drift gate already answered that, and on `remember` they answered it correctly: the board's twenty role colors reached the preview 20/20 unchanged. The question is **where each value landed**, which no gate in this pipeline asks — see **Preview token alias registration** in Stage 10, where that blind spot is stated against `audit:oklch` and the drift gate.
 
     `Read` the board again from the files Stage 4c collected into `board_source_paths` (for an artifact link, the copies it saved in the cache) — frames as images, source files as text. The preview is still loaded top-level from step 11; `preview_resize` back to `1440 × 900` and run this probe once per theme, setting `data-theme` the same way step 11 does:
 
     ```js
-    (() => {
-      const seen = new Map();
-      for (const el of document.querySelectorAll('body *')) {
-        const r = el.getBoundingClientRect();
-        if (r.width < 4 || r.height < 4) continue;
-        const cs = getComputedStyle(el);
-        for (const prop of ['backgroundColor', 'color', 'borderTopColor']) {
-          const v = cs[prop];
-          if (!v || v === 'transparent' || v === 'rgba(0, 0, 0, 0)') continue;
-          const key = prop + ' ' + v;
-          const bucket = seen.get(key) ?? [];
-          const cls = (el.getAttribute('class') || '').trim();
+    ;(() => {
+      const seen = new Map()
+      for (const el of document.querySelectorAll("body *")) {
+        const r = el.getBoundingClientRect()
+        if (r.width < 4 || r.height < 4) continue
+        const cs = getComputedStyle(el)
+        for (const prop of ["backgroundColor", "color", "borderTopColor"]) {
+          const v = cs[prop]
+          if (!v || v === "transparent" || v === "rgba(0, 0, 0, 0)") continue
+          const key = prop + " " + v
+          const bucket = seen.get(key) ?? []
+          const cls = (el.getAttribute("class") || "").trim()
           bucket.push({
-            el: el.tagName.toLowerCase() + (cls ? '.' + cls.split(/\s+/).slice(0, 2).join('.') : ''),
+            el:
+              el.tagName.toLowerCase() +
+              (cls ? "." + cls.split(/\s+/).slice(0, 2).join(".") : ""),
             w: Math.round(r.width),
             h: Math.round(r.height),
             radius: cs.borderRadius,
-          });
-          seen.set(key, bucket);
+          })
+          seen.set(key, bucket)
         }
       }
       return [...seen]
         .map(([k, v]) => ({ k, count: v.length, sample: v.slice(0, 3) }))
-        .sort((a, b) => b.count - a.count);
+        .sort((a, b) => b.count - a.count)
     })()
     ```
 
@@ -767,12 +790,14 @@ Print a summary message containing:
   - `render_result = skipped` → `렌더 대비: ⏭ 관측 건너뜀 — {reason}`
 
   Neither the skipped line nor the empty line may read like the ok line: a browser that could not start, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
+
 - Render size (Stage 9a3, the same machine report) — pick the line by state:
   - `size_result = ok` → `렌더 분량: ✅ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 이상`
   - `size_result = thin` → `렌더 분량: ⚠️ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 아래({short})라 PR 의 contrast 잡이 막는다`
   - `size_result = skipped` → `렌더 분량: ⏭ 분량을 재지 않음 — {reason}`
 
   The floor is `MIN_TEXT_ELEMENTS`; the line names it as "CI 하한" rather than copying its number. `{short}` is each theme the thin item's `fix` names with how many it is short, in Korean (`라이트 10개 모자람`). Put that item's `fix` on the next line, indented, instead of in the warn list below. With `render_result = empty` the counts are 0 because nothing was collected, so add `(수집된 글자 0개 — 수집기가 프리뷰에 닿지 못했을 수 있음)`: CI may read the same preview differently. The skipped line must not read like the ok line, for the reason given for the contrast lines above, and the Stage 12 note above applies to this line too.
+
 - Responsive verification (Stage 12 sweep) — pick the line by state:
   - `responsive_result = ok` → `반응형: ✅ 375/768/976/1440 가로 오버플로 없음 (자동수정 {attempts}회)`
   - `responsive_result = warn` → `반응형: ⚠️ 잔여 오버플로 — {file} @{width}px {overflowPx}px, 요소 {culprits} (스크린샷 {path}, 자동수정 2회 후 잔존)`
@@ -784,12 +809,14 @@ Print a summary message containing:
   - `board_result = skipped (no preview MCP)`, or step 1 returned early on `verification_skipped: port_collision` so `board_result` was never assigned → `보드 대조: ⏭ 검증 건너뜀 (포트 충돌 / preview MCP 없음)`
 
   **No two of the four may print the same line** — that is what the contract test pins. Three of them are where it actually happens: `discrepancies` carries a ⚠️ and is never mistaken for silence, while the other three all look like nothing-to-see. "보드가 없었다" · "대조했고 어긋난 것이 없었다" · "대조가 아예 안 돌았다" 는 서로 다른 사실이고, 이 저장소에서 반복적으로 같은 침묵으로 보고돼 왔다. 특히 `skipped` 를 침묵으로 처리하면 사람은 초록으로 읽는다.
+
 - Leftover TODOs:
   - **A final preview round that did not pass** — `passed` false, a score under 8, or a `block` in the review or its machine report. 9c goes on after the third pass whatever is outstanding: say the preview did not pass, and list each `block`'s `section` and `fix` verbatim.
   - **Every `warn` in the final preview review, whatever the score.** The rubric's four advisory sections — `Mobile overflow`, `Dummy-data labelling`, `Explanatory prose`, `Reduced motion` — and the `Token gap` warn under Item 5 add no points by design, so a preview can carry all of them and still pass 9c on the first iteration and exit without the author ever seeing the review. Reporting them only when iteration 3 fell short drops them in exactly the case they exist for: `remember` scored 10/10 with 61% of its rendered text restating the design.md. The `unused font declaration —` warn the reviewer mirrored from 9a3 belongs to this list too. List each one's `section` and `fix` verbatim. If the list is empty, say so — an absent line reads as "none found" whether or not the check ran. There are two exceptions. One is the render contrast warns the reviewer mirrored from 9a3 (their `section` starts with `contrast —`): the Render contrast line above already reports them, and each carries the same guidance sentence, so list only their element paths under that line instead of repeating every `fix` — twenty copies of one sentence bury the advisory warns this list exists for. The thin-preview warn the reviewer mirrored (its `section` starts with `text elements —`) is the other: the Render size line above already carries its `fix`.
 - **What is left for the person to look at.** Close the report by saying the loops are already done — the draft gate and review (6a2/6b), the preview gate, render contrast observation and review (9a2/9a3/9b) and the Stage 12 sweep have all run — and then name what they do not cover, so the user spends their pass on the residue instead of re-checking what a machine just checked. On `remember` every gate was green when the user found four things: the preview was more than half explanatory text, button sizes disagreed between sections, a mobile mock duplicated what the responsive rules already produced at 375px, and a dialog carried an animation nobody wanted. Taste, proportion and redundancy are that residue. **When `board_result` is `ok` or `discrepancies`, say so and drop application site from that list** — the board cross-check just looked at it. When it is either of the `skipped` states, application site is still residue and the closing line must name it, because on `remember` that is where the one real discrepancy was. Do not present the preview as unverified, and do not present it as finished either.
 
 `AskUserQuestion`: "캐시 정리할까요?"
+
 - "지금 삭제" → `rm -rf .claude/cache/design-md/{slug}/`
 - "보관 (디버깅용)" → leave intact.
 
@@ -812,11 +839,11 @@ Print a summary message containing:
 
 Pairs that read each other's results run in order. The places in this table run at the same time.
 
-| Place | What runs at the same time | Condition |
-| --- | --- | --- |
-| Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
-| Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
-| Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 13 stops the server. |
+| Place                  | What runs at the same time                                                                                              | Condition                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection                                                                           | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c.                                                                                                                                                                                                                                                                                                         |
+| Stage 8 to Stage 9a3   | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
+| Stage 12               | The `llms.txt` request (step 10) beside the browser steps 4 to 9                                                        | The request needs only the server. Its output is read before step 13 stops the server.                                                                                                                                                                                                                                                                                                             |
 
 These stay in order, each for the reason given:
 
@@ -842,7 +869,7 @@ These stay in order, each for the reason given:
 - **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
 - **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
 - **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
-- **Single mandatory checkpoint at design.md (plus a conditional one upstream of it)**: in this pipeline the preview is built *from* the approved design.md, so the design.md is upstream of everything after the checkpoint. Locking it after one approval gate gives the user maximum control with minimum interruption. This ordering describes what this pipeline produces, not every entry: when an entry's design.md and preview were both transcribed from a Claude Design handoff bundle, the bundle is upstream of both, and the design.md's silence is not evidence against the preview (`.claude/skills/preview-prose-audit/SKILL.md`). **The gate follows the upstream**, which is why Stage 4c exists and why it is conditional: when a board sits above the design.md, approving only the design.md approves a transcription of something the user never saw, and a faithful transcription of a wrong board passes Stage 7 looking entirely consistent.
+- **Single mandatory checkpoint at design.md (plus a conditional one upstream of it)**: in this pipeline the preview is built _from_ the approved design.md, so the design.md is upstream of everything after the checkpoint. Locking it after one approval gate gives the user maximum control with minimum interruption. This ordering describes what this pipeline produces, not every entry: when an entry's design.md and preview were both transcribed from a Claude Design handoff bundle, the bundle is upstream of both, and the design.md's silence is not evidence against the preview (`.claude/skills/preview-prose-audit/SKILL.md`). **The gate follows the upstream**, which is why Stage 4c exists and why it is conditional: when a board sits above the design.md, approving only the design.md approves a transcription of something the user never saw, and a faithful transcription of a wrong board passes Stage 7 looking entirely consistent.
 - **Stitch v0.1 standard sections**: every catalog entry follows the Stitch v0.1 structure (English headings, OKLCH tokens, citation hygiene). The early `_demo-*.md` fixtures that used Korean editorial headings have been removed; if older entries surface in git history they are superseded.
 - **OKLCH everywhere, never hex**: downstream LLMs (which are the primary audience for design.md) reason about lightness/chroma/hue components more reliably than hex codes.
 - **File-presence state encoding**: simpler than a state.json for v1; resumable because the cache dir's contents fully describe pipeline progress.

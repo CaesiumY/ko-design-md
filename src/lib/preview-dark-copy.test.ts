@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { splitMergedPreview } from "./preview-halves"
-import { darkSheetReport, validatePreviewPair } from "./preview-validator"
+import { darkSheetReport } from "./preview-validator-dark-sheet"
+import { validatePreviewPair } from "./preview-validator"
 import type { ValidationIssue } from "./draft-validator"
 import type { PreviewValidationInput } from "./preview-validator"
 
