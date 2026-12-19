@@ -1,3 +1,4 @@
+import { basename, dirname } from "node:path"
 import { inflateSync } from "node:zlib"
 import { describe, expect, it } from "vitest"
 import {
@@ -63,6 +64,18 @@ describe("codeFileFor", () => {
     expect(codeFileFor(cache)).toBe(codeFileFor(cache))
     expect(codeFileFor(cache)).not.toBe(
       codeFileFor("/repo/.claude/cache/design-md/b")
+    )
+  })
+
+  // A folder another user made first is not writable, so each user has one.
+  it("keeps each user's codes in a folder of their own", () => {
+    const cache = "/repo/.claude/cache/design-md/a"
+    const folder = (user: string) => dirname(codeFileFor(cache, user))
+    expect(folder("kim")).not.toBe(folder("lee"))
+    expect(folder("홍길동")).not.toBe(folder("김철수"))
+    expect(folder("kim")).toBe(folder("kim"))
+    expect(basename(folder("a b/../c"))).toMatch(
+      /^ko-design-md-env-check-[\w.-]+$/
     )
   })
 })

@@ -1,5 +1,5 @@
 import { createHash, randomInt } from "node:crypto"
-import { tmpdir } from "node:os"
+import { tmpdir, userInfo } from "node:os"
 import { join, resolve } from "node:path"
 import { deflateSync } from "node:zlib"
 
@@ -19,15 +19,40 @@ const cacheKey = (cacheDir: string) =>
     ? resolve(cacheDir).toLowerCase()
     : resolve(cacheDir)
 
+// The user running the check, as a folder name; a shared temp folder another
+// user made first is not writable, so each user keeps their own.
+const currentUser = () => {
+  try {
+    return userInfo().username
+  } catch {
+    return (
+      process.env.USER ??
+      process.env.USERNAME ??
+      String(process.getuid?.() ?? "user")
+    )
+  }
+}
+
+// Letters a folder name keeps, plus a hash of the whole name, so two names
+// that differ only outside them (홍길동, 김철수) still get two folders.
+const userFolder = (user: string) =>
+  `ko-design-md-env-check-${user.replace(/[^\w.-]/g, "_")}-${createHash(
+    "sha256"
+  )
+    .update(user)
+    .digest("hex")
+    .slice(0, 8)}`
+
 /**
  * Where the code is kept: the OS temp folder, outside the repository, so an
  * agent reading the entry cache cannot find the answer next to the picture.
- * One file per entry cache, so two onboardings do not share a code.
+ * One folder per user and one file per entry cache, so two onboardings do not
+ * share a code.
  */
-export const codeFileFor = (cacheDir: string) =>
+export const codeFileFor = (cacheDir: string, user = currentUser()) =>
   join(
     tmpdir(),
-    "ko-design-md-env-check",
+    userFolder(user),
     `${createHash("sha256").update(cacheKey(cacheDir)).digest("hex").slice(0, 16)}.json`
   )
 

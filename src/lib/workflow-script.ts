@@ -209,6 +209,18 @@ const callsAgentFunction = (
   return hit
 }
 
+// Whether a list starts from a parameter of a function around `at`.
+const heldByParameter = (at: ts.Node, list: ts.Expression | undefined) => {
+  const root = list && rootOf(list)
+  if (!root) return false
+  for (let f = ts.findAncestor(at.parent, ts.isFunctionLike); f;) {
+    if (f.parameters.some((p) => bindingNames(p.name).includes(root)))
+      return true
+    f = ts.findAncestor(f.parent, ts.isFunctionLike)
+  }
+  return false
+}
+
 // Objects a script could reach the agent() hook through.
 const GLOBALS = ["globalThis", "this", "window", "self", "global"]
 
@@ -751,7 +763,16 @@ export function checkWorkflowScript(
       )
     if (!ts.isCallExpression(n)) return
     const name = calleeName(n)
-    if (name && FAN_OUTS.includes(name) && !overArgs(n.arguments[0]))
+    // A list held by a parameter of any enclosing function is not judged, as
+    // in the method rule below: a stage over args items may fan out over their
+    // parts. So a written list a caller passes in (`go(["a"])`, or a
+    // parameter's default) is not seen here; review sees it.
+    if (
+      name &&
+      FAN_OUTS.includes(name) &&
+      !overArgs(n.arguments[0]) &&
+      !heldByParameter(n, n.arguments[0])
+    )
       out.push(
         `line ${line(n)}: ${name}() fans out over a list not taken from args`
       )

@@ -811,6 +811,22 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad)).not.toEqual([])
   })
 
+  it("passes a fan-out over a list held by a callback's parameter", () => {
+    const ok = script(
+      "const r = await pipeline(args.angles, async (d) => Promise.all(d.parts.map((p) => agent(p, { phase: '뽑기', ...TIER.read }))))\nreturn r"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("catches a fan-out over a list written inside a function", () => {
+    const bad = script(
+      "const r = await pipeline(args.angles, async (d) => { const parts = ['a', 'b']; return Promise.all(parts.map((p) => agent(p, { phase: '뽑기', ...TIER.read }))) })\nreturn r"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /Promise\.all\(\) fans out over a list not taken from args/
+    )
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
