@@ -38,7 +38,8 @@ export function extractReviewStep(workflowYaml: string): ReviewStep {
  * matches. A bullet written after the
  * replayed PR can quote that PR's later findings word for word, which would
  * hand the replayed bot its answers. A bullet ends at the first line that is
- * not indented two spaces, so a continuation written flush left stays in.
+ * not indented two spaces, so a continuation written flush left stays in. Only
+ * bullets go: a rule sentence written from that PR stays, see strippedNumbersLeft.
  */
 export function stripEvidence(
   standards: string,
@@ -180,4 +181,23 @@ export function parseLabel(value: string): string {
     )
   }
   return value
+}
+
+/** Reads --runs: a positive whole number, written in plain digits. */
+export function parseRuns(value: string): number {
+  if (!/^\d+$/.test(value) || Number(value) === 0) {
+    throw new Error(`--runs takes a positive whole number, not "${value}"`)
+  }
+  return Number(value)
+}
+
+/**
+ * The stripped numbers the standards still mention as `#N`, in rule sentences or
+ * inline references, where the replayed PR's findings may still show through.
+ */
+export function strippedNumbersLeft(
+  text: string,
+  prNumbers: Array<number>
+): Array<number> {
+  return prNumbers.filter((n) => new RegExp(`#${n}(?!\\d)`).test(text))
 }

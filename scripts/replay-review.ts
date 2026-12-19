@@ -8,7 +8,9 @@
 // The bot runs as CI runs it (the workflow's prompt, --model and --effort) in a
 // clone that holds history up to --head only, so later fix commits, other
 // branches and this machine's memory cannot leak the answers. gh is blocked;
-// the diff and commit log come from git, named in the system prompt.
+// the diff and commit log come from git, named in the system prompt. The tree is
+// --head's, not CI's merge with main, so CLAUDE.md and .claude/rules are as the
+// branch had them; only the standards file is replaced.
 //
 // --base defaults to the merge base of --head and origin/main and must be an
 // ancestor of --head. --model and --effort replace the workflow's, to compare
@@ -42,9 +44,11 @@ import {
   harnessNote,
   parseAnswers,
   parseLabel,
+  parseRuns,
   parseStrip,
   scoreReviews,
   stripEvidence,
+  strippedNumbersLeft,
 } from "../src/lib/replay-review"
 
 const WORKFLOW_PATH = ".github/workflows/claude-code-review.yml"
@@ -95,9 +99,6 @@ if (spawnSync("git", ["merge-base", "--is-ancestor", base, head]).status !== 0)
   fail(`--base ${base.slice(0, 8)} is not an ancestor of --head`)
 // A head already in origin/main is its own merge base, which leaves nothing to review.
 if (base === head) fail("--head is its own base; pass the PR's --base")
-const runs = Number(values.runs)
-if (!Number.isInteger(runs) || runs < 1)
-  fail("--runs must be a positive whole number")
 const outDir =
   values.out ?? join(tmpdir(), "ko-design-md-replay", head.slice(0, 8))
 const repo = join(outDir, "repo")
@@ -112,10 +113,12 @@ const step = {
   effort: values.effort ?? ciStep.effort,
 }
 let label = ""
+let runs = 0
 let strip: Array<number> = []
 let answers: ReturnType<typeof parseAnswers> | undefined
 try {
   label = parseLabel(values.label)
+  runs = parseRuns(values.runs)
   strip = parseStrip(values.strip)
   // Read before the runs, so a bad file stops the replay before it costs anything.
   if (values.answers)
@@ -300,6 +303,11 @@ console.log(
 if (standards.removed.length > 0)
   console.log(
     `standards from ${values.standards} without evidence for PR ${standards.removed.join(", ")}`
+  )
+const left = strippedNumbersLeft(standards.text, strip)
+if (left.length > 0)
+  console.log(
+    `warning: the standards still mention #${left.join(", #")} outside evidence bullets`
   )
 await Promise.all(Array.from({ length: runs }, (_, i) => replay(i + 1)))
 

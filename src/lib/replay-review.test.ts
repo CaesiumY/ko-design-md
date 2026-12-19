@@ -6,9 +6,11 @@ import {
   harnessNote,
   parseAnswers,
   parseLabel,
+  parseRuns,
   parseStrip,
   scoreReviews,
   stripEvidence,
+  strippedNumbersLeft,
 } from "./replay-review"
 
 const WORKFLOW = `
@@ -188,5 +190,25 @@ describe("parseLabel", () => {
     for (const bad of ["repo", "Repo", "", ".", "..", "../x", "a/b", "a\\b"]) {
       expect(() => parseLabel(bad)).toThrow(/--label/)
     }
+  })
+})
+
+describe("parseRuns", () => {
+  it("reads a positive whole number of runs", () => {
+    expect(parseRuns("4")).toBe(4)
+  })
+
+  it("rejects forms Number() would take, so 1e3 cannot start a thousand runs", () => {
+    for (const bad of ["0", "1e3", "0x10", " 4 ", "2.5", ""]) {
+      expect(() => parseRuns(bad)).toThrow(/--runs/)
+    }
+  })
+})
+
+describe("strippedNumbersLeft", () => {
+  it("names the stripped numbers the standards still mention outside their bullets", () => {
+    const text =
+      "- 근거: #692(PR #705)는 남는다.\n- 보류 풀기 본문의 (#878) 참조."
+    expect(strippedNumbersLeft(text, [878, 851, 87])).toEqual([878])
   })
 })
