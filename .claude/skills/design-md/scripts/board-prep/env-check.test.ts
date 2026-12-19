@@ -81,9 +81,19 @@ describe("judgeAnswer", () => {
   })
 
   it.each([
+    ["spaces between digits", '{"code": "2 9 5 8"}'],
+    ["commas between digits", '{"code": "2,9,5,8"}'],
+    ["full-width digits", '{"code": "２９５８"}'],
+  ])("passes the code read back with %s", (_what, text) => {
+    expect(judgeAnswer("2958", text)).toEqual({ ok: true })
+  })
+
+  it.each([
     ["no answer file", undefined, /no answer/],
     ["an answer that is not JSON", "code: 2958", /JSON/],
     ["a different code", '{"code": "2959"}', /2959/],
+    ["a code with a digit too many", '{"code": "2 9 5 8 1"}', /2 9 5 8 1/],
+    ["a code with no digits", '{"code": "모름"}', /모름/],
     ["no code field", '{"text": "2958"}', /code/],
   ])("fails %s", (_what, text, reason) => {
     const verdict = judgeAnswer("2958", text)

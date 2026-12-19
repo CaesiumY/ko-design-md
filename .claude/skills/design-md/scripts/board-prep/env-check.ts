@@ -137,7 +137,9 @@ export function judgeAnswer(
   const code = (answer as { code?: unknown } | null)?.code
   if (typeof code !== "string")
     return { ok: false, reason: 'the answer has no "code" string' }
-  if (code.trim() !== expected)
+  // The check is whether the agent opened the picture and wrote to the cache,
+  // not how it wrote the digits, so spacing, commas and full-width digits pass.
+  if (code.normalize("NFKC").replace(/\D/g, "") !== expected)
     return {
       ok: false,
       reason: `the answer reads "${code}", the picture holds "${expected}"`,
