@@ -3241,6 +3241,31 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
       ).toHaveLength(2)
     })
 
+    it.each([
+      ["a query that continues it", "?v=2"],
+      ["a second query field", "&display=swap"],
+      ["a family chosen by the query", "?family=Noto+Sans+KR:wght@400;700"],
+      ["a fragment", "#x"],
+    ])("is not recorded by an address that goes on with %s", (_what, rest) => {
+      const designMdRaw = withTypography(`${LIGHT}${rest} 에서 불러온다.`)
+      expect(
+        found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))
+      ).toHaveLength(2)
+    })
+
+    it.each([
+      ["a closing backtick", "`"],
+      ["a closing parenthesis", ")"],
+      ["a sentence's full stop", "."],
+      ["a comma and a space", ", 굵게"],
+      ["a Korean particle", "에서"],
+    ])("is recorded when the address ends at %s", (_what, rest) => {
+      const designMdRaw = withTypography(`Light: ${LIGHT}${rest}`)
+      expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
+        []
+      )
+    })
+
     it("is not recorded by a longer address that starts with the same text", () => {
       const designMdRaw = withTypography(`${LIGHT}.map 은 지도 파일이다.`)
       expect(
@@ -3288,13 +3313,39 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
     expect(found(input)).toEqual([])
   })
 
-  it("does not judge a link only one theme has, which the other check does not count either", () => {
+  // The other check asks whether both themes load a recorded address; this one
+  // asks whether any theme loads an unrecorded one, so a dark variant counts.
+  it("judges a link only the dark variant has, since switching the theme loads it", () => {
     const template = `<template data-theme-variant="dark">${link(UNLISTED)}</template>`
     const input = judged({
       lightRaw: makeHtml({ extraHead: template }),
       darkRaw: makeHtml({ theme: "dark", extraHead: template }),
     })
+    expect(found(input).length).toBeGreaterThan(0)
+    expect(found(input)[0]?.fix).toContain(UNLISTED)
+  })
+
+  it("judges a font a dark variant's own style loads", () => {
+    const file = "https://cdn.example.com/dark-only.woff2"
+    const template = `<template data-theme-variant="dark"><style>@font-face { font-family: "D"; src: url("${file}"); }</style></template>`
+    const input = judged({
+      lightRaw: makeHtml({ extraHead: template }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: template }),
+    })
+    expect(found(input)[0]?.fix).toContain(file)
+  })
+
+  it("counts a register line for an address only the dark variant loads as in use", () => {
+    const template = `<template data-theme-variant="dark">${link(UNLISTED)}</template>`
+    const input = judged({
+      knownUnlistedFontLoads: [UNLISTED],
+      lightRaw: makeHtml({ extraHead: template }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: template }),
+    })
     expect(found(input)).toEqual([])
+    expect(validatePreviewPair(input).issues.map((i) => i.rule)).not.toContain(
+      "font-load-register-stale"
+    )
   })
 
   describe("the shared base sheet", () => {

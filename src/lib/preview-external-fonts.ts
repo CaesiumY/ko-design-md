@@ -419,6 +419,9 @@ function refuseUnreadSheets(loads: ReadonlyArray<Load>): void {
 export interface PageFontLoads {
   /** External font addresses the page loads. */
   loaded: Array<string>
+  /** External addresses only a theme's variant loads (a `<link>` or `<style>` inside
+   *  a `<template>`, or in a node a dark variant swaps out), not both themes. */
+  oneThemeOnly: Array<string>
   /** External addresses only an @import a browser ignores for where it stands
    *  names (below another rule), so they do not load. */
   lateImports: Array<string>
@@ -447,13 +450,17 @@ export function pageFontUrls(
   readSheet: ReadSheet
 ): PageFontLoads {
   const found: Array<string> = []
+  const oneTheme: Array<string> = []
   const late: Array<string> = []
   const unparsed: Array<string> = []
   const followed = new Set<string>()
   const take = (loads: ReadonlyArray<Load>): void => {
     refuseUnreadSheets(loads)
     for (const load of loads) {
-      if (load.oneThemeAtMost) continue
+      if (load.oneThemeAtMost) {
+        if (!load.late && leavesSite(load.address)) oneTheme.push(load.address)
+        continue
+      }
       if (load.late) {
         if (leavesSite(load.address)) late.push(load.address)
         continue
@@ -481,6 +488,7 @@ export function pageFontUrls(
   const loaded = new Set(found)
   return {
     loaded: [...loaded],
+    oneThemeOnly: [...new Set(oneTheme)].filter((a) => !loaded.has(a)),
     lateImports: [...new Set(late)].filter((a) => !loaded.has(a)),
     unparsed: [...new Set(unparsed)],
   }

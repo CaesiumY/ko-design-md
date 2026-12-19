@@ -1947,13 +1947,20 @@ function typographySection(raw: string): string {
   return next ? after.slice(0, next.index) : after
 }
 
-/** Whether `text` writes `address` whole, not as the start of a longer one. */
+/**
+ * Whether `text` writes `address` whole, not as the start of a longer one. The
+ * address ends at the end of the text, at white space, at a closing mark or
+ * quote, at a Korean letter, or at a full stop, comma, semicolon, colon or
+ * mark that a space or the end follows. Anything else (a query `?v=2`,
+ * `&display=swap`, a family chosen after `?family=`, `#x`, `.map`) goes on.
+ */
+const ADDRESS_ENDS =
+  /^(?:$|[\s`"'<>)\]}]|\P{ASCII}|[.,;:!?](?:$|\s|\P{ASCII}))/u
 function writesAddress(text: string, address: string): boolean {
   let at = text.indexOf(address)
   while (at !== -1) {
     const end = at + address.length
-    // A full stop that a word follows (".map") goes on; one that ends a sentence does not.
-    if (!/^(?:[\w/%@-]|\.\w)/.test(text.slice(end, end + 2))) return true
+    if (ADDRESS_ENDS.test(text.slice(end))) return true
     at = text.indexOf(address, end)
   }
   return false
@@ -2580,8 +2587,9 @@ const SHARED_BASE_PAGE = `<link rel="stylesheet" href="${TOKENS_CSS_HREF}">`
  * reports it: the other direction passes while the preview keeps loading what
  * the design.md dropped.
  *
- * Read as `checkFontSrcsLoaded` reads, so a load it does not count (a `<link>`
- * in a dark variant, an @import below another rule) is not judged here either.
+ * Read as `checkFontSrcsLoaded` reads, except that a load only one theme
+ * makes (a `<link>` in a dark variant) is judged, and an @import below another
+ * rule, which a browser ignores, is not.
  * What the shared base sheet loads is left out, since every preview links it.
  * `known` holds addresses allowed to stay unrecorded (`UNLISTED_FONT_LOADS`),
  * and one of those that is not a finding any more (not loaded, or recorded
@@ -2615,7 +2623,9 @@ function checkFontLoadsRecorded(
   const report = known === undefined ? warn : block
   const unrecorded = new Set<string>()
   for (const { name, found } of reads) {
-    for (const address of found.loaded) {
+    // Any theme's load counts here, unlike the other check: switching the
+    // theme loads what a variant names.
+    for (const address of [...found.loaded, ...found.oneThemeOnly]) {
       if (recorded.has(address) || shared.has(address)) continue
       if (writesAddress(typography, address)) continue
       unrecorded.add(address)
