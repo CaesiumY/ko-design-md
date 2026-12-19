@@ -1,4 +1,6 @@
 import { isBlankText, walkHtml } from "./html-walk"
+import { block, warn } from "./preview-validator-issue"
+import type { ValidationIssue } from "./draft-validator"
 import type { WalkNode } from "./html-walk"
 
 // A preview demonstrates components: it is not a swatch catalog, and its
@@ -14,7 +16,7 @@ import type { WalkNode } from "./html-walk"
 //
 // 계수는 브라우저가 세는 수와 같아야 한다. preview-validator-corpus.test.ts 가
 // 배포본 전부에서 두 수의 **일치**를 검사하므로, 어긋나면 그 자리에서 실패한다.
-export const SWATCH_FILL_LIMIT = 24
+const SWATCH_FILL_LIMIT = 24
 
 // 병합 단일 파일은 양 테마의 fill 을 둘 다 싣고 한쪽을 CSS 로 숨긴다. 단순
 // 합계로 세면 규칙을 지킨 파일이 두 배로 세어져 자기 자신을 block 하므로,
@@ -144,7 +146,7 @@ function focusableKind(node: {
 // ARIA 1.3 adds `image` as a synonym of `img`, so either names the picture.
 const IMAGE_ROLES = new Set(["img", "image"])
 
-export function focusableInImg(html: string): Array<string> {
+function focusableInImg(html: string): Array<string> {
   const found: Array<string> = []
   walkHtml<{ inImg: boolean; offTab: boolean }>(html, {
     init: (node) => ({
@@ -211,4 +213,40 @@ export function swatchFillCount(html: string): number {
   })
 
   return shared + Math.max(light, dark)
+}
+
+/** A preview that paints more fill-only elements than a demo needs. */
+export function checkSwatchCatalog(
+  name: string,
+  html: string,
+  issues: Array<ValidationIssue>
+): void {
+  const swatchFills = swatchFillCount(html)
+  if (swatchFills >= SWATCH_FILL_LIMIT) {
+    issues.push(
+      block(
+        "swatch-catalog",
+        name,
+        `${name} renders ${swatchFills} fill-only elements per theme (limit ${SWATCH_FILL_LIMIT}) — rubric-preview.md says the preview is a component demo, not a swatch catalog. The ramp catalogue belongs in {slug}.tokens.json; show colours applied to components instead.`
+      )
+    )
+  }
+}
+
+/** Tab stops inside a mockup that assistive tech reads as one picture. */
+export function checkFocusableInImg(
+  name: string,
+  html: string,
+  issues: Array<ValidationIssue>
+): void {
+  const inImg = focusableInImg(html)
+  if (inImg.length > 0) {
+    issues.push(
+      warn(
+        "focusable-in-img",
+        name,
+        `${name} has ${inImg.length} focusable control(s) inside a role="img" mockup (${[...new Set(inImg)].join(", ")}) — assistive tech reads the mockup as one picture, yet each still takes a Tab stop with nothing to announce. Render mockup controls as <span aria-hidden="true">.`
+      )
+    )
+  }
 }

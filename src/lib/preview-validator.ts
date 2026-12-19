@@ -1,12 +1,7 @@
 import { defined } from "./defined"
 import { buildDoc } from "./site-frontmatter"
 import { bodyOf } from "./html-walk"
-import {
-  ATTRIBUTION_CLASS,
-  DISCLAIMER_CLASS,
-  IFRAME_JS_SRC,
-  TOKENS_CSS_HREF,
-} from "./preview-marks"
+import { IFRAME_JS_SRC, TOKENS_CSS_HREF } from "./preview-marks"
 import { previewStandardProblems } from "./preview-standard"
 import { hasAppliedReduceBlock, hasCssMotion } from "./reduced-motion-block"
 import { withoutStrings } from "./selector-text"
@@ -29,21 +24,10 @@ import {
   typographySection,
 } from "./preview-validator-fonts"
 import { block, warn } from "./preview-validator-issue"
+import { checkLegalMarks, visibleText } from "./preview-validator-legal-marks"
 import {
-  DISCLAIMER_DUMMY_DATA,
-  DISCLAIMER_ELEMENT,
-  DISCLAIMER_FIRST_CHILD,
-  DISCLAIMER_NON_AFFILIATION,
-  DISCLAIMER_PRESENT,
-  DUMMY_CAPTION_CLASS,
-  RIGHTS_RESERVED,
-  unlabelledGovernmentIdentifiers,
-  visibleText,
-} from "./preview-validator-legal-marks"
-import {
-  SWATCH_FILL_LIMIT,
-  focusableInImg,
-  swatchFillCount,
+  checkFocusableInImg,
+  checkSwatchCatalog,
 } from "./preview-validator-mockup"
 import { checkServedSize } from "./preview-validator-size"
 import { checkStrayBraces } from "./preview-validator-stray-braces"
@@ -523,103 +507,9 @@ function checkFile(
     )
   }
 
-  const swatchFills = swatchFillCount(html)
-  if (swatchFills >= SWATCH_FILL_LIMIT) {
-    issues.push(
-      block(
-        "swatch-catalog",
-        name,
-        `${name} renders ${swatchFills} fill-only elements per theme (limit ${SWATCH_FILL_LIMIT}) — rubric-preview.md says the preview is a component demo, not a swatch catalog. The ramp catalogue belongs in {slug}.tokens.json; show colours applied to components instead.`
-      )
-    )
-  }
-
-  // `block`, matching the sibling structural rules (missing-tokens-css,
-  // missing-iframe-js, hero-logo-missing). .claude/agents/preview-html-author.md
-  // carries the verbatim strip and its halt conditions, so the pipeline can
-  // always satisfy its own Stage 9a2 gate and the fix is mechanical.
-  if (!DISCLAIMER_PRESENT.test(html)) {
-    issues.push(
-      block(
-        "missing-disclaimer-banner",
-        name,
-        `${name} must open <body> with <div class="${DISCLAIMER_CLASS}" role="note">…</div> — iframe.js cannot inject it into a standalone or redistributed copy.`
-      )
-    )
-  } else {
-    if (!DISCLAIMER_FIRST_CHILD.test(html)) {
-      issues.push(
-        block(
-          "disclaimer-banner-misplaced",
-          name,
-          `${name} has a .${DISCLAIMER_CLASS} strip but it is not the first child of <body> — move it there so it lands in the first screen and in the hero crop a screenshot takes.`
-        )
-      )
-    }
-    // Every preview is held to the Korean wording: entries are Korean-only
-    // (docs/adr/0001-korean-design-md-only.md), so there is no English strip
-    // to exempt.
-    const strip = html.match(DISCLAIMER_ELEMENT)?.[2] ?? ""
-    const missing = [DISCLAIMER_NON_AFFILIATION, DISCLAIMER_DUMMY_DATA].filter(
-      (phrase) => !strip.includes(phrase)
-    )
-    if (missing.length > 0) {
-      // Separate rule from `missing-disclaimer-banner`, for the same reason
-      // `disclaimer-banner-misplaced` is separate: "there is no strip" and
-      // "the strip lost a sentence" are different fixes, and a consumer
-      // filtering by rule name should not have to parse the message to tell
-      // them apart.
-      issues.push(
-        block(
-          "disclaimer-banner-incomplete",
-          name,
-          `${name} has a .${DISCLAIMER_CLASS} strip but is missing ${missing.map((p) => `"${p}"`).join(" and ")} — the non-affiliation and dummy-data sentences each carry a separate claim and both must survive edits.`
-        )
-      )
-    }
-  }
-
-  const unlabelled = unlabelledGovernmentIdentifiers(html)
-  if (unlabelled.length > 0) {
-    issues.push(
-      block(
-        "government-identifier-unlabelled",
-        name,
-        `${name} renders ${unlabelled.length} government identifier(s) with no .${DUMMY_CAPTION_CLASS} dummy-data label anywhere under a shared ancestor — ${unlabelled.map((u) => `${u.what} in <${u.where}>`).join(", ")}. A standalone, indexable copy of this file would read as an official government page. Put the label inside the same container as the identifier (a label elsewhere in the document does not cover it), or mark a genuine attribution with class="${ATTRIBUTION_CLASS}".`
-      )
-    )
-  }
-
-  // `block`: `public/preview` carries no occurrence and the pipeline never
-  // prescribes this phrase, so no author can emit it and then be unable to fix
-  // itself against a Stage 9a2 block.
-  //
-  // No `.catalog-dummy` exemption, unlike the government-identifier rule above.
-  // That rule asks "is this identifier labelled?", so a caption answers it. This
-  // one asks something a label cannot answer: the phrase is wrong in a file this
-  // catalog wrote *regardless* of how it is framed, because the reservation is
-  // asserted in a brand's voice either way. The fix is to rewrite it, and the
-  // message below says which way.
-  if (RIGHTS_RESERVED.test(visibleText(html))) {
-    issues.push(
-      block(
-        "rights-reserved-claim",
-        name,
-        `${name} contains "All rights reserved" — this catalog authored the markup, so a reservation of rights in a brand's voice cannot be accurate here. Name who publishes the design system instead.`
-      )
-    )
-  }
-
-  const inImg = focusableInImg(html)
-  if (inImg.length > 0) {
-    issues.push(
-      warn(
-        "focusable-in-img",
-        name,
-        `${name} has ${inImg.length} focusable control(s) inside a role="img" mockup (${[...new Set(inImg)].join(", ")}) — assistive tech reads the mockup as one picture, yet each still takes a Tab stop with nothing to announce. Render mockup controls as <span aria-hidden="true">.`
-      )
-    )
-  }
+  checkSwatchCatalog(name, html, issues)
+  checkLegalMarks(name, html, issues)
+  checkFocusableInImg(name, html, issues)
 
   const scan = scanCss(styleContent(html))
   const invalidFontSites = [

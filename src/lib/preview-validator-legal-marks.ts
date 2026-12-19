@@ -1,6 +1,8 @@
 import { walkHtml } from "./html-walk"
+import { block } from "./preview-validator-issue"
 import { ATTRIBUTION_CLASS, DISCLAIMER_CLASS } from "./preview-marks"
 import { FRAME_WRAPPER_CLASSES } from "./preview-standard"
+import type { ValidationIssue } from "./draft-validator"
 import type { WalkNode } from "./html-walk"
 
 // The marks a preview carries so that no copy of it reads as the brand's own:
@@ -17,7 +19,7 @@ function classAttrPattern(cls: string): string {
   return `class=["'](?:[^"']*\\s)?${cls}(?:\\s[^"']*)?["']`
 }
 const DISCLAIMER_CLASS_ATTR = classAttrPattern(DISCLAIMER_CLASS)
-export const DISCLAIMER_PRESENT = new RegExp(DISCLAIMER_CLASS_ATTR, "i")
+const DISCLAIMER_PRESENT = new RegExp(DISCLAIMER_CLASS_ATTR, "i")
 // Position is load-bearing, not cosmetic: the strip has to land in the first
 // screen and in the hero crop that screenshots usually take. A strip anywhere
 // else satisfies the letter of the rule and none of its purpose, so presence
@@ -25,7 +27,7 @@ export const DISCLAIMER_PRESENT = new RegExp(DISCLAIMER_CLASS_ATTR, "i")
 // `(?:\s|<!--[\s\S]*?-->)*` rather than `\s*`: an HTML comment between <body>
 // and the strip is still a strip-first document, and flagging it as misplaced
 // would be a false positive on markup that is doing nothing wrong.
-export const DISCLAIMER_FIRST_CHILD = new RegExp(
+const DISCLAIMER_FIRST_CHILD = new RegExp(
   `<body\\b[^>]*>(?:\\s|<!--[\\s\\S]*?-->)*<[a-z][a-z0-9]*\\b[^>]*${DISCLAIMER_CLASS_ATTR}`,
   "i"
 )
@@ -36,7 +38,7 @@ export const DISCLAIMER_FIRST_CHILD = new RegExp(
 // strip itself. Non-greedy up to the matching close tag — the strip nests only
 // inline markup, and a nested same-tag element would truncate the capture and
 // warn, which is the safe direction.
-export const DISCLAIMER_ELEMENT = new RegExp(
+const DISCLAIMER_ELEMENT = new RegExp(
   `<([a-z][a-z0-9]*)\\b[^>]*${DISCLAIMER_CLASS_ATTR}[^>]*>([\\s\\S]*?)</\\1>`,
   "i"
 )
@@ -45,9 +47,9 @@ export const DISCLAIMER_ELEMENT = new RegExp(
 // class would pass an empty strip.
 //   부정경쟁방지법 제2조 제1호 나목 (영업주체 혼동) — same sentence as the site
 //   footer, pinned there by src/lib/license-notice-consistency.test.ts.
-export const DISCLAIMER_NON_AFFILIATION = "제휴·후원 관계가 없습니다"
+const DISCLAIMER_NON_AFFILIATION = "제휴·후원 관계가 없습니다"
 //   형법 제313·314조 / 제307조 제2항 — all require 허위의 사실.
-export const DISCLAIMER_DUMMY_DATA = "더미 데이터"
+const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 
 // A preview may legitimately render a government identifier — KRDS documents the
 // seal and the official-site strip as components (`services/krds.md`,
@@ -100,7 +102,7 @@ const GOVERNMENT_IDENTIFIER_TEXT = [
 // A structural (non-text) signal: the masthead emblem carries no text of its
 // own, so nothing above would see it.
 const GOVERNMENT_IDENTIFIER_CLASS = "seal"
-export const DUMMY_CAPTION_CLASS = "catalog-dummy"
+const DUMMY_CAPTION_CLASS = "catalog-dummy"
 // Marks an element as the catalog's own attribution rather than a display
 // sample. The Don'ts in `services/krds.md` make the footer the one sanctioned
 // slot for source attribution, so the footer's `대한민국정부 — KRDS` heading is a true
@@ -120,7 +122,7 @@ export const DUMMY_CAPTION_CLASS = "catalog-dummy"
 // ("원본에는 All rights reserved 문구가 없다") blocks too, and the message will
 // read as a non sequitur there. Put that observation in the design.md or a
 // comment instead; neither is scanned.
-export const RIGHTS_RESERVED = /all\s+rights\s+reserved/i
+const RIGHTS_RESERVED = /all\s+rights\s+reserved/i
 
 // The phrase is prose, not a literal the pipeline prescribes, so it survives being
 // broken up the way prose is: `All&nbsp;rights&nbsp;reserved` (the natural way to
@@ -175,7 +177,7 @@ interface GovNode {
   found: Array<string>
 }
 
-export function unlabelledGovernmentIdentifiers(
+function unlabelledGovernmentIdentifiers(
   html: string
 ): Array<{ what: string; where: string }> {
   const captions: Array<WalkNode<GovNode>> = []
@@ -271,4 +273,87 @@ export function unlabelledGovernmentIdentifiers(
   // reach it.
   for (const what of bare) out.push({ what, where: "body" })
   return out
+}
+
+/** The disclosure strip, captions on government identifiers, and no reserved rights. */
+export function checkLegalMarks(
+  name: string,
+  html: string,
+  issues: Array<ValidationIssue>
+): void {
+  // `block`, matching the sibling structural rules (missing-tokens-css,
+  // missing-iframe-js, hero-logo-missing). .claude/agents/preview-html-author.md
+  // carries the verbatim strip and its halt conditions, so the pipeline can
+  // always satisfy its own Stage 9a2 gate and the fix is mechanical.
+  if (!DISCLAIMER_PRESENT.test(html)) {
+    issues.push(
+      block(
+        "missing-disclaimer-banner",
+        name,
+        `${name} must open <body> with <div class="${DISCLAIMER_CLASS}" role="note">…</div> — iframe.js cannot inject it into a standalone or redistributed copy.`
+      )
+    )
+  } else {
+    if (!DISCLAIMER_FIRST_CHILD.test(html)) {
+      issues.push(
+        block(
+          "disclaimer-banner-misplaced",
+          name,
+          `${name} has a .${DISCLAIMER_CLASS} strip but it is not the first child of <body> — move it there so it lands in the first screen and in the hero crop a screenshot takes.`
+        )
+      )
+    }
+    // Every preview is held to the Korean wording: entries are Korean-only
+    // (docs/adr/0001-korean-design-md-only.md), so there is no English strip
+    // to exempt.
+    const strip = html.match(DISCLAIMER_ELEMENT)?.[2] ?? ""
+    const missing = [DISCLAIMER_NON_AFFILIATION, DISCLAIMER_DUMMY_DATA].filter(
+      (phrase) => !strip.includes(phrase)
+    )
+    if (missing.length > 0) {
+      // Separate rule from `missing-disclaimer-banner`, for the same reason
+      // `disclaimer-banner-misplaced` is separate: "there is no strip" and
+      // "the strip lost a sentence" are different fixes, and a consumer
+      // filtering by rule name should not have to parse the message to tell
+      // them apart.
+      issues.push(
+        block(
+          "disclaimer-banner-incomplete",
+          name,
+          `${name} has a .${DISCLAIMER_CLASS} strip but is missing ${missing.map((p) => `"${p}"`).join(" and ")} — the non-affiliation and dummy-data sentences each carry a separate claim and both must survive edits.`
+        )
+      )
+    }
+  }
+
+  const unlabelled = unlabelledGovernmentIdentifiers(html)
+  if (unlabelled.length > 0) {
+    issues.push(
+      block(
+        "government-identifier-unlabelled",
+        name,
+        `${name} renders ${unlabelled.length} government identifier(s) with no .${DUMMY_CAPTION_CLASS} dummy-data label anywhere under a shared ancestor — ${unlabelled.map((u) => `${u.what} in <${u.where}>`).join(", ")}. A standalone, indexable copy of this file would read as an official government page. Put the label inside the same container as the identifier (a label elsewhere in the document does not cover it), or mark a genuine attribution with class="${ATTRIBUTION_CLASS}".`
+      )
+    )
+  }
+
+  // `block`: `public/preview` carries no occurrence and the pipeline never
+  // prescribes this phrase, so no author can emit it and then be unable to fix
+  // itself against a Stage 9a2 block.
+  //
+  // No `.catalog-dummy` exemption, unlike the government-identifier rule above.
+  // That rule asks "is this identifier labelled?", so a caption answers it. This
+  // one asks something a label cannot answer: the phrase is wrong in a file this
+  // catalog wrote *regardless* of how it is framed, because the reservation is
+  // asserted in a brand's voice either way. The fix is to rewrite it, and the
+  // message below says which way.
+  if (RIGHTS_RESERVED.test(visibleText(html))) {
+    issues.push(
+      block(
+        "rights-reserved-claim",
+        name,
+        `${name} contains "All rights reserved" — this catalog authored the markup, so a reservation of rights in a brand's voice cannot be accurate here. Name who publishes the design system instead.`
+      )
+    )
+  }
 }
