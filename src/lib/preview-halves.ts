@@ -27,7 +27,8 @@ import type {
 // every slug. Why the dark sheet is also unscoped is under «Undoing the dark scope» below.
 //
 // Build-time only (the validator script and its tests). It uses jsdom, which
-// `preview-validator.ts` keeps out so the gate cannot fail on a devDependency.
+// the `preview-validator*.ts` modules (tests aside) keep out so the gate cannot
+// fail on a devDependency.
 
 export interface PreviewHalves {
   light: string
