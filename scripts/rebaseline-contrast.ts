@@ -102,9 +102,9 @@ function measuredOn(run: string): string | null {
   return new Date(at + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-/** The base's constant file, as the base check just fetched it. */
-function baseBaseline(ref: string): string | undefined {
-  const got = spawnSync("git", ["show", `${ref}:${PATHS.baseline}`], {
+/** The base's constant file at the commit the base check asked origin for. */
+function baseBaseline(sha: string): string | undefined {
+  const got = spawnSync("git", ["show", `${sha}:${PATHS.baseline}`], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   })
@@ -182,7 +182,7 @@ async function main(): Promise<void> {
       `Note: gh could not say when run ${args.run} was created; the dated places are left for a person.`
     )
   }
-  const base = baseBaseline(args.base.ref)
+  const base = baseBaseline(check.sha)
   const got = rebaseline({
     run: args.run,
     findings,

@@ -80,8 +80,13 @@ export interface BaseCheckIo {
   contains: (sha: string) => boolean | null
 }
 
+/**
+ * Ok with the base commit origin named, which the caller reads the base's
+ * files from: `origin/<branch>` can stay old when the fetch refspec leaves the
+ * branch out.
+ */
 export type BaseCheck =
-  { ok: true } | { ok: false; code: number; lines: Array<string> }
+  { ok: true; sha: string } | { ok: false; code: number; lines: Array<string> }
 
 /**
  * Ask origin once which commit `base` is, fetch, and ask whether HEAD holds it.
@@ -152,5 +157,5 @@ export function checkBaseMerged(
       ],
     }
   }
-  return { ok: true }
+  return { ok: true, sha }
 }
