@@ -20,7 +20,7 @@ const HERE = "src/lib/claude-ignore-lists.ts"
 const NAMES_CLAUDE = /(^|[/!\s])\.claude(\/|$)/
 
 // Only the pattern shapes the probe below can stand in for: non-empty folder
-// segments with at most one unescaped `*` each. Any other line that names
+// segments with at most one `*` each and no escapes. Any other line that names
 // `.claude` throws, so a new kind of entry is read here on purpose rather than
 // skipped and passed. A pattern that reaches into `.claude/` without naming it
 // (`*-workspace/`, `node_modules`) is not probed: those are repository-wide
