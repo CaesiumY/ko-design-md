@@ -227,7 +227,7 @@ async function main(): Promise<void> {
   }
   if (got.remaining.length > 0) {
     console.log("")
-    console.log("Left for a person (judgement prose this does not write):")
+    console.log("Left for a person (prose this did not write):")
     for (const item of got.remaining) console.log(`  - ${item}`)
   }
 }
