@@ -55,7 +55,7 @@ function rubricItem(n: number): string {
   return rubric.slice(start, rubric.indexOf("\n## ", start + 1))
 }
 
-// The SKILL.md text from one heading up to the next one given.
+// The skill as the agent reads it, from one heading up to the next one given.
 function skillBetween(heading: string, next: string): string {
   const skill = readAsAgentReads(DESIGN_MD_SKILL)
   const start = skill.indexOf(heading)
@@ -481,13 +481,19 @@ describe("/design-md machine gates", () => {
   it("names the widths the contrast and overflow sweeps render", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const contrast = /same widths \(([\d/]+)\)/.exec(skill)?.[1]
-    expect(contrast, "SKILL.md must state the 9a3 widths").toBeDefined()
+    expect(
+      contrast,
+      "stage-9-observe-and-review.md must state the 9a3 widths"
+    ).toBeDefined()
     expect(contrast).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
 
     // `**375 (mobile) / 768 (tablet) / 976 (…) / 1440 (desktop)**` — each
     // width is the number before its parenthesised label.
     const overflow = /\*\*(\d+ \(mobile\)[^*]*)\*\*/.exec(skill)?.[1]
-    expect(overflow, "SKILL.md must state the Stage 12 widths").toBeDefined()
+    expect(
+      overflow,
+      "stage-12-verification.md must state the Stage 12 widths"
+    ).toBeDefined()
     const widths = [...(overflow ?? "").matchAll(/(\d+) \(/g)].map((m) => m[1])
     expect(widths.join("/")).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
   })
@@ -990,9 +996,15 @@ describe("/design-md machine gates", () => {
 
     for (const [where, text] of [
       ["rubric Item 4", rubricItem(4)],
-      ["SKILL.md Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      [
+        "stage-9-observe-and-review.md Stage 9a3",
+        skillBetween("### 9a3.", "### 9b."),
+      ],
       // 9b's dispatch prompt hands the same pointer to the reviewer.
-      ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      [
+        "stage-9-observe-and-review.md Stage 9b",
+        skillBetween("### 9b.", "### 9c."),
+      ],
       [`${PREVIEW_HTML_REVIEWER_AGENT} Item 4`, reviewerItem4],
     ] as const) {
       // The unused-font item is found by the same kind of words (below) and
@@ -1032,12 +1044,12 @@ describe("/design-md machine gates", () => {
     )
     expect(
       quoted,
-      "SKILL.md Stage 9a3 must say which section the unused-font item has"
+      "stage-9-observe-and-review.md Stage 9a3 must say which section the unused-font item has"
     ).not.toEqual([])
     for (const words of quoted) {
       expect(
         item?.section.startsWith(words),
-        `SKILL.md Stage 9a3 looks for a section headed "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
+        `stage-9-observe-and-review.md Stage 9a3 looks for a section headed "${words}", but the 9a3 report writes "${item?.section ?? "(no item)"}"`
       ).toBe(true)
     }
   })
@@ -1055,7 +1067,10 @@ describe("/design-md machine gates", () => {
     expect(item).toBeDefined()
 
     const sites: Array<[string, string]> = [
-      ["SKILL.md Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      [
+        "stage-9-observe-and-review.md Stage 9b",
+        skillBetween("### 9b.", "### 9c."),
+      ],
       [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
     ]
@@ -1193,7 +1208,10 @@ describe("/design-md machine gates", () => {
     expect(recorded, "Stage 9a3 must record size_result").not.toEqual([])
     for (const [where, text] of [
       ["SKILL.md Stage 9c", skillBetween("### 9c.", "## Stage 10")],
-      ["SKILL.md Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      [
+        "SKILL.md Stage 13 with stage-13-report.md",
+        skillBetween("## Stage 13", "\n## Stage "),
+      ],
     ] as const) {
       const read = values(text)
       expect(read, `${where} must read size_result`).not.toEqual([])
@@ -1244,7 +1262,7 @@ describe("/design-md machine gates", () => {
   // The report is the only place the board cross-check's output reaches a
   // person, and three of its four states are non-findings that read identically
   // if they collapse: "no board existed", "compared, nothing disagreed", "never
-  // ran". SKILL.md hands this rule to this test in so many words ("that is what
+  // ran". stage-13-report.md hands this rule to this test in so many words ("that is what
   // the contract test pins"), so it stays though it reads the skill alone — with
   // it gone, nothing would hold the rule the prompt says is held.
   it("reports the board cross-check's four states distinctly", () => {
@@ -1289,21 +1307,21 @@ describe("/design-md machine gates", () => {
     )
     if (rollCall === null)
       throw new Error(
-        "SKILL.md must name the rubric's advisory sections where it reports their warns"
+        "stage-13-report.md must name the rubric's advisory sections where it reports their warns"
       )
     const statedWord = captured(rollCall, 1)
     const stated = NUMBER_WORDS[statedWord]
     if (stated === undefined)
       throw new Error(
-        `SKILL.md says "${statedWord} advisory sections" — a count this test cannot read; extend NUMBER_WORDS`
+        `stage-13-report.md says "${statedWord} advisory sections" — a count this test cannot read; extend NUMBER_WORDS`
       )
     expect(
       stated,
-      `SKILL.md says "${statedWord} advisory sections" but the rubric declares ${headings.length}`
+      `stage-13-report.md says "${statedWord} advisory sections" but the rubric declares ${headings.length}`
     ).toBe(headings.length)
     expect(
       [...captured(rollCall, 2).matchAll(/`([^`]+)`/g)].map((m) => m[1]),
-      "SKILL.md must name the rubric's advisory sections, in the rubric's order"
+      "stage-13-report.md must name the rubric's advisory sections, in the rubric's order"
     ).toEqual(headings)
   })
 

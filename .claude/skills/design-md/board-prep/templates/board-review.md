@@ -135,7 +135,8 @@ ${COMMON}
 
 정책 원문(요약본이 아니라 이 파일들을 직접 끝까지 읽는다):
 - ${rp('.claude/rules/catalog.md')}: 로고 필수와 고르는 순서, primary 를 지어내지 않음, spacing 과 rounded 를 지어내지 않음, "발행"의 뜻, 역할 계층, dark- 접두, 등록처 표.
-- ${rp('.claude/skills/design-md/SKILL.md')}: Logo candidates 단락(로고 파생 금지, 앱 아이콘 예외 조건), 디자인 보드 입력 단계, 멈춤 규칙.
+- ${rp('.claude/skills/design-md/SKILL.md')}: Logo candidates 단락(로고 파생 금지, 앱 아이콘 예외 조건), 디자인 보드 입력(Stage 2 질문).
+- ${rp('.claude/skills/design-md/references/stage-4-inputs.md')}: Stage 4a 에서 4c 의 로고 해석, 보드 준비, 보드 승인 단계와 그 멈춤 규칙.
 - ${rp('.claude/skills/design-md/references/stitch-format.md')}: 한 줄 소개(슬로건 금지), 출처는 공개 URL 만, 그림자는 elevation 맵, 글꼴 주소 키(스택 이름 뒤에 -src), components 맵, 다크 토큰 규칙.
 - ${rp('.claude/skills/design-md/references/rubric-design.md')}, ${rp('.claude/skills/design-md/references/rubric-preview.md')}: 리뷰가 막는 것.
 - ${rp('.claude/rules/preview.md')}: 프리뷰는 두 테마를 한 파일에, 설명 캡션 금지, (가정) 표지.

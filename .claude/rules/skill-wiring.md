@@ -21,7 +21,7 @@ paths:
   (`same widths (…)`·`Capture the answers as:`·`## Stage N —` 헤딩·Stage 12 의
   `**Design-board cross-check` 단계 제목 같은 문장 꼴)를 쓰므로, 그 꼴을 바꾸면 테스트도
   함께 고친다. 그 밖의 문구 다듬기는 이 테스트를 고칠 필요가 없다.
-- **스킬 본문은 단계의 세부를 `references/stage-*.md` 에 두고, 그 단계 안의 부르는 줄(``Read `references/…` now``)로
+- **스킬 본문은 단계의 세부를 `references/stage-*.md` 에 두고, 그 단계 안의 부르는 줄(``Read `.claude/skills/design-md/references/…` now``, 본문의 다른 읽기 지시처럼 저장소 기준 경로)로
   넘긴다.** 계약 테스트는 프롬프트를 `readAsAgentReads` 로 읽는다. 부르는 줄을 그 참고 파일 내용으로 바꿔 끼운 글,
   곧 에이전트가 그 단계에서 읽는 글이라 기준 문구의 단계와 순서가 그대로 남는다. 새 단계 참고 파일은
   `DESIGN_MD_STAGE_REFERENCES` 에 그 단계 헤딩과 함께 등록하고, `design-md-skill-references.test.ts` 가 부르는 줄의 자리와

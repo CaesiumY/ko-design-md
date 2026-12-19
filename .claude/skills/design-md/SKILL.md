@@ -111,7 +111,7 @@ mkdir -p .claude/cache/design-md/{slug}
 
 This directory holds all intermediate artifacts. It is gitignored, so partial work does not reach a pull request.
 
-Read `references/stage-4-inputs.md` now and follow it: it holds Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
+Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: it holds Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
 
 ## Stage 5 — Research (research-collector)
 
@@ -317,7 +317,7 @@ It hard-checks the structural rubric items (data-theme/lang, absolute runtime pa
 - **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter K (max 2) and do not increment M.
 - **K exhausted with blocks remaining** → run 9a3 and dispatch 9b anyway; the normal non-blocking loop rules take over.
 
-Read `references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render contrast observation) and 9b (the preview reviewer dispatch).
+Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render contrast observation) and 9b (the preview reviewer dispatch).
 
 ### 9c. Loop decision (non-blocking)
 
@@ -334,7 +334,7 @@ mkdir -p ${repo_root}/public/preview/{slug}
 cp ${repo_root}/.claude/cache/design-md/{slug}/preview.html ${repo_root}/public/preview/{slug}/preview.html
 ```
 
-Read `references/stage-10-registrations.md` now and follow it: it holds the logo and disclosure checks on the placed files and the registrations the drift and token-coverage tests ask for.
+Read `.claude/skills/design-md/references/stage-10-registrations.md` now and follow it: it holds the logo and disclosure checks on the placed files and the registrations the drift and token-coverage tests ask for.
 
 ### The rest of the per-slug rows
 
@@ -387,13 +387,13 @@ All are outside this skill's write scope: the operator edits them by hand, the s
 
 Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
 
-Read `references/stage-11-og.md` now and follow it: it holds how to read the build status, the error path and what a cancel leaves behind.
+Read `.claude/skills/design-md/references/stage-11-og.md` now and follow it: it holds how to read the build status, the error path and what a cancel leaves behind.
 
 ## Stage 12 — Verification (preview MCP)
 
 Start the dev server and confirm the new entry renders correctly. This is the strongest end-to-end check.
 
-Read `references/stage-12-verification.md` now and follow it: it holds the thirteen steps: the dev server, the page checks, the responsive sweep and the design-board cross-check.
+Read `.claude/skills/design-md/references/stage-12-verification.md` now and follow it: it holds the thirteen steps: the dev server, the page checks, the responsive sweep and the design-board cross-check.
 
 ## Stage 13 — Final report and cleanup
 
@@ -410,7 +410,7 @@ Print a summary message containing:
 - Final review scores: design `{score}/10`, preview `{score}/10`.
 - External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each font address key's CDN (`<stack>-src`), a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
-Read `references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, and the leftover TODOs.
+Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, and the leftover TODOs.
 
 `AskUserQuestion`: "캐시 정리할까요?"
 - "지금 삭제" → `rm -rf .claude/cache/design-md/{slug}/`

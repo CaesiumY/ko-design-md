@@ -20,20 +20,17 @@ import {
 // the stage it belongs to.
 
 function pointersIn(text: string): Array<string> {
-  return [...text.matchAll(STAGE_REFERENCE_POINTER)].map(
-    (m) => `references/${m[1]}`
-  )
+  return [...text.matchAll(STAGE_REFERENCE_POINTER)].map((m) => m[1] ?? "")
 }
 
 describe("/design-md stage references", () => {
   it("names each stage reference once, inside the stage it belongs to", () => {
     const body = readRepoFile(DESIGN_MD_SKILL)
     for (const { path, stage } of DESIGN_MD_STAGE_REFERENCES) {
-      const name = path.slice(path.indexOf("references/"))
-      expect(pointersIn(markdownSection(body, stage)), stage).toContain(name)
+      expect(pointersIn(markdownSection(body, stage)), stage).toContain(path)
       expect(
-        pointersIn(body).filter((p) => p === name),
-        `${name} is named once`
+        pointersIn(body).filter((p) => p === path),
+        `${path} is named once`
       ).toHaveLength(1)
     }
   })

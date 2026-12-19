@@ -235,9 +235,10 @@ export function readRepoFile(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8")
 }
 
-// A line in a skill body that hands the agent a stage reference to read there.
+// A line in a skill body that hands the agent a stage reference to read there,
+// by its path from the repository root like the body's other read steps.
 export const STAGE_REFERENCE_POINTER =
-  /^Read `references\/([a-z0-9-]+\.md)` now\b[^\n]*$/gm
+  /^Read `(\.claude\/[a-z0-9/-]+\/references\/[a-z0-9-]+\.md)` now\b[^\n]*$/gm
 
 /** A stage reference's text below its `# ` title line, as the body takes it in. */
 export function stageReferenceBody(path: string): string {
@@ -250,17 +251,13 @@ export function stageReferenceBody(path: string): string {
  * A prompt file as the agent reads it: each pointer line replaced by the
  * reference it names, through `stageReferenceBody`. Wiring tests read prompts
  * this way, so a rule keeps its stage and its order wherever its text is
- * stored. A pointer resolves only to a `DESIGN_MD_STAGE_REFERENCES` entry in the
- * `references/` folder beside the file; any other pointer throws.
+ * stored. A pointer to a path missing from `DESIGN_MD_STAGE_REFERENCES` throws.
  */
 export function readAsAgentReads(path: string): string {
-  const dir = path.slice(0, path.lastIndexOf("/") + 1)
-  return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, name) => {
-    const ref = DESIGN_MD_STAGE_REFERENCES.find(
-      (r) => r.path === `${dir}references/${name}`
-    )
+  return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, named) => {
+    const ref = DESIGN_MD_STAGE_REFERENCES.find((r) => r.path === named)
     if (ref === undefined)
-      throw new Error(`references/${name} is not in DESIGN_MD_STAGE_REFERENCES`)
+      throw new Error(`${named} is not in DESIGN_MD_STAGE_REFERENCES`)
     return stageReferenceBody(ref.path)
   })
 }
