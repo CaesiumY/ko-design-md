@@ -242,13 +242,14 @@
 
   // Fonts that arrive late
   // ----------------------
-  // A face whose stylesheet writes no `font-display` is `auto`, which keeps the
-  // text invisible until the file arrives. The brand's file cannot be edited from
-  // here, so the loaded faces are moved to `swap` and the text shows in the
-  // fallback font meanwhile. A display the brand wrote is the brand's choice and
-  // stays. This runs once, when the script runs, so it covers the faces of the
-  // stylesheets loaded by then. It sits before the standalone return below so a
-  // preview opened on its own gets it too.
+  // A face whose stylesheet writes no `font-display`, or writes `auto`, reads as
+  // `auto` and the two cannot be told apart. It keeps the text invisible until
+  // the file arrives. The brand's file cannot be edited from here, so such faces
+  // are moved to `swap` and the text shows in the fallback font meanwhile. Any
+  // other display the brand wrote is the brand's choice and stays. This runs
+  // once, when the script runs, so it covers the faces of the stylesheets loaded
+  // by then. It sits before the standalone return below so a preview opened on
+  // its own gets it too.
   if (document.fonts && typeof document.fonts.forEach === "function") {
     document.fonts.forEach(function (face) {
       if (face.display === "auto") face.display = "swap"
