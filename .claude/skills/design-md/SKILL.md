@@ -568,7 +568,7 @@ This file is outside the skill's write scope too: the operator makes the edit by
 
 ### The rest of the per-slug rows
 
-Eight more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
+Nine more registries remain — `BASELINE_TABLE` always, the rest only under the condition each names —
 and none is reachable from this stage: each fails in CI on
 someone who never saw it. `.claude/rules/catalog.md` carries the full list; the ones not already
 covered above are:
@@ -579,6 +579,7 @@ covered above are:
 - **The `NOTICE` asset inventory** — any file Stage 4a placed under `public/logos/` owes a row, and an app icon used under the web-icons exception names that reason in it (Stage 4a).
   `license-notice-consistency.test.ts` compares both directions.
 - **The `NOTICE` external font list** — only when `preview.html` loads a font from another server (a stylesheet `<link>`, an `@import`, a `@font-face` `src`, or a `preload`, `modulepreload` or `prefetch` link): one row for each address under "External preview fonts", which `license-notice-consistency.test.ts` compares in both directions; its failure prints the row to paste.
+- **`UNLISTED_FONT_LOADS`** (`src/lib/unlisted-font-loads.ts`) — only when `preview.html` loads a font address that `services/{slug}.md` records neither under a `-src` key nor in its `## Typography` section: a face the entry names but records no address for (a proprietary face from the brand's own server, or a substitute for it, as the preview author's font step allows). Add one line under the slug for each such address; `validate:previews` blocks the placed file without it and its failure names the address. A face the entry does not say the brand uses gets no line: take the load out of the preview. The draft gate at 9a2 only warns, since the author cannot edit this file.
 - **The missing-primary list** (`src/lib/google-designmd-corpus.test.ts`) — only when the entry has
   no token literally named `primary`. Do not invent one to avoid the row.
 - **`KNOWN_SPEC_LIMITATIONS`** (`src/lib/spec-limitations.ts`) — only when the entry publishes a `%` radius, which the

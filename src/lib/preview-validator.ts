@@ -25,6 +25,7 @@ import {
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
 import { leavesSite, pageFontUrls } from "./preview-external-fonts"
 import { UnreadableStylesheetError } from "./oklch-drift"
+import { UNLISTED_FONT_LOADS_FILE } from "./unlisted-font-loads"
 import type { WalkNode } from "./html-walk"
 import type { ValidationIssue } from "./draft-validator"
 import type { PageFontLoads } from "./preview-external-fonts"
@@ -87,6 +88,11 @@ export interface PreviewValidationInput {
   // base sheet imports the base face. A caller without one leaves it out, and
   // such an address then reads as not loaded: a warning, never a silent pass.
   readSheet?: (path: string) => string | undefined
+  // Addresses this preview may load although its design.md records none of
+  // them under a font address key (`UNLISTED_FONT_LOADS[slug]`, `[]` for a slug
+  // with no line). A caller that gives a register judges a published preview;
+  // one that leaves it out is a draft, and an unrecorded load only warns.
+  knownUnlistedFontLoads?: ReadonlyArray<string>
 }
 
 export interface CoverageMetric {
@@ -1928,6 +1934,47 @@ export function findFontSrcs(raw: string): Array<FontSrc> {
   )
 }
 
+/**
+ * The text of the design.md's `## Typography` section, where a face shipped as
+ * one file per weight lists its other weights' files by full address (the
+ * `-src` key holds only the regular one). Empty when the document has none. An
+ * address written anywhere in the section counts, whatever the sentence says
+ * about it; reading the sentence is left to review.
+ */
+function typographySection(raw: string): string {
+  const start = /^## Typography[^\S\n]*$/m.exec(raw)
+  if (!start) return ""
+  const after = raw.slice(start.index + start[0].length)
+  const next = /^## /m.exec(after)
+  return next ? after.slice(0, next.index) : after
+}
+
+// What may stand right after an address that ends there: white space, a mark that
+// closes a quote, bracket or emphasis (`*`, `|` close bold and table cells), or a
+// character outside ASCII such as a Korean particle.
+const AFTER_ADDRESS = "[\\s`\"'<>)\\]}*|]|\\P{ASCII}"
+const ADDRESS_ENDS = new RegExp(
+  `^(?:$|${AFTER_ADDRESS}|[.,;:!?](?:$|${AFTER_ADDRESS}))`,
+  "u"
+)
+
+/**
+ * Whether `text` writes `address` whole, not as the start of a longer one. It ends
+ * at the end of the text or at a character in `AFTER_ADDRESS`, with or without
+ * a full stop, comma, semicolon, colon or mark in between. Anything else (a query
+ * `?v=2`, `&display=swap`, a family chosen after `?family=`, `#x`, `.map`)
+ * goes on.
+ */
+function writesAddress(text: string, address: string): boolean {
+  let at = text.indexOf(address)
+  while (at !== -1) {
+    const end = at + address.length
+    if (ADDRESS_ENDS.test(text.slice(end))) return true
+    at = text.indexOf(address, end)
+  }
+  return false
+}
+
 function coverage(html: string, values: Array<string>): CoverageMetric {
   const haystack = html.replace(/\s+/g, " ")
   const matched = values.filter((v) => haystack.includes(v)).length
@@ -2454,31 +2501,17 @@ function checkDarkSheetCopy(
  * sheet), as `pageFontUrls` reads them.
  * An @import below another rule does not count, since a browser ignores it.
  * An address left out leaves its face to fall back to the next family in its
- * stack without a word, so it blocks. Where this check cannot tell (a load it
- * cannot read, or a recorded address that does not name another server), it warns,
- * under another rule, since no edit to the preview might answer a block.
+ * stack without a word, so it blocks. Where this check cannot tell (a recorded
+ * address that does not name another server), it warns under another rule,
+ * since no edit to the preview might answer a block. A load `readFontLoads`
+ * cannot read is warned there.
  */
 function checkFontSrcsLoaded(
   name: string,
-  html: string,
+  found: PageFontLoads,
   fontSrcs: ReadonlyArray<FontSrc>,
-  readSheet: PreviewValidationInput["readSheet"],
   issues: Array<ValidationIssue>
 ): void {
-  let found: PageFontLoads
-  try {
-    found = pageFontUrls(html, readSheet ?? (() => undefined))
-  } catch (e) {
-    if (!(e instanceof UnreadableStylesheetError)) throw e
-    issues.push(
-      warn(
-        "font-load-unreadable",
-        name,
-        `${name} loads its fonts in a way this check cannot read, so it cannot tell whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded: ${e.message}`
-      )
-    )
-    return
-  }
   const loaded = new Set(found.loaded)
   const late = new Set(found.lateImports)
   for (const address of found.unparsed) {
@@ -2510,6 +2543,124 @@ function checkFontSrcsLoaded(
         late.has(address)
           ? `${name} names the design.md's \`${key}\` address (${address}) only in an @import written after another rule, and a browser ignores an @import there, so the face that loads from it will silently fall back to the next family in its stack. Move the @import to the top of its sheet, behind nothing but @charset, an @layer with no block and other @imports.`
           : `${name} does not load the design.md's \`${key}\` address (${address}) — the face that loads from it will silently fall back to the next family in its stack. Load it from <head> as written, where both themes keep it: a stylesheet <link>, an @import, or an @font-face src for a font file. A <link> or <style> inside a <template>, or in what a dark variant swaps out, does not count.`
+      )
+    )
+  }
+}
+
+/**
+ * What a preview document loads its fonts from, as `pageFontUrls` reads it, or
+ * undefined (with a warning) when the document loads them in a way that
+ * cannot be read. The two font checks share this one reading, so what the
+ * first counts as loaded is what the second counts as loaded.
+ */
+function readFontLoads(
+  name: string,
+  html: string,
+  fontSrcs: ReadonlyArray<FontSrc>,
+  readSheet: PreviewValidationInput["readSheet"],
+  issues: Array<ValidationIssue>
+): PageFontLoads | undefined {
+  try {
+    return pageFontUrls(html, readSheet ?? (() => undefined))
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+    const asked =
+      fontSrcs.length > 0
+        ? `whether the design.md's font address keys' addresses (${fontSrcs.map((s) => s.key).join(", ")}) are loaded, or whether it loads an address the design.md does not record`
+        : "whether it loads an address the design.md does not record"
+    issues.push(
+      warn(
+        "font-load-unreadable",
+        name,
+        `${name} loads its fonts in a way this check cannot read, so it cannot tell ${asked}: ${e.message}`
+      )
+    )
+    return undefined
+  }
+}
+
+/**
+ * The sheet every preview links, read as a page of its own: what it loads for
+ * every preview is the shared base face, which no design.md has to record.
+ */
+const SHARED_BASE_PAGE = `<link rel="stylesheet" href="${TOKENS_CSS_HREF}">`
+
+/**
+ * Whether every address a preview loads its fonts from is one the design.md
+ * records: under a font address key (a `<stack>-src`), or written whole in its
+ * `## Typography` section, where a face with one file per weight lists the
+ * other weights. The reverse of `checkFontSrcsLoaded`.
+ * An address the design.md leaves out is a face the
+ * page loads and the document never says the brand uses, and nothing else
+ * reports it: the other direction passes while the preview keeps loading what
+ * the design.md dropped.
+ *
+ * Read as `checkFontSrcsLoaded` reads, except that a load only one theme
+ * makes (a `<link>` in a dark variant) is judged, and an @import below another
+ * rule, which a browser ignores, is not.
+ * What the shared base sheet loads is left out, since every preview links it.
+ * `known` holds addresses allowed to stay unrecorded (`UNLISTED_FONT_LOADS`),
+ * and one of those that is not a finding any more (not loaded, or recorded
+ * now) is itself blocked, so the register shrinks with the gap. A pair of
+ * documents is judged as one: an address either half loads is a finding, and a
+ * known address only has to be found in one of them.
+ */
+function checkFontLoadsRecorded(
+  reads: ReadonlyArray<{ name: string; found: PageFontLoads }>,
+  fontSrcs: ReadonlyArray<FontSrc>,
+  typography: string,
+  known: ReadonlyArray<string> | undefined,
+  readEveryDocument: boolean,
+  readSheet: PreviewValidationInput["readSheet"],
+  issues: Array<ValidationIssue>
+): void {
+  const recorded = new Set(fontSrcs.map((s) => s.address))
+  // A shared sheet this check cannot read leaves nothing to excuse; the
+  // documents' own read warns about it.
+  let shared = new Set<string>()
+  try {
+    shared = new Set(
+      pageFontUrls(SHARED_BASE_PAGE, readSheet ?? (() => undefined)).loaded
+    )
+  } catch (e) {
+    if (!(e instanceof UnreadableStylesheetError)) throw e
+  }
+  const allowed = new Set(known)
+  // No register means a draft in staging: the author may not edit the register,
+  // so a load it cannot clear stays a warning until the preview is placed.
+  const report = known === undefined ? warn : block
+  const unrecorded = new Set<string>()
+  for (const { name, found } of reads) {
+    // Any theme's load counts here, unlike the other check: switching the
+    // theme loads what a variant names.
+    for (const address of [...found.loaded, ...found.oneThemeOnly]) {
+      if (recorded.has(address) || shared.has(address)) continue
+      if (writesAddress(typography, address)) continue
+      unrecorded.add(address)
+      if (allowed.has(address)) continue
+      issues.push(
+        report(
+          "font-load-unlisted",
+          name,
+          `${name} loads ${address}, which neither a font address key in the design.md nor its ## Typography section records. Decide which of three it is. ` +
+            "A face the brand uses and the design.md should say: record the address in the design.md, as the `-src` of the stack that names its family, or, for another weight file of a face the `-src` already records, by its full address in the ## Typography section. " +
+            "A face the design.md names but records no address for (a proprietary face from the brand's own server, or a substitute for one): keep the load, add the address to this preview's line in " +
+            `${UNLISTED_FONT_LOADS_FILE}, and say in the PR which face it is and why the design.md records no address. ` +
+            "A face the design.md does not say the brand uses (a family it dropped, or one left behind): take the load out of the preview, with the @font-face or family name that only it feeds, and its row out of NOTICE's external font list. " +
+            "Do not add a key you cannot source."
+        )
+      )
+    }
+  }
+  // A document that could not be read says nothing about what it loads.
+  for (const address of readEveryDocument ? (known ?? []) : []) {
+    if (unrecorded.has(address)) continue
+    issues.push(
+      block(
+        "font-load-register-stale",
+        "design.md",
+        `${UNLISTED_FONT_LOADS_FILE} lists ${address} for this preview, but it does not load it unrecorded: either the preview does not load it, or the design.md records it. Delete that line from the register.`
       )
     )
   }
@@ -2600,6 +2751,8 @@ export function validatePreviewPair(
   let colorValues: Array<string> = []
   let typographyNames: Array<string> = []
   let fontSrcs: Array<FontSrc> = []
+  let typography = ""
+  let designMdRead = false
   try {
     const doc = buildDoc(`/services/${input.slug}.md`, input.designMdRaw)
     expectedLang = doc.frontmatter.lang
@@ -2612,6 +2765,8 @@ export function validatePreviewPair(
       .map((c) => c.value)
     typographyNames = tokens.typography.map((t) => t.name)
     fontSrcs = findFontSrcs(doc.raw)
+    typography = typographySection(doc.raw)
+    designMdRead = true
   } catch (e) {
     issues.push(
       block(
@@ -2681,11 +2836,25 @@ export function validatePreviewPair(
   }
 
   // Fonts are per download too: a merged file is one page to the browser.
-  if (fontSrcs.length > 0) {
-    for (const { name, html } of served) {
-      checkFontSrcsLoaded(name, html, fontSrcs, input.readSheet, issues)
-    }
+  const fontReads: Array<{ name: string; found: PageFontLoads }> = []
+  for (const { name, html } of served) {
+    const found = readFontLoads(name, html, fontSrcs, input.readSheet, issues)
+    if (found === undefined) continue
+    fontReads.push({ name, found })
+    if (fontSrcs.length > 0) checkFontSrcsLoaded(name, found, fontSrcs, issues)
   }
+  // A design.md that could not be read records nothing, so judging against it
+  // would block an address it does record; `design-md-unreadable` already blocks.
+  if (designMdRead)
+    checkFontLoadsRecorded(
+      fontReads,
+      fontSrcs,
+      typography,
+      input.knownUnlistedFontLoads,
+      fontReads.length === served.length,
+      input.readSheet,
+      issues
+    )
 
   // Compare styles after stripping comments and collapsing whitespace — a
   // dark file that differs only by a `/* dark */` comment is still a copy.
