@@ -61,11 +61,8 @@ The same rules carry a second comparison: when the entry publishes its role laye
 `--custom-property: oklch(…)` *declaration* against the md's definition of the same name.
 `pnpm audit:oklch` compares an OKLCH literal against the hex annotated beside it. Both answer
 *"is this value right?"*; neither answers *"is it on the right element?"* — `var(--x)` usage sites
-are not scanned by either. remember declared its surface tokens correctly (light 10 and dark 10
-matched the design boards 20/20) and painted one of them on six cards where the research had
-observed a single 550px column, at `radius-md` where the observation said 4px. Every gate was
-unanimous: `audit:oklch` 0 mismatched, the drift gate matched, `validate:previews --slug remember`
-0 blocking 0 warning. Checking the application site means opening the research cache or the brand
+are not scanned by either, so every value can be right and still be painted on the wrong
+element, in the wrong number or at the wrong size. Checking the application site means opening the research cache or the brand
 publication and comparing element by element — the Stage 12 board cross-check's work and a
 human's, not a gate's. **Do not read a clean `audit:oklch` as "the preview is faithful".**
 

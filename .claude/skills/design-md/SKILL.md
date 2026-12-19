@@ -7,7 +7,7 @@ description: Add a new design.md catalog entry to ko-design-md. Use this skill I
 
 # /design-md skill — orchestration body
 
-This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence — no separate state.json needed for v1.
+This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence, so the cache directory alone says how far a run got.
 
 ## Pipeline shape
 
@@ -48,7 +48,7 @@ Verify the working environment before doing anything user-visible.
 2. `Bash`: `date +%Y-%m-%d` to capture today's date. Hold this value as `${today}` in your reasoning. Stage 6a passes this to the author for **both** the `last_updated` and `created_at` frontmatter fields — a brand-new entry is added and last-updated on the same day. The site's build (`src/lib/site-frontmatter.ts`) rejects any other format, and `missing-created-at` in `src/lib/draft-validator.ts` blocks a draft that omits `created_at`.
 3. `Read` `${repo_root}/package.json`. If `"name"` is not exactly `"ko-design-md"`, abort with: "이 스킬은 ko-design-md 레포 안에서만 동작합니다. 현재 디렉터리: ${repo_root}". Do not proceed.
 4. Verify `${repo_root}/src/lib/content-types.ts` is readable. If not, abort.
-5. `Read` `${repo_root}/src/lib/content-types.ts` and extract the live `CATEGORIES` const. Use this as the source of truth for the intake category picker (do NOT hardcode the enum from memory — it can drift).
+5. `Read` `${repo_root}/src/lib/content-types.ts` and extract the live `CATEGORIES` const. Use this as the source of truth for the intake category picker (do not hardcode the enum from memory — it can drift).
 
 ## Stage 2 — Conversational intake
 
@@ -109,7 +109,7 @@ Create the staging directory:
 mkdir -p .claude/cache/design-md/{slug}
 ```
 
-This directory holds all intermediate artifacts. It's gitignored (`.claude/cache/` was added to `.gitignore` when the skill was installed) so partial work won't leak into PRs.
+This directory holds all intermediate artifacts. It is gitignored, so partial work does not reach a pull request.
 
 Read `references/stage-4-inputs.md` now and follow it: it holds Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
 
@@ -156,7 +156,7 @@ The table has a row for each hex, `rgb()` or `rgba()` colour research.md writes,
 
 ## Stage 6 — Draft + design.md review loop
 
-Iteration counter `N = 1`. Loop:
+The author and the reviewer are separate agents so that no agent grades its own draft. Iteration counter `N = 1`. Loop:
 
 ### 6a. Dispatch design-md-author
 
@@ -177,7 +177,7 @@ oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
-demo_paths: (none — leave empty by default; pass an existing ${repo_root}/services/*.md only if a stylistic peer genuinely fits the new brand. The early _demo-*.md fixtures have been removed.)
+demo_paths: (none — leave empty by default; pass an existing ${repo_root}/services/*.md only if a stylistic peer genuinely fits the new brand.)
 
 Follow your agent definition. Write {cache_dir}/draft.md.
 ```
@@ -195,7 +195,7 @@ cd "${repo_root}" && pnpm validate:draft .claude/cache/design-md/{slug}/draft.md
 ```
 
 - **Exit 0** → proceed to 6b, passing the machine report path (see the 6b prompt).
-- **Exit 1** (block issues) → do NOT dispatch the reviewer. Re-dispatch 6a with `prior_review_path` = the `review-machine-{N}.json` above (its `issues[]` uses the same `severity`/`section`/`fix` shape the author already consumes). Machine retries use a sub-counter **K (max 2) and do not increment N** — machine fixes are cheap and must not consume the semantic-review budget.
+- **Exit 1** (block issues) → do not dispatch the reviewer. Re-dispatch 6a with `prior_review_path` = the `review-machine-{N}.json` above (its `issues[]` uses the same `severity`/`section`/`fix` shape the author already consumes). Machine retries use a sub-counter **K (max 2) and do not increment N** — machine fixes are cheap and must not consume the semantic-review budget.
 - **K exhausted with blocks remaining** → dispatch 6b anyway; the reviewer receives the failing machine report and the normal loop/checkpoint rules take over (no new termination path).
 
 ### 6b. Dispatch design-md-reviewer
@@ -239,7 +239,7 @@ Read both files yourself instead of trusting `passed` alone: a round with a `blo
 
 ## Stage 7 — User checkpoint
 
-This is the gate **every** entry passes through — Stage 4c precedes it only when a design board is upstream. Show the user:
+This is the gate **every** entry passes through — Stage 4c precedes it only when a design board is upstream. It is the one mandatory checkpoint because the preview, the sidecar and the OG image are all built from the design.md approved here. Show the user:
 
 1. The tagline line (한 줄 소개; rules: `references/stitch-format.md`, "Standard section order"), on its own and before the draft, because it is the one sentence readers meet outside the entry. `design-md-skill-tagline.test.ts` holds this item ahead of the draft. Run `pnpm validate:draft .claude/cache/design-md/{slug}/draft.md` and show the `tagline:` line it prints: the character count over the limit, then the sentence as the reader sees it. Take the count from that line; do not count by eye. Say where the sentence is shown: the home list, the detail page header, the share card (its first sentence), the search description, the catalog index (`llms.txt`) and the RSS item. If the run reports a `tagline-*` block or warning, list it under the sentence.
 2. The current `draft.md` content (read it and display the full file inline, formatted as markdown — paste in code fences).
@@ -311,10 +311,10 @@ cd "${repo_root}" && pnpm validate:previews \
   --iteration {M} --json-out "${repo_root}/.claude/cache/design-md/{slug}/preview-review-machine-{M}.json"
 ```
 
-It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules that used to be reviewer judgment** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in **brotli** bytes, the form Vercel actually serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
+It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) **plus two content rules** — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in **brotli** bytes, the form the site serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
 
 - **Exit 0** → proceed to 9a3, then 9b with the machine report path.
-- **Exit 1** → do NOT dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter **K (max 2) and do not increment M**.
+- **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter **K (max 2) and do not increment M**.
 - **K exhausted with blocks remaining** → run 9a3 and dispatch 9b anyway; the normal non-blocking loop rules take over.
 
 Read `references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render contrast observation) and 9b (the preview reviewer dispatch).
@@ -419,17 +419,10 @@ Read `references/stage-13-report.md` now and follow it: it holds the report line
 ## Edge cases
 
 - **WebFetch blocked / paywalled** — research-collector halts with INSUFFICIENT_SOURCES, skill body re-prompts user (Stage 5).
-- **No Chromium at Stage 4b** — the browser check exits 3 (none installed, or the installed one will not start): tell the user the install command it prints and the reason beside it, and stop the run (cache kept). Neither the crawl nor the screen collection starts. Never install a browser mid-session. When the check itself fails (exit 1), stop the same way with what it printed.
-- **Docs-site crawl yields 0 pages / fails** — Stage 4b surfaces the failure via `AskUserQuestion`; research proceeds from `source_urls` alone with `crawl_corpus_path = "none"`.
 - **Design review never passes in 3 iterations** (score under 8, or a `block` still listed) — checkpoint shows the failing draft and verdict; user decides via AskUserQuestion.
-- **Render observation skipped (Stage 9a3)** — a run that reaches 9a3 has passed the Stage 4b browser check, so Chromium is normally there; if the browser still cannot start or the measurement breaks, the report says `render.skipped` with a reason; continue to 9b and carry the skip into the Stage 13 line. Never install a browser mid-session to make it run.
-- **Responsive overflow persists after 2 auto-fix attempts (Stage 12 step 11)** — surface it as a ⚠️ in the Stage 13 report (residual `breaks` + screenshot) and finish anyway. Non-blocking, consistent with the preview loop; the placed design.md and OG image are unaffected.
-- **Board cross-check finds a discrepancy (Stage 12, after the responsive sweep)** — surface it as a ⚠️ in the Stage 13 report, one line per finding, and finish anyway. Non-blocking like the responsive residue, but unlike it this one does **not** route back into the Stage 9a loop: the author cannot see the board, so an auto-fix moves a correct value onto a different wrong element instead of repairing anything. The placed design.md, sidecar and OG image are unaffected.
 - **User aborts at checkpoint** — leave cache intact, print resume path. Do not delete partial work.
-- **`pnpm build:og` fails** — Stage 11's error path. Do not auto-rollback the placed .md.
 - **Subagent missing expected output file** — retry once. Second failure aborts with diagnostic.
 - **External font dependencies** — tokens.css imports Pretendard from jsDelivr, and the placed preview may load further faces from other hosts (a font address key's CDN (`<stack>-src`), a brand's own server). Online-only assumption; flag it in the final report and name every external font host the preview loads.
-- **Preview HTML / logo cache policy** — `/preview/*` and `/logos/*` are served with `Cache-Control: no-cache` by `previewCacheHeadersPlugin` in `vite.config.ts` (both `vite dev` and `vite preview`). This prevents browsers heuristic-caching iframe HTML and logo files after entry edits — the cache trap that previously required users to hard-refresh after every preview/logo change. Per-entry HTML does NOT need its own `<meta http-equiv="Cache-Control">` (unreliable across browsers anyway); the server-level header is the source of truth. Production is different on purpose: nitro `routeRules` (`productionCacheRouteRules` in `src/lib/cache-headers.ts`) give `/logos/**` `public, max-age=604800, stale-while-revalidate=2592000` and `/preview/**` `public, max-age=3600, stale-while-revalidate=86400`, so a changed logo reaches returning visitors within at most 7 days + 30 days stale-while-revalidate (a first revisit inside the stale window still shows the old file once), and a changed preview within 1 hour + 1 day (no hard refresh needed locally; none can force one in production).
 
 ## Concurrent places
 
@@ -450,23 +443,11 @@ These stay in order, each for the reason given:
 - **Each reviewer's scoring**: one file sums the score, and the reviewer looks for contradictions across the whole document.
 - **The takedown check (Stage 4a) and the token sidecar (Stage 8)**: either can stop the run or send it back, so what follows waits for them.
 
-## What this skill must NOT do
+## What this skill must not do
 
 - Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in **Concurrent places** run at the same time.
-- Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).
+- Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.
 - Write outside `cache_dir` from any subagent. Subagents have constrained tool access for this reason; respect that.
 
-## Why this design
-
-- **Specialized subagents per role (vs. one general agent looping)**: author and reviewer are intentionally separated to avoid self-grading bias; a separate prompt produces noticeably stricter reviews even on the same model.
-- **Each stage uses a fixed model and effort**: every pipeline agent definition pins its model and effort by the nature of the work, and the table of which agent sits on which model and effort lives in one place, `DESIGN_MD_AGENT_TIERS`, which the contract test holds every definition to. Switching the session model or effort does not change any stage's tier. Following the session model meant raising it dragged cheap stages up with it, and every onboarding had to attach models to dispatches by hand. The preview reviewer can sit a tier lower because it scores from the machine-gate report (next bullet) rather than finding the mechanical issues itself.
-- **Machine gates before reviewer dispatches (6a2/9a2)**: every mechanically checkable rule lives in `pnpm validate:draft` / `pnpm validate:previews`, so reviewer quality degrades gracefully with model capability — a weaker reviewer model still receives deterministic findings instead of being trusted to "grep mentally".
-- **Colour conversion is a script (5b)**: the author agent has no way to run code and cannot compute OKLCH by hand, so the conversion happens once, with the converter the validators use, and the author and the reviewer read the same table.
-- **One rendered observation inside the loop (9a3)**: no subagent can render, so before 9a3 the first render happened at Stage 12, after the loop had closed. 9a3 runs the CI contrast harness on the staged file and writes into the same machine report, so the reviewer gains a measured input without a second channel. It reports and never blocks — see ADR 0009.
-- **Single mandatory checkpoint at design.md (plus a conditional one upstream of it)**: in this pipeline the preview is built *from* the approved design.md, so the design.md is upstream of everything after the checkpoint. Locking it after one approval gate gives the user maximum control with minimum interruption. This ordering describes what this pipeline produces, not every entry: when an entry's design.md and preview were both transcribed from a Claude Design handoff bundle, the bundle is upstream of both, and the design.md's silence is not evidence against the preview (`.claude/skills/preview-prose-audit/SKILL.md`). **The gate follows the upstream**, which is why Stage 4c exists and why it is conditional: when a board sits above the design.md, approving only the design.md approves a transcription of something the user never saw, and a faithful transcription of a wrong board passes Stage 7 looking entirely consistent.
-- **Stitch v0.1 standard sections**: every catalog entry follows the Stitch v0.1 structure (English headings, OKLCH tokens, citation hygiene). The early `_demo-*.md` fixtures that used Korean editorial headings have been removed; if older entries surface in git history they are superseded.
-- **OKLCH everywhere, never hex**: downstream LLMs (which are the primary audience for design.md) reason about lightness/chroma/hue components more reliably than hex codes.
-- **File-presence state encoding**: simpler than a state.json for v1; resumable because the cache dir's contents fully describe pipeline progress.
-- **Steps that do not read each other run at the same time (Concurrent places)**: the order that matters is the one where a step reads another's result, author before reviewer above all, so that is the only order the skill keeps. The OG image reads nothing Stage 9 writes (`services/*.md`, the placed logo, its own fonts), so it no longer waits for the preview loop and the placed preview. It still has to finish before the render measurement and the registration tests: both load the CPU, and a registration test has timed out with the build beside it. Waiting there also brings a failed build to the person before Stage 10, instead of after the entry is registered. The `llms.txt` request of Stage 12 needs only the server, not the page the browser steps hold, so it runs beside them.
