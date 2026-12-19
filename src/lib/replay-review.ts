@@ -136,10 +136,10 @@ export function parseAnswers(json: unknown): Array<Answer> {
   if (!Array.isArray(json))
     throw new Error("--answers must hold a list of { id, pattern }")
   // The items are not checked against this type; the typeof checks below are.
-  const items = json as Array<{ id?: string; pattern?: string }>
+  const items = json as Array<{ id?: string; pattern?: string } | null>
   return items.map((item, i) => {
     const where = `answer ${i + 1}`
-    if (typeof item.id !== "string" || typeof item.pattern !== "string") {
+    if (typeof item?.id !== "string" || typeof item.pattern !== "string") {
       throw new Error(`${where} needs a string id and a string pattern`)
     }
     try {
@@ -160,4 +160,17 @@ export function parseStrip(value: string): Array<number> {
     }
     return Number(part)
   })
+}
+
+/**
+ * Reads --label. The label names a folder that is emptied before the runs, so it
+ * must not name the clone, the output folder itself or a path outside it.
+ */
+export function parseLabel(value: string): string {
+  if (!/^[A-Za-z0-9_-]+$/.test(value) || value === "repo") {
+    throw new Error(
+      `--label takes letters, digits, - and _ other than "repo", not "${value}"`
+    )
+  }
+  return value
 }

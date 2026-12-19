@@ -5,6 +5,7 @@ import {
   formatScore,
   harnessNote,
   parseAnswers,
+  parseLabel,
   parseStrip,
   scoreReviews,
   stripEvidence,
@@ -146,6 +147,7 @@ describe("parseAnswers", () => {
   it("rejects a pattern that is not a regular expression before any run starts", () => {
     expect(() => parseAnswers([{ id: "a", pattern: "(" }])).toThrow(/answer 1/)
     expect(() => parseAnswers({ id: "a" })).toThrow(/list/)
+    expect(() => parseAnswers([null])).toThrow(/answer 1/)
   })
 })
 
@@ -158,5 +160,17 @@ describe("parseStrip", () => {
   it("rejects anything but positive whole numbers instead of looking for PR 0", () => {
     expect(() => parseStrip("851,")).toThrow(/--strip/)
     expect(() => parseStrip("#851")).toThrow(/--strip/)
+  })
+})
+
+describe("parseLabel", () => {
+  it("accepts a plain folder name", () => {
+    expect(parseLabel("old-1_b")).toBe("old-1_b")
+  })
+
+  it("rejects names whose folder would be the clone, the output folder or outside it", () => {
+    for (const bad of ["repo", "", ".", "..", "../x", "a/b", "a\\b"]) {
+      expect(() => parseLabel(bad)).toThrow(/--label/)
+    }
   })
 })

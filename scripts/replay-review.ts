@@ -10,9 +10,9 @@
 // branches and this machine's memory cannot leak the answers. gh is blocked;
 // the diff and commit log come from git, named in the system prompt.
 //
-// --base defaults to the merge base of --head and origin/main; the bot reads
-// the diff as base...head, so a later base adds nothing from main.
-// --model and --effort replace the workflow's, to compare models on one prompt. --workflow and
+// --base defaults to the merge base of --head and origin/main and must be an
+// ancestor of --head. --model and --effort replace the workflow's, to compare
+// models on one prompt. --label names the output folder of these runs. --workflow and
 // --standards are git refs to read those files from: the working tree when
 // --workflow is omitted (the prompt being measured), origin/main for the
 // standards. --strip drops the standards' evidence bullets for those PRs,
@@ -40,6 +40,7 @@ import {
   formatScore,
   harnessNote,
   parseAnswers,
+  parseLabel,
   parseStrip,
   scoreReviews,
   stripEvidence,
@@ -88,10 +89,12 @@ const base = git([
   "--verify",
   values.base ?? git(["merge-base", head, "origin/main"]).trim(),
 ]).trim()
+// The clone keeps only the history of --head, so a base outside it is gone there.
+if (spawnSync("git", ["merge-base", "--is-ancestor", base, head]).status !== 0)
+  fail(`--base ${base.slice(0, 8)} is not an ancestor of --head`)
 const runs = Number(values.runs)
 if (!Number.isInteger(runs) || runs < 1)
   fail("--runs must be a positive whole number")
-const label = values.label
 const outDir =
   values.out ?? join(tmpdir(), "ko-design-md-replay", head.slice(0, 8))
 const repo = join(outDir, "repo")
@@ -105,9 +108,11 @@ const step = {
   model: values.model ?? ciStep.model,
   effort: values.effort ?? ciStep.effort,
 }
+let label = ""
 let strip: Array<number> = []
 let answers: ReturnType<typeof parseAnswers> | undefined
 try {
+  label = parseLabel(values.label)
   strip = parseStrip(values.strip)
   // Read before the runs, so a bad file stops the replay before it costs anything.
   if (values.answers)
