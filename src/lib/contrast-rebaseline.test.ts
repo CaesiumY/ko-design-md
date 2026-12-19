@@ -24,7 +24,7 @@ const JUDGEMENT = [
   "같은 날 main 의 CI(run `999`)는 `gradient 5` 였다.",
   "세 재집계(run `100` · 2026-10-26, run `111` · 2026-11-01)의 읽기에서도 그 구간은 비어 있었다.",
   "**어느 슬러그부터 (2026-11-01 재집계 기준).** toss 부터 본다.",
-]
+] as const
 
 const DOC = [
   "# 프리뷰 대비 기준선",
@@ -460,11 +460,128 @@ describe("rebaseline", () => {
     expect(remaining.join("\n")).toMatch(/「슬러그별 총계」.*run `222`/)
   })
 
+  it("writes the day the run was created beside the run, in the totals sentence and the three dated headings", () => {
+    const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
+    expect(got.files.doc).toContain(
+      "마지막으로 전수 갱신한 것은\n2026-12-19 이다(run `222`)."
+    )
+    expect(got.files.doc).toContain(
+      "## 발행색끼리의 경계선 (2026-09-27 · 재집계 2026-12-19)"
+    )
+    expect(got.files.doc).toContain(
+      "## 미달의 발행색 분류 (2026-10-16 · 재집계 2026-12-19)"
+    )
+    expect(got.files.doc).toContain(
+      "**어느 슬러그부터 (2026-12-19 재집계 기준).** toss 부터 본다."
+    )
+    expect(got.remaining.join("\n")).not.toContain("「슬러그별 총계」")
+    expect(got.remaining.join("\n")).toMatch(
+      /「어느 슬러그부터」.*already names/
+    )
+  })
+
+  it("leaves the recount lists alone when the run's bands do not hold the shape they state", () => {
+    // Run 222's fail reading sits well away from every token, so the fail band
+    // the lists call non-empty is empty here.
+    const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
+    expect(got.files.doc).toContain(JUDGEMENT[1])
+    expect(got.remaining.join("\n")).toContain("did not hold the shape")
+  })
+
+  it("asks for a run an earlier rebaseline on the branch added, whether or not this run joined the lists", () => {
+    const earlier = (input: RebaselineInput) =>
+      ok(input).remaining.some((r) => r.includes("earlier rebaseline"))
+    expect(earlier({ ...INPUT, measuredOn: "2026-12-19" })).toBe(true)
+    expect(earlier(INPUT)).toBe(true)
+  })
+
+  it("says the moved rows need the base read by hand when the base's record is missing", () => {
+    const item = (input: RebaselineInput) =>
+      ok(input).remaining.find((r) => r.startsWith("the PR body"))
+    expect(item(INPUT)).toContain("could not be read")
+    expect(
+      item({ ...INPUT, baseBaseline: baselineSource(NEW_TOTALS) })
+    ).toContain('"against the base" lines above')
+  })
+
+  it("names the recorded run and the new one for the PR body", () => {
+    const item = ok(INPUT).remaining.find((r) => r.startsWith("the PR body"))
+    expect(item).toContain("`111`")
+    expect(item).toContain("`222`")
+  })
+
+  it("lists the rows that differ from the base's record, apart from those that moved here", () => {
+    const base = baselineSource(DOC.split("\n").slice(7, 17))
+    expect(ok({ ...INPUT, baseBaseline: base }).movedFromBase).toEqual(
+      ok(INPUT).moved
+    )
+    expect(ok(INPUT).movedFromBase).toEqual([])
+    expect(
+      ok({ ...INPUT, baseBaseline: baselineSource(NEW_TOTALS) }).movedFromBase
+    ).toEqual(["ratchet rows moved: none"])
+  })
+
   it("says nothing moved and nothing is left when the record already holds the run", () => {
     const once = ok(INPUT).files
     const again = ok({ ...INPUT, files: once })
     expect(again.moved).toEqual(["ratchet rows moved: none"])
     expect(again.remaining).toEqual([])
+  })
+})
+
+describe("the dated recount lists", () => {
+  const emptyPairs = {
+    table: [PAIR_HEADER, PAIR_RULE].join("\n"),
+    total: 0,
+    both: 0,
+  }
+  // Two lists in the borderline section and one in the fail section, as the
+  // real record has them; the first in the older `run … · date` form.
+  const doc = DOC.replace(
+    JUDGEMENT[1],
+    `${JUDGEMENT[1]}\n합성 띠도 재집계(run \`111\`(2026-11-01))에서 비었다.`
+  ).replace(
+    JUDGEMENT[2],
+    `재집계(run \`111\`(2026-11-01))의 fail 읽기에는 그 구간에 든 것이 있었다.\n${JUDGEMENT[2]}`
+  )
+  const write = (from: string, bandsHeld: boolean) =>
+    rewriteRecord(
+      { doc: from, baseline: FILES.baseline },
+      {
+        run: "222",
+        totals: NEW_TOTALS.join("\n"),
+        borderline: emptyPairs,
+        fail: emptyPairs,
+        held: renderHeldReasons({ tally: [], held: 0, run: "222" }),
+        measuredOn: "2026-12-19",
+        bandsHeld,
+      }
+    )
+
+  it("adds the run with its day to all three when the bands held", () => {
+    const got = write(doc, true)
+    expect(got.reasons).toEqual([])
+    expect(got.doc).toContain(
+      "세 재집계(run `100` · 2026-10-26, run `111` · 2026-11-01, run `222`(2026-12-19))의"
+    )
+    expect(got.doc).toContain(
+      "합성 띠도 재집계(run `111`(2026-11-01), run `222`(2026-12-19))에서 비었다."
+    )
+    expect(got.doc).toContain(
+      "재집계(run `111`(2026-11-01), run `222`(2026-12-19))의 fail 읽기에는"
+    )
+  })
+
+  it("adds the run once, however often it is written", () => {
+    const once = write(doc, true).doc
+    expect(write(once, true).doc).toBe(once)
+  })
+
+  it("leaves all three as they were when the bands did not hold", () => {
+    const got = write(doc, false)
+    expect(got.reasons).toEqual([])
+    expect(got.doc).toContain(JUDGEMENT[1])
+    expect(got.doc).not.toContain("run `222`(2026-12-19)")
   })
 })
 
@@ -498,5 +615,30 @@ describe("the places it writes, in the real record", () => {
       }
     )
     expect(got.reasons).toEqual([])
+  })
+
+  it("finds every dated place once, and the three recount lists, in the document", () => {
+    const emptyPairs = {
+      table: [PAIR_HEADER, PAIR_RULE].join("\n"),
+      total: 0,
+      both: 0,
+    }
+    const got = rewriteRecord(
+      {
+        doc: read("docs/preview-contrast-baseline.md"),
+        baseline: read("src/lib/contrast-baseline.ts"),
+      },
+      {
+        run: "1",
+        totals: BASELINE_TABLE,
+        borderline: emptyPairs,
+        fail: emptyPairs,
+        held: renderHeldReasons({ tally: [], held: 0, run: "1" }),
+        measuredOn: "2099-01-01",
+        bandsHeld: true,
+      }
+    )
+    expect(got.reasons).toEqual([])
+    expect(got.doc.match(/run `1`\(2099-01-01\)\)/g)).toHaveLength(3)
   })
 })

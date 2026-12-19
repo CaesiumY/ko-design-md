@@ -122,6 +122,10 @@ jobs:
     # baseline drift no PR caused; pinned, it is a PR that updates the baseline
     # with it.
     runs-on: ubuntu-24.04
+    # Checkout reads the code; each PR run asks the compare API whether the
+    # head holds its base (the step below).
+    permissions:
+      contents: read
     # Far above a healthy run. The cap is for the apt mirror crawling, so that
     # a stalled download ends as a failure instead of running to the 6-hour
     # default.
@@ -290,8 +294,37 @@ jobs:
       # no text asks the browser for, and fails on one that is not on
       # UNUSED_FONT_DECLARATIONS (ADR 0021). Exit 3 covers it too, in a section
       # of its own in the log.
+      #
+      # On a PR whose head lacks commits of its base, the run's report cannot
+      # be rebaselined from: `pnpm audit:contrast:rebaseline` refuses a branch
+      # that does not hold its base. A failed gate says so as an error line in
+      # the failed log, where whoever reads the failure looks first; a passed
+      # gate says it as a warning, since a palette-only PR rebaselines from a
+      # run that passes.
       - name: Contrast baseline
-        run: pnpm gate:contrast --report-out .claude/cache/contrast-report.md --json-out .claude/cache/contrast-findings.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          pnpm gate:contrast --report-out .claude/cache/contrast-report.md --json-out .claude/cache/contrast-findings.json || status=$?
+          if [ -n "$BASE_SHA" ]; then
+            # On failure gh prints the error body to stdout; it is not a count.
+            if ! behind=$(gh api "repos/$REPO/compare/$BASE_SHA...$HEAD_SHA" --jq .behind_by 2>/dev/null); then
+              behind=unknown
+            fi
+            behind=${behind:-unknown}
+            if [ "$behind" = unknown ]; then
+              echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; pnpm audit:contrast:rebaseline checks it before writing."
+            elif [ "$behind" != 0 ] && [ "$status" -eq 0 ]; then
+              echo "::warning title=Not rebaselinable::The PR head is $behind commit(s) behind its base, so this run's contrast-report cannot be rebaselined from, though the gate passed. Merge the base and push before rebaselining from this PR."
+            elif [ "$behind" != 0 ]; then
+              echo "::error title=Not rebaselinable::The PR head is $behind commit(s) behind its base, so this run's contrast-report cannot be rebaselined from. Merge the base, push, and rebaseline with the run CI makes for that push."
+            fi
+          fi
+          exit "$status"
 
       # Uploaded whichever way the gate went: the report carries every row that
       # is not a pass, with the colour pair beside each ratio, which is what a
