@@ -43,11 +43,10 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 ## 기여 관례
 
-- 커밋은 DCO 서명(`git commit -s`)을 단다. 서명이 없으면 CI 의 DCO 검사가 막는다.
+- 커밋은 DCO 서명(`git commit -s`)을 단다.
 - PR 과 이슈 본문의 첫 1~3줄은 쉬운 말 요약이다. 무엇이 바뀌는지, 왜, 독자에게 무엇이 달라지는지를 함수명, 규칙 ID,
-  단계 번호 없이 쓰고, 저장소 은어(`block`, 게이트, 사이드카, 상류 등)는 괄호로 한 줄 풀이한다. 리뷰하는 사람이 diff 를
-  열기 전에 무엇을 볼지 정하게 하기 위해서다. 맨 위에 이슈 연결 줄(`Closes #N`, `Refs #N`, `Part of #N`,
-  `Blocked by:`)이 있으면 요약은 그 줄들 다음에 둔다. 이슈는 `gh issue create` 로 손수 쓰는 본문만 해당한다(웹 폼
+  단계 번호 없이 쓰고, 저장소 은어(`block`, 게이트, 사이드카, 상류 등)는 괄호로 한 줄 풀이한다. 맨 위에 이슈 연결 줄(`Closes #N`, `Refs #N`, `Part of #N`,
+  `Blocked by:` 같은 줄)이 있으면 요약은 그 줄들 다음에 둔다. 이슈는 `gh issue create` 로 손수 쓰는 본문만 해당한다(웹 폼
   이슈는 제외, `docs/agents/issue-tracker.md`).
 - 에이전트가 쓰는 PR 본문은 그 요약 아래에 Summary, Evidence, Merge Danger 세 절을 둔다([mattpocock/skills](https://github.com/mattpocock/skills) 의
   `/pr` 틀). Summary 는 바뀐 것을 가장 작은 그림(diff 스케치, 트리, 흐름)으로 보이고, Evidence 는 전과 후의 증거와 돌린 검사의
