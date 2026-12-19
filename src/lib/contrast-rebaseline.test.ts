@@ -3,7 +3,12 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { BASELINE_TABLE } from "./contrast-baseline"
 import { paletteFingerprint, paletteOf } from "./contrast-pairs"
-import { rebaseline, remainingWork, rewriteRecord } from "./contrast-rebaseline"
+import {
+  bandsHoldListedShape,
+  rebaseline,
+  remainingWork,
+  rewriteRecord,
+} from "./contrast-rebaseline"
 import { renderHeldReasons } from "./contrast-report"
 import type { RebaselineInput, RecordFiles } from "./contrast-rebaseline"
 import type { Finding } from "./contrast-report"
@@ -653,5 +658,30 @@ describe("the places it writes, in the real record", () => {
     )
     expect(got.reasons).toEqual([])
     expect(got.doc.match(/run `1`\(2099-01-01\)\)/g)).toHaveLength(3)
+  })
+})
+
+describe("bandsHoldListedShape", () => {
+  const held = {
+    borderline: { inBand: 0, compositeInBand: 0 },
+    fail: { inBand: 2, compositeInBand: 1 },
+  }
+
+  it("holds when the borderline bands are empty and the fail bands are not", () => {
+    expect(bandsHoldListedShape(held.borderline, held.fail)).toBe(true)
+  })
+
+  it.each([
+    ["a borderline reading in the direct band", { inBand: 1 }, {}],
+    ["a borderline reading in the composite band", { compositeInBand: 1 }, {}],
+    ["no fail reading in the direct band", {}, { inBand: 0 }],
+    ["no fail reading in the composite band", {}, { compositeInBand: 0 }],
+  ])("does not hold with %s alone", (_, borderline, fail) => {
+    expect(
+      bandsHoldListedShape(
+        { ...held.borderline, ...borderline },
+        { ...held.fail, ...fail }
+      )
+    ).toBe(false)
   })
 })

@@ -353,6 +353,19 @@ function movedRows(before: Array<SlugTotals>, after: Array<SlugTotals>) {
     : [`ratchet rows moved: ${count}, in ${[...slugs].join(", ")}`, ...out]
 }
 
+type Band = { inBand: number; compositeInBand: number }
+
+/**
+ * Whether the run's tolerance bands keep the shape the dated recount lists
+ * state: the borderline readings leave both bands empty, the fail readings
+ * fill both. Only then is the run added to those lists.
+ */
+export const bandsHoldListedShape = (borderline: Band, fail: Band): boolean =>
+  borderline.inBand === 0 &&
+  borderline.compositeInBand === 0 &&
+  fail.inBand > 0 &&
+  fail.compositeInBand > 0
+
 /**
  * What the rewrite does not write: the prose a person writes against the new
  * numbers. Each names where it is.
@@ -623,13 +636,7 @@ export function rebaseline(input: RebaselineInput): RebaselineResult {
     ])
   const borderlineBand = band("borderline")
   const failBand = band("fail")
-  // The shape the dated recount lists state: the borderline readings leave
-  // both bands empty, the fail readings do not.
-  const bandsHeld =
-    borderlineBand.inBand === 0 &&
-    borderlineBand.compositeInBand === 0 &&
-    failBand.inBand > 0 &&
-    failBand.compositeInBand > 0
+  const bandsHeld = bandsHoldListedShape(borderlineBand, failBand)
   const written = rewriteRecord(input.files, {
     run: input.run,
     totals,
