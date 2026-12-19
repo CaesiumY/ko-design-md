@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
 import {
+  brandNames,
   checkWorkflowScript,
   unnamedWorkflowCalls,
   workflowNamesIn,
@@ -245,6 +246,7 @@ describe("checkWorkflowScript", () => {
     expect(check("라인업 화면")).toEqual([])
     expect(check("라인에서 쓰는")).not.toEqual([])
     expect(check("라인처럼")).not.toEqual([])
+    expect(check("라인 높이")).toEqual([])
     expect(problems(GOOD.replace("opus 라는 낱말이", "토스트 낱말이"))).toEqual(
       []
     )
@@ -275,6 +277,33 @@ describe("checkWorkflowScript", () => {
 
   it("catches a script with no agent call", () => {
     expect(problems(script("return 1")).join("\n")).toMatch(/agent/)
+  })
+})
+
+describe("brandNames", () => {
+  it.each([
+    ["삼성 One UI", ["삼성 One UI", "삼성"]],
+    ["LG전자", ["LG전자", "LG"]],
+    ["KB국민은행", ["KB국민은행", "KB", "국민은행"]],
+    [
+      "Kyobo Design System (KDS)",
+      ["Kyobo Design System (KDS)", "Kyobo", "KDS"],
+    ],
+    ["11번가", ["11번가"]],
+    ["Vibrant", []],
+    ["SOCAR Frame 2.0", ["SOCAR Frame 2.0", "SOCAR"]],
+  ])("takes the pieces of %s", (name, names) => {
+    expect(brandNames(name)).toEqual(names)
+  })
+
+  it("holds an all-caps name to its capitals", () => {
+    const check = (text: string) =>
+      checkWorkflowScript(GOOD.replace("opus 라는 낱말이", text), {
+        tiers: WORKFLOW_TIERS,
+        brands: brandNames("LINE Design System"),
+      })
+    expect(check("LINE 화면")).not.toEqual([])
+    expect(check("line height")).toEqual([])
   })
 })
 

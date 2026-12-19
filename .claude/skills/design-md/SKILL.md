@@ -111,7 +111,7 @@ mkdir -p .claude/cache/design-md/{slug}
 
 This directory holds all intermediate artifacts. It's gitignored (`.claude/cache/` was added to `.gitignore` when the skill was installed) so partial work won't leak into PRs.
 
-**Workflow check, before Stage 4a.** Board prep runs its agents through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. If the `Workflow` tool is not among your tools, tell the user that this session cannot run workflows and so cannot run board prep, and stop the run (cache kept). Otherwise run the environment check in `.claude/skills/design-md/references/board-prep-research.md`: one agent reads a picture in the cache and writes its answer back, and a script holds the answer to the picture. When the check fails, stop the run the same way, with what it printed.
+**Workflow check, before Stage 4a.** Board prep runs its agents through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. If the `Workflow` tool is not among your tools, tell the user that this session cannot run workflows and so cannot run board prep, and stop the run (cache kept). Otherwise run the environment check in `.claude/skills/design-md/references/board-prep-research.md`: one agent reads a picture in the cache and writes its answer back, and a script holds the answer to the picture. When the check fails (exit 3) or breaks (exit 1), stop the run the same way, with what it printed; on exit 2 (a bad call) follow that file and run the check again from its first step.
 
 ### Stage 4a — Logo asset resolution
 
@@ -794,6 +794,7 @@ Print a summary message containing:
 
 - **WebFetch blocked / paywalled** — research-collector halts with INSUFFICIENT_SOURCES, skill body re-prompts user (Stage 5).
 - **No Chromium at Stage 4b** — the browser check exits 3 (none installed, or the installed one will not start): tell the user the install command it prints and the reason beside it, and stop the run (cache kept). Neither the crawl nor the screen collection starts. Never install a browser mid-session. When the check itself fails (exit 1), stop the same way with what it printed.
+- **Workflow tool missing or the workflow check fails (Stage 4)** — tell the user that this session cannot run board prep, with what the check printed, and stop the run (cache kept). Exit 2 is a bad call, not a failure: run the check again from its first step.
 - **Docs-site crawl yields 0 pages / fails** — Stage 4b surfaces the failure via `AskUserQuestion`; research proceeds from `source_urls` alone with `crawl_corpus_path = "none"`.
 - **Design review never passes in 3 iterations** (score under 8, or a `block` still listed) — checkpoint shows the failing draft and verdict; user decides via AskUserQuestion.
 - **Render observation skipped (Stage 9a3)** — a run that reaches 9a3 has passed the Stage 4b browser check, so Chromium is normally there; if the browser still cannot start or the measurement breaks, the report says `render.skipped` with a reason; continue to 9b and carry the skip into the Stage 13 line. Never install a browser mid-session to make it run.

@@ -155,14 +155,46 @@ const PATH_PATTERNS: Array<[string, RegExp]> = [
 // 토스뱅크), so only the start is bounded; that keeps 라인 out of 가이드라인.
 // Plain words that start with a name are taken out before matching. A name
 // that is itself a plain word (구름, 라인) still matches.
-const PLAIN_WORDS = ["토스트", "라인업", "리디자인"]
+const PLAIN_WORDS = ["토스트", "라인업", "리디자인", "라인 높이", "라인 하이트"]
 
+// An all-caps name (LINE, SEED, KB) matches only in capitals, so the plain
+// words it spells (line, seed) stay usable.
 const brandPattern = (brand: string) => {
   const text = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  return /^[\x20-\x7e]+$/.test(brand)
-    ? new RegExp(`(?<![\\w-])${text}(?![\\w-])`, "i")
-    : new RegExp(`(?<![가-힣])${text}`)
+  if (!/^[\x20-\x7e]+$/.test(brand)) return new RegExp(`(?<![가-힣])${text}`)
+  const flags = /^[A-Z0-9]+$/.test(brand) ? "" : "i"
+  return new RegExp(`(?<![\\w-])${text}(?![\\w-])`, flags)
 }
+
+// Words in catalog names that say what a thing is, not whose it is.
+const NAME_WORDS = [
+  "design",
+  "system",
+  "ui",
+  "one",
+  "for",
+  "global",
+  "family",
+  "service",
+  "frame",
+  "shop",
+  "vibrant",
+  "전자",
+]
+
+/**
+ * The names a catalog name stands for: the whole name and each Latin or
+ * Hangul run in it (삼성 One UI → 삼성, LG전자 → LG, Kyobo Design System (KDS)
+ * → Kyobo, KDS), less the words in `NAME_WORDS` (a one-word name such as
+ * Vibrant included).
+ */
+export const brandNames = (name: string): Array<string> =>
+  [
+    name,
+    ...(
+      name.match(/[0-9]*[A-Za-z][A-Za-z0-9]*|[0-9]*[가-힣][가-힣0-9]*/g) ?? []
+    ).filter((w) => w !== name && w.length > 1),
+  ].filter((w) => !NAME_WORDS.includes(w.toLowerCase()))
 
 /** Every wiring problem in one saved workflow script; empty when it passes. */
 export function checkWorkflowScript(

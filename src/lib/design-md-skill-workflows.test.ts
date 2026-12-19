@@ -9,6 +9,7 @@ import {
   readRepoFile,
 } from "./skill-asset-paths"
 import {
+  brandNames,
   checkWorkflowScript,
   unnamedWorkflowCalls,
   workflowNamesIn,
@@ -33,21 +34,48 @@ const prose = () => [
     .map((f) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)),
 ]
 
-// Slugs that are plain English words a prompt may use; their names still count.
+// Plain English words a prompt may use that are also a slug or a design
+// system's name; the entries' Korean names still count.
 const WORD_SLUGS = ["bezier", "greeting", "remember", "wanted"]
 
-// Catalog slugs and the names their entries carry: what a script must not say.
-const brands = () =>
-  readdirSync(join(process.cwd(), "services"))
+// What people call a brand that no catalog file carries: short names, Latin
+// spellings, the company behind it and the front of a name (교보 of 교보문고).
+const NICKNAMES = [
+  "배민",
+  "우아한형제들",
+  "Woowa",
+  "멋사",
+  "Samsung",
+  "goorm",
+  "Karrot",
+  "Daangn",
+  "야놀자",
+  "Yanolja",
+  "Naver",
+  "네이버",
+  "교보",
+  "스파르타",
+]
+
+// Catalog slugs, the names their entries carry and the pieces of those names:
+// what a script must not say.
+const brands = () => [
+  ...NICKNAMES,
+  ...readdirSync(join(process.cwd(), "services"))
     .filter((f) => f.endsWith(".md"))
     .flatMap((f) => {
-      const slug = f.replace(/\.md$/, "")
-      const name = /^name:\s*(.+?)\s*$/m.exec(readRepoFile(`services/${f}`))
+      const text = readRepoFile(`services/${f}`)
+      const field = (key: string) =>
+        new RegExp(`^${key}:\\s*(.+?)\\s*$`, "m").exec(text)?.[1]
       return [
-        ...(WORD_SLUGS.includes(slug) ? [] : [slug]),
-        ...(name?.[1] ? [name[1]] : []),
+        f.replace(/\.md$/, ""),
+        ...[field("name"), field("design_system_name")].flatMap((n) =>
+          n ? brandNames(n) : []
+        ),
       ]
     })
+    .filter((b) => !WORD_SLUGS.includes(b.toLowerCase())),
+]
 
 describe("/design-md saved workflows", () => {
   it("has saved scripts to check", () => {

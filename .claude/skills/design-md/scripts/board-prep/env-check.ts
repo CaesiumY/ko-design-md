@@ -13,17 +13,17 @@ export const ENV_CHECK_DIR = "board-prep/env-check"
 export const PROBE_FILE = "probe.png"
 /** The agent writes `{"code": "…"}` here. */
 export const ANSWER_FILE = "answer.json"
-/**
- * Where the code is kept: the OS temp folder, outside the repository, so an
- * agent reading the entry cache cannot find the answer next to the picture.
- * One file per entry cache, so two onboardings do not share a code.
- */
 // Windows paths match without regard to case, so prepare and verify agree.
 const cacheKey = (cacheDir: string) =>
   process.platform === "win32"
     ? resolve(cacheDir).toLowerCase()
     : resolve(cacheDir)
 
+/**
+ * Where the code is kept: the OS temp folder, outside the repository, so an
+ * agent reading the entry cache cannot find the answer next to the picture.
+ * One file per entry cache, so two onboardings do not share a code.
+ */
 export const codeFileFor = (cacheDir: string) =>
   join(
     tmpdir(),
