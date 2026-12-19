@@ -958,7 +958,7 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     blockers: [],
     ratio: 3.95,
   },
-  // `.badge` draws the glyphs on the wash itself: held, `overlay` and
+  // `.badge` is `.tag` with the glyphs drawn on the wash itself: held, `overlay` and
   // `pseudo-background`, where it would read 7.37.
   {
     id: "text under a wash that draws glyphs of its own",

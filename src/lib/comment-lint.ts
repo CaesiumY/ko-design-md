@@ -86,11 +86,12 @@ function isColour(prose: string, index: number, match: string): boolean {
 const PAST_TENSE =
   /(?<!\b(?:is|are|be|being|get|gets|is[’']?n[’']?t|are[’']?n[’']?t|(?:has|have)\s+been)\s+(?:(?!(?:was|were|i|we|you|they|he|she|it)\b)\w+\s+){0,2}|[’'](?:s|re)\s+)\bused to\b|\b(?:no longer|previously|formerly)\b|이전에는|이전엔|예전에는|예전엔|기존에는|원래는/gi
 
-// A path with a code file or document extension and a line number. Lines move
-// with every edit to the file named, and nothing reruns the reference, so it
-// goes stale without a test failing. Read in code spans as well as prose.
+// A path with a code file or document extension and a line number after it.
+// Lines move with every edit to the file named, and nothing reruns the
+// reference, so it goes stale without a test failing. Read in code spans as
+// well as prose.
 const FILE_LINE_REFERENCE =
-  /[\w./-]+\.(?:md|ts|tsx|js|mjs|json|html|css|ya?ml):\d+(?::\d+)?\b/g
+  /[\w./-]+\.(?:mdx?|[cm]?[jt]sx?|json|html|css|ya?ml)(?::L?\d+(?::\d+)?|#L\d+)\b/g
 
 const MAX_LINE = 100
 

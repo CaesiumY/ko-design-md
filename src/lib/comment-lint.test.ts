@@ -207,11 +207,22 @@ describe("lintComments", () => {
     const source = [
       "// The footer slot is set at services/krds.md:486.",
       "// See `src/lib/contrast.ts:120` for the knee.",
+      "// GitHub links it as services/krds.md#L486, or krds.md:L236.",
+      "// Other extensions count too: entry.mts:12, card.jsx:3.",
+      "// So do a column, krds.md:L12:3, and a range link, krds.md#L10-L20.",
       "// A time like 10:30 and a port like localhost:3000 are not lines.",
+      "// Nor is a heading anchor, krds.md#lists, or a bare file, krds.md.",
+      "// Nor README.md#L with no line, v1.2.3:4, or an upper-case file.MD:3.",
     ].join("\n")
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "file and line reference: services/krds.md:486" },
       { line: 2, reason: "file and line reference: src/lib/contrast.ts:120" },
+      { line: 3, reason: "file and line reference: services/krds.md#L486" },
+      { line: 3, reason: "file and line reference: krds.md:L236" },
+      { line: 4, reason: "file and line reference: entry.mts:12" },
+      { line: 4, reason: "file and line reference: card.jsx:3" },
+      { line: 5, reason: "file and line reference: krds.md:L12:3" },
+      { line: 5, reason: "file and line reference: krds.md#L10" },
     ])
   })
 
