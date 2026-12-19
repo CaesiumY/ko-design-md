@@ -342,7 +342,7 @@ other eleven design notes. remember shipped 61% of its rendered text as explanat
 
 ## Typography & display face
 
-The preview shows the faces the brand uses, body text included. The runtime (`tokens.css`) bundles **Pretendard Variable** and applies it to `body`, which is right only when the design.md names no other face. When its `fonts:` stacks or `## Typography` name something else — a body face, a display face, a code face, or a face for particular spots such as prices or buttons — you MUST surface it, or that text silently renders in Pretendard (the gap that shipped on `wanted`):
+The preview shows the faces the brand uses, body text included. The runtime (`tokens.css`) bundles **Pretendard Variable** and applies it to `body`, which is right only when the design.md names no other face. When its `fonts:` stacks or `## Typography` name something else — a body face, a display face, a code face, or a face for particular spots such as prices or buttons — surface it, or that text silently renders in Pretendard (the gap that shipped on `wanted`):
 
 1. **Load every address the design.md gives.** Each top-level frontmatter key named after a `fonts:` stack with `-src` after it (`font-display-src`, `font-sans-src`, `font-mono-src`, or another stack's, such as `kr-sans-src`) is a face this preview loads. Load all of them — the deterministic gate blocks the preview when it finds one missing. They go in `preview.html`'s `<head>`, right after the tokens.css link — a **brand-specific** load that goes in the brand's own HTML, NEVER in the shared `/preview/_runtime/tokens.css` (that would leak the face onto every other catalog entry):
    ```html
@@ -414,7 +414,7 @@ A preview with CSS motion — `@keyframes`, or any `animation` or `transition` d
 - Override `--background`, `--foreground`, `--primary`, `--accent`, etc. with **brand-specific OKLCH values**.
 - For dark mode, choose **brand-appropriate** dark surfaces (a warm brand needs a warm dark, not gray) and adjust primary lightness +5–10 for sufficient contrast.
 - **The dark sheet holds only what changes in dark, as token redefinitions.** Under `[data-theme="dark"]`, redefine your custom properties (the `--pv-` variables follow them, since they reference your tokens). Never write a light rule into the dark sheet again — the gate blocks a copy. Change a property itself only where a token cannot carry the change (a logo inverted with `filter`), with `[data-theme="dark"]` at the very start of a flat selector.
-- **Ink on colored surfaces comes from a token, never hardcoded white.** Text sitting on a primary/accent fill must use `var(--primary-foreground)` (or the equivalent on-color token you declare), not `#fff`/`white` — when dark mode lightens the primary, hardcoded white ink collapses to ~1.8:1 contrast (the KRDS lesson from PR #80).
+- **Ink on colored surfaces comes from a token, never hardcoded white.** Text sitting on a primary/accent fill must use `var(--primary-foreground)` (or the equivalent on-color token you declare), not `#fff`/`white` — when dark mode lightens the primary, hardcoded white ink collapses to ~1.8:1 contrast.
 - A swatch whose label names a value must show that theme's value. Where the two themes differ, the dark label belongs in a `<template data-theme-variant="dark">` beside the light one — reusing the light label for both is a known reviewer-flagged failure.
 
 ## Halt conditions

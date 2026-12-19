@@ -89,7 +89,7 @@ paths:
   위 등록처는 전부 총계가 아니라 슬러그 단위라 동시에 열린 카탈로그 PR 끼리 서로를 깨지 않는다.
   **다만 표 자체가 새로 생기는 경우는 막아 주지 않는다** — 루트 `CLAUDE.md` 「기여 관례」의 합본 검사 항을 볼 것.
 - **기존 항목의 팔레트(`colors:` 나 `OBSERVED_COLOURS` 의 관찰색 목록)를 바꾸면, 그 항목이 발행색 분류표에 행이
-  있는 한 그 PR 의 CI run 으로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다**. 그 run 은 최신 main 을 합쳐 push 한 뒤의 것이어야 한다(`docs/preview-contrast-baseline.md` 「슬러그별 총계」). 분류 run 기록이 분류에
+  있는 한 그 PR 의 CI run 으로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다**(#669). 그 run 은 최신 main 을 합쳐 push 한 뒤의 것이어야 한다(`docs/preview-contrast-baseline.md` 「슬러그별 총계」). 분류 run 기록이 분류에
   쓴 팔레트의 지문을 담아, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다. 무엇이 지문을 바꾸는지와, 이 기록이
   슬러그 단위가 아니라서 재기록하는 PR 끼리 부딪힐 때 어떻게 하는지는 `docs/preview-contrast-baseline.md`
   「발행색끼리의 경계선」 절 끝에 있다.
@@ -196,5 +196,5 @@ Google Labs 의 DESIGN.md 명세를 **공식 린터로** 판정한다. 명세를
   - **본문 표와 참조 행은 같은 대응의 두 벌이다.** 한쪽을 고치면 다른 쪽도 고친다. 기계로 대조하는 것은
     `role-reference-rows.test.ts` 의 `CASES` 에 등록된 항목뿐이고, 등록을 빠뜨린 항목을 찾는 가드는 `## Colors`
     표 **첫 열의 백틱 스팬**만 본다 — 역할을 백틱 없이 쓰거나 첫 열 밖에 두면 대조가 조용히 빠진다.
-  - **기존 항목도 이 규칙의 대상이다**(이름을 단 예외는 두지 않는다 — #624). 어긋남을 찾으면 찾은 PR 이
+  - **기존 항목도 이 규칙의 대상이다**(이름을 단 예외는 두지 않는다, `docs/adr/0012-role-layer-carried-twice.md`). 어긋남을 찾으면 찾은 PR 이
     고치거나 이슈를 연다.
