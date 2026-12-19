@@ -12,6 +12,7 @@
 
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -27,6 +28,7 @@ import {
   drawCode,
   judgeAnswer,
   newCode,
+  unsafeKeyFolder,
 } from "./board-prep/env-check"
 import { entryCache } from "./board-prep/plan"
 
@@ -54,13 +56,30 @@ function main(): number {
   const dir = join(cacheDir, ENV_CHECK_DIR)
   const codeFile = codeFileFor(cacheDir)
   const answerFile = join(dir, ANSWER_FILE)
+  const keyDir = dirname(codeFile)
+  // The answer-key folder's name can be worked out by anyone; refuse one this
+  // user does not own alone rather than write or read through it.
+  const keyFolderIsSafe = () => {
+    const why = unsafeKeyFolder(lstatSync(keyDir), process.getuid?.())
+    if (why)
+      console.error(
+        `[env-check] the answer-key folder ${keyDir} ${why}: remove it (or ask its owner or an administrator to), then run the check again from its first step`
+      )
+    return !why
+  }
 
   if (mode === "prepare") {
     const code = newCode()
     mkdirSync(dir, { recursive: true })
-    mkdirSync(dirname(codeFile), { recursive: true })
+    mkdirSync(keyDir, { recursive: true, mode: 0o700 })
+    if (!keyFolderIsSafe()) return 1
     writeFileSync(join(dir, PROBE_FILE), drawCode(code))
-    writeFileSync(codeFile, `${JSON.stringify({ code })}\n`)
+    // Made new ("wx"), so a file left in its place is not written through.
+    rmSync(codeFile, { force: true })
+    writeFileSync(codeFile, `${JSON.stringify({ code })}\n`, {
+      flag: "wx",
+      mode: 0o600,
+    })
     // A stale answer would pass the next verify. Removed, not emptied: Write
     // refuses to overwrite a file the agent has not read first.
     rmSync(answerFile, { force: true })
@@ -68,6 +87,7 @@ function main(): number {
     return 0
   }
 
+  if (existsSync(keyDir) && !keyFolderIsSafe()) return 1
   if (!existsSync(codeFile)) {
     console.error(
       "[env-check] no code drawn since the last verify: run prepare first"

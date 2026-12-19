@@ -19,8 +19,9 @@ const cacheKey = (cacheDir: string) =>
     ? resolve(cacheDir).toLowerCase()
     : resolve(cacheDir)
 
-// The user running the check, as a folder name; a shared temp folder another
-// user made first is not writable, so each user keeps their own.
+// The user running the check, as a folder name, so an onboarding by another
+// user does not share the folder. The name can be worked out by anyone, so a
+// folder found there is held to `unsafeKeyFolder` before it is written to.
 const currentUser = () => {
   try {
     return userInfo().username
@@ -55,6 +56,33 @@ export const codeFileFor = (cacheDir: string, user = currentUser()) =>
     userFolder(user),
     `${createHash("sha256").update(cacheKey(cacheDir)).digest("hex").slice(0, 16)}.json`
   )
+
+/** What `unsafeKeyFolder` reads of the answer-key folder, from `lstatSync`. */
+export type KeyFolderStat = {
+  isSymbolicLink: () => boolean
+  isDirectory: () => boolean
+  uid: number
+  mode: number
+}
+
+/**
+ * Why the answer-key folder cannot be trusted, or undefined when it can. The
+ * folder sits in a shared temp folder under a name anyone can work out, so one
+ * another user made first could refuse the write or hold a link that sends it
+ * to another file. `uid` is undefined where there are no user ids (Windows,
+ * whose temp folder is the user's own); only the link and folder checks apply.
+ */
+export const unsafeKeyFolder = (
+  stat: KeyFolderStat,
+  uid: number | undefined
+): string | undefined => {
+  if (stat.isSymbolicLink()) return "is a link"
+  if (!stat.isDirectory()) return "is not a folder"
+  if (uid === undefined) return undefined
+  if (stat.uid !== uid) return "belongs to another user"
+  if (stat.mode & 0o022) return "can be written to by other users"
+  return undefined
+}
 
 /** Pixels per glyph cell, and blank cells around the code. */
 export const CELL = 12

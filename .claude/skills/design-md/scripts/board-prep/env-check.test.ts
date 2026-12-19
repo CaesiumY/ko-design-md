@@ -11,6 +11,7 @@ import {
   drawCode,
   judgeAnswer,
   newCode,
+  unsafeKeyFolder,
 } from "./env-check"
 
 // Reads the drawn PNG back cell by cell: each glyph cell is either ink or
@@ -114,5 +115,47 @@ describe("judgeAnswer", () => {
     const verdict = judgeAnswer("2958", text)
     expect(verdict.ok).toBe(false)
     expect(verdict.ok ? "" : verdict.reason).toMatch(reason)
+  })
+})
+
+describe("unsafeKeyFolder", () => {
+  const folder = (
+    over: Partial<{
+      link: boolean
+      dir: boolean
+      uid: number
+      mode: number
+    }> = {}
+  ) => ({
+    isSymbolicLink: () => over.link ?? false,
+    isDirectory: () => over.dir ?? true,
+    uid: over.uid ?? 1000,
+    mode: over.mode ?? 0o40700,
+  })
+
+  it("trusts a folder this user owns alone", () => {
+    expect(unsafeKeyFolder(folder(), 1000)).toBeUndefined()
+    expect(unsafeKeyFolder(folder({ mode: 0o40755 }), 1000)).toBeUndefined()
+  })
+
+  it.each([
+    ["a link", folder({ link: true }), /link/],
+    ["a file", folder({ dir: false }), /not a folder/],
+    ["another user's folder", folder({ uid: 1001 }), /another user/],
+    ["a folder others can write to", folder({ mode: 0o40777 }), /other users/],
+    [
+      "a folder its group can write to",
+      folder({ mode: 0o40770 }),
+      /other users/,
+    ],
+  ])("refuses %s", (_, stat, why) => {
+    expect(unsafeKeyFolder(stat, 1000)).toMatch(why)
+  })
+
+  it("checks only the link and the folder where there are no user ids", () => {
+    expect(
+      unsafeKeyFolder(folder({ uid: 0, mode: 0o40777 }), undefined)
+    ).toBeUndefined()
+    expect(unsafeKeyFolder(folder({ link: true }), undefined)).toMatch(/link/)
   })
 })
