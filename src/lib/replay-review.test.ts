@@ -169,7 +169,7 @@ describe("parseLabel", () => {
   })
 
   it("rejects names whose folder would be the clone, the output folder or outside it", () => {
-    for (const bad of ["repo", "", ".", "..", "../x", "a/b", "a\\b"]) {
+    for (const bad of ["repo", "Repo", "", ".", "..", "../x", "a/b", "a\\b"]) {
       expect(() => parseLabel(bad)).toThrow(/--label/)
     }
   })

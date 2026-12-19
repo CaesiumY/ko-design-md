@@ -164,10 +164,11 @@ export function parseStrip(value: string): Array<number> {
 
 /**
  * Reads --label. The label names a folder that is emptied before the runs, so it
- * must not name the clone, the output folder itself or a path outside it.
+ * must not name the clone, the output folder itself or a path outside it. Case
+ * is ignored for the clone, as Windows and macOS file systems ignore it.
  */
 export function parseLabel(value: string): string {
-  if (!/^[A-Za-z0-9_-]+$/.test(value) || value === "repo") {
+  if (!/^[A-Za-z0-9_-]+$/.test(value) || value.toLowerCase() === "repo") {
     throw new Error(
       `--label takes letters, digits, - and _ other than "repo", not "${value}"`
     )

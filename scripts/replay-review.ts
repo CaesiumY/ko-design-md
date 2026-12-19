@@ -87,7 +87,7 @@ const head = git(["rev-parse", "--verify", `${values.head}^{commit}`]).trim()
 const base = git([
   "rev-parse",
   "--verify",
-  values.base ?? git(["merge-base", head, "origin/main"]).trim(),
+  `${values.base ?? git(["merge-base", head, "origin/main"]).trim()}^{commit}`,
 ]).trim()
 // The clone keeps only the history of --head, so a base outside it is gone there.
 if (spawnSync("git", ["merge-base", "--is-ancestor", base, head]).status !== 0)
