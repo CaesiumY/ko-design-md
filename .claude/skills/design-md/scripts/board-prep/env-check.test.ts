@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   CELL,
   GLYPHS,
+  GLYPH_PITCH,
+  GLYPH_ROWS,
   MARGIN,
   drawCode,
   judgeAnswer,
@@ -34,13 +36,13 @@ describe("drawCode", () => {
   it("draws each digit's bitmap where the reader expects it", () => {
     const code = "2958"
     const { width, height, dark } = readCells(drawCode(code))
-    expect(width).toBe((MARGIN * 2 + code.length * 6 - 1) * CELL)
-    expect(height).toBe((MARGIN * 2 + 7) * CELL)
+    expect(width).toBe((MARGIN * 2 + code.length * GLYPH_PITCH - 1) * CELL)
+    expect(height).toBe((MARGIN * 2 + GLYPH_ROWS) * CELL)
     ;[...code].forEach((digit, i) => {
       const rows = GLYPHS[digit]!
       rows.forEach((row, r) =>
         [...row].forEach((bit, c) => {
-          const x = (MARGIN + i * 6 + c) * CELL + CELL / 2
+          const x = (MARGIN + i * GLYPH_PITCH + c) * CELL + CELL / 2
           const y = (MARGIN + r) * CELL + CELL / 2
           expect(dark(x, y), `${digit} row ${r} col ${c}`).toBe(bit === "1")
         })

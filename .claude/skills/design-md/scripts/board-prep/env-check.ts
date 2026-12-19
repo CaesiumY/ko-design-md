@@ -17,6 +17,9 @@ export const CODE_FILE = "board-prep/env-check-code.json"
 /** Pixels per glyph cell, and blank cells around the code. */
 export const CELL = 12
 export const MARGIN = 2
+/** Glyph rows, and the columns one glyph takes with the gap after it. */
+export const GLYPH_ROWS = 7
+export const GLYPH_PITCH = 6
 
 // 5x7 digit glyphs. 0 and 1 are left out: they are the pair a reader is most
 // likely to mistake for letters.
@@ -67,16 +70,16 @@ export function drawCode(code: string): Buffer {
     if (!g) throw new Error(`no glyph for "${d}"`)
     return g
   })
-  const cols = MARGIN * 2 + glyphs.length * 6 - 1
-  const rows = MARGIN * 2 + 7
+  const cols = MARGIN * 2 + glyphs.length * GLYPH_PITCH - 1
+  const rows = MARGIN * 2 + GLYPH_ROWS
   const width = cols * CELL
   const height = rows * CELL
   const ink = (x: number, y: number) => {
     const c = Math.floor(x / CELL) - MARGIN
     const r = Math.floor(y / CELL) - MARGIN
-    if (c < 0 || r < 0 || r >= 7) return false
-    const g = glyphs[Math.floor(c / 6)]
-    return g?.[r]?.[c % 6] === "1"
+    if (c < 0 || r < 0 || r >= GLYPH_ROWS) return false
+    const g = glyphs[Math.floor(c / GLYPH_PITCH)]
+    return g?.[r]?.[c % GLYPH_PITCH] === "1"
   }
   const raw = Buffer.alloc((width * 3 + 1) * height)
   for (let y = 0; y < height; y++) {

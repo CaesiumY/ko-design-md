@@ -71,7 +71,14 @@ const within = (n: ts.Node, outer: ts.Node | undefined) =>
   !!outer && n.pos >= outer.pos && n.end <= outer.end
 
 const calleeName = (call: ts.CallExpression) =>
-  ts.isIdentifier(call.expression) ? call.expression.text : undefined
+  ts.isIdentifier(call.expression)
+    ? call.expression.text
+    : ts.isPropertyAccessExpression(call.expression) &&
+        ts.isIdentifier(call.expression.expression)
+      ? `${call.expression.expression.text}.${call.expression.name.text}`
+      : undefined
+
+const FAN_OUTS = ["parallel", "pipeline", "Promise.all"]
 
 /** The identifier an expression chain like `args.a.map(f)` starts from. */
 const rootOf = (e: ts.Expression): string | undefined => {
@@ -102,6 +109,7 @@ const LOOPS = [
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
+  ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
   ["a backslash path separator", /\\(?![nt"'`\\/u$])|\\\\/],
 ]
 
@@ -157,6 +165,18 @@ export function checkWorkflowScript(
       out.push(`line ${line(n)}: model name "${n.text}" outside TIER and meta`)
   })
 
+  // Names a list taken from args may travel under (`const list = args.a`).
+  const fromArgs = new Set(["args"])
+  walk(file, (n) => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.initializer &&
+      rootOf(n.initializer) === "args"
+    )
+      fromArgs.add(n.name.text)
+  })
+
   let agents = 0
   walk(file, (n) => {
     if (LOOPS.includes(n.kind))
@@ -165,9 +185,10 @@ export function checkWorkflowScript(
       )
     if (!ts.isCallExpression(n)) return
     const name = calleeName(n)
-    if (name === "parallel" || name === "pipeline") {
+    if (name && FAN_OUTS.includes(name)) {
       const first = n.arguments[0]
-      if (!first || rootOf(first) !== "args")
+      const root = first && rootOf(first)
+      if (!root || !fromArgs.has(root))
         out.push(
           `line ${line(n)}: ${name}() fans out over a list not taken from args`
         )

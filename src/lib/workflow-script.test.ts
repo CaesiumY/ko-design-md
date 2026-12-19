@@ -6,13 +6,7 @@ import {
   workflowScriptName,
 } from "./workflow-script"
 
-const TIER_BLOCK = `const TIER = {
-  probe: { model: 'haiku', effort: 'low' },
-  read_low: { model: 'sonnet', effort: 'low' },
-  read: { model: 'sonnet', effort: 'medium' },
-  judge: { model: 'opus', effort: 'medium' },
-  deep: { model: 'opus', effort: 'high' },
-}`
+const TIER_BLOCK = `const TIER = ${JSON.stringify(WORKFLOW_TIERS, null, 2)}`
 
 const script = (
   body: string,
@@ -60,8 +54,8 @@ describe("checkWorkflowScript", () => {
 
   it("catches a tier constant that differs from the shared table", () => {
     const bad = GOOD.replace(
-      "deep: { model: 'opus', effort: 'high' }",
-      "deep: { model: 'opus', effort: 'max' }"
+      '"effort": "high"',
+      '"effort": "max"'
     )
     expect(problems(bad).join("\n")).toMatch(/tier constant/i)
   })
@@ -87,6 +81,19 @@ describe("checkWorkflowScript", () => {
   it("catches a work list written into the script", () => {
     const bad = GOOD.replace("args.angles.map", "['a', 'b'].map")
     expect(problems(bad).join("\n")).toMatch(/args/)
+    const all = GOOD.replace(
+      "parallel(args.angles.map((a) => () =>",
+      "Promise.all(['a', 'b'].map((a) =>"
+    )
+    expect(problems(all).join("\n")).toMatch(/Promise\.all/)
+  })
+
+  it("takes a list from args kept under another name", () => {
+    const ok = GOOD.replace(
+      "const r = await parallel(args.angles.map(",
+      "const list = args.angles\nconst r = await parallel(list.map("
+    )
+    expect(problems(ok)).toEqual([])
   })
 
   it.each([
@@ -104,6 +111,7 @@ describe("checkWorkflowScript", () => {
     ["a Korean brand name", "토스"],
     ["a drive-letter path", "C:/repo/x"],
     ["a home directory", "/Users/me/x"],
+    ["a Git Bash drive path", "/c/repo/x"],
     ["a backslash path separator", "cache\\\\x"],
   ])("catches %s", (_what, text) => {
     const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
@@ -125,6 +133,16 @@ describe("checkWorkflowScript", () => {
     expect(check("가이드라인 문서")).toEqual([])
   })
 
+  it.each([
+    ["a line break escape", "첫 줄\\n둘째 줄"],
+    ["an escaped quote", '그 \\"낱말\\"'],
+    ["a path under the cache dir", "${D}/probe.png 와 board-prep/env-check"],
+    ["a URL", "https://example.com/a/b"],
+  ])("lets %s through the path rules", (_what, text) => {
+    const ok = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
+    expect(problems(ok)).toEqual([])
+  })
+
   it("catches a script with no agent call", () => {
     expect(problems(script("return 1")).join("\n")).toMatch(/agent/)
   })
@@ -142,5 +160,14 @@ describe("workflowNamesIn", () => {
       "board-prep-env-check",
       "other-one",
     ])
+  })
+
+  it("leaves out a bare mention and a script outside the workflows folder", () => {
+    const prose = [
+      "the `board-prep-env-check` workflow",
+      'Workflow({ scriptPath: "${repo_root}/scripts/other-one.js" })',
+      "Workflow({ script: \"export const meta = { name: 'inline' }\" })",
+    ].join("\n")
+    expect(workflowNamesIn(prose)).toEqual([])
   })
 })
