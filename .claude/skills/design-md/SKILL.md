@@ -393,7 +393,7 @@ Read `.claude/skills/design-md/references/stage-11-og.md` now and follow it: it 
 
 Start the dev server and confirm the new entry renders correctly. This is the strongest end-to-end check.
 
-Read `.claude/skills/design-md/references/stage-12-verification.md` now and follow it: it holds the thirteen steps: the dev server, the page checks, the responsive sweep and the design-board cross-check.
+Read `.claude/skills/design-md/references/stage-12-verification.md` now and follow it: it holds the steps: the dev server, the page checks, the responsive sweep and the design-board cross-check.
 
 ## Stage 13 — Final report and cleanup
 
@@ -451,4 +451,3 @@ These stay in order, each for the reason given:
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in the **Concurrent places** section run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.
 - Write outside `cache_dir` from any subagent. Subagents have constrained tool access for this reason; respect that.
-
