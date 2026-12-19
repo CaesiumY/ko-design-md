@@ -36,6 +36,7 @@ import {
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
   RESEARCH_COLLECTOR_AGENT,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 
@@ -56,7 +57,7 @@ function rubricItem(n: number): string {
 
 // The SKILL.md text from one heading up to the next one given.
 function skillBetween(heading: string, next: string): string {
-  const skill = readRepoFile(DESIGN_MD_SKILL)
+  const skill = readAsAgentReads(DESIGN_MD_SKILL)
   const start = skill.indexOf(heading)
   const end = skill.indexOf(next, start + 1)
   // The last section has no heading after it: it runs to the end.
@@ -105,7 +106,7 @@ const ADVISORY_HEADING =
 
 describe("/design-md machine gates", () => {
   it("names the gate commands the skill runs", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     // The commands the skill runs; the next test holds them to package.json.
     expect(skill).toContain("pnpm validate:draft")
     expect(skill).toContain("pnpm validate:previews")
@@ -126,7 +127,7 @@ describe("/design-md machine gates", () => {
   // re-research step removes and the dispatches pass, and the dispatch field to
   // what both agents and the rubric say they read.
   it("wires the colour table from its script to the author and the reviewer", () => {
-    const at5b = readRepoFile(DESIGN_MD_SKILL).indexOf("### Stage 5b")
+    const at5b = readAsAgentReads(DESIGN_MD_SKILL).indexOf("### Stage 5b")
     expect(at5b, "Stage 5b must exist").toBeGreaterThan(-1)
     const research = skillBetween("## Stage 5 —", "### Stage 5b")
     const build = skillBetween("### Stage 5b", "## Stage 6 —")
@@ -197,7 +198,7 @@ describe("/design-md machine gates", () => {
   // skill never runs `pnpm test`. These assertions pin both ends: the skill
   // names the two tables, and the two tables still exist under those names.
   it("tells onboarding to register a preview token alias rule", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
 
     // Naming the symbols is the whole point — a reader who cannot find them
     // cannot act on the failure.
@@ -222,7 +223,7 @@ describe("/design-md machine gates", () => {
   // a person who never saw the table. Pinned at both ends, in its own test so
   // a failure names which of the two tables the skill stopped mentioning.
   it("tells onboarding to record the entry's token coverage", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     expect(skill).toContain("TOKEN_COVERAGE")
     expect(skill).toContain("token-coverage.test.ts")
     expect(readRepoFile("src/lib/token-coverage.test.ts")).toContain(
@@ -236,7 +237,7 @@ describe("/design-md machine gates", () => {
   // CASES. Pinned at both ends: the skill and the format reference name the
   // table and its file, and the table still exists under that name.
   it("tells onboarding when role reference rows owe a CASES comparison", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const format = readRepoFile(DESIGN_MD_STITCH_FORMAT)
 
     // The symbol and its file on one line, so an unrelated "CASES" or a file
@@ -253,7 +254,7 @@ describe("/design-md machine gates", () => {
   // skill points at the list by its heading, so the heading it names has to be
   // the one NOTICE carries and the reader looks for.
   it("tells onboarding to list a preview's external fonts in NOTICE", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     // Same line: the section name alone could survive elsewhere in the file.
     expect(skill).toMatch(
       new RegExp(
@@ -266,7 +267,7 @@ describe("/design-md machine gates", () => {
   // A word count goes stale when the list grows. Count the bullets instead of
   // trusting the word.
   it("states how many remaining per-slug registries it lists", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const section =
       /^### The rest of the per-slug rows\n([\s\S]*?)^#{2,3} /m.exec(skill)
     if (section === null)
@@ -291,7 +292,7 @@ describe("/design-md machine gates", () => {
   })
 
   it("tells onboarding to record a components map's count", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     // Same line: the missing-primary bullet already names this file.
     expect(skill).toMatch(
       /`COMPONENT_COUNTS`[^\n]*google-designmd-corpus\.test\.ts/
@@ -451,7 +452,7 @@ describe("/design-md machine gates", () => {
   // assertions pin the three places that have to agree for the skeleton to
   // reach the author.
   it("wires the design.md template through the skill and the author agent", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const author = readRepoFile(DESIGN_MD_AUTHOR_AGENT)
     const template = readRepoFile(DESIGN_MD_TEMPLATE)
 
@@ -478,7 +479,7 @@ describe("/design-md machine gates", () => {
   // sweep probes for overflow by hand. Those widths are a code constant, so both
   // lists are held to it rather than to numbers written here.
   it("names the widths the contrast and overflow sweeps render", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const contrast = /same widths \(([\d/]+)\)/.exec(skill)?.[1]
     expect(contrast, "SKILL.md must state the 9a3 widths").toBeDefined()
     expect(contrast).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
@@ -682,7 +683,7 @@ describe("/design-md machine gates", () => {
       PREVIEW_HTML_REVIEWER_AGENT,
     ]
     for (const doc of docs) {
-      const text = readRepoFile(doc)
+      const text = readAsAgentReads(doc)
       const leaked = ruleIds.filter((id) => text.includes(id))
       expect(
         leaked,
@@ -719,7 +720,7 @@ describe("/design-md machine gates", () => {
       DESIGN_MD_STITCH_FORMAT,
       ...DESIGN_MD_AGENT_PATHS,
     ]) {
-      const text = readRepoFile(doc)
+      const text = readAsAgentReads(doc)
       expect(
         retired.filter((id) => text.includes(id)),
         `${doc} still names a retired draft-gate rule`
@@ -763,7 +764,7 @@ describe("/design-md machine gates", () => {
   // tool list, which is why Stage 4c's handover has to expand a directory into
   // files.
   it("keeps Stage 2's question count and the Stage 4c directory expansion honest", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
 
     // The stated count has to equal the list, or following the prose drops a
     // question. Sliced to the follow-up block: the file has other bullet lists.
@@ -830,7 +831,7 @@ describe("/design-md machine gates", () => {
       /^\d+\. `## /gm
     )
     expect(declared, "research-collector must list its sections").not.toBeNull()
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const expected = /Expected output is `(\d+)`/.exec(skill)?.[1]
     expect(expected, "Stage 5 must state the expected section count").toBe(
       String(declared?.length)
@@ -843,7 +844,7 @@ describe("/design-md machine gates", () => {
   // automatic and stops looking. This pins that Stage 12 holds the step and that
   // its pointer resolves.
   it("keeps the board cross-check the prose promises inside Stage 12", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
 
     const stage12 = skill.slice(
       skill.indexOf("## Stage 12 —"),
@@ -894,7 +895,7 @@ describe("/design-md machine gates", () => {
   // reviewer is handed — so editing the wording leaves them alone and breaking
   // the wiring does not.
   it("wires the render observation (9a3) between the preview gate and the reviewer", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const at9a2 = skill.indexOf("### 9a2.")
     const at9a3 = skill.indexOf("### 9a3.")
     const at9b = skill.indexOf("### 9b.")
@@ -1143,7 +1144,7 @@ describe("/design-md machine gates", () => {
   it("names the text-element floor by a constant the gate exports", () => {
     const docs = [
       ["rubric Item 4", rubricItem(4)],
-      [DESIGN_MD_SKILL, readRepoFile(DESIGN_MD_SKILL)],
+      [DESIGN_MD_SKILL, readAsAgentReads(DESIGN_MD_SKILL)],
     ] as const
     const exported = new Map(Object.entries(contrastBaseline))
     for (const [where, text] of docs) {
@@ -1226,7 +1227,7 @@ describe("/design-md machine gates", () => {
     ]
     let named = 0
     for (const doc of docs) {
-      const text = readRepoFile(doc)
+      const text = readAsAgentReads(doc)
       for (const m of text.matchAll(/render\.(observed|skipped)\.(\w+)/g)) {
         named += 1
         const outcome = m[1] as keyof typeof emitted
@@ -1247,7 +1248,7 @@ describe("/design-md machine gates", () => {
   // the contract test pins"), so it stays though it reads the skill alone — with
   // it gone, nothing would hold the rule the prompt says is held.
   it("reports the board cross-check's four states distinctly", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const report = skill.slice(
       skill.indexOf("## Stage 13 —"),
       skill.indexOf("## Edge cases")
@@ -1278,7 +1279,7 @@ describe("/design-md machine gates", () => {
   // derived from the rubric's own headings, so the next section is caught too.
   it("names every advisory rubric section where the skill reports their warns", () => {
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const headings = [...rubric.matchAll(ADVISORY_HEADING)].map((m) => m[1])
     // A heading regex that silently matched nothing would make this vacuous.
     expect(headings.length).toBeGreaterThan(0)

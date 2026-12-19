@@ -12,6 +12,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_PROSE_AUDIT_SKILL,
   PREVIEW_RULES,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import { OG_LEDE_MAX_CHARS } from "./og-lede"
@@ -42,7 +43,7 @@ function slice(text: string, from: string, to: string): string {
 }
 
 const stage7 = () =>
-  slice(readRepoFile(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
+  slice(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
 const rubricTagline = () =>
   slice(
     readRepoFile(DESIGN_MD_RUBRIC_DESIGN),

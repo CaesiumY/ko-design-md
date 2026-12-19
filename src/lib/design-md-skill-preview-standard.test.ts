@@ -12,6 +12,7 @@ import {
   DESIGN_MD_SKILL,
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import type { PreviewZone } from "./preview-zones"
@@ -245,7 +246,7 @@ describe("/design-md preview prompts — the frame the author is taught", () => 
 })
 
 describe("/design-md preview prompts — what the author is handed", () => {
-  const skill = readRepoFile(DESIGN_MD_SKILL)
+  const skill = readAsAgentReads(DESIGN_MD_SKILL)
   const dispatch = skill.slice(
     skill.indexOf("### 9a. Dispatch"),
     skill.indexOf("### 9a2.")

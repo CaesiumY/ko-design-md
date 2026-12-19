@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { captured } from "./defined"
 import { markdownSection } from "./markdown-section"
-import { DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
+import {
+  DESIGN_MD_SKILL,
+  readAsAgentReads,
+  readRepoFile,
+} from "./skill-asset-paths"
 
 // Wiring of the places the /design-md skill runs at the same time: where the
 // share image (OG) starts, where the skill waits for it, and which file carries
@@ -9,7 +13,7 @@ import { DESIGN_MD_SKILL, readRepoFile } from "./skill-asset-paths"
 // in and the file they pass between them are what these hold.
 
 function skillText(): string {
-  return readRepoFile(DESIGN_MD_SKILL)
+  return readAsAgentReads(DESIGN_MD_SKILL)
 }
 
 // The file the background OG build writes its exit status into. Stage 11 reads
