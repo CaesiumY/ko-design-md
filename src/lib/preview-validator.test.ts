@@ -3303,6 +3303,17 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
     ])
   })
 
+  it("does not judge a font load against a design.md that could not be read", () => {
+    const input = judged({ designMdRaw: "not a design.md" })
+    const rules = validatePreviewPair({
+      ...input,
+      lightRaw: makeHtml({ extraHead: link(UNLISTED) }),
+      darkRaw: makeHtml({ theme: "dark", extraHead: link(UNLISTED) }),
+    }).issues.map((i) => i.rule)
+    expect(rules).toContain("design-md-unreadable")
+    expect(rules).not.toContain("font-load-unlisted")
+  })
+
   it("takes a font preload as a load", () => {
     const file = "https://cdn.example.com/face.woff2"
     const extraHead = `<link rel="preload" as="font" href="${file}" crossorigin>`

@@ -2752,6 +2752,7 @@ export function validatePreviewPair(
   let typographyNames: Array<string> = []
   let fontSrcs: Array<FontSrc> = []
   let typography = ""
+  let designMdRead = false
   try {
     const doc = buildDoc(`/services/${input.slug}.md`, input.designMdRaw)
     expectedLang = doc.frontmatter.lang
@@ -2765,6 +2766,7 @@ export function validatePreviewPair(
     typographyNames = tokens.typography.map((t) => t.name)
     fontSrcs = findFontSrcs(doc.raw)
     typography = typographySection(doc.raw)
+    designMdRead = true
   } catch (e) {
     issues.push(
       block(
@@ -2841,15 +2843,18 @@ export function validatePreviewPair(
     fontReads.push({ name, found })
     if (fontSrcs.length > 0) checkFontSrcsLoaded(name, found, fontSrcs, issues)
   }
-  checkFontLoadsRecorded(
-    fontReads,
-    fontSrcs,
-    typography,
-    input.knownUnlistedFontLoads,
-    fontReads.length === served.length,
-    input.readSheet,
-    issues
-  )
+  // A design.md that could not be read records nothing, so judging against it
+  // would block an address it does record; `design-md-unreadable` already blocks.
+  if (designMdRead)
+    checkFontLoadsRecorded(
+      fontReads,
+      fontSrcs,
+      typography,
+      input.knownUnlistedFontLoads,
+      fontReads.length === served.length,
+      input.readSheet,
+      issues
+    )
 
   // Compare styles after stripping comments and collapsing whitespace — a
   // dark file that differs only by a `/* dark */` comment is still a copy.
