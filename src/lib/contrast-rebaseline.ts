@@ -372,8 +372,11 @@ const remainingWork = (w: {
       ]),
   `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
   w.listsWritten
-    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; if an earlier rebaseline on this branch left its run just before this one, main holds no such recount, so delete that run"
+    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape"
     : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
+  // Asked whether or not this run joined the lists: an earlier rebaseline on
+  // the same branch may have added its run while this one did not.
+  "the dated recount lists: if an earlier rebaseline on this branch added its run to them, main holds no such recount, so delete that run",
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
   w.dated
     ? "「어느 슬러그부터」: the order, read against the new fail table — its heading already names this recount's day, so the order under it must match this run before the PR merges"

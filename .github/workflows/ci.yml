@@ -122,7 +122,7 @@ jobs:
     # baseline drift no PR caused; pinned, it is a PR that updates the baseline
     # with it.
     runs-on: ubuntu-24.04
-    # Checkout reads the code; a failed PR run asks the compare API whether the
+    # Checkout reads the code; each PR run asks the compare API whether the
     # head holds its base (the step below).
     permissions:
       contents: read

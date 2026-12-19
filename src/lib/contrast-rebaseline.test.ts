@@ -488,6 +488,13 @@ describe("rebaseline", () => {
     expect(got.remaining.join("\n")).toContain("did not hold the shape")
   })
 
+  it("asks for a run an earlier rebaseline on the branch added, whether or not this run joined the lists", () => {
+    const earlier = (input: RebaselineInput) =>
+      ok(input).remaining.some((r) => r.includes("earlier rebaseline"))
+    expect(earlier({ ...INPUT, measuredOn: "2026-12-19" })).toBe(true)
+    expect(earlier(INPUT)).toBe(true)
+  })
+
   it("says the moved rows need the base read by hand when the base's record is missing", () => {
     const item = (input: RebaselineInput) =>
       ok(input).remaining.find((r) => r.startsWith("the PR body"))
