@@ -39,7 +39,7 @@ export const BRANCH_NAME_RULE =
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */
 export const PREMERGE_USAGE: ReadonlyArray<string> = [
-  "usage: pnpm gates:premerge [--base origin/<branch>]",
+  "usage: pnpm gates:premerge [--base origin/<branch>] [--keep-going]",
   `  ${BRANCH_NAME_RULE}`,
 ]
 
@@ -49,18 +49,37 @@ export function parseOriginBranch(ref: string): PremergeBase | null {
   return branch === undefined ? null : { ref, branch }
 }
 
+/** What `pnpm gates:premerge <argv>` checks against, and how it runs the gates. */
+export interface PremergeArgs {
+  base: PremergeBase
+  /** Passed on as `pnpm gates --keep-going`. */
+  keepGoing: boolean
+}
+
 /**
- * The base `pnpm gates:premerge <argv>` checks against: `origin/main` with no
- * arguments, or `--base origin/<branch>` for a branch stacked on another. Null
- * for anything else, which the CLI answers with its usage line.
+ * The run `pnpm gates:premerge <argv>` makes: against `origin/main`, or
+ * `--base origin/<branch>` for a branch stacked on another, with
+ * `--keep-going` passed on to the gates. Each option at most once, in either
+ * order. Null for anything else, which the CLI answers with its usage line.
  */
 export function parsePremergeArgs(
   argv: ReadonlyArray<string>
-): PremergeBase | null {
-  if (argv.length === 0) return { ref: "origin/main", branch: "main" }
-  const [flag, ref] = argv
-  if (argv.length !== 2 || flag !== "--base" || ref === undefined) return null
-  return parseOriginBranch(ref)
+): PremergeArgs | null {
+  let base: PremergeBase | null = null
+  let keepGoing = false
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === "--keep-going" && !keepGoing) {
+      keepGoing = true
+    } else if (arg === "--base" && base === null) {
+      const ref = argv[++i]
+      base = ref === undefined ? null : parseOriginBranch(ref)
+      if (base === null) return null
+    } else {
+      return null
+    }
+  }
+  return { base: base ?? { ref: "origin/main", branch: "main" }, keepGoing }
 }
 
 /**
@@ -102,8 +121,8 @@ export interface PremergeIo {
   lockfile: () => string | null
   /** `pnpm install --frozen-lockfile`; the exit code, null when there is none. */
   install: () => number | null
-  /** `pnpm gates --base <sha>`; the exit code, null when there is none. */
-  gates: (sha: string) => number | null
+  /** `pnpm gates <args>`; the exit code, null when there is none. */
+  gates: (args: ReadonlyArray<string>) => number | null
   /** stdout of `git ls-remote origin refs/heads/<branch>`; null on failure. */
   lsRemote: (branch: string) => string | null
 }
@@ -205,7 +224,7 @@ export function premergeVerdict(r: {
  * merge staged; the next run stops here and says how to drop it.
  */
 export function runPremerge(
-  base: PremergeBase,
+  { base, keepGoing }: PremergeArgs,
   io: PremergeIo,
   out: (line: string) => void
 ): number {
@@ -293,8 +312,9 @@ export function runPremerge(
       out(`${TAG} 합친 잠금 파일로 패키지를 설치하지 못했다.`)
       gates = installed
     } else {
-      out(`${TAG} ▶ pnpm gates --base ${tested}`)
-      gates = io.gates(tested)
+      const args = ["--base", tested, ...(keepGoing ? ["--keep-going"] : [])]
+      out(`${TAG} ▶ pnpm gates ${args.join(" ")}`)
+      gates = io.gates(args)
     }
   } finally {
     if (staged && !io.abortMerge()) {

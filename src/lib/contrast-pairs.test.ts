@@ -123,7 +123,7 @@ describe("paletteOf", () => {
   it("reads a light- name as the light side of the dark- twin it prefixes", () => {
     // codeit's palette pairs `light-gray-00` with `dark-gray-00`; a `light-`
     // name with no such twin is just a name.
-    const md = [
+    const doc = [
       "---",
       "colors:",
       "  light-ink: oklch(0.6 0 0)",
@@ -131,7 +131,7 @@ describe("paletteOf", () => {
       "  light-blue: oklch(0.7 0.1 250)",
       "---",
     ].join("\n")
-    expect(paletteOf(md, {}).entries.map((e) => [e.name, e.theme])).toEqual([
+    expect(paletteOf(doc, {}).entries.map((e) => [e.name, e.theme])).toEqual([
       ["light-ink", "light"],
       ["dark-ink", "dark"],
       ["light-blue", "both"],
@@ -139,7 +139,7 @@ describe("paletteOf", () => {
   })
 
   it("pairs a token with a dark- twin that is a reference row", () => {
-    const md = [
+    const doc = [
       "---",
       "colors:",
       "  veil: oklch(0 0 0 / 5%)",
@@ -147,7 +147,9 @@ describe("paletteOf", () => {
       '  dark-veil: "{colors.ink}"',
       "---",
     ].join("\n")
-    expect(paletteOf(md, {}).translucent.map((t) => t.theme)).toEqual(["light"])
+    expect(paletteOf(doc, {}).translucent.map((t) => t.theme)).toEqual([
+      "light",
+    ])
   })
 
   it("does not pair a token with a dark- twin that refers back to it", () => {
@@ -204,7 +206,7 @@ describe("paletteOf", () => {
   it("pairs a token only with a dark- twin in the colors map", () => {
     // A `dark-` row outside the colors map — a gradient stop here — is not a
     // token, so it does not make `ink` the light side of anything.
-    const md = [
+    const doc = [
       "---",
       "colors:",
       "  ink: oklch(0.6 0 0)",
@@ -212,7 +214,7 @@ describe("paletteOf", () => {
       "  dark-ink: oklch(0.2 0 0)",
       "---",
     ].join("\n")
-    expect(paletteOf(md, {}).entries.map((e) => e.theme)).toEqual(["both"])
+    expect(paletteOf(doc, {}).entries.map((e) => e.theme)).toEqual(["both"])
   })
 
   it("reads dark- as dark, a token with a declared dark- twin as light, and any other as both", () => {

@@ -68,6 +68,10 @@ corrects an earlier version of the entry — nothing to apply):
   (`font-ios-src` for `font-ios`). An entry can carry several. A `.css` URL is a stylesheet
   to link; a font file (`.woff`, `.woff2`, …) needs your own `@font-face` rule named after
   the face it loads, which for a key's address is the first family in that stack.
+- **A face loaded for a place outside the type scale.** When the comment on a stack's
+  `fonts:` line opens with `타입 스케일 밖:`, no `typography:` style names that face on
+  purpose: the comment says where it goes (emoji glyphs, a marketing headline). Load it and
+  use it in that place only, and draw everything else with the styles' own faces.
 - **Read the `## Typography` sentence on loading too.** It says where each face with an
   address loads from, and it can give an address no key carries: a second face in the same
   stack (Pretendard behind the brand's own face). Load it as well, copying the address

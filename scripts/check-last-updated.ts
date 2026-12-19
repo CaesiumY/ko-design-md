@@ -8,7 +8,7 @@
 // commit that was merged (see `changedEntries` and `mergeMismatchNote`).
 //
 // The judgment lives in src/lib/last-updated-check.ts; this file is the git
-// plumbing around it.
+// plumbing around it; the GitHub API reads are src/lib/github-pull-reads.ts.
 //
 // Exits 1 when any file fails.
 import { execFileSync } from "node:child_process"
@@ -19,9 +19,14 @@ import {
   checkLastUpdated,
   isExempt,
   mergeMismatchNote,
+  settleExemptions,
 } from "../src/lib/last-updated-check"
+import { githubReads } from "../src/lib/github-pull-reads"
 import { defined } from "../src/lib/defined"
-import type { LastUpdatedIssue } from "../src/lib/last-updated-check"
+import type {
+  LastUpdatedIssue,
+  TrailerFinding,
+} from "../src/lib/last-updated-check"
 
 function git(...args: Array<string>): string {
   return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 })
@@ -61,7 +66,7 @@ function today(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const base = parseBase(process.argv.slice(2))
   const baseCommit = gitOrNull("rev-parse", "--verify", `${base}^{commit}`)
   if (baseCommit === null) {
@@ -156,9 +161,8 @@ function main(): void {
     }
   }
 
-  const issues: Array<LastUpdatedIssue> = []
-  const exempted: Array<LastUpdatedIssue> = []
   const warnings: Array<LastUpdatedIssue> = []
+  const findings: Array<TrailerFinding<LastUpdatedIssue>> = []
   for (const { file, edited: dirty } of entries) {
     // Deleted in this branch: nothing left to date.
     if (!existsSync(file)) continue
@@ -212,21 +216,28 @@ function main(): void {
       continue
     }
 
-    // Exempt only when every commit that touched this file is marked. One
-    // unmarked commit means somebody edited it for a reason a reader tracks.
-    //
     // An uncommitted edit cannot carry a trailer yet, so `!dirty` keeps it from
     // riding in on a sweep's exemption; no in-range commits is the same case.
     //
     // An unreadable frontmatter is never exempted: the trailer waives a date,
     // and here no date was judged at all.
-    const covered =
-      issue.rule !== "unreadable-frontmatter" &&
-      !dirty &&
-      touching.length > 0 &&
-      touching.every(([sha]) => marked.has(defined(sha, "a commit hash")))
-    ;(covered ? exempted : issues).push(issue)
+    const shas = touching.map(([sha]) => defined(sha, "a commit hash"))
+    findings.push({
+      issue,
+      shas,
+      eligible:
+        issue.rule !== "unreadable-frontmatter" && !dirty && shas.length > 0,
+    })
   }
+
+  // On a push to main the range is one squash commit, whose message can lack
+  // a trailer its PR's commits carried; `settleExemptions` reads that PR.
+  const { exempted, failed: issues } = await settleExemptions(
+    findings,
+    marked,
+    githubReads(process.env),
+    (line) => console.log(line)
+  )
 
   // Exempted findings are printed too, never swallowed: an exemption that reads
   // as a clean pass is how a sweep quietly ages the whole catalog.
@@ -249,7 +260,8 @@ function main(): void {
   if (exempted.length > 0) {
     console.log(
       `EXEMPT: ${exempted.length} file(s) were touched only by commits carrying ` +
-        `a Skip-Last-Updated trailer — reported above, not enforced.`
+        `a Skip-Last-Updated trailer, on the commit or on its PR's commits — ` +
+        `reported above, not enforced.`
     )
   }
   if (issues.length > 0) {
@@ -273,4 +285,4 @@ function main(): void {
   )
 }
 
-main()
+await main()

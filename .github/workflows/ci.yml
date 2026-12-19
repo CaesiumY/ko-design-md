@@ -17,6 +17,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Checkout reads the code; the date check reads the PR behind a squash
+    # commit on a push to main.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,8 +81,12 @@ jobs:
         # hold shell metacharacters, but static scanners flag any `${{ }}` in a
         # run block as expression injection, and the indirection keeps that true
         # if this step ever reads a free-text context value.
+        #
+        # The token is read only on a push to main, for a squash commit whose
+        # message lost the PR's `Skip-Last-Updated` trailer.
         env:
           BASE_REF: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before || 'HEAD~1' }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm check:last-updated --base "$BASE_REF"
 
       # A sidecar is generated FROM its md, so the two drifting apart means the

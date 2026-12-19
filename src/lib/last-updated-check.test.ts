@@ -3,9 +3,16 @@ import {
   changedEntries,
   changedOn,
   checkLastUpdated,
+  exemptByPullMarks,
   isExempt,
   mergeMismatchNote,
+  pullRequestMarks,
+  settleExemptions,
 } from "./last-updated-check"
+import { githubReads } from "./github-pull-reads"
+import { defined } from "./defined"
+import type { ApiJson, FetchJson } from "./github-pull-reads"
+import type { PullRequestMarks, PullRequestReads } from "./last-updated-check"
 
 function doc(lastUpdated: string | null): string {
   const lu = lastUpdated === null ? "" : `last_updated: "${lastUpdated}"\n`
@@ -479,5 +486,358 @@ describe("changedOn", () => {
     expect(
       changedOn({ edited: false, committed: null, today: "2026-11-08" })
     ).toBe("2026-11-08")
+  })
+})
+
+describe("pullRequestMarks", () => {
+  const SQUASH = "s0"
+  const marked = "Fix logos\n\nSkip-Last-Updated: only the logo extension"
+  const plain = "Tidy wording"
+
+  function reads(
+    over: Partial<PullRequestReads> & {
+      commits?: Array<{ sha: string; message: string; parents?: number }>
+      files?: Record<string, Array<string>>
+    } = {}
+  ): PullRequestReads {
+    const commits = over.commits ?? []
+    const files = over.files ?? {}
+    return {
+      pullsOf:
+        over.pullsOf ??
+        (() =>
+          Promise.resolve([
+            { number: 948, merged: true, mergeCommit: SQUASH },
+          ])),
+      commitsOf:
+        over.commitsOf ??
+        (() => Promise.resolve(commits.map((c) => ({ parents: 1, ...c })))),
+      filesOf: over.filesOf ?? ((sha) => Promise.resolve(files[sha] ?? [])),
+    }
+  }
+
+  it("exempts a file the PR's marked commit changed when the squash message lost the trailer", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [{ sha: "c1", message: marked }],
+        files: { c1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("exempts nothing when no PR commit carries the trailer either", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [{ sha: "c1", message: plain }],
+        files: { c1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({ ok: true, pull: 948, files: new Set() })
+  })
+
+  it("leaves out a file in the same PR that only an unmarked commit changed", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "c2", message: plain },
+        ],
+        files: { c1: ["services/a.md"], c2: ["services/b.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("leaves out a file that a marked and an unmarked commit both changed", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "c2", message: plain },
+        ],
+        files: { c1: ["services/a.md"], c2: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({ ok: true, pull: 948, files: new Set() })
+  })
+
+  it("does not count a merge of the base into the PR as an unmarked edit", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({
+        commits: [
+          { sha: "c1", message: marked },
+          { sha: "m1", message: "Merge branch 'main'", parents: 2 },
+        ],
+        files: { c1: ["services/a.md"], m1: ["services/a.md"] },
+      })
+    )
+    expect(r).toEqual({
+      ok: true,
+      pull: 948,
+      files: new Set(["services/a.md"]),
+    })
+  })
+
+  it("refuses when no merged PR made the commit, or more than one did", async () => {
+    for (const pulls of [
+      [],
+      [{ number: 1, merged: false, mergeCommit: null }],
+      [{ number: 1, merged: true, mergeCommit: "another-squash" }],
+      [
+        { number: 1, merged: true, mergeCommit: SQUASH },
+        { number: 2, merged: true, mergeCommit: SQUASH },
+      ],
+    ]) {
+      const r = await pullRequestMarks(
+        SQUASH,
+        reads({ pullsOf: () => Promise.resolve(pulls) })
+      )
+      expect(r.ok).toBe(false)
+    }
+  })
+
+  it("refuses, naming the error, when the API cannot be read", async () => {
+    const r = await pullRequestMarks(
+      SQUASH,
+      reads({ pullsOf: () => Promise.reject(new Error("HTTP 403")) })
+    )
+    expect(r).toEqual({
+      ok: false,
+      reason: expect.stringContaining("HTTP 403"),
+    })
+  })
+})
+
+describe("exemptByPullMarks", () => {
+  const issue = (file: string) => ({ file })
+  const marks =
+    (files: Record<string, Array<string>>) =>
+    (sha: string): Promise<PullRequestMarks> =>
+      Promise.resolve(
+        sha in files
+          ? { ok: true, pull: 1, files: new Set(files[sha]) }
+          : { ok: false, reason: "no PR" }
+      )
+
+  it("exempts a file every unmarked commit's PR marks", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1", "m1"] }],
+      new Set(["m1"]),
+      marks({ s1: ["services/a.md"] })
+    )
+    expect(r).toEqual({ exempted: [issue("services/a.md")], failed: [] })
+  })
+
+  it("fails a file one unmarked commit's PR does not mark", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1", "s2"] }],
+      new Set(),
+      marks({ s1: ["services/a.md"], s2: ["services/b.md"] })
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+
+  it("fails a file whose commit's PR was not read", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1"] }],
+      new Set(),
+      marks({})
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+
+  it("fails every file when no PR can be read, as off a push to main", async () => {
+    const r = await exemptByPullMarks(
+      [{ issue: issue("services/a.md"), shas: ["s1"] }],
+      new Set(),
+      null
+    )
+    expect(r).toEqual({ exempted: [], failed: [issue("services/a.md")] })
+  })
+})
+
+describe("settleExemptions, with GitHub stood in for (the push-to-main path)", () => {
+  const PUSH = {
+    GITHUB_EVENT_NAME: "push",
+    GITHUB_REPOSITORY: "owner/repo",
+    GITHUB_TOKEN: "t",
+  }
+  const SQUASH = "a380704"
+  const MARKED = "Rename logos\n\nSkip-Last-Updated: only the logo extension"
+  const finding = (file: string, shas = [SQUASH]) => ({
+    issue: { file },
+    shas,
+    eligible: true,
+  })
+
+  /** GitHub for one squash merge and the commits of its PR, answering each path. */
+  function github(
+    commits: Array<{ sha: string; message: string; files: Array<string> }>,
+    status = 200
+  ): { fetchJson: FetchJson; paths: Array<string> } {
+    const paths: Array<string> = []
+    const routes: Record<string, ApiJson> = {
+      [`/commits/${SQUASH}/pulls`]: [
+        {
+          number: 948,
+          merged_at: "2026-12-12T00:00:00Z",
+          merge_commit_sha: SQUASH,
+        },
+      ],
+      "/pulls/948/commits": commits.map((c) => ({
+        sha: c.sha,
+        commit: { message: c.message },
+        parents: [{}],
+      })),
+    }
+    for (const c of commits) {
+      routes[`/commits/${c.sha}`] = {
+        files: c.files.map((filename) => ({ filename })),
+      }
+    }
+    const fetchJson: FetchJson = (url) => {
+      const { pathname } = new URL(url)
+      const path = pathname.replace("/repos/owner/repo", "")
+      paths.push(path)
+      const route = defined(routes[path], `a route for ${path}`)
+      return Promise.resolve({
+        ok: status === 200,
+        status,
+        json: () => Promise.resolve(route),
+      })
+    }
+    return { fetchJson, paths }
+  }
+
+  it("exempts every file when the squash lost the trailer its PR's commits carried", async () => {
+    const { fetchJson } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+      { sha: "c2", message: MARKED, files: ["services/b.md"] },
+    ])
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md"), finding("services/b.md")],
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }, { file: "services/b.md" }],
+      failed: [],
+    })
+    expect(lines).toEqual([
+      `[last-updated] commit ${SQUASH} lacks the trailer; read PR #948's commits for it.`,
+    ])
+  })
+
+  it("fails a file an unmarked commit of the same PR changed", async () => {
+    const { fetchJson } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+      { sha: "c2", message: "Tidy wording", files: ["services/b.md"] },
+    ])
+    const r = await settleExemptions(
+      [finding("services/a.md"), finding("services/b.md")],
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }],
+      failed: [{ file: "services/b.md" }],
+    })
+  })
+
+  it("reads nothing and fails off a push, as on a PR run or a local run", async () => {
+    const { fetchJson, paths } = github([
+      { sha: "c1", message: MARKED, files: ["services/a.md"] },
+    ])
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md")],
+      new Set(),
+      githubReads({ ...PUSH, GITHUB_EVENT_NAME: "pull_request" }, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
+    expect(paths).toEqual([])
+    expect(lines).toEqual([])
+  })
+
+  it.each([
+    [
+      "the token is missing",
+      { ...PUSH, GITHUB_TOKEN: undefined },
+      200,
+      "GITHUB_TOKEN is not set",
+    ],
+    ["GitHub refuses", PUSH, 403, "HTTP 403"],
+  ] as const)("fails, saying why, when %s", async (_, env, status, why) => {
+    const { fetchJson } = github(
+      [{ sha: "c1", message: MARKED, files: ["services/a.md"] }],
+      status
+    )
+    const lines: Array<string> = []
+    const r = await settleExemptions(
+      [finding("services/a.md")],
+      new Set(),
+      githubReads(env, fetchJson),
+      (line) => lines.push(line)
+    )
+    expect(r).toEqual({ exempted: [], failed: [{ file: "services/a.md" }] })
+    expect(lines).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^\\[last-updated\\] commit ${SQUASH} lacks the trailer, and its PR was not read: .*${why}`
+        )
+      ),
+    ])
+  })
+
+  it("reads the squash commit's PR once, however many files it touched", async () => {
+    const files = ["services/a.md", "services/b.md", "services/c.md"]
+    const { fetchJson, paths } = github([{ sha: "c1", message: MARKED, files }])
+    const r = await settleExemptions(
+      files.map((f) => finding(f)),
+      new Set(),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r.exempted).toHaveLength(3)
+    expect(paths.filter((p) => p === `/commits/${SQUASH}/pulls`)).toHaveLength(
+      1
+    )
+    expect(paths.filter((p) => p === "/pulls/948/commits")).toHaveLength(1)
+  })
+
+  it("makes no API call when the range's own trailers settle every finding", async () => {
+    const { fetchJson, paths } = github([])
+    const r = await settleExemptions(
+      [
+        finding("services/a.md", ["m1"]),
+        { ...finding("services/b.md"), eligible: false },
+      ],
+      new Set(["m1"]),
+      githubReads(PUSH, fetchJson),
+      () => {}
+    )
+    expect(r).toEqual({
+      exempted: [{ file: "services/a.md" }],
+      failed: [{ file: "services/b.md" }],
+    })
+    expect(paths).toEqual([])
   })
 })

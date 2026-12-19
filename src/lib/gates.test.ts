@@ -23,16 +23,17 @@ const STEPS: ReadonlyArray<GateStep> = [
   },
 ]
 
-function harness(codes: Record<string, number>) {
+function harness(codes: Record<string, number | null>, keepGoing = false) {
   const ran: Array<string> = []
   const out: Array<string> = []
   const code = runGates(
     STEPS,
     (step) => {
       ran.push(step.script)
-      return codes[step.script] ?? 0
+      return step.script in codes ? (codes[step.script] ?? null) : 0
     },
-    (line) => out.push(line)
+    (line) => out.push(line),
+    { keepGoing }
   )
   return { code, ran, out }
 }
@@ -82,6 +83,45 @@ describe("runGates", () => {
     expect(out.find((l) => /FAILED/.test(l))).toContain(
       "check:last-updated --base origin/main"
     )
+  })
+})
+
+describe("runGates with keepGoing", () => {
+  function keepGoing(codes: Record<string, number | null>) {
+    const run = harness(codes, true)
+    const at = run.out.findIndex((l) => l.startsWith("[gates] FAILED steps"))
+    return { ...run, summary: at === -1 ? [] : run.out.slice(at) }
+  }
+
+  it("runs the steps after a failing one and lists only the failures at the end", () => {
+    const { code, ran, out, summary } = keepGoing({ lint: 3 })
+    expect(code).toBe(3)
+    expect(ran).toEqual(["typecheck", "lint", "check:last-updated"])
+    expect(out.some((l) => /passed/.test(l))).toBe(false)
+    expect(summary).toEqual([
+      "[gates] FAILED steps (1 of 3):",
+      "[gates]   lint (exit 3) — lint rules",
+    ])
+  })
+
+  it("exits with the first failure's code and lists every failure in step order", () => {
+    const { code, summary } = keepGoing({
+      typecheck: null,
+      "check:last-updated": 4,
+    })
+    expect(code).toBe(1)
+    expect(summary).toEqual([
+      "[gates] FAILED steps (2 of 3):",
+      "[gates]   typecheck (no exit code) — types",
+      "[gates]   check:last-updated --base origin/main (exit 4) — dates",
+    ])
+  })
+
+  it("prints what the default run prints when every step passes", () => {
+    const keptGoing = keepGoing({})
+    expect(keptGoing.code).toBe(0)
+    expect(keptGoing.summary).toEqual([])
+    expect(keptGoing.out).toEqual(harness({}).out)
   })
 })
 
@@ -190,6 +230,43 @@ describe("ciPreBuildSteps", () => {
       "        env:\n          STRICT: '1'\n        run: pnpm typecheck\n"
     )
     expect(() => ciPreBuildSteps(env)).toThrow(/STRICT/)
+  })
+
+  it("lets the run's own read token through on the date check, which reads PRs on a push", () => {
+    const token = WORKFLOW.replace(
+      "          BASE_REF: origin/main\n",
+      "          BASE_REF: origin/main\n          GITHUB_TOKEN: ${{ github.token }}\n"
+    )
+    expect(ciPreBuildScripts(token)).toEqual([
+      "typecheck",
+      "check:last-updated",
+    ])
+  })
+
+  it("throws on that token anywhere else, or on any other token", () => {
+    for (const [where, line] of [
+      ["        run: pnpm typecheck\n", "GITHUB_TOKEN: ${{ github.token }}"],
+      [
+        "        run: pnpm typecheck\n",
+        "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+      ],
+    ] as const) {
+      const yaml = WORKFLOW.replace(
+        where,
+        `        env:\n          ${line}\n${where}`
+      )
+      expect(() => ciPreBuildSteps(yaml), line).toThrow(/GITHUB_TOKEN/)
+    }
+    for (const line of [
+      "GITHUB_TOKEN: ${{ secrets.ADMIN_PAT }}",
+      "GH_TOKEN: ${{ github.token }}",
+    ]) {
+      const yaml = WORKFLOW.replace(
+        "          BASE_REF: origin/main\n",
+        `          BASE_REF: origin/main\n          ${line}\n`
+      )
+      expect(() => ciPreBuildSteps(yaml), line).toThrow(/TOKEN/)
+    }
   })
 
   it("reads each step's arguments as written in CI", () => {
@@ -323,30 +400,53 @@ describe("ciPreBuildSteps outside the steps", () => {
 })
 
 describe("parseGatesArgs", () => {
-  it("runs GATE_STEPS as they are with no arguments", () => {
-    expect(parseGatesArgs([])).toBe(GATE_STEPS)
+  it("runs GATE_STEPS as they are, stopping at the first failure, with no arguments", () => {
+    expect(parseGatesArgs([])).toEqual({ steps: GATE_STEPS, keepGoing: false })
   })
 
   it("points the date check at a ref given with --base, CI's HEAD~1 fallback among them", () => {
     for (const ref of ["origin/claude/x", "HEAD~1"]) {
       const got = parseGatesArgs(["--base", ref])
-      expect(got).not.toBeNull()
-      expect(got?.find((s) => s.script === "check:last-updated")?.args).toEqual(
-        ["--base", ref]
-      )
+      expect(got?.keepGoing).toBe(false)
+      expect(
+        got?.steps.find((s) => s.script === "check:last-updated")?.args
+      ).toEqual(["--base", ref])
+    }
+  })
+
+  it("keeps going past failures with --keep-going, before or after --base", () => {
+    expect(parseGatesArgs(["--keep-going"])).toEqual({
+      steps: GATE_STEPS,
+      keepGoing: true,
+    })
+    for (const argv of [
+      ["--keep-going", "--base", "origin/x"],
+      ["--base", "origin/x", "--keep-going"],
+    ]) {
+      const got = parseGatesArgs(argv)
+      expect(got?.keepGoing, argv.join(" ")).toBe(true)
+      expect(
+        got?.steps.find((s) => s.script === "check:last-updated")?.args,
+        argv.join(" ")
+      ).toEqual(["--base", "origin/x"])
     }
   })
 
   it("refuses anything else, a ref the shell or the date check could misread among them", () => {
     for (const argv of [
       ["--base"],
+      ["--base", ""],
       ["--base", "x;echo"],
       ["--base", "a b"],
       ["--base", "--help"],
+      ["--base", "--keep-going"],
       ["--base", "~/x"],
       ["--base", "HEAD^"],
       ["--nope"],
       ["--base", "origin/main", "--extra"],
+      ["--keep-going", "--keep-going"],
+      ["--base", "origin/a", "--base", "origin/b"],
+      ["--keep-going", "--base"],
     ]) {
       expect(parseGatesArgs(argv), argv.join(" ")).toBeNull()
     }
@@ -444,5 +544,11 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
 
   it("is wired to `pnpm gates`", () => {
     expect(pkg.scripts.gates).toBe("tsx scripts/gates.ts")
+  })
+
+  it("fails the lint step on a warning, not only on an error", () => {
+    // ESLint exits 0 when it only warns, so without the cap a new warning
+    // passes `pnpm gates` and CI's build job alike.
+    expect(pkg.scripts.lint).toMatch(/^eslint\b.*\s--max-warnings[= ]0(\s|$)/)
   })
 })

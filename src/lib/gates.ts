@@ -1,5 +1,6 @@
 // `pnpm gates` — the checks CI's build job runs before `pnpm build`, as one
-// local command that names the step it stopped at. CLI wrapper: scripts/gates.ts.
+// local command that names the step that failed (each one, with
+// `--keep-going`). CLI wrapper: scripts/gates.ts.
 // gates.test.ts holds the step list here to .github/workflows/ci.yml.
 //
 // The contract guards against drift: an honest edit to the workflow that
@@ -31,7 +32,7 @@ export interface GateStep {
  */
 export const GATE_STEPS: ReadonlyArray<GateStep> = [
   { script: "typecheck", guards: "TypeScript 타입 오류" },
-  { script: "lint", guards: "ESLint 규칙 위반" },
+  { script: "lint", guards: "ESLint 규칙 위반(경고도 실패)" },
   {
     script: "format:check",
     guards:
@@ -141,13 +142,28 @@ interface WorkflowStep {
   env?: Record<string, YamlScalar>
 }
 
+// The date check reads the PR behind a squash commit on a push to main (see
+// `pullRequestMarks`), which needs the run's own read token. Only this one
+// spelling passes: the token judges nothing locally or on a PR run, where the
+// check never reads the API, while another value or name could hand it a wider
+// credential without the line showing it.
+const READ_TOKEN = {
+  name: "GITHUB_TOKEN",
+  value: "${{ github.token }}",
+  script: "check:last-updated",
+}
+
 /**
  * Throws when a pre-build step sets something its line does not show: a key
  * outside `STEP_KEYS`, or an `env` variable the run line does not pass as an
  * argument (one it does pass, like `"$BASE_REF"`, is compared through the
- * step's `ciArgs`).
+ * step's `ciArgs`). `READ_TOKEN` is the one exception, on its own script.
  */
-function refuseHiddenSettings(step: WorkflowStep, label: string): void {
+function refuseHiddenSettings(
+  step: WorkflowStep,
+  label: string,
+  script?: string
+): void {
   for (const key of Object.keys(step)) {
     if (!STEP_KEYS.has(key)) {
       throw new Error(
@@ -156,7 +172,14 @@ function refuseHiddenSettings(step: WorkflowStep, label: string): void {
       )
     }
   }
-  for (const name of Object.keys(step.env ?? {})) {
+  for (const [name, value] of Object.entries(step.env ?? {})) {
+    if (
+      script === READ_TOKEN.script &&
+      name === READ_TOKEN.name &&
+      value === READ_TOKEN.value
+    ) {
+      continue
+    }
     const passed = new RegExp(String.raw`\$\{?${name}\b`)
     if (typeof step.run !== "string" || !passed.test(step.run)) {
       throw new Error(
@@ -246,7 +269,7 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
       )
     }
     if (script === "build") return scripts
-    refuseHiddenSettings(step, line)
+    refuseHiddenSettings(step, line, script)
     const args = line.split(/\s+/).slice(2)
     if (script !== "install") {
       scripts.push({ script, args })
@@ -342,25 +365,36 @@ export function withBase(
 // because Windows' cmd reads it as an escape.
 const BASE_REF = /^[\w.][\w./~-]*$/
 
+/** What `pnpm gates <argv>` runs, and whether it stops at the first failure. */
+export interface GatesRun {
+  steps: ReadonlyArray<GateStep>
+  keepGoing: boolean
+}
+
 /**
- * The steps `pnpm gates <argv>` runs: `GATE_STEPS` with no arguments, or with
- * the date check's base pointed elsewhere by `--base <ref>`. Null for any
- * other argument list, which the CLI answers with its usage line.
+ * What `pnpm gates <argv>` runs: `GATE_STEPS`, with the date check's base
+ * pointed elsewhere by `--base <ref>`, and past failures with `--keep-going`.
+ * Each option at most once, in either order. Null for any other argument
+ * list, which the CLI answers with its usage line.
  */
-export function parseGatesArgs(
-  argv: ReadonlyArray<string>
-): ReadonlyArray<GateStep> | null {
-  if (argv.length === 0) return GATE_STEPS
-  const [flag, ref] = argv
-  if (
-    argv.length === 2 &&
-    flag === "--base" &&
-    ref !== undefined &&
-    BASE_REF.test(ref)
-  ) {
-    return withBase(GATE_STEPS, ref)
+export function parseGatesArgs(argv: ReadonlyArray<string>): GatesRun | null {
+  let ref: string | undefined
+  let keepGoing = false
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === "--keep-going" && !keepGoing) {
+      keepGoing = true
+    } else if (arg === "--base" && ref === undefined) {
+      ref = argv[++i]
+      if (ref === undefined || !BASE_REF.test(ref)) return null
+    } else {
+      return null
+    }
   }
-  return null
+  return {
+    steps: ref === undefined ? GATE_STEPS : withBase(GATE_STEPS, ref),
+    keepGoing,
+  }
 }
 
 /** `check:last-updated --base origin/main` — how a step is named in output. */
@@ -368,31 +402,49 @@ export function describeStep(step: GateStep): string {
   return [step.script, ...(step.args ?? [])].join(" ")
 }
 
+/** How `runGates` treats a failing step. */
+export interface RunGatesOptions {
+  /**
+   * Run the remaining steps after a failure instead of stopping there, and
+   * list every failure at the end (`pnpm gates --keep-going`).
+   */
+  keepGoing?: boolean
+}
+
 /**
- * Runs `steps` in order through `exec` and stops at the first failure.
+ * Runs `steps` in order through `exec` and stops at the first failure, or with
+ * `keepGoing` runs them all and lists the failures at the end.
  *
  * `exec` returns the step's exit code, or null when there is none (killed by a
  * signal, or the process never started) — that counts as a failure too, so a
  * step that did not run can never read as one that passed.
  *
- * Returns the exit code for the whole run: 0, or the failing step's code
+ * Returns the exit code for the whole run: 0, or the first failing step's code
  * (1 when it had none).
  */
 export function runGates(
   steps: ReadonlyArray<GateStep>,
   exec: (step: GateStep) => number | null,
-  out: (line: string) => void
+  out: (line: string) => void,
+  { keepGoing = false }: RunGatesOptions = {}
 ): number {
+  const failures: Array<string> = []
+  let code = 0
   for (const step of steps) {
     out(`[gates] ▶ ${describeStep(step)}`)
-    const code = exec(step)
-    if (code !== 0) {
-      const shown = code === null ? "no exit code" : `exit ${code}`
-      out(
-        `[gates] FAILED at step: ${describeStep(step)} (${shown}) — ${step.guards}`
-      )
-      return code === null ? 1 : code
-    }
+    const got = exec(step)
+    if (got === 0) continue
+    const shown = got === null ? "no exit code" : `exit ${got}`
+    const failure = `${describeStep(step)} (${shown}) — ${step.guards}`
+    out(`[gates] FAILED at step: ${failure}`)
+    if (code === 0) code = got === null ? 1 : got
+    if (!keepGoing) return code
+    failures.push(`[gates]   ${failure}`)
+  }
+  if (failures.length > 0) {
+    out(`[gates] FAILED steps (${failures.length} of ${steps.length}):`)
+    for (const line of failures) out(line)
+    return code
   }
   out(`[gates] all ${steps.length} steps passed`)
   return 0

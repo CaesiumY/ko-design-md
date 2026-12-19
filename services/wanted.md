@@ -2,7 +2,7 @@
 name: 원티드
 slug: wanted
 category: career
-last_updated: "2026-12-12"
+last_updated: "2026-12-18"
 created_at: "2026-05-12"
 lang: ko
 logo: https://getdesign.kr/logos/wanted.webp
@@ -311,7 +311,7 @@ opacity:
   alpha-88: 0.88
   alpha-97: 0.97
 fonts:
-  font-display: "\"Wanted Sans Variable\", \"Wanted Sans\", \"Pretendard Variable\", \"Pretendard JP Variable\", Pretendard, \"Pretendard JP\", system-ui, sans-serif"
+  font-display: "\"Wanted Sans Variable\", \"Wanted Sans\", \"Pretendard Variable\", \"Pretendard JP Variable\", Pretendard, \"Pretendard JP\", system-ui, sans-serif"   # 타입 스케일 밖: 대형 헤드라인, 마케팅 커버 같은 Display 표면(번들 기준)
   font-mono: "\"SF Mono\", ui-monospace, \"JetBrains Mono\", Menlo, Consolas, \"Courier New\", monospace"
 font-display-src: https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css
 ---

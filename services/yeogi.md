@@ -3,7 +3,7 @@ name: 여기어때
 design_system_name: Yeogi Design System
 slug: yeogi
 category: travel
-last_updated: "2026-12-14"
+last_updated: "2026-12-18"
 created_at: "2026-07-18"
 lang: ko
 logo: https://getdesign.kr/logos/yeogi.webp
@@ -263,7 +263,7 @@ gradients:
   background-shade-light: Common100 -> NeutralLight0
   background-shade-blue-diagonal: Cyan500 -> Cyan800   # LeftTop -> RightBottom
 fonts:
-  font-display: "\"YeogiOttaeJalnan\", \"Pretendard Variable\", Pretendard, system-ui, sans-serif"
+  font-display: "\"YeogiOttaeJalnan\", \"Pretendard Variable\", Pretendard, system-ui, sans-serif"   # 타입 스케일 밖: 첫 화면의 큰 제목처럼 강조하는 문장. 크기는 제목 단계, 굵기 400
 font-display-src: https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff
 ---
 

@@ -5000,3 +5000,144 @@ describe("a font list a browser would drop", () => {
     expect(rulesOf(raw)).toContain("typography-style-shape")
   })
 })
+
+describe("validateDraft — a loaded font no typography style asks for", () => {
+  // The fonts: rows and their -src addresses, then the typography styles.
+  const withFonts = (fonts: Array<string>, families: Array<string>) =>
+    makeDraft({
+      frontmatter: [
+        "---",
+        "name: 데모",
+        "slug: demo",
+        "category: finance",
+        'last_updated: "2026-07-03"',
+        'created_at: "2026-07-03"',
+        "lang: ko",
+        "logo: https://getdesign.kr/logos/demo.webp",
+        "colors:",
+        "  primary: oklch(0.62 0.19 258)   # #3182F6",
+        "typography:",
+        ...families.flatMap((family, i) => [
+          `  style-${i}:`,
+          `    fontFamily: '${family}'`,
+          "    fontSize: 16px",
+          "    fontWeight: 400",
+        ]),
+        "fonts:",
+        ...fonts,
+        "---",
+      ].join("\n"),
+    })
+  const DISPLAY = [
+    "  font-body: '\"Body Sans\", sans-serif'",
+    "  font-display: Display Face   # 큰 제목",
+  ]
+  const ADDRESSES = [
+    "font-body-src: https://cdn.example.com/body.css",
+    "font-display-src: https://cdn.example.com/display.css",
+  ]
+  const issueOf = (raw: string, rule: string) =>
+    validateDraft(raw, OPTS).issues.find((i) => i.rule === rule)
+
+  it("blocks a stack whose address is loaded and whose face no style names", () => {
+    const raw = withFonts(
+      [...DISPLAY, ...ADDRESSES],
+      ['"Body Sans", sans-serif']
+    )
+    const issue = issueOf(raw, "loaded-font-unused")
+    expect(issue?.severity).toBe("block")
+    expect(issue?.fix).toContain("font-display-src")
+    expect(issue?.fix).toContain("Display Face")
+    expect(issue?.fix).toContain("타입 스케일 밖:")
+  })
+
+  it("accepts a loaded face that a style names anywhere in its list, in any case", () => {
+    const raw = withFonts(
+      [...DISPLAY, ...ADDRESSES],
+      ['"Body Sans", sans-serif', '"display face", "Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw)).not.toContain("loaded-font-unused")
+  })
+
+  it("accepts a loaded face whose fonts: line says where it is used outside the scale", () => {
+    const raw = withFonts(
+      [
+        DISPLAY[0] ?? "",
+        "  font-display: Display Face   # 타입 스케일 밖: 마케팅 커버의 큰 제목",
+        ...ADDRESSES,
+      ],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw)).not.toContain("loaded-font-unused")
+    expect(rulesOf(raw)).not.toContain("out-of-scale-font-used")
+  })
+
+  it("blocks the out-of-scale note on a face a style does name", () => {
+    const raw = withFonts(
+      [
+        "  font-body: Body Sans   # 타입 스케일 밖: 본문",
+        "font-body-src: https://cdn.example.com/body.css",
+      ],
+      ['"Body Sans", sans-serif']
+    )
+    const issue = issueOf(raw, "out-of-scale-font-used")
+    expect(issue?.severity).toBe("block")
+    expect(issue?.fix).toContain("font-body")
+    expect(issue?.fix).toContain("typography.style-0")
+  })
+
+  it.each([
+    ["after a citation", "# [src:3] 타입 스케일 밖: 큰 제목"],
+    ["without its colon", "# 타입 스케일 밖 큰 제목"],
+    ["with no place after it", "# 타입 스케일 밖:"],
+  ])("still blocks the loaded face when the note is written %s", (_, note) => {
+    const raw = withFonts(
+      [
+        DISPLAY[0] ?? "",
+        `  font-display: Display Face   ${note}`,
+        ...ADDRESSES,
+      ],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw, OPTS, "block")).toContain("loaded-font-unused")
+  })
+
+  it("blocks the out-of-scale note on a named face that has no address", () => {
+    const raw = withFonts(
+      ["  font-body: Body Sans   # 타입 스케일 밖: 본문"],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw, OPTS, "block")).toContain("out-of-scale-font-used")
+  })
+
+  it("leaves an entry with an unreadable style to the font list rule", () => {
+    const raw = withFonts(
+      [...DISPLAY, ...ADDRESSES],
+      ['"Body Sans", sans-serif', '"Display Face']
+    )
+    const blocks = rulesOf(raw, OPTS, "block")
+    expect(blocks).toContain("unreadable-font-family")
+    expect(blocks).not.toContain("loaded-font-unused")
+  })
+
+  it("does not judge a stack with no address", () => {
+    const raw = withFonts(
+      ["  font-body: '\"Body Sans\", sans-serif'", "  font-mono: Mono Face"],
+      ['"Body Sans", sans-serif']
+    )
+    expect(rulesOf(raw)).not.toContain("loaded-font-unused")
+  })
+
+  it("does not judge an entry whose styles name no family at all", () => {
+    const raw = makeDraft().replace(
+      "lang: ko",
+      [
+        "lang: ko",
+        "fonts:",
+        "  font-display: Display Face",
+        "font-display-src: https://cdn.example.com/display.css",
+      ].join("\n")
+    )
+    expect(rulesOf(raw)).not.toContain("loaded-font-unused")
+  })
+})

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
+import { OUT_OF_SCALE_FONT_NOTE } from "./draft-validator"
 import {
   DESIGN_MD_STITCH_FORMAT,
   USE_DESIGN_MD_APPLY_GUIDE,
@@ -85,5 +86,16 @@ describe("use-design-md apply guide Pretendard addresses", () => {
     expect(
       pretendardBuilds(section(USE_DESIGN_MD_APPLY_GUIDE, "### Fonts"))
     ).toEqual(rule)
+  })
+})
+
+// The note an author writes on a loaded face the type scale does not use is the
+// phrase the draft gate looks for, so the guide and the gate cannot drift apart.
+describe("stitch-format out-of-scale font note", () => {
+  it("tells the author the phrase and the rules the draft gate uses", () => {
+    const text = webfontSection()
+    expect(text).toContain(`\`${OUT_OF_SCALE_FONT_NOTE}\``)
+    expect(text).toContain("`loaded-font-unused`")
+    expect(text).toContain("`out-of-scale-font-used`")
   })
 })
