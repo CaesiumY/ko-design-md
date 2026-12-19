@@ -101,7 +101,7 @@ describe("design-md tagline line rule", () => {
     ["the reviewer agent", DESIGN_MD_REVIEWER_AGENT],
     ["the skill", DESIGN_MD_SKILL],
   ])("%s names only tagline rules the gate emits", (_, path) => {
-    for (const rule of namedRules(readRepoFile(path))) {
+    for (const rule of namedRules(readAsAgentReads(path))) {
       expect(GATE_RULES, `${path} names ${rule}`).toContain(rule)
     }
   })
