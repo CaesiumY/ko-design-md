@@ -134,8 +134,8 @@ function destructuredNames(code: string): Set<string> {
       else pattern += ch
     }
     const binding = /(?<![\w$.])[A-Za-z_$][\w$]*(?![\w$])(?!\s*:)/g
-    for (const m of pattern.replaceAll("...", " ").matchAll(binding))
-      names.add(m[0])
+    for (const name of pattern.replaceAll("...", " ").matchAll(binding))
+      names.add(name[0])
   }
   return names
 }
