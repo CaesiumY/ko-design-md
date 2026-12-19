@@ -11,7 +11,7 @@ export type WorkflowTier = { model: WorkflowModel; effort: DesignMdAgentEffort }
  * A workflow script cannot import, so each script carries its own copy and the
  * wiring test holds every copy to this one. Keys are the names agent calls
  * spread (`...TIER.read`); changing a value here means changing every script.
- * `probe` is the environment check's tier, next to the four kinds of work
+ * `probe` is the environment check's tier, next to the work tiers
  * (`read_low` and `read` for reading, `judge`, `deep`).
  */
 export const WORKFLOW_TIERS = {

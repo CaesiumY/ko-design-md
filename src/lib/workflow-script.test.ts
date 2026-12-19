@@ -117,11 +117,32 @@ describe("checkWorkflowScript", () => {
       "return await Promise.race(args.angles.map((a) => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
     [
-      "a spread that is not a tier",
-      "const common = { label: 'x' }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, ...common })))",
+      "a list destructured from args",
+      "const { angles } = args\nreturn await parallel(angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
   ])("lets %s through", (_what, body) => {
     expect(problems(script(body))).toEqual([])
+  })
+
+  it.each([
+    [
+      "a shorthand model",
+      "const model = TIER.deep.model\n",
+      "...TIER.read, model",
+    ],
+    ["a spread object", "", "...TIER.read, ...{ effort: 'max' }"],
+    [
+      "a spread that is not a tier",
+      "const common = { label: 'x' }\n",
+      "...TIER.read, ...common",
+    ],
+    ["a computed key", "", "...TIER.read, ['effort']: 'max'"],
+  ])("catches %s in agent options", (_what, before, opts) => {
+    const bad = GOOD.replace("const r =", before + "const r =").replace(
+      "...TIER.read",
+      opts
+    )
+    expect(problems(bad)).not.toEqual([])
   })
 
   it("catches an agent call that spreads two tiers", () => {
@@ -155,6 +176,12 @@ describe("checkWorkflowScript", () => {
     ["a Git Bash drive path", "/c/repo/x"],
     ["a backslash path separator", "cache\\\\x"],
     ["a doubled backslash", "cache\\\\\\\\x"],
+    ["a path from the root", "/workspaces/repo/x"],
+    ["a temp path", "/tmp/x/board-prep"],
+    ["a path from home", "~/.claude/cache/x"],
+    ["a path in code marks", "경로는 `/tmp/x/y` 다"],
+    ["a path after a colon", "경로:/tmp/x/y"],
+    ["a path in a string joined to a string", "' + '/tmp/x/y"],
     ["a lone backslash before a letter", "board-prep\\env-check"],
     ["a lone backslash after a placeholder", "${D}\\probe.png"],
   ])("catches %s", (_what, text) => {
@@ -175,6 +202,15 @@ describe("checkWorkflowScript", () => {
       })
     expect(check("라인의 화면")).not.toEqual([])
     expect(check("가이드라인 문서")).toEqual([])
+    expect(check("라인업 화면")).toEqual([])
+    expect(check("라인에서 쓰는")).not.toEqual([])
+    expect(check("라인처럼")).not.toEqual([])
+    expect(problems(GOOD.replace("opus 라는 낱말이", "토스트 낱말이"))).toEqual(
+      []
+    )
+    expect(
+      problems(GOOD.replace("opus 라는 낱말이", "토스뱅크 낱말이"))
+    ).not.toEqual([])
   })
 
   it.each([
@@ -182,6 +218,8 @@ describe("checkWorkflowScript", () => {
     ["an escaped quote", '그 \\"낱말\\"'],
     ["a path under the cache dir", "${D}/probe.png 와 board-prep/env-check"],
     ["a URL", "https://example.com/a/b"],
+    ["a slash command", "온보딩 스킬(/design-md)"],
+    ["a path joined after a value", "' + args.dir + '/board-prep/env-check"],
   ])("lets %s through the path rules", (_what, text) => {
     const ok = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
     expect(problems(ok)).toEqual([])

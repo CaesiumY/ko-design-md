@@ -99,6 +99,13 @@ const rootOf = (e: ts.Expression): string | undefined => {
   return undefined
 }
 
+const tierOf = (p: ts.SpreadAssignment) =>
+  ts.isPropertyAccessExpression(p.expression) &&
+  ts.isIdentifier(p.expression.expression) &&
+  p.expression.expression.text === "TIER"
+    ? p.expression.name.text
+    : undefined
+
 const insideFunction = (node: ts.Node) =>
   !!ts.findAncestor(
     node,
@@ -132,14 +139,22 @@ const LOOPS = [
 // A backslash not starting an escape a prompt uses (\n \r \t \u \x, quotes).
 const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
 
+// A path from the root or home: /a/…, ~/a/…, not a URL (://) or a/b.
+const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])~?\/[\w.-]+\//
+const ABSOLUTE_INSIDE = /[\s"'`([=,:]~?\/[\w.-]+\//
+
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
   ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
 ]
 
-// A Korean name may take a particle after it (토스의), so only the start is
-// bounded; that start bound keeps 라인 from matching inside 가이드라인.
+// A Korean name may run on into a particle or a longer name (토스에서,
+// 토스뱅크), so only the start is bounded; that keeps 라인 out of 가이드라인.
+// Plain words that start with a name are taken out before matching. A name
+// that is itself a plain word (구름, 라인) still matches.
+const PLAIN_WORDS = ["토스트", "라인업", "리디자인"]
+
 const brandPattern = (brand: string) => {
   const text = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
   return /^[\x20-\x7e]+$/.test(brand)
@@ -198,12 +213,17 @@ export function checkWorkflowScript(
   const fromArgs = new Set(["args"])
   walk(file, (n) => {
     if (
-      ts.isVariableDeclaration(n) &&
-      ts.isIdentifier(n.name) &&
-      n.initializer &&
-      rootOf(n.initializer) === "args"
+      !ts.isVariableDeclaration(n) ||
+      !n.initializer ||
+      rootOf(n.initializer) !== "args"
     )
-      fromArgs.add(n.name.text)
+      return
+    if (ts.isIdentifier(n.name)) fromArgs.add(n.name.text)
+    else
+      walk(n.name, (b) => {
+        if (ts.isBindingElement(b) && ts.isIdentifier(b.name))
+          fromArgs.add(b.name.text)
+      })
   })
 
   let agents = 0
@@ -251,19 +271,32 @@ export function checkWorkflowScript(
       )
       return
     }
-    for (const key of ["model", "effort"])
-      if (prop(opt, key))
+    // Any other way in (shorthand, a computed key, another spread) could set
+    // the model or effort past the tier, so only plain keys and tiers pass.
+    for (const p of opt.properties) {
+      if (ts.isSpreadAssignment(p)) {
+        if (!tierOf(p))
+          out.push(
+            `line ${line(n)}: agent() spreads something other than ...TIER.<tier>`
+          )
+        continue
+      }
+      if (ts.isComputedPropertyName(p.name)) {
+        out.push(`line ${line(n)}: agent() options use a computed key`)
+        continue
+      }
+      const key = ts.isShorthandPropertyAssignment(p)
+        ? p.name.text
+        : propName(p)
+      if (key === "model" || key === "effort")
         out.push(
           `line ${line(n)}: agent() sets ${key} itself; spread ...TIER.<tier>`
         )
-    const tierKeys = opt.properties.flatMap((p) =>
-      ts.isSpreadAssignment(p) &&
-      ts.isPropertyAccessExpression(p.expression) &&
-      ts.isIdentifier(p.expression.expression) &&
-      p.expression.expression.text === "TIER"
-        ? [p.expression.name.text]
-        : []
-    )
+    }
+    const tierKeys = opt.properties.flatMap((p) => {
+      const key = ts.isSpreadAssignment(p) ? tierOf(p) : undefined
+      return key ? [key] : []
+    })
     if (tierKeys.length > 1)
       out.push(
         `line ${line(n)}: agent() spreads more than one tier; the last one wins`
@@ -292,16 +325,29 @@ export function checkWorkflowScript(
   // the source catches a lone \ before a letter, which JS folds away (\e -> e).
   walk(file, (n) => {
     if (
-      (ts.isStringLiteralLike(n) ||
-        ts.isTemplateHead(n) ||
-        ts.isTemplateMiddle(n) ||
-        ts.isTemplateTail(n)) &&
-      (n.text.includes("\\") || LONE_BACKSLASH.test(n.getText()))
+      !ts.isStringLiteralLike(n) &&
+      !ts.isTemplateHead(n) &&
+      !ts.isTemplateMiddle(n) &&
+      !ts.isTemplateTail(n)
     )
+      return
+    if (n.text.includes("\\") || LONE_BACKSLASH.test(n.getText()))
       out.push(`line ${line(n)}: a string carries a backslash path separator`)
+    // A path starting at / or ~/ inside a string. A piece joined after a value
+    // (`${D}/x/y`, `D + "/x/y"`) may start with /; that is a path under D.
+    const piece =
+      ts.isTemplateMiddle(n) ||
+      ts.isTemplateTail(n) ||
+      (ts.isBinaryExpression(n.parent) &&
+        n.parent.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+        n.parent.right === n &&
+        !ts.isStringLiteralLike(n.parent.left))
+    if ((piece ? ABSOLUTE_INSIDE : ABSOLUTE_PATH).test(n.text))
+      out.push(`line ${line(n)}: a string carries an absolute path`)
   })
+  const prose = PLAIN_WORDS.reduce((t, w) => t.replaceAll(w, ""), source)
   for (const brand of opts.brands)
-    if (brandPattern(brand).test(source)) out.push(`names the brand "${brand}"`)
+    if (brandPattern(brand).test(prose)) out.push(`names the brand "${brand}"`)
 
   return out
 }
