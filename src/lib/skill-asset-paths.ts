@@ -92,6 +92,10 @@ export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
 // folder. Not in `ALL_SKILL_ASSET_PATHS`: it exists only while that test runs.
 export const DESIGN_MD_COLLECT_TEST_CACHE =
   ".claude/cache/design-md/zz-collect-screens-test"
+// The entry cache the env-check CLI test makes for itself and removes after,
+// for the same reason as the collector's above. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_ENV_CHECK_TEST_CACHE =
+  ".claude/cache/design-md/zz-env-check-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"

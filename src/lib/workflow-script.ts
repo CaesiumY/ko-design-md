@@ -24,6 +24,15 @@ const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
   node.forEachChild((child) => walk(child, visit))
 }
 
+// Only a top-level const carries a list from args: a let can be given another
+// list later, and a name declared inside a function would also vouch for a
+// top-level name it shadows.
+const isTopLevelConst = (d: ts.VariableDeclaration) =>
+  ts.isVariableDeclarationList(d.parent) &&
+  (d.parent.flags & ts.NodeFlags.Const) !== 0 &&
+  ts.isVariableStatement(d.parent.parent) &&
+  ts.isSourceFile(d.parent.parent.parent)
+
 // Objects a script could reach the agent() hook through.
 const GLOBALS = ["globalThis", "this", "window", "self", "global"]
 
@@ -105,6 +114,10 @@ const callsAgent = (node: ts.Node): boolean => {
   return found
 }
 
+const MUTATORS = ["push", "unshift", "splice", "fill", "copyWithin"]
+
+const SAME_ITEMS = ["map", "flatMap", "filter", "slice", "sort", "toSorted"]
+
 const LIST_OF = ["Object.keys", "Object.values", "Object.entries", "Array.from"]
 
 /** The identifier an expression chain like `args.a.map(f)` starts from. */
@@ -117,7 +130,14 @@ const rootOf = (e: ts.Expression): string | undefined => {
     const callee = calleeName(e)
     if (callee && LIST_OF.includes(callee) && e.arguments[0])
       return rootOf(e.arguments[0])
-    return rootOf(e.expression)
+    // A method that keeps to its own items (args.a.filter(…)) leads back to
+    // its receiver; one that can take items in (concat) has no known source.
+    // A map or flatMap that turns args' items into fixed words is not caught
+    // here.
+    return ts.isPropertyAccessExpression(e.expression) &&
+      SAME_ITEMS.includes(e.expression.name.text)
+      ? rootOf(e.expression.expression)
+      : undefined
   }
   if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
   return undefined
@@ -282,7 +302,11 @@ export function checkWorkflowScript(
 
   let agents = 0
   walk(file, (n) => {
-    if (ts.isVariableDeclaration(n) && overArgs(n.initializer))
+    if (
+      ts.isVariableDeclaration(n) &&
+      isTopLevelConst(n) &&
+      overArgs(n.initializer)
+    )
       walk(n.name, (b) => {
         if (ts.isIdentifier(b)) fromArgs.add(b.text)
       })
@@ -320,6 +344,18 @@ export function checkWorkflowScript(
         n.argumentExpression.text === "agent")
     )
       out.push(`line ${line(n)}: agent reached through an object`)
+    // The work list is what the caller passed: args is read, never changed.
+    if (
+      (ts.isBinaryExpression(n) &&
+        n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+        n.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+        rootOf(n.left) === "args") ||
+      (ts.isCallExpression(n) &&
+        ts.isPropertyAccessExpression(n.expression) &&
+        MUTATORS.includes(n.expression.name.text) &&
+        rootOf(n.expression.expression) === "args")
+    )
+      out.push(`line ${line(n)}: args changed in the script`)
     if (LOOPS.includes(n.kind))
       out.push(
         `line ${line(n)}: a loop; rounds are driven by the main conversation`

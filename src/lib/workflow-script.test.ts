@@ -105,6 +105,26 @@ describe("checkWorkflowScript", () => {
       "const ANGLES = ['색', '글자']\nconst run = () => ANGLES.map((k) => agent(k, { label: k, phase: '뽑기', ...TIER.read }))\nreturn await run()",
     ],
     [
+      "a list joined onto one from args",
+      "return await parallel(args.angles.concat(['색', '글자']).map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a let given another list",
+      "let list = args.angles\nlist = ['색', '글자']\nreturn await parallel(list.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a name from args inside a function shadowing a fixed list",
+      "const ANGLES = ['색', '글자']\nconst f = () => { const ANGLES = args.a; return ANGLES }\nreturn await parallel(ANGLES.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args given another list",
+      "args.angles = ['색', '글자']\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a word pushed onto args",
+      "args.angles.push('색')\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
       "a split string",
       "return '색 글자'.split(' ').map((k) => agent(k, { phase: '뽑기', ...TIER.read }))",
     ],

@@ -7,10 +7,12 @@ import {
   ENV_CHECK_DIR,
   codeFileFor,
 } from "../../.claude/skills/design-md/scripts/board-prep/env-check"
-import { CACHE_ROOT } from "../../.claude/skills/design-md/scripts/board-prep/plan"
-import { DESIGN_MD_ENV_CHECK_SCRIPT } from "./skill-asset-paths"
+import {
+  DESIGN_MD_ENV_CHECK_SCRIPT,
+  DESIGN_MD_ENV_CHECK_TEST_CACHE,
+} from "./skill-asset-paths"
 
-const cache = join(process.cwd(), CACHE_ROOT, `env-check-cli-${process.pid}`)
+const cache = join(process.cwd(), DESIGN_MD_ENV_CHECK_TEST_CACHE)
 const answer = join(cache, ENV_CHECK_DIR, ANSWER_FILE)
 
 const run = (mode: string) =>
