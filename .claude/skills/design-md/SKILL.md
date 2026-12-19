@@ -111,7 +111,7 @@ mkdir -p .claude/cache/design-md/{slug}
 
 This directory holds all intermediate artifacts. It's gitignored (`.claude/cache/` was added to `.gitignore` when the skill was installed) so partial work won't leak into PRs.
 
-**Workflow check, before Stage 4a.** Board prep runs its agents through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. If the `Workflow` tool is not among your tools, tell the user that this session cannot run workflows and so cannot run board prep, and stop the run (cache kept). Otherwise run the environment check in `.claude/skills/design-md/references/board-prep-research.md`: one agent reads a picture in the cache and writes its answer back, and a script holds the answer to the picture. When the check fails (exit 3) or breaks (exit 1), stop the run the same way, with what it printed; on exit 2 (a bad call) follow that file and run the check again from its first step.
+**Workflow check, before Stage 4a.** Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. If the `Workflow` tool is not among your tools, tell the user that this session cannot run workflows and so cannot run board prep, and stop the run (cache kept). Otherwise run the environment check in `.claude/skills/design-md/references/board-prep-research.md`: one agent reads a picture in the cache and writes its answer back, and a script holds the answer to the picture. When the check fails (exit 3) or breaks (exit 1), stop the run the same way, with what it printed; on exit 2 (a bad call) follow that file and run the check again from its first step.
 
 ### Stage 4a — Logo asset resolution
 
@@ -169,13 +169,14 @@ The crawl runs in the background beside the screen collection. When the crawl's 
 
 ### Stage 4b2 — Board prep (every entry)
 
-Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. It leaves:
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **workflow check**, which runs in Stage 4 before Stage 4a (above), and the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. They leave:
 
+- `board-prep/env-check/probe.png` and `board-prep/env-check/answer.json` — the workflow check's picture and the agent's answer to it;
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
 - `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
 
-These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; only the workflow check's answer key sits outside, in the OS temp folder. Board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). No later stage reads these files yet: Stage 5 still researches from the board, the crawl corpus and `source_urls`.
 
 ### Stage 4c — Design board checkpoint (conditional)
 
@@ -827,7 +828,7 @@ These stay in order, each for the reason given:
 
 ## What this skill must NOT do
 
-- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`.
+- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is the Stage 4 workflow check's answer file, which `pnpm board-prep:env-check` keeps under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in **Concurrent places** run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).
