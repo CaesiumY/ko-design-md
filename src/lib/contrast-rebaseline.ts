@@ -361,6 +361,7 @@ const remainingWork = (w: {
   previousRun: string | null
   dated: boolean
   listsWritten: boolean
+  baseRead: boolean
 }): Array<string> => [
   ...(w.dated
     ? []
@@ -370,13 +371,13 @@ const remainingWork = (w: {
       ]),
   `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
   w.listsWritten
-    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; nothing to write unless the prose around them needs it"
+    ? `the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; a run recorded only on this branch${w.previousRun === null ? "" : ` (such as \`${w.previousRun}\`)`} that sits before it there is no recount main holds, so delete it`
     : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
   w.dated
     ? "「어느 슬러그부터」: the order, read against the new fail table — its heading already names this recount's day, so the order under it must match this run before the PR merges"
     : "「어느 슬러그부터」: the order, read against the new fail table",
-  `the PR body: every place it names the recorded run${w.previousRun === null ? "" : ` (\`${w.previousRun}\`)`} now names \`${w.run}\`, and its list of moved rows is the "against the base" lines above`,
+  `the PR body: every place it names the recorded run${w.previousRun === null ? "" : ` (\`${w.previousRun}\`)`} now names \`${w.run}\`, and ${w.baseRead ? 'its list of moved rows is the "against the base" lines above' : "its list of moved rows has to be read against the base by hand, since the base's record could not be read"}`,
 ]
 
 /**
@@ -677,6 +678,7 @@ export function rebaseline(input: RebaselineInput): RebaselineResult {
           previousRun: previousRun(input.files.classifiedRun),
           dated: input.measuredOn !== undefined,
           listsWritten: input.measuredOn !== undefined && bandsHeld,
+          baseRead: input.baseBaseline !== undefined,
         }),
     notes,
   }

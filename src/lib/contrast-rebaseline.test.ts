@@ -488,6 +488,15 @@ describe("rebaseline", () => {
     expect(got.remaining.join("\n")).toContain("did not hold the shape")
   })
 
+  it("says the moved rows need the base read by hand when the base's record is missing", () => {
+    const item = (input: RebaselineInput) =>
+      ok(input).remaining.find((r) => r.startsWith("the PR body"))
+    expect(item(INPUT)).toContain("could not be read")
+    expect(
+      item({ ...INPUT, baseBaseline: baselineSource(NEW_TOTALS) })
+    ).toContain('"against the base" lines above')
+  })
+
   it("names the recorded run and the new one for the PR body", () => {
     const item = ok(INPUT).remaining.find((r) => r.startsWith("the PR body"))
     expect(item).toContain("`111`")
