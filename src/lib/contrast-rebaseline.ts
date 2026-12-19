@@ -54,7 +54,8 @@ export interface RebaselineInput {
   entries: Readonly<Record<string, string>>
   files: RecordFiles
   /**
-   * The day the run measured, `YYYY-MM-DD` in KST, read from the run itself
+   * The day the run was created (`createdAt`, so a re-run keeps its first
+   * day), `YYYY-MM-DD` in KST, read from the run itself
    * (the artifact carries no date). Without it every dated place is left for
    * a person.
    */
@@ -366,12 +367,12 @@ const remainingWork = (w: {
   ...(w.dated
     ? []
     : [
-        `「슬러그별 총계」: "마지막으로 전수 갱신한 것은 … 이다(run …)" — write run \`${w.run}\` and the day it measured, together`,
+        `「슬러그별 총계」: "마지막으로 전수 갱신한 것은 … 이다(run …)" — write run \`${w.run}\` and the day it was created, together`,
         "「발행색끼리의 경계선」 and 「미달의 발행색 분류」 headings, and the 「어느 슬러그부터」 heading: the recount date",
       ]),
   `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
   w.listsWritten
-    ? `the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; a run recorded only on this branch${w.previousRun === null ? "" : ` (such as \`${w.previousRun}\`)`} that sits before it there is no recount main holds, so delete it`
+    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; if an earlier rebaseline on this branch left its run just before this one, main holds no such recount, so delete that run"
     : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
   w.dated
@@ -450,7 +451,7 @@ export interface RecordValues {
   fail: PairTableValues
   /** The hold-reason block, as `renderHeldReasons` writes it. */
   held: string
-  /** The day the run measured; without it the dated places stay as they are. */
+  /** The day the run was created; without it the dated places stay as they are. */
   measuredOn?: string
   /**
    * Whether the tolerance bands held the shape the dated recount lists

@@ -23,7 +23,7 @@
 // totals their prose states, the hold-reason table, the classified-run record
 // (`src/lib/contrast-classified-run.json`, with the fingerprint of each
 // palette the classification read), and the borderline section's
-// "입력은 run" id. With the day the run measured (`gh run view`, in KST) it
+// "입력은 run" id. With the day the run was created (`gh run view`, in KST) it
 // also writes the totals sentence, the three dated headings, and the run into
 // the dated recount lists when the tolerance bands held the shape they state.
 // The rewrite itself is `rebaseline` in `src/lib/contrast-rebaseline.ts`; this
@@ -179,7 +179,7 @@ async function main(): Promise<void> {
   const day = measuredOn(args.run)
   if (day === null) {
     console.error(
-      `Note: gh could not say when run ${args.run} measured; the dated places are left for a person.`
+      `Note: gh could not say when run ${args.run} was created; the dated places are left for a person.`
     )
   }
   const base = baseBaseline(args.base.ref)

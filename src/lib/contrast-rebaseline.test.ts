@@ -460,7 +460,7 @@ describe("rebaseline", () => {
     expect(remaining.join("\n")).toMatch(/「슬러그별 총계」.*run `222`/)
   })
 
-  it("writes the day the run measured beside the run, in the totals sentence and the three dated headings", () => {
+  it("writes the day the run was created beside the run, in the totals sentence and the three dated headings", () => {
     const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
     expect(got.files.doc).toContain(
       "마지막으로 전수 갱신한 것은\n2026-12-19 이다(run `222`)."
