@@ -18,11 +18,17 @@ export const ANSWER_FILE = "answer.json"
  * agent reading the entry cache cannot find the answer next to the picture.
  * One file per entry cache, so two onboardings do not share a code.
  */
+// Windows paths match without regard to case, so prepare and verify agree.
+const cacheKey = (cacheDir: string) =>
+  process.platform === "win32"
+    ? resolve(cacheDir).toLowerCase()
+    : resolve(cacheDir)
+
 export const codeFileFor = (cacheDir: string) =>
   join(
     tmpdir(),
     "ko-design-md-env-check",
-    `${createHash("sha256").update(resolve(cacheDir)).digest("hex").slice(0, 16)}.json`
+    `${createHash("sha256").update(cacheKey(cacheDir)).digest("hex").slice(0, 16)}.json`
   )
 
 /** Pixels per glyph cell, and blank cells around the code. */

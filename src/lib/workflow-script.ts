@@ -106,6 +106,9 @@ const LOOPS = [
   ts.SyntaxKind.DoStatement,
 ]
 
+// A backslash not starting an escape a prompt uses (\n \r \t \u \x, quotes).
+const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
+
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
@@ -233,14 +236,15 @@ export function checkWorkflowScript(
 
   for (const [what, pattern] of PATH_PATTERNS)
     if (pattern.test(source)) out.push(`carries ${what}`)
-  // A string's value, not its source: escapes like \n and regex literals pass.
+  // Strings only, so regex literals pass. The value catches an escaped \\;
+  // the source catches a lone \ before a letter, which JS folds away (\e -> e).
   walk(file, (n) => {
     if (
       (ts.isStringLiteralLike(n) ||
         ts.isTemplateHead(n) ||
         ts.isTemplateMiddle(n) ||
         ts.isTemplateTail(n)) &&
-      n.text.includes("\\")
+      (n.text.includes("\\") || LONE_BACKSLASH.test(n.getText()))
     )
       out.push(`line ${line(n)}: a string carries a backslash path separator`)
   })
@@ -252,14 +256,24 @@ export function checkWorkflowScript(
 
 // The argument object of each `Workflow({ … })` call; the lazy body still
 // spans a nested object, since it only stops at a brace closing the call.
-const WORKFLOW_CALL = /Workflow\(\{([^]*?)\}\s*\)/g
+const WORKFLOW_CALL = /Workflow\s*\(\s*\{([^]*?)\}\s*\)/g
 const NAME_KEY = /(?<![\w.])name:\s*["']([\w-]+)["']/
 const PATH_KEY = /scriptPath:\s*["'][^"']*\.claude\/workflows\/([\w-]+)\.js["']/
 
 // An inline `script:` may carry its own meta name; it runs no saved script.
-const callName = (body = "") =>
-  PATH_KEY.exec(body)?.[1] ??
-  (/(?<![\w.])script:/.test(body) ? undefined : NAME_KEY.exec(body)?.[1])
+// Nested objects (`args: { name: … }`) are dropped so only a top-level name counts.
+const topLevel = (body: string): string => {
+  const flat = body.replace(/\{[^{}]*\}/g, "")
+  return flat === body ? body : topLevel(flat)
+}
+
+const callName = (body = "") => {
+  const top = topLevel(body)
+  return (
+    PATH_KEY.exec(top)?.[1] ??
+    (/(?<![\w.])script:/.test(top) ? undefined : NAME_KEY.exec(top)?.[1])
+  )
+}
 
 /**
  * Saved workflow names a skill's prose runs: `Workflow({ name: "x" … })` and

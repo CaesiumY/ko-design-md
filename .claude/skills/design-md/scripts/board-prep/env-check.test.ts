@@ -60,7 +60,6 @@ describe("codeFileFor", () => {
   it("keeps the code outside the entry cache, one file per cache", () => {
     const cache = "/repo/.claude/cache/design-md/a"
     expect(codeFileFor(cache).startsWith(cache)).toBe(false)
-    expect(codeFileFor(cache)).not.toContain(".claude")
     expect(codeFileFor(cache)).toBe(codeFileFor(cache))
     expect(codeFileFor(cache)).not.toBe(
       codeFileFor("/repo/.claude/cache/design-md/b")

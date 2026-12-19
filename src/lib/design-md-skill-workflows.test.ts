@@ -33,14 +33,20 @@ const prose = () => [
     .map((f) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)),
 ]
 
-// The names catalog entries carry: what a script must not say. Slugs stay out,
-// since some are plain English words (remember, wanted) a prompt may use.
+// Slugs that are plain English words a prompt may use; their names still count.
+const WORD_SLUGS = ["bezier", "greeting", "remember", "wanted"]
+
+// Catalog slugs and the names their entries carry: what a script must not say.
 const brands = () =>
   readdirSync(join(process.cwd(), "services"))
     .filter((f) => f.endsWith(".md"))
     .flatMap((f) => {
+      const slug = f.replace(/\.md$/, "")
       const name = /^name:\s*(.+?)\s*$/m.exec(readRepoFile(`services/${f}`))
-      return name?.[1] ? [name[1]] : []
+      return [
+        ...(WORD_SLUGS.includes(slug) ? [] : [slug]),
+        ...(name?.[1] ? [name[1]] : []),
+      ]
     })
 
 describe("/design-md saved workflows", () => {

@@ -112,6 +112,8 @@ describe("checkWorkflowScript", () => {
     ["a Git Bash drive path", "/c/repo/x"],
     ["a backslash path separator", "cache\\\\x"],
     ["a doubled backslash", "cache\\\\\\\\x"],
+    ["a lone backslash before a letter", "board-prep\\env-check"],
+    ["a lone backslash after a placeholder", "${D}\\probe.png"],
   ])("catches %s", (_what, text) => {
     const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
     expect(problems(bad)).not.toEqual([])
@@ -171,8 +173,8 @@ describe("workflowNamesIn", () => {
 
   it("reads a name after other keys and in single quotes", () => {
     const prose = [
-      'Workflow({ args: { dir: "x" }, name: "board-prep-x" })',
-      "Workflow({ name: 'board-prep-y' })",
+      'Workflow({ args: { dir: "x", name: "decoy" }, name: "board-prep-x" })',
+      "Workflow ({ name: 'board-prep-y' })",
       "Workflow({ args: { dir }, scriptPath: '<repo_root>/.claude/workflows/board-prep-z.js' })",
     ].join("\n")
     expect(workflowNamesIn(prose)).toEqual([
