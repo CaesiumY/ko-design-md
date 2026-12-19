@@ -24,6 +24,14 @@ const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
   node.forEachChild((child) => walk(child, visit))
 }
 
+// Objects a script could reach the agent() hook through.
+const GLOBALS = ["globalThis", "this", "window", "self", "global"]
+
+// A property name (`x.agent`) or an object key (`{ agent: … }`), not a value.
+const isKey = (n: ts.Identifier) =>
+  (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) ||
+  (ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+
 const constInit = (file: ts.SourceFile, name: string) => {
   let found: ts.Expression | undefined
   walk(file, (n) => {
@@ -155,7 +163,15 @@ const PATH_PATTERNS: Array<[string, RegExp]> = [
 // 토스뱅크), so only the start is bounded; that keeps 라인 out of 가이드라인.
 // Plain words that start with a name are taken out before matching. A name
 // that is itself a plain word (구름, 라인) still matches.
-const PLAIN_WORDS = ["토스트", "라인업", "리디자인", "라인 높이", "라인 하이트"]
+const PLAIN_WORDS = [
+  "토스트",
+  "라인업",
+  "리디자인",
+  "리디렉트",
+  "리디렉션",
+  "라인 높이",
+  "라인 하이트",
+]
 
 // An all-caps name (LINE, SEED, KB) matches only in capitals, so the plain
 // words it spells (line, seed) stay usable.
@@ -214,6 +230,9 @@ export function checkWorkflowScript(
     return ["no literal `const TIER = { … }` tier constant"]
 
   const tierValue = literal(tier) as Record<string, WorkflowTier>
+  const tierName = ts.isVariableDeclaration(tier.parent)
+    ? tier.parent.name
+    : undefined
   if (JSON.stringify(tierValue) !== JSON.stringify(opts.tiers))
     out.push(
       "the TIER tier constant differs from WORKFLOW_TIERS in src/lib/workflow-tiers.ts:" +
@@ -267,6 +286,40 @@ export function checkWorkflowScript(
       walk(n.name, (b) => {
         if (ts.isIdentifier(b)) fromArgs.add(b.text)
       })
+    // The tier table is read from its literal, and options from agent() calls
+    // by that name, so TIER is used only as `...TIER.<tier>` and agent only as
+    // the callee; anything else (TIER.probe = …, const run = agent) could hand
+    // an agent a model the checks never saw.
+    if (
+      ts.isIdentifier(n) &&
+      n.text === "TIER" &&
+      n !== tierName &&
+      !isKey(n)
+    ) {
+      const p = n.parent
+      if (!(
+        ts.isPropertyAccessExpression(p) &&
+        p.expression === n &&
+        ts.isSpreadAssignment(p.parent)
+      ))
+        out.push(`line ${line(n)}: TIER used other than as ...TIER.<tier>`)
+    }
+    if (
+      ts.isIdentifier(n) &&
+      n.text === "agent" &&
+      !(ts.isCallExpression(n.parent) && n.parent.expression === n) &&
+      !isKey(n)
+    )
+      out.push(`line ${line(n)}: agent used other than by calling it`)
+    if (
+      (ts.isPropertyAccessExpression(n) &&
+        n.name.text === "agent" &&
+        GLOBALS.includes(n.expression.getText(file))) ||
+      (ts.isElementAccessExpression(n) &&
+        ts.isStringLiteralLike(n.argumentExpression) &&
+        n.argumentExpression.text === "agent")
+    )
+      out.push(`line ${line(n)}: agent reached through an object`)
     if (LOOPS.includes(n.kind))
       out.push(
         `line ${line(n)}: a loop; rounds are driven by the main conversation`

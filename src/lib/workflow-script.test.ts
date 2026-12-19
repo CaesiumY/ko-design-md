@@ -247,6 +247,12 @@ describe("checkWorkflowScript", () => {
     expect(check("라인에서 쓰는")).not.toEqual([])
     expect(check("라인처럼")).not.toEqual([])
     expect(check("라인 높이")).toEqual([])
+    expect(
+      checkWorkflowScript(GOOD.replace("opus 라는 낱말이", "리디렉트로 닿은"), {
+        tiers: WORKFLOW_TIERS,
+        brands: ["리디"],
+      })
+    ).toEqual([])
     expect(problems(GOOD.replace("opus 라는 낱말이", "토스트 낱말이"))).toEqual(
       []
     )
@@ -277,6 +283,35 @@ describe("checkWorkflowScript", () => {
 
   it("catches a script with no agent call", () => {
     expect(problems(script("return 1")).join("\n")).toMatch(/agent/)
+  })
+})
+
+describe("checkWorkflowScript on tiers handed around", () => {
+  it.each([
+    [
+      "a tier table changed in the body",
+      "TIER.read = TIER.deep\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a tier table copied under another name",
+      "const T = TIER\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...T.read })))",
+    ],
+    [
+      "agent reached through globalThis",
+      "return await parallel(args.angles.map((a) => () => globalThis.agent(a, { phase: '뽑기', ...TIER.deep })))",
+    ],
+    [
+      "agent reached by a string key",
+      "return await parallel(args.angles.map((a) => () => this['agent'](a, { phase: '뽑기', ...TIER.deep })))",
+    ],
+    [
+      "agent called under another name",
+      "const run = agent\nreturn await parallel(args.angles.map((a) => () => run(a, { phase: '뽑기', ...TIER.deep })))",
+    ],
+  ])("catches %s", (_what, body) => {
+    expect(problems(script(body)).join("\n")).toMatch(
+      /TIER used|agent used|agent reached/
+    )
   })
 })
 
