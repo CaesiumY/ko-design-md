@@ -7,6 +7,15 @@ import type { WorkflowTier } from "./workflow-tiers"
  * with the TypeScript parser so a model name inside prompt prose is told apart
  * from one passed as a value. Each problem is one line saying what is wrong and
  * where, for the contract test to print.
+ *
+ * Scope: a safety net for scripts written in good faith, not a security
+ * boundary. It catches what an author slips into by habit or by mistake (a
+ * model name typed in place of a tier, a work list written out, a path from
+ * this machine) and blocks the common ways around it, such as reaching
+ * agent() under another name or running a string as code. A script built to
+ * get past it can (a model name joined from pieces, a key assembled at run
+ * time, a function reached through Reflect). Some rules name their known gaps
+ * beside them; code review is what catches such forms.
  */
 
 type Options = {
