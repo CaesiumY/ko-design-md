@@ -52,6 +52,12 @@ import type {
  */
 export const PUBLISHED_PAIR_TOLERANCE = 0.002
 
+/**
+ * The upper edge of the band the tolerance was read off: where the next
+ * cluster of distances began. `toleranceBand` counts readings between the two.
+ */
+export const WIDER_TOLERANCE = 0.005
+
 /** Where an entry says its values were OBSERVED rather than published. */
 export interface ObservedColours {
   /** `## …` headings in the `colors:` map, written exactly as the entry does. */

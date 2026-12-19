@@ -7,6 +7,8 @@
 // writes the files.
 
 import {
+  PUBLISHED_PAIR_TOLERANCE,
+  WIDER_TOLERANCE,
   noEntryReason,
   paletteFingerprint,
   paletteLookup,
@@ -14,6 +16,7 @@ import {
   renderPairTable,
   sumPairTally,
   tallyPairs,
+  toleranceBand,
 } from "./contrast-pairs"
 import {
   RUN_ID,
@@ -50,6 +53,14 @@ export interface RebaselineInput {
   /** `services/{slug}.md` by slug, for every entry this checkout has. */
   entries: Readonly<Record<string, string>>
   files: RecordFiles
+  /**
+   * The day the run measured, `YYYY-MM-DD` in KST, read from the run itself
+   * (the artifact carries no date). Without it every dated place is left for
+   * a person.
+   */
+  measuredOn?: string
+  /** The base's `src/lib/contrast-baseline.ts`, to print the rows a PR moves. */
+  baseBaseline?: string
 }
 
 export type RebaselineResult =
@@ -58,6 +69,11 @@ export type RebaselineResult =
       files: RecordFiles
       /** The ratchet rows that moved, as lines to print. */
       moved: Array<string>
+      /**
+       * The ratchet rows that differ from the base's record, as lines to
+       * print: what the PR body's evidence lists. Empty without a base.
+       */
+      movedFromBase: Array<string>
       /**
        * The judgement prose left for a person; empty when neither the
        * document nor the constant changed.
@@ -228,6 +244,34 @@ class DocEditor {
     )
   }
 
+  /**
+   * Replace each of exactly `count` matches of `pattern` inside `range` with
+   * what `replace` returns for it (given the match and its first group).
+   */
+  phrases(
+    range: [number, number] | null,
+    pattern: RegExp,
+    count: number,
+    replace: (match: string, group: string) => string
+  ): void {
+    if (range === null) return
+    const text = this.lines.slice(range[0], range[1]).join("\n")
+    const found = text.match(pattern)?.length ?? 0
+    if (found !== count) {
+      this.reasons.push(
+        `found ${found} matches of ${pattern} under "${this.line(range[0])}", expected ${count}`
+      )
+      return
+    }
+    this.lines.splice(
+      range[0],
+      range[1] - range[0],
+      ...text
+        .replace(pattern, (m: string, g: string) => replace(m, g))
+        .split("\n")
+    )
+  }
+
   text(): string {
     return this.lines.join("\n")
   }
@@ -312,14 +356,25 @@ function movedRows(before: Array<SlugTotals>, after: Array<SlugTotals>) {
  * What the rewrite does not write: the prose a person writes against the new
  * numbers. Each names where it is.
  */
-const remainingWork = (run: string): Array<string> => [
-  `「슬러그별 총계」: "마지막으로 전수 갱신한 것은 … 이다(run …)" — write run \`${run}\` and the day it measured, together`,
-  "「발행색끼리의 경계선」 and 「미달의 발행색 분류」 headings: the recount date",
-  `「발행색끼리의 경계선」: what follows "입력은 run \`${run}\`" — the head commit the run measured and what it changed`,
-  'the dated recount lists ("세 재집계(run … · date, …)") in both published-pair sections: whether the tolerance bands they describe held in this run (the `readings …` lines of `pnpm audit:contrast:pairs`), and the run with its date if so',
+const remainingWork = (w: {
+  run: string
+  previousRun: string | null
+  dated: boolean
+  listsWritten: boolean
+}): Array<string> => [
+  ...(w.dated
+    ? []
+    : [
+        `「슬러그별 총계」: "마지막으로 전수 갱신한 것은 … 이다(run …)" — write run \`${w.run}\` and the day it measured, together`,
+        "「발행색끼리의 경계선」 and 「미달의 발행색 분류」 headings, and the 「어느 슬러그부터」 heading: the recount date",
+      ]),
+  `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
+  w.listsWritten
+    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; nothing to write unless the prose around them needs it"
+    : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
   "「어느 슬러그부터」: the order, read against the new fail table",
-  "the PR body: why the ratchet rows above moved",
+  `the PR body: every place it names the recorded run${w.previousRun === null ? "" : ` (\`${w.previousRun}\`)`} now names \`${w.run}\`, and its list of moved rows is the "against the base" lines above`,
 ]
 
 /**
@@ -392,6 +447,13 @@ export interface RecordValues {
   fail: PairTableValues
   /** The hold-reason block, as `renderHeldReasons` writes it. */
   held: string
+  /** The day the run measured; without it the dated places stay as they are. */
+  measuredOn?: string
+  /**
+   * Whether the tolerance bands held the shape the dated recount lists
+   * describe, so the run joins those lists; only read with `measuredOn`.
+   */
+  bandsHeld?: boolean
 }
 
 /**
@@ -441,18 +503,86 @@ export function rewriteRecord(
     values.held
   )
   // Only the run a test ties to the classified run. The totals sentence names
-  // its run beside the day that run measured, which this command cannot know,
-  // so both go to `remainingWork` rather than half of the sentence being
-  // rewritten; the dated lists of earlier recounts name runs too, and stay as
-  // the history they are.
+  // its run beside the day that run measured, so it is written with the day
+  // (`writeDates`) or not at all, never half of it.
   doc.phrase(
     doc.section(BORDERLINE_SECTION),
     new RegExp(`입력은 run \`${RUN_ID}\``, "g"),
     `입력은 run \`${values.run}\``
   )
 
+  if (values.measuredOn !== undefined) {
+    writeDates(doc, values.run, values.measuredOn, values.bandsHeld === true)
+  }
+
   reasons.push(...doc.reasons)
   return { doc: doc.text(), baseline: baseline ?? files.baseline, reasons }
+}
+
+const DATE = String.raw`\d{4}-\d{2}-\d{2}`
+
+// The last entry of a dated recount list and the list's closing bracket. Older
+// entries are written `run … · date`, newer ones `run …(date)`; a new entry is
+// written the newer way.
+const LIST_END = new RegExp(
+  String.raw`run \`(\d+)\`(?: · ${DATE}|\(${DATE}\))\)`,
+  "g"
+)
+
+/**
+ * The places that pair a run with the day it measured. The totals sentence
+ * and the three headings always take the new day; the dated recount lists
+ * take the run only when `listed`, since each of them states what the bands
+ * looked like in every run it names.
+ */
+function writeDates(
+  doc: DocEditor,
+  run: string,
+  day: string,
+  listed: boolean
+): void {
+  doc.phrase(
+    doc.section(TOTALS_SECTION),
+    new RegExp(
+      String.raw`(마지막으로 전수 갱신한 것은\s+)${DATE} 이다\(run \`\d+\`\)`,
+      "g"
+    ),
+    `$1${day} 이다(run \`${run}\`)`
+  )
+  for (const heading of [BORDERLINE_SECTION, FAIL_SECTION]) {
+    doc.phrase(
+      doc.section(heading),
+      new RegExp(String.raw`^(${heading} \([^)\n]*재집계 )${DATE}\)`, "gm"),
+      `$1${day})`
+    )
+  }
+  doc.phrase(
+    doc.section(FAIL_SECTION),
+    new RegExp(
+      String.raw`\*\*어느 슬러그부터 \(${DATE} 재집계 기준\)\.\*\*`,
+      "g"
+    ),
+    `**어느 슬러그부터 (${day} 재집계 기준).**`
+  )
+  if (!listed) return
+  // The borderline section holds two lists (the direct band and the composite
+  // band), the fail section one.
+  for (const [heading, lists] of [
+    [BORDERLINE_SECTION, 2],
+    [FAIL_SECTION, 1],
+  ] as const) {
+    doc.phrases(doc.section(heading), LIST_END, lists, (end, last) =>
+      last === run ? end : `${end.slice(0, -1)}, run \`${run}\`(${day}))`
+    )
+  }
+}
+
+/**
+ * The run the classified-run record names, read in the form
+ * `renderClassifiedRun` writes; null when the record is not in that form.
+ */
+function previousRun(classifiedRun: string): string | null {
+  return /^ {2}"run": "(\d+)",$/m.exec(classifiedRun)?.[1] ?? null
 }
 
 export function rebaseline(input: RebaselineInput): RebaselineResult {
@@ -479,20 +609,39 @@ export function rebaseline(input: RebaselineInput): RebaselineResult {
       both: sum.bothPublished,
     }
   }
+  const band = (verdict: ClassifiedVerdict) =>
+    toleranceBand(rows, paletteFor, verdict, [
+      PUBLISHED_PAIR_TOLERANCE,
+      WIDER_TOLERANCE,
+    ])
+  const borderlineBand = band("borderline")
+  const failBand = band("fail")
+  // The shape the dated recount lists state: the borderline readings leave
+  // both bands empty, the fail readings do not.
+  const bandsHeld =
+    borderlineBand.inBand === 0 &&
+    borderlineBand.compositeInBand === 0 &&
+    failBand.inBand > 0 &&
+    failBand.compositeInBand > 0
   const written = rewriteRecord(input.files, {
     run: input.run,
     totals,
     borderline: pairs("borderline"),
     fail: pairs("fail"),
     held: renderHeldReasons({ ...heldReasons(rows), run: input.run }),
+    ...(input.measuredOn === undefined
+      ? {}
+      : { measuredOn: input.measuredOn, bandsHeld }),
   })
   if (written.reasons.length > 0) {
     return { ok: false, reasons: written.reasons }
   }
 
-  const at = baselineBody(input.files.baseline)
-  const recorded =
-    at === null ? "" : input.files.baseline.slice(at.body, at.closing)
+  const recordedTable = (source: string): string => {
+    const at = baselineBody(source)
+    return at === null ? "" : source.slice(at.body, at.closing)
+  }
+  const recorded = recordedTable(input.files.baseline)
   const files: RecordFiles = {
     baseline: written.baseline,
     doc: written.doc,
@@ -512,7 +661,21 @@ export function rebaseline(input: RebaselineInput): RebaselineResult {
     ok: true,
     files,
     moved: movedRows(parseTotalsTable(recorded), parseTotalsTable(totals)),
-    remaining: tablesUnchanged ? [] : remainingWork(input.run),
+    movedFromBase:
+      input.baseBaseline === undefined
+        ? []
+        : movedRows(
+            parseTotalsTable(recordedTable(input.baseBaseline)),
+            parseTotalsTable(totals)
+          ),
+    remaining: tablesUnchanged
+      ? []
+      : remainingWork({
+          run: input.run,
+          previousRun: previousRun(input.files.classifiedRun),
+          dated: input.measuredOn !== undefined,
+          listsWritten: input.measuredOn !== undefined && bandsHeld,
+        }),
     notes,
   }
 }

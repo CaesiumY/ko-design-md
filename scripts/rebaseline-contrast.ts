@@ -23,11 +23,13 @@
 // totals their prose states, the hold-reason table, the classified-run record
 // (`src/lib/contrast-classified-run.json`, with the fingerprint of each
 // palette the classification read), and the borderline section's
-// "입력은 run" id; the totals sentence that pairs a run with its date is left
-// for a person. The rewrite itself is `rebaseline` in
-// `src/lib/contrast-rebaseline.ts`; this file only reads, downloads and
-// writes. It then prints the ratchet rows that moved and the judgement prose
-// it left for a person — dated observations are not something to generate.
+// "입력은 run" id. With the day the run measured (`gh run view`, in KST) it
+// also writes the totals sentence, the three dated headings, and the run into
+// the dated recount lists when the tolerance bands held the shape they state.
+// The rewrite itself is `rebaseline` in `src/lib/contrast-rebaseline.ts`; this
+// file only reads, downloads and writes. It then prints the ratchet rows that
+// moved, the rows that differ from the base's record (a PR body's evidence),
+// and the judgement prose it left for a person.
 //
 // Exit 2 for a bad invocation, a base origin does not have, a branch that does
 // not hold its base, unreadable input, or an artifact this checkout cannot take
@@ -80,6 +82,30 @@ const GIT: BaseCheckIo = {
     )
     return status === 0 ? true : status === 1 ? false : null
   },
+}
+
+/**
+ * The day the run was created, in KST, as `YYYY-MM-DD`; null when `gh` cannot
+ * say, which leaves the dated places for a person.
+ */
+function measuredOn(run: string): string | null {
+  const got = spawnSync(
+    "gh",
+    ["run", "view", run, "--json", "createdAt", "--jq", ".createdAt"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
+  )
+  const at = Date.parse(got.stdout.trim())
+  if (got.status !== 0 || Number.isNaN(at)) return null
+  return new Date(at + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+/** The base's constant file, as the base check just fetched it. */
+function baseBaseline(ref: string): string | undefined {
+  const got = spawnSync("git", ["show", `${ref}:${PATHS.baseline}`], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  })
+  return got.status === 0 ? got.stdout.replace(/\r\n/g, "\n") : undefined
 }
 
 /** Ask, then download the run's artifact into a new folder. */
@@ -147,12 +173,21 @@ async function main(): Promise<void> {
     classifiedRun: read("classifiedRun"),
   }
 
+  const day = measuredOn(args.run)
+  if (day === null) {
+    console.error(
+      `Note: gh could not say when run ${args.run} measured; the dated places are left for a person.`
+    )
+  }
+  const base = baseBaseline(args.base.ref)
   const got = rebaseline({
     run: args.run,
     findings,
     previewSlugs,
     entries,
     files,
+    ...(day === null ? {} : { measuredOn: day }),
+    ...(base === undefined ? {} : { baseBaseline: base }),
   })
   if (!got.ok) {
     console.error(
@@ -182,6 +217,11 @@ async function main(): Promise<void> {
   )
   console.log("")
   for (const line of got.moved) console.log(line)
+  if (got.movedFromBase.length > 0) {
+    console.log("")
+    console.log(`Against ${args.base.ref} (what the PR moves):`)
+    for (const line of got.movedFromBase) console.log(line)
+  }
   if (got.remaining.length > 0) {
     console.log("")
     console.log("Left for a person (judgement prose this does not write):")
