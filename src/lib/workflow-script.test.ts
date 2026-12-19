@@ -786,6 +786,31 @@ describe("checkWorkflowScript", () => {
     )
   })
 
+  it("catches a meta phase title written twice", () => {
+    const bad = script(
+      "const r = await parallel(args.angles.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r",
+      "[{ title: '뽑기', model: 'sonnet' }, { title: '뽑기', model: 'opus' }]"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /meta phase "뽑기" appears more than once/
+    )
+  })
+
+  it.each([
+    [
+      "a tier that is not on the table",
+      "agent(i, { phase: '뽑기', ...TIER.nope })",
+    ],
+    ["no options", "agent(i)"],
+    ["a phase by name and no tier", "agent(i, { phase: P })"],
+  ])("does not call a phase unused when its agent has %s", (_what, call) => {
+    const bad = script(
+      `const r = await parallel(args.angles.map((i) => () => ${call}))\nreturn r`
+    )
+    expect(problems(bad).join("\n")).not.toMatch(/has no agent\(\) using it/)
+    expect(problems(bad)).not.toEqual([])
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +

@@ -560,8 +560,18 @@ export function checkWorkflowScript(
       out.push(
         `meta phase "${p?.title}" has no model; give the tier model its agents get`
       )
+  // Agents are held to the first phase of a title, so a second one with the
+  // same title could show any model.
+  const titles = phases.map((p) => p?.title)
+  for (const title of new Set(titles))
+    if (
+      title !== undefined &&
+      titles.indexOf(title) !== titles.lastIndexOf(title)
+    )
+      out.push(`meta phase "${title}" appears more than once`)
   // A phase no agent uses is held to no tier, so it could show any model.
-  // Skipped once an agent's phase is already wrong, which would name it too.
+  // Skipped once an agent has no options, no literal phase, or a phase that
+  // is not a meta title, since its phase is then unknown.
   const usedPhases = new Set<string>()
   const wrongPhases: Array<number> = []
 
@@ -778,11 +788,16 @@ export function checkWorkflowScript(
     agents++
     const opt = n.arguments[1]
     if (!opt || !ts.isObjectLiteralExpression(opt)) {
+      wrongPhases.push(line(n))
       out.push(
         `line ${line(n)}: agent() has no options object with ...TIER.<tier>`
       )
       return
     }
+    // Counted before the option checks below, which return early.
+    const phase = literal(prop(opt, "phase"))
+    if (typeof phase === "string") usedPhases.add(phase)
+    else wrongPhases.push(line(n))
     // Any other way in (shorthand, a computed key, another spread) could set
     // the model or effort past the tier, so only plain keys and tiers pass.
     for (const p of opt.properties) {
@@ -818,8 +833,6 @@ export function checkWorkflowScript(
       out.push(`line ${line(n)}: agent() does not spread a TIER tier`)
       return
     }
-    const phase = literal(prop(opt, "phase"))
-    if (typeof phase === "string") usedPhases.add(phase)
     const entry = phases.find((p) => p?.title === phase)
     if (typeof phase !== "string" || !entry) {
       wrongPhases.push(line(n))
