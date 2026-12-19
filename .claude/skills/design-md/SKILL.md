@@ -603,7 +603,7 @@ covered above are:
   this number instead. It is a copy all the same and is not recorded; the failure message says how
   to rewrite it. Where a token can carry the change, redefine the token under `[data-theme="dark"]`
   instead; the pull request says what each recorded rule is for. What is counted is defined at
-  `darkSheetReport` (`src/lib/preview-validator.ts`).
+  `darkSheetReport` (`src/lib/preview-validator-dark-sheet.ts`).
 - **`CASES`** (`src/lib/role-reference-rows.test.ts`) — when roles from the body's `## Colors` role
   table are also carried as frontmatter reference rows, which is always so when the brand publishes
   a role layer with a role the upstream points at a single palette token or at another role. Not a row but a comparison function written for

@@ -3,24 +3,14 @@ name: docs-crawler
 metadata:
   internal: true
 description: >-
-  Crawl an entire documentation or design-system website into one LLM-ready
-  Markdown corpus. Discovers every page from the site's sitemap.xml (with a
-  same-origin link-following fallback when there is no sitemap), extracts each
-  page's main content as clean Markdown, downloads each page's images (and
-  inline base64 images) into a local folder referenced by relative paths, and
-  renders JavaScript-heavy pages with a headless browser.
-  Use this whenever someone wants the WHOLE of a multi-page docs site,
-  design-system site, API reference, component library, or knowledge base
-  turned into Markdown — for example "crawl this docs site", "turn this design
-  system site into markdown", "make an LLM or RAG corpus from these docs",
-  "mirror the entire documentation", "archive the whole knowledge base", or
-  "give an AI the full X documentation". It applies even when the user never
-  says the word "crawl" — any request to capture, ingest, archive, or convert
-  a whole site's documentation pages into text fits. The design-md skill also
-  calls it during research to gather a brand's published design-system docs.
-  Do not use it for reading or summarizing a single page, for scraping
-  structured data such as prices into a spreadsheet, or for generating a
-  sitemap.
+  Crawl a whole multi-page documentation or design-system site into one
+  LLM-ready Markdown corpus: discovers pages from sitemap.xml (falling back to
+  same-origin links), extracts each page's main content, saves its images
+  locally, and renders JavaScript-heavy pages in a headless browser. Use it for
+  "crawl this docs site", "turn this design system into markdown", "make a RAG
+  corpus from these docs" or any request to capture a whole site's docs as
+  text, even without the word "crawl". The design-md skill calls it during
+  research. Not for one page, scraping structured data, or making a sitemap.
 ---
 
 # docs-crawler
@@ -36,10 +26,10 @@ system. This skill is also invoked by the `design-md` skill's research phase.
 
 ## Inputs
 
-- **Site URL** (required) — the documentation site, e.g.
+- Site URL (required) — the documentation site, e.g.
   `https://socarframe.socar.kr/`. Any page on the site works; page discovery
   starts from the site's `sitemap.xml`.
-- **Output directory** (optional) — where to write the corpus. Defaults to
+- Output directory (optional) — where to write the corpus. Defaults to
   `./{host}-docs/` in the current working directory.
 
 If the user has not provided a URL, ask for one — do not guess.
@@ -62,7 +52,7 @@ The engine discovers pages via `sitemap.xml` (falling back to same-origin
 link-following), fetches each page, extracts the main content, and converts it
 to Markdown. It prints per-page progress and a final summary line.
 
-By default it also **localizes images**: every external image and inline base64
+By default it also localizes images: every external image and inline base64
 `data:` image is downloaded into `crawl/images/` and the Markdown is rewritten
 to relative paths, so the corpus is self-contained for renderers that can't
 fetch external URLs (Claude Design, offline previews). Pass `--external-images`
@@ -72,15 +62,15 @@ to skip downloading and keep the original external URLs instead.
 
 These artifacts are written under the output directory:
 
-- **`crawl-corpus.md`** — every successful page merged into one document, with
+- `crawl-corpus.md` — every successful page merged into one document, with
   a table of contents and a `Source:` URL per page. This is the primary
   deliverable.
-- **`crawl/pages/{NNN}-{slug}.md`** — one file per page, each with
+- `crawl/pages/{NNN}-{slug}.md` — one file per page, each with
   `source_url` / `title` / `method` frontmatter.
-- **`crawl/images/`** — downloaded image files (skipped with
+- `crawl/images/` — downloaded image files (skipped with
   `--external-images`), referenced from the corpus and page files by relative
   paths.
-- **`crawl/manifest.json`** — a per-URL audit log (status, fetch method,
+- `crawl/manifest.json` — a per-URL audit log (status, fetch method,
   extracted character count, error reason).
 
 ## After crawling
@@ -108,12 +98,12 @@ is needed for that case — just run the crawl with the given `--out`.
 
 ## Notes and edge cases
 
-- **No sitemap** — discovery automatically falls back to following same-origin
+- No sitemap — discovery automatically falls back to following same-origin
   links from the start URL.
-- **JavaScript-rendered sites** — if a page returns an empty shell, the engine
+- JavaScript-rendered sites — if a page returns an empty shell, the engine
   re-fetches it through a headless browser. Chromium is installed automatically
   on first need (~150 MB, one-time). Static sites never launch a browser.
-- **Images** are downloaded into `crawl/images/` by default and referenced by
+- Images are downloaded into `crawl/images/` by default and referenced by
   relative paths, so the corpus is self-contained — this covers external
   `<img>` URLs and inline base64 `data:` images alike. A non-base64
   (percent-encoded) `data:` URI, or any image whose bytes fail to download or
@@ -121,17 +111,17 @@ is needed for that case — just run the crawl with the given `--out`.
   text are kept) so raw base64 never bloats the corpus. With `--external-images`
   the crawler downloads nothing: external URLs stay as-is and inline `data:`
   images collapse to the placeholder.
-- **Few or no images is normal, especially for design-system sites** — modern
+- Few or no images is normal, especially for design-system sites — modern
   docs and design-system sites (Docusaurus and similar) render icons and
   component visuals as inline `<svg>`, CSS, or live DOM rather than `<img>`
   files; any real `<img>` (e.g. a navbar logo) is usually site chrome the
   content extractor correctly drops. An image-light or image-free corpus is
   expected in that case — it is not a crawl failure. Capture visuals separately
   (screenshots) if the research needs them.
-- **robots.txt** is respected; disallowed paths are skipped. The `*` group's
+- robots.txt is respected; disallowed paths are skipped. The `*` group's
   `Allow` and `Disallow` rules are read, with `*` and a trailing `$`; the
   longest matching rule decides.
-- **Page cap** — at most 200 pages per crawl.
-- **Zero pages crawled** — the engine exits non-zero and prints the reason
+- Page cap — at most 200 pages per crawl.
+- Zero pages crawled — the engine exits non-zero and prints the reason
   (bad URL, blocked, or an empty site). Surface that to the user rather than
   reporting success.

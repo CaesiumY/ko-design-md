@@ -38,7 +38,7 @@ paths:
   화면은 그대로 그려지고 아무것도 알리지 않는다. seed-design 은 그렇게 좁은 폭 접기 블록이 처음 들어온
   커밋부터 죽어 있었다. 검증기가 막고, 메시지가 줄 번호와 몇 번째 `<style>` 인지, 어느 규칙 뒤인지, 무엇이
   버려지는지를 말한다. 무엇을 짝 없는 괄호로 읽는지와 읽지 못하고 지나가는 것의 정의는
-  `src/lib/preview-validator.ts` 의 `strayClosingBraces` 주석이 정본이다. 괄호를 지운 뒤에는 그 뒤 블록을 다시
+  `src/lib/preview-validator-stray-braces.ts` 의 `strayClosingBraces` 주석이 정본이다. 괄호를 지운 뒤에는 그 뒤 블록을 다시
   읽는다. 한 번도 적용된 적이 없는 규칙이라 어느 폭에서도 본 적이 없다. 다크 시트에서 그 블록이 라이트
   규칙을 되풀이한 것이면 되살리지 않고 괄호와 함께 지운다(아래의 복사본 규칙).
 - 컬러 표면 위 텍스트는 `var(--primary-foreground)` 계열 토큰 — 흰색 하드코딩 시
@@ -58,7 +58,7 @@ paths:
   토큰으로 옮길 수 없는 곳(로고를 `filter` 로 뒤집는 경우 등)만 그 속성을 바꾸는 규칙으로 남긴다. 라이트 규칙을
   다크 시트에 다시 적은 복사본은 두지 않는다. 검증기가 어느 프리뷰에서든 복사본을 막고(`pnpm validate:previews`,
   `pnpm test`), 예외로 둘 슬러그의 목록은 없다. 무엇이 복사본인지의 정의는
-  `src/lib/preview-validator.ts` 의 `darkSheetReport` 주석이 정본이다. 이 검사들은 `preview.html` 한 장을
+  `src/lib/preview-validator-dark-sheet.ts` 의 `darkSheetReport` 주석이 정본이다. 이 검사들은 `preview.html` 한 장을
   읽는다. 두 파일(`light.html`, `dark.html`)로 나눈 프리뷰는 대조할 다크 시트가 없어 판정하지 않으므로
   카탈로그에 내지 않고, 내면 `pnpm test` 가 막는다.
   - **다크가 토큰 밖에서 라이트와 다르게 적는 것의 수는 슬러그별로 `src/lib/dark-sheet-backlog.ts` 의
@@ -73,7 +73,7 @@ paths:
     규칙이 있는 새 프리뷰는 온보딩 PR 이 실패 메시지가 말하는 줄을 스스로 적고 같은 이유를 PR 에 적는다.
   - **다크 규칙은 평평하게, 스코프를 선택자 맨 앞의 루트 요소에 적는다.** 검증기는 다크 규칙을 같은 선택자의
     라이트 규칙과 짝지어 읽는다. 그렇게 읽을 수 없는 다크 규칙은 그 규칙 자체를 막는다.
-    정의와, 그래도 읽지 못하고 지나가는 것의 목록은 `src/lib/preview-validator.ts` 의 `unreadDarkScopes` 주석이
+    정의와, 그래도 읽지 못하고 지나가는 것의 목록은 `src/lib/preview-validator-dark-sheet.ts` 의 `unreadDarkScopes` 주석이
     정본이다. 막히는 꼴은 스코프를 다른 자리에 적은 규칙(`:is([data-theme="dark"]) .a`,
     `body[data-theme="dark"] .a`, `.wrap [data-theme="dark"] .a`), 다른 규칙 안에 중첩해 적은 다크
     규칙(`.a { [data-theme="dark"] & { … } }`, 다크 시트의 규칙 안에 든 규칙), 머리말에 다크 테마를 적은
