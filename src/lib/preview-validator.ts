@@ -171,10 +171,10 @@ const TYPE_SCALE_LABEL_RATIO = 0.7
 // 배포본 전부에서 두 수의 **일치**를 검사하므로, 어긋나면 그 자리에서 실패한다.
 const SWATCH_FILL_LIMIT = 24
 
-// The disclosure strip has to be static markup: _runtime/iframe.js returns early
-// when `window.parent === window`, so a standalone open, a screenshot, or a CC BY
-// redistributed copy would get nothing injected at runtime. (`DISCLAIMER_CLASS`,
-// in preview-marks.ts.)
+// The disclosure strip has to be static markup: _runtime/iframe.js injects no
+// disclosure, and its height reporting returns early when `window.parent === window`,
+// so a standalone open, a screenshot, or a CC BY redistributed copy gets none.
+// (`DISCLAIMER_CLASS`, in preview-marks.ts.)
 // The class value is matched as a whole token, not with \b — a hyphen is a
 // non-word character, so \b would also match inside `page-catalog-disclaimer`.
 function classAttrPattern(cls: string): string {

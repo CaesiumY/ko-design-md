@@ -116,10 +116,11 @@ body {
 }
 
 /* ── Catalog disclosure ──────────────────────────────────────────────────
-   Static markup in every preview because /preview/_runtime/iframe.js bails
-   on `window.parent === window` — standalone opens, screenshots, and CC BY
-   redistributed copies get no runtime injection. Styled here rather than
-   per-file so the 34 previews pay only markup bytes against the 128 KiB cap. */
+   Static markup in every preview because /preview/_runtime/iframe.js injects
+   no disclosure and its height reporting bails on `window.parent === window`
+   — standalone opens, screenshots, and CC BY redistributed copies get no
+   runtime injection. Styled here rather than per-file so every preview pays
+   only markup bytes against the size cap. */
 .catalog-disclaimer {
   padding: 7px 16px;
   border-bottom: 1px solid var(--catalog-note-line);
