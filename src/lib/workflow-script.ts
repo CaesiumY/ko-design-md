@@ -535,8 +535,8 @@ export function checkWorkflowScript(
   })
 
   // Names a list taken from args may travel under (`const list = args.a`,
-  // `const { a } = args`). The walk is in source order, so a declaration is
-  // seen before the fan-out that uses it.
+  // `const { a } = args`). They are gathered before any fan-out is judged, so a
+  // function may use a name declared below it.
   const fromArgs = new Set(["args"])
   const topLevel = new Set(
     file.statements.flatMap((st) =>
@@ -550,14 +550,26 @@ export function checkWorkflowScript(
     return !!root && fromArgs.has(root)
   }
 
+  for (const st of file.statements)
+    if (ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations)
+        if (isTopLevelConst(d) && overArgs(d.initializer))
+          bindingNames(d.name, true).forEach((b) => fromArgs.add(b))
+
   let agents = 0
   walk(file, (n) => {
-    if (
-      ts.isVariableDeclaration(n) &&
-      isTopLevelConst(n) &&
-      overArgs(n.initializer)
-    )
-      bindingNames(n.name, true).forEach((b) => fromArgs.add(b))
+    // The checks read the first of two equal keys, JS the last, so an object
+    // (meta, TIER, agent options) could say one thing and run another.
+    if (ts.isObjectLiteralExpression(n)) {
+      // A getter and setter pair shares its key by design.
+      const keys = n.properties
+        .filter((p) => !ts.isGetAccessor(p) && !ts.isSetAccessor(p))
+        .map(propName)
+        .filter((k) => k !== undefined)
+      for (const k of new Set(keys))
+        if (keys.indexOf(k) !== keys.lastIndexOf(k))
+          out.push(`line ${line(n)}: key "${k}" written twice in one object`)
+    }
     // The tier table is read from its literal, and options from agent() calls
     // by that name, so TIER is used only as `...TIER.<tier>` and agent only as
     // the callee; anything else (TIER.probe = …, const run = agent) could hand

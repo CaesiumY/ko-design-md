@@ -581,6 +581,58 @@ describe("checkWorkflowScript", () => {
     expect(problems(ok)).toEqual([])
   })
 
+  it.each([
+    [
+      "meta.name",
+      (s: string) =>
+        s.replace("name: 'sample',", "name: 'sample',\n  name: 'other',"),
+    ],
+    [
+      "meta.phases",
+      (s: string) =>
+        s.replace(
+          "description: 'x',",
+          "description: 'x',\n  phases: [{ title: '뽑기', model: 'opus' }],"
+        ),
+    ],
+    [
+      "an agent option",
+      (s: string) =>
+        s.replace(
+          "phase: '뽑기', ...TIER.read",
+          "phase: '뽑기', ...TIER.read, phase: '다른'"
+        ),
+    ],
+    [
+      "a tier",
+      (s: string) => s.replace('"probe": {', '"probe": { "model": "opus",'),
+    ],
+  ])(
+    "catches a key written twice in %s, where JS keeps the last",
+    (_what, edit) => {
+      const bad = edit(GOOD)
+      expect(bad).not.toBe(GOOD)
+      expect(problems(bad).join("\n")).toMatch(/written twice/)
+    }
+  )
+
+  it("passes the same key at different depths and a getter with its setter", () => {
+    const ok = GOOD.replace(
+      "return r",
+      "const RET = { type: 'object', properties: { type: { type: 'string' } } }\n" +
+        "const box = { get v() { return 1 }, set v(x) {} }\nreturn [r, RET, box]"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("passes a list from args declared below the function that uses it", () => {
+    const ok = script(
+      "function go() { return parallel(list.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read }))) }\n" +
+        "const list = args.angles\nreturn await go()"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
