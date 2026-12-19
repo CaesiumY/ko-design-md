@@ -117,12 +117,21 @@ const boundNames = (n: ts.Node): { names: Array<string>; top: boolean } => {
 const PROMISE_STEPS = ["then", "catch", "finally"]
 
 // The names a declaration binds. With `plain`, a destructured name with a
-// default (`{ a = ["x"] } = args`) is left out, since it may hold the default.
+// default (`{ a = ["x"] } = args`) is left out, since it may hold the default;
+// an empty one (`{ a = [] } = args`) adds no items, so its name stays.
 const bindingNames = (name: ts.BindingName, plain = false): Array<string> =>
   ts.isIdentifier(name)
     ? [name.text]
     : name.elements.flatMap((e) =>
-        ts.isBindingElement(e) && !(plain && e.initializer)
+        ts.isBindingElement(e) &&
+        !(
+          plain &&
+          e.initializer &&
+          !(
+            ts.isArrayLiteralExpression(e.initializer) &&
+            e.initializer.elements.length === 0
+          )
+        )
           ? bindingNames(e.name, plain)
           : []
       )
@@ -551,6 +560,10 @@ export function checkWorkflowScript(
       out.push(
         `meta phase "${p?.title}" has no model; give the tier model its agents get`
       )
+  // A phase no agent uses is held to no tier, so it could show any model.
+  // Skipped once an agent's phase is already wrong, which would name it too.
+  const usedPhases = new Set<string>()
+  const wrongPhases: Array<number> = []
 
   // Model names may appear only as values in TIER and in meta's phase entries.
   walk(file, (n) => {
@@ -806,17 +819,27 @@ export function checkWorkflowScript(
       return
     }
     const phase = literal(prop(opt, "phase"))
+    if (typeof phase === "string") usedPhases.add(phase)
     const entry = phases.find((p) => p?.title === phase)
-    if (typeof phase !== "string" || !entry)
+    if (typeof phase !== "string" || !entry) {
+      wrongPhases.push(line(n))
       out.push(
         `line ${line(n)}: agent() phase "${String(phase)}" is not a meta phase title`
       )
-    else if (entry.model && entry.model !== tierValue[tierKey]?.model)
+    } else if (entry.model && entry.model !== tierValue[tierKey]?.model)
       out.push(
         `meta phase "${phase}" shows ${entry.model} but its agent gets TIER.${tierKey}`
       )
   })
   if (agents === 0) out.push("no agent() call")
+  for (const p of phases)
+    if (
+      p?.title !== undefined &&
+      agents > 0 &&
+      wrongPhases.length === 0 &&
+      !usedPhases.has(p.title)
+    )
+      out.push(`meta phase "${p.title}" has no agent() using it`)
 
   for (const [what, pattern] of PATH_PATTERNS)
     if (pattern.test(source)) out.push(`carries ${what}`)

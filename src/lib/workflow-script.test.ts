@@ -738,6 +738,54 @@ describe("checkWorkflowScript", () => {
     )
   })
 
+  it.each([
+    [
+      "a model off the tier table",
+      "{ title: '검토', model: 'gpt-5' }",
+      /"검토" has no agent\(\) using it/,
+    ],
+    [
+      "a tier model",
+      "{ title: '검토', model: 'opus' }",
+      /"검토" has no agent\(\) using it/,
+    ],
+  ])(
+    "catches a meta phase with %s that no agent uses",
+    (_what, extra, message) => {
+      const bad = script(
+        "const r = await parallel(args.angles.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r",
+        `[{ title: '뽑기', model: 'sonnet' }, ${extra}]`
+      )
+      expect(problems(bad).join("\n")).toMatch(message)
+    }
+  )
+
+  it("catches a meta phase whose model is not on the tier table", () => {
+    const bad = script(
+      "const r = await parallel(args.angles.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r",
+      "[{ title: '뽑기', model: 'gpt-5' }]"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /shows gpt-5 but its agent gets TIER\.read/
+    )
+  })
+
+  it("passes a destructured list from args with an empty default", () => {
+    const ok = script(
+      "const { angles = [] } = args\nconst r = await parallel(angles.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("catches a destructured list from args with a written default", () => {
+    const bad = script(
+      "const { angles = ['a'] } = args\nconst r = await parallel(angles.map((i) => () => agent(i, { phase: '뽑기', ...TIER.read })))\nreturn r"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /fans out over a list not taken from args/
+    )
+  })
+
   it("lets callbacks reuse a parameter name", () => {
     const ok = script(
       "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
