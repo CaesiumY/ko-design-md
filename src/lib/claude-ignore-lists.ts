@@ -14,20 +14,26 @@ import type { ESLint } from "eslint"
 
 const HERE = "src/lib/claude-ignore-lists.ts"
 
-// Only the pattern shapes the probe below can stand in for. Any other line
-// that names `.claude` throws, so a new kind of entry is read here on purpose
-// rather than skipped and passed. A pattern that reaches into `.claude/`
-// without naming it (`*-workspace/`, `node_modules`) is not probed: those are
-// repository-wide entries, not the `.claude/` local folders this checks.
-const SUPPORTED = /^\.claude\/([^*?[\]!/]*\*?[^*?[\]!/]*\/)+$/
+// A line naming a `.claude` path segment, wherever it sits (`.claude-plugin/`
+// and `foo.claude/` are other folders). Whitespace counts as a boundary so a
+// line whose leading space makes it a different name is refused, not skipped.
+const NAMES_CLAUDE = /(^|[/!\s])\.claude(\/|$)/
+
+// Only the pattern shapes the probe below can stand in for: non-empty folder
+// segments with at most one unescaped `*` each. Any other line that names
+// `.claude` throws, so a new kind of entry is read here on purpose rather than
+// skipped and passed. A pattern that reaches into `.claude/` without naming it
+// (`*-workspace/`, `node_modules`) is not probed: those are repository-wide
+// entries, not the `.claude/` local folders this checks.
+const SUPPORTED = /^\.claude\/((?!\/)[^*?[\]!/\\\s]*\*?[^*?[\]!/\\\s]*\/)+$/
 
 /** The `.claude/` folders `.gitignore` ignores, without the trailing slash. */
 export function claudeIgnoredDirs(gitignore: string): Array<string> {
   return gitignore.split(/\r?\n/).flatMap((raw) => {
-    // gitignore drops trailing spaces only; a leading one is part of the name.
-    const line = raw.trimEnd()
+    // gitignore drops trailing spaces unless escaped, and nothing else.
+    const line = raw.replace(/(?<!\\) +$/, "")
     if (line === "" || line.startsWith("#")) return []
-    if (!line.includes(".claude")) return []
+    if (!NAMES_CLAUDE.test(line)) return []
     const path = line.startsWith("/") ? line.slice(1) : line
     if (!SUPPORTED.test(path)) {
       throw new Error(

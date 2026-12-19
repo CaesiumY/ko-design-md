@@ -113,12 +113,17 @@ describe("claudeIgnoredDirs", () => {
       ".claude/cache/",
       "/.claude/worktrees/",
       ".claude/skills/*-workspace/",
+      ".claude/design-previews/  ",
       "public/og/*.png",
+      ".claude-plugin/x/",
+      "foo.claude/",
+      "*.claude",
     ].join("\r\n")
     expect(claudeIgnoredDirs(gitignore)).toEqual([
       ".claude/cache",
       ".claude/worktrees",
       ".claude/skills/*-workspace",
+      ".claude/design-previews",
     ])
   })
 
@@ -131,6 +136,11 @@ describe("claudeIgnoredDirs", () => {
     { name: "a .claude/ folder at any depth", line: "**/.claude/tmp/" },
     { name: "the bare .claude folder", line: ".claude" },
     { name: "a leading space, which gitignore keeps", line: " .claude/x/" },
+    { name: "a trailing tab, which gitignore keeps", line: ".claude/x/\t" },
+    { name: "an escaped trailing space", line: ".claude/x/\\ " },
+    { name: "an escaped *", line: ".claude/a\\*b/" },
+    { name: "an empty segment", line: ".claude//" },
+    { name: "an empty segment mid-path", line: ".claude/a//b/" },
   ])("refuses $name instead of skipping it", ({ line }) => {
     expect(() => claudeIgnoredDirs(line)).toThrow(
       /src\/lib\/claude-ignore-lists\.ts/
