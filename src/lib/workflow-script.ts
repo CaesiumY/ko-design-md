@@ -127,8 +127,9 @@ const lengthOf = (e: ts.Expression): ts.Expression => {
   return length && ts.isPropertyAssignment(length) ? length.initializer : e
 }
 
-// A function written in place, or a name declared as one, that calls agent().
-// Brackets and casts are looked through and either branch of `?:` counts.
+// A function written in place, or a name declared as one, that calls agent()
+// itself or through a function it calls by name. Brackets and casts are looked
+// through and either branch of `?:` counts. Names are followed three deep.
 const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
   let e = a
   while (
@@ -148,8 +149,21 @@ const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
     (ts.isArrowFunction(e) ||
       ts.isFunctionExpression(e) ||
       ts.isFunctionDeclaration(e)) &&
-    callsAgent(e)
+    (callsAgent(e) || callsAgentFunction(file, e, depth))
   )
+}
+
+const callsAgentFunction = (
+  file: ts.SourceFile,
+  fn: ts.Node,
+  depth: number
+) => {
+  let hit = false
+  walk(fn, (n) => {
+    if (!hit && ts.isCallExpression(n) && ts.isIdentifier(n.expression))
+      hit = agentFunction(file, n.expression, depth)
+  })
+  return hit
 }
 
 // Objects a script could reach the agent() hook through.
@@ -207,6 +221,46 @@ const writtenOut = (e: ts.Expression): boolean =>
         (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
         writtenOut(p.initializer)
     ))
+
+// What the runtime takes as meta: strings (a template without `${…}`), numbers,
+// booleans, null, and arrays and objects of them with plain keys.
+const pureLiteral = (e: ts.Expression): boolean =>
+  ts.isStringLiteralLike(e) ||
+  ts.isNumericLiteral(e) ||
+  [
+    ts.SyntaxKind.TrueKeyword,
+    ts.SyntaxKind.FalseKeyword,
+    ts.SyntaxKind.NullKeyword,
+  ].includes(e.kind) ||
+  (ts.isArrayLiteralExpression(e) && e.elements.every(pureLiteral)) ||
+  (ts.isObjectLiteralExpression(e) &&
+    e.properties.every(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
+        pureLiteral(p.initializer)
+    ))
+
+// The runtime needs the script to open with `export const meta = …`. Its value
+// is read from there, so a `meta` declared further down does not count.
+const exportedMeta = (file: ts.SourceFile) => {
+  const first = file.statements[0]
+  if (
+    !first ||
+    !ts.isVariableStatement(first) ||
+    !first.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ||
+    (first.declarationList.flags & ts.NodeFlags.Const) === 0
+  )
+    return undefined
+  const d = first.declarationList.declarations[0]
+  return d && ts.isIdentifier(d.name) && d.name.text === "meta"
+    ? { value: d.initializer }
+    : undefined
+}
+
+const META_NOT_LITERAL =
+  "meta is not a plain literal: only strings (no `${…}`), non-negative numbers," +
+  " true, false, null, and arrays and objects of them"
 
 /** Turns a literal-only expression into a plain value, or `undefined`. */
 const literal = (e: ts.Expression | undefined): Literal => {
@@ -290,7 +344,7 @@ const tierOf = (p: ts.SpreadAssignment) =>
 
 /** The script's `meta.name`, or `undefined` when meta has no literal name. */
 export function workflowScriptName(source: string): string | undefined {
-  const meta = constInit(parse(source), "meta")
+  const meta = exportedMeta(parse(source))?.value
   if (!meta || !ts.isObjectLiteralExpression(meta)) return undefined
   const name = literal(prop(meta, "name"))
   return typeof name === "string" ? name : undefined
@@ -312,15 +366,15 @@ const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
 const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])(?:~\/|\/[\w.-]+\/)/
 const ABSOLUTE_INSIDE = /[\s"'`([=,:](?:~\/|\/[\w.-]+\/)/
 
+// Any way to write a home variable ($X, ${X}, $env:X, ${env:X}, %X%) with any
+// home name; Windows ignores case in these names. Read in string values only,
+// so a template's `${home}` (a script name) is not taken for one.
+const HOME_VARIABLE =
+  /(?:\$\{?(?:env:)?|%)(?:HOME|USERPROFILE|HOMEPATH|HOMEDRIVE)\b/i
+
 const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
-  // Any way to write a home variable ($X, ${X}, $env:X, ${env:X}, %X%) with
-  // any home name. Windows ignores case in these names.
-  [
-    "a home variable",
-    /(?:\$\{?(?:env:)?|%)(?:HOME|USERPROFILE|HOMEPATH|HOMEDRIVE)\b/i,
-  ],
   ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
 ]
 
@@ -389,10 +443,13 @@ export function checkWorkflowScript(
   const line = (n: ts.Node) =>
     file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
 
-  const meta = constInit(file, "meta")
   const tier = constInit(file, "TIER")
-  if (!meta || !ts.isObjectLiteralExpression(meta))
-    return ["no literal `export const meta = { … }`"]
+  const exported = exportedMeta(file)
+  if (!exported)
+    return ["the script does not open with `export const meta = { … }`"]
+  const meta = exported.value
+  if (!meta || !ts.isObjectLiteralExpression(meta) || !pureLiteral(meta))
+    return [META_NOT_LITERAL]
   if (!tier || !ts.isObjectLiteralExpression(tier))
     return ["no literal `const TIER = { … }` tier constant"]
 
@@ -412,7 +469,7 @@ export function checkWorkflowScript(
         ` ${JSON.stringify(tierValue)}`
     )
 
-  // A spread entry reads as undefined, so it is named as a phase with no model.
+  // An entry that is not an object has no model, so it is named as one.
   const phases = (literal(prop(meta, "phases")) ?? []) as Array<
     { title?: string; model?: string } | undefined
   >
@@ -640,6 +697,8 @@ export function checkWorkflowScript(
         !ts.isStringLiteralLike(n.parent.left))
     if ((piece ? ABSOLUTE_INSIDE : ABSOLUTE_PATH).test(n.text))
       out.push(`line ${line(n)}: a string carries an absolute path`)
+    if (HOME_VARIABLE.test(n.text))
+      out.push(`line ${line(n)}: a string carries a home variable`)
   })
   // A size after a number (500 KB) is a unit, not the brand KB.
   const prose = PLAIN_WORDS.reduce(

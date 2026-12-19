@@ -22,5 +22,5 @@ export const WORKFLOW_TIERS = {
   deep: { model: "opus", effort: "high" },
 } as const satisfies Record<string, WorkflowTier>
 
-/** Strings that name a model; none may appear in a script outside its tiers. */
+/** Strings that name a model; a script may write them only in TIER and meta. */
 export const MODEL_NAME = /^(?:haiku|sonnet|opus|fable|claude-[\w.-]+)$/i

@@ -76,12 +76,53 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad).join("\n")).toMatch(/not written out/)
   })
 
-  it("names a spread phase entry instead of failing on it", () => {
+  it("catches a spread in meta, which the runtime does not take", () => {
     const bad = script(
       "phase('뽑기')\nreturn await agent('x', { phase: '뽑기', ...TIER.read })",
       "[...[{ title: '뽑기', model: 'sonnet' }]]"
     )
+    expect(problems(bad)).toEqual([
+      expect.stringMatching(/^meta is not a plain literal/),
+    ])
+  })
+
+  it("names a phase entry that is not an object as one with no model", () => {
+    const bad = script(
+      "phase('뽑기')\nreturn await agent('x', { phase: '뽑기', ...TIER.read })",
+      "[{ title: '뽑기', model: 'sonnet' }, '뽑기']"
+    )
     expect(problems(bad).join("\n")).toMatch(/has no model/)
+  })
+
+  it.each([
+    [
+      "meta without export",
+      (s: string) => s.replace("export const meta", "const meta"),
+    ],
+    [
+      "meta after another statement",
+      (s: string) =>
+        "const x = 1\n" + s.replace("export const meta", "const meta"),
+    ],
+  ])("catches %s", (_what, edit) => {
+    expect(problems(edit(GOOD))).toEqual([
+      "the script does not open with `export const meta = { … }`",
+    ])
+  })
+
+  it.each([
+    ["an interpolated description", "description: `x ${1}`,"],
+    ["a name in meta", "description: args.x,"],
+  ])("catches meta with %s", (_what, line) => {
+    const bad = GOOD.replace("description: 'x',", line)
+    expect(problems(bad)).toEqual([
+      expect.stringMatching(/^meta is not a plain literal/),
+    ])
+  })
+
+  it("passes meta written with a template that has no `${…}`", () => {
+    const ok = GOOD.replace("description: 'x',", "description: `x`,")
+    expect(problems(ok)).toEqual([])
   })
 
   it("catches a phase whose model is not the model its agents get", () => {
@@ -340,6 +381,13 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad).join("\n")).toMatch(rule)
   })
 
+  it("lets a template's ${home}, a name in the script, through", () => {
+    const ok = script(
+      "const home = args.home\nreturn await agent(`${home} 을 연다`, { phase: '뽑기', ...TIER.read })"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
   it("does not take a brand slug inside a longer word for the brand", () => {
     const ok = GOOD.replace("opus 라는 낱말이", "tossing 낱말이")
     expect(problems(ok)).toEqual([])
@@ -397,6 +445,69 @@ describe("checkWorkflowScript", () => {
     const ok = GOOD.replace(
       "return r",
       "const words = String(r).split(/\\s+/)\nconst d = /\\d{4}/.test('a\\r\\nb')\nreturn [words, d]"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("catches agents run over a written list through a helper", () => {
+    const bad = script(
+      "function review(d) { return agent(d, { phase: '뽑기', ...TIER.read }) }\n" +
+        "const out = await Promise.all(args.angles.map((a) => a))\n" +
+        "const more = ['a', 'b'].map((d) => review(d))\nreturn [out, more]"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /\.map\(\) runs agents over a list/
+    )
+  })
+
+  it.each([
+    ["in place", "['a', 'b'].map((d) => h1(d))"],
+    ["by name", "['a', 'b'].map(h1)"],
+  ])("follows helpers three names deep from a callback %s", (_how, call) => {
+    const helpers =
+      "function h1(d) { return h2(d) }\nfunction h2(d) { return h3(d) }\n" +
+      "function h3(d) { return agent(d, { phase: '뽑기', ...TIER.read }) }\n"
+    expect(
+      problems(script(helpers + `const out = ${call}\nreturn out`)).join("\n")
+    ).toMatch(/runs agents over a list/)
+  })
+
+  it("passes past three names, which review sees", () => {
+    const helpers =
+      "function h1(d) { return h2(d) }\nfunction h2(d) { return h3(d) }\n" +
+      "function h3(d) { return h4(d) }\n" +
+      "function h4(d) { return agent(d, { phase: '뽑기', ...TIER.read }) }\n"
+    const found = problems(
+      script(helpers + "const out = ['a', 'b'].map(h1)\nreturn out")
+    )
+    expect(found.join("\n")).not.toMatch(/runs agents over a list/)
+  })
+
+  it("reads meta from the export and names a later meta as shadowing", () => {
+    const ok = GOOD.replace(
+      "return r",
+      "const f = () => { const meta = 1 }\nreturn r"
+    )
+    expect(problems(ok)).toEqual([
+      expect.stringMatching(/"meta" declared again inside the script/),
+    ])
+  })
+
+  it("catches an export that opens with another name before meta", () => {
+    const bad = GOOD.replace(
+      "export const meta = {",
+      "export const other = 1, meta = {"
+    )
+    expect(problems(bad)).toEqual([
+      "the script does not open with `export const meta = { … }`",
+    ])
+  })
+
+  it("lets a helper that calls itself through without looping", () => {
+    const ok = script(
+      "function walk(d) { return d ? walk(d - 1) : 0 }\n" +
+        "const r = args.angles.map((a) => walk(a))\n" +
+        "return await agent('x ' + r, { phase: '뽑기', ...TIER.read })"
     )
     expect(problems(ok)).toEqual([])
   })
