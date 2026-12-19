@@ -16,24 +16,29 @@ const PATH = String.raw`(?:(?:src|scripts|e2e)/[\w./$-]+|[\w-]+\.config)\.(?:ts|
 const SYMBOL = String.raw`[A-Za-z_$][\w$]*`
 // Prose wraps, so the two halves may sit on two lines, the second one behind
 // a comment marker in code.
-const GAP = String.raw`[ \t]*(?:\n[ \t]*(?:\/\/|\*|#)?[ \t]*)?`
+const GAP = String.raw`[ \t]*(?:\r?\n[ \t]*(?:\/\/|\*|#)?[ \t]*)?`
+// A backtick, or one escaped inside a template literal message.
+const BT = String.raw`\\?\x60`
+// What may follow a name inside its backticks: a call, with or without
+// arguments (`defined(value, what)`).
+const CALL = String.raw`(?:\([^)\x60]*\))?`
 
 // The three shapes the repository writes. Each one captures the path and
 // the name under the same group names.
 const SHAPES: Array<RegExp> = [
   // `src/lib/x.ts` 의 `name`
   new RegExp(
-    String.raw`\x60(?<path>${PATH})\x60${GAP}의${GAP}\x60(?<symbol>${SYMBOL})\x60`,
+    String.raw`${BT}(?<path>${PATH})${BT}${GAP}의${GAP}${BT}(?<symbol>${SYMBOL})${CALL}${BT}`,
     "g"
   ),
-  // `name` (`src/lib/x.ts`)
+  // `name` (`src/lib/x.ts`), `name` (src/lib/x.ts, docs/a.md)
   new RegExp(
-    String.raw`\x60(?<symbol>${SYMBOL})\x60${GAP}\(\x60(?<path>${PATH})\x60\)`,
+    String.raw`${BT}(?<symbol>${SYMBOL})${CALL}${BT}${GAP}\(${BT}?(?<path>${PATH})${BT}?(?=[,)])`,
     "g"
   ),
   // `name` in `src/lib/x.ts`, `name()` from src/lib/x.ts
   new RegExp(
-    String.raw`\x60(?<symbol>${SYMBOL})(?:\(\))?\x60${GAP}(?:in|from)${GAP}\x60?(?<path>${PATH})(?!\.?[\w/$-])`,
+    String.raw`${BT}(?<symbol>${SYMBOL})${CALL}${BT}${GAP}(?:in|from)${GAP}${BT}?(?<path>${PATH})(?!\.?[\w/$-])`,
     "g"
   ),
 ]
@@ -48,14 +53,24 @@ export function findSymbolRefs(text: string): Array<SymbolRef> {
     }
   }
   found.sort((a, b) => a.index - b.index)
-  return found.map(({ index, path, symbol }) => ({
-    line: text.slice(0, index).split("\n").length,
-    path,
-    symbol,
-  }))
+  const seen = new Set<string>()
+  return found
+    .filter(({ index, path, symbol }) => {
+      const key = `${index} ${path} ${symbol}`
+      return seen.has(key) ? false : (seen.add(key), true)
+    })
+    .map(({ index, path, symbol }) => ({
+      line: text.slice(0, index).split("\n").length,
+      path,
+      symbol,
+    }))
 }
 
-const escape = (s: string) => s.replace(/[$]/g, "\\$")
+// `SYMBOL` lets no other regex character into a name, so `$` is the only one
+// to escape.
+const escapeDollar = (s: string) => s.replace(/[$]/g, "\\$")
+// Whole-line comments, so a comment that mentions `type Foo` declares nothing.
+const COMMENT_LINE = /^[ \t]*(?:\/\/|\/\*|\*).*$/gm
 
 /**
  * Whether `source` declares `symbol` at a place a reader would land on:
@@ -69,15 +84,16 @@ export function declares(
   symbol: string,
   config = false
 ): boolean {
-  const s = escape(symbol)
+  const s = escapeDollar(symbol)
+  const code = source.replace(COMMENT_LINE, "")
   const shapes = [
     ...(config ? [String.raw`(?<![\w$.])${s}\s*:`] : []),
     String.raw`\b(?:function\*?|class|interface|type|enum|namespace)\s+${s}(?![\w$])`,
     String.raw`\b(?:const|let|var)\s+${s}(?![\w$])`,
-    String.raw`\b(?:const|let|var)\s*[[{][^=;]*?(?<![\w$.])${s}(?![\w$])[^=;]*?[\]}]\s*(?::[^=;]+)?=`,
-    String.raw`\bexport\s*(?:type\s*)?\{[^}]*(?<![\w$])${s}(?![\w$])[^}]*\}`,
+    String.raw`\b(?:const|let|var)\s*[[{][^;]*?(?<![\w$.])${s}(?![\w$]|\s*:)[^;]*?[\]}]\s*(?::[^=;]+)?=`,
+    String.raw`\bexport\s*(?:type\s*)?\{[^}]*(?<![\w$])${s}(?![\w$]|\s+as\b)[^}]*\}`,
   ]
-  return shapes.some((shape) => new RegExp(shape).test(source))
+  return shapes.some((shape) => new RegExp(shape).test(code))
 }
 
 /** Whether `path` names a tool config, whose keys `declares` also reads. */

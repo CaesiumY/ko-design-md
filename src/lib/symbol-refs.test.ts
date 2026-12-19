@@ -13,6 +13,14 @@ describe("findSymbolRefs", () => {
     ["`defined` from `src/lib/f.ts`", "src/lib/f.ts", "defined"],
     ["`buildDoc()` in `scripts/g.ts`", "scripts/g.ts", "buildDoc"],
     ["`plugin` in `vite.config.ts`", "vite.config.ts", "plugin"],
+    ["`EMPTY` (src/lib/h.ts)", "src/lib/h.ts", "EMPTY"],
+    [
+      "`TAKEDOWNS` (src/lib/i.ts, docs/TAKEDOWN.md)",
+      "src/lib/i.ts",
+      "TAKEDOWNS",
+    ],
+    ["\\`TAKEDOWNS\\` (src/lib/j.ts)", "src/lib/j.ts", "TAKEDOWNS"],
+    ["`src/lib/k.ts` 의 `defined(value, what)`", "src/lib/k.ts", "defined"],
     [
       "`List` in `src/routes/services/$slug.tsx`",
       "src/routes/services/$slug.tsx",
@@ -32,6 +40,8 @@ describe("findSymbolRefs", () => {
     expect(findSymbolRefs(comment)).toEqual([
       { line: 1, path: "src/lib/contrast-pseudo.ts", symbol: "MAYBE" },
     ])
+    const crlf = "// (`MAYBE` in\r\n// src/lib/contrast-pseudo.ts)."
+    expect(findSymbolRefs(crlf)).toHaveLength(1)
   })
 
   it.each([
@@ -63,6 +73,8 @@ describe("declares", () => {
     ["enum Kind {", "Kind"],
     ["const [previewTheme, setPreviewTheme] = useState(", "previewTheme"],
     ["const { stack, veil }: Effect = pseudoEffect(", "veil"],
+    ["const { a = 1, veil } = o", "veil"],
+    ["const { a: veil } = o", "veil"],
     ["export { lintComments, PAST_TENSE }", "PAST_TENSE"],
     ["export { read as readFrontmatter }", "readFrontmatter"],
     ["const $root = 1", "$root"],
@@ -79,6 +91,10 @@ describe("declares", () => {
     ],
     ["a longer name", "export const PAST_TENSE_LIST = []", "PAST_TENSE"],
     ["an object key outside a config", "const o = { note: 1 }", "note"],
+    ["a renamed key", "const { veil: v } = o", "veil"],
+    ["the inner name of a renamed export", "export { read as readFm }", "read"],
+    ["a declaration in a comment line", "// see function walk here", "walk"],
+    ["a declaration in a block comment", " * type Foo = string", "Foo"],
     [
       "a name in a comment only",
       "// darkSheetReport reads the sheet",
@@ -111,7 +127,9 @@ describe("the repository's file-and-name pointers", () => {
         "*.ts",
         "*.tsx",
         "*.js",
+        "*.mts",
         "*.mjs",
+        "*.md",
       ],
       { encoding: "utf8" }
     )
@@ -122,6 +140,7 @@ describe("the repository's file-and-name pointers", () => {
           !SELF.has(file) &&
           !file.startsWith(".claude/worktrees/") &&
           !file.startsWith(".claude/cache/") &&
+          !file.startsWith("services/") &&
           existsSync(file)
       )
     const refs = files.flatMap((file) =>
@@ -134,7 +153,10 @@ describe("the repository's file-and-name pointers", () => {
     expect(refs.length).toBeGreaterThan(30)
     const problems = refs.flatMap(({ file, line, path, symbol }) => {
       const where = `${file}:${line}: \`${symbol}\` in ${path}`
-      if (!existsSync(path)) return [`${where}: no such file`]
+      if (!existsSync(path))
+        return [
+          `${where}: no such file; point at the file that declares it now`,
+        ]
       const source = readFileSync(path, "utf8")
       return declares(source, symbol, isConfigPath(path))
         ? []
