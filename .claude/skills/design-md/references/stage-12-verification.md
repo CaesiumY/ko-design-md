@@ -18,7 +18,7 @@
       const vw = d.clientWidth;
       const overflowPx = d.scrollWidth - vw;
       const broken = overflowPx > 1;
-      // Collect culprits only when the document actually overflows, AND skip any element
+      // Collect culprits only when the document actually overflows, and skip any element
       // inside an overflow-x: hidden/auto/scroll ancestor: an intentional horizontally-
       // scrollable row (chip row, carousel) reports right > vw without extending the
       // document, so it is not the break even when another element broke the page.

@@ -250,7 +250,8 @@ export function stageReferenceBody(path: string): string {
  * A prompt file as the agent reads it: each pointer line replaced by the
  * reference it names, through `stageReferenceBody`. Wiring tests read prompts
  * this way, so a rule keeps its stage and its order wherever its text is
- * stored. A pointer to a file missing from `DESIGN_MD_STAGE_REFERENCES` throws.
+ * stored. A pointer resolves only to a `DESIGN_MD_STAGE_REFERENCES` entry in the
+ * `references/` folder beside the file; any other pointer throws.
  */
 export function readAsAgentReads(path: string): string {
   const dir = path.slice(0, path.lastIndexOf("/") + 1)
