@@ -185,7 +185,13 @@ const leftover = [
   .trim()
 if (leftover !== "")
   fail(`${repo} still has refs, remotes or reflog; delete it and run again`)
-// A clone whose gc stopped halfway still holds the later commits as loose objects.
+// A clone whose gc stopped halfway still holds the later commits in its objects,
+// and the commit-graph hardlinked from this repository outlives gc.
+for (const graph of ["commit-graph", "commit-graphs"])
+  rmSync(join(repo, ".git", "objects", "info", graph), {
+    recursive: true,
+    force: true,
+  })
 git(["gc", "-q", "--prune=now"], repo)
 
 // The bot is told the working tree may hold uncommitted edits and then reads
