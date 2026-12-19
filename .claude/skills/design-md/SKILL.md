@@ -828,7 +828,7 @@ These stay in order, each for the reason given:
 
 ## What this skill must NOT do
 
-- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is the Stage 4 workflow check's answer file, which `pnpm board-prep:env-check` keeps under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there.
+- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is the Stage 4 workflow check's answer key (the code the picture shows), which `pnpm board-prep:env-check` keeps under the OS temp folder (`ko-design-md-env-check/`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer, `answer.json`, stays in the cache.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in **Concurrent places** run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm` (memorized preference).

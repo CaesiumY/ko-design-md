@@ -109,8 +109,9 @@ export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
 
 // The skill's reference docs, all read for the saved workflows their prose runs.
 export const DESIGN_MD_REFERENCES_DIR = ".claude/skills/design-md/references"
-// Saved workflow scripts. The workflow wiring test walks this folder and holds
-// every script in it to the shared tier table and to the names the skill runs.
+// Saved workflow scripts. The workflow wiring test holds every script in this
+// folder to the shared tier table and its file name to its meta.name, and
+// checks that each name the skill runs has a script here.
 export const WORKFLOWS_DIR = ".claude/workflows"
 // The one-agent check board prep runs before anything else, by this name.
 export const BOARD_PREP_ENV_CHECK_WORKFLOW =
