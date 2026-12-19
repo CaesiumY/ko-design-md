@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KB국민은행 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
     /* KB국민은행의 서체 KBText 는 사용 허락 근거가 없어 불러오지 않는다. 본문은 가는 Pretendard 로
@@ -35,8 +36,7 @@
       src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2") format("woff2");
     }
     body {
-      font-family: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
-        "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: var(--kb-font-body);
     }
     /* 카탈로그 고지(면책 띠, 더미 데이터 표기, 출처 줄)는 브랜드 시연이 아니라 카탈로그의 글이라 공통 바탕
        스타일시트(tokens.css)의 본문 글꼴 그대로 둔다. 별칭에는 500, 900 면이 없다. */
@@ -148,6 +148,19 @@
       --pv-plate: oklch(1 0 0);
     }
 
+    :root {
+      --kb-font-body: "Pretendard Substitute", "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
+        "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+      /* 공용 틀이 쓰는 서체와 색 — 본문 서체, 바탕, 글자색, 테두리. 칸 바탕은 쪽 바탕과 같게 둔다 */
+      --pv-font: var(--kb-font-body);
+      --pv-ink: var(--foreground);
+      --pv-ink-muted: var(--muted-foreground);
+      --pv-canvas: var(--background);
+      --pv-surface: var(--background);
+      --pv-line: var(--border);
+    }
+
     body { line-height: 1.5; }
     img { display: block; }
 
@@ -157,9 +170,7 @@
       background: var(--background);
     }
     .hero-grid {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 56px 24px 48px;
+      padding: 56px var(--pv-gutter) 48px;
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       gap: 40px;
@@ -217,38 +228,31 @@
     .mark-img { height: 120px; width: auto; }
     .mark-k { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 
-    /* ── Sections ───────────────────────────── */
-    .sec { max-width: 1180px; margin: 0 auto; padding: 56px 24px 8px; }
-    .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 20px; }
-    .sec-idx { font-size: 14px; font-weight: 800; color: var(--muted-foreground); }
-    .sec-head h2 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 800; color: var(--foreground); }
+    /* 출처 줄 — 작은 흐린 글 */
+    .catalog-attribution { margin: 0; font-size: 12px; color: var(--muted-foreground); }
     .tier {
       font-size: 12px;
       padding: 2px 8px;
       border: 1px solid var(--border);
       color: var(--muted-foreground);
     }
-    .sub-h { margin: 36px 0 12px; font-size: 17px; font-weight: 700; color: var(--foreground); }
-    .cell-k {
-      margin: 0 0 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--foreground);
-      overflow-wrap: anywhere;
-    }
-    .cell-k .assume, .cell-k .hint {
+    .assume, .hint {
       font-weight: 400;
       color: var(--muted-foreground);
     }
-    .mock { min-width: 0; margin-bottom: 28px; }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-      gap: 16px;
+    /* 직접 선택, 직접 입력 줄의 이름표 */
+    .live-label { font-size: 11px; line-height: 1.4; color: var(--muted-foreground); }
+    /* 실제 단추와 입력란이 그린 span 시연과 같은 글꼴과 색을 물려받게 한다. 바탕, 여백, 테두리는 뒤의 시연 규칙이 준다 */
+    :where(.m-tab01 button, .m-home-tab button, button.a-chip, input.w-input) {
+      margin: 0;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
     }
-    .spec { min-width: 0; display: flex; flex-direction: column; }
-    .spec-wide { grid-column: 1 / -1; }
+    :where(input.w-input) { cursor: text; }
+
     .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
     .demo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
     .st { font-size: 11px; line-height: 1.4; }
@@ -762,12 +766,6 @@
     .w-veil { position: absolute; inset: 0; background: var(--kb-web-ui-overlay); opacity: 0.3; }
 
     /* ── 모바일 웹 (mweb- 토큰만) ────────────── */
-    .phones {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-      gap: 24px;
-    }
-    .phone-col { min-width: 0; }
     .m-screen, .m-stage {
       background: var(--kb-mweb-white);
       color: var(--kb-mweb-body);
@@ -809,7 +807,7 @@
       text-align: center;
     }
     .m-home-tab { display: flex; }
-    .m-home-tab span {
+    .m-home-tab span, .m-home-tab button {
       flex: 1 1 0;
       min-width: 0;
       padding: 17px 2px;
@@ -822,7 +820,7 @@
       background: var(--kb-mweb-home-tab-off);
       color: var(--kb-mweb-white);
     }
-    .m-home-tab .is-on { background: var(--kb-mweb-white); color: var(--kb-mweb-black); }
+    .m-home-tab .is-on, .m-home-tab [aria-selected="true"] { background: var(--kb-mweb-white); color: var(--kb-mweb-black); }
     .m-band { height: 7px; background: var(--kb-mweb-section-band); }
     .m-sec { padding: 22px 20px 6px; }
     .m-h3 { margin: 0 0 12px; font-size: 16px; line-height: 19.6px; font-weight: 700; letter-spacing: -1px; color: var(--kb-mweb-black); }
@@ -887,14 +885,14 @@
       gap: 1px;
       background: var(--kb-mweb-white);
     }
-    .m-tab01 span {
+    .m-tab01 span, .m-tab01 button {
       min-width: 0;
       padding: 15px 0 11px;
       text-align: center;
       background: var(--kb-mweb-tab-type01-off);
       color: var(--kb-mweb-black);
     }
-    .m-tab01 .is-on { background: var(--kb-mweb-btn01); font-weight: 700; }
+    .m-tab01 .is-on, .m-tab01 [aria-selected="true"] { background: var(--kb-mweb-btn01); font-weight: 700; }
     .m-pad { padding: 10px 20px 0; }
     .m-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
     .m-select, .m-input {
@@ -938,13 +936,6 @@
     .m-distance { color: var(--kb-mweb-distance); font-weight: 700; }
 
     /* ── 앱 (app- 토큰만) ───────────────────── */
-    .app-wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .app-col { min-width: 0; }
     .a-frame {
       width: min(375px, 100%);
       margin: 0 auto;
@@ -1024,7 +1015,7 @@
       color: var(--kb-app-ink);
       font-size: 13px;
     }
-    .a-chip.is-on { background: var(--kb-app-chip-selected); font-weight: 700; }
+    .a-chip.is-on, .a-chip[aria-pressed="true"] { background: var(--kb-app-chip-selected); font-weight: 700; }
     .a-total { display: flex; flex-direction: column; gap: 6px; }
     .a-total .lbl { color: var(--kb-app-label); }
     .a-total .amt { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
@@ -1047,15 +1038,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .app-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
-
-    footer.pv-foot { max-width: 1180px; margin: 40px auto 0; padding: 24px; border-top: 1px solid var(--border); }
-    footer.pv-foot p { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 
     @media (max-width: 720px) {
       .hero-grid { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
       .hero h1 { font-size: 40px; }
-      .sec { padding-left: 16px; padding-right: 16px; }
       .w-body { grid-template-columns: minmax(0, 1fr); }
       .w-aside {
         display: grid;
@@ -1073,20 +1059,17 @@
       .w-main-con1 { grid-template-columns: minmax(0, 1fr); }
       .w-qrow { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
       .w-branch { grid-template-columns: minmax(0, 1fr); }
-      .spec-grid, .app-specs { grid-template-columns: minmax(0, 1fr); }
-      .phones { grid-template-columns: minmax(0, 1fr); }
-      .app-wrap { grid-template-columns: minmax(0, 1fr); }
       .m-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .m-fields { grid-template-columns: minmax(0, 1fr); }
       .m-tab01 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (min-width: 721px) and (max-width: 900px) {
-      .app-wrap { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+    /* 시연 폭 — 여러 칸이 함께 쓰는 폭 */
+    .w-full { width: 100%; }
+    .w-84 { width: 84px; }
   </style>
   <style>
     [data-theme="dark"] {
@@ -1102,453 +1085,535 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <header class="hero">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-lockup"><img class="hero-wm" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="40"><template data-theme-variant="dark"><img class="hero-wm" src="/logos/kbstar-logotype-dark.webp" alt="KB국민은행" height="40"></template></div>
-        <h1>KB국민은행</h1>
-        <ul class="hero-tiers">
-          <li>데스크톱 웹</li>
-          <li>모바일 웹</li>
-          <li>앱 (스크린샷 판독)</li>
-        </ul>
-        <div class="hero-cta">
-          <a class="cta-primary" href="#web">화면 보기</a>
-          <a class="cta-ghost" href="#app">앱 화면</a>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-lockup"><img class="hero-wm" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="40"><template data-theme-variant="dark"><img class="hero-wm" src="/logos/kbstar-logotype-dark.webp" alt="KB국민은행" height="40"></template></div>
+          <h1>KB국민은행</h1>
+          <ul class="hero-tiers">
+            <li>데스크톱 웹</li>
+            <li>모바일 웹</li>
+            <li>앱 (스크린샷 판독)</li>
+          </ul>
+          <div class="hero-cta">
+            <a class="cta-primary" href="#">화면 보기</a>
+            <a class="cta-ghost" href="#">앱 화면</a>
+          </div>
         </div>
-      </div>
-      <div class="hero-mark">
-        <div class="mark-plate"><img class="mark-img" src="/logos/kbstar.webp" alt="KB국민은행 심볼마크 Star-b" height="120"></div>
-        <p class="mark-k">심볼마크 Star-b</p>
-      </div>
+        <div class="hero-mark">
+          <div class="mark-plate"><img class="mark-img" src="/logos/kbstar.webp" alt="KB국민은행 심볼마크 Star-b" height="120"></div>
+          <p class="mark-k">심볼마크 Star-b</p>
+        </div>
+    </div>
     </div>
   </header>
 
-  <!-- ── 01 데스크톱 웹 ─────────────────────── -->
-  <section class="sec" id="web">
-    <div class="sec-head">
-      <span class="sec-idx">01</span>
-      <h2>데스크톱 웹</h2>
-      <span class="tier">관측(미발행)</span>
-    </div>
-
-    <div class="mock">
-      <p class="catalog-dummy">더미 데이터: 상품 카드의 상품명과 금리, 예금과 대출 꼬리표, 이달의 추천 표시, 2단 메뉴 항목은 레이아웃 시연용이며 KB국민은행의 실제 상품, 금리, 추천 순위가 아닙니다.</p>
-      <p class="cell-k">개인뱅킹 첫 화면 <span class="assume">'개인' 글자 크기 (가정), 퀵메뉴 칸 구분 (가정), 유틸 현재 칸 글자색 (가정), 머리 아래 선 (가정), 2단 메뉴 띠 아래 1px 선 (가정), 오른쪽 퀵메뉴 첫 칸과 둥근 단추 아이콘 색 (가정), 좁은 폭의 1단 메뉴 띠 칸 수 (가정), 좁은 폭의 오른쪽 퀵메뉴 위치와 방향 (가정)</span> <span class="hint">메뉴 칸에 마우스를 올려 보세요</span></p>
-      <div class="w-screen">
-        <div class="w-head">
-          <div class="w-head-top">
-            <img class="w-logo" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="16">
-            <div class="w-util"><span class="is-on">개인</span><span>기업</span><span>자산관리</span><span>부동산</span><span>퇴직연금</span><span>카드</span><span>전체서비스</span></div>
-          </div>
-          <div class="w-head-row">
-            <span class="w-h2">개인</span>
-            <span class="w-pair"><span class="w-btn-sub1">로그인</span><span class="w-btn-sub1">인증센터</span></span>
-          </div>
-          <div class="w-wrap-menu"><span class="is-on">조회</span><span>이체</span><span>공과금</span><span>금융상품</span><span>외환</span><span>뱅킹관리</span></div>
-        </div>
-        <div class="w-submenu"><span class="is-on">계좌조회</span><span>거래내역조회</span><span>수표조회</span><span>통합조회</span></div>
-        <div class="w-body">
-          <div class="w-main">
-            <div class="w-search-row">
-              <span class="w-form-search"><span class="txt">검색어를 입력하세요.</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></span>
-            </div>
-            <div class="w-ph">그림 자리: 홍보 배너</div>
-            <div class="w-product-area">
-              <div class="w-quick">
-                <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="1"/><path d="M6 9h7M6 13h5"/><circle cx="17" cy="15" r="3.5"/><path d="M19.5 17.5L22 20"/></svg><b>전체계좌조회</b><small>바로가기</small></div>
-                <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="12" r="7"/><path d="M6.5 10l1.5 5 2-4 2 4 1.5-5M18 12h5M21 10l2 2-2 2"/></svg><b>계좌이체</b><small>바로가기</small></div>
-                <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M11 7v5l3 2"/></svg><b>자동이체</b><small>바로가기</small></div>
-                <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 20V10M11 20V5M15 20v-8M19 20v-5"/></svg><b>자산관리</b><small>바로가기</small></div>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">데스크톱 웹 <span class="tier">관측(미발행)</span>, 개인뱅킹 첫 화면 <span class="assume">'개인' 글자 크기 (가정), 퀵메뉴 칸 구분 (가정), 유틸 현재 칸 글자색 (가정), 머리 아래 선 (가정), 2단 메뉴 띠 아래 1px 선 (가정), 오른쪽 퀵메뉴 첫 칸과 둥근 단추 아이콘 색 (가정), 좁은 폭의 1단 메뉴 띠 칸 수 (가정), 좁은 폭의 오른쪽 퀵메뉴 위치와 방향 (가정)</span> <span class="hint">메뉴 칸에 마우스를 올려 보세요</span></p>
+        <p class="catalog-dummy">더미 데이터: 상품 카드의 상품명과 금리, 예금과 대출 꼬리표, 이달의 추천 표시, 2단 메뉴 항목은 레이아웃 시연용이며 KB국민은행의 실제 상품, 금리, 추천 순위가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-screen">
+            <div class="w-head">
+              <div class="w-head-top">
+                <img class="w-logo" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="16">
+                <div class="w-util"><span class="is-on">개인</span><span>기업</span><span>자산관리</span><span>부동산</span><span>퇴직연금</span><span>카드</span><span>전체서비스</span></div>
               </div>
-              <div class="w-cards">
-                <div class="w-card is-headline"><strong>이달의 추천</strong><p>더미 상품 모음</p></div>
-                <div class="w-card"><span class="w-mark pro1">예금</span><strong>더미 정기예금</strong><p>연 0.00% (더미)</p></div>
-                <div class="w-card"><span class="w-mark pro3">신용대출</span><strong>더미 신용대출</strong><p>연 0.00% (더미)</p></div>
+              <div class="w-head-row">
+                <span class="w-h2">개인</span>
+                <span class="w-pair"><span class="w-btn-sub1">로그인</span><span class="w-btn-sub1">인증센터</span></span>
+              </div>
+              <div class="w-wrap-menu"><span class="is-on">조회</span><span>이체</span><span>공과금</span><span>금융상품</span><span>외환</span><span>뱅킹관리</span></div>
+            </div>
+            <div class="w-submenu"><span class="is-on">계좌조회</span><span>거래내역조회</span><span>수표조회</span><span>통합조회</span></div>
+            <div class="w-body">
+              <div class="w-main">
+                <div class="w-search-row">
+                  <span class="w-form-search"><span class="txt">검색어를 입력하세요.</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></span>
+                </div>
+                <div class="w-ph">그림 자리: 홍보 배너</div>
+                <div class="w-product-area">
+                  <div class="w-quick">
+                    <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="1"/><path d="M6 9h7M6 13h5"/><circle cx="17" cy="15" r="3.5"/><path d="M19.5 17.5L22 20"/></svg><b>전체계좌조회</b><small>바로가기</small></div>
+                    <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="12" r="7"/><path d="M6.5 10l1.5 5 2-4 2 4 1.5-5M18 12h5M21 10l2 2-2 2"/></svg><b>계좌이체</b><small>바로가기</small></div>
+                    <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M11 7v5l3 2"/></svg><b>자동이체</b><small>바로가기</small></div>
+                    <div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 20V10M11 20V5M15 20v-8M19 20v-5"/></svg><b>자산관리</b><small>바로가기</small></div>
+                  </div>
+                  <div class="w-cards">
+                    <div class="w-card is-headline"><strong>이달의 추천</strong><p>더미 상품 모음</p></div>
+                    <div class="w-card"><span class="w-mark pro1">예금</span><strong>더미 정기예금</strong><p>연 0.00% (더미)</p></div>
+                    <div class="w-card"><span class="w-mark pro3">신용대출</span><strong>더미 신용대출</strong><p>연 0.00% (더미)</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="w-aside">
+                <div class="w-aside-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></div>
+                <div class="w-aside-cell">장바구니</div>
+                <div class="w-aside-cell">최근본상품</div>
+                <div class="w-aside-cell">MY MENU</div>
+                <div class="w-aside-cell">고객센터</div>
+                <div class="w-aside-cell">지점찾기</div>
+                <div class="w-aside-cell">글자 크기</div>
+                <div class="w-aside-cell">TOP</div>
+                <div class="w-aside-close"><span class="w-ui-btn"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></span></div>
               </div>
             </div>
           </div>
-          <div class="w-aside">
-            <div class="w-aside-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></div>
-            <div class="w-aside-cell">장바구니</div>
-            <div class="w-aside-cell">최근본상품</div>
-            <div class="w-aside-cell">MY MENU</div>
-            <div class="w-aside-cell">고객센터</div>
-            <div class="w-aside-cell">지점찾기</div>
-            <div class="w-aside-cell">글자 크기</div>
-            <div class="w-aside-cell">TOP</div>
-            <div class="w-aside-close"><span class="w-ui-btn"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></span></div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">데스크톱 웹 <span class="tier">관측(미발행)</span>, 인트로 화면, web-top-notice, web-main-con1 <span class="assume">공지 띠 좌우 여백 (가정), 빠른 서비스 문구 (가정), 체크와 닫기 글자색 (가정), 좁은 폭의 빠른메뉴 띠 배치와 높이 (가정)</span></p>
+        <p class="catalog-dummy">더미 데이터: 공지 제목, 새소식 목록과 날짜는 레이아웃 시연용이며 KB국민은행의 실제 공지가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-screen">
+            <div class="w-top-notice">
+              <span class="w-notice-link">[공지] 더미 시스템 점검 안내</span>
+              <span class="w-notice-ctl"><span class="w-check"><i></i>1일동안 열지않기</span><span>닫기</span></span>
+            </div>
+            <div class="w-intro-hero">그림 자리: 인트로 히어로 사진과 홍보 문구</div>
+            <div class="w-main-con1">
+              <div class="lead">빠른 서비스</div>
+              <ul><li>조회</li><li>이체</li><li>공과금</li><li>외환</li><li>인증센터</li></ul>
+            </div>
+            <div class="w-news">
+              <h3 class="w-h2-intro">새소식</h3>
+              <ul>
+                <li><span>더미 공지 제목 첫째 줄</span><span>0000.00.00</span></li>
+                <li><span>더미 공지 제목 둘째 줄</span><span>0000.00.00</span></li>
+                <li><span>더미 공지 제목 셋째 줄</span><span>0000.00.00</span></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="mock">
-      <p class="catalog-dummy">더미 데이터: 공지 제목, 새소식 목록과 날짜는 레이아웃 시연용이며 KB국민은행의 실제 공지가 아닙니다.</p>
-      <p class="cell-k">인트로 화면, web-top-notice, web-main-con1 <span class="assume">공지 띠 좌우 여백 (가정), 빠른 서비스 문구 (가정), 체크와 닫기 글자색 (가정), 좁은 폭의 빠른메뉴 띠 배치와 높이 (가정)</span></p>
-      <div class="w-screen">
-        <div class="w-top-notice">
-          <span class="w-notice-link">[공지] 더미 시스템 점검 안내</span>
-          <span class="w-notice-ctl"><span class="w-check"><i></i>1일동안 열지않기</span><span>닫기</span></span>
-        </div>
-        <div class="w-intro-hero">그림 자리: 인트로 히어로 사진과 홍보 문구</div>
-        <div class="w-main-con1">
-          <div class="lead">빠른 서비스</div>
-          <ul><li>조회</li><li>이체</li><li>공과금</li><li>외환</li><li>인증센터</li></ul>
-        </div>
-        <div class="w-news">
-          <h3 class="w-h2-intro">새소식</h3>
-          <ul>
-            <li><span>더미 공지 제목 첫째 줄</span><span>0000.00.00</span></li>
-            <li><span>더미 공지 제목 둘째 줄</span><span>0000.00.00</span></li>
-            <li><span>더미 공지 제목 셋째 줄</span><span>0000.00.00</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="mock">
-      <p class="catalog-dummy">더미 데이터: 계좌번호와 조회기간은 레이아웃 시연용 값입니다.</p>
-      <p class="cell-k">빠른조회, web-quick-bar <span class="assume">좁은 폭의 표 제목 칸 폭 (가정)</span></p>
-      <div class="w-screen w-quick-screen">
-        <div class="w-quick-bar"><span class="w-h1-quick">빠른조회</span><span class="w-logo-ph">로고 자리</span></div>
-        <div class="w-quick-body">
-          <div class="w-qrow"><span class="th">계좌번호</span><span class="td"><span class="w-input">000000-00-000000</span></span></div>
-          <div class="w-qrow"><span class="th">계좌비밀번호</span><span class="td"><span class="w-input">●●●●</span></span></div>
-          <div class="w-qrow"><span class="th">조회기간</span><span class="td"><span class="w-input is-readonly">최근 1개월</span></span></div>
-          <div class="w-btn-row"><span class="w-logo-ph w-btn-ph">조회 그림 자리</span><span class="w-btn-com">다시 입력</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mock">
-      <p class="catalog-dummy">더미 데이터: 지점 이름, 영업시간, 관리지점 표시는 레이아웃 시연용이며 실제 영업점 정보가 아닙니다.</p>
-      <p class="cell-k">상품 검색 띠와 지점안내, web-area-form, web-btn-com-c2, web-btn-sub1 <span class="assume">검색 입력 글자색 (가정)</span></p>
-      <div class="w-screen">
-        <div class="w-area-form">
-          <span class="w-holder"><span>상품명을 입력하세요.</span></span>
-          <span class="w-btn-com c2 is-result">결과보기</span>
-        </div>
-        <div class="w-snb"><span class="is-on">지점찾기</span><span>ATM찾기</span><span>환전지점</span></div>
-        <div class="w-branch">
-          <div>
-            <div class="w-branch-name"><span class="w-h2-branch">더미중앙지점</span><span class="w-btn-sub1">관리지점</span></div>
-            <p class="w-hours" style="margin:4px 0 0">영업시간 <b>00:00 ~ 00:00</b></p>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">데스크톱 웹 <span class="tier">관측(미발행)</span>, 빠른조회, web-quick-bar <span class="assume">좁은 폭의 표 제목 칸 폭 (가정)</span></p>
+        <p class="catalog-dummy">더미 데이터: 계좌번호와 조회기간은 레이아웃 시연용 값입니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-screen w-quick-screen">
+            <div class="w-quick-bar"><span class="w-h1-quick">빠른조회</span><span class="w-logo-ph">로고 자리</span></div>
+            <div class="w-quick-body">
+              <div class="w-qrow"><span class="th">계좌번호</span><span class="td"><span class="w-input">000000-00-000000</span></span></div>
+              <div class="w-qrow"><span class="th">계좌비밀번호</span><span class="td"><span class="w-input">●●●●</span></span></div>
+              <div class="w-qrow"><span class="th">조회기간</span><span class="td"><span class="w-input is-readonly">최근 1개월</span></span></div>
+              <div class="w-btn-row"><span class="w-logo-ph w-btn-ph">조회 그림 자리</span><span class="w-btn-com">다시 입력</span></div>
+            </div>
           </div>
-          <div class="w-branch-act"><span class="w-btn-com c2">지점 조회</span></div>
         </div>
       </div>
-    </div>
-
-    <h3 class="sub-h">버튼, 입력, 꼬리표</h3>
-    <div class="spec-grid">
-      <div class="spec">
-        <p class="cell-k">web-btn-com</p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-btn-com">확인</span><span class="st">기본</span></span>
-          <span class="demo"><span class="w-btn-com" aria-disabled="true">확인</span><span class="st">disabled 0.65</span></span>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">데스크톱 웹 <span class="tier">관측(미발행)</span>, 상품 검색 띠와 지점안내, web-area-form, web-btn-com-c2, web-btn-sub1 <span class="assume">검색 입력 글자색 (가정)</span></p>
+        <p class="catalog-dummy">더미 데이터: 지점 이름, 영업시간, 관리지점 표시는 레이아웃 시연용이며 실제 영업점 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-screen">
+            <div class="w-area-form">
+              <span class="w-holder"><span>상품명을 입력하세요.</span></span>
+              <span class="w-btn-com c2 is-result">결과보기</span>
+            </div>
+            <div class="w-snb"><span class="is-on">지점찾기</span><span>ATM찾기</span><span>환전지점</span></div>
+            <div class="w-branch">
+              <div>
+                <div class="w-branch-name"><span class="w-h2-branch">더미중앙지점</span><span class="w-btn-sub1">관리지점</span></div>
+                <p class="w-hours" style="margin:4px 0 0">영업시간 <b>00:00 ~ 00:00</b></p>
+              </div>
+              <div class="w-branch-act"><span class="w-btn-com c2">지점 조회</span></div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="spec">
-        <p class="cell-k">web-btn-com-c1, web-btn-com-c2</p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-btn-com c1">조회</span><span class="st">c1</span></span>
-          <span class="demo"><span class="w-btn-com c2">지점 조회</span><span class="st">c2 14/700</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-btn-action, web-btn-action-c1 <span class="assume">글자색 (가정)</span></p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-btn-action">취소</span><span class="st">기본 40px</span></span>
-          <span class="demo"><span class="w-btn-action c1">신청</span><span class="st">c1</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-btn-sub1</p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-btn-sub1">관리지점</span><span class="st">27px</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-input</p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-input">입력값</span><span class="st">기본</span></span>
-          <span class="demo"><span class="w-input is-readonly">읽기 전용</span><span class="st">readonly</span></span>
-        </div>
-      </div>
-      <div class="spec spec-wide">
-        <p class="cell-k">web-form-search</p>
-        <div class="w-stage row">
-          <span class="demo" style="width:100%"><span class="w-form-search"><span class="txt">검색어를 입력하세요.</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></span><span class="st">반경 20px</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-icon-mark-pro1, web-icon-mark-pro3</p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-mark pro1">예금</span><span class="st">pro1</span></span>
-          <span class="demo"><span class="w-mark pro3">대출</span><span class="st">pro3</span></span>
-          <span class="demo"><span class="w-mark out-c1">대출</span><span class="st">윤곽 c1</span></span>
-          <span class="demo"><span class="w-mark out-c2">예금</span><span class="st">윤곽 c2</span></span>
-        </div>
-      </div>
-      <div class="spec spec-wide">
-        <p class="cell-k">web-wrap-menu-on <span class="hint">칸에 마우스를 올려 보세요</span></p>
-        <div class="w-stage">
-          <div class="w-wrap-menu w-wrap-menu-3"><span class="is-on">조회</span><span>이체</span><span>외환</span></div>
-          <span class="st">현재 칸, hover 칸</span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-submenu <span class="assume">띠 아래 1px 선 (가정)</span> <span class="hint">항목에 마우스를 올려 보세요</span></p>
-        <div class="w-stage">
-          <div class="w-submenu"><span class="is-on">계좌조회</span><span>수표조회</span></div>
-          <span class="st">현재 칸 아래 선 3px</span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">web-nav-aside 첫 칸, web-ui-btn <span class="assume">아이콘 색 (가정)</span></p>
-        <div class="w-stage row">
-          <span class="demo" style="width:84px"><span class="w-aside-head" style="width:84px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span class="w-aside-cell" style="width:84px">지점찾기</span></span>
-          <span class="demo"><span class="w-ui-btn"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9"/></svg></span><span class="st">닫기 25px</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">떠 있는 상자 .boxShadow <span class="assume">상자 문구, 반경, 테두리, 글자색 (가정)</span></p>
-        <div class="w-stage row">
-          <span class="demo"><span class="w-float">입력하신 내용을 확인하십시오.</span><span class="st">반경 4px</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">로딩 덮개</p>
-        <div class="w-stage">
-          <div class="w-veil-host"><p>조회 결과 영역</p><span class="w-veil" aria-hidden="true"></span></div>
-          <span class="st">불투명도 0.30</span>
-        </div>
-      </div>
-      <div class="spec spec-wide">
-        <p class="cell-k">web-ttype01, web-paging <span class="assume">표 글자색 (가정), 쪽 이동 단추 화살표 (가정)</span></p>
-        <table class="w-table">
-          <caption class="catalog-dummy">더미 데이터: 표의 상품명, 기간, 이율은 레이아웃 시연용이며 KB국민은행의 실제 상품 조건이 아닙니다.</caption>
-          <thead><tr><th scope="col">상품</th><th scope="col">기간</th><th scope="col">이율</th></tr></thead>
-          <tbody>
-            <tr><td>더미 정기예금</td><td>12개월</td><td>연 0.00%</td></tr>
-            <tr><td>더미 적금</td><td>24개월</td><td>연 0.00%</td></tr>
-          </tbody>
-          <tfoot><tr><td>합계</td><td>2건</td><td>-</td></tr></tfoot>
-        </table>
-        <div class="w-stage" style="margin-top:10px">
-          <div class="w-pager"><span class="is-on">1</span><span>2</span><span>3</span><span>4</span><span class="is-move" role="img" aria-label="다음 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg></span><span class="is-move" role="img" aria-label="마지막 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 2l4 4-4 4M9.5 2v8"/></svg></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── 02 모바일 웹 ───────────────────────── -->
-  <section class="sec" id="mweb">
-    <div class="sec-head">
-      <span class="sec-idx">02</span>
-      <h2>모바일 웹</h2>
-      <span class="tier">관측(미발행)</span>
-    </div>
-
-    <div class="phones">
-      <div class="phone-col">
+      <div class="pv-cell">
+        <p class="pv-label">모바일 웹 <span class="tier">관측(미발행)</span>, 모바일 홈, mweb-header, mweb-home-tab-on, mweb-home-tab-off, mweb-geo-bnr, mweb-btn-login <span class="assume">섹션 제목 글자색 (가정), 홈 탭 선택 칸 글자색 (가정), 추천 배너 문구 글자색 (가정)</span></p>
         <p class="catalog-dummy">더미 데이터: 추천 배너 문구와 금융상품 목록은 레이아웃 시연용입니다.</p>
-        <p class="cell-k">모바일 홈, mweb-header, mweb-home-tab-on, mweb-home-tab-off, mweb-geo-bnr, mweb-btn-login <span class="assume">섹션 제목 글자색 (가정), 홈 탭 선택 칸 글자색 (가정), 추천 배너 문구 글자색 (가정)</span></p>
-        <div class="m-screen">
-          <div class="m-header">
-            <img class="m-logo" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="21">
-            <span class="ico-r"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-screen">
+            <div class="m-header">
+              <img class="m-logo" src="/logos/kbstar-logotype.webp" alt="KB국민은행" height="21">
+              <span class="ico-r"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+            </div>
+            <div class="m-ph">그림 자리: 히어로 캐러셀</div>
+            <div class="m-home-tab"><span class="is-on">금융상품</span><span>오늘의 환율</span><span>새 소식</span></div>
+            <div class="m-band"></div>
+            <div class="m-sec">
+              <h3 class="m-h3">금융상품</h3>
+              <ul class="m-list">
+                <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="9" width="16" height="10"/><path d="M8 9V6h8v3"/></svg>예금</li>
+                <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 20V10M11 20V5M15 20v-8"/></svg>펀드</li>
+                <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15 16l4 4"/></svg>대출</li>
+                <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6"/></svg>보험</li>
+              </ul>
+            </div>
+            <div class="m-band"></div>
+            <div class="m-geo">
+              <span class="m-geo-label">추천</span>
+              <p>가까운 영업점 미리 보기</p>
+            </div>
+            <div class="m-login-wrap"><span class="m-btn-login">로그인</span></div>
+            <div class="m-copy"><span>이용약관</span><span>개인정보처리방침</span><span>PC버전</span></div>
           </div>
-          <div class="m-ph">그림 자리: 히어로 캐러셀</div>
-          <div class="m-home-tab"><span class="is-on">금융상품</span><span>오늘의 환율</span><span>새 소식</span></div>
-          <div class="m-band"></div>
-          <div class="m-sec">
-            <h3 class="m-h3">금융상품</h3>
-            <ul class="m-list">
-              <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="9" width="16" height="10"/><path d="M8 9V6h8v3"/></svg>예금</li>
-              <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 20V10M11 20V5M15 20v-8"/></svg>펀드</li>
-              <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15 16l4 4"/></svg>대출</li>
-              <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6"/></svg>보험</li>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">모바일 웹 <span class="tier">관측(미발행)</span>, 지점찾기, mweb-branch-list, mweb-select <span class="assume">제목 굵기와 글자색 (가정), 지점 이름 글자색 (가정), 상자 탭 비선택 칸 글자색 (가정), 지역 선택 상자 바탕과 글자색 (가정)</span></p>
+        <p class="catalog-dummy">더미 데이터: 지점 이름, 주소, 영업시간, 거리는 레이아웃 시연용이며 실제 영업점 정보가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-screen">
+            <div class="m-header">
+              <span class="ico-l"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/></svg></span>
+              <span class="m-title">지점찾기</span>
+              <span class="ico-r"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+            </div>
+            <div class="m-pad">
+              <div class="m-tab01"><span class="is-on">영업점</span><span>ATM</span></div>
+              <div class="m-fields">
+                <span class="m-select">서울특별시 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></span>
+                <span class="m-input is-focus">더미동</span>
+              </div>
+              <div class="m-btns"><span class="m-btn01">검색</span><span class="m-btn02">내 위치</span></div>
+              <div class="m-ph m-map">그림 자리: 지도</div>
+            </div>
+            <ul class="m-branch-list">
+              <li>
+                <p class="m-branch-name">더미중앙지점</p>
+                <p>[영업시간] 00:00 ~ 00:00</p>
+                <p>[도로명] 더미시 더미구 더미로 0</p>
+                <p class="m-distance">000m</p>
+              </li>
+              <li>
+                <p class="m-branch-name">더미역지점</p>
+                <p>[영업시간] 00:00 ~ 00:00</p>
+                <p class="m-distance">0.0km</p>
+              </li>
             </ul>
           </div>
-          <div class="m-band"></div>
-          <div class="m-geo">
-            <span class="m-geo-label">추천</span>
-            <p>가까운 영업점 미리 보기</p>
-          </div>
-          <div class="m-login-wrap"><span class="m-btn-login">로그인</span></div>
-          <div class="m-copy"><span>이용약관</span><span>개인정보처리방침</span><span>PC버전</span></div>
         </div>
       </div>
-
-      <div class="phone-col">
-        <p class="catalog-dummy">더미 데이터: 지점 이름, 주소, 영업시간, 거리는 레이아웃 시연용이며 실제 영업점 정보가 아닙니다.</p>
-        <p class="cell-k">지점찾기, mweb-branch-list, mweb-select <span class="assume">제목 굵기와 글자색 (가정), 지점 이름 글자색 (가정), 상자 탭 비선택 칸 글자색 (가정), 지역 선택 상자 바탕과 글자색 (가정)</span></p>
-        <div class="m-screen">
-          <div class="m-header">
-            <span class="ico-l"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/></svg></span>
-            <span class="m-title">지점찾기</span>
-            <span class="ico-r"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
-          </div>
-          <div class="m-pad">
-            <div class="m-tab01"><span class="is-on">영업점</span><span>ATM</span></div>
-            <div class="m-fields">
-              <span class="m-select">서울특별시 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></span>
-              <span class="m-input is-focus">더미동</span>
+      <div class="pv-cell">
+        <p class="pv-label">앱 <span class="tier">스크린샷 판독 ≈</span>, 앱 홈, app-account-card <span class="assume">이체 버튼 글자색 (가정), 안내 버튼 글자색과 반경 (가정), 칩 알약 반경 (가정)</span></p>
+        <p class="catalog-dummy">더미 데이터: 통장 이름, 계좌번호, 잔액, 총 자산, 고객 호칭, 투자 분류는 레이아웃 시연용이며 실제 계좌나 상품이 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="a-frame" id="app">
+            <div class="a-screen">
+              <div class="a-head">
+                <span>고객님 ›</span>
+                <span class="ico">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </span>
+              </div>
+              <div class="a-body">
+                <div class="a-card is-row"><span>내 계좌 전체보기</span><span aria-hidden="true">›</span></div>
+                <div class="a-card">
+                  <div class="a-acc-top"><img class="a-sym" src="/logos/kbstar.webp" alt="KB국민은행" height="20"><span class="a-acc-name">자유입출금 통장</span></div>
+                  <p class="a-acc-no">000000-00-000000</p>
+                  <div class="a-bal"><b>1,234,000원</b><span class="a-pill">숨김</span></div>
+                  <span class="a-transfer">이체</span>
+                </div>
+                <span class="a-pale">맞춤제안 위해 투자성향 확인하기</span>
+                <div class="a-chips"><span class="a-chip is-on">안전자산</span><span class="a-chip">주식</span><span class="a-chip">채권</span></div>
+                <div class="a-card a-total">
+                  <span class="lbl">나의 총 자산</span>
+                  <span class="amt"><span class="a-pill">숨김</span><b>12,345,000원</b></span>
+                </div>
+              </div>
+              <div class="a-tabbar">
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>상품</span>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>자산</span>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>지갑</span>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11"/><path d="M12 9v11M4 13h16"/></svg>혜택</span>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>테마</span>
+              </div>
             </div>
-            <div class="m-btns"><span class="m-btn01">검색</span><span class="m-btn02">내 위치</span></div>
-            <div class="m-ph m-map">그림 자리: 지도</div>
           </div>
-          <ul class="m-branch-list">
-            <li>
-              <p class="m-branch-name">더미중앙지점</p>
-              <p>[영업시간] 00:00 ~ 00:00</p>
-              <p>[도로명] 더미시 더미구 더미로 0</p>
-              <p class="m-distance">000m</p>
-            </li>
-            <li>
-              <p class="m-branch-name">더미역지점</p>
-              <p>[영업시간] 00:00 ~ 00:00</p>
-              <p class="m-distance">0.0km</p>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <h3 class="sub-h">버튼, 탭, 입력</h3>
-    <div class="spec-grid">
-      <div class="spec">
-        <p class="cell-k">mweb-btn01, mweb-btn02</p>
-        <div class="m-stage row">
-          <span class="demo"><span class="m-btn01">확인</span><span class="st">btn01</span></span>
-          <span class="demo"><span class="m-btn02">취소</span><span class="st">btn02</span></span>
-          <span class="demo"><span class="m-btn03">더보기</span><span class="st">btn03</span></span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">mweb-btn-login</p>
-        <div class="m-stage">
-          <span class="m-btn-login">로그인</span>
-          <span class="st">높이 45px</span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">mweb-tab-type01-on, mweb-tab-type01-off <span class="assume">비선택 칸 글자색 (가정)</span></p>
-        <div class="m-stage">
-          <div class="m-tab01"><span class="is-on">영업점</span><span>ATM</span></div>
-          <span class="st">선택, 비선택</span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">mweb-home-tab-on, mweb-home-tab-off <span class="assume">선택 칸 글자색 (가정)</span></p>
-        <div class="m-stage">
-          <div class="m-home-tab"><span class="is-on">금융상품</span><span>오늘의 환율</span><span>새 소식</span></div>
-          <span class="st">선택, 비선택</span>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">mweb-select <span class="assume">바탕, 글자색 (가정)</span></p>
-        <div class="m-stage">
-          <div class="m-fields" style="margin-top:0">
-            <span class="demo"><span class="m-select" style="width:100%">서울특별시</span><span class="st">기본</span></span>
-            <span class="demo"><span class="m-select is-focus" style="width:100%">서울특별시</span><span class="st">focus</span></span>
-          </div>
-        </div>
-      </div>
-      <div class="spec">
-        <p class="cell-k">mweb-geo-bnr <span class="assume">문구 글자색 (가정)</span></p>
-        <div class="m-stage">
-          <div class="m-geo" style="margin:0">
-            <span class="m-geo-label">추천</span>
-            <p>가까운 영업점 미리 보기</p>
-          </div>
-          <span class="st">반경 12px, 라벨 반경 2px</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── 03 앱 ─────────────────────────────── -->
-  <section class="sec" id="app">
-    <div class="sec-head">
-      <span class="sec-idx">03</span>
-      <h2>앱</h2>
-      <span class="tier">스크린샷 판독 ≈</span>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">web-btn-com</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-btn-com">확인</span><span class="st">기본</span></span>
+            <span class="demo"><span class="w-btn-com" aria-disabled="true">확인</span><span class="st">disabled 0.65</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-btn-com-c1, web-btn-com-c2</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-btn-com c1">조회</span><span class="st">c1</span></span>
+            <span class="demo"><span class="w-btn-com c2">지점 조회</span><span class="st">c2 14/700</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-btn-action, web-btn-action-c1 <span class="assume">글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-btn-action">취소</span><span class="st">기본 40px</span></span>
+            <span class="demo"><span class="w-btn-action c1">신청</span><span class="st">c1</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-btn-sub1</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-btn-sub1">관리지점</span><span class="st">27px</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-ui-btn <span class="assume">아이콘 색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-ui-btn"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9"/></svg></span><span class="st">닫기 25px</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-btn01, mweb-btn02</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage row">
+            <span class="demo"><span class="m-btn01">확인</span><span class="st">btn01</span></span>
+            <span class="demo"><span class="m-btn02">취소</span><span class="st">btn02</span></span>
+            <span class="demo"><span class="m-btn03">더보기</span><span class="st">btn03</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-btn-login</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <span class="m-btn-login">로그인</span>
+            <span class="st">높이 45px</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">app-transfer-button <span class="assume">글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="a-stage">
+            <span class="a-transfer w-full">이체</span>
+            <span class="st">반경 ≈ 0~3px</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">app-pale-button <span class="assume">글자색, 반경 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="a-stage">
+            <span class="a-pale">맞춤제안 위해 투자성향 확인하기</span>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="app-wrap">
-      <div class="app-col">
-        <p class="catalog-dummy">더미 데이터: 통장 이름, 계좌번호, 잔액, 총 자산, 고객 호칭, 투자 분류는 레이아웃 시연용이며 실제 계좌나 상품이 아닙니다.</p>
-        <p class="cell-k">앱 홈, app-account-card <span class="assume">이체 버튼 글자색 (가정), 안내 버튼 글자색과 반경 (가정), 칩 알약 반경 (가정)</span></p>
-        <div class="a-frame">
-          <div class="a-screen">
-            <div class="a-head">
-              <span>고객님 ›</span>
-              <span class="ico">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-              </span>
-            </div>
-            <div class="a-body">
-              <div class="a-card is-row"><span>내 계좌 전체보기</span><span aria-hidden="true">›</span></div>
-              <div class="a-card">
-                <div class="a-acc-top"><img class="a-sym" src="/logos/kbstar.webp" alt="KB국민은행" height="20"><span class="a-acc-name">자유입출금 통장</span></div>
-                <p class="a-acc-no">000000-00-000000</p>
-                <div class="a-bal"><b>1,234,000원</b><span class="a-pill">숨김</span></div>
-                <span class="a-transfer">이체</span>
-              </div>
-              <span class="a-pale">맞춤제안 위해 투자성향 확인하기</span>
-              <div class="a-chips"><span class="a-chip is-on">안전자산</span><span class="a-chip">주식</span><span class="a-chip">채권</span></div>
-              <div class="a-card a-total">
-                <span class="lbl">나의 총 자산</span>
-                <span class="amt"><span class="a-pill">숨김</span><b>12,345,000원</b></span>
-              </div>
-            </div>
-            <div class="a-tabbar">
-              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>상품</span>
-              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>자산</span>
-              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>지갑</span>
-              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11"/><path d="M12 9v11M4 13h16"/></svg>혜택</span>
-              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>테마</span>
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">web-input</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-input">입력값</span><span class="st">기본</span></span>
+            <span class="demo"><span class="w-input is-readonly">읽기 전용</span><span class="st">readonly</span></span>
+          </div>
+          <span class="live-label">직접 입력</span>
+          <div class="w-stage row">
+            <input class="w-input w-input-live" type="text" value="입력값" aria-label="입력 시연">
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-select <span class="assume">바탕, 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <div class="m-fields" style="margin-top:0">
+              <span class="demo"><span class="m-select w-full">서울특별시</span><span class="st">기본</span></span>
+              <span class="demo"><span class="m-select is-focus w-full">서울특별시</span><span class="st">focus</span></span>
             </div>
           </div>
         </div>
       </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">web-form-search</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo w-full"><span class="w-form-search"><span class="txt">검색어를 입력하세요.</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></span><span class="st">반경 20px</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <div class="app-col">
-        <div class="app-specs">
-          <div class="spec">
-            <p class="cell-k">app-transfer-button <span class="assume">글자색 (가정)</span></p>
-            <div class="a-stage">
-              <span class="a-transfer" style="width:100%">이체</span>
-              <span class="st">반경 ≈ 0~3px</span>
-            </div>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">app-chip-selected <span class="assume">알약 반경 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="a-stage">
+            <div class="a-chips"><span class="a-chip is-on">안전자산</span><span class="a-chip">주식</span></div>
+            <span class="st">선택, 비선택</span>
           </div>
-          <div class="spec">
-            <p class="cell-k">app-pale-button <span class="assume">글자색, 반경 (가정)</span></p>
-            <div class="a-stage">
-              <span class="a-pale">맞춤제안 위해 투자성향 확인하기</span>
-            </div>
+          <span class="live-label">직접 선택</span>
+          <div class="a-stage">
+            <div class="a-chips" role="group" aria-label="투자 분류" data-pv-toggle="aria-pressed"><button class="a-chip" type="button" data-pv-option aria-pressed="true">안전자산</button><button class="a-chip" type="button" data-pv-option aria-pressed="false">주식</button></div>
           </div>
-          <div class="spec">
-            <p class="cell-k">app-chip-selected <span class="assume">알약 반경 (가정)</span></p>
-            <div class="a-stage">
-              <div class="a-chips"><span class="a-chip is-on">안전자산</span><span class="a-chip">주식</span></div>
-              <span class="st">선택, 비선택</span>
-            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">web-wrap-menu-on <span class="hint">칸에 마우스를 올려 보세요</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage">
+            <div class="w-wrap-menu w-wrap-menu-3"><span class="is-on">조회</span><span>이체</span><span>외환</span></div>
+            <span class="st">현재 칸, hover 칸</span>
           </div>
-          <div class="spec">
-            <p class="cell-k">app-account-card</p>
-            <div class="a-stage">
-              <div class="a-card">
-                <div class="a-acc-top"><img class="a-sym" src="/logos/kbstar.webp" alt="KB국민은행" height="20"><span class="a-acc-name">자유입출금 통장</span></div>
-                <div class="a-bal" style="margin-bottom:0"><b>0원</b><span class="a-pill">숨김</span></div>
-              </div>
-              <span class="st">반경 ≈ 18~20px</span>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-submenu <span class="assume">띠 아래 1px 선 (가정)</span> <span class="hint">항목에 마우스를 올려 보세요</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage">
+            <div class="w-submenu"><span class="is-on">계좌조회</span><span>수표조회</span></div>
+            <span class="st">현재 칸 아래 선 3px</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-nav-aside 첫 칸 <span class="assume">아이콘 색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo w-84"><span class="w-aside-head w-84"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span class="w-aside-cell w-84">지점찾기</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-tab-type01-on, mweb-tab-type01-off <span class="assume">비선택 칸 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <div class="m-tab01"><span class="is-on">영업점</span><span>ATM</span></div>
+            <span class="st">선택, 비선택</span>
+          </div>
+          <span class="live-label">직접 선택</span>
+          <div class="m-stage">
+            <div class="m-tab01" role="tablist" aria-label="지점 종류" data-pv-toggle="aria-selected"><button type="button" role="tab" data-pv-option aria-selected="true">영업점</button><button type="button" role="tab" data-pv-option aria-selected="false">ATM</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-home-tab-on, mweb-home-tab-off <span class="assume">선택 칸 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <div class="m-home-tab"><span class="is-on">금융상품</span><span>오늘의 환율</span><span>새 소식</span></div>
+            <span class="st">선택, 비선택</span>
+          </div>
+          <span class="live-label">직접 선택</span>
+          <div class="m-stage">
+            <div class="m-home-tab" role="tablist" aria-label="홈 탭" data-pv-toggle="aria-selected"><button type="button" role="tab" data-pv-option aria-selected="true">금융상품</button><button type="button" role="tab" data-pv-option aria-selected="false">오늘의 환율</button><button type="button" role="tab" data-pv-option aria-selected="false">새 소식</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">web-paging <span class="assume">쪽 이동 단추 화살표 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage">
+            <div class="w-pager"><span class="is-on">1</span><span>2</span><span>3</span><span>4</span><span class="is-move" role="img" aria-label="다음 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg></span><span class="is-move" role="img" aria-label="마지막 쪽"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 2l4 4-4 4M9.5 2v8"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">web-icon-mark-pro1, web-icon-mark-pro3</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-mark pro1">예금</span><span class="st">pro1</span></span>
+            <span class="demo"><span class="w-mark pro3">대출</span><span class="st">pro3</span></span>
+            <span class="demo"><span class="w-mark out-c1">대출</span><span class="st">윤곽 c1</span></span>
+            <span class="demo"><span class="w-mark out-c2">예금</span><span class="st">윤곽 c2</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">mweb-geo-bnr <span class="assume">문구 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="m-stage">
+            <div class="m-geo" style="margin:0">
+              <span class="m-geo-label">추천</span>
+              <p>가까운 영업점 미리 보기</p>
             </div>
+            <span class="st">반경 12px, 라벨 반경 2px</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">app-account-card</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="a-stage">
+            <div class="a-card">
+              <div class="a-acc-top"><img class="a-sym" src="/logos/kbstar.webp" alt="KB국민은행" height="20"><span class="a-acc-name">자유입출금 통장</span></div>
+              <div class="a-bal" style="margin-bottom:0"><b>0원</b><span class="a-pill">숨김</span></div>
+            </div>
+            <span class="st">반경 ≈ 18~20px</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">web-ttype01 <span class="assume">표 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <table class="w-table">
+            <caption class="catalog-dummy">더미 데이터: 표의 상품명, 기간, 이율은 레이아웃 시연용이며 KB국민은행의 실제 상품 조건이 아닙니다.</caption>
+            <thead><tr><th scope="col">상품</th><th scope="col">기간</th><th scope="col">이율</th></tr></thead>
+            <tbody>
+              <tr><td>더미 정기예금</td><td>12개월</td><td>연 0.00%</td></tr>
+              <tr><td>더미 적금</td><td>24개월</td><td>연 0.00%</td></tr>
+            </tbody>
+            <tfoot><tr><td>합계</td><td>2건</td><td>-</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">떠 있는 상자 .boxShadow <span class="assume">상자 문구, 반경, 테두리, 글자색 (가정)</span></p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage row">
+            <span class="demo"><span class="w-float">입력하신 내용을 확인하십시오.</span><span class="st">반경 4px</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">로딩 덮개</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="w-stage">
+            <div class="w-veil-host"><p>조회 결과 영역</p><span class="w-veil" aria-hidden="true"></span></div>
+            <span class="st">불투명도 0.30</span>
           </div>
         </div>
       </div>
@@ -1558,5 +1623,6 @@
   <footer class="pv-foot">
     <p class="catalog-attribution">로고 파일은 KB금융그룹 CI 페이지가 공개한 자료이며, 이 화면은 카탈로그의 비공식 재현입니다.</p>
   </footer>
+</main>
 </body>
 </html>

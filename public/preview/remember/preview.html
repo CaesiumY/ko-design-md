@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>리멤버 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
@@ -130,11 +131,23 @@
       --rule-strong: var(--rui-divider);
       --accent-glow: var(--rui-secondary100);
       --ghost: var(--rui-bg300);
+
+      /* the runtime loads Pretendard under its Variable name only */
+      --rui-font-body: "Pretendard Variable", var(--rui-font-sans);
+
+      /* 틀이 받는 변수 */
+      --pv-font: var(--rui-font-body);
+      --pv-ink: var(--foreground);
+      --pv-ink-muted: var(--rui-contents150);
+      --pv-canvas: var(--background);
+      --pv-surface: var(--rui-bg-modal100);
+      --pv-line: var(--rui-divider-lite);
+      --pv-radius: var(--rui-radius-lg);
+      --pv-title-weight: 600;
     }
 
     body {
-      /* the runtime loads Pretendard under its Variable name only */
-      font-family: "Pretendard Variable", var(--rui-font-sans);
+      font-family: var(--rui-font-body);
       font-size: 14px;
       line-height: 1.45;
       background: var(--background);
@@ -142,17 +155,10 @@
       letter-spacing: 0;
     }
 
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
     /* ── Hero ────────────────────────────────────────────────────────────── */
     .hero {
       background: var(--rui-bg100);
-      border-bottom: 1px solid var(--rui-divider-lite);
-      padding: 44px 0 36px;
+      padding: 44px var(--pv-gutter) 36px;
     }
 
     .lockup {
@@ -208,46 +214,7 @@
       min-width: 0;
     }
 
-    /* ── Section scaffolding ─────────────────────────────────────────────── */
-    .sec {
-      padding: 40px 0 8px;
-    }
-
-    .sec-h {
-      margin: 0 0 var(--rui-space-2);
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--rui-contents100);
-      letter-spacing: 0;
-    }
-
-    .showcase {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
-      gap: var(--rui-space-4);
-    }
-
-    .cell {
-      min-width: 0;
-      padding: var(--rui-space-5);
-      border: 1px solid var(--rui-divider-lite);
-      border-radius: var(--rui-radius-lg);
-      background: var(--rui-bg-modal100);
-      box-shadow: var(--rui-shadow-1);
-    }
-
-    .cell.wide {
-      grid-column: 1 / -1;
-    }
-
-    .kicker {
-      margin: 0 0 var(--rui-space-3);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0;
-      color: var(--rui-contents150);
-    }
-
+    /* ── state rows inside a stage ──────────────────────────────────────── */
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -261,7 +228,7 @@
     }
 
     .spec-note {
-      margin: var(--rui-space-3) 0 0;
+      margin: 0;
       font-size: 12px;
       font-weight: 400;
       color: var(--rui-contents150);
@@ -516,11 +483,12 @@
         border-color var(--rui-duration-fast) var(--rui-ease-standard);
     }
 
-    .tab:not(.is-on):hover {
+    .tab:not(.is-on):not([aria-selected="true"]):hover {
       color: var(--rui-secondary100);
     }
 
-    .tab.is-on {
+    .tab.is-on,
+    .tab[aria-selected="true"] {
       background: var(--rui-contents000);
       border-color: var(--rui-contents000);
       color: var(--rui-contents999);
@@ -528,7 +496,7 @@
 
     /* 되튐 곡선 — 작은 필이 한 번 넘겼다가 제자리로 온다. 셀에 커서를 올릴 때
        재생한다: 로드 시 한 번만 돌리면 이 셀이 첫 화면 아래라 아무도 못 본다. */
-    .cell:hover .tab.is-on {
+    .replay:hover .tab[aria-selected="true"] {
       animation: rui-pill-in var(--rui-duration-fast) var(--rui-ease-overshoot) both;
     }
 
@@ -597,7 +565,7 @@
 
     /* 감속 곡선 — 떠오른 뒤 속도를 죽이며 자리를 잡는다. keyframe 의 끝값이 정적
        선언과 같아(opacity 0.9 · transform none) 커서를 치워도 되돌아가지 않는다. */
-    .cell:hover .toast {
+    .replay:hover .toast {
       animation: rui-toast-in var(--rui-duration-slow) var(--rui-ease-decelerate) both;
     }
 
@@ -674,7 +642,7 @@
     }
 
     /* 되튐 곡선 — 목표를 살짝 넘겼다가 돌아온다. 넘치는 쪽에 잘릴 면이 없다. */
-    .cell:hover .progress i {
+    .replay:hover .progress i {
       animation: rui-progress-in var(--rui-duration-slow) var(--rui-ease-overshoot) both;
     }
 
@@ -1231,14 +1199,8 @@
     }
 
     /* ── footer ──────────────────────────────────────────────────────────── */
-    .foot {
-      margin-top: var(--rui-space-10);
-      padding: var(--rui-space-6) 0 var(--rui-space-10);
-      border-top: 1px solid var(--rui-divider-lite);
-    }
-
-    .foot p {
-      margin: 0 0 var(--rui-space-2);
+    .catalog-attribution {
+      margin: 0;
       font-size: 12px;
       color: var(--rui-contents150);
       max-width: 78ch;
@@ -1248,10 +1210,6 @@
     @media (max-width: 767px) {
       .hero h1 {
         font-size: 22px;
-      }
-
-      .showcase {
-        grid-template-columns: minmax(0, 1fr);
       }
 
       .mock-nav,
@@ -1347,6 +1305,11 @@
 
       --rui-divider: oklch(0.38 0.000 0);
       --rui-divider-lite: oklch(0.30 0.000 0);
+
+      /* 어두운 면 위에서는 얕은 그림자가 읽히지 않으므로 경계선이 깊이를 맡는다 —
+         리멤버가 블러 0의 box-shadow 로 하는 일과 같은 방향이다. 칸의 면
+         (bg-modal100)과 divider-lite 가 같은 값이라 칸 테두리를 divider 로 올린다. */
+      --pv-line: var(--rui-divider);
     }
 
     /* 히어로 표면이 어두워지는 쪽이므로 로고타입을 순백으로 세운다. */
@@ -1358,20 +1321,14 @@
     [data-theme="dark"] .mock-wordmark {
       filter: none;
     }
-
-    /* 어두운 면 위에서는 얕은 그림자가 읽히지 않으므로 경계선이 깊이를 맡는다 —
-       리멤버가 블러 0의 box-shadow 로 하는 일과 같은 방향이다. */
-    [data-theme="dark"] .screen,
-    [data-theme="dark"] .cell {
-      border-color: var(--rui-divider);
-    }
   </style>
 </head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
-  <section class="hero">
-    <div class="wrap">
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
       <div class="lockup">
         <img class="hero-logo" src="/logos/remember-logotype.svg" alt="리멤버" height="26">
         <span class="sym-chip"><img src="/logos/remember.svg" alt="" width="20" height="20">Remember Square</span>
@@ -1381,22 +1338,190 @@
         <button type="button" class="btn-primary">검색</button>
       </div>
     </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">career 공고 목록</p>
+        <p class="catalog-dummy">아래 화면의 회사명·포지션 수·경력 구간·등록 시점·연봉 필터 라벨과 ‘프리미엄 대표기업’·‘열람함’·‘마감 N일 전’ 같은 표기는 모두 레이아웃 시연을 위해 꾸며 낸 더미 값입니다. 실제 채용 공고나 기업 자격·순위·연봉 정보를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="screen" role="img" aria-label="리멤버 career 공고 목록 화면의 비공식 재현">
+            <div class="mock-header">
+              <img class="mock-wordmark" src="/logos/remember-logotype.svg" alt="" height="16">
+              <span class="mock-nav"><span class="mock-nav-cur">채용</span><span>커뮤니티</span><span>명함</span><span>인재검색</span></span>
+              <span class="mock-actions"><span class="m-outline">기업 서비스</span><span class="m-signup">회원가입</span></span>
+              <span class="mock-burger" aria-hidden="true"><b></b><b></b><b></b></span>
+            </div>
+            <div class="mock-body">
+              <span class="mock-search-row">
+      <span class="mock-search"><span aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18" focusable="false"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span><span class="mock-ph">직무, 회사를 검색해 주세요</span></span>
+                <span class="btn-primary">검색</span>
+              </span>
+              <div class="filters">
+                <span class="filter">직무 전체</span>
+                <span class="filter">지역</span>
+                <span class="filter">경력</span>
+                <span class="filter">억대 연봉</span>
+                <span class="filter">리더급 포지션</span>
+              </div>
+              <div class="tabs">
+                <span class="tab is-on">추천</span>
+                <span class="tab">최신</span>
+                <span class="tab">관심 기업</span>
+              </div>
+              <h3 class="biz-head">프리미엄 대표기업</h3>
+              <div class="biz-grid">
+                <span class="biz">
+                  <span class="avatar sm">[A]</span>
+                  <span class="biz-name">[회사명 A]</span>
+                  <span class="biz-meta">[N]개 포지션</span>
+                </span>
+                <span class="biz">
+                  <span class="avatar sm">[B]</span>
+                  <span class="biz-name">[회사명 B]</span>
+                  <span class="biz-meta">[N]개 포지션</span>
+                </span>
+                <span class="biz">
+                  <span class="avatar sm">[C]</span>
+                  <span class="biz-name">[회사명 C]</span>
+                  <span class="biz-meta">[N]개 포지션</span>
+                </span>
+                <span class="biz">
+                  <span class="avatar sm">[D]</span>
+                  <span class="biz-name">[회사명 D]</span>
+                  <span class="biz-meta">[N]개 포지션</span>
+                </span>
+              </div>
+              <div class="hl-row">
+                <span class="avatar sm">[E]</span>
+                <span class="hl-main">
+                  <span class="hl-title">[회사명 E] · 프로덕트 디자이너</span>
+                  <span class="hl-meta">서울 · 경력 [N]년 이상 · [N]일 전 등록</span>
+                </span>
+                <span class="rb rb-blue">열람함</span>
+              </div>
+              <div class="hl-row">
+                <span class="avatar sm">[F]</span>
+                <span class="hl-main">
+                  <span class="hl-title">[회사명 F] · 백엔드 엔지니어</span>
+                  <span class="hl-meta">경기 · 경력 무관 · [N]일 전 등록</span>
+                </span>
+                <span class="rb rb-red">마감 [N]일 전</span>
+              </div>
+            </div>
+            <div class="mock-cta">
+              <span class="mock-cta-text">[가입 유도 문구]</span>
+              <span class="btn-cta">가입하기</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">community 메인 피드</p>
+        <p class="catalog-dummy">아래 화면의 글 제목·회원명·안내 문구·조회/좋아요/댓글 수·추천 순번·관심 주제 목록, 그리고 ‘베스트글’·‘추천글’ 선정 표기는 모두 레이아웃 시연을 위해 꾸며 낸 더미 값입니다. 실제 게시물이나 인기·추천 순위를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="screen" role="img" aria-label="리멤버 community 메인 피드 화면의 비공식 재현">
+            <div class="mock-header">
+              <img class="mock-wordmark" src="/logos/remember-logotype.svg" alt="" height="16">
+              <span class="mock-nav"><span>채용</span><span class="mock-nav-cur">커뮤니티</span><span>명함</span><span>인재검색</span></span>
+              <span class="mock-actions"><span class="m-outline">기업 서비스</span><span class="m-signup">회원가입</span></span>
+              <span class="mock-burger" aria-hidden="true"><b></b><b></b><b></b></span>
+            </div>
+            <div class="mock-body">
+              <div class="cmty-grid">
+                <div class="cmty-col">
+                  <span class="cmty-search">
+                    <span class="cmty-search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
+                    <span class="cmty-ph">[검색 안내 문구]</span>
+                  </span>
+                  <span class="cmty-card">
+                    <span class="cmty-write">
+                      <span class="avatar sm">[나]</span>
+                      <span class="cmty-write-text">
+                        <span class="cmty-meta">[회원명] 님</span>
+                        <span class="cmty-meta">[글쓰기 안내 문구]</span>
+                      </span>
+                      <span class="cmty-input-btn">입력</span>
+                    </span>
+                  </span>
+                  <span class="cmty-card">
+                    <span class="cmty-h">관심 주제</span>
+                    <span class="cmty-topic"><span class="cmty-topic-name">이직·커리어</span><span class="cmty-chev" aria-hidden="true">›</span></span>
+                    <span class="cmty-topic"><span class="cmty-topic-name">연봉</span><span class="cmty-chev" aria-hidden="true">›</span></span>
+                    <span class="cmty-topic"><span class="cmty-topic-name">사내 문화</span><span class="cmty-chev" aria-hidden="true">›</span></span>
+                    <span class="cmty-topic"><span class="cmty-topic-name">직무 고민</span><span class="cmty-chev" aria-hidden="true">›</span></span>
+                  </span>
+                </div>
+                <div class="cmty-col">
+                  <span class="cmty-best">
+                    <span class="chip is-on">베스트글</span>
+                    <span class="cmty-best-title">[커뮤니티 글 제목 1]</span>
+                    <span class="cmty-best-count">[N] / [N]</span>
+                  </span>
+                  <span class="cmty-card">
+                    <span class="cmty-post">
+                      <span class="cmty-post-title">[커뮤니티 글 제목 2]</span>
+                      <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
+                    </span>
+                    <span class="cmty-post">
+                      <span class="cmty-post-title">[커뮤니티 글 제목 3]</span>
+                      <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
+                    </span>
+                    <span class="cmty-post">
+                      <span class="cmty-post-title">[커뮤니티 글 제목 4]</span>
+                      <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
+                    </span>
+                    <span class="cmty-more">모두 보기</span>
+                  </span>
+                </div>
+                <div class="cmty-col">
+                  <span class="cmty-card">
+                    <span class="cmty-h">추천글</span>
+                    <span class="cmty-rec">
+                      <span class="cmty-rec-title">[커뮤니티 글 제목 5] — 두 줄까지 보이고 그 뒤는 잘린다</span>
+                      <span class="cmty-rec-num">[N]</span>
+                    </span>
+                    <span class="cmty-rec">
+                      <span class="cmty-rec-title">[커뮤니티 글 제목 6] — 두 줄까지 보이고 그 뒤는 잘린다</span>
+                      <span class="cmty-rec-num">[N]</span>
+                    </span>
+                    <span class="cmty-rec">
+                      <span class="cmty-rec-title">[커뮤니티 글 제목 7] — 두 줄까지 보이고 그 뒤는 잘린다</span>
+                      <span class="cmty-rec-num">[N]</span>
+                    </span>
+                    <span class="cmty-rec">
+                      <span class="cmty-rec-title">[커뮤니티 글 제목 8] — 두 줄까지 보이고 그 뒤는 잘린다</span>
+                      <span class="cmty-rec-num">[N]</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">액션 — 검정이 기본, 오렌지는 한 자리</h2>
-      <div class="showcase">
-        <div class="cell">
-          <p class="kicker">button-primary · 116×52</p>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">button-primary · 116×52</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="row">
             <button type="button" class="btn-primary">검색</button>
             <button type="button" class="btn-primary" disabled>검색</button>
           </div>
         </div>
+      </div>
 
-        <div class="cell">
-          <p class="kicker">button-base · height 32 · 가운데 hover · 가입 CTA 색 (가정)</p>
+      <div class="pv-cell">
+        <p class="pv-label">button-base · height 32 · 가운데 hover · 가입 CTA 색 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="row">
             <button type="button" class="btn-base">스크랩</button>
             <button type="button" class="btn-base is-hover">스크랩</button>
@@ -1404,26 +1529,42 @@
             <button type="button" class="btn-signup">회원가입</button>
           </div>
         </div>
+      </div>
 
-        <div class="cell">
-          <p class="kicker">button-cta-orange · 67×32</p>
+      <div class="pv-cell">
+        <p class="pv-label">button-cta-orange · 67×32</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="row">
             <button type="button" class="btn-cta">가입하기</button>
             <button type="button" class="btn-cta" disabled>가입하기</button>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="cell wide">
-          <p class="kicker">search-input · 817×52</p>
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">search-input · 817×52</p>
+        <div class="pv-stage pv-stage--stack">
           <label class="search">
             <span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18" focusable="false"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
             <input type="search" placeholder="직무, 회사를 검색해 주세요" aria-label="직무, 회사 검색">
           </label>
           <p class="result">검색 결과 — 프로덕트 <mark>디자이너</mark> · UX <mark>디자이너</mark></p>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="cell wide">
-          <p class="kicker">filter-button · 42px / tab · 선택 시 검정 필 · 글자색 (가정)</p>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">filter-button · 42px</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="filters">
             <button type="button" class="filter">직무 전체</button>
             <button type="button" class="filter">지역</button>
@@ -1431,53 +1572,59 @@
             <button type="button" class="filter">억대 연봉</button>
             <button type="button" class="filter">리더급 포지션</button>
           </div>
-          <div class="tabs" role="group" aria-label="목록 탭">
-            <button type="button" class="tab is-on">추천</button>
-            <button type="button" class="tab">최신</button>
-            <button type="button" class="tab">관심 기업</button>
-            <button type="button" class="tab">스카우트</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">tab · 선택 시 검정 필 · 글자색 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="replay">
+            <div class="tabs" role="tablist" aria-label="목록 탭" data-pv-toggle="aria-selected">
+              <button type="button" class="tab" role="tab" data-pv-option aria-selected="true">추천</button>
+              <button type="button" class="tab" role="tab" data-pv-option aria-selected="false">최신</button>
+              <button type="button" class="tab" role="tab" data-pv-option aria-selected="false">관심 기업</button>
+              <button type="button" class="tab" role="tab" data-pv-option aria-selected="false">스카우트</button>
+            </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="cell">
-          <p class="kicker">chip · avatar</p>
-          <div class="row">
-            <span class="chip is-on">이직</span>
-            <span class="chip">연봉</span>
-            <span class="chip">커리어</span>
-            <span class="chip">사내 문화</span>
-          </div>
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">avatar</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="row">
             <span class="avatar">[이]</span>
             <span class="avatar sm">[김]</span>
             <span class="avatar sm">[박]</span>
           </div>
         </div>
+      </div>
 
-        <div class="cell">
-          <p class="kicker">toast · shadow-2 · 색 (가정)</p>
-          <div class="toast">스크랩한 공고에 담았습니다</div>
-        </div>
-
-        <div class="cell">
-          <p class="kicker">dialog · shadow-3 · 액션 치수 (가정)</p>
-          <div class="dialog">
-            <h3>프로필을 공개할까요?</h3>
-            <p>공개하면 채용 담당자가 회원님의 경력을 검색할 수 있습니다.</p>
-            <div class="dialog-foot">
-              <button type="button" class="btn-base">다음에</button>
-              <button type="button" class="btn-base is-fill">공개</button>
-            </div>
+      <div class="pv-cell">
+        <p class="pv-label">chip</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="row">
+            <span class="chip is-on">이직</span>
+            <span class="chip">연봉</span>
+            <span class="chip">커리어</span>
+            <span class="chip">사내 문화</span>
           </div>
         </div>
+      </div>
 
-        <div class="cell">
-          <p class="kicker">progress-bar · shadow</p>
-          <div class="progress" role="progressbar" aria-label="페이지 전환 로딩" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-        </div>
-
-        <div class="cell wide">
-          <p class="kicker">role 표면</p>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">role 표면</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="row">
             <span class="rb rb-red">마감 임박</span>
             <span class="rb rb-yellow">검토 중</span>
@@ -1490,10 +1637,12 @@
             <span class="rb rb-off">종료</span>
           </div>
         </div>
+      </div>
 
-        <div class="cell wide">
-          <p class="kicker">list · hairline-top</p>
-          <p class="catalog-dummy">아래 목록의 회사명·포지션 수·경력 구간·마감일과 ‘프리미엄 대표기업’·‘신규’ 표기는 레이아웃 시연용 더미 값입니다. 실제 채용 공고나 기업 자격·순위를 나타내지 않습니다.</p>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">list · hairline-top</p>
+        <p class="catalog-dummy">아래 목록의 회사명·포지션 수·경력 구간·마감일과 ‘프리미엄 대표기업’·‘신규’ 표기는 레이아웃 시연용 더미 값입니다. 실제 채용 공고나 기업 자격·순위를 나타내지 않습니다.</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="hl-row">
             <span class="avatar sm">[A]</span>
             <span class="hl-main">
@@ -1520,175 +1669,50 @@
           </div>
         </div>
       </div>
-      <p class="spec-note">셀에 커서를 올려 보세요</p>
     </div>
   </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — career 공고 목록</h2>
-      <p class="catalog-dummy">아래 화면의 회사명·포지션 수·경력 구간·등록 시점·연봉 필터 라벨과 ‘프리미엄 대표기업’·‘열람함’·‘마감 N일 전’ 같은 표기는 모두 레이아웃 시연을 위해 꾸며 낸 더미 값입니다. 실제 채용 공고나 기업 자격·순위·연봉 정보를 나타내지 않습니다.</p>
-      <div class="screen" role="img" aria-label="리멤버 career 공고 목록 화면의 비공식 재현">
-        <div class="mock-header">
-          <img class="mock-wordmark" src="/logos/remember-logotype.svg" alt="" height="16">
-          <span class="mock-nav"><span class="mock-nav-cur">채용</span><span>커뮤니티</span><span>명함</span><span>인재검색</span></span>
-          <span class="mock-actions"><span class="m-outline">기업 서비스</span><span class="m-signup">회원가입</span></span>
-          <span class="mock-burger" aria-hidden="true"><b></b><b></b><b></b></span>
-        </div>
-        <div class="mock-body">
-          <span class="mock-search-row">
-  <span class="mock-search"><span aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18" focusable="false"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span><span class="mock-ph">직무, 회사를 검색해 주세요</span></span>
-            <span class="btn-primary">검색</span>
-          </span>
-          <div class="filters">
-            <span class="filter">직무 전체</span>
-            <span class="filter">지역</span>
-            <span class="filter">경력</span>
-            <span class="filter">억대 연봉</span>
-            <span class="filter">리더급 포지션</span>
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">toast · shadow-2 · 색 (가정)</p>
+        <p class="spec-note">셀에 커서를 올려 보세요</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="replay">
+            <div class="toast">스크랩한 공고에 담았습니다</div>
           </div>
-          <div class="tabs">
-            <span class="tab is-on">추천</span>
-            <span class="tab">최신</span>
-            <span class="tab">관심 기업</span>
-          </div>
-          <h3 class="biz-head">프리미엄 대표기업</h3>
-          <div class="biz-grid">
-            <span class="biz">
-              <span class="avatar sm">[A]</span>
-              <span class="biz-name">[회사명 A]</span>
-              <span class="biz-meta">[N]개 포지션</span>
-            </span>
-            <span class="biz">
-              <span class="avatar sm">[B]</span>
-              <span class="biz-name">[회사명 B]</span>
-              <span class="biz-meta">[N]개 포지션</span>
-            </span>
-            <span class="biz">
-              <span class="avatar sm">[C]</span>
-              <span class="biz-name">[회사명 C]</span>
-              <span class="biz-meta">[N]개 포지션</span>
-            </span>
-            <span class="biz">
-              <span class="avatar sm">[D]</span>
-              <span class="biz-name">[회사명 D]</span>
-              <span class="biz-meta">[N]개 포지션</span>
-            </span>
-          </div>
-          <div class="hl-row">
-            <span class="avatar sm">[E]</span>
-            <span class="hl-main">
-              <span class="hl-title">[회사명 E] · 프로덕트 디자이너</span>
-              <span class="hl-meta">서울 · 경력 [N]년 이상 · [N]일 전 등록</span>
-            </span>
-            <span class="rb rb-blue">열람함</span>
-          </div>
-          <div class="hl-row">
-            <span class="avatar sm">[F]</span>
-            <span class="hl-main">
-              <span class="hl-title">[회사명 F] · 백엔드 엔지니어</span>
-              <span class="hl-meta">경기 · 경력 무관 · [N]일 전 등록</span>
-            </span>
-            <span class="rb rb-red">마감 [N]일 전</span>
-          </div>
-        </div>
-        <div class="mock-cta">
-          <span class="mock-cta-text">[가입 유도 문구]</span>
-          <span class="btn-cta">가입하기</span>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-h">화면 재현 — community 메인 피드</h2>
-      <p class="catalog-dummy">아래 화면의 글 제목·회원명·안내 문구·조회/좋아요/댓글 수·추천 순번·관심 주제 목록, 그리고 ‘베스트글’·‘추천글’ 선정 표기는 모두 레이아웃 시연을 위해 꾸며 낸 더미 값입니다. 실제 게시물이나 인기·추천 순위를 나타내지 않습니다.</p>
-      <div class="screen" role="img" aria-label="리멤버 community 메인 피드 화면의 비공식 재현">
-        <div class="mock-header">
-          <img class="mock-wordmark" src="/logos/remember-logotype.svg" alt="" height="16">
-          <span class="mock-nav"><span>채용</span><span class="mock-nav-cur">커뮤니티</span><span>명함</span><span>인재검색</span></span>
-          <span class="mock-actions"><span class="m-outline">기업 서비스</span><span class="m-signup">회원가입</span></span>
-          <span class="mock-burger" aria-hidden="true"><b></b><b></b><b></b></span>
+      <div class="pv-cell">
+        <p class="pv-label">dialog · shadow-3 · 액션 치수 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="dialog">
+            <h3>프로필을 공개할까요?</h3>
+            <p>공개하면 채용 담당자가 회원님의 경력을 검색할 수 있습니다.</p>
+            <div class="dialog-foot">
+              <button type="button" class="btn-base">다음에</button>
+              <button type="button" class="btn-base is-fill">공개</button>
+            </div>
+          </div>
         </div>
-        <div class="mock-body">
-          <div class="cmty-grid">
-            <div class="cmty-col">
-              <span class="cmty-search">
-                <span class="cmty-search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
-                <span class="cmty-ph">[검색 안내 문구]</span>
-              </span>
-              <span class="cmty-card">
-                <span class="cmty-write">
-                  <span class="avatar sm">[나]</span>
-                  <span class="cmty-write-text">
-                    <span class="cmty-meta">[회원명] 님</span>
-                    <span class="cmty-meta">[글쓰기 안내 문구]</span>
-                  </span>
-                  <span class="cmty-input-btn">입력</span>
-                </span>
-              </span>
-              <span class="cmty-card">
-                <span class="cmty-h">관심 주제</span>
-                <span class="cmty-topic"><span class="cmty-topic-name">이직·커리어</span><span class="cmty-chev" aria-hidden="true">›</span></span>
-                <span class="cmty-topic"><span class="cmty-topic-name">연봉</span><span class="cmty-chev" aria-hidden="true">›</span></span>
-                <span class="cmty-topic"><span class="cmty-topic-name">사내 문화</span><span class="cmty-chev" aria-hidden="true">›</span></span>
-                <span class="cmty-topic"><span class="cmty-topic-name">직무 고민</span><span class="cmty-chev" aria-hidden="true">›</span></span>
-              </span>
-            </div>
-            <div class="cmty-col">
-              <span class="cmty-best">
-                <span class="chip is-on">베스트글</span>
-                <span class="cmty-best-title">[커뮤니티 글 제목 1]</span>
-                <span class="cmty-best-count">[N] / [N]</span>
-              </span>
-              <span class="cmty-card">
-                <span class="cmty-post">
-                  <span class="cmty-post-title">[커뮤니티 글 제목 2]</span>
-                  <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
-                </span>
-                <span class="cmty-post">
-                  <span class="cmty-post-title">[커뮤니티 글 제목 3]</span>
-                  <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
-                </span>
-                <span class="cmty-post">
-                  <span class="cmty-post-title">[커뮤니티 글 제목 4]</span>
-                  <span class="cmty-post-meta">조회 [N] · 좋아요 [N] · 댓글 [N]</span>
-                </span>
-                <span class="cmty-more">모두 보기</span>
-              </span>
-            </div>
-            <div class="cmty-col">
-              <span class="cmty-card">
-                <span class="cmty-h">추천글</span>
-                <span class="cmty-rec">
-                  <span class="cmty-rec-title">[커뮤니티 글 제목 5] — 두 줄까지 보이고 그 뒤는 잘린다</span>
-                  <span class="cmty-rec-num">[N]</span>
-                </span>
-                <span class="cmty-rec">
-                  <span class="cmty-rec-title">[커뮤니티 글 제목 6] — 두 줄까지 보이고 그 뒤는 잘린다</span>
-                  <span class="cmty-rec-num">[N]</span>
-                </span>
-                <span class="cmty-rec">
-                  <span class="cmty-rec-title">[커뮤니티 글 제목 7] — 두 줄까지 보이고 그 뒤는 잘린다</span>
-                  <span class="cmty-rec-num">[N]</span>
-                </span>
-                <span class="cmty-rec">
-                  <span class="cmty-rec-title">[커뮤니티 글 제목 8] — 두 줄까지 보이고 그 뒤는 잘린다</span>
-                  <span class="cmty-rec-num">[N]</span>
-                </span>
-              </span>
-            </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">progress-bar · shadow</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="replay">
+            <div class="progress" role="progressbar" aria-label="페이지 전환 로딩" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="sec foot">
-    <div class="wrap">
-      <p class="catalog-attribution">리멤버의 디자인 언어를 발행하는 주체는 (주)리멤버앤컴퍼니이며, 이 화면은 ko/design.md 카탈로그가 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
-    </div>
+  <footer class="pv-foot">
+    <p class="catalog-attribution">리멤버의 디자인 언어를 발행하는 주체는 (주)리멤버앤컴퍼니이며, 이 화면은 ko/design.md 카탈로그가 공개 자료를 근거로 만든 비공식 재현입니다. 공식 배포본이 아닙니다.</p>
   </footer>
+</main>
 </body>
 </html>

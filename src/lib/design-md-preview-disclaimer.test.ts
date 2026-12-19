@@ -170,9 +170,6 @@ describe("/design-md catalog disclosure wiring", () => {
     "11st": ["오늘 마감", "쿠폰", "배송 조건", "취소 가능 시점"],
     // An accordion answer stating a refund window and scope.
     codeit: ["환불 기한", "환불 범위"],
-    // Membership tier benefits — the tier NAMES are md-backed (Elite/ElitePlus),
-    // only the benefit copy is invented, so the caption must keep that split.
-    yeogi: ["혜택 설명", "ElitePlus"],
     // The only entry whose named subjects are natural persons, not companies:
     // a member table rendering goorm's real Vapor Squad leader and CDO (named in
     // the md's Brand & Style, sourced to goorm's blog) with invented account

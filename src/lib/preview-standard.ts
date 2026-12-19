@@ -85,8 +85,7 @@ import type { TitledZone } from "./preview-zones"
 
 /**
  * Every rule id this module reports. The skill's documents must not quote a
- * validator rule id (`design-md-skill-machine-gate.test.ts` reads this list),
- * and the backlog reads it to tell the standard's findings from the rest.
+ * validator rule id (`design-md-skill-machine-gate.test.ts` reads this list).
  */
 export const STANDARD_RULES = [
   "standard-frame-link",
@@ -119,7 +118,7 @@ export interface StandardProblem {
   rule: StandardRule
   /** What is wrong and where, then how to fix it. */
   fix: string
-  /** Never more than a warning, whether or not the preview is held to block. */
+  /** Never more than a warning. */
   advisory?: true
 }
 
