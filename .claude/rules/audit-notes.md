@@ -50,9 +50,11 @@ paths:
     추가, 본문 스펙을 참조로만 옮겨 싣는 `components:` 맵이다. 어느 면제든
     frontmatter 를 YAML 로 읽지 못해 막힌 파일(`unreadable-frontmatter`)은 트레일러로 면제되지 않는다 —
     메시지대로 YAML 부터 고친다.
-    - **한 줄 소개(tagline line, `stitch-format.md` 「Standard section order」) 편집은 면제가 아니다.** 항목이
-      하나든 여럿이든, 새 항목에 처음 넣는 편집이든 날짜를 올리고, 앞의 "기계적 편집" 면제로도 들어오지 않는다.
-      기준을 바꿔 전 항목을 다시 쓰려면 그 면제를 이 규칙에 먼저 별도 PR 로 더한다.
+    - **한 줄 소개(tagline line, `stitch-format.md` 「Standard section order」) 편집은 면제가 아니다.** 예외는
+      기준을 처음 들이며 전 항목에 한꺼번에 적용한 일괄 편집 한 번뿐이었다(`docs/adr/0014-tagline-under-title.md`).
+      그 뒤로는 항목이 하나든 여럿이든, 새 항목에 처음 넣는 편집이든 날짜를 올리고, 앞의 "기계적 편집" 면제로도
+      들어오지 않는다. 기준을 바꿔 전 항목을 다시 쓰려면 그 일괄 편집에 대한 면제를 이 규칙에 먼저 별도 PR 로
+      더한다.
   - **squash 머지면 트레일러가 squash 메시지에 남아야 한다** — main push 에서는 게이트가 squash 커밋 하나를
     보고, 그 author 날짜는 **머지 시각**이다. 트레일러 없이 머지하는 PR 은 `last_updated` 가 머지일과 같아야
     한다 — 하루 밀리면 다시 올린다.
