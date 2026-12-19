@@ -475,6 +475,9 @@ describe("rebaseline", () => {
       "**어느 슬러그부터 (2026-12-19 재집계 기준).** toss 부터 본다."
     )
     expect(got.remaining.join("\n")).not.toContain("「슬러그별 총계」")
+    expect(got.remaining.join("\n")).toMatch(
+      /「어느 슬러그부터」.*already names/
+    )
   })
 
   it("leaves the recount lists alone when the run's bands do not hold the shape they state", () => {

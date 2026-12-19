@@ -90,8 +90,8 @@ export type RebaselineResult =
 const BASELINE_OPENING = "export const BASELINE_TABLE = `\\\n"
 
 // The sections of the document this writes into, by the start of their
-// heading: the published-pair headings carry their recount dates, which are
-// judgement and stay as they are.
+// heading. The published-pair headings carry their recount dates after the
+// title, which `writeDates` rewrites only when it knows the day.
 const TOTALS_SECTION = "## 슬러그별 총계"
 const BORDERLINE_SECTION = "## 발행색끼리의 경계선"
 const FAIL_SECTION = "## 미달의 발행색 분류"
@@ -373,7 +373,9 @@ const remainingWork = (w: {
     ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape; nothing to write unless the prose around them needs it"
     : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
-  "「어느 슬러그부터」: the order, read against the new fail table",
+  w.dated
+    ? "「어느 슬러그부터」: the order, read against the new fail table — its heading already names this recount's day, so the order under it must match this run before the PR merges"
+    : "「어느 슬러그부터」: the order, read against the new fail table",
   `the PR body: every place it names the recorded run${w.previousRun === null ? "" : ` (\`${w.previousRun}\`)`} now names \`${w.run}\`, and its list of moved rows is the "against the base" lines above`,
 ]
 
