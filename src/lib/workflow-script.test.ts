@@ -231,6 +231,34 @@ describe("checkWorkflowScript", () => {
       "args.angles.push('색')\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
     ],
     [
+      "args filled by Object.assign",
+      "Object.assign(args, { angles: args.angles ?? ['색', '글자'] })\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a list from args filled by Object.assign",
+      "Object.assign(args.angles, ['색', '글자'])\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args set by Reflect.set",
+      "Reflect.set(args, 'angles', ['색', '글자'])\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args given a property by Object.defineProperty",
+      "Object.defineProperty(args, 'angles', { value: ['색'] })\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args counted up by ++",
+      "args.n++\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args counted down by a leading --",
+      "--args.n\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "args filled by an optional Object.assign",
+      "Object?.assign(args, { angles: ['색'] })\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
       "a split string",
       "return '색 글자'.split(' ').map((k) => agent(k, { phase: '뽑기', ...TIER.read }))",
     ],
@@ -270,6 +298,10 @@ describe("checkWorkflowScript", () => {
     [
       "a schema with required fields",
       "const RET = { type: 'object', properties: { code: { type: 'string', enum: ['a', 'b'] } }, required: ['code'] }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, schema: RET })))",
+    ],
+    [
+      "args read by Object.keys and copied by Array.from",
+      "const keys = Object.keys(args.angles)\nconst copy = Array.from(args.angles, (a) => a)\nconst r = await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))\nreturn [keys, copy, r]",
     ],
     [
       "an agent's result handed to list methods",
@@ -354,6 +386,8 @@ describe("checkWorkflowScript", () => {
     ["a path from the root", "/workspaces/repo/x"],
     ["a temp path", "/tmp/x/board-prep"],
     ["a path from home", "~/.claude/cache/x"],
+    ["a UNC path with slashes", "//server/share/x"],
+    ["a UNC path in quotes", '경로는 "//server/share/x" 다'],
     ["a path in code marks", "경로는 `/tmp/x/y` 다"],
     ["a path after a colon", "경로:/tmp/x/y"],
     ["a path in a string joined to a string", "' + '/tmp/x/y"],
@@ -430,6 +464,8 @@ describe("checkWorkflowScript", () => {
     ["an escaped quote", '그 \\"낱말\\"'],
     ["a path under the cache dir", "${D}/probe.png 와 board-prep/env-check"],
     ["a URL", "https://example.com/a/b"],
+    ["a URL with a short host", "https://a/b"],
+    ["a doubled slash after a value", "${D}//x/y"],
     ["a slash command", "온보딩 스킬(/design-md)"],
     ["a word starting with HOME", "$HOMEPAGE 값"],
     ["a variable named past HOMEDRIVE", "$env:HOMEDRIVE_X 값"],

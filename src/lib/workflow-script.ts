@@ -308,6 +308,18 @@ const callsAgent = (node: ts.Node): boolean => {
 
 const MUTATORS = ["push", "unshift", "splice", "fill", "copyWithin"]
 
+// Functions that change the object handed to them first.
+const CHANGES_FIRST_ARGUMENT = [
+  "Object.assign",
+  "Object.defineProperty",
+  "Object.defineProperties",
+  "Object.setPrototypeOf",
+  "Reflect.set",
+  "Reflect.defineProperty",
+  "Reflect.deleteProperty",
+  "Reflect.setPrototypeOf",
+]
+
 const SAME_ITEMS = ["map", "flatMap", "filter", "slice", "sort", "toSorted"]
 
 const LIST_OF = ["Object.keys", "Object.values", "Object.entries", "Array.from"]
@@ -361,10 +373,13 @@ const LOOPS = [
 // A backslash not starting an escape a prompt uses (\n \r \t \u \x, quotes).
 const LONE_BACKSLASH = /\\(?![nrtux0'"`\\$\r\n{])/
 
-// A path from the root (/a/…) or home (~/…), not a URL (://) or a/b. From the
-// root it takes two pieces, since one piece (/design-md) is a slash command.
-const ABSOLUTE_PATH = /(?:^|[\s"'`([=,:])(?:~\/|\/[\w.-]+\/)/
-const ABSOLUTE_INSIDE = /[\s"'`([=,:](?:~\/|\/[\w.-]+\/)/
+// A path from the root (/a/…), home (~/…) or a network share (//host/…), not
+// a URL (://) or a/b. From the root it takes two pieces, since one piece
+// (/design-md) is a slash command; a share is not read after a colon.
+const ABSOLUTE_PATH =
+  /(?:^|[\s"'`([=,:])(?:~\/|\/[\w.-]+\/)|(?:^|[\s"'`([=,])\/\/[\w.-]+\//
+const ABSOLUTE_INSIDE =
+  /[\s"'`([=,:](?:~\/|\/[\w.-]+\/)|[\s"'`([=,]\/\/[\w.-]+\//
 
 // Any way to write a home variable ($X, ${X}, $env:X, ${env:X}, %X%) with any
 // home name; Windows ignores case in these names. Read in string values only,
@@ -551,7 +566,10 @@ export function checkWorkflowScript(
     )
       out.push(`line ${line(n)}: agent reached through an object`)
     // The work list is what the caller passed: args, and any name holding a
-    // list from it, is read, never changed.
+    // list from it, is read, never changed. Not judged here, so review sees
+    // them: a changing function reached another way (`globalThis.Object.assign`,
+    // `Object["assign"]`, `const { assign } = Object`), a spread first argument,
+    // and a helper changing the parameter it was handed.
     if (
       (ts.isBinaryExpression(n) &&
         n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
@@ -560,7 +578,16 @@ export function checkWorkflowScript(
       (ts.isCallExpression(n) &&
         ts.isPropertyAccessExpression(n.expression) &&
         MUTATORS.includes(n.expression.name.text) &&
-        fromArgs.has(rootOf(n.expression.expression) ?? ""))
+        fromArgs.has(rootOf(n.expression.expression) ?? "")) ||
+      (ts.isCallExpression(n) &&
+        CHANGES_FIRST_ARGUMENT.includes(calleeName(n) ?? "") &&
+        !!n.arguments[0] &&
+        fromArgs.has(rootOf(n.arguments[0]) ?? "")) ||
+      ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
+        [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(
+          n.operator
+        ) &&
+        fromArgs.has(rootOf(n.operand) ?? ""))
     )
       out.push(`line ${line(n)}: args changed in the script`)
     // Sources are read by name, so a name that hides args or a top-level
