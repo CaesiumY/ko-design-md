@@ -495,9 +495,9 @@ export function baselineArgConflicts(args: BaselineRunArgs): Array<string> {
 export const BASELINE_TABLE = `\
 | slug | theme | kind | measured | elements | fail | borderline | indeterminate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11st | dark | text | 85 | 174 | 14 | 0 | 3 |
+| 11st | dark | text | 83 | 171 | 14 | 0 | 3 |
 | 11st | dark | non-text | 17 | 25 | 5 | 0 | 2 |
-| 11st | light | text | 85 | 174 | 31 | 14 | 3 |
+| 11st | light | text | 83 | 171 | 31 | 14 | 3 |
 | 11st | light | non-text | 17 | 25 | 6 | 0 | 2 |
 | baemin | dark | text | 87 | 158 | 9 | 0 | 2 |
 | baemin | dark | non-text | 4 | 15 | 2 | 0 | 0 |
@@ -591,10 +591,10 @@ export const BASELINE_TABLE = `\
 | socar | dark | non-text | 25 | 33 | 11 | 0 | 0 |
 | socar | light | text | 135 | 239 | 53 | 0 | 5 |
 | socar | light | non-text | 23 | 31 | 11 | 0 | 0 |
-| teamsparta | dark | text | 88 | 137 | 6 | 1 | 1 |
-| teamsparta | dark | non-text | 15 | 17 | 5 | 0 | 3 |
-| teamsparta | light | text | 88 | 137 | 10 | 0 | 1 |
-| teamsparta | light | non-text | 15 | 17 | 3 | 0 | 3 |
+| teamsparta | dark | text | 106 | 223 | 7 | 2 | 1 |
+| teamsparta | dark | non-text | 25 | 28 | 9 | 0 | 3 |
+| teamsparta | light | text | 106 | 223 | 11 | 0 | 1 |
+| teamsparta | light | non-text | 25 | 28 | 8 | 0 | 3 |
 | toss | dark | text | 186 | 383 | 29 | 0 | 16 |
 | toss | dark | non-text | 25 | 37 | 10 | 4 | 0 |
 | toss | light | text | 186 | 383 | 51 | 1 | 16 |
@@ -607,10 +607,10 @@ export const BASELINE_TABLE = `\
 | wanted | dark | non-text | 35 | 35 | 7 | 0 | 3 |
 | wanted | light | text | 152 | 289 | 45 | 0 | 8 |
 | wanted | light | non-text | 35 | 35 | 15 | 0 | 3 |
-| yeogi | dark | text | 68 | 93 | 5 | 5 | 2 |
-| yeogi | dark | non-text | 15 | 15 | 10 | 0 | 0 |
-| yeogi | light | text | 68 | 93 | 34 | 2 | 2 |
-| yeogi | light | non-text | 14 | 14 | 9 | 0 | 0 |
+| yeogi | dark | text | 61 | 83 | 5 | 5 | 0 |
+| yeogi | dark | non-text | 14 | 14 | 9 | 0 | 0 |
+| yeogi | light | text | 61 | 83 | 33 | 1 | 0 |
+| yeogi | light | non-text | 13 | 13 | 8 | 0 | 0 |
 | zigbang | dark | text | 222 | 370 | 40 | 0 | 7 |
 | zigbang | dark | non-text | 34 | 40 | 11 | 1 | 2 |
 | zigbang | light | text | 222 | 370 | 89 | 0 | 7 |
