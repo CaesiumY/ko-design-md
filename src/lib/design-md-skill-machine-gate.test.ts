@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
@@ -632,7 +633,12 @@ describe("/design-md machine gates", () => {
   // An id slips in easily ("the swatch-catalog clause above"). Deriving the id
   // list from the validator keeps the guard honest as rules are added.
   it("keeps validator rule ids out of the skill prompts and rubrics", () => {
-    const validator = readRepoFile("src/lib/preview-validator.ts")
+    // The validator is split over the `preview-validator*.ts` modules, and
+    // each one names the ids it reports, so all of them are read.
+    const validator = readdirSync("src/lib")
+      .filter((f) => /^preview-validator.*(?<!\.test)\.ts$/.test(f))
+      .map((f) => readRepoFile(`src/lib/${f}`))
+      .join("\n")
     // The CLI defines a few ids of its own inline, as `rule: "…"` (a missing
     // preview file, an unreadable merged preview). They reach the same machine
     // report, so they must stay out of the same docs.
@@ -664,6 +670,8 @@ describe("/design-md machine gates", () => {
     ]
     expect(ruleIds).toContain("unreadable-merged-preview")
     expect(ruleIds).toContain("standard-zone-order")
+    expect(ruleIds).toContain("dark-sheet-copy")
+    expect(ruleIds).toContain("stray-closing-brace")
     // A regex that silently matched nothing would make this test vacuous.
     expect(ruleIds.length).toBeGreaterThan(10)
 

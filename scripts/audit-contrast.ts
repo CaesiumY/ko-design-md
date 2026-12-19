@@ -7,8 +7,8 @@
 // none of those, and jsdom resolves neither the cascade nor `var()`. So the page
 // is rendered and each computed colour is painted onto a canvas and read back as
 // sRGB bytes. For the same reason this cannot live in
-// `src/lib/preview-validator.ts`, which stays dependency-free so the gate cannot
-// fail on a devDependency.
+// `src/lib/preview-validator*.ts` (tests aside), which stay dependency-free so
+// the gate cannot fail on a devDependency.
 //
 // A reading below threshold does not fail the run. `--check-baseline` holds the
 // per-slug counts to the baseline table (ADR 0007), the measured text rows to

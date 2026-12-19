@@ -7,8 +7,9 @@
 /**
  * How many dark rules each preview writes outside tokens. A slug that is not
  * here has none. What is counted is defined at `darkSheetReport`
- * (`preview-validator.ts`). The number is exact both ways, so it cannot be left
- * as headroom: more or fewer fails `pnpm test`, and the failure names the line.
+ * (`preview-validator-dark-sheet.ts`). The number is exact both ways, so it
+ * cannot be left as headroom: more or fewer fails `pnpm test`, and the failure
+ * names the line.
  */
 export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   "11st": 1,
