@@ -90,10 +90,54 @@ export function declares(
     ...(config ? [String.raw`(?<![\w$.])${s}\s*:`] : []),
     String.raw`\b(?:function\*?|class|interface|type|enum|namespace)\s+${s}(?![\w$])`,
     String.raw`\b(?:const|let|var)\s+${s}(?![\w$])`,
-    String.raw`\b(?:const|let|var)\s*[[{][^;]*?(?<![\w$.])${s}(?![\w$]|\s*:)[^;]*?[\]}]\s*(?::[^=;]+)?=`,
     String.raw`\bexport\s*(?:type\s*)?\{[^}]*(?<![\w$])${s}(?![\w$]|\s+as\b)[^}]*\}`,
   ]
-  return shapes.some((shape) => new RegExp(shape).test(code))
+  return (
+    shapes.some((shape) => new RegExp(shape).test(code)) ||
+    destructuredNames(code).has(symbol)
+  )
+}
+
+const OPEN = "{[("
+const CLOSE = "}])"
+
+/**
+ * The names bound by `const { a, b: c = 1, ...d } = …` and `let [e, f] = …`:
+ * every name in the pattern except keys that are renamed and default values.
+ */
+function destructuredNames(code: string): Set<string> {
+  const names = new Set<string>()
+  // Strings may hold brackets and commas; their text binds nothing.
+  code = code.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""')
+  for (const m of code.matchAll(/\b(?:const|let|var)\s*(?=[[{])/g)) {
+    const start = m.index + m[0].length
+    let depth = 0
+    let end = start
+    for (; end < code.length; end++) {
+      if (OPEN.includes(code.charAt(end))) depth++
+      else if (CLOSE.includes(code.charAt(end)) && --depth === 0) break
+    }
+    if (!/^\s*(?::[^=;]+)?=/.test(code.slice(end + 1))) continue
+    // Drop default values: from `=` up to the next `,` or closing bracket at
+    // the same depth.
+    let pattern = ""
+    let skipAt = -1
+    depth = 0
+    for (const ch of code.slice(start, end + 1)) {
+      if (OPEN.includes(ch)) depth++
+      if (CLOSE.includes(ch)) depth--
+      if (skipAt >= 0) {
+        if (depth < skipAt || (depth === skipAt && ch === ",")) skipAt = -1
+        else continue
+      }
+      if (ch === "=") skipAt = depth
+      else pattern += ch
+    }
+    const binding = /(?<![\w$.])[A-Za-z_$][\w$]*(?![\w$])(?!\s*:)/g
+    for (const m of pattern.replaceAll("...", " ").matchAll(binding))
+      names.add(m[0])
+  }
+  return names
 }
 
 /** Whether `path` names a tool config, whose keys `declares` also reads. */
