@@ -892,7 +892,8 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // is ranked as read, and the run is held anyway.
   const known = readings.filter((r) => r.blockers.length === 0)
   const unknown = readings.filter((r) => r.blockers.length > 0)
-  const ranked = known.length > 0 ? known : readings
+  const allHeld = known.length === 0
+  const ranked = allHeld ? readings : known
   const floor = ranked.reduce((a, b) =>
     b.weakest.ratio < a.weakest.ratio ? b : a
   )
@@ -915,7 +916,7 @@ export function evaluateText(sample: RawTextSample): Measurement {
     ...ranked.filter(
       (r) => r === ceiling || (!capFails && r.weakest.ratio < ceiling.strongest)
     ),
-    ...(capFails || ranked === readings ? [] : unknown),
+    ...(capFails || allHeld ? [] : unknown),
   ]
 
   // The blockers describe the lines the verdict rests on, plus whatever holds
@@ -999,7 +1000,7 @@ function readLine(
     strongest,
     rootTransparent: backdrops.some((b) => b.rootTransparent),
     // A stack that cannot be listed is read as one backdrop, its images left
-    // out, and held like any other line with a reason: the run does not rank it.
+    // out, and held like any other line with a reason (see `evaluateText`).
     blockers: [
       ...line.blockers,
       ...(blocker === null ? [] : [blocker]),
