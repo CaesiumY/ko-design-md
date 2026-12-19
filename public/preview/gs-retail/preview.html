@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex">
   <title>우리동네GS preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+  <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
   <style>
     /* ═══════════════════════════════════════════════════════════════════════
@@ -128,6 +129,17 @@
       --accent-glow: var(--gsr-signature-cyan);
       --border: var(--line);
       --rule-strong: var(--gsr-neutral-300);
+
+      /* 공용 틀(frame.css)이 쓰는 서체와 색. 칸의 모서리는 옛 칸의 --r-card 를
+         그대로 넘긴다(위 radius 주석의 렌더 선택). */
+      --pv-font: var(--gsr-font-sans);
+      --pv-ink: var(--ink);
+      --pv-ink-muted: var(--ink-muted);
+      --pv-canvas: var(--page);
+      --pv-surface: var(--surface);
+      --pv-line: var(--line);
+      --pv-radius: var(--r-card);
+      --pv-title-weight: 800;
     }
 
     /* ── 지면 ────────────────────────────────────────────────────────────── */
@@ -138,7 +150,6 @@
       font-size: 15px;
       line-height: 1.6;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
     h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
     p, ul { margin: 0; }
     ul { list-style: none; padding: 0; }
@@ -157,7 +168,7 @@
     /* ── 상단 식별 줄 ────────────────────────────────────────────────────── */
     .topbar {
       display: flex; align-items: center; gap: 12px;
-      max-width: 1120px; margin: 0 auto; padding: 18px 20px 0;
+      padding: 18px var(--pv-gutter) 0;
     }
     .mark-chip {
       width: 34px; height: 34px; border-radius: 9px;
@@ -177,7 +188,7 @@
     }
 
     /* ── 히어로 ──────────────────────────────────────────────────────────── */
-    .hero { padding: 26px 0 34px; }
+    .hero { padding: 26px var(--pv-gutter) 34px; }
     .hero-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
@@ -211,40 +222,13 @@
       object-fit: contain; display: block;
     }
 
-    /* ── 섹션 ────────────────────────────────────────────────────────────── */
-    .section { padding: 8px 0 34px; }
-    .section-head { border-top: 1px solid var(--rule-strong); padding-top: 18px; margin-bottom: 18px; }
-    .section-head h2 { font-size: 20px; font-weight: 800; }
-
-    .showcase {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-    @media (min-width: 940px) {
-      .showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .cell {
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--r-card);
-      padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .span2 { grid-column: 1 / -1; }
-    .cell-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; min-width: 0; }
-    .cell-head h3 {
-      font-size: 14px; font-weight: 800;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: 0; overflow-wrap: anywhere;
-    }
+    /* ── 칸 안의 출처 범위 표지 ─────────────────────────────────────────── */
     .scope {
       font-size: 11px; font-weight: 600; color: var(--ink-faint-text);
       border: 1px solid var(--line); border-radius: var(--r-chip);
       padding: 2px 9px; max-width: 100%; min-width: 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      width: fit-content; margin-bottom: 12px;
     }
     .demo {
       background: var(--surface-sunken);
@@ -265,7 +249,8 @@
       border: 1px solid var(--rule-strong);
     }
     .btn-webview { border-radius: var(--r-button); }
-    .btn.is-pressed { background: var(--cta-bg-pressed); }
+    .btn.is-pressed,
+    .btn-webview:not([disabled]):active { background: var(--cta-bg-pressed); }
     .btn[disabled] { background: var(--cta-bg-disabled); color: var(--cta-ink-disabled); cursor: not-allowed; }
     .btn-block { display: block; width: 100%; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 14px; min-width: 0; }
@@ -323,7 +308,8 @@
       padding: 9px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .pills > button.is-on {
+    .pills > button.is-on,
+    .pills > button[aria-pressed="true"] {
       background: var(--cta-bg); color: var(--cta-ink); border-color: var(--cta-bg);
     }
     .pills-sm > button { padding: 6px 6px; font-size: 11px; }
@@ -533,21 +519,14 @@
     .fab svg { width: 18px; height: 18px; }
 
     /* ── 꼬리말 ────────────────────────────────────────────────────────────── */
-    .foot {
-      border-top: 1px solid var(--rule-strong);
-      padding: 18px 0 40px; display: flex; flex-direction: column; gap: 6px;
-    }
     .catalog-attribution { font-size: 12px; color: var(--ink-muted); }
 
     /* ── 반응형 붕괴 ─────────────────────────────────────────────────────── */
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: minmax(0, 1fr); }
-      .showcase { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 520px) {
-      .wrap, .topbar { padding-left: 14px; padding-right: 14px; }
-      .hero { padding: 20px 0 26px; }
-      .cell { padding: 14px; }
+      .hero { padding-top: 20px; padding-bottom: 26px; }
     }
   </style>
   <style>
@@ -645,362 +624,362 @@
   <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9H3z"/><path d="M14 9.5h3.4L20.5 12v3.5H14z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></symbol>
 </defs></svg>
 
-<header class="topbar">
-  <span class="mark-chip"><img src="/logos/gs-retail.webp" alt="우리동네GS 앱 아이콘" width="34" height="34"></span>
-  <div class="topbar-id">
-    <p class="topbar-kicker">ko/design.md · commerce</p>
-    <p class="topbar-name">우리동네GS<span class="topbar-slug">gs-retail</span></p>
-  </div>
-</header>
-
-<div class="wrap">
-  <section class="hero">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">GS25 · GS더프레시 · 와인25플러스</p>
-        <h1>흰 바탕 카드 위에<br>청록 브랜드 면과<br>근접 검정 액션</h1>
-        <div class="hero-actions">
-          <button class="btn" type="button">가까운 매장 찾기</button>
-          <button class="btn btn-ghost" type="button">브랜드 선택</button>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="topbar">
+      <span class="mark-chip"><img src="/logos/gs-retail.webp" alt="우리동네GS 앱 아이콘" width="34" height="34"></span>
+      <div class="topbar-id">
+        <p class="topbar-kicker">ko/design.md · commerce</p>
+        <p class="topbar-name">우리동네GS<span class="topbar-slug">gs-retail</span></p>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">GS25 · GS더프레시 · 와인25플러스</p>
+          <h1>흰 바탕 카드 위에<br>청록 브랜드 면과<br>근접 검정 액션</h1>
+          <div class="hero-actions">
+            <button class="btn" type="button">가까운 매장 찾기</button>
+            <button class="btn btn-ghost" type="button">브랜드 선택</button>
+          </div>
+        </div>
+        <div class="hero-lockup-wrap">
+          <div class="hero-lockup">
+            <img class="hero-wordmark" src="/logos/gs-retail-logotype.webp" alt="우리동네GS 가로형 워드마크" height="42">
+          </div>
         </div>
       </div>
-      <div class="hero-lockup-wrap">
-        <div class="hero-lockup">
-          <img class="hero-wordmark" src="/logos/gs-retail-logotype.webp" alt="우리동네GS 가로형 워드마크" height="42">
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">홈 화면 스케치</p>
+        <p class="catalog-dummy">이 화면의 배송지·배너 문구·상품명·남은 일수·장바구니 뱃지 숫자·보관 수량은 전부 레이아웃 시연용 더미 데이터이며, GS25·GS더프레시·와인25플러스의 실제 판매·재고·배송·혜택 정보가 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="mock-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="mock-head pad">
+                <span class="loc-pill"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>서울 강남구</span></span>
+                <button class="hit" type="button" aria-label="챗봇 상담"><svg aria-hidden="true"><use href="#i-chat"/></svg></button>
+                <button class="hit" type="button" aria-label="알림함 바로가기"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+                <button class="hit" type="button" aria-label="장바구니"><svg aria-hidden="true"><use href="#i-cart"/></svg><span class="badge">3</span></button>
+              </div>
+              <div class="pad">
+                <div class="banner">
+                  <p class="banner-k">시연용 배너</p>
+                  <p class="banner-t">홈 상단 배너 자리</p>
+                </div>
+                <div class="dots"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span></div>
+              </div>
+              <div class="pad" style="padding-top:14px">
+                <div class="bcards">
+                  <article class="bcard bcard-gs25">
+                    <p class="bcard-name">GS25</p>
+                    <p class="bcard-sub">재미있는 편의점</p>
+                    <span class="bcard-figure" aria-hidden="true"></span>
+                    <div class="pills pills-sm">
+                      <button type="button" class="is-on">픽업</button>
+                      <button type="button">배달</button>
+                    </div>
+                  </article>
+                  <article class="bcard bcard-fresh">
+                    <p class="bcard-name">GS더프레시</p>
+                    <p class="bcard-sub">맛 신선 No.1 마트</p>
+                    <span class="bcard-figure" aria-hidden="true"></span>
+                    <div class="pills pills-sm">
+                      <button type="button" class="is-on">픽업</button>
+                      <button type="button">배달</button>
+                    </div>
+                  </article>
+                </div>
+                <button class="btn btn-block" type="button" style="margin-top:10px">사전예약</button>
+              </div>
+              <p class="mock-sec pad">많이 찾는 서비스</p>
+              <div class="pad">
+                <div class="cat-grid">
+                  <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-qr"/></svg></span><span class="cat-label">결제/적립</span></span>
+                  <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span class="cat-label">픽업</span></span>
+                  <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span><span class="cat-label">주류검색</span></span>
+                  <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-truck"/></svg></span><span class="cat-label">상품찾기</span></span>
+                </div>
+              </div>
+              <div class="pad" style="padding-top:16px">
+                <div class="fridge">
+                  <span class="thumb"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span>
+                  <div class="fridge-body">
+                    <p class="fridge-name">나만의 냉장고 · 보관 2개</p>
+                    <span class="expiry">3일 남음</span>
+                  </div>
+                  <svg aria-hidden="true" style="width:16px;height:16px;flex:0 0 auto"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+              <nav class="tabbar" aria-label="하단 탭">
+                <button class="tab is-on" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span>홈</span></button>
+                <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg><span>검색</span></button>
+                <span class="tab-slot">
+                  <button class="fab" type="button" aria-label="QR·상품권 결제"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제</span></button>
+                </span>
+                <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-receipt"/></svg><span>주문내역</span></button>
+                <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-user"/></svg><span>MY</span></button>
+              </nav>
+            </div>
+          </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>컴포넌트</h2>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">button-primary</p>
+        <p class="scope">앱 내부 GS ALL 웹뷰 · .GS25 스코프</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="btn-row">
+              <div class="btn-demo">
+                <button class="btn btn-webview" type="button">결제하기</button>
+                <span class="lab">기본 — 확인된 값(다크는 가정)</span>
+              </div>
+              <div class="btn-demo">
+                <button class="btn btn-webview is-pressed" type="button">결제하기</button>
+                <span class="lab">누름 — 확인된 값(다크는 가정)</span>
+              </div>
+              <div class="btn-demo">
+                <button class="btn btn-webview" type="button" disabled>결제하기</button>
+                <span class="lab">비활성 — 확인된 값(다크는 가정)</span>
+              </div>
+            </div>
+          </div>
+          <div class="demo">
+            <div class="btn-demo">
+              <button class="btn btn-block" type="button">사전예약</button>
+              <span class="lab">full-width</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="showcase">
-
-      <article class="cell span2">
-        <div class="cell-head">
-          <h3>button-primary</h3>
-          <span class="scope">앱 내부 GS ALL 웹뷰 · .GS25 스코프</span>
-        </div>
-        <div class="demo">
-          <div class="btn-row">
-            <div class="btn-demo">
-              <button class="btn btn-webview" type="button">결제하기</button>
-              <span class="lab">기본 — 확인된 값(다크는 가정)</span>
-            </div>
-            <div class="btn-demo">
-              <button class="btn btn-webview is-pressed" type="button">결제하기</button>
-              <span class="lab">누름 — 확인된 값(다크는 가정)</span>
-            </div>
-            <div class="btn-demo">
-              <button class="btn btn-webview" type="button" disabled>결제하기</button>
-              <span class="lab">비활성 — 확인된 값(다크는 가정)</span>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">action-pill (가정)</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="pills" role="group" aria-label="픽업 또는 배달" data-pv-toggle="aria-pressed">
+              <button type="button" data-pv-option aria-pressed="true">픽업</button>
+              <button type="button" data-pv-option aria-pressed="false">배달</button>
             </div>
           </div>
         </div>
-        <div class="demo">
-          <div class="btn-demo">
-            <button class="btn btn-block" type="button">사전예약</button>
-            <span class="lab">full-width</span>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">segmented-tab (가정)</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="seg" role="tablist" data-pv-toggle="aria-selected" aria-label="GS더프레시 수령 방법">
+              <button type="button" role="tab" data-pv-option aria-selected="true">매장수령</button>
+              <button type="button" role="tab" data-pv-option aria-selected="false">택배수령</button>
+              <button type="button" role="tab" data-pv-option aria-selected="false">배달신청</button>
+            </div>
+            <div class="seg" role="tablist" data-pv-toggle="aria-selected" aria-label="나만의 냉장고">
+              <button type="button" role="tab" data-pv-option aria-selected="true">사용 가능</button>
+              <button type="button" role="tab" data-pv-option aria-selected="false">사용 내역</button>
+            </div>
           </div>
         </div>
-      </article>
+      </div>
+    </div>
+  </section>
 
-      <article class="cell">
-        <div class="cell-head">
-          <h3>home-header-actions</h3>
-          <span class="scope">네이티브 · 공식 확인</span>
-        </div>
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">home-header-actions</p>
+        <p class="scope">네이티브 · 공식 확인</p>
         <p class="catalog-dummy">장바구니 뱃지의 숫자는 레이아웃 시연용 더미 데이터이며, 실제 장바구니 상태를 나타내지 않는다.</p>
-        <div class="demo">
-          <div class="hdr-actions">
-            <button class="hit" type="button" aria-label="배송지 설정"><svg aria-hidden="true"><use href="#i-pin"/></svg></button>
-            <button class="hit" type="button" aria-label="챗봇 상담"><svg aria-hidden="true"><use href="#i-chat"/></svg></button>
-            <button class="hit" type="button" aria-label="알림함 바로가기"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
-            <button class="hit" type="button" aria-label="장바구니"><svg aria-hidden="true"><use href="#i-cart"/></svg><span class="badge">3</span></button>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>location-pill</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <p class="catalog-dummy">배송지 주소와 매장 안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 배송지나 매장 운영 정보가 아니다.</p>
-        <div class="demo">
-          <span class="loc-pill"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>우리집(서울 강남구)로 배송 예정</span></span>
-          <div class="row" style="margin-top:10px">
-            <svg aria-hidden="true"><use href="#i-store"/></svg>
-            <span class="grow">가까운 매장에서 픽업 · 영업시간 안내</span>
-            <svg aria-hidden="true"><use href="#i-chevron"/></svg>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>action-pill (가정)</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <div class="demo">
-          <div class="pills">
-            <button type="button" class="is-on">픽업</button>
-            <button type="button">배달</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell span2">
-        <div class="cell-head">
-          <h3>segmented-tab (가정)</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <div class="demo">
-          <div class="seg" role="tablist" aria-label="GS더프레시 수령 방법">
-            <button type="button" role="tab" aria-selected="true">매장수령</button>
-            <button type="button" role="tab" aria-selected="false">택배수령</button>
-            <button type="button" role="tab" aria-selected="false">배달신청</button>
-          </div>
-          <div class="seg" role="tablist" aria-label="나만의 냉장고">
-            <button type="button" role="tab" aria-selected="true">사용 가능</button>
-            <button type="button" role="tab" aria-selected="false">사용 내역</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>category-icon-grid</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <div class="demo">
-          <span class="lab" style="display:block">와인25플러스</span>
-          <div class="cat-grid" style="margin-top:6px">
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span><span class="cat-label">와인</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-bottle"/></svg></span><span class="cat-label">양주</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-cup"/></svg></span><span class="cat-label">맥주</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-jar"/></svg></span><span class="cat-label">전통주</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-dots"/></svg></span><span class="cat-label">기타주</span></span>
-          </div>
-          <span class="lab" style="display:block;margin-top:14px">GS더프레시</span>
-          <div class="cat-grid" style="margin-top:6px">
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-truck"/></svg></span><span class="cat-label">농산물직송</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span class="cat-label">수산물직송</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span><span class="cat-label">축산물직송</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><span class="cat-label">캠핑용품</span></span>
-            <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-home"/></svg></span><span class="cat-label">생활가전</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>my-fridge-card (가정)</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <p class="catalog-dummy">상품명·남은 일수·보관 수량은 레이아웃 시연용 더미 데이터이며, 실제 보관 상품이나 유효기간이 아니다.</p>
-        <div class="demo">
-          <div class="fridge">
-            <span class="thumb"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span>
-            <div class="fridge-body">
-              <p class="fridge-name">보관 상품 · 2개</p>
-              <span class="expiry">3일 남음</span>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="hdr-actions">
+              <button class="hit" type="button" aria-label="배송지 설정"><svg aria-hidden="true"><use href="#i-pin"/></svg></button>
+              <button class="hit" type="button" aria-label="챗봇 상담"><svg aria-hidden="true"><use href="#i-chat"/></svg></button>
+              <button class="hit" type="button" aria-label="알림함 바로가기"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+              <button class="hit" type="button" aria-label="장바구니"><svg aria-hidden="true"><use href="#i-cart"/></svg><span class="badge">3</span></button>
             </div>
           </div>
         </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>wine25-card</h3>
-          <span class="scope">캡처 관찰 + 발행 팔레트</span>
-        </div>
-        <div class="demo">
-          <div class="wine-card">
-            <span class="wine-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span>
-            <div class="wine-body">
-              <p class="fridge-name">와인25플러스</p>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">category-icon-grid</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="lab" style="display:block">와인25플러스</span>
+            <div class="cat-grid" style="margin-top:6px">
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span><span class="cat-label">와인</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-bottle"/></svg></span><span class="cat-label">양주</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-cup"/></svg></span><span class="cat-label">맥주</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-jar"/></svg></span><span class="cat-label">전통주</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-dots"/></svg></span><span class="cat-label">기타주</span></span>
             </div>
-          </div>
-          <div class="chip-row">
-            <span class="chip chip-observed">테두리 (가정)</span>
-            <span class="chip chip-published">wine25-pink — 발행값</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>promo-tag (가정)</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <p class="catalog-dummy">상품명·가격·할인 전 가격, 그리고 ‘무료배송·마감할인·사전예약’ 배지가 이 상품에 붙어 있다는 표시까지 전부 레이아웃 시연용 더미 데이터이며, GS25·GS더프레시의 실제 판매·배송·할인 조건이 아니다.</p>
-        <div class="demo">
-          <div class="prod">
-            <span class="tag">무료배송</span>
-            <p class="prod-name">시연용 상품 A</p>
-            <p class="prod-price">0,000원 <span class="prod-strike">0,000원</span></p>
-            <div class="tag-row">
-              <span class="tag-inline">마감할인</span>
-              <span class="tag-inline">사전예약</span>
+            <span class="lab" style="display:block;margin-top:14px">GS더프레시</span>
+            <div class="cat-grid" style="margin-top:6px">
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-truck"/></svg></span><span class="cat-label">농산물직송</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span class="cat-label">수산물직송</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span><span class="cat-label">축산물직송</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><span class="cat-label">캠핑용품</span></span>
+              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-home"/></svg></span><span class="cat-label">생활가전</span></span>
             </div>
           </div>
         </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>quantity-stepper-sheet (가정)</h3>
-          <span class="scope">2차 자료 캡처</span>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">home-widget (가정)</p>
+        <p class="scope">스토어 리스팅</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="widget-grid">
+              <span class="widget-item"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제/적립</span></span>
+              <span class="widget-item"><svg aria-hidden="true"><use href="#i-store"/></svg><span>픽업</span></span>
+              <span class="widget-item"><svg aria-hidden="true"><use href="#i-wine"/></svg><span>주류검색</span></span>
+              <span class="widget-item"><svg aria-hidden="true"><use href="#i-search"/></svg><span>상품찾기</span></span>
+            </div>
+          </div>
         </div>
-        <p class="catalog-dummy">상품명·가격·재고 수량·선택 수량은 레이아웃 시연용 더미 데이터이며, 실제 재고나 판매가가 아니다.</p>
-        <div class="demo" style="padding-bottom:0">
-          <div class="sheet">
-            <div class="sheet-grip"></div>
-            <p class="fridge-name">시연용 상품 B</p>
-            <p class="stock">실시간 재고 0개</p>
-            <div class="sheet-row">
-              <span class="stepper">
-                <button type="button" aria-label="수량 줄이기" disabled><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
-                <output>1</output>
-                <button type="button" aria-label="수량 늘리기"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">bottom-tab-bar · tab-bar-fab</p>
+        <p class="scope">2차 자료 캡처</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo" style="padding-top:34px">
+            <nav class="tabbar" aria-label="하단 탭">
+              <button class="tab is-on" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span>홈</span></button>
+              <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg><span>검색</span></button>
+              <span class="tab-slot">
+                <button class="fab" type="button" aria-label="QR·상품권 결제"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제</span></button>
               </span>
-              <button class="btn" type="button">담기</button>
-            </div>
+              <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-receipt"/></svg><span>주문내역</span></button>
+              <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-user"/></svg><span>MY</span></button>
+            </nav>
           </div>
         </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>empty-cart-state (가정)</h3>
-          <span class="scope">2차 자료 캡처</span>
-        </div>
-        <div class="demo">
-          <div class="empty">
-            <span class="mascot">일러스트 자산 미포함</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>home-widget (가정)</h3>
-          <span class="scope">스토어 리스팅</span>
-        </div>
-        <div class="demo">
-          <div class="widget-grid">
-            <span class="widget-item"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제/적립</span></span>
-            <span class="widget-item"><svg aria-hidden="true"><use href="#i-store"/></svg><span>픽업</span></span>
-            <span class="widget-item"><svg aria-hidden="true"><use href="#i-wine"/></svg><span>주류검색</span></span>
-            <span class="widget-item"><svg aria-hidden="true"><use href="#i-search"/></svg><span>상품찾기</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>banner-carousel (가정)</h3>
-          <span class="scope">네이티브 · 공식 확인</span>
-        </div>
-        <p class="catalog-dummy">배너 문구와 슬라이드 순번은 레이아웃 시연용 더미 데이터이며, 실제 진행 중인 행사가 아니다.</p>
-        <div class="demo">
-          <div class="banner">
-            <p class="banner-k">시연용 배너</p>
-            <p class="banner-t">이 자리에 홈 상단 배너가 들어간다</p>
-          </div>
-          <div class="dots"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span></div>
-        </div>
-      </article>
-
-      <article class="cell">
-        <div class="cell-head">
-          <h3>표기 규정</h3>
-          <span class="scope">서비스 브랜드 아카이브</span>
-        </div>
-        <div class="demo">
-          <div class="chip-row" style="margin-top:0">
-            <span class="chip chip-gsall">GS ALL 멤버십</span>
-            <span class="chip chip-gspay">GS Pay</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="cell span2">
-        <div class="cell-head">
-          <h3>bottom-tab-bar · tab-bar-fab</h3>
-          <span class="scope">2차 자료 캡처</span>
-        </div>
-        <div class="demo" style="padding-top:34px">
-          <nav class="tabbar" aria-label="하단 탭">
-            <button class="tab is-on" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span>홈</span></button>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg><span>검색</span></button>
-            <span class="tab-slot">
-              <button class="fab" type="button" aria-label="QR·상품권 결제"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제</span></button>
-            </span>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-receipt"/></svg><span>주문내역</span></button>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-user"/></svg><span>MY</span></button>
-          </nav>
-        </div>
-      </article>
-
-      <article class="cell span2">
-        <div class="cell-head">
-          <h3>brand-selector-card (가정)</h3>
-          <span class="scope">스토어 캡처 관찰</span>
-        </div>
-        <div class="demo">
-          <div class="bcards">
-            <article class="bcard bcard-gs25">
-              <p class="bcard-name">GS25</p>
-              <p class="bcard-sub">재미있는 편의점</p>
-              <span class="bcard-figure" aria-hidden="true"></span>
-              <div class="pills pills-sm">
-                <button type="button" class="is-on">픽업</button>
-                <button type="button">배달</button>
-              </div>
-            </article>
-            <article class="bcard bcard-fresh">
-              <p class="bcard-name">GS더프레시</p>
-              <p class="bcard-sub">맛 신선 No.1 마트</p>
-              <span class="bcard-figure" aria-hidden="true"></span>
-              <div class="pills pills-sm">
-                <button type="button" class="is-on">픽업</button>
-                <button type="button">배달</button>
-              </div>
-            </article>
-          </div>
-        </div>
-      </article>
-
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>홈 화면 스케치</h2>
-    </div>
-    <p class="catalog-dummy">이 화면의 배송지·배너 문구·상품명·남은 일수·장바구니 뱃지 숫자·보관 수량은 전부 레이아웃 시연용 더미 데이터이며, GS25·GS더프레시·와인25플러스의 실제 판매·재고·배송·혜택 정보가 아니다.</p>
-    <div class="mock-wrap">
-      <div class="phone">
-        <div class="screen">
-          <div class="mock-head pad">
-            <span class="loc-pill"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>서울 강남구</span></span>
-            <button class="hit" type="button" aria-label="챗봇 상담"><svg aria-hidden="true"><use href="#i-chat"/></svg></button>
-            <button class="hit" type="button" aria-label="알림함 바로가기"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
-            <button class="hit" type="button" aria-label="장바구니"><svg aria-hidden="true"><use href="#i-cart"/></svg><span class="badge">3</span></button>
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">location-pill</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <p class="catalog-dummy">배송지 주소와 매장 안내 문구는 레이아웃 시연용 더미 데이터이며, 실제 배송지나 매장 운영 정보가 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <span class="loc-pill"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>우리집(서울 강남구)로 배송 예정</span></span>
+            <div class="row" style="margin-top:10px">
+              <svg aria-hidden="true"><use href="#i-store"/></svg>
+              <span class="grow">가까운 매장에서 픽업 · 영업시간 안내</span>
+              <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+            </div>
           </div>
-          <div class="pad">
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">my-fridge-card (가정)</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <p class="catalog-dummy">상품명·남은 일수·보관 수량은 레이아웃 시연용 더미 데이터이며, 실제 보관 상품이나 유효기간이 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="fridge">
+              <span class="thumb"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span>
+              <div class="fridge-body">
+                <p class="fridge-name">보관 상품 · 2개</p>
+                <span class="expiry">3일 남음</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">wine25-card</p>
+        <p class="scope">캡처 관찰 + 발행 팔레트</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="wine-card">
+              <span class="wine-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span>
+              <div class="wine-body">
+                <p class="fridge-name">와인25플러스</p>
+              </div>
+            </div>
+            <div class="chip-row">
+              <span class="chip chip-observed">테두리 (가정)</span>
+              <span class="chip chip-published">wine25-pink — 발행값</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">promo-tag (가정)</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <p class="catalog-dummy">상품명·가격·할인 전 가격, 그리고 ‘무료배송·마감할인·사전예약’ 배지가 이 상품에 붙어 있다는 표시까지 전부 레이아웃 시연용 더미 데이터이며, GS25·GS더프레시의 실제 판매·배송·할인 조건이 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="prod">
+              <span class="tag">무료배송</span>
+              <p class="prod-name">시연용 상품 A</p>
+              <p class="prod-price">0,000원 <span class="prod-strike">0,000원</span></p>
+              <div class="tag-row">
+                <span class="tag-inline">마감할인</span>
+                <span class="tag-inline">사전예약</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">banner-carousel (가정)</p>
+        <p class="scope">네이티브 · 공식 확인</p>
+        <p class="catalog-dummy">배너 문구와 슬라이드 순번은 레이아웃 시연용 더미 데이터이며, 실제 진행 중인 행사가 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
             <div class="banner">
               <p class="banner-k">시연용 배너</p>
-              <p class="banner-t">홈 상단 배너 자리</p>
+              <p class="banner-t">이 자리에 홈 상단 배너가 들어간다</p>
             </div>
             <div class="dots"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span></div>
           </div>
-          <div class="pad" style="padding-top:14px">
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">표기 규정</p>
+        <p class="scope">서비스 브랜드 아카이브</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="chip-row" style="margin-top:0">
+              <span class="chip chip-gsall">GS ALL 멤버십</span>
+              <span class="chip chip-gspay">GS Pay</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">brand-selector-card (가정)</p>
+        <p class="scope">스토어 캡처 관찰</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
             <div class="bcards">
               <article class="bcard bcard-gs25">
                 <p class="bcard-name">GS25</p>
@@ -1021,44 +1000,54 @@
                 </div>
               </article>
             </div>
-            <button class="btn btn-block" type="button" style="margin-top:10px">사전예약</button>
           </div>
-          <p class="mock-sec pad">많이 찾는 서비스</p>
-          <div class="pad">
-            <div class="cat-grid">
-              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-qr"/></svg></span><span class="cat-label">결제/적립</span></span>
-              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span class="cat-label">픽업</span></span>
-              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-wine"/></svg></span><span class="cat-label">주류검색</span></span>
-              <span class="cat-item"><span class="cat-ico"><svg aria-hidden="true"><use href="#i-truck"/></svg></span><span class="cat-label">상품찾기</span></span>
-            </div>
-          </div>
-          <div class="pad" style="padding-top:16px">
-            <div class="fridge">
-              <span class="thumb"><svg aria-hidden="true"><use href="#i-fridge"/></svg></span>
-              <div class="fridge-body">
-                <p class="fridge-name">나만의 냉장고 · 보관 2개</p>
-                <span class="expiry">3일 남음</span>
-              </div>
-              <svg aria-hidden="true" style="width:16px;height:16px;flex:0 0 auto"><use href="#i-chevron"/></svg>
-            </div>
-          </div>
-          <nav class="tabbar" aria-label="하단 탭">
-            <button class="tab is-on" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span>홈</span></button>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg><span>검색</span></button>
-            <span class="tab-slot">
-              <button class="fab" type="button" aria-label="QR·상품권 결제"><svg aria-hidden="true"><use href="#i-qr"/></svg><span>결제</span></button>
-            </span>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-receipt"/></svg><span>주문내역</span></button>
-            <button class="tab" type="button"><svg aria-hidden="true"><use href="#i-user"/></svg><span>MY</span></button>
-          </nav>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="foot">
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">quantity-stepper-sheet (가정)</p>
+        <p class="scope">2차 자료 캡처</p>
+        <p class="catalog-dummy">상품명·가격·재고 수량·선택 수량은 레이아웃 시연용 더미 데이터이며, 실제 재고나 판매가가 아니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo" style="padding-bottom:0">
+            <div class="sheet">
+              <div class="sheet-grip"></div>
+              <p class="fridge-name">시연용 상품 B</p>
+              <p class="stock">실시간 재고 0개</p>
+              <div class="sheet-row">
+                <span class="stepper">
+                  <button type="button" aria-label="수량 줄이기" disabled><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <output>1</output>
+                  <button type="button" aria-label="수량 늘리기"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                </span>
+                <button class="btn" type="button">담기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">empty-cart-state (가정)</p>
+        <p class="scope">2차 자료 캡처</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="demo">
+            <div class="empty">
+              <span class="mascot">일러스트 자산 미포함</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pv-foot">
     <p class="catalog-attribution">우리동네GS 는 GS리테일이 만들어 배포하는 앱이고, 이 화면은 그 앱의 공개 자료를 바탕으로 카탈로그가 재현한 비공식 스케치다.</p>
   </footer>
-</div>
+</main>
 </body>
 </html>

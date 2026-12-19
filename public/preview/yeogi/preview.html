@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>여기어때 preview</title>
     <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+    <link rel="stylesheet" href="/preview/_runtime/frame.css">
     <link rel="preload" as="font" type="font/woff" crossorigin="" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff">
     <script src="/preview/_runtime/iframe.js" defer=""></script>
     <style>
@@ -153,17 +154,18 @@
         --map-water: var(--yg-cyan-100);
         --map-park: var(--yg-green-100);
 
-        /* membership tier tokens (theme-flipping) */
-        --mem-grad-a: var(--yg-violet-600);
-        --mem-grad-b: var(--yg-violet-800);
-        --tier1-bg: var(--yg-violet-100);
-        --tier1-ink: var(--yg-violet-800);
-        --tier2-bg: var(--yg-violet-600);
-        --tier3-bg: var(--yg-violet-800);
-
         /* field */
         --field-bg: var(--yg-neutral-50);
         --field-border: var(--yg-neutral-200);
+
+        /* 공용 틀이 쓰는 서체와 색 — 쪽 바탕, 칸은 카드 바탕과 테두리 */
+        --pv-font: var(--yg-font-sans);
+        --pv-ink: var(--foreground);
+        --pv-ink-muted: var(--ink-muted);
+        --pv-canvas: var(--background);
+        --pv-surface: var(--card);
+        --pv-line: var(--line-soft);
+        --pv-radius: var(--radius-16);
       }
 
 
@@ -173,10 +175,8 @@
         background: var(--background);
         color: var(--foreground);
       }
-      .wrap {
-        max-width: 1060px;
-        margin: 0 auto;
-        padding: 30px 20px 56px;
+      .hero {
+        padding: 30px var(--pv-gutter) 46px;
       }
       .eyebrow {
         font-size: 11px;
@@ -465,51 +465,6 @@
         margin-right: 1px;
       }
 
-      /* ─────────────────────────  section head  ───────────────────────── */
-      .sec-head {
-        margin: 46px 0 18px;
-      }
-      .sec-title {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.24;
-        letter-spacing: -0.01em;
-        margin: 6px 0 0;
-        color: var(--ink-strong);
-      }
-
-      /* ─────────────────────────  showcase grid  ───────────────────────── */
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-      }
-      .span-2 {
-        grid-column: 1 / -1;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line-soft);
-        border-radius: var(--radius-16);
-        box-shadow: var(--shadow-raised);
-        padding: 22px;
-        min-width: 0;
-      }
-      .card-kicker {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        color: var(--red-text);
-        margin: 0;
-      }
-      .card-title {
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 1.3;
-        color: var(--ink-strong);
-        margin: 5px 0 0;
-      }
-
       /* ── marker states stage ── */
       .mk-stage {
         display: flex;
@@ -696,11 +651,29 @@
         font-size: 15px;
         font-weight: 600;
       }
-      .sbar.is-focus {
+      .sbar.is-focus,
+      .sbar-live:focus-within {
         background: var(--surface-raised);
         border: 2px solid var(--secondary);
         box-shadow: 0 0 0 4px oklch(0.641 0.196 254.6 / 20%);
         color: var(--ink-strong);
+      }
+      .sb-live {
+        margin-top: 22px;
+      }
+      .sbar-live input {
+        flex: 1 1 0;
+        min-width: 0;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        font: inherit;
+        color: var(--ink-strong);
+        caret-color: var(--secondary);
+        outline: none;
+      }
+      .sbar-live input::placeholder {
+        color: var(--ink-muted);
       }
       .sb-ph {
         overflow: hidden;
@@ -754,85 +727,6 @@
       .sb-sug b {
         color: var(--red-text);
         font-weight: 700;
-      }
-
-      /* ── membership ── */
-      .mem-banner {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 18px;
-        padding: 15px 16px;
-        border-radius: var(--radius-12);
-        background: linear-gradient(
-          120deg,
-          var(--mem-grad-a),
-          var(--mem-grad-b)
-        );
-        color: var(--on-accent);
-      }
-      .mem-banner .badge-ring {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: oklch(1 0 0 / 22%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: none;
-      }
-      .mem-banner strong {
-        display: block;
-        font-size: 15px;
-        font-weight: 700;
-      }
-      .mem-banner span {
-        display: block;
-        font-size: 11.5px;
-        opacity: 0.85;
-        margin-top: 1px;
-      }
-      .tiers {
-        list-style: none;
-        margin: 14px 0 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .tiers li {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-      }
-      .tier {
-        flex: none;
-        font-size: 12.5px;
-        font-weight: 700;
-        padding: 6px 12px;
-        border-radius: var(--radius-08);
-        white-space: nowrap;
-      }
-      .tier1 {
-        background: var(--tier1-bg);
-        color: var(--tier1-ink);
-      }
-      .tier2 {
-        background: var(--tier2-bg);
-        color: var(--on-accent);
-      }
-      .tier3 {
-        background: var(--tier3-bg);
-        color: var(--on-accent);
-      }
-      .tier-desc {
-        font-size: 12.5px;
-        color: var(--ink-muted);
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
 
       /* ── phone key screen ── */
@@ -1043,11 +937,6 @@
           height: 306px;
         }
       }
-      @media (max-width: 720px) {
-        .grid {
-          grid-template-columns: 1fr;
-        }
-      }
       @media (max-width: 560px) {
         .search-demo {
           grid-template-columns: 1fr;
@@ -1105,222 +994,89 @@
         --map-water: oklch(0.32 0.055 250);
         --map-park: oklch(0.31 0.045 165);
 
-        --mem-grad-a: oklch(0.6 0.21 285);
-        --mem-grad-b: oklch(0.5 0.2 282);
-        --tier1-bg: color-mix(in oklab, var(--yg-violet-400) 30%, var(--card));
-        --tier1-ink: oklch(0.85 0.09 290);
-        /* md 토큰 아님 · 파생색 — 다크 멤버십 2단계 배지 바탕을 같은 색상각·채도 비율로 L 0.64 → 0.565 로 어둡게 했다(흰 글자 3.54 → 4.72). violet-600 되돌림은 4.52 라 경계선이다. --on-accent 가 바뀌면 다시 잰다. */
-        --tier2-bg: oklch(0.565 0.185 285);
-        --tier3-bg: oklch(0.55 0.205 283);
-
         --field-bg: oklch(0.2 0.006 35);
         --field-border: oklch(0.36 0.006 40);
       }
 </style></head>
   <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
-    <div class="wrap">
-      <!-- ─────────────  HERO  ───────────── -->
-      <header class="hero">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <img class="hero-logo" src="/logos/yeogi-logotype.webp" alt="여기어때" width="181" height="30">
-            <p class="eyebrow" style="margin-top: 20px">
-              A visual language for travel
-            </p>
-            <h1>지도 위에서 만나는<br>가장 생생한 여행</h1>
-            <div class="hero-cta">
-              <button class="btn btn--primary">
-                숙소 둘러보기
-                <span class="ic"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-                    <path fill="currentColor" d="M7.05 3.53a1 1 0 0 0 0 1.42L11.1 9H4a1 1 0 1 0 0 2h7.1l-4.05 4.05a1 1 0 0 0 1.42 1.42l5.75-5.76a1 1 0 0 0 0-1.42L8.46 3.53a1 1 0 0 0-1.41 0Z"></path></svg></span>
-              </button>
-              <a class="link" href="#components">컴포넌트 살펴보기</a>
-            </div>
-            <ul class="hero-legend">
-              <li>
-                <span class="dot dot-red"></span>Lively red 800 · UI Primary
-              </li>
-              <li>
-                <span class="dot dot-cyan"></span>Cyan 800 · 선택 · 포커스
-              </li>
-            </ul>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <img class="hero-logo" src="/logos/yeogi-logotype.webp" alt="여기어때" width="181" height="30">
+          <p class="eyebrow" style="margin-top: 20px">
+            A visual language for travel
+          </p>
+          <h1>지도 위에서 만나는<br>가장 생생한 여행</h1>
+          <div class="hero-cta">
+            <button type="button" class="btn btn--primary">
+              숙소 둘러보기
+              <span class="ic"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+                  <path fill="currentColor" d="M7.05 3.53a1 1 0 0 0 0 1.42L11.1 9H4a1 1 0 1 0 0 2h7.1l-4.05 4.05a1 1 0 0 0 1.42 1.42l5.75-5.76a1 1 0 0 0 0-1.42L8.46 3.53a1 1 0 0 0-1.41 0Z"></path></svg></span>
+            </button>
+            <a class="link" href="#">컴포넌트 살펴보기</a>
           </div>
-
-          <div class="map" role="img" aria-label="여러 숙소 가격 마커가 표시된 지도 미리보기">
-            <span class="road road-1"></span>
-            <span class="road road-2"></span>
-            <span class="road road-3"></span>
-            <span class="water"></span>
-            <span class="park"></span>
-
-            <div class="map-search">
-              <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                  <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span>
-              <span>지역, 지하철, 숙소로 검색</span>
-            </div>
-
-            <span class="pin" style="left: 15%; top: 44%"><span class="mk mk--default">89,000</span></span>
-            <span class="pin" style="left: 47%; top: 31%; z-index: 5"><span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
-                    <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.6 10.5l3.1 3.1 7-7.3"></path></svg></span>126,000</span></span>
-            <span class="pin" style="left: 27%; top: 66%"><span class="mk mk--viewed">112,000</span></span>
-            <span class="pin" style="left: 63%; top: 60%"><span class="mk mk--low">76,000</span></span>
-            <span class="pin" style="left: 66%; top: 35%"><span class="mk mk--sold">판매 완료</span></span>
-
-            <div class="zoom">
-              <span aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-                  <path fill="currentColor" d="M10 4.2c.58 0 1.05.47 1.05 1.05V8.95h3.7a1.05 1.05 0 1 1 0 2.1h-3.7v3.7a1.05 1.05 0 1 1-2.1 0v-3.7H5.25a1.05 1.05 0 1 1 0-2.1h3.7V5.25C8.95 4.67 9.42 4.2 10 4.2Z"></path>
-                </svg>
-              </span>
-              <span aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-                  <path fill="currentColor" d="M5.25 8.95h9.5a1.05 1.05 0 1 1 0 2.1h-9.5a1.05 1.05 0 1 1 0-2.1Z"></path>
-                </svg>
-              </span>
-            </div>
-            <span class="myloc"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path fill="currentColor" d="M10 2.2c-3.2 0-5.8 2.55-5.8 5.8 0 4.05 5 9.15 5.24 9.4a.78.78 0 0 0 1.12 0C10.8 17.15 15.8 12.05 15.8 8 15.8 4.75 13.2 2.2 10 2.2Zm0 8.02A2.22 2.22 0 1 1 10 5.78a2.22 2.22 0 0 1 0 4.44Z"></path></svg></span>
+          <ul class="hero-legend">
+            <li>
+              <span class="dot dot-red"></span>Lively red 800 · UI Primary
+            </li>
+            <li>
+              <span class="dot dot-cyan"></span>Cyan 800 · 선택 · 포커스
+            </li>
+          </ul>
+          <div class="foot">
+            <span class="foot-chip"><img src="/logos/yeogi.webp" alt="여기어때" width="26" height="26"></span>
           </div>
         </div>
-      </header>
 
-      <!-- ─────────────  COMPONENTS  ───────────── -->
-      <section id="components">
-        <div class="sec-head">
-          <p class="eyebrow">Components</p>
-          <h2 class="sec-title">지도 위에서 작동하는 시그니처 컴포넌트</h2>
+        <div class="map" role="img" aria-label="여러 숙소 가격 마커가 표시된 지도 미리보기">
+          <span class="road road-1"></span>
+          <span class="road road-2"></span>
+          <span class="road road-3"></span>
+          <span class="water"></span>
+          <span class="park"></span>
+
+          <div class="map-search">
+            <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span>
+            <span>지역, 지하철, 숙소로 검색</span>
+          </div>
+
+          <span class="pin" style="left: 15%; top: 44%"><span class="mk mk--default">89,000</span></span>
+          <span class="pin" style="left: 47%; top: 31%; z-index: 5"><span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
+                  <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.6 10.5l3.1 3.1 7-7.3"></path></svg></span>126,000</span></span>
+          <span class="pin" style="left: 27%; top: 66%"><span class="mk mk--viewed">112,000</span></span>
+          <span class="pin" style="left: 63%; top: 60%"><span class="mk mk--low">76,000</span></span>
+          <span class="pin" style="left: 66%; top: 35%"><span class="mk mk--sold">판매 완료</span></span>
+
+          <div class="zoom">
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                <path fill="currentColor" d="M10 4.2c.58 0 1.05.47 1.05 1.05V8.95h3.7a1.05 1.05 0 1 1 0 2.1h-3.7v3.7a1.05 1.05 0 1 1-2.1 0v-3.7H5.25a1.05 1.05 0 1 1 0-2.1h3.7V5.25C8.95 4.67 9.42 4.2 10 4.2Z"></path>
+              </svg>
+            </span>
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                <path fill="currentColor" d="M5.25 8.95h9.5a1.05 1.05 0 1 1 0 2.1h-9.5a1.05 1.05 0 1 1 0-2.1Z"></path>
+              </svg>
+            </span>
+          </div>
+          <span class="myloc"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path fill="currentColor" d="M10 2.2c-3.2 0-5.8 2.55-5.8 5.8 0 4.05 5 9.15 5.24 9.4a.78.78 0 0 0 1.12 0C10.8 17.15 15.8 12.05 15.8 8 15.8 4.75 13.2 2.2 10 2.2Zm0 8.02A2.22 2.22 0 1 1 10 5.78a2.22 2.22 0 0 1 0 4.44Z"></path></svg></span>
         </div>
+      </div>
+    </div>
+  </header>
 
-        <div class="grid">
-          <!-- price marker states -->
-          <article class="card span-2">
-            <p class="card-kicker">Price marker</p>
-            <h3 class="card-title">지도 위 가격 마커 · 상태 &amp; 타입 (가정)</h3>
-            <div class="mk-stage">
-              <div class="mk-cell">
-                <span class="mk mk--default">89,000</span><span class="mk-cap">기본</span>
-              </div>
-              <div class="mk-cell">
-                <span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
-                      <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.6 10.5l3.1 3.1 7-7.3"></path></svg></span>126,000</span><span class="mk-cap">선택 · 최저가 보장</span>
-              </div>
-              <div class="mk-cell">
-                <span class="mk mk--viewed">112,000</span><span class="mk-cap">열람함</span>
-              </div>
-              <div class="mk-cell">
-                <span class="mk mk--sold">판매 완료</span><span class="mk-cap">예약 마감</span>
-              </div>
-              <div class="mk-cell">
-                <span class="mk mk--low">76,000</span><span class="mk-cap">랭킹 하위</span>
-              </div>
-              <div class="mk-cell">
-                <span class="mk mk--default"><span class="ic ic-red"><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
-                      <path fill="currentColor" d="M10 16.9C7.9 15.4 2.5 12 2.5 7.9 2.5 5.6 4.2 4 6.3 4c1.5 0 2.8.86 3.7 2.2C10.9 4.86 12.2 4 13.7 4c2.1 0 3.8 1.6 3.8 3.9 0 4.1-5.4 7.5-7.5 9Z"></path></svg></span>154,000</span><span class="mk-cap">찜</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- box button hierarchy -->
-          <article class="card span-2">
-            <p class="card-kicker">Box button</p>
-            <h3 class="card-title">박스 버튼 위계 5종</h3>
-            <div class="btn-row">
-              <div class="btn-grp">
-                <button class="btn btn--primary">
-                  32,000원 결제하기
-                  <span class="ic"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-                      <path fill="currentColor" d="M7.05 3.53a1 1 0 0 0 0 1.42L11.1 9H4a1 1 0 1 0 0 2h7.1l-4.05 4.05a1 1 0 0 0 1.42 1.42l5.75-5.76a1 1 0 0 0 0-1.42L8.46 3.53a1 1 0 0 0-1.41 0Z"></path></svg></span></button><span class="btn-cap">Primary</span>
-              </div>
-              <div class="btn-grp">
-                <button class="btn btn--secondary">숙소 상세</button><span class="btn-cap">Secondary</span>
-              </div>
-              <div class="btn-grp">
-                <button class="btn btn--highlight">쿠폰 받기</button><span class="btn-cap">Highlight · 단독 사용</span>
-              </div>
-              <div class="btn-grp">
-                <button class="btn btn--dprimary">예약 취소</button><span class="btn-cap">Destructive · Primary</span>
-              </div>
-              <div class="btn-grp">
-                <button class="btn btn--dsecondary">선택 항목 삭제</button><span class="btn-cap">Destructive · Secondary</span>
-              </div>
-            </div>
-            <div class="state-row">
-              <span class="state-lbl">Primary 상태</span>
-              <button class="btn btn--primary btn-sm">기본</button>
-              <button class="btn btn--primary btn-sm is-hover">Hover</button>
-              <button class="btn btn--primary btn-sm is-pressed">
-                Pressed
-              </button>
-              <button class="btn btn--primary btn-sm" disabled="">Disabled</button>
-            </div>
-          </article>
-
-          <!-- search bar -->
-          <article class="card span-2">
-            <p class="card-kicker">Search bar</p>
-            <h3 class="card-title">검색 바 · Placeholder → Focused</h3>
-            <div class="search-demo">
-              <div class="sb-col">
-                <span class="sb-state">Placeholder</span>
-                <div class="sbar">
-                  <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                      <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span class="sb-ph">지역, 지하철, 숙소로 검색</span>
-                </div>
-              </div>
-              <div class="sb-col">
-                <span class="sb-state">Focused</span>
-                <div class="sbar is-focus">
-                  <span class="ic ic-cyan"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                      <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span class="sb-inp">제주<span class="caret"></span></span>
-                </div>
-                <ul class="sb-sug">
-                  <li>
-                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b> 신라호텔</span>
-                  </li>
-                  <li class="is-active">
-                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b>시티 · 오션뷰 호텔</span>
-                  </li>
-                  <li>
-                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b>공항 근처 숙소</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <!-- membership -->
-          <article class="card">
-            <p class="card-kicker">Membership</p>
-            <h3 class="card-title">엘리트 시리즈 · Violet 램프</h3>
-            <div class="mem-banner">
-              <span class="badge-ring"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                  <path fill="currentColor" d="M10 2.6l2.24 4.54 5.01.73-3.62 3.53.85 4.99L10 14.98l-4.48 2.36.85-4.99L2.75 8.87l5.01-.73L10 2.6Z"></path></svg></span>
-              <div>
-                <strong>엘리트 시리즈</strong><span>Membership Violet</span>
-              </div>
-            </div>
-            <p class="catalog-dummy">티어 이름은 컬러 토큰(Elite · ElitePlus)에서 왔지만, 각 줄의 혜택 설명은 위계를 보여 주기 위한 레이아웃 시연용 더미 데이터이며 실제 여기어때 멤버십 혜택이 아닙니다.</p>
-            <ul class="tiers">
-              <li>
-                <span class="tier tier1">엘리트</span><span class="tier-desc">적립 · 전용가</span>
-              </li>
-              <li>
-                <span class="tier tier2">엘리트 플러스</span><span class="tier-desc">우선 예약 · 추가 적립</span>
-              </li>
-              <li>
-                <span class="tier tier3">비즈 엘리트</span><span class="tier-desc">파트너 · 비즈 전용 혜택</span>
-              </li>
-            </ul>
-          </article>
-
-          <!-- key screen mock -->
-          <article class="card">
-            <p class="card-kicker">Key screen</p>
-            <h3 class="card-title">지도 검색 · 숙소 상세 시트</h3>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Key screen, 지도 검색 · 숙소 상세 시트</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
             <div class="phone">
               <div class="ph-status">
                 <span>9:41</span>
@@ -1353,7 +1109,7 @@
               <div class="ph-sheet">
                 <div class="ph-photo">
                   <span class="ph-tag">블랙</span>
-                  <button class="ph-heart" aria-label="찜하기">
+                  <button type="button" class="ph-heart" aria-label="찜하기">
                     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
                       <path fill="currentColor" d="M10 16.9C7.9 15.4 2.5 12 2.5 7.9 2.5 5.6 4.2 4 6.3 4c1.5 0 2.8.86 3.7 2.2C10.9 4.86 12.2 4 13.7 4c2.1 0 3.8 1.6 3.8 3.9 0 4.1-5.4 7.5-7.5 9Z"></path>
                     </svg>
@@ -1370,24 +1126,147 @@
                 </div>
               </div>
               <div class="ph-dock">
-                <button class="btn btn--secondary btn-icon" aria-label="찜하기">
+                <button type="button" class="btn btn--secondary btn-icon" aria-label="찜하기">
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path fill="currentColor" d="M10 16.9C7.9 15.4 2.5 12 2.5 7.9 2.5 5.6 4.2 4 6.3 4c1.5 0 2.8.86 3.7 2.2C10.9 4.86 12.2 4 13.7 4c2.1 0 3.8 1.6 3.8 3.9 0 4.1-5.4 7.5-7.5 9Z"></path>
                   </svg>
                 </button>
-                <button class="btn btn--primary" style="flex: 1">
+                <button type="button" class="btn btn--primary" style="flex: 1">
                   예약하기
                 </button>
               </div>
             </div>
-          </article>
+          </div>
         </div>
-      </section>
-
-      <footer class="foot">
-        <span class="foot-chip"><img src="/logos/yeogi.webp" alt="여기어때" width="26" height="26"></span>
-      </footer>
+      </div>
     </div>
-  
+  </section>
 
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Box button, 박스 버튼 위계 5종</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="btn-row">
+              <div class="btn-grp">
+                <button type="button" class="btn btn--primary">
+                  32,000원 결제하기
+                  <span class="ic"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+                      <path fill="currentColor" d="M7.05 3.53a1 1 0 0 0 0 1.42L11.1 9H4a1 1 0 1 0 0 2h7.1l-4.05 4.05a1 1 0 0 0 1.42 1.42l5.75-5.76a1 1 0 0 0 0-1.42L8.46 3.53a1 1 0 0 0-1.41 0Z"></path></svg></span></button><span class="btn-cap">Primary</span>
+              </div>
+              <div class="btn-grp">
+                <button type="button" class="btn btn--secondary">숙소 상세</button><span class="btn-cap">Secondary</span>
+              </div>
+              <div class="btn-grp">
+                <button type="button" class="btn btn--highlight">쿠폰 받기</button><span class="btn-cap">Highlight · 단독 사용</span>
+              </div>
+              <div class="btn-grp">
+                <button type="button" class="btn btn--dprimary">예약 취소</button><span class="btn-cap">Destructive · Primary</span>
+              </div>
+              <div class="btn-grp">
+                <button type="button" class="btn btn--dsecondary">선택 항목 삭제</button><span class="btn-cap">Destructive · Secondary</span>
+              </div>
+            </div>
+            <div class="state-row">
+              <span class="state-lbl">Primary 상태</span>
+              <button type="button" class="btn btn--primary btn-sm">기본</button>
+              <button type="button" class="btn btn--primary btn-sm is-hover">Hover</button>
+              <button type="button" class="btn btn--primary btn-sm is-pressed">
+                Pressed
+              </button>
+              <button type="button" class="btn btn--primary btn-sm" disabled="">Disabled</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Search bar, 검색 바 · Placeholder → Focused</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="search-demo">
+              <div class="sb-col">
+                <span class="sb-state">Placeholder</span>
+                <div class="sbar">
+                  <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                      <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span class="sb-ph">지역, 지하철, 숙소로 검색</span>
+                </div>
+              </div>
+              <div class="sb-col">
+                <span class="sb-state">Focused</span>
+                <div class="sbar is-focus">
+                  <span class="ic ic-cyan"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                      <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span class="sb-inp">제주<span class="caret"></span></span>
+                </div>
+                <ul class="sb-sug">
+                  <li>
+                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b> 신라호텔</span>
+                  </li>
+                  <li class="is-active">
+                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b>시티 · 오션뷰 호텔</span>
+                  </li>
+                  <li>
+                    <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><span><b>제주</b>공항 근처 숙소</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="sb-live">
+              <span class="sb-state">직접 입력</span>
+              <label class="sbar sbar-live">
+                <span class="ic ic-mut"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                      <path fill="currentColor" d="M8.75 2.5a6.25 6.25 0 0 1 4.98 10.04l3.36 3.37a1.05 1.05 0 0 1-1.48 1.48l-3.37-3.36A6.25 6.25 0 1 1 8.75 2.5Zm0 2.1a4.15 4.15 0 1 0 0 8.3 4.15 4.15 0 0 0 0-8.3Z"></path></svg></span><input type="text" placeholder="지역, 지하철, 숙소로 검색" aria-label="검색 시연">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="brand" aria-labelledby="pv-brand">
+    <h2 class="pv-zone-title" id="pv-brand">브랜드 고유</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">Price marker, 지도 위 가격 마커 · 상태 &amp; 타입 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div>
+            <div class="mk-stage">
+              <div class="mk-cell">
+                <span class="mk mk--default">89,000</span><span class="mk-cap">기본</span>
+              </div>
+              <div class="mk-cell">
+                <span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
+                      <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.6 10.5l3.1 3.1 7-7.3"></path></svg></span>126,000</span><span class="mk-cap">선택 · 최저가 보장</span>
+              </div>
+              <div class="mk-cell">
+                <span class="mk mk--viewed">112,000</span><span class="mk-cap">열람함</span>
+              </div>
+              <div class="mk-cell">
+                <span class="mk mk--sold">판매 완료</span><span class="mk-cap">예약 마감</span>
+              </div>
+              <div class="mk-cell">
+                <span class="mk mk--low">76,000</span><span class="mk-cap">랭킹 하위</span>
+              </div>
+              <div class="mk-cell">
+                <span class="mk mk--default"><span class="ic ic-red"><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+                      <path fill="currentColor" d="M10 16.9C7.9 15.4 2.5 12 2.5 7.9 2.5 5.6 4.2 4 6.3 4c1.5 0 2.8.86 3.7 2.2C10.9 4.86 12.2 4 13.7 4c2.1 0 3.8 1.6 3.8 3.9 0 4.1-5.4 7.5-7.5 9Z"></path></svg></span>154,000</span><span class="mk-cap">찜</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 </body></html>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import { splitMergedPreview } from "./preview-halves"
+import { STANDARD_RULES } from "./preview-standard"
 import { validatePreviewPair } from "./preview-validator"
 import {
   hasCssMotion,
@@ -127,10 +128,6 @@ function makeInput(
     darkBytes: Buffer.byteLength(dark),
     designMdRaw: makeDesignMd(),
     variantAnchors: [],
-    // These fixtures do not follow the preview standard, so they are held to it
-    // the way such a preview is: warned. The standard's own tests are in
-    // preview-standard.test.ts.
-    standard: "warn",
     ...overrides,
   }
 }
@@ -144,13 +141,23 @@ function rulesOf(
     .map((i) => i.rule)
 }
 
+/**
+ * What blocks, outside the preview standard. These fixtures are not built on
+ * the frame, so the standard stops every one of them; a document that follows
+ * it is held to the whole validator in preview-standard.test.ts.
+ */
+function blocksOutsideStandard(input: PreviewValidationInput): Array<string> {
+  const standard: ReadonlyArray<string> = STANDARD_RULES
+  return rulesOf(input, "block").filter((rule) => !standard.includes(rule))
+}
+
 // ── structure blocks ─────────────────────────────────────────────────────────
 
 describe("validatePreviewPair — structure", () => {
-  it("passes a valid pair with zero block issues", () => {
-    const result = validatePreviewPair(makeInput())
-    expect(result.issues.filter((i) => i.severity === "block")).toEqual([])
-    expect(result.passed).toBe(true)
+  it("fails a valid pair on the preview standard alone", () => {
+    const input = makeInput()
+    expect(blocksOutsideStandard(input)).toEqual([])
+    expect(validatePreviewPair(input).passed).toBe(false)
   })
 
   it("blocks when data-theme does not match the file role", () => {
@@ -2530,7 +2537,7 @@ describe("validatePreviewPair — markup and CSS edge cases", () => {
       darkRaw: single("dark"),
       expectedLogoSrc: "/logos/demo.png",
     })
-    expect(rulesOf(input, "block")).toEqual([])
+    expect(blocksOutsideStandard(input)).toEqual([])
   })
 
   it("keeps CSS rule attribution sane when a declaration embeds a brace in a string", () => {

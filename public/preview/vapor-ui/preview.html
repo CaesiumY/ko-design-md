@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vapor UI preview</title>
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
@@ -138,6 +139,17 @@
     --vp-mock-dot-bg: var(--vp-gray-300);
     --vp-wordmark-from: var(--vp-blue-500);
     --vp-wordmark-to: var(--vp-violet-300);
+
+    --vp-font-body: "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+    /* 틀 */
+    --pv-font: var(--vp-font-body);
+    --pv-ink: var(--vp-fg-secondary-200);
+    --pv-ink-muted: var(--vp-fg-hint-100);
+    --pv-canvas: var(--vp-page-bg);
+    --pv-surface: var(--vp-surface-bg);
+    --pv-line: var(--vp-border-normal);
+    --pv-radius: 8px;
   }
 :root:where([data-theme="light"]) { --vp-orange-600:  oklch(0.503 0.188 33); --vp-orange-700:  oklch(0.439 0.180 29); }
 
@@ -190,43 +202,6 @@
   .hero .cta-row { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 
 
-  /* === Section frame === */
-  .section { padding: 80px 0; border-top: 1px solid var(--vp-border-normal); }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-bottom: 24px;
-    border-bottom: 2px solid var(--vp-fg-secondary-200);
-    margin-bottom: 40px;
-  }
-  .section-head .num {
-    color: var(--vp-fg-primary-100);
-    font-weight: 800;
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .section-head h2 {
-    font-size: 32px;
-    line-height: 48px;
-    letter-spacing: -0.1px;
-    font-weight: 700;
-    margin: 0;
-    color: var(--vp-fg-secondary-200);
-    min-width: 0;
-  }
-  .section-head .caption {
-    margin-left: auto;
-    color: var(--vp-fg-hint-100);
-    font-size: 12px;
-    line-height: 18px;
-    overflow-wrap: anywhere;
-  }
-
-  /* === Color swatches === */
-  .palette-row { margin-top: 24px; }
-  .palette-row + .palette-row { margin-top: 40px; }
   .row-label {
     font-size: 12px;
     line-height: 18px;
@@ -266,6 +241,7 @@
     transition: opacity 150ms ease;
     pointer-events: none;
   }
+  .vp-btn[data-focus-demo] { outline: 2px solid var(--vp-fg-normal-200); outline-offset: 2px; }
   .vp-btn:hover::before, .vp-btn.is-hover::before { opacity: 0.08; }
   .vp-btn:active::before, .vp-btn.is-active::before { opacity: 0.16; }
 
@@ -330,15 +306,7 @@
   .vp-badge-warning { background: var(--vp-badge-warning-bg); color: var(--vp-badge-warning-fg); }
   .vp-badge-danger  { background: var(--vp-badge-danger-bg); color: var(--vp-badge-danger-fg); }
 
-  /* === Card / Form / Input === */
-  .vp-card {
-    background: var(--vp-surface-bg);
-    border: 1px solid var(--vp-border-normal);
-    border-radius: 8px;
-    padding: 24px;
-    min-width: 0;
-  }
-  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  /* === Form / Input === */
 
   .vp-input {
     width: 100%;
@@ -574,6 +542,10 @@
     gap: 12px;
   }
   .control-line { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; }
+  .control-row + .row-label { margin-top: 24px; }
+  .ctl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  label.control-line, .vp-radio-card { position: relative; }
+  label.control-line:has(.ctl-input) { cursor: pointer; }
 
   .vp-checkbox {
     width: 16px;
@@ -587,11 +559,13 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .vp-checkbox.checked {
+  .vp-checkbox.checked,
+  .ctl-input:checked + .vp-checkbox {
     background: var(--vp-bg-primary-200);
     box-shadow: none;
   }
-  .vp-checkbox.checked svg { display: block; }
+  .vp-checkbox.checked svg,
+  .ctl-input:checked + .vp-checkbox svg { display: block; }
   .vp-checkbox svg { display: none; width: 8px; height: 8px; }
 
   .vp-radio {
@@ -606,11 +580,13 @@
     align-items: center;
     justify-content: center;
   }
-  .vp-radio.checked {
+  .vp-radio.checked,
+  .ctl-input:checked + .vp-radio {
     background: var(--vp-bg-primary-200);
     box-shadow: none;
   }
-  .vp-radio.checked::after {
+  .vp-radio.checked::after,
+  .ctl-input:checked + .vp-radio::after {
     content: "";
     width: 6px;
     height: 6px;
@@ -627,7 +603,8 @@
     flex-shrink: 0;
     transition: background-color 120ms cubic-bezier(.4, 0, .2, 1);
   }
-  .vp-switch.on { background: var(--vp-bg-primary-200); }
+  .vp-switch.on,
+  .ctl-input:checked + .vp-switch { background: var(--vp-bg-primary-200); }
   .vp-switch::after {
     content: "";
     position: absolute;
@@ -640,7 +617,8 @@
     box-shadow: var(--vp-shadow-md);
     transition: transform 120ms cubic-bezier(.4, 0, .2, 1);
   }
-  .vp-switch.on::after { transform: translateX(16px); }
+  .vp-switch.on::after,
+  .ctl-input:checked + .vp-switch::after { transform: translateX(16px); }
 
   /* === Radio card === */
   .radiocard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
@@ -657,7 +635,7 @@
     min-width: 0;
   }
   .vp-radio-card:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--vp-gray-900) 32%, transparent); }
-  .vp-radio-card.checked {
+  .vp-radio-card:has(.ctl-input:checked) {
     box-shadow: inset 0 0 0 1px var(--vp-border-primary);
     background: var(--vp-bg-primary-100);
   }
@@ -699,7 +677,7 @@
     white-space: nowrap;
   }
   .vp-tab:hover { color: var(--vp-fg-secondary-200); }
-  .vp-tab.active {
+  .vp-tab[aria-selected="true"] {
     color: var(--vp-fg-primary-100);
     border-bottom-color: var(--vp-border-primary);
   }
@@ -1145,14 +1123,6 @@
     color: var(--vp-fg-secondary-200);
   }
 
-  /* === Components two-up === */
-  .two-up {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
-  }
-
   .stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
   /* === Top strip === */
@@ -1189,13 +1159,8 @@
   @media (max-width: 880px) {
     .hero h1 { font-size: 48px; line-height: 56px; }
     .hero .subtitle { font-size: 18px; line-height: 26px; }
-    .card-grid, .two-up, .radiocard-grid { grid-template-columns: minmax(0, 1fr); }
-    .section { padding: 48px 0; }
+    .radiocard-grid { grid-template-columns: minmax(0, 1fr); }
     .hero { padding: 48px 0 32px; }
-  }
-
-  @media (max-width: 720px) {
-    .section-head .caption { margin-left: 0; width: 100%; }
   }
 
   @media (max-width: 480px) {
@@ -1327,118 +1292,203 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
-  <!-- 상단 스트립 — 워드마크 (그라디언트는 워드마크 한정 예외) -->
-  <header class="strip">
-    <div class="container">
-      <div class="row">
-        <span class="brand-lockup">
-          <img class="brand-logo" src="/logos/goorm.webp" alt="goorm" height="28">
-          <span class="wordmark">Vapor UI</span>
-        </span>
-        <span style="color: var(--vp-fg-hint-100); font-size: 12px;">@vapor-ui/core</span>
-        <div class="right">
-          <span class="text-meta-caps" style="font-size: 11px; letter-spacing: 0.18em;"><span data-theme-text="">PREVIEW · LIGHT</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">PREVIEW · DARK</span></template></span>
-          <span class="vp-badge vp-badge-primary">Token-driven</span>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="strip">
+      <div class="container">
+        <div class="row">
+          <span class="brand-lockup">
+            <img class="brand-logo" src="/logos/goorm.webp" alt="goorm" height="28">
+            <span class="wordmark">Vapor UI</span>
+          </span>
+          <span style="color: var(--vp-fg-hint-100); font-size: 12px;">@vapor-ui/core</span>
+          <div class="right">
+            <span class="text-meta-caps" style="font-size: 11px; letter-spacing: 0.18em;"><span data-theme-text="">PREVIEW · LIGHT</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">PREVIEW · DARK</span></template></span>
+            <span class="vp-badge vp-badge-primary">Token-driven</span>
+          </div>
         </div>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="container">
+        <img class="hero-logo" src="/logos/goorm.webp" alt="구름" height="64">
+        <p class="eyebrow"><span data-theme-text="">goorm Design System · Light-first</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">goorm Design System · Dark</span></template></p>
+        <h1>Vapor UI</h1>
+        <p class="subtitle">구름의 디자인 시스템</p>
+        <div class="cta-row">
+          <button class="vp-btn vp-btn-xl vp-btn-primary" type="button">시작하기</button>
+          <button class="vp-btn vp-btn-xl vp-btn-secondary" type="button">컴포넌트 둘러보기</button>
+          <button class="vp-btn vp-btn-xl vp-btn-primary-ghost" type="button">GitHub →</button>
+        </div>
+
       </div>
     </div>
   </header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <img class="hero-logo" src="/logos/goorm.webp" alt="구름" height="64">
-      <p class="eyebrow"><span data-theme-text="">goorm Design System · Light-first</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">goorm Design System · Dark</span></template></p>
-      <h1>Vapor UI</h1>
-      <p class="subtitle">구름의 디자인 시스템</p>
-      <div class="cta-row">
-        <button class="vp-btn vp-btn-xl vp-btn-primary" type="button">시작하기</button>
-        <button class="vp-btn vp-btn-xl vp-btn-secondary" type="button">컴포넌트 둘러보기</button>
-        <button class="vp-btn vp-btn-xl vp-btn-primary-ghost" type="button">GitHub →</button>
-      </div>
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">goorm 콘솔 / 컨테이너 목록 — 목업 표 th 12px (가정)</p>
+        <p class="catalog-dummy">콘솔 화면은 레이아웃 시연용 더미 데이터입니다. 컨테이너 이름·상태·메모리와 총 사용량은 발명값이며, 실제 goorm 콘솔의 화면이나 요금제 한도가 아닙니다.</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="mock-frame">
+            <div class="mock-screen">
+              <div class="mock-titlebar">
+                <div class="dots"><span></span><span></span><span></span></div>
+                <span class="path">console.goorm.io / projects / vapor-ui</span>
+              </div>
+              <div class="mock-tabs">
+                <div class="mock-tab active">개요</div>
+                <div class="mock-tab">컨테이너</div>
+                <div class="mock-tab">멤버</div>
+                <div class="mock-tab">설정</div>
+              </div>
+              <div class="mock-body">
+                <p class="mock-h1">컨테이너 목록</p>
+                <p class="mock-sub">현재 활성화된 컨테이너 4개 · 총 사용량 12.4GB / 50GB</p>
 
-    </div>
-  </section>
+                <div class="mock-toolbar">
+                  <button class="vp-btn vp-btn-md vp-btn-primary" type="button">＋ 새 컨테이너</button>
+                  <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">필터</button>
+                  <input class="vp-input" type="search" placeholder="컨테이너 이름으로 검색" style="max-width: 280px; margin-left: auto;">
+                </div>
 
-  <!-- 01 BUTTONS -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">01.</span>
-        <h2>Button · IconButton</h2>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">SIZE · sm 24 / md 32 / lg 40 / xl 48</p>
-        <div class="btn-group">
-          <button class="vp-btn vp-btn-sm vp-btn-primary" type="button">저장</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
-          <button class="vp-btn vp-btn-lg vp-btn-primary" type="button">저장</button>
-          <button class="vp-btn vp-btn-xl vp-btn-primary" type="button">저장</button>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">VARIANT · primary / outline / ghost / secondary</p>
-        <div class="btn-group">
-          <button class="vp-btn vp-btn-md vp-btn-primary" type="button">primary</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary-outline" type="button">outline</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary-ghost" type="button">ghost</button>
-          <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">secondary</button>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">VARIANT · danger / danger-outline / contrast</p>
-        <div class="btn-group">
-          <button class="vp-btn vp-btn-md vp-btn-danger" type="button">삭제</button>
-          <button class="vp-btn vp-btn-md vp-btn-danger-outline" type="button">삭제</button>
-          <button class="vp-btn vp-btn-md vp-btn-contrast" type="button">닫기</button>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">STATE · default / hover / active / disabled</p>
-        <div class="btn-group">
-          <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary is-hover" type="button">호버</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary is-active" type="button">눌림</button>
-          <button class="vp-btn vp-btn-md vp-btn-primary" type="button" disabled="">비활성</button>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">ICON BUTTON · 32×32 (md) · radius 300 · hover 오버레이</p>
-        <div class="btn-group">
-          <button class="vp-icon-btn" type="button" aria-label="좋아요">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-          </button>
-          <button class="vp-icon-btn" type="button" aria-label="설정">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          </button>
-          <button class="vp-icon-btn" type="button" aria-label="더 보기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-          </button>
-          <button class="vp-icon-btn" type="button" aria-label="닫기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          </button>
+                <div class="mock-table-wrap">
+                  <table class="mock-table">
+                    <thead>
+                      <tr>
+                        <th>이름</th>
+                        <th>스택</th>
+                        <th>상태</th>
+                        <th>마지막 실행</th>
+                        <th class="num" style="text-align:right;">메모리</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>vapor-design-tokens</strong></td>
+                        <td>Node.js 20</td>
+                        <td><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td>방금 전</td>
+                        <td class="num" style="text-align:right;">512 MB</td>
+                      </tr>
+                      <tr>
+                        <td><strong>vapor-ui-docs</strong></td>
+                        <td>Next.js 15</td>
+                        <td><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td>3분 전</td>
+                        <td class="num" style="text-align:right;">1.2 GB</td>
+                      </tr>
+                      <tr>
+                        <td><strong>color-generator-test</strong></td>
+                        <td>Python 3.12</td>
+                        <td><span class="vp-badge vp-badge-warning">대기 중</span></td>
+                        <td>2시간 전</td>
+                        <td class="num" style="text-align:right;">256 MB</td>
+                      </tr>
+                      <tr>
+                        <td><strong>icons-storybook</strong></td>
+                        <td>Node.js 20</td>
+                        <td><span class="vp-badge vp-badge-danger">실패</span></td>
+                        <td>어제</td>
+                        <td class="num" style="text-align:right;">— MB</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 02 FORM · 입력 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">02.</span>
-        <h2>Form · 입력</h2>
-        <span class="caption">TextInput · Textarea · Select · MultiSelect · InputGroup · Field</span>
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">SIZE · sm 24 / md 32 / lg 40 / xl 48</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-btn vp-btn-sm vp-btn-primary" type="button">저장</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
+            <button class="vp-btn vp-btn-lg vp-btn-primary" type="button">저장</button>
+            <button class="vp-btn vp-btn-xl vp-btn-primary" type="button">저장</button>
+          </div>
+        </div>
       </div>
+      <div class="pv-cell">
+        <p class="pv-label">VARIANT · primary / outline / ghost / secondary</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-btn vp-btn-md vp-btn-primary" type="button">primary</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary-outline" type="button">outline</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary-ghost" type="button">ghost</button>
+            <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">secondary</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">VARIANT · danger / danger-outline / contrast</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-btn vp-btn-md vp-btn-danger" type="button">삭제</button>
+            <button class="vp-btn vp-btn-md vp-btn-danger-outline" type="button">삭제</button>
+            <button class="vp-btn vp-btn-md vp-btn-contrast" type="button">닫기</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">STATE · default / hover / active / disabled</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary is-hover" type="button">호버</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary is-active" type="button">눌림</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary" type="button" disabled="">비활성</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">ICON BUTTON · 32×32 (md) · radius 300 · hover 오버레이</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-icon-btn" type="button" aria-label="좋아요">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </button>
+            <button class="vp-icon-btn" type="button" aria-label="설정">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <button class="vp-icon-btn" type="button" aria-label="더 보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+            </button>
+            <button class="vp-icon-btn" type="button" aria-label="닫기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">FOCUS RING — 2px foreground-normal-200 + 2px offset</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="vp-btn vp-btn-md vp-btn-primary" type="button" data-focus-demo>포커스</button>
+            <button class="vp-btn vp-btn-md vp-btn-secondary" type="button" data-focus-demo>포커스</button>
+            <button class="vp-btn vp-btn-md vp-btn-primary-outline" type="button" data-focus-demo>포커스</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <div class="card-grid">
-        <div class="vp-card">
-          <p class="row-label">TEXT INPUT · idle / focused / error</p>
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">TEXT INPUT · idle / focused / error</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="field-stack">
             <div class="vp-field">
               <label for="vp-i1">이메일</label>
@@ -1457,9 +1507,10 @@
             </div>
           </div>
         </div>
-
-        <div class="vp-card">
-          <p class="row-label">FIELD · validation (error / success)</p>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">FIELD · validation (error / success)</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="field-stack">
             <div class="vp-field">
               <label for="vp-fa">워크스페이스 이름</label>
@@ -1481,18 +1532,20 @@
             </div>
           </div>
         </div>
-
-        <div class="vp-card">
-          <p class="row-label">TEXTAREA · resize vertical</p>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TEXTAREA · resize vertical</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="vp-field">
             <label for="vp-ta">릴리스 노트</label>
             <textarea id="vp-ta" class="vp-textarea focused" placeholder="변경 사항을 입력한다.">릴리스 노트를 여기에 적는다. 여러 줄 입력은 세로로만 늘어나고 가로 크기는 컨테이너를 따른다.</textarea>
             <p class="helper">line-height 22px · padding 6 12</p>
           </div>
         </div>
-
-        <div class="vp-card">
-          <p class="row-label">SELECT · default / placeholder / open · MULTISELECT</p>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">SELECT · default / placeholder / open · MULTISELECT</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="field-stack" style="max-width: none;">
             <div class="vp-field">
               <label>런타임 스택 (default)</label>
@@ -1545,18 +1598,12 @@
     </div>
   </section>
 
-  <!-- 03 SELECTION · 선택 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">03.</span>
-        <h2>Selection · 선택</h2>
-        <span class="caption">Checkbox · Radio · Switch · RadioCard</span>
-      </div>
-
-      <div class="card-grid">
-        <div class="vp-card">
-          <p class="row-label">CHECKBOX · RADIO · SWITCH</p>
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">CHECKBOX · RADIO · SWITCH</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="control-row">
             <label class="control-line">
               <span class="vp-checkbox checked" aria-hidden="true">
@@ -1585,19 +1632,45 @@
               <span>주간 활동 리포트 받기</span>
             </label>
           </div>
+          <p class="row-label">직접 선택</p>
+          <div class="control-row">
+            <label class="control-line">
+              <input class="ctl-input" type="checkbox" checked>
+              <span class="vp-checkbox" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+              <span>약관에 동의한다</span>
+            </label>
+            <label class="control-line">
+              <input class="ctl-input" type="radio" name="vp-billing" checked>
+              <span class="vp-radio" aria-hidden="true"></span>
+              <span>월간 결제</span>
+            </label>
+            <label class="control-line">
+              <input class="ctl-input" type="radio" name="vp-billing">
+              <span class="vp-radio" aria-hidden="true"></span>
+              <span>연간 결제</span>
+            </label>
+            <label class="control-line">
+              <input class="ctl-input" type="checkbox" role="switch">
+              <span class="vp-switch" aria-hidden="true"></span>
+              <span>주간 활동 리포트 받기</span>
+            </label>
+          </div>
         </div>
-
-        <div class="vp-card">
-          <p class="row-label">RADIO CARD · default / checked</p>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">RADIO CARD · default / checked</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="radiocard-grid">
-            <label class="vp-radio-card checked">
-              <span class="vp-radio checked" aria-hidden="true" style="margin-top: 1px;"></span>
+            <label class="vp-radio-card">
+              <input class="ctl-input" type="radio" name="vp-start" checked>
+              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
               <span class="rc-body">
                 <span class="rc-title">Cloud IDE</span>
                 <span class="rc-desc">브라우저에서 바로 컨테이너를 띄워 개발한다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
+              <input class="ctl-input" type="radio" name="vp-start">
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
               <span class="rc-body">
                 <span class="rc-title">로컬 연결</span>
@@ -1605,6 +1678,7 @@
               </span>
             </label>
             <label class="vp-radio-card">
+              <input class="ctl-input" type="radio" name="vp-start">
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
               <span class="rc-body">
                 <span class="rc-title">팀 워크스페이스</span>
@@ -1612,6 +1686,7 @@
               </span>
             </label>
             <label class="vp-radio-card">
+              <input class="ctl-input" type="radio" name="vp-start">
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
               <span class="rc-body">
                 <span class="rc-title">템플릿에서 시작</span>
@@ -1624,19 +1699,13 @@
     </div>
   </section>
 
-  <!-- 04 NAVIGATION · 내비게이션 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">04.</span>
-        <h2>Navigation · 내비게이션</h2>
-        <span class="caption">Tabs · Breadcrumb · Menu · NavigationMenu · Pagination</span>
-      </div>
-
-      <div class="card-grid">
-        <div class="vp-card">
-          <p class="row-label">BREADCRUMB</p>
-          <nav class="vp-breadcrumb" aria-label="breadcrumb" style="margin-bottom: 28px;">
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">BREADCRUMB</p>
+        <div class="pv-stage">
+          <nav class="vp-breadcrumb" aria-label="breadcrumb">
             <a href="#">콘솔</a>
             <span class="sep">/</span>
             <a href="#">vapor-ui</a>
@@ -1645,16 +1714,22 @@
             <span class="sep">/</span>
             <span class="current" aria-current="page">vapor-design-tokens</span>
           </nav>
-
-          <p class="row-label">TABS · line 변형의 active 인디케이터는 2px</p>
-          <div class="vp-tabs">
-            <button class="vp-tab active" type="button">개요</button>
-            <button class="vp-tab" type="button">컨테이너</button>
-            <button class="vp-tab" type="button">멤버</button>
-            <button class="vp-tab" type="button">설정</button>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TABS · line 변형의 active 인디케이터는 2px</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="vp-tabs" role="tablist" aria-label="프로젝트" data-pv-toggle="aria-selected">
+            <button class="vp-tab" type="button" role="tab" data-pv-option aria-selected="true">개요</button>
+            <button class="vp-tab" type="button" role="tab" data-pv-option aria-selected="false">컨테이너</button>
+            <button class="vp-tab" type="button" role="tab" data-pv-option aria-selected="false">멤버</button>
+            <button class="vp-tab" type="button" role="tab" data-pv-option aria-selected="false">설정</button>
           </div>
-
-          <p class="row-label" style="margin-top: 28px;">PAGINATION</p>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">PAGINATION</p>
+        <div class="pv-stage">
           <nav class="vp-pagination" aria-label="pagination">
             <button class="vp-page" type="button" disabled="" aria-label="이전">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1669,53 +1744,52 @@
             </button>
           </nav>
         </div>
-
-        <div class="vp-card">
-          <div class="two-up" style="gap: 20px;">
-            <div style="min-width: 0;">
-              <p class="row-label">NAVIGATION MENU · 사이드바</p>
-              <nav class="vp-navmenu" aria-label="사이드바">
-                <span class="nav-section">워크스페이스</span>
-                <a class="vp-nav-item active" href="#">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                  개요
-                </a>
-                <a class="vp-nav-item" href="#">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                  컨테이너
-                </a>
-                <a class="vp-nav-item" href="#">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
-                  멤버
-                </a>
-                <span class="nav-section">시스템</span>
-                <a class="vp-nav-item" href="#">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                  설정
-                </a>
-              </nav>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">NAVIGATION MENU · 사이드바</p>
+        <div class="pv-stage pv-stage--stack">
+          <nav class="vp-navmenu" aria-label="사이드바">
+            <span class="nav-section">워크스페이스</span>
+            <a class="vp-nav-item active" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              개요
+            </a>
+            <a class="vp-nav-item" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+              컨테이너
+            </a>
+            <a class="vp-nav-item" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+              멤버
+            </a>
+            <span class="nav-section">시스템</span>
+            <a class="vp-nav-item" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              설정
+            </a>
+          </nav>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">MENU · 드롭다운</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="vp-menu">
+            <div class="vp-menu-item active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+              이름 변경
             </div>
-            <div style="min-width: 0;">
-              <p class="row-label">MENU · 드롭다운</p>
-              <div class="vp-menu">
-                <div class="vp-menu-item active">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
-                  이름 변경
-                </div>
-                <div class="vp-menu-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  복제
-                </div>
-                <div class="vp-menu-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><polyline points="12 12 12 21"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
-                  내보내기
-                </div>
-                <div class="vp-menu-sep"></div>
-                <div class="vp-menu-item danger">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  삭제
-                </div>
-              </div>
+            <div class="vp-menu-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              복제
+            </div>
+            <div class="vp-menu-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><polyline points="12 12 12 21"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
+              내보내기
+            </div>
+            <div class="vp-menu-sep"></div>
+            <div class="vp-menu-item danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              삭제
             </div>
           </div>
         </div>
@@ -1723,103 +1797,94 @@
     </div>
   </section>
 
-  <!-- 05 DATA · 데이터 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">05.</span>
-        <h2>Data · 데이터</h2>
-        <span class="caption">Avatar · Table</span>
-      </div>
-
-      <p class="catalog-dummy">멤버 표와 아바타는 레이아웃 시연용 더미 데이터입니다. Vapor Squad 리더 최준영·CDO 이태성은 goorm 공식 블로그가 공개한 실제 직함이나, 계정 상태와 컨테이너 수는 발명값이고 김지원·박서연은 가상의 인물입니다.</p>
-
-      <div class="palette-row">
-        <p class="row-label">AVATAR · 이니셜 / 이미지 · 32px (lg 40px)</p>
-        <div class="avatar-row">
-          <span class="vp-avatar" aria-label="최준영">최</span>
-          <span class="vp-avatar" aria-label="이태성">이</span>
-          <span class="vp-avatar" aria-label="goorm"><img src="/logos/goorm.webp" alt="goorm"></span>
-          <span class="vp-avatar lg" aria-label="Vapor Squad">VS</span>
-          <span class="vp-avatar lg" aria-label="goorm"><img src="/logos/goorm.webp" alt="goorm"></span>
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">AVATAR · 이니셜 / 이미지 · 32px (lg 40px)</p>
+        <p class="catalog-dummy">멤버 표와 아바타는 레이아웃 시연용 더미 데이터입니다. Vapor Squad 리더 최준영·CDO 이태성은 goorm 공식 블로그가 공개한 실제 직함이나, 계정 상태와 컨테이너 수는 발명값이고 김지원·박서연은 가상의 인물입니다.</p>
+        <div class="pv-stage">
+          <div class="avatar-row">
+            <span class="vp-avatar" aria-label="최준영">최</span>
+            <span class="vp-avatar" aria-label="이태성">이</span>
+            <span class="vp-avatar" aria-label="goorm"><img src="/logos/goorm.webp" alt="goorm"></span>
+            <span class="vp-avatar lg" aria-label="Vapor Squad">VS</span>
+            <span class="vp-avatar lg" aria-label="goorm"><img src="/logos/goorm.webp" alt="goorm"></span>
+          </div>
         </div>
       </div>
-
-      <div class="palette-row">
-        <p class="row-label">TABLE · th 14px / 500 · padding 8/24 · badge 셀</p>
-        <div class="table-wrap">
-          <table class="vp-table">
-            <thead>
-              <tr>
-                <th>멤버</th>
-                <th>역할</th>
-                <th>상태</th>
-                <th class="num">컨테이너</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <span class="cell-user">
-                    <span class="vp-avatar" aria-hidden="true">최</span>
-                    <span>최준영</span>
-                  </span>
-                </td>
-                <td>Vapor Squad 리더</td>
-                <td><span class="vp-badge vp-badge-success">활성</span></td>
-                <td class="num">12</td>
-              </tr>
-              <tr>
-                <td>
-                  <span class="cell-user">
-                    <span class="vp-avatar" aria-hidden="true">이</span>
-                    <span>이태성</span>
-                  </span>
-                </td>
-                <td>CDO</td>
-                <td><span class="vp-badge vp-badge-success">활성</span></td>
-                <td class="num">8</td>
-              </tr>
-              <tr>
-                <td>
-                  <span class="cell-user">
-                    <span class="vp-avatar" aria-hidden="true">김</span>
-                    <span>김지원</span>
-                  </span>
-                </td>
-                <td>Frontend</td>
-                <td><span class="vp-badge vp-badge-warning">초대 대기</span></td>
-                <td class="num">3</td>
-              </tr>
-              <tr>
-                <td>
-                  <span class="cell-user">
-                    <span class="vp-avatar" aria-hidden="true">박</span>
-                    <span>박서연</span>
-                  </span>
-                </td>
-                <td>Design</td>
-                <td><span class="vp-badge vp-badge-danger">정지</span></td>
-                <td class="num">0</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">TABLE · th 14px / 500 · padding 8/24 · badge 셀</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="table-wrap">
+            <table class="vp-table">
+              <thead>
+                <tr>
+                  <th>멤버</th>
+                  <th>역할</th>
+                  <th>상태</th>
+                  <th class="num">컨테이너</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="cell-user">
+                      <span class="vp-avatar" aria-hidden="true">최</span>
+                      <span>최준영</span>
+                    </span>
+                  </td>
+                  <td>Vapor Squad 리더</td>
+                  <td><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td class="num">12</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cell-user">
+                      <span class="vp-avatar" aria-hidden="true">이</span>
+                      <span>이태성</span>
+                    </span>
+                  </td>
+                  <td>CDO</td>
+                  <td><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td class="num">8</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cell-user">
+                      <span class="vp-avatar" aria-hidden="true">김</span>
+                      <span>김지원</span>
+                    </span>
+                  </td>
+                  <td>Frontend</td>
+                  <td><span class="vp-badge vp-badge-warning">초대 대기</span></td>
+                  <td class="num">3</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cell-user">
+                      <span class="vp-avatar" aria-hidden="true">박</span>
+                      <span>박서연</span>
+                    </span>
+                  </td>
+                  <td>Design</td>
+                  <td><span class="vp-badge vp-badge-danger">정지</span></td>
+                  <td class="num">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 06 OVERLAY / FEEDBACK -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">06.</span>
-        <h2>Overlay · 오버레이 / Feedback · 피드백</h2>
-        <span class="caption">Callout · Tooltip · Popover · Sheet · Dialog · Toast</span>
-      </div>
-
-      <div class="two-up">
-        <div class="stack">
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">Callout</p>
+        <div class="pv-stage pv-stage--stack">
           <div class="vp-callout vp-callout-primary">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="16" x2="12" y2="11"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
             <div class="ct-body">
@@ -1848,189 +1913,101 @@
               <span>colors_and_type.css에서 정의되지 않은 변수를 참조했다. 빌드 로그를 확인한다.</span>
             </div>
           </div>
-
-          <div class="vp-card">
-            <p class="row-label">TOAST — success · danger · 닫기</p>
-            <div class="stack" style="gap: 12px;">
-              <div class="vp-toast success">
-                <span class="toast-msg">컨테이너가 시작되었다.</span>
-                <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
-              </div>
-              <div class="vp-toast danger">
-                <span class="toast-msg">빌드에 실패했다. 로그를 확인한다.</span>
-                <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
-              </div>
-            </div>
-          </div>
         </div>
-
-        <div class="stack">
-          <div class="vp-card">
-            <p class="row-label">TOOLTIP — solid contrast-200 + 흰 텍스트</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; padding: 16px 0;">
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
-                <span class="vp-tooltip">삭제하면 복구할 수 없습니다</span>
-                <button class="vp-btn vp-btn-md vp-btn-danger-outline" type="button">삭제</button>
-              </div>
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
-                <span class="vp-tooltip">단축키 Cmd + S로 저장</span>
-                <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
-              </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TOAST — success · danger · 닫기</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="stack" style="gap: 12px;">
+            <div class="vp-toast success">
+              <span class="toast-msg">컨테이너가 시작되었다.</span>
+              <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
-          </div>
-
-          <div class="vp-card">
-            <p class="row-label">POPOVER — radius 300 · shadow-md · min-width 200</p>
-            <div class="vp-popover">
-              <p class="pop-title">컨테이너를 중지할까요?</p>
-              <p class="pop-body">중지하면 실행 중인 작업이 종료된다. 저장되지 않은 변경 사항은 사라질 수 있다.</p>
-              <div class="pop-footer">
-                <button class="vp-btn vp-btn-sm vp-btn-secondary" type="button">취소</button>
-                <button class="vp-btn vp-btn-sm vp-btn-primary" type="button">중지</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="vp-card">
-            <p class="row-label">FOCUS RING — 2px foreground-normal-200 + 2px offset</p>
-            <div class="btn-group">
-              <button class="vp-btn vp-btn-md vp-btn-primary" type="button" style="outline: 2px solid var(--vp-fg-normal-200); outline-offset: 2px;">포커스</button>
-              <button class="vp-btn vp-btn-md vp-btn-secondary" type="button" style="outline: 2px solid var(--vp-fg-normal-200); outline-offset: 2px;">포커스</button>
-              <button class="vp-btn vp-btn-md vp-btn-primary-outline" type="button" style="outline: 2px solid var(--vp-fg-normal-200); outline-offset: 2px;">포커스</button>
+            <div class="vp-toast danger">
+              <span class="toast-msg">빌드에 실패했다. 로그를 확인한다.</span>
+              <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
           </div>
         </div>
       </div>
-
-      <div class="palette-row">
-        <p class="row-label">DIALOG — scrim 검정 32% · radius 300 · 폭 500 (md)</p>
-        <div class="vp-dialog-scrim">
-          <div class="vp-dialog">
-            <p class="dlg-title">컨테이너를 삭제할까요?</p>
-            <p class="dlg-body">vapor-design-tokens 컨테이너와 연결된 볼륨이 영구히 삭제된다. 이 작업은 되돌릴 수 없다.</p>
-            <div class="dlg-actions">
-              <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">취소</button>
-              <button class="vp-btn vp-btn-md vp-btn-danger" type="button">삭제</button>
+      <div class="pv-cell">
+        <p class="pv-label">TOOLTIP — solid contrast-200 + 흰 텍스트</p>
+        <div class="pv-stage pv-stage--stack">
+          <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; padding: 16px 0;">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+              <span class="vp-tooltip">삭제하면 복구할 수 없습니다</span>
+              <button class="vp-btn vp-btn-md vp-btn-danger-outline" type="button">삭제</button>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="palette-row">
-        <p class="row-label">SHEET — 우측 슬라이드 패널</p>
-        <div class="sheet-stage">
-          <div class="stage-scrim"></div>
-          <aside class="vp-sheet">
-            <div class="sheet-header">
-              <span class="sh-title">컨테이너 설정</span>
-              <button class="vp-icon-btn" type="button" aria-label="닫기">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-              </button>
-            </div>
-            <div class="sheet-body">
-              <div class="vp-field" style="margin-bottom: 16px;">
-                <label>컨테이너 이름</label>
-                <input class="vp-input" type="text" value="vapor-design-tokens">
-              </div>
-              <div class="vp-field">
-                <label>런타임 스택</label>
-                <div class="vp-select">
-                  <span class="val">Node.js 20</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-              </div>
-            </div>
-            <div class="sheet-footer">
-              <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">취소</button>
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+              <span class="vp-tooltip">단축키 Cmd + S로 저장</span>
               <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
             </div>
-          </aside>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 07 KEY SCREEN MOCK — Cloud IDE 콘솔 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="num">07.</span>
-        <h2>Key screen — goorm 콘솔 / 컨테이너 목록</h2>
-        <span class="caption">목업 표 th 12px (가정)</span>
+      <div class="pv-cell">
+        <p class="pv-label">POPOVER — radius 300 · shadow-md · min-width 200</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="vp-popover">
+            <p class="pop-title">컨테이너를 중지할까요?</p>
+            <p class="pop-body">중지하면 실행 중인 작업이 종료된다. 저장되지 않은 변경 사항은 사라질 수 있다.</p>
+            <div class="pop-footer">
+              <button class="vp-btn vp-btn-sm vp-btn-secondary" type="button">취소</button>
+              <button class="vp-btn vp-btn-sm vp-btn-primary" type="button">중지</button>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <p class="catalog-dummy">콘솔 화면은 레이아웃 시연용 더미 데이터입니다. 컨테이너 이름·상태·메모리와 총 사용량은 발명값이며, 실제 goorm 콘솔의 화면이나 요금제 한도가 아닙니다.</p>
-
-      <div class="mock-frame">
-        <div class="mock-screen">
-          <div class="mock-titlebar">
-            <div class="dots"><span></span><span></span><span></span></div>
-            <span class="path">console.goorm.io / projects / vapor-ui</span>
-          </div>
-          <div class="mock-tabs">
-            <div class="mock-tab active">개요</div>
-            <div class="mock-tab">컨테이너</div>
-            <div class="mock-tab">멤버</div>
-            <div class="mock-tab">설정</div>
-          </div>
-          <div class="mock-body">
-            <p class="mock-h1">컨테이너 목록</p>
-            <p class="mock-sub">현재 활성화된 컨테이너 4개 · 총 사용량 12.4GB / 50GB</p>
-
-            <div class="mock-toolbar">
-              <button class="vp-btn vp-btn-md vp-btn-primary" type="button">＋ 새 컨테이너</button>
-              <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">필터</button>
-              <input class="vp-input" type="search" placeholder="컨테이너 이름으로 검색" style="max-width: 280px; margin-left: auto;">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">DIALOG — scrim 검정 32% · radius 300 · 폭 500 (md)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="vp-dialog-scrim">
+            <div class="vp-dialog">
+              <p class="dlg-title">컨테이너를 삭제할까요?</p>
+              <p class="dlg-body">vapor-design-tokens 컨테이너와 연결된 볼륨이 영구히 삭제된다. 이 작업은 되돌릴 수 없다.</p>
+              <div class="dlg-actions">
+                <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">취소</button>
+                <button class="vp-btn vp-btn-md vp-btn-danger" type="button">삭제</button>
+              </div>
             </div>
-
-            <div class="mock-table-wrap">
-              <table class="mock-table">
-                <thead>
-                  <tr>
-                    <th>이름</th>
-                    <th>스택</th>
-                    <th>상태</th>
-                    <th>마지막 실행</th>
-                    <th class="num" style="text-align:right;">메모리</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>vapor-design-tokens</strong></td>
-                    <td>Node.js 20</td>
-                    <td><span class="vp-badge vp-badge-success">실행 중</span></td>
-                    <td>방금 전</td>
-                    <td class="num" style="text-align:right;">512 MB</td>
-                  </tr>
-                  <tr>
-                    <td><strong>vapor-ui-docs</strong></td>
-                    <td>Next.js 15</td>
-                    <td><span class="vp-badge vp-badge-success">실행 중</span></td>
-                    <td>3분 전</td>
-                    <td class="num" style="text-align:right;">1.2 GB</td>
-                  </tr>
-                  <tr>
-                    <td><strong>color-generator-test</strong></td>
-                    <td>Python 3.12</td>
-                    <td><span class="vp-badge vp-badge-warning">대기 중</span></td>
-                    <td>2시간 전</td>
-                    <td class="num" style="text-align:right;">256 MB</td>
-                  </tr>
-                  <tr>
-                    <td><strong>icons-storybook</strong></td>
-                    <td>Node.js 20</td>
-                    <td><span class="vp-badge vp-badge-danger">실패</span></td>
-                    <td>어제</td>
-                    <td class="num" style="text-align:right;">— MB</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">SHEET — 우측 슬라이드 패널</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="sheet-stage">
+            <div class="stage-scrim"></div>
+            <aside class="vp-sheet">
+              <div class="sheet-header">
+                <span class="sh-title">컨테이너 설정</span>
+                <button class="vp-icon-btn" type="button" aria-label="닫기">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+              <div class="sheet-body">
+                <div class="vp-field" style="margin-bottom: 16px;">
+                  <label>컨테이너 이름</label>
+                  <input class="vp-input" type="text" value="vapor-design-tokens">
+                </div>
+                <div class="vp-field">
+                  <label>런타임 스택</label>
+                  <div class="vp-select">
+                    <span class="val">Node.js 20</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet-footer">
+                <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">취소</button>
+                <button class="vp-btn vp-btn-md vp-btn-primary" type="button">저장</button>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
     </div>
   </section>
-
+</main>
 
 </body></html>

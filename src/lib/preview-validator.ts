@@ -74,12 +74,6 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
-  // How the preview standard (ADR 0015) is held — see `checkStandard`. "block"
-  // for a preview that has moved to the standard, "warn" for one that has not
-  // yet. Required, so a caller cannot leave it out and switch the standard off
-  // without the compiler noticing; which of the two a slug gets is decided in
-  // one place, `standardSeverity` (`preview-standard-backlog.ts`).
-  standard: ValidationIssue["severity"]
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10
@@ -2447,7 +2441,8 @@ function checkDarkSheetCopy(
     "keep a colour-property rule only where a token cannot carry the " +
     "change, and let the rest go. Do not delete on sight — the dark scope " +
     "outranks light rules a same-valued copy would otherwise lose to, so " +
-    "compare the rendering before and after with `pnpm preview:dom-diff`."
+    "open the preview in dark before and after, at every width and with " +
+    "hover, press and focus, and check that nothing moved."
   issues.push(block("dark-sheet-copy", name, what + remedy))
 }
 
@@ -2586,7 +2581,7 @@ function checkStandard(
       if (seen.has(key)) continue
       seen.add(key)
       issues.push({
-        severity: problem.advisory ? "warn" : input.standard,
+        severity: problem.advisory ? "warn" : "block",
         rule: problem.rule,
         section: doc.name,
         fix: problem.fix,

@@ -6,7 +6,10 @@
 // points here and does not copy the list: `preview-standard-docs.test.ts`
 // fails the preview rules (`.claude/rules/preview.md`) for listing the titles
 // or the identifiers, and that file's comment says which forms of a copy it
-// reads. The decision itself is written out in words in ADR 0015 and the
+// reads. The /design-md author prompt and preview rubric, read by agents that
+// do not open code, each carry the list as a table, and
+// `design-md-skill-preview-standard.test.ts` holds those tables to this one.
+// The decision itself is written out in words in ADR 0015 and the
 // glossary: changing the list is changing that decision, so those two change
 // with it and nothing checks them against this file.
 
