@@ -59,6 +59,31 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad).join("\n")).toMatch(/tier constant/i)
   })
 
+  it.each([
+    [
+      "a spread inside a tier",
+      '"effort": "low"\n',
+      '"effort": "low",\n    ...{ "model": "opus", "effort": "max" }\n',
+    ],
+    [
+      "a spread at the top of the table",
+      "const TIER = {",
+      'const TIER = {\n  ...{ "probe": { "model": "opus", "effort": "high" } },',
+    ],
+  ])("catches a tier constant with %s", (_what, from, to) => {
+    const bad = GOOD.replace(from, to)
+    expect(bad).not.toBe(GOOD)
+    expect(problems(bad).join("\n")).toMatch(/not written out/)
+  })
+
+  it("names a spread phase entry instead of failing on it", () => {
+    const bad = script(
+      "phase('뽑기')\nreturn await agent('x', { phase: '뽑기', ...TIER.read })",
+      "[...[{ title: '뽑기', model: 'sonnet' }]]"
+    )
+    expect(problems(bad).join("\n")).toMatch(/has no model/)
+  })
+
   it("catches a phase whose model is not the model its agents get", () => {
     const bad = GOOD.replace("model: 'sonnet' }]", "model: 'opus' }]")
     expect(problems(bad).join("\n")).toMatch(/뽑기/)

@@ -69,6 +69,18 @@ type Literal =
   string | number | undefined | Array<Literal> | { [key: string]: Literal }
 
 /** Turns a literal-only expression into a plain value, or `undefined`. */
+// `literal` reads only plain members, so a table is held to its written
+// values only when every member is a plain key with a string or a nested table.
+const writtenOut = (e: ts.Expression): boolean =>
+  ts.isStringLiteralLike(e) ||
+  (ts.isObjectLiteralExpression(e) &&
+    e.properties.every(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
+        writtenOut(p.initializer)
+    ))
+
 const literal = (e: ts.Expression | undefined): Literal => {
   if (!e) return undefined
   if (ts.isStringLiteralLike(e)) return e.text
@@ -249,6 +261,11 @@ export function checkWorkflowScript(
   if (!tier || !ts.isObjectLiteralExpression(tier))
     return ["no literal `const TIER = { … }` tier constant"]
 
+  if (!writtenOut(tier))
+    out.push(
+      "the TIER tier constant is not written out: every tier and field needs" +
+        " a plain key and a quoted value, with no spread or computed key"
+    )
   const tierValue = literal(tier) as Record<string, WorkflowTier>
   const tierName = ts.isVariableDeclaration(tier.parent)
     ? tier.parent.name
@@ -259,16 +276,16 @@ export function checkWorkflowScript(
         ` ${JSON.stringify(tierValue)}`
     )
 
-  const phases = (literal(prop(meta, "phases")) ?? []) as Array<{
-    title?: string
-    model?: string
-  }>
+  // A spread entry reads as undefined, so it is named as a phase with no model.
+  const phases = (literal(prop(meta, "phases")) ?? []) as Array<
+    { title?: string; model?: string } | undefined
+  >
   // Required here, though Workflow takes a phase without one: it is what the
   // agent calls below are held to, so a phase and its agents cannot drift.
   for (const p of phases)
-    if (!p.model)
+    if (!p?.model)
       out.push(
-        `meta phase "${p.title}" has no model; give the tier model its agents get`
+        `meta phase "${p?.title}" has no model; give the tier model its agents get`
       )
 
   // Model names may appear only as values in TIER and in meta's phase entries.
@@ -431,7 +448,7 @@ export function checkWorkflowScript(
       return
     }
     const phase = literal(prop(opt, "phase"))
-    const entry = phases.find((p) => p.title === phase)
+    const entry = phases.find((p) => p?.title === phase)
     if (typeof phase !== "string" || !entry)
       out.push(
         `line ${line(n)}: agent() phase "${String(phase)}" is not a meta phase title`
