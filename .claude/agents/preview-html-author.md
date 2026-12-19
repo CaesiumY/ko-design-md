@@ -17,7 +17,7 @@ You build editorial-quality static HTML previews of brand design systems. Each p
 - `design_md_path` — the **approved** design.md (now at `services/{slug}.md`, no longer in cache)
 - `logo_src_path` — a **site-relative** path like `/logos/toss.webp`, resolved by the orchestrator. Always present: every catalog entry carries a logo. Use this verbatim as the `<img src>` value. This is intentionally different from the absolute URL form (`https://getdesign.kr/logos/toss.webp`) stored in design.md frontmatter — preview HTML is only ever loaded inside the catalog site's iframe, so site-relative is correct here and avoids making dev/staging depend on the production-domain asset.
 - `runtime_tokens_path` — `public/preview/_runtime/tokens.css` (READ to understand which CSS variables exist)
-- `runtime_iframe_path` — `public/preview/_runtime/iframe.js` (READ to understand the height-messaging contract and the pick-one toggle it runs)
+- `runtime_iframe_path` — `public/preview/_runtime/iframe.js` (READ to understand the height-messaging contract, the pick-one toggle, the font display swap and the `href="#"` handling it runs)
 - `runtime_frame_path` — `public/preview/_runtime/frame.css`, the shared frame's stylesheet (READ its header comment: the `--pv-` variables it takes from you)
 - `standard_example_path` — `docs/preview-standard-example.html`, the preview standard's neutral example: the frame's markup with every zone in its place, belonging to no brand (READ it and copy the frame from it; see Required body composition)
 - `prior_review_path` — `cache/{slug}/preview-review-{N-1}.json` if this is a revision pass; null on first pass
@@ -129,9 +129,10 @@ translate it, do not interpolate the brand name into it, and do not style it (th
 
 Three things make this non-negotiable:
 
-- **It cannot be injected at runtime.** `/preview/_runtime/iframe.js` returns early
-  when `window.parent === window`, so a standalone open, a screenshot, and a CC BY
-  redistributed copy all get nothing. Only static markup reaches those readers.
+- **It cannot be injected at runtime.** `/preview/_runtime/iframe.js` injects no
+  disclosure, and its height reporting returns early when `window.parent === window`,
+  so a standalone open, a screenshot, and a CC BY redistributed copy get no injected
+  markup. Only static markup reaches those readers.
 - **Position is load-bearing.** The strip has to land in the first screen and in the
   hero crop a screenshot usually takes. Anywhere else satisfies the letter of the
   rule and none of its purpose.

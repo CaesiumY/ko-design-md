@@ -315,11 +315,8 @@ describe("the preview iframe runtime — choosing one of a set", () => {
   })
 })
 
-// A brand's stylesheet that writes no `font-display` leaves the browser on
-// `auto`, which hides the text until the file arrives. The brand's file cannot
-// be edited, and a preview has no script of its own, so the shared script moves
-// the face to `swap`. jsdom has no `document.fonts`; the stand-in has the one
-// method the script reads.
+// jsdom has no `document.fonts`; the stand-in has the one method the script
+// reads.
 describe("the preview iframe runtime — fonts that arrive late", () => {
   type Face = { family: string; display: string }
 
@@ -390,9 +387,7 @@ describe("the preview iframe runtime — fonts that arrive late", () => {
   })
 })
 
-// A link that goes nowhere is written `href="#"`, so a press would otherwise
-// carry the visitor to the top of the document. A link with a fragment goes
-// where it says.
+// `.click()` is used, not a dispatched event: only it moves jsdom's address.
 describe("the preview iframe runtime — links that go nowhere", () => {
   const URL = "https://preview.test/"
 
