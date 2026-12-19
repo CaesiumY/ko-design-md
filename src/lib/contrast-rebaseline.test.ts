@@ -3,7 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { BASELINE_TABLE } from "./contrast-baseline"
 import { paletteFingerprint, paletteOf } from "./contrast-pairs"
-import { rebaseline, rewriteRecord } from "./contrast-rebaseline"
+import { rebaseline, remainingWork, rewriteRecord } from "./contrast-rebaseline"
 import { renderHeldReasons } from "./contrast-report"
 import type { RebaselineInput, RecordFiles } from "./contrast-rebaseline"
 import type { Finding } from "./contrast-report"
@@ -488,11 +488,24 @@ describe("rebaseline", () => {
     expect(got.remaining.join("\n")).toContain("did not hold the shape")
   })
 
-  it("asks for a run an earlier rebaseline on the branch added, whether or not this run joined the lists", () => {
+  it("asks for a run an earlier rebaseline added, with or without the day, when the bands did not hold", () => {
     const earlier = (input: RebaselineInput) =>
       ok(input).remaining.some((r) => r.includes("earlier rebaseline"))
     expect(earlier({ ...INPUT, measuredOn: "2026-12-19" })).toBe(true)
     expect(earlier(INPUT)).toBe(true)
+  })
+
+  it("asks for a run an earlier rebaseline added whether or not this run joined the lists", () => {
+    const earlier = (listsWritten: boolean) =>
+      remainingWork({
+        run: "222",
+        previousRun: "111",
+        dated: true,
+        listsWritten,
+        baseRead: true,
+      }).some((r) => r.includes("earlier rebaseline"))
+    expect(earlier(true)).toBe(true)
+    expect(earlier(false)).toBe(true)
   })
 
   it("says the moved rows need the base read by hand when the base's record is missing", () => {

@@ -357,7 +357,7 @@ function movedRows(before: Array<SlugTotals>, after: Array<SlugTotals>) {
  * What the rewrite does not write: the prose a person writes against the new
  * numbers. Each names where it is.
  */
-const remainingWork = (w: {
+export const remainingWork = (w: {
   run: string
   previousRun: string | null
   dated: boolean
