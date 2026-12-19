@@ -15,7 +15,7 @@ paths:
 - `.claude/skills/design-md/` 변경은 영향이 크므로 이슈에서 사전 합의. 스킬↔검증기
   배선은 `src/lib/design-md-skill-*.test.ts` 계약 테스트가 고정한다 — 프롬프트가 말하는
   임계값·규칙 id·명령·파일 경로·코드 이름을 검증기 소스나 저장소 실물과 대조하는 **배선만**
-  고정하고, 문장이 그대로 있는지만 보는 단언은 두지 않는다(#424). 예외는 둘이다 — 프롬프트가
+  고정하고, 문장이 그대로 있는지만 보는 단언은 두지 않는다. 예외는 둘이다 — 프롬프트가
   스스로 "계약 테스트가 고정한다"며 규칙을 맡긴 자리와, author 프롬프트의 면책 띠 문자열
   (`design-md-preview-disclaimer.test.ts`)이다. 배선 대조도 프롬프트에서 값을 뽑을 **기준 문구**
   (`same widths (…)`·`Capture the answers as:`·`## Stage N —` 헤딩·Stage 12 의
