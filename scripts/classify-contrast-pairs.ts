@@ -25,6 +25,7 @@
 import {
   CLASSIFIED_VERDICTS,
   PUBLISHED_PAIR_TOLERANCE,
+  WIDER_TOLERANCE,
   paletteLookup,
   readArtifactPalettes,
   renderPairTable,
@@ -40,10 +41,6 @@ import {
 } from "../src/lib/contrast-report"
 import { renderClassifiedRun } from "../src/lib/contrast-rebaseline"
 import { fail, readEntries, readFindings } from "./contrast-artifact-io"
-
-// The upper edge of the band the tolerance was read off (see
-// `PUBLISHED_PAIR_TOLERANCE`): where the next cluster of distances began.
-const WIDER_TOLERANCE = 0.005
 
 function parseArgs(argv: Array<string>): { findings: string } {
   let findings: string | undefined

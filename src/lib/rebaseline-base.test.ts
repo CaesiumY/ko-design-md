@@ -98,7 +98,7 @@ describe("checkBaseMerged", () => {
         },
       })
     )
-    expect(got).toEqual({ ok: true })
+    expect(got).toEqual({ ok: true, sha: BASE })
     expect(asked).toEqual([BASE])
   })
 })
