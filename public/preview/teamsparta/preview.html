@@ -103,6 +103,7 @@
     --cal-today-border: var(--sp-neutral-30);
     --grabber: var(--sp-neutral-20);
     --spinner: var(--sp-neutral-100);
+    --accordion-arrow: var(--sp-neutral-60);
     --skeleton: oklch(0.328 0.100 252.6 / 0.06);
     --card-shadow: 0px 8px 24px 0px oklch(0.000 0.000 0 / 0.08), 0px 0px 4px 0px oklch(0.000 0.000 0 / 0.12);
 
@@ -264,9 +265,14 @@
   .video-bar { position: absolute; left: 14px; right: 14px; bottom: 16px; height: 4px; border-radius: 50px; background: oklch(1.000 0.000 0.0 / 0.24); overflow: hidden; }
   .video-bar span { display: block; width: 36%; height: 100%; background: var(--sp-brand-default); }
   .curriculum { border: 1px solid var(--line-soft); border-radius: 16px; overflow: hidden; background: var(--surface); }
-  .week { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line-soft); }
+  .week { border-top: 1px solid var(--line-soft); }
   .week:first-child { border-top: 0; }
-  .week.active { background: var(--sp-background-subtle); }
+  .week[open] { background: var(--sp-background-subtle); }
+  .week-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 10px; gap: 10px; align-items: center; padding: 13px 16px; cursor: pointer; list-style: none; }
+  .week-head::-webkit-details-marker { display: none; }
+  .week-arrow { width: 8px; height: 8px; border-right: 1.5px solid var(--accordion-arrow); border-bottom: 1.5px solid var(--accordion-arrow); transform: translateY(-25%) rotate(45deg); }
+  .week[open] .week-arrow { transform: translateY(25%) rotate(-135deg); }
+  .week-body { display: grid; gap: 6px; padding: 0 16px 13px 54px; }
   .dot { width: 26px; height: 26px; border-radius: 50px; display: grid; place-items: center; background: var(--sp-fill-subtle); color: var(--text-2); font-size: 11px; font-weight: 800; }
   .dot.done { background: var(--sp-status-success-default); color: var(--sp-neutral-0); }
   .dot.now { background: var(--sp-brand-default); color: var(--sp-neutral-0); }
@@ -648,14 +654,14 @@
         </div>
       </div>
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">lesson player</p>
+        <p class="pv-label">lesson player, curriculum accordion</p>
         <div class="pv-stage pv-stage--stack">
           <div class="player-grid">
           <div class="video"><div class="play" aria-label="재생"></div><div class="video-bar"><span></span></div></div>
           <div class="curriculum">
-            <div class="week"><span class="dot done">1</span><div><strong>1주차 · 오리엔테이션</strong><div class="course-sub">6/6 완료</div></div></div>
-            <div class="week active"><span class="dot now">2</span><div><strong>2주차 · 프롬프트 엔지니어링</strong><div class="course-sub">5/8 완료</div></div></div>
-            <div class="week"><span class="dot">3</span><div><strong>3주차 · 자동화 프로젝트</strong><div class="course-sub">0/7 완료</div></div></div>
+            <details class="week"><summary class="week-head"><span class="dot done">1</span><div><strong>1주차 · 오리엔테이션</strong><div class="course-sub">6/6 완료</div></div><span class="week-arrow"></span></summary><div class="week-body course-sub"><span>1-1 강의 소개</span><span>1-2 학습 환경 준비</span></div></details>
+            <details class="week" open=""><summary class="week-head"><span class="dot now">2</span><div><strong>2주차 · 프롬프트 엔지니어링</strong><div class="course-sub">5/8 완료</div></div><span class="week-arrow"></span></summary><div class="week-body course-sub"><span>2-1 프롬프트의 기본 구조</span><span>2-2 역할과 맥락 정하기</span></div></details>
+            <details class="week"><summary class="week-head"><span class="dot">3</span><div><strong>3주차 · 자동화 프로젝트</strong><div class="course-sub">0/7 완료</div></div><span class="week-arrow"></span></summary><div class="week-body course-sub"><span>3-1 업무 자동화 설계</span><span>3-2 결과물 발표</span></div></details>
           </div>
           </div>
         </div>
@@ -672,7 +678,7 @@
           <div class="sheet">
             <div class="grabber"></div>
             <strong class="sheet-title">개강 알림을 받을까요?</strong>
-            <p class="course-sub">개강 하루 전에 알려 드립니다.</p>
+            <p class="course-sub">새 기수 모집 소식을 받아 보세요.</p>
             <button class="btn btn-primary" type="button">알림 받기</button>
           </div>
         </div>
