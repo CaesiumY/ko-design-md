@@ -28,11 +28,6 @@ export const UNLISTED_FONT_LOADS_FILE = "src/lib/unlisted-font-loads.ts"
 export const UNLISTED_FONT_LOADS: Readonly<
   Record<string, ReadonlyArray<string>>
 > = {
-  // BM HANNA Air: named in the design.md, which says no address is loaded for it.
-  // The cleanup that takes the load out of the preview deletes this line.
-  baemin: [
-    "https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAAir@e20aba74f42fcab03d7f743cb282a69dfe8f7077/subsets/BMHANNAAir-dynamic-subset.css",
-  ],
   // Substitute (Paperlogy) for the Sandoll Nemony2 display face, which has no address.
   chzzk: [
     "https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2",
