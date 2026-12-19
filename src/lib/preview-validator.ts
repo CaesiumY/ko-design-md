@@ -64,7 +64,8 @@ export interface PreviewValidationInput {
   // callers (`scripts/validate-preview.ts` in bulk and staging mode) pass it,
   // so no production path takes the fallback.
   served?: Array<ServedDocument>
-  // The dark variant pairing of the authored file — see `checkVariantAnchors`.
+  // The dark variant pairing of the authored file — see `checkVariantAnchors`
+  // (`preview-validator-variant-anchors.ts`).
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
@@ -282,10 +283,11 @@ function scanCss(css: string): FileScan {
  * A warn, not a block: leaving the block out breaks no spec, it is policy.
  * Whether the block actually stops anything takes a render.
  *
- * One finding per document a browser receives, like `checkServedSize` — not
- * per half. The dark half of a merged file keeps only the trailing dark sheet,
- * and the block belongs in the page sheet, so a per-half check would fire on
- * every merged preview whose dark sheet carries a transition.
+ * One finding per document a browser receives, like `checkServedSize`
+ * (`preview-validator-size.ts`) — not per half. The dark half of a merged file
+ * keeps only the trailing dark sheet, and the block belongs in the page sheet,
+ * so a per-half check would fire on every merged preview whose dark sheet
+ * carries a transition.
  */
 function checkReducedMotion(
   doc: ServedDocument,
@@ -366,8 +368,6 @@ function hasAttrValue(
   // check — a hyphen is a non-word character, so \b matches inside them.
   return new RegExp(`[\\s"']${attr}=["']${escapeRegExp(value)}["']`).test(read)
 }
-
-// ── design.md helpers ────────────────────────────────────────────────────────
 
 function coverage(html: string, values: Array<string>): CoverageMetric {
   const haystack = html.replace(/\s+/g, " ")

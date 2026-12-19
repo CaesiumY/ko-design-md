@@ -17,8 +17,8 @@ import type { PreviewValidationInput } from "./preview-validator"
 // into the `font` shorthand (`font: 700 15px/1 inherit`) it makes the
 // declaration invalid, and the browser drops it at parse time — silently, and
 // while the same rule's `color` still applies, so the page looks nearly right.
-// Unlike the grid heuristics below this is not a guess about layout: the
-// declaration is invalid by the spec, so it blocks.
+// Unlike the grid warnings (`bare-1fr`, `no-mobile-collapse`) this is not a
+// guess about layout: the declaration is invalid by the spec, so it blocks.
 const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i
 
 function fontShorthandMixesKeyword(value: string): boolean {

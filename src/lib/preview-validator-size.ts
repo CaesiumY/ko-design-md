@@ -62,13 +62,12 @@ function brotliBytes(html: string): number {
 /**
  * The size gate, weighed per download rather than per theme.
  *
- * It lives outside `checkFile` because its unit is a download, and under the
- * merged layout a download is not a half. Both themes fetch the same
- * `preview.html` carrying both stylesheets, so there is one thing to weigh and
- * one issue to report. Weighing each half would report one file twice, and
- * `brotliBytes` would weigh reconstructions nobody receives: each half holds
- * only part of the payload, so two halves under the cap can be one download
- * well over it.
+ * Its unit is a download, and under the merged layout a download is not a
+ * half. Both themes fetch the same `preview.html` carrying both stylesheets,
+ * so there is one thing to weigh and one issue to report. Weighing each half
+ * would report one file twice, and `brotliBytes` would weigh reconstructions
+ * nobody receives: each half holds only part of the payload, so two halves
+ * under the cap can be one download well over it.
  *
  * The thresholds are set for the served file and not for a half. Its brotli
  * size is what a viewer downloads, the catalogue's largest sits inside the

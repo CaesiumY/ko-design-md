@@ -3,8 +3,6 @@ import { block } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
 import type { PreviewValidationInput } from "./preview-validator"
 
-// ── dark variant anchors ─────────────────────────────────────────────────────
-//
 // A merged preview carries theme-specific prose as `<template
 // data-theme-variant="dark">`. Without `data-theme-op="insert"` the template is
 // a swap, and a swap is defined by the node in FRONT of it: the runtime

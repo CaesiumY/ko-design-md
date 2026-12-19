@@ -8,14 +8,10 @@ import type { WalkNode } from "./html-walk"
 
 // 인라인 background 를 칠하고 자기 텍스트가 없는 요소 — 오직 색을 보여주려고
 // 존재하는 요소의 수. rubric-preview.md Item 2(Color fidelity)의 "component
-// demo, not a swatch catalog" 조항을 기계화한 것이다(줄 번호가 아니라 항목으로
-// 가리키는 이유는 위 TYPE_SCALE 주석 참조). 이 규칙이 실제로 보장하는 것은
-// "인라인 style= 로 칠한 fill-only 요소가 적다"이지, 스와치 자체를 잡는 게
+// demo, not a swatch catalog" 조항을 기계화한 것이다. 이 규칙이 실제로 보장하는
+// 것은 "인라인 style= 로 칠한 fill-only 요소가 적다"이지, 스와치 자체를 잡는 게
 // 아니다 — 이 계수가 인라인 style= 속성만 읽으므로 클래스 기반 스와치
 // 그리드(배경색을 CSS 클래스로 칠하는 경우)는 이 검사에 보이지 않는다.
-//
-// 계수는 브라우저가 세는 수와 같아야 한다. preview-validator-corpus.test.ts 가
-// 배포본 전부에서 두 수의 **일치**를 검사하므로, 어긋나면 그 자리에서 실패한다.
 const SWATCH_FILL_LIMIT = 24
 
 // 병합 단일 파일은 양 테마의 fill 을 둘 다 싣고 한쪽을 CSS 로 숨긴다. 단순
@@ -34,17 +30,13 @@ const SWATCH_FILL_LIMIT = 24
 // 글자 그대로 같다: `<body>` 아래에서 인라인 style 에 background 가 있고
 // 자손을 포함한 텍스트가 비어 있는 요소를, 자기 자신을 포함해 가장 가까운
 // data-theme-only 조상에 귀속시킨다(= `closest()`). 그 테스트가 배포본 전부에서
-// 두 계수의 **일치**를 검사하므로 의미가 어긋나는 순간 CI 가 잡는다. jsdom 을
-// 런타임 의존성으로 두지 않는 것은 이 파일이 node:zlib 외에는 의존성이 없는
-// 코어이기 때문이다 — 정확성은 devDependency 인 jsdom 과의 대조로 얻는다.
+// 두 계수의 **일치**를 검사하므로 의미가 어긋나는 순간 CI 가 잡는다. 이 모듈은
+// 저장소의 html-walk 만 쓰고 jsdom 을 런타임 의존성으로 두지 않는다 — 정확성은
+// devDependency 인 jsdom 과의 대조로 얻는다.
 //
-// 남는 한계 둘:
-//   - 인라인 style= 만 읽는다. CSS 클래스로 칠한 스와치 그리드는 이 검사에
-//     보이지 않는다(SWATCH_FILL_LIMIT 주석 참조). 규칙의 정의이지 이 함수의
-//     결함이 아니다.
-//   - 닫는 태그를 생략하는 서법(`<li>`·`<p>` 를 닫지 않는 HTML)은 파서의
-//     암묵적 종료 규칙을 따르지 않으므로 DOM 과 어긋날 수 있다. 어긋나면
-//     코퍼스 테스트가 그 파일 이름과 함께 실패한다.
+// 닫는 태그를 생략하는 서법(`<li>`·`<p>` 를 닫지 않는 HTML)은 파서의 암묵적
+// 종료 규칙을 따르지 않으므로 DOM 과 어긋날 수 있다. 어긋나면 코퍼스 테스트가
+// 그 파일 이름과 함께 실패한다.
 
 interface FillData {
   isFill: boolean
@@ -53,8 +45,6 @@ interface FillData {
   /** 자손을 포함해 텍스트가 있었는가 (= `textContent.trim() !== ""`). */
   hasText: boolean
 }
-
-// ── focusable controls inside role="img" ─────────────────────────────────────
 
 // `role="img"` flattens its subtree into one picture for assistive tech, but an
 // element that is really focusable inside it still takes a Tab stop — one that

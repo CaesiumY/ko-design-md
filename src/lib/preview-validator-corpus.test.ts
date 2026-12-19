@@ -12,8 +12,9 @@ import type { PreviewHalves } from "./preview-halves"
 // `swatchFillCount` walks document structure, keeping a stack of open elements.
 // This test holds that walk to what a browser actually renders, measured with
 // jsdom over every shipped preview. jsdom is a devDependency, so it can be the
-// ground truth here while the validator itself stays dependency-free apart from
-// `node:zlib` — that division of labour is the reason this file exists.
+// ground truth here while `preview-validator-mockup.ts` walks with the
+// repository's own `html-walk.ts` — that division of labour is the reason this
+// file exists.
 //
 // It asserts the **counts** match, not just the verdicts: both sides compute
 // the same meaning by different means — under `<body>`, inline `style` carrying

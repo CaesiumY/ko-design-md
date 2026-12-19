@@ -59,24 +59,9 @@ const DISCLAIMER_DUMMY_DATA = "더미 데이터"
 // a standalone, indexable page that a non-government site hosts.
 // Kept to a few high-signal literals so this does not fire on ordinary prose.
 //
-// The question is answered structurally — see `unlabelledGovernmentIdentifiers`
-// for the predicate. Three simpler answers fail on real markup and are easy to
-// re-propose:
-//
-//   1. **Presence** of any caption in the file. An unrelated caption elsewhere
-//      satisfies it, so a masthead "대한민국정부" with nothing labelling it
-//      passes — the exact state the rule exists to catch.
-//   2. **Distance.** A window tight enough to catch a masthead a few hundred
-//      characters from its caption also fires on the footer heading
-//      ("대한민국정부 — KRDS"), whose nearest caption is thousands of characters
-//      away and which is a correct attribution rather than a display sample.
-//      No threshold separates them. Tree depth ("common ancestor within N
-//      levels") is the same threshold in another unit and breaks one nesting
-//      level later.
-//   3. **Counting** identifiers against captions document-wide. Any caption
-//      anywhere satisfies any identifier anywhere, so krds can carry more
-//      captions than identifiers while some identifiers share no container
-//      with a caption.
+// The question is answered structurally (`unlabelledGovernmentIdentifiers`).
+// Presence of any caption, distance to one, and counting identifiers against
+// captions all fail on real markup; the tests pin the inputs each gets wrong.
 //
 // The seal has no text of its own, so it is read as a class token from the
 // parsed attributes.
@@ -150,8 +135,7 @@ export function visibleText(html: string): string {
  * (`.catalog-dummy`, or the attribution mark). That is the same
  * thing as "the caption sits inside the same container as the identifier",
  * which is what `.claude/agents/preview-html-author.md` already prescribes,
- * expressed as a tree question instead of a distance one. Why not distance or
- * a document-wide count is in the note above `GOVERNMENT_IDENTIFIER_TEXT`.
+ * expressed as a tree question instead of a distance one.
  *
  * `<body>` is excluded because everything shares it — allowing it would make
  * any caption anywhere label any identifier anywhere.

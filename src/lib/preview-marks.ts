@@ -1,5 +1,5 @@
 // Names in a preview that more than one reader of it goes by: the preview
-// validator (`preview-validator.ts`) and the preview standard
+// validator's modules (`preview-validator*.ts`) and the preview standard
 // (`preview-standard.ts`). Why each one is what it is stays with the rule that
 // asks for it, in the validator.
 
