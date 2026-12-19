@@ -100,7 +100,7 @@ function validatorThreshold(source: string, name: string): number {
 }
 
 // Every advisory section of the preview rubric declares itself in this one
-// heading form. The roll-call test holds SKILL.md's list to the headings found.
+// heading form. The roll-call test holds the skill's list to the headings found.
 const ADVISORY_HEADING =
   /^## (.+?) \(advisory [^)]*emits `warn` issues, does NOT change the 10-point score\)$/gm
 
