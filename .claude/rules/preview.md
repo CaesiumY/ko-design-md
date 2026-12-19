@@ -216,8 +216,8 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 `pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 이어야 하고, 그 main 이 HEAD 에 없으면 멈춘다. 쌓은 브랜치는 `--base origin/<그 브랜치>`, 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
 기록을 그 run 으로 다시 쓴다(어긋나면 `pnpm test` 가 막고, 실패 메시지가 이 명령을 가리킨다). 날짜가 붙은 자리(총계 문장의 날짜와 run, 재집계 날짜)는
 명령이 그 run 이 만들어진 날을 알 수 있으면 직접 쓴다. 날짜가 붙은 재집계 목록에는 날을 알고 허용폭 읽기가 그 목록이 말하는 모양일 때만 그 run 을
-덧붙인다. `docs/preview-contrast-baseline.md` 나 `BASELINE_TABLE` 의 글자가 바뀌었으면(새 run 이면 표가 같아도 run 번호 자리가 바뀐다) 쓰지 못한 날짜 자리와 판단 산문을
-남은 일로 찍고, 둘 다 그대로면(같은 run 을 다시 돌렸거나 분류 run 기록의 팔레트 지문만 바뀐 경우) 아무것도 찍지 않는다. 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)나 항목을 읽는 코드(`paletteOf`, OKLCH 변환)를 바꾸는 PR 도 그 PR 의 CI run 으로 같은 명령을
+덧붙인다. `docs/preview-contrast-baseline.md` 나 `BASELINE_TABLE` 의 글자가 바뀌었으면(새 run 이면 표가 같아도 run 번호 자리가 바뀐다) 쓰지 못한 날짜 자리와 사람이 쓸
+산문(입력 run 의 head 설명, 판단 산문, PR 본문 항목)을 남은 일로 찍고, 둘 다 그대로면(같은 run 을 다시 돌렸거나 분류 run 기록의 팔레트 지문만 바뀐 경우) 아무것도 찍지 않는다. 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)나 항목을 읽는 코드(`paletteOf`, OKLCH 변환)를 바꾸는 PR 도 그 PR 의 CI run 으로 같은 명령을
 돌린다 — 분류 run 기록이 분류에 쓴 팔레트의 지문을 담고, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다(#669).
 새 항목은 다음 재집계까지 면제되므로 온보딩의 등록처는 늘지 않는다. 비텍스트 `fail`·`borderline` 은 `gate:contrast` 가 warn 만 내므로 비텍스트 쪽은 두 표가
 함께 낡을 수 있다.
