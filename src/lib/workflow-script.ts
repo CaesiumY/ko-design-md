@@ -19,6 +19,40 @@ type Options = {
 const parse = (source: string) =>
   ts.createSourceFile("workflow.js", source, ts.ScriptTarget.Latest, true)
 
+// Syntax errors, which the parser recovers from without telling. The runtime
+// runs the body as an async function with `meta` exported, so it is read the
+// same way: `export` is blanked and the body wrapped, one line above. The
+// TypeScript parser names the line; the engine then compiles the body without
+// running it, which also catches rules the parser lets by (`await` in a plain
+// arrow, `break` outside a loop).
+const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
+  body: string
+) => () => Promise<void>
+const syntaxErrors = (source: string): Array<string> => {
+  const body = source.replace(/^export(?=\s)/m, "      ")
+  const last = source.split("\n").length
+  const parsed = (
+    ts.transpileModule(`async function workflow() {\n${body}\n}`, {
+      reportDiagnostics: true,
+      fileName: "workflow.js",
+    }).diagnostics ?? []
+  ).map((d) => {
+    const at =
+      d.file && d.start !== undefined
+        ? d.file.getLineAndCharacterOfPosition(d.start).line
+        : last
+    const message = ts.flattenDiagnosticMessageText(d.messageText, " ")
+    return `line ${Math.min(Math.max(at, 1), last)}: syntax error: ${message}`
+  })
+  if (parsed.length > 0) return parsed
+  try {
+    new AsyncFunction(body)
+    return []
+  } catch (e) {
+    return [`syntax error: ${e instanceof Error ? e.message : String(e)}`]
+  }
+}
+
 const walk = (node: ts.Node, visit: (n: ts.Node) => void) => {
   visit(node)
   node.forEachChild((child) => walk(child, visit))
@@ -341,6 +375,8 @@ export function checkWorkflowScript(
   source: string,
   opts: Options
 ): Array<string> {
+  const broken = syntaxErrors(source)
+  if (broken.length > 0) return broken
   const file = parse(source)
   const out: Array<string> = []
   const line = (n: ts.Node) =>

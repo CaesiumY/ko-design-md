@@ -414,6 +414,33 @@ describe("checkWorkflowScript on tiers handed around", () => {
   })
 })
 
+describe("checkWorkflowScript on broken syntax", () => {
+  it.each([
+    ["an unclosed call", "phase('뽑기'\nreturn 1"],
+    ["a stray brace", "const RET = {{\nreturn RET"],
+    [
+      "await in a plain arrow",
+      "return args.angles.map((a) => await agent(a, { phase: '뽑기', ...TIER.read }))",
+    ],
+    ["a break outside a loop", "break\nreturn 1"],
+    ["an unclosed template at the end", "return `a"],
+  ])("catches %s", (_what, body) => {
+    expect(problems(script(body)).join("\n")).toMatch(/syntax error/)
+  })
+
+  it("names the line of the error", () => {
+    const source = script("const RET = {{\nreturn RET")
+    const at = source.split("\n").indexOf("const RET = {{") + 1
+    expect(problems(source)[0]).toMatch(new RegExp(`^line ${at}: syntax error`))
+  })
+
+  it("keeps an error at the end on a line of the script", () => {
+    const source = script("return `a")
+    const last = source.split("\n").length
+    expect(problems(source)[0]).toMatch(new RegExp(`^line ${last}: `))
+  })
+})
+
 describe("checkWorkflowScript on names hidden inside functions", () => {
   it.each([
     [
