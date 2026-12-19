@@ -127,9 +127,10 @@ const lengthOf = (e: ts.Expression): ts.Expression => {
   return length && ts.isPropertyAssignment(length) ? length.initializer : e
 }
 
-// A function written in place, or a name declared as one, that calls agent()
-// itself or through a function it calls by name. Brackets and casts are looked
-// through and either branch of `?:` counts. Names are followed three deep.
+// A function written in place, a name declared as one, or a member of an
+// object literal (`h.run`), that calls agent() itself or through a function it
+// calls the same ways. Brackets and casts are looked through and either branch
+// of `?:` counts. Names are followed three deep.
 const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
   let e = a
   while (
@@ -145,10 +146,25 @@ const agentFunction = (file: ts.SourceFile, a: ts.Node, depth = 0): boolean => {
     const found = depth < 3 ? declaredAs(file, e.text) : undefined
     return !!found && agentFunction(file, found, depth + 1)
   }
+  if (ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression)) {
+    const obj = depth < 3 ? declaredAs(file, e.expression.text) : undefined
+    const member =
+      obj && ts.isObjectLiteralExpression(obj)
+        ? obj.properties.find((p) => propName(p) === e.name.text)
+        : undefined
+    const fn =
+      member && ts.isPropertyAssignment(member)
+        ? member.initializer
+        : member && ts.isShorthandPropertyAssignment(member)
+          ? member.name
+          : member
+    return !!fn && agentFunction(file, fn, depth + 1)
+  }
   return (
     (ts.isArrowFunction(e) ||
       ts.isFunctionExpression(e) ||
-      ts.isFunctionDeclaration(e)) &&
+      ts.isFunctionDeclaration(e) ||
+      ts.isMethodDeclaration(e)) &&
     (callsAgent(e) || callsAgentFunction(file, e, depth))
   )
 }
@@ -160,7 +176,12 @@ const callsAgentFunction = (
 ) => {
   let hit = false
   walk(fn, (n) => {
-    if (!hit && ts.isCallExpression(n) && ts.isIdentifier(n.expression))
+    if (
+      !hit &&
+      ts.isCallExpression(n) &&
+      (ts.isIdentifier(n.expression) ||
+        ts.isPropertyAccessExpression(n.expression))
+    )
       hit = agentFunction(file, n.expression, depth)
   })
   return hit
@@ -455,6 +476,12 @@ export function checkWorkflowScript(
   if (broken.length > 0) return broken
   const file = parse(source)
   const out: Array<string> = []
+  // Names are looked up by text across the script, so a name declared twice
+  // (two functions each with a local `run`) leaves it unclear which one is
+  // meant. Only what the lookup reads counts: functions and names given a value
+  // (not parameters, catch names or destructured names). Top-level names and
+  // args have their own rule.
+  const declared: Array<{ name: string; at: number }> = []
   const line = (n: ts.Node) =>
     file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
 
@@ -593,6 +620,10 @@ export function checkWorkflowScript(
     // Sources are read by name, so a name that hides args or a top-level
     // name inside a function would let a written list pass as that name.
     const bound = boundNames(n)
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer)
+      declared.push({ name: n.name.text, at: line(n) })
+    if (ts.isFunctionDeclaration(n) && n.name)
+      declared.push({ name: n.name.text, at: line(n) })
     for (const name of bound.names)
       if (name === "args" || (!bound.top && topLevel.has(name)))
         out.push(
@@ -620,8 +651,10 @@ export function checkWorkflowScript(
     // to args when it can be read here: a literal (`[…]`, `"…".split()`,
     // `{ length: 5 }`) or a name declared at the top of the script. A
     // callback's parameter or a name inside a function is not judged, and
-    // neither are recursion, reduce chains or a method reached another way
-    // (`list["map"](…)`, `Array.prototype.map.call(…)`); review sees those.
+    // neither are recursion, reduce chains, a method reached another way
+    // (`list["map"](…)`, `Array.prototype.map.call(…)`), or a callback reached
+    // past one object literal (`h["run"]`, `h.a.run`, `this.run`, a class,
+    // `.bind`, an object under another name); review sees those.
     const callee = calleeName(n) ?? ""
     if (
       !(
@@ -734,6 +767,14 @@ export function checkWorkflowScript(
   )
   for (const brand of opts.brands)
     if (brandPattern(brand).test(prose)) out.push(`names the brand "${brand}"`)
+
+  for (const name of new Set(declared.map((d) => d.name))) {
+    const lines = declared.filter((d) => d.name === name).map((d) => d.at)
+    if (lines.length > 1 && name !== "args" && !topLevel.has(name))
+      out.push(
+        `lines ${lines.join(", ")}: "${name}" declared more than once; give each its own name`
+      )
+  }
 
   return out
 }

@@ -539,6 +539,56 @@ describe("checkWorkflowScript", () => {
     ])
   })
 
+  it.each([
+    [
+      "an object's arrow called in place",
+      "const h = { run: (x) => agent(x, { phase: '뽑기', ...TIER.read }) }\nconst ps = ['a', 'b'].map((x) => h.run(x))\nreturn ps",
+    ],
+    [
+      "an object's arrow passed by name",
+      "const h = { run: (x) => agent(x, { phase: '뽑기', ...TIER.read }) }\nconst ps = ['a', 'b'].map(h.run)\nreturn ps",
+    ],
+    [
+      "an object's shorthand method",
+      "const h = { run(x) { return agent(x, { phase: '뽑기', ...TIER.read }) } }\nconst ps = ['a', 'b'].map((x) => h.run(x))\nreturn ps",
+    ],
+  ])("catches agents over a written list through %s", (_what, body) => {
+    expect(problems(script(body)).join("\n")).toMatch(/runs agents over a list/)
+  })
+
+  it("catches a name declared twice, which hides which one a callback means", () => {
+    const body =
+      "function f() { const run = (x) => agent(x, { phase: '뽑기', ...TIER.read }); return ['a', 'b'].map(run) }\n" +
+      "function g() { const run = (x) => x; return run }\nreturn [f(), g()]"
+    expect(problems(script(body)).join("\n")).toMatch(
+      /lines \d+, \d+: "run" declared more than once/
+    )
+  })
+
+  it("catches agents over a written list through a shorthand member", () => {
+    const body = `const run = (x) => agent(x, { phase: '뽑기', ...TIER.read })\nconst h = { run }\nconst ps = ['a', 'b'].map(h.run)\nreturn ps`
+    expect(problems(script(body)).join("\n")).toMatch(/runs agents over a list/)
+  })
+
+  it("lets catch names and destructured names repeat across functions", () => {
+    const ok = script(
+      "function f() { try { return 1 } catch (e) { return 0 } }\n" +
+        "function g() { try { return 1 } catch (e) { return 0 } }\n" +
+        "function p(o) { const { a } = o; return a }\nfunction q(o) { const { a } = o; return a }\n" +
+        "const r = await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))\n" +
+        "return [f(), g(), p({}), q({}), r]"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
+  it("lets callbacks reuse a parameter name", () => {
+    const ok = script(
+      "const a1 = args.angles.map((a) => a)\nconst a2 = args.angles.map((a) => a)\n" +
+        "return await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
   it("lets a helper that calls itself through without looping", () => {
     const ok = script(
       "function walk(d) { return d ? walk(d - 1) : 0 }\n" +
