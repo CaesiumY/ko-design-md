@@ -1,4 +1,6 @@
-import { randomInt } from "node:crypto"
+import { createHash, randomInt } from "node:crypto"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
 import { deflateSync } from "node:zlib"
 
 // Board prep's environment check: a picture of a code only this script knows,
@@ -11,8 +13,17 @@ export const ENV_CHECK_DIR = "board-prep/env-check"
 export const PROBE_FILE = "probe.png"
 /** The agent writes `{"code": "…"}` here. */
 export const ANSWER_FILE = "answer.json"
-/** The code, kept beside the folder rather than in it, out of the agent's way. */
-export const CODE_FILE = "board-prep/env-check-code.json"
+/**
+ * Where the code is kept: the OS temp folder, outside the repository, so an
+ * agent reading the entry cache cannot find the answer next to the picture.
+ * One file per entry cache, so two onboardings do not share a code.
+ */
+export const codeFileFor = (cacheDir: string) =>
+  join(
+    tmpdir(),
+    "ko-design-md-env-check",
+    `${createHash("sha256").update(resolve(cacheDir)).digest("hex").slice(0, 16)}.json`
+  )
 
 /** Pixels per glyph cell, and blank cells around the code. */
 export const CELL = 12

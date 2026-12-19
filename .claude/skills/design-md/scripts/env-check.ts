@@ -15,9 +15,9 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
   ANSWER_FILE,
-  CODE_FILE,
   ENV_CHECK_DIR,
   PROBE_FILE,
+  codeFileFor,
   drawCode,
   judgeAnswer,
   newCode,
@@ -46,7 +46,7 @@ function main(): number {
     return 2
   }
   const dir = join(cacheDir, ENV_CHECK_DIR)
-  const codeFile = join(cacheDir, CODE_FILE)
+  const codeFile = codeFileFor(cacheDir)
   const answerFile = join(dir, ANSWER_FILE)
 
   if (mode === "prepare") {

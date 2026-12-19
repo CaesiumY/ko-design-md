@@ -6,6 +6,7 @@ import {
   GLYPH_PITCH,
   GLYPH_ROWS,
   MARGIN,
+  codeFileFor,
   drawCode,
   judgeAnswer,
   newCode,
@@ -52,6 +53,18 @@ describe("drawCode", () => {
 
   it("rejects a digit it has no glyph for", () => {
     expect(() => drawCode("2a")).toThrow(/glyph/)
+  })
+})
+
+describe("codeFileFor", () => {
+  it("keeps the code outside the entry cache, one file per cache", () => {
+    const cache = "/repo/.claude/cache/design-md/a"
+    expect(codeFileFor(cache).startsWith(cache)).toBe(false)
+    expect(codeFileFor(cache)).not.toContain(".claude")
+    expect(codeFileFor(cache)).toBe(codeFileFor(cache))
+    expect(codeFileFor(cache)).not.toBe(
+      codeFileFor("/repo/.claude/cache/design-md/b")
+    )
   })
 })
 

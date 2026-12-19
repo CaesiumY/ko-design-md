@@ -110,7 +110,6 @@ const PATH_PATTERNS: Array<[string, RegExp]> = [
   ["a drive-letter path", /(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)/],
   ["a home directory", /[\\/](?:Users|home)[\\/]/],
   ["a Git Bash drive path", /(?<![\w.:/}])\/[A-Za-z]\/(?=[\w-]+\/)/],
-  ["a backslash path separator", /\\(?![nt"'`\\/u$])|\\\\/],
 ]
 
 // A Korean name may take a particle after it (토스의), so only the start is
@@ -234,21 +233,47 @@ export function checkWorkflowScript(
 
   for (const [what, pattern] of PATH_PATTERNS)
     if (pattern.test(source)) out.push(`carries ${what}`)
+  // A string's value, not its source: escapes like \n and regex literals pass.
+  walk(file, (n) => {
+    if (
+      (ts.isStringLiteralLike(n) ||
+        ts.isTemplateHead(n) ||
+        ts.isTemplateMiddle(n) ||
+        ts.isTemplateTail(n)) &&
+      n.text.includes("\\")
+    )
+      out.push(`line ${line(n)}: a string carries a backslash path separator`)
+  })
   for (const brand of opts.brands)
     if (brandPattern(brand).test(source)) out.push(`names the brand "${brand}"`)
 
   return out
 }
 
+// The argument object of each `Workflow({ … })` call; the lazy body still
+// spans a nested object, since it only stops at a brace closing the call.
+const WORKFLOW_CALL = /Workflow\(\{([^]*?)\}\s*\)/g
+const NAME_KEY = /(?<![\w.])name:\s*["']([\w-]+)["']/
+const PATH_KEY = /scriptPath:\s*["'][^"']*\.claude\/workflows\/([\w-]+)\.js["']/
+
+// An inline `script:` may carry its own meta name; it runs no saved script.
+const callName = (body = "") =>
+  PATH_KEY.exec(body)?.[1] ??
+  (/(?<![\w.])script:/.test(body) ? undefined : NAME_KEY.exec(body)?.[1])
+
 /**
  * Saved workflow names a skill's prose runs: `Workflow({ name: "x" … })` and
- * `Workflow({ scriptPath: "…/.claude/workflows/x.js" … })`, in order, once each.
+ * `Workflow({ scriptPath: "…/.claude/workflows/x.js" … })`, keys in any order
+ * and either quote, in order, once each.
  */
 export function workflowNamesIn(prose: string): Array<string> {
-  const names = [
-    ...prose.matchAll(
-      /Workflow\(\{\s*(?:name:\s*"([\w-]+)"|scriptPath:\s*"[^"]*\.claude\/workflows\/([\w-]+)\.js")/g
-    ),
-  ].map((m) => m[1] ?? m[2])
+  const names = [...prose.matchAll(WORKFLOW_CALL)].map((m) => callName(m[1]))
   return [...new Set(names.filter((n): n is string => !!n))]
+}
+
+/** `Workflow({ … })` calls in prose that run no saved script by name or path. */
+export function unnamedWorkflowCalls(prose: string): Array<string> {
+  return [...prose.matchAll(WORKFLOW_CALL)]
+    .filter((m) => !callName(m[1]))
+    .map((m) => m[0])
 }

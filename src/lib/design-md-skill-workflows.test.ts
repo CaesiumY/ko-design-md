@@ -10,6 +10,7 @@ import {
 } from "./skill-asset-paths"
 import {
   checkWorkflowScript,
+  unnamedWorkflowCalls,
   workflowNamesIn,
   workflowScriptName,
 } from "./workflow-script"
@@ -32,13 +33,14 @@ const prose = () => [
     .map((f) => readRepoFile(`${DESIGN_MD_REFERENCES_DIR}/${f}`)),
 ]
 
-// Catalog slugs and the names their entries carry: what a script must not say.
+// The names catalog entries carry: what a script must not say. Slugs stay out,
+// since some are plain English words (remember, wanted) a prompt may use.
 const brands = () =>
   readdirSync(join(process.cwd(), "services"))
     .filter((f) => f.endsWith(".md"))
     .flatMap((f) => {
       const name = /^name:\s*(.+?)\s*$/m.exec(readRepoFile(`services/${f}`))
-      return [f.replace(/\.md$/, ""), ...(name?.[1] ? [name[1]] : [])]
+      return name?.[1] ? [name[1]] : []
     })
 
 describe("/design-md saved workflows", () => {
@@ -52,6 +54,8 @@ describe("/design-md saved workflows", () => {
   })
 
   it("gives every name the skill runs a saved script", () => {
+    // A call the name reader cannot read would slip past this check unseen.
+    expect(prose().flatMap(unnamedWorkflowCalls)).toEqual([])
     const run = [...new Set(prose().flatMap(workflowNamesIn))]
     expect(run).toContain(
       workflowScriptName(readRepoFile(BOARD_PREP_ENV_CHECK_WORKFLOW))

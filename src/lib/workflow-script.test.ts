@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
 import {
   checkWorkflowScript,
+  unnamedWorkflowCalls,
   workflowNamesIn,
   workflowScriptName,
 } from "./workflow-script"
@@ -110,6 +111,7 @@ describe("checkWorkflowScript", () => {
     ["a home directory", "/Users/me/x"],
     ["a Git Bash drive path", "/c/repo/x"],
     ["a backslash path separator", "cache\\\\x"],
+    ["a doubled backslash", "cache\\\\\\\\x"],
   ])("catches %s", (_what, text) => {
     const bad = GOOD.replace("opus 라는 낱말이", text + " 낱말이")
     expect(problems(bad)).not.toEqual([])
@@ -140,6 +142,14 @@ describe("checkWorkflowScript", () => {
     expect(problems(ok)).toEqual([])
   })
 
+  it("lets a regex literal and string escapes through", () => {
+    const ok = GOOD.replace(
+      "return r",
+      "const words = String(r).split(/\\s+/)\nconst d = /\\d{4}/.test('a\\r\\nb')\nreturn [words, d]"
+    )
+    expect(problems(ok)).toEqual([])
+  })
+
   it("catches a script with no agent call", () => {
     expect(problems(script("return 1")).join("\n")).toMatch(/agent/)
   })
@@ -159,6 +169,20 @@ describe("workflowNamesIn", () => {
     ])
   })
 
+  it("reads a name after other keys and in single quotes", () => {
+    const prose = [
+      'Workflow({ args: { dir: "x" }, name: "board-prep-x" })',
+      "Workflow({ name: 'board-prep-y' })",
+      "Workflow({ args: { dir }, scriptPath: '<repo_root>/.claude/workflows/board-prep-z.js' })",
+    ].join("\n")
+    expect(workflowNamesIn(prose)).toEqual([
+      "board-prep-x",
+      "board-prep-y",
+      "board-prep-z",
+    ])
+    expect(unnamedWorkflowCalls(prose)).toEqual([])
+  })
+
   it("leaves out a bare mention and a script outside the workflows folder", () => {
     const prose = [
       "the `board-prep-env-check` workflow",
@@ -166,5 +190,6 @@ describe("workflowNamesIn", () => {
       "Workflow({ script: \"export const meta = { name: 'inline' }\" })",
     ].join("\n")
     expect(workflowNamesIn(prose)).toEqual([])
+    expect(unnamedWorkflowCalls(prose)).toHaveLength(2)
   })
 })
