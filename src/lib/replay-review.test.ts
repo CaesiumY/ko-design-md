@@ -4,6 +4,8 @@ import {
   extractReviewStep,
   formatScore,
   harnessNote,
+  parseAnswers,
+  parseStrip,
   scoreReviews,
   stripEvidence,
 } from "./replay-review"
@@ -81,7 +83,7 @@ describe("stripEvidence", () => {
 describe("harnessNote", () => {
   it("swaps gh for git on the replayed range and asks for the comment as the answer", () => {
     const note = harnessNote("aaa111", "bbb222")
-    expect(note).toContain("git diff aaa111 bbb222")
+    expect(note).toContain("git diff aaa111...bbb222")
     expect(note).toContain("git log aaa111..bbb222")
     expect(note).toContain("gh pr comment")
     expect(note).toContain("최종 답")
@@ -121,8 +123,40 @@ describe("scoreReviews", () => {
 
   it("prints a table with per-answer totals and says the marks are candidates", () => {
     const table = formatScore(scoreReviews(reviews, answers), answers)
-    expect(table).toContain("| old-1 | O | - | 차단 결함 1건 |")
-    expect(table).toContain("| 합계 | 2 | 1 | |")
+    expect(table).toContain("| old-1 | O | - | 차단 결함 1건 | |")
+    expect(table).toContain("| 합계 | 2 | 1 | | |")
+    expect(table).toContain("| 머지 판단 | 확인 |")
     expect(table).toMatch(/후보/)
+  })
+})
+
+describe("parseAnswers", () => {
+  it("accepts a list of id and pattern pairs", () => {
+    expect(parseAnswers([{ id: "21줄", pattern: "그대로 본다" }])).toEqual([
+      { id: "21줄", pattern: "그대로 본다" },
+    ])
+  })
+
+  it("rejects a misnamed key, which would match every review", () => {
+    expect(() => parseAnswers([{ id: "21줄", regex: "그대로" }])).toThrow(
+      /answer 1.*pattern/
+    )
+  })
+
+  it("rejects a pattern that is not a regular expression before any run starts", () => {
+    expect(() => parseAnswers([{ id: "a", pattern: "(" }])).toThrow(/answer 1/)
+    expect(() => parseAnswers({ id: "a" })).toThrow(/list/)
+  })
+})
+
+describe("parseStrip", () => {
+  it("reads comma-separated PR numbers", () => {
+    expect(parseStrip("851,893")).toEqual([851, 893])
+    expect(parseStrip("")).toEqual([])
+  })
+
+  it("rejects anything but positive whole numbers instead of looking for PR 0", () => {
+    expect(() => parseStrip("851,")).toThrow(/--strip/)
+    expect(() => parseStrip("#851")).toThrow(/--strip/)
   })
 })

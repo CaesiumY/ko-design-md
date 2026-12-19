@@ -35,7 +35,8 @@ export function extractReviewStep(workflowYaml: string): ReviewStep {
  * Drops the `- 근거: PR #N` bullets of the review standards for the given PR
  * numbers, with their indented continuation lines. A bullet written after the
  * replayed PR can quote that PR's later findings word for word, which would
- * hand the replayed bot its answers.
+ * hand the replayed bot its answers. A bullet ends at the first line that is
+ * not indented two spaces, so a continuation written flush left stays in.
  */
 export function stripEvidence(
   standards: string,
@@ -71,7 +72,7 @@ export function harnessNote(base: string, head: string): string {
   return [
     "[재생 환경 안내] 이 리뷰는 지난 풀 리퀘스트의 한 시점을 다시 돌리는 재생입니다.",
     "gh 명령은 쓸 수 없으니, 지시 가운데 gh 를 쓰는 부분은 아래로 바꿔 읽으세요.",
-    `- 변경분: \`git diff ${base} ${head}\``,
+    `- 변경분: \`git diff ${base}...${head}\``,
     `- 커밋 메시지: \`git log ${base}..${head}\``,
     "- PR 설명: 이 재생에는 없습니다.",
     "- 게시: `gh pr comment` 대신, 게시했을 코멘트 본문 전체를 최종 답으로 출력하세요.",
@@ -112,16 +113,51 @@ export function formatScore(
   const mark = (hit: boolean | undefined): string => (hit ? "O" : "-")
   const total = (id: string): number => scores.filter((s) => s.hits[id]).length
   return [
-    `| 실행 | ${ids.join(" | ")} | 머지 판단 |`,
-    `| --- | ${ids.map(() => "---").join(" | ")} | --- |`,
+    `| 실행 | ${ids.join(" | ")} | 머지 판단 | 확인 |`,
+    `| --- | ${ids.map(() => "---").join(" | ")} | --- | --- |`,
     ...scores.map(
       (s) =>
-        `| ${s.name} | ${ids.map((id) => mark(s.hits[id])).join(" | ")} | ${s.verdict} |`
+        `| ${s.name} | ${ids.map((id) => mark(s.hits[id])).join(" | ")} | ${s.verdict} | |`
     ),
-    `| 합계 | ${ids.map(total).join(" | ")} | |`,
+    `| 합계 | ${ids.map(total).join(" | ")} | | |`,
     "",
     // A pattern also matches a sentence quoted inside another finding, so a mark
     // is a lead to read, not a count to publish.
-    "O 는 글자가 맞은 후보입니다. 그 문장을 짚은 지적인지 review-*.md 를 읽어 확인하세요.",
+    "O 는 글자가 맞은 후보입니다. 그 문장을 짚은 지적인지 review-*.md 를 읽고 확인 칸에 적으세요.",
   ].join("\n")
+}
+
+/**
+ * Checks the --answers file: a list of { id, pattern } whose patterns compile.
+ * A misnamed key would leave the pattern empty and mark every review.
+ */
+// eslint-disable-next-line no-restricted-syntax -- parsed JSON from a user's file
+export function parseAnswers(json: unknown): Array<Answer> {
+  if (!Array.isArray(json))
+    throw new Error("--answers must hold a list of { id, pattern }")
+  // The items are not checked against this type; the typeof checks below are.
+  const items = json as Array<{ id?: string; pattern?: string }>
+  return items.map((item, i) => {
+    const where = `answer ${i + 1}`
+    if (typeof item.id !== "string" || typeof item.pattern !== "string") {
+      throw new Error(`${where} needs a string id and a string pattern`)
+    }
+    try {
+      new RegExp(item.pattern)
+    } catch (error) {
+      throw new Error(`${where}: ${(error as Error).message}`)
+    }
+    return { id: item.id, pattern: item.pattern }
+  })
+}
+
+/** Reads --strip: comma-separated PR numbers, or nothing. */
+export function parseStrip(value: string): Array<number> {
+  if (value === "") return []
+  return value.split(",").map((part) => {
+    if (!/^\d+$/.test(part) || Number(part) === 0) {
+      throw new Error(`--strip takes PR numbers like 851,893, not "${value}"`)
+    }
+    return Number(part)
+  })
 }

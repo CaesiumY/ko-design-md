@@ -3,14 +3,16 @@
 //
 //   pnpm replay:review --head <sha> [--base <sha>] [--label new] [--runs 4]
 //     [--workflow <ref>] [--standards <ref>] [--strip 851,893]
-//     [--answers answers.json] [--out <dir>]
+//     [--answers answers.json] [--model <id>] [--effort <level>] [--out <dir>]
 //
 // The bot runs as CI runs it (the workflow's prompt, --model and --effort) in a
 // clone that holds history up to --head only, so later fix commits, other
 // branches and this machine's memory cannot leak the answers. gh is blocked;
 // the diff and commit log come from git, named in the system prompt.
 //
-// --base defaults to the merge base of --head and origin/main. --workflow and
+// --base defaults to the merge base of --head and origin/main; the bot reads
+// the diff as base...head, so a later base adds nothing from main.
+// --model and --effort replace the workflow's, to compare models on one prompt. --workflow and
 // --standards are git refs to read those files from: the working tree when
 // --workflow is omitted (the prompt being measured), origin/main for the
 // standards. --strip drops the standards' evidence bullets for those PRs,
@@ -27,6 +29,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -36,10 +39,11 @@ import {
   extractReviewStep,
   formatScore,
   harnessNote,
+  parseAnswers,
+  parseStrip,
   scoreReviews,
   stripEvidence,
 } from "../src/lib/replay-review"
-import type { Answer } from "../src/lib/replay-review"
 
 const WORKFLOW_PATH = ".github/workflows/claude-code-review.yml"
 const STANDARDS_PATH = "CODING_STANDARDS.md"
@@ -54,6 +58,8 @@ const { values } = parseArgs({
     standards: { type: "string", default: "origin/main" },
     strip: { type: "string", default: "" },
     answers: { type: "string" },
+    model: { type: "string" },
+    effort: { type: "string" },
     out: { type: "string" },
   },
 })
@@ -93,8 +99,22 @@ const repo = join(outDir, "repo")
 const workflowYaml = values.workflow
   ? git(["show", `${values.workflow}:${WORKFLOW_PATH}`])
   : readFileSync(WORKFLOW_PATH, "utf8")
-const step = extractReviewStep(workflowYaml)
-const strip = values.strip ? values.strip.split(",").map(Number) : []
+const ciStep = extractReviewStep(workflowYaml)
+const step = {
+  ...ciStep,
+  model: values.model ?? ciStep.model,
+  effort: values.effort ?? ciStep.effort,
+}
+let strip: Array<number> = []
+let answers: ReturnType<typeof parseAnswers> | undefined
+try {
+  strip = parseStrip(values.strip)
+  // Read before the runs, so a bad file stops the replay before it costs anything.
+  if (values.answers)
+    answers = parseAnswers(JSON.parse(readFileSync(values.answers, "utf8")))
+} catch (error) {
+  fail((error as Error).message)
+}
 const standards = stripEvidence(
   git(["show", `${values.standards}:${STANDARDS_PATH}`]),
   strip
@@ -139,7 +159,9 @@ git(["update-index", "--skip-worktree", STANDARDS_PATH], repo)
 if (git(["status", "--porcelain"], repo).trim() !== "")
   fail(`${repo} shows changes to git; the bot would see them`)
 
+// Reviews left by an earlier run of this label would be scored with this one.
 const labelDir = join(outDir, label)
+rmSync(labelDir, { recursive: true, force: true })
 mkdirSync(labelDir, { recursive: true })
 writeFileSync(join(labelDir, "prompt.txt"), step.prompt)
 
@@ -183,6 +205,14 @@ function replay(n: number): Promise<void> {
       env: { ...process.env, CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" },
       stdio: ["ignore", "pipe", "pipe"],
     })
+    // A child that cannot start emits error and then close; report it once.
+    let failedToStart = false
+    child.on("error", (error) => {
+      failedToStart = true
+      writeFileSync(join(labelDir, `error-${n}.txt`), error.message)
+      console.log(`${label} ${n}: could not start claude (${error.message})`)
+      resolve()
+    })
     let stdout = ""
     let stderr = ""
     child.stdout.on(
@@ -194,6 +224,7 @@ function replay(n: number): Promise<void> {
       (chunk: Buffer) => (stderr += chunk.toString("utf8"))
     )
     child.on("close", (code) => {
+      if (failedToStart) return
       try {
         const out = JSON.parse(stdout) as {
           result?: string
@@ -227,18 +258,17 @@ if (standards.removed.length > 0)
   )
 await Promise.all(Array.from({ length: runs }, (_, i) => replay(i + 1)))
 
-if (values.answers) {
-  const answers = JSON.parse(
-    readFileSync(values.answers, "utf8")
-  ) as Array<Answer>
+const runNumber = (file: string): number => Number(/\d+/.exec(file)?.[0])
+
+if (answers) {
   const reviews = readdirSync(outDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== "repo")
     .flatMap((dir) =>
       readdirSync(join(outDir, dir.name))
         .filter((file) => /^review-\d+\.md$/.test(file))
-        .sort((a, b) => Number(/\d+/.exec(a)?.[0]) - Number(/\d+/.exec(b)?.[0]))
+        .sort((a, b) => runNumber(a) - runNumber(b))
         .map((file) => ({
-          name: `${dir.name}-${/\d+/.exec(file)?.[0]}`,
+          name: `${dir.name}-${runNumber(file)}`,
           text: readFileSync(join(outDir, dir.name, file), "utf8"),
         }))
     )
