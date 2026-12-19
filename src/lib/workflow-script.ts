@@ -78,7 +78,16 @@ const calleeName = (call: ts.CallExpression) =>
       ? `${call.expression.expression.text}.${call.expression.name.text}`
       : undefined
 
-const FAN_OUTS = ["parallel", "pipeline", "Promise.all"]
+const FAN_OUTS = [
+  "parallel",
+  "pipeline",
+  "Promise.all",
+  "Promise.allSettled",
+  "Promise.any",
+  "Promise.race",
+]
+// Array methods whose callback may run one agent per item.
+const ITERATORS = ["map", "flatMap", "forEach"]
 
 /** The identifier an expression chain like `args.a.map(f)` starts from. */
 const rootOf = (e: ts.Expression): string | undefined => {
@@ -88,6 +97,20 @@ const rootOf = (e: ts.Expression): string | undefined => {
   if (ts.isCallExpression(e)) return rootOf(e.expression)
   if (ts.isParenthesizedExpression(e)) return rootOf(e.expression)
   return undefined
+}
+
+const insideFunction = (node: ts.Node) =>
+  !!ts.findAncestor(
+    node,
+    (p) => ts.isArrowFunction(p) || ts.isFunctionExpression(p)
+  )
+
+const callsAgent = (node: ts.Node): boolean => {
+  let found = false
+  walk(node, (n) => {
+    if (ts.isCallExpression(n) && calleeName(n) === "agent") found = true
+  })
+  return found
 }
 
 /** The script's `meta.name`, or `undefined` when meta has no literal name. */
@@ -152,9 +175,13 @@ export function checkWorkflowScript(
     title?: string
     model?: string
   }>
+  // Required here, though Workflow takes a phase without one: it is what the
+  // agent calls below are held to, so a phase and its agents cannot drift.
   for (const p of phases)
     if (!p.model)
-      out.push(`meta phase "${p.title}" has no model for the progress view`)
+      out.push(
+        `meta phase "${p.title}" has no model; give the tier model its agents get`
+      )
 
   // Model names may appear only as values in TIER and in meta's phase entries.
   walk(file, (n) => {
@@ -195,6 +222,26 @@ export function checkWorkflowScript(
           `line ${line(n)}: ${name}() fans out over a list not taken from args`
         )
     }
+    // A list mapped onto agent() calls at the top level must come from args
+    // too. Maps inside a callback work on items already taken from a list, and
+    // a map handed to a fan-out is checked there. Recursion and reduce chains
+    // that drive rounds are not caught here; review sees them.
+    if (
+      !insideFunction(n) &&
+      !(
+        ts.isCallExpression(n.parent) &&
+        FAN_OUTS.includes(calleeName(n.parent) ?? "")
+      ) &&
+      ts.isPropertyAccessExpression(n.expression) &&
+      ITERATORS.includes(n.expression.name.text) &&
+      n.arguments.some(callsAgent)
+    ) {
+      const root = rootOf(n.expression.expression)
+      if (!root || !fromArgs.has(root))
+        out.push(
+          `line ${line(n)}: .${n.expression.name.text}() runs agents over a list not taken from args`
+        )
+    }
     if (name !== "agent") return
     agents++
     const opt = n.arguments[1]
@@ -209,14 +256,19 @@ export function checkWorkflowScript(
         out.push(
           `line ${line(n)}: agent() sets ${key} itself; spread ...TIER.<tier>`
         )
-    const spread = opt.properties.find(ts.isSpreadAssignment)
-    const tierKey =
-      spread &&
-      ts.isPropertyAccessExpression(spread.expression) &&
-      ts.isIdentifier(spread.expression.expression) &&
-      spread.expression.expression.text === "TIER"
-        ? spread.expression.name.text
-        : undefined
+    const tierKeys = opt.properties.flatMap((p) =>
+      ts.isSpreadAssignment(p) &&
+      ts.isPropertyAccessExpression(p.expression) &&
+      ts.isIdentifier(p.expression.expression) &&
+      p.expression.expression.text === "TIER"
+        ? [p.expression.name.text]
+        : []
+    )
+    if (tierKeys.length > 1)
+      out.push(
+        `line ${line(n)}: agent() spreads more than one tier; the last one wins`
+      )
+    const tierKey = tierKeys.at(-1)
     if (!tierKey || !(tierKey in tierValue)) {
       out.push(`line ${line(n)}: agent() does not spread a TIER tier`)
       return

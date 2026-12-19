@@ -86,6 +86,49 @@ describe("checkWorkflowScript", () => {
     expect(problems(all).join("\n")).toMatch(/Promise\.all/)
   })
 
+  it.each([
+    [
+      "Promise.allSettled",
+      "const r = await Promise.allSettled(['a', 'b'].map((a) => agent(a, { phase: '뽑기', ...TIER.read })))\nreturn r",
+    ],
+    [
+      "a bare map",
+      "const r = ['a', 'b'].map((a) => agent(a, { phase: '뽑기', ...TIER.read }))\nreturn r",
+    ],
+  ])("catches a work list written into the script under %s", (_what, body) => {
+    expect(problems(script(body)).join("\n")).toMatch(/args/)
+  })
+
+  it.each([
+    [
+      "a map over items inside a callback",
+      "const r = await parallel(args.groups.flatMap((g) => g.items.map((x) => () => agent(x, { phase: '뽑기', ...TIER.read }))))\nreturn r",
+    ],
+    [
+      "a map inside a pipeline stage",
+      "const r = await pipeline(args.angles, (y) => [y].map((z) => agent(z, { phase: '뽑기', ...TIER.read })))\nreturn r",
+    ],
+    [
+      "a map over results with no agent call",
+      "const r = await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read })))\nreturn r.map((x) => x.code)",
+    ],
+    [
+      "Promise.race over a list from args",
+      "return await Promise.race(args.angles.map((a) => agent(a, { phase: '뽑기', ...TIER.read })))",
+    ],
+    [
+      "a spread that is not a tier",
+      "const common = { label: 'x' }\nreturn await parallel(args.angles.map((a) => () => agent(a, { phase: '뽑기', ...TIER.read, ...common })))",
+    ],
+  ])("lets %s through", (_what, body) => {
+    expect(problems(script(body))).toEqual([])
+  })
+
+  it("catches an agent call that spreads two tiers", () => {
+    const bad = GOOD.replace("...TIER.read", "...TIER.read, ...TIER.deep")
+    expect(problems(bad).join("\n")).toMatch(/more than one tier/)
+  })
+
   it("takes a list from args kept under another name", () => {
     const ok = GOOD.replace(
       "const r = await parallel(args.angles.map(",

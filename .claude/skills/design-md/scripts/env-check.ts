@@ -10,7 +10,13 @@
 // Exit codes: 0 done (prepare) or the answer holds the code (verify), 3 the
 // answer is missing or wrong, 2 a bad call, 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -55,8 +61,9 @@ function main(): number {
     mkdirSync(dirname(codeFile), { recursive: true })
     writeFileSync(join(dir, PROBE_FILE), drawCode(code))
     writeFileSync(codeFile, `${JSON.stringify({ code })}\n`)
-    // A stale answer from an earlier run would pass the next verify.
-    writeFileSync(answerFile, "")
+    // A stale answer would pass the next verify. Removed, not emptied: Write
+    // refuses to overwrite a file the agent has not read first.
+    rmSync(answerFile, { force: true })
     console.log(`[env-check] PREPARED ${join(dir, PROBE_FILE)}`)
     return 0
   }
