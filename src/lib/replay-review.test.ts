@@ -82,6 +82,18 @@ describe("stripEvidence", () => {
     expect(stripEvidence(STANDARDS, [851, 999]).removed).toEqual([851])
   })
 
+  it("drops a bullet by any number in it, on its first or a continuation line", () => {
+    const standards = [
+      "- 근거: #400(PR #545)에서 같은 실수가 나왔고",
+      "  #399(PR #544)에서는 봇이 잡았다.",
+      "- 근거: PR #893(#878)의 커밋.",
+      "- 근거: #704 는 남는다.",
+    ].join("\n")
+    const { text, removed } = stripEvidence(standards, [544, 878])
+    expect(removed).toEqual([544, 878])
+    expect(text).toBe("- 근거: #704 는 남는다.")
+  })
+
   it("reads the issue-then-PR and bare-number forms by either number", () => {
     const standards = [
       "- 근거: #400(PR #545)의 리뷰는 색 이름을 놓쳤다.",
@@ -140,6 +152,14 @@ describe("scoreReviews", () => {
     ])
   })
 
+  it("takes the last verdict line, as a finding may quote one earlier", () => {
+    const text =
+      "1. 지시문 예시:\n```\n머지 판단: 차단 결함 없음\n```\n머지 판단: 차단 결함 1건"
+    expect(scoreReviews([{ name: "r", text }], answers)[0]?.verdict).toBe(
+      "차단 결함 1건"
+    )
+  })
+
   it("prints a table with per-answer totals and says the marks are candidates", () => {
     const table = formatScore(scoreReviews(reviews, answers), answers)
     expect(table).toContain("| old-1 | O | - | 차단 결함 1건 | |")
@@ -166,6 +186,16 @@ describe("parseAnswers", () => {
     expect(() => parseAnswers([{ id: "a", pattern: "(" }])).toThrow(/answer 1/)
     expect(() => parseAnswers({ id: "a" })).toThrow(/list/)
     expect(() => parseAnswers([null])).toThrow(/answer 1/)
+  })
+
+  it("rejects an empty pattern and a repeated id, which would mark or hide answers", () => {
+    expect(() => parseAnswers([{ id: "a", pattern: "" }])).toThrow(/answer 1/)
+    expect(() =>
+      parseAnswers([
+        { id: "a", pattern: "x" },
+        { id: "a", pattern: "y" },
+      ])
+    ).toThrow(/answer 2.*a/)
   })
 })
 

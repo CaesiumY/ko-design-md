@@ -32,14 +32,12 @@ export function extractReviewStep(workflowYaml: string): ReviewStep {
 }
 
 /**
- * Drops the review standards' evidence bullets that name the given numbers,
- * with their indented continuation lines. A bullet opens `- 근거: PR #N`,
- * `- 근거: #issue(PR #N)` or `- 근거: #N`, and either number of the middle form
- * matches. A bullet written after the
- * replayed PR can quote that PR's later findings word for word, which would
- * hand the replayed bot its answers. A bullet ends at the first line that is
- * not indented two spaces, so a continuation written flush left stays in. Only
- * bullets go: a rule sentence written from that PR stays, see strippedNumbersLeft.
+ * Drops the review standards' evidence bullets (lines opening `- 근거:`, with
+ * their continuation lines indented two spaces) that mention any of the given
+ * numbers as `#N`. A bullet written after the replayed PR can quote that PR's
+ * later findings word for word, which would hand the replayed bot its answers.
+ * A continuation written flush left ends the bullet and stays in. Only bullets
+ * go: a rule sentence written from that PR stays, see strippedNumbersLeft.
  */
 export function stripEvidence(
   standards: string,
@@ -47,28 +45,29 @@ export function stripEvidence(
 ): { text: string; removed: Array<number> } {
   const out: Array<string> = []
   const removed: Array<number> = []
-  let skipping = false
-  for (const line of standards.split("\n")) {
-    const bullet = /^- 근거: (?:PR #(\d+)|#(\d+)(?:\(PR #(\d+)\))?)/.exec(line)
-    if (bullet) {
-      const hits = bullet
-        .slice(1)
-        .filter(Boolean)
-        .map(Number)
-        .filter((n) => prNumbers.includes(n))
-      skipping = hits.length > 0
-      if (skipping) {
-        removed.push(...hits)
-        continue
-      }
-    } else if (skipping && line.startsWith("  ")) {
-      continue
-    } else {
-      skipping = false
-    }
-    out.push(line)
+  let bullet: Array<string> = []
+  const flush = (): void => {
+    const named = [...bullet.join("\n").matchAll(/#(\d+)/g)].map((m) =>
+      Number(m[1])
+    )
+    const hits = prNumbers.filter((n) => named.includes(n))
+    if (hits.length > 0) removed.push(...hits)
+    else out.push(...bullet)
+    bullet = []
   }
-  return { text: out.join("\n"), removed }
+  for (const line of standards.split("\n")) {
+    if (line.startsWith("- 근거:")) {
+      flush()
+      bullet.push(line)
+    } else if (bullet.length > 0 && line.startsWith("  ")) {
+      bullet.push(line)
+    } else {
+      flush()
+      out.push(line)
+    }
+  }
+  flush()
+  return { text: out.join("\n"), removed: [...new Set(removed)] }
 }
 
 /**
@@ -107,7 +106,10 @@ export function scoreReviews(
     hits: Object.fromEntries(
       answers.map((a) => [a.id, new RegExp(a.pattern).test(text)])
     ),
-    verdict: /^머지 판단:\s*(.*)$/m.exec(text)?.[1]?.trim() ?? "(없음)",
+    // The prompt puts the verdict last; a finding may quote one earlier.
+    verdict:
+      [...text.matchAll(/^머지 판단:\s*(.*)$/gm)].at(-1)?.[1]?.trim() ??
+      "(없음)",
   }))
 }
 
@@ -148,6 +150,11 @@ export function parseAnswers(json: unknown): Array<Answer> {
     const where = `answer ${i + 1}`
     if (typeof item?.id !== "string" || typeof item.pattern !== "string") {
       throw new Error(`${where} needs a string id and a string pattern`)
+    }
+    if (item.pattern === "") throw new Error(`${where} has an empty pattern`)
+    // Scores are keyed by id, so a repeated id would hide the earlier answer.
+    if (items.slice(0, i).some((prev) => prev?.id === item.id)) {
+      throw new Error(`${where} repeats the id "${item.id}"`)
     }
     try {
       new RegExp(item.pattern)
