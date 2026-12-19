@@ -10,12 +10,12 @@ import {
   reducedMotionViolations,
 } from "./reduced-motion-block"
 import { PREVIEW_HTML_AUTHOR_AGENT, readRepoFile } from "./skill-asset-paths"
+import type { PreviewValidationInput } from "./preview-validator"
 import type {
   AnchorSig,
   ElementSig,
-  PreviewValidationInput,
   VariantAnchor,
-} from "./preview-validator"
+} from "./preview-validator-variant-anchors"
 
 // ── fixtures ─────────────────────────────────────────────────────────────────
 
@@ -591,6 +591,23 @@ describe("validatePreviewPair — government identifiers", () => {
     const input = makeInput({
       lightRaw: makeHtml({ body: captioned }),
       darkRaw: makeHtml({ theme: "dark", body: captioned }),
+    })
+    expect(rulesOf(input, "block")).not.toContain(
+      "government-identifier-unlabelled"
+    )
+  })
+
+  it("judges by container, not by distance to the caption", () => {
+    const filler = "<p>본문 문단입니다.</p>".repeat(200)
+    const far =
+      "<footer>" +
+      "<h2>대한민국정부</h2>" +
+      filler +
+      '<p class="catalog-dummy">위 표기는 표시 예시입니다.</p>' +
+      "</footer>"
+    const input = makeInput({
+      lightRaw: makeHtml({ body: far }),
+      darkRaw: makeHtml({ theme: "dark", body: far }),
     })
     expect(rulesOf(input, "block")).not.toContain(
       "government-identifier-unlabelled"

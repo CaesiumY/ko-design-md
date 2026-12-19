@@ -6,7 +6,7 @@ import {
   unscopeDarkSheet,
 } from "./preview-halves"
 import { validatePreviewPair } from "./preview-validator"
-import type { AnchorSig } from "./preview-validator"
+import type { AnchorSig } from "./preview-validator-variant-anchors"
 
 // A merged file, small enough to read. Both `<style>` blocks are required —
 // `splitMergedPreview` refuses a file with fewer than two.

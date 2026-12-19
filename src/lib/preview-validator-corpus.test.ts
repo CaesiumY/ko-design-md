@@ -5,14 +5,16 @@ import { JSDOM } from "jsdom"
 import { describe, expect, it } from "vitest"
 import { readPreviewHalves } from "./preview-halves"
 import { MERGED_PREVIEW_FILE, resolvePreviewLayout } from "./preview-layout"
-import { swatchFillCount, validatePreviewPair } from "./preview-validator"
+import { validatePreviewPair } from "./preview-validator"
+import { swatchFillCount } from "./preview-validator-mockup"
 import type { PreviewHalves } from "./preview-halves"
 
 // `swatchFillCount` walks document structure, keeping a stack of open elements.
 // This test holds that walk to what a browser actually renders, measured with
 // jsdom over every shipped preview. jsdom is a devDependency, so it can be the
-// ground truth here while the validator itself stays dependency-free apart from
-// `node:zlib` — that division of labour is the reason this file exists.
+// ground truth here while `preview-validator-mockup.ts` walks with the
+// repository's own `html-walk.ts` — that division of labour is the reason this
+// file exists.
 //
 // It asserts the **counts** match, not just the verdicts: both sides compute
 // the same meaning by different means — under `<body>`, inline `style` carrying
@@ -29,7 +31,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const PREVIEW = join(ROOT, "public", "preview")
 const SERVICES = join(ROOT, "services")
 
-// Keep in step with SWATCH_FILL_LIMIT in preview-validator.ts. Duplicated
+// Keep in step with SWATCH_FILL_LIMIT in preview-validator-mockup.ts. Duplicated
 // rather than exported because the point of this test is to check the shipped
 // behaviour from the outside.
 const SWATCH_FILL_LIMIT = 24
