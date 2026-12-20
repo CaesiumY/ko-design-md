@@ -237,7 +237,7 @@ design.md defines a component that belongs in it.
   observed ones. The zones that remain keep the table's order and titles.
 - A zone title says nothing else. What a title of your own would have said about the
   components ("버튼 — 색으로 갈라 둔 위계") goes into the cell's label.
-- Write the dark theme as Light vs. dark says: token redefinitions only.
+- Write the dark theme as Light vs. dark says: as token redefinitions.
 
 The frame. Its styles live in one shared file, and the preview carries its markup:
 
