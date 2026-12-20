@@ -189,17 +189,23 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })
 
-  // What each code calls for lives in the research reference alone; the body
-  // only sends the reader there, so the two cannot drift apart.
-  it("sends the body's workflow check to the research reference", () => {
-    const check =
-      /\*\*Workflow check, before Stage 4a\.\*\*[^\n]*/.exec(
-        readRepoFile(DESIGN_MD_SKILL)
-      )?.[0] ?? ""
-    expect(check).toContain(
-      "Read `.claude/skills/design-md/references/board-prep-research.md` now"
+  // The check runs in Stage 4 before the logo step, as the agent reads the
+  // body with its stage references taken in, and its steps live in the
+  // research reference's section that runs the script.
+  it("runs the workflow check in Stage 4 before Stage 4a, from the research reference", () => {
+    const body = skill()
+    const stage4 = body.search(/^## Stage 4\b/m)
+    const check = body.indexOf("### Workflow check, before Stage 4a")
+    const logo = body.indexOf("### Stage 4a")
+    expect(stage4).toBeGreaterThan(-1)
+    expect(check).toBeGreaterThan(stage4)
+    expect(logo).toBeGreaterThan(check)
+    const section = body.slice(check, logo)
+    expect(section).toContain(`\`${DESIGN_MD_BOARD_PREP_RESEARCH}\``)
+    expect(section).toContain("「환경 시험」")
+    expect(markdownSection(research(), "## 환경 시험")).toContain(
+      "pnpm board-prep:env-check"
     )
-    expect(check).not.toMatch(/\bexit \d/)
   })
 
   it("names the record's counted kinds and component roles as the tally does", () => {

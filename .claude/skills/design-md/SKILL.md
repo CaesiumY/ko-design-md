@@ -111,9 +111,7 @@ mkdir -p .claude/cache/design-md/{slug}
 
 This directory holds all intermediate artifacts. It is gitignored, so partial work does not reach a pull request.
 
-**Workflow check, before Stage 4a.** Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. Read `.claude/skills/design-md/references/board-prep-research.md` now and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
-
-Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: it holds Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
+Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: it holds the workflow check, then Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
 
 ## Stage 5 — Research (research-collector)
 
