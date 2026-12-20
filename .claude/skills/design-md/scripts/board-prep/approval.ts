@@ -157,6 +157,28 @@ export function resolveChoices(
   return { choices, problems }
 }
 
+/**
+ * The user's changes given as `<id>=<key>,...`. A comma always separates
+ * pairs, so a decision id holding one cannot be named; the key is after the
+ * last `=`. An empty id or key, or a decision named twice, is refused.
+ */
+export function parseChanges(
+  given: string | undefined
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (given === undefined) return out
+  for (const part of given.split(",")) {
+    const at = part.lastIndexOf("=")
+    const id = at < 0 ? "" : part.slice(0, at).trim()
+    const key = at < 0 ? "" : part.slice(at + 1).trim()
+    if (id === "" || key === "")
+      throw new Error(`--change takes <id>=<key>, got "${part}"`)
+    if (Object.hasOwn(out, id)) throw new Error(`--change names "${id}" twice`)
+    out[id] = key
+  }
+  return out
+}
+
 /** The approved decisions document handed over as `decisions_path`. */
 export function decisionsDocument(
   text: string,

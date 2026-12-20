@@ -33,6 +33,7 @@ import {
   boardHash,
   decisionRows,
   decisionsDocument,
+  parseChanges,
   publishedMismatch,
   resolveChoices,
   touchedBeforeApproval,
@@ -169,18 +170,6 @@ function ask(cacheDir: string): number {
       : "[approve-board] ASK: show the table and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
   )
   return 4
-}
-
-function parseChanges(given: string | undefined): Record<string, string> {
-  const out: Record<string, string> = {}
-  if (given === undefined) return out
-  for (const part of given.split(",")) {
-    const at = part.lastIndexOf("=")
-    if (at <= 0 || at === part.length - 1)
-      throw new Error(`--change takes <id>=<key>, got "${part}"`)
-    out[part.slice(0, at).trim()] = part.slice(at + 1).trim()
-  }
-  return out
 }
 
 function answer(cacheDir: string, changes: Record<string, string>): number {

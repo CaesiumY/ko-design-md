@@ -5,6 +5,7 @@ import {
   boardHash,
   decisionRows,
   decisionsDocument,
+  parseChanges,
   publishedMismatch,
   resolveChoices,
   touchedBeforeApproval,
@@ -168,6 +169,29 @@ describe("resolveChoices", () => {
       expect.stringMatching(/다크.*정책 위반/),
     ])
     expect(resolveChoices(text, { 다크: "B" }).problems).toEqual([])
+  })
+})
+
+describe("parseChanges", () => {
+  it("reads each <id>=<key> pair, splitting at the last =", () => {
+    expect(parseChanges("대표색=B, 다크=B")).toEqual({ 대표색: "B", 다크: "B" })
+    expect(parseChanges("a=b=C")).toEqual({ "a=b": "C" })
+    expect(parseChanges(undefined)).toEqual({})
+  })
+
+  it("refuses a pair with an empty id or key, even after trimming", () => {
+    for (const given of ["=B", "대표색=", " =B", "대표색= ", "대표색=B,", ""])
+      expect(() => parseChanges(given)).toThrow(/<id>=<key>/)
+  })
+
+  it("refuses the same decision named twice instead of keeping the last", () => {
+    expect(() => parseChanges("대표색=A,대표색=B")).toThrow(/대표색.*twice/)
+  })
+
+  // A comma always separates pairs, so a decision id holding one cannot be
+  // named here; the call fails on the piece before the comma.
+  it("refuses an id with a comma, since the comma splits the pair", () => {
+    expect(() => parseChanges("대표,색=B")).toThrow(/"대표"/)
   })
 })
 
