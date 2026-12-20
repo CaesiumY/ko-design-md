@@ -129,6 +129,8 @@ export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
 // hash, the approved decisions document and the published board's check.
 export const DESIGN_MD_APPROVE_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/approve-board.ts"
+export const DESIGN_MD_REVIEW_PREP_SCRIPT =
+  ".claude/skills/design-md/scripts/review-prep.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -205,6 +207,10 @@ export const BOARD_PREP_REFUTE_WORKFLOW =
 export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
 export const BOARD_PREP_ARTBOARDS_WORKFLOW =
   ".claude/workflows/board-prep-artboards.js"
+// The board review's four axes and the merge into a round file. The skill
+// does not run it yet; it switches on with the step that reads the round file.
+export const BOARD_PREP_REVIEW_WORKFLOW =
+  ".claude/workflows/board-prep-review.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -303,6 +309,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -317,6 +324,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
+  BOARD_PREP_REVIEW_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

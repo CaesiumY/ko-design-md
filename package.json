@@ -52,6 +52,7 @@
     "board-prep:check-boards": "tsx .claude/skills/design-md/scripts/check-boards.ts",
     "board-prep:compare-imported": "tsx .claude/skills/design-md/scripts/compare-imported.ts",
     "board-prep:approve": "tsx .claude/skills/design-md/scripts/approve-board.ts",
+    "board-prep:review-prep": "tsx .claude/skills/design-md/scripts/review-prep.ts",
     "build:oklch-table": "tsx .claude/skills/design-md/scripts/oklch-table.ts",
     "audit:contrast": "tsx scripts/audit-contrast.ts",
     "gate:contrast": "tsx scripts/audit-contrast.ts --check-baseline",

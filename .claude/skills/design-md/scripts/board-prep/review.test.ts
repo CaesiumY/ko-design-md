@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest"
+import {
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
+  readRepoFile,
+} from "../../../../../src/lib/skill-asset-paths"
+import { boardValues, decorationColours, reviewShards } from "./review"
+import type { BoardList } from "./board-list"
+
+// The board review splits its work by the board, not by a list written into
+// the workflow: one source agent per layer of the value ledger, the value and
+// screen axes a few boards per agent, the policy axis one agent.
+
+const kbLedger = () => JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+
+const board = (
+  name: string,
+  n: number,
+  kind: string,
+  more: { is_interactive?: boolean; screen?: string } = {}
+) => ({
+  name,
+  n,
+  title: `${n}. ${name}`,
+  kind,
+  tier:
+    kind === "components" || kind === "decisions" || kind === "screen"
+      ? "judge"
+      : "read",
+  ...more,
+})
+
+// The thirteen boards the earlier onboarding drew, as a board list. The
+// note board (멈춤 조건, 반증, 미확인, 가정) was the brand's own extra board.
+const KB_BOARDS: BoardList = {
+  title: "보드",
+  intro: "",
+  rows: [
+    { boards: [board("Main", 1, "main")] },
+    {
+      boards: [
+        board("Published", 2, "published"),
+        board("Logos", 3, "logo"),
+        board("Voice", 10, "voice"),
+      ],
+    },
+    {
+      boards: [
+        board("ObservedColors", 4, "observed-colors"),
+        board("Typography", 5, "typography"),
+        board("Shape", 6, "shape"),
+        board("Components", 7, "components", { is_interactive: true }),
+      ],
+    },
+    {
+      boards: [
+        board("ScreenDesktop", 8, "screen", { screen: "obank-main" }),
+        board("ScreenMobile", 9, "screen", {
+          screen: "branch",
+          is_interactive: true,
+        }),
+        board("Captures", 11, "captures"),
+      ],
+    },
+    {
+      boards: [board("Open", 12, "decisions"), board("OpenNotes", 13, "extra")],
+    },
+  ],
+}
+
+describe("reviewShards", () => {
+  it("gives the source axis one part per ledger layer with its keys and addresses", () => {
+    const { source_parts } = reviewShards(KB_BOARDS, kbLedger())
+    expect(source_parts.map((p) => p.k)).toEqual([
+      "group-ci",
+      "bank-web",
+      "bank-mobile-web",
+    ])
+    expect(source_parts[0]?.keys).toEqual(["color.group.kb-yellow-positive"])
+    expect(source_parts[0]?.sources).toEqual([
+      "https://www.kbfg.com/kor/images/about/pc/img_colorsystem_main.jpg",
+    ])
+    expect(source_parts[1]?.keys).toHaveLength(6)
+    expect(source_parts[2]?.keys).toEqual(["web.mobile.color.tab-off"])
+  })
+
+  it("splits the value and screen axes two boards per agent in board order", () => {
+    const shards = reviewShards(KB_BOARDS, kbLedger())
+    const groups = [
+      ["Main", "Published"],
+      ["Logos", "ObservedColors"],
+      ["Typography", "Shape"],
+      ["Components", "ScreenDesktop"],
+      ["ScreenMobile", "Voice"],
+      ["Captures", "Open"],
+      ["OpenNotes"],
+    ]
+    expect(shards.value_groups).toEqual(groups)
+    expect(shards.visual_groups).toEqual(groups)
+  })
+
+  it("names the boards each axis looks at by their kind", () => {
+    const shards = reviewShards(KB_BOARDS, kbLedger())
+    expect(shards.policy_boards).toEqual(["Logos", "Open"])
+    expect(shards.summary_boards).toEqual(["Main", "Open"])
+    expect(shards.screen_boards).toEqual(["ScreenDesktop", "ScreenMobile"])
+    expect(shards.interactive_boards).toEqual(["Components", "ScreenMobile"])
+  })
+
+  // Nineteen, seventeen and sixteen agents ran per round by hand; the split
+  // lands near that for the same board.
+  it("counts the agents a round runs", () => {
+    expect(reviewShards(KB_BOARDS, kbLedger()).agents).toBe(3 + 7 + 7 + 1)
+  })
+})
+
+// The sample artboard's planted cards (board-prep README, 견본 아트보드에 심은 것):
+// a marked assumption, an unmarked colour, and a swatch painted with a colour
+// other than the value written on it. The board's own decoration is left out.
+const SAMPLE_DECORATION = [
+  "#FFFFFF",
+  "#F6F7F8",
+  "#E3E5E8",
+  "#222222",
+  "#5B6168",
+  "#1B6DA6",
+  "#06809B",
+]
+
+describe("boardValues", () => {
+  const sample = () =>
+    boardValues(
+      readRepoFile(DESIGN_MD_BOARD_PREP_SAMPLE_BOARD),
+      kbLedger(),
+      SAMPLE_DECORATION
+    )
+
+  it("finds the ledger keys the board names, in board order", () => {
+    expect(sample().keys).toEqual([
+      "color.group.kb-yellow-positive",
+      "web.desktop.color.surface.f2",
+      "web.desktop.type.body.obank",
+      "web.desktop.color.branch.hours",
+    ])
+  })
+
+  it("pulls the colours that are on the board but not in the ledger, by card", () => {
+    expect(sample().not_in_ledger).toEqual([
+      { value: "#FFE9A6", where: "누른 상태의 바탕", marked: true },
+      { value: "#3366CC", where: "링크 글자", marked: false },
+      { value: "#F46611", where: "지점 결과 영업시간 숫자", marked: false },
+    ])
+  })
+
+  it("reads a short hex and a lower-case hex as the ledger colour they are", () => {
+    const html = `<x-dc><article><h2>a</h2><div style="background: #ffbc00"></div>
+<p>#fff</p></article></x-dc>`
+    expect(boardValues(html, kbLedger(), ["#FFFFFF"]).not_in_ledger).toEqual([])
+  })
+
+  it("leaves out colours in the helmet styles and in comments", () => {
+    const html = `<x-dc><helmet><style>a{color:#123456}</style></helmet>
+<!-- #654321 --><article><h2>a</h2></article></x-dc>`
+    expect(boardValues(html, kbLedger(), []).not_in_ledger).toEqual([])
+  })
+
+  it("reads a colour the board's script computes, with no card", () => {
+    const html = `<x-dc><p>a</p></x-dc><script type="text/x-dc">
+class Component extends DCLogic { renderVals() { return { bg: "#ABCDEF" } } }
+</script>`
+    expect(boardValues(html, kbLedger(), []).not_in_ledger).toEqual([
+      { value: "#ABCDEF", where: "renderVals", marked: false },
+    ])
+  })
+})
+
+describe("decorationColours", () => {
+  const brief = `# 보드 명세
+
+## (2) 표지 어휘
+
+발행 알약 테두리 #111111.
+
+## (3) 보드 꾸밈
+
+- 바탕 #FFFFFF, 카드 #f6f7f8
+- 구분선 #E3E5E8
+
+### 공통 머리
+
+<p style="color: #5B6168">머리</p>
+
+## (4) 대체 서체
+
+Noto Sans KR. #999999
+`
+
+  it("reads the decoration colours from the brief's section (3), sub-headings included", () => {
+    expect(decorationColours(brief)).toEqual([
+      "#FFFFFF",
+      "#F6F7F8",
+      "#E3E5E8",
+      "#5B6168",
+    ])
+  })
+
+  it("is null when the brief has no section (3)", () => {
+    expect(decorationColours("# 보드 명세\n\n## (4) 대체 서체\n")).toBeNull()
+  })
+})

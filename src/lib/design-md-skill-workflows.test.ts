@@ -1,7 +1,9 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
+import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
 import {
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
@@ -9,6 +11,7 @@ import {
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+  BOARD_PREP_REVIEW_WORKFLOW,
   BOARD_PREP_VALUE_LEDGER_WORKFLOW,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
@@ -177,12 +180,54 @@ describe("/design-md saved workflows", () => {
     expect(artboards).toContain("args.read_boards")
   })
 
+  // The four axes run side by side: sources, values and screens at the read
+  // tier one agent per part the review-prep script split, policy one agent at
+  // the deep tier; one low read agent merges the findings into the round file.
+  it("reviews the board on four axes from the review-prep lists and merges cheaply", () => {
+    const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-review")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"원자료 대조"', "read"],
+      ['"값 정본 대조"', "read"],
+      ['"정책 대조"', "deep"],
+      ['"화면 품질"', "read"],
+      ['"지적 합치기"', "read_low"],
+    ])
+    const lists = Object.keys(
+      reviewShards({ title: "", intro: "", rows: [] }, { entries: [] })
+    ).filter((key) => key !== "agents")
+    for (const key of lists) expect(source, key).toContain(`args.${key}`)
+    expect(source).toContain("args.round")
+    expect(source).toContain("board-review-${N}.json")
+  })
+
+  // Options the user would pick are ruled on before the user is asked, with
+  // the same verdicts the decision candidates carry, from the policy text.
+  it("rules on each option from the catalog policy files with the decisions' verdicts", () => {
+    const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
+    const policy = /const policyPrompt = `([\s\S]*?)`\n/.exec(source)?.[1] ?? ""
+    for (const file of [
+      "/.claude/rules/catalog.md",
+      "/.claude/skills/design-md/SKILL.md",
+      "/.claude/skills/design-md/references/stitch-format.md",
+    ])
+      expect(policy, file).toContain(file)
+    const verdicts = /verdict: \{[^}]*enum: \[([^\]]*)\]/.exec(source)?.[1]
+    expect(verdicts?.split(",").map((v) => v.trim().replace(/"/g, ""))).toEqual(
+      POLICY_VERDICTS
+    )
+  })
+
   // Everything a board script names in the entry cache sits under its
   // board-prep folder.
   it("keeps the board scripts' cache paths under board-prep", () => {
     for (const path of [
       BOARD_PREP_BRIEF_WORKFLOW,
       BOARD_PREP_ARTBOARDS_WORKFLOW,
+      BOARD_PREP_REVIEW_WORKFLOW,
     ]) {
       const source = readRepoFile(path)
       const under = [...source.matchAll(/\$\{D\}\/([^\s`'"]+)/g)].map(
