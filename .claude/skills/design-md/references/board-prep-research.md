@@ -13,7 +13,7 @@
 | `board-prep/collect/{name}-{width}.json` | `pnpm board-prep:collect` | 화면 하나를 폭 하나로 연 기록 |
 | `board-prep/collect/done.json` | `pnpm board-prep:collect`, 마지막에 | 표지. 끝난 화면과 폭, 수집이 쓴 파일의 크기와 SHA-256 |
 | `board-prep/inventory.json` | `pnpm board-prep:list-files` | 항목별 캐시의 모든 파일과 그 크기, SHA-256 |
-| `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 숫자 네 개 |
+| `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 한 줄로 그린 숫자 |
 | `board-prep/env-check/answer.json` | 환경 시험 워크플로의 에이전트 | 에이전트가 그림에서 읽은 숫자 |
 
 ## 환경 시험

@@ -187,13 +187,19 @@ describe("/design-md board prep wiring", () => {
       ),
     ].map((m) => Number(m[1]))
     expect([...stated].sort()).toEqual([...new Set(declared)].sort())
+  })
 
+  // What each code calls for lives in the research reference alone; the body
+  // only sends the reader there, so the two cannot drift apart.
+  it("sends the body's workflow check to the research reference", () => {
     const check =
       /\*\*Workflow check, before Stage 4a\.\*\*[^\n]*/.exec(
         readRepoFile(DESIGN_MD_SKILL)
       )?.[0] ?? ""
-    for (const code of declared.filter((c) => c !== 0))
-      expect(check).toContain(`exit ${code}`)
+    expect(check).toContain(
+      "Read `.claude/skills/design-md/references/board-prep-research.md` now"
+    )
+    expect(check).not.toMatch(/\bexit \d/)
   })
 
   it("names the record's counted kinds and component roles as the tally does", () => {
