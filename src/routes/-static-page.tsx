@@ -17,7 +17,7 @@ export function StaticPage({
     // A section, not a <main>: RootDocument already wraps every route in one,
     // and a nested main landmark leaves assistive-technology landmark
     // navigation ambiguous about which is the document's main content.
-    <section className="mx-auto max-w-2xl px-5 py-20 sm:px-4 sm:py-28">
+    <section className="mx-auto max-w-2xl px-(--page-gutter) py-20 sm:px-4 sm:py-28">
       <p className="text-meta-caps">{eyebrow}</p>
       <h1 className="text-display mt-3 text-4xl font-black tracking-tighter sm:text-5xl">
         {title}

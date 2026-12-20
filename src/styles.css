@@ -152,6 +152,15 @@
 }
 
 @layer base {
+  /* Base side gutter of every centred page container, so the frames line up.
+     Containers read it with px-(--page-gutter); page-gutter.test.ts holds
+     the rule and the one breakpoint override it allows. */
+  :root {
+    --page-gutter: 1.25rem;
+    @variant sm {
+      --page-gutter: 2rem;
+      }
+    }
   * {
     @apply border-border outline-ring;
     }
