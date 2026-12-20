@@ -589,7 +589,8 @@ export function checkWorkflowScript(
   const usedPhases = new Set<string>()
   const wrongPhases: Array<number> = []
 
-  // Model names may appear only as values in TIER and in meta's phase entries.
+  // Model names may appear only in TIER and anywhere in meta; each phase's
+  // model is held to its agents' tier below.
   walk(file, (n) => {
     if (
       ts.isStringLiteralLike(n) &&
