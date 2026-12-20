@@ -302,7 +302,8 @@ Write no design-explanation caption. A preview demonstrates; the design.md, a ta
 same detail page, states. So no sentence explains the design — not a restatement of the md, and not
 what the md cannot say either: which token a demo borrowed because the md specifies none, how a
 value the md does not record was drawn, how the dark theme was interpreted, a responsive behaviour,
-an accessibility caveat. The demo's own text is not in question — the hero's brand name, slogan and
+an accessibility caveat. A contract test pins this list to the rubric's, word for word.
+The demo's own text is not in question — the hero's brand name, slogan and
 CTA, zone titles, the copy inside each component and screen reproduction. Any other text on the screen is one
 of a closed list, and nothing else:
 
