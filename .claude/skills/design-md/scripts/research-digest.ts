@@ -21,8 +21,6 @@ import { entryCache } from "./board-prep/plan"
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
-// Where `value-ledger.ts` writes the merged ledger.
-
 function main(): number {
   const [flag, given, ...rest] = process.argv.slice(2)
   if (flag !== "--cache" || given === undefined || rest.length > 0) {
