@@ -40,6 +40,7 @@ export function roundStates(cacheDir: string): Array<RoundState> {
         round,
         user: file.from === "user",
         blocks: check === null ? null : check.blocks,
+        valuesFixed: existsSync(paths.reviseValuesDone(round)),
         boardsPicked: existsSync(paths.reviseBoards(round)),
         fixed: existsSync(paths.reviseDone(round)),
         more: existsSync(paths.reviseMore(round)),

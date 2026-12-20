@@ -355,7 +355,9 @@ export interface RoundState {
   user: boolean
   /** Blocking findings kept after the check, null before the check. */
   blocks: number | null
-  /** The value fixes are over and the boards to fix are picked. */
+  /** The value fixes are over. */
+  valuesFixed: boolean
+  /** The boards to fix are picked. */
   boardsPicked: boolean
   /** The board fixes are over. */
   fixed: boolean
@@ -364,7 +366,14 @@ export interface RoundState {
 }
 
 export type Step = {
-  step: "review" | "check" | "fix-values" | "fix-boards" | "clean" | "ask"
+  step:
+    | "review"
+    | "check"
+    | "fix-values"
+    | "pick-boards"
+    | "fix-boards"
+    | "clean"
+    | "ask"
   round: number
 }
 
@@ -382,6 +391,7 @@ export function nextStep(rounds: Array<RoundState>): Step {
   if (last.blocks === 0) return { step: "clean", round }
   if (last.fixed) return { step: "review", round: round + 1 }
   if (last.boardsPicked) return { step: "fix-boards", round }
+  if (last.valuesFixed) return { step: "pick-boards", round }
   const lastUser = sorted.map((r) => r.user).lastIndexOf(true)
   const since = sorted.slice(lastUser + 1)
   if (since.length >= MAX_ROUNDS && !last.more) return { step: "ask", round }

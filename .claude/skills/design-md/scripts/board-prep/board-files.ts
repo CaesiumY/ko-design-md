@@ -38,12 +38,14 @@ export function boardPaths(cacheDir: string) {
     boardValues: join(review, "board-values.json"),
     reviewRound: (round: number) => join(review, `board-review-${round}.json`),
     // The revision of round n: the check, the copies the fixes are diffed
-    // against, each workflow call's args, the boards picked, the end marker,
-    // and the user's 한 바퀴 더.
+    // against, each workflow call's args, the values fix's end marker, the
+    // boards picked, the round's end marker, and the user's 한 바퀴 더.
     reviseCheck: (round: number) => join(review, `revise-${round}.json`),
     reviseBefore: (round: number) => join(review, `revise-${round}`),
     reviseValuesArgs: (round: number) =>
       join(review, `revise-${round}-values-args.json`),
+    reviseValuesDone: (round: number) =>
+      join(review, `revise-${round}-values-done.json`),
     reviseBoards: (round: number) =>
       join(review, `revise-${round}-boards.json`),
     reviseBoardsArgs: (round: number) =>

@@ -6,17 +6,21 @@
 // Usage:
 //   tsx revise-board.ts next   --cache <entry cache>
 //   tsx revise-board.ts check  --cache <entry cache> --round <n>
+//   tsx revise-board.ts values --cache <entry cache> --round <n>
 //   tsx revise-board.ts boards --cache <entry cache> --round <n>
 //   tsx revise-board.ts done   --cache <entry cache> --round <n>
 //   tsx revise-board.ts more   --cache <entry cache> --round <n>
 //   tsx revise-board.ts user   --cache <entry cache> --boards <a,b> --say <text>
 //
-// next    prints `NEXT <step> <round>`: review, check, fix-values, fix-boards,
-//         clean (no blocking finding is left) or ask (MAX_ROUNDS reviews left
-//         some; BLOCKING lines name them)
+// next    prints `NEXT <step> <round>`: review, check, fix-values,
+//         pick-boards, fix-boards, clean (no blocking finding is left) or ask
+//         (MAX_ROUNDS reviews left some; BLOCKING lines name them)
 // check   holds round n's findings against the boards, the ledger and the
 //         cache files, copies the ledger and the decisions, and writes
-//         revise-{n}.json and the values call's args revise-{n}-values-args.json
+//         revise-{n}.json and the values call's args revise-{n}-values-args.json;
+//         once revise-{n}.json is written it skips, so the copies stay the
+//         ones made before the values fix
+// values  marks round n's values fix over (revise-{n}-values-done.json)
 // boards  diffs the ledger and the decisions against the copies, picks the
 //         artboards to fix, and writes revise-{n}-boards.json and the boards
 //         call's args revise-{n}-boards-args.json
@@ -108,6 +112,10 @@ function next(cacheDir: string): number {
 function check(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviewRound(round), "run the review first")
+  if (existsSync(paths.reviseCheck(round))) {
+    console.log(`${TAG} CHECK_SKIPPED: ${paths.reviseCheck(round)} is written`)
+    return 0
+  }
   for (const file of [paths.boardList, paths.ledger, paths.decisions])
     need(file, "the board is not built")
   const file = json<ReviewRound>(paths.reviewRound(round))
@@ -150,9 +158,17 @@ function check(cacheDir: string, round: number): number {
   return 0
 }
 
-function boards(cacheDir: string, round: number): number {
+function values(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviseCheck(round), "run check first")
+  write(paths.reviseValuesDone(round), { round })
+  console.log(`${TAG} VALUES_DONE ${round}`)
+  return 0
+}
+
+function boards(cacheDir: string, round: number): number {
+  const paths = boardPaths(cacheDir)
+  need(paths.reviseValuesDone(round), "run the values fix, then values, first")
   need(paths.boardValues, "run review-prep first")
   const checked = json<RoundCheck>(paths.reviseCheck(round))
   const before = paths.reviseBefore(round)
@@ -248,6 +264,7 @@ function user(cacheDir: string, names: Array<string>, say: string): number {
 const MODES: Record<string, Array<string>> = {
   next: ["--cache"],
   check: ["--cache", "--round"],
+  values: ["--cache", "--round"],
   boards: ["--cache", "--round"],
   done: ["--cache", "--round"],
   more: ["--cache", "--round"],
@@ -269,7 +286,7 @@ function main(): number {
   }
   if (wanted === undefined || wanted.some((f) => !flags.has(f))) {
     console.error(
-      `${TAG} usage: next --cache <c> | check|boards|done|more --cache <c> --round <n> | user --cache <c> --boards <a,b> --say <text>`
+      `${TAG} usage: next --cache <c> | check|values|boards|done|more --cache <c> --round <n> | user --cache <c> --boards <a,b> --say <text>`
     )
     return 2
   }
@@ -286,6 +303,7 @@ function main(): number {
       throw new UsageError("--round is a round number from 1")
     if (mode === "next") return next(cacheDir)
     if (mode === "check") return check(cacheDir, round)
+    if (mode === "values") return values(cacheDir, round)
     if (mode === "boards") return boards(cacheDir, round)
     if (mode === "done") return done(cacheDir, round)
     if (mode === "more") return more(cacheDir, round)

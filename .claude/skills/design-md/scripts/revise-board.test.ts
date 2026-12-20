@@ -120,6 +120,15 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     const ledger = json(at("ledger/tokens.json"))
     ledger.entries[2].detail = "고친 설명"
     put(at("ledger/tokens.json"), ledger)
+    expect(run("boards", "--round", "1").status).toBe(2)
+    expect(run("values", "--round", "1").status).toBe(0)
+    expect(run("next").out).toContain("NEXT pick-boards 1")
+
+    // A check run again after the values fix keeps the copies made before
+    // it, so the changed key still picks its board.
+    const again = run("check", "--round", "1")
+    expect(again.status).toBe(0)
+    expect(again.out).toContain("CHECK_SKIPPED")
     expect(run("boards", "--round", "1").status).toBe(0)
     const args = json(review("revise-1-boards-args.json"))
     expect(args.read_boards.map((b: { name: string }) => b.name)).toEqual([
@@ -145,6 +154,7 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
 
   it("writes the user's corrections as the next round", () => {
     run("check", "--round", "1")
+    run("values", "--round", "1")
     run("boards", "--round", "1")
     run("done", "--round", "1")
     const said = run("user", "--boards", "Open", "--say", "결정 표를 더 짧게")
@@ -158,6 +168,7 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
   })
 
   it("refuses a step before the one it follows", () => {
+    expect(run("values", "--round", "1").status).toBe(2)
     expect(run("boards", "--round", "1").status).toBe(2)
     expect(run("done", "--round", "1").status).toBe(2)
     expect(run("check", "--round", "0").status).toBe(2)

@@ -335,6 +335,7 @@ describe("nextStep", () => {
     round: n,
     user: false,
     blocks: null,
+    valuesFixed: false,
     boardsPicked: false,
     fixed: false,
     more: false,
@@ -349,6 +350,10 @@ describe("nextStep", () => {
     expect(nextStep([reviewed(1)])).toEqual({ step: "check", round: 1 })
     expect(nextStep([reviewed(1, { blocks: 4 })])).toEqual({
       step: "fix-values",
+      round: 1,
+    })
+    expect(nextStep([reviewed(1, { blocks: 4, valuesFixed: true })])).toEqual({
+      step: "pick-boards",
       round: 1,
     })
     expect(nextStep([reviewed(1, { blocks: 4, boardsPicked: true })])).toEqual({
@@ -378,6 +383,8 @@ describe("nextStep", () => {
     expect(nextStep(three)).toEqual({ step: "ask", round: 3 })
     three[2] = reviewed(3, { blocks: 1, more: true })
     expect(nextStep(three)).toEqual({ step: "fix-values", round: 3 })
+    three[2] = reviewed(3, { blocks: 1, more: true, valuesFixed: true })
+    expect(nextStep(three)).toEqual({ step: "pick-boards", round: 3 })
   })
 
   // 고치고 다시 at the approval: the user's corrections make a round of their

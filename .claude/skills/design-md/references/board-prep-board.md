@@ -30,6 +30,7 @@
 | `board-prep/board-review/revise-{n}.json` | `pnpm board-prep:revise check` | 원문과 맞댄 결과. 남은 지적(`kept`), 걸러 낸 지적과 이유(`dropped`), 남은 막는 지적 수, 값 정본과 결정이 고칠 지적 |
 | `board-prep/board-review/revise-{n}/` | `pnpm board-prep:revise check` | 고치기 전 값 정본과 결정 후보의 사본. 바뀐 값을 가리는 데 쓴다 |
 | `board-prep/board-review/revise-{n}-values-args.json` | `pnpm board-prep:revise check` | 수정 워크플로 첫 호출의 인자 |
+| `board-prep/board-review/revise-{n}-values-done.json` | `pnpm board-prep:revise values` | 회차의 값 정본과 결정 수정이 끝났다는 표지 |
 | `board-prep/board-review/revise-{n}-boards.json` | `pnpm board-prep:revise boards` | 바뀐 값 정본 key, 바뀐 결정, 고를 장 |
 | `board-prep/board-review/revise-{n}-boards-args.json` | `pnpm board-prep:revise boards` | 수정 워크플로 둘째 호출의 인자 |
 | `board-prep/board-review/revise-{n}-done.json` | `pnpm board-prep:revise done` | 회차의 수정이 끝났다는 표지 |
@@ -275,7 +276,8 @@ cd "${repo_root}" && pnpm board-prep:revise next --cache "${repo_root}/.claude/c
 
 - **review** — 위 「검수」의 두 걸음(`review-prep` 과 워크플로 `board-prep-review`)을 그 회차로 돈다.
 - **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다.
-- **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 값 정본 수정과 결정 수정이 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise boards --cache … --round <n>` 이 고치기 전 사본과 지금 파일을 맞대 바뀐 값과 결정을 가리고 고칠 장을 고른다.
+- **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 값 정본 수정과 결정 수정이 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise values --cache … --round <n>` 으로 값 수정을 닫는다. 끊긴 실행을 다시 불러도 값 수정을 되풀이하지 않게 하는 표지다.
+- **pick-boards** — `pnpm board-prep:revise boards --cache … --round <n>` 이 고치기 전 사본과 지금 파일을 맞대 바뀐 값과 결정을 가리고 고칠 장을 고른다. 사본은 `check` 가 처음 돌 때 한 번만 뜬다. 같은 회차에 `check` 를 다시 부르면 `CHECK_SKIPPED` 를 찍고 아무것도 하지 않는다.
 - **fix-boards** — `revise-{n}-boards-args.json` 을 그대로 인자로 수정 워크플로를 부른다. 고를 장마다 한 명이 함께 돈다. 등급은 장 목록의 등급 열대로라 그릴 때와 같은 모델이다. 끝나면 `pnpm board-prep:place-canvas` 를 다시 돌려 높이가 바뀐 장의 자리를 맞추고, `pnpm board-prep:revise done --cache … --round <n>` 으로 회차를 닫는다.
 - **clean** — 남은 막는 지적이 없다. 고리를 끝내고 게시로 간다.
 - **ask** — 검수를 3회(`MAX_ROUNDS`) 돌고도 막는 지적이 남았다. 고리를 멈추고 게시로 간다. 남은 지적은 `BLOCKING` 줄로 찍히고, 승인 화면이 맨 위에 다시 보이며 "한 바퀴 더 / 이대로 승인 / 취소"를 함께 묻는다(아래 「보드 승인」). "한 바퀴 더"면 `pnpm board-prep:revise more --cache … --round <n>` 을 부르고 고리로 돌아온다.
