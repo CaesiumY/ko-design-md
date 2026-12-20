@@ -1,24 +1,15 @@
 import type { ReactNode } from "react"
 
-// How to hand the copied or downloaded DESIGN.md to an AI. It names no tools -
-// the steps are told by where the reader works (a chat box or a project
-// folder), which stays true whatever the reader uses. Closed by default so the
-// sidebar still opens on the buttons above it, and a native <details> like
-// the token sections' `MoreDetails`, so it needs no client JS. The example
-// request has no copy button on purpose: the sidebar offers no paste-this prompt
-// (ADR 0010).
+// How to hand the copied or downloaded DESIGN.md to an AI. Steps name where the reader
+// works, not tools, so they stay true; closed so the sidebar opens on the buttons. The
+// example has no copy button on purpose: the sidebar offers no paste-this prompt (ADR 0010).
 export function UsageGuide() {
   return (
     <details className="group/guide mt-4">
       <summary className="flex h-10 w-full cursor-pointer list-none items-center justify-between gap-2 border border-rule-strong px-4 text-sm font-medium tracking-tight text-muted-foreground transition-colors outline-none group-open/guide:text-foreground hover:bg-ghost hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {/* Same height, padding, icon size and icon-to-label gap as the copy
-            and download buttons above, so all their labels start on one line,
-            and the same keyboard focus (the border turns the ring colour too -
-            so the border colour is a class, not an inline style that would
-            win). Only this row carries a mark on the right, so a chevron there
-            always means "opens". The buttons above leave that edge empty: an
-            arrow typed as text takes the site font's glyph, and SUIT draws
-            "→" and "↓" as chevrons, so a button would read as a menu. */}
+        {/* Box, icon size, gap and focus match the buttons above so the labels line up
+            (border colour stays a class so focus can recolour it). Only this row has a right
+            mark: SUIT draws a typed "→" or "↓" as a chevron, so a button arrow reads "opens". */}
         <span className="inline-flex items-center gap-2.5">
           <BookIcon className="size-4" />
           어떻게 사용하나요?
@@ -36,10 +27,8 @@ export function UsageGuide() {
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      {/* An <ol> numbers 1, 2, 3 and cannot say 2-A, so the labels are written
-          out - but it stays a list, so a screen reader still hears how many
-          steps there are and which one it is on. role="list" because Safari
-          drops the list role once the markers are hidden. */}
+      {/* Kept a list so screen readers count the steps; labels are written out because an
+          <ol> cannot number 2-A. role="list": Safari drops it once markers are hidden. */}
       <ol
         role="list"
         className="mt-3 list-none space-y-3 text-xs leading-relaxed break-keep"
@@ -48,24 +37,15 @@ export function UsageGuide() {
         <Step label="2-A">
           AI 대화창에 요청 한 줄을 쓰고, 복사한 내용을 붙여 넣거나 파일을
           첨부합니다.
-          {/* Darker than the step text: it is the line the reader types.
-              It says "DESIGN.md", not the downloaded name, on purpose: in a
-              chat the pasted text or attachment is already in front of the
-              model, so the words name the kind of document, not a file to
-              look up. The sentence is a maintainer decision (the main scene is
-              a chat that already has a screen, like a canvas); keep it as
-              written. */}
+          {/* The sentence assumes a chat that already has a screen and the text in front of
+              the model, hence "DESIGN.md". A maintainer decision; keep it as written. */}
           <span className="mt-1.5 block text-foreground">
             예: 아래 DESIGN.md 대로 지금 화면을 다시 디자인해 줘. 기능은 그대로
             둬.
           </span>
         </Step>
-        {/* Calls the file DESIGN.md, as the download button's label does,
-            although it is saved under the brand's name (`toss.md`): the step
-            then reads the same on every brand's page. Known risk: in a project
-            that already has its own DESIGN.md, or several brands' files, the
-            agent may take the wrong one. A maintainer decision; keep it as
-            written. */}
+        {/* DESIGN.md, not `toss.md`, so every page reads alike. Risk: an agent may confuse
+            it with a project's own DESIGN.md. A maintainer decision; keep it as written. */}
         <Step label="2-B">
           프로젝트 폴더에서 작업하는 AI 라면, 다운로드한 DESIGN.md 를 프로젝트에
           넣고 &ldquo;이 DESIGN.md 대로 구현해 줘&rdquo; 라고 요청합니다.
