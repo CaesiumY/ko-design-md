@@ -6,9 +6,10 @@ import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 
 type LayoutContext = Pick<Ui, "page">
+type OpenContext = Pick<Ui, "page" | "navigation">
 
-// Below the sm breakpoint every page frame starts 20px in and a list row adds
-// nothing; from it up, frames start 32px in and a list row adds 16px.
+// Home frames (header, hero, list section). Below the sm breakpoint they start
+// 20px in and a list row adds nothing; from it up, 32px and a row adds 16px.
 const SM = 640
 
 function expectedStarts(width: number) {
@@ -69,7 +70,29 @@ export async function 가로_스크롤_없음_확인({ page }: LayoutContext) {
   ).toBeLessThanOrEqual(0)
 }
 
-export async function 서비스_이름_안_잘림_확인({ page }: LayoutContext) {
+const DAY_MS = 24 * 60 * 60 * 1000
+// The home list promises an Updated badge on entries synced in the last week.
+const UPDATED_WINDOW_MS = 7 * DAY_MS
+
+// The badge sits beside the name and arrives a beat after hydration, so the
+// clock is pinned to the newest sync and the check waits for every badge due
+// before measuring. A new entry whose name does not fit a 375px row fails
+// here on purpose: shorten the name or rework the row before merging it.
+export async function 서비스_이름_안_잘림_확인({
+  page,
+  navigation,
+}: OpenContext) {
+  const synced = catalog.map((doc) => Date.parse(doc.frontmatter.last_updated))
+  const now = Math.max(...synced) + DAY_MS / 2
+  const badgesDue = synced.filter((t) => now - t <= UPDATED_WINDOW_MS).length
+  await page.clock.setFixedTime(now)
+  await navigation.open("/")
+  await expect(
+    page.getByRole("main").getByText("Updated", { exact: true }).filter({
+      visible: true,
+    })
+  ).toHaveCount(badgesDue)
+
   const names = catalog.map((doc) => doc.frontmatter.name)
   const clipped = await page.getByRole("main").evaluate((main, all) => {
     const wanted = new Set(all)
@@ -87,12 +110,10 @@ export async function 서비스_이름_안_잘림_확인({ page }: LayoutContext
   expect(clipped.cut, "no entry name is cut off").toEqual([])
 }
 
-export async function 본문_여백_확인(
-  { page }: LayoutContext,
-  width: number,
-  title: string
-) {
-  const { gutter } = expectedStarts(width)
+// Reading pages at phone width. From 640px up they keep their own 16px
+// (sm:px-4) while the header moves to 32px, so this check stays below it.
+export async function 본문_여백_확인({ page }: LayoutContext, title: string) {
+  const { gutter } = expectedStarts(375)
   // The title pins which page loaded: a redirect to home would also start 20px in.
   const heading = page.getByRole("heading", { level: 1, name: title })
   await expect(heading).toBeVisible()

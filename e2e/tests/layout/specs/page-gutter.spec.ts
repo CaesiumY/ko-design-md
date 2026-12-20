@@ -23,7 +23,6 @@ for (const width of [375, 639, 640]) {
     )
 
     test("목록의 서비스 이름이 하나도 잘리지 않는다", async ({ ui }) => {
-      await ui.navigation.open("/")
       await 서비스_이름_안_잘림_확인(ui)
     })
   })
@@ -41,7 +40,7 @@ test.describe("375px 폭의 읽기 페이지 여백", () => {
       ui,
     }) => {
       await ui.navigation.open(path)
-      await 본문_여백_확인(ui, 375, title)
+      await 본문_여백_확인(ui, title)
       await 가로_스크롤_없음_확인(ui)
     })
   }
