@@ -35,6 +35,7 @@ import {
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -63,6 +64,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -75,6 +77,17 @@ describe("/design-md board prep wiring", () => {
     const at = (h: string) => text.indexOf(h)
     expect(at("## Stage 4 —")).toBeLessThan(at("### Stage 4b2 —"))
     expect(at("### Stage 4b2 —")).toBeLessThan(at("## Stage 5 —"))
+  })
+
+  // The comparison has to run before the approval question, or the user
+  // approves a brought board without seeing where research disagrees.
+  it("compares a brought board with the ledger before 4c asks for approval", () => {
+    const stage = markdownSection(skill(), "### Stage 4c —")
+    const compare = stage.indexOf("pnpm board-prep:compare-imported")
+    const ask = stage.indexOf("디자인 보드를 확인해 주세요")
+    expect(compare, "4c must run the comparison").toBeGreaterThan(-1)
+    expect(compare).toBeLessThan(ask)
+    expect(stage).toContain(DESIGN_MD_BOARD_PREP_RESEARCH)
   })
 
   it("points 4b2 at the research reference", () => {
@@ -172,6 +185,7 @@ describe("/design-md board prep wiring", () => {
   it.each([
     [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
     [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
+    [DESIGN_MD_COMPARE_IMPORTED_SCRIPT, "## 가져온 보드와 값 정본의 차이"],
   ])("states the exit codes of %s as the script has them", (path, section) => {
     const script = readRepoFile(path)
     const header =
