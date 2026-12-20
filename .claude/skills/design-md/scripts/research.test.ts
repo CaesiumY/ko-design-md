@@ -386,6 +386,32 @@ describe("the gap check and the follow-up rounds", () => {
     }
   )
 
+  // The last round opens no next round, so a task's uncollected address or
+  // missing file holds nothing back: the task is kept as left over.
+  it(
+    "neither collects nor checks paths for tasks the last round leaves",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(3)
+      gapsDraft(3, [
+        {
+          ...angle("app", "raw/none.svg", false),
+          focus: "앱 화면",
+          urls: ["https://example.com/app"],
+        },
+      ])
+      const r = gaps(3)
+      expect(r.status, r.out).toBe(0)
+      expect(r.out).not.toContain("COLLECT_FIRST")
+      expect(r.out).toContain("STOP: limit")
+      expect(r.out).toContain("LEFT: app")
+      expect(
+        leftoverIds(readFileSync(join(cache, LEFTOVER_FILE), "utf8"))
+      ).toEqual(["app"])
+    }
+  )
+
   it(
     "stops after the second follow-up round and keeps what is left",
     { timeout: CLI_TIMEOUT },

@@ -70,6 +70,7 @@ import {
   GAPS_DRAFT_FILE,
   GAPS_FILE,
   decideFollowUp,
+  isLastRound,
   placeTasks,
 } from "./board-prep/rounds"
 import type { BundlePlan } from "./board-prep/research"
@@ -249,6 +250,42 @@ function tellDecision(d: FollowUpDecision): void {
   if (d.left.length > 0) say(`LEFT: ${d.left.map((t) => t.id).join(", ")}`)
 }
 
+// A follow-up round's tasks given their records, or the exit code when an
+// address must be collected first or a task's files do not check.
+function placedTasks(
+  cacheDir: string,
+  tasks: Array<GapTask>
+): Array<GapTask> | number {
+  const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
+  const marker = existsSync(markerPath)
+    ? readFileSync(markerPath, "utf8")
+    : null
+  const placed = placeTasks(
+    tasks,
+    { done: doneTargets(marker), set_aside: setAsideTargets(marker) },
+    failedPages(cacheDir)
+  )
+  for (const url of placed.unopened) say(`UNOPENED: ${url}`)
+  for (const id of placed.dropped) say(`DROPPED: ${id} has no material left`)
+  if (placed.collect.length > 0)
+    return fail(
+      `COLLECT_FIRST: ${placed.collect.join(",")} (run board-prep:collect on them, then gaps again)`
+    )
+  if (placed.tasks.length > 0) {
+    const checked = checkResearchDesign(
+      cacheDir,
+      JSON.stringify({ angles: placed.tasks, absence_checks: [] })
+    )
+    if (checked.design === undefined) {
+      for (const p of checked.problems) console.error(`[research] PROBLEM ${p}`)
+      return fail(
+        `GAPS_BLOCKED: ${checked.problems.length} problems; ${GAPS_FILE} not written`
+      )
+    }
+  }
+  return placed.tasks
+}
+
 function gaps(cacheDir: string, round: number): number {
   const research = join(cacheDir, RESEARCH_DIR)
   const roundDir = join(research, `round-${round}`)
@@ -278,37 +315,16 @@ function gaps(cacheDir: string, round: number): number {
   if (!Array.isArray(draft.tasks))
     return fail(`GAPS_BLOCKED: tasks must be a list (empty when there is none)`)
 
-  const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
-  const marker = existsSync(markerPath)
-    ? readFileSync(markerPath, "utf8")
-    : null
-  const placed = placeTasks(
-    draft.tasks as Array<GapTask>,
-    { done: doneTargets(marker), set_aside: setAsideTargets(marker) },
-    failedPages(cacheDir)
-  )
-  for (const url of placed.unopened) say(`UNOPENED: ${url}`)
-  for (const id of placed.dropped) say(`DROPPED: ${id} has no material left`)
-  if (placed.collect.length > 0)
-    return fail(
-      `COLLECT_FIRST: ${placed.collect.join(",")} (run board-prep:collect on them, then gaps again)`
-    )
-  if (placed.tasks.length > 0) {
-    const checked = checkResearchDesign(
-      cacheDir,
-      JSON.stringify({ angles: placed.tasks, absence_checks: [] })
-    )
-    if (checked.design === undefined) {
-      for (const p of checked.problems) console.error(`[research] PROBLEM ${p}`)
-      return fail(
-        `GAPS_BLOCKED: ${checked.problems.length} problems; ${GAPS_FILE} not written`
-      )
-    }
-  }
+  // The last round opens no next round: its tasks are only kept as left
+  // over, so nothing is collected or path-checked for them.
+  const tasks = isLastRound(round)
+    ? (draft.tasks as Array<GapTask>)
+    : placedTasks(cacheDir, draft.tasks as Array<GapTask>)
+  if (typeof tasks === "number") return tasks
 
   const decision = decideFollowUp({
     round,
-    tasks: placed.tasks,
+    tasks,
     seen: anglesSoFar(research, round),
   })
   if (decision.next !== null) {

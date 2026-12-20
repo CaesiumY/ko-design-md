@@ -14,6 +14,9 @@ import type { Angle } from "./research-design"
 /** Follow-up rounds after the first; round 1 + this is the last round. */
 export const MAX_FOLLOW_UPS = 2
 
+/** Whether no round runs after `round`, whatever the gap check names. */
+export const isLastRound = (round: number) => round >= 1 + MAX_FOLLOW_UPS
+
 /** What the gap check's agent writes for round n, under that round. */
 export const GAPS_DRAFT_FILE = "gaps-draft.json"
 /** The decision for round n, written last; its presence skips the check. */
@@ -38,8 +41,13 @@ export interface FollowUpDecision {
   left: Array<GapTask>
 }
 
-const words = (s: string) => s.trim().replace(/\s+/g, " ")
-const fileSet = (files: Array<string>) => [...new Set(files)].sort().join("\n")
+// The last round's tasks reach here unchecked, so a field may be missing.
+const words = (s: unknown) =>
+  String(s ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+const fileSet = (files: unknown) =>
+  Array.isArray(files) ? [...new Set(files)].sort().join("\n") : ""
 
 /**
  * A task an earlier round already looked at: the same id, or the same files
@@ -78,7 +86,7 @@ export function decideFollowUp(input: {
   })
   if (input.tasks.length === 0) return stopped("no-tasks")
   if (fresh.length === 0) return stopped("all-seen")
-  if (input.round >= 1 + MAX_FOLLOW_UPS) return stopped("limit", fresh)
+  if (isLastRound(input.round)) return stopped("limit", fresh)
   return { next: input.round + 1, stop: null, tasks: fresh, repeated, left: [] }
 }
 

@@ -21,6 +21,17 @@ describe("deciding a follow-up round", () => {
     expect(MAX_FOLLOW_UPS).toBe(2)
   })
 
+  // The last round's tasks are not path-checked, so a malformed one reaches
+  // the decision and is kept as left over.
+  it("keeps a malformed task of the last round as left over", () => {
+    const bad = { id: "voice", layer: "web" } as unknown as ReturnType<
+      typeof task
+    >
+    const d = decideFollowUp({ round: 3, tasks: [bad], seen: [task("css")] })
+    expect(d.stop).toBe("limit")
+    expect(d.left).toEqual([bad])
+  })
+
   it("stops when the gap check names no task", () => {
     expect(decideFollowUp({ round: 1, tasks: [], seen: [] })).toEqual({
       next: null,
