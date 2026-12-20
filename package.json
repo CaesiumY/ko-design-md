@@ -49,6 +49,7 @@
     "board-prep:after-research": "tsx .claude/skills/design-md/scripts/after-research.ts",
     "board-prep:board-list": "tsx .claude/skills/design-md/scripts/board-list.ts",
     "board-prep:check-boards": "tsx .claude/skills/design-md/scripts/check-boards.ts",
+    "board-prep:compare-imported": "tsx .claude/skills/design-md/scripts/compare-imported.ts",
     "build:oklch-table": "tsx .claude/skills/design-md/scripts/oklch-table.ts",
     "audit:contrast": "tsx scripts/audit-contrast.ts",
     "gate:contrast": "tsx scripts/audit-contrast.ts --check-baseline",

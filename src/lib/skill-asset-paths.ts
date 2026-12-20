@@ -121,6 +121,8 @@ export const DESIGN_MD_BOARD_LIST_SCRIPT =
   ".claude/skills/design-md/scripts/board-list.ts"
 export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
   ".claude/skills/design-md/scripts/check-boards.ts"
+export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
+  ".claude/skills/design-md/scripts/compare-imported.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -148,6 +150,10 @@ export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
 // removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
   ".claude/cache/design-md/zz-after-research-test"
+// The entry cache the imported-board comparison's CLI test makes for itself
+// and removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_COMPARE_IMPORTED_TEST_CACHE =
+  ".claude/cache/design-md/zz-compare-imported-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -280,6 +286,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
