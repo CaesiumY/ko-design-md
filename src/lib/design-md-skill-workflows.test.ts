@@ -3,6 +3,8 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_EXTRACT_WORKFLOW,
+  BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   WORKFLOWS_DIR,
@@ -96,6 +98,17 @@ describe("/design-md saved workflows", () => {
     )
     const saved = scripts().map(({ source }) => workflowScriptName(source))
     expect(run.filter((name) => !saved.includes(name))).toEqual([])
+  })
+
+  // Saved ahead of the step that reads their output, so the skill does not
+  // run them yet; the rules below still hold them.
+  it("has the research design and extraction scripts under their names", () => {
+    expect(
+      workflowScriptName(readRepoFile(BOARD_PREP_RESEARCH_DESIGN_WORKFLOW))
+    ).toBe("board-prep-research-design")
+    expect(workflowScriptName(readRepoFile(BOARD_PREP_EXTRACT_WORKFLOW))).toBe(
+      "board-prep-extract"
+    )
   })
 
   it("holds every script to the tier table, args and the path rules", () => {

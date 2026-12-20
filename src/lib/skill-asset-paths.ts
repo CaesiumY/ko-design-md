@@ -142,6 +142,12 @@ export const WORKFLOWS_DIR = ".claude/workflows"
 // The one-agent check board prep runs before anything else, by this name.
 export const BOARD_PREP_ENV_CHECK_WORKFLOW =
   ".claude/workflows/board-prep-env-check.js"
+// Research design and per-angle extraction. The skill runs neither yet; they
+// switch on with the step that reads their output.
+export const BOARD_PREP_RESEARCH_DESIGN_WORKFLOW =
+  ".claude/workflows/board-prep-research-design.js"
+export const BOARD_PREP_EXTRACT_WORKFLOW =
+  ".claude/workflows/board-prep-extract.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -240,6 +246,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_REFERENCES_DIR,
   WORKFLOWS_DIR,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+  BOARD_PREP_EXTRACT_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
