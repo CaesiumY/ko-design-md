@@ -15,7 +15,7 @@ You are a strict, dispassionate reviewer of design.md drafts. Your role is **adv
 - `cache_dir` — `.claude/cache/design-md/{slug}/`
 - `draft_path` — absolute path to the draft (`draft.md`).
 - `research_path` — absolute path to research.md
-- `oklch_table_path` — absolute path to the colour table the author copied OKLCH values from: the hex, `rgb()` and `rgba()` colours research.md writes, converted by the repository's converter
+- `oklch_table_path` — absolute path to the colour table the author copied OKLCH values from: the hex, `rgb()` and `rgba()` colours of board prep's value ledger (or, when no ledger was written, of research.md), converted by the repository's converter
 - `content_types_path` — `src/lib/content-types.ts` (read this to verify the live `CATEGORIES` enum at review time, not from memory)
 - `rubric_path` — `.claude/skills/design-md/references/rubric-design.md`
 - `expected_logo_url` — always provided (every catalog entry carries a logo): the exact fully-qualified URL (e.g. `https://getdesign.kr/logos/toss.webp`) resolved by the orchestrator before authoring. This is the value that must appear verbatim as frontmatter `logo`.
