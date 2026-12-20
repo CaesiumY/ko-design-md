@@ -65,7 +65,7 @@ export const Route = createRootRoute({
   notFoundComponent: () => (
     // Same reason as the standing pages: RootDocument's <main> already wraps
     // this, so a second one here would nest the landmark.
-    <section className="mx-auto max-w-6xl px-4 py-24">
+    <section className="mx-auto max-w-6xl px-5 py-24 sm:px-4">
       <p className="text-meta-caps">404 — NOT FOUND</p>
       <h1 className="text-display mt-3 text-5xl font-black tracking-tighter">
         Page not found.
