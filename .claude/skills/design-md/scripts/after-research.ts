@@ -24,7 +24,10 @@ import {
   doneTargets,
   entryCache,
 } from "./board-prep/plan"
+import { RESEARCH_DIR, roundsIn } from "./board-prep/research"
+import { GAPS_FILE } from "./board-prep/rounds"
 import type { Surprise } from "./board-prep/after-research"
+import type { FollowUpDecision } from "./board-prep/rounds"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -42,6 +45,18 @@ function ask(surprises: Array<Surprise>): number {
     `[after-research] ASK: ${surprises.length} facts; ask the user 계속 or 그만, then call answer`
   )
   return 4
+}
+
+// The tasks the follow-up rounds left: those of the round that stopped at
+// the limit, if any did.
+function leftTasks(cacheDir: string): FollowUpDecision["left"] {
+  const research = join(cacheDir, RESEARCH_DIR)
+  return roundsIn(research).flatMap((n) => {
+    const text = readOrNull(join(research, `round-${n}`, GAPS_FILE))
+    if (text === null) return []
+    const decision = JSON.parse(text) as Partial<FollowUpDecision>
+    return decision.stop === "limit" ? (decision.left ?? []) : []
+  })
 }
 
 function check(cacheDir: string, keptPath: string): number {
@@ -68,7 +83,11 @@ function check(cacheDir: string, keptPath: string): number {
       )
     )
   )
-  const surprises = findSurprises({ entries, records })
+  const surprises = findSurprises({
+    entries,
+    records,
+    left: leftTasks(cacheDir),
+  })
   mkdirSync(dirname(keptPath), { recursive: true })
   writeFileSync(
     keptPath,

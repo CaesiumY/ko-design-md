@@ -201,6 +201,8 @@ export const BOARD_PREP_EXTRACT_WORKFLOW =
 // The skill does not run it yet either.
 export const BOARD_PREP_REFUTE_WORKFLOW =
   ".claude/workflows/board-prep-refute.js"
+// The gap check after each round's adoption: the next round's tasks.
+export const BOARD_PREP_GAPS_WORKFLOW = ".claude/workflows/board-prep-gaps.js"
 // The board brief (decision candidates and the board list) and the artboard
 // authors. The skill runs neither yet; they switch on with the step that
 // reads the board.
@@ -322,6 +324,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
+  BOARD_PREP_GAPS_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,

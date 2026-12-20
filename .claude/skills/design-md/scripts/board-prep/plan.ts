@@ -116,6 +116,11 @@ export function doneTargets(markerText: string | null): Array<Target> {
   return finishedIn(markerText)
 }
 
+/** The pages at widths the marker set aside as install prompts. */
+export function setAsideTargets(markerText: string | null): Array<SetAside> {
+  return setAsideIn(markerText)
+}
+
 /**
  * The pages at widths this plan still owes, given the marker's text (or null):
  * neither finished nor set aside.

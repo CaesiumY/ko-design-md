@@ -73,6 +73,31 @@ describe("findSurprises", () => {
   })
 })
 
+describe("tasks the follow-up rounds left", () => {
+  const left = [
+    { id: "voice", focus: "말투 안내 문서" },
+    { id: "app-pixels", focus: "앱 화면 픽셀 측정" },
+  ]
+
+  it("finds tasks left when the follow-up rounds hit their limit, last", () => {
+    const found = findSurprises({ entries: [], records: [], left })
+    expect(found.map((s) => s.rule)).toEqual([
+      "few-pages",
+      "no-publication",
+      "gaps-left",
+    ])
+    expect(found[2]?.message).toContain("2회")
+    expect(found[2]?.message).toContain("voice(말투 안내 문서)")
+    expect(found[2]?.message).toContain("app-pixels(앱 화면 픽셀 측정)")
+  })
+
+  it("asks nothing about gaps when no task is left", () => {
+    expect(
+      rules({ entries: kbEntries(), records: kbRecords(), left: [] })
+    ).toEqual(rules({ entries: kbEntries(), records: kbRecords() }))
+  })
+})
+
 describe("the question kept in the cache", () => {
   const facts = [{ rule: "few-pages" as const, message: "열린 화면이 1개다." }]
   const saved = (answer: string | null, surprises = facts) =>

@@ -1,11 +1,12 @@
 // Board prep, the check after research: once the value ledger is written and
-// before any board is drawn, three facts that would make the board misleading
+// before any board is drawn, four facts that would make the board misleading
 // are looked for. Any of them is shown to the user with one question,
 // continue or stop; none of them, and the run goes on without asking.
 //
 // Pure, so the rules run on the reference inputs without a cache; the command
 // that reads the cache and keeps the answer is `../after-research.ts`.
 
+import { MAX_FOLLOW_UPS } from "./rounds"
 import type { LedgerEntry } from "./ledger"
 
 /** How many of the most counted colours on the screens count as the top. */
@@ -14,7 +15,7 @@ export const TOP_COLOURS = 10
 export const MIN_PAGES = 2
 
 export interface Surprise {
-  rule: "published-colour" | "few-pages" | "no-publication"
+  rule: "published-colour" | "few-pages" | "no-publication" | "gaps-left"
   message: string
 }
 
@@ -84,6 +85,8 @@ function representative(
 export function findSurprises(input: {
   entries: Array<Partial<LedgerEntry>>
   records: Array<CheckedRecord>
+  /** Tasks the gap check named after the last follow-up round allowed. */
+  left?: Array<{ id?: string; focus?: string }>
 }): Array<Surprise> {
   const found: Array<Surprise> = []
   const opened = input.records.filter(
@@ -117,6 +120,14 @@ export function findSurprises(input: {
       rule: "no-publication",
       message:
         "값 정본에 발행 등급의 값이 하나도 없다. 보드의 값은 모두 화면에서 잰 것이다.",
+    })
+  const left = input.left ?? []
+  if (left.length > 0)
+    found.push({
+      rule: "gaps-left",
+      message: `후속 라운드를 한도(${MAX_FOLLOW_UPS}회)까지 돌고도 빈 곳 점검이 일감 ${left.length}개를 남겼다: ${left
+        .map((t) => `${t.id ?? ""}(${t.focus ?? ""})`)
+        .join(", ")}.`,
     })
   return found
 }

@@ -216,8 +216,194 @@ describe("merging and adoption", () => {
 
   it("refuses a bad call", { timeout: CLI_TIMEOUT }, () => {
     expect(step("adopt").status).toBe(2)
+    expect(step("gaps").status).toBe(2)
     expect(step("adopt", "--round", "0").status).toBe(2)
     expect(run("adopt", "--cache", "/tmp", "--round", "1").status).toBe(2)
     expect(step("refute").status).toBe(2)
   })
+})
+
+describe("the gap check and the follow-up rounds", () => {
+  const gapsDraft = (round: number, tasks: Array<unknown>) =>
+    putJson(join(research, `round-${round}/gaps-draft.json`), { tasks })
+  const adopted = (round: number) =>
+    putJson(join(research, `round-${round}/adopted.json`), { rows: [] })
+  const designed = () => {
+    putJson(join(research, "design-draft.json"), draft())
+    expect(step("design").status).toBe(0)
+  }
+  const gaps = (round: number) => step("gaps", "--round", String(round))
+
+  it("waits for the round's adoption table", { timeout: CLI_TIMEOUT }, () => {
+    designed()
+    const r = gaps(1)
+    expect(r.status, r.out).toBe(3)
+    expect(r.out).toContain("NO_ADOPTED")
+  })
+
+  it(
+    "asks for the gap check, then opens the next round on its new tasks",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(1)
+      expect(gaps(1).out).toContain("NO_DRAFT")
+
+      gapsDraft(1, [
+        angle("css", "raw/a.css", false),
+        { ...angle("logo", "raw/b.css", true), focus: "로고 파일과 색" },
+      ])
+      const r = gaps(1)
+      expect(r.status, r.out).toBe(0)
+      expect(r.out).toContain("NEXT_ROUND: 2")
+      expect(r.out).toContain("이번 라운드: 각도 1개, 뽑기 에이전트 2개")
+      expect(r.out).toContain("SEEN: css")
+      expect(readJson(join(research, "round-2/angles.json")).angles).toEqual([
+        { ...angle("logo", "raw/b.css", true), focus: "로고 파일과 색" },
+      ])
+      expect(readJson(join(round1, "gaps.json"))).toMatchObject({
+        round: 1,
+        next: 2,
+        stop: null,
+      })
+
+      // The next round's bundle step reads the angles the check wrote.
+      putJson(join(research, "round-2/claims/logo.json"), claims("logo", 1))
+      putJson(
+        join(research, "round-2/claims/logo.read2.json"),
+        claims("logo", 1)
+      )
+      expect(step("bundles", "--round", "2").out).toContain("BUNDLES_DONE")
+
+      // Called again in another session, the decided round is skipped.
+      gapsDraft(1, [])
+      const again = gaps(1)
+      expect(again.status, again.out).toBe(0)
+      expect(again.out).toContain("GAPS_SKIPPED")
+      expect(again.out).toContain("NEXT_ROUND: 2")
+    }
+  )
+
+  it("stops when the check names no task", { timeout: CLI_TIMEOUT }, () => {
+    designed()
+    adopted(1)
+    gapsDraft(1, [])
+    const r = gaps(1)
+    expect(r.status, r.out).toBe(0)
+    expect(r.out).toContain("STOP: no-tasks")
+    expect(existsSync(join(research, "round-2"))).toBe(false)
+  })
+
+  it(
+    "blocks a task whose file is not in the cache",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(1)
+      gapsDraft(1, [angle("logo", "raw/none.svg", false)])
+      const r = gaps(1)
+      expect(r.status, r.out).toBe(3)
+      expect(r.out).toContain("GAPS_BLOCKED")
+      expect(r.out).toContain("raw/none.svg is not in the entry cache")
+      expect(existsSync(join(round1, "gaps.json"))).toBe(false)
+    }
+  )
+
+  it(
+    "has an address collected before the round that needs it starts",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(1)
+      const url = "https://example.com/app"
+      gapsDraft(1, [
+        { ...angle("app", "raw/a.css", false), focus: "앱 화면", urls: [url] },
+      ])
+      const first = gaps(1)
+      expect(first.status, first.out).toBe(3)
+      expect(first.out).toContain(`COLLECT_FIRST: ${url}`)
+      expect(existsSync(join(research, "round-2"))).toBe(false)
+
+      const collect = join(cache, "board-prep/collect")
+      putJson(join(collect, "example-com-app-375.json"), { ok: true })
+      putJson(join(collect, "done.json"), {
+        done: [{ url, name: "example-com-app", width: 375 }],
+        set_aside: [],
+      })
+      const r = gaps(1)
+      expect(r.status, r.out).toBe(0)
+      const [task] = readJson(join(research, "round-2/angles.json")).angles
+      expect(task.files).toEqual([
+        "raw/a.css",
+        "board-prep/collect/example-com-app-375.json",
+      ])
+      expect(task.urls).toBeUndefined()
+    }
+  )
+
+  it(
+    "drops an address the collector could not open or set aside",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(1)
+      const shut = "https://example.com/shut"
+      const aside = "https://example.com/aside"
+      gapsDraft(1, [
+        {
+          ...angle("shut", "raw/a.css", false),
+          focus: "닫힌 화면",
+          urls: [shut],
+        },
+        {
+          ...angle("aside", "raw/b.css", false),
+          focus: "설치 화면",
+          urls: [aside],
+        },
+      ])
+      const collect = join(cache, "board-prep/collect")
+      putJson(join(collect, "example-com-shut-375.json"), {
+        ok: false,
+        status: 403,
+      })
+      putJson(join(collect, "done.json"), {
+        done: [],
+        set_aside: [
+          { url: aside, name: "example-com-aside", width: 375, reason: "설치" },
+        ],
+      })
+      const r = gaps(1)
+      expect(r.status, r.out).toBe(0)
+      expect(r.out).toContain(`UNOPENED: ${shut}`)
+      expect(r.out).toContain(`UNOPENED: ${aside}`)
+      expect(
+        readJson(join(research, "round-2/angles.json")).angles.map(
+          (a: { files: Array<string> }) => a.files
+        )
+      ).toEqual([["raw/a.css"], ["raw/b.css"]])
+    }
+  )
+
+  it(
+    "stops after the second follow-up round and keeps what is left",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(3)
+      gapsDraft(3, [
+        { ...angle("voice", "raw/b.css", false), focus: "말투 안내" },
+      ])
+      const r = gaps(3)
+      expect(r.status, r.out).toBe(0)
+      expect(r.out).toContain("STOP: limit")
+      expect(r.out).toContain("LEFT: voice")
+      expect(readJson(join(research, "round-3/gaps.json"))).toMatchObject({
+        round: 3,
+        next: null,
+        stop: "limit",
+        left: [{ id: "voice" }],
+      })
+      expect(existsSync(join(research, "round-4"))).toBe(false)
+    }
+  )
 })

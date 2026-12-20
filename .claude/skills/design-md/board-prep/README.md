@@ -47,7 +47,9 @@
 | `../scripts/board-prep/bundles.ts` | 꾸러미 나누기와 "없음" 주장 모으기. 라운드의 주장 파일을 각도의 층별 꾸러미로 모으고, 주장이 한도(`BUNDLE_CLAIM_LIMIT`, 100건)를 넘는 꾸러미는 각도 경계에서 먼저 쪼개고 그래도 넘는 각도는 자른다. 두 번 읽은 각도의 두 파일은 한 꾸러미에 둔다. "없음" 주장은 꾸러미별로 모으고, 조사 설계의 "없음" 재확인은 같은 파일을 읽는 꾸러미에 더한다(그런 꾸러미가 없으면 따로 하나). 한도의 근거는 상수 옆 주석에 있다 |
 | `../../../workflows/board-prep-refute.js` | 묶기와 반박. 꾸러미 목록(`args.bundles`), "없음" 재확인 목록(`args.absence`), 관점 목록(`args.lenses`, `REFUTE_LENSES`)을 받는다. 꾸러미마다 묶기(낮은 읽기 등급) 뒤에 세 관점 반박(깊은 판단 등급)이 따로 흐르고, "없음" 재확인(깊은 판단 등급)은 반박과 같은 때에 돈다. 남기는 파일은 `board-prep/research/round-{n}/verify/` 의 `{꾸러미}-clusters.json`, `{꾸러미}-{관점}.json`, `{꾸러미}-absence.json` 이다 |
 | `../scripts/board-prep/adopt.ts` | 합치기와 채택. 라운드의 주장, 묶음, 판정을 늘 처음부터 다시 읽어 아래 「채택 규칙」을 적용하고 채택 표를 만든다. 표의 꼴은 `fixtures/kbstar/verify/adopted.json` 과 같다 |
-| `../scripts/research.ts` | 위 스크립트를 부르는 명령(`pnpm board-prep:research design`, `bundles`, `adopt`). 단계마다 마지막에 파일 하나(`design.json`, `round-{n}/bundles.json`, `round-{n}/adopted.json`)를 쓰고, 그 파일이 있으면 단계를 건너뛴다. 빠진 주장 파일이나 판정 파일이 있으면 다시 돌릴 각도나 꾸러미를 말한다 |
+| `../../../workflows/board-prep-gaps.js` | 빈 곳 점검. 라운드마다 채택 뒤에 에이전트 하나(깊은 판단 등급)가 채택 표와 주장 파일의 `more_to_see` 를 읽고 다음 라운드의 일감을 `board-prep/research/round-{n}/gaps-draft.json` 에 쓴다. 일감은 각도와 같은 칸에, 아직 수집하지 않은 주소(`urls`)를 더할 수 있다 |
+| `../scripts/board-prep/rounds.ts` | 후속 라운드를 더 돌지 정하기. 일감이 없거나 모두 앞 라운드에서 본 것이면 멈추고, 후속 라운드는 `MAX_FOLLOW_UPS`(2회)를 넘지 않으며 한도에 걸린 새 일감은 남긴다. 일감이 필요로 하는 주소의 끝난 화면 기록을 일감의 파일에 더하고, 아직 수집하지 않은 주소를 찾는다 |
+| `../scripts/research.ts` | 위 스크립트를 부르는 명령(`pnpm board-prep:research design`, `bundles`, `adopt`, `gaps`). 단계마다 마지막에 파일 하나(`design.json`, `round-{n}/bundles.json`, `round-{n}/adopted.json`, `round-{n}/gaps.json`)를 쓰고, 그 파일이 있으면 단계를 건너뛴다. 빠진 주장 파일이나 판정 파일이 있으면 다시 돌릴 각도나 꾸러미를 말한다 |
 
 주장 파일의 칸은 `fixtures/kbstar/claims/` 의 꼴에 각도 밖에서 본 것과 열지 못한 파일을 적는 `more_to_see` 를 더한 것이다. 주장의 `kind` 는 스펙의 어휘에 맞춰 발행, 관측, 스크린샷 판독, 해석이다(기준 입력의 스토어 판독은 스크린샷 판독이 된다).
 
