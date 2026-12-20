@@ -167,8 +167,9 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
-  // The env check, the value ledger and the after-research check declare their codes in the header's
-  // "Exit codes:" sentence, read up to its full stop across comment lines
+  // The env check, the value ledger and the after-research check declare
+  // their codes in the header's "Exit codes:" sentence, read up to its full
+  // stop across comment lines
   // ("0 …, 3 …, 2 …, 1 failed."), and return them from main, or exit 1 on a
   // throw. The research reference states them in the section that runs them.
   it.each([

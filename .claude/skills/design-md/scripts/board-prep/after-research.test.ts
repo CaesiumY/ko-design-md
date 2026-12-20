@@ -30,7 +30,7 @@ describe("findSurprises", () => {
   it("finds the KB published colour missing from the top of the counted colours", () => {
     const found = findSurprises({ entries: kbEntries(), records: kbRecords() })
     expect(found.map((s) => s.rule)).toEqual(["published-colour"])
-    expect(found[0].message).toContain("#FFBC00")
+    expect(found[0]?.message).toContain("#FFBC00")
   })
   it("asks nothing when the published colour is among the most counted", () => {
     const records = kbRecords()
@@ -42,8 +42,8 @@ describe("findSurprises", () => {
     const records = kbRecords()
     records[0].collected.color.push("1\t#FFBC00\t[em]")
     const [found] = findSurprises({ entries: kbEntries(), records })
-    expect(found.rule).toBe("published-colour")
-    expect(found.message).toMatch(/#FFBC00.*번째\(1회\)/)
+    expect(found?.rule).toBe("published-colour")
+    expect(found?.message).toMatch(/#FFBC00.*번째\(1회\)/)
   })
 
   it("finds fewer than two opened pages, counting a page once across widths", () => {

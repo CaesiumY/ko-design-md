@@ -109,7 +109,7 @@ function main(): number {
   }
   let cacheDir: string
   try {
-    cacheDir = entryCache(rest[1], REPO_ROOT)
+    cacheDir = entryCache(rest[1] ?? "", REPO_ROOT)
   } catch (error) {
     console.error(`[after-research] ${(error as Error).message}`)
     return 2

@@ -95,10 +95,11 @@ export function findSurprises(input: {
     const top = counted.slice(0, TOP_COLOURS)
     if (!top.some((c) => c.hex === main.hex)) {
       const rank = counted.findIndex((c) => c.hex === main.hex)
+      const seen = counted[rank]
       const where =
-        rank === -1
+        seen === undefined
           ? "화면에서 한 번도 세지 않았다"
-          : `화면에서 센 색 가운데 ${rank + 1}번째(${counted[rank].count}회)다`
+          : `화면에서 센 색 가운데 ${rank + 1}번째(${seen.count}회)다`
       found.push({
         rule: "published-colour",
         message: `브랜드가 발행한 대표색 ${main.hex}(${main.entry.label ?? main.entry.key ?? ""})는 ${where}. 위쪽 ${TOP_COLOURS}색 안에 없다.`,
