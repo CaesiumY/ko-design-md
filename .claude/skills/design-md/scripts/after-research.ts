@@ -25,8 +25,7 @@ import {
   doneTargets,
   entryCache,
 } from "./board-prep/plan"
-import { RESEARCH_DIR, roundDir, roundsIn } from "./board-prep/research"
-import { GAPS_FILE } from "./board-prep/rounds"
+import { LEFTOVER_FILE } from "./board-prep/report"
 import type { Surprise } from "./board-prep/after-research"
 import type { FollowUpDecision } from "./board-prep/rounds"
 
@@ -47,16 +46,13 @@ function ask(surprises: Array<Surprise>): number {
   return 4
 }
 
-// The tasks the follow-up rounds left: those of the round that stopped at
-// the limit, if any did.
+// The tasks the follow-up rounds left at the limit, as the gap check kept
+// them for the research report; none when no round stopped there.
 function leftTasks(cacheDir: string): FollowUpDecision["left"] {
-  const research = join(cacheDir, RESEARCH_DIR)
-  return roundsIn(research).flatMap((n) => {
-    const text = readOrNull(join(roundDir(research, n), GAPS_FILE))
-    if (text === null) return []
-    const decision = JSON.parse(text) as Partial<FollowUpDecision>
-    return decision.stop === "limit" ? (decision.left ?? []) : []
-  })
+  const text = readOrNull(join(cacheDir, LEFTOVER_FILE))
+  if (text === null) return []
+  const angles = (JSON.parse(text) as { angles?: unknown }).angles
+  return Array.isArray(angles) ? (angles as FollowUpDecision["left"]) : []
 }
 
 function check(cacheDir: string, keptPath: string): number {

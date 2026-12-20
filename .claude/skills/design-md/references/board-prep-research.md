@@ -28,7 +28,7 @@
 | `board-prep/ledger/layer-{층}.json` | 값 정본 워크플로의 층 에이전트 | 층 하나의 값 정본 줄 |
 | `board-prep/ledger/tokens-check.json` | `pnpm board-prep:ledger check` | 기계 대조의 막음과 경고 |
 | `board-prep/ledger/tokens.json` | `pnpm board-prep:ledger check`, 막음이 없을 때 마지막에 | 값 정본. 층 파일을 합친 것과 합계. 이 파일이 있으면 값 정본 단계를 건너뛴다 |
-| `board-prep/research/leftover.json` | `pnpm board-prep:research gaps`, 한도에 걸려 남은 일감이 있을 때 `gaps.json` 앞에 | 보지 못하고 남은 일감. `angles` 의 한 줄이 일감 하나이고 `id` 와 `focus` 가 있다. 조사 리포트의 「남은 것」 절이 일감마다 그 `id` 를 적는다 |
+| `board-prep/research/leftover.json` | `pnpm board-prep:research gaps`, 한도에 걸려 남은 일감이 있을 때 `gaps.json` 앞에 | 보지 못하고 남은 일감. `angles` 의 한 줄이 일감 하나이고 `id` 와 `focus` 가 있다. 조사 리포트의 「남은 것」 절이 일감마다 그 `id` 를 적고, 조사 뒤 확인이 그 일감을 보인다 |
 | `board-prep/report/draft.md` | 조사 리포트 워크플로의 쓰는 에이전트 | 조사 리포트의 초안 |
 | `board-prep/report/value-check.json` | 조사 리포트 워크플로의 검사 에이전트 | 초안의 값과 채택 표가 어긋나는 곳(`findings`) |
 | `board-prep/report/report-check.json` | `pnpm board-prep:report check` | 리포트 검사의 막음과 경고, 남은 일감 id |
@@ -327,7 +327,7 @@ cd "${repo_root}" && pnpm board-prep:digest --cache "${repo_root}/.claude/cache/
 - **발행한 대표색이 화면에서 센 색의 위쪽에 없다.** 대표색은 값 정본에서 등급이 발행이고 구획이 색인 줄 가운데 라벨이나 쓰임에 대표색이라는 말(primary, brand, main, 대표색, 주색, 브랜드색, 메인 컬러 등)이 있는 첫 줄이고, 없으면 발행 색 가운데 첫 줄이다. 끝난 화면의 기록에서 글자색, 바탕색, 테두리색의 수를 모든 기록에 걸쳐 더해 많은 순으로 세우고, 대표색이 위쪽 10색 안에 없으면 맞는다. 투명한 색(`@0`)은 세지 않는다. 발행 색이 없으면 이 조건은 판정하지 않는다(아래 셋째가 잡는다).
 - **열린 화면이 둘 미만이다.** `done.json` 의 `done` 에 적힌 기록 가운데 열린 것의 주소를 센다. 한 화면을 여러 폭으로 연 것은 하나로 센다. 설치 안내로 따로 둔 화면은 들지 않는다.
 - **브랜드 발행물이 하나도 없다.** 값 정본에 등급이 발행인 줄이 하나도 없으면 맞는다. 조사가 브랜드의 문서나 그림에서 발행 사실을 하나도 채택하지 못했다는 뜻이다.
-- **후속 라운드를 한도까지 돌고도 빈 곳이 남았다.** 어느 라운드의 `gaps.json` 이 한도로 멈췄고(`stop` 이 `limit`) 남은 일감(`left`)이 있으면 맞는다. 사실은 남은 일감의 id 와 찾을 것을 늘어놓는다.
+- **후속 라운드를 한도까지 돌고도 빈 곳이 남았다.** 남은 일감 파일(`board-prep/research/leftover.json`)에 일감(`angles`)이 있으면 맞는다. 그 파일은 어느 라운드의 `gaps.json` 이 한도로 멈췄을 때만 쓰인다. 사실은 남은 일감의 id 와 찾을 것을 늘어놓는다.
 
 1. 판정한다.
 

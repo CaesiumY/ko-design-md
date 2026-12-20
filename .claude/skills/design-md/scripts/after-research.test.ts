@@ -9,6 +9,7 @@ import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
+import { LEFTOVER_FILE } from "./board-prep/report"
 
 // The check after research, run as the skill runs it on an entry cache with
 // the KB ledger and one KB screen record: two facts to ask about.
@@ -90,17 +91,13 @@ describe("after-research.ts", () => {
   it(
     "shows the tasks a follow-up round left at the limit",
     () => {
-      const round3 = join(cache, "board-prep/research/round-3")
-      mkdirSync(round3, { recursive: true })
+      // The file the gap check writes when the limit keeps tasks from running.
+      mkdirSync(join(cache, "board-prep/research"), { recursive: true })
       writeFileSync(
-        join(round3, "gaps.json"),
+        join(cache, LEFTOVER_FILE),
         JSON.stringify({
           round: 3,
-          next: null,
-          stop: "limit",
-          tasks: [],
-          repeated: [],
-          left: [{ id: "voice", focus: "말투 안내 문서", files: [] }],
+          angles: [{ id: "voice", focus: "말투 안내 문서", files: [] }],
         })
       )
       const r = check()
