@@ -152,8 +152,7 @@
 }
 
 @layer base {
-  /* Base side gutter of every centred page container (header, hero, home
-     list, footer, detail and standing pages), so the frames line up.
+  /* Base side gutter of every centred page container, so the frames line up.
      Containers read it with px-(--page-gutter); page-gutter.test.ts holds
      the rule and the one breakpoint override it allows. */
   :root {
