@@ -144,8 +144,8 @@ export function boardValues(
     const card = el.closest(CARD)
     if (card === null) return { where: "", marked: false }
     const heading = card.querySelector("h1, h2, h3, h4, h5, h6")
-    const where = (heading ?? card).textContent?.trim().slice(0, 80) ?? ""
-    return { where, marked: card.textContent?.includes(MARK) ?? false }
+    const where = (heading ?? card).textContent.trim().slice(0, 80)
+    return { where, marked: card.textContent.includes(MARK) }
   }
   let boardText = ""
   const walker = document.createTreeWalker(
@@ -171,7 +171,7 @@ export function boardValues(
     }
   }
   for (const script of document.querySelectorAll('script[type="text/x-dc"]'))
-    add(script.textContent ?? "", "renderVals", false)
+    add(script.textContent, "renderVals", false)
   const ledgerKeys = new Set(ledger.entries.map((entry) => entry.key))
   const keys = [
     ...new Set(

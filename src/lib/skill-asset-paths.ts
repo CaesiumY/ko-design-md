@@ -123,6 +123,8 @@ export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
   ".claude/skills/design-md/scripts/check-boards.ts"
 export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
   ".claude/skills/design-md/scripts/compare-imported.ts"
+export const DESIGN_MD_REVIEW_PREP_SCRIPT =
+  ".claude/skills/design-md/scripts/review-prep.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -291,6 +293,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -305,6 +308,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
+  BOARD_PREP_REVIEW_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
