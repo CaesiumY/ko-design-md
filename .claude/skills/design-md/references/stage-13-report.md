@@ -1,0 +1,30 @@
+# /design-md — Stage 13 report lines
+
+- Render contrast (Stage 9a3, from the last iteration's machine report) — pick the line by state:
+  - `render_result = ok` → `렌더 대비: ✅ 미달 없음 — 라이트·다크 × 375/768/976/1440 실측 (판정 보류 {held}건)`
+  - `render_result = warn` → `렌더 대비: ⚠️ 미달 {fail}건 (리뷰어에 warn 으로 전달, 목록 밖 {omitted}건)`
+  - `render_result = empty` → `렌더 대비: ⏭ 잰 행 없음 — 렌더는 됐지만 수집된 텍스트·비텍스트가 0개`
+  - `render_result = skipped` → `렌더 대비: ⏭ 관측 건너뜀 — {reason}`
+
+  Neither the skipped line nor the empty line may read like the ok line: a browser that could not start, or a run that collected nothing, means nothing was measured, which is not the same fact as nothing falling short. The ok line carries the held count for the same reason — rows on a gradient or under an overlay were measured but not judged. If the Stage 12 responsive auto-fix rewrote the preview after the loop, add `(Stage 12 자동수정 전 파일 기준)` to the line — 9a3 measured the file the loop ended with, not the one that shipped.
+- Render size (Stage 9a3, the same machine report) — pick the line by state:
+  - `size_result = ok` → `렌더 분량: ✅ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 이상`
+  - `size_result = thin` → `렌더 분량: ⚠️ 텍스트 요소 라이트 {light}, 다크 {dark} — CI 하한 아래({short})라 PR 의 contrast 잡이 막는다`
+  - `size_result = skipped` → `렌더 분량: ⏭ 분량을 재지 않음 — {reason}`
+
+  The floor is `MIN_TEXT_ELEMENTS`; the line names it as "CI 하한" rather than copying its number. `{short}` is each theme the thin item's `fix` names with how many it is short, in Korean (`라이트 10개 모자람`). Put that item's `fix` on the next line, indented, instead of in the warn list below. With `render_result = empty` the counts are 0 because nothing was collected, so add `(수집된 글자 0개 — 수집기가 프리뷰에 닿지 못했을 수 있음)`: CI may read the same preview differently. The skipped line must not read like the ok line, for the reason given for the contrast lines above, and the Stage 12 note above applies to this line too.
+- Responsive verification (Stage 12 sweep) — pick the line by state:
+  - `responsive_result = ok` → `반응형: ✅ 375/768/976/1440 가로 오버플로 없음 (자동수정 {attempts}회)`
+  - `responsive_result = warn` → `반응형: ⚠️ 잔여 오버플로 — {file} @{width}px {overflowPx}px, 요소 {culprits} (스크린샷 {path}, 자동수정 2회 후 잔존)`
+  - skipped — set when `verification_skipped: port_collision` (step 1 returned early, so `responsive_result` was never assigned) or `responsive_result = skipped` (preview MCP unavailable) → `반응형: ⏭ 검증 건너뜀 (포트 충돌 / preview MCP 없음)`
+- Design-board cross-check (Stage 12, after the responsive sweep) — pick the line by state:
+  - `board_result = ok` → `보드 대조: ✅ 보드 토큰의 적용 위치·개수·형상이 관측과 일치`
+  - `board_result = discrepancies` → `보드 대조: ⚠️ 적용 위치 불일치 {N}건 — {finding 한 줄씩}`
+  - `board_result = skipped (no board)` → `보드 대조: ⏭ 보드 없음 — 공개 자료만으로 만든 항목이라 대조할 상류가 없습니다`
+  - `board_result = skipped (no preview MCP)`, or step 1 returned early on `verification_skipped: port_collision` so `board_result` was never assigned → `보드 대조: ⏭ 검증 건너뜀 (포트 충돌 / preview MCP 없음)`
+
+  **No two of the four may print the same line** — that is what the contract test pins. Three of them are where it actually happens: `discrepancies` carries a ⚠️ and is never mistaken for silence, while the other three all look like nothing-to-see. "No board", "compared and nothing disagreed" and "the comparison never ran" are different facts, and a `skipped` left silent reads as green.
+- Leftover TODOs:
+  - **A final preview round that did not pass** — `passed` false, a score under 8, or a `block` in the review or its machine report. 9c goes on after the third pass whatever is outstanding: say the preview did not pass, and list each `block`'s `section` and `fix` verbatim.
+  - **Every `warn` in the final preview review, whatever the score.** The rubric's four advisory sections — `Mobile overflow`, `Dummy-data labelling`, `Explanatory prose`, `Reduced motion` — and the `Token gap` warn under Item 5 add no points by design, so a preview can carry all of them and still pass 9c on the first iteration and exit without the author ever seeing the review. Reporting them only when iteration 3 fell short would drop them from a preview that passed with them. The `unused font declaration —` warn the reviewer mirrored from 9a3 belongs to this list too. List each one's `section` and `fix` verbatim. If the list is empty, say so — an absent line reads as "none found" whether or not the check ran. There are two exceptions. One is the render contrast warns the reviewer mirrored from 9a3 (their `section` starts with `contrast —`): the Render contrast line above already reports them, and each carries the same guidance sentence, so list only their element paths under that line instead of repeating every `fix` — twenty copies of one sentence bury the advisory warns this list exists for. The thin-preview warn the reviewer mirrored (its `section` starts with `text elements —`) is the other: the Render size line above already carries its `fix`.
+- **What is left for the person to look at.** Close the report by saying the loops are already done — the draft gate and review (6a2/6b), the preview gate, render contrast observation and review (9a2/9a3/9b) and the Stage 12 sweep have all run — and then name what they do not cover, so the user spends their pass on the residue instead of re-checking what a machine just checked. Taste, proportion and redundancy are that residue: text that restates the design.md, sizes that disagree between sections, a mock that repeats what the responsive rules already produce, an animation nobody asked for. When `board_result` is `ok` or `discrepancies`, say so and drop application site from that list — the board cross-check just looked at it. When it is either of the `skipped` states, application site is still residue and the closing line must name it, because no gate looks at it. Do not present the preview as unverified, and do not present it as finished either.

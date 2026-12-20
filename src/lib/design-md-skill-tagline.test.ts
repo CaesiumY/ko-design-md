@@ -12,6 +12,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_PROSE_AUDIT_SKILL,
   PREVIEW_RULES,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import { OG_LEDE_MAX_CHARS } from "./og-lede"
@@ -42,7 +43,7 @@ function slice(text: string, from: string, to: string): string {
 }
 
 const stage7 = () =>
-  slice(readRepoFile(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
+  slice(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
 const rubricTagline = () =>
   slice(
     readRepoFile(DESIGN_MD_RUBRIC_DESIGN),
@@ -100,7 +101,7 @@ describe("design-md tagline line rule", () => {
     ["the reviewer agent", DESIGN_MD_REVIEWER_AGENT],
     ["the skill", DESIGN_MD_SKILL],
   ])("%s names only tagline rules the gate emits", (_, path) => {
-    for (const rule of namedRules(readRepoFile(path))) {
+    for (const rule of namedRules(readAsAgentReads(path))) {
       expect(GATE_RULES, `${path} names ${rule}`).toContain(rule)
     }
   })
