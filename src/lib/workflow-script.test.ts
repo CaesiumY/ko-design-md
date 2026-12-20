@@ -811,6 +811,25 @@ describe("checkWorkflowScript", () => {
     expect(problems(bad)).not.toEqual([])
   })
 
+  it.each(["??", "||"])(
+    "passes the entries of an args object that falls back to {} with %s",
+    (op) => {
+      const ok = script(
+        `return await parallel(Object.entries(args.revise ${op} {}).map(([n]) => () => agent(n, { phase: '뽑기', ...TIER.read })))`
+      )
+      expect(problems(ok)).toEqual([])
+    }
+  )
+
+  it("catches the entries of a written object given as the fallback", () => {
+    const bad = script(
+      "return await parallel(Object.entries(args.revise ?? { a: 1 }).map(([n]) => () => agent(n, { phase: '뽑기', ...TIER.read })))"
+    )
+    expect(problems(bad).join("\n")).toMatch(
+      /fans out over a list not taken from args/
+    )
+  })
+
   it("passes a fan-out over a list held by a callback's parameter", () => {
     const ok = script(
       "const r = await pipeline(args.angles, async (d) => Promise.all(d.parts.map((p) => agent(p, { phase: '뽑기', ...TIER.read }))))\nreturn r"
