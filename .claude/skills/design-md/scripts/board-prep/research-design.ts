@@ -51,7 +51,7 @@ function listedRecords(cacheDir: string): Set<string> {
   if (!existsSync(marker)) return new Set()
   try {
     const { done } = JSON.parse(readFileSync(marker, "utf8")) as {
-      done?: Array<{ url?: string; width?: number }>
+      done?: Array<{ url?: string; width?: number } | null>
     }
     return new Set(
       (Array.isArray(done) ? done : []).flatMap((t) =>
@@ -102,7 +102,7 @@ function filesOf(v: unknown): Array<string> | string {
     return "files must list at least one path"
   if (!v.every((f) => typeof f === "string"))
     return "files must list paths as strings"
-  return v as Array<string>
+  return v
 }
 
 /**
@@ -128,7 +128,7 @@ export function checkResearchDesign(
       "absence_checks must be a list (empty when there is nothing to re-check)"
     )
   const seen = new Set<string>()
-  for (const a of angles as Array<Record<string, unknown>>) {
+  for (const a of angles as Array<Record<string, unknown> | null>) {
     const id = typeof a?.id === "string" ? a.id : ""
     const at = (problem: string) => problems.push(`angle "${id}": ${problem}`)
     if (!ANGLE_ID.test(id))
@@ -148,7 +148,7 @@ export function checkResearchDesign(
     seen.add(id)
   }
   const checks = Array.isArray(draft.absence_checks)
-    ? (draft.absence_checks as Array<Record<string, unknown>>)
+    ? (draft.absence_checks as Array<Record<string, unknown> | null>)
     : []
   checks.forEach((c, i) => {
     const at = (problem: string) =>
