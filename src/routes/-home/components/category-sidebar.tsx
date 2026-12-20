@@ -116,7 +116,7 @@ export function CategorySidebar({
           above it without moving the row. */}
       <nav
         aria-label="카테고리"
-        className="-mx-5 -mt-1 flex gap-2 overflow-x-auto px-5 pt-1 pb-2 sm:-mx-8 sm:px-8 lg:hidden"
+        className="-mx-(--page-gutter) -mt-1 flex gap-2 overflow-x-auto px-(--page-gutter) pt-1 pb-2 lg:hidden"
       >
         <CategoryChip
           label={ALL_LABEL}

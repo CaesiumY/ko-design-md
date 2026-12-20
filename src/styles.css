@@ -152,6 +152,16 @@
 }
 
 @layer base {
+  /* Side gutter of every centred page container (header, hero, home list,
+     footer, detail and standing pages): one value, so the frames line up.
+     Containers read it with px-(--page-gutter); page-gutter.test.ts fails one
+     that sets its own side padding instead. */
+  :root {
+    --page-gutter: 1.25rem;
+    @variant sm {
+      --page-gutter: 2rem;
+      }
+    }
   * {
     @apply border-border outline-ring;
     }
