@@ -226,4 +226,11 @@ describe("touchedBeforeApproval", () => {
       "services/kbstar.tokens.json",
     ])
   })
+
+  it("counts the logo too when its pick waits for approval", () => {
+    const status = ["?? public/logos/kbstar.webp", " M public/logos/toss.webp"]
+    expect(
+      touchedBeforeApproval(status, "kbstar", { logoDeferred: true })
+    ).toEqual(["public/logos/kbstar.webp"])
+  })
 })

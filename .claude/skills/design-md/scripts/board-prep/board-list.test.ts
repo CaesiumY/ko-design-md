@@ -263,6 +263,23 @@ describe("decision candidates check", () => {
     ])
   })
 
+  it("lets the logo decision offer one candidate when only one was found", () => {
+    expect(
+      checkDecisions(
+        JSON.stringify({
+          decisions: [
+            decision({
+              id: "logo",
+              options: [decision().options[0]],
+              recommendation: "A",
+            }),
+          ],
+          stop_conditions: [],
+        })
+      )
+    ).toEqual([])
+  })
+
   it("finds a policy verdict outside the three the board uses", () => {
     const off = decision()
     off.options[1]!.policy = "아마 괜찮음"

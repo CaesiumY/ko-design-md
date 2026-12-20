@@ -6,6 +6,7 @@
 // workflow's per-tier lists and the canvas placer's plan.
 
 import { BOARD_SUFFIX } from "./canvas"
+import { LOGO_DECISION } from "./logo"
 import { doneTargets } from "./plan"
 import type { CanvasPlan } from "./canvas"
 
@@ -221,8 +222,15 @@ export function checkDecisions(text: string): Array<string> {
     const options = Array.isArray(item.options)
       ? (item.options as Array<unknown>).filter(isRecord)
       : []
-    if (options.length < 2)
-      return out.push(`${item.id}: a decision needs two options or more`)
+    // The logo decision offers the candidates the collection found, and
+    // one found candidate is still a pick the user approves.
+    const fewest = item.id === LOGO_DECISION ? 1 : 2
+    if (options.length < fewest)
+      return out.push(
+        fewest === 1
+          ? `${item.id}: the logo decision needs a candidate`
+          : `${item.id}: a decision needs two options or more`
+      )
     const keys = options.map((o) => String(o.key))
     if (!keys.includes(String(item.recommendation)))
       out.push(

@@ -55,9 +55,10 @@ ${args.report ? "- " + D + "/" + args.report + ": 조사 리포트. 값 정본�
 쓴다(셋 다 ${D}/board-prep/board-brief/ 아래. 그 밖에는 아무것도 쓰지 않는다):
 
 1. ${D}/board-prep/board-brief/decisions.json: 결정 후보. 위 틀의 꼴 그대로({"decisions": [...], "stop_conditions": [...]}).
-   - 결정마다 선택지가 둘 이상이고 recommendation 은 그 가운데 하나의 key 다. 질문은 사용자가 화면에서 겪는 장면으로 쓴다(대표색, 다크 지원처럼).
+   - 결정마다 선택지가 둘 이상이고(아래 logo 결정은 하나여도 된다) recommendation 은 그 가운데 하나의 key 다. 질문은 사용자가 화면에서 겪는 장면으로 쓴다(대표색, 다크 지원처럼).
    - policy 는 "허용", "정책 위반", "정책이 말하지 않음" 가운데 하나. 정책 위반인 선택지도 숨기지 않고 그대로 둔다. policy_basis 에 정책 파일과 그 문장 요지를 적는다.
    - evidence_ids 는 값 정본의 key 나 근거 id 다. 지어내지 않는다.
+   - ${D}/board-prep/logo/deferred.json 이 있으면 로고를 이 표에서 고른다. id 가 "logo" 인 결정을 넣고, 선택지마다 file 칸에 ${D}/board-prep/logo/index.json 이 적은 후보 파일의 경로(캐시 기준, 그 파일에 적힌 꼴 그대로)를 단다. 후보가 하나뿐이면 선택지도 하나다. 어느 후보가 심볼인지, 워드마크인지, 앱 아이콘인지는 로고 각도의 주장을 보고, 정책 판정은 SKILL.md 의 Logo candidates 단락(심볼 먼저, 웹 아이콘만 있으면 앱 아이콘 예외, 워드마크는 앱 아이콘도 없을 때만 경고와 함께, 자르거나 색을 바꾼 그림은 정책 위반)대로 단다.
 
 2. ${D}/board-prep/board-brief/boards.json: 장 목록. 캔버스의 줄 순서대로 적는다.
    {"title": "<브랜드 이름> 디자인 보드", "intro": "Main 옆 메모. 보드가 무엇인지, 값 옆 표지의 뜻, 결정할 것을 모은 장이 어디인지 여섯 줄 안팎", "rows": [{"title": "줄 제목(장이 둘 이상인 줄만)", "boards": [{"name": "파일 이름에서 .dc.html 을 뗀 것(영문자, 숫자, -, _)", "n": 1, "title": "장 제목", "kind": "종류", "tier": "등급", "screen": "화면 재현 장만. done.json 의 name", "is_interactive": false}]}]}
