@@ -60,12 +60,13 @@ The crawl runs in the background beside the screen collection. When the crawl's 
 
 ### Stage 4b2 — Board prep (every entry)
 
-Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **workflow check**, which runs before Stage 4a (above), and the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. They leave:
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **workflow check**, which runs before Stage 4a (above), the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed, and the **value ledger**, written from the collection once the collection and the crawl have both finished. They leave:
 
 - `board-prep/env-check/probe.png` and `board-prep/env-check/answer.json` — the workflow check's picture and the agent's answer to it;
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
-- `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
-- `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
+- `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again. A page that asks for a security program to be installed is listed apart under `set_aside`, without a record, and is not the brand's;
+- `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished;
+- `board-prep/ledger/tokens.json` — the value ledger: each value with its grade, layer, evidence ids and public address, checked against the screen records it cites, and written last; a call that finds it skips the step.
 
 These files live under `.claude/cache/design-md/{slug}/board-prep/`; only the workflow check's answer key sits outside, in the OS temp folder. Board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). Stage 5 researches from the board, the crawl corpus and `source_urls`, not from these files.
 

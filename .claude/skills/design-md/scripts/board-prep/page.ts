@@ -19,6 +19,7 @@
 
 import { COMPONENT_SELECTORS, pageRecord } from "./tally"
 import { accessNotice } from "./access"
+import { installNotice } from "./install"
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { RawPage } from "./tally"
 import type { Target } from "./plan"
@@ -200,19 +201,24 @@ function readPage(limits: {
 }
 
 /**
- * One open page's computed styles, uncounted, and the line of its text that
- * forbids automated access, if any. The text itself is not kept.
+ * One open page's computed styles, uncounted, the line of its text that
+ * forbids automated access, if any, and the line that asks for a security
+ * program, if any. The text itself is not kept.
  */
 export async function measurePage(
   page: Page
-): Promise<{ raw: RawPage; notice: string | null }> {
+): Promise<{ raw: RawPage; notice: string | null; install: string | null }> {
   const { text, ...raw } = await page.evaluate(readPage, {
     maxElements: MAX_ELEMENTS,
     maxComponents: MAX_COMPONENTS,
     maxProps: MAX_PROPS,
     roles: COMPONENT_SELECTORS,
   })
-  return { raw: raw as RawPage, notice: accessNotice(text) }
+  return {
+    raw: raw as RawPage,
+    notice: accessNotice(text),
+    install: installNotice(text),
+  }
 }
 
 async function guardedContext(
@@ -240,6 +246,11 @@ export interface Collected {
   record: ReturnType<typeof pageRecord>
   /** The page's line forbidding automated access; the caller stops on one. */
   notice: string | null
+  /**
+   * The page's line asking for a security program; the caller sets the page
+   * aside on one instead of writing its record.
+   */
+  install: string | null
   /**
    * The address the page ended on, redirects followed. Told apart from the
    * record so the caller can ask robots.txt about it even when the page
@@ -273,7 +284,7 @@ export async function collectTarget(
       })
       status = response?.status() ?? null
       await page.waitForTimeout(SETTLE_MS)
-      const { raw, notice } = await measurePage(page)
+      const { raw, notice, install } = await measurePage(page)
       const record = pageRecord({
         name: target.name,
         requestedUrl: target.url,
@@ -281,7 +292,7 @@ export async function collectTarget(
         status,
         raw,
       })
-      return { record, notice, landed: page.url() }
+      return { record, notice, install, landed: page.url() }
     } catch (error) {
       const record = pageRecord({
         name: target.name,
@@ -290,7 +301,7 @@ export async function collectTarget(
         status,
         error: error instanceof Error ? error.message : String(error),
       })
-      return { record, notice: null, landed: page.url() }
+      return { record, notice: null, install: null, landed: page.url() }
     }
   } finally {
     await context.close()

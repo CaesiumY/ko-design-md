@@ -7,7 +7,10 @@
 //                          --urls <url1,url2,...> [--widths 375,1440]
 //
 // Writes `{cache}/board-prep/collect/{name}-{width}.json` per page and width,
-// then `{cache}/board-prep/collect/done.json` last. Nothing else is written,
+// then `{cache}/board-prep/collect/done.json` last. A page whose text asks for a
+// security program shows the installer's prompt, not the brand: its record is
+// not written, and done.json lists it under `set_aside` with the line, so it is
+// neither read as the brand's nor opened again. Nothing else is written,
 // and `--cache` must resolve to a folder directly under this repository's
 // `.claude/cache/design-md` (the root is found from this file, not the cwd),
 // so no file reaches `services/` or `public/`.
@@ -45,7 +48,7 @@ import {
   pendingTargets,
   recordFile,
 } from "./board-prep/plan"
-import type { Target } from "./board-prep/plan"
+import type { SetAside, Target } from "./board-prep/plan"
 
 const USER_AGENT =
   "ko-design-md-board-prep/0.1 (+https://github.com/CaesiumY/ko-design-md)"
@@ -106,8 +109,9 @@ async function main(): Promise<number> {
 
     mkdirSync(dir, { recursive: true })
     const finished: Array<Target> = []
+    const setAside: Array<SetAside> = []
     for (const target of pending) {
-      const { record, notice, landed } = await collectTarget(
+      const { record, notice, install, landed } = await collectTarget(
         browser,
         target,
         USER_AGENT
@@ -127,6 +131,13 @@ async function main(): Promise<number> {
         )
         return 4
       }
+      if (record.ok && install !== null) {
+        setAside.push({ ...target, reason: install })
+        console.log(
+          `[collect] SET ASIDE ${target.name} @${target.width}: ${install}`
+        )
+        continue
+      }
       writeFileSync(
         recordFile(args.cacheDir, REPO_ROOT, target),
         `${JSON.stringify(record, null, 2)}\n`
@@ -143,12 +154,13 @@ async function main(): Promise<number> {
       finished,
       listFiles(dir).filter((f) => f.path !== DONE_FILE),
       new Date().toISOString(),
-      markerText
+      markerText,
+      setAside
     )
     writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`)
-    const missed = pending.length - finished.length
+    const missed = pending.length - finished.length - setAside.length
     console.log(
-      `[collect] COLLECT_DONE: ${finished.length} collected, ${missed} not opened`
+      `[collect] COLLECT_DONE: ${finished.length} collected, ${setAside.length} set aside, ${missed} not opened`
     )
     return 0
   } finally {
