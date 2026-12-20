@@ -35,13 +35,12 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
-  statSync,
   writeFileSync,
 } from "node:fs"
-import { join, relative } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths } from "./board-prep/board-files"
+import { filesUnder } from "./board-prep/inventory"
 import { UsageError, entryCache } from "./board-prep/plan"
 import {
   boardTargets,
@@ -71,19 +70,6 @@ const need = (file: string, what: string) => {
   if (!existsSync(file)) throw new UsageError(`${file} is not there; ${what}`)
 }
 const slash = (path: string) => path.split("\\").join("/")
-
-function filesUnder(root: string): Array<string> {
-  const out: Array<string> = []
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name)
-      if (statSync(full).isDirectory()) walk(full)
-      else out.push(slash(relative(root, full)))
-    }
-  }
-  walk(root)
-  return out
-}
 
 const listedBoards = (paths: ReturnType<typeof boardPaths>) =>
   json<BoardList>(paths.boardList).rows.flatMap((row) => row.boards)
@@ -180,14 +166,14 @@ function boards(cacheDir: string, round: number): number {
     json(join(before, "decisions.json")),
     json(paths.decisions)
   )
-  const values = json<{ boards: Record<string, { keys: Array<string> }> }>(
+  const shown = json<{ boards: Record<string, { keys: Array<string> }> }>(
     paths.boardValues
   )
   const picked = boardTargets({
     boards: listedBoards(paths),
     kept: checked.kept,
     boardKeys: Object.fromEntries(
-      Object.entries(values.boards).map(([name, b]) => [name, b.keys])
+      Object.entries(shown.boards).map(([name, b]) => [name, b.keys])
     ),
     changed,
     decisionsChanged: decisions.length > 0,

@@ -16,13 +16,13 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   statSync,
   writeFileSync,
 } from "node:fs"
-import { basename, join, relative } from "node:path"
+import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { diffSection, importedDiff } from "./board-prep/imported-diff"
+import { filesUnder } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -33,16 +33,9 @@ const OUT = "board-prep/imported-diff.json"
 
 // Every file under a path, named relative to it; a file given alone keeps
 // its own name.
-function filesUnder(path: string): Array<{ file: string; path: string }> {
+function filesAt(path: string): Array<{ file: string; path: string }> {
   if (!statSync(path).isDirectory()) return [{ file: basename(path), path }]
-  return readdirSync(path, { recursive: true, encoding: "utf8" })
-    .sort()
-    .map((name) => join(path, name))
-    .filter((full) => statSync(full).isFile())
-    .map((full) => ({
-      file: relative(path, full).split("\\").join("/"),
-      path: full,
-    }))
+  return filesUnder(path).map((file) => ({ file, path: join(path, file) }))
 }
 
 function main(): number {
@@ -71,7 +64,7 @@ function main(): number {
     return 3
   }
   const entries = JSON.parse(readFileSync(ledgerPath, "utf8")).entries
-  const files = paths.flatMap(filesUnder).flatMap(({ file, path }) => {
+  const files = paths.flatMap(filesAt).flatMap(({ file, path }) => {
     const bytes = readFileSync(path)
     return bytes.includes(0) ? [] : [{ file, text: bytes.toString("utf8") }]
   })

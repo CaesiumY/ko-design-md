@@ -3,21 +3,26 @@
 // a later step see that a file it read has changed.
 
 import { createHash } from "node:crypto"
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import type { InventoryEntry } from "./plan"
 
 /** Where the list is written, relative to the entry cache. */
 export const INVENTORY_FILE = "board-prep/inventory.json"
 
-function walk(dir: string): Array<string> {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? walk(join(dir, entry.name))
-      : entry.isFile()
-        ? [join(dir, entry.name)]
-        : []
-  )
+/**
+ * The forward-slash path, relative to `root`, of every file under it, sorted.
+ * A link counts as what it points at.
+ */
+export function filesUnder(root: string): Array<string> {
+  const walk = (dir: string): Array<string> =>
+    readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name)
+      const stat = statSync(full)
+      if (stat.isDirectory()) return walk(full)
+      return stat.isFile() ? [relative(root, full).split(sep).join("/")] : []
+    })
+  return walk(root).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
 /**
@@ -25,15 +30,14 @@ function walk(dir: string): Array<string> {
  * `root`. The list's own file (`INVENTORY_FILE`) is left out.
  */
 export function listFiles(root: string): Array<InventoryEntry> {
-  return walk(root)
+  return filesUnder(root)
+    .filter((path) => path !== INVENTORY_FILE)
     .map((path) => {
-      const bytes = readFileSync(path)
+      const bytes = readFileSync(join(root, path))
       return {
-        path: relative(root, path).split(sep).join("/"),
+        path,
         bytes: bytes.byteLength,
         sha256: createHash("sha256").update(bytes).digest("hex"),
       }
     })
-    .filter((entry) => entry.path !== INVENTORY_FILE)
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }

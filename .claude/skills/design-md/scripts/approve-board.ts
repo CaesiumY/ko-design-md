@@ -18,14 +18,8 @@
 // waits for approval, `answer` prints a `LOGO` line naming the picked file.
 
 import { execFileSync } from "node:child_process"
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-  writeFileSync,
-} from "node:fs"
-import { basename, join, relative } from "node:path"
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
   APPROVAL_FILE,
@@ -47,6 +41,7 @@ import {
   pickedLogoFile,
   readLogoIndex,
 } from "./board-prep/logo"
+import { filesUnder as listedFiles } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"
 import { remainingBlocks } from "./board-prep/revise-files"
 
@@ -59,22 +54,11 @@ const DECISIONS = "board-prep/board-brief/decisions.json"
 const readOrNull = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null
 
-function filesUnder(root: string): Array<{ path: string; bytes: Buffer }> {
-  const out: Array<{ path: string; bytes: Buffer }> = []
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name)
-      if (statSync(full).isDirectory()) walk(full)
-      else
-        out.push({
-          path: relative(root, full).split("\\").join("/"),
-          bytes: readFileSync(full),
-        })
-    }
-  }
-  walk(root)
-  return out
-}
+const filesUnder = (root: string) =>
+  listedFiles(root).map((path) => ({
+    path,
+    bytes: readFileSync(join(root, path)),
+  }))
 
 function hashedBoard(cacheDir: string) {
   return boardHash([
