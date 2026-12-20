@@ -154,7 +154,7 @@ cd "${repo_root}" && pnpm build:oklch-table \
   "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
 ```
 
-When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()` or `rgba()` colour the ledger carries, with the keys that carry it, and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()` or `rgba()` colour the ledger carries, with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
 
 ## Stage 6 — Draft + design.md review loop
 

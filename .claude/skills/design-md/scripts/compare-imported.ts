@@ -12,31 +12,18 @@
 // Exit codes: 0 compared, 3 no value ledger to compare with, 2 a bad call,
 // 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs"
-import { basename, join } from "node:path"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths } from "./board-prep/board-files"
 import { diffSection, importedDiff } from "./board-prep/imported-diff"
-import { filesUnder } from "./board-prep/inventory"
+import { readTextFiles } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 const OUT = "board-prep/imported-diff.json"
-
-// Every file under a path, named relative to it; a file given alone keeps
-// its own name.
-function filesAt(path: string): Array<{ file: string; path: string }> {
-  if (!statSync(path).isDirectory()) return [{ file: basename(path), path }]
-  return filesUnder(path).map((file) => ({ file, path: join(path, file) }))
-}
 
 function main(): number {
   const [flag, given, ...paths] = process.argv.slice(2)
@@ -64,10 +51,7 @@ function main(): number {
     return 3
   }
   const entries = JSON.parse(readFileSync(ledgerPath, "utf8")).entries
-  const files = paths.flatMap(filesAt).flatMap(({ file, path }) => {
-    const bytes = readFileSync(path)
-    return bytes.includes(0) ? [] : [{ file, text: bytes.toString("utf8") }]
-  })
+  const files = readTextFiles(paths)
   const diff = importedDiff(files, entries)
   mkdirSync(join(cacheDir, "board-prep"), { recursive: true })
   writeFileSync(join(cacheDir, OUT), `${JSON.stringify(diff, null, 2)}\n`)

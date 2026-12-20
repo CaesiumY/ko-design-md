@@ -10,6 +10,7 @@ import {
   oklabToLch,
   rgbToOklab,
 } from "../../../../../src/lib/oklch-convert"
+import { withoutComments } from "../board-prep/imported-diff"
 import type { Oklab } from "../../../../../src/lib/oklch-convert"
 
 // The L C H rounding of the tables earlier onboardings computed by hand-written
@@ -159,31 +160,40 @@ const KEYS_SHOWN = 3
 /**
  * The table of the value ledger's colours, each with the first keys that
  * carry it. The ledger holds every colour the run may use, so a colour the
- * table lacks is not used.
+ * table lacks is not used. A board the user brought is the approved design:
+ * its files' colours (comments left out) get rows too, named by file.
  */
-export function buildLedgerOklchTable(ledger: {
-  entries: Array<LedgerRow>
-}): string {
+export function buildLedgerOklchTable(
+  ledger: { entries: Array<LedgerRow> },
+  brought: Array<{ file: string; text: string }> = []
+): string {
   const rows = new Map<string, { oklch: string; keys: Array<string> }>()
-  for (const entry of ledger.entries) {
-    const text = [
-      entry.value,
-      entry.detail,
-      ...Object.values(entry.props ?? {}),
-    ]
-      .filter((t): t is string => typeof t === "string")
-      .join("\n")
+  const add = (text: string, key: string) => {
     for (const [written, oklch] of colourRows(text)) {
       const row = rows.get(written) ?? { oklch, keys: [] }
-      const key = entry.key ?? ""
       if (!row.keys.includes(key)) row.keys.push(key)
       rows.set(written, row)
     }
   }
+  for (const entry of ledger.entries)
+    add(
+      [entry.value, entry.detail, ...Object.values(entry.props ?? {})]
+        .filter((t): t is string => typeof t === "string")
+        .join("\n"),
+      entry.key ?? ""
+    )
+  for (const { file, text } of brought)
+    add(withoutComments(text), `가져온 ${file}`)
   return [
     "# 색 변환표 (값 정본의 색 → OKLCH)",
     "",
     "저장소의 `src/lib/oklch-convert.ts` 로 미리 계산했다. 초안의 OKLCH 값은 손으로 계산하지 말고 이 표에서 그대로 옮긴다. 표에 없는 색은 쓰지 않는다.",
+    ...(brought.length > 0
+      ? [
+          "",
+          "사용자가 승인한 가져온 보드의 색도 실었다. 그 줄은 키 칸에 `가져온` 과 파일 이름이 있다.",
+        ]
+      : []),
     "",
     "| 원래 값 | OKLCH | 값 정본의 키(처음 셋) |",
     "| --- | --- | --- |",
@@ -201,12 +211,16 @@ export function buildLedgerOklchTable(ledger: {
 export function writeOklchTable(
   ledgerPath: string,
   researchPath: string,
-  tablePath: string
+  tablePath: string,
+  brought: Array<{ file: string; text: string }> = []
 ): "kept" | "written from ledger" | "written from research" {
   if (existsSync(tablePath)) return "kept"
   const fromLedger = existsSync(ledgerPath)
   const table = fromLedger
-    ? buildLedgerOklchTable(JSON.parse(readFileSync(ledgerPath, "utf8")))
+    ? buildLedgerOklchTable(
+        JSON.parse(readFileSync(ledgerPath, "utf8")),
+        brought
+      )
     : buildOklchTable(readFileSync(researchPath, "utf8"))
   const partial = `${tablePath}.partial`
   writeFileSync(partial, table, "utf8")

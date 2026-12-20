@@ -38,6 +38,9 @@ const HEX = /#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])/g
 const PROPERTY = /--([A-Za-z0-9_-]+)\s*:\s*([^;}{]+)/g
 const COMMENT = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g
 
+/** A brought file's text with its HTML and CSS comments taken out. */
+export const withoutComments = (text: string) => text.replace(COMMENT, "")
+
 const normalValue = (value: string) => {
   const v = value.trim().replace(/\s+/g, " ")
   return /^#[0-9A-Fa-f]{6}$/.test(v) ? v.toUpperCase() : v.toLowerCase()
@@ -50,7 +53,7 @@ export function importedValues(
   files: Array<{ file: string; text: string }>
 ): Array<ImportedValue> {
   return files.flatMap(({ file, text }) => {
-    const clean = text.replace(COMMENT, "")
+    const clean = withoutComments(text)
     const values: Array<ImportedValue> = []
     const seen = new Set<string>()
     const add = (name: string | null, value: string) => {
@@ -107,7 +110,7 @@ export function importedDiff(
   )
   const importedSizes = new Set(
     files.flatMap(({ text }) =>
-      (text.replace(COMMENT, "").match(SIZE) ?? []).map((t) => t.toLowerCase())
+      (withoutComments(text).match(SIZE) ?? []).map((t) => t.toLowerCase())
     )
   )
   const diff: ImportedDiff = { changed: [], imported_only: [], ledger_only: [] }

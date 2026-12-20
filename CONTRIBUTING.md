@@ -60,7 +60,7 @@
 2. **Stage 2: Conversational intake** — 브랜드명·자료 URL·카테고리 3개 질문 (언어는 묻지 않는다 — 항목은 한국어 하나뿐이다, [ADR 0001](./docs/adr/0001-korean-design-md-only.md))
 3. **Stage 3: Slug 도출** — slug 확정과 기존 항목과의 충돌 처리
 4. **Stage 4: 캐시 준비** — 4a 로고 자산 배치, 4b 문서 사이트 크롤(URL 을 준 경우), 4c 디자인 보드 확인(보드 경로를 준 경우 — 승인해야 리서치로 넘어간다)
-5. **Stage 5: Research** — `research-collector`가 보드, 보드 준비의 조사 묶음(값 정본을 글로 펼친 것), 문서 사이트 크롤, 공개 자료 차례로 읽어 `research.md` 작성. 이어지는 **5b: 색 변환표**에서 `pnpm build:oklch-table`이 값 정본(없으면 `research.md`)의 hex, `rgb()`, `rgba()` 색을 OKLCH 로 바꾼 `oklch-table.md`를 만들고, Stage 6 의 author 와 reviewer 가 함께 읽는다. 값 정본에서 만든 표는 표에 없는 색을 쓰지 않게 한다 (조사를 다시 맡기면 지우고 새로 만든다)
+5. **Stage 5: Research** — `research-collector`가 보드, 보드 준비의 조사 묶음(값 정본을 글로 펼친 것), 문서 사이트 크롤, 공개 자료 차례로 읽어 `research.md` 작성. 이어지는 **5b: 색 변환표**에서 `pnpm build:oklch-table`이 값 정본(없으면 `research.md`)의 hex, `rgb()`, `rgba()` 색을 OKLCH 로 바꾼 `oklch-table.md`를 만들고, Stage 6 의 author 와 reviewer 가 함께 읽는다. 값 정본에서 만든 표는 표에 없는 색을 쓰지 않게 하고, 사용자가 가져온 보드의 색은 표에 함께 싣는다 (조사를 다시 맡기면 지우고 새로 만든다)
 6. **Stage 6: Author ⇄ Reviewer 루프 (≤3회)** — `design-md-author`가 `draft.md`를 카탈로그 형식으로 작성하면, 먼저 **기계 게이트**(`pnpm validate:draft` — frontmatter·섹션 순서·OKLCH·인용 무결성)를 통과해야 `design-md-reviewer`가 점수화. 기계 실패는 리뷰 횟수를 소모하지 않고 author에게 즉시 되먹임. 리뷰가 통과(score ≥ 8/10 이고 `block` 지적이 없음)하거나 3회에 도달하면 종료.
 7. **Stage 7: 사용자 체크포인트** — 직접 검토·수정 후 승인
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성. 토큰 파일이 통과하면 공유 이미지(`pnpm build:og`)를 뒤에서 만들기 시작하고, 그동안 Stage 9 의 프리뷰 작성과 기계 게이트가 돈다. 리뷰는 첫 렌더 대비 측정(9a3) 뒤에 돌므로 이 빌드와 겹치지 않는다

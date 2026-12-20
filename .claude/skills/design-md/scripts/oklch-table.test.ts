@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process"
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -204,6 +205,47 @@ describe("colour table: from the value ledger", () => {
   })
 })
 
+// A board the user brought is the approved design, so its colours may reach
+// the draft though the research never found them: they get rows too.
+describe("colour table: with a brought board", () => {
+  const cellsOf = (table: string) =>
+    table
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells[2]?.startsWith("oklch("))
+      .map((cells) => [cells[1], cells[3]])
+
+  it("adds the brought files' colours, comments left out", () => {
+    const table = buildLedgerOklchTable(
+      { entries: [{ key: "web.color.link", value: "#1B6DA6" }] },
+      [
+        {
+          file: "colors_and_type.css",
+          text: ":root { --accent: #ff0000; --link: #1B6DA6 } /* #00FF00 */",
+        },
+        {
+          file: "Main.dc.html",
+          text: '<p style="color:#FF0000"><!-- #0000FF -->',
+        },
+      ]
+    )
+    expect(cellsOf(table)).toEqual([
+      ["#1B6DA6", "web.color.link, 가져온 colors_and_type.css"],
+      ["#FF0000", "가져온 colors_and_type.css, 가져온 Main.dc.html"],
+    ])
+    expect(table).toContain("표에 없는 색은 쓰지 않는다")
+    expect(table).toContain("가져온 보드")
+  })
+
+  it("leaves the ledger-only table as it was when nothing is brought", () => {
+    const ledger = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+    expect(buildLedgerOklchTable(ledger, [])).toBe(
+      buildLedgerOklchTable(ledger)
+    )
+    expect(buildLedgerOklchTable(ledger)).not.toContain("가져온")
+  })
+})
+
 describe("colour table: the cache file", () => {
   let cache = ""
   const research = () => join(cache, "research.md")
@@ -271,6 +313,26 @@ describe("colour table: the cache file", () => {
     writeFileSync(ledger(), JSON.stringify({ entries: [] }))
     expect(run(ledger(), absent, join(cache, "t2.md")).stdout).toContain(
       "oklch table written from ledger"
+    )
+  })
+
+  // `pnpm build:oklch-table <ledger> <research> <out> <brought path>...`: a
+  // folder is read with everything under it; a file with a NUL byte is not.
+  it("takes the brought board's paths after the three", () => {
+    const board = join(cache, "board")
+    mkdirSync(join(board, "nested"), { recursive: true })
+    writeFileSync(join(board, "nested", "Main.dc.html"), "<p>#ABCDEF</p>")
+    writeFileSync(join(board, "frame.png"), Buffer.from([0, 35, 70, 70]))
+    writeFileSync(ledger(), JSON.stringify({ entries: [] }))
+    writeFileSync(research(), "")
+    const r = spawnSync(
+      process.execPath,
+      ["--import", "tsx", SCRIPT, ledger(), research(), table(), board],
+      { encoding: "utf8" }
+    )
+    expect(r.status, r.stderr).toBe(0)
+    expect(readFileSync(table(), "utf8")).toMatch(
+      /\| #ABCDEF \| oklch\([^)]+\) \| 가져온 nested\/Main\.dc\.html \|/
     )
   })
 

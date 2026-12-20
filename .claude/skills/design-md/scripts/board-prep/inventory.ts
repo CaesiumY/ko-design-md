@@ -1,10 +1,12 @@
 // Board prep: the entry cache's file list, with each file's size and
 // SHA-256. Research design reads it to know what was collected; the hash lets
-// a later step see that a file it read has changed.
+// a later step see that a file it read has changed. The walk under a folder
+// and the reading of a brought board's text files live here too, for every
+// command that lists or reads files.
 
 import { createHash } from "node:crypto"
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join, relative, sep } from "node:path"
+import { basename, join, relative, sep } from "node:path"
 import type { InventoryEntry } from "./plan"
 
 /** Where the list is written, relative to the entry cache. */
@@ -39,5 +41,25 @@ export function listFiles(root: string): Array<InventoryEntry> {
         bytes: bytes.byteLength,
         sha256: createHash("sha256").update(bytes).digest("hex"),
       }
+    })
+}
+
+/**
+ * The text files at the given paths: a file is named by its own name, a folder
+ * gives every file under it named relative to the folder. A file with a NUL
+ * byte, such as an image or a font, is not text and is left out.
+ */
+export function readTextFiles(
+  paths: Array<string>
+): Array<{ file: string; text: string }> {
+  return paths
+    .flatMap((path) =>
+      statSync(path).isDirectory()
+        ? filesUnder(path).map((file) => ({ file, path: join(path, file) }))
+        : [{ file: basename(path), path }]
+    )
+    .flatMap(({ file, path }) => {
+      const bytes = readFileSync(path)
+      return bytes.includes(0) ? [] : [{ file, text: bytes.toString("utf8") }]
     })
 }
