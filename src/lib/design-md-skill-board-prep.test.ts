@@ -23,6 +23,7 @@ import {
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
 import { defined } from "./defined"
 import {
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
@@ -63,6 +64,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -165,13 +167,14 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
-  // The env check and the value ledger declare their codes in the header's
+  // The env check, the value ledger and the after-research check declare their codes in the header's
   // "Exit codes:" sentence, read up to its full stop across comment lines
   // ("0 …, 3 …, 2 …, 1 failed."), and return them from main, or exit 1 on a
   // throw. The research reference states them in the section that runs them.
   it.each([
     [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
     [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
+    [DESIGN_MD_AFTER_RESEARCH_SCRIPT, "## 조사 뒤 확인"],
   ])("states the exit codes of %s as the script has them", (path, section) => {
     const script = readRepoFile(path)
     const header =
