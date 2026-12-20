@@ -95,27 +95,43 @@ const FILE_LINE_REFERENCE =
 
 const MAX_LINE = 100
 
-/** The comment lines of one code file that break the comment rules. */
-export function lintComments(
-  file: string,
-  text: string
-): Array<CommentProblem> {
-  const source = ts.createSourceFile(
+function parse(file: string, text: string): ts.SourceFile {
+  return ts.createSourceFile(
     file,
     text,
     ts.ScriptTarget.Latest,
     true,
     scriptKind(file)
   )
-  // Line numbers count line feeds only, as editors and `git grep` do; the
-  // compiler also breaks lines at U+2028.
+}
+
+// Line numbers count line feeds only, as editors and `git grep` do; the
+// compiler also breaks lines at U+2028.
+const lineOf = (text: string, pos: number) =>
+  text.slice(0, pos).split("\n").length
+
+/** The numbers of the lines that hold a comment, read as `lintComments` reads them. */
+export function commentLines(file: string, text: string): Set<number> {
+  const lines = new Set<number>()
+  for (const range of commentRanges(parse(file, text))) {
+    const first = lineOf(text, range.pos)
+    const last = lineOf(text, range.end)
+    for (let line = first; line <= last; line++) lines.add(line)
+  }
+  return lines
+}
+
+/** The comment lines of one code file that break the comment rules. */
+export function lintComments(
+  file: string,
+  text: string
+): Array<CommentProblem> {
   const lines = text.split("\n")
-  const lineOf = (pos: number) => text.slice(0, pos).split("\n").length
   const problems: Array<CommentProblem> = []
   const measured = new Set<number>()
-  for (const range of commentRanges(source)) {
+  for (const range of commentRanges(parse(file, text))) {
     const comment = text.slice(range.pos, range.end)
-    const first = lineOf(range.pos)
+    const first = lineOf(text, range.pos)
     comment.split("\n").forEach((body, i) => {
       const line = first + i
       measured.add(line)
