@@ -15,8 +15,10 @@ export function UsageGuide() {
             and download buttons above, so all their labels start on one line,
             and the same keyboard focus (the border turns the ring colour too -
             so the border colour is a class, not an inline style that would
-            win). The chevron stays where they have an arrow: this opens, it
-            does not act. */}
+            win). Only this row carries a mark on the right, so a chevron there
+            always means "opens". The buttons above leave that edge empty: an
+            arrow typed as text takes the site font's glyph, and SUIT draws
+            "→" and "↓" as chevrons, so a button would read as a menu. */}
         <span className="inline-flex items-center gap-2.5">
           <BookIcon className="size-4" />
           어떻게 사용하나요?
