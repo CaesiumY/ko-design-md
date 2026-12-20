@@ -129,12 +129,13 @@ Research the brand "{brand_name}" (slug: {slug}) for ko-design-md catalog onboar
 source_urls: {comma-separated URLs}
 screenshot_paths: {comma-separated paths or "none"}
 board_source_paths: {comma-separated files of the approved board collected at Stage 4c — source files and frame images — or "none"}
+research_digest_path: {${repo_root}/.claude/cache/design-md/{slug}/research-digest.md when Stage 4b2's digest command exited 0, or "none"}
 crawl_corpus_path: {crawl_corpus_path from Stage 4b — absolute path to crawl-corpus.md, or "none"}
 category: {category}
 lang: ko
 cache_dir: {absolute path to .claude/cache/design-md/{slug}/}
 
-Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If crawl_corpus_path is not "none", read that corpus next as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only if crawl_corpus_path is "none" and fewer than 2 URLs return 2xx.
+Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If research_digest_path is not "none", read that digest next: board prep's values, each with its grade and its Source: address. If crawl_corpus_path is not "none", read that corpus after it as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only as your Halt conditions say: crawl_corpus_path is "none" and fewer than 2 public addresses back your claims, counting the URLs that returned 2xx and the digest's Source: addresses.
 ```
 
 After the agent returns, `Read` `{cache_dir}/research.md`.
@@ -144,15 +145,16 @@ After the agent returns, `Read` `{cache_dir}/research.md`.
 
 ### Stage 5b — Colour table
 
-The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert its colours with the repository's converter:
+The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert the colours with the repository's converter:
 
 ```bash
 cd "${repo_root}" && pnpm build:oklch-table \
+  "${repo_root}/.claude/cache/design-md/{slug}/board-prep/ledger/tokens.json" \
   "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
   "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
 ```
 
-The table has a row for each hex, `rgb()` or `rgba()` colour research.md writes, and Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()` or `rgba()` colour the ledger carries, with the keys that carry it, and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
 
 ## Stage 6 — Draft + design.md review loop
 

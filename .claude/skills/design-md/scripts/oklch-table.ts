@@ -1,27 +1,31 @@
 // Colour table entry point, run by the /design-md skill after research.
 //
 // Usage:
-//   tsx oklch-table.ts <research.md> <oklch-table.md>
+//   tsx oklch-table.ts <tokens.json> <research.md> <oklch-table.md>
 //
-// Converts the hex and rgb()/rgba() colours of the research document to OKLCH
-// and writes them as a table. A table that already exists is kept, so a resumed
-// run does not rebuild it; delete it when the research is written again.
+// Converts the hex and rgb()/rgba() colours of the value ledger (board prep's
+// `tokens.json`) to OKLCH and writes them as a table; with no ledger written,
+// the colours of the research document instead. A table that already exists
+// is kept, so a resumed run does not rebuild it; delete it when the research
+// is written again.
 //
 // Exit 0 — the table is there (written now, or kept).
-// Exit 1 — the research file could not be read or the table not written.
+// Exit 1 — the material could not be read or the table not written.
 // Exit 2 — wrong arguments.
 
 import { writeOklchTable } from "./oklch-table/table"
 
-const [researchPath, tablePath, ...rest] = process.argv.slice(2)
+const [ledgerPath, researchPath, tablePath, ...rest] = process.argv.slice(2)
 
-if (!researchPath || !tablePath || rest.length > 0) {
-  console.error("usage: pnpm build:oklch-table <research.md> <oklch-table.md>")
+if (!ledgerPath || !researchPath || !tablePath || rest.length > 0) {
+  console.error(
+    "usage: pnpm build:oklch-table <tokens.json> <research.md> <oklch-table.md>"
+  )
   process.exit(2)
 }
 
 try {
-  const outcome = writeOklchTable(researchPath, tablePath)
+  const outcome = writeOklchTable(ledgerPath, researchPath, tablePath)
   console.log(`oklch table ${outcome}: ${tablePath}`)
 } catch (error) {
   console.error(

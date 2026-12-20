@@ -11,12 +11,17 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 import { defined } from "../../../../src/lib/defined"
-import { buildOklchTable, writeOklchTable } from "./oklch-table/table"
+import {
+  buildLedgerOklchTable,
+  buildOklchTable,
+  writeOklchTable,
+} from "./oklch-table/table"
 
 const SCRIPT = join(process.cwd(), DESIGN_MD_OKLCH_TABLE_SCRIPT)
 
@@ -147,9 +152,62 @@ describe("colour table: values", () => {
   })
 })
 
+// The table built from the value ledger: its colours, the keys that carry each
+// one, and the rule that a colour the table lacks is not used.
+describe("colour table: from the value ledger", () => {
+  // `| value | oklch | keys |` rows, the keys cell included.
+  const fullRowsOf = (table: string) =>
+    table
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells[2]?.startsWith("oklch("))
+      .map((cells) => cells.slice(1, 4))
+
+  it("gives the KB ledger the rows and keys of the KB onboarding's table", () => {
+    const expected = fullRowsOf(
+      readRepoFile(DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE)
+    )
+    const ledger = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+    expect(expected.length).toBe(5)
+    expect(fullRowsOf(buildLedgerOklchTable(ledger))).toEqual(expected)
+  })
+
+  it("says a colour the table lacks is not used", () => {
+    const table = buildLedgerOklchTable({ entries: [] })
+    expect(table).toContain("표에 없는 색은 쓰지 않는다")
+    expect(buildOklchTable("#FFBC00")).not.toContain(
+      "표에 없는 색은 쓰지 않는다"
+    )
+  })
+
+  // Only what the ledger carries: no colour from an address or a key.
+  it("reads colours from the value, the detail and the props only", () => {
+    const entry = (key: string, over: object) => ({
+      key,
+      value: "",
+      source_url: "https://a.example/#ABCDEF",
+      ...over,
+    })
+    const table = buildLedgerOklchTable({
+      entries: [
+        entry("a", { value: "#111111" }),
+        entry("b", { detail: "바탕 rgba(0,0,0,0.5)" }),
+        entry("c", { props: { 글자: "#111111" } }),
+        entry("d", { value: "#111111" }),
+        entry("e", { value: "#111111" }),
+      ],
+    })
+    expect(fullRowsOf(table)).toEqual([
+      ["#111111", "oklch(0.178 0.000 0)", "a, c, d"],
+      ["rgba(0,0,0,0.5)", "oklch(0.000 0.000 0 / 50%)", "b"],
+    ])
+  })
+})
+
 describe("colour table: the cache file", () => {
   let cache = ""
   const research = () => join(cache, "research.md")
+  const ledger = () => join(cache, "tokens.json")
   const table = () => join(cache, "oklch-table.md")
   beforeEach(() => {
     cache = mkdtempSync(join(tmpdir(), "oklch-table-"))
@@ -158,45 +216,68 @@ describe("colour table: the cache file", () => {
 
   it("writes the table of the research file, and nothing else", () => {
     writeFileSync(research(), "- 대표색 #FFBC00 [src:1]")
-    expect(writeOklchTable(research(), table())).toBe("written")
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from research"
+    )
     expect(readFileSync(table(), "utf8")).toBe(
       buildOklchTable("- 대표색 #FFBC00 [src:1]")
     )
     expect(readdirSync(cache).sort()).toEqual(["oklch-table.md", "research.md"])
   })
 
+  it("builds from the ledger when there is one, not from the research", () => {
+    writeFileSync(research(), "- 대표색 #FFBC00 [src:1]")
+    const written = { entries: [{ key: "k", value: "#F2F2F2" }] }
+    writeFileSync(ledger(), JSON.stringify(written))
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from ledger"
+    )
+    expect(readFileSync(table(), "utf8")).toBe(buildLedgerOklchTable(written))
+  })
+
   // The file is the stage's completion marker: a resumed run leaves it alone,
   // even where the research beside it has changed.
   it("keeps a table that is already there", () => {
     writeFileSync(research(), "#FFBC00")
-    writeOklchTable(research(), table())
+    writeOklchTable(ledger(), research(), table())
     const first = readFileSync(table())
     writeFileSync(research(), "#000000")
-    expect(writeOklchTable(research(), table())).toBe("kept")
+    expect(writeOklchTable(ledger(), research(), table())).toBe("kept")
     expect(readFileSync(table())).toEqual(first)
   })
 
   it("writes the marker for research with no colour in it", () => {
     writeFileSync(research(), "(no published tokens)")
-    expect(writeOklchTable(research(), table())).toBe("written")
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from research"
+    )
     expect(rowsOf(readFileSync(table(), "utf8"))).toEqual([])
   })
 
-  // The skill calls the script through `pnpm build:oklch-table <in> <out>`.
+  // The skill calls the script through
+  // `pnpm build:oklch-table <ledger> <research> <out>`.
   it("runs from the command line and says whether it wrote or kept", () => {
     writeFileSync(research(), "#FFBC00")
     const run = (...args: Array<string>) =>
       spawnSync(process.execPath, ["--import", "tsx", SCRIPT, ...args], {
         encoding: "utf8",
       })
-    expect(run(research(), table()).stdout).toContain("oklch table written")
-    expect(run(research(), table()).stdout).toContain("oklch table kept")
-    expect(run(research()).status).toBe(2)
-    expect(run(join(cache, "absent.md"), join(cache, "t.md")).status).toBe(1)
+    const args = [ledger(), research(), table()]
+    expect(run(...args).stdout).toContain("oklch table written from research")
+    expect(run(...args).stdout).toContain("oklch table kept")
+    expect(run(research(), table()).status).toBe(2)
+    const absent = join(cache, "absent.md")
+    expect(run(ledger(), absent, join(cache, "t.md")).status).toBe(1)
+    writeFileSync(ledger(), JSON.stringify({ entries: [] }))
+    expect(run(ledger(), absent, join(cache, "t2.md")).stdout).toContain(
+      "oklch table written from ledger"
+    )
   })
 
   it("leaves no table behind when the research file is missing", () => {
-    expect(() => writeOklchTable(research(), table())).toThrow(/research\.md/)
+    expect(() => writeOklchTable(ledger(), research(), table())).toThrow(
+      /research\.md/
+    )
     expect(existsSync(table())).toBe(false)
   })
 })

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { DIGEST_FILE } from "../../.claude/skills/design-md/scripts/board-prep/digest"
 import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
 // section gate enforces, so adding a required section can never leave the
@@ -14,6 +15,7 @@ import * as contrastBaseline from "./contrast-baseline"
 import { DESIGN_MD_AGENT_TIERS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { STANDARD_RULES } from "./preview-standard"
+import { markdownSection } from "./markdown-section"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
@@ -25,7 +27,9 @@ import {
 import {
   DESIGN_MD_AGENT_PATHS,
   DESIGN_MD_AUTHOR_AGENT,
+  DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
+  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
   DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
@@ -133,19 +137,22 @@ describe("/design-md machine gates", () => {
     const research = skillBetween("## Stage 5 —", "### Stage 5b")
     const build = skillBetween("### Stage 5b", "## Stage 6 —")
 
+    const arg = String.raw` \\\r?\n\s*"([^"]+)"`
     const buildCommand = defined(
-      /pnpm (build:[a-z-]+) \\\r?\n\s*"([^"]+)" \\\r?\n\s*"([^"]+)"/.exec(
-        build
-      ),
+      new RegExp(`pnpm (build:[a-z-]+)${arg}${arg}${arg}`).exec(build),
       "Stage 5b's package script command"
     )
     const script = captured(buildCommand, 1)
-    const source = captured(buildCommand, 2)
-    const table = captured(buildCommand, 3)
+    const ledger = captured(buildCommand, 2)
+    const source = captured(buildCommand, 3)
+    const table = captured(buildCommand, 4)
     const pkg = JSON.parse(readRepoFile("package.json")) as {
       scripts: Record<string, string>
     }
     expect(pkg.scripts[script]).toBe(`tsx ${DESIGN_MD_OKLCH_TABLE_SCRIPT}`)
+    // The value ledger is the material when it is written (Stage 4b2), the
+    // research document otherwise.
+    expect(ledger.endsWith("/board-prep/ledger/tokens.json")).toBe(true)
     expect(source.endsWith("/research.md")).toBe(true)
     const file = table.slice(table.lastIndexOf("/") + 1)
 
@@ -831,14 +838,75 @@ describe("/design-md machine gates", () => {
     // Stage 5 counts `^## ` lines in research.md to catch a malformed file.
     // Derived, not restated: the expected count is read from the collector's
     // own list (`## Sources` included), so a well-formed file matches it.
-    const declared = readRepoFile(RESEARCH_COLLECTOR_AGENT).match(
-      /^\d+\. `## /gm
-    )
+    // Only the list under `## What you produce`: the agent's other numbered
+    // lists (its reading order, its steps) are not sections.
+    const declared = markdownSection(
+      readRepoFile(RESEARCH_COLLECTOR_AGENT),
+      "## What you produce"
+    ).match(/^\d+\. `## /gm)
     expect(declared, "research-collector must list its sections").not.toBeNull()
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const expected = /Expected output is `(\d+)`/.exec(skill)?.[1]
     expect(expected, "Stage 5 must state the expected section count").toBe(
       String(declared?.length)
+    )
+  })
+
+  // Board prep hands the research agent the digest of its value ledger in a
+  // field of its own. Each check joins the two ends of one name: the command
+  // the research reference runs to the package script, the file it writes to
+  // the field Stage 5 passes, and the field to what the agent receives, reads
+  // in order (board, digest, corpus) and counts when it halts for sources.
+  it("wires the research digest from its command to research-collector", () => {
+    const pkg = JSON.parse(readRepoFile("package.json")) as {
+      scripts: Record<string, string>
+    }
+    const command = defined(
+      /pnpm (board-prep:digest) --cache "\$\{repo_root\}\/(\S+)\/\{slug\}"/.exec(
+        readRepoFile(DESIGN_MD_BOARD_PREP_RESEARCH)
+      ),
+      "the research reference running the digest on the entry cache"
+    )
+    expect(pkg.scripts[captured(command, 1)]).toBe(
+      `tsx ${DESIGN_MD_RESEARCH_DIGEST_SCRIPT}`
+    )
+
+    const dispatch = skillBetween("## Stage 5 —", "### Stage 5b")
+    const field = defined(
+      /^research_digest_path: (.+)$/m.exec(dispatch),
+      "Stage 5 passing research_digest_path"
+    )
+    expect(captured(field, 1)).toContain(
+      `${captured(command, 2)}/{slug}/${DIGEST_FILE}`
+    )
+    expect(captured(field, 1)).toContain('"none"')
+
+    const agent = readRepoFile(RESEARCH_COLLECTOR_AGENT)
+    expect(markdownSection(agent, "## What you receive")).toContain(
+      "`research_digest_path`"
+    )
+    expect(markdownSection(agent, "## Halt conditions")).toContain(
+      "`research_digest_path`"
+    )
+    const inOrder = (text: string, where: string) => {
+      const at = [
+        "board_source_paths",
+        "research_digest_path",
+        "crawl_corpus_path",
+      ].map((name) => text.indexOf(name))
+      expect(at, `${where} must name all three inputs`).not.toContain(-1)
+      expect(
+        [...at].sort((a, b) => a - b),
+        `${where} reads them in order`
+      ).toEqual(at)
+    }
+    inOrder(markdownSection(agent, "## How to work"), "research-collector")
+    inOrder(
+      defined(
+        /^Follow your agent definition\..*$/m.exec(dispatch),
+        "Stage 5's closing instruction"
+      )[0],
+      "Stage 5's instruction"
     )
   })
 

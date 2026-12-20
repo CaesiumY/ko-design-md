@@ -113,16 +113,25 @@ function rgbRow(args: string): Row | null {
   return [spelling, formatOklch(rgbToOklab({ r, g, b }), percent)]
 }
 
-export function buildOklchTable(research: string): string {
+// Every colour a text writes, as rows, in the order found.
+function colourRows(text: string): Array<Row> {
   const found = [
-    ...[...research.replace(ADDRESS, " ").matchAll(HEX)].map((m) =>
+    ...[...text.replace(ADDRESS, " ").matchAll(HEX)].map((m) =>
       hexRow(defined(m[1], "the hex colour"), m[2])
     ),
-    ...[...research.matchAll(RGB_CALL)].map((m) =>
+    ...[...text.matchAll(RGB_CALL)].map((m) =>
       rgbRow(defined(m[1], "the rgb() arguments"))
     ),
   ]
-  const rows = new Map(found.filter((row) => row !== null))
+  return found.filter((row) => row !== null)
+}
+
+const byWritten = <T>(rows: Map<string, T>) =>
+  [...rows].sort(([a], [b]) => a.localeCompare(b))
+
+/** The table of a research document's colours (no value ledger written). */
+export function buildOklchTable(research: string): string {
+  const rows = new Map(colourRows(research))
   return [
     "# 색 변환표 (조사 정리본의 색 → OKLCH)",
     "",
@@ -130,23 +139,77 @@ export function buildOklchTable(research: string): string {
     "",
     "| 원래 값 | OKLCH |",
     "| --- | --- |",
-    ...[...rows]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([written, oklch]) => `| ${written} | ${oklch} |`),
+    ...byWritten(rows).map(([written, oklch]) => `| ${written} | ${oklch} |`),
+    "",
+  ].join("\n")
+}
+
+// The ledger fields that carry a value; the key, the label and the address do
+// not, and an address may hold a fragment that reads as a colour.
+interface LedgerRow {
+  key?: string
+  value?: string
+  detail?: string
+  props?: Record<string, string>
+}
+
+// How many keys a row names: enough to find the entry, short enough to read.
+const KEYS_SHOWN = 3
+
+/**
+ * The table of the value ledger's colours, each with the first keys that
+ * carry it. The ledger holds every colour the run may use, so a colour the
+ * table lacks is not used.
+ */
+export function buildLedgerOklchTable(ledger: {
+  entries: Array<LedgerRow>
+}): string {
+  const rows = new Map<string, { oklch: string; keys: Array<string> }>()
+  for (const entry of ledger.entries) {
+    const text = [
+      entry.value,
+      entry.detail,
+      ...Object.values(entry.props ?? {}),
+    ]
+      .filter((t): t is string => typeof t === "string")
+      .join("\n")
+    for (const [written, oklch] of colourRows(text)) {
+      const row = rows.get(written) ?? { oklch, keys: [] }
+      const key = entry.key ?? ""
+      if (!row.keys.includes(key)) row.keys.push(key)
+      rows.set(written, row)
+    }
+  }
+  return [
+    "# 색 변환표 (값 정본의 색 → OKLCH)",
+    "",
+    "저장소의 `src/lib/oklch-convert.ts` 로 미리 계산했다. 초안의 OKLCH 값은 손으로 계산하지 말고 이 표에서 그대로 옮긴다. 표에 없는 색은 쓰지 않는다.",
+    "",
+    "| 원래 값 | OKLCH | 값 정본의 키(처음 셋) |",
+    "| --- | --- | --- |",
+    ...byWritten(rows).map(
+      ([written, { oklch, keys }]) =>
+        `| ${written} | ${oklch} | ${keys.slice(0, KEYS_SHOWN).join(", ")} |`
+    ),
     "",
   ].join("\n")
 }
 
 // The table is the marker that this step is done, so one that is already there
 // is left alone, and a new one appears under its name only once it is whole.
+// A written value ledger is the material; without one, the research document.
 export function writeOklchTable(
+  ledgerPath: string,
   researchPath: string,
   tablePath: string
-): "written" | "kept" {
+): "kept" | "written from ledger" | "written from research" {
   if (existsSync(tablePath)) return "kept"
-  const table = buildOklchTable(readFileSync(researchPath, "utf8"))
+  const fromLedger = existsSync(ledgerPath)
+  const table = fromLedger
+    ? buildLedgerOklchTable(JSON.parse(readFileSync(ledgerPath, "utf8")))
+    : buildOklchTable(readFileSync(researchPath, "utf8"))
   const partial = `${tablePath}.partial`
   writeFileSync(partial, table, "utf8")
   renameSync(partial, tablePath)
-  return "written"
+  return fromLedger ? "written from ledger" : "written from research"
 }
