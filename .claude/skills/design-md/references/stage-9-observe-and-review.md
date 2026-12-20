@@ -1,0 +1,62 @@
+# /design-md — 9a3 render observation and 9b preview review
+
+### 9a3. Render contrast observation
+
+Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass after Stage 8 started a build (a rerun of Stage 8 starts another), confirm that OG image before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
+
+```bash
+cd "${repo_root}" && pnpm audit:contrast:staged \
+  --staged .claude/cache/design-md/{slug}/preview.html \
+  --iteration {M} --json-out "${repo_root}/.claude/cache/design-md/{slug}/preview-review-machine-{M}.json"
+```
+
+It writes into the same machine report 9a2 just wrote, so the reviewer and the retrying author keep their one path each. It adds a `render` object and, for each contrast shortfall, a `warn` item in `issues` (dark-theme text first — the only contrast kind the rubric scores — then light-theme text, then non-text, each lowest ratio first, capped; the rest are counted in `render.observed.omitted`). It also counts each theme's text elements the way the CI contrast job does, in `render.observed.textElements`, and when a theme falls under that job's floor (`MIN_TEXT_ELEMENTS`) it puts one thin-preview `warn` ahead of the contrast items, outside the cap and not counted in `omitted` — the item whose `section` starts with `text elements —`, which the rubric's Item 4 scores. When the preview declares a font in its own `@font-face` that no text asks the browser for, it adds one more `warn` after the thin-preview item, the item whose section is headed `unused font declaration —` (the names are also in `render.observed.unusedFonts`); the CI contrast job blocks such a declaration unless the name is on its register of fonts allowed to stay unused. Nothing in the rubric or the loop decision scores that item. It reaches the author because the reviewer copies it into its `issues` (9b), and the person because Stage 13 lists every `warn` of the final review; the author either uses the font or deletes the declaration, except that a font used only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule) is kept and the operator records it on the register. It never adds a `block` and never changes `passed`.
+
+- **Always proceed to 9b** after it, whatever it found. 9a3 is an observation, not a gate: a staged preview has no baseline row, so a shortfall cannot be told apart from two published brand values that simply fall short, and blocking would push the author to discard a published value to get through. Convergence stays with the review and the gate's blocks (9c's pass rule), plus one thing 9c checks besides them — a thin preview gets another author pass (see `size_result` below); drift stays with the CI contrast job.
+- **`render.skipped`** (the browser could not start, or the measurement broke) → note it for Stage 13 as `render_result = skipped` with the `reason`, and proceed. Do not install a browser inside the session. A skipped report carries no `observed` key at all, so it can never be read as a clean run.
+- Otherwise, when `render.observed.measured` is 0, record `render_result = empty` — the page rendered but nothing was collected, which is no more a pass than a skip. When `render.observed.fail` is 0, record `render_result = ok` with `render.observed.held` (rows the judge could not decide — a gradient, an overlay); else `render_result = warn` with the fail count.
+- Separately, for the preview's size: when `issues` carries the item whose `section` starts with `text elements —`, record `size_result = thin` with `render.observed.textElements`; otherwise, under `render.observed`, `size_result = ok` with the same counts; under `render.skipped`, `size_result = skipped` with the same `reason`. Size is not contrast — a preview with no shortfall can still be too thin for the CI contrast job — so the two results are kept apart.
+- **Exit 2** means the command or a file it names was wrong — an unknown flag, a staged path that is not a readable file, a report path that cannot be written, an existing report from a different iteration than `--iteration`, or an existing report file that is not a machine report (not JSON, or not the 9a2 envelope — a reviewer's `preview-review-{M}.json` named by mistake is refused rather than overwritten). Fix that and rerun; it is not a measurement result. The command has no other failure exit: anything that goes wrong while measuring is the `render.skipped` outcome above.
+
+### 9b. Dispatch preview-html-reviewer
+
+```
+Score the preview HTML files at {cache_dir} against the rubric.
+
+cache_dir: {abs path}/.claude/cache/design-md/{slug}/
+preview_path: {cache_dir}/preview.html
+design_md_path: {abs path}/services/{slug}.md
+rubric_path: {abs path}/.claude/skills/design-md/references/rubric-preview.md
+expected_logo_src_path: {logo_src_path}
+machine_report_path: {cache_dir}/preview-review-machine-{M}.json
+iteration_n: {M}
+output_path: {cache_dir}/preview-review-{M}.json
+
+Follow your agent definition. Write exactly one file at output_path.
+
+The machine report has already verified the structural Item 1 checks
+(data-theme, absolute runtime paths, foreign scripts, transfer size, hero
+logo src, catalog disclosure strip, the preview standard's frame and zone
+order). Do not re-verify those — adopt the
+report's result for Item 1. It also carries two content blocks: a swatch
+catalog forces Item 2 to 0 and a type-scale showcase forces Item 3 to 0,
+adopted wholesale on the same rule and mirrored into `issues` as `block`.
+Spend the rest of your review on judgment: Color fidelity semantics (use the
+report's oklch coverage metric as the Item 2 input), Component coverage
+(with the zones the gate cannot judge: a made-up zone, a component in the
+wrong zone, the hover, press and focus responses the design.md defines),
+Typography hierarchy, and dark-mode appropriateness.
+
+The report's `render` object is the one rendered observation in the loop.
+Under `render.observed`, its contrast `warn` items are measured shortfalls:
+score them as the rubric's Item 5 says and mirror each into your `issues`
+as `warn`, so the next author pass sees them. If it carries the item
+whose `section` starts with `text elements —`, the preview is under the CI
+contrast job's text-element floor: score Item 4 as the rubric's Render size
+(9a3) paragraph says and mirror that item too. If it carries the item whose
+`section` starts with `unused font declaration —`, copy it into `issues` as
+`warn` with its `section` and `fix` and score nothing for it: it is not a
+contrast shortfall. Under `render.skipped`, nothing
+was rendered — say "렌더 관측 없음" in your verdict and judge Item 5 from the
+CSS alone.
+```

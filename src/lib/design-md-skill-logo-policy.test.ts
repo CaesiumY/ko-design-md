@@ -6,7 +6,9 @@ import {
   CATALOG_RULES,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_STAGE_4_INPUTS,
   DESIGN_MD_TEMPLATE,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
@@ -51,7 +53,7 @@ describe("/design-md logo policy", () => {
   // names they carry in code. Sentences that only have to be present are not
   // pinned: the draft gate blocks a missing logo either way.
   it("names the logo path, key and rule the draft gate actually uses", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const author = readRepoFile(DESIGN_MD_AUTHOR_AGENT)
 
     // Every extension list the skill gives for the logo file — the auto-detect
@@ -119,7 +121,7 @@ describe("/design-md logo policy", () => {
   // commands, so that step must exist, and the rule ids the skill names there
   // must be ones the gates emit.
   it("points the PNG logo blocks at a skill step that exists, under the gates' rule ids", () => {
-    const skill = readRepoFile(DESIGN_MD_SKILL)
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const issue = defined(
       logoFolderIssues(["demo.png"])[0],
       "an issue for demo.png"
@@ -127,18 +129,23 @@ describe("/design-md logo policy", () => {
     expect(issue.rule).toBe("logo-png-file")
     const fix = issue.fix
     const step = new RegExp(
-      `${DESIGN_MD_SKILL.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
+      `${DESIGN_MD_STAGE_4_INPUTS.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
     ).exec(fix)
     expect(
       step,
-      `the logo-png-file fix must name ${DESIGN_MD_SKILL}`
+      `the logo-png-file fix must name ${DESIGN_MD_STAGE_4_INPUTS}`
     ).not.toBeNull()
     const [, stage, n] = step!
-    const body = skill.split(new RegExp(`^### Stage ${stage} — `, "m")).at(1)
-    expect(body, `SKILL.md must keep its Stage ${stage} heading`).toBeDefined()
+    const body = readRepoFile(DESIGN_MD_STAGE_4_INPUTS)
+      .split(new RegExp(`^### Stage ${stage} — `, "m"))
+      .at(1)
+    expect(
+      body,
+      `the reference must keep its Stage ${stage} heading`
+    ).toBeDefined()
     expect(
       body?.split(/^#{2,3} /m)[0],
-      `SKILL.md Stage ${stage} must keep a step ${n}`
+      `Stage ${stage} must keep a step ${n}`
     ).toMatch(new RegExp(`^${n}\\. `, "m"))
 
     // draft-validator.test.ts pins that a PNG logo URL is blocked as logo-png.

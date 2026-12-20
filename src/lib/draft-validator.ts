@@ -104,7 +104,7 @@ const LOGO_PNG_URL = /^https:\/\/getdesign\.kr\/logos\/[a-z0-9.-]+\.png$/
 // How to turn a PNG logo into the form the catalog takes. The commands live in
 // the skill step this names, so they are written once.
 const LOGO_PNG_FIX =
-  "convert it to lossless WebP with its pixels, size and transparency unchanged (the commands are in .claude/skills/design-md/SKILL.md, Stage 4a step 1)"
+  "convert it to lossless WebP with its pixels, size and transparency unchanged (the commands are in .claude/skills/design-md/references/stage-4-inputs.md, Stage 4a step 1)"
 const SLUG_FORM = /^[a-z0-9-]+$/
 // A value that opens with a hex or an `rgb(`/`hsl(` colour is not OKLCH. Judged
 // for the token maps other than `colors:` and for a body yaml fence row that

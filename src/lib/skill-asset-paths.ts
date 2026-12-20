@@ -18,6 +18,34 @@ export const DESIGN_MD_RUBRIC_PREVIEW =
 export const DESIGN_MD_STITCH_FORMAT =
   ".claude/skills/design-md/references/stitch-format.md"
 
+// The skill's reference docs: the stage references below, and all of them read
+// for the saved workflows their prose runs.
+export const DESIGN_MD_REFERENCES_DIR = ".claude/skills/design-md/references"
+
+// The stage references: each holds one stage's detail, and the body names it
+// with a pointer line inside that stage (`design-md-skill-references.test.ts`).
+export const DESIGN_MD_STAGE_4_INPUTS =
+  ".claude/skills/design-md/references/stage-4-inputs.md"
+export const DESIGN_MD_STAGE_9_OBSERVE_REVIEW =
+  ".claude/skills/design-md/references/stage-9-observe-and-review.md"
+export const DESIGN_MD_STAGE_10_REGISTRATIONS =
+  ".claude/skills/design-md/references/stage-10-registrations.md"
+export const DESIGN_MD_STAGE_11_OG =
+  ".claude/skills/design-md/references/stage-11-og.md"
+export const DESIGN_MD_STAGE_12_VERIFICATION =
+  ".claude/skills/design-md/references/stage-12-verification.md"
+export const DESIGN_MD_STAGE_13_REPORT =
+  ".claude/skills/design-md/references/stage-13-report.md"
+
+export const DESIGN_MD_STAGE_REFERENCES = [
+  { path: DESIGN_MD_STAGE_4_INPUTS, stage: "## Stage 4 —" },
+  { path: DESIGN_MD_STAGE_9_OBSERVE_REVIEW, stage: "## Stage 9 —" },
+  { path: DESIGN_MD_STAGE_10_REGISTRATIONS, stage: "## Stage 10 —" },
+  { path: DESIGN_MD_STAGE_11_OG, stage: "## Stage 11 —" },
+  { path: DESIGN_MD_STAGE_12_VERIFICATION, stage: "## Stage 12 —" },
+  { path: DESIGN_MD_STAGE_13_REPORT, stage: "## Stage 13 —" },
+] as const
+
 // The board-prep reference inputs and templates, read by the guard test
 // beside them. A directory here is one that test walks or lists, taking
 // whatever files it finds. Every file the test opens by name has its own
@@ -107,8 +135,6 @@ export const DESIGN_MD_BOARD_PREP_BOARD =
 export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/board-files.ts"
 
-// The skill's reference docs, all read for the saved workflows their prose runs.
-export const DESIGN_MD_REFERENCES_DIR = ".claude/skills/design-md/references"
 // Saved workflow scripts. The workflow wiring test holds every script in this
 // folder to the shared tier table and its file name to its meta.name, and
 // checks that each name the skill runs has a script here.
@@ -178,6 +204,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
   DESIGN_MD_STITCH_FORMAT,
+  DESIGN_MD_REFERENCES_DIR,
+  ...DESIGN_MD_STAGE_REFERENCES.map((r) => r.path),
   DESIGN_MD_BOARD_PREP_DIR,
   DESIGN_MD_BOARD_PREP_README,
   DESIGN_MD_BOARD_PREP_TEMPLATES,
@@ -225,6 +253,33 @@ export const ALL_SKILL_ASSET_PATHS = [
 
 export function readRepoFile(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8")
+}
+
+// A line in a skill body that hands the agent a stage reference to read there,
+// by its path from the repository root like the body's other read steps.
+export const STAGE_REFERENCE_POINTER =
+  /^Read `(\.claude\/[a-z0-9/-]+\/references\/[a-z0-9-]+\.md)` now\b[^\n]*$/gm
+
+/** A stage reference's text below its `# ` title line, as the body takes it in. */
+export function stageReferenceBody(path: string): string {
+  return readRepoFile(path)
+    .replace(/^# [^\n]*\n\r?\n/, "")
+    .replace(/\r?\n$/, "")
+}
+
+/**
+ * A prompt file as the agent reads it: each pointer line replaced by the
+ * reference it names, through `stageReferenceBody`. Wiring tests read prompts
+ * this way, so a rule keeps its stage and its order wherever its text is
+ * stored. A pointer to a path missing from `DESIGN_MD_STAGE_REFERENCES` throws.
+ */
+export function readAsAgentReads(path: string): string {
+  return readRepoFile(path).replace(STAGE_REFERENCE_POINTER, (_line, named) => {
+    const ref = DESIGN_MD_STAGE_REFERENCES.find((r) => r.path === named)
+    if (ref === undefined)
+      throw new Error(`${named} is not in DESIGN_MD_STAGE_REFERENCES`)
+    return stageReferenceBody(ref.path)
+  })
 }
 
 /**

@@ -1,0 +1,80 @@
+# /design-md — Stage 4a to 4c: logo, docs crawl, board prep, design board
+
+### Stage 4a — Logo asset resolution
+
+**Before resolving paths — verify the logo asset is the right form.** Hold it to Stage 2's logo intake rule: a square symbol, not a wordmark and not a framed app icon; when auto-picking from a bundle or zip, use that rule's filename hints. If the brand publishes no symbol, or publishes it only as web icons (see **Logo candidates**), the app-store app icon from **Logo candidates** is the allowed exception and takes priority over any wordmark. Whenever the app icon is used because the symbol exists only as web icons — picked from **Logo candidates** or given as a path at intake — its `NOTICE` row names that reason. Only when no app icon exists either may a wordmark be offered, and then only after the user confirms it. This check applies inside step 1 below.
+
+Resolve two logo values before dispatching author agents — different downstream concerns need different forms:
+
+- **`logo_url`** — fully-qualified URL like `https://getdesign.kr/logos/toss.webp`. Goes into design.md frontmatter, where it must stay meaningful when the file is copied outside the ko-design-md site.
+- **`logo_src_path`** — site-relative path like `/logos/toss.webp`. Goes into preview HTML `<img src>`, which is only ever loaded inside the catalog site's iframe. Keeping it relative avoids making dev/staging depend on the production-domain asset.
+
+Both are always set — an entry without a logo does not leave this stage.
+
+The canonical site origin is `https://getdesign.kr`.
+
+0. **Takedown check first.** If `{slug}` is in `LOGO_TAKEDOWNS` (`src/lib/logo-takedowns.ts`), its logo was removed at the rights holder's request (docs/TAKEDOWN.md). Do not search for or place any logo — stop the run and tell the user; restoring that logo is the maintainer's decision, not this pipeline's. A new slug does not lift a takedown: also stop when `brand_name` matches the `name` or `design_system_name` of any entry listed in `LOGO_TAKEDOWNS` (read those `services/*.md` frontmatters), since a different slug for the same brand would otherwise re-fetch the removed logo. A fully removed entry leaves no `LOGO_TAKEDOWNS` row, so also search every `### Removed` section of `CHANGELOG.md` for `brand_name` or `{slug}` on a line saying 권리자 요청 (docs/TAKEDOWN.md §7 writes both) — a hit stops the run the same way. A private takedown (Security Advisory) leaves no public trace at all, so before running **Logo candidates** also ask the user with `AskUserQuestion` whether this brand has a takedown request on record in a private advisory; a yes stops the run. Takedown entries are not updated through this skill at all (Stage 3 stops on them too) — re-audit such an entry by hand, since `validate:draft` exempts its absent `logo` key.
+1. If `logo_asset_path` is a file path (never the case when `logo_candidates_requested` is true, until step 3 fills it):
+   - Verify it exists and has a supported extension (`svg`, `webp`, `avif`, or `png`).
+   - A `.png` is never placed as is: save it as lossless WebP with its pixels, size and transparency unchanged (sharp `.webp({ lossless: true, exact: true })`, or `cwebp -lossless -exact`) and carry on with that `.webp` as the file and `{ext}`. `validate:draft` blocks a `.png` `logo` (`logo-png`) and `validate:catalog` a `.png` under `public/logos/` (`logo-png-file`). The old PNG addresses that redirect (`src/lib/legacy-logo-redirects.ts`) are a fixed list; a new logo never joins it.
+   - If it already lives under `${repo_root}/public/logos/`, set `logo_src_path = /logos/{basename}` and `logo_url = https://getdesign.kr/logos/{basename}`.
+   - Otherwise copy it to `${repo_root}/public/logos/{slug}.{ext}` and set `logo_src_path = /logos/{slug}.{ext}` and `logo_url = https://getdesign.kr/logos/{slug}.{ext}`. This is allowed only for a user-supplied local file or a **Logo candidates** file the user picked.
+2. If `logo_candidates_requested` is true, first auto-detect an asset already placed for this slug. With `mode = update`, look first at the file the existing `services/{slug}.md` frontmatter `logo` points to (entries such as vapor-ui · seed-design · teamsparta use a file not named `{slug}.*`) and keep it — set `logo_url` to that frontmatter value verbatim and `logo_src_path` to it with the `https://getdesign.kr` origin removed; otherwise take the first existing file in `public/logos/{slug}.{svg,webp,avif}` (in that order) and set `logo_src_path = /logos/{slug}.{ext}` and `logo_url = https://getdesign.kr/logos/{slug}.{ext}`.
+3. If `logo_candidates_requested` is true and step 2 found nothing, run **Logo candidates** now: Stage 3 has derived `{slug}` and Stage 4 has created the cache, so the candidates land in `.claude/cache/design-md/{slug}/logo/`. Take the user's pick as `logo_asset_path` and run step 1 with it. If no candidate exists, stop the run as **Logo candidates** says. A logo-less entry is not a valid pipeline outcome — the catalog grid card would fall back to a first-letter badge and the OG image to text only, and `validate:draft` blocks the draft (`missing-logo`).
+4. **Optional wordmark / logotype for the preview hero.** If a wordmark variant was captured at Stage 2 (a horizontal lockup that contains the brand name as text — e.g. `logo-brand.png`, `*-logotype.svg`), copy it to `${repo_root}/public/logos/{slug}-logotype.{ext}` (a `.png` saved as lossless WebP, as in step 1) and set `logo_wordmark_src_path = /logos/{slug}-logotype.{ext}`. If no wordmark was captured at intake but a file already exists at `public/logos/{slug}-logotype.{svg,webp,avif}`, auto-detect it (same precedence order as the symbol). Otherwise set `logo_wordmark_src_path = ""`. There is NO frontmatter URL for the wordmark — it is a site-internal preview-only asset; the design.md `logo` field always references the grid logo (the symbol, or its **Logo candidates** fallback — when that fallback is itself a confirmed wordmark it goes to `logo`, not to `{slug}-logotype`) so the file remains portable outside ko-design-md.
+
+The auto-detect pattern for the catalog grid logo is exactly `public/logos/{slug}.{svg,webp,avif}`; for the optional wordmark it is `public/logos/{slug}-logotype.{svg,webp,avif}`. Every later stage must preserve the symbol values exactly — design-md-author writes `logo_url` verbatim into frontmatter, preview-html-author embeds `logo_src_path` as `<img src>` (or `logo_wordmark_src_path` in the hero when that is non-empty), and the Stage 10 grep checks match each file against the appropriate form.
+
+### Stage 4b — Docs-site crawl (conditional)
+
+**Browser check first, for this stage and Stage 4b2 both.** Run it once, after Stage 4a's takedown check has finished and before either starts:
+
+```bash
+cd "${repo_root}" && pnpm board-prep:check-browser
+```
+
+Exit 0 → go on. Exit 3 → no browser is installed, or the installed one will not start: tell the user the install command it prints and the reason beside it in parentheses, and stop the run (cache kept). Start neither the crawl nor the screen collection, and never install the browser yourself. Exit 1 → the check itself failed: show the user what it printed and stop the run the same way, starting neither. The crawl and Stage 4b2's collection then start together in the background, as `references/board-prep-research.md` says, and both must finish before Stage 4c.
+
+If `docs_site_url` is empty or "없음", skip the crawl and set `crawl_corpus_path = "none"`.
+
+Otherwise, crawl the brand's documentation site into the cache directory so research-collector can use it as a primary source. This runs the `docs-crawler` skill's engine — a sitemap-driven crawl with a JS-render fallback that also localizes images (external and inline base64) into `crawl/images/`, so the cached corpus is self-contained:
+
+```bash
+cd "${repo_root}" && pnpm crawl:docs "${docs_site_url}" --out "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+The crawl writes `crawl-corpus.md` (the merged corpus) plus `crawl/pages/*.md`, the downloaded `crawl/images/`, and `crawl/manifest.json` into the (gitignored) cache directory. The crawler would install a missing browser by itself (~150MB); the browser check above is what stops it from doing so mid-run.
+
+The crawl runs in the background beside the screen collection. When the crawl's task finishes, verify the corpus landed:
+
+```bash
+[ -s "${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md" ] && echo CORPUS_OK || echo CORPUS_MISSING
+```
+
+- `CORPUS_OK` → set `crawl_corpus_path = ${repo_root}/.claude/cache/design-md/{slug}/crawl-corpus.md`.
+- `CORPUS_MISSING`, or the crawl exited non-zero → the crawl failed. It is best-effort: research can still proceed from `source_urls`. `AskUserQuestion`: "문서 사이트 크롤 실패 — (a) 다시 시도 / (b) 크롤 없이 진행 / (c) 취소". The screen collection keeps running while the question is open. On "다시 시도" re-run the crawl; on "크롤 없이 진행" set `crawl_corpus_path = "none"`; on "취소" stop the screen collection if it is still running, then abort with the resume path.
+
+### Stage 4b2 — Board prep (every entry)
+
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **workflow check**, which runs in Stage 4 before Stage 4a (`SKILL.md`, Stage 4), and the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. They leave:
+
+- `board-prep/env-check/probe.png` and `board-prep/env-check/answer.json` — the workflow check's picture and the agent's answer to it;
+- `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
+- `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
+- `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
+
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; only the workflow check's answer key sits outside, in the OS temp folder. Board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). Stage 5 researches from the board, the crawl corpus and `source_urls`, not from these files.
+
+### Stage 4c — Design board checkpoint (conditional)
+
+Run this stage when `design_board_paths` from Stage 2 is non-empty; otherwise skip it and go to Stage 5. That variable is the trigger — the condition is not a judgment call.
+
+**Preflight**: fetch the board's source first, then read it. For an artifact link, use the `Artifact` tool — list its published files (`action: "list"`, `scope: "files"`), read every artboard and data file into the cache (`action: "read"` with `paths` and `out_dir` set to `.claude/cache/design-md/{slug}/board/`), and put the saved files in place of the link. If the session has no `Artifact` tool, ask the user to save the board's source files locally instead. For each local path, `Bash`: `[ -e "$path" ]`. Surface any missing path and re-prompt, the same as the screenshot preflight. If every entry is a frame image, ask once with `AskUserQuestion` whether the board's source exists (its artifact link or source files) before going on with the frames alone — keep the frames either way, as what the user looked at. Then `Read` the board (image paths read as images, source files read as text; a directory is expanded recursively, subdirectories included, and every file in it read). A file research cannot read — neither text nor an image `Read` opens (a font, an archive, an `.avif`) — is named to the user here, before approval, so the board they approve is exactly the set of files that will reach research.
+
+Show what the board settled and what it left open: the palette in both themes, the type scale, the components it laid out, and anything it declined to define. Then `AskUserQuestion`: "디자인 보드를 확인해 주세요 — (a) 승인하고 리서치로 / (b) 보드를 고치고 다시 / (c) 취소". On (b), the user's corrections go back to the board; nothing downstream is generated until it is approved.
+
+**On approval, carry the board forward — the gate is worthless if the values stop here.** Before Stage 5 dispatches, collect the approved board into `board_source_paths`, reusing the listing the preflight already produced: a path that was a directory is expanded recursively to the files inside it and its subdirectories (a bundle keeps component source under `components/`), and the directory string itself is never handed over. Every file research-collector can read goes in — source files it reads as text (`.dc.html`, `.html`, `.css`, `.md`, `.json`, component source such as `.jsx`·`.tsx`·`.js`, `.svg`, `.txt`) and frame images it reads as images (whatever `Read` opens as one; extensions are matched case-insensitively, so an exported `FRAME.PNG` counts). Decide by "can it be read", never by a list of extensions: a handoff bundle also carries component source (`Drawer.jsx`), and an allow-list drops whatever it did not name. A file it cannot read goes nowhere, and the preflight has already named it. Board frames do not go into `screenshot_paths`. That list holds captures of the live service, and a board frame in it reads as one more capture: research would cite it as `[src:screenshot:…]`, estimate from it, and could overrule the board where a public source disagrees — the board rule would cover only the board's text half. research-collector's tools are `WebFetch, WebSearch, Read, Write` — it has no `Bash` to list a directory, and `Read` cannot open one, so a directory handed over here is a source that silently never gets read. The source matters most: a handoff bundle's canonical tokens live in `colors_and_type.css`, and a Design artifact's values live in its `.dc.html` source, so handing over only images drops the board's exact values and leaves research to re-read them from pictures. Without this step Stage 5 receives only `source_urls` and the crawl corpus, and the run rebuilds from public research alone while the approval implies otherwise.
+
+This is what puts the board upstream of `research.md`, and through it upstream of the draft, the preview, the sidecar and the OG image.
+
+An entry researched from public sources alone has no board to approve and goes straight to Stage 5.

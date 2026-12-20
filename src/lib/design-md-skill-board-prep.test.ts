@@ -34,6 +34,7 @@ import {
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
+  readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import { markdownSection } from "./markdown-section"
@@ -43,7 +44,7 @@ import { markdownSection } from "./markdown-section"
 // reference doc states about the collector. Wiring only, as in the other
 // design-md-skill tests; wording is free to change.
 
-const skill = () => readRepoFile(DESIGN_MD_SKILL)
+const skill = () => readAsAgentReads(DESIGN_MD_SKILL)
 const research = () => readRepoFile(DESIGN_MD_BOARD_PREP_RESEARCH)
 const board = () => readRepoFile(DESIGN_MD_BOARD_PREP_BOARD)
 const pkgScripts = () =>
