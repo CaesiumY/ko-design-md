@@ -27,7 +27,7 @@ export function CopyButton({ raw, slug }: Props) {
         onClick={copy}
         size="lg"
         aria-label={IDLE_LABEL}
-        className="group/copy w-full justify-between font-bold tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
+        className="group/copy w-full justify-start font-bold tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
       >
         <span className="inline-flex items-center gap-2.5">
           <span className="relative inline-flex size-4 items-center justify-center">
@@ -46,9 +46,8 @@ export function CopyButton({ raw, slug }: Props) {
           </span>
           <span>{copied ? "복사됨" : IDLE_LABEL}</span>
         </span>
-        <span aria-hidden className="text-base">
-          →
-        </span>
+        {/* No trailing mark: the sidebar keeps its right edge for the usage
+            guide's chevron alone - see UsageGuide. */}
       </Button>
       {/* Sibling, not child: a button makes its descendants presentational,
           which would strip role="status" and silence this. */}

@@ -76,15 +76,14 @@ export function DownloadButton({ raw, slug }: Props) {
       onClick={download}
       variant="outline"
       size="lg"
-      className="mt-3 w-full justify-between tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
+      className="mt-3 w-full justify-start tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
     >
       <span className="inline-flex items-center gap-2.5">
         <DownloadIcon className="size-4" />
         <span>DESIGN.md 다운로드</span>
       </span>
-      <span aria-hidden className="text-base">
-        ↓
-      </span>
+      {/* No trailing mark: the sidebar keeps its right edge for the usage
+          guide's chevron alone - see UsageGuide. */}
     </Button>
   )
 }
