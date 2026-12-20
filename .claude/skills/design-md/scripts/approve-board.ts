@@ -25,10 +25,10 @@ import { basename, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
   APPROVAL_FILE,
+  DECISIONS_DOCUMENT,
   approvalRecord,
   approvalStatus,
   boardHash,
-  DECISIONS_DOCUMENT,
   decisionRows,
   decisionsDocument,
   publishedMismatch,
