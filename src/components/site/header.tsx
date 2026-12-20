@@ -27,7 +27,7 @@ export function SiteHeader() {
         paddingTop: "env(safe-area-inset-top)",
       }}
     >
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-8">
+      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-5 sm:px-8">
         <Link to="/" className="group inline-flex items-baseline">
           <span className="text-display text-base font-extrabold tracking-tight">
             ko<span className="text-brand">/</span>design.md

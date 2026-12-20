@@ -17,7 +17,7 @@ export function SiteFooter() {
       className="mt-32 border-t py-10 text-xs"
       style={{ borderColor: "var(--rule-strong)" }}
     >
-      <div className="mx-auto max-w-[1400px] px-8 text-center">
+      <div className="mx-auto max-w-[1400px] px-5 text-center sm:px-8">
         {/* A crawler that follows HTML links, and every visitor, needs a way
             to the standing pages, and the footer is on every page. */}
         <nav
