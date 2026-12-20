@@ -1,20 +1,21 @@
 // Board prep, value ledger: the two steps around the layer agents.
-// `sources` lists the evidence they may cite, from the screen records the
-// collection marker lists as done; `check` merges the files they wrote,
+// `sources` lists the evidence they may cite, the rows the research adopted
+// in every round's adoption table; `check` merges the files they wrote,
 // checks every entry against that evidence (`board-prep/ledger.ts`), and
 // writes the ledger only when nothing blocks.
 //
 // Usage: tsx value-ledger.ts sources|check --cache <repo>/.claude/cache/design-md/{slug}
 //
 // Files, all under `{cache}/board-prep/ledger/`:
-//   sources.json        the evidence: id, grade it can give, addresses, text
+//   sources.json        the evidence (id, grades it can give, addresses, text)
+//                       and each layer's ids
 //   layer-{name}.json   one layer agent's entries (the workflow writes these)
 //   tokens-check.json   the check's blocks and warnings
 //   tokens.json         the merged ledger, written last; while it is there
 //                       both commands skip
 //
-// Exit codes: 0 done or skipped, 3 nothing to write from (sources: no page
-// finished; check: no layer file, or a block), 2 a bad call, 1 failed.
+// Exit codes: 0 done or skipped, 3 nothing to write from (sources: no row
+// adopted; check: no layer file, or a block), 2 a bad call, 1 failed.
 
 import {
   existsSync,
@@ -25,13 +26,9 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { checkLedger, collectEvidence, mergeLedger } from "./board-prep/ledger"
-import {
-  COLLECT_DIR,
-  DONE_FILE,
-  doneTargets,
-  entryCache,
-} from "./board-prep/plan"
+import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
+import { entryCache } from "./board-prep/plan"
+import { ADOPTED_FILE, RESEARCH_DIR, roundsIn } from "./board-prep/research"
 import type { Evidence, WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -47,39 +44,27 @@ const write = (path: string, value: unknown) =>
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
 
 function sources(cacheDir: string, dir: string): number {
-  const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
-  const markerText = existsSync(markerPath)
-    ? readFileSync(markerPath, "utf8")
-    : null
-  const done = doneTargets(markerText)
-  if (done.length === 0) {
+  const research = join(cacheDir, RESEARCH_DIR)
+  const tables = roundsIn(research).flatMap((round) => {
+    const path = join(research, `round-${round}`, ADOPTED_FILE)
+    return existsSync(path)
+      ? [{ round, table: JSON.parse(readFileSync(path, "utf8")) }]
+      : []
+  })
+  const { evidence, layers } = ledgerSources(tables)
+  if (evidence.length === 0) {
     console.error(
-      `[ledger] NO_SCREENS: ${markerPath} lists no finished page; there is nothing to write the ledger from`
+      `[ledger] NO_FACTS: no round in ${research} adopted a fact; there is nothing to write the ledger from`
     )
     return 3
   }
-  // Only the pages the marker lists as done: a record a stopped call left,
-  // and a page set aside for an install prompt, are not the brand's.
-  const records = done.map((t) => {
-    const file = `${t.name}-${t.width}`
-    const path = join(cacheDir, COLLECT_DIR, `${file}.json`)
-    return { file, record: JSON.parse(readFileSync(path, "utf8")) }
-  })
-  const evidence = collectEvidence(records)
-  const marker = JSON.parse(markerText ?? "{}") as { set_aside?: unknown }
-  const setAside = Array.isArray(marker.set_aside)
-    ? marker.set_aside.map(
-        (t: { name: string; url: string; width: number }) => ({
-          name: t.name,
-          url: t.url,
-          width: t.width,
-        })
-      )
-    : []
   mkdirSync(dir, { recursive: true })
-  write(join(dir, SOURCES), { evidence, set_aside: setAside })
+  write(join(dir, SOURCES), { evidence, layers })
   console.log(
-    `[ledger] SOURCES: ${evidence.length} evidence parts from ${records.length} records, ${setAside.length} pages set aside`
+    `[ledger] SOURCES: ${evidence.length} adopted facts from ${tables.length} rounds`
+  )
+  console.log(
+    `[ledger] LAYERS: ${layers.map((l) => `${l.name} (${l.ids.length})`).join(", ")}`
   )
   return 0
 }

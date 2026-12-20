@@ -9,21 +9,21 @@ import {
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
-  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440,
-  DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440,
+  DESIGN_MD_BOARD_PREP_KB_ADOPTED,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 
 // The value ledger's two commands, run as the skill runs them on an entry
-// cache holding two KB screen records. `sources` lists the evidence the
-// layer agents may cite; `check` merges their files, checks them, and writes
-// the ledger last, so a call after it skips the step.
+// cache holding the KB adoption table as round 1. `sources` lists the adopted
+// facts the layer agents may cite; `check` merges their files, checks them,
+// and writes the ledger last, so a call after it skips the step.
 
 const CLI_TIMEOUT = 60_000
 const cache = join(process.cwd(), DESIGN_MD_VALUE_LEDGER_TEST_CACHE)
-const collect = join(cache, "board-prep/collect")
+const research = join(cache, "board-prep/research")
 const ledger = join(cache, "board-prep/ledger")
 
 const run = (...args: Array<string>) => {
@@ -36,61 +36,40 @@ const run = (...args: Array<string>) => {
 }
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"))
 
-const branch = JSON.parse(
-  readRepoFile(DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440)
-)
-const obank = JSON.parse(
-  readRepoFile(DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440)
-)
-const target = (r: {
-  name: string
-  requested_url: string
-  viewport: number
-}) => ({
-  name: r.name,
-  url: r.requested_url,
-  width: r.viewport,
-})
+const putTable = (round: number) => {
+  const dir = join(research, `round-${round}`)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    join(dir, "adopted.json"),
+    readRepoFile(DESIGN_MD_BOARD_PREP_KB_ADOPTED)
+  )
+}
 
-const layer = (value: string) => ({
-  file: "web-desktop",
-  entries: [
-    {
-      key: "web.desktop.color.hours",
-      section: "color",
-      label: "지점 결과 영업시간 숫자",
-      value,
-      grade: "관측",
-      layer: "web-desktop",
-      usage: "dd",
-      ids: ["branch-1440/color"],
-      source_url: branch.requested_url,
-    },
-  ],
+// The KB ledger's entries for one of its files, as that layer's agent wrote
+// them; the reference keeps the run's grade name for an observed value.
+const layer = (file: string, change: (value: string) => string = (v) => v) => ({
+  file,
+  entries: JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+    .entries.filter((e: { file: string }) => e.file === file)
+    .map(
+      ({
+        file: _file,
+        ...e
+      }: {
+        file: string
+        value: string
+        grade: string
+      }) => ({
+        ...e,
+        value: change(e.value),
+        grade: e.grade === "관측(미발행)" ? "관측" : e.grade,
+      })
+    ),
 })
 
 beforeEach(() => {
   rmSync(cache, { recursive: true, force: true })
-  mkdirSync(collect, { recursive: true })
-  writeFileSync(join(collect, "branch-1440.json"), JSON.stringify(branch))
-  // A record the marker does not list: left by a call that stopped.
-  writeFileSync(join(collect, "obank-main-1440.json"), JSON.stringify(obank))
-  writeFileSync(
-    join(collect, "done.json"),
-    JSON.stringify({
-      finished_at: "2026-12-20T00:00:00Z",
-      done: [target(branch)],
-      set_aside: [
-        {
-          name: "install",
-          url: "https://bank.test/",
-          width: 1440,
-          reason: "보안프로그램을 설치해 주십시오.",
-        },
-      ],
-      files: [],
-    })
-  )
+  putTable(1)
 })
 
 afterAll(() => {
@@ -99,41 +78,75 @@ afterAll(() => {
 
 describe("board-prep value ledger commands", () => {
   it(
-    "lists evidence only from the records the marker lists as done",
+    "lists evidence only from the rows the research adopted, by layer",
     { timeout: CLI_TIMEOUT },
     () => {
       const r = run("sources", "--cache", cache)
       expect(r.status, r.out).toBe(0)
       const sources = readJson(join(ledger, "sources.json"))
       const ids = sources.evidence.map((e: { id: string }) => e.id)
-      expect(ids).toContain("branch-1440/color")
-      expect(ids.some((id: string) => id.startsWith("obank"))).toBe(false)
-      expect(ids.some((id: string) => id.startsWith("install"))).toBe(false)
-      expect(sources.set_aside).toEqual([
-        { name: "install", url: "https://bank.test/", width: 1440 },
+      expect(ids).toHaveLength(14)
+      expect(ids).toContain("published-c001")
+      // Refuted and unverified rows are no evidence.
+      expect(ids).not.toContain("type-c003")
+      expect(ids).not.toContain("type-c040")
+      expect(
+        sources.layers.map((l: { name: string; ids: Array<string> }) => [
+          l.name,
+          l.ids.length,
+        ])
+      ).toEqual([
+        ["group-ci", 4],
+        ["bank-web", 9],
+        ["bank-mobile-web", 1],
       ])
+      expect(r.out).toContain(
+        "LAYERS: group-ci (4), bank-web (9), bank-mobile-web (1)"
+      )
     }
   )
 
-  it("stops when nothing was collected", { timeout: CLI_TIMEOUT }, () => {
-    rmSync(join(collect, "done.json"))
-    const r = run("sources", "--cache", cache)
-    expect(r.status, r.out).toBe(3)
-    expect(existsSync(join(ledger, "sources.json"))).toBe(false)
-  })
+  it(
+    "names a later round's rows with their round",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      putTable(2)
+      expect(run("sources", "--cache", cache).status).toBe(0)
+      const ids = readJson(join(ledger, "sources.json")).evidence.map(
+        (e: { id: string }) => e.id
+      )
+      expect(ids).toContain("published-c001")
+      expect(ids).toContain("round-2/published-c001")
+    }
+  )
+
+  it(
+    "stops when the research adopted nothing",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      rmSync(research, { recursive: true, force: true })
+      const r = run("sources", "--cache", cache)
+      expect(r.status, r.out).toBe(3)
+      expect(r.out).toContain("NO_FACTS")
+      expect(existsSync(join(ledger, "sources.json"))).toBe(false)
+    }
+  )
 
   it(
     "writes the ledger when every value is in its evidence, then skips",
     { timeout: CLI_TIMEOUT },
     () => {
       expect(run("sources", "--cache", cache).status).toBe(0)
-      writeFileSync(
-        join(ledger, "layer-web-desktop.json"),
-        JSON.stringify(layer("#F46600"))
-      )
+      for (const file of ["published", "web"])
+        writeFileSync(
+          join(ledger, `layer-${file}.json`),
+          JSON.stringify(layer(file))
+        )
       const r = run("check", "--cache", cache)
       expect(r.status, r.out).toBe(0)
-      expect(readJson(join(ledger, "tokens.json")).totals.entries).toBe(1)
+      const written = readJson(join(ledger, "tokens.json"))
+      expect(written.totals.entries).toBe(8)
+      expect(written.totals.by_grade).toEqual({ 발행: 1, 관측: 7 })
       expect(readJson(join(ledger, "tokens-check.json")).blocks).toEqual([])
 
       const again = run("sources", "--cache", cache)
@@ -148,12 +161,12 @@ describe("board-prep value ledger commands", () => {
     () => {
       expect(run("sources", "--cache", cache).status).toBe(0)
       writeFileSync(
-        join(ledger, "layer-web-desktop.json"),
-        JSON.stringify(layer("#F46601"))
+        join(ledger, "layer-web.json"),
+        JSON.stringify(layer("web", (v) => (v === "#F2F2F2" ? "#F2F2F3" : v)))
       )
       const r = run("check", "--cache", cache)
       expect(r.status, r.out).toBe(3)
-      expect(r.out).toContain("#F46601")
+      expect(r.out).toContain("#F2F2F3")
       expect(existsSync(join(ledger, "tokens.json"))).toBe(false)
       expect(readJson(join(ledger, "tokens-check.json")).blocks).toHaveLength(1)
     }

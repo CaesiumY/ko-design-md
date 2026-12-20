@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest"
 import { defined } from "../../../../../src/lib/defined"
 import {
   DESIGN_MD_BOARD_PREP_KB_ADOPTED,
-  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440,
-  DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375,
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK,
   readRepoFile,
@@ -11,7 +9,7 @@ import {
 import {
   adoptedEvidence,
   checkLedger,
-  collectEvidence,
+  ledgerSources,
   mergeLedger,
 } from "./ledger"
 import type { LedgerEntry } from "./ledger"
@@ -19,7 +17,7 @@ import type { LedgerEntry } from "./ledger"
 // The value ledger's machine check: every colour an entry carries must stand
 // in the evidence its ids name, so a value an agent changed while copying it
 // is caught. Run on the reference inputs board-prep/README.md describes: the
-// KB ledger against its adopted table, and the KB screen records.
+// KB ledger against its adopted table.
 
 const json = (path: string) => JSON.parse(readRepoFile(path))
 
@@ -32,15 +30,6 @@ const kbEntries = (): Array<LedgerEntry> =>
   }))
 const kbEvidence = () => adoptedEvidence(json(DESIGN_MD_BOARD_PREP_KB_ADOPTED))
 
-const branch = (path: string) => {
-  const record = json(path)
-  return { file: `${record.name}-${record.viewport}`, record }
-}
-const records = () => [
-  branch(DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_1440),
-  branch(DESIGN_MD_BOARD_PREP_KB_COLLECT_BRANCH_375),
-]
-
 const entry = (over: Partial<LedgerEntry>): LedgerEntry => ({
   key: "web.desktop.color.hours",
   section: "color",
@@ -49,7 +38,7 @@ const entry = (over: Partial<LedgerEntry>): LedgerEntry => ({
   grade: "관측",
   layer: "web-desktop",
   usage: "dd",
-  ids: ["branch-1440/color"],
+  ids: ["web-render-c048"],
   source_url: "https://omoney.kbstar.com/quics?page=C016505",
   ...over,
 })
@@ -114,52 +103,35 @@ describe("board-prep value ledger check, on the KB adopted table", () => {
   })
 })
 
-describe("board-prep value ledger check, on screen records", () => {
-  it("names a record's column as the evidence id", () => {
-    const ids = collectEvidence(records()).map((e) => e.id)
-    expect(ids).toContain("branch-1440/color")
-    expect(ids).toContain("branch-1440/type")
-    expect(ids).toContain("branch-1440/body")
-    expect(ids).toContain("branch-1440/components.button")
-  })
-
-  it("passes a value the record counted", () => {
-    expect(checkLedger([entry({})], collectEvidence(records()))).toEqual({
+describe("board-prep value ledger check, entry by entry", () => {
+  it("passes a value its adopted row holds", () => {
+    expect(checkLedger([entry({})], kbEvidence())).toEqual({
       blocks: [],
       warns: [],
     })
   })
 
-  it("blocks a colour from another column of the record", () => {
-    // #F46600 is a text colour on this page, not a background.
+  it("blocks a colour from another adopted row", () => {
     const { blocks } = checkLedger(
-      [entry({ ids: ["branch-1440/bg"] })],
-      collectEvidence(records())
+      [entry({ ids: ["web-render-c038"] })],
+      kbEvidence()
     )
     expect(blocks).toMatchObject([{ rule: "color" }])
   })
 
   it("blocks a colour changed in props", () => {
     const { blocks } = checkLedger(
-      [
-        entry({
-          key: "web.desktop.component.button",
-          section: "component",
-          value: "보조 버튼",
-          props: { 바탕: "#FFFFFF", 글자: "#4E473F", 테두리: "#AFAFAE" },
-          ids: ["branch-1440/components.button"],
-        }),
-      ],
-      collectEvidence(records())
+      [entry({ props: { 숫자: "#F46600", 건수: "#AFAFAE" } })],
+      kbEvidence()
     )
     expect(blocks).toMatchObject([{ rule: "color" }])
     expect(defined(blocks[0], "the block").message).toContain("#AFAFAE")
   })
 
-  it("warns of a grade the records cannot give", () => {
+  it("warns of a grade the adopted rows cannot give", () => {
     const { blocks, warns } = checkLedger(
       [entry({ grade: "발행" })],
-      collectEvidence(records())
+      kbEvidence()
     )
     expect(blocks).toEqual([])
     expect(warns).toMatchObject([{ rule: "grade" }])
@@ -168,7 +140,7 @@ describe("board-prep value ledger check, on screen records", () => {
   it("warns of a role name on an observed value", () => {
     const { warns } = checkLedger(
       [entry({ label: "브랜드 강조색" })],
-      collectEvidence(records())
+      kbEvidence()
     )
     expect(warns).toMatchObject([{ rule: "label" }])
   })
@@ -177,22 +149,58 @@ describe("board-prep value ledger check, on screen records", () => {
     [{ key: "" }, "key"],
     [{ grade: "관측(미발행)" }, "grade"],
     [{ ids: [] }, "ids"],
-    [{ ids: ["branch-1440/nothing"] }, "ids"],
+    [{ ids: ["web-render-c999"] }, "ids"],
     [{ source_url: "http://localhost:3000/" }, "source_url"],
     [{ source_url: "file:///C:/cache/x.html" }, "source_url"],
   ] as const)("blocks %o", (over, rule) => {
     const { blocks } = checkLedger(
       [entry(over as Partial<LedgerEntry>)],
-      collectEvidence(records())
+      kbEvidence()
     )
     expect(blocks.map((b) => b.rule)).toContain(rule)
   })
 
   it("blocks a key used twice", () => {
-    const { blocks } = checkLedger(
-      [entry({}), entry({})],
-      collectEvidence(records())
-    )
+    const { blocks } = checkLedger([entry({}), entry({})], kbEvidence())
     expect(blocks).toMatchObject([{ rule: "key" }])
+  })
+})
+
+describe("board-prep value ledger sources", () => {
+  it("lists the adopted rows of every round, by layer", () => {
+    const table = json(DESIGN_MD_BOARD_PREP_KB_ADOPTED)
+    const { evidence, layers } = ledgerSources([
+      { round: 1, table },
+      { round: 2, table: { adopted: table.adopted.slice(0, 1) } },
+    ])
+    expect(evidence).toHaveLength(15)
+    expect(evidence.at(-1)?.id).toBe("round-2/published-c001")
+    expect(layers).toEqual([
+      {
+        name: "group-ci",
+        ids: [
+          "published-c001",
+          "published-c012",
+          "published-c064",
+          "published-c071",
+          "round-2/published-c001",
+        ],
+      },
+      {
+        name: "bank-web",
+        ids: [
+          "type-c007",
+          "type-c008",
+          "type-c009",
+          "type-c042",
+          "type-c043",
+          "type-c055",
+          "type-c060",
+          "web-render-c038",
+          "web-render-c048",
+        ],
+      },
+      { name: "bank-mobile-web", ids: ["web-render-c089"] },
+    ])
   })
 })

@@ -4,13 +4,9 @@
 // merges their files and checks every entry against the evidence its ids name,
 // so a value changed while copying it is caught.
 //
-// Evidence comes in two forms. Written straight from the screen collection,
-// an id names one part of one record: `{record}/{part}`, the record being the
-// collection file's stem (`{name}-{width}`) and the part one counted column
-// (`color`, `bg`, `type`, ...), `body` (root size, body font and colours),
-// `props` (custom properties) or `components.{role}`. Its text is that part's
-// lines as the record has them. Written from the research's adopted table, an
-// id is a cluster id and its text is the row's statement, value, evidence,
+// The evidence is the research's adoption tables: an id is a cluster id (with
+// `round-{n}/` in front from the second round on, since each round numbers its
+// clusters afresh) and its text is the row's statement, value, evidence,
 // original and the lenses' reasons. Only adopted rows count; a refuted or
 // unverified row is no evidence.
 
@@ -54,86 +50,10 @@ export interface Finding {
   message: string
 }
 
-/** The columns a screen record counts, each one evidence part. */
-export const COUNTED_PARTS = [
-  "color",
-  "bg",
-  "border",
-  "type",
-  "font",
-  "radius",
-  "shadow",
-  "trans",
-] as const
-
-interface ScreenRecord {
-  requested_url: string
-  final_url?: string
-  ok?: boolean
-  collected?: Record<string, unknown> & {
-    rootFontSize?: string
-    bodyFont?: string
-    bodyBg?: string
-    bodyColor?: string
-    props?: Record<string, string>
-  }
-  probe?: {
-    components?: Record<
-      string,
-      Array<{ count: number; style: string; example: string; width?: number }>
-    >
-  }
-}
-
-const lines = (value: unknown): Array<string> =>
-  Array.isArray(value) ? value.map(String) : []
-
-/**
- * The evidence of screen records, one per part of each record. `file` is the
- * record's file stem. A record that did not open gives none.
- */
-export function collectEvidence(
-  records: Array<{ file: string; record: ScreenRecord }>
-): Array<Evidence> {
-  return records.flatMap(({ file, record }) => {
-    const c = record.collected
-    if (record.ok === false || c === undefined) return []
-    const urls = [record.requested_url, record.final_url].filter(
-      (u): u is string => typeof u === "string"
-    )
-    const part = (name: string, text: Array<string>): Evidence => ({
-      id: `${file}/${name}`,
-      kinds: ["관측"],
-      text: text.join("\n"),
-      urls,
-    })
-    const components = Object.entries(record.probe?.components ?? {}).map(
-      ([role, groups]) =>
-        part(
-          `components.${role}`,
-          groups.map((g) => `${g.count}\t${g.style}\t[${g.example}]`)
-        )
-    )
-    return [
-      ...COUNTED_PARTS.map((name) => part(name, lines(c[name]))),
-      part("body", [
-        `rootFontSize ${c.rootFontSize ?? ""}`,
-        `bodyFont ${c.bodyFont ?? ""}`,
-        `bodyBg ${c.bodyBg ?? ""}`,
-        `bodyColor ${c.bodyColor ?? ""}`,
-      ]),
-      part(
-        "props",
-        Object.entries(c.props ?? {}).map(([k, v]) => `${k}: ${v}`)
-      ),
-      ...components,
-    ]
-  })
-}
-
 interface AdoptedRow {
   cluster_id: string
   status: string
+  layer?: string
   statement?: string
   value?: string
   kind?: string
@@ -144,33 +64,72 @@ interface AdoptedRow {
   votes?: Record<string, { how_checked?: string; evidence?: string }>
 }
 
-/** The evidence of the research's adopted table: its adopted rows only. */
-export function adoptedEvidence(table: {
-  adopted: Array<AdoptedRow>
-}): Array<Evidence> {
-  return table.adopted
-    .filter((row) => row.status === "채택" || row.status === "정정 채택")
-    .map((row) => ({
-      id: row.cluster_id,
-      kinds: [row.kind, row.original?.kind].filter(
-        (k): k is string => typeof k === "string"
-      ),
-      text: [
-        row.statement,
-        row.value,
-        row.evidence,
-        row.quote,
-        row.original?.statement,
-        row.original?.value,
-        ...Object.values(row.votes ?? {}).flatMap((v) => [
-          v.how_checked,
-          v.evidence,
-        ]),
-      ]
-        .filter((t): t is string => typeof t === "string")
-        .join("\n"),
-      urls: row.source_url ? [row.source_url] : [],
-    }))
+const adoptedRows = (table: { adopted: Array<AdoptedRow> }) =>
+  table.adopted.filter(
+    (row) => row.status === "채택" || row.status === "정정 채택"
+  )
+
+/** A layer name made file-safe: one layer agent writes `layer-{name}.json`. */
+export const layerName = (layer: string) =>
+  layer
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "layer"
+
+/**
+ * What the layer agents may cite: the adopted rows of every round's table,
+ * and the ids of each layer, in the order the layers first appear.
+ */
+export function ledgerSources(
+  tables: Array<{ round: number; table: { adopted: Array<AdoptedRow> } }>
+): {
+  evidence: Array<Evidence>
+  layers: Array<{ name: string; ids: Array<string> }>
+} {
+  const evidence: Array<Evidence> = []
+  const layers = new Map<string, Array<string>>()
+  for (const { round, table } of tables) {
+    const prefix = round > 1 ? `round-${round}/` : ""
+    const found = adoptedEvidence(table, prefix)
+    adoptedRows(table).forEach((row, i) => {
+      const name = layerName(row.layer ?? "")
+      const id = found[i]?.id ?? ""
+      layers.set(name, [...(layers.get(name) ?? []), id])
+    })
+    evidence.push(...found)
+  }
+  return {
+    evidence,
+    layers: [...layers].map(([name, ids]) => ({ name, ids })),
+  }
+}
+
+/** The evidence of one adoption table: its adopted rows only. */
+export function adoptedEvidence(
+  table: { adopted: Array<AdoptedRow> },
+  prefix = ""
+): Array<Evidence> {
+  return adoptedRows(table).map((row) => ({
+    id: `${prefix}${row.cluster_id}`,
+    kinds: [row.kind, row.original?.kind].filter(
+      (k): k is string => typeof k === "string"
+    ),
+    text: [
+      row.statement,
+      row.value,
+      row.evidence,
+      row.quote,
+      row.original?.statement,
+      row.original?.value,
+      ...Object.values(row.votes ?? {}).flatMap((v) => [
+        v.how_checked,
+        v.evidence,
+      ]),
+    ]
+      .filter((t): t is string => typeof t === "string")
+      .join("\n"),
+    urls: row.source_url ? [row.source_url] : [],
+  }))
 }
 
 const HEX = /#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])/g
@@ -236,10 +195,7 @@ export function checkLedger(
     if (ids.length === 0) block("ids", "no evidence id")
     const missing = ids.filter((id) => !byId.has(id))
     if (missing.length > 0)
-      block(
-        "ids",
-        `${missing.join(", ")} name no evidence (a record part, or an adopted row)`
-      )
+      block("ids", `${missing.join(", ")} name no adopted row of the research`)
     const named = ids.flatMap((id) => byId.get(id) ?? [])
     if (named.length === 0) continue
 

@@ -4,7 +4,7 @@
 두 가지가 있다. 뒤 티켓의 단위 테스트가 읽을 작은 견본 파일(기준 입력)과, 뒤 티켓이 저장한 워크플로 스크립트로 옮길 뼈대(틀)다.
 둘 다 실제로 브랜드를 올릴 때 쓴 파일에서 왔고, 그 원본은 저장소 밖 사람의 컴퓨터에만 있어서 여기에 줄여 들였다.
 
-스킬이 읽는 글 가운데 이 폴더를 가리키는 것은 참조 문서 둘이다. 조사 쪽 문서(`../references/board-prep-research.md`)는 화면 수집 기록의 꼴을 보여 주는 견본으로 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)를 가리키고, 같은 파일을 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽는다. 보드 쪽 문서(`../references/board-prep-board.md`)는 형식의 견본으로 캔버스 색인(`fixtures/kbstar/board/`)과 견본 아트보드(`fixtures/sample-board/`)를 가리키고, 같은 파일을 자리 계산 스크립트의 단위 테스트(`../scripts/board-prep/canvas.test.ts`, #799)가 읽는다. 값 정본 대조 스크립트의 단위 테스트(`../scripts/board-prep/ledger.test.ts`, #791)는 값 정본, 그 대조 결과, 채택 표(`fixtures/kbstar/ledger/`, `fixtures/kbstar/verify/adopted.json`)와 화면 수집 결과를 읽는다. 조사 묶음 스크립트의 단위 테스트(`../scripts/board-prep/digest.test.ts`)와 색 변환표 스크립트의 단위 테스트(`../scripts/oklch-table.test.ts`)도 같은 값 정본(`fixtures/kbstar/ledger/tokens.json`)을 읽고, 색 변환표 테스트는 그 값 정본으로 만든 표가 `fixtures/kbstar/ledger/oklch-table.md` 와 같은지 본다. 꾸러미 나누기 스크립트의 단위 테스트(`../scripts/board-prep/bundles.test.ts`, #795)는 주장 파일(`fixtures/kbstar/claims/`)을 읽는다. 나머지 파일은 아직 아무 스킬 글도 스크립트도 읽지 않는다.
+스킬이 읽는 글 가운데 이 폴더를 가리키는 것은 참조 문서 둘이다. 조사 쪽 문서(`../references/board-prep-research.md`)는 화면 수집 기록의 꼴을 보여 주는 견본으로 화면 수집 결과(`fixtures/kbstar/collect/`, `fixtures/nol/collect/`)를 가리키고, 같은 파일을 화면 수집 스크립트의 단위 테스트(`../scripts/board-prep/tally.test.ts`, #790)가 읽는다. 보드 쪽 문서(`../references/board-prep-board.md`)는 형식의 견본으로 캔버스 색인(`fixtures/kbstar/board/`)과 견본 아트보드(`fixtures/sample-board/`)를 가리키고, 같은 파일을 자리 계산 스크립트의 단위 테스트(`../scripts/board-prep/canvas.test.ts`, #799)가 읽는다. 값 정본 대조 스크립트의 단위 테스트(`../scripts/board-prep/ledger.test.ts`, #791)는 값 정본, 그 대조 결과, 채택 표(`fixtures/kbstar/ledger/`, `fixtures/kbstar/verify/adopted.json`)를 읽는다. 합치기와 채택 스크립트의 단위 테스트(`../scripts/board-prep/adopt.test.ts`, #796)는 주장 폴더와 묶음과 판정이 든 폴더(`fixtures/kbstar/claims/`, `fixtures/kbstar/verify/`)를 한 라운드로 읽어 채택 표와 같은 표가 나오는지 본다. 조사 묶음 스크립트의 단위 테스트(`../scripts/board-prep/digest.test.ts`)와 색 변환표 스크립트의 단위 테스트(`../scripts/oklch-table.test.ts`)도 같은 값 정본(`fixtures/kbstar/ledger/tokens.json`)을 읽고, 색 변환표 테스트는 그 값 정본으로 만든 표가 `fixtures/kbstar/ledger/oklch-table.md` 와 같은지 본다. 꾸러미 나누기 스크립트의 단위 테스트(`../scripts/board-prep/bundles.test.ts`, #795)는 주장 파일(`fixtures/kbstar/claims/`)을 읽는다. 나머지 파일은 아직 아무 스킬 글도 스크립트도 읽지 않는다.
 
 ## 옮길 틀
 
@@ -35,9 +35,9 @@
 
 아트보드 파일 형식과 캔버스 색인 형식은 틀이 아니라 보드 쪽 참조 문서(`../references/board-prep-board.md`)에 정본으로 있다. 캔버스의 자리 계산은 스펙대로 에이전트에서 스크립트로 내려갔다(#799).
 
-## 아직 스킬이 부르지 않는 부품
+## 깊은 조사의 부품
 
-조사 설계, 사실 뽑기, 묶기와 반박의 부품은 저장소에 있지만 스킬은 아직 부르지 않는다. 반박의 판정을 합쳐 채택을 정하는 단계(#796)가 생길 때 함께 켜고, 그때 절차를 조사 쪽 참조 문서에 옮긴다. 에이전트만 돌고 결과는 쓰이지 않는 구간을 두지 않으려는 것이다.
+조사 설계, 사실 뽑기, 묶기와 반박, 합치기와 채택의 부품이다. 스킬이 조사 쪽 참조 문서(`../references/board-prep-research.md`)의 「깊은 조사」 절의 차례로 부른다.
 
 | 부품 | 무엇 |
 | --- | --- |
@@ -46,6 +46,8 @@
 | `../../../workflows/board-prep-extract.js` | 사실 뽑기. 경로 확인을 통과한 각도 목록을 `args.angles` 로 받아 각도마다 에이전트 하나(읽기 등급, 두 번 읽을 각도는 둘)를 함께 돌린다. 주장 파일은 `board-prep/research/round-{n}/claims/{각도}.json` 이고 두 번째 읽기는 `{각도}.read2.json` 이다 |
 | `../scripts/board-prep/bundles.ts` | 꾸러미 나누기와 "없음" 주장 모으기. 라운드의 주장 파일을 각도의 층별 꾸러미로 모으고, 주장이 한도(`BUNDLE_CLAIM_LIMIT`, 100건)를 넘는 꾸러미는 각도 경계에서 먼저 쪼개고 그래도 넘는 각도는 자른다. 두 번 읽은 각도의 두 파일은 한 꾸러미에 둔다. "없음" 주장은 꾸러미별로 모으고, 조사 설계의 "없음" 재확인은 같은 파일을 읽는 꾸러미에 더한다(그런 꾸러미가 없으면 따로 하나). 한도의 근거는 상수 옆 주석에 있다 |
 | `../../../workflows/board-prep-refute.js` | 묶기와 반박. 꾸러미 목록(`args.bundles`), "없음" 재확인 목록(`args.absence`), 관점 목록(`args.lenses`, `REFUTE_LENSES`)을 받는다. 꾸러미마다 묶기(낮은 읽기 등급) 뒤에 세 관점 반박(깊은 판단 등급)이 따로 흐르고, "없음" 재확인(깊은 판단 등급)은 반박과 같은 때에 돈다. 남기는 파일은 `board-prep/research/round-{n}/verify/` 의 `{꾸러미}-clusters.json`, `{꾸러미}-{관점}.json`, `{꾸러미}-absence.json` 이다 |
+| `../scripts/board-prep/adopt.ts` | 합치기와 채택. 라운드의 주장, 묶음, 판정을 늘 처음부터 다시 읽어 아래 「채택 규칙」을 적용하고 채택 표를 만든다. 표의 꼴은 `fixtures/kbstar/verify/adopted.json` 과 같다 |
+| `../scripts/research.ts` | 위 스크립트를 부르는 명령(`pnpm board-prep:research design`, `bundles`, `adopt`). 단계마다 마지막에 파일 하나(`design.json`, `round-{n}/bundles.json`, `round-{n}/adopted.json`)를 쓰고, 그 파일이 있으면 단계를 건너뛴다. 빠진 주장 파일이나 판정 파일이 있으면 다시 돌릴 각도나 꾸러미를 말한다 |
 
 주장 파일의 칸은 `fixtures/kbstar/claims/` 의 꼴에 각도 밖에서 본 것과 열지 못한 파일을 적는 `more_to_see` 를 더한 것이다. 주장의 `kind` 는 스펙의 어휘에 맞춰 발행, 관측, 스크린샷 판독, 해석이다(기준 입력의 스토어 판독은 스크린샷 판독이 된다).
 
@@ -107,7 +109,7 @@ kbstar 와 nol 의 수집 결과는 꼴이 달라 보이지만 한 꼴이다. kb
 
 ## 채택 규칙
 
-세 관점의 판정을 묶음마다 합친다. 규칙만으로 되는 일이라 스크립트의 몫이다(#796).
+세 관점의 판정을 묶음마다 합친다. 규칙만으로 되는 일이라 스크립트(`../scripts/board-prep/adopt.ts`)의 몫이다.
 
 1. 판정을 다섯으로 읽는다: 확인, 정정, 반증, 미확인, 미검토. 판정 글의 머리말로 가르고, 관점 파일에 그 묶음의 판정이 없으면 미검토다.
 2. 표를 센다. 정정은 확인 표로도 센다. 그래서 `tally` 의 `confirm` 은 `corrected` 를 포함한다. `unchecked` 는 미검토만 센다. 미확인 표는 `tally` 의 어느 칸에도 들지 않는다.

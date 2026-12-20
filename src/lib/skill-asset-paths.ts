@@ -115,6 +115,8 @@ export const DESIGN_MD_VALUE_LEDGER_SCRIPT =
   ".claude/skills/design-md/scripts/value-ledger.ts"
 export const DESIGN_MD_RESEARCH_DIGEST_SCRIPT =
   ".claude/skills/design-md/scripts/research-digest.ts"
+export const DESIGN_MD_RESEARCH_SCRIPT =
+  ".claude/skills/design-md/scripts/research.ts"
 export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/after-research.ts"
 export const DESIGN_MD_BOARD_LIST_SCRIPT =
@@ -146,6 +148,10 @@ export const DESIGN_MD_VALUE_LEDGER_TEST_CACHE =
 // `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
   ".claude/cache/design-md/zz-research-digest-test"
+// The entry cache the research steps' CLI test makes for itself and removes
+// after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_RESEARCH_TEST_CACHE =
+  ".claude/cache/design-md/zz-research-test"
 // The entry cache the after-research check's CLI test makes for itself and
 // removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
@@ -283,6 +289,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_RESEARCH_SCRIPT,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,

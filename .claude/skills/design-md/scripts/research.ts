@@ -1,0 +1,226 @@
+// Board prep, the research steps between the workflows. The main
+// conversation runs one workflow per round and these scripts between them:
+//   design         checks the design agent's draft and writes the design
+//   bundles        checks the round's claim files and plans its bundles
+//   adopt          merges the round's verdicts into the adoption table
+// Each writes its file last; a call that finds it prints *_SKIPPED and does
+// nothing else, so a run broken off resumes from the step not yet done.
+//
+// Usage: tsx research.ts design --cache <repo>/.claude/cache/design-md/{slug}
+//        tsx research.ts bundles|adopt --cache <entry cache> --round <n>
+//
+// Files, under `{cache}/board-prep/research/`:
+//   design-draft.json       the design agent's draft (the workflow writes it)
+//   design.json             the checked design, written by `design`
+//   round-{n}/angles.json   the angles of a later round
+//   round-{n}/claims/       the extraction workflow's claim files
+//   round-{n}/bundles.json  the refute workflow's args, written by `bundles`
+//   round-{n}/verify/       the refute workflow's clusters and verdicts
+//   round-{n}/adopted.json  the adoption table, written by `adopt`
+//
+// Exit codes: 0 done or skipped, 3 the step before has not left what this one
+// reads (the line says which files, and which angles or bundles to run again),
+// 2 a bad call, 1 failed.
+
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { adoptRound, readRound } from "./board-prep/adopt"
+import {
+  REFUTE_LENSES,
+  collectAbsence,
+  planBundles,
+  readClaimFiles,
+} from "./board-prep/bundles"
+import { entryCache } from "./board-prep/plan"
+import {
+  ADOPTED_FILE,
+  ANGLES_FILE,
+  BUNDLES_FILE,
+  DESIGN_FILE,
+  RESEARCH_DIR,
+  missingClaims,
+  missingVerify,
+} from "./board-prep/research"
+import {
+  DESIGN_DRAFT_FILE,
+  checkResearchDesign,
+  roundLine,
+} from "./board-prep/research-design"
+import type { BundlePlan } from "./board-prep/research"
+import type { ResearchDesign } from "./board-prep/research-design"
+
+// This file sits in .claude/skills/design-md/scripts/.
+const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
+
+const say = (line: string) => console.log(`[research] ${line}`)
+const fail = (line: string) => {
+  console.error(`[research] ${line}`)
+  return 3
+}
+const readJson = <T>(path: string): T =>
+  JSON.parse(readFileSync(path, "utf8")) as T
+const write = (path: string, value: unknown) =>
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
+
+function design(cacheDir: string): number {
+  const done = join(cacheDir, RESEARCH_DIR, DESIGN_FILE)
+  if (existsSync(done)) {
+    say(`DESIGN_SKIPPED: ${done} is written`)
+    say(roundLine(readJson<ResearchDesign>(done).angles))
+    return 0
+  }
+  const draft = join(cacheDir, DESIGN_DRAFT_FILE)
+  if (!existsSync(draft))
+    return fail(`NO_DRAFT: run the research design workflow first (${draft})`)
+  const checked = checkResearchDesign(cacheDir, readFileSync(draft, "utf8"))
+  if (checked.design === undefined) {
+    for (const p of checked.problems) console.error(`[research] PROBLEM ${p}`)
+    return fail(
+      `DESIGN_BLOCKED: ${checked.problems.length} problems; ${DESIGN_FILE} not written`
+    )
+  }
+  write(done, checked.design)
+  say(`DESIGN_DONE: ${checked.design.angles.length} angles`)
+  say(roundLine(checked.design.angles))
+  return 0
+}
+
+function bundles(cacheDir: string, round: number): number {
+  const research = join(cacheDir, RESEARCH_DIR)
+  const roundDir = join(research, `round-${round}`)
+  const done = join(roundDir, BUNDLES_FILE)
+  if (existsSync(done)) {
+    say(`BUNDLES_SKIPPED: ${done} is written`)
+    return 0
+  }
+  const designPath = join(research, DESIGN_FILE)
+  if (!existsSync(designPath))
+    return fail(`NO_DESIGN: run design first (${designPath})`)
+  const checked = readJson<ResearchDesign>(designPath)
+  const anglesPath = join(roundDir, ANGLES_FILE)
+  if (round > 1 && !existsSync(anglesPath))
+    return fail(`NO_ANGLES: round ${round} has no ${anglesPath}`)
+  const angles =
+    round > 1
+      ? readJson<{ angles: ResearchDesign["angles"] }>(anglesPath).angles
+      : checked.angles
+  const claimsDir = join(roundDir, "claims")
+  if (!existsSync(claimsDir))
+    return fail(`NO_CLAIMS: run the extraction workflow first (${claimsDir})`)
+  const present = readdirSync(claimsDir).map((name) => `claims/${name}`)
+  const missing = missingClaims(angles, present)
+  if (missing.length > 0) {
+    const ids = angles.filter((a) =>
+      missing.some((f) => f.startsWith(`claims/${a.id}.`))
+    )
+    console.error(`[research] MISSING_CLAIMS: ${missing.join(", ")}`)
+    return fail(`RERUN_ANGLES: ${ids.map((a) => a.id).join(", ")}`)
+  }
+  const read = readClaimFiles(claimsDir)
+  if (read.problems.length > 0) {
+    for (const p of read.problems) console.error(`[research] PROBLEM ${p}`)
+    return fail(`CLAIMS_UNREAD: ${read.problems.length} claim files`)
+  }
+  const planned = planBundles(angles, read.files)
+  const plan: BundlePlan = {
+    round,
+    lenses: [...REFUTE_LENSES],
+    bundles: planned,
+    absence: collectAbsence(
+      angles,
+      planned,
+      read.files,
+      round > 1 ? [] : checked.absence_checks
+    ),
+  }
+  write(done, plan)
+  say(
+    `BUNDLES_DONE: ${plan.bundles.length} bundles, ${plan.absence.length} absence re-checks (${done})`
+  )
+  return 0
+}
+
+function adopt(cacheDir: string, round: number): number {
+  const roundDir = join(cacheDir, RESEARCH_DIR, `round-${round}`)
+  const done = join(roundDir, ADOPTED_FILE)
+  if (existsSync(done)) {
+    say(`ADOPT_SKIPPED: ${done} is written`)
+    return 0
+  }
+  const planPath = join(roundDir, BUNDLES_FILE)
+  if (!existsSync(planPath))
+    return fail(`NO_BUNDLES: run bundles first (${planPath})`)
+  const plan = readJson<BundlePlan>(planPath)
+  const verifyDir = join(roundDir, "verify")
+  const present = existsSync(verifyDir)
+    ? readdirSync(verifyDir).map((name) => `verify/${name}`)
+    : []
+  const missing = missingVerify(plan, present)
+  if (missing.length > 0) {
+    const keys = [
+      ...plan.bundles
+        .filter((b) => missing.some((f) => f.startsWith(`verify/${b.key}-`)))
+        .map((b) => b.key),
+      ...plan.absence
+        .filter((g) => missing.includes(`verify/${g.file}`))
+        .map((g) => g.bundle || g.file),
+    ]
+    console.error(`[research] MISSING_VERIFY: ${missing.join(", ")}`)
+    return fail(`RERUN_BUNDLES: ${[...new Set(keys)].join(", ")}`)
+  }
+  const table = adoptRound(readRound(roundDir, plan.lenses))
+  for (const p of table.problems) console.log(`[research] WARN ${p}`)
+  write(done, table)
+  const n = (status: keyof typeof table.totals.by_status) =>
+    table.totals.by_status[status] ?? 0
+  say(
+    `ADOPTED: 채택 ${n("채택")}, 정정 채택 ${n("정정 채택")}, 반증 ${n("반증")}, 미확인 ${n("미확인")}`
+  )
+  return 0
+}
+
+function main(): number {
+  const [mode, ...rest] = process.argv.slice(2)
+  const flags = new Map<string, string>()
+  for (let i = 0; i < rest.length; i += 2) {
+    const [flag, value] = [rest[i], rest[i + 1]]
+    if (flag === undefined || value === undefined || !flag.startsWith("--"))
+      return usage()
+    flags.set(flag, value)
+  }
+  const given = flags.get("--cache")
+  const roundText = flags.get("--round")
+  const needsRound = mode === "bundles" || mode === "adopt"
+  if (
+    (mode !== "design" && !needsRound) ||
+    given === undefined ||
+    flags.size !== (needsRound ? 2 : 1) ||
+    (needsRound && !/^[1-9]\d*$/.test(roundText ?? ""))
+  )
+    return usage()
+  let cacheDir: string
+  try {
+    cacheDir = entryCache(given, REPO_ROOT)
+  } catch (error) {
+    console.error(`[research] ${(error as Error).message}`)
+    return 2
+  }
+  const round = Number(roundText)
+  if (mode === "design") return design(cacheDir)
+  return mode === "bundles" ? bundles(cacheDir, round) : adopt(cacheDir, round)
+}
+
+function usage(): number {
+  console.error(
+    "[research] usage: design --cache <entry cache> | bundles|adopt --cache <entry cache> --round <n>"
+  )
+  return 2
+}
+
+try {
+  process.exit(main())
+} catch (error) {
+  console.error("[research] failed:", error)
+  process.exit(1)
+}
