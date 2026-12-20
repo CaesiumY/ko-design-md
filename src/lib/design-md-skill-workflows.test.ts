@@ -9,6 +9,7 @@ import {
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
+  BOARD_PREP_GAPS_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,
@@ -106,6 +107,7 @@ describe("/design-md saved workflows", () => {
       BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
       BOARD_PREP_EXTRACT_WORKFLOW,
       BOARD_PREP_REFUTE_WORKFLOW,
+      BOARD_PREP_GAPS_WORKFLOW,
       BOARD_PREP_VALUE_LEDGER_WORKFLOW,
     ])
       expect(run).toContain(workflowScriptName(readRepoFile(path)))
@@ -120,6 +122,15 @@ describe("/design-md saved workflows", () => {
     const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
     expect(tiers.length).toBeGreaterThan(0)
     expect(new Set(tiers)).toEqual(new Set(["read"]))
+  })
+
+  // The gap check names the next round's tasks, the same judgement the
+  // research design makes for the first round, so it runs at the same tier.
+  it("runs the gap check as one deep-tier agent", () => {
+    const source = readRepoFile(BOARD_PREP_GAPS_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-gaps")
+    const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
+    expect(tiers).toEqual(["deep"])
   })
 
   it("has the research design and extraction scripts under their names", () => {

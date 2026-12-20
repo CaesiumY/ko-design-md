@@ -3,11 +3,12 @@
 //   design         checks the design agent's draft and writes the design
 //   bundles        checks the round's claim files and plans its bundles
 //   adopt          merges the round's verdicts into the adoption table
+//   gaps           checks the gap check's tasks and decides the next round
 // Each writes its file last; a call that finds it prints *_SKIPPED and does
 // nothing else, so a run broken off resumes from the step not yet done.
 //
 // Usage: tsx research.ts design --cache <repo>/.claude/cache/design-md/{slug}
-//        tsx research.ts bundles|adopt --cache <entry cache> --round <n>
+//        tsx research.ts bundles|adopt|gaps --cache <entry cache> --round <n>
 //
 // Files, under `{cache}/board-prep/research/`:
 //   design-draft.json       the design agent's draft (the workflow writes it)
@@ -17,12 +18,21 @@
 //   round-{n}/bundles.json  the refute workflow's args, written by `bundles`
 //   round-{n}/verify/       the refute workflow's clusters and verdicts
 //   round-{n}/adopted.json  the adoption table, written by `adopt`
+//   round-{n}/gaps-draft.json  the gap check's tasks (the workflow writes it)
+//   round-{n}/gaps.json     the decision on round n + 1, written by `gaps`
 //
 // Exit codes: 0 done or skipped, 3 the step before has not left what this one
-// reads (the line says which files, and which angles or bundles to run again),
+// reads (the line says which files, and which angles or bundles to run again;
+// for `gaps`, also the addresses to collect first),
 // 2 a bad call, 1 failed.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { adoptRound, readRound } from "./board-prep/adopt"
@@ -32,7 +42,13 @@ import {
   planBundles,
   readClaimFiles,
 } from "./board-prep/bundles"
-import { entryCache } from "./board-prep/plan"
+import {
+  COLLECT_DIR,
+  DONE_FILE,
+  doneTargets,
+  entryCache,
+  setAsideTargets,
+} from "./board-prep/plan"
 import {
   ADOPTED_FILE,
   ANGLES_FILE,
@@ -47,8 +63,15 @@ import {
   checkResearchDesign,
   roundLine,
 } from "./board-prep/research-design"
+import {
+  GAPS_DRAFT_FILE,
+  GAPS_FILE,
+  decideFollowUp,
+  placeTasks,
+} from "./board-prep/rounds"
 import type { BundlePlan } from "./board-prep/research"
-import type { ResearchDesign } from "./board-prep/research-design"
+import type { FollowUpDecision, GapTask } from "./board-prep/rounds"
+import type { Angle, ResearchDesign } from "./board-prep/research-design"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -180,6 +203,121 @@ function adopt(cacheDir: string, round: number): number {
   return 0
 }
 
+// The pages whose record says they did not open: a record is written for
+// them, but the marker does not list them as done.
+function failedPages(cacheDir: string): Set<string> {
+  const dir = join(cacheDir, COLLECT_DIR)
+  if (!existsSync(dir)) return new Set()
+  return new Set(
+    readdirSync(dir).flatMap((file) => {
+      const name = /^(.+)-\d+\.json$/.exec(file)?.[1]
+      if (name === undefined) return []
+      try {
+        return readJson<{ ok?: unknown }>(join(dir, file)).ok === false
+          ? [name]
+          : []
+      } catch {
+        return []
+      }
+    })
+  )
+}
+
+// Every angle the rounds up to `round` have run: what a task repeats.
+function anglesSoFar(research: string, round: number): Array<Angle> {
+  const first = readJson<ResearchDesign>(join(research, DESIGN_FILE)).angles
+  const later = Array.from({ length: round - 1 }, (_, i) =>
+    join(research, `round-${i + 2}`, ANGLES_FILE)
+  ).flatMap((path) =>
+    existsSync(path) ? readJson<{ angles: Array<Angle> }>(path).angles : []
+  )
+  return [...first, ...later]
+}
+
+function tellDecision(d: FollowUpDecision): void {
+  if (d.repeated.length > 0)
+    say(`SEEN: ${d.repeated.map((t) => t.id).join(", ")}`)
+  if (d.next !== null) {
+    say(`NEXT_ROUND: ${d.next}`)
+    say(roundLine(d.tasks))
+    return
+  }
+  say(`STOP: ${d.stop}`)
+  if (d.left.length > 0) say(`LEFT: ${d.left.map((t) => t.id).join(", ")}`)
+}
+
+function gaps(cacheDir: string, round: number): number {
+  const research = join(cacheDir, RESEARCH_DIR)
+  const roundDir = join(research, `round-${round}`)
+  const done = join(roundDir, GAPS_FILE)
+  if (existsSync(done)) {
+    say(`GAPS_SKIPPED: ${done} is written`)
+    tellDecision(readJson<FollowUpDecision>(done))
+    return 0
+  }
+  const designPath = join(research, DESIGN_FILE)
+  if (!existsSync(designPath))
+    return fail(`NO_DESIGN: run design first (${designPath})`)
+  const adoptedPath = join(roundDir, ADOPTED_FILE)
+  if (!existsSync(adoptedPath))
+    return fail(
+      `NO_ADOPTED: run adopt for round ${round} first (${adoptedPath})`
+    )
+  const draftPath = join(roundDir, GAPS_DRAFT_FILE)
+  if (!existsSync(draftPath))
+    return fail(`NO_DRAFT: run the gap check workflow first (${draftPath})`)
+  let draft: { tasks?: unknown }
+  try {
+    draft = readJson<{ tasks?: unknown }>(draftPath)
+  } catch {
+    return fail(`GAPS_BLOCKED: ${GAPS_DRAFT_FILE} is not JSON`)
+  }
+  if (!Array.isArray(draft.tasks))
+    return fail(`GAPS_BLOCKED: tasks must be a list (empty when there is none)`)
+
+  const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
+  const marker = existsSync(markerPath)
+    ? readFileSync(markerPath, "utf8")
+    : null
+  const placed = placeTasks(
+    draft.tasks as Array<GapTask>,
+    { done: doneTargets(marker), set_aside: setAsideTargets(marker) },
+    failedPages(cacheDir)
+  )
+  for (const url of placed.unopened) say(`UNOPENED: ${url}`)
+  for (const id of placed.dropped) say(`DROPPED: ${id} has no material left`)
+  if (placed.collect.length > 0)
+    return fail(
+      `COLLECT_FIRST: ${placed.collect.join(",")} (run board-prep:collect on them, then gaps again)`
+    )
+  if (placed.tasks.length > 0) {
+    const checked = checkResearchDesign(
+      cacheDir,
+      JSON.stringify({ angles: placed.tasks, absence_checks: [] })
+    )
+    if (checked.design === undefined) {
+      for (const p of checked.problems) console.error(`[research] PROBLEM ${p}`)
+      return fail(
+        `GAPS_BLOCKED: ${checked.problems.length} problems; ${GAPS_FILE} not written`
+      )
+    }
+  }
+
+  const decision = decideFollowUp({
+    round,
+    tasks: placed.tasks,
+    seen: anglesSoFar(research, round),
+  })
+  if (decision.next !== null) {
+    const nextDir = join(research, `round-${decision.next}`)
+    mkdirSync(nextDir, { recursive: true })
+    write(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
+  }
+  write(done, { round, ...decision })
+  tellDecision(decision)
+  return 0
+}
+
 function main(): number {
   const [mode, ...rest] = process.argv.slice(2)
   const flags = new Map<string, string>()
@@ -191,7 +329,7 @@ function main(): number {
   }
   const given = flags.get("--cache")
   const roundText = flags.get("--round")
-  const needsRound = mode === "bundles" || mode === "adopt"
+  const needsRound = mode === "bundles" || mode === "adopt" || mode === "gaps"
   if (
     (mode !== "design" && !needsRound) ||
     given === undefined ||
@@ -208,12 +346,13 @@ function main(): number {
   }
   const round = Number(roundText)
   if (mode === "design") return design(cacheDir)
+  if (mode === "gaps") return gaps(cacheDir, round)
   return mode === "bundles" ? bundles(cacheDir, round) : adopt(cacheDir, round)
 }
 
 function usage(): number {
   console.error(
-    "[research] usage: design --cache <entry cache> | bundles|adopt --cache <entry cache> --round <n>"
+    "[research] usage: design --cache <entry cache> | bundles|adopt|gaps --cache <entry cache> --round <n>"
   )
   return 2
 }

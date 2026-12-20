@@ -88,6 +88,30 @@ describe("after-research.ts", () => {
   )
 
   it(
+    "shows the tasks a follow-up round left at the limit",
+    () => {
+      const round3 = join(cache, "board-prep/research/round-3")
+      mkdirSync(round3, { recursive: true })
+      writeFileSync(
+        join(round3, "gaps.json"),
+        JSON.stringify({
+          round: 3,
+          next: null,
+          stop: "limit",
+          tasks: [],
+          repeated: [],
+          left: [{ id: "voice", focus: "말투 안내 문서", files: [] }],
+        })
+      )
+      const r = check()
+      expect(r.status).toBe(4)
+      expect(facts(r.out).join("\n")).toContain("gaps-left")
+      expect(facts(r.out).join("\n")).toContain("voice(말투 안내 문서)")
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
     "refuses an answer before the check, and a bad call",
     () => {
       expect(answer("계속").status).toBe(2)
