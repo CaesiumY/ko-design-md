@@ -304,3 +304,28 @@ describe("/design-md preview prompts — where the reviewer judges the zones", (
     ).toHaveLength(1)
   })
 })
+
+/**
+ * The kinds of explanation the md cannot carry either. The author never gets the rubric path, so
+ * its prompt keeps its own copy of the rubric's list, and the two must name the same kinds.
+ */
+function cannotSayList(text: string, what: string): string {
+  const m = /cannot say either[.:]\**\s+([\s\S]*?accessibility caveat)\./.exec(
+    text
+  )
+  const where = `${what}, from "cannot say either" to "accessibility caveat."`
+  return defined(m?.[1], where).replace(/\s+/g, " ").toLowerCase()
+}
+
+describe("/design-md preview prompts — what the md cannot say either", () => {
+  it("the author prompt lists the same kinds as the rubric", () => {
+    expect(
+      cannotSayList(
+        readRepoFile(PREVIEW_HTML_AUTHOR_AGENT),
+        "the author prompt's list"
+      )
+    ).toBe(
+      cannotSayList(readRepoFile(DESIGN_MD_RUBRIC_PREVIEW), "the rubric's list")
+    )
+  })
+})
