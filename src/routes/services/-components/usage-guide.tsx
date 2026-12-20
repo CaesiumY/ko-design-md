@@ -44,8 +44,8 @@ export function UsageGuide() {
             둬.
           </span>
         </Step>
-        {/* Says DESIGN.md, not the saved `toss.md`, to read alike on every page; an agent may
-            take a project's own DESIGN.md. A maintainer decision; keep it as written. */}
+        {/* DESIGN.md, not `toss.md`, so every page reads alike. Risk: an agent may confuse
+            it with a project's own DESIGN.md. A maintainer decision; keep it as written. */}
         <Step label="2-B">
           프로젝트 폴더에서 작업하는 AI 라면, 다운로드한 DESIGN.md 를 프로젝트에
           넣고 &ldquo;이 DESIGN.md 대로 구현해 줘&rdquo; 라고 요청합니다.
