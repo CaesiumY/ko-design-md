@@ -204,7 +204,7 @@ ${args.findings_note}
 고칠 파일: ${p('board-brief/decisions.json')}. 먼저 전부 읽어 모양을 파악하고 같은 모양을 지킨다.
 검수 결과: ${p('board-review/board-review-' + N + '.json')} 의 policy_decisions(선택지마다 verdict, policy_quote, policy_file, same_as_decisions_json), missing_decisions, 그리고 축 3 의 지적 전부.
 ${args.findings_note}
-정책 원문(지적의 인용이 맞는지 직접 확인한다): ${rp('.claude/rules/catalog.md')}, ${rp('.claude/skills/design-md/SKILL.md')}, ${rp('.claude/skills/design-md/references/stitch-format.md')}, ${rp('.claude/skills/design-md/references/rubric-design.md')}, ${rp('.claude/rules/preview.md')}, ${rp('.claude/agents/research-collector.md')}.
+정책 원문(지적의 인용이 맞는지 직접 확인한다): ${rp('.claude/rules/catalog.md')}, ${rp('.claude/skills/design-md/SKILL.md')}, ${rp('.claude/skills/design-md/references/stage-4-inputs.md')}, ${rp('.claude/skills/design-md/references/stitch-format.md')}, ${rp('.claude/skills/design-md/references/rubric-design.md')}, ${rp('.claude/rules/preview.md')}, ${rp('.claude/agents/research-collector.md')}.
 
 하는 일:
 1. same_as_decisions_json 이 false 인 선택지의 판정을 축 3 의 판정으로 고친다. 근거는 정책 구절을 글자 그대로 인용하고 파일 이름을 적는다. 나머지 지적도 fix 대로 반영한다.
