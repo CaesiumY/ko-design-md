@@ -27,8 +27,8 @@ export function UsageGuide() {
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      {/* Labels are written out because an <ol> cannot number 2-A. role="list" because
-          Safari drops the list role once the markers are hidden. */}
+      {/* Still a list, so screen readers count the steps, with labels written out as an
+          <ol> cannot number 2-A. role="list": Safari drops it once markers are hidden. */}
       <ol
         role="list"
         className="mt-3 list-none space-y-3 text-xs leading-relaxed break-keep"
@@ -44,8 +44,8 @@ export function UsageGuide() {
             둬.
           </span>
         </Step>
-        {/* DESIGN.md, not the saved `toss.md`, so it reads alike on every brand's page;
-            an agent may pick another DESIGN.md. A maintainer decision; keep it as written. */}
+        {/* DESIGN.md, not the saved `toss.md`, so it reads alike on every brand's page; risk:
+            a project with its own DESIGN.md. A maintainer decision; keep it as written. */}
         <Step label="2-B">
           프로젝트 폴더에서 작업하는 AI 라면, 다운로드한 DESIGN.md 를 프로젝트에
           넣고 &ldquo;이 DESIGN.md 대로 구현해 줘&rdquo; 라고 요청합니다.
