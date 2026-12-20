@@ -110,6 +110,7 @@ return { tokens: results.filter(Boolean) }
 | ids 가 비었다 | 막음 |
 | ids 의 id 가 채택 행에 없다(반증, 미확인 행이거나 없는 id) | 막음 |
 | value, detail, props 의 색 값이 ids 가 가리키는 행의 글에 없다 | 막음 |
+| value, detail, props 에 대조할 수 없는 꼴의 색(`color-mix()`, `var()` 가 든 함수 등)이 있다 | 막음 |
 | 치수가 근거 행에 글자 그대로 없다 | 경고 |
 | 등급은 발행인데 근거 행의 kind 에 발행이 없다, 또는 그 반대 | 경고 |
 | 관측 값의 라벨에 역할 이름이 있다 | 경고 |

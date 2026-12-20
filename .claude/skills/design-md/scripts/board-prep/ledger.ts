@@ -139,6 +139,79 @@ export const HEX = /#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])/g
 /** A length in px, rem, em or %, not the tail of a longer word. */
 export const SIZE = /(?<![\w.#-])-?\d+(?:\.\d+)?(?:px|rem|em|%)/g
 
+// The colour forms the check reads. A hex is `#rgb`, `#rgba`, `#rrggbb` or
+// `#rrggbbaa` standing on its own (not in a word, a character reference such
+// as `&#123;` or a name such as `#add-to-cart`), with the research files'
+// opacity tail `@0.5` or `@50%` when one follows.
+const HEX_FORM =
+  /(?<![0-9A-Za-z_&])#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})(?![0-9A-Za-z_]|-[0-9A-Za-z_])(?:@((?:\d*\.)?\d+%?)(?![0-9A-Za-z%]|\.\d))?/g
+const READABLE_CALLS = "rgba?|hsla?|hwb|lab|lch|oklab|oklch|color"
+// A colour function with plain arguments: no var(), calc() or other call.
+const COLOUR_CALL = new RegExp(
+  String.raw`\b(?:${READABLE_CALLS})\([^()]*\)`,
+  "gi"
+)
+// Any colour function, read or not: what is left after the readable calls
+// mixes, picks or computes a colour, so its value is not in its text.
+const ANY_COLOUR_CALL = new RegExp(
+  String.raw`\b(?:${READABLE_CALLS}|color-mix|light-dark|device-cmyk|contrast-color)\(`,
+  "gi"
+)
+// A web address is removed first: its fragment (`#add`) is also a hex.
+const ADDRESS = /https?:\/\/[^\s<>()[\]"'`|]+/g
+
+// A hex in one spelling: short forms written out, upper case, the opacity
+// tail as a number (`50%` and `.5` are both `0.5`).
+function hexSpelling(digits: string, tail: string | undefined): string {
+  const long = digits.length <= 4 ? digits.replace(/./g, "$&$&") : digits
+  const hex = `#${long.toUpperCase()}`
+  if (tail === undefined) return hex
+  const alpha = tail.endsWith("%")
+    ? Number(tail.slice(0, -1)) / 100
+    : Number(tail)
+  return `${hex}@${alpha}`
+}
+
+// A colour function in one spelling: lower case, one space between
+// arguments, none around brackets, commas and the alpha slash.
+const callSpelling = (call: string) =>
+  call
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*([(),/])\s*/g, "$1")
+
+// The call that starts at `start`, up to its closing bracket (or the end).
+function callAt(text: string, start: number): string {
+  let depth = 0
+  for (let i = text.indexOf("(", start); i < text.length; i++) {
+    if (text[i] === "(") depth++
+    else if (text[i] === ")" && --depth === 0) return text.slice(start, i + 1)
+  }
+  return text.slice(start)
+}
+
+// The colours a text writes, each as written and in one spelling, and the
+// colour functions whose value cannot be read from their text.
+function colourForms(text: string): {
+  colours: Array<{ written: string; spelling: string }>
+  unreadable: Array<string>
+} {
+  const clean = text.replace(ADDRESS, " ")
+  const colours: Array<{ written: string; spelling: string }> = []
+  const unreadable: Array<string> = []
+  for (const m of clean.matchAll(HEX_FORM))
+    colours.push({ written: m[0], spelling: hexSpelling(m[1] ?? "", m[2]) })
+  for (const [call] of clean.matchAll(COLOUR_CALL)) {
+    // Relative colour syntax computes from another colour.
+    if (/\bfrom\b/i.test(call)) unreadable.push(call)
+    else colours.push({ written: call, spelling: callSpelling(call) })
+  }
+  const rest = clean.replace(COLOUR_CALL, (call) => " ".repeat(call.length))
+  for (const m of rest.matchAll(ANY_COLOUR_CALL))
+    unreadable.push(callAt(clean, m.index))
+  return { colours, unreadable }
+}
+
 // A role is something the brand names; an observed value has only the place
 // it was seen (a class, a screen), so a role on it is a guess.
 const ROLE =
@@ -204,11 +277,22 @@ export function checkLedger(
     if (named.length === 0) continue
 
     const text = named.map((e) => e.text).join("\n")
-    const upper = text.toUpperCase()
+    const known = new Set(colourForms(text).colours.map((c) => c.spelling))
     for (const piece of carried(entry)) {
-      for (const hex of piece.match(HEX) ?? [])
-        if (!upper.includes(hex.toUpperCase()))
-          block("color", `${hex} is not in the evidence of ${ids.join(", ")}`)
+      const { colours, unreadable } = colourForms(piece)
+      for (const { written, spelling } of colours)
+        if (!known.has(spelling))
+          block(
+            "color",
+            `${written} is not in the evidence of ${ids.join(", ")}`
+          )
+      for (const call of unreadable)
+        block(
+          "color",
+          `${call}: the check cannot check this colour form against the evidence; ` +
+            "write the colour as the evidence writes it, as a hex or a colour " +
+            "function of plain numbers"
+        )
       for (const size of piece.match(SIZE) ?? [])
         if (!text.includes(size))
           warn("size", `${size} is not in the evidence of ${ids.join(", ")}`)

@@ -204,3 +204,57 @@ describe("board-prep value ledger sources", () => {
     ])
   })
 })
+
+describe("board-prep value ledger check, colour forms", () => {
+  const evidence = (text: string) => [
+    { id: "web-c001", kinds: ["관측"], text, urls: [] },
+  ]
+  const blocksFor = (value: string, text: string) =>
+    checkLedger([entry({ value, ids: ["web-c001"] })], evidence(text)).blocks
+
+  it.each([
+    ["oklch(0.62 0.21 41)", "값 oklch(0.62 0.21 41)"],
+    ["rgb(244, 102, 0)", "computed rgb(244, 102, 0)"],
+    ["rgba(0,0,0,0.5)", "scrim rgba(0, 0, 0, 0.5)"],
+    ["hsl(24 100% 48%)", "hsl( 24  100% 48% )"],
+    ["color(display-p3 1 0.4 0)", "Color(Display-P3 1 0.4 0)"],
+    ["#fff", "바탕 #FFF"],
+    ["#F46600CC", "#f46600cc 로 칠한다"],
+    ["#000000@0.5", "dim #000000@0.5"],
+    ["#000000@50%", "dim #000000@0.5"],
+  ])("passes %s when the evidence writes it as %s", (value, text) => {
+    expect(blocksFor(value, text)).toEqual([])
+  })
+
+  it.each([
+    ["oklch(0.62 0.21 41)", "값 oklch(0.62 0.21 40)"],
+    ["rgb(244, 102, 0)", "#F46600"],
+    ["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.5)"],
+    ["hsl(24 100% 48%)", "hsl(24 100% 47%)"],
+    ["color(display-p3 1 0.4 0)", "color(srgb 1 0.4 0)"],
+    ["#ffe", "#FFF"],
+    ["#F46600", "#F46600CC"],
+    ["#F46600CC", "#F46600"],
+    ["#F46600CC", "#F46600CD"],
+    ["#000000@0.4", "#000000@0.5"],
+    ["#000000", "#000000@0.5"],
+  ])("blocks %s when the evidence writes only %s", (value, text) => {
+    const blocks = blocksFor(value, text)
+    expect(blocks).toMatchObject([{ rule: "color" }])
+  })
+
+  it.each([
+    "color-mix(in srgb, #F46600 50%, white)",
+    "rgb(var(--brand))",
+    "oklch(from #F46600 l c h)",
+    "light-dark(#FFFFFF, #000000)",
+  ])("blocks %s, a colour form it cannot check", (value) => {
+    const blocks = blocksFor(value, value)
+    expect(blocks).toMatchObject([{ rule: "color" }])
+    expect(defined(blocks[0], "the block").message).toContain("cannot check")
+  })
+
+  it("does not read a link's fragment as a colour", () => {
+    expect(blocksFor("https://brand.test/a#add 참고", "없음")).toEqual([])
+  })
+})
