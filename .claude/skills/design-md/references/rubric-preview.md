@@ -203,7 +203,7 @@ reason a caption goes. It goes because **a preview demonstrates and the md state
 - **What the md cannot say either.** Which token a demo borrowed because the md specifies none, how
   a value the md does not record was drawn, how the dark theme was interpreted, a responsive
   behaviour, an accessibility caveat. These are design-explanation captions too. Ask for the
-  sentence to go.
+  sentence to go. A contract test pins this list to the author prompt's, word for word.
 - **An assumption is a label, not a sentence.** Where a demo rests on a value the md does not give,
   the disclosure is a short label on the element itself — a state label reading `활성 (가정)`. When
   the element sits inside a mock's `.screen`, the label goes on the cell's label or state label
