@@ -100,6 +100,9 @@ describe("/design-md saved workflows", () => {
     const run = [...new Set(prose().flatMap(workflowNamesIn))]
     for (const path of [
       BOARD_PREP_ENV_CHECK_WORKFLOW,
+      BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+      BOARD_PREP_EXTRACT_WORKFLOW,
+      BOARD_PREP_REFUTE_WORKFLOW,
       BOARD_PREP_VALUE_LEDGER_WORKFLOW,
     ])
       expect(run).toContain(workflowScriptName(readRepoFile(path)))
@@ -107,17 +110,15 @@ describe("/design-md saved workflows", () => {
     expect(run.filter((name) => !saved.includes(name))).toEqual([])
   })
 
-  // Written straight from the screen records, the ledger is a judgement call:
-  // the agent picks which counted values show the design language.
-  it("writes the value ledger at the judge tier", () => {
+  // Written from the adopted facts, the ledger copies rows the refuters
+  // already judged, so it is reading work.
+  it("writes the value ledger at the read tier", () => {
     const source = readRepoFile(BOARD_PREP_VALUE_LEDGER_WORKFLOW)
     const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
     expect(tiers.length).toBeGreaterThan(0)
-    expect(new Set(tiers)).toEqual(new Set(["judge"]))
+    expect(new Set(tiers)).toEqual(new Set(["read"]))
   })
 
-  // Saved ahead of the step that reads their output, so the skill does not
-  // run them yet; the rules below still hold them.
   it("has the research design and extraction scripts under their names", () => {
     expect(
       workflowScriptName(readRepoFile(BOARD_PREP_RESEARCH_DESIGN_WORKFLOW))
