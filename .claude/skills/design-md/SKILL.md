@@ -7,7 +7,7 @@ description: Add a new design.md catalog entry to ko-design-md. Use this skill I
 
 # /design-md skill — orchestration body
 
-This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence, so the cache directory alone says how far a run got.
+This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus the design board's approval ahead of it (Stage 4c): the board board prep built, or the one the user brought. The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence, so the cache directory alone says how far a run got.
 
 ## Pipeline shape
 
@@ -75,7 +75,7 @@ Then ask four follow-up text inputs:
   **Optional second asset — wordmark/logotype for the preview hero.** The catalog grid uses the symbol, but the preview HTML hero (`public/preview/{slug}/preview.html`) has room for a richer brand lockup with the brand name visible. If the source provides BOTH a symbol and a horizontal wordmark/logotype, capture both paths. Stage 4a will place the wordmark at `public/logos/{slug}-logotype.{ext}` (matching the existing `toss-logotype.webp` convention), and the preview-html-author renders the wordmark in the hero where there is space. The grid card always uses the symbol; the wordmark has no frontmatter field — it stays a site-internal preview-only asset (the design.md's `logo` frontmatter URL still points to the grid logo (the symbol, or its **Logo candidates** fallback) so the file remains portable outside ko-design-md).
 - **디자인 시스템 문서 사이트 URL** (optional) — if the brand publishes its design system as a documentation website (not only Figma), the root URL of that site (e.g. `https://socarframe.socar.kr/`). Stage 4b crawls it into a research corpus. The user can type "없음" to skip.
 
-- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. This is what makes Stage 4c fire; without it there is nothing to approve and the run goes straight from Stage 4b2 to Stage 5. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. A handoff link expires; an artifact link does not. A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
+- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. Given one, board prep builds no board and Stage 4c approves this one instead; without it, Stage 4b2 builds the board Stage 4c approves. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. A handoff link expires; an artifact link does not. A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
 
 Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, `screenshot_paths` (parsed array, may be empty), `logo_asset_path` (a file path, or empty when `후보 찾기` was answered), `logo_candidates_requested` (true only for `후보 찾기`), `docs_site_url` (string or empty), `design_board_paths` (parsed array, may be empty).
 
@@ -176,6 +176,7 @@ today: {today as YYYY-MM-DD}
 logo_url: {logo_url}
 research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
 oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
+decisions_path: {${repo_root}/.claude/cache/design-md/{slug}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -211,6 +212,7 @@ cache_dir: {abs path}/.claude/cache/design-md/{slug}/
 draft_path: {cache_dir}/draft.md
 research_path: {cache_dir}/research.md
 oklch_table_path: {cache_dir}/oklch-table.md
+decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -225,8 +227,8 @@ The machine report has already verified the deterministically checkable items
 [src:N]/References integrity, expected logo, the tagline line's form). Do not
 re-verify those — spend your review on judgment items: Brand fidelity semantics
 against research.md, Voice/tone with the tagline line's three checks,
-cross-section token contradictions, and the colour values against
-oklch_table_path (rubric Item 3).
+cross-section token contradictions, the colour values against
+oklch_table_path (rubric Item 3), and the approved decisions at decisions_path.
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
@@ -241,7 +243,7 @@ Read both files yourself instead of trusting `passed` alone: a round with a `blo
 
 ## Stage 7 — User checkpoint
 
-This is the gate every entry passes through — Stage 4c precedes it only when a design board is upstream. It is the one mandatory checkpoint because the preview, the sidecar and the OG image are all built from the design.md approved here. Show the user:
+This is the gate every entry passes through — Stage 4c precedes it whenever a design board is upstream, built by board prep or brought by the user. It is the one mandatory checkpoint because the preview, the sidecar and the OG image are all built from the design.md approved here. Show the user:
 
 1. The tagline line (한 줄 소개; rules: `references/stitch-format.md`, "Standard section order"), on its own and before the draft, because it is the one sentence readers meet outside the entry. `design-md-skill-tagline.test.ts` holds this item ahead of the draft. Run `pnpm validate:draft .claude/cache/design-md/{slug}/draft.md` and show the `tagline:` line it prints: the character count over the limit, then the sentence as the reader sees it. Take the count from that line; do not count by eye. Say where the sentence is shown: the home list, the detail page header, the share card (its first sentence), the search description, the catalog index (`llms.txt`) and the RSS item. If the run reports a `tagline-*` block or warning, list it under the sentence.
 2. The current `draft.md` content (read it and display the full file inline, formatted as markdown — paste in code fences).
@@ -412,6 +414,7 @@ Print a summary message containing:
 - Final review scores: design `{score}/10`, preview `{score}/10`.
 - External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each font address key's CDN (`<stack>-src`), a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
+- The design board: when board prep built one, the link of the private artifact it was published to (kept, not deleted), or the folder of its local images when it was shown that way; and the research report's path when board prep wrote one.
 
 Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
 

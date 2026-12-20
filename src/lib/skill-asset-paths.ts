@@ -123,6 +123,10 @@ export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
   ".claude/skills/design-md/scripts/check-boards.ts"
 export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
   ".claude/skills/design-md/scripts/compare-imported.ts"
+// The board approval: the decision table, the approval file with the board's
+// hash, the approved decisions document and the published board's check.
+export const DESIGN_MD_APPROVE_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/approve-board.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -154,6 +158,10 @@ export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
 // and removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_COMPARE_IMPORTED_TEST_CACHE =
   ".claude/cache/design-md/zz-compare-imported-test"
+// The entry cache the board approval's CLI test makes for itself and removes
+// after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_APPROVE_BOARD_TEST_CACHE =
+  ".claude/cache/design-md/zz-approve-board-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -287,6 +295,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,

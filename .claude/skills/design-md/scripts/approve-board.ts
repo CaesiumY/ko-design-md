@@ -1,0 +1,265 @@
+// Board prep, board approval: shows the decision table for the board the
+// skill built, keeps the user's answer with the board's hash, and checks that
+// the published board is the local one. The board is every file under
+// `board-prep/board-src/project/` and the decision candidates.
+//
+// Usage:
+//   tsx approve-board.ts ask --cache <repo>/.claude/cache/design-md/{slug}
+//   tsx approve-board.ts answer --cache <same> [--change <id>=<key>,...]
+//   tsx approve-board.ts published --cache <same> --from <folder>
+//
+// Exit codes: 0 approved (ask: the kept approval covers the board as it is;
+// answer: written; published: every file matches), 4 ask the user (ask: the
+// table is printed; answer: a change cannot be taken; published: files
+// differ), 3 entry files changed before approval, 2 a bad call, 1 failed.
+
+import { execFileSync } from "node:child_process"
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs"
+import { basename, join, relative } from "node:path"
+import { fileURLToPath } from "node:url"
+import {
+  APPROVAL_FILE,
+  approvalRecord,
+  approvalStatus,
+  boardHash,
+  DECISIONS_DOCUMENT,
+  decisionRows,
+  decisionsDocument,
+  publishedMismatch,
+  resolveChoices,
+  touchedBeforeApproval,
+} from "./board-prep/approval"
+import { entryCache } from "./board-prep/plan"
+
+// This file sits in .claude/skills/design-md/scripts/.
+const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
+
+const PROJECT = "board-prep/board-src/project"
+const DECISIONS = "board-prep/board-brief/decisions.json"
+
+const readOrNull = (path: string) =>
+  existsSync(path) ? readFileSync(path, "utf8") : null
+
+function filesUnder(root: string): Array<{ path: string; bytes: Buffer }> {
+  const out: Array<{ path: string; bytes: Buffer }> = []
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name)
+      if (statSync(full).isDirectory()) walk(full)
+      else
+        out.push({
+          path: relative(root, full).split("\\").join("/"),
+          bytes: readFileSync(full),
+        })
+    }
+  }
+  walk(root)
+  return out
+}
+
+function hashedBoard(cacheDir: string) {
+  return boardHash([
+    ...filesUnder(join(cacheDir, PROJECT)).map((f) => ({
+      ...f,
+      path: `board-src/project/${f.path}`,
+    })),
+    {
+      path: "board-brief/decisions.json",
+      bytes: readFileSync(join(cacheDir, DECISIONS)),
+    },
+  ])
+}
+
+function touched(cacheDir: string): Array<string> {
+  let status: string
+  try {
+    status = execFileSync(
+      "git",
+      [
+        "status",
+        "--porcelain",
+        "--untracked-files=all",
+        "--",
+        "services",
+        "public",
+      ],
+      { cwd: REPO_ROOT, encoding: "utf8" }
+    )
+  } catch {
+    console.log(
+      "[approve-board] NOTE: git status did not run; entry files not checked"
+    )
+    return []
+  }
+  return touchedBeforeApproval(
+    status.split("\n").filter((line) => line !== ""),
+    basename(cacheDir)
+  )
+}
+
+function ask(cacheDir: string): number {
+  const board = hashedBoard(cacheDir)
+  const status = approvalStatus(
+    readOrNull(join(cacheDir, APPROVAL_FILE)),
+    board.hash
+  )
+  if (status === "approved") {
+    console.log(
+      `[approve-board] APPROVED: the board is the one approved; decisions_path is ${join(cacheDir, DECISIONS_DOCUMENT)}`
+    )
+    return 0
+  }
+  const changed = touched(cacheDir)
+  if (changed.length > 0) {
+    for (const path of changed) console.log(`[approve-board] TOUCHED ${path}`)
+    console.log(
+      "[approve-board] STOP: nothing under services/ or public/ is written before approval"
+    )
+    return 3
+  }
+  if (status === "stale")
+    console.log("[approve-board] STALE: the board changed after its approval")
+  for (const row of decisionRows(
+    readFileSync(join(cacheDir, DECISIONS), "utf8")
+  )) {
+    console.log(
+      `[approve-board] DECISION ${row.id} (추천 ${row.recommendation}): ${row.question}`
+    )
+    for (const o of row.options)
+      console.log(
+        `[approve-board] OPTION ${row.id} ${o.key} [${o.policy}${o.selectable ? "" : ", 고를 수 없음"}] ${o.label}: ${o.what}`
+      )
+  }
+  console.log(
+    "[approve-board] ASK: show the table and ask 추천대로 / 몇 개만 바꾸기 / 취소, then call answer"
+  )
+  return 4
+}
+
+function parseChanges(given: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (given === undefined) return out
+  for (const part of given.split(",")) {
+    const at = part.lastIndexOf("=")
+    if (at <= 0 || at === part.length - 1)
+      throw new Error(`--change takes <id>=<key>, got "${part}"`)
+    out[part.slice(0, at).trim()] = part.slice(at + 1).trim()
+  }
+  return out
+}
+
+function answer(cacheDir: string, changes: Record<string, string>): number {
+  const text = readFileSync(join(cacheDir, DECISIONS), "utf8")
+  const { choices, problems } = resolveChoices(text, changes)
+  if (problems.length > 0) {
+    for (const p of problems) console.log(`[approve-board] PROBLEM ${p}`)
+    console.log("[approve-board] ASK: nothing was approved; ask again")
+    return 4
+  }
+  writeFileSync(
+    join(cacheDir, DECISIONS_DOCUMENT),
+    decisionsDocument(text, choices)
+  )
+  writeFileSync(
+    join(cacheDir, APPROVAL_FILE),
+    approvalRecord({
+      board: hashedBoard(cacheDir),
+      choices,
+      at: new Date().toISOString(),
+    })
+  )
+  console.log(
+    `[approve-board] APPROVED: decisions_path is ${join(cacheDir, DECISIONS_DOCUMENT)}`
+  )
+  return 0
+}
+
+function published(cacheDir: string, from: string): number {
+  const local = boardHash(filesUnder(join(cacheDir, PROJECT))).files
+  const remote = boardHash(filesUnder(from)).files
+  const problems = publishedMismatch(local, remote)
+  for (const p of problems) console.log(`[approve-board] DIFFERS ${p}`)
+  if (problems.length > 0) return 4
+  console.log(
+    `[approve-board] SAME: ${Object.keys(local).length} published files match the local board`
+  )
+  return 0
+}
+
+function main(): number {
+  const [mode, ...rest] = process.argv.slice(2)
+  const flags: Record<string, string> = {}
+  for (let i = 0; i < rest.length; i += 2) {
+    const flag = rest[i] ?? ""
+    const value = rest[i + 1]
+    if (
+      !["--cache", "--change", "--from"].includes(flag) ||
+      value === undefined ||
+      flag in flags
+    ) {
+      flags.bad = flag
+      break
+    }
+    flags[flag] = value
+  }
+  const allowed: Record<string, Array<string>> = {
+    ask: ["--cache"],
+    answer: ["--cache", "--change"],
+    published: ["--cache", "--from"],
+  }
+  const ok =
+    mode !== undefined &&
+    mode in allowed &&
+    flags.bad === undefined &&
+    "--cache" in flags &&
+    Object.keys(flags).every((f) => allowed[mode]?.includes(f)) &&
+    (mode !== "published" || "--from" in flags)
+  if (!ok) {
+    console.error(
+      "[approve-board] usage: ask --cache <entry cache> | answer --cache <entry cache> [--change <id>=<key>,...] | published --cache <entry cache> --from <folder>"
+    )
+    return 2
+  }
+  let cacheDir: string
+  try {
+    cacheDir = entryCache(flags["--cache"] ?? "", REPO_ROOT)
+  } catch (error) {
+    console.error(`[approve-board] ${(error as Error).message}`)
+    return 2
+  }
+  for (const need of [PROJECT, DECISIONS])
+    if (!existsSync(join(cacheDir, need))) {
+      console.error(`[approve-board] no ${need}: the skill has built no board`)
+      return 2
+    }
+  if (mode === "ask") return ask(cacheDir)
+  if (mode === "published") {
+    const from = flags["--from"] ?? ""
+    if (!existsSync(from) || !statSync(from).isDirectory()) {
+      console.error(`[approve-board] --from is not a folder: ${from}`)
+      return 2
+    }
+    return published(cacheDir, from)
+  }
+  let changes: Record<string, string>
+  try {
+    changes = parseChanges(flags["--change"])
+  } catch (error) {
+    console.error(`[approve-board] ${(error as Error).message}`)
+    return 2
+  }
+  return answer(cacheDir, changes)
+}
+
+try {
+  process.exit(main())
+} catch (error) {
+  console.error("[approve-board] failed:", error)
+  process.exit(1)
+}

@@ -64,6 +64,8 @@ Inferred-from-screenshots values (when no public design system exists) are accep
 
 The same applies to a value research cites as `[src:board:…]` — taken from the design board the user approved, with no public URL behind it. There `≈` marks "no public source" rather than an estimate, and the note says which (`≈ 보드 판독 · 공개 출처 없음`). Either way the claim is acceptable without a `[src:N]`, and it must not be given one.
 
+When `decisions_path` is not `"none"`, the draft also follows the decisions the user approved with the design board. A draft that goes against one (carries the option the user did not choose, or leaves out what the chosen option carries) is a `block` issue whatever the score, with the decision's block in `fix`. The decision itself is settled; the reviewer does not weigh it again.
+
 **Pass criteria**:
 - 2 pts: every claim either cited or marked `≈`; no contradictions with research.md.
 - 1 pt: one or two uncited specifics, or one minor contradiction.

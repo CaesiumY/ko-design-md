@@ -72,9 +72,26 @@ Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-m
 
 These files live under `.claude/cache/design-md/{slug}/board-prep/`, except the research digest, which sits at the cache root as a handoff file, and the workflow check's answer key, which sits in the OS temp folder. Board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). Stage 5 researches from the board, the research digest, the crawl corpus and `source_urls`, not from the other files here.
 
+**The design board.** Once the check after research has let the run go on, board prep builds the design board, unless the user brought one. Read `.claude/skills/design-md/references/board-prep-board.md` and follow its 「보드 만들기」 order: the brief and decision candidates, the board list, the artboards, the format check, the local render, the canvas, and the publish. It leaves `board-prep/board-brief/`, `board-prep/board-src/project/` (the artboards and `canvas.json`) and `board-prep/board-render/`, and nothing outside the cache; the local files are the board, and Stage 4c approves them. When `design_board_paths` from Stage 2 is non-empty, board prep builds no board: what the user brought is what Stage 4c approves. Without a value ledger (no screen was collected) there is nothing to draw from, so no board is built either and Stage 4c runs only for a brought board.
+
 ### Stage 4c — Design board checkpoint (conditional)
 
-Run this stage when `design_board_paths` from Stage 2 is non-empty; otherwise skip it and go to Stage 5. That variable is the trigger — the condition is not a judgment call.
+Run this stage when Stage 4b2 built a board (`board-prep/board-src/project/` holds its artboards) or `design_board_paths` from Stage 2 is non-empty; otherwise skip it and go to Stage 5. Those two are the trigger — the condition is not a judgment call. A built board goes through 「A board board prep built」, a brought one through 「A board the user brought」.
+
+#### A board board prep built
+
+The local files are the board. Do not fetch it back from the artifact it was published to: the publish is checked against the local files, and those are what research reads.
+
+1. Show the board: the link of the private artifact Stage 4b2 published, or, when it was shown as images, the images.
+2. Print the decision table: `pnpm board-prep:approve ask --cache "${repo_root}/.claude/cache/design-md/{slug}"`, as the 「보드 승인」 section of `.claude/skills/design-md/references/board-prep-board.md` says. When it says `APPROVED` the board is the one approved on an earlier call: go to the handover below without asking. When it prints `STALE` the board changed after its approval, so ask again.
+3. Show one table: a row for each decision with its question, every option, the recommendation marked, and each option's policy verdict. An option marked `고를 수 없음` breaks catalog policy: show it, and never offer it. Then ask once with `AskUserQuestion`: "보드와 결정을 확인해 주세요 — 추천대로 / 몇 개만 바꾸기 / 취소". On 몇 개만 바꾸기, ask which decisions to change, then ask each of those alone, offering only its options that can be picked. On 취소, stop the run with the cache kept.
+4. Keep the answer: `pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}"`, with `--change <id>=<key>,…` for the decisions the user changed. It writes `board-prep/approval.json` (the board's hash) and `approved-decisions.md` at the cache root. When it prints `PROBLEM` lines nothing was approved: ask the decision it names again.
+
+**Carry the built board forward.** Set `board_source_paths` to every file under `board-prep/board-src/project/`, listed one by one (the artboards and `canvas.json`), and `decisions_path` to the `approved-decisions.md` it printed. Stage 6 hands `decisions_path` to the draft author and reviewer, who follow those decisions without asking again.
+
+#### A board the user brought
+
+`decisions_path` stays "none" here: a brought board has no decision table.
 
 **Preflight**: fetch the board's source first, then read it. For an artifact link, use the `Artifact` tool — list its published files (`action: "list"`, `scope: "files"`), read every artboard and data file into the cache (`action: "read"` with `paths` and `out_dir` set to `.claude/cache/design-md/{slug}/board/`), and put the saved files in place of the link. If the session has no `Artifact` tool, ask the user to save the board's source files locally instead. For each local path, `Bash`: `[ -e "$path" ]`. Surface any missing path and re-prompt, the same as the screenshot preflight. If every entry is a frame image, ask once with `AskUserQuestion` whether the board's source exists (its artifact link or source files) before going on with the frames alone — keep the frames either way, as what the user looked at. Then `Read` the board (image paths read as images, source files read as text; a directory is expanded recursively, subdirectories included, and every file in it read). A file research cannot read — neither text nor an image `Read` opens (a font, an archive, an `.avif`) — is named to the user here, before approval, so the board they approve is exactly the set of files that will reach research.
 
@@ -86,4 +103,4 @@ Show what the board settled and what it left open: the palette in both themes, t
 
 This is what puts the board upstream of `research.md`, and through it upstream of the draft, the preview, the sidecar and the OG image.
 
-An entry researched from public sources alone has no board to approve and goes straight to Stage 5.
+An entry with neither a built nor a brought board has nothing to approve and goes straight to Stage 5.
