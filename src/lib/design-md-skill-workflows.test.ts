@@ -2,6 +2,8 @@ import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  BOARD_PREP_ARTBOARDS_WORKFLOW,
+  BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
@@ -121,6 +123,49 @@ describe("/design-md saved workflows", () => {
     expect(workflowScriptName(readRepoFile(BOARD_PREP_EXTRACT_WORKFLOW))).toBe(
       "board-prep-extract"
     )
+  })
+
+  it("has the board brief and artboard scripts under their names", () => {
+    expect(workflowScriptName(readRepoFile(BOARD_PREP_BRIEF_WORKFLOW))).toBe(
+      "board-prep-brief"
+    )
+    expect(
+      workflowScriptName(readRepoFile(BOARD_PREP_ARTBOARDS_WORKFLOW))
+    ).toBe("board-prep-artboards")
+  })
+
+  // Decisions and the board list are deep judgement; artboards are drawn at
+  // the tier the board list gives each, so the script has one phase per tier
+  // and takes each tier's boards from its own args list.
+  it("writes the brief at the deep tier and draws artboards per tier from args", () => {
+    const tiersIn = (source: string) =>
+      new Set([...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1]))
+    expect(tiersIn(readRepoFile(BOARD_PREP_BRIEF_WORKFLOW))).toEqual(
+      new Set(["deep"])
+    )
+    const artboards = readRepoFile(BOARD_PREP_ARTBOARDS_WORKFLOW)
+    expect(tiersIn(artboards)).toEqual(new Set(["judge", "read"]))
+    expect(artboards).toContain("args.judge_boards")
+    expect(artboards).toContain("args.read_boards")
+  })
+
+  // Everything a board script names in the entry cache sits under its
+  // board-prep folder.
+  it("keeps the board scripts' cache paths under board-prep", () => {
+    for (const path of [
+      BOARD_PREP_BRIEF_WORKFLOW,
+      BOARD_PREP_ARTBOARDS_WORKFLOW,
+    ]) {
+      const source = readRepoFile(path)
+      const under = [...source.matchAll(/\$\{D\}\/([^\s`'"]+)/g)].map(
+        (m) => m[1]
+      )
+      expect(under.length, path).toBeGreaterThan(0)
+      expect(
+        under.filter((p) => !(p ?? "").startsWith("board-prep/")),
+        path
+      ).toEqual([])
+    }
   })
 
   it("holds every script to the tier table, args and the path rules", () => {

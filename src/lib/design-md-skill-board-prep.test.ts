@@ -23,10 +23,12 @@ import {
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
 import { defined } from "./defined"
 import {
+  DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,
@@ -63,6 +65,8 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -235,6 +239,8 @@ describe("/design-md board prep board reference", () => {
     for (const [heading, script] of [
       ["## 캔버스에 자리 놓기", DESIGN_MD_PLACE_CANVAS_SCRIPT],
       ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
+      ["## 장 목록 검사", DESIGN_MD_BOARD_LIST_SCRIPT],
+      ["## 아트보드 형식 검사", DESIGN_MD_CHECK_BOARDS_SCRIPT],
     ] as const) {
       const stated = [
         ...markdownSection(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),

@@ -12,6 +12,7 @@ export const BOARD_PREP_DIR = "board-prep"
 export const PROJECT_DIR = "board-src/project"
 export const RENDER_OUT_DIR = "board-render/out"
 export const CANVAS_FILE = "canvas.json"
+export const BRIEF_DIR = "board-brief"
 // An artboard's name is its file name without the suffix; nothing that could
 // leave the project folder.
 const BOARD_NAME = /^[A-Za-z0-9_-]{1,80}$/
@@ -21,7 +22,13 @@ export function boardPaths(cacheDir: string) {
   const work = join(cacheDir, BOARD_PREP_DIR)
   const src = join(work, PROJECT_DIR)
   const out = (name: string) => join(work, RENDER_OUT_DIR, name)
+  const brief = join(work, BRIEF_DIR)
   return {
+    brief,
+    boardList: join(brief, "boards.json"),
+    decisions: join(brief, "decisions.json"),
+    artboardArgs: join(brief, "artboards.json"),
+    layout: join(brief, "layout.json"),
     src,
     canvas: join(src, CANVAS_FILE),
     board: (name: string) => join(src, `${name}${BOARD_SUFFIX}`),

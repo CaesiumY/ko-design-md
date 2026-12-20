@@ -22,6 +22,13 @@ describe("board-prep board files", () => {
     expect(paths.png("Main")).toBe(
       join(cache, "board-prep/board-render/out/Main/Main.png")
     )
+    for (const file of [
+      paths.boardList,
+      paths.decisions,
+      paths.artboardArgs,
+      paths.layout,
+    ])
+      expect(file.startsWith(join(cache, "board-prep/board-brief/"))).toBe(true)
   })
 
   it("reads the cache, the boards and the layout", () => {
