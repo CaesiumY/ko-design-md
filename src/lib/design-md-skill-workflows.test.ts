@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   BOARD_PREP_ENV_CHECK_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
+  BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_VALUE_LEDGER_WORKFLOW,
   DESIGN_MD_REFERENCES_DIR,
@@ -19,6 +20,7 @@ import {
   workflowScriptName,
 } from "./workflow-script"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
+import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
 
 // Contract tests for the saved workflows /design-md runs: each name its prose
 // runs has a script that answers to it, and every saved script takes its models
@@ -121,6 +123,31 @@ describe("/design-md saved workflows", () => {
     expect(workflowScriptName(readRepoFile(BOARD_PREP_EXTRACT_WORKFLOW))).toBe(
       "board-prep-extract"
     )
+  })
+
+  // Clustering is cheap reading in front of the costly refuters, so the same
+  // fact is not judged once per claim; refuting and re-checking absence are
+  // the deep tier's work.
+  it("clusters at the low read tier and refutes at the deep tier", () => {
+    const source = readRepoFile(BOARD_PREP_REFUTE_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-refute")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"|'[^']+'),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"세 관점 반박"', "deep"],
+      ['"같은 사실 묶기"', "read_low"],
+      ["'\"없음\" 재확인'", "deep"],
+    ])
+  })
+
+  // The lens list is an arg, so the keys the bundle script hands over must
+  // be the ones the script has a title and method for.
+  it("has a refute method for every lens the bundle script passes", () => {
+    const source = readRepoFile(BOARD_PREP_REFUTE_WORKFLOW)
+    const table = /const LENS = \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ""
+    const keys = [...table.matchAll(/^ {2}(\w+): \{/gm)].map((m) => m[1])
+    expect(keys).toEqual([...REFUTE_LENSES])
   })
 
   it("holds every script to the tier table, args and the path rules", () => {
