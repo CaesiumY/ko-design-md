@@ -8,8 +8,8 @@ interface Props {
   slug: string
 }
 
-// Pinned as the accessible name so it survives the swap to "복사됨": screen readers
-// differ on re-announcing a renamed control, so the live region beside it speaks.
+// Pinned as the accessible name so it survives the swap to "복사됨"; screen readers differ
+// on re-announcing a renamed control, so a live region speaks (as InlineCopyButton, SwatchCard).
 const IDLE_LABEL = "DESIGN.md 전체 복사"
 
 export function CopyButton({ raw, slug }: Props) {

@@ -7,9 +7,9 @@ export function UsageGuide() {
   return (
     <details className="group/guide mt-4">
       <summary className="flex h-10 w-full cursor-pointer list-none items-center justify-between gap-2 border border-rule-strong px-4 text-sm font-medium tracking-tight text-muted-foreground transition-colors outline-none group-open/guide:text-foreground hover:bg-ghost hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {/* Box and focus match the buttons above (border colour stays a class so focus
-            can recolour it). Only this row has a right mark: SUIT draws a typed "→" or
-            "↓" as a chevron, so an arrow on a button would read as "opens". */}
+        {/* Box, icon size, gap and focus match the buttons above so the labels line up
+            (border colour stays a class so focus can recolour it). Only this row has a right
+            mark: SUIT draws a typed "→" or "↓" as a chevron, so a button arrow reads "opens". */}
         <span className="inline-flex items-center gap-2.5">
           <BookIcon className="size-4" />
           어떻게 사용하나요?
