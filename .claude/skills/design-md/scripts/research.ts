@@ -60,6 +60,7 @@ import {
   RESEARCH_DIR,
   missingClaims,
   missingVerify,
+  roundDir,
 } from "./board-prep/research"
 import {
   DESIGN_DRAFT_FILE,
@@ -115,8 +116,8 @@ function design(cacheDir: string): number {
 
 function bundles(cacheDir: string, round: number): number {
   const research = join(cacheDir, RESEARCH_DIR)
-  const roundDir = join(research, `round-${round}`)
-  const done = join(roundDir, BUNDLES_FILE)
+  const folder = roundDir(research, round)
+  const done = join(folder, BUNDLES_FILE)
   if (existsSync(done)) {
     say(`BUNDLES_SKIPPED: ${done} is written`)
     return 0
@@ -125,14 +126,14 @@ function bundles(cacheDir: string, round: number): number {
   if (!existsSync(designPath))
     return fail(`NO_DESIGN: run design first (${designPath})`)
   const checked = readJson<ResearchDesign>(designPath)
-  const anglesPath = join(roundDir, ANGLES_FILE)
+  const anglesPath = join(folder, ANGLES_FILE)
   if (round > 1 && !existsSync(anglesPath))
     return fail(`NO_ANGLES: round ${round} has no ${anglesPath}`)
   const angles =
     round > 1
       ? readJson<{ angles: ResearchDesign["angles"] }>(anglesPath).angles
       : checked.angles
-  const claimsDir = join(roundDir, "claims")
+  const claimsDir = join(folder, "claims")
   if (!existsSync(claimsDir))
     return fail(`NO_CLAIMS: run the extraction workflow first (${claimsDir})`)
   const present = readdirSync(claimsDir).map((name) => `claims/${name}`)
@@ -169,17 +170,17 @@ function bundles(cacheDir: string, round: number): number {
 }
 
 function adopt(cacheDir: string, round: number): number {
-  const roundDir = join(cacheDir, RESEARCH_DIR, `round-${round}`)
-  const done = join(roundDir, ADOPTED_FILE)
+  const folder = roundDir(join(cacheDir, RESEARCH_DIR), round)
+  const done = join(folder, ADOPTED_FILE)
   if (existsSync(done)) {
     say(`ADOPT_SKIPPED: ${done} is written`)
     return 0
   }
-  const planPath = join(roundDir, BUNDLES_FILE)
+  const planPath = join(folder, BUNDLES_FILE)
   if (!existsSync(planPath))
     return fail(`NO_BUNDLES: run bundles first (${planPath})`)
   const plan = readJson<BundlePlan>(planPath)
-  const verifyDir = join(roundDir, "verify")
+  const verifyDir = join(folder, "verify")
   const present = existsSync(verifyDir)
     ? readdirSync(verifyDir).map((name) => `verify/${name}`)
     : []
@@ -196,7 +197,7 @@ function adopt(cacheDir: string, round: number): number {
     console.error(`[research] MISSING_VERIFY: ${missing.join(", ")}`)
     return fail(`RERUN_BUNDLES: ${[...new Set(keys)].join(", ")}`)
   }
-  const table = adoptRound(readRound(roundDir, plan.lenses))
+  const table = adoptRound(readRound(folder, plan.lenses))
   for (const p of table.problems) console.log(`[research] WARN ${p}`)
   write(done, table)
   const n = (status: keyof typeof table.totals.by_status) =>
@@ -231,7 +232,7 @@ function failedPages(cacheDir: string): Set<string> {
 function anglesSoFar(research: string, round: number): Array<Angle> {
   const first = readJson<ResearchDesign>(join(research, DESIGN_FILE)).angles
   const later = Array.from({ length: round - 1 }, (_, i) =>
-    join(research, `round-${i + 2}`, ANGLES_FILE)
+    join(roundDir(research, i + 2), ANGLES_FILE)
   ).flatMap((path) =>
     existsSync(path) ? readJson<{ angles: Array<Angle> }>(path).angles : []
   )
@@ -288,8 +289,8 @@ function placedTasks(
 
 function gaps(cacheDir: string, round: number): number {
   const research = join(cacheDir, RESEARCH_DIR)
-  const roundDir = join(research, `round-${round}`)
-  const done = join(roundDir, GAPS_FILE)
+  const folder = roundDir(research, round)
+  const done = join(folder, GAPS_FILE)
   if (existsSync(done)) {
     say(`GAPS_SKIPPED: ${done} is written`)
     tellDecision(readJson<FollowUpDecision>(done))
@@ -298,12 +299,12 @@ function gaps(cacheDir: string, round: number): number {
   const designPath = join(research, DESIGN_FILE)
   if (!existsSync(designPath))
     return fail(`NO_DESIGN: run design first (${designPath})`)
-  const adoptedPath = join(roundDir, ADOPTED_FILE)
+  const adoptedPath = join(folder, ADOPTED_FILE)
   if (!existsSync(adoptedPath))
     return fail(
       `NO_ADOPTED: run adopt for round ${round} first (${adoptedPath})`
     )
-  const draftPath = join(roundDir, GAPS_DRAFT_FILE)
+  const draftPath = join(folder, GAPS_DRAFT_FILE)
   if (!existsSync(draftPath))
     return fail(`NO_DRAFT: run the gap check workflow first (${draftPath})`)
   let draft: { tasks?: unknown }
@@ -328,7 +329,7 @@ function gaps(cacheDir: string, round: number): number {
     seen: anglesSoFar(research, round),
   })
   if (decision.next !== null) {
-    const nextDir = join(research, `round-${decision.next}`)
+    const nextDir = roundDir(research, decision.next)
     mkdirSync(nextDir, { recursive: true })
     write(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
   }

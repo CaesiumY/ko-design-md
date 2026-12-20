@@ -21,6 +21,7 @@ import {
 } from "node:fs"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { boardPaths } from "./board-prep/board-files"
 import { diffSection, importedDiff } from "./board-prep/imported-diff"
 import { filesUnder } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"
@@ -28,7 +29,6 @@ import { entryCache } from "./board-prep/plan"
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
-const LEDGER = "board-prep/ledger/tokens.json"
 const OUT = "board-prep/imported-diff.json"
 
 // Every file under a path, named relative to it; a file given alone keeps
@@ -56,7 +56,7 @@ function main(): number {
     console.error(`[imported] NOT_FOUND: ${missing.join(", ")}`)
     return 2
   }
-  const ledgerPath = join(cacheDir, LEDGER)
+  const ledgerPath = boardPaths(cacheDir).ledger
   if (!existsSync(ledgerPath)) {
     console.error(
       `[imported] NO_LEDGER: ${ledgerPath} is not written; there is nothing to compare with`

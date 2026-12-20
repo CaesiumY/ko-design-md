@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { boardPaths } from "./board-prep/board-files"
 import {
   findSurprises,
   nextStep,
@@ -24,7 +25,7 @@ import {
   doneTargets,
   entryCache,
 } from "./board-prep/plan"
-import { RESEARCH_DIR, roundsIn } from "./board-prep/research"
+import { RESEARCH_DIR, roundDir, roundsIn } from "./board-prep/research"
 import { GAPS_FILE } from "./board-prep/rounds"
 import type { Surprise } from "./board-prep/after-research"
 import type { FollowUpDecision } from "./board-prep/rounds"
@@ -33,7 +34,6 @@ import type { FollowUpDecision } from "./board-prep/rounds"
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 const KEPT = "board-prep/after-research.json"
-const LEDGER = "board-prep/ledger/tokens.json"
 
 const readOrNull = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null
@@ -52,7 +52,7 @@ function ask(surprises: Array<Surprise>): number {
 function leftTasks(cacheDir: string): FollowUpDecision["left"] {
   const research = join(cacheDir, RESEARCH_DIR)
   return roundsIn(research).flatMap((n) => {
-    const text = readOrNull(join(research, `round-${n}`, GAPS_FILE))
+    const text = readOrNull(join(roundDir(research, n), GAPS_FILE))
     if (text === null) return []
     const decision = JSON.parse(text) as Partial<FollowUpDecision>
     return decision.stop === "limit" ? (decision.left ?? []) : []
@@ -69,7 +69,7 @@ function check(cacheDir: string, keptPath: string): number {
   }
   if (next.step === "ask") return ask(next.surprises)
 
-  const ledgerText = readOrNull(join(cacheDir, LEDGER))
+  const ledgerText = readOrNull(boardPaths(cacheDir).ledger)
   const entries =
     ledgerText === null ? [] : (JSON.parse(ledgerText).entries ?? [])
   // Only the pages the marker lists as done are the brand's screens.

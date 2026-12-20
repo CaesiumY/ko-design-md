@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { boardPaths } from "./board-prep/board-files"
 import { DIGEST_FILE, buildResearchDigest } from "./board-prep/digest"
 import { entryCache } from "./board-prep/plan"
 
@@ -21,7 +22,6 @@ import { entryCache } from "./board-prep/plan"
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 // Where `value-ledger.ts` writes the merged ledger.
-const LEDGER = "board-prep/ledger/tokens.json"
 
 function main(): number {
   const [flag, given, ...rest] = process.argv.slice(2)
@@ -36,7 +36,7 @@ function main(): number {
     console.error(`[digest] ${(error as Error).message}`)
     return 2
   }
-  const ledgerPath = join(cacheDir, LEDGER)
+  const ledgerPath = boardPaths(cacheDir).ledger
   if (!existsSync(ledgerPath)) {
     console.error(
       `[digest] NO_LEDGER: ${ledgerPath} is not written; pass research_digest_path "none"`

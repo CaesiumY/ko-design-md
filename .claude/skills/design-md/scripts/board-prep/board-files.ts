@@ -32,6 +32,10 @@ export function boardPaths(cacheDir: string) {
     artboardArgs: join(brief, "artboards.json"),
     layout: join(brief, "layout.json"),
     briefText: join(brief, "brief.md"),
+    // The value ledger's folder: the evidence list, the layer files, the
+    // check and the merged ledger.
+    ledgerDir: join(work, "ledger"),
+    ledgerSources: join(work, "ledger", "sources.json"),
     ledger: join(work, "ledger", "tokens.json"),
     review,
     reviewArgs: join(review, "review-args.json"),

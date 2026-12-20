@@ -10,6 +10,8 @@
 // original and the lenses' reasons. Only adopted rows count; a refuted or
 // unverified row is no evidence.
 
+import { roundFolder } from "./research"
+
 /** The four grades a value carries, fixed by the spec. */
 export const GRADES = ["발행", "관측", "스크린샷 판독", "미확인"] as const
 export type Grade = (typeof GRADES)[number]
@@ -89,7 +91,7 @@ export function ledgerSources(
   const evidence: Array<Evidence> = []
   const layers = new Map<string, Array<string>>()
   for (const { round, table } of tables) {
-    const prefix = round > 1 ? `round-${round}/` : ""
+    const prefix = round > 1 ? `${roundFolder(round)}/` : ""
     const found = adoptedEvidence(table, prefix)
     adoptedRows(table).forEach((row, i) => {
       const name = layerName(row.layer ?? "")

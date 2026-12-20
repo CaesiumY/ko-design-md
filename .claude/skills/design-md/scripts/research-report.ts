@@ -20,6 +20,7 @@
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { boardPaths } from "./board-prep/board-files"
 import { entryCache } from "./board-prep/plan"
 import {
   LEFTOVER_FILE,
@@ -51,7 +52,7 @@ function check(cacheDir: string): number {
     say(`REPORT_SKIPPED: ${done} is written`)
     return 0
   }
-  const sources = join(cacheDir, "board-prep/ledger/sources.json")
+  const sources = boardPaths(cacheDir).ledgerSources
   if (!existsSync(sources))
     return fail(
       `NO_SOURCES: run pnpm board-prep:ledger sources first (${sources}); with no adopted fact there is no report`

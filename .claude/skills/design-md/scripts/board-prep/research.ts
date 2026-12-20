@@ -5,6 +5,7 @@
 // session skips what is done; the workflows themselves cannot read files.
 
 import { existsSync, readdirSync } from "node:fs"
+import { join } from "node:path"
 import type { AbsenceGroup, Bundle } from "./bundles"
 import type { Angle } from "./research-design"
 
@@ -28,6 +29,12 @@ export interface BundlePlan {
 }
 
 const ROUND = /^round-(\d+)$/
+
+/** Round n's folder name under the research folder. */
+export const roundFolder = (round: number) => `round-${round}`
+/** Round n's folder, given the research folder. */
+export const roundDir = (researchDir: string, round: number) =>
+  join(researchDir, roundFolder(round))
 
 /** The round numbers that have a folder under the research folder, in order. */
 export function roundsIn(researchDir: string): Array<number> {

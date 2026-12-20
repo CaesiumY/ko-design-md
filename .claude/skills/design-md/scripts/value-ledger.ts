@@ -29,15 +29,20 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { boardPaths } from "./board-prep/board-files"
 import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
 import { entryCache } from "./board-prep/plan"
-import { ADOPTED_FILE, RESEARCH_DIR, roundsIn } from "./board-prep/research"
+import {
+  ADOPTED_FILE,
+  RESEARCH_DIR,
+  roundDir,
+  roundsIn,
+} from "./board-prep/research"
 import type { Evidence, WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
-const LEDGER_DIR = "board-prep/ledger"
 const SOURCES = "sources.json"
 const CHECK = "tokens-check.json"
 const LEDGER = "tokens.json"
@@ -49,7 +54,7 @@ const write = (path: string, value: unknown) =>
 function sources(cacheDir: string, dir: string): number {
   const research = join(cacheDir, RESEARCH_DIR)
   const tables = roundsIn(research).flatMap((round) => {
-    const path = join(research, `round-${round}`, ADOPTED_FILE)
+    const path = join(roundDir(research, round), ADOPTED_FILE)
     return existsSync(path)
       ? [{ round, table: JSON.parse(readFileSync(path, "utf8")) }]
       : []
@@ -135,7 +140,7 @@ function main(): number {
     console.error(`[ledger] ${(error as Error).message}`)
     return 2
   }
-  const dir = join(cacheDir, LEDGER_DIR)
+  const dir = boardPaths(cacheDir).ledgerDir
   if (existsSync(join(dir, LEDGER)) && !again) {
     console.log(`[ledger] LEDGER_SKIPPED: ${join(dir, LEDGER)} is written`)
     return 0
