@@ -152,6 +152,12 @@ export const BOARD_PREP_ENV_CHECK_WORKFLOW =
 // The layer agents that write the value ledger from the screen records.
 export const BOARD_PREP_VALUE_LEDGER_WORKFLOW =
   ".claude/workflows/board-prep-value-ledger.js"
+// Research design and per-angle extraction. The skill runs neither yet; they
+// switch on with the step that reads their output.
+export const BOARD_PREP_RESEARCH_DESIGN_WORKFLOW =
+  ".claude/workflows/board-prep-research-design.js"
+export const BOARD_PREP_EXTRACT_WORKFLOW =
+  ".claude/workflows/board-prep-extract.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -252,6 +258,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   WORKFLOWS_DIR,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
   BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+  BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+  BOARD_PREP_EXTRACT_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
