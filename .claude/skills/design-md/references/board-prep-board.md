@@ -43,7 +43,7 @@ Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다
 
 ## 보드 명세와 결정 후보
 
-워크플로 `board-prep-brief` 의 에이전트 하나(깊은 판단 등급)가 값 정본(`board-prep/ledger/tokens.json`)과 화면 수집의 완료 표지를 읽고, 조사 리포트가 있으면 함께 읽어 위 표의 세 파일을 쓴다. 인자는 `dir`(항목별 캐시), `repo`(저장소 루트), `report`(조사 리포트의 캐시 기준 경로, 없으면 빈 글)다. 명세의 절과 결정 후보 파일의 꼴은 `board-prep/templates/artboard-author-and-revise.md` 의 「보드 명세가 갖출 절」을 따른다.
+워크플로 `board-prep-brief` 의 에이전트 하나(깊은 판단 등급)가 값 정본(`board-prep/ledger/tokens.json`)과 화면 수집의 완료 표지를 읽고, 조사 리포트가 있으면 함께 읽어 위 표의 세 파일을 쓴다. 인자는 `dir`(항목별 캐시), `repo`(저장소 루트), `report`(조사 리포트의 캐시 기준 경로 `board-prep/report/research-report.md`, 조사 쪽 참조 문서의 「조사 리포트」가 그 파일을 남기지 않았으면 빈 글)다. 명세의 절과 결정 후보 파일의 꼴은 `board-prep/templates/artboard-author-and-revise.md` 의 「보드 명세가 갖출 절」을 따른다.
 
 장 목록은 장마다 종류(`kind`)와 등급(`tier`)을 적는다. 고정 장은 종류마다 한 장이고, 브랜드별 장은 수집한 화면마다 화면 재현 한 장과 로고 한 장이다.
 
@@ -97,7 +97,7 @@ cd "${repo_root}" && pnpm board-prep:approve published --cache "${repo_root}/.cl
 
 `Artifact` 도구가 없거나 타입 목록에 디자인 캔버스가 없으면(그 기능이 계정에 없으면) 게시하지 않고, `pnpm board-prep:render` 가 이 PC 에서 찍은 장마다의 PNG(`board-render/out/{name}/{name}.png`)를 보여 준다.
 
-게시한 아티팩트는 온보딩이 끝나도 지우지 않는다. Stage 13 의 마지막 보고에 그 링크(이미지로 보였으면 그 폴더)를 적고, 조사 리포트가 있으면 그 경로도 적는다.
+게시한 아티팩트는 온보딩이 끝나도 지우지 않는다. Stage 13 의 마지막 보고에 그 링크(이미지로 보였으면 그 폴더)를 적고, 조사 리포트(`board-prep/report/research-report.md`)가 있으면 그 경로도 적는다.
 
 ## 보드 승인
 

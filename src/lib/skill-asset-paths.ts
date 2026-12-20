@@ -119,6 +119,8 @@ export const DESIGN_MD_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/research.ts"
 export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/after-research.ts"
+export const DESIGN_MD_RESEARCH_REPORT_SCRIPT =
+  ".claude/skills/design-md/scripts/research-report.ts"
 export const DESIGN_MD_BOARD_LIST_SCRIPT =
   ".claude/skills/design-md/scripts/board-list.ts"
 export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
@@ -158,6 +160,10 @@ export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_RESEARCH_TEST_CACHE =
   ".claude/cache/design-md/zz-research-test"
+// The entry cache the research report check's CLI test makes for itself and
+// removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_RESEARCH_REPORT_TEST_CACHE =
+  ".claude/cache/design-md/zz-research-report-test"
 // The entry cache the after-research check's CLI test makes for itself and
 // removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
@@ -203,6 +209,9 @@ export const BOARD_PREP_REFUTE_WORKFLOW =
   ".claude/workflows/board-prep-refute.js"
 // The gap check after each round's adoption: the next round's tasks.
 export const BOARD_PREP_GAPS_WORKFLOW = ".claude/workflows/board-prep-gaps.js"
+// The research report's writer and its value checker, after the last round.
+export const BOARD_PREP_REPORT_WORKFLOW =
+  ".claude/workflows/board-prep-report.js"
 // The board brief (decision candidates and the board list) and the artboard
 // authors. The skill runs neither yet; they switch on with the step that
 // reads the board.
@@ -307,6 +316,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
@@ -325,6 +335,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_GAPS_WORKFLOW,
+  BOARD_PREP_REPORT_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,

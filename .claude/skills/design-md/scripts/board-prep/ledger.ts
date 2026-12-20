@@ -132,8 +132,10 @@ export function adoptedEvidence(
   }))
 }
 
-const HEX = /#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])/g
-const SIZE = /(?<![\w.#-])-?\d+(?:\.\d+)?(?:px|rem|em|%)/g
+/** A six-digit hex colour, not the start of a longer one. */
+export const HEX = /#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])/g
+/** A length in px, rem, em or %, not the tail of a longer word. */
+export const SIZE = /(?<![\w.#-])-?\d+(?:\.\d+)?(?:px|rem|em|%)/g
 
 // A role is something the brand names; an observed value has only the place
 // it was seen (a class, a screen), so a role on it is a guess.

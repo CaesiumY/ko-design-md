@@ -11,6 +11,7 @@ import {
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_GAPS_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
+  BOARD_PREP_REPORT_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,
   BOARD_PREP_VALUE_LEDGER_WORKFLOW,
@@ -109,6 +110,7 @@ describe("/design-md saved workflows", () => {
       BOARD_PREP_REFUTE_WORKFLOW,
       BOARD_PREP_GAPS_WORKFLOW,
       BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+      BOARD_PREP_REPORT_WORKFLOW,
     ])
       expect(run).toContain(workflowScriptName(readRepoFile(path)))
     const saved = scripts().map(({ source }) => workflowScriptName(source))
@@ -131,6 +133,21 @@ describe("/design-md saved workflows", () => {
     expect(workflowScriptName(source)).toBe("board-prep-gaps")
     const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
     expect(tiers).toEqual(["deep"])
+  })
+
+  // The report is written from every adopted fact at once, which is deep
+  // judgement; checking its values against the adoption tables afterwards is
+  // reading. The writer comes first because the checker reads its draft.
+  it("writes the research report at the deep tier and checks it at the low read tier", () => {
+    const source = readRepoFile(BOARD_PREP_REPORT_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-report")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"조사 리포트"', "deep"],
+      ['"리포트 값 검사"', "read_low"],
+    ])
   })
 
   it("has the research design and extraction scripts under their names", () => {
