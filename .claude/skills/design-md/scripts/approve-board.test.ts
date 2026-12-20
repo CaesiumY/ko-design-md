@@ -125,4 +125,71 @@ describe("approve-board.ts", () => {
     },
     CLI_TIMEOUT
   )
+
+  // An entry whose logo was answered with 후보 찾기 picks it in the table;
+  // the approval names the picked file so Stage 4a places it only then.
+  const deferLogo = (withDecision: boolean) => {
+    const logoDir = join(cache, "board-prep/logo")
+    mkdirSync(logoDir, { recursive: true })
+    writeFileSync(join(logoDir, "deferred.json"), "{}\n")
+    writeFileSync(join(logoDir, "icon-aaaa.svg"), "<svg/>\n")
+    writeFileSync(
+      join(logoDir, "index.json"),
+      JSON.stringify({
+        candidates: [
+          {
+            file: "board-prep/logo/icon-aaaa.svg",
+            kind: "icon",
+            url: "https://a.test/icon.svg",
+            page: "https://a.test/",
+          },
+        ],
+      })
+    )
+    if (!withDecision) return
+    const path = join(cache, "board-prep/board-brief/decisions.json")
+    const json = JSON.parse(readFileSync(path, "utf8")) as {
+      decisions: Array<unknown>
+    }
+    json.decisions.push({
+      id: "logo",
+      question: "카드에 어느 로고를 놓을까요",
+      options: [
+        {
+          ...option("A", "파비콘의 심볼", "허용"),
+          file: "board-prep/logo/icon-aaaa.svg",
+        },
+      ],
+      recommendation: "A",
+      why: "브랜드 도메인이 서빙하는 심볼",
+      board_assumption: "A 를 그렸다",
+    })
+    writeFileSync(path, JSON.stringify(json))
+  }
+
+  it(
+    "names the picked logo file once the board is approved",
+    () => {
+      deferLogo(true)
+      const approved = run("answer", "--cache", cache)
+      expect(approved.status).toBe(0)
+      expect(approved.out).toContain(
+        `LOGO ${join(cache, "board-prep/logo/icon-aaaa.svg")}`
+      )
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "refuses a table that leaves out the logo pick it waits for",
+    () => {
+      deferLogo(false)
+      const asked = run("ask", "--cache", cache)
+      expect(asked.status).toBe(2)
+      expect(asked.out).toContain('no "logo" decision')
+      expect(run("answer", "--cache", cache).status).toBe(2)
+      expect(existsSync(doc)).toBe(false)
+    },
+    CLI_TIMEOUT
+  )
 })

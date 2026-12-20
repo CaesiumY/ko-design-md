@@ -23,6 +23,7 @@ import { installNotice } from "./install"
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { RawPage } from "./tally"
 import type { Target } from "./plan"
+import type { PageLogos } from "./logo"
 
 const NAV_TIMEOUT_MS = 30_000
 // After the load event, how long to let a client-rendered page fill in.
@@ -221,6 +222,41 @@ export async function measurePage(
   }
 }
 
+/**
+ * Runs inside the page: the icon links, the manifest link and the images the
+ * page marks as its logo (by src, alt, class or id, its own or its parent's).
+ */
+function readLogos(max: number): PageLogos {
+  const hint = /logo|symbol|brand/i
+  const marks = (el: Element | null) =>
+    el !== null &&
+    hint.test(
+      `${el.getAttribute("class") ?? ""} ${el.id} ${el.getAttribute("alt") ?? ""}`
+    )
+  const links = [...document.querySelectorAll("link[rel][href]")]
+    .map((l) => ({
+      rel: l.getAttribute("rel") ?? "",
+      href: l.getAttribute("href") ?? "",
+    }))
+    .filter((l) => /icon/i.test(l.rel))
+    .slice(0, max)
+  const manifest =
+    document
+      .querySelector("link[rel~='manifest'][href]")
+      ?.getAttribute("href") ?? null
+  const images = [...document.querySelectorAll("img")]
+    .filter(
+      (img) =>
+        hint.test(img.currentSrc || img.src) ||
+        marks(img) ||
+        marks(img.parentElement)
+    )
+    .map((img) => img.currentSrc || img.src)
+    .filter((src) => src !== "")
+    .slice(0, max)
+  return { links, manifest, images }
+}
+
 async function guardedContext(
   browser: Browser,
   width: number,
@@ -257,7 +293,13 @@ export interface Collected {
    * could not be measured.
    */
   landed: string
+  /** What the page offers as its icon or logo; empty when it did not open. */
+  logos: PageLogos
 }
+
+const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
+// Upper bound on the icon links and logo images read off one page.
+const MAX_LOGOS = 12
 
 /** Opens one target and returns the record to write for it. */
 export async function collectTarget(
@@ -292,7 +334,10 @@ export async function collectTarget(
         status,
         raw,
       })
-      return { record, notice, install, landed: page.url() }
+      const logos = await page
+        .evaluate(readLogos, MAX_LOGOS)
+        .catch(() => NO_LOGOS)
+      return { record, notice, install, landed: page.url(), logos }
     } catch (error) {
       const record = pageRecord({
         name: target.name,
@@ -301,7 +346,13 @@ export async function collectTarget(
         status,
         error: error instanceof Error ? error.message : String(error),
       })
-      return { record, notice: null, install: null, landed: page.url() }
+      return {
+        record,
+        notice: null,
+        install: null,
+        landed: page.url(),
+        logos: NO_LOGOS,
+      }
     }
   } finally {
     await context.close()

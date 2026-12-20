@@ -108,7 +108,9 @@ cd "${repo_root}" && pnpm board-prep:approve ask --cache "${repo_root}/.claude/c
 cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}" --change "<id>=<key>,<id>=<key>"
 ```
 
-`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다.
+`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
+
+**로고 결정.** 로고를 승인에서 고르는 항목은 결정 후보에 id 가 `logo` 인 결정이 있어야 한다. 선택지마다 `file` 칸에 `board-prep/logo/index.json` 이 적은 후보 파일(캐시 기준 경로)을 단다. 후보가 하나뿐이면 선택지도 하나여도 된다(다른 결정은 둘 이상). 정책 판정은 `SKILL.md` 의 Logo candidates 단락대로다. `pnpm board-prep:board-list` 는 이 결정이 없거나 후보가 아닌 파일을 단 선택지를 `BLOCK` 으로 막고, `ask` 와 `answer` 는 같은 경우에 종료 2 로 거절한다. `ask` 는 로고 선택지의 `OPTION` 줄 끝에 그 파일의 경로를 붙여, 표와 함께 그림을 보일 수 있게 한다. `answer` 가 승인을 쓰면 고른 로고 파일을 `LOGO` 줄로 찍는다. 그 파일이 `logo_asset_path` 가 되고 Stage 4a 의 1단계가 그때 공개 폴더에 놓는다.
 
 `answer` 는 바꾼 결정만 `--change` 로 받고 나머지는 추천안으로 정한다. 정책 위반인 선택지, 없는 선택지나 결정, 추천안이 정책 위반인데 바꾸지 않은 결정이 있으면 `PROBLEM` 줄을 찍고 아무것도 쓰지 않는다. 통과하면 승인된 결정 문서와 승인 파일을 쓴다.
 

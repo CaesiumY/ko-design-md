@@ -11,7 +11,9 @@
 // Exit codes: 0 approved (ask: the kept approval covers the board as it is;
 // answer: written; published: every file matches), 4 ask the user (ask: the
 // table is printed; answer: a change cannot be taken; published: files
-// differ), 3 entry files changed before approval, 2 a bad call, 1 failed.
+// differ), 3 entry files changed before approval, 2 a bad call or a table
+// without the logo pick the entry waits for, 1 failed. When the logo waits
+// for approval, `answer` prints a `LOGO` line naming the picked file.
 
 import { execFileSync } from "node:child_process"
 import {
@@ -35,6 +37,13 @@ import {
   resolveChoices,
   touchedBeforeApproval,
 } from "./board-prep/approval"
+import {
+  LOGO_DEFERRED,
+  LOGO_INDEX,
+  checkLogoDecision,
+  pickedLogoFile,
+  readLogoIndex,
+} from "./board-prep/logo"
 import { entryCache } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -76,6 +85,19 @@ function hashedBoard(cacheDir: string) {
   ])
 }
 
+const logoDeferred = (cacheDir: string) =>
+  existsSync(join(cacheDir, LOGO_DEFERRED))
+
+// When the logo waits for approval, what keeps the decision table from
+// carrying its pick: one line each, empty otherwise.
+function logoProblems(cacheDir: string): Array<string> {
+  if (!logoDeferred(cacheDir)) return []
+  return checkLogoDecision(
+    readFileSync(join(cacheDir, DECISIONS), "utf8"),
+    readLogoIndex(readOrNull(join(cacheDir, LOGO_INDEX)))
+  )
+}
+
 function touched(cacheDir: string): Array<string> {
   let status: string
   try {
@@ -99,7 +121,8 @@ function touched(cacheDir: string): Array<string> {
   }
   return touchedBeforeApproval(
     status.split("\n").filter((line) => line !== ""),
-    basename(cacheDir)
+    basename(cacheDir),
+    { logoDeferred: logoDeferred(cacheDir) }
   )
 }
 
@@ -133,7 +156,7 @@ function ask(cacheDir: string): number {
     )
     for (const o of row.options)
       console.log(
-        `[approve-board] OPTION ${row.id} ${o.key} [${o.policy}${o.selectable ? "" : ", 고를 수 없음"}] ${o.label}: ${o.what}`
+        `[approve-board] OPTION ${row.id} ${o.key} [${o.policy}${o.selectable ? "" : ", 고를 수 없음"}] ${o.label}: ${o.what}${o.file === "" ? "" : ` (${join(cacheDir, o.file)})`}`
       )
   }
   console.log(
@@ -177,6 +200,11 @@ function answer(cacheDir: string, changes: Record<string, string>): number {
   console.log(
     `[approve-board] APPROVED: decisions_path is ${join(cacheDir, DECISIONS_DOCUMENT)}`
   )
+  const logo = pickedLogoFile(text, choices)
+  if (logo !== null)
+    console.log(
+      `[approve-board] LOGO ${join(cacheDir, logo)}: place it as Stage 4a step 1 says`
+    )
   return 0
 }
 
@@ -238,6 +266,16 @@ function main(): number {
       console.error(`[approve-board] no ${need}: the skill has built no board`)
       return 2
     }
+  if (mode !== "published") {
+    const problems = logoProblems(cacheDir)
+    for (const p of problems) console.error(`[approve-board] ${p}`)
+    if (problems.length > 0) {
+      console.error(
+        "[approve-board] the board brief must carry the logo pick; rerun it"
+      )
+      return 2
+    }
+  }
   if (mode === "ask") return ask(cacheDir)
   if (mode === "published") {
     const from = flags["--from"] ?? ""

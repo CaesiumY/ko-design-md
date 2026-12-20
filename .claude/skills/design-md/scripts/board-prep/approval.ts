@@ -84,6 +84,8 @@ export interface OptionRow {
   policy: string
   /** A policy breach is shown in the table and cannot be picked. */
   selectable: boolean
+  /** The logo decision's candidate file, cache-relative; "" elsewhere. */
+  file: string
 }
 export interface DecisionRow {
   id: string
@@ -114,6 +116,7 @@ export function decisionRows(text: string): Array<DecisionRow> {
       what: String(o.what ?? ""),
       policy: String(o.policy),
       selectable: o.policy !== POLICY_BREACH,
+      file: typeof o.file === "string" ? o.file : "",
     })),
   }))
 }
@@ -203,18 +206,23 @@ export function publishedMismatch(
 
 /**
  * The entry's paths under services/ and public/ that `git status --porcelain`
- * lines show changed. The logo is left out: Stage 4a places a file the user
- * gave before any board exists.
+ * lines show changed. The logo is left out when Stage 4a placed a file the
+ * user gave before any board exists; when the logo is picked at approval
+ * (`logoDeferred`), a logo file is as early as any other.
  */
 export function touchedBeforeApproval(
   statusLines: Array<string>,
-  slug: string
+  slug: string,
+  options: { logoDeferred?: boolean } = {}
 ): Array<string> {
   const names = (part: string) =>
     part === slug || part.startsWith(`${slug}.`) || part.startsWith(`${slug}-`)
   return statusLines
     .map((line) => line.slice(3).split(" -> ").at(-1)?.trim() ?? "")
     .filter((path) => /^(services|public)\//.test(path))
-    .filter((path) => !path.startsWith("public/logos/"))
+    .filter(
+      (path) =>
+        options.logoDeferred === true || !path.startsWith("public/logos/")
+    )
     .filter((path) => path.split("/").slice(1).some(names))
 }

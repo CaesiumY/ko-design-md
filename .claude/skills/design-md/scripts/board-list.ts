@@ -7,7 +7,9 @@
 //
 // Reads `{cache}/board-prep/board-brief/boards.json` and `decisions.json`,
 // and the collection marker `{cache}/board-prep/collect/done.json` for the
-// pages that each get a screen board. When both pass, writes `artboards.json`
+// pages that each get a screen board. When the logo is picked at approval
+// (`board-prep/logo/deferred.json`), the decisions must carry a `logo`
+// decision over the collected candidates. When both pass, writes `artboards.json`
 // (the workflow's `judge_boards` and `read_boards`) and `layout.json` (the
 // plan `place-canvas --layout` reads) beside them.
 //
@@ -27,6 +29,12 @@ import {
   checkBoardList,
   checkDecisions,
 } from "./board-prep/board-list"
+import {
+  LOGO_DEFERRED,
+  LOGO_INDEX,
+  checkLogoDecision,
+  readLogoIndex,
+} from "./board-prep/logo"
 import { COLLECT_DIR, DONE_FILE, UsageError } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -56,6 +64,16 @@ function main(): number {
     existsSync(marker) ? readFileSync(marker, "utf8") : null
   )
   problems.push(...checkDecisions(readFileSync(paths.decisions, "utf8")))
+  // An entry whose logo waits for approval picks it in the decision table.
+  if (existsSync(join(cacheDir, LOGO_DEFERRED))) {
+    const index = join(cacheDir, LOGO_INDEX)
+    problems.push(
+      ...checkLogoDecision(
+        readFileSync(paths.decisions, "utf8"),
+        readLogoIndex(existsSync(index) ? readFileSync(index, "utf8") : null)
+      )
+    )
+  }
   for (const problem of problems) console.error(`[board-list] BLOCK ${problem}`)
   if (problems.length > 0 || list === undefined) return 4
   const args = artboardArgs(list)
