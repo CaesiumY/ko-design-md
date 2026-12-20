@@ -162,7 +162,7 @@ export function ServiceDetailLayout({
   const tokensJson = t ? JSON.stringify(t, null, 2) : ""
 
   return (
-    <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-x-12 gap-y-10 px-8 pt-12 pb-32 md:grid-cols-[minmax(0,1fr)_280px] md:gap-x-20 md:pt-16">
+    <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-x-12 gap-y-10 px-5 pt-12 pb-32 sm:px-8 md:grid-cols-[minmax(0,1fr)_280px] md:gap-x-20 md:pt-16">
       <div className="min-w-0 md:col-start-1 md:row-start-1">
         <ServiceMeta frontmatter={doc.frontmatter} tagline={doc.tagline} />
       </div>

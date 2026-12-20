@@ -76,7 +76,7 @@ function HomePage() {
   return (
     <>
       <HomeHero />
-      <section className="mx-auto max-w-[1400px] px-4 pb-32 sm:px-8">
+      <section className="mx-auto max-w-[1400px] px-5 pb-32 sm:px-8">
         {services.length === 0 ? (
           <p className="py-16 text-sm text-muted-foreground">
             아직 추가된 항목이 없습니다.{" "}
