@@ -115,6 +115,8 @@ export const DESIGN_MD_VALUE_LEDGER_SCRIPT =
   ".claude/skills/design-md/scripts/value-ledger.ts"
 export const DESIGN_MD_RESEARCH_DIGEST_SCRIPT =
   ".claude/skills/design-md/scripts/research-digest.ts"
+export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
+  ".claude/skills/design-md/scripts/after-research.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -138,6 +140,10 @@ export const DESIGN_MD_VALUE_LEDGER_TEST_CACHE =
 // `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
   ".claude/cache/design-md/zz-research-digest-test"
+// The entry cache the after-research check's CLI test makes for itself and
+// removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
+  ".claude/cache/design-md/zz-after-research-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -257,6 +263,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
