@@ -5,28 +5,30 @@ import { describe, expect, it } from "vitest"
 // A centred page container is a class list with `mx-auto` and a `max-w-*`
 // width. Its base side padding comes only from `--page-gutter`
 // (src/styles.css). The one breakpoint override allowed is `sm:px-4`, and
-// only on the narrow reading frames (`max-w-2xl` standing pages, `max-w-6xl`
-// 404): they stay at 16px from 640px up and do not follow the variable's sm
-// value. The 1400px site frames must not take it, or they drift apart.
+// only on frames whose every width is listed below (`max-w-2xl` standing
+// pages, `max-w-6xl` 404): they stay at 16px from 640px up and do not follow
+// the variable's sm value. Any other frame taking it drifts from the rest.
 // Not checked: classes outside `className="…"` literals (`cn(…)`, `{"…"}`,
 // template literals) and paddings that are not px/pl/pr/ps/pe, such as `p-4`,
 // `!px-4` or `[padding-inline:1rem]`.
 const GUTTER = "px-(--page-gutter)"
-const READING_OVERRIDE = "sm:px-4"
-const READING_WIDTHS = new Set(["max-w-2xl", "max-w-6xl"])
+const SM_OVERRIDE = "sm:px-4"
+const SM_OVERRIDE_WIDTHS = new Set(["max-w-2xl", "max-w-6xl"])
 const SIDE_PADDING = /^-?(px|pl|pr|ps|pe)-/
 
 function findGutterViolations(source: string): Array<string> {
   const violations: Array<string> = []
   for (const [, classes = ""] of source.matchAll(/className="([^"]*)"/g)) {
     const tokens = classes.split(/\s+/)
-    const width = tokens.find((t) => t.startsWith("max-w-"))
-    if (!tokens.includes("mx-auto") || width === undefined) continue
-    const reading = READING_WIDTHS.has(width)
+    const widths = tokens
+      .map((t) => t.slice(t.lastIndexOf(":") + 1))
+      .filter((t) => t.startsWith("max-w-"))
+    if (!tokens.includes("mx-auto") || widths.length === 0) continue
+    const overridable = widths.every((w) => SM_OVERRIDE_WIDTHS.has(w))
     const stray = tokens.filter((t) => {
       const base = t.slice(t.lastIndexOf(":") + 1)
       if (!SIDE_PADDING.test(base) || t === GUTTER) return false
-      return !(reading && t === READING_OVERRIDE)
+      return !(overridable && t === SM_OVERRIDE)
     })
     if (!tokens.includes(GUTTER) || stray.length > 0) violations.push(classes)
   }
@@ -39,7 +41,7 @@ describe("findGutterViolations", () => {
     expect(findGutterViolations(source)).toEqual([])
   })
 
-  it("passes sm:px-4 on the narrow reading frames", () => {
+  it("passes sm:px-4 on the standing page and 404 widths", () => {
     const source = [
       `<section className="mx-auto max-w-2xl ${GUTTER} sm:px-4">`,
       `<section className="mx-auto max-w-6xl ${GUTTER} sm:px-4">`,
@@ -47,8 +49,13 @@ describe("findGutterViolations", () => {
     expect(findGutterViolations(source)).toEqual([])
   })
 
-  it("blocks sm:px-4 on a 1400px site frame", () => {
+  it("blocks sm:px-4 on any other width, such as a 1400px site frame", () => {
     const source = `<div className="mx-auto max-w-[1400px] ${GUTTER} sm:px-4">`
+    expect(findGutterViolations(source)).toHaveLength(1)
+  })
+
+  it("blocks sm:px-4 on a frame that widens at a breakpoint", () => {
+    const source = `<section className="mx-auto max-w-2xl lg:max-w-[1400px] ${GUTTER} sm:px-4">`
     expect(findGutterViolations(source)).toHaveLength(1)
   })
 
