@@ -110,7 +110,7 @@ describe("board-prep claim bundles", () => {
       )
     ).toEqual([4, 3])
     // An angle that is cut starts a bundle of its own.
-    expect(css[0].sources.map((s) => s.angle)).toEqual(["web-css-type"])
+    expect(css[0]?.sources.map((s) => s.angle)).toEqual(["web-css-type"])
   })
 
   it("puts both reads of a twice-read angle in the same bundle", () => {
@@ -124,12 +124,9 @@ describe("board-prep claim bundles", () => {
       file: "claims/fonts.read2.json",
       claims: [{ id: "fonts-r2-1", statement: "b", absence: false }],
     }
-    const bundles = planBundles(
-      [{ id: "fonts", layer: "web", files: ["x"] }],
-      [one, two]
-    )
+    const bundles = planBundles([{ id: "fonts", layer: "web" }], [one, two])
     expect(bundles).toHaveLength(1)
-    expect(bundles[0].sources.map((s) => s.file)).toEqual([
+    expect(bundles[0]?.sources.map((s) => s.file)).toEqual([
       "claims/fonts.json",
       "claims/fonts.read2.json",
     ])
@@ -145,8 +142,8 @@ describe("board-prep claim bundles", () => {
   it("names a bundle after a layer that has no Latin letters by its place", () => {
     const bundles = planBundles(
       [
-        { id: "a", layer: "그룹 CI", files: ["x"] },
-        { id: "b", layer: "앱", files: ["y"] },
+        { id: "a", layer: "그룹 CI" },
+        { id: "b", layer: "앱" },
       ],
       [
         {
@@ -174,9 +171,9 @@ describe("board-prep absence claims", () => {
       ["group-ci", "group-ci-absence.json", 1],
       ["bank-web", "bank-web-absence.json", 1],
     ])
-    expect(groups[0].claims[0]).toMatch(/^colour-read-pc-18: /)
-    expect(groups[1].claims[0]).toMatch(/^fonts-39: /)
-    expect(groups[1].related).toEqual([
+    expect(groups[0]?.claims[0]).toMatch(/^colour-read-pc-18: /)
+    expect(groups[1]?.claims[0]).toMatch(/^fonts-39: /)
+    expect(groups[1]?.related).toEqual([
       "claims/fonts.json",
       "claims/web-css-type.json",
       "claims/render-intro-obank.json",

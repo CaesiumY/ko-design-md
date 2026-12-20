@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
 import {
   BOARD_PREP_ENV_CHECK_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
@@ -20,7 +21,6 @@ import {
   workflowScriptName,
 } from "./workflow-script"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
-import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
 
 // Contract tests for the saved workflows /design-md runs: each name its prose
 // runs has a script that answers to it, and every saved script takes its models
