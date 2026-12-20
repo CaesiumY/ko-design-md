@@ -137,6 +137,10 @@ export const DESIGN_MD_LOGO_CANDIDATES_SCRIPT =
   ".claude/skills/design-md/scripts/logo-candidates.ts"
 export const DESIGN_MD_REVIEW_PREP_SCRIPT =
   ".claude/skills/design-md/scripts/review-prep.ts"
+// The steps between review rounds: the findings check, the fix targets, the
+// round markers and the user's corrections.
+export const DESIGN_MD_REVISE_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/revise-board.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -184,6 +188,9 @@ export const DESIGN_MD_APPROVE_BOARD_TEST_CACHE =
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE =
   ".claude/cache/design-md/zz-logo-candidates-test"
+// The same for the board revision's CLI test.
+export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
+  ".claude/cache/design-md/zz-revise-board-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -226,10 +233,14 @@ export const BOARD_PREP_REPORT_WORKFLOW =
 export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
 export const BOARD_PREP_ARTBOARDS_WORKFLOW =
   ".claude/workflows/board-prep-artboards.js"
-// The board review's four axes and the merge into a round file. The skill
-// does not run it yet; it switches on with the step that reads the round file.
+// The board review's four axes and the merge into a round file, run by the
+// review and revision loop.
 export const BOARD_PREP_REVIEW_WORKFLOW =
   ".claude/workflows/board-prep-review.js"
+// The fixes after a review round: the ledger and the decisions, then the
+// artboards the revision script picked.
+export const BOARD_PREP_REVISE_WORKFLOW =
+  ".claude/workflows/board-prep-revise.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -331,6 +342,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -348,6 +360,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,
+  BOARD_PREP_REVISE_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

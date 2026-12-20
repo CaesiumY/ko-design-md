@@ -1,0 +1,397 @@
+import { describe, expect, it } from "vitest"
+import {
+  DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS,
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
+  readRepoFile,
+} from "../../../../../src/lib/skill-asset-paths"
+import {
+  MAX_ROUNDS,
+  boardTargets,
+  changedDecisions,
+  changedKeys,
+  checkFindings,
+  nextStep,
+  roundFindings,
+  valueTargets,
+} from "./revise"
+import type { ListedBoard } from "./board-list"
+import type { ReviewFinding, ReviewRound, RoundState } from "./revise"
+
+// A review agent can misread what it checks. Before anything is fixed, each
+// finding is held against the board it quotes, the value ledger and the files
+// it cites; one that does not match what is there is set aside, not fixed.
+
+const kbLedger = () => JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+const kbReview = (): ReviewRound & { totals: { findings: number } } =>
+  JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_REVIEW))
+
+const finding = (more: Partial<ReviewFinding>): ReviewFinding => ({
+  id: "r1-2-x-01",
+  axis: 2,
+  board: "Published",
+  severity: "block",
+  where: "",
+  problem: "값이 틀리다",
+  evidence: "",
+  fix: "고친다",
+  fix_owner: "board",
+  ...more,
+})
+
+const round = (findings: Array<ReviewFinding>): ReviewRound => ({
+  round: 1,
+  by_board: findings.reduce<Record<string, Array<ReviewFinding>>>(
+    (all, f) => ({ ...all, [f.board]: [...(all[f.board] ?? []), f] }),
+    {}
+  ),
+  other_owners: [],
+})
+
+const PUBLISHED = `<!doctype html><html><body><x-dc><div>
+<article><h3>KB Yellow Positive</h3><p>#FFBC00</p>
+<p>color.group.kb-yellow-positive</p><p>R255 G188 B0</p></article>
+<article><h3>모서리</h3><p>반경 3px</p></article>
+</div></x-dc></body></html>`
+
+const sources = () => ({
+  boards: { Published: PUBLISHED },
+  ledger: kbLedger(),
+  files: [
+    "board-prep/ledger/tokens.json",
+    "board-prep/board-src/project/Published.dc.html",
+    "board-assets/ci-color-main.jpg",
+  ],
+})
+
+const ids = (list: Array<{ id: string }>) => list.map((f) => f.id)
+
+describe("checkFindings", () => {
+  it("keeps a finding that quotes the board and sets aside one that does not", () => {
+    const quoted = finding({ id: "a", where: "KB Yellow Positive" })
+    const misread = finding({ id: "b", where: "KB Yellow Negative" })
+    const { kept, dropped } = checkFindings(round([quoted, misread]), sources())
+    expect(ids(kept)).toEqual(["a"])
+    expect(dropped.map((d) => d.finding.id)).toEqual(["b"])
+    expect(dropped[0]?.reasons.join(" ")).toContain("KB Yellow Negative")
+  })
+
+  // A where that describes the place instead of quoting it still matches
+  // when every value it names is on the board.
+  it("takes a described place when every value it names is on the board", () => {
+    const described = finding({ id: "a", where: "모서리 카드의 반경 3px" })
+    const wrong = finding({ id: "b", where: "모서리 카드의 반경 4px" })
+    const { kept } = checkFindings(round([described, wrong]), sources())
+    expect(ids(kept)).toEqual(["a"])
+  })
+
+  // A finding filed under a layer or a key, not an artboard, may quote any
+  // artboard or the ledger itself.
+  it("holds a finding on no artboard to every artboard and the ledger", () => {
+    const inLedger = finding({
+      id: "a",
+      board: "group-ci",
+      where: "Pantone 130 C",
+    })
+    const nowhere = finding({
+      id: "b",
+      board: "group-ci",
+      where: "Pantone 131 C",
+    })
+    const { kept } = checkFindings(round([inLedger, nowhere]), sources())
+    expect(ids(kept)).toEqual(["a"])
+  })
+
+  it("sets aside a finding that names a ledger key the ledger lacks", () => {
+    const known = finding({
+      id: "a",
+      where: "KB Yellow Positive",
+      evidence:
+        "tokens.json 의 color.group.kb-yellow-positive 와 web.desktop.* 항목",
+    })
+    const unknown = finding({
+      id: "b",
+      where: "KB Yellow Positive",
+      evidence: "tokens.json 의 color.group.kb-yellow-negative",
+    })
+    const { kept, dropped } = checkFindings(round([known, unknown]), sources())
+    expect(ids(kept)).toEqual(["a"])
+    expect(dropped[0]?.reasons.join(" ")).toContain(
+      "color.group.kb-yellow-negative"
+    )
+  })
+
+  // The earlier onboarding's misreads were of this kind: the reviewer quoted
+  // the ledger with words the entry does not hold.
+  it("sets aside a finding that quotes a ledger field with other words", () => {
+    const right = finding({
+      id: "a",
+      where: "KB Yellow Positive",
+      evidence:
+        "tokens.json color.group.kb-yellow-positive value='#FFBC00', props.RGB='R255 G188 B0'",
+    })
+    const misread = finding({
+      id: "b",
+      where: "KB Yellow Positive",
+      evidence: "tokens.json color.group.kb-yellow-positive value='#FFBC01'",
+    })
+    const { kept, dropped } = checkFindings(round([right, misread]), sources())
+    expect(ids(kept)).toEqual(["a"])
+    expect(dropped[0]?.reasons.join(" ")).toContain("#FFBC01")
+  })
+
+  it("sets aside a finding whose evidence cites a file the cache lacks", () => {
+    const there = finding({
+      id: "a",
+      where: "KB Yellow Positive",
+      evidence: "board-assets/ci-color-main.jpg 의 첫 칸에서 #FFBC01",
+    })
+    const missing = finding({
+      id: "b",
+      where: "KB Yellow Positive",
+      evidence: "board-assets/ci-color-sub.jpg 의 첫 칸에서 #FFBC01",
+    })
+    const { kept, dropped } = checkFindings(round([there, missing]), sources())
+    expect(ids(kept)).toEqual(["a"])
+    expect(dropped[0]?.reasons.join(" ")).toContain("ci-color-sub.jpg")
+  })
+
+  // The user's own corrections are not a reading to check.
+  it("keeps every finding of a round the user's corrections made", () => {
+    const said = {
+      ...round([finding({ id: "u2-01", axis: "user", where: "없는 구절" })]),
+      from: "user" as const,
+    }
+    expect(ids(checkFindings(said, sources()).kept)).toEqual(["u2-01"])
+  })
+
+  it("reads the earlier onboarding's round file", () => {
+    const { kept, dropped } = checkFindings(kbReview(), {
+      boards: {},
+      ledger: kbLedger(),
+      files: [],
+    })
+    expect(kept.length + dropped.length).toBe(kbReview().totals.findings)
+  })
+})
+
+// What gets fixed is picked by a script: the ledger and the decisions only
+// when a kept finding is theirs; an artboard when a kept finding is on it or
+// when it shows a value the ledger or decision fix changed.
+
+const listed = (name: string, n: number, kind: string): ListedBoard => ({
+  name,
+  n,
+  title: name,
+  kind,
+  tier: ["components", "decisions", "screen"].includes(kind) ? "judge" : "read",
+})
+// The thirteen boards of the earlier onboarding.
+const KB_BOARDS = [
+  listed("Main", 1, "main"),
+  listed("Published", 2, "published"),
+  listed("Logos", 3, "logo"),
+  listed("ObservedColors", 4, "observed-colors"),
+  listed("Typography", 5, "typography"),
+  listed("Shape", 6, "shape"),
+  listed("Components", 7, "components"),
+  listed("ScreenDesktop", 8, "screen"),
+  listed("ScreenMobile", 9, "screen"),
+  listed("Voice", 10, "voice"),
+  listed("Captures", 11, "captures"),
+  listed("Open", 12, "decisions"),
+  listed("OpenNotes", 13, "extra"),
+]
+const kbBoardKeys = (): Record<string, Array<string>> =>
+  JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_BOARD_KEYS))
+const kbChanged = () =>
+  JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_CHANGED_KEYS))
+const names = (list: Array<{ name: string }>) => list.map((b) => b.name)
+
+describe("valueTargets", () => {
+  it("fixes the ledger only for findings it owns and the decisions for policy findings", () => {
+    const kept = roundFindings(kbReview())
+    expect(valueTargets(kbReview(), kept)).toEqual({
+      ledger: ["r1-1-app-01", "r1-2-typo-01+r1-4-typ-02"],
+      decisions: ["r1-3-dark-02", "missing_decisions"],
+    })
+    const none = { ...kbReview(), missing_decisions: [] }
+    const boardsOnly = kept.filter(
+      (f) => f.fix_owner === "board" && f.axis !== 3
+    )
+    expect(valueTargets(none, boardsOnly)).toEqual({
+      ledger: [],
+      decisions: [],
+    })
+  })
+
+  it("fixes the decisions when the review found a missing decision", () => {
+    const missing = { ...kbReview(), missing_decisions: ["한 줄 소개 문구"] }
+    expect(valueTargets(missing, []).decisions).toEqual(["missing_decisions"])
+  })
+})
+
+describe("changedKeys", () => {
+  it("lists the keys and fields the ledger fix changed", () => {
+    const before = kbLedger()
+    const after = kbLedger()
+    const mix = after.entries.find(
+      (e: { key: string }) => e.key === "web.desktop.font.mix"
+    )
+    mix.detail = `${mix.detail} 고쳤다.`
+    mix.ids = [...mix.ids, "rev1-01"]
+    expect(changedKeys(before, after)).toEqual(kbChanged())
+    expect(changedKeys(before, kbLedger())).toEqual({ changed: [] })
+  })
+
+  it("lists the decisions the decision fix changed, added or removed", () => {
+    const before = {
+      decisions: [
+        { id: "dark", recommendation: "A" },
+        { id: "logo", recommendation: "A" },
+      ],
+    }
+    const after = {
+      revised: { round: 1 },
+      decisions: [
+        { id: "dark", recommendation: "B" },
+        { id: "logo", recommendation: "A" },
+        { id: "tagline", recommendation: "A" },
+      ],
+    }
+    expect(changedDecisions(before, after)).toEqual(["dark", "tagline"])
+  })
+})
+
+describe("boardTargets", () => {
+  it("leaves out only the boards with no finding that show no changed value", () => {
+    const picked = boardTargets({
+      boards: KB_BOARDS,
+      kept: roundFindings(kbReview()),
+      boardKeys: kbBoardKeys(),
+      changed: kbChanged(),
+      decisionsChanged: false,
+    })
+    expect(names(picked)).toEqual([
+      "Main",
+      "Published",
+      "Typography",
+      "Shape",
+      "Open",
+    ])
+  })
+
+  it("takes a board that shows a changed value though no finding is on it", () => {
+    const picked = boardTargets({
+      boards: KB_BOARDS,
+      kept: [],
+      boardKeys: kbBoardKeys(),
+      changed: {
+        changed: [{ key: "web.desktop.color.surface.f2", f: ["value"] }],
+      },
+      decisionsChanged: false,
+    })
+    expect(names(picked)).toEqual(["ObservedColors", "ScreenDesktop"])
+    expect(picked[0]).toMatchObject({
+      n: 4,
+      tier: "read",
+      findings: [],
+      changed_keys: ["web.desktop.color.surface.f2"],
+      decisions_changed: false,
+    })
+  })
+
+  it("takes the boards that carry the decisions when the decisions changed", () => {
+    const picked = boardTargets({
+      boards: KB_BOARDS,
+      kept: [],
+      boardKeys: kbBoardKeys(),
+      changed: { changed: [] },
+      decisionsChanged: true,
+    })
+    expect(names(picked)).toEqual(["Main", "Open"])
+  })
+
+  it("names each board's kept findings by id", () => {
+    const picked = boardTargets({
+      boards: KB_BOARDS,
+      kept: roundFindings(kbReview()),
+      boardKeys: kbBoardKeys(),
+      changed: { changed: [] },
+      decisionsChanged: false,
+    })
+    expect(picked.find((b) => b.name === "Shape")?.findings).toEqual([
+      "r1-2-shape-01",
+      "r1-4-shape-01",
+    ])
+  })
+})
+
+// Each step leaves a file, so a call that finds a round's files skips what
+// that round already did and goes on from where the run stopped.
+describe("nextStep", () => {
+  const reviewed = (n: number, more: Partial<RoundState> = {}): RoundState => ({
+    round: n,
+    user: false,
+    blocks: null,
+    boardsPicked: false,
+    fixed: false,
+    more: false,
+    ...more,
+  })
+
+  it("starts with the first review", () => {
+    expect(nextStep([])).toEqual({ step: "review", round: 1 })
+  })
+
+  it("goes on from the step the round's files have not reached", () => {
+    expect(nextStep([reviewed(1)])).toEqual({ step: "check", round: 1 })
+    expect(nextStep([reviewed(1, { blocks: 4 })])).toEqual({
+      step: "fix-values",
+      round: 1,
+    })
+    expect(nextStep([reviewed(1, { blocks: 4, boardsPicked: true })])).toEqual({
+      step: "fix-boards",
+      round: 1,
+    })
+    expect(
+      nextStep([reviewed(1, { blocks: 4, boardsPicked: true, fixed: true })])
+    ).toEqual({ step: "review", round: 2 })
+  })
+
+  it("skips finished rounds and ends when a round has no blocking finding", () => {
+    const done = { blocks: 13, boardsPicked: true, fixed: true }
+    expect(nextStep([reviewed(1, done), reviewed(2, { blocks: 0 })])).toEqual({
+      step: "clean",
+      round: 2,
+    })
+  })
+
+  it(`asks the user once ${MAX_ROUNDS} reviews still leave a blocking finding`, () => {
+    const done = { blocks: 5, boardsPicked: true, fixed: true }
+    const three = [
+      reviewed(1, done),
+      reviewed(2, done),
+      reviewed(3, { blocks: 1 }),
+    ]
+    expect(nextStep(three)).toEqual({ step: "ask", round: 3 })
+    three[2] = reviewed(3, { blocks: 1, more: true })
+    expect(nextStep(three)).toEqual({ step: "fix-values", round: 3 })
+  })
+
+  // 고치고 다시 at the approval: the user's corrections make a round of their
+  // own, and the reviews after it count again from none.
+  it("counts the reviews after the user's corrections afresh", () => {
+    const done = { blocks: 5, boardsPicked: true, fixed: true }
+    const rounds = [
+      reviewed(1, done),
+      reviewed(2, done),
+      reviewed(3, { blocks: 0 }),
+      reviewed(4, { ...done, user: true }),
+      reviewed(5, { blocks: 2 }),
+    ]
+    expect(nextStep(rounds)).toEqual({ step: "fix-values", round: 5 })
+    expect(nextStep(rounds.slice(0, 4))).toEqual({ step: "review", round: 5 })
+  })
+})

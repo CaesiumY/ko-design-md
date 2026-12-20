@@ -43,6 +43,7 @@ import {
   DESIGN_MD_RESEARCH_REPORT_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   readAsAgentReads,
@@ -83,6 +84,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -114,7 +116,7 @@ describe("/design-md board prep wiring", () => {
   it("asks for a built board's approval through the approval script", () => {
     const stage = markdownSection(skill(), "### Stage 4c —")
     const table = stage.indexOf("pnpm board-prep:approve ask")
-    const ask = stage.indexOf("추천대로 / 몇 개만 바꾸기 / 취소")
+    const ask = stage.indexOf("추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소")
     const answer = stage.indexOf("pnpm board-prep:approve answer")
     expect(table, "4c must print the decision table").toBeGreaterThan(-1)
     expect(ask, "4c must ask the one approval question").toBeGreaterThan(table)

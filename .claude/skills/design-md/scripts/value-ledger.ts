@@ -4,7 +4,10 @@
 // checks every entry against that evidence (`board-prep/ledger.ts`), and
 // writes the ledger only when nothing blocks.
 //
-// Usage: tsx value-ledger.ts sources|check --cache <repo>/.claude/cache/design-md/{slug}
+// Usage: tsx value-ledger.ts sources|check --cache <repo>/.claude/cache/design-md/{slug} [--again]
+//
+// `check --again` merges and checks the layer files though the ledger is
+// written, for the board revision's ledger fix; a block keeps the old ledger.
 //
 // Files, all under `{cache}/board-prep/ledger/`:
 //   sources.json        the evidence (id, grades it can give, addresses, text)
@@ -113,13 +116,16 @@ function check(dir: string): number {
 
 function main(): number {
   const [mode, flag, given, ...rest] = process.argv.slice(2)
+  const again = mode === "check" && rest.length === 1 && rest[0] === "--again"
   if (
     (mode !== "sources" && mode !== "check") ||
     flag !== "--cache" ||
     given === undefined ||
-    rest.length > 0
+    (rest.length > 0 && !again)
   ) {
-    console.error("[ledger] usage: sources|check --cache <entry cache>")
+    console.error(
+      "[ledger] usage: sources --cache <entry cache> | check --cache <entry cache> [--again]"
+    )
     return 2
   }
   let cacheDir: string
@@ -130,7 +136,7 @@ function main(): number {
     return 2
   }
   const dir = join(cacheDir, LEDGER_DIR)
-  if (existsSync(join(dir, LEDGER))) {
+  if (existsSync(join(dir, LEDGER)) && !again) {
     console.log(`[ledger] LEDGER_SKIPPED: ${join(dir, LEDGER)} is written`)
     return 0
   }

@@ -172,6 +172,47 @@ describe("board-prep value ledger commands", () => {
     }
   )
 
+  // The board revision fixes the layer files after the ledger is written;
+  // --again merges and checks them again, and keeps the old ledger on a block.
+  it(
+    "checks a written ledger again with --again and keeps it on a block",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      expect(run("sources", "--cache", cache).status).toBe(0)
+      for (const file of ["published", "web"])
+        writeFileSync(
+          join(ledger, `layer-${file}.json`),
+          JSON.stringify(layer(file))
+        )
+      expect(run("check", "--cache", cache).status).toBe(0)
+      const first = readFileSync(join(ledger, "tokens.json"), "utf8")
+      writeFileSync(
+        join(ledger, "layer-web.json"),
+        JSON.stringify(layer("web", (v) => (v === "#F2F2F2" ? "#F2F2F3" : v)))
+      )
+      expect(run("check", "--cache", cache).out).toContain("LEDGER_SKIPPED")
+      const blocked = run("check", "--cache", cache, "--again")
+      expect(blocked.status, blocked.out).toBe(3)
+      expect(readFileSync(join(ledger, "tokens.json"), "utf8")).toBe(first)
+      writeFileSync(
+        join(ledger, "layer-web.json"),
+        JSON.stringify({
+          ...layer("web"),
+          entries: layer("web").entries.map((e: object) => ({
+            ...e,
+            detail: "고친 설명",
+          })),
+        })
+      )
+      const fixed = run("check", "--cache", cache, "--again")
+      expect(fixed.status, fixed.out).toBe(0)
+      expect(readFileSync(join(ledger, "tokens.json"), "utf8")).toContain(
+        "고친 설명"
+      )
+      expect(run("sources", "--cache", cache, "--again").status).toBe(2)
+    }
+  )
+
   it(
     "refuses a cache outside the entry caches",
     { timeout: CLI_TIMEOUT },
