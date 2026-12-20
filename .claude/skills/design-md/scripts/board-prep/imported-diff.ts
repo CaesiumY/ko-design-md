@@ -5,8 +5,11 @@
 //
 // What is read from the brought files: every custom property (`--name: value`)
 // with its name, and every other six-digit colour with none. Comments are
-// dropped first, so a value a comment mentions is not counted.
+// dropped first, so a value a comment mentions is not counted. A ledger value
+// counts as shown when its colours or sizes appear anywhere in the brought
+// files; a ledger entry with neither (prose, a font mix) is not looked for.
 
+import { SIZE } from "./ledger"
 import type { WrittenEntry } from "./ledger"
 
 export interface ImportedValue {
@@ -27,7 +30,7 @@ export interface ImportedDiff {
   }>
   /** A value the brought files hold and the ledger does not. */
   imported_only: Array<ImportedValue>
-  /** A ledger colour the brought files never show. */
+  /** A ledger colour or size the brought files never show. */
   ledger_only: Array<{ key: string; label: string; values: Array<string> }>
 }
 
@@ -102,6 +105,11 @@ export function importedDiff(
       (v.value.match(HEX) ?? []).map((h) => h.toUpperCase())
     )
   )
+  const importedSizes = new Set(
+    files.flatMap(({ text }) =>
+      (text.replace(COMMENT, "").match(SIZE) ?? []).map((t) => t.toLowerCase())
+    )
+  )
   const diff: ImportedDiff = { changed: [], imported_only: [], ledger_only: [] }
   const matched = new Set<WrittenEntry>()
   const reported = new Set<string>()
@@ -131,18 +139,20 @@ export function importedDiff(
 
   for (const e of entries) {
     if (matched.has(e)) continue
-    const hex = [
-      ...new Set(
-        carried(e).flatMap((t) =>
-          (t.match(HEX) ?? []).map((h) => h.toUpperCase())
-        )
-      ),
-    ]
-    if (hex.length === 0 || hex.some((h) => importedHex.has(h))) continue
+    const hex = carried(e).flatMap((t) =>
+      (t.match(HEX) ?? []).map((h) => h.toUpperCase())
+    )
+    const sizes = carried(e).flatMap((t) =>
+      (t.match(SIZE) ?? []).map((v) => v.toLowerCase())
+    )
+    const shown =
+      hex.some((h) => importedHex.has(h)) ||
+      sizes.some((v) => importedSizes.has(v))
+    if (hex.length + sizes.length === 0 || shown) continue
     diff.ledger_only.push({
       key: e.key ?? "",
       label: e.label ?? "",
-      values: hex,
+      values: [...new Set([...hex, ...sizes])],
     })
   }
   return diff
@@ -187,7 +197,7 @@ export function diffSection(diff: ImportedDiff): string {
       [
         "값 정본에만 있는 값",
         "",
-        "| 값 정본 키 | 라벨 | 색 |",
+        "| 값 정본 키 | 라벨 | 값 |",
         "| --- | --- | --- |",
         ...diff.ledger_only.map(
           (l) => `| \`${l.key}\` | ${cell(l.label)} | ${l.values.join(", ")} |`

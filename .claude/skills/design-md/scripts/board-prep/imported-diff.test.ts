@@ -97,8 +97,32 @@ describe("importedDiff", () => {
     )
     expect(diff.ledger_only).toEqual([
       { key: "web.color.surface", label: "바탕", values: ["#F2F2F2"] },
+      { key: "web.radius.card", label: "카드 반경", values: ["12px"] },
     ])
     expect(diff.imported_only).toEqual([])
+  })
+
+  // Sizes count wherever the brought files write them, not only in custom
+  // properties; prose with no colour or size is not a value to look for.
+  it("counts a ledger size the brought files write anywhere as shown", () => {
+    const diff = importedDiff(
+      [
+        {
+          file: "Type.dc.html",
+          text: '<p style="font: 12PX/19.8px KBText">본문</p><!-- 16px -->',
+        },
+      ],
+      [
+        entry("web.type.body", "본문", "12px/19.8px", { section: "type" }),
+        entry("web.type.root", "기준 크기", "16px", { section: "type" }),
+        entry("web.font.mix", "섞임", "지점 KBText 45 대 맑은 고딕 51", {
+          section: "font",
+        }),
+      ]
+    )
+    expect(diff.ledger_only).toEqual([
+      { key: "web.type.root", label: "기준 크기", values: ["16px"] },
+    ])
   })
 
   it("counts a value carried in props as the ledger's", () => {
@@ -152,6 +176,7 @@ describe("diffSection", () => {
     expect(text).toContain("가져온 쪽에만 있는 값")
     expect(text).toContain("| (이름 없음) | #00FF00 | Board.dc.html |")
     expect(text).toContain("값 정본에만 있는 값")
+    expect(text).toContain("| 값 정본 키 | 라벨 | 값 |")
     expect(text).toContain("| `web.color.surface` | 바탕 | #F2F2F2 |")
   })
 

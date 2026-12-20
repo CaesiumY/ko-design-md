@@ -35,7 +35,7 @@
 | `board-prep/report/research-report.md` | `pnpm board-prep:report check`, 막음이 없을 때 마지막에 | 조사 리포트. 초안을 그대로 옮긴 것. 이 파일이 있으면 조사 리포트 단계를 건너뛴다 |
 | `research-digest.md` (캐시 루트) | `pnpm board-prep:digest` | 조사 묶음. Stage 5 가 조사 에이전트에게 `research_digest_path` 로 넘긴다 |
 | `board-prep/after-research.json` | `pnpm board-prep:after-research check`, 답은 `answer` | 조사 뒤 확인이 찾은 사실과 사용자의 답(`계속`, `그만`, 아직 없으면 `null`) |
-| `board-prep/imported-diff.json` | `pnpm board-prep:compare-imported` | 가져온 번들이나 보드와 값 정본이 다른 곳. 같은 이름에 다른 값(`changed`), 가져온 쪽에만 있는 값(`imported_only`), 값 정본에만 있는 색(`ledger_only`) |
+| `board-prep/imported-diff.json` | `pnpm board-prep:compare-imported` | 가져온 번들이나 보드와 값 정본이 다른 곳. 같은 이름에 다른 값(`changed`), 가져온 쪽에만 있는 값(`imported_only`), 값 정본에만 있는 색과 치수(`ledger_only`) |
 | `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 한 줄로 그린 숫자 |
 | `board-prep/env-check/answer.json` | 환경 시험 워크플로의 에이전트 | 에이전트가 그림에서 읽은 숫자 |
 
@@ -366,7 +366,7 @@ cd "${repo_root}" && pnpm board-prep:compare-imported --cache "${repo_root}/.cla
 
 - **같은 이름, 다른 값** — 가져온 이름이 값 정본 줄의 라벨이나 key 의 뒤쪽(프로퍼티 `color-primary` 와 줄 `web.color.primary`)과 같은데, 그 줄의 값(`value`, `props`) 가운데 가져온 값이 없다.
 - **가져온 쪽에만 있는 값** — 이름이 어느 줄과도 맞지 않고, 값이 값 정본의 어느 줄에도 없다.
-- **값 정본에만 있는 값** — 이름이 맞은 줄이 없고, 그 줄의 색이 가져온 파일 어디에도 없다. 치수와 글은 보지 않는다(보드의 배치 치수와 섞여 맞는지 가릴 수 없다).
+- **값 정본에만 있는 값** — 이름이 맞은 줄이 없고, 그 줄의 값(`value`, `props`)에 든 색과 치수(`px`, `rem`, `em`, `%`)가 가져온 파일 어디에도 없다. 치수는 커스텀 프로퍼티가 아닌 곳(인라인 스타일 등)에 적힌 것도 센다. 같은 치수가 보드의 배치에 우연히 쓰였으면 그 줄은 나온 것으로 세어 빠진다. 색도 치수도 없는 줄(말투, 글꼴 섞임 같은 글)은 찾지 않는다.
 
 종료 코드의 뜻:
 
