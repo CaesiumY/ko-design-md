@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
 import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
+import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
 import {
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
@@ -12,7 +13,9 @@ import {
   BOARD_PREP_REFUTE_WORKFLOW,
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_REVIEW_WORKFLOW,
+  BOARD_PREP_REVISE_WORKFLOW,
   BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   WORKFLOWS_DIR,
@@ -107,6 +110,8 @@ describe("/design-md saved workflows", () => {
       BOARD_PREP_EXTRACT_WORKFLOW,
       BOARD_PREP_REFUTE_WORKFLOW,
       BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+      BOARD_PREP_REVIEW_WORKFLOW,
+      BOARD_PREP_REVISE_WORKFLOW,
     ])
       expect(run).toContain(workflowScriptName(readRepoFile(path)))
     const saved = scripts().map(({ source }) => workflowScriptName(source))
@@ -204,6 +209,36 @@ describe("/design-md saved workflows", () => {
     expect(source).toContain("board-review-${N}.json")
   })
 
+  // One script for every round: the ledger and decision fixes at the judge
+  // tier side by side, the artboards at their board-list tier, all from args.
+  // No finding id or value of a round is written into it.
+  it("fixes the values and then the picked artboards from the revision args", () => {
+    const source = readRepoFile(BOARD_PREP_REVISE_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-revise")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"값 정본 고치기"', "judge"],
+      ['"결정 고치기"', "judge"],
+      ['"아트보드 고치기(판단)"', "judge"],
+      ['"아트보드 고치기(읽기)"', "read"],
+    ])
+    for (const key of [
+      "round",
+      "fix_ledger",
+      "fix_decisions",
+      "judge_boards",
+      "read_boards",
+    ])
+      expect(source, key).toContain(`args.${key}`)
+    expect(source).toContain("revise-${N}.json")
+    const kb = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_REVIEW))
+    for (const f of roundFindings(kb)) expect(source).not.toContain(f.id)
+    expect(source).not.toMatch(/#[0-9A-Fa-f]{6}\b/)
+    expect(source).not.toMatch(/\br\d+-\d-[a-z]+-\d+/)
+  })
+
   // Options the user would pick are ruled on before the user is asked, with
   // the same verdicts the decision candidates carry, from the policy text.
   it("rules on each option from the catalog policy files with the decisions' verdicts", () => {
@@ -228,6 +263,7 @@ describe("/design-md saved workflows", () => {
       BOARD_PREP_BRIEF_WORKFLOW,
       BOARD_PREP_ARTBOARDS_WORKFLOW,
       BOARD_PREP_REVIEW_WORKFLOW,
+      BOARD_PREP_REVISE_WORKFLOW,
     ]) {
       const source = readRepoFile(path)
       const under = [...source.matchAll(/\$\{D\}\/([^\s`'"]+)/g)].map(

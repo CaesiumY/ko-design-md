@@ -125,4 +125,47 @@ describe("approve-board.ts", () => {
     },
     CLI_TIMEOUT
   )
+
+  // When the review rounds end with blocking findings left, the approval
+  // screen names them at the top before the decision table.
+  it(
+    "names the blocking findings the last review round left",
+    () => {
+      const review = join(cache, "board-prep/board-review")
+      mkdirSync(review, { recursive: true })
+      const block = {
+        id: "r3-1-app-01",
+        axis: 1,
+        board: "Main",
+        severity: "block",
+        where: "보드",
+        problem: "막대 끝 색이 다르다",
+        evidence: "",
+        fix: "",
+        fix_owner: "tokens",
+      }
+      writeFileSync(
+        join(review, "board-review-3.json"),
+        JSON.stringify({
+          round: 3,
+          by_board: { Main: [block] },
+          other_owners: [],
+        })
+      )
+      writeFileSync(
+        join(review, "revise-3.json"),
+        JSON.stringify({ round: 3, kept: [block], dropped: [], blocks: 1 })
+      )
+      const asked = run("ask", "--cache", cache)
+      expect(asked.status).toBe(4)
+      expect(asked.out).toContain(
+        "BLOCKING r3-1-app-01 Main: 막대 끝 색이 다르다"
+      )
+      expect(asked.out.indexOf("BLOCKING")).toBeLessThan(
+        asked.out.indexOf("DECISION")
+      )
+      expect(asked.out).toContain("한 바퀴 더 / 이대로 승인 / 취소")
+    },
+    CLI_TIMEOUT
+  )
 })

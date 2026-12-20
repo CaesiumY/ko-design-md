@@ -36,6 +36,7 @@ import {
   touchedBeforeApproval,
 } from "./board-prep/approval"
 import { entryCache } from "./board-prep/plan"
+import { remainingBlocks } from "./board-prep/revise-files"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -125,6 +126,9 @@ function ask(cacheDir: string): number {
   }
   if (status === "stale")
     console.log("[approve-board] STALE: the board changed after its approval")
+  const blocks = remainingBlocks(cacheDir)
+  for (const f of blocks)
+    console.log(`[approve-board] BLOCKING ${f.id} ${f.board}: ${f.problem}`)
   for (const row of decisionRows(
     readFileSync(join(cacheDir, DECISIONS), "utf8")
   )) {
@@ -137,7 +141,9 @@ function ask(cacheDir: string): number {
       )
   }
   console.log(
-    "[approve-board] ASK: show the table and ask 추천대로 / 몇 개만 바꾸기 / 취소, then call answer"
+    blocks.length > 0
+      ? "[approve-board] ASK: show the BLOCKING lines at the top and the table; ask 한 바퀴 더 / 이대로 승인 / 취소 together with 추천대로 / 몇 개만 바꾸기 / 고치고 다시"
+      : "[approve-board] ASK: show the table and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
   )
   return 4
 }
