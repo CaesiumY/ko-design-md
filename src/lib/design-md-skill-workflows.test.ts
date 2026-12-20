@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_VALUE_LEDGER_WORKFLOW,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   WORKFLOWS_DIR,
@@ -91,11 +92,22 @@ describe("/design-md saved workflows", () => {
     // A call the name reader cannot read would slip past this check unseen.
     expect(prose().flatMap(unnamedWorkflowCalls)).toEqual([])
     const run = [...new Set(prose().flatMap(workflowNamesIn))]
-    expect(run).toContain(
-      workflowScriptName(readRepoFile(BOARD_PREP_ENV_CHECK_WORKFLOW))
-    )
+    for (const path of [
+      BOARD_PREP_ENV_CHECK_WORKFLOW,
+      BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+    ])
+      expect(run).toContain(workflowScriptName(readRepoFile(path)))
     const saved = scripts().map(({ source }) => workflowScriptName(source))
     expect(run.filter((name) => !saved.includes(name))).toEqual([])
+  })
+
+  // Written straight from the screen records, the ledger is a judgement call:
+  // the agent picks which counted values show the design language.
+  it("writes the value ledger at the judge tier", () => {
+    const source = readRepoFile(BOARD_PREP_VALUE_LEDGER_WORKFLOW)
+    const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
+    expect(tiers.length).toBeGreaterThan(0)
+    expect(new Set(tiers)).toEqual(new Set(["judge"]))
   })
 
   it("holds every script to the tier table, args and the path rules", () => {

@@ -78,31 +78,57 @@ const targetsOf = (plan: CollectPlan): Array<Target> =>
 const sameTarget = (a: Target, b: Target) =>
   a.url === b.url && a.width === b.width
 
-/** The targets a readable marker lists as finished; none for anything else. */
-function finishedIn(markerText: string | null): Array<Target> {
+export interface SetAside extends Target {
+  /** The page's line asking for a security program (`install.ts`). */
+  reason: string
+}
+
+const isTarget = (t: unknown): t is Target =>
+  typeof (t as Target | null)?.url === "string" &&
+  typeof (t as Target | null)?.name === "string" &&
+  typeof (t as Target | null)?.width === "number"
+
+/** One list of a readable marker's targets; none for anything else. */
+function listIn(markerText: string | null, key: "done" | "set_aside") {
   if (markerText === null) return []
   try {
-    const marker = JSON.parse(markerText) as { done?: unknown }
-    if (!Array.isArray(marker.done)) return []
-    return marker.done.filter(
-      (t): t is Target =>
-        typeof t?.url === "string" &&
-        typeof t?.name === "string" &&
-        typeof t?.width === "number"
-    )
+    const list = (JSON.parse(markerText) as Record<string, unknown>)[key]
+    return Array.isArray(list) ? list.filter(isTarget) : []
   } catch {
     return []
   }
 }
 
-/** The pages at widths this plan still owes, given the marker's text (or null). */
+const finishedIn = (markerText: string | null): Array<Target> =>
+  listIn(markerText, "done")
+
+const setAsideIn = (markerText: string | null): Array<SetAside> =>
+  listIn(markerText, "set_aside").filter(
+    (t): t is SetAside => typeof (t as SetAside).reason === "string"
+  )
+
+/**
+ * The pages at widths whose records are the brand's: the marker's `done`
+ * list. A page set aside is not among them and has no record. Whatever reads
+ * the records goes by this list, never by the files in the folder.
+ */
+export function doneTargets(markerText: string | null): Array<Target> {
+  return finishedIn(markerText)
+}
+
+/**
+ * The pages at widths this plan still owes, given the marker's text (or null):
+ * neither finished nor set aside.
+ */
 export function pendingTargets(
   markerText: string | null,
   plan: CollectPlan
 ): Array<Target> {
-  const finished = finishedIn(markerText)
+  // A page set aside is not opened again: the prompt is the site's, and
+  // opening it again would show the same prompt.
+  const settled = [...finishedIn(markerText), ...setAsideIn(markerText)]
   return targetsOf(plan).filter(
-    (target) => !finished.some((done) => sameTarget(done, target))
+    (target) => !settled.some((done) => sameTarget(done, target))
   )
 }
 
@@ -136,19 +162,30 @@ export interface InventoryEntry {
 
 /**
  * The marker to write once these targets are on disk, keeping what the
- * previous marker (its text, or null) already listed.
+ * previous marker (its text, or null) already listed. `setAside` are the
+ * pages that showed an install prompt; they are listed apart, with the line.
  */
 export function doneMarker(
   finished: Array<Target>,
   files: Array<InventoryEntry>,
   finishedAt: string,
-  previousMarkerText: string | null = null
+  previousMarkerText: string | null = null,
+  setAside: Array<SetAside> = []
 ) {
   const earlier = finishedIn(previousMarkerText)
   const added = finished.filter(
     (target) => !earlier.some((done) => sameTarget(done, target))
   )
-  return { finished_at: finishedAt, done: [...earlier, ...added], files }
+  const earlierAside = setAsideIn(previousMarkerText)
+  const addedAside = setAside.filter(
+    (target) => !earlierAside.some((done) => sameTarget(done, target))
+  )
+  return {
+    finished_at: finishedAt,
+    done: [...earlier, ...added],
+    set_aside: [...earlierAside, ...addedAside],
+    files,
+  }
 }
 
 /** The repository's cache folder that holds one entry cache per slug. */

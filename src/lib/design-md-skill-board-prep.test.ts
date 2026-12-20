@@ -34,6 +34,7 @@ import {
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -61,6 +62,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -163,11 +165,15 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
-  // The env check declares its codes in the header's "Exit codes:" sentence,
-  // read up to its full stop across comment lines ("0 …, 3 …, 2 …, 1 failed."),
-  // and returns them from main, or exits 1 on a throw.
-  it("states the env check's exit codes as the script has them", () => {
-    const script = readRepoFile(DESIGN_MD_ENV_CHECK_SCRIPT)
+  // The env check and the value ledger declare their codes in the header's
+  // "Exit codes:" sentence, read up to its full stop across comment lines
+  // ("0 …, 3 …, 2 …, 1 failed."), and return them from main, or exit 1 on a
+  // throw. The research reference states them in the section that runs them.
+  it.each([
+    [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
+    [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
+  ])("states the exit codes of %s as the script has them", (path, section) => {
+    const script = readRepoFile(path)
     const header =
       /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
     expect(header).not.toBe("")
@@ -182,9 +188,7 @@ describe("/design-md board prep wiring", () => {
     expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
 
     const stated = [
-      ...markdownSection(research(), "## 환경 시험").matchAll(
-        /^- \*\*(\d)\*\* —/gm
-      ),
+      ...markdownSection(research(), section).matchAll(/^- \*\*(\d)\*\* —/gm),
     ].map((m) => Number(m[1]))
     expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })

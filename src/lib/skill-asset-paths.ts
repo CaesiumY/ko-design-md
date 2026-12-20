@@ -111,6 +111,8 @@ export const DESIGN_MD_RENDER_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/render-board.ts"
 export const DESIGN_MD_PLACE_CANVAS_SCRIPT =
   ".claude/skills/design-md/scripts/place-canvas.ts"
+export const DESIGN_MD_VALUE_LEDGER_SCRIPT =
+  ".claude/skills/design-md/scripts/value-ledger.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -124,6 +126,11 @@ export const DESIGN_MD_COLLECT_TEST_CACHE =
 // for the same reason as the collector's above. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_ENV_CHECK_TEST_CACHE =
   ".claude/cache/design-md/zz-env-check-test"
+// The entry cache the value ledger's CLI test makes for itself and removes
+// after, for the same reason as the collector's above. Not in
+// `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_VALUE_LEDGER_TEST_CACHE =
+  ".claude/cache/design-md/zz-value-ledger-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -142,6 +149,9 @@ export const WORKFLOWS_DIR = ".claude/workflows"
 // The one-agent check board prep runs before anything else, by this name.
 export const BOARD_PREP_ENV_CHECK_WORKFLOW =
   ".claude/workflows/board-prep-env-check.js"
+// The layer agents that write the value ledger from the screen records.
+export const BOARD_PREP_VALUE_LEDGER_WORKFLOW =
+  ".claude/workflows/board-prep-value-ledger.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -232,6 +242,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -240,6 +251,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_REFERENCES_DIR,
   WORKFLOWS_DIR,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_VALUE_LEDGER_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
