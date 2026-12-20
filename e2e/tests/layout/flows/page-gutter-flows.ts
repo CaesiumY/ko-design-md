@@ -1,20 +1,18 @@
 // Page side gutters as a visitor sees them: where each frame's content starts,
 // measured from the left edge of the viewport on the built page.
-import { expect } from "@playwright/test"
+import { expect } from "../../../fixtures"
 import { catalog } from "../../../support/catalog"
 import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 
 type LayoutContext = Pick<Ui, "page">
 
-/** Below 640px every page frame starts 20px in; from 640px up, 32px. */
-export function pageGutter(viewportWidth: number): number {
-  return viewportWidth < 640 ? 20 : 32
-}
+// Below the sm breakpoint every page frame starts 20px in and a list row adds
+// nothing; from it up, frames start 32px in and a list row adds 16px.
+const SM = 640
 
-/** From 640px up a list row adds its own 16px on top of the page gutter. */
-export function listRowInset(viewportWidth: number): number {
-  return viewportWidth < 640 ? 0 : 16
+function expectedStarts(width: number) {
+  return width < SM ? { gutter: 20, rowInset: 0 } : { gutter: 32, rowInset: 16 }
 }
 
 async function leftOf(locator: Locator): Promise<number> {
@@ -34,7 +32,7 @@ function headerHome(page: Page): Locator {
 }
 
 export async function 홈_여백_확인({ page }: LayoutContext, width: number) {
-  const gutter = pageGutter(width)
+  const { gutter, rowInset } = expectedStarts(width)
   const main = page.getByRole("main")
   const firstRow = main.getByRole("link").first()
 
@@ -56,7 +54,7 @@ export async function 홈_여백_확인({ page }: LayoutContext, width: number) 
   // The logo is the row's first visible decorative element.
   await expectLeft(
     firstRow.locator("[aria-hidden]:visible").first(),
-    gutter + listRowInset(width),
+    gutter + rowInset,
     "the first row's logo"
   )
 }
@@ -89,12 +87,15 @@ export async function 서비스_이름_안_잘림_확인({ page }: LayoutContext
   expect(clipped.cut, "no entry name is cut off").toEqual([])
 }
 
-export async function 본문_여백_확인({ page }: LayoutContext, width: number) {
-  const gutter = pageGutter(width)
+export async function 본문_여백_확인(
+  { page }: LayoutContext,
+  width: number,
+  title: string
+) {
+  const { gutter } = expectedStarts(width)
+  // The title pins which page loaded: a redirect to home would also start 20px in.
+  const heading = page.getByRole("heading", { level: 1, name: title })
+  await expect(heading).toBeVisible()
   await expectLeft(headerHome(page), gutter, "the header")
-  await expectLeft(
-    page.getByRole("heading", { level: 1 }),
-    gutter,
-    "the page title"
-  )
+  await expectLeft(heading, gutter, "the page title")
 }

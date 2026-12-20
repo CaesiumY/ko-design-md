@@ -32,12 +32,16 @@ for (const width of [375, 639, 640]) {
 test.describe("375px 폭의 읽기 페이지 여백", () => {
   test.use({ viewport: { width: 375, height: 900 } })
 
-  for (const path of ["/privacy", "/e2e-없는-주소"]) {
+  const pages = [
+    { path: "/privacy", title: "개인정보 처리방침" },
+    { path: "/e2e-없는-주소", title: "Page not found." },
+  ]
+  for (const { path, title } of pages) {
     test(`${path} 의 본문이 머리글과 같은 여백에서 시작한다`, async ({
       ui,
     }) => {
       await ui.navigation.open(path)
-      await 본문_여백_확인(ui, 375)
+      await 본문_여백_확인(ui, 375, title)
       await 가로_스크롤_없음_확인(ui)
     })
   }
