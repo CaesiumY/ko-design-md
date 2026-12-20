@@ -145,7 +145,7 @@ cd "${repo_root}" && pnpm board-prep:revise user --cache "${repo_root}/.claude/c
 cd "${repo_root}" && pnpm board-prep:check-boards --cache "${repo_root}/.claude/cache/design-md/{slug}" --boards "<name1>,<name2>"
 ```
 
-브라우저 없이 파일을 글로 읽어, 아래 「아트보드 형식」 가운데 글만 보고 알 수 있는 것을 막는다. `@font-face`, 폰트 파일 주소(`.woff`, `.woff2`, `.ttf`, `.otf`, `.eot`), 구글 폰트가 아닌 `<link>`, 올린 자산 주소(`/_blob/…`)가 아닌 그림, `data:` URI, `<iframe>`, `<object>`, `<embed>`, `support.js` 줄이 없는 것, 읽을 수 없는 `$preview` 다. 브랜드가 서빙하는 폰트 파일이 보드에 걸리지 않게 하는 자리가 여기다. 장마다 `{name}.dc.html: blocks=N` 한 줄과 그 아래 `BLOCK` 줄을 찍는다. `--boards` 를 주지 않으면 폴더의 아트보드를 모두 본다.
+브라우저 없이 파일을 글로 읽어, 아래 「아트보드 형식」 가운데 글만 보고 알 수 있는 것을 막는다. `@font-face`, 폰트 파일 주소(`.woff`, `.woff2`, `.ttf`, `.otf`, `.eot`), 구글 폰트가 아닌 `<link>`, `@import`(구글 폰트 시트여도), 올린 자산 주소(`/_blob/…`)가 아닌 그림, 그 밖에 올린 자산 주소가 아닌 불러오는 주소(`src`, `srcset` 의 후보마다, `poster`, SVG `<image>` 의 `href`, `style` 속성과 `<style>` 의 CSS `url(…)`. `#` 로 시작하는 문서 안 조각과 `<a href>` 는 된다), `data:` URI, `<iframe>`, `<object>`, `<embed>`, `support.js` 줄이 없는 것, 읽을 수 없는 `$preview` 다. 브랜드가 서빙하는 폰트 파일이 보드에 걸리지 않게 하는 자리가 여기다. 장마다 `{name}.dc.html: blocks=N` 한 줄과 그 아래 `BLOCK` 줄을 찍는다. `--boards` 를 주지 않으면 폴더의 아트보드를 모두 본다.
 
 종료 코드의 뜻:
 

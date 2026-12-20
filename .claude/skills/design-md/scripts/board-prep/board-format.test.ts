@@ -62,4 +62,97 @@ describe("artboard format check", () => {
       checkArtboardFormat(sample.replace(/data-props='[^']*'/, ""))
     ).toEqual(["no readable data-props on the data-dc-script script"])
   })
+
+  const NETWORK =
+    "the board loads only Google Fonts css2 links and the asset table's /_blob/ addresses"
+
+  it("blocks an @import, even of a Google Fonts sheet", () => {
+    const html = withHead(
+      `<style>@import url("https://fonts.googleapis.com/css2?family=Inter");</style>`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      "an @import rule: the board loads fonts only from Google Fonts css2 links",
+    ])
+  })
+
+  it.each([
+    [
+      "a style attribute",
+      `<div style="background:url('https://brand.test/hero.jpg')"></div>`,
+      "https://brand.test/hero.jpg",
+    ],
+    [
+      "a style block",
+      `<style>.hero{background-image:url(/img/hero.png)}</style>`,
+      "/img/hero.png",
+    ],
+  ])("blocks a url() picture in %s", (_where, markup, address) => {
+    const html = sample.replace("<header", `${markup}<header`)
+    expect(checkArtboardFormat(html)).toEqual([`a url(${address}): ${NETWORK}`])
+  })
+
+  it("passes a url() at an upload address and an SVG fragment", () => {
+    const html = sample.replace(
+      "<header",
+      `<div style="background:url('/_blob/abc')"></div><svg aria-hidden="true"><rect fill="url(#g)"/></svg><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([])
+  })
+
+  it.each([
+    [
+      `<img src="/_blob/a" srcset="/_blob/a 1x, https://brand.test/a@2x.png 2x" alt="">`,
+      "https://brand.test/a@2x.png",
+    ],
+    [
+      `<picture><source srcset="/img/a.webp"><img src="/_blob/a" alt=""></picture>`,
+      "/img/a.webp",
+    ],
+    [
+      `<svg aria-hidden="true"><image href="https://brand.test/a.png"/></svg>`,
+      "https://brand.test/a.png",
+    ],
+    [
+      `<svg aria-hidden="true"><image xlink:href="/img/a.png"/></svg>`,
+      "/img/a.png",
+    ],
+    [
+      `<video poster="/img/poster.jpg" src="/_blob/v"></video>`,
+      "/img/poster.jpg",
+    ],
+    [`<script src="https://cdn.test/x.js"></script>`, "https://cdn.test/x.js"],
+  ])("blocks an address outside /_blob/ in %s", (markup, address) => {
+    const html = sample.replace("<header", `${markup}<header`)
+    expect(checkArtboardFormat(html)).toEqual([
+      `an address ${address}: ${NETWORK}`,
+    ])
+  })
+
+  it("passes every candidate at an upload address and a link inside the board", () => {
+    const html = sample.replace(
+      "<header",
+      `<img src="/_blob/a" srcset="/_blob/a 1x, /_blob/b 2x" alt=""><a href="https://brand.test/">브랜드</a><svg aria-hidden="true"><use href="#icon"/></svg><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([])
+  })
+
+  it("blocks a url() written with &quot; and a Google Fonts host outside a link", () => {
+    const html = sample.replace(
+      "<header",
+      `<div style="background:url(&quot;/img/a.png&quot;)"></div><img src="/_blob/a" srcset="https://fonts.gstatic.com/a.png 2x" alt=""><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `an address https://fonts.gstatic.com/a.png: ${NETWORK}`,
+      `a url(/img/a.png): ${NETWORK}`,
+    ])
+  })
+
+  it("does not read a script's new URL( as a CSS url()", () => {
+    const html = sample.replace(
+      "class Component extends DCLogic {",
+      'class Component extends DCLogic {\n  host() { return new URL("https://brand.test/").host }'
+    )
+    expect(html).not.toBe(sample)
+    expect(checkArtboardFormat(html)).toEqual([])
+  })
 })
