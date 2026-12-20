@@ -172,8 +172,7 @@ Emit each as e.g. ``{"severity":"warn","section":"kyobobook — device mock","fi
 
 Items 1–5 all score what the preview **renders**. None scores how much of the screen is explanation
 of it. remember passed every item at 2/2 — 10/10 — while 61% of its rendered text was captions
-restating `services/remember.md`. The reviewer did not err; the axis did not exist. Adds **no
-points** — append one `warn` per gap.
+restating `services/remember.md`. This section adds **no points** — append one `warn` per gap.
 
 A preview carries **no design-explanation caption**. The demo's own text is not in question — the
 hero's brand name, slogan and CTA, zone titles, the copy inside each component and screen reproduction. Any
@@ -203,9 +202,8 @@ reason a caption goes. It goes because **a preview demonstrates and the md state
   reaches it.
 - **What the md cannot say either.** Which token a demo borrowed because the md specifies none, how
   a value the md does not record was drawn, how the dark theme was interpreted, a responsive
-  behaviour, an accessibility caveat. These kinds were once allowed and no longer are (#499):
-  lg-electronics carried twelve such notes — one of them extended to answer a review that asked for
-  an assumption to be disclosed — and the next round deleted all twelve. Ask for the sentence to go.
+  behaviour, an accessibility caveat. These are design-explanation captions too. Ask for the
+  sentence to go.
 - **An assumption is a label, not a sentence.** Where a demo rests on a value the md does not give,
   the disclosure is a short label on the element itself — a state label reading `활성 (가정)`. When
   the element sits inside a mock's `.screen`, the label goes on the cell's label or state label
