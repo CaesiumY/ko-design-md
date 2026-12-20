@@ -232,6 +232,15 @@ describe("approve-board.ts", () => {
         asked.out.indexOf("DECISION")
       )
       expect(asked.out).toContain("한 바퀴 더 / 이대로 승인 / 취소")
+
+      const unasked = run("answer", "--cache", cache)
+      expect(unasked.status).toBe(4)
+      expect(unasked.out).toContain("BLOCKING r3-1-app-01 Main")
+      expect(existsSync(doc)).toBe(false)
+
+      const kept = run("answer", "--cache", cache, "--with-blocking")
+      expect(kept.status).toBe(0)
+      expect(existsSync(doc)).toBe(true)
     },
     CLI_TIMEOUT
   )

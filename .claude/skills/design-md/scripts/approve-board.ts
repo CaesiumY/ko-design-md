@@ -6,14 +6,16 @@
 // Usage:
 //   tsx approve-board.ts ask --cache <repo>/.claude/cache/design-md/{slug}
 //   tsx approve-board.ts answer --cache <same> [--change <id>=<key>,...]
+//     [--with-blocking]
 //   tsx approve-board.ts published --cache <same> --from <folder>
 //
 // Exit codes: 0 approved (ask: the kept approval covers the board as it is;
 // answer: written; published: every file matches), 4 ask the user (ask: the
-// table is printed; answer: a change cannot be taken; published: files
-// differ), 3 entry files changed before approval, 2 a bad call or a table
-// without the logo pick the entry waits for, 1 failed. When the logo waits
-// for approval, `answer` prints a `LOGO` line naming the picked file.
+// table is printed; answer: a change cannot be taken, or blocking findings
+// are left and --with-blocking was not given; published: files differ),
+// 3 entry files changed before approval (ask and answer), 2 a bad call or a
+// table without the logo pick the entry waits for, 1 failed. When the logo
+// waits for approval, `answer` prints a `LOGO` line naming the picked file.
 
 import { execFileSync } from "node:child_process"
 import {
@@ -128,6 +130,25 @@ function touched(cacheDir: string): Array<string> {
   )
 }
 
+// Both ask and answer stop here: an entry file written before approval is
+// found however long the user took between the two calls.
+function stopForTouched(cacheDir: string): boolean {
+  const changed = touched(cacheDir)
+  for (const path of changed) console.log(`[approve-board] TOUCHED ${path}`)
+  if (changed.length > 0)
+    console.log(
+      "[approve-board] STOP: nothing under services/ or public/ is written before approval"
+    )
+  return changed.length > 0
+}
+
+function printBlocks(cacheDir: string) {
+  const blocks = remainingBlocks(cacheDir)
+  for (const f of blocks)
+    console.log(`[approve-board] BLOCKING ${f.id} ${f.board}: ${f.problem}`)
+  return blocks
+}
+
 function ask(cacheDir: string): number {
   const board = hashedBoard(cacheDir)
   const status = approvalStatus(
@@ -140,19 +161,10 @@ function ask(cacheDir: string): number {
     )
     return 0
   }
-  const changed = touched(cacheDir)
-  if (changed.length > 0) {
-    for (const path of changed) console.log(`[approve-board] TOUCHED ${path}`)
-    console.log(
-      "[approve-board] STOP: nothing under services/ or public/ is written before approval"
-    )
-    return 3
-  }
+  if (stopForTouched(cacheDir)) return 3
   if (status === "stale")
     console.log("[approve-board] STALE: the board changed after its approval")
-  const blocks = remainingBlocks(cacheDir)
-  for (const f of blocks)
-    console.log(`[approve-board] BLOCKING ${f.id} ${f.board}: ${f.problem}`)
+  const blocks = printBlocks(cacheDir)
   for (const row of decisionRows(
     readFileSync(join(cacheDir, DECISIONS), "utf8")
   )) {
@@ -172,7 +184,18 @@ function ask(cacheDir: string): number {
   return 4
 }
 
-function answer(cacheDir: string, changes: Record<string, string>): number {
+function answer(
+  cacheDir: string,
+  changes: Record<string, string>,
+  withBlocking: boolean
+): number {
+  if (stopForTouched(cacheDir)) return 3
+  if (!withBlocking && printBlocks(cacheDir).length > 0) {
+    console.log(
+      "[approve-board] ASK: blocking findings are left; approve only after the user picks 이대로 승인, with --with-blocking"
+    )
+    return 4
+  }
   const text = readFileSync(join(cacheDir, DECISIONS), "utf8")
   const { choices, problems } = resolveChoices(text, changes)
   if (problems.length > 0) {
@@ -216,7 +239,9 @@ function published(cacheDir: string, from: string): number {
 }
 
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
+  const [mode, ...given] = process.argv.slice(2)
+  const withBlocking = given.includes("--with-blocking")
+  const rest = given.filter((arg) => arg !== "--with-blocking")
   const flags: Record<string, string> = {}
   for (let i = 0; i < rest.length; i += 2) {
     const flag = rest[i] ?? ""
@@ -242,10 +267,11 @@ function main(): number {
     flags.bad === undefined &&
     "--cache" in flags &&
     Object.keys(flags).every((f) => allowed[mode]?.includes(f)) &&
-    (mode !== "published" || "--from" in flags)
+    (mode !== "published" || "--from" in flags) &&
+    (mode === "answer" || !withBlocking)
   if (!ok) {
     console.error(
-      "[approve-board] usage: ask --cache <entry cache> | answer --cache <entry cache> [--change <id>=<key>,...] | published --cache <entry cache> --from <folder>"
+      "[approve-board] usage: ask --cache <entry cache> | answer --cache <entry cache> [--change <id>=<key>,...] [--with-blocking] | published --cache <entry cache> --from <folder>"
     )
     return 2
   }
@@ -287,7 +313,7 @@ function main(): number {
     console.error(`[approve-board] ${(error as Error).message}`)
     return 2
   }
-  return answer(cacheDir, changes)
+  return answer(cacheDir, changes, withBlocking)
 }
 
 try {
