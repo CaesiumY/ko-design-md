@@ -117,6 +117,10 @@ export const DESIGN_MD_RESEARCH_DIGEST_SCRIPT =
   ".claude/skills/design-md/scripts/research-digest.ts"
 export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/after-research.ts"
+export const DESIGN_MD_BOARD_LIST_SCRIPT =
+  ".claude/skills/design-md/scripts/board-list.ts"
+export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
+  ".claude/skills/design-md/scripts/check-boards.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -175,6 +179,12 @@ export const BOARD_PREP_EXTRACT_WORKFLOW =
 // The skill does not run it yet either.
 export const BOARD_PREP_REFUTE_WORKFLOW =
   ".claude/workflows/board-prep-refute.js"
+// The board brief (decision candidates and the board list) and the artboard
+// authors. The skill runs neither yet; they switch on with the step that
+// reads the board.
+export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
+export const BOARD_PREP_ARTBOARDS_WORKFLOW =
+  ".claude/workflows/board-prep-artboards.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -268,6 +278,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -280,6 +292,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
   BOARD_PREP_EXTRACT_WORKFLOW,
   BOARD_PREP_REFUTE_WORKFLOW,
+  BOARD_PREP_BRIEF_WORKFLOW,
+  BOARD_PREP_ARTBOARDS_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

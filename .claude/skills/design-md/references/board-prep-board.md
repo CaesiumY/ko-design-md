@@ -4,7 +4,7 @@
 
 이 문서가 아트보드 파일 형식과 캔버스 색인 형식의 정본이다. 아트보드를 쓰거나 고치는 에이전트, 캔버스에 자리를 놓는 스크립트, 보드를 그려 재는 스크립트가 모두 이 문서의 규칙을 따른다.
 
-지금 있는 것은 부품이다. 캔버스에 자리를 놓는 명령과 보드를 로컬에서 그려 재는 명령이 있고, `SKILL.md` 는 아직 이 문서를 가리키지 않는다. 아트보드를 쓰는 단계가 붙을 때 그 단계가 이 문서로 보낸다.
+지금 있는 것은 부품이다. 보드 명세와 아트보드를 쓰는 워크플로 둘, 장 목록을 검사하는 명령, 아트보드 형식을 검사하는 명령, 캔버스에 자리를 놓는 명령, 보드를 로컬에서 그려 재는 명령이 있고, `SKILL.md` 는 아직 이 문서를 가리키지 않는다. 보드를 읽는 단계(검수)가 붙을 때 그 단계가 이 문서로 보내고 워크플로도 그때 켠다. 에이전트만 돌고 결과는 쓰이지 않는 구간을 두지 않으려는 것이다.
 
 ## 파일이 놓이는 곳
 
@@ -12,10 +12,72 @@
 
 | 파일                                                    | 쓰는 것                        | 내용                                          |
 | ------------------------------------------------------- | ------------------------------ | --------------------------------------------- |
+| `board-prep/board-brief/decisions.json` | 보드 명세 에이전트 | 결정 후보. 결정마다 선택지, 정책 판정, 추천안 |
+| `board-prep/board-brief/boards.json` | 보드 명세 에이전트 | 장 목록. 줄, 장 이름, 번호, 제목, 종류, 등급 |
+| `board-prep/board-brief/brief.md` | 보드 명세 에이전트 | 보드 명세. 절 (1)~(7) |
+| `board-prep/board-brief/artboards.json` | `pnpm board-prep:board-list` | 아트보드 워크플로의 인자. 등급별 장 목록 |
+| `board-prep/board-brief/layout.json` | `pnpm board-prep:board-list` | 캔버스 자리 놓기의 줄 계획(`--layout`) |
 | `board-prep/board-src/project/{name}.dc.html`           | 아트보드를 쓰는 에이전트       | 아트보드 한 장. 형식은 아래 「아트보드 형식」 |
 | `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
 | `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
 | `board-prep/board-render/out/{name}/{name}.png`         | `pnpm board-prep:render`       | 한 장의 화면, 루트 크기 그대로                |
+
+## 보드 명세와 결정 후보
+
+워크플로 `board-prep-brief` 의 에이전트 하나(깊은 판단 등급)가 값 정본(`board-prep/ledger/tokens.json`)과 화면 수집의 완료 표지를 읽고, 조사 리포트가 있으면 함께 읽어 위 표의 세 파일을 쓴다. 인자는 `dir`(항목별 캐시), `repo`(저장소 루트), `report`(조사 리포트의 캐시 기준 경로, 없으면 빈 글)다. 명세의 절과 결정 후보 파일의 꼴은 `board-prep/templates/artboard-author-and-revise.md` 의 「보드 명세가 갖출 절」을 따른다.
+
+장 목록은 장마다 종류(`kind`)와 등급(`tier`)을 적는다. 고정 장은 종류마다 한 장이고, 브랜드별 장은 수집한 화면마다 화면 재현 한 장과 로고 한 장이다.
+
+| 종류 | 장 | 등급 |
+| --- | --- | --- |
+| `main` | 대표 | 읽기 |
+| `published` | 발행값 | 읽기 |
+| `observed-colors` | 관측한 색 | 읽기 |
+| `typography` | 글자 | 읽기 |
+| `shape` | 모양 | 읽기 |
+| `components` | 컴포넌트 | 판단 |
+| `voice` | 말투 | 읽기 |
+| `decisions` | 결정 | 판단 |
+| `captures` | 캡처 | 읽기 |
+| `logo` | 로고 | 읽기 |
+| `screen` | 화면 재현. `done.json` 의 화면(`screen` 에 그 `name`)마다 한 장 | 판단 |
+| `extra` | 그 밖에 이 브랜드에 필요한 장 | 읽기 |
+
+보드가 지은 이름에는 `(보드 명명)`, 값 정본에 없어 보드가 정해 그린 값에는 `(가정)` 표지를 단다.
+
+## 장 목록 검사
+
+```bash
+cd "${repo_root}" && pnpm board-prep:board-list --cache "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+장 목록이 위 표를 지키는지(고정 장이 하나씩 있는가, 종류마다 맞는 등급인가, 수집한 화면마다 화면 재현이 한 장인가, 첫 줄이 `Main` 한 장인가, 이름과 번호가 겹치지 않는가)와, 결정 후보의 결정마다 선택지가 둘 이상이고 추천안이 그 가운데 하나이고 정책 판정이 "허용", "정책 위반", "정책이 말하지 않음" 가운데 하나인지 본다. 둘 다 지나면 `artboards.json`(`judge_boards`, `read_boards`)과 `layout.json` 을 쓴다.
+
+종료 코드의 뜻:
+
+- **0** — 둘 다 지났고 두 파일을 썼다.
+- **2** — 잘못 불렀거나, 장 목록이나 결정 후보 파일이 없다.
+- **4** — 어긴 규칙이 있다. `BLOCK` 줄이 하나씩 말한다. 아무것도 쓰지 않는다.
+- **1** — 스크립트가 실패했다.
+
+## 아트보드 그리기
+
+워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
+
+## 아트보드 형식 검사
+
+```bash
+cd "${repo_root}" && pnpm board-prep:check-boards --cache "${repo_root}/.claude/cache/design-md/{slug}" --boards "<name1>,<name2>"
+```
+
+브라우저 없이 파일을 글로 읽어, 아래 「아트보드 형식」 가운데 글만 보고 알 수 있는 것을 막는다. `@font-face`, 폰트 파일 주소(`.woff`, `.woff2`, `.ttf`, `.otf`, `.eot`), 구글 폰트가 아닌 `<link>`, 올린 자산 주소(`/_blob/…`)가 아닌 그림, `data:` URI, `<iframe>`, `<object>`, `<embed>`, `support.js` 줄이 없는 것, 읽을 수 없는 `$preview` 다. 브랜드가 서빙하는 폰트 파일이 보드에 걸리지 않게 하는 자리가 여기다. 장마다 `{name}.dc.html: blocks=N` 한 줄과 그 아래 `BLOCK` 줄을 찍는다. `--boards` 를 주지 않으면 폴더의 아트보드를 모두 본다.
+
+종료 코드의 뜻:
+
+- **0** — 모든 장이 지났다.
+- **2** — 잘못 불렀거나, 이름이 틀렸거나, 폴더에 그 아트보드가 없다.
+- **4** — `BLOCK` 줄이 있는 장이 하나 이상 있다.
+- **1** — 스크립트가 실패했다.
 
 ## 캔버스에 자리 놓기
 
