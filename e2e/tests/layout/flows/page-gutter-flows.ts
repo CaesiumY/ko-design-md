@@ -9,10 +9,13 @@ type LayoutContext = Pick<Ui, "page">
 type NameClipContext = Pick<Ui, "page" | "navigation">
 
 // Home frames (header, hero, list section). Below the sm breakpoint they start
-// 20px in and a list row adds nothing; from it up, 32px and a row adds 16px.
+// 20px in and a list row adds nothing; from sm up to lg, 32px and a row adds
+// 16px. From lg the list switches to its desktop row, which these do not cover.
 const SM = 640
+const LG = 1024
 
 function expectedStarts(width: number) {
+  if (width >= LG) throw new Error(`no expected gutter for ${width}px (lg+)`)
   return width < SM ? { gutter: 20, rowInset: 0 } : { gutter: 32, rowInset: 16 }
 }
 
