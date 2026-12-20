@@ -37,8 +37,8 @@ export function UsageGuide() {
         <Step label="2-A">
           AI 대화창에 요청 한 줄을 쓰고, 복사한 내용을 붙여 넣거나 파일을
           첨부합니다.
-          {/* Says "DESIGN.md", not the saved name: in a chat the text is already in
-              front of the model. A maintainer decision; keep it as written. */}
+          {/* The sentence assumes a chat that already has a screen and the text in front of
+              the model, hence "DESIGN.md". A maintainer decision; keep it as written. */}
           <span className="mt-1.5 block text-foreground">
             예: 아래 DESIGN.md 대로 지금 화면을 다시 디자인해 줘. 기능은 그대로
             둬.
