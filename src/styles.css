@@ -154,9 +154,8 @@
 @layer base {
   /* Base side gutter of every centred page container (header, hero, home
      list, footer, detail and standing pages), so the frames line up.
-     Containers read it with px-(--page-gutter). From sm up the standing pages
-     and 404 override it with sm:px-4 and do not follow the sm value below.
-     page-gutter.test.ts holds both rules. */
+     Containers read it with px-(--page-gutter); page-gutter.test.ts holds
+     the rule and the one breakpoint override it allows. */
   :root {
     --page-gutter: 1.25rem;
     @variant sm {

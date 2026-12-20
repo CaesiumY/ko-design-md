@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest"
 
 // A centred page container is a class list with `mx-auto` and a `max-w-*`
 // width. Its base side padding comes only from `--page-gutter`
-// (src/styles.css). The one breakpoint override allowed is `sm:px-4`, which
-// keeps the narrow reading pages (standing pages, 404) at 16px from 640px up;
-// those pages do not follow a change to the variable's sm value.
-// Only `className="…"` literals are read: classes passed through `cn(…)`,
-// `{"…"}` or a template literal are not checked.
+// (src/styles.css). The one breakpoint override allowed, on any frame, is
+// `sm:px-4`; today the standing pages and 404 use it to stay at 16px from
+// 640px up, so they do not follow a change to the variable's sm value.
+// Not checked: classes outside `className="…"` literals (`cn(…)`, `{"…"}`,
+// template literals) and paddings that are not px/pl/pr/ps/pe, such as `p-4`,
+// `!px-4` or `[padding-inline:1rem]`.
 const GUTTER = "px-(--page-gutter)"
 const ALLOWED_OVERRIDES = new Set(["sm:px-4"])
 const SIDE_PADDING = /^-?(px|pl|pr|ps|pe)-/
@@ -36,7 +37,7 @@ describe("findGutterViolations", () => {
     expect(findGutterViolations(source)).toEqual([])
   })
 
-  it("passes the allowed sm:px-4 override of the reading pages", () => {
+  it("passes the one allowed override, sm:px-4", () => {
     const source = `<section className="mx-auto max-w-2xl ${GUTTER} sm:px-4">`
     expect(findGutterViolations(source)).toEqual([])
   })
