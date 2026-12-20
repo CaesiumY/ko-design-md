@@ -191,6 +191,10 @@ export const BOARD_PREP_REFUTE_WORKFLOW =
 export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
 export const BOARD_PREP_ARTBOARDS_WORKFLOW =
   ".claude/workflows/board-prep-artboards.js"
+// The board review's four axes and the merge into a round file. The skill
+// does not run it yet; it switches on with the step that reads the round file.
+export const BOARD_PREP_REVIEW_WORKFLOW =
+  ".claude/workflows/board-prep-review.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
