@@ -212,14 +212,12 @@ export const BOARD_PREP_ENV_CHECK_WORKFLOW =
 // The layer agents that write the value ledger from the screen records.
 export const BOARD_PREP_VALUE_LEDGER_WORKFLOW =
   ".claude/workflows/board-prep-value-ledger.js"
-// Research design and per-angle extraction. The skill runs neither yet; they
-// switch on with the step that reads their output.
+// Research design and per-angle extraction, each round of the research half.
 export const BOARD_PREP_RESEARCH_DESIGN_WORKFLOW =
   ".claude/workflows/board-prep-research-design.js"
 export const BOARD_PREP_EXTRACT_WORKFLOW =
   ".claude/workflows/board-prep-extract.js"
 // Clustering, the refute lenses and the absence re-checks, per claim bundle.
-// The skill does not run it yet either.
 export const BOARD_PREP_REFUTE_WORKFLOW =
   ".claude/workflows/board-prep-refute.js"
 // The gap check after each round's adoption: the next round's tasks.
@@ -228,8 +226,7 @@ export const BOARD_PREP_GAPS_WORKFLOW = ".claude/workflows/board-prep-gaps.js"
 export const BOARD_PREP_REPORT_WORKFLOW =
   ".claude/workflows/board-prep-report.js"
 // The board brief (decision candidates and the board list) and the artboard
-// authors. The skill runs neither yet; they switch on with the step that
-// reads the board.
+// authors, the first steps of the board half.
 export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
 export const BOARD_PREP_ARTBOARDS_WORKFLOW =
   ".claude/workflows/board-prep-artboards.js"
