@@ -24,6 +24,7 @@ import {
 import { defined } from "./defined"
 import {
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
@@ -75,6 +76,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -98,6 +100,26 @@ describe("/design-md board prep wiring", () => {
     expect(compare, "4c must run the comparison").toBeGreaterThan(-1)
     expect(compare).toBeLessThan(ask)
     expect(stage).toContain(DESIGN_MD_BOARD_PREP_RESEARCH)
+  })
+
+  // A board the skill built is approved from the local files: the table and
+  // the approval come from the approval script, run before the question, and
+  // the stage never fetches that board back from the artifact.
+  it("asks for a built board's approval through the approval script", () => {
+    const stage = markdownSection(skill(), "### Stage 4c —")
+    const table = stage.indexOf("pnpm board-prep:approve ask")
+    const ask = stage.indexOf("추천대로 / 몇 개만 바꾸기 / 취소")
+    const answer = stage.indexOf("pnpm board-prep:approve answer")
+    expect(table, "4c must print the decision table").toBeGreaterThan(-1)
+    expect(ask, "4c must ask the one approval question").toBeGreaterThan(table)
+    expect(answer, "4c must keep the answer").toBeGreaterThan(ask)
+    expect(stage).toContain(DESIGN_MD_BOARD_PREP_BOARD)
+  })
+
+  it("points 4b2 at both board prep references", () => {
+    expect(markdownSection(skill(), "### Stage 4b2 —")).toContain(
+      DESIGN_MD_BOARD_PREP_BOARD
+    )
   })
 
   it("points 4b2 at the research reference", () => {
@@ -274,6 +296,28 @@ describe("/design-md board prep board reference", () => {
       expect(declared.length).toBeGreaterThan(0)
       expect([...stated].sort(), heading).toEqual([...declared].sort())
     }
+  })
+
+  // The approval script declares its codes in an "Exit codes:" sentence, as
+  // the research-side scripts do; the board reference states them.
+  it("states the approval script's exit codes as it declares them", () => {
+    const script = readRepoFile(DESIGN_MD_APPROVE_BOARD_SCRIPT)
+    const header =
+      /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
+    const declared = [...header.matchAll(/(?:^|[:,;] |\/\/ |\) )(\d) /gm)].map(
+      (m) => Number(m[1])
+    )
+    const returned = [
+      ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
+    ].map((m) => Number(m[1] ?? m[2]))
+    expect(declared.length).toBeGreaterThan(0)
+    expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
+    const stated = [
+      ...markdownSection(board(), "## 보드 승인").matchAll(
+        /^- \*\*(\d)\*\* —/gm
+      ),
+    ].map((m) => Number(m[1]))
+    expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })
 
   it("states the placement numbers the placer uses", () => {

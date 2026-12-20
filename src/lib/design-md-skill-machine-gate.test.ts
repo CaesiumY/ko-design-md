@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest"
+import {
+  APPROVAL_FILE,
+  DECISIONS_DOCUMENT,
+} from "../../.claude/skills/design-md/scripts/board-prep/approval"
 import { DIGEST_FILE } from "../../.claude/skills/design-md/scripts/board-prep/digest"
 import { captured, defined } from "./defined"
 // Derived, not restated: the skeleton is checked against the same list the
@@ -910,6 +914,35 @@ describe("/design-md machine gates", () => {
     )
   })
 
+  // The board approval writes the approved decisions; the draft author and
+  // reviewer receive them in one field of the same name. Joined end to end:
+  // the file the script writes, the field both dispatches pass with "none"
+  // for a run without a built board, and the field each agent receives.
+  it("wires the approved decisions from the approval to the author and reviewer", () => {
+    const handed = (from: string, to: string) =>
+      captured(
+        defined(
+          /^decisions_path: (.+)$/m.exec(skillBetween(from, to)),
+          `${from} passing decisions_path`
+        ),
+        1
+      )
+    for (const value of [
+      handed("### 6a. Dispatch", "### 6a2."),
+      handed("### 6b. Dispatch", "### 6c."),
+    ]) {
+      expect(value).toContain(`/${DECISIONS_DOCUMENT} when`)
+      expect(value).toContain('"none"')
+    }
+    for (const path of [DESIGN_MD_AUTHOR_AGENT, DESIGN_MD_REVIEWER_AGENT]) {
+      const agent = readRepoFile(path)
+      expect(
+        markdownSection(agent, "## What you receive"),
+        `${path} does not receive decisions_path`
+      ).toContain("`decisions_path`")
+    }
+  })
+
   // The skill's prose sends comparing the finished preview back against the
   // board to Stage 12. Prose naming a stage is the only pointer a reader has;
   // when the stage does not carry it, the reader believes the comparison is
@@ -932,6 +965,11 @@ describe("/design-md machine gates", () => {
         stage12
       )?.[0] ?? ""
     expect(step, "the cross-check must be its own numbered step").not.toBe("")
+    // It runs for a board the skill built too, which leaves no
+    // design_board_paths behind: its approval file is the trigger.
+    const trigger = step.slice(0, step.indexOf("otherwise"))
+    expect(trigger).toContain("design_board_paths")
+    expect(trigger).toContain(APPROVAL_FILE)
 
     // Its cross-reference has to resolve. A pointer naming a stage that does
     // not hold the thing is the exact defect this step exists to end, so the

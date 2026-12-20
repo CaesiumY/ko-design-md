@@ -18,6 +18,7 @@ You are a design.md author. You translate brand research into a Stitch v0.1-form
 - `lang` — always `ko`. An entry is one Korean design.md; there is no second-language file.
 - `research_path` — absolute path to research.md
 - `oklch_table_path` — absolute path to the colour table: the hex, `rgb()` and `rgba()` colours of board prep's value ledger (or, when no ledger was written, of research.md), already converted to OKLCH
+- `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `prior_review_path` — absolute path to `review-{N-1}.json` if this is a revision pass; null on the first pass
 - `format_reference_path` — `.claude/skills/design-md/references/stitch-format.md`
 - `demo_paths` — *optional* array of `services/*.md` paths to read for editorial tone only. May be empty when no suitable reference exists; in that case rely on `format_reference_path` for structure and use editorial judgment for register. When provided, read for register only — your draft always uses English Stitch standard headings (`## Brand & Style`, `## Colors`, etc.) regardless of body language, and never copies a peer entry's section structure verbatim.
@@ -118,7 +119,7 @@ Three token conventions are worth loading before you write the frontmatter token
 
 ## How to work
 
-1. `Read` `research.md` first — understand what's known, what's inferred, what's missing. Then `Read` `oklch_table_path`.
+1. `Read` `research.md` first — understand what's known, what's inferred, what's missing. Then `Read` `oklch_table_path`. If `decisions_path` is not `"none"`, `Read` it next: each decision there is settled. Follow the chosen option without asking again and without weighing the options it lists against research.md; where research.md and a decision disagree on what the entry carries, the decision wins and research.md supplies the values and citations.
 2. `Read` `format_reference_path` and one `demo_paths` entry for editorial register reference (not section structure).
 3. If `prior_review_path` is provided, `Read` it carefully. The `issues[]` array tells you exactly what to fix. Address every `severity: block` issue and as many `severity: warn` issues as feasible.
 4. Decide section content. For each Stitch section, draw evidence from research.md citations. If research has no evidence for a section (e.g. no public shadow system), write one short line documenting the gap (`(no published elevation system; observed shadows are minimal)`) — do not delete the section.

@@ -4,7 +4,7 @@
 
 이 문서가 아트보드 파일 형식과 캔버스 색인 형식의 정본이다. 아트보드를 쓰거나 고치는 에이전트, 캔버스에 자리를 놓는 스크립트, 보드를 그려 재는 스크립트가 모두 이 문서의 규칙을 따른다.
 
-지금 있는 것은 부품이다. 보드 명세와 아트보드를 쓰는 워크플로 둘, 장 목록을 검사하는 명령, 아트보드 형식을 검사하는 명령, 캔버스에 자리를 놓는 명령, 보드를 로컬에서 그려 재는 명령이 있고, `SKILL.md` 는 아직 이 문서를 가리키지 않는다. 보드를 읽는 단계(검수)가 붙을 때 그 단계가 이 문서로 보내고 워크플로도 그때 켠다. 에이전트만 돌고 결과는 쓰이지 않는 구간을 두지 않으려는 것이다.
+`SKILL.md` 의 Stage 4b2 가 조사 뒤에 이 문서로 보내 보드를 짓고(아래 「보드 만들기」), Stage 4c 가 이 문서의 「보드 승인」으로 사용자에게 보드와 결정을 한 번에 승인받는다. 첫 질문에서 번들이나 보드를 가져온 온보딩은 보드를 짓지 않는다. 가져온 것이 승인 대상이다.
 
 ## 파일이 놓이는 곳
 
@@ -21,6 +21,22 @@
 | `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
 | `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
 | `board-prep/board-render/out/{name}/{name}.png`         | `pnpm board-prep:render`       | 한 장의 화면, 루트 크기 그대로                |
+| `board-prep/published/` | 메인 대화 | 게시한 아티팩트에서 다시 받은 파일. 로컬과 같은지 맞대는 데만 쓴다 |
+| `board-prep/approval.json` | `pnpm board-prep:approve answer` | 승인 파일. 승인한 보드 파일의 해시와 고른 결정 |
+| `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자와 검토자에게 `decisions_path` 로 넘어간다 |
+
+## 보드 만들기
+
+Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다 끝났다는 표지가 남아, 끊긴 실행을 다시 부르면 표지가 있는 단계를 건너뛴다.
+
+1. 워크플로 `board-prep-brief` 를 부른다(아래 「보드 명세와 결정 후보」). 표지는 `board-brief/artboards.json` 이다. 그 파일이 있으면 건너뛴다.
+2. 장 목록 검사가 워크플로 안에서 통과하지 못했으면 메인 대화가 `pnpm board-prep:board-list` 를 다시 돌려 막힌 줄을 사용자에게 보이고 멈춘다(캐시는 남긴다).
+3. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
+4. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 3 을 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
+5. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
+6. 보드를 게시한다(아래 「게시」).
+
+워크플로는 환경 시험과 같이 이름으로 부르고, `not found` 로 거절되면 `scriptPath` 로 부른다. 호출이 거절되거나 오류로 끝나면 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다). 이 모든 단계는 항목별 캐시에만 쓴다. 승인 전에는 `services/` 와 `public/` 에 아무것도 쓰지 않는다.
 
 ## 보드 명세와 결정 후보
 
@@ -63,6 +79,45 @@ cd "${repo_root}" && pnpm board-prep:board-list --cache "${repo_root}/.claude/ca
 ## 아트보드 그리기
 
 워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
+
+## 게시
+
+보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 디자인 아티팩트 타입은 주소나 id 를 박지 않고, 부를 때마다 `Artifact` 도구의 타입 목록에서 디자인 캔버스(`.dc.html` 아트보드와 `canvas.json` 을 받는 타입)를 찾는다. 그 타입으로 아티팩트를 만들고 `board-src/project/` 의 파일을 같은 경로로 모두 올린다. 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+
+올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:approve published --cache "${repo_root}/.claude/cache/design-md/{slug}" --from "${repo_root}/.claude/cache/design-md/{slug}/board-prep/published"
+```
+
+`SAME` 이면 링크를 보여 준다. `DIFFERS` 줄이 있으면 그 파일을 다시 올리고 다시 맞댄다. 두 번째에도 다르면 링크 대신 아래 이미지로 보여 주고 그 사실을 적는다. 보드의 정본은 로컬 파일이다. Stage 4c 는 아티팩트에서 보드를 다시 받아 오지 않는다.
+
+`Artifact` 도구가 없거나 타입 목록에 디자인 캔버스가 없으면(그 기능이 계정에 없으면) 게시하지 않고, `pnpm board-prep:render` 가 이 PC 에서 찍은 장마다의 PNG(`board-render/out/{name}/{name}.png`)를 보여 준다.
+
+게시한 아티팩트는 온보딩이 끝나도 지우지 않는다. Stage 13 의 마지막 보고에 그 링크(이미지로 보였으면 그 폴더)를 적고, 조사 리포트가 있으면 그 경로도 적는다.
+
+## 보드 승인
+
+Stage 4c 가 스킬이 만든 보드를 승인받을 때 쓴다. 보드 파일은 `board-src/project/` 아래 모든 파일과 결정 후보(`board-brief/decisions.json`)이고, 해시는 이 파일들의 경로와 바이트로 정한다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:approve ask --cache "${repo_root}/.claude/cache/design-md/{slug}"
+cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}" --change "<id>=<key>,<id>=<key>"
+```
+
+`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다.
+
+`answer` 는 바꾼 결정만 `--change` 로 받고 나머지는 추천안으로 정한다. 정책 위반인 선택지, 없는 선택지나 결정, 추천안이 정책 위반인데 바꾸지 않은 결정이 있으면 `PROBLEM` 줄을 찍고 아무것도 쓰지 않는다. 통과하면 승인된 결정 문서와 승인 파일을 쓴다.
+
+`published` 는 `--from` 폴더의 파일이 `board-src/project/` 의 파일과 경로와 바이트가 모두 같은지 본다.
+
+종료 코드의 뜻:
+
+- **0** — `ask`: 승인 파일이 지금 보드를 덮는다. `answer`: 썼다. `published`: 모두 같다.
+- **4** — `ask`: 표를 찍었으니 사용자에게 묻는다. `answer`: 받을 수 없는 선택이 있어 다시 묻는다. `published`: 다른 파일이 있다.
+- **3** — 승인 전에 이 항목의 `services/` 나 `public/` 파일이 바뀌었다. 무엇이 썼는지 찾고 사용자에게 알린 뒤 멈춘다.
+- **2** — 잘못 불렀거나, 보드나 결정 후보 파일이 없다.
+- **1** — 스크립트가 실패했다.
 
 ## 아트보드 형식 검사
 
