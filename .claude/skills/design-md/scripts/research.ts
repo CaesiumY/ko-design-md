@@ -20,6 +20,8 @@
 //   round-{n}/adopted.json  the adoption table, written by `adopt`
 //   round-{n}/gaps-draft.json  the gap check's tasks (the workflow writes it)
 //   round-{n}/gaps.json     the decision on round n + 1, written by `gaps`
+//   leftover.json           the tasks the limit kept from running, written by
+//                           `gaps` before `gaps.json`; the research report reads it
 //
 // Exit codes: 0 done or skipped, 3 the step before has not left what this one
 // reads (the line says which files, and which angles or bundles to run again;
@@ -49,6 +51,7 @@ import {
   entryCache,
   setAsideTargets,
 } from "./board-prep/plan"
+import { LEFTOVER_FILE } from "./board-prep/report"
 import {
   ADOPTED_FILE,
   ANGLES_FILE,
@@ -313,6 +316,8 @@ function gaps(cacheDir: string, round: number): number {
     mkdirSync(nextDir, { recursive: true })
     write(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
   }
+  if (decision.left.length > 0)
+    write(join(cacheDir, LEFTOVER_FILE), { round, angles: decision.left })
   write(done, { round, ...decision })
   tellDecision(decision)
   return 0

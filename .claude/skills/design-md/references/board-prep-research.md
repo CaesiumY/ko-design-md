@@ -26,7 +26,7 @@
 | `board-prep/ledger/layer-{층}.json` | 값 정본 워크플로의 층 에이전트 | 층 하나의 값 정본 줄 |
 | `board-prep/ledger/tokens-check.json` | `pnpm board-prep:ledger check` | 기계 대조의 막음과 경고 |
 | `board-prep/ledger/tokens.json` | `pnpm board-prep:ledger check`, 막음이 없을 때 마지막에 | 값 정본. 층 파일을 합친 것과 합계. 이 파일이 있으면 값 정본 단계를 건너뛴다 |
-| `board-prep/research/leftover.json` | 후속 라운드, 한도에 걸렸을 때 | 보지 못하고 남은 일감. `angles` 의 한 줄이 일감 하나이고 `id` 와 `focus` 가 있다. 조사 리포트의 「남은 것」 절이 일감마다 그 `id` 를 적는다 |
+| `board-prep/research/leftover.json` | `pnpm board-prep:research gaps`, 한도에 걸려 남은 일감이 있을 때 `gaps.json` 앞에 | 보지 못하고 남은 일감. `angles` 의 한 줄이 일감 하나이고 `id` 와 `focus` 가 있다. 조사 리포트의 「남은 것」 절이 일감마다 그 `id` 를 적는다 |
 | `board-prep/report/draft.md` | 조사 리포트 워크플로의 쓰는 에이전트 | 조사 리포트의 초안 |
 | `board-prep/report/value-check.json` | 조사 리포트 워크플로의 검사 에이전트 | 초안의 값과 채택 표가 어긋나는 곳(`findings`) |
 | `board-prep/report/report-check.json` | `pnpm board-prep:report check` | 리포트 검사의 막음과 경고, 남은 일감 id |
@@ -207,7 +207,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
 
    - 일감이 하나도 없으면 멈춘다(`STOP: no-tasks`).
    - 일감이 모두 앞 라운드에서 본 것이면 멈춘다(`STOP: all-seen`). 같은 id 이거나, 같은 층에서 같은 파일을 같은 찾을 것으로 읽는 일감이 본 것이다. 본 것으로 뺀 일감은 `SEEN` 줄이 말한다.
-   - 후속 라운드는 2회를 넘지 않는다. 셋째 라운드(후속 둘째)의 점검이 새 일감을 내면 돌지 않고 멈추고(`STOP: limit`), 그 일감을 `gaps.json` 의 `left` 에 남긴다(`LEFT` 줄). 조사 뒤 확인이 그것을 보여 준다(아래).
+   - 후속 라운드는 2회를 넘지 않는다. 셋째 라운드(후속 둘째)의 점검이 새 일감을 내면 돌지 않고 멈추고(`STOP: limit`), 그 일감을 `gaps.json` 의 `left` 와 `board-prep/research/leftover.json` 의 `angles` 에 남긴다(`LEFT` 줄). 조사 뒤 확인이 그것을 보여 주고, 조사 리포트가 「남은 것」 절에 적는다(아래).
    - 그 밖이면 새 일감을 `round-{n+1}/angles.json` 에 쓰고 `NEXT_ROUND: n+1` 과 `이번 라운드: 각도 N개, 뽑기 에이전트 M개` 줄을 찍는다. 그 줄을 사용자에게 그대로 알리고 묻지 않고 이어 간다. 첫 라운드에 알린 수는 하한이었다.
 
    멈추면 깊은 조사가 끝났다. 값 정본으로 간다. 이어 가면 4부터 7까지와 이 8을 `--round n+1` 로 돈다. 사실 뽑기에는 `round-{n+1}/angles.json` 의 `angles` 를 넘기고, 워크플로의 `round` 도 그 번호다. 라운드끼리는 차례로 돈다. 다음 라운드의 일감은 앞 라운드를 합친 뒤에야 정해지기 때문이다. 후속 일감도 사실 뽑기, 묶기와 반박, 빈 곳 점검의 워크플로로 돌고, 새 종류의 에이전트나 워크플로를 지어내지 않는다.

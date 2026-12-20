@@ -51,7 +51,7 @@
 | `../scripts/board-prep/rounds.ts` | 후속 라운드를 더 돌지 정하기. 일감이 없거나 모두 앞 라운드에서 본 것이면 멈추고, 후속 라운드는 `MAX_FOLLOW_UPS`(2회)를 넘지 않으며 한도에 걸린 새 일감은 남긴다. 일감이 필요로 하는 주소의 끝난 화면 기록을 일감의 파일에 더하고, 아직 수집하지 않은 주소를 찾는다 |
 | `../../../workflows/board-prep-report.js` | 조사 리포트. 마지막 라운드 뒤 값 정본과 같은 때에 돈다. 에이전트 하나(깊은 판단 등급)가 근거 목록(`board-prep/ledger/sources.json`)으로 초안을 쓰고, 다른 하나(낮은 읽기 등급)가 초안의 값과 짝, 등급, 사실 id 를 맞대 어긋난 곳을 적는다 |
 | `../scripts/board-prep/report.ts` | 조사 리포트 검사. 자리표시 글, 금지 문자, 남은 일감을 다 적지 않은 「남은 것」 절을 찾고, 채택된 사실에 없는 색(막음)과 치수(경고)를 뽑는다. `pnpm board-prep:report check` 가 부르고, 막음이 없으면 초안을 `board-prep/report/research-report.md` 로 남긴다 |
-| `../scripts/research.ts` | 위 스크립트를 부르는 명령(`pnpm board-prep:research design`, `bundles`, `adopt`, `gaps`). 단계마다 마지막에 파일 하나(`design.json`, `round-{n}/bundles.json`, `round-{n}/adopted.json`, `round-{n}/gaps.json`)를 쓰고, 그 파일이 있으면 단계를 건너뛴다. 빠진 주장 파일이나 판정 파일이 있으면 다시 돌릴 각도나 꾸러미를 말한다 |
+| `../scripts/research.ts` | 위 스크립트를 부르는 명령(`pnpm board-prep:research design`, `bundles`, `adopt`, `gaps`). 단계마다 마지막에 파일 하나(`design.json`, `round-{n}/bundles.json`, `round-{n}/adopted.json`, `round-{n}/gaps.json`)를 쓰고(한도에 걸려 남은 일감은 `gaps.json` 앞에 `leftover.json` 으로도 쓴다), 그 파일이 있으면 단계를 건너뛴다. 빠진 주장 파일이나 판정 파일이 있으면 다시 돌릴 각도나 꾸러미를 말한다 |
 
 주장 파일의 칸은 `fixtures/kbstar/claims/` 의 꼴에 각도 밖에서 본 것과 열지 못한 파일을 적는 `more_to_see` 를 더한 것이다. 주장의 `kind` 는 스펙의 어휘에 맞춰 발행, 관측, 스크린샷 판독, 해석이다(기준 입력의 스토어 판독은 스크린샷 판독이 된다).
 

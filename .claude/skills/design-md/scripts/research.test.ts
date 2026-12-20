@@ -18,6 +18,7 @@ import {
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 import { REFUTE_LENSES } from "./board-prep/bundles"
+import { LEFTOVER_FILE, leftoverIds } from "./board-prep/report"
 
 // The research steps as the skill runs them on an entry cache: the path check
 // of the design, the bundle plan after extraction, and merging and adoption
@@ -292,6 +293,7 @@ describe("the gap check and the follow-up rounds", () => {
     expect(r.status, r.out).toBe(0)
     expect(r.out).toContain("STOP: no-tasks")
     expect(existsSync(join(research, "round-2"))).toBe(false)
+    expect(existsSync(join(cache, LEFTOVER_FILE))).toBe(false)
   })
 
   it(
@@ -404,6 +406,12 @@ describe("the gap check and the follow-up rounds", () => {
         left: [{ id: "voice" }],
       })
       expect(existsSync(join(research, "round-4"))).toBe(false)
+      // The research report's 남은 것 section is checked against this file.
+      const leftover = readFileSync(join(cache, LEFTOVER_FILE), "utf8")
+      expect(leftoverIds(leftover)).toEqual(["voice"])
+      expect(JSON.parse(leftover).angles).toMatchObject([
+        { id: "voice", focus: "말투 안내" },
+      ])
     }
   )
 })
