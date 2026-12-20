@@ -6,7 +6,7 @@ import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 
 type LayoutContext = Pick<Ui, "page">
-type OpenContext = Pick<Ui, "page" | "navigation">
+type NameClipContext = Pick<Ui, "page" | "navigation">
 
 // Home frames (header, hero, list section). Below the sm breakpoint they start
 // 20px in and a list row adds nothing; from it up, 32px and a row adds 16px.
@@ -81,7 +81,7 @@ const UPDATED_WINDOW_MS = 7 * DAY_MS
 export async function 서비스_이름_안_잘림_확인({
   page,
   navigation,
-}: OpenContext) {
+}: NameClipContext) {
   const synced = catalog.map((doc) => Date.parse(doc.frontmatter.last_updated))
   const now = Math.max(...synced) + DAY_MS / 2
   const badgesDue = synced.filter((t) => now - t <= UPDATED_WINDOW_MS).length
@@ -113,7 +113,7 @@ export async function 서비스_이름_안_잘림_확인({
 // Reading pages at phone width. From 640px up they keep their own 16px
 // (sm:px-4) while the header moves to 32px, so this check stays below it.
 export async function 본문_여백_확인({ page }: LayoutContext, title: string) {
-  const { gutter } = expectedStarts(375)
+  const { gutter } = expectedStarts(SM - 1)
   // The title pins which page loaded: a redirect to home would also start 20px in.
   const heading = page.getByRole("heading", { level: 1, name: title })
   await expect(heading).toBeVisible()
