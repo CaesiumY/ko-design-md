@@ -1,5 +1,9 @@
 # /design-md — Stage 4a to 4c: logo, docs crawl, board prep, design board
 
+### Workflow check, before Stage 4a
+
+Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
+
 ### Stage 4a — Logo asset resolution
 
 **Before resolving paths — verify the logo asset is the right form.** Hold it to Stage 2's logo intake rule: a square symbol, not a wordmark and not a framed app icon; when auto-picking from a bundle or zip, use that rule's filename hints. If the brand publishes no symbol, or publishes it only as web icons (see **Logo candidates**), the app-store app icon from **Logo candidates** is the allowed exception and takes priority over any wordmark. Whenever the app icon is used because the symbol exists only as web icons — picked from **Logo candidates** or given as a path at intake — its `NOTICE` row names that reason. Only when no app icon exists either may a wordmark be offered, and then only after the user confirms it. This check applies inside step 1 below.
@@ -56,13 +60,14 @@ The crawl runs in the background beside the screen collection. When the crawl's 
 
 ### Stage 4b2 — Board prep (every entry)
 
-Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the screen collection, which starts together with the Stage 4b crawl once the browser check has passed. It leaves:
+Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-md/references/board-prep-research.md` and follow it. So far it holds the **workflow check**, which runs before Stage 4a (above), and the **screen collection**, which starts together with the Stage 4b crawl once the browser check has passed. They leave:
 
+- `board-prep/env-check/probe.png` and `board-prep/env-check/answer.json` — the workflow check's picture and the agent's answer to it;
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again;
 - `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished.
 
-These files live under `.claude/cache/design-md/{slug}/board-prep/`; board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). Stage 5 researches from the board, the crawl corpus and `source_urls`, not from these files.
+These files live under `.claude/cache/design-md/{slug}/board-prep/`; only the workflow check's answer key sits outside, in the OS temp folder. Board prep writes nothing to `services/` or `public/` before approval. When `source_urls` holds no public page the collection is not called and leaves no record, as the reference says. When the reference says stop (a page forbids automated access, or robots.txt disallows it), stop the run there, and the crawl that started with it, cache kept. The crawl is stopped the same way whenever the collection ends the run: the browser would not start (exit 3), or the user gives up after a failure (exit 1). Stage 5 researches from the board, the crawl corpus and `source_urls`, not from these files.
 
 ### Stage 4c — Design board checkpoint (conditional)
 

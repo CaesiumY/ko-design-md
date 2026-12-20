@@ -29,6 +29,7 @@ import {
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_ENV_CHECK_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
@@ -56,6 +57,7 @@ const pkgScripts = () =>
 const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_ENV_CHECK_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
@@ -159,6 +161,51 @@ describe("/design-md board prep wiring", () => {
     )
     expect(declared.length).toBeGreaterThan(0)
     expect([...stated].sort()).toEqual([...declared].sort())
+  })
+
+  // The env check declares its codes in the header's "Exit codes:" sentence,
+  // read up to its full stop across comment lines ("0 …, 3 …, 2 …, 1 failed."),
+  // and returns them from main, or exits 1 on a throw.
+  it("states the env check's exit codes as the script has them", () => {
+    const script = readRepoFile(DESIGN_MD_ENV_CHECK_SCRIPT)
+    const header =
+      /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
+    expect(header).not.toBe("")
+    const declared = [...header.matchAll(/(?:^|[:,] |\/\/ )(\d) /gm)].map((m) =>
+      Number(m[1])
+    )
+    const returned = [
+      ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
+    ].map((m) => Number(m[1] ?? m[2]))
+    expect(declared.length).toBeGreaterThan(0)
+    expect(returned.length).toBeGreaterThan(0)
+    expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
+
+    const stated = [
+      ...markdownSection(research(), "## 환경 시험").matchAll(
+        /^- \*\*(\d)\*\* —/gm
+      ),
+    ].map((m) => Number(m[1]))
+    expect([...stated].sort()).toEqual([...new Set(declared)].sort())
+  })
+
+  // The check runs in Stage 4 before the logo step, as the agent reads the
+  // body with its stage references taken in, and its steps live in the
+  // research reference's section that runs the script.
+  it("runs the workflow check in Stage 4 before Stage 4a, from the research reference", () => {
+    const body = skill()
+    const stage4 = body.search(/^## Stage 4\b/m)
+    const check = body.indexOf("### Workflow check, before Stage 4a")
+    const logo = body.indexOf("### Stage 4a")
+    expect(stage4).toBeGreaterThan(-1)
+    expect(check).toBeGreaterThan(stage4)
+    expect(logo).toBeGreaterThan(check)
+    const section = body.slice(check, logo)
+    expect(section).toContain(`\`${DESIGN_MD_BOARD_PREP_RESEARCH}\``)
+    expect(section).toContain("「환경 시험」")
+    expect(markdownSection(research(), "## 환경 시험")).toContain(
+      "pnpm board-prep:env-check"
+    )
   })
 
   it("names the record's counted kinds and component roles as the tally does", () => {
