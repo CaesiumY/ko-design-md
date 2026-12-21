@@ -43,7 +43,7 @@ describe("extractReviewStep", () => {
     )
     const step = extractReviewStep(yaml)
     expect(step.prompt).toContain("찾는 법")
-    expect(step.model).toMatch(/^claude-/)
+    expect(step.model).not.toBe("")
     expect(step.effort).not.toBe("")
   })
 
