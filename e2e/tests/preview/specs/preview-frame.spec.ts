@@ -73,15 +73,15 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     expect(ring.shadow).not.toBe("none")
   })
 
-  // 그리팅 DESIGN.md 「button-states」: 초점은 바깥 링 없이 안쪽 헤어라인으로만 보인다.
-  // 계산된 box-shadow 를 모양별 기대값과 맞대어, 바탕에 묻히는 선으로 바뀌면 실패한다.
+  // greeting's DESIGN.md (button-states): focus shows as an inner hairline, never an outer ring.
+  // Exact box-shadow per shape fails when the line blends into the fill or the background.
+  // An unchecked radio is left out: its group already has a checked one, so Tab skips it.
   const 꺼진_모양 = [
     ["체크박스", ".ctl-in[type=checkbox]:not([role]):not(:checked)"],
-    ["라디오", ".ctl-in[type=radio]:not(:checked)"],
     ["스위치", ".ctl-in[role=switch]:not(:checked)"],
   ] as const
   for (const theme of ["light", "dark"] as const) {
-    test(`그리팅(${theme})의 꺼진 체크박스, 라디오, 스위치는 초점에 brand 헤어라인만 그린다`, async ({
+    test(`그리팅(${theme})의 꺼진 체크박스와 스위치는 초점에 brand 헤어라인만 그린다`, async ({
       page,
     }) => {
       await 프리뷰_열기(page, "greeting", 976)
