@@ -134,10 +134,9 @@ function conflictsIn(
  * here, or its values go unchecked. Suffix matching is no substitute: it pairs
  * `--c101-on-primary` with `primary`.
  *
- * Rules are tried in order and the first whose `from` matches wins; an empty
- * `from` matches anything, so it goes last as the catch-all. Add a second rule
- * where a slug renames one family differently (md `ldsg-color-linegreen` is
- * `--ldsg-linegreen`, `gray0` is `--g-gray-0`).
+ * Rule order, the empty `from` and when a slug needs a second rule:
+ * 「Preview token alias registration」 in
+ * `.claude/skills/design-md/references/stage-10-registrations.md`.
  *
  * This lives here, not in md frontmatter: `KNOWN_FRONTMATTER_KEYS` is published
  * (llms.txt, the site), and how preview CSS names variables is not a property of
@@ -427,26 +426,23 @@ export interface RoleChainFinding extends DriftFinding {
 
 /**
  * Compare where a preview's role properties point against the md reference
- * rows (`roleChainsForSlug`), in both theme scopes.
+ * rows (`roleChainsForSlug`), in both theme scopes. What is compared, left out
+ * or reported as ambiguous: 「Preview token alias registration」 in
+ * `.claude/skills/design-md/references/stage-10-registrations.md`.
  *
- * Only a declaration that is exactly one `var(--x)` is compared. A literal is
- * not a chain (bezier's `rgba(…)` opacity roles, or dark values a preview
- * invents for a light-only system), so it is left out, not reported.
- * `roleChainCoverage` counts both kinds and `oklch-drift-corpus.test.ts` pins
- * them per slug, so a `var()` turning into a literal moves a pinned number.
+ * A literal is not a chain (bezier's `rgba(…)` opacity roles, or dark values a
+ * preview invents for a light-only system). `roleChainCoverage` counts literals
+ * and `scoped` roles too and `oklch-drift-corpus.test.ts` pins them per slug,
+ * so a `var()` turning into a literal moves a pinned number.
  *
- * Only declarations in a top-level THEME_ROOTS block outside any at-rule, in a
- * `<style>` that `styleBlocks` reads as unconditionally applied, are the
- * theme's value. A role declared under any other selector (`.inverse`,
- * `[data-theme="sepia"]`, `:root` inside `@media`) is neither compared nor
- * allowed to hide the root value; `roleChainCoverage` counts it as `scoped`.
+ * Only a `<style>` that `styleBlocks` reads as unconditionally applied counts,
+ * and a role outside a theme root (`.inverse`, `[data-theme="sepia"]`) is not
+ * allowed to hide the root value.
  *
  * Within one scope and one root form the last declaration is compared, since
  * document order decides (codeit restates its light tokens under
- * `[data-theme="dark"]` and overrides them in a second such block). A role
- * under two root forms in one scope (`:root` and `html`), or at the light root
- * after the dark root (where the later `:root` also wins in the dark theme),
- * is reported as ambiguous instead of guessed at.
+ * `[data-theme="dark"]` and overrides them in a second such block). A light
+ * root after the dark root is ambiguous because it also wins in the dark theme.
  *
  * A role with a `dark-` row that the dark root never redeclares inherits its
  * light `var()` in the dark theme; that declaration is held to the dark row as

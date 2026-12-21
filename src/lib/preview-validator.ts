@@ -104,8 +104,7 @@ export interface PreviewValidationResult {
 // 등장하는가. 스탠드얼론 타입 스케일 쇼케이스는 필연적으로 각 단계에 이름을
 // 달기 때문에, 마크업 구조나 클래스명과 무관하게 그 형태를 잡는다.
 // rubric-preview.md Item 3(Typography hierarchy)의 "No standalone type-scale
-// showcase" 조항을 기계화한 것이다. 줄 번호가 아니라 항목으로 가리키는 이유는
-// 루브릭 본문이 편집되면 줄이 밀리기 때문이다.
+// showcase" 조항을 기계화한 것이다.
 //
 // 위반의 정체는 "스케일을 통째로 열거"하는 것이므로 비율로 잰다. 절대 개수만으로는
 // 타입 토큰이 7개인 시스템이 7개를 다 열거해도 통과하고, 22개인 시스템이 6개만
