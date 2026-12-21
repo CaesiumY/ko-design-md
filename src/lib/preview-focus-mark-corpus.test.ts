@@ -74,19 +74,20 @@ function pick(root: ParentNode, selector: string): Array<Element> {
  * Whether `selector` is the preview's own ring for a drawing the frame cannot
  * reach. The rule is read as if this input alone had focus: every
  * `:focus-visible` in it is replaced by a probe set on this input only, and it
- * counts when it then picks an element other than the input itself and the one
- * right after it. A rule on that next element is no excuse for a missing mark.
+ * counts when it then picks an element it did not pick without the probe,
+ * other than the input itself and the one right after it. A rule on that next element is no excuse for a missing mark.
  */
 function ringsBeyondNext(input: Element, selector: string): boolean {
   if (!selector.includes(":focus-visible")) return false
+  const probe = selector.replaceAll(":focus-visible", "[data-focus-probe]")
+  const document = input.ownerDocument
+  // What the rule picks with no input focused is not this input's ring.
+  const unfocused = new Set(pick(document, probe))
   input.setAttribute("data-focus-probe", "")
-  const reached = pick(
-    input.ownerDocument,
-    selector.replaceAll(":focus-visible", "[data-focus-probe]")
-  )
+  const reached = pick(document, probe)
   input.removeAttribute("data-focus-probe")
   const next = input.nextElementSibling
-  return reached.some((el) => el !== input && el !== next)
+  return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
 /** Every selector of the document's own style rules that names a focus. */
@@ -286,6 +287,29 @@ describe("reading which ring a hidden input gets", () => {
         )
       )
     ).toEqual(["name=t"])
+  })
+
+  it("counts only what this input's focus adds, not what the rule picks anyway", () => {
+    for (const css of [
+      ":is(.x, .i:focus-visible) .y { outline: 2px solid; }",
+      ".x .y, .zzz:focus-visible { outline: 2px solid; }",
+    ])
+      expect(
+        unringed(
+          doc(
+            '<div class="x"><span class="y"></span></div><label><input class="i" type="radio" name="t"><span>t</span></label>',
+            css
+          )
+        )
+      ).toEqual(["name=t"])
+    expect(
+      unringed(
+        doc(
+          '<input class="i" type="radio" name="a"><input class="i" type="radio" name="b"><div class="x"><span class="y"></span></div>',
+          ".i:not(:focus-visible) ~ .x .y { outline: 2px solid; }"
+        )
+      )
+    ).toEqual(["name=a", "name=b"])
   })
 
   it("leaves an input inside a picture alone, by any image role", () => {
