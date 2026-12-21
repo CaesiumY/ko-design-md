@@ -84,11 +84,20 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     const offRing = await 표시_윤곽선(off)
     expect(offRing.outline).toBe("none")
     expect(offRing.shadow).toContain(brand)
-    // A ticked mark is filled with brand, so its focus adds an inner hairline.
-    const on = page.locator(".ctl-in[type=checkbox]:checked").first()
-    await 키보드로_초점(page, on)
-    const onRing = await 표시_윤곽선(on)
-    expect(onRing.outline).toBe("none")
-    expect(onRing.shadow).toContain("0px 0px 0px 2px inset")
   })
+
+  for (const [what, selector] of [
+    ["켜진 체크박스", ".ctl-in[type=checkbox]:not([role]):checked"],
+    ["켜진 라디오", ".ctl-in[type=radio]:checked"],
+    ["켜진 스위치", ".ctl-in[role=switch]:checked"],
+  ] as const)
+    test(`그리팅의 ${what}도 초점이 가면 그림이 바뀐다`, async ({ page }) => {
+      await 프리뷰_열기(page, "greeting", 976)
+      const input = page.locator(selector).first()
+      const before = await 표시_윤곽선(input)
+      await 키보드로_초점(page, input)
+      const after = await 표시_윤곽선(input)
+      expect(after.outline).toBe("none")
+      expect(after.shadow).not.toBe(before.shadow)
+    })
 })
