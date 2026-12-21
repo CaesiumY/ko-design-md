@@ -740,7 +740,7 @@ describe("validatePreviewPair — government identifiers", () => {
   })
 
   // A document-wide presence check (`html.includes(DUMMY_CAPTION_CLASS)`) is
-  // true because of the first caption, so it stays silent on the second,
+  // true because of the strip's caption, so it stays silent on the footer's
   // uncaptioned identifier.
   it("blocks when one identifier is captioned and another is not", () => {
     const twoIdentifiersOneCaption =
