@@ -280,15 +280,15 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
   When that style is no outline (a box-shadow ring), or sits on another element (the whole row),
   give the drawn element `outline: none` on focus so the two do not stack.
-  When the defined focus style cannot be seen in some state (a brand hairline on a control filled
-  with brand once it is on), add the floor in that state only, inside the drawn element and in the
-  design.md's own colour tokens: an inset line, or the defined line made thicker. Never an outer
-  ring, and never the frame's outline back.
   When what you draw does not stand right after the input (a whole tile or row, a mark reached
   by `for`), the frame cannot reach it: ring
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
   your ring off).
+  Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
+  control filled with brand once it is on), add the floor in that state only, inside the drawn
+  element and in the design.md's own colour tokens: an inset line, or the defined line made
+  thicker. Never an outer ring, and never the frame's outline back.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
