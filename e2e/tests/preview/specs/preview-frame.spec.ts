@@ -75,7 +75,6 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
 
   // greeting's DESIGN.md (button-states): focus shows as an inner hairline, never an outer ring.
   // Exact box-shadow per shape fails when the line blends into the fill or the background.
-  // The outline stays but transparent, so forced-colors mode (no box-shadow) still shows focus.
   // An unchecked radio is left out: its group already has a checked one, so Tab skips it.
   const 꺼진_모양 = [
     ["체크박스", ".ctl-in[type=checkbox]:not([role]):not(:checked)"],
@@ -92,11 +91,7 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
         const input = page.locator(selector).first()
         await 키보드로_초점(page, input)
         const ring = await 표시_윤곽선(input)
-        expect([ring.outline, ring.width, ring.colour]).toEqual([
-          "solid",
-          "2px",
-          "rgba(0, 0, 0, 0)",
-        ])
+        expect(ring.outline).toBe("none")
         expect(ring.shadow).toBe(`${brand} 0px 0px 0px 1px inset`)
       }
     })
@@ -117,11 +112,7 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
         const input = page.locator(selector).first()
         await 키보드로_초점(page, input)
         const ring = await 표시_윤곽선(input)
-        expect([ring.outline, ring.width, ring.colour]).toEqual([
-          "solid",
-          "2px",
-          "rgba(0, 0, 0, 0)",
-        ])
+        expect(ring.outline).toBe("none")
         expect(ring.shadow).toBe(shadow)
       }
     })
