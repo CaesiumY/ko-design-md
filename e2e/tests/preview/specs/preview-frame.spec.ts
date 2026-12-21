@@ -1,0 +1,73 @@
+import { expect } from "@playwright/test"
+import { test } from "../../../fixtures"
+import {
+  말줄임_없음,
+  칸_끝까지_폄,
+  키보드로_초점,
+  표시_윤곽선,
+  프리뷰_열기,
+} from "../flows/preview-frame-flows"
+
+test.describe("프리뷰 틀: 칸 여백 변수", () => {
+  test("375 폭에서 KB국민은행 빠른조회의 계좌번호가 말줄임되지 않는다", async ({
+    page,
+  }) => {
+    await 프리뷰_열기(page, "kbstar", 375)
+    await 말줄임_없음(
+      page
+        .locator(".w-quick-screen .w-input")
+        .filter({ hasText: "000000-00-000000" })
+    )
+  })
+
+  for (const width of [375, 1440])
+    test(`${width} 폭에서 LG전자 화면 재현이 칸 끝까지 펴진다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "lg-electronics", width)
+      const repros = await page.locator(".repro").all()
+      expect(repros.length).toBeGreaterThan(0)
+      for (const repro of repros) await 칸_끝까지_폄(repro)
+    })
+})
+
+test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
+  test("규정한 초점이 없으면 틀이 그린 모양에 틀의 글자색 윤곽선을 준다", async ({
+    page,
+  }) => {
+    await 프리뷰_열기(page, "toss", 976)
+    const input = page.locator(".ctrl-input").first()
+    await 키보드로_초점(page, input)
+    const ring = await 표시_윤곽선(input)
+    expect(ring.outline).toBe("solid")
+    expect(ring.width).toBe("2px")
+    expect(ring.colour).toBe(ring.ink)
+  })
+
+  test("꺼진 동안 자기 색이 투명한 모양에도 틀의 글자색 윤곽선이 보인다", async ({
+    page,
+  }) => {
+    // Codeit's checkbox mark is transparent while unticked and has no focus
+    // rule of its own: a ring in currentColor would not show here. The mark
+    // is drawn at half opacity while unticked, and the ring with it.
+    await 프리뷰_열기(page, "codeit", 976)
+    const input = page.locator('.opt-in[type="checkbox"]:not(:checked)').first()
+    await 키보드로_초점(page, input)
+    const ring = await 표시_윤곽선(input)
+    expect(ring.markColour).toBe("rgba(0, 0, 0, 0)")
+    expect(ring.outline).toBe("solid")
+    expect(ring.colour).toBe(ring.ink)
+    expect(ring.markOpacity).toBeGreaterThanOrEqual(0.5)
+  })
+
+  test("DESIGN.md 가 규정한 초점(원티드의 box-shadow 링)이 이기고 틀 윤곽선은 겹치지 않는다", async ({
+    page,
+  }) => {
+    await 프리뷰_열기(page, "wanted", 976)
+    const input = page.locator(".ctrl-pair:has(.checkbox) .ctrl-input").first()
+    await 키보드로_초점(page, input)
+    const ring = await 표시_윤곽선(input)
+    expect(ring.outline).toBe("none")
+    expect(ring.shadow).not.toBe("none")
+  })
+})

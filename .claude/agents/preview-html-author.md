@@ -251,8 +251,10 @@ The frame. Its styles live in one shared file, and the preview carries its marku
   references to your own tokens, as the skeleton does: `--pv-font`, `--pv-ink`, `--pv-ink-muted`,
   `--pv-canvas`, `--pv-surface`, `--pv-line`, and where your tokens have them the optional
   `--pv-radius`, `--pv-title-weight` and `--pv-tracking`. The list is the header of
-  `runtime_frame_path`. The frame hands one back, `--pv-gutter`, the page's side margin: pad your
-  hero with it so the hero lines up with the zones.
+  `runtime_frame_path`. The frame hands back `--pv-gutter`, the page's side margin: pad your
+  hero with it so the hero lines up with the zones. It hands back `--pv-cell-pad` too, the cell's
+  padding: a demonstration that must run to the cell's edges (a screen frame, a bar across a
+  screen) cancels it with `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
 - Your `<style>` never names the frame in a selector — no `.pv-` class, `#pv-` id or `[data-pv-…]`
   attribute, nor an attribute test that reaches one. Put no class of your own and no `style`
   attribute on a frame element; style the elements you put inside the label and the stage. Never
@@ -288,7 +290,11 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
   `"true"` on the one selected at rest, `"false"` on the rest — and draw the selected look in CSS
   from the attribute. A press makes the pressed option `"true"` and the rest `"false"`. Nothing is
-  shown or hidden, so a tab has no panel.
+  shown or hidden, so a tab has no panel. Never draw a tab bar or a segmented control with radio
+  buttons, and never write `role="tablist"`, or a `role="radiogroup"` with no radio button
+  in it, without `data-pv-toggle`: the validator stops both where it can read them, a tab list or
+  radio group by its role and a bar of radio buttons by a class or role that names a tab or a
+  segment, outside a `role="img"` screen.
 - The preview has no script of its own: no `<script>` without `src`, no `on…` event attribute, no
   `javascript:` address. A control meant to do nothing when pressed is `<button type="button">`.
 - A form that must not submit is not a `<form>`: wrap its fields in a `div`
