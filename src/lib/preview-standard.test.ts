@@ -1570,6 +1570,27 @@ describe("the preview standard — a choice group the shared script does not run
   })
 
   it.each([
+    [
+      "a tab list whose role is written in capitals",
+      `<div role="Tablist"><button role="tab" type="button" aria-selected="true">추천</button></div>`,
+    ],
+    [
+      "a tab list whose role is the first of two",
+      `<div role="tablist navigation"><button role="tab" type="button" aria-selected="true">추천</button></div>`,
+    ],
+    [
+      "radio buttons whose own class names a segment",
+      `<div class="opts"><input class="seg-radio" type="radio" name="kind" checked><input class="seg-radio" type="radio" name="kind"></div>`,
+    ],
+    [
+      "radio buttons whose <label for> names a tab",
+      `<div class="opts"><input id="k1" class="sr" type="radio" name="kind" checked><label for="k1" class="tab-item">추천</label><input id="k2" class="sr" type="radio" name="kind"><label for="k2" class="tab-item">인기</label></div>`,
+    ],
+  ])("stops %s, as a browser reads it", (_what, stage) => {
+    finding(inNavigation(stage), "standard-choice-group")
+  })
+
+  it.each([
     ["a tab bar", "tab", "tabs"],
     ["a segmented control", "seg-item", "seg"],
   ])("stops %s drawn with radio buttons of one name", (_what, label, wrap) => {
@@ -1596,6 +1617,22 @@ describe("the preview standard — a choice group the shared script does not run
     "does not take %s, which only holds the letters of a tab or a segment, for one",
     (wrap) => {
       expect(issuesOf(inSelection(radios("opt", wrap)))).toEqual([])
+    }
+  )
+
+  it.each(["image", "img presentation"])(
+    'leaves alone a tab bar drawn inside a screen reproduction marked role="%s"',
+    (role) => {
+      const screen = `<div class="phone" role="${role}" aria-label="홈 화면"><div role="tablist"><span role="tab" aria-selected="true">추천</span></div></div>`
+      expect(
+        standardRules(
+          pageWith(
+            HERO,
+            zone("screens", "화면", cell("홈, 모바일", screen)),
+            BUTTONS
+          )
+        )
+      ).toEqual([])
     }
   )
 

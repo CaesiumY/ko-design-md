@@ -1,3 +1,4 @@
+import { effectiveRole, isImageRole } from "./aria-role"
 import { defined } from "./defined"
 import { isBlankText, startTagsOf, walkHtml } from "./html-walk"
 import {
@@ -203,7 +204,7 @@ const TAB_OR_SEGMENT_WORDS = new Set([
 const TAB_ROLES = new Set(["tab", "tablist"])
 
 const namesTabOrSegment = (el: El): boolean =>
-  TAB_ROLES.has(el.attrs.get("role") ?? "") ||
+  TAB_ROLES.has(effectiveRole(el.attrs.get("role")) ?? "") ||
   el.classes.some((c) =>
     c
       .toLowerCase()
@@ -1027,27 +1028,37 @@ export function previewStandardProblems(
   // (role="img"), which is a picture and takes no press, a group a
   // data-pv-toggle already marks (checkToggles reads those), and radio
   // buttons that are drawn as radio buttons. A group of radio buttons of one
-  // name is read as a tab bar or a segmented control when an element around
-  // one of them, its label included, names a tab or a segment
-  // (`namesTabOrSegment`).
+  // name is read as a tab bar or a segmented control when one of them names
+  // a tab or a segment (`namesTabOrSegment`), or an element around it does,
+  // or a <label for> that points at it does. A role is read as a browser
+  // reads it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
+    const labelsFor = new Map<string, Array<El>>()
+    everyElement(tree, (el) => {
+      const target = el.tag === "label" ? el.attrs.get("for") : undefined
+      if (target !== undefined)
+        labelsFor.set(target, [...(labelsFor.get(target) ?? []), el])
+    })
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const el of els) {
-        if (el.attrs.get("role") === "img" || el.attrs.has(TOGGLE_ATTR))
+        if (isImageRole(el.attrs.get("role")) || el.attrs.has(TOGGLE_ATTR))
           continue
-        const role = el.attrs.get("role") ?? ""
+        const role = effectiveRole(el.attrs.get("role")) ?? ""
         if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
           groups.push(describe(el))
           continue
         }
         const name = el.attrs.get("name")
-        if (isRadio(el) && name !== undefined)
+        if (isRadio(el) && name !== undefined) {
+          const labels = labelsFor.get(el.attrs.get("id") ?? "") ?? []
           radioInTabs.set(
             name,
-            (radioInTabs.get(name) ?? false) || around.some(namesTabOrSegment)
+            (radioInTabs.get(name) ?? false) ||
+              [el, ...around, ...labels].some(namesTabOrSegment)
           )
+        }
         walk(el.children, [...around, el])
       }
     }
