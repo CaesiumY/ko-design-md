@@ -206,7 +206,7 @@ const TAB_ROLES = new Set(["tab", "tablist"])
  * The words that make a class name what a tab shows rather than the tab bar
  * (`tab-panel`, `tab_content`): a class with one of them names no tab.
  */
-const TAB_PANEL_WORDS = new Set(["panel", "panels", "pane", "content", "body"])
+const TAB_PANEL_WORDS = new Set(["panel", "panels", "pane", "content"])
 
 const namesTabOrSegment = (el: El): boolean =>
   TAB_ROLES.has(effectiveRole(el.attrs.get("role")) ?? "") ||
@@ -1031,25 +1031,32 @@ export function previewStandardProblems(
   // A tab bar, a segmented control or a radio group of buttons that no
   // data-pv-toggle marks: a press moves nothing, or moves it some way of the
   // preview's own. Passed by: a group inside a screen reproduction
-  // (role="img" or "image"), which is a picture and takes no press, a group a
-  // data-pv-toggle marks over two or more data-pv-option (checkToggles reads
-  // the state it names), and radio
+  // (role="img" or "image"), which is a picture and takes no press; a group a
+  // data-pv-toggle marks over two or more data-pv-option of its own
+  // (checkToggles reads the state it names), with all it holds; and radio
   // buttons that are drawn as radio buttons. A group of radio buttons of one
   // name is read as a tab bar or a segmented control when one of them names
   // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
-  // names a tab's panel), or an element around it does,
-  // or a <label for> that points at it does. A role is read as a browser
-  // reads it (`effectiveRole`).
+  // names a tab's panel), or an element around it does, or a <label for>
+  // that points at it does. So a real radio group in a tab's panel is still
+  // stopped when an element further out names the tab bar. A role is read as
+  // a browser reads it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
-    // A group the shared script runs: marked, with options for a press to
-    // move. A mark over no options moves nothing, so it is read like any
-    // other element.
+    // A group the shared script runs: marked, with options of its own for a
+    // press to move. The script ties an option to the nearest mark around
+    // it, so options under an inner mark are not this one's. A mark over
+    // fewer than two options moves nothing, so it is read like any other
+    // element.
     const runsOptions = (el: El): boolean => {
       if (!el.attrs.has(TOGGLE_ATTR)) return false
       let options = 0
-      everyElement(el.children, (child) => {
-        if (child.attrs.has(OPTION_ATTR)) options++
-      })
+      const count = (els: ReadonlyArray<El>): void => {
+        for (const child of els) {
+          if (child.attrs.has(OPTION_ATTR)) options++
+          if (!child.attrs.has(TOGGLE_ATTR)) count(child.children)
+        }
+      }
+      count(el.children)
       return options >= 2
     }
     const groups: Array<string> = []

@@ -1599,6 +1599,14 @@ describe("the preview standard — a choice group the shared script does not run
       "a tab list marked data-pv-toggle with no options",
       `<div role="tablist" data-pv-toggle="aria-selected"><span>추천</span><span>인기</span></div>`,
     ],
+    [
+      "a tab list marked data-pv-toggle with one option",
+      `<div role="tablist" data-pv-toggle="aria-selected"><button type="button" data-pv-option aria-selected="true">추천</button><span>인기</span></div>`,
+    ],
+    [
+      "a tab list under a mark whose options all sit under an inner mark",
+      `<div data-pv-toggle="aria-selected"><div data-pv-toggle="aria-pressed"><button type="button" data-pv-option aria-pressed="true">월</button><button type="button" data-pv-option aria-pressed="false">년</button></div><div role="tablist"><span>추천</span><span>인기</span></div></div>`,
+    ],
   ])("stops %s, which the shared script cannot move", (_what, stage) => {
     finding(inNavigation(stage), "standard-choice-group")
   })
@@ -1636,14 +1644,19 @@ describe("the preview standard — a choice group the shared script does not run
     ).toEqual([])
   })
 
-  it("leaves alone radio buttons drawn as radio buttons inside a tab's panel", () => {
-    expect(
-      issuesOf(
-        inSelection(
-          `<div class="tab-panel"><div class="tab_content">${radios("opt", "opts")}</div></div>`
+  it.each(["tab-panel", "tab_content", "tab-pane", "tab-panels"])(
+    "leaves alone radio buttons drawn as radio buttons inside a tab's panel (%s)",
+    (panel) => {
+      expect(
+        issuesOf(
+          inSelection(`<div class="${panel}">${radios("opt", "opts")}</div>`)
         )
-      )
-    ).toEqual([])
+      ).toEqual([])
+    }
+  )
+
+  it("still stops a tab bar of radio buttons whose name holds a panel word elsewhere", () => {
+    finding(inNavigation(radios("tab", "tab-body")), "standard-choice-group")
   })
 
   it.each(["table", "stab-row", "tablet", "segue"])(
