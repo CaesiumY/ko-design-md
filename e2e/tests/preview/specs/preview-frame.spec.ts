@@ -75,10 +75,20 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     page,
   }) => {
     await 프리뷰_열기(page, "greeting", 976)
-    const input = page.locator('.ctl-in[type="checkbox"]:not(:checked)').first()
-    await 키보드로_초점(page, input)
-    const ring = await 표시_윤곽선(input)
-    expect(ring.outline).toBe("none")
-    expect(ring.shadow).toContain("inset")
+    const brand = await page
+      .locator(".ctl-in[type=checkbox]:checked + .cb")
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+    const off = page.locator(".ctl-in[type=checkbox]:not(:checked)").first()
+    await 키보드로_초점(page, off)
+    const offRing = await 표시_윤곽선(off)
+    expect(offRing.outline).toBe("none")
+    expect(offRing.shadow).toContain(brand)
+    // A ticked mark is filled with brand, so its focus adds an inner hairline.
+    const on = page.locator(".ctl-in[type=checkbox]:checked").first()
+    await 키보드로_초점(page, on)
+    const onRing = await 표시_윤곽선(on)
+    expect(onRing.outline).toBe("none")
+    expect(onRing.shadow).toContain("0px 0px 0px 2px inset")
   })
 })
