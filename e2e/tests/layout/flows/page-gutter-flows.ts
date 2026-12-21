@@ -95,6 +95,13 @@ export async function 서비스_이름_안_잘림_확인({
       visible: true,
     })
   ).toHaveCount(badgesDue)
+  // The site font swaps in over a fallback of another width, so measure only
+  // once it has loaded.
+  const fontLoaded = await page.evaluate(async () => {
+    await document.fonts.ready
+    return document.fonts.check('16px "SUIT Variable"')
+  })
+  expect(fontLoaded, "the site font has loaded before measuring").toBe(true)
 
   const names = catalog.map((doc) => doc.frontmatter.name)
   const clipped = await page.getByRole("main").evaluate((main, all) => {

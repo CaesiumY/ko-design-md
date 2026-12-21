@@ -21,12 +21,17 @@ for (const width of [375, 639, 640]) {
         await 가로_스크롤_없음_확인(ui)
       }
     )
-
-    test("목록의 서비스 이름이 하나도 잘리지 않는다", async ({ ui }) => {
-      await 서비스_이름_안_잘림_확인(ui)
-    })
   })
 }
+
+// The name column is narrowest at phone width, so one width covers the rest.
+test.describe("375px 폭의 목록 이름", () => {
+  test.use({ viewport: { width: 375, height: 900 } })
+
+  test("목록의 서비스 이름이 하나도 잘리지 않는다", async ({ ui }) => {
+    await 서비스_이름_안_잘림_확인(ui)
+  })
+})
 
 test.describe("375px 폭의 읽기 페이지 여백", () => {
   test.use({ viewport: { width: 375, height: 900 } })
