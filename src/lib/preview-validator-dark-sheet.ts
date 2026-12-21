@@ -307,11 +307,9 @@ export interface DarkSheetReport {
  * `:root[data-theme="dark"] .s` then `.s`, `.s` copying the three in turn, the
  * second is read at the first position and is not named a copy.
  *
- * A scope written anywhere else (`:is([data-theme="dark"]) .btn`,
- * `body[data-theme="dark"] .btn`) cannot be taken off and is not judged here
- * at all: `unreadDarkScopes` names the rule and the validator refuses it. A
- * dark rule nested in another rule, or put under an at-rule that names the
- * theme, is refused the same way — the walk hands this function neither.
+ * A scope written anywhere else, a dark rule nested in another rule and one
+ * under an at-rule that names the theme are not judged here at all:
+ * `unreadDarkScopes` names the rule and the validator refuses it.
  *
  * What `overrideRules` counts, in full — the one place it is defined:
  *
@@ -370,19 +368,16 @@ export function darkSheetReport(
 
   const copies: Array<string> = []
   let overrideRules = 0
-  // One group of dark rules against the light rules it is read beside. The nth
-  // rule of a selector pairs with the nth light one, counted within the group:
-  // the dark sheet and an earlier sheet's dark rules each line up with light
-  // on their own, and neither uses up a position the other is paired at.
+  // One group of dark rules against the light rules it is read beside, with
+  // positions counted within the group, so neither group uses up a position
+  // the other is paired at.
   const judge = (
     darkRules: Array<{ rule: CssRule; name: string }>,
     twinsByKey: Twins
   ) => {
     const seen = new Map<string, number>()
     for (const { rule, name } of darkRules) {
-      // Paired under its own text first; failing that, under the selector
-      // light would have written for it, so a scope spelled another way
-      // (`html[data-theme="dark"] .btn`) still finds the `.btn` it restates.
+      // Its own text comes first, for the doubled-scope repeat (above).
       const ownKey = keyOf(rule)
       const lightKey = keyOf({
         ...rule,
@@ -394,11 +389,8 @@ export function darkSheetReport(
       const twins = twinsByKey.get(key) ?? []
       const pair = twins.at(nth)
       const last = twins.at(-1)
-      // A rule paired under a text light would not have written shares that
-      // text with a rule already there. It may be that rule again or a copy
-      // of light behind the same spelling, and the text does not say which,
-      // so it is read against every light rule of its selector besides. That
-      // reading is added to the pairing and takes no position.
+      // For a rule paired under a text light would not have written: every
+      // light rule of its selector is read besides the pairing (above).
       const lightToo = key === lightKey ? [] : (twinsByKey.get(lightKey) ?? [])
       const declarations = [...parseDeclarations(rule.declarations)]
       if (declarations.length === 0) continue

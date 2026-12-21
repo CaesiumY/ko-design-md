@@ -144,9 +144,9 @@ export interface PaletteEntry {
 
 /**
  * A translucent token, held as the paint the browser lays down for it: 8-bit
- * channels and an alpha in 255ths. Never matched to a reading directly — a
- * reading is already composited onto what is behind it — only composited the
- * way the collector composites one (see `pairClass`).
+ * channels and an alpha in 255ths. Never matched to a reading directly
+ * (`paletteOf` says why), only composited the way the collector composites one
+ * (see `pairClass`).
  */
 export interface TranslucentEntry {
   name: string
@@ -192,8 +192,6 @@ export function paletteOf(
   // Every key the colors map declares, whatever its value: a token's `dark-`
   // twin may be a reference row (`"{colors.x}"`), which `placeOf` leaves out.
   const colourKeys = new Set<string>()
-  // Where each of those reference rows points, so a twin that comes back to
-  // the token itself is not read as a second theme of it.
   const referenceOf = new Map<string, string>()
   const read = readFrontmatter(markdown)
   const walk = (
@@ -248,8 +246,7 @@ export function paletteOf(
     }
     return at
   }
-  // A declared `dark-` row that paints something other than `name` itself —
-  // `dark-veil: "{colors.veil}"` says the dark theme paints `veil` too.
+  // A reference that comes back to `name` itself is no twin (`TokenTheme`).
   const isTwin = (twin: string, name: string): boolean =>
     colourKeys.has(twin) && resolved(twin) !== name
   const themeOf = (name: string): TokenTheme =>
@@ -339,7 +336,6 @@ export const PALETTE_FINGERPRINT = new RegExp(
   `^[0-9a-f]{${FINGERPRINT_DIGITS}}$`
 )
 
-/** Whether a token of `token`'s theme can be painted in a row of `row`'s. */
 const paintableIn = (token: TokenTheme, row: Theme | undefined): boolean =>
   row === undefined || token === "both" || token === row
 
@@ -364,9 +360,8 @@ function nearestDistance(hex: string, palette: Palette): number {
  * token matches directly" means the same thing as `inBand`'s lower edge) in
  * that band.
  *
- * The tolerance was read off an empty `(0.002, 0.005]` band, so whether that
- * band stays empty is what to look at again when the numbers move; the CLI
- * prints these counts beside the tables. The composite count is separate
+ * Whether the band `PUBLISHED_PAIR_TOLERANCE` was read off stays empty is what
+ * to look at again when the numbers move. The composite count is separate
  * because it is a second way to match: readings bunching just outside it would
  * be a reason to look again too.
  */
@@ -484,7 +479,6 @@ interface CompositeDistance {
 
 const NO_COMPOSITE: CompositeDistance = { any: Infinity, published: Infinity }
 
-/** A composite's class: published if a published one is close enough. */
 const compositeClass = (
   d: CompositeDistance,
   tolerance: number
@@ -557,7 +551,7 @@ function readPair(
  * token would be a colour the collector could not have produced, and trying
  * them all only adds chances to land near a grey by accident. A background's
  * base is not recorded, so every opaque token is a candidate; how wide that
- * net is was measured once (`docs/preview-contrast-baseline.md`, 영점 검사).
+ * net is: `docs/preview-contrast-baseline.md`, 영점 검사.
  *
  * Given the row's `theme`, a composite uses only tokens that can be painted in
  * it (`TokenTheme`) — both the translucent token and, for a background, the

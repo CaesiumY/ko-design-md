@@ -296,8 +296,7 @@ const NAMES_IN_A_FINDING = 3
 /**
  * How many elements may carry the same `style` before it is a repeat. Two is
  * how a pair is written (a name beside its value); the third is a pattern, and
- * a pattern is a class. Measured on the 30 previews of 2026-12-07: 12 of them
- * write some style three times or more, 9 four times or more.
+ * a pattern is a class.
  */
 export const INLINE_STYLE_REPEAT_LIMIT = 3
 
@@ -414,13 +413,11 @@ function everyElement(roots: ReadonlyArray<El>, visit: (el: El) => void): void {
 const describe = (el: El): string =>
   `<${el.tag}${el.classes.length > 0 ? ` class="${el.classes.join(" ")}"` : ""}>`
 
-/** The first few of a list and how many more there are. */
 function firstFew(all: ReadonlyArray<string>): string {
   const more = all.length - NAMES_IN_A_FINDING
   return `${all.slice(0, NAMES_IN_A_FINDING).join(", ")}${more > 0 ? ` and ${more} more` : ""}`
 }
 
-/** `firstFew`, each one quoted as code. */
 const firstFewQuoted = (all: ReadonlyArray<string>): string =>
   firstFew(all.map((one) => `\`${one}\``))
 
@@ -537,7 +534,6 @@ function frameNamesIn(selector: string): Array<string> {
   return names
 }
 
-/** Every class token and every id the document writes on a tag. */
 function namesWritten(tags: ReadonlyArray<StartTag>): {
   classes: Set<string>
   ids: Set<string>
@@ -671,9 +667,7 @@ export function previewStandardProblems(
 
   // A script of the preview's own, in three of the ways a document writes
   // one. A `<script src>` that is not the shared script is stopped by the
-  // older `foreign-script` rule of the preview validator. One in a
-  // `<template>` is counted too: it runs once the template's content is put in
-  // the page.
+  // older `foreign-script` rule of the preview validator.
   const ownScripts = tags.filter(
     (el) => el.tag === "script" && !el.attrs.has("src")
   )
@@ -724,9 +718,7 @@ export function previewStandardProblems(
   } else {
     checkPage(onlyPage)
     // Beside the page: one disclaimer strip, icon sprites, and the elements a
-    // browser does not render (the shared script's tag is one). A dark
-    // variant is rendered: the shared script puts what it holds on screen
-    // where the template stands.
+    // browser does not render (the shared script's tag is one).
     const strip = roots.find((el) => el.classes.includes(DISCLAIMER_CLASS))
     for (const el of roots) {
       if (el.tag === "template" && el.attrs.has(VARIANT_ATTR)) {
@@ -966,8 +958,7 @@ export function previewStandardProblems(
 
   // A cell is one label and one stage. What else it carries between them (the
   // dark label, a dummy-data mark, its own attribution line) and in what order
-  // is not decided (ADR 0015), so it is not held. Text written straight in a
-  // cell, in no element, is passed by with it.
+  // is not decided (ADR 0015), so it is not held.
   function checkCell(el: El, nth: number, zoneId: string): void {
     if (!is(el, "div", CELL_CLASS)) {
       add(
