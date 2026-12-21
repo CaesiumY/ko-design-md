@@ -1,23 +1,13 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
 // contrast judge's findings for one staged preview, folded into the machine
-// report the reviewer already reads.
+// report the reviewer already reads. Why the 9a2 report is extended in place,
+// why every item is a `warn`, and what the text-element count is for: ADR 0009
+// and 「9a3. Render contrast observation」 in
+// .claude/skills/design-md/references/stage-9-observe-and-review.md.
 //
-// The report is the 9a2 one, extended in place, so the reviewer and the
-// retrying author keep their single `machine_report_path` / `prior_review_path`
-// and no prompt grows a second channel (ADR 0009). Everything here is pure; the
-// browser lives in `scripts/observe-staged-contrast.ts`.
-//
-// Every item is a `warn`. A staged preview has no baseline row, so the gate's
-// "drift" (ADR 0007) cannot apply, and what is left — an individual shortfall —
-// may be two published values that simply do not reach the threshold. Blocking
-// on that would push the author to throw a brand value away to get through.
-//
-// It also counts the text elements per theme against the CI gate's floor
-// (ADR 0013) — a number CI does block on, even for an entry with no baseline
-// row — so a thin preview is in the report inside the loop, before the first
-// CI run. The report is all this module decides; what the reviewer and the
-// final report do with the item is the skill's wiring (.claude/rules/preview.md).
-// Still a `warn` here, for the reason above.
+// Everything here is pure; the browser lives in
+// `scripts/observe-staged-contrast.ts`. The report is all this module decides;
+// what the reviewer and the final report do with an item is the skill's wiring.
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"

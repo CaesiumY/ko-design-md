@@ -1,20 +1,11 @@
-// Which fonts a preview declares and never asks the browser for.
-//
-// A preview that declares `@font-face { font-family: "X" }` and then never
-// sets `font-family: "X"` anywhere costs nothing visible: the browser fetches a
-// face only when text needs it, so the declaration just sits there and nothing
-// on the page shows it. The browser does tell: with every outside request
-// blocked (the contrast job's setup, ADR 0007) a face the page used reads
-// `error` — it went to fetch and was refused — and a face the page never used
-// reads `unloaded`. This module is the judging of those readings; the browser
-// side is `scripts/audit-contrast-fonts.ts`, and it reads the screens the
-// contrast sweep already opens (ADR 0021).
+// Which fonts a preview declares and never asks the browser for. Why a blocked
+// run's `error` means used and `unloaded` means never used, and why by family
+// name and not by face:
+// docs/adr/0021-contrast-job-blocks-unused-font-declarations.md. This module judges those readings; the browser side is
+// `scripts/audit-contrast-fonts.ts`.
 //
 // Everything here is pure, so the contract can be tested where no browser is
 // installed.
-//
-// Judged by family name, not by face: counting faces would flag a weight kept
-// as a choice (ADR 0021).
 
 import { BASELINE_WIDTHS } from "./contrast-baseline"
 import { UNUSED_FONT_DECLARATIONS_FILE } from "./unused-font-declarations"
