@@ -87,7 +87,6 @@ function allDefinitions(markdown: string): Array<[string, string]> {
   })
 }
 
-/** `name: oklch(…)` lines in text that has no frontmatter. */
 function bodyDefinitions(text: string): Array<[string, string]> {
   return [
     ...text.matchAll(/^[ \t]*([a-z][\w-]*):[ \t]+(oklch\([^)]*\))/gm),
@@ -112,7 +111,6 @@ export function conflictingDefinitions(
   return conflictsIn(allDefinitions(markdown))
 }
 
-/** Shared so one document scan serves both the drop and the report. */
 function conflictsIn(
   defs: ReadonlyArray<[string, string]>
 ): Map<string, Array<string>> {
@@ -131,8 +129,8 @@ function conflictsIn(
  *
  * Previews namespace their custom properties (`--tds-blue-500`) while md keys
  * are bare (`blue-500`), so a slug whose preview namespaces them needs an entry
- * here, or its values go unchecked. Suffix matching is no substitute: it pairs
- * `--c101-on-primary` with `primary`.
+ * here, or its values go unchecked. Suffix matching is no substitute
+ * (`findPreviewDrift`).
  *
  * Rule order, the empty `from` and when a slug needs a second rule:
  * 「Preview token alias registration」 in
@@ -204,9 +202,8 @@ const PREVIEW_TOKEN_ALIASES: Partial<
     ["ldsg-color-", "ldsg-"],
     ["", "ldsg-"],
   ],
-  // The published palette already carries the `nol-` prefix (`nol-blue`), and
-  // the catch-all deliberately skips a name that starts with its target — so
-  // the preview's `--nol-nol-blue` needs its own rule ahead of it.
+  // As kbstar's: `nol-blue` already carries the prefix, and the preview names it
+  // `--nol-nol-blue`.
   nol: [
     ["nol-", "nol-nol-"],
     ["", "nol-"],
@@ -317,8 +314,7 @@ export interface RoleChains {
   paired: Set<string>
   /**
    * Dark role → the candidate read off its `dark-` palette key without the
-   * prefix. It names the dark value only where the dark theme root redeclares
-   * that step, so it is accepted only there.
+   * prefix, accepted only where `roleChainsForSlug` says.
    */
   rebound: Map<string, string>
 }
@@ -393,8 +389,7 @@ export function definitionsForSlug(
  * light-frozen token, both producing hundreds of bogus hits. EXACT names outside
  * any `[data-theme="dark"]` block give zero false positives across the catalogue.
  *
- * Throws UnreadableStylesheetError when the preview's stylesheets cannot be
- * read as the browser reads them (a start tag parse5 drops inside `<select>`).
+ * Throws UnreadableStylesheetError.
  */
 export function findPreviewDrift(
   previewHtml: string,
@@ -446,11 +441,9 @@ export interface RoleChainFinding extends DriftFinding {
  *
  * A role with a `dark-` row that the dark root never redeclares inherits its
  * light `var()` in the dark theme; that declaration is held to the dark row as
- * well. A dark target named without its `dark-` prefix counts only where the
- * dark root redeclares that step (RoleChains.rebound).
+ * well.
  *
- * Throws UnreadableStylesheetError when the preview's stylesheets cannot be
- * read as the browser reads them (a start tag parse5 drops inside `<select>`).
+ * Throws UnreadableStylesheetError.
  */
 export function findRoleChainDrift(
   previewHtml: string,
@@ -484,8 +477,7 @@ export function findRoleChainDrift(
  * counting each scope's last theme-root declaration once, and how many role
  * declarations sit outside a theme-root block (`scoped`), each counted.
  *
- * Throws UnreadableStylesheetError when the preview's stylesheets cannot be
- * read as the browser reads them (a start tag parse5 drops inside `<select>`).
+ * Throws UnreadableStylesheetError.
  */
 export function roleChainCoverage(
   previewHtml: string,
@@ -501,10 +493,8 @@ export function roleChainCoverage(
  * with the property its `var()` points at (`undefined` for a literal) and the
  * steps it may point at; the roles whose theme-root declarations are
  * ambiguous; and the number of role declarations outside theme-root blocks.
- *
- * A role with a `dark-` row that the dark theme root never redeclares inherits
- * its light declaration in the dark theme, so that declaration is compared
- * against the dark row too (`inherited`).
+ * `inherited` marks a light declaration compared against the dark row
+ * (`findRoleChainDrift`).
  */
 function roleDeclarations(
   previewHtml: string,
@@ -528,7 +518,6 @@ function roleDeclarations(
   const atRoot = new Map<string, Array<Declaration>>()
   const isRole = (d: Declaration): boolean =>
     (d.dark ? chains.dark : chains.light).has(d.name)
-  // Roles declared at the light root after a dark-root declaration of theirs.
   const lightAfterDark = new Set<string>()
   let scoped = 0
   for (const d of declarations(previewHtml)) {
@@ -603,7 +592,6 @@ function roleDeclarations(
   return { compared, ambiguous, scoped }
 }
 
-/** One custom-property declaration in a preview's stylesheets. */
 interface Declaration {
   name: string
   /** Trimmed. */
@@ -650,9 +638,10 @@ function normaliseSelector(text: string): string {
 }
 
 /**
- * A preview whose stylesheets this module cannot read as the browser does.
- * Callers that read many previews report it per preview and keep going; any
- * other error is a bug and propagates.
+ * A preview whose stylesheets this module cannot read as the browser does: a
+ * start tag parse5 drops inside `<select>` (`styleBlocks`). Callers that read
+ * many previews report it per preview and keep going; any other error is a bug
+ * and propagates.
  */
 export class UnreadableStylesheetError extends Error {
   constructor(message: string) {

@@ -54,15 +54,13 @@ export interface BaselineComparison {
  * that lands under the floor that way is answered the same way as any other:
  * show more that is read.
  *
- * `measured` folds the copies but cannot separate the cases: on 2026-11-09
- * samsung-one-ui kept 52 distinct rows, and chzzk arrived with 48.
+ * `measured` folds the copies but cannot separate the cases: samsung-one-ui's
+ * 52 distinct rows were kept, and chzzk's 48 were too thin.
  *
- * Two external entries arrived with text rows of 79 (chzzk) and 51 (laftel)
- * elements, the two thinnest in the catalogue by far. No check judged by the
- * number, so they passed every gate and were only caught by eye. The thinnest
- * preview kept on its own merits was yeogi at 94 on 2026-11-09, so the floor
- * sits between. Those are the numbers the floor was chosen against, not a
- * record of the table: see ADR 0013.
+ * The floor sits between the previews judged too thin, at 79 (chzzk) and 51
+ * (laftel) elements, and the thinnest kept on its own merits, yeogi at 94.
+ * All of these are the numbers the floor was chosen against, not a record of
+ * the table: see ADR 0013.
  * Fixed rather than a share of the median: the median climbs as thicker
  * entries land, and a moving floor would start failing entries nobody touched.
  *
@@ -223,10 +221,9 @@ export function baselineHolds(c: BaselineComparison): boolean {
   )
 }
 
-// The row as the recorded table spells it. Taken from the writer rather than
-// spelled again here: the whole point of printing it is that it can be pasted
-// into `BASELINE_TABLE` and into `docs/preview-contrast-baseline.md`, and a
-// second spelling would be free to drift from the one the parser accepts.
+// Taken from the writer rather than spelled again here: the line is printed to
+// be pasted into the table, and a second spelling would be free to drift from
+// the one the parser accepts.
 const lineFor = (t: SlugTotals): string =>
   defined(renderTotalsTable([t]).split("\n")[2], "the row of the totals table")
 
@@ -251,8 +248,7 @@ const groupBy = <T>(
  * not say what to do with them: `was:` is what the table holds today and `now:`
  * is the line that replaces it once the change has been understood. A message
  * that only named the counts would send the reader to re-derive a table by
- * hand, and a number that lands because it makes the gate pass is how a drop
- * elsewhere hides.
+ * hand (`BASELINE_TABLE` says what that hides).
  *
  * Warnings print their `now:` line too. They never block, so without it the
  * counts they cover could only be refreshed by someone who already knew how to

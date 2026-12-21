@@ -112,9 +112,8 @@ export interface PreviewValidationResult {
 //
 // 바닥(5)만으로는 작은 스케일을 보호하지 못한다. 루브릭은 컴포넌트 맥락에서
 // 6개 안팎을 이름 붙이기를 원하는데, 비율이 0.5 면 타입 토큰이 10개 이하인
-// 시스템은 이름 5개만 등장해도 block 된다. 0.7 은 10개 스케일에서 "맥락 속에서
-// 몇 개만 이름 붙임"을 block 구간 밖에 두면서, 스케일을 다 열거한 경우(8/8,
-// 7/7)는 그대로 막는다.
+// 시스템은 이름 5개만 등장해도 block 된다. 0.7 은 10개 스케일에서 그 경우를
+// block 구간 밖에 두면서, 스케일을 다 열거한 경우(8/8, 7/7)는 그대로 막는다.
 const TYPE_SCALE_LABEL_FLOOR = 5
 const TYPE_SCALE_LABEL_RATIO = 0.7
 
@@ -122,12 +121,10 @@ const TYPE_SCALE_LABEL_RATIO = 0.7
 // `scale1` 이 `scale10` 안에서 매칭되는 것을 막는다. visibleText 가 태그를
 // 공백으로 치환하므로 태그 경계도 자연히 경계로 잡히고, 속성값은 제거된다.
 //
-// 뒤쪽 경계에 한글 음절을 포함하는 이유: 이 카탈로그의 프리뷰는 전부 한국어
-// 산문이고 `title1 은 60px, title2 는 48px` 대신 `title1은`, `title2는` 처럼
-// 조사를 붙여 쓰는 것이 자연스러운 문형이다. 구두점·공백만 경계로 두면 규칙이
-// 자기가 검사하는 언어의 기본 서법에서 눈이 멀어, 스케일을 통째로 열거하고도
-// 조사 하나로 빠져나간다. 토큰명은 ASCII 이므로 바로 뒤에 붙은 한글 음절은
-// 사실상 조사다.
+// 뒤쪽 경계에 한글 음절을 포함하는 이유: 프리뷰는 한국어 산문이라 `title1은`,
+// `title2는` 처럼 조사를 붙여 쓴다. 구두점과 공백만 경계로 두면 스케일을 통째로
+// 열거하고도 조사 하나로 빠져나간다. 토큰명은 ASCII 이므로 바로 뒤에 붙은 한글
+// 음절은 사실상 조사다.
 const HANGUL_SYLLABLE = "\\uac00-\\ud7a3"
 
 function labelledTokenNames(html: string, names: Array<string>): number {
@@ -377,12 +374,10 @@ function coverage(html: string, values: Array<string>): CoverageMetric {
 // ── per-half checks ──────────────────────────────────────────────────────────
 
 // These labels name a THEME, not a file. Under the merged layout there is one
-// `preview.html` and no `light.html` or `dark.html`, so telling an author to fix
-// `dark.html` names a path they cannot open. That matters beyond readability:
-// this output is fed back to `preview-html-author` as `prior_review_path` JSON
-// by the skill's Stage 6a2/9a2 gate, and that agent is instructed to clear every
-// blocking issue while being allowed to write exactly one file. Pointing it at a
-// path that does not exist is an instruction it cannot follow.
+// `preview.html` and no `light.html` or `dark.html`. This output is fed back to
+// `preview-html-author` as `prior_review_path` JSON by the skill's Stage 6a2/9a2
+// gate, and that agent must clear every blocking issue while writing exactly one
+// file, so a path that does not exist is an instruction it cannot follow.
 //
 // The checks stay pair-wise (the head comment of `preview-halves.ts` says why):
 // the validator holds two halves, the `:root` scope and the `[data-theme="dark"]`
@@ -741,16 +736,13 @@ export function validatePreviewPair(
   // Compare styles after stripping comments and collapsing whitespace — a
   // dark file that differs only by a `/* dark */` comment is still a copy.
   //
-  // Whitespace AROUND the structural punctuation goes too, and that is not
-  // cosmetic tidying. The catalogue's dark sheets keep the spacing of the
-  // converter that merged them (`prelude + " {"`, a selector list joined with
-  // `", "`, rules with "\n"), and their light twins keep the author's own bytes,
-  // so a dark sheet copied verbatim from light would still differ here by
-  // spacing alone. `preview-halves.test.ts` pins that spacing with the
-  // converter's captured output. `src/lib/preview-halves.ts` takes the scope
-  // prefix back off but cannot put those bytes back, so the comparison meets
-  // the spacing on a canonical form instead. Nothing is lost by it: two sheets
-  // that agree once brace and comma spacing is normalised ARE the same sheet.
+  // Whitespace AROUND the structural punctuation goes too. The catalogue's dark
+  // sheets keep the spacing of the converter that merged them (`prelude + " {"`,
+  // a selector list joined with `", "`, rules with "\n"), and their light twins
+  // keep the author's own bytes, so a dark sheet copied verbatim from light
+  // would still differ here by spacing alone. `preview-halves.test.ts` pins that
+  // spacing with the converter's captured output; `src/lib/preview-halves.ts`
+  // takes the scope prefix back off but cannot put those bytes back.
   //
   // The two spellings of the theme root are folded together for the same
   // reason. The merge replaced a leading `:root` with the attribute and left an
@@ -758,26 +750,18 @@ export function validatePreviewPair(
   // which was which, and the deal-out guesses `:root`. A dark sheet carrying a
   // `:root` block AND a `[data-theme="dark"]` one (codeit's) comes back as two
   // `:root` blocks while light keeps one of each, and without the fold the copy
-  // goes unseen. Folding asks the question in the vocabulary that survived the
-  // merge, on both sides equally.
+  // goes unseen.
   //
   // Neither normalisation can invent a match: a pair that agrees only after
-  // whitespace and root-scope spelling are folded is a copy.
-  //
-  // The fold does not ask which layout it was handed, and that is deliberate
-  // rather than an oversight to guard later. A split `dark.html` whose rules
-  // differ from `light.html` only in spelling the root as the attribute is a
-  // copy under a new scope, which is the thing this rule exists to name — so
-  // reading both spellings as one is the right answer for a pair too, not a
-  // merged-only shortcut. A pair reaches here from staging mode, where an
-  // author may hand over two files.
+  // whitespace and root-scope spelling are folded is a copy. That holds for a
+  // split pair too (staging mode, where an author may hand over two files), so
+  // the fold deliberately does not ask which layout it was handed.
   //
   // The fold is textual, and it does not always leave valid CSS behind: an
   // attribute compounded onto an element (`html[data-theme="dark"]`) comes out
-  // as `html:root`. That is harmless HERE and only here — both sides get the
-  // identical rewrite and the result is never parsed, only compared for
-  // equality. Anything that reuses this to reason about selectors, rather than
-  // to test two strings for sameness, needs a real parser instead.
+  // as `html:root`. That is harmless only because both sides get the identical
+  // rewrite and the result is never parsed, just compared for equality. Anything
+  // that reuses this to reason about selectors needs a real parser instead.
   const normalizeStyle = (css: string): string =>
     stripCssComments(css)
       .replace(/\s+/g, " ")
@@ -792,10 +776,7 @@ export function validatePreviewPair(
         "identical-style-blocks",
         "pair",
         // Named by scope rather than by file for the reason given above
-        // `checkFile`, and here the scope is also the more accurate word: the
-        // two sides being compared are the `:root` rules and the
-        // `[data-theme="dark"]` rules of one `preview.html`, folded to a common
-        // spelling by `normalizeStyle` just above.
+        // `checkFile`.
         'the :root scope and the [data-theme="dark"] scope carry the same <style> rules — dark must be a considered adaptation (surface hue, primary lightness shift), not a copy.'
       )
     )

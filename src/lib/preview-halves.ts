@@ -55,14 +55,10 @@ export interface PreviewHalves {
 }
 
 /**
- * The file is not in a shape the merged layout can be dealt out of: no trailing
- * dark sheet, a `<style>` outside `<head>`, a last `<style>` that is not the
- * `[data-theme="dark"]` sheet, a `<style>` inside a template, a variant template
- * inside `<svg>`, a swap with nothing in front of it, a swap behind another
- * variant template. A class of its own so `scripts/validate-preview.ts` can
- * report exactly these as a finding for the file, and still stop on anything
- * else — a path that does not exist, or a bug here — which is not the author's
- * to fix.
+ * The file is not in a shape the merged layout can be dealt out of; each throw
+ * says which. A class of its own so `scripts/validate-preview.ts` can report
+ * exactly these as a finding for the file, and still stop on anything else — a
+ * path that does not exist, or a bug here — which is not the author's to fix.
  */
 export class UnreadablePreviewError extends Error {
   constructor(message: string) {
@@ -186,10 +182,6 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   // "}", a nested rule) would print a second "Could not parse CSS stylesheet" line for no change
   // in what the gate decides. That line is jsdom's own, not a finding; the validator reports a
   // stray brace itself (`strayClosingBraces`).
-  //
-  // The dark sheet is found in the text by its content, not as the textually last block: a
-  // `<style>` string inside a `<script>` or a comment is a block to a regex and nothing to the
-  // parser.
   const darkDom = new JSDOM(unscopeDarkBlock(raw, darkCss))
   const darkDoc = darkDom.window.document
   applyDarkVariants(darkDoc)
@@ -204,8 +196,7 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
     dark: darkDom.serialize(),
     lightBytes: bytes,
     darkBytes: bytes,
-    // `raw`, not a serialized half: this is the one document both themes
-    // download, and it is the only string here that anybody receives.
+    // `raw`, not a serialized half (`PreviewHalves.served`).
     served: [{ name: MERGED_PREVIEW_FILE, html: raw, bytes }],
     variantAnchors,
   }
@@ -218,8 +209,7 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
  * document. Left in place, it makes `identical-style-blocks` unanswerable: every prefixed
  * selector differs from its light twin, so the rule could never fire on the merged layout.
  * Stripping the prefix restores that question and hands the other selector-reading rules the
- * selectors their authors wrote. It restores the selectors, not the spacing; the validator
- * handles spacing by normalising both sides.
+ * selectors their authors wrote.
  * ------------------------------------------------------------------------ */
 
 // `DARK_SCOPE` and `unscopeSelector` live in `selector-text.ts`, where the validator can reach
@@ -259,9 +249,9 @@ function blankInert(css: string): string {
       i = stop
       continue
     }
-    // Read as the validator's rule walk reads it (`endOfSpelling`). An unterminated string
-    // ends at the newline, the way a CSS parser recovers; that newline is not part of the
-    // string. Of a url the brackets stay, for the readers below that count them.
+    // An unterminated string ends at the newline, the way a CSS parser recovers; that newline
+    // is not part of the string. Of a url the brackets stay, for the readers below that count
+    // them.
     const end = endOfSpelling(css, i)
     if (end !== i) {
       if (c === '"' || c === "'" || c === "\\") blank(i, end + 1)
