@@ -344,6 +344,16 @@
   .sw-t.on i, .ctl-in:checked + .sw-t i { left: 22px; }
   .ctl-direct { position: relative; cursor: pointer; }
   .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  /* focus — 바깥 링 없이 헤어라인만 brand 로 바꾼다(button-states), 틀의 윤곽선은 끈다.
+     헤어라인이 없는 스위치와 켜진 모양에서는 그 초점이 안 보여 초점 바닥(ADR 0015)으로 안쪽 선을
+     쓴다. 꺼진 스위치는 brand 선을 더하고, brand 로 채운 켜진 체크박스와 스위치는 on-color 선을
+     하나 더 두며, 켜진 라디오는 라이트의 흰 바탕에 on-color 선이 묻히므로 이미 brand 인
+     헤어라인을 2px 로 굵힌다 */
+  .ctl-in:focus-visible + .cb, .ctl-in:focus-visible + .rd, .ctl-in:focus-visible + .sw-t {
+    outline: none; box-shadow: inset 0 0 0 1px var(--brand); }
+  .ctl-in:checked:focus-visible + .cb, .ctl-in:checked:focus-visible + .sw-t {
+    box-shadow: inset 0 0 0 1px var(--brand), inset 0 0 0 2px var(--on-color); }
+  .ctl-in:checked:focus-visible + .rd { box-shadow: inset 0 0 0 2px var(--brand); }
   .direct-tag { margin: 0; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-2); }
 
   /* ── tabs / rail / menu ────────────────────────────────────────────────── */
@@ -967,14 +977,14 @@
                 </div>
                 <p class="direct-tag">직접 선택</p>
                 <div class="row row-16">
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" checked><i class="cb"></i><span>동의함</span></label>
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox"><i class="cb"></i><span>지원서 보관</span></label>
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope" checked><i class="rd"><i></i></i><span>공고</span></label>
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope"><i class="rd"><i></i></i><span>지원자</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" checked><i class="cb" data-pv-mark></i><span>동의함</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox"><i class="cb" data-pv-mark></i><span>지원서 보관</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope" checked><i class="rd" data-pv-mark><i></i></i><span>공고</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="radio" name="gr-scope"><i class="rd" data-pv-mark><i></i></i><span>지원자</span></label>
                 </div>
                 <div class="row row-16">
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch" checked><i class="sw-t"><i></i></i><span>면접 일정 알림</span></label>
-                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch"><i class="sw-t"><i></i></i><span>보관</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch" checked><i class="sw-t" data-pv-mark><i></i></i><span>면접 일정 알림</span></label>
+                  <label class="ctl ctl-direct"><input class="ctl-in" type="checkbox" role="switch"><i class="sw-t" data-pv-mark><i></i></i><span>보관</span></label>
                 </div>
               </div>
             </div>

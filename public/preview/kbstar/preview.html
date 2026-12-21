@@ -1040,6 +1040,8 @@
     }
 
     @media (max-width: 720px) {
+      /* 좁은 폭에서는 웹 화면을 칸 끝까지 펴 표의 값 칸이 말줄임되지 않게 한다(틀의 --pv-cell-pad) */
+      .w-screen { margin-inline: calc(-1 * var(--pv-cell-pad)); }
       .hero-grid { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
       .hero h1 { font-size: 40px; }
       .w-body { grid-template-columns: minmax(0, 1fr); }

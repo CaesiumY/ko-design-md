@@ -20,9 +20,21 @@
  *   --pv-title-weight  the weight of a zone title (optional, 700)
  *   --pv-tracking    letter-spacing of titles and labels (optional, 0)
  *
- * And it hands one to the entry: --pv-gutter, the page's side margin, set on
- * the page. The hero is the entry's to style, and reads it to line up with
- * the zones below.
+ * And it hands these to the entry. --pv-gutter, the page's side margin, set on
+ * the page: the hero is the entry's to style, and reads it to line up with
+ * the zones below. --pv-cell-pad, a cell's inner padding, set on the cell: a
+ * demonstration that must run to the cell's edges (a screen frame, a bar
+ * that spans the screen) reads it to cancel the padding, as
+ * calc(-1 * var(--pv-cell-pad)).
+ *
+ * One rule reaches past the frame's classes: a checkbox or radio an entry
+ * draws itself hides its real input, and the browser rings the input it hid.
+ * The entry marks the element it draws, right after the input, data-pv-mark,
+ * and the frame rings that element on keyboard focus, in the frame's text
+ * colour (--pv-ink): the mark's own colour can be transparent while it is
+ * unticked.
+ * The rule weighs nothing (:where), so a focus style the DESIGN.md defines
+ * wins.
  *
  * An entry's own <style> never names the frame in a selector (a .pv- class,
  * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
@@ -61,8 +73,9 @@
   min-width: 0;
 }
 .pv-cell {
+  --pv-cell-pad: 20px;
   min-width: 0;
-  padding: 20px;
+  padding: var(--pv-cell-pad);
   border: 1px solid var(--pv-line);
   border-radius: var(--pv-radius, 0px);
   background: var(--pv-surface);
@@ -91,6 +104,10 @@
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
+}
+:where(input:focus-visible + [data-pv-mark]) {
+  outline: 2px solid var(--pv-ink);
+  outline-offset: 2px;
 }
 .pv-foot {
   min-width: 0;
