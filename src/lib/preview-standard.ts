@@ -1050,13 +1050,13 @@ export function previewStandardProblems(
     const runsOptions = (el: El): boolean => {
       if (!el.attrs.has(TOGGLE_ATTR)) return false
       let options = 0
-      const count = (els: ReadonlyArray<El>): void => {
+      const countIn = (els: ReadonlyArray<El>): void => {
         for (const child of els) {
           if (child.attrs.has(OPTION_ATTR)) options++
-          if (!child.attrs.has(TOGGLE_ATTR)) count(child.children)
+          if (!child.attrs.has(TOGGLE_ATTR)) countIn(child.children)
         }
       }
-      count(el.children)
+      countIn(el.children)
       return options >= 2
     }
     const groups: Array<string> = []
