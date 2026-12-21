@@ -92,7 +92,11 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
         const input = page.locator(selector).first()
         await 키보드로_초점(page, input)
         const ring = await 표시_윤곽선(input)
-        expect(ring.colour).toBe("rgba(0, 0, 0, 0)")
+        expect([ring.outline, ring.width, ring.colour]).toEqual([
+          "solid",
+          "2px",
+          "rgba(0, 0, 0, 0)",
+        ])
         expect(ring.shadow).toBe(`${brand} 0px 0px 0px 1px inset`)
       }
     })
@@ -113,7 +117,11 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
         const input = page.locator(selector).first()
         await 키보드로_초점(page, input)
         const ring = await 표시_윤곽선(input)
-        expect(ring.colour).toBe("rgba(0, 0, 0, 0)")
+        expect([ring.outline, ring.width, ring.colour]).toEqual([
+          "solid",
+          "2px",
+          "rgba(0, 0, 0, 0)",
+        ])
         expect(ring.shadow).toBe(shadow)
       }
     })
