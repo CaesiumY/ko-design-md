@@ -987,6 +987,9 @@
 
     .selbox-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
+    /* The whole card is the control, so the frame's ring cannot reach it: the preview rings the card (focus floor, ADR 0015). */
+    .selbox:has(.selbox-input:focus-visible) { outline: 2px solid var(--pv-ink); outline-offset: 2px; }
+
     .selbox-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .selbox-row > div { min-width: 0; }
 
@@ -1949,7 +1952,7 @@
           <div class="selbox-stack">
             <label class="selbox">
             <input class="selbox-input" type="radio" name="socar-insurance" checked>
-              <div class="selbox-row" data-pv-mark>
+              <div class="selbox-row">
                 <div>
                   <div class="selbox-title">기본 자기부담금 <span class="selbox-mini">추천</span></div>
                   <div class="selbox-sub">사고 시 본인 부담 30만원</div>
@@ -1962,7 +1965,7 @@
             </label>
             <label class="selbox">
             <input class="selbox-input" type="radio" name="socar-insurance">
-              <div class="selbox-row" data-pv-mark>
+              <div class="selbox-row">
                 <div>
                   <div class="selbox-title">완전 면책</div>
                   <div class="selbox-sub">사고 시 본인 부담 0원</div>

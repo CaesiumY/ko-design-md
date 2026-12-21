@@ -179,7 +179,8 @@ paths:
     프리뷰의 규칙이 이긴다. 모양이 입력 바로 뒤에 있지 않으면(라벨 전체가 컨트롤인 타일처럼) 속성을 달지 않고,
     프리뷰가 그 모양에 초점 규칙을 직접 둔다. 어느 갈래든 DESIGN.md 가 규정한 초점 스타일이 이긴다. 규정한 초점이
     윤곽선이 아니거나(box-shadow 링 등) 모양이 아닌 요소(줄 전체 등)에 걸리면, 모양 요소의 윤곽선을 꺼 둘이 겹치지
-    않게 한다. 속성을 다는지와 그 예외 목록은 `src/lib/preview-focus-mark-corpus.test.ts` 가 본다.
+    않게 한다. 숨긴 입력마다 둘 중 하나(속성, 또는 그 입력에 걸린 프리뷰 자신의 `:focus-visible` 규칙)가 있는지는
+    `src/lib/preview-focus-mark-corpus.test.ts` 가 `pnpm test` 에서 본다.
   - 구역의 칸에서 스위치, 체크박스, 라디오는 실제 입력 요소로, 아코디언은 브라우저의 기본 펼침 요소로 그린다.
   - 탭, 세그먼트, 하나만 고르는 칩처럼 하나를 고르는 묶음은 공용 스크립트(`public/preview/_runtime/iframe.js`)가
     맡는다. 묶음에 `data-pv-toggle="aria-selected"`(또는 `aria-pressed`, `aria-checked`)를, 선택지마다
