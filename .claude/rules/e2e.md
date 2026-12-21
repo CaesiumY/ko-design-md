@@ -7,7 +7,8 @@ paths:
 
 # E2E 스모크 (`pnpm test:e2e`)
 
-홈 검색·카테고리, 상세 탭과 `?tab=`, 프리뷰 테마 토글을 Playwright 로 실제 브라우저에서 돈다.
+홈 검색·카테고리, 상세 탭과 `?tab=`, 프리뷰 테마 토글, 프리뷰 틀(칸 여백 변수로 편 화면 재현, 숨긴 입력의 초점
+윤곽선)을 Playwright 로 실제 브라우저에서 돈다.
 Chromium 이 필요해 CI 에서는 **별도 `e2e` 잡**이다. 로컬은 `pnpm exec playwright install chromium` 이 선행이다.
 - **dev 서버가 아니라 빌드된 서버(포트 4174)를 상대한다** — dev 는 일부 라우트가 다르게 답한다
   (`catalog.md` 의 `.md` 404 항). `scripts/e2e-server.ts` 가 `.output/` 이 빌드 입력보다 낡았으면 `pnpm build` 부터 한다.
