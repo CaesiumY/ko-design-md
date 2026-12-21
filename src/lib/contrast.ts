@@ -748,7 +748,8 @@ function pseudoEffect(
   })
   const over: Array<Placed> = []
   const under: Array<Placed> = []
-  // A layer hit again is not its background where it was hit.
+  // A stop layer hit again (`RawLayer.again`) hides nothing: the background it
+  // carries is not what is there.
   const hidden = (p: RawPseudo): boolean =>
     stop !== undefined &&
     stack.at(-1)?.again !== true &&

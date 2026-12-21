@@ -187,7 +187,7 @@ describe("/design-md catalog disclosure wiring", () => {
     // caption that swaps the real people and the invented ones contains every
     // token and PASSES, proper nouns included.
     //
-    // Spanning the attribution with the phrase is what closes it here: the
+    // Spanning the attribution with the phrase is what catches the swap here: the
     // reversal cannot produce `Vapor Squad 리더 최준영·CDO 이태성` or
     // `김지원·박서연은 가상의 인물`. This works because these captions state the
     // split locally, in one clause. It is not a general fix — the mechanism

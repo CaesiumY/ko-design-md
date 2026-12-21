@@ -479,7 +479,7 @@ describe("unscopeDarkSheet", () => {
     ).toBe('[title="a,b"]{color:red}')
   })
 
-  // What a walk that cut there would break is under `splitTopLevel`.
+  // `splitTopLevel` says what a cut at a comma inside a pseudo-class would break.
   it("does not cut at a comma inside a functional pseudo-class, nor invert a compound arm there", () => {
     expect(
       unscopeDarkSheet(
