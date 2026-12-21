@@ -280,8 +280,10 @@ const BLOCKER_KEYS: Record<Blocker, true> = {
   "inset-shadow": true,
 }
 
+/** Every reason a reading can be held for. */
 export const BLOCKERS = Object.keys(BLOCKER_KEYS) as Array<Blocker>
 
+/** Whether `name` is a reason the measurer holds a reading for. */
 export const isBlocker = (name: string): name is Blocker =>
   Object.hasOwn(BLOCKER_KEYS, name)
 

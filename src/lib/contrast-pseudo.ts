@@ -41,6 +41,7 @@ interface SideBand {
   band: Rect
 }
 
+/** One side of a border: its computed style, and its colour as read back. */
 export interface BorderSide {
   style: string
   colour: RawColor
