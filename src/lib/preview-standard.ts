@@ -202,15 +202,21 @@ const TAB_OR_SEGMENT_WORDS = new Set([
   "segmented",
 ])
 const TAB_ROLES = new Set(["tab", "tablist"])
+/**
+ * The words that make a class name what a tab shows rather than the tab bar
+ * (`tab-panel`, `tab_content`): a class with one of them names no tab.
+ */
+const TAB_PANEL_WORDS = new Set(["panel", "panels", "pane", "content", "body"])
 
 const namesTabOrSegment = (el: El): boolean =>
   TAB_ROLES.has(effectiveRole(el.attrs.get("role")) ?? "") ||
-  el.classes.some((c) =>
-    c
-      .toLowerCase()
-      .split(/[-_]+/)
-      .some((part) => TAB_OR_SEGMENT_WORDS.has(part))
-  )
+  el.classes.some((c) => {
+    const parts = c.toLowerCase().split(/[-_]+/)
+    return (
+      parts.some((part) => TAB_OR_SEGMENT_WORDS.has(part)) &&
+      !parts.some((part) => TAB_PANEL_WORDS.has(part))
+    )
+  })
 
 /**
  * The attribute an entry puts on the element it draws in place of a hidden
@@ -1026,13 +1032,26 @@ export function previewStandardProblems(
   // data-pv-toggle marks: a press moves nothing, or moves it some way of the
   // preview's own. Passed by: a group inside a screen reproduction
   // (role="img" or "image"), which is a picture and takes no press, a group a
-  // data-pv-toggle already marks (checkToggles reads those), and radio
+  // data-pv-toggle marks over two or more data-pv-option (checkToggles reads
+  // the state it names), and radio
   // buttons that are drawn as radio buttons. A group of radio buttons of one
   // name is read as a tab bar or a segmented control when one of them names
-  // a tab or a segment (`namesTabOrSegment`), or an element around it does,
+  // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
+  // names a tab's panel), or an element around it does,
   // or a <label for> that points at it does. A role is read as a browser
   // reads it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
+    // A group the shared script runs: marked, with options for a press to
+    // move. A mark over no options moves nothing, so it is read like any
+    // other element.
+    const runsOptions = (el: El): boolean => {
+      if (!el.attrs.has(TOGGLE_ATTR)) return false
+      let options = 0
+      everyElement(el.children, (child) => {
+        if (child.attrs.has(OPTION_ATTR)) options++
+      })
+      return options >= 2
+    }
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
     const labelsFor = new Map<string, Array<El>>()
@@ -1043,8 +1062,7 @@ export function previewStandardProblems(
     })
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const el of els) {
-        if (isImageRole(el.attrs.get("role")) || el.attrs.has(TOGGLE_ATTR))
-          continue
+        if (isImageRole(el.attrs.get("role")) || runsOptions(el)) continue
         const role = effectiveRole(el.attrs.get("role")) ?? ""
         if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
           groups.push(describe(el))

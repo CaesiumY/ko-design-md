@@ -186,10 +186,11 @@ paths:
     맡는다. 묶음에 `data-pv-toggle="aria-selected"`(또는 `aria-pressed`, `aria-checked`)를, 선택지마다
     `data-pv-option` 을 적으면 누른 선택지만 그 속성이 `"true"` 가 되고 나머지는 `"false"` 가 된다. 선택된 모습은
     항목의 CSS 가 그 속성으로 그린다. 아무것도 보이거나 숨기지 않으므로 탭이 가리키는 패널은 두지 않는다.
-    테마마다 따로 실린 묶음에서도 되고, 고른 것은 그 묶음에 남는다. 검증기는 `data-pv-toggle` 이 없는
-    `role="tablist"` 와 실제 라디오가 없는 `role="radiogroup"`, 그리고 탭이나 세그먼트를 뜻하는 이름(class 나 role)
-    안에 놓인 같은 `name` 의 라디오 묶음을 막는다. 라디오 묶음의 생김새는 CSS 에 있어 검증기가 읽지 않으므로 이름으로
-    가른다(정의는 `checkChoiceGroups` 주석). `role="img"` 화면 재현 안에 그린 탭은 그림이라 보지 않는다.
+    테마마다 따로 실린 묶음에서도 되고, 고른 것은 그 묶음에 남는다. 검증기는 공용 스크립트가 돌리는 묶음
+    (`data-pv-option` 이 둘 이상 든 `data-pv-toggle`) 밖의 `role="tablist"` 와 실제 라디오가 없는 `role="radiogroup"`,
+    그리고 탭이나 세그먼트를 뜻하는 이름(class 나 role, 탭의 패널을 뜻하는 이름은 빼고) 안에 놓인 같은 `name` 의
+    라디오 묶음을 막는다. 라디오 묶음의 생김새는 CSS 에 있어 검증기가 읽지 않으므로 이름으로 가른다(정의는
+    `checkChoiceGroups` 주석). `role="img"` 화면 재현 안에 그린 탭은 그림이라 보지 않는다.
   - 공용 스크립트는 하나 고르기 말고도 글꼴 표시와 `href="#"` 링크를 맡는다.
     문서가 불러온 글꼴 가운데 `display` 가 `auto` 인 것(스타일시트가 `font-display` 를 적지 않았거나
     `auto` 로 적은 것, 둘은 구별되지 않는다)은 `swap` 으로 바꿔, 파일이 늦게 와도 글이 비어 보이지 않게 한다.

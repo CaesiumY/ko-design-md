@@ -48,7 +48,8 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     page,
   }) => {
     // Codeit's checkbox mark is transparent while unticked and has no focus
-    // rule of its own: a ring in currentColor would not show here.
+    // rule of its own: a ring in currentColor would not show here. The mark
+    // is drawn at half opacity while unticked, and the ring with it.
     await 프리뷰_열기(page, "codeit", 976)
     const input = page.locator('.opt-in[type="checkbox"]:not(:checked)').first()
     await 키보드로_초점(page, input)
@@ -56,6 +57,7 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     expect(ring.markColour).toBe("rgba(0, 0, 0, 0)")
     expect(ring.outline).toBe("solid")
     expect(ring.colour).toBe(ring.ink)
+    expect(ring.markOpacity).toBeGreaterThanOrEqual(0.5)
   })
 
   test("DESIGN.md 가 규정한 초점(원티드의 box-shadow 링)이 이기고 틀 윤곽선은 겹치지 않는다", async ({

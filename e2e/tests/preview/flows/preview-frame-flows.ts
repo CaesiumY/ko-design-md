@@ -57,6 +57,7 @@ export async function 표시_윤곽선(input: Locator) {
       colour: style.outlineColor,
       shadow: style.boxShadow,
       markColour: style.color,
+      markOpacity: Number.parseFloat(style.opacity),
       ink: title === null ? "" : getComputedStyle(title).color,
     }
   })

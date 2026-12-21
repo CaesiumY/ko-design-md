@@ -1591,6 +1591,29 @@ describe("the preview standard — a choice group the shared script does not run
   })
 
   it.each([
+    [
+      "a tab list inside a mark that has no options",
+      `<div data-pv-toggle="aria-selected"><div class="tabs" role="tablist"><span class="tab">추천</span><span class="tab">인기</span></div></div>`,
+    ],
+    [
+      "a tab list marked data-pv-toggle with no options",
+      `<div role="tablist" data-pv-toggle="aria-selected"><span>추천</span><span>인기</span></div>`,
+    ],
+  ])("stops %s, which the shared script cannot move", (_what, stage) => {
+    finding(inNavigation(stage), "standard-choice-group")
+  })
+
+  it("passes a tab list the shared script runs, with its options", () => {
+    expect(
+      issuesOf(
+        inNavigation(
+          `<div role="tablist" data-pv-toggle="aria-selected"><button role="tab" type="button" data-pv-option aria-selected="true">추천</button><button role="tab" type="button" data-pv-option aria-selected="false">인기</button></div>`
+        )
+      )
+    ).toEqual([])
+  })
+
+  it.each([
     ["a tab bar", "tab", "tabs"],
     ["a segmented control", "seg-item", "seg"],
   ])("stops %s drawn with radio buttons of one name", (_what, label, wrap) => {
@@ -1608,6 +1631,16 @@ describe("the preview standard — a choice group the shared script does not run
       issuesOf(
         inSelection(
           `<div role="radiogroup" aria-label="결제">${radios("opt", "opts")}</div>`
+        )
+      )
+    ).toEqual([])
+  })
+
+  it("leaves alone radio buttons drawn as radio buttons inside a tab's panel", () => {
+    expect(
+      issuesOf(
+        inSelection(
+          `<div class="tab-panel"><div class="tab_content">${radios("opt", "opts")}</div></div>`
         )
       )
     ).toEqual([])
