@@ -242,8 +242,7 @@ describe("validateDraft — frontmatter", () => {
   })
 
   // `"sources":` is valid YAML the site parser ignores.
-  it("blocks the retired key in its quoted spellings too", () => {
-    // An escaped spelling YAML resolves to `sources`.
+  it("blocks the retired key in its quoted and escaped spellings too", () => {
     for (const key of ['"sources"', "'sources'", '"sour\\u0063es"']) {
       const raw = makeDraft().replace(
         "lang: ko",
@@ -855,8 +854,7 @@ describe("validateDraft — frontmatter", () => {
       expect(rulesAbout(withSource("Pretendard Variable", url))).toEqual([])
     })
 
-    it("says nothing about a source whose stack is missing", () => {
-      // `font-src-without-stack` is that entry's report.
+    it("leaves a source whose stack is missing to `font-src-without-stack`", () => {
       const raw = withSource("Pretendard", STATIC).replace(
         "font-sans-src:",
         "font-mono-src:"
@@ -1158,7 +1156,7 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toEqual(["list-frontmatter-value"])
   })
 
-  it("blocks an empty name", () => {
+  it("blocks an empty or invisible name, and passes one with a visible character", () => {
     // A bare `name:` is YAML's null, which the site's build refuses, and the
     // catalog sorts and titles by the name as text.
     // Whitespace alone is empty too: the card and title would show
@@ -1182,7 +1180,6 @@ describe("validateDraft — frontmatter", () => {
       const raw = makeDraft().replace("name: 데모", to)
       expect(rulesOf(raw, OPTS, "block"), to).toEqual(["bad-name"])
     }
-    // A name with a visible character among them still passes.
     const padded = makeDraft().replace("name: 데모", `name: "${zeroWidth}데모"`)
     expect(rulesOf(padded, OPTS, "block")).toEqual([])
   })
@@ -1206,8 +1203,7 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toEqual([])
   })
 
-  it("does not also warn on a retired key that is quoted", () => {
-    // The retired rule already blocks it; one cause, one message.
+  it("does not also warn on a retired key that is quoted, which the retired rule already blocks", () => {
     const raw = makeDraft().replace(
       "lang: ko",
       '"sources":\n  - https://example.com/design-system\nlang: ko'
@@ -1215,8 +1211,7 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "warn")).not.toContain("unknown-frontmatter-key")
   })
 
-  // Shadows live in frontmatter, not in a body fence.
-  it("knows the elevation map", () => {
+  it("knows the elevation map, where shadows live rather than in a body fence", () => {
     const raw = makeDraft().replace(
       "lang: ko",
       "lang: ko\nelevation:\n  shadow-1: 0 1px 2px oklch(0 0 0 / 0.06)"
@@ -1725,7 +1720,7 @@ describe("where the retired rules' inputs go (#589)", () => {
     expect(rulesOf(near, OPTS, "warn")).toContain("unknown-frontmatter-key")
   })
 
-  it("passes the pipeline's quoted keys as the values they hold (N4–N10)", () => {
+  it("passes the pipeline's quoted keys as the values they hold, a quoted slug for its recorded limitations too (N4–N10)", () => {
     // In the pipeline a dropped slug reads as the file name, `draft`, and a
     // dropped logo as none. Read once, both are the values written.
     for (const [from, to] of [
@@ -1739,7 +1734,6 @@ describe("where the retired rules' inputs go (#589)", () => {
         to
       ).toEqual([])
     }
-    // …and a quoted slug is the entry's slug for its recorded limitations.
     const limited = makeDraft()
       .replace("slug: demo", '"slug": 11st')
       .replace("lang: ko", "lang: ko\nrounded:\n  circle: 50%")
@@ -1942,9 +1936,8 @@ describe("validateDraft — token fences", () => {
   })
 
   // A closing line with a language tag does not close a fence, so the rest of
-  // the body is swallowed. Say so at the fence instead of letting every later
-  // heading surface as missing.
-  it("names a fence that is never closed", () => {
+  // the body is swallowed.
+  it("names a fence that is never closed, not the sections it swallows as missing", () => {
     const raw = makeDraft({
       body: (sections) =>
         sections.replace(
@@ -1957,12 +1950,10 @@ describe("validateDraft — token fences", () => {
     )
     const unclosed = blocks.find((i) => i.rule === "unclosed-fence")
     expect(unclosed?.fix).toContain("Do's and Don'ts: ```yaml")
-    // References is present, only swallowed — it must not be reported missing.
     expect(blocks.map((i) => i.rule)).not.toContain("missing-section")
   })
 
-  // Only what the fence could have swallowed is excused.
-  it("still reports a section missing before an unclosed fence", () => {
+  it("still reports a section missing before an unclosed fence, which the fence cannot have swallowed", () => {
     const raw = makeDraft({
       dropSection: "Shapes",
       body: (sections) =>
@@ -2030,8 +2021,7 @@ describe("validateDraft — official spec linter", () => {
     expect(fix?.fix).toContain("`name: oklch(L C H)`")
   })
 
-  it("blocks a document with no type scale", () => {
-    // `colors:` and `typography:` are the two required maps.
+  it("blocks a document with no type scale, one of the two required maps beside `colors:`", () => {
     const raw = makeDraft().replace(/typography:\n(?: {2,}[^\n]*\n)+/, "")
     expect(rulesOf(raw, OPTS, "block")).toContain("spec-no-typography")
   })
@@ -2851,9 +2841,7 @@ describe("token rules read the frontmatter maps", () => {
     expect(issues.map((i) => i.rule)).toEqual(["unresolved-token-ref"])
   })
 
-  it("still judges the same map-less word in prose", () => {
-    // Only the colour row is the OKLCH rule's; the prose line keeps its own
-    // finding.
+  it("still judges the same map-less word in prose, where only the colour row is the OKLCH rule's", () => {
     const raw = draftWithFrontmatterColors([
       "brand: oklch(0.62 0.19 258)",
       'fill-brand: "{brand}"',
@@ -3110,7 +3098,6 @@ describe("indentation cannot hide a token either", () => {
   })
 
   it("reads a map indented by four spaces as the same tokens", () => {
-    // Indentation is YAML's business: four spaces is the same flat map.
     expect(
       rulesFor(draftWithRawColorRows(["    primary: oklch(0.62 0.19 258)"]))
     ).toEqual(
@@ -3402,9 +3389,7 @@ describe("the spec's components map takes only what standard tools read", () => 
     expect(rules).not.toContain("spec-unrecorded-limitation")
   })
 
-  it("still reports missing colours that no empty component explains", () => {
-    // The hold-back is tied to its cause: with a well-formed map and an empty
-    // palette, the linter's verdict stands.
+  it("still reports missing colours when the components map is well formed, so no empty component explains them", () => {
     const rules = rulesFor(
       draftWithRawColorRows(["components:", "  pill:", "    height: 48px"])
     )
@@ -3412,8 +3397,7 @@ describe("the spec's components map takes only what standard tools read", () => 
     expect(rules).toContain("spec-no-colors")
   })
 
-  it("does not call a misshapen component empty", () => {
-    // The nested row has its own block; one cause, one message.
+  it("does not call a misshapen component empty, since its nested row has its own block", () => {
     const rules = rulesFor(
       withComponents(["  button:", "    states:", "      hover: darker"])
     )
@@ -3768,8 +3752,7 @@ describe("components as YAML reads them", () => {
 })
 
 describe("nesting, in every token map", () => {
-  it("applies the flat-shape rule to spacing and rounded too", () => {
-    // The sidecar reads `spacing` and `rounded` as flat maps too.
+  it("applies the flat-shape rule to spacing and rounded too, which the sidecar also reads as flat maps", () => {
     for (const map of ["spacing", "rounded"]) {
       const draft = makeDraft({
         frontmatter: [
@@ -4010,8 +3993,7 @@ describe("every {map.name} reference names a declared key", () => {
     expect(issue?.fix).toContain("packs several names into one")
   })
 
-  it("does not read braces inside a source-code fence", () => {
-    // `bg={colors.brand}` is a JSX expression, not DESIGN.md reference syntax.
+  it("does not read braces inside a source-code fence, where `bg={colors.brand}` is a JSX expression", () => {
     const raw = draftWithRefs("본문이다").replace(
       "## Components\n\n",
       "## Components\n\n```tsx\n<Button bg={colors.brand} />\n```\n\n"

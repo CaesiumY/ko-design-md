@@ -55,9 +55,8 @@ export interface RebaselineInput {
   files: RecordFiles
   /**
    * The day the run was created (`createdAt`, so a re-run keeps its first
-   * day), `YYYY-MM-DD` in KST, read from the run itself
-   * (the artifact carries no date). Without it every dated place is left for
-   * a person.
+   * day), `YYYY-MM-DD` in KST, read from the run itself (the artifact carries
+   * no date). Without it every dated place is left for a person.
    */
   measuredOn?: string
   /** The base's `src/lib/contrast-baseline.ts`, to print the rows a PR moves. */
@@ -91,8 +90,7 @@ export type RebaselineResult =
 const BASELINE_OPENING = "export const BASELINE_TABLE = `\\\n"
 
 // The sections of the document this writes into, by the start of their
-// heading. The published-pair headings carry their recount dates after the
-// title, which `writeDates` rewrites only when it knows the day.
+// heading: the published-pair ones carry their recount dates after the title.
 const TOTALS_SECTION = "## 슬러그별 총계"
 const BORDERLINE_SECTION = "## 발행색끼리의 경계선"
 const FAIL_SECTION = "## 미달의 발행색 분류"
@@ -291,7 +289,6 @@ function replaceBaselineTable(source: string, table: string): string | null {
     : source.slice(0, at.body) + table + source.slice(at.closing)
 }
 
-/** Where the constant's table starts, and its closing backtick. */
 function baselineBody(
   source: string
 ): { body: number; closing: number } | null {
@@ -467,12 +464,9 @@ export interface RecordValues {
   fail: PairTableValues
   /** The hold-reason block, as `renderHeldReasons` writes it. */
   held: string
-  /** The day the run was created; without it the dated places stay as they are. */
+  /** As `RebaselineInput.measuredOn`. */
   measuredOn?: string
-  /**
-   * Whether the tolerance bands held the shape the dated recount lists
-   * describe, so the run joins those lists; only read with `measuredOn`.
-   */
+  /** What `bandsHoldListedShape` said of the run; only read with `measuredOn`. */
   bandsHeld?: boolean
 }
 

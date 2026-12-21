@@ -36,7 +36,6 @@ interface Radius {
 /** The four corner radii as lengths, top-left first and clockwise. */
 type Radii = [Radius, Radius, Radius, Radius]
 
-/** One side of a border in `borderBands`: whether it draws, and where. */
 interface SideBand {
   drawn: boolean
   band: Rect
@@ -121,7 +120,6 @@ export interface RawPseudo {
    * surface — in viewport pixels, the same frame as the pseudo-element's box.
    */
   area: Rect
-  /** Which of its owner's two pseudo-elements this is. */
   which: "before" | "after"
   /**
    * Its computed `content`. Only `""` draws nothing but the box; anything
@@ -170,7 +168,6 @@ export interface RawPseudo {
    * the owner's background is trusted to fill.
    */
   ownerBackgroundClip: string
-  /** The element whose pseudo-element this is. */
   owner: OrderBox
   /**
    * The element read and each of its ancestors up to, not including, the
@@ -232,7 +229,6 @@ export interface OrderBox {
    * initial value; what each one means is decided here.
    */
   contextProps: Array<string>
-  /** Its computed `pointer-events`. */
   pointerEvents: string
   /**
    * Its computed `visibility`. A hidden owner paints no background, though
@@ -351,22 +347,19 @@ export interface StopBox {
   clips: Array<ClipBox>
 }
 
-/** An element that cuts what its descendants paint, as `StopBox.clips` holds it. */
+/**
+ * An element that cuts what its descendants paint, as `StopBox.clips` holds it.
+ * Its box, borders, radii and corner shapes are written as `StopBox`'s are.
+ */
 export interface ClipBox {
-  /** Its border box, in viewport pixels. */
   box: Rect
-  /** Its four border widths, top first and clockwise, as computed. */
   borders: Corners
-  /** Its four corner radii, written as `RawPseudo.radii` is. */
   radii: Corners
-  /** Its four `corner-*-shape` values, written as `RawPseudo.cornerShapes` is. */
   cornerShapes: Corners
   /**
-   * What it stands for is not a padding box that can hold the area — a
-   * `clip-path`, a mask, a mask border, a legacy `clip`, a box a turn, skew,
-   * scale or motion path has bent, an inline box broken over lines, or the
-   * layer's own pseudo-element — rather than an `overflow` or paint
-   * containment's padding box.
+   * What it stands for is not a padding box that can hold the area
+   * (`StopBox.clips` says which those are), unlike an `overflow`'s or paint
+   * containment's.
    */
   shaped: boolean
 }
@@ -383,9 +376,7 @@ export interface ClipBox {
  * cut more than the inner ones do — with no clip or mask over it, and not
  * the canvas's. Each of `stop.clips` holds the area as well: an overflow clip
  * or paint containment by its padding box and rounded corners, a `shaped`
- * one never — a shape cut, whose shape is not read, a turned, skewed or
- * scaled box or a broken inline one, whose rect is not its shape, or a
- * pseudo-element of the layer itself (`StopBox.clips`).
+ * one never (`StopBox.clips` says which those are).
  *
  * A 3D context (`transform-style: preserve-3d` anywhere from the owner up)
  * sorts by depth instead, so it answers no, as does anything `paintOrder`
@@ -740,7 +731,6 @@ const grow = (r: Rect, by: number): Rect => ({
 const turned = (e: EdgePaint): boolean =>
   e.outer.left > e.outer.right || e.outer.top > e.outer.bottom
 
-/** Whether an `EdgePaint` paints anywhere over the area. */
 function touches(e: EdgePaint, a: Rect): boolean {
   if (!overlaps(e.outer, a)) return false
   if (e.hole === null) return true
@@ -943,7 +933,6 @@ const LENGTHS = [
 
 type Lengths = Record<(typeof LENGTHS)[number], number>
 
-/** Those lengths in pixels, or null when any one is not a pixel length. */
 function lengthsOf(p: RawPseudo): Lengths | null {
   const out = {} as Lengths
   for (const name of LENGTHS) {
@@ -1180,7 +1169,6 @@ interface Key {
 
 const compare = (a: Key, b: Key): number => a.layer - b.layer || a.z - b.z
 
-/** A `z-index`: `auto`, an integer, or null for anything else. */
 function zOf(value: string): "auto" | number | null {
   if (value === "auto") return "auto"
   return /^-?\d+$/.test(value) ? Number(value) : null

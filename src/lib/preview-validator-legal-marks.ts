@@ -9,10 +9,8 @@ import type { WalkNode } from "./html-walk"
 // the disclosure strip, a caption on every government identifier, and no
 // reservation of rights in a brand's voice.
 
-// The disclosure strip has to be static markup: _runtime/iframe.js injects no
-// disclosure, and its height reporting returns early when `window.parent === window`,
-// so a standalone open, a screenshot, or a CC BY redistributed copy gets none.
-// (`DISCLAIMER_CLASS`, in preview-marks.ts.)
+// Why the strip is static markup placed first: .claude/agents/preview-html-author.md
+// 「Catalog disclosure strip」. (`DISCLAIMER_CLASS`, in preview-marks.ts.)
 // The class value is matched as a whole token, not with \b — a hyphen is a
 // non-word character, so \b would also match inside `page-catalog-disclaimer`.
 function classAttrPattern(cls: string): string {
@@ -20,10 +18,8 @@ function classAttrPattern(cls: string): string {
 }
 const DISCLAIMER_CLASS_ATTR = classAttrPattern(DISCLAIMER_CLASS)
 const DISCLAIMER_PRESENT = new RegExp(DISCLAIMER_CLASS_ATTR, "i")
-// Position is load-bearing, not cosmetic: the strip has to land in the first
-// screen and in the hero crop that screenshots usually take. A strip anywhere
-// else satisfies the letter of the rule and none of its purpose, so presence
-// and placement are separate findings with separate fixes.
+// A strip anywhere else satisfies the letter of the rule and none of its
+// purpose, so presence and placement are separate findings with separate fixes.
 // `(?:\s|<!--[\s\S]*?-->)*` rather than `\s*`: an HTML comment between <body>
 // and the strip is still a strip-first document, and flagging it as misplaced
 // would be a false positive on markup that is doing nothing wrong.

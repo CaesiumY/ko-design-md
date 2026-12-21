@@ -25,13 +25,11 @@ import type { PreviewZone } from "./preview-zones"
 // Wording around the tables is not pinned, except the list of what the md
 // cannot say either, which both prompts hand to a contract test.
 
-/** The header a zone table opens with; the rows under it are read. */
 const ZONE_TABLE_HEADER = "| Zone | Title | Required |"
 
 /** The hero carries no zone title; its row says so with this cell. */
 const NO_TITLE = "—"
 
-/** The zone rows of every zone table in the text, in order. */
 function zoneTables(text: string): Array<Array<PreviewZone>> {
   const lines = text.split(/\r?\n/)
   const tables: Array<Array<PreviewZone>> = []
@@ -63,10 +61,6 @@ function zoneTables(text: string): Array<Array<PreviewZone>> {
   return tables
 }
 
-/**
- * Where a document's zone table differs from the zone list, one line per
- * difference; empty when it has exactly one table and that table is the list.
- */
 function zoneTableDrift(
   text: string,
   zones: ReadonlyArray<PreviewZone>
@@ -137,7 +131,6 @@ describe("/design-md preview prompts — the zone list", () => {
   )
 })
 
-/** The author prompt's skeleton: its fenced html block that is a whole file. */
 function skeleton(): string {
   const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
   const blocks = [...author.matchAll(/```html\r?\n([\s\S]*?)```/g)]

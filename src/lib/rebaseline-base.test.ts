@@ -5,7 +5,6 @@ import type { BaseCheckIo } from "./rebaseline-base"
 const MAIN = { ref: "origin/main", branch: "main" }
 const BASE = "b".repeat(40)
 
-/** A git whose fetch works, whose remote `main` is BASE, and whose HEAD holds it. */
 function git(over: Partial<BaseCheckIo> = {}): BaseCheckIo {
   return {
     fetch: () => true,

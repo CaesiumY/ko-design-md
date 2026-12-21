@@ -1,9 +1,8 @@
 // Freshness gate for `last_updated`. CI-only, like draft-validator — never
 // imported by the runtime.
 //
-// `last_updated` drives sitemap `lastmod`, RSS ordering, and the home Updated
-// badge, so an entry edited without bumping it sorts as though nothing changed.
-// .claude/rules/audit-notes.md states the rule; this file is the half of it a machine can judge.
+// The "날짜는 조회해서 쓴다" bullet of `.claude/rules/audit-notes.md` states the rule
+// and what the date drives; this file is the half of it a machine can judge.
 //
 // The comparison is against the DATE THE FILE CHANGED, not against whether the
 // `last_updated` line shows up in the diff. A same-day follow-up edit already
@@ -55,12 +54,9 @@ export type PullRequestMarks =
 
 /**
  * The files the trailer exempts when it lives on the commits of the PR a squash
- * commit came from rather than on the squash commit: a merge-API squash takes
- * whatever message it is handed, so the trailer can be lost on the way to main.
- *
- * Judged as the range rule judges commits: a file is exempt only when every
- * non-merge PR commit that changed it carries the trailer. Merge commits are
- * left out for the reason `git log --no-merges` leaves them out of the range.
+ * commit came from rather than on the squash commit. How that happens and which
+ * files it covers: the squash merge item under "날짜는 조회해서 쓴다" in
+ * `.claude/rules/audit-notes.md`.
  *
  * Only a merged PR whose merge made this very commit counts: GitHub also links
  * a commit to PRs that merely contain it. Anything but exactly one such PR, or

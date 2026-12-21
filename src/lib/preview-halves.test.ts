@@ -187,8 +187,7 @@ describe("splitMergedPreview markup", () => {
     )
   })
 
-  // A swap with empty content still means "this node is absent in dark".
-  it("drops the light node when the template is empty", () => {
+  it("drops the light node when the template is empty, as absent in dark", () => {
     const halves = splitMergedPreview(
       merged(
         `<p>라이트 전용</p>` +
@@ -474,16 +473,14 @@ describe("unscopeDarkSheet", () => {
     ).toBe("@import url(https://a.test/css?wght@400;700);\n.y{color:red}")
   })
 
-  // A comma inside an attribute value is not a selector separator either.
-  it("does not split a selector list on a comma inside an attribute", () => {
+  it("does not split a selector list on a comma inside an attribute value", () => {
     expect(
       unscopeDarkSheet('[data-theme="dark"] [title="a,b"]{color:red}')
     ).toBe('[title="a,b"]{color:red}')
   })
 
-  // Nor is a comma inside a functional pseudo-class. What a walk that cut there
-  // would break is under `splitTopLevel`.
-  it("does not invert a compound arm inside a pseudo-class", () => {
+  // `splitTopLevel` says what a cut at a comma inside a pseudo-class would break.
+  it("does not cut at a comma inside a functional pseudo-class, nor invert a compound arm there", () => {
     expect(
       unscopeDarkSheet(
         '[data-theme="dark"] :is(.x, [data-theme="dark"].y){color:red}'
@@ -491,9 +488,7 @@ describe("unscopeDarkSheet", () => {
     ).toBe(':is(.x, [data-theme="dark"].y){color:red}')
   })
 
-  // The counterpart: a comma that really does separate two selectors still cuts,
-  // and each side is unscoped on its own.
-  it("still splits a genuine selector list", () => {
+  it("still splits a genuine selector list, and unscopes each side on its own", () => {
     expect(
       unscopeDarkSheet(
         '[data-theme="dark"] :is(.a, .b),[data-theme="dark"] .c{color:red}'

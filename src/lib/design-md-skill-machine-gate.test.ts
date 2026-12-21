@@ -48,14 +48,12 @@ import {
 // break a test, and keeping a rule is the job of the validators and the
 // reviewer agents.
 
-// One `## Item N` section of the preview rubric, up to the next heading.
 function rubricItem(n: number): string {
   const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
   const start = rubric.indexOf(`## Item ${n}`)
   return rubric.slice(start, rubric.indexOf("\n## ", start + 1))
 }
 
-// The skill as the agent reads it, from one heading up to the next one given.
 function skillBetween(heading: string, next: string): string {
   const skill = readAsAgentReads(DESIGN_MD_SKILL)
   const start = skill.indexOf(heading)
@@ -218,12 +216,11 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // The token gates' coverage ratchet is a row per entry, and a new entry owes
-  // it one the same way it owes MATCH_FLOOR one. Same wiring,
-  // same failure mode if the pointer goes missing — the message lands in CI on
-  // a person who never saw the table. Pinned at both ends, in its own test so
-  // a failure names which of the two tables the skill stopped mentioning.
-  it("tells onboarding to record the entry's token coverage", () => {
+  // A new entry owes the token gates' coverage ratchet a row the same way it
+  // owes MATCH_FLOOR one. If the pointer goes missing, the message lands in CI
+  // on a person who never saw the table. In its own test so a failure names
+  // which of the two tables the skill stopped mentioning.
+  it("tells onboarding to record the entry's token coverage, in a table that exists under that name", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
     expect(skill).toContain("TOKEN_COVERAGE")
     expect(skill).toContain("token-coverage.test.ts")
@@ -235,9 +232,8 @@ describe("/design-md machine gates", () => {
   // The template invites `{{alias-name}}: "{colors.x}"` rows,
   // and an alias named like a role in the entry's own `## Colors` table trips
   // the role-reference-rows guard, which wants a hand-written comparison in
-  // CASES. Pinned at both ends: the skill and the format reference name the
-  // table and its file, and the table still exists under that name.
-  it("tells onboarding when role reference rows owe a CASES comparison", () => {
+  // CASES.
+  it("tells onboarding, in the skill and the format reference, when role reference rows owe a CASES comparison, in a table that exists under that name", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const format = readRepoFile(DESIGN_MD_STITCH_FORMAT)
 
@@ -265,9 +261,7 @@ describe("/design-md machine gates", () => {
     expect(readRepoFile("NOTICE")).toContain(EXTERNAL_FONT_LIST_HEADING)
   })
 
-  // A word count goes stale when the list grows. Count the bullets instead of
-  // trusting the word.
-  it("states how many remaining per-slug registries it lists", () => {
+  it("states a remaining per-slug registry count equal to its bullet count", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
     const section =
       /^### The rest of the per-slug rows\n([\s\S]*?)^#{2,3} /m.exec(skill)
@@ -536,7 +530,6 @@ describe("/design-md machine gates", () => {
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
     const validator = readPreviewValidator()
 
-    // The quoted prose, both sides.
     expect(rubric).toContain("not a swatch catalog")
     expect(validator).toContain("not a swatch catalog")
     expect(rubric).toContain("standalone type-scale showcase")
@@ -732,8 +725,6 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The rubric states how many static-scan patterns it lists. A bullet added
-  // without the count is the drift nobody would notice.
   it("keeps the rubric's stated static-scan pattern count equal to its bullet count", () => {
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
     // The section runs to the next heading, whichever it is, so a section
@@ -762,16 +753,13 @@ describe("/design-md machine gates", () => {
     ).toBe(expected)
   })
 
-  // Two facts the prose states that something else decides: the number of
-  // Stage 2 follow-up questions (an intake agent asks as many as the sentence
-  // says, so a stale count drops the last one), and the research-collector's
-  // tool list, which is why Stage 4c's handover has to expand a directory into
-  // files.
-  it("keeps Stage 2's question count and the Stage 4c directory expansion honest", () => {
+  // An intake agent asks as many questions as the sentence says, so a stale
+  // count drops the last one. The research-collector's tool list is why Stage
+  // 4c's handover has to expand a directory into files.
+  it("keeps Stage 2's question count equal to its list, and the Stage 4c directory expansion true to the collector's tools", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
 
-    // The stated count has to equal the list, or following the prose drops a
-    // question. Sliced to the follow-up block: the file has other bullet lists.
+    // Sliced to the follow-up block: the file has other bullet lists.
     const start = skill.indexOf("Then ask ")
     const end = skill.indexOf("Capture the answers as:")
     expect(
@@ -1052,9 +1040,7 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The item only reaches anyone if the reviewer is told to copy it. The 9b
-  // prompt, the reviewer's definition and the rubric each find it by the same
-  // section words the 9a3 report writes.
+  // The item only reaches anyone if the reviewer is told to copy it.
   it("finds the unused-font item by the section words the 9a3 report writes, in 9b, the reviewer and the rubric", () => {
     const item = observedRender(
       [],
@@ -1226,7 +1212,7 @@ describe("/design-md machine gates", () => {
   // fields of the 9a3 report (`render.observed.omittedDarkText` decides
   // whether the reviewer goes back to the CSS). A field renamed in code would
   // leave those instructions pointing at nothing, and the model would read
-  // the absence as zero. Every field the docs name must be one the code emits.
+  // the absence as zero.
   it("names only render-report fields the 9a3 report actually carries", () => {
     const emitted = {
       observed: Object.keys(

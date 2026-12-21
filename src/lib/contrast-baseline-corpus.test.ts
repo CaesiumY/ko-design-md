@@ -215,7 +215,6 @@ describe("the published-pair tables against the recorded totals", () => {
   // column and goes stale with it.
   const doc = read(DOC)
 
-  /** The pair table inside the section that opens with `heading`. */
   const section = (heading: string): string => {
     const start = doc.indexOf(`\n${heading}`)
     if (start === -1) return `(no section "${heading}" in the document)`
@@ -263,7 +262,6 @@ describe("the published-pair tables against the recorded totals", () => {
   // by a rerun, not a list to edit. A rerun that keeps old slugs is caught only
   // when a newly measured entry has rows.
   const CLASSIFIED_RUN = readClassifiedRun()
-  /** Every slug with a row on either pair table, sorted, once each. */
   const slugsOnTables = (): Array<string> =>
     [
       ...new Set(

@@ -213,7 +213,6 @@ describe("checkLastUpdated", () => {
   })
 
   describe("the line as written", () => {
-    /** The demo doc with `line` as its `last_updated` line. */
     const withLine = (line: string): string =>
       doc(null).replace("created_at:", `${line}\ncreated_at:`)
     const judge = (raw: string, baseRaw: string | null = null) =>
@@ -684,7 +683,6 @@ describe("settleExemptions, with GitHub stood in for (the push-to-main path)", (
     eligible: true,
   })
 
-  /** GitHub for one squash merge and the commits of its PR, answering each path. */
   function github(
     commits: Array<{ sha: string; message: string; files: Array<string> }>,
     status = 200

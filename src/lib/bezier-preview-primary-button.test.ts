@@ -124,7 +124,6 @@ const USER_ACTION =
 const PSEUDO_ELEMENT =
   /::[\w-]+(?:\([^()]*\))?|:(?:before|after|first-line|first-letter)(?![\w-])/g
 
-/** Whether a user-action pseudo-class sits inside parentheses. */
 function userActionInsideParens(selector: string): boolean {
   let depth = 0
   for (let i = 0; i < selector.length; i++) {
@@ -345,7 +344,6 @@ function resolveVar(
   return resolveVar(html, theme, declarers.at(-1)!.value, seen + 1)
 }
 
-/** The literal background colour the primary buttons get in `theme` and `state`. */
 function primaryColor(html: string, theme: Theme, state: State): string {
   return resolveVar(html, theme, paintingValue(html, theme, state))
 }

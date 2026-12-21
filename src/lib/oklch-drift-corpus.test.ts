@@ -52,7 +52,6 @@ function matchedCount(html: string, slug: string): number {
   return findPreviewDrift(html, names).length + chainedCount(html, slug)
 }
 
-/** Role properties whose `var()` the role-chain check compares. */
 function chainedCount(html: string, slug: string): number {
   return roleChainCoverage(html, chainsFor(slug)).chained
 }

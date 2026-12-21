@@ -8,11 +8,7 @@ import {
 import { getAllServices, getServiceBySlug } from "./content-collection"
 import { defined } from "./defined"
 
-/**
- * How long a shared cache may hold a generated endpoint. Every machine endpoint
- * on the site answers on these terms, so the value lives here rather than being
- * retyped per route.
- */
+/** How long a shared cache may hold any of the site's machine endpoints. */
 export const AGENT_CACHE_CONTROL = "public, max-age=0, s-maxage=3600"
 
 /**
@@ -22,12 +18,11 @@ export const AGENT_CACHE_CONTROL = "public, max-age=0, s-maxage=3600"
  * served as HTML — opening it lets browser-side agents (extensions, custom
  * GPTs, web IDEs) fetch without a proxy.
  *
- * Deliberately not applied to `/sitemap.xml`, `/rss.xml` and `/robots.txt`.
- * Those three carry the cache policy above but no CORS header, and that split
- * is meaningful rather than an oversight: CORS only matters to a fetch made
- * from a browser page, and those three are read by server-side crawlers and
- * feed readers. Spreading the constant over them to make the code look uniform
- * would widen CORS on three endpoints as a side effect of a refactor.
+ * Deliberately not applied to `/sitemap.xml`, `/rss.xml` and `/robots.txt`,
+ * which carry the cache policy above and no CORS header: CORS only matters to a
+ * fetch made from a browser page, and server-side crawlers and feed readers
+ * read those three. Spreading the constant over them for uniformity would widen
+ * CORS on three endpoints.
  */
 export const AGENT_TEXT_HEADERS = {
   "cache-control": AGENT_CACHE_CONTROL,
@@ -48,9 +43,8 @@ export const MARKDOWN_HEADERS = {
 } as const
 
 /**
- * Cache terms for a negative answer - a 404 or 406. Why a shared cache must not
- * hold one is spelled out on `ERROR_MARKDOWN_HEADERS` below; every error body
- * an agent can fetch uses this value, so the reason and the value stay together.
+ * Cache terms for a negative answer - a 404 or 406 - in every error body an
+ * agent can fetch. Why no shared cache may hold one: `ERROR_MARKDOWN_HEADERS`.
  */
 export const AGENT_ERROR_CACHE_CONTROL = "public, max-age=0, must-revalidate"
 
@@ -71,8 +65,7 @@ export const ERROR_MARKDOWN_HEADERS = {
 
 /**
  * The 404 for a per-entry text endpoint - `/services/{slug}/llms.txt` and
- * `/services/{slug}/DESIGN.md`. A plain body an agent can read, on the error
- * cache terms above, for the reason given on `ERROR_MARKDOWN_HEADERS`.
+ * `/services/{slug}/DESIGN.md`.
  */
 export function textNotFoundResponse(slug: string): Response {
   return new Response(`Not found: ${slug}\n`, {
@@ -210,9 +203,8 @@ export function acceptsHtml(accept: string | null): boolean {
 }
 
 // True when the client NAMED html: a `text/html` or `text/*` range, as opposed
-// to the full wildcard range. (Spelling that range inside a block comment would
-// close the comment, which is why this one is a line comment — see the note
-// above `agentResponse` for the same hazard.)
+// to the full wildcard range. (A line comment, because spelling that range in a
+// block comment would close it.)
 //
 // A browser always names it; the header a person's page request carries lists
 // `text/html` first. `curl`, a crawler and an agent with no Accept header send
@@ -270,7 +262,6 @@ export function markdownMediaType(accept: string | null): string {
   return best
 }
 
-/** An exact path as a pattern, with every regex metacharacter neutralised. */
 function exactPath(path: string): RegExp {
   return new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
 }
@@ -287,10 +278,6 @@ function exactPath(path: string): RegExp {
  * these requests here so it can preserve route-specific 404/406 bodies.
  * `agent-representation.test.ts` walks the route files and `public/` so neither
  * list can drift.
- *
- * The two `/.well-known/agent-skills/` routes belong here too: `index.json` and
- * `SKILL.md` answer with their own content type for any Accept, because the
- * route handler answers before the SSR rejection is reached.
  */
 const MACHINE_ENDPOINTS: ReadonlyArray<RegExp> = [
   /^\/llms\.txt$/,
@@ -313,11 +300,10 @@ const MACHINE_ENDPOINTS: ReadonlyArray<RegExp> = [
 // convention cannot produce a top-level `/_…` URL in the first place.
 //
 // It also covers TanStack Start's server-function RPC, mounted at `/_serverFn/`
-// (the framework default - checked in @tanstack/start-* on 2026-09-13; this
-// repo sets no router basepath or custom base). Those calls send non-HTML
-// Accept values, so without this prefix the module would answer them with a
-// 404 or 406. The app defines no server functions yet; setting a router
-// basepath would move that mount and needs this list revisited.
+// (the framework default; this repo sets no router basepath or custom base).
+// Those calls send non-HTML Accept values, so without this prefix the module
+// would answer them with a 404 or 406. The app defines no server functions yet;
+// setting a router basepath would move that mount and needs this list revisited.
 const ASSET_PREFIXES = ["/assets/", "/logos/", "/og/", "/preview/", "/_"]
 
 // The mounts under `/_` that are known to answer for themselves. A GET server
@@ -326,19 +312,14 @@ const ASSET_PREFIXES = ["/assets/", "/logos/", "/og/", "/preview/", "/_"]
 // contract is pinned by a test and must survive the narrowing below.
 //
 // Each entry needs evidence, because a prefix listed here leaves the framework's
-// native negotiation guard in place. `/_serverFn/` is TanStack Start's default
-// mount (this repo sets no basepath) and has that pinned test; `/_vercel/` was
-// measured on production, where the edge answers
-// `/_vercel/insights/script.js` with 200 and its own content type whatever the
-// Accept. A speculative `/_build/` sat here on the first pass and nothing in
-// this app serves it — the built server bundle's only `/_build/` string was
-// this constant — so it went.
+// native negotiation guard in place. `/_serverFn/` has that pinned test; for
+// `/_vercel/`, the production edge answers `/_vercel/insights/script.js` with
+// 200 and its own content type whatever the Accept.
 const UNDERSCORE_MOUNTS = ["/_serverFn/", "/_vercel/"]
 
 // True for a path under `/_` that no mount above claims. Such a path resolves
-// nowhere: the static layer has no file and the router has no route (TanStack
-// reads a leading `_` in a route file as a PATHLESS layout, so no page can
-// produce one), which leaves SSR. The framework now answers a non-HTML Accept
+// nowhere: the static layer has no file and the router has no route (see
+// `ASSET_PREFIXES`), which leaves SSR. The framework answers a non-HTML Accept
 // with 406; this path lets the application provide the recovery body with the
 // same contract.
 function isUnclaimedUnderscorePath(pathname: string): boolean {
@@ -352,7 +333,6 @@ function isUnclaimedUnderscorePath(pathname: string): boolean {
   )
 }
 
-// Files that sit at the root of `public/`.
 const PUBLIC_ROOT_FILES: ReadonlySet<string> = new Set([
   "/favicon.ico",
   "/favicon.svg",
@@ -401,14 +381,10 @@ function serviceSlug(pathname: string): string | undefined {
     // it is a miss rather than a fault. Unguarded, decodeURIComponent throws
     // URIError out of this function.
     //
-    // Measured 2026-09-12, because the guard alone reads like it fixes more
-    // than it does: such a request never reaches application code anyway. h3
-    // decodes the pathname while constructing its H3Event, so it throws first —
-    // vite dev turns that into a 500, the nitro preview server answers nothing
-    // at all, and Vercel's edge rejects the URL with 400 before either runs.
-    // 400 is the right answer and we do not control it. This guard is here so
-    // that the one path we DO own cannot throw, not because production depends
-    // on it.
+    // Production does not depend on this guard; it only keeps the one path we
+    // own from throwing. h3 decodes the pathname while constructing its H3Event
+    // and throws first (a 500 in vite dev, no answer from the nitro preview
+    // server), and Vercel's edge rejects the URL with 400 before either runs.
     return undefined
   }
 }
@@ -462,8 +438,7 @@ function recoveryLines(origin: string): Array<string> {
  * The body an agent gets when a path does not resolve.
  *
  * A bare 404 tells an agent it guessed wrong; it does not tell it where to look
- * instead. These three links are the whole recovery surface: the catalog index
- * an agent reads first, the URL list, and the human entry point.
+ * instead.
  */
 export function notFoundMarkdown(origin: string, pathname: string): string {
   return [
@@ -512,9 +487,9 @@ export function notAcceptableMarkdown(
  * (The wildcard range is spelled out in prose rather than written literally
  * because the closing half of it would end this block comment.)
  *
- * A 500 claims the server is broken. Every case here is a negotiation outcome —
- * the representation exists (200), the page exists in another form (406), or
- * the path does not exist (404) — and none of them is a server fault.
+ * Every case here is a negotiation outcome and none a server fault: the
+ * representation exists (200), the page exists in another form (406), or the
+ * path does not exist (404).
  */
 export function agentResponse(request: Request): Response | undefined {
   // HEAD answers with the same status and headers as GET, and the body built
