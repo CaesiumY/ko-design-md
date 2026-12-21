@@ -24,7 +24,8 @@ for (const width of [375, 639, 640]) {
   })
 }
 
-// The name column is narrowest at phone width, so one width covers the rest.
+// Among phone rows (below lg) the name column is narrowest at 375px, so one
+// width covers them. The desktop row from lg up is not checked here.
 test.describe("375px 폭의 목록 이름", () => {
   test.use({ viewport: { width: 375, height: 900 } })
 
