@@ -211,6 +211,17 @@ const namesTabOrSegment = (el: El): boolean =>
       .some((part) => TAB_OR_SEGMENT_WORDS.has(part))
   )
 
+/**
+ * The attribute an entry puts on the element it draws in place of a hidden
+ * checkbox or radio, right after the input. The frame rings that element when
+ * the input has keyboard focus (`public/preview/_runtime/frame.css`), at no
+ * weight, so a focus style the DESIGN.md defines wins.
+ */
+export const FOCUS_MARK_ATTR = "data-pv-mark"
+
+/** The frame's selector for that ring. `preview-frame.test.ts` holds it. */
+export const FOCUS_MARK_SELECTOR = `:where(input:focus-visible + [${FOCUS_MARK_ATTR}])`
+
 /** What marks a name as the frame's: every class it has starts with this. */
 const FRAME_PREFIX = "pv-"
 

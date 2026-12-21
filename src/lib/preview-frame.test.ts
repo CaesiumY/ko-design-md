@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
-import { FRAME_CLASSES, frameSheetProblems } from "./preview-standard"
+import {
+  FOCUS_MARK_SELECTOR,
+  FRAME_CLASSES,
+  frameSheetProblems,
+} from "./preview-standard"
+import { splitSelectorList } from "./selector-text"
 
 // The frame's stylesheet (ADR 0017). The preview validator reads the CSS a
 // preview document writes and nothing a link loads, so what would be a finding
@@ -16,6 +21,27 @@ const FRAME = readFileSync(
   ),
   "utf8"
 )
+
+/** Every selector of the sheet's rules, one to an entry. */
+function selectorsOf(css: string): Array<string> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  return [...text.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)]
+    .map((m) => defined(m[1], "a selector list"))
+    .flatMap((list) => splitSelectorList(list))
+    .map((s) => s.trim())
+}
+
+/** The declarations of the one rule written for exactly this selector. */
+function ruleBody(css: string, selector: string): string {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const bodies = [
+    ...text.matchAll(/(?:^|(?<=[{}]))\s*([^{}@]+?)\s*\{([^{}]*)\}/g),
+  ]
+    .filter((m) => defined(m[1], "a selector list").trim() === selector)
+    .map((m) => defined(m[2], "a rule body"))
+  expect(bodies, `one rule for ${selector}`).toHaveLength(1)
+  return defined(bodies[0], `the rule for ${selector}`)
+}
 
 const sheet = (rule: string): string =>
   `/* the frame */\n.pv-cell { min-width: 0; }\n${rule}\n`
@@ -117,15 +143,30 @@ describe("the frame's stylesheet — as shipped", () => {
     expect([...styled].sort()).toEqual([...FRAME_CLASSES].sort())
   })
 
-  it("selects by the frame's classes alone", () => {
-    const css = FRAME.replace(/\/\*[\s\S]*?\*\//g, "")
-    const selectors = [...css.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)]
-      .map((m) => defined(m[1], "a selector list"))
-      .flatMap((list) => list.split(","))
-      .map((s) => s.trim())
-    expect(selectors.length).toBeGreaterThan(0)
-    const foreign = selectors.filter((s) => !/^\.pv-[\w-]+$/.test(s))
+  it("selects by the frame's classes alone, and the drawn mark of a hidden input by its attribute", () => {
+    const foreign = selectorsOf(FRAME).filter(
+      (s) => !/^\.pv-[\w-]+$/.test(s) && s !== FOCUS_MARK_SELECTOR
+    )
+    expect(selectorsOf(FRAME).length).toBeGreaterThan(0)
     expect(foreign).toEqual([])
+  })
+
+  // A checkbox or radio drawn by an element of the entry's own hides its real
+  // input, and the browser draws the focus ring on the input it hid. The frame
+  // draws one on the element marked as the drawn mark, in the text colour, and
+  // with no weight, so a focus style the entry's DESIGN.md defines wins.
+  it("rings the drawn mark of a hidden input on keyboard focus, in the text colour, at no weight", () => {
+    const body = ruleBody(FRAME, FOCUS_MARK_SELECTOR)
+    expect(body).toMatch(/outline:\s*2px solid currentColor/)
+    expect(FOCUS_MARK_SELECTOR.startsWith(":where(")).toBe(true)
+  })
+
+  it("sets a cell's inner padding by one variable the entry can read", () => {
+    const cell = ruleBody(FRAME, ".pv-cell")
+    expect(cell).toMatch(/--pv-cell-pad:\s*\d+px/)
+    expect(cell).toMatch(/padding:\s*var\(--pv-cell-pad\)/)
+    const header = /\/\*[\s\S]*?\*\//.exec(FRAME)?.[0] ?? ""
+    expect(header).toContain("--pv-cell-pad")
   })
 
   it("names in its header every variable it takes from the entry", () => {

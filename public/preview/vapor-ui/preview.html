@@ -544,6 +544,8 @@
   .control-line { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; }
   .control-row + .row-label { margin-top: 24px; }
   .ctl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  /* 숨긴 입력 대신 그린 모양에 위의 :focus-visible 윤곽선을 옮긴다 */
+  .ctl-input:focus-visible + span { outline: 2px solid var(--vp-fg-normal-200); outline-offset: 2px; }
   label.control-line, .vp-radio-card { position: relative; }
   label.control-line:has(.ctl-input) { cursor: pointer; }
 
@@ -1636,22 +1638,22 @@
           <div class="control-row">
             <label class="control-line">
               <input class="ctl-input" type="checkbox" checked>
-              <span class="vp-checkbox" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+              <span class="vp-checkbox" aria-hidden="true" data-pv-mark><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
               <span>약관에 동의한다</span>
             </label>
             <label class="control-line">
               <input class="ctl-input" type="radio" name="vp-billing" checked>
-              <span class="vp-radio" aria-hidden="true"></span>
+              <span class="vp-radio" aria-hidden="true" data-pv-mark></span>
               <span>월간 결제</span>
             </label>
             <label class="control-line">
               <input class="ctl-input" type="radio" name="vp-billing">
-              <span class="vp-radio" aria-hidden="true"></span>
+              <span class="vp-radio" aria-hidden="true" data-pv-mark></span>
               <span>연간 결제</span>
             </label>
             <label class="control-line">
               <input class="ctl-input" type="checkbox" role="switch">
-              <span class="vp-switch" aria-hidden="true"></span>
+              <span class="vp-switch" aria-hidden="true" data-pv-mark></span>
               <span>주간 활동 리포트 받기</span>
             </label>
           </div>
@@ -1663,7 +1665,7 @@
           <div class="radiocard-grid">
             <label class="vp-radio-card">
               <input class="ctl-input" type="radio" name="vp-start" checked>
-              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
+              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">Cloud IDE</span>
                 <span class="rc-desc">브라우저에서 바로 컨테이너를 띄워 개발한다.</span>
@@ -1671,7 +1673,7 @@
             </label>
             <label class="vp-radio-card">
               <input class="ctl-input" type="radio" name="vp-start">
-              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
+              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">로컬 연결</span>
                 <span class="rc-desc">로컬 머신을 원격 컨테이너에 연결한다.</span>
@@ -1679,7 +1681,7 @@
             </label>
             <label class="vp-radio-card">
               <input class="ctl-input" type="radio" name="vp-start">
-              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
+              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">팀 워크스페이스</span>
                 <span class="rc-desc">멤버를 초대해 환경을 공유한다.</span>
@@ -1687,7 +1689,7 @@
             </label>
             <label class="vp-radio-card">
               <input class="ctl-input" type="radio" name="vp-start">
-              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;"></span>
+              <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">템플릿에서 시작</span>
                 <span class="rc-desc">미리 구성된 스택으로 빠르게 시작한다.</span>

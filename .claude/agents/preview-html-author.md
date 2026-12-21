@@ -271,7 +271,12 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   where it gives them. Never add a response the design.md does not define. A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
-  `<details>`/`<summary>`, with at least one item open.
+  `<details>`/`<summary>`, with at least one item open. When you hide the input and draw the
+  control yourself, put `data-pv-mark` on the element you draw, right after the input: the
+  frame rings it on keyboard focus. That ring is the frame's floor, not a brand response, so add
+  it whatever the design.md says about focus; a focus style the design.md defines still wins.
+- A demonstration that must run to the cell's edges (a screen frame, a bar across a screen)
+  cancels the cell's padding with `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
