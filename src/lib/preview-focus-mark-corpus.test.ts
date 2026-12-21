@@ -23,8 +23,9 @@ import { FOCUS_MARK_ATTR } from "./preview-standard"
 // is read from the rule's selector alone, not from what it draws, and only
 // from top-level style rules (and those inside `@media` and the like), not
 // from rules nested inside a style rule; a selector list is split at its
-// top-level commas, counting parentheses only. Each limit makes the check fail
-// a preview it cannot read, never pass one.
+// top-level commas, counting parentheses only. A rule it cannot read counts
+// for nothing, so the check fails a preview it cannot read rather than passing
+// it.
 // Hidden means one of the two ways the previews hide an input, measured with
 // jsdom on both rendered halves: `opacity: 0`, or `position: absolute` at a
 // width of 1px or less. An input hidden any other way, or by styles jsdom does
@@ -60,22 +61,6 @@ function selectorsOf(list: string): Array<string> {
   return out
 }
 
-/** The last compound selector of `text`, after its last combinator. */
-function lastCompound(text: string): string {
-  const parts = text.split(/[\s>+~(]+/).filter((p) => p !== "")
-  return parts.at(-1) ?? ""
-}
-
-/** Whether `el` matches `selector`, false for one jsdom cannot read. */
-function matches(el: Element, selector: string): boolean {
-  if (selector === "") return false
-  try {
-    return el.matches(selector)
-  } catch {
-    return false
-  }
-}
-
 /** Every element `selector` picks inside `root`, none for one jsdom cannot read. */
 function pick(root: ParentNode, selector: string): Array<Element> {
   try {
@@ -86,49 +71,22 @@ function pick(root: ParentNode, selector: string): Array<Element> {
 }
 
 /**
- * The elements `selector` rings when `input` takes focus, or none when the
- * selector is not keyed on that input (see above).
+ * Whether `selector` is the preview's own ring for a drawing the frame cannot
+ * reach. The rule is read as if this input alone had focus: every
+ * `:focus-visible` in it is replaced by a probe set on this input only, and it
+ * counts when it then picks an element other than the input itself and the one
+ * right after it. A rule on that next element is no excuse for a missing mark.
  */
-function ringedBy(input: Element, selector: string): Array<Element> {
-  const has = /([^\s>+~,()]+):has\(([^()]*):focus-visible\)(.*)$/.exec(selector)
-  if (has !== null) {
-    const [, outer = "", inner = "", after = ""] = has
-    if (!matches(input, lastCompound(inner))) return []
-    let ancestor: Element | null = null
-    try {
-      ancestor = input.parentElement?.closest(lastCompound(outer)) ?? null
-    } catch {
-      ancestor = null
-    }
-    if (ancestor === null) return []
-    const rest = after.trim()
-    return rest === "" ? [ancestor] : pick(ancestor, `:scope ${rest}`)
-  }
-  const at = selector.indexOf(":focus-visible")
-  if (at < 0) return []
-  const rest = selector.slice(at + ":focus-visible".length)
-  if (!/^\s*[~+]/.test(rest)) return []
-  if (!matches(input, lastCompound(selector.slice(0, at)))) return []
-  // Mark this input so the rule's other half is read from it alone.
+function ringsBeyondNext(input: Element, selector: string): boolean {
+  if (!selector.includes(":focus-visible")) return false
   input.setAttribute("data-focus-probe", "")
   const reached = pick(
     input.ownerDocument,
-    `${selector.slice(0, at)}[data-focus-probe]${rest}`
+    selector.replaceAll(":focus-visible", "[data-focus-probe]")
   )
   input.removeAttribute("data-focus-probe")
-  return reached
-}
-
-/**
- * Whether `selector` is the preview's own ring for a drawing the frame cannot
- * reach: it rings an element other than the one right after the input. A rule
- * on that next element is no excuse for a missing mark.
- */
-function ringsBeyondNext(input: Element, selector: string): boolean {
   const next = input.nextElementSibling
-  return ringedBy(input, selector).some(
-    (el) => el !== next
-  )
+  return reached.some((el) => el !== input && el !== next)
 }
 
 /** Every selector of the document's own style rules that names a focus. */
@@ -317,6 +275,17 @@ describe("reading which ring a hidden input gets", () => {
         )
       )
     ).toEqual(["name=a", "name=b"])
+  })
+
+  it("reads the whole rule, not its last part: an ancestor it does not have stops it", () => {
+    expect(
+      unringed(
+        doc(
+          '<label class="tile"><input class="i" type="radio" name="t"><span>t</span></label>',
+          ".nope .tile:has(.i:focus-visible) { outline: 2px solid; }"
+        )
+      )
+    ).toEqual(["name=t"])
   })
 
   it("leaves an input inside a picture alone, by any image role", () => {
