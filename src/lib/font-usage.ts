@@ -1,7 +1,8 @@
 // Which fonts a preview declares and never asks the browser for. Why a blocked
 // run's `error` means used and `unloaded` means never used, and why by family
 // name and not by face:
-// docs/adr/0021-contrast-job-blocks-unused-font-declarations.md. This module judges those readings; the browser side is
+// `docs/adr/0021-contrast-job-blocks-unused-font-declarations.md`.
+// This module judges those readings; the browser side is
 // `scripts/audit-contrast-fonts.ts`.
 //
 // Everything here is pure, so the contract can be tested where no browser is
@@ -30,10 +31,8 @@ export interface FamilyUsage {
 export interface SlugFontUsage {
   slug: string
   /**
-   * Every baseline width and both themes were swept. Only then does "never
-   * requested" mean "never requested at any size, in either theme", and only
-   * then is a declaration missing from the readings really gone and not just
-   * absent from the half that was looked at.
+   * Every baseline width and both themes were swept. A narrower run settles
+   * neither "unused" nor "declaration gone" (ADR 0021, Consequences).
    */
   complete: boolean
   families: Array<FamilyUsage>

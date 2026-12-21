@@ -1,9 +1,10 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
 // contrast judge's findings for one staged preview, folded into the machine
-// report the reviewer already reads. Why the 9a2 report is extended in place,
-// why every item is a `warn`, and what the text-element count is for: ADR 0009
-// and 「9a3. Render contrast observation」 in
-// .claude/skills/design-md/references/stage-9-observe-and-review.md.
+// report the reviewer already reads. Why the 9a2 report is extended in place
+// and why every item is a `warn`: ADR 0009 and 「9a3. Render contrast
+// observation」 in
+// `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
+// text elements are counted against a floor CI blocks on: ADR 0013.
 //
 // Everything here is pure; the browser lives in
 // `scripts/observe-staged-contrast.ts`. The report is all this module decides;
@@ -27,11 +28,8 @@ export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 export const STAGED_THIN_RULE = "render-thin-preview"
 
 /**
- * The item for a font the preview declares and no text uses (ADR 0021).
- *
- * The CI contrast job blocks the same thing unless the family is on
- * `UNUSED_FONT_DECLARATIONS`. Here it is a `warn` like every item this stage
- * adds, and it is not wired to the reviewer's scoring or the loop's decision.
+ * The item for a font the preview declares and no text uses. Why it only warns
+ * here and is not wired to the scoring or the loop: ADR 0021, Consequences.
  */
 export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
 
