@@ -4,6 +4,8 @@ import {
   말줄임_없음,
   칸_끝까지_폄,
   키보드로_초점,
+  테마_바꾸기,
+  토큰_색,
   표시_윤곽선,
   프리뷰_열기,
 } from "../flows/preview-frame-flows"
@@ -71,33 +73,48 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     expect(ring.shadow).not.toBe("none")
   })
 
-  test("DESIGN.md 가 바깥 링을 금한 그리팅은 헤어라인만 brand 로 바뀌고 틀 윤곽선이 없다", async ({
-    page,
-  }) => {
-    await 프리뷰_열기(page, "greeting", 976)
-    const brand = await page
-      .locator(".ctl-in[type=checkbox]:checked + .cb")
-      .first()
-      .evaluate((el) => getComputedStyle(el).backgroundColor)
-    const off = page.locator(".ctl-in[type=checkbox]:not(:checked)").first()
-    await 키보드로_초점(page, off)
-    const offRing = await 표시_윤곽선(off)
-    expect(offRing.outline).toBe("none")
-    expect(offRing.shadow).toContain(brand)
-  })
-
-  for (const [what, selector] of [
-    ["켜진 체크박스", ".ctl-in[type=checkbox]:not([role]):checked"],
-    ["켜진 라디오", ".ctl-in[type=radio]:checked"],
-    ["켜진 스위치", ".ctl-in[role=switch]:checked"],
-  ] as const)
-    test(`그리팅의 ${what}도 초점이 가면 그림이 바뀐다`, async ({ page }) => {
+  // 그리팅 DESIGN.md 「button-states」: 초점은 바깥 링 없이 안쪽 헤어라인으로만 보인다.
+  // 계산된 box-shadow 를 모양별 기대값과 맞대어, 바탕에 묻히는 선으로 바뀌면 실패한다.
+  const 꺼진_모양 = [
+    ["체크박스", ".ctl-in[type=checkbox]:not([role]):not(:checked)"],
+    ["라디오", ".ctl-in[type=radio]:not(:checked)"],
+    ["스위치", ".ctl-in[role=switch]:not(:checked)"],
+  ] as const
+  for (const theme of ["light", "dark"] as const) {
+    test(`그리팅(${theme})의 꺼진 체크박스, 라디오, 스위치는 초점에 brand 헤어라인만 그린다`, async ({
+      page,
+    }) => {
       await 프리뷰_열기(page, "greeting", 976)
-      const input = page.locator(selector).first()
-      const before = await 표시_윤곽선(input)
-      await 키보드로_초점(page, input)
-      const after = await 표시_윤곽선(input)
-      expect(after.outline).toBe("none")
-      expect(after.shadow).not.toBe(before.shadow)
+      await 테마_바꾸기(page, theme)
+      const brand = await 토큰_색(page, "--brand")
+      for (const [, selector] of 꺼진_모양) {
+        const input = page.locator(selector).first()
+        await 키보드로_초점(page, input)
+        const ring = await 표시_윤곽선(input)
+        expect(ring.outline).toBe("none")
+        expect(ring.shadow).toBe(`${brand} 0px 0px 0px 1px inset`)
+      }
     })
+
+    test(`그리팅(${theme})의 켜진 체크박스와 스위치는 brand 채움 안쪽에 on-color 선을, 켜진 라디오는 2px brand 선을 그린다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "greeting", 976)
+      await 테마_바꾸기(page, theme)
+      const brand = await 토큰_색(page, "--brand")
+      const on = await 토큰_색(page, "--on-color")
+      const filled = `${brand} 0px 0px 0px 1px inset, ${on} 0px 0px 0px 2px inset`
+      for (const [selector, shadow] of [
+        [".ctl-in[type=checkbox]:not([role]):checked", filled],
+        [".ctl-in[role=switch]:checked", filled],
+        [".ctl-in[type=radio]:checked", `${brand} 0px 0px 0px 2px inset`],
+      ] as const) {
+        const input = page.locator(selector).first()
+        await 키보드로_초점(page, input)
+        const ring = await 표시_윤곽선(input)
+        expect(ring.outline).toBe("none")
+        expect(ring.shadow).toBe(shadow)
+      }
+    })
+  }
 })

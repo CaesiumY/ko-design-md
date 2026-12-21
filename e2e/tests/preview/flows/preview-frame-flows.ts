@@ -62,3 +62,21 @@ export async function 표시_윤곽선(input: Locator) {
     }
   })
 }
+
+export async function 테마_바꾸기(page: Page, theme: "light" | "dark") {
+  await page.evaluate((value) => {
+    document.documentElement.dataset.theme = value
+  }, theme)
+}
+
+/** CSS 변수 이름을 받아, 계산된 스타일이 쓰는 꼴의 색 문자열로 돌려준다 */
+export async function 토큰_색(page: Page, name: string) {
+  return page.evaluate((token) => {
+    const probe = document.createElement("span")
+    probe.style.color = `var(${token})`
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  }, name)
+}
