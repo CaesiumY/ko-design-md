@@ -2,9 +2,9 @@
 // what a browser saw, kept apart from the browser so every rule can be tested
 // with a handwritten reading instead of a network.
 //
-// Three signals are read for each page. ADR 0016 (Consequences) lists them, what
-// the unused-family one leaves out, and why fonts come from other servers at
-// all. None of them can stand in for the others:
+// Three signals are read for each page. ADR 0016 says why fonts come from other
+// servers at all, and its Consequences list the signals and what the
+// unused-family one leaves out. None of them can stand in for the others:
 //
 //   - a request that failed or came back 400 or higher. A style sheet that does
 //     not open leaves no trace in `document.fonts`: its faces were never declared.

@@ -1,6 +1,5 @@
 // docs-crawler engine entry point. What it does, writes and does with images:
-// the skill's `SKILL.md`. The full argument list: the usage text in
-// `crawl/args.ts`.
+// the skill's `SKILL.md`. The arguments: `crawl/args.ts`.
 //
 // `--seeds` lets the caller supply explicit starting URLs for BFS. Use it for
 // SPA/SSG sites whose sidebar nav is client-rendered and so the default

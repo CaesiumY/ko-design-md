@@ -12,13 +12,12 @@
 // artboard. The runtime is a local stand-in (`board-prep/standin.ts`) and
 // pictures at upload addresses are not served, so the report lists those apart.
 //
-// Exit codes:
+// Exit codes, in full under 「보드를 로컬에서 그려 재기」 in
+// `.claude/skills/design-md/references/board-prep-board.md`:
 //   0  every artboard drew clean
 //   1  the renderer itself failed
-//   2  a bad call, or a named artboard that is not there
-//   3  no browser: Chromium is not installed or will not start. Never installs
-//      one; prints the install command and why the launch failed. Nothing is
-//      written.
+//   2  a bad call
+//   3  no browser, and nothing written
 //   4  drawn, and at least one artboard has something to look at
 
 import {
