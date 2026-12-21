@@ -275,6 +275,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   control yourself, put `data-pv-mark` on the element you draw, right after the input: the
   frame rings it on keyboard focus. That ring is the frame's floor, not a brand response, so add
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
+  When that style is no outline (a box-shadow ring), set `outline: none` in the same rule so the
+  two do not stack.
   When the control is the whole label (a tile, a list row), ring that label on focus yourself.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
