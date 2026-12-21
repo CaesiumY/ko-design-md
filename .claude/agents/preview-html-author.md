@@ -268,7 +268,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
 
 - Hover, press and focus: only the responses the design.md defines, as real styles that respond
   (`:hover`, `:active`, `:focus-visible`), with the design.md's motion values (duration, easing)
-  where it gives them. Never add a response the design.md does not define. A cell that draws the
+  where it gives them. Never add a response the design.md does not define; the one exception is
+  the focus floor of a hidden input, in the next item. A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
   `<details>`/`<summary>`, with at least one item open. When you hide the input and draw the
@@ -277,7 +278,9 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
   When that style is no outline (a box-shadow ring), set `outline: none` in the same rule so the
   two do not stack.
-  When the control is the whole label (a tile, a list row), ring that label on focus yourself.
+  When the control is the whole label (a tile, a list row), the frame cannot reach it: ring
+  that label on focus yourself, as the same floor and not a brand response, under the same two
+  conditions (a defined focus style wins; one that is no outline turns your ring off).
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
