@@ -495,7 +495,7 @@
       flex-direction: column;
       gap: var(--zg-sp-8);
       padding: 12px 20px;
-      margin: 0 -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad));
       box-shadow: inset 0 1px 0 var(--zg-divide);
     }
 
@@ -647,7 +647,7 @@
       display: flex;
       align-items: center;
       min-height: 60px;
-      margin: 0 -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad));
       min-width: 0;
     }
 
@@ -682,7 +682,7 @@
       align-items: center;
       gap: var(--zg-sp-8);
       height: 48px;
-      margin: 0 -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad));
       padding: 0 20px;
       overflow-x: auto;
       scrollbar-width: none;
@@ -1212,7 +1212,7 @@
       display: flex;
       align-items: center;
       height: 52px;
-      margin: 0 -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad));
       background: var(--zg-canvas);
       box-shadow: inset 0 -0.5px 0 var(--zg-grayOpacity16);
       color: var(--zg-ink);
@@ -1252,7 +1252,7 @@
     }
 
     .demo > .bnav {
-      margin: 0 -20px -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad)) calc(-1 * var(--pv-cell-pad));
       border-radius: 0 0 3px 3px;
     }
 
@@ -1279,7 +1279,7 @@
     }
 
     .li-list {
-      margin: 0 -20px -20px;
+      margin: 0 calc(-1 * var(--pv-cell-pad)) calc(-1 * var(--pv-cell-pad));
     }
 
     .li {
@@ -3514,22 +3514,22 @@
             <div class="demo">
               <div class="stack">
                 <div class="row">
-                  <label class="cb"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>주차</label>
-                  <label class="cb"><input class="sr" type="checkbox"><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>엘리베이터</label>
-                  <label class="cb cb-circle"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>전체 동의</label>
-                  <label class="cb cb-mark"><input class="sr" type="checkbox" checked><span class="cb-box"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>필수</label>
+                  <label class="cb"><input class="sr" type="checkbox" checked><span class="cb-box" data-pv-mark><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>주차</label>
+                  <label class="cb"><input class="sr" type="checkbox"><span class="cb-box" data-pv-mark><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>엘리베이터</label>
+                  <label class="cb cb-circle"><input class="sr" type="checkbox" checked><span class="cb-box" data-pv-mark><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg></span>전체 동의</label>
+                  <label class="cb cb-mark"><input class="sr" type="checkbox" checked><span class="cb-box" data-pv-mark><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>필수</label>
                 </div>
                 <div class="row" role="radiogroup" aria-label="입주 시기">
-                  <label class="rd"><input class="sr" type="radio" name="move" checked><span class="rd-dot"></span>즉시 입주</label>
-                  <label class="rd"><input class="sr" type="radio" name="move"><span class="rd-dot"></span>날짜 협의</label>
+                  <label class="rd"><input class="sr" type="radio" name="move" checked><span class="rd-dot" data-pv-mark></span>즉시 입주</label>
+                  <label class="rd"><input class="sr" type="radio" name="move"><span class="rd-dot" data-pv-mark></span>날짜 협의</label>
                 </div>
                 <div class="row">
-                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>새 매물 알림</label>
-                  <label class="sw sw-navy"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track"><span class="sw-knob"></span></span>navy</label>
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track" data-pv-mark><span class="sw-knob"></span></span>새 매물 알림</label>
+                  <label class="sw sw-navy"><input class="sr" type="checkbox" role="switch" checked><span class="sw-track" data-pv-mark><span class="sw-knob"></span></span>navy</label>
                 </div>
                 <div class="row">
-                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 켜짐</label>
-                  <label class="sw"><input class="sr" type="checkbox" role="switch" disabled><span class="sw-track"><span class="sw-knob"></span></span>비활성 꺼짐</label>
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" checked disabled><span class="sw-track" data-pv-mark><span class="sw-knob"></span></span>비활성 켜짐</label>
+                  <label class="sw"><input class="sr" type="checkbox" role="switch" disabled><span class="sw-track" data-pv-mark><span class="sw-knob"></span></span>비활성 꺼짐</label>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { isImageRole } from "./aria-role"
 import { isBlankText, walkHtml } from "./html-walk"
 import { block, warn } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
@@ -56,32 +57,6 @@ interface FillData {
 // the rest of the picture, so it is left alone unless a tabindex adds a stop.
 const FOCUSABLE_TAGS = new Set(["button", "input", "select", "textarea"])
 
-// ARIA `role` is a fallback list: the first token the browser recognises wins.
-// Enough of the vocabulary to tell `img` from a role listed ahead of it; an
-// unknown token (`graphics-unknown`) is skipped, as a browser would.
-const ARIA_ROLES = new Set(
-  (
-    "alert alertdialog application article banner blockquote button caption " +
-    "cell checkbox code columnheader combobox complementary contentinfo " +
-    "definition deletion dialog document emphasis feed figure form generic " +
-    "grid gridcell group heading img image insertion link list listbox " +
-    "listitem log main mark marquee math menu menubar menuitem " +
-    "menuitemcheckbox menuitemradio meter navigation none note option " +
-    "paragraph presentation progressbar radio radiogroup region row rowgroup " +
-    "rowheader scrollbar search searchbox separator slider spinbutton status " +
-    "strong subscript superscript switch tab table tablist tabpanel term " +
-    "textbox time timer toolbar tooltip tree treegrid treeitem"
-  ).split(" ")
-)
-
-function effectiveRole(value: string | undefined): string | null {
-  if (value === undefined) return null
-  for (const token of value.toLowerCase().split(/\s+/)) {
-    if (ARIA_ROLES.has(token)) return token
-  }
-  return null
-}
-
 function focusableKind(node: {
   readonly tag: string
   readonly attrs: ReadonlyMap<string, string>
@@ -133,16 +108,13 @@ function focusableKind(node: {
   return null
 }
 
-// ARIA 1.3 adds `image` as a synonym of `img`, so either names the picture.
-const IMAGE_ROLES = new Set(["img", "image"])
-
 function focusableInImg(html: string): Array<string> {
   const found: Array<string> = []
   walkHtml<{ inImg: boolean; offTab: boolean }>(html, {
     init: (node) => ({
       inImg:
         (node.parent?.data.inImg ?? false) ||
-        IMAGE_ROLES.has(effectiveRole(node.attrs.get("role")) ?? ""),
+        isImageRole(node.attrs.get("role")),
       // `hidden` (not rendered) and `inert` take the element and its whole
       // subtree out of the Tab order.
       offTab:

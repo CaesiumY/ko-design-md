@@ -1443,8 +1443,13 @@
     }
     .sd-seg-item {
       min-width: 0;
+      margin: 0;
       padding: 6px 0;
+      border: 0;
       border-radius: 10px;
+      background: none;
+      font-family: inherit;
+      letter-spacing: inherit;
       text-align: center;
       font-size: 13px;
       line-height: 18px;
@@ -1454,7 +1459,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .sd-seg-item.active {
+    .sd-seg-item[aria-selected="true"] {
       background: var(--canvas);
       color: var(--fg);
       font-weight: 700;
@@ -1819,10 +1824,10 @@
               </div>
 
               <div class="sd-body">
-                <div class="sd-seg" role="tablist">
-                  <span class="sd-seg-item active">전체</span>
-                  <span class="sd-seg-item">가까운 순</span>
-                  <span class="sd-seg-item">최근 활동</span>
+                <div class="sd-seg" role="tablist" aria-label="이웃 정렬" data-pv-toggle="aria-selected">
+                  <button class="sd-seg-item" type="button" role="tab" data-pv-option aria-selected="true">전체</button>
+                  <button class="sd-seg-item" type="button" role="tab" data-pv-option aria-selected="false">가까운 순</button>
+                  <button class="sd-seg-item" type="button" role="tab" data-pv-option aria-selected="false">최근 활동</button>
                 </div>
 
                 <div class="sd-callout">
