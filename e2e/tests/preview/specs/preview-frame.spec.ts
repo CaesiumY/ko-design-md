@@ -70,4 +70,15 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     expect(ring.outline).toBe("none")
     expect(ring.shadow).not.toBe("none")
   })
+
+  test("DESIGN.md 가 바깥 링을 금한 그리팅은 헤어라인만 brand 로 바뀌고 틀 윤곽선이 없다", async ({
+    page,
+  }) => {
+    await 프리뷰_열기(page, "greeting", 976)
+    const input = page.locator('.ctl-in[type="checkbox"]:not(:checked)').first()
+    await 키보드로_초점(page, input)
+    const ring = await 표시_윤곽선(input)
+    expect(ring.outline).toBe("none")
+    expect(ring.shadow).toContain("inset")
+  })
 })

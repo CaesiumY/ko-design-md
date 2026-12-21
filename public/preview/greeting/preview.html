@@ -344,6 +344,9 @@
   .sw-t.on i, .ctl-in:checked + .sw-t i { left: 22px; }
   .ctl-direct { position: relative; cursor: pointer; }
   .ctl-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  /* focus — 바깥 링 없이 헤어라인만 brand 로 바꾼다(button-states), 틀의 윤곽선은 끈다 */
+  .ctl-in:focus-visible + .cb, .ctl-in:focus-visible + .rd, .ctl-in:focus-visible + .sw-t {
+    outline: none; box-shadow: inset 0 0 0 1px var(--brand); }
   .direct-tag { margin: 0; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-2); }
 
   /* ── tabs / rail / menu ────────────────────────────────────────────────── */
