@@ -21,8 +21,8 @@ const PREVIEW = join(ROOT, "public", "preview")
  * The hidden inputs that need no mark, by `slug: name` or `slug: class`, with
  * the reason. Each draws its control as more than the element right after
  * the input (the whole label, a dot elsewhere in the cell) and gives that
- * drawing a focus style of its own. Held exactly: a key that no longer
- * matches fails too.
+ * drawing a focus style of its own. Held exactly: a key that matches no
+ * hidden input fails too.
  */
 const UNMARKED: ReadonlyMap<string, string> = new Map([
   [
