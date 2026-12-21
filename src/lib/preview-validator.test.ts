@@ -3277,7 +3277,7 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
       )
     })
 
-    it("is recorded by where an address is written, the Typography section, even in a sentence that denies loading it", () => {
+    it("is recorded by an address in the Typography section even in a sentence that denies loading it", () => {
       const designMdRaw = withTypography(`${LIGHT} 는 불러오지 않는다.`)
       expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
         []

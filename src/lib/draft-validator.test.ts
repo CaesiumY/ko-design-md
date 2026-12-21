@@ -855,7 +855,7 @@ describe("validateDraft — frontmatter", () => {
     })
 
     it("leaves a source whose stack is missing to `font-src-without-stack`", () => {
-        const raw = withSource("Pretendard", STATIC).replace(
+      const raw = withSource("Pretendard", STATIC).replace(
         "font-sans-src:",
         "font-mono-src:"
       )
