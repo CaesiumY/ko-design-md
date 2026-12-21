@@ -24,8 +24,8 @@ for (const width of [375, 639, 640]) {
   })
 }
 
-// Among phone rows (below lg) the name column is narrowest at 375px, so one
-// width covers them. The desktop row from lg up is not checked here.
+// 375px is the width the rule holds names to; wider phone rows (below lg) give
+// the name more room. Narrower phones and the desktop row are not checked.
 test.describe("375px 폭의 목록 이름", () => {
   test.use({ viewport: { width: 375, height: 900 } })
 
