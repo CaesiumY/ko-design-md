@@ -252,9 +252,9 @@ The frame. Its styles live in one shared file, and the preview carries its marku
   `--pv-canvas`, `--pv-surface`, `--pv-line`, and where your tokens have them the optional
   `--pv-radius`, `--pv-title-weight` and `--pv-tracking`. The list is the header of
   `runtime_frame_path`. The frame hands back `--pv-gutter`, the page's side margin: pad your
-  hero with it so the hero lines up with the zones. It hands back `--pv-cell-pad` too, the cell's padding: a demonstration that must run to the
-  cell's edges (a screen frame, a bar across a screen) cancels it with
-  `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
+  hero with it so the hero lines up with the zones. It hands back `--pv-cell-pad` too, the cell's
+  padding: a demonstration that must run to the cell's edges (a screen frame, a bar across a
+  screen) cancels it with `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
 - Your `<style>` never names the frame in a selector — no `.pv-` class, `#pv-` id or `[data-pv-…]`
   attribute, nor an attribute test that reaches one. Put no class of your own and no `style`
   attribute on a frame element; style the elements you put inside the label and the stage. Never
