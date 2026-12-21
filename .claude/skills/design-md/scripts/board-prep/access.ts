@@ -1,25 +1,12 @@
 // Board prep: a notice on the page forbidding automated access. When
 // one is found the collector stops where it stands, as robots.txt stops it
-// before a page is opened.
+// before a page is opened. What is read, how a refusal of email harvesting
+// (`EMAIL_LABEL`) is set aside, and which notices are missed: 「화면 수집」
+// (접근 규칙) in `.claude/skills/design-md/references/board-prep-research.md`.
 //
-// Read line by line from the page's visible text. The refusal of email
-// address harvesting that Korean sites carry in their footer is about
-// addresses, not about opening the page. Its usual wording ("이메일주소
-// 무단수집거부", and the statutory sentence that refuses with "거부") has no
-// word a notice starts with, so no pattern below matches it. The variant
-// worded as a ban ("이메일 자동수집 금지") would match, so it is set aside,
-// but only as a label standing alone: the whole line, or one item of a footer
-// row split by "|". The label is the few words of EMAIL_LABEL and nothing
-// more, ended or not ("이메일주소 자동수집을 금지합니다."). Nothing is cut out
-// of a longer sentence. A sentence can join a ban on the whole site to the
-// email refusal in more ways than a list of shapes can tell apart, so prose
-// is judged as written, and an email refusal that spells out the means or
-// the object ("이메일 주소를 자동화된 수단으로 수집하는 것을 금지합니다")
-// stops the collector. So does the label in a footer row split by anything
-// other than "|".
-// The notice patterns themselves are narrow and may miss a notice worded
-// otherwise; nothing after the collector reads the page's text, so a missed
-// notice is not caught later.
+// Nothing is cut out of a longer sentence: one can join a ban on the whole site
+// to the email refusal in more ways than a list of shapes can tell apart, so
+// prose is judged as written.
 
 // A notice is a word for the tool and a word for the ban, close together on
 // one line. Korean names the tool first; English says it either way round.

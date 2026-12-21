@@ -1,26 +1,15 @@
 // Font addresses a preview may load although its design.md records them neither
-// under a `<stack>-src` key nor in its `## Typography` section.
-//
-// The preview validator blocks such a load (`font-load-unlisted`), because the
-// page then shows a face the document never says the brand uses. A load stays
-// only for a face the design.md names but records no address for (a proprietary
-// face from the brand's own server, or a substitute for one); the rule is in
-// `.claude/rules/preview.md`. Name it here with the slug it belongs to.
+// under a `<stack>-src` key nor in its `## Typography` section. Which loads may
+// stay: `.claude/rules/preview.md` 「프리뷰 HTML」 and the `UNLISTED_FONT_LOADS`
+// row of `.claude/rules/catalog.md` 「카탈로그 정책」.
 //
 // One record, per slug so previews edited in parallel PRs do not collide, and
-// exact in both directions, the same shape as `DARK_OVERRIDE_RULES`. A load
-// that is unrecorded and not here is blocked. A line whose address the preview
-// does not load, or that the design.md records, is blocked too, so the record
-// follows a preview down when a load leaves it and cannot sit as headroom. A new
-// entry starts with no line, and the failure names the address to add if the
-// face is one of the first kind.
+// exact in both directions, the same shape as `DARK_OVERRIDE_RULES`: a line the
+// preview does not load, or that the design.md records, is blocked too. The
+// shared base sheet's face needs none (`checkFontLoadsRecorded` leaves it out).
 //
 // Write each address as the preview writes it (HTML character references
 // decoded), which is how NOTICE's external font list writes it.
-//
-// The shared base sheet's face (`/preview/_runtime/tokens.css` imports it for
-// every preview) needs no line: `checkFontLoadsRecorded` leaves out what that
-// sheet loads.
 
 /** Where this register lives, for the messages that point at it. */
 export const UNLISTED_FONT_LOADS_FILE = "src/lib/unlisted-font-loads.ts"
