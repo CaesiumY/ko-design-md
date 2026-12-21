@@ -88,7 +88,7 @@
 - `pnpm validate:catalog && pnpm validate:previews && pnpm tokens:check` 통과 (CI 게이트 중 항목 단위로 확인할 수 있는 셋 — 전체는 4절. 스킬 없이 손으로 작성한 항목도 이 커맨드로 자가 검증 가능)
 - `pnpm dev` → `http://localhost:3000/services/{slug}` 상세 페이지 정상 표시
 - `public/preview/{slug}/preview.html` 은 자급자족형(self-contained) HTML로 단독 열기 가능하며, 그 상태에서는 라이트 테마를 보여준다
-- 프리뷰는 프리뷰 기준(구역의 차례, 공용 틀, 방문자가 직접 해 볼 수 있는 범위)을 따른다. 따를 구성은 [`.claude/rules/preview.md`](./.claude/rules/preview.md) 의 「프리뷰 기준」 절 한 곳에, 틀을 옮겨 쓸 본보기는 [`docs/preview-standard-example.html`](./docs/preview-standard-example.html) 에 있다. 글자만 읽어 판정할 수 있는 부분(틀의 링크와 마크업, 구역의 차례와 제목, 자기 스크립트)은 `pnpm validate:previews` 가 어느 항목이든 막는다. 구역을 뺀 것과 컴포넌트를 넣은 구역, DESIGN.md 가 규정한 손끝 반응만 넣었는지, 넘어가지 않아야 하는 폼에 `<form>` 을 썼는지는 검증기가 보지 않고 리뷰가 본다
+- 프리뷰는 프리뷰 기준(구역의 차례, 공용 틀, 방문자가 직접 해 볼 수 있는 범위)을 따른다. 따를 구성은 [`.claude/rules/preview.md`](./.claude/rules/preview.md) 의 「프리뷰 기준」 절 한 곳에, 틀을 옮겨 쓸 본보기는 [`docs/preview-standard-example.html`](./docs/preview-standard-example.html) 에 있다. 글자만 읽어 판정할 수 있는 부분(틀의 링크와 마크업, 구역의 차례와 제목, 자기 스크립트)은 `pnpm validate:previews` 가 어느 항목이든 막는다. 구역을 뺀 것과 컴포넌트를 넣은 구역, DESIGN.md 가 규정한 손끝 반응만(초점의 접근성 바닥은 예외, `.claude/rules/preview.md`) 넣었는지, 넘어가지 않아야 하는 폼에 `<form>` 을 썼는지는 검증기가 보지 않고 리뷰가 본다
 - `public/og/{slug}.png` 생성 확인
 
 ### 1-5. PR 작성
@@ -139,7 +139,7 @@ PR 생성 시 자동으로 표시되는 체크리스트와 동일합니다.
 
 - [ ] `pnpm gates && pnpm build` 통과 (`pnpm gates` 는 CI build 잡이 빌드 전에 돌리는 검사 전부를 같은 순서로 돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates --base origin/<그 브랜치>`)
 - [ ] 머지 직전 `pnpm gates:premerge` 통과 (최신 `origin/main` 을 합쳐 본 상태에서 `pnpm gates` 를 돌리고 되돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates:premerge --base origin/<그 브랜치>`). PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로 둘 다 green 인데 합치면 깨지는 경우를 못 잡는다
-- [ ] (에이전트 작업) 저장소 규칙 준수와 이슈 요구 충족을 따로 보는 로컬 2축 리뷰(방법은 CODING_STANDARDS.md 머리말) 결과가 **마지막 커밋까지** 결함 없음. 리뷰 뒤에 더한 커밋은 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) 다시 리뷰한다 ([CODING_STANDARDS.md](./CODING_STANDARDS.md))
+- [ ] (에이전트 작업) 저장소 규칙 준수와 이슈 요구 충족을 따로 보는 로컬 2축 리뷰(방법은 CODING_STANDARDS.md 머리말) 결과가 **마지막 커밋까지** 확실한 위반 없음(판단 지적을 다루는 법과 끝나는 조건은 CODING_STANDARDS.md 「수정 커밋」). 리뷰 뒤에 더한 커밋은 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) 다시 리뷰한다 ([CODING_STANDARDS.md](./CODING_STANDARDS.md))
 - [ ] DCO 서명 (`git commit -s`)
 - [ ] CONTRIBUTING.md 가이드라인 준수
 
