@@ -62,3 +62,22 @@ export async function 표시_윤곽선(input: Locator) {
     }
   })
 }
+
+/** Switch the preview's theme after it has loaded */
+export async function 테마_바꾸기(page: Page, theme: "light" | "dark") {
+  await page.evaluate((value) => {
+    document.documentElement.dataset.theme = value
+  }, theme)
+}
+
+/** Resolve a CSS colour variable to the string computed styles use */
+export async function 토큰_색(page: Page, name: string) {
+  return page.evaluate((token) => {
+    const probe = document.createElement("span")
+    probe.style.color = `var(${token})`
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  }, name)
+}

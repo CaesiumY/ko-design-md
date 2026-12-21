@@ -4,6 +4,8 @@ import {
   말줄임_없음,
   칸_끝까지_폄,
   키보드로_초점,
+  테마_바꾸기,
+  토큰_색,
   표시_윤곽선,
   프리뷰_열기,
 } from "../flows/preview-frame-flows"
@@ -70,4 +72,49 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
     expect(ring.outline).toBe("none")
     expect(ring.shadow).not.toBe("none")
   })
+
+  // greeting's DESIGN.md (button-states): focus shows as an inner hairline, never an outer ring.
+  // Exact box-shadow per shape fails when the line blends into the fill or the background.
+  // An unchecked radio is left out: its group already has a checked one, so Tab skips it.
+  const 꺼진_모양 = [
+    ["체크박스", ".ctl-in[type=checkbox]:not([role]):not(:checked)"],
+    ["스위치", ".ctl-in[role=switch]:not(:checked)"],
+  ] as const
+  for (const theme of ["light", "dark"] as const) {
+    test(`그리팅(${theme})의 꺼진 체크박스와 스위치는 초점에 바깥 링 없이 안쪽 brand 선만 그린다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "greeting", 976)
+      await 테마_바꾸기(page, theme)
+      const brand = await 토큰_색(page, "--brand")
+      for (const [, selector] of 꺼진_모양) {
+        const input = page.locator(selector).first()
+        await 키보드로_초점(page, input)
+        const ring = await 표시_윤곽선(input)
+        expect(ring.outline).toBe("none")
+        expect(ring.shadow).toBe(`${brand} 0px 0px 0px 1px inset`)
+      }
+    })
+
+    test(`그리팅(${theme})의 켜진 체크박스와 스위치는 brand 채움 안쪽에 on-color 선을, 켜진 라디오는 2px brand 선을 그린다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "greeting", 976)
+      await 테마_바꾸기(page, theme)
+      const brand = await 토큰_색(page, "--brand")
+      const on = await 토큰_색(page, "--on-color")
+      const filled = `${brand} 0px 0px 0px 1px inset, ${on} 0px 0px 0px 2px inset`
+      for (const [selector, shadow] of [
+        [".ctl-in[type=checkbox]:not([role]):checked", filled],
+        [".ctl-in[role=switch]:checked", filled],
+        [".ctl-in[type=radio]:checked", `${brand} 0px 0px 0px 2px inset`],
+      ] as const) {
+        const input = page.locator(selector).first()
+        await 키보드로_초점(page, input)
+        const ring = await 표시_윤곽선(input)
+        expect(ring.outline).toBe("none")
+        expect(ring.shadow).toBe(shadow)
+      }
+    })
+  }
 })
