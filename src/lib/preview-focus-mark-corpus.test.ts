@@ -92,15 +92,16 @@ function pick(root: ParentNode, selector: string): Array<Element> {
 function ringedBy(input: Element, selector: string): Array<Element> {
   const has = /([^\s>+~,()]+):has\(([^()]*):focus-visible\)(.*)$/.exec(selector)
   if (has !== null) {
-    if (!matches(input, lastCompound(has[2]))) return []
+    const [, outer = "", inner = "", after = ""] = has
+    if (!matches(input, lastCompound(inner))) return []
     let ancestor: Element | null = null
     try {
-      ancestor = input.parentElement?.closest(lastCompound(has[1])) ?? null
+      ancestor = input.parentElement?.closest(lastCompound(outer)) ?? null
     } catch {
       ancestor = null
     }
     if (ancestor === null) return []
-    const rest = has[3].trim()
+    const rest = after.trim()
     return rest === "" ? [ancestor] : pick(ancestor, `:scope ${rest}`)
   }
   const at = selector.indexOf(":focus-visible")

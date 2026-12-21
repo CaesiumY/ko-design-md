@@ -2,9 +2,12 @@
 // (`/preview/<slug>/preview.html`), at the widths the contrast job measures.
 // What jsdom cannot tell: where a box ends up, and which focus style wins.
 import { expect } from "@playwright/test"
+import { bySlug } from "../../../support/catalog"
 import type { Locator, Page } from "@playwright/test"
 
 export async function 프리뷰_열기(page: Page, slug: string, width: number) {
+  // An entry that is gone fails here with its slug, not as a missing element.
+  bySlug(slug)
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`/preview/${slug}/preview.html`)
 }
