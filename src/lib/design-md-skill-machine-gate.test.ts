@@ -48,14 +48,12 @@ import {
 // break a test, and keeping a rule is the job of the validators and the
 // reviewer agents.
 
-// One `## Item N` section of the preview rubric, up to the next heading.
 function rubricItem(n: number): string {
   const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
   const start = rubric.indexOf(`## Item ${n}`)
   return rubric.slice(start, rubric.indexOf("\n## ", start + 1))
 }
 
-// The skill as the agent reads it, from one heading up to the next one given.
 function skillBetween(heading: string, next: string): string {
   const skill = readAsAgentReads(DESIGN_MD_SKILL)
   const start = skill.indexOf(heading)

@@ -29,7 +29,6 @@ import {
 
 const CANON_SECTION = "Standard section order"
 
-// Rule ids the draft gate can emit for the tagline line.
 const GATE_RULES: ReadonlySet<string> = new Set(Object.values(TAGLINE_RULE))
 
 const namedRules = (text: string) =>

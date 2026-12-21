@@ -1,17 +1,6 @@
-// docs-crawler engine entry point.
-//
-// Usage:
-//   tsx crawl.ts <docs-site-url> [--out <dir>]
-//                                 [--seeds <url1,url2,...>]
-//                                 [--external-images]
-//
-// Crawls an entire documentation site (sitemap-driven, link-BFS fallback) and
-// writes a Markdown corpus. Static pages are fetched directly; JS-rendered
-// pages fall back to a headless browser.
-//
-// Images are localized into `{outDir}/crawl/images/` by default (why: the
-// skill's `SKILL.md`). `--external-images` keeps external URLs as-is and drops
-// inline data images to a placeholder instead.
+// docs-crawler engine entry point. What it does, writes and does with images:
+// the skill's `SKILL.md`. The full argument list: the usage text in
+// `crawl/args.ts`.
 //
 // `--seeds` lets the caller supply explicit starting URLs for BFS. Use it for
 // SPA/SSG sites whose sidebar nav is client-rendered and so the default

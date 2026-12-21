@@ -2,21 +2,16 @@
 // what a browser saw, kept apart from the browser so every rule can be tested
 // with a handwritten reading instead of a network.
 //
-// Three signals are read for each page, and none of them can stand in for the
-// others:
+// Three signals are read for each page. ADR 0016 (Consequences) lists them, what
+// the unused-family one leaves out, and why fonts come from other servers at
+// all. None of them can stand in for the others:
 //
-//   - a style sheet or font REQUEST that failed or came back 400 or higher.
-//     A style sheet that does not open leaves no trace in `document.fonts`:
-//     its faces were never declared.
+//   - a request that failed or came back 400 or higher. A style sheet that does
+//     not open leaves no trace in `document.fonts`: its faces were never declared.
 //   - a face whose status is `error`. A font address that answers 200 with a
 //     page that is not a font passes the request check; only the face knows.
-//   - a family an external style sheet declares that no width or theme asked
-//     for. That is a sheet loaded for nothing, and it is read from the faces'
-//     statuses: a face nobody needed stays `unloaded`. A family that a font
-//     stack on the page names behind a font that was asked for is not counted:
-//     it is a fallback, fetched only when the one ahead cannot draw.
-//
-// The reason fonts are fetched from other servers at all is ADR 0016.
+//   - a family no width or theme asked for. Nothing failed, so only its faces
+//     tell: a face nobody needed stays `unloaded`.
 
 import { defined } from "./defined"
 import { blankCssComments, splitSelectorList } from "./selector-text"

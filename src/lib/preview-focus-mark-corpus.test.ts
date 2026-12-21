@@ -44,7 +44,6 @@ function slugs(): Array<string> {
     .sort()
 }
 
-/** A selector list split at its top-level commas. */
 function selectorsOf(list: string): Array<string> {
   const out: Array<string> = []
   let depth = 0
@@ -62,7 +61,6 @@ function selectorsOf(list: string): Array<string> {
   return out
 }
 
-/** Every element `selector` picks inside `root`, none for one jsdom cannot read. */
 function pick(root: ParentNode, selector: string): Array<Element> {
   try {
     return [...root.querySelectorAll(selector)]
@@ -92,7 +90,6 @@ function ringsBeyondNext(input: Element, selector: string): boolean {
   return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
-/** Every selector of the document's own style rules that names a focus. */
 function focusSelectors(document: Document): Array<string> {
   const out: Array<string> = []
   const walk = (rules: CSSRuleList): void => {
@@ -109,7 +106,6 @@ function focusSelectors(document: Document): Array<string> {
   return out
 }
 
-/** Whether `el` or an ancestor of it is one picture. */
 function inPicture(el: Element): boolean {
   for (let at: Element | null = el; at !== null; at = at.parentElement)
     if (isImageRole(at.getAttribute("role") ?? undefined)) return true
