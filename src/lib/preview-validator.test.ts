@@ -1985,7 +1985,6 @@ describe("validatePreviewPair — stray closing brace", () => {
     return defined(strays(input)[0], "the stray-brace finding")
   }
 
-  /** The 1-based line of `html` that `needle` starts on. */
   function lineOf(html: string, needle: string): number {
     return html.slice(0, html.indexOf(needle)).split("\n").length
   }
@@ -2096,7 +2095,6 @@ describe("validatePreviewPair — stray closing brace", () => {
   // drops one block for all of them. So they are one place: where the first
   // one is, and what is behind the last.
   describe("braces with no block between them", () => {
-    /** How many places a finding names. */
     const places = (fix: string): number => fix.split("(<style> #").length - 1
 
     it("are one place at the top of the sheet", () => {
@@ -2700,7 +2698,6 @@ describe("validatePreviewPair — OKLCH coverage metrics", () => {
 
 // ── 루브릭 조항 기계화 ────────────────────────────────────────────────────────
 
-/** design.md with N typography tokens named scale1..scaleN. */
 function makeScaleDesignMd(count: number): string {
   const rows = Array.from({ length: count }, (_, i) => [
     `  scale${i + 1}:`,
@@ -2734,7 +2731,6 @@ function makeScaleDesignMd(count: number): string {
 }
 
 describe("validatePreviewPair — type-scale-showcase", () => {
-  /** N rows, each naming `scale1`..`scaleN` in visible text. */
   function labelRows(n: number): string {
     return Array.from(
       { length: n },
@@ -2930,7 +2926,6 @@ describe("validatePreviewPair — swatch-catalog", () => {
   // Each fixture is a layout a line-based scan miscounts, and flips the verdict
   // if the count stops following the markup's structure.
 
-  /** A single fill-only chip. */
   function chip(i: number): string {
     return `<div class="chip" style="background:oklch(0.6 0.1 ${i})"></div>`
   }

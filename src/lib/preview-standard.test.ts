@@ -150,7 +150,6 @@ ${body}
 `
 }
 
-/** One served document through the whole validator. */
 function validated(html: string, slug = "demo") {
   const halves = splitMergedPreview(html, Buffer.byteLength(html))
   return validatePreviewPair({
@@ -169,7 +168,6 @@ function issuesOf(html: string): Array<ValidationIssue> {
   return validated(html).issues
 }
 
-/** The standard's findings only, as `rule` ids. */
 function standardRules(html: string): Array<string> {
   const standard: ReadonlyArray<string> = STANDARD_RULES
   return issuesOf(html)

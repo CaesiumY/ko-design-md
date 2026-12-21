@@ -211,7 +211,6 @@ describe("readLocalWork", () => {
   })
 })
 
-/** The first row of a frontier, which these tests build from one issue. */
 function firstRow(frontier: Frontier) {
   return defined(frontier.rows[0], "the frontier's first row")
 }

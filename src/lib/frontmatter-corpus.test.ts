@@ -70,7 +70,6 @@ function inOrder<T extends { name: string }>(
   })
 }
 
-/** A comment as the sidecar's `note`: absent when there is no text. */
 function note(row: FrontmatterEntryRow | undefined): string | undefined {
   return row?.comment === "" ? undefined : row?.comment
 }
@@ -87,7 +86,6 @@ function prop(row: FrontmatterEntryRow | undefined, name: string) {
   )
 }
 
-/** Every non-test source file under `dir`. */
 function sourceFiles(dir: string): Array<string> {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)

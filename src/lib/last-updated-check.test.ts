@@ -213,7 +213,6 @@ describe("checkLastUpdated", () => {
   })
 
   describe("the line as written", () => {
-    /** The demo doc with `line` as its `last_updated` line. */
     const withLine = (line: string): string =>
       doc(null).replace("created_at:", `${line}\ncreated_at:`)
     const judge = (raw: string, baseRaw: string | null = null) =>
