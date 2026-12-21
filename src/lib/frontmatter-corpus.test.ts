@@ -55,6 +55,7 @@ function entryRows(
   return entriesOf(findKey(keys, map))
 }
 
+// A token found out of order gets no row, so the caller's assertion on it fails.
 function inOrder<T extends { name: string }>(
   tokens: ReadonlyArray<T>,
   rows: Array<FrontmatterEntryRow>

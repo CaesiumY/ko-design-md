@@ -1181,6 +1181,8 @@ const EMOJI_PARTS =
  *
  * A run that MIXES emoji with words is measured: the words are still coloured
  * text whatever sits beside them.
+ *
+ * Not in the collector: `scripts/audit-contrast-sweep.ts` says why.
  */
 export function isEmojiOnly(text: string): boolean {
   return text.replace(KEYCAP_SEQUENCE, "").replace(EMOJI_PARTS, "") === ""

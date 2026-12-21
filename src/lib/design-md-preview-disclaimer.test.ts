@@ -22,10 +22,8 @@ const DISCLAIMER_CLASS = "catalog-disclaimer"
  *
  * A non-greedy `([\s\S]*?)</div>\s*</div>` regex looks equivalent and is not: it
  * stops at the first *adjacent* pair of closing divs, which inside a phone mock
- * is some nested field wrapper, not the screen. Measured against depth counting
- * it covered 14% of 11st's screen, 16% of socar's, and 43% of codeit's — so the
- * back of every mock went unchecked and this guard would have passed a caption
- * placed there.
+ * is some nested field wrapper, not the screen — so the back of a mock would go
+ * unchecked and this guard would pass a caption placed there.
  */
 function screenContent(html: string, openIndex: number): string {
   let depth = 0
@@ -75,8 +73,8 @@ describe("/design-md catalog disclosure wiring", () => {
     expect(validator).toContain("disclaimer-banner-incomplete")
 
     // Runtime CSS: dedicated 0-chroma tokens. Reusing --muted-foreground would
-    // let 13 of 17 previews tint the strip with their own brand hue, because a
-    // preview's inline <style> loads after this file.
+    // let a preview tint the strip with its own brand hue, because a preview's
+    // inline <style> loads after this file.
     expect(tokensCss).toContain(`.${DISCLAIMER_CLASS}`)
     expect(tokensCss).toContain("--catalog-note-fg")
     expect(tokensCss).toContain("--catalog-note-bg")
@@ -185,11 +183,9 @@ describe("/design-md catalog disclosure wiring", () => {
     // somewhere in the result — so it can verify that a word is present but
     // never WHICH CLAIM it is attached to.
     //
-    // That gap was measured, not theorised. With bare tokens ("Squad Lead",
-    // "김지원", "실제 직함", "가상의 인물") a caption reading "Squad Lead·CDO 라는
-    // 실제 직함을 가진 인물은 김지원·박서연이며 … 최준영·이태성은 가상의 인물이다"
-    // — real people and invented ones swapped — contains every token and PASSES.
-    // Adding proper nouns raised the bar and did not close the hole.
+    // With bare tokens ("Squad Lead", "김지원", "실제 직함", "가상의 인물") a
+    // caption that swaps the real people and the invented ones contains every
+    // token and PASSES, proper nouns included.
     //
     // Spanning the attribution with the phrase is what closes it here: the
     // reversal cannot produce `Vapor Squad 리더 최준영·CDO 이태성` or
@@ -201,10 +197,9 @@ describe("/design-md catalog disclosure wiring", () => {
     // One documented hole survives the phrase literals: NEGATION. `.includes`
     // does not see clause boundaries, so `김지원·박서연은 가상의 인물이 아니라
     // 실존 인물` still contains `김지원·박서연은 가상의 인물` and passes with
-    // every claim inverted. Measured, like the reversal above. It is left open
-    // because reaching it requires deliberately writing the opposite claim,
-    // where the reversal was something an innocent reword could stumble into —
-    // but closing it needs clause-aware parsing, not a longer literal.
+    // every claim inverted. It is left open because reaching it takes writing
+    // the opposite claim on purpose, where an innocent reword can stumble into
+    // the reversal. Closing it needs clause-aware parsing, not a longer literal.
     //
     // Cost of the fix: rewording a caption breaks the build even when the new
     // wording is correct. For captions naming real natural persons that is the

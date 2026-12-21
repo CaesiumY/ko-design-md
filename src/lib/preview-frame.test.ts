@@ -22,7 +22,6 @@ const FRAME = readFileSync(
   "utf8"
 )
 
-/** Every selector of the sheet's rules, one to an entry. */
 function selectorsOf(css: string): Array<string> {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
   return [...text.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)]
@@ -31,7 +30,6 @@ function selectorsOf(css: string): Array<string> {
     .map((s) => s.trim())
 }
 
-/** The declarations of the one rule written for exactly this selector. */
 function ruleBody(css: string, selector: string): string {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
   const bodies = [
