@@ -108,6 +108,7 @@ export const STANDARD_RULES = [
   "standard-cell-stage",
   "standard-frame-class",
   "standard-toggle",
+  "standard-choice-group",
   "standard-unused-rule",
   "standard-inline-style-repeat",
 ] as const
@@ -176,6 +177,39 @@ export const TOGGLE_STATES: ReadonlyArray<string> = [
   "aria-pressed",
   "aria-checked",
 ]
+
+/**
+ * The roles of a group that chooses one of a set. A radio group of real
+ * radio buttons is one a press already moves, with no script (ADR 0015); one
+ * of anything else needs the shared script.
+ */
+const CHOICE_ROLES = new Set(["tablist", "radiogroup"])
+
+/**
+ * The words that name a tab or a segment, read as a whole class word or as a
+ * part of one between hyphens and underscores (`tabs`, `tab-item`,
+ * `seg_btn`), and the roles that do. How a group of radio buttons is drawn is
+ * in its CSS, which this module does not read: the name it is given stands in
+ * for its shape.
+ */
+const TAB_OR_SEGMENT_WORDS = new Set([
+  "tab",
+  "tabs",
+  "tabbar",
+  "seg",
+  "segment",
+  "segmented",
+])
+const TAB_ROLES = new Set(["tab", "tablist"])
+
+const namesTabOrSegment = (el: El): boolean =>
+  TAB_ROLES.has(el.attrs.get("role") ?? "") ||
+  el.classes.some((c) =>
+    c
+      .toLowerCase()
+      .split(/[-_]+/)
+      .some((part) => TAB_OR_SEGMENT_WORDS.has(part))
+  )
 
 /** What marks a name as the frame's: every class it has starts with this. */
 const FRAME_PREFIX = "pv-"
@@ -336,6 +370,13 @@ function isIconSprite(el: El): boolean {
 function rendersSomething(el: El): boolean {
   if (!isBlankText(el.text)) return true
   return el.children.some((child) => !UNRENDERED.has(child.tag))
+}
+
+const isRadio = (el: El): boolean =>
+  el.tag === "input" && (el.attrs.get("type") ?? "").toLowerCase() === "radio"
+
+function holdsRadio(el: El): boolean {
+  return el.children.some((child) => isRadio(child) || holdsRadio(child))
 }
 
 function count(el: El, tag: string): number {
@@ -702,6 +743,7 @@ export function previewStandardProblems(
   // above already says to move everything into one.
   if (pages.length === 1) checkFramePlaces(roots)
   checkToggles(roots, false)
+  checkChoiceGroups(roots)
 
   // ── no leftover code (ADR 0017) ──────────────────────────────────────────
 
@@ -966,6 +1008,48 @@ export function previewStandardProblems(
         )
       checkToggles(el.children, inGroup || state !== undefined)
     }
+  }
+
+  // A tab bar, a segmented control or a radio group of buttons that no
+  // data-pv-toggle marks: a press moves nothing, or moves it some way of the
+  // preview's own. Passed by: a group inside a screen reproduction
+  // (role="img"), which is a picture and takes no press, a group a
+  // data-pv-toggle already marks (checkToggles reads those), and radio
+  // buttons that are drawn as radio buttons. A group of radio buttons of one
+  // name is read as a tab bar or a segmented control when an element around
+  // one of them, its label included, names a tab or a segment
+  // (`namesTabOrSegment`).
+  function checkChoiceGroups(tree: ReadonlyArray<El>): void {
+    const groups: Array<string> = []
+    const radios = new Map<string, boolean>()
+    const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
+      for (const el of els) {
+        if (el.attrs.get("role") === "img" || el.attrs.has(TOGGLE_ATTR))
+          continue
+        const role = el.attrs.get("role") ?? ""
+        if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
+          groups.push(describe(el))
+          continue
+        }
+        const name = el.attrs.get("name")
+        if (isRadio(el) && name !== undefined)
+          radios.set(
+            name,
+            (radios.get(name) ?? false) || around.some(namesTabOrSegment)
+          )
+        walk(el.children, [...around, el])
+      }
+    }
+    walk(tree, [])
+    const drawn = [...radios]
+      .filter(([, asTabs]) => asTabs)
+      .map(([name]) => `the radio buttons name="${name}"`)
+    const all = [...groups, ...drawn]
+    if (all.length > 0)
+      add(
+        "standard-choice-group",
+        `${all.length} group(s) choose one of a set without the shared script: ${firstFew(all)}. Tabs, a segmented control and chips of which one is chosen are run by the shared script ${IFRAME_JS_SRC}: write them as <button type="button"> options, each marked data-pv-option, in a group marked ${TOGGLE_ATTR}="aria-selected" (or aria-pressed, aria-checked), and draw the chosen look from that state. A radio group stays one of real radio buttons, drawn as radio buttons; a tab bar drawn inside a screen reproduction (role="img") is a picture and is left as it is.`
+      )
   }
 
   // An element of the frame stands in one place and is one element

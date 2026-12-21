@@ -1536,6 +1536,83 @@ describe("the preview standard — choosing one of a set", () => {
   })
 })
 
+// Choosing one of a set is the shared script's to do (the rules' 「직접 조작
+// 범위」): a tab bar or a segmented control written any other way passes the
+// toggle check above, which reads only the groups that are marked.
+describe("the preview standard — a choice group the shared script does not run", () => {
+  const inNavigation = (stage: string): string =>
+    pageWith(
+      HERO,
+      SCREENS,
+      zone("navigation", "내비게이션", cell("tabs", stage))
+    )
+  const inSelection = (stage: string): string =>
+    pageWith(HERO, SCREENS, zone("selection", "선택", cell("radio", stage)))
+  const radios = (label: string, wrap: string): string =>
+    `<div class="${wrap}">
+          <label class="${label}"><input class="sr" type="radio" name="kind" checked><span class="mark">추천</span></label>
+          <label class="${label}"><input class="sr" type="radio" name="kind"><span class="mark">인기</span></label>
+        </div>`
+
+  it.each([
+    [
+      "a tab list",
+      `<div role="tablist"><button role="tab" type="button" aria-selected="true">추천</button><button role="tab" type="button" aria-selected="false">인기</button></div>`,
+    ],
+    [
+      "a radio group of buttons",
+      `<div role="radiogroup"><button role="radio" type="button" aria-checked="true">월</button><button role="radio" type="button" aria-checked="false">년</button></div>`,
+    ],
+  ])("stops %s that is not marked data-pv-toggle", (_what, stage) => {
+    const issue = finding(inNavigation(stage), "standard-choice-group")
+    expect(issue.fix).toContain('data-pv-toggle="aria-selected"')
+    expect(issue.fix).toContain("data-pv-option")
+  })
+
+  it.each([
+    ["a tab bar", "tab", "tabs"],
+    ["a segmented control", "seg-item", "seg"],
+  ])("stops %s drawn with radio buttons of one name", (_what, label, wrap) => {
+    const issue = finding(
+      inNavigation(radios(label, wrap)),
+      "standard-choice-group"
+    )
+    expect(issue.fix).toContain('name="kind"')
+    expect(issue.fix).toContain("data-pv-toggle")
+  })
+
+  it("leaves alone radio buttons drawn as radio buttons, in a radio group or not", () => {
+    expect(issuesOf(inSelection(radios("opt", "opts")))).toEqual([])
+    expect(
+      issuesOf(
+        inSelection(
+          `<div role="radiogroup" aria-label="결제">${radios("opt", "opts")}</div>`
+        )
+      )
+    ).toEqual([])
+  })
+
+  it("leaves alone a tab bar drawn inside a screen reproduction", () => {
+    const screen = `<div class="phone" role="img" aria-label="홈 화면"><div role="tablist"><span role="tab" aria-selected="true">추천</span><span role="tab" aria-selected="false">인기</span></div><div class="seg"><span class="seg-item">월</span><span class="seg-item">년</span></div></div>`
+    expect(
+      issuesOf(
+        pageWith(
+          HERO,
+          zone("screens", "화면", cell("홈, 모바일", screen)),
+          zone(
+            "buttons",
+            "버튼",
+            cell(
+              "button-primary",
+              '<button class="btn" type="button">확인</button>'
+            )
+          )
+        )
+      )
+    ).toEqual([])
+  })
+})
+
 // The example a new preview is copied from. The documents above are built in
 // this file, with their zone names typed in, so that they do not share the
 // zone list with the code they test; this one is the other way round on
