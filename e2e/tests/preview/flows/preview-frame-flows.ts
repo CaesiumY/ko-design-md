@@ -29,7 +29,8 @@ export async function 칸_끝까지_폄(block: Locator) {
       cellInner: cell.clientWidth,
     }
   })
-  expect(Math.round(width)).toBe(cellInner)
+  // A width can land on a fraction of a pixel; clientWidth is rounded.
+  expect(Math.abs(width - cellInner)).toBeLessThanOrEqual(1)
 }
 
 /** Moves keyboard focus onto the input, so `:focus-visible` matches. */
@@ -52,6 +53,7 @@ export async function 표시_윤곽선(input: Locator) {
       width: style.outlineWidth,
       colour: style.outlineColor,
       shadow: style.boxShadow,
+      markColour: style.color,
       ink: title === null ? "" : getComputedStyle(title).color,
     }
   })

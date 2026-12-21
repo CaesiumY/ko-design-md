@@ -1025,7 +1025,7 @@ export function previewStandardProblems(
   // A tab bar, a segmented control or a radio group of buttons that no
   // data-pv-toggle marks: a press moves nothing, or moves it some way of the
   // preview's own. Passed by: a group inside a screen reproduction
-  // (role="img"), which is a picture and takes no press, a group a
+  // (role="img" or "image"), which is a picture and takes no press, a group a
   // data-pv-toggle already marks (checkToggles reads those), and radio
   // buttons that are drawn as radio buttons. A group of radio buttons of one
   // name is read as a tab bar or a segmented control when one of them names
@@ -1052,7 +1052,8 @@ export function previewStandardProblems(
         }
         const name = el.attrs.get("name")
         if (isRadio(el) && name !== undefined) {
-          const labels = labelsFor.get(el.attrs.get("id") ?? "") ?? []
+          const id = el.attrs.get("id")
+          const labels = id === undefined ? [] : (labelsFor.get(id) ?? [])
           radioInTabs.set(
             name,
             (radioInTabs.get(name) ?? false) ||
@@ -1070,7 +1071,7 @@ export function previewStandardProblems(
     if (all.length > 0)
       add(
         "standard-choice-group",
-        `${all.length} group(s) choose one of a set without the shared script: ${firstFew(all)}. Tabs, a segmented control and chips of which one is chosen are run by the shared script ${IFRAME_JS_SRC}: write them as <button type="button"> options, each marked data-pv-option, in a group marked ${TOGGLE_ATTR}="aria-selected" (or aria-pressed, aria-checked), and draw the chosen look from that state. A radio group stays one of real radio buttons, drawn as radio buttons; a tab bar drawn inside a screen reproduction (role="img") is a picture and is left as it is.`
+        `${all.length} group(s) choose one of a set without the shared script: ${firstFew(all)}. Tabs, a segmented control and chips of which one is chosen are run by the shared script ${IFRAME_JS_SRC}: write them as <button type="button"> options, each marked data-pv-option, in a group marked ${TOGGLE_ATTR}="aria-selected" (or aria-pressed, aria-checked), and draw the chosen look from that state. A radio group stays one of real radio buttons, drawn as radio buttons; a tab bar drawn inside a screen reproduction (role="img" or "image") is a picture and is left as it is.`
       )
   }
 

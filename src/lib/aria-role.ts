@@ -1,7 +1,8 @@
 // What a browser takes an element's `role` attribute to be.
 
 // ARIA `role` is a fallback list: the first token the browser recognises wins.
-// Enough of the vocabulary to tell `img` from a role listed ahead of it; an
+// Enough of the vocabulary to tell the roles the preview checks read (`img`,
+// `tablist`, `radiogroup`, `tab`) from a role listed ahead of them; an
 // unknown token (`graphics-unknown`) is skipped, as a browser would.
 const ARIA_ROLES = new Set(
   (
@@ -18,6 +19,7 @@ const ARIA_ROLES = new Set(
   ).split(" ")
 )
 
+/** The role a browser takes a `role` attribute to give, or null for none. */
 export function effectiveRole(value: string | undefined): string | null {
   if (value === undefined) return null
   for (const token of value.toLowerCase().split(/\s+/)) {
