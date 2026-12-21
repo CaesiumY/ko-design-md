@@ -278,7 +278,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
   When that style is no outline (a box-shadow ring), set `outline: none` in the same rule so the
   two do not stack.
-  When the control is the whole label (a tile, a list row), the frame cannot reach it: ring
+  When what you draw does not stand right after the input (a whole tile or row, a mark reached
+  by `for`), the frame cannot reach it: ring
   that label on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline turns your ring off).
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
