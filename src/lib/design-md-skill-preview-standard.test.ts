@@ -217,7 +217,8 @@ describe("/design-md preview prompts — the frame the author is taught", () => 
       listed.size,
       "no variables read from the frame header"
     ).toBeGreaterThan(5)
-    // --pv-gutter is the one the frame hands back; the header names it too.
+    // The variables the frame hands back (--pv-gutter, --pv-cell-pad) are
+    // named in the header too.
     const named = new Set(
       [
         ...readRepoFile(PREVIEW_HTML_AUTHOR_AGENT).matchAll(/--pv-[a-z-]+/g),

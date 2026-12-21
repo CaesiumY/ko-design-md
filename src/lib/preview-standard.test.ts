@@ -1592,6 +1592,13 @@ describe("the preview standard — a choice group the shared script does not run
     ).toEqual([])
   })
 
+  it.each(["table", "stab-row", "tablet", "segue"])(
+    "does not take %s, which only holds the letters of a tab or a segment, for one",
+    (wrap) => {
+      expect(issuesOf(inSelection(radios("opt", wrap)))).toEqual([])
+    }
+  )
+
   it("leaves alone a tab bar drawn inside a screen reproduction", () => {
     const screen = `<div class="phone" role="img" aria-label="홈 화면"><div role="tablist"><span role="tab" aria-selected="true">추천</span><span role="tab" aria-selected="false">인기</span></div><div class="seg"><span class="seg-item">월</span><span class="seg-item">년</span></div></div>`
     expect(

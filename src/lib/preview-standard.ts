@@ -1032,7 +1032,7 @@ export function previewStandardProblems(
   // (`namesTabOrSegment`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
     const groups: Array<string> = []
-    const radios = new Map<string, boolean>()
+    const radioInTabs = new Map<string, boolean>()
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const el of els) {
         if (el.attrs.get("role") === "img" || el.attrs.has(TOGGLE_ATTR))
@@ -1044,18 +1044,18 @@ export function previewStandardProblems(
         }
         const name = el.attrs.get("name")
         if (isRadio(el) && name !== undefined)
-          radios.set(
+          radioInTabs.set(
             name,
-            (radios.get(name) ?? false) || around.some(namesTabOrSegment)
+            (radioInTabs.get(name) ?? false) || around.some(namesTabOrSegment)
           )
         walk(el.children, [...around, el])
       }
     }
     walk(tree, [])
-    const drawn = [...radios]
-      .filter(([, asTabs]) => asTabs)
+    const tabRadioGroups = [...radioInTabs]
+      .filter(([, inTabs]) => inTabs)
       .map(([name]) => `the radio buttons name="${name}"`)
-    const all = [...groups, ...drawn]
+    const all = [...groups, ...tabRadioGroups]
     if (all.length > 0)
       add(
         "standard-choice-group",

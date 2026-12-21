@@ -251,8 +251,8 @@ The frame. Its styles live in one shared file, and the preview carries its marku
   references to your own tokens, as the skeleton does: `--pv-font`, `--pv-ink`, `--pv-ink-muted`,
   `--pv-canvas`, `--pv-surface`, `--pv-line`, and where your tokens have them the optional
   `--pv-radius`, `--pv-title-weight` and `--pv-tracking`. The list is the header of
-  `runtime_frame_path`. The frame hands one back, `--pv-gutter`, the page's side margin: pad your
-  hero with it so the hero lines up with the zones.
+  `runtime_frame_path`. The frame hands back `--pv-gutter`, the page's side margin: pad your
+  hero with it so the hero lines up with the zones. It hands back `--pv-cell-pad` too (below).
 - Your `<style>` never names the frame in a selector — no `.pv-` class, `#pv-` id or `[data-pv-…]`
   attribute, nor an attribute test that reaches one. Put no class of your own and no `style`
   attribute on a frame element; style the elements you put inside the label and the stage. Never
@@ -275,6 +275,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   control yourself, put `data-pv-mark` on the element you draw, right after the input: the
   frame rings it on keyboard focus. That ring is the frame's floor, not a brand response, so add
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
+  When the control is the whole label (a tile, a list row), ring that label on focus yourself.
 - A demonstration that must run to the cell's edges (a screen frame, a bar across a screen)
   cancels the cell's padding with `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared

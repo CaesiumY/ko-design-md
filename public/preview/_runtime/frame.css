@@ -20,7 +20,7 @@
  *   --pv-title-weight  the weight of a zone title (optional, 700)
  *   --pv-tracking    letter-spacing of titles and labels (optional, 0)
  *
- * And it hands two to the entry. --pv-gutter, the page's side margin, set on
+ * And it hands these to the entry. --pv-gutter, the page's side margin, set on
  * the page: the hero is the entry's to style, and reads it to line up with
  * the zones below. --pv-cell-pad, a cell's inner padding, set on the cell: a
  * demonstration that must run to the cell's edges (a screen frame, a bar

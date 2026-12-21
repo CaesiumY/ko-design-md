@@ -144,17 +144,14 @@ describe("the frame's stylesheet — as shipped", () => {
   })
 
   it("selects by the frame's classes alone, and the drawn mark of a hidden input by its attribute", () => {
-    const foreign = selectorsOf(FRAME).filter(
+    const selectors = selectorsOf(FRAME)
+    const foreign = selectors.filter(
       (s) => !/^\.pv-[\w-]+$/.test(s) && s !== FOCUS_MARK_SELECTOR
     )
-    expect(selectorsOf(FRAME).length).toBeGreaterThan(0)
+    expect(selectors.length).toBeGreaterThan(0)
     expect(foreign).toEqual([])
   })
 
-  // A checkbox or radio drawn by an element of the entry's own hides its real
-  // input, and the browser draws the focus ring on the input it hid. The frame
-  // draws one on the element marked as the drawn mark, in the text colour, and
-  // with no weight, so a focus style the entry's DESIGN.md defines wins.
   it("rings the drawn mark of a hidden input on keyboard focus, in the text colour, at no weight", () => {
     const body = ruleBody(FRAME, FOCUS_MARK_SELECTOR)
     expect(body).toMatch(/outline:\s*2px solid currentColor/)
