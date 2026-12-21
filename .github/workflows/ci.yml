@@ -342,7 +342,8 @@ jobs:
 
   # The Playwright E2E smoke (`pnpm test:e2e`): the site's main paths — home
   # search and category filter, the detail tabs, the preview theme switch, the
-  # phone-width page gutters — in a real browser against the production build. Its own job, in parallel with the
+  # phone-width page gutters, overflow and list name clipping — in a real
+  # browser against the production build. Its own job, in parallel with the
   # other two, for the same reason `contrast` is separate: it needs a browser.
   # Not `needs: build` either — reusing that job's output would run the two in
   # series and add this job's whole time to every PR's wait.
