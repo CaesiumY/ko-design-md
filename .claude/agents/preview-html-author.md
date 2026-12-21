@@ -281,7 +281,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   When what you draw does not stand right after the input (a whole tile or row, a mark reached
   by `for`), the frame cannot reach it: ring
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
-  conditions (a defined focus style wins; one that is no outline turns your ring off).
+  conditions (a defined focus style wins; one that is no outline or sits on another element turns
+  your ring off).
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
