@@ -47,8 +47,8 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
   test("꺼진 동안 자기 색이 투명한 모양에도 틀의 글자색 윤곽선이 보인다", async ({
     page,
   }) => {
-    // 코드잇의 체크박스는 꺼진 동안 color 가 투명하고 초점 규칙이 따로 없다.
-    // currentColor 로 그리면 이 윤곽선은 보이지 않는다.
+    // Codeit's checkbox mark is transparent while unticked and has no focus
+    // rule of its own: a ring in currentColor would not show here.
     await 프리뷰_열기(page, "codeit", 976)
     const input = page.locator('.opt-in[type="checkbox"]:not(:checked)').first()
     await 키보드로_초점(page, input)
