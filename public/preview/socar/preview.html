@@ -987,6 +987,9 @@
 
     .selbox-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
+    /* The whole card is the control, so the frame's ring cannot reach it: the preview rings the card (focus floor, ADR 0015). */
+    .selbox:has(.selbox-input:focus-visible) { outline: 2px solid var(--pv-ink); outline-offset: 2px; }
+
     .selbox-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .selbox-row > div { min-width: 0; }
 
@@ -1917,24 +1920,24 @@
               <div class="control-rows">
                 <label class="control-row">
                   <input class="control-input" type="checkbox" checked>
-                  <span class="ck-box"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
                   자차 손해 보험
                 </label>
                 <label class="control-row">
                   <input class="control-input" type="checkbox">
-                  <span class="ck-box"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
                   운전자 추가
                 </label>
               </div>
               <div class="control-rows">
                 <label class="control-row">
                   <input class="control-input" type="radio" name="socar-pay" checked>
-                  <span class="rd-box"><span class="rd-dot"></span></span>
+                  <span class="rd-box" data-pv-mark><span class="rd-dot"></span></span>
                   카카오페이
                 </label>
                 <label class="control-row">
                   <input class="control-input" type="radio" name="socar-pay">
-                  <span class="rd-box"><span class="rd-dot"></span></span>
+                  <span class="rd-box" data-pv-mark><span class="rd-dot"></span></span>
                   토스
                 </label>
               </div>

@@ -276,7 +276,7 @@
   .ctrl-input:checked + .radio { border: 2px solid var(--w-fg-brand); }
   .ctrl-input:checked + .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--w-fg-brand); }
   /* md checkbox 절, radio 절: focus-visible 링 oklch(0.563 0.241 261 / 0.2) */
-  .ctrl-input:focus-visible + .checkbox, .ctrl-input:focus-visible + .radio { box-shadow: 0 0 0 3px oklch(0.563 0.241 261 / 0.2); }
+  .ctrl-input:focus-visible + .checkbox, .ctrl-input:focus-visible + .radio { outline: none; box-shadow: 0 0 0 3px oklch(0.563 0.241 261 / 0.2); }
   /* md Motion 절의 focus-ring 과 Do's 절: 2px blue-800 링, 2px 띄움 */
   .ctrl-input:focus-visible + .toggle { outline: 2px solid var(--w-blue-800); outline-offset: 2px; }
   .ctrl-pair { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-default); }
@@ -875,10 +875,10 @@
             </div>
             <p class="direct-l">직접 선택</p>
             <div class="control-row">
-              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" checked=""><span class="checkbox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>이메일 수신 동의</label>
-              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox"><span class="checkbox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>마케팅 정보 수신</label>
-              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch" checked=""><span class="toggle"></span>알림 받기</label>
-              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch"><span class="toggle"></span>비공개 모드</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" checked=""><span class="checkbox" data-pv-mark><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>이메일 수신 동의</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox"><span class="checkbox" data-pv-mark><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg></span>마케팅 정보 수신</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch" checked=""><span class="toggle" data-pv-mark></span>알림 받기</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="checkbox" role="switch"><span class="toggle" data-pv-mark></span>비공개 모드</label>
             </div>
           </div>
         </div>
@@ -893,8 +893,8 @@
             </div>
             <p class="direct-l">직접 선택</p>
             <div class="comp-flow" style="gap: 18px;">
-              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role" checked=""><span class="radio"></span> 후보자</label>
-              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role"><span class="radio"></span> 리크루터</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role" checked=""><span class="radio" data-pv-mark></span> 후보자</label>
+              <label class="ctrl-pair"><input class="ctrl-input" type="radio" name="w-role"><span class="radio" data-pv-mark></span> 리크루터</label>
             </div>
           </div>
         </div>
