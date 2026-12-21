@@ -30,7 +30,9 @@
  * One rule reaches past the frame's classes: a checkbox or radio an entry
  * draws itself hides its real input, and the browser rings the input it hid.
  * The entry marks the element it draws, right after the input, data-pv-mark,
- * and the frame rings that element on keyboard focus, in the text colour.
+ * and the frame rings that element on keyboard focus, in the frame's text
+ * colour (--pv-ink): the mark's own colour can be transparent while it is
+ * unticked.
  * The rule weighs nothing (:where), so a focus style the DESIGN.md defines
  * wins.
  *
@@ -104,7 +106,7 @@
   align-items: stretch;
 }
 :where(input:focus-visible + [data-pv-mark]) {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--pv-ink);
   outline-offset: 2px;
 }
 .pv-foot {

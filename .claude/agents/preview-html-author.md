@@ -284,8 +284,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   `"true"` on the one selected at rest, `"false"` on the rest — and draw the selected look in CSS
   from the attribute. A press makes the pressed option `"true"` and the rest `"false"`. Nothing is
   shown or hidden, so a tab has no panel. Never draw a tab bar or a segmented control with radio
-  buttons, and never write `role="tablist"`, or a `role="radiogroup"` of anything but radio
-  buttons, without `data-pv-toggle`: the validator stops both, outside a `role="img"` screen.
+  buttons, and never write `role="tablist"`, or a `role="radiogroup"` with no radio button
+  in it, without `data-pv-toggle`: the validator stops both, outside a `role="img"` screen.
 - The preview has no script of its own: no `<script>` without `src`, no `on…` event attribute, no
   `javascript:` address. A control meant to do nothing when pressed is `<button type="button">`.
 - A form that must not submit is not a `<form>`: wrap its fields in a `div`

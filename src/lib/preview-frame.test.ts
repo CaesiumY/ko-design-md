@@ -152,9 +152,9 @@ describe("the frame's stylesheet — as shipped", () => {
     expect(foreign).toEqual([])
   })
 
-  it("rings the drawn mark of a hidden input on keyboard focus, in the text colour, at no weight", () => {
+  it("rings the drawn mark of a hidden input on keyboard focus, in the frame's text colour, at no weight", () => {
     const body = ruleBody(FRAME, FOCUS_MARK_SELECTOR)
-    expect(body).toMatch(/outline:\s*2px solid currentColor/)
+    expect(body).toMatch(/outline:\s*2px solid var\(--pv-ink\)/)
     expect(FOCUS_MARK_SELECTOR.startsWith(":where(")).toBe(true)
   })
 
