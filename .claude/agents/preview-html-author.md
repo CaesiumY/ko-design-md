@@ -285,6 +285,10 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
   your ring off).
+  Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
+  control filled with brand once it is on), add the floor in that state only, inside the drawn
+  element and in the design.md's own colour tokens: an inset line, or the defined line made
+  thicker. Never an outer ring, and never the frame's outline back.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
