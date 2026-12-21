@@ -188,7 +188,6 @@ describe("buildRssXml", () => {
     expect(xml).toContain(
       "<description>요약에도 &amp; 문자가 들어갑니다.</description>"
     )
-    // Raw markdown body must NOT leak into <description>
     expect(xml).not.toContain("본문에 &lt;tag&gt; &amp; 특수문자가 들어갑니다.")
   })
 
@@ -303,7 +302,7 @@ describe("buildRssXml with real /services/*.md content", () => {
 })
 
 describe("buildLlmsTxt", () => {
-  it("lists each service as a markdown link to its raw llms.txt endpoint with category and tagline", () => {
+  it("lists each service as a markdown link to its raw llms.txt endpoint, not the detail page, with category and tagline", () => {
     const txt = buildLlmsTxt({ siteUrl: SITE_URL, services: docs })
 
     expect(txt).toContain(
@@ -312,7 +311,6 @@ describe("buildLlmsTxt", () => {
     expect(txt).toContain(
       "- [A&B <Design>](https://ko-design.example/services/a-b/llms.txt): etc — 요약에도 & 문자가 들어갑니다."
     )
-    // links point at the raw endpoint, not the human detail page
     expect(txt).not.toContain("/services/toss):")
   })
 
@@ -323,11 +321,10 @@ describe("buildLlmsTxt", () => {
     expect(txt).toContain("## Catalog")
   })
 
-  it("tells an agent when to reach for the catalog, and when not to", () => {
+  it("tells an agent when to reach for the catalog, how to install the skill, and when not to", () => {
     const txt = buildLlmsTxt({ siteUrl: SITE_URL, services: docs })
 
     expect(txt).toContain("## When to use ko/design.md")
-    // The calling convention, not just the existence of one.
     expect(txt).toContain(SKILL_INSTALL_CMD)
     // The refusal case is the half that is easy to drop and matters most: an
     // agent that cannot find a brand here should say so, not improvise a palette.
@@ -365,7 +362,7 @@ describe("buildLlmsTxt", () => {
     )
   })
 
-  it("falls back to the service name when the tagline is whitespace-only", () => {
+  it("falls back to the service name when the tagline is whitespace-only, leaving no dangling dash", () => {
     const txt = buildLlmsTxt({
       siteUrl: SITE_URL,
       services: [
@@ -382,11 +379,10 @@ describe("buildLlmsTxt", () => {
     expect(txt).toContain(
       "- [Whitespace Tagline](https://ko-design.example/services/whitespace-tagline/llms.txt): etc — Whitespace Tagline"
     )
-    // a whitespace-only tagline must not leave a dangling "— " at the line end
     expect(txt).not.toMatch(/— *$/m)
   })
 
-  it("escapes markdown link-text brackets in the service name", () => {
+  it("escapes markdown link-text brackets in the service name, so the link text does not end early", () => {
     const txt = buildLlmsTxt({
       siteUrl: SITE_URL,
       services: [
@@ -400,7 +396,6 @@ describe("buildLlmsTxt", () => {
       ],
     })
 
-    // the `]` is escaped so the link text doesn't terminate early
     expect(txt).toContain(
       "- [서비스\\]X](https://ko-design.example/services/bracket-name/llms.txt): etc — 괄호 포함 이름"
     )
@@ -421,7 +416,6 @@ describe("buildLlmsTxt", () => {
     })
 
     expect(txt).toContain("— 첫 줄 둘째 줄") // newline collapsed to a space
-    // the catalog list must have exactly one line beginning with "- ["
     const entryLines = catalogEntryLines(txt)
     expect(entryLines).toHaveLength(1)
   })

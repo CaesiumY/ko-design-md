@@ -395,7 +395,6 @@ const SKIP_DIR_NAMES = new Set(["node_modules", ".git"])
 // `<main checkout>/.claude/worktrees/`, so an absolute match would skip all.
 const SKIP_REL_DIRS = new Set([".claude/worktrees", ".claude/cache", "e2e"])
 
-/** Repo-relative POSIX paths of every test file under `dir`. */
 function testFiles(dir: string): Array<string> {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)

@@ -43,7 +43,6 @@ describe("mentionsIssue", () => {
   })
 })
 
-/** One issue node as the frontier query returns it. */
 function node(over: Record<string, object | string | null> = {}) {
   return {
     number: 877,
@@ -211,7 +210,6 @@ describe("readLocalWork", () => {
   })
 })
 
-/** The first row of a frontier, which these tests build from one issue. */
 function firstRow(frontier: Frontier) {
   return defined(frontier.rows[0], "the frontier's first row")
 }

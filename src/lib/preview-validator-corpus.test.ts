@@ -301,7 +301,6 @@ describe("dark-swap-anchor — the shipped catalogue", () => {
 describe("reduced-motion — the shipped catalogue", () => {
   const RULE = "reduced-motion-missing"
 
-  /** The file with every `prefers-reduced-motion` @media block cut out. */
   function withoutReduceBlocks(html: string): string {
     let out = html
     for (;;) {
