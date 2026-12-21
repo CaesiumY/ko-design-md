@@ -79,8 +79,8 @@ const UPDATED_WINDOW_MS = 7 * DAY_MS
 
 // The badge sits beside the name and arrives a beat after hydration, so the
 // clock is pinned to the newest sync and the check waits for every badge due
-// before measuring. A new entry whose name does not fit a 375px row fails
-// here on purpose: shorten the name or rework the row before merging it.
+// before measuring. An entry whose name (with its badge) does not fit a 375px
+// row fails here on purpose; .claude/rules/e2e.md holds that exception.
 export async function 서비스_이름_안_잘림_확인({
   page,
   navigation,
@@ -110,7 +110,11 @@ export async function 서비스_이름_안_잘림_확인({
     return { cut, missing: all.filter((name) => !seen.has(name)) }
   }, names)
   expect(clipped.missing, "every entry name is on screen").toEqual([])
-  expect(clipped.cut, "no entry name is cut off").toEqual([])
+  expect(
+    clipped.cut,
+    "no entry name is cut off at phone width. Fix the list row first; " +
+      "rename an entry only to a short name the brand itself uses"
+  ).toEqual([])
 }
 
 // Reading pages at phone width. From 640px up they keep their own 16px
