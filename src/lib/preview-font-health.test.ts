@@ -22,7 +22,6 @@ const ok = (url: string, resourceType: string): RequestReading => ({
   error: null,
 })
 
-/** A preview that opens, loads one external sheet, and its one face. */
 function reading(over: Partial<PageReading> = {}): PageReading {
   return {
     slug: "toss",

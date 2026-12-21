@@ -129,7 +129,6 @@ interface DocParts {
   afterMain?: string
 }
 
-/** A preview that follows the standard, with parts swapped out per test. */
 function preview(parts: DocParts = {}): string {
   const main = parts.main ?? [HERO, SCREENS, BUTTONS, INPUTS].join("\n  ")
   const body =

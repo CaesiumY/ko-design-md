@@ -43,7 +43,6 @@ describe("mentionsIssue", () => {
   })
 })
 
-/** One issue node as the frontier query returns it. */
 function node(over: Record<string, object | string | null> = {}) {
   return {
     number: 877,

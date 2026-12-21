@@ -35,7 +35,6 @@ const DESIGN_MD = [
   "## Components",
 ].join("\n")
 
-/** A merged preview: the page's own sheet, then the dark sheet, last in head. */
 function mergedFile(light: string, dark: string): string {
   return [
     "<!doctype html>",
@@ -122,7 +121,6 @@ describe("dark-sheet-copy", () => {
     ).toEqual([])
   })
 
-  // A half-walked rule: the colour was retuned, the layout came along with it.
   it("names a rule that changes a colour but still carries light's other declarations", () => {
     const issues = found(
       mergedInput(
@@ -299,10 +297,8 @@ describe("dark rules a light sheet carries", () => {
     ).toEqual({ copies: ['[data-theme="dark"] .btn'], overrideRules: 1 })
   })
 
-  // A sheet copied whole repeats these rules too, with the scope on twice. The
-  // repeat is a copy of the rule the earlier sheet carries, and the override is
-  // counted once — where it is written.
-  it("names the dark sheet's repeat of one as a copy, and counts it once", () => {
+  // A sheet copied whole repeats these rules too, with the scope on twice.
+  it("names the dark sheet's repeat of one as a copy, and counts it once, where it is written", () => {
     const rule = (scope: string) =>
       `html${scope} .btn { background: oklch(0.7 0.15 250) !important; }`
     expect(
@@ -313,7 +309,6 @@ describe("dark rules a light sheet carries", () => {
     ).toEqual({ copies: ['html[data-theme="dark"] .btn'], overrideRules: 1 })
   })
 
-  // The count's other member, and where each kind of copy lands in the list.
   it("counts an at-rule block light lacks as one, and lists block copies last", () => {
     const spin = "@keyframes spin { to { transform: rotate(360deg); } }"
     const pulse = "@keyframes pulse { to { opacity: 0.4; } }"
@@ -328,9 +323,7 @@ describe("dark rules a light sheet carries", () => {
     })
   })
 
-  // Another spelling of the scope is read like the usual one: here the rule
-  // changes the background light gives `.btn`, so it is counted.
-  it("counts one whose scope is spelled another way", () => {
+  it("counts one that changes light's value though its scope is spelled another way", () => {
     expect(
       report(
         `${LIGHT}\n[data-theme='dark'] .btn { background: oklch(0.7 0.15 250); }`,
@@ -568,10 +561,7 @@ describe("dark-sheet-copy — a scope spelled another way", () => {
     })
   })
 
-  // A dark sheet can repeat a rule such as `html[data-theme="dark"] .snackbar`
-  // from an earlier sheet. Such a repeat is read against the
-  // rule it repeats, gives nothing that rule does not, and is a copy of it.
-  it("still pairs a rule with the earlier sheet's rule of the same text", () => {
+  it("still pairs a rule with the earlier sheet's rule of the same text, and names it a copy of that rule", () => {
     const html = mergedFile(
       `${LIGHT}\nhtml[data-theme="dark"] .btn { background: oklch(0.7 0.15 250); }`,
       `${DARK_TOKENS}\nhtml[data-theme="dark"][data-theme="dark"] .btn { background: oklch(0.7 0.15 250); }`

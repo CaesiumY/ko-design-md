@@ -10,7 +10,6 @@ import {
 } from "./oklch-convert"
 import { DELTA_E_TOLERANCE } from "./oklch-tolerance"
 
-/** Round-trip a hex to the `oklch(L C H)` form tokens are written in. */
 const toOklch = (hex: string) => {
   const parsed = hexToOklab(hex)
   if (!parsed) throw new Error(`unparseable: ${hex}`)

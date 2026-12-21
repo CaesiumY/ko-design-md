@@ -14,7 +14,6 @@ const textAt = (board: RenderMeasure, at: number) =>
 const boxAt = (board: RenderMeasure, at: number) =>
   defined(board.boxes[at], `box ${at}`)
 
-/** A clean board: a title, a line of body text and a loaded picture in a card. */
 const cleanBoard = (): RenderMeasure => ({
   declared: { w: 400, h: 300 },
   root: { ...ROOT },

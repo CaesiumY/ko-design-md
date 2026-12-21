@@ -55,8 +55,6 @@ function entryRows(
   return entriesOf(findKey(keys, map))
 }
 
-/** Each named token's row, matched in order — a token found out of order, or
- *  not at all, fails. */
 function inOrder<T extends { name: string }>(
   tokens: ReadonlyArray<T>,
   rows: Array<FrontmatterEntryRow>
@@ -96,7 +94,6 @@ function sourceFiles(dir: string): Array<string> {
   })
 }
 
-/** The `src/` file an import specifier names, or null for a package. */
 function resolveImport(from: string, specifier: string): string | null {
   const bare = specifier.replace(/\?.*$/, "")
   let base: string
@@ -115,7 +112,6 @@ function resolveImport(from: string, specifier: string): string | null {
   return null
 }
 
-/** Every `src/` file the site's entry points reach through their imports. */
 function siteReachable(): Set<string> {
   const SRC = join(ROOT, "src")
   const seen = new Set<string>()

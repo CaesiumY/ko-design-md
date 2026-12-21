@@ -683,7 +683,6 @@ describe("settleExemptions, with GitHub stood in for (the push-to-main path)", (
     eligible: true,
   })
 
-  /** GitHub for one squash merge and the commits of its PR, answering each path. */
   function github(
     commits: Array<{ sha: string; message: string; files: Array<string> }>,
     status = 200

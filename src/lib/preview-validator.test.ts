@@ -536,7 +536,7 @@ describe("validatePreviewPair — disclosure banner", () => {
 
   // A strip below the fold satisfies the letter of the rule and none of its
   // purpose — it misses the first screen and the hero crop screenshots take.
-  it("flags a complete strip that is not the first child of <body>", () => {
+  it("flags a complete strip that is not the first child of <body> as misplaced, not missing", () => {
     const buried = makeInput({
       lightRaw: makeHtml({ disclaimer: "" }).replace(
         "</body>",
@@ -549,7 +549,6 @@ describe("validatePreviewPair — disclosure banner", () => {
     })
     const rules = rulesOf(buried, "block")
     expect(rules).toContain("disclaimer-banner-misplaced")
-    // Present and complete — only its position is wrong.
     expect(rules).not.toContain("missing-disclaimer-banner")
   })
 
@@ -740,11 +739,9 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // One identifier captioned in the disclosure strip, another uncaptioned in
-  // the masthead. A document-wide presence check
-  // (`html.includes(DUMMY_CAPTION_CLASS)`) is true because of the first
-  // caption, so it stays silent on the second, uncaptioned identifier —
-  // exactly the case the rule exists to catch.
+  // A document-wide presence check (`html.includes(DUMMY_CAPTION_CLASS)`) is
+  // true because of the first caption, so it stays silent on the second,
+  // uncaptioned identifier.
   it("blocks when one identifier is captioned and another is not", () => {
     const twoIdentifiersOneCaption =
       '<div class="gov-strip">이 누리집은 대한민국 공식 전자정부 누리집입니다.</div>' +
@@ -2782,9 +2779,7 @@ describe("validatePreviewPair — type-scale-showcase", () => {
     expect(rulesOf(input, "block")).toContain("type-scale-showcase")
   })
 
-  it("does not count a token name that only appears inside a longer word", () => {
-    // `scale1` must not be found inside `scale10`, and a name mentioned only
-    // in an attribute (not visible text) must not count either.
+  it("does not count a token name that only appears inside a longer word (`scale1` in `scale10`) or in an attribute", () => {
     const body =
       "<main>" +
       Array.from(
@@ -3282,8 +3277,7 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
       )
     })
 
-    // The check reads where an address is written, not what the sentence says of it.
-    it("is recorded by an address in the Typography section even in a sentence that denies loading it", () => {
+    it("is recorded by where an address is written, the Typography section, even in a sentence that denies loading it", () => {
       const designMdRaw = withTypography(`${LIGHT} 는 불러오지 않는다.`)
       expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(
         []

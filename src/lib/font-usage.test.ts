@@ -23,7 +23,6 @@ const screen = (
   over: Partial<Pick<FontReading, "width" | "theme">> = {}
 ): FontReading => ({ slug, width: 976, theme: "light", faces, ...over })
 
-/** The same reading on every screen a full sweep opens. */
 const everywhere = (
   slug: string,
   faces: FontReading["faces"]
