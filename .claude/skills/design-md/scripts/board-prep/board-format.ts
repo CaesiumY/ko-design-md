@@ -5,10 +5,11 @@
 // a static read can see: a font the board would load from anywhere but Google
 // Fonts (a font file the brand serves above all), an @import, links, pictures
 // and other loaded addresses (src, srcset, poster, background, SVG image href,
-// CSS url() and image-set() in style attributes and <style>) outside the
-// format's two addresses, data: URIs, frames, and a file without the runtime
-// line or a readable `$preview`. The render sees the rest (root size,
-// clipping, overlaps).
+// CSS url() and image-set() in style attributes and <style>; an inline
+// script's text is read as markup and CSS too) outside the format's two
+// addresses, data: URIs, frames, and a file without the runtime line or a
+// readable `$preview`. The render sees the rest (root size, clipping,
+// overlaps).
 
 import { JSDOM } from "jsdom"
 import { previewSize } from "./canvas"
@@ -31,7 +32,8 @@ const LOADED = new Set([
   "xlink:href",
   "background",
 ])
-const CSS_URL = /\burl\(\s*(["']?)(.*?)\1\s*\)/gi
+// `url(` not in a script's `new URL(`.
+const CSS_URL = /(?<!\bnew\s+)\burl\(\s*(["']?)(.*?)\1\s*\)/gi
 const FONT_ADDRESS = /\.(?:woff2?|ttf|otf|eot)(?:[?#]|$)/i
 
 // An address the format allows, or one another rule of the check reports:
@@ -94,15 +96,26 @@ export function checkArtboardFormat(html: string): Array<string> {
   } catch (error) {
     out.push((error as Error).message)
   }
-  const elements = allElements(new JSDOM(html).window.document)
+  const parsed = allElements(new JSDOM(html).window.document)
+  // A script can write markup and styles into the page, so the text of an
+  // inline script is read as markup too (the elements its strings spell) and
+  // as CSS below.
+  const scripts = parsed
+    .filter((el) => el.localName === "script" && !el.hasAttribute("src"))
+    .map((el) => el.textContent)
+  const elements = [
+    ...parsed,
+    ...scripts.flatMap((text) => allElements(JSDOM.fragment(text))),
+  ]
   // The CSS the browser reads: <style> text and every decoded attribute value
   // (the style attribute, and SVG presentation attributes such as fill, mask
-  // or filter, which take a url() too), in document order.
+  // or filter, which take a url() too), in document order, then the scripts.
   const css = elements
     .flatMap((el) => [
       el.localName === "style" ? el.textContent : "",
       ...[...el.attributes].map((attribute) => attribute.value),
     ])
+    .concat(scripts)
     .filter((text) => text !== "")
     .join("\n")
   const fontFiles: Array<string> = []
@@ -125,8 +138,7 @@ export function checkArtboardFormat(html: string): Array<string> {
           addresses.push(`an address ${address}: ${NETWORK}`)
     }
   }
-  // The raw text is read too, as a quick read of the whole file: a rule a
-  // script writes into the page is blocked as well.
+  // The raw text is read too, as a quick read of the whole file.
   if (/@font-face/i.test(css) || /@font-face/i.test(html))
     out.push(
       "a @font-face rule: the board loads fonts only from Google Fonts css2 links"

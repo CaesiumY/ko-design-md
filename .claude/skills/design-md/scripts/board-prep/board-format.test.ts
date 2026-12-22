@@ -243,6 +243,19 @@ describe("artboard format check", () => {
     ])
   })
 
+  it("blocks a url() and a font file a script writes into the page", () => {
+    const html = sample.replace(
+      "class Component extends DCLogic {",
+      'class Component extends DCLogic {\n  paint(el) { el.style.backgroundImage = "url(https://brand.test/a.png)"; el.innerHTML = \'<link href="/f/x.woff2">\' }'
+    )
+    expect(html).not.toBe(sample)
+    expect(checkArtboardFormat(html)).toEqual([
+      "a link to /f/x.woff2: only Google Fonts links are allowed",
+      `a url(https://brand.test/a.png): ${NETWORK}`,
+      "a font file (/f/x.woff2): the board does not load the brand's font files",
+    ])
+  })
+
   it("does not read a script's new URL( as a CSS url()", () => {
     const html = sample.replace(
       "class Component extends DCLogic {",
