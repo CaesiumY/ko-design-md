@@ -37,6 +37,11 @@ export function hasPreview(slug: string): boolean {
   return SLUGS_WITH_PREVIEW.has(slug)
 }
 
+/** Whether `slug` names a catalog entry. False for anything else, of any type. */
+export function hasEntry(slug: string): boolean {
+  return SUMMARY_BY_SLUG.has(slug)
+}
+
 /** One entry, whole — the same doc `content-collection` gives the server. */
 export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
   const summary = SUMMARY_BY_SLUG.get(slug)

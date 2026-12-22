@@ -1,9 +1,9 @@
 import { getCategoryStyle } from "@/lib/category-style"
-import { ViewCountBadge } from "./view-count-badge"
+import { ViewCount } from "./view-count"
 import type { ServiceFrontmatter } from "@/lib/content-types"
 
 // The detail header's breadcrumb / meta row. Separate from ServiceMeta so the
-// right-aligned meta group (view-count badge + last-updated) can be tested in
+// right-aligned meta group (view count and dates) can be tested in
 // isolation without rendering the logo + title block.
 export function ServiceMetaBar({
   frontmatter,
@@ -20,7 +20,7 @@ export function ServiceMetaBar({
         <span>{meta.koLabel}</span>
       </span>
       <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
-        <ViewCountBadge slug={frontmatter.slug} />
+        <ViewCount key={frontmatter.slug} slug={frontmatter.slug} />
         {frontmatter.created_at && (
           <span>ADDED · {frontmatter.created_at}</span>
         )}

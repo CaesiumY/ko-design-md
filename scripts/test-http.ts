@@ -71,6 +71,10 @@ function startServer(onLog: (chunk: Buffer | string) => void): ChildProcess {
       ...process.env,
       NITRO_HOST: HOST,
       NITRO_PORT: String(PORT),
+      // These checks hold for a site without a view-count store, whatever the
+      // shell has set.
+      KV_REST_API_URL: "",
+      KV_REST_API_TOKEN: "",
     },
     stdio: ["ignore", "pipe", "pipe"],
     shell: false,
@@ -227,6 +231,15 @@ async function runChecks(): Promise<void> {
     },
     "expected a complete service HTML document"
   )
+
+  // Views are counted in our own store, so no page sends a visitor to hits.sh.
+  for (const page of [htmlRoot, htmlService]) {
+    expectBody(
+      page,
+      (body) => !body.includes("hits.sh"),
+      "expected no hits.sh address"
+    )
+  }
 
   const markdownRoot = await request("/", "text/markdown")
   expectStatus(markdownRoot, 200)

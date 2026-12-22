@@ -225,8 +225,9 @@ const config = defineConfig({
     ],
     // Tests assume no site origin. Without this pin, a VITE_SITE_URL left in
     // the shell or in .env.local fails the SEO and site-config tests. Cases
-    // that need a value use `vi.stubEnv`.
-    env: { VITE_SITE_URL: "" },
+    // that need a value use `vi.stubEnv`. The view-count store's address and
+    // key are pinned too, so no test can reach the real store.
+    env: { VITE_SITE_URL: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" },
   },
   plugins: [
     requireSiteUrlPlugin(),
@@ -246,8 +247,9 @@ const config = defineConfig({
             ...productionCacheRouteRules,
             ...legacyLogoRedirectRouteRules,
           },
-          // Seoul, near the visitors. A data store the functions call (e.g. for
-          // view counts) belongs close by: if there is one, move it with this region.
+          // Seoul, near the visitors. The view-count store the functions call is
+          // in Tokyo to be close by: change one region with the other in mind
+          // (docs/adr/0026).
           vercel: { functions: { regions: ["icn1"] } },
         }),
     tailwindcss(),
