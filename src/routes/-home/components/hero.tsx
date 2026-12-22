@@ -2,7 +2,7 @@ import { UseSkillHint } from "./use-skill-hint"
 
 export function HomeHero() {
   return (
-    <section className="[container-type:inline-size] mx-auto max-w-[1400px] px-8 break-keep">
+    <section className="[container-type:inline-size] mx-auto max-w-[1400px] px-(--page-gutter) break-keep">
       {/* Issue mark — top divider */}
       <div
         className="text-meta-caps animate-fade-in-up flex flex-wrap items-baseline gap-x-5 gap-y-2 border-b pt-12 pb-3.5 sm:gap-x-6 sm:pt-20"

@@ -536,7 +536,7 @@ describe("validatePreviewPair — disclosure banner", () => {
 
   // A strip below the fold satisfies the letter of the rule and none of its
   // purpose — it misses the first screen and the hero crop screenshots take.
-  it("flags a complete strip that is not the first child of <body>", () => {
+  it("flags a complete strip that is not the first child of <body> as misplaced, not missing", () => {
     const buried = makeInput({
       lightRaw: makeHtml({ disclaimer: "" }).replace(
         "</body>",
@@ -549,7 +549,6 @@ describe("validatePreviewPair — disclosure banner", () => {
     })
     const rules = rulesOf(buried, "block")
     expect(rules).toContain("disclaimer-banner-misplaced")
-    // Present and complete — only its position is wrong.
     expect(rules).not.toContain("missing-disclaimer-banner")
   })
 
@@ -740,11 +739,9 @@ describe("validatePreviewPair — government identifiers", () => {
     )
   })
 
-  // One identifier captioned in the disclosure strip, another uncaptioned in
-  // the masthead. A document-wide presence check
-  // (`html.includes(DUMMY_CAPTION_CLASS)`) is true because of the first
-  // caption, so it stays silent on the second, uncaptioned identifier —
-  // exactly the case the rule exists to catch.
+  // A document-wide presence check (`html.includes(DUMMY_CAPTION_CLASS)`) is
+  // true because of the strip's caption, so it stays silent on the footer's
+  // uncaptioned identifier.
   it("blocks when one identifier is captioned and another is not", () => {
     const twoIdentifiersOneCaption =
       '<div class="gov-strip">이 누리집은 대한민국 공식 전자정부 누리집입니다.</div>' +
@@ -1985,7 +1982,6 @@ describe("validatePreviewPair — stray closing brace", () => {
     return defined(strays(input)[0], "the stray-brace finding")
   }
 
-  /** The 1-based line of `html` that `needle` starts on. */
   function lineOf(html: string, needle: string): number {
     return html.slice(0, html.indexOf(needle)).split("\n").length
   }
@@ -2096,7 +2092,6 @@ describe("validatePreviewPair — stray closing brace", () => {
   // drops one block for all of them. So they are one place: where the first
   // one is, and what is behind the last.
   describe("braces with no block between them", () => {
-    /** How many places a finding names. */
     const places = (fix: string): number => fix.split("(<style> #").length - 1
 
     it("are one place at the top of the sheet", () => {
@@ -2700,7 +2695,6 @@ describe("validatePreviewPair — OKLCH coverage metrics", () => {
 
 // ── 루브릭 조항 기계화 ────────────────────────────────────────────────────────
 
-/** design.md with N typography tokens named scale1..scaleN. */
 function makeScaleDesignMd(count: number): string {
   const rows = Array.from({ length: count }, (_, i) => [
     `  scale${i + 1}:`,
@@ -2734,7 +2728,6 @@ function makeScaleDesignMd(count: number): string {
 }
 
 describe("validatePreviewPair — type-scale-showcase", () => {
-  /** N rows, each naming `scale1`..`scaleN` in visible text. */
   function labelRows(n: number): string {
     return Array.from(
       { length: n },
@@ -2786,9 +2779,7 @@ describe("validatePreviewPair — type-scale-showcase", () => {
     expect(rulesOf(input, "block")).toContain("type-scale-showcase")
   })
 
-  it("does not count a token name that only appears inside a longer word", () => {
-    // `scale1` must not be found inside `scale10`, and a name mentioned only
-    // in an attribute (not visible text) must not count either.
+  it("does not count a token name that only appears inside a longer word (`scale1` in `scale10`) or in an attribute", () => {
     const body =
       "<main>" +
       Array.from(
@@ -2930,7 +2921,6 @@ describe("validatePreviewPair — swatch-catalog", () => {
   // Each fixture is a layout a line-based scan miscounts, and flips the verdict
   // if the count stops following the markup's structure.
 
-  /** A single fill-only chip. */
   function chip(i: number): string {
     return `<div class="chip" style="background:oklch(0.6 0.1 ${i})"></div>`
   }
@@ -3287,7 +3277,6 @@ describe("validatePreviewPair — a font load the design.md does not record", ()
       )
     })
 
-    // The check reads where an address is written, not what the sentence says of it.
     it("is recorded by an address in the Typography section even in a sentence that denies loading it", () => {
       const designMdRaw = withTypography(`${LIGHT} 는 불러오지 않는다.`)
       expect(found(judged({ designMdRaw, ...loading(LISTED, LIGHT) }))).toEqual(

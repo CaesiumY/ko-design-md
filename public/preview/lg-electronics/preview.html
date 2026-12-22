@@ -2511,8 +2511,10 @@
     }
 
     /* ── 화면 재현 ───────────────────────────────────────────────────────── */
+    /* 화면 재현은 칸의 안쪽 여백을 걷고 칸 끝까지 편다(틀의 --pv-cell-pad) */
     .repro {
       min-width: 0;
+      margin-inline: calc(-1 * var(--pv-cell-pad));
       display: flex;
       flex-direction: column;
       gap: 12px;

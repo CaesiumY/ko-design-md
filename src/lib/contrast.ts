@@ -296,10 +296,9 @@ export const isBlocker = (name: string): name is Blocker =>
 export interface RawLayer extends RawColor {
   image?: BackgroundImage
   /**
-   * The element's painted `::before` and `::after`, as computed values. A
-   * hit test reports a pseudo-element as its owner, so the collector cannot
-   * tell whether one reaches the line read, or on which side of it it
-   * paints; `pseudoEffect` works that out here.
+   * The element's painted `::before` and `::after`, as computed values.
+   * Whether one reaches the line read, and on which side of it it paints, is
+   * `pseudoEffect`'s to work out (why not the collector's: `contrast-pseudo.ts`).
    */
   pseudos?: Array<RawPseudo>
   /**
@@ -502,7 +501,7 @@ export function controlTextSample(raw: RawControl): ControlText | null {
   if (raw.tag === "select") {
     // A listbox shows every option at once, the chosen one on a highlight, so
     // one reading of the chosen option in the select's colours would stand
-    // for a list it does not describe. Left unmeasured and recorded as a gap.
+    // for a list it does not describe.
     if (raw.listbox || raw.selectedText.trim() === "") return null
     return shown("option", raw.selectedText.trim(), raw.own)
   }
@@ -749,10 +748,8 @@ function pseudoEffect(
   })
   const over: Array<Placed> = []
   const under: Array<Placed> = []
-  // One no layer stands for is laid against nothing in the stack: wherever
-  // it paints, the colour the stack gives is not what is there — unless it
-  // paints under the opaque layer the stack stopped at, which covers the
-  // whole area. A layer hit again is not its background where it was hit.
+  // A stop layer hit again (`RawLayer.again`) hides nothing: the background it
+  // carries is not what is there.
   const hidden = (p: RawPseudo): boolean =>
     stop !== undefined &&
     stack.at(-1)?.again !== true &&
@@ -770,25 +767,20 @@ function pseudoEffect(
         continue
       }
       // A hidden owner is in the stack only because the hit test meets its
-      // visible pseudo-element: its computed background there is not
-      // painted, so nothing can be laid against it, on either side.
+      // visible pseudo-element: its computed background is not painted.
       if (p.owner.visibility !== "visible") {
         unsure = true
         continue
       }
-      // Its `content` draws inside the box too, in a colour and place not
-      // read: glyphs over or under the text are not a flat paint.
+      // Glyphs over or under the text are not a flat paint.
       if (p.content !== EMPTY_CONTENT) {
         unsure = true
         continue
       }
       // Something else of its owner, of a layer between the owner and what
       // is read, or of the element read itself when that is text (`stack[0]`;
-      // a surface's own layer is not in `stack`, and its pseudo-elements are
-      // not read at all), draws and is not read — glyphs, a backdrop filter —
-      // and may be over the same line, out of the hit test's sight with
-      // `pointer-events: none`, or be why the owner is in front of the text.
-      // The paint alone is not what is there.
+      // a surface's own layer is not in `stack`), draws and is not read
+      // (`RawLayer.unreadPseudo`), so the paint alone is not what is there.
       if (
         layer.unreadPseudo === true ||
         stack.slice(0, index).some((l) => l.unreadPseudo === true)
@@ -796,8 +788,6 @@ function pseudoEffect(
         unsure = true
         continue
       }
-      // Something else inside the owner paints out of the hit test's sight:
-      // it may be under the text and over or under this paint, on any side.
       if (unhitPaintBetween(p, area)) {
         unsure = true
         continue
@@ -1195,9 +1185,7 @@ const EMOJI_PARTS =
  * A run that MIXES emoji with words is measured: the words are still coloured
  * text whatever sits beside them.
  *
- * This lives here rather than in the collector so it can be tested. The
- * collector reports every text node and the judgement is made on this side,
- * which is the same split the colour arithmetic follows.
+ * Not in the collector: `scripts/audit-contrast-sweep.ts` says why.
  */
 export function isEmojiOnly(text: string): boolean {
   return text.replace(KEYCAP_SEQUENCE, "").replace(EMOJI_PARTS, "") === ""

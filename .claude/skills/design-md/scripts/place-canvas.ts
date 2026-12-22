@@ -11,12 +11,12 @@
 // already there keeps its note texts, frame titles and is_interactive.
 // Writes that folder's canvas.json, then prints every rule it breaks.
 //
-// Exit codes:
+// Exit codes, in full under 「캔버스에 자리 놓기」 in
+// `.claude/skills/design-md/references/board-prep-board.md`:
 //   0  placed, and every rule holds
 //   1  the placer itself failed
-//   2  a bad call, an unreadable plan or canvas.json already there, or a
-//      first row that is not Main alone
-//   4  placed and written, but a rule is broken (printed one per line)
+//   2  a bad call
+//   4  placed and written, but a rule is broken or a board was skipped
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"

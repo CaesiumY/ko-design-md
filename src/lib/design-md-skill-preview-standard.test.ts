@@ -22,15 +22,14 @@ import type { PreviewZone } from "./preview-zones"
 // the preview rubric each carry it as a table the author and the reviewer read
 // without opening code, and this file holds those tables to the module. The
 // preview rules point at the module instead (`preview-standard-docs.test.ts`).
-// Wording around the tables is not pinned.
+// Wording around the tables is not pinned, except the list of what the md
+// cannot say either, which both prompts hand to a contract test.
 
-/** The header a zone table opens with; the rows under it are read. */
 const ZONE_TABLE_HEADER = "| Zone | Title | Required |"
 
 /** The hero carries no zone title; its row says so with this cell. */
 const NO_TITLE = "—"
 
-/** The zone rows of every zone table in the text, in order. */
 function zoneTables(text: string): Array<Array<PreviewZone>> {
   const lines = text.split(/\r?\n/)
   const tables: Array<Array<PreviewZone>> = []
@@ -62,10 +61,6 @@ function zoneTables(text: string): Array<Array<PreviewZone>> {
   return tables
 }
 
-/**
- * Where a document's zone table differs from the zone list, one line per
- * difference; empty when it has exactly one table and that table is the list.
- */
 function zoneTableDrift(
   text: string,
   zones: ReadonlyArray<PreviewZone>
@@ -136,7 +131,6 @@ describe("/design-md preview prompts — the zone list", () => {
   )
 })
 
-/** The author prompt's skeleton: its fenced html block that is a whole file. */
 function skeleton(): string {
   const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
   const blocks = [...author.matchAll(/```html\r?\n([\s\S]*?)```/g)]
@@ -216,7 +210,8 @@ describe("/design-md preview prompts — the frame the author is taught", () => 
       listed.size,
       "no variables read from the frame header"
     ).toBeGreaterThan(5)
-    // --pv-gutter is the one the frame hands back; the header names it too.
+    // The variables the frame hands back (--pv-gutter, --pv-cell-pad) are
+    // named in the header too.
     const named = new Set(
       [
         ...readRepoFile(PREVIEW_HTML_AUTHOR_AGENT).matchAll(/--pv-[a-z-]+/g),
@@ -302,5 +297,31 @@ describe("/design-md preview prompts — where the reviewer judges the zones", (
       zoneTables(rubricItem4),
       "the zone table sits in that item"
     ).toHaveLength(1)
+  })
+})
+
+/**
+ * The kinds of explanation the md cannot carry either. The author never gets the rubric path, so
+ * its prompt keeps its own copy of the rubric's list, and the two must carry it word for word
+ * (case and line breaks aside).
+ */
+function cannotSayList(text: string, what: string): string {
+  const m = /cannot say either[.:]\**\s+([\s\S]*?accessibility caveat)\./.exec(
+    text
+  )
+  const where = `${what}, from "cannot say either" to "accessibility caveat."`
+  return defined(m?.[1], where).replace(/\s+/g, " ").toLowerCase()
+}
+
+describe("/design-md preview prompts — what the md cannot say either", () => {
+  it("the author prompt carries the rubric's list word for word", () => {
+    expect(
+      cannotSayList(
+        readRepoFile(PREVIEW_HTML_AUTHOR_AGENT),
+        "the author prompt's list"
+      )
+    ).toBe(
+      cannotSayList(readRepoFile(DESIGN_MD_RUBRIC_PREVIEW), "the rubric's list")
+    )
   })
 })

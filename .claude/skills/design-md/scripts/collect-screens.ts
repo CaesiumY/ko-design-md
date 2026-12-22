@@ -18,17 +18,13 @@
 // `.claude/cache/design-md` (the root is found from this file, not the cwd),
 // so no file reaches `services/` or `public/`.
 //
-// Exit codes:
-//   0  collected, or nothing owed (every page at every width is in done.json)
+// Exit codes, in full under 「화면 수집」 in
+// `.claude/skills/design-md/references/board-prep-research.md`:
+//   0  collected, or nothing owed
 //   1  the collector itself failed
-//   2  a bad call, or a page whose file name a page done.json already lists
-//      under another address has
-//   3  no browser: Chromium is not installed or will not start. Never installs
-//      one; prints the install command and why the launch failed. Nothing is
-//      written.
-//   4  stopped: robots.txt disallows a page or the address a page redirected
-//      to, or a page forbids automated access. done.json is not written for
-//      the call.
+//   2  a bad call
+//   3  no browser, and nothing written
+//   4  stopped, and done.json not written
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"

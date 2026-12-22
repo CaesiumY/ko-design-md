@@ -17,14 +17,12 @@ const FULL = {
   themes: ["light", "dark"],
 } as const
 
-/** One screen's reading of a preview's own faces. */
 const screen = (
   slug: string,
   faces: FontReading["faces"],
   over: Partial<Pick<FontReading, "width" | "theme">> = {}
 ): FontReading => ({ slug, width: 976, theme: "light", faces, ...over })
 
-/** The same reading on every screen a full sweep opens. */
 const everywhere = (
   slug: string,
   faces: FontReading["faces"]
@@ -38,13 +36,11 @@ const baemin = (airStatus: string): FontReading["faces"] => [
   { family: "BM HANNA Air", status: airStatus },
 ]
 
-/** The first slug's usage in a fold, which the tests read one slug at a time. */
 const firstUsage = (
   readings: Array<FontReading>,
   sweep: Parameters<typeof foldFontReadings>[1] = FULL
 ) => defined(foldFontReadings(readings, sweep)[0], "the first slug's usage")
 
-/** The first family of a slug's usage. */
 const firstFamily = (usage: ReturnType<typeof firstUsage>) =>
   defined(usage.families[0], "the slug's first family")
 

@@ -8,11 +8,8 @@ interface Props {
   slug: string
 }
 
-// Pinned as the accessible name so it survives the swap to "복사됨". A name
-// taken from the button's own text would make the confirmation depend on a
-// screen reader re-announcing a focused control whose name changed —
-// behaviour that varies by AT. The live region beside the button
-// carries it instead, matching InlineCopyButton and SwatchCard.
+// Pinned as the accessible name so it survives the swap to "복사됨"; screen readers differ
+// on re-announcing a renamed control, so a live region speaks (as InlineCopyButton, SwatchCard).
 const IDLE_LABEL = "DESIGN.md 전체 복사"
 
 export function CopyButton({ raw, slug }: Props) {
@@ -27,7 +24,7 @@ export function CopyButton({ raw, slug }: Props) {
         onClick={copy}
         size="lg"
         aria-label={IDLE_LABEL}
-        className="group/copy w-full justify-between font-bold tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
+        className="group/copy w-full justify-start font-bold tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
       >
         <span className="inline-flex items-center gap-2.5">
           <span className="relative inline-flex size-4 items-center justify-center">
@@ -45,9 +42,6 @@ export function CopyButton({ raw, slug }: Props) {
             />
           </span>
           <span>{copied ? "복사됨" : IDLE_LABEL}</span>
-        </span>
-        <span aria-hidden className="text-base">
-          →
         </span>
       </Button>
       {/* Sibling, not child: a button makes its descendants presentational,

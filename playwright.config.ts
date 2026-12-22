@@ -1,17 +1,13 @@
-// Playwright E2E smoke for the site (`pnpm test:e2e`). Laid out with the
-// e2e-flow skill's conventions and adapted to this repo — see the E2E paragraph
-// in .claude/rules/e2e.md.
+// Playwright E2E smoke for the site (`pnpm test:e2e`). Which server, which port
+// and where expectations come from: .claude/rules/e2e.md 「E2E 스모크」.
 import { defineConfig, devices } from "@playwright/test"
 
 const HOST = "127.0.0.1"
-// Kept off 4173, which `pnpm test:http` and the `.claude/launch.json` preview
-// use, so the suite never lands on a server it did not start.
+// Off 4173 (`pnpm test:http` and the preview): .claude/rules/e2e.md 「E2E 스모크」.
 const PORT = 4174
 
-// Always the locally built server — there is deliberately no switch to point the
-// suite at a deployment: expectations are computed from this checkout's
-// services/*.md (e2e/support/catalog.ts), so against any other build they would
-// fail on a healthy site.
+// Deliberately no switch to a deployment: expectations come from this checkout's
+// services/*.md, so they would fail a healthy site built from anything else.
 const BASE_URL = `http://${HOST}:${PORT}`
 const CI = !!process.env.CI
 
@@ -47,16 +43,12 @@ export default defineConfig({
     },
   ],
 
-  // Always the production build (scripts/e2e-server.ts), locally and in CI: the
-  // dev server answers some routes differently. The script rebuilds when the
-  // build is missing or older than its sources, hence the long timeout.
+  // The production build, rebuilt when stale (hence the long timeout), and never
+  // a reused server: .claude/rules/e2e.md 「E2E 스모크」.
   webServer: {
     command: "pnpm exec tsx scripts/e2e-server.ts",
     env: { NITRO_HOST: HOST, NITRO_PORT: String(PORT) },
     url: BASE_URL,
-    // Never reuse a server already on the port, locally either: it would skip
-    // the script's stale-build check and test whatever build that server
-    // happened to load. A busy port fails the run instead.
     reuseExistingServer: false,
     timeout: 300_000,
     stdout: "pipe",

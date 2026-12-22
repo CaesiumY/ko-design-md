@@ -1,15 +1,9 @@
 // The catalog as the E2E suite expects to see it, read straight from
-// services/*.md so no assertion hardcodes an entry count, an order or a
-// category — a new entry must not break an unrelated smoke.
+// services/*.md. What is computed here and what must not be borrowed from the
+// site: .claude/rules/e2e.md 「E2E 스모크」.
 //
 // src/lib/content-collection.ts uses Vite's import.meta.glob and cannot run in
 // Playwright's plain Node, so this reads with fs, like scripts/build-tokens.ts.
-//
-// Entries are read with the site's `buildDoc` and labelled with its
-// `getCategoryStyle`, so this suite does not guard those (unit tests do). The
-// filtering is NOT shared: the rules below are written from what the home page
-// promises, never imported from the site's filter code — a test that reused it
-// would pass along with any regression in it.
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"

@@ -121,10 +121,28 @@ jobs:
           # 주의: gh의 --slurp는 --jq와 병용 불가(PR #169 실측 — 명령이 에러나
           # n이 빈 값 → 위양성 실패). --jq는 페이지마다 카운트를 한 줄씩 내므로
           # awk로 합산한다.
-          n=$(gh api --paginate "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments?per_page=100" \
-                --jq "[.[] | select(.created_at >= \"${{ steps.start.outputs.ts }}\")
-                           | select(.body | startswith(\"## Claude Code Review\"))] | length" \
-              | awk '{s+=$1} END {print s+0}')
+          count_reviews() {
+            gh api --paginate "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments?per_page=100" \
+                  --jq "[.[] | select(.created_at >= \"${{ steps.start.outputs.ts }}\")
+                             | select(.body | startswith(\"## Claude Code Review\"))] | length" \
+                | awk '{s+=$1} END {print s+0}'
+          }
+          # pipefail: 없으면 gh 가 503 등으로 실패해도 awk 가 0 을 내서 "미게시"로
+          # 세어 거짓 실패가 난다. 재시도 뒤에도 조회가 안 되면 미게시인지 알 수
+          # 없으므로 경고만 남기고 통과한다.
+          n=""
+          for attempt in 1 2 3; do
+            if out=$(set -o pipefail; count_reviews); then
+              n="$out"
+              break
+            fi
+            echo "::warning::comment lookup failed (attempt $attempt of 3)"
+            sleep 10
+          done
+          if [ -z "$n" ]; then
+            echo "::warning::GitHub API unavailable — could not verify the review comment."
+            exit 0
+          fi
           echo "review comments posted since job start: $n"
           if [ "${n:-0}" -eq 0 ]; then
             echo "::error::Claude review ran but did not post its review comment (silent failure — re-trigger with @claude or re-run this job)."

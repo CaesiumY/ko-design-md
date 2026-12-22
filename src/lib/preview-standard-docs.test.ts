@@ -75,7 +75,6 @@ function listedByLine(
   return copied
 }
 
-/** Every line of the text that copies the names, by either form. */
 function copiesOf(text: string, names: ReadonlyArray<string>): Array<string> {
   return [
     ...unwrapped(text)

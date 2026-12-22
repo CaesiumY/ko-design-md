@@ -20,7 +20,6 @@ function slugs(): Array<string> {
     .sort()
 }
 
-/** `name → pointed-at key` for each reference row of the entry's `colors:`. */
 function referenceRows(slug: string): Map<string, string> {
   const raw = fs.readFileSync(path.join(SERVICES_DIR, `${slug}.md`), "utf8")
   const read = readFrontmatter(raw)

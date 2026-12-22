@@ -2,8 +2,6 @@ import { brotliCompressSync, constants } from "node:zlib"
 import { block, warn } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
 
-// The size gate: what a browser downloads, weighed per download.
-
 /**
  * One thing a browser downloads, named by a path its author can open.
  *
@@ -25,9 +23,8 @@ export interface ServedDocument {
 // `content-encoding: br` 로 서빙하므로 raw 바이트는 전송 비용이 아니다 —
 // bezier 는 raw 155 KiB 인데 실제 다운로드는 19.5 KiB 다.
 //
-// **"배포되는 형태" 는 반쪽이 아니라 `preview.html` 한 파일이다.** 어느 테마를
-// 보든 두 시트를 다 담은 그 문서를 받으므로, 재는 대상은 `PreviewHalves.served`
-// 이고 재구성된 반쪽이 아니다. 임계값의 근거는 `checkServedSize` 주석에 있다.
+// 재는 대상은 `PreviewHalves.served` 이고 재구성된 반쪽이 아니다. 그 이유와
+// 임계값의 근거는 `checkServedSize` 주석에 있다.
 //
 // 이 단위가 게이트의 자체 문구("inline assets or duplicated markup have run
 // away")와 실제로 일치한다: 반복 마크업은 압축돼 사라지고, base64 인라인
@@ -62,19 +59,17 @@ function brotliBytes(html: string): number {
 /**
  * The size gate, weighed per download rather than per theme.
  *
- * Its unit is a download, and under the merged layout a download is not a
- * half. Both themes fetch the same `preview.html` carrying both stylesheets,
- * so there is one thing to weigh and one issue to report. Weighing each half
- * would report one file twice, and `brotliBytes` would weigh reconstructions
- * nobody receives: each half holds only part of the payload, so two halves
- * under the cap can be one download well over it.
+ * Under the merged layout both themes fetch the same `preview.html` carrying
+ * both stylesheets. Weighing each half would report one file twice, and
+ * `brotliBytes` would weigh reconstructions nobody receives: each half holds
+ * only part of the payload, so two halves under the cap can be one download
+ * well over it.
  *
  * The thresholds are set for the served file and not for a half. Its brotli
  * size is what a viewer downloads, the catalogue's largest sits inside the
  * 24 KiB advisory budget, and the second sheet in every download is part of
  * the cost these numbers express, so there is no per-half headroom to give
- * back. The comment above the thresholds says what else to recompute when
- * they change.
+ * back.
  *
  * Rejected: dividing the caps by the number of halves. That is the same
  * reconstruction measured with a different ruler — it still cannot see a

@@ -26,7 +26,6 @@ describe("isRestrictedPort", () => {
 })
 
 describe("openOnAllowedPort", () => {
-  /** An opener that hands out `ports` in order and records what happens. */
   function opener(ports: Array<number>) {
     const log: Array<string> = []
     let next = 0

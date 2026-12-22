@@ -1,3 +1,4 @@
+import { effectiveRole, isImageRole } from "./aria-role"
 import { defined } from "./defined"
 import { isBlankText, startTagsOf, walkHtml } from "./html-walk"
 import {
@@ -108,6 +109,7 @@ export const STANDARD_RULES = [
   "standard-cell-stage",
   "standard-frame-class",
   "standard-toggle",
+  "standard-choice-group",
   "standard-unused-rule",
   "standard-inline-style-repeat",
 ] as const
@@ -177,6 +179,56 @@ export const TOGGLE_STATES: ReadonlyArray<string> = [
   "aria-checked",
 ]
 
+/**
+ * The roles of a group that chooses one of a set. A radio group of real
+ * radio buttons is one a press already moves, with no script (ADR 0015); one
+ * of anything else needs the shared script.
+ */
+const CHOICE_ROLES = new Set(["tablist", "radiogroup"])
+
+/**
+ * The words that name a tab or a segment, read as a whole class word or as a
+ * part of one between hyphens and underscores (`tabs`, `tab-item`,
+ * `seg_btn`), and the roles that do. How a group of radio buttons is drawn is
+ * in its CSS, which this module does not read: the name it is given stands in
+ * for its shape.
+ */
+const TAB_OR_SEGMENT_WORDS = new Set([
+  "tab",
+  "tabs",
+  "tabbar",
+  "seg",
+  "segment",
+  "segmented",
+])
+const TAB_ROLES = new Set(["tab", "tablist"])
+/**
+ * The words that make a class name what a tab shows rather than the tab bar
+ * (`tab-panel`, `tab_content`): a class with one of them names no tab.
+ */
+const TAB_PANEL_WORDS = new Set(["panel", "panels", "pane", "content"])
+
+const namesTabOrSegment = (el: El): boolean =>
+  TAB_ROLES.has(effectiveRole(el.attrs.get("role")) ?? "") ||
+  el.classes.some((c) => {
+    const parts = c.toLowerCase().split(/[-_]+/)
+    return (
+      parts.some((part) => TAB_OR_SEGMENT_WORDS.has(part)) &&
+      !parts.some((part) => TAB_PANEL_WORDS.has(part))
+    )
+  })
+
+/**
+ * The attribute an entry puts on the element it draws in place of a hidden
+ * checkbox or radio, right after the input. The frame rings that element when
+ * the input has keyboard focus (`public/preview/_runtime/frame.css`), at no
+ * weight, so a focus style the DESIGN.md defines wins.
+ */
+export const FOCUS_MARK_ATTR = "data-pv-mark"
+
+/** The frame's selector for that ring. `preview-frame.test.ts` holds it. */
+export const FOCUS_MARK_SELECTOR = `:where(input:focus-visible + [${FOCUS_MARK_ATTR}])`
+
 /** What marks a name as the frame's: every class it has starts with this. */
 const FRAME_PREFIX = "pv-"
 
@@ -244,8 +296,7 @@ const NAMES_IN_A_FINDING = 3
 /**
  * How many elements may carry the same `style` before it is a repeat. Two is
  * how a pair is written (a name beside its value); the third is a pattern, and
- * a pattern is a class. Measured on the 30 previews of 2026-12-07: 12 of them
- * write some style three times or more, 9 four times or more.
+ * a pattern is a class.
  */
 export const INLINE_STYLE_REPEAT_LIMIT = 3
 
@@ -338,6 +389,13 @@ function rendersSomething(el: El): boolean {
   return el.children.some((child) => !UNRENDERED.has(child.tag))
 }
 
+const isRadio = (el: El): boolean =>
+  el.tag === "input" && (el.attrs.get("type") ?? "").toLowerCase() === "radio"
+
+function holdsRadio(el: El): boolean {
+  return el.children.some((child) => isRadio(child) || holdsRadio(child))
+}
+
 function count(el: El, tag: string): number {
   return el.children.reduce(
     (n, child) => n + (child.tag === tag ? 1 : 0) + count(child, tag),
@@ -355,13 +413,11 @@ function everyElement(roots: ReadonlyArray<El>, visit: (el: El) => void): void {
 const describe = (el: El): string =>
   `<${el.tag}${el.classes.length > 0 ? ` class="${el.classes.join(" ")}"` : ""}>`
 
-/** The first few of a list and how many more there are. */
 function firstFew(all: ReadonlyArray<string>): string {
   const more = all.length - NAMES_IN_A_FINDING
   return `${all.slice(0, NAMES_IN_A_FINDING).join(", ")}${more > 0 ? ` and ${more} more` : ""}`
 }
 
-/** `firstFew`, each one quoted as code. */
 const firstFewQuoted = (all: ReadonlyArray<string>): string =>
   firstFew(all.map((one) => `\`${one}\``))
 
@@ -478,7 +534,6 @@ function frameNamesIn(selector: string): Array<string> {
   return names
 }
 
-/** Every class token and every id the document writes on a tag. */
 function namesWritten(tags: ReadonlyArray<StartTag>): {
   classes: Set<string>
   ids: Set<string>
@@ -612,9 +667,7 @@ export function previewStandardProblems(
 
   // A script of the preview's own, in three of the ways a document writes
   // one. A `<script src>` that is not the shared script is stopped by the
-  // older `foreign-script` rule of the preview validator. One in a
-  // `<template>` is counted too: it runs once the template's content is put in
-  // the page.
+  // older `foreign-script` rule of the preview validator.
   const ownScripts = tags.filter(
     (el) => el.tag === "script" && !el.attrs.has("src")
   )
@@ -665,9 +718,7 @@ export function previewStandardProblems(
   } else {
     checkPage(onlyPage)
     // Beside the page: one disclaimer strip, icon sprites, and the elements a
-    // browser does not render (the shared script's tag is one). A dark
-    // variant is rendered: the shared script puts what it holds on screen
-    // where the template stands.
+    // browser does not render (the shared script's tag is one).
     const strip = roots.find((el) => el.classes.includes(DISCLAIMER_CLASS))
     for (const el of roots) {
       if (el.tag === "template" && el.attrs.has(VARIANT_ATTR)) {
@@ -702,6 +753,7 @@ export function previewStandardProblems(
   // above already says to move everything into one.
   if (pages.length === 1) checkFramePlaces(roots)
   checkToggles(roots, false)
+  checkChoiceGroups(roots)
 
   // ── no leftover code (ADR 0017) ──────────────────────────────────────────
 
@@ -906,8 +958,7 @@ export function previewStandardProblems(
 
   // A cell is one label and one stage. What else it carries between them (the
   // dark label, a dummy-data mark, its own attribution line) and in what order
-  // is not decided (ADR 0015), so it is not held. Text written straight in a
-  // cell, in no element, is passed by with it.
+  // is not decided (ADR 0015), so it is not held.
   function checkCell(el: El, nth: number, zoneId: string): void {
     if (!is(el, "div", CELL_CLASS)) {
       add(
@@ -966,6 +1017,78 @@ export function previewStandardProblems(
         )
       checkToggles(el.children, inGroup || state !== undefined)
     }
+  }
+
+  // A tab bar, a segmented control or a radio group of buttons that no
+  // data-pv-toggle marks: a press moves nothing, or moves it some way of the
+  // preview's own. Passed by: a group inside a screen reproduction
+  // (role="img" or "image"), which is a picture and takes no press; a group a
+  // data-pv-toggle marks over two or more data-pv-option of its own
+  // (checkToggles reads the state it names), with all it holds; and radio
+  // buttons that are drawn as radio buttons. A group of radio buttons of one
+  // name is read as a tab bar or a segmented control when one of them names
+  // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
+  // names a tab's panel), or an element around it does, or a <label for>
+  // that points at it does. So a real radio group in a tab's panel is still
+  // stopped when an element further out names the tab bar. A role is read as
+  // a browser reads it (`effectiveRole`).
+  function checkChoiceGroups(tree: ReadonlyArray<El>): void {
+    // A group the shared script runs: marked, with options of its own for a
+    // press to move. The script ties an option to the nearest mark around
+    // it, so options under an inner mark are not this one's. A mark over
+    // fewer than two options moves nothing, so it is read like any other
+    // element.
+    const runsOptions = (el: El): boolean => {
+      if (!el.attrs.has(TOGGLE_ATTR)) return false
+      let options = 0
+      const countIn = (els: ReadonlyArray<El>): void => {
+        for (const child of els) {
+          if (child.attrs.has(OPTION_ATTR)) options++
+          if (!child.attrs.has(TOGGLE_ATTR)) countIn(child.children)
+        }
+      }
+      countIn(el.children)
+      return options >= 2
+    }
+    const groups: Array<string> = []
+    const radioInTabs = new Map<string, boolean>()
+    const labelsFor = new Map<string, Array<El>>()
+    everyElement(tree, (el) => {
+      const target = el.tag === "label" ? el.attrs.get("for") : undefined
+      if (target !== undefined)
+        labelsFor.set(target, [...(labelsFor.get(target) ?? []), el])
+    })
+    const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
+      for (const el of els) {
+        if (isImageRole(el.attrs.get("role")) || runsOptions(el)) continue
+        const role = effectiveRole(el.attrs.get("role")) ?? ""
+        if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
+          groups.push(describe(el))
+          continue
+        }
+        const name = el.attrs.get("name")
+        if (isRadio(el) && name !== undefined) {
+          const id = el.attrs.get("id")
+          const labels = id === undefined ? [] : (labelsFor.get(id) ?? [])
+          radioInTabs.set(
+            name,
+            (radioInTabs.get(name) ?? false) ||
+              [el, ...around, ...labels].some(namesTabOrSegment)
+          )
+        }
+        walk(el.children, [...around, el])
+      }
+    }
+    walk(tree, [])
+    const tabRadioGroups = [...radioInTabs]
+      .filter(([, inTabs]) => inTabs)
+      .map(([name]) => `the radio buttons name="${name}"`)
+    const all = [...groups, ...tabRadioGroups]
+    if (all.length > 0)
+      add(
+        "standard-choice-group",
+        `${all.length} group(s) choose one of a set without the shared script: ${firstFew(all)}. Tabs, a segmented control and chips of which one is chosen are run by the shared script ${IFRAME_JS_SRC}: write them as <button type="button"> options, each marked data-pv-option, in a group marked ${TOGGLE_ATTR}="aria-selected" (or aria-pressed, aria-checked), and draw the chosen look from that state. A radio group stays one of real radio buttons, drawn as radio buttons; a tab bar drawn inside a screen reproduction (role="img" or "image") is a picture and is left as it is.`
+      )
   }
 
   // An element of the frame stands in one place and is one element

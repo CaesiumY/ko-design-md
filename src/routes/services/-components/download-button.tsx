@@ -25,11 +25,8 @@ function DownloadIcon({ className }: { className?: string }) {
   )
 }
 
-// Built from `raw` in the browser rather than linked to a server route. The
-// page already holds the exact bytes the copy button hands over, so a download
-// needs no round trip, and the filename is ours to fix. It also keeps this
-// human-facing control off `/services/{slug}/llms.txt`, which is the agent
-// surface and stays as it is.
+// Built from `raw` in the browser: the page already holds the exact bytes, and it
+// keeps this human control off `/services/{slug}/llms.txt`, the agent surface.
 function saveAs(raw: string, filename: string) {
   const url = URL.createObjectURL(
     new Blob([raw], { type: "text/markdown;charset=utf-8" })
@@ -47,11 +44,7 @@ function saveAs(raw: string, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 40_000)
 }
 
-// The name the browser is asked to save the file under - a suggestion, so a
-// second download can land as `toss (1).md`. Exported so that what saves the
-// file and what shows its saved name (the DESIGN.md tab's file label and copy
-// confirmation) use this one name. The usage guide deliberately calls the file
-// DESIGN.md instead - see usage-guide.tsx.
+// The suggested save name, shared by everything that shows the saved file's name.
 export function downloadFilename(slug: string): string {
   return `${slug}.md`
 }
@@ -60,10 +53,8 @@ export function DownloadButton({ raw, slug }: Props) {
   function download() {
     saveAs(raw, downloadFilename(slug))
 
-    // Its own event rather than `design_md_copy`. The primary metric counts
-    // copies and downloads together; a separate name keeps the split
-    // between the two visible. Guarded for the same reason
-    // as the copy hook — a dropped analytics event must not cost the reader.
+    // Its own event so the metric counting copies and downloads together can still
+    // split them. Guarded like the copy hook: a dropped event must not cost the reader.
     try {
       track("design_md_download", { slug })
     } catch {
@@ -76,14 +67,11 @@ export function DownloadButton({ raw, slug }: Props) {
       onClick={download}
       variant="outline"
       size="lg"
-      className="mt-3 w-full justify-between tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
+      className="mt-3 w-full justify-start tracking-tight transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
     >
       <span className="inline-flex items-center gap-2.5">
         <DownloadIcon className="size-4" />
         <span>DESIGN.md 다운로드</span>
-      </span>
-      <span aria-hidden className="text-base">
-        ↓
       </span>
     </Button>
   )

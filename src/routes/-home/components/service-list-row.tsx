@@ -161,8 +161,10 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
         </span>
       </div>
 
-      {/* Mobile: 2-line stacked layout */}
-      <div className="px-4 py-3 lg:hidden">
+      {/* Mobile: 2-line stacked layout. No side padding below sm, so the
+          logo lines up with the hero text and the dividers at the page's
+          side gutter without narrowing the name. */}
+      <div className="py-3 sm:px-4 lg:hidden">
         <div className="flex items-center gap-2.5">
           <ServiceLogo
             name={name}
@@ -174,7 +176,14 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
             {name}
           </span>
           {isUpdated && <UpdatedBadge />}
-          <span className="ml-auto flex shrink-0 items-baseline gap-1.5 text-xs text-muted-foreground tabular-nums">
+        </div>
+        {/* The name gets the whole first line; the tagline gives way to the
+            token count and date on the second. */}
+        <div className="mt-1 flex items-baseline gap-3 pl-[34px] text-xs text-muted-foreground">
+          {doc.tagline && (
+            <p className="min-w-0 flex-1 truncate">{doc.tagline}</p>
+          )}
+          <span className="ml-auto flex shrink-0 items-baseline gap-1.5 tabular-nums">
             <span>{tokens}</span>
             {date && (
               <>
@@ -184,11 +193,6 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
             )}
           </span>
         </div>
-        {doc.tagline && (
-          <p className="mt-1 truncate pl-[34px] text-xs text-muted-foreground">
-            {doc.tagline}
-          </p>
-        )}
       </div>
     </Link>
   )

@@ -198,6 +198,14 @@ const config = defineConfig({
   build: {
     rollupOptions: appRollupOptions,
   },
+  server: {
+    // The dev server watches the whole project root. Agent sessions keep
+    // worktrees and scratch output (hundreds of preview.html copies) under
+    // these two directories, and every write there reloads open pages.
+    watch: {
+      ignored: ["**/.claude/worktrees/**", "**/.claude/cache/**"],
+    },
+  },
   test: {
     // Stale `git worktree` checkouts under .claude/worktrees/ carry their own
     // src/**/*.test.ts copies; without this exclude a local `pnpm test` runs

@@ -251,8 +251,10 @@ The frame. Its styles live in one shared file, and the preview carries its marku
   references to your own tokens, as the skeleton does: `--pv-font`, `--pv-ink`, `--pv-ink-muted`,
   `--pv-canvas`, `--pv-surface`, `--pv-line`, and where your tokens have them the optional
   `--pv-radius`, `--pv-title-weight` and `--pv-tracking`. The list is the header of
-  `runtime_frame_path`. The frame hands one back, `--pv-gutter`, the page's side margin: pad your
-  hero with it so the hero lines up with the zones.
+  `runtime_frame_path`. The frame hands back `--pv-gutter`, the page's side margin: pad your
+  hero with it so the hero lines up with the zones. It hands back `--pv-cell-pad` too, the cell's
+  padding: a demonstration that must run to the cell's edges (a screen frame, a bar across a
+  screen) cancels it with `calc(-1 * var(--pv-cell-pad))`, never a number of your own.
 - Your `<style>` never names the frame in a selector — no `.pv-` class, `#pv-` id or `[data-pv-…]`
   attribute, nor an attribute test that reaches one. Put no class of your own and no `style`
   attribute on a frame element; style the elements you put inside the label and the stage. Never
@@ -268,16 +270,35 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
 
 - Hover, press and focus: only the responses the design.md defines, as real styles that respond
   (`:hover`, `:active`, `:focus-visible`), with the design.md's motion values (duration, easing)
-  where it gives them. Never add a response the design.md does not define. A cell that draws the
+  where it gives them. Never add a response the design.md does not define; the one exception is
+  the focus floor of a hidden input, in the next item. A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
-  `<details>`/`<summary>`, with at least one item open.
+  `<details>`/`<summary>`, with at least one item open. When you hide the input and draw the
+  control yourself, put `data-pv-mark` on the element you draw, right after the input: the
+  frame rings it on keyboard focus. That ring is the frame's floor, not a brand response, so add
+  it whatever the design.md says about focus; a focus style the design.md defines still wins.
+  When that style is no outline (a box-shadow ring), or sits on another element (the whole row),
+  give the drawn element `outline: none` on focus so the two do not stack.
+  When what you draw does not stand right after the input (a whole tile or row, a mark reached
+  by `for`), the frame cannot reach it: ring
+  what you draw on focus yourself, as the same floor and not a brand response, under the same two
+  conditions (a defined focus style wins; one that is no outline or sits on another element turns
+  your ring off).
+  Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
+  control filled with brand once it is on), add the floor in that state only, inside the drawn
+  element and in the design.md's own colour tokens: an inset line, or the defined line made
+  thicker. Never an outer ring, and never the frame's outline back.
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
   `"true"` on the one selected at rest, `"false"` on the rest — and draw the selected look in CSS
   from the attribute. A press makes the pressed option `"true"` and the rest `"false"`. Nothing is
-  shown or hidden, so a tab has no panel.
+  shown or hidden, so a tab has no panel. Never draw a tab bar or a segmented control with radio
+  buttons, and never write `role="tablist"`, or a `role="radiogroup"` with no radio button
+  in it, without `data-pv-toggle`: the validator stops both where it can read them, a tab list or
+  radio group by its role and a bar of radio buttons by a class or role that names a tab or a
+  segment, outside a `role="img"` screen.
 - The preview has no script of its own: no `<script>` without `src`, no `on…` event attribute, no
   `javascript:` address. A control meant to do nothing when pressed is `<button type="button">`.
 - A form that must not submit is not a `<form>`: wrap its fields in a `div`
@@ -302,7 +323,8 @@ Write no design-explanation caption. A preview demonstrates; the design.md, a ta
 same detail page, states. So no sentence explains the design — not a restatement of the md, and not
 what the md cannot say either: which token a demo borrowed because the md specifies none, how a
 value the md does not record was drawn, how the dark theme was interpreted, a responsive behaviour,
-an accessibility caveat. The demo's own text is not in question — the hero's brand name, slogan and
+an accessibility caveat. A contract test pins this list to the rubric's, word for word.
+The demo's own text is not in question — the hero's brand name, slogan and
 CTA, zone titles, the copy inside each component and screen reproduction. Any other text on the screen is one
 of a closed list, and nothing else:
 
