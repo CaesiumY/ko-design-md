@@ -61,6 +61,19 @@ describe("importedDiff", () => {
     expect(diff.ledger_only).toEqual([])
   })
 
+  it.each([
+    ["#fff", "#FFFFFF"],
+    ["#FFFFFF", "#fff"],
+    ["#ffffffff", "#FFFFFFFF"],
+    ["rgb(0, 0, 0)", "rgb(0,0,0)"],
+  ])("reads %s as the ledger's %s, the same colour", (imported, ledger) => {
+    const diff = importedDiff(
+      [css(`:root { --primary: ${imported}; }`)],
+      [entry("web.color.primary", "링크 글자", ledger)]
+    )
+    expect(diff).toEqual({ changed: [], imported_only: [], ledger_only: [] })
+  })
+
   it("matches a name against the ledger's label too", () => {
     const diff = importedDiff(
       [css(":root { --kb-yellow-positive: #FFBC00; }")],

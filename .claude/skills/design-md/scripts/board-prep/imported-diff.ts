@@ -9,7 +9,7 @@
 // counts as shown when its colours or sizes appear anywhere in the brought
 // files; a ledger entry with neither (prose, a font mix) is not looked for.
 
-import { SIZE } from "./ledger"
+import { SIZE, colourForms } from "./ledger"
 import type { WrittenEntry } from "./ledger"
 
 export interface ImportedValue {
@@ -41,9 +41,13 @@ const COMMENT = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g
 /** A brought file's text with its HTML and CSS comments taken out. */
 export const withoutComments = (text: string) => text.replace(COMMENT, "")
 
+// A value that is one colour is written in the ledger check's spelling, so
+// `#fff` and `#FFFFFF` are one value.
 const normalValue = (value: string) => {
   const v = value.trim().replace(/\s+/g, " ")
-  return /^#[0-9A-Fa-f]{6}$/.test(v) ? v.toUpperCase() : v.toLowerCase()
+  const { colours } = colourForms(v)
+  const only = colours.length === 1 ? colours[0] : undefined
+  return only?.written === v ? only.spelling : v.toLowerCase()
 }
 const normalName = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9가-힣]/g, "")
