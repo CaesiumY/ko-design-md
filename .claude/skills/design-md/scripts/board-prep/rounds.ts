@@ -41,13 +41,8 @@ export interface FollowUpDecision {
   left: Array<GapTask>
 }
 
-// The last round's tasks reach here unchecked, so a field may be missing.
-const words = (s: unknown) =>
-  String(s ?? "")
-    .trim()
-    .replace(/\s+/g, " ")
-const fileSet = (files: unknown) =>
-  Array.isArray(files) ? [...new Set(files)].sort().join("\n") : ""
+const words = (s: string) => s.trim().replace(/\s+/g, " ")
+const fileSet = (files: Array<string>) => [...new Set(files)].sort().join("\n")
 
 /**
  * A task an earlier round already looked at: the same id, or the same files

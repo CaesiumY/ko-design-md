@@ -105,6 +105,52 @@ function filesOf(v: unknown): Array<string> | string {
   return v
 }
 
+// One line per problem in a list of angles; `filesProblems` judges each
+// angle's files field.
+function angleProblems(
+  angles: Array<unknown>,
+  filesProblems: (files: unknown) => Array<string>
+): Array<string> {
+  const problems: Array<string> = []
+  const seen = new Set<string>()
+  for (const a of angles as Array<Record<string, unknown> | null>) {
+    const id = typeof a?.id === "string" ? a.id : ""
+    const at = (problem: string) => problems.push(`angle "${id}": ${problem}`)
+    if (!ANGLE_ID.test(id))
+      at("id must be lowercase letters, digits and single hyphens")
+    if (!isSentence(a?.focus)) at("focus must be a sentence")
+    if (!isSentence(a?.layer)) at("layer must be a name")
+    for (const problem of filesProblems(a?.files)) at(problem)
+    if (typeof a?.double_read !== "boolean")
+      at("double_read must be true or false")
+    if (seen.has(id)) at("id is used more than once")
+    seen.add(id)
+  }
+  return problems
+}
+
+const isStringList = (v: unknown) =>
+  Array.isArray(v) && v.every((f) => typeof f === "string")
+
+/**
+ * Checks the shape of the tasks the last round leaves over, as an angle's
+ * but without the paths: those tasks never run, so their files and
+ * addresses need not be in the entry cache, and a task may name addresses
+ * only.
+ */
+export function checkLeftoverShape(tasks: Array<unknown>): Array<string> {
+  return angleProblems(tasks, (files) =>
+    isStringList(files) ? [] : ["files must list paths as strings"]
+  ).concat(
+    tasks.flatMap((t, i) => {
+      const urls = (t as { urls?: unknown } | null)?.urls
+      return urls === undefined || isStringList(urls)
+        ? []
+        : [`task ${i + 1}: urls must list addresses as strings`]
+    })
+  )
+}
+
 /**
  * Checks the design agent's draft (its text) against the entry cache at
  * `cacheDir`. Every problem is one line naming the angle or absence check.
@@ -127,26 +173,13 @@ export function checkResearchDesign(
     problems.push(
       "absence_checks must be a list (empty when there is nothing to re-check)"
     )
-  const seen = new Set<string>()
-  for (const a of angles as Array<Record<string, unknown> | null>) {
-    const id = typeof a?.id === "string" ? a.id : ""
-    const at = (problem: string) => problems.push(`angle "${id}": ${problem}`)
-    if (!ANGLE_ID.test(id))
-      at("id must be lowercase letters, digits and single hyphens")
-    if (!isSentence(a?.focus)) at("focus must be a sentence")
-    if (!isSentence(a?.layer)) at("layer must be a name")
-    const files = filesOf(a?.files)
-    if (typeof files === "string") at(files)
-    else
-      for (const path of files) {
-        const problem = pathProblem(cacheDir, records, path)
-        if (problem) at(problem)
-      }
-    if (typeof a?.double_read !== "boolean")
-      at("double_read must be true or false")
-    if (seen.has(id)) at("id is used more than once")
-    seen.add(id)
-  }
+  problems.push(
+    ...angleProblems(angles, (field) => {
+      const files = filesOf(field)
+      if (typeof files === "string") return [files]
+      return files.flatMap((f) => pathProblem(cacheDir, records, f) ?? [])
+    })
+  )
   const checks = Array.isArray(draft.absence_checks)
     ? (draft.absence_checks as Array<Record<string, unknown> | null>)
     : []
