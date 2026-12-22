@@ -21,8 +21,9 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                                 [WRITE_MD] → [TOKENS] → [BUILD_OG] (background)
                                                           ↓
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
-                                                          machine gate + render contrast before each review;
-                                                          BUILD_OG confirmed before the first render contrast;
+                                                          machine gate + render observation (contrast,
+                                                          page and cell overflow) before each review;
+                                                          BUILD_OG confirmed before the first render observation;
                                                           a rerun of Stage 8 rebuilds it and confirms it again)
                                                           ↓
                                                    [WRITE_PREVIEW]
@@ -32,7 +33,7 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                                          END
 ```
 
-**Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor.
+**Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor or still has a part that leaves its cell.
 
 **Key reference files** (read these before dispatching subagents that need them):
 - `.claude/skills/design-md/references/stitch-format.md`
@@ -317,16 +318,16 @@ cd "${repo_root}" && pnpm validate:previews \
 
 It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) plus two content rules — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in brotli bytes, the form the site serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
 
-- **Exit 0** → proceed to 9a3, then 9b with the machine report path.
-- **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter K (max 2) and do not increment M.
+- **Exit 0** → proceed to 9a3, then 9b with the machine report path, unless 9a3 sends a page overflow back to 9a first.
+- **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter K (max 2) that starts again at 0 for each M, and do not increment M. 9a3 spends the same K when it sends a page overflow back.
 - **K exhausted with blocks remaining** → run 9a3 and dispatch 9b anyway; the normal non-blocking loop rules take over.
 
-Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render contrast observation) and 9b (the preview reviewer dispatch).
+Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render observation: contrast, page overflow and cell overflow) and 9b (the preview reviewer dispatch).
 
 ### 9c. Loop decision (non-blocking)
 
-- If `passed && score >= 8 && issues.every(i => i.severity !== "block")`, this pass's `preview-review-machine-{M}.json` lists no `block`, and its 9a3 did not record `size_result = thin` → exit loop, go to Stage 10.
-- Else if `M < 3` → `M += 1`, go back to 9a. A thin preview gets this pass whatever its score: the rubric caps Item 4 at 1 point for it, which leaves a preview good everywhere else at 9, and without another pass the author would never see the warning the reviewer mirrored.
+- If `passed && score >= 8 && issues.every(i => i.severity !== "block")`, this pass's `preview-review-machine-{M}.json` lists no `block`, and its 9a3 did not record `size_result = thin` or `cell_result = warn` → exit loop, go to Stage 10.
+- Else if `M < 3` → `M += 1`, go back to 9a. A thin preview gets this pass whatever its score: the rubric caps Item 4 at 1 point for it, which leaves a preview good everywhere else at 9, and without another pass the author would never see the warning the reviewer mirrored. A cell overflow gets it for the same reason: it takes no points at all.
 - Else (`M == 3`) → log the warning, exit loop, go to Stage 10 anyway, even with a `block` still listed. Preview review is non-blocking because visual previews iterate naturally during real use; the user already approved the design.md the preview is built from.
 
 ## Stage 10 — Write previews to public/
@@ -397,7 +398,7 @@ Read `.claude/skills/design-md/references/stage-11-og.md` now and follow it: it 
 
 Start the dev server and confirm the new entry renders correctly. This is the strongest end-to-end check.
 
-Read `.claude/skills/design-md/references/stage-12-verification.md` now and follow it: it holds the steps: the dev server, the page checks, the responsive sweep and the design-board cross-check.
+Read `.claude/skills/design-md/references/stage-12-verification.md` now and follow it: it holds the steps: the dev server, the page checks and the design-board cross-check.
 
 ## Stage 13 — Final report and cleanup
 
@@ -416,7 +417,7 @@ Print a summary message containing:
 - Screenshots taken during verification (paths or inline).
 - The design board: when board prep built one, the link of the private artifact it was published to (kept, not deleted), or the folder of its local images when it was shown that way; and the research report's path (`.claude/cache/design-md/{slug}/board-prep/report/research-report.md`) when board prep wrote one.
 
-Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
+Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, page overflow, cell overflow and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
 
 `AskUserQuestion`: "캐시 정리할까요?"
 - "지금 삭제" → `rm -rf .claude/cache/design-md/{slug}/`
@@ -438,13 +439,13 @@ Pairs that read each other's results run in order. The places in this table run 
 | --- | --- | --- |
 | Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
 | Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
-| Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 13 stops the server. |
+| Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 12 stops the server. |
 
 These stay in order, each for the reason given:
 
 - **Each author and its reviewer** (Stages 6 and 9): the reviewer reads what the author wrote.
 - **The preview gate, then the render observation** (9a2, then 9a3): both write the same machine report, one after the other, and the contract test holds that order.
-- **The browser steps of Stage 12**: one server and one page; each resize or theme change sets the page the next probe reads.
+- **The browser steps of Stage 12**: one server and one page; each navigation or theme change sets the page the next probe reads.
 - **Research** (Stage 5): research-collector numbers the sources once, in one file.
 - **Each reviewer's scoring**: one file sums the score, and the reviewer looks for contradictions across the whole document.
 - **The takedown check (Stage 4a) and the token sidecar (Stage 8)**: either can stop the run or send it back, so what follows waits for them.

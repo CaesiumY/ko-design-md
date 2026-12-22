@@ -15,13 +15,15 @@ import { FOCUS_MARK_ATTR } from "./preview-standard"
 //
 // The second counts only when this input's focus makes the rule pick an
 // element it does not pick anyway, other than the one right after the input:
-// a rule on that next element still owes the mark. It
-// is read from the rule's selector alone, not from what it draws, and only
-// from top-level style rules (and those inside `@media` and the like), not
-// from rules nested inside a style rule; a selector list is split at its
-// top-level commas, counting parentheses only. A rule it cannot read counts
-// for nothing, so the check fails a preview it cannot read rather than passing
-// it.
+// a rule on that next element still owes the mark. It is read from the rule's
+// selector alone, not from what it draws, and only from top-level style rules
+// (and those inside `@media` and the like), not from rules nested inside a
+// style rule; a selector list is split at its top-level commas, counting
+// parentheses only. A rule it cannot read counts for nothing, so the check
+// fails a preview it cannot read rather than passing it.
+// Rules under a media list that holds in forced colours only are left out,
+// since they give the ordinary screen no focus. A query with a `not` or an `or`
+// in it is taken to reach the ordinary screen, whatever it asks.
 // Hidden means one of the two ways the previews hide an input, measured with
 // jsdom on both rendered halves: `opacity: 0`, or `position: absolute` at a
 // width of 1px or less. An input hidden any other way, or by styles jsdom does
@@ -78,6 +80,15 @@ function ringsBeyondNext(input: Element, selector: string): boolean {
   return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
+const onlyForcedColours = (media: MediaList): boolean =>
+  media.mediaText
+    .split(",")
+    .every(
+      (query) =>
+        /\(\s*forced-colors\s*(?::\s*active\s*)?\)/i.test(query) &&
+        !/\b(?:not|or)\b/i.test(query)
+    )
+
 function focusSelectors(document: Document): Array<string> {
   const out: Array<string> = []
   const walk = (rules: CSSRuleList): void => {
@@ -86,11 +97,14 @@ function focusSelectors(document: Document): Array<string> {
       if (typeof text === "string") {
         if (text.includes(":focus-visible")) out.push(...selectorsOf(text))
       } else if ("cssRules" in rule) {
+        if ("media" in rule && onlyForcedColours(rule.media as MediaList))
+          continue
         walk((rule as CSSGroupingRule).cssRules)
       }
     }
   }
-  for (const sheet of document.styleSheets) walk(sheet.cssRules)
+  for (const sheet of document.styleSheets)
+    if (!onlyForcedColours(sheet.media)) walk(sheet.cssRules)
   return out
 }
 

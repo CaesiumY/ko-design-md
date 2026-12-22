@@ -63,7 +63,7 @@ function manualVendorChunk(id: string): string | undefined {
   if (
     id.includes("/node_modules/@base-ui/") ||
     id.includes("/node_modules/@floating-ui/") ||
-    id.includes("/node_modules/lucide-react/")
+    id.includes("/node_modules/@phosphor-icons/")
   ) {
     return "vendor-ui"
   }

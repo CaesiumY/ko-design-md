@@ -5,7 +5,7 @@
 //   pnpm gates:premerge --keep-going             # gates run every step past a failure
 //
 // The steps, their order and every message live in src/lib/gates-premerge.ts;
-// this file only runs git and pnpm.
+// this file only runs git, gh and pnpm.
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
@@ -14,6 +14,7 @@ import {
   parsePremergeArgs,
   runPremerge,
 } from "../src/lib/gates-premerge"
+import { readLocalReview } from "../src/lib/local-review"
 
 const premerge = parsePremergeArgs(process.argv.slice(2))
 if (premerge === null) {
@@ -39,6 +40,18 @@ function gitShown(...args: Array<string>): boolean {
 const lines = (out: string | null): Array<string> =>
   (out ?? "").split(/\r?\n/).filter((line) => line.trim() !== "")
 
+/** The parsed answer of `gh api` for a path under this clone's repository. */
+function github(path: string): unknown {
+  const run = spawnSync("gh", ["api", `repos/{owner}/{repo}/${path}`], {
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+  })
+  if (run.status !== 0) {
+    throw new Error(run.error?.message ?? run.stderr.trim())
+  }
+  return JSON.parse(run.stdout)
+}
+
 // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
 // only a shell resolves. The variable pieces are a commit id `git rev-parse`
 // printed and the flag parsePremergeArgs admitted.
@@ -60,6 +73,13 @@ const code = runPremerge(
     mergeHead: () => commit("MERGE_HEAD"),
     fetch: () => gitShown("fetch", "origin"),
     resolve: commit,
+    localReview: (head, branch) => readLocalReview(head, branch, github),
+    commitsSince: (since, head) =>
+      gitOutput("merge-base", "--is-ancestor", since, head) === null
+        ? null
+        : lines(
+            gitOutput("log", "--oneline", "--first-parent", `${since}..${head}`)
+          ),
     merge: (sha) => gitShown("merge", sha, "--no-commit", "--no-ff"),
     conflicts: () => lines(gitOutput("diff", "--name-only", "--diff-filter=U")),
     abortMerge: () => gitShown("merge", "--abort"),

@@ -1,54 +1,33 @@
-// Icons for the copy affordances, shared so a stroke or viewBox tweak stays
-// consistent across every copy button and the home skill hint.
-//
-// Sized by the caller through `className` (Tailwind `size-*`) rather than
-// width/height attributes, so the icon inherits the surrounding type scale.
-// `aria-hidden` is baked in: every current caller pairs the icon with its own
-// text or aria-label, so announcing it would only duplicate that.
+// One file per icon: the package entry loads every Phosphor icon in dev and tests.
+import { BookOpenIcon as BookOpen } from "@phosphor-icons/react/dist/ssr/BookOpen"
+import { CaretDownIcon as CaretDown } from "@phosphor-icons/react/dist/ssr/CaretDown"
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check"
+import { CopyIcon as Copy } from "@phosphor-icons/react/dist/ssr/Copy"
+import { DownloadSimpleIcon as DownloadSimple } from "@phosphor-icons/react/dist/ssr/DownloadSimple"
+import { GithubLogoIcon as GithubLogo } from "@phosphor-icons/react/dist/ssr/GithubLogo"
+import { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass"
+import { MoonIcon as Moon } from "@phosphor-icons/react/dist/ssr/Moon"
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus"
+import { SunIcon as Sun } from "@phosphor-icons/react/dist/ssr/Sun"
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X"
+import type { Icon, IconWeight } from "@phosphor-icons/react/dist/lib/types"
 
-interface IconProps {
-  className?: string
+// Hidden from screen readers: every caller pairs the icon with text or an aria-label.
+function siteIcon(PhosphorIcon: Icon, weight: IconWeight = "bold") {
+  return function SiteIcon({ className }: { className?: string }) {
+    return <PhosphorIcon weight={weight} className={className} aria-hidden />
+  }
 }
 
-export function CopyIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  )
-}
-
-interface CheckIconProps extends IconProps {
-  /**
-   * Defaults to the 2.5 the button-sized checks use. The swatch card overrides
-   * it to 3 because its check renders at 12px, where 2.5 reads as washed out.
-   */
-  strokeWidth?: number | string
-}
-
-export function CheckIcon({ className, strokeWidth = "2.5" }: CheckIconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
+export const BookIcon = siteIcon(BookOpen)
+export const CaretDownIcon = siteIcon(CaretDown)
+export const CheckIcon = siteIcon(Check)
+export const CloseIcon = siteIcon(X)
+export const CopyIcon = siteIcon(Copy)
+export const DownloadIcon = siteIcon(DownloadSimple)
+export const MoonIcon = siteIcon(Moon)
+export const PlusIcon = siteIcon(Plus)
+export const SearchIcon = siteIcon(MagnifyingGlass)
+export const SunIcon = siteIcon(Sun)
+// The outline does not read as GitHub at 16px.
+export const GithubMark = siteIcon(GithubLogo, "fill")

@@ -3,15 +3,20 @@ import { defined } from "./defined"
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import {
   MAX_RENDER_ISSUES,
+  STAGED_CELL_OVERFLOW_RULE,
   STAGED_CONTRAST_RULE,
+  STAGED_OVERFLOW_RULE,
   STAGED_THIN_RULE,
   STAGED_UNUSED_FONT_RULE,
   mergeIntoMachineReport,
   observedRender,
   skippedRender,
 } from "./staged-contrast-report"
+import { NO_CELLS, foldCellReadings } from "./cell-overflow"
 import { totalsBySlug } from "./contrast-report"
 import type { DedupedFinding, Judgement } from "./contrast-report"
+import type { CellOverflow, CellResult } from "./cell-overflow"
+import type { PageOverflow } from "./page-overflow"
 import type { MachineReport } from "./staged-contrast-report"
 
 const SWEPT = {
@@ -202,6 +207,8 @@ describe("observedRender", () => {
       // Four light text rows of one element each; nothing in dark.
       textElements: { light: 4, dark: 0 },
       unusedFonts: [],
+      overflow: [],
+      cellOverflow: { places: [] },
     })
   })
 
@@ -600,5 +607,180 @@ describe("observedRender — fonts the preview declares and never uses", () => {
       STAGED_UNUSED_FONT_RULE
     )
     expect(again.issues).toEqual(stage9a2Report().issues)
+  })
+})
+
+describe("observedRender — a page wider than its viewport", () => {
+  const WIDE: Array<PageOverflow> = [
+    {
+      theme: "light",
+      width: 375,
+      overflowPx: 328,
+      culprits: ["div.notice-col-head", "h1"],
+    },
+    { theme: "dark", width: 976, overflowPx: 183, culprits: ["ul.list"] },
+  ]
+  const observeWide = (
+    overflow: Array<PageOverflow>,
+    rows: Array<DedupedFinding> = [],
+    max: number = MAX_RENDER_ISSUES
+  ) => observedRender([...AT_FLOOR, ...rows], SWEPT, max, [], overflow)
+
+  it("adds one warn per place, naming the width, the pixels and the elements", () => {
+    const { render, issues } = observeWide(WIDE)
+    expect(issues.map((i) => [i.severity, i.rule, i.section])).toEqual([
+      ["warn", STAGED_OVERFLOW_RULE, "responsive — light @375px"],
+      ["warn", STAGED_OVERFLOW_RULE, "responsive — dark @976px"],
+    ])
+    const fix = defined(issues[0], "issues[0]").fix
+    expect(fix).toContain("328px at 375px")
+    expect(fix).toContain("div.notice-col-head, h1")
+    expect(render.observed.overflow).toEqual(WIDE)
+  })
+
+  it("adds nothing when the page fits everywhere", () => {
+    const { render, issues } = observeWide([])
+    expect(issues).toEqual([])
+    expect(render.observed.overflow).toEqual([])
+  })
+
+  it("says where else to look when no element's box passes the edge", () => {
+    const { issues } = observeWide([
+      { theme: "light", width: 375, overflowPx: 20, culprits: [] },
+    ])
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      "text that cannot wrap"
+    )
+  })
+
+  it("sits ahead of the contrast items, outside their cap and their counts", () => {
+    const { render, issues } = observeWide(
+      WIDE,
+      [row("fail", 2.1), row("fail", 3)],
+      1
+    )
+    expect(issues.map((i) => i.rule)).toEqual([
+      STAGED_OVERFLOW_RULE,
+      STAGED_OVERFLOW_RULE,
+      STAGED_CONTRAST_RULE,
+    ])
+    expect(render.observed.reported).toBe(1)
+    expect(render.observed.omitted).toBe(1)
+  })
+
+  it("leaves the gate's `passed` alone and adds no block, and the verdict counts the places", () => {
+    const merged = mergeIntoMachineReport(stage9a2Report(), observeWide(WIDE), {
+      iteration: 2,
+    })
+    expect(merged.passed).toBe(true)
+    expect(merged.verdict).toMatch(/^0 block \/ 3 warn — /)
+    expect(merged.verdict).toContain("page overflow at 2 place(s)")
+  })
+
+  it("is dropped when the rerun fits, and when the rerun is skipped", () => {
+    const once = mergeIntoMachineReport(stage9a2Report(), observeWide(WIDE), {
+      iteration: 2,
+    })
+    const fits = mergeIntoMachineReport(once, observeWide([]), { iteration: 2 })
+    expect(fits.issues).toEqual(stage9a2Report().issues)
+    expect(fits.verdict).not.toContain("page overflow")
+
+    // A skipped run measured no overflow, so it says nothing about one.
+    const skipped = mergeIntoMachineReport(once, skippedRender("x"), {
+      iteration: 2,
+    })
+    expect(skipped.issues).toEqual(stage9a2Report().issues)
+    expect(skipped.render).toEqual({ skipped: { reason: "x" } })
+    expect(skipped.verdict).not.toContain("page overflow")
+  })
+})
+
+describe("observedRender — a part that leaves its cell", () => {
+  const PLACES: Array<CellOverflow> = [
+    {
+      slug: "bezier",
+      theme: "light",
+      width: 976,
+      label: "Segmented control",
+      element: "div.seg",
+      side: "right",
+      px: 18,
+    },
+    {
+      slug: "bezier",
+      theme: "dark",
+      width: 375,
+      label: "Badge",
+      element: "span.badge",
+      side: "left",
+      px: 6,
+    },
+  ]
+  const observeCells = (cells: CellResult) =>
+    observedRender(AT_FLOOR, SWEPT, MAX_RENDER_ISSUES, [], [], cells)
+
+  it("adds one warn per place, naming the preview, theme, width, cell, element, side and pixels", () => {
+    const { render, issues } = observeCells({ places: PLACES })
+    expect(issues.map((i) => [i.severity, i.rule, i.section])).toEqual([
+      [
+        "warn",
+        STAGED_CELL_OVERFLOW_RULE,
+        'cell overflow — bezier light @976px, "Segmented control"',
+      ],
+      [
+        "warn",
+        STAGED_CELL_OVERFLOW_RULE,
+        'cell overflow — bezier dark @375px, "Badge"',
+      ],
+    ])
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      "`div.seg` passes the cell's right border by 18px"
+    )
+    expect(defined(issues[1], "issues[1]").fix).toContain(
+      "`span.badge` passes the cell's left border by 6px"
+    )
+    expect(render.observed.cellOverflow).toEqual({ places: PLACES })
+  })
+
+  it("says nothing was measured on a preview with no cell, and warns of nothing", () => {
+    const cells = foldCellReadings([
+      { slug: "old", theme: "light", width: 375, cells: 0, overflows: [] },
+      { slug: "old", theme: "dark", width: 375, cells: 0, overflows: [] },
+    ])
+    expect(cells).toEqual({ skipped: { reason: NO_CELLS } })
+    const { render, issues } = observeCells(cells)
+    expect(issues).toEqual([])
+    expect(render.observed.cellOverflow).toEqual(cells)
+    const merged = mergeIntoMachineReport(
+      stage9a2Report(),
+      observeCells(cells),
+      { iteration: 2 }
+    )
+    expect(merged.verdict).toContain(`cell overflow not measured (${NO_CELLS})`)
+  })
+
+  it("keeps the place each reading was taken at", () => {
+    const { slug, theme, width, ...reading } = defined(PLACES[0], "PLACES[0]")
+    expect(
+      foldCellReadings([
+        { slug, theme: "dark", width: 375, cells: 3, overflows: [] },
+        { slug, theme, width, cells: 3, overflows: [reading] },
+      ])
+    ).toEqual({ places: [PLACES[0]] })
+  })
+
+  it("is counted in the verdict, and dropped when the rerun holds every part", () => {
+    const once = mergeIntoMachineReport(
+      stage9a2Report(),
+      observeCells({ places: PLACES }),
+      { iteration: 2 }
+    )
+    expect(once.passed).toBe(true)
+    expect(once.verdict).toContain("cell overflow at 2 place(s)")
+    const again = mergeIntoMachineReport(once, observeCells({ places: [] }), {
+      iteration: 2,
+    })
+    expect(again.issues).toEqual(stage9a2Report().issues)
+    expect(again.verdict).not.toContain("cell overflow")
   })
 })

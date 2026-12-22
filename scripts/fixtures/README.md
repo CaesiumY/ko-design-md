@@ -128,3 +128,28 @@ The expectation is derived from the file by hand and sits in the self-check
 browser went to fetch them and was refused, status `error`), the four unset
 ones `unused` (status `unloaded`), and exactly these seven families are read. Edit this file, and re-derive
 that; never paste the reader's new output into it.
+
+## `page-overflow/`
+
+Two synthetic previews under the same rule (#770), laid out as a site root
+(`public/preview/{slug}/preview.html`) so the self-check can run the sweep's own
+loop on them. `oracle-wide` holds a 500px box that only a dark screen of 500px
+or less gets, so exactly one of the swept screens is too wide: dark at 375px, by
+125px. `oracle-fits` holds what must not count: a row that scrolls by itself, a
+link parked off the left edge, and a box one pixel past the right edge. The row
+and the link are in `oracle-wide` too, where they must not be named as the
+cause. No shipped preview can pin this, since a reader that finds nothing prints
+what a clean catalogue prints.
+
+## `cell-overflow.html`
+
+A synthetic document under the same rule (#769), one 300px wide cell per case.
+What must count: a part 18px past the right border, one 6px past the left, and an
+absolute menu 16px past the right whose `overflow-x: hidden` parent does not hold
+it, so does not cut it. What must not: a part that ends in the cell's padding, one
+exactly 1px past the border, one inside a row that scrolls, one cut off by
+`overflow-x: hidden` or by paint containment, the same menu in a parent that does
+hold it, and one whose shadow and outline alone leave. The first part's child
+reaches just as far, so naming it instead of its parent fails too. The CI sweep
+does not judge cells; the self-check holds the reading the onboarding loop relies
+on.

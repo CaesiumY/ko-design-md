@@ -1,6 +1,6 @@
+import { ServiceLogo } from "@/routes/-home/components/service-logo"
 import { ServiceMetaBar } from "./service-meta-bar"
 import type { ServiceFrontmatter } from "@/lib/content-types"
-import { ServiceLogo } from "@/routes/-home/components/service-logo"
 
 interface Props {
   frontmatter: ServiceFrontmatter

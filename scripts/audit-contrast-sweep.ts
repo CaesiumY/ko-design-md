@@ -28,8 +28,13 @@ import {
   collectHoverSelectors,
 } from "./audit-contrast-collector"
 import { readOwnFontFaces } from "./audit-contrast-fonts"
+import { readCellOverflow } from "./audit-contrast-cell-overflow"
+import { readPageOverflow } from "./audit-contrast-overflow"
 import type { Collected } from "./audit-contrast-collector"
+import type { OverflowReading } from "./audit-contrast-overflow"
 import type { FontReading } from "../src/lib/font-usage"
+import type { CellReading } from "../src/lib/cell-overflow"
+import type { PreviewOverflow } from "../src/lib/page-overflow"
 import type {
   DedupedFinding,
   Finding,
@@ -443,6 +448,10 @@ export async function measureOne(
   forced: number
   /** The preview's own font faces and their status, read last. */
   fonts: FontReading
+  /** Whether the page is wider than the viewport, at rest. */
+  overflow: OverflowReading
+  /** The parts that leave their cell, at rest. The CI sweep does not use it. */
+  cells: CellReading
 }> {
   await page.goto(url, { waitUntil: "load" })
   await page.addStyleTag({ content: NO_TRANSITION })
@@ -450,6 +459,10 @@ export async function measureOne(
     await page.addStyleTag({ content: context_.extraStyle })
   }
   await applyTheme(page, context_.theme)
+  // Ahead of the collection, which scrolls the page: the culprits are found by
+  // how far they reach past the viewport's right edge.
+  const overflow = await page.evaluate(readPageOverflow)
+  const cells = await page.evaluate(readCellOverflow)
   const collected = await page.evaluate(collectContrast)
   const { slug, theme, width } = context_
   const defaults = toFindings(collected, {
@@ -491,6 +504,8 @@ export async function measureOne(
     collected,
     forced,
     fonts: { slug, width, theme, faces },
+    overflow,
+    cells,
   }
 }
 
@@ -535,7 +550,8 @@ export async function newMeasuringContext(
   // Fonts come from jsDelivr, so an offline or slow run would otherwise
   // measure a half-loaded page. Blocking is the default because colour,
   // font-size and weight all come from CSS and are unaffected; only line
-  // breaking changes, which moves sample points but not the values.
+  // breaking changes, which moves sample points but not the values. The page
+  // overflow is the exception: it is read at the fallback font's text widths.
   if (!opts.online) {
     await context.route("**/*", (route) => {
       const host = new URL(route.request().url()).hostname
@@ -555,32 +571,53 @@ export async function newMeasuringContext(
   return context
 }
 
-/** What the sweep measured, folded once so every reader sees one answer. */
-export interface SweepResult {
+/** What the sweep read, screen by screen, before anything is folded. */
+export interface ScreenReadings {
   findings: Array<Finding>
-  deduped: Array<DedupedFinding>
-  totals: Array<SlugTotals>
   /**
    * One reading per screen, kept apart from `findings` on purpose: the JSON
    * the sweep writes and the baseline totals are made from findings alone, so
    * the font check cannot move a contrast number.
    */
   fonts: Array<FontReading>
+  /** Every screen wider than its viewport, apart from `findings` likewise. */
+  overflows: Array<PreviewOverflow>
+  /** How many screens were read. */
+  screens: number
 }
 
-export async function sweep(opts: SweepOptions): Promise<SweepResult> {
+/** What the sweep measured, folded once so every reader sees one answer. */
+export interface SweepResult extends ScreenReadings {
+  deduped: Array<DedupedFinding>
+  totals: Array<SlugTotals>
+}
+
+/**
+ * Open each of `slugs` under `root` at each width and theme and read it. Apart
+ * from `sweep` so the self-check can run this same loop on a fixture root.
+ */
+export async function readScreens(opts: {
+  slugs: Array<string>
+  themes: Array<Theme>
+  widths: Array<number>
+  root: string
+  online: boolean
+  verbose: boolean
+}): Promise<ScreenReadings> {
   const { chromium } = await import("playwright")
   const server = await serveStatic(join(opts.root, "public"))
   const browser = await chromium.launch()
   const findings: Array<Finding> = []
   const fonts: Array<FontReading> = []
-  const hoverWidth = hoverWidthOf(opts.args.widths)
+  const overflows: Array<PreviewOverflow> = []
+  let screens = 0
+  const hoverWidth = hoverWidthOf(opts.widths)
 
   try {
-    for (const width of opts.args.widths) {
+    for (const width of opts.widths) {
       const context = await newMeasuringContext(browser, {
         width,
-        online: opts.args.online,
+        online: opts.online,
       })
       const page = await context.newPage()
       for (const slug of opts.slugs) {
@@ -593,8 +630,12 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
           )
           findings.push(...measured.findings)
           fonts.push(measured.fonts)
+          screens += 1
+          if (measured.overflow.overflowPx > 0) {
+            overflows.push({ slug, theme, width, ...measured.overflow })
+          }
 
-          if (opts.args.verbose) {
+          if (opts.verbose) {
             const hovered = measured.findings.filter(
               (f) => f.state === "hover"
             ).length
@@ -614,6 +655,19 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
     await server.close()
   }
 
+  return { findings, fonts, overflows, screens }
+}
+
+export async function sweep(opts: SweepOptions): Promise<SweepResult> {
+  const readings = await readScreens({
+    slugs: opts.slugs,
+    themes: opts.themes,
+    widths: opts.args.widths,
+    root: opts.root,
+    online: opts.args.online,
+    verbose: opts.args.verbose,
+  })
+  const { findings } = readings
   const deduped = dedupeFindings(findings)
   // Told what was swept, so a slug and theme that produced no non-text reading
   // still gets a zero row. Without it that shape could never be recorded: the
@@ -624,7 +678,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
     themes: opts.themes,
   })
   report(findings, deduped, totals, opts)
-  return { findings, deduped, totals, fonts }
+  return { ...readings, deduped, totals }
 }
 
 /**

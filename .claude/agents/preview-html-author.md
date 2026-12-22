@@ -284,24 +284,27 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   by `for`), the frame cannot reach it: ring
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
-  your ring off). The machine gate stops an input hidden by `opacity: 0`, or absolutely
-  positioned at a width of 1px or less, with neither the mark nor a `:focus-visible` rule, led
-  from that input, that only that input's focus makes pick an element other than the one
-  right after it; it reads the selector and not what the rule draws.
+  your ring off). The machine gate stops an input outside a picture (an image role), hidden
+  by `opacity: 0` or absolutely positioned at a width of 1px or less, with neither the mark nor
+  a `:focus-visible` rule, led from that input, that only that input's focus makes pick an
+  element other than the one right after it. It does not count a rule that is only for forced
+  colours, and it reads the selector and not what the rule draws.
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
   thicker. Never an outer ring, and never the frame's outline back.
-  Forced colours (Windows high contrast) erase every box-shadow and replace border and background
-  colours. So when the focus of a switch, checkbox or radio is drawn by box-shadow or a change of
-  those colours alone, add an outline to the element that carries that focus (the element you
-  draw, a real input styled with `appearance: none`, the whole row) inside
-  `@media (forced-colors: active)` and nowhere else. Put it where the design.md puts its focus:
-  inside the element (a negative `outline-offset`) when that is an inner line or the design.md
-  forbids an outer ring, outside otherwise (an outer ring, another form such as a border or
-  background colour change, or no focus style defined). Both bans of the floor above (an
-  outer ring, the frame's outline back) are about the ordinary colours and do not bind this
-  outline.<!-- /copy:focus-floor -->
+  Forced colours (Windows high contrast) erase every box-shadow and replace border and
+  background colours. So when the focus of a switch, checkbox or radio is drawn by box-shadow
+  or a change of those colours alone, outline the element that shows that focus (the element
+  you draw, a real input styled with `appearance: none`, the whole row) while the real input
+  has keyboard focus (`:focus-visible` on the input, which is not the element you draw when
+  the input is hidden), inside `@media (forced-colors: active)` and nowhere else.
+  Put it where the design.md puts its focus: inside the element (a negative `outline-offset`)
+  when that is an inner line or the design.md forbids an outer ring, outside otherwise (an
+  outer ring, another form such as a border or background colour change, or no focus style
+  defined). What is said above against an outline (`outline: none` on the drawn element, no
+  outer ring, not the frame's outline back) is about the ordinary colours and does not bind
+  this outline.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
@@ -414,7 +417,7 @@ A preview with CSS motion — `@keyframes`, or any `animation` or `transition` d
 2. `Read` `runtime_tokens_path` — note which CSS variables (`--background`, `--foreground`, `--primary`, etc.) are predefined. Override these in your `<style>` block to brand values; reference them via `var(--name)` in component styles.
 3. `Read` `standard_example_path` and the header of `runtime_frame_path` — the frame's markup you copy and the `--pv-` variables you set (see Required body composition). Then sort the design.md's components into the zone table's zones by their use, and note which zones the design.md defines no component for: those are left out.
 4. Cross-check `logo_src_path` against the `design_md_path` frontmatter `logo:` — stripping the `https://getdesign.kr` origin from it must give the same path (e.g. `/logos/toss.webp`). Never embed the absolute URL as a preview `<img src>` — that would make dev/staging fetch the production domain.
-5. If `prior_review_path` is provided, `Read` it and address every `severity: block` issue and as many `warn` issues as fit. A contrast `warn` was measured on the rendered file; its hex pair is the rendered result, so find the element by its path and look at the CSS you wrote for it. When both colours are values the design.md publishes — a frontmatter token, or a step its body table names (an opacity-ramp step, a translucent tier); a translucent one only when laid as published over an underlying colour that is itself published (every layer, if several stack), with every layer and the colour beneath usable in that theme (a `dark-` token is dark-only; `x` or `light-x` is light-only when a `dark-x` token exists, unless that `dark-x` only points back to the same token, directly or through references; the rest serve both; a body-table step belongs to the theme its table gives it for, or to both when the table does not split by theme) — keep them; do not swap in an unpublished value to clear it. A `Token gap` warn asks for a design.md token, which is not yours to add: leave that colour as it is. When the element demonstrates a disabled state, declare it with `aria-disabled="true"` (the measurement skips it; the `disabled` attribute only works on a form control) instead of raising its contrast — a disabled demo is meant to look faded. Leave decorative non-text parts, state-demo labels faded by opacity and single separator glyphs as they are; the measurement is known to misread those. Otherwise, when a colour is one the preview made (a `color-mix()`, an opacity or alpha the preview added — not one the rule above keeps — or a hardcoded colour), adjust that one.
+5. If `prior_review_path` is provided, `Read` it and address every `severity: block` issue and as many `warn` issues as fit. Two kinds of `warn` are not optional: fix every item whose `section` starts with `responsive —` or `cell overflow —`, as you would a `block`. Both were measured on the rendered file: in the first the page is wider than the viewport at the width and theme it names, in the second the named element passes the left or right border of the cell whose label it quotes. A contrast `warn` was measured on the rendered file; its hex pair is the rendered result, so find the element by its path and look at the CSS you wrote for it. When both colours are values the design.md publishes — a frontmatter token, or a step its body table names (an opacity-ramp step, a translucent tier); a translucent one only when laid as published over an underlying colour that is itself published (every layer, if several stack), with every layer and the colour beneath usable in that theme (a `dark-` token is dark-only; `x` or `light-x` is light-only when a `dark-x` token exists, unless that `dark-x` only points back to the same token, directly or through references; the rest serve both; a body-table step belongs to the theme its table gives it for, or to both when the table does not split by theme) — keep them; do not swap in an unpublished value to clear it. A `Token gap` warn asks for a design.md token, which is not yours to add: leave that colour as it is. When the element demonstrates a disabled state, declare it with `aria-disabled="true"` (the measurement skips it; the `disabled` attribute only works on a form control) instead of raising its contrast — a disabled demo is meant to look faded. Leave decorative non-text parts, state-demo labels faded by opacity and single separator glyphs as they are; the measurement is known to misread those. Otherwise, when a colour is one the preview made (a `color-mix()`, an opacity or alpha the preview added — not one the rule above keeps — or a hardcoded colour), adjust that one.
 6. Write `preview.html` in one `Write` call.
 
 ## Light vs. dark

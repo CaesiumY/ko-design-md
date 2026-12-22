@@ -18,9 +18,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { defined } from "../src/lib/defined"
 import { foldFontReadings } from "../src/lib/font-usage"
+import { renderPageOverflow, sweepExitCode } from "../src/lib/page-overflow"
 import {
   measureOne,
   newMeasuringContext,
+  readScreens,
   serveStatic,
 } from "./audit-contrast-sweep"
 import type { Blocker, ControlTextSource } from "../src/lib/contrast"
@@ -50,6 +52,9 @@ const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
   "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
 }
+const CELL_FILE = join("scripts", "fixtures", "cell-overflow.html")
+/** A site root of its own, so the sweep's loop runs on it as on the catalogue. */
+const OVERFLOW_ROOT = join("scripts", "fixtures", "page-overflow")
 const ORACLE_URL_PATH = "/__oracle/preview.html"
 const ORACLE_WIDTH = 976
 /** Wide enough to absorb 8-bit quantisation, tight enough to catch a drift. */
@@ -1567,6 +1572,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
   const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
+  const cellFixture = readFileSync(join(root, CELL_FILE), "utf8")
   const fontSheets = Object.fromEntries(
     Object.entries(FONT_SHEET_FILES).map(([name, file]) => [
       name,
@@ -1741,6 +1747,8 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       `fixture: ${CANVAS_STOP_FILE} (${canvasStopFixture.length} bytes, synthetic)`
     )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
+    lines.push(`fixture: ${CELL_FILE} (${cellFixture.length} bytes, synthetic)`)
+    lines.push(`fixture: ${OVERFLOW_ROOT} (synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
       variant = current
@@ -1930,6 +1938,61 @@ export async function selfCheck(root: string): Promise<CheckResult> {
             : `${guarded.ratio.toFixed(2)} (${guarded.verdict})`)
       )
     }
+
+    // Once, not per variant: the reading does not scroll.
+    variant = defined(VARIANTS[0], "the first variant")
+    heading("parts that leave their cell, and parts that do not")
+    server.setOracle(cellFixture)
+    const { cells } = await measureOne(
+      context,
+      page,
+      `${base}${ORACLE_URL_PATH}?fixture=cell-overflow`,
+      {
+        slug: "oracle-cells",
+        theme: "light",
+        width: ORACLE_WIDTH,
+        withHover: false,
+      }
+    )
+    const left = cells.overflows.map(
+      (o) => `${o.label}: ${o.element} ${o.side} ${o.px}px`
+    )
+    const wantLeft = [
+      "Right: div.seg.past-right right 18px",
+      "Left: div.badge.past-left left 6px",
+      "Menu: div.menu right 16px",
+    ]
+    note(
+      cells.cells === 10 && left.join("; ") === wantLeft.join("; "),
+      `of 10 cells, the parts that leave are "${wantLeft.join("; ")}"` +
+        ` (read ${cells.cells} cells: ${left.join("; ") || "none"})`
+    )
+
+    heading("a page wider than its viewport, and one that only looks it")
+    const { overflows, screens } = await readScreens({
+      slugs: ["oracle-fits", "oracle-wide"],
+      themes: ["light", "dark"],
+      widths: [375, ORACLE_WIDTH],
+      root: join(root, OVERFLOW_ROOT),
+      online: false,
+      verbose: false,
+    })
+    note(screens === 8, `8 screens are read, got ${screens}`)
+    note(
+      sweepExitCode(overflows, null) === 3,
+      "a run that meets the wide page fails without --check-baseline"
+    )
+    const want = "oracle-wide | dark @375px | 125px over | div.wide"
+    const places = renderPageOverflow(overflows, screens)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("oracle-"))
+    note(
+      places.length === 1 && places[0] === want,
+      `the one place reported is "${want}"` +
+        (places.length === 1 && places[0] === want
+          ? ""
+          : `, got ${places.length === 0 ? "none" : places.join("; ")}`)
+    )
   } finally {
     await browser.close()
     await server.close()

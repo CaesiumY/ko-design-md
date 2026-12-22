@@ -1,8 +1,8 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings for one staged preview, folded into the machine
-// report the reviewer already reads. Why the 9a2 report is extended in place
-// and why every item is a `warn`: ADR 0009 and 「9a3. Render contrast
-// observation」 in
+// contrast judge's findings and the page and cell overflows for one staged
+// preview, folded into the machine report the reviewer already reads. Why the
+// 9a2 report is extended in place and why every item is a `warn`: ADR 0009 and
+// 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
 //
@@ -12,8 +12,11 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
+import { describeCulprits } from "./page-overflow"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
+import type { CellOverflow, CellResult } from "./cell-overflow"
+import type { PageOverflow } from "./page-overflow"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 
@@ -32,6 +35,32 @@ export const STAGED_THIN_RULE = "render-thin-preview"
  * here and is not wired to the scoring or the loop: ADR 0021, Consequences.
  */
 export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
+
+/**
+ * The item for a page wider than its viewport at one width and theme.
+ *
+ * Still a `warn` (ADR 0009), yet the author has to fix every one, so the author
+ * prompt finds these items by how their `section` starts.
+ */
+export const STAGED_OVERFLOW_RULE = "render-page-overflow"
+
+/**
+ * The item for a part that leaves its cell, whether or not the page widens.
+ *
+ * A `warn` that buys the author another pass whatever the score, as the thin
+ * preview does: Stage 9a3 finds the item by how its `section` starts and
+ * records the result SKILL.md 9c decides on.
+ */
+export const STAGED_CELL_OVERFLOW_RULE = "render-cell-overflow"
+
+/** Every rule this stage writes. */
+const RENDER_RULES: ReadonlySet<string> = new Set([
+  STAGED_CONTRAST_RULE,
+  STAGED_THIN_RULE,
+  STAGED_UNUSED_FONT_RULE,
+  STAGED_OVERFLOW_RULE,
+  STAGED_CELL_OVERFLOW_RULE,
+])
 
 /** The envelope's `tool` when there is no 9a2 report to join. */
 export const STAGED_CONTRAST_TOOL = "observe-staged-contrast"
@@ -87,6 +116,10 @@ export interface ObservedRender {
      * swept. Empty when every declared font is used.
      */
     unusedFonts: Array<string>
+    /** Every width and theme the page overflowed at. Empty when it fits. */
+    overflow: Array<PageOverflow>
+    /** Every part that left its cell, or why none was looked for. */
+    cellOverflow: CellResult
   }
 }
 
@@ -197,11 +230,36 @@ function unusedFontIssue(
   }
 }
 
+// The advice names the author prompt's own section, where the rules it sums up
+// are written out.
+const OVERFLOW_GUIDANCE =
+  "Repair per the author's Responsive & mobile-overflow guard — the usual root cause is a bare 1fr grid track flooring at its content min-content, so switch content tracks to minmax(0, 1fr), add a mobile grid-collapse @media rule, and put min-width: 0 on items wrapping fixed-width children. A layout fix belongs in the shared rules, not duplicated per theme scope."
+
+function overflowIssue(o: PageOverflow): MachineIssue {
+  return {
+    severity: "warn",
+    rule: STAGED_OVERFLOW_RULE,
+    section: `responsive — ${o.theme} @${o.width}px`,
+    fix: `Horizontal overflow ${o.overflowPx}px at ${o.width}px. Offending: ${describeCulprits(o.culprits)}. The CI contrast job blocks a page this wide. ${OVERFLOW_GUIDANCE}`,
+  }
+}
+
+function cellOverflowIssue(o: CellOverflow): MachineIssue {
+  return {
+    severity: "warn",
+    rule: STAGED_CELL_OVERFLOW_RULE,
+    section: `cell overflow — ${o.slug} ${o.theme} @${o.width}px, "${o.label}"`,
+    fix: `In the cell labelled "${o.label}", \`${o.element}\` passes the cell's ${o.side} border by ${o.px}px at ${o.width}px. Keep the demo inside its cell: let a control group shrink or wrap (max-width: 100% with min-width: 0 on it and its children, or flex-wrap), give a row that is meant to scroll its own overflow-x: auto, or use a wide cell. A layout fix belongs in the shared rules, not duplicated per theme scope.`,
+  }
+}
+
 export function observedRender(
   deduped: Array<DedupedFinding>,
   swept: SweepShape,
   max: number = MAX_RENDER_ISSUES,
-  unusedFonts: ReadonlyArray<string> = []
+  unusedFonts: ReadonlyArray<string> = [],
+  overflow: ReadonlyArray<PageOverflow> = [],
+  cellOverflow: CellResult = { places: [] }
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
@@ -234,6 +292,10 @@ export function observedRender(
   const issues = [
     ...(thin === null ? [] : [thin]),
     ...(unused === null ? [] : [unused]),
+    ...overflow.map(overflowIssue),
+    ...("places" in cellOverflow
+      ? cellOverflow.places.map(cellOverflowIssue)
+      : []),
     ...contrast,
   ]
   return {
@@ -252,6 +314,8 @@ export function observedRender(
           .length,
         textElements,
         unusedFonts: [...unusedFonts],
+        overflow: [...overflow],
+        cellOverflow,
       },
     },
     issues,
@@ -274,7 +338,17 @@ function renderClause(render: RenderBlock): string {
   }
   const o = render.observed
   const omitted = o.omitted > 0 ? `, ${o.omitted} more not listed` : ""
-  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}`
+  const overflow =
+    o.overflow.length > 0
+      ? `; page overflow at ${o.overflow.length} place(s)`
+      : ""
+  const cells =
+    "skipped" in o.cellOverflow
+      ? `; cell overflow not measured (${o.cellOverflow.skipped.reason})`
+      : o.cellOverflow.places.length > 0
+        ? `; cell overflow at ${o.cellOverflow.places.length} place(s)`
+        : ""
+  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}`
 }
 
 export function mergeIntoMachineReport(
@@ -290,15 +364,9 @@ export function mergeIntoMachineReport(
     issues: [],
     verdict: "0 block / 0 warn — render observation only",
   }
-  // Every rule this stage writes, so a rerun replaces its earlier result — a
-  // preview padded past the floor loses the old thin item, and one that now
-  // uses its font loses the old unused-font item.
-  const kept = base.issues.filter(
-    (i) =>
-      i.rule !== STAGED_CONTRAST_RULE &&
-      i.rule !== STAGED_THIN_RULE &&
-      i.rule !== STAGED_UNUSED_FONT_RULE
-  )
+  // A rerun replaces its earlier result: a preview padded past the floor loses
+  // the old thin item, and one that now fits loses the old overflow items.
+  const kept = base.issues.filter((i) => !RENDER_RULES.has(i.rule))
   const issues = [...kept, ...result.issues]
   const blocks = issues.filter((i) => i.severity === "block").length
   const warns = issues.filter((i) => i.severity === "warn").length

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page overflow: one width, one theme</title>
+    <style>
+      body {
+        margin: 0;
+        color: #111;
+        background: #fff;
+      }
+      .row {
+        overflow-x: auto;
+      }
+      .chips {
+        width: 2000px;
+      }
+      .skip {
+        position: absolute;
+        left: -900px;
+      }
+      @media (max-width: 500px) {
+        [data-theme="dark"] .wide {
+          width: 500px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip link off the left edge</a>
+    <div class="row"><div class="chips">A row that scrolls by itself</div></div>
+    <div class="wide" id="main">500px wide on a narrow dark screen</div>
+  </body>
+</html>

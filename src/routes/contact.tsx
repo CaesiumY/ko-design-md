@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ExternalLink, Section, StaticPage } from "./-static-page"
 import { buildStaticPageSeo } from "@/lib/seo"
 import { GITHUB_REPO_URL } from "@/lib/site-config"
+import { ExternalLink, Section, StaticPage } from "./-static-page"
 
 const DESCRIPTION =
   "ko/design.md 에 값 정정을 신고하거나, 새 브랜드를 제안하거나, 브랜드 권리자로서 문의하는 방법. 일반 문의는 GitHub 이슈로, 분쟁·대리인·NDA·개인정보가 걸린 사안은 비공개 Security Advisories 로 받습니다."

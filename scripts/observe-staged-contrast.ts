@@ -1,6 +1,7 @@
-// Stage 9a3 of the onboarding skill: measure contrast on a STAGED preview — one
-// still in `.claude/cache/design-md/{slug}/`, not yet under `public/` — and add
-// what the judge finds to that iteration's machine report (ADR 0009).
+// Stage 9a3 of the onboarding skill: measure contrast and page and cell overflow
+// on a STAGED preview — one still in `.claude/cache/design-md/{slug}/`, not yet
+// under `public/` — and add what it finds to that iteration's machine report
+// (ADR 0009).
 //
 // It is the CI contrast gate's observation harness pointed at a document the
 // gate never sees. The document is served at the self-check's virtual path,
@@ -13,7 +14,7 @@
 // Two outcomes, both exit 0, because the loop must go on to the reviewer
 // either way:
 //
-// - observed → the shortfalls go into the report as `warn` items;
+// - observed → shortfalls and overflows go into the report as `warn` items;
 // - skipped  → no browser (or the measurement broke), and the report says so
 //   in a shape that cannot be mistaken for a clean run.
 //
@@ -32,8 +33,9 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { foldCellReadings } from "../src/lib/cell-overflow"
 import { BASELINE_WIDTHS } from "../src/lib/contrast-baseline"
 import { dedupeFindings } from "../src/lib/contrast-report"
 import { foldFontReadings, unusedFamilies } from "../src/lib/font-usage"
@@ -55,6 +57,8 @@ import type { StaticServer } from "./audit-contrast-sweep"
 import type { Browser } from "playwright"
 import type { FontReading } from "../src/lib/font-usage"
 import type { Finding, State, Theme } from "../src/lib/contrast-report"
+import type { CellScreen } from "../src/lib/cell-overflow"
+import type { PageOverflow } from "../src/lib/page-overflow"
 import type {
   MachineReport,
   RenderResult,
@@ -190,6 +194,10 @@ async function observe(
   const hoverWidth = hoverWidthOf(widths)
   const findings: Array<Finding> = []
   const fonts: Array<FontReading> = []
+  const overflow: Array<PageOverflow> = []
+  const cells: Array<CellScreen> = []
+  // The staged file sits in a folder named for its entry.
+  const entry = basename(dirname(resolve(args.staged)))
   // Both handles are closed in one `finally`, each on its own, whichever of
   // them got opened. A browser left running keeps this process alive, and a
   // 9a3 that never exits stalls the loop it is meant never to stop.
@@ -216,10 +224,16 @@ async function observe(
         })
         findings.push(...measured.findings)
         fonts.push(measured.fonts)
+        if (measured.overflow.overflowPx > 0) {
+          overflow.push({ theme, width, ...measured.overflow })
+        }
+        cells.push({ slug: entry, theme, width, ...measured.cells })
         if (args.verbose) {
           console.log(
             `  ${theme} @${width} — ${measured.collected.text.length} text, ` +
-              `${measured.collected.nonText.length} non-text`
+              `${measured.collected.nonText.length} non-text, ` +
+              `${measured.overflow.overflowPx}px overflow, ` +
+              `${measured.cells.overflows.length} cell overflow(s)`
           )
         }
       }
@@ -248,7 +262,9 @@ async function observe(
     dedupeFindings(findings),
     { widths, themes: THEMES, states },
     MAX_RENDER_ISSUES,
-    unusedFonts
+    unusedFonts,
+    overflow,
+    foldCellReadings(cells)
   )
 }
 
