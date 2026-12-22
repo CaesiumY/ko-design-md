@@ -26,7 +26,7 @@
 // Exit codes: 0 done or skipped, 3 the step before has not left what this one
 // reads (the line says which files, and which angles or bundles to run again;
 // for `gaps`, also the addresses to collect first),
-// 2 a bad call, 1 failed.
+// 2 a bad call (a flag given twice too), 1 failed.
 
 import {
   existsSync,
@@ -356,7 +356,12 @@ function main(): number {
   const flags = new Map<string, string>()
   for (let i = 0; i < rest.length; i += 2) {
     const [flag, value] = [rest[i], rest[i + 1]]
-    if (flag === undefined || value === undefined || !flag.startsWith("--"))
+    if (
+      flag === undefined ||
+      value === undefined ||
+      !flag.startsWith("--") ||
+      flags.has(flag)
+    )
       return usage()
     flags.set(flag, value)
   }

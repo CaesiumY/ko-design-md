@@ -221,6 +221,8 @@ describe("merging and adoption", () => {
     expect(step("adopt", "--round", "0").status).toBe(2)
     expect(run("adopt", "--cache", "/tmp", "--round", "1").status).toBe(2)
     expect(step("refute").status).toBe(2)
+    expect(step("adopt", "--round", "1", "--round", "2").status).toBe(2)
+    expect(step("design", "--cache", cache).status).toBe(2)
   })
 })
 

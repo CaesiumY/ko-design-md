@@ -98,4 +98,24 @@ describe("logo-candidates.ts", () => {
     },
     CLI_TIMEOUT
   )
+
+  it(
+    "refuses a flag given twice",
+    () => {
+      collect()
+      const file = "board-prep/logo/icon-aaaa.svg"
+      expect(run("list", "--cache", cache, "--cache", cache).status).toBe(2)
+      const twice = run(
+        "pick",
+        "--cache",
+        cache,
+        "--file",
+        file,
+        "--file",
+        file
+      )
+      expect(twice.status, twice.out).toBe(2)
+    },
+    CLI_TIMEOUT
+  )
 })

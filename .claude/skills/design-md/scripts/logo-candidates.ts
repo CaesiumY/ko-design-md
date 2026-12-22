@@ -10,7 +10,8 @@
 //
 // Exit codes: 0 done (defer: marked; list: candidates printed; pick: the
 // file is a candidate), 3 no candidate was collected (stop the run, cache
-// kept), 4 the picked file is not a candidate, 2 a bad call, 1 failed.
+// kept), 4 the picked file is not a candidate, 2 a bad call (a flag given
+// twice too), 1 failed.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -34,7 +35,11 @@ function main(): number {
   for (let i = 0; i < rest.length; i += 2) {
     const flag = rest[i] ?? ""
     const value = rest[i + 1]
-    if (!["--cache", "--file"].includes(flag) || value === undefined) {
+    if (
+      !["--cache", "--file"].includes(flag) ||
+      value === undefined ||
+      flag in flags
+    ) {
       flags.bad = flag
       break
     }
