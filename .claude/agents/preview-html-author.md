@@ -288,7 +288,13 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
-  thicker. Never an outer ring, and never the frame's outline back.<!-- /copy:focus-floor -->
+  thicker. Never an outer ring, and never the frame's outline back.
+  Forced colours (Windows high contrast) erase every box-shadow. So when the focus of a switch,
+  checkbox or radio is drawn by box-shadow alone — on the element you draw, or on a real input
+  styled with `appearance: none` — add an outline to that same element inside
+  `@media (forced-colors: active)` and nowhere else. Put it where the design.md puts its focus:
+  inside the element (a negative `outline-offset`) when that is an inner line or the design.md
+  forbids an outer ring, outside when it is an outer ring.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
