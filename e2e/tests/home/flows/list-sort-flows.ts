@@ -3,6 +3,7 @@
 // put in the fake store, never with the site's own sorting code.
 import { expect } from "../../../fixtures"
 import { servicePath } from "../../../support/catalog"
+import { PAGE_REQUEST_HEADERS, asksForCounts } from "../../../support/home-page"
 import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 import type { ServiceDoc } from "../../../../src/lib/content-types"
@@ -139,7 +140,7 @@ export async function 서버_응답(
   docs: Array<ServiceDoc>
 ) {
   const response = await fetch(`${baseURL}${path}`, {
-    headers: { accept: "text/html", "user-agent": "Mozilla/5.0 Chrome/140" },
+    headers: PAGE_REQUEST_HEADERS,
   })
   const html = await response.text()
   const wanted = new Set(docs.map(servicePath))
@@ -160,9 +161,7 @@ export async function 서버_응답(
 export function 조회수_요청_세기({ page }: PageContext) {
   let count = 0
   page.on("request", (request) => {
-    if (request.method() === "GET" && request.url().includes("/_serverFn/")) {
-      count += 1
-    }
+    if (asksForCounts(request)) count += 1
   })
   return () => count
 }

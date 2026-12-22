@@ -2,6 +2,7 @@
 // test put in the fake store, never from the site.
 import { expect } from "../../../fixtures"
 import { servicePath } from "../../../support/catalog"
+import { row } from "../../../support/home-page"
 import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 import type { ServiceDoc } from "../../../../src/lib/content-types"
@@ -33,10 +34,6 @@ export async function 조회수만_숨음_확인(
     page.getByText(`UPDATED · ${doc.frontmatter.last_updated}`)
   ).toBeVisible()
   await expect(page.getByRole("tab", { name: "DESIGN.md" })).toBeVisible()
-}
-
-function row(page: Page, doc: ServiceDoc): Locator {
-  return page.getByRole("main").locator(`a[href="${servicePath(doc)}"]`)
 }
 
 /** Hovers a home row until the router has preloaded that entry's file. */

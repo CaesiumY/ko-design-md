@@ -1,7 +1,8 @@
 // The view counts in the home list. Expected numbers come from what the test
 // put in the fake store, never from the site.
 import { expect } from "../../../fixtures"
-import { catalog, servicePath } from "../../../support/catalog"
+import { catalog } from "../../../support/catalog"
+import { holdCounts, logoLink, row } from "../../../support/home-page"
 import type { Locator, Page } from "@playwright/test"
 import type { Ui } from "../../../fixtures"
 import type { ServiceDoc } from "../../../../src/lib/content-types"
@@ -10,10 +11,6 @@ type PageContext = Pick<Ui, "page">
 
 export function withCommas(count: number): string {
   return String(count).replace(/\B(?=(\d{3})+$)/g, ",")
-}
-
-export function row(page: Page, doc: ServiceDoc): Locator {
-  return page.getByRole("main").locator(`a[href="${servicePath(doc)}"]`)
 }
 
 /** A row holds both the desktop and the phone layout; one of them is shown. */
@@ -68,18 +65,10 @@ export async function 토큰_수_없음_확인({ page }: PageContext) {
  * counts, and holds that request until the returned function is called.
  */
 export async function 숫자를_붙잡고_홈으로({ page }: PageContext) {
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await page.route("**/_serverFn/**", async (route) => {
-    if (route.request().method() === "GET") await held
-    await route.continue()
-  })
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: "ko/design.md" })
-    .click()
+  const release = await holdCounts(page)
+  await logoLink(page).click()
   await expect(page.getByLabel("Search designs")).toBeVisible()
-  return () => release()
+  return release
 }
 
 /**

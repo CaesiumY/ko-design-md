@@ -2,7 +2,11 @@ import { defined } from "../../../../src/lib/defined"
 import { bySlug, catalog, servicePath } from "../../../support/catalog"
 import { VIEWS, expect, test } from "../../../support/view-count-site"
 import {
+  PAGE_REQUEST_HEADERS,
+  asksForCounts,
   row,
+} from "../../../support/home-page"
+import {
   withCommas,
   모든_줄_기다림_확인,
   모든_줄_숫자_없음_확인,
@@ -98,8 +102,7 @@ test.describe("홈 목록의 조회수가 오는 때", () => {
     store.seed(VIEWS, COUNTS)
     store.behave("hang")
     const response = await fetch(defined(baseURL, "the site's address"), {
-      // A crawler gets the finished page in one piece.
-      headers: { accept: "text/html", "user-agent": "Mozilla/5.0 Chrome/140" },
+      headers: PAGE_REQUEST_HEADERS,
     })
     // A cached page would freeze the numbers in it.
     expect(response.headers.get("cache-control")).toBeNull()
@@ -162,10 +165,7 @@ test.describe("홈 목록의 조회수가 오는 때", () => {
     await row(ui.page, TOSS).click()
     await expect(ui.page.getByRole("tab", { name: "DESIGN.md" })).toBeVisible()
 
-    const asked = ui.page.waitForRequest(
-      (request) =>
-        request.method() === "GET" && request.url().includes("/_serverFn/")
-    )
+    const asked = ui.page.waitForRequest(asksForCounts)
     const release = await 숫자를_붙잡고_홈으로(ui)
     await asked
     await 줄마다_조회수_확인(ui, COUNTS)

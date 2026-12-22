@@ -6,6 +6,7 @@ import {
   searchMatches,
   servicePath,
 } from "../../../support/catalog"
+import { asksForCounts, holdCounts, row } from "../../../support/home-page"
 import { VIEWS, expect, test } from "../../../support/view-count-site"
 import {
   addedButton,
@@ -21,10 +22,10 @@ import {
   추가일_순_확인,
 } from "../flows/list-sort-flows"
 import {
-  row,
   withCommas,
   숫자를_붙잡고_홈으로,
 } from "../flows/list-view-count-flows"
+import type { Page } from "@playwright/test"
 
 // Neighbours in added order share a number, one entry has a stored 0 and the
 // newest has none, so ties and missing entries decide part of the order. The
@@ -250,7 +251,7 @@ test.describe("많이 본 순 목록을 떠났다가 돌아올 때", () => {
   const first = defined(byViews(catalog, COUNTS)[0], "the most viewed entry")
   const firstCount = defined(COUNTS[first.frontmatter.slug], "its number")
 
-  async function openFirstEntry(page: Parameters<typeof row>[0]) {
+  async function openFirstEntry(page: Page) {
     await row(page, first).click()
     await expect(page.getByRole("tab", { name: "DESIGN.md" })).toBeVisible()
   }
@@ -270,7 +271,7 @@ test.describe("많이 본 순 목록을 떠났다가 돌아올 때", () => {
     // minute, so the new one is written here.
     const later = { ...COUNTS, [first.frontmatter.slug]: 1 }
     await ui.page.route("**/_serverFn/**", async (route) => {
-      if (route.request().method() !== "GET") return route.continue()
+      if (!asksForCounts(route.request())) return route.continue()
       const response = await route.fetch()
       const body = await response.text()
       expect(
@@ -282,10 +283,8 @@ test.describe("많이 본 순 목록을 떠났다가 돌아올 때", () => {
         body: body.replace(String(firstCount), "1"),
       })
     })
-    const answer = ui.page.waitForResponse(
-      (response) =>
-        response.request().method() === "GET" &&
-        response.url().includes("/_serverFn/")
+    const answer = ui.page.waitForResponse((response) =>
+      asksForCounts(response.request())
     )
     await ui.page.goBack()
     await 많이_본_순_확인(ui, catalog, COUNTS)
@@ -319,12 +318,7 @@ test.describe("많이 본 순 목록을 떠났다가 돌아올 때", () => {
 
     await openFirstEntry(ui.page)
     await ui.navigation.reload()
-    let release = () => {}
-    const held = new Promise<void>((resolve) => (release = resolve))
-    await ui.page.route("**/_serverFn/**", async (route) => {
-      if (route.request().method() === "GET") await held
-      await route.continue()
-    })
+    const release = await holdCounts(ui.page)
     await ui.page.goBack()
     await 추가일_순_확인(ui, catalog)
     await 많이_본_순_고를_수_없음_확인(ui, LOADING)
