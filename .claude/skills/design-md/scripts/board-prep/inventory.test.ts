@@ -58,13 +58,21 @@ describe("board-prep file inventory", () => {
 
   // The approval hashes, the revision check and the brought-board comparison
   // read the same list; a linked file counts as the file it points at.
-  it("names every file under a folder, sorted, links followed", () => {
+  it("names every file under a folder, sorted, links followed", (ctx) => {
     const dir = mkdtempSync(join(tmpdir(), "board-prep-files-under-"))
+    ctx.onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
     mkdirSync(join(dir, "z", "y"), { recursive: true })
     writeFileSync(join(dir, "z", "y", "deep.html"), "x")
     writeFileSync(join(dir, "b.json"), "{}")
-    symlinkSync(join(dir, "b.json"), join(dir, "a.json"))
+    // Windows makes a file link only with Developer Mode or admin rights, and a
+    // junction, which needs neither, links folders only.
+    try {
+      symlinkSync(join(dir, "b.json"), join(dir, "a.json"))
+    } catch (error) {
+      const { code } = error as NodeJS.ErrnoException
+      if (process.platform !== "win32" || code !== "EPERM") throw error
+      ctx.skip(`this account cannot make a file link: ${String(error)}`)
+    }
     expect(filesUnder(dir)).toEqual(["a.json", "b.json", "z/y/deep.html"])
-    rmSync(dir, { recursive: true, force: true })
   })
 })
