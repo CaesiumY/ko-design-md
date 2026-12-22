@@ -22,8 +22,8 @@ import { FOCUS_MARK_ATTR } from "./preview-standard"
 // parentheses only. A rule it cannot read counts for nothing, so the check
 // fails a preview it cannot read rather than passing it.
 // Rules under a media list that holds in forced colours only are left out,
-// since they give the ordinary screen no focus. A query with a `not` in it is
-// taken to reach the ordinary screen, whatever it negates.
+// since they give the ordinary screen no focus. A query with a `not` or an `or`
+// in it is taken to reach the ordinary screen, whatever it asks.
 // Hidden means one of the two ways the previews hide an input, measured with
 // jsdom on both rendered halves: `opacity: 0`, or `position: absolute` at a
 // width of 1px or less. An input hidden any other way, or by styles jsdom does
@@ -80,15 +80,13 @@ function ringsBeyondNext(input: Element, selector: string): boolean {
   return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
-// Whether a media list holds in forced colours only, so that the ordinary screen
-// never gets its rules.
 const onlyForcedColours = (media: MediaList): boolean =>
   media.mediaText
     .split(",")
     .every(
       (query) =>
         /\(\s*forced-colors\s*(?::\s*active\s*)?\)/i.test(query) &&
-        !/\bnot\b/i.test(query)
+        !/\b(?:not|or)\b/i.test(query)
     )
 
 function focusSelectors(document: Document): Array<string> {
