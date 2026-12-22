@@ -28,10 +28,12 @@ import {
   collectHoverSelectors,
 } from "./audit-contrast-collector"
 import { readOwnFontFaces } from "./audit-contrast-fonts"
+import { readCellOverflow } from "./audit-contrast-cell-overflow"
 import { readPageOverflow } from "./audit-contrast-overflow"
 import type { Collected } from "./audit-contrast-collector"
 import type { OverflowReading } from "./audit-contrast-overflow"
 import type { FontReading } from "../src/lib/font-usage"
+import type { CellReading } from "../src/lib/cell-overflow"
 import type { PreviewOverflow } from "../src/lib/page-overflow"
 import type {
   DedupedFinding,
@@ -448,6 +450,8 @@ export async function measureOne(
   fonts: FontReading
   /** Whether the page is wider than the viewport, at rest. */
   overflow: OverflowReading
+  /** The parts that leave their cell, at rest. The CI sweep does not use it. */
+  cells: CellReading
 }> {
   await page.goto(url, { waitUntil: "load" })
   await page.addStyleTag({ content: NO_TRANSITION })
@@ -458,6 +462,7 @@ export async function measureOne(
   // Ahead of the collection, which scrolls the page: the culprits are found by
   // how far they reach past the viewport's right edge.
   const overflow = await page.evaluate(readPageOverflow)
+  const cells = await page.evaluate(readCellOverflow)
   const collected = await page.evaluate(collectContrast)
   const { slug, theme, width } = context_
   const defaults = toFindings(collected, {
@@ -500,6 +505,7 @@ export async function measureOne(
     forced,
     fonts: { slug, width, theme, faces },
     overflow,
+    cells,
   }
 }
 

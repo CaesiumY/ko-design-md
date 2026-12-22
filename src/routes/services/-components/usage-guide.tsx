@@ -1,3 +1,4 @@
+import { BookIcon, CaretDownIcon } from "@/components/ui/icons"
 import type { ReactNode } from "react"
 
 // How to hand the copied or downloaded DESIGN.md to an AI. Steps name where the reader
@@ -14,18 +15,7 @@ export function UsageGuide() {
           <BookIcon className="size-4" />
           어떻게 사용하나요?
         </span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-          className="size-3.5 shrink-0 transition-transform duration-200 group-open/guide:rotate-180"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <CaretDownIcon className="size-3.5 shrink-0 transition-transform duration-200 group-open/guide:rotate-180" />
       </summary>
       {/* Kept a list so screen readers count the steps; labels are written out because an
           <ol> cannot number 2-A. role="list": Safari drops it once markers are hidden. */}
@@ -52,24 +42,6 @@ export function UsageGuide() {
         </Step>
       </ol>
     </details>
-  )
-}
-
-function BookIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M12 7v14" />
-      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-    </svg>
   )
 }
 

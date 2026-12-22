@@ -3,6 +3,7 @@ import { defined } from "./defined"
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import {
   MAX_RENDER_ISSUES,
+  STAGED_CELL_OVERFLOW_RULE,
   STAGED_CONTRAST_RULE,
   STAGED_OVERFLOW_RULE,
   STAGED_THIN_RULE,
@@ -11,8 +12,10 @@ import {
   observedRender,
   skippedRender,
 } from "./staged-contrast-report"
+import { NO_CELLS, foldCellReadings } from "./cell-overflow"
 import { totalsBySlug } from "./contrast-report"
 import type { DedupedFinding, Judgement } from "./contrast-report"
+import type { CellOverflow, CellResult } from "./cell-overflow"
 import type { PageOverflow } from "./page-overflow"
 import type { MachineReport } from "./staged-contrast-report"
 
@@ -205,6 +208,7 @@ describe("observedRender", () => {
       textElements: { light: 4, dark: 0 },
       unusedFonts: [],
       overflow: [],
+      cellOverflow: { places: [] },
     })
   })
 
@@ -688,5 +692,95 @@ describe("observedRender — a page wider than its viewport", () => {
     expect(skipped.issues).toEqual(stage9a2Report().issues)
     expect(skipped.render).toEqual({ skipped: { reason: "x" } })
     expect(skipped.verdict).not.toContain("page overflow")
+  })
+})
+
+describe("observedRender — a part that leaves its cell", () => {
+  const PLACES: Array<CellOverflow> = [
+    {
+      slug: "bezier",
+      theme: "light",
+      width: 976,
+      label: "Segmented control",
+      element: "div.seg",
+      side: "right",
+      px: 18,
+    },
+    {
+      slug: "bezier",
+      theme: "dark",
+      width: 375,
+      label: "Badge",
+      element: "span.badge",
+      side: "left",
+      px: 6,
+    },
+  ]
+  const observeCells = (cells: CellResult) =>
+    observedRender(AT_FLOOR, SWEPT, MAX_RENDER_ISSUES, [], [], cells)
+
+  it("adds one warn per place, naming the preview, theme, width, cell, element, side and pixels", () => {
+    const { render, issues } = observeCells({ places: PLACES })
+    expect(issues.map((i) => [i.severity, i.rule, i.section])).toEqual([
+      [
+        "warn",
+        STAGED_CELL_OVERFLOW_RULE,
+        'cell overflow — bezier light @976px, "Segmented control"',
+      ],
+      [
+        "warn",
+        STAGED_CELL_OVERFLOW_RULE,
+        'cell overflow — bezier dark @375px, "Badge"',
+      ],
+    ])
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      "`div.seg` passes the cell's right border by 18px"
+    )
+    expect(defined(issues[1], "issues[1]").fix).toContain(
+      "`span.badge` passes the cell's left border by 6px"
+    )
+    expect(render.observed.cellOverflow).toEqual({ places: PLACES })
+  })
+
+  it("says nothing was measured on a preview with no cell, and warns of nothing", () => {
+    const cells = foldCellReadings([
+      { slug: "old", theme: "light", width: 375, cells: 0, overflows: [] },
+      { slug: "old", theme: "dark", width: 375, cells: 0, overflows: [] },
+    ])
+    expect(cells).toEqual({ skipped: { reason: NO_CELLS } })
+    const { render, issues } = observeCells(cells)
+    expect(issues).toEqual([])
+    expect(render.observed.cellOverflow).toEqual(cells)
+    const merged = mergeIntoMachineReport(
+      stage9a2Report(),
+      observeCells(cells),
+      { iteration: 2 }
+    )
+    expect(merged.verdict).toContain(`cell overflow not measured (${NO_CELLS})`)
+  })
+
+  it("keeps the place each reading was taken at", () => {
+    const { slug, theme, width, ...reading } = defined(PLACES[0], "PLACES[0]")
+    expect(
+      foldCellReadings([
+        { slug, theme: "dark", width: 375, cells: 3, overflows: [] },
+        { slug, theme, width, cells: 3, overflows: [reading] },
+      ])
+    ).toEqual({ places: [PLACES[0]] })
+  })
+
+  it("is counted in the verdict, and dropped when the rerun holds every part", () => {
+    const once = mergeIntoMachineReport(
+      stage9a2Report(),
+      observeCells({ places: PLACES }),
+      { iteration: 2 }
+    )
+    expect(once.passed).toBe(true)
+    expect(once.verdict).toContain("cell overflow at 2 place(s)")
+    const again = mergeIntoMachineReport(once, observeCells({ places: [] }), {
+      iteration: 2,
+    })
+    expect(again.issues).toEqual(stage9a2Report().issues)
+    expect(again.verdict).not.toContain("cell overflow")
   })
 })

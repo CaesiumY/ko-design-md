@@ -22,6 +22,7 @@ import { STANDARD_RULES } from "./preview-standard"
 import { markdownSection } from "./markdown-section"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
+  STAGED_CELL_OVERFLOW_RULE,
   STAGED_CONTRAST_RULE,
   STAGED_OVERFLOW_RULE,
   STAGED_THIN_RULE,
@@ -1105,7 +1106,7 @@ describe("/design-md machine gates", () => {
       // (below) and are not this one.
       const quoted = [
         ...text.matchAll(
-          /`section` starts with `((?!unused font|responsive)[^`]+)`/g
+          /`section` starts with `((?!unused font|responsive|cell overflow)[^`]+)`/g
         ),
       ].map((m) => captured(m, 1))
       expect(
@@ -1377,6 +1378,87 @@ describe("/design-md machine gates", () => {
     const recorded = values(skillBetween("### 9a3.", "### 9b."))
     expect(recorded, "Stage 9a3 must record responsive_result").not.toEqual([])
     expect(values(skillBetween("## Stage 13", "\n## Stage "))).toEqual(recorded)
+  })
+
+  // A part that leaves its cell buys the author another pass, as a thin preview
+  // does: 9a3 records the result off the item it finds by its section, and the
+  // way out in 9c turns that result down. The rest of the readers find the item
+  // by the same words.
+  it("gives the author another pass for a cell overflow", () => {
+    const item = defined(
+      observedRender(
+        [],
+        { widths: [976], themes: ["light"], states: ["default"] },
+        20,
+        [],
+        [],
+        {
+          places: [
+            {
+              slug: "x",
+              theme: "light",
+              width: 976,
+              label: "Tabs",
+              element: "div.seg",
+              side: "right",
+              px: 18,
+            },
+          ],
+        }
+      ).issues.find((i) => i.rule === STAGED_CELL_OVERFLOW_RULE),
+      "the cell-overflow item"
+    )
+    for (const [where, text] of [
+      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ] as const) {
+      const quoted = [
+        ...text.matchAll(
+          /`section` starts with (?:`[^`]*` or )?`(cell overflow[^`]*)`/g
+        ),
+      ].map((m) => captured(m, 1))
+      expect(
+        quoted,
+        `${where} must say how the cell-overflow items are found`
+      ).not.toEqual([])
+      for (const words of quoted) {
+        expect(
+          item.section.startsWith(words),
+          `${where} looks for a section starting "${words}", but the 9a3 report writes "${item.section}"`
+        ).toBe(true)
+      }
+    }
+
+    const values = (text: string): Array<string> =>
+      [
+        ...new Set(
+          [...text.matchAll(/`cell_result = (\w+)`/g)].map((m) =>
+            captured(m, 1)
+          )
+        ),
+      ].sort()
+    const recorded = values(skillBetween("### 9a3.", "### 9b."))
+    expect(values(skillBetween("## Stage 13", "\n## Stage "))).toEqual(recorded)
+
+    const onItem =
+      /`section` starts with `cell overflow[^`]*`, record `cell_result = (\w+)`/.exec(
+        skillBetween("### 9a3.", "### 9b.")
+      )?.[1]
+    expect(
+      onItem,
+      "9a3 must record a result when the item is there"
+    ).toBeDefined()
+    const exit = /^- If .*exit loop.*$/m.exec(
+      skillBetween("### 9c.", "## Stage 10")
+    )?.[0]
+    expect(
+      exit,
+      "the way out of 9c must turn down the result 9a3 records for the item"
+    ).toMatch(new RegExp(`did not record [^→]*\`cell_result = ${onItem}\``))
   })
 
   // The skill, the rubric and both preview agents tell a model to read named

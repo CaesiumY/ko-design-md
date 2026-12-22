@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cell overflow: parts that leave a cell, and parts that do not</title>
+    <style>
+      body {
+        margin: 0;
+        color: #111;
+        background: #fff;
+      }
+      .pv-cell {
+        box-sizing: border-box;
+        width: 300px;
+        margin: 0 100px 20px;
+        padding: 20px;
+        border: 1px solid #111;
+      }
+      .past-right {
+        width: 297px;
+      }
+      .past-left {
+        width: 50px;
+        margin-left: -27px;
+      }
+      .in-padding {
+        width: 278px;
+      }
+      .rounding {
+        width: 280px;
+      }
+      .row {
+        overflow-x: auto;
+      }
+      .cut {
+        overflow-x: hidden;
+      }
+      .long {
+        width: 900px;
+      }
+      .menu {
+        position: absolute;
+        width: 295px;
+      }
+      .anchor {
+        position: relative;
+        height: 20px;
+      }
+      .shadow {
+        width: 250px;
+        box-shadow: 60px 0 0 #ccc;
+        outline: 40px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pv-cell">
+      <p class="pv-label">Right</p>
+      <div class="seg past-right"><div>18px past</div></div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Left</p>
+      <div class="badge past-left">6px past</div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Padding</p>
+      <div class="in-padding">Past the stage, inside the border</div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Rounding</p>
+      <div class="rounding">One pixel past</div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Scrolled</p>
+      <div class="row"><div class="long">A row that scrolls</div></div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Cut</p>
+      <div class="cut"><div class="long">A part cut off</div></div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Shadow</p>
+      <div class="shadow">Only paint leaves</div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Menu</p>
+      <div class="cut">
+        <div class="menu">Not held by the box that cuts</div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Held menu</p>
+      <div class="cut anchor"><div class="menu">Held by it</div></div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Paint held</p>
+      <div style="contain: paint">
+        <div class="long">Cut by containment</div>
+      </div>
+    </div>
+  </body>
+</html>
