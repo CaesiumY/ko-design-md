@@ -66,6 +66,7 @@ export interface ComponentRow {
   /**
    * Every value at the widest width, or `NOT_DRAWN`. Beside a light colour, a
    * dark one is listed only where it differs from it, here and in `narrow`.
+   * An element only the dark theme draws has its two dark colours alone.
    */
   wide: string
   /** What the narrowest width changes, or `NOT_DRAWN`. Absent when nothing. */
@@ -77,7 +78,7 @@ export interface ComponentMarks {
   documented: number
   /** How many of them some element drawn at either width is marked with. */
   marked: number
-  /** The document's components no drawn element is marked with. */
+  /** The document's components no element drawn at either width is marked with. */
   unmarked: Array<string>
   /** Marks that name no component of the document. */
   unknown: Array<string>
@@ -177,6 +178,17 @@ function joinScreens(screens: ReadonlyArray<ComponentScreen>): Array<Drawn> {
             ? values
             : { darkColor: values.color, darkBackground: values.background }
         )
+      }
+    }
+  }
+  const darkSides = (["wide", "narrow"] as const).filter((side) =>
+    screens.some((s) => s.theme === "dark" && s.width === sides[side])
+  )
+  for (const entry of drawn.values()) {
+    for (const side of darkSides) {
+      // Without a word, the missing dark colour would read as the light one.
+      if (entry[side].width !== undefined) {
+        entry[side].darkColor ??= NOT_DRAWN
       }
     }
   }

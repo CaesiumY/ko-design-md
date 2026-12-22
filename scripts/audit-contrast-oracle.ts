@@ -2005,6 +2005,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       "menu bar > div.cell.on",
       "menu bar > svg.icon",
       "menu bar > span.wrap",
+      "menu bar > span.tag",
       "menu bar > div.cell.only-dark",
       "badge > outer",
     ]
@@ -2013,16 +2014,18 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       `the parts listed are "${wantListed.join("; ")}"` +
         ` (read ${listed.join("; ") || "none"})`
     )
-    // The dark theme puts an element in ahead of the cell. A cell matched by its
-    // place would take that element's dark colour.
-    const drawn = rows.slice(0, 2).map((r) => r.wide)
+    // The dark theme puts an element in ahead of the cell and swaps the tag. A
+    // cell matched by its place would take the other element's dark colour, and
+    // a tag matched by identity alone would have none.
+    const drawn = [0, 1, 4].map((i) => rows[i]?.wide ?? "nothing")
     const wantDrawn = [
       "width 200px; height 48px; padding 0px; radius 0px; border 0px none / 0px none / 2px solid / 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgb(1, 2, 3); dark color rgb(200, 210, 220)",
       "width 200px; height 40px; padding 0px 30px; radius 4px; border 0px none; font-size 14px; line-height 20px; font-weight 700; color rgb(10, 20, 30); background rgba(0, 0, 0, 0); dark color rgb(200, 210, 220)",
+      "width 200px; height 24px; padding 0px; radius 0px; border 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgba(0, 0, 0, 0); dark color rgb(200, 210, 220)",
     ]
     note(
       drawn.join("\n") === wantDrawn.join("\n"),
-      `the bar and its cell are drawn with "${wantDrawn.join('" and "')}"` +
+      `the bar, its cell and its tag are drawn with "${wantDrawn.join('" and "')}"` +
         ` (read "${drawn.join('" and "')}")`
     )
 

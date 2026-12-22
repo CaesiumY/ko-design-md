@@ -31,7 +31,7 @@ import {
 import { readOwnFontFaces } from "./audit-contrast-fonts"
 import { readCellOverflow } from "./audit-contrast-cell-overflow"
 import {
-  numberComponentElements,
+  numberElements,
   readComponentValues,
 } from "./audit-contrast-component-values"
 import { readPageOverflow } from "./audit-contrast-overflow"
@@ -466,7 +466,7 @@ export async function measureOne(
   if (context_.extraStyle !== undefined) {
     await page.addStyleTag({ content: context_.extraStyle })
   }
-  await page.evaluate(numberComponentElements, COMPONENT_ATTRIBUTE)
+  await page.evaluate(numberElements, COMPONENT_ATTRIBUTE)
   await applyTheme(page, context_.theme)
   // Ahead of the collection, which scrolls the page: the culprits are found by
   // how far they reach past the viewport's right edge.

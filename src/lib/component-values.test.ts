@@ -124,6 +124,24 @@ describe("foldComponentReadings — the table", () => {
     )
   })
 
+  it("says so when one theme alone draws an element", () => {
+    const { rows } = foldComponentReadings(
+      [
+        at(1440, [element({ key: "day" })]),
+        at(1440, [element({ key: "night" })], "dark"),
+        at(375, [element({ key: "day" })]),
+        at(375, [element({ key: "night" })], "dark"),
+      ],
+      null
+    )
+    expect(rows.map((r) => r.wide)).toEqual([
+      expect.stringMatching(
+        /^width .* background rgb\(255, 255, 255\); dark color not drawn$/
+      ),
+      "dark color rgb(0, 0, 0); dark background rgb(255, 255, 255)",
+    ])
+  })
+
   it("drops inner rows past the cap, the deepest first, and never an outer one", () => {
     const elements = [
       element({ component: "a", key: "0" }),

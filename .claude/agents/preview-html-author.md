@@ -367,7 +367,8 @@ design.md.
 - Mark it everywhere it is drawn: in a screen reproduction and in its own cell, at rest and in
   another state.
 - A component inside another gets its own mark, and is then read under its own name only.
-- Every `###` heading that names a component needs at least one mark on something visible at rest.
+- Every `###` heading that names a component needs at least one mark on something visible at rest
+  at 1440px or 375px.
   When the design.md gives a state its own heading (`button-primary-pressed`), the mark goes on the
   demo drawn in that state beside the live one: a state only `:hover` or `:active` shows is not read.
 - Never put the mark on a frame element (`pv-` classes); it says which component this is, not which

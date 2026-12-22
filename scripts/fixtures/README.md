@@ -156,11 +156,12 @@ on.
 
 ## `component-values.html`
 
-A synthetic document for the component value table (#763). One marked bar holds a
-cell with a spacing and a radius of its own, a `display: none` box, a drawing with a
-shape in it, a second marked component inside a plain wrapper, and an element the dark
-theme alone puts in ahead of the cell. The self-check
-holds that the hidden box, the line break, the shape and the text outside a mark are not
-listed, that the inner component is listed under its own name only, and that the
-padding read is the one at rest, not the `:hover` one, and that the cell keeps its own dark colour although the inserted
-element moved it.
+A synthetic document for the component value table (#763), read in both themes. One
+marked bar holds a cell with a spacing and a radius of its own, a `display: none` box,
+a drawing with a shape in it, a second marked component inside a plain wrapper, an
+element the dark theme puts in ahead of the cell, and a tag the dark theme swaps. The
+self-check holds three things. The hidden box, the line break, the shape and the text
+outside a mark are not listed, and the inner component is listed under its own name
+only. The padding read is the one at rest, not the `:hover` one. The cell keeps its own
+dark colour although the inserted element moved it, and the swapped tag has one row
+with both colours.
