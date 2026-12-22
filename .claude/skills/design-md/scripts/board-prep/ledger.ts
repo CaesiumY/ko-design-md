@@ -165,7 +165,8 @@ const HEX_FORM =
 // A `#` and a run of hex digits standing as a hex would, of a length no colour
 // has: a digit dropped or added while copying. One or two decimal digits are
 // left alone, as they number things (`단계 #1`).
-const HEX_RUN = /(?<![0-9A-Za-z_&])#([0-9A-Fa-f]+)(?![0-9A-Za-z_]|-[0-9A-Za-z_])/g
+const HEX_RUN =
+  /(?<![0-9A-Za-z_&])#([0-9A-Fa-f]+)(?![0-9A-Za-z_]|-[0-9A-Za-z_])/g
 const isMisshapenHex = (digits: string) =>
   ![3, 4, 6, 8].includes(digits.length) && !/^\d{1,2}$/.test(digits)
 const READABLE_CALLS = "rgba?|hsla?|hwb|lab|lch|oklab|oklch|color"

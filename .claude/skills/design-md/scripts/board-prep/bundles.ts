@@ -161,7 +161,11 @@ export function planBundles(
       if (size + count > limit) close()
       if (count <= limit) {
         for (const f of own)
-          add(angle.id, f.file, f.claims.map((c) => c.id))
+          add(
+            angle.id,
+            f.file,
+            f.claims.map((c) => c.id)
+          )
         continue
       }
       // Each piece takes the same positions from every read, as many as fit;
@@ -171,7 +175,11 @@ export function planBundles(
       for (let at = 0; at < longest; at += step) {
         close()
         for (const f of own)
-          add(angle.id, f.file, f.claims.slice(at, at + step).map((c) => c.id))
+          add(
+            angle.id,
+            f.file,
+            f.claims.slice(at, at + step).map((c) => c.id)
+          )
       }
     }
     close()
