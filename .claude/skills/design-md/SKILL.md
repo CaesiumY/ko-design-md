@@ -155,7 +155,7 @@ cd "${repo_root}" && pnpm build:oklch-table \
   "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
 ```
 
-When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` or `color(srgb …)` colour the ledger carries (`oklch()` as written, the rest converted), with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` or `color(srgb …)` colour the ledger carries (`oklch()` as written, the rest converted), with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer, and Stage 9a to the preview author. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
 
 ## Stage 6 — Draft + design.md review loop
 
@@ -292,6 +292,8 @@ slug: {slug}
 name: {brand_name}
 lang: ko
 design_md_path: {abs path}/services/{slug}.md
+oklch_table_path: {cache_dir}/oklch-table.md
+decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 runtime_tokens_path: {abs path}/public/preview/_runtime/tokens.css
 runtime_iframe_path: {abs path}/public/preview/_runtime/iframe.js
 runtime_frame_path: {abs path}/public/preview/_runtime/frame.css

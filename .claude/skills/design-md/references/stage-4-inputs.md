@@ -94,7 +94,7 @@ The local files are the board. Do not fetch it back from the artifact it was pub
 
 When `answer` prints a `LOGO` line (the logo waited for approval, step 3 of Stage 4a), that file is the user's pick: set `logo_asset_path` to it and run Stage 4a steps 1 and 4 now, so the logo is placed only after the approval.
 
-**Carry the built board forward.** Set `board_source_paths` to every file under `board-prep/board-src/project/`, listed one by one (the artboards and `canvas.json`), and `decisions_path` to the `approved-decisions.md` it printed. Stage 6 hands `decisions_path` to the draft author and reviewer, who follow those decisions without asking again.
+**Carry the built board forward.** Set `board_source_paths` to every file under `board-prep/board-src/project/`, listed one by one (the artboards and `canvas.json`), and `decisions_path` to the `approved-decisions.md` it printed. Stage 6 hands `decisions_path` to the draft author and reviewer, who follow those decisions without asking again, and Stage 9a to the preview author.
 
 #### A board the user brought
 

@@ -1,7 +1,8 @@
 // Board prep, board approval: the hash of the board the user approved, the
 // decision table shown with it, the choices the user made, and the approved
-// decisions document the draft author and reviewer follow. A board whose
-// files change after approval hashes differently, so the next call asks again.
+// decisions document the draft author, its reviewer and the preview author
+// follow. A board whose files change after approval hashes differently, so the
+// next call asks again.
 
 import { createHash } from "node:crypto"
 import { checkDecisions } from "./board-list"

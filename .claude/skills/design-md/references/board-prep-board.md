@@ -23,7 +23,7 @@
 | `board-prep/board-render/out/{name}/{name}.png`         | `pnpm board-prep:render`       | 한 장의 화면, 루트 크기 그대로                |
 | `board-prep/published/` | 메인 대화 | 게시한 아티팩트에서 다시 받은 파일. 로컬과 같은지 맞대는 데만 쓴다 |
 | `board-prep/approval.json` | `pnpm board-prep:approve answer` | 승인 파일. 승인한 보드 파일의 해시와 고른 결정 |
-| `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자와 검토자에게 `decisions_path` 로 넘어간다 |
+| `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자, 초안 검토자, 프리뷰 저자에게 `decisions_path` 로 넘어간다 |
 | `board-prep/board-review/review-args.json` | `pnpm board-prep:review-prep` | 검수 워크플로의 인자. 축마다의 일감 목록 |
 | `board-prep/board-review/board-values.json` | `pnpm board-prep:review-prep` | 장마다 적힌 값 정본 key 와, 값 정본에도 장식 색 목록에도 없는 색 |
 | `board-prep/board-review/board-review-{n}.json` | 검수 워크플로의 합치기 에이전트, 마지막에. 사용자의 "고치고 다시"는 `pnpm board-prep:revise user` | 회차별 검수 파일. 장별 지적과 막는지 여부, 축별 통과, 결정별 정책 판정 |
