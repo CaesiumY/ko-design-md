@@ -10,6 +10,7 @@
 // original and the lenses' reasons. Only adopted rows count; a refuted or
 // unverified row is no evidence.
 
+import { tableCarries } from "../oklch-table/table"
 import { roundFolder } from "./research"
 
 /** The four grades a value carries, fixed by the spec. */
@@ -283,7 +284,15 @@ export function checkLedger(
     for (const piece of carried(entry)) {
       const { colours, unreadable } = colourForms(piece)
       for (const { written, spelling } of colours)
-        if (!known.has(spelling))
+        if (!tableCarries(written))
+          block(
+            "color",
+            `${written}: the colour table cannot carry this colour form, so the ` +
+              "draft could not use it; write the colour as the evidence writes it " +
+              "in a form the table carries: a hex, rgb(), hsl(), oklab(), oklch() " +
+              "or color(srgb …) of plain numbers in range"
+          )
+        else if (!known.has(spelling))
           block(
             "color",
             `${written} is not in the evidence of ${ids.join(", ")}`

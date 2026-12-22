@@ -151,6 +151,53 @@ describe("colour table: values", () => {
     ].join("\n")
     expect(rowsOf(buildOklchTable(research))).toEqual([])
   })
+
+  // hsl(210 50% 40%), color(srgb 0.2 0.4 0.6) and rgb(51.0 …) are all #336699
+  // by the CSS definitions, so each must convert to that hex's row.
+  it("converts hsl(), color(srgb …) and decimal rgb() as their hex", () => {
+    const rows = Object.fromEntries(
+      rowsOf(
+        buildOklchTable(
+          "#336699 hsl(210, 50%, 40%) HSLA(210deg 50% 40% / .5) color(srgb 0.2 0.4 0.6) rgb(51.0 102.0 153.0)"
+        )
+      )
+    )
+    const hex = defined(rows["#336699"], "the hex row")
+    expect(rows).toEqual({
+      "#336699": hex,
+      "hsl(210,50%,40%)": hex,
+      "hsla(210deg 50% 40%/.5)": hex.replace(")", " / 50%)"),
+      "color(srgb 0.2 0.4 0.6)": hex,
+      "rgb(51,102,153)": hex,
+    })
+  })
+
+  it("keeps a decimal rgb() channel in the row's spelling", () => {
+    expect(rowsOf(buildOklchTable("rgb(0 128.5 255)"))).toEqual([
+      ["rgb(0,128.5,255)", expect.stringMatching(/^oklch\(/)],
+    ])
+  })
+
+  // OKLCH is oklab's L with chroma hypot(a, b) and hue atan2(b, a).
+  it("converts oklab() and carries oklch() as written", () => {
+    const table = buildOklchTable(
+      "oklab(0.6 0.1 0) oklab(0.6 0 0.1 / 25%) oklch(0.62 0.19 255) OKLCH(62% 0.19 255.5deg / 0.5)"
+    )
+    expect(Object.fromEntries(rowsOf(table))).toEqual({
+      "oklab(0.6 0.1 0)": "oklch(0.600 0.100 0)",
+      "oklab(0.6 0 0.1/25%)": "oklch(0.600 0.100 90 / 25%)",
+      "oklch(0.62 0.19 255)": "oklch(0.62 0.19 255)",
+      "oklch(62% 0.19 255.5deg/0.5)": "oklch(0.62 0.19 255.5 / 50%)",
+    })
+  })
+
+  // Converting these needs a white point or gamut step the table does not
+  // take, so the value ledger check blocks them before the table is built.
+  it("gives no row to lab(), lch(), hwb() or a color() space other than srgb", () => {
+    const research =
+      "lab(52% 40 -20) lch(52% 45 330) hwb(210 20% 40%) color(display-p3 1 0.4 0) color(srgb 1.2 0 0)"
+    expect(rowsOf(buildOklchTable(research))).toEqual([])
+  })
 })
 
 // The table built from the value ledger: its colours, the keys that carry each

@@ -6,6 +6,7 @@ import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER_CHECK,
   readRepoFile,
 } from "../../../../../src/lib/skill-asset-paths"
+import { buildLedgerOklchTable } from "../oklch-table/table"
 import {
   adoptedEvidence,
   checkLedger,
@@ -217,7 +218,7 @@ describe("board-prep value ledger check, colour forms", () => {
     ["rgb(244, 102, 0)", "computed rgb(244, 102, 0)"],
     ["rgba(0,0,0,0.5)", "scrim rgba(0, 0, 0, 0.5)"],
     ["hsl(24 100% 48%)", "hsl( 24  100% 48% )"],
-    ["color(display-p3 1 0.4 0)", "Color(Display-P3 1 0.4 0)"],
+    ["color(srgb 1 0.4 0)", "Color(SRGB 1 0.4 0)"],
     ["#fff", "바탕 #FFF"],
     ["#F46600CC", "#f46600cc 로 칠한다"],
     ["#000000@0.5", "dim #000000@0.5"],
@@ -231,7 +232,7 @@ describe("board-prep value ledger check, colour forms", () => {
     ["rgb(244, 102, 0)", "#F46600"],
     ["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.5)"],
     ["hsl(24 100% 48%)", "hsl(24 100% 47%)"],
-    ["color(display-p3 1 0.4 0)", "color(srgb 1 0.4 0)"],
+    ["color(srgb 1 0.4 0)", "color(srgb 1 0.4 0.1)"],
     ["#ffe", "#FFF"],
     ["#F46600", "#F46600CC"],
     ["#F46600CC", "#F46600"],
@@ -252,6 +253,54 @@ describe("board-prep value ledger check, colour forms", () => {
     const blocks = blocksFor(value, value)
     expect(blocks).toMatchObject([{ rule: "color" }])
     expect(defined(blocks[0], "the block").message).toContain("cannot check")
+  })
+
+  it.each([
+    "lab(52% 40 -20)",
+    "lch(52% 45 330)",
+    "hwb(210 20% 40%)",
+    "color(display-p3 1 0.4 0)",
+    "rgb(100% 0% 0%)",
+    "rgba(0, 0, 0, 1.5)",
+  ])("blocks %s, a colour the colour table cannot carry", (value) => {
+    const blocks = blocksFor(value, value)
+    expect(blocks).toMatchObject([{ rule: "color" }])
+    expect(defined(blocks[0], "the block").message).toContain(
+      "the colour table cannot carry"
+    )
+  })
+
+  // The draft may use only colours the table has a row for, so a colour the
+  // check passes and the table drops would pass here and be blocked there.
+  it("passes only colours the ledger's colour table gives a row", () => {
+    const values = [
+      "#1A2B3C",
+      "#000000@0.5",
+      "oklch(0.62 0.19 255)",
+      "OKLCH(62% 0.19 255deg / 50%)",
+      "oklab(0.6 -0.05 0.1)",
+      "hsl(210, 50%, 40%)",
+      "hsla(210 50% 40% / .5)",
+      "color(srgb 0.2 0.4 0.6)",
+      "rgb(0 128.5 255)",
+      "rgba(0,0,0,0.15)",
+      "lab(52% 40 -20)",
+      "lch(52% 45 330)",
+      "hwb(210 20% 40%)",
+      "color(display-p3 1 0.4 0)",
+      "color(srgb 1.2 0 0)",
+      "rgb(300 0 0)",
+    ]
+    const entries = values.map((value, i) =>
+      entry({ key: `k${i}`, value, ids: ["web-c001"] })
+    )
+    const { blocks } = checkLedger(entries, evidence(values.join("\n")))
+    const blocked = new Set(blocks.map((b) => b.key))
+    const passed = entries.filter((e) => !blocked.has(e.key))
+    expect(passed.map((e) => e.value)).toEqual(values.slice(0, 10))
+    const table = buildLedgerOklchTable({ entries: passed })
+    for (const { key } of passed)
+      expect(table).toMatch(new RegExp(`\\| ${key} \\|`))
   })
 
   it("does not read a link's fragment as a colour", () => {

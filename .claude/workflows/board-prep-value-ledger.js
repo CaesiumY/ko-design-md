@@ -56,7 +56,7 @@ const COMMON = `근거 목록(절대 경로): ${L}/sources.json
 const ENTRY = `산출 형식(Write 로 저장). 파일 하나에 entries 배열:
 {"file":"<층 이름>","entries":[{"key":"<점으로 이은 고유 키>","section":"color | type | radius | spacing | shadow | layout | component | font","label":"보드에 보일 이름","value":"대표 값 하나(색이면 #RRGGBB, 치수면 4px 등)","props":{"<속성>":"<값>"},"detail":"부가 설명(선택)","grade":"발행 | 관측 | 스크린샷 판독 | 미확인","layer":"${LAYER_NAMES}","usage":"어디에 쓰이는지(클래스, 화면의 자리)","count":"빈도(선택, 문자열)","ids":["근거 id"],"source_url":"근거의 urls 가운데 하나"}]}
 - props 는 값이 여러 개인 항목(컴포넌트의 바탕, 글자, 테두리, 반경, 높이, 글자 크기 등)에만 쓴다.
-- value, props, detail 에 적는 모든 색 값(hex, 불투명도가 붙은 hex, rgb(), hsl(), oklch(), color() 같은 함수)은 ids 로 단 사실의 text 안에 글자 그대로 있어야 한다. 없거나, color-mix() 나 var() 처럼 글로 값을 알 수 없는 꼴이면 값 정본 전체가 막힌다. px, rem, em, % 치수도 근거에 글자 그대로 있어야 하고, 없으면 경고로 남는다.
+- value, props, detail 에 적는 모든 색 값(hex, 불투명도가 붙은 hex, rgb(), rgba(), hsl(), hsla(), oklab(), oklch(), color(srgb …))은 ids 로 단 사실의 text 안에 글자 그대로 있어야 한다. 없거나, color-mix() 나 var() 처럼 글로 값을 알 수 없는 꼴이거나, 색 변환표가 싣지 못하는 꼴(lab(), lch(), hwb(), srgb 밖의 color(), 채널을 % 로 적은 rgb())이면 값 정본 전체가 막힌다. 그런 색은 근거가 같은 색을 표가 싣는 꼴로 적었으면 그 꼴로 적는다. px, rem, em, % 치수도 근거에 글자 그대로 있어야 하고, 없으면 경고로 남는다.
 - key 는 층 안에서도 층 사이에서도 겹치지 않게 층 이름을 앞에 붙인다.
 - 보드 한 장에 다 실을 수 없을 만큼 많이 넣지 않는다. 디자인 언어를 보여 주는 데 필요한 것을 고른다.`
 

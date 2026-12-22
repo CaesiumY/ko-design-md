@@ -3,9 +3,10 @@
 // Usage:
 //   tsx oklch-table.ts <tokens.json> <research.md> <oklch-table.md> [<path>...]
 //
-// Converts the hex and rgb()/rgba() colours of the value ledger (board prep's
-// `tokens.json`) to OKLCH and writes them as a table; with no ledger written,
-// the colours of the research document instead. The paths after the three are
+// Converts the hex, rgb()/rgba(), hsl()/hsla(), oklab() and color(srgb …)
+// colours of the value ledger (board prep's `tokens.json`) to OKLCH, carries
+// its oklch() colours as written, and writes them as a table; with no ledger
+// written, the colours of the research document instead. The paths after the three are
 // a board the user brought (files, or folders read with everything under
 // them); with a ledger, their colours get rows too. A table that already exists
 // is kept, so a resumed run does not rebuild it; delete it when the research
