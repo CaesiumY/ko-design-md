@@ -21,7 +21,10 @@ const NETWORK =
 // Addresses a tag loads. `<a href>` is a link the reader follows, not a load,
 // `<link>` has its own check and a frame its own block.
 const SKIPPED_TAGS = new Set(["a", "link", "iframe", "object", "embed"])
-const LOADED = /\s(src|srcset|poster|href|xlink:href)\s*=\s*(["'])(.*?)\2/gi
+// A quoted value may run over lines (a srcset with a candidate per line); an
+// unquoted one ends at a space or the tag's end.
+const LOADED =
+  /\s(src|srcset|poster|href|xlink:href)\s*=\s*(?:(["'])([\s\S]*?)\2|([^\s"'>]+))/gi
 // `url(` not in script's `new URL(`.
 const CSS_URL = /(?<!\bnew\s+)\burl\(\s*(["']?)(.*?)\1\s*\)/gi
 const FONT_ADDRESS = /\.(?:woff2?|ttf|otf|eot)(?:[?#]|$)/i
@@ -42,6 +45,22 @@ const srcsetAddresses = (srcset: string) =>
     .split(",")
     .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
     .filter((address) => address !== "")
+
+// Each image-set( call up to its closing bracket, nested url() included.
+function imageSets(css: string): Array<string> {
+  const out: Array<string> = []
+  for (const m of css.matchAll(/\bimage-set\(/gi)) {
+    let depth = 0
+    for (let i = m.index + m[0].length - 1; i < css.length; i++) {
+      if (css[i] === "(") depth++
+      else if (css[i] === ")" && --depth === 0) {
+        out.push(css.slice(m.index, i + 1))
+        break
+      }
+    }
+  }
+  return out
+}
 
 /** What the artboard breaks, one line each; none for a file that passes. */
 export function checkArtboardFormat(html: string): Array<string> {
@@ -69,8 +88,9 @@ export function checkArtboardFormat(html: string): Array<string> {
     const name = /^<([\w:-]+)/.exec(tag)?.[1]?.toLowerCase() ?? ""
     // `<a>` and `<link>` are above; a frame is blocked whatever it loads.
     if (SKIPPED_TAGS.has(name)) continue
-    for (const [, attribute, , value] of tag.matchAll(LOADED)) {
+    for (const [, attribute, , quoted, bare] of tag.matchAll(LOADED)) {
       const attr = attribute?.toLowerCase()
+      const value = quoted ?? bare
       // A picture's own src has its own message below.
       if (name === "img" && attr === "src") continue
       if (name === "script" && attr === "src" && value === "./support.js")
@@ -86,9 +106,19 @@ export function checkArtboardFormat(html: string): Array<string> {
   const decoded = html
     .replace(/&quot;|&#39;|&#x27;/gi, '"')
     .replace(/@import\b[^;<]*;?/gi, "")
-  for (const [, , address] of decoded.matchAll(CSS_URL))
-    if (!allowedOrReported(address ?? "", true))
+  for (const [, , address] of decoded.matchAll(CSS_URL)) {
+    if (/^var\(/i.test(address ?? ""))
+      out.push(
+        `a url() whose address is a var(): the check cannot read the address, and ${NETWORK}`
+      )
+    else if (!allowedOrReported(address ?? "", true))
       out.push(`a url(${address}): ${NETWORK}`)
+  }
+  // image-set() also takes a bare quoted address, with no url( before it.
+  for (const set of imageSets(decoded))
+    for (const [, , address] of set.matchAll(/(["'])(.*?)\1/g))
+      if (!allowedOrReported(address ?? "", true))
+        out.push(`an image-set() address ${address}: ${NETWORK}`)
   for (const m of html.matchAll(FONT_FILE))
     out.push(
       `a font file (${m[1]}): the board does not load the brand's font files`

@@ -121,6 +121,14 @@ describe("artboard format check", () => {
       "/img/poster.jpg",
     ],
     [`<script src="https://cdn.test/x.js"></script>`, "https://cdn.test/x.js"],
+    [
+      `<img src="/_blob/a" srcset="/_blob/a 1x,\n  https://brand.test/b.png 2x" alt="">`,
+      "https://brand.test/b.png",
+    ],
+    [
+      `<picture><source srcset=https://brand.test/a.webp><img src="/_blob/a" alt=""></picture>`,
+      "https://brand.test/a.webp",
+    ],
   ])("blocks an address outside /_blob/ in %s", (markup, address) => {
     const html = sample.replace("<header", `${markup}<header`)
     expect(checkArtboardFormat(html)).toEqual([
@@ -144,6 +152,26 @@ describe("artboard format check", () => {
     expect(checkArtboardFormat(html)).toEqual([
       `an address https://fonts.gstatic.com/a.png: ${NETWORK}`,
       `a url(/img/a.png): ${NETWORK}`,
+    ])
+  })
+
+  it("blocks a bare address in an image-set() and passes an upload there", () => {
+    const html = sample.replace(
+      "<header",
+      `<div style='background:image-set("https://brand.test/a.png" 1x, "/_blob/b" 2x)'></div><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `an image-set() address https://brand.test/a.png: ${NETWORK}`,
+    ])
+  })
+
+  it("says it cannot read a url() whose address is a var()", () => {
+    const html = sample.replace(
+      "<header",
+      `<div style="background:url(var(--hero))"></div><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `a url() whose address is a var(): the check cannot read the address, and ${NETWORK}`,
     ])
   })
 
