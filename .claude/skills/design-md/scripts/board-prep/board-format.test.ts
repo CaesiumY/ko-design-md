@@ -165,6 +165,28 @@ describe("artboard format check", () => {
     ])
   })
 
+  it("reports an image-set() url() once and reads an image-set( that never closes", () => {
+    const html = sample.replace(
+      "<header",
+      `<div style='background:image-set(url("https://brand.test/a.png") 1x)'></div><style>.x{background:image-set("https://brand.test/b.png" 1x</style><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `a url(https://brand.test/a.png): ${NETWORK}`,
+      `an image-set() address https://brand.test/b.png: ${NETWORK}`,
+    ])
+  })
+
+  it("blocks an unquoted data: srcset and names an unquoted picture src", () => {
+    const html = sample.replace(
+      "<header",
+      `<picture><source srcset=data:image/png;base64,AAAA><img src=/img/a.png alt=""></picture><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `a picture at "/img/a.png": pictures come from the asset table's /_blob/ addresses`,
+      "a data: URI: the board writes no file contents into the html",
+    ])
+  })
+
   it("says it cannot read a url() whose address is a var()", () => {
     const html = sample.replace(
       "<header",

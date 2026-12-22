@@ -40,24 +40,31 @@ const allowedOrReported = (address: string, fontRuleReads: boolean) =>
 
 // The candidates of a srcset, each its address without the width or density.
 // An address with a comma is cut there and so is not an upload address.
+// A data: URI has commas of its own, and its own check below.
 const srcsetAddresses = (srcset: string) =>
-  srcset
-    .split(",")
-    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
-    .filter((address) => address !== "")
+  /^\s*data:/i.test(srcset)
+    ? [srcset.trim()]
+    : srcset
+        .split(",")
+        .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
+        .filter((address) => address !== "")
 
-// Each image-set( call up to its closing bracket, nested url() included.
+// Each image-set( call up to its closing bracket, or when it never closes up
+// to the end of its declaration, with its url() parts taken out: the url()
+// check reads those.
 function imageSets(css: string): Array<string> {
   const out: Array<string> = []
   for (const m of css.matchAll(/\bimage-set\(/gi)) {
     let depth = 0
+    let end = m.index + (/[;}<]|$/.exec(css.slice(m.index))?.index ?? 0)
     for (let i = m.index + m[0].length - 1; i < css.length; i++) {
       if (css[i] === "(") depth++
       else if (css[i] === ")" && --depth === 0) {
-        out.push(css.slice(m.index, i + 1))
+        end = i + 1
         break
       }
     }
+    out.push(css.slice(m.index, end).replace(CSS_URL, ""))
   }
   return out
 }
@@ -124,13 +131,15 @@ export function checkArtboardFormat(html: string): Array<string> {
       `a font file (${m[1]}): the board does not load the brand's font files`
     )
   for (const tag of html.match(/<img\b[^>]*>/gi) ?? []) {
-    const src = /\bsrc\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] ?? ""
+    const src = (
+      /\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)/i.exec(tag)?.[1] ?? ""
+    ).replace(/^["']|["']$/g, "")
     if (!src.startsWith(UPLOAD_PREFIX))
       out.push(
         `a picture at "${src}": pictures come from the asset table's ${UPLOAD_PREFIX} addresses`
       )
   }
-  if (/["'(\s]data:/i.test(html))
+  if (/["'(\s=]data:/i.test(html))
     out.push("a data: URI: the board writes no file contents into the html")
   for (const tag of ["iframe", "object", "embed"])
     if (new RegExp(`<${tag}\\b`, "i").test(html))
