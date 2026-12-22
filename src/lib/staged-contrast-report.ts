@@ -65,7 +65,7 @@ export interface PageOverflow {
   theme: Theme
   width: number
   overflowPx: number
-  /** Up to six of the elements that extend the page; can be empty. */
+  /** The first few elements that extend the page; can be empty. */
   culprits: Array<string>
 }
 
@@ -222,11 +222,12 @@ const OVERFLOW_GUIDANCE =
   "Repair per the author's Responsive & mobile-overflow guard — the usual root cause is a bare 1fr grid track flooring at its content min-content, so switch content tracks to minmax(0, 1fr), add a mobile grid-collapse @media rule, and put min-width: 0 on items wrapping fixed-width children. A layout fix belongs in the shared rules, not duplicated per theme scope."
 
 function overflowIssue(o: PageOverflow): MachineIssue {
-  // A pseudo-element can widen the page with no element past its edge.
+  // Text that spills out of its own box widens the page while every element's
+  // box stays inside it, and so does a pseudo-element.
   const offending =
     o.culprits.length > 0
       ? o.culprits.join(", ")
-      : "none among the elements, so look at the pseudo-elements"
+      : "no element's own box passes the edge, so look for text that cannot wrap (`white-space: nowrap`, a long unbroken string), a positioned element inside a clipped box, or a pseudo-element"
   return {
     severity: "warn",
     rule: STAGED_OVERFLOW_RULE,

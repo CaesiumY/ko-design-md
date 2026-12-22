@@ -490,6 +490,15 @@ describe("/design-md machine gates", () => {
       widths,
       "stage-9-observe-and-review.md must state the 9a3 widths"
     ).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
+
+    // The final report's lines say which widths a clean result covers.
+    const reported = [
+      ...skillBetween("## Stage 13", "\n## Stage ").matchAll(
+        /\d+(?:\/\d+){2,}/g
+      ),
+    ].map((m) => m[0])
+    expect(reported, "Stage 13 must state the widths").not.toEqual([])
+    expect(new Set(reported)).toEqual(new Set([widths]))
   })
 
   // The preview size gate measures brotli, with a raw backstop. The byte

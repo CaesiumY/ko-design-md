@@ -39,7 +39,7 @@ export function readPageOverflow(): OverflowReading {
       p = p.parentElement
     ) {
       const { overflowX } = getComputedStyle(p)
-      if (["hidden", "auto", "scroll"].includes(overflowX)) return true
+      if (["hidden", "clip", "auto", "scroll"].includes(overflowX)) return true
     }
     return false
   }

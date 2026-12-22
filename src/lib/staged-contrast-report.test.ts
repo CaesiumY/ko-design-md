@@ -639,11 +639,13 @@ describe("observedRender — a page wider than its viewport", () => {
     expect(render.observed.overflow).toEqual([])
   })
 
-  it("points past the elements when none of them reaches over the edge", () => {
+  it("says where else to look when no element's box passes the edge", () => {
     const { issues } = observeWide([
       { theme: "light", width: 375, overflowPx: 20, culprits: [] },
     ])
-    expect(defined(issues[0], "issues[0]").fix).toContain("pseudo-elements")
+    expect(defined(issues[0], "issues[0]").fix).toContain(
+      "text that cannot wrap"
+    )
   })
 
   it("sits ahead of the contrast items, outside their cap and their counts", () => {

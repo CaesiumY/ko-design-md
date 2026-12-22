@@ -18,7 +18,7 @@
   - `responsive_result = warn` → `반응형: ⚠️ 남은 가로 넘침 — {theme} @{width}px 에서 {overflowPx}px, 요소 {culprits} (저자에게 되돌린 횟수 {overflow_returns})`, one per entry of `render.observed.overflow`
   - `responsive_result = skipped` → `반응형: ⏭ 가로 넘침을 재지 않음 — {reason}`
 
-  The result comes from the loop, so it stands even when Stage 12 returned early on a port collision. The skipped line must not read like the ok line, for the reason given for the contrast lines above.
+  The result comes from Stage 9a3, so it stands even when Stage 12 returned early on a port collision. The skipped line must not read like the ok line, for the reason given for the contrast lines above.
 - Design-board cross-check (Stage 12) — pick the line by state:
   - `board_result = ok` → `보드 대조: ✅ 보드 토큰의 적용 위치·개수·형상이 관측과 일치`
   - `board_result = discrepancies` → `보드 대조: ⚠️ 적용 위치 불일치 {N}건 — {finding 한 줄씩}`
