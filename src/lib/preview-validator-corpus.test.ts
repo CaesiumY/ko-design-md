@@ -73,8 +73,8 @@ function slugs(): Array<string> {
     .sort()
 }
 
-// Every describe below reads the same reconstruction, and each one costs two
-// jsdom parses of the file — build it once per slug.
+// Every describe below reads the same reconstruction, and each one costs
+// several jsdom parses of the file — build it once per slug.
 const halvesCache = new Map<string, PreviewHalves>()
 function halvesOf(slug: string): PreviewHalves {
   const cached = halvesCache.get(slug)
