@@ -1742,13 +1742,9 @@ describe("the preview standard — a choice group the shared script does not run
       `<div class="tabs" role="img" aria-label="탭"><span>추천</span></div>`,
     ],
   ])("leaves alone radio buttons followed by a tab bar %s", (_what, bar) => {
-    expect(
-      issuesOf(
-        inSelection(
-          `<input type="radio" name="kind" checked><input type="radio" name="kind">${bar}`
-        )
-      )
-    ).toEqual([])
+    const radio = '<input type="radio" name="kind">'
+    expect(issuesOf(inSelection(`${radio}${radio}${bar}`))).toEqual([])
+    expect(issuesOf(inSelection(`${radio}${bar}`))).toEqual([])
   })
 
   it("does not read the name of <body> for a group right under it", () => {

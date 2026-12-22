@@ -1045,9 +1045,9 @@ export function previewStandardProblems(
   // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
   // names a tab's panel), or an element around it does, or a <label for>
   // that points at it does. The element right after a radio, where the shape of
-  // a hidden one is drawn, counts only when it names one after every radio of
-  // the group: what follows the last radio alone may be no shape of its. So a
-  // real radio group in a tab's panel is still stopped when an element further
+  // a hidden one is drawn, counts only when it names one after every radio of a
+  // group of two or more: what follows the last radio alone may be no shape of
+  // its. So a real radio group in a tab's panel is still stopped when an element further
   // out names the tab bar. A role is read as a browser reads it
   // (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
@@ -1070,7 +1070,7 @@ export function previewStandardProblems(
     }
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
-    const shapesNameTabs = new Map<string, boolean>()
+    const shapesNameTabs = new Map<string, Array<boolean>>()
     const labelsFor = new Map<string, Array<El>>()
     everyElement(tree, (el) => {
       const target = el.tag === "label" ? el.attrs.get("for") : undefined
@@ -1095,19 +1095,21 @@ export function previewStandardProblems(
               [el, ...around, ...labels].some(namesTabOrSegment)
           )
           const next = els.at(at + 1)
-          shapesNameTabs.set(
-            name,
-            (shapesNameTabs.get(name) ?? true) &&
-              next !== undefined &&
-              namesTabOrSegment(next)
-          )
+          shapesNameTabs.set(name, [
+            ...(shapesNameTabs.get(name) ?? []),
+            next !== undefined && namesTabOrSegment(next),
+          ])
         }
         walk(el.children, [...around, el])
       }
     }
     walk(tree, [])
+    const drawnAsTabs = (name: string): boolean => {
+      const shapes = shapesNameTabs.get(name) ?? []
+      return shapes.length > 1 && shapes.every(Boolean)
+    }
     const tabRadioGroups = [...radioInTabs]
-      .filter(([name, inTabs]) => inTabs || shapesNameTabs.get(name) === true)
+      .filter(([name, inTabs]) => inTabs || drawnAsTabs(name))
       .map(([name]) => `the radio buttons name="${name}"`)
     const all = [...groups, ...tabRadioGroups]
     if (all.length > 0)
