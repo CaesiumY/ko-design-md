@@ -73,7 +73,7 @@ export interface PageOverflow {
   theme: Theme
   width: number
   overflowPx: number
-  /** The first few elements that extend the page; can be empty. */
+  /** The first few elements past the viewport's right edge; can be empty. */
   culprits: Array<string>
 }
 

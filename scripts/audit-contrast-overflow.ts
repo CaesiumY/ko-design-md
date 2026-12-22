@@ -14,7 +14,10 @@
 export interface OverflowReading {
   /** How far the document runs past the viewport. 0 when it fits. */
   overflowPx: number
-  /** The elements that extend the page, by tag and first two classes. */
+  /**
+   * The first elements that reach past the viewport's right edge, by tag and
+   * first two classes.
+   */
   culprits: Array<string>
 }
 
