@@ -15,7 +15,7 @@
   The floor is `MIN_TEXT_ELEMENTS`; the line names it as "CI 하한" rather than copying its number. `{short}` is each theme the thin item's `fix` names with how many it is short, in Korean (`라이트 10개 모자람`). Put that item's `fix` on the next line, indented, instead of in the warn list below. With `render_result = empty` the counts are 0 because nothing was collected, so add `(수집된 글자 0개 — 수집기가 프리뷰에 닿지 못했을 수 있음)`: CI may read the same preview differently. The skipped line must not read like the ok line, for the reason given for the contrast lines above.
 - Responsive verification (Stage 9a3, the same machine report) — pick the line by state:
   - `responsive_result = ok` → `반응형: ✅ 라이트·다크 × 375/768/976/1440 가로 넘침 없음 (저자에게 되돌린 횟수 {overflow_returns})`
-  - `responsive_result = warn` → `반응형: ⚠️ 남은 가로 넘침 — {theme} @{width}px 에서 {overflowPx}px, 요소 {culprits} (저자에게 되돌린 횟수 {overflow_returns})`, one per entry of `render.observed.overflow`
+  - `responsive_result = warn` → `반응형: ⚠️ 남은 가로 넘침 — {theme} @{width}px 에서 {overflowPx}px, 요소 {culprits} (저자에게 되돌린 횟수 {overflow_returns})`, one per entry of `render.observed.overflow`. When `culprits` is empty, write `요소는 짚지 못함(줄바꿈 못 하는 글자, 잘린 상자 안의 위치 지정 요소, 의사 요소를 살펴볼 것)` in place of `요소 {culprits}`
   - `responsive_result = skipped` → `반응형: ⏭ 가로 넘침을 재지 않음 — {reason}`
 
   The result comes from Stage 9a3, so it stands even when Stage 12 returned early on a port collision. The skipped line must not read like the ok line, for the reason given for the contrast lines above.

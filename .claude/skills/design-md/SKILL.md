@@ -318,7 +318,7 @@ cd "${repo_root}" && pnpm validate:previews \
 
 It hard-checks the structural rubric items (data-theme/lang, absolute runtime paths, foreign scripts, transfer size, hero logo src, catalog disclosure strip) plus two content rules — a swatch catalog (fill-only elements per theme, Item 2) and a type-scale showcase (design.md typography token names printed as visible text labels, Item 3) — and the preview standard (ADR 0015): the frame's link and markup, the zones in their order under their titles with the screens zone right after the hero, each cell's label and stage, no script of the preview's own, no selector naming the frame and no style rule that selects nothing. A staged preview is a new entry, so the standard blocks here exactly as it will once the file is placed under `public/preview/`. Size is weighed in brotli bytes, the form the site serves, with a raw cap kept only as a safety net against runaway generated markup. It also emits warn-level responsive heuristics plus an `oklch coverage` metric (`matched/total` per theme) in `metrics`.
 
-- **Exit 0** → proceed to 9a3, then 9b with the machine report path.
+- **Exit 0** → proceed to 9a3, then 9b with the machine report path, unless 9a3 sends a page overflow back to 9a first.
 - **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter K (max 2) that starts again at 0 for each M, and do not increment M. 9a3 spends the same K when it sends a page overflow back.
 - **K exhausted with blocks remaining** → run 9a3 and dispatch 9b anyway; the normal non-blocking loop rules take over.
 
