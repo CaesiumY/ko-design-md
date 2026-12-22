@@ -2,6 +2,7 @@
 // `import/order` rule enforces — moving `./swatch-card` below the `react` type
 // import fails `pnpm lint`. It reads backwards next to files that have no type
 // imports, so it keeps getting flagged in review; it is not a style choice.
+import { CaretDownIcon } from "@/components/ui/icons"
 import {
   MIN_COLLAPSE,
   curateColors,
@@ -145,18 +146,7 @@ function MoreDetails({
         className="text-meta-caps flex w-fit cursor-pointer list-none items-center gap-2 border px-3.5 py-2.5 text-foreground transition-colors hover:bg-ghost [&::-webkit-details-marker]:hidden"
         style={{ borderColor: "var(--rule-strong)" }}
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-          className="size-3.5 transition-transform duration-200 group-open/disc:rotate-180"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <CaretDownIcon className="size-3.5 transition-transform duration-200 group-open/disc:rotate-180" />
         <span className="group-open/disc:hidden">
           {count} more {label}
         </span>

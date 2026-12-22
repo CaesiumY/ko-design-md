@@ -1,42 +1,11 @@
 import { Dialog } from "@base-ui/react/dialog"
 
+import { CloseIcon, PlusIcon } from "@/components/ui/icons"
 import { GITHUB_REPO_URL } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
 
 const PROPOSE_ISSUE_URL = `${GITHUB_REPO_URL}/issues/new?template=new-catalog-entry.yml`
 const CONTRIBUTE_GUIDE_URL = `${GITHUB_REPO_URL}/blob/main/CONTRIBUTING.md#1-새-항목-추가-권장-design-md-스킬-사용`
-
-function PlusIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  )
-}
-
-function CloseIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M6 6l12 12M18 6l-12 12" />
-    </svg>
-  )
-}
 
 export function ContributeDialog() {
   return (
