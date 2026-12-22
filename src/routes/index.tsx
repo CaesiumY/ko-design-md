@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
+import { getEntrySummaries } from "@/lib/entry-catalog"
+import { CATEGORIES } from "@/lib/content-types"
+import { buildHomeSeo } from "@/lib/seo"
 import { HomeHero } from "./-home/components/hero"
 import { CategorySidebar } from "./-home/components/category-sidebar"
 import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
 import type { Category } from "@/lib/content-types"
-import { getEntrySummaries } from "@/lib/entry-catalog"
-import { CATEGORIES } from "@/lib/content-types"
-import { buildHomeSeo } from "@/lib/seo"
 
 interface HomeSearch {
   cat?: Category

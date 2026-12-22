@@ -7,8 +7,8 @@ import {
   createRouter,
 } from "@tanstack/react-router"
 import { afterEach, describe, expect, it } from "vitest"
-import { SiteFooter } from "./footer"
 import { STATIC_PAGE_PATHS } from "@/lib/site-config"
+import { SiteFooter } from "./footer"
 
 afterEach(cleanup)
 

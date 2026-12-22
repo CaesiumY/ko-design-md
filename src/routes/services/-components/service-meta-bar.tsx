@@ -1,6 +1,6 @@
+import { getCategoryStyle } from "@/lib/category-style"
 import { ViewCountBadge } from "./view-count-badge"
 import type { ServiceFrontmatter } from "@/lib/content-types"
-import { getCategoryStyle } from "@/lib/category-style"
 
 // The detail header's breadcrumb / meta row. Separate from ServiceMeta so the
 // right-aligned meta group (view-count badge + last-updated) can be tested in
