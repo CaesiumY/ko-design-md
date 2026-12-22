@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { ListViewCount } from "./list-view-count"
 import { ServiceLogo } from "./service-logo"
 import type { ServiceFrontmatter, ServiceSummary } from "@/lib/content-types"
-import type { ViewCounts } from "@/lib/view-counts.functions"
+import type { CountsSource } from "../home-view-counts"
 
 interface Props {
   doc: ServiceSummary
@@ -15,7 +15,11 @@ interface Props {
    * fills this in via `useEffect` after mount, avoiding hydration mismatch.
    */
   nowMs: number | null
-  viewCounts: Promise<ViewCounts | null>
+  viewCounts: CountsSource
+  /** The order the list is in: the number's meaning and the stronger value. */
+  sortedBy: "views" | "added"
+  /** Whether a number may fade in when it arrives. */
+  fadeCounts: boolean
 }
 
 const UPDATED_WINDOW_DAYS = 7
@@ -122,10 +126,17 @@ export function ServiceListRow({
   totalCount,
   nowMs,
   viewCounts,
+  sortedBy,
+  fadeCounts,
 }: Props) {
   const { name, slug, logo } = doc.frontmatter
   const { date, isUpdated } = deriveListRowMeta(doc.frontmatter, nowMs)
-  const pageNo = formatServiceListNumber(index, totalCount)
+  const pageNo =
+    sortedBy === "views"
+      ? formatRank(index, totalCount)
+      : formatServiceListNumber(index, totalCount)
+  // Only the phone layout, which has no column header to say what sorts it.
+  const strong = "font-semibold text-foreground"
 
   return (
     <Link
@@ -168,6 +179,7 @@ export function ServiceListRow({
           <ListViewCount
             counts={viewCounts}
             slug={slug}
+            fade={fadeCounts}
             className="min-w-[6ch]"
           />
         </span>
@@ -203,12 +215,18 @@ export function ServiceListRow({
               counts={viewCounts}
               slug={slug}
               prefix="조회 "
-              className="min-w-[calc(2em+7ch)]"
+              fade={fadeCounts}
+              className={cn(
+                "min-w-[calc(2em+7ch)]",
+                sortedBy === "views" && strong
+              )}
             />
             {date && (
               <>
                 <span aria-hidden>·</span>
-                <span>{date}</span>
+                <span className={cn(sortedBy === "added" && strong)}>
+                  {date}
+                </span>
               </>
             )}
           </span>

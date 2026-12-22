@@ -3,17 +3,24 @@ import { createFileRoute } from "@tanstack/react-router"
 import { getEntrySummaries } from "@/lib/entry-catalog"
 import { CATEGORIES } from "@/lib/content-types"
 import { buildHomeSeo } from "@/lib/seo"
-import { loadViewCounts } from "@/lib/view-counts.functions"
 import { HomeHero } from "./-home/components/hero"
 import { CategorySidebar } from "./-home/components/category-sidebar"
 import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
+import { SortButtons, ViewsColumnSort } from "./-home/components/sort-controls"
+import { parseHomeSort } from "./-home/home-sort"
+import { readHomeViewCounts } from "./-home/home-view-counts"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
+import { useListOrder } from "./-home/hooks/use-list-order"
+import { rankByViews } from "./-home/rank-by-views"
 import type { Category } from "@/lib/content-types"
+import type { HomeSort } from "./-home/home-sort"
+import type { ListOrder } from "./-home/hooks/use-list-order"
 
 interface HomeSearch {
   cat?: Category
   q?: string
+  sort?: HomeSort
 }
 
 // Which search params narrow the catalogue list, which is the question the home
@@ -27,6 +34,7 @@ interface HomeSearch {
 const NARROWS_MAP: Record<keyof HomeSearch, boolean> = {
   cat: true,
   q: true,
+  sort: false,
 }
 
 function isFiltered(search: HomeSearch): boolean {
@@ -36,6 +44,35 @@ function isFiltered(search: HomeSearch): boolean {
 }
 
 export const Route = createFileRoute("/")({
+  // eslint-disable-next-line no-restricted-syntax -- URL search params are untyped external input.
+  validateSearch: (raw: Record<string, unknown>): HomeSearch => {
+    const cat =
+      typeof raw.cat === "string" &&
+      (CATEGORIES as ReadonlyArray<string>).includes(raw.cat)
+        ? (raw.cat as Category)
+        : undefined
+    const q = typeof raw.q === "string" && raw.q.length > 0 ? raw.q : undefined
+    return { cat, q, sort: parseHomeSort(raw.sort) }
+  },
+  // Above `head`: TypeScript reads the loader's return type from the order here.
+  //
+  // Summaries, never whole docs: a loader's return value is serialized into the
+  // SSR hydration stream verbatim, and this page renders no entry body. The
+  // summaries are built at build time (docs/adr/0018).
+  //
+  // In added order `viewCounts` is a promise on purpose: the list goes out at
+  // once and the numbers follow in the same response.
+  //
+  // The sort comes from `location`, not `loaderDeps`: a sort there is part of the
+  // match's identity, so each change of order would ask for the counts again and
+  // blank the numbers on screen.
+  loader: async ({ location }) => {
+    const search = location.search as { sort?: HomeSort }
+    return {
+      services: getEntrySummaries(),
+      ...(await readHomeViewCounts(parseHomeSort(search.sort))),
+    }
+  },
   // Reads the validated search, where an unknown `cat` and an empty `q` are
   // undefined, so those URLs render the full list and stay indexable.
   head: ({ match }) =>
@@ -45,35 +82,16 @@ export const Route = createFileRoute("/")({
       // `/`, so the list it advertises has to be `/`'s list.
       services: getEntrySummaries(),
     }),
-  // eslint-disable-next-line no-restricted-syntax -- URL search params are untyped external input.
-  validateSearch: (raw: Record<string, unknown>): HomeSearch => {
-    const cat =
-      typeof raw.cat === "string" &&
-      (CATEGORIES as ReadonlyArray<string>).includes(raw.cat)
-        ? (raw.cat as Category)
-        : undefined
-    const q = typeof raw.q === "string" && raw.q.length > 0 ? raw.q : undefined
-    return { cat, q }
-  },
   component: HomePage,
-  // Summaries, never whole docs: a loader's return value is serialized into the
-  // SSR hydration stream verbatim, and this page renders no entry body. The
-  // summaries are built at build time (docs/adr/0018).
-  //
-  // `viewCounts` is a promise on purpose: the list goes out at once and the
-  // numbers follow in the same response.
-  loader: () => ({
-    services: getEntrySummaries(),
-    viewCounts: loadViewCounts(),
-  }),
 })
 
 function HomePage() {
   const { services, viewCounts: latestCounts } = Route.useLoaderData()
   // Coming back to the home shows the last numbers at once while the loader
   // fetches new ones. Deferred, the old numbers stay up until those arrive.
-  const viewCounts = useDeferredValue(latestCounts)
+  const order = useListOrder(useDeferredValue(latestCounts))
   const filter = useFilteredServices(services)
+  const rows = rankByViews(filter.filtered, order.ranking?.counts ?? null)
   // Decide the Updated-badge reference time only after mount so SSR HTML and
   // the first hydration render agree (both render no badge). The badge fades
   // in on the next paint without a hydration warning.
@@ -115,22 +133,26 @@ function HomePage() {
                 className="mb-3"
               />
 
-              <ColumnHeader />
+              <SortButtons order={order} />
+
+              <ColumnHeader order={order} />
 
               <div>
-                {filter.filtered.length === 0 ? (
+                {rows.length === 0 ? (
                   <p className="py-12 text-sm text-muted-foreground">
                     일치하는 항목이 없습니다.
                   </p>
                 ) : (
-                  filter.filtered.map((doc, i) => (
+                  rows.map((doc, i) => (
                     <ServiceListRow
                       key={doc.frontmatter.slug}
                       doc={doc}
                       index={i + 1}
-                      totalCount={filter.filtered.length}
+                      totalCount={rows.length}
                       nowMs={nowMs}
-                      viewCounts={viewCounts}
+                      viewCounts={order.viewCounts}
+                      sortedBy={order.ranking ? "views" : "added"}
+                      fadeCounts={!order.reordered}
                     />
                   ))
                 )}
@@ -143,7 +165,7 @@ function HomePage() {
   )
 }
 
-function ColumnHeader() {
+function ColumnHeader({ order }: { order: ListOrder }) {
   return (
     <div
       className="text-meta-caps hidden grid-cols-[40px_minmax(180px,220px)_1fr_56px_72px_72px] items-center gap-4 border-b px-6 py-2 lg:grid"
@@ -153,7 +175,7 @@ function ColumnHeader() {
       <span>Brands</span>
       <span>Description</span>
       <span></span>
-      <span className="text-right">Views</span>
+      <ViewsColumnSort order={order} />
       <span className="text-right">Added</span>
     </div>
   )
