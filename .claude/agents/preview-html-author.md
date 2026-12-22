@@ -291,9 +291,10 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   thicker. Never an outer ring, and never the frame's outline back.
   Forced colours (Windows high contrast) erase every box-shadow and replace border and
   background colours. So when the focus of a switch, checkbox or radio is drawn by box-shadow
-  or a change of those colours alone, add an outline on keyboard focus (`:focus-visible`) to
-  the element that carries that focus (the element you draw, a real input styled with
-  `appearance: none`, the whole row) inside `@media (forced-colors: active)` and nowhere else.
+  or a change of those colours alone, outline the element that shows that focus (the element
+  you draw, a real input styled with `appearance: none`, the whole row) while the real input
+  has keyboard focus (`:focus-visible` on the input, which is not the element you draw when
+  the input is hidden), inside `@media (forced-colors: active)` and nowhere else.
   Put it where the design.md puts its focus: inside the element (a negative `outline-offset`)
   when that is an inner line or the design.md forbids an outer ring, outside otherwise (an
   outer ring, another form such as a border or background colour change, or no focus style
