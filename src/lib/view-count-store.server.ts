@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis"
+import { storeErrorKind } from "./store-error"
 
 // The only site code that knows view counts live in Redis (docs/adr/0026), so
 // moving to another store changes this file alone. It exports one write and one
@@ -35,7 +36,9 @@ async function ask<T>(
       })
     )
   } catch (error) {
-    console.warn("[view-counts] no answer from the store:", error)
+    console.warn(
+      `[view-counts] no answer from the store: ${storeErrorKind(error)}`
+    )
     return null
   }
 }
