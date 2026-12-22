@@ -30,9 +30,10 @@ function PrivacyPage() {
             그 주소로 직접 들어오거나 새로고침하면 서버 로그와 브라우저 방문
             기록에 남는다. 개인정보 문서의 절대 표현은 지킬 수 있는 범위로만 쓴다. */}
         <p>
-          카테고리 필터와 검색어는 주소창의{" "}
-          <code className="font-mono">?cat=</code> 과{" "}
-          <code className="font-mono">?q=</code> 에 담깁니다. 이 값을 따로
+          카테고리 필터, 검색어, 정렬은 주소창의{" "}
+          <code className="font-mono">?cat=</code>,{" "}
+          <code className="font-mono">?q=</code>,{" "}
+          <code className="font-mono">?sort=</code> 에 담깁니다. 이 값을 따로
           수집하거나 저장하지 않고, 분석 도구나 외부로 보내지도 않습니다.
         </p>
         <p>
