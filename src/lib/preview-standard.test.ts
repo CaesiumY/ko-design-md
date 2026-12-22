@@ -1636,6 +1636,10 @@ describe("the preview standard — a choice group the shared script does not run
       "radio buttons whose <label for> names a tab",
       `<div class="opts"><input id="k1" class="sr" type="radio" name="kind" checked><label for="k1" class="tab-item">추천</label><input id="k2" class="sr" type="radio" name="kind"><label for="k2" class="tab-item">인기</label></div>`,
     ],
+    [
+      "radio buttons whose drawn shape right after the input names a segment",
+      `<div class="opts"><label><input class="sr" type="radio" name="kind" checked><span class="seg-item">월</span></label><label><input class="sr" type="radio" name="kind"><span class="seg-item">년</span></label></div>`,
+    ],
   ])("stops %s, as a browser reads it", (_what, stage) => {
     finding(inNavigation(stage), "standard-choice-group")
   })
@@ -1704,6 +1708,41 @@ describe("the preview standard — a choice group the shared script does not run
       ).toEqual([])
     }
   )
+
+  it("leaves alone radio buttons followed by a tab's panel", () => {
+    expect(
+      issuesOf(
+        inSelection(
+          `<div class="opts"><input type="radio" name="kind" checked><div class="tab-panel">추천</div><input type="radio" name="kind"><div class="tab-panel">인기</div></div>`
+        )
+      )
+    ).toEqual([])
+  })
+
+  it("leaves alone radio buttons followed by a tab bar the shared script runs", () => {
+    expect(
+      issuesOf(
+        inSelection(
+          `<input type="radio" name="kind" checked><input type="radio" name="kind"><div class="tabs" data-pv-toggle="aria-selected"><button type="button" data-pv-option aria-selected="true">추천</button><button type="button" data-pv-option aria-selected="false">인기</button></div>`
+        )
+      )
+    ).toEqual([])
+  })
+
+  // The way up from a radio button stops short of <body>, whose own names say
+  // nothing about the group.
+  it("does not read the name of <body> for a group right under it", () => {
+    const groupUnder = (body: string, group = radios("opt", "opts")): string =>
+      pageWith(HERO, SCREENS, BUTTONS)
+        .replace("<body>", body)
+        .replace("</body>", `${group}</body>`)
+    expect(standardRules(groupUnder('<body class="tabs">'))).not.toContain(
+      "standard-choice-group"
+    )
+    expect(
+      standardRules(groupUnder("<body>", radios("tab", "tabs")))
+    ).toContain("standard-choice-group")
+  })
 
   it("still stops a tab bar of radio buttons whose name holds a panel word elsewhere", () => {
     finding(inNavigation(radios("tab", "tab-body")), "standard-choice-group")

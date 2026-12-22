@@ -23,7 +23,8 @@ Chromium 이 필요해 CI 에서는 **별도 `e2e` 잡**이다. 로컬은 `pnpm 
   Updated 배지가 붙으면 배지와 함께 들어가야 한다. 새 항목, 이름을 바꾼 항목, `last_updated` 를 바꿔 배지가 붙는
   항목이 모두 걸릴 수 있다. 막히면 목록 줄부터 고친다. 이름은 브랜드가 스스로 쓰는 짧은 이름이 있을 때만 그것으로
   바꾼다.
-- 프리뷰 틀 스펙(`e2e/tests/preview/specs/preview-frame.spec.ts`)은 예외로 슬러그와 class 를 적는다. 특정 프리뷰에서
+- 프리뷰 틀 스펙(`e2e/tests/preview/specs/preview-frame.spec.ts`)은 예외로 슬러그와 class, 보이는
+  글(예: 계좌번호), 계산된 스타일 값(예: box-shadow 문자열)을 적는다. 특정 프리뷰에서
   잃었던 폭이나 초점을 고정하고, 틀의 초점 윤곽선과 DESIGN.md 가 규정한 초점이 어떻게 만나는지를 실제 프리뷰로
   보이는 검사라 항목 목록에서 계산할 수 없다. 적는 슬러그는 그 회귀가 있었던 프리뷰와, 그 만남을 보이는 프리뷰뿐이다
   (`toss` 는 위의 기준점이다). 프리뷰를 열 때 `bySlug`(`e2e/support/catalog.ts`)로 항목을 먼저 읽어, 항목이 빠지면
