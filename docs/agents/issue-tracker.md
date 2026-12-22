@@ -9,6 +9,12 @@
 - **이슈 목록**: `gh issue list --state open --limit 1000 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[] | {author: .author.login, authorAssociation, body}]}]'` 에 `--label`·`--state` 필터를 맞춰 붙인다. 댓글의 결정을 따를지는 위 「이슈 읽기」처럼 작성자의 `authorAssociation` 으로 정한다. `--limit` 을 빼면 기본값 30건에서 **아무 표시 없이** 잘린다.
 - **이슈를 부모의 서브이슈로 붙이기**: `gh issue create --parent <parent> ...`, 또는 만든 뒤 `gh issue edit <parent> --add-sub-issue <child>`(`gh` 2.94+). 그보다 낡은 `gh` 는 `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`(아래 **블로킹**과 같은 database id). 서브이슈를 못 쓰면 자식 본문 맨 위에 `Part of #<parent>` 를 적는다.
 - **코멘트**: `gh issue comment <number> --body "..."`
+- **댓글이 바꾼 기준을 본문에도 옮기기**: 이슈를 분류하거나 결정을 적으며 단 댓글(Agent Brief 포함, 위 「이슈 읽기」가 따르라고 하는 작성자의 것)이 본문의 할 일이나 완료 기준을 좁히거나 바꾸거나 빼면, 댓글을 단 쪽이 바로 이어서 본문도 고친다. `CODING_STANDARDS.md` 「닫는 이슈」가 본문과 댓글의 기준을 모두 수용 기준으로 치므로, 본문에 옛 기준이 남으면 구현이 둘 가운데 하나를 어기게 된다. 댓글이 기준을 더하거나 본문의 열린 질문에 답했을 뿐, 본문의 할 일이나 기준과 어긋나지 않으면 본문은 그대로 두어도 된다.
+  - 본문 작성자의 권한(`gh api "repos/{owner}/{repo}/issues/<number>" --jq .author_association`)이 「이슈 읽기」의 셋 가운데 하나면, 바뀐 할 일이나 기준을 적은 줄을 댓글과 같은 뜻으로 고치고 그 곁에 따른 댓글의 링크를 한 줄로 단다. 뺀 기준은 그 자리에 뺐다는 말과 링크만 남긴다.
+  - 그 밖의 사람이 쓴 이슈면 작성자의 문장은 고치지 않고, 본문 맨 끝에 `메인테이너 주: <어느 기준>은 <댓글 링크>대로 바뀌었다.` 한 줄을 더한다. 링크한 댓글이 「이슈 읽기」가 따르라고 하는 작성자의 것이고 그 기준을 실제로 바꿨으면, 이 줄로 본문의 그 기준은 고쳐진 것으로 친다.
+  - 고치기 직전에 본문을 파일로 다시 받아 그 줄만 바꾸고 `gh issue edit <number> --body-file <파일>` 로 올린다. GraphQL 이 막힌 환경에서는 아래 REST 의 이슈 명령으로 받고 `gh api --method PATCH "repos/{owner}/{repo}/issues/<number>" -F body=@<파일>` 로 올린다.
+  - 이 항목은 이미 내린 결정을 본문에 옮기는 법이고, 기준을 바꿔도 된다는 허락이 아니다. 구현을 시작한 뒤 리뷰 지적이 기준과 부딪치면 `CODING_STANDARDS.md` 「수정 커밋」을 따르고, 거기서 본문을 고칠 때는 위의 방법으로 한다.
+  - 근거: #1117 은 Agent Brief 가 본문의 할 일을 좁혔는데 본문은 그대로여서, PR #1126 의 로컬 리뷰어에게 브리프가 이긴다고 따로 알려야 했다(#1128).
 - **라벨 붙이기 / 떼기**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **닫기**: `gh issue close <number> --comment "..."`
 
@@ -48,7 +54,12 @@ GitHub 은 이슈와 PR 이 번호 공간을 공유하므로 `#42` 만으로는 
 
 ## 스킬이 "이슈 트래커에 발행하라" 고 할 때
 
-GitHub 이슈를 만든다.
+GitHub 이슈를 만든다. 그때 두 가지를 본다.
+
+- **가리키는 자료**: 본문이나 댓글이 정본이나 근거로 가리키는 파일(대상 목록, 측정 원자료 등)은 티켓을 집는 세션이 닿을 수 있어야 한다. 원격 저장소에 없는 파일이면 발행할 때 그 이슈의 댓글에 붙이거나 저장소에 커밋해 올린다. 커서 붙이기 어려우면 티켓이 쓰는 부분(파일 목록과 수 등)만 붙인다. 저장소 기준의 로컬 경로(`.claude/cache/…`)는 덧붙여 적어도 되지만 그것만 가리키지 않는다. 댓글과 커밋은 누구나 보므로 공개해도 되는 것만 붙인다. 개인 경로(사용자 폴더 이름이 든 것), 계정 정보, 남의 저작물 전문처럼 공개할 수 없는 것이 섞여 있으면 그것을 빼고 티켓이 쓰는 부분만 골라 붙인다.
+  - 근거: 스펙 #1092 가 파일 목록의 정본을 git 이 무시하는 로컬 캐시에만 두어, 그 캐시 없이 시작한 PR #1099 가 스펙이 이름을 든 파일 둘을 빠뜨렸다가 전체 리뷰 때 바로잡았다(#1122).
+- **제안하는 규칙 문구**: 본문이 `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `CODING_STANDARDS.md` 에 넣을 문구를 제안하면, 발행 전에 그 문구가 기존 규칙과 반대로 읽히는지 `CODING_STANDARDS.md` 「정책 문장」대로 대조한다.
+  - 근거: #905 가 제안한 문구가 `CLAUDE.md` 「기여 관례」와 반대로 읽히는 것을 PR #925 의 로컬 리뷰에서야 찾았다(#927).
 
 ## 스킬이 "관련 티켓을 가져오라" 고 할 때
 
