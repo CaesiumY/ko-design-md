@@ -2006,7 +2006,12 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       "menu bar > svg.icon",
       "menu bar > span.wrap",
       "menu bar > span.tag",
+      "menu bar > span.tag.two",
+      "menu bar > i",
       "menu bar > div.cell.only-dark",
+      "menu bar > span.tag.only-dark",
+      "menu bar > b.only-dark",
+      "menu bar > i",
       "badge > outer",
     ]
     note(
@@ -2014,9 +2019,9 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       `the parts listed are "${wantListed.join("; ")}"` +
         ` (read ${listed.join("; ") || "none"})`
     )
-    // The dark theme puts an element in ahead of the cell and swaps the tag. A
-    // cell matched by its place would take the other element's dark colour, and
-    // a tag matched by identity alone would have none.
+    // The dark theme puts look-alikes in ahead of the cell and the first tag,
+    // and swaps both tags. A part matched by its place would take a look-alike's
+    // dark colour, and one matched by identity alone would have none.
     const drawn = [0, 1, 4].map((i) => rows[i]?.wide ?? "nothing")
     const wantDrawn = [
       "width 200px; height 48px; padding 0px; radius 0px; border 0px none / 0px none / 2px solid / 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgb(1, 2, 3); dark color rgb(200, 210, 220)",
@@ -2027,6 +2032,17 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       drawn.join("\n") === wantDrawn.join("\n"),
       `the bar, its cell and its tag are drawn with "${wantDrawn.join('" and "')}"` +
         ` (read "${drawn.join('" and "')}")`
+    )
+
+    // The second swap's halves hold different children, so what is inside them
+    // is not matched, and says so instead of taking a neighbour's colour.
+    const inDark = rows
+      .slice(5, 7)
+      .map((r) => /dark color .*$/.exec(r.wide)?.[0] ?? "nothing")
+    note(
+      inDark.join("; ") ===
+        "dark color rgb(200, 210, 220); dark color not drawn",
+      `the second tag keeps its dark colour and its child has none (read ${inDark.join("; ")})`
     )
 
     heading("a page wider than its viewport, and one that only looks it")

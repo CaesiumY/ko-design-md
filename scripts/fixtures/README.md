@@ -158,10 +158,10 @@ on.
 
 A synthetic document for the component value table (#763), read in both themes. One
 marked bar holds a cell with a spacing and a radius of its own, a `display: none` box,
-a drawing with a shape in it, a second marked component inside a plain wrapper, an
-element the dark theme puts in ahead of the cell, and a tag the dark theme swaps. The
-self-check holds three things. The hidden box, the line break, the shape and the text
-outside a mark are not listed, and the inner component is listed under its own name
-only. The padding read is the one at rest, not the `:hover` one. The cell keeps its own
-dark colour although the inserted element moved it, and the swapped tag has one row
-with both colours.
+a drawing with a shape in it, and a second marked component inside a plain wrapper.
+The dark theme puts a look-alike in ahead of the cell and ahead of the first tag, and
+swaps both tags, the second for one with a child more. The self-check holds what is
+listed (not the hidden box, the line break, the shape or the text outside a mark, and the
+inner component under its own name only), that the padding is the one at rest and not
+the `:hover` one, and that each cell and tag has its own dark colour. The child inside the
+second tag has none, because its two halves are not built alike.

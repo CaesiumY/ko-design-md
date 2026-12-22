@@ -66,7 +66,8 @@ export interface ComponentRow {
   /**
    * Every value at the widest width, or `NOT_DRAWN`. Beside a light colour, a
    * dark one is listed only where it differs from it, here and in `narrow`.
-   * An element only the dark theme draws has its two dark colours alone.
+   * An element of the dark theme that stands for no light one has its two dark
+   * colours alone.
    */
   wide: string
   /** What the narrowest width changes, or `NOT_DRAWN`. Absent when nothing. */

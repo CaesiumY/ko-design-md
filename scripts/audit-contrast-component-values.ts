@@ -8,27 +8,33 @@
 
 import type { ComponentElement } from "../src/lib/component-values"
 
-/** What `numberElements` leaves on each element. */
-interface Numbered {
-  elementNumber?: number
-  /** The children it had before a theme was set. */
-  firstChildren?: Array<Element>
-}
-
 /**
- * Numbers the elements of a page with a mark before a theme is set. The dark
+ * Names the elements of a page with a mark before a theme is set. The dark
  * theme can put elements in and take others out, so an element's place among
  * its siblings does not name the same element in both themes.
+ *
+ * The runtime leaves a comment where each dark variant goes, and a swap's
+ * comment stands right after its light half, so the half is kept on it.
  */
 export function numberElements(attribute: string): void {
   if (document.querySelector(`[${attribute}]`) === null) return
-  document.querySelectorAll("*").forEach((el, n) => {
-    const numbered: Numbered = {
-      elementNumber: n,
-      firstChildren: Array.from(el.children),
+  document
+    .querySelectorAll("*")
+    .forEach((el, n) => Object.assign(el, { elementNumber: n }))
+  const comments = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT)
+  while (comments.nextNode() !== null) {
+    const anchor = comments.currentNode as Comment
+    if (anchor.data !== "theme-dark:swap") continue
+    let light = anchor.previousSibling
+    while (
+      light !== null &&
+      (light instanceof Comment ||
+        (light instanceof Text && light.data.trim() === ""))
+    ) {
+      light = light.previousSibling
     }
-    Object.assign(el, numbered)
-  })
+    if (light instanceof Element) Object.assign(anchor, { lightHalf: light })
+  }
 }
 
 export function readComponentValues(names: {
@@ -51,17 +57,21 @@ export function readComponentValues(names: {
       .join(".")
   }
 
-  const numberOf = (el: Element | null): number | undefined =>
-    (el as Numbered | null)?.elementNumber
+  const numberOf = (el: Node): number | undefined =>
+    (el as { elementNumber?: number }).elementNumber
 
   // The dark half of a swap takes the number of the light half it stands for,
-  // and so do its descendants, place by place.
+  // and so do its descendants as far down as the two are built alike.
   const standIn = (dark: Element, light: Element): void => {
     Object.assign(dark, { elementNumber: numberOf(light) })
     const lights = Array.from(light.children)
-    Array.from(dark.children).forEach((child, i) => {
-      const half = lights[i]
-      if (half?.tagName === child.tagName) standIn(child, half)
+    const darks = Array.from(dark.children)
+    const tags = (els: Array<Element>): string =>
+      els.map((el) => el.tagName).join()
+    if (tags(darks) !== tags(lights)) return
+    lights.forEach((half, i) => {
+      const child = darks[i]
+      if (child !== undefined) standIn(child, half)
     })
   }
   const alike = (a: Element, b: Element): boolean =>
@@ -69,25 +79,24 @@ export function readComponentValues(names: {
     (a.classList.length === 0
       ? b.classList.length === 0
       : Array.from(a.classList).some((name) => b.classList.contains(name)))
-  for (const parent of Array.from(document.querySelectorAll("*"))) {
-    const { firstChildren = [] } = parent as Numbered
-    firstChildren.forEach((light, i) => {
-      if (light.isConnected) return
-      // The dark half sits where the light one did: among the elements put in
-      // after the sibling it followed.
-      const before = firstChildren
-        .slice(0, i)
-        .filter((el) => el.isConnected)
-        .at(-1)
-      let at =
-        before === undefined
-          ? parent.firstElementChild
-          : before.nextElementSibling
-      while (at !== null && numberOf(at) === undefined && !alike(at, light)) {
-        at = at.nextElementSibling
-      }
-      if (at !== null && numberOf(at) === undefined) standIn(at, light)
-    })
+  const comments = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT)
+  while (comments.nextNode() !== null) {
+    const anchor = comments.currentNode
+    const { lightHalf } = anchor as { lightHalf?: Element }
+    if (lightHalf === undefined || lightHalf.isConnected) continue
+    // What this swap put in ends at its comment and starts after the variant
+    // before it, or after an element both themes have.
+    const put: Array<Element> = []
+    for (
+      let at = anchor.previousSibling;
+      at !== null && numberOf(at) === undefined;
+      at = at.previousSibling
+    ) {
+      if (at instanceof Comment && at.data.startsWith("theme-dark:")) break
+      if (at instanceof Element) put.unshift(at)
+    }
+    const dark = put.find((el) => alike(el, lightHalf))
+    if (dark !== undefined) standIn(dark, lightHalf)
   }
 
   // An element only the dark theme draws has no number, and is known by place.
