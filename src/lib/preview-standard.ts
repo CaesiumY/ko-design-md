@@ -15,10 +15,10 @@ import type { TitledZone } from "./preview-zones"
 // The preview standard (ADR 0015) as far as a machine can hold a preview to
 // it: the frame's markup and stylesheet (ADR 0017) and the order and names of
 // the zones. It reads the served document's text. The one thing it asks of
-// rendered styles, which hidden input shows no focus, its caller hands it
-// (`preview-focus-floor.ts`). Like the validator it serves
-// (`preview-validator.ts`, which calls this and decides whether a finding
-// blocks or warns), it has no dependency beyond the shared HTML walk.
+// rendered styles, which hidden input has neither the mark nor a focus rule of
+// its own, its caller hands it (`preview-focus-floor.ts`). Like the validator
+// it serves (`preview-validator.ts`, which calls this and decides whether a
+// finding blocks or warns), it has no dependency beyond the shared HTML walk.
 //
 // What it does not ask, because the answer is a reading of the entry's
 // DESIGN.md and not of the preview: whether a zone that is absent was right to
@@ -143,9 +143,10 @@ export interface StandardDocument {
    */
   selectorsElsewhere?: ReadonlyArray<string>
   /**
-   * The hidden checkboxes and radios whose keyboard focus nothing shows, as
-   * `unringedInputs` (`preview-focus-floor.ts`) names them. Read from the
-   * rendered document by the caller: which input is hidden is in the CSS.
+   * The hidden checkboxes and radios with neither the mark nor a focus rule of
+   * their own, as `unringedInputs` (`preview-focus-floor.ts`) names them.
+   * Read from the rendered document by the caller: which input is hidden is
+   * in the CSS.
    */
   unringedInputs: ReadonlyArray<string>
 }
