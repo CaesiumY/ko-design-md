@@ -55,9 +55,9 @@ export function formatShortDate(iso: string): string {
 /**
  * Returns true when the entry's content was synced within the recency window.
  *
- * Keyed off `last_updated` while the list is ordered by `created_at`: the badge
- * is the only place edit-recency surfaces, so an entry added months ago and
- * synced this week sits low in the list and still earns the badge.
+ * Keyed off `last_updated`, which neither order of the list looks at: the badge
+ * is the only place edit-recency surfaces, so an entry synced this week earns it
+ * wherever it sits.
  */
 export function isRecentServiceUpdate(
   iso: string,
