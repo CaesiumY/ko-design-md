@@ -33,7 +33,8 @@ updates:
       # @playwright/test 는 playwright 를 자기와 같은 정확 버전으로 의존한다.
       # 한쪽만 올리면 playwright 가 두 벌 깔리고, 대비 게이트(playwright)와
       # E2E(@playwright/test)가 서로 다른 Chromium 을 받는다. 아래 dev-dependencies
-      # 그룹은 major 를 묶지 않으므로 major 에서 갈라질 수 있어 따로 묶는다.
+      # 그룹은 major 를 묶지 않으므로 major 에서 갈라질 수 있어 따로 묶는다. 다만
+      # 이 그룹을 둔 뒤에도 둘의 minor 와 patch 는 dev-dependencies PR 에 실려 왔다.
       playwright:
         patterns:
           - "playwright"
@@ -41,16 +42,19 @@ updates:
       # @vitejs/plugin-react 는 React Compiler 의 Rust 판(oxc-transform-react)을
       # 위가 막힌 peer 범위(`>=하한 <상한`)로 요구한다. 컴파일러만 그 상한 위로
       # 올리면 플러그인의 범위를 벗어난다. 둘이 한 PR 에서 함께 움직이게 묶는다.
-      # 아래 dev-dependencies 보다 먼저 와야 한다(dependabot 은 처음 맞는 그룹에
-      # 넣는다).
+      # 아래 dev-dependencies 보다 먼저 와야 한다(GitHub 문서는 처음 맞는 그룹에
+      # 넣는다고 적는다). 다만 dev-dependencies PR 이 열려 있는 동안 minor 와 patch 는
+      # 그 PR 에 묶인다(까닭은 아래 satori 주석).
       react-compiler:
         patterns:
           - "@vitejs/plugin-react"
           - "oxc-transform-react"
       # satori 는 링크 미리보기 이미지(OG 카드)를 그린다. 0.x 의 minor 에서도 CSS
       # 기본값이 바뀌어 카드 오른쪽이 잘린 적이 있어(#758), 다른 올림에 섞이지 않게
-      # 따로 묶는다. 아래 dev-dependencies 보다 먼저 와야 한다(위 react-compiler 와
-      # 같은 까닭). 올릴 때 볼 것:
+      # 따로 묶는다. 이 그룹을 앞에 두는 것만으로는 갈라지지 않아, 아래 dev-dependencies
+      # 의 exclude-patterns 에도 satori 를 적는다. dev-dependencies PR 이 열려 있으면
+      # dependabot 이 그 그룹부터 처리하고, 거기 맞는 의존성은 앞에 있는 다른 그룹에서
+      # 건너뛰기 때문이다(#1139 머지 뒤의 실행 로그). 올릴 때 볼 것:
       # - src/og/margins.test.ts: 빌드가 만드는 모든 카드가 좌우 여백 안에 있는지
       #   `pnpm test` 가 본다. 좌우 여백을 넘지 않은 자간, 줄바꿈, 세로 위치의 변화와
       #   위아래로 넘친 것, 빠지거나 통째로 카드 밖으로 나간 글과 로고는 못 본다.
@@ -74,6 +78,8 @@ updates:
       # 출력(슬러그별 colors·typography 수 포함)을 이전 버전과 비교해 볼 것.
       dev-dependencies:
         dependency-type: development
+        exclude-patterns:
+          - "satori"
         update-types:
           - minor
           - patch
