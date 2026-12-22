@@ -54,6 +54,10 @@ Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다
 
 워크플로 `board-prep-brief` 의 에이전트 하나(깊은 판단 등급)가 값 정본(`board-prep/ledger/tokens.json`)과 화면 수집의 완료 표지를 읽고, 조사 리포트가 있으면 함께 읽어 위 표의 세 파일을 쓴다. 인자는 `dir`(항목별 캐시), `repo`(저장소 루트), `report`(조사 리포트의 캐시 기준 경로 `board-prep/report/research-report.md`, 조사 쪽 참조 문서의 「조사 리포트」가 그 파일을 남기지 않았으면 빈 글)다. 명세의 절과 결정 후보 파일의 꼴은 `board-prep/templates/artboard-author-and-revise.md` 의 「보드 명세가 갖출 절」을 따른다.
 
+```js
+Workflow({ name: "board-prep-brief", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", report: "board-prep/report/research-report.md" } })
+```
+
 장 목록은 장마다 종류(`kind`)와 등급(`tier`)을 적는다. 고정 장은 종류마다 한 장이고, 브랜드별 장은 수집한 화면마다 화면 재현 한 장과 로고 한 장이다.
 
 | 종류 | 장 | 등급 |
@@ -91,6 +95,12 @@ cd "${repo_root}" && pnpm board-prep:board-list --cache "${repo_root}/.claude/ca
 ## 아트보드 그리기
 
 워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
+
+```js
+Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", judge_boards: [], read_boards: [] } })
+```
+
+목록 자리에는 `artboards.json` 의 같은 이름의 목록을 그대로 넣는다.
 
 ## 게시
 
