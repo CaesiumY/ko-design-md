@@ -295,7 +295,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   styled with `appearance: none` — add an outline to that same element inside
   `@media (forced-colors: active)` and nowhere else. Put it where the design.md puts its focus:
   inside the element (a negative `outline-offset`) when that is an inner line or the design.md
-  forbids an outer ring, outside when it is an outer ring.<!-- /copy:focus-floor -->
+  forbids an outer ring, outside otherwise (an outer ring, another form, or no focus style defined).<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
