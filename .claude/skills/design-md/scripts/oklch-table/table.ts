@@ -2,8 +2,9 @@
 // hsl()/hsla(), oklab() and color(srgb …) colour in a research document or
 // value ledger, converted to OKLCH with the repository's converter, and every
 // oklch() colour as written. The draft author cannot compute OKLCH by hand, so
-// it copies these values instead, and the draft reviewer compares against the
-// same table.
+// it copies these values instead, the draft reviewer compares against the same
+// table, and the preview author takes its rows for the colours the document
+// writes in another notation.
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { defined } from "../../../../../src/lib/defined"
