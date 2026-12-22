@@ -285,7 +285,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
   your ring off). The machine gate stops a hidden input with neither the mark nor a
-  `:focus-visible` rule of its own that reaches what you draw.
+  `:focus-visible` rule, led from that input, that picks an element other than the one right
+  after it; it reads the selector and not what the rule draws.
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
