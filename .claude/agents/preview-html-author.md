@@ -286,8 +286,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
   your ring off). The machine gate stops an input hidden by `opacity: 0`, or absolutely
   positioned at a width of 1px or less, with neither the mark nor a `:focus-visible` rule, led
-  from that input, that only its focus makes pick an element other than the one right after
-  it; it reads the selector and not what the rule draws.
+  from that input, that only that input's focus makes pick an element other than the one
+  right after it; it reads the selector and not what the rule draws.
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
