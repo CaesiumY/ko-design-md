@@ -10,6 +10,9 @@ import { startFakeUpstash } from "./fake-upstash"
 import type { AddressInfo } from "node:net"
 import type { FakeUpstash } from "./fake-upstash"
 
+/** The Redis hash the site keeps its counts in. */
+export const VIEWS = "views"
+
 const HOST = "127.0.0.1"
 const SERVER_ENTRY = fileURLToPath(
   new URL("../../.output/server/index.mjs", import.meta.url)
@@ -47,7 +50,9 @@ async function startSite(store: FakeUpstash) {
         if (child.exitCode !== null) {
           throw new Error(`the site server exited: ${errors}`)
         }
-        return fetch(url).then(
+        // Not the home: it would read the store, and the site would remember
+        // that answer for the test's first visit.
+        return fetch(`${url}/privacy`).then(
           (response) => response.status,
           () => null
         )

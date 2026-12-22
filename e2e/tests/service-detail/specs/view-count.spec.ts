@@ -1,9 +1,8 @@
 import { bySlug, catalog, servicePath } from "../../../support/catalog"
 import { defined } from "../../../../src/lib/defined"
-import { expect, test } from "../../../support/view-count-site"
+import { VIEWS, expect, test } from "../../../support/view-count-site"
 import { DETAIL_TABS, 탭_상태_확인, 탭_전환 } from "../flows/detail-tabs-flows"
 import {
-  VIEWS,
   세는_요청_받기,
   조회수_확인,
   조회수만_숨음_확인,

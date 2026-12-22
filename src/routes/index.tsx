@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
+import { useDeferredValue, useEffect, useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { getEntrySummaries } from "@/lib/entry-catalog"
 import { CATEGORIES } from "@/lib/content-types"
 import { buildHomeSeo } from "@/lib/seo"
+import { loadViewCounts } from "@/lib/view-counts.functions"
 import { HomeHero } from "./-home/components/hero"
 import { CategorySidebar } from "./-home/components/category-sidebar"
 import { DesignSearch } from "./-home/components/design-search"
@@ -58,11 +59,20 @@ export const Route = createFileRoute("/")({
   // Summaries, never whole docs: a loader's return value is serialized into the
   // SSR hydration stream verbatim, and this page renders no entry body. The
   // summaries are built at build time (docs/adr/0018).
-  loader: () => ({ services: getEntrySummaries() }),
+  //
+  // `viewCounts` is a promise on purpose: the list goes out at once and the
+  // numbers follow in the same response.
+  loader: () => ({
+    services: getEntrySummaries(),
+    viewCounts: loadViewCounts(),
+  }),
 })
 
 function HomePage() {
-  const { services } = Route.useLoaderData()
+  const { services, viewCounts: latestCounts } = Route.useLoaderData()
+  // Coming back to the home shows the last numbers at once while the loader
+  // fetches new ones. Deferred, the old numbers stay up until those arrive.
+  const viewCounts = useDeferredValue(latestCounts)
   const filter = useFilteredServices(services)
   // Decide the Updated-badge reference time only after mount so SSR HTML and
   // the first hydration render agree (both render no badge). The badge fades
@@ -120,6 +130,7 @@ function HomePage() {
                       index={i + 1}
                       totalCount={filter.filtered.length}
                       nowMs={nowMs}
+                      viewCounts={viewCounts}
                     />
                   ))
                 )}
@@ -142,10 +153,7 @@ function ColumnHeader() {
       <span>Brands</span>
       <span>Description</span>
       <span></span>
-      {/* Wider than its 72px track. Pinned to the track end and kept on one
-          line, it extends left over the empty 4th header cell instead of
-          wrapping (a taller header row) or crowding the Added column. */}
-      <span className="justify-self-end whitespace-nowrap">LLM Tokens</span>
+      <span className="text-right">Views</span>
       <span className="text-right">Added</span>
     </div>
   )

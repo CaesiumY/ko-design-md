@@ -8,9 +8,6 @@ import type { ServiceDoc } from "../../../../src/lib/content-types"
 
 type PageContext = Pick<Ui, "page">
 
-/** The Redis hash the site keeps its counts in. */
-export const VIEWS = "views"
-
 /** What a screen reader reads out; the visible text is hidden from it. */
 function viewCount(page: Page): Locator {
   return page.getByRole("main").getByText(/^조회수 /)

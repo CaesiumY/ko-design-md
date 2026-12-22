@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "@/lib/utils"
+import { ListViewCount } from "./list-view-count"
 import { ServiceLogo } from "./service-logo"
 import type { ServiceFrontmatter, ServiceSummary } from "@/lib/content-types"
+import type { ViewCounts } from "@/lib/view-counts.functions"
 
 interface Props {
   doc: ServiceSummary
@@ -13,6 +15,7 @@ interface Props {
    * fills this in via `useEffect` after mount, avoiding hydration mismatch.
    */
   nowMs: number | null
+  viewCounts: Promise<ViewCounts | null>
 }
 
 const UPDATED_WINDOW_DAYS = 7
@@ -25,11 +28,6 @@ const FIRST_SCREEN_ROWS = 6
 /** `index` is the 1-based row number shown in the list. */
 export function isFirstScreenRow(index: number): boolean {
   return index <= FIRST_SCREEN_ROWS
-}
-
-function formatTokensCompact(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
-  return String(n)
 }
 
 /**
@@ -112,9 +110,14 @@ function UpdatedBadge({ className }: { className?: string }) {
   )
 }
 
-export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
+export function ServiceListRow({
+  doc,
+  index,
+  totalCount,
+  nowMs,
+  viewCounts,
+}: Props) {
   const { name, slug, logo } = doc.frontmatter
-  const tokens = formatTokensCompact(doc.estimatedTokens)
   const { date, isUpdated } = deriveListRowMeta(doc.frontmatter, nowMs)
   const pageNo = formatServiceListNumber(index, totalCount)
 
@@ -155,7 +158,13 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
         <span className="flex items-center">
           {isUpdated && <UpdatedBadge />}
         </span>
-        <span className="text-right text-sm tabular-nums">{tokens}</span>
+        <span className="text-right text-sm tabular-nums">
+          <ListViewCount
+            counts={viewCounts}
+            slug={slug}
+            className="min-w-[6ch]"
+          />
+        </span>
         <span className="text-right text-xs text-muted-foreground tabular-nums">
           {date}
         </span>
@@ -178,13 +187,18 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
           {isUpdated && <UpdatedBadge />}
         </div>
         {/* The name gets the whole first line; the tagline gives way to the
-            token count and date on the second. */}
+            view count and date on the second. */}
         <div className="mt-1 flex items-baseline gap-3 pl-[34px] text-xs text-muted-foreground">
           {doc.tagline && (
             <p className="min-w-0 flex-1 truncate">{doc.tagline}</p>
           )}
           <span className="ml-auto flex shrink-0 items-baseline gap-1.5 tabular-nums">
-            <span>{tokens}</span>
+            <ListViewCount
+              counts={viewCounts}
+              slug={slug}
+              prefix="조회 "
+              className="min-w-[calc(2em+7ch)]"
+            />
             {date && (
               <>
                 <span aria-hidden>·</span>
