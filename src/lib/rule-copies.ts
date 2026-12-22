@@ -150,8 +150,10 @@ export interface PartialChange {
  *
  * `broken` is the table and the markers not matching each other, which no
  * trailer waives. `partial` compares only the copies marked both now and at the
- * base, so adding or removing one asks nothing of the others. A copy reworded
- * while it is first marked or moved to another file is therefore not caught.
+ * base, so a document gaining or losing its marks asks nothing of the others. A copy
+ * reworded while it is first marked or moved to another file is therefore not
+ * caught, while a marked document that only marks more, fewer or split places
+ * reads as changed and takes the trailer.
  */
 export function checkRuleCopies(input: {
   /** The text of the group table's document. */
