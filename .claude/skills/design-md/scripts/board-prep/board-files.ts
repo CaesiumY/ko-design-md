@@ -107,19 +107,24 @@ export function parseBoardArgs(
   }
   const args: BoardArgs = { cacheDir }
   const boards = values.get("--boards")
-  if (boards !== undefined) {
-    const names = boards.split(",").map((name) => name.trim())
-    args.boards = names
-    for (const name of names)
-      if (!BOARD_NAME.test(name))
-        throw new UsageError(
-          `--boards: "${name}" is not an artboard name (the file name without ${BOARD_SUFFIX})`
-        )
-    const twice = names.find((name, i) => names.indexOf(name) !== i)
-    if (twice !== undefined)
-      throw new UsageError(`--boards names ${twice} twice`)
-  }
+  if (boards !== undefined) args.boards = parseBoardNames(boards)
   const layout = values.get("--layout")
   if (layout !== undefined) args.layout = layout
   return args
+}
+
+/**
+ * The value of `--boards a,b`: one artboard name or more, each a name that
+ * stays in the project folder and none named twice.
+ */
+export function parseBoardNames(value: string): Array<string> {
+  const names = value.split(",").map((name) => name.trim())
+  for (const name of names)
+    if (!BOARD_NAME.test(name))
+      throw new UsageError(
+        `--boards: "${name}" is not an artboard name (the file name without ${BOARD_SUFFIX})`
+      )
+  const twice = names.find((name, i) => names.indexOf(name) !== i)
+  if (twice !== undefined) throw new UsageError(`--boards names ${twice} twice`)
+  return names
 }

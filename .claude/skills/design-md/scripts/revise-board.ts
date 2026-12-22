@@ -39,7 +39,7 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, parseBoardNames } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
 import { UsageError, entryCache } from "./board-prep/plan"
 import {
@@ -293,11 +293,11 @@ function main(): number {
     if (mode === "boards") return boards(cacheDir, round)
     if (mode === "done") return done(cacheDir, round)
     if (mode === "more") return more(cacheDir, round)
-    const names = (flags.get("--boards") ?? "")
-      .split(",")
-      .map((n) => n.trim())
-      .filter(Boolean)
-    return user(cacheDir, names, flags.get("--say") ?? "")
+    const names = parseBoardNames(flags.get("--boards") ?? "")
+    const say = flags.get("--say") ?? ""
+    if (say.trim() === "")
+      throw new UsageError("--say needs what the user said")
+    return user(cacheDir, names, say)
   } catch (error) {
     if (!(error instanceof UsageError)) throw error
     console.error(`${TAG} ${error.message}`)

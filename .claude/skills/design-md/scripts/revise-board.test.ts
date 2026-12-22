@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process"
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
@@ -165,6 +171,21 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     })
     expect(run("user", "--boards", "Nope", "--say", "x").status).toBe(2)
     expect(run("next").out).toContain("NEXT check 2")
+  })
+
+  it("refuses a user round with no board, nothing said or a board named twice", () => {
+    for (const [boards, say] of [
+      ["", "x"],
+      [" , ", "x"],
+      ["Open", ""],
+      ["Open", "  "],
+      ["Open,Open", "x"],
+      ["Open/..", "x"],
+    ] as const) {
+      const said = run("user", "--boards", boards, "--say", say)
+      expect(said.status, `${boards} / ${say}`).toBe(2)
+    }
+    expect(existsSync(review("board-review-2.json"))).toBe(false)
   })
 
   it("refuses a step before the one it follows", () => {

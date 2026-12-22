@@ -129,6 +129,8 @@ cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claud
 cd "${repo_root}" && pnpm board-prep:revise user --cache "${repo_root}/.claude/cache/design-md/{slug}" --boards "<name1>,<name2>" --say "<사용자가 한 말>"
 ```
 
+`--boards` 는 장 목록에 있는 장 이름 하나 이상을 겹치지 않게 적고, `--say` 는 비우지 않는다. 어기면 회차 파일을 쓰지 않고 종료 2 로 거절한다.
+
 `published` 는 `--from` 폴더의 파일이 `board-src/project/` 의 파일과 경로와 바이트가 모두 같은지 본다.
 
 종료 코드의 뜻:
