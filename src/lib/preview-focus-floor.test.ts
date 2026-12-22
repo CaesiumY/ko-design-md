@@ -167,6 +167,8 @@ describe("reading which ring a hidden input gets", () => {
     ["@media (forced-colors: active)", ["name=t"]],
     ["@media screen and (forced-colors)", ["name=t"]],
     ["@media (forced-colors: none)", []],
+    ["@media not (forced-colors: active)", []],
+    ["@media (forced-colors: active), (min-width: 1px)", []],
     ["@media (min-width: 600px)", []],
   ])("reads the tile's rule inside %s as %j", (media, expected) => {
     expect(

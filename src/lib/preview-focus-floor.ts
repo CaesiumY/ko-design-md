@@ -15,15 +15,15 @@ import { FOCUS_MARK_ATTR } from "./preview-standard"
 //
 // The second counts only when this input's focus makes the rule pick an
 // element it does not pick anyway, other than the one right after the input:
-// a rule on that next element still owes the mark. It
-// is read from the rule's selector alone, not from what it draws, and only
-// from top-level style rules (and those inside `@media` and the like), not
-// from rules nested inside a style rule; a selector list is split at its
-// top-level commas, counting parentheses only. A media query that asks for
-// forced colours anywhere in it is left out whole: its rule is for a mode where
-// the ordinary ring is gone, and says nothing of the ordinary screen. A rule it cannot read counts
-// for nothing, so the check fails a preview it cannot read rather than passing
-// it.
+// a rule on that next element still owes the mark. It is read from the rule's
+// selector alone, not from what it draws, and only from top-level style rules
+// (and those inside `@media` and the like), not from rules nested inside a
+// style rule; a selector list is split at its top-level commas, counting
+// parentheses only. A rule it cannot read counts for nothing, so the check
+// fails a preview it cannot read rather than passing it.
+// Rules under a media list that holds in forced colours only are left out,
+// since they give the ordinary screen no focus. A query with a `not` in it is
+// taken to reach the ordinary screen, whatever it negates.
 // Hidden means one of the two ways the previews hide an input, measured with
 // jsdom on both rendered halves: `opacity: 0`, or `position: absolute` at a
 // width of 1px or less. An input hidden any other way, or by styles jsdom does
@@ -80,10 +80,16 @@ function ringsBeyondNext(input: Element, selector: string): boolean {
   return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
-// Whether a media query asks for forced colours, which the ordinary screen does
-// not have.
-const asksForcedColours = (media: MediaList): boolean =>
-  /\(\s*forced-colors\s*(?::\s*active\s*)?\)/i.test(media.mediaText)
+// Whether a media list holds in forced colours only, so that the ordinary screen
+// never gets its rules.
+const onlyForcedColours = (media: MediaList): boolean =>
+  media.mediaText
+    .split(",")
+    .every(
+      (query) =>
+        /\(\s*forced-colors\s*(?::\s*active\s*)?\)/i.test(query) &&
+        !/\bnot\b/i.test(query)
+    )
 
 function focusSelectors(document: Document): Array<string> {
   const out: Array<string> = []
@@ -93,14 +99,14 @@ function focusSelectors(document: Document): Array<string> {
       if (typeof text === "string") {
         if (text.includes(":focus-visible")) out.push(...selectorsOf(text))
       } else if ("cssRules" in rule) {
-        if ("media" in rule && asksForcedColours(rule.media as MediaList))
+        if ("media" in rule && onlyForcedColours(rule.media as MediaList))
           continue
         walk((rule as CSSGroupingRule).cssRules)
       }
     }
   }
   for (const sheet of document.styleSheets)
-    if (!asksForcedColours(sheet.media)) walk(sheet.cssRules)
+    if (!onlyForcedColours(sheet.media)) walk(sheet.cssRules)
   return out
 }
 
