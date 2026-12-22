@@ -1,8 +1,8 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings and the page overflows for one staged preview,
-// folded into the machine report the reviewer already reads. Why the 9a2 report
-// is extended in place and why every item is a `warn`: ADR 0009 and 「9a3. Render
-// observation」 in
+// contrast judge's findings and the page and cell overflows for one staged
+// preview, folded into the machine report the reviewer already reads. Why the
+// 9a2 report is extended in place and why every item is a `warn`: ADR 0009 and
+// 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
 //
@@ -45,7 +45,7 @@ export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
 export const STAGED_OVERFLOW_RULE = "render-page-overflow"
 
 /**
- * The item for a part that leaves its cell while the page itself fits.
+ * The item for a part that leaves its cell, whether or not the page widens.
  *
  * A `warn` that buys the author another pass whatever the score, as the thin
  * preview does; SKILL.md 9c decides that by how the item's `section` starts.

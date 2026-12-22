@@ -24,7 +24,7 @@
         margin-left: -27px;
       }
       .in-padding {
-        width: 279px;
+        width: 278px;
       }
       .rounding {
         width: 280px;
@@ -37,6 +37,14 @@
       }
       .long {
         width: 900px;
+      }
+      .menu {
+        position: absolute;
+        width: 295px;
+      }
+      .anchor {
+        position: relative;
+        height: 20px;
       }
       .shadow {
         width: 250px;
@@ -73,6 +81,16 @@
     <div class="pv-cell">
       <p class="pv-label">Shadow</p>
       <div class="shadow">Only paint leaves</div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Menu</p>
+      <div class="cut">
+        <div class="menu">Not held by the box that cuts</div>
+      </div>
+    </div>
+    <div class="pv-cell">
+      <p class="pv-label">Held menu</p>
+      <div class="cut anchor"><div class="menu">Held by it</div></div>
     </div>
   </body>
 </html>

@@ -1,6 +1,6 @@
 // A part of a preview that leaves its cell (`div.pv-cell`, the box the preview
-// standard draws around each component) without widening the page. What counts
-// is in GLOSSARY.md 「칸 넘침」; the browser side is
+// standard draws around each component), whether or not the page widens. What
+// counts is in GLOSSARY.md 「칸 넘침」; the browser side is
 // `scripts/audit-contrast-cell-overflow.ts`.
 //
 // Everything here is pure, so the contract can be tested where no browser is
