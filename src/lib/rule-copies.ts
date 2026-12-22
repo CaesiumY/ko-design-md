@@ -12,7 +12,7 @@ import type { PullRequestReads } from "./github-pull-reads"
 /** One place a rule is written, as the table names it. */
 export interface CopyLocation {
   file: string
-  /** A heading or bold lead that stands above the marked text. */
+  /** A heading or lead that stands somewhere above the marked text. */
   section: string
 }
 
@@ -83,9 +83,10 @@ export function parseCopyTable(markdown: string): {
 }
 
 export interface CopyRegion {
-  /** The marked text, with every run of white space read as one space. */
+  /** The marked text, with every run of white space read as one space. A
+   *  document that marks a group in several places has them joined. */
   text: string
-  /** Where the opening marker starts in the document. */
+  /** Where the first opening marker starts in the document. */
   start: number
 }
 
@@ -108,8 +109,8 @@ export function readCopyRegions(text: string): {
     const [marker, closing, name = ""] = match
     const at = open.get(name)
     if (closing === "") {
-      if (at || regions.has(name)) {
-        problems.push(`\`${name}\` 표시를 한 파일에서 두 번 열었다.`)
+      if (at) {
+        problems.push(`\`${name}\` 표시를 닫기 전에 다시 열었다.`)
       }
       open.set(name, { start: match.index, from: match.index + marker.length })
     } else if (at) {
@@ -120,7 +121,11 @@ export function readCopyRegions(text: string): {
         .replace(/\s+/g, " ")
         .trim()
       if (body === "") problems.push(`\`${name}\` 표시 안이 비어 있다.`)
-      regions.set(name, { text: body, start: at.start })
+      const before = regions.get(name)
+      regions.set(name, {
+        text: before ? `${before.text}\n${body}` : body,
+        start: before?.start ?? at.start,
+      })
     } else {
       problems.push(`\`${name}\` 의 여는 표시가 없다.`)
     }

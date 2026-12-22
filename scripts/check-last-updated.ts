@@ -133,14 +133,7 @@ async function main(): Promise<void> {
     // GitHub sets to the merge instant. There `changedOn` is the merge day, so
     // a PR dated yesterday and merged today fails as stale.
     const touching = lines(
-      git(
-        "log",
-        "--format=%H %as",
-        "--no-merges",
-        `${base}..HEAD`,
-        "--",
-        file
-      )
+      git("log", "--format=%H %as", "--no-merges", `${base}..HEAD`, "--", file)
     ).map((l) => l.split(" "))
 
     // An uncommitted edit happened now, whatever the last commit says. Checking

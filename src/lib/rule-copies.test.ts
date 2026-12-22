@@ -150,6 +150,14 @@ describe("readCopyRegions", () => {
     expect(regions.get("y")?.text).toBe("c d")
   })
 
+  it("joins the places one document marks for a group", () => {
+    const { regions, problems } = readCopyRegions(
+      "<!-- copy:x -->a<!-- /copy:x --> 딴 글 <!-- copy:x -->b<!-- /copy:x -->"
+    )
+    expect(problems).toEqual([])
+    expect(regions.get("x")?.text).toBe("a\nb")
+  })
+
   it("does not read a placeholder or another comment as a marker", () => {
     const text = "`<!-- copy:<묶음 이름> -->` <!-- copyright x --> <!-- a -->"
     expect(readCopyRegions(text)).toEqual({ regions: new Map(), problems: [] })
@@ -159,9 +167,9 @@ describe("readCopyRegions", () => {
     ["never closed", "<!-- copy:x -->a", /`x`.*닫는 표시가 없다/],
     ["closed without opening", "a<!-- /copy:x -->", /`x`.*여는 표시가 없다/],
     [
-      "opened twice in one file",
-      "<!-- copy:x -->a<!-- /copy:x --><!-- copy:x -->b<!-- /copy:x -->",
-      /`x`.*두 번/,
+      "opened again before it closes",
+      "<!-- copy:x -->a<!-- copy:x -->b<!-- /copy:x -->",
+      /`x`.*닫기 전에 다시/,
     ],
     ["empty", "<!-- copy:x --> <!-- /copy:x -->", /`x`.*비어 있다/],
   ])("reports a group %s", (_, text, message) => {
