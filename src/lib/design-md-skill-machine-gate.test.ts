@@ -49,6 +49,10 @@ import {
   readPreviewValidator,
   readRepoFile,
 } from "./skill-asset-paths"
+import {
+  COMPONENT_ATTRIBUTE,
+  RENDER_VALUES_PREFIX,
+} from "@/lib/component-values"
 
 // Contract tests pinning the /design-md machine-gate WIRING: each one holds
 // something the skill prose says — a threshold, a rule id, a command, a file
@@ -1106,7 +1110,7 @@ describe("/design-md machine gates", () => {
       // (below) and are not this one.
       const quoted = [
         ...text.matchAll(
-          /`section` starts with `((?!unused font|responsive|cell overflow)[^`]+)`/g
+          /`section` starts with `((?!unused font|responsive|cell overflow|render values)[^`]+)`/g
         ),
       ].map((m) => captured(m, 1))
       expect(
@@ -1131,7 +1135,7 @@ describe("/design-md machine gates", () => {
       [],
       { widths: [976], themes: ["light", "dark"], states: ["default"] },
       20,
-      ["BM HANNA Air"]
+      { unusedFonts: ["BM HANNA Air"] }
     ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
     expect(item).toBeDefined()
 
@@ -1157,7 +1161,7 @@ describe("/design-md machine gates", () => {
       [],
       { widths: [976], themes: ["light", "dark"], states: ["default"] },
       20,
-      ["BM HANNA Air"]
+      { unusedFonts: ["BM HANNA Air"] }
     ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
     expect(item).toBeDefined()
 
@@ -1196,8 +1200,11 @@ describe("/design-md machine gates", () => {
         [],
         { widths: [375], themes: ["light"], states: ["default"] },
         20,
-        [],
-        [{ theme: "light", width: 375, overflowPx: 12, culprits: ["h1"] }]
+        {
+          overflow: [
+            { theme: "light", width: 375, overflowPx: 12, culprits: ["h1"] },
+          ],
+        }
       ).issues.find((i) => i.rule === STAGED_OVERFLOW_RULE),
       "the page-overflow item"
     )
@@ -1390,20 +1397,20 @@ describe("/design-md machine gates", () => {
         [],
         { widths: [976], themes: ["light"], states: ["default"] },
         20,
-        [],
-        [],
         {
-          places: [
-            {
-              slug: "x",
-              theme: "light",
-              width: 976,
-              label: "Tabs",
-              element: "div.seg",
-              side: "right",
-              px: 18,
-            },
-          ],
+          cellOverflow: {
+            places: [
+              {
+                slug: "x",
+                theme: "light",
+                width: 976,
+                label: "Tabs",
+                element: "div.seg",
+                side: "right",
+                px: 18,
+              },
+            ],
+          },
         }
       ).issues.find((i) => i.rule === STAGED_CELL_OVERFLOW_RULE),
       "the cell-overflow item"
@@ -1459,6 +1466,63 @@ describe("/design-md machine gates", () => {
       exit,
       "the way out of 9c must turn down the result 9a3 records for the item"
     ).toMatch(new RegExp(`did not record [^→]*\`cell_result = ${onItem}\``))
+  })
+
+  // The item reaches the loop decision only if the code that writes the marks
+  // item, the reviewer that writes the mismatches, 9c and the author all key on
+  // the same words, and the table exists only if the author writes the
+  // attribute the page is read for.
+  it("gives the author another pass for a drawn value that is not the document's", () => {
+    const quotedAs = (text: string): Array<string> =>
+      [
+        ...text.matchAll(
+          /`section`\s+(?:starts with|is|as)\s+(?:`[^`]*` or )?`(render values[^`]*)`/g
+        ),
+      ].map((m) => captured(m, 1))
+    const sites = [
+      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      ["Stage 9c", skillBetween("### 9c.", "## Stage 10")],
+      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ] as const
+    for (const [where, text] of sites) {
+      const quoted = quotedAs(text)
+      expect(quoted, `${where} must name the items' section`).not.toEqual([])
+      for (const words of quoted) {
+        expect(
+          words.startsWith(RENDER_VALUES_PREFIX),
+          `${where} looks for "${words}", but the items start "${RENDER_VALUES_PREFIX}"`
+        ).toBe(true)
+      }
+    }
+
+    const exit = /^- If .*exit loop.*$/m.exec(
+      skillBetween("### 9c.", "## Stage 10")
+    )?.[0]
+    expect(quotedAs(exit ?? "")).toEqual([RENDER_VALUES_PREFIX])
+
+    for (const [where, text] of [
+      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
+      [".claude/rules/preview.md", readRepoFile(".claude/rules/preview.md")],
+    ] as const) {
+      const attributes = new Set(
+        [...text.matchAll(/`(data-comp[\w-]*)/g)].map((m) => captured(m, 1))
+      )
+      expect([...attributes], where).toEqual([COMPONENT_ATTRIBUTE])
+    }
+  })
+
+  it("hands 9a3 the document the marks are held against", () => {
+    const command = /```bash\n([\s\S]*?)```/.exec(
+      skillBetween("### 9a3.", "### 9b.")
+    )?.[1]
+    expect(command).toMatch(
+      /--design-md "?\$\{repo_root\}\/services\/\{slug\}\.md/
+    )
   })
 
   // The skill, the rubric and both preview agents tell a model to read named

@@ -1,7 +1,7 @@
 // Stage 9a3 of the onboarding skill: measure contrast and page and cell overflow
 // on a STAGED preview — one still in `.claude/cache/design-md/{slug}/`, not yet
-// under `public/` — and add what it finds to that iteration's machine report
-// (ADR 0009).
+// under `public/` — read what each marked component was drawn with, and add what
+// it finds to that iteration's machine report (ADR 0009).
 //
 // It is the CI contrast gate's observation harness pointed at a document the
 // gate never sees. The document is served at the self-check's virtual path,
@@ -18,9 +18,9 @@
 // - skipped  → no browser (or the measurement broke), and the report says so
 //   in a shape that cannot be mistaken for a clean run.
 //
-// Exit 2 is a bad invocation — the arguments, the staged file, the report to
-// join and the directory the report goes in — decided before Playwright is
-// imported, so the contract can be tested where no browser is installed and a
+// Exit 2 is a bad invocation — the arguments, the staged file, the design.md,
+// the report to join and the directory the report goes in — decided before
+// Playwright is imported, so the contract can be tested where no browser is installed and a
 // wrong path never costs a full measurement. A write that still fails after
 // that check (a full disk, a lock) exits 2 as well.
 
@@ -36,6 +36,10 @@ import {
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { foldCellReadings } from "../src/lib/cell-overflow"
+import {
+  documentedComponents,
+  foldComponentReadings,
+} from "../src/lib/component-values"
 import { BASELINE_WIDTHS } from "../src/lib/contrast-baseline"
 import { dedupeFindings } from "../src/lib/contrast-report"
 import { foldFontReadings, unusedFamilies } from "../src/lib/font-usage"
@@ -57,6 +61,7 @@ import type { StaticServer } from "./audit-contrast-sweep"
 import type { Browser } from "playwright"
 import type { FontReading } from "../src/lib/font-usage"
 import type { Finding, State, Theme } from "../src/lib/contrast-report"
+import type { ComponentScreen } from "../src/lib/component-values"
 import type { CellScreen } from "../src/lib/cell-overflow"
 import type { PageOverflow } from "../src/lib/page-overflow"
 import type {
@@ -73,6 +78,8 @@ const SLUG = "staged"
 interface Args {
   staged?: string
   jsonOut?: string
+  /** The approved design.md, whose components the marks are held against. */
+  designMd?: string
   iteration: number
   online: boolean
   verbose: boolean
@@ -83,7 +90,9 @@ function fail(message: string): never {
   process.exit(2)
 }
 
-function parseArgs(argv: Array<string>): Required<Args> {
+type ParsedArgs = Args & Required<Pick<Args, "staged" | "jsonOut">>
+
+function parseArgs(argv: Array<string>): ParsedArgs {
   const args: Args = { iteration: 1, online: false, verbose: false }
   const getValue = (flag: string, index: number): string => {
     const val = argv.at(index)
@@ -96,6 +105,7 @@ function parseArgs(argv: Array<string>): Required<Args> {
     const a = argv[i]
     if (a === "--staged") args.staged = getValue(a, ++i)
     else if (a === "--json-out") args.jsonOut = getValue(a, ++i)
+    else if (a === "--design-md") args.designMd = getValue(a, ++i)
     else if (a === "--iteration") {
       const raw = getValue(a, ++i)
       const n = Number(raw)
@@ -117,7 +127,7 @@ function parseArgs(argv: Array<string>): Required<Args> {
   // the observation's catch — exit 1 with a stack trace instead of exit 2.
   if (!statSync(args.staged).isFile())
     fail(`Error: --staged ${args.staged} is not a file`)
-  return args as Required<Args>
+  return args as ParsedArgs
 }
 
 /**
@@ -178,17 +188,18 @@ function reasonOf(e: unknown): string {
 
 // Read before any browser work so an unreadable file is a bad invocation
 // (exit 2), not an uncaught error with an exit code the skill never defines.
-function readStaged(path: string): string {
+function readInput(flag: string, path: string): string {
   try {
     return readFileSync(path, "utf8")
   } catch (e) {
-    fail(`Error: cannot read --staged ${path} (${(e as Error).message})`)
+    fail(`Error: cannot read ${flag} ${path} (${(e as Error).message})`)
   }
 }
 
 async function observe(
-  args: Required<Args>,
-  html: string
+  args: ParsedArgs,
+  html: string,
+  documented: Array<string> | null
 ): Promise<RenderResult> {
   const widths = [...BASELINE_WIDTHS]
   const hoverWidth = hoverWidthOf(widths)
@@ -196,6 +207,7 @@ async function observe(
   const fonts: Array<FontReading> = []
   const overflow: Array<PageOverflow> = []
   const cells: Array<CellScreen> = []
+  const components: Array<ComponentScreen> = []
   // The staged file sits in a folder named for its entry.
   const entry = basename(dirname(resolve(args.staged)))
   // Both handles are closed in one `finally`, each on its own, whichever of
@@ -228,12 +240,14 @@ async function observe(
           overflow.push({ theme, width, ...measured.overflow })
         }
         cells.push({ slug: entry, theme, width, ...measured.cells })
+        components.push({ theme, width, elements: measured.components })
         if (args.verbose) {
           console.log(
             `  ${theme} @${width} — ${measured.collected.text.length} text, ` +
               `${measured.collected.nonText.length} non-text, ` +
               `${measured.overflow.overflowPx}px overflow, ` +
-              `${measured.cells.overflows.length} cell overflow(s)`
+              `${measured.cells.overflows.length} cell overflow(s), ` +
+              `${measured.components.length} component element(s)`
           )
         }
       }
@@ -262,9 +276,12 @@ async function observe(
     dedupeFindings(findings),
     { widths, themes: THEMES, states },
     MAX_RENDER_ISSUES,
-    unusedFonts,
-    overflow,
-    foldCellReadings(cells)
+    {
+      unusedFonts,
+      overflow,
+      cellOverflow: foldCellReadings(cells),
+      componentValues: foldComponentReadings(components, documented),
+    }
   )
 }
 
@@ -304,9 +321,13 @@ async function main(): Promise<void> {
       `Error: ${args.jsonOut} is iteration ${existing.iteration}, but --iteration is ${args.iteration}`
     )
   }
-  const html = readStaged(args.staged)
+  const html = readInput("--staged", args.staged)
+  const documented =
+    args.designMd === undefined
+      ? null
+      : documentedComponents(readInput("--design-md", args.designMd))
   checkWritable(target)
-  const result = await observe(args, html)
+  const result = await observe(args, html, documented)
   const report = mergeIntoMachineReport(existing, result, {
     iteration: args.iteration,
   })

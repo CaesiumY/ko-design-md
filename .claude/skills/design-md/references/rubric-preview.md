@@ -138,6 +138,23 @@ Measured overflow comes from the machine report: under `render.observed`, each w
 
 Emit each as e.g. ``{"severity":"warn","section":"footer grid","fix":"`.brand-footer` declares 4 columns with no mobile collapse; add a `@media (max-width:720px)` override to 1–2 columns + `min-width:0` on items."}``. These are **non-blocking** (the whole preview review is non-blocking), but compounding — a preview that overflows at 375px reads as broken on the device most catalog users browse from, so surface them even when the 10-point score passes.
 
+## Drawn values (advisory check — emits `warn` issues, does NOT change the 10-point score)
+
+The machine report's `render.observed.componentValues` lists what the browser drew for each component the preview marks with `data-component`. Hold it against the design.md, row by row: `component` is the document's `###` heading, `part` is `outer` for the marked box or the tag and first two classes of an element inside it, `count` how many elements the row stands for, `wide` the values at 1440px and `narrow` only what 375px changes. No `dark` colour in a row means it is the light one.
+
+For each row, look for the value the document gives that part of that component: in the component's own section (its prose, its spec block), in the frontmatter `components:` map, and in a general section that names the element (Rounded, Shapes, Elevation and the like). The document often gives a value to a part, not to the outer box: a menu bar's side padding is on the cells inside it. When it gives a value and the row shows another, at either width, emit one `warn`.
+
+It is not a difference when:
+
+- the document gives no value for that property, or gives a range or an approximate value (`≈`) the drawn one falls in or rounds to;
+- the cell's `(가정)` label, or the state label beside the element, already names that difference;
+- the same element is drawn there in a use another section gives its own value for (a button the document sizes separately in a search bar): hold it against that section;
+- the drawn size only follows from the content, and the document gives the property as a minimum, a maximum or `auto`.
+
+One `warn` per component, listing every part that differs, with `section` as `render values — {component name}`. The `fix` names, for each, the part, the property, the document's value and where it is written, the drawn value and the width. Check a value in the preview's CSS before writing it up, and never write one the table does not show. When the machine report carries the item whose `section` is `render values — component marks`, copy it into `issues` with its `section` and `fix`. When `omitted` is above 0 the table is not whole: say so in the verdict.
+
+Under `render.skipped` there is no table. Say in the verdict that the drawn values could not be compared, and write no `render values —` item from the CSS.
+
 ## Dummy-data labelling (advisory content check — emits `warn` issues, does NOT change the 10-point score)
 
 The disclosure strip itself is Item 1 (structural, machine-checked). This block is
@@ -304,4 +321,4 @@ the copy in the dark sheet."}``.
 }
 ```
 
-`passed = score >= 8 && issues.every(i => i.severity !== "block")`. The skill treats the preview review loop as **non-blocking** — a `block` keeps a round from passing and buys the author another one, but if, at iteration 3, the review still has not passed or the machine report still carries the thin-preview item (**Render size (9a3)** under Item 4) or a cell-overflow item, the skill proceeds to WRITE_PREVIEW with a warning rather than asking the user, since visual previews iterate naturally during real use.
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. The skill treats the preview review loop as **non-blocking** — a `block` keeps a round from passing and buys the author another one, but if, at iteration 3, the review still has not passed or the machine report still carries the thin-preview item (**Render size (9a3)** under Item 4) or a cell-overflow item, or the review a `render values —` item, the skill proceeds to WRITE_PREVIEW with a warning rather than asking the user, since visual previews iterate naturally during real use.

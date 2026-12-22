@@ -52,6 +52,7 @@ const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
   "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
 }
+const COMPONENT_FILE = join("scripts", "fixtures", "component-values.html")
 const CELL_FILE = join("scripts", "fixtures", "cell-overflow.html")
 /** A site root of its own, so the sweep's loop runs on it as on the catalogue. */
 const OVERFLOW_ROOT = join("scripts", "fixtures", "page-overflow")
@@ -1572,6 +1573,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
   const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
+  const componentFixture = readFileSync(join(root, COMPONENT_FILE), "utf8")
   const cellFixture = readFileSync(join(root, CELL_FILE), "utf8")
   const fontSheets = Object.fromEntries(
     Object.entries(FONT_SHEET_FILES).map(([name, file]) => [
@@ -1748,6 +1750,9 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
     lines.push(`fixture: ${CELL_FILE} (${cellFixture.length} bytes, synthetic)`)
+    lines.push(
+      `fixture: ${COMPONENT_FILE} (${componentFixture.length} bytes, synthetic)`
+    )
     lines.push(`fixture: ${OVERFLOW_ROOT} (synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
@@ -1966,6 +1971,47 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       cells.cells === 10 && left.join("; ") === wantLeft.join("; "),
       `of 10 cells, the parts that leave are "${wantLeft.join("; ")}"` +
         ` (read ${cells.cells} cells: ${left.join("; ") || "none"})`
+    )
+
+    // Hover is forced on this pass, so a reading taken after it would show the
+    // hover padding.
+    heading("what each marked component was drawn with")
+    server.setOracle(componentFixture)
+    const { components } = await measureOne(
+      context,
+      page,
+      `${base}${ORACLE_URL_PATH}?fixture=component-values`,
+      {
+        slug: "oracle-components",
+        theme: "dark",
+        width: ORACLE_WIDTH,
+        withHover: true,
+      }
+    )
+    const listed = components.map((c) => `${c.component} > ${c.part}`)
+    const wantListed = [
+      "menu bar > outer",
+      "menu bar > div.cell.on",
+      "menu bar > svg.icon",
+      "menu bar > span.wrap",
+      "badge > outer",
+    ]
+    note(
+      listed.join("; ") === wantListed.join("; "),
+      `the elements listed are "${wantListed.join("; ")}"` +
+        ` (read ${listed.join("; ") || "none"})`
+    )
+    const drawn = components
+      .slice(0, 2)
+      .map(({ values }) => Object.values(values).join(" | "))
+    const wantDrawn = [
+      "200px | 48px | 0px | 0px | 0px none / 0px none / 2px solid / 0px none | 16px | 24px | 400 | rgb(200, 210, 220) | rgb(1, 2, 3)",
+      "200px | 40px | 0px 30px | 4px | 0px none | 14px | 20px | 700 | rgb(200, 210, 220) | rgba(0, 0, 0, 0)",
+    ]
+    note(
+      drawn.join("\n") === wantDrawn.join("\n"),
+      `the bar and its cell are drawn with "${wantDrawn.join('" and "')}"` +
+        ` (read "${drawn.join('" and "')}")`
     )
 
     heading("a page wider than its viewport, and one that only looks it")

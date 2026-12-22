@@ -153,3 +153,12 @@ hold it, and one whose shadow and outline alone leave. The first part's child
 reaches just as far, so naming it instead of its parent fails too. The CI sweep
 does not judge cells; the self-check holds the reading the onboarding loop relies
 on.
+
+## `component-values.html`
+
+A synthetic document for the component value table (#763). One marked bar holds a
+cell with a spacing and a radius of its own, a `display: none` box, a drawing with a
+shape in it, and a second marked component inside a plain wrapper. The self-check
+holds that the hidden box, the line break, the shape and the text outside a mark are not
+listed, that the inner component is listed under its own name only, and that the
+padding read is the one at rest, not the `:hover` one.

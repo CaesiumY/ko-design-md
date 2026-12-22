@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Synthetic: what the component value reading must and must not list. -->
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --ink: rgb(10, 20, 30);
+      }
+      [data-theme="dark"] {
+        --ink: rgb(200, 210, 220);
+      }
+      body {
+        margin: 0;
+        font: 400 16px / 24px sans-serif;
+        color: var(--ink);
+      }
+      .bar {
+        box-sizing: border-box;
+        width: 200px;
+        height: 48px;
+        border-bottom: 2px solid;
+        background: rgb(1, 2, 3);
+      }
+      .cell {
+        padding: 0 30px;
+        border-radius: 4px;
+        font: 700 14px / 20px sans-serif;
+      }
+      .cell:hover {
+        padding: 0 99px;
+      }
+      .gone {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <p>unmarked</p>
+    <div class="bar" data-component="menu  bar">
+      <div class="cell on extra">A<br />B</div>
+      <div class="gone">hidden</div>
+      <svg class="icon" width="8" height="8"><path d="M0 0h8v8z" /></svg>
+      <span class="wrap"><b data-component="badge">N</b></span>
+    </div>
+  </body>
+</html>

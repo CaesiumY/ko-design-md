@@ -8,12 +8,14 @@ import {
   STAGED_OVERFLOW_RULE,
   STAGED_THIN_RULE,
   STAGED_UNUSED_FONT_RULE,
+  STAGED_VALUES_RULE,
   mergeIntoMachineReport,
   observedRender,
   skippedRender,
 } from "./staged-contrast-report"
 import { NO_CELLS, foldCellReadings } from "./cell-overflow"
 import { totalsBySlug } from "./contrast-report"
+import type { ComponentValues } from "@/lib/component-values"
 import type { DedupedFinding, Judgement } from "./contrast-report"
 import type { CellOverflow, CellResult } from "./cell-overflow"
 import type { PageOverflow } from "./page-overflow"
@@ -197,6 +199,7 @@ describe("observedRender", () => {
     )
     expect(render.observed).toEqual({
       ...SWEPT,
+      componentValues: { rows: [], omitted: 0, marks: null },
       measured: 4,
       fail: 1,
       borderline: 1,
@@ -551,7 +554,7 @@ describe("observedRender — fonts the preview declares and never uses", () => {
       failing,
       swept,
       MAX_RENDER_ISSUES,
-      []
+      { unusedFonts: [] }
     )
     expect(issues.map((i) => i.rule)).toEqual([STAGED_CONTRAST_RULE])
     expect(render.observed.unusedFonts).toEqual([])
@@ -562,7 +565,7 @@ describe("observedRender — fonts the preview declares and never uses", () => {
       AT_FLOOR,
       swept,
       MAX_RENDER_ISSUES,
-      ["BM HANNA Air", "BM YEONSUNG"]
+      { unusedFonts: ["BM HANNA Air", "BM YEONSUNG"] }
     )
     const item = defined(issues[0], "the unused-font item")
     expect(issues).toHaveLength(1)
@@ -583,7 +586,7 @@ describe("observedRender — fonts the preview declares and never uses", () => {
       [...textIn("light", 5), ...textIn("dark", 5), row("fail", 2.1)],
       swept,
       0,
-      ["BM HANNA Air"]
+      { unusedFonts: ["BM HANNA Air"] }
     )
     expect(issues.map((i) => i.rule)).toEqual([
       STAGED_THIN_RULE,
@@ -594,13 +597,15 @@ describe("observedRender — fonts the preview declares and never uses", () => {
   it("is dropped, with the rest of 9a3's items, when the rerun finds none", () => {
     const once = mergeIntoMachineReport(
       stage9a2Report(),
-      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, ["BM HANNA Air"]),
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, {
+        unusedFonts: ["BM HANNA Air"],
+      }),
       { iteration: 2 }
     )
     expect(once.issues.map((i) => i.rule)).toContain(STAGED_UNUSED_FONT_RULE)
     const again = mergeIntoMachineReport(
       once,
-      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, []),
+      observedRender(AT_FLOOR, swept, MAX_RENDER_ISSUES, { unusedFonts: [] }),
       { iteration: 2 }
     )
     expect(again.issues.map((i) => i.rule)).not.toContain(
@@ -624,7 +629,7 @@ describe("observedRender — a page wider than its viewport", () => {
     overflow: Array<PageOverflow>,
     rows: Array<DedupedFinding> = [],
     max: number = MAX_RENDER_ISSUES
-  ) => observedRender([...AT_FLOOR, ...rows], SWEPT, max, [], overflow)
+  ) => observedRender([...AT_FLOOR, ...rows], SWEPT, max, { overflow })
 
   it("adds one warn per place, naming the width, the pixels and the elements", () => {
     const { render, issues } = observeWide(WIDE)
@@ -716,8 +721,8 @@ describe("observedRender — a part that leaves its cell", () => {
       px: 6,
     },
   ]
-  const observeCells = (cells: CellResult) =>
-    observedRender(AT_FLOOR, SWEPT, MAX_RENDER_ISSUES, [], [], cells)
+  const observeCells = (cellOverflow: CellResult) =>
+    observedRender(AT_FLOOR, SWEPT, MAX_RENDER_ISSUES, { cellOverflow })
 
   it("adds one warn per place, naming the preview, theme, width, cell, element, side and pixels", () => {
     const { render, issues } = observeCells({ places: PLACES })
@@ -782,5 +787,75 @@ describe("observedRender — a part that leaves its cell", () => {
     })
     expect(again.issues).toEqual(stage9a2Report().issues)
     expect(again.verdict).not.toContain("cell overflow")
+  })
+})
+
+describe("observedRender — what each component was drawn with", () => {
+  const ROWS: ComponentValues["rows"] = [
+    { component: "chip", part: "outer", count: 2, wide: "width 40px" },
+  ]
+  const observeMarks = (marks: ComponentValues["marks"]) =>
+    observedRender([...AT_FLOOR, row("fail", 2.1)], SWEPT, 0, {
+      componentValues: { rows: ROWS, omitted: 3, marks },
+    })
+
+  it("carries the table and warns once, outside the cap, for both kinds of mismatch", () => {
+    const { render, issues } = observeMarks({
+      documented: 3,
+      marked: 1,
+      unmarked: ["toast", "tab"],
+      unknown: ["chips"],
+    })
+    expect(render.observed.componentValues).toMatchObject({
+      rows: ROWS,
+      omitted: 3,
+    })
+    expect(issues).toHaveLength(1)
+    const item = defined(issues[0], "issues[0]")
+    expect([item.severity, item.rule, item.section]).toEqual([
+      "warn",
+      STAGED_VALUES_RULE,
+      "render values — component marks",
+    ])
+    for (const name of ['"toast"', '"tab"', '"chips"']) {
+      expect(item.fix).toContain(name)
+    }
+  })
+
+  it("names only the kind that is there", () => {
+    const only = (unmarked: Array<string>, unknown: Array<string>) =>
+      defined(
+        observeMarks({ documented: 2, marked: 1, unmarked, unknown }).issues[0],
+        "the item"
+      ).fix
+    expect(only(["toast"], [])).not.toContain("The marks")
+    expect(only([], ["chips"])).not.toContain("No drawn element")
+  })
+
+  it("warns of nothing when the marks match, or when no document was given", () => {
+    const matched = { documented: 1, marked: 1, unmarked: [], unknown: [] }
+    expect(observeMarks(matched).issues).toEqual([])
+    expect(observeMarks(null).issues).toEqual([])
+  })
+
+  it("leaves `passed` alone, is counted in the verdict, and is dropped by a skipped rerun", () => {
+    const once = mergeIntoMachineReport(
+      stage9a2Report(),
+      observeMarks({
+        documented: 2,
+        marked: 1,
+        unmarked: ["toast"],
+        unknown: [],
+      }),
+      { iteration: 2 }
+    )
+    expect(once.passed).toBe(true)
+    expect(once.verdict).toContain("components marked 1 of 2")
+    const again = mergeIntoMachineReport(once, skippedRender("no browser"), {
+      iteration: 2,
+    })
+    expect(again.issues).toEqual(stage9a2Report().issues)
+    expect(again.render).toEqual({ skipped: { reason: "no browser" } })
+    expect(again.verdict).not.toContain("components marked")
   })
 })
