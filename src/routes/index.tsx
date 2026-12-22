@@ -8,41 +8,17 @@ import { CategorySidebar } from "./-home/components/category-sidebar"
 import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
 import { SortButtons, ViewsColumnSort } from "./-home/components/sort-controls"
+import { isFiltered } from "./-home/home-search"
 import { parseHomeSort } from "./-home/home-sort"
 import { readHomeViewCounts, waitForCounts } from "./-home/home-view-counts"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
 import { useListOrder } from "./-home/hooks/use-list-order"
 import { rankByViews } from "./-home/rank-by-views"
 import type { Category } from "@/lib/content-types"
+import type { HomeSearch } from "./-home/home-search"
 import type { HomeSort } from "./-home/home-sort"
 import type { CountsSource } from "./-home/home-view-counts"
 import type { ListOrder } from "./-home/hooks/use-list-order"
-
-interface HomeSearch {
-  cat?: Category
-  q?: string
-  sort?: HomeSort
-}
-
-// Which search params narrow the catalogue list, which is the question the home
-// head's indexing policy turns on.
-//
-// `Record<keyof HomeSearch, boolean>` requires every key, so a new param in
-// `HomeSearch` is a compile error here until someone says whether it narrows.
-// (Not `satisfies`: it keeps the literal `true` types and makes the `narrows`
-// check below dead code.) A param that changes the view without narrowing it
-// gets `false`.
-const NARROWS_MAP: Record<keyof HomeSearch, boolean> = {
-  cat: true,
-  q: true,
-  sort: false,
-}
-
-function isFiltered(search: HomeSearch): boolean {
-  return Object.entries(NARROWS_MAP).some(
-    ([key, narrows]) => narrows && search[key as keyof HomeSearch] !== undefined
-  )
-}
 
 export const Route = createFileRoute("/")({
   // eslint-disable-next-line no-restricted-syntax -- URL search params are untyped external input.
