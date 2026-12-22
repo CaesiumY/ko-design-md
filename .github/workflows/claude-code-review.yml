@@ -50,8 +50,9 @@ jobs:
           # 모델은 Opus, effort medium 이다(effort 기본값에 기대지 않고 명시). 결함이
           # 있던 과거 헤드 7개를 같은 조건으로 재생하니 Sonnet 5 는 결함을 찾고도 [비차단]
           # 으로 내려 7개 중 2개만 차단했고, Opus 5.5 는 6개를 차단했다. 판 번호
-          # 대신 별칭 `opus` 를 적어 새 판을 손대지 않고 따라간다. 실제로 돈 모델은 실행
-          # 로그에 찍힌다. 차단이 줄어 보이면 `pnpm replay:review` 로 판끼리 견준다.
+          # 대신 별칭 `opus` 를 적어 새 판을 손대지 않고 따라간다. 실제로 돈 판은 실행
+          # 로그의 init 메시지에 찍힌다. 차단이 줄어 보이면
+          # `pnpm replay:review --model <판 번호>` 로 판끼리 견준다.
           prompt: |
             이 풀 리퀘스트에서 머지 전에 고쳐야 할 결함을 찾아 한국어로 보고하세요.
             변경분은 `gh pr diff`, PR 설명은 `gh pr view`, 커밋 메시지는 `gh pr view --json commits`
