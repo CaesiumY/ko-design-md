@@ -25,7 +25,7 @@
 - [ ] `pnpm gates && pnpm build` 통과 (`pnpm gates` 는 CI build 잡이 빌드 전에 돌리는 검사 전부를 같은 순서로 돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates --base origin/<그 브랜치>`)
 - [ ] 머지 직전 `pnpm gates:premerge` 통과 (최신 `origin/main` 을 합쳐 본 상태에서 `pnpm gates` 를 돌리고 되돌린다. 다른 브랜치 위에 쌓은 PR 은 `pnpm gates:premerge --base origin/<그 브랜치>`). PR 단위 CI 는 각 브랜치를 자기 base 에서 돌리므로 둘 다 green 인데 합치면 깨지는 경우를 못 잡는다
 - [ ] (에이전트 작업) 저장소 규칙 준수와 이슈 요구 충족을 따로 보는 로컬 2축 리뷰(방법은 CODING_STANDARDS.md 머리말) 결과가 **마지막 커밋까지** 확실한 위반 없음(판단 지적을 다루는 법과 끝나는 조건은 CODING_STANDARDS.md 「수정 커밋」). 리뷰 뒤에 더한 커밋은 이유가 무엇이든(지적 반영, CI 와 봇 알림 대응, 충돌 해소 머지, 정리 등) 다시 리뷰한다 ([CODING_STANDARDS.md](https://github.com/CaesiumY/ko-design-md/blob/main/CODING_STANDARDS.md))
-- [ ] (에이전트 작업) CI 결과를 예측으로 적지 않았다. 끝난 run 의 결과만 그 번호, 본 커밋과 함께 적는다(워크플로의 트리거와 조건으로 정해지는 동작의 설명은 예측이 아니다)
+- [ ] (에이전트 작업) CI 결과를 예측으로 적지 않았다. 끝난 run 의 결과만 그 번호, 본 커밋과 함께 적는다(워크플로의 트리거와 `if:` 로 잡이 도는지 정해지는 것은 적어도 된다. 도는 잡이 통과할지 실패할지는 예측이다)
 - [ ] (에이전트 작업) 고치지 않은 지적의 이유는 이 PR 에 한한 판단으로 적고("이번에 본 범위가 아님", "닫는 이슈의 수용 기준과 부딪침" 등), 다른 PR 에도 걸릴 새 기준처럼 쓰지 않았다
 - [ ] DCO 서명 (`git commit -s`)
 - [ ] [CONTRIBUTING.md](https://github.com/CaesiumY/ko-design-md/blob/main/CONTRIBUTING.md) 가이드라인 준수
