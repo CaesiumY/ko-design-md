@@ -72,11 +72,15 @@ const adoptedRows = (table: { adopted: Array<AdoptedRow> }) =>
     (row) => row.status === "채택" || row.status === "정정 채택"
   )
 
-/** A layer name made file-safe: one layer agent writes `layer-{name}.json`. */
+/**
+ * A layer name made file-safe: one layer agent writes `layer-{name}.json`.
+ * Letters and digits of any script stay, so 웹 and 앱 are two names.
+ */
 export const layerName = (layer: string) =>
   layer
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "") || "layer"
 
 /**
@@ -91,11 +95,23 @@ export function ledgerSources(
 } {
   const evidence: Array<Evidence> = []
   const layers = new Map<string, Array<string>>()
+  // Two layers whose file names would be one (Web and web) get two names.
+  const names = new Map<string, string>()
+  const nameOf = (layer: string) => {
+    const known = names.get(layer)
+    if (known !== undefined) return known
+    const base = layerName(layer)
+    let name = base
+    for (let n = 2; [...names.values()].includes(name); n++)
+      name = `${base}-${n}`
+    names.set(layer, name)
+    return name
+  }
   for (const { round, table } of tables) {
     const prefix = round > 1 ? `${roundFolder(round)}/` : ""
     const found = adoptedEvidence(table, prefix)
     adoptedRows(table).forEach((row, i) => {
-      const name = layerName(row.layer ?? "")
+      const name = nameOf(row.layer ?? "")
       const id = found[i]?.id ?? ""
       layers.set(name, [...(layers.get(name) ?? []), id])
     })

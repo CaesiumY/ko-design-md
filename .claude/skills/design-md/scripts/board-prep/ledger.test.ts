@@ -206,6 +206,40 @@ describe("board-prep value ledger sources", () => {
   })
 })
 
+describe("board-prep value ledger layers", () => {
+  const rows = (...layers: Array<string>) => ({
+    adopted: layers.map((layer, i) => ({
+      cluster_id: `c${i + 1}`,
+      status: "채택",
+      layer,
+    })),
+  })
+
+  it("keeps Korean layer names apart", () => {
+    const { layers } = ledgerSources([
+      { round: 1, table: rows("웹", "앱", "모바일 웹", "그룹 CI", "웹") },
+    ])
+    expect(layers).toEqual([
+      { name: "웹", ids: ["c1", "c5"] },
+      { name: "앱", ids: ["c2"] },
+      { name: "모바일-웹", ids: ["c3"] },
+      { name: "그룹-ci", ids: ["c4"] },
+    ])
+  })
+
+  it("does not merge two layers whose file names would be the same", () => {
+    const { layers } = ledgerSources([
+      { round: 1, table: rows("Web", "web", "web!", "", "Web") },
+    ])
+    expect(layers).toEqual([
+      { name: "web", ids: ["c1", "c5"] },
+      { name: "web-2", ids: ["c2"] },
+      { name: "web-3", ids: ["c3"] },
+      { name: "layer", ids: ["c4"] },
+    ])
+  })
+})
+
 describe("board-prep value ledger check, colour forms", () => {
   const evidence = (text: string) => [
     { id: "web-c001", kinds: ["관측"], text, urls: [] },
