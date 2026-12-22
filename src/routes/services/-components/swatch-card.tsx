@@ -70,7 +70,7 @@ export function SwatchCard({
           <span className="mt-1 flex items-center gap-1 font-mono text-[10px] break-all text-muted-foreground">
             {copied ? (
               <>
-                <CheckIcon className="size-3 shrink-0" strokeWidth="3" />
+                <CheckIcon className="size-3 shrink-0" />
                 <span>복사됨</span>
               </>
             ) : (

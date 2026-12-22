@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Search } from "lucide-react"
+import { SearchIcon } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -38,10 +38,7 @@ export function DesignSearch({ value, onChange, className }: Props) {
 
   return (
     <div className={cn("relative", className)}>
-      <Search
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-      />
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <input
         type="search"
         value={local}
