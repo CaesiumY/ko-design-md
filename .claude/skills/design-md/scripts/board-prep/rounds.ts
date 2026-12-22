@@ -102,7 +102,8 @@ export interface PlacedTasks {
  * never open an address themselves: one not yet collected holds the round
  * back until the collector has been run on it, under the same rules as the
  * first collection. `failed` names the pages whose record says it did not
- * open; the marker holds `done.json`'s two lists.
+ * open; the marker holds `done.json`'s two lists. The tasks' shape is
+ * checked before (`checkGapTaskShape`).
  */
 export function placeTasks(
   tasks: Array<GapTask>,
@@ -129,8 +130,6 @@ export function placeTasks(
         unopened.push(url)
       else collect.push(url)
     }
-    // A malformed files field is left as written for the path check to name.
-    if (!Array.isArray(angle.files)) return [angle]
     const files = [
       ...angle.files,
       ...records.filter((r) => !angle.files.includes(r)),

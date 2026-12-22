@@ -64,7 +64,7 @@ import {
 } from "./board-prep/research"
 import {
   DESIGN_DRAFT_FILE,
-  checkLeftoverShape,
+  checkGapTaskShape,
   checkResearchDesign,
   roundLine,
 } from "./board-prep/research-design"
@@ -288,15 +288,6 @@ function placedTasks(
   return placed.tasks
 }
 
-function leftoverTasks(tasks: Array<unknown>): Array<GapTask> | number {
-  const problems = checkLeftoverShape(tasks)
-  if (problems.length === 0) return tasks as Array<GapTask>
-  for (const p of problems) console.error(`[research] PROBLEM ${p}`)
-  return fail(
-    `GAPS_BLOCKED: ${problems.length} problems; ${GAPS_FILE} not written`
-  )
-}
-
 function gaps(cacheDir: string, round: number): number {
   const research = join(cacheDir, RESEARCH_DIR)
   const folder = roundDir(research, round)
@@ -326,11 +317,17 @@ function gaps(cacheDir: string, round: number): number {
   if (!Array.isArray(draft.tasks))
     return fail(`GAPS_BLOCKED: tasks must be a list (empty when there is none)`)
 
+  const shape = checkGapTaskShape(draft.tasks)
+  if (shape.length > 0) {
+    for (const p of shape) console.error(`[research] PROBLEM ${p}`)
+    return fail(
+      `GAPS_BLOCKED: ${shape.length} problems; ${GAPS_FILE} not written`
+    )
+  }
   // The last round opens no next round: its tasks are only kept as left
-  // over, so nothing is collected or path-checked for them, but the research
-  // report and the after-research check read their shape.
+  // over, so nothing is collected or path-checked for them.
   const tasks = isLastRound(round)
-    ? leftoverTasks(draft.tasks)
+    ? (draft.tasks as Array<GapTask>)
     : placedTasks(cacheDir, draft.tasks as Array<GapTask>)
   if (typeof tasks === "number") return tasks
 

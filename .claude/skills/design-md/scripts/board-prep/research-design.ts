@@ -133,12 +133,11 @@ const isStringList = (v: unknown) =>
   Array.isArray(v) && v.every((f) => typeof f === "string")
 
 /**
- * Checks the shape of the tasks the last round leaves over, as an angle's
- * but without the paths: those tasks never run, so their files and
- * addresses need not be in the entry cache, and a task may name addresses
- * only.
+ * Checks the shape of the gap check's tasks, as an angle's but without the
+ * paths: a task may name addresses only, still to be collected, and the last
+ * round's tasks never run, so their paths need not be in the entry cache.
  */
-export function checkLeftoverShape(tasks: Array<unknown>): Array<string> {
+export function checkGapTaskShape(tasks: Array<unknown>): Array<string> {
   return angleProblems(tasks, (files) =>
     isStringList(files) ? [] : ["files must list paths as strings"]
   ).concat(

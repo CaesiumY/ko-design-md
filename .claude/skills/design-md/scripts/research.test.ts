@@ -437,6 +437,26 @@ describe("the gap check and the follow-up rounds", () => {
   )
 
   it(
+    "blocks a malformed task of a round that opens the next",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      designed()
+      adopted(1)
+      for (const bad of [
+        null,
+        { ...angle("app", "raw/b.css", false), urls: "https://a.test/" },
+      ]) {
+        gapsDraft(1, [bad])
+        const r = gaps(1)
+        expect(r.status, r.out).toBe(3)
+        expect(r.out).toContain("GAPS_BLOCKED")
+        expect(r.out).not.toContain("COLLECT_FIRST")
+        expect(existsSync(join(research, "round-1/gaps.json"))).toBe(false)
+      }
+    }
+  )
+
+  it(
     "stops after the second follow-up round and keeps what is left",
     { timeout: CLI_TIMEOUT },
     () => {
