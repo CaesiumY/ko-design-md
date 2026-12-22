@@ -289,9 +289,10 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
   thicker. Never an outer ring, and never the frame's outline back.
-  Forced colours (Windows high contrast) erase every box-shadow. So when the focus of a switch,
-  checkbox or radio is drawn by box-shadow alone — on the element you draw, or on a real input
-  styled with `appearance: none` — add an outline to that same element inside
+  Forced colours (Windows high contrast) erase every box-shadow and replace border and background
+  colours. So when the focus of a switch, checkbox or radio is drawn by box-shadow or a change of
+  those colours alone, add an outline to the element that carries that focus (the element you
+  draw, a real input styled with `appearance: none`, the whole row) inside
   `@media (forced-colors: active)` and nowhere else. Put it where the design.md puts its focus:
   inside the element (a negative `outline-offset`) when that is an inner line or the design.md
   forbids an outer ring, outside otherwise (an outer ring, another form, or no focus style defined).<!-- /copy:focus-floor -->
