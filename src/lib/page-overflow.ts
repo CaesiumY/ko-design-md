@@ -17,6 +17,11 @@ export interface PageOverflow {
   culprits: Array<string>
 }
 
+/** The same, on a sweep of more than one preview. */
+export interface PreviewOverflow extends PageOverflow {
+  slug: string
+}
+
 /** The elements to look at, or where to look when no element's box shows it. */
 export function describeCulprits(culprits: ReadonlyArray<string>): string {
   // Text that spills out of its own box widens the page while every element's
@@ -24,11 +29,6 @@ export function describeCulprits(culprits: ReadonlyArray<string>): string {
   return culprits.length > 0
     ? culprits.join(", ")
     : "no element's own box passes the edge, so look for text that cannot wrap (`white-space: nowrap`, a long unbroken string), a positioned element inside a clipped box, or a pseudo-element"
-}
-
-/** The same, on a sweep of more than one preview. */
-export interface PreviewOverflow extends PageOverflow {
-  slug: string
 }
 
 /**
