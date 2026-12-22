@@ -52,10 +52,7 @@ const CSS_STRING_OR_COMMENT =
 // no CSS comments to drop, as its `/*` may stand in a string.
 function decodedCss(text: string, comments: boolean): string {
   const bare = comments
-    ? text.replace(
-        CSS_STRING_OR_COMMENT,
-        (all, string?: string) => string ?? " "
-      )
+    ? text.replace(CSS_STRING_OR_COMMENT, (_, string?: string) => string ?? " ")
     : text
   return bare.replace(CSS_ESCAPE, (_, hex: string | undefined, char = "") => {
     if (hex === undefined) return char
