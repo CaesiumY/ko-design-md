@@ -2,7 +2,7 @@
 
 ### 9a3. Render observation
 
-Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast and its horizontal overflow with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass after Stage 8 started a build (a rerun of Stage 8 starts another), confirm that OG image before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
+Every check so far read source text; nothing in the loop has rendered the preview yet. Before each 9b dispatch, render the staged file and measure its contrast and its page and cell overflow with the same observation harness the CI contrast job uses — same widths (375/768/976/1440), both themes, hover at 976. On the first pass after Stage 8 started a build (a rerun of Stage 8 starts another), confirm that OG image before measuring: run **Stage 11** now (it waits for the build if it has not finished, and puts a failed build to the person here). The render and the build would otherwise compete for the CPU.
 
 ```bash
 cd "${repo_root}" && pnpm audit:contrast:staged \

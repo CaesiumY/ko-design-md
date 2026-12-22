@@ -15,12 +15,29 @@ import type { CellReading } from "../src/lib/cell-overflow"
 export function readCellOverflow(): CellReading {
   const TOLERANCE_PX = 1
 
+  const containsPaint = (style: CSSStyleDeclaration): boolean =>
+    !["", "visible"].includes(style.getPropertyValue("content-visibility")) ||
+    /\b(paint|strict|content)\b/.test(style.contain)
+
   // Whether this box is what an absolute or fixed descendant is placed in even
-  // though it is not positioned itself.
-  const holdsPositioned = (s: CSSStyleDeclaration): boolean =>
-    [s.transform, s.translate, s.rotate, s.scale, s.perspective, s.filter].some(
-      (value) => value !== "none"
-    ) || /paint|layout|strict|content/.test(s.contain)
+  // though it is not positioned itself. `container-type` is left out: Chromium
+  // does not place one in such a box.
+  const holdsPositioned = (style: CSSStyleDeclaration): boolean =>
+    [
+      "transform",
+      "translate",
+      "rotate",
+      "scale",
+      "perspective",
+      "filter",
+      "backdrop-filter",
+    ].some((name) => !["", "none"].includes(style.getPropertyValue(name))) ||
+    style.transformStyle === "preserve-3d" ||
+    containsPaint(style) ||
+    /\blayout\b/.test(style.contain) ||
+    /transform|translate|rotate|scale|perspective|filter|contain/.test(
+      style.willChange
+    )
 
   // Whatever sits between the element and the cell, the cell included, may cut
   // the part off or put it behind a scroll, and then nobody sees it leave. Such
@@ -35,9 +52,8 @@ export function readCellOverflow(): CellReading {
         (position === "absolute" && style.position !== "static") ||
         holdsPositioned(style)
       if (holds) {
-        if (["hidden", "clip", "auto", "scroll"].includes(style.overflowX)) {
-          return true
-        }
+        const cuts = ["hidden", "clip", "auto", "scroll"]
+        if (cuts.includes(style.overflowX) || containsPaint(style)) return true
         position = style.position
       }
       if (p === cell) return false

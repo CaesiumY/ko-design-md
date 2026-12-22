@@ -143,13 +143,13 @@ prints.
 
 ## `cell-overflow.html`
 
-A synthetic document under the same rule (#769): nine cells 300px wide. Three hold
-a part that leaves: 18px past the right border, 6px past the left, and 16px past
-the right by an absolute menu whose `overflow-x: hidden` parent does not hold it,
-so does not cut it. The other six hold what must not count: a part that ends in
-the cell's padding, one exactly 1px past the border, one inside a row that
-scrolls, one cut off by `overflow-x: hidden`, the same menu in a parent
-that does hold it, and one whose shadow and outline
-alone leave. The first part's child reaches just as far, so naming it instead of
-its parent fails too. The CI sweep does not judge cells; the self-check holds the
-reading the onboarding loop relies on.
+A synthetic document under the same rule (#769), one 300px wide cell per case.
+What must count: a part 18px past the right border, one 6px past the left, and an
+absolute menu 16px past the right whose `overflow-x: hidden` parent does not hold
+it, so does not cut it. What must not: a part that ends in the cell's padding, one
+exactly 1px past the border, one inside a row that scrolls, one cut off by
+`overflow-x: hidden` or by paint containment, the same menu in a parent that does
+hold it, and one whose shadow and outline alone leave. The first part's child
+reaches just as far, so naming it instead of its parent fails too. The CI sweep
+does not judge cells; the self-check holds the reading the onboarding loop relies
+on.

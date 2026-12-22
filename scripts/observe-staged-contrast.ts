@@ -1,5 +1,5 @@
-// Stage 9a3 of the onboarding skill: measure contrast and horizontal overflow on
-// a STAGED preview — one still in `.claude/cache/design-md/{slug}/`, not yet
+// Stage 9a3 of the onboarding skill: measure contrast and page and cell overflow
+// on a STAGED preview — one still in `.claude/cache/design-md/{slug}/`, not yet
 // under `public/` — and add what it finds to that iteration's machine report
 // (ADR 0009).
 //

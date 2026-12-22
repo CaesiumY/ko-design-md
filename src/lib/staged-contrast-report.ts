@@ -48,7 +48,8 @@ export const STAGED_OVERFLOW_RULE = "render-page-overflow"
  * The item for a part that leaves its cell, whether or not the page widens.
  *
  * A `warn` that buys the author another pass whatever the score, as the thin
- * preview does; SKILL.md 9c decides that by how the item's `section` starts.
+ * preview does: Stage 9a3 finds the item by how its `section` starts and
+ * records the result SKILL.md 9c decides on.
  */
 export const STAGED_CELL_OVERFLOW_RULE = "render-cell-overflow"
 
