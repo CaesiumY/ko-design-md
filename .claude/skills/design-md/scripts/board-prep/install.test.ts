@@ -16,6 +16,8 @@ describe("board-prep install notice", () => {
     "TouchEn nxKey 를 설치해 주세요",
     "통합설치 프로그램을 내려받아 설치하십시오.",
     "Please install the security program to continue.",
+    "보안프로그램 설치가 필요하며 설치 후 다시 접속해 주세요",
+    "보안 모듈이 설치되어있지 않습니다",
   ])("finds the prompt in %s", (line) => {
     expect(installNotice(`홈\n${line}\n고객센터`)).toBe(line)
   })
@@ -28,6 +30,11 @@ describe("board-prep install notice", () => {
     "KB스타뱅킹 앱 설치하기",
     "설치형 가구 할인전",
     "Please install our app for a better experience.",
+    "공인인증서 설치 필요 없이 간편하게 송금하세요",
+    "별도 프로그램 설치가 필요 없어요",
+    "보안프로그램 설치가 필요하지 않습니다",
+    "보안 프로그램이 설치되어 있지 않아도 이용할 수 있어요",
+    "키보드 보안이 설치되지 않아도 됩니다",
   ])("lets by %s", (line) => {
     expect(installNotice(line)).toBeNull()
   })

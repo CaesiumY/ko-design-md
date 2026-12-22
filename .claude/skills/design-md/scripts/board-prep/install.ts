@@ -15,8 +15,10 @@
 
 const PROGRAM =
   /보안|프로그램|모듈|플러그인|키보드|인증서|TouchEn|AnySign|nProtect|Veraport|IPinside|Delfino|CrossEX|MagicLine/i
+// A need or a lack said away (필요 없이, 필요하지 않습니다, 설치되지 않아도) is
+// the brand's own promise that nothing is installed, not a prompt.
 const ASKS =
-  /설치\s*(?:가|를)?\s*(?:해\s*주|하여\s*주|해야|하셔야|하십시오|하세요|하시기|하신\s*후|한\s*후|후\s*이용|가?\s*필요|되어\s*있지\s*않|되어있지\s*않|되지\s*않)/
+  /설치\s*(?:가|를)?\s*(?:해\s*주|하여\s*주|해야|하셔야|하십시오|하세요|하시기|하신\s*후|한\s*후|후\s*이용|가?\s*필요(?!\s*(?:없|하지\s*않|치\s*않))|(?:되어\s*있지|되지)\s*않(?!아도|더라도))/
 const PROGRAM_EN = /\b(?:security|plug-?ins?|programs?|modules?)\b/i
 const ASKS_EN =
   /\b(?:please install|must be installed|is not installed|are not installed|install (?:the|our|a|this))\b/i
