@@ -271,7 +271,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
 - Hover, press and focus: only the responses the design.md defines, as real styles that respond
   (`:hover`, `:active`, `:focus-visible`), with the design.md's motion values (duration, easing)
   where it gives them. Never add a response the design.md does not define; <!-- copy:focus-floor -->the one exception is
-  the focus floor of a hidden input, in the next item.<!-- /copy:focus-floor --> A cell that draws the
+  the focus floor of a checkbox, radio or switch, in the next item.<!-- /copy:focus-floor --> A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
   `<details>`/`<summary>`, with at least one item open. <!-- copy:focus-floor -->When you hide the input and draw the
@@ -288,7 +288,19 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
-  thicker. Never an outer ring, and never the frame's outline back.<!-- /copy:focus-floor -->
+  thicker. Never an outer ring, and never the frame's outline back.
+  Forced colours (Windows high contrast) erase every box-shadow and replace border and
+  background colours. So when the focus of a switch, checkbox or radio is drawn by box-shadow
+  or a change of those colours alone, outline the element that shows that focus (the element
+  you draw, a real input styled with `appearance: none`, the whole row) while the real input
+  has keyboard focus (`:focus-visible` on the input, which is not the element you draw when
+  the input is hidden), inside `@media (forced-colors: active)` and nowhere else.
+  Put it where the design.md puts its focus: inside the element (a negative `outline-offset`)
+  when that is an inner line or the design.md forbids an outer ring, outside otherwise (an
+  outer ring, another form such as a border or background colour change, or no focus style
+  defined). What is said above against an outline (`outline: none` on the drawn element, no
+  outer ring, not the frame's outline back) is about the ordinary colours and does not bind
+  this outline.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
