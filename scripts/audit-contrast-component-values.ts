@@ -3,10 +3,21 @@
 // inside it. `src/lib/component-values.ts` folds the readings of the screens
 // into the table.
 //
-// A function that runs inside the page, so — like the collector — it cannot
-// import and must not close over anything outside itself.
+// Functions that run inside the page, so — like the collector — they cannot
+// import and must not close over anything outside themselves.
 
 import type { ComponentElement } from "../src/lib/component-values"
+
+/**
+ * Numbers the marked elements before a theme is set. The dark theme can put
+ * elements in and take others out, so an element's place among its siblings
+ * does not name the same element in both themes; the number does.
+ */
+export function numberComponentElements(attribute: string): void {
+  document
+    .querySelectorAll(`[${attribute}], [${attribute}] *`)
+    .forEach((el, n) => Object.assign(el, { componentElementNumber: n }))
+}
 
 export function readComponentValues(names: {
   attribute: string
@@ -28,12 +39,17 @@ export function readComponentValues(names: {
       .join(".")
   }
 
-  const pathOf = (el: Element): string => {
+  // An element the theme put in has no number, and is known by its place.
+  const keyOf = (el: Element): string => {
+    const { componentElementNumber: n } = el as {
+      componentElementNumber?: number
+    }
+    if (n !== undefined) return `${n}`
     const steps: Array<number> = []
     for (let at = el; at.parentElement !== null; at = at.parentElement) {
       steps.unshift(Array.from(at.parentElement.children).indexOf(at))
     }
-    return steps.join("/")
+    return `added ${steps.join("/")}`
   }
 
   const valuesOf = (el: Element): ComponentElement["values"] => {
@@ -62,17 +78,14 @@ export function readComponentValues(names: {
   for (const mark of Array.from(
     document.querySelectorAll(`[${names.attribute}]`)
   )) {
-    const component = (mark.getAttribute(names.attribute) ?? "")
-      .replace(/`/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
+    const component = mark.getAttribute(names.attribute) ?? ""
     const visit = (el: Element, depth: number): void => {
       if (el.getClientRects().length > 0 && el.tagName !== "BR") {
         elements.push({
           component,
           part: depth === 0 ? names.outer : nameOf(el),
           depth,
-          path: pathOf(el),
+          key: keyOf(el),
           values: valuesOf(el),
         })
       }

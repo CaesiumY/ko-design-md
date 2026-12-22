@@ -1,7 +1,8 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings and the page and cell overflows for one staged
-// preview, folded into the machine report the reviewer already reads. Why the
-// 9a2 report is extended in place and why every item is a `warn`: ADR 0009 and
+// contrast judge's findings, the page and cell overflows and what each marked
+// component was drawn with, for one staged preview, folded into the machine
+// report the reviewer already reads. Why the 9a2 report is extended in place
+// and why every item is a `warn`: ADR 0009 and
 // 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
@@ -277,7 +278,7 @@ function marksIssue(marks: ComponentMarks | null): MachineIssue | null {
     ...(unmarked.length === 0
       ? []
       : [
-          `No drawn element is marked as ${list(unmarked)}, so what the preview drew for ${unmarked.length} of the design.md's ${documented} components was not read. Put ${COMPONENT_ATTRIBUTE} with the exact \`###\` heading on the element that draws the component's outermost box, everywhere the preview draws it; draw the component first if it is missing.`,
+          `No element drawn at the widest or the narrowest width is marked as ${list(unmarked)}, so what the preview drew for ${unmarked.length} of the design.md's ${documented} components was not read. Put ${COMPONENT_ATTRIBUTE} with the exact \`###\` heading on the element that draws the component's outermost box, everywhere the preview draws it; draw the component first if it is missing.`,
         ]),
     ...(unknown.length === 0
       ? []

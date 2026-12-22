@@ -158,7 +158,9 @@ on.
 
 A synthetic document for the component value table (#763). One marked bar holds a
 cell with a spacing and a radius of its own, a `display: none` box, a drawing with a
-shape in it, and a second marked component inside a plain wrapper. The self-check
+shape in it, a second marked component inside a plain wrapper, and an element the dark
+theme alone puts in ahead of the cell. The self-check
 holds that the hidden box, the line break, the shape and the text outside a mark are not
 listed, that the inner component is listed under its own name only, and that the
-padding read is the one at rest, not the `:hover` one.
+padding read is the one at rest, not the `:hover` one, and that the cell keeps its own dark colour although the inserted
+element moved it.

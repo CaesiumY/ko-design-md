@@ -22,7 +22,7 @@ export const NOT_DRAWN = "not drawn"
 
 /**
  * How many rows go into the report. The reviewer holds every row against the
- * document, and an entry with 36 components takes about 140.
+ * document, so a table without end would cost it the rest of the review.
  */
 export const MAX_COMPONENT_ROWS = 150
 
@@ -46,8 +46,8 @@ export interface ComponentElement {
   part: string
   /** Levels below the marked element, which is 0. */
   depth: number
-  /** Where the element sits in the document: the same place on every screen. */
-  path: string
+  /** Names the same element on every screen of the document. */
+  key: string
   values: DrawnValues
 }
 
@@ -64,8 +64,8 @@ export interface ComponentRow {
   /** How many elements the row stands for. */
   count: number
   /**
-   * Every value at the widest width, or `NOT_DRAWN`. A dark colour is listed
-   * only where it differs from the light one.
+   * Every value at the widest width, or `NOT_DRAWN`. Beside a light colour, a
+   * dark one is listed only where it differs from it, here and in `narrow`.
    */
   wide: string
   /** What the narrowest width changes, or `NOT_DRAWN`. Absent when nothing. */
@@ -75,7 +75,7 @@ export interface ComponentRow {
 export interface ComponentMarks {
   /** How many components the document has. */
   documented: number
-  /** How many of them some drawn element is marked with. */
+  /** How many of them some element drawn at either width is marked with. */
   marked: number
   /** The document's components no drawn element is marked with. */
   unmarked: Array<string>
@@ -90,6 +90,10 @@ export interface ComponentValues {
   /** Null when the run was given no document to hold the marks against. */
   marks: ComponentMarks | null
 }
+
+// A heading's backticks and spacing are not part of the name it is marked by.
+const markName = (written: string): string =>
+  written.replace(/`/g, "").replace(/\s+/g, " ").trim()
 
 type RowValues = Partial<
   DrawnValues & { darkColor: string; darkBackground: string }
@@ -118,14 +122,13 @@ const describeValues = (values: RowValues): string =>
     values[key] === undefined ? [] : [`${label} ${values[key]}`]
   ).join("; ")
 
-const withoutSameDark = ({
-  darkColor,
-  darkBackground,
-  ...light
-}: RowValues): RowValues => ({
-  ...light,
-  ...(darkColor === light.color ? {} : { darkColor }),
-  ...(darkBackground === light.background ? {} : { darkBackground }),
+const withoutSameDark = (values: RowValues): RowValues => ({
+  ...values,
+  darkColor: values.darkColor === values.color ? undefined : values.darkColor,
+  darkBackground:
+    values.darkBackground === values.background
+      ? undefined
+      : values.darkBackground,
 })
 
 const isDrawn = (values: RowValues): boolean => Object.keys(values).length > 0
@@ -133,12 +136,18 @@ const isDrawn = (values: RowValues): boolean => Object.keys(values).length > 0
 function narrowText(wide: RowValues, narrow: RowValues): string | undefined {
   if (!isDrawn(narrow)) return NOT_DRAWN
   if (!isDrawn(wide)) return describeValues(withoutSameDark(narrow))
-  const changed = Object.fromEntries(
+  const changed: RowValues = Object.fromEntries(
     Object.entries(narrow).filter(
       ([key, value]) => wide[key as keyof RowValues] !== value
     )
   )
-  return isDrawn(changed) ? describeValues(changed) : undefined
+  // A light colour listed alone says the dark one is the same, so a new light
+  // colour brings the dark one along even where that did not change.
+  if (changed.color !== undefined) changed.darkColor = narrow.darkColor
+  if (changed.background !== undefined) {
+    changed.darkBackground = narrow.darkBackground
+  }
+  return isDrawn(changed) ? describeValues(withoutSameDark(changed)) : undefined
 }
 
 interface Drawn {
@@ -156,9 +165,9 @@ function joinScreens(screens: ReadonlyArray<ComponentScreen>): Array<Drawn> {
     for (const { theme, elements } of screens.filter(
       (s) => s.width === sides[side]
     )) {
-      for (const element of elements) {
-        // A dark-only variant can put another element at the same path.
-        const key = [element.path, element.component, element.part].join("\n")
+      for (const read of elements) {
+        const element = { ...read, component: markName(read.component) }
+        const { key } = element
         const entry = drawn.get(key) ?? { element, wide: {}, narrow: {} }
         drawn.set(key, entry)
         const { values } = element
@@ -246,10 +255,7 @@ export function foldComponentReadings(
   }
 }
 
-/**
- * The names a mark may carry: the `###` headings under `## Components`, with
- * backticks dropped and spaces collapsed, the way the page side reads a mark.
- */
+/** The names a mark may carry: the `###` headings under `## Components`. */
 export function documentedComponents(md: string): Array<string> {
   const names: Array<string> = []
   let fenced = false
@@ -260,7 +266,7 @@ export function documentedComponents(md: string): Array<string> {
     if (/^#{1,2} /.test(line)) inside = /^## Components\s*$/.test(line)
     const name = /^### (.+)$/.exec(line)?.[1]
     if (inside && name !== undefined) {
-      names.push(name.replace(/`/g, "").replace(/\s+/g, " ").trim())
+      names.push(markName(name))
     }
   }
   return [...new Set(names)]

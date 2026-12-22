@@ -19,12 +19,14 @@ import { join } from "node:path"
 import { defined } from "../src/lib/defined"
 import { foldFontReadings } from "../src/lib/font-usage"
 import { renderPageOverflow, sweepExitCode } from "../src/lib/page-overflow"
+import { foldComponentReadings } from "../src/lib/component-values"
 import {
   measureOne,
   newMeasuringContext,
   readScreens,
   serveStatic,
 } from "./audit-contrast-sweep"
+import type { ComponentScreen } from "../src/lib/component-values"
 import type { Blocker, ControlTextSource } from "../src/lib/contrast"
 import type { Finding, Judgement, Theme } from "../src/lib/contrast-report"
 import type { FontReading } from "../src/lib/font-usage"
@@ -1977,36 +1979,46 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     // hover padding.
     heading("what each marked component was drawn with")
     server.setOracle(componentFixture)
-    const { components } = await measureOne(
-      context,
-      page,
-      `${base}${ORACLE_URL_PATH}?fixture=component-values`,
-      {
-        slug: "oracle-components",
-        theme: "dark",
+    const componentScreens: Array<ComponentScreen> = []
+    for (const theme of ["light", "dark"] as const) {
+      const { components } = await measureOne(
+        context,
+        page,
+        `${base}${ORACLE_URL_PATH}?fixture=component-values`,
+        {
+          slug: "oracle-components",
+          theme,
+          width: ORACLE_WIDTH,
+          withHover: true,
+        }
+      )
+      componentScreens.push({
+        theme,
         width: ORACLE_WIDTH,
-        withHover: true,
-      }
-    )
-    const listed = components.map((c) => `${c.component} > ${c.part}`)
+        elements: components,
+      })
+    }
+    const { rows } = foldComponentReadings(componentScreens, null)
+    const listed = rows.map((r) => `${r.component} > ${r.part}`)
     const wantListed = [
       "menu bar > outer",
       "menu bar > div.cell.on",
       "menu bar > svg.icon",
       "menu bar > span.wrap",
+      "menu bar > div.cell.only-dark",
       "badge > outer",
     ]
     note(
       listed.join("; ") === wantListed.join("; "),
-      `the elements listed are "${wantListed.join("; ")}"` +
+      `the parts listed are "${wantListed.join("; ")}"` +
         ` (read ${listed.join("; ") || "none"})`
     )
-    const drawn = components
-      .slice(0, 2)
-      .map(({ values }) => Object.values(values).join(" | "))
+    // The dark theme puts an element in ahead of the cell. A cell matched by its
+    // place would take that element's dark colour.
+    const drawn = rows.slice(0, 2).map((r) => r.wide)
     const wantDrawn = [
-      "200px | 48px | 0px | 0px | 0px none / 0px none / 2px solid / 0px none | 16px | 24px | 400 | rgb(200, 210, 220) | rgb(1, 2, 3)",
-      "200px | 40px | 0px 30px | 4px | 0px none | 14px | 20px | 700 | rgb(200, 210, 220) | rgba(0, 0, 0, 0)",
+      "width 200px; height 48px; padding 0px; radius 0px; border 0px none / 0px none / 2px solid / 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgb(1, 2, 3); dark color rgb(200, 210, 220)",
+      "width 200px; height 40px; padding 0px 30px; radius 4px; border 0px none; font-size 14px; line-height 20px; font-weight 700; color rgb(10, 20, 30); background rgba(0, 0, 0, 0); dark color rgb(200, 210, 220)",
     ]
     note(
       drawn.join("\n") === wantDrawn.join("\n"),

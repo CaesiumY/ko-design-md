@@ -829,7 +829,7 @@ describe("observedRender — what each component was drawn with", () => {
         "the item"
       ).fix
     expect(only(["toast"], [])).not.toContain("The marks")
-    expect(only([], ["chips"])).not.toContain("No drawn element")
+    expect(only([], ["chips"])).not.toContain("No element drawn")
   })
 
   it("warns of nothing when the marks match, or when no document was given", () => {

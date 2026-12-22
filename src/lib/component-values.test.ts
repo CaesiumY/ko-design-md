@@ -29,7 +29,7 @@ const element = (
   component: "button",
   part: "outer",
   depth: 0,
-  path: "0",
+  key: "0",
   ...over,
   values: { ...DRAWN, ...values },
 })
@@ -43,9 +43,9 @@ const at = (
 describe("foldComponentReadings — the table", () => {
   it("folds elements that share a component, a part and every value into one row", () => {
     const elements = [
-      element({ path: "0" }),
-      element({ path: "1" }),
-      element({ path: "2" }, { padding: "0px 6px" }),
+      element({ key: "0" }),
+      element({ key: "1" }),
+      element({ key: "2" }, { padding: "0px 6px" }),
     ]
     const { rows } = foldComponentReadings(
       [at(1440, elements), at(375, elements)],
@@ -62,11 +62,11 @@ describe("foldComponentReadings — the table", () => {
   it("gives the narrow width only where it differs from the wide one", () => {
     const { rows } = foldComponentReadings(
       [
-        at(1440, [element({ path: "0" }), element({ path: "1" })]),
-        at(976, [element({ path: "0" }, { width: "1px" })]),
+        at(1440, [element({ key: "0" }), element({ key: "1" })]),
+        at(976, [element({ key: "0" }, { width: "1px" })]),
         at(375, [
-          element({ path: "0" }, { width: "90px" }),
-          element({ path: "1" }),
+          element({ key: "0" }, { width: "90px" }),
+          element({ key: "1" }),
         ]),
       ],
       null
@@ -77,8 +77,8 @@ describe("foldComponentReadings — the table", () => {
   it("says so when an element is drawn at one of the two widths only", () => {
     const { rows } = foldComponentReadings(
       [
-        at(1440, [element({ component: "gnb", path: "0" })]),
-        at(375, [element({ component: "tabbar", path: "1" })]),
+        at(1440, [element({ component: "gnb", key: "0" })]),
+        at(375, [element({ component: "tabbar", key: "1" })]),
       ],
       null
     )
@@ -108,13 +108,29 @@ describe("foldComponentReadings — the table", () => {
     expect(rows[0]?.narrow).toBeUndefined()
   })
 
+  it("gives the dark colour beside a light one that alone changed at the narrow width", () => {
+    const { rows } = foldComponentReadings(
+      [
+        at(1440, [element()]),
+        at(1440, [element()], "dark"),
+        at(375, [element({}, { color: "rgb(255, 0, 0)" })]),
+        at(375, [element()], "dark"),
+      ],
+      null
+    )
+    expect(rows[0]?.wide).not.toContain("dark")
+    expect(rows[0]?.narrow).toBe(
+      "color rgb(255, 0, 0); dark color rgb(0, 0, 0)"
+    )
+  })
+
   it("drops inner rows past the cap, the deepest first, and never an outer one", () => {
     const elements = [
-      element({ component: "a", path: "0" }),
-      element({ component: "a", part: "i.deep", depth: 2, path: "0/0/0" }),
-      element({ component: "a", part: "div.near", depth: 1, path: "0/0" }),
-      element({ component: "b", path: "1" }),
-      element({ component: "b", part: "span.near", depth: 1, path: "1/0" }),
+      element({ component: "a", key: "0" }),
+      element({ component: "a", part: "i.deep", depth: 2, key: "0/0/0" }),
+      element({ component: "a", part: "div.near", depth: 1, key: "0/0" }),
+      element({ component: "b", key: "1" }),
+      element({ component: "b", part: "span.near", depth: 1, key: "1/0" }),
     ]
     const parts = (max: number) => {
       const { rows, omitted } = foldComponentReadings(
@@ -135,8 +151,8 @@ describe("foldComponentReadings — the table", () => {
 describe("foldComponentReadings — the marks", () => {
   const screens = [
     at(1440, [
-      element({ component: "button-primary" }),
-      element({ component: "made-up", path: "1" }),
+      element({ component: " `button-primary` " }),
+      element({ component: "made-up", key: "1" }),
     ]),
     at(375, []),
   ]

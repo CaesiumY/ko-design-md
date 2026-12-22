@@ -44,6 +44,7 @@ import {
   DESIGN_MD_TEMPLATE,
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
+  PREVIEW_RULES,
   RESEARCH_COLLECTOR_AGENT,
   readAsAgentReads,
   readPreviewValidator,
@@ -1507,7 +1508,7 @@ describe("/design-md machine gates", () => {
     for (const [where, text] of [
       ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
       [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
-      [".claude/rules/preview.md", readRepoFile(".claude/rules/preview.md")],
+      [PREVIEW_RULES, readRepoFile(PREVIEW_RULES)],
     ] as const) {
       const attributes = new Set(
         [...text.matchAll(/`(data-comp[\w-]*)/g)].map((m) => captured(m, 1))
