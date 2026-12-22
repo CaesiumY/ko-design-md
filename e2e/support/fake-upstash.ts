@@ -29,6 +29,8 @@ export interface FakeUpstash {
   seed: (key: string, fields: Record<string, number>) => void
   /** `times` limits it to that many commands, then back to `answer`. */
   behave: (behaviour: Behaviour, times?: number) => void
+  /** `behave`, starting after the next `skip` commands. */
+  behaveAfter: (skip: number, behaviour: Behaviour, times?: number) => void
   close: () => Promise<void>
 }
 
@@ -119,9 +121,14 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
   const hashes: Hashes = new Map()
   let behaviour: Behaviour = "answer"
   let remaining = Infinity
+  let skipped = 0
   let released: Array<() => void> = []
 
   function nextBehaviour(): Behaviour {
+    if (skipped > 0) {
+      skipped -= 1
+      return "answer"
+    }
     const now = behaviour
     remaining -= 1
     if (remaining <= 0) behaviour = "answer"
@@ -183,6 +190,15 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
   )
   const { port } = server.address() as AddressInfo
 
+  function behaveAfter(skip: number, next: Behaviour, times = Infinity): void {
+    skipped = skip
+    behaviour = next
+    remaining = times
+    const waiting = released
+    released = []
+    for (const release of waiting) release()
+  }
+
   return {
     url: `http://127.0.0.1:${port}`,
     token,
@@ -201,13 +217,8 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
         )
       )
     },
-    behave: (next, times = Infinity) => {
-      behaviour = next
-      remaining = times
-      const waiting = released
-      released = []
-      for (const release of waiting) release()
-    },
+    behave: (next, times) => behaveAfter(0, next, times),
+    behaveAfter,
     close: () =>
       new Promise((resolve) => {
         server.close(() => resolve())
