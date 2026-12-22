@@ -274,7 +274,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   the focus floor of a hidden input, in the next item. A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
-  `<details>`/`<summary>`, with at least one item open. When you hide the input and draw the
+  `<details>`/`<summary>`, with at least one item open. <!-- copy:focus-floor -->When you hide the input and draw the
   control yourself, put `data-pv-mark` on the element you draw, right after the input: the
   frame rings it on keyboard focus. That ring is the frame's floor, not a brand response, so add
   it whatever the design.md says about focus; a focus style the design.md defines still wins.
@@ -288,7 +288,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
-  thicker. Never an outer ring, and never the frame's outline back.
+  thicker. Never an outer ring, and never the frame's outline back.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —

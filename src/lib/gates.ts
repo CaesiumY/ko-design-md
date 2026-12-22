@@ -63,6 +63,13 @@ export const GATE_STEPS: ReadonlyArray<GateStep> = [
     guards: "이 브랜치가 바꾼 services/*.md 의 last_updated 가 최신인지",
   },
   {
+    script: "check:rule-copies",
+    args: ["--base", "origin/main"],
+    ciArgs: ["--base", '"$BASE_REF"'],
+    guards:
+      "같은 규칙을 적은 사본(docs/rule-copies.md) 가운데 일부만 바뀌었는지",
+  },
+  {
     script: "tokens:check",
     guards: "services/*.tokens.json 이 소스 md 와 같은지",
   },
@@ -142,22 +149,22 @@ interface WorkflowStep {
   env?: Record<string, YamlScalar>
 }
 
-// The date check reads the PR behind a squash commit on a push to main (see
-// `pullRequestMarks`), which needs the run's own read token. Only this one
-// spelling passes: the token judges nothing locally or on a PR run, where the
-// check never reads the API, while another value or name could hand it a wider
+// The checks that take a commit trailer read the PR behind a squash commit on a
+// push to main (see `pullBehind`), which needs the run's own read token. Only
+// this one spelling passes: the token judges nothing locally or on a PR run,
+// where they never read the API, while another value or name could hand it a wider
 // credential without the line showing it.
 const READ_TOKEN = {
   name: "GITHUB_TOKEN",
   value: "${{ github.token }}",
-  script: "check:last-updated",
+  scripts: ["check:last-updated", "check:rule-copies"],
 }
 
 /**
  * Throws when a pre-build step sets something its line does not show: a key
  * outside `STEP_KEYS`, or an `env` variable the run line does not pass as an
  * argument (one it does pass, like `"$BASE_REF"`, is compared through the
- * step's `ciArgs`). `READ_TOKEN` is the one exception, on its own script.
+ * step's `ciArgs`). `READ_TOKEN` is the one exception, on its own scripts.
  */
 function refuseHiddenSettings(
   step: WorkflowStep,
@@ -174,7 +181,8 @@ function refuseHiddenSettings(
   }
   for (const [name, value] of Object.entries(step.env ?? {})) {
     if (
-      script === READ_TOKEN.script &&
+      script !== undefined &&
+      READ_TOKEN.scripts.includes(script) &&
       name === READ_TOKEN.name &&
       value === READ_TOKEN.value
     ) {
@@ -372,8 +380,8 @@ export interface GatesRun {
 }
 
 /**
- * What `pnpm gates <argv>` runs: `GATE_STEPS`, with the date check's base
- * pointed elsewhere by `--base <ref>`, and past failures with `--keep-going`.
+ * What `pnpm gates <argv>` runs: `GATE_STEPS`, with the base the
+ * branch checks compare against moved by `--base <ref>`, and past failures with `--keep-going`.
  * Each option at most once, in either order. Null for any other argument
  * list, which the CLI answers with its usage line.
  */

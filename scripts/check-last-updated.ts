@@ -11,7 +11,6 @@
 // plumbing around it; the GitHub API reads are src/lib/github-pull-reads.ts.
 //
 // Exits 1 when any file fails.
-import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import {
   changedEntries,
@@ -23,41 +22,19 @@ import {
 } from "../src/lib/last-updated-check"
 import { githubReads } from "../src/lib/github-pull-reads"
 import { defined } from "../src/lib/defined"
+import {
+  baseCommit,
+  commitsSince,
+  git,
+  gitOrNull,
+  lines,
+  mergeHead,
+  parseBase,
+} from "./git-range"
 import type {
   LastUpdatedIssue,
   TrailerFinding,
 } from "../src/lib/last-updated-check"
-
-function git(...args: Array<string>): string {
-  return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 })
-}
-
-/**
- * `git` that yields null instead of throwing — for "may not exist" lookups.
- * stderr is discarded because the expected miss (`git show base:new-file.md`
- * for an entry this branch adds) prints `fatal: path … exists on disk, but not
- * in …`, which would appear in every new-entry PR's log as if something broke.
- */
-function gitOrNull(...args: Array<string>): string | null {
-  try {
-    return execFileSync("git", args, {
-      encoding: "utf8",
-      maxBuffer: 64 << 20,
-      stdio: ["ignore", "pipe", "ignore"],
-    })
-  } catch {
-    return null
-  }
-}
-
-function parseBase(argv: Array<string>): string {
-  const i = argv.indexOf("--base")
-  const given = i !== -1 ? argv[i + 1] : undefined
-  // `github.event.before` is all-zeros when a push creates the branch, a truthy
-  // string the workflow's `|| 'HEAD~1'` does not catch.
-  if (!given || /^0{40}$/.test(given)) return given ? "HEAD~1" : "origin/main"
-  return given
-}
 
 /** Today in the local timezone — the date an author would write by hand. */
 function today(): string {
@@ -68,16 +45,7 @@ function today(): string {
 
 async function main(): Promise<void> {
   const base = parseBase(process.argv.slice(2))
-  const baseCommit = gitOrNull("rev-parse", "--verify", `${base}^{commit}`)
-  if (baseCommit === null) {
-    // A shallow clone that never fetched the base would otherwise report zero
-    // changed files and pass.
-    console.error(
-      `FAILED: base ref \`${base}\` is not available. In CI, check out with ` +
-        `\`fetch-depth: 0\`; locally, run \`git fetch origin main\`.`
-    )
-    process.exit(1)
-  }
+  const commit = baseCommit(base)
 
   // Three-dot assumes `base` is an ancestor of HEAD. After a force-push to main
   // the merge base sits further back and the file list grows: noisy, not wrong.
@@ -89,32 +57,22 @@ async function main(): Promise<void> {
   //     leaves one.
   // During the merge preflight, diff vs MERGE_HEAD stands in for the first two;
   // `changedEntries` makes the choice.
-  const names = (out: string): Array<string> =>
-    out
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean)
-  const mergeHead = gitOrNull(
-    "rev-parse",
-    "-q",
-    "--verify",
-    "MERGE_HEAD^{commit}"
-  )
+  const head = mergeHead()
   const merging =
-    mergeHead === null
+    head === null
       ? null
       : {
-          head: mergeHead.trim(),
-          differsFromMergeHead: names(
+          head,
+          differsFromMergeHead: lines(
             git("diff", "--name-only", "MERGE_HEAD", "--", "services")
           ),
         }
   const sources = {
-    branch: names(
+    branch: lines(
       git("diff", "--name-only", `${base}...HEAD`, "--", "services")
     ),
-    uncommitted: names(git("diff", "--name-only", "HEAD", "--", "services")),
-    untracked: names(
+    uncommitted: lines(git("diff", "--name-only", "HEAD", "--", "services")),
+    untracked: lines(
       git("ls-files", "--others", "--exclude-standard", "--", "services")
     ),
   }
@@ -133,7 +91,7 @@ async function main(): Promise<void> {
   const changes = {
     ...sources,
     status,
-    base: baseCommit.trim(),
+    base: commit,
     merging,
   }
   const entries = changedEntries(changes)
@@ -150,15 +108,8 @@ async function main(): Promise<void> {
   // Collected per commit, not as one range-wide boolean, so a marked sweep does
   // not exempt an ordinary edit in the same PR.
   const marked = new Set<string>()
-  for (const entry of git(
-    "log",
-    "--format=%H%x1f%B%x1e",
-    `${base}..HEAD`
-  ).split("\x1e")) {
-    const sep = entry.indexOf("\x1f")
-    if (sep !== -1 && isExempt(entry.slice(sep + 1))) {
-      marked.add(entry.slice(0, sep).trim())
-    }
+  for (const { sha, message } of commitsSince(base)) {
+    if (isExempt(message)) marked.add(sha)
   }
 
   const warnings: Array<LastUpdatedIssue> = []

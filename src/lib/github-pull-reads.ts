@@ -1,4 +1,72 @@
-import type { PullRequestReads } from "./last-updated-check"
+/**
+ * The GitHub reads the trailer checks make, passed in so their judgment does not
+ * reach the network itself.
+ */
+export interface PullRequestReads {
+  /**
+   * The PRs GitHub links to a commit: whether each was merged, and the commit
+   * its merge made on the base (`merge_commit_sha`; for a squash, the squash).
+   */
+  pullsOf: (
+    sha: string
+  ) => Promise<
+    Array<{ number: number; merged: boolean; mergeCommit: string | null }>
+  >
+  /** A PR's commits, each with its message and how many parents it has. */
+  commitsOf: (
+    pull: number
+  ) => Promise<Array<{ sha: string; message: string; parents: number }>>
+  /** The paths a commit changed against its first parent. */
+  filesOf: (sha: string) => Promise<Array<string>>
+}
+
+/** The PR a squash commit came from, with its commits. */
+export type PullBehind =
+  | {
+      ok: true
+      pull: number
+      commits: Awaited<ReturnType<PullRequestReads["commitsOf"]>>
+    }
+  | { ok: false; reason: string }
+
+/** A failed read, as the reason a check prints. */
+// eslint-disable-next-line no-restricted-syntax -- A caught value has no type.
+export function unreadable(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error)
+  return `the GitHub API could not be read: ${message}`
+}
+
+/**
+ * The one PR whose merge made this very commit. GitHub also links a commit to
+ * PRs that merely contain it, so those do not count. Anything but exactly one,
+ * or a read that fails, answers `ok: false`.
+ */
+export async function pullBehind(
+  squash: string,
+  reads: PullRequestReads
+): Promise<PullBehind> {
+  try {
+    const merged = (await reads.pullsOf(squash)).filter(
+      (p) => p.merged && p.mergeCommit === squash
+    )
+    const [pull] = merged
+    if (pull === undefined || merged.length > 1) {
+      return {
+        ok: false,
+        reason:
+          `commit ${squash} was made by ${merged.length} PR merge(s), ` +
+          "and only one can be read for trailers",
+      }
+    }
+    return {
+      ok: true,
+      pull: pull.number,
+      commits: await reads.commitsOf(pull.number),
+    }
+  } catch (error) {
+    return { ok: false, reason: unreadable(error) }
+  }
+}
 
 // GitHub lists at most 250 commits for a PR and 3000 files for a commit. A list
 // at its cap may be cut, and a commit or file left unread could be the unmarked
@@ -18,7 +86,7 @@ export type FetchJson = (
 ) => Promise<{ ok: boolean; status: number; json: () => Promise<ApiJson> }>
 
 /**
- * The reads `pullRequestMarks` makes, against the run's repository with its
+ * `PullRequestReads` against the run's repository with its
  * token. Null unless `GITHUB_EVENT_NAME` is `push`, so a PR run or a local run
  * reads nothing.
  */
