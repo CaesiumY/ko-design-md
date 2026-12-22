@@ -103,6 +103,14 @@
       <div style="clip-path: inset(0); height: 20px">
         <div class="menu">Cut by a shape that does not hold it</div>
       </div>
+      <svg width="0" height="0">
+        <clipPath id="shape-1" clipPathUnits="objectBoundingBox">
+          <rect width="1" height="1" />
+        </clipPath>
+      </svg>
+      <div style="clip-path: url(#shape-1)">
+        <div class="long">Cut by a shape named with a dash and a digit</div>
+      </div>
     </div>
     <div class="pv-cell">
       <p class="pv-label">Masked</p>

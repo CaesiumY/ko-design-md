@@ -40,11 +40,12 @@ export function readCellOverflow(): CellReading {
     )
 
   // A shape or a mask cuts every descendant, however it is positioned. A shape
-  // with a negative offset reaches past its box, so may cut nothing; one drawn
-  // past the box in positive numbers (`polygon(0 0, 150% 0, …)`) is misread as
-  // cutting.
+  // with a negative offset reaches past its box, so is not taken to cut. Two are
+  // misread: one that reaches past only above and below (`inset(-8px 0)`) does
+  // cut the sides, and one drawn past the box in positive numbers
+  // (`polygon(0 0, 150% 0, …)`) may not.
   const cutsByShape = (style: CSSStyleDeclaration): boolean =>
-    (style.clipPath !== "none" && !/-\d/.test(style.clipPath)) ||
+    (style.clipPath !== "none" && !/[\s(]-[\d.]/.test(style.clipPath)) ||
     (style.maskImage !== "none" && style.maskClip !== "no-clip")
 
   // Whatever sits between the element and the cell, the cell included, may cut
