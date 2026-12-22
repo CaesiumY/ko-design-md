@@ -195,7 +195,7 @@ export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
 // The board half: the artboard and canvas formats and the board's two
-// commands. The skill does not point to it yet.
+// commands, which Stage 4's inputs reference points at.
 export const DESIGN_MD_BOARD_PREP_BOARD =
   ".claude/skills/design-md/references/board-prep-board.md"
 // Where the board commands' flags are parsed.
