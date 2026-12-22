@@ -2,6 +2,11 @@
 // `import/order` rule enforces — moving `./swatch-card` below the `react` type
 // import fails `pnpm lint`. It reads backwards next to files that have no type
 // imports, so it keeps getting flagged in review; it is not a style choice.
+import {
+  MIN_COLLAPSE,
+  curateColors,
+  lightTokensOnly,
+} from "@/lib/token-curation"
 import { SwatchCard } from "./swatch-card"
 import type { ReactNode } from "react"
 import type {
@@ -12,11 +17,6 @@ import type {
   SpacingToken,
   TypeToken,
 } from "@/lib/content-types"
-import {
-  MIN_COLLAPSE,
-  curateColors,
-  lightTokensOnly,
-} from "@/lib/token-curation"
 
 // A pangram-ish sample that exercises Hangul, Latin, and numerals at every
 // ramp step. It renders in the SITE font (SUIT), not the brand typeface

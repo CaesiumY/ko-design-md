@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { SwatchCard } from "./swatch-card"
 import { COPY_DWELL_MS } from "@/hooks/use-copy-feedback"
+import { SwatchCard } from "./swatch-card"
 
 const TOKEN = {
   name: "blue-500",

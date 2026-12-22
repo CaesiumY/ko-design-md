@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
+import { cn } from "@/lib/utils"
 import { ServiceLogo } from "./service-logo"
 import type { ServiceFrontmatter, ServiceSummary } from "@/lib/content-types"
-import { cn } from "@/lib/utils"
 
 interface Props {
   doc: ServiceSummary
