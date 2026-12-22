@@ -1936,8 +1936,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       )
     }
 
-    // Once, not per variant: the reading does not scroll. Both directions are
-    // held, since a reader that finds nothing and a clean catalogue print alike.
+    // Once, not per variant: the reading does not scroll.
     variant = defined(VARIANTS[0], "the first variant")
     heading("a page wider than its viewport, and one that only looks it")
     const { overflows, screens } = await readScreens({

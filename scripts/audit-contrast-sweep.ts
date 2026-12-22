@@ -587,7 +587,7 @@ export interface SweepResult extends ScreenReadings {
 }
 
 /**
- * Open every preview under `root` at each width and theme and read it. Apart
+ * Open each of `slugs` under `root` at each width and theme and read it. Apart
  * from `sweep` so the self-check can run this same loop on a fixture root.
  */
 export async function readScreens(opts: {

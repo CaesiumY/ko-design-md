@@ -64,10 +64,7 @@ export interface GateJudgement {
 
 /**
  * The exit code of a sweep. `gate` is null on a run without
- * `--check-baseline`.
- *
- * Page overflow fails either way: one screen that overflowed is proof on its
- * own, where a moved number or an unused font needs the whole sweep.
+ * `--check-baseline`; page overflow fails either way (ADR 0024).
  */
 export function sweepExitCode(
   overflows: ReadonlyArray<PreviewOverflow>,

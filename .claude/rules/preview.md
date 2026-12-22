@@ -14,6 +14,7 @@ paths:
   - "src/lib/selector-text*"
   - "src/lib/preview-halves*"
   - "src/lib/*contrast*"
+  - "src/lib/page-overflow*"
   - "scripts/*contrast*"
   - "docs/preview-contrast-baseline.md"
   - "docs/preview-standard-example.html"
