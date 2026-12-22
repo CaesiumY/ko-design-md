@@ -214,6 +214,22 @@ describe("merging and adoption", () => {
   )
 
   it(
+    "sends back a bundle whose verdict file has no verdict list",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      layOut()
+      putJson(join(round1, "verify/type-reach.json"), { verdict: [] })
+      const r = step("adopt", "--round", "1")
+      expect(r.status, r.out).toBe(3)
+      expect(r.out).toContain(
+        "[research] PROBLEM verify/type-reach.json has no verdicts list"
+      )
+      expect(r.out).toContain("RERUN_BUNDLES: type")
+      expect(existsSync(join(round1, "adopted.json"))).toBe(false)
+    }
+  )
+
+  it(
     "writes the KB adoption table, then skips",
     { timeout: CLI_TIMEOUT },
     () => {

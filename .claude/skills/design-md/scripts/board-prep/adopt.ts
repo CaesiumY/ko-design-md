@@ -56,8 +56,9 @@ export interface RoundInput {
   /** Files that could not be read, carried into the table's problems. */
   unread?: Array<string>
   /**
-   * Cluster and verdict entries without the fields the rule reads, by bundle.
-   * They are left out of `clusters` and `verdicts`; the bundle is run again.
+   * Cluster and verdict files without their list, and entries without the
+   * fields the rule reads, by bundle. They are left out of `clusters` and
+   * `verdicts`; the bundle is run again.
    */
   malformed?: Array<{ bundle: string; problem: string }>
 }
@@ -269,7 +270,14 @@ export function readRound(
         .filter((n) => n.endsWith(".json"))
         .sort()
     : []
-  const read = <T>(name: string, field: string): T | undefined => {
+  const malformed: Array<{ bundle: string; problem: string }> = []
+  // A bundle's cluster or verdict file without its list sends the bundle back;
+  // an absence file without one is carried into the table's problems.
+  const read = <T>(
+    name: string,
+    field: string,
+    bundle?: string
+  ): T | undefined => {
     try {
       const parsed = JSON.parse(
         readFileSync(join(verifyDir, name), "utf8")
@@ -278,14 +286,15 @@ export function readRound(
     } catch {
       // Reported below, as for a file without the list.
     }
-    unread.push(`verify/${name} has no ${field} list`)
+    const problem = `verify/${name} has no ${field} list`
+    if (bundle === undefined) unread.push(problem)
+    else malformed.push({ bundle, problem })
     return undefined
   }
   const bundles = names.flatMap((n) => {
     const bundle = CLUSTERS.exec(n)?.[1]
     return bundle === undefined ? [] : [{ bundle, name: n }]
   })
-  const malformed: Array<{ bundle: string; problem: string }> = []
   // The entries of a list that have the fields the rule reads; each other
   // one is named by its place in the file.
   const wellFormed = <T>(
@@ -306,7 +315,7 @@ export function readRound(
       return []
     })
   const clusters = bundles.flatMap(({ bundle, name }) => {
-    const list = read<Array<unknown>>(name, "clusters")
+    const list = read<Array<unknown>>(name, "clusters", bundle)
     if (!list) return []
     return [
       {
@@ -329,7 +338,7 @@ export function readRound(
     lenses.flatMap((lens) => {
       const name = `${bundle}-${lens}.json`
       if (!names.includes(name)) return []
-      const list = read<Array<unknown>>(name, "verdicts")
+      const list = read<Array<unknown>>(name, "verdicts", bundle)
       if (!list) return []
       return [
         {
