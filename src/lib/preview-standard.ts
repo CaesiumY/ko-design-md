@@ -1045,8 +1045,8 @@ export function previewStandardProblems(
   // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
   // names a tab's panel), or an element around it does, or a <label for>
   // that points at it does, or the element right after it does, which is where
-  // the shape of a hidden radio is drawn (a group the shared script runs there
-  // is no shape of the radio's). So a real radio group in a tab's panel is still
+  // the shape of a hidden radio is drawn (a picture or a group the shared
+  // script runs is passed by there too). So a real radio group in a tab's panel is still
   // stopped when an element further out names the tab bar. A role is read as
   // a browser reads it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
@@ -1067,6 +1067,8 @@ export function previewStandardProblems(
       countIn(el.children)
       return options >= 2
     }
+    const isPassedBy = (el: El): boolean =>
+      isImageRole(el.attrs.get("role")) || runsOptions(el)
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
     const labelsFor = new Map<string, Array<El>>()
@@ -1077,7 +1079,7 @@ export function previewStandardProblems(
     })
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const [at, el] of els.entries()) {
-        if (isImageRole(el.attrs.get("role")) || runsOptions(el)) continue
+        if (isPassedBy(el)) continue
         const role = effectiveRole(el.attrs.get("role")) ?? ""
         if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
           groups.push(describe(el))
@@ -1088,7 +1090,7 @@ export function previewStandardProblems(
           const id = el.attrs.get("id")
           const labels = id === undefined ? [] : (labelsFor.get(id) ?? [])
           const next = els.at(at + 1)
-          const drawn = next === undefined || runsOptions(next) ? [] : [next]
+          const drawn = next === undefined || isPassedBy(next) ? [] : [next]
           radioInTabs.set(
             name,
             (radioInTabs.get(name) ?? false) ||

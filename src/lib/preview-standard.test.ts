@@ -1719,18 +1719,25 @@ describe("the preview standard — a choice group the shared script does not run
     ).toEqual([])
   })
 
-  it("leaves alone radio buttons followed by a tab bar the shared script runs", () => {
+  it.each([
+    [
+      "the shared script runs",
+      `<div class="tabs" data-pv-toggle="aria-selected"><button type="button" data-pv-option aria-selected="true">추천</button><button type="button" data-pv-option aria-selected="false">인기</button></div>`,
+    ],
+    [
+      "drawn as a picture",
+      `<div class="tabs" role="img" aria-label="탭"><span>추천</span></div>`,
+    ],
+  ])("leaves alone radio buttons followed by a tab bar %s", (_what, bar) => {
     expect(
       issuesOf(
         inSelection(
-          `<input type="radio" name="kind" checked><input type="radio" name="kind"><div class="tabs" data-pv-toggle="aria-selected"><button type="button" data-pv-option aria-selected="true">추천</button><button type="button" data-pv-option aria-selected="false">인기</button></div>`
+          `<input type="radio" name="kind" checked><input type="radio" name="kind">${bar}`
         )
       )
     ).toEqual([])
   })
 
-  // The way up from a radio button stops short of <body>, whose own names say
-  // nothing about the group.
   it("does not read the name of <body> for a group right under it", () => {
     const groupUnder = (body: string, group = radios("opt", "opts")): string =>
       pageWith(HERO, SCREENS, BUTTONS)
