@@ -271,7 +271,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
 - Hover, press and focus: only the responses the design.md defines, as real styles that respond
   (`:hover`, `:active`, `:focus-visible`), with the design.md's motion values (duration, easing)
   where it gives them. Never add a response the design.md does not define; <!-- copy:focus-floor -->the one exception is
-  the focus floor of a hidden input, in the next item.<!-- /copy:focus-floor --> A cell that draws the
+  the focus floor of a checkbox, radio or switch, in the next item.<!-- /copy:focus-floor --> A cell that draws the
   states side by side stays as it is. Any transition you add falls under the reduced-motion block.
 - A switch, checkbox or radio in a zone's cell is a real `<input>`; an accordion is
   `<details>`/`<summary>`, with at least one item open. <!-- copy:focus-floor -->When you hide the input and draw the
