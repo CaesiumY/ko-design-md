@@ -135,9 +135,9 @@ Two synthetic previews under the same rule (#770), laid out as a site root
 (`public/preview/{slug}/preview.html`) so the self-check can run the sweep's own
 loop on them. `oracle-wide` holds a 500px box that only a dark screen of 500px
 or less gets, so exactly one of the swept screens is too wide: dark at 375px, by
-125px. `oracle-fits` holds what must not count: a row that scrolls by itself
-(also in `oracle-wide`, where it must not be named as the cause), a link parked
-off the left edge, and a box one pixel past the right edge. No shipped preview
+125px. `oracle-fits` holds what must not count: a row that scrolls by itself, a
+link parked off the left edge, and a box one pixel past the right edge. The row and
+the link are in `oracle-wide` too, where they must not be named as the cause. No shipped preview
 can pin this, since a reader that finds nothing prints what a clean catalogue
 prints.
 
