@@ -543,7 +543,8 @@ export async function newMeasuringContext(
   // Fonts come from jsDelivr, so an offline or slow run would otherwise
   // measure a half-loaded page. Blocking is the default because colour,
   // font-size and weight all come from CSS and are unaffected; only line
-  // breaking changes, which moves sample points but not the values.
+  // breaking changes, which moves sample points but not the values. The page
+  // overflow is the exception: it is read at the fallback font's text widths.
   if (!opts.online) {
     await context.route("**/*", (route) => {
       const host = new URL(route.request().url()).hostname

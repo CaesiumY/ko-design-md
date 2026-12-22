@@ -6,7 +6,10 @@
 // import and must not close over anything outside itself.
 //
 // It reads the document's `scrollWidth`, so a part that spills out of its own
-// box without widening the page is not seen here.
+// box without widening the page is not seen here. Text is as wide as the font the
+// browser has: with outside requests blocked, the sweep's default, that is a
+// fallback, so a page can overflow by a little here and fit with the brand face,
+// or the other way round.
 
 export interface OverflowReading {
   /** How far the document runs past the viewport. 0 when it fits. */

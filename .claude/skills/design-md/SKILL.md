@@ -21,8 +21,9 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                                 [WRITE_MD] → [TOKENS] → [BUILD_OG] (background)
                                                           ↓
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
-                                                          machine gate + render contrast before each review;
-                                                          BUILD_OG confirmed before the first render contrast;
+                                                          machine gate + render observation (contrast,
+                                                          page overflow) before each review;
+                                                          BUILD_OG confirmed before the first render observation;
                                                           a rerun of Stage 8 rebuilds it and confirms it again)
                                                           ↓
                                                    [WRITE_PREVIEW]

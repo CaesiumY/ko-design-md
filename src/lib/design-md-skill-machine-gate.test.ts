@@ -1173,9 +1173,10 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // The loop sends page overflow back to the author, and the author fixes every
-  // such item although it is a `warn`. Both find it by how its section starts,
-  // so a section reworded in code would leave the item optional.
+  // The author fixes every page-overflow item although it is a `warn`, the
+  // reviewer copies it and Stage 13 keeps it out of the warn list. All three find
+  // it by how its section starts, so a section reworded in code would leave the
+  // item optional.
   it("finds the page-overflow items by the section words the 9a3 report writes", () => {
     const item = defined(
       observedRender(
