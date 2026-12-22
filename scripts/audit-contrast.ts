@@ -14,13 +14,14 @@
 // per-slug counts to the baseline table (ADR 0007), the measured text rows to
 // `MIN_TEXT_ELEMENTS` (ADR 0013), and the preview's own unused `@font-face`
 // families to `UNUSED_FONT_DECLARATIONS` (ADR 0021). Without the flag the font
-// judgement is printed and blocks nothing.
+// judgement is printed and blocks nothing. A preview wider than its viewport
+// fails every run, with the flag or without (ADR 0024).
 //
 // Exit codes: 1 belongs to `--self-check` alone (the measurement is broken),
-// 2 is an argument error, 3 is anything `--check-baseline` holds, a font still
-// loading when read included. A broken measurement and a moved number send a
-// reader to different files, so they never share a code, and each prints in a
-// section of its own.
+// 2 is an argument error, 3 is a page overflow or anything `--check-baseline`
+// holds, a font still loading when read included. A broken measurement and a
+// moved number send a reader to different files, so they never share a code, and
+// each prints in a section of its own.
 
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -41,8 +42,10 @@ import {
   renderFontUsageNotes,
   renderFontUsageSummary,
 } from "../src/lib/font-usage"
+import { renderPageOverflow, sweepExitCode } from "../src/lib/page-overflow"
 import { UNUSED_FONT_DECLARATIONS } from "../src/lib/unused-font-declarations"
 import { readPreviewSlugs, skippedNotices } from "./audit-contrast-slugs"
+import type { GateJudgement } from "../src/lib/page-overflow"
 import type { SweepArgs } from "./audit-contrast-sweep"
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
@@ -171,7 +174,7 @@ async function main(): Promise<void> {
   }
 
   const { sweep } = await import("./audit-contrast-sweep")
-  const { totals, fonts } = await sweep({
+  const { totals, fonts, overflows, screens } = await sweep({
     slugs,
     themes,
     args,
@@ -199,7 +202,9 @@ async function main(): Promise<void> {
     console.log(line)
   }
   for (const line of renderFontUsageNotes(fontJudgement)) console.log(line)
+  for (const line of renderPageOverflow(overflows, screens)) console.log(line)
 
+  let gate: GateJudgement | null = null
   if (args.checkBaseline) {
     // Compared against the totals the run already printed, not a second fold
     // of the same findings. Two folds could disagree, and then the table a
@@ -212,10 +217,12 @@ async function main(): Promise<void> {
     )) {
       console.log(line)
     }
-    if (!baselineHolds(comparison) || !fontUsageHolds(fontJudgement)) {
-      process.exitCode = 3
+    gate = {
+      baseline: baselineHolds(comparison),
+      fonts: fontUsageHolds(fontJudgement),
     }
   }
+  process.exitCode = sweepExitCode(overflows, gate)
 }
 
 await main()

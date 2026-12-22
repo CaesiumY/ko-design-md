@@ -12,8 +12,10 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
+import { describeCulprits } from "./page-overflow"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
+import type { PageOverflow } from "./page-overflow"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 
@@ -66,15 +68,6 @@ export interface SweepShape {
   widths: Array<number>
   themes: Array<Theme>
   states: Array<State>
-}
-
-/** One place the page ran past the viewport. */
-export interface PageOverflow {
-  theme: Theme
-  width: number
-  overflowPx: number
-  /** The first few elements past the viewport's right edge; can be empty. */
-  culprits: Array<string>
 }
 
 // The two outcomes are told apart by which key is present, not by a value
@@ -230,17 +223,11 @@ const OVERFLOW_GUIDANCE =
   "Repair per the author's Responsive & mobile-overflow guard — the usual root cause is a bare 1fr grid track flooring at its content min-content, so switch content tracks to minmax(0, 1fr), add a mobile grid-collapse @media rule, and put min-width: 0 on items wrapping fixed-width children. A layout fix belongs in the shared rules, not duplicated per theme scope."
 
 function overflowIssue(o: PageOverflow): MachineIssue {
-  // Text that spills out of its own box widens the page while every element's
-  // box stays inside it, and so does a pseudo-element.
-  const offending =
-    o.culprits.length > 0
-      ? o.culprits.join(", ")
-      : "no element's own box passes the edge, so look for text that cannot wrap (`white-space: nowrap`, a long unbroken string), a positioned element inside a clipped box, or a pseudo-element"
   return {
     severity: "warn",
     rule: STAGED_OVERFLOW_RULE,
     section: `responsive — ${o.theme} @${o.width}px`,
-    fix: `Horizontal overflow ${o.overflowPx}px at ${o.width}px. Offending: ${offending}. ${OVERFLOW_GUIDANCE}`,
+    fix: `Horizontal overflow ${o.overflowPx}px at ${o.width}px. Offending: ${describeCulprits(o.culprits)}. The CI contrast job blocks a page this wide. ${OVERFLOW_GUIDANCE}`,
   }
 }
 

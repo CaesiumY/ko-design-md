@@ -1,6 +1,7 @@
 // The page-side half of the horizontal-overflow check: whether the document the
 // sweep has open is wider than its viewport, and which elements make it so.
-// `src/lib/staged-contrast-report.ts` turns a reading into an item.
+// `src/lib/page-overflow.ts` turns a reading into the CI job's failure, and
+// `src/lib/staged-contrast-report.ts` into the onboarding loop's item.
 //
 // A function that runs inside the page, so — like the collector — it cannot
 // import and must not close over anything outside itself.
