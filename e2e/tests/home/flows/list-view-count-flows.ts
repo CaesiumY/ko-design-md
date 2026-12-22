@@ -81,3 +81,44 @@ export async function 숫자를_붙잡고_홈으로({ page }: PageContext) {
   await expect(page.getByLabel("Search designs")).toBeVisible()
   return () => release()
 }
+
+/**
+ * Where everything around the numbers sits: each row, and in it every shown
+ * text except the count's own.
+ */
+export async function 목록_자리({ page }: PageContext) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  return page.getByRole("main").evaluate((main) =>
+    [...main.querySelectorAll<HTMLElement>("a")].map((line) => {
+      const box = (el: Element) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return [x, y, width, height].map((n) => Math.round(n * 100) / 100)
+      }
+      const isCount = (el: Element) =>
+        [...(el.parentElement?.children ?? [])].some(
+          (sibling) =>
+            sibling.childElementCount === 0 &&
+            sibling.textContent.startsWith("조회수")
+        )
+      const around = [...line.querySelectorAll<HTMLElement>("span, p")].filter(
+        (el) =>
+          el.offsetParent !== null && el.childElementCount === 0 && !isCount(el)
+      )
+      return {
+        row: box(line),
+        around: around.map((el) => [el.textContent, ...box(el)]),
+      }
+    })
+  )
+}
+
+/** The durations of the CSS animations in a row's shown layout. */
+export async function 숫자_움직임({ page }: PageContext, doc: ServiceDoc) {
+  return row(page, doc).evaluate((line) =>
+    [...line.querySelectorAll<HTMLElement>("*")]
+      .filter((el) => el.offsetParent !== null)
+      .map((el) => getComputedStyle(el))
+      .filter((style) => style.animationName !== "none")
+      .map((style) => style.animationDuration)
+  )
+}
