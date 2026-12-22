@@ -22,7 +22,7 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                                           ↓
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
                                                           machine gate + render observation (contrast,
-                                                          page overflow) before each review;
+                                                          page and cell overflow) before each review;
                                                           BUILD_OG confirmed before the first render observation;
                                                           a rerun of Stage 8 rebuilds it and confirms it again)
                                                           ↓
@@ -33,7 +33,7 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                                          END
 ```
 
-**Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor.
+**Loop termination**: design loop is blocking — a review must pass (8/10 or more and no `block` issue, 6c) within 3 iterations or the user decides at the checkpoint. Preview loop is non-blocking — proceed with warning if, at iteration 3, the review still has not passed (9c) or the preview is still under the CI contrast job's text-element floor or still has a part that leaves its cell.
 
 **Key reference files** (read these before dispatching subagents that need them):
 - `.claude/skills/design-md/references/stitch-format.md`
@@ -322,12 +322,12 @@ It hard-checks the structural rubric items (data-theme/lang, absolute runtime pa
 - **Exit 1** → do not dispatch the reviewer. Re-dispatch 9a with `prior_review_path` = the `preview-review-machine-{M}.json`. Machine retries use a sub-counter K (max 2) that starts again at 0 for each M, and do not increment M. 9a3 spends the same K when it sends a page overflow back.
 - **K exhausted with blocks remaining** → run 9a3 and dispatch 9b anyway; the normal non-blocking loop rules take over.
 
-Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render observation: contrast and page overflow) and 9b (the preview reviewer dispatch).
+Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and follow it: it holds 9a3 (the render observation: contrast, page overflow and cell overflow) and 9b (the preview reviewer dispatch).
 
 ### 9c. Loop decision (non-blocking)
 
-- If `passed && score >= 8 && issues.every(i => i.severity !== "block")`, this pass's `preview-review-machine-{M}.json` lists no `block`, and its 9a3 did not record `size_result = thin` → exit loop, go to Stage 10.
-- Else if `M < 3` → `M += 1`, go back to 9a. A thin preview gets this pass whatever its score: the rubric caps Item 4 at 1 point for it, which leaves a preview good everywhere else at 9, and without another pass the author would never see the warning the reviewer mirrored.
+- If `passed && score >= 8 && issues.every(i => i.severity !== "block")`, this pass's `preview-review-machine-{M}.json` lists no `block`, and its 9a3 did not record `size_result = thin` or `cell_result = warn` → exit loop, go to Stage 10.
+- Else if `M < 3` → `M += 1`, go back to 9a. A thin preview gets this pass whatever its score: the rubric caps Item 4 at 1 point for it, which leaves a preview good everywhere else at 9, and without another pass the author would never see the warning the reviewer mirrored. A cell overflow gets it for the same reason: it takes no points at all.
 - Else (`M == 3`) → log the warning, exit loop, go to Stage 10 anyway, even with a `block` still listed. Preview review is non-blocking because visual previews iterate naturally during real use; the user already approved the design.md the preview is built from.
 
 ## Stage 10 — Write previews to public/
@@ -417,7 +417,7 @@ Print a summary message containing:
 - Screenshots taken during verification (paths or inline).
 - The design board: when board prep built one, the link of the private artifact it was published to (kept, not deleted), or the folder of its local images when it was shown that way; and the research report's path (`.claude/cache/design-md/{slug}/board-prep/report/research-report.md`) when board prep wrote one.
 
-Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, page overflow and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
+Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, page overflow, cell overflow and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
 
 `AskUserQuestion`: "캐시 정리할까요?"
 - "지금 삭제" → `rm -rf .claude/cache/design-md/{slug}/`
