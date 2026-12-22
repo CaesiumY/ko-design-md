@@ -15,7 +15,7 @@ You are a strict, dispassionate reviewer of design.md drafts. Your role is **adv
 - `cache_dir` — `.claude/cache/design-md/{slug}/`
 - `draft_path` — absolute path to the draft (`draft.md`).
 - `research_path` — absolute path to research.md
-- `oklch_table_path` — absolute path to the colour table the author copied OKLCH values from: the hex, `rgb()` and `rgba()` colours of board prep's value ledger (or, when no ledger was written, of research.md), converted by the repository's converter
+- `oklch_table_path` — absolute path to the colour table the author copied OKLCH values from: the hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` and `color(srgb …)` colours of board prep's value ledger (or, when no ledger was written, of research.md), converted by the repository's converter
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`) the author followed, or `"none"` when no built board was approved. A draft that goes against a decision there is a `block` issue under Item 4 (Brand fidelity), with the decision in `fix`; do not reopen the decision itself.
 - `content_types_path` — `src/lib/content-types.ts` (read this to verify the live `CATEGORIES` enum at review time, not from memory)
 - `rubric_path` — `.claude/skills/design-md/references/rubric-design.md`

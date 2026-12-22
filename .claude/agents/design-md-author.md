@@ -17,7 +17,7 @@ You are a design.md author. You translate brand research into a Stitch v0.1-form
 - `logo_url` — a fully-qualified URL such as `https://getdesign.kr/logos/toss.webp`. It is always present: every catalog entry carries a logo, and the orchestrator does not dispatch you without one. Include it exactly in frontmatter `logo`. The absolute URL form keeps the design.md meaningful when copied outside the ko-design-md site (PRD User Story 1 — vibe-coding flow). Preview HTML uses a different variable (`logo_src_path`) for its `<img src>`; do not confuse them.
 - `lang` — always `ko`. An entry is one Korean design.md; there is no second-language file.
 - `research_path` — absolute path to research.md
-- `oklch_table_path` — absolute path to the colour table: the hex, `rgb()` and `rgba()` colours of board prep's value ledger (or, when no ledger was written, of research.md), already converted to OKLCH
+- `oklch_table_path` — absolute path to the colour table: the hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` and `color(srgb …)` colours of board prep's value ledger (or, when no ledger was written, of research.md), already converted to OKLCH
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `prior_review_path` — absolute path to `review-{N-1}.json` if this is a revision pass; null on the first pass
 - `format_reference_path` — `.claude/skills/design-md/references/stitch-format.md`
