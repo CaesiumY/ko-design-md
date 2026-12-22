@@ -111,14 +111,15 @@ export interface AdoptionTable {
 }
 
 // A verdict is one of the five names, alone or with a note after a `.`, `:`,
-// `;`, `,` or `(`. A name with more words after it (확인 불가, 확인되지 않음)
-// is no vote of that name: here it counts as 미확인, and readRound sends the
-// bundle back.
+// `;`, `,`, `(`, `-` or `—`, spaced or not. A name with more words after it
+// (확인 불가, 확인되지 않음) is no vote of that name: here it counts as 미확인,
+// and readRound sends the bundle back.
 const voteName = (verdict: string): VoteName | undefined => {
   const text = verdict.trim()
   return NAMES.find(
     (name) =>
-      text.startsWith(name) && /^(?:$|[.:;,(])/.test(text.slice(name.length))
+      text.startsWith(name) &&
+      /^(?:$|\s*[.:;,(\-—])/.test(text.slice(name.length))
   )
 }
 

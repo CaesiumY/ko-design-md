@@ -178,6 +178,27 @@ describe("adoption, on cases the KB input lacks", () => {
     }
   )
 
+  it.each([
+    "확인 (근거: 원문)",
+    "확인 : 원문 그대로",
+    "확인 - 원문 그대로",
+    "확인 — 원문 그대로",
+  ])("counts a name with a spaced note as that name: %s", (word) => {
+    const input = small()
+    input.verdicts = input.verdicts.map((file) =>
+      file.lens !== "value"
+        ? file
+        : {
+            ...file,
+            verdicts: file.verdicts.map((v) =>
+              v.cluster_id === "web-c2" ? { ...v, verdict: word } : v
+            ),
+          }
+    )
+    const row = rowOf(adoptRound(input), "web-c2")
+    expect(row?.tally).toEqual(rowOf(adoptRound(small()), "web-c2")?.tally)
+  })
+
   it("uses no rewrite written under a verdict other than 정정", () => {
     const row = rowOf(adoptRound(small()), "web-c3")
     expect(row?.statement).toBe("web-c3 묶음 문장")
