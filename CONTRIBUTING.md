@@ -64,7 +64,7 @@
 6. **Stage 6: Author ⇄ Reviewer 루프 (≤3회)** — `design-md-author`가 `draft.md`를 카탈로그 형식으로 작성하면, 먼저 **기계 게이트**(`pnpm validate:draft` — frontmatter·섹션 순서·OKLCH·인용 무결성)를 통과해야 `design-md-reviewer`가 점수화. 기계 실패는 리뷰 횟수를 소모하지 않고 author에게 즉시 되먹임. 리뷰가 통과(score ≥ 8/10 이고 `block` 지적이 없음)하거나 3회에 도달하면 종료.
 7. **Stage 7: 사용자 체크포인트** — 직접 검토·수정 후 승인
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성. 토큰 파일이 통과하면 공유 이미지(`pnpm build:og`)를 뒤에서 만들기 시작하고, 그동안 Stage 9 의 프리뷰 작성과 기계 게이트가 돈다. 리뷰는 첫 렌더 대비 측정(9a3) 뒤에 돌므로 이 빌드와 겹치지 않는다
-9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행하고, 이어서 렌더해 대비와 네 폭(375/768/976/1440)의 가로 넘침을 잰다. 넘침이 있으면 리뷰 전에 author에게 되돌린다.
+9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행하고, 이어서 렌더해 대비와 가로 넘침(폭 375/768/976/1440)을 잰다. 넘침이 있으면 리뷰 전에 author에게 되돌린다.
 10. **Stage 10: Write Preview** — `public/preview/{slug}/preview.html` 저장
 11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 첫 렌더 대비 측정(9a3)과 Stage 10 의 테스트 전에 돌아, 실패하면 등록 전에 드러난다. Stage 8 이 다시 돌면 이미지를 다시 만들고, 같은 자리에서 다시 확인한다
 12. **Stage 12: Verify** — 상세 페이지 확인, 디자인 보드가 있으면 완성된 프리뷰와 대조

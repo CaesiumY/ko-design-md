@@ -41,6 +41,14 @@ export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
  */
 export const STAGED_OVERFLOW_RULE = "render-page-overflow"
 
+/** Every rule this stage writes. */
+const RENDER_RULES: ReadonlySet<string> = new Set([
+  STAGED_CONTRAST_RULE,
+  STAGED_THIN_RULE,
+  STAGED_UNUSED_FONT_RULE,
+  STAGED_OVERFLOW_RULE,
+])
+
 /** The envelope's `tool` when there is no 9a2 report to join. */
 export const STAGED_CONTRAST_TOOL = "observe-staged-contrast"
 
@@ -336,16 +344,9 @@ export function mergeIntoMachineReport(
     issues: [],
     verdict: "0 block / 0 warn — render observation only",
   }
-  // Every rule this stage writes, so a rerun replaces its earlier result — a
-  // preview padded past the floor loses the old thin item, and one that now
-  // uses its font loses the old unused-font item.
-  const kept = base.issues.filter(
-    (i) =>
-      i.rule !== STAGED_CONTRAST_RULE &&
-      i.rule !== STAGED_THIN_RULE &&
-      i.rule !== STAGED_UNUSED_FONT_RULE &&
-      i.rule !== STAGED_OVERFLOW_RULE
-  )
+  // A rerun replaces its earlier result: a preview padded past the floor loses
+  // the old thin item, and one that now fits loses the old overflow items.
+  const kept = base.issues.filter((i) => !RENDER_RULES.has(i.rule))
   const issues = [...kept, ...result.issues]
   const blocks = issues.filter((i) => i.severity === "block").length
   const warns = issues.filter((i) => i.severity === "warn").length

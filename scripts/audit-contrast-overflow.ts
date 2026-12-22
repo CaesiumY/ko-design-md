@@ -54,9 +54,10 @@ export function readPageOverflow(): OverflowReading {
 
   const culprits: Array<string> = []
   for (const el of Array.from(document.querySelectorAll("body *"))) {
-    const { left, right } = el.getBoundingClientRect()
-    const isInside = right <= viewport + TOLERANCE_PX && left >= -TOLERANCE_PX
-    if (isInside || isContained(el)) continue
+    // The right edge alone: a box parked off the left, such as a skip link,
+    // does not make the page scroll.
+    const { right } = el.getBoundingClientRect()
+    if (right <= viewport + TOLERANCE_PX || isContained(el)) continue
     culprits.push(nameOf(el))
     if (culprits.length === MAX_CULPRITS) break
   }
