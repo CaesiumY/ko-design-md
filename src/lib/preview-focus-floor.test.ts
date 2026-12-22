@@ -173,4 +173,19 @@ describe("reading which ring a hidden input gets", () => {
       )
     ).toEqual([])
   })
+
+  it.each([
+    ["its id when it has no name", 'id="k1" class="i"', "id=k1"],
+    ["its class when that is all it has", 'class="i"', "class=i"],
+    ["its type when it has none of them", "", "type=checkbox"],
+  ])("labels an input by %s", (_what, attrs, label) => {
+    expect(
+      unringedInputs(
+        doc(
+          `<label><input ${attrs} type="checkbox"><span></span></label>`,
+          "input { opacity: 0; }"
+        )
+      )
+    ).toEqual([label])
+  })
 })

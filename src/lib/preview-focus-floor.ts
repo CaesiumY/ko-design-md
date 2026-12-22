@@ -100,6 +100,13 @@ function inPicture(el: Element): boolean {
   return false
 }
 
+function labelOf(input: HTMLInputElement): string {
+  if (input.name !== "") return `name=${input.name}`
+  if (input.id !== "") return `id=${input.id}`
+  if (input.className !== "") return `class=${input.className}`
+  return `type=${input.type}`
+}
+
 /** The hidden inputs of one rendered half that get neither ring. */
 export function unringedInputs(html: string): Array<string> {
   const { window } = new JSDOM(html)
@@ -119,9 +126,7 @@ export function unringedInputs(html: string): Array<string> {
     if (input.nextElementSibling?.hasAttribute(FOCUS_MARK_ATTR) === true)
       continue
     if (own.some((selector) => ringsBeyondNext(input, selector))) continue
-    out.push(
-      input.name !== "" ? `name=${input.name}` : `class=${input.className}`
-    )
+    out.push(labelOf(input))
   }
   return out
 }
