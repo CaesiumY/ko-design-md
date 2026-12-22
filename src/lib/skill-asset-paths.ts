@@ -191,6 +191,9 @@ export const DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE =
 // The same for the board revision's CLI test.
 export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
   ".claude/cache/design-md/zz-revise-board-test"
+// The same for the artboard format check's CLI test.
+export const DESIGN_MD_CHECK_BOARDS_TEST_CACHE =
+  ".claude/cache/design-md/zz-check-boards-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"

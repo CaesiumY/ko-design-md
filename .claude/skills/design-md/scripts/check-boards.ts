@@ -12,7 +12,7 @@
 // Exit codes:
 //   0  every artboard passes
 //   1  the check itself failed
-//   2  a bad call, or a named artboard that is not there
+//   2  a bad call, a named artboard that is not there, or no artboard at all
 //   4  at least one artboard has a BLOCK line
 
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -38,6 +38,8 @@ function main(): number {
         .filter((file) => file.endsWith(BOARD_SUFFIX))
         .map((file) => file.slice(0, -BOARD_SUFFIX.length))
         .sort()
+    if (names.length === 0)
+      throw new UsageError(`no artboard ${BOARD_SUFFIX} in ${src} to check`)
     for (const name of names)
       if (!existsSync(paths.board(name)))
         throw new UsageError(`no artboard ${name}${BOARD_SUFFIX} in ${src}`)
