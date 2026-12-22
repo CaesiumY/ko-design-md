@@ -1403,6 +1403,15 @@ describe("the preview standard — the focus of a hidden input", () => {
     expect(found[0]?.fix).toContain(":focus-visible")
   })
 
+  it("counts the inputs one label stands for, and not once per theme", () => {
+    const two = withBox("").replace(
+      /<label><input class="box-in".*?<\/label>/,
+      (label) => (label + label).replaceAll(' name="agree"', "")
+    )
+    expect(floor(two)[0]?.fix).toContain("class=box-in (2)")
+    expect(floor(withBox(""))[0]?.fix).toContain("name=agree.")
+  })
+
   it("passes one the frame rings, and one the preview rings itself", () => {
     expect(floor(withBox(" data-pv-mark"))).toEqual([])
     expect(
