@@ -246,8 +246,8 @@ const config = defineConfig({
             ...productionCacheRouteRules,
             ...legacyLogoRedirectRouteRules,
           },
-          // Seoul, near the visitors. The view-count store has to sit close to
-          // the functions, so changing this region means revisiting the store's.
+          // Seoul, near the visitors. Any data store the functions call, such as
+          // one for view counts, belongs close by: change the two regions together.
           vercel: { functions: { regions: ["icn1"] } },
         }),
     tailwindcss(),
