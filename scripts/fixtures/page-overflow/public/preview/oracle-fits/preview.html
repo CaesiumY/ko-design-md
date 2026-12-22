@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page overflow: parts past an edge on a page that fits</title>
+    <style>
+      body {
+        margin: 0;
+        color: #111;
+        background: #fff;
+      }
+      .row {
+        overflow-x: auto;
+      }
+      .chips {
+        width: 2000px;
+      }
+      .skip {
+        position: absolute;
+        left: -900px;
+      }
+      .rounding {
+        width: calc(100vw + 1px);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip link off the left edge</a>
+    <div class="row"><div class="chips">A row that scrolls by itself</div></div>
+    <div class="rounding" id="main">One pixel past the edge</div>
+  </body>
+</html>

@@ -32,6 +32,7 @@ import { readPageOverflow } from "./audit-contrast-overflow"
 import type { Collected } from "./audit-contrast-collector"
 import type { OverflowReading } from "./audit-contrast-overflow"
 import type { FontReading } from "../src/lib/font-usage"
+import type { PreviewOverflow } from "../src/lib/page-overflow"
 import type {
   DedupedFinding,
   Finding,
@@ -565,31 +566,52 @@ export async function newMeasuringContext(
 }
 
 /** What the sweep measured, folded once so every reader sees one answer. */
-export interface SweepResult {
+/** What the sweep read, screen by screen, before anything is folded. */
+export interface ScreenReadings {
   findings: Array<Finding>
-  deduped: Array<DedupedFinding>
-  totals: Array<SlugTotals>
   /**
    * One reading per screen, kept apart from `findings` on purpose: the JSON
    * the sweep writes and the baseline totals are made from findings alone, so
    * the font check cannot move a contrast number.
    */
   fonts: Array<FontReading>
+  /** Every screen wider than its viewport, apart from `findings` likewise. */
+  overflows: Array<PreviewOverflow>
+  /** How many screens were read. */
+  screens: number
 }
 
-export async function sweep(opts: SweepOptions): Promise<SweepResult> {
+export interface SweepResult extends ScreenReadings {
+  deduped: Array<DedupedFinding>
+  totals: Array<SlugTotals>
+}
+
+/**
+ * Open every preview under `root` at each width and theme and read it. Apart
+ * from `sweep` so the self-check can run this same loop on a fixture root.
+ */
+export async function readScreens(opts: {
+  slugs: Array<string>
+  themes: Array<Theme>
+  widths: Array<number>
+  root: string
+  online: boolean
+  verbose: boolean
+}): Promise<ScreenReadings> {
   const { chromium } = await import("playwright")
   const server = await serveStatic(join(opts.root, "public"))
   const browser = await chromium.launch()
   const findings: Array<Finding> = []
   const fonts: Array<FontReading> = []
-  const hoverWidth = hoverWidthOf(opts.args.widths)
+  const overflows: Array<PreviewOverflow> = []
+  let screens = 0
+  const hoverWidth = hoverWidthOf(opts.widths)
 
   try {
-    for (const width of opts.args.widths) {
+    for (const width of opts.widths) {
       const context = await newMeasuringContext(browser, {
         width,
-        online: opts.args.online,
+        online: opts.online,
       })
       const page = await context.newPage()
       for (const slug of opts.slugs) {
@@ -602,8 +624,12 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
           )
           findings.push(...measured.findings)
           fonts.push(measured.fonts)
+          screens += 1
+          if (measured.overflow.overflowPx > 0) {
+            overflows.push({ slug, theme, width, ...measured.overflow })
+          }
 
-          if (opts.args.verbose) {
+          if (opts.verbose) {
             const hovered = measured.findings.filter(
               (f) => f.state === "hover"
             ).length
@@ -623,6 +649,19 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
     await server.close()
   }
 
+  return { findings, fonts, overflows, screens }
+}
+
+export async function sweep(opts: SweepOptions): Promise<SweepResult> {
+  const readings = await readScreens({
+    slugs: opts.slugs,
+    themes: opts.themes,
+    widths: opts.args.widths,
+    root: opts.root,
+    online: opts.args.online,
+    verbose: opts.args.verbose,
+  })
+  const { findings } = readings
   const deduped = dedupeFindings(findings)
   // Told what was swept, so a slug and theme that produced no non-text reading
   // still gets a zero row. Without it that shape could never be recorded: the
@@ -633,7 +672,7 @@ export async function sweep(opts: SweepOptions): Promise<SweepResult> {
     themes: opts.themes,
   })
   report(findings, deduped, totals, opts)
-  return { findings, deduped, totals, fonts }
+  return { ...readings, deduped, totals }
 }
 
 /**

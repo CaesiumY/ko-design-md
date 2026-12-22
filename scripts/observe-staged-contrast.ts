@@ -56,9 +56,9 @@ import type { StaticServer } from "./audit-contrast-sweep"
 import type { Browser } from "playwright"
 import type { FontReading } from "../src/lib/font-usage"
 import type { Finding, State, Theme } from "../src/lib/contrast-report"
+import type { PageOverflow } from "../src/lib/page-overflow"
 import type {
   MachineReport,
-  PageOverflow,
   RenderResult,
 } from "../src/lib/staged-contrast-report"
 

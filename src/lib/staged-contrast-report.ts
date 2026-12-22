@@ -14,6 +14,7 @@ import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
+import type { PageOverflow } from "./page-overflow"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 
@@ -66,15 +67,6 @@ export interface SweepShape {
   widths: Array<number>
   themes: Array<Theme>
   states: Array<State>
-}
-
-/** One place the page ran past the viewport. */
-export interface PageOverflow {
-  theme: Theme
-  width: number
-  overflowPx: number
-  /** The first few elements past the viewport's right edge; can be empty. */
-  culprits: Array<string>
 }
 
 // The two outcomes are told apart by which key is present, not by a value
