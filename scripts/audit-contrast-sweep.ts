@@ -455,7 +455,7 @@ export async function measureOne(
   }
   await applyTheme(page, context_.theme)
   // Ahead of the collection, which scrolls the page: the culprits are found by
-  // their distance from the viewport edges.
+  // how far they reach past the viewport's right edge.
   const overflow = await page.evaluate(readPageOverflow)
   const collected = await page.evaluate(collectContrast)
   const { slug, theme, width } = context_

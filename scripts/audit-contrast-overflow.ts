@@ -57,6 +57,8 @@ export function readPageOverflow(): OverflowReading {
     // The right edge alone: a box parked off the left, such as a skip link,
     // does not make the page scroll.
     const { right } = el.getBoundingClientRect()
+    // A fixed box past the right does not either, but is still named here when
+    // something else widens the page.
     if (right <= viewport + TOLERANCE_PX || isContained(el)) continue
     culprits.push(nameOf(el))
     if (culprits.length === MAX_CULPRITS) break
