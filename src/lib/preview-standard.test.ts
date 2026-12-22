@@ -1725,6 +1725,10 @@ describe("the preview standard — a choice group the shared script does not run
       `<div class="tabs" data-pv-toggle="aria-selected"><button type="button" data-pv-option aria-selected="true">추천</button><button type="button" data-pv-option aria-selected="false">인기</button></div>`,
     ],
     [
+      "of links",
+      `<nav class="tab-bar"><a href="#">요금</a><a href="#">혜택</a></nav>`,
+    ],
+    [
       "drawn as a picture",
       `<div class="tabs" role="img" aria-label="탭"><span>추천</span></div>`,
     ],

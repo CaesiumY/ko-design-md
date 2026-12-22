@@ -1044,11 +1044,12 @@ export function previewStandardProblems(
   // name is read as a tab bar or a segmented control when one of them names
   // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
   // names a tab's panel), or an element around it does, or a <label for>
-  // that points at it does, or the element right after it does, which is where
-  // the shape of a hidden radio is drawn (a picture or a group the shared
-  // script runs is passed by there too). So a real radio group in a tab's panel is still
-  // stopped when an element further out names the tab bar. A role is read as
-  // a browser reads it (`effectiveRole`).
+  // that points at it does. The element right after a radio, where the shape of
+  // a hidden one is drawn, counts only when it names one after every radio of
+  // the group: what follows the last radio alone may be no shape of its. So a
+  // real radio group in a tab's panel is still stopped when an element further
+  // out names the tab bar. A role is read as a browser reads it
+  // (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
     // A group the shared script runs: marked, with options of its own for a
     // press to move. The script ties an option to the nearest mark around
@@ -1067,10 +1068,9 @@ export function previewStandardProblems(
       countIn(el.children)
       return options >= 2
     }
-    const isPassedBy = (el: El): boolean =>
-      isImageRole(el.attrs.get("role")) || runsOptions(el)
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
+    const shapesNameTabs = new Map<string, boolean>()
     const labelsFor = new Map<string, Array<El>>()
     everyElement(tree, (el) => {
       const target = el.tag === "label" ? el.attrs.get("for") : undefined
@@ -1079,7 +1079,7 @@ export function previewStandardProblems(
     })
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const [at, el] of els.entries()) {
-        if (isPassedBy(el)) continue
+        if (isImageRole(el.attrs.get("role")) || runsOptions(el)) continue
         const role = effectiveRole(el.attrs.get("role")) ?? ""
         if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
           groups.push(describe(el))
@@ -1089,12 +1089,17 @@ export function previewStandardProblems(
         if (isRadio(el) && name !== undefined) {
           const id = el.attrs.get("id")
           const labels = id === undefined ? [] : (labelsFor.get(id) ?? [])
-          const next = els.at(at + 1)
-          const drawn = next === undefined || isPassedBy(next) ? [] : [next]
           radioInTabs.set(
             name,
             (radioInTabs.get(name) ?? false) ||
-              [el, ...around, ...labels, ...drawn].some(namesTabOrSegment)
+              [el, ...around, ...labels].some(namesTabOrSegment)
+          )
+          const next = els.at(at + 1)
+          shapesNameTabs.set(
+            name,
+            (shapesNameTabs.get(name) ?? true) &&
+              next !== undefined &&
+              namesTabOrSegment(next)
           )
         }
         walk(el.children, [...around, el])
@@ -1102,7 +1107,7 @@ export function previewStandardProblems(
     }
     walk(tree, [])
     const tabRadioGroups = [...radioInTabs]
-      .filter(([, inTabs]) => inTabs)
+      .filter(([name, inTabs]) => inTabs || shapesNameTabs.get(name) === true)
       .map(([name]) => `the radio buttons name="${name}"`)
     const all = [...groups, ...tabRadioGroups]
     if (all.length > 0)
