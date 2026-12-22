@@ -1,7 +1,7 @@
 // `pnpm gates:premerge` — the merge preflight as one command: merge the base
 // in without committing, run `pnpm gates` on the merged tree, put the tree
 // back, and say whether the base that was checked is still the remote's. CLI
-// wrapper: scripts/gates-premerge.ts, which holds the git and pnpm calls; the
+// wrapper: scripts/gates-premerge.ts, which holds the git, gh and pnpm calls; the
 // order and every message are decided here.
 //
 // Why merge: CI runs each PR against its own base, so two PRs can both be
@@ -13,6 +13,13 @@
 // ref again would read a different commit from the one merged. The ref is
 // resolved once, and that commit is merged, passed to `pnpm gates --base`, and
 // compared with the remote at the end.
+//
+// Before the merge it reads the PR's local review record
+// (src/lib/local-review.ts), since a commit nobody reviewed stops the merge
+// whatever the gates say.
+
+import { reviewLine } from "./local-review"
+import type { LocalReview } from "./local-review"
 
 /** The remote branch a PR merges into, as `--base` names it. */
 export interface PremergeBase {
@@ -111,6 +118,16 @@ export interface PremergeIo {
   fetch: () => boolean
   /** The commit `ref` names, or null when it does not resolve. */
   resolve: (ref: string) => string | null
+  /**
+   * The review record of the open PR that merges `head` into `branch`; null
+   * when there is none. Throws when GitHub could not be read.
+   */
+  localReview: (head: string, branch: string) => LocalReview | null
+  /**
+   * `git log --oneline --first-parent` of the commits `head` has past `since`;
+   * null when `since` is not one of its ancestors.
+   */
+  commitsSince: (since: string, head: string) => Array<string> | null
   /** `git merge <sha> --no-commit --no-ff`; false when git exited nonzero. */
   merge: (sha: string) => boolean
   /** Files left in conflict by the merge. */
@@ -141,6 +158,54 @@ function showStatus(
   if (status.length > STATUS_SHOWN) {
     out(`  … 그 밖에 ${status.length - STATUS_SHOWN}개`)
   }
+}
+
+/**
+ * Why the local review does not cover `head`, as the lines to print, or null
+ * when the PR's record names exactly that commit.
+ */
+function reviewRefusal(
+  head: string,
+  base: PremergeBase,
+  tested: string,
+  io: PremergeIo
+): Array<string> | null {
+  let review: LocalReview | null
+  try {
+    review = io.localReview(head, base.branch)
+  } catch (error) {
+    return [
+      `${TAG} PR 의 로컬 리뷰 기록을 읽지 못했다: ` +
+        (error instanceof Error ? error.message : String(error)),
+      `${TAG} 아직 push 하지 않은 커밋이면 push 하고 PR 을 연 뒤 다시 돌려라. ` +
+        "아니면 `gh` 로그인과 네트워크를 확인하라.",
+    ]
+  }
+  if (review === null) {
+    return [
+      `${TAG} 지금 커밋(${head})을 ${base.branch} 에 합치는 열린 PR 이 없다. ` +
+        "push 하고 PR 을 연 뒤 다시 돌려라. PR 이 이미 있으면 최신 커밋을 받고, " +
+        "다른 브랜치 위에 쌓은 PR 이면 --base 를 준다.",
+    ]
+  }
+  const { pull, reviewed } = review
+  if (reviewed === head) return null
+
+  const since = reviewed === null ? null : io.commitsSince(reviewed, head)
+  const why =
+    reviewed === null
+      ? `PR #${pull} 에 로컬 리뷰 기록이 없다. PR 전체를 리뷰하라:`
+      : since === null
+        ? `PR #${pull} 의 로컬 리뷰가 본 커밋(${reviewed})이 이 브랜치에 없다. PR 전체를 리뷰하라:`
+        : `PR #${pull} 의 로컬 리뷰가 ${reviewed} 까지만 보았다. 그 뒤의 커밋을 리뷰하라:`
+  const from = since === null ? tested : reviewed
+  return [
+    `${TAG} ${why} git diff ${from}...${head}`,
+    ...(since ?? []).map((line) => `  ${line}`),
+    `${TAG} 확실한 위반이 남지 않으면 PR 에 첫 줄이 아래와 같은 댓글을 달고 다시 돌려라` +
+      "(CODING_STANDARDS.md 「수정 커밋」).",
+    `  ${reviewLine(head)}`,
+  ]
 }
 
 /**
@@ -262,6 +327,12 @@ export function runPremerge(
     return 1
   }
   out(`${TAG} 기준을 고정한다: ${base.ref} = ${tested}`)
+
+  const refusal = reviewRefusal(head, base, tested, io)
+  if (refusal !== null) {
+    for (const line of refusal) out(line)
+    return 1
+  }
 
   const lockBefore = io.lockfile()
   out(`${TAG} ▶ git merge ${tested} --no-commit --no-ff`)

@@ -1,7 +1,7 @@
 import { useId } from "react"
-import type { ColorToken } from "@/lib/content-types"
 import { CheckIcon } from "@/components/ui/icons"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
+import type { ColorToken } from "@/lib/content-types"
 
 // `flex flex-col` is load-bearing, not a style preference. Grid rows stretch
 // every card to the tallest note in the row, and a <button> lays its contents

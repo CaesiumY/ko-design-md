@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 
-import { ContributeDialog } from "./contribute-dialog"
 import { GITHUB_REPO_URL } from "@/lib/site-config"
+import { ContributeDialog } from "./contribute-dialog"
 
 function GithubMark({ className }: { className?: string }) {
   return (
