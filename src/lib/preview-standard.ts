@@ -717,7 +717,7 @@ export function previewStandardProblems(
   if (doc.unringedInputs.length > 0)
     add(
       "standard-focus-floor",
-      `A hidden checkbox or radio has neither the frame's focus ring nor a focus rule of the entry's own: ${firstFew(doc.unringedInputs)}. The browser rings the input, which cannot be seen. When the element you draw stands right after the input, mark it ${FOCUS_MARK_ATTR} and the frame rings it. When it does not (a whole tile or row, a mark reached by for), give it a :focus-visible rule of the entry's own, led from that input: .tile:has(.input:focus-visible), or #input:focus-visible ~ ….`
+      `A hidden checkbox or radio has neither the frame's mark nor a focus rule of the entry's own: ${firstFew(doc.unringedInputs)}. The browser rings the input, which cannot be seen. When the element you draw stands right after the input, mark it ${FOCUS_MARK_ATTR} and the frame rings it. When it does not (a whole tile or row, a mark reached by for), give it a :focus-visible rule of the entry's own, led from that input: .tile:has(.input:focus-visible), or #input:focus-visible ~ ….`
     )
 
   // ── the body: the page, its zones and their cells ────────────────────────

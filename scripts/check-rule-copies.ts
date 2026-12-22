@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   if (failed.length > 0) {
     console.error(
       "\nFAILED: 같은 규칙을 적은 사본 가운데 일부만 바뀌었다. 「그대로」인 곳을 읽고 뜻이 달라졌으면 함께 고친다. " +
-        "모두 읽었고 고칠 것이 없으면 커밋 메시지에 아래 줄을 단다(줄 끝에 이유를 이어 적어도 된다):"
+        "모두 읽었고 고칠 것이 없으면 커밋 메시지에 아래 줄을 단다(이름 뒤에 한 칸 띄우고 이유를 적어도 된다. 쉼표나 괄호를 붙이면 읽지 않는다):"
     )
     for (const { group } of failed) console.error(`  Copies-Checked: ${group}`)
   }
