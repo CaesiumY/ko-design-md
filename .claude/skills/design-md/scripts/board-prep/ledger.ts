@@ -146,6 +146,12 @@ export const SIZE = /(?<![\w.#-])-?\d+(?:\.\d+)?(?:px|rem|em|%)/g
 // opacity tail `@0.5` or `@50%` when one follows.
 const HEX_FORM =
   /(?<![0-9A-Za-z_&])#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})(?![0-9A-Za-z_]|-[0-9A-Za-z_])(?:@((?:\d*\.)?\d+%?)(?![0-9A-Za-z%]|\.\d))?/g
+// A `#` and a run of hex digits standing as a hex would, of a length no colour
+// has: a digit dropped or added while copying. One or two decimal digits are
+// left alone, as they number things (`단계 #1`).
+const HEX_RUN = /(?<![0-9A-Za-z_&])#([0-9A-Fa-f]+)(?![0-9A-Za-z_]|-[0-9A-Za-z_])/g
+const isMisshapenHex = (digits: string) =>
+  ![3, 4, 6, 8].includes(digits.length) && !/^\d{1,2}$/.test(digits)
 const READABLE_CALLS = "rgba?|hsla?|hwb|lab|lch|oklab|oklch|color"
 // A colour function with plain arguments: no var(), calc() or other call.
 const COLOUR_CALL = new RegExp(
@@ -192,16 +198,21 @@ function callAt(text: string, start: number): string {
 }
 
 /**
- * The colours a text writes, each as written and in one spelling, and the
- * colour functions whose value cannot be read from their text.
+ * The colours a text writes, each as written and in one spelling, the colour
+ * functions whose value cannot be read from their text, and the hexes whose
+ * digit count no colour has.
  */
 export function colourForms(text: string): {
   colours: Array<{ written: string; spelling: string }>
   unreadable: Array<string>
+  misshapen: Array<string>
 } {
   const clean = text.replace(ADDRESS, " ")
   const colours: Array<{ written: string; spelling: string }> = []
   const unreadable: Array<string> = []
+  const misshapen = [...clean.matchAll(HEX_RUN)]
+    .filter((m) => isMisshapenHex(m[1] ?? ""))
+    .map((m) => m[0])
   for (const m of clean.matchAll(HEX_FORM))
     colours.push({ written: m[0], spelling: hexSpelling(m[1] ?? "", m[2]) })
   for (const [call] of clean.matchAll(COLOUR_CALL)) {
@@ -212,7 +223,7 @@ export function colourForms(text: string): {
   const rest = clean.replace(COLOUR_CALL, (call) => " ".repeat(call.length))
   for (const m of rest.matchAll(ANY_COLOUR_CALL))
     unreadable.push(callAt(clean, m.index))
-  return { colours, unreadable }
+  return { colours, unreadable, misshapen }
 }
 
 // A role is something the brand names; an observed value has only the place
@@ -282,7 +293,13 @@ export function checkLedger(
     const text = named.map((e) => e.text).join("\n")
     const known = new Set(colourForms(text).colours.map((c) => c.spelling))
     for (const piece of carried(entry)) {
-      const { colours, unreadable } = colourForms(piece)
+      const { colours, unreadable, misshapen } = colourForms(piece)
+      for (const hex of misshapen)
+        block(
+          "color",
+          `${hex} has ${hex.length - 1} hex digits, and a hex colour has 3, 4, 6 ` +
+            "or 8; copy the colour from the evidence again"
+        )
       for (const { written, spelling } of colours)
         if (!tableCarries(written))
           block(

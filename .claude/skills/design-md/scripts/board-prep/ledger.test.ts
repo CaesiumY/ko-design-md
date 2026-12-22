@@ -303,6 +303,22 @@ describe("board-prep value ledger check, colour forms", () => {
       expect(table).toMatch(new RegExp(`\\| ${key} \\|`))
   })
 
+  it.each(["#3182F", "#3182F66", "#3182F6600", "#ab", "#F"])(
+    "blocks %s, a hex with a digit count no colour has",
+    (value) => {
+      const blocks = blocksFor(value, "primary #3182F6")
+      expect(blocks).toMatchObject([{ rule: "color" }])
+      expect(defined(blocks[0], "the block").message).toContain(value)
+    }
+  )
+
+  it.each(["단계 #1", "그리드 #12"])(
+    "does not read %s, a numbered name, as a colour",
+    (value) => {
+      expect(blocksFor(value, "없음")).toEqual([])
+    }
+  )
+
   it("does not read a link's fragment as a colour", () => {
     expect(blocksFor("https://brand.test/a#add 참고", "없음")).toEqual([])
   })
