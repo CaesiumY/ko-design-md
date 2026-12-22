@@ -69,6 +69,14 @@ describe("checkReportValues", () => {
     ])
   })
 
+  it("reads a short hex and a colour function as colours too", () => {
+    const text = "보조색은 #36c 이고, 글자는 rgb(1, 2, 3) 다."
+    expect(checkReportValues(text, evidence).blocks).toEqual([
+      "#3366CC is in no adopted fact",
+      "rgb(1, 2, 3) is in no adopted fact",
+    ])
+  })
+
   it("warns on a size no adopted fact carries", () => {
     const text = "본문은 14px, 제목은 31px 이다."
     expect(checkReportValues(text, evidence)).toEqual({

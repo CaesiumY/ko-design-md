@@ -3,7 +3,7 @@
 // draft left unfinished; the value check finds a colour the adoption tables do
 // not carry, so a value the agent changed or made up while writing is caught.
 
-import { HEX, SIZE } from "./ledger"
+import { SIZE, colourForms } from "./ledger"
 import type { Evidence } from "./ledger"
 
 /** The report folder, relative to the entry cache. */
@@ -107,12 +107,15 @@ export function checkReportValues(
   evidence: Array<Evidence>
 ): { blocks: Array<string>; warns: Array<string> } {
   const facts = evidence.map((e) => e.text).join("\n")
-  const upper = facts.toUpperCase()
+  const known = new Set(colourForms(facts).colours.map((c) => c.spelling))
   const unique = (found: Array<string>) => [...new Set(found)]
+  const missing = colourForms(text).colours.filter(
+    (c) => !known.has(c.spelling)
+  )
   return {
-    blocks: unique((text.match(HEX) ?? []).map((h) => h.toUpperCase()))
-      .filter((hex) => !upper.includes(hex))
-      .map((hex) => `${hex} is in no adopted fact`),
+    blocks: unique(
+      missing.map((c) => (c.written.startsWith("#") ? c.spelling : c.written))
+    ).map((colour) => `${colour} is in no adopted fact`),
     warns: unique(text.match(SIZE) ?? [])
       .filter((size) => !facts.includes(size))
       .map((size) => `${size} is in no adopted fact`),

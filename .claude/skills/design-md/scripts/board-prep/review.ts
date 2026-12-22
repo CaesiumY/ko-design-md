@@ -6,10 +6,7 @@
 import { JSDOM } from "jsdom"
 import type { BoardList } from "./board-list"
 
-/**
- * Boards one value or screen agent reads. Two keeps an agent's reading near
- * what one agent read when the review ran by hand (about two boards each).
- */
+/** Boards one value or screen agent reads: two is what one agent reads well. */
 export const REVIEW_GROUP_SIZE = 2
 
 // The kinds the policy axis reads closely: the decisions and the logo, the

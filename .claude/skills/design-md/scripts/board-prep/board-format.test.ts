@@ -187,6 +187,16 @@ describe("artboard format check", () => {
     ])
   })
 
+  it("blocks a data: candidate after a comma in a srcset", () => {
+    const html = sample.replace(
+      "<header",
+      `<img src="/_blob/a" srcset="/_blob/a 1x,data:image/png;base64,AAAA 2x" alt=""><header`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      "a data: URI: the board writes no file contents into the html",
+    ])
+  })
+
   it("says it cannot read a url() whose address is a var()", () => {
     const html = sample.replace(
       "<header",

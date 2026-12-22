@@ -190,9 +190,11 @@ function callAt(text: string, start: number): string {
   return text.slice(start)
 }
 
-// The colours a text writes, each as written and in one spelling, and the
-// colour functions whose value cannot be read from their text.
-function colourForms(text: string): {
+/**
+ * The colours a text writes, each as written and in one spelling, and the
+ * colour functions whose value cannot be read from their text.
+ */
+export function colourForms(text: string): {
   colours: Array<{ written: string; spelling: string }>
   unreadable: Array<string>
 } {

@@ -40,17 +40,19 @@ const allowedOrReported = (address: string, fontRuleReads: boolean) =>
 
 // The candidates of a srcset, each its address without the width or density.
 // An address with a comma is cut there and so is not an upload address.
-// A data: URI has commas of its own, and its own check below.
-const srcsetAddresses = (srcset: string) =>
-  /^\s*data:/i.test(srcset)
-    ? [srcset.trim()]
-    : srcset
-        .split(",")
-        .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
-        .filter((address) => address !== "")
+// A data: URI has commas of its own, and its own check below: the candidates
+// are read up to the first one.
+function srcsetAddresses(srcset: string): Array<string> {
+  const data = srcset.search(/data:/i)
+  return (data < 0 ? srcset : srcset.slice(0, data))
+    .split(",")
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
+    .filter((address) => address !== "")
+}
 
 // Each image-set( call up to its closing bracket, or when it never closes up
-// to the end of its declaration, with its url() parts taken out: the url()
+// to the end of its declaration (broken CSS, so a later quoted pair may be
+// read as an address and blocked), with its url() parts taken out: the url()
 // check reads those.
 function imageSets(css: string): Array<string> {
   const out: Array<string> = []
@@ -139,7 +141,7 @@ export function checkArtboardFormat(html: string): Array<string> {
         `a picture at "${src}": pictures come from the asset table's ${UPLOAD_PREFIX} addresses`
       )
   }
-  if (/["'(\s=]data:/i.test(html))
+  if (/["'(\s=,]data:/i.test(html))
     out.push("a data: URI: the board writes no file contents into the html")
   for (const tag of ["iframe", "object", "embed"])
     if (new RegExp(`<${tag}\\b`, "i").test(html))
