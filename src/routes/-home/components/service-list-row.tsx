@@ -67,12 +67,18 @@ export function isRecentServiceUpdate(
   return ageMs >= 0 && ageMs <= windowDays * 24 * 60 * 60 * 1000
 }
 
+/** The place in the shown list, from 01: the row number in by-views order. */
+export function formatRank(index: number, totalCount: number): string {
+  const targetLength = Math.max(2, String(totalCount).length)
+  return String(index).padStart(targetLength, "0")
+}
+
+/** Counts down to 01, the entry added first: the number in added order. */
 export function formatServiceListNumber(
   index: number,
   totalCount: number
 ): string {
-  const targetLength = Math.max(2, String(totalCount).length)
-  return String(totalCount - index + 1).padStart(targetLength, "0")
+  return formatRank(totalCount - index + 1, totalCount)
 }
 
 export interface ListRowMeta {
