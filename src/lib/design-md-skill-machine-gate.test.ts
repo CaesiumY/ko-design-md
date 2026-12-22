@@ -135,12 +135,12 @@ describe("/design-md machine gates", () => {
     expect(pkg.scripts["validate:previews"]).toContain("validate-preview")
   })
 
-  // Stage 5b builds the colour table and 6a and 6b hand it on. Each
+  // Stage 5b builds the colour table and 6a, 6b and 9a hand it on. Each
   // check joins a name on one side to the same name on the other — the package
   // script to the file it runs, the table the command writes to the one the
   // re-research step removes and the dispatches pass, and the dispatch field to
-  // what both agents and the rubric say they read.
-  it("wires the colour table from its script to the author and the reviewer", () => {
+  // what the agents and the rubric say they read.
+  it("wires the colour table from its script to the agents that read it", () => {
     const at5b = readAsAgentReads(DESIGN_MD_SKILL).indexOf("### Stage 5b")
     expect(at5b, "Stage 5b must exist").toBeGreaterThan(-1)
     const research = skillBetween("## Stage 5 —", "### Stage 5b")
@@ -179,7 +179,12 @@ describe("/design-md machine gates", () => {
     }
     const field = handedTo("### 6a. Dispatch", "### 6a2.")
     expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
-    for (const path of [DESIGN_MD_AUTHOR_AGENT, DESIGN_MD_REVIEWER_AGENT]) {
+    expect(handedTo("### 9a. Dispatch", "### 9a2.")).toBe(field)
+    for (const path of [
+      DESIGN_MD_AUTHOR_AGENT,
+      DESIGN_MD_REVIEWER_AGENT,
+      PREVIEW_HTML_AUTHOR_AGENT,
+    ]) {
       const agent = readRepoFile(path)
       const received = agent.slice(
         agent.indexOf("## What you receive"),
@@ -910,48 +915,30 @@ describe("/design-md machine gates", () => {
     )
   })
 
-  // The board approval writes the approved decisions and Stage 5 the colour
-  // table; the draft author, the draft reviewer and the preview author receive
-  // each in one field of the same name. Joined end to end: the file that is
-  // written, the field every dispatch passes, and the field each agent receives.
-  it("wires the approved decisions and the colour table to every agent that follows them", () => {
-    const handed = (field: string, dispatch: string): string =>
-      captured(
+  // The board approval writes the approved decisions; the draft author, its
+  // reviewer and the preview author receive them in one field of the same
+  // name. Joined end to end: the file the script writes, the field every
+  // dispatch passes with "none" for a run without a built board, and the field
+  // each agent receives.
+  it("wires the approved decisions from the approval to every agent that follows them", () => {
+    for (const [from, to, path] of [
+      ["### 6a. Dispatch", "### 6a2.", DESIGN_MD_AUTHOR_AGENT],
+      ["### 6b. Dispatch", "### 6c.", DESIGN_MD_REVIEWER_AGENT],
+      ["### 9a. Dispatch", "### 9a2.", PREVIEW_HTML_AUTHOR_AGENT],
+    ] as const) {
+      const value = captured(
         defined(
-          new RegExp(`^${field}: (.+)$`, "m").exec(dispatch),
-          `a dispatch passing ${field}`
+          /^decisions_path: (.+)$/m.exec(skillBetween(from, to)),
+          `${from} passing decisions_path`
         ),
         1
       )
-    const table = captured(
-      defined(
-        /pnpm build:oklch-table [\s\S]*?\/([\w-]+\.md)"\n```/.exec(
-          readAsAgentReads(DESIGN_MD_SKILL)
-        ),
-        "the command that writes the colour table"
-      ),
-      1
-    )
-    for (const [dispatch, path] of [
-      [skillBetween("### 6a. Dispatch", "### 6a2."), DESIGN_MD_AUTHOR_AGENT],
-      [skillBetween("### 6b. Dispatch", "### 6c."), DESIGN_MD_REVIEWER_AGENT],
-      [skillBetween("### 9a. Dispatch", "### 9a2."), PREVIEW_HTML_AUTHOR_AGENT],
-    ] as const) {
-      const decisions = handed("decisions_path", dispatch)
-      expect(decisions).toContain(`/${DECISIONS_DOCUMENT} when`)
-      expect(decisions).toContain('"none"')
-      expect(handed("oklch_table_path", dispatch).endsWith(`/${table}`)).toBe(
-        true
-      )
-      const receives = markdownSection(
-        readRepoFile(path),
-        "## What you receive"
-      )
-      for (const field of ["decisions_path", "oklch_table_path"]) {
-        expect(receives, `${path} does not receive ${field}`).toContain(
-          `\`${field}\``
-        )
-      }
+      expect(value).toContain(`/${DECISIONS_DOCUMENT} when`)
+      expect(value).toContain('"none"')
+      expect(
+        markdownSection(readRepoFile(path), "## What you receive"),
+        `${path} does not receive decisions_path`
+      ).toContain("`decisions_path`")
     }
   })
 

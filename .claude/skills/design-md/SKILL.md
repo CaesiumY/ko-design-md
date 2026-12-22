@@ -146,7 +146,7 @@ After the agent returns, `Read` `{cache_dir}/research.md`.
 
 ### Stage 5b — Colour table
 
-The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert the colours with the repository's converter:
+The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 or Stage 9 dispatch of a resumed run — convert the colours with the repository's converter:
 
 ```bash
 cd "${repo_root}" && pnpm build:oklch-table \
