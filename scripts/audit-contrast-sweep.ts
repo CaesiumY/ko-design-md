@@ -28,7 +28,9 @@ import {
   collectHoverSelectors,
 } from "./audit-contrast-collector"
 import { readOwnFontFaces } from "./audit-contrast-fonts"
+import { readPageOverflow } from "./audit-contrast-overflow"
 import type { Collected } from "./audit-contrast-collector"
+import type { OverflowReading } from "./audit-contrast-overflow"
 import type { FontReading } from "../src/lib/font-usage"
 import type {
   DedupedFinding,
@@ -443,6 +445,8 @@ export async function measureOne(
   forced: number
   /** The preview's own font faces and their status, read last. */
   fonts: FontReading
+  /** Whether the page is wider than the viewport, at rest. */
+  overflow: OverflowReading
 }> {
   await page.goto(url, { waitUntil: "load" })
   await page.addStyleTag({ content: NO_TRANSITION })
@@ -450,6 +454,9 @@ export async function measureOne(
     await page.addStyleTag({ content: context_.extraStyle })
   }
   await applyTheme(page, context_.theme)
+  // Ahead of the collection, which scrolls the page: the culprits are found by
+  // how far they reach past the viewport's right edge.
+  const overflow = await page.evaluate(readPageOverflow)
   const collected = await page.evaluate(collectContrast)
   const { slug, theme, width } = context_
   const defaults = toFindings(collected, {
@@ -491,6 +498,7 @@ export async function measureOne(
     collected,
     forced,
     fonts: { slug, width, theme, faces },
+    overflow,
   }
 }
 
@@ -535,7 +543,8 @@ export async function newMeasuringContext(
   // Fonts come from jsDelivr, so an offline or slow run would otherwise
   // measure a half-loaded page. Blocking is the default because colour,
   // font-size and weight all come from CSS and are unaffected; only line
-  // breaking changes, which moves sample points but not the values.
+  // breaking changes, which moves sample points but not the values. The page
+  // overflow is the exception: it is read at the fallback font's text widths.
   if (!opts.online) {
     await context.route("**/*", (route) => {
       const host = new URL(route.request().url()).hostname
