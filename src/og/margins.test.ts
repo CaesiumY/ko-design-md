@@ -1,6 +1,7 @@
 // @vitest-environment node
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
+import { collectOgJobs } from "./jobs"
 import { renderOgPng } from "./render"
 import { CANVAS, PADDING_X } from "./tokens"
 
@@ -43,4 +44,15 @@ describe("social card side margins", () => {
     // The hairline ends on the right margin; nothing goes past it.
     expect(right).toBe(CANVAS.width - PADDING_X - 1)
   })
+
+  // One test per card, so a failure names the card and lists the others too.
+  it.each(collectOgJobs())(
+    "keeps $outputName inside the margins",
+    async ({ outputName, ...card }) => {
+      const [left, right] = await inkColumns(await renderOgPng(card))
+      const outside = `${outputName} has ink past a side margin, so the social card shows it cut off or touching the edge. On an edited or new entry, a word of the name or of the one-line intro is too long for one line: reword it, or make room in src/og/template.tsx. On a satori update, see the satori group in .github/dependabot.yml.`
+      expect(left, outside).toBeGreaterThanOrEqual(PADDING_X)
+      expect(right, outside).toBeLessThanOrEqual(CANVAS.width - PADDING_X - 1)
+    }
+  )
 })

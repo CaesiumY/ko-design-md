@@ -10,7 +10,7 @@ import type { BreadcrumbSegment, OgTemplateProps } from "./template"
 
 // Every social card the build draws, and the text on it. `scripts/build-og.ts`
 // renders this list; `og-font-coverage.test.ts` checks its characters against
-// the card fonts.
+// the card fonts, and `margins.test.ts` draws it to check the side margins.
 
 // Hero issue mark (this and the default card's breadcrumb) — keep in sync with
 // src/routes/-home/components/hero.tsx

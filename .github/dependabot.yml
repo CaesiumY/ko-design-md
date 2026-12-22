@@ -47,10 +47,23 @@ updates:
         patterns:
           - "@vitejs/plugin-react"
           - "oxc-transform-react"
+      # satori 는 링크 미리보기 이미지(OG 카드)를 그린다. 0.x 의 minor 에서도 CSS
+      # 기본값이 바뀌어 카드 오른쪽이 잘린 적이 있어(#758), 다른 올림에 섞이지 않게
+      # 따로 묶는다. 아래 dev-dependencies 보다 먼저 와야 한다(위 react-compiler 와
+      # 같은 까닭). 올릴 때 볼 것:
+      # - src/og/margins.test.ts: 빌드가 만드는 모든 카드가 좌우 여백 안에 있는지
+      #   `pnpm test` 가 본다. 여백을 넘지 않는 자간, 줄바꿈, 세로 위치의 변화는 못 본다.
+      # - 올리기 전과 후의 `pnpm build:og` 결과(public/og/)를 나란히 놓고 눈으로 대조한다.
+      # - 달라졌으면 판을 반씩 좁혀 처음 달라지는 판을 찾고, 그 판에서 satori README 의
+      #   CSS 지원 표에 바뀐 줄을 본다. #758 의 원인 둘이 모두 이 표에 있었다.
+      satori:
+        patterns:
+          - "satori"
       # 공식 DESIGN.md 린터(@google/design.md)도 여기로 온다 — 캐럿 없는 정확 버전의
       # 개발 의존인데, 같은 조건의 eslint 가 이 그룹으로 올라왔다(#372). 0.x 의 minor
-      # 올림도 minor 로 묶이고(#372 의 satori 0.29 → 0.33), 1.0.0 같은 major 만 개별
-      # PR 이 된다(#408 vitest 4 → 5). 린터가 안 올라오면 먼저 npm 최신을 볼 것 —
+      # 올림도 minor 로 묶이고(#372 의 satori 0.29 → 0.33, 지금은 위 satori 그룹),
+      # 1.0.0 같은 major 만 개별 PR 이 된다(#408 vitest 4 → 5). 린터가 안 올라오면
+      # 먼저 npm 최신을 볼 것 —
       # 2026-10-12 확인 때는 npm 최신 0.4.0 이 upstream main 과 같았고, 명세 확장은
       # 아직 병합되지 않은 upstream PR(docs/* 제안 브랜치·포크 PR)에 있었다(#383).
       # 린터를 올린 PR 은 테스트가 고정한 것(슬러그별 에러 수 = KNOWN_SPEC_LIMITATIONS,
