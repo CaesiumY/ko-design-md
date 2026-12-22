@@ -9,12 +9,13 @@ import { DesignSearch } from "./-home/components/design-search"
 import { ServiceListRow } from "./-home/components/service-list-row"
 import { SortButtons, ViewsColumnSort } from "./-home/components/sort-controls"
 import { parseHomeSort } from "./-home/home-sort"
-import { readHomeViewCounts } from "./-home/home-view-counts"
+import { readHomeViewCounts, waitForCounts } from "./-home/home-view-counts"
 import { useFilteredServices } from "./-home/hooks/use-filtered-services"
 import { useListOrder } from "./-home/hooks/use-list-order"
 import { rankByViews } from "./-home/rank-by-views"
 import type { Category } from "@/lib/content-types"
 import type { HomeSort } from "./-home/home-sort"
+import type { CountsSource } from "./-home/home-view-counts"
 import type { ListOrder } from "./-home/hooks/use-list-order"
 
 interface HomeSearch {
@@ -54,6 +55,21 @@ export const Route = createFileRoute("/")({
     const q = typeof raw.q === "string" && raw.q.length > 0 ? raw.q : undefined
     return { cat, q, sort: parseHomeSort(raw.sort) }
   },
+  // One match serves every sort (see the loader), so a by-views address can open
+  // on data that a link to the plain home loaded without waiting for the counts.
+  // Only on arrival: a list on screen must answer a filter or a sort at once.
+  beforeLoad: async ({ search, cause, matches }) => {
+    if (search.sort !== "views" || cause !== "enter") return
+    const kept = matches.find((match) => match.routeId === "/")?.loaderData as
+      { viewCounts: CountsSource } | undefined
+    if (kept?.viewCounts instanceof Promise) {
+      await waitForCounts(kept.viewCounts)
+    }
+  },
+  // Hovering a link to the home must not replace numbers it already has with
+  // ones still on their way: Back would then have nothing to sort by. Opening
+  // the link asks for new ones either way.
+  shouldReload: ({ preload }) => (preload ? false : undefined),
   // Above `head`: TypeScript reads the loader's return type from the order here.
   //
   // Summaries, never whole docs: a loader's return value is serialized into the

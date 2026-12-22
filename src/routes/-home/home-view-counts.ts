@@ -19,6 +19,16 @@ const WAIT_MS = 2_000
 // a visitor coming back to a by-views list must find it sorted at once.
 const settled = new WeakMap<Promise<Answer>, Answer>()
 
+/** Waits for counts on their way, up to the limit of a by-views list. */
+export async function waitForCounts(counts: Promise<Answer>): Promise<void> {
+  await Promise.race([
+    counts.then((answer) => {
+      settled.set(counts, answer)
+    }),
+    new Promise((resolve) => setTimeout(resolve, WAIT_MS)),
+  ])
+}
+
 /**
  * Starts reading the counts. In added order the list does not wait for them. In
  * by-views order it does, or rows would trade places after the page is up.
@@ -27,14 +37,11 @@ export async function readHomeViewCounts(
   sort: HomeSort | undefined
 ): Promise<{ viewCounts: CountsSource }> {
   const viewCounts = loadViewCounts()
-  const kept = viewCounts.then((answer) => {
+  void viewCounts.then((answer) => {
     settled.set(viewCounts, answer)
   })
   if (sort === "views") {
-    await Promise.race([
-      kept,
-      new Promise((resolve) => setTimeout(resolve, WAIT_MS)),
-    ])
+    await waitForCounts(viewCounts)
     const answer = settled.get(viewCounts)
     if (answer !== undefined) return { viewCounts: answer }
   }

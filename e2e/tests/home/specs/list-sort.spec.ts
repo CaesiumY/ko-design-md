@@ -6,7 +6,12 @@ import {
   searchMatches,
   servicePath,
 } from "../../../support/catalog"
-import { asksForCounts, holdCounts, row } from "../../../support/home-page"
+import {
+  asksForCounts,
+  holdCounts,
+  logoLink,
+  row,
+} from "../../../support/home-page"
 import { VIEWS, expect, test } from "../../../support/view-count-site"
 import {
   addedButton,
@@ -26,6 +31,7 @@ import {
   숫자를_붙잡고_홈으로,
 } from "../flows/list-view-count-flows"
 import type { Page } from "@playwright/test"
+import type { Ui } from "../../../fixtures"
 
 // Neighbours in added order share a number, one entry has a stored 0 and the
 // newest has none, so ties and missing entries decide part of the order. The
@@ -329,6 +335,84 @@ test.describe("많이 본 순 목록을 떠났다가 돌아올 때", () => {
     await viewsButton(ui.page).click()
     await 많이_본_순_확인(ui, catalog, COUNTS)
   })
+
+  // Hovering the logo makes the router load `/`, the same home without a sort.
+  // The wait is longer than the router's delay before it acts on a hover.
+  const hoverLogo = async (page: Page) => {
+    await logoLink(page).hover()
+    await page.waitForTimeout(200)
+  }
+
+  for (const { direction, leave, comeBack } of [
+    {
+      direction: "뒤로",
+      leave: (ui: Ui) => openFirstEntry(ui.page),
+      comeBack: (page: Page) => page.goBack(),
+    },
+    {
+      direction: "앞으로",
+      leave: async (ui: Ui) => {
+        await ui.page.goBack()
+        await expect(ui.page.getByLabel("Search designs")).toHaveCount(0)
+      },
+      comeBack: (page: Page) => page.goForward(),
+    },
+  ]) {
+    test(`머리글의 로고에 마우스를 올렸다가 ${direction} 가도, 새 숫자를 기다리지 않고 본 숫자로 많이 본 순이다`, async ({
+      ui,
+      store,
+    }) => {
+      store.seed(VIEWS, COUNTS)
+      await ui.navigation.open("/about")
+      await logoLink(ui.page).click()
+      await 많이_본_순_고를_수_있음_확인(ui)
+      await viewsButton(ui.page).click()
+      await 많이_본_순_확인(ui, catalog, COUNTS)
+
+      await leave(ui)
+      const release = await holdCounts(ui.page)
+      await hoverLogo(ui.page)
+      await comeBack(ui.page)
+      await 많이_본_순_확인(ui, catalog, COUNTS)
+      // The filters answer at once too, with those new numbers still held.
+      const query = bySlug("toss").frontmatter.name
+      await ui.form.fillFields({ "Search designs": query })
+      await expect(row(ui.page, first)).toHaveCount(
+        searchMatches(query).includes(first) ? 1 : 0,
+        { timeout: 1_000 }
+      )
+      await 많이_본_순_확인(ui, searchMatches(query), COUNTS)
+      release()
+    })
+  }
+
+  for (const late of [false, true]) {
+    test(`본 숫자가 없는데 로고에 마우스를 올렸다가 돌아오면, ${late ? "너무 늦은 숫자는 기다리지 않고 추가일 순으로 보인 뒤 그대로 둔다" : "오는 중인 숫자를 기다려 많이 본 순으로 보인다"}`, async ({
+      ui,
+      store,
+    }) => {
+      store.seed(VIEWS, COUNTS)
+      await ui.navigation.open("/?sort=views")
+      await openFirstEntry(ui.page)
+      await ui.navigation.reload()
+      const release = await holdCounts(ui.page)
+      const asked = ui.page.waitForRequest(asksForCounts)
+      await hoverLogo(ui.page)
+      await asked
+      await ui.page.goBack()
+      if (late) {
+        await 추가일_순_확인(ui, catalog)
+        release()
+        await 많이_본_순_고를_수_있음_확인(ui)
+        await 추가일_순_확인(ui, catalog)
+      } else {
+        // Long enough for a list that does not wait to come up.
+        await ui.page.waitForTimeout(300)
+        release()
+        await 많이_본_순_확인(ui, catalog, COUNTS)
+      }
+    })
+  }
 })
 
 test.describe("휴대폰의 정렬 버튼과 강조", () => {
