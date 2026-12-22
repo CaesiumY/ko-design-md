@@ -1,8 +1,7 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings for one staged preview, folded into the machine
-// report the reviewer already reads. Why the 9a2 report is extended in place
-// and why every item is a `warn`: ADR 0009 and 「9a3. Render contrast
-// observation」 in
+// contrast judge's findings and the page overflows for one staged preview,
+// folded into the machine report the reviewer already reads. Why the 9a2 report is extended in place
+// and why every item is a `warn`: ADR 0009 and 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
 //
@@ -33,6 +32,14 @@ export const STAGED_THIN_RULE = "render-thin-preview"
  */
 export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
 
+/**
+ * The item for a page wider than its viewport at one width and theme.
+ *
+ * The one item the loop sends back to the author before the reviewer runs, so
+ * the skill finds it by how its `section` starts. Still a `warn` (ADR 0009).
+ */
+export const STAGED_OVERFLOW_RULE = "render-page-overflow"
+
 /** The envelope's `tool` when there is no 9a2 report to join. */
 export const STAGED_CONTRAST_TOOL = "observe-staged-contrast"
 
@@ -50,6 +57,15 @@ export interface SweepShape {
   widths: Array<number>
   themes: Array<Theme>
   states: Array<State>
+}
+
+/** One place the page ran past the viewport. */
+export interface PageOverflow {
+  theme: Theme
+  width: number
+  overflowPx: number
+  /** Up to six of the elements that extend the page; can be empty. */
+  culprits: Array<string>
 }
 
 // The two outcomes are told apart by which key is present, not by a value
@@ -87,6 +103,8 @@ export interface ObservedRender {
      * swept. Empty when every declared font is used.
      */
     unusedFonts: Array<string>
+    /** Every width and theme the page overflowed at. Empty when it fits. */
+    overflow: Array<PageOverflow>
   }
 }
 
@@ -197,11 +215,31 @@ function unusedFontIssue(
   }
 }
 
+// The advice names the author prompt's own section, where the rules it sums up
+// are written out.
+const OVERFLOW_GUIDANCE =
+  "Repair per the author's Responsive & mobile-overflow guard — the usual root cause is a bare 1fr grid track flooring at its content min-content, so switch content tracks to minmax(0, 1fr), add a mobile grid-collapse @media rule, and put min-width: 0 on items wrapping fixed-width children. A layout fix belongs in the shared rules, not duplicated per theme scope."
+
+function overflowIssue(o: PageOverflow): MachineIssue {
+  // A pseudo-element can widen the page with no element past its edge.
+  const offending =
+    o.culprits.length > 0
+      ? o.culprits.join(", ")
+      : "none among the elements, so look at the pseudo-elements"
+  return {
+    severity: "warn",
+    rule: STAGED_OVERFLOW_RULE,
+    section: `responsive — ${o.theme} @${o.width}px`,
+    fix: `Horizontal overflow ${o.overflowPx}px at ${o.width}px. Offending: ${offending}. ${OVERFLOW_GUIDANCE}`,
+  }
+}
+
 export function observedRender(
   deduped: Array<DedupedFinding>,
   swept: SweepShape,
   max: number = MAX_RENDER_ISSUES,
-  unusedFonts: ReadonlyArray<string> = []
+  unusedFonts: ReadonlyArray<string> = [],
+  overflow: ReadonlyArray<PageOverflow> = []
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
@@ -234,6 +272,7 @@ export function observedRender(
   const issues = [
     ...(thin === null ? [] : [thin]),
     ...(unused === null ? [] : [unused]),
+    ...overflow.map(overflowIssue),
     ...contrast,
   ]
   return {
@@ -252,6 +291,7 @@ export function observedRender(
           .length,
         textElements,
         unusedFonts: [...unusedFonts],
+        overflow: [...overflow],
       },
     },
     issues,
@@ -274,7 +314,11 @@ function renderClause(render: RenderBlock): string {
   }
   const o = render.observed
   const omitted = o.omitted > 0 ? `, ${o.omitted} more not listed` : ""
-  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}`
+  const overflow =
+    o.overflow.length > 0
+      ? `; page overflow at ${o.overflow.length} place(s)`
+      : ""
+  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}`
 }
 
 export function mergeIntoMachineReport(
@@ -297,7 +341,8 @@ export function mergeIntoMachineReport(
     (i) =>
       i.rule !== STAGED_CONTRAST_RULE &&
       i.rule !== STAGED_THIN_RULE &&
-      i.rule !== STAGED_UNUSED_FONT_RULE
+      i.rule !== STAGED_UNUSED_FONT_RULE &&
+      i.rule !== STAGED_OVERFLOW_RULE
   )
   const issues = [...kept, ...result.issues]
   const blocks = issues.filter((i) => i.severity === "block").length

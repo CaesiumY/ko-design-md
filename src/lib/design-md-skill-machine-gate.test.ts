@@ -23,6 +23,7 @@ import { markdownSection } from "./markdown-section"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CONTRAST_RULE,
+  STAGED_OVERFLOW_RULE,
   STAGED_THIN_RULE,
   STAGED_UNUSED_FONT_RULE,
   observedRender,
@@ -479,29 +480,16 @@ describe("/design-md machine gates", () => {
     }
   })
 
-  // Two stages render the preview at the catalog's widths — the detail page's
-  // embed width among them:
-  // Stage 9a3 measures contrast with the CI harness, and Stage 12's responsive
-  // sweep probes for overflow by hand. Those widths are a code constant, so both
-  // lists are held to it rather than to numbers written here.
-  it("names the widths the contrast and overflow sweeps render", () => {
-    const skill = readAsAgentReads(DESIGN_MD_SKILL)
-    const contrast = /same widths \(([\d/]+)\)/.exec(skill)?.[1]
+  // Stage 9a3 renders the preview at the catalog's widths, the detail page's
+  // embed width among them. Those widths are a code constant, so the prose is
+  // held to it rather than to numbers written here.
+  it("names the widths the render observation measures", () => {
+    const stage = skillBetween("### 9a3.", "### 9b.")
+    const widths = /same widths \(([\d/]+)\)/.exec(stage)?.[1]
     expect(
-      contrast,
+      widths,
       "stage-9-observe-and-review.md must state the 9a3 widths"
-    ).toBeDefined()
-    expect(contrast).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
-
-    // `**375 (mobile) / 768 (tablet) / 976 (…) / 1440 (desktop)**` — each
-    // width is the number before its parenthesised label.
-    const overflow = /\*\*(\d+ \(mobile\)[^*]*)\*\*/.exec(skill)?.[1]
-    expect(
-      overflow,
-      "stage-12-verification.md must state the Stage 12 widths"
-    ).toBeDefined()
-    const widths = [...(overflow ?? "").matchAll(/(\d+) \(/g)].map((m) => m[1])
-    expect(widths.join("/")).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
+    ).toBe(contrastBaseline.BASELINE_WIDTHS.join("/"))
   })
 
   // The preview size gate measures brotli, with a raw backstop. The byte
@@ -671,6 +659,8 @@ describe("/design-md machine gates", () => {
         // And the unused-font item, found in the docs by its section
         // as the thin-preview item is.
         STAGED_UNUSED_FONT_RULE,
+        // And the page-overflow item, likewise.
+        STAGED_OVERFLOW_RULE,
         // The preview standard's findings are built in a module of their own
         // and reach the report through the validator, so the pattern above
         // sees none of them. Imported for the same reason as the ones above.
@@ -945,8 +935,8 @@ describe("/design-md machine gates", () => {
     )
     expect(stage12, "Stage 12 must exist ahead of Stage 13").not.toBe("")
 
-    // Scoped to the step, not the stage: step 11 already sweeps both themes at
-    // four widths, so a stage-wide match for "theme" or "board" would stay
+    // Scoped to the step, not the stage: the page checks name the theme and the
+    // fallback paragraph names the board, so a stage-wide match would stay
     // green with the cross-check deleted (see the dark-swap anchor note).
     const step =
       /^\d+\. \*\*Design-board cross-check[\s\S]*?(?=^\d+\. )/m.exec(
@@ -1099,10 +1089,12 @@ describe("/design-md machine gates", () => {
       ],
       [`${PREVIEW_HTML_REVIEWER_AGENT} Item 4`, reviewerItem4],
     ] as const) {
-      // The unused-font item is found by the same kind of words (below) and
-      // is not this one.
+      // The unused-font and overflow items are found by the same kind of words
+      // (below) and are not this one.
       const quoted = [
-        ...text.matchAll(/`section` starts with `((?!unused font)[^`]+)`/g),
+        ...text.matchAll(
+          /`section` starts with `((?!unused font|responsive)[^`]+)`/g
+        ),
       ].map((m) => captured(m, 1))
       expect(
         quoted,
@@ -1179,6 +1171,51 @@ describe("/design-md machine gates", () => {
         ).toBe(true)
       }
     }
+  })
+
+  // The loop sends page overflow back to the author, and the author fixes every
+  // such item although it is a `warn`. Both find it by how its section starts,
+  // so a section reworded in code would leave the item optional.
+  it("finds the page-overflow items by the section words the 9a3 report writes", () => {
+    const item = defined(
+      observedRender(
+        [],
+        { widths: [375], themes: ["light"], states: ["default"] },
+        20,
+        [],
+        [{ theme: "light", width: 375, overflowPx: 12, culprits: ["h1"] }]
+      ).issues.find((i) => i.rule === STAGED_OVERFLOW_RULE),
+      "the page-overflow item"
+    )
+    const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
+
+    for (const [where, text] of [
+      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
+      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      [PREVIEW_HTML_AUTHOR_AGENT, author],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ] as const) {
+      const quoted = [
+        ...text.matchAll(/`section` starts with `(responsive[^`]*)`/g),
+      ].map((m) => captured(m, 1))
+      expect(
+        quoted,
+        `${where} must say how the page-overflow items are found`
+      ).not.toEqual([])
+      for (const words of quoted) {
+        expect(
+          item.section.startsWith(words),
+          `${where} looks for a section starting "${words}", but the 9a3 report writes "${item.section}"`
+        ).toBe(true)
+      }
+    }
+
+    // The fix sends the author to a section of its own prompt by name.
+    const guard = /per the author's (.+?) — /.exec(item.fix)?.[1]
+    expect(guard, "the fix must name the author's section").toBeDefined()
+    expect(author).toContain(`\n## ${guard}\n`)
   })
 
   // Both reviewers and their rubrics write the pass rule out, and 6c and 9c
@@ -1312,6 +1349,21 @@ describe("/design-md machine gates", () => {
         ).toContain(value)
       }
     }
+  })
+
+  // Stage 13 picks its responsive line by the result 9a3 records.
+  it("reports exactly the overflow results Stage 9a3 records", () => {
+    const values = (text: string): Array<string> =>
+      [
+        ...new Set(
+          [...text.matchAll(/`responsive_result = (\w+)`/g)].map((m) =>
+            captured(m, 1)
+          )
+        ),
+      ].sort()
+    const recorded = values(skillBetween("### 9a3.", "### 9b."))
+    expect(recorded, "Stage 9a3 must record responsive_result").not.toEqual([])
+    expect(values(skillBetween("## Stage 13", "\n## Stage "))).toEqual(recorded)
   })
 
   // The skill, the rubric and both preview agents tell a model to read named

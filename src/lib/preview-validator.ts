@@ -45,7 +45,7 @@ import type { VariantAnchor } from "./preview-validator-variant-anchors"
 // `.claude/skills/design-md/references/rubric-preview.md` (Item 1 structure
 // checks and the static slices of Items 2-5). Rendering-dependent checks
 // (actual overflow, visual dark adaptation) stay with the /design-md skill's
-// Stage 12 dev-server sweep and the preview-html-reviewer subagent.
+// render observation (Stage 9a3) and the preview-html-reviewer subagent.
 
 export interface PreviewValidationInput {
   slug: string
