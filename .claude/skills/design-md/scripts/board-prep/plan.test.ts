@@ -1,10 +1,12 @@
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
+import { defined } from "../../../../../src/lib/defined"
 import {
   UsageError,
   checkFinishedNames,
   collectDir,
   doneMarker,
+  doneTargets,
   entryCache,
   pageName,
   parseCollectArgs,
@@ -50,6 +52,35 @@ describe("board-prep collection plan", () => {
     expect(pendingTargets(marker, wider)).toEqual([
       { name: "a-test", url: "https://a.test/", width: 768 },
     ])
+  })
+
+  it("does not open again a page set aside for an install prompt", () => {
+    const [first, ...rest] = pendingTargets(null, plan)
+    const shown = defined(first, "the first target")
+    const marker = JSON.stringify(
+      doneMarker(rest, [], "2026-11-30T00:00:00Z", null, [
+        { ...shown, reason: "보안프로그램을 설치해 주십시오." },
+      ])
+    )
+    expect(pendingTargets(marker, plan)).toEqual([])
+    expect(doneTargets(marker)).toEqual(rest)
+  })
+
+  it("keeps the pages set aside by an earlier call", () => {
+    const [shown, ...rest] = pendingTargets(null, plan)
+    const aside = {
+      ...defined(shown, "the first target"),
+      reason: "보안 프로그램 설치가 필요합니다.",
+    }
+    const first = doneMarker(rest, [], "2026-11-30T00:00:00Z", null, [aside])
+    const next = doneMarker(
+      pendingTargets(null, planOf(["https://c.test/"], [375])),
+      [],
+      "2026-12-01T00:00:00Z",
+      JSON.stringify(first)
+    )
+    expect(next.set_aside).toEqual([aside])
+    expect(pendingTargets(JSON.stringify(next), plan)).toEqual([])
   })
 
   it("does not trust a marker it cannot read", () => {

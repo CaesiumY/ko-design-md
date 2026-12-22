@@ -7,7 +7,13 @@
 //                          --urls <url1,url2,...> [--widths 375,1440]
 //
 // Writes `{cache}/board-prep/collect/{name}-{width}.json` per page and width,
-// then `{cache}/board-prep/collect/done.json` last. Nothing else is written,
+// then `{cache}/board-prep/collect/done.json` last. A page whose text asks for a
+// security program shows the installer's prompt, not the brand: its record is
+// not written, and done.json lists it under `set_aside` with the line, so it is
+// neither read as the brand's nor opened again. The files a collected page
+// offers as its icon or logo (icon links, manifest icons, images marked as
+// its logo) are saved under `{cache}/board-prep/logo/` with an index, for the
+// logo angle and the logo pick at approval. Nothing else is written,
 // and `--cache` must resolve to a folder directly under this repository's
 // `.claude/cache/design-md` (the root is found from this file, not the cwd),
 // so no file reaches `services/` or `public/`.
@@ -29,6 +35,14 @@ import {
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { listFiles } from "./board-prep/inventory"
+import {
+  LOGO_DIR,
+  LOGO_INDEX,
+  addToIndex,
+  candidateFile,
+  logoAddresses,
+  manifestAddresses,
+} from "./board-prep/logo"
 import { collectTarget } from "./board-prep/page"
 import { robotsGate } from "./board-prep/robots"
 import {
@@ -41,13 +55,74 @@ import {
   pendingTargets,
   recordFile,
 } from "./board-prep/plan"
-import type { Target } from "./board-prep/plan"
+import type { SetAside, Target } from "./board-prep/plan"
+import type { LogoAddress, LogoIndexRow, PageLogos } from "./board-prep/logo"
 
 const USER_AGENT =
   "ko-design-md-board-prep/0.1 (+https://github.com/CaesiumY/ko-design-md)"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
+
+// A logo candidate larger than this is not a logo file; it is not saved.
+const MAX_LOGO_BYTES = 1_000_000
+const LOGO_TIMEOUT_MS = 15_000
+
+async function fetchBytes(url: string): Promise<Uint8Array | null> {
+  try {
+    const response = await fetch(url, {
+      headers: { "user-agent": USER_AGENT },
+      signal: AbortSignal.timeout(LOGO_TIMEOUT_MS),
+    })
+    if (!response.ok) return null
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    return bytes.length > MAX_LOGO_BYTES ? null : bytes
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Saves one page's logo candidates under the entry cache and adds them to the
+ * index. An address robots.txt disallows is skipped, not a reason to stop:
+ * the page itself was allowed. `seen` keeps an address from being fetched
+ * twice across pages and widths.
+ */
+async function saveLogos(
+  cacheDir: string,
+  page: string,
+  logos: PageLogos,
+  disallowedBy: (url: string) => Promise<string | null>,
+  seen: Set<string>
+): Promise<number> {
+  const queue: Array<LogoAddress> = logoAddresses(logos, page)
+  const rows: Array<LogoIndexRow> = []
+  while (queue.length > 0) {
+    const address = queue.shift()!
+    if (seen.has(address.url)) continue
+    seen.add(address.url)
+    if ((await disallowedBy(address.url)) !== null) continue
+    const bytes = await fetchBytes(address.url)
+    if (bytes === null) continue
+    if (address.kind === "manifest") {
+      queue.push(
+        ...manifestAddresses(new TextDecoder().decode(bytes), address.url)
+      )
+      continue
+    }
+    const file = candidateFile(address.kind, bytes)
+    if (file === null) continue
+    mkdirSync(join(cacheDir, LOGO_DIR), { recursive: true })
+    writeFileSync(join(cacheDir, file), bytes)
+    rows.push({ file, kind: address.kind, url: address.url, page })
+  }
+  if (rows.length > 0) {
+    const index = join(cacheDir, LOGO_INDEX)
+    const kept = existsSync(index) ? readFileSync(index, "utf8") : null
+    writeFileSync(index, addToIndex(kept, rows))
+  }
+  return rows.length
+}
 
 async function main(): Promise<number> {
   let args
@@ -102,8 +177,10 @@ async function main(): Promise<number> {
 
     mkdirSync(dir, { recursive: true })
     const finished: Array<Target> = []
+    const setAside: Array<SetAside> = []
+    const seenLogos = new Set<string>()
     for (const target of pending) {
-      const { record, notice, landed } = await collectTarget(
+      const { record, notice, install, landed, logos } = await collectTarget(
         browser,
         target,
         USER_AGENT
@@ -123,6 +200,13 @@ async function main(): Promise<number> {
         )
         return 4
       }
+      if (record.ok && install !== null) {
+        setAside.push({ ...target, reason: install })
+        console.log(
+          `[collect] SET ASIDE ${target.name} @${target.width}: ${install}`
+        )
+        continue
+      }
       writeFileSync(
         recordFile(args.cacheDir, REPO_ROOT, target),
         `${JSON.stringify(record, null, 2)}\n`
@@ -132,19 +216,31 @@ async function main(): Promise<number> {
       )
       // A page that did not open is written but not marked done, so the next
       // call tries it again.
-      if (record.ok) finished.push(target)
+      if (record.ok) {
+        finished.push(target)
+        const saved = await saveLogos(
+          join(dir, "..", ".."),
+          landed,
+          logos,
+          disallowedBy,
+          seenLogos
+        )
+        if (saved > 0)
+          console.log(`[collect] logo candidates ${target.name}: ${saved}`)
+      }
     }
 
     const marker = doneMarker(
       finished,
       listFiles(dir).filter((f) => f.path !== DONE_FILE),
       new Date().toISOString(),
-      markerText
+      markerText,
+      setAside
     )
     writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`)
-    const missed = pending.length - finished.length
+    const missed = pending.length - finished.length - setAside.length
     console.log(
-      `[collect] COLLECT_DONE: ${finished.length} collected, ${missed} not opened`
+      `[collect] COLLECT_DONE: ${finished.length} collected, ${setAside.length} set aside, ${missed} not opened`
     )
     return 0
   } finally {

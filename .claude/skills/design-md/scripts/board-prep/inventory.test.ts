@@ -1,8 +1,14 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
-import { INVENTORY_FILE, listFiles } from "./inventory"
+import { INVENTORY_FILE, filesUnder, listFiles } from "./inventory"
 
 // The file list research design reads: every file under the entry cache with
 // its size and SHA-256, so a later step can tell which file it read and
@@ -48,5 +54,17 @@ describe("board-prep file inventory", () => {
     expect(listFiles(join(root, "crawl")).map((f) => f.path)).toEqual([
       "pages/b.md",
     ])
+  })
+
+  // The approval hashes, the revision check and the brought-board comparison
+  // read the same list; a linked file counts as the file it points at.
+  it("names every file under a folder, sorted, links followed", () => {
+    const dir = mkdtempSync(join(tmpdir(), "board-prep-files-under-"))
+    mkdirSync(join(dir, "z", "y"), { recursive: true })
+    writeFileSync(join(dir, "z", "y", "deep.html"), "x")
+    writeFileSync(join(dir, "b.json"), "{}")
+    symlinkSync(join(dir, "b.json"), join(dir, "a.json"))
+    expect(filesUnder(dir)).toEqual(["a.json", "b.json", "z/y/deep.html"])
+    rmSync(dir, { recursive: true, force: true })
   })
 })

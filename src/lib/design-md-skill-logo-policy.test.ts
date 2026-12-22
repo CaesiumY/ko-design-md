@@ -13,6 +13,7 @@ import {
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
 import { logoFolderIssues } from "./draft-validator"
+import { markdownSection } from "./markdown-section"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
 import type { FrontmatterValue } from "./frontmatter"
 
@@ -89,6 +90,42 @@ describe("/design-md logo policy", () => {
     // The CLI takes no "none" logo: a logo is required.
     expect(readRepoFile("scripts/validate-draft.ts")).not.toContain(
       "<url|none>"
+    )
+  })
+
+  // 후보 찾기: the logo angle's candidates are picked with the board and
+  // placed after approval, so nothing reaches public/ before it. The takedown
+  // check still runs first, a picked candidate is still never redrawn, and an
+  // empty candidate list still stops the run.
+  it("picks a 후보 찾기 logo at board approval and places it only after", () => {
+    const stage4a = markdownSection(
+      readRepoFile(DESIGN_MD_STAGE_4_INPUTS),
+      "### Stage 4a —"
+    )
+    const takedown = stage4a.indexOf("**Takedown check first.**")
+    const defer = stage4a.indexOf("pnpm board-prep:logo defer")
+    expect(takedown, "4a keeps the takedown check").toBeGreaterThan(-1)
+    expect(defer, "4a defers a 후보 찾기 pick").toBeGreaterThan(takedown)
+
+    const stage4c = markdownSection(
+      readRepoFile(DESIGN_MD_STAGE_4_INPUTS),
+      "### Stage 4c —"
+    )
+    // A built board names the pick in its LOGO line; a brought board shows
+    // the candidates on its approval screen and takes the pick there.
+    expect(stage4c).toContain("LOGO")
+    const list = stage4c.indexOf("pnpm board-prep:logo list")
+    const ask = stage4c.indexOf("디자인 보드를 확인해 주세요")
+    expect(list, "a brought board shows the candidates").toBeGreaterThan(-1)
+    expect(list).toBeLessThan(ask)
+    expect(stage4c).toContain("pnpm board-prep:logo pick")
+
+    const skill = readAsAgentReads(DESIGN_MD_SKILL)
+    const candidates = skill.slice(skill.indexOf("**Logo candidates**"))
+    expect(candidates).toContain("Never crop, recolor")
+    expect(candidates).toContain("NO_CANDIDATE")
+    expect(candidates).toContain(
+      "Never place a downloaded logo under `public/logos/` without that pick"
     )
   })
 

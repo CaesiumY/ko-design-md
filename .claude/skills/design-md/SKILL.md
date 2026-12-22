@@ -7,7 +7,7 @@ description: Add a new design.md catalog entry to ko-design-md. Use this skill I
 
 # /design-md skill — orchestration body
 
-This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus a conditional one ahead of it when a design board is the upstream (Stage 4c). The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence, so the cache directory alone says how far a run got.
+This skill builds a complete catalog entry through a pipeline of specialized subagents with one user checkpoint every entry hits (Stage 7), plus the design board's approval ahead of it (Stage 4c): the board board prep built, or the one the user brought. The pipeline is heavy (research, drafting, two review loops) so resumability matters: each stage's artifact lives on disk in `.claude/cache/design-md/{slug}/` and the next stage reads from there. State is encoded by file presence, so the cache directory alone says how far a run got.
 
 ## Pipeline shape
 
@@ -64,7 +64,7 @@ Say in one line, with the form, that every onboarding runs board prep's deep res
 
 Then ask four follow-up text inputs:
 - **스크린샷 경로** (optional) — comma-separated absolute paths to screenshot files. The user can type "없음" to skip.
-- **로고 자산 경로** (required) — an existing local file path for a brand logo. Accept only `.svg`, `.webp`, `.avif`, or `.png` — a `.png` is saved as lossless WebP at Stage 4a step 1, since the catalog keeps raster logos as WebP (docs/adr/0020). There is no "없음" answer: every catalog entry carries a logo, and `validate:draft` blocks a draft without one (`missing-logo`). If the user has no file at hand, they answer `후보 찾기`, which sets `logo_candidates_requested = true` and leaves `logo_asset_path` empty — the candidates are gathered at Stage 4a, once Stage 3 has derived the slug and Stage 4 has created the cache (see **Logo candidates** below).
+- **로고 자산 경로** (required) — an existing local file path for a brand logo. Accept only `.svg`, `.webp`, `.avif`, or `.png` — a `.png` is saved as lossless WebP at Stage 4a step 1, since the catalog keeps raster logos as WebP (docs/adr/0020). There is no "없음" answer: every catalog entry carries a logo, and `validate:draft` blocks a draft without one (`missing-logo`). If the user has no file at hand, they answer `후보 찾기`, which sets `logo_candidates_requested = true` and leaves `logo_asset_path` empty — the candidates are gathered by board prep and picked with the other decisions at the Stage 4c board approval (see **Logo candidates** below).
 
   **Pick a small square symbol mark, not a wordmark.** Two square slots in the site consume this asset: the catalog grid card (~48–96 px on screen) and the OG social card's top-left brand mark (`src/og/template.tsx`, whose `logoSize` sets that square box from the title's font size). Both fit the asset into the square with `object-fit: contain`, so a non-square asset is letterboxed, not stretched — a horizontal wordmark shrinks to a thin strip inside the box. Choose accordingly:
   - ✅ Pick the brand's standalone symbol / mark / favicon shape with a transparent background — e.g. SOCAR's angular blue mark, Toss's curved oval lens, Gmarket's circular G, Baemin's symbol. Match the style of existing `public/logos/{toss.webp,socar.webp,baemin.svg,…}` (square, no text, no baked-in frame).
@@ -75,7 +75,7 @@ Then ask four follow-up text inputs:
   **Optional second asset — wordmark/logotype for the preview hero.** The catalog grid uses the symbol, but the preview HTML hero (`public/preview/{slug}/preview.html`) has room for a richer brand lockup with the brand name visible. If the source provides BOTH a symbol and a horizontal wordmark/logotype, capture both paths. Stage 4a will place the wordmark at `public/logos/{slug}-logotype.{ext}` (matching the existing `toss-logotype.webp` convention), and the preview-html-author renders the wordmark in the hero where there is space. The grid card always uses the symbol; the wordmark has no frontmatter field — it stays a site-internal preview-only asset (the design.md's `logo` frontmatter URL still points to the grid logo (the symbol, or its **Logo candidates** fallback) so the file remains portable outside ko-design-md).
 - **디자인 시스템 문서 사이트 URL** (optional) — if the brand publishes its design system as a documentation website (not only Figma), the root URL of that site (e.g. `https://socarframe.socar.kr/`). Stage 4b crawls it into a research corpus. The user can type "없음" to skip.
 
-- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. This is what makes Stage 4c fire; without it there is nothing to approve and the run goes straight from Stage 4b2 to Stage 5. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. A handoff link expires; an artifact link does not. A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
+- **디자인 보드 / 핸드오프 번들 경로** (optional) — comma-separated entries for the board the user wants approved: a published Claude Design artifact link (`claude.ai/artifact/…` or `claude.ai/code/artifact/…`), the board's own source files (`.dc.html` artboards and `canvas.json` from a Design artifact, a handoff bundle's `colors_and_type.css`, `*.md` and component source), a directory a handoff bundle was already extracted into, or exported frame images. Ask for the source before the frames: source files carry the board's values as exact text, while a frame is a picture research can only estimate from, so frames alone are the last resort. The user can type "없음" to skip. Given one, board prep builds no board and Stage 4c approves this one instead; without it, Stage 4b2 builds the board Stage 4c approves. Ask for it even when the brand has a docs site — the two are different upstreams and an entry can have both. A handoff link expires; an artifact link does not. A Claude Design handoff URL 404s in roughly fifteen minutes, so the user must have already saved that bundle locally — do not accept a handoff URL here. A published artifact link stays readable, and Stage 4c fetches its source files.
 
 Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, `screenshot_paths` (parsed array, may be empty), `logo_asset_path` (a file path, or empty when `후보 찾기` was answered), `logo_candidates_requested` (true only for `후보 찾기`), `docs_site_url` (string or empty), `design_board_paths` (parsed array, may be empty).
 
@@ -83,7 +83,7 @@ Capture the answers as: `brand_name`, `source_urls` (parsed array), `category`, 
 
 **Logo path preflight**: unless `logo_candidates_requested` is true, run `Bash`: `[ -f "$logo_asset_path" ]` and verify the extension matches `svg|webp|avif|png` (a `png` is converted at Stage 4a step 1). If missing or unsupported, surface the problem and re-prompt the logo question.
 
-**Logo candidates** (runs at Stage 4a step 3 — never during intake, because `{slug}` and its cache directory do not exist yet): look on the brand's own domains first — a standalone symbol or the favicon (save the `.ico`'s largest frame as lossless WebP) — and, when the brand publishes only a wordmark, fall back to its app-store app icon. A brand that publishes its symbol only as web icons may use the app icon too: its own domains serve the unframed symbol only as a favicon, web app manifest `icons` or `apple-touch-icon`, never as an SVG or a separately published logo file (a lockup that puts the symbol and the wordmark in one file does not count as a standalone symbol). Decide this by where the files are served, not by how sharp they look — web icon sets are often a small original scaled up, which renders blurry in the card. A brand with only a favicon falls under this rule too, by design. Offer both candidates; when the user picks the app icon, record that reason in the `NOTICE` row. This rule does not trigger a bulk change of existing entries; each one is decided when it is re-audited. The app icon is the one allowed exception to the no-framed-icon rule (Stage 2 and Stage 4a): prefer an official variant without the baked-in background, and otherwise use the icon framed as the brand published it. Never crop, recolor or otherwise derive a new image from it — a self-made derivative is not an asset the catalog is entitled to use (NOTICE covers official assets for identification and reference only). A pure container conversion is not a derivation: taking the largest frame out of an `.ico`, or re-encoding a received `.png`, and saving it as lossless WebP with its pixels, size and transparency unchanged is allowed, since the catalog accepts only `.svg`/`.webp`/`.avif` (docs/adr/0020). One exception, a maintainer decision (#895): the reduced lossless WebP display copies that `pnpm build` makes under `public/logos/w72/` and `public/logos/w240/` (git-ignored, never committed, never written by hand or by this skill) are not a derivative in this sense. The catalog logo stays the catalogued asset — the `logo` field, the OG image and `NOTICE` all keep pointing at it — and a copy exists only while its catalog logo does. Only when no app icon exists either, a wordmark may be offered with a warning that it is a known catalog-grid mismatch. If no candidate exists even then, stop the run (`취소`, cache kept) — do not continue without a logo and do not loop back to intake. Download candidates into `.claude/cache/design-md/{slug}/logo/` only, show them to the user, and take the one they pick as `logo_asset_path`. Never place a downloaded logo under `public/logos/` without that pick.
+**Logo candidates** (board prep gathers them and Stage 4c picks one — never during intake, because `{slug}` and its cache directory do not exist yet; Stage 4a step 3 only marks the pick as waiting): there is no separate search. The screen collection saves what each public page offers as its icon or logo (icon links, web app manifest icons, images the page marks as its logo) under `board-prep/logo/` in the entry cache, and the research design's logo angle reads them and says which is a symbol, a wordmark, an app icon or a web icon and where it was served. Pick on the brand's own domains first — a standalone symbol or the favicon (save the `.ico`'s largest frame as lossless WebP) — and, when the brand publishes only a wordmark, fall back to its app-store app icon. A brand that publishes its symbol only as web icons may use the app icon too: its own domains serve the unframed symbol only as a favicon, web app manifest `icons` or `apple-touch-icon`, never as an SVG or a separately published logo file (a lockup that puts the symbol and the wordmark in one file does not count as a standalone symbol). Decide this by where the files are served, not by how sharp they look — web icon sets are often a small original scaled up, which renders blurry in the card. A brand with only a favicon falls under this rule too, by design. Offer both candidates; when the user picks the app icon, record that reason in the `NOTICE` row. This rule does not trigger a bulk change of existing entries; each one is decided when it is re-audited. The app icon is the one allowed exception to the no-framed-icon rule (Stage 2 and Stage 4a): prefer an official variant without the baked-in background, and otherwise use the icon framed as the brand published it. Never crop, recolor or otherwise derive a new image from it — a self-made derivative is not an asset the catalog is entitled to use (NOTICE covers official assets for identification and reference only). A pure container conversion is not a derivation: taking the largest frame out of an `.ico`, or re-encoding a received `.png`, and saving it as lossless WebP with its pixels, size and transparency unchanged is allowed, since the catalog accepts only `.svg`/`.webp`/`.avif` (docs/adr/0020). One exception, a maintainer decision (#895): the reduced lossless WebP display copies that `pnpm build` makes under `public/logos/w72/` and `public/logos/w240/` (git-ignored, never committed, never written by hand or by this skill) are not a derivative in this sense. The catalog logo stays the catalogued asset — the `logo` field, the OG image and `NOTICE` all keep pointing at it — and a copy exists only while its catalog logo does. Only when no app icon exists either, a wordmark may be offered with a warning that it is a known catalog-grid mismatch. If no candidate exists even then — `pnpm board-prep:logo list` prints `NO_CANDIDATE` — stop the run (`취소`, cache kept): do not continue without a logo and do not loop back to intake. The candidates stay in the entry cache; the user sees them on the board approval screen (a built board's `logo` decision, or beside a brought board) and the one they pick becomes `logo_asset_path`. Never place a downloaded logo under `public/logos/` without that pick.
 
 ## Stage 3 — Slug derivation + conflict resolution
 
@@ -129,12 +129,13 @@ Research the brand "{brand_name}" (slug: {slug}) for ko-design-md catalog onboar
 source_urls: {comma-separated URLs}
 screenshot_paths: {comma-separated paths or "none"}
 board_source_paths: {comma-separated files of the approved board collected at Stage 4c — source files and frame images — or "none"}
+research_digest_path: {${repo_root}/.claude/cache/design-md/{slug}/research-digest.md when Stage 4b2's digest command exited 0, or "none"}
 crawl_corpus_path: {crawl_corpus_path from Stage 4b — absolute path to crawl-corpus.md, or "none"}
 category: {category}
 lang: ko
 cache_dir: {absolute path to .claude/cache/design-md/{slug}/}
 
-Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If crawl_corpus_path is not "none", read that corpus next as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only if crawl_corpus_path is "none" and fewer than 2 URLs return 2xx.
+Follow your agent definition. If board_source_paths is not "none", read it first: it is the board the user approved at Stage 4c. If research_digest_path is not "none", read that digest next: board prep's values, each with its grade and its Source: address. If crawl_corpus_path is not "none", read that corpus after it as your primary public source. Write exactly one file at {cache_dir}/research.md with the cited-claims structure. Halt with INSUFFICIENT_SOURCES only as your Halt conditions say: crawl_corpus_path is "none" and fewer than 2 public addresses back your claims, counting the URLs that returned 2xx and the digest's Source: addresses.
 ```
 
 After the agent returns, `Read` `{cache_dir}/research.md`.
@@ -144,15 +145,16 @@ After the agent returns, `Read` `{cache_dir}/research.md`.
 
 ### Stage 5b — Colour table
 
-The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert its colours with the repository's converter:
+The draft author cannot compute OKLCH by hand. Once research.md has passed the checks above — and again before the first Stage 6 dispatch of a resumed run — convert the colours with the repository's converter:
 
 ```bash
 cd "${repo_root}" && pnpm build:oklch-table \
+  "${repo_root}/.claude/cache/design-md/{slug}/board-prep/ledger/tokens.json" \
   "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
   "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
 ```
 
-The table has a row for each hex, `rgb()` or `rgba()` colour research.md writes, and Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
+When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` or `color(srgb …)` colour the ledger carries (`oklch()` as written, the rest converted), with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used. Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before Stage 6.
 
 ## Stage 6 — Draft + design.md review loop
 
@@ -174,6 +176,7 @@ today: {today as YYYY-MM-DD}
 logo_url: {logo_url}
 research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
 oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
+decisions_path: {${repo_root}/.claude/cache/design-md/{slug}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -209,6 +212,7 @@ cache_dir: {abs path}/.claude/cache/design-md/{slug}/
 draft_path: {cache_dir}/draft.md
 research_path: {cache_dir}/research.md
 oklch_table_path: {cache_dir}/oklch-table.md
+decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -223,8 +227,8 @@ The machine report has already verified the deterministically checkable items
 [src:N]/References integrity, expected logo, the tagline line's form). Do not
 re-verify those — spend your review on judgment items: Brand fidelity semantics
 against research.md, Voice/tone with the tagline line's three checks,
-cross-section token contradictions, and the colour values against
-oklch_table_path (rubric Item 3).
+cross-section token contradictions, the colour values against
+oklch_table_path (rubric Item 3), and the approved decisions at decisions_path.
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
@@ -239,7 +243,7 @@ Read both files yourself instead of trusting `passed` alone: a round with a `blo
 
 ## Stage 7 — User checkpoint
 
-This is the gate every entry passes through — Stage 4c precedes it only when a design board is upstream. It is the one mandatory checkpoint because the preview, the sidecar and the OG image are all built from the design.md approved here. Show the user:
+This is the gate every entry passes through — Stage 4c precedes it whenever a design board is upstream, built by board prep or brought by the user. It is the one mandatory checkpoint because the preview, the sidecar and the OG image are all built from the design.md approved here. Show the user:
 
 1. The tagline line (한 줄 소개; rules: `references/stitch-format.md`, "Standard section order"), on its own and before the draft, because it is the one sentence readers meet outside the entry. `design-md-skill-tagline.test.ts` holds this item ahead of the draft. Run `pnpm validate:draft .claude/cache/design-md/{slug}/draft.md` and show the `tagline:` line it prints: the character count over the limit, then the sentence as the reader sees it. Take the count from that line; do not count by eye. Say where the sentence is shown: the home list, the detail page header, the share card (its first sentence), the search description, the catalog index (`llms.txt`) and the RSS item. If the run reports a `tagline-*` block or warning, list it under the sentence.
 2. The current `draft.md` content (read it and display the full file inline, formatted as markdown — paste in code fences).
@@ -410,6 +414,7 @@ Print a summary message containing:
 - Final review scores: design `{score}/10`, preview `{score}/10`.
 - External font hosts: every host the placed preview loads a font from — the jsDelivr Pretendard that tokens.css imports, each font address key's CDN (`<stack>-src`), a brand's own server (Edge cases, **External font dependencies**).
 - Screenshots taken during verification (paths or inline).
+- The design board: when board prep built one, the link of the private artifact it was published to (kept, not deleted), or the folder of its local images when it was shown that way; and the research report's path (`.claude/cache/design-md/{slug}/board-prep/report/research-report.md`) when board prep wrote one.
 
 Read `.claude/skills/design-md/references/stage-13-report.md` now and follow it: it holds the report lines for render contrast, render size, the responsive sweep and the board cross-check, the leftover TODOs, and how to close the report with what is left for the person to look at.
 
@@ -446,7 +451,7 @@ These stay in order, each for the reason given:
 
 ## What this skill must not do
 
-- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked (Stage 4a), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder in a folder of the running user's own (`ko-design-md-env-check-…`, one per user, refused, where the OS has user ids, when another user made it or can write to it; named and checked in `codeFileFor` and `unsafeKeyFolder` of `.claude/skills/design-md/scripts/board-prep/env-check.ts`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
+- Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked at the Stage 4c approval (placed by Stage 4a step 1), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder in a folder of the running user's own (`ko-design-md-env-check-…`, one per user, refused, where the OS has user ids, when another user made it or can write to it; named and checked in `codeFileFor` and `unsafeKeyFolder` of `.claude/skills/design-md/scripts/board-prep/env-check.ts`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in the **Concurrent places** section run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.

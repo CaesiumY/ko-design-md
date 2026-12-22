@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process"
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -11,12 +12,17 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
+  DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 import { defined } from "../../../../src/lib/defined"
-import { buildOklchTable, writeOklchTable } from "./oklch-table/table"
+import {
+  buildLedgerOklchTable,
+  buildOklchTable,
+  writeOklchTable,
+} from "./oklch-table/table"
 
 const SCRIPT = join(process.cwd(), DESIGN_MD_OKLCH_TABLE_SCRIPT)
 
@@ -145,11 +151,152 @@ describe("colour table: values", () => {
     ].join("\n")
     expect(rowsOf(buildOklchTable(research))).toEqual([])
   })
+
+  // hsl(210 50% 40%), color(srgb 0.2 0.4 0.6) and rgb(51.0 …) are all #336699
+  // by the CSS definitions, so each must convert to that hex's row.
+  it("converts hsl(), color(srgb …) and decimal rgb() as their hex", () => {
+    const rows = Object.fromEntries(
+      rowsOf(
+        buildOklchTable(
+          "#336699 hsl(210, 50%, 40%) HSLA(210deg 50% 40% / .5) color(srgb 0.2 0.4 0.6) rgb(51.0 102.0 153.0)"
+        )
+      )
+    )
+    const hex = defined(rows["#336699"], "the hex row")
+    expect(rows).toEqual({
+      "#336699": hex,
+      "hsl(210,50%,40%)": hex,
+      "hsla(210deg 50% 40%/.5)": hex.replace(")", " / 50%)"),
+      "color(srgb 0.2 0.4 0.6)": hex,
+      "rgb(51,102,153)": hex,
+    })
+  })
+
+  it("keeps a decimal rgb() channel in the row's spelling", () => {
+    expect(rowsOf(buildOklchTable("rgb(0 128.5 255)"))).toEqual([
+      ["rgb(0,128.5,255)", expect.stringMatching(/^oklch\(/)],
+    ])
+  })
+
+  // OKLCH is oklab's L with chroma hypot(a, b) and hue atan2(b, a).
+  it("converts oklab() and carries oklch() as written", () => {
+    const table = buildOklchTable(
+      "oklab(0.6 0.1 0) oklab(0.6 0 0.1 / 25%) oklch(0.62 0.19 255) OKLCH(62% 0.19 255.5deg / 0.5)"
+    )
+    expect(Object.fromEntries(rowsOf(table))).toEqual({
+      "oklab(0.6 0.1 0)": "oklch(0.600 0.100 0)",
+      "oklab(0.6 0 0.1/25%)": "oklch(0.600 0.100 90 / 25%)",
+      "oklch(0.62 0.19 255)": "oklch(0.62 0.19 255)",
+      "oklch(62% 0.19 255.5deg/0.5)": "oklch(0.62 0.19 255.5 / 50%)",
+    })
+  })
+
+  // Converting these needs a white point or gamut step the table does not
+  // take, so the value ledger check blocks them before the table is built.
+  it("gives no row to lab(), lch(), hwb() or a color() space other than srgb", () => {
+    const research =
+      "lab(52% 40 -20) lch(52% 45 330) hwb(210 20% 40%) color(display-p3 1 0.4 0) color(srgb 1.2 0 0)"
+    expect(rowsOf(buildOklchTable(research))).toEqual([])
+  })
+})
+
+// The table built from the value ledger: its colours, the keys that carry each
+// one, and the rule that a colour the table lacks is not used.
+describe("colour table: from the value ledger", () => {
+  // `| value | oklch | keys |` rows, the keys cell included.
+  const fullRowsOf = (table: string) =>
+    table
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells[2]?.startsWith("oklch("))
+      .map((cells) => cells.slice(1, 4))
+
+  it("gives the KB ledger the rows and keys of the KB onboarding's table", () => {
+    const expected = fullRowsOf(
+      readRepoFile(DESIGN_MD_BOARD_PREP_KB_OKLCH_TABLE)
+    )
+    const ledger = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+    expect(expected.length).toBe(5)
+    expect(fullRowsOf(buildLedgerOklchTable(ledger))).toEqual(expected)
+  })
+
+  it("says a colour the table lacks is not used", () => {
+    const table = buildLedgerOklchTable({ entries: [] })
+    expect(table).toContain("표에 없는 색은 쓰지 않는다")
+    expect(buildOklchTable("#FFBC00")).not.toContain(
+      "표에 없는 색은 쓰지 않는다"
+    )
+  })
+
+  // Only what the ledger carries: no colour from an address or a key.
+  it("reads colours from the value, the detail and the props only", () => {
+    const entry = (key: string, over: object) => ({
+      key,
+      value: "",
+      source_url: "https://a.example/#ABCDEF",
+      ...over,
+    })
+    const table = buildLedgerOklchTable({
+      entries: [
+        entry("a", { value: "#111111" }),
+        entry("b", { detail: "바탕 rgba(0,0,0,0.5)" }),
+        entry("c", { props: { 글자: "#111111" } }),
+        entry("d", { value: "#111111" }),
+        entry("e", { value: "#111111" }),
+      ],
+    })
+    expect(fullRowsOf(table)).toEqual([
+      ["#111111", "oklch(0.178 0.000 0)", "a, c, d"],
+      ["rgba(0,0,0,0.5)", "oklch(0.000 0.000 0 / 50%)", "b"],
+    ])
+  })
+})
+
+// A board the user brought is the approved design, so its colours may reach
+// the draft though the research never found them: they get rows too.
+describe("colour table: with a brought board", () => {
+  const cellsOf = (table: string) =>
+    table
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells[2]?.startsWith("oklch("))
+      .map((cells) => [cells[1], cells[3]])
+
+  it("adds the brought files' colours, comments left out", () => {
+    const table = buildLedgerOklchTable(
+      { entries: [{ key: "web.color.link", value: "#1B6DA6" }] },
+      [
+        {
+          file: "colors_and_type.css",
+          text: ":root { --accent: #ff0000; --link: #1B6DA6 } /* #00FF00 */",
+        },
+        {
+          file: "Main.dc.html",
+          text: '<p style="color:#FF0000"><!-- #0000FF -->',
+        },
+      ]
+    )
+    expect(cellsOf(table)).toEqual([
+      ["#1B6DA6", "web.color.link, 가져온 colors_and_type.css"],
+      ["#FF0000", "가져온 colors_and_type.css, 가져온 Main.dc.html"],
+    ])
+    expect(table).toContain("표에 없는 색은 쓰지 않는다")
+    expect(table).toContain("가져온 보드")
+  })
+
+  it("leaves the ledger-only table as it was when nothing is brought", () => {
+    const ledger = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
+    expect(buildLedgerOklchTable(ledger, [])).toBe(
+      buildLedgerOklchTable(ledger)
+    )
+    expect(buildLedgerOklchTable(ledger)).not.toContain("가져온")
+  })
 })
 
 describe("colour table: the cache file", () => {
   let cache = ""
   const research = () => join(cache, "research.md")
+  const ledger = () => join(cache, "tokens.json")
   const table = () => join(cache, "oklch-table.md")
   beforeEach(() => {
     cache = mkdtempSync(join(tmpdir(), "oklch-table-"))
@@ -158,45 +305,88 @@ describe("colour table: the cache file", () => {
 
   it("writes the table of the research file, and nothing else", () => {
     writeFileSync(research(), "- 대표색 #FFBC00 [src:1]")
-    expect(writeOklchTable(research(), table())).toBe("written")
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from research"
+    )
     expect(readFileSync(table(), "utf8")).toBe(
       buildOklchTable("- 대표색 #FFBC00 [src:1]")
     )
     expect(readdirSync(cache).sort()).toEqual(["oklch-table.md", "research.md"])
   })
 
+  it("builds from the ledger when there is one, not from the research", () => {
+    writeFileSync(research(), "- 대표색 #FFBC00 [src:1]")
+    const written = { entries: [{ key: "k", value: "#F2F2F2" }] }
+    writeFileSync(ledger(), JSON.stringify(written))
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from ledger"
+    )
+    expect(readFileSync(table(), "utf8")).toBe(buildLedgerOklchTable(written))
+  })
+
   // The file is the stage's completion marker: a resumed run leaves it alone,
   // even where the research beside it has changed.
   it("keeps a table that is already there", () => {
     writeFileSync(research(), "#FFBC00")
-    writeOklchTable(research(), table())
+    writeOklchTable(ledger(), research(), table())
     const first = readFileSync(table())
     writeFileSync(research(), "#000000")
-    expect(writeOklchTable(research(), table())).toBe("kept")
+    expect(writeOklchTable(ledger(), research(), table())).toBe("kept")
     expect(readFileSync(table())).toEqual(first)
   })
 
   it("writes the marker for research with no colour in it", () => {
     writeFileSync(research(), "(no published tokens)")
-    expect(writeOklchTable(research(), table())).toBe("written")
+    expect(writeOklchTable(ledger(), research(), table())).toBe(
+      "written from research"
+    )
     expect(rowsOf(readFileSync(table(), "utf8"))).toEqual([])
   })
 
-  // The skill calls the script through `pnpm build:oklch-table <in> <out>`.
+  // The skill calls the script through
+  // `pnpm build:oklch-table <ledger> <research> <out>`.
   it("runs from the command line and says whether it wrote or kept", () => {
     writeFileSync(research(), "#FFBC00")
     const run = (...args: Array<string>) =>
       spawnSync(process.execPath, ["--import", "tsx", SCRIPT, ...args], {
         encoding: "utf8",
       })
-    expect(run(research(), table()).stdout).toContain("oklch table written")
-    expect(run(research(), table()).stdout).toContain("oklch table kept")
-    expect(run(research()).status).toBe(2)
-    expect(run(join(cache, "absent.md"), join(cache, "t.md")).status).toBe(1)
+    const args = [ledger(), research(), table()]
+    expect(run(...args).stdout).toContain("oklch table written from research")
+    expect(run(...args).stdout).toContain("oklch table kept")
+    expect(run(research(), table()).status).toBe(2)
+    const absent = join(cache, "absent.md")
+    expect(run(ledger(), absent, join(cache, "t.md")).status).toBe(1)
+    writeFileSync(ledger(), JSON.stringify({ entries: [] }))
+    expect(run(ledger(), absent, join(cache, "t2.md")).stdout).toContain(
+      "oklch table written from ledger"
+    )
+  })
+
+  // `pnpm build:oklch-table <ledger> <research> <out> <brought path>...`: a
+  // folder is read with everything under it; a file with a NUL byte is not.
+  it("takes the brought board's paths after the three", () => {
+    const board = join(cache, "board")
+    mkdirSync(join(board, "nested"), { recursive: true })
+    writeFileSync(join(board, "nested", "Main.dc.html"), "<p>#ABCDEF</p>")
+    writeFileSync(join(board, "frame.png"), Buffer.from([0, 35, 70, 70]))
+    writeFileSync(ledger(), JSON.stringify({ entries: [] }))
+    writeFileSync(research(), "")
+    const r = spawnSync(
+      process.execPath,
+      ["--import", "tsx", SCRIPT, ledger(), research(), table(), board],
+      { encoding: "utf8" }
+    )
+    expect(r.status, r.stderr).toBe(0)
+    expect(readFileSync(table(), "utf8")).toMatch(
+      /\| #ABCDEF \| oklch\([^)]+\) \| 가져온 nested\/Main\.dc\.html \|/
+    )
   })
 
   it("leaves no table behind when the research file is missing", () => {
-    expect(() => writeOklchTable(research(), table())).toThrow(/research\.md/)
+    expect(() => writeOklchTable(ledger(), research(), table())).toThrow(
+      /research\.md/
+    )
     expect(existsSync(table())).toBe(false)
   })
 })

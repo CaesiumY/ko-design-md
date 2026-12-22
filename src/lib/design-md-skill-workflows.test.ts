@@ -1,8 +1,23 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
+import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
+import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
+import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
 import {
+  BOARD_PREP_ARTBOARDS_WORKFLOW,
+  BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_EXTRACT_WORKFLOW,
+  BOARD_PREP_GAPS_WORKFLOW,
+  BOARD_PREP_REFUTE_WORKFLOW,
+  BOARD_PREP_REPORT_WORKFLOW,
+  BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+  BOARD_PREP_REVIEW_WORKFLOW,
+  BOARD_PREP_REVISE_WORKFLOW,
+  BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   WORKFLOWS_DIR,
@@ -91,11 +106,205 @@ describe("/design-md saved workflows", () => {
     // A call the name reader cannot read would slip past this check unseen.
     expect(prose().flatMap(unnamedWorkflowCalls)).toEqual([])
     const run = [...new Set(prose().flatMap(workflowNamesIn))]
-    expect(run).toContain(
-      workflowScriptName(readRepoFile(BOARD_PREP_ENV_CHECK_WORKFLOW))
-    )
+    for (const path of [
+      BOARD_PREP_ENV_CHECK_WORKFLOW,
+      BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+      BOARD_PREP_EXTRACT_WORKFLOW,
+      BOARD_PREP_REFUTE_WORKFLOW,
+      BOARD_PREP_GAPS_WORKFLOW,
+      BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+      BOARD_PREP_REPORT_WORKFLOW,
+      BOARD_PREP_BRIEF_WORKFLOW,
+      BOARD_PREP_ARTBOARDS_WORKFLOW,
+      BOARD_PREP_REVIEW_WORKFLOW,
+      BOARD_PREP_REVISE_WORKFLOW,
+    ])
+      expect(run).toContain(workflowScriptName(readRepoFile(path)))
     const saved = scripts().map(({ source }) => workflowScriptName(source))
     expect(run.filter((name) => !saved.includes(name))).toEqual([])
+  })
+
+  // Written from the adopted facts, the ledger copies rows the refuters
+  // already judged, so it is reading work.
+  it("writes the value ledger at the read tier", () => {
+    const source = readRepoFile(BOARD_PREP_VALUE_LEDGER_WORKFLOW)
+    const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
+    expect(tiers.length).toBeGreaterThan(0)
+    expect(new Set(tiers)).toEqual(new Set(["read"]))
+  })
+
+  // The gap check names the next round's tasks, the same judgement the
+  // research design makes for the first round, so it runs at the same tier.
+  it("runs the gap check as one deep-tier agent", () => {
+    const source = readRepoFile(BOARD_PREP_GAPS_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-gaps")
+    const tiers = [...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1])
+    expect(tiers).toEqual(["deep"])
+  })
+
+  // The report is written from every adopted fact at once, which is deep
+  // judgement; checking its values against the adoption tables afterwards is
+  // reading. The writer comes first because the checker reads its draft.
+  it("writes the research report at the deep tier and checks it at the low read tier", () => {
+    const source = readRepoFile(BOARD_PREP_REPORT_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-report")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"조사 리포트"', "deep"],
+      ['"리포트 값 검사"', "read_low"],
+    ])
+  })
+
+  it("has the research design and extraction scripts under their names", () => {
+    expect(
+      workflowScriptName(readRepoFile(BOARD_PREP_RESEARCH_DESIGN_WORKFLOW))
+    ).toBe("board-prep-research-design")
+    expect(workflowScriptName(readRepoFile(BOARD_PREP_EXTRACT_WORKFLOW))).toBe(
+      "board-prep-extract"
+    )
+  })
+
+  // Clustering is cheap reading in front of the costly refuters, so the same
+  // fact is not judged once per claim; refuting and re-checking absence are
+  // the deep tier's work.
+  it("clusters at the low read tier and refutes at the deep tier", () => {
+    const source = readRepoFile(BOARD_PREP_REFUTE_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-refute")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"|'[^']+'),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"세 관점 반박"', "deep"],
+      ['"같은 사실 묶기"', "read_low"],
+      ["'\"없음\" 재확인'", "deep"],
+    ])
+  })
+
+  // The lens list is an arg, so the keys the bundle script hands over must
+  // be the ones the script has a title and method for.
+  it("has a refute method for every lens the bundle script passes", () => {
+    const source = readRepoFile(BOARD_PREP_REFUTE_WORKFLOW)
+    const table = /const LENS = \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ""
+    const keys = [...table.matchAll(/^ {2}(\w+): \{/gm)].map((m) => m[1])
+    expect(keys).toEqual([...REFUTE_LENSES])
+  })
+
+  it("has the board brief and artboard scripts under their names", () => {
+    expect(workflowScriptName(readRepoFile(BOARD_PREP_BRIEF_WORKFLOW))).toBe(
+      "board-prep-brief"
+    )
+    expect(
+      workflowScriptName(readRepoFile(BOARD_PREP_ARTBOARDS_WORKFLOW))
+    ).toBe("board-prep-artboards")
+  })
+
+  // Decisions and the board list are deep judgement; artboards are drawn at
+  // the tier the board list gives each, so the script has one phase per tier
+  // and takes each tier's boards from its own args list.
+  it("writes the brief at the deep tier and draws artboards per tier from args", () => {
+    const tiersIn = (source: string) =>
+      new Set([...source.matchAll(/\.\.\.TIER\.(\w+)/g)].map((m) => m[1]))
+    expect(tiersIn(readRepoFile(BOARD_PREP_BRIEF_WORKFLOW))).toEqual(
+      new Set(["deep"])
+    )
+    const artboards = readRepoFile(BOARD_PREP_ARTBOARDS_WORKFLOW)
+    expect(tiersIn(artboards)).toEqual(new Set(["judge", "read"]))
+    expect(artboards).toContain("args.judge_boards")
+    expect(artboards).toContain("args.read_boards")
+  })
+
+  // The four axes run side by side: sources, values and screens at the read
+  // tier one agent per part the review-prep script split, policy one agent at
+  // the deep tier; one low read agent merges the findings into the round file.
+  it("reviews the board on four axes from the review-prep lists and merges cheaply", () => {
+    const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-review")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"원자료 대조"', "read"],
+      ['"값 정본 대조"', "read"],
+      ['"정책 대조"', "deep"],
+      ['"화면 품질"', "read"],
+      ['"지적 합치기"', "read_low"],
+    ])
+    const lists = Object.keys(
+      reviewShards({ title: "", intro: "", rows: [] }, { entries: [] })
+    ).filter((key) => key !== "agents")
+    for (const key of lists) expect(source, key).toContain(`args.${key}`)
+    expect(source).toContain("args.round")
+    expect(source).toContain("board-review-${N}.json")
+  })
+
+  // One script for every round: the ledger and decision fixes at the judge
+  // tier side by side, the artboards at their board-list tier, all from args.
+  // No finding id or value of a round is written into it.
+  it("fixes the values and then the picked artboards from the revision args", () => {
+    const source = readRepoFile(BOARD_PREP_REVISE_WORKFLOW)
+    expect(workflowScriptName(source)).toBe("board-prep-revise")
+    const calls = [
+      ...source.matchAll(/phase: ("[^"]+"),\s*\.\.\.TIER\.(\w+)/g),
+    ].map((m) => [m[1], m[2]])
+    expect(calls).toEqual([
+      ['"값 정본 고치기"', "judge"],
+      ['"결정 고치기"', "judge"],
+      ['"아트보드 고치기(판단)"', "judge"],
+      ['"아트보드 고치기(읽기)"', "read"],
+    ])
+    for (const key of [
+      "round",
+      "fix_ledger",
+      "fix_decisions",
+      "judge_boards",
+      "read_boards",
+    ])
+      expect(source, key).toContain(`args.${key}`)
+    expect(source).toContain("revise-${N}.json")
+    const kb = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_REVIEW))
+    for (const f of roundFindings(kb)) expect(source).not.toContain(f.id)
+    expect(source).not.toMatch(/#[0-9A-Fa-f]{6}\b/)
+    expect(source).not.toMatch(/\br\d+-\d-[a-z]+-\d+/)
+  })
+
+  // Options the user would pick are ruled on before the user is asked, with
+  // the same verdicts the decision candidates carry, from the policy text.
+  it("rules on each option from the catalog policy files with the decisions' verdicts", () => {
+    const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
+    const policy = /const policyPrompt = `([\s\S]*?)`\n/.exec(source)?.[1] ?? ""
+    for (const file of [
+      "/.claude/rules/catalog.md",
+      "/.claude/skills/design-md/SKILL.md",
+      "/.claude/skills/design-md/references/stitch-format.md",
+    ])
+      expect(policy, file).toContain(file)
+    const verdicts = /verdict: \{[^}]*enum: \[([^\]]*)\]/.exec(source)?.[1]
+    expect(verdicts?.split(",").map((v) => v.trim().replace(/"/g, ""))).toEqual(
+      POLICY_VERDICTS
+    )
+  })
+
+  // Everything a board script names in the entry cache sits under its
+  // board-prep folder.
+  it("keeps the board scripts' cache paths under board-prep", () => {
+    for (const path of [
+      BOARD_PREP_BRIEF_WORKFLOW,
+      BOARD_PREP_ARTBOARDS_WORKFLOW,
+      BOARD_PREP_REVIEW_WORKFLOW,
+      BOARD_PREP_REVISE_WORKFLOW,
+    ]) {
+      const source = readRepoFile(path)
+      const under = [...source.matchAll(/\$\{D\}\/([^\s`'"]+)/g)].map(
+        (m) => m[1]
+      )
+      expect(under.length, path).toBeGreaterThan(0)
+      expect(
+        under.filter((p) => !(p ?? "").startsWith("board-prep/")),
+        path
+      ).toEqual([])
+    }
   })
 
   it("holds every script to the tier table, args and the path rules", () => {

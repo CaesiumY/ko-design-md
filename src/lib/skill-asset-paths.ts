@@ -111,6 +111,36 @@ export const DESIGN_MD_RENDER_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/render-board.ts"
 export const DESIGN_MD_PLACE_CANVAS_SCRIPT =
   ".claude/skills/design-md/scripts/place-canvas.ts"
+export const DESIGN_MD_VALUE_LEDGER_SCRIPT =
+  ".claude/skills/design-md/scripts/value-ledger.ts"
+export const DESIGN_MD_RESEARCH_DIGEST_SCRIPT =
+  ".claude/skills/design-md/scripts/research-digest.ts"
+export const DESIGN_MD_RESEARCH_SCRIPT =
+  ".claude/skills/design-md/scripts/research.ts"
+export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
+  ".claude/skills/design-md/scripts/after-research.ts"
+export const DESIGN_MD_RESEARCH_REPORT_SCRIPT =
+  ".claude/skills/design-md/scripts/research-report.ts"
+export const DESIGN_MD_BOARD_LIST_SCRIPT =
+  ".claude/skills/design-md/scripts/board-list.ts"
+export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
+  ".claude/skills/design-md/scripts/check-boards.ts"
+export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
+  ".claude/skills/design-md/scripts/compare-imported.ts"
+// The board approval: the decision table, the approval file with the board's
+// hash, the approved decisions document and the published board's check.
+export const DESIGN_MD_APPROVE_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/approve-board.ts"
+// The logo candidates: the pick waiting for approval, the list the collection
+// saved, and the pick made on a brought board's approval screen.
+export const DESIGN_MD_LOGO_CANDIDATES_SCRIPT =
+  ".claude/skills/design-md/scripts/logo-candidates.ts"
+export const DESIGN_MD_REVIEW_PREP_SCRIPT =
+  ".claude/skills/design-md/scripts/review-prep.ts"
+// The steps between review rounds: the findings check, the fix targets, the
+// round markers and the user's corrections.
+export const DESIGN_MD_REVISE_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/revise-board.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -124,11 +154,51 @@ export const DESIGN_MD_COLLECT_TEST_CACHE =
 // for the same reason as the collector's above. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_ENV_CHECK_TEST_CACHE =
   ".claude/cache/design-md/zz-env-check-test"
+// The entry cache the value ledger's CLI test makes for itself and removes
+// after, for the same reason as the collector's above. Not in
+// `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_VALUE_LEDGER_TEST_CACHE =
+  ".claude/cache/design-md/zz-value-ledger-test"
+// The entry cache the research digest's CLI test makes for itself and removes
+// after, for the same reason as the collector's above. Not in
+// `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
+  ".claude/cache/design-md/zz-research-digest-test"
+// The entry cache the research steps' CLI test makes for itself and removes
+// after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_RESEARCH_TEST_CACHE =
+  ".claude/cache/design-md/zz-research-test"
+// The entry cache the research report check's CLI test makes for itself and
+// removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_RESEARCH_REPORT_TEST_CACHE =
+  ".claude/cache/design-md/zz-research-report-test"
+// The entry cache the after-research check's CLI test makes for itself and
+// removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
+  ".claude/cache/design-md/zz-after-research-test"
+// The entry cache the imported-board comparison's CLI test makes for itself
+// and removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_COMPARE_IMPORTED_TEST_CACHE =
+  ".claude/cache/design-md/zz-compare-imported-test"
+// The entry cache the board approval's CLI test makes for itself and removes
+// after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_APPROVE_BOARD_TEST_CACHE =
+  ".claude/cache/design-md/zz-approve-board-test"
+// The entry cache the logo candidates' CLI test makes for itself and removes
+// after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
+export const DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE =
+  ".claude/cache/design-md/zz-logo-candidates-test"
+// The same for the board revision's CLI test.
+export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
+  ".claude/cache/design-md/zz-revise-board-test"
+// The same for the artboard format check's CLI test.
+export const DESIGN_MD_CHECK_BOARDS_TEST_CACHE =
+  ".claude/cache/design-md/zz-check-boards-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
 // The board half: the artboard and canvas formats and the board's two
-// commands. The skill does not point to it yet.
+// commands, which Stage 4's inputs reference points at.
 export const DESIGN_MD_BOARD_PREP_BOARD =
   ".claude/skills/design-md/references/board-prep-board.md"
 // Where the board commands' flags are parsed.
@@ -142,6 +212,35 @@ export const WORKFLOWS_DIR = ".claude/workflows"
 // The one-agent check board prep runs before anything else, by this name.
 export const BOARD_PREP_ENV_CHECK_WORKFLOW =
   ".claude/workflows/board-prep-env-check.js"
+// The layer agents that write the value ledger from the screen records.
+export const BOARD_PREP_VALUE_LEDGER_WORKFLOW =
+  ".claude/workflows/board-prep-value-ledger.js"
+// Research design and per-angle extraction, each round of the research half.
+export const BOARD_PREP_RESEARCH_DESIGN_WORKFLOW =
+  ".claude/workflows/board-prep-research-design.js"
+export const BOARD_PREP_EXTRACT_WORKFLOW =
+  ".claude/workflows/board-prep-extract.js"
+// Clustering, the refute lenses and the absence re-checks, per claim bundle.
+export const BOARD_PREP_REFUTE_WORKFLOW =
+  ".claude/workflows/board-prep-refute.js"
+// The gap check after each round's adoption: the next round's tasks.
+export const BOARD_PREP_GAPS_WORKFLOW = ".claude/workflows/board-prep-gaps.js"
+// The research report's writer and its value checker, after the last round.
+export const BOARD_PREP_REPORT_WORKFLOW =
+  ".claude/workflows/board-prep-report.js"
+// The board brief (decision candidates and the board list) and the artboard
+// authors, the first steps of the board half.
+export const BOARD_PREP_BRIEF_WORKFLOW = ".claude/workflows/board-prep-brief.js"
+export const BOARD_PREP_ARTBOARDS_WORKFLOW =
+  ".claude/workflows/board-prep-artboards.js"
+// The board review's four axes and the merge into a round file, run by the
+// review and revision loop.
+export const BOARD_PREP_REVIEW_WORKFLOW =
+  ".claude/workflows/board-prep-review.js"
+// The fixes after a review round: the ledger and the decisions, then the
+// artboards the revision script picked.
+export const BOARD_PREP_REVISE_WORKFLOW =
+  ".claude/workflows/board-prep-revise.js"
 
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
@@ -232,6 +331,18 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_RESEARCH_SCRIPT,
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -240,6 +351,16 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_REFERENCES_DIR,
   WORKFLOWS_DIR,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
+  BOARD_PREP_VALUE_LEDGER_WORKFLOW,
+  BOARD_PREP_RESEARCH_DESIGN_WORKFLOW,
+  BOARD_PREP_EXTRACT_WORKFLOW,
+  BOARD_PREP_REFUTE_WORKFLOW,
+  BOARD_PREP_GAPS_WORKFLOW,
+  BOARD_PREP_REPORT_WORKFLOW,
+  BOARD_PREP_BRIEF_WORKFLOW,
+  BOARD_PREP_ARTBOARDS_WORKFLOW,
+  BOARD_PREP_REVIEW_WORKFLOW,
+  BOARD_PREP_REVISE_WORKFLOW,
   DOCS_CRAWLER_SKILL,
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,

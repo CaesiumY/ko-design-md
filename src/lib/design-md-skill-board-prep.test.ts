@@ -23,17 +23,29 @@ import {
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
 import { defined } from "./defined"
 import {
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
+  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
+  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_RESEARCH_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -61,6 +73,18 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
+  DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_RESEARCH_SCRIPT,
+  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
+  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_CHECK_BOARDS_SCRIPT,
+  DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
+  DESIGN_MD_REVISE_BOARD_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -73,6 +97,37 @@ describe("/design-md board prep wiring", () => {
     const at = (h: string) => text.indexOf(h)
     expect(at("## Stage 4 —")).toBeLessThan(at("### Stage 4b2 —"))
     expect(at("### Stage 4b2 —")).toBeLessThan(at("## Stage 5 —"))
+  })
+
+  // The comparison has to run before the approval question, or the user
+  // approves a brought board without seeing where research disagrees.
+  it("compares a brought board with the ledger before 4c asks for approval", () => {
+    const stage = markdownSection(skill(), "### Stage 4c —")
+    const compare = stage.indexOf("pnpm board-prep:compare-imported")
+    const ask = stage.indexOf("디자인 보드를 확인해 주세요")
+    expect(compare, "4c must run the comparison").toBeGreaterThan(-1)
+    expect(compare).toBeLessThan(ask)
+    expect(stage).toContain(DESIGN_MD_BOARD_PREP_RESEARCH)
+  })
+
+  // A board the skill built is approved from the local files: the table and
+  // the approval come from the approval script, run before the question, and
+  // the stage never fetches that board back from the artifact.
+  it("asks for a built board's approval through the approval script", () => {
+    const stage = markdownSection(skill(), "### Stage 4c —")
+    const table = stage.indexOf("pnpm board-prep:approve ask")
+    const ask = stage.indexOf("추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소")
+    const answer = stage.indexOf("pnpm board-prep:approve answer")
+    expect(table, "4c must print the decision table").toBeGreaterThan(-1)
+    expect(ask, "4c must ask the one approval question").toBeGreaterThan(table)
+    expect(answer, "4c must keep the answer").toBeGreaterThan(ask)
+    expect(stage).toContain(DESIGN_MD_BOARD_PREP_BOARD)
+  })
+
+  it("points 4b2 at both board prep references", () => {
+    expect(markdownSection(skill(), "### Stage 4b2 —")).toContain(
+      DESIGN_MD_BOARD_PREP_BOARD
+    )
   })
 
   it("points 4b2 at the research reference", () => {
@@ -163,11 +218,20 @@ describe("/design-md board prep wiring", () => {
     expect([...stated].sort()).toEqual([...declared].sort())
   })
 
-  // The env check declares its codes in the header's "Exit codes:" sentence,
-  // read up to its full stop across comment lines ("0 …, 3 …, 2 …, 1 failed."),
-  // and returns them from main, or exits 1 on a throw.
-  it("states the env check's exit codes as the script has them", () => {
-    const script = readRepoFile(DESIGN_MD_ENV_CHECK_SCRIPT)
+  // The env check, the research steps, the value ledger and the
+  // after-research check declare their codes in the header's "Exit codes:"
+  // sentence, read up to its full stop across comment lines
+  // ("0 …, 3 …, 2 …, 1 failed."), and return them from main, or exit 1 on a
+  // throw. The research reference states them in the section that runs them.
+  it.each([
+    [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
+    [DESIGN_MD_RESEARCH_SCRIPT, "## 깊은 조사"],
+    [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
+    [DESIGN_MD_RESEARCH_REPORT_SCRIPT, "## 조사 리포트"],
+    [DESIGN_MD_AFTER_RESEARCH_SCRIPT, "## 조사 뒤 확인"],
+    [DESIGN_MD_COMPARE_IMPORTED_SCRIPT, "## 가져온 보드와 값 정본의 차이"],
+  ])("states the exit codes of %s as the script has them", (path, section) => {
+    const script = readRepoFile(path)
     const header =
       /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
     expect(header).not.toBe("")
@@ -182,9 +246,7 @@ describe("/design-md board prep wiring", () => {
     expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
 
     const stated = [
-      ...markdownSection(research(), "## 환경 시험").matchAll(
-        /^- \*\*(\d)\*\* —/gm
-      ),
+      ...markdownSection(research(), section).matchAll(/^- \*\*(\d)\*\* —/gm),
     ].map((m) => Number(m[1]))
     expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })
@@ -231,6 +293,8 @@ describe("/design-md board prep board reference", () => {
     for (const [heading, script] of [
       ["## 캔버스에 자리 놓기", DESIGN_MD_PLACE_CANVAS_SCRIPT],
       ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
+      ["## 장 목록 검사", DESIGN_MD_BOARD_LIST_SCRIPT],
+      ["## 아트보드 형식 검사", DESIGN_MD_CHECK_BOARDS_SCRIPT],
     ] as const) {
       const stated = [
         ...markdownSection(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
@@ -241,6 +305,28 @@ describe("/design-md board prep board reference", () => {
       expect(declared.length).toBeGreaterThan(0)
       expect([...stated].sort(), heading).toEqual([...declared].sort())
     }
+  })
+
+  // The approval script declares its codes in an "Exit codes:" sentence, as
+  // the research-side scripts do; the board reference states them.
+  it("states the approval script's exit codes as it declares them", () => {
+    const script = readRepoFile(DESIGN_MD_APPROVE_BOARD_SCRIPT)
+    const header =
+      /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
+    const declared = [...header.matchAll(/(?:^|[:,;] |\/\/ |\) )(\d) /gm)].map(
+      (m) => Number(m[1])
+    )
+    const returned = [
+      ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
+    ].map((m) => Number(m[1] ?? m[2]))
+    expect(declared.length).toBeGreaterThan(0)
+    expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
+    const stated = [
+      ...markdownSection(board(), "## 보드 승인").matchAll(
+        /^- \*\*(\d)\*\* —/gm
+      ),
+    ].map((m) => Number(m[1]))
+    expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })
 
   it("states the placement numbers the placer uses", () => {

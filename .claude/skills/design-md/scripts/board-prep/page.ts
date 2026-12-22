@@ -19,9 +19,11 @@
 
 import { COMPONENT_SELECTORS, pageRecord } from "./tally"
 import { accessNotice } from "./access"
+import { installNotice } from "./install"
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { RawPage } from "./tally"
 import type { Target } from "./plan"
+import type { PageLogos } from "./logo"
 
 const NAV_TIMEOUT_MS = 30_000
 // After the load event, how long to let a client-rendered page fill in.
@@ -200,19 +202,59 @@ function readPage(limits: {
 }
 
 /**
- * One open page's computed styles, uncounted, and the line of its text that
- * forbids automated access, if any. The text itself is not kept.
+ * One open page's computed styles, uncounted, the line of its text that
+ * forbids automated access, if any, and the line that asks for a security
+ * program, if any. The text itself is not kept.
  */
 export async function measurePage(
   page: Page
-): Promise<{ raw: RawPage; notice: string | null }> {
+): Promise<{ raw: RawPage; notice: string | null; install: string | null }> {
   const { text, ...raw } = await page.evaluate(readPage, {
     maxElements: MAX_ELEMENTS,
     maxComponents: MAX_COMPONENTS,
     maxProps: MAX_PROPS,
     roles: COMPONENT_SELECTORS,
   })
-  return { raw: raw as RawPage, notice: accessNotice(text) }
+  return {
+    raw: raw as RawPage,
+    notice: accessNotice(text),
+    install: installNotice(text),
+  }
+}
+
+/**
+ * Runs inside the page: the icon links, the manifest link and the images the
+ * page marks as its logo (by src, alt, class or id, its own or its parent's).
+ */
+function readLogos(max: number): PageLogos {
+  const hint = /logo|symbol|brand/i
+  const marks = (el: Element | null) =>
+    el !== null &&
+    hint.test(
+      `${el.getAttribute("class") ?? ""} ${el.id} ${el.getAttribute("alt") ?? ""}`
+    )
+  const links = [...document.querySelectorAll("link[rel][href]")]
+    .map((l) => ({
+      rel: l.getAttribute("rel") ?? "",
+      href: l.getAttribute("href") ?? "",
+    }))
+    .filter((l) => /icon/i.test(l.rel))
+    .slice(0, max)
+  const manifest =
+    document
+      .querySelector("link[rel~='manifest'][href]")
+      ?.getAttribute("href") ?? null
+  const images = [...document.querySelectorAll("img")]
+    .filter(
+      (img) =>
+        hint.test(img.currentSrc || img.src) ||
+        marks(img) ||
+        marks(img.parentElement)
+    )
+    .map((img) => img.currentSrc || img.src)
+    .filter((src) => src !== "")
+    .slice(0, max)
+  return { links, manifest, images }
 }
 
 async function guardedContext(
@@ -241,12 +283,23 @@ export interface Collected {
   /** The page's line forbidding automated access; the caller stops on one. */
   notice: string | null
   /**
+   * The page's line asking for a security program; the caller sets the page
+   * aside on one instead of writing its record.
+   */
+  install: string | null
+  /**
    * The address the page ended on, redirects followed. Told apart from the
    * record so the caller can ask robots.txt about it even when the page
    * could not be measured.
    */
   landed: string
+  /** What the page offers as its icon or logo; empty when it did not open. */
+  logos: PageLogos
 }
+
+const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
+// Upper bound on the icon links and logo images read off one page.
+const MAX_LOGOS = 12
 
 /** Opens one target and returns the record to write for it. */
 export async function collectTarget(
@@ -273,7 +326,7 @@ export async function collectTarget(
       })
       status = response?.status() ?? null
       await page.waitForTimeout(SETTLE_MS)
-      const { raw, notice } = await measurePage(page)
+      const { raw, notice, install } = await measurePage(page)
       const record = pageRecord({
         name: target.name,
         requestedUrl: target.url,
@@ -281,7 +334,10 @@ export async function collectTarget(
         status,
         raw,
       })
-      return { record, notice, landed: page.url() }
+      const logos = await page
+        .evaluate(readLogos, MAX_LOGOS)
+        .catch(() => NO_LOGOS)
+      return { record, notice, install, landed: page.url(), logos }
     } catch (error) {
       const record = pageRecord({
         name: target.name,
@@ -290,7 +346,13 @@ export async function collectTarget(
         status,
         error: error instanceof Error ? error.message : String(error),
       })
-      return { record, notice: null, landed: page.url() }
+      return {
+        record,
+        notice: null,
+        install: null,
+        landed: page.url(),
+        logos: NO_LOGOS,
+      }
     }
   } finally {
     await context.close()
