@@ -168,6 +168,7 @@ describe("/design-md preview prompts — the skeleton the author starts from", (
       darkBytes: halves.darkBytes,
       served: halves.served,
       variantAnchors: halves.variantAnchors,
+      unringedInputs: halves.unringedInputs,
       designMdRaw: BARE_DESIGN_MD,
     })
     const rules: ReadonlyArray<string> = STANDARD_RULES

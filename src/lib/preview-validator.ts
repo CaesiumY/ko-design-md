@@ -69,6 +69,9 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
+  // The hidden inputs with no visible focus, of both themes — see
+  // `PreviewHalves.unringedInputs`. Required for the same reason.
+  unringedInputs: ReadonlyArray<string>
   designMdRaw: string
   // Skill mode: the orchestrator's resolved site-relative logo paths. When
   // either is present the hero-logo check is a block, mirroring the Stage 10
@@ -603,6 +606,7 @@ function checkStandard(
         stripCssComments(styleContent(doc.html)),
         rules
       ),
+      unringedInputs: input.unringedInputs,
     })
     for (const problem of found) {
       const key = `${problem.rule} ${problem.fix}`

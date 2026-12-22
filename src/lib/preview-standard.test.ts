@@ -159,6 +159,7 @@ function validated(html: string, slug = "demo") {
     darkBytes: halves.darkBytes,
     served: halves.served,
     variantAnchors: halves.variantAnchors,
+    unringedInputs: halves.unringedInputs,
     designMdRaw: DESIGN_MD,
   })
 }
@@ -218,6 +219,7 @@ describe("the preview standard — who is held to it", () => {
       lightBytes: Buffer.byteLength(light),
       darkBytes: Buffer.byteLength(dark),
       variantAnchors: [],
+      unringedInputs: [],
       designMdRaw: DESIGN_MD,
     }).issues.map((i) => i.rule)
     expect(rules.filter((rule) => rule === "standard-page")).toHaveLength(1)
@@ -1372,6 +1374,57 @@ const BACKSLASH = String.fromCharCode(92)
 function styled(rule: string): string {
   return preview({ pageStyle: `${PAGE_STYLE}\n  ${rule}\n` })
 }
+
+describe("the preview standard — the focus of a hidden input", () => {
+  const HIDE = ".box-in { position: absolute; opacity: 0; }"
+  const box = (mark: string) =>
+    zone(
+      "selection",
+      "선택",
+      cell(
+        "checkbox",
+        `<label><input class="box-in" type="checkbox" name="agree"><span class="box"${mark}></span></label>`
+      )
+    )
+  const withBox = (mark: string, css = "") =>
+    preview({
+      main: [HERO, SCREENS, box(mark)].join("\n"),
+      pageStyle: `${PAGE_STYLE}\n  ${HIDE}\n  .box { width: 20px; }\n${css}`,
+    })
+  const floor = (html: string) =>
+    issuesOf(html).filter((i) => i.rule === "standard-focus-floor")
+
+  it("stops a drawn checkbox whose keyboard focus nothing shows, naming the input", () => {
+    const found = floor(withBox(""))
+    expect(found).toHaveLength(1)
+    expect(found[0]?.severity).toBe("block")
+    expect(found[0]?.fix).toContain("name=agree")
+    expect(found[0]?.fix).toContain("data-pv-mark")
+    expect(found[0]?.fix).toContain(":focus-visible")
+  })
+
+  it("passes one the frame rings, and one the preview rings itself", () => {
+    expect(floor(withBox(" data-pv-mark"))).toEqual([])
+    expect(
+      floor(
+        withBox(
+          "",
+          "  label:has(.box-in:focus-visible) { outline: 2px solid; }"
+        )
+      )
+    ).toEqual([])
+  })
+
+  it("stops one hidden only in the dark theme", () => {
+    const html = withBox("")
+      .replace(HIDE, ".box-in { width: 20px; }")
+      .replace(
+        DARK_STYLE,
+        `${DARK_STYLE}\n  [data-theme="dark"] .box-in { opacity: 0; }`
+      )
+    expect(floor(html)).toHaveLength(1)
+  })
+})
 
 describe("the preview standard — no leftover code", () => {
   it("stops a style rule that selects nothing in the document", () => {

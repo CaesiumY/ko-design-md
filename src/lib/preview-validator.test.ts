@@ -134,6 +134,7 @@ function makeInput(
     darkBytes: Buffer.byteLength(dark),
     designMdRaw: makeDesignMd(),
     variantAnchors: [],
+    unringedInputs: [],
     ...overrides,
   }
 }
@@ -1321,6 +1322,7 @@ describe("validatePreviewPair — typography and themes", () => {
           darkBytes: bytes,
           served: halves.served,
           variantAnchors: halves.variantAnchors,
+          unringedInputs: halves.unringedInputs,
         })
       }
 
@@ -2394,6 +2396,7 @@ describe("validatePreviewPair — stray closing brace", () => {
         darkRaw: halves.dark,
         served: halves.served,
         variantAnchors: halves.variantAnchors,
+        unringedInputs: halves.unringedInputs,
       })
     )
     expect(found).toHaveLength(1)
@@ -3050,6 +3053,7 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
         darkRaw: halves.dark,
         served: halves.served,
         variantAnchors: halves.variantAnchors,
+        unringedInputs: halves.unringedInputs,
       })
     ).issues.find((i) => i.rule === "dark-swap-anchor")
     // block, not warn: bulk CI prints warns only with --verbose and never

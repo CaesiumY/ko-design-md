@@ -8,6 +8,7 @@ import {
   resolvePreviewLayout,
 } from "./preview-layout"
 import { defined } from "./defined"
+import { unringedInputs } from "./preview-focus-floor"
 import { DARK_SCOPE, endOfSpelling, unscopeSelector } from "./selector-text"
 import type { ServedDocument } from "./preview-validator-size"
 import type {
@@ -52,7 +53,12 @@ export interface PreviewHalves {
   served: Array<ServedDocument>
   /** What each dark variant swaps — see `readVariantAnchors`. Empty under the split layout. */
   variantAnchors: Array<VariantAnchor>
+  /** The hidden inputs whose keyboard focus shows in neither way, of both halves, each once. */
+  unringedInputs: Array<string>
 }
+
+const unringedIn = (...halves: Array<string>): Array<string> =>
+  [...new Set(halves.flatMap(unringedInputs))].sort()
 
 /**
  * The file is not in a shape the merged layout can be dealt out of; each throw
@@ -115,6 +121,7 @@ export function splitLayoutHalves(
     ],
     // The split layout carries no templates.
     variantAnchors: [],
+    unringedInputs: unringedIn(light, dark),
   }
 }
 
@@ -191,14 +198,17 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   // merged file. There is one `<html>`, and the light half checks that it rests in light.
   darkDoc.documentElement.setAttribute("data-theme", "dark")
 
+  const light = lightDom.serialize()
+  const dark = darkDom.serialize()
   return {
-    light: lightDom.serialize(),
-    dark: darkDom.serialize(),
+    light,
+    dark,
     lightBytes: bytes,
     darkBytes: bytes,
     // `raw`, not a serialized half (`PreviewHalves.served`).
     served: [{ name: MERGED_PREVIEW_FILE, html: raw, bytes }],
     variantAnchors,
+    unringedInputs: unringedIn(light, dark),
   }
 }
 

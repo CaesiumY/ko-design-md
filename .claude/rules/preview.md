@@ -5,6 +5,7 @@ paths:
   - "src/lib/preview-standard*"
   - "src/lib/preview-zones.ts"
   - "src/lib/preview-marks.ts"
+  - "src/lib/preview-focus-floor*"
   - "src/lib/preview-frame.test.ts"
   - "src/lib/preview-runtime.test.ts"
   - "src/lib/validate-preview-cli.test.ts"
@@ -185,8 +186,8 @@ paths:
     (`@media (forced-colors: active)`)에서만 같은 요소에 윤곽선을 그린다. `appearance: none` 으로 꾸민 실제 입력도
     같다. 자리는 DESIGN.md 를 따라, 규정한 초점이 안쪽 선이거나 바깥 링을 금했으면 모양 안쪽(음수 `outline-offset`),
     규정한 초점이 바깥 링이면 바깥이다. 이 윤곽선이 있는지는 리뷰가 본다. 숨긴
-    입력마다 둘 중 하나(속성, 또는 그 입력에 걸린 프리뷰 자신의 `:focus-visible` 규칙)가 있는지는
-    `src/lib/preview-focus-mark-corpus.test.ts` 가 `pnpm test` 에서 본다.<!-- /copy:focus-floor -->
+    입력마다 둘 중 하나(속성, 또는 그 입력에 걸린 프리뷰 자신의 `:focus-visible` 규칙)가 있는지는 프리뷰 검증기가 막는다.
+    무엇을 숨긴 입력으로 보고 어떤 규칙을 세는지는 `src/lib/preview-focus-floor.ts` 의 머리 주석이 정본이다.<!-- /copy:focus-floor -->
   - 구역의 칸에서 스위치, 체크박스, 라디오는 실제 입력 요소로, 아코디언은 브라우저의 기본 펼침 요소로 그린다.
   - 탭, 세그먼트, 하나만 고르는 칩처럼 하나를 고르는 묶음은 공용 스크립트(`public/preview/_runtime/iframe.js`)가
     맡는다. 묶음에 `data-pv-toggle="aria-selected"`(또는 `aria-pressed`, `aria-checked`)를, 선택지마다

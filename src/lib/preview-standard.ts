@@ -14,7 +14,9 @@ import type { TitledZone } from "./preview-zones"
 
 // The preview standard (ADR 0015) as far as a machine can hold a preview to
 // it: the frame's markup and stylesheet (ADR 0017) and the order and names of
-// the zones. It reads the served document's text and nothing else. Like the
+// the zones. It reads the served document's text, and takes the one thing it
+// asks of rendered styles, which hidden input shows no focus, from its caller
+// (`preview-focus-floor.ts`). Like the
 // validator it serves (`preview-validator.ts`, which calls this and decides
 // whether a finding blocks or warns), it has no dependency beyond the shared
 // HTML walk.
@@ -110,6 +112,7 @@ export const STANDARD_RULES = [
   "standard-frame-class",
   "standard-toggle",
   "standard-choice-group",
+  "standard-focus-floor",
   "standard-unused-rule",
   "standard-inline-style-repeat",
 ] as const
@@ -140,6 +143,12 @@ export interface StandardDocument {
    * selecting something, and no real preview has one.
    */
   selectorsElsewhere?: ReadonlyArray<string>
+  /**
+   * The hidden checkboxes and radios whose keyboard focus nothing shows, as
+   * `unringedInputs` (`preview-focus-floor.ts`) names them. Read from the
+   * rendered document by the caller: which input is hidden is in the CSS.
+   */
+  unringedInputs: ReadonlyArray<string>
 }
 
 /** One element of `<body>`, with the children the shared walk does not keep. */
@@ -703,6 +712,12 @@ export function previewStandardProblems(
     add(
       "standard-frame-selector",
       `${frameSelectors.length} style rule(s) of the entry name the frame (${[...new Set(frameSelectors.flatMap(frameNamesIn))].join(", ")}): ${firstFewQuoted(frameSelectors)}. The frame is styled in ${FRAME_CSS_HREF} alone. Take the rule out and style an element of the entry's own instead; what the frame takes from the entry it takes as variables (--pv-font, --pv-ink and the rest, set on :root).`
+    )
+
+  if (doc.unringedInputs.length > 0)
+    add(
+      "standard-focus-floor",
+      `A hidden checkbox or radio shows no keyboard focus: ${firstFew(doc.unringedInputs)}. The browser rings the input, which cannot be seen. When the element you draw stands right after the input, mark it ${FOCUS_MARK_ATTR} and the frame rings it. When it does not (a whole tile or row, a mark reached by for), give it a :focus-visible rule of the entry's own, led from that input: .tile:has(.input:focus-visible), or #input:focus-visible ~ ….`
     )
 
   // ── the body: the page, its zones and their cells ────────────────────────
