@@ -12,7 +12,6 @@ describe("entry-catalog", () => {
     const expected = getAllServices().map((doc) => ({
       frontmatter: doc.frontmatter,
       tagline: doc.tagline,
-      estimatedTokens: doc.estimatedTokens,
     }))
     expect(getEntrySummaries()).toStrictEqual(expected)
   })

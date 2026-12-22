@@ -49,7 +49,7 @@ export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
   const filePath = entryPaths[slug]
   const load = filePath === undefined ? undefined : ENTRY_FILES[filePath]
   if (filePath === undefined || load === undefined) return undefined
-  const { raw, tokens } = await load()
+  const { raw, estimatedTokens, tokens } = await load()
   // The keys in `buildSiteDoc`'s order: the loader's return value is
   // serialized into the page key by key.
   const doc: ServiceDoc = {
@@ -58,7 +58,7 @@ export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
     body: entryBody(raw),
     tagline: summary.tagline,
     filePath,
-    estimatedTokens: summary.estimatedTokens,
+    estimatedTokens,
   }
   return tokens ? { ...doc, tokens } : doc
 }
