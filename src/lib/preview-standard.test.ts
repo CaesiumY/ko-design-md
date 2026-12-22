@@ -1403,6 +1403,15 @@ describe("the preview standard — the focus of a hidden input", () => {
     expect(found[0]?.fix).toContain(":focus-visible")
   })
 
+  it("counts the inputs one label stands for, and not once per theme", () => {
+    const two = withBox("").replace(
+      /<label><input class="box-in".*?<\/label>/,
+      (label) => (label + label).replaceAll(' name="agree"', "")
+    )
+    expect(floor(two)[0]?.fix).toContain("class=box-in (2)")
+    expect(floor(withBox(""))[0]?.fix).toContain("name=agree.")
+  })
+
   it("passes one the frame rings, and one the preview rings itself", () => {
     expect(floor(withBox(" data-pv-mark"))).toEqual([])
     expect(
@@ -1733,13 +1742,9 @@ describe("the preview standard — a choice group the shared script does not run
       `<div class="tabs" role="img" aria-label="탭"><span>추천</span></div>`,
     ],
   ])("leaves alone radio buttons followed by a tab bar %s", (_what, bar) => {
-    expect(
-      issuesOf(
-        inSelection(
-          `<input type="radio" name="kind" checked><input type="radio" name="kind">${bar}`
-        )
-      )
-    ).toEqual([])
+    const radio = '<input type="radio" name="kind">'
+    expect(issuesOf(inSelection(`${radio}${radio}${bar}`))).toEqual([])
+    expect(issuesOf(inSelection(`${radio}${bar}`))).toEqual([])
   })
 
   it("does not read the name of <body> for a group right under it", () => {
