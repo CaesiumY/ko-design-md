@@ -233,6 +233,46 @@ describe("artboard format check", () => {
     expect(checkArtboardFormat(html)).toEqual([message])
   })
 
+  // The browser undoes CSS escapes, drops comments, and reads a url( that
+  // never closes to the end of its declaration.
+  it.each([
+    [
+      String.raw`<style>@\66ont-face{font-family:B;src:u\72l(https://brand.test/f.woff2)}</style>`,
+      [
+        "a @font-face rule: the board loads fonts only from Google Fonts css2 links",
+        "a font file (https://brand.test/f.woff2): the board does not load the brand's font files",
+      ],
+    ],
+    [
+      String.raw`<style>@\69mport "https://x.test/a.css";</style>`,
+      [
+        "an @import rule: the board loads fonts only from Google Fonts css2 links",
+      ],
+    ],
+    [
+      `<div style="background:url(https://x.test/a.png"></div>`,
+      [`a url(https://x.test/a.png): ${NETWORK}`],
+    ],
+    [
+      `<style>/* url( */ .a{background:url(https://x.test/a.png)}</style>`,
+      [`a url(https://x.test/a.png): ${NETWORK}`],
+    ],
+    [
+      `<style>.a{background:url("https://x.test/a.png</style>`,
+      [`a url(https://x.test/a.png): ${NETWORK}`],
+    ],
+  ])("blocks %s as CSS reads it", (markup, messages) => {
+    const html = sample.replace("<header", `${markup}<header`)
+    expect(checkArtboardFormat(html)).toEqual(messages)
+  })
+
+  it("does not read a url() inside a CSS comment", () => {
+    const html = withHead(
+      `<style>/* was url(https://x.test/old.png) */ .a{color:red}</style>`
+    )
+    expect(checkArtboardFormat(html)).toEqual([])
+  })
+
   it("says it cannot read a url() whose address is a var()", () => {
     const html = sample.replace(
       "<header",

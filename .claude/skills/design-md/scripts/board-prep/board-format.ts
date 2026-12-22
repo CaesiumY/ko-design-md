@@ -5,8 +5,9 @@
 // a static read can see: a font the board would load from anywhere but Google
 // Fonts (a font file the brand serves above all), an @import, links, pictures
 // and other loaded addresses (src, srcset, poster, background, SVG image href,
-// CSS url() and image-set() in style attributes and <style>; an inline
-// script's text is read as markup and CSS too) outside the format's two
+// CSS url() and image-set() in style attributes and <style>, read after the
+// CSS escapes are undone and comments dropped; an inline script's text is
+// read as markup and CSS too) outside the format's two
 // addresses, data: URIs, frames, and a file without the runtime line or a
 // readable `$preview`. The render sees the rest (root size, clipping,
 // overlaps).
@@ -32,8 +33,28 @@ const LOADED = new Set([
   "xlink:href",
   "background",
 ])
-// `url(` not in a script's `new URL(`.
-const CSS_URL = /(?<!\bnew\s+)\burl\(\s*(["']?)(.*?)\1\s*\)/gi
+// `url(` not in a script's `new URL(`, up to its closing bracket or, when it
+// never closes, to the end of its declaration, rule or text, where the
+// browser also ends it.
+const CSS_URL =
+  /(?<!\bnew\s+)\burl\(\s*(["']?)(.*?)(?:\1\s*\)|\1?\s*(?=[;}\n]|$))/gi
+// A CSS escape: a backslash and up to six hex digits (and one white space
+// after them), or a backslash and any other character but a line break.
+const CSS_ESCAPE = /\\(?:([0-9A-Fa-f]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g
+
+// CSS as the browser tokenizes it: comments gone, escapes undone, so that
+// `u\72l(` is `url(` and `@\66ont-face` is `@font-face`. A script's text has
+// no CSS comments to drop, as its `/*` may stand in a string.
+function decodedCss(text: string, comments: boolean): string {
+  const bare = comments ? text.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, " ") : text
+  return bare.replace(CSS_ESCAPE, (_, hex: string | undefined, char = "") => {
+    if (hex === undefined) return char
+    const code = parseInt(hex, 16)
+    return code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
+      ? "\ufffd"
+      : String.fromCodePoint(code)
+  })
+}
 const FONT_ADDRESS = /\.(?:woff2?|ttf|otf|eot)(?:[?#]|$)/i
 
 // An address the format allows, or one another rule of the check reports:
@@ -115,7 +136,8 @@ export function checkArtboardFormat(html: string): Array<string> {
       el.localName === "style" ? el.textContent : "",
       ...[...el.attributes].map((attribute) => attribute.value),
     ])
-    .concat(scripts)
+    .map((text) => decodedCss(text, true))
+    .concat(scripts.map((text) => decodedCss(text, false)))
     .filter((text) => text !== "")
     .join("\n")
   const fontFiles: Array<string> = []
