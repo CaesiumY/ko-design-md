@@ -16,8 +16,8 @@ import type { Chunk } from "../src/lib/client-bundle"
 // client or the names of its keys (docs/adr/0026).
 //
 // The checks read one walk of the served chunks (`upFrontChunks`). Each also
-// checks that what it looks for exists in the files the site can load at all,
-// (for the store, in the built server), so a renamed chunk or a marker the
+// checks that what it looks for exists in the files the site can load at all
+// (for the store: in the built server), so a renamed chunk or a marker the
 // bundler spells differently fails here instead of passing with nothing to find.
 
 const SERVICES_DIR = fileURLToPath(new URL("../services/", import.meta.url))
