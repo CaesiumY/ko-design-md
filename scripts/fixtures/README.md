@@ -144,11 +144,12 @@ what a clean catalogue prints.
 ## `cell-overflow.html`
 
 A synthetic document under the same rule (#769), one 300px wide cell per case.
-What must count: a part 18px past the right border, one 6px past the left, and an
+What must count: a part 18px past the right border, one 6px past the left, an
 absolute menu 16px past the right whose `overflow-x: hidden` parent does not hold
-it, so does not cut it. What must not: a part that ends in the cell's padding, one
+it, so does not cut it, and a part whose `clip-path` parent is given a shape wider
+than itself. What must not: a part that ends in the cell's padding, one
 exactly 1px past the border, one inside a row that scrolls, one cut off by
-`overflow-x: hidden` or by paint containment, the same menu in a parent that does
+`overflow-x: hidden`, by paint containment or by a mask, the same menu in a parent that does
 hold it or that cuts it by a `clip-path`, and one whose shadow and outline alone
 leave. The first part's child
 reaches just as far, so naming it instead of its parent fails too. The CI sweep

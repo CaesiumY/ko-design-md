@@ -1508,6 +1508,7 @@ describe("/design-md machine gates", () => {
     for (const [where, text] of [
       ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
       [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
       [PREVIEW_RULES, readRepoFile(PREVIEW_RULES)],
     ] as const) {
       const attributes = new Set(

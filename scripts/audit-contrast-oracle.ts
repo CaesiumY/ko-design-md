@@ -1968,10 +1968,11 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       "Right: div.seg.past-right right 18px",
       "Left: div.badge.past-left left 6px",
       "Menu: div.menu right 16px",
+      "Shaped wide: div.past-right right 18px",
     ]
     note(
-      cells.cells === 11 && left.join("; ") === wantLeft.join("; "),
-      `of 11 cells, the parts that leave are "${wantLeft.join("; ")}"` +
+      cells.cells === 13 && left.join("; ") === wantLeft.join("; "),
+      `of 13 cells, the parts that leave are "${wantLeft.join("; ")}"` +
         ` (read ${cells.cells} cells: ${left.join("; ") || "none"})`
     )
 
