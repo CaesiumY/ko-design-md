@@ -172,6 +172,33 @@ describe("board-prep value ledger commands", () => {
     }
   )
 
+  it(
+    "blocks a layer file that is not JSON or has no entry list, naming the layer",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      expect(run("sources", "--cache", cache).status).toBe(0)
+      writeFileSync(
+        join(ledger, "layer-published.json"),
+        JSON.stringify(layer("published"))
+      )
+      for (const bad of [
+        "{ not json",
+        "{}",
+        JSON.stringify({ entries: "none" }),
+        JSON.stringify({ entries: [null] }),
+        "null",
+      ]) {
+        writeFileSync(join(ledger, "layer-web.json"), bad)
+        const r = run("check", "--cache", cache)
+        expect(r.status, `${bad}\n${r.out}`).toBe(3)
+        expect(r.out).toMatch(/BLOCK layer-web\.json/)
+        expect(r.out).not.toContain("layer-published.json")
+        expect(r.out).not.toContain("failed")
+        expect(existsSync(join(ledger, "tokens.json"))).toBe(false)
+      }
+    }
+  )
+
   // The board revision fixes the layer files after the ledger is written;
   // --again merges and checks them again, and keeps the old ledger on a block.
   it(

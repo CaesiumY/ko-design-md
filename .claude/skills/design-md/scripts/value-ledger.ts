@@ -77,6 +77,21 @@ function sources(cacheDir: string, dir: string): number {
   return 0
 }
 
+// A layer file's entries, or why they cannot be read.
+function layerEntries(text: string): Array<WrittenEntry> | string {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return "not JSON"
+  }
+  const entries = (parsed as { entries?: unknown } | null)?.entries
+  if (!Array.isArray(entries)) return "entries must be a list"
+  if (!entries.every((e) => typeof e === "object" && e !== null))
+    return "every entry must be an object"
+  return entries as Array<WrittenEntry>
+}
+
 function check(dir: string): number {
   const sourcesPath = join(dir, SOURCES)
   if (!existsSync(sourcesPath)) {
@@ -85,18 +100,27 @@ function check(dir: string): number {
   }
   const evidence = JSON.parse(readFileSync(sourcesPath, "utf8"))
     .evidence as Array<Evidence>
-  const files = readdirSync(dir)
-    .sort()
-    .flatMap((name) => {
-      const layer = LAYER_FILE.exec(name)?.[1]
-      if (layer === undefined) return []
-      const parsed = JSON.parse(readFileSync(join(dir, name), "utf8")) as {
-        entries: Array<WrittenEntry>
-      }
-      return [{ file: layer, entries: parsed.entries }]
-    })
-  if (files.length === 0) {
+  const files: Array<{ file: string; entries: Array<WrittenEntry> }> = []
+  const unread: Array<string> = []
+  for (const name of readdirSync(dir).sort()) {
+    const layer = LAYER_FILE.exec(name)?.[1]
+    if (layer === undefined) continue
+    const entries = layerEntries(readFileSync(join(dir, name), "utf8"))
+    if (typeof entries === "string") {
+      console.error(`[ledger] BLOCK ${name} (layer-file): ${entries}`)
+      unread.push(name)
+    } else files.push({ file: layer, entries })
+  }
+  if (files.length === 0 && unread.length === 0) {
     console.error(`[ledger] NO_LAYERS: no layer-{name}.json in ${dir}`)
+    return 3
+  }
+  // A layer that cannot be read is written again by its agent alone; the
+  // check of the others waits, since their merge would miss its keys.
+  if (unread.length > 0) {
+    console.error(
+      `[ledger] LEDGER_BLOCKED: ${unread.join(", ")} not read; ${LEDGER} not written`
+    )
     return 3
   }
   const merged = mergeLedger(files)
