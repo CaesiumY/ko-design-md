@@ -65,13 +65,17 @@ async function main(): Promise<void> {
     (line) => console.log(line)
   )
 
-  const report = ({ group, changed, unchanged }: PartialChange): void => {
-    console.error(`  묶음 \`${group}\``)
+  const report = (
+    { group, changed, unchanged }: PartialChange,
+    settled = ""
+  ): void => {
+    console.error(`  묶음 \`${group}\`${settled}`)
     for (const place of changed) console.error(`    바뀜: ${place}`)
     for (const place of unchanged) console.error(`    그대로: ${place}`)
   }
   for (const problem of broken) console.error(`  ${problem}`)
-  for (const change of [...failed, ...waived]) report(change)
+  for (const change of failed) report(change)
+  for (const change of waived) report(change, " (Copies-Checked 로 넘김)")
   console.log(
     `[rule-copies] ${broken.length} table issue(s), ` +
       `${failed.length} group(s) changed in part, ${waived.length} waived.`
