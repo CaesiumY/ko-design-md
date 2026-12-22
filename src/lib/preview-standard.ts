@@ -1047,9 +1047,9 @@ export function previewStandardProblems(
   // that points at it does. The element right after a radio, where the shape of
   // a hidden one is drawn, counts only when it names one after every radio of a
   // group of two or more: what follows the last radio alone may be no shape of
-  // its. So a real radio group in a tab's panel is still stopped when an element further
-  // out names the tab bar. A role is read as a browser reads it
-  // (`effectiveRole`).
+  // its. So a real radio group in a tab's panel is still stopped when an
+  // element further out names the tab bar. A role is read as a browser reads
+  // it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
     // A group the shared script runs: marked, with options of its own for a
     // press to move. The script ties an option to the nearest mark around
