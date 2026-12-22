@@ -1044,13 +1044,13 @@ export function previewStandardProblems(
   // name is read as a tab bar or a segmented control when one of them names
   // a tab or a segment (`namesTabOrSegment`, which leaves out a class that
   // names a tab's panel), or an element around it does, or a <label for>
-  // that points at it does. The element right after a radio, where the shape of
-  // a hidden one is drawn, counts only when it names one after every radio of a
-  // group of two or more: what follows the last radio alone may be no shape of
-  // its. A picture or a group the shared script runs is never such a shape. So
-  // a real radio group in a tab's panel is still stopped when an
-  // element further out names the tab bar. A role is read as a browser reads
-  // it (`effectiveRole`).
+  // that points at it does. So a real radio group in a tab's panel is still
+  // stopped when an element further out names the tab bar. The element right
+  // after a radio, where the shape of a hidden one is drawn, counts only when it
+  // names one after every radio of a group of two or more: what follows the last
+  // radio alone may not be its shape. A picture or a group the shared script
+  // runs is never such a shape. A role is read as a browser reads it
+  // (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
     // A group the shared script runs: marked, with options of its own for a
     // press to move. The script ties an option to the nearest mark around
