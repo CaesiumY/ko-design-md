@@ -1747,6 +1747,22 @@ describe("the preview standard — a choice group the shared script does not run
     expect(issuesOf(inSelection(`${radio}${bar}`))).toEqual([])
   })
 
+  it.each([
+    [
+      "a picture",
+      `<div class="tabs" role="img" aria-label="탭"><span>추천</span></div>`,
+    ],
+    [
+      "a group the shared script runs",
+      `<div class="seg" data-pv-toggle="aria-pressed"><button type="button" data-pv-option aria-pressed="true">월</button><button type="button" data-pv-option aria-pressed="false">년</button></div>`,
+    ],
+  ])("leaves alone radio buttons each followed by %s", (_what, after) => {
+    const radio = '<input type="radio" name="kind">'
+    expect(issuesOf(inSelection(`${radio}${after}${radio}${after}`))).toEqual(
+      []
+    )
+  })
+
   it("does not read the name of <body> for a group right under it", () => {
     const groupUnder = (body: string, group = radios("opt", "opts")): string =>
       pageWith(HERO, SCREENS, BUTTONS)

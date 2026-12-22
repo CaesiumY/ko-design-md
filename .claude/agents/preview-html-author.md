@@ -286,8 +286,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
   your ring off). The machine gate stops an input hidden by `opacity: 0`, or absolutely
   positioned at a width of 1px or less, with neither the mark nor a `:focus-visible` rule, led
-  from that input, that picks an element other than the one right after it; it reads the
-  selector and not what the rule draws.
+  from that input, that only its focus makes pick an element other than the one right after
+  it; it reads the selector and not what the rule draws.
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
@@ -299,7 +299,8 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   `@media (forced-colors: active)` and nowhere else. Put it where the design.md puts its focus:
   inside the element (a negative `outline-offset`) when that is an inner line or the design.md
   forbids an outer ring, outside otherwise (an outer ring, another form such as a border or
-  background colour change, or no focus style defined).<!-- /copy:focus-floor -->
+  background colour change, or no focus style defined). The "never an outer ring" of the floor
+  above is about the ordinary colours and does not bind this outline.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
