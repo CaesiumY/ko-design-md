@@ -103,9 +103,9 @@ function organizationNode(): JsonLdObject {
  *
  * Order is that list's (`getEntrySummaries()`, recently added first), so the
  * schema matches what a reader sees there. `?sort=` changes the reader's order,
- * not this one: that URL's canonical is `/`. No `itemListOrder`: it only offers ascending/descending
- * against an unnamed property, and "recently added" is not one this list
- * declares. Emitted only for the unfiltered list (see call site).
+ * not this one: that URL's canonical is `/`. No `itemListOrder`: it only offers
+ * ascending/descending against an unnamed property, and "recently added" is not
+ * one this list declares. Emitted only for the unfiltered list (see call site).
  */
 function catalogItemList(
   services: ReadonlyArray<ServiceSummary>
