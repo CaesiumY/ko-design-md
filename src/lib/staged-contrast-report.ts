@@ -1,7 +1,8 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings and the page and cell overflows for one staged
-// preview, folded into the machine report the reviewer already reads. Why the
-// 9a2 report is extended in place and why every item is a `warn`: ADR 0009 and
+// contrast judge's findings, the page and cell overflows and what each marked
+// component was drawn with, for one staged preview, folded into the machine
+// report the reviewer already reads. Why the 9a2 report is extended in place
+// and why every item is a `warn`: ADR 0009 and
 // 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
@@ -12,10 +13,12 @@
 
 import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
+import { COMPONENT_ATTRIBUTE, RENDER_VALUES_PREFIX } from "./component-values"
 import { describeCulprits } from "./page-overflow"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
 import type { CellOverflow, CellResult } from "./cell-overflow"
+import type { ComponentMarks, ComponentValues } from "./component-values"
 import type { PageOverflow } from "./page-overflow"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
@@ -53,6 +56,14 @@ export const STAGED_OVERFLOW_RULE = "render-page-overflow"
  */
 export const STAGED_CELL_OVERFLOW_RULE = "render-cell-overflow"
 
+/**
+ * The item for the design.md's components and the preview's marks not matching.
+ *
+ * Without it a component nobody marked would drop out of the value table, and a
+ * table with nothing wrong in it would read as a preview with nothing wrong.
+ */
+export const STAGED_VALUES_RULE = "render-component-marks"
+
 /** Every rule this stage writes. */
 const RENDER_RULES: ReadonlySet<string> = new Set([
   STAGED_CONTRAST_RULE,
@@ -60,6 +71,7 @@ const RENDER_RULES: ReadonlySet<string> = new Set([
   STAGED_UNUSED_FONT_RULE,
   STAGED_OVERFLOW_RULE,
   STAGED_CELL_OVERFLOW_RULE,
+  STAGED_VALUES_RULE,
 ])
 
 /** The envelope's `tool` when there is no 9a2 report to join. */
@@ -120,6 +132,8 @@ export interface ObservedRender {
     overflow: Array<PageOverflow>
     /** Every part that left its cell, or why none was looked for. */
     cellOverflow: CellResult
+    /** What each marked component was drawn with, at rest. */
+    componentValues: ComponentValues
   }
 }
 
@@ -253,13 +267,51 @@ function cellOverflowIssue(o: CellOverflow): MachineIssue {
   }
 }
 
+// One item for all of them, as for the fonts: the author's move is the same.
+function marksIssue(marks: ComponentMarks | null): MachineIssue | null {
+  if (marks === null) return null
+  const { documented, unmarked, unknown } = marks
+  if (unmarked.length === 0 && unknown.length === 0) return null
+  const list = (names: ReadonlyArray<string>): string =>
+    names.map((n) => `"${n}"`).join(", ")
+  const said = [
+    ...(unmarked.length === 0
+      ? []
+      : [
+          `No element drawn at the widest or the narrowest width is marked as ${list(unmarked)}, so what the preview drew for ${unmarked.length} of the design.md's ${documented} components was not read. Put ${COMPONENT_ATTRIBUTE} with the exact \`###\` heading on the element that draws the component's outermost box, everywhere the preview draws it; draw the component first if it is missing.`,
+        ]),
+    ...(unknown.length === 0
+      ? []
+      : [
+          `The marks ${list(unknown)} name no \`###\` heading under the design.md's \`## Components\`. Use the heading as written, or remove the mark.`,
+        ]),
+  ]
+  return {
+    severity: "warn",
+    rule: STAGED_VALUES_RULE,
+    section: `${RENDER_VALUES_PREFIX} component marks`,
+    fix: said.join(" "),
+  }
+}
+
+/** What the observation read besides the contrast rows. */
+export interface RenderReadings {
+  unusedFonts: ReadonlyArray<string>
+  overflow: ReadonlyArray<PageOverflow>
+  cellOverflow: CellResult
+  componentValues: ComponentValues
+}
+
 export function observedRender(
   deduped: Array<DedupedFinding>,
   swept: SweepShape,
   max: number = MAX_RENDER_ISSUES,
-  unusedFonts: ReadonlyArray<string> = [],
-  overflow: ReadonlyArray<PageOverflow> = [],
-  cellOverflow: CellResult = { places: [] }
+  {
+    unusedFonts = [],
+    overflow = [],
+    cellOverflow = { places: [] },
+    componentValues = { rows: [], omitted: 0, marks: null },
+  }: Partial<RenderReadings> = {}
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
@@ -289,6 +341,7 @@ export function observedRender(
   // one is about the whole preview.
   const thin = thinIssue(textElements)
   const unused = unusedFontIssue(unusedFonts)
+  const marks = marksIssue(componentValues.marks)
   const issues = [
     ...(thin === null ? [] : [thin]),
     ...(unused === null ? [] : [unused]),
@@ -296,6 +349,7 @@ export function observedRender(
     ...("places" in cellOverflow
       ? cellOverflow.places.map(cellOverflowIssue)
       : []),
+    ...(marks === null ? [] : [marks]),
     ...contrast,
   ]
   return {
@@ -316,6 +370,7 @@ export function observedRender(
         unusedFonts: [...unusedFonts],
         overflow: [...overflow],
         cellOverflow,
+        componentValues,
       },
     },
     issues,
@@ -348,7 +403,12 @@ function renderClause(render: RenderBlock): string {
       : o.cellOverflow.places.length > 0
         ? `; cell overflow at ${o.cellOverflow.places.length} place(s)`
         : ""
-  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}`
+  const { marks } = o.componentValues
+  const marked =
+    marks === null
+      ? ""
+      : `; components marked ${marks.marked} of ${marks.documented}`
+  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}${marked}`
 }
 
 export function mergeIntoMachineReport(

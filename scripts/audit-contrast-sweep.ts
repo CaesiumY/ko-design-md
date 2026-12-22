@@ -23,16 +23,22 @@ import {
 } from "../src/lib/contrast"
 import { defined } from "../src/lib/defined"
 import { openOnAllowedPort } from "../src/lib/restricted-ports"
+import { COMPONENT_ATTRIBUTE, OUTER_PART } from "../src/lib/component-values"
 import {
   collectContrast,
   collectHoverSelectors,
 } from "./audit-contrast-collector"
 import { readOwnFontFaces } from "./audit-contrast-fonts"
 import { readCellOverflow } from "./audit-contrast-cell-overflow"
+import {
+  numberElements,
+  readComponentValues,
+} from "./audit-contrast-component-values"
 import { readPageOverflow } from "./audit-contrast-overflow"
 import type { Collected } from "./audit-contrast-collector"
 import type { OverflowReading } from "./audit-contrast-overflow"
 import type { FontReading } from "../src/lib/font-usage"
+import type { ComponentElement } from "../src/lib/component-values"
 import type { CellReading } from "../src/lib/cell-overflow"
 import type { PreviewOverflow } from "../src/lib/page-overflow"
 import type {
@@ -452,17 +458,24 @@ export async function measureOne(
   overflow: OverflowReading
   /** The parts that leave their cell, at rest. The CI sweep does not use it. */
   cells: CellReading
+  /** What was drawn for each marked component, at rest. Nor this one. */
+  components: Array<ComponentElement>
 }> {
   await page.goto(url, { waitUntil: "load" })
   await page.addStyleTag({ content: NO_TRANSITION })
   if (context_.extraStyle !== undefined) {
     await page.addStyleTag({ content: context_.extraStyle })
   }
+  await page.evaluate(numberElements, COMPONENT_ATTRIBUTE)
   await applyTheme(page, context_.theme)
   // Ahead of the collection, which scrolls the page: the culprits are found by
   // how far they reach past the viewport's right edge.
   const overflow = await page.evaluate(readPageOverflow)
   const cells = await page.evaluate(readCellOverflow)
+  const components = await page.evaluate(readComponentValues, {
+    attribute: COMPONENT_ATTRIBUTE,
+    outer: OUTER_PART,
+  })
   const collected = await page.evaluate(collectContrast)
   const { slug, theme, width } = context_
   const defaults = toFindings(collected, {
@@ -506,6 +519,7 @@ export async function measureOne(
     fonts: { slug, width, theme, faces },
     overflow,
     cells,
+    components,
   }
 }
 

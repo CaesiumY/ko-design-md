@@ -19,12 +19,14 @@ import { join } from "node:path"
 import { defined } from "../src/lib/defined"
 import { foldFontReadings } from "../src/lib/font-usage"
 import { renderPageOverflow, sweepExitCode } from "../src/lib/page-overflow"
+import { foldComponentReadings } from "../src/lib/component-values"
 import {
   measureOne,
   newMeasuringContext,
   readScreens,
   serveStatic,
 } from "./audit-contrast-sweep"
+import type { ComponentScreen } from "../src/lib/component-values"
 import type { Blocker, ControlTextSource } from "../src/lib/contrast"
 import type { Finding, Judgement, Theme } from "../src/lib/contrast-report"
 import type { FontReading } from "../src/lib/font-usage"
@@ -52,6 +54,7 @@ const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
   "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
 }
+const COMPONENT_FILE = join("scripts", "fixtures", "component-values.html")
 const CELL_FILE = join("scripts", "fixtures", "cell-overflow.html")
 /** A site root of its own, so the sweep's loop runs on it as on the catalogue. */
 const OVERFLOW_ROOT = join("scripts", "fixtures", "page-overflow")
@@ -1572,6 +1575,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
   const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
+  const componentFixture = readFileSync(join(root, COMPONENT_FILE), "utf8")
   const cellFixture = readFileSync(join(root, CELL_FILE), "utf8")
   const fontSheets = Object.fromEntries(
     Object.entries(FONT_SHEET_FILES).map(([name, file]) => [
@@ -1748,6 +1752,9 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
     lines.push(`fixture: ${CELL_FILE} (${cellFixture.length} bytes, synthetic)`)
+    lines.push(
+      `fixture: ${COMPONENT_FILE} (${componentFixture.length} bytes, synthetic)`
+    )
     lines.push(`fixture: ${OVERFLOW_ROOT} (synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
@@ -1961,11 +1968,85 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       "Right: div.seg.past-right right 18px",
       "Left: div.badge.past-left left 6px",
       "Menu: div.menu right 16px",
+      "Shaped wide: div.past-right right 18px",
     ]
     note(
-      cells.cells === 10 && left.join("; ") === wantLeft.join("; "),
-      `of 10 cells, the parts that leave are "${wantLeft.join("; ")}"` +
+      cells.cells === 13 && left.join("; ") === wantLeft.join("; "),
+      `of 13 cells, the parts that leave are "${wantLeft.join("; ")}"` +
         ` (read ${cells.cells} cells: ${left.join("; ") || "none"})`
+    )
+
+    // Hover is forced on this pass, so a reading taken after it would show the
+    // hover padding.
+    heading("what each marked component was drawn with")
+    server.setOracle(componentFixture)
+    const componentScreens: Array<ComponentScreen> = []
+    for (const theme of ["light", "dark"] as const) {
+      const { components } = await measureOne(
+        context,
+        page,
+        `${base}${ORACLE_URL_PATH}?fixture=component-values`,
+        {
+          slug: "oracle-components",
+          theme,
+          width: ORACLE_WIDTH,
+          withHover: true,
+        }
+      )
+      componentScreens.push({
+        theme,
+        width: ORACLE_WIDTH,
+        elements: components,
+      })
+    }
+    const { rows } = foldComponentReadings(componentScreens, null)
+    const listed = rows.map((r) => `${r.component} > ${r.part}`)
+    const wantListed = [
+      "menu bar > outer",
+      "menu bar > div.cell.on",
+      "menu bar > svg.icon",
+      "menu bar > span.wrap",
+      "menu bar > span.tag",
+      "menu bar > span.tag.two",
+      "menu bar > i.label",
+      "menu bar > span.tag.three",
+      "menu bar > div.cell.only-dark",
+      "menu bar > span.tag.only-dark",
+      "menu bar > i.only-dark",
+      "menu bar > span.tag.three",
+      "menu bar > span.tag.three",
+      "badge > outer",
+    ]
+    note(
+      listed.join("; ") === wantListed.join("; "),
+      `the parts listed are "${wantListed.join("; ")}"` +
+        ` (read ${listed.join("; ") || "none"})`
+    )
+    // The dark theme puts look-alikes in ahead of the cell and the first tag,
+    // and swaps each tag. A part matched by its place would take a look-alike's
+    // dark colour, and one matched by identity alone would have none.
+    const drawn = [0, 1, 4].map((i) => rows[i]?.wide ?? "nothing")
+    const wantDrawn = [
+      "width 200px; height 48px; padding 0px; radius 0px; border 0px none / 0px none / 2px solid / 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgb(1, 2, 3); dark color rgb(200, 210, 220)",
+      "width 200px; height 40px; padding 0px 30px; radius 4px; border 0px none; font-size 14px; line-height 20px; font-weight 700; color rgb(10, 20, 30); background rgba(0, 0, 0, 0); dark color rgb(200, 210, 220)",
+      "width 200px; height 24px; padding 0px; radius 0px; border 0px none; font-size 16px; line-height 24px; font-weight 400; color rgb(10, 20, 30); background rgba(0, 0, 0, 0); dark color rgb(200, 210, 220)",
+    ]
+    note(
+      drawn.join("\n") === wantDrawn.join("\n"),
+      `the bar, its cell and its tag are drawn with "${wantDrawn.join('" and "')}"` +
+        ` (read "${drawn.join('" and "')}")`
+    )
+
+    // The second swap's halves hold different children, and the third puts in two
+    // that could each be the tag. What is not matched says so instead of taking
+    // another element's colour.
+    const inDark = rows
+      .slice(5, 8)
+      .map((r) => /dark color .*$/.exec(r.wide)?.[0] ?? "nothing")
+    note(
+      inDark.join("; ") ===
+        "dark color rgb(200, 210, 220); dark color not drawn; dark color not drawn",
+      `the second tag keeps its dark colour, and its child and the third tag have none (read ${inDark.join("; ")})`
     )
 
     heading("a page wider than its viewport, and one that only looks it")

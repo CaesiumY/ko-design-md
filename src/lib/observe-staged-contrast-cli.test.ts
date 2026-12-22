@@ -117,6 +117,25 @@ describe("observe-staged-contrast CLI — arguments", () => {
   )
 
   it(
+    "refuses a design.md that is missing or is not a file",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      for (const path of [join(scratch, "missing.md"), scratch]) {
+        const r = run([
+          "--staged",
+          STAGED,
+          "--json-out",
+          join(scratch, "f.json"),
+          "--design-md",
+          path,
+        ])
+        expect(r.status).toBe(2)
+        expect(r.out).toContain(`--design-md ${path}`)
+      }
+    }
+  )
+
+  it(
     "will not overwrite a reviewer report named by mistake",
     { timeout: CLI_TIMEOUT },
     () => {
