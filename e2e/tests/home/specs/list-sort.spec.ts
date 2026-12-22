@@ -195,6 +195,22 @@ test.describe("정렬과 거르기", () => {
     expect(asked()).toBe(0)
   })
 
+  test("정렬 버튼이 화면 밖에 있을 때 키보드로 바꿔도 화면이 다른 곳으로 튀지 않는다", async ({
+    ui,
+    store,
+  }) => {
+    store.seed(VIEWS, COUNTS)
+    await ui.navigation.open("/")
+    await 많이_본_순_고를_수_있음_확인(ui)
+    await viewsButton(ui.page).focus()
+    await ui.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(viewsButton(ui.page)).not.toBeInViewport()
+    const scrolled = await ui.page.evaluate(() => window.scrollY)
+    await ui.page.keyboard.press("Enter")
+    await 많이_본_순_확인(ui, catalog, COUNTS)
+    expect(await ui.page.evaluate(() => window.scrollY)).toBe(scrolled)
+  })
+
   test("카테고리와 정렬이 함께 든 주소를 바로 열어도 그 안의 순위다", async ({
     ui,
     store,
@@ -341,6 +357,10 @@ test.describe("휴대폰의 정렬 버튼과 강조", () => {
       await button.hover()
       await ui.page.mouse.down()
       expect(await background(button)).not.toBe(resting)
+      const transition = await button.evaluate(
+        (el) => getComputedStyle(el).transitionDuration
+      )
+      expect(transition, "the background does not fade in").toBe("0s")
       await ui.page.mouse.up()
     }
 

@@ -137,7 +137,9 @@ function HomePage() {
 
               <ColumnHeader order={order} />
 
-              <div>
+              {/* Without this the browser keeps a row in view by scrolling after
+                  it, which throws the page about when the order changes. */}
+              <div className="[overflow-anchor:none]">
                 {rows.length === 0 ? (
                   <p className="py-12 text-sm text-muted-foreground">
                     일치하는 항목이 없습니다.
