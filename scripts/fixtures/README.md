@@ -160,8 +160,9 @@ A synthetic document for the component value table (#763), read in both themes. 
 marked bar holds a cell with a spacing and a radius of its own, a `display: none` box,
 a drawing with a shape in it, and a second marked component inside a plain wrapper.
 The dark theme puts a look-alike in ahead of the cell and ahead of the first tag, and
-swaps both tags, the second for one with a child more. The self-check holds what is
+swaps all three tags, the second for one with another child and the third for two alike. The self-check holds what is
 listed (not the hidden box, the line break, the shape or the text outside a mark, and the
 inner component under its own name only), that the padding is the one at rest and not
-the `:hover` one, and that each cell and tag has its own dark colour. The child inside the
-second tag has none, because its two halves are not built alike.
+the `:hover` one, and that each cell and tag has its own dark colour, but for two. The child
+inside the second tag has none, because its two halves are not built alike, and the third
+tag has none, because either of two could be it.

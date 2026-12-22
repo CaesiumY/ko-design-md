@@ -66,9 +66,9 @@ export function readComponentValues(names: {
     Object.assign(dark, { elementNumber: numberOf(light) })
     const lights = Array.from(light.children)
     const darks = Array.from(dark.children)
-    const tags = (els: Array<Element>): string =>
-      els.map((el) => el.tagName).join()
-    if (tags(darks) !== tags(lights)) return
+    const built = (els: Array<Element>): string =>
+      els.map((el) => `${el.tagName} ${el.getAttribute("class") ?? ""}`).join()
+    if (built(darks) !== built(lights)) return
     lights.forEach((half, i) => {
       const child = darks[i]
       if (child !== undefined) standIn(child, half)
@@ -79,6 +79,7 @@ export function readComponentValues(names: {
     (a.classList.length === 0
       ? b.classList.length === 0
       : Array.from(a.classList).some((name) => b.classList.contains(name)))
+  const standIns = new Map<Element, Array<Element>>()
   const comments = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT)
   while (comments.nextNode() !== null) {
     const anchor = comments.currentNode
@@ -86,20 +87,24 @@ export function readComponentValues(names: {
     if (lightHalf === undefined || lightHalf.isConnected) continue
     // What this swap put in ends at its comment and starts after the variant
     // before it, or after an element both themes have.
-    const put: Array<Element> = []
+    const put = standIns.get(lightHalf) ?? []
+    standIns.set(lightHalf, put)
     for (
       let at = anchor.previousSibling;
       at !== null && numberOf(at) === undefined;
       at = at.previousSibling
     ) {
       if (at instanceof Comment && at.data.startsWith("theme-dark:")) break
-      if (at instanceof Element) put.unshift(at)
+      if (at instanceof Element && alike(at, lightHalf)) put.push(at)
     }
-    const dark = put.find((el) => alike(el, lightHalf))
-    if (dark !== undefined) standIn(dark, lightHalf)
   }
+  // With two that could be the one, neither is taken.
+  standIns.forEach(([dark, other], light) => {
+    if (dark !== undefined && other === undefined) standIn(dark, light)
+  })
 
-  // An element only the dark theme draws has no number, and is known by place.
+  // An element of the dark theme that stands for no light one has no number, and
+  // is known by place.
   const keyOf = (el: Element): string => {
     const n = numberOf(el)
     if (n !== undefined) return `${n}`
