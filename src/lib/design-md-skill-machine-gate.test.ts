@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
+  COMPONENT_ATTRIBUTE,
+  RENDER_VALUES_PREFIX,
+} from "@/lib/component-values"
+import {
   APPROVAL_FILE,
   DECISIONS_DOCUMENT,
 } from "../../.claude/skills/design-md/scripts/board-prep/approval"
@@ -50,10 +54,6 @@ import {
   readPreviewValidator,
   readRepoFile,
 } from "./skill-asset-paths"
-import {
-  COMPONENT_ATTRIBUTE,
-  RENDER_VALUES_PREFIX,
-} from "@/lib/component-values"
 
 // Contract tests pinning the /design-md machine-gate WIRING: each one holds
 // something the skill prose says — a threshold, a rule id, a command, a file

@@ -15,6 +15,7 @@ paths:
   - "src/lib/preview-halves*"
   - "src/lib/*contrast*"
   - "src/lib/page-overflow*"
+  - "src/lib/component-values*"
   - "scripts/*contrast*"
   - "docs/preview-contrast-baseline.md"
   - "docs/preview-standard-example.html"

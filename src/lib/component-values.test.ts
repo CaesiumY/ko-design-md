@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
+import {
+  documentedComponents,
+  foldComponentReadings,
+} from "@/lib/component-values"
 import type {
   ComponentElement,
   ComponentScreen,
   DrawnValues,
-} from "@/lib/component-values"
-import {
-  documentedComponents,
-  foldComponentReadings,
 } from "@/lib/component-values"
 
 const DRAWN: DrawnValues = {
