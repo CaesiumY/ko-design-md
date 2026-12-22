@@ -14,10 +14,11 @@
 //
 // --base defaults to the merge base of --head and origin/main and must be an
 // ancestor of --head. --model and --effort replace the workflow's, to compare
-// models on one prompt. --label names the output folder of these runs. --workflow and
-// --standards are git refs to read those files from: the working tree when
-// --workflow is omitted (the prompt being measured), origin/main for the
-// standards; a PR that edits the standards needs --standards at its head.
+// models on one prompt; the workflow's model is an alias, so name a version.
+// --label names the output folder of these runs. --workflow and --standards are
+// git refs to read those files from: the working tree when --workflow is
+// omitted (the prompt being measured), origin/main for the standards; a PR that
+// edits the standards needs --standards at its head.
 // --strip drops the standards' evidence bullets for those PRs,
 // which can quote the replayed PR's later findings.
 //
@@ -279,11 +280,16 @@ function replay(n: number): Promise<void> {
           num_turns?: number
           duration_ms?: number
           is_error?: boolean
+          modelUsage?: Record<string, unknown>
         }
         if (code !== 0 || out.is_error) throw new Error("the run failed")
         writeFileSync(join(labelDir, `review-${n}.md`), out.result ?? "")
         const seconds = Math.round((out.duration_ms ?? 0) / 1000)
-        console.log(`${label} ${n}: ${out.num_turns} turns, ${seconds}s`)
+        // The workflow names an alias, so the version that ran is read back.
+        const ran = Object.keys(out.modelUsage ?? {}).join(", ")
+        console.log(
+          `${label} ${n}: ${ran}, ${out.num_turns} turns, ${seconds}s`
+        )
       } catch {
         writeFileSync(
           join(labelDir, `error-${n}.txt`),
