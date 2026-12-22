@@ -33,6 +33,8 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
       return true
     },
     resolve: (ref) => (ref === "HEAD" ? HEAD : BASE),
+    localReview: () => ({ pull: 7, reviewed: HEAD }),
+    commitsSince: () => [],
     merge: (sha) => {
       calls.push(`merge ${sha}`)
       merging = true
@@ -168,6 +170,63 @@ describe("runPremerge", () => {
     expect(code).not.toBe(0)
     expect(calls).toEqual(["fetch"])
     expect(text).toContain("origin/main")
+  })
+
+  describe("when the local review does not cover the PR's head", () => {
+    const OLD = "d".repeat(40)
+
+    it("stops before the merge and names the commits after the reviewed one", () => {
+      const { code, calls, text } = harness({
+        localReview: () => ({ pull: 7, reviewed: OLD }),
+        commitsSince: (since, head) =>
+          since === OLD && head === HEAD ? ["aaaaaaa fix: 지적 반영"] : null,
+      })
+      expect(code).toBe(1)
+      expect(calls).toEqual(["fetch"])
+      expect(text).toContain(`git diff ${OLD}...${HEAD}`)
+      expect(text).toContain("aaaaaaa fix: 지적 반영")
+      expect(text).toContain(`Local-Review: ${HEAD}`)
+      expect(text).not.toContain("머지해도 된다")
+    })
+
+    it("asks for the whole PR when there is no record", () => {
+      const { code, calls, text } = harness({
+        localReview: () => ({ pull: 7, reviewed: null }),
+      })
+      expect(code).toBe(1)
+      expect(calls).toEqual(["fetch"])
+      expect(text).toContain("PR #7 에 로컬 리뷰 기록이 없다")
+      expect(text).toContain(`git diff ${BASE}...${HEAD}`)
+      expect(text).toContain(`Local-Review: ${HEAD}`)
+    })
+
+    it("asks for the whole PR when the reviewed commit left the branch", () => {
+      const { code, text } = harness({
+        localReview: () => ({ pull: 7, reviewed: OLD }),
+        commitsSince: () => null,
+      })
+      expect(code).toBe(1)
+      expect(text).toContain(`(${OLD})이 이 브랜치에 없다`)
+      expect(text).toContain(`git diff ${BASE}...${HEAD}`)
+    })
+
+    it("stops when no open PR has the commit, or GitHub cannot be read", () => {
+      const none = harness({ localReview: () => null })
+      expect(none.code).toBe(1)
+      expect(none.calls).toEqual(["fetch"])
+      expect(none.text).toContain("main 에 합치는 열린 PR 이 없다")
+
+      const unread = harness({
+        localReview: () => {
+          throw new Error("HTTP 403")
+        },
+      })
+      expect(unread.code).toBe(1)
+      expect(unread.calls).toEqual(["fetch"])
+      expect(unread.text).toContain("HTTP 403")
+      // GitHub answers an unpushed commit with an error, so this says to push.
+      expect(unread.text).toContain("push 하고 PR 을 연 뒤")
+    })
   })
 
   it("on a conflict names the files, aborts, and runs no gates", () => {
@@ -417,6 +476,18 @@ describe("runPremerge", () => {
       harness(leftover),
       harness({ lsRemote: () => `${NEWER}\trefs/heads/main` }),
       harness({ lsRemote: () => null }),
+      harness({ localReview: () => null }),
+      harness({
+        localReview: () => {
+          throw new Error("HTTP 403")
+        },
+      }),
+      harness({ localReview: () => ({ pull: 7, reviewed: null }) }),
+      harness({ localReview: () => ({ pull: 7, reviewed: NEWER }) }),
+      harness({
+        localReview: () => ({ pull: 7, reviewed: NEWER }),
+        commitsSince: () => null,
+      }),
     ]
     for (const { out } of outputs) {
       for (const line of out) {
