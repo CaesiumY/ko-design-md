@@ -1,8 +1,12 @@
 import { expect } from "@playwright/test"
 import { test } from "../../../fixtures"
 import {
+  강제_색상_모드,
+  그린_모양,
   말줄임_없음,
+  모양_윤곽선,
   칸_끝까지_폄,
+  켬_상태로_두기,
   키보드로_초점,
   테마_바꾸기,
   토큰_색,
@@ -117,4 +121,83 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
       }
     })
   }
+})
+
+// Forced colours erase box-shadow, and with it the focus these three draw.
+// `drawn`: the input is hidden and the shape after it shows the focus.
+test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
+  const 대상 = [
+    {
+      slug: "greeting",
+      drawn: true,
+      place: "inside",
+      controls: {
+        체크박스: ".ctl-in[type=checkbox]:not([role])",
+        라디오: ".ctl-in[type=radio]",
+        스위치: ".ctl-in[role=switch]",
+      },
+    },
+    {
+      slug: "wanted",
+      drawn: true,
+      place: "outside",
+      controls: {
+        체크박스: ".ctrl-pair:has(.checkbox) .ctrl-input",
+        라디오: ".ctrl-pair:has(.radio) .ctrl-input",
+      },
+    },
+    {
+      slug: "teamsparta",
+      drawn: false,
+      place: "outside",
+      controls: {
+        체크박스: ".check:not(.switch) input",
+        라디오: ".radio input",
+        스위치: ".switch input",
+      },
+    },
+  ] as const
+
+  for (const { slug, drawn, place, controls } of 대상)
+    for (const theme of ["light", "dark"] as const)
+      test(`${slug}(${theme})의 초점 윤곽선이 켜짐과 꺼짐 모두에서 모양 ${place === "inside" ? "안쪽" : "바깥"}에 보인다`, async ({
+        page,
+      }) => {
+        await 강제_색상_모드(page)
+        await 프리뷰_열기(page, slug, 976)
+        await 테마_바꾸기(page, theme)
+        for (const [name, selector] of Object.entries(controls))
+          for (const on of [true, false]) {
+            const input = page.locator(selector).first()
+            await 켬_상태로_두기(input, on)
+            await 키보드로_초점(page, input)
+            const ring = await 모양_윤곽선(drawn ? 그린_모양(input) : input)
+            const what = `${name}, ${on ? "켜짐" : "꺼짐"}`
+            expect(ring.shadow, what).toBe("none")
+            expect(ring.style, what).toBe("solid")
+            expect(ring.width, what).toBeGreaterThanOrEqual(2)
+            expect(ring.place, what).toBe(place)
+            expect(ring.colour, what).not.toBe(ring.backdrop)
+          }
+      })
+
+  for (const theme of ["light", "dark"] as const)
+    test(`평소 화면에서 팀스파르타(${theme})의 초점은 3px 바깥 링 그대로고 윤곽선이 없다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "teamsparta", 976)
+      await 테마_바꾸기(page, theme)
+      const colour = await 토큰_색(page, "--sp-focus-ring")
+      for (const selector of [
+        ".check:not(.switch) input",
+        ".radio input",
+        ".switch input",
+      ]) {
+        const input = page.locator(selector).first()
+        await 키보드로_초점(page, input)
+        const ring = await 모양_윤곽선(input)
+        expect(ring.style, selector).toBe("none")
+        expect(ring.shadow, selector).toBe(`${colour} 0px 0px 0px 3px`)
+      }
+    })
 })
