@@ -10,7 +10,9 @@
 // wrong shows one. Comparing values judges both correctly.
 
 import { findKey, readFrontmatter } from "./frontmatter"
+import { pullBehind, unreadable } from "./github-pull-reads"
 import { defined } from "./defined"
+import type { PullRequestReads } from "./github-pull-reads"
 
 /**
  * Is an edit exempted by a commit in range? Which edits may carry the trailer
@@ -26,28 +28,6 @@ export function isExempt(commitMessages: string): boolean {
   return /^Skip-Last-Updated:[ \t]*\S/m.test(commitMessages)
 }
 
-/**
- * The GitHub reads `pullRequestMarks` makes, passed in so the judgment does not
- * reach the network itself.
- */
-export interface PullRequestReads {
-  /**
-   * The PRs GitHub links to a commit: whether each was merged, and the commit
-   * its merge made on the base (`merge_commit_sha`; for a squash, the squash).
-   */
-  pullsOf: (
-    sha: string
-  ) => Promise<
-    Array<{ number: number; merged: boolean; mergeCommit: string | null }>
-  >
-  /** A PR's commits, each with its message and how many parents it has. */
-  commitsOf: (
-    pull: number
-  ) => Promise<Array<{ sha: string; message: string; parents: number }>>
-  /** The paths a commit changed against its first parent. */
-  filesOf: (sha: string) => Promise<Array<string>>
-}
-
 export type PullRequestMarks =
   | { ok: true; pull: number; files: ReadonlySet<string> }
   | { ok: false; reason: string }
@@ -58,43 +38,30 @@ export type PullRequestMarks =
  * files it covers: the squash merge item under "날짜는 조회해서 쓴다" in
  * `.claude/rules/audit-notes.md`.
  *
- * Only a merged PR whose merge made this very commit counts: GitHub also links
- * a commit to PRs that merely contain it. Anything but exactly one such PR, or
- * any read that fails, answers `ok: false`, so the caller judges the squash
- * commit on its own message.
+ * No single PR to read (`pullBehind`), or any read that fails, answers
+ * `ok: false`, so the caller judges the squash commit on its own message.
  */
 export async function pullRequestMarks(
   squash: string,
   reads: PullRequestReads
 ): Promise<PullRequestMarks> {
+  const behind = await pullBehind(squash, reads)
+  if (!behind.ok) return behind
   try {
-    const merged = (await reads.pullsOf(squash)).filter(
-      (p) => p.merged && p.mergeCommit === squash
-    )
-    const [pull] = merged
-    if (pull === undefined || merged.length > 1) {
-      return {
-        ok: false,
-        reason:
-          `commit ${squash} was made by ${merged.length} PR merge(s), ` +
-          "and only one can be read for trailers",
-      }
-    }
     const marked = new Set<string>()
     const unmarked = new Set<string>()
-    for (const commit of await reads.commitsOf(pull.number)) {
+    for (const commit of behind.commits) {
       if (commit.parents > 1) continue
       const into = isExempt(commit.message) ? marked : unmarked
       for (const file of await reads.filesOf(commit.sha)) into.add(file)
     }
     return {
       ok: true,
-      pull: pull.number,
+      pull: behind.pull,
       files: new Set([...marked].filter((f) => !unmarked.has(f))),
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    return { ok: false, reason: `the GitHub API could not be read: ${message}` }
+    return { ok: false, reason: unreadable(error) }
   }
 }
 

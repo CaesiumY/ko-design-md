@@ -232,15 +232,15 @@ describe("ciPreBuildSteps", () => {
     expect(() => ciPreBuildSteps(env)).toThrow(/STRICT/)
   })
 
-  it("lets the run's own read token through on the date check, which reads PRs on a push", () => {
+  it("lets the run's own read token through on the checks that read PRs on a push", () => {
     const token = WORKFLOW.replace(
       "          BASE_REF: origin/main\n",
       "          BASE_REF: origin/main\n          GITHUB_TOKEN: ${{ github.token }}\n"
     )
-    expect(ciPreBuildScripts(token)).toEqual([
-      "typecheck",
-      "check:last-updated",
-    ])
+    for (const script of ["check:last-updated", "check:rule-copies"]) {
+      const yaml = token.replace("check:last-updated", script)
+      expect(ciPreBuildScripts(yaml)).toEqual(["typecheck", script])
+    }
   })
 
   it("throws on that token anywhere else, or on any other token", () => {
@@ -404,13 +404,16 @@ describe("parseGatesArgs", () => {
     expect(parseGatesArgs([])).toEqual({ steps: GATE_STEPS, keepGoing: false })
   })
 
-  it("points the date check at a ref given with --base, CI's HEAD~1 fallback among them", () => {
+  it("points the branch checks at a ref given with --base, CI's HEAD~1 fallback among them", () => {
     for (const ref of ["origin/claude/x", "HEAD~1"]) {
       const got = parseGatesArgs(["--base", ref])
       expect(got?.keepGoing).toBe(false)
-      expect(
-        got?.steps.find((s) => s.script === "check:last-updated")?.args
-      ).toEqual(["--base", ref])
+      for (const script of ["check:last-updated", "check:rule-copies"]) {
+        expect(
+          got?.steps.find((s) => s.script === script)?.args,
+          script
+        ).toEqual(["--base", ref])
+      }
     }
   })
 

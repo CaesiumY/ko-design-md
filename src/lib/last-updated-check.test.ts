@@ -11,8 +11,8 @@ import {
 } from "./last-updated-check"
 import { githubReads } from "./github-pull-reads"
 import { defined } from "./defined"
-import type { ApiJson, FetchJson } from "./github-pull-reads"
-import type { PullRequestMarks, PullRequestReads } from "./last-updated-check"
+import type { ApiJson, FetchJson, PullRequestReads } from "./github-pull-reads"
+import type { PullRequestMarks } from "./last-updated-check"
 
 function doc(lastUpdated: string | null): string {
   const lu = lastUpdated === null ? "" : `last_updated: "${lastUpdated}"\n`

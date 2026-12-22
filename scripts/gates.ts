@@ -1,6 +1,6 @@
 // CI's pre-build checks as one local command:
 //
-//   pnpm gates                  # date check against origin/main, as for a PR on main
+//   pnpm gates                  # branch checks against origin/main, as for a PR on main
 //   pnpm gates --base <ref>     # a branch stacked on another: compare with that one
 //   pnpm gates --keep-going     # run every step past a failure, list the failures at the end
 //
