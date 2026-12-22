@@ -13,6 +13,6 @@
 
 ## Consequences
 
-- 값 정본은 처음에 화면 수집 기록에서 곧장 적고(판단 등급), 사실 뽑기와 반박이 들어오면 채택된 사실에서 적는다(읽기 등급). 어느 쪽이든 줄마다 값이 근거에 글자 그대로 있는지 스크립트가 대조한다(`.claude/skills/design-md/scripts/board-prep/ledger.ts`).
+- 값 정본은 깊은 조사가 채택한 사실(`board-prep/ledger/sources.json`)만 옮겨 적는다(읽기 등급). 화면 수집 기록에서 곧장 적는 길은 없다. 줄마다 값이 근거에 글자 그대로 있는지 스크립트가 대조한다(`.claude/skills/design-md/scripts/board-prep/ledger.ts`).
 - 저장한 워크플로는 맨 위에 등급 표를 상수로 두고, 배선 테스트가 그 표를 `WORKFLOW_TIERS` 와 맞댄다.
 - 보안 프로그램 설치 안내가 뜬 화면은 브랜드의 디자인에서 뺀다. 수집 스크립트가 화면 글에서 알아보고 완료 표지에 따로 적으며, 값 정본은 그 화면을 읽지 않는다.
