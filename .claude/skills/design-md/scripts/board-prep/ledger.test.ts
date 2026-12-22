@@ -353,6 +353,19 @@ describe("board-prep value ledger check, colour forms", () => {
     }
   )
 
+  it.each([
+    ["4px", true],
+    ["5rem", true],
+    ["14px", false],
+    ["0.5rem", false],
+  ])("warns of %s against evidence of 14px and 0.5rem: %s", (value, warned) => {
+    const { warns } = checkLedger(
+      [entry({ value, ids: ["web-c001"] })],
+      evidence("gap 14px, 0.5rem")
+    )
+    expect(warns.some((w) => w.rule === "size")).toBe(warned)
+  })
+
   it("does not read a link's fragment as a colour", () => {
     expect(blocksFor("https://brand.test/a#add 참고", "없음")).toEqual([])
   })

@@ -84,4 +84,14 @@ describe("checkReportValues", () => {
       warns: ["31px is in no adopted fact"],
     })
   })
+
+  it("warns on a size that stands in a fact only as part of a longer one", () => {
+    const fact = [
+      { id: "c1", kinds: ["관측"], text: "gap 14px, 0.5rem", urls: [] },
+    ]
+    expect(checkReportValues("간격 4px, 5rem, 14px.", fact).warns).toEqual([
+      "4px is in no adopted fact",
+      "5rem is in no adopted fact",
+    ])
+  })
 })

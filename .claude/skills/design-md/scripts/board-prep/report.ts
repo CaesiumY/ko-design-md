@@ -108,6 +108,7 @@ export function checkReportValues(
 ): { blocks: Array<string>; warns: Array<string> } {
   const facts = evidence.map((e) => e.text).join("\n")
   const known = new Set(colourForms(facts).colours.map((c) => c.spelling))
+  const knownSizes = new Set(facts.match(SIZE) ?? [])
   const unique = (found: Array<string>) => [...new Set(found)]
   const missing = colourForms(text).colours.filter(
     (c) => !known.has(c.spelling)
@@ -117,7 +118,7 @@ export function checkReportValues(
       missing.map((c) => (c.written.startsWith("#") ? c.spelling : c.written))
     ).map((colour) => `${colour} is in no adopted fact`),
     warns: unique(text.match(SIZE) ?? [])
-      .filter((size) => !facts.includes(size))
+      .filter((size) => !knownSizes.has(size))
       .map((size) => `${size} is in no adopted fact`),
   }
 }

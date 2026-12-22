@@ -309,6 +309,7 @@ export function checkLedger(
 
     const text = named.map((e) => e.text).join("\n")
     const known = new Set(colourForms(text).colours.map((c) => c.spelling))
+    const knownSizes = new Set(text.match(SIZE) ?? [])
     for (const piece of carried(entry)) {
       const { colours, unreadable, misshapen } = colourForms(piece)
       for (const hex of misshapen)
@@ -339,7 +340,7 @@ export function checkLedger(
             "function of plain numbers"
         )
       for (const size of piece.match(SIZE) ?? [])
-        if (!text.includes(size))
+        if (!knownSizes.has(size))
           warn("size", `${size} is not in the evidence of ${ids.join(", ")}`)
     }
 
