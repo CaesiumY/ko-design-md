@@ -17,6 +17,15 @@ export interface PageOverflow {
   culprits: Array<string>
 }
 
+/** The elements to look at, or where to look when no element's box shows it. */
+export function describeCulprits(culprits: ReadonlyArray<string>): string {
+  // Text that spills out of its own box widens the page while every element's
+  // box stays inside it, and so does a pseudo-element.
+  return culprits.length > 0
+    ? culprits.join(", ")
+    : "no element's own box passes the edge, so look for text that cannot wrap (`white-space: nowrap`, a long unbroken string), a positioned element inside a clipped box, or a pseudo-element"
+}
+
 /** The same, on a sweep of more than one preview. */
 export interface PreviewOverflow extends PageOverflow {
   slug: string
@@ -41,26 +50,28 @@ export function renderPageOverflow(
     "",
     ...overflows.map(
       (o) =>
-        `    ${o.slug} | ${o.theme} @${o.width}px | ${o.overflowPx}px over | ${
-          o.culprits.length > 0
-            ? o.culprits.join(", ")
-            : "no element's own box passes the edge"
-        }`
+        `    ${o.slug} | ${o.theme} @${o.width}px | ${o.overflowPx}px over | ${describeCulprits(o.culprits)}`
     ),
     "",
   ]
 }
 
+/** What `--check-baseline` holds a whole sweep to, each true when it holds. */
+export interface GateJudgement {
+  baseline: boolean
+  fonts: boolean
+}
+
 /**
- * The exit code of a sweep. `gate` is what `--check-baseline` judged, or null
- * on a run without it.
+ * The exit code of a sweep. `gate` is null on a run without
+ * `--check-baseline`.
  *
  * Page overflow fails either way: one screen that overflowed is proof on its
  * own, where a moved number or an unused font needs the whole sweep.
  */
 export function sweepExitCode(
   overflows: ReadonlyArray<PreviewOverflow>,
-  gate: { baseline: boolean; fonts: boolean } | null
+  gate: GateJudgement | null
 ): 0 | 3 {
   if (overflows.length > 0) return 3
   if (gate === null) return 0

@@ -565,7 +565,6 @@ export async function newMeasuringContext(
   return context
 }
 
-/** What the sweep measured, folded once so every reader sees one answer. */
 /** What the sweep read, screen by screen, before anything is folded. */
 export interface ScreenReadings {
   findings: Array<Finding>
@@ -581,6 +580,7 @@ export interface ScreenReadings {
   screens: number
 }
 
+/** What the sweep measured, folded once so every reader sees one answer. */
 export interface SweepResult extends ScreenReadings {
   deduped: Array<DedupedFinding>
   totals: Array<SlugTotals>
