@@ -86,6 +86,11 @@ describe("artboard format check", () => {
       `<style>.hero{background-image:url(/img/hero.png)}</style>`,
       "/img/hero.png",
     ],
+    [
+      "an SVG presentation attribute",
+      `<svg aria-hidden="true"><rect mask="url(https://brand.test/m.svg#m)"/></svg>`,
+      "https://brand.test/m.svg#m",
+    ],
   ])("blocks a url() picture in %s", (_where, markup, address) => {
     const html = sample.replace("<header", `${markup}<header`)
     expect(checkArtboardFormat(html)).toEqual([`a url(${address}): ${NETWORK}`])
@@ -195,6 +200,37 @@ describe("artboard format check", () => {
     expect(checkArtboardFormat(html)).toEqual([
       "a data: URI: the board writes no file contents into the html",
     ])
+  })
+
+  // An HTML parser reads these as the browser does; a tag regex does not.
+  it.each([
+    [
+      `<video title=">" poster="https://evil.example/a.png"></video>`,
+      `an address https://evil.example/a.png: ${NETWORK}`,
+    ],
+    [
+      `<video/poster="https://evil.example/a.png"></video>`,
+      `an address https://evil.example/a.png: ${NETWORK}`,
+    ],
+    [
+      `<picture><source/srcset="https://evil.example/a.png"><img src="/_blob/a" alt=""></picture>`,
+      `an address https://evil.example/a.png: ${NETWORK}`,
+    ],
+    [
+      `<div style="background:url&#40;https://evil.example/a.png&#41;"></div>`,
+      `a url(https://evil.example/a.png): ${NETWORK}`,
+    ],
+    [
+      `<table background="https://evil.example/a.png"></table>`,
+      `an address https://evil.example/a.png: ${NETWORK}`,
+    ],
+    [
+      `<div style="background:image-set(&quot;https://evil.example/a.png&quot; 1x)"></div>`,
+      `an image-set() address https://evil.example/a.png: ${NETWORK}`,
+    ],
+  ])("blocks %s as the browser reads it", (markup, message) => {
+    const html = sample.replace("<header", `${markup}<header`)
+    expect(checkArtboardFormat(html)).toEqual([message])
   })
 
   it("says it cannot read a url() whose address is a var()", () => {
