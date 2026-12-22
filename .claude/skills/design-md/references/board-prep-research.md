@@ -159,7 +159,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
    Workflow({ name: "board-prep-research-design", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}" } })
    ```
 
-2. **경로 확인.** 같은 `design` 명령을 다시 부른다. 각도와 "없음" 재확인의 모든 경로가 캐시 안의 슬래시 상대 경로로 실제로 있는지, 화면 기록이면 `done.json` 이 적은 것인지, 각도의 칸이 다 있는지 본다. 통과하면 `board-prep/research/design.json` 을 쓰고 `DESIGN_DONE` 을 찍는다. 막히면(`DESIGN_BLOCKED`, 종료 3) `PROBLEM` 줄을 덧붙여 조사 설계 워크플로를 한 번 더 부르고 다시 확인한다. 두 번 막히면 그 줄을 사용자에게 보이고 실행을 멈춘다.
+2. **경로 확인.** 같은 `design` 명령을 다시 부른다. 각도와 "없음" 재확인의 모든 경로가 캐시 안의 슬래시 상대 경로로 실제로 있는지, 화면 기록이면 `done.json` 이 적은 것인지, 각도의 칸이 다 있는지 본다. 통과하면 `board-prep/research/design.json` 을 쓰고 `DESIGN_DONE` 을 찍는다. 막히면(`DESIGN_BLOCKED`, 종료 3) `PROBLEM` 줄을 `args.problems` 에 담아(`args: { dir, problems: [...] }`) 조사 설계 워크플로를 한 번 더 부르고 다시 확인한다. 두 번 막히면 그 줄을 사용자에게 보이고 실행을 멈춘다.
 
 3. **라운드를 알린다.** 명령이 찍은 `이번 라운드: 각도 N개, 뽑기 에이전트 M개` 줄을 사용자에게 그대로 알리고 묻지 않고 이어 간다.
 

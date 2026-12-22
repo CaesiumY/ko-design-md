@@ -35,13 +35,17 @@ const RET = {
 }
 
 // args.dir: 항목별 캐시의 절대 경로(슬래시 구분자).
+// args.problems: 앞 목록이 경로 확인에서 막힌 줄(처음 부를 때는 빈 목록).
 const D = args.dir
+const BLOCKED = (args.problems ?? []).length
+  ? `\n앞서 쓴 목록이 아래 이유로 막혔다. 고쳐서 다시 쓴다:\n${args.problems.map((p) => "- " + p).join("\n")}\n`
+  : ""
 
 phase("조사 설계")
 return await agent(
   `너는 조사 설계 담당이다. 이 브랜드의 수집 결과를 보고 무엇을 볼지(각도)를 정해 목록을 파일로 남긴다.
 각도마다 다른 에이전트 하나(두 번 읽을 각도는 둘)가 그 각도의 파일만 읽고 사실을 뽑는다. 너는 사실을 뽑지 않는다.
-
+${BLOCKED}
 입력(모든 경로는 항목별 캐시 ${D} 아래다):
 - board-prep/inventory.json: 캐시의 모든 파일과 크기. 먼저 이것을 읽는다.
 - board-prep/collect/done.json: 화면 수집의 완료 표지. 화면 기록(board-prep/collect/*.json)은 여기 done 에 적힌 화면과 폭의 것만 조사 재료다. 그 밖의 기록은 각도에 넣지 않는다.

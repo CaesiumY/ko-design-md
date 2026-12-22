@@ -167,7 +167,7 @@ ${COMMON}
 3. 고칠 파일 ${SRC}/${board.name}.dc.html 전부(길면 나누어 끝까지 읽는다).
 
 고칠 것:
-- 이 장의 지적: ${CHECKED} 의 kept 에서 id 가 ${board.findings.length > 0 ? board.findings.join(", ") : "(없음)"} 인 것. fix 대로 고치되 evidence 를 먼저 다시 확인한다.
+- 이 장의 지적: ${CHECKED} 의 kept 에서 id 가 ${(board.findings ?? []).length > 0 ? board.findings.join(", ") : "(없음)"} 인 것. fix 대로 고치되 evidence 를 먼저 다시 확인한다.
 - 값 정본에서 바뀐 값: ${board.changed_keys.length > 0 ? board.changed_keys.join(", ") : "(없음)"}. ${D}/board-prep/ledger/tokens.json 에서 이 key 를 찾아 장에 적힌 label, value, props, detail, usage, grade 와 칠한 색을 지금 값으로 글자 그대로 맞춘다. 무엇이 바뀌었는지는 ${REVIEW}/revise-${N}-boards.json 의 changed 에 있다.
 - ${board.decisions_changed ? `결정 후보가 바뀌었다. ${D}/board-prep/board-brief/decisions.json 과 ${REVIEW}/revise-${N}-boards.json 의 decisions_changed 를 읽고, 장에 실린 결정, 선택지, 추천, 정책 판정을 파일과 글자로 맞춘다.` : "결정 후보는 이 장에서 맞출 것이 없다."}
 값 정본에 없어 보드가 정해 그린 자리에는 (가정) 알약을 단다.
@@ -199,7 +199,7 @@ const decisionsFixing = args.fix_decisions
 // 아트보드는 등급마다 목록이 따로라 parallel 도 따로 부르고, 둘을 먼저 띄운 뒤에 기다린다.
 // 장의 목록은 값 정본과 결정을 고친 뒤 스크립트가 고른 것이라, 한 호출에 두 쪽이 함께 오지 않는다.
 const judging = parallel(
-  args.judge_boards.map(
+  (args.judge_boards ?? []).map(
     (board) => () =>
       agent(boardPrompt(board), {
         label: "revise:" + board.name,
@@ -210,7 +210,7 @@ const judging = parallel(
   )
 )
 const reading = parallel(
-  args.read_boards.map(
+  (args.read_boards ?? []).map(
     (board) => () =>
       agent(boardPrompt(board), {
         label: "revise:" + board.name,

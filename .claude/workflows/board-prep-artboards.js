@@ -122,7 +122,7 @@ B) 렌더: ${cmd("render", board)}
 // 두 등급의 장을 한꺼번에 띄운다. 등급마다 목록이 따로라 parallel 도 따로 부르고,
 // 먼저 띄운 쪽을 기다리지 않고 둘째를 띄운 뒤에 둘을 기다린다.
 const judging = parallel(
-  args.judge_boards.map(
+  (args.judge_boards ?? []).map(
     (board) => () =>
       agent(prompt(board), {
         label: "board:" + board.name,
@@ -133,7 +133,7 @@ const judging = parallel(
   )
 )
 const reading = parallel(
-  args.read_boards.map(
+  (args.read_boards ?? []).map(
     (board) => () =>
       agent(prompt(board), {
         label: "board:" + board.name,

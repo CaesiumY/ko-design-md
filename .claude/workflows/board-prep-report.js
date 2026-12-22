@@ -90,6 +90,9 @@ ${args.problems ? "\n앞 초안을 스크립트가 막았다. 아래 줄을 모�
   }
 )
 
+// 쓰기가 실패하면 맞댈 초안이 없으므로 검사를 건너뛴다. 메인 대화는 NO_DRAFT 길로 간다.
+if (!written) return { written: null, checked: null }
+
 phase("리포트 값 검사")
 const checked = await agent(
   `너는 조사 리포트의 값을 채택 표와 맞대는 담당이다. 리포트를 고치지 않는다. 어긋난 곳만 적는다.
