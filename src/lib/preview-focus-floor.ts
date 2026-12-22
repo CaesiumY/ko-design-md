@@ -19,7 +19,9 @@ import { FOCUS_MARK_ATTR } from "./preview-standard"
 // is read from the rule's selector alone, not from what it draws, and only
 // from top-level style rules (and those inside `@media` and the like), not
 // from rules nested inside a style rule; a selector list is split at its
-// top-level commas, counting parentheses only. A rule it cannot read counts
+// top-level commas, counting parentheses only. A media query that asks for
+// forced colours anywhere in it is left out whole: its rule is for a mode where
+// the ordinary ring is gone, and says nothing of the ordinary screen. A rule it cannot read counts
 // for nothing, so the check fails a preview it cannot read rather than passing
 // it.
 // Hidden means one of the two ways the previews hide an input, measured with
@@ -78,6 +80,11 @@ function ringsBeyondNext(input: Element, selector: string): boolean {
   return reached.some((el) => !unfocused.has(el) && el !== input && el !== next)
 }
 
+// Whether a media query asks for forced colours, which the ordinary screen does
+// not have.
+const asksForcedColours = (media: MediaList): boolean =>
+  /\(\s*forced-colors\s*(?::\s*active\s*)?\)/i.test(media.mediaText)
+
 function focusSelectors(document: Document): Array<string> {
   const out: Array<string> = []
   const walk = (rules: CSSRuleList): void => {
@@ -86,11 +93,14 @@ function focusSelectors(document: Document): Array<string> {
       if (typeof text === "string") {
         if (text.includes(":focus-visible")) out.push(...selectorsOf(text))
       } else if ("cssRules" in rule) {
+        if ("media" in rule && asksForcedColours(rule.media as MediaList))
+          continue
         walk((rule as CSSGroupingRule).cssRules)
       }
     }
   }
-  for (const sheet of document.styleSheets) walk(sheet.cssRules)
+  for (const sheet of document.styleSheets)
+    if (!asksForcedColours(sheet.media)) walk(sheet.cssRules)
   return out
 }
 

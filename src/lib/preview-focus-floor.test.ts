@@ -163,6 +163,33 @@ describe("reading which ring a hidden input gets", () => {
     ).toEqual(["name=t"])
   })
 
+  it.each([
+    ["@media (forced-colors: active)", ["name=t"]],
+    ["@media screen and (forced-colors)", ["name=t"]],
+    ["@media (forced-colors: none)", []],
+    ["@media (min-width: 600px)", []],
+  ])("reads the tile's rule inside %s as %j", (media, expected) => {
+    expect(
+      unringedInputs(
+        doc(
+          '<label class="tile"><input class="i" type="radio" name="t"><span>t</span></label>',
+          `${media} { .tile:has(.i:focus-visible) { outline: 2px solid; } }`
+        )
+      )
+    ).toEqual(expected)
+  })
+
+  it("does not count a rule in a sheet that is only for forced colours", () => {
+    expect(
+      unringedInputs(
+        doc(
+          '<label class="tile"><input class="i" type="radio" name="t"><span>t</span></label><style media="(forced-colors: active)">.tile:has(.i:focus-visible) { outline: 2px solid; }</style>',
+          ""
+        )
+      )
+    ).toEqual(["name=t"])
+  })
+
   it("leaves an input inside a picture alone, by any image role", () => {
     expect(
       unringedInputs(
