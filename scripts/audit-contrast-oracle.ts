@@ -18,9 +18,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { defined } from "../src/lib/defined"
 import { foldFontReadings } from "../src/lib/font-usage"
+import { renderPageOverflow, sweepExitCode } from "../src/lib/page-overflow"
 import {
   measureOne,
   newMeasuringContext,
+  readScreens,
   serveStatic,
 } from "./audit-contrast-sweep"
 import type { Blocker, ControlTextSource } from "../src/lib/contrast"
@@ -50,6 +52,8 @@ const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
   "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
 }
+/** A site root of its own, so the sweep's loop runs on it as on the catalogue. */
+const OVERFLOW_ROOT = join("scripts", "fixtures", "page-overflow")
 const ORACLE_URL_PATH = "/__oracle/preview.html"
 const ORACLE_WIDTH = 976
 /** Wide enough to absorb 8-bit quantisation, tight enough to catch a drift. */
@@ -1741,6 +1745,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       `fixture: ${CANVAS_STOP_FILE} (${canvasStopFixture.length} bytes, synthetic)`
     )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
+    lines.push(`fixture: ${OVERFLOW_ROOT} (synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
       variant = current
@@ -1930,6 +1935,34 @@ export async function selfCheck(root: string): Promise<CheckResult> {
             : `${guarded.ratio.toFixed(2)} (${guarded.verdict})`)
       )
     }
+
+    // Once, not per variant: the reading does not scroll.
+    variant = defined(VARIANTS[0], "the first variant")
+    heading("a page wider than its viewport, and one that only looks it")
+    const { overflows, screens } = await readScreens({
+      slugs: ["oracle-fits", "oracle-wide"],
+      themes: ["light", "dark"],
+      widths: [375, ORACLE_WIDTH],
+      root: join(root, OVERFLOW_ROOT),
+      online: false,
+      verbose: false,
+    })
+    note(screens === 8, `8 screens are read, got ${screens}`)
+    note(
+      sweepExitCode(overflows, null) === 3,
+      "a run that meets the wide page fails without --check-baseline"
+    )
+    const want = "oracle-wide | dark @375px | 125px over | div.wide"
+    const places = renderPageOverflow(overflows, screens)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("oracle-"))
+    note(
+      places.length === 1 && places[0] === want,
+      `the one place reported is "${want}"` +
+        (places.length === 1 && places[0] === want
+          ? ""
+          : `, got ${places.length === 0 ? "none" : places.join("; ")}`)
+    )
   } finally {
     await browser.close()
     await server.close()

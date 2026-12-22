@@ -13,7 +13,8 @@ import {
 } from "./staged-contrast-report"
 import { totalsBySlug } from "./contrast-report"
 import type { DedupedFinding, Judgement } from "./contrast-report"
-import type { MachineReport, PageOverflow } from "./staged-contrast-report"
+import type { PageOverflow } from "./page-overflow"
+import type { MachineReport } from "./staged-contrast-report"
 
 const SWEPT = {
   widths: [375, 768, 976, 1440],
