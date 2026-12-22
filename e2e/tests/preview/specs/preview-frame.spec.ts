@@ -163,7 +163,7 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
       test(`${slug}(${theme})의 초점 윤곽선이 켜짐과 꺼짐 모두에서 모양 ${place === "inside" ? "안쪽" : "바깥"}에 보인다`, async ({
         page,
       }) => {
-        await 강제_색상_모드(page)
+        await 강제_색상_모드(page, theme)
         await 프리뷰_열기(page, slug, 976)
         await 테마_바꾸기(page, theme)
         for (const [name, selector] of Object.entries(controls))

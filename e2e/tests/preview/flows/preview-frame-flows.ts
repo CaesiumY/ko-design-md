@@ -82,9 +82,15 @@ export async function 토큰_색(page: Page, name: string) {
   }, name)
 }
 
-/** Windows high contrast and the like: the browser erases every box-shadow. */
-export async function 강제_색상_모드(page: Page) {
-  await page.emulateMedia({ forcedColors: "active" })
+/**
+ * Windows high contrast and the like: the browser erases every box-shadow.
+ * The forced palette follows the system's scheme, not the preview's theme.
+ */
+export async function 강제_색상_모드(
+  page: Page,
+  colorScheme: "light" | "dark"
+) {
+  await page.emulateMedia({ forcedColors: "active", colorScheme })
 }
 
 /**
@@ -122,7 +128,9 @@ export async function 모양_윤곽선(shape: Locator) {
     const backdropOf = (from: Element | null): string => {
       for (let at = from; at !== null; at = at.parentElement) {
         const colour = getComputedStyle(at).backgroundColor
-        if (colour !== "rgba(0, 0, 0, 0)") return colour
+        // Forced colours keep the alpha and replace the rest, so a transparent
+        // background can read as rgba(255, 255, 255, 0).
+        if (!/^rgba\(.*, 0\)$/.test(colour)) return colour
       }
       throw new Error("no element behind the shape has a background")
     }
