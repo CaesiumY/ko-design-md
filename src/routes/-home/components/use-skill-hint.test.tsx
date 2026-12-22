@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { UseSkillHint } from "./use-skill-hint"
 import { COPY_DWELL_MS } from "@/hooks/use-copy-feedback"
 import { SKILL_INSTALL_CMD } from "@/lib/site-config"
+import { UseSkillHint } from "./use-skill-hint"
 
 function stubClipboard(writeText: () => Promise<void>) {
   Object.defineProperty(navigator, "clipboard", {

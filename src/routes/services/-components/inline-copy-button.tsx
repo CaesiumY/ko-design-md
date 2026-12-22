@@ -1,7 +1,7 @@
-import type { CopySurface } from "@/hooks/use-copy-feedback"
 import { CheckIcon, CopyIcon } from "@/components/ui/icons"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
 import { cn } from "@/lib/utils"
+import type { CopySurface } from "@/hooks/use-copy-feedback"
 
 interface Props {
   raw: string

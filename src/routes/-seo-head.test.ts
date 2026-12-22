@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
+import { getServiceBySlug } from "@/lib/content-collection"
 import { Route as RootRoute } from "./__root"
 import { Route as ServiceRoute } from "./services/$slug"
 import { Route as HomeRoute } from "./index"
-import { getServiceBySlug } from "@/lib/content-collection"
 
 const tossDoc = getServiceBySlug("toss")!
 

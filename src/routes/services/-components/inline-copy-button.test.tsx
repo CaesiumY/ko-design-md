@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { InlineCopyButton } from "./inline-copy-button"
 import { COPY_DWELL_MS } from "@/hooks/use-copy-feedback"
+import { InlineCopyButton } from "./inline-copy-button"
 
 afterEach(cleanup)
 

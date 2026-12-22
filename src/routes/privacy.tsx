@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { ExternalLink, Section, StaticPage } from "./-static-page"
 import { buildStaticPageSeo } from "@/lib/seo"
 import { GITHUB_REPO_URL } from "@/lib/site-config"
+import { ExternalLink, Section, StaticPage } from "./-static-page"
 
 const DESCRIPTION =
   "getdesign.kr 은 계정도 로그인도 폼도 없습니다. 이 문서는 사이트가 무엇을 수집하지 않는지, 그리고 페이지를 열거나 복사 버튼을 누를 때 어떤 외부 요청이 나가는지를 설명합니다."

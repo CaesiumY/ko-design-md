@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { track } from "@vercel/analytics"
+import { defined } from "@/lib/defined"
 import { DownloadButton } from "./download-button"
 import type { Mock } from "vitest"
-import { defined } from "@/lib/defined"
 
 vi.mock("@vercel/analytics", () => ({ track: vi.fn() }))
 

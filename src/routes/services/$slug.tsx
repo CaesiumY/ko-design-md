@@ -1,5 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
+import { hasPreview, loadEntry } from "@/lib/entry-catalog"
+import { highlightRawMarkdown } from "@/lib/shiki"
+import { buildServiceSeo } from "@/lib/seo"
+import { absoluteUrl } from "@/lib/site-config"
 import { CopyButton } from "./-components/copy-button"
 import {
   DetailTabs,
@@ -18,10 +22,6 @@ import { TokenCardSection } from "./-components/token-card-section"
 import { UsageGuide } from "./-components/usage-guide"
 import type { PreviewTheme } from "./-components/preview-theme-toggle"
 import type { ServiceDoc } from "@/lib/content-types"
-import { hasPreview, loadEntry } from "@/lib/entry-catalog"
-import { highlightRawMarkdown } from "@/lib/shiki"
-import { buildServiceSeo } from "@/lib/seo"
-import { absoluteUrl } from "@/lib/site-config"
 
 const PREVIEW_THEME_STORAGE_KEY = "ko-design-md.preview-theme"
 
