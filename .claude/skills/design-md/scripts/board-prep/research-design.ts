@@ -132,6 +132,15 @@ function angleProblems(
 const isStringList = (v: unknown) =>
   Array.isArray(v) && v.every((f) => typeof f === "string")
 
+// The collector opens a gap task's address whole, so it must be absolute.
+function isWebAddress(url: string): boolean {
+  try {
+    return ["http:", "https:"].includes(new URL(url).protocol)
+  } catch {
+    return false
+  }
+}
+
 /**
  * Checks the shape of the gap check's tasks, as an angle's but without the
  * paths: a task may name addresses only, still to be collected, and the last
@@ -143,9 +152,12 @@ export function checkGapTaskShape(tasks: Array<unknown>): Array<string> {
   ).concat(
     tasks.flatMap((t, i) => {
       const urls = (t as { urls?: unknown } | null)?.urls
-      return urls === undefined || isStringList(urls)
-        ? []
-        : [`task ${i + 1}: urls must list addresses as strings`]
+      if (urls === undefined) return []
+      if (!isStringList(urls))
+        return [`task ${i + 1}: urls must list addresses as strings`]
+      return urls
+        .filter((url) => !isWebAddress(url))
+        .map((url) => `task ${i + 1}: ${url} is not an http(s) address`)
     })
   )
 }

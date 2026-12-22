@@ -55,6 +55,11 @@ export interface RoundInput {
   absence: Array<{ file: string; verdicts: Array<Record<string, unknown>> }>
   /** Files that could not be read, carried into the table's problems. */
   unread?: Array<string>
+  /**
+   * Cluster and verdict entries without the fields the rule reads, by bundle.
+   * They are left out of `clusters` and `verdicts`; the bundle is run again.
+   */
+  malformed?: Array<{ bundle: string; problem: string }>
 }
 
 export interface AdoptedRow {
@@ -280,16 +285,66 @@ export function readRound(
     const bundle = CLUSTERS.exec(n)?.[1]
     return bundle === undefined ? [] : [{ bundle, name: n }]
   })
+  const malformed: Array<{ bundle: string; problem: string }> = []
+  // The entries of a list that have the fields the rule reads; each other
+  // one is named by its place in the file.
+  const wellFormed = <T>(
+    bundle: string,
+    name: string,
+    list: Array<unknown>,
+    fields: (entry: Record<string, unknown>) => boolean,
+    needs: string
+  ): Array<T> =>
+    list.flatMap((entry, i) => {
+      const record = entry as Record<string, unknown> | null
+      if (typeof record === "object" && record !== null && fields(record))
+        return [entry as T]
+      malformed.push({
+        bundle,
+        problem: `verify/${name}: entry ${i + 1} needs ${needs}`,
+      })
+      return []
+    })
   const clusters = bundles.flatMap(({ bundle, name }) => {
-    const list = read<Array<Cluster>>(name, "clusters")
-    return list ? [{ bundle, clusters: list }] : []
+    const list = read<Array<unknown>>(name, "clusters")
+    if (!list) return []
+    return [
+      {
+        bundle,
+        clusters: wellFormed<Cluster>(
+          bundle,
+          name,
+          list,
+          (c) =>
+            typeof c.cluster_id === "string" &&
+            typeof c.representative_id === "string" &&
+            Array.isArray(c.member_ids) &&
+            c.member_ids.every((m) => typeof m === "string"),
+          "a cluster_id, a representative_id and a member_ids list of strings"
+        ),
+      },
+    ]
   })
   const verdicts = bundles.flatMap(({ bundle }) =>
     lenses.flatMap((lens) => {
       const name = `${bundle}-${lens}.json`
       if (!names.includes(name)) return []
-      const list = read<Array<Verdict>>(name, "verdicts")
-      return list ? [{ bundle, lens, verdicts: list }] : []
+      const list = read<Array<unknown>>(name, "verdicts")
+      if (!list) return []
+      return [
+        {
+          bundle,
+          lens,
+          verdicts: wellFormed<Verdict>(
+            bundle,
+            name,
+            list,
+            (v) =>
+              typeof v.cluster_id === "string" && typeof v.verdict === "string",
+            "a cluster_id and a verdict"
+          ),
+        },
+      ]
     })
   )
   const taken = new Set([
@@ -309,5 +364,6 @@ export function readRound(
     verdicts,
     absence,
     unread,
+    malformed,
   }
 }

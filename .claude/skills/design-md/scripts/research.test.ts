@@ -197,6 +197,23 @@ describe("merging and adoption", () => {
   )
 
   it(
+    "sends back a bundle whose cluster file lacks a cluster's members",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      layOut()
+      const file = join(round1, "verify/type-clusters.json")
+      const written = readJson(file)
+      delete written.clusters[0].member_ids
+      putJson(file, written)
+      const r = step("adopt", "--round", "1")
+      expect(r.status, r.out).toBe(3)
+      expect(r.out).toContain("[research] PROBLEM verify/type-clusters.json")
+      expect(r.out).toContain("RERUN_BUNDLES: type")
+      expect(existsSync(join(round1, "adopted.json"))).toBe(false)
+    }
+  )
+
+  it(
     "writes the KB adoption table, then skips",
     { timeout: CLI_TIMEOUT },
     () => {
@@ -445,6 +462,8 @@ describe("the gap check and the follow-up rounds", () => {
       for (const bad of [
         null,
         { ...angle("app", "raw/b.css", false), urls: "https://a.test/" },
+        { ...angle("app", "raw/b.css", false), urls: ["/pricing"] },
+        { ...angle("app", "raw/b.css", false), urls: ["ftp://a.test/x"] },
       ]) {
         gapsDraft(1, [bad])
         const r = gaps(1)

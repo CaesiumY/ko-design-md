@@ -198,7 +198,15 @@ function adopt(cacheDir: string, round: number): number {
     console.error(`[research] MISSING_VERIFY: ${missing.join(", ")}`)
     return fail(`RERUN_BUNDLES: ${[...new Set(keys)].join(", ")}`)
   }
-  const table = adoptRound(readRound(folder, plan.lenses))
+  const input = readRound(folder, plan.lenses)
+  const malformed = input.malformed ?? []
+  if (malformed.length > 0) {
+    for (const { problem } of malformed)
+      console.error(`[research] PROBLEM ${problem}`)
+    const keys = [...new Set(malformed.map((m) => m.bundle))]
+    return fail(`RERUN_BUNDLES: ${keys.join(", ")}`)
+  }
+  const table = adoptRound(input)
   for (const p of table.problems) console.log(`[research] WARN ${p}`)
   write(done, table)
   const n = (status: keyof typeof table.totals.by_status) =>

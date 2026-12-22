@@ -185,7 +185,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
    cd "${repo_root}" && pnpm board-prep:research adopt --cache "${repo_root}/.claude/cache/design-md/{slug}" --round 1
    ```
 
-   `MISSING_VERIFY` 와 `RERUN_BUNDLES`(종료 3)면 7로 간다. 처음에는 모든 꾸러미의 판정 파일이 없으므로 모든 꾸러미가 나온다.
+   `MISSING_VERIFY` 와 `RERUN_BUNDLES`(종료 3)면 7로 간다. 처음에는 모든 꾸러미의 판정 파일이 없으므로 모든 꾸러미가 나온다. 묶음 파일이나 판정 파일의 줄에 채택 규칙이 읽는 칸(묶음의 `cluster_id`, `representative_id`, 문자열 목록인 `member_ids`, 판정의 `cluster_id`, `verdict`)이 빠졌을 때도 그 줄마다 `PROBLEM` 을 찍고 그 꾸러미를 `RERUN_BUNDLES`(종료 3)로 낸다.
 
 7. **묶기와 반박, "없음" 재확인.** `round-1/bundles.json` 의 `bundles`, `absence`, `lenses` 를 그대로 넘긴다. 다시 돌 때는 `RERUN_BUNDLES` 가 말하는 꾸러미와 그 꾸러미의 "없음" 재확인(`bundle` 이 그 key 인 것, key 대신 파일 이름이 나왔으면 그 `file` 의 것)만 넘긴다. 꾸러미마다 묶기(낮은 읽기 등급) 뒤에 세 관점 반박(깊은 판단 등급)이 따로 흐르고, "없음" 재확인(깊은 판단 등급)은 반박과 같은 때에 돈다. 끝나면 6의 명령을 다시 부른다. 두 번 돌고도 빠진 파일이 있으면 그 줄을 사용자에게 보이고 실행을 멈춘다.
 
@@ -211,7 +211,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
 
    - 일감이 하나도 없으면 멈춘다(`STOP: no-tasks`).
    - 일감이 모두 앞 라운드에서 본 것이면 멈춘다(`STOP: all-seen`). 같은 id 이거나, 같은 층에서 같은 파일을 같은 찾을 것으로 읽는 일감이 본 것이다. 본 것으로 뺀 일감은 `SEEN` 줄이 말한다.
-   - 후속 라운드는 2회를 넘지 않는다. 셋째 라운드(후속 둘째)의 점검이 새 일감을 내면 돌지 않고 멈추고(`STOP: limit`), 그 일감을 `gaps.json` 의 `left` 와 `board-prep/research/leftover.json` 의 `angles` 에 남긴다(`LEFT` 줄). 그 일감은 돌지 않으므로 그 라운드의 점검은 아래의 수집(`COLLECT_FIRST`)과 경로 확인을 하지 않는다. 일감의 칸(`id`, `focus`, `layer`, `double_read`, 문자열 목록인 `files` 와 `urls`)은 어느 라운드든 먼저 보고, 틀리면 `GAPS_BLOCKED`(종료 3)로 막는다. 마지막 라운드에서는 `files` 가 비어도 되고 경로가 캐시에 있는지는 보지 않는다. 조사 뒤 확인이 그것을 보여 주고, 조사 리포트가 「남은 것」 절에 적는다(아래).
+   - 후속 라운드는 2회를 넘지 않는다. 셋째 라운드(후속 둘째)의 점검이 새 일감을 내면 돌지 않고 멈추고(`STOP: limit`), 그 일감을 `gaps.json` 의 `left` 와 `board-prep/research/leftover.json` 의 `angles` 에 남긴다(`LEFT` 줄). 그 일감은 돌지 않으므로 그 라운드의 점검은 아래의 수집(`COLLECT_FIRST`)과 경로 확인을 하지 않는다. 일감의 칸(`id`, `focus`, `layer`, `double_read`, 문자열 목록인 `files` 와 `urls`, `urls` 의 주소마다 http(s) 절대 주소인지)은 어느 라운드든 먼저 보고, 틀리면 `GAPS_BLOCKED`(종료 3)로 막는다. 마지막 라운드에서는 `files` 가 비어도 되고 경로가 캐시에 있는지는 보지 않는다. 조사 뒤 확인이 그것을 보여 주고, 조사 리포트가 「남은 것」 절에 적는다(아래).
    - 그 밖이면 새 일감을 `round-{n+1}/angles.json` 에 쓰고 `NEXT_ROUND: n+1` 과 `이번 라운드: 각도 N개, 뽑기 에이전트 M개` 줄을 찍는다. 그 줄을 사용자에게 그대로 알리고 묻지 않고 이어 간다. 첫 라운드에 알린 수는 하한이었다.
 
    멈추면 깊은 조사가 끝났다. 값 정본으로 간다. 이어 가면 4부터 7까지와 이 8을 `--round n+1` 로 돈다. 사실 뽑기에는 `round-{n+1}/angles.json` 의 `angles` 를 넘기고, 워크플로의 `round` 도 그 번호다. 라운드끼리는 차례로 돈다. 다음 라운드의 일감은 앞 라운드를 합친 뒤에야 정해지기 때문이다. 후속 일감도 사실 뽑기, 묶기와 반박, 빈 곳 점검의 워크플로로 돌고, 새 종류의 에이전트나 워크플로를 지어내지 않는다.
