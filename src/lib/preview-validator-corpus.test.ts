@@ -73,8 +73,8 @@ function slugs(): Array<string> {
     .sort()
 }
 
-// Every describe below reads the same reconstruction, and each one costs two
-// jsdom parses of the file — build it once per slug.
+// Every describe below reads the same reconstruction, and each one costs
+// several jsdom parses of the file — build it once per slug.
 const halvesCache = new Map<string, PreviewHalves>()
 function halvesOf(slug: string): PreviewHalves {
   const cached = halvesCache.get(slug)
@@ -109,6 +109,7 @@ describe("swatch-catalog — corpus cross-check against a DOM walk", () => {
         darkBytes: halves.darkBytes,
         served: halves.served,
         variantAnchors: halves.variantAnchors,
+        unringedInputs: halves.unringedInputs,
         designMdRaw: readFileSync(join(SERVICES, `${slug}.md`), "utf8"),
       })
       const fired = result.issues.some((i) => i.rule === "swatch-catalog")
@@ -326,6 +327,7 @@ describe("reduced-motion — the shipped catalogue", () => {
       darkBytes: halves.darkBytes,
       served: halves.served.map((d) => ({ ...d, html: edit(d.html) })),
       variantAnchors: halves.variantAnchors,
+      unringedInputs: halves.unringedInputs,
       designMdRaw: readFileSync(join(SERVICES, `${slug}.md`), "utf8"),
     }).issues.some((i) => i.rule === RULE)
   }

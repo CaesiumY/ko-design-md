@@ -5,6 +5,7 @@ paths:
   - "src/lib/preview-standard*"
   - "src/lib/preview-zones.ts"
   - "src/lib/preview-marks.ts"
+  - "src/lib/preview-focus-floor*"
   - "src/lib/preview-frame.test.ts"
   - "src/lib/preview-runtime.test.ts"
   - "src/lib/validate-preview-cli.test.ts"
@@ -118,10 +119,11 @@ paths:
 ## 프리뷰 기준
 
 모든 프리뷰가 같은 구역을 같은 순서로, 같은 틀에 담아 보여 준다는 약속이다(ADR 0015, ADR 0017). 새 항목의
-프리뷰를 쓰거나 있는 프리뷰를 고칠 때 따를 구성은 이 절 한 곳에 있다. 글자만 읽어 판정할 수 있는 부분은 프리뷰
+프리뷰를 쓰거나 있는 프리뷰를 고칠 때 따를 구성은 이 절 한 곳에 있다. 기계로 판정할 수 있는 부분은 프리뷰
 검증기가 어느 프리뷰에서든 막고(`pnpm validate:previews`), 메시지가 어느 구역의 무엇이 틀렸는지와
 고치는 법을 말한다. 아래는 요지이고, 무엇을 읽고 무엇을 읽지 못하고 지나가는지의 정의는
-`src/lib/preview-standard.ts` 의 머리 주석과 각 검사의 주석이 정본이다.
+`src/lib/preview-standard.ts` 의 머리 주석과 각 검사의 주석이 정본이다. 숨긴 입력의 초점을 읽는 기준만은
+`src/lib/preview-focus-floor.ts` 의 주석에 있다.
 
 - **순서.** 면책 띠, 히어로, 구역들, 그리고 있을 때만 맨 끝의 출처 표기 줄이다. 구역의 식별자와 제목, 순서, 어느
   것이 필수인지는 코드와 안내가 `src/lib/preview-zones.ts` 한 곳에서 읽는다. 안내는 그 목록을 옮겨 적지 않고 그
@@ -193,9 +195,9 @@ paths:
     안쪽(음수 `outline-offset`), 그 밖에는(규정한 초점이 바깥 링이거나, 테두리나 바탕의 색만 바꾸는 것 같은 다른
     꼴이거나, 규정이 없는 때) 바깥이다. 앞에서 모양 요소의 윤곽선을 끄라고 한 것과 「바깥 링 없이」는 평소
     화면의 이야기이고 이 윤곽선에는 걸리지 않는다. 이 윤곽선이 있는지는 리뷰가 본다. 숨긴 입력마다 둘 중
-    하나(속성, 또는 그 입력에 걸린 프리뷰 자신의 `:focus-visible` 규칙)가 있는지는
-    `src/lib/preview-focus-mark-corpus.test.ts` 가 `pnpm test` 에서 본다. 이 검사는 강제 색상 모드 안에만 둔
-    규칙도 초점 규칙으로 세므로, 평소 화면에서도 초점이 보이는지는 리뷰가 본다.<!-- /copy:focus-floor -->
+    하나(속성, 또는 그 입력에 걸린 프리뷰 자신의 `:focus-visible` 규칙)가 있는지는 프리뷰 검증기가 막는다.
+    강제 색상 모드 안에만 둔 규칙은 평소 화면의 초점이 아니므로 세지 않는다. 무엇을 숨긴 입력으로 보고 어떤 규칙을
+    세는지는 `src/lib/preview-focus-floor.ts` 의 머리 주석이 정본이다.<!-- /copy:focus-floor -->
   - 구역의 칸에서 스위치, 체크박스, 라디오는 실제 입력 요소로, 아코디언은 브라우저의 기본 펼침 요소로 그린다.
   - 탭, 세그먼트, 하나만 고르는 칩처럼 하나를 고르는 묶음은 공용 스크립트(`public/preview/_runtime/iframe.js`)가
     맡는다. 묶음에 `data-pv-toggle="aria-selected"`(또는 `aria-pressed`, `aria-checked`)를, 선택지마다

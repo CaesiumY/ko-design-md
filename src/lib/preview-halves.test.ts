@@ -563,6 +563,7 @@ function copyVerdict(lightCss: string, darkCss: string): Array<string> {
     darkBytes: halves.darkBytes,
     served: halves.served,
     variantAnchors: halves.variantAnchors,
+    unringedInputs: halves.unringedInputs,
     designMdRaw: "",
   }).issues.map((i) => i.rule)
 }

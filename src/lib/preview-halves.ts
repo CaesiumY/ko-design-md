@@ -8,6 +8,7 @@ import {
   resolvePreviewLayout,
 } from "./preview-layout"
 import { defined } from "./defined"
+import { unringedInputs } from "./preview-focus-floor"
 import { DARK_SCOPE, endOfSpelling, unscopeSelector } from "./selector-text"
 import type { ServedDocument } from "./preview-validator-size"
 import type {
@@ -52,6 +53,22 @@ export interface PreviewHalves {
   served: Array<ServedDocument>
   /** What each dark variant swaps — see `readVariantAnchors`. Empty under the split layout. */
   variantAnchors: Array<VariantAnchor>
+  /** The hidden inputs `unringedInputs` finds in either half, each label once with its count. */
+  unringedInputs: Array<string>
+}
+
+function unringedIn(...halves: Array<string>): Array<string> {
+  const most = new Map<string, number>()
+  for (const half of halves) {
+    const labels = unringedInputs(half)
+    for (const label of new Set(labels)) {
+      const count = labels.filter((other) => other === label).length
+      most.set(label, Math.max(count, most.get(label) ?? 0))
+    }
+  }
+  return [...most]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([label, count]) => (count === 1 ? label : `${label} (${count})`))
 }
 
 /**
@@ -115,6 +132,7 @@ export function splitLayoutHalves(
     ],
     // The split layout carries no templates.
     variantAnchors: [],
+    unringedInputs: unringedIn(light, dark),
   }
 }
 
@@ -191,14 +209,17 @@ export function splitMergedPreview(raw: string, bytes: number): PreviewHalves {
   // merged file. There is one `<html>`, and the light half checks that it rests in light.
   darkDoc.documentElement.setAttribute("data-theme", "dark")
 
+  const light = lightDom.serialize()
+  const dark = darkDom.serialize()
   return {
-    light: lightDom.serialize(),
-    dark: darkDom.serialize(),
+    light,
+    dark,
     lightBytes: bytes,
     darkBytes: bytes,
     // `raw`, not a serialized half (`PreviewHalves.served`).
     served: [{ name: MERGED_PREVIEW_FILE, html: raw, bytes }],
     variantAnchors,
+    unringedInputs: unringedIn(light, dark),
   }
 }
 

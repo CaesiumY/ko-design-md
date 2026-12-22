@@ -60,6 +60,7 @@ function mergedInput(light: string, dark: string): PreviewValidationInput {
     darkBytes: halves.darkBytes,
     served: halves.served,
     variantAnchors: halves.variantAnchors,
+    unringedInputs: halves.unringedInputs,
     designMdRaw: DESIGN_MD,
   }
 }
@@ -1050,6 +1051,7 @@ describe("dark-sheet-copy — the split layout", () => {
         { name: "dark.html", html: dark, bytes: Buffer.byteLength(dark) },
       ],
       variantAnchors: [],
+      unringedInputs: [],
       designMdRaw: DESIGN_MD,
     }).issues.filter((i) => i.rule === RULE)
     expect(issues).toEqual([])
