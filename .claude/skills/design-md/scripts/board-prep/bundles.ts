@@ -119,11 +119,17 @@ const slug = (layer: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 
+// The design re-check no bundle reads writes `design-absence.json`, so no
+// bundle is keyed `design`.
+const RESERVED_KEYS = ["design"]
+
 /**
  * Gathers the claim files into bundles: angles of one layer together, in the
  * design's order, a new bundle when the next angle would pass `limit`. An
  * angle larger than the limit starts a bundle and is cut into pieces. Both
- * reads of an angle stay together, since clustering is where they meet.
+ * reads of an angle stay together, since clustering is where they meet: a cut
+ * angle's pieces take the same claim positions from each read. Keys are
+ * unique, a later bundle whose key is taken getting `-2`, `-3`.
  */
 export function planBundles(
   angles: Array<Pick<Angle, "id" | "layer">>,
@@ -134,7 +140,7 @@ export function planBundles(
   const stray = files.find((f) => !known.has(f.angle))
   if (stray) throw new Error(`${stray.file} is for no angle of the design`)
   const layers = [...new Set(angles.map((a) => a.layer))]
-  return layers.flatMap((layer, i) => {
+  const planned = layers.flatMap((layer, i) => {
     const groups: Array<Array<BundleSource>> = []
     let current: Array<BundleSource> = []
     let size = 0
@@ -143,19 +149,30 @@ export function planBundles(
       current = []
       size = 0
     }
+    const add = (angle: string, file: string, ids: Array<string>) => {
+      if (ids.length === 0) return
+      current.push({ angle, file, ids })
+      size += ids.length
+    }
     for (const angle of angles.filter((a) => a.layer === layer)) {
       const own = files.filter((f) => f.angle === angle.id)
       const count = own.reduce((n, f) => n + f.claims.length, 0)
       if (count === 0) continue
       if (size + count > limit) close()
-      for (const f of own)
-        for (const c of f.claims) {
-          if (size === limit) close()
-          const last = current.at(-1)
-          if (last?.file === f.file) last.ids.push(c.id)
-          else current.push({ angle: angle.id, file: f.file, ids: [c.id] })
-          size += 1
-        }
+      if (count <= limit) {
+        for (const f of own)
+          add(angle.id, f.file, f.claims.map((c) => c.id))
+        continue
+      }
+      // Each piece takes the same positions from every read, as many as fit;
+      // under a limit smaller than the reads, one claim of each.
+      const step = Math.max(1, Math.floor(limit / own.length))
+      const longest = Math.max(...own.map((f) => f.claims.length))
+      for (let at = 0; at < longest; at += step) {
+        close()
+        for (const f of own)
+          add(angle.id, f.file, f.claims.slice(at, at + step).map((c) => c.id))
+      }
     }
     close()
     const base = slug(layer) || `layer-${i + 1}`
@@ -166,6 +183,13 @@ export function planBundles(
       sources,
       claims: sources.reduce((k, s) => k + s.ids.length, 0),
     }))
+  })
+  const used = new Set(RESERVED_KEYS)
+  return planned.map((bundle) => {
+    let key = bundle.key
+    for (let n = 2; used.has(key); n++) key = `${bundle.key}-${n}`
+    used.add(key)
+    return { ...bundle, key }
   })
 }
 

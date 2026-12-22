@@ -132,6 +132,68 @@ describe("board-prep claim bundles", () => {
     ])
   })
 
+  it("cuts both reads of a twice-read angle at the same claim positions", () => {
+    const read = (file: string, prefix: string) => ({
+      angle: "fonts",
+      file,
+      claims: Array.from({ length: 60 }, (_, i) => ({
+        id: `${prefix}-${i + 1}`,
+        statement: "s",
+        absence: false,
+      })),
+    })
+    const bundles = planBundles(
+      [{ id: "fonts", layer: "web" }],
+      [read("claims/fonts.json", "a"), read("claims/fonts.read2.json", "b")]
+    )
+    expect(
+      bundles.map((b) =>
+        b.sources.map((s) => [s.file, s.ids[0], s.ids.at(-1), s.ids.length])
+      )
+    ).toEqual([
+      [
+        ["claims/fonts.json", "a-1", "a-50", 50],
+        ["claims/fonts.read2.json", "b-1", "b-50", 50],
+      ],
+      [
+        ["claims/fonts.json", "a-51", "a-60", 10],
+        ["claims/fonts.read2.json", "b-51", "b-60", 10],
+      ],
+    ])
+  })
+
+  it("gives every bundle its own key, and none the design re-check's", () => {
+    const layers = ["Web", "web", "Design", "web 2", "web"]
+    const angleList = layers.map((layer, i) => ({ id: `a${i}`, layer }))
+    const fileList = angleList.map((a) => ({
+      angle: a.id,
+      file: `claims/${a.id}.json`,
+      claims: [{ id: `${a.id}-1`, statement: "s", absence: false }],
+    }))
+    const bundles = planBundles(angleList, fileList)
+    expect(bundles.map((b) => [b.key, b.layer])).toEqual([
+      ["web", "Web"],
+      ["web-2", "web"],
+      ["design-2", "Design"],
+      ["web-2-2", "web 2"],
+    ])
+    const split = planBundles(
+      [...angleList, { id: "x", layer: "web" }],
+      [
+        ...fileList,
+        {
+          angle: "x",
+          file: "claims/x.json",
+          claims: [{ id: "x-1", statement: "s", absence: false }],
+        },
+      ],
+      1
+    )
+    const keys = split.map((b) => b.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(keys).not.toContain("design")
+  })
+
   it("refuses a claim file for an angle the design does not have", () => {
     const { files } = readClaimFiles(claimsDir)
     expect(() => planBundles(angles.slice(1), files)).toThrow(
