@@ -145,6 +145,7 @@ actor 별로 묶었지만 번호는 전체에서 이어진다. 번호는 다른 
 | 토큰 사이드카 | DESIGN.md 와 바이트 일치 | `pnpm tokens:check` |
 | 색 대조 | OKLCH↔hex, 프리뷰↔DESIGN.md | `pnpm audit:oklch` |
 | 갱신일 | 이 브랜치가 바꾼 항목의 갱신일 | `pnpm check:last-updated` |
+| 규칙 사본 | 같은 규칙을 적은 사본이 함께 바뀌었는지 | `pnpm check:rule-copies` |
 | 빌드 | OG 이미지 생성 + 사이트 빌드 | `pnpm build` |
 
 게이트 목록의 정본은 CI 설정과 CLAUDE.md 다. 성능(LCP)과 접근성(WCAG)은 지향할 뿐 게이트가 없다.

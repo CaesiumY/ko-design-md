@@ -17,8 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Checkout reads the code; the date check reads the PR behind a squash
-    # commit on a push to main.
+    # Checkout reads the code; the date and rule copy checks read the PR behind
+    # a squash commit on a push to main.
     permissions:
       contents: read
       pull-requests: read
@@ -88,6 +88,14 @@ jobs:
           BASE_REF: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before || 'HEAD~1' }}
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm check:last-updated --base "$BASE_REF"
+
+      - name: Check copies of one rule changed together
+        # The base and the token as in the step above: the token is read only on
+        # a push to main, for a squash commit that lost a `Copies-Checked` trailer.
+        env:
+          BASE_REF: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before || 'HEAD~1' }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm check:rule-copies --base "$BASE_REF"
 
       # A sidecar is generated FROM its md, so the two drifting apart means the
       # site serves stale tokens. That is not hypothetical: wanted lost 51 colors
