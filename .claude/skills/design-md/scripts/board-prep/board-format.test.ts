@@ -266,6 +266,15 @@ describe("artboard format check", () => {
     expect(checkArtboardFormat(html)).toEqual(messages)
   })
 
+  it("reads a url() between two strings that hold comment marks", () => {
+    const html = withHead(
+      `<style>.a{content:"/*"}.b{background:url(https://x.test/a.png)}.c{content:"*/"}</style>`
+    )
+    expect(checkArtboardFormat(html)).toEqual([
+      `a url(https://x.test/a.png): ${NETWORK}`,
+    ])
+  })
+
   it("does not read a url() inside a CSS comment", () => {
     const html = withHead(
       `<style>/* was url(https://x.test/old.png) */ .a{color:red}</style>`

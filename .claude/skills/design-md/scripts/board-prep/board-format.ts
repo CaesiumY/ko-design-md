@@ -42,11 +42,21 @@ const CSS_URL =
 // after them), or a backslash and any other character but a line break.
 const CSS_ESCAPE = /\\(?:([0-9A-Fa-f]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g
 
+// A CSS string (kept: a `/*` in it opens no comment) or a comment. A string
+// ends at its quote or at a line break.
+const CSS_STRING_OR_COMMENT =
+  /("(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/g
+
 // CSS as the browser tokenizes it: comments gone, escapes undone, so that
 // `u\72l(` is `url(` and `@\66ont-face` is `@font-face`. A script's text has
 // no CSS comments to drop, as its `/*` may stand in a string.
 function decodedCss(text: string, comments: boolean): string {
-  const bare = comments ? text.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, " ") : text
+  const bare = comments
+    ? text.replace(
+        CSS_STRING_OR_COMMENT,
+        (all, string?: string) => string ?? " "
+      )
+    : text
   return bare.replace(CSS_ESCAPE, (_, hex: string | undefined, char = "") => {
     if (hex === undefined) return char
     const code = parseInt(hex, 16)
