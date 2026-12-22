@@ -128,10 +128,9 @@ test.describe("상세 페이지 조회수", () => {
     store,
   }) => {
     store.behave("hang")
-    const started = Date.now()
-    await 세는_요청_받기(ui, TOSS)
-    // Well under Playwright's own waits, with room for a busy machine.
-    expect(Date.now() - started).toBeLessThan(4_000)
+    const counted = await 세는_요청_받기(ui, TOSS)
+    // The request alone, not the page load; the slack is for a busy machine.
+    expect(counted.request().timing().responseStart).toBeLessThan(2_500)
     await 조회수만_숨음_확인(ui, TOSS)
   })
 
