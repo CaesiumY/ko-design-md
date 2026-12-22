@@ -303,7 +303,8 @@ const MACHINE_ENDPOINTS: ReadonlyArray<RegExp> = [
 // (the framework default; this repo sets no router basepath or custom base).
 // Those calls send non-HTML Accept values, so without this prefix the module
 // would answer them with a 404 or 406. The app's own are in
-// src/lib/view-counts.functions.ts. Setting a router basepath would move that mount and needs this list revisited.
+// src/lib/view-counts.functions.ts. Setting a router basepath would move that
+// mount and needs this list revisited.
 const ASSET_PREFIXES = ["/assets/", "/logos/", "/og/", "/preview/", "/_"]
 
 // The mounts under `/_` that are known to answer for themselves. A GET server
