@@ -241,7 +241,7 @@ cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/c
 장 목록(`boards.json`), 보드 명세(`brief.md`), 값 정본, 장 목록의 아트보드 전부를 읽어 `board-review/` 에 두 파일을 쓴다.
 
 - `review-args.json`: 일감 목록. 원자료 대조는 값 정본의 층(`layer`)마다 한 갈래(`source_parts`, 층의 key 와 공개 주소). 값 정본 대조와 화면 품질은 장 번호 순으로 두 장씩 한 갈래(`value_groups`, `visual_groups`). 정책 대조가 특히 볼 장(결정, 로고), 집계를 싣는 장(대표, 결정), 화면 재현 장, 동작하는 장(컴포넌트와 `is_interactive`)의 이름. `agents` 는 한 회차가 돌리는 검수 에이전트 수다(합치기는 빼고).
-- `board-values.json`: 장마다 그 장이 이름을 적은 값 정본 key(`keys`)와, 장에 있는데 값 정본의 `value`, `props` 에도 보드 장식 색 목록에도 없는 색(`not_in_ledger`). 색은 hex 만 읽고, 카드(`article`, `li`, `tr`, `figure`, `data-card` 를 단 요소)마다 한 번 적는다. `where` 는 카드의 제목이고, 카드에 `(가정)` 표지가 있으면 `marked` 가 true 다. `<helmet>`, `<style>` 과 주석의 색은 세지 않고, 로직(`renderVals`)이 계산한 색은 `where` 를 `renderVals` 로 적는다. 장식 색 목록은 보드 명세의 "(3)" 을 단 제목부터 "(4)" 를 단 제목 앞까지의 hex 다.
+- `board-values.json`: 장마다 그 장이 이름을 적은 값 정본 key(`keys`, 화면 글과 로직(`renderVals`) 스크립트의 글에서 찾는다)와, 장에 있는데 값 정본의 `value`, `props` 에도 보드 장식 색 목록에도 없는 색(`not_in_ledger`). 색은 hex 만 읽고, 카드(`article`, `li`, `tr`, `figure`, `data-card` 를 단 요소)마다 한 번 적는다. `where` 는 카드의 제목이고, 카드에 `(가정)` 표지가 있으면 `marked` 가 true 다. `<helmet>`, `<style>` 과 주석의 색은 세지 않고, 로직(`renderVals`)이 계산한 색은 `where` 를 `renderVals` 로 적는다. 장식 색 목록은 보드 명세의 "(3)" 을 단 제목부터 "(4)" 를 단 제목 앞까지의 hex 다.
 
 종료 코드의 뜻:
 

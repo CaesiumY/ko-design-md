@@ -164,6 +164,15 @@ describe("boardValues", () => {
     expect(boardValues(html, kbLedger(), []).not_in_ledger).toEqual([])
   })
 
+  it("finds a ledger key the board's script carries in its data", () => {
+    const html = `<x-dc><p>{{ item.key }}</p></x-dc><script type="text/x-dc">
+class Component extends DCLogic { renderVals() { return { items: [{ key: "web.desktop.color.surface.f2" }] } } }
+</script>`
+    expect(boardValues(html, kbLedger(), []).keys).toEqual([
+      "web.desktop.color.surface.f2",
+    ])
+  })
+
   it("reads a colour the board's script computes, with no card", () => {
     const html = `<x-dc><p>a</p></x-dc><script type="text/x-dc">
 class Component extends DCLogic { renderVals() { return { bg: "#ABCDEF" } } }

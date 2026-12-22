@@ -167,8 +167,12 @@ export function boardValues(
       }
     }
   }
-  for (const script of document.querySelectorAll('script[type="text/x-dc"]'))
+  // The board's data (renderVals) carries values and keys the markup shows
+  // through `{{ … }}`.
+  for (const script of document.querySelectorAll('script[type="text/x-dc"]')) {
     add(script.textContent, "renderVals", false)
+    boardText += ` ${script.textContent}`
+  }
   const ledgerKeys = new Set(ledger.entries.map((entry) => entry.key))
   const keys = [
     ...new Set(
