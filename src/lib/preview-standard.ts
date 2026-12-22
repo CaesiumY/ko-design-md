@@ -14,12 +14,11 @@ import type { TitledZone } from "./preview-zones"
 
 // The preview standard (ADR 0015) as far as a machine can hold a preview to
 // it: the frame's markup and stylesheet (ADR 0017) and the order and names of
-// the zones. It reads the served document's text, and takes the one thing it
-// asks of rendered styles, which hidden input shows no focus, from its caller
-// (`preview-focus-floor.ts`). Like the
-// validator it serves (`preview-validator.ts`, which calls this and decides
-// whether a finding blocks or warns), it has no dependency beyond the shared
-// HTML walk.
+// the zones. It reads the served document's text. The one thing it asks of
+// rendered styles, which hidden input shows no focus, its caller hands it
+// (`preview-focus-floor.ts`). Like the validator it serves
+// (`preview-validator.ts`, which calls this and decides whether a finding
+// blocks or warns), it has no dependency beyond the shared HTML walk.
 //
 // What it does not ask, because the answer is a reading of the entry's
 // DESIGN.md and not of the preview: whether a zone that is absent was right to

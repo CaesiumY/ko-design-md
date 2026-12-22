@@ -284,7 +284,7 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   by `for`), the frame cannot reach it: ring
   what you draw on focus yourself, as the same floor and not a brand response, under the same two
   conditions (a defined focus style wins; one that is no outline or sits on another element turns
-  your ring off). The machine gate stops a hidden input with neither the mark nor such a ring.
+  your ring off). The machine gate stops a hidden input with neither the mark nor such a rule.
   Either way, when the defined focus style cannot be seen in some state (a brand hairline on a
   control filled with brand once it is on), add the floor in that state only, inside the drawn
   element and in the design.md's own colour tokens: an inset line, or the defined line made
