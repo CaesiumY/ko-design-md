@@ -52,6 +52,7 @@ const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
   "linked.css": join("scripts", "fixtures", "font-usage-linked.css"),
 }
+const CELL_FILE = join("scripts", "fixtures", "cell-overflow.html")
 /** A site root of its own, so the sweep's loop runs on it as on the catalogue. */
 const OVERFLOW_ROOT = join("scripts", "fixtures", "page-overflow")
 const ORACLE_URL_PATH = "/__oracle/preview.html"
@@ -1571,6 +1572,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
   const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
+  const cellFixture = readFileSync(join(root, CELL_FILE), "utf8")
   const fontSheets = Object.fromEntries(
     Object.entries(FONT_SHEET_FILES).map(([name, file]) => [
       name,
@@ -1745,6 +1747,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
       `fixture: ${CANVAS_STOP_FILE} (${canvasStopFixture.length} bytes, synthetic)`
     )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
+    lines.push(`fixture: ${CELL_FILE} (${cellFixture.length} bytes, synthetic)`)
     lines.push(`fixture: ${OVERFLOW_ROOT} (synthetic)`)
     const base = `http://127.0.0.1:${server.port}`
     for (const current of VARIANTS) {
@@ -1938,6 +1941,32 @@ export async function selfCheck(root: string): Promise<CheckResult> {
 
     // Once, not per variant: the reading does not scroll.
     variant = defined(VARIANTS[0], "the first variant")
+    heading("parts that leave their cell, and parts that do not")
+    server.setOracle(cellFixture)
+    const { cells } = await measureOne(
+      context,
+      page,
+      `${base}${ORACLE_URL_PATH}?fixture=cell-overflow`,
+      {
+        slug: "oracle-cells",
+        theme: "light",
+        width: ORACLE_WIDTH,
+        withHover: false,
+      }
+    )
+    const left = cells.overflows.map(
+      (o) => `${o.label}: ${o.element} ${o.side} ${o.px}px`
+    )
+    const wantLeft = [
+      "Right: div.seg.past-right right 18px",
+      "Left: div.badge.past-left left 6px",
+    ]
+    note(
+      cells.cells === 7 && left.join("; ") === wantLeft.join("; "),
+      `of 7 cells, the parts that leave are "${wantLeft.join("; ")}"` +
+        ` (read ${cells.cells} cells: ${left.join("; ") || "none"})`
+    )
+
     heading("a page wider than its viewport, and one that only looks it")
     const { overflows, screens } = await readScreens({
       slugs: ["oracle-fits", "oracle-wide"],

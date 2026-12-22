@@ -15,6 +15,7 @@ import { totalsBySlug } from "./contrast-report"
 import { describeCulprits } from "./page-overflow"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
+import type { CellOverflow, CellResult } from "./cell-overflow"
 import type { PageOverflow } from "./page-overflow"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
@@ -43,12 +44,21 @@ export const STAGED_UNUSED_FONT_RULE = "render-unused-font"
  */
 export const STAGED_OVERFLOW_RULE = "render-page-overflow"
 
+/**
+ * The item for a part that leaves its cell while the page itself fits.
+ *
+ * A `warn` that buys the author another pass whatever the score, as the thin
+ * preview does; SKILL.md 9c decides that by how the item's `section` starts.
+ */
+export const STAGED_CELL_OVERFLOW_RULE = "render-cell-overflow"
+
 /** Every rule this stage writes. */
 const RENDER_RULES: ReadonlySet<string> = new Set([
   STAGED_CONTRAST_RULE,
   STAGED_THIN_RULE,
   STAGED_UNUSED_FONT_RULE,
   STAGED_OVERFLOW_RULE,
+  STAGED_CELL_OVERFLOW_RULE,
 ])
 
 /** The envelope's `tool` when there is no 9a2 report to join. */
@@ -107,6 +117,8 @@ export interface ObservedRender {
     unusedFonts: Array<string>
     /** Every width and theme the page overflowed at. Empty when it fits. */
     overflow: Array<PageOverflow>
+    /** Every part that left its cell, or why none was looked for. */
+    cellOverflow: CellResult
   }
 }
 
@@ -231,12 +243,22 @@ function overflowIssue(o: PageOverflow): MachineIssue {
   }
 }
 
+function cellOverflowIssue(o: CellOverflow): MachineIssue {
+  return {
+    severity: "warn",
+    rule: STAGED_CELL_OVERFLOW_RULE,
+    section: `cell overflow — ${o.slug} ${o.theme} @${o.width}px, "${o.label}"`,
+    fix: `In the cell labelled "${o.label}", \`${o.element}\` passes the cell's ${o.side} border by ${o.px}px at ${o.width}px. Keep the demo inside its cell: let a control group shrink or wrap (max-width: 100% with min-width: 0 on it and its children, or flex-wrap), give a row that is meant to scroll its own overflow-x: auto, or use a wide cell. A layout fix belongs in the shared rules, not duplicated per theme scope.`,
+  }
+}
+
 export function observedRender(
   deduped: Array<DedupedFinding>,
   swept: SweepShape,
   max: number = MAX_RENDER_ISSUES,
   unusedFonts: ReadonlyArray<string> = [],
-  overflow: ReadonlyArray<PageOverflow> = []
+  overflow: ReadonlyArray<PageOverflow> = [],
+  cellOverflow: CellResult = { places: [] }
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
     deduped.filter((f) => f.verdict === verdict).length
@@ -270,6 +292,9 @@ export function observedRender(
     ...(thin === null ? [] : [thin]),
     ...(unused === null ? [] : [unused]),
     ...overflow.map(overflowIssue),
+    ...("places" in cellOverflow
+      ? cellOverflow.places.map(cellOverflowIssue)
+      : []),
     ...contrast,
   ]
   return {
@@ -289,6 +314,7 @@ export function observedRender(
         textElements,
         unusedFonts: [...unusedFonts],
         overflow: [...overflow],
+        cellOverflow,
       },
     },
     issues,
@@ -315,7 +341,13 @@ function renderClause(render: RenderBlock): string {
     o.overflow.length > 0
       ? `; page overflow at ${o.overflow.length} place(s)`
       : ""
-  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}`
+  const cells =
+    "skipped" in o.cellOverflow
+      ? `; cell overflow not measured (${o.cellOverflow.skipped.reason})`
+      : o.cellOverflow.places.length > 0
+        ? `; cell overflow at ${o.cellOverflow.places.length} place(s)`
+        : ""
+  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}`
 }
 
 export function mergeIntoMachineReport(

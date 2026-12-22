@@ -140,3 +140,14 @@ or less gets, so exactly one of the swept screens is too wide: dark at 375px, by
 off the left edge, and a box one pixel past the right edge. No shipped preview
 can pin this, since a reader that finds nothing prints what a clean catalogue
 prints.
+
+## `cell-overflow.html`
+
+A synthetic document under the same rule (#769): seven cells 300px wide. Two hold
+a part that leaves, the first by 18px past the right border and the second by
+6px past the left. The other five hold what must not count: a part that ends in
+the cell's padding, one exactly 1px past the border, one inside a row that
+scrolls, one cut off by `overflow-x: hidden`, and one whose shadow and outline
+alone leave. The first part's child reaches just as far, so naming it instead of
+its parent fails too. The CI sweep does not judge cells; the self-check holds the
+reading the onboarding loop relies on.
