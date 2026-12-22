@@ -69,7 +69,7 @@ export interface PreviewValidationInput {
   // Required, so a caller cannot leave it out and switch that rule off without
   // the compiler noticing; a caller with no templates passes `[]`.
   variantAnchors: ReadonlyArray<VariantAnchor>
-  // The hidden inputs with no visible focus, of both themes — see
+  // The hidden inputs `unringedInputs` finds, of both themes — see
   // `PreviewHalves.unringedInputs`. Required for the same reason.
   unringedInputs: ReadonlyArray<string>
   designMdRaw: string

@@ -53,7 +53,7 @@ export interface PreviewHalves {
   served: Array<ServedDocument>
   /** What each dark variant swaps — see `readVariantAnchors`. Empty under the split layout. */
   variantAnchors: Array<VariantAnchor>
-  /** The hidden inputs whose keyboard focus shows in neither way, of both halves, each once. */
+  /** The hidden inputs `unringedInputs` finds in either half, each once. */
   unringedInputs: Array<string>
 }
 
