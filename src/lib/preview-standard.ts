@@ -1047,7 +1047,8 @@ export function previewStandardProblems(
   // that points at it does. The element right after a radio, where the shape of
   // a hidden one is drawn, counts only when it names one after every radio of a
   // group of two or more: what follows the last radio alone may be no shape of
-  // its. So a real radio group in a tab's panel is still stopped when an
+  // its. A picture or a group the shared script runs is never such a shape. So
+  // a real radio group in a tab's panel is still stopped when an
   // element further out names the tab bar. A role is read as a browser reads
   // it (`effectiveRole`).
   function checkChoiceGroups(tree: ReadonlyArray<El>): void {
@@ -1068,6 +1069,8 @@ export function previewStandardProblems(
       countIn(el.children)
       return options >= 2
     }
+    const isPassedBy = (el: El): boolean =>
+      isImageRole(el.attrs.get("role")) || runsOptions(el)
     const groups: Array<string> = []
     const radioInTabs = new Map<string, boolean>()
     const shapesNameTabs = new Map<string, Array<boolean>>()
@@ -1079,7 +1082,7 @@ export function previewStandardProblems(
     })
     const walk = (els: ReadonlyArray<El>, around: ReadonlyArray<El>): void => {
       for (const [at, el] of els.entries()) {
-        if (isImageRole(el.attrs.get("role")) || runsOptions(el)) continue
+        if (isPassedBy(el)) continue
         const role = effectiveRole(el.attrs.get("role")) ?? ""
         if (CHOICE_ROLES.has(role) && (role === "tablist" || !holdsRadio(el))) {
           groups.push(describe(el))
@@ -1097,7 +1100,7 @@ export function previewStandardProblems(
           const next = els.at(at + 1)
           shapesNameTabs.set(name, [
             ...(shapesNameTabs.get(name) ?? []),
-            next !== undefined && namesTabOrSegment(next),
+            next !== undefined && !isPassedBy(next) && namesTabOrSegment(next),
           ])
         }
         walk(el.children, [...around, el])
