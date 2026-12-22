@@ -134,6 +134,10 @@ describe("artboard format check", () => {
       `<picture><source srcset=https://brand.test/a.webp><img src="/_blob/a" alt=""></picture>`,
       "https://brand.test/a.webp",
     ],
+    [
+      `<img src="/_blob/a" srcset="/_blob/metadata:x.png 1x, https://evil.example/a.png 2x" alt="">`,
+      "https://evil.example/a.png",
+    ],
   ])("blocks an address outside /_blob/ in %s", (markup, address) => {
     const html = sample.replace("<header", `${markup}<header`)
     expect(checkArtboardFormat(html)).toEqual([
@@ -192,11 +196,12 @@ describe("artboard format check", () => {
     ])
   })
 
-  it("blocks a data: candidate after a comma in a srcset", () => {
-    const html = sample.replace(
-      "<header",
-      `<img src="/_blob/a" srcset="/_blob/a 1x,data:image/png;base64,AAAA 2x" alt=""><header`
-    )
+  it.each([
+    `<img src="/_blob/a" srcset="/_blob/a 1x,data:image/png;base64,AAAA 2x" alt="">`,
+    `<img src="/_blob/a" srcset="/_blob/a 1x, data:image/png;base64,AAAA 2x" alt="">`,
+    `<img src="/_blob/a" srcset="/_blob/metadata:x.png 1x, data:image/png;base64,AAAA 2x" alt="">`,
+  ])("blocks a data: candidate after a comma in the srcset %s", (markup) => {
+    const html = sample.replace("<header", `${markup}<header`)
     expect(checkArtboardFormat(html)).toEqual([
       "a data: URI: the board writes no file contents into the html",
     ])

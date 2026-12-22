@@ -230,6 +230,25 @@ describe("merging and adoption", () => {
   )
 
   it(
+    "sends back a bundle whose verdict is none of the five words",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      layOut()
+      const file = join(round1, "verify/type-reach.json")
+      const written = readJson(file)
+      written.verdicts[0].verdict = "확인되지 않음"
+      putJson(file, written)
+      const r = step("adopt", "--round", "1")
+      expect(r.status, r.out).toBe(3)
+      expect(r.out).toContain(
+        "[research] PROBLEM verify/type-reach.json: entry 1 needs a cluster_id and a verdict of 확인, 정정, 반증, 미확인 or 미검토"
+      )
+      expect(r.out).toContain("RERUN_BUNDLES: type")
+      expect(existsSync(join(round1, "adopted.json"))).toBe(false)
+    }
+  )
+
+  it(
     "writes the KB adoption table, then skips",
     { timeout: CLI_TIMEOUT },
     () => {

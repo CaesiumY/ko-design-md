@@ -35,7 +35,8 @@ const LOADED = new Set([
 ])
 // `url(` not in a script's `new URL(`, up to its closing bracket or, when it
 // never closes, to the end of its declaration, rule or text, where the
-// browser also ends it.
+// browser also ends it. An unquoted address with a `;` in it is cut there,
+// so a message names only its part before the `;`.
 const CSS_URL =
   /(?<!\bnew\s+)\burl\(\s*(["']?)(.*?)(?:\1\s*\)|\1?\s*(?=[;}\n]|$))/gi
 // A CSS escape: a backslash and up to six hex digits (and one white space
@@ -76,9 +77,10 @@ const allowedOrReported = (address: string, fontRuleReads: boolean) =>
 // The candidates of a srcset, each its address without the width or density.
 // An address with a comma is cut there and so is not an upload address.
 // A data: URI has commas of its own, and its own check below: the candidates
-// are read up to the first one.
+// are read up to the first one that starts a candidate, so a `data:` inside
+// a name (`/_blob/metadata:x.png`) cuts nothing.
 function srcsetAddresses(srcset: string): Array<string> {
-  const data = srcset.search(/data:/i)
+  const data = srcset.search(/(?:^|[\s,])data:/i)
   return (data < 0 ? srcset : srcset.slice(0, data))
     .split(",")
     .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")

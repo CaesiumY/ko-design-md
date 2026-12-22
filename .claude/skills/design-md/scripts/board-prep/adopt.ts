@@ -16,9 +16,8 @@ export const ADOPTION_RULE =
 const FIELDS = ["statement", "value", "kind"] as const
 type Field = (typeof FIELDS)[number]
 
-/** A verdict is read by the name its text starts with; any other is 미확인. */
-const NAMES = ["확인", "정정", "반증", "미검토"] as const
-type VoteName = (typeof NAMES)[number] | "미확인"
+const NAMES = ["확인", "정정", "반증", "미확인", "미검토"] as const
+type VoteName = (typeof NAMES)[number]
 
 export type Status = "채택" | "정정 채택" | "반증" | "미확인"
 
@@ -111,8 +110,19 @@ export interface AdoptionTable {
   unverified: Array<AdoptedRow>
 }
 
-const nameOf = (verdict: string): VoteName =>
-  NAMES.find((name) => verdict.trim().startsWith(name)) ?? "미확인"
+// A verdict is one of the five names, alone or with a note after a `.`, `:`,
+// `;`, `,` or `(`. A name with more words after it (확인 불가, 확인되지 않음)
+// is no vote of that name: here it counts as 미확인, and readRound sends the
+// bundle back.
+const voteName = (verdict: string): VoteName | undefined => {
+  const text = verdict.trim()
+  return NAMES.find(
+    (name) =>
+      text.startsWith(name) && /^(?:$|[.:;,(])/.test(text.slice(name.length))
+  )
+}
+
+const nameOf = (verdict: string): VoteName => voteName(verdict) ?? "미확인"
 
 const text = (v: unknown) => (typeof v === "string" ? v : "")
 
@@ -349,8 +359,10 @@ export function readRound(
             name,
             list,
             (v) =>
-              typeof v.cluster_id === "string" && typeof v.verdict === "string",
-            "a cluster_id and a verdict"
+              typeof v.cluster_id === "string" &&
+              typeof v.verdict === "string" &&
+              voteName(v.verdict) !== undefined,
+            "a cluster_id and a verdict of 확인, 정정, 반증, 미확인 or 미검토"
           ),
         },
       ]

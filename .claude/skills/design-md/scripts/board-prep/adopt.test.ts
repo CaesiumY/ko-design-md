@@ -153,6 +153,31 @@ describe("adoption, on cases the KB input lacks", () => {
     expect(row?.status).toBe("미확인")
   })
 
+  it.each(["확인되지 않음", "확인 불가", "정정할 것 없음", "반증 없음"])(
+    "counts no vote for a verdict that only starts with a name: %s",
+    (word) => {
+      const input = small()
+      input.verdicts = input.verdicts.map((file) =>
+        file.lens !== "value"
+          ? file
+          : {
+              ...file,
+              verdicts: file.verdicts.map((v) =>
+                v.cluster_id === "web-c2" ? { ...v, verdict: word } : v
+              ),
+            }
+      )
+      const row = rowOf(adoptRound(input), "web-c2")
+      expect(row?.tally).toEqual({
+        confirm: 1,
+        corrected: 0,
+        refute: 0,
+        unchecked: 0,
+      })
+      expect(row?.status).toBe("미확인")
+    }
+  )
+
   it("uses no rewrite written under a verdict other than 정정", () => {
     const row = rowOf(adoptRound(small()), "web-c3")
     expect(row?.statement).toBe("web-c3 묶음 문장")
