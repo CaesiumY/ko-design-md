@@ -25,7 +25,7 @@
   - `cell_result = skipped` → `칸 넘침: ⏭ 재지 않음 — {reason}`
 - Drawn values (Stage 9a3's table, compared in the final review) — pick the line by state:
   - `values_result = compared` → `그려진 값 대조: {mark} 문서의 컴포넌트 {documented}개 가운데 {marked}개를 맞대 봄, 남은 지적 {n}건`, with the counts from `render.observed.componentValues.marks`, `{n}` the final review's items whose `section` starts with `render values —`, and `{mark}` `✅` only when `{n}` is 0, else `⚠️`. When `omitted` in the same field is above 0, add `(표에서 뺀 안쪽 줄 {omitted}개)`
-  - `values_result = unmarked` → `그려진 값 대조: ⚠️ 컴포넌트 표시가 하나도 없어 맞대지 못함`
+  - `values_result = unmatched` → `그려진 값 대조: ⚠️ 문서의 컴포넌트 {documented}개와 이름이 맞는 표시가 없어 맞대지 못함`. When `unknown` in `marks` is not empty, add `(문서에 없는 이름의 표시: {unknown})`
   - `values_result = skipped` → `그려진 값 대조: ⏭ 재지 않음 — {reason}`
 
   Neither of the last two may read as "no difference": nothing was compared. The items themselves go in the warn list below, with their `fix`.
