@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Synthetic: what the component value reading must and must not list. -->
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --ink: rgb(10, 20, 30);
+      }
+      [data-theme="dark"] {
+        --ink: rgb(200, 210, 220);
+      }
+      body {
+        margin: 0;
+        font: 400 16px / 24px sans-serif;
+        color: var(--ink);
+      }
+      .bar {
+        box-sizing: border-box;
+        width: 200px;
+        height: 48px;
+        border-bottom: 2px solid;
+        background: rgb(1, 2, 3);
+      }
+      .cell {
+        padding: 0 30px;
+        border-radius: 4px;
+        font: 700 14px / 20px sans-serif;
+      }
+      .cell:hover {
+        padding: 0 99px;
+      }
+      .only-dark {
+        color: rgb(9, 9, 9);
+      }
+      .tag {
+        display: block;
+      }
+      .gone {
+        display: none;
+      }
+    </style>
+    <script defer src="/preview/_runtime/iframe.js"></script>
+  </head>
+  <body>
+    <p>unmarked</p>
+    <div class="bar" data-component="menu  bar">
+      <template data-theme-variant="dark" data-theme-op="insert"
+        ><div class="cell only-dark">D</div></template
+      >
+      <div class="cell on extra">A<br />B</div>
+      <div class="gone">hidden</div>
+      <svg class="icon" width="8" height="8"><path d="M0 0h8v8z" /></svg>
+      <span class="wrap"><b data-component="badge">N</b></span>
+      <template data-theme-variant="dark" data-theme-op="insert"
+        ><span class="tag only-dark">new</span></template
+      >
+      <span class="tag">day</span
+      ><template data-theme-variant="dark"><span class="tag">night</span></template>
+      <span class="tag two">day<i class="label">1</i></span
+      ><template data-theme-variant="dark"
+        ><span class="tag two">night<i class="only-dark">!</i></span></template
+      >
+      <span class="tag three">day</span
+      ><template data-theme-variant="dark"
+        ><span class="tag three only-dark">new</span><span class="tag three">night</span></template
+      >
+    </div>
+  </body>
+</html>

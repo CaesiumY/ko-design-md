@@ -81,3 +81,67 @@ export async function 토큰_색(page: Page, name: string) {
     return colour
   }, name)
 }
+
+/**
+ * Windows high contrast and the like: the browser erases every box-shadow.
+ * The forced palette follows the system's scheme, not the preview's theme.
+ */
+export async function 강제_색상_모드(
+  page: Page,
+  colorScheme: "light" | "dark"
+) {
+  await page.emulateMedia({ forcedColors: "active", colorScheme })
+}
+
+/**
+ * Turns the control on or off without a press. A radio button turned off
+ * leaves its whole group off, which is when Tab reaches one that is off.
+ */
+export async function 켬_상태로_두기(input: Locator, on: boolean) {
+  await input.evaluate((el, checked) => {
+    if (!(el instanceof HTMLInputElement)) throw new Error("not an input")
+    if (el.type === "radio")
+      for (const radio of document.querySelectorAll<HTMLInputElement>(
+        `input[type="radio"][name="${CSS.escape(el.name)}"]`
+      ))
+        radio.checked = false
+    el.checked = checked
+  }, on)
+}
+
+/** The element drawn right after the input. */
+export const 그린_모양 = (input: Locator): Locator =>
+  input.locator("xpath=following-sibling::*[1]")
+
+/**
+ * The outline of a shape, and the background it is seen against: the shape's
+ * own for an outline inside its edge, what lies behind the shape for one
+ * outside it.
+ */
+export async function 모양_윤곽선(shape: Locator) {
+  return shape.evaluate((el) => {
+    const style = getComputedStyle(el)
+    const offset = Number.parseFloat(style.outlineOffset)
+    const width = Number.parseFloat(style.outlineWidth)
+    const place =
+      offset >= 0 ? "outside" : offset + width <= 0 ? "inside" : "across"
+    const backdropOf = (from: Element | null): string => {
+      for (let at = from; at !== null; at = at.parentElement) {
+        const colour = getComputedStyle(at).backgroundColor
+        // Forced colours keep the alpha and replace the rest. A background that
+        // lets through what is behind it computes to rgba(), an opaque one to
+        // rgb(), which is how the outline's own colour reads.
+        if (!colour.startsWith("rgba(")) return colour
+      }
+      throw new Error("no element behind the shape has a background")
+    }
+    return {
+      style: style.outlineStyle,
+      width,
+      place,
+      colour: style.outlineColor,
+      backdrop: backdropOf(place === "outside" ? el.parentElement : el),
+      shadow: style.boxShadow,
+    }
+  })
+}

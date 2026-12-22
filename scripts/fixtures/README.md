@@ -144,12 +144,27 @@ what a clean catalogue prints.
 ## `cell-overflow.html`
 
 A synthetic document under the same rule (#769), one 300px wide cell per case.
-What must count: a part 18px past the right border, one 6px past the left, and an
+What must count: a part 18px past the right border, one 6px past the left, an
 absolute menu 16px past the right whose `overflow-x: hidden` parent does not hold
-it, so does not cut it. What must not: a part that ends in the cell's padding, one
+it, so does not cut it, and a part whose `clip-path` parent is given a shape wider
+than itself. What must not: a part that ends in the cell's padding, one
 exactly 1px past the border, one inside a row that scrolls, one cut off by
-`overflow-x: hidden` or by paint containment, the same menu in a parent that does
-hold it, and one whose shadow and outline alone leave. The first part's child
+`overflow-x: hidden`, by paint containment or by a mask, the same menu in a parent that does
+hold it or that cuts it by a `clip-path`, and one whose shadow and outline alone
+leave. The first part's child
 reaches just as far, so naming it instead of its parent fails too. The CI sweep
 does not judge cells; the self-check holds the reading the onboarding loop relies
 on.
+
+## `component-values.html`
+
+A synthetic document for the component value table (#763), read in both themes. One
+marked bar holds a cell with a spacing and a radius of its own, a `display: none` box,
+a drawing with a shape in it, and a second marked component inside a plain wrapper.
+The dark theme puts a look-alike in ahead of the cell and ahead of the first tag, and
+swaps all three tags, the second for one with another child and the third for two alike. The self-check holds what is
+listed (not the hidden box, the line break, the shape or the text outside a mark, and the
+inner component under its own name only), that the padding is the one at rest and not
+the `:hover` one, and that each cell and tag has its own dark colour, but for two. The child
+inside the second tag has none, because its two halves are not built alike, and the third
+tag has none, because either of two could be it.

@@ -39,14 +39,24 @@ export function readCellOverflow(): CellReading {
       style.willChange
     )
 
+  // A shape or a mask cuts every descendant, however it is positioned. A shape
+  // with a negative offset reaches past its box, so is not taken to cut. Two are
+  // misread: one that reaches past only above and below (`inset(-8px 0)`) does
+  // cut the sides, and one drawn past the box in positive numbers
+  // (`polygon(0 0, 150% 0, …)`) may not.
+  const cutsByShape = (style: CSSStyleDeclaration): boolean =>
+    (style.clipPath !== "none" && !/[\s(]-[\d.]/.test(style.clipPath)) ||
+    (style.maskImage !== "none" && style.maskClip !== "no-clip")
+
   // Whatever sits between the element and the cell, the cell included, may cut
-  // the part off or put it behind a scroll, and then nobody sees it leave. Such
-  // a box does neither to a positioned part placed in a box further out, so the
-  // walk passes over the boxes that do not hold it.
+  // the part off or put it behind a scroll, and then nobody sees it leave.
+  // Overflow and containment do neither to a positioned part placed in a box
+  // further out, so for them the walk passes over the boxes that do not hold it.
   const isContained = (el: Element, cell: Element): boolean => {
     let { position } = getComputedStyle(el)
     for (let p = el.parentElement; p !== null; p = p.parentElement) {
       const style = getComputedStyle(p)
+      if (cutsByShape(style)) return true
       const holds =
         (position !== "absolute" && position !== "fixed") ||
         (position === "absolute" && style.position !== "static") ||
