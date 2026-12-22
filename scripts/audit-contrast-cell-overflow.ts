@@ -39,6 +39,10 @@ export function readCellOverflow(): CellReading {
       style.willChange
     )
 
+  // A shape cuts every descendant, however it is positioned.
+  const cutsByShape = (style: CSSStyleDeclaration): boolean =>
+    style.clipPath !== "none" || style.maskImage !== "none"
+
   // Whatever sits between the element and the cell, the cell included, may cut
   // the part off or put it behind a scroll, and then nobody sees it leave. Such
   // a box does neither to a positioned part placed in a box further out, so the
@@ -47,6 +51,7 @@ export function readCellOverflow(): CellReading {
     let { position } = getComputedStyle(el)
     for (let p = el.parentElement; p !== null; p = p.parentElement) {
       const style = getComputedStyle(p)
+      if (cutsByShape(style)) return true
       const holds =
         (position !== "absolute" && position !== "fixed") ||
         (position === "absolute" && style.position !== "static") ||

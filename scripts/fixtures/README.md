@@ -149,7 +149,8 @@ absolute menu 16px past the right whose `overflow-x: hidden` parent does not hol
 it, so does not cut it. What must not: a part that ends in the cell's padding, one
 exactly 1px past the border, one inside a row that scrolls, one cut off by
 `overflow-x: hidden` or by paint containment, the same menu in a parent that does
-hold it, and one whose shadow and outline alone leave. The first part's child
+hold it or that cuts it by a `clip-path`, and one whose shadow and outline alone
+leave. The first part's child
 reaches just as far, so naming it instead of its parent fails too. The CI sweep
 does not judge cells; the self-check holds the reading the onboarding loop relies
 on.
