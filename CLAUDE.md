@@ -59,9 +59,9 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 - 여러 줄 문서와 커밋 메시지는 인용 구분자 heredoc(`cat > f <<'EOF'`)으로 넘긴다. `node -e "…"` 나 `printf` 에
   큰따옴표로 넘기면 셸이 백틱 안 내용을 명령 치환해 통째로 날린다. PowerShell here-string `@'…'@` 을 Bash 에 쓰면
   리터럴 `@` 가 박히는 것도 같은 계열이다.
-- 같은 규칙을 여러 문서에 적은 자리는 `docs/rule-copies.md` 의 표에 묶여 있고, 일부만 바꾸면 `pnpm check:rule-copies` 가
-  막는다. 바뀐 뜻이 걸리는 사본을 함께 고친다. 나머지를 모두 읽었고 고칠 것이 없으면 커밋 메시지에
-  `Copies-Checked: <묶음 이름>` 트레일러를 단다.
+- `docs/rule-copies.md` 의 표에 묶음으로 적힌 사본(같은 규칙을 적은 자리)은 일부만 바꾸면 `pnpm check:rule-copies` 가 막는다.
+  바뀐 뜻이 걸리는 사본을 함께 고친다. 나머지를 모두 읽었고 고칠 것이 없으면 커밋 메시지에
+  `Copies-Checked: <묶음 이름>` 트레일러를 단다. 표에 없는 사본도 있으니 찾는 일은 `CODING_STANDARDS.md` 「사본」대로 한다.
 - 무관 파일 대량 재포맷은 별도 `style:` PR 로 분리한다.
 - 내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다. CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.

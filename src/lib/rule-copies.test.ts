@@ -207,6 +207,9 @@ describe("checkedGroups", () => {
     "Copies-Checked:",
     "Copies-Checked:\nfocus",
     "  Copies-Checked: focus",
+    "Copies-Checked: focus, 이유",
+    "Copies-Checked: focus(이유)",
+    "Copies-Checked: `focus`",
   ])("reads none in %j", (message) => {
     expect(checkedGroups(message)).toEqual([])
   })

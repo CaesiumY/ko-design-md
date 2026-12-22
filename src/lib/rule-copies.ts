@@ -145,8 +145,8 @@ export interface PartialChange {
  *
  * `broken` is the table and the markers not matching each other, which no
  * trailer waives. `partial` compares only the copies marked both now and at the
- * base: adding, removing or moving a copy to another file changes no wording
- * the others have to follow.
+ * base, so adding or removing one asks nothing of the others. A copy reworded
+ * while it is first marked or moved to another file is therefore not caught.
  */
 export function checkRuleCopies(input: {
   /** The text of the group table's document. */
@@ -224,6 +224,8 @@ export function checkedGroups(message: string): Array<string> {
  * Splits partial changes into waived and failed by the trailer, read from the
  * commits in range and else from the commits of the PR behind each commit that
  * touched the group's files (a squash commit can lose its PR's trailers).
+ * A merge commit's trailer counts too: resolving a conflict in a copy is one
+ * way to have read them.
  *
  * One trailer covers the group for the whole branch, because the check compares
  * the branch's end state with the base and not commit by commit. A copy edited

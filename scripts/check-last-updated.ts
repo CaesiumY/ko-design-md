@@ -132,18 +132,16 @@ async function main(): Promise<void> {
     // On a push to main the range is the one squash commit, whose author date
     // GitHub sets to the merge instant. There `changedOn` is the merge day, so
     // a PR dated yesterday and merged today fails as stale.
-    const touching = git(
-      "log",
-      "--format=%H %as",
-      "--no-merges",
-      `${base}..HEAD`,
-      "--",
-      file
-    )
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .map((l) => l.split(" "))
+    const touching = lines(
+      git(
+        "log",
+        "--format=%H %as",
+        "--no-merges",
+        `${base}..HEAD`,
+        "--",
+        file
+      )
+    ).map((l) => l.split(" "))
 
     // An uncommitted edit happened now, whatever the last commit says. Checking
     // the working tree is what makes this runnable before you commit. In the
