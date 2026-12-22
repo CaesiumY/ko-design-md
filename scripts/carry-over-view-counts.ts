@@ -7,7 +7,7 @@
 // from then on hits.sh counts nothing new, so what it holds is final. Never
 // call it from a build, a deployment or CI. It needs KV_REST_API_URL and
 // KV_REST_API_TOKEN of the store in the shell (it reads no .env file); a preview
-// works without them, but then cannot tell what was added before.
+// works without both, but then cannot tell what was added before.
 //
 // Running it again is safe, whatever happened to the last run: each entry's
 // addition and the record of it are one atomic step in the store
@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { Redis } from "@upstash/redis"
 import { formatViewCount } from "../src/lib/format-view-count"
 import { buildDoc } from "../src/lib/site-frontmatter"
+import { storeErrorKind } from "../src/lib/store-error"
 
 // The hash the site counts in (src/lib/view-count-store.server.ts), and the
 // record of what this command added to it, by slug.
@@ -84,6 +85,11 @@ export async function carryOver({
     return false
   }
 
+  if (slugs.length === 0) {
+    log("더할 항목이 없어 아무것도 쓰지 않았습니다.")
+    return false
+  }
+
   const totals = new Map<string, number>()
   let unreadable = 0
   for (const slug of slugs) {
@@ -96,23 +102,29 @@ export async function carryOver({
       log(`${slug}: hits.sh 를 읽지 못함 (${reason(error)})`)
     }
   }
-  if (unreadable > 0 || totals.size === 0) {
+  if (unreadable > 0) {
     log("hits.sh 의 숫자를 다 읽지 못해 아무것도 쓰지 않았습니다.")
     return false
   }
-
-  // The client's own retries stay on: a resent ADD_ONCE finds its record.
-  const redis =
-    store &&
-    new Redis({
-      ...store,
-      signal: () => AbortSignal.timeout(30_000),
-      enableAutoPipelining: false,
-    })
-  const read = async (key: string): Promise<Counts> =>
-    (await redis?.hgetall<Record<string, number>>(key)) ?? {}
+  if (totals.size === 0) {
+    log(
+      "hits.sh 에 기록이 있는 항목이 하나도 없어 아무것도 쓰지 않았습니다. 숫자를 읽는 주소가 바뀌었는지 확인하세요."
+    )
+    return false
+  }
 
   try {
+    // The client's own retries stay on: a resent ADD_ONCE finds its record.
+    const redis =
+      store &&
+      new Redis({
+        ...store,
+        signal: () => AbortSignal.timeout(30_000),
+        enableAutoPipelining: false,
+      })
+    const read = async (key: string): Promise<Counts> =>
+      (await redis?.hgetall<Record<string, number>>(key)) ?? {}
+
     const [views, carried] = [await read(VIEWS), await read(CARRIED)]
     if (!redis) log("저장소에 연결하지 않아, 이미 더했는지는 알 수 없습니다.")
     for (const [slug, total] of totals) {
@@ -144,7 +156,7 @@ export async function carryOver({
     log("모두 더했습니다.")
     return true
   } catch (error) {
-    log(`저장소에서 멈췄습니다: ${reason(error)}`)
+    log(`저장소에서 멈췄습니다: ${storeErrorKind(error)}`)
     log("다시 돌리면 남은 항목만 더합니다.")
     return false
   }
@@ -161,13 +173,19 @@ function catalogSlugs(): Array<string> {
     )
 }
 
-async function main(args: ReadonlyArray<string>): Promise<boolean> {
+/** The command line: its arguments, the shell and the catalog. */
+export async function main(args: ReadonlyArray<string>): Promise<boolean> {
   const unknown = args.filter((arg) => arg !== "--apply")
   if (unknown.length > 0) {
     console.error(`모르는 인자: ${unknown.join(" ")} (쓸 수 있는 것은 --apply)`)
     return false
   }
   const { KV_REST_API_URL: url, KV_REST_API_TOKEN: token } = process.env
+  if (!url !== !token) {
+    const missing = url ? "KV_REST_API_TOKEN" : "KV_REST_API_URL"
+    console.error(`${missing} 이 없습니다. 둘 다 넣거나 둘 다 빼야 합니다.`)
+    return false
+  }
   return carryOver({
     slugs: catalogSlugs(),
     apply: args.includes("--apply"),
