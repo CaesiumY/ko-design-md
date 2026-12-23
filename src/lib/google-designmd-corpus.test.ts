@@ -111,9 +111,15 @@ describe("catalog md, linted as the standard DESIGN.md", () => {
   })
 
   it("keeps every entry's heading order acceptable to the spec", () => {
-    for (const { slug } of docs) {
-      expect(rulesOf(slug), slug).not.toContain("section-order")
-    }
+    // Collected across the catalog before asserting: a spec release that gives a
+    // heading its own place can put several entries out of order at once, and
+    // stopping at the first would name only that one.
+    const outOfOrder = docs.flatMap(({ slug }) =>
+      reportOf(slug)
+        .findings.filter((f) => f.rule === "section-order")
+        .map((f) => `${slug}: ${f.message}`)
+    )
+    expect(outOfOrder).toEqual([])
   })
 
   it("records which entries still lack a token literally named `primary`", () => {

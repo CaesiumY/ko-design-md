@@ -10,7 +10,7 @@
 
 카탈로그 섹션 순서는 Google 이 발행한 DESIGN.md 명세
 (`github.com/google-labs-code/design.md`, 버전 `alpha`) 의 정규 순서와 어긋나지
-않는다. 명세의 8개 섹션은 **전부 optional** 이고, 순서 검사도 명세가 아는 섹션만
+않는다. 명세의 섹션은 **전부 optional** 이고, 순서 검사도 명세가 아는 섹션만
 추려서 보므로 카탈로그 고유 섹션이 사이에 끼어도 문제가 없다.
 
 | 카탈로그 섹션 | 명세 정규명 | 관계 |
@@ -21,6 +21,7 @@
 | `Spacing` · `Rounded` | `Layout` | **의도적 분리.** 명세는 한 섹션이지만 카탈로그는 둘로 나눈다. 토큰은 frontmatter `spacing:`·`rounded:` 키가 가르므로 헤딩을 합쳐도 추출은 안 깨지지만, `REQUIRED_SECTIONS` 가 두 헤딩을 모두 요구해 `missing-section` 으로 막힌다 |
 | `Elevation & Depth` | `Elevation & Depth` | 동일 |
 | `Shapes` | `Shapes` | 동일 |
+| `Motion` (선택) | `Motion & Micro-interaction` | 명세가 0.5.0 부터 인정하는 **별칭**. 쓰면 `Shapes` 와 `Components` 사이에 둔다 |
 | `Components` | `Components` | 동일 |
 | `Do's and Don'ts` | `Do's and Don'ts` | 동일 |
 | `Responsive Behavior` · `Known Gaps` · `References` | — | 카탈로그 고유. 명세는 모르는 헤딩이지만 **결함으로 잡지 않는다** |

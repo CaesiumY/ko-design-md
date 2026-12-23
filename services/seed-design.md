@@ -3,7 +3,7 @@ name: 당근
 design_system_name: SEED Design
 slug: seed-design
 category: community
-last_updated: "2026-12-12"
+last_updated: "2026-12-23"
 created_at: 2026-05-14
 lang: ko
 logo: https://getdesign.kr/logos/seed-design-symbol.webp
@@ -670,6 +670,35 @@ Elevation은 물리 세계의 높낮이 개념을 빌려 UI 요소 간 상대적
 
 표면은 직각을 거의 쓰지 않는다. radius 사다리가 2px부터 촘촘히 시작해 `full`까지 이어지고 [src:10], Action Button처럼 브랜드를 실어 나르는 컨트롤은 `{rounded.full}` 쪽으로 간다. 이미지 표면은 Corner Radius를 별도 속성으로 다루며 중첩 시 동심 관계를 유지한다 [src:50].
 
+## Motion
+
+모션은 규모로 나뉜다. 페이지 전환·모달 팝업·슬라이드 메뉴 같은 **매크로 모션**은 0.2초를 초과하고, 버튼 클릭·입력창 포커스·스크롤 같은 **마이크로 모션**은 0.2초 이하다 [src:13]. duration 사다리와 timing function은 이 구분에 맞춰 쓴다 — `easing`은 기능적인 마이크로 모션에, `enter`는 등장에 쓴다 [src:13].
+
+```text
+duration-d1: 50ms
+duration-d2: 100ms
+duration-d3: 150ms
+duration-d4: 200ms
+duration-d5: 250ms
+duration-d6: 300ms
+duration-color-transition: $duration.d3
+duration-pressed-scale: $duration.d3
+
+easing-linear: cubic-bezier(0, 0, 1, 1)
+easing-easing: cubic-bezier(0.35, 0, 0.35, 1)
+easing-enter: cubic-bezier(0, 0, 0.15, 1)
+easing-exit: cubic-bezier(0.35, 0, 1, 1)
+easing-enter-expressive: cubic-bezier(0.03, 0.4, 0.1, 1)
+easing-exit-expressive: cubic-bezier(0.35, 0, 0.95, 0.55)
+easing-pressed-scale: cubic-bezier(0, 0, 0.15, 1)
+
+s95: 0.95
+s97: 0.97
+s98: 0.98
+```
+
+`scale` 축은 `s95`·`s97`·`s98` 세 값을 가지며, **라이트에서 각각 0.95·0.97·0.98이고 다크에서는 셋 다 1이다** [src:7]. 즉 이 배율은 라이트 모드에서만 걸린다. 어떤 상호작용에 쓰라는 용도 서술은 공식이 텍스트로 발행하지 않아 이 문서도 값만 싣는다.
+
 ## Components
 
 공식 컴포넌트 카탈로그는 47개의 활성 컴포넌트와 9개의 Deprecated 항목으로 구성되며, 각 문서는 Anatomy · Properties · Guidelines · Specification 구조를 따른다 [src:22]. 대부분의 컴포넌트가 Figma · React · iOS · Android 네 플랫폼에 걸쳐 제공된다 [src:22].
@@ -911,35 +940,6 @@ Contents Layout의 max-width는 몰입감을 위해 기본 **1040px**을 권장�
 | `xl` | 1440px + | 32px | 24px |
 
 사이드바는 `md`(768px) 이상에서 기본 노출되고, 768px 미만에서는 Header 안의 메뉴로 통합된다 [src:12]. Dashboard 레이아웃의 컬럼 간격은 24px, 콘텐츠와 화면 끝 사이 여백은 32px을 기본으로 유지한다 [src:12].
-
-## Motion
-
-모션은 규모로 나뉜다. 페이지 전환·모달 팝업·슬라이드 메뉴 같은 **매크로 모션**은 0.2초를 초과하고, 버튼 클릭·입력창 포커스·스크롤 같은 **마이크로 모션**은 0.2초 이하다 [src:13]. duration 사다리와 timing function은 이 구분에 맞춰 쓴다 — `easing`은 기능적인 마이크로 모션에, `enter`는 등장에 쓴다 [src:13].
-
-```text
-duration-d1: 50ms
-duration-d2: 100ms
-duration-d3: 150ms
-duration-d4: 200ms
-duration-d5: 250ms
-duration-d6: 300ms
-duration-color-transition: $duration.d3
-duration-pressed-scale: $duration.d3
-
-easing-linear: cubic-bezier(0, 0, 1, 1)
-easing-easing: cubic-bezier(0.35, 0, 0.35, 1)
-easing-enter: cubic-bezier(0, 0, 0.15, 1)
-easing-exit: cubic-bezier(0.35, 0, 1, 1)
-easing-enter-expressive: cubic-bezier(0.03, 0.4, 0.1, 1)
-easing-exit-expressive: cubic-bezier(0.35, 0, 0.95, 0.55)
-easing-pressed-scale: cubic-bezier(0, 0, 0.15, 1)
-
-s95: 0.95
-s97: 0.97
-s98: 0.98
-```
-
-`scale` 축은 `s95`·`s97`·`s98` 세 값을 가지며, **라이트에서 각각 0.95·0.97·0.98이고 다크에서는 셋 다 1이다** [src:7]. 즉 이 배율은 라이트 모드에서만 걸린다. 어떤 상호작용에 쓰라는 용도 서술은 공식이 텍스트로 발행하지 않아 이 문서도 값만 싣는다.
 
 ## Known Gaps
 
