@@ -111,9 +111,22 @@ describe("catalog md, linted as the standard DESIGN.md", () => {
   })
 
   it("keeps every entry's heading order acceptable to the spec", () => {
-    for (const { slug } of docs) {
-      expect(rulesOf(slug), slug).not.toContain("section-order")
-    }
+    // Collected across the catalog before asserting: a linter release that gives a
+    // heading its own place can put several entries out of order at once, and
+    // stopping at the first would name only that one.
+    const outOfOrder = docs.flatMap(({ slug }) =>
+      reportOf(slug)
+        .findings.filter((f) => f.rule === "section-order")
+        .map((f) => `${slug}: ${f.message}`)
+    )
+    expect(outOfOrder).toEqual([])
+  })
+
+  it("still gets `section-order` from the linter for swapped sections", () => {
+    // The check above looks for the rule by name, so a linter that renamed it
+    // would leave that check green with nothing in it.
+    const swapped = "---\nname: Swapped\n---\n\n## Components\n\n## Colors\n"
+    expect(lint(swapped).findings.map((f) => f.rule)).toContain("section-order")
   })
 
   it("records which entries still lack a token literally named `primary`", () => {
