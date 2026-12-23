@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { Redis } from "@upstash/redis"
 import { formatViewCount } from "../src/lib/format-view-count"
 import { buildDoc } from "../src/lib/site-frontmatter"
-import { storeErrorKind } from "../src/lib/store-error"
+import { errorKind } from "../src/lib/error-kind"
 
 // The hash the site counts in (src/lib/view-count-store.server.ts), and the
 // record of what this command added to it, by slug.
@@ -156,7 +156,7 @@ export async function carryOver({
     log("모두 더했습니다.")
     return true
   } catch (error) {
-    log(`저장소에서 멈췄습니다: ${storeErrorKind(error)}`)
+    log(`저장소에서 멈췄습니다: ${errorKind(error)}`)
     log("다시 돌리면 남은 항목만 더합니다.")
     return false
   }

@@ -9,8 +9,9 @@ import type { ServiceDoc, ServiceSummary } from "./content-types"
 // module therefore holds no entry text:
 //
 // - the list comes from `virtual:entry-summaries`, built at build time;
-// - one entry's DESIGN.md and tokens come from that entry's own file, loaded
-//   when its page opens (and on hover, through the router's intent preload).
+// - one entry's DESIGN.md, LLM token count and tokens come from that entry's
+//   own file, loaded when its page opens (and on hover, through the router's
+//   intent preload).
 //
 // Server routes that need every entry whole read `content-collection`.
 

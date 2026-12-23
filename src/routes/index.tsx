@@ -43,8 +43,8 @@ export const Route = createFileRoute("/")({
     }
   },
   // Hovering a link to the home must not replace numbers it already has with
-  // ones still on their way: Back would then have nothing to sort by. Opening
-  // the link asks for new ones either way.
+  // ones still on their way: Back would then have nothing to sort by. Coming
+  // to the home from another page asks for new ones either way.
   shouldReload: ({ preload }) => (preload ? false : undefined),
   // Above `head`: TypeScript reads the loader's return type from the order here.
   //

@@ -12,8 +12,8 @@ import type { Plugin } from "vite"
 //   file holds each slug. Built in Node with the server's `buildSiteDoc`, so
 //   neither entry text nor the code deriving the tagline reaches page code.
 // - `/services/{file}.md?entry`: one entry's DESIGN.md text, LLM token count and
-//   checked token sidecar. `entry-catalog.ts` globs these without `eager`, so each becomes
-//   its own hashed file.
+//   checked token sidecar. `entry-catalog.ts` globs these without `eager`, so
+//   each becomes its own hashed file.
 
 const ENTRY_SUMMARIES_MODULE_ID = "virtual:entry-summaries"
 // `entry-catalog.ts` writes this query out in its glob: `import.meta.glob`

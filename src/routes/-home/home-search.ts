@@ -16,6 +16,9 @@ export interface HomeSearch {
 // (Not `satisfies`: it keeps the literal `true` types and makes the `narrows`
 // check below dead code.) A param that changes the view without narrowing it
 // gets `false`.
+//
+// Every key here, whatever its value, is also a param `withoutHomeSearch` keeps
+// from the analytics.
 const NARROWS_MAP: Record<keyof HomeSearch, boolean> = {
   cat: true,
   q: true,
