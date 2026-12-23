@@ -9,8 +9,8 @@ import { defined } from "./defined"
 
 describe("isRestrictedPort", () => {
   it.each([
-    1719, 1720, 1723, 2049, 3659, 4045, 5060, 5061, 6000, 6566, 6665, 6666,
-    6667, 6668, 6669, 6697, 10080,
+    1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665,
+    6666, 6667, 6668, 6669, 6679, 6697, 10080,
   ])("refuses %i", (port) => {
     expect(isRestrictedPort(port)).toBe(true)
   })
@@ -18,8 +18,8 @@ describe("isRestrictedPort", () => {
   // The neighbours of refused ports, and both ends of the range a loopback
   // server can be handed.
   it.each([
-    1024, 1718, 1721, 1722, 1724, 4046, 5062, 5999, 6001, 6664, 6670, 10079,
-    10081, 15000, 49152, 65535,
+    1024, 1718, 1721, 1722, 1724, 4046, 4189, 4191, 5062, 5999, 6001, 6664,
+    6670, 6678, 6680, 10079, 10081, 15000, 49152, 65535,
   ])("lets %i through", (port) => {
     expect(isRestrictedPort(port)).toBe(false)
   })
@@ -44,7 +44,7 @@ describe("openOnAllowedPort", () => {
     return { open, log }
   }
 
-  it("keeps the first port when Chromium will open it", async () => {
+  it("keeps the first port when it is not refused", async () => {
     const { open, log } = opener([5000])
     expect((await openOnAllowedPort(open)).port).toBe(5000)
     expect(log).toEqual(["open 5000"])
@@ -73,7 +73,7 @@ describe("openOnAllowedPort", () => {
     const { open, log } = opener(ports)
     const drawn = ports.slice(0, PORT_DRAW_LIMIT)
     await expect(openOnAllowedPort(open)).rejects.toThrow(
-      `${PORT_DRAW_LIMIT} draws in a row landed on ports Chromium refuses to open: ${drawn.join(", ")}`
+      `${PORT_DRAW_LIMIT} draws in a row landed on restricted ports: ${drawn.join(", ")}`
     )
     expect(log).toEqual([
       ...drawn.map((p) => `open ${p}`),
@@ -91,11 +91,12 @@ describe("openOnAllowedPort", () => {
   // one by one, so the limit has to outlast the longest run on the list.
   it("allows more draws than the longest run of refused ports", () => {
     let longest = 0
-    for (const port of CHROMIUM_RESTRICTED_PORTS) {
-      let run = 1
-      while (CHROMIUM_RESTRICTED_PORTS.has(port + run)) run++
+    let run = 0
+    for (let port = 1024; port <= 65535; port++) {
+      run = isRestrictedPort(port) ? run + 1 : 0
       longest = Math.max(longest, run)
     }
+    expect(longest).toBeGreaterThan(1)
     expect(PORT_DRAW_LIMIT).toBeGreaterThan(longest)
   })
 })
