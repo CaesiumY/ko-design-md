@@ -122,6 +122,13 @@ describe("catalog md, linted as the standard DESIGN.md", () => {
     expect(outOfOrder).toEqual([])
   })
 
+  it("still gets `section-order` from the linter for swapped sections", () => {
+    // The check above looks for the rule by name, so a linter that renamed it
+    // would leave that check green with nothing in it.
+    const swapped = "---\nname: Swapped\n---\n\n## Components\n\n## Colors\n"
+    expect(lint(swapped).findings.map((f) => f.rule)).toContain("section-order")
+  })
+
   it("records which entries still lack a token literally named `primary`", () => {
     // Not a defect: the catalog names tokens as the brand publishes them
     // (`blue-500`, `grey-900`). The spec warns because an agent then has to
