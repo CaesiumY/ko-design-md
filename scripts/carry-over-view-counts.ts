@@ -3,11 +3,13 @@
 //   pnpm views:carry-over            # shows what would be added, writes nothing
 //   pnpm views:carry-over --apply    # adds it
 //
-// Run by hand, right after the first deployment that counts in our store:
-// from then on hits.sh counts nothing new, so what it holds is final. Never
-// call it from a build, a deployment or CI. It needs KV_REST_API_URL and
-// KV_REST_API_TOKEN of the store in the shell (it reads no .env file); a preview
-// works without both, but then cannot tell what was added before.
+// Run by hand, right after the first production deployment that counts in our
+// store: from then on production pages ask hits.sh for nothing. Previews of
+// branches that still have the badge can add to it. Once an entry is added here,
+// what hits.sh counts for it afterwards is not carried over. Never call it from a
+// build, a deployment or CI. It needs KV_REST_API_URL and KV_REST_API_TOKEN of the
+// store in the shell (it reads no .env file); a run without --apply works without
+// both, but then cannot tell what was added before.
 //
 // Running it again is safe, whatever happened to the last run: each entry's
 // addition and the record of it are one atomic step in the store
