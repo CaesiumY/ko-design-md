@@ -3,9 +3,8 @@
 // address changed. It answers one command per POST, as the site sends them
 // (auto-pipelining off), and refuses any command not listed in COMMANDS, so
 // code that needs another one fails here instead of passing on a made-up reply.
-import { createServer } from "node:http"
+import { serveOnLoopback } from "./loopback-server"
 import type { IncomingMessage, ServerResponse } from "node:http"
-import type { AddressInfo } from "node:net"
 
 type Reply = string | number | null | Array<Reply>
 type Hashes = Map<string, Map<string, string>>
@@ -182,13 +181,9 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
     }
   }
 
-  const server = createServer((request, response) => {
+  const { url, close } = await serveOnLoopback((request, response) => {
     void handle(request, response)
   })
-  await new Promise<void>((resolve) =>
-    server.listen(0, "127.0.0.1", () => resolve())
-  )
-  const { port } = server.address() as AddressInfo
 
   function behaveAfter(skip: number, next: Behaviour, times = Infinity): void {
     skipped = skip
@@ -200,7 +195,7 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
   }
 
   return {
-    url: `http://127.0.0.1:${port}`,
+    url,
     token,
     counts: (key) =>
       Object.fromEntries(
@@ -219,10 +214,6 @@ export async function startFakeUpstash(): Promise<FakeUpstash> {
     },
     behave: (next, times) => behaveAfter(0, next, times),
     behaveAfter,
-    close: () =>
-      new Promise((resolve) => {
-        server.close(() => resolve())
-        server.closeAllConnections()
-      }),
+    close,
   }
 }

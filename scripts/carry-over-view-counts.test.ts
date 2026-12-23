@@ -1,11 +1,11 @@
-import { createServer } from "node:http"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { startFakeUpstash } from "../e2e/support/fake-upstash"
+import { serveOnLoopback } from "../e2e/support/loopback-server"
 import { addView, readViewCounts } from "../src/lib/view-count-store.server"
 import { carryOver, main } from "./carry-over-view-counts"
 import type { FakeUpstash } from "../e2e/support/fake-upstash"
+import type { LoopbackServer } from "../e2e/support/loopback-server"
 import type { ServerResponse } from "node:http"
-import type { AddressInfo } from "node:net"
 
 // Real clients and real HTTP on both sides: a fake Upstash for the store, and a
 // server answering as hits.sh does (a JSON object with `total`, or a bare 404
@@ -13,32 +13,23 @@ import type { AddressInfo } from "node:net"
 
 let store: FakeUpstash
 let hits: Partial<Record<string, string | ((response: ServerResponse) => void)>>
-let hitsOrigin: string
-let closeHits: () => void
+let hitsServer: LoopbackServer
 
 beforeEach(async () => {
   store = await startFakeUpstash()
   hits = {}
-  const server = createServer((request, response) => {
+  hitsServer = await serveOnLoopback((request, response) => {
     const slug = request.url?.replace("/api/urns/www.getdesign.kr/", "") ?? ""
     const body = hits[slug]
     if (typeof body === "function") return body(response)
     response.writeHead(body === undefined ? 404 : 200).end(body)
   })
-  await new Promise<void>((resolve) =>
-    server.listen(0, "127.0.0.1", () => resolve())
-  )
-  hitsOrigin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-  closeHits = () => {
-    server.close()
-    server.closeAllConnections()
-  }
 })
 
 afterEach(async () => {
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
-  closeHits()
+  await hitsServer.close()
   await store.close()
 })
 
@@ -55,7 +46,7 @@ async function run({
   const ok = await carryOver({
     slugs,
     apply,
-    hitsOrigin,
+    hitsOrigin: hitsServer.url,
     store: connected ? { url, token } : null,
     log: (line) => lines.push(line),
   })

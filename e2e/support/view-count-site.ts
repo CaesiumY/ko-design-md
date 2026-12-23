@@ -3,11 +3,10 @@
 // running in parallel would open the same entries and break the store for each
 // other, and what a server remembers between requests would leak across tests.
 import { spawn } from "node:child_process"
-import { createServer } from "node:net"
 import { fileURLToPath } from "node:url"
 import { test as base, expect } from "../fixtures"
 import { startFakeUpstash } from "./fake-upstash"
-import type { AddressInfo } from "node:net"
+import { serveOnLoopback } from "./loopback-server"
 import type { FakeUpstash } from "./fake-upstash"
 
 /** The Redis hash the site keeps its counts in. */
@@ -18,15 +17,10 @@ const SERVER_ENTRY = fileURLToPath(
   new URL("../../.output/server/index.mjs", import.meta.url)
 )
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.once("error", reject)
-    server.listen(0, HOST, () => {
-      const { port } = server.address() as AddressInfo
-      server.close(() => resolve(port))
-    })
-  })
+async function freePort(): Promise<number> {
+  const { port, close } = await serveOnLoopback(() => {})
+  await close()
+  return port
 }
 
 async function startSite(store: FakeUpstash) {
