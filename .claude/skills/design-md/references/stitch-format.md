@@ -24,8 +24,6 @@ Before the first section, directly under the H1, a new entry carries its **tagli
 
 If a brand genuinely lacks information for a section (e.g. no published shadow system), keep the section heading and write one short line explaining the gap (`(no published elevation system; observed shadows are minimal)`). Do not delete sections — downstream agents rely on a stable structure.
 
-An entry that gives motion a section of its own writes it as `## Motion`, between `## Shapes` and `## Components`. The section is optional. The official linter (`@google/design.md`) checks that place from package version 0.5.0 on; 0.4.0 skipped the heading.
-
 A fill-in skeleton for all of the above lives at [`design-md-template.md`](./design-md-template.md). This file is the normative reference; the template is the shape.
 
 ### Relationship to Google's published DESIGN.md spec
@@ -34,8 +32,8 @@ Google Labs published the DESIGN.md format spec (`github.com/google-labs-code/de
 
 Three facts about the spec matter when editing this list:
 
-- **All of its canonical sections are optional.** There is no missing-section rule. Its `missing-sections` diagnostic inspects the frontmatter `spacing`/`rounded` token maps, not body headings, and is info-level.
-- **Its order check ignores headings it does not know.** Catalog-only sections (`Spacing`, `Rounded`, `References`, `Responsive Behavior`, `Known Gaps`) pass through silently. A later linter release can start to know a heading, as `@google/design.md` 0.5.0 did with `Motion`, and from then on its place is checked too.
+- **All eight of its canonical sections are optional.** There is no missing-section rule. Its `missing-sections` diagnostic inspects the frontmatter `spacing`/`rounded` token maps, not body headings, and is info-level.
+- **Its order check ignores headings it does not know.** Catalog-only sections (`Spacing`, `Rounded`, `References`, `Responsive Behavior`, `Known Gaps`) pass through silently, so adding one never breaks conformance.
 - **`Brand & Style` is the spec's own alias for `Overview`.** Do not rename it.
 
 The one place the two structures diverge on purpose: the spec has a single `Layout` section (alias `Layout & Spacing`) where this catalog keeps **`Spacing` and `Rounded` separate**. Keep them separate — tokens are now keyed by the frontmatter `spacing:` / `rounded:` maps, so a merge no longer empties the sidecar (the extractor does not read body headings at all), but the draft gate requires both headings and blocks a merged `Layout`.
