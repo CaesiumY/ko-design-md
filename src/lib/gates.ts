@@ -31,6 +31,12 @@ export interface GateStep {
  * and the contrast numbers are only canonical when CI records them (ADR 0007).
  */
 export const GATE_STEPS: ReadonlyArray<GateStep> = [
+  {
+    script: "check:peers",
+    guards:
+      "다른 패키지가 정한 peer 범위를 벗어난 버전. 두 패키지의 버전을 맞춰 고친다" +
+      "(pnpm 이 권하는 strictPeerDependencies: false 는 여기서 듣지 않는다)",
+  },
   { script: "typecheck", guards: "TypeScript 타입 오류" },
   { script: "lint", guards: "ESLint 규칙 위반(경고도 실패)" },
   {
