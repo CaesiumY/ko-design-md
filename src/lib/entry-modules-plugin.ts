@@ -11,9 +11,9 @@ import type { Plugin } from "vite"
 // - `virtual:entry-summaries`: every entry's summary in catalog order, and which
 //   file holds each slug. Built in Node with the server's `buildSiteDoc`, so
 //   neither entry text nor the code deriving the tagline reaches page code.
-// - `/services/{file}.md?entry`: one entry's DESIGN.md text and checked token
-//   sidecar. `entry-catalog.ts` globs these without `eager`, so each becomes
-//   its own hashed file.
+// - `/services/{file}.md?entry`: one entry's DESIGN.md text, LLM token count and
+//   checked token sidecar. `entry-catalog.ts` globs these without `eager`, so
+//   each becomes its own hashed file.
 
 const ENTRY_SUMMARIES_MODULE_ID = "virtual:entry-summaries"
 // `entry-catalog.ts` writes this query out in its glob: `import.meta.glob`
@@ -101,7 +101,6 @@ export function entryModulesPlugin(): Plugin {
         const summaries: Array<ServiceSummary> = sorted.map((doc) => ({
           frontmatter: doc.frontmatter,
           tagline: doc.tagline,
-          estimatedTokens: doc.estimatedTokens,
         }))
         const paths = Object.fromEntries(
           sorted.map((doc) => [doc.frontmatter.slug, doc.filePath])
@@ -134,7 +133,8 @@ export function entryModulesPlugin(): Plugin {
           this.error(e instanceof Error ? e.message : String(e))
         }
       }
-      return `export default ${moduleLiteral({ raw, tokens })};\n`
+      const { estimatedTokens } = buildSiteDoc(globPath, raw, frontmatter)
+      return `export default ${moduleLiteral({ raw, estimatedTokens, tokens })};\n`
     },
     // In dev, the list follows entries created, edited or deleted. An entry's
     // own module follows its file (Vite ties them) and its token sidecar, as the

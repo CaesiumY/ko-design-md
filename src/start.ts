@@ -1,4 +1,8 @@
-import { createMiddleware, createStart } from "@tanstack/react-start"
+import {
+  createCsrfMiddleware,
+  createMiddleware,
+  createStart,
+} from "@tanstack/react-start"
 import { agentResponse, applyAcceptVary } from "@/lib/agent-representation"
 
 /**
@@ -30,6 +34,30 @@ const agentContentNegotiation = createMiddleware({ type: "request" }).server(
   }
 )
 
+// The framework adds this check by itself only when an app has no start instance.
+// Without it, any other website could make its visitors' browsers call this
+// site's server functions and raise view counts.
+const sameOriginServerFns = createCsrfMiddleware({
+  filter: ({ handlerType }) => handlerType === "serverFn",
+})
+
+// Answers from server functions are view counts, which change from one request
+// to the next. Set here, not in a handler: a loader also runs the handler while
+// rendering a page on the server, and the header would land on that page.
+const uncachedServerFns = createMiddleware({ type: "request" }).server(
+  async ({ handlerType, next }) => {
+    const result = await next()
+    if (handlerType === "serverFn") {
+      result.response.headers.set("cache-control", "no-store")
+    }
+    return result
+  }
+)
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [agentContentNegotiation],
+  requestMiddleware: [
+    sameOriginServerFns,
+    uncachedServerFns,
+    agentContentNegotiation,
+  ],
 }))

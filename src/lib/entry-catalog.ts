@@ -9,8 +9,9 @@ import type { ServiceDoc, ServiceSummary } from "./content-types"
 // module therefore holds no entry text:
 //
 // - the list comes from `virtual:entry-summaries`, built at build time;
-// - one entry's DESIGN.md and tokens come from that entry's own file, loaded
-//   when its page opens (and on hover, through the router's intent preload).
+// - one entry's DESIGN.md, LLM token count and tokens come from that entry's
+//   own file, loaded when its page opens (and on hover, through the router's
+//   intent preload).
 //
 // Server routes that need every entry whole read `content-collection`.
 
@@ -37,6 +38,11 @@ export function hasPreview(slug: string): boolean {
   return SLUGS_WITH_PREVIEW.has(slug)
 }
 
+/** Whether `slug` names a catalog entry. False for anything else, of any type. */
+export function hasEntry(slug: string): boolean {
+  return SUMMARY_BY_SLUG.has(slug)
+}
+
 /** One entry, whole — the same doc `content-collection` gives the server. */
 export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
   const summary = SUMMARY_BY_SLUG.get(slug)
@@ -44,7 +50,7 @@ export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
   const filePath = entryPaths[slug]
   const load = filePath === undefined ? undefined : ENTRY_FILES[filePath]
   if (filePath === undefined || load === undefined) return undefined
-  const { raw, tokens } = await load()
+  const { raw, estimatedTokens, tokens } = await load()
   // The keys in `buildSiteDoc`'s order: the loader's return value is
   // serialized into the page key by key.
   const doc: ServiceDoc = {
@@ -53,7 +59,7 @@ export async function loadEntry(slug: string): Promise<ServiceDoc | undefined> {
     body: entryBody(raw),
     tagline: summary.tagline,
     filePath,
-    estimatedTokens: summary.estimatedTokens,
+    estimatedTokens,
   }
   return tokens ? { ...doc, tokens } : doc
 }

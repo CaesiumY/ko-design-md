@@ -1,9 +1,10 @@
-// The ports Chromium refuses to connect to, and the rule for a loopback server
-// that was handed one.
+// The ports Chromium and Node's `fetch` refuse to connect to, and the rule for a
+// loopback server that was handed one.
 //
 // `listen(0)` can be handed one of these where the OS's dynamic range reaches
 // this low (Windows can start at 1024). The page load then dies with
-// `net::ERR_UNSAFE_PORT`, which says nothing about the page being loaded.
+// `net::ERR_UNSAFE_PORT`, which says nothing about the page being loaded, and a
+// `fetch` with "fetch failed", its cause "bad port".
 
 /**
  * `kRestrictedPorts` of Chromium's `net/base/port_util.cc`, in its order:
@@ -20,8 +21,16 @@ export const CHROMIUM_RESTRICTED_PORTS: ReadonlySet<number> = new Set([
   6697, 10080,
 ])
 
+/**
+ * The "bad ports" Chromium's list does not have. Node's `fetch` refuses them too:
+ * https://fetch.spec.whatwg.org/#port-blocking
+ */
+const FETCH_ONLY_RESTRICTED_PORTS: ReadonlySet<number> = new Set([4190, 6679])
+
 export function isRestrictedPort(port: number): boolean {
-  return CHROMIUM_RESTRICTED_PORTS.has(port)
+  return (
+    CHROMIUM_RESTRICTED_PORTS.has(port) || FETCH_ONLY_RESTRICTED_PORTS.has(port)
+  )
 }
 
 /** How many ports are drawn before giving up. */
@@ -44,7 +53,7 @@ export async function openOnAllowedPort<
       refused.push(opened)
     }
     throw new Error(
-      `${PORT_DRAW_LIMIT} draws in a row landed on ports Chromium refuses to open: ${refused.map((r) => r.port).join(", ")}`
+      `${PORT_DRAW_LIMIT} draws in a row landed on restricted ports: ${refused.map((r) => r.port).join(", ")}`
     )
   } finally {
     await Promise.all(refused.map((r) => r.close()))

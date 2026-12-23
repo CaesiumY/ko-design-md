@@ -111,7 +111,11 @@ describe("home filter queries and indexing", () => {
   // Concrete rather than `Record<string, unknown>`: the route's own validator
   // takes the wide type because a URL is external input, but a test writes the
   // query itself and knows its shape.
-  async function homeHead(raw: { cat?: string; q?: string }) {
+  async function homeHead(raw: {
+    cat?: string
+    q?: string
+    sort?: string | Array<string>
+  }) {
     const validateSearch = HomeRoute.options.validateSearch
     if (typeof validateSearch !== "function") {
       throw new Error("Home route must expose a search validator function")
@@ -128,6 +132,7 @@ describe("home filter queries and indexing", () => {
     ["a category filter", { cat: "finance" }],
     ["a search query", { q: "토스" }],
     ["both at once", { cat: "finance", q: "토스" }],
+    ["a filter with a sort", { cat: "finance", sort: "views" }],
   ])("noindexes %s", async (_label, raw) => {
     const head = await homeHead(raw)
     expect(head?.meta).toContainEqual(NOINDEX)
@@ -142,11 +147,28 @@ describe("home filter queries and indexing", () => {
     // `307 → /`; this pins the head for the case that reaches it.
     ["a cat that names no category", { cat: "없는카테고리" }],
     ["an empty q", { q: "" }],
+    // Every entry is still there, in another order.
+    ["a sort alone", { sort: "views" }],
   ])("leaves %s indexable", async (_label, raw) => {
     const head = await homeHead(raw)
     expect(head?.meta).not.toContainEqual(
       expect.objectContaining({ name: "robots" })
     )
     expect(head?.links).toContainEqual(CANONICAL)
+  })
+
+  it.each([
+    ["views", "views"],
+    ["added", undefined],
+    ["Views", undefined],
+    ["", undefined],
+    [["views", "views"], undefined],
+    [undefined, undefined],
+  ])("reads the sort %j as %j", (sort, expected) => {
+    const validateSearch = HomeRoute.options.validateSearch
+    if (typeof validateSearch !== "function") {
+      throw new Error("Home route must expose a search validator function")
+    }
+    expect(validateSearch({ sort })).toMatchObject({ sort: expected })
   })
 })

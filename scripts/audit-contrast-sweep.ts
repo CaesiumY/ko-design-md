@@ -136,7 +136,7 @@ export interface StaticServer {
  * `public/` because anything there ships with `pnpm build`.
  *
  * The port is whatever the operating system hands out, drawn again while it is
- * one Chromium refuses to open (`openOnAllowedPort`).
+ * a restricted one (`openOnAllowedPort`).
  */
 export async function serveStatic(publicDir: string): Promise<StaticServer> {
   let oracle: string | null = null
