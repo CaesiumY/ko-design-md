@@ -109,6 +109,8 @@ Body sections in this exact order, all as `##` headings:
 
 These are not required by rubric Item 2 (which counts the 10 standard sections only) — adding them does not change your rubric score, but it materially improves the doc's value to downstream LLMs.
 
+`## Motion` is optional too, but it does not go with those two: when motion gets a section of its own, place it between `## Shapes` and `## Components` (`references/stitch-format.md`, "Standard section order").
+
 Read `references/stitch-format.md` for the canonical section conventions, and `references/design-md-template.md` for a fill-in skeleton of the whole file. When both are supplied, follow `stitch-format.md` on any point where they appear to differ — the template is the shape, that file is the rule. When the research shows the brand publishes a role layer on top of its palette, or before writing any `{colors.X}` reference row that names a role from your `## Colors` table, read the "Role → palette reference rows" section of `stitch-format.md` — a published layer must be carried as both a body table and reference rows, and that section says which names count as published, which roles get a row, and what they owe in CI.
 
 Three token conventions are worth loading before you write the frontmatter token maps, because they are the ones entries most often get wrong:
