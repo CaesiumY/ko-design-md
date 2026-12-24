@@ -105,8 +105,9 @@ jobs:
               `머지 판단: 차단 결함 N건` 이고, N 은 `[차단]` 항목 수와 같아야 합니다.
           claude_args: '--model opus --effort medium --allowed-tools "Bash(gh issue view:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*)"'
 
-      # 액션은 출력을 숨겨 실패해도 이유(사용 한도인지, API 오류인지)를 로그에 남기지
-      # 않는다. 결과 파일에서 오류로 끝난 결과의 문구만 찍는다. 잡은 실패로 둔다.
+      # 액션은 출력을 숨기므로, 오류로 끝난 결과(is_error)의 문구가 로그에 나오지 않는
+      # 실패가 있다. 결과 파일에서 그 문구를 찍는다. 잡은 실패로 둔다. 문구를 고르는
+      # 동작은 src/lib/review-failure-reason.test.ts 가 고정한다.
       - name: Report why the review failed
         if: failure() && steps.claude-review.outcome == 'failure'
         env:
@@ -118,14 +119,15 @@ jobs:
           fi
           # 여러 줄 문구는 워크플로 명령의 규칙대로 %, CR, LF 를 바꿔야 한 오류로 찍힌다.
           # 오류가 아닌 결과의 문구는 리뷰 본문이라 찍지 않는다.
-          reason=$(jq -r '
-            [.[] | select(.type == "result")] | last
+          reason=$(jq -rs '
+            [.[] | if type == "array" then .[] else . end | objects | select(.type == "result")] | last
             | if . == null then "the result file has no result message"
               elif .is_error != true and .subtype == "success" then "the result is a success, so the action failed after the review"
               else
-                ([.result // empty, (.errors // [])[]] | map(tostring) | join("\n")) as $text
-                | if ($text | test("\\S")) then $text[:2000]
-                  else "the result has no message (subtype: \(.subtype))" end
+                ([.result, .errors] | flatten | map(values | tostring) | join("\n")) as $text
+                | if ($text | test("\\S") | not) then "the result has no message (subtype: \(.subtype))"
+                  elif ($text | length) > 4000 then $text[:4000] + " … (truncated)"
+                  else $text end
               end
             | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A")
           ' "$EXECUTION_FILE") || reason="the result file could not be read as JSON"
