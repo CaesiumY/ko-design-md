@@ -20,17 +20,22 @@ const isAnalytics = (node: ts.Node | undefined): boolean =>
   ts.isStringLiteralLike(node) &&
   /^@vercel\/analytics(\/|$)/.test(node.text)
 
+// The package's default export is an object that carries `track`.
 const namesTrack = (names: ts.NodeArray<ts.ImportOrExportSpecifier>) =>
   names.some(
-    (n) => !n.isTypeOnly && (n.propertyName ?? n.name).text === "track"
+    (n) =>
+      !n.isTypeOnly &&
+      ["track", "default"].includes((n.propertyName ?? n.name).text)
   )
 
-// A whole-module form (`* as va`, `import()`) can reach `track` without naming
+// A whole-module form (`va`, `* as va`, `import()`) can reach `track` without naming
 // it, so it counts too.
 function canReachTrack(node: ts.Node): boolean {
   if (ts.isImportDeclaration(node) && isAnalytics(node.moduleSpecifier)) {
     const clause = node.importClause
-    if (!clause || clause.isTypeOnly || !clause.namedBindings) return false
+    if (!clause || clause.isTypeOnly) return false
+    if (clause.name) return true
+    if (!clause.namedBindings) return false
     return (
       ts.isNamespaceImport(clause.namedBindings) ||
       namesTrack(clause.namedBindings.elements)
@@ -72,7 +77,7 @@ describe("the privacy page's account of analytics events", () => {
     expect(
       filesThatImportTrack(),
       "분석 이벤트를 보내는(`track` 을 import 하는) 파일의 목록이 바뀌었습니다. " +
-        "src/routes/privacy.tsx 의 「Vercel Analytics」 항목이 보내는 버튼과 속성을 " +
+        "src/routes/privacy.tsx 의 「Vercel Analytics」 항목과 그 곁의 주석이 보내는 버튼과 속성을 " +
         "모두 적고 있는지 확인해 함께 고친 다음, 이 테스트의 " +
         "FILES_THAT_SEND_EVENTS 를 맞추세요."
     ).toEqual(FILES_THAT_SEND_EVENTS)
@@ -82,6 +87,11 @@ describe("the privacy page's account of analytics events", () => {
     ['import { track } from "@vercel/analytics"', true],
     ['import { track as send } from "@vercel/analytics"', true],
     ['import { Analytics, track } from "@vercel/analytics/react"', true],
+    ['import va from "@vercel/analytics"', true],
+    ['import va, { Analytics } from "@vercel/analytics"', true],
+    ['import { default as va } from "@vercel/analytics"', true],
+    ['export { default } from "@vercel/analytics"', true],
+    ['import type va from "@vercel/analytics"', false],
     ['import * as va from "@vercel/analytics"', true],
     ['const va = await import("@vercel/analytics")', true],
     ['export { track } from "@vercel/analytics"', true],

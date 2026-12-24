@@ -59,9 +59,8 @@ function PrivacyPage() {
             이 프로젝트가 따로 내려받거나 보관하지 않습니다.
           </li>
           <li>
-            {/* 여기 적힌 범위가 코드가 보내는 범위보다 좁으면 안 된다. 커스텀
-                이벤트는 복사할 때 `useCopyFeedback` 이, 다운로드할 때
-                `DownloadButton` 이 `track()` 으로 보낸다. 복사 버튼
+            {/* 여기 적힌 범위가 코드가 보내는 범위보다 좁으면 안 된다. 복사와
+                다운로드 때 `track()` 으로 커스텀 이벤트를 보낸다. 복사 버튼
                 종류(`CopySurface`)나 이벤트, 속성을 늘리면 이 문단도 함께 고칠 것.
                 `-privacy-tracked-events.test.ts` 는 `track` 을 import 하는 파일의
                 목록이 바뀔 때만 알린다. */}
