@@ -1,0 +1,641 @@
+{
+  "colors": [
+    {
+      "name": "primary",
+      "value": "oklch(0.473 0.149 254)",
+      "group": "CI 전용 색상 (CI 안내서 발행)",
+      "ref": "ci-korail-blue"
+    },
+    {
+      "name": "ci-korail-blue",
+      "value": "oklch(0.473 0.149 254)",
+      "note": "대표색. CI 이름 Korail Blue, 발행값 #005BAC. 수집한 화면에서는 관측되지 않음",
+      "group": "CI 전용 색상 (CI 안내서 발행)"
+    },
+    {
+      "name": "ci-korail-light-blue",
+      "value": "oklch(0.712 0.137 226)",
+      "note": "CI 이름 Korail Light Blue, 발행값 #00B2E3",
+      "group": "CI 전용 색상 (CI 안내서 발행)"
+    },
+    {
+      "name": "ci-korail-gray",
+      "value": "oklch(0.570 0.005 286)",
+      "note": "CI 이름 Korail Gray, 발행값 #77777A",
+      "group": "CI 전용 색상 (CI 안내서 발행)"
+    },
+    {
+      "name": "korail-ticket-primary",
+      "value": "oklch(0.605 0.117 229)",
+      "note": "승차권예매 구역의 활성 탭, 제목 띠. 관측값 #078EB9",
+      "group": "구역 색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-tour-primary",
+      "value": "oklch(0.648 0.112 188)",
+      "note": "기차여행 구역의 활성 탭, 제목 띠, 조회 버튼. 관측값 #03A49B",
+      "group": "구역 색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-300",
+      "value": "oklch(0.339 0.097 253)",
+      "note": "선언만 확인. 관측값 #063868",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-400",
+      "value": "oklch(0.451 0.120 252)",
+      "note": "선언만 확인. 관측값 #155795",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue",
+      "value": "oklch(0.453 0.149 255)",
+      "note": "조회 버튼, 채움 버튼, 선택된 칩과 쪽 번호. 배포값 #0054A6, CI 의 Korail Blue 와 다른 값",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-600",
+      "value": "oklch(0.533 0.151 253)",
+      "note": "채움 버튼 hover. 관측값 #1A6DC1",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-700",
+      "value": "oklch(0.686 0.103 249)",
+      "note": "선언만 확인. 관측값 #669FD7",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-800",
+      "value": "oklch(0.776 0.059 249)",
+      "note": "선언만 확인. 관측값 #99BADB",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-850",
+      "value": "oklch(0.906 0.031 259)",
+      "note": "하단 고정 예약 띠. 관측값 #D4E1F5",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-900",
+      "value": "oklch(0.955 0.022 248)",
+      "note": "텍스트 입력창 바탕, 흰 버튼과 셀렉트의 hover 바탕. 관측값 #E5F2FF",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-1000",
+      "value": "oklch(0.971 0.005 275)",
+      "note": "표 머리, 조회 패널, 승차권 카드의 열차 정보 줄. 관측값 #F4F5F9",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-1050",
+      "value": "oklch(0.983 0.009 248)",
+      "note": "선언만 확인. 관측값 #F5FAFF",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-1100",
+      "value": "oklch(0.976 0.002 248)",
+      "note": "선언만 확인. 관측값 #F6F7F8",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-blue-1200",
+      "value": "oklch(0.988 0.003 265)",
+      "note": "선언만 확인. 관측값 #FAFBFD",
+      "group": "파랑 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-100",
+      "value": "oklch(0.232 0.004 286)",
+      "note": "경로 버튼 글자. 관측값 #1D1D1F",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-200",
+      "value": "oklch(0.252 0.000 0)",
+      "note": "비활성 라디오 라벨과 같은 값. 관측값 #222222",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-300",
+      "value": "oklch(0.321 0.000 0)",
+      "note": "선언만 확인. 관측값 #333333",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-400",
+      "value": "oklch(0.387 0.000 0)",
+      "note": "선언만 확인. 관측값 #444444",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-500",
+      "value": "oklch(0.450 0.000 0)",
+      "note": "메인 공지의 머리선과 날짜. 관측값 #555555",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-600",
+      "value": "oklch(0.510 0.000 0)",
+      "note": "목록과 표 윗선, hover 테두리, 회색 채움 버튼. 관측값 #666666",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-700",
+      "value": "oklch(0.566 0.000 0)",
+      "note": "날짜, 보조 설명. 관측값 #767676",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-800",
+      "value": "oklch(0.627 0.000 0)",
+      "note": "선언만 확인. 관측값 #888888",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-900",
+      "value": "oklch(0.683 0.000 0)",
+      "note": "비활성 좌석 글자. 관측값 #999999",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1000",
+      "value": "oklch(0.738 0.000 0)",
+      "note": "비활성 버튼 글자. 관측값 #AAAAAA",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1100",
+      "value": "oklch(0.792 0.000 0)",
+      "note": "입력창, 셀렉트, 흰 알약의 테두리. 관측값 #BBBBBB",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1200",
+      "value": "oklch(0.845 0.000 0)",
+      "note": "할인상품 카드와 안내 탭 테두리. 관측값 #CCCCCC",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1300",
+      "value": "oklch(0.898 0.000 0)",
+      "note": "목록과 표의 줄, 비활성 버튼 테두리. 관측값 #DDDDDD",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1400",
+      "value": "oklch(0.949 0.000 0)",
+      "note": "비활성 바탕. 관측값 #EEEEEE",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1450",
+      "value": "oklch(0.961 0.000 0)",
+      "note": "안내 상자 바탕. 관측값 #F2F2F2",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-gray-1480",
+      "value": "oklch(0.970 0.000 0)",
+      "note": "자주찾는 질문의 답변 바탕. 관측값 #F5F5F5",
+      "group": "회색 눈금 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-orange-500",
+      "value": "oklch(0.681 0.181 49)",
+      "note": "공지 배지, 총 개수 배지, 특가 승차권 머리띠. 관측값 #EE6E0B",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-yellow-500",
+      "value": "oklch(0.668 0.148 66)",
+      "note": "상품 종류 글자, 마이페이지 카드 표식. 관측값 #D07F00",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-yellow-900",
+      "value": "oklch(0.983 0.028 96)",
+      "note": "열차 조회 목록의 인접역 줄 바탕. 관측값 #FFFAE5",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-red-500",
+      "value": "oklch(0.597 0.243 29)",
+      "note": "가격 글자, N카드 승차권 머리띠. 관측값 #EE060B",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-red-900",
+      "value": "oklch(0.965 0.019 50)",
+      "note": "매진 임박 요금 칸 바탕. 관측값 #FFF0E8",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-green-500",
+      "value": "oklch(0.614 0.157 153)",
+      "note": "제목 옆 표지, 관광열차 이름. 관측값 #0C9E53",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "korail-green-700",
+      "value": "oklch(0.772 0.155 134)",
+      "note": "선언만 확인. 관측값 #8ACA5E",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "background-shadow-normal",
+      "value": "oklch(0.000 0.000 0 / 50%)",
+      "note": "모달 뒤 막",
+      "group": "강조색 (배포 CSS 관측)"
+    },
+    {
+      "name": "white",
+      "value": "oklch(1.000 0.000 0)",
+      "note": "화면 바탕, 채움 위 글자. 관측값 #FFFFFF",
+      "group": "바탕과 글자 (이름은 카탈로그가 값대로 부른 것)"
+    },
+    {
+      "name": "black",
+      "value": "oklch(0.000 0.000 0)",
+      "note": "기본 글자. 관측값 #000000",
+      "group": "바탕과 글자 (이름은 카탈로그가 값대로 부른 것)"
+    }
+  ],
+  "typography": [
+    {
+      "name": "page-title",
+      "size": "32px",
+      "weight": 700,
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "subtitle",
+      "size": "20px",
+      "weight": 700,
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "body",
+      "size": "18px",
+      "weight": 400,
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "paragraph",
+      "size": "18px",
+      "weight": 400,
+      "lineHeight": "1.5",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "footer-link",
+      "size": "14px",
+      "weight": 500,
+      "lineHeight": "1.5714"
+    },
+    {
+      "name": "copyright",
+      "size": "13px",
+      "weight": 400,
+      "lineHeight": "1.8462",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "button-lookup",
+      "size": "21.9996px",
+      "weight": 600
+    },
+    {
+      "name": "button-large",
+      "size": "19.9998px",
+      "weight": 600
+    },
+    {
+      "name": "button",
+      "size": "18px",
+      "weight": 600,
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "station-input",
+      "size": "21.9996px",
+      "weight": 700
+    },
+    {
+      "name": "badge",
+      "size": "15.9984px",
+      "weight": 600
+    },
+    {
+      "name": "ticket-section-title",
+      "size": "27.999px",
+      "weight": 700,
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "ticket-card-title",
+      "size": "23.9994px",
+      "weight": 700,
+      "lineHeight": "1.2",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "ticket-menu",
+      "size": "22px",
+      "weight": 600,
+      "lineHeight": "1.375"
+    },
+    {
+      "name": "tour-section-title",
+      "size": "36px",
+      "weight": 800,
+      "lineHeight": "1",
+      "tracking": "-0.05em"
+    },
+    {
+      "name": "tour-subtitle",
+      "size": "23.9994px",
+      "weight": 700,
+      "lineHeight": "1.375"
+    },
+    {
+      "name": "tour-menu",
+      "size": "20px",
+      "weight": 600,
+      "lineHeight": "1.375"
+    },
+    {
+      "name": "tour-price",
+      "size": "19.9998px",
+      "weight": 700,
+      "lineHeight": "1.5"
+    },
+    {
+      "name": "tour-product-type",
+      "size": "15.9984px",
+      "weight": 700,
+      "lineHeight": "1.5"
+    }
+  ],
+  "spacing": [
+    {
+      "name": "spacing-0",
+      "value": "0px",
+      "px": 0
+    },
+    {
+      "name": "spacing-2",
+      "value": "2px",
+      "px": 2
+    },
+    {
+      "name": "spacing-4",
+      "value": "4px",
+      "px": 4
+    },
+    {
+      "name": "spacing-6",
+      "value": "6px",
+      "px": 6
+    },
+    {
+      "name": "spacing-8",
+      "value": "8px",
+      "px": 8
+    },
+    {
+      "name": "spacing-10",
+      "value": "10px",
+      "px": 10
+    },
+    {
+      "name": "spacing-12",
+      "value": "12px",
+      "px": 12
+    },
+    {
+      "name": "spacing-14",
+      "value": "14px",
+      "px": 14
+    },
+    {
+      "name": "spacing-16",
+      "value": "16px",
+      "px": 16
+    },
+    {
+      "name": "spacing-18",
+      "value": "18px",
+      "px": 18
+    },
+    {
+      "name": "spacing-20",
+      "value": "20px",
+      "px": 20
+    },
+    {
+      "name": "spacing-24",
+      "value": "24px",
+      "px": 24
+    },
+    {
+      "name": "spacing-28",
+      "value": "28px",
+      "px": 28
+    },
+    {
+      "name": "spacing-32",
+      "value": "32px",
+      "px": 32
+    },
+    {
+      "name": "spacing-36",
+      "value": "36px",
+      "px": 36
+    },
+    {
+      "name": "spacing-40",
+      "value": "40px",
+      "px": 40
+    },
+    {
+      "name": "spacing-42",
+      "value": "42px",
+      "px": 42
+    },
+    {
+      "name": "spacing-44",
+      "value": "44px",
+      "px": 44
+    },
+    {
+      "name": "spacing-48",
+      "value": "48px",
+      "px": 48
+    },
+    {
+      "name": "spacing-56",
+      "value": "56px",
+      "px": 56
+    },
+    {
+      "name": "spacing-64",
+      "value": "64px",
+      "px": 64
+    },
+    {
+      "name": "spacing-72",
+      "value": "72px",
+      "px": 72
+    },
+    {
+      "name": "spacing-80",
+      "value": "80px",
+      "px": 80
+    },
+    {
+      "name": "spacing-88",
+      "value": "88px",
+      "px": 88
+    },
+    {
+      "name": "spacing-96",
+      "value": "96px",
+      "px": 96
+    },
+    {
+      "name": "spacing-128",
+      "value": "128px",
+      "px": 128
+    },
+    {
+      "name": "spacing-side-content-desktop",
+      "value": "32px",
+      "px": 32
+    },
+    {
+      "name": "spacing-side-content-mobile",
+      "value": "16px",
+      "px": 16
+    },
+    {
+      "name": "spacing-side-content-desktop-small",
+      "value": "26px",
+      "px": 26
+    },
+    {
+      "name": "spacing-side-content-mobile-small",
+      "value": "18px",
+      "px": 18
+    },
+    {
+      "name": "spacing-up-down-content-desktop",
+      "value": "36px",
+      "px": 36
+    },
+    {
+      "name": "spacing-up-down-content-mobile",
+      "value": "20px",
+      "px": 20
+    },
+    {
+      "name": "spacing-up-down-content-desktop-small",
+      "value": "26px",
+      "px": 26
+    },
+    {
+      "name": "spacing-up-down-content-mobile-small",
+      "value": "18px",
+      "px": 18
+    },
+    {
+      "name": "spacing-side-popup-desktop",
+      "value": "32px",
+      "px": 32
+    },
+    {
+      "name": "spacing-side-popup-mobile",
+      "value": "24px",
+      "px": 24
+    }
+  ],
+  "radius": [
+    {
+      "name": "border-radius-xs",
+      "value": "6px",
+      "px": 6,
+      "note": "배지, 표지"
+    },
+    {
+      "name": "border-radius-sm",
+      "value": "8px",
+      "px": 8,
+      "note": "안내 상자, 드롭다운 목록, 열차 조회 목록"
+    },
+    {
+      "name": "border-radius-md",
+      "value": "16px",
+      "px": 16,
+      "note": "승차권 카드, 썸네일, 여행상품 카드"
+    },
+    {
+      "name": "border-radius-lg",
+      "value": "24px",
+      "px": 24,
+      "note": "할인상품 카드(1440), 조회 패널"
+    },
+    {
+      "name": "border-radius-circle",
+      "value": "50%",
+      "px": null,
+      "note": "원형 버튼"
+    },
+    {
+      "name": "border-radius-full",
+      "value": "2048px",
+      "px": 2048,
+      "note": "알약 버튼, 셀렉트, 입력칸"
+    }
+  ],
+  "elevation": [
+    {
+      "name": "box-shadow-sm",
+      "value": "0 8px 12px -2px oklch(0.000 0.000 0 / 15%)",
+      "note": "슬라이드 화살표, 기차여행 비주얼 탭"
+    },
+    {
+      "name": "box-shadow-sm-md",
+      "value": "0 4px 16px -4px oklch(0.000 0.000 0 / 50%)",
+      "note": "레이어 팝업"
+    },
+    {
+      "name": "box-shadow-md",
+      "value": "0 0 0 oklch(0.000 0.000 0 / 24%), 0 0 0 oklch(0.000 0.000 0 / 20%), 0 4px 4px oklch(0.000 0.000 0 / 16%)",
+      "note": "마이페이지 카드, 기차여행 예매 카드, 예매 슬라이드 목록"
+    },
+    {
+      "name": "box-shadow-lg",
+      "value": "0 16px 24px -8px oklch(0.000 0.000 0 / 50%)",
+      "note": "전체 메뉴 모달"
+    },
+    {
+      "name": "box-shadow-bottom-bar-blue",
+      "value": "0 -4px 12px 0px oklch(0.320 0.054 234 / 15%)",
+      "note": "루트 선언만 확인"
+    },
+    {
+      "name": "text-shadow-md",
+      "value": "0 3px 6px oklch(0.000 0.000 0 / 50%)",
+      "note": "글자 그림자. 제목 띠의 흰 글자"
+    }
+  ]
+}

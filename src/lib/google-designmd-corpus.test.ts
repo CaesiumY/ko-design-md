@@ -34,6 +34,7 @@ const COMPONENT_COUNTS: Record<string, number> = {
   banksalad: 16,
   chzzk: 12,
   kbstar: 35,
+  korail: 86,
   laftel: 11,
   ridi: 11,
   // The `@teamsparta/stack-tokens` component tokens, one row per state, beside

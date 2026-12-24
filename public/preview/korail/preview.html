@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코레일 preview</title>
+<link rel="stylesheet" href="/preview/_runtime/tokens.css">
+<link rel="stylesheet" href="/preview/_runtime/frame.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.2.9/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.2.9/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.2.9/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.2.9/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.2.9/800.css">
+<script src="/preview/_runtime/iframe.js" defer></script>
+<style>
+  :root {
+    /* CI */
+    --ci-korail-blue: oklch(0.473 0.149 254);
+    --ci-korail-light-blue: oklch(0.712 0.137 226);
+    --ci-korail-gray: oklch(0.570 0.005 286);
+    /* 구역 */
+    --korail-ticket-primary: oklch(0.605 0.117 229);
+    --korail-tour-primary: oklch(0.648 0.112 188);
+    /* 파랑 */
+    --korail-blue-300: oklch(0.339 0.097 253);
+    --korail-blue-400: oklch(0.451 0.120 252);
+    --korail-blue: oklch(0.453 0.149 255);
+    --korail-blue-600: oklch(0.533 0.151 253);
+    --korail-blue-700: oklch(0.686 0.103 249);
+    --korail-blue-800: oklch(0.776 0.059 249);
+    --korail-blue-850: oklch(0.906 0.031 259);
+    --korail-blue-900: oklch(0.955 0.022 248);
+    --korail-blue-1000: oklch(0.971 0.005 275);
+    --korail-blue-1050: oklch(0.983 0.009 248);
+    --korail-blue-1100: oklch(0.976 0.002 248);
+    --korail-blue-1200: oklch(0.988 0.003 265);
+    /* 회색 */
+    --korail-gray-100: oklch(0.232 0.004 286);
+    --korail-gray-200: oklch(0.252 0.000 0);
+    --korail-gray-300: oklch(0.321 0.000 0);
+    --korail-gray-400: oklch(0.387 0.000 0);
+    --korail-gray-500: oklch(0.450 0.000 0);
+    --korail-gray-600: oklch(0.510 0.000 0);
+    --korail-gray-700: oklch(0.566 0.000 0);
+    --korail-gray-800: oklch(0.627 0.000 0);
+    --korail-gray-900: oklch(0.683 0.000 0);
+    --korail-gray-1000: oklch(0.738 0.000 0);
+    --korail-gray-1100: oklch(0.792 0.000 0);
+    --korail-gray-1200: oklch(0.845 0.000 0);
+    --korail-gray-1300: oklch(0.898 0.000 0);
+    --korail-gray-1400: oklch(0.949 0.000 0);
+    --korail-gray-1450: oklch(0.961 0.000 0);
+    --korail-gray-1480: oklch(0.970 0.000 0);
+    /* 강조 */
+    --korail-orange-500: oklch(0.681 0.181 49);
+    --korail-yellow-500: oklch(0.668 0.148 66);
+    --korail-yellow-900: oklch(0.983 0.028 96);
+    --korail-red-500: oklch(0.597 0.243 29);
+    --korail-red-900: oklch(0.965 0.019 50);
+    --korail-green-500: oklch(0.614 0.157 153);
+    --korail-green-700: oklch(0.772 0.155 134);
+    --background-shadow-normal: oklch(0.000 0.000 0 / 50%);
+    --white: oklch(1.000 0.000 0);
+    --black: oklch(0.000 0.000 0);
+
+    /* 글꼴, 간격, 모서리, 그림자 */
+    --korail-font-sans: "Noto Sans KR", arial, sans-serif;
+    --tracking: -0.05em;
+    --spacing-2: 2px;
+    --spacing-4: 4px;
+    --spacing-6: 6px;
+    --spacing-8: 8px;
+    --spacing-10: 10px;
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-28: 28px;
+    --spacing-32: 32px;
+    --spacing-36: 36px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --border-radius-xs: 6px;
+    --border-radius-sm: 8px;
+    --border-radius-md: 16px;
+    --border-radius-lg: 24px;
+    --border-radius-circle: 50%;
+    --border-radius-full: 2048px;
+    --box-shadow-sm: 0 8px 12px -2px oklch(0.000 0.000 0 / 15%);
+    --box-shadow-sm-md: 0 4px 16px -4px oklch(0.000 0.000 0 / 50%);
+    --box-shadow-md: 0 0 0 oklch(0.000 0.000 0 / 24%), 0 0 0 oklch(0.000 0.000 0 / 20%), 0 4px 4px oklch(0.000 0.000 0 / 16%);
+    --box-shadow-lg: 0 16px 24px -8px oklch(0.000 0.000 0 / 50%);
+    --text-shadow-md: 0 3px 6px oklch(0.000 0.000 0 / 50%);
+
+    /* 쓰임: 다크는 이 묶음만 다시 정의한다 */
+    --bg: var(--white);
+    --ink: var(--black);
+    --ink-sub: var(--korail-gray-700);
+    --ink-mute: var(--korail-gray-600);
+    --ink-crumb: var(--korail-gray-100);
+    --on-fill: var(--white);
+    --fill-blue: var(--korail-blue);
+    --fill-blue-hover: var(--korail-blue-600);
+    --ink-blue: var(--korail-blue);
+    --fill-ticket: var(--korail-ticket-primary);
+    --ink-ticket: var(--korail-ticket-primary);
+    --fill-tour: var(--korail-tour-primary);
+    --fill-orange: var(--korail-orange-500);
+    --fill-red: var(--korail-red-500);
+    --ink-red: var(--korail-red-500);
+    --fill-gray: var(--korail-gray-600);
+    --step-link: var(--korail-orange-500);
+    --tint-hover: var(--korail-blue-900);
+    --tint-bar: var(--korail-blue-850);
+    --tint-panel: var(--korail-blue-1000);
+    --tint-near: var(--korail-yellow-900);
+    --tint-low: var(--korail-red-900);
+    --tint-info: var(--korail-gray-1450);
+    --tint-answer: var(--korail-gray-1480);
+    --off-bg: var(--korail-gray-1400);
+    --off-ink: var(--korail-gray-1000);
+    --line-strong: var(--korail-gray-600);
+    --line-field: var(--korail-gray-1100);
+    --line-tile: var(--korail-gray-1200);
+    --line-soft: var(--korail-gray-1300);
+    --line-crumb: oklch(0.802 0.011 275);
+    --lookup-band: oklch(0.605 0.117 229 / 85%);
+    --english-band: oklch(0.504 0.145 251 / 50%);
+    --glass-50: oklch(0.000 0.000 0 / 50%);
+    --glass-75: oklch(0.000 0.000 0 / 75%);
+    --menu-mark: oklch(0.785 0.166 66);
+    --footer-bg: oklch(0.352 0.019 251);
+    --footer-line: oklch(0.481 0.017 264);
+    --footer-info: oklch(0.817 0.006 265);
+    --footer-policy: oklch(0.773 0.101 255);
+    --scene-sky: var(--korail-blue-800);
+    --scene-sun: var(--korail-blue-900);
+    --scene-far: var(--korail-blue-700);
+    --scene-near: var(--korail-blue-400);
+    --scene-deck: var(--korail-blue-300);
+    --scene-train: var(--white);
+
+    /* 1440 폭의 크기 */
+    --r: 18px;
+    --title-fs: 32px;
+    --band-h: 108px;
+    --st-w: 350px;
+    --st-h: 52px;
+    --date-h: 50px;
+    --sel-w: 145px;
+    --sel-h: 37px;
+    --chip-h: 29px;
+    --faq-h: 74px;
+    --logo-w: 211px;
+    --logo-h: 100px;
+    --logo-img: 60px;
+    --intro-w: 190px;
+    --intro-h: 80px;
+    --eng-w: 150px;
+    --eng-h: 43px;
+    --foot-fs: 14px;
+    --arrow: 36px;
+    --check: 24px;
+    --pop-pad: 32px;
+    --body-pad: 32px;
+
+    /* 공용 바탕과 틀이 받는 값 */
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--bg);
+    --card-foreground: var(--ink);
+    --primary: var(--ci-korail-blue);
+    --primary-foreground: var(--on-fill);
+    --muted-foreground: var(--ink-sub);
+    --border: var(--line-soft);
+    --accent-glow: var(--ci-korail-blue);
+    --pv-font: var(--korail-font-sans);
+    --pv-ink: var(--foreground);
+    --pv-ink-muted: var(--muted-foreground);
+    --pv-canvas: var(--background);
+    --pv-surface: var(--card);
+    --pv-line: var(--border);
+    --pv-radius: var(--border-radius-sm);
+  }
+  @media (max-width: 1240px) {
+    :root { --arrow: 28px; --check: 20px; }
+  }
+  @media (max-width: 768px) {
+    :root {
+      --r: 14px;
+      --title-fs: 16px;
+      --band-h: 45px;
+      --st-w: 127px;
+      --st-h: 41px;
+      --date-h: 43px;
+      --sel-w: 113px;
+      --sel-h: 29px;
+      --chip-h: 23px;
+      --faq-h: 58px;
+      --logo-w: 169px;
+      --logo-h: 59px;
+      --logo-img: 36px;
+      --intro-w: 277px;
+      --intro-h: 45px;
+      --eng-w: 343px;
+      --eng-h: 34px;
+      --foot-fs: 13px;
+      --arrow: 24px;
+      --check: 18px;
+      --pop-pad: 24px;
+      --body-pad: 16px;
+    }
+  }
+  /* 넓은 화면에서도 375 폭의 크기로 그리는 화면 재현 */
+  .icon-sprite { position: absolute; }
+  .m {
+    --r: 14px;
+    --title-fs: 16px;
+    --band-h: 45px;
+    --st-w: 127px;
+    --st-h: 41px;
+    --date-h: 43px;
+    --chip-h: 23px;
+    --logo-w: 169px;
+    --logo-h: 59px;
+    --logo-img: 36px;
+    --body-pad: 16px;
+    font-size: 14px;
+  }
+
+  body {
+    font-family: var(--korail-font-sans);
+    font-size: var(--r);
+    line-height: 1.375;
+    letter-spacing: var(--tracking);
+    overflow-wrap: anywhere;
+  }
+  button, input, select { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .catalog-disclaimer, .catalog-dummy { font-family: "Pretendard Variable", sans-serif; }
+  .catalog-dummy { letter-spacing: 0; }
+
+  /* 칸 안의 배치 */
+  .st { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
+  .st--fill { align-self: stretch; align-items: stretch; width: 100%; }
+  .cap { font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--ink-sub); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+  .row--mid { justify-content: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; min-width: 0; }
+  .ic { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 풍경 그림 */
+  .shot { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-width: 0; background: var(--scene-near); }
+  .scene { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
+  .shot-pad { padding: 24px 20px; }
+  .sc-sky { fill: var(--scene-sky); }
+  .sc-sun { fill: var(--scene-sun); }
+  .sc-far { fill: var(--scene-far); }
+  .sc-near { fill: var(--scene-near); }
+  .sc-deck { fill: var(--scene-deck); }
+  .sc-pier { fill: none; stroke: var(--scene-deck); stroke-width: 130; stroke-dasharray: 14 86; }
+  .sc-train { fill: var(--scene-train); }
+  .sc-stripe { fill: var(--ci-korail-blue); }
+  .sc-window { fill: none; stroke: var(--korail-blue-300); stroke-width: 9; stroke-dasharray: 16 9; }
+
+  /* 히어로 */
+  .hero-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; padding: 56px var(--pv-gutter) 44px; }
+  .hero-brand { display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .hero-mark { flex: none; padding: 8px; border-radius: var(--border-radius-md); background: var(--white); }
+  .hero-mark img { display: block; height: 80px; width: auto; }
+  .hero h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); font-weight: 800; line-height: 1.1; letter-spacing: var(--tracking); }
+  .hero-line { margin: 18px 0 0; font-size: calc(var(--r) * 1.3333); font-weight: 700; line-height: 1.375; }
+  .hero-act { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .hero-shot { height: clamp(170px, 23vw, 320px); }
+
+  /* 버튼 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35em;
+    max-width: 100%; padding: 0.3888em 1.1111em;
+    border: 1px solid transparent; border-radius: var(--border-radius-full);
+    font-size: var(--r); font-weight: 600; line-height: 1.375; letter-spacing: var(--tracking); text-align: center;
+  }
+  .btn-lookup { width: 280px; padding: 0.409em 1.2727em; border: 0; background: var(--fill-blue); color: var(--on-fill); font-size: calc(var(--r) * 1.2222); }
+  .btn-lookup:hover, .btn-lookup.is-hover { background: var(--fill-blue-hover); }
+  .btn-main { width: 170px; padding: 0.6em 0; border: 2px solid var(--bg); background: var(--bg); color: var(--ink-ticket); font-weight: 700; }
+  .btn-tour { padding: 0.3333em 1.1111em; border: 0; background: var(--fill-tour); color: var(--on-fill); font-size: calc(var(--r) * 1.2222); }
+  .btn-eng { width: var(--eng-w); height: var(--eng-h); padding: 8px 24px; border: 0; background: var(--bg); color: var(--ink-blue); font-size: calc(var(--r) * 1.1111); font-weight: 700; }
+  .btn-intro { width: var(--intro-w); height: var(--intro-h); border: 0; border-radius: 100px; background: var(--fill-blue); color: var(--on-fill); font-size: calc(var(--r) * 1.2222); }
+  .btn-fill { padding: 0.4em 1.2em; border: 0; background: var(--fill-blue); color: var(--on-fill); font-size: calc(var(--r) * 1.1111); }
+  .btn-fill:hover, .btn-fill.is-hover { background: var(--fill-blue-hover); }
+  .btn-outline { border-color: var(--ink-blue); background: var(--bg); color: var(--ink-blue); }
+  .btn-outline:hover, .btn-outline.is-hover { background: var(--tint-hover); }
+  .btn-white { border-color: var(--line-field); background: var(--bg); color: var(--ink); }
+  .btn-white:hover, .btn-white.is-hover { border-color: var(--line-strong); background: var(--tint-hover); }
+  .btn-gray { border: 0; background: var(--fill-gray); color: var(--on-fill); font-size: calc(var(--r) * 1.1111); }
+  .btn-sm { padding: 0.375em 0.875em; font-size: calc(var(--r) * 0.8888); }
+  .btn-off, .btn-off:hover { border-color: var(--line-soft); background: var(--off-bg); color: var(--off-ink); cursor: default; }
+  .btn-text { padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink-blue); }
+  .btn-text:hover, .btn-text.is-hover { text-decoration: underline; }
+  .btn-more { border-color: var(--line-field); background: var(--bg); color: var(--ink); font-size: calc(var(--r) * 1.1111); }
+  .arrow {
+    display: inline-flex; flex: none; align-items: center; justify-content: center;
+    width: var(--arrow); height: var(--arrow); padding: 0;
+    border: 1px solid var(--line-strong); border-radius: var(--border-radius-circle);
+    background: var(--bg); color: var(--ink); font-size: 14px;
+  }
+  .arrow:hover, .arrow.is-hover { border-color: var(--ink); background: var(--tint-hover); }
+  .pause { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ink); border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink); font-size: 14px; }
+  .swap { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; padding: 0; border: 1px solid var(--line-field); border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink); font-size: 16px; }
+  .rbar { width: 100%; padding: 12px 20px; background: var(--tint-bar); }
+  .rbar-in { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 1400px; margin: 0 auto; }
+  .rbar .btn { min-width: 100px; }
+  .veil { display: flex; justify-content: center; padding: 28px 16px; background: var(--lookup-band); }
+  .veil--eng { background: var(--english-band); }
+
+  /* 입력 */
+  .station {
+    flex: 0 1 var(--st-w); width: var(--st-w); min-width: 0; max-width: 100%; height: var(--st-h); padding: 0 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line-field); border-radius: var(--border-radius-full);
+    background: var(--bg); color: var(--ink); font-size: calc(var(--r) * 1.2222); font-weight: 700;
+  }
+  .station:hover, .station.is-hover { border-color: var(--line-strong); background: var(--tint-hover); }
+  .pair { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; }
+  .text-in {
+    width: 100%; max-width: 28ch; padding: 0.4em 0.6em;
+    border: 0; border-bottom: 1px solid var(--line-field); border-radius: 0;
+    background: var(--tint-hover); color: var(--ink); font-size: var(--r); transition: outline 0.2s;
+  }
+  .text-in:hover, .text-in.is-hover { border-color: var(--line-strong); }
+  .text-in:focus, .text-in.is-focus { outline: 2px solid var(--ink); }
+  .text-in:disabled { border-color: var(--line-field); background: var(--off-bg); color: var(--off-ink); }
+  .search-in { width: 100%; min-width: min(264px, 100%); max-width: 420px; height: 50px; padding: 0 17px; border: 1px solid var(--line-field); border-radius: 0; background: var(--bg); color: var(--ink); }
+  .uf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .uf-name { font-size: calc(var(--r) * 0.8888); font-weight: 700; }
+  .uf-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 38px; padding: 0; border: 0; border-bottom: 1px solid var(--line-field); border-radius: 0; background: none; color: var(--ink); font-size: var(--r); text-align: left; }
+  .sel { position: relative; display: inline-flex; min-width: 0; }
+  .sel .ic { position: absolute; right: 1em; top: 50%; margin-top: -0.5em; pointer-events: none; }
+  .sel-in {
+    width: var(--sel-w); height: var(--sel-h); padding: 0.3888em 2.4444em 0.3888em 1.1111em;
+    -webkit-appearance: none; appearance: none;
+    border: 1px solid var(--line-field); border-radius: var(--border-radius-full);
+    background: var(--bg); color: var(--ink); font-size: var(--r); font-weight: 600; line-height: 1.15;
+  }
+  .sel-in:hover, .sel-in:focus, .sel-in.is-hover { border-color: var(--line-strong); background: var(--tint-hover); }
+  .opts { width: 100%; min-width: 160px; max-width: calc(var(--r) * 15); margin: 0; padding: 6px 0; overflow: hidden; list-style: none; border: 1px solid var(--line-field); border-radius: var(--border-radius-sm); background: var(--bg); }
+  .opts li { padding: 0.35em 1.1111em; }
+  .opts li:hover, .opts li.is-hover { background: var(--fill-blue); color: var(--on-fill); }
+
+  .lookup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 20px; padding: 24px 28px; background: var(--lookup-band); color: var(--on-fill); }
+  .lf { min-width: 0; padding-bottom: 8px; border-bottom: 1px solid var(--on-fill); }
+  .lf b { display: block; font-size: calc(var(--r) * 0.8888); font-weight: 700; }
+  .lf span { display: block; margin-top: 4px; font-size: calc(var(--r) * 1.1111); font-weight: 600; }
+
+  .panel { width: 100%; min-width: 0; }
+  .panel-top { padding: 28px var(--body-pad); border: 1px solid var(--line-soft); border-radius: 24px 24px 0 0; background: var(--tint-panel); }
+  .panel-opt { padding: 18px var(--body-pad); border: 1px solid var(--line-soft); border-top: 0; border-radius: 0 0 24px 24px; background: var(--tint-panel); }
+  .panel-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 747px; margin: 16px auto 0; }
+  .when { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: var(--date-h); padding: 0 1.1em; border: 1px solid var(--line-field); border-radius: var(--border-radius-full); background: var(--bg); font-weight: 600; white-space: nowrap; }
+  .when small { font-size: calc(var(--r) * 0.8888); font-weight: 400; color: var(--ink-sub); }
+
+  /* 선택 */
+  .ck { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .ck-in { position: absolute; left: 0; top: 0; width: var(--check); height: var(--check); margin: 0; opacity: 0; }
+  .ck-box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--check); height: var(--check); border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); color: transparent; font-size: calc(var(--check) * 0.7); transition: outline 0.2s; }
+  .ck-box--round { border-radius: var(--border-radius-circle); }
+  .ck-in:checked + .ck-box { border-color: var(--fill-blue); background: var(--fill-blue); color: var(--on-fill); }
+  .ck-in:focus-visible + .ck-box { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ck-in:disabled + .ck-box { border-color: var(--line-soft); background: var(--off-bg); }
+  .pill { display: inline-flex; align-items: center; justify-content: center; padding: 0.3888em 1.1111em; border: 1px solid var(--line-field); border-radius: var(--border-radius-full); background: var(--bg); color: var(--ink); font-size: var(--r); }
+  .kind { border-color: var(--line-tile); color: var(--ink-sub); }
+  .kind[aria-pressed="true"], .kind.is-on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+  .chip { font-weight: 600; }
+  .chip[aria-pressed="true"] { border-color: var(--line-strong); background: var(--fill-blue); color: var(--on-fill); }
+  .pay { position: relative; border-color: var(--line-strong); }
+  .pay .ic { position: absolute; top: -6px; right: 6px; width: 16px; height: 16px; padding: 2px; border-radius: var(--border-radius-circle); background: var(--fill-blue); stroke: var(--on-fill); stroke-width: 3; visibility: hidden; }
+  .pay[aria-pressed="true"] { border-color: var(--ink-blue); color: var(--ink-blue); }
+  .pay[aria-pressed="true"] .ic { visibility: visible; }
+  .tchip { height: var(--chip-h); padding: 0 0.9em; border-color: var(--line-tile); font-size: max(12px, calc(var(--r) * 0.7778)); }
+  .tchip[aria-pressed="true"], .tchip.is-on { border-color: var(--fill-tour); background: var(--fill-tour); color: var(--on-fill); }
+  .time[aria-pressed="true"] { border-color: var(--fill-blue); background: var(--fill-blue); color: var(--on-fill); font-weight: 700; }
+  .time:disabled { background: var(--off-bg); color: var(--off-ink); cursor: default; }
+
+  /* 내비게이션 */
+  .svc { display: flex; width: 100%; max-width: 100%; min-width: 0; border-bottom: 1px solid var(--line-soft); background: var(--bg); }
+  .svc-item { display: inline-flex; align-items: center; justify-content: center; min-width: 114px; height: 40px; padding: 0 12px; border: 0; background: var(--bg); color: var(--ink); font-size: calc(var(--r) * 0.8888); font-weight: 400; white-space: nowrap; }
+  .svc-item[aria-selected="true"] { background: var(--fill-blue); color: var(--on-fill); font-weight: 700; }
+  .svc-ticket[aria-selected="true"], .svc-ticket.is-on { background: var(--fill-ticket); color: var(--on-fill); font-weight: 700; }
+  .svc-tour[aria-selected="true"], .svc-tour.is-on { background: var(--fill-tour); color: var(--on-fill); font-weight: 700; }
+  .zone-ticket { width: 100%; min-width: 0; background: var(--fill-ticket); }
+  .zone-tour { width: 100%; min-width: 0; background: var(--fill-tour); }
+  .menu { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; height: 100px; overflow-x: auto; overflow-y: hidden; background: var(--glass-50); color: var(--on-fill); }
+  .menu-item { flex: none; padding: 0.4em 0.9em; border: 0; background: none; color: var(--on-fill); font-size: 22px; font-weight: 600; line-height: 1.375; white-space: nowrap; }
+  .menu--tour .menu-item { font-size: 20px; }
+  .menu--tour .is-now { box-shadow: inset 0 -3px 0 var(--menu-mark); }
+  .menu:not(.menu--tour) button.menu-item:hover { background: var(--fill-ticket); }
+  .logo-box { display: flex; flex: none; align-items: center; justify-content: center; width: var(--logo-w); height: var(--logo-h); background: var(--white); }
+  .logo-box img { display: block; height: var(--logo-img); width: auto; }
+  .tband { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--band-h); margin: 0; background: var(--fill-ticket); color: var(--on-fill); font-size: var(--title-fs); font-weight: 700; line-height: 1.375; text-align: center; text-shadow: var(--text-shadow-md); }
+  .tband--tour { background: var(--fill-tour); }
+  .crumb { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; height: 50px; padding: 0 16px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--line-crumb); background: var(--bg); color: var(--ink-crumb); font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .crumb-item { flex: none; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; }
+  .crumb-now { padding: 4px 12px; border: 2px solid var(--ink); background: var(--fill-ticket); color: var(--on-fill); }
+  .allmenu { width: 100%; max-width: 1024px; background: var(--bg); box-shadow: var(--box-shadow-lg); }
+  .allmenu-title { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0.6em 1em; background: var(--fill-ticket); color: var(--on-fill); font-size: calc(var(--r) * 1.3333); font-weight: 700; }
+  .allmenu-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 24px 24px; }
+  .allmenu-body b { display: block; padding-bottom: 6px; border-bottom: 2px solid var(--line-strong); font-weight: 700; }
+  .allmenu-body span { display: block; margin-top: 8px; font-size: calc(var(--r) * 0.8888); }
+  .foot { width: 100%; background: var(--footer-bg); color: var(--on-fill); font-size: var(--foot-fs); font-weight: 500; line-height: 1.5714; letter-spacing: 0; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 16px 24px; border-bottom: 1px solid var(--footer-line); }
+  .foot-policy { color: var(--footer-policy); }
+  .foot-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 24px; }
+  .foot-info { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.8462; letter-spacing: var(--tracking); color: var(--footer-info); }
+  .foot-site { display: inline-flex; align-items: center; justify-content: space-between; width: 147px; height: 36px; padding: 0 14px; border: 1px solid var(--on-fill); border-radius: var(--border-radius-full); }
+  .foot-sns { display: inline-block; width: 31px; height: 31px; border-radius: var(--border-radius-circle); background: var(--footer-line); }
+  .vtab { padding: 0.45em 1.2em; border: 0; border-radius: var(--border-radius-full); background: var(--glass-75); color: var(--white); box-shadow: var(--box-shadow-sm); font-size: var(--r); font-weight: 600; }
+  .vtab:hover, .vtab.is-hover { background: var(--white); color: var(--black); }
+  .vtab[aria-selected="true"], .vtab.is-on { background: var(--fill-tour); color: var(--on-fill); }
+  .gtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; min-width: 0; }
+  .gtab { min-width: 0; margin-left: -1px; padding: 0.7em 0.4em; border: 1px solid var(--line-tile); border-radius: 0; background: var(--bg); color: var(--ink); font-size: var(--r); font-weight: 600; }
+  .gtab:first-child { margin-left: 0; }
+  .gtab[aria-selected="true"] { color: var(--ink-blue); text-decoration: underline; text-underline-offset: 0.3em; }
+  .days { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+  .day { flex: 1 1 0; min-width: 0; padding: 8px 2px; border: 1px solid var(--line-soft); border-radius: var(--border-radius-sm); background: var(--bg); color: var(--ink); font-size: calc(var(--r) * 0.8888); }
+  .day b { display: block; font-size: calc(var(--r) * 1.1111); font-weight: 700; color: var(--ink-blue); }
+  .pages { display: flex; max-width: 100%; min-width: 0; gap: 4px; }
+  .page { flex: 0 1 52px; width: 52px; min-width: 0; height: 52px; padding: 0; border: 0; border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink-crumb); font-size: var(--r); }
+  .page[aria-pressed="true"] { background: var(--fill-blue); color: var(--on-fill); }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--line-field); }
+  .dot--now { background: var(--fill-blue); }
+  .quick { display: flex; gap: 0; max-width: 100%; min-width: 0; }
+  .quick-item { display: flex; flex: 0 1 100px; align-items: flex-end; justify-content: center; width: 100px; min-width: 0; height: 95px; padding: 0 4px 14px; border: 0; border-radius: 18px; background: var(--fill-blue); color: var(--on-fill); font-size: 14px; font-weight: 700; }
+  .quick-ticket { background: var(--fill-ticket); }
+  .quick-tour { background: var(--fill-tour); }
+
+  /* 콘텐츠 */
+  .badge { display: inline-flex; flex: none; align-items: center; padding: 0.1em 0.5em; border: 1px solid var(--fill-blue); border-radius: var(--border-radius-xs); background: var(--fill-blue); color: var(--on-fill); font-size: calc(var(--r) * 0.8888); font-weight: 600; }
+  .badge--flag { border-radius: var(--border-radius-sm); }
+  .badge--orange { border-color: var(--fill-orange); background: var(--fill-orange); }
+  .badge--gray { border-color: var(--fill-gray); background: var(--fill-gray); }
+  .region { display: inline-flex; align-items: center; justify-content: center; width: 3.8888em; height: 3.8888em; border-radius: var(--border-radius-circle); background: var(--fill-blue); color: var(--on-fill); font-size: 14px; font-weight: 700; }
+  .deal {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-width: 0; height: 198px; padding: 24px;
+    border: 1px solid var(--line-tile); border-radius: var(--border-radius-lg);
+    background: var(--bg); color: var(--ink-ticket); font-size: calc(var(--r) * 1.3333); font-weight: 700; line-height: 1.2; text-align: left;
+  }
+  .deal:hover, .deal.is-hover { padding: 23px; border: 2px solid var(--ink-ticket); }
+  .deal small { font-size: calc(var(--r) * 0.8888); font-weight: 400; line-height: 1.375; color: var(--ink-sub); }
+  .trip { width: 100%; max-width: 323px; aspect-ratio: 316 / 439; border-radius: var(--border-radius-md); }
+  .trip .region { position: absolute; top: 14px; left: 14px; }
+  .trip-info { position: absolute; right: 0; bottom: 0; left: 0; padding: 14px 16px 16px; border-radius: 0 0 16px 16px; background: var(--glass-75); color: var(--white); }
+  .trip-kind { display: block; font-size: calc(var(--r) * 0.8888); font-weight: 700; line-height: 1.5; color: var(--korail-yellow-500); }
+  .trip-name { display: block; font-size: var(--r); line-height: 1.5; }
+  .trip-price { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: calc(var(--r) * 1.1111); font-weight: 700; line-height: 1.5; color: var(--korail-tour-primary); }
+  .trip-price .ic { color: var(--white); }
+  .tck { min-width: 0; overflow: hidden; border: 1px solid var(--line-soft); border-radius: var(--border-radius-md); background: var(--bg); }
+  .tck-head { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--fill-blue); color: var(--on-fill); font-weight: 700; }
+  .tck-head--n { background: var(--fill-red); }
+  .tck-head--s { background: var(--fill-orange); }
+  .tck-train { padding: 8px 16px; background: var(--tint-panel); font-size: calc(var(--r) * 0.8888); font-weight: 600; }
+  .tck-way { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; font-size: calc(var(--r) * 1.1111); font-weight: 700; }
+  .tck-way small { display: block; font-size: calc(var(--r) * 0.8888); font-weight: 400; color: var(--ink-sub); }
+  .trains { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--line-soft); border-left: 6px solid var(--fill-blue); border-radius: var(--border-radius-sm); background: var(--bg); }
+  .train { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .train + .train { border-top: 1px solid var(--line-soft); }
+  .train--near { background: var(--tint-near); }
+  .train-name, .train-time { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 14px 16px; font-weight: 700; }
+  .train-time { font-size: calc(var(--r) * 1.1111); }
+  .train small { font-size: calc(var(--r) * 0.8888); font-weight: 400; color: var(--ink-mute); }
+  .fare { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 78px; padding: 8px; border: 2px solid transparent; border-radius: 0; background: none; color: var(--ink); font-size: calc(var(--r) * 0.8888); }
+  .fare b { font-size: calc(var(--r) * 1.1111); font-weight: 700; color: var(--ink-red); }
+  .fare--low { background: var(--tint-low); }
+  .fare:hover, .fare.is-hover { border-color: var(--ink-blue); background: var(--tint-hover); }
+  .fare--out, .fare--out:hover { border-color: transparent; background: var(--off-bg); color: var(--ink-mute); cursor: default; }
+  .info { width: 100%; margin: 0; padding: 1.3333em; border: 1px solid var(--line-soft); border-radius: var(--border-radius-sm); background: var(--tint-info); line-height: 1.5; }
+  .board { width: 100%; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+  .board li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px 4px; }
+  .board li + li { border-top: 1px solid var(--line-soft); }
+  .board-title { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+  .board-title:hover { text-decoration: underline; }
+  .board-date { flex: none; font-size: calc(var(--r) * 0.8888); color: var(--ink-sub); }
+  .faq { width: 100%; border-top: 1px solid var(--line-strong); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--faq-h); padding: 8px 12px; border-bottom: 1px solid var(--line-soft); font-weight: 600; list-style: none; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq details[open] summary .ic { transform: rotate(180deg); }
+  .faq-a { margin: 0; padding: 20px; border-bottom: 1px solid var(--line-soft); background: var(--tint-answer); line-height: 1.5; }
+  .tbl { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: calc(var(--r) * 0.8888); text-align: center; }
+  .tbl th, .tbl td { padding: 0.7em 0.4em; border: 1px solid var(--line-soft); }
+  .tbl thead th { border-top: 2px solid var(--line-strong); background: var(--tint-panel); font-weight: 700; }
+  .tbl--time thead th { background: var(--fill-tour); color: var(--on-fill); }
+  .tbl--time tbody th { background: var(--tint-info); font-weight: 600; }
+  .tbl--time em { font-style: normal; font-weight: 700; color: var(--ink-blue); }
+  .step { min-width: 0; padding: 18px 20px; border-radius: 10px; background: var(--fill-blue); color: var(--on-fill); }
+  .step b { display: block; font-size: calc(var(--r) * 1.1111); font-weight: 700; }
+  .step button { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--step-link); font-weight: 700; }
+
+  /* 피드백 */
+  .mask { display: flex; justify-content: center; width: 100%; padding: 40px 16px; background: var(--background-shadow-normal); }
+  .popup { width: 626px; max-width: 100%; min-width: 0; background: var(--bg); color: var(--ink); box-shadow: var(--box-shadow-sm-md); }
+  .popup-head { display: flex; align-items: center; justify-content: space-between; padding: 18px var(--pop-pad); border-bottom: 1px solid var(--line-tile); font-size: calc(var(--r) * 1.1111); font-weight: 700; }
+  .popup-close { display: inline-flex; padding: 4px; border: 0; background: none; }
+  .popup-body { padding: 24px var(--pop-pad) 28px; }
+  .popup-body p { margin: 0 0 14px; line-height: 1.5; }
+  .popup-act { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+
+  /* 화면 재현 */
+  .screen { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--line-soft); background: var(--bg); color: var(--ink); }
+  .m { width: 375px; max-width: 100%; }
+  .screen .menu { overflow: hidden; }
+  .screen-gap { height: 120px; }
+  .screen-body { padding: 32px var(--body-pad) 36px; }
+  .screen-title { margin: 0 0 18px; font-size: calc(var(--r) * 1.5555); font-weight: 700; line-height: 1.375; }
+  .screen-title--tour { font-size: calc(var(--r) * 2); font-weight: 800; line-height: 1; }
+  .screen-act { display: flex; justify-content: center; margin-top: 24px; }
+  .visual { display: flex; flex-wrap: wrap; gap: 8px; padding: 48px var(--body-pad) 24px; }
+  .sch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 20px; margin: 0 var(--body-pad) 40px; padding: 24px; border-radius: var(--border-radius-lg); background: var(--bg); box-shadow: var(--box-shadow-md); }
+  .m .trip { margin: 18px auto 0; }
+
+  @media (max-width: 1024px) {
+    .btn-main { width: 200px; }
+    .deal { border-radius: var(--border-radius-md); }
+  }
+  @media (max-width: 900px) {
+    .lookup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lookup .btn-main { grid-column: 1 / -1; justify-self: center; }
+    .sch { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .hero-top { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; padding-top: 32px; padding-bottom: 28px; }
+    .hero-mark img { height: 60px; }
+    .hero-act .btn-lookup { width: 100%; }
+    .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .svc-item { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+    .screen .menu { height: var(--logo-h); background: var(--bg); }
+    .screen .menu-item, .screen .crumb { display: none; }
+    .screen-gap { height: 60px; }
+    .lookup { padding: 20px 16px; }
+    .allmenu-body { grid-template-columns: minmax(0, 1fr); }
+    .train { grid-template-columns: minmax(0, 1fr); }
+    .fare { min-height: 60px; }
+    /* 안내 탭은 각진 전폭 선택상자 하나로 바뀐다 */
+    .gtabs { grid-template-columns: minmax(0, 1fr); }
+    .gtab { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-left: 0; padding: 0 16px; }
+    .gtab[aria-selected="false"] { display: none; }
+    .gtab::after { content: ""; flex: none; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+  }
+  /* 역 입력창 127px 둘과 교환 버튼이 한 줄에 들어가도록 칸 여백을 상쇄한다 */
+  @media (max-width: 480px) {
+    .screen { width: calc(100% + 2 * var(--pv-cell-pad)); max-width: none; margin-inline: calc(-1 * var(--pv-cell-pad)); border-right: 0; border-left: 0; }
+    .panel--out { width: calc(100% + var(--pv-cell-pad)); margin-inline: calc(-0.5 * var(--pv-cell-pad)); }
+    .screen-body, .panel-top { padding-right: 8px; padding-left: 8px; }
+    .panel-two { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    --bg: oklch(0.19 0.014 251);
+    --ink: oklch(0.94 0.005 251);
+    --ink-sub: oklch(0.73 0.01 251);
+    --ink-mute: oklch(0.75 0.01 251);
+    --ink-crumb: oklch(0.90 0.006 251);
+    --fill-blue: oklch(0.47 0.145 255);
+    --fill-blue-hover: oklch(0.53 0.15 253);
+    --ink-blue: oklch(0.77 0.10 250);
+    --fill-ticket: oklch(0.49 0.092 229);
+    --ink-ticket: oklch(0.78 0.11 226);
+    --fill-tour: oklch(0.49 0.084 188);
+    --fill-orange: oklch(0.54 0.14 47);
+    --fill-red: oklch(0.50 0.19 28);
+    --ink-red: oklch(0.75 0.15 25);
+    --fill-gray: oklch(0.42 0.01 251);
+    --step-link: oklch(0.88 0.09 70);
+    --tint-hover: oklch(0.30 0.045 250);
+    --tint-bar: oklch(0.30 0.035 258);
+    --tint-panel: oklch(0.24 0.02 255);
+    --tint-near: oklch(0.28 0.035 90);
+    --tint-low: oklch(0.29 0.045 40);
+    --tint-info: oklch(0.24 0.012 251);
+    --tint-answer: oklch(0.225 0.012 251);
+    --off-bg: oklch(0.27 0.008 251);
+    --off-ink: oklch(0.52 0.008 251);
+    --line-strong: oklch(0.63 0.012 251);
+    --line-field: oklch(0.49 0.014 251);
+    --line-tile: oklch(0.42 0.014 251);
+    --line-soft: oklch(0.34 0.014 251);
+    --line-crumb: oklch(0.40 0.014 251);
+    --lookup-band: oklch(0.40 0.075 229 / 88%);
+    --english-band: oklch(0.36 0.10 251 / 60%);
+    --footer-bg: oklch(0.25 0.018 251);
+    --footer-line: oklch(0.40 0.017 264);
+    --scene-sky: oklch(0.32 0.05 252);
+    --scene-sun: oklch(0.86 0.03 250);
+    --scene-far: oklch(0.27 0.05 252);
+    --scene-near: oklch(0.225 0.045 252);
+    --scene-deck: oklch(0.15 0.03 252);
+    --scene-train: oklch(0.84 0.01 250);
+  }
+</style>
+</head>
+<body>
+<div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="scene" viewBox="0 0 1200 500">
+      <rect class="sc-sky" width="1200" height="500"/>
+      <circle class="sc-sun" cx="690" cy="165" r="34"/>
+      <polygon class="sc-far" points="0,290 150,190 270,265 430,160 590,270 740,205 900,285 1050,175 1200,260 1200,500 0,500"/>
+      <polygon class="sc-near" points="0,350 120,285 300,345 480,265 640,335 820,275 990,345 1120,290 1200,325 1200,500 0,500"/>
+      <path class="sc-pier" d="M43 417H1200"/>
+      <rect class="sc-deck" y="338" width="1200" height="16"/>
+      <rect class="sc-deck" y="470" width="1200" height="30"/>
+      <polygon class="sc-train" points="420,336 424,326 474,300 590,300 590,336"/>
+      <rect class="sc-train" x="594" y="300" width="190" height="36"/>
+      <rect class="sc-train" x="788" y="300" width="190" height="36"/>
+      <rect class="sc-train" x="982" y="300" width="218" height="36"/>
+      <rect class="sc-stripe" x="424" y="326" width="776" height="5"/>
+      <path class="sc-window" d="M486 313H1200"/>
+    </symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20L4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></symbol>
+  </defs>
+</svg>
+<main class="pv-page">
+  <header class="pv-hero" data-pv-zone="hero">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-brand">
+            <span class="hero-mark"><img src="/logos/korail.webp" alt="코레일 심볼"></span>
+            <h1>코레일</h1>
+          </div>
+          <p class="hero-line">역과 날짜를 고르면 떠날 열차가 보입니다</p>
+        </div>
+        <div class="hero-act">
+          <button class="btn btn-lookup" type="button" data-component="button-lookup">열차 조회하기</button>
+          <button class="btn btn-outline" type="button" data-component="button-outline">기차여행 둘러보기</button>
+        </div>
+      </div>
+      <div class="shot hero-shot"><svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg></div>
+    </div>
+  </header>
+
+  <section class="pv-zone" data-pv-zone="screens" aria-labelledby="pv-screens">
+    <h2 class="pv-zone-title" id="pv-screens">화면</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">승차권예매 메인. 375 폭의 사이트 탭 너비 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름, 날짜, 인원, 할인상품 이름과 조건은 시연용 더미 데이터입니다.</p>
+          <div class="screen" role="img" aria-label="승차권예매 메인 화면. 풍경 위에 메뉴 띠와 조회 띠가 있고 아래에 할인상품 카드가 놓인다">
+            <div class="svc">
+              <span class="svc-item" data-component="service-tab">한국철도</span>
+              <span class="svc-item svc-ticket is-on" data-component="service-tab-active-ticket">승차권예매</span>
+              <span class="svc-item" data-component="service-tab">기차여행</span>
+            </div>
+            <div class="shot">
+              <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+              <div class="menu" data-component="menu-band">
+                <span class="logo-box"><img src="/logos/korail.webp" alt=""></span>
+                <span class="menu-item">승차권</span>
+                <span class="menu-item">할인상품</span>
+                <span class="menu-item">이용안내</span>
+                <span class="menu-item">고객센터</span>
+              </div>
+              <div class="screen-gap"></div>
+              <div class="lookup" data-component="lookup-band">
+                <div class="lf"><b>출발역</b><span>서울</span></div>
+                <div class="lf"><b>도착역</b><span>부산</span></div>
+                <div class="lf"><b>출발일</b><span>3월 14일 (토)</span></div>
+                <div class="lf"><b>인원</b><span>어른 2명</span></div>
+                <span class="btn btn-main" data-component="button-lookup-ticket-main">열차 조회</span>
+              </div>
+            </div>
+            <div class="screen-body">
+              <p class="screen-title">할인상품</p>
+              <div class="grid-3">
+                <div class="deal" data-component="discount-card">이른 예매 할인<small>출발 전 미리 고르는 좌석</small></div>
+                <div class="deal" data-component="discount-card">넷이 함께<small>마주 보는 자리 한 묶음</small></div>
+                <div class="deal" data-component="discount-card">청년 할인<small>나이 확인 뒤 이용</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">열차 조회. 375 폭의 사이트 탭 너비 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름, 날짜, 인원, 열차 종류는 시연용 더미 데이터입니다.</p>
+          <div class="screen" role="img" aria-label="열차 조회 화면. 제목 띠와 경로 줄 아래에 조회 패널이 있고 패널 밖에 조회 버튼이 놓인다">
+            <div class="svc">
+              <span class="svc-item" data-component="service-tab">한국철도</span>
+              <span class="svc-item svc-ticket is-on" data-component="service-tab-active-ticket">승차권예매</span>
+              <span class="svc-item" data-component="service-tab">기차여행</span>
+            </div>
+            <div class="zone-ticket">
+              <div class="menu" data-component="menu-band">
+                <span class="logo-box"><img src="/logos/korail.webp" alt=""></span>
+                <span class="menu-item">승차권</span>
+                <span class="menu-item">할인상품</span>
+                <span class="menu-item">이용안내</span>
+                <span class="menu-item">고객센터</span>
+              </div>
+              <p class="tband" data-component="title-band-ticket">열차 조회</p>
+            </div>
+            <div class="crumb" data-component="breadcrumb"><span>홈</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>승차권</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span class="crumb-now">열차 조회</span></div>
+            <div class="screen-body">
+              <div class="panel" data-component="lookup-panel">
+                <div class="panel-top">
+                  <div class="pair">
+                    <span class="station" data-component="station-input">서울</span>
+                    <span class="swap" data-component="station-swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span>
+                    <span class="station" data-component="station-input">부산</span>
+                  </div>
+                  <div class="panel-two">
+                    <div class="when"><small>출발일</small>3월 14일</div>
+                    <div class="when"><small>인원</small>어른 2명</div>
+                  </div>
+                </div>
+                <div class="panel-opt">
+                  <div class="row row--mid">
+                    <span class="pill kind is-on" data-component="train-type-tab-active">전체</span>
+                    <span class="pill kind" data-component="train-type-tab">KTX</span>
+                    <span class="pill kind" data-component="train-type-tab">무궁화호</span>
+                  </div>
+                </div>
+              </div>
+              <div class="screen-act"><span class="btn btn-lookup" data-component="button-lookup">열차 조회</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">기차여행 메인. 375 폭의 사이트 탭 너비 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름, 날짜, 인원, 여행 주제는 시연용 더미 데이터입니다.</p>
+          <div class="screen" role="img" aria-label="기차여행 메인 화면. 풍경 위에 알약 탭과 흰 예매 카드가 놓인다">
+            <div class="svc">
+              <span class="svc-item" data-component="service-tab">한국철도</span>
+              <span class="svc-item" data-component="service-tab">승차권예매</span>
+              <span class="svc-item svc-tour is-on" data-component="service-tab-active-tour">기차여행</span>
+            </div>
+            <div class="shot">
+              <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+              <div class="menu menu--tour" data-component="menu-band">
+                <span class="logo-box"><img src="/logos/korail.webp" alt=""></span>
+                <span class="menu-item is-now">추천여행</span>
+                <span class="menu-item">테마열차</span>
+                <span class="menu-item">지역여행</span>
+                <span class="menu-item">여행안내</span>
+              </div>
+              <div class="visual">
+                <span class="vtab is-on" data-component="tour-visual-tab-selected">바다</span>
+                <span class="vtab" data-component="tour-visual-tab">숲길</span>
+                <span class="vtab" data-component="tour-visual-tab">시장</span>
+              </div>
+              <div class="sch">
+                <div class="uf"><span class="uf-name">출발역</span><span class="uf-box" data-component="underline-field">용산<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span></div>
+                <div class="uf"><span class="uf-name">출발일</span><span class="uf-box" data-component="underline-field">4월 4일<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span></div>
+                <div class="uf"><span class="uf-name">인원</span><span class="uf-box" data-component="underline-field">2명<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span></div>
+                <span class="btn btn-tour" data-component="button-lookup-tour">여행 찾기</span>
+              </div>
+            </div>
+            <div class="screen-body">
+              <p class="screen-title screen-title--tour">어디로 떠날까요</p>
+              <div class="row">
+                <span class="pill tchip is-on" data-component="tour-chip-selected">당일</span>
+                <span class="pill tchip" data-component="tour-chip">1박 2일</span>
+                <span class="pill tchip" data-component="tour-chip">가족</span>
+                <span class="pill tchip" data-component="tour-chip">미식</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">열차 조회, 375 폭</p>
+        <div class="pv-stage">
+          <p class="catalog-dummy">역 이름, 날짜, 인원, 열차 종류는 시연용 더미 데이터입니다.</p>
+          <div class="screen m" role="img" aria-label="좁은 폭의 열차 조회 화면">
+            <span class="logo-box"><img src="/logos/korail.webp" alt=""></span>
+            <p class="tband" data-component="title-band-ticket">열차 조회</p>
+            <div class="screen-body">
+              <div class="panel" data-component="lookup-panel">
+                <div class="panel-top">
+                  <div class="pair">
+                    <span class="station" data-component="station-input">대전</span>
+                    <span class="swap" data-component="station-swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span>
+                    <span class="station" data-component="station-input">강릉</span>
+                  </div>
+                  <div class="panel-two">
+                    <div class="when"><small>출발일</small>3월 14일</div>
+                    <div class="when"><small>인원</small>1명</div>
+                  </div>
+                </div>
+                <div class="panel-opt">
+                  <div class="row row--mid">
+                    <span class="pill kind is-on" data-component="train-type-tab-active">전체</span>
+                    <span class="pill kind" data-component="train-type-tab">KTX</span>
+                    <span class="pill kind" data-component="train-type-tab">무궁화호</span>
+                  </div>
+                </div>
+              </div>
+              <div class="screen-act"><span class="btn btn-lookup" data-component="button-lookup">열차 조회</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-cell">
+        <p class="pv-label">여행상품 추천, 375 폭</p>
+        <div class="pv-stage">
+          <p class="catalog-dummy">상품 이름, 종류, 권역, 가격은 시연용 더미 데이터입니다.</p>
+          <div class="screen m" role="img" aria-label="좁은 폭의 여행상품 추천 화면">
+            <span class="logo-box"><img src="/logos/korail.webp" alt=""></span>
+            <p class="tband tband--tour" data-component="title-band-tour">여행상품 추천</p>
+            <div class="screen-body">
+              <div class="row">
+                <span class="pill tchip is-on" data-component="tour-chip-selected">전체</span>
+                <span class="pill tchip" data-component="tour-chip">당일</span>
+                <span class="pill tchip" data-component="tour-chip">숙박</span>
+              </div>
+              <div class="shot trip" data-component="tour-product-card">
+                <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+                <span class="region" data-component="region-badge">강원</span>
+                <div class="trip-info"><span class="trip-kind">당일여행</span><span class="trip-name">바닷가 역에서 걷는 하루</span><span class="trip-price">59,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="buttons" aria-labelledby="pv-buttons">
+    <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">button-lookup, 조회 화면. 1440 폭 굵기 600 (가정)</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-lookup" type="button" data-component="button-lookup">열차 조회</button><span class="cap">기본</span></div>
+          <div class="st"><button class="btn btn-lookup is-hover" type="button" data-component="button-lookup-hover">열차 조회</button><span class="cap">hover</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-lookup-ticket-main, 예매 메인</p>
+        <div class="pv-stage"><div class="shot"><svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg><div class="veil"><button class="btn btn-main" type="button" data-component="button-lookup-ticket-main">열차 조회</button></div></div></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-lookup-english, 영문 메인. 375 폭 너비 (가정)</p>
+        <div class="pv-stage"><div class="shot"><svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg><div class="veil veil--eng"><button class="btn btn-eng" type="button" lang="en" data-component="button-lookup-english">Search</button></div></div></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-lookup-tour, 기차여행 메인</p>
+        <div class="pv-stage"><button class="btn btn-tour" type="button" data-component="button-lookup-tour">여행 찾기</button></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-intro-search, 인트로</p>
+        <div class="pv-stage"><button class="btn btn-intro" type="button" data-component="button-intro-search">조회</button></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-fill</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-fill" type="button" data-component="button-fill">신청하기</button><span class="cap">기본</span></div>
+          <div class="st"><button class="btn btn-fill is-hover" type="button" data-component="button-fill-hover">신청하기</button><span class="cap">hover</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-outline</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-outline" type="button" data-component="button-outline">노선 보기</button><span class="cap">기본</span></div>
+          <div class="st"><button class="btn btn-outline is-hover" type="button" data-component="button-outline-hover">노선 보기</button><span class="cap">hover</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-white</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-white" type="button" data-component="button-white">목록으로</button><span class="cap">기본</span></div>
+          <div class="st"><button class="btn btn-white is-hover" type="button" data-component="button-white-hover">목록으로</button><span class="cap">hover</span></div>
+          <div class="st"><button class="btn btn-white btn-sm" type="button">자세히</button><span class="cap">작은 판</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-gray-fill, button-disabled</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-gray" type="button" data-component="button-gray-fill">닫기</button><span class="cap">큰 크기</span></div>
+          <div class="st"><button class="btn btn-gray btn-sm" type="button" data-component="button-gray-fill">닫기</button><span class="cap">작은 크기</span></div>
+          <div class="st"><button class="btn btn-off" type="button" disabled data-component="button-disabled">신청 마감</button><span class="cap">비활성</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-arrow, slide-pause</p>
+        <div class="pv-stage">
+          <div class="st"><button class="arrow" type="button" aria-label="이전" data-component="button-arrow"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><span class="cap">기본</span></div>
+          <div class="st"><button class="arrow is-hover" type="button" aria-label="다음" data-component="button-arrow-hover"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button><span class="cap">hover</span></div>
+          <div class="st"><button class="pause" type="button" aria-label="슬라이드 멈춤" data-component="slide-pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="cap">멈춤</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">button-text</p>
+        <div class="pv-stage">
+          <div class="st"><button class="btn btn-text" type="button" data-component="button-text">운임 안내</button><span class="cap">기본</span></div>
+          <div class="st"><button class="btn btn-text is-hover" type="button" data-component="button-text">운임 안내</button><span class="cap">hover</span></div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">reserve-bar</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="rbar" data-component="reserve-bar"><div class="rbar-in"><button class="btn btn-white" type="button">좌석 선택</button><button class="btn btn-white" type="button">예매</button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="inputs" aria-labelledby="pv-inputs">
+    <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">station-input, station-swap. 1440 폭의 교환 버튼 크기 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름은 시연용 더미 데이터입니다.</p>
+          <div class="pair">
+            <button class="station" type="button" aria-label="출발역 서울" data-component="station-input">서울</button>
+            <button class="swap" type="button" aria-label="출발역과 도착역 바꾸기" data-component="station-swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></button>
+            <button class="station is-hover" type="button" aria-label="도착역 부산" data-component="station-input-hover">부산</button>
+          </div>
+          <div class="row row--mid"><span class="cap">왼쪽 기본, 오른쪽 hover</span></div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">lookup-band</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름, 날짜, 인원은 시연용 더미 데이터입니다.</p>
+          <div class="shot">
+            <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+            <div class="lookup" data-component="lookup-band">
+              <div class="lf"><b>출발역</b><span>광주송정</span></div>
+              <div class="lf"><b>도착역</b><span>용산</span></div>
+              <div class="lf"><b>출발일</b><span>5월 2일 (토)</span></div>
+              <div class="lf"><b>인원</b><span>어른 1명</span></div>
+              <button class="btn btn-main" type="button" data-component="button-lookup-ticket-main">열차 조회</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">lookup-panel</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름, 날짜, 인원은 시연용 더미 데이터입니다.</p>
+          <div class="panel panel--out" data-component="lookup-panel">
+            <div class="panel-top">
+              <div class="pair">
+                <button class="station" type="button" aria-label="출발역 수원">수원</button>
+                <button class="swap" type="button" aria-label="출발역과 도착역 바꾸기"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></button>
+                <button class="station" type="button" aria-label="도착역 전주">전주</button>
+              </div>
+              <div class="panel-two">
+                <div class="when"><small>출발일</small>5월 2일</div>
+                <div class="when"><small>인원</small>어른 1명</div>
+              </div>
+            </div>
+            <div class="panel-opt">
+              <div class="row row--mid">
+                <label class="ck"><input class="ck-in" type="checkbox" checked><span class="ck-box" data-pv-mark><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>직통</label>
+                <label class="ck"><input class="ck-in" type="checkbox"><span class="ck-box" data-pv-mark><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>인접역 포함</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">text-input</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="st st--fill"><input class="text-in" type="text" value="홍길동" aria-label="이름, 기본" data-component="text-input"><span class="cap">기본</span></div>
+          <div class="st st--fill"><input class="text-in is-hover" type="text" value="홍길동" aria-label="이름, hover" data-component="text-input"><span class="cap">hover</span></div>
+          <div class="st st--fill"><input class="text-in is-focus" type="text" value="홍길동" aria-label="이름, 초점" data-component="text-input"><span class="cap">초점</span></div>
+          <div class="st st--fill"><input class="text-in" type="text" value="입력할 수 없음" aria-label="이름, 비활성" disabled data-component="text-input-disabled"><span class="cap">비활성</span></div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">select, option-list</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="row">
+            <div class="st"><span class="sel"><select class="sel-in" aria-label="지역" data-component="select"><option>전체 지역</option><option>수도권</option><option>강원</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><span class="cap">기본</span></div>
+            <div class="st"><span class="sel"><select class="sel-in is-hover" aria-label="지역, hover" data-component="select-hover"><option>전체 지역</option><option>수도권</option><option>강원</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><span class="cap">hover, 초점</span></div>
+          </div>
+          <div class="st st--fill">
+            <ul class="opts" data-component="option-list"><li>전체 지역</li><li class="is-hover" data-component="option-list-item-hover">수도권</li><li>강원</li><li>충청</li></ul>
+            <span class="cap">펼침, 둘째 항목 hover</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">search-input</p>
+        <div class="pv-stage pv-stage--stack"><input class="search-in" type="search" value="분실물" aria-label="공지 검색" data-component="search-input"></div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">underline-field</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="uf"><span class="uf-name">여행 기간</span><button class="uf-box" type="button" data-component="underline-field">당일<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="selection" aria-labelledby="pv-selection">
+    <h2 class="pv-zone-title" id="pv-selection">선택</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">checkbox, 표시 그림 (가정)</p>
+        <div class="pv-stage">
+          <label class="ck"><input class="ck-in" type="checkbox" checked><span class="ck-box" data-pv-mark data-component="checkbox"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>약관 동의</label>
+          <label class="ck"><input class="ck-in" type="checkbox"><span class="ck-box" data-pv-mark data-component="checkbox"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>알림 받기</label>
+          <label class="ck"><input class="ck-in" type="checkbox" disabled><span class="ck-box" data-pv-mark data-component="checkbox"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>비활성</label>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">라디오, 표시 그림과 1240px 초과 크기 (가정)</p>
+        <div class="pv-stage">
+          <label class="ck"><input class="ck-in" type="radio" name="way" checked><span class="ck-box ck-box--round" data-pv-mark><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>편도</label>
+          <label class="ck"><input class="ck-in" type="radio" name="way"><span class="ck-box ck-box--round" data-pv-mark><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>왕복</label>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">train-type-tab</p>
+        <div class="pv-stage">
+          <div class="row" role="group" aria-label="열차 종류" data-pv-toggle="aria-pressed">
+            <button class="pill kind" type="button" data-pv-option aria-pressed="true" data-component="train-type-tab-active">전체</button>
+            <button class="pill kind" type="button" data-pv-option aria-pressed="false" data-component="train-type-tab">KTX</button>
+            <button class="pill kind" type="button" data-pv-option aria-pressed="false" data-component="train-type-tab">무궁화호</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">station-chip</p>
+        <div class="pv-stage">
+          <p class="catalog-dummy">역 이름은 시연용 더미 데이터입니다.</p>
+          <div class="row" role="group" aria-label="역" data-pv-toggle="aria-pressed">
+            <button class="pill chip" type="button" data-pv-option aria-pressed="true" data-component="station-chip-selected">서울</button>
+            <button class="pill chip" type="button" data-pv-option aria-pressed="false" data-component="station-chip">대전</button>
+            <button class="pill chip" type="button" data-pv-option aria-pressed="false" data-component="station-chip">동대구</button>
+            <button class="pill chip" type="button" data-pv-option aria-pressed="false" data-component="station-chip">부산</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">payment-option</p>
+        <div class="pv-stage">
+          <div class="row" role="group" aria-label="결제 수단" data-pv-toggle="aria-pressed">
+            <button class="pill pay" type="button" data-pv-option aria-pressed="true" data-component="payment-option-active">신용카드<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+            <button class="pill pay" type="button" data-pv-option aria-pressed="false" data-component="payment-option">간편결제<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+            <button class="pill pay" type="button" data-pv-option aria-pressed="false" data-component="payment-option">계좌이체<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">tour-chip</p>
+        <div class="pv-stage">
+          <div class="row" role="group" aria-label="여행 종류" data-pv-toggle="aria-pressed">
+            <button class="pill tchip" type="button" data-pv-option aria-pressed="true" data-component="tour-chip-selected">당일</button>
+            <button class="pill tchip" type="button" data-pv-option aria-pressed="false" data-component="tour-chip">1박 2일</button>
+            <button class="pill tchip" type="button" data-pv-option aria-pressed="false" data-component="tour-chip">가족</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">time-option</p>
+        <div class="pv-stage">
+          <p class="catalog-dummy">시간과 선택 가능 여부는 시연용 더미 데이터입니다.</p>
+          <div class="row" role="group" aria-label="출발 시간" data-pv-toggle="aria-pressed">
+            <button class="pill time" type="button" disabled data-pv-option aria-pressed="false" data-component="time-option-disabled">06시</button>
+            <button class="pill time" type="button" disabled data-pv-option aria-pressed="false" data-component="time-option-disabled">07시</button>
+            <button class="pill time" type="button" data-pv-option aria-pressed="true" data-component="time-option-current">08시</button>
+            <button class="pill time" type="button" data-pv-option aria-pressed="false" data-component="time-option">09시</button>
+            <button class="pill time" type="button" data-pv-option aria-pressed="false" data-component="time-option">10시</button>
+            <button class="pill time" type="button" data-pv-option aria-pressed="false" data-component="time-option">11시</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="navigation" aria-labelledby="pv-navigation">
+    <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
+    <div class="pv-cells">
+      <div class="pv-cell">
+        <p class="pv-label">service-tab, 승차권예매 구역. 375 폭 탭 너비 (가정)</p>
+        <div class="pv-stage">
+          <div class="svc" role="tablist" aria-label="사이트, 승차권예매" data-pv-toggle="aria-selected">
+            <button class="svc-item" role="tab" type="button" data-pv-option aria-selected="false" data-component="service-tab">한국철도</button>
+            <button class="svc-item svc-ticket" role="tab" type="button" data-pv-option aria-selected="true" data-component="service-tab-active-ticket">승차권예매</button>
+            <button class="svc-item svc-tour" role="tab" type="button" data-pv-option aria-selected="false" data-component="service-tab">기차여행</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">service-tab, 기차여행 구역. 375 폭 탭 너비 (가정)</p>
+        <div class="pv-stage">
+          <div class="svc" role="tablist" aria-label="사이트, 기차여행" data-pv-toggle="aria-selected">
+            <button class="svc-item" role="tab" type="button" data-pv-option aria-selected="false" data-component="service-tab">한국철도</button>
+            <button class="svc-item svc-ticket" role="tab" type="button" data-pv-option aria-selected="false" data-component="service-tab">승차권예매</button>
+            <button class="svc-item svc-tour" role="tab" type="button" data-pv-option aria-selected="true" data-component="service-tab-active-tour">기차여행</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">menu-band, title-band-ticket, breadcrumb. 375 폭에서도 보이는 경로 줄 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="zone-ticket">
+            <div class="menu" role="group" aria-label="승차권예매 주 메뉴" data-component="menu-band">
+              <button class="menu-item" type="button">승차권</button>
+              <button class="menu-item" type="button">할인상품</button>
+              <button class="menu-item" type="button">이용안내</button>
+              <button class="menu-item" type="button">고객센터</button>
+            </div>
+            <p class="tband" data-component="title-band-ticket">할인제도 안내</p>
+          </div>
+          <div class="crumb" role="group" aria-label="현재 위치" data-component="breadcrumb">
+            <button class="crumb-item" type="button">홈</button><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><button class="crumb-item" type="button">이용안내</button><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span class="crumb-now">할인제도</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">menu-band, title-band-tour</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="zone-tour">
+            <div class="menu menu--tour" role="group" aria-label="기차여행 주 메뉴" data-component="menu-band">
+              <button class="menu-item is-now" type="button">추천여행</button>
+              <button class="menu-item" type="button">테마열차</button>
+              <button class="menu-item" type="button">지역여행</button>
+              <button class="menu-item" type="button">여행안내</button>
+            </div>
+            <p class="tband tband--tour" data-component="title-band-tour">추천여행</p>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">guide-tab. 375 폭 선택상자의 글자와 화살표 (가정)</p>
+        <div class="pv-stage">
+          <div class="gtabs" role="tablist" aria-label="할인제도" data-pv-toggle="aria-selected">
+            <button class="gtab" role="tab" type="button" data-pv-option aria-selected="true" data-component="guide-tab-current">어린이</button>
+            <button class="gtab" role="tab" type="button" data-pv-option aria-selected="false" data-component="guide-tab">청소년</button>
+            <button class="gtab" role="tab" type="button" data-pv-option aria-selected="false" data-component="guide-tab">경로</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">tour-visual-tab</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="shot shot-pad">
+            <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+            <div class="row" role="tablist" aria-label="여행 주제" data-pv-toggle="aria-selected">
+              <button class="vtab" role="tab" type="button" data-pv-option aria-selected="true" data-component="tour-visual-tab-selected">바다</button>
+              <button class="vtab" role="tab" type="button" data-pv-option aria-selected="false" data-component="tour-visual-tab">숲길</button>
+              <button class="vtab is-hover" role="tab" type="button" data-pv-option aria-selected="false" data-component="tour-visual-tab-hover">시장</button>
+            </div>
+          </div>
+          <span class="cap">선택, 기본, hover</span>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">date-tab</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">날짜는 시연용 더미 데이터입니다.</p>
+          <div class="days" role="group" aria-label="날짜">
+            <button class="arrow" type="button" aria-label="이전 날짜"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button class="day" type="button" data-component="date-tab"><b>13</b>금</button>
+            <button class="day" type="button" data-component="date-tab"><b>14</b>토</button>
+            <button class="day" type="button" data-component="date-tab"><b>15</b>일</button>
+            <button class="day" type="button" data-component="date-tab"><b>16</b>월</button>
+            <button class="arrow" type="button" aria-label="다음 날짜"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">pagination, 칸 모양 (가정)</p>
+        <div class="pv-stage">
+          <div class="pages" role="group" aria-label="쪽 번호" data-pv-toggle="aria-pressed">
+            <button class="page" type="button" data-pv-option aria-pressed="true" data-component="pagination-current">1</button>
+            <button class="page" type="button" data-pv-option aria-pressed="false" data-component="pagination">2</button>
+            <button class="page" type="button" data-pv-option aria-pressed="false" data-component="pagination">3</button>
+            <button class="page" type="button" data-pv-option aria-pressed="false" data-component="pagination">4</button>
+          </div>
+          <button class="btn btn-more" type="button">더보기</button>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">intro-quick-menu, 375 폭</p>
+        <div class="pv-stage">
+          <div class="quick">
+            <button class="quick-item" type="button" data-component="intro-quick-menu">한국철도</button>
+            <button class="quick-item quick-ticket" type="button" data-component="intro-quick-menu">승차권예매</button>
+            <button class="quick-item quick-tour" type="button" data-component="intro-quick-menu">기차여행</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">slide-dot, 색 (가정)</p>
+        <div class="pv-stage"><span class="dot dot--now" data-component="slide-dot"></span><span class="dot" data-component="slide-dot"></span><span class="dot" data-component="slide-dot"></span></div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">menu-modal-title</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="mask">
+            <div class="allmenu">
+              <p class="allmenu-title" data-component="menu-modal-title">전체 메뉴<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></p>
+              <div class="allmenu-body">
+                <div><b>승차권</b><span>열차 조회</span><span>예매 내역</span></div>
+                <div><b>이용안내</b><span>할인제도</span><span>역 안내</span></div>
+                <div><b>고객센터</b><span>공지사항</span><span>자주찾는 질문</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">footer</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">사업자 정보와 전화번호는 시연용 더미 데이터입니다.</p>
+          <div class="foot" data-component="footer">
+            <div class="foot-links"><span>이용약관</span><span class="foot-policy">개인정보처리방침</span><span>여객운송약관</span><span>사이트맵</span></div>
+            <div class="foot-main">
+              <p class="foot-info">사업자등록번호 000-00-00000<br>대표전화 0000-0000</p>
+              <div class="row"><span class="foot-site">관련 사이트<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><span class="foot-sns"></span><span class="foot-sns"></span><span class="foot-sns"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="content" aria-labelledby="pv-content">
+    <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">train-list, fare-cell</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">열차 번호, 직통과 인접역 표시, 역 이름, 시각, 운임, 매진과 매진 임박 표시는 시연용 더미 데이터입니다.</p>
+          <div class="trains" data-component="train-list">
+            <div class="train">
+              <div class="train-name">KTX 000<small>직통</small></div>
+              <div class="train-time">08:00 → 10:40<small>서울 → 부산</small></div>
+              <button class="fare" type="button"><span>일반실</span><b>50,000원</b></button>
+              <button class="fare is-hover" type="button" data-component="fare-cell-hover"><span>특실, hover</span><b>70,000원</b></button>
+            </div>
+            <div class="train">
+              <div class="train-name">KTX 002<small>직통</small></div>
+              <div class="train-time">08:30 → 11:15<small>서울 → 부산</small></div>
+              <button class="fare fare--low" type="button" data-component="fare-cell-low"><span>매진 임박</span><b>50,000원</b></button>
+              <div class="fare fare--out" data-component="fare-cell-soldout">매진</div>
+            </div>
+            <div class="train train--near">
+              <div class="train-name">KTX 004<small>인접역</small></div>
+              <div class="train-time">08:50 → 11:30<small>용산 → 부산</small></div>
+              <button class="fare" type="button"><span>일반실</span><b>49,000원</b></button>
+              <button class="fare" type="button"><span>특실</span><b>69,000원</b></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">ticket-card: 기본, N카드, 특가</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">승차권 종류와 매수, 열차 번호, 호차와 좌석, 역 이름, 시각은 시연용 더미 데이터입니다.</p>
+          <div class="grid-3">
+            <div class="tck" data-component="ticket-card">
+              <div class="tck-head" data-component="ticket-card-head"><span>승차권</span><span>1매</span></div>
+              <div class="tck-train">KTX 000, 3호차 5A</div>
+              <div class="tck-way"><span>서울<small>08:00</small></span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>부산<small>10:40</small></span></div>
+            </div>
+            <div class="tck" data-component="ticket-card">
+              <div class="tck-head tck-head--n" data-component="ticket-card-head-ncard"><span>N카드</span><span>1매</span></div>
+              <div class="tck-train">KTX 010, 7호차 2D</div>
+              <div class="tck-way"><span>용산<small>12:10</small></span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>전주<small>13:50</small></span></div>
+            </div>
+            <div class="tck" data-component="ticket-card">
+              <div class="tck-head tck-head--s" data-component="ticket-card-head-special"><span>특가</span><span>2매</span></div>
+              <div class="tck-train">KTX 020, 11호차 8B</div>
+              <div class="tck-way"><span>대전<small>17:20</small></span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>강릉<small>20:05</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">discount-card</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">할인상품 이름과 조건은 시연용 더미 데이터입니다.</p>
+          <div class="grid-3">
+            <div class="deal" data-component="discount-card">이른 예매 할인<small>기본</small></div>
+            <div class="deal is-hover" data-component="discount-card">넷이 함께<small>hover</small></div>
+            <div class="deal" data-component="discount-card">청년 할인<small>기본</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">tour-product-card, region-badge</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">상품 이름, 종류, 권역, 가격은 시연용 더미 데이터입니다.</p>
+          <div class="grid-3">
+            <div class="shot trip" data-component="tour-product-card">
+              <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+              <span class="region" data-component="region-badge">강원</span>
+              <div class="trip-info"><span class="trip-kind">당일여행</span><span class="trip-name">바닷가 역에서 걷는 하루</span><span class="trip-price">59,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+            </div>
+            <div class="shot trip" data-component="tour-product-card">
+              <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+              <span class="region" data-component="region-badge">전라</span>
+              <div class="trip-info"><span class="trip-kind">숙박여행</span><span class="trip-name">시장과 골목, 1박 2일</span><span class="trip-price">139,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+            </div>
+            <div class="shot trip" data-component="tour-product-card">
+              <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+              <span class="region" data-component="region-badge">경북</span>
+              <div class="trip-info"><span class="trip-kind">테마열차</span><span class="trip-name">산골 간이역 순환 열차</span><span class="trip-price">45,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">board-list, notice-badge</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">공지 제목과 날짜는 시연용 더미 데이터입니다.</p>
+          <ul class="board" data-component="board-list">
+            <li><span class="badge badge--orange" data-component="notice-badge">공지</span><button class="board-title" type="button">승강장 공사 안내</button><span class="board-date">03.02</span></li>
+            <li><span class="badge badge--gray">안내</span><button class="board-title" type="button">예매 시간 변경 안내</button><span class="board-date">02.27</span></li>
+            <li><span class="badge badge--gray">안내</span><button class="board-title" type="button">누리집 점검 안내</button><span class="board-date">02.20</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">faq-row, faq-answer</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">질문과 답변은 시연용 더미 데이터입니다.</p>
+          <div class="faq">
+            <details open><summary data-component="faq-row">좌석을 바꿀 수 있나요?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p class="faq-a" data-component="faq-answer">출발 전이면 예매 내역에서 바꿀 수 있습니다.</p></details>
+            <details><summary data-component="faq-row">영수증은 어디서 받나요?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p class="faq-a" data-component="faq-answer">예매 내역의 상세 화면에서 받을 수 있습니다.</p></details>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">table-head</p>
+        <div class="pv-stage">
+          <table class="tbl">
+            <caption class="catalog-dummy">할인 대상과 할인율은 시연용 더미 데이터입니다.</caption>
+            <thead><tr><th scope="col" data-component="table-head">대상</th><th scope="col" data-component="table-head">나이</th><th scope="col" data-component="table-head">할인율</th></tr></thead>
+            <tbody><tr><td>어린이</td><td>00세</td><td>00%</td></tr><tr><td>청소년</td><td>00세</td><td>00%</td></tr><tr><td>경로</td><td>00세</td><td>00%</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">timetable-head, timetable-row-head</p>
+        <div class="pv-stage">
+          <table class="tbl tbl--time">
+            <caption class="catalog-dummy">열차 번호, 역 이름, 시각은 시연용 더미 데이터입니다.</caption>
+            <thead><tr><th scope="col" data-component="timetable-head">역</th><th scope="col" data-component="timetable-head">KTX 000</th><th scope="col" data-component="timetable-head">KTX 002</th></tr></thead>
+            <tbody><tr><th scope="row" data-component="timetable-row-head">서울</th><td><em>08:00</em></td><td>08:30</td></tr><tr><th scope="row" data-component="timetable-row-head">대전</th><td>09:00</td><td>09:32</td></tr><tr><th scope="row" data-component="timetable-row-head">부산</th><td><em>10:40</em></td><td>11:15</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">flag-badge, reserve-badge, count-badge</p>
+        <div class="pv-stage">
+          <p class="catalog-dummy">예약 상태와 개수는 시연용 더미 데이터입니다.</p>
+          <div class="row">
+            <span class="badge badge--flag" data-component="flag-badge">태그</span>
+            <span class="badge" data-component="reserve-badge">예약</span>
+            <span class="badge badge--orange" data-component="count-badge">총 12</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">info-box</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">안내 문구는 시연용 더미 데이터입니다.</p>
+          <p class="info" data-component="info-box">출발 시각 전까지 승강장에 도착해 주시기 바랍니다.</p>
+        </div>
+      </div>
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">process-step</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">예매 단계는 시연용 더미 데이터입니다.</p>
+          <div class="grid-3">
+            <div class="step" data-component="process-step"><b>1. 회원 확인</b><button type="button">확인하기</button></div>
+            <div class="step" data-component="process-step"><b>2. 열차 선택</b><button type="button">시간표 보기</button></div>
+            <div class="step" data-component="process-step"><b>3. 결제</b><button type="button">결제 안내</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-zone" data-pv-zone="feedback" aria-labelledby="pv-feedback">
+    <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
+    <div class="pv-cells">
+      <div class="pv-cell pv-cell--wide">
+        <p class="pv-label">layer-popup, 모서리 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <p class="catalog-dummy">역 이름과 시각은 시연용 더미 데이터입니다.</p>
+          <div class="mask">
+            <div class="popup" role="group" aria-label="예매 확인 팝업" data-component="layer-popup">
+              <div class="popup-head">예매 확인<button class="popup-close" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+              <div class="popup-body">
+                <p>서울에서 부산으로 가는 08:00 열차를 예매할까요?</p>
+                <div class="popup-act"><button class="btn btn-white" type="button">취소</button><button class="btn btn-outline" type="button">예매하기</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

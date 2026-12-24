@@ -134,6 +134,7 @@ const MATCH_FLOOR: Partial<Record<string, number>> = {
   "gs-retail": 21,
   "gs-shop": 52,
   kbstar: 61,
+  korail: 44,
   krds: 33,
   kyobobook: 41,
   laftel: 16,
@@ -184,6 +185,8 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   // GDS and likelion publish no dark palette; the previews' dark halves give
   // those roles literal dark values of their own.
   gmarket: { chained: 12, literal: 12, scoped: 0 },
+  // Its one reference row is the `primary` alias.
+  korail: { chained: 1, literal: 0, scoped: 0 },
   likelion: { chained: 11, literal: 10, scoped: 0 },
   ridi: { chained: 61, literal: 1, scoped: 0 },
   socar: { chained: 48, literal: 0, scoped: 0 },

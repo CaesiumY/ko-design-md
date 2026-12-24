@@ -17,6 +17,7 @@ export const KNOWN_SPEC_LIMITATIONS: Readonly<Record<string, number>> = {
   baemin: 1,
   banksalad: 1,
   bezier: 1,
+  korail: 1,
   "line-design-system": 1,
   remember: 1,
   yeogi: 1,
