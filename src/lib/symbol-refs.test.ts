@@ -81,6 +81,7 @@ describe("findSymbolRefs in a code file", () => {
     ["// EMPTY` in k.ts", "k.ts", "EMPTY"],
     ["// HTMLElement in l.ts", "l.ts", "HTMLElement"],
     ["// List in m.tsx", "m.tsx", "List"],
+    ["//EMPTY in n.ts", "n.ts", "EMPTY"],
   ])("reads %s", (text, path, symbol) => {
     expect(read(text)).toEqual([{ line: 1, path, symbol }])
   })

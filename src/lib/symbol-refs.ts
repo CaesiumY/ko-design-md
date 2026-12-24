@@ -56,7 +56,7 @@ const CODE_FILE = String.raw`(?:[\w.$-]+\/)*[\w$-][\w.$-]*\.(?:ts|tsx|mts|mjs|js
 // What code comments also write, where backticks may be missing and the file
 // may go by its bare name: SOME_NAME in file.ts, `Name` in `file.ts`.
 const CODE_SHAPE = new RegExp(
-  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME})(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
+  String.raw`(?<![\w$.-]|(?<!\/)\/)(?:${BT})?(?<symbol>${CODE_NAME})(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
   "g"
 )
 const CODE_FILE_NAME = /\.(?:ts|tsx|mts|mjs|js)$/
