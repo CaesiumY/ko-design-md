@@ -188,7 +188,7 @@ function reviewRefusal(
         "다른 브랜치 위에 쌓은 PR 이면 --base 를 준다.",
     ]
   }
-  const { pull, reviewed } = review
+  const { pull, reviewed, misplaced } = review
   if (reviewed === head) return null
 
   const since = reviewed === null ? null : io.commitsSince(reviewed, head)
@@ -200,6 +200,12 @@ function reviewRefusal(
         : `PR #${pull} 의 로컬 리뷰가 ${reviewed} 까지만 보았다. 그 뒤의 커밋을 리뷰하라:`
   const from = since === null ? tested : reviewed
   return [
+    ...(misplaced
+      ? [
+          `${TAG} PR #${pull} 의 댓글에 지금 커밋의 로컬 리뷰 기록이 있지만 첫 줄이 아니라 읽지 않았다. ` +
+            "리뷰를 마쳤으면 첫 줄에 적은 새 댓글을 달고 다시 돌려라. 마치지 않았으면 아래를 따른다.",
+        ]
+      : []),
     `${TAG} ${why} git diff ${from}...${head}`,
     ...(since ?? []).map((line) => `  ${line}`),
     `${TAG} 확실한 위반이 남지 않으면 PR 에 첫 줄이 아래와 같은 댓글을 달고 다시 돌려라` +

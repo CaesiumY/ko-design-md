@@ -37,10 +37,45 @@ export function lastReviewed(
   return reviewed
 }
 
+// A code block's fence, as CommonMark has it: a backtick opener takes no
+// further backtick on its line, and only a bare run of the same character, at
+// least as long, closes it.
+const FENCE_OPEN = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/
+const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})\s*$/
+
+/**
+ * Whether a trusted comment records `head` on a line past its first, where
+ * `lastReviewed` does not look. It knows `>` lines and fences, not all of
+ * Markdown: a fence opened on a list marker's line, an unmarked line that
+ * continues a quote, and an HTML block or comment can bring the advice or cost
+ * it. Only advice hangs on this, never whether the run stops.
+ */
+function hasMisplacedRecord(
+  comments: ReadonlyArray<ReviewComment>,
+  head: string
+): boolean {
+  return comments.some(({ body, association }) => {
+    if (!TRUSTED.has(association)) return false
+    let fence: string | null = null
+    for (const [i, line] of body.split(/\r?\n/).entries()) {
+      if (fence !== null) {
+        const close = FENCE_CLOSE.exec(line)?.[1]
+        if (close?.startsWith(fence)) fence = null
+        continue
+      }
+      fence = FENCE_OPEN.exec(line)?.[1] ?? null
+      if (i > 0 && RECORD.exec(line.trimEnd())?.[1] === head) return true
+    }
+    return false
+  })
+}
+
 /** An open PR, and the commit its last record names. */
 export interface LocalReview {
   pull: number
   reviewed: string | null
+  /** A record of the PR's head is in a comment, but not on its first line. */
+  misplaced: boolean
 }
 
 const PAGE = 100
@@ -88,5 +123,9 @@ export function readLocalReview(
     }
     return { body: c.body ?? "", association: c.author_association }
   })
-  return { pull: pull.number, reviewed: lastReviewed(comments) }
+  return {
+    pull: pull.number,
+    reviewed: lastReviewed(comments),
+    misplaced: hasMisplacedRecord(comments, head),
+  }
 }
