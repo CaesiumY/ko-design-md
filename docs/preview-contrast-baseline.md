@@ -885,7 +885,7 @@ class101, lg-electronics, line-design-system, ridi 의 행이 늘었다. 그 run
 경계선이 모두 0 인 항목도 표에 없다.
 
 ```bash
-# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다. 최신 main 을 합쳐 push 한 뒤의 run — 「슬러그별 총계」 절)
+# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다. HEAD 의 파일을 그대로 잰 run — 「슬러그별 총계」 절)
 pnpm audit:contrast:rebaseline <run id>
 # 표와 허용폭 띠(`readings …` 줄)를 찍어 보기만 한다
 gh run download <run id> -n contrast-report -D <폴더>
@@ -1039,7 +1039,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 
 **두 표는 기록된 총계 표와 묶여 있다.** 슬러그·종류마다 이 절 표의 `total` 은 총계 표의 `borderline` 을,
 다음 절 표의 `total` 은 `fail` 을 두 테마 합으로 같아야 한다(`contrast-baseline-corpus.test.ts`). 텍스트 수를
-움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) — 텍스트
+움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다(HEAD 의 파일을 그대로 잰 run 이어야 한다 — 「슬러그별 총계」 절) — 텍스트
 `fail`·`borderline` 은 게이트가 정확값으로 강제하므로, 갱신하지 않으면 게이트나 이 테스트 중 하나가 막는다.
 **비텍스트 행은 그렇지 않다.** 비텍스트 `fail`·`borderline` 은 총계 표의 참고 열(「슬러그별 총계」 절의 열별 게이트 표 — 어긋나면
 warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행은 그 참고 열과 같게만 묶여 있어 그 열과 함께 낡을
@@ -1265,7 +1265,7 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
 위 「남은 오탐 유형」 네 가지는 이렇게 간다 — 단일 구분자 문자와 투명도 상태 시연 라벨은 **둠**, 클래스로만 표현한
 비활성 시연은 **선언**, 비텍스트의 장식 부품은 이 절의 범위 밖(비텍스트)이다.
 
-고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) 총계 표, 위 두
+고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려(HEAD 의 파일을 그대로 잰 run 이어야 한다 — 「슬러그별 총계」 절) 총계 표, 위 두
 분류표, 「유보 사유」 표를 함께 다시 쓴다(위 「게이트는 이것을 어떻게 다루나」). 줄어든 미달이 판정만 바뀐 것이 아니라 실제 수정의 결과임은 그 PR 에서 행의
 수정 전/후 비율로 보인다.
 

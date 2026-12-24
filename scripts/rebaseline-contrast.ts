@@ -173,6 +173,11 @@ async function main(): Promise<void> {
     )
   }
   const base = check.base === null ? undefined : baseBaseline(check.base)
+  if (check.base !== null && base === undefined) {
+    console.error(
+      `Note: this clone has no ${check.base}, the base the run merged, so the rows the PR moves are not printed. git fetch origin ${check.base} brings it.`
+    )
+  }
   const got = rebaseline({
     run: args.run,
     findings,
