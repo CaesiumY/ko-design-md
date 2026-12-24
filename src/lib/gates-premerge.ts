@@ -29,19 +29,18 @@ export interface PremergeBase {
   branch: string
 }
 
-// Only a branch on `origin`: both commands that take it ask the remote about
-// that branch (gates:premerge whether it still points at the commit checked,
-// the contrast rebaseline which commit it is), and a local branch or a bare
-// commit has no remote to ask. Refusing here keeps "safe to merge" from ever
-// being printed without that comparison.
+// Only a branch on `origin`: gates:premerge asks the remote whether that branch
+// still points at the commit checked, and a local branch or a bare commit has
+// no remote to ask. Refusing here keeps "safe to merge" from ever being printed
+// without that comparison.
 //
 // Narrower than git on purpose: git also takes `;`, `$` and non-ASCII names,
 // and none of those has been run through this command end to end. Widen the
 // class and `BRANCH_NAME_RULE` together.
 const ORIGIN_BRANCH = /^origin\/([\w][\w./-]*)$/
 
-/** `ORIGIN_BRANCH` in words, for every command that refuses a name with it. */
-export const BRANCH_NAME_RULE =
+/** `ORIGIN_BRANCH` in words, for the messages that refuse a name with it. */
+const BRANCH_NAME_RULE =
   '<branch> takes ASCII letters, digits and "_", ".", "/", "-" only, and starts with a letter, digit or "_".'
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */
@@ -51,7 +50,7 @@ export const PREMERGE_USAGE: ReadonlyArray<string> = [
 ]
 
 /** `origin/<branch>` as a base, or null when `ORIGIN_BRANCH` refuses it. */
-export function parseOriginBranch(ref: string): PremergeBase | null {
+function parseOriginBranch(ref: string): PremergeBase | null {
   const [, branch] = ORIGIN_BRANCH.exec(ref) ?? []
   return branch === undefined ? null : { ref, branch }
 }

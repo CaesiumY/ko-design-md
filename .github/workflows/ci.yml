@@ -298,6 +298,12 @@ jobs:
       - name: Does the measurement still work?
         run: pnpm audit:contrast --self-check
 
+      # Which commit the numbers below are of: on a PR, the merge of the branch
+      # with its base. `pnpm audit:contrast:rebaseline` writes only when that
+      # merge's tree is HEAD's.
+      - name: Record the measured commit
+        run: pnpm exec tsx scripts/record-contrast-commit.ts .claude/cache
+
       # Written under `.claude/cache/`, which is already gitignored: the same
       # command run locally then leaves nothing untracked behind.
       #
@@ -313,9 +319,9 @@ jobs:
       # of its own in the log.
       #
       # On a PR whose head lacks commits of its base, the run's report should
-      # not be rebaselined from. `pnpm audit:contrast:rebaseline` checks the
-      # branch it runs on, not the run it is given, so it cannot refuse that
-      # run (docs/preview-contrast-baseline.md, 슬러그별 총계); this line tells.
+      # not be rebaselined from. `pnpm audit:contrast:rebaseline` refuses it
+      # when those commits changed any file (docs/preview-contrast-baseline.md,
+      # 슬러그별 총계); this line tells before anyone downloads the report.
       # A failed gate says so as an error line in the failed log, where whoever
       # reads the failure looks first; a passed gate says it as a warning, since
       # a palette-only PR rebaselines from a run that passes.
@@ -335,7 +341,7 @@ jobs:
             fi
             behind=${behind:-unknown}
             if [ "$behind" = unknown ]; then
-              echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; check it before rebaselining from this run (pnpm audit:contrast:rebaseline checks only the branch it runs on)."
+              echo "::warning title=Base not checked::Could not ask whether the PR head holds its base; pnpm audit:contrast:rebaseline checks it when you rebaseline from this run."
             elif [ "$behind" != 0 ] && [ "$status" -eq 0 ]; then
               echo "::warning title=Not rebaselinable::The PR head is $behind commit(s) behind its base, so this run's contrast-report should not be rebaselined from, though the gate passed. Merge the base and push before rebaselining from this PR."
             elif [ "$behind" != 0 ]; then
@@ -355,6 +361,7 @@ jobs:
           path: |
             .claude/cache/contrast-report.md
             .claude/cache/contrast-findings.json
+            .claude/cache/contrast-commit.json
           if-no-files-found: warn
 
   # The Playwright E2E smoke (`pnpm test:e2e`), run in a real browser against

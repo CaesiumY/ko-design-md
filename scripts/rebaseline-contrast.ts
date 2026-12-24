@@ -3,19 +3,18 @@
 //   pnpm audit:contrast:rebaseline <run id>               asks, then downloads
 //   pnpm audit:contrast:rebaseline <run id> --from <dir>  reads a folder
 //                                                          already downloaded
-//   … --base origin/<branch>   a branch stacked on another (default origin/main)
 //
-// First it refuses unless HEAD holds the base; why and the messages live in
-// `src/lib/rebaseline-base.ts`, what the check cannot see in
+// It refuses unless the run measured the tree HEAD has, read from the
+// artifact's own record; why and the messages live in
+// `src/lib/rebaseline-run.ts`, what the check cannot see in
 // docs/preview-contrast-baseline.md (슬러그별 총계).
 //
 // Without `--from` it asks before running `gh run download <run id> -n
 // contrast-report` into a new temporary folder, and refuses outside a terminal
-// rather than download unasked. `--from` reads `contrast-findings.json` from a
-// folder that command already filled. The artifact carries no run id, so
+// rather than download unasked. `--from` reads a folder that command already
+// filled, and the check needs no network. The artifact carries no run id, so
 // whether that folder really is `<run id>`'s is not checked: the id given is
-// what the record will name, and passing another run's folder writes that
-// run's numbers under it.
+// what the record will name.
 //
 // One run's findings rewrite every place the record holds them: the totals
 // table in `src/lib/contrast-baseline.ts` and its copy in
@@ -28,31 +27,32 @@
 // the dated recount lists when the tolerance bands held the shape they state.
 // The rewrite itself is `rebaseline` in `src/lib/contrast-rebaseline.ts`; this
 // file only reads, downloads and writes. It then prints the ratchet rows that
-// moved, the rows that differ from the base's record (a PR body's evidence),
+// moved, the rows that differ from the record of the base the run merged (a PR
+// body's evidence),
 // and the judgement prose it left for a person.
 //
-// Exit 2 for a bad invocation, a base origin does not have, a branch that does
-// not hold its base, unreadable input, or an artifact this checkout cannot take
-// (the reasons are printed and nothing is written); exit 1 when git cannot
-// answer the base check (ls-remote, fetch or merge-base fails), or the download
-// is declined (at the prompt, or for want of a terminal to ask in) or fails.
+// Exit 2 for a bad invocation, a run that did not measure HEAD's tree,
+// unreadable input, or an artifact this checkout cannot take (the reasons are
+// printed and nothing is written); exit 1 when git cannot say what HEAD is, or
+// the download is declined (at the prompt, or for want of a terminal to ask in)
+// or fails.
 
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createInterface } from "node:readline/promises"
 import { rebaseline } from "../src/lib/contrast-rebaseline"
 import { measuredSlugs } from "../src/lib/contrast-report"
 import {
-  checkBaseMerged,
+  COMMIT_FILE,
+  judgeRun,
   parseRebaselineArgs,
-} from "../src/lib/rebaseline-base"
+} from "../src/lib/rebaseline-run"
 import { defined } from "../src/lib/defined"
 import { readPreviewSlugs } from "./audit-contrast-slugs"
 import { ROOT, fail, readEntries, readFindings } from "./contrast-artifact-io"
 import type { RecordFiles } from "../src/lib/contrast-rebaseline"
-import type { BaseCheckIo } from "../src/lib/rebaseline-base"
 
 const PATHS: Record<keyof RecordFiles, string> = {
   doc: "docs/preview-contrast-baseline.md",
@@ -60,28 +60,17 @@ const PATHS: Record<keyof RecordFiles, string> = {
   classifiedRun: "src/lib/contrast-classified-run.json",
 }
 
-/** The base check's git, each answer read from the command's exit status. */
-const GIT: BaseCheckIo = {
-  fetch: (branch) =>
-    spawnSync("git", ["fetch", "origin", `refs/heads/${branch}`], {
-      stdio: "inherit",
-    }).status === 0,
-  lsRemote: (branch) => {
-    const got = spawnSync(
-      "git",
-      ["ls-remote", "origin", `refs/heads/${branch}`],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }
-    )
-    return got.status === 0 ? got.stdout : null
-  },
-  contains: (sha) => {
-    const { status } = spawnSync(
-      "git",
-      ["merge-base", "--is-ancestor", sha, "HEAD"],
-      { stdio: "inherit" }
-    )
-    return status === 0 ? true : status === 1 ? false : null
-  },
+/** HEAD's commit and tree. */
+function readHead(): { commit: string; tree: string } {
+  const got = spawnSync("git", ["rev-parse", "HEAD", "HEAD^{tree}"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  })
+  if (got.status !== 0) {
+    fail("Nothing written — git rev-parse HEAD failed; git says why above.", 1)
+  }
+  const [commit, tree] = got.stdout.trim().split("\n")
+  return { commit: defined(commit, "HEAD"), tree: defined(tree, "its tree") }
 }
 
 /**
@@ -102,7 +91,7 @@ function measuredOn(run: string): string | null {
   return new Date(at + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-/** The base's constant file at the commit the base check asked origin for. */
+/** The constant file at the base the run merged, when this clone has it. */
 function baseBaseline(sha: string): string | undefined {
   const got = spawnSync("git", ["show", `${sha}:${PATHS.baseline}`], {
     encoding: "utf8",
@@ -150,13 +139,14 @@ async function download(run: string): Promise<string> {
 async function main(): Promise<void> {
   const args = parseRebaselineArgs(process.argv.slice(2))
   if ("error" in args) fail(args.error)
-  // Before the download, so a branch that may not write is told so first.
-  const check = checkBaseMerged(args.base, GIT)
-  if (!check.ok) {
-    for (const line of check.lines) console.error(line)
-    process.exit(check.code)
-  }
   const dir = args.from ?? (await download(args.run))
+  const recordPath = join(dir, COMMIT_FILE)
+  const check = judgeRun(
+    args.run,
+    existsSync(recordPath) ? readFileSync(recordPath, "utf8") : null,
+    readHead()
+  )
+  if (!check.ok) fail(check.lines.join("\n"))
   const findings = readFindings(join(dir, "contrast-findings.json"))
 
   const previewSlugs = readPreviewSlugs(join(ROOT, "public", "preview")).slugs
@@ -182,7 +172,7 @@ async function main(): Promise<void> {
       `Note: gh could not say when run ${args.run} was created; the dated places are left for a person.`
     )
   }
-  const base = baseBaseline(check.sha)
+  const base = check.base === null ? undefined : baseBaseline(check.base)
   const got = rebaseline({
     run: args.run,
     findings,
@@ -222,7 +212,9 @@ async function main(): Promise<void> {
   for (const line of got.moved) console.log(line)
   if (got.movedFromBase.length > 0) {
     console.log("")
-    console.log(`Against ${args.base.ref} (what the PR moves):`)
+    console.log(
+      `Against the base the run merged, ${check.base} (what the PR moves):`
+    )
     for (const line of got.movedFromBase) console.log(line)
   }
   if (got.remaining.length > 0) {
