@@ -105,6 +105,32 @@ jobs:
               `머지 판단: 차단 결함 N건` 이고, N 은 `[차단]` 항목 수와 같아야 합니다.
           claude_args: '--model opus --effort medium --allowed-tools "Bash(gh issue view:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*)"'
 
+      # 액션은 출력을 숨겨 실패해도 이유(사용 한도인지, API 오류인지)를 로그에 남기지
+      # 않는다. 결과 파일에서 오류로 끝난 결과의 문구만 찍는다. 잡은 실패로 둔다.
+      - name: Report why the review failed
+        if: failure() && steps.claude-review.outcome == 'failure'
+        env:
+          EXECUTION_FILE: ${{ steps.claude-review.outputs.execution_file }}
+        run: |
+          if [ ! -s "$EXECUTION_FILE" ]; then
+            echo "::error::Claude review failed and left no execution result file (or an empty one), so the reason is unknown. See the step above."
+            exit 0
+          fi
+          # 여러 줄 문구는 워크플로 명령의 규칙대로 %, CR, LF 를 바꿔야 한 오류로 찍힌다.
+          # 오류가 아닌 결과의 문구는 리뷰 본문이라 찍지 않는다.
+          reason=$(jq -r '
+            [.[] | select(.type == "result")] | last
+            | if . == null then "the result file has no result message"
+              elif .is_error != true and .subtype == "success" then "the result is a success, so the action failed after the review"
+              else
+                ([.result // empty, (.errors // [])[]] | map(tostring) | join("\n")) as $text
+                | if ($text | test("\\S")) then $text[:2000]
+                  else "the result has no message (subtype: \(.subtype))" end
+              end
+            | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A")
+          ' "$EXECUTION_FILE") || reason="the result file could not be read as JSON"
+          echo "::error::Claude review failed: $reason"
+
       # 리뷰 에이전트가 "성공"으로 끝나고도 코멘트를 안 남기는 무음 실패(#157)를
       # 잡는다: 잡 시작 이후 생성된, 마커 헤딩으로 시작하는 코멘트가 1개 이상인지
       # 확인. 개수 전후 비교 대신 시각+마커 필터를 쓰는 이유 — 동시 코멘트 레이스와
