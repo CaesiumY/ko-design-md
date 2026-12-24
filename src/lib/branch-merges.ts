@@ -69,8 +69,8 @@ export function readBranchMerges(
 
 /**
  * `git diff --stat` lines from `base` to the index, which holds the merged tree
- * while a merge is staged and `HEAD` on a clean tree; null when git failed. No
- * path is shortened to fit a column, and a Korean one reads as it is.
+ * while a merge is staged and `HEAD` on a clean tree; null when git failed. The
+ * name column is wide enough for a path of 900, and a Korean one reads as it is.
  */
 export function readStagedChanges(
   base: string,
