@@ -116,6 +116,8 @@ describe("filesNamed", () => {
     ["./a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
     ["lib/a.ts", ["src/lib/a.ts"]],
     ["b.ts", ["b.ts"]],
+    ["./b.ts", ["b.ts"]],
+    ["../../src/lib/a.ts", ["src/lib/a.ts"]],
     ["c.ts", []],
     ["x/scripts/d.ts", [".claude/skills/x/scripts/d.ts"]],
     ["scripts/d.ts", []],

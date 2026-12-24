@@ -96,7 +96,7 @@ export function filesNamed(path: string, files: Array<string>): Array<string> {
   if (files.includes(path)) return [path]
   if (/^(?:src|scripts|e2e)\//.test(path)) return []
   const tail = `/${path.replace(/^(?:\.\.?\/)+/, "")}`
-  return files.filter((file) => file.endsWith(tail))
+  return files.filter((file) => `/${file}`.endsWith(tail))
 }
 
 /** Whether `path` names a tool config, whose settings are object keys. */
