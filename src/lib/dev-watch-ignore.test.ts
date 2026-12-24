@@ -19,7 +19,8 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
 })
 
-/** Starts a real Vite watcher on `root` and returns what it reports. */
+// A real watcher, because Vite's chokidar rewrites patterns before matching them:
+// matching the strings with a glob library would pass a pattern that fails there.
 async function watch(root: string) {
   const server: ViteDevServer = await createServer({
     root,

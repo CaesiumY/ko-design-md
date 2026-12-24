@@ -202,7 +202,8 @@ const config = defineConfig({
   server: {
     // The dev server watches the whole project root. Agent sessions keep
     // worktrees and scratch output (hundreds of preview.html copies) under
-    // these two directories, and every write there reloads open pages.
+    // `.claude/worktrees` and `.claude/cache`, and every write there reloads open
+    // pages.
     watch: {
       ignored: agentFolderIgnores(__dirname),
     },
