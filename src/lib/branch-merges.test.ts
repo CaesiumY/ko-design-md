@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { readBranchMerges } from "./branch-merges"
+import { readBranchMerges, readStagedChanges } from "./branch-merges"
 import { mergeWarnings } from "./gates-premerge"
 
-describe("readBranchMerges, as mergeWarnings reports it, on a real repository", () => {
+describe("reading a real repository", () => {
   let repo = ""
 
   function run(...args: Array<string>) {
@@ -117,6 +117,34 @@ describe("readBranchMerges, as mergeWarnings reports it, on a real repository", 
     expect(lines).toHaveLength(1)
     expect(lines[0]).toContain(git("rev-parse", "HEAD"))
     expect(lines[0]).toContain(octopus)
+  })
+
+  it("counts a merge as not looked at when git answers with something else", () => {
+    git("merge", "-q", "-m", "merge", "main")
+    for (const [command, answer] of [
+      ["merge-tree", { status: 0, stdout: "" }],
+      ["merge-tree", { status: null, stdout: "" }],
+      ["diff-tree", { status: 128, stdout: "" }],
+    ] as const) {
+      const merges = readBranchMerges("main", "HEAD", (...args) =>
+        args[0] === command ? answer : run(...args)
+      )
+      expect(merges?.map((merge) => merge.remerged)).toEqual([null])
+    }
+  })
+
+  it("lists what the merged tree changes, staged or already committed", () => {
+    const long = `${"긴 이름".repeat(15)}${"a".repeat(90)}.txt`
+    commit({ [long]: "글\n" })
+    git("merge", "-q", "--no-commit", "--no-ff", "main")
+    const staged = readStagedChanges("main", run)
+    expect(staged?.map((line) => line.split("|")[0]?.trim()).sort()).toEqual(
+      ["2 files changed, 2 insertions(+)", "work.txt", long].sort()
+    )
+    git("commit", "-q", "-m", "merge")
+    expect(readStagedChanges("main", run)).toEqual(staged)
+    expect(readStagedChanges("HEAD", run)).toEqual([])
+    expect(readStagedChanges("no-such-ref", run)).toBeNull()
   })
 
   it("says so when the merges cannot be listed at all", () => {

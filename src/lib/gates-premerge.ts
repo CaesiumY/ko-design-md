@@ -270,7 +270,7 @@ export function mergeWarnings(
   if (unseen.length > 0) {
     lines.push(
       `${TAG} 다시 합쳐 보지 못해, 기준의 변경을 빠뜨렸는지 보지 못한 머지 커밋이 있다` +
-        `(부모가 셋 이상이거나 git 이 2.38 보다 낮을 때 그렇다): ${unseen.join(", ")}`
+        `(부모가 셋 이상이거나 git 이 2.38 보다 낮은 때 등): ${unseen.join(", ")}`
     )
   }
   return lines

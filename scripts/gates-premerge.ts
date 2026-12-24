@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
-import { readBranchMerges } from "../src/lib/branch-merges"
+import { readBranchMerges, readStagedChanges } from "../src/lib/branch-merges"
 import {
   PREMERGE_USAGE,
   parsePremergeArgs,
@@ -89,14 +89,7 @@ const code = runPremerge(
     merge: (sha) => gitShown("merge", sha, "--no-commit", "--no-ff"),
     conflicts: () => lines(gitOutput("diff", "--name-only", "--diff-filter=U")),
     branchMerges: (since, head) => readBranchMerges(since, head, gitRun),
-    changes: (base) => {
-      // Wide enough that git does not shorten a path, and none of them quoted.
-      const out = gitOutput(
-        ...["-c", "core.quotePath=false", "diff", "--cached"],
-        ...["--stat=400,300", "--stat-graph-width=20", base]
-      )
-      return out === null ? null : lines(out)
-    },
+    changes: (base) => readStagedChanges(base, gitRun),
     abortMerge: () => gitShown("merge", "--abort"),
     lockfile: () =>
       existsSync("pnpm-lock.yaml")

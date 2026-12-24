@@ -1,5 +1,6 @@
-// What a branch's merge commits did with the sides they joined, for
-// `pnpm gates:premerge`. A merge can record main as merged and still leave its
+// What `pnpm gates:premerge` reads from git about a branch: the files merging it
+// would change, and what its own merge commits did with the sides they joined.
+// A merge can record main as merged and still leave its
 // changes out (`git merge -s ours`), and the gates pass on that tree, since it
 // is the consistent older one.
 
@@ -14,7 +15,9 @@ export interface BranchMerge {
   sha: string
   /**
    * Files the commit holds differently from that merge, and the files git left
-   * in conflict; null when the parents could not be merged again.
+   * in conflict; null when the parents could not be merged again. A conflict
+   * someone resolved under another name (a file where the other side has a
+   * folder) counts that name as a difference.
    */
   remerged: { differs: Array<string>; conflicts: Array<string> } | null
 }
@@ -62,4 +65,22 @@ export function readBranchMerges(
       const [sha = "", ...parents] = line.split(" ")
       return { sha, remerged: remerge(sha, parents, git) }
     })
+}
+
+/**
+ * `git diff --stat` lines from `base` to the index, which holds the merged tree
+ * while a merge is staged and `HEAD` on a clean tree; null when git failed. No
+ * path is shortened to fit a column, and a Korean one reads as it is.
+ */
+export function readStagedChanges(
+  base: string,
+  git: GitRun
+): Array<string> | null {
+  const diff = git(
+    ...["-c", "core.quotePath=false", "diff", "--cached"],
+    ...["--stat=1000,900", "--stat-graph-width=20", base]
+  )
+  return diff.status === 0
+    ? diff.stdout.split(/\r?\n/).filter((line) => line.trim() !== "")
+    : null
 }
