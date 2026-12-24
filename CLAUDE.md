@@ -73,8 +73,9 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
   돌리고, 마크다운은 고칠 줄만 바꾼다.
 - 내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다. CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.
-  `pnpm gates` 는 커밋한 변경에 규칙 파일(`.claude/rules/`, `docs/adr/`, `CODING_STANDARDS.md`, `CLAUDE.md`)과 그 밖의
-  파일이 함께 있으면 두 목록을 찍어 경고한다. 기대는지는 보지 못하므로 막지 않는다. 함께 바꾸는 것이 맞으면(새 도구와
+  `pnpm gates` 는 커밋한 변경에 규칙 파일(`.claude/rules/`, `docs/adr/`, `CODING_STANDARDS.md`, `CLAUDE.md`)과 내용
+  파일이 함께 있으면 두 목록을 찍어 경고한다. 규칙의 사본이 사는 문서(루트의 `.md`, `docs/`, PR 템플릿, `.claude/` 의 `.md`)는
+  내용으로 세지 않는다. 기대는지는 보지 못하므로 막지 않는다. 함께 바꾸는 것이 맞으면(새 도구와
   그 설명 등) 커밋 메시지에 `Rules-With-Content: <이유>` 줄을 단다. 이 줄은 경고만 끄고, CI 리뷰의 판정은 바꾸지 않는다.
 - 머지 직전에 합본 검사 `pnpm gates:premerge` 를 돌린다. 최신 `origin/main` 을 커밋 없이 합친 상태에서
   `pnpm gates` 를 돌리고 작업 트리를 되돌리며, 검사한 기준이 그사이 원격에서 움직였으면 실패한다. PR 에 적힌

@@ -10,16 +10,16 @@ const RULES = [
 const CONTENT = ["src/lib/a.ts", "public/preview/toss/preview.html"]
 
 describe("mixedRuleChange", () => {
-  it("splits a change that has both rule files and others", () => {
+  it("splits a change that has both rule files and content", () => {
     for (const rule of RULES) {
       expect(mixedRuleChange([CONTENT[0]!, rule], []), rule).toEqual({
         rules: [rule],
-        others: [CONTENT[0]],
+        content: [CONTENT[0]],
       })
     }
     expect(mixedRuleChange([...RULES, ...CONTENT], [])).toEqual({
       rules: RULES,
-      others: CONTENT,
+      content: CONTENT,
     })
   })
 
@@ -27,6 +27,39 @@ describe("mixedRuleChange", () => {
     expect(mixedRuleChange(RULES, [])).toBeNull()
     expect(mixedRuleChange(CONTENT, [])).toBeNull()
     expect(mixedRuleChange([], [])).toBeNull()
+  })
+
+  it("does not count the documents that repeat a rule as content", () => {
+    for (const file of [
+      "CONTRIBUTING.md",
+      "GLOSSARY.md",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      "docs/rule-copies.md",
+      "docs/preview-standard-example.html",
+      ".claude/agents/preview-html-author.md",
+      ".claude/skills/design-md/references/rubric-preview.md",
+    ]) {
+      expect(mixedRuleChange(["CLAUDE.md", file], []), file).toBeNull()
+      expect(
+        mixedRuleChange(["CLAUDE.md", file, "src/lib/a.ts"], []),
+        file
+      ).toEqual({ rules: ["CLAUDE.md"], content: ["src/lib/a.ts"] })
+    }
+  })
+
+  it("counts every other file as content", () => {
+    for (const file of [
+      "services/toss.md",
+      "package.json",
+      ".github/workflows/ci.yml",
+      ".claude/skills/design-md/scripts/a.mjs",
+      "src/docs/a.md",
+    ]) {
+      expect(mixedRuleChange(["CLAUDE.md", file], []), file).toEqual({
+        rules: ["CLAUDE.md"],
+        content: [file],
+      })
+    }
   })
 
   it("does not take a neighbouring name for a rule file", () => {
@@ -40,7 +73,6 @@ describe("mixedRuleChange", () => {
       "src/docs/adr/x.md",
     ]) {
       expect(mixedRuleChange([file, "src/lib/a.ts"], []), file).toBeNull()
-      expect(mixedRuleChange([file, "CLAUDE.md"], []), file).not.toBeNull()
     }
   })
 
@@ -67,12 +99,12 @@ describe("ruleOrderLines", () => {
   it("calls itself a warning, lists the two kinds apart, and names the trailer", () => {
     const text = ruleOrderLines({
       rules: ["CLAUDE.md"],
-      others: ["src/lib/a.ts"],
+      content: ["src/lib/a.ts"],
     }).join("\n")
     expect(text).toContain("경고")
     expect(text).not.toContain("FAILED")
     expect(text).toMatch(
-      /규칙 파일:\n +CLAUDE\.md\n.*그 밖의 파일:\n +src\/lib\/a\.ts/
+      /규칙 파일:\n +CLAUDE\.md\n.*내용 파일:\n +src\/lib\/a\.ts/
     )
     expect(text).toContain("Rules-With-Content: ")
   })

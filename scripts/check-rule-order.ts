@@ -1,4 +1,4 @@
-// Warns when this branch changes rule files together with others, before a PR
+// Warns when this branch changes rule files together with content, before a PR
 // is open for the CI review to say so. Local only, and never a failure:
 //
 //   pnpm check:rule-order [--base <ref>]

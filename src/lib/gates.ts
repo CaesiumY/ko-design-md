@@ -96,7 +96,7 @@ export const LOCAL_STEPS: ReadonlyArray<GateStep> = [
     script: "check:rule-order",
     args: ["--base", "origin/main"],
     guards:
-      "경고만 하는 단계라 실패하면 단계 자체의 오류다(규칙 파일과 그 밖의 파일을 함께 바꿨는지 본다)",
+      "경고만 하는 단계라 실패하면 단계 자체의 오류다(규칙 파일과 내용 파일을 함께 바꿨는지 본다)",
   },
 ]
 
