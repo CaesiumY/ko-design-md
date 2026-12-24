@@ -6,8 +6,9 @@
 //   tsx collect-screens.ts --cache <repo>/.claude/cache/design-md/{slug}
 //                          --urls <url1,url2,...> [--widths 375,1440]
 //
-// Writes `{cache}/board-prep/collect/{name}-{width}.json` and the whole page's
-// capture beside it (`.png`) per page and width, then
+// Writes `{cache}/board-prep/collect/{name}-{width}.json` and the page's
+// capture beside it (`.png`), as far as the document scrolls, per page and
+// width, then
 // `{cache}/board-prep/collect/done.json` last. A page that shows no text and no
 // picture, or could not be captured, is a failure: it is printed with its
 // address and the reason, and left out of done.json. A page whose text asks for a

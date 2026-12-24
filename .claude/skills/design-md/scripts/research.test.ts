@@ -398,7 +398,7 @@ describe("the gap check and the follow-up rounds", () => {
   )
 
   it(
-    "drops an address the collector could not open or set aside",
+    "drops an address the collector did not finish or set aside",
     { timeout: CLI_TIMEOUT },
     () => {
       designed()

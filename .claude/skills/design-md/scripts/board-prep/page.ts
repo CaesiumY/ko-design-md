@@ -380,7 +380,7 @@ const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
 // Upper bound on the icon links and logo images read off one page.
 const MAX_LOGOS = 12
 
-/** The whole page's picture, written under the entry cache. */
+/** The page's picture, as far as the document scrolls, written under the entry cache. */
 async function capture(page: Page, target: Target, cacheDir: string) {
   const file = captureFile(target)
   try {
