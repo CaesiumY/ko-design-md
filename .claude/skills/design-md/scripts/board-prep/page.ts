@@ -123,7 +123,8 @@ function readPage(limits: {
     rootStyle.display !== "none" && !transparent(doc.documentElement)
   const bodyShown = rootShown && !hidden(body, bodyStyle)
   // The root's or the body's background paints the whole canvas, also when the
-  // body is hidden or has no height, as long as it is displayed.
+  // body is hidden or has no height. A root at opacity 0 or not displayed
+  // clears both, and a body not displayed has none.
   const canvasImage =
     rootShown &&
     [rootStyle, bodyStyle].some((s) => s.display !== "none" && hasImage(s))
