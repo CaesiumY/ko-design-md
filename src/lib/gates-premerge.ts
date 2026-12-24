@@ -1,7 +1,7 @@
 // `pnpm gates:premerge` — the merge preflight as one command: merge the base
 // in without committing, run `pnpm gates` on the merged tree, put the tree
 // back, and say whether the base that was checked is still the remote's. CLI
-// wrapper: scripts/gates-premerge.ts, which holds the git, gh and pnpm calls; the
+// wrapper: scripts/gates-premerge.ts, which runs git, gh and pnpm; the
 // order and every message are decided here.
 //
 // Why merge: CI runs each PR against its own base, so two PRs can both be
