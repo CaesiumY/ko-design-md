@@ -33,7 +33,7 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
       return true
     },
     resolve: (ref) => (ref === "HEAD" ? HEAD : BASE),
-    localReview: () => ({ pull: 7, reviewed: HEAD }),
+    localReview: () => ({ pull: 7, reviewed: HEAD, misplaced: false }),
     commitsSince: () => [],
     merge: (sha) => {
       calls.push(`merge ${sha}`)
@@ -177,7 +177,7 @@ describe("runPremerge", () => {
 
     it("stops before the merge and names the commits after the reviewed one", () => {
       const { code, calls, text } = harness({
-        localReview: () => ({ pull: 7, reviewed: OLD }),
+        localReview: () => ({ pull: 7, reviewed: OLD, misplaced: false }),
         commitsSince: (since, head) =>
           since === OLD && head === HEAD ? ["aaaaaaa fix: 지적 반영"] : null,
       })
@@ -191,7 +191,7 @@ describe("runPremerge", () => {
 
     it("asks for the whole PR when there is no record", () => {
       const { code, calls, text } = harness({
-        localReview: () => ({ pull: 7, reviewed: null }),
+        localReview: () => ({ pull: 7, reviewed: null, misplaced: false }),
       })
       expect(code).toBe(1)
       expect(calls).toEqual(["fetch"])
@@ -202,12 +202,29 @@ describe("runPremerge", () => {
 
     it("asks for the whole PR when the reviewed commit left the branch", () => {
       const { code, text } = harness({
-        localReview: () => ({ pull: 7, reviewed: OLD }),
+        localReview: () => ({ pull: 7, reviewed: OLD, misplaced: false }),
         commitsSince: () => null,
       })
       expect(code).toBe(1)
       expect(text).toContain(`(${OLD})이 이 브랜치에 없다`)
       expect(text).toContain(`git diff ${BASE}...${HEAD}`)
+    })
+
+    it("still stops, and says the record is out of place, when it is not on the first line", () => {
+      for (const reviewed of [null, OLD]) {
+        const { code, calls, text } = harness({
+          localReview: () => ({ pull: 7, reviewed, misplaced: true }),
+        })
+        expect(code).toBe(1)
+        expect(calls).toEqual(["fetch"])
+        expect(text).toContain("첫 줄이 아니라")
+        expect(text).toContain("리뷰를 마쳤으면 첫 줄에 적은 새 댓글을 달")
+        expect(text).toContain(`Local-Review: ${HEAD}`)
+      }
+      const { text } = harness({
+        localReview: () => ({ pull: 7, reviewed: null, misplaced: false }),
+      })
+      expect(text).not.toContain("첫 줄이 아니라")
     })
 
     it("stops when no open PR has the commit, or GitHub cannot be read", () => {
@@ -482,10 +499,17 @@ describe("runPremerge", () => {
           throw new Error("HTTP 403")
         },
       }),
-      harness({ localReview: () => ({ pull: 7, reviewed: null }) }),
-      harness({ localReview: () => ({ pull: 7, reviewed: NEWER }) }),
       harness({
-        localReview: () => ({ pull: 7, reviewed: NEWER }),
+        localReview: () => ({ pull: 7, reviewed: null, misplaced: false }),
+      }),
+      harness({
+        localReview: () => ({ pull: 7, reviewed: NEWER, misplaced: false }),
+      }),
+      harness({
+        localReview: () => ({ pull: 7, reviewed: null, misplaced: true }),
+      }),
+      harness({
+        localReview: () => ({ pull: 7, reviewed: NEWER, misplaced: false }),
         commitsSince: () => null,
       }),
     ]

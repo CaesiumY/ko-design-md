@@ -89,6 +89,83 @@ describe("readLocalReview", () => {
     expect(readLocalReview(HEAD, "main", get)).toEqual({
       pull: 3,
       reviewed: HEAD,
+      misplaced: false,
+    })
+  })
+
+  describe("misplaced", () => {
+    const read = (...comments: Array<object>) =>
+      readLocalReview(
+        HEAD,
+        "main",
+        github({ [PULLS]: [pull(3, HEAD)], "issues/3/comments": comments })
+      )
+
+    it("is true when a whole line past the first is the record of the head", () => {
+      for (const body of [
+        `지적을 반영했습니다.\n\n${reviewLine(HEAD)}`,
+        `지적을 반영했습니다.\r\n${reviewLine(HEAD)}\r\n고맙습니다`,
+        `\n${reviewLine(HEAD)}`,
+        `${reviewLine(OLDER)}\n${reviewLine(HEAD)}`,
+        `\`\`\`\n코드\n\`\`\`\n${reviewLine(HEAD)}`,
+        `\`\`\`한 줄 코드\`\`\`\n${reviewLine(HEAD)}`,
+      ]) {
+        expect(read(comment(body))?.misplaced, body).toBe(true)
+      }
+    })
+
+    it("leaves the reviewed commit to the first lines", () => {
+      const found = read(
+        comment(reviewLine(OLDER)),
+        comment(`반영했습니다.\n${reviewLine(HEAD)}`)
+      )
+      expect(found).toEqual({ pull: 3, reviewed: OLDER, misplaced: true })
+    })
+
+    it("is false for a line that is not the record of the head itself", () => {
+      for (const body of [
+        null,
+        reviewLine(HEAD),
+        `설명\n${reviewLine(OLDER)}`,
+        `설명\n> ${reviewLine(HEAD)}`,
+        `설명\n${reviewLine(HEAD.slice(0, 8))}`,
+        `설명\n${reviewLine(`${HEAD}a`)}`,
+        `설명\n첫 줄에 ${reviewLine(HEAD)} 를 적는다`,
+        `설명\n${reviewLine(HEAD)} 까지`,
+        `설명\n\`${reviewLine(HEAD)}\``,
+        `설명\n\n    ${reviewLine(HEAD)}`,
+      ]) {
+        expect(read(comment(body))?.misplaced, String(body)).toBe(false)
+      }
+    })
+
+    it("is false inside a fenced code block, whatever the fence looks like", () => {
+      for (const [open, close] of [
+        ["```", "```"],
+        ["```text", "```"],
+        ["~~~", "~~~"],
+        ["  ```", "  ```"],
+        // Neither a shorter run nor the other character closes the block.
+        ["````", "```\n````"],
+        ["```", "~~~\n```"],
+        ["```", "```text\n```"],
+        // A block left open runs to the end of the comment.
+        ["```", ""],
+      ]) {
+        for (const lead of ["", "설명\n"]) {
+          const body = `${lead}${open}\n${reviewLine(HEAD)}\n${close}`
+          expect(read(comment(body))?.misplaced, body).toBe(false)
+        }
+      }
+      const later = `\`\`\`\`\n\`\`\`\n${reviewLine(HEAD)}\n\`\`\`\``
+      expect(read(comment(later))?.misplaced).toBe(false)
+    })
+
+    it("is false when the author may not record a review", () => {
+      for (const author_association of ["CONTRIBUTOR", "NONE"]) {
+        const body = `설명\n${reviewLine(HEAD)}`
+        expect(read({ body, author_association })?.misplaced).toBe(false)
+      }
     })
   })
 
