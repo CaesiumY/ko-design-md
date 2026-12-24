@@ -227,7 +227,7 @@ const visualPrompt = (group) =>
 
 ${COMMON}
 
-그림: 장마다 ${OUT}/<장 이름>/<장 이름>.png (루트 크기 그대로)와 같은 폴더의 render-report.json(잘림, 겹침, 깨진 그림, 남은 구멍의 자리). 장마다 Read 로 본다. 하나도 건너뛰지 않는다.
+그림: 장마다 ${OUT}/<장 이름>/<장 이름>.png (루트 크기 그대로)와 같은 폴더의 render-report.json(잘림, 겹침, 깨진 그림, 남은 구멍의 자리). 그림이 길면 나누어 끝까지 Read 로 본다. 하나도 건너뛰지 않는다.
 읽는다: 보드 명세 (1)절과 (5)절의 맡은 장 명세(무엇이 실려야 하는지).
 ${
   has(group, args.screen_boards)
