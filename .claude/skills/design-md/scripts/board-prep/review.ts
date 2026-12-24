@@ -174,16 +174,13 @@ export function boardValues(
     boardText += ` ${script.textContent}`
   }
   const ledgerKeys = new Set(ledger.entries.map((entry) => entry.key))
-  // The full stop that ends a sentence is not part of the name before it.
-  const wordsIn = (text: string, word: RegExp) =>
-    (text.match(word) ?? []).map((w) =>
-      ledgerKeys.has(w) ? w : w.replace(/[.-]+$/, "")
-    )
-  // A key can hold Korean, and a Korean particle can follow one with no space
-  // between, so a word that is no key as a whole is read again as the ASCII
-  // names in it.
-  const words = wordsIn(boardText, /[\p{L}\p{N}_.-]+/gu).flatMap((word) =>
-    ledgerKeys.has(word) ? [word] : wordsIn(word, /[\w.-]+/g)
+  // A key can hold Korean. A word that is no key is tried without the marks it
+  // ends in (the full stop of a sentence), then as the ASCII names in it, since
+  // a Korean particle can follow a key with no space between.
+  const words = (boardText.match(/[\p{L}\p{N}_.-]+/gu) ?? []).flatMap((word) =>
+    ledgerKeys.has(word)
+      ? [word]
+      : [word.replace(/[.-]+$/, ""), ...(word.match(/[\w.-]+/g) ?? [])]
   )
   const keys = [...new Set(words.filter((word) => ledgerKeys.has(word)))]
   return { keys, not_in_ledger: found }

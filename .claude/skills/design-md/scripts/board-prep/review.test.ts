@@ -196,10 +196,19 @@ describe("boardValues", () => {
     ])
   })
 
-  it("finds a ledger key that starts or ends with a mark", () => {
-    const ledger = { entries: [{ key: "--brand", value: "#0054A6" }] }
-    const html = "<x-dc><p>--brand</p></x-dc>"
-    expect(boardValues(html, ledger, []).keys).toEqual(["--brand"])
+  it.each(["--brand", "grade.a-"])(
+    "finds the ledger key %s, which starts or ends with a mark",
+    (key) => {
+      const ledger = { entries: [{ key, value: "#0054A6" }] }
+      const html = `<x-dc><p>${key}</p></x-dc>`
+      expect(boardValues(html, ledger, []).keys).toEqual([key])
+    }
+  )
+
+  it("does not find a ledger key in a longer name that goes on in Korean", () => {
+    const ledger = { entries: [{ key: "color.brand", value: "#0054A6" }] }
+    const html = "<x-dc><p>color.brand.강조</p></x-dc>"
+    expect(boardValues(html, ledger, []).keys).toEqual([])
   })
 
   it("finds a ledger key the board's script carries in its data", () => {
