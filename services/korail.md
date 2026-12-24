@@ -306,7 +306,7 @@ components:
     backgroundColor: "{colors.korail-blue-900}"
   station-swap:
     backgroundColor: "{colors.white}"
-    size: 31px   # 375 폭에서 잰 값. 공통 스타일시트의 규칙은 2.2222em
+    size: 2.2222em
   text-input:
     backgroundColor: "{colors.korail-blue-900}"
   text-input-disabled:
@@ -364,6 +364,7 @@ components:
   train-type-tab:
     textColor: "{colors.korail-gray-700}"
     rounded: "{rounded.border-radius-full}"
+    height: 32px
   train-type-tab-active:
     textColor: "{colors.black}"
   station-chip:
@@ -443,6 +444,7 @@ components:
     rounded: "{rounded.border-radius-sm}"
   fare-cell-hover:
     backgroundColor: "{colors.korail-blue-900}"
+    rounded: 8px
   fare-cell-low:
     backgroundColor: "{colors.korail-red-900}"
   fare-cell-soldout:
@@ -457,6 +459,7 @@ components:
   faq-answer:
     backgroundColor: "{colors.korail-gray-1480}"
     typography: "{typography.paragraph}"
+    padding: 1em
   table-head:
     backgroundColor: "{colors.korail-blue-1000}"
   timetable-head:
@@ -465,6 +468,7 @@ components:
   timetable-row-head:
     backgroundColor: "{colors.korail-gray-1450}"
   layer-popup:
+    rounded: 0px
     width: 626px
   time-option:
     backgroundColor: "{colors.white}"
@@ -502,6 +506,7 @@ components:
     backgroundColor: "{colors.korail-blue}"
     textColor: "{colors.white}"
     rounded: 10px
+    height: 40px
 ---
 
 # 코레일 — design.md
