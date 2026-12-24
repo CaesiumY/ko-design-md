@@ -103,6 +103,8 @@ function readPage(limits: {
   }
   const hasImage = (style: CSSStyleDeclaration) =>
     style.backgroundImage.includes("url(")
+  const sum = (...lengths: Array<string>) =>
+    lengths.reduce((total, length) => total + parseFloat(length), 0)
   // A pseudo-element with no content or no size is not drawn. An inline one
   // has no size to read (`auto`) and counts as not drawn.
   const pseudoDraws = (style: CSSStyleDeclaration) =>
@@ -111,29 +113,34 @@ function readPage(limits: {
     style.display !== "none" &&
     style.visibility !== "hidden" &&
     parseFloat(style.opacity) !== 0 &&
-    parseFloat(style.width) > 1 &&
-    parseFloat(style.height) > 1
-  const drawsImage = (el: Element) =>
-    hasImage(getComputedStyle(el)) ||
+    sum(style.width, style.paddingLeft, style.paddingRight) > 1 &&
+    sum(style.height, style.paddingTop, style.paddingBottom) > 1
+  const pseudoImage = (el: Element) =>
     ["::before", "::after"].some((part) =>
       pseudoDraws(getComputedStyle(el, part))
     )
+  const rootShown =
+    rootStyle.display !== "none" && !transparent(doc.documentElement)
+  const bodyShown = rootShown && !hidden(body, bodyStyle)
   // The root's or the body's background paints the whole canvas, also when the
-  // body is hidden or has no height; only a root at opacity 0 clears it.
+  // body is hidden or has no height, as long as it is displayed.
+  const canvasImage =
+    rootShown &&
+    [rootStyle, bodyStyle].some((s) => s.display !== "none" && hasImage(s))
   const shows = {
-    text: !hidden(body, bodyStyle) && ownText(body),
-    picture:
-      (!transparent(doc.documentElement) &&
-        [rootStyle, bodyStyle].some(
-          (style) => style.display !== "none" && hasImage(style)
-        )) ||
-      (!hidden(body, bodyStyle) && drawsImage(body)),
+    text: bodyShown && ownText(body),
+    picture: canvasImage || (bodyShown && pseudoImage(body)),
   }
   for (const el of body.querySelectorAll("*")) {
     if (shows.text && shows.picture) break
-    if (!inView(el, getComputedStyle(el))) continue
+    const style = getComputedStyle(el)
+    if (!inView(el, style)) continue
     if (ownText(el)) shows.text = true
-    if (el.matches("img, svg, video, canvas") || drawsImage(el))
+    if (
+      el.matches("img, svg, video, canvas") ||
+      hasImage(style) ||
+      pseudoImage(el)
+    )
       shows.picture = true
   }
 

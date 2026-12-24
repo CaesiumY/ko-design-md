@@ -38,6 +38,10 @@ const BLANK: Record<string, string> = {
     "<div style='height:90px;background:linear-gradient(red,blue)'></div>",
   "a pseudo-element with no content": `<style>div::before{${BOX}}</style><div style='height:90px'></div>`,
   "a pseudo-element with no size": `<style>div::before{content:"";${BACKGROUND}}</style><div style='height:90px'></div>`,
+  "a background under a root not displayed": `<style>html{display:none} body{${BACKGROUND}}</style>`,
+  "a background of a body not displayed": `<style>body{display:none;${BACKGROUND}}</style>`,
+  "a pseudo-element not displayed": `<style>div::before{content:"";${BOX};display:none}</style><div style='height:90px'></div>`,
+  "a pseudo-element with visibility hidden": `<style>div::before{content:"";visibility:hidden;${BOX}}</style><div style='height:90px'></div>`,
   "a pseudo-element at opacity 0": `<style>div::before{content:"";opacity:0;${BOX}}</style><div style='height:90px'></div>`,
 }
 
@@ -50,6 +54,7 @@ const SHOWN: Record<string, string> = {
   "a video": "<video width=90 height=90></video>",
   "an element's background": `<style>div{height:90px;${BACKGROUND}}</style><div></div>`,
   "a pseudo-element's background": `<style>div::before{content:"";${BOX}}</style><div></div>`,
+  "a pseudo-element sized by its padding": `<style>div::before{content:"";display:block;height:0;padding-bottom:50%;${BACKGROUND}}</style><div></div>`,
   "the body's background": `<style>body{${BACKGROUND}}</style>`,
   // The canvas is painted with it all the same.
   "a hidden body's background": `<style>body{visibility:hidden;${BACKGROUND}}</style>`,
