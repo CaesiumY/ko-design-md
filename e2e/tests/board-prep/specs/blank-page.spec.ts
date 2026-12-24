@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test"
 const DOT =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'><rect width='9' height='9'/></svg>"
 const BACKGROUND = `background-image: url("${DOT}")`
+const BOX = `display:block;height:90px;${BACKGROUND}`
 
 async function collect(page: Page, html: string) {
   await page.setContent(`<!doctype html>${html}`)
@@ -30,10 +31,14 @@ const BLANK: Record<string, string> = {
   "text off the left edge": "<p style='position:absolute;left:-9999px'>글</p>",
   "text for screen readers":
     "<p style='position:absolute;width:1px;height:1px;overflow:hidden'>글</p>",
-  "a body still hidden": `<body style='visibility:hidden;${BACKGROUND.replaceAll('"', "&quot;")}'>글`,
+  "text in a body still hidden": "<body style='visibility:hidden'>글",
+  "text above the page": "<p style='position:absolute;top:-9999px'>글</p>",
+  "a background under a root at opacity 0": `<style>html{opacity:0;${BACKGROUND}}</style>`,
   "a gradient":
     "<div style='height:90px;background:linear-gradient(red,blue)'></div>",
-  "a pseudo-element with no content": `<style>div{height:90px} div::before{${BACKGROUND}}</style><div></div>`,
+  "a pseudo-element with no content": `<style>div::before{${BOX}}</style><div style='height:90px'></div>`,
+  "a pseudo-element with no size": `<style>div::before{content:"";${BACKGROUND}}</style><div style='height:90px'></div>`,
+  "a pseudo-element at opacity 0": `<style>div::before{content:"";opacity:0;${BOX}}</style><div style='height:90px'></div>`,
 }
 
 const SHOWN: Record<string, string> = {
@@ -44,8 +49,10 @@ const SHOWN: Record<string, string> = {
   "a canvas": "<canvas width=90 height=90></canvas>",
   "a video": "<video width=90 height=90></video>",
   "an element's background": `<style>div{height:90px;${BACKGROUND}}</style><div></div>`,
-  "a pseudo-element's background": `<style>div{height:90px} div::before{content:"";${BACKGROUND}}</style><div></div>`,
+  "a pseudo-element's background": `<style>div::before{content:"";${BOX}}</style><div></div>`,
   "the body's background": `<style>body{${BACKGROUND}}</style>`,
+  // The canvas is painted with it all the same.
+  "a hidden body's background": `<style>body{visibility:hidden;${BACKGROUND}}</style>`,
   "the root's background": `<style>html{${BACKGROUND}}</style>`,
 }
 

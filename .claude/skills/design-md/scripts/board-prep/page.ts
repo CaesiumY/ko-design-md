@@ -101,19 +101,32 @@ function readPage(limits: {
       rect.bottom + scrollY > 0
     )
   }
+  const hasImage = (style: CSSStyleDeclaration) =>
+    style.backgroundImage.includes("url(")
+  // A pseudo-element with no content or no size is not drawn. An inline one
+  // has no size to read (`auto`) and counts as not drawn.
+  const pseudoDraws = (style: CSSStyleDeclaration) =>
+    hasImage(style) &&
+    !/^(none|normal)$/.test(style.content) &&
+    style.display !== "none" &&
+    style.visibility !== "hidden" &&
+    parseFloat(style.opacity) !== 0 &&
+    parseFloat(style.width) > 1 &&
+    parseFloat(style.height) > 1
   const drawsImage = (el: Element) =>
-    [null, "::before", "::after"].some((part) => {
-      const style = getComputedStyle(el, part)
-      // A pseudo-element with no content is not drawn.
-      const drawn = part === null || !/^(none|normal)$/.test(style.content)
-      return drawn && style.backgroundImage.includes("url(")
-    })
-  // The root and the body paint the whole canvas, however small their boxes.
+    hasImage(getComputedStyle(el)) ||
+    ["::before", "::after"].some((part) =>
+      pseudoDraws(getComputedStyle(el, part))
+    )
+  // The root's or the body's background paints the whole canvas, also when the
+  // body is hidden or has no height; only a root at opacity 0 clears it.
   const shows = {
     text: !hidden(body, bodyStyle) && ownText(body),
     picture:
-      (!hidden(doc.documentElement, rootStyle) &&
-        drawsImage(doc.documentElement)) ||
+      (!transparent(doc.documentElement) &&
+        [rootStyle, bodyStyle].some(
+          (style) => style.display !== "none" && hasImage(style)
+        )) ||
       (!hidden(body, bodyStyle) && drawsImage(body)),
   }
   for (const el of body.querySelectorAll("*")) {
