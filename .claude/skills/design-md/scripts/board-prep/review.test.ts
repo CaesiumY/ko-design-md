@@ -228,6 +228,17 @@ describe("boardValues", () => {
     expect(boardValues(html, ledger, []).keys).toEqual([])
   })
 
+  // Limits, not goals: neither text names the key itself. Reading one key too
+  // many only hands one more board to the reviser.
+  it.each(["color.brand.* 묶음", "color.brand강조"])(
+    "counts %s as naming color.brand",
+    (text) => {
+      const ledger = { entries: [{ key: "color.brand", value: "#0054A6" }] }
+      const html = `<x-dc><p>${text}</p></x-dc>`
+      expect(boardValues(html, ledger, []).keys).toEqual(["color.brand"])
+    }
+  )
+
   it("finds a ledger key the board's script carries in its data", () => {
     const html = `<x-dc><p>{{ item.key }}</p></x-dc><script type="text/x-dc">
 class Component extends DCLogic { renderVals() { return { items: [{ key: "web.desktop.color.surface.f2" }] } } }
