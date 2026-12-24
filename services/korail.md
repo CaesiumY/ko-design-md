@@ -100,7 +100,7 @@ typography:
     lineHeight: 1.8462
     letterSpacing: -0.05em
   ## 버튼, 입력, 배지 (1440 폭)
-  button-lookup:   # ≈ 1440 굵기 600 은 보드의 가정, 공개 출처 없음. 375 에서는 600 으로 관측
+  button-lookup:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 21.9996px
     fontWeight: 600
@@ -305,7 +305,7 @@ components:
     backgroundColor: "{colors.korail-blue-900}"
   station-swap:
     backgroundColor: "{colors.white}"
-    size: 31px   # 375 폭에서 잰 값. 1440 폭은 확인되지 않음
+    size: 31px   # 375 폭에서 잰 값. 공통 스타일시트의 규칙은 2.2222em
   text-input:
     backgroundColor: "{colors.korail-blue-900}"
   text-input-disabled:
@@ -480,6 +480,7 @@ components:
   slide-pause:
     size: 28px
   slide-dot:
+    backgroundColor: "{colors.white}"
     rounded: 3px
     size: 11px
   intro-quick-menu:
@@ -567,7 +568,7 @@ Noto Sans KR 은 SIL Open Font License 1.1 로 배포된다 [src:17]. 보통 굵
 
 CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일체는 무료로 내려받아 쓸 수 있지만 판매와 유상 양도, 무단 배포가 금지된 서체이고 [src:16], 코레일2007은 본부와 부속기관 이름을 로고와 조합할 때 쓰는 서체다 [src:14]. 둘 다 수집한 화면의 글꼴로 관측되지 않았으므로 스택에 넣지 않고 불러오는 주소도 적지 않는다.
 
-단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 잰 것이다. 375 폭에서는 루트 글자가 18px 에서 14px 로 줄어, 대부분의 단계가 같은 비율로 작아진다 [src:1]. 제목 띠의 제목과 푸터 링크는 그 비율과 다르게 작아지고, 저작권 줄은 13px 그대로다 [src:1][src:2].
+단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 재거나 공통 스타일시트에서 읽은 것이다. 375 폭에서는 루트 글자가 18px 에서 14px 로 줄어, 대부분의 단계가 같은 비율로 작아진다 [src:1]. 제목 띠의 제목과 푸터 링크는 그 비율과 다르게 작아지고, 저작권 줄은 13px 그대로다 [src:1][src:2].
 
 | 단계 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
@@ -629,7 +630,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ### button-lookup
 
-조회 화면의 진한 파랑 알약이다. 흰 바탕 위에 홀로 서는 이 문서의 대표 버튼이다 [src:1][src:2]. 1440 폭의 굵기 600 은 ≈ 보드의 가정이고 공개 출처가 없다. 375 폭에서는 17.1108px 에 600 으로 관측됐다 [src:2].
+조회 화면의 진한 파랑 알약이다. 흰 바탕 위에 홀로 서는 이 문서의 대표 버튼이다 [src:1][src:2]. 글자 크기와 굵기 600 은 공통 스타일시트가 정한 값이고 [src:1], 375 폭에서는 17.1108px 에 600 으로 관측됐다 [src:2].
 
 ```text
 class        button.btn_lookup
@@ -796,7 +797,7 @@ align        center
 
 ### station-swap
 
-두 역 입력창 사이의 원형 교환 버튼이다. 조회 화면 375 폭에서 31px 원이고, 바탕은 `{colors.white}`, 테두리는 1px `{colors.korail-gray-1100}` 이다 [src:2]. 인트로에서는 두 폭 모두 44px 이고 바탕이 `oklch(0.922 0.000 0)` 이다 [src:12]. 조회 화면 1440 폭의 크기는 확인되지 않았다.
+두 역 입력창 사이의 원형 교환 버튼이다. 조회 화면 375 폭에서 31px 원이고, 바탕은 `{colors.white}`, 테두리는 1px `{colors.korail-gray-1100}` 이다 [src:2]. 인트로에서는 두 폭 모두 44px 이고 바탕이 `oklch(0.922 0.000 0)` 이다 [src:12]. 공통 스타일시트는 크기를 2.2222em 으로 정해 글자 크기를 따라 커진다 [src:1].
 
 ### text-input
 
@@ -1104,7 +1105,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### slide-dot
 
-슬라이드의 쪽 점이다. 크기 11px, 반경 3px 이다 [src:1].
+예매 메인 슬라이드의 쪽 점이다. 크기 11px, 반경 3px, 바탕 `{colors.white}`, 테두리 1px `{colors.black}` 이고 hover 에 바탕이 `{colors.korail-blue-900}` 이 된다. 지금 쪽을 가리키는 점의 색은 확인되지 않았다 [src:1].
 
 ### intro-quick-menu
 

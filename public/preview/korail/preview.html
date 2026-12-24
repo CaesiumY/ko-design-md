@@ -306,7 +306,7 @@
   }
   .arrow:hover, .arrow.is-hover { border-color: var(--ink); background: var(--tint-hover); }
   .pause { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ink); border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink); font-size: 14px; }
-  .swap { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; padding: 0; border: 1px solid var(--line-field); border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink); font-size: 16px; }
+  .swap { display: inline-flex; flex: none; align-items: center; justify-content: center; width: calc(var(--r) * 2.2222); height: calc(var(--r) * 2.2222); padding: 0; border: 1px solid var(--line-field); border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink); font-size: 16px; }
   .rbar { width: 100%; padding: 12px 20px; background: var(--tint-bar); }
   .rbar-in { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 1400px; margin: 0 auto; }
   .rbar .btn { min-width: 100px; }
@@ -425,8 +425,9 @@
   .pages { display: flex; max-width: 100%; min-width: 0; gap: 4px; }
   .page { flex: 0 1 52px; width: 52px; min-width: 0; height: 52px; padding: 0; border: 0; border-radius: var(--border-radius-circle); background: var(--bg); color: var(--ink-crumb); font-size: var(--r); }
   .page[aria-pressed="true"] { background: var(--fill-blue); color: var(--on-fill); }
-  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--line-field); }
-  .dot--now { background: var(--fill-blue); }
+  .dot { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; background: var(--bg); }
+  .dot:hover { background: var(--tint-hover); }
+  .dot--now, .dot--now:hover { background: var(--fill-blue); }
   .quick { display: flex; gap: 0; max-width: 100%; min-width: 0; }
   .quick-item { display: flex; flex: 0 1 100px; align-items: flex-end; justify-content: center; width: 100px; min-width: 0; height: 95px; padding: 0 4px 14px; border: 0; border-radius: 18px; background: var(--fill-blue); color: var(--on-fill); font-size: 14px; font-weight: 700; }
   .quick-ticket { background: var(--fill-ticket); }
@@ -854,7 +855,7 @@
     <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">button-lookup, 조회 화면. 1440 폭 굵기 600 (가정)</p>
+        <p class="pv-label">button-lookup, 조회 화면</p>
         <div class="pv-stage">
           <div class="st"><button class="btn btn-lookup" type="button" data-component="button-lookup">열차 조회</button><span class="cap">기본</span></div>
           <div class="st"><button class="btn btn-lookup is-hover" type="button" data-component="button-lookup-hover">열차 조회</button><span class="cap">hover</span></div>
@@ -934,7 +935,7 @@
     <h2 class="pv-zone-title" id="pv-inputs">입력</h2>
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">station-input, station-swap. 1440 폭의 교환 버튼 크기 (가정)</p>
+        <p class="pv-label">station-input, station-swap</p>
         <div class="pv-stage pv-stage--stack">
           <p class="catalog-dummy">역 이름은 시연용 더미 데이터입니다.</p>
           <div class="pair">
@@ -1215,7 +1216,7 @@
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">slide-dot, 색 (가정)</p>
+        <p class="pv-label">slide-dot, 현재 점 색 (가정)</p>
         <div class="pv-stage"><span class="dot dot--now" data-component="slide-dot"></span><span class="dot" data-component="slide-dot"></span><span class="dot" data-component="slide-dot"></span></div>
       </div>
       <div class="pv-cell pv-cell--wide">

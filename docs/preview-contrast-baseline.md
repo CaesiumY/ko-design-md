@@ -500,9 +500,9 @@ run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run
 | kbstar | light | text | 160 | 334 | 11 | 1 | 1 |
 | kbstar | light | non-text | 8 | 10 | 3 | 0 | 0 |
 | korail | dark | text | 239 | 532 | 0 | 0 | 1 |
-| korail | dark | non-text | 25 | 32 | 3 | 6 | 7 |
+| korail | dark | non-text | 25 | 32 | 2 | 5 | 7 |
 | korail | light | text | 239 | 532 | 36 | 19 | 1 |
-| korail | light | non-text | 25 | 32 | 9 | 0 | 7 |
+| korail | light | non-text | 25 | 32 | 8 | 0 | 7 |
 | krds | dark | text | 143 | 291 | 1 | 0 | 0 |
 | krds | dark | non-text | 24 | 31 | 10 | 0 | 1 |
 | krds | light | text | 142 | 287 | 6 | 31 | 0 |
