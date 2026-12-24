@@ -9,6 +9,7 @@ TanStack Start 사이트(getdesign.kr)가 이를 서빙하고, `/design-md` 스�
 ```bash
 pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전부를 같은 순서로. 첫 실패에서 멈추고
                         # 그 단계가 막는 것을 찍는다. --keep-going 은 끝까지 돌리고 실패한 단계를 모아 찍는다.
+                        # 끝에 CI 에 없는 규칙 PR 순서 경고가 붙는다(아래 「기여 관례」).
                         # 날짜 검사와 사본 검사의 기준은 origin/main 이라, 다른 브랜치 위에 쌓은 브랜치는
                         # pnpm gates --base origin/<그 브랜치>
 pnpm gates:premerge     # 머지 직전에만(아래 「기여 관례」). CI 는 돌리지 않는 로컬 절차다
@@ -72,6 +73,9 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
   돌리고, 마크다운은 고칠 줄만 바꾼다.
 - 내용 PR 이 아직 main 에 없는 규칙에 기대면, 그 규칙만 별도 PR 로 먼저 머지한다. CI 리뷰 봇은 main 의
   규칙으로 판정해 push 마다 같은 [차단]을 내고, 본문의 `Blocked by:` 줄로는 멈추지 않는다.
+  `pnpm gates` 는 커밋한 변경에 규칙 파일(`.claude/rules/`, `docs/adr/`, `CODING_STANDARDS.md`, `CLAUDE.md`)과 그 밖의
+  파일이 함께 있으면 두 목록을 찍어 경고한다. 기대는지는 보지 못하므로 막지 않는다. 함께 바꾸는 것이 맞으면(새 도구와
+  그 설명 등) 커밋 메시지에 `Rules-With-Content: <이유>` 줄을 단다. 이 줄은 경고만 끄고, CI 리뷰의 판정은 바꾸지 않는다.
 - 머지 직전에 합본 검사 `pnpm gates:premerge` 를 돌린다. 최신 `origin/main` 을 커밋 없이 합친 상태에서
   `pnpm gates` 를 돌리고 작업 트리를 되돌리며, 검사한 기준이 그사이 원격에서 움직였으면 실패한다. PR 에 적힌
   로컬 리뷰 기록이 PR 의 head 커밋과 다르거나 없으면 합치기 전에 멈춘다. 통과하면 머지할 때 바뀌는 파일 목록을

@@ -1,6 +1,7 @@
 // `pnpm gates` — the checks CI's build job runs before `pnpm build`, as one
 // local command that names the step that failed (each one, with
-// `--keep-going`). CLI wrapper: scripts/gates.ts.
+// `--keep-going`), and after them the warnings in `LOCAL_STEPS`, which CI does
+// not run. CLI wrapper: scripts/gates.ts.
 // gates.test.ts holds the step list here to .github/workflows/ci.yml.
 //
 // The contract guards against drift: an honest edit to the workflow that
@@ -82,6 +83,20 @@ export const GATE_STEPS: ReadonlyArray<GateStep> = [
   {
     script: "audit:oklch",
     guards: "OKLCH 와 병기 hex 의 일치, 프리뷰가 md 정의와 어긋나지 않는지",
+  },
+]
+
+/**
+ * Steps only `pnpm gates` runs, after CI's: warnings worth reading before a PR
+ * is open. They exit 0 when they warn. Last, so that the warning is not buried
+ * under another step's output.
+ */
+export const LOCAL_STEPS: ReadonlyArray<GateStep> = [
+  {
+    script: "check:rule-order",
+    args: ["--base", "origin/main"],
+    guards:
+      "경고만 하는 단계라 실패하면 단계 자체의 오류다(규칙 파일과 그 밖의 파일을 함께 바꿨는지 본다)",
   },
 ]
 
@@ -386,7 +401,7 @@ export interface GatesRun {
 }
 
 /**
- * What `pnpm gates <argv>` runs: `GATE_STEPS`, with the base the
+ * What `pnpm gates <argv>` runs: `GATE_STEPS` and `LOCAL_STEPS`, with the base the
  * branch checks compare against moved by `--base <ref>`, and past failures with `--keep-going`.
  * Each option at most once, in either order. Null for any other argument
  * list, which the CLI answers with its usage line.
@@ -405,8 +420,9 @@ export function parseGatesArgs(argv: ReadonlyArray<string>): GatesRun | null {
       return null
     }
   }
+  const steps = [...GATE_STEPS, ...LOCAL_STEPS]
   return {
-    steps: ref === undefined ? GATE_STEPS : withBase(GATE_STEPS, ref),
+    steps: ref === undefined ? steps : withBase(steps, ref),
     keepGoing,
   }
 }
