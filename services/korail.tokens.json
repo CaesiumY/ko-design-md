@@ -117,7 +117,7 @@
     {
       "name": "korail-gray-200",
       "value": "oklch(0.252 0.000 0)",
-      "note": "비활성 라디오 라벨과 같은 값. 관측값 #222222",
+      "note": "비활성 라디오 라벨의 글자와 같은 값. 관측값 #222222",
       "group": "회색 눈금 (배포 CSS 관측)"
     },
     {
@@ -250,7 +250,7 @@
       "name": "background-shadow-normal",
       "value": "oklch(0.000 0.000 0 / 50%)",
       "note": "모달 뒤 막",
-      "group": "강조색 (배포 CSS 관측)"
+      "group": "막 (배포 CSS 관측)"
     },
     {
       "name": "white",

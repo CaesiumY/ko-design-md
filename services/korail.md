@@ -30,7 +30,7 @@ colors:
   korail-blue-1200: oklch(0.988 0.003 265)   # 선언만 확인. 관측값 #FAFBFD
   ## 회색 눈금 (배포 CSS 관측)
   korail-gray-100: oklch(0.232 0.004 286)   # 경로 버튼 글자. 관측값 #1D1D1F
-  korail-gray-200: oklch(0.252 0.000 0)   # 비활성 라디오 라벨과 같은 값. 관측값 #222222
+  korail-gray-200: oklch(0.252 0.000 0)   # 비활성 라디오 라벨의 글자와 같은 값. 관측값 #222222
   korail-gray-300: oklch(0.321 0.000 0)   # 선언만 확인. 관측값 #333333
   korail-gray-400: oklch(0.387 0.000 0)   # 선언만 확인. 관측값 #444444
   korail-gray-500: oklch(0.450 0.000 0)   # 메인 공지의 머리선과 날짜. 관측값 #555555
@@ -53,6 +53,7 @@ colors:
   korail-red-900: oklch(0.965 0.019 50)   # 매진 임박 요금 칸 바탕. 관측값 #FFF0E8
   korail-green-500: oklch(0.614 0.157 153)   # 제목 옆 표지, 관광열차 이름. 관측값 #0C9E53
   korail-green-700: oklch(0.772 0.155 134)   # 선언만 확인. 관측값 #8ACA5E
+  ## 막 (배포 CSS 관측)
   background-shadow-normal: oklch(0.000 0.000 0 / 50%)   # 모달 뒤 막
   ## 바탕과 글자 (이름은 카탈로그가 값대로 부른 것)
   white: oklch(1.000 0.000 0)   # 화면 바탕, 채움 위 글자. 관측값 #FFFFFF
@@ -372,9 +373,12 @@ components:
     backgroundColor: "{colors.white}"
     textColor: "{colors.black}"
   tour-chip:
+    textColor: "{colors.white}"
+    rounded: "{rounded.border-radius-full}"
     height: 29px
   tour-chip-selected:
     backgroundColor: "{colors.korail-tour-primary}"
+    textColor: "{colors.white}"
   guide-tab:
     typography: "{typography.button}"
     rounded: 0px
@@ -486,7 +490,7 @@ components:
 
 이 문서의 본문은 www.korail.com 의 승차권예매와 기차여행이다. 두 구역은 같은 뼈대와 같은 스타일시트를 나눠 쓰고, 맨 위 탭과 제목 띠, 조회 버튼의 색으로 지금 어느 구역인지 알린다 [src:1][src:8]. 기관 사이트(info.korail.com)와 영문 메인은 다른 점만 `## Components` 끝에 적는다.
 
-첫 화면은 전폭 사진 위에 반투명 검정 메뉴 띠를 겹치고, 그 위에 조회 도구를 올린다. 예매는 반투명 청록빛 파랑 띠이고 기차여행은 흰 둥근 카드다 [src:1][src:9]. 안쪽 화면은 반대로 흰 바탕이 넓고, 색은 제목 띠와 메뉴 띠, 현재 탭에 몰린다 [src:3]. 장식보다 표를 찾는 일이 앞서는 차분하고 실무적인 인상이다. 역과 날짜를 고르는 사람이 주된 독자이고, 누를 것은 알약 모양으로, 읽을 것은 가는 줄로 나눈 목록과 표로 구분된다 [src:1][src:2].
+첫 화면은 전폭 사진 위에 반투명 검정 메뉴 띠를 겹치고, 그 위에 조회 도구를 올린다. 예매는 반투명 청록빛 파랑 띠이고 기차여행은 흰 둥근 카드다 [src:1][src:9]. 안쪽 화면은 반대로 흰 바탕이 넓고, 색은 제목 띠와 메뉴 띠, 현재 탭에 몰린다 [src:3]. 장식보다 표를 찾는 일이 앞서는 차분하고 실무적인 인상이다. 역과 날짜를 고르는 사람이 주된 독자이고, 버튼은 알약 모양으로, 읽을 것은 가는 줄로 나눈 목록과 표로 구분된다 [src:1][src:2].
 
 화면의 이름표는 "출발역", "인원" 같은 짧은 명사다 [src:1]. 공지 제목은 명사로 닫고 [src:5], 자주찾는 질문은 해요체 의문형으로 묻고 합쇼체로 답하는 경우가 많다 [src:6].
 
@@ -494,7 +498,7 @@ components:
 
 대표색은 CI 안내서가 발행한 Korail Blue, 곧 `{colors.ci-korail-blue}` 다 [src:15]. 다만 이 값은 수집한 화면의 색 기록에 나오지 않는다(≈ 보드 판독, 공개 출처 없음). 화면의 조회 버튼과 채움 버튼에 칠해진 파랑은 배포 CSS 가 `--korail-blue` 라고 부르는 `{colors.korail-blue}` 이고, 두 값은 서로 다르다 [src:1]. 브랜드를 가리킬 때는 앞의 것을, 화면의 버튼을 옮길 때는 뒤의 것을 쓴다.
 
-`korail-` 로 시작하는 이름은 배포 CSS 의 `:root` 가 정한 것이고, 공개 문서로 발행된 것은 찾지 못했다. 모든 토큰이 값을 직접 가지므로 팔레트 위에 얹힌 역할 계층은 없다 [src:1]. `ci-` 접두와 `{colors.white}`, `{colors.black}` 이라는 이름은 카탈로그가 붙였다. CI 의 보조 색상 Korail Gold 와 Korail Silver 는 별색 번호만 발행되고 웹 값이 없어 토큰으로 만들지 않았다 [src:15].
+`korail-` 로 시작하는 이름은 배포 CSS 의 `:root` 가 정한 것이고, 공개 문서로 발행된 것은 찾지 못했다. 배포 CSS 는 색마다 값을 직접 적어, 팔레트 위에 얹힌 역할 계층은 없다 [src:1]. `ci-` 접두와 `{colors.white}`, `{colors.black}` 이라는 이름은 카탈로그가 붙였다. CI 의 보조 색상 Korail Gold 와 Korail Silver 는 별색 번호만 발행되고 웹 값이 없어 토큰으로 만들지 않았다 [src:15].
 
 ### 구역 색
 
@@ -553,7 +557,7 @@ Noto Sans KR 은 SIL Open Font License 1.1 로 배포된다 [src:17]. 보통 굵
 
 CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일체는 무료로 내려받아 쓸 수 있지만 판매와 유상 양도, 무단 배포가 금지된 서체이고 [src:16], 코레일2007은 본부와 부속기관 이름을 로고와 조합할 때 쓰는 서체다 [src:14]. 둘 다 수집한 화면의 글꼴로 관측되지 않았으므로 스택에 넣지 않고 불러오는 주소도 적지 않는다.
 
-단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 잰 것이다. 루트 글자가 18px 에서 14px 로 줄기 때문에 375 폭에서는 아래처럼 함께 작아진다 [src:1].
+단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 잰 것이다. 루트 글자가 18px 에서 14px 로 줄기 때문에 375 폭에서는 아래처럼 작아지고, 저작권 줄은 13px 그대로다 [src:1].
 
 | 단계 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
@@ -580,11 +584,11 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 본문과 팝업의 여백은 이름 끝에 폭을 붙인 용도 간격이 맡는다. 본문 좌우는 `{spacing.spacing-side-content-desktop}` 에서 `{spacing.spacing-side-content-mobile}` 로, 위아래는 `{spacing.spacing-up-down-content-desktop}` 에서 `{spacing.spacing-up-down-content-mobile}` 로 준다 [src:1]. CSS 이름의 `__` 와 `--` 는 여기서 `-` 하나로 옮겼다.
 
-버튼 안쪽 여백은 대부분 em 이라 글자와 함께 줄어든다 [src:1]. 1440 의 알약 버튼은 위아래 7px, 좌우 20px 이고 높이는 41px 다 [src:4].
+버튼 안쪽 여백은 대부분 em 이라 글자와 함께 줄어든다 [src:1]. 1440 의 윤곽 알약과 흰 알약은 위아래 7px, 좌우 20px 이고 높이는 41px 다 [src:4].
 
 ## Rounded
 
-모서리는 쓰임으로 갈린다. 누르는 것은 `{rounded.border-radius-full}`, 배지는 `{rounded.border-radius-xs}`, 상자와 목록은 `{rounded.border-radius-sm}`, 승차권과 여행상품 카드는 `{rounded.border-radius-md}`, 할인상품 카드와 조회 패널은 `{rounded.border-radius-lg}` 다 [src:1][src:2][src:10]. 원형 버튼은 `{rounded.border-radius-circle}` 를 쓴다 [src:1].
+모서리는 쓰임으로 갈린다. 버튼, 셀렉트, 역 입력창, 칩은 `{rounded.border-radius-full}`, 배지는 `{rounded.border-radius-xs}`, 상자와 목록은 `{rounded.border-radius-sm}`, 승차권과 여행상품 카드는 `{rounded.border-radius-md}`, 할인상품 카드와 조회 패널은 `{rounded.border-radius-lg}` 다 [src:1][src:2][src:10]. 원형 버튼은 `{rounded.border-radius-circle}` 를 쓴다 [src:1].
 
 이름은 배포 CSS 의 `--border-radius__xs` 꼴을 `-` 로 옮긴 것이다 [src:1]. 제목 띠와 1440 폭의 안내 탭 칸, 375 폭의 전폭 선택상자는 반경이 없다 [src:3].
 
@@ -605,7 +609,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ## Shapes
 
-끝까지 둥근 알약과 원이 누르는 것의 모양이고, 화면을 가로지르는 띠는 각지다. 버튼, 셀렉트, 역 입력창, 칩이 모두 알약이라 흰 바탕에서도 조작할 곳이 바로 드러난다 [src:1][src:2]. 제목 띠와 메뉴 띠, 안내 탭 줄은 모서리 없는 직사각형이다 [src:3].
+조작하는 것은 대부분 끝까지 둥근 알약이나 원이고, 화면을 가로지르는 띠는 각지다. 버튼, 셀렉트, 역 입력창, 칩이 알약이라 흰 바탕에서도 조작할 곳이 바로 드러난다 [src:1][src:2]. 제목 띠와 메뉴 띠, 안내 탭 줄은 모서리 없는 직사각형이다 [src:3].
 
 정보는 상자보다 선으로 나눈다. 게시판과 본문 표는 굵은 회색 윗선 2px 과 행 사이의 가는 선 1px 로 짜인다 [src:1]. 로고는 글자 없는 파란 원 심볼이고 원 바깥은 투명하다 [src:24]. CI 는 로고의 변형을 금하므로 받은 파일 그대로 쓴다 [src:14].
 
@@ -907,7 +911,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### tour-visual-tab
 
-기차여행 메인의 사진 위에 뜨는 알약 탭이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}`, 반경 `{rounded.border-radius-full}`, 그림자 `{elevation.box-shadow-sm}` 이다 [src:1].
+기차여행 메인의 사진 위에 뜨는 알약 탭이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}`, 여백 0.2222em 0.7777em, 반경 `{rounded.border-radius-full}`, 그림자 `{elevation.box-shadow-sm}` 이다 [src:1].
 
 ### tour-visual-tab-selected
 
@@ -919,11 +923,11 @@ text-shadow   {elevation.text-shadow-md}
 
 ### tour-chip
 
-기차여행의 작은 칩이다. 높이는 29px 이고 375 폭에서 23px 다 [src:8].
+기차여행 메인의 예매 카드 위에 놓이는 작은 칩이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}` 15.9984px/400, 반경 `{rounded.border-radius-full}` 이고 높이는 29px 다. 375 폭에서는 높이 23px, 글자 12.4432px 다 [src:8]. 색과 반경은 공통 스타일시트의 `tour-visual-tab` 과 같다 [src:1][src:8].
 
 ### tour-chip-selected
 
-바탕이 `{colors.korail-tour-primary}` 가 된다 [src:8].
+바탕이 `{colors.korail-tour-primary}`, 글자 굵기가 600 이 된다 [src:8].
 
 ### guide-tab
 
@@ -1120,7 +1124,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 **Do** 한 화면에는 구역 색을 하나만 골라 활성 탭과 제목 띠에 함께 칠한다. 예매 성격이면 `{colors.korail-ticket-primary}`, 여행 성격이면 `{colors.korail-tour-primary}` 다 [src:1][src:8].
 
-**Do** 누르는 것은 `{rounded.border-radius-full}` 로 둥글게, 제목 띠와 안내 탭 칸은 각지게 둔다 [src:1][src:3].
+**Do** 버튼, 셀렉트, 역 입력창, 칩은 `{rounded.border-radius-full}` 로 둥글게, 제목 띠와 안내 탭 칸은 각지게 둔다 [src:1][src:3].
 
 **Do** 목록과 표는 `{colors.korail-gray-600}` 윗선과 `{colors.korail-gray-1300}` 행 선으로 나눈다 [src:1].
 
@@ -1153,10 +1157,10 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 | 부분 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
-| 머리 로고 자리 | 211x100px | 169x59px, 흰 바탕 | [src:3] |
+| 머리 로고 자리 | 211x100px | 169x59px, 흰 바탕, 아래 선 1px `{colors.korail-gray-1300}` | [src:3] |
 | 제목 띠 | 108px | 45px, 경로 줄은 사라짐 | [src:2][src:3] |
 | 안내 탭 줄 | 각진 칸 | 전폭 선택상자 375x42px | [src:3] |
-| 알약 버튼 | 높이 41px | 32px | [src:4] |
+| 윤곽 알약과 흰 알약 | 높이 41px | 32px | [src:4] |
 | 역 입력창 | 350x52px | 127x41px | [src:2] |
 | 출발일 칸 | 높이 50px | 43px | [src:2] |
 | 여행상품 카드 | 4열, ≈ 316x439px (캡처에서 추정) | 1열, ≈ 323x450px (캡처에서 추정) | [src:10] |
@@ -1165,7 +1169,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 여행상품 카드의 사진은 카드 전체를 채우고 정보 띠가 그 위에 겹치므로, 열 수가 줄어도 띠를 사진 밖으로 빼지 않는다 [src:10]. 고객센터의 역명코드 표는 접히지 않고 옆으로 밀어 본다(≈ 캡처 판독) [src:7].
 
-375 폭의 누르는 크기는 작다. 알약 버튼 32px, 셀렉트 29px, 칩 23px 이고 역 교환 원도 조회 화면에서 31px 다 [src:2][src:4][src:8]. 최소 터치 크기를 정한 브랜드 지침은 찾지 못했다. 새 화면을 만들 때는 보이는 높이를 유지하더라도 누르는 영역을 44x44px 이상으로 넓히는 편이 안전하고, 이 수치는 브랜드 값이 아니라 카탈로그의 권고다.
+375 폭의 누르는 크기는 작다. 윤곽 알약과 흰 알약 32px, 셀렉트 29px, 칩 23px 이고 역 교환 원도 조회 화면에서 31px 다 [src:2][src:4][src:8]. 최소 터치 크기를 정한 브랜드 지침은 찾지 못했다. 새 화면을 만들 때는 보이는 높이를 유지하더라도 누르는 영역을 44x44px 이상으로 넓히는 편이 안전하고, 이 수치는 브랜드 값이 아니라 카탈로그의 권고다.
 
 ## Known Gaps
 
@@ -1173,7 +1177,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 - 입력 오류, 눌림, 일부 초점 모습과 달력의 선택일, 레이어 팝업의 모서리는 관측되지 않았다.
 - 예매 사이트가 Noto Sans KR 을 지정하지만 실제로 그려진 글꼴 파일은 확인되지 않았다. 인트로 빠른 메뉴의 이름은 다른 서체로 보이며(≈ 보드 판독, 공개 출처 없음) 무엇인지 모른다.
 - 심볼의 벡터 파일과 앱스토어 앱 아이콘은 얻지 못했다.
-- 1440 과 375 사이 폭의 실제 화면, 기차여행 조회 상자의 열린 상태, 이용내역과 쿠폰, 회원가입 화면은 조사하지 않았다.
+- 1440 과 375 사이 폭의 실제 화면, 기차여행 조회 상자의 열린 상태, 이벤트 카드, 지도 상자, 소식 목록, 이용내역, 영수증, 쿠폰, 회원가입 화면은 조사하지 않았다.
 
 ## References
 
