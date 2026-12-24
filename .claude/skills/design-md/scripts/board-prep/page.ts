@@ -17,11 +17,13 @@
 // the page's text forbidding automated access is handed back (`access.ts`) so
 // the caller stops; robots.txt is checked by the caller before opening.
 
-import { COMPONENT_SELECTORS, pageRecord } from "./tally"
+import { join } from "node:path"
+import { COMPONENT_SELECTORS, pageRecord, withCapture } from "./tally"
 import { accessNotice } from "./access"
 import { installNotice } from "./install"
+import { captureFile } from "./plan"
 import type { Browser, BrowserContext, Page } from "playwright"
-import type { RawPage } from "./tally"
+import type { PageRecord, RawPage } from "./tally"
 import type { Target } from "./plan"
 import type { PageLogos } from "./logo"
 
@@ -82,6 +84,35 @@ function readPage(limits: {
     width: style.getPropertyValue(`border-${name}-width`),
     style: style.getPropertyValue(`border-${name}-style`),
   })
+
+  // What the page shows, over every element and not only the first
+  // `maxElements`. A box a pixel wide or high (a tracking image, text kept
+  // for screen readers) and one left or above of the page show nothing.
+  const inView = (el: Element, style: CSSStyleDeclaration) => {
+    const rect = el.getBoundingClientRect()
+    return (
+      visible(el, style) &&
+      rect.width > 1 &&
+      rect.height > 1 &&
+      rect.right + scrollX > 0 &&
+      rect.bottom + scrollY > 0
+    )
+  }
+  const drawsImage = (el: Element) =>
+    [null, "::before", "::after"].some((part) =>
+      getComputedStyle(el, part).backgroundImage.includes("url(")
+    )
+  const shows = {
+    text: ownText(body),
+    picture: drawsImage(doc.documentElement) || drawsImage(body),
+  }
+  for (const el of body.querySelectorAll("*")) {
+    if (shows.text && shows.picture) break
+    if (!inView(el, getComputedStyle(el))) continue
+    if (ownText(el)) shows.text = true
+    if (el.matches("img, svg, video, canvas") || drawsImage(el))
+      shows.picture = true
+  }
 
   const elements = []
   for (const el of body.querySelectorAll("*")) {
@@ -192,6 +223,7 @@ function readPage(limits: {
     viewportMeta:
       doc.querySelector('meta[name="viewport"]')?.getAttribute("content") ??
       null,
+    shows,
     // Read for an access notice on the Node side, then dropped (not written).
     // Whole, never cut: a notice usually stands in the footer, at the end.
     text: body.innerText,
@@ -282,7 +314,7 @@ async function guardedContext(
 }
 
 export interface Collected {
-  record: ReturnType<typeof pageRecord>
+  record: PageRecord
   /** The page's line forbidding automated access; the caller stops on one. */
   notice: string | null
   /**
@@ -304,11 +336,34 @@ const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
 // Upper bound on the icon links and logo images read off one page.
 const MAX_LOGOS = 12
 
-/** Opens one target and returns the record to write for it. */
+/** The whole page's picture, written under the entry cache. */
+async function capture(page: Page, target: Target, cacheDir: string) {
+  const file = captureFile(target)
+  try {
+    await page.screenshot({ path: join(cacheDir, file), fullPage: true })
+    return { file }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+export interface CollectOptions {
+  userAgent: string
+  /** The entry cache the capture is written under. */
+  cacheDir: string
+  /** Whether the address the page ended on may be kept. */
+  mayKeep: (landed: string) => Promise<boolean>
+}
+
+/**
+ * Opens one target, captures it and returns the record to write for it. A
+ * page that is not to be kept (it failed, forbids access, asks for a security
+ * program or ended where `mayKeep` says no) is not captured.
+ */
 export async function collectTarget(
   browser: Browser,
   target: Target,
-  userAgent: string
+  { userAgent, cacheDir, mayKeep }: CollectOptions
 ): Promise<Collected> {
   const context = await guardedContext(browser, target.width, userAgent)
   try {
@@ -330,7 +385,7 @@ export async function collectTarget(
       status = response?.status() ?? null
       await page.waitForTimeout(SETTLE_MS)
       const { raw, notice, install } = await measurePage(page)
-      const record = pageRecord({
+      const measured = pageRecord({
         name: target.name,
         requestedUrl: target.url,
         viewport: target.width,
@@ -340,7 +395,16 @@ export async function collectTarget(
       const logos = await page
         .evaluate(readLogos, MAX_LOGOS)
         .catch(() => NO_LOGOS)
-      return { record, notice, install, landed: page.url(), logos }
+      const landed = page.url()
+      const kept =
+        measured.ok &&
+        notice === null &&
+        install === null &&
+        (await mayKeep(landed))
+      const record = kept
+        ? withCapture(measured, await capture(page, target, cacheDir))
+        : measured
+      return { record, notice, install, landed, logos }
     } catch (error) {
       const record = pageRecord({
         name: target.name,

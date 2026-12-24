@@ -153,7 +153,8 @@ const MERGE_RET = {
 // args.round: 검수 회차. args.extra: 이번 회차에만 덧붙이는 지시(없으면 빈 글).
 // review-args.json 에서: args.source_parts([{ k, keys, sources }]), args.value_groups,
 // args.visual_groups([[장 이름]]), args.policy_boards, args.summary_boards,
-// args.screen_boards, args.interactive_boards([장 이름]).
+// args.screen_boards, args.interactive_boards([장 이름]),
+// args.screen_captures({ 화면 재현 장 이름: [캡처의 캐시 기준 경로] }).
 const D = args.dir
 const R = args.repo
 const N = args.round
@@ -214,6 +215,13 @@ ${
 }
 돌려줄 것: checked(본 key 수), confirmed(짝이 맞은 수), findings, not_measured, summary.${EXTRA}`
 
+const capturesOf = (name) => {
+  const captures = args.screen_captures[name] ?? []
+  return captures.length === 0
+    ? `- ${name}: 캡처가 없다. 수집 기록과만 견준다.`
+    : `- ${name}: ${captures.map((path) => D + "/" + path).join(", ")}`
+}
+
 const visualPrompt = (group) =>
   `너는 디자인 보드 검수의 화면 품질 담당이다. 맡은 장: ${group.join(", ")}. 검수 ${N}회차.
 
@@ -223,7 +231,11 @@ ${COMMON}
 읽는다: 보드 명세 (1)절과 (5)절의 맡은 장 명세(무엇이 실려야 하는지).
 ${
   has(group, args.screen_boards)
-    ? `화면 재현 장(${args.screen_boards.join(", ")})은 ${D}/board-prep/collect/done.json 이 적은 그 화면의 수집 기록과 나란히 본다: 띠의 순서, 색이 놓인 자리, 모서리 모양, 글자 굵기의 차이를 닮았는가, 실제에 없는 것을 그렸는가, 눈에 띄는 요소를 빠뜨렸는가. 그림 자리(회색 점선 상자)로 둔 것은 정상이다.`
+    ? `화면 재현 장(${args.screen_boards.join(", ")})은 ${D}/board-prep/collect/done.json 이 적은 그 화면의 수집 기록, 그리고 아래 실제 캡처와 나란히 본다(캡처는 폭마다 하나이고 Read 로 끝까지 본다. 캡처에서 본 것을 지적할 때는 evidence 에 그 경로를 적는다): 띠의 순서, 색이 놓인 자리, 모서리 모양, 글자 굵기의 차이를 닮았는가, 실제에 없는 것을 그렸는가, 눈에 띄는 요소를 빠뜨렸는가. 그림 자리(회색 점선 상자)로 둔 것은 정상이다.
+${group
+  .filter((name) => args.screen_boards.includes(name))
+  .map(capturesOf)
+  .join("\n")}`
     : ""
 }
 ${

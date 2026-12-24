@@ -64,6 +64,7 @@ Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-m
 
 - `board-prep/env-check/probe.png` and `board-prep/env-check/answer.json` — the workflow check's picture and the agent's answer to it;
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
+- `board-prep/collect/{name}-{width}.png` — the whole page's capture, for every page in `done.json`; the screen boards are drawn and reviewed against it. A page that shows no text and no picture, or cannot be captured, is a failure and is opened again by the next call;
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again. A page that asks for a security program to be installed is listed apart under `set_aside`, without a record, and is not the brand's;
 - `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished;
 - `board-prep/research/design.json` — the research design (the angles to read and the claims of absence to re-check), written once its paths are checked; a call that finds it skips the design;

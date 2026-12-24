@@ -83,12 +83,23 @@ const RET = {
 
 // args.dir: 항목별 캐시의 절대 경로(슬래시 구분자). args.repo: 저장소 루트의 절대 경로.
 // args.judge_boards, args.read_boards: 등급별 장 목록. 장마다 { name, n, title }.
+// 화면 재현 장에는 screen_captures(그 화면을 폭마다 찍은 캡처의 캐시 기준 경로)도 있다.
 const D = args.dir
 const R = args.repo
 const SRC = `${D}/board-prep/board-src/project`
 const OUT = `${D}/board-prep/board-render/out`
 const cmd = (script, board) =>
   `cd "${R}" && pnpm board-prep:${script} --cache "${D}" --boards ${board.name}`
+
+// 화면 재현 장이 아니면 빈 글.
+const captureStep = ({ screen_captures: captures }) => {
+  if (!captures) return ""
+  if (captures.length === 0)
+    return `
+5. 이 화면은 캡처가 없다. 수집 기록과 명세로 알 수 없는 배치는 (가정) 알약을 단다.`
+  return `
+5. 이 화면의 실제 캡처: ${captures.map((path) => D + "/" + path).join(", ")}. 폭마다 하나다. Read 로 열어 본다(길면 나누어 끝까지). 띠의 순서, 요소의 자리와 크기 관계는 캡처를 따르고, 명세의 배치가 캡처와 다르면 캡처가 맞다. 색과 치수는 캡처에서 읽지 않고 값 정본에서 옮긴다.`
+}
 
 const prompt = (
   board
@@ -98,7 +109,7 @@ const prompt = (
 1. ${R}/.claude/skills/design-md/references/board-prep-board.md 의 「아트보드 형식」 절: 파일 형식 규칙. 어기면 오류 없이 조용히 안 보인다.
 2. ${D}/board-prep/board-brief/brief.md: (1)~(4)절, (6)절, (7)절 전부와 (5)절 가운데 "### ${board.n}. ${board.name}.dc.html" 명세. 다른 장의 명세는 읽지 않아도 된다.
 3. ${D}/board-prep/board-brief/assets.md 가 있으면: 그림 주소 표. 표에 있는 주소만 글자 그대로 복사해 쓴다. 파일이 없으면 그림을 쓰지 않고 필요한 그림은 image_requests 에 적는다.
-4. 명세가 지목한 값: ${D}/board-prep/ledger/tokens.json 에서 명세가 부른 key 를 Grep 으로 찾아 전부 읽는다. 값은 항목의 value, props, detail, usage, grade 를 글자 그대로 옮긴다.
+4. 명세가 지목한 값: ${D}/board-prep/ledger/tokens.json 에서 명세가 부른 key 를 Grep 으로 찾아 전부 읽는다. 값은 항목의 value, props, detail, usage, grade 를 글자 그대로 옮긴다.${captureStep(board)}
 
 쓴다: ${SRC}/${board.name}.dc.html
 - 한 파일에 뼈대 전체. 루트 div 의 width, height(px)와 data-props 의 $preview 가 같아야 한다. 높이는 8000 을 넘을 수 없다.

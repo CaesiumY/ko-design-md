@@ -7,8 +7,10 @@
 //   tsx review-prep.ts --cache <repo>/.claude/cache/design-md/{slug}
 //
 // Reads `{cache}/board-prep/board-brief/boards.json` and `brief.md`, the
-// ledger `{cache}/board-prep/ledger/tokens.json` and every listed artboard in
-// `board-src/project/`. Writes, under `{cache}/board-prep/board-review/`:
+// ledger `{cache}/board-prep/ledger/tokens.json`, every listed artboard in
+// `board-src/project/` and, when there is one, the collection marker
+// `{cache}/board-prep/collect/done.json` for the pages' captures. Writes, under
+// `{cache}/board-prep/board-review/`:
 //   review-args.json   the review workflow's work lists (see `reviewShards`)
 //   board-values.json  per board, the ledger keys it names and the colours on
 //                      it that are neither in the ledger nor decoration
@@ -20,9 +22,10 @@
 //      or a listed artboard
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
-import { UsageError } from "./board-prep/plan"
+import { COLLECT_DIR, DONE_FILE, UsageError } from "./board-prep/plan"
 import {
   boardValues,
   decorationColours,
@@ -49,7 +52,12 @@ function main(): number {
       throw new UsageError(
         `${paths.briefText} has no heading naming (3), the board's decoration colours`
       )
-    const shards = reviewShards(list, ledger)
+    const marker = join(cacheDir, COLLECT_DIR, DONE_FILE)
+    const shards = reviewShards(
+      list,
+      ledger,
+      existsSync(marker) ? readFileSync(marker, "utf8") : null
+    )
     const boards: Record<string, ReturnType<typeof boardValues>> = {}
     for (const { name } of list.rows.flatMap((row) => row.boards)) {
       const file = paths.board(name)

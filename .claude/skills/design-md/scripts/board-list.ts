@@ -59,9 +59,10 @@ function main(): number {
     throw error
   }
   const marker = join(cacheDir, COLLECT_DIR, DONE_FILE)
+  const markerText = existsSync(marker) ? readFileSync(marker, "utf8") : null
   const { problems, list } = checkBoardList(
     readFileSync(paths.boardList, "utf8"),
-    existsSync(marker) ? readFileSync(marker, "utf8") : null
+    markerText
   )
   problems.push(...checkDecisions(readFileSync(paths.decisions, "utf8")))
   // An entry whose logo waits for approval picks it in the decision table.
@@ -76,7 +77,7 @@ function main(): number {
   }
   for (const problem of problems) console.error(`[board-list] BLOCK ${problem}`)
   if (problems.length > 0 || list === undefined) return 4
-  const args = artboardArgs(list)
+  const args = artboardArgs(list, markerText)
   write(paths.artboardArgs, args)
   write(paths.layout, canvasPlanOf(list))
   console.log(

@@ -70,7 +70,7 @@ const KB_BOARDS: BoardList = {
 
 describe("reviewShards", () => {
   it("gives the source axis one part per ledger layer with its keys and addresses", () => {
-    const { source_parts } = reviewShards(KB_BOARDS, kbLedger())
+    const { source_parts } = reviewShards(KB_BOARDS, kbLedger(), null)
     expect(source_parts.map((p) => p.k)).toEqual([
       "group-ci",
       "bank-web",
@@ -85,7 +85,7 @@ describe("reviewShards", () => {
   })
 
   it("splits the value and screen axes two boards per agent in board order", () => {
-    const shards = reviewShards(KB_BOARDS, kbLedger())
+    const shards = reviewShards(KB_BOARDS, kbLedger(), null)
     const groups = [
       ["Main", "Published"],
       ["Logos", "ObservedColors"],
@@ -100,17 +100,34 @@ describe("reviewShards", () => {
   })
 
   it("names the boards each axis looks at by their kind", () => {
-    const shards = reviewShards(KB_BOARDS, kbLedger())
+    const shards = reviewShards(KB_BOARDS, kbLedger(), null)
     expect(shards.policy_boards).toEqual(["Logos", "Open"])
     expect(shards.summary_boards).toEqual(["Main", "Open"])
     expect(shards.screen_boards).toEqual(["ScreenDesktop", "ScreenMobile"])
     expect(shards.interactive_boards).toEqual(["Components", "ScreenMobile"])
   })
 
+  it("names the captures each screen board is held against", () => {
+    const names = ["obank-main-1440.png", "branch-375.png"]
+    const marker = JSON.stringify({
+      done: [
+        { name: "obank-main", url: "https://a.test/", width: 1440 },
+        { name: "branch", url: "https://a.test/b", width: 375 },
+      ],
+      files: names.map((path) => ({ path, bytes: 1, sha256: "0" })),
+    })
+    expect(reviewShards(KB_BOARDS, kbLedger(), marker).screen_captures).toEqual(
+      {
+        ScreenDesktop: ["board-prep/collect/obank-main-1440.png"],
+        ScreenMobile: ["board-prep/collect/branch-375.png"],
+      }
+    )
+  })
+
   // Nineteen, seventeen and sixteen agents ran per round by hand; the split
   // lands near that for the same board.
   it("counts the agents a round runs", () => {
-    expect(reviewShards(KB_BOARDS, kbLedger()).agents).toBe(3 + 7 + 7 + 1)
+    expect(reviewShards(KB_BOARDS, kbLedger(), null).agents).toBe(3 + 7 + 7 + 1)
   })
 })
 

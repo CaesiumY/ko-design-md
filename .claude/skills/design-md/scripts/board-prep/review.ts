@@ -4,6 +4,7 @@
 // few boards per agent, the policy axis one agent.
 
 import { JSDOM } from "jsdom"
+import { screenCaptures } from "./board-list"
 import type { BoardList } from "./board-list"
 
 /** Boards one value or screen agent reads: two is what one agent reads well. */
@@ -30,6 +31,8 @@ export interface ReviewShards {
   policy_boards: Array<string>
   summary_boards: Array<string>
   screen_boards: Array<string>
+  /** Each screen board's page, captured; relative to the entry cache. */
+  screen_captures: Record<string, Array<string>>
   interactive_boards: Array<string>
   /** Agents one full round runs, the merging agent left out. */
   agents: number
@@ -39,10 +42,14 @@ interface LedgerLike {
   entries: Array<{ key: string; layer: string; source_url?: string }>
 }
 
-/** The review workflow's work lists, from the board list and the ledger. */
+/**
+ * The review workflow's work lists, from the board list, the ledger and the
+ * collection marker's text (null when there is none).
+ */
 export function reviewShards(
   list: BoardList,
-  ledger: LedgerLike
+  ledger: LedgerLike,
+  markerText: string | null
 ): ReviewShards {
   const parts = new Map<string, SourcePart>()
   for (const entry of ledger.entries) {
@@ -73,6 +80,12 @@ export function reviewShards(
     policy_boards: ofKind(POLICY_KINDS),
     summary_boards: ofKind(SUMMARY_KINDS),
     screen_boards: ofKind(["screen"]),
+    screen_captures: Object.fromEntries(
+      boards.flatMap((board) => {
+        const captures = screenCaptures(board, markerText)
+        return captures ? [[board.name, captures]] : []
+      })
+    ),
     interactive_boards: boards
       .filter((b) => b.kind === "components" || b.is_interactive === true)
       .map((b) => b.name),

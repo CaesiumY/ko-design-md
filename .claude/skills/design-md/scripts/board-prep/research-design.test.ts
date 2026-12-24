@@ -24,7 +24,9 @@ beforeAll(() => {
   put("crawl/pages/colors.md")
   put("board-prep/inventory.json", '{"files":[]}')
   put("board-prep/collect/a-test-375.json")
+  put("board-prep/collect/a-test-375.png")
   put("board-prep/collect/a-test-1440.json")
+  put("board-prep/collect/a-test-1440.png")
   put(
     "board-prep/collect/done.json",
     JSON.stringify({
@@ -100,6 +102,17 @@ describe("board-prep research design path check", () => {
     ])
   })
 
+  it("takes the capture of a finished page and no other", () => {
+    const files = [
+      "board-prep/collect/a-test-375.png",
+      "board-prep/collect/a-test-1440.png",
+    ]
+    const result = check({ angles: [angle({ files })], absence_checks: [] })
+    expect(result.problems).toEqual([
+      'angle "fonts": board-prep/collect/a-test-1440.png is a screen file done.json does not list',
+    ])
+  })
+
   it("catches a screen record the collection marker does not list", () => {
     // a-test at 1440 is on disk but not in done.json, so it is not
     // research material (a stopped or failed collection left it).
@@ -108,7 +121,7 @@ describe("board-prep research design path check", () => {
       absence_checks: [],
     })
     expect(result.problems).toEqual([
-      'angle "fonts": board-prep/collect/a-test-1440.json is a screen record done.json does not list',
+      'angle "fonts": board-prep/collect/a-test-1440.json is a screen file done.json does not list',
     ])
   })
 
