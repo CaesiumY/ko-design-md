@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest"
 // rereading that page. It counts files only: a new event, property or
 // `CopySurface` inside a file already listed passes here and is left to review,
 // as does `track` reached by `require`, from a file that is not `.ts` or `.tsx`,
-// or through a listed file that exports it again.
+// or through a listed file that exports it again, and a direct `window.va` call.
 
 const FILES_THAT_SEND_EVENTS = [
   "src/hooks/use-copy-feedback.ts",
@@ -77,8 +77,8 @@ describe("the privacy page's account of analytics events", () => {
     expect(
       filesThatImportTrack(),
       "분석 이벤트를 보내는(`track` 을 import 하는) 파일의 목록이 바뀌었습니다. " +
-        "src/routes/privacy.tsx 의 「Vercel Analytics」 항목과 그 곁의 주석이 보내는 버튼과 속성을 " +
-        "모두 적고 있는지 확인해 함께 고친 다음, 이 테스트의 " +
+        "src/routes/privacy.tsx 의 「Vercel Analytics」 항목이 보내는 버튼과 속성을 " +
+        "모두 적고 있는지 확인해 그 곁의 주석과 함께 고친 다음, 이 테스트의 " +
         "FILES_THAT_SEND_EVENTS 를 맞추세요."
     ).toEqual(FILES_THAT_SEND_EVENTS)
   })
