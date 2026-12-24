@@ -79,18 +79,19 @@ paths:
   `` `findSymbolRefs` (src/lib/symbol-refs.ts, docs/a.md) ``
 - `` `findSymbolRefs` in `src/lib/symbol-refs.ts` ``, `` `findSymbolRefs()` from src/lib/symbol-refs.ts ``
 
-코드 파일에서는 넷째 꼴로 `GATE_STEPS in gates.ts` 처럼 백틱이 없거나 한쪽만 있는 `이름 in 파일` 도 읽는다. 경로는
-파일 이름만 써도 되고 코드 폴더 밖이어도 된다. 그렇게 끝나는 추적 파일이 여럿이면 그중 하나에 선언이 있을 때
-통과한다. 이 꼴의 이름은 첫 글자 뒤에 대문자나 밑줄이 있는 것(`keyOf`, `GATE_STEPS`)만 읽는다. 대문자만으로 된 한
-낱말(`EMPTY`)은 `CSS` 같은 약어와 가릴 수 없어 이름 앞에 백틱이 있을 때만 읽는다. `GitHub in a.ts` 처럼 이 꼴에
-걸리는 고유 명사는 고쳐 쓰면 통과한다.
+코드 파일에서는 넷째 꼴로 `이름 in 파일` 도 읽는다(`GATE_STEPS in gates.ts`). 백틱은 없어도, 한쪽에만 있어도, 양쪽에
+있어도 된다. 경로는 파일 이름만 써도 되고 코드 폴더 밖이어도 된다. `src/`, `scripts/`, `e2e/` 로 시작하지 않는 경로는 그
+자리에 파일이 없으면 그렇게 끝나는 저장소 파일로 읽고, 여럿이면 그중 하나에 선언이 있을 때 통과한다. 백틱 없는 이름은
+소문자, 숫자, `$` 바로 뒤에 대문자가 오거나 가운데에 밑줄이 있는 것(`keyOf`, `GATE_STEPS`)만 읽는다. 대문자로 시작하는 한
+낱말(`EMPTY`, `List`)은 `CSS` 같은 약어나 문장 첫 낱말과 가릴 수 없어 바로 앞에 백틱이 있을 때만 읽는다. `GitHub in a.ts`,
+`useState in React.js` 처럼 파일의 이름을 말하는 것이 아닌데 걸리는 글은 고쳐 쓰면 통과한다.
 
 선언은 `function`, `class`, `interface`, `type`, `enum`, `namespace`, `const`, `let`, `var`(구조 분해와 쉼표로 이은
 둘째 이름 포함)와 `export { 이름 }` 이다. 설정 파일은 객체 키(`ignores:`)도 선언으로 센다. 주석과 문자열 안의 말,
-`import` 문, 다른 파일에서 받아 다시 내보내는 것(`export … from`, `import` 한 이름을 담은 `export { }`), 구조 분해의
+`import` 문, 다른 파일에서 받아 다시 내보내는 것(`export … from`, `import` 한 이름을 그대로 담은 `export { }`), 구조 분해의
 계산된 키(`[key]:`)는 선언으로 세지 않는다.
 
 아래는 지나가니 리뷰가 본다. 멤버 참조(`` `doc.tokens` ``), 경로 없이 이름만 쓴 말, 이름을 늘어놓은 목록,
 「에 있다」고 말하지 않는 문장(`` `findSymbolRefs` 를 `src/lib/symbol-refs.ts` 로 옮긴다 ``), 넷째 꼴로 쓴 소문자 한
-낱말(`defined in defined.ts`)과 백틱 없는 대문자 한 낱말, `docs/` 나 md 파일 경로,
-확장자 뒤가 더 이어지는 경로(`src/lib/symbol-refs.ts.bak`).
+낱말(`defined in defined.ts`)과 백틱 없는 `List`, `DBRow` 같은 이름, 파일 이름만 쓴 `from`(`keyOf from a.ts`), `docs/` 나
+md 파일 경로, 확장자 뒤가 더 이어지는 경로(`src/lib/symbol-refs.ts.bak`).

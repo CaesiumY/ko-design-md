@@ -72,9 +72,11 @@ describe("findSymbolRefs in a code file", () => {
     ["// `EMPTY` in d.ts", "d.ts", "EMPTY"],
     ["// see buildDoc() in `d.ts`", "d.ts", "buildDoc"],
     ["// `CanvasPlan` in `prep/e.ts`", "prep/e.ts", "CanvasPlan"],
-    ["// `List` in `f.tsx`, readAll in\n// g.ts", "g.ts", "readAll"],
+    ["// `List` in `f.tsx`", "f.tsx", "List"],
+    ["// readAll in\n// g.ts", "g.ts", "readAll"],
+    ["// `useE2E in h.mjs", "h.mjs", "useE2E"],
   ])("reads %s", (text, path, symbol) => {
-    expect(read(text)).toContainEqual(expect.objectContaining({ path, symbol }))
+    expect(read(text)).toEqual([{ line: 1, path, symbol }])
   })
 
   it("reads a pointer both shapes match once", () => {
@@ -92,13 +94,22 @@ describe("findSymbolRefs in a code file", () => {
     expect(read(text)).toEqual([])
   })
 
-  it("leaves the wider shape out of markdown", () => {
-    expect(findSymbolRefs("GATE_STEPS in a.ts", "docs/a.md")).toEqual([])
-  })
+  it.each(["docs/a.md", "docs/a.json"])(
+    "leaves the wider shape out of %s",
+    (file) => {
+      expect(findSymbolRefs("GATE_STEPS in a.ts", file)).toEqual([])
+    }
+  )
 })
 
 describe("filesNamed", () => {
-  const tracked = ["src/lib/a.ts", "scripts/a.ts", "src/lib/aa.ts", "b.ts"]
+  const tracked = [
+    "src/lib/a.ts",
+    "scripts/a.ts",
+    "src/lib/aa.ts",
+    "b.ts",
+    ".claude/skills/x/scripts/d.ts",
+  ]
   it.each([
     ["src/lib/a.ts", ["src/lib/a.ts"]],
     ["a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
@@ -106,6 +117,8 @@ describe("filesNamed", () => {
     ["lib/a.ts", ["src/lib/a.ts"]],
     ["b.ts", ["b.ts"]],
     ["c.ts", []],
+    ["x/scripts/d.ts", [".claude/skills/x/scripts/d.ts"]],
+    ["scripts/d.ts", []],
   ])("finds the files %s can mean", (path, files) => {
     expect(filesNamed(path, tracked)).toEqual(files)
   })
@@ -205,16 +218,17 @@ describe("declares", () => {
 // The checker's own files write example pointers to files that do not exist.
 const SELF = new Set(["src/lib/symbol-refs.ts", "src/lib/symbol-refs.test.ts"])
 
-const lsFiles = (...patterns: Array<string>) =>
-  execFileSync("git", ["ls-files", ...patterns], { encoding: "utf8" })
+const lsFiles = (...args: Array<string>) =>
+  execFileSync("git", ["ls-files", ...args], { encoding: "utf8" })
     .split("\n")
     .filter((file) => file !== "" && existsSync(file))
-const tracked = lsFiles()
+// With files not added yet, which a comment may already point at.
+const repoFiles = lsFiles("--cached", "--others", "--exclude-standard")
 
 const problemsIn = (file: string, text: string) =>
   findSymbolRefs(text, file).flatMap(({ line, path, symbol }) => {
     const where = `${file}:${line}: \`${symbol}\` in ${path}`
-    const targets = filesNamed(path, tracked)
+    const targets = filesNamed(path, repoFiles)
     if (targets.length === 0)
       return [`${where}: no such file; point at the file that declares it now`]
     return targets.some((target) =>

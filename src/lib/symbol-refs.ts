@@ -1,8 +1,8 @@
 import ts from "typescript"
 
 /**
- * A prose pointer to a definition: a path to a code file and a name in
- * backticks, written so a reader can open the file and find the name.
+ * A prose pointer to a definition: a path to a code file and a name declared
+ * there, written so a reader can open the file and find the name.
  */
 export interface SymbolRef {
   line: number
@@ -10,7 +10,7 @@ export interface SymbolRef {
   symbol: string
 }
 
-// The files a pointer can name: code under the three code folders, and the
+// The files the three backticked shapes can name: code under the three code folders, and the
 // tool configs at the root.
 const PATH = String.raw`(?:(?:src|scripts|e2e)/[\w./$-]+|[\w-]+\.config)\.(?:ts|tsx|mts|mjs|js)`
 // One name, no member access: `doc.tokens` points at a field, not a
@@ -45,18 +45,20 @@ const SHAPES: Array<RegExp> = [
   ),
 ]
 
-// A name that reads as code without backticks: a capital or an underscore
-// after its first letter, but not capitals alone, which may be an acronym
-// ("the CSS in a.ts").
+// A name that reads as code without backticks: a lowercase letter, a digit or
+// `$` before a capital, or an underscore inside. One capitalized word is left
+// out, since prose has those too ("the CSS in a.ts", "Constants in a.ts").
 const CODE_NAME = String.raw`(?=[\w$]*(?:[a-z\d$][A-Z]|\w_\w))${SYMBOL}`
 const CODE_FILE = String.raw`(?:[\w.$-]+\/)*[\w$-][\w.$-]*\.(?:ts|tsx|mts|mjs|js)`
 
 // What code comments also write, where backticks may be missing and the file
-// may go by its bare name: SOME_NAME in file.ts, `NAME` in `file.ts`
+// may go by its bare name: SOME_NAME in file.ts, `Name` in `file.ts`. Right
+// after a backtick, a name of one capitalized word counts too.
 const CODE_SHAPE = new RegExp(
-  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME}|(?<=\x60)[A-Z][A-Z\d]+)(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
+  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME}|(?<=\x60)[A-Z][A-Za-z\d]*)(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
   "g"
 )
+const CODE_FILE_NAME = /\.(?:ts|tsx|mts|mjs|js)$/
 
 /**
  * Every file-and-name pointer in `text`, the text of `file`, in order, with
@@ -64,7 +66,7 @@ const CODE_SHAPE = new RegExp(
  */
 export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
   const found: Array<{ index: number; path: string; symbol: string }> = []
-  const shapes = file.endsWith(".md") ? SHAPES : [...SHAPES, CODE_SHAPE]
+  const shapes = CODE_FILE_NAME.test(file) ? [...SHAPES, CODE_SHAPE] : SHAPES
   for (const shape of shapes) {
     for (const m of text.matchAll(shape)) {
       const { path, symbol } = m.groups as { path: string; symbol: string }
@@ -86,17 +88,15 @@ export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
 }
 
 /**
- * The files of `tracked` a pointer's `path` can mean: the file at that path,
- * or else every file whose path ends in it, since comments often write only
- * the file's name.
+ * The files among `files` a pointer's `path` can mean: the file at that path,
+ * or, for a path that does not start at a code folder, every file whose path
+ * ends in it, since comments often write only the file's name.
  */
-export function filesNamed(
-  path: string,
-  tracked: Array<string>
-): Array<string> {
-  if (tracked.includes(path)) return [path]
+export function filesNamed(path: string, files: Array<string>): Array<string> {
+  if (files.includes(path)) return [path]
+  if (/^(?:src|scripts|e2e)\//.test(path)) return []
   const tail = `/${path.replace(/^(?:\.\.?\/)+/, "")}`
-  return tracked.filter((file) => `/${file}`.endsWith(tail))
+  return files.filter((file) => file.endsWith(tail))
 }
 
 /** Whether `path` names a tool config, whose settings are object keys. */
