@@ -554,4 +554,22 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
     // passes `pnpm gates` and CI's build job alike.
     expect(pkg.scripts.lint).toMatch(/^eslint\b.*\s--max-warnings[= ]0(\s|$)/)
   })
+
+  it("keeps the flags that make the peer check fail, run in CI and write nothing", () => {
+    // Without the strict flag pnpm prints a mismatch and exits 0. Without
+    // `--no-frozen-lockfile` it refuses to resolve in CI. Without
+    // `save-lockfile=false` it rewrites the lockfile when registry metadata has
+    // moved (a package deprecated since), and .npmrc then stops every later
+    // pnpm script.
+    const args = pkg.scripts["check:peers"]?.split(/\s+/) ?? []
+    expect(args.slice(0, 2)).toEqual(["pnpm", "install"])
+    expect(args).toEqual(
+      expect.arrayContaining([
+        "--resolution-only",
+        "--strict-peer-dependencies",
+        "--no-frozen-lockfile",
+        "--config.save-lockfile=false",
+      ])
+    )
+  })
 })

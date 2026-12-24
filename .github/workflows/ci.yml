@@ -50,6 +50,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The install above takes the lockfile as it is and never compares a
+      # version with the peer range another package declares for it, and a strict
+      # setting in .npmrc does not change that. So this resolves again, from
+      # registry metadata, and fails on a mismatch. It writes neither
+      # node_modules nor the lockfile.
+      - name: Check peer dependency ranges
+        run: pnpm check:peers
+
       - name: Type check
         run: pnpm typecheck
 
