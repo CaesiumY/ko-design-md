@@ -124,7 +124,7 @@ jobs:
             | if . == null then "the result file has no result message"
               elif .is_error != true and .subtype == "success" then "the result is a success, so the action failed after the review"
               else
-                ([.result, .errors] | flatten | map(values | tostring) | join("\n")) as $text
+                ([.errors, .result] | flatten | map(values | tostring) | join("\n")) as $text
                 | if ($text | test("\\S") | not) then "the result has no message (subtype: \(.subtype))"
                   elif ($text | length) > 4000 then $text[:4000] + " … (truncated)"
                   else $text end

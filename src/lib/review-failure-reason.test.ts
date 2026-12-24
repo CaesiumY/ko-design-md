@@ -27,7 +27,6 @@ const canRun = ["bash", "jq"].every(
   (tool) => spawnSync(tool, ["--version"]).status === 0
 )
 
-/** What the step prints for a result file holding `content`. */
 function report(content: string | undefined) {
   const file = join(dir, "result.json")
   if (content !== undefined) writeFileSync(file, content)
@@ -42,7 +41,7 @@ function report(content: string | undefined) {
 
 const ended = (result: object) =>
   JSON.stringify([{ type: "system" }, { type: "result", ...result }])
-const failed = (result: unknown) =>
+const failed = (result: string) =>
   ended({ subtype: "success", is_error: true, result })
 
 describe("the review workflow's failure report", () => {
@@ -68,6 +67,16 @@ describe("the review workflow's failure report", () => {
       "a text of several lines as one escaped line",
       failed("100%\r\n::set-output name=a::b"),
       "100%25%0D%0A::set-output name=a::b",
+    ],
+    [
+      "the last of several results",
+      '[{"type":"result","is_error":true,"result":"first"},{"type":"result","is_error":true,"result":"last"}]',
+      "last",
+    ],
+    [
+      "the errors ahead of a long text that gets cut",
+      ended({ is_error: true, result: "x".repeat(4000), errors: ["a"] }),
+      `a%0A${"x".repeat(3998)} … (truncated)`,
     ],
     [
       "one message per line",
