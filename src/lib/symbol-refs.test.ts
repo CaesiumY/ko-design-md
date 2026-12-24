@@ -98,6 +98,7 @@ describe("findSymbolRefs in a code file", () => {
     ["a plain word", "// the rule in src/lib/a.ts"],
     ["one lowercase word in backticks", "// `docs` in `a.ts`"],
     ["a member", "// doc.siteTokens in a.ts"],
+    ["a name after a slash", "// lib/Foo in a.ts"],
     ["a longer path that starts the same", "// keyOf in a.ts.bak"],
     ["a markdown file", "// `PAST_TENSE` in audit-notes.md"],
   ])("passes %s", (_, text) => {
