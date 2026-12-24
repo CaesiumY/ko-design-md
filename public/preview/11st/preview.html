@@ -406,6 +406,8 @@
     }
     .badge--fill { background: var(--primary); color: var(--fg-on-brand); }
     .badge--blue { background: var(--color-blue); color: var(--fg-on-fill); }
+    .badge[data-type="special"] { border-radius: 0 0 4px 0; }
+    .badge--rank, .badge--rank-out, .badge--rank-mute { border-radius: 4px 0; }
     .badge--rank {
       background: var(--primary); color: var(--fg-on-brand);
       min-width: 26px; padding: 0 6px;
@@ -1684,6 +1686,10 @@
               <span class="badge badge--out brand-face">10% 할인</span>
               <span class="badge badge--fill">쿠폰</span>
               <span class="badge badge--blue">내일도착</span>
+            </div>
+            <div class="badge-row">
+              <div class="badge-row-label">Special</div>
+              <span class="badge badge--fill" data-type="special">그랜드십일절</span>
             </div>
             <div class="badge-row">
               <div class="badge-row-label">Ranking</div>
