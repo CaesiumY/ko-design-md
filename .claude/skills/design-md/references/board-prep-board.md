@@ -94,7 +94,7 @@ cd "${repo_root}" && pnpm board-prep:board-list --cache "${repo_root}/.claude/ca
 
 ## 아트보드 그리기
 
-워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 화면 재현 장에는 그 화면의 캡처 경로(`screen_captures`)도 있고, 배치는 캡처를 따른다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
+워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 화면 재현 장에는 그 화면의 캡처 경로(`screen_captures`)도 있고, 캡처에 보이는 배치는 캡처를 따른다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
 
 ```js
 Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", judge_boards: [], read_boards: [] } })

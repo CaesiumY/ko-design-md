@@ -325,8 +325,12 @@ describe("/design-md saved workflows", () => {
       read_boards: [],
     })
     expect(prompts["board:Home"]).toContain(`/cache/${SHOT}`)
-    expect(prompts["board:Old"]).toContain("캡처가 없다")
-    expect(prompts["board:Components"]).not.toContain("캡처가 없다")
+    // The fifth reading step is the captures' own: a screen board without any
+    // still gets it, and a board of another kind does not.
+    const captureStep = /\n5\. /
+    expect(prompts["board:Old"]).toMatch(captureStep)
+    expect(prompts["board:Old"]).not.toContain("/collect/")
+    expect(prompts["board:Components"]).not.toMatch(captureStep)
     expect(prompts["board:Components"]).not.toContain("undefined")
   })
 
@@ -343,7 +347,7 @@ describe("/design-md saved workflows", () => {
       interactive_boards: [],
     })
     expect(prompts["visual:Home+Old"]).toContain(`Home: /cache/${SHOT}`)
-    expect(prompts["visual:Home+Old"]).toContain("Old: 캡처가 없다")
+    expect(prompts["visual:Home+Old"]).toMatch(/^- Old: (?!\/cache\/)/m)
     expect(prompts["visual:Main"]).not.toContain("/collect/")
   })
 
