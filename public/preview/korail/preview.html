@@ -412,9 +412,9 @@
   .foot-info { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.8462; letter-spacing: var(--tracking); color: var(--footer-info); }
   .foot-site { display: inline-flex; align-items: center; justify-content: space-between; width: 147px; height: 36px; padding: 0 14px; border: 1px solid var(--on-fill); border-radius: var(--border-radius-full); }
   .foot-sns { display: inline-block; width: 31px; height: 31px; border-radius: var(--border-radius-circle); background: var(--footer-line); }
-  .vtab { padding: 0.2222em 0.7777em; border: 0; border-radius: var(--border-radius-full); background: var(--glass-75); color: var(--white); box-shadow: var(--box-shadow-sm); font-size: var(--r); font-weight: 600; }
+  .vtab { padding: 0.2222em 0.7777em; border: 0; border-radius: var(--border-radius-full); background: var(--glass-75); color: var(--white); box-shadow: var(--box-shadow-sm); font-size: calc(var(--r) * 0.8888); font-weight: 400; }
   .vtab:hover, .vtab.is-hover { background: var(--white); color: var(--black); }
-  .vtab[aria-selected="true"], .vtab.is-on { background: var(--fill-tour); color: var(--on-fill); }
+  .vtab[aria-selected="true"], .vtab.is-on { background: var(--fill-tour); color: var(--on-fill); font-weight: 600; }
   .gtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; min-width: 0; }
   .gtab { min-width: 0; margin-left: -1px; padding: 0.7em 0.4em; border: 1px solid var(--line-tile); border-radius: 0; background: var(--bg); color: var(--ink); font-size: var(--r); font-weight: 600; }
   .gtab:first-child { margin-left: 0; }
@@ -744,7 +744,7 @@
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">기차여행 메인. 375 폭의 사이트 탭 너비 (가정)</p>
         <div class="pv-stage pv-stage--stack">
-          <p class="catalog-dummy">역 이름, 날짜, 인원, 여행 주제, 상품 이름과 종류, 권역, 가격은 시연용 더미 데이터입니다.</p>
+          <p class="catalog-dummy">역 이름, 날짜, 인원, 여행 주제, 상품 이름, 권역, 가격은 시연용 더미 데이터입니다.</p>
           <div class="screen" role="img" aria-label="기차여행 메인 화면. 풍경 위에 알약 탭과 흰 예매 카드가 놓인다">
             <div class="svc">
               <span class="svc-item" data-component="service-tab">한국철도</span>
@@ -778,17 +778,17 @@
                 <div class="shot trip" data-component="tour-product-card">
                   <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
                   <span class="region" data-component="region-badge">강원</span>
-                  <div class="trip-info"><span class="trip-kind">당일여행</span><span class="trip-name">바닷가 역에서 걷는 하루</span><span class="trip-price">59,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+                  <div class="trip-info"><span class="trip-name">바닷가 역에서 걷는 하루</span><span class="trip-price">59,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
                 </div>
                 <div class="shot trip" data-component="tour-product-card">
                   <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><use href="#scene"/></svg>
                   <span class="region" data-component="region-badge">전라</span>
-                  <div class="trip-info"><span class="trip-kind">숙박여행</span><span class="trip-name">시장과 골목, 1박 2일</span><span class="trip-price">139,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+                  <div class="trip-info"><span class="trip-name">시장과 골목, 1박 2일</span><span class="trip-price">139,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
                 </div>
                 <div class="shot trip" data-component="tour-product-card">
                   <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#scene"/></svg>
                   <span class="region" data-component="region-badge">경북</span>
-                  <div class="trip-info"><span class="trip-kind">테마열차</span><span class="trip-name">산골 간이역 순환 열차</span><span class="trip-price">45,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
+                  <div class="trip-info"><span class="trip-name">산골 간이역 순환 열차</span><span class="trip-price">45,000원<svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
                 </div>
               </div>
             </div>
@@ -1124,7 +1124,7 @@
         </div>
       </div>
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">menu-band, title-band-ticket, breadcrumb</p>
+        <p class="pv-label">menu-band, title-band-ticket, breadcrumb. 768px 이하에서 숨기는 경로 줄 (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="zone-ticket">
             <div class="menu" role="group" aria-label="승차권예매 주 메뉴" data-component="menu-band">

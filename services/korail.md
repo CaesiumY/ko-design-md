@@ -911,11 +911,11 @@ text-shadow   {elevation.text-shadow-md}
 
 ### tour-visual-tab
 
-기차여행 메인의 사진 위에 뜨는 알약 탭이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}`, 여백 0.2222em 0.7777em, 반경 `{rounded.border-radius-full}`, 그림자 `{elevation.box-shadow-sm}` 이다 [src:1].
+기차여행 메인의 사진 위에 뜨는 알약 탭이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}` 0.8888rem, 여백 0.2222em 0.7777em, 반경 `{rounded.border-radius-full}`, 그림자 `{elevation.box-shadow-sm}` 이다 [src:1].
 
 ### tour-visual-tab-selected
 
-바탕이 `{colors.korail-tour-primary}` 이고 글자는 `{colors.white}` 다 [src:1].
+바탕이 `{colors.korail-tour-primary}` 이고 글자는 `{colors.white}`, 굵기 600 이다 [src:1].
 
 ### tour-visual-tab-hover
 
@@ -923,7 +923,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### tour-chip
 
-기차여행 메인의 예매 카드 위에 놓이는 작은 칩이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}` 15.9984px/400, 반경 `{rounded.border-radius-full}` 이고 높이는 29px 다. 375 폭에서는 높이 23px, 글자 12.4432px 다 [src:8]. 색과 반경은 공통 스타일시트의 `tour-visual-tab` 과 같다 [src:1][src:8].
+기차여행 메인의 예매 카드 위에 놓이는 작은 칩이다. 바탕 `oklch(0.000 0.000 0 / 75%)`, 글자 `{colors.white}` 15.9984px/400, 반경 `{rounded.border-radius-full}` 이고 높이는 29px 다. 375 폭에서는 높이 23px, 글자 12.4432px 다 [src:8]. 색, 여백, 반경이 공통 스타일시트의 `tour-visual-tab` 과 같아 ≈ 같은 요소로 보인다(캡처 판독) [src:1][src:8].
 
 ### tour-chip-selected
 
