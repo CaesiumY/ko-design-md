@@ -228,7 +228,7 @@ elevation:
   box-shadow-md: 0 0 0 oklch(0.000 0.000 0 / 24%), 0 0 0 oklch(0.000 0.000 0 / 20%), 0 4px 4px oklch(0.000 0.000 0 / 16%)   # 마이페이지 카드, 기차여행 예매 카드, 예매 슬라이드 목록
   box-shadow-lg: 0 16px 24px -8px oklch(0.000 0.000 0 / 50%)   # 전체 메뉴 모달
   box-shadow-bottom-bar-blue: 0 -4px 12px 0px oklch(0.320 0.054 234 / 15%)   # 루트 선언만 확인
-  text-shadow-md: 0 3px 6px oklch(0.000 0.000 0 / 50%)   # 글자 그림자. 제목 띠의 흰 글자
+  text-shadow-md: 0 3px 6px oklch(0.000 0.000 0 / 50%)   # 글자 그림자. 제목 띠와 768px 이하 경로 줄의 흰 글자
 components:
   button-lookup:
     backgroundColor: "{colors.korail-blue}"
@@ -625,7 +625,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 깊이는 그림자보다 색 띠와 선이 만든다. 예매 화면에서 그림자가 잡힌 곳은 메인의 슬라이드 목록과 화살표이고 [src:1], 다른 여섯 예매 화면에서는 잡히지 않았다 [src:2][src:3][src:4][src:5][src:6][src:7]. 떠 있는 것에는 정도에 맞는 단계를 쓴다. 예매 메인의 할인상품 화살표는 `{elevation.box-shadow-sm}`, 기차여행 예매 카드는 `{elevation.box-shadow-md}`, 레이어 팝업은 `{elevation.box-shadow-sm-md}`, 전체 메뉴 모달은 `{elevation.box-shadow-lg}` 다 [src:1].
 
-모달 뒤에는 `{colors.background-shadow-normal}` 막을 깐다. 제목 띠의 흰 글자에는 `{elevation.text-shadow-md}` 글자 그림자가 붙는다 [src:1]. 인트로의 검색 카드는 이름 없는 그림자 `0px 2px 32px 0px oklch(0.414 0.025 282 / 17%)` 를 쓴다 [src:12].
+모달 뒤에는 `{colors.background-shadow-normal}` 막을 깐다. 제목 띠와 768px 이하 경로 줄의 흰 글자에는 `{elevation.text-shadow-md}` 글자 그림자가 붙는다 [src:1]. 인트로의 검색 카드는 이름 없는 그림자 `0px 2px 32px 0px oklch(0.414 0.025 282 / 17%)` 를 쓴다 [src:12].
 
 움직임은 배포 CSS 에서 관측한 값이다 [src:1].
 
@@ -906,7 +906,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### breadcrumb
 
-제목 띠 아래의 경로 줄이다. 높이 50px, 바탕 `{colors.white}`, 글자 16px/600 `{colors.korail-gray-100}` 이고 아래에 1px `oklch(0.802 0.011 275)` 선이 있다. 활성 항목은 구역 색 바탕에 2px `{colors.black}` 테두리다. 1024px 이하에서는 바탕이 구역 색으로 바뀌고, 지금 항목만 높이 45px 띠에 16px/700 `{colors.white}` 글자로 왼쪽에 남는다 [src:1][src:2].
+제목 띠 아래의 경로 줄이다. 높이 50px, 바탕 `{colors.white}`, 글자 16px/600 `{colors.korail-gray-100}` 이고 아래에 1px `oklch(0.802 0.011 275)` 선이 있다. 활성 항목은 구역 색 바탕에 2px `{colors.black}` 테두리다. 1024px 이하에서는 바탕이 구역 색으로 바뀌고, 지금 항목만 높이 45px 띠에 16px/700 `{colors.white}` 글자로 왼쪽에 남는다 [src:1][src:2]. 768px 이하에서는 그 글자에 `{elevation.text-shadow-md}` 가 붙는다 [src:1].
 
 ### menu-modal-title
 
