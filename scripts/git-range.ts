@@ -1,5 +1,4 @@
-// The git reads shared by the checks that judge a branch against `--base`:
-// check-last-updated.ts and check-rule-copies.ts.
+// The git reads shared by the checks that judge a branch against `--base`.
 import { execFileSync } from "node:child_process"
 
 export function git(...args: Array<string>): string {

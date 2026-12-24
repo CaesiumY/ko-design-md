@@ -1,7 +1,5 @@
-// Whether a branch changes rule files together with others. A PR whose content
-// leans on a rule that is not on main yet is judged by main's rules, so the
-// rule goes first in a PR of its own (CLAUDE.md 「기여 관례」). CLI wrapper:
-// scripts/check-rule-order.ts.
+// Whether a branch changes rule files together with others, for the rule-first
+// order in CLAUDE.md 「기여 관례」. CLI wrapper: scripts/check-rule-order.ts.
 //
 // Only the kinds of file are read, not whether the content leans on the rule.
 // That is why this warns and never fails.

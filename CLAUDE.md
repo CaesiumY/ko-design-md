@@ -9,7 +9,7 @@ TanStack Start 사이트(getdesign.kr)가 이를 서빙하고, `/design-md` 스�
 ```bash
 pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전부를 같은 순서로. 첫 실패에서 멈추고
                         # 그 단계가 막는 것을 찍는다. --keep-going 은 끝까지 돌리고 실패한 단계를 모아 찍는다.
-                        # 끝에 CI 에 없는 규칙 PR 순서 경고가 붙는다(아래 「기여 관례」).
+                        # 맨 끝 단계는 CI 에 없는 규칙 PR 순서 경고다(아래 「기여 관례」).
                         # 날짜 검사와 사본 검사의 기준은 origin/main 이라, 다른 브랜치 위에 쌓은 브랜치는
                         # pnpm gates --base origin/<그 브랜치>
 pnpm gates:premerge     # 머지 직전에만(아래 「기여 관례」). CI 는 돌리지 않는 로컬 절차다
