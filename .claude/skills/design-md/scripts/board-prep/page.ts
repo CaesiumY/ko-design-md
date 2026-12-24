@@ -8,7 +8,9 @@
 //   `measurePage`; the collector calls it for each page and width in turn.
 //
 // Neither is unit tested: both need a real browser, which `pnpm test` does not
-// launch. What they hand over is counted by the tested `tally.ts`.
+// launch. What they hand over is counted by the tested `tally.ts`, and what
+// `measurePage` takes for a blank page is held by an E2E spec
+// (`e2e/tests/board-prep/`).
 //
 // Access rules: the collector never
 // logs in, never clicks, never types, and never accepts a download. A dialog
@@ -70,10 +72,11 @@ function readPage(limits: {
     clear.set(el, hidden)
     return hidden
   }
+  const hidden = (el: Element, style: CSSStyleDeclaration) =>
+    style.display === "none" || style.visibility === "hidden" || transparent(el)
   const visible = (el: Element, style: CSSStyleDeclaration) => {
-    if (style.display === "none" || style.visibility === "hidden") return false
     const rect = el.getBoundingClientRect()
-    return rect.width > 0 && rect.height > 0 && !transparent(el)
+    return rect.width > 0 && rect.height > 0 && !hidden(el, style)
   }
   const ownText = (el: Element) =>
     [...el.childNodes].some(
@@ -99,12 +102,19 @@ function readPage(limits: {
     )
   }
   const drawsImage = (el: Element) =>
-    [null, "::before", "::after"].some((part) =>
-      getComputedStyle(el, part).backgroundImage.includes("url(")
-    )
+    [null, "::before", "::after"].some((part) => {
+      const style = getComputedStyle(el, part)
+      // A pseudo-element with no content is not drawn.
+      const drawn = part === null || !/^(none|normal)$/.test(style.content)
+      return drawn && style.backgroundImage.includes("url(")
+    })
+  // The root and the body paint the whole canvas, however small their boxes.
   const shows = {
-    text: ownText(body),
-    picture: drawsImage(doc.documentElement) || drawsImage(body),
+    text: !hidden(body, bodyStyle) && ownText(body),
+    picture:
+      (!hidden(doc.documentElement, rootStyle) &&
+        drawsImage(doc.documentElement)) ||
+      (!hidden(body, bodyStyle) && drawsImage(body)),
   }
   for (const el of body.querySelectorAll("*")) {
     if (shows.text && shows.picture) break

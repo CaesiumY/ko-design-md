@@ -216,7 +216,7 @@ ${
 돌려줄 것: checked(본 key 수), confirmed(짝이 맞은 수), findings, not_measured, summary.${EXTRA}`
 
 const capturesOf = (name) => {
-  const captures = args.screen_captures[name] ?? []
+  const captures = args.screen_captures?.[name] ?? []
   return captures.length === 0
     ? `- ${name}: 캡처가 없다. 수집 기록과만 견준다.`
     : `- ${name}: ${captures.map((path) => D + "/" + path).join(", ")}`

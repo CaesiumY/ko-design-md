@@ -7,7 +7,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
-import { COLLECT_DIR, DONE_FILE, pageName } from "./plan"
+import { COLLECT_DIR, DONE_FILE, captureFile, pageName } from "./plan"
 
 /** What the research design agent writes, relative to the entry cache. */
 export const DESIGN_DRAFT_FILE = "board-prep/research/design-draft.json"
@@ -43,6 +43,11 @@ export interface DesignCheck {
   problems: Array<string>
 }
 
+const filesOfPage = (page: { name: string; width: number }) => [
+  `${COLLECT_DIR}/${page.name}-${page.width}.json`,
+  captureFile(page),
+]
+
 // The files of the pages the collection marker lists as finished: each one's
 // record and its capture. Any other file
 // in the collect folder is left by a call that stopped or failed, and the
@@ -57,9 +62,7 @@ function listedFiles(cacheDir: string): Set<string> {
     return new Set(
       (Array.isArray(done) ? done : []).flatMap((t) =>
         typeof t?.url === "string" && typeof t.width === "number"
-          ? ["json", "png"].map(
-              (ext) => `${COLLECT_DIR}/${pageName(t.url!)}-${t.width}.${ext}`
-            )
+          ? filesOfPage({ name: pageName(t.url), width: t.width })
           : []
       )
     )

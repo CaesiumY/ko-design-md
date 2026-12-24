@@ -7,9 +7,9 @@
 //
 // Reads `{cache}/board-prep/board-brief/boards.json` and `decisions.json`,
 // and the collection marker `{cache}/board-prep/collect/done.json` for the
-// pages that each get a screen board. When the logo is picked at approval
-// (`board-prep/logo/deferred.json`), the decisions must carry a `logo`
-// decision over the collected candidates. When both pass, writes `artboards.json`
+// pages that each get a screen board and their captures. When the logo is
+// picked at approval (`board-prep/logo/deferred.json`), the decisions must
+// carry a `logo` decision over the collected candidates. When both pass, writes `artboards.json`
 // (the workflow's `judge_boards` and `read_boards`) and `layout.json` (the
 // plan `place-canvas --layout` reads) beside them.
 //
