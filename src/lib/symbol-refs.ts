@@ -46,18 +46,17 @@ const SHAPES: Array<RegExp> = [
   ),
 ]
 
-// A name that reads as code without backticks: a capital after a lowercase
-// letter or `$` (digits may stand between), or an underscore inside. One
-// capitalized word and an all-capital acronym are left out, since prose has those
-// too ("Constants in a.ts", "the E2E in a.ts").
-const CODE_NAME = String.raw`(?=[\w$]*(?:[a-z$]\d*[A-Z]|\w_\w))${SYMBOL}`
+// A name that reads as code without backticks: one that starts with a capital,
+// has a capital after a lowercase letter or `$` (digits may stand between), or
+// has an underscore inside. One lowercase word is prose. Prose also starts with
+// a capital ("the CSS in a.ts"), and is then reworded.
+const CODE_NAME = String.raw`(?=[A-Z]|[\w$]*(?:[a-z$]\d*[A-Z]|\w_\w))${SYMBOL}`
 const CODE_FILE = String.raw`(?:[\w.$-]+\/)*[\w$-][\w.$-]*\.(?:ts|tsx|mts|mjs|js)`
 
 // What code comments also write, where backticks may be missing and the file
-// may go by its bare name: SOME_NAME in file.ts, `Name` in `file.ts`. Right
-// after a backtick, a name of one capitalized word counts too.
+// may go by its bare name: SOME_NAME in file.ts, `Name` in `file.ts`.
 const CODE_SHAPE = new RegExp(
-  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME}|(?<=\x60)[A-Z][A-Za-z\d]*)(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
+  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME})(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
   "g"
 )
 const CODE_FILE_NAME = /\.(?:ts|tsx|mts|mjs|js)$/
@@ -76,17 +75,18 @@ export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
     }
   }
   found.sort((a, b) => a.index - b.index)
+  // Two shapes can match one pointer, a character apart.
   const seen = new Set<string>()
   return found
-    .filter(({ index, path, symbol }) => {
-      const key = `${index} ${path} ${symbol}`
-      return seen.has(key) ? false : (seen.add(key), true)
-    })
     .map(({ index, path, symbol }) => ({
       line: text.slice(0, index).split("\n").length,
       path,
       symbol,
     }))
+    .filter(({ line, path, symbol }) => {
+      const key = `${line} ${path} ${symbol}`
+      return seen.has(key) ? false : (seen.add(key), true)
+    })
 }
 
 /**

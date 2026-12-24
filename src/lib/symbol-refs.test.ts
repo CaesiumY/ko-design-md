@@ -77,20 +77,25 @@ describe("findSymbolRefs in a code file", () => {
     ["// `useE2E in h.mjs", "h.mjs", "useE2E"],
     ["// readV2Doc in i.ts", "i.ts", "readV2Doc"],
     ["// md5Of in j.ts", "j.ts", "md5Of"],
+    ["// EMPTY in k.ts", "k.ts", "EMPTY"],
+    ["// EMPTY` in k.ts", "k.ts", "EMPTY"],
+    ["// HTMLElement in l.ts", "l.ts", "HTMLElement"],
+    ["// List in m.tsx", "m.tsx", "List"],
   ])("reads %s", (text, path, symbol) => {
     expect(read(text)).toEqual([{ line: 1, path, symbol }])
   })
 
-  it("reads a pointer both shapes match once", () => {
-    expect(read("// `EMPTY_CONTENT` in src/lib/a.ts")).toHaveLength(1)
+  it.each([
+    "// `EMPTY_CONTENT` in src/lib/a.ts",
+    "// v`EMPTY_CONTENT` in `src/lib/a.ts`",
+    "// x`keyOf` in a.ts",
+  ])("reads the one pointer in %s once", (text) => {
+    expect(read(text)).toHaveLength(1)
   })
 
   it.each([
     ["a plain word", "// the rule in src/lib/a.ts"],
-    ["a plain word at the start of a sentence", "// Constants in a.ts"],
-    ["an acronym without backticks", "// the CSS in a.ts"],
     ["one lowercase word in backticks", "// `docs` in `a.ts`"],
-    ["an acronym with a digit", "// run E2E in a.ts"],
     ["a member", "// doc.siteTokens in a.ts"],
     ["a longer path that starts the same", "// keyOf in a.ts.bak"],
     ["a markdown file", "// `PAST_TENSE` in audit-notes.md"],

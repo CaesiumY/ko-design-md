@@ -80,11 +80,10 @@ paths:
 - `` `findSymbolRefs` in `src/lib/symbol-refs.ts` ``, `` `findSymbolRefs()` from src/lib/symbol-refs.ts ``
 
 코드 파일에서는 넷째 꼴로 `이름 in 파일` 도 읽는다(`GATE_STEPS in gates.ts`). 백틱은 없어도, 한쪽에만 있어도, 양쪽에
-있어도 된다. 경로는 파일 이름만 써도 되고 코드 폴더 밖이어도 된다. 백틱 없는 이름은 소문자나 `$` 뒤에(사이에 숫자가
-있어도 된다) 대문자가 오거나 가운데에 밑줄이 있는 것(`keyOf`, `readV2Doc`, `GATE_STEPS`)만 읽는다. 대문자로 시작하는 한
-낱말(`EMPTY`, `List`)은 `CSS`, `E2E` 같은 약어나 문장 첫 낱말과 가릴 수 없어 바로 앞에 백틱이 있을 때만 읽는다. 소문자
-한 낱말(`docs`)은 백틱이 있어도 넷째 꼴로는 읽지 않는다.
-`GitHub in a.ts`, `useState in React.js` 처럼 파일의 이름을 말하는 것이 아닌데 걸리는 글은 고쳐 쓰면 통과한다.
+있어도 된다. 경로는 파일 이름만 써도 되고 코드 폴더 밖이어도 된다. 이름은 대문자로 시작하거나(`EMPTY`, `List`), 소문자나
+`$` 뒤에(사이에 숫자가 있어도 된다) 대문자가 오거나(`keyOf`, `readV2Doc`), 가운데에 밑줄이 있는 것만 읽는다. 소문자 한
+낱말(`docs`)은 백틱이 있어도 넷째 꼴로는 읽지 않는다. `the CSS in a.ts`, `Constants in a.ts`, `useState in React.js` 처럼
+그 파일의 이름을 말하는 것이 아닌데 걸리는 글은 고쳐 쓰면 통과한다(`the CSS of a.ts`).
 
 읽은 경로는 앞머리에 따라 이렇게 푼다.
 
@@ -107,6 +106,5 @@ paths:
   경로(`vite.config.ts`)인데 그렇게 끝나는 다른 파일에 그 선언이 있는 것.
 - 앞의 세 꼴: 이름에 백틱이 없는 것(`keyOf from src/lib/a.ts`), 코드 폴더와 루트의 `*.config` 밖의 경로(`docs/a.ts`,
   `a.ts`), `./` 나 `../` 로 시작하는 경로.
-- 넷째 꼴: 소문자 한 낱말(`defined in defined.ts`, 백틱을 쳐도 같다), 바로 앞에 백틱이 없는 `List`, `DBRow` 같은 이름,
-  `in` 대신 쓴 `from`, 코드 폴더로 시작하지 않는 옛 경로(`a.ts`)인데 그렇게 끝나는 다른 파일에 그 선언이
-  있는 것.
+- 넷째 꼴: 소문자 한 낱말(`defined in defined.ts`, 백틱을 쳐도 같다), `in` 대신 쓴 `from`, 코드 폴더로 시작하지 않는
+  옛 경로(`a.ts`)인데 그렇게 끝나는 다른 파일에 그 선언이 있는 것.
