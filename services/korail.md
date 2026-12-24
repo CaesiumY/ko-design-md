@@ -92,6 +92,7 @@ typography:
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.5714
+    letterSpacing: -0.05em
   copyright:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 13px
@@ -103,10 +104,12 @@ typography:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 21.9996px
     fontWeight: 600   # ≈ 1440 굵기는 보드의 가정, 공개 출처 없음. 375 에서는 600 으로 관측
+    letterSpacing: -0.05em
   button-large:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 19.9998px
     fontWeight: 600
+    letterSpacing: -0.05em
   button:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 18px
@@ -117,10 +120,12 @@ typography:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 21.9996px
     fontWeight: 700
+    letterSpacing: -0.05em
   badge:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 15.9984px
     fontWeight: 600
+    letterSpacing: -0.05em
   ## 승차권예매 구역 (1440 폭)
   ticket-section-title:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
@@ -139,6 +144,7 @@ typography:
     fontSize: 22px
     fontWeight: 600
     lineHeight: 1.375
+    letterSpacing: -0.05em
   ## 기차여행 구역 (1440 폭)
   tour-section-title:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
@@ -151,21 +157,25 @@ typography:
     fontSize: 23.9994px
     fontWeight: 700
     lineHeight: 1.375
+    letterSpacing: -0.05em
   tour-menu:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 20px
     fontWeight: 600
     lineHeight: 1.375
+    letterSpacing: -0.05em
   tour-price:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 19.9998px
     fontWeight: 700
     lineHeight: 1.5
+    letterSpacing: -0.05em
   tour-product-type:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 15.9984px
     fontWeight: 700
     lineHeight: 1.5
+    letterSpacing: -0.05em
 spacing:
   ## 눈금 (이름의 숫자가 곧 px)
   spacing-0: 0px

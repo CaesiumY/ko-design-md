@@ -298,7 +298,8 @@
       "name": "footer-link",
       "size": "14px",
       "weight": 500,
-      "lineHeight": "1.5714"
+      "lineHeight": "1.5714",
+      "tracking": "-0.05em"
     },
     {
       "name": "copyright",
@@ -310,12 +311,14 @@
     {
       "name": "button-lookup",
       "size": "21.9996px",
-      "weight": 600
+      "weight": 600,
+      "tracking": "-0.05em"
     },
     {
       "name": "button-large",
       "size": "19.9998px",
-      "weight": 600
+      "weight": 600,
+      "tracking": "-0.05em"
     },
     {
       "name": "button",
@@ -327,12 +330,14 @@
     {
       "name": "station-input",
       "size": "21.9996px",
-      "weight": 700
+      "weight": 700,
+      "tracking": "-0.05em"
     },
     {
       "name": "badge",
       "size": "15.9984px",
-      "weight": 600
+      "weight": 600,
+      "tracking": "-0.05em"
     },
     {
       "name": "ticket-section-title",
@@ -352,7 +357,8 @@
       "name": "ticket-menu",
       "size": "22px",
       "weight": 600,
-      "lineHeight": "1.375"
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
     },
     {
       "name": "tour-section-title",
@@ -365,25 +371,29 @@
       "name": "tour-subtitle",
       "size": "23.9994px",
       "weight": 700,
-      "lineHeight": "1.375"
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
     },
     {
       "name": "tour-menu",
       "size": "20px",
       "weight": 600,
-      "lineHeight": "1.375"
+      "lineHeight": "1.375",
+      "tracking": "-0.05em"
     },
     {
       "name": "tour-price",
       "size": "19.9998px",
       "weight": 700,
-      "lineHeight": "1.5"
+      "lineHeight": "1.5",
+      "tracking": "-0.05em"
     },
     {
       "name": "tour-product-type",
       "size": "15.9984px",
       "weight": 700,
-      "lineHeight": "1.5"
+      "lineHeight": "1.5",
+      "tracking": "-0.05em"
     }
   ],
   "spacing": [
