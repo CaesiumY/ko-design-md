@@ -9,6 +9,7 @@ import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
 import { productionCacheRouteRules } from "./src/lib/cache-headers"
+import { agentFolderIgnores } from "./src/lib/dev-watch-ignore"
 import { legacyLogoRedirectRouteRules } from "./src/lib/legacy-logo-redirects"
 import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
@@ -203,7 +204,7 @@ const config = defineConfig({
     // worktrees and scratch output (hundreds of preview.html copies) under
     // these two directories, and every write there reloads open pages.
     watch: {
-      ignored: ["**/.claude/worktrees/**", "**/.claude/cache/**"],
+      ignored: agentFolderIgnores(__dirname),
     },
   },
   test: {
