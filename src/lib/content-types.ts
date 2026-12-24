@@ -126,8 +126,8 @@ export interface ServiceTokens {
 
 /**
  * The subset of a `ServiceDoc` the catalog LIST needs: what a row renders and
- * what the filter reads. Deliberately excludes `raw`, `body` and `tokens`: the
- * home loader's return value is serialized into the HTML verbatim. `ServiceDoc`
+ * what the filter reads. The home loader's return value is serialized into the
+ * HTML verbatim, so what only the detail page shows stays out. `ServiceDoc`
  * extends this, so a full doc still type-checks where a summary is expected;
  * the home loader reads `getEntrySummaries()` (docs/adr/0018). `pnpm test:http`
  * checks only the code a page loads up front, not the loader data in the HTML.
@@ -135,13 +135,14 @@ export interface ServiceTokens {
 export interface ServiceSummary {
   frontmatter: ServiceFrontmatter
   tagline: string
-  estimatedTokens: number
 }
 
 export interface ServiceDoc extends ServiceSummary {
   raw: string
   body: string
   filePath: string
+  /** How many LLM tokens the DESIGN.md takes, as written or estimated. */
+  estimatedTokens: number
   /**
    * Normalized design tokens from the `{slug}.tokens.json` sidecar; undefined
    * without one, and the detail page then shows no token cards.

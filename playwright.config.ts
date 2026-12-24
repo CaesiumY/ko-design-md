@@ -47,7 +47,14 @@ export default defineConfig({
   // a reused server: .claude/rules/e2e.md 「E2E 스모크」.
   webServer: {
     command: "pnpm exec tsx scripts/e2e-server.ts",
-    env: { NITRO_HOST: HOST, NITRO_PORT: String(PORT) },
+    // No view-count store: tests of view counts start their own site on a fake one
+    // (e2e/support/view-count-site.ts).
+    env: {
+      NITRO_HOST: HOST,
+      NITRO_PORT: String(PORT),
+      KV_REST_API_URL: "",
+      KV_REST_API_TOKEN: "",
+    },
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 300_000,

@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "@/lib/utils"
+import { ListViewCount } from "./list-view-count"
 import { ServiceLogo } from "./service-logo"
 import type { ServiceFrontmatter, ServiceSummary } from "@/lib/content-types"
+import type { CountsSource } from "../home-view-counts"
 
 interface Props {
   doc: ServiceSummary
@@ -13,6 +15,11 @@ interface Props {
    * fills this in via `useEffect` after mount, avoiding hydration mismatch.
    */
   nowMs: number | null
+  viewCounts: CountsSource
+  /** The order the list is in: the number's meaning and the stronger value. */
+  sortedBy: "views" | "added"
+  /** Whether a number may fade in when it arrives. */
+  fadeCounts: boolean
 }
 
 const UPDATED_WINDOW_DAYS = 7
@@ -25,11 +32,6 @@ const FIRST_SCREEN_ROWS = 6
 /** `index` is the 1-based row number shown in the list. */
 export function isFirstScreenRow(index: number): boolean {
   return index <= FIRST_SCREEN_ROWS
-}
-
-function formatTokensCompact(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
-  return String(n)
 }
 
 /**
@@ -53,9 +55,9 @@ export function formatShortDate(iso: string): string {
 /**
  * Returns true when the entry's content was synced within the recency window.
  *
- * Keyed off `last_updated` while the list is ordered by `created_at`: the badge
- * is the only place edit-recency surfaces, so an entry added months ago and
- * synced this week sits low in the list and still earns the badge.
+ * Keyed off `last_updated`, which neither order of the list looks at: the badge
+ * is the only place edit-recency surfaces, so an entry synced this week earns it
+ * wherever it sits.
  */
 export function isRecentServiceUpdate(
   iso: string,
@@ -69,12 +71,18 @@ export function isRecentServiceUpdate(
   return ageMs >= 0 && ageMs <= windowDays * 24 * 60 * 60 * 1000
 }
 
+/** The place in the shown list, from 01: the row number in by-views order. */
+export function formatRank(index: number, totalCount: number): string {
+  const targetLength = Math.max(2, String(totalCount).length)
+  return String(index).padStart(targetLength, "0")
+}
+
+/** Counts down to 01, the entry added first: the number in added order. */
 export function formatServiceListNumber(
   index: number,
   totalCount: number
 ): string {
-  const targetLength = Math.max(2, String(totalCount).length)
-  return String(totalCount - index + 1).padStart(targetLength, "0")
+  return formatRank(totalCount - index + 1, totalCount)
 }
 
 export interface ListRowMeta {
@@ -112,11 +120,23 @@ function UpdatedBadge({ className }: { className?: string }) {
   )
 }
 
-export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
+export function ServiceListRow({
+  doc,
+  index,
+  totalCount,
+  nowMs,
+  viewCounts,
+  sortedBy,
+  fadeCounts,
+}: Props) {
   const { name, slug, logo } = doc.frontmatter
-  const tokens = formatTokensCompact(doc.estimatedTokens)
   const { date, isUpdated } = deriveListRowMeta(doc.frontmatter, nowMs)
-  const pageNo = formatServiceListNumber(index, totalCount)
+  const pageNo =
+    sortedBy === "views"
+      ? formatRank(index, totalCount)
+      : formatServiceListNumber(index, totalCount)
+  // Only the phone layout, which has no column header to say what sorts it.
+  const strong = "font-semibold text-foreground"
 
   return (
     <Link
@@ -155,7 +175,14 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
         <span className="flex items-center">
           {isUpdated && <UpdatedBadge />}
         </span>
-        <span className="text-right text-sm tabular-nums">{tokens}</span>
+        <span className="text-right text-sm tabular-nums">
+          <ListViewCount
+            counts={viewCounts}
+            slug={slug}
+            fade={fadeCounts}
+            className="min-w-[6ch]"
+          />
+        </span>
         <span className="text-right text-xs text-muted-foreground tabular-nums">
           {date}
         </span>
@@ -178,17 +205,28 @@ export function ServiceListRow({ doc, index, totalCount, nowMs }: Props) {
           {isUpdated && <UpdatedBadge />}
         </div>
         {/* The name gets the whole first line; the tagline gives way to the
-            token count and date on the second. */}
+            view count and date on the second. */}
         <div className="mt-1 flex items-baseline gap-3 pl-[34px] text-xs text-muted-foreground">
           {doc.tagline && (
             <p className="min-w-0 flex-1 truncate">{doc.tagline}</p>
           )}
           <span className="ml-auto flex shrink-0 items-baseline gap-1.5 tabular-nums">
-            <span>{tokens}</span>
+            <ListViewCount
+              counts={viewCounts}
+              slug={slug}
+              prefix="조회 "
+              fade={fadeCounts}
+              className={cn(
+                "min-w-[calc(2em+7ch)]",
+                sortedBy === "views" && strong
+              )}
+            />
             {date && (
               <>
                 <span aria-hidden>·</span>
-                <span>{date}</span>
+                <span className={cn(sortedBy === "added" && strong)}>
+                  {date}
+                </span>
               </>
             )}
           </span>

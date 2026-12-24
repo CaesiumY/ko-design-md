@@ -15,6 +15,8 @@ import { absoluteUrl } from "@/lib/site-config"
 import { SiteHeader } from "@/components/site/header"
 import { SiteFooter } from "@/components/site/footer"
 import appCss from "../styles.css?url"
+import { withoutHomeSearch } from "./-home/home-search"
+import type { BeforeSendEvent } from "@vercel/analytics/react"
 
 const DOCUMENT_META = [
   { charSet: "utf-8" },
@@ -116,6 +118,10 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+function sendWithoutHomeSearch(event: BeforeSendEvent): BeforeSendEvent {
+  return { ...event, url: withoutHomeSearch(event.url) }
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" data-theme="light">
@@ -145,7 +151,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
           ]}
         />
-        <Analytics />
+        <Analytics beforeSend={sendWithoutHomeSearch} />
         <Scripts />
       </body>
     </html>

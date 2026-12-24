@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import {
   deriveListRowMeta,
+  formatRank,
   formatServiceListNumber,
   formatShortDate,
   isFirstScreenRow,
@@ -35,6 +36,14 @@ describe("formatServiceListNumber", () => {
 
   it("pads to the total count digit length for larger lists", () => {
     expect(formatServiceListNumber(100, 100)).toBe("001")
+  })
+})
+
+describe("formatRank", () => {
+  it("counts up from 01, padded like the added-order number", () => {
+    expect(formatRank(1, 6)).toBe("01")
+    expect(formatRank(12, 30)).toBe("12")
+    expect(formatRank(1, 100)).toBe("001")
   })
 })
 

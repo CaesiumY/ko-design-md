@@ -12,16 +12,44 @@ import type { Chunk } from "../src/lib/client-bundle"
 // with every entry. And it must not include shiki: only the detail page's
 // DESIGN.md tab highlights, and it loads the highlighter when it does.
 //
-// Both checks read one walk of the served chunks (`upFrontChunks`). Each also
-// checks that what it looks for exists in the files the site can load at all,
-// so a renamed chunk or a marker the bundler spells differently fails here
-// instead of passing with nothing to find.
+// No file a page can load, up front or later, may carry the view-count store's
+// client or the names of its keys (docs/adr/0026).
+//
+// The checks read one walk of the served chunks (`upFrontChunks`). Each also
+// checks that what it looks for exists in the files the site can load at all
+// (for the store: in the built server), so a renamed chunk or a marker the
+// bundler spells differently fails here instead of passing with nothing to find.
 
 const SERVICES_DIR = fileURLToPath(new URL("../services/", import.meta.url))
 // One page for every route under src/routes that renders a screen. A new
 // screen route is added here too; check-page-code.test.ts fails until it is.
 export const PAGES = ["/", "/services/toss", "/about", "/contact", "/privacy"]
 const SHIKI_CHUNK = "/vendor-shiki-"
+
+const SERVER_DIR = fileURLToPath(new URL("../.output/server/", import.meta.url))
+// The start of the environment variables' names, and of the warnings
+// @upstash/redis prints.
+const STORE_MARKERS = ["KV_REST_API_", "[Upstash Redis]"]
+
+function assertStoreStaysOnServer(browserChunks: ReadonlyArray<Chunk>): void {
+  const serverCode = readdirSync(SERVER_DIR, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".mjs"))
+    .map((file) => readFileSync(SERVER_DIR + file, "utf8"))
+  for (const marker of STORE_MARKERS) {
+    if (!serverCode.some((code) => code.includes(marker))) {
+      throw new Error(
+        `${JSON.stringify(marker)} is not in the built server, so the browser check could not see it; update STORE_MARKERS in scripts/check-page-code.ts`
+      )
+    }
+    const leak = browserChunks.find((chunk) => chunk.code.includes(marker))
+    if (leak) {
+      throw new Error(
+        `${leak.file} carries ${JSON.stringify(marker)}: browser code must reach the view-count store only through src/lib/view-counts.functions.ts`
+      )
+    }
+  }
+}
 
 function sidecars(): Record<string, string> {
   return Object.fromEntries(
@@ -83,6 +111,8 @@ export async function assertPageCode(baseUrl: string): Promise<void> {
       `no ${SHIKI_CHUNK}*.js among the files ${PAGES.join(", ")} can load; update SHIKI_CHUNK in scripts/check-page-code.ts to the chunk that now holds shiki`
     )
   }
+
+  assertStoreStaysOnServer(everything)
 
   const problems: Array<string> = []
   for (const page of PAGES) {
