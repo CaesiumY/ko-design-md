@@ -108,6 +108,12 @@ export interface ComponentGroup {
   width: number
 }
 
+/** A custom property's value on the root, and the one its rule declares. */
+export interface PropSample {
+  computed: string
+  declared: string
+}
+
 /** Everything the in-page function returns for one page at one width. */
 export interface RawPage {
   url: string
@@ -116,7 +122,7 @@ export interface RawPage {
   bodyFont: string
   bodyBg: string
   bodyColor: string
-  props: Record<string, string>
+  props: Record<string, PropSample>
   elements: Array<ElementSample>
   components: Array<ComponentSample>
   scrollWidth: number
@@ -341,6 +347,16 @@ export function groupComponents(
   )
 }
 
+// A stylesheet that is switched off (by a polyfill for old browsers) still lists
+// its rules but computes to nothing; what it declares is the brand's value.
+const propValues = (props: RawPage["props"]) =>
+  Object.fromEntries(
+    Object.entries(props).map(([name, { computed, declared }]) => [
+      name,
+      computed || declared,
+    ])
+  )
+
 /** The counted block of one page at one width. */
 export function countPage(raw: RawPage) {
   return {
@@ -352,7 +368,7 @@ export function countPage(raw: RawPage) {
     bodyBg: normalizeColor(raw.bodyBg),
     bodyColor: normalizeColor(raw.bodyColor),
     propCount: Object.keys(raw.props).length,
-    props: raw.props,
+    props: propValues(raw.props),
     ...tallyElements(raw.elements),
   }
 }

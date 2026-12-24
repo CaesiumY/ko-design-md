@@ -31,11 +31,10 @@ import {
   rewriteImageUrls,
   saveDataUris,
 } from "./crawl/images"
+import { CRAWLER_USER_AGENT } from "./crawl/user-agent"
 import type { RobotsRules } from "./crawl/fetch-page"
 import type { CrawlOptions, PageResult } from "./crawl/types"
 
-const USER_AGENT =
-  "ko-design-md-docs-crawler/0.1 (+https://github.com/CaesiumY/ko-design-md)"
 // Below this much extracted text, a page is treated as a JS shell and retried
 // through the headless browser.
 const MIN_CONTENT_CHARS = 200
@@ -81,13 +80,13 @@ async function crawlPage(
     }
   }
   try {
-    const html = await fetchStatic(url, USER_AGENT)
+    const html = await fetchStatic(url, CRAWLER_USER_AGENT)
     let extracted = htmlToMarkdown(html, url)
     let method: PageResult["method"] = "fetch"
 
     if (extracted.chars < MIN_CONTENT_CHARS) {
       try {
-        const renderedHtml = await fetchRendered(url, USER_AGENT)
+        const renderedHtml = await fetchRendered(url, CRAWLER_USER_AGENT)
         const rendered = htmlToMarkdown(renderedHtml, url)
         if (rendered.chars > extracted.chars) {
           extracted = rendered
@@ -137,7 +136,7 @@ async function main(): Promise<void> {
   const options: CrawlOptions = {
     maxPages: MAX_PAGES,
     concurrency: CONCURRENCY,
-    userAgent: USER_AGENT,
+    userAgent: CRAWLER_USER_AGENT,
     seeds: seeds.length > 0 ? seeds : undefined,
     downloadImages,
   }
@@ -160,7 +159,7 @@ async function main(): Promise<void> {
   }
   console.log(`[crawl] ${urls.length} page(s) queued`)
 
-  const robots = await fetchRobots(new URL(url).origin, USER_AGENT)
+  const robots = await fetchRobots(new URL(url).origin, CRAWLER_USER_AGENT)
 
   let pages: Array<PageResult>
   try {
@@ -210,7 +209,7 @@ async function main(): Promise<void> {
         const httpMap = await downloadAllImages(
           httpUrls,
           imagesDir,
-          USER_AGENT,
+          CRAWLER_USER_AGENT,
           CONCURRENCY,
           (done, total) => {
             if (done === total || done % reportEvery === 0) {

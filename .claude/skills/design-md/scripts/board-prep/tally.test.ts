@@ -219,7 +219,7 @@ const RAW: RawPage = {
   bodyFont: "Pretendard, sans-serif",
   bodyBg: "rgb(255, 255, 255)",
   bodyColor: "rgb(17, 17, 17)",
-  props: { ":root --brand": "#0055ff" },
+  props: { ":root --brand": { computed: "#0055ff", declared: "#0055ff" } },
   elements: [{ selector: "a.link", color: "rgb(17, 17, 17)" }],
   components: [],
   scrollWidth: 375,
@@ -254,6 +254,25 @@ describe("board-prep tally: the record a collection writes", () => {
     expect(Object.keys(record.probe.components)).toEqual(
       Object.keys(fixture.probe.components)
     )
+  })
+
+  it("keeps the computed value of a custom property", () => {
+    const { props } = countPage({
+      ...RAW,
+      props: { ":root --brand": { computed: "#0055ff", declared: "#003399" } },
+    })
+    expect(props).toEqual({ ":root --brand": "#0055ff" })
+  })
+
+  // A stylesheet a script switched off (a polyfill for old browsers does) still
+  // lists its rules, and its properties compute to nothing.
+  it("falls back to the declared value when the computed one is empty", () => {
+    const { props, propCount } = countPage({
+      ...RAW,
+      props: { ":root --brand": { computed: "", declared: "#003399" } },
+    })
+    expect(props).toEqual({ ":root --brand": "#003399" })
+    expect(propCount).toBe(1)
   })
 
   it("records a page that would not open without counting it", () => {

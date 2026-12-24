@@ -152,7 +152,7 @@ function readPage(limits: {
     }
 
   // Custom properties declared on the root, as `:root --name`.
-  const props: Record<string, string> = {}
+  const props: RawPage["props"] = {}
   for (const sheet of doc.styleSheets) {
     let rules: CSSRuleList
     try {
@@ -169,7 +169,10 @@ function readPage(limits: {
           name.startsWith("--") &&
           Object.keys(props).length < limits.maxProps
         )
-          props[`:root ${name}`] = rootStyle.getPropertyValue(name).trim()
+          props[`:root ${name}`] = {
+            computed: rootStyle.getPropertyValue(name).trim(),
+            declared: rule.style.getPropertyValue(name).trim(),
+          }
     }
   }
 
