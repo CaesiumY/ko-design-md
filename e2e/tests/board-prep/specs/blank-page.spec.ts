@@ -36,6 +36,8 @@ const BLANK: Record<string, string> = {
   "a background under a root at opacity 0": `<style>html{opacity:0;${BACKGROUND}}</style>`,
   "a gradient":
     "<div style='height:90px;background:linear-gradient(red,blue)'></div>",
+  "a picture marker on what is not a list item": `<style>div{height:90px;list-style-image:url("${DOT}")}</style><div></div>`,
+  "a pseudo-element's picture not displayed": `<style>div::before{content:url("${DOT}");display:none}</style><div style='height:90px'></div>`,
   "a pseudo-element with no content": `<style>div::before{${BOX}}</style><div style='height:90px'></div>`,
   "a pseudo-element with no size": `<style>div::before{content:"";${BACKGROUND}}</style><div style='height:90px'></div>`,
   "a background under a root not displayed": `<style>html{display:none} body{${BACKGROUND}}</style>`,
@@ -50,8 +52,14 @@ const SHOWN: Record<string, string> = {
   "text straight in the body": "글",
   "an image": `<img src="${DOT}" width=90 height=90>`,
   "an SVG": "<svg width=90 height=90><rect width=90 height=90 /></svg>",
-  "a canvas": "<canvas width=90 height=90></canvas>",
-  "a video": "<video width=90 height=90></video>",
+  "an object": `<object data="${DOT}" width=90 height=90></object>`,
+  "an embed": `<embed src="${DOT}" width=90 height=90>`,
+  "an image button": `<input type=image src="${DOT}" width=90 height=90>`,
+  "a masked icon": `<style>div{height:90px;background:red;mask-image:url("${DOT}")}</style><div></div>`,
+  "a border image": `<style>div{height:90px;border:9px solid;border-image:url("${DOT}") 3}</style><div></div>`,
+  "a list's picture marker": `<style>ul{list-style-image:url("${DOT}")} li{height:90px}</style><ul><li></li></ul>`,
+  "an element whose content is a picture": `<style>div{height:90px;content:url("${DOT}")}</style><div></div>`,
+  "a pseudo-element's picture": `<style>div::before{content:url("${DOT}")}</style><div style='height:90px'></div>`,
   "an element's background": `<style>div{height:90px;${BACKGROUND}}</style><div></div>`,
   "a pseudo-element's background": `<style>div::before{content:"";${BOX}}</style><div></div>`,
   "a pseudo-element sized by its padding": `<style>div::before{content:"";display:block;height:0;padding-bottom:50%;${BACKGROUND}}</style><div></div>`,
@@ -59,6 +67,15 @@ const SHOWN: Record<string, string> = {
   // The canvas is painted with it all the same.
   "a hidden body's background": `<style>body{visibility:hidden;${BACKGROUND}}</style>`,
   "the root's background": `<style>html{${BACKGROUND}}</style>`,
+}
+
+// Known misses: the element is there, and nothing looks at what it draws.
+const PASSES_THOUGH_BLANK: Record<string, string> = {
+  "a canvas nothing is drawn on": "<canvas width=90 height=90></canvas>",
+  "a video with no source": "<video width=90 height=90></video>",
+  "transparent text": "<p style='color:transparent'>글</p>",
+  "text its parent clips away":
+    "<div style='height:0;overflow:hidden'><p>글</p></div>",
 }
 
 test.describe("board-prep screen collection", () => {
@@ -72,6 +89,11 @@ test.describe("board-prep screen collection", () => {
 
   for (const [what, html] of Object.entries(SHOWN))
     test(`keeps a page showing only ${what}`, async ({ page }) => {
+      expect((await collect(page, html)).ok).toBe(true)
+    })
+
+  for (const [what, html] of Object.entries(PASSES_THOUGH_BLANK))
+    test(`does not catch ${what}`, async ({ page }) => {
       expect((await collect(page, html)).ok).toBe(true)
     })
 })

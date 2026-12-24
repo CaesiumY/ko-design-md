@@ -101,20 +101,31 @@ function readPage(limits: {
       rect.bottom + scrollY > 0
     )
   }
-  const hasImage = (style: CSSStyleDeclaration) =>
+  const backgroundImage = (style: CSSStyleDeclaration) =>
     style.backgroundImage.includes("url(")
+  // `list-style-image` is inherited, and only a list item draws it.
+  const hasImage = (style: CSSStyleDeclaration) =>
+    [
+      style.backgroundImage,
+      style.maskImage,
+      style.borderImageSource,
+      style.content,
+      style.display === "list-item" ? style.listStyleImage : "",
+    ].some((value) => value.includes("url("))
   const sum = (...lengths: Array<string>) =>
     lengths.reduce((total, length) => total + parseFloat(length), 0)
-  // A pseudo-element with no content or no size is not drawn. An inline one
-  // has no size to read (`auto`) and counts as not drawn.
+  // A pseudo-element with no content is not drawn, nor is the styled image of
+  // one with no size. An inline one has no size to read (`auto`) and counts as
+  // having none. A picture that is the content brings its own size.
   const pseudoDraws = (style: CSSStyleDeclaration) =>
-    hasImage(style) &&
     !/^(none|normal)$/.test(style.content) &&
     style.display !== "none" &&
     style.visibility !== "hidden" &&
     parseFloat(style.opacity) !== 0 &&
-    sum(style.width, style.paddingLeft, style.paddingRight) > 1 &&
-    sum(style.height, style.paddingTop, style.paddingBottom) > 1
+    (style.content.includes("url(") ||
+      (hasImage(style) &&
+        sum(style.width, style.paddingLeft, style.paddingRight) > 1 &&
+        sum(style.height, style.paddingTop, style.paddingBottom) > 1))
   const pseudoImage = (el: Element) =>
     ["::before", "::after"].some((part) =>
       pseudoDraws(getComputedStyle(el, part))
@@ -127,7 +138,9 @@ function readPage(limits: {
   // clears both, and a body not displayed has none.
   const canvasImage =
     rootShown &&
-    [rootStyle, bodyStyle].some((s) => s.display !== "none" && hasImage(s))
+    [rootStyle, bodyStyle].some(
+      (s) => s.display !== "none" && backgroundImage(s)
+    )
   const shows = {
     text: bodyShown && ownText(body),
     picture: canvasImage || (bodyShown && pseudoImage(body)),
@@ -138,7 +151,7 @@ function readPage(limits: {
     if (!inView(el, style)) continue
     if (ownText(el)) shows.text = true
     if (
-      el.matches("img, svg, video, canvas") ||
+      el.matches("img, svg, video, canvas, object, embed, input[type=image]") ||
       hasImage(style) ||
       pseudoImage(el)
     )
