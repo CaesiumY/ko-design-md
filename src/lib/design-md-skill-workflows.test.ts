@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
+import { PICTURE_TABLE } from "../../.claude/skills/design-md/scripts/board-prep/pictures"
 import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
 import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
 import {
@@ -312,6 +313,15 @@ describe("/design-md saved workflows", () => {
     )
     return prompts
   }
+
+  it("points the artboard agents at the picture table the skill writes", async () => {
+    const prompts = await promptsOf(BOARD_PREP_ARTBOARDS_WORKFLOW, {
+      judge_boards: [{ name: "Home", n: 1, title: "홈", screen_captures: [] }],
+      read_boards: [{ name: "Main", n: 2, title: "개요" }],
+    })
+    for (const board of ["board:Home", "board:Main"])
+      expect(prompts[board]).toContain(`/cache/${PICTURE_TABLE} `)
+  })
 
   const SHOT = "board-prep/collect/a-test-375.png"
 

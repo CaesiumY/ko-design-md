@@ -108,7 +108,7 @@ const prompt = (
 먼저 읽는다(이 순서로, 전부):
 1. ${R}/.claude/skills/design-md/references/board-prep-board.md 의 「아트보드 형식」 절: 파일 형식 규칙. 어기면 오류 없이 조용히 안 보인다.
 2. ${D}/board-prep/board-brief/brief.md: (1)~(4)절, (6)절, (7)절 전부와 (5)절 가운데 "### ${board.n}. ${board.name}.dc.html" 명세. 다른 장의 명세는 읽지 않아도 된다.
-3. ${D}/board-prep/board-brief/assets.md 가 있으면: 그림 주소 표. 표에 있는 주소만 글자 그대로 복사해 쓴다. 파일이 없으면 그림을 쓰지 않고 필요한 그림은 image_requests 에 적는다.
+3. ${D}/board-prep/board-brief/assets.md 가 있으면: 그림 주소 표. 표에 있는 주소만 글자 그대로 복사해 쓴다. 「그림」 칸은 로컬 사본의 경로(${D}/ 아래)이니, 쓰기 전에 Read 로 열어 무엇이 그려져 있는지 본다. 파일이 없으면 그림을 쓰지 않고 필요한 그림은 image_requests 에 적는다.
 4. 명세가 지목한 값: ${D}/board-prep/ledger/tokens.json 에서 명세가 부른 key 를 Grep 으로 찾아 전부 읽는다. 값은 항목의 value, props, detail, usage, grade 를 글자 그대로 옮긴다.${captureStep(board)}
 
 쓴다: ${SRC}/${board.name}.dc.html

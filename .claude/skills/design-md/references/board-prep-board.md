@@ -17,6 +17,8 @@
 | `board-prep/board-brief/brief.md` | 보드 명세 에이전트 | 보드 명세. 절 (1)~(7) |
 | `board-prep/board-brief/artboards.json` | `pnpm board-prep:board-list` | 아트보드 워크플로의 인자. 등급별 장 목록 |
 | `board-prep/board-brief/layout.json` | `pnpm board-prep:board-list` | 캔버스 자리 놓기의 줄 계획(`--layout`) |
+| `board-prep/board-brief/artifact.json` | `pnpm board-prep:pictures canvas` | 보드의 비공개 캔버스 주소. 그림을 올리고 보드를 게시하는 곳 |
+| `board-prep/board-brief/assets.md` | `pnpm board-prep:pictures` | 올린 그림의 주소 표. 형식 규칙 9번의 자산 표 |
 | `board-prep/board-src/project/{name}.dc.html`           | 아트보드를 쓰는 에이전트       | 아트보드 한 장. 형식은 아래 「아트보드 형식」 |
 | `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
 | `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
@@ -42,11 +44,12 @@ Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다
 
 1. 워크플로 `board-prep-brief` 를 부른다(아래 「보드 명세와 결정 후보」). 표지는 `board-brief/artboards.json` 이다. 그 파일이 있으면 건너뛴다.
 2. 장 목록 검사가 워크플로 안에서 통과하지 못했으면 메인 대화가 `pnpm board-prep:board-list` 를 다시 돌려 막힌 줄을 사용자에게 보이고 멈춘다(캐시는 남긴다).
-3. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
-4. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 3 을 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
-5. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
-6. 검수와 수정을 막는 지적이 없어질 때까지 돈다(아래 「검수와 수정」).
-7. 보드를 게시한다(아래 「게시」).
+3. 캔버스를 만들고 그림을 올려 주소 표를 쓴다(아래 「그림 올리기」). 올릴 것이 남지 않았거나 장을 이미 모두 그렸으면 건너뛴다.
+4. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
+5. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 4 를 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
+6. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
+7. 검수와 수정을 막는 지적이 없어질 때까지 돈다(아래 「검수와 수정」).
+8. 보드를 게시한다(아래 「게시」).
 
 워크플로는 환경 시험과 같이 이름으로 부르고, `not found` 로 거절되면 `scriptPath` 로 부른다. 호출이 거절되거나 오류로 끝나면 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다). 이 모든 단계는 항목별 캐시에만 쓴다. 승인 전에는 `services/` 와 `public/` 에 아무것도 쓰지 않는다.
 
@@ -102,11 +105,40 @@ Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache
 
 목록 자리에는 `artboards.json` 의 같은 이름의 목록을 그대로 넣는다.
 
+## 그림 올리기
+
+아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 무엇이 남았는지는 이 명령이 말한다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:pictures next --cache "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+1. `NO_CANVAS` 가 나오면 캔버스를 만들고 바로 그 주소를 남긴다. `CANVAS <주소>` 가 나오면 만들지 않고 그 캔버스를 쓴다. 디자인 아티팩트 타입은 주소나 id 를 박지 않고, 부를 때마다 `Artifact` 도구의 타입 목록에서 디자인 캔버스(`.dc.html` 아트보드와 `canvas.json` 을 받는 타입)를 찾는다. 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+2. `UPLOAD <그림>` 줄마다 그 파일(항목별 캐시 기준 경로)을 캔버스에 자산으로 올리고, 다음 그림을 올리기 전에 돌려받은 주소(`/_blob/<id>`)를 표에 더한다. 한꺼번에 올리지 않는 것은, 중간에 끊겨도 올린 것이 표에 남게 하려는 것이다.
+3. `next` 를 다시 불러 남은 줄이 없는지 보고, 표의 주소가 모두 열리는지 캔버스의 자산 목록으로 확인한다. 열리지 않는 그림은 다시 올리고 `add` 를 다시 부른다. 그 그림의 줄이 새 주소로 바뀐다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:pictures canvas --cache "${repo_root}/.claude/cache/design-md/{slug}" --url "<캔버스 주소>"
+cd "${repo_root}" && pnpm board-prep:pictures add --cache "${repo_root}/.claude/cache/design-md/{slug}" --file "<그림>" --address "<돌려받은 주소>"
+```
+
+- **캔버스를 만들 수 없을 때.** `Artifact` 도구가 없거나 타입 목록에 디자인 캔버스가 없으면 이 단계를 건너뛰고 그림 없이 그린다. 로컬 그림 경로를 아트보드에 쓰지 않는다. 형식 검사가 막는다.
+- **올리지 못한 그림.** 두 번 올려도 거절되는 그림은 표에 적지 않고 넘어간다.
+
+두 경우 모두 빠진 그림을 `pnpm board-prep:approve ask` 가 `NO_PICTURE` 줄로 찍고, 승인 화면이 사용자에게 알린다.
+
+종료 코드의 뜻:
+
+- **0** — `next`: 캔버스가 있고 모든 그림이 표에 있다. `canvas` 와 `add`: 적었다.
+- **4** — `next`: 할 일이 남았다. 찍힌 줄을 한다.
+- **2** — 잘못 불렀다. 이미 다른 캔버스가 적혀 있거나, 캔버스를 적기 전에 `add` 를 불렀거나, `next` 가 다루는 그림이 아니거나, 올린 자산 주소가 아닌 경우도 여기에 든다. 아무것도 쓰지 않는다. 메시지가 이유를 말한다.
+- **1** — 스크립트가 실패했다.
+
 ## 게시
 
-보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 디자인 아티팩트 타입은 주소나 id 를 박지 않고, 부를 때마다 `Artifact` 도구의 타입 목록에서 디자인 캔버스(`.dc.html` 아트보드와 `canvas.json` 을 받는 타입)를 찾는다. 그 타입으로 아티팩트를 만들고 `board-src/project/` 의 파일을 같은 경로로 모두 올린다. 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 캔버스는 보드마다 하나다. `board-brief/artifact.json` 에 주소가 있으면 그 캔버스에 올리고, 없으면 「그림 올리기」 1번대로 만들어 주소를 남긴 뒤 올린다. `board-src/project/` 의 파일을 같은 경로로 모두 올리고, 공유 범위는 바꾸지 않는다(만든 사람만 본다).
 
-올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다.
+올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다. 「그림 올리기」에서 올린 자산은 보드 파일이 아니므로 받지 않는다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:approve published --cache "${repo_root}/.claude/cache/design-md/{slug}" --from "${repo_root}/.claude/cache/design-md/{slug}/board-prep/published"
@@ -127,7 +159,7 @@ cd "${repo_root}" && pnpm board-prep:approve ask --cache "${repo_root}/.claude/c
 cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}" --change "<id>=<key>,<id>=<key>"
 ```
 
-`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
+`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 주소 표에 없어 보드에 실을 수 없던 그림은 하나마다 `NO_PICTURE` 줄로 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
 
 **로고 결정.** 로고를 승인에서 고르는 항목은 결정 후보에 id 가 `logo` 인 결정이 있어야 한다. 선택지마다 `file` 칸에 `board-prep/logo/index.json` 이 적은 후보 파일(캐시 기준 경로)을 단다. 후보가 하나뿐이면 선택지도 하나여도 된다(다른 결정은 둘 이상). 정책 판정은 `SKILL.md` 의 Logo candidates 단락대로다. `pnpm board-prep:board-list` 는 이 결정이 없거나 후보가 아닌 파일을 단 선택지를 `BLOCK` 으로 막고, `ask` 와 `answer` 는 같은 경우에 종료 2 로 거절한다. `ask` 는 로고 선택지의 `OPTION` 줄 끝에 그 파일의 경로를 붙여, 표와 함께 그림을 보일 수 있게 한다. `answer` 가 승인을 쓰면 고른 로고 파일을 `LOGO` 줄로 찍는다. 그 파일이 `logo_asset_path` 가 되고 Stage 4a 의 1단계가 그때 공개 폴더에 놓는다.
 

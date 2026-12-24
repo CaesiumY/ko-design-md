@@ -1,0 +1,174 @@
+import { spawnSync } from "node:child_process"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { join } from "node:path"
+import { afterAll, beforeEach, describe, expect, it } from "vitest"
+import {
+  DESIGN_MD_BOARD_PICTURES_SCRIPT,
+  DESIGN_MD_BOARD_PICTURES_TEST_CACHE,
+} from "../../../../src/lib/skill-asset-paths"
+
+// The picture step, run as the skill runs it on an entry cache holding one
+// logo candidate and one page captured at two widths.
+
+const CLI_TIMEOUT = 60_000
+const cache = join(process.cwd(), DESIGN_MD_BOARD_PICTURES_TEST_CACHE)
+const table = join(cache, "board-prep/board-brief/assets.md")
+const CANVAS = "https://claude.ai/artifact/one"
+const LOGO = "board-prep/logo/icon-aaaa.svg"
+const NARROW = "board-prep/collect/home-375.png"
+const WIDE = "board-prep/collect/home-1440.png"
+
+const run = (mode: string, ...args: Array<string>) => {
+  const r = spawnSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      DESIGN_MD_BOARD_PICTURES_SCRIPT,
+      mode,
+      "--cache",
+      cache,
+      ...args,
+    ],
+    { encoding: "utf8", timeout: CLI_TIMEOUT }
+  )
+  return { status: r.status, out: `${r.stdout}${r.stderr}` }
+}
+const add = (file: string, address: string) =>
+  run("add", "--file", file, "--address", address)
+const uploads = (out: string) =>
+  [...out.matchAll(/ UPLOAD (.+)$/gm)].map((m) => m[1])
+const rowsOf = (file: string) =>
+  readFileSync(table, "utf8")
+    .split("\n")
+    .filter((line) => line.includes(file))
+
+const target = (width: number) => ({
+  name: "home",
+  url: "https://brand.test/",
+  width,
+})
+
+beforeEach(() => {
+  rmSync(cache, { recursive: true, force: true })
+  for (const dir of ["logo", "collect", "board-brief"])
+    mkdirSync(join(cache, "board-prep", dir), { recursive: true })
+  for (const file of [LOGO, NARROW, WIDE]) writeFileSync(join(cache, file), "x")
+  writeFileSync(
+    join(cache, "board-prep/logo/index.json"),
+    JSON.stringify({
+      candidates: [
+        {
+          file: LOGO,
+          kind: "icon",
+          url: "https://brand.test/icon.svg",
+          page: "home",
+        },
+      ],
+    })
+  )
+  writeFileSync(
+    join(cache, "board-prep/collect/done.json"),
+    JSON.stringify({
+      done: [target(375), target(1440)],
+      files: [{ path: "home-375.png" }, { path: "home-1440.png" }],
+    })
+  )
+})
+afterAll(() => rmSync(cache, { recursive: true, force: true }))
+
+describe("board-pictures.ts", () => {
+  it(
+    "asks for the canvas, then for each picture the table does not hold",
+    () => {
+      const first = run("next")
+      expect(first.status).toBe(4)
+      expect(first.out).toContain("NO_CANVAS")
+
+      expect(run("canvas", "--url", CANVAS).status).toBe(0)
+      expect(existsSync(table)).toBe(true)
+      const all = run("next")
+      expect(all.status).toBe(4)
+      expect(all.out).toContain(`CANVAS ${CANVAS}`)
+      expect(uploads(all.out)).toEqual([LOGO, NARROW, WIDE])
+
+      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
+      expect(add(NARROW, "/_blob/bb22").status).toBe(0)
+      expect(uploads(run("next").out)).toEqual([WIDE])
+
+      expect(add(WIDE, "/_blob/cc33").status).toBe(0)
+      const done = run("next")
+      expect(done.status).toBe(0)
+      expect(uploads(done.out)).toEqual([])
+      expect(done.out).toContain(`CANVAS ${CANVAS}`)
+      expect(rowsOf(NARROW)).toHaveLength(1)
+      expect(rowsOf(NARROW)[0]).toContain("/_blob/bb22")
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "keeps one canvas and one address per picture",
+    () => {
+      expect(add(LOGO, "/_blob/aa11").status).toBe(2)
+      expect(run("canvas", "--url", CANVAS).status).toBe(0)
+      add(LOGO, "/_blob/aa11")
+      // A run called again records the same canvas and keeps the table.
+      expect(run("canvas", "--url", CANVAS).status).toBe(0)
+      expect(rowsOf(LOGO)).toHaveLength(1)
+      const second = run("canvas", "--url", "https://claude.ai/artifact/two")
+      expect(second.status).toBe(2)
+      expect(run("next").out).toContain(`CANVAS ${CANVAS}`)
+
+      // An address that did not open is replaced by the new upload's.
+      expect(add(LOGO, "/_blob/dd44").status).toBe(0)
+      expect(rowsOf(LOGO)).toEqual([expect.stringContaining("/_blob/dd44")])
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "writes no row for a file or an address the board cannot use",
+    () => {
+      run("canvas", "--url", CANVAS)
+      const before = readFileSync(table, "utf8")
+      expect(add("board-prep/logo/other.svg", "/_blob/aa11").status).toBe(2)
+      for (const address of [
+        "https://claude.ai/_blob/aa11",
+        "/_blob/",
+        "/_blob/aa | /_blob/bb",
+        LOGO,
+      ])
+        expect(add(LOGO, address).status, address).toBe(2)
+      expect(readFileSync(table, "utf8")).toBe(before)
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "starts the table again when only the table is gone",
+    () => {
+      run("canvas", "--url", CANVAS)
+      rmSync(table)
+      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
+      expect(rowsOf(LOGO)).toHaveLength(1)
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "leaves out a listed picture whose file is gone",
+    () => {
+      run("canvas", "--url", CANVAS)
+      rmSync(join(cache, WIDE))
+      expect(uploads(run("next").out)).toEqual([LOGO, NARROW])
+    },
+    CLI_TIMEOUT
+  )
+})

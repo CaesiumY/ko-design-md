@@ -135,20 +135,28 @@ export const captureFile = (target: Pick<Target, "name" | "width">): string =>
   `${COLLECT_DIR}/${captureName(target)}`
 
 /**
- * The captures of one finished page, relative to the entry cache, in the
- * marker's order. A collection made before captures were kept has none.
+ * The finished pages at widths whose capture the marker lists, in its order.
+ * A collection made before captures were kept has none.
  */
-export function pageCaptures(
-  markerText: string | null,
-  name: string
-): Array<string> {
+function capturedIn(markerText: string | null): Array<Target> {
   const files = rawListIn(markerText, "files").map(
     (file) => (file as InventoryEntry | null)?.path
   )
-  return finishedIn(markerText)
-    .filter((t) => t.name === name && files.includes(captureName(t)))
-    .map(captureFile)
+  return finishedIn(markerText).filter((t) => files.includes(captureName(t)))
 }
+
+/** Every finished page's captures, relative to the entry cache. */
+export const allCaptures = (markerText: string | null): Array<string> =>
+  capturedIn(markerText).map(captureFile)
+
+/** The captures of one finished page, relative to the entry cache. */
+export const pageCaptures = (
+  markerText: string | null,
+  name: string
+): Array<string> =>
+  capturedIn(markerText)
+    .filter((t) => t.name === name)
+    .map(captureFile)
 
 /**
  * The pages at widths this plan still owes, given the marker's text (or null):
