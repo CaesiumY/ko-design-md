@@ -75,6 +75,8 @@ describe("findSymbolRefs in a code file", () => {
     ["// `List` in `f.tsx`", "f.tsx", "List"],
     ["// readAll in\n// g.ts", "g.ts", "readAll"],
     ["// `useE2E in h.mjs", "h.mjs", "useE2E"],
+    ["// readV2Doc in i.ts", "i.ts", "readV2Doc"],
+    ["// md5Of in j.ts", "j.ts", "md5Of"],
   ])("reads %s", (text, path, symbol) => {
     expect(read(text)).toEqual([{ line: 1, path, symbol }])
   })
@@ -87,6 +89,7 @@ describe("findSymbolRefs in a code file", () => {
     ["a plain word", "// the rule in src/lib/a.ts"],
     ["a plain word at the start of a sentence", "// Constants in a.ts"],
     ["an acronym without backticks", "// the CSS in a.ts"],
+    ["an acronym with a digit", "// run E2E in a.ts"],
     ["a member", "// doc.siteTokens in a.ts"],
     ["a longer path that starts the same", "// keyOf in a.ts.bak"],
     ["a markdown file", "// `PAST_TENSE` in audit-notes.md"],

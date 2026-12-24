@@ -45,10 +45,11 @@ const SHAPES: Array<RegExp> = [
   ),
 ]
 
-// A name that reads as code without backticks: a lowercase letter, a digit or
-// `$` before a capital, or an underscore inside. One capitalized word is left
-// out, since prose has those too ("the CSS in a.ts", "Constants in a.ts").
-const CODE_NAME = String.raw`(?=[\w$]*(?:[a-z\d$][A-Z]|\w_\w))${SYMBOL}`
+// A name that reads as code without backticks: a capital after a lowercase
+// letter or `$` (digits may stand between), or an underscore inside. One
+// capitalized word and an all-capital acronym are left out, since prose has those
+// too ("Constants in a.ts", "the E2E in a.ts").
+const CODE_NAME = String.raw`(?=[\w$]*(?:[a-z$]\d*[A-Z]|\w_\w))${SYMBOL}`
 const CODE_FILE = String.raw`(?:[\w.$-]+\/)*[\w$-][\w.$-]*\.(?:ts|tsx|mts|mjs|js)`
 
 // What code comments also write, where backticks may be missing and the file
@@ -112,9 +113,9 @@ const bindingNames = (name: ts.BindingName): Array<string> =>
 /**
  * Whether `source`, the text of the file at `path`, declares `symbol` at a
  * place a reader would land on: a function, class, interface, type, enum,
- * namespace or variable of that name, or one listed in an `export { … }`. A
- * field or a method of an object is counted only in a tool config, whose
- * settings are keys of the object it exports.
+ * namespace or variable of that name, or one listed in an `export { … }`. In a
+ * tool config, a `key: value` in any object counts too, since its settings are
+ * written that way. A method of an object never counts.
  */
 export function declares(
   source: string,
