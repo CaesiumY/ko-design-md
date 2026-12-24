@@ -68,10 +68,10 @@ paths:
 코드 되풀이, 사본, 정본 주석, 테스트가 고정하지 않는 개수는 검사가 판단하지 못하니 리뷰가 본다.
 
 파일과 이름의 짝도 `pnpm test` 의 `src/lib/symbol-refs.test.ts` 가 본다. 주석만이 아니라 추적 중인 md
-파일(`services/` 는 빼고)과 코드 파일 전체(문자열 메시지 포함, 검사기 자기 파일 둘은 빼고)를 읽는다. 코드
-폴더(`src/`, `scripts/`, `e2e/`)나 루트의 `*.config` 에 있는 `ts`, `tsx`, `mts`, `mjs`, `js` 파일을 가리키는 아래 세
-꼴을 읽고, 그 파일이 없거나 그 이름의 선언이 없으면 파일과 줄과 이유를 찍고 실패한다. 두 줄에 걸쳐 써도, 메시지
-문자열 안의 이스케이프한 백틱이어도, 이름 뒤에 호출 괄호(`` `defined(value, what)` ``)가 붙어도 읽는다. 둘째와
+파일(`services/` 는 빼고)과 코드 파일 전체(문자열 메시지 포함, 검사기 자기 파일 둘은 빼고), `docs/`, `.claude/rules/`,
+`.claude/skills/` 의 다른 파일도 읽는다. 코드 폴더(`src/`, `scripts/`, `e2e/`)나 루트의 `*.config` 에 있는 `ts`, `tsx`,
+`mts`, `mjs`, `js` 파일을 가리키는 아래 세 꼴을 읽고, 그 파일이 없거나 그 이름의 선언이 없으면 파일과 줄과 이유를
+찍고 실패한다. 두 줄에 걸쳐 써도, 메시지 문자열 안의 이스케이프한 백틱이어도, 이름 뒤에 호출 괄호(`` `defined(value, what)` ``)가 붙어도 읽는다. 둘째와
 셋째 꼴은 경로에 백틱이 없어도 읽는다.
 
 - `` `src/lib/symbol-refs.ts` 의 `findSymbolRefs` ``
@@ -79,12 +79,32 @@ paths:
   `` `findSymbolRefs` (src/lib/symbol-refs.ts, docs/a.md) ``
 - `` `findSymbolRefs` in `src/lib/symbol-refs.ts` ``, `` `findSymbolRefs()` from src/lib/symbol-refs.ts ``
 
-선언은 `function`, `class`, `interface`, `type`, `enum`, `namespace`, `const`, `let`, `var`(구조 분해
-포함)와 `export { 이름 }` 이다. 설정 파일은 객체 키(`ignores:`)도 선언으로 센다. 블록 주석, `//` 나 `*` 로 시작하는
-줄, `import` 문, 다른 파일에서 받아 다시 내보내는 것(`export … from`, `import` 한 이름을 담은 `export { }`),
-구조 분해의 계산된 키(`[key]:`)는 선언으로 세지 않는다.
+코드 파일에서는 넷째 꼴로 `이름 in 파일` 도 읽는다(`GATE_STEPS in gates.ts`). 백틱은 없어도, 한쪽에만 있어도, 양쪽에
+있어도 된다. 경로는 파일 이름만 써도 되고 코드 폴더 밖이어도 된다. 이름은 대문자로 시작하거나(`EMPTY`, `List`), 소문자나
+`$` 뒤에(사이에 숫자가 있어도 된다) 대문자가 오거나(`keyOf`, `readV2Doc`), 가운데에 밑줄이 있는 것만 읽는다. 소문자 한
+낱말(`docs`)은 백틱이 있어도 넷째 꼴로는 읽지 않는다. `the CSS in a.ts`, `Constants in a.ts`, `useState in React.js` 처럼
+그 파일의 이름을 말하는 것이 아닌데 걸리는 글은 고쳐 쓰면 통과한다(`the CSS of a.ts`).
 
-아래는 지나가니 리뷰가 본다. 멤버 참조(`` `doc.tokens` ``), 경로 없이 이름만 쓴 말, 이름을 늘어놓은 목록,
-「에 있다」고 말하지 않는 문장(`` `findSymbolRefs` 를 `src/lib/symbol-refs.ts` 로 옮긴다 ``), `docs/` 나 md 파일 경로,
-확장자 뒤가 더 이어지는 경로(`src/lib/symbol-refs.ts.bak`). 코드 줄 끝에 붙은 주석과 문자열 안의 `type Foo` 같은
-말은 선언으로 세므로 그런 거짓 통과도 리뷰가 본다.
+읽은 경로는 앞머리에 따라 이렇게 푼다.
+
+- `src/`, `scripts/`, `e2e/` 로 시작하면 저장소 루트의 그 파일이다. 스킬 폴더 안의 `scripts/` 도 루트의 것으로 읽으니,
+  넷째 꼴에서 앞 폴더부터 쓴다(`design-md/scripts/x.ts`).
+- `./` 나 `../` 로 시작하면(넷째 꼴만) 그 글이 든 파일의 폴더 기준이다. 저장소 루트를 뜻할 때는 `./` 없이 쓴다.
+- 그 밖이면 저장소 루트의 그 파일이고, 없으면 그렇게 끝나는 저장소 파일이다. 여럿이면 그중 하나에 선언이 있을 때 통과한다.
+  넷째 꼴에서 `.../a.ts` 처럼 줄이거나 `lib/../a.ts` 처럼 가운데에 `..` 를 넣은 경로는 막히니 고쳐 쓴다.
+
+선언은 `function`, `class`, `interface`, `type`, `enum`, `namespace`, `const`, `let`, `var`(구조 분해와 쉼표로 이은
+둘째 이름 포함)와 `export { 이름 }` 이다. 설정 파일은 객체 안의 `키: 값`(`ignores:`)도 선언으로 센다. 주석과 문자열 안의 말,
+`import` 문, 다른 파일에서 받아 다시 내보내는 것(`export … from`, `import` 한 이름을 그대로 담은 `export { }`), 구조 분해의
+계산된 키(`[key]:`)는 선언으로 세지 않는다.
+
+아래는 지나가니 리뷰가 본다.
+
+- 네 꼴 모두: 멤버 참조(`` `doc.tokens` ``), 경로 없이 이름만 쓴 말, 이름을 늘어놓은 목록, 「에 있다」고 말하지 않는
+  문장(`` `findSymbolRefs` 를 `src/lib/symbol-refs.ts` 로 옮긴다 ``), md 파일 경로, `/` 나 `@/` 로 시작하는 경로, 확장자
+  뒤가 더 이어지는 경로(`src/lib/symbol-refs.ts.bak`), 루트의 `*.config` 를 가리킨 옛
+  경로(`vite.config.ts`)인데 그렇게 끝나는 다른 파일에 그 선언이 있는 것.
+- 앞의 세 꼴: 이름에 백틱이 없는 것(`keyOf from src/lib/a.ts`), 코드 폴더와 루트의 `*.config` 밖의 경로(`docs/a.ts`,
+  `a.ts`), `./` 나 `../` 로 시작하는 경로.
+- 넷째 꼴: 소문자 한 낱말(`defined in defined.ts`, 백틱을 쳐도 같다), `in` 대신 쓴 `from`, 코드 폴더로 시작하지 않는
+  옛 경로(`a.ts`)인데 그렇게 끝나는 다른 파일에 그 선언이 있는 것.
