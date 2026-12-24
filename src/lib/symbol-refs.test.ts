@@ -89,6 +89,7 @@ describe("findSymbolRefs in a code file", () => {
     ["a plain word", "// the rule in src/lib/a.ts"],
     ["a plain word at the start of a sentence", "// Constants in a.ts"],
     ["an acronym without backticks", "// the CSS in a.ts"],
+    ["one lowercase word in backticks", "// `docs` in `a.ts`"],
     ["an acronym with a digit", "// run E2E in a.ts"],
     ["a member", "// doc.siteTokens in a.ts"],
     ["a longer path that starts the same", "// keyOf in a.ts.bak"],
@@ -124,6 +125,9 @@ describe("filesNamed", () => {
     ["c.ts", []],
     ["x/scripts/d.ts", [".claude/skills/x/scripts/d.ts"]],
     ["scripts/d.ts", []],
+    ["./scripts/d.ts", []],
+    ["../../scripts/d.ts", []],
+    ["./scripts/a.ts", ["scripts/a.ts"]],
   ])("finds the files %s can mean", (path, files) => {
     expect(filesNamed(path, tracked)).toEqual(files)
   })

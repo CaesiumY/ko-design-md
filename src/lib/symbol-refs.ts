@@ -91,13 +91,16 @@ export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
 /**
  * The files among `files` a pointer's `path` can mean: the file at that path,
  * or, for a path that does not start at a code folder, every file whose path
- * ends in it, since comments often write only the file's name.
+ * ends in it, since comments often write only the file's name. A leading `./`
+ * or `../` is dropped first. So a stale `a.ts` or `./a.ts` still passes when
+ * another file of that name declares the symbol.
  */
 export function filesNamed(path: string, files: Array<string>): Array<string> {
   if (files.includes(path)) return [path]
-  if (/^(?:src|scripts|e2e)\//.test(path)) return []
-  const tail = `/${path.replace(/^(?:\.\.?\/)+/, "")}`
-  return files.filter((file) => `/${file}`.endsWith(tail))
+  const bare = path.replace(/^(?:\.\.?\/)+/, "")
+  if (/^(?:src|scripts|e2e)\//.test(bare))
+    return files.includes(bare) ? [bare] : []
+  return files.filter((file) => `/${file}`.endsWith(`/${bare}`))
 }
 
 /** Whether `path` names a tool config, whose settings are object keys. */
