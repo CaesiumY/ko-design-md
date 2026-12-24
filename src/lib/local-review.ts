@@ -45,8 +45,10 @@ const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})\s*$/
 
 /**
  * Whether a trusted comment records `head` on a line past its first, where
- * `lastReviewed` does not look. Only advice hangs on this, so a fence it does
- * not know (one opened on a list marker's line) may cost the advice.
+ * `lastReviewed` does not look. It knows `>` lines and fences, not all of
+ * Markdown: a fence opened on a list marker's line, an unmarked line that
+ * continues a quote, and an HTML block or comment can bring the advice or cost
+ * it. Only advice hangs on this, never whether the run stops.
  */
 function hasMisplacedRecord(
   comments: ReadonlyArray<ReviewComment>,
