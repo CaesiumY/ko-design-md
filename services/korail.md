@@ -473,6 +473,8 @@ components:
     textColor: "{colors.korail-blue}"
     rounded: "{rounded.border-radius-sm}"
   pagination:
+    textColor: "{colors.korail-gray-700}"
+    rounded: 0px
     size: 52px
   pagination-current:
     backgroundColor: "{colors.korail-blue}"
@@ -483,6 +485,10 @@ components:
     backgroundColor: "{colors.white}"
     rounded: 3px
     size: 11px
+  slide-dot-current:
+    backgroundColor: "{colors.white}"
+    rounded: 6px
+    size: 24px
   intro-quick-menu:
     width: 400px
     height: 700px
@@ -568,11 +574,11 @@ Noto Sans KR 은 SIL Open Font License 1.1 로 배포된다 [src:17]. 보통 굵
 
 CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일체는 무료로 내려받아 쓸 수 있지만 판매와 유상 양도, 무단 배포가 금지된 서체이고 [src:16], 코레일2007은 본부와 부속기관 이름을 로고와 조합할 때 쓰는 서체다 [src:14]. 둘 다 수집한 화면의 글꼴로 관측되지 않았으므로 스택에 넣지 않고 불러오는 주소도 적지 않는다.
 
-단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 재거나 공통 스타일시트에서 읽은 것이다. 375 폭에서는 루트 글자가 18px 에서 14px 로 줄어, 대부분의 단계가 같은 비율로 작아진다 [src:1]. 제목 띠의 제목과 푸터 링크는 그 비율과 다르게 작아지고, 저작권 줄은 13px 그대로다 [src:1][src:2].
+단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 재거나 공통 스타일시트에서 읽은 것이다. 375 폭에서는 루트 글자가 18px 에서 14px 로 줄어, 대부분의 단계가 같은 비율로 작아진다 [src:1]. 푸터 링크는 그 비율과 다르게 작아지고, 저작권 줄은 13px 그대로다 [src:1][src:2]. 제목 띠의 제목은 1024px 이하에서 24px 가 되고 768px 이하에서는 띠와 함께 숨는다 [src:1].
 
 | 단계 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
-| `{typography.page-title}` | 32px / 700 | 16px / 700 | [src:2][src:3] |
+| `{typography.page-title}` | 32px / 700 | 숨김 | [src:1][src:2][src:3] |
 | `{typography.ticket-section-title}` | 27.999px / 700 | 21.777px / 700 | [src:1] |
 | `{typography.ticket-card-title}` | 23.9994px / 700 | 18.6662px / 700 | [src:1] |
 | `{typography.tour-section-title}` | 36px / 800 | 28px / 800 | [src:8] |
@@ -587,7 +593,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 | `{typography.footer-link}` | 14px / 500 | 13px / 500 | [src:2][src:1] |
 | `{typography.copyright}` | 13px / 400 | 13px / 400 | [src:1] |
 
-주 메뉴는 `{typography.ticket-menu}` 와 `{typography.tour-menu}` 로 구역마다 크기가 다르고, 375 폭의 값은 관측되지 않았다 [src:1][src:8]. 여행상품 이름은 `{typography.paragraph}` 와 같은 값이다 [src:10]. 기본 자간은 -0.05em 이고, 줄 높이는 기본 1.375, 문단 1.5 다 [src:1].
+주 메뉴는 `{typography.ticket-menu}` 와 `{typography.tour-menu}` 로 구역마다 크기가 다르고, 1024px 이하에서는 주 메뉴를 숨긴다 [src:1][src:8]. 여행상품 이름은 `{typography.paragraph}` 와 같은 값이다 [src:10]. 기본 자간은 -0.05em 이고, 줄 높이는 기본 1.375, 문단 1.5 다 [src:1].
 
 ## Spacing
 
@@ -850,7 +856,7 @@ hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colo
 
 ### checkbox
 
-그림 스프라이트로 그린 체크박스다. 크기는 24px 이고 1240px 이하 20px, 768px 이하 18px 다. focus 에는 2px `{colors.black}` 윤곽선이 생긴다. 라디오도 같은 방식이지만 1240px 초과 크기는 확인되지 않았다 [src:1].
+그림 스프라이트로 그린 체크박스다. 크기는 24px 이고 1240px 이하 20px, 768px 이하 18px 다. focus 에는 2px `{colors.black}` 윤곽선이 생긴다. 라디오도 같은 방식이고 크기도 같다 [src:1].
 
 ### service-tab
 
@@ -876,7 +882,7 @@ hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colo
 background    {colors.korail-ticket-primary}
 color         {colors.white}
 type          {typography.page-title}, 가운데 정렬
-height        108px (375 폭 45px)
+height        108px (1024px 이하는 제목 24px 에 위아래 여백 16px, 768px 이하에서는 숨김)
 text-shadow   {elevation.text-shadow-md}
 ```
 
@@ -886,7 +892,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### breadcrumb
 
-제목 띠 아래의 경로 줄이다. 높이 50px, 바탕 `{colors.white}`, 글자 16px/600 `{colors.korail-gray-100}` 이고 아래에 1px `oklch(0.802 0.011 275)` 선이 있다. 활성 항목은 구역 색 바탕에 2px `{colors.black}` 테두리다. 375 폭에서는 사라진다 [src:1][src:2].
+제목 띠 아래의 경로 줄이다. 높이 50px, 바탕 `{colors.white}`, 글자 16px/600 `{colors.korail-gray-100}` 이고 아래에 1px `oklch(0.802 0.011 275)` 선이 있다. 활성 항목은 구역 색 바탕에 2px `{colors.black}` 테두리다. 1024px 이하에서는 바탕이 구역 색으로 바뀌고, 지금 항목만 높이 45px 띠에 16px/700 `{colors.white}` 글자로 왼쪽에 남는다 [src:1][src:2].
 
 ### menu-modal-title
 
@@ -992,7 +998,8 @@ color        {colors.korail-ticket-primary}
 type         {typography.ticket-card-title}
 border       1px solid {colors.korail-gray-1200}
 radius       {rounded.border-radius-lg} (1024px 이하 {rounded.border-radius-md})
-height       198px
+height       198px (1024px 이하 110px)
+align        가로와 세로 모두 가운데
 hover        border 2px solid {colors.korail-ticket-primary}
 ```
 
@@ -1073,7 +1080,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### layer-popup
 
-폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 모서리 값은 관측되지 않았다 [src:1].
+폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 모서리는 둥글리지 않는다 [src:1].
 
 ### time-option
 
@@ -1093,7 +1100,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### pagination
 
-쪽 번호 한 칸은 52px 다. 목록을 이어 보는 더보기 버튼은 1px `{colors.korail-gray-1100}` 테두리의 알약에 1.1111rem 글자다 [src:1].
+쪽 번호 한 칸은 52px 의 각진 칸이고 글자는 `{colors.korail-gray-700}` 이다. 앞뒤로 넘기는 버튼도 52px 이고 1px `{colors.korail-gray-1300}` 테두리가 있다. 목록을 이어 보는 더보기 버튼은 1px `{colors.korail-gray-1100}` 테두리의 알약에 1.1111rem 글자다 [src:1].
 
 ### pagination-current
 
@@ -1105,7 +1112,11 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### slide-dot
 
-예매 메인 슬라이드의 쪽 점이다. 크기 11px, 반경 3px, 바탕 `{colors.white}`, 테두리 1px `{colors.black}` 이고 hover 에 바탕이 `{colors.korail-blue-900}` 이 된다. 지금 쪽을 가리키는 점의 색은 확인되지 않았다 [src:1].
+예매 메인 슬라이드의 쪽 점이다. 크기 11px, 반경 3px, 바탕 `{colors.white}`, 테두리 1px `{colors.black}` 이고 hover 에 바탕이 `{colors.korail-blue-900}` 이 된다. 1024px 이하에서는 8px, 반경 2px 로 준다 [src:1].
+
+### slide-dot-current
+
+지금 쪽을 가리키는 점이다. 바탕과 테두리는 다른 점과 같고, 24px, 반경 6px 로 커지며 안에 쪽 번호가 0.7777rem/700 으로 보인다. 1024px 이하에서는 18px, 반경 4px 다 [src:1].
 
 ### intro-quick-menu
 
@@ -1113,7 +1124,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### process-step
 
-명절 예매의 진행 단계 칸 `.processWrap` 이다. 바탕 `{colors.korail-blue}`, 반경 10px 이고 링크는 `{colors.korail-orange-500}` 이다 [src:1].
+명절 예매의 진행 단계 칸 `.processWrap` 이다. 바탕 `{colors.korail-blue}`, 반경 10px 이고, 안의 링크는 `{colors.korail-orange-500}` 바탕에 반경 10px, 최소 폭 50px 인 칸이다 [src:1].
 
 ### 기관 사이트와 영문 메인의 차이
 
@@ -1161,15 +1172,15 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 | --- | --- | --- |
 | 1440px | 내비게이션, 표, 목록의 분기에 쓰인다 | [src:1] |
 | 1240px 이하 | 원형 화살표 36px 에서 28px, 체크박스 24px 에서 20px | [src:1] |
-| 1024px 이하 | 할인상품 카드 반경이 `{rounded.border-radius-md}` 로, 예매 메인 조회 버튼 폭이 200px 로 바뀐다 | [src:1] |
-| 768px 이하 | 원형 화살표 24px, 체크박스 18px, 팝업 좌우 여백 24px, 요금 칸 폭 16% 에서 100% | [src:1] |
+| 1024px 이하 | 할인상품 카드 반경이 `{rounded.border-radius-md}` 로, 높이가 110px 로, 예매 메인 조회 버튼 폭이 200px 로 바뀐다. 주 메뉴를 숨기고 경로 줄이 구역 색 띠가 된다 | [src:1] |
+| 768px 이하 | 원형 화살표 24px, 체크박스 18px, 팝업 좌우 여백 24px, 요금 칸 폭 16% 에서 50%, 제목 띠를 숨김 | [src:1] |
 
 루트 글자가 18px 에서 14px 로 줄어 rem 과 em 으로 적힌 글자와 여백이 약 0.78배로 함께 작아진다 [src:1]. 컴포넌트는 아래처럼 접힌다.
 
 | 부분 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
 | 머리 로고 자리 | 211x100px | 169x59px, 흰 바탕, 아래 선 1px `{colors.korail-gray-1300}` | [src:3] |
-| 제목 띠 | 108px | 45px, 경로 줄은 사라짐 | [src:2][src:3] |
+| 제목 띠와 경로 줄 | 제목 띠 108px, 흰 경로 줄 50px | 제목 띠는 숨고 경로 줄이 구역 색 45px 띠가 됨 | [src:1][src:2][src:3] |
 | 안내 탭 줄 | 각진 칸 | 전폭 선택상자 375x42px | [src:3] |
 | 윤곽 알약과 흰 알약 | 높이 41px | 32px | [src:4] |
 | 역 입력창 | 350x52px | 127x41px | [src:2] |
@@ -1185,7 +1196,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 ## Known Gaps
 
 - 어두운 테마 값은 확인하지 못했다. 수집 기록이 모두 밝은 화면이라 문서에는 밝은 값만 싣는다. 카탈로그 미리보기의 어두운 화면은 카탈로그가 따로 만든 것이고 코레일의 값이 아니다.
-- 입력 오류, 눌림, 일부 초점 모습과 달력의 선택일, 레이어 팝업의 모서리는 관측되지 않았다.
+- 입력 오류와 일부 초점 모습은 관측되지 않았다. 눌림은 셀렉트(hover 와 같음)와 간편결제 버튼(`{colors.korail-blue}` 바탕)만 확인했다 [src:1].
 - 예매 사이트가 Noto Sans KR 을 지정하지만 실제로 그려진 글꼴 파일은 확인되지 않았다. 인트로 빠른 메뉴의 이름은 다른 서체로 보이며(≈ 보드 판독, 공개 출처 없음) 무엇인지 모른다.
 - 심볼의 벡터 파일과 앱스토어 앱 아이콘은 얻지 못했다.
 - 1440 과 375 사이 폭의 실제 화면, 기차여행 조회 상자의 열린 상태, 이벤트 카드, 지도 상자, 소식 목록, 이용내역, 영수증, 쿠폰, 회원가입 화면은 조사하지 않았다.
