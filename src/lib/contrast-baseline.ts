@@ -539,9 +539,9 @@ export const BASELINE_TABLE = `\
 | kbstar | dark | non-text | 8 | 10 | 3 | 0 | 0 |
 | kbstar | light | text | 160 | 334 | 11 | 1 | 1 |
 | kbstar | light | non-text | 8 | 10 | 3 | 0 | 0 |
-| korail | dark | text | 246 | 544 | 0 | 0 | 1 |
+| korail | dark | text | 244 | 540 | 0 | 0 | 1 |
 | korail | dark | non-text | 24 | 31 | 2 | 5 | 7 |
-| korail | light | text | 246 | 544 | 37 | 20 | 1 |
+| korail | light | text | 244 | 540 | 36 | 20 | 1 |
 | korail | light | non-text | 24 | 31 | 8 | 0 | 7 |
 | krds | dark | text | 143 | 291 | 1 | 0 | 0 |
 | krds | dark | non-text | 24 | 31 | 10 | 0 | 1 |

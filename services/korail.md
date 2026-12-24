@@ -254,6 +254,7 @@ components:
     height: 43px
   button-intro-search:
     backgroundColor: "{colors.korail-blue}"
+    textColor: "{colors.white}"
     rounded: 100px
     width: 190px
     height: 80px
@@ -357,6 +358,7 @@ components:
     height: 50px
   menu-modal-title:
     backgroundColor: "{colors.korail-ticket-primary}"
+    textColor: "{colors.white}"
   footer:
     typography: "{typography.footer-link}"
   train-type-tab:
@@ -406,9 +408,11 @@ components:
     rounded: "{rounded.border-radius-sm}"
   reserve-badge:
     backgroundColor: "{colors.korail-blue}"
+    textColor: "{colors.white}"
     rounded: "{rounded.border-radius-xs}"
   count-badge:
     backgroundColor: "{colors.korail-orange-500}"
+    textColor: "{colors.white}"
     rounded: "{rounded.border-radius-xs}"
   region-badge:
     backgroundColor: "{colors.korail-blue}"
@@ -430,6 +434,7 @@ components:
     rounded: "{rounded.border-radius-md}"
   ticket-card-head:
     backgroundColor: "{colors.korail-blue}"
+    textColor: "{colors.white}"
   ticket-card-head-ncard:
     backgroundColor: "{colors.korail-red-500}"
   ticket-card-head-special:
@@ -442,6 +447,7 @@ components:
     backgroundColor: "{colors.korail-red-900}"
   fare-cell-soldout:
     backgroundColor: "{colors.korail-gray-1400}"
+    textColor: "{colors.korail-gray-600}"
   info-box:
     backgroundColor: "{colors.korail-gray-1450}"
     rounded: "{rounded.border-radius-sm}"
@@ -494,6 +500,7 @@ components:
     height: 700px
   process-step:
     backgroundColor: "{colors.korail-blue}"
+    textColor: "{colors.white}"
     rounded: 10px
 ---
 
@@ -632,7 +639,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ## Components
 
-이름은 카탈로그와 보드가 붙인 것이고, 배포 CSS 의 클래스는 규격 안에 함께 적는다. em 과 rem 은 원래 표기다. 적지 않은 상태(눌림, 일부 초점)는 관측되지 않았다.
+이름은 카탈로그와 보드가 붙인 것이고, 배포 CSS 의 클래스는 규격 안에 함께 적는다. em 과 rem 은 원래 표기다. 눌림과 초점은 절에 적은 것만 확인했다.
 
 ### button-lookup
 
@@ -671,6 +678,7 @@ border       2px solid {colors.white}
 width        170px (1024px 이하 200px)
 type         1rem / 700
 padding      0.6em 0
+hover        background {colors.korail-blue-900}
 ```
 
 ### button-lookup-tour
@@ -683,6 +691,7 @@ background   {colors.korail-tour-primary}
 color        {colors.white}
 radius       {rounded.border-radius-full}
 border       0
+type         1.1111rem / 600
 padding      0.3333em 1.1111em
 ```
 
@@ -702,7 +711,7 @@ padding      8px 24px
 
 ### button-intro-search
 
-인트로 검색 카드의 버튼이다. 바탕은 `{colors.korail-blue}`, 반경은 100px, 크기는 190x80px 이고 375 폭에서 277x45px 다 [src:12].
+인트로 검색 카드의 버튼이다. 바탕은 `{colors.korail-blue}`, 반경은 100px, 크기는 190x80px 이고 375 폭에서 277x45px 다. 글자는 `{colors.white}` 에 20px/600 이고 375 폭에서는 16px/700 이다 [src:12].
 
 ### button-fill
 
@@ -844,11 +853,11 @@ padding   0.3888em 2.4444em 0.3888em 1.1111em
 
 ### select-hover
 
-hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colors.korail-blue-900}` 이 된다 [src:1].
+hover, 눌림, focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colors.korail-blue-900}` 이 된다 [src:1].
 
 ### option-list
 
-펼친 옵션 목록이다. 반경 `{rounded.border-radius-sm}`, 테두리 1px `{colors.korail-gray-1100}`, 최대 폭 15rem 이다 [src:1].
+펼친 옵션 목록이다. 반경 `{rounded.border-radius-sm}`, 테두리 1px `{colors.korail-gray-1100}`, 굵기 600, 최대 폭 15rem 이다 [src:1].
 
 ### option-list-item-hover
 
@@ -860,7 +869,7 @@ hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colo
 
 ### service-tab
 
-맨 위에서 한국철도, 승차권예매, 기차여행을 오가는 탭이다. 높이 40px, 최소 너비 114px 이고 비선택은 `{colors.white}` 바탕에 굵기 400 이다 [src:1][src:5].
+맨 위에서 한국철도, 승차권예매, 기차여행을 오가는 탭이다. 높이 40px, 최소 너비 114px 이고 비선택은 `{colors.white}` 바탕에 16px/400 글자다 [src:1][src:5]. hover 에는 글자가 `{colors.white}` 가 되고, 바탕이 한국철도는 `{colors.korail-blue}`, 승차권예매는 `{colors.korail-ticket-primary}`, 기차여행은 `{colors.korail-tour-primary}` 가 된다. 1024px 이하에서는 세 탭이 폭을 3등분한다 [src:1].
 
 ### service-tab-active-ticket
 
@@ -872,7 +881,7 @@ hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colo
 
 ### menu-band
 
-주 메뉴를 담은 높이 100px 띠다. 바탕은 `oklch(0.000 0.000 0 / 50%)`, 글자는 `{colors.white}` 이고 `{typography.ticket-menu}` 로 적는다. 기차여행에서는 `{typography.tour-menu}` 를 쓴다. 안쪽 화면에서는 뒤의 제목 띠 색과 겹쳐 짙은 청록으로 보이지만 따로 지정한 색이 아니다 [src:1][src:2][src:8].
+주 메뉴를 담은 높이 100px 띠다. 바탕은 `oklch(0.000 0.000 0 / 50%)`, 글자는 `{colors.white}` 이고 `{typography.ticket-menu}` 로 적는다. 기차여행에서는 `{typography.tour-menu}` 를 쓰고 지금 메뉴 아래에 1px `oklch(0.785 0.166 66)` 선을 긋는다. 승차권예매 메뉴는 hover 에 글자가 `{colors.korail-ticket-primary}` 가 된다. 안쪽 화면에서는 뒤의 제목 띠 색과 겹쳐 짙은 청록으로 보이지만 따로 지정한 색이 아니다 [src:1][src:2][src:8].
 
 ### title-band-ticket
 
@@ -896,7 +905,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### menu-modal-title
 
-최대 너비 1024px 인 전체 메뉴 모달의 제목 띠다. 바탕 `{colors.korail-ticket-primary}`, 글자 1.3333rem/700 이고 모달에는 `{elevation.box-shadow-lg}` 가 붙는다 [src:1].
+최대 너비 1024px 인 전체 메뉴 모달의 제목 띠다. 바탕 `{colors.korail-ticket-primary}`, 글자는 가운데에 놓인 1.3333rem/700 `{colors.white}`, 위아래 여백은 15px 이고 모달에는 `{elevation.box-shadow-lg}` 가 붙는다. 1024px 이하에서는 제목 띠를 숨긴다 [src:1].
 
 ### footer
 
@@ -904,7 +913,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### train-type-tab
 
-열차 종류를 고르는 알약 탭이다. 글자 `{colors.korail-gray-700}`, 테두리 1px `{colors.korail-gray-1200}`, 반경 `{rounded.border-radius-full}` 이다 [src:1].
+열차 종류를 고르는 알약 탭이다. 글자 0.8888rem `{colors.korail-gray-700}`, 테두리 1px `{colors.korail-gray-1200}`, 높이 32px(1240px 이하 30px), 반경 `{rounded.border-radius-full}` 이다 [src:1].
 
 ### train-type-tab-active
 
@@ -912,7 +921,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### station-chip
 
-역을 고르는 알약 칩이다. 테두리 1px `{colors.korail-gray-1100}`, 굵기 600, 반경 `{rounded.border-radius-full}` 이다 [src:1].
+역을 고르는 알약 칩이다. 테두리 1px `{colors.korail-gray-1100}`, 굵기 600, 반경 `{rounded.border-radius-full}` 이다. hover 에는 바탕이 `{colors.korail-blue-900}`, 테두리가 `{colors.korail-gray-600}` 이 된다 [src:1].
 
 ### station-chip-selected
 
@@ -920,11 +929,11 @@ text-shadow   {elevation.text-shadow-md}
 
 ### payment-option
 
-결제 수단을 고르는 알약이다. 테두리 `{colors.korail-gray-600}`, 반경 `{rounded.border-radius-full}` 이다 [src:1].
+결제 수단을 고르는 알약이다. 테두리 `{colors.korail-gray-600}`, 굵기 600, 반경 `{rounded.border-radius-full}` 이다. hover 에는 테두리와 글자가 `{colors.korail-blue}` 가 된다 [src:1].
 
 ### payment-option-active
 
-테두리와 글자가 `{colors.korail-blue}` 가 되고 오른쪽 위에 체크가 붙는다 [src:1].
+테두리와 글자가 `{colors.korail-blue}` 가 되고 오른쪽 위에 체크가 붙는다. 따로 있는 간편결제 버튼(`.easy_pay`)은 누르는 동안 바탕이 `{colors.korail-blue}` 가 된다 [src:1].
 
 ### tour-visual-tab
 
@@ -952,7 +961,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### guide-tab-current
 
-글자와 밑줄이 `{colors.korail-blue}` 가 된다 [src:3].
+글자와 2px 밑줄이 `{colors.korail-blue}` 가 되고 굵기는 700 이다 [src:1][src:3]. 375 폭의 선택상자는 위아래에만 테두리가 있고, 아래 선은 1px `{colors.korail-gray-1100}` 이며 글자가 600 `{colors.black}` 이다 [src:1].
 
 ### notice-badge
 
@@ -964,11 +973,11 @@ text-shadow   {elevation.text-shadow-md}
 
 ### reserve-badge
 
-예약 표시 `.reserv_tag` 다. 바탕 `{colors.korail-blue}`, 반경 `{rounded.border-radius-xs}` 이다 [src:1].
+예약 표시 `.reserv_tag` 다. 바탕 `{colors.korail-blue}`, 글자 `{colors.white}`, 반경 `{rounded.border-radius-xs}` 이다 [src:1].
 
 ### count-badge
 
-총 개수 `.total_num` 이다. 바탕 `{colors.korail-orange-500}`, 반경 `{rounded.border-radius-xs}` 이다 [src:1].
+총 개수 `.total_num` 이다. 바탕 `{colors.korail-orange-500}`, 글자 `{colors.white}`, 반경 `{rounded.border-radius-xs}` 이다 [src:1].
 
 ### region-badge
 
@@ -1024,7 +1033,7 @@ hover        border 2px solid {colors.korail-ticket-primary}
 
 ### ticket-card-head
 
-기본 승차권의 머리띠이고 바탕은 `{colors.korail-blue}` 다 [src:1].
+기본 승차권의 머리띠이고 바탕은 `{colors.korail-blue}`, 글자는 1rem/600 `{colors.white}`, 여백은 0.6666em 1.3333em 이다 [src:1].
 
 ### ticket-card-head-ncard
 
@@ -1040,7 +1049,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### fare-cell-hover
 
-요금 칸에 2px `{colors.korail-blue}` 테두리와 `{colors.korail-blue-900}` 바탕이 생긴다 [src:1].
+요금 칸에 반경 8px 의 2px `{colors.korail-blue}` 테두리와 `{colors.korail-blue-900}` 바탕이 생긴다 [src:1].
 
 ### fare-cell-low
 
@@ -1048,7 +1057,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### fare-cell-soldout
 
-매진된 요금 칸이고 바탕은 `{colors.korail-gray-1400}` 이다 [src:1].
+매진된 요금 칸이고 바탕은 `{colors.korail-gray-1400}`, 글자는 `{colors.korail-gray-600}` 이다 [src:1].
 
 ### info-box
 
@@ -1064,7 +1073,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### faq-answer
 
-펼친 답변이다. 바탕 `{colors.korail-gray-1480}`, 글자 `{typography.paragraph}` 이다 [src:1][src:6].
+펼친 답변이다. 바탕 `{colors.korail-gray-1480}`, 글자 `{typography.paragraph}`, 여백 1em 이다 [src:1][src:6].
 
 ### table-head
 
@@ -1080,11 +1089,11 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### layer-popup
 
-폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 모서리는 둥글리지 않는다 [src:1].
+폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 제목은 1.2222rem 이고 제목줄 위아래 여백은 24px, 768px 이하에서는 16px 다. 모서리는 둥글리지 않는다 [src:1].
 
 ### time-option
 
-시간을 고르는 알약 칸이다. 바탕 `{colors.white}`, 테두리 1px `{colors.korail-gray-1100}`, 반경 `{rounded.border-radius-full}` 이다 [src:1].
+시간을 고르는 알약 칸이다. 바탕 `{colors.white}`, 테두리 1px `{colors.korail-gray-1100}`, 굵기 600, 반경 `{rounded.border-radius-full}` 이다. 고르지 않은 칸은 hover 에 바탕이 `{colors.korail-blue-900}`, 테두리가 `{colors.korail-gray-600}` 이 된다 [src:1].
 
 ### time-option-current
 
@@ -1092,7 +1101,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### time-option-disabled
 
-바탕 `{colors.korail-gray-1400}`, 글자 `{colors.korail-gray-1000}` 이다 [src:1].
+바탕 `{colors.korail-gray-1400}`, 글자 `{colors.korail-gray-1000}`, 테두리 1px `{colors.korail-gray-1300}` 이다 [src:1].
 
 ### date-tab
 
@@ -1108,7 +1117,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### slide-pause
 
-슬라이드를 멈추는 28px 원형 버튼이고 테두리는 1px `{colors.black}` 이다 [src:1].
+슬라이드를 멈추는 28px 원형 버튼이고 테두리는 1px `{colors.black}` 이다. 1024px 이하에서는 24px 다 [src:1].
 
 ### slide-dot
 
@@ -1124,7 +1133,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### process-step
 
-명절 예매의 진행 단계 칸 `.processWrap` 이다. 바탕 `{colors.korail-blue}`, 반경 10px 이고, 안의 링크는 `{colors.korail-orange-500}` 바탕에 반경 10px, 최소 폭 50px 인 칸이다 [src:1].
+명절 예매의 진행 단계 칸 `.processWrap .process_inner li` 다. 바탕 `{colors.korail-blue}`, 글자 `{colors.white}` 가운데 정렬, 높이 40px, 반경 10px 이고, 안의 링크는 `{colors.korail-orange-500}` 바탕에 반경 10px, 최소 폭 50px 인 칸이다 [src:1].
 
 ### 기관 사이트와 영문 메인의 차이
 
@@ -1196,7 +1205,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 ## Known Gaps
 
 - 어두운 테마 값은 확인하지 못했다. 수집 기록이 모두 밝은 화면이라 문서에는 밝은 값만 싣는다. 카탈로그 미리보기의 어두운 화면은 카탈로그가 따로 만든 것이고 코레일의 값이 아니다.
-- 입력 오류와 일부 초점 모습은 관측되지 않았다. 눌림은 셀렉트(hover 와 같음)와 간편결제 버튼(`{colors.korail-blue}` 바탕)만 확인했다 [src:1].
+- 입력 오류 모습은 관측되지 않았다. 눌림과 초점은 Components 의 절에 적은 것만 확인했다.
 - 예매 사이트가 Noto Sans KR 을 지정하지만 실제로 그려진 글꼴 파일은 확인되지 않았다. 인트로 빠른 메뉴의 이름은 다른 서체로 보이며(≈ 보드 판독, 공개 출처 없음) 무엇인지 모른다.
 - 심볼의 벡터 파일과 앱스토어 앱 아이콘은 얻지 못했다.
 - 1440 과 375 사이 폭의 실제 화면, 기차여행 조회 상자의 열린 상태, 이벤트 카드, 지도 상자, 소식 목록, 이용내역, 영수증, 쿠폰, 회원가입 화면은 조사하지 않았다.
