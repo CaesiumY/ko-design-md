@@ -40,7 +40,7 @@ const FLAGS: Record<string, Array<string>> = {
 
 const say = (line: string) => console.log(`[board-pictures] ${line}`)
 
-/** The mode's flags in order, each given once. */
+/** The mode, and a lookup of its flags: each is required and given once. */
 function parse(argv: Array<string>) {
   const [mode = "", ...rest] = argv
   const flags = FLAGS[mode]
@@ -97,7 +97,9 @@ function add(cacheDir: string, file: string, address: string): number {
   if (canvasUrl(cacheDir) === null)
     throw new UsageError("no canvas is recorded yet: call canvas first")
   if (!boardPictures(cacheDir).includes(file))
-    throw new UsageError(`"${file}" is not one of the pictures next lists`)
+    throw new UsageError(
+      `"${file}" is not a logo candidate or a page capture of this entry`
+    )
   const table = join(cacheDir, PICTURE_TABLE)
   const text = existsSync(table) ? readFileSync(table, "utf8") : EMPTY_TABLE
   writeFileSync(table, withPicture(text, file, address))

@@ -152,6 +152,26 @@ describe("board-pictures.ts", () => {
   )
 
   it(
+    "refuses a call it cannot read and records nothing",
+    () => {
+      const url = ["--url", CANVAS]
+      for (const args of [
+        ["--url", "http://claude.ai/artifact/one"],
+        ["--url", "artifact"],
+        ["--url", ""],
+        ["--url"],
+        [],
+        [...url, ...url],
+        [...url, "--file", LOGO],
+      ])
+        expect(run("canvas", ...args).status, args.join(" ")).toBe(2)
+      expect(run("list").status).toBe(2)
+      expect(run("next").out).toContain("NO_CANVAS")
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
     "starts the table again when only the table is gone",
     () => {
       run("canvas", "--url", CANVAS)

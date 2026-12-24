@@ -22,7 +22,7 @@ export const EMPTY_TABLE = `# 그림 주소 표
 | --- | --- |
 `
 
-const ROW = /^\| (\S+) \| (\/_blob\/\S+) \|$/
+const ROW = new RegExp(`^\\| (\\S+) \\| ${UPLOAD_PREFIX}\\S+ \\|$`)
 const ADDRESS = new RegExp(`^${UPLOAD_PREFIX}[A-Za-z0-9._-]+$`)
 
 const readOrNull = (path: string) =>
