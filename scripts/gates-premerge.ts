@@ -9,6 +9,7 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
+import { readBranchMerges, readStagedChanges } from "../src/lib/branch-merges"
 import {
   PREMERGE_USAGE,
   parsePremergeArgs,
@@ -22,13 +23,18 @@ if (premerge === null) {
   process.exit(2)
 }
 
-/** `git <args>` with its output captured; null when it exited nonzero. */
-function gitOutput(...args: Array<string>): string | null {
-  const run = spawnSync("git", args, {
+/** `git <args>` with its output captured. */
+function gitRun(...args: Array<string>) {
+  return spawnSync("git", args, {
     encoding: "utf8",
     maxBuffer: 64 << 20,
     stdio: ["ignore", "pipe", "ignore"],
   })
+}
+
+/** What `git <args>` printed; null when it exited nonzero. */
+function gitOutput(...args: Array<string>): string | null {
+  const run = gitRun(...args)
   return run.status === 0 ? run.stdout : null
 }
 
@@ -82,6 +88,8 @@ const code = runPremerge(
           ),
     merge: (sha) => gitShown("merge", sha, "--no-commit", "--no-ff"),
     conflicts: () => lines(gitOutput("diff", "--name-only", "--diff-filter=U")),
+    branchMerges: (since, head) => readBranchMerges(since, head, gitRun),
+    changes: (base) => readStagedChanges(base, gitRun),
     abortMerge: () => gitShown("merge", "--abort"),
     lockfile: () =>
       existsSync("pnpm-lock.yaml")
