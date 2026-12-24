@@ -164,6 +164,53 @@ describe("boardValues", () => {
     expect(boardValues(html, kbLedger(), []).not_in_ledger).toEqual([])
   })
 
+  describe("a ledger key with Korean in it", () => {
+    const ledger = {
+      entries: [{ key: "color.강조", value: "#0054A6" }],
+    }
+    const keysOn = (text: string) =>
+      boardValues(`<x-dc><p>${text}</p></x-dc>`, ledger, []).keys
+
+    it("is found", () => {
+      expect(keysOn("color.강조 #0054A6")).toEqual(["color.강조"])
+    })
+
+    it("is found at the end of a sentence", () => {
+      expect(keysOn("버튼 색은 color.강조.")).toEqual(["color.강조"])
+    })
+
+    // The particle reads as part of the name, which no ledger key has. Board
+    // cards print a key on its own, so this is a limit, not a goal.
+    it("is not found with a particle joined to it", () => {
+      expect(keysOn("color.강조는 버튼 색")).toEqual([])
+    })
+  })
+
+  it.each([
+    "web.desktop.color.surface.f2는 바탕",
+    "web.desktop.color.surface.f2.",
+  ])("finds a ledger key with no Korean in it in %s", (text) => {
+    const html = `<x-dc><p>${text}</p></x-dc>`
+    expect(boardValues(html, kbLedger(), []).keys).toEqual([
+      "web.desktop.color.surface.f2",
+    ])
+  })
+
+  it.each(["--brand", "grade.a-"])(
+    "finds the ledger key %s, which starts or ends with a mark",
+    (key) => {
+      const ledger = { entries: [{ key, value: "#0054A6" }] }
+      const html = `<x-dc><p>${key}</p></x-dc>`
+      expect(boardValues(html, ledger, []).keys).toEqual([key])
+    }
+  )
+
+  it("does not find a ledger key in a longer name that goes on in Korean", () => {
+    const ledger = { entries: [{ key: "color.brand", value: "#0054A6" }] }
+    const html = "<x-dc><p>color.brand.강조</p></x-dc>"
+    expect(boardValues(html, ledger, []).keys).toEqual([])
+  })
+
   it("finds a ledger key the board's script carries in its data", () => {
     const html = `<x-dc><p>{{ item.key }}</p></x-dc><script type="text/x-dc">
 class Component extends DCLogic { renderVals() { return { items: [{ key: "web.desktop.color.surface.f2" }] } } }

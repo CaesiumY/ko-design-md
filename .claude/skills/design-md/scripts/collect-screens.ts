@@ -34,6 +34,7 @@ import {
   fetchRobots,
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
+import { COLLECTOR_USER_AGENT } from "../../docs-crawler/scripts/crawl/user-agent"
 import { listFiles } from "./board-prep/inventory"
 import {
   LOGO_DIR,
@@ -58,9 +59,6 @@ import {
 import type { SetAside, Target } from "./board-prep/plan"
 import type { LogoAddress, LogoIndexRow, PageLogos } from "./board-prep/logo"
 
-const USER_AGENT =
-  "ko-design-md-board-prep/0.1 (+https://github.com/CaesiumY/ko-design-md)"
-
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
@@ -71,7 +69,7 @@ const LOGO_TIMEOUT_MS = 15_000
 async function fetchBytes(url: string): Promise<Uint8Array | null> {
   try {
     const response = await fetch(url, {
-      headers: { "user-agent": USER_AGENT },
+      headers: { "user-agent": COLLECTOR_USER_AGENT },
       signal: AbortSignal.timeout(LOGO_TIMEOUT_MS),
     })
     if (!response.ok) return null
@@ -165,7 +163,9 @@ async function main(): Promise<number> {
   }
 
   try {
-    const disallowedBy = robotsGate((origin) => fetchRobots(origin, USER_AGENT))
+    const disallowedBy = robotsGate((origin) =>
+      fetchRobots(origin, COLLECTOR_USER_AGENT)
+    )
     // Every address is asked about before any page is opened.
     for (const target of pending) {
       const robots = await disallowedBy(target.url)
@@ -183,7 +183,7 @@ async function main(): Promise<number> {
       const { record, notice, install, landed, logos } = await collectTarget(
         browser,
         target,
-        USER_AGENT
+        COLLECTOR_USER_AGENT
       )
       // Where the page ended is asked about too: a redirect can lead to a
       // path or a host robots.txt closes. The record is not written.
