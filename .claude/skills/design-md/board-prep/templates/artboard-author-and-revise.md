@@ -72,7 +72,7 @@ const author = (name) => {
 먼저 읽는다(이 순서로, 전부):
 1. ${p('board-brief/dc-format.md')}: 파일 형식 규칙. 어기면 오류 없이 조용히 안 보인다.
 2. ${p('board-brief/brief.md')}: (1)~(4)절, (6)절, (7)절 전부와 (5)절 가운데 "### ${b.n}. ${name}.dc.html" 명세. 다른 장의 명세는 읽지 않아도 된다.
-3. ${p('board-brief/assets.md')}: 그림 주소 표. 그림을 쓸 때는 로컬 사본(${p('board-assets')})을 Read 로 열어 무엇이 그려져 있는지 확인하고 쓴다.
+3. ${p('board-brief/assets.md')}: 그림 주소 표. 그림을 쓸 때는 로컬 사본(「그림」 칸의 경로, 항목별 캐시 기준)을 Read 로 열어 무엇이 그려져 있는지 확인하고 쓴다.
 4. 명세가 지목한 값: ${args.ledger_files.map((f) => p('board-brief/' + f)).join(', ')} 가운데 명세가 부른 파일. 명세가 key 머리로 부르면 그 머리의 항목을 Grep 으로 찾아 전부 읽는다. 값은 항목의 value, props, detail, usage, grade 를 글자 그대로 옮긴다.
 ${args.example_note ? '5. 형식 예시(구조와 밀도만 참고, 내용과 색은 가져오지 않는다): ' + args.example_note : ''}
 
