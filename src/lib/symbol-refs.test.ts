@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { declares, findSymbolRefs, isConfigPath } from "./symbol-refs"
+import { declares, findSymbolRefs } from "./symbol-refs"
 
 describe("findSymbolRefs", () => {
   it.each([
@@ -83,8 +83,11 @@ describe("declares", () => {
     ["export { lintComments, PAST_TENSE }", "PAST_TENSE"],
     ["export { read as readFrontmatter }", "readFrontmatter"],
     ["const $root = 1", "$root"],
+    ["export const a = 1, Foo = 2", "Foo"],
+    ["let a = f(x, y), Foo", "Foo"],
+    ["const a = 1, { b: Foo } = o", "Foo"],
   ])("finds %s", (source, symbol) => {
-    expect(declares(source, symbol)).toBe(true)
+    expect(declares(source, symbol, "src/lib/a.ts")).toBe(true)
   })
 
   it.each([
@@ -103,6 +106,8 @@ describe("declares", () => {
       "missing",
     ],
     ["a default value", "const { a = fallback } = o", "fallback"],
+    ["an argument of a first declarator's value", "let a = f(x, Foo)", "Foo"],
+    ["a type argument", "const a: Map<string, Foo> = new Map()", "Foo"],
     ["an argument of a default value", "const { a = g(x, y) } = o", "y"],
     [
       "a use after a destructuring, before a comparison",
@@ -116,7 +121,13 @@ describe("declares", () => {
     ],
     ["the inner name of a renamed export", "export { read as readFm }", "read"],
     ["a declaration in a comment line", "// see function walk here", "walk"],
-    ["a declaration in a block comment", " * type Foo = string", "Foo"],
+    [
+      "a declaration in a block comment",
+      "/**\n * type Foo = string\n */",
+      "Foo",
+    ],
+    ["a declaration in a trailing comment", "run() // type Foo here", "Foo"],
+    ["a declaration in a string", 'const a = "type Foo = string"', "Foo"],
     ["a block comment line without a star", "/*\n  function walk\n*/", "walk"],
     ["an inline type import", 'import { type Doc, parse } from "./x"', "Doc"],
     ["a type import", 'import type Foo from "./x"', "Foo"],
@@ -130,14 +141,13 @@ describe("declares", () => {
       "darkSheetReport",
     ],
   ])("does not count %s", (_, source, symbol) => {
-    expect(declares(source, symbol)).toBe(false)
+    expect(declares(source, symbol, "src/lib/a.ts")).toBe(false)
   })
 
   it("counts an object key in a tool config", () => {
     const config = "export default [{ ignores: ['dist'] }]"
-    expect(isConfigPath("eslint.config.js")).toBe(true)
-    expect(declares(config, "ignores", true)).toBe(true)
-    expect(declares(config, "ignores")).toBe(false)
+    expect(declares(config, "ignores", "eslint.config.js")).toBe(true)
+    expect(declares(config, "ignores", "src/lib/a.js")).toBe(false)
   })
 })
 
@@ -187,7 +197,7 @@ describe("the repository's file-and-name pointers", () => {
           `${where}: no such file; point at the file that declares it now`,
         ]
       const source = readFileSync(path, "utf8")
-      return declares(source, symbol, isConfigPath(path))
+      return declares(source, symbol, path)
         ? []
         : [`${where}: the file declares no such name; point at where it is now`]
     })
