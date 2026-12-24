@@ -196,6 +196,12 @@ describe("boardValues", () => {
     ])
   })
 
+  it("finds a ledger key that starts or ends with a mark", () => {
+    const ledger = { entries: [{ key: "--brand", value: "#0054A6" }] }
+    const html = "<x-dc><p>--brand</p></x-dc>"
+    expect(boardValues(html, ledger, []).keys).toEqual(["--brand"])
+  })
+
   it("finds a ledger key the board's script carries in its data", () => {
     const html = `<x-dc><p>{{ item.key }}</p></x-dc><script type="text/x-dc">
 class Component extends DCLogic { renderVals() { return { items: [{ key: "web.desktop.color.surface.f2" }] } } }
