@@ -175,9 +175,12 @@ export function boardValues(
   }
   const ledgerKeys = new Set(ledger.entries.map((entry) => entry.key))
   // A key can hold Korean, and a Korean particle can follow one with no space
-  // between. A word that is no key as a whole is read again up to the Korean.
-  const words = (boardText.match(/[\p{L}\p{N}_.-]+/gu) ?? []).flatMap((word) =>
-    ledgerKeys.has(word) ? [word] : (word.match(/[\w.-]+/g) ?? [])
+  // between, so a word that is no key as a whole is read again as the ASCII
+  // names in it. Neither reading takes the full stop that ends a sentence.
+  const words = (
+    boardText.match(/[\p{L}\p{N}_](?:[\p{L}\p{N}_.-]*[\p{L}\p{N}_])?/gu) ?? []
+  ).flatMap((word) =>
+    ledgerKeys.has(word) ? [word] : (word.match(/\w(?:[\w.-]*\w)?/g) ?? [])
   )
   const keys = [...new Set(words.filter((word) => ledgerKeys.has(word)))]
   return { keys, not_in_ledger: found }

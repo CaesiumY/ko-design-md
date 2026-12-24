@@ -348,7 +348,8 @@ export function groupComponents(
 }
 
 // A stylesheet that is switched off (by a polyfill for old browsers) still lists
-// its rules but computes to nothing; what it declares is the brand's value.
+// its rules but computes to nothing, so the declared value stands in. That also
+// takes a value the page never applies, such as one only a print sheet declares.
 const propValues = (props: RawPage["props"]) =>
   Object.fromEntries(
     Object.entries(props).map(([name, { computed, declared }]) => [

@@ -264,8 +264,6 @@ describe("board-prep tally: the record a collection writes", () => {
     expect(props).toEqual({ ":root --brand": "#0055ff" })
   })
 
-  // A stylesheet a script switched off (a polyfill for old browsers does) still
-  // lists its rules, and its properties compute to nothing.
   it("falls back to the declared value when the computed one is empty", () => {
     const { props, propCount } = countPage({
       ...RAW,

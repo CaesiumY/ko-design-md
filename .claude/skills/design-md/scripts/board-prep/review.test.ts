@@ -175,6 +175,10 @@ describe("boardValues", () => {
       expect(keysOn("color.강조 #0054A6")).toEqual(["color.강조"])
     })
 
+    it("is found at the end of a sentence", () => {
+      expect(keysOn("버튼 색은 color.강조.")).toEqual(["color.강조"])
+    })
+
     // The particle reads as part of the name, which no ledger key has. Board
     // cards print a key on its own, so this is a limit, not a goal.
     it("is not found with a particle joined to it", () => {
@@ -182,8 +186,11 @@ describe("boardValues", () => {
     })
   })
 
-  it("finds a ledger key with no Korean in it before a joined particle", () => {
-    const html = "<x-dc><p>web.desktop.color.surface.f2는 바탕</p></x-dc>"
+  it.each([
+    "web.desktop.color.surface.f2는 바탕",
+    "web.desktop.color.surface.f2.",
+  ])("finds a ledger key with no Korean in it in %s", (text) => {
+    const html = `<x-dc><p>${text}</p></x-dc>`
     expect(boardValues(html, kbLedger(), []).keys).toEqual([
       "web.desktop.color.surface.f2",
     ])
