@@ -286,7 +286,8 @@
       "size": "18px",
       "weight": 400,
       "lineHeight": "1.375",
-      "tracking": "-0.05em"
+      "tracking": "-0.05em",
+      "note": "지정한 Noto Sans KR 의 글꼴 파일이 불려 온 기록은 없음"
     },
     {
       "name": "paragraph",

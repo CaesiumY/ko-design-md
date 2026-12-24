@@ -75,7 +75,7 @@ typography:
     fontWeight: 700
     lineHeight: 1.375
     letterSpacing: -0.05em
-  body:
+  body:   # 지정한 Noto Sans KR 의 글꼴 파일이 불려 온 기록은 없음
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 18px
     fontWeight: 400
@@ -492,13 +492,13 @@ components:
 
 # 코레일 — design.md
 
-코레일은 승차권예매와 기차여행 상품을 제공하는 철도 서비스이고 [src:1][src:8], 화면은 구역마다 다른 색의 제목 띠와 끝까지 둥근 알약 버튼을 쓴다 [src:2][src:8].
+코레일은 승차권예매와 기차여행 상품을 제공하는 철도 서비스이고 [src:1][src:8], 화면은 구역마다 다른 색의 제목 띠와 끝까지 둥근 알약 버튼을 쓴다 [src:2][src:8][src:10].
 
 ## Brand & Style
 
 코레일은 한국철도공사를 부르는 이름이고, 별도 회사가 아니다. 2007년에 대외 이름을 코레일로 통일했고 2019년에 약칭을 한국철도로 정했다 [src:23]. 지금 화면에도 이름이 섞여 있다. 맨 위 사이트 탭은 한국철도, 할인상품 제목은 코레일, 로고는 KORAIL 이다 [src:1].
 
-이 문서의 본문은 www.korail.com 의 승차권예매와 기차여행이다. 두 구역은 같은 뼈대와 같은 스타일시트를 나눠 쓰고, 맨 위 탭과 제목 띠, 조회 버튼의 색으로 지금 어느 구역인지 알린다 [src:1][src:8]. 기관 사이트(info.korail.com)와 영문 메인은 다른 점만 `## Components` 끝에 적는다.
+이 문서의 본문은 www.korail.com 의 승차권예매와 기차여행이다. 두 구역은 같은 뼈대와 같은 스타일시트를 나눠 쓰고, 맨 위 탭과 제목 띠, 조회 버튼의 색으로 지금 어느 구역인지 알린다 [src:1][src:2][src:8][src:10]. 기관 사이트(info.korail.com)와 영문 메인은 다른 점만 `## Components` 끝에 적는다.
 
 첫 화면은 전폭 사진 위에 반투명 검정 메뉴 띠를 겹치고, 그 위에 조회 도구를 올린다. 예매는 반투명 청록빛 파랑 띠이고 기차여행은 흰 둥근 카드다 [src:1][src:9]. 안쪽 화면은 반대로 흰 바탕이 넓고, 색은 제목 띠와 메뉴 띠, 현재 탭에 몰린다 [src:3]. 장식보다 표를 찾는 일이 앞서는 차분하고 실무적인 인상이다. 역과 날짜를 고르는 사람이 주된 독자이고, 버튼은 알약 모양으로, 읽을 것은 가는 줄로 나눈 목록과 표로 구분된다 [src:1][src:2].
 
@@ -517,7 +517,7 @@ components:
 | 구역 | 토큰 | CSS 이름 | 관측한 자리 | 출처 |
 | --- | --- | --- | --- | --- |
 | 승차권예매 | `{colors.korail-ticket-primary}` | `--korail-ticket-primary` | 활성 사이트 탭, 제목 띠, 주 메뉴 hover, 전체 메뉴 제목 띠, 메인 조회 띠(불투명도 85%), 할인상품 카드 이름 | [src:1] |
-| 기차여행 | `{colors.korail-tour-primary}` | `--korail-tour-primary` | 활성 사이트 탭, 제목 띠, 선택된 칩, 조회 버튼, 상품 가격 | [src:8] |
+| 기차여행 | `{colors.korail-tour-primary}` | `--korail-tour-primary` | 활성 사이트 탭, 제목 띠, 선택된 칩, 조회 버튼, 상품 가격 | [src:8][src:10] |
 
 예외가 둘 있다. 영문 메인의 활성 탭은 예매 색을 쓰고 [src:11], 열차 시간표의 열 머리는 구역과 상관없이 기차여행 색을 쓴다 [src:1].
 
@@ -577,7 +577,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 | `{typography.tour-section-title}` | 36px / 800 | 28px / 800 | [src:8] |
 | `{typography.tour-subtitle}` | 23.9994px / 700 | 18.6662px / 700 | [src:8] |
 | `{typography.station-input}` | 21.9996px / 700 | 17.1108px / 700 | [src:2] |
-| `{typography.subtitle}` | 20px / 600 또는 700 | 15.5554px / 700 | [src:5][src:2] |
+| `{typography.subtitle}` | 20px / 600 또는 700 | 15.5554px / 600 또는 700 | [src:5][src:2] |
 | `{typography.tour-price}` | 19.9998px / 700 | 15.5554px / 700 | [src:8][src:10] |
 | `{typography.tour-product-type}` | 15.9984px / 700 | 12.4432px / 700 | [src:10] |
 | `{typography.body}` | 18px / 400 | 14px / 400 | [src:1] |
@@ -1132,7 +1132,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 **Do** 대표색을 물으면 `{colors.ci-korail-blue}` 를, 버튼을 칠할 때는 `{colors.korail-blue}` 를 쓴다 [src:15][src:1].
 
-**Do** 한 화면에는 구역 색을 하나만 골라 활성 탭과 제목 띠에 함께 칠한다. 예매 성격이면 `{colors.korail-ticket-primary}`, 여행 성격이면 `{colors.korail-tour-primary}` 다 [src:1][src:8].
+**Do** 한 화면에는 구역 색을 하나만 골라 활성 탭과 제목 띠에 함께 칠한다. 예매 성격이면 `{colors.korail-ticket-primary}`, 여행 성격이면 `{colors.korail-tour-primary}` 다 [src:1][src:2][src:8][src:10].
 
 **Do** 버튼, 셀렉트, 역 입력창, 칩은 `{rounded.border-radius-full}` 로 둥글게, 제목 띠와 안내 탭 칸은 각지게 둔다 [src:1][src:3].
 
@@ -1142,7 +1142,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 **Don't** 구역 색을 코레일 전체의 대표색으로 쓰지 않는다. 이름의 primary 는 그 구역 안에서의 뜻이다 [src:8].
 
-**Don't** 안쪽 화면의 카드와 표마다 그림자를 붙이지 않는다. 그림자는 슬라이드, 팝업, 모달처럼 떠 있는 것에 쓴다 [src:1].
+**Don't** 안쪽 화면의 카드와 표마다 그림자를 붙이지 않는다. 그림자는 슬라이드, 팝업, 모달처럼 떠 있는 것에 쓴다 [src:1][src:2][src:3][src:4][src:5][src:6][src:7].
 
 **Don't** 기관 사이트의 3px, 5px 모서리와 16px 글자 기준을 예매 화면 값과 섞지 않는다 [src:13][src:14].
 
