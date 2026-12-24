@@ -444,7 +444,7 @@ components:
     rounded: "{rounded.border-radius-sm}"
   fare-cell-hover:
     backgroundColor: "{colors.korail-blue-900}"
-    rounded: 8px
+    rounded: 8px   # 배포 CSS 가 반경 토큰을 거치지 않고 맨 값으로 적는다
   fare-cell-low:
     backgroundColor: "{colors.korail-red-900}"
   fare-cell-soldout:
@@ -497,7 +497,7 @@ components:
     size: 11px
   slide-dot-current:
     backgroundColor: "{colors.white}"
-    rounded: 6px
+    rounded: 6px   # 배포 CSS 가 반경 토큰을 거치지 않고 맨 값으로 적는다
     size: 24px
   intro-quick-menu:
     width: 400px
@@ -1054,7 +1054,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### fare-cell-hover
 
-요금 칸에 반경 8px 의 2px `{colors.korail-blue}` 테두리와 `{colors.korail-blue-900}` 바탕이 생긴다 [src:1].
+요금 칸에 반경 8px(배포 CSS 의 맨 값)의 2px `{colors.korail-blue}` 테두리와 `{colors.korail-blue-900}` 바탕이 생긴다 [src:1].
 
 ### fare-cell-low
 
@@ -1130,7 +1130,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### slide-dot-current
 
-지금 쪽을 가리키는 점이다. 바탕과 테두리는 다른 점과 같고, 24px, 반경 6px 로 커지며 안에 쪽 번호가 0.7777rem/700 으로 보인다. 1024px 이하에서는 18px, 반경 4px 다 [src:1].
+지금 쪽을 가리키는 점이다. 바탕과 테두리는 다른 점과 같고, 24px, 반경 6px(배포 CSS 의 맨 값)로 커지며 안에 쪽 번호가 0.7777rem/700 으로 보인다. 1024px 이하에서는 18px, 반경 4px 다 [src:1].
 
 ### intro-quick-menu
 
