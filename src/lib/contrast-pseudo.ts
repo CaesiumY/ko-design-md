@@ -386,15 +386,128 @@ export interface ClipBox {
  */
 export function underStop(p: RawPseudo, stop: StopBox, area: Rect): boolean {
   if (p.unsure.some((s) => s.startsWith("transform-style:"))) return false
+  if (!stopHolds(stop, area)) return false
+  const side = paintOrder(p)
+  return side === "below" || side === "under-owner"
+}
+
+/** Whether the background of the layer a stack stopped at is under all of the area. */
+function stopHolds(stop: StopBox, area: Rect): boolean {
   if (stop.canvas) return false
   if (stop.clipPath !== "none" || stop.maskImage !== "none") return false
   const clip = colourClip(stop.backgroundClip)
   if (clip !== "border-box" && clip !== "padding-box") return false
   if (!paddingHolds(stop, area)) return false
-  if (stop.clips.some((c) => c.shaped || !paddingHolds(c, area))) return false
-  const side = paintOrder(p)
-  return side === "below" || side === "under-owner"
+  return !stop.clips.some((c) => c.shaped || !paddingHolds(c, area))
 }
+
+/**
+ * A painted element with `pointer-events: none` whose box holds the point
+ * read, and which is no ancestor of what is read. No hit list shows it, so
+ * whether it lies over what is read is worked out from the paint order.
+ */
+export interface RawCover {
+  /** The box of what is read, as `RawPseudo.area` is. */
+  area: Rect
+  /**
+   * How it lies against the opaque layer the stack stopped at. Null when the
+   * stack ran out first, or when one of the two holds the other.
+   */
+  against: CoverAgainst | null
+}
+
+/** A cover and the opaque layer the stack stopped at, as the paint order needs them. */
+export interface CoverAgainst {
+  /**
+   * The cover and its ancestors up to, not including, the nearest one the
+   * layer shares.
+   */
+  cover: Array<OrderBox>
+  /** The layer and its ancestors up to the same one. */
+  layer: Array<OrderBox>
+  /** The cover comes before the layer in the document. */
+  coverFirst: boolean
+  /**
+   * Every computed `order` other than 0 on either side: it moves a flex or
+   * grid item from its place in the document.
+   */
+  orders: Array<string>
+  /** Every `transform-style` other than `flat` on either, or on any ancestor. */
+  transformStyles: Array<string>
+  /** Every computed `display` on either side. */
+  displays: Array<string>
+  /** An element on either side has an animation, running or holding its end. */
+  animated: boolean
+  /** The cover has a child element, or a pseudo-element that draws. */
+  holdsMore: boolean
+  /**
+   * What the layer's background covers. Its `clips` are the ones that cut the
+   * layer and leave the cover whole.
+   */
+  stop: StopBox
+}
+
+/**
+ * Whether a cover paints under the opaque layer the stack stopped at, out of
+ * sight over the whole area. Both are placed in the stacking context around
+ * the ancestor they share, by `subjectKey`: the cover is under the layer when
+ * its key is lower, or when the keys are equal and it comes first. Two in the
+ * normal flow are not told apart, since blocks, floats and inline boxes paint
+ * there in passes the key does not hold.
+ *
+ * Answers no wherever the order or the hiding is not certain:
+ * - a value `subjectKey` does not know, or an element in the top layer;
+ * - equal keys with an `order` on either side, which moves what comes first;
+ * - a 3D context, which sorts by depth;
+ * - an animated element, a stacking context even while the animated value
+ *   computes to its initial one;
+ * - a `display` other than an ordinary block's: `contents` has no box to
+ *   raise, an inline or a table part ignores some of what makes a stacking
+ *   context, and a table part's background leaves the gaps between cells;
+ * - a cover that is no stacking context with something inside it, which may
+ *   paint at a place of its own over the layer;
+ * - a hidden layer, and one a `filter` or a `mix-blend-mode` between it and
+ *   the shared ancestor may let the cover through;
+ * - a layer whose background is not under the whole area (`stopHolds`).
+ */
+export function coverUnderStop(c: CoverAgainst, area: Rect): boolean {
+  if (c.transformStyles.length > 0) return false
+  if (c.animated) return false
+  if (!c.displays.every((d) => PLAIN_BOX.has(d))) return false
+  const both = [...c.cover, ...c.layer]
+  if (both.some((b) => sets(b, "top-layer"))) return false
+  const [cover] = c.cover
+  const [layer] = c.layer
+  if (cover === undefined || layer === undefined) return false
+  if (c.holdsMore && makesContext(cover) !== true) return false
+  if (layer.visibility !== "visible") return false
+  if (c.layer.some((b) => sets(b, "filter") || sets(b, "mix-blend-mode"))) {
+    return false
+  }
+  if (!stopHolds(c.stop, area)) return false
+  const mine = subjectKey(c.cover)
+  const theirs = subjectKey(c.layer)
+  if (mine === null || theirs === null) return false
+  const order = compare(mine, theirs)
+  if (order !== 0) return order < 0
+  return mine.layer !== FLOW && c.coverFirst && c.orders.length === 0
+}
+
+// Displays of a box that takes every property a stacking context comes from
+// and paints its background over all of it.
+const PLAIN_BOX = new Set([
+  "block",
+  "flow-root",
+  "list-item",
+  "flex",
+  "grid",
+  "inline-block",
+  "inline-flex",
+  "inline-grid",
+])
+
+const sets = (b: OrderBox, property: string): boolean =>
+  b.contextProps.some((s) => s.startsWith(`${property}:`))
 
 /**
  * Whether a box's padding box, cut by its rounded corners, holds the whole
