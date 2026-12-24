@@ -45,10 +45,27 @@ const SHAPES: Array<RegExp> = [
   ),
 ]
 
-/** Every file-and-name pointer in `text`, in order, with its line. */
-export function findSymbolRefs(text: string): Array<SymbolRef> {
+// A name that reads as code without backticks: a capital or an underscore
+// after its first letter, but not capitals alone, which may be an acronym
+// ("the CSS in a.ts").
+const CODE_NAME = String.raw`(?=[\w$]*(?:[a-z\d$][A-Z]|\w_\w))${SYMBOL}`
+const CODE_FILE = String.raw`(?:[\w.$-]+\/)*[\w$-][\w.$-]*\.(?:ts|tsx|mts|mjs|js)`
+
+// What code comments also write, where backticks may be missing and the file
+// may go by its bare name: SOME_NAME in file.ts, `NAME` in `file.ts`
+const CODE_SHAPE = new RegExp(
+  String.raw`(?<![\w$./-])(?:${BT})?(?<symbol>${CODE_NAME}|(?<=\x60)[A-Z][A-Z\d]+)(?![\w$])${CALL}(?:${BT})?${GAP}\bin\b${GAP}(?:${BT})?(?<path>${CODE_FILE})(?!\.?[\w/$-])`,
+  "g"
+)
+
+/**
+ * Every file-and-name pointer in `text`, the text of `file`, in order, with
+ * its line. Code files are also read for the looser shape their comments use.
+ */
+export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
   const found: Array<{ index: number; path: string; symbol: string }> = []
-  for (const shape of SHAPES) {
+  const shapes = file.endsWith(".md") ? SHAPES : [...SHAPES, CODE_SHAPE]
+  for (const shape of shapes) {
     for (const m of text.matchAll(shape)) {
       const { path, symbol } = m.groups as { path: string; symbol: string }
       found.push({ index: m.index, path, symbol })
@@ -66,6 +83,20 @@ export function findSymbolRefs(text: string): Array<SymbolRef> {
       path,
       symbol,
     }))
+}
+
+/**
+ * The files of `tracked` a pointer's `path` can mean: the file at that path,
+ * or else every file whose path ends in it, since comments often write only
+ * the file's name.
+ */
+export function filesNamed(
+  path: string,
+  tracked: Array<string>
+): Array<string> {
+  if (tracked.includes(path)) return [path]
+  const tail = `/${path.replace(/^(?:\.\.?\/)+/, "")}`
+  return tracked.filter((file) => `/${file}`.endsWith(tail))
 }
 
 /** Whether `path` names a tool config, whose settings are object keys. */

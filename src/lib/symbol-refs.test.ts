@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { declares, findSymbolRefs } from "./symbol-refs"
+import { declares, filesNamed, findSymbolRefs } from "./symbol-refs"
 
 describe("findSymbolRefs", () => {
   it.each([
@@ -27,21 +27,23 @@ describe("findSymbolRefs", () => {
       "List",
     ],
   ])("reads %s", (text, path, symbol) => {
-    expect(findSymbolRefs(text)).toEqual([{ line: 1, path, symbol }])
+    expect(findSymbolRefs(text, "docs/a.md")).toEqual([
+      { line: 1, path, symbol },
+    ])
   })
 
   it("reads a pointer wrapped onto the next line, in prose and in a comment", () => {
     const prose = "정본은\n`src/lib/a.ts` 의\n`strayClosingBraces` 주석이다."
-    expect(findSymbolRefs(prose)).toEqual([
+    expect(findSymbolRefs(prose, "docs/a.md")).toEqual([
       { line: 2, path: "src/lib/a.ts", symbol: "strayClosingBraces" },
     ])
     const comment =
       "// judged unsure (`MAYBE` in\n// src/lib/contrast-pseudo.ts)."
-    expect(findSymbolRefs(comment)).toEqual([
+    expect(findSymbolRefs(comment, "docs/a.md")).toEqual([
       { line: 1, path: "src/lib/contrast-pseudo.ts", symbol: "MAYBE" },
     ])
     const crlf = "// (`MAYBE` in\r\n// src/lib/contrast-pseudo.ts)."
-    expect(findSymbolRefs(crlf)).toHaveLength(1)
+    expect(findSymbolRefs(crlf, "docs/a.md")).toHaveLength(1)
   })
 
   it.each([
@@ -56,7 +58,56 @@ describe("findSymbolRefs", () => {
     ["a markdown file", "`Rounded` in `services/toss.md`"],
     ["a longer path that starts the same", "`a` in src/lib/a.tsx.bak"],
   ])("passes %s", (_, text) => {
-    expect(findSymbolRefs(text)).toEqual([])
+    expect(findSymbolRefs(text, "docs/a.md")).toEqual([])
+  })
+})
+
+describe("findSymbolRefs in a code file", () => {
+  const read = (text: string) => findSymbolRefs(text, "src/lib/z.ts")
+
+  it.each([
+    ["// GATE_STEPS in src/lib/a.ts.", "src/lib/a.ts", "GATE_STEPS"],
+    ["// SWATCH_LIMIT in b.ts (a cap)", "b.ts", "SWATCH_LIMIT"],
+    ["// `keyOf` in `c.ts`", "c.ts", "keyOf"],
+    ["// `EMPTY` in d.ts", "d.ts", "EMPTY"],
+    ["// see buildDoc() in `d.ts`", "d.ts", "buildDoc"],
+    ["// `CanvasPlan` in `prep/e.ts`", "prep/e.ts", "CanvasPlan"],
+    ["// `List` in `f.tsx`, readAll in\n// g.ts", "g.ts", "readAll"],
+  ])("reads %s", (text, path, symbol) => {
+    expect(read(text)).toContainEqual(expect.objectContaining({ path, symbol }))
+  })
+
+  it("reads a pointer both shapes match once", () => {
+    expect(read("// `EMPTY_CONTENT` in src/lib/a.ts")).toHaveLength(1)
+  })
+
+  it.each([
+    ["a plain word", "// the rule in src/lib/a.ts"],
+    ["a plain word at the start of a sentence", "// Constants in a.ts"],
+    ["an acronym without backticks", "// the CSS in a.ts"],
+    ["a member", "// doc.siteTokens in a.ts"],
+    ["a longer path that starts the same", "// keyOf in a.ts.bak"],
+    ["a markdown file", "// `PAST_TENSE` in audit-notes.md"],
+  ])("passes %s", (_, text) => {
+    expect(read(text)).toEqual([])
+  })
+
+  it("leaves the wider shape out of markdown", () => {
+    expect(findSymbolRefs("GATE_STEPS in a.ts", "docs/a.md")).toEqual([])
+  })
+})
+
+describe("filesNamed", () => {
+  const tracked = ["src/lib/a.ts", "scripts/a.ts", "src/lib/aa.ts", "b.ts"]
+  it.each([
+    ["src/lib/a.ts", ["src/lib/a.ts"]],
+    ["a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
+    ["./a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
+    ["lib/a.ts", ["src/lib/a.ts"]],
+    ["b.ts", ["b.ts"]],
+    ["c.ts", []],
+  ])("finds the files %s can mean", (path, files) => {
+    expect(filesNamed(path, tracked)).toEqual(files)
   })
 })
 
@@ -154,53 +205,63 @@ describe("declares", () => {
 // The checker's own files write example pointers to files that do not exist.
 const SELF = new Set(["src/lib/symbol-refs.ts", "src/lib/symbol-refs.test.ts"])
 
+const lsFiles = (...patterns: Array<string>) =>
+  execFileSync("git", ["ls-files", ...patterns], { encoding: "utf8" })
+    .split("\n")
+    .filter((file) => file !== "" && existsSync(file))
+const tracked = lsFiles()
+
+const problemsIn = (file: string, text: string) =>
+  findSymbolRefs(text, file).flatMap(({ line, path, symbol }) => {
+    const where = `${file}:${line}: \`${symbol}\` in ${path}`
+    const targets = filesNamed(path, tracked)
+    if (targets.length === 0)
+      return [`${where}: no such file; point at the file that declares it now`]
+    return targets.some((target) =>
+      declares(readFileSync(target, "utf8"), symbol, target)
+    )
+      ? []
+      : [`${where}: the file declares no such name; point at where it is now`]
+  })
+
 describe("the repository's file-and-name pointers", () => {
   it("each name the file it points at", () => {
-    const files = execFileSync(
-      "git",
-      [
-        "ls-files",
-        ".claude/rules",
-        ".claude/skills",
-        "docs",
-        "*.ts",
-        "*.tsx",
-        "*.js",
-        "*.mts",
-        "*.mjs",
-        "*.md",
-      ],
-      { encoding: "utf8" }
+    const files = lsFiles(
+      ".claude/rules",
+      ".claude/skills",
+      "docs",
+      "*.ts",
+      "*.tsx",
+      "*.js",
+      "*.mts",
+      "*.mjs",
+      "*.md"
+    ).filter(
+      (file) =>
+        !SELF.has(file) &&
+        !file.startsWith(".claude/worktrees/") &&
+        !file.startsWith(".claude/cache/") &&
+        !file.startsWith("services/")
     )
-      .split("\n")
-      .filter(
-        (file) =>
-          file !== "" &&
-          !SELF.has(file) &&
-          !file.startsWith(".claude/worktrees/") &&
-          !file.startsWith(".claude/cache/") &&
-          !file.startsWith("services/") &&
-          existsSync(file)
-      )
-    const refs = files.flatMap((file) =>
-      findSymbolRefs(readFileSync(file, "utf8")).map((ref) => ({
-        file,
-        ...ref,
-      }))
-    )
+    const texts = files.map((file) => ({
+      file,
+      text: readFileSync(file, "utf8"),
+    }))
     // Checked against something: the shapes still match what the files write.
-    expect(refs.length).toBeGreaterThan(30)
-    const problems = refs.flatMap(({ file, line, path, symbol }) => {
-      const where = `${file}:${line}: \`${symbol}\` in ${path}`
-      if (!existsSync(path))
-        return [
-          `${where}: no such file; point at the file that declares it now`,
-        ]
-      const source = readFileSync(path, "utf8")
-      return declares(source, symbol, path)
-        ? []
-        : [`${where}: the file declares no such name; point at where it is now`]
-    })
-    expect(problems).toEqual([])
+    expect(
+      texts.flatMap(({ file, text }) => findSymbolRefs(text, file)).length
+    ).toBeGreaterThan(30)
+    expect(texts.flatMap(({ file, text }) => problemsIn(file, text))).toEqual(
+      []
+    )
   }, 60_000)
+
+  it("fail when a comment without backticks keeps a moved name's old file", () => {
+    const comment = (path: string) =>
+      problemsIn("src/lib/z.ts", `// SWATCH_FILL_LIMIT in ${path} (a cap).`)
+    expect(comment("preview-validator-mockup.ts")).toEqual([])
+    expect(comment("preview-validator.ts")).toEqual([
+      expect.stringContaining("declares no such name"),
+    ])
+  })
 })
