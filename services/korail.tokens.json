@@ -623,7 +623,7 @@
     {
       "name": "box-shadow-sm",
       "value": "0 8px 12px -2px oklch(0.000 0.000 0 / 15%)",
-      "note": "슬라이드 화살표, 기차여행 비주얼 탭"
+      "note": "예매 메인의 할인상품 화살표, 기차여행 비주얼 탭"
     },
     {
       "name": "box-shadow-sm-md",

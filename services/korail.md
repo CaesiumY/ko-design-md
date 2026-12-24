@@ -223,7 +223,7 @@ rounded:
   border-radius-circle: 50%   # 원형 버튼
   border-radius-full: 2048px   # 알약 버튼, 셀렉트, 입력칸
 elevation:
-  box-shadow-sm: 0 8px 12px -2px oklch(0.000 0.000 0 / 15%)   # 슬라이드 화살표, 기차여행 비주얼 탭
+  box-shadow-sm: 0 8px 12px -2px oklch(0.000 0.000 0 / 15%)   # 예매 메인의 할인상품 화살표, 기차여행 비주얼 탭
   box-shadow-sm-md: 0 4px 16px -4px oklch(0.000 0.000 0 / 50%)   # 레이어 팝업
   box-shadow-md: 0 0 0 oklch(0.000 0.000 0 / 24%), 0 0 0 oklch(0.000 0.000 0 / 20%), 0 4px 4px oklch(0.000 0.000 0 / 16%)   # 마이페이지 카드, 기차여행 예매 카드, 예매 슬라이드 목록
   box-shadow-lg: 0 16px 24px -8px oklch(0.000 0.000 0 / 50%)   # 전체 메뉴 모달
@@ -567,7 +567,7 @@ Noto Sans KR 은 SIL Open Font License 1.1 로 배포된다 [src:17]. 보통 굵
 
 CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일체는 무료로 내려받아 쓸 수 있지만 판매와 유상 양도, 무단 배포가 금지된 서체이고 [src:16], 코레일2007은 본부와 부속기관 이름을 로고와 조합할 때 쓰는 서체다 [src:14]. 둘 다 수집한 화면의 글꼴로 관측되지 않았으므로 스택에 넣지 않고 불러오는 주소도 적지 않는다.
 
-단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 잰 것이다. 루트 글자가 18px 에서 14px 로 줄기 때문에 375 폭에서는 아래처럼 작아지고, 저작권 줄은 13px 그대로다 [src:1].
+단계 이름은 카탈로그가 붙인 것이고 값은 1440 폭에서 잰 것이다. 375 폭에서는 루트 글자가 18px 에서 14px 로 줄어, 대부분의 단계가 같은 비율로 작아진다 [src:1]. 제목 띠의 제목과 푸터 링크는 그 비율과 다르게 작아지고, 저작권 줄은 13px 그대로다 [src:1][src:2].
 
 | 단계 | 1440 | 375 | 출처 |
 | --- | --- | --- | --- |
@@ -586,7 +586,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 | `{typography.footer-link}` | 14px / 500 | 13px / 500 | [src:2][src:1] |
 | `{typography.copyright}` | 13px / 400 | 13px / 400 | [src:1] |
 
-주 메뉴는 `{typography.ticket-menu}` 와 `{typography.tour-menu}` 로 구역마다 크기가 다르고, 375 폭의 값은 관측되지 않았다 [src:1][src:8]. 여행상품 이름은 `{typography.paragraph}` 와 같은 값이다 [src:10]. 자간은 전체에 -0.05em 이고, 줄 높이는 기본 1.375, 문단 1.5 다 [src:1].
+주 메뉴는 `{typography.ticket-menu}` 와 `{typography.tour-menu}` 로 구역마다 크기가 다르고, 375 폭의 값은 관측되지 않았다 [src:1][src:8]. 여행상품 이름은 `{typography.paragraph}` 와 같은 값이다 [src:10]. 기본 자간은 -0.05em 이고, 줄 높이는 기본 1.375, 문단 1.5 다 [src:1].
 
 ## Spacing
 
@@ -604,7 +604,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ## Elevation & Depth
 
-깊이는 그림자보다 색 띠와 선이 만든다. 예매 화면에서 그림자가 잡힌 곳은 메인의 슬라이드 목록과 화살표이고 [src:1], 다른 여섯 예매 화면에서는 잡히지 않았다 [src:2][src:3][src:4][src:5][src:6][src:7]. 떠 있는 것에는 정도에 맞는 단계를 쓴다. 화살표는 `{elevation.box-shadow-sm}`, 기차여행 예매 카드는 `{elevation.box-shadow-md}`, 레이어 팝업은 `{elevation.box-shadow-sm-md}`, 전체 메뉴 모달은 `{elevation.box-shadow-lg}` 다 [src:1].
+깊이는 그림자보다 색 띠와 선이 만든다. 예매 화면에서 그림자가 잡힌 곳은 메인의 슬라이드 목록과 화살표이고 [src:1], 다른 여섯 예매 화면에서는 잡히지 않았다 [src:2][src:3][src:4][src:5][src:6][src:7]. 떠 있는 것에는 정도에 맞는 단계를 쓴다. 예매 메인의 할인상품 화살표는 `{elevation.box-shadow-sm}`, 기차여행 예매 카드는 `{elevation.box-shadow-md}`, 레이어 팝업은 `{elevation.box-shadow-sm-md}`, 전체 메뉴 모달은 `{elevation.box-shadow-lg}` 다 [src:1].
 
 모달 뒤에는 `{colors.background-shadow-normal}` 막을 깐다. 제목 띠의 흰 글자에는 `{elevation.text-shadow-md}` 글자 그림자가 붙는다 [src:1]. 인트로의 검색 카드는 이름 없는 그림자 `0px 2px 32px 0px oklch(0.414 0.025 282 / 17%)` 를 쓴다 [src:12].
 
@@ -763,7 +763,7 @@ height       41px
 
 ### button-arrow
 
-슬라이드를 넘기는 원형 버튼이다. 지름 36px, 반경 `{rounded.border-radius-circle}`, 테두리 1px `{colors.korail-gray-600}` 이다. 1240px 이하에서 28px, 768px 이하에서 24px 로 준다. 예매 메인의 할인상품 카드 옆 화살표는 테두리가 `{colors.korail-gray-1300}` 이다 [src:1].
+슬라이드를 넘기는 원형 버튼이다. 지름 36px, 반경 `{rounded.border-radius-circle}`, 테두리 1px `{colors.korail-gray-600}` 이다. 1240px 이하에서 28px, 768px 이하에서 24px 로 준다. 예매 메인의 할인상품 카드 옆 화살표는 테두리가 `{colors.korail-gray-1300}` 이고 `{elevation.box-shadow-sm}` 이 붙는다 [src:1].
 
 ### button-arrow-hover
 
