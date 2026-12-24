@@ -19,6 +19,7 @@
 // whatever the gates say.
 
 import { reviewLine } from "./local-review"
+import type { BranchMerge } from "./branch-merges"
 import type { LocalReview } from "./local-review"
 
 /** The remote branch a PR merges into, as `--base` names it. */
@@ -132,6 +133,13 @@ export interface PremergeIo {
   merge: (sha: string) => boolean
   /** Files left in conflict by the merge. */
   conflicts: () => Array<string>
+  /**
+   * The merge commits `head` has past `since`, each against the merge git
+   * makes of its parents; null when git could not list them.
+   */
+  branchMerges: (since: string, head: string) => Array<BranchMerge> | null
+  /** `git diff --stat` lines from `base` to the staged tree; null on failure. */
+  changes: (base: string) => Array<string> | null
   /** `git merge --abort`; false when it failed. */
   abortMerge: () => boolean
   /** Something that changes whenever pnpm-lock.yaml does; null when absent. */
@@ -214,6 +222,60 @@ function reviewRefusal(
   ]
 }
 
+/** The files the PR changes, for the reader to look over before merging. */
+function changeLines(changes: ReadonlyArray<string> | null): Array<string> {
+  if (changes === null) {
+    return [`${TAG} 이 PR 이 바꾸는 파일 목록을 읽지 못했다.`]
+  }
+  if (changes.length === 0) {
+    return [`${TAG} 기준과 견주어 이 PR 이 바꾸는 파일이 없다.`]
+  }
+  return [
+    `${TAG} 머지하면 바뀌는 파일이다. 이 PR 과 상관없는 것이 있는지 보라:`,
+    ...changes.map((line) => `  ${line.trim()}`),
+  ]
+}
+
+/**
+ * What to say about the branch's own merge commits, or nothing when each is
+ * the merge git makes of its parents, give or take the files in conflict. A
+ * warning and never a failure: a merge can differ on purpose.
+ */
+export function mergeWarnings(
+  merges: ReadonlyArray<BranchMerge> | null
+): Array<string> {
+  if (merges === null) {
+    return [
+      `${TAG} 브랜치의 머지 커밋을 읽지 못해, 기준의 변경을 빠뜨렸는지 보지 못했다.`,
+    ]
+  }
+  const lines: Array<string> = []
+  const unseen: Array<string> = []
+  for (const { sha, remerged } of merges) {
+    if (remerged === null) {
+      unseen.push(sha)
+      continue
+    }
+    const files = remerged.differs.filter(
+      (file) => !remerged.conflicts.includes(file)
+    )
+    if (files.length === 0) continue
+    lines.push(
+      `${TAG} 경고: 머지 커밋 ${sha} 에서, 충돌이 없는데도 git 이 합친 결과와 다른 파일이 있다. ` +
+        "합쳐 온 변경을 되돌렸을 수 있으니 확인하라(뒤 커밋에서 되살린 것도 나오고, 머지를 막지 않는다): " +
+        `git show --remerge-diff ${sha}`,
+      ...files.map((file) => `  ${file}`)
+    )
+  }
+  if (unseen.length > 0) {
+    lines.push(
+      `${TAG} 다시 합쳐 보지 못해, 기준의 변경을 빠뜨렸는지 보지 못한 머지 커밋이 있다` +
+        `(부모가 셋 이상이거나 git 이 2.38 보다 낮을 때 그렇다): ${unseen.join(", ")}`
+    )
+  }
+  return lines
+}
+
 /**
  * What the run concluded, as the lines to print last and the exit code.
  *
@@ -234,6 +296,8 @@ export function premergeVerdict(r: {
   restored: boolean
   /** What the remote reports for the base branch now; null when unknown. */
   remote: string | null
+  /** `git diff --stat` lines from the base to the merged tree; null unread. */
+  changes: ReadonlyArray<string> | null
 }): { code: number; lines: Array<string> } {
   const lines: Array<string> = []
   const moved = r.remote !== null && r.remote !== r.tested
@@ -275,6 +339,7 @@ export function premergeVerdict(r: {
   lines.push(
     `${TAG} 통과: 기준(${r.base.ref} = ${r.tested})을 합친 상태에서 검사를 모두 통과했고, ` +
       "원격의 기준도 그대로다. 이 기준으로 머지해도 된다.",
+    ...changeLines(r.changes),
     `${TAG} 검사한 커밋만 머지되게 하려면: gh pr merge --match-head-commit ${r.head}`
   )
   return { code: 0, lines }
@@ -374,6 +439,8 @@ export function runPremerge(
     )
   }
 
+  // Read before the gates run, so that nothing they write can show in it.
+  const changes = io.changes(tested)
   let gates: number | null = null
   let restored = true
   let lockChanged = false
@@ -434,7 +501,10 @@ export function runPremerge(
     gates,
     restored,
     remote: raw === null ? null : remoteCommit(raw, base.branch),
+    changes,
   })
+  // Down here rather than before the gates, whose output would bury it.
+  for (const line of mergeWarnings(io.branchMerges(tested, head))) out(line)
   for (const line of verdict.lines) out(line)
   return verdict.code
 }

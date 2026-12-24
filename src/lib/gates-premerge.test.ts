@@ -41,6 +41,8 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
       return true
     },
     conflicts: () => [],
+    branchMerges: () => [],
+    changes: () => [" src/a.ts | 2 +-", " 1 file changed"],
     abortMerge: () => {
       calls.push("abort")
       merging = false
@@ -274,6 +276,65 @@ describe("runPremerge", () => {
     expect(text).not.toContain("머지해도 된다")
   })
 
+  it("lists the files the PR changes right before the merge command, only on a pass", () => {
+    const { out } = harness()
+    const command = out.findIndex((line) => line.includes("gh pr merge"))
+    expect(out.slice(command - 2, command)).toEqual([
+      "  src/a.ts | 2 +-",
+      "  1 file changed",
+    ])
+    expect(harness({ gates: () => 1 }).text).not.toContain("src/a.ts")
+  })
+
+  it("reads those files from the merged tree, against the commit it merged", () => {
+    let merging = false
+    const asked: Array<string> = []
+    harness({
+      merge: () => (merging = true),
+      mergeHead: () => (merging ? BASE : null),
+      abortMerge: () => {
+        merging = false
+        return true
+      },
+      changes: (base) => {
+        asked.push(`${base} ${merging}`)
+        return []
+      },
+    })
+    expect(asked).toEqual([`${BASE} true`])
+  })
+
+  it("says so when the PR changes nothing, or its files cannot be read", () => {
+    const none = harness({ changes: () => [] })
+    expect(none.code).toBe(0)
+    expect(none.text).toContain("바꾸는 파일이 없다")
+    const unread = harness({ changes: () => null })
+    expect(unread.code).toBe(0)
+    expect(unread.text).toContain("파일 목록을 읽지 못했다")
+  })
+
+  it("warns of a merge commit that dropped changes, and keeps the exit code", () => {
+    const dropped = {
+      sha: NEWER,
+      remerged: { differs: ["src/b.ts"], conflicts: [] },
+    }
+    for (const gates of [0, 3]) {
+      const asked: Array<string> = []
+      const { code, text } = harness({
+        gates: () => gates,
+        branchMerges: (since, head) => {
+          asked.push(`${since}..${head}`)
+          return [dropped]
+        },
+      })
+      expect(code).toBe(gates)
+      expect(asked).toEqual([`${BASE}..${HEAD}`])
+      expect(text).toContain(`경고: 머지 커밋 ${NEWER}`)
+      expect(text).toContain("  src/b.ts")
+    }
+    expect(harness().text).not.toContain("경고")
+  })
+
   it("does not abort a merge git refused to start", () => {
     // Exit nonzero with no MERGE_HEAD: there is nothing to abort, and
     // `git merge --abort` would itself fail.
@@ -493,6 +554,15 @@ describe("runPremerge", () => {
       harness(leftover),
       harness({ lsRemote: () => `${NEWER}\trefs/heads/main` }),
       harness({ lsRemote: () => null }),
+      harness({ changes: () => [] }),
+      harness({ changes: () => null }),
+      harness({ branchMerges: () => null }),
+      harness({
+        branchMerges: () => [
+          { sha: NEWER, remerged: { differs: ["a.ts"], conflicts: [] } },
+          { sha: HEAD, remerged: null },
+        ],
+      }),
       harness({ localReview: () => null }),
       harness({
         localReview: () => {
@@ -529,6 +599,7 @@ describe("premergeVerdict", () => {
     gates: 0,
     restored: true,
     remote: BASE,
+    changes: [],
   }
 
   it("exits 0 only when the gates passed, the tree is back and the remote matches", () => {
