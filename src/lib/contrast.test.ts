@@ -3310,10 +3310,15 @@ const discUnder = (paint: RawLayer): Array<RawLayer> => [
   },
 ]
 
+const rootless = (level: number): Array<RawLayer> => [
+  { onWhite: grey(level).onWhite, onBlack: { r: 0, g: 0, b: 0 }, opacity: 1 },
+]
+
 /**
  * Lines named by what black body text reads on them alone: plain and gradient
  * lines, around each side of the 4.5:1 bar and inside its band. The "covered"
- * ones are held, as listed in `HELD`; the rest have no reason of their own.
+ * ones are held, as listed in `HELD`, and the "rootless" ones by their own
+ * stack; the rest have no reason of their own.
  */
 const GRID: Record<string, Array<RawLayer>> = {
   "plain 108": [grey(108)],
@@ -3339,6 +3344,10 @@ const GRID: Record<string, Array<RawLayer>> = {
   // is not their value, so one reading weak and one reading strong.
   "covered 90": [grey(90)],
   "covered 200": [grey(200)],
+  // Lines whose stack never reaches an opaque layer, reading the same two over
+  // the white it falls back to.
+  "rootless 90": rootless(90),
+  "rootless 200": rootless(200),
 }
 
 const HELD: Record<string, Array<Blocker>> = {
@@ -3447,6 +3456,8 @@ describe("adding a line can only lower a run's contrast", () => {
       "disc 255→100 under": "indeterminate", // as "gradient 255→100"
       "covered 90": "indeterminate",
       "covered 200": "indeterminate",
+      "rootless 90": "indeterminate",
+      "rootless 200": "indeterminate",
     })
   })
 
@@ -3481,6 +3492,19 @@ describe("adding a line can only lower a run's contrast", () => {
     expect([covered.verdict, covered.blockers]).toEqual([
       "indeterminate",
       ["overlay"],
+    ])
+  })
+
+  it("does not rank a line over a transparent root by the reading it has", () => {
+    const capped = gridRun(["plain 108", "rootless 90"])
+    expect([capped.verdict, capped.blockers]).toEqual(["fail", []])
+    expect(capped.ratio).toBeCloseTo(4.0, 2)
+    // 5.46:1 beside 12.55:1 over the white the stack falls back to: what is
+    // really behind that line is not known, so it could be the weakest.
+    const passing = gridRun(["plain 130", "rootless 200"])
+    expect([passing.verdict, passing.blockers]).toEqual([
+      "indeterminate",
+      ["root-transparent"],
     ])
   })
 })
