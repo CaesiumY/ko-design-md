@@ -1,3 +1,4 @@
+import { posix } from "node:path"
 import ts from "typescript"
 
 /**
@@ -89,18 +90,24 @@ export function findSymbolRefs(text: string, file: string): Array<SymbolRef> {
 }
 
 /**
- * The files among `files` a pointer's `path` can mean: the file at that path,
- * or, for a path that does not start at a code folder, every file whose path
- * ends in it, since comments often write only the file's name. A leading `./`
- * or `../` is dropped first. So a stale `a.ts` or `./a.ts` still passes when
- * another file of that name declares the symbol.
+ * The files among `files` a pointer's `path` can mean, written in the file
+ * `from`. A path that starts with `./` or `../` is read from the folder of
+ * `from`. Any other path is the file at that path from the root, or, when it
+ * does not start at a code folder, every file whose path ends in it, since
+ * comments often write only the file's name. So a stale `a.ts` still passes
+ * when another file of that name declares the symbol.
  */
-export function filesNamed(path: string, files: Array<string>): Array<string> {
-  if (files.includes(path)) return [path]
-  const bare = path.replace(/^(?:\.\.?\/)+/, "")
-  if (/^(?:src|scripts|e2e)\//.test(bare))
-    return files.includes(bare) ? [bare] : []
-  return files.filter((file) => `/${file}`.endsWith(`/${bare}`))
+export function filesNamed(
+  path: string,
+  files: Array<string>,
+  from: string
+): Array<string> {
+  const target = /^\.\.?\//.test(path)
+    ? posix.join(posix.dirname(from), path)
+    : path
+  if (files.includes(target)) return [target]
+  if (target !== path || /^(?:src|scripts|e2e)\//.test(path)) return []
+  return files.filter((file) => file.endsWith(`/${path}`))
 }
 
 /** Whether `path` names a tool config, whose settings are object keys. */

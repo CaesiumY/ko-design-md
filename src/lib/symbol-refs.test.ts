@@ -117,19 +117,29 @@ describe("filesNamed", () => {
   it.each([
     ["src/lib/a.ts", ["src/lib/a.ts"]],
     ["a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
-    ["./a.ts", ["src/lib/a.ts", "scripts/a.ts"]],
     ["lib/a.ts", ["src/lib/a.ts"]],
     ["b.ts", ["b.ts"]],
-    ["./b.ts", ["b.ts"]],
-    ["../../src/lib/a.ts", ["src/lib/a.ts"]],
     ["c.ts", []],
     ["x/scripts/d.ts", [".claude/skills/x/scripts/d.ts"]],
     ["scripts/d.ts", []],
-    ["./scripts/d.ts", []],
-    ["../../scripts/d.ts", []],
-    ["./scripts/a.ts", ["scripts/a.ts"]],
   ])("finds the files %s can mean", (path, files) => {
-    expect(filesNamed(path, tracked)).toEqual(files)
+    expect(filesNamed(path, tracked, "src/lib/z.ts")).toEqual(files)
+  })
+
+  it.each([
+    ["./a.ts", "src/lib/z.ts", ["src/lib/a.ts"]],
+    ["./a.ts", "src/z.ts", []],
+    ["./b.ts", "z.ts", ["b.ts"]],
+    ["../../scripts/a.ts", "src/lib/z.ts", ["scripts/a.ts"]],
+    [
+      "../scripts/d.ts",
+      ".claude/skills/x/t/z.ts",
+      [".claude/skills/x/scripts/d.ts"],
+    ],
+    ["../scripts/d.ts", "src/z.ts", []],
+    ["./src/lib/a.ts", "src/lib/z.ts", []],
+  ])("reads %s from the folder of %s", (path, from, files) => {
+    expect(filesNamed(path, tracked, from)).toEqual(files)
   })
 })
 
@@ -237,9 +247,11 @@ const repoFiles = lsFiles("--cached", "--others", "--exclude-standard")
 const problemsIn = (file: string, text: string) =>
   findSymbolRefs(text, file).flatMap(({ line, path, symbol }) => {
     const where = `${file}:${line}: \`${symbol}\` in ${path}`
-    const targets = filesNamed(path, repoFiles)
+    const targets = filesNamed(path, repoFiles, file)
     if (targets.length === 0)
-      return [`${where}: no such file; point at the file that declares it now`]
+      return [
+        `${where}: no such file (a path that starts with ./ or ../ is read from this file's folder); point at the file that declares it now`,
+      ]
     return targets.some((target) =>
       declares(readFileSync(target, "utf8"), symbol, target)
     )
