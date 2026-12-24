@@ -69,7 +69,7 @@ typography:
     fontWeight: 700
     lineHeight: 1.375
     letterSpacing: -0.05em
-  subtitle:
+  subtitle:   # 700 은 열차 조회의 제목. 공지사항의 제목은 600 으로 관측
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 20px
     fontWeight: 700
@@ -100,10 +100,10 @@ typography:
     lineHeight: 1.8462
     letterSpacing: -0.05em
   ## 버튼, 입력, 배지 (1440 폭)
-  button-lookup:
+  button-lookup:   # ≈ 1440 굵기 600 은 보드의 가정, 공개 출처 없음. 375 에서는 600 으로 관측
     fontFamily: '"Noto Sans KR", arial, sans-serif'
     fontSize: 21.9996px
-    fontWeight: 600   # ≈ 1440 굵기는 보드의 가정, 공개 출처 없음. 375 에서는 600 으로 관측
+    fontWeight: 600
     letterSpacing: -0.05em
   button-large:
     fontFamily: '"Noto Sans KR", arial, sans-serif'
@@ -604,7 +604,7 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ## Elevation & Depth
 
-깊이는 그림자보다 색 띠와 선이 만든다. 예매 화면에서 그림자가 잡힌 곳은 메인의 슬라이드 목록과 화살표이고, 다른 여섯 예매 화면에서는 잡히지 않았다 [src:1]. 떠 있는 것에는 정도에 맞는 단계를 쓴다. 화살표는 `{elevation.box-shadow-sm}`, 기차여행 예매 카드는 `{elevation.box-shadow-md}`, 레이어 팝업은 `{elevation.box-shadow-sm-md}`, 전체 메뉴 모달은 `{elevation.box-shadow-lg}` 다 [src:1].
+깊이는 그림자보다 색 띠와 선이 만든다. 예매 화면에서 그림자가 잡힌 곳은 메인의 슬라이드 목록과 화살표이고 [src:1], 다른 여섯 예매 화면에서는 잡히지 않았다 [src:2][src:3][src:4][src:5][src:6][src:7]. 떠 있는 것에는 정도에 맞는 단계를 쓴다. 화살표는 `{elevation.box-shadow-sm}`, 기차여행 예매 카드는 `{elevation.box-shadow-md}`, 레이어 팝업은 `{elevation.box-shadow-sm-md}`, 전체 메뉴 모달은 `{elevation.box-shadow-lg}` 다 [src:1].
 
 모달 뒤에는 `{colors.background-shadow-normal}` 막을 깐다. 제목 띠의 흰 글자에는 `{elevation.text-shadow-md}` 글자 그림자가 붙는다 [src:1]. 인트로의 검색 카드는 이름 없는 그림자 `0px 2px 32px 0px oklch(0.414 0.025 282 / 17%)` 를 쓴다 [src:12].
 
@@ -869,7 +869,7 @@ hover 와 focus 에서 테두리는 `{colors.korail-gray-600}`, 바탕은 `{colo
 
 ### title-band-ticket
 
-예매 구역 안쪽 화면의 제목 띠다. 예매 첫 화면에는 없다 [src:2].
+예매 구역 안쪽 화면의 제목 띠다. 예매 첫 화면에는 없다 [src:1][src:2].
 
 ```text
 background    {colors.korail-ticket-primary}

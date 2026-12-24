@@ -278,7 +278,8 @@
       "size": "20px",
       "weight": 700,
       "lineHeight": "1.375",
-      "tracking": "-0.05em"
+      "tracking": "-0.05em",
+      "note": "700 은 열차 조회의 제목. 공지사항의 제목은 600 으로 관측"
     },
     {
       "name": "body",
@@ -312,7 +313,8 @@
       "name": "button-lookup",
       "size": "21.9996px",
       "weight": 600,
-      "tracking": "-0.05em"
+      "tracking": "-0.05em",
+      "note": "≈ 1440 굵기 600 은 보드의 가정, 공개 출처 없음. 375 에서는 600 으로 관측"
     },
     {
       "name": "button-large",
