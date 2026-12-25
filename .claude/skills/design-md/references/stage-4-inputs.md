@@ -2,7 +2,7 @@
 
 ### Workflow check, before Stage 4a
 
-Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
+Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once per session, right after the cache exists, that this session can run one. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
 
 ### Stage 4a — Logo asset resolution
 
