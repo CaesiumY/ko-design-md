@@ -53,7 +53,12 @@ describe("mixedRuleChange", () => {
       "package.json",
       ".github/workflows/ci.yml",
       ".claude/skills/design-md/scripts/a.mjs",
+      ".claude/skills/use-design-md/SKILL.md",
       "src/docs/a.md",
+      "src/.claude/a.md",
+      "docs-old/a.md",
+      ".claude-plugin/README.md",
+      ".github/PULL_REQUEST_TEMPLATE.md.bak",
     ]) {
       expect(mixedRuleChange(["CLAUDE.md", file], []), file).toEqual({
         rules: ["CLAUDE.md"],

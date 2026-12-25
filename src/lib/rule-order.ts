@@ -10,10 +10,11 @@ const RULE_FILE =
 /**
  * Documents a rule change rewrites with it, since they repeat the rule: root
  * `.md` files, `docs/`, the PR template, the agents and skills. One that leans
- * on a rule not yet on main goes unwarned.
+ * on a rule not yet on main goes unwarned. The use-design-md skill is content,
+ * since the site serves it.
  */
 const RULE_COPY =
-  /^(?:[^/]+\.md$|docs\/|\.github\/PULL_REQUEST_TEMPLATE\.md$|\.claude\/.*\.md$)/
+  /^(?:[^/]+\.md$|docs\/|\.github\/PULL_REQUEST_TEMPLATE\.md$|\.claude\/(?!skills\/use-design-md\/).*\.md$)/
 
 /** A line of a commit message, with a reason after the name. */
 const TRAILER = /^Rules-With-Content:[ \t]*\S/m
