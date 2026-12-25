@@ -934,8 +934,8 @@ const branches = (e: ts.Expression): Array<string | undefined> =>
 
 /**
  * Agent calls that do not name one of `types`, the agent definitions that
- * list their tools. An agent without one starts with the description of every
- * tool its session has.
+ * list their tools, or that name a type twice, where the last one wins. An
+ * agent without one starts with the description of every tool its session has.
  */
 export function agentTypeProblems(
   source: string,
