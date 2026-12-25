@@ -437,7 +437,7 @@ border 만 선언하므로 후보가 각각 하나로 CSS 에서 확정된다.
 **참고 열은 갱신이 강제되지 않으므로 낡을 수 있다.** 마지막으로 전수 갱신한 것은
 2026-12-19 이다(run `50509448701`). 게이트는 warn 행에도 붙여넣을 줄을 출력하므로, 낡은 것을 보면 그 줄로
 갱신하면 된다. 이미 분류된 항목의 `fail`, `borderline`, `indeterminate` 을 바꾸면(텍스트·비텍스트 모두) 그 수를 낸 CI
-run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run 은 브랜치에 최신 main 을 합쳐 push 한 뒤의 것이어야 한다** — CI 는 브랜치를 그때의 main 과 합쳐 재므로, 명령은 `origin/main` 을 받아 와 HEAD 에 없으면 아무것도 쓰지 않고 멈춘다(다른 브랜치 위에 쌓은 브랜치는 `--base origin/<그 브랜치>`). 기준은 명령을 돌리는 순간의 `origin/main` 이라, CI run 뒤에 main 이 움직이면 그 run 이 맞아도 멈춘다. 그때는 다시 합쳐 push 하고 새 run 으로 돌린다. 반대로 합치기 전 run 의 번호를 넘기는 것은 막지 못한다. `--base` 가 그 PR 의 실제 base 인지도 확인하지 않으므로, 다른 브랜치를 넘기면 검사는 의미가 없다. 명령이 막지 못하는 이 둘을 대신 알리려고 `contrast` 잡은 PR run 마다 head 가 base 보다 뒤처졌는지 GitHub 에 묻고, 뒤처졌으면 그 run 으로 다시 쓰면 안 된다고 찍는다(게이트가 실패한 run 은 오류 줄, 통과한 run 은 경고 줄). 같은 PR 에서 다시 기록을 되풀이하면 재집계 목록에 이 브랜치에만 기록한 앞 run 이 남을 수 있어, 명령이 남은 일로 그것을 지우라고 찍는다. 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)만 바꾼 PR 도
+run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run 은 지금 HEAD 의 파일을 그대로 잰 것이어야 한다.** CI 는 브랜치를 그때의 base(대개 main)와 합쳐 재므로, 브랜치에 최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. `contrast` 잡은 잰 커밋과 그 트리, 부모 커밋을 산출물의 `contrast-commit.json` 에 적고, 명령은 그 트리가 HEAD 의 트리와 같을 때만 쓴다. 트리가 같으면 run 뒤에 main 이 움직였어도 쓰고, `--from` 폴더도 같은 기록으로 네트워크 없이 판정한다. main 에 push 한 뒤의 run 은 합치지 않고 그 커밋을 재므로 그 커밋의 트리로 본다. 다르면 아무것도 쓰지 않고 까닭을 찍으며 멈춘다. HEAD 가 아닌 커밋을 잰 run(main 을 합치기 전의 run, 그 뒤에 커밋을 더한 경우, 다른 브랜치의 run)이면 HEAD 를 push 해 새 run 을 받고, HEAD 에 없는 main 의 변경과 합쳐 잰 run 이면 main 을 합쳐 push 해 새 run 을 받는다. 그 기록이 없는 옛 산출물도 막는데, 옛 run 을 다시 돌려도 기록은 생기지 않으므로 새로 push 한 run 을 쓴다. 명령이 보지 못하는 것이 둘 있다. 산출물에는 run 번호가 없어 `--from` 폴더가 넘긴 번호의 것인지는 확인하지 않고, 커밋하지 않은 변경도 보지 않는다. `contrast` 잡은 PR run 마다 head 가 base 보다 뒤처졌는지도 GitHub 에 물어, 뒤처졌으면 산출물을 받기 전에 알 수 있게 그 run 으로 다시 쓰면 안 된다고 찍는다(게이트가 실패한 run 은 오류 줄, 통과한 run 은 경고 줄). 같은 PR 에서 다시 기록을 되풀이하면 재집계 목록에 이 브랜치에만 기록한 앞 run 이 남을 수 있어, 명령이 남은 일로 그것을 지우라고 찍는다. 분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)만 바꾼 PR 도
 그 PR 의 CI run 으로 같은 명령을 돌린다(「발행색끼리의 경계선」 절 끝). 산출물을 받기 전에 묻고, 이 표와
 `BASELINE_TABLE`, 아래 두 분류표, 「유보 사유」의 표와 보류 행 수 줄, 분류 run 기록(`src/lib/contrast-classified-run.json`),
 분류표 절의 run 번호를 그 run 으로 함께 다시 쓴다(「게이트는 이것을 어떻게 다루나」). 이 문단의 날짜와 run 처럼
@@ -885,7 +885,7 @@ class101, lg-electronics, line-design-system, ridi 의 행이 늘었다. 그 run
 경계선이 모두 0 인 항목도 표에 없다.
 
 ```bash
-# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다. 최신 main 을 합쳐 push 한 뒤의 run — 「슬러그별 총계」 절)
+# 기록을 그 run 으로 다시 쓴다(산출물을 받기 전에 묻는다. HEAD 의 파일을 그대로 잰 run — 「슬러그별 총계」 절)
 pnpm audit:contrast:rebaseline <run id>
 # 표와 허용폭 띠(`readings …` 줄)를 찍어 보기만 한다
 gh run download <run id> -n contrast-report -D <폴더>
@@ -1039,7 +1039,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 
 **두 표는 기록된 총계 표와 묶여 있다.** 슬러그·종류마다 이 절 표의 `total` 은 총계 표의 `borderline` 을,
 다음 절 표의 `total` 은 `fail` 을 두 테마 합으로 같아야 한다(`contrast-baseline-corpus.test.ts`). 텍스트 수를
-움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) — 텍스트
+움직이는 PR 은 총계 표를 낸 같은 run 으로 `pnpm audit:contrast:rebaseline` 을 돌려 두 표를 함께 바꾼다(HEAD 의 파일을 그대로 잰 run 이어야 한다 — 「슬러그별 총계」 절) — 텍스트
 `fail`·`borderline` 은 게이트가 정확값으로 강제하므로, 갱신하지 않으면 게이트나 이 테스트 중 하나가 막는다.
 **비텍스트 행은 그렇지 않다.** 비텍스트 `fail`·`borderline` 은 총계 표의 참고 열(「슬러그별 총계」 절의 열별 게이트 표 — 어긋나면
 warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행은 그 참고 열과 같게만 묶여 있어 그 열과 함께 낡을
@@ -1265,7 +1265,7 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
 위 「남은 오탐 유형」 네 가지는 이렇게 간다 — 단일 구분자 문자와 투명도 상태 시연 라벨은 **둠**, 클래스로만 표현한
 비활성 시연은 **선언**, 비텍스트의 장식 부품은 이 절의 범위 밖(비텍스트)이다.
 
-고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려(최신 main 을 합쳐 push 한 뒤의 run 이어야 한다 — 「슬러그별 총계」 절) 총계 표, 위 두
+고친 PR 은 그 CI `contrast` 잡의 run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌려(HEAD 의 파일을 그대로 잰 run 이어야 한다 — 「슬러그별 총계」 절) 총계 표, 위 두
 분류표, 「유보 사유」 표를 함께 다시 쓴다(위 「게이트는 이것을 어떻게 다루나」). 줄어든 미달이 판정만 바뀐 것이 아니라 실제 수정의 결과임은 그 PR 에서 행의
 수정 전/후 비율로 보인다.
 
