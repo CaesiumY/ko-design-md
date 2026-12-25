@@ -249,7 +249,7 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 측정기 고장 1 · 인자 오류 2 다(정의는 `scripts/audit-contrast.ts`).
 
 **총계 표를 갱신하는 PR 은 발행색 분류표와 보류 사유 표도 함께 다시 낸다** — 그 CI run 번호로
-`pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 이어야 하고, 그 main 이 HEAD 에 없으면 멈춘다. 쌓은 브랜치는 `--base origin/<그 브랜치>`, 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
+`pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
 기록을 그 run 으로 다시 쓴다(어긋나면 `pnpm test` 가 막고, 실패 메시지가 이 명령을 가리킨다). 날짜가 붙은 자리(총계 문장의 날짜와 run, 재집계 날짜)는
 명령이 그 run 이 만들어진 날을 알 수 있으면 직접 쓴다. 날짜가 붙은 재집계 목록에는 날을 알고 허용폭 읽기가 그 목록이 말하는 모양일 때만 그 run 을
 덧붙인다. `docs/preview-contrast-baseline.md` 나 `BASELINE_TABLE` 의 글자가 바뀌었으면(새 run 이면 표가 같아도 run 번호 자리가 바뀐다) 쓰지 못한 날짜 자리와 사람이 쓸

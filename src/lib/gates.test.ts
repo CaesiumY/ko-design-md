@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   GATE_STEPS,
+  LOCAL_STEPS,
   argsMismatch,
   ciPreBuildSteps,
   parseGatesArgs,
@@ -400,15 +401,21 @@ describe("ciPreBuildSteps outside the steps", () => {
 })
 
 describe("parseGatesArgs", () => {
-  it("runs GATE_STEPS as they are, stopping at the first failure, with no arguments", () => {
-    expect(parseGatesArgs([])).toEqual({ steps: GATE_STEPS, keepGoing: false })
+  const ALL = [...GATE_STEPS, ...LOCAL_STEPS]
+
+  it("runs CI's steps and then the local ones, stopping at the first failure, with no arguments", () => {
+    expect(parseGatesArgs([])).toEqual({ steps: ALL, keepGoing: false })
   })
 
   it("points the branch checks at a ref given with --base, CI's HEAD~1 fallback among them", () => {
     for (const ref of ["origin/claude/x", "HEAD~1"]) {
       const got = parseGatesArgs(["--base", ref])
       expect(got?.keepGoing).toBe(false)
-      for (const script of ["check:last-updated", "check:rule-copies"]) {
+      for (const script of [
+        "check:last-updated",
+        "check:rule-copies",
+        "check:rule-order",
+      ]) {
         expect(
           got?.steps.find((s) => s.script === script)?.args,
           script
@@ -419,7 +426,7 @@ describe("parseGatesArgs", () => {
 
   it("keeps going past failures with --keep-going, before or after --base", () => {
     expect(parseGatesArgs(["--keep-going"])).toEqual({
-      steps: GATE_STEPS,
+      steps: ALL,
       keepGoing: true,
     })
     for (const argv of [
@@ -540,8 +547,14 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
     ).toBeNull()
   })
 
+  it("keeps the local steps out of CI's build job", () => {
+    for (const { script } of LOCAL_STEPS) expect(ci).not.toContain(script)
+  })
+
   it("names only scripts that package.json defines", () => {
-    const missing = GATE_STEPS.filter((s) => !(s.script in pkg.scripts))
+    const missing = [...GATE_STEPS, ...LOCAL_STEPS].filter(
+      (s) => !(s.script in pkg.scripts)
+    )
     expect(missing.map((s) => s.script)).toEqual([])
   })
 
