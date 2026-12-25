@@ -322,6 +322,8 @@ When to decompose:
 
 State variants (`-active`, `-focus`, `-disabled`) also live as their own entries when they have distinct token references (e.g. `button-primary-active` shifts to `{colors.primary-60}` fill).
 
+**Give a `###` only to what can be drawn:** a component, a variant or a state. The preview marks the element that draws each `###` entry (ADR 0025), so a heading with nothing to draw warns on each measured preview pass and spends the author's passes with nothing to fix. Shared conventions (a size ladder, a common focus treatment), measurement tables, the package token table and coverage lists are not components: put them in the section's body before the first `###`, or in the section they belong to (type measurements in `## Typography`). A heading that groups several components is outside this rule.
+
 Use the same names in the frontmatter `components:` map, so a `###` entry and its map row are found by one name. Rows keyed by a published package path pair their colours with the body's package token table and their other values with that component's `###` entry instead (the exception under "Variants are flat names").
 
 ## Optional sections (recommended)

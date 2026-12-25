@@ -147,6 +147,8 @@ components:
 ## Components
 
 <!-- 기능이 다른 변형과 의미 있는 상태는 각각 ### 로 분해한다.
+     ### 는 그릴 수 있는 컴포넌트에만 쓴다. 공통 규칙, 측정 표, 패키지 토큰 표는 첫 ### 앞의
+     본문이나 맞는 다른 절에 둔다(stitch-format.md "Component variant decomposition").
      프로즈에서 토큰을 가리킬 때는 {group.name} 형식을 쓰고, 가리키는 키는 frontmatter 에
      선언돼 있어야 한다(`unresolved-token-ref`). -->
 
