@@ -15,6 +15,7 @@ import {
   parsePremergeArgs,
   runPremerge,
 } from "../src/lib/gates-premerge"
+import { packagesOutside } from "../src/lib/linked-packages"
 import { readLocalReview } from "../src/lib/local-review"
 
 const premerge = parsePremergeArgs(process.argv.slice(2))
@@ -60,7 +61,7 @@ function github(path: string): unknown {
 
 // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
 // only a shell resolves. The variable pieces are a commit id `git rev-parse`
-// printed and the flag parsePremergeArgs admitted.
+// printed, the flag parsePremergeArgs admitted and runPremerge's own arguments.
 function pnpm(command: string): number | null {
   return spawnSync(`pnpm ${command}`, { stdio: "inherit", shell: true }).status
 }
@@ -97,7 +98,8 @@ const code = runPremerge(
             .update(readFileSync("pnpm-lock.yaml"))
             .digest("hex")
         : null,
-    install: () => pnpm("install --frozen-lockfile"),
+    packagesOutside: () => packagesOutside(process.cwd()),
+    install: (args) => pnpm(`install ${args.join(" ")}`),
     // As its own process, not `runGates` in this one: the step list has to be
     // the merged tree's, and this process loaded the branch's before the merge.
     gates: (gatesArgs) => pnpm(`run gates ${gatesArgs.join(" ")}`),
