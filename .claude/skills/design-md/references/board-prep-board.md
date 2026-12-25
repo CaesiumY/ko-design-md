@@ -17,6 +17,9 @@
 | `board-prep/board-brief/brief.md` | 보드 명세 에이전트 | 보드 명세. 절 (1)~(7) |
 | `board-prep/board-brief/artboards.json` | `pnpm board-prep:board-list` | 아트보드 워크플로의 인자. 등급별 장 목록 |
 | `board-prep/board-brief/layout.json` | `pnpm board-prep:board-list` | 캔버스 자리 놓기의 줄 계획(`--layout`) |
+| `board-prep/board-brief/artifact.json` | `pnpm board-prep:pictures canvas` | 보드의 비공개 캔버스 주소. 그림을 올리고 보드를 게시하는 곳 |
+| `board-prep/board-brief/assets.md` | `pnpm board-prep:pictures` | 올린 그림의 주소 표. 형식 규칙 9번의 자산 표 |
+| `board-prep/board-brief/assets-old.md` | `pnpm board-prep:pictures replace` | 열리지 않는 캔버스의 주소 표. 캔버스를 바꾸는 동안에만 있다 |
 | `board-prep/board-src/project/{name}.dc.html`           | 아트보드를 쓰는 에이전트       | 아트보드 한 장. 형식은 아래 「아트보드 형식」 |
 | `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
 | `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
@@ -42,11 +45,12 @@ Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다
 
 1. 워크플로 `board-prep-brief` 를 부른다(아래 「보드 명세와 결정 후보」). 표지는 `board-brief/artboards.json` 이다. 그 파일이 있으면 건너뛴다.
 2. 장 목록 검사가 워크플로 안에서 통과하지 못했으면 메인 대화가 `pnpm board-prep:board-list` 를 다시 돌려 막힌 줄을 사용자에게 보이고 멈춘다(캐시는 남긴다).
-3. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
-4. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 3 을 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
-5. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
-6. 검수와 수정을 막는 지적이 없어질 때까지 돈다(아래 「검수와 수정」).
-7. 보드를 게시한다(아래 「게시」).
+3. 캔버스를 만들고 그림을 올려 주소 표를 쓴다(아래 「그림 올리기」). 장을 이미 모두 그렸으면 건너뛴다(`board-brief/assets-old.md` 가 있으면 건너뛰지 않고 「적어 둔 캔버스가 열리지 않을 때」를 이어 간다).
+4. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
+5. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 4 를 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
+6. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
+7. 검수와 수정을 막는 지적이 없어질 때까지 돈다(아래 「검수와 수정」).
+8. 보드를 게시한다(아래 「게시」).
 
 워크플로는 환경 시험과 같이 이름으로 부르고, `not found` 로 거절되면 `scriptPath` 로 부른다. 호출이 거절되거나 오류로 끝나면 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다). 이 모든 단계의 로컬 파일은 항목별 캐시에만 쓴다. 승인 전에는 `services/` 와 `public/` 에 아무것도 쓰지 않는다.
 
@@ -102,11 +106,49 @@ Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache
 
 목록 자리에는 `artboards.json` 의 같은 이름의 목록을 그대로 넣는다.
 
+## 그림 올리기
+
+아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 무엇이 남았는지는 이 명령이 말한다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:pictures next --cache "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+1. `NO_CANVAS` 가 나오면(표에 이미 줄이 있으면 아래 「적어 둔 캔버스가 열리지 않을 때」의 마지막 문단을 따른다) 캔버스를 만들고 바로 그 주소를 남긴다. `CANVAS <주소>` 가 나오면 만들지 않고 그 캔버스를 쓴다. 디자인 아티팩트 타입은 주소나 id 를 박지 않고, 부를 때마다 `Artifact` 도구의 타입 목록에서 디자인 캔버스(`.dc.html` 아트보드와 `canvas.json` 을 받는 타입)를 찾는다. 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+2. `UPLOAD <그림>` 줄마다 그 파일(항목별 캐시 기준 경로)을 캔버스에 자산으로 올리고, 다음 그림을 올리기 전에 돌려받은 주소(`/_blob/<id>`)를 표에 더한다. 한꺼번에 올리지 않는 것은, 중간에 끊겨도 올린 것이 표에 남게 하려는 것이다.
+3. `next` 를 다시 불러 남은 줄이 없는지 보고, 표의 주소가 모두 열리는지 캔버스의 자산 목록으로 확인한다. 열리지 않는 그림은 다시 올리고 `add` 를 다시 부른다. 그 그림의 줄이 새 주소로 바뀐다. 자산 목록으로 주소마다 그 줄의 그림이 맞는지도 본다. `add` 는 내용이 다른 그림의 줄에 이미 있는 주소만 거절하고, 처음 적는 주소가 어느 그림의 것인지는 알지 못한다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:pictures canvas --cache "${repo_root}/.claude/cache/design-md/{slug}" --url "<캔버스 주소>"
+cd "${repo_root}" && pnpm board-prep:pictures add --cache "${repo_root}/.claude/cache/design-md/{slug}" --file "<그림>" --address "<돌려받은 주소>"
+```
+
+- **캔버스를 만들 수 없을 때.** `Artifact` 도구가 없거나 타입 목록에 디자인 캔버스가 없으면 이 단계를 건너뛰고 그림 없이 그린다. 로컬 그림 경로를 아트보드에 쓰지 않는다. 형식 검사가 막는다.
+- **올리지 못한 그림.** 두 번 올려도 거절되는 그림은 표에 적지 않고 넘어간다.
+
+두 경우 모두 빠진 그림을 `pnpm board-prep:approve ask` 가 `NO_PICTURE` 줄로 찍고, 승인 화면이 사용자에게 알린다. 이 줄은 표만 본다. 그림 없이 일부 장을 그린 뒤 다시 부른 실행에서 그림을 올리면, 먼저 그린 장에 그림이 없어도 찍지 않는다.
+
+**적어 둔 캔버스가 열리지 않을 때.** 지워졌거나 접근을 잃은 캔버스는 이 순서로 바꾼다. 「게시」에서 알게 된 때도, 장을 이미 그린 때도 같다.
+
+1. 새 캔버스를 만들고 `pnpm board-prep:pictures replace` 를 `canvas` 와 같은 인자로 불러 그 주소를 적는다. 옛 표의 줄은 `board-brief/assets-old.md` 끝으로 옮겨지고 표가 빈다. 새 캔버스를 만들 수 없으면 바꾸지 않는다. 남은 장은 지금 표로 그리고, 보드는 「게시」의 이미지로 보인다.
+2. 이 절 첫머리의 2번과 3번대로 그림을 모두 다시 올린다.
+3. 이미 그린 장이 있으면, `assets-old.md` 와 새 표에서 같은 「그림」의 줄을 짝지어 그 장에 적힌 옛 주소를 새 주소로 모두 바꾼다. 새 표에 없는 그림은 장에서 뺀다(`NO_PICTURE` 줄이 사용자에게 알린다).
+4. `assets-old.md` 의 주소를 그린 장 모두에서 글자로 찾아, 하나도 남지 않을 때까지 3번을 한다. 로컬 렌더는 펼쳐지지 않은 `<sc-if>` 처럼 화면에 뜨지 않은 자리의 옛 주소를 알리지 못한다. 그다음 그린 장 모두에 아트보드 형식 검사와 로컬 렌더를 다시 돌리고, 깨끗하면 `assets-old.md` 를 지운다.
+
+다시 부른 실행에 `assets-old.md` 가 있으면 바꾸기가 끝나지 않은 것이다. 적힌 캔버스가 열리면 2번부터, 열리지 않으면 1번부터 한다. `artifact.json` 만 없고 표에 줄이 있으면, 그 캔버스의 링크를 알고 열릴 때는 `canvas` 로 다시 적고(표는 남는다) 아니면 1번부터 한다. 이미 새 캔버스를 만들어 `canvas` 로 적었다면 그 주소로 `replace` 를 부른다.
+
+종료 코드의 뜻:
+
+- **0** — `next`: 캔버스가 있고 모든 그림이 표에 있다. `canvas`, `replace`, `add`: 적었다.
+- **4** — `next`: 할 일이 남았다. 찍힌 줄을 한다.
+- **2** — 잘못 불렀다. `canvas` 에 이미 적힌 것과 다른 캔버스를 줬거나, 캔버스를 적기 전에 `add` 를 불렀거나, `next` 가 다루는 그림이 아니거나, 올린 자산 주소가 아니거나, 그 주소가 내용이 다른 그림의 줄에 이미 있는 경우도 여기에 든다. 아무것도 쓰지 않는다. 메시지가 이유를 말한다.
+- **1** — 스크립트가 실패했다.
+
 ## 게시
 
-보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 디자인 아티팩트 타입은 주소나 id 를 박지 않고, 부를 때마다 `Artifact` 도구의 타입 목록에서 디자인 캔버스(`.dc.html` 아트보드와 `canvas.json` 을 받는 타입)를 찾는다. 그 타입으로 아티팩트를 만들고 `board-src/project/` 의 파일을 같은 경로로 모두 올린다. 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 캔버스는 보드마다 하나다. `board-brief/artifact.json` 에 주소가 있으면 그 캔버스에 올리고, 그 캔버스가 열리지 않으면 「그림 올리기」의 「적어 둔 캔버스가 열리지 않을 때」대로 바꾼 뒤 올린다. 주소가 없고 표에도 줄이 없으면 「그림 올리기」 1번대로 만들어 주소를 남긴 뒤 올린다. 이 파일이 없어도 이 보드를 이미 게시한 링크를 알고 그 링크가 열리면, 새로 만들지 않고 그 주소를 `canvas` 로 남긴다. 링크를 모르는데 표에 줄이 있으면 열리지 않는 캔버스처럼 바꾼다. `board-src/project/` 의 파일을 같은 경로로 모두 올리고, 공유 범위는 바꾸지 않는다(만든 사람만 본다).
 
-올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다.
+올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다. 「그림 올리기」에서 올린 자산은 보드 파일이 아니므로 받지 않는다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:approve published --cache "${repo_root}/.claude/cache/design-md/{slug}" --from "${repo_root}/.claude/cache/design-md/{slug}/board-prep/published"
@@ -127,7 +169,7 @@ cd "${repo_root}" && pnpm board-prep:approve ask --cache "${repo_root}/.claude/c
 cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}" --change "<id>=<key>,<id>=<key>"
 ```
 
-`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
+`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 주소 표에 없어 보드에 실을 수 없던 그림은 하나마다 `NO_PICTURE` 줄로 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
 
 **로고 결정.** 로고를 승인에서 고르는 항목은 결정 후보에 id 가 `logo` 인 결정이 있어야 한다. 선택지마다 `file` 칸에 `board-prep/logo/index.json` 이 적은 후보 파일(캐시 기준 경로)을 단다. 후보가 하나뿐이면 선택지도 하나여도 된다(다른 결정은 둘 이상). 정책 판정은 `SKILL.md` 의 Logo candidates 단락대로다. `pnpm board-prep:board-list` 는 이 결정이 없거나 후보가 아닌 파일을 단 선택지를 `BLOCK` 으로 막고, `ask` 와 `answer` 는 같은 경우에 종료 2 로 거절한다. `ask` 는 로고 선택지의 `OPTION` 줄 끝에 그 파일의 경로를 붙여, 표와 함께 그림을 보일 수 있게 한다. `answer` 가 승인을 쓰면 고른 로고 파일을 `LOGO` 줄로 찍는다. 그 파일이 `logo_asset_path` 가 되고 Stage 4a 의 1단계가 그때 공개 폴더에 놓는다.
 
@@ -216,7 +258,7 @@ Main: taller=0 wider=0 clipped=0 overlaps=0 brokenImg=0 holes=0 err=0
 - `wider` — 내용이 루트보다 옆으로 몇 px 넘쳤는가.
 - `clipped` — 잘린 요소 수. 루트 밖으로 나갔거나, 자리를 잡아 주는 상자(보통은 부모, `position: absolute` 는 가장 가까운 위치 지정 조상, `position: fixed` 는 아래 같은 조상이 없으면 루트) 가운데 넘침을 숨기는 것(`overflow` 가 `visible` 이 아니거나, `contain: paint` 나 `content-visibility` 로 그림을 가두는 것)에 1px 넘게 가린 요소와 글자다. 잘린 요소나 글자가 잘린 요소 안의 요소는 따로 세지 않는다. 그 안에서 다른 상자에 잘린 것도 바깥 요소를 고치며 함께 보게 된다. 루트에 바로 든 글이 잘린 것만은 예외로, 그 안의 잘림을 따로 센다.
 - `overlaps` — 서로 다른 요소의 글자 줄이 가로와 세로 모두 2px 넘게 겹친 쌍의 수.
-- `brokenImg` — 그려지지 않은 그림 수. 올린 자산 주소(`/_blob/…`)의 그림은 로컬에서 받을 수 없으므로 여기에 세지 않고 보고의 `unservedImg` 에 따로 적는다. 줄 끝에 `(unserved uploads: N)` 이 붙는다.
+- `brokenImg` — 그려지지 않은 그림 수. 올린 자산 주소(`/_blob/…`)의 그림은 주소 표(`board-brief/assets.md`)의 그 줄이 가리키는 로컬 파일로 그린다. 표에 글자 그대로 없는 주소(줄이 `board-prep:pictures add` 가 적는 꼴과 다른 것 포함)이거나 그 파일이 캐시에 없으면 `err` 에 그 주소를 적고, `<img>` 의 그림이면 여기에도 센다. 배경 그림은 `err` 에만 나온다. 그림을 걷어 내지 말고 장의 주소와 표의 줄을 맞춘다.
 - `holes` — 풀리지 않고 남은 `{{…}}` 구멍 수(글자와 속성).
 - `err` — 콘솔 오류, 페이지 오류, 스크립트 오류, 형식이 허락하지 않은 네트워크 요청, 루트가 없거나 루트 크기가 `$preview` 와 다른 경우.
 
@@ -236,7 +278,7 @@ Design 캔버스의 런타임(`support.js`)은 이 저장소에 없다. 이 명�
 
 - 실제 런타임이 `<sc-for>`, `<sc-if>` 를 감싸는 요소로 남기면 flex 와 grid 배치가 달라진다.
 - `hint-placeholder-*` 는 쓰지 않는다. 값이 없으면 구멍이 그대로 남아 `holes` 에 센다.
-- 올린 자산의 그림은 받지 않는다. 그림 크기를 고정하지 않은 자리는 실제보다 작게 그려질 수 있다.
+- 올린 자산의 그림은 캔버스에서 받지 않고 로컬 파일로 그린다. 캔버스에서 그 주소가 열리는지는 「그림 올리기」 3번이 본다. 화면에 뜨지 않은 자리(펼쳐지지 않은 `<sc-if>`, 고르지 않은 `srcset` 후보)의 주소와, 주소 뒤에 붙은 `#…` 는 보지 않는다. 손으로 적은 표에서 한 주소가 두 줄에 있으면, 파일이 캐시에 있는 줄 가운데 뒤의 것으로 그린다.
 - 구글 폰트를 받지 못하는 환경이면 대체 서체로 그려 글자 폭이 달라진다.
 - 잘림은 루트와, 자리를 잡아 주는 상자 가운데 넘침을 숨기는 것만 본다. `transform`, `filter`, `contain`, `container-type` 처럼 위치 지정 없이 그런 상자가 되는 조상은 따르지만, `clip-path` 나 `mask` 로 가린 것은 보지 않는다.
 

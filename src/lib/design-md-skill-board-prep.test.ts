@@ -26,6 +26,7 @@ import {
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
@@ -79,6 +80,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_RESEARCH_REPORT_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
@@ -295,6 +297,7 @@ describe("/design-md board prep board reference", () => {
       ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
       ["## 장 목록 검사", DESIGN_MD_BOARD_LIST_SCRIPT],
       ["## 아트보드 형식 검사", DESIGN_MD_CHECK_BOARDS_SCRIPT],
+      ["## 그림 올리기", DESIGN_MD_BOARD_PICTURES_SCRIPT],
     ] as const) {
       const stated = [
         ...markdownSection(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
@@ -305,6 +308,17 @@ describe("/design-md board prep board reference", () => {
       expect(declared.length).toBeGreaterThan(0)
       expect([...stated].sort(), heading).toEqual([...declared].sort())
     }
+  })
+
+  it("uploads the pictures after the board list check and before the artboards", () => {
+    const order = markdownSection(board(), "## 보드 만들기")
+    const steps = [
+      "pnpm board-prep:board-list",
+      "「그림 올리기」",
+      "`board-prep-artboards`",
+    ].map((name) => order.indexOf(name))
+    expect(steps).not.toContain(-1)
+    expect(steps).toEqual([...steps].sort((a, b) => a - b))
   })
 
   // The approval script declares its codes in an "Exit codes:" sentence, as

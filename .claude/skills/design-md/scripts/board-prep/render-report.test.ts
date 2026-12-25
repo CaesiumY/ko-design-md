@@ -72,7 +72,6 @@ describe("judgeRender", () => {
       clipped: [],
       overlaps: [],
       brokenImg: [],
-      unservedImg: [],
       holes: [],
       err: [],
     })
@@ -169,7 +168,7 @@ describe("judgeRender", () => {
     )
   })
 
-  it("finds a picture that did not load, and keeps unserved uploads apart", () => {
+  it("finds a picture that did not load, at an upload address too", () => {
     const board = cleanBoard()
     board.images = [
       { path: "div>img:nth-child(1)", src: "logo.png", loaded: false },
@@ -178,8 +177,6 @@ describe("judgeRender", () => {
     const report = judgeRender(board)
     expect(report.brokenImg).toEqual([
       { path: "div>img:nth-child(1)", src: "logo.png" },
-    ])
-    expect(report.unservedImg).toEqual([
       { path: "div>img:nth-child(2)", src: "/_blob/0f3a" },
     ])
   })
