@@ -1,4 +1,4 @@
-// CI's pre-build checks as one local command:
+// CI's pre-build checks, and the local warnings after them, as one command:
 //
 //   pnpm gates                  # branch checks against origin/main, as for a PR on main
 //   pnpm gates --base <ref>     # a branch stacked on another: compare with that one
@@ -21,7 +21,7 @@ const code = runGates(
     // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows,
     // which only a shell resolves, and an args array with `shell: true` is
     // deprecated (DEP0190). Every piece is
-    // a GATE_STEPS constant or a ref parseGatesArgs admitted.
+    // a constant of the step lists or a ref parseGatesArgs admitted.
     const command = ["pnpm", "run", step.script, ...(step.args ?? [])].join(" ")
     return spawnSync(command, { stdio: "inherit", shell: true }).status
   },
