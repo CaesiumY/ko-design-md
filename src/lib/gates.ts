@@ -129,10 +129,17 @@ const PNPM_COMMANDS = new Set(["run", "exec", "dlx", "x", "i", "add"])
 /** The one form of the install step: it prepares, so it is not mirrored. */
 const INSTALL_ARGS = ["--frozen-lockfile"]
 
+/**
+ * The one `if` a check and the build carry, and must: a failed check does not
+ * keep the later ones from running, and a failed install does.
+ */
+const KEEP_RUNNING = "${{ !cancelled() && steps.install.outcome == 'success' }}"
+
 // The keys a pre-build step may carry: what the line shows, and labels or
-// limits that do not change what the check does. Any other (`if`,
-// `continue-on-error`, `working-directory`, …) changes whether or how the
-// check runs in CI without showing in the line `pnpm gates` mirrors.
+// limits that do not change what the check does. Any other
+// (`continue-on-error`, `working-directory`, …) changes whether or how the
+// check runs in CI without showing in the line `pnpm gates` mirrors. `if` does
+// too, and a check may carry it in one spelling only (`KEEP_RUNNING`).
 const STEP_KEYS = new Set([
   "name",
   "id",
@@ -165,6 +172,8 @@ const JOB_KEYS = new Set([
 // The fields read here; `Object.keys` still sees every key a step has.
 type YamlScalar = string | number | boolean | null
 interface WorkflowStep {
+  id?: string
+  if?: YamlScalar
   run?: string
   uses?: string
   env?: Record<string, YamlScalar>
@@ -193,6 +202,8 @@ function refuseHiddenSettings(
   script?: string
 ): void {
   for (const key of Object.keys(step)) {
+    // A check's `if` is held to one spelling by `requireKeepRunning`.
+    if (key === "if" && script !== undefined && script !== "install") continue
     if (!STEP_KEYS.has(key)) {
       throw new Error(
         `CI build step \`${label}\` sets \`${key}\`, which \`pnpm gates\` cannot mirror; ` +
@@ -219,6 +230,29 @@ function refuseHiddenSettings(
   }
 }
 
+/**
+ * Throws unless a check, or the build, carries `KEEP_RUNNING` and stands after
+ * install. Before install, the condition is false and the step is skipped.
+ */
+function requireKeepRunning(
+  step: WorkflowStep,
+  label: string,
+  installed: boolean
+): void {
+  if (!installed) {
+    throw new Error(
+      `CI build step \`${label}\` runs before the install step, so its condition would skip it; ` +
+        "move it after install"
+    )
+  }
+  if (step.if !== KEEP_RUNNING) {
+    throw new Error(
+      `CI build step \`${label}\` ${step.if === undefined ? "has no `if`" : `sets \`if\` to \`${step.if}\``}; ` +
+        `every check and the build carry \`if: ${KEEP_RUNNING}\`, so that one failed check does not skip the rest`
+    )
+  }
+}
+
 /** One pre-build step as CI writes it: the script and its arguments. */
 export interface CiStep {
   script: string
@@ -232,12 +266,14 @@ export interface CiStep {
  * The setup actions in `SETUP_ACTIONS` and `pnpm install` prepare the runner
  * and are not mirrored; install is held to the one line `INSTALL_ARGS` spells,
  * so nothing else on that line rides past (what install itself runs, such as
- * `prepare`, runs on your install too). Every other step before `pnpm build` must be a single
+ * `prepare`, runs on your install too), and to the id the checks'
+ * and the build's condition reads. Every other step before `pnpm build` must be a single
  * `pnpm <script>` line; anything else (another action, a `node` or shell
  * command, a chained line) throws rather than being skipped, because a step
  * this reader silently ignored would be a step `pnpm gates` silently lacks.
  * So does a step that sets something its line does not show
- * (`refuseHiddenSettings`), and a build job with no `pnpm build`, which would
+ * (`refuseHiddenSettings`), a check or a build that an earlier failure would
+ * skip (`requireKeepRunning`), and a build job with no `pnpm build`, which would
  * otherwise read every later step as a pre-build one.
  */
 export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
@@ -261,11 +297,18 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
     throw new Error("CI workflow has no `jobs.build.steps` list to read")
   }
   const scripts: Array<CiStep> = []
+  let installed = false
   for (const step of steps) {
     if (typeof step.uses === "string") {
       const action = defined(step.uses.split("@")[0], "the action before `@`")
       if (SETUP_ACTIONS.includes(action)) {
         refuseHiddenSettings(step, step.uses)
+        if (installed) {
+          throw new Error(
+            `CI build step uses \`${step.uses}\` after the install step, where one failed check skips it ` +
+              "and the checks after it run without it; move it before install"
+          )
+        }
         continue
       }
       throw new Error(
@@ -297,6 +340,7 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
           "write the package.json script name directly (`pnpm <script>`) so `pnpm gates` can mirror it"
       )
     }
+    if (script !== "install") requireKeepRunning(step, line, installed)
     if (script === "build") return scripts
     refuseHiddenSettings(step, line, script)
     const args = line.split(/\s+/).slice(2)
@@ -309,6 +353,13 @@ export function ciPreBuildSteps(workflowYaml: string): Array<CiStep> {
         `CI build step \`${line}\` is not \`pnpm install ${INSTALL_ARGS.join(" ")}\`; ` +
           "keep install to that line, or update INSTALL_ARGS in src/lib/gates.ts if the change only prepares the runner"
       )
+    } else if (step.id !== "install") {
+      throw new Error(
+        "CI install step has no `id: install`, which the condition of every check and of the build reads; " +
+          "without it they would all be skipped and the job would pass"
+      )
+    } else {
+      installed = true
     }
   }
   throw new Error(

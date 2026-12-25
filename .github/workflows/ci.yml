@@ -47,7 +47,14 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
+      # The checks and the build below run even when a check before them failed,
+      # so that one push shows everything that is broken; the job still fails.
+      # Their condition reads this id: without a finished install every one of
+      # them would fail for that reason alone. `src/lib/gates.ts` holds the
+      # condition to one spelling. The HTTP smoke needs the built server, so it
+      # reads the build's id.
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
 
       # The install above takes the lockfile as it is and never compares a
@@ -56,18 +63,23 @@ jobs:
       # registry metadata, and fails on a mismatch. It writes neither
       # node_modules nor the lockfile.
       - name: Check peer dependency ranges
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:peers
 
       - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
       - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm lint
 
       - name: Format check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm format:check
 
       - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test
 
       # validate:catalog is a strict superset of the citation-only
@@ -75,12 +87,15 @@ jobs:
       # OKLCH-only token values, citations). validate:sources stays available
       # as a focused local command.
       - name: Validate catalog entries
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm validate:catalog
 
       - name: Validate previews
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm validate:previews
 
       - name: Check last_updated freshness
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         # PR: the merge base. push: the commit this push replaced — main has no
         # branch protection, so a direct push is possible, and `origin/main`
         # equals HEAD there, which would make the gate a silent no-op.
@@ -98,6 +113,7 @@ jobs:
         run: pnpm check:last-updated --base "$BASE_REF"
 
       - name: Check copies of one rule changed together
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         # The base and the token as in the step above: the token is read only on
         # a push to main, for a squash commit that lost a `Copies-Checked` trailer.
         env:
@@ -110,6 +126,7 @@ jobs:
       # when an md edit skipped regeneration, and nothing caught it until a
       # bulk rebuild happened to surface the diff.
       - name: Check token sidecars are in sync
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm tokens:check
 
       # Past-data counterpart to the oklch-hex-mismatch rule: validate:catalog
@@ -117,14 +134,18 @@ jobs:
       # derived literals (aliases, gradients, alpha, preview CSS) those values
       # get copied into.
       - name: Audit OKLCH ↔ hex agreement
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm audit:oklch
 
       - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           VITE_SITE_URL: https://getdesign.kr
         run: pnpm build
 
       - name: HTTP smoke
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm test:http
 
   # Separate from `build` because it needs a browser. Folding it in would widen
