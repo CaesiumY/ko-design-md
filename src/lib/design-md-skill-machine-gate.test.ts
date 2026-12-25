@@ -439,14 +439,20 @@ describe("/design-md machine gates", () => {
         ).toBe(section)
       }
     }
+    const canonicals = sections.map((s) => s.canonical)
     expect(
       rows.flatMap(({ section }) => section ?? []),
       "the table's spec sections, against the linter's less the unused ones"
-    ).toEqual(
-      sections.map((s) => s.canonical).filter((name) => !(name in unused))
-    )
+    ).toEqual(canonicals.filter((name) => !(name in unused)))
+
+    // An exception that excuses nothing has to go, or it outlives its reason.
     for (const name of Object.keys(unused)) {
-      expect([...canonicalOf.keys()], "an unused section").toContain(name)
+      expect(canonicals, "an unused section").toContain(name)
+    }
+    const listed = rows.flatMap(({ headings }) => headings)
+    for (const name of Object.keys(split)) {
+      expect(listed, "a split heading").toContain(name)
+      expect(canonicalOf.has(name), `the linter knows \`${name}\``).toBe(false)
     }
   })
 
