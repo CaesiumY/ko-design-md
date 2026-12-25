@@ -25,6 +25,9 @@ describe("board-prep file inventory", () => {
     writeFileSync(join(root, "crawl", "pages", "b.md"), "abc")
     writeFileSync(join(root, "a.txt"), "")
     writeFileSync(join(root, "board-prep", "collect", "x-375.json"), "abc")
+    // An agent's working file is not something the run collected.
+    mkdirSync(join(root, "board-prep", "tmp"))
+    writeFileSync(join(root, "board-prep", "tmp", "crop.png"), "abc")
     // The list's own file is not part of the list.
     writeFileSync(join(root, INVENTORY_FILE), "stale")
 

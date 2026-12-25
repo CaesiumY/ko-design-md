@@ -15,7 +15,7 @@
 | `board-prep/collect/done.json` | `pnpm board-prep:collect`, 마지막에 | 표지. 끝난 화면과 폭(`done`), 설치 안내로 따로 둔 화면과 폭과 그 줄(`set_aside`), 수집이 쓴 파일의 크기와 SHA-256 |
 | `board-prep/logo/{종류}-{해시}.{확장자}`, `board-prep/logo/index.json` | `pnpm board-prep:collect` | 끝난 화면이 아이콘이나 로고로 내놓은 파일과 그 목록(파일, 종류, 받은 주소, 화면). 로고 후보 각도가 읽는다 |
 | `board-prep/logo/deferred.json` | `pnpm board-prep:logo defer` | 로고를 보드 승인에서 고른다는 표지(첫 질문에서 `후보 찾기`) |
-| `board-prep/inventory.json` | `pnpm board-prep:list-files` | 항목별 캐시의 모든 파일과 그 크기, SHA-256 |
+| `board-prep/inventory.json` | `pnpm board-prep:list-files` | 항목별 캐시의 모든 파일과 그 크기, SHA-256. 이 파일과 `board-prep/tmp/` 는 뺀다 |
 | `board-prep/research/design-draft.json` | 조사 설계 워크플로의 에이전트 | 조사 설계의 초안. 각도와 "없음" 재확인 |
 | `board-prep/research/design.json` | `pnpm board-prep:research design`, 경로 확인을 통과하면 | 조사 설계. 이 파일이 있으면 조사 설계를 건너뛴다 |
 | `board-prep/research/round-{n}/claims/{각도}.json` | 사실 뽑기 워크플로의 에이전트 | 각도 하나의 주장. 두 번 읽는 각도는 `{각도}.read2.json` 도 |
@@ -39,6 +39,7 @@
 | `board-prep/imported-diff.json` | `pnpm board-prep:compare-imported` | 가져온 번들이나 보드와 값 정본이 다른 곳. 같은 이름에 다른 값(`changed`), 가져온 쪽에만 있는 값(`imported_only`), 값 정본에만 있는 색과 치수(`ledger_only`) |
 | `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 한 줄로 그린 숫자 |
 | `board-prep/env-check/answer.json` | 환경 시험 워크플로의 에이전트 | 에이전트가 그림에서 읽은 숫자 |
+| `board-prep/tmp/` | 보드 준비 워크플로의 에이전트 | 그림을 잘라 본 것처럼 확인에만 쓰는 중간 파일. 뒤 단계는 읽지 않는다 |
 
 ## 환경 시험
 

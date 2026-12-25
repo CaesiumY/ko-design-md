@@ -1068,6 +1068,11 @@ describe("agentTypeProblems", () => {
   it.each([
     ["one branch of a condition", "args.web ? 'shell' : 'files'", /"shell"/],
     ["a value the script does not spell out", "args.type", /not written out/],
+    [
+      "a second type, which wins",
+      "'files', agentType: 'web'",
+      /more than once/,
+    ],
   ])("catches %s", (_what, value, message) => {
     expect(found(typed(`, agentType: ${value}`))).toEqual([
       expect.stringMatching(message),

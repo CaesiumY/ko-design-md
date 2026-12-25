@@ -957,6 +957,14 @@ export function agentTypeProblems(
       )
       return
     }
+    if (
+      opt &&
+      ts.isObjectLiteralExpression(opt) &&
+      opt.properties.filter((p) => propName(p) === "agentType").length > 1
+    )
+      out.push(
+        `line ${at}: agent() names agentType more than once; the last one wins`
+      )
     for (const name of branches(type))
       if (name === undefined)
         out.push(`line ${at}: agent() agentType is not written out as a string`)
