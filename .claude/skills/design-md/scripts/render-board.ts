@@ -9,8 +9,8 @@
 // Reads `{cache}/board-prep/board-src/project/{name}.dc.html` (every artboard
 // there without --boards) and writes `{cache}/board-prep/board-render/out/
 // {name}/render-report.json` and `{name}.png`. Prints one summary line per
-// artboard. The runtime is a local stand-in (`board-prep/standin.ts`) and
-// pictures at upload addresses are not served, so the report lists those apart.
+// artboard. The runtime is a local stand-in (`board-prep/standin.ts`). A picture
+// at an upload address is drawn from the local file the picture table names.
 //
 // Exit codes, in full under 「보드를 로컬에서 그려 재기」 in
 // `.claude/skills/design-md/references/board-prep-board.md`:
@@ -35,6 +35,7 @@ import {
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
 import { BOARD_SUFFIX, previewSize } from "./board-prep/canvas"
+import { uploadedFiles } from "./board-prep/pictures"
 import { UsageError } from "./board-prep/plan"
 import { renderArtboard } from "./board-prep/render-page"
 import { isClean, judgeRender, summaryLine } from "./board-prep/render-report"
@@ -46,9 +47,11 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 async function main(): Promise<number> {
   let paths
   let names
+  let uploads
   try {
     const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--boards"])
     paths = boardPaths(args.cacheDir)
+    uploads = uploadedFiles(args.cacheDir)
     names =
       args.boards ??
       (existsSync(paths.src) ? readdirSync(paths.src) : [])
@@ -89,7 +92,13 @@ async function main(): Promise<number> {
         rmSync(paths.png(name), { force: true })
         const declared = previewSize(html)
         report = judgeRender(
-          await renderArtboard(browser, html, declared, paths.png(name))
+          await renderArtboard(
+            browser,
+            html,
+            declared,
+            paths.png(name),
+            uploads
+          )
         )
       } catch (error) {
         // An artboard that cannot be sized or drawn is reported like any
@@ -100,17 +109,12 @@ async function main(): Promise<number> {
           clipped: [],
           overlaps: [],
           brokenImg: [],
-          unservedImg: [],
           holes: [],
           err: [`not drawn: ${(error as Error).message}`],
         }
       }
       writeFileSync(paths.report(name), `${JSON.stringify(report, null, 2)}\n`)
-      const unserved = report.unservedImg.length
-      console.log(
-        summaryLine(name, report) +
-          (unserved > 0 ? ` (unserved uploads: ${unserved})` : "")
-      )
+      console.log(summaryLine(name, report))
       if (!isClean(report)) clean = false
     }
     return clean ? 0 : 4

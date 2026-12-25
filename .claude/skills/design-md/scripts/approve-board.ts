@@ -42,6 +42,7 @@ import {
   readLogoIndex,
 } from "./board-prep/logo"
 import { filesUnder as listedFiles } from "./board-prep/inventory"
+import { missingPictures } from "./board-prep/pictures"
 import { entryCache } from "./board-prep/plan"
 import { remainingBlocks } from "./board-prep/revise-files"
 
@@ -149,6 +150,8 @@ function ask(cacheDir: string): number {
   if (status === "stale")
     console.log("[approve-board] STALE: the board changed after its approval")
   const blocks = printBlocks(cacheDir)
+  for (const file of missingPictures(cacheDir))
+    console.log(`[approve-board] NO_PICTURE ${file}`)
   for (const row of decisionRows(
     readFileSync(join(cacheDir, DECISIONS), "utf8")
   )) {

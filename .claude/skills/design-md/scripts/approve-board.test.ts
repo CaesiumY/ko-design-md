@@ -102,6 +102,33 @@ describe("approve-board.ts", () => {
   )
 
   it(
+    "names each picture the board was drawn without",
+    () => {
+      const dir = join(cache, "board-prep/logo")
+      mkdirSync(dir, { recursive: true })
+      const files = ["icon-aaaa.svg", "icon-bbbb.svg"]
+      for (const file of files) writeFileSync(join(dir, file), "<svg/>\n")
+      writeFileSync(
+        join(dir, "index.json"),
+        JSON.stringify({
+          candidates: files.map((file) => ({
+            file: `board-prep/logo/${file}`,
+          })),
+        })
+      )
+      writeFileSync(
+        join(cache, "board-prep/board-brief/assets.md"),
+        "| board-prep/logo/icon-aaaa.svg | /_blob/aa11 |\n"
+      )
+      const asked = run("ask", "--cache", cache)
+      expect(asked.status).toBe(4)
+      expect(asked.out).toContain("NO_PICTURE board-prep/logo/icon-bbbb.svg")
+      expect(asked.out).not.toContain("NO_PICTURE board-prep/logo/icon-aaaa")
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
     "approves nothing when the user picks an option that breaks policy",
     () => {
       const refused = run("answer", "--cache", cache, "--change", "다크=A")
