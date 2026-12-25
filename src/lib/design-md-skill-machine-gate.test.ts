@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { parse } from "yaml"
 import {
   COMPONENT_ATTRIBUTE,
   RENDER_VALUES_PREFIX,
@@ -62,6 +63,9 @@ import {
 // to be present are not pinned here: rewording a prompt should not
 // break a test, and keeping a rule is the job of the validators and the
 // reviewer agents.
+
+const LINTER_SPEC_CONFIG =
+  "node_modules/@google/design.md/dist/linter/spec-config.yaml"
 
 function rubricItem(n: number): string {
   const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
@@ -329,9 +333,7 @@ describe("/design-md machine gates", () => {
   // the list and of the Dimension units (the package exports neither),
   // pinned to the same file so the gate and the prompt cannot part.
   it("names the component properties the pinned linter reads", () => {
-    const specConfig = readRepoFile(
-      "node_modules/@google/design.md/dist/linter/spec-config.yaml"
-    )
+    const specConfig = readRepoFile(LINTER_SPEC_CONFIG)
     const block = /^component_sub_tokens:\r?\n((?:[ \t]+.*\r?\n)+)/m.exec(
       specConfig
     )?.[1]
@@ -387,6 +389,70 @@ describe("/design-md machine gates", () => {
       )
       expect(used.length).toBeGreaterThan(0)
       for (const p of used) expect(linter, `${doc} uses ${p}`).toContain(p)
+    }
+  })
+
+  // The template tells the author which heading stands for which spec section,
+  // and the linter checks the order of the headings it knows. Read from the
+  // linter's own spec config, so an upgrade that adds, renames or moves a
+  // section fails here until the table, or the list of unused ones, follows.
+  it("maps the template's sections onto the ones the pinned linter knows, in its order", () => {
+    // Spec sections this catalog has no heading for, each with the reason.
+    const unused: Partial<Record<string, string>> = {
+      "Voice & Content Strategy":
+        "the standard sections have no place of their own for a brand's copy or tone",
+    }
+    // Headings that stand for a spec section under a name the linter does not know.
+    const split: Partial<Record<string, string>> = {
+      Spacing: "Layout",
+      Rounded: "Layout",
+    }
+
+    const { sections } = parse(readRepoFile(LINTER_SPEC_CONFIG)) as {
+      sections: Array<{ canonical: string; aliases?: Array<string> }>
+    }
+    const canonicalOf = new Map(
+      sections.flatMap(({ canonical, aliases = [] }) =>
+        [canonical, ...aliases].map((name) => [name, canonical] as const)
+      )
+    )
+
+    const table = markdownSection(
+      readRepoFile(DESIGN_MD_TEMPLATE),
+      "## Google DESIGN.md 정규명 대응"
+    )
+    const rows = [...table.matchAll(/^\| (?!-)(.+?) \| (.+?) \|/gm)]
+      .slice(1)
+      .map((row) => ({
+        headings: [...captured(row, 1).matchAll(/`([^`]+)`/g)].map((m) =>
+          captured(m, 1)
+        ),
+        section: /^`([^`]+)`$/.exec(captured(row, 2))?.[1],
+      }))
+
+    for (const { headings, section } of rows) {
+      expect(headings, "a table row naming no heading").not.toEqual([])
+      for (const heading of headings) {
+        expect(
+          canonicalOf.get(heading) ?? split[heading],
+          `the linter's section for \`${heading}\`, against the table's`
+        ).toBe(section)
+      }
+    }
+    const canonicals = sections.map((s) => s.canonical)
+    expect(
+      rows.flatMap(({ section }) => section ?? []),
+      "the table's spec sections, against the linter's less the unused ones"
+    ).toEqual(canonicals.filter((name) => !(name in unused)))
+
+    // An exception that excuses nothing has to go, or it outlives its reason.
+    for (const name of Object.keys(unused)) {
+      expect(canonicals, "an unused section").toContain(name)
+    }
+    const listed = rows.flatMap(({ headings }) => headings)
+    for (const name of Object.keys(split)) {
+      expect(listed, "a split heading").toContain(name)
+      expect(canonicalOf.has(name), `the linter knows \`${name}\``).toBe(false)
     }
   })
 
