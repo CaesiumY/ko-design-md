@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
+import { SCRATCH_DIR } from "../../.claude/skills/design-md/scripts/board-prep/inventory"
 import { PICTURE_TABLE } from "../../.claude/skills/design-md/scripts/board-prep/pictures"
 import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
 import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
@@ -441,6 +442,13 @@ describe("/design-md saved workflows", () => {
       expect(tools, path).not.toEqual([])
       expect(frontmatter, path).not.toMatch(/^(?:model|effort):/m)
     }
+  })
+
+  // The file list and the path check leave this folder out of the research
+  // material, so a definition that names another would let working files in.
+  it("sends every type's working files to the folder the scripts leave out", () => {
+    for (const path of BOARD_PREP_AGENT_PATHS)
+      expect(readRepoFile(path), path).toContain(`\`${SCRATCH_DIR}/\``)
   })
 
   const BOARD = { name: "Home", n: 1, title: "홈", changed_keys: ["a"] }
