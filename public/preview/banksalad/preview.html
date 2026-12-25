@@ -410,11 +410,11 @@
     #hv4:focus-visible ~ .hv-stage .hv-dot[for="hv4"] { outline: 2px solid var(--bs-static-strong); outline-offset: 2px; border-radius: 4px; }
     /* 강제 색상 모드는 점의 바탕과 그림자를 지우므로 테두리와 시스템 강조색으로 그린다(ADR 0015) */
     @media (forced-colors: active) {
-      .hv-pip { border: 1px solid ButtonText; opacity: 1; }
+      .hv-pip { outline: 1px solid ButtonText; outline-offset: -1px; opacity: 1; }
       #hv1:checked ~ .hv-stage .hv-dot[for="hv1"] .hv-pip,
       #hv2:checked ~ .hv-stage .hv-dot[for="hv2"] .hv-pip,
       #hv3:checked ~ .hv-stage .hv-dot[for="hv3"] .hv-pip,
-      #hv4:checked ~ .hv-stage .hv-dot[for="hv4"] .hv-pip { border-color: Highlight; background: Highlight; }
+      #hv4:checked ~ .hv-stage .hv-dot[for="hv4"] .hv-pip { outline-color: Highlight; background: Highlight; }
     }
 
     /* ── buttons ── */

@@ -40,13 +40,15 @@
  *
  * Forced colours (Windows high contrast) erase box-shadow and paint every
  * background the page's colour, and with them a mark drawn by those. There,
- * and only there, the frame draws the marked element: a border, the system
+ * and only there, the frame draws the marked element: an edge line, the system
  * accent when on, and what stands inside it (a switch's knob, a radio's dot)
  * in a colour that shows. !important, so a `border: 0` the entry wrote for the
- * ordinary colours does not take it back. A tick drawn as an svg is hidden
- * while off: this mode shows one that a transparent colour hid. The colour of
- * the marked element itself stays the page's text colour, which the focus ring
- * around it needs. What this does not reach, the entry draws itself.
+ * ordinary colours does not take it back. The edge is an outline: a border
+ * would take room and push the knob or the dot off centre. Focus draws its own
+ * outline in place of it. A tick drawn as an svg is hidden while off: this mode
+ * shows one that a transparent colour hid. The colour of the marked element
+ * itself stays the page's text colour, which the focus ring around it needs.
+ * What this does not reach, the entry draws itself.
  *
  * An entry's own <style> never names the frame in a selector (a .pv- class,
  * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else.
@@ -126,12 +128,19 @@
 }
 @media (forced-colors: active) {
   input + [data-pv-mark] {
-    border: 1px solid ButtonText !important;
+    border-color: ButtonText !important;
     background: Canvas !important;
+  }
+  input:not(:focus-visible) + [data-pv-mark] {
+    outline: 1px solid ButtonText !important;
+    outline-offset: -1px !important;
   }
   input:checked + [data-pv-mark] {
     border-color: Highlight !important;
     background: Highlight !important;
+  }
+  input:checked:not(:focus-visible) + [data-pv-mark] {
+    outline-color: Highlight !important;
   }
   input:not(:checked) + [data-pv-mark]::before,
   input:not(:checked) + [data-pv-mark]::after,

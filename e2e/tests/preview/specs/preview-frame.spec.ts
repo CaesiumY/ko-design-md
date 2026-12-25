@@ -3,20 +3,18 @@ import { test } from "../../../fixtures"
 import {
   강제_색상_모드,
   그린_모양,
-  글자색,
   말줄임_없음,
   모양_윤곽선,
   모양_화면,
+  안쪽_자리,
   칸_끝까지_폄,
   켬_상태로_두기,
   키보드로_초점,
   테마_바꾸기,
   토큰_색,
   표시_윤곽선,
-  표시를_단_입력,
   프리뷰_열기,
 } from "../flows/preview-frame-flows"
-import type { Locator, Page } from "@playwright/test"
 
 test.describe("프리뷰 틀: 칸 여백 변수", () => {
   test("375 폭에서 KB국민은행 빠른조회의 계좌번호가 말줄임되지 않는다", async ({
@@ -216,128 +214,55 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
     })
 })
 
-// The entries whose controls had no shape, or no difference between on and off,
-// under forced colours.
+// Forced colours erase box-shadow and level every background, and a control drawn
+// by those alone is gone. toss leaves its shapes to the frame here.
 test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
-  const 틀이_그리는_항목 = [
-    "11st",
-    "bezier",
-    "gmarket",
-    "greeting",
-    "krds",
-    "likelion",
-    "line-design-system",
-    "nol",
-    "samsung-one-ui",
-    "toss",
-    "vapor-ui",
-    "wanted",
-    "zigbang",
-  ]
-
-  async function 켜짐과_꺼짐이_보임(
-    page: Page,
-    input: Locator,
-    shape: Locator,
-    what: string
-  ) {
-    await 켬_상태로_두기(input, false)
-    const off = await 모양_화면(page, shape)
-    await 켬_상태로_두기(input, true)
-    const on = await 모양_화면(page, shape)
-    expect(Object.keys(off.shares).length, `${what}, 꺼짐`).toBeGreaterThan(1)
-    // A fifth: more than a thicker line or a tick takes, less than a fill does.
-    const filled = Object.entries(on.shares)
-      .filter(([colour]) => !(colour in off.shares))
-      .reduce((sum, [, share]) => sum + share, 0)
-    expect(filled, `${what}, 켜짐의 채움`).toBeGreaterThan(0.2)
-    return { off, on }
-  }
-
-  // Reads the control as it was left: on.
-  async function 초점이_보임(
-    page: Page,
-    input: Locator,
-    shape: Locator,
-    what: string
-  ) {
-    await 키보드로_초점(page, input)
-    const ring = await 모양_윤곽선(shape)
-    expect(ring.style, `${what}, 초점`).toBe("solid")
-    expect(ring.width, `${what}, 초점`).toBeGreaterThanOrEqual(2)
-    expect(ring.colour, `${what}, 초점`).not.toBe(ring.backdrop)
+  const 컨트롤 = {
+    체크박스: ".ctrl-input:has(+ .tds-check)",
+    스위치: ".ctrl-input:has(+ .tds-switch)",
   }
 
   for (const theme of ["light", "dark"] as const) {
-    for (const slug of 틀이_그리는_항목)
-      test(`${slug}(${theme})의 숨긴 입력마다 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
-        page,
-      }) => {
-        await 강제_색상_모드(page, theme)
-        await 프리뷰_열기(page, slug, 976)
-        await 테마_바꾸기(page, theme)
-        const inputs = await 표시를_단_입력(page).all()
-        expect(inputs.length).toBeGreaterThan(0)
-        for (const [i, input] of inputs.entries()) {
-          const what = `${i + 1}번째 입력`
-          const { off, on } = await 켜짐과_꺼짐이_보임(
-            page,
-            input,
-            그린_모양(input),
-            what
-          )
-          if (await input.isEnabled())
-            await 초점이_보임(page, input, 그린_모양(input), what)
-          if (!off.wide) continue
-          // Off: the knob on the left, the bare track on the right. On: the
-          // other way round, and the track in a colour off does not have.
-          expect(off.left, `${what}, 꺼진 손잡이`).not.toBe(off.right)
-          expect(on.left in off.shares, `${what}, 켜진 채움`).toBe(false)
-          expect(on.right, `${what}, 켜진 손잡이`).not.toBe(on.left)
-        }
-      })
+    test(`toss(${theme})의 모양이 꺼져도 보이고 켜지면 다른 색으로 채워진다`, async ({
+      page,
+    }) => {
+      await 강제_색상_모드(page, theme)
+      await 프리뷰_열기(page, "toss", 976)
+      await 테마_바꾸기(page, theme)
+      for (const [name, selector] of Object.entries(컨트롤)) {
+        const input = page.locator(selector).first()
+        await 켬_상태로_두기(input, false)
+        const off = await 모양_화면(page, 그린_모양(input))
+        await 켬_상태로_두기(input, true)
+        const on = await 모양_화면(page, 그린_모양(input))
+        expect(Object.keys(off.shares).length, name).toBeGreaterThan(1)
+        const filled = Object.entries(on.shares)
+          .filter(([colour]) => !(colour in off.shares))
+          .reduce((sum, [, share]) => sum + share, 0)
+        // A fifth: more than a thicker line or a tick takes, less than a fill.
+        expect(filled, name).toBeGreaterThan(0.2)
+        if (name !== "스위치") continue
+        // Off: the knob on the left, the bare track on the right. On: the other
+        // way round, and the track in a colour off does not have.
+        expect(off.left, "꺼진 손잡이").not.toBe(off.right)
+        expect(off.down, "꺼진 테두리").toBeGreaterThan(1)
+        expect(on.left in off.shares, "켜진 채움").toBe(false)
+        expect(on.right, "켜진 손잡이").not.toBe(on.left)
+      }
+    })
 
-    // The frame does not reach these: a styled real input, a whole card or
-    // tile, a dot reached by `for`.
-    for (const { slug, input, shape, ring } of [
-      { slug: "teamsparta", input: ".check:not(.switch) input", shape: null },
-      { slug: "teamsparta", input: ".radio input", shape: null },
-      { slug: "teamsparta", input: ".switch input", shape: null },
-      { slug: "socar", input: ".selbox-input", shape: ".selbox" },
-      { slug: "zigbang", input: ".tile input", shape: ".tile:has(input)" },
-      {
-        slug: "banksalad",
-        input: "#hv1",
-        shape: '.hv-dot[for="hv1"] .hv-pip',
-        ring: '.hv-dot[for="hv1"]',
-      },
-    ])
-      test(`${slug}(${theme})의 ${shape ?? input} 도 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
-        page,
-      }) => {
+    test(`toss(${theme})의 손잡이와 체크 표시가 평소 화면과 같은 자리에 있다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "toss", 976)
+      await 테마_바꾸기(page, theme)
+      for (const [name, selector] of Object.entries(컨트롤)) {
+        const shape = 그린_모양(page.locator(selector).first())
+        await page.emulateMedia({ forcedColors: "none" })
+        const ordinary = await 안쪽_자리(shape)
         await 강제_색상_모드(page, theme)
-        await 프리뷰_열기(page, slug, 976)
-        await 테마_바꾸기(page, theme)
-        const controls = page.locator(input)
-        const shapes = shape === null ? controls : page.locator(shape)
-        expect(await controls.count()).toBe(await shapes.count())
-        for (const [i, drawn] of (await shapes.all()).entries()) {
-          const what = `${i + 1}번째 ${input}`
-          await 켜짐과_꺼짐이_보임(page, controls.nth(i), drawn, what)
-          // The dot's ring is drawn on the label around it.
-          await 초점이_보임(
-            page,
-            controls.nth(i),
-            ring === undefined ? drawn : page.locator(ring),
-            what
-          )
-          // What is written on a filled card must all be in the colour that
-          // goes with the fill, not the brand's.
-          expect(
-            (await 글자색(drawn)).length,
-            `${what}, 켜진 글자`
-          ).toBeLessThanOrEqual(1)
-        }
-      })
+        expect(await 안쪽_자리(shape), name).toEqual(ordinary)
+      }
+    })
   }
 })

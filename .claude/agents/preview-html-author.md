@@ -315,7 +315,9 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   is hidden some other way. A control the browser draws itself already shows there: leave it. So
   does a radio with no drawn shape, a menu or list row that shows a tick on the picked row alone,
   as long as that tick shows there. The frame draws all this on the element you mark
-  `data-pv-mark`, over what you declare for the ordinary colours. What the frame cannot reach or
+  `data-pv-mark`, over what you declare for the ordinary colours: the border as a 1px outline
+  just inside the edge, since a `border` added there pushes the knob or the dot off centre, with
+  the focus outline in its place while the input has keyboard focus. What the frame cannot reach or
   finish (a real input styled with `appearance: none`, a whole tile or card, a mark reached by
   `for`, a tick drawn as text, which this mode backs with the page's colour) you draw yourself
   to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour

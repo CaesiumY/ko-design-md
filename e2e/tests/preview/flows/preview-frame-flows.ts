@@ -165,16 +165,11 @@ export async function 모양_윤곽선(shape: Locator) {
   })
 }
 
-/** Every checkbox and radio whose drawn shape stands right after it, marked. */
-export const 표시를_단_입력 = (page: Page): Locator =>
-  page.locator(
-    ":is(input[type=checkbox], input[type=radio]):has(+ [data-pv-mark])"
-  )
-
 /**
  * What a shape looks like on screen, read from its pixels: the share of it each
  * colour takes, and the colour a quarter of the way in from each side, where a
- * switch has its knob or its bare track.
+ * switch has its knob or its bare track. `down` counts the colours met going
+ * down on the right: a bare track without an edge has one.
  */
 export async function 모양_화면(page: Page, shape: Locator) {
   const png = await shape.screenshot({ animations: "disabled" })
@@ -206,21 +201,19 @@ export async function 모양_화면(page: Page, shape: Locator) {
       ),
       left: at(0.25),
       right: at(0.75),
-      wide: width > image.height * 1.4,
+      down: new Set(
+        pixels.filter((_, i) => i % width === Math.floor(width * 0.75))
+      ).size,
     }
   }, png.toString("base64"))
 }
 
-/** The text colours in use in an element and everything inside it. */
-export const 글자색 = (shape: Locator): Promise<Array<string>> =>
-  shape.evaluate((el) => [
-    ...new Set(
-      [el, ...el.querySelectorAll("*")]
-        .filter((at) =>
-          [...at.childNodes].some(
-            (n) => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim()
-          )
-        )
-        .map((at) => getComputedStyle(at).color)
-    ),
-  ])
+/**
+ * The size of a shape and where its inside starts. A knob or a dot is placed
+ * from there, so an edge that takes up room pushes it off centre.
+ */
+export const 안쪽_자리 = (shape: Locator) =>
+  shape.evaluate((el) => {
+    const { width, height } = el.getBoundingClientRect()
+    return { width, height, left: el.clientLeft, top: el.clientTop }
+  })
