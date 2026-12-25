@@ -102,8 +102,9 @@ export interface PlacedTasks {
  * never open an address themselves: one not yet collected holds the round
  * back until the collector has been run on it, under the same rules as the
  * first collection. `failed` names the pages whose record is not `ok` (not
- * opened, blank or not captured); the marker holds `done.json`'s two lists. The tasks' shape is
- * checked before (`checkGapTaskShape`).
+ * opened, an error answer, blank or not captured); the marker holds
+ * `done.json`'s two lists. The tasks' shape is checked before
+ * (`checkGapTaskShape`).
  */
 export function placeTasks(
   tasks: Array<GapTask>,

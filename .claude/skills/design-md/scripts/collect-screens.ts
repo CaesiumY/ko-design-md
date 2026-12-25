@@ -221,8 +221,9 @@ async function main(): Promise<number> {
         `${JSON.stringify(record, null, 2)}\n`
       )
       console.log(`[collect] ${outcomeLine(record)}`)
-      // A page that did not open, showed nothing or could not be captured is
-      // written but not marked done, so the next call tries it again.
+      // A page that did not open, answered with an error, showed nothing or
+      // could not be captured is written but not marked done, so the next
+      // call tries it again.
       if (record.ok) {
         finished.push(target)
         const saved = await saveLogos(

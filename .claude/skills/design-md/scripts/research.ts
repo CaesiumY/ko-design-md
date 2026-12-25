@@ -217,8 +217,9 @@ function adopt(cacheDir: string, round: number): number {
   return 0
 }
 
-// The pages whose record is not `ok` (not opened, blank or not captured): a
-// record is written for them, but the marker does not list them as done.
+// The pages whose record is not `ok` (not opened, an error answer, blank or
+// not captured): a record is written for them, but the marker does not list
+// them as done.
 function failedPages(cacheDir: string): Set<string> {
   const dir = join(cacheDir, COLLECT_DIR)
   if (!existsSync(dir)) return new Set()
