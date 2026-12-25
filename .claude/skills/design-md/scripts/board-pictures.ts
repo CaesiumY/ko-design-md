@@ -83,7 +83,7 @@ function canvas(cacheDir: string, url: string): number {
   const kept = canvasUrl(cacheDir)
   if (kept !== null && kept !== url)
     throw new UsageError(
-      `the board already has a canvas, ${kept}: upload there. If it no longer opens, delete ${CANVAS_RECORD} and ${PICTURE_TABLE} and start this step again`
+      `the board already has a canvas, ${kept}: upload there. If it no longer opens, replace it as board-prep-board.md 「적어 둔 캔버스가 열리지 않을 때」 says: boards already drawn hold its pictures' addresses`
     )
   const table = join(cacheDir, PICTURE_TABLE)
   mkdirSync(dirname(table), { recursive: true })

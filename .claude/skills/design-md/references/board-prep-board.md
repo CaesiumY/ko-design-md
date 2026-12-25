@@ -19,6 +19,7 @@
 | `board-prep/board-brief/layout.json` | `pnpm board-prep:board-list` | 캔버스 자리 놓기의 줄 계획(`--layout`) |
 | `board-prep/board-brief/artifact.json` | `pnpm board-prep:pictures canvas` | 보드의 비공개 캔버스 주소. 그림을 올리고 보드를 게시하는 곳 |
 | `board-prep/board-brief/assets.md` | `pnpm board-prep:pictures` | 올린 그림의 주소 표. 형식 규칙 9번의 자산 표 |
+| `board-prep/board-brief/assets-old.md` | 메인 대화 | 열리지 않는 캔버스의 주소 표. 캔버스를 바꾸는 동안에만 있다 |
 | `board-prep/board-src/project/{name}.dc.html`           | 아트보드를 쓰는 에이전트       | 아트보드 한 장. 형식은 아래 「아트보드 형식」 |
 | `board-prep/board-src/project/canvas.json`              | `pnpm board-prep:place-canvas` | 캔버스 색인. 형식은 아래 「캔버스 색인 형식」 |
 | `board-prep/board-render/out/{name}/render-report.json` | `pnpm board-prep:render`       | 한 장을 그려 잰 보고                          |
@@ -44,7 +45,7 @@ Stage 4b2 가 조사 뒤 확인을 지난 뒤 이 순서로 돈다. 단계마다
 
 1. 워크플로 `board-prep-brief` 를 부른다(아래 「보드 명세와 결정 후보」). 표지는 `board-brief/artboards.json` 이다. 그 파일이 있으면 건너뛴다.
 2. 장 목록 검사가 워크플로 안에서 통과하지 못했으면 메인 대화가 `pnpm board-prep:board-list` 를 다시 돌려 막힌 줄을 사용자에게 보이고 멈춘다(캐시는 남긴다).
-3. 캔버스를 만들고 그림을 올려 주소 표를 쓴다(아래 「그림 올리기」). 장을 이미 모두 그렸으면 건너뛴다.
+3. 캔버스를 만들고 그림을 올려 주소 표를 쓴다(아래 「그림 올리기」). 장을 이미 모두 그렸으면 건너뛴다(`board-brief/assets-old.md` 가 있으면 건너뛰지 않고 「적어 둔 캔버스가 열리지 않을 때」를 이어 간다).
 4. 워크플로 `board-prep-artboards` 를 `artboards.json` 의 두 목록으로 부른다(아래 「아트보드 그리기」). 다시 부를 때는 `board-src/project/` 에 아직 없는 장만 넘긴다.
 5. 모든 장에 아트보드 형식 검사와 로컬 렌더를 돌린다. 막힌 장이 남으면 그 장만 넘겨 4 를 다시 부른다(두 번까지). 그래도 남으면 그 줄을 보드와 함께 사용자에게 보인다.
 6. `pnpm board-prep:place-canvas` 로 캔버스 색인을 쓴다.
@@ -127,6 +128,14 @@ cd "${repo_root}" && pnpm board-prep:pictures add --cache "${repo_root}/.claude/
 
 두 경우 모두 빠진 그림을 `pnpm board-prep:approve ask` 가 `NO_PICTURE` 줄로 찍고, 승인 화면이 사용자에게 알린다. 이 줄은 표만 본다. 그림 없이 일부 장을 그린 뒤 다시 부른 실행에서 그림을 올리면, 먼저 그린 장에 그림이 없어도 찍지 않는다.
 
+**적어 둔 캔버스가 열리지 않을 때.** 지워졌거나 접근을 잃은 캔버스는 이 순서로 바꾼다. 「게시」에서 알게 된 때도 같다.
+
+1. `board-brief/assets.md` 를 `board-brief/assets-old.md` 로 옮기고 `board-brief/artifact.json` 을 지운다. `assets-old.md` 가 이미 있으면 그 끝에 붙인다.
+2. 캔버스 만들기부터 남은 줄 확인까지 이 절 첫머리의 세 단계를 처음부터 다시 한다. 장을 이미 그렸어도 건너뛰지 않는다. 새 캔버스를 만들 수 없으면 바꾸기만 미룬다. 그린 장과 `assets-old.md` 를 그대로 두고, 남은 장은 그림 없이 그리며, 보드는 「게시」의 이미지로 보인다.
+3. 이미 그린 장이 있으면, `assets-old.md` 와 새 표에서 같은 「그림」의 줄을 짝지어 그 장에 적힌 옛 주소를 새 주소로 모두 바꾼다. 새 표에 없는 그림은 장에서 뺀다(`NO_PICTURE` 줄이 사용자에게 알린다). 그다음 바꾼 장에 아트보드 형식 검사와 로컬 렌더를 다시 돌린다.
+
+옛 주소가 남은 장은 새 캔버스에서 그림이 열리지 않는데, 형식 검사와 로컬 렌더와 `NO_PICTURE` 줄은 이것을 잡지 못한다. 형식 검사는 주소의 꼴만 보고, 로컬 렌더는 올린 자산을 받지 않으며, `NO_PICTURE` 는 표만 본다. 그래서 3번을 마치면 `assets-old.md` 의 주소 가운데 새 표에 없는 것이 `board-src/project/` 에 남지 않았는지 찾아보고, 없으면 `assets-old.md` 를 지운다. 이 파일이 있으면 바꾸기가 끝나지 않은 것이니, 다시 부른 실행은 2번부터 이어 간다. 그때 `artifact.json` 이 아직 열리지 않는 캔버스를 가리키면 `artifact.json` 을 먼저 지운다.
+
 종료 코드의 뜻:
 
 - **0** — `next`: 캔버스가 있고 모든 그림이 표에 있다. `canvas` 와 `add`: 적었다.
@@ -136,7 +145,7 @@ cd "${repo_root}" && pnpm board-prep:pictures add --cache "${repo_root}/.claude/
 
 ## 게시
 
-보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 캔버스는 보드마다 하나다. `board-brief/artifact.json` 에 주소가 있으면 그 캔버스에 올리고, 없으면 「그림 올리기」 1번대로 만들어 주소를 남긴 뒤 올린다. 이 파일이 없어도 이 보드를 이미 게시한 링크를 알면, 새로 만들지 않고 그 주소를 `canvas` 로 남긴다. `board-src/project/` 의 파일을 같은 경로로 모두 올리고, 공유 범위는 바꾸지 않는다(만든 사람만 본다).
+보드를 claude.ai 의 **비공개** 디자인 아티팩트로 올려 사용자에게 링크로 보여 준다. 캔버스는 보드마다 하나다. `board-brief/artifact.json` 에 주소가 있으면 그 캔버스에 올리고, 그 캔버스가 열리지 않으면 「그림 올리기」의 「적어 둔 캔버스가 열리지 않을 때」대로 바꾼 뒤 올린다. 주소가 없으면 「그림 올리기」 1번대로 만들어 주소를 남긴 뒤 올린다. 이 파일이 없어도 이 보드를 이미 게시한 링크를 알고 그 링크가 열리면, 새로 만들지 않고 그 주소를 `canvas` 로 남긴다. `board-src/project/` 의 파일을 같은 경로로 모두 올리고, 공유 범위는 바꾸지 않는다(만든 사람만 본다).
 
 올린 뒤 아티팩트의 파일을 `board-prep/published/` 로 다시 받아 로컬과 맞댄다. 「그림 올리기」에서 올린 자산은 보드 파일이 아니므로 받지 않는다.
 
