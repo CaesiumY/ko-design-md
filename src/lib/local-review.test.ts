@@ -66,7 +66,6 @@ describe("readLocalReview", () => {
     body,
     author_association: "OWNER",
   })
-  /** GitHub serving these lists, a page of 100 at a time. */
   function github(lists: Record<string, Array<object>>) {
     return (path: string) => {
       const [list = "", query] = path.split("?")

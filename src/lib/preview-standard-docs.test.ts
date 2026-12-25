@@ -29,11 +29,8 @@ const RULES = readRepoFile(PREVIEW_RULES)
 // words, and any file but the preview rules. A name is matched wherever it
 // stands, as part of a longer word too.
 
-/**
- * Three or more of the given names in a row, with only list marks between.
- * The names are zone titles and identifiers: letters and hyphens, nothing a
- * pattern reads as its own.
- */
+// The names go in unescaped: they are zone titles and identifiers, letters and
+// hyphens, nothing a pattern reads as its own.
 function listOf(names: ReadonlyArray<string>): RegExp {
   const one = `(?:${names.join("|")})`
   const quote = "[ \"'`]*"
@@ -41,21 +38,15 @@ function listOf(names: ReadonlyArray<string>): RegExp {
   return new RegExp(`${one}${between}${one}${between}${one}`)
 }
 
-/**
- * The text with each wrapped paragraph on one line: a line break is taken
- * out where the next line does not open a list item or a table row. The
- * rules are wrapped by hand, and a list broken across two lines is one list.
- */
+// The rules are wrapped by hand, and a list broken across two lines is one list.
 function unwrapped(text: string): string {
   // The indent is looked past before it is taken, so that an indented item
   // is not joined by giving one space of its indent back.
   return text.replace(/\n(?![ \t]*(?:[-*+|]|[0-9]+[.]|\n|$))[ \t]*/g, " ")
 }
 
-/**
- * The lines that open a list item or a table row with one of the names, where
- * three or more of them run on end: the list written one name to a line.
- */
+// `unwrapped` keeps list items and table rows on their own lines, so a list written
+// one name to a line is looked for apart.
 function listedByLine(
   text: string,
   names: ReadonlyArray<string>

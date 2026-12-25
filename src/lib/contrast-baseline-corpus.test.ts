@@ -48,10 +48,7 @@ const CLASSIFIED_RUN_FILE = path.join(
 const read = (file: string): string =>
   fs.readFileSync(file, "utf-8").replace(/\r\n/g, "\n")
 
-/**
- * The totals table as the document publishes it: from the header this table
- * alone carries, through the last unbroken `|` line under it.
- */
+// Found by its header, which no other table in the document carries.
 const tableInDoc = (): string => {
   const lines = read(DOC).split("\n")
   const start = lines.indexOf(
@@ -67,13 +64,9 @@ const tableInDoc = (): string => {
   return lines.slice(start, end + 1).join("\n")
 }
 
-/**
- * The classified-run record, read whole and refused when it is not the shape
- * the assertions below take for granted: a run id of digits (not the
- * `<run id>` placeholder), the slugs sorted and without repeats, as the
- * command that measured them lists them, and a fingerprint of the palette the
- * classification read for some of those slugs, in slug order.
- */
+// The assertions below take the shape checked here for granted. A run id left as the
+// `<run id>` placeholder is refused, and the slugs keep the order in which the
+// command that measured them lists them.
 const readClassifiedRun = (): {
   run: string
   slugs: Array<string>

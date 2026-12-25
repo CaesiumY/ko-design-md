@@ -497,7 +497,7 @@ describe("judgeFontHealth", () => {
 
 describe("a family an external sheet declares as a fallback", () => {
   const sheetUrl = "https://x.test/static.css"
-  /** `Base` is drawn by the shared sheet; `Backup` comes from the preview's own sheet. */
+  // `Base` is drawn by the shared sheet; `Backup` comes from the preview's own sheet.
   const backup = (stacks: Array<string>, over: Partial<PageReading> = {}) =>
     reading({
       faces: [

@@ -95,6 +95,30 @@ const FILE_LINE_REFERENCE =
 
 const MAX_LINE = 100
 
+const TEST_FILE = /\.(?:test\.tsx?|spec\.ts)$/
+
+const HELPER_DOC =
+  "doc comment on a private test helper: delete what repeats the code and " +
+  "keep a reason as `//` (.claude/rules/code-comments.md 「테스트 파일」)"
+
+// Whether the words are a summary or a reason is not decidable here, so a reason
+// in this form is reported too.
+function helperDocs(source: ts.SourceFile): Array<number> {
+  const found: Array<number> = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isVariableStatement(node)) &&
+      !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    ) {
+      const docs = ts.getJSDocCommentsAndTags(node).filter(ts.isJSDoc)
+      found.push(...docs.map((doc) => doc.pos))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return found
+}
+
 /** The comment lines of one code file that break the comment rules. */
 export function lintComments(
   file: string,
@@ -131,6 +155,11 @@ export function lintComments(
         problems.push({ line, reason: `file and line reference: ${match[0]}` })
       }
     })
+  }
+  if (TEST_FILE.test(file)) {
+    for (const pos of helperDocs(source)) {
+      problems.push({ line: lineOf(pos), reason: HELPER_DOC })
+    }
   }
   for (const line of measured) {
     const row = defined(lines[line - 1], `comment line ${line}`)

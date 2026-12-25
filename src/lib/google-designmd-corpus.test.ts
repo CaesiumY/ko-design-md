@@ -21,15 +21,12 @@ const SERVICES_DIR = path.resolve(process.cwd(), "services")
 // genuinely ships no type scale is a reason to change that check, not a row.
 const NO_TYPE_SCALE: Record<string, string> = {}
 
-/**
- * Components each entry publishes in the spec's `components:` map. Every other
- * token count here is only asserted non-zero; this one is exact, because a
- * component map that failed to resolve reads as 0 and a new one appearing on an
- * entry nobody meant to touch should be a deliberate edit too.
- *
- * The body spec fences stay as `text`. Every entry that carries the map owes a
- * row here.
- */
+// Every other token count here is only asserted non-zero; this one is exact,
+// because a component map that failed to resolve reads as 0 and a new one appearing
+// on an entry nobody meant to touch should be a deliberate edit too.
+//
+// The body spec fences stay as `text`. Every entry that carries the map owes a row
+// here.
 const COMPONENT_COUNTS: Record<string, number> = {
   banksalad: 16,
   chzzk: 12,

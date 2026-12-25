@@ -3481,12 +3481,9 @@ const rootless = (level: number): Array<RawLayer> => [
   { onWhite: grey(level).onWhite, onBlack: { r: 0, g: 0, b: 0 }, opacity: 1 },
 ]
 
-/**
- * Lines named by what black body text reads on them alone: plain and gradient
- * lines, around each side of the 4.5:1 bar and inside its band. The "covered"
- * ones are held, as listed in `HELD`, and the "rootless" ones by their own
- * stack; the rest have no reason of their own.
- */
+// Named by what black body text reads on them alone, on each side of the 4.5:1 bar
+// and inside its band. The "covered" ones are held, as listed in `HELD`, and the
+// "rootless" ones by their own stack; the rest have no reason of their own.
 const GRID: Record<string, Array<RawLayer>> = {
   "plain 108": [grey(108)],
   "plain 112": [grey(112)],
@@ -3557,11 +3554,8 @@ interface Addition {
   after: Measurement
 }
 
-/**
- * Every bundle of up to three grid lines, with each line not in it added — at
- * the end and at the start, since nothing about a run's reading should depend
- * on which line box came first.
- */
+// A line is added both at the end and at the start, since nothing about a run's
+// reading should depend on which line box came first.
 function additions(): Array<Addition> {
   const names = Object.keys(GRID)
   const bundles: Array<Array<string>> = []

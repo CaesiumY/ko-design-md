@@ -181,7 +181,7 @@ function finding(html: string, rule: string): ValidationIssue {
   return defined(found[0], `the ${rule} finding`)
 }
 
-/** A preview not built on the frame: sections straight under `<body>`. */
+// Not built on the frame.
 const LEGACY_BODY = `<section class="hero"><img src="/logos/demo.png" alt="데모"><h1>데모</h1></section>
 <section class="section"><h2>Button</h2><button class="btn" type="button">확인</button></section>`
 

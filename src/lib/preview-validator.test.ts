@@ -148,11 +148,9 @@ function rulesOf(
     .map((i) => i.rule)
 }
 
-/**
- * What blocks, outside the preview standard. These fixtures are not built on
- * the frame, so the standard stops every one of them; a document that follows
- * it is held to the whole validator in preview-standard.test.ts.
- */
+// These fixtures are not built on the frame, so the standard stops every one of
+// them; a document that follows it is held to the whole validator in
+// preview-standard.test.ts.
 function blocksOutsideStandard(input: PreviewValidationInput): Array<string> {
   const standard: ReadonlyArray<string> = STANDARD_RULES
   return rulesOf(input, "block").filter((rule) => !standard.includes(rule))
@@ -210,14 +208,12 @@ describe("validatePreviewPair — structure", () => {
 // ── size gate (brotli) ───────────────────────────────────────────────────────
 
 describe("validatePreviewPair — size gate (brotli)", () => {
-  /**
-   * Deterministic high-entropy bytes rendered as base64 — what an inline
-   * `<img src="data:image/png;base64,…">` actually looks like, and the payload
-   * shape this gate exists to catch. Compresses to a flat 75% at every size
-   * (base64's 4/3 expansion is all brotli can recover), with no plateau.
-   * xorshift32 stays in 32-bit integer math, so unlike an LCG it never loses
-   * precision and degenerate into a short repeating cycle.
-   */
+  // High-entropy bytes in base64 are what an inline
+  // `<img src="data:image/png;base64,…">` looks like, the payload shape this gate
+  // exists to catch. They compress to a flat 75% at every size (base64's 4/3
+  // expansion is all brotli can recover), with no plateau. xorshift32 stays in 32-bit
+  // integer math, so unlike an LCG it never loses precision and degenerates into a
+  // short repeating cycle, and the fixed seed gives every run the same bytes.
   function inlineAssetPayload(bytes: number): string {
     const raw = Buffer.alloc(Math.ceil((bytes * 3) / 4))
     let x = 0x9e3779b9
@@ -2820,7 +2816,6 @@ describe("validatePreviewPair — type-scale-showcase", () => {
 })
 
 describe("validatePreviewPair — swatch-catalog", () => {
-  /** N fill-only elements: inline background, no text of their own. */
   function fills(n: number, themeOnly?: "light" | "dark"): string {
     const attr = themeOnly ? ` data-theme-only="${themeOnly}"` : ""
     return Array.from(

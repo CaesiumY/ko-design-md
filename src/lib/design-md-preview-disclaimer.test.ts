@@ -16,15 +16,10 @@ const NON_AFFILIATION = "제휴·후원 관계가 없습니다"
 const DUMMY_DATA = "더미 데이터"
 const DISCLAIMER_CLASS = "catalog-disclaimer"
 
-/**
- * Content of the `<div class="screen">` that opens at `openIndex`, found by
- * counting tag depth to its real closing tag.
- *
- * A non-greedy `([\s\S]*?)</div>\s*</div>` regex looks equivalent and is not: it
- * stops at the first *adjacent* pair of closing divs, which inside a phone mock
- * is some nested field wrapper, not the screen — so the back of a mock would go
- * unchecked and this guard would pass a caption placed there.
- */
+// Counts tag depth, because a non-greedy `([\s\S]*?)</div>\s*</div>` regex looks
+// equivalent and is not: it stops at the first *adjacent* pair of closing divs,
+// which inside a phone mock is some nested field wrapper, not the screen. The back
+// of a mock would go unchecked and this guard would pass a caption placed there.
 function screenContent(html: string, openIndex: number): string {
   let depth = 0
   for (const tag of html

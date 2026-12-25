@@ -15,12 +15,7 @@ const BASE = "b".repeat(40)
 const HEAD = "a".repeat(40)
 const NEWER = "c".repeat(40)
 
-/**
- * A git and pnpm that behave as a clean branch behind its base does: the merge
- * stages, the gates pass, the abort puts everything back, and the remote still
- * reports the commit that was merged. `over` replaces what a test is about;
- * `calls` records what ran, in order.
- */
+// The defaults are a clean branch behind its base, so a run with no `over` passes.
 function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
   const calls: Array<string> = []
   const out: Array<string> = []
