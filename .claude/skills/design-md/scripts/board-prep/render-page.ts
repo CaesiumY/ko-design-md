@@ -5,7 +5,7 @@
 // Not unit tested: it needs a real browser, which `pnpm test` does not launch.
 //
 // The page is served from a made-up origin so nothing on disk but the one
-// artboard is reachable. Its `./support.js` is the stand-in runtime; Google
+// artboard and the files `uploads` names is reachable. Its `./support.js` is the stand-in runtime; Google
 // Fonts loads as the format allows; an upload address (`/_blob/…`) is
 // answered with the local file it was uploaded from; any other request is
 // refused and reported as an error, as the format allows no other network.
@@ -240,11 +240,12 @@ export async function renderArtboard(
         return route.continue()
       const upload =
         url.origin === ORIGIN && url.pathname.startsWith(UPLOAD_PREFIX)
-      const file = upload ? uploads.get(url.pathname) : undefined
+      const address = `${url.pathname}${url.search}`
+      const file = upload ? uploads.get(address) : undefined
       if (file !== undefined) return route.fulfill({ path: file })
       errors.push(
         upload
-          ? `no local picture for ${url.pathname}: it is not in the picture table, or its file is gone`
+          ? `no local picture for ${address}: it is not in the picture table, or its file is gone`
           : `refused request: ${url.href}`
       )
       return route.abort()
