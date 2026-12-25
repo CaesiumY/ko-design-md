@@ -49,6 +49,7 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
       return true
     },
     lockfile: () => "lock",
+    packagesOutside: () => null,
     install: () => {
       calls.push("install")
       return 0
@@ -67,6 +68,15 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
     out.push(line)
   )
   return { code, calls, out, text: out.join("\n") }
+}
+
+function linkedHarness(target: string) {
+  // The merged lockfile while the merge is staged, the branch's before and after.
+  const locks = ["lock", "lock-merged", "lock"]
+  return harness({
+    lockfile: () => locks.shift() ?? "lock",
+    packagesOutside: () => target,
+  })
 }
 
 describe("runPremerge", () => {
@@ -432,6 +442,19 @@ describe("runPremerge", () => {
       expect(calls).toEqual(["install", "gates", "abort", "install"])
     })
 
+    it("turns pnpm's purge question off in both installs, and shows the command", () => {
+      const asked: Array<string> = []
+      const { text } = lockHarness({
+        install: (args) => {
+          asked.push(args.join(" "))
+          return 0
+        },
+      })
+      const quiet = "--frozen-lockfile --config.confirmModulesPurge=false"
+      expect(asked).toEqual([quiet, quiet])
+      expect(text.split(`▶ pnpm install ${quiet}`)).toHaveLength(3)
+    })
+
     it("puts the packages back after failing gates too", () => {
       const calls: Array<string> = []
       const { code } = lockHarness({
@@ -478,6 +501,32 @@ describe("runPremerge", () => {
       expect(code).not.toBe(0)
       expect(text).toContain("pnpm install --frozen-lockfile")
       expect(text).not.toContain("머지해도 된다")
+    })
+  })
+
+  describe("when node_modules links outside the working tree", () => {
+    const OTHER = "/other/checkout/node_modules"
+
+    it("never installs into it, undoes the merge, and says why and how to fix it", () => {
+      const { code, calls, text } = linkedHarness(OTHER)
+      expect(code).toBe(1)
+      expect(calls).toEqual([
+        "fetch",
+        `merge ${BASE}`,
+        "abort",
+        "ls-remote main",
+      ])
+      expect(text).toContain(OTHER)
+      expect(text).toContain("링크만 지우고")
+      expect(text).toContain("`pnpm install --frozen-lockfile`")
+      expect(text).not.toContain("머지해도 된다")
+    })
+
+    it("still runs the gates when the lockfile did not change, since nothing installs", () => {
+      const { code, calls } = harness({ packagesOutside: () => OTHER })
+      expect(code).toBe(0)
+      expect(calls).toContain(`gates --base ${BASE}`)
+      expect(calls).not.toContain("install")
     })
   })
 
@@ -556,6 +605,7 @@ describe("runPremerge", () => {
       harness({ lsRemote: () => null }),
       harness({ changes: () => [] }),
       harness({ changes: () => null }),
+      linkedHarness("/other/node_modules"),
       harness({ branchMerges: () => null }),
       harness({
         branchMerges: () => [
