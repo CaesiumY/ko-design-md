@@ -254,7 +254,7 @@ test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
     return { off, on }
   }
 
-  /** Reads the control as it was left: on. */
+  // Reads the control as it was left: on.
   async function 초점이_보임(
     page: Page,
     input: Locator,

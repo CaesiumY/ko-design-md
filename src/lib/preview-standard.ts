@@ -1248,6 +1248,12 @@ export const FORCED_COLOURS_BLOCK =
  * An entry's marked element, or what is inside it. A selector that goes on to
  * a sibling, or only asks whether a mark is there (`:has()`), picks something
  * else.
+ *
+ * Narrower than that on purpose, so some spellings of the same element are
+ * stopped too, such as an attribute on the input (`input[type="radio"] + …`), a state
+ * on the mark itself (`[data-pv-mark]:hover`), and a `+` or `~` inside the
+ * mark (`> i + i`, `:nth-child(2n+1)`). Write the rule with the input's own
+ * states, or draw it in the entry's own CSS.
  */
 export const MARK_SELECTOR = new RegExp(
   `^input(?::[\\w-]+(?:\\([^()+~]*\\))?)* \\+ \\[${FOCUS_MARK_ATTR}\\](?:::[\\w-]+| [^+~]+)?$`

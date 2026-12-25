@@ -149,6 +149,18 @@ describe("the frame's stylesheet — what the check stops", () => {
     ).toEqual([])
   })
 
+  it.each([
+    'input[type="radio"] + [data-pv-mark]',
+    "input + [data-pv-mark]:hover",
+    "input + [data-pv-mark] > i + i",
+  ])(
+    "stops a system colour on the mark written as %s, a limit of how selectors are read",
+    (selector) => {
+      const rule = `@media (forced-colors: active) { ${selector} { color: ButtonText; } }`
+      expect(frameSheetProblems(sheet(rule))).toHaveLength(1)
+    }
+  )
+
   it("takes a name the sheet gives an area or an animation for a colour when it is spelled like one", () => {
     // A limit, held so that it is not found by surprise: the check does not
     // know which property takes a colour.

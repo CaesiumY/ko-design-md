@@ -49,8 +49,11 @@
  * around it needs. What this does not reach, the entry draws itself.
  *
  * An entry's own <style> never names the frame in a selector (a .pv- class,
- * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
- * the above, and `src/lib/preview-standard.ts` holds the previews to it.
+ * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else.
+ * `src/lib/preview-frame.test.ts` holds this file to what it may select and
+ * colour, `e2e/tests/preview/specs/preview-frame.spec.ts` to what the drawn
+ * mark looks like, and `src/lib/preview-standard.ts` holds the previews to
+ * not naming the frame.
  */
 
 .pv-page {
