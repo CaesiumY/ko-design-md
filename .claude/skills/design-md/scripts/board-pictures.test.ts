@@ -134,6 +134,68 @@ describe("board-pictures.ts", () => {
   )
 
   it(
+    "sets the old canvas's rows aside when it is replaced",
+    () => {
+      const old = join(cache, "board-prep/board-brief/assets-old.md")
+      const second = "https://claude.ai/artifact/two"
+      run("canvas", "--url", CANVAS)
+      // Nothing was uploaded, so there is no row to set aside.
+      expect(run("replace", "--url", second).status).toBe(0)
+      expect(existsSync(old)).toBe(false)
+
+      add(LOGO, "/_blob/aa11")
+      expect(run("replace", "--url", CANVAS).status).toBe(0)
+      const next = run("next").out
+      expect(next).toContain(`CANVAS ${CANVAS}`)
+      expect(uploads(next)).toEqual([LOGO, NARROW, WIDE])
+      expect(readFileSync(old, "utf8")).toContain(`| ${LOGO} | /_blob/aa11 |`)
+
+      // A replacement that is lost too adds its rows to the first's.
+      add(LOGO, "/_blob/bb22")
+      run("replace", "--url", second)
+      expect(uploads(run("next").out)).toEqual([LOGO, NARROW, WIDE])
+      for (const address of ["/_blob/aa11", "/_blob/bb22"])
+        expect(readFileSync(old, "utf8")).toContain(address)
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "keeps the table when only the canvas's record is gone",
+    () => {
+      const record = join(cache, "board-prep/board-brief/artifact.json")
+      run("canvas", "--url", CANVAS)
+      add(LOGO, "/_blob/aa11")
+      rmSync(record)
+      const again = run("canvas", "--url", CANVAS)
+      expect(again.status).toBe(0)
+      expect(again.out).toContain("KEPT 1")
+      expect(rowsOf(LOGO)).toHaveLength(1)
+
+      // With the link lost as well, a new canvas takes the place of the old,
+      // also when it was recorded with canvas first. A row written by hand is
+      // set aside with the others.
+      writeFileSync(
+        table,
+        `${readFileSync(table, "utf8")}| 로고 | 32px | /_blob/ee55 |\n`
+      )
+      rmSync(record)
+      run("canvas", "--url", "https://claude.ai/artifact/two")
+      expect(
+        run("replace", "--url", "https://claude.ai/artifact/two").status
+      ).toBe(0)
+      expect(rowsOf("/_blob/")).toEqual([])
+      const old = readFileSync(
+        join(cache, "board-prep/board-brief/assets-old.md"),
+        "utf8"
+      )
+      for (const address of ["/_blob/aa11", "/_blob/ee55"])
+        expect(old).toContain(address)
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
     "refuses an address another picture holds, unless the two are one picture",
     () => {
       run("canvas", "--url", CANVAS)

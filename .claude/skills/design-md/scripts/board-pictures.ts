@@ -6,25 +6,34 @@
 // Usage:
 //   tsx board-pictures.ts next --cache <repo>/.claude/cache/design-md/{slug}
 //   tsx board-pictures.ts canvas --cache <same> --url <canvas address>
+//   tsx board-pictures.ts replace --cache <same> --url <new canvas address>
 //   tsx board-pictures.ts add --cache <same> --file <picture> --address </_blob/id>
 //
 // Exit codes:
 //   0  next: the canvas is made and every picture is in the table;
-//      canvas, add: written
+//      canvas, replace, add: written
 //   1  the script itself failed
 //   2  a bad call; nothing is written
 //   4  next: work is left, printed one per line
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
   CANVAS_RECORD,
   EMPTY_TABLE,
+  OLD_PICTURE_TABLE,
   PICTURE_TABLE,
   boardPictures,
   canvasUrl,
   missingPictures,
+  pictureRows,
   sharing,
   withPicture,
 } from "./board-prep/pictures"
@@ -36,6 +45,7 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const FLAGS: Record<string, Array<string>> = {
   next: ["--cache"],
   canvas: ["--cache", "--url"],
+  replace: ["--cache", "--url"],
   add: ["--cache", "--file", "--address"],
 }
 
@@ -75,24 +85,57 @@ function next(cacheDir: string): number {
   return url === null || missing.length > 0 ? 4 : 0
 }
 
-function canvas(cacheDir: string, url: string): number {
+function checkUrl(url: string) {
   if (!URL.canParse(url) || new URL(url).protocol !== "https:")
     throw new UsageError(`--url is not an https address: ${url}`)
-  // Compared as written: another spelling of the same address is refused too,
-  // and the message gives the one to use.
-  const kept = canvasUrl(cacheDir)
-  if (kept !== null && kept !== url)
-    throw new UsageError(
-      `the board already has a canvas, ${kept}: upload there. If it no longer opens, replace it as board-prep-board.md 「적어 둔 캔버스가 열리지 않을 때」 says: boards already drawn hold its pictures' addresses`
-    )
-  const table = join(cacheDir, PICTURE_TABLE)
-  mkdirSync(dirname(table), { recursive: true })
-  if (!existsSync(table)) writeFileSync(table, EMPTY_TABLE)
+}
+
+function record(cacheDir: string, url: string) {
   writeFileSync(
     join(cacheDir, CANVAS_RECORD),
     `${JSON.stringify({ url }, null, 2)}\n`
   )
   say(`CANVAS ${url}`)
+}
+
+/** The table's path and picture rows; an absent table is started. */
+function openTable(cacheDir: string) {
+  const path = join(cacheDir, PICTURE_TABLE)
+  mkdirSync(dirname(path), { recursive: true })
+  if (!existsSync(path)) writeFileSync(path, EMPTY_TABLE)
+  return { path, rows: pictureRows(readFileSync(path, "utf8")) }
+}
+
+function canvas(cacheDir: string, url: string): number {
+  checkUrl(url)
+  // Compared as written: another spelling of the same address is refused too,
+  // and the message gives the one to use.
+  const kept = canvasUrl(cacheDir)
+  if (kept !== null && kept !== url)
+    throw new UsageError(
+      `the board already has a canvas, ${kept}: upload there. If it no longer opens, call replace with the new one`
+    )
+  const { rows } = openTable(cacheDir)
+  if (kept === null && rows.length > 0)
+    say(
+      `KEPT ${rows.length} rows of ${PICTURE_TABLE}: if their canvas is another one, call replace instead`
+    )
+  record(cacheDir, url)
+  return 0
+}
+
+function replace(cacheDir: string, url: string): number {
+  checkUrl(url)
+  const { path, rows } = openTable(cacheDir)
+  // Set aside before the table is emptied, so a stop in between loses no
+  // address.
+  if (rows.length > 0) {
+    const old = join(cacheDir, OLD_PICTURE_TABLE)
+    appendFileSync(old, `${rows.join("\n")}\n`)
+    say(`REPLACED ${rows.length} rows moved to ${OLD_PICTURE_TABLE}`)
+  }
+  writeFileSync(path, EMPTY_TABLE)
+  record(cacheDir, url)
   return 0
 }
 
@@ -131,6 +174,7 @@ function main(): number {
       throw new UsageError((error as Error).message)
     }
     if (mode === "canvas") return canvas(cacheDir, value("--url"))
+    if (mode === "replace") return replace(cacheDir, value("--url"))
     if (mode === "add")
       return add(cacheDir, value("--file"), value("--address"))
     return next(cacheDir)

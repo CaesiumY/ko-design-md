@@ -10,6 +10,8 @@ import { UPLOAD_PREFIX } from "./render-report"
 
 /** The picture address table the artboard workflow reads. */
 export const PICTURE_TABLE = "board-prep/board-brief/assets.md"
+/** The rows of a replaced canvas, for changing the addresses in the boards. */
+export const OLD_PICTURE_TABLE = "board-prep/board-brief/assets-old.md"
 /** The one canvas the pictures and the published board go to. */
 export const CANVAS_RECORD = "board-prep/board-brief/artifact.json"
 
@@ -56,6 +58,14 @@ export function missingPictures(cacheDir: string): Array<string> {
   const rows = (readOrNull(join(cacheDir, PICTURE_TABLE)) ?? "").split("\n")
   const held = rows.map((line) => ROW.exec(line)?.[1])
   return boardPictures(cacheDir).filter((file) => !held.includes(file))
+}
+
+/** What was added to the empty table, rows written by hand included. */
+export function pictureRows(table: string): Array<string> {
+  const empty = EMPTY_TABLE.split("\n")
+  return table
+    .split("\n")
+    .filter((line) => line.trim() !== "" && !empty.includes(line))
 }
 
 /** The other pictures the table gives this address to. */
