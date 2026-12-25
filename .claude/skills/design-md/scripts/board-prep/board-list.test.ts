@@ -28,6 +28,9 @@ const DONE = JSON.stringify({
       reason: "설치 안내",
     },
   ],
+  files: ["a-test-375.png", "a-test-1440.png", "a-test-card-1440.png"].map(
+    (path) => ({ path, bytes: 1, sha256: "0" })
+  ),
 })
 
 const b = (name: string, n: number, kind: string, tier: string, more = {}) => ({
@@ -159,7 +162,7 @@ describe("board list check", () => {
 describe("what the board list hands on", () => {
   it("splits the boards by tier for the artboard workflow, in number order", () => {
     const { list: read } = check(list())
-    const args = artboardArgs(read!)
+    const args = artboardArgs(read!, DONE)
     expect(args.judge_boards.map((x) => x.name)).toEqual([
       "Components",
       "ScreenHome",
@@ -180,6 +183,23 @@ describe("what the board list hands on", () => {
       name: "Main",
       n: 1,
       title: "Main 장",
+    })
+  })
+
+  it("gives each screen board the captures of its own page", () => {
+    const { list: read } = check(list())
+    const { judge_boards } = artboardArgs(read!, DONE)
+    const captures = Object.fromEntries(
+      judge_boards.map((x) => [x.name, x.screen_captures])
+    )
+    expect(captures).toEqual({
+      Components: undefined,
+      ScreenHome: [
+        "board-prep/collect/a-test-375.png",
+        "board-prep/collect/a-test-1440.png",
+      ],
+      ScreenCard: ["board-prep/collect/a-test-card-1440.png"],
+      Decisions: undefined,
     })
   })
 

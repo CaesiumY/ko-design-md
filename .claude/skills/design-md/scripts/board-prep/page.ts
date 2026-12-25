@@ -8,7 +8,9 @@
 //   `measurePage`; the collector calls it for each page and width in turn.
 //
 // Neither is unit tested: both need a real browser, which `pnpm test` does not
-// launch. What they hand over is counted by the tested `tally.ts`.
+// launch. What they hand over is counted by the tested `tally.ts`, and what
+// `measurePage` takes for a blank page is held by an E2E spec
+// (`e2e/tests/board-prep/`).
 //
 // Access rules: the collector never
 // logs in, never clicks, never types, and never accepts a download. A dialog
@@ -17,11 +19,13 @@
 // the page's text forbidding automated access is handed back (`access.ts`) so
 // the caller stops; robots.txt is checked by the caller before opening.
 
-import { COMPONENT_SELECTORS, pageRecord } from "./tally"
+import { join } from "node:path"
+import { COMPONENT_SELECTORS, pageRecord, withCapture } from "./tally"
 import { accessNotice } from "./access"
 import { installNotice } from "./install"
+import { captureFile } from "./plan"
 import type { Browser, BrowserContext, Page } from "playwright"
-import type { RawPage } from "./tally"
+import type { PageRecord, RawPage } from "./tally"
 import type { Target } from "./plan"
 import type { PageLogos } from "./logo"
 
@@ -68,10 +72,11 @@ function readPage(limits: {
     clear.set(el, hidden)
     return hidden
   }
+  const hidden = (el: Element, style: CSSStyleDeclaration) =>
+    style.display === "none" || style.visibility === "hidden" || transparent(el)
   const visible = (el: Element, style: CSSStyleDeclaration) => {
-    if (style.display === "none" || style.visibility === "hidden") return false
     const rect = el.getBoundingClientRect()
-    return rect.width > 0 && rect.height > 0 && !transparent(el)
+    return rect.width > 0 && rect.height > 0 && !hidden(el, style)
   }
   const ownText = (el: Element) =>
     [...el.childNodes].some(
@@ -82,6 +87,76 @@ function readPage(limits: {
     width: style.getPropertyValue(`border-${name}-width`),
     style: style.getPropertyValue(`border-${name}-style`),
   })
+
+  // What the page shows, over every element and not only the first
+  // `maxElements`. A box a pixel wide or high (a tracking image, text kept
+  // for screen readers) and one left or above of the page show nothing.
+  const inView = (el: Element, style: CSSStyleDeclaration) => {
+    const rect = el.getBoundingClientRect()
+    return (
+      visible(el, style) &&
+      rect.width > 1 &&
+      rect.height > 1 &&
+      rect.right + scrollX > 0 &&
+      rect.bottom + scrollY > 0
+    )
+  }
+  const backgroundImage = (style: CSSStyleDeclaration) =>
+    style.backgroundImage.includes("url(")
+  // `list-style-image` is inherited, and only a list item draws it.
+  const hasImage = (style: CSSStyleDeclaration) =>
+    [
+      style.backgroundImage,
+      style.maskImage,
+      style.borderImageSource,
+      style.content,
+      style.display === "list-item" ? style.listStyleImage : "",
+    ].some((value) => value.includes("url("))
+  const sum = (...lengths: Array<string>) =>
+    lengths.reduce((total, length) => total + parseFloat(length), 0)
+  // A pseudo-element with no content is not drawn, nor is the styled image of
+  // one with no size. An inline one has no size to read (`auto`) and counts as
+  // having none. A picture that is the content brings its own size.
+  const pseudoDraws = (style: CSSStyleDeclaration) =>
+    !/^(none|normal)$/.test(style.content) &&
+    style.display !== "none" &&
+    style.visibility !== "hidden" &&
+    parseFloat(style.opacity) !== 0 &&
+    (style.content.includes("url(") ||
+      (hasImage(style) &&
+        sum(style.width, style.paddingLeft, style.paddingRight) > 1 &&
+        sum(style.height, style.paddingTop, style.paddingBottom) > 1))
+  const pseudoImage = (el: Element) =>
+    ["::before", "::after"].some((part) =>
+      pseudoDraws(getComputedStyle(el, part))
+    )
+  const rootShown =
+    rootStyle.display !== "none" && !transparent(doc.documentElement)
+  const bodyShown = rootShown && !hidden(body, bodyStyle)
+  // The root's or the body's background paints the whole canvas, also when the
+  // body is hidden or has no height. A root at opacity 0 or not displayed
+  // clears both, and a body not displayed has none.
+  const canvasImage =
+    rootShown &&
+    [rootStyle, bodyStyle].some(
+      (s) => s.display !== "none" && backgroundImage(s)
+    )
+  const shows = {
+    text: bodyShown && ownText(body),
+    picture: canvasImage || (bodyShown && pseudoImage(body)),
+  }
+  for (const el of body.querySelectorAll("*")) {
+    if (shows.text && shows.picture) break
+    const style = getComputedStyle(el)
+    if (!inView(el, style)) continue
+    if (ownText(el)) shows.text = true
+    if (
+      el.matches("img, svg, video, canvas, object, embed, input[type=image]") ||
+      hasImage(style) ||
+      pseudoImage(el)
+    )
+      shows.picture = true
+  }
 
   const elements = []
   for (const el of body.querySelectorAll("*")) {
@@ -192,6 +267,7 @@ function readPage(limits: {
     viewportMeta:
       doc.querySelector('meta[name="viewport"]')?.getAttribute("content") ??
       null,
+    shows,
     // Read for an access notice on the Node side, then dropped (not written).
     // Whole, never cut: a notice usually stands in the footer, at the end.
     text: body.innerText,
@@ -282,7 +358,7 @@ async function guardedContext(
 }
 
 export interface Collected {
-  record: ReturnType<typeof pageRecord>
+  record: PageRecord
   /** The page's line forbidding automated access; the caller stops on one. */
   notice: string | null
   /**
@@ -304,11 +380,34 @@ const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
 // Upper bound on the icon links and logo images read off one page.
 const MAX_LOGOS = 12
 
-/** Opens one target and returns the record to write for it. */
+/** The page's picture, as far as the document scrolls, written under the entry cache. */
+async function capture(page: Page, target: Target, cacheDir: string) {
+  const file = captureFile(target)
+  try {
+    await page.screenshot({ path: join(cacheDir, file), fullPage: true })
+    return { file }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+export interface CollectOptions {
+  userAgent: string
+  /** The entry cache the capture is written under. */
+  cacheDir: string
+  /** Whether the address the page ended on may be kept. */
+  mayKeep: (landed: string) => Promise<boolean>
+}
+
+/**
+ * Opens one target, captures it and returns the record to write for it. A
+ * page that is not to be kept (it failed, forbids access, asks for a security
+ * program or ended where `mayKeep` says no) is not captured.
+ */
 export async function collectTarget(
   browser: Browser,
   target: Target,
-  userAgent: string
+  { userAgent, cacheDir, mayKeep }: CollectOptions
 ): Promise<Collected> {
   const context = await guardedContext(browser, target.width, userAgent)
   try {
@@ -330,7 +429,7 @@ export async function collectTarget(
       status = response?.status() ?? null
       await page.waitForTimeout(SETTLE_MS)
       const { raw, notice, install } = await measurePage(page)
-      const record = pageRecord({
+      const measured = pageRecord({
         name: target.name,
         requestedUrl: target.url,
         viewport: target.width,
@@ -340,7 +439,16 @@ export async function collectTarget(
       const logos = await page
         .evaluate(readLogos, MAX_LOGOS)
         .catch(() => NO_LOGOS)
-      return { record, notice, install, landed: page.url(), logos }
+      const landed = page.url()
+      const kept =
+        measured.ok &&
+        notice === null &&
+        install === null &&
+        (await mayKeep(landed))
+      const record = kept
+        ? withCapture(measured, await capture(page, target, cacheDir))
+        : measured
+      return { record, notice, install, landed, logos }
     } catch (error) {
       const record = pageRecord({
         name: target.name,

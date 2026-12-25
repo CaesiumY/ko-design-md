@@ -91,7 +91,7 @@ export interface PlacedTasks {
   tasks: Array<Angle>
   /** Addresses to collect before the round starts; none to start it. */
   collect: Array<string>
-  /** Addresses the collector set aside or could not open; dropped. */
+  /** Addresses the collector set aside or did not finish; dropped. */
   unopened: Array<string>
   /** Tasks dropped because all they had were unopened addresses. */
   dropped: Array<string>
@@ -101,9 +101,10 @@ export interface PlacedTasks {
  * Gives each task the records of the addresses it needs. Follow-up agents
  * never open an address themselves: one not yet collected holds the round
  * back until the collector has been run on it, under the same rules as the
- * first collection. `failed` names the pages whose record says it did not
- * open; the marker holds `done.json`'s two lists. The tasks' shape is
- * checked before (`checkGapTaskShape`).
+ * first collection. `failed` names the pages whose record is not `ok` (not
+ * opened, an error answer, blank or not captured); the marker holds
+ * `done.json`'s two lists. The tasks' shape is checked before
+ * (`checkGapTaskShape`).
  */
 export function placeTasks(
   tasks: Array<GapTask>,

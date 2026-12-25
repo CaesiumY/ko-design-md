@@ -13,8 +13,10 @@ import {
   countPage,
   groupComponents,
   normalizeColor,
+  outcomeLine,
   pageRecord,
   tallyElements,
+  withCapture,
 } from "./tally"
 import type { ComponentSample, ElementSample, RawPage } from "./tally"
 
@@ -227,6 +229,7 @@ const RAW: RawPage = {
   bodyMinWidth: "0px",
   viewportMeta: "width=device-width",
   loadedFonts: ["Pretendard normal 400"],
+  shows: { text: true, picture: true },
 }
 
 describe("board-prep tally: the record a collection writes", () => {
@@ -271,6 +274,64 @@ describe("board-prep tally: the record a collection writes", () => {
     })
     expect(props).toEqual({ ":root --brand": "#003399" })
     expect(propCount).toBe(1)
+  })
+
+  const shown = (shows: { text: boolean; picture: boolean }, status = 200) =>
+    pageRecord({
+      name: "a",
+      requestedUrl: RAW.url,
+      viewport: 375,
+      status,
+      raw: { ...RAW, shows },
+    })
+
+  it("fails a page that shows neither text nor a picture, and says why", () => {
+    const record = shown({ text: false, picture: false })
+    expect(record.ok).toBe(false)
+    expect(record).toHaveProperty(
+      "error",
+      expect.stringMatching(/no visible text or picture/)
+    )
+  })
+
+  it.each([
+    ["a picture and no text", { text: false, picture: true }],
+    ["text and no picture", { text: true, picture: false }],
+  ])("keeps a page that shows %s", (_, shows) => {
+    const record = shown(shows)
+    expect(record.ok).toBe(true)
+    expect(record).not.toHaveProperty("error")
+  })
+
+  it("points a kept page's record at its capture", () => {
+    const record = withCapture(shown({ text: true, picture: true }), {
+      file: "board-prep/collect/a-375.png",
+    })
+    expect(record).toMatchObject({
+      ok: true,
+      capture: "board-prep/collect/a-375.png",
+    })
+  })
+
+  it("fails a page whose capture could not be taken, and says why", () => {
+    const record = withCapture(shown({ text: true, picture: true }), {
+      error: "Timeout 30000ms exceeded",
+    })
+    expect(record).toMatchObject({
+      ok: false,
+      error: "no capture: Timeout 30000ms exceeded",
+    })
+    expect(record).not.toHaveProperty("capture")
+  })
+
+  it("prints the address and the reason of a page that failed", () => {
+    expect(outcomeLine(shown({ text: false, picture: false }))).toMatch(
+      /^NOT COLLECTED a @375: https:\/\/\S+: blank page/
+    )
+    expect(outcomeLine(shown({ text: true, picture: true }, 404))).toMatch(
+      /^NOT COLLECTED a @375: https:\/\/\S+: HTTP 404$/
+    )
+    expect(outcomeLine(shown({ text: true, picture: true }))).toBe("ok a @375")
   })
 
   it("records a page that would not open without counting it", () => {

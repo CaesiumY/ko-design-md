@@ -232,7 +232,7 @@ describe("/design-md saved workflows", () => {
       ['"지적 합치기"', "read_low"],
     ])
     const lists = Object.keys(
-      reviewShards({ title: "", intro: "", rows: [] }, { entries: [] })
+      reviewShards({ title: "", intro: "", rows: [] }, { entries: [] }, null)
     ).filter((key) => key !== "agents")
     for (const key of lists) expect(source, key).toContain(`args.${key}`)
     expect(source).toContain("args.round")
@@ -284,6 +284,71 @@ describe("/design-md saved workflows", () => {
     expect(verdicts?.split(",").map((v) => v.trim().replace(/"/g, ""))).toEqual(
       POLICY_VERDICTS
     )
+  })
+
+  // Run with a stand-in for `agent`, so what is held is the prompt each agent
+  // gets, not the text of the script.
+  async function promptsOf(path: string, args: object) {
+    const prompts: Record<string, string> = {}
+    const agent = (prompt: string, { label }: { label: string }) => {
+      prompts[label] = prompt
+      return Promise.resolve(null)
+    }
+    const parallel = (jobs: Array<() => Promise<null>>) =>
+      Promise.all(jobs.map((job) => job()))
+    const body = readRepoFile(path).replace(/^export const meta/m, "const meta")
+    const run = new Function(
+      "args",
+      "agent",
+      "parallel",
+      "phase",
+      `return (async () => {${body}\n})()`
+    )
+    await run(
+      { dir: "/cache", repo: "/repo", ...args },
+      agent,
+      parallel,
+      () => {}
+    )
+    return prompts
+  }
+
+  const SHOT = "board-prep/collect/a-test-375.png"
+
+  it("hands a screen board's captures to the agent that draws it", async () => {
+    const prompts = await promptsOf(BOARD_PREP_ARTBOARDS_WORKFLOW, {
+      judge_boards: [
+        { name: "Home", n: 1, title: "홈", screen_captures: [SHOT] },
+        { name: "Old", n: 2, title: "옛 수집", screen_captures: [] },
+        { name: "Components", n: 3, title: "컴포넌트" },
+      ],
+      read_boards: [],
+    })
+    expect(prompts["board:Home"]).toContain(`/cache/${SHOT}`)
+    // The fifth reading step is the captures' own: a screen board without any
+    // still gets it, and a board of another kind does not.
+    const captureStep = /\n5\. /
+    expect(prompts["board:Old"]).toMatch(captureStep)
+    expect(prompts["board:Old"]).not.toContain("/collect/")
+    expect(prompts["board:Components"]).not.toMatch(captureStep)
+    expect(prompts["board:Components"]).not.toContain("undefined")
+  })
+
+  it("hands a screen board's captures to the agent that looks at the screens", async () => {
+    const prompts = await promptsOf(BOARD_PREP_REVIEW_WORKFLOW, {
+      round: 1,
+      source_parts: [],
+      value_groups: [],
+      visual_groups: [["Home", "Old"], ["Main"]],
+      policy_boards: [],
+      summary_boards: [],
+      screen_boards: ["Home", "Old"],
+      screen_captures: { Home: [SHOT], Old: [] },
+      interactive_boards: [],
+    })
+    expect(prompts["visual:Home+Old"]).toContain(`Home: /cache/${SHOT}`)
+    expect(prompts["visual:Home+Old"]).toMatch(/^- Old: (?!\/cache\/)/m)
+    expect(prompts["visual:Main"]).not.toContain("/collect/")
   })
 
   // Everything a board script names in the entry cache sits under its

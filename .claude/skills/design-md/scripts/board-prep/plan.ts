@@ -88,16 +88,22 @@ const isTarget = (t: unknown): t is Target =>
   typeof (t as Target | null)?.name === "string" &&
   typeof (t as Target | null)?.width === "number"
 
-/** One list of a readable marker's targets; none for anything else. */
-function listIn(markerText: string | null, key: "done" | "set_aside") {
+/** One list of a readable marker, unchecked; none for anything else. */
+function rawListIn(
+  markerText: string | null,
+  key: "done" | "set_aside" | "files"
+): Array<unknown> {
   if (markerText === null) return []
   try {
     const list = (JSON.parse(markerText) as Record<string, unknown>)[key]
-    return Array.isArray(list) ? list.filter(isTarget) : []
+    return Array.isArray(list) ? list : []
   } catch {
     return []
   }
 }
+
+const listIn = (markerText: string | null, key: "done" | "set_aside") =>
+  rawListIn(markerText, key).filter(isTarget)
 
 const finishedIn = (markerText: string | null): Array<Target> =>
   listIn(markerText, "done")
@@ -119,6 +125,29 @@ export function doneTargets(markerText: string | null): Array<Target> {
 /** The pages at widths the marker set aside as install prompts. */
 export function setAsideTargets(markerText: string | null): Array<SetAside> {
   return setAsideIn(markerText)
+}
+
+const captureName = (target: Pick<Target, "name" | "width">) =>
+  `${target.name}-${target.width}.png`
+
+/** Where one page at one width is captured, relative to the entry cache. */
+export const captureFile = (target: Pick<Target, "name" | "width">): string =>
+  `${COLLECT_DIR}/${captureName(target)}`
+
+/**
+ * The captures of one finished page, relative to the entry cache, in the
+ * marker's order. A collection made before captures were kept has none.
+ */
+export function pageCaptures(
+  markerText: string | null,
+  name: string
+): Array<string> {
+  const files = rawListIn(markerText, "files").map(
+    (file) => (file as InventoryEntry | null)?.path
+  )
+  return finishedIn(markerText)
+    .filter((t) => t.name === name && files.includes(captureName(t)))
+    .map(captureFile)
 }
 
 /**

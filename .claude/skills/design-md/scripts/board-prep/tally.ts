@@ -130,6 +130,8 @@ export interface RawPage {
   bodyMinWidth: string
   viewportMeta: string | null
   loadedFonts: Array<string>
+  /** Whether the page itself shows any text, and any picture. */
+  shows: { text: boolean; picture: boolean }
 }
 
 const hex2 = (n: number) =>
@@ -390,26 +392,35 @@ export interface PageOutcome {
 /** Every collection is of the light scheme; the record says so. */
 export const SCHEME = "light"
 
-/** The record one page at one width is written as. */
+const BLANK =
+  "blank page: no visible text or picture (frames and shadow roots are not read)"
+
+/**
+ * The record one page at one width is written as. A page that answered but
+ * shows nothing is not `ok`: its counts are not the brand's.
+ */
 export function pageRecord(outcome: PageOutcome) {
   const { raw } = outcome
-  const ok =
+  const opened =
     raw !== undefined &&
     outcome.status !== null &&
     outcome.status >= 200 &&
     outcome.status < 400
+  // Not a count of letters: an intro page may hold a picture and no text.
+  const blank = opened && !raw.shows.text && !raw.shows.picture
   const head = {
     name: outcome.name,
     requested_url: outcome.requestedUrl,
     viewport: outcome.viewport,
     scheme: SCHEME,
-    ok,
+    ok: opened && !blank,
     status: outcome.status,
   }
   if (!raw) return { ...head, error: outcome.error ?? "not collected" }
   const collected = countPage(raw)
   return {
     ...head,
+    ...(blank ? { error: BLANK } : {}),
     final_url: raw.url,
     elements: collected.elements,
     bodyBg: collected.bodyBg,
@@ -424,4 +435,29 @@ export function pageRecord(outcome: PageOutcome) {
       loadedFonts: raw.loadedFonts,
     },
   }
+}
+
+export type PageRecord = ReturnType<typeof pageRecord> & {
+  /** The page's picture, relative to the entry cache. */
+  capture?: string
+}
+
+/**
+ * The record of a page once its capture was tried. Without a capture the page
+ * is not `ok`, so the next call opens it again.
+ */
+export function withCapture(
+  record: PageRecord,
+  taken: { file: string } | { error: string }
+): PageRecord {
+  if ("file" in taken) return { ...record, capture: taken.file }
+  return { ...record, ok: false, error: `no capture: ${taken.error}` }
+}
+
+/** The line the collector prints for a record it wrote. */
+export function outcomeLine(record: PageRecord): string {
+  const page = `${record.name} @${record.viewport}`
+  if (record.ok) return `ok ${page}`
+  const reason = "error" in record ? record.error : `HTTP ${record.status}`
+  return `NOT COLLECTED ${page}: ${record.requested_url}: ${reason}`
 }

@@ -94,7 +94,7 @@ cd "${repo_root}" && pnpm board-prep:board-list --cache "${repo_root}/.claude/ca
 
 ## 아트보드 그리기
 
-워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
+워크플로 `board-prep-artboards` 가 장마다 에이전트 하나를 함께 돌린다. 인자는 `dir`, `repo` 와 `artboards.json` 의 `judge_boards`, `read_boards` 다. 장 목록이 글자로 박혀 있지 않고, 등급은 장 목록의 등급 열대로다. 화면 재현 장에는 그 화면의 캡처 경로(`screen_captures`)도 있고, 캡처에 보이는 배치는 캡처를 따른다. 작성자는 이 문서의 「아트보드 형식」, 보드 명세, 값 정본을 읽고 `board-prep/board-src/project/{name}.dc.html` 하나만 쓴 뒤, 형식 검사와 로컬 렌더를 스스로 돌려 고친다. 다 끝나면 `pnpm board-prep:place-canvas` 를 `--layout` 에 `board-prep/board-brief/layout.json` 을 주어 부른다.
 
 ```js
 Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", judge_boards: [], read_boards: [] } })
@@ -250,7 +250,7 @@ cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/c
 
 장 목록(`boards.json`), 보드 명세(`brief.md`), 값 정본, 장 목록의 아트보드 전부를 읽어 `board-review/` 에 두 파일을 쓴다.
 
-- `review-args.json`: 일감 목록. 원자료 대조는 값 정본의 층(`layer`)마다 한 갈래(`source_parts`, 층의 key 와 공개 주소). 값 정본 대조와 화면 품질은 장 번호 순으로 두 장씩 한 갈래(`value_groups`, `visual_groups`). 정책 대조가 특히 볼 장(결정, 로고), 집계를 싣는 장(대표, 결정), 화면 재현 장, 동작하는 장(컴포넌트와 `is_interactive`)의 이름. `agents` 는 한 회차가 돌리는 검수 에이전트 수다(합치기는 빼고).
+- `review-args.json`: 일감 목록. 원자료 대조는 값 정본의 층(`layer`)마다 한 갈래(`source_parts`, 층의 key 와 공개 주소). 값 정본 대조와 화면 품질은 장 번호 순으로 두 장씩 한 갈래(`value_groups`, `visual_groups`). 정책 대조가 특히 볼 장(결정, 로고), 집계를 싣는 장(대표, 결정), 화면 재현 장과 그 화면의 캡처 경로(`screen_captures`), 동작하는 장(컴포넌트와 `is_interactive`)의 이름. `agents` 는 한 회차가 돌리는 검수 에이전트 수다(합치기는 빼고).
 - `board-values.json`: 장마다 그 장이 이름을 적은 값 정본 key(`keys`, 화면 글과 로직(`renderVals`) 스크립트의 글에서 찾는다)와, 장에 있는데 값 정본의 `value`, `props` 에도 보드 장식 색 목록에도 없는 색(`not_in_ledger`). 색은 hex 만 읽고, 카드(`article`, `li`, `tr`, `figure`, `data-card` 를 단 요소)마다 한 번 적는다. `where` 는 카드의 제목이고, 카드에 `(가정)` 표지가 있으면 `marked` 가 true 다. `<helmet>`, `<style>` 과 주석의 색은 세지 않고, 로직(`renderVals`)이 계산한 색은 `where` 를 `renderVals` 로 적는다. 장식 색 목록은 보드 명세의 "(3)" 을 단 제목부터 "(4)" 를 단 제목 앞까지의 hex 다.
 
 종료 코드의 뜻:
@@ -266,12 +266,12 @@ cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/c
 | 원자료 대조 | 층마다 하나 | 읽기 | 보드 값을 근거 목록, 화면 수집 기록, 살아 있는 출처에 다시 대조 |
 | 값 정본 대조 | 두 장마다 하나 | 읽기 | `board-values.json` 을 보고 이름과 값의 짝, 표지를 본다. 값 정본에 없는 값을 다시 찾지 않는다 |
 | 정책 대조 | 하나 | 깊은 판단 | 카탈로그 정책 원문(`.claude/rules/catalog.md` 등)을 읽고 결정 후보의 선택지마다 "허용", "정책 위반", "정책이 말하지 않음" 을 인용과 함께 판정. 사용자에게 묻기 전에 정책에 어긋나는 선택지를 가린다 |
-| 화면 품질 | 두 장마다 하나 | 읽기 | 렌더 그림과 보고를 눈으로 본다 |
+| 화면 품질 | 두 장마다 하나 | 읽기 | 렌더 그림과 보고를 눈으로 본다. 화면 재현 장은 실제 캡처와 나란히 본다 |
 
 다 끝나면 합치기 에이전트 하나(낮은 읽기 등급)가 같은 원인의 지적을 묶어 `board-review/board-review-{n}.json` 을 쓴다. 지적마다 `severity` 가 있고 `block` 은 남아 있으면 승인하지 못하는 지적이다. 꼴은 기준 입력 `board-prep/fixtures/kbstar/review/board-review-1.json` 과 같다. 검수자는 아무 파일도 고치지 않는다.
 
 ```js
-Workflow({ name: "board-prep-review", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", round: 1, extra: "", source_parts: [], value_groups: [], visual_groups: [], policy_boards: [], summary_boards: [], screen_boards: [], interactive_boards: [] } })
+Workflow({ name: "board-prep-review", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", round: 1, extra: "", source_parts: [], value_groups: [], visual_groups: [], policy_boards: [], summary_boards: [], screen_boards: [], screen_captures: {}, interactive_boards: [] } })
 ```
 
 목록 자리에는 `review-args.json` 의 같은 이름의 목록을 그대로 넣는다(`agents` 는 넘기지 않는다).

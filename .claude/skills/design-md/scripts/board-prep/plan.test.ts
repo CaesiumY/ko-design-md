@@ -8,6 +8,7 @@ import {
   doneMarker,
   doneTargets,
   entryCache,
+  pageCaptures,
   pageName,
   parseCollectArgs,
   pendingTargets,
@@ -81,6 +82,30 @@ describe("board-prep collection plan", () => {
     )
     expect(next.set_aside).toEqual([aside])
     expect(pendingTargets(JSON.stringify(next), plan)).toEqual([])
+  })
+
+  it("lists a finished page's captures at every width, and only those on disk", () => {
+    const file = (path: string) => ({ path, bytes: 1, sha256: "0" })
+    const marker = JSON.stringify(
+      doneMarker(
+        pendingTargets(null, plan),
+        [
+          file("a-test-1440.png"),
+          file("a-test-375.json"),
+          file("a-test-375.png"),
+          file("b-test-x-y-1-375.json"),
+          file("c-test-375.png"),
+        ],
+        "2026-12-25T00:00:00Z"
+      )
+    )
+    expect(pageCaptures(marker, "a-test")).toEqual([
+      "board-prep/collect/a-test-375.png",
+      "board-prep/collect/a-test-1440.png",
+    ])
+    expect(pageCaptures(marker, "b-test-x-y-1")).toEqual([])
+    expect(pageCaptures(marker, "c-test")).toEqual([])
+    expect(pageCaptures(null, "a-test")).toEqual([])
   })
 
   it("does not trust a marker it cannot read", () => {

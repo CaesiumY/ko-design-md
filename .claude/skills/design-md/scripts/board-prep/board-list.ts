@@ -7,7 +7,7 @@
 
 import { BOARD_SUFFIX } from "./canvas"
 import { LOGO_DECISION } from "./logo"
-import { doneTargets } from "./plan"
+import { doneTargets, pageCaptures } from "./plan"
 import type { CanvasPlan } from "./canvas"
 
 export type BoardTier = "read" | "judge"
@@ -167,10 +167,27 @@ export interface ArtboardJob {
   name: string
   n: number
   title: string
+  /** A screen board's own page, captured; relative to the entry cache. */
+  screen_captures?: Array<string>
 }
 
+/**
+ * The captures of the page a screen board redraws, from the collection
+ * marker's text. Undefined for a board of another kind.
+ */
+export const screenCaptures = (
+  board: ListedBoard,
+  markerText: string | null
+): Array<string> | undefined =>
+  board.kind === "screen"
+    ? pageCaptures(markerText, board.screen ?? "")
+    : undefined
+
 /** The artboard workflow's lists, one per tier, each in board number order. */
-export function artboardArgs(list: BoardList): {
+export function artboardArgs(
+  list: BoardList,
+  markerText: string | null
+): {
   judge_boards: Array<ArtboardJob>
   read_boards: Array<ArtboardJob>
 } {
@@ -180,7 +197,11 @@ export function artboardArgs(list: BoardList): {
   const of = (tier: BoardTier) =>
     boards
       .filter((board) => BOARD_KINDS[board.kind]?.tier === tier)
-      .map(({ name, n, title }) => ({ name, n, title }))
+      .map((board) => {
+        const { name, n, title } = board
+        const screen_captures = screenCaptures(board, markerText)
+        return { name, n, title, ...(screen_captures && { screen_captures }) }
+      })
   return { judge_boards: of("judge"), read_boards: of("read") }
 }
 

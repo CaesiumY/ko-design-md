@@ -6,8 +6,12 @@
 //   tsx collect-screens.ts --cache <repo>/.claude/cache/design-md/{slug}
 //                          --urls <url1,url2,...> [--widths 375,1440]
 //
-// Writes `{cache}/board-prep/collect/{name}-{width}.json` per page and width,
-// then `{cache}/board-prep/collect/done.json` last. A page whose text asks for a
+// Writes `{cache}/board-prep/collect/{name}-{width}.json` and the page's
+// capture beside it (`.png`), as far as the document scrolls, per page and
+// width, then
+// `{cache}/board-prep/collect/done.json` last. A page that shows no text and no
+// picture, or could not be captured, is a failure: it is printed with its
+// address and the reason, and left out of done.json. A page whose text asks for a
 // security program shows the installer's prompt, not the brand: its record is
 // not written, and done.json lists it under `set_aside` with the line, so it is
 // neither read as the brand's nor opened again. The files a collected page
@@ -46,6 +50,7 @@ import {
 } from "./board-prep/logo"
 import { collectTarget } from "./board-prep/page"
 import { robotsGate } from "./board-prep/robots"
+import { outcomeLine } from "./board-prep/tally"
 import {
   DONE_FILE,
   UsageError,
@@ -183,7 +188,11 @@ async function main(): Promise<number> {
       const { record, notice, install, landed, logos } = await collectTarget(
         browser,
         target,
-        COLLECTOR_USER_AGENT
+        {
+          userAgent: COLLECTOR_USER_AGENT,
+          cacheDir: args.cacheDir,
+          mayKeep: async (url) => (await disallowedBy(url)) === null,
+        }
       )
       // Where the page ended is asked about too: a redirect can lead to a
       // path or a host robots.txt closes. The record is not written.
@@ -211,10 +220,9 @@ async function main(): Promise<number> {
         recordFile(args.cacheDir, REPO_ROOT, target),
         `${JSON.stringify(record, null, 2)}\n`
       )
-      console.log(
-        `[collect] ${record.ok ? "ok" : "NOT OPENED"} ${target.name} @${target.width}`
-      )
-      // A page that did not open is written but not marked done, so the next
+      console.log(`[collect] ${outcomeLine(record)}`)
+      // A page that did not open, answered with an error, showed nothing or
+      // could not be captured is written but not marked done, so the next
       // call tries it again.
       if (record.ok) {
         finished.push(target)
@@ -240,7 +248,7 @@ async function main(): Promise<number> {
     writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`)
     const missed = pending.length - finished.length - setAside.length
     console.log(
-      `[collect] COLLECT_DONE: ${finished.length} collected, ${setAside.length} set aside, ${missed} not opened`
+      `[collect] COLLECT_DONE: ${finished.length} collected, ${setAside.length} set aside, ${missed} not collected`
     )
     return 0
   } finally {

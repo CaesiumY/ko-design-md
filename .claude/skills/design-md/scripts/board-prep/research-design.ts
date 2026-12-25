@@ -7,7 +7,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
-import { COLLECT_DIR, DONE_FILE, pageName } from "./plan"
+import { COLLECT_DIR, DONE_FILE, captureFile, pageName } from "./plan"
 
 /** What the research design agent writes, relative to the entry cache. */
 export const DESIGN_DRAFT_FILE = "board-prep/research/design-draft.json"
@@ -43,10 +43,16 @@ export interface DesignCheck {
   problems: Array<string>
 }
 
-// The record files the collection marker lists as finished. Any other file
+const filesOfPage = (page: { name: string; width: number }) => [
+  `${COLLECT_DIR}/${page.name}-${page.width}.json`,
+  captureFile(page),
+]
+
+// The files of the pages the collection marker lists as finished: each one's
+// record and its capture. Any other file
 // in the collect folder is left by a call that stopped or failed, and the
-// research reference says only listed records are research material.
-function listedRecords(cacheDir: string): Set<string> {
+// research reference says only listed pages are research material.
+function listedFiles(cacheDir: string): Set<string> {
   const marker = join(cacheDir, COLLECT_DIR, DONE_FILE)
   if (!existsSync(marker)) return new Set()
   try {
@@ -56,7 +62,7 @@ function listedRecords(cacheDir: string): Set<string> {
     return new Set(
       (Array.isArray(done) ? done : []).flatMap((t) =>
         typeof t?.url === "string" && typeof t.width === "number"
-          ? [`${COLLECT_DIR}/${pageName(t.url)}-${t.width}.json`]
+          ? filesOfPage({ name: pageName(t.url), width: t.width })
           : []
       )
     )
@@ -67,7 +73,7 @@ function listedRecords(cacheDir: string): Set<string> {
 
 function pathProblem(
   cacheDir: string,
-  records: Set<string>,
+  listed: Set<string>,
   path: string
 ): string | undefined {
   const normal = posix.normalize(path)
@@ -85,9 +91,9 @@ function pathProblem(
   if (
     posix.dirname(normal) === COLLECT_DIR &&
     normal !== `${COLLECT_DIR}/${DONE_FILE}` &&
-    !records.has(normal)
+    !listed.has(normal)
   )
-    return `${path} is a screen record ${DONE_FILE} does not list`
+    return `${path} is a screen file ${DONE_FILE} does not list`
   return undefined
 }
 
@@ -177,7 +183,7 @@ export function checkResearchDesign(
     return { problems: ["design-draft.json is not JSON"] }
   }
   const problems: Array<string> = []
-  const records = listedRecords(cacheDir)
+  const listed = listedFiles(cacheDir)
   const angles = Array.isArray(draft.angles) ? draft.angles : []
   if (angles.length === 0) problems.push("the design has no angles")
   if (!Array.isArray(draft.absence_checks))
@@ -188,7 +194,7 @@ export function checkResearchDesign(
     ...angleProblems(angles, (field) => {
       const files = filesOf(field)
       if (typeof files === "string") return [files]
-      return files.flatMap((f) => pathProblem(cacheDir, records, f) ?? [])
+      return files.flatMap((f) => pathProblem(cacheDir, listed, f) ?? [])
     })
   )
   const checks = Array.isArray(draft.absence_checks)
@@ -202,7 +208,7 @@ export function checkResearchDesign(
     if (typeof files === "string") at(files)
     else
       for (const path of files) {
-        const problem = pathProblem(cacheDir, records, path)
+        const problem = pathProblem(cacheDir, listed, path)
         if (problem) at(problem)
       }
   })
