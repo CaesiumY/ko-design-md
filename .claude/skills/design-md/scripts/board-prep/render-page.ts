@@ -6,9 +6,9 @@
 //
 // The page is served from a made-up origin so nothing on disk but the one
 // artboard is reachable. Its `./support.js` is the stand-in runtime; Google
-// Fonts loads as the format allows; an upload address (`/_blob/…`) cannot be
-// served locally and fails, which the report counts apart; any other request
-// is refused and reported as an error, as the format allows no other network.
+// Fonts loads as the format allows; an upload address (`/_blob/…`) is
+// answered with the local file it was uploaded from; any other request is
+// refused and reported as an error, as the format allows no other network.
 
 import { UPLOAD_PREFIX } from "./render-report"
 import { runBoard } from "./standin"
@@ -206,13 +206,15 @@ function supportScript(): string {
 
 /**
  * Draws one artboard (`html`, its `$preview` size `declared`) and writes a
- * screenshot of the root's size to `png`. Returns the measurement.
+ * screenshot of the root's size to `png`. `uploads` gives the local file of
+ * each upload address. Returns the measurement.
  */
 export async function renderArtboard(
   browser: Browser,
   html: string,
   declared: { w: number; h: number },
-  png: string
+  png: string,
+  uploads: ReadonlyMap<string, string>
 ): Promise<RenderMeasure> {
   const errors: Array<string> = []
   const context = await browser.newContext({
@@ -236,8 +238,15 @@ export async function renderArtboard(
         })
       if (url.protocol === "https:" && FONT_HOSTS.has(url.hostname))
         return route.continue()
-      if (!(url.origin === ORIGIN && url.pathname.startsWith(UPLOAD_PREFIX)))
-        errors.push(`refused request: ${url.href}`)
+      const upload =
+        url.origin === ORIGIN && url.pathname.startsWith(UPLOAD_PREFIX)
+      const file = upload ? uploads.get(url.pathname) : undefined
+      if (file !== undefined) return route.fulfill({ path: file })
+      errors.push(
+        upload
+          ? `no local picture for ${url.pathname}: it is not in the picture table, or its file is gone`
+          : `refused request: ${url.href}`
+      )
       return route.abort()
     })
     const page = await context.newPage()

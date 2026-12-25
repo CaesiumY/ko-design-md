@@ -60,6 +60,19 @@ export function missingPictures(cacheDir: string): Array<string> {
   return boardPictures(cacheDir).filter((file) => !held.includes(file))
 }
 
+/** The local file of each address in the table, for those still there. */
+export function uploadedFiles(cacheDir: string): Map<string, string> {
+  const table = readOrNull(join(cacheDir, PICTURE_TABLE)) ?? ""
+  const files = new Map<string, string>()
+  for (const line of table.split("\n")) {
+    const [, file, address] = ROW.exec(line) ?? []
+    if (file === undefined || address === undefined) continue
+    const path = join(cacheDir, file)
+    if (existsSync(path)) files.set(address, path)
+  }
+  return files
+}
+
 /** What was added to the empty table, rows written by hand included. */
 export function pictureRows(table: string): Array<string> {
   const empty = EMPTY_TABLE.split("\n")

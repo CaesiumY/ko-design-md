@@ -75,8 +75,6 @@ export interface RenderReport {
   clipped: Array<Clipped>
   overlaps: Array<Overlap>
   brokenImg: Array<{ path: string; src: string }>
-  /** Pictures at upload addresses (`/_blob/…`), which a local render cannot serve. */
-  unservedImg: Array<{ path: string; src: string }>
   holes: Array<string>
   err: Array<string>
 }
@@ -190,16 +188,12 @@ export function judgeRender(measure: RenderMeasure): RenderReport {
     }
 
   const failed = measure.images.filter((image) => !image.loaded)
-  const upload = (image: ImageSample) => image.src.startsWith(UPLOAD_PREFIX)
   return {
     taller: Math.max(0, px(measure.scroll.h) - declared.h),
     wider: Math.max(0, px(measure.scroll.w) - declared.w),
     clipped,
     overlaps,
-    brokenImg: failed
-      .filter((image) => !upload(image))
-      .map(({ path, src }) => ({ path, src })),
-    unservedImg: failed.filter(upload).map(({ path, src }) => ({ path, src })),
+    brokenImg: failed.map(({ path, src }) => ({ path, src })),
     holes: [...measure.holes],
     err,
   }
@@ -215,7 +209,7 @@ export function summaryLine(name: string, report: RenderReport): string {
   )
 }
 
-/** Whether a report shows nothing to fix. Unserved uploads are not counted. */
+/** Whether a report shows nothing to fix. */
 export function isClean(report: RenderReport): boolean {
   return (
     report.taller === 0 &&
