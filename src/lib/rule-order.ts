@@ -9,7 +9,7 @@ const RULE_FILE =
 
 /**
  * Documents a rule change rewrites with it, since they repeat the rule: root
- * `.md` files, `docs/`, the PR template, the agents and skills. One that leans
+ * `.md` files, `docs/`, the PR template, `.md` under `.claude/`. One that leans
  * on a rule not yet on main goes unwarned. The use-design-md skill is content,
  * since it ships to other repositories.
  */
