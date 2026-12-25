@@ -144,8 +144,8 @@ export interface PremergeIo {
   /** Something that changes whenever pnpm-lock.yaml does; null when absent. */
   lockfile: () => string | null
   /**
-   * Where `node_modules` really is when it links outside this working tree;
-   * null otherwise.
+   * Where `node_modules` leads when it is a link out of this working tree or
+   * one that leads nowhere; null otherwise.
    */
   packagesOutside: () => string | null
   /** `pnpm install <args>`; the exit code, null when there is none. */
@@ -369,9 +369,9 @@ export function premergeVerdict(r: {
  * what every later step uses. Once the merge is staged, the abort (and the
  * reinstall, when the run installed the merged lockfile) runs whether the gates
  * passed, failed or threw, and the run then checks that the tree is clean and
- * the lockfile is the one it started with. A `node_modules` linked outside
- * the working tree is never installed into: when the lockfile changed, the run stops
- * instead of checking.
+ * the lockfile is the one it started with. A `node_modules` that links outside
+ * the working tree, or nowhere, is never installed into: when the lockfile
+ * changed, the run stops instead of checking.
  *
  * It starts only from a clean tree with no merge under way. An uncommitted or
  * untracked file is not what the PR would merge, and `git merge --abort` could
@@ -469,8 +469,8 @@ export function runPremerge(
     installs = lockChanged && outside === null
     if (outside !== null) {
       out(
-        `${TAG} 합치니 pnpm-lock.yaml 이 달라졌지만, node_modules 가 이 작업 트리 밖(${outside})을 ` +
-          "가리키는 링크라 설치하지 않는다. 설치하면 그쪽 패키지가 바뀐다."
+        `${TAG} 합치니 pnpm-lock.yaml 이 달라졌지만, node_modules 가 이 작업 트리 밖을 가리키거나 ` +
+          `풀리지 않는 링크(${outside})라 설치하지 않는다. 설치하면 그쪽 패키지가 바뀔 수 있다.`
       )
       out(
         `${TAG} node_modules 링크만 지우고(가리키는 폴더는 그대로 둔다) 이 작업 트리에서 ` +

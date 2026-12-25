@@ -47,8 +47,11 @@ describe("packagesOutside", () => {
 
   it("names it when the folder the link leads to is gone", () => {
     const gone = join(dir, "removed", "node_modules")
-    linkPackages(gone)
-    expect(packagesOutside(tree)).toBe(gone)
+    for (const written of [gone, join("..", "removed", "node_modules")]) {
+      linkPackages(written)
+      expect(packagesOutside(tree), written).toBe(gone)
+      rmSync(join(tree, "node_modules"))
+    }
   })
 
   it("names the path a link holds when it leads round to itself", () => {
