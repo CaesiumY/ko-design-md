@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { parse } from "yaml"
 import {
   GATE_STEPS,
   LOCAL_STEPS,
@@ -126,20 +127,26 @@ describe("runGates with keepGoing", () => {
   })
 })
 
+const KEEP_RUNNING = "${{ !cancelled() && steps.install.outcome == 'success' }}"
+
 const WORKFLOW = `
 jobs:
   build:
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
       - name: Type check
+        if: ${KEEP_RUNNING}
         run: pnpm typecheck
       - name: Check last_updated freshness
+        if: ${KEEP_RUNNING}
         env:
           BASE_REF: origin/main
         run: pnpm check:last-updated --base "$BASE_REF"
       - name: Build
+        if: ${KEEP_RUNNING}
         run: pnpm build
       - name: HTTP smoke
         run: pnpm test:http
@@ -160,7 +167,10 @@ describe("ciPreBuildSteps", () => {
   })
 
   it("throws when the build job has no `pnpm build` step to stop at", () => {
-    const noBuild = WORKFLOW.replace("run: pnpm build", "run: pnpm vite")
+    const noBuild = WORKFLOW.replace(
+      "run: pnpm build\n      - name: HTTP smoke\n        run: pnpm test:http",
+      "run: pnpm vite"
+    )
     expect(() => ciPreBuildScripts(noBuild)).toThrow(/pnpm build/)
   })
 
@@ -212,7 +222,6 @@ describe("ciPreBuildSteps", () => {
 
   it("throws on a pre-build step setting what its run line does not show", () => {
     const hidden: Array<[string, string]> = [
-      ["if", "github.event_name == 'push'"],
       ["continue-on-error", "true"],
       ["working-directory", "sub"],
     ]
@@ -223,6 +232,82 @@ describe("ciPreBuildSteps", () => {
       )
       expect(() => ciPreBuildSteps(keyed), key).toThrow(new RegExp(key))
     }
+  })
+
+  it("throws on a check or a build that a failed step before it would skip", () => {
+    for (const name of ["Type check", "Build"]) {
+      const step = `      - name: ${name}\n`
+      const bare = WORKFLOW.replace(
+        `${step}        if: ${KEEP_RUNNING}\n`,
+        step
+      )
+      expect(() => ciPreBuildSteps(bare), name).toThrow(/has no `if`/)
+    }
+  })
+
+  it("throws on an install step the conditions cannot see, which would skip every check and pass", () => {
+    const install =
+      "      - name: Install dependencies\n        id: install\n        run: pnpm install --frozen-lockfile\n"
+    const cases: Array<[string, string, RegExp]> = [
+      ["no id", WORKFLOW.replace("        id: install\n", ""), /`id: install`/],
+      [
+        "after a check",
+        WORKFLOW.replace(install, "").replace(
+          "      - name: Build\n",
+          `${install}      - name: Build\n`
+        ),
+        /before the install step/,
+      ],
+      [
+        "with a condition",
+        WORKFLOW.replace(
+          "        id: install\n",
+          `        id: install\n        if: ${KEEP_RUNNING}\n`
+        ),
+        /sets `if`/,
+      ],
+    ]
+    for (const [name, yaml, message] of cases) {
+      expect(() => ciPreBuildSteps(yaml), name).toThrow(message)
+    }
+  })
+
+  it("throws on any other condition", () => {
+    for (const condition of [
+      "github.event_name == 'push'",
+      "always()",
+      "${{ !cancelled() }}",
+      "${{ !cancelled() && steps.install.outcome != 'failure' }}",
+    ]) {
+      for (const name of ["Type check", "Build"]) {
+        const step = `      - name: ${name}\n        if: `
+        const other = WORKFLOW.replace(
+          `${step}${KEEP_RUNNING}`,
+          `${step}${condition}`
+        )
+        expect(() => ciPreBuildSteps(other), `${name}: ${condition}`).toThrow(
+          /sets `if`/
+        )
+      }
+    }
+  })
+
+  it("throws on a setup action with a condition, the checks' own one among them", () => {
+    const setup = WORKFLOW.replace(
+      "      - uses: actions/checkout@v7\n",
+      `      - uses: actions/checkout@v7\n        if: ${KEEP_RUNNING}\n`
+    )
+    expect(() => ciPreBuildSteps(setup)).toThrow(/sets `if`/)
+  })
+
+  // It would be skipped once a check has failed, and the checks after it would
+  // run without what it sets up.
+  it("throws on a setup action after install", () => {
+    const late = WORKFLOW.replace(
+      "      - name: Type check\n",
+      "      - uses: actions/setup-node@v7\n      - name: Type check\n"
+    )
+    expect(() => ciPreBuildSteps(late)).toThrow(/after the install step/)
   })
 
   it("throws on an env variable its run line does not pass as an argument", () => {
@@ -515,9 +600,8 @@ describe("argsMismatch", () => {
 
 describe("pnpm gates ↔ CI build job (contract)", () => {
   const root = process.cwd()
-  const ciSteps = ciPreBuildSteps(
-    readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")
-  )
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")
+  const ciSteps = ciPreBuildSteps(workflow)
   const ci = ciSteps.map((s) => s.script)
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
     scripts: Record<string, string>
@@ -526,6 +610,24 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
   it("reads a non-empty pre-build list from CI", () => {
     // Guards the comparison below against passing on two empty lists.
     expect(ci.length).toBeGreaterThan(0)
+  })
+
+  // The smoke starts the built server. With the id gone from the build step its
+  // condition is never true, and the job passes without it.
+  it("runs the HTTP smoke only on a build that succeeded", () => {
+    const { steps } = (
+      parse(workflow) as {
+        jobs: {
+          build: { steps: Array<{ id?: string; if?: string; run?: string }> }
+        }
+      }
+    ).jobs.build
+    const at = (run: string) => steps.findIndex((s) => s.run === run)
+    expect(steps[at("pnpm build")]?.id).toBe("build")
+    expect(steps[at("pnpm test:http")]?.if).toBe(
+      "${{ !cancelled() && steps.build.outcome == 'success' }}"
+    )
+    expect(at("pnpm test:http")).toBeGreaterThan(at("pnpm build"))
   })
 
   it("runs the same steps as CI's build job, in the same order", () => {
