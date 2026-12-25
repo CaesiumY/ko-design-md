@@ -515,9 +515,9 @@ describe("/design-md saved workflows", () => {
     expect(missing).toEqual([])
   })
 
-  // These prompts ask for live pages without naming a tool, so the check above
-  // does not see it. A session may hold WebFetch and the browser tools back
-  // until ToolSearch loads them.
+  // Some of these prompts ask for live pages without naming a web tool, which
+  // the check above does not see, and none names ToolSearch. A session may hold
+  // WebFetch and the browser tools back until ToolSearch loads them.
   it("lets the agents that open live pages again load and use the web tools", async () => {
     const types = agentTypes()
     const live = (await everyCall()).filter(({ label }) =>
