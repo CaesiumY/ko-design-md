@@ -139,6 +139,7 @@ const judging = parallel(
         label: "board:" + board.name,
         phase: "아트보드 작성(판단)",
         ...TIER.judge,
+        agentType: "board-prep-files",
         schema: RET,
       }).then((r) => ({ name: board.name, ...(r || { failed: true }) }))
   )
@@ -150,6 +151,7 @@ const reading = parallel(
         label: "board:" + board.name,
         phase: "아트보드 작성(읽기)",
         ...TIER.read,
+        agentType: "board-prep-files",
         schema: RET,
       }).then((r) => ({ name: board.name, ...(r || { failed: true }) }))
   )

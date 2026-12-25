@@ -65,5 +65,11 @@ Write 로 ${D}/${R}/gaps-draft.json 에 JSON 하나를 쓴다:
 쓴 파일을 다시 열어 JSON 으로 읽히는지 확인한다.
 캐시 밖의 파일은 열지 않는다. 웹과 브라우저를 열지 않는다.
 돌려줄 것: tasks(일감 수), urls(수집이 필요한 주소 수), wrote(쓴 파일의 경로).`,
-  { label: "gaps", phase: "빈 곳 점검", ...TIER.deep, schema: RET }
+  {
+    label: "gaps",
+    phase: "빈 곳 점검",
+    ...TIER.deep,
+    agentType: "board-prep-files",
+    schema: RET,
+  }
 )

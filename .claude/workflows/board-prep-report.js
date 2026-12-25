@@ -86,6 +86,7 @@ ${args.problems ? "\n앞 초안을 스크립트가 막았다. 아래 줄을 모�
     label: "report:write",
     phase: "조사 리포트",
     ...TIER.deep,
+    agentType: "board-prep-files",
     schema: WRITE_RET,
   }
 )
@@ -115,6 +116,7 @@ ${FACTS}
     label: "report:check",
     phase: "리포트 값 검사",
     ...TIER.read_low,
+    agentType: "board-prep-files",
     schema: CHECK_RET,
   }
 )

@@ -1045,9 +1045,7 @@ describe("workflowNamesIn", () => {
 
 describe("agentTypeProblems", () => {
   const typed = (type: string) =>
-    script(
-      `return await agent('x', { phase: '뽑기', ...TIER.read${type} })`
-    )
+    script(`return await agent('x', { phase: '뽑기', ...TIER.read${type} })`)
   const found = (source: string) => agentTypeProblems(source, ["files", "web"])
 
   it("catches an agent call that names no agent type", () => {
@@ -1064,9 +1062,7 @@ describe("agentTypeProblems", () => {
 
   it("passes a known type, and one of two picked by a condition", () => {
     expect(found(typed(", agentType: 'files'"))).toEqual([])
-    expect(
-      found(typed(", agentType: args.web ? 'web' : 'files'"))
-    ).toEqual([])
+    expect(found(typed(", agentType: args.web ? 'web' : 'files'"))).toEqual([])
   })
 
   it.each([

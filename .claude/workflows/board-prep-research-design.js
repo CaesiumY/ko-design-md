@@ -72,5 +72,11 @@ Write 로 ${D}/board-prep/research/design-draft.json 에 JSON 하나를 쓴다:
 
 캐시 밖의 파일은 열지 않는다. 웹을 열지 않는다(볼 자료는 이미 수집한 것 안에 있다).
 돌려줄 것: angles(각도 수), agents(뽑기 에이전트 수. 두 번 읽는 각도는 둘로 센다), absence_checks(수), wrote(쓴 파일의 경로).`,
-  { label: "research-design", phase: "조사 설계", ...TIER.deep, schema: RET }
+  {
+    label: "research-design",
+    phase: "조사 설계",
+    ...TIER.deep,
+    agentType: "board-prep-files",
+    schema: RET,
+  }
 )

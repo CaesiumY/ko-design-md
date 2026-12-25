@@ -97,6 +97,7 @@ const reads = await parallel(
           label: "extract:" + r.a.id + (r.read === 2 ? ":read2" : ""),
           phase: "사실 뽑기",
           ...TIER.read,
+          agentType: "board-prep-files",
           schema: RET,
         })
     )

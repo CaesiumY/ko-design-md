@@ -166,6 +166,7 @@ const refute = (b) =>
           label: "refute:" + b.key + ":" + key,
           phase: "세 관점 반박",
           ...TIER.deep,
+          agentType: "board-prep-web",
           schema: LENS_RET,
         }).then((r) => (r ? { lens: key, ...r } : { lens: key, failed: true }))
     )
@@ -195,6 +196,7 @@ const refuting = pipeline(
       label: "cluster:" + b.key,
       phase: "같은 사실 묶기",
       ...TIER.read_low,
+      agentType: "board-prep-files",
       schema: CLUSTER_RET,
     }),
   (c, b) =>
@@ -211,6 +213,7 @@ const rechecking = parallel(
         label: "absence:" + g.file,
         phase: '"없음" 재확인',
         ...TIER.deep,
+        agentType: g.browser ? "board-prep-browser" : "board-prep-web",
         schema: ABS_RET,
       })
   )
