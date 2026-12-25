@@ -306,7 +306,19 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   outer ring, another form such as a border or background colour change, or no focus style
   defined). What is said above against an outline (`outline: none` on the drawn element, no
   outer ring, not the frame's outline back) is about the ordinary colours and does not bind
-  this outline.<!-- /copy:focus-floor -->
+  this outline.
+  Forced colours also erase a shape drawn only by box-shadow or a background, focused or not, so
+  the same floor covers how a switch, checkbox or radio run by a real input looks at rest there,
+  whatever the design.md says: its shape shows as a border, on is filled with the system accent
+  (`Highlight`) so it reads apart from off, a switch shows its knob, whose place tells the two
+  apart too, and a tick hidden while off by a transparent colour, which this mode makes visible,
+  is hidden some other way. A control the browser draws itself already shows there: leave it. So
+  does a radio with no drawn shape, a menu or list row that shows a tick on the picked row alone,
+  as long as that tick shows there. Read `runtime_frame_path` for what the frame draws in this
+  mode on the element you mark `data-pv-mark`; you owe the rest. What the frame does not draw or
+  cannot reach (a real input styled with `appearance: none`, a whole tile or card, a mark reached
+  by `for`) you draw yourself to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour
+  keywords. Keep the focus outline distinct from that border.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
