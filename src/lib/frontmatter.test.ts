@@ -3,8 +3,8 @@ import { readFrontmatter } from "./frontmatter"
 import { defined } from "./defined"
 import type { FrontmatterKey, FrontmatterRow } from "./frontmatter"
 
-/** A document whose frontmatter is `lines`, so a line index in the test reads
- *  as a file line: `---` is line 1 and `lines[0]` is line 2. */
+// `---` is line 1 and `lines[0]` is line 2, so a line index in the test reads as a
+// file line.
 function doc(...lines: Array<string>): string {
   return ["---", ...lines, "---", "", "# Body"].join("\n")
 }

@@ -62,17 +62,13 @@ interface Rule {
   declarations: Array<[property: string, value: string]>
 }
 
-/**
- * Every innermost rule of the document's `<style>` elements, in document
- * order — read off the parsed document, so the tag's case does not matter and
- * a `<style>` inside a `<template>` is not counted. A rule inside an at-rule
- * (`@media`, `@supports`, `@layer`) comes out as a rule of its own, its
- * condition dropped: an extra rule under a condition is still counted and
- * refused, but the preview's own rule wrapped in one (`@media print`,
- * `<style media>`) reads as unconditional. `!important` is not weighed either
- * — a light rule carrying it fails the light comparison, not the dark one.
- * Both are stated limits.
- */
+// Read off the parsed document, so that the tag's case does not matter and a
+// `<style>` inside a `<template>` is not counted. A rule inside an at-rule comes
+// out with its condition dropped: an extra rule under a condition is still
+// counted and refused, but the preview's own rule wrapped in one (`@media print`,
+// `<style media>`) reads as unconditional. `!important` is not weighed either: a
+// light rule carrying it fails the light comparison, not the dark one. Both are
+// accepted limits.
 function rulesOf(document: Document): Array<Rule> {
   const css = [...document.querySelectorAll("style")]
     .map((s) => s.textContent)
@@ -102,13 +98,8 @@ type Theme = "light" | "dark"
 
 const DARK_SCOPE = '[data-theme="dark"]'
 
-/**
- * The whole preview as the browser shows it in `theme`: every `<style>`
- * applies, `<html data-theme>` says which theme, and in dark the variant
- * templates are swapped in the way the runtime does. Not `readPreviewHalves`
- * — its dark half keeps only the last sheet, while the browser applies the
- * first one in dark too.
- */
+// Not `readPreviewHalves`: its dark half keeps only the last sheet, while the
+// browser applies the first one in dark too.
 function themeDocument(html: string, theme: Theme): Document {
   const { document } = new JSDOM(html).window
   document.documentElement.setAttribute("data-theme", theme)
@@ -141,13 +132,8 @@ function userActionInsideParens(selector: string): boolean {
 // `@keyframes` steps come out of `rulesOf` as rules too; they style no element.
 const KEYFRAME_STEP = /^(?:from|to|\d+(?:\.\d+)?%)$/
 
-/**
- * How a selector reads against the document: the element it styles (its
- * user-action pseudo-classes and pseudo-element taken off), its user-action
- * state, and whether it styles a pseudo-element. A user-action pseudo-class
- * inside parentheses (`:is(:hover)`, `:not(:hover)`) cannot be taken off
- * without changing what the selector means, so it is refused.
- */
+// A user-action pseudo-class inside parentheses (`:is(:hover)`, `:not(:hover)`)
+// cannot be taken off without changing what the selector means, so it is refused.
 function readSelector(selector: string): {
   target: string
   states: Array<string>
@@ -170,7 +156,6 @@ function readSelector(selector: string): {
   }
 }
 
-/** `Element.matches` for any of `elements`; an unreadable selector fails with its text. */
 function matchesAny(
   elements: Array<Element>,
   target: string,
@@ -191,29 +176,16 @@ function primaryButtons(document: Document): Array<Element> {
   return buttons
 }
 
-/**
- * The background the primary buttons get in `theme` and `state`, unresolved.
- * The whole preview is opened as `theme` (`themeDocument`), its
- * `.btn.pri` elements are collected, and every rule in every `<style>`, in
- * document order, that declares a `background*` property is matched against
- * them with `Element.matches` — after taking off the user-action
- * pseudo-classes, which are the rule's state. A rule paints a state if it
- * matches any primary button: no user-action state is the base state, and any
- * state that includes `:hover` (`:hover:focus-visible`, or `:hover` on an
- * ancestor) is the hover state. States without `:hover` (`:active`,
- * `:focus-visible`) are not checked — upstream publishes a hovered value
- * only. An inline `style` background on a primary button paints both states,
- * and a rule on a primary button's pseudo-element is refused outright.
- *
- * The rule that paints a state must be exactly the preview's own, in both
- * themes: `.btn.pri` (plus the state), setting one background property. Dark
- * differs through the variable that rule reads, which the dark token block
- * redefines (ADR 0015) — a `[data-theme="dark"]` rule on the button is
- * refused like any other extra painter, whether it restates the light rule
- * or changes it. Anything else is refused rather than ordered: which rule
- * wins is the cascade's call, and a reader that re-implements it can miss rules
- * such as `.btn.l` or a dark rule in the first sheet.
- */
+// States without `:hover` (`:active`, `:focus-visible`) are not checked: upstream
+// publishes a hovered value only.
+//
+// The rule that paints a state must be exactly the preview's own, in both themes.
+// Dark differs through the variable that rule reads, which the dark token block
+// redefines (ADR 0015), so a `[data-theme="dark"]` rule on the button is refused
+// like any other extra painter, whether it restates the light rule or changes it.
+// Anything else is refused rather than ordered: which rule wins is the cascade's
+// call, and a reader that re-implements it can miss rules such as `.btn.l` or a
+// dark rule in the first sheet.
 function paintingValue(html: string, theme: Theme, state: State): string {
   const document = themeDocument(html, theme)
   const buttons = primaryButtons(document)
@@ -283,16 +255,6 @@ function paintingValue(html: string, theme: Theme, state: State): string {
   return defined(last.backgrounds[0], "the rule's background")[1]
 }
 
-/**
- * `value` with every `var(--name)` followed to a literal, as the primary
- * buttons inherit it in `theme`. A declaration counts if its rule (any
- * `<style>`, document order) matches `<html>` or a primary button or one of
- * its ancestors, or if it is inline on one of those. The declarations must be
- * exactly the preview's own: `:root` in light; in dark `:root`, the
- * `[data-theme="dark"]` block, or the first overridden by the second. The
- * last one is the value — anything else, such as a scoped `.hero{--x:…}`, is
- * refused.
- */
 function resolveVar(
   html: string,
   theme: Theme,

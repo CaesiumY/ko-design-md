@@ -30,7 +30,6 @@ function routeFiles(dir: string): Array<string> {
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-/** A file route's URL as a pattern: `services/$slug.tsx` → `/services/[^/]+`. */
 function routePattern(file: string): RegExp {
   const segments = relative(ROUTES_DIR, file)
     .replace(/\.tsx?$/, "")

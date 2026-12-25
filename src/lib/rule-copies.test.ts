@@ -27,7 +27,6 @@ const TABLE = [
 const doc = (rule: string, rest = "나머지"): string =>
   `## 절\n\n- 앞 <!-- copy:focus -->${rule}<!-- /copy:focus --> 뒤\n\n${rest}\n`
 
-/** Every location holding `rule`, with `over` replacing some of them. */
 const files = (
   rule: string,
   over: Record<string, string> = {}

@@ -13,7 +13,6 @@ const PUSH = {
   GITHUB_TOKEN: "t",
 }
 
-/** A stand-in for GitHub: each route answers its path (query left off) by page. */
 function api(
   routes: Record<string, (page: number) => ApiJson>,
   status = 200

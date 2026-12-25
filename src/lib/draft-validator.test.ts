@@ -2983,8 +2983,8 @@ describe("token rules read the frontmatter maps", () => {
 // Each case below is a corner where a regex approximation of YAML differs
 // from the language, so the rules read the frontmatter as YAML does.
 
-/** Colour rows verbatim — the caller controls indentation, so a column-0 line
- *  (which YAML treats as still inside the map) can be exercised. */
+// The caller controls indentation, so a column-0 line (which YAML treats as still
+// inside the map) can be exercised.
 function draftWithRawColorRows(rows: Array<string>): string {
   return makeDraft({
     frontmatter: [

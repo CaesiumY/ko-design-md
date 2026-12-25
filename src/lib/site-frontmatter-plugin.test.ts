@@ -69,7 +69,6 @@ function load(): Loaded {
   return { code, watched, warnings }
 }
 
-/** The module's export, from running the code `load` returned as a module. */
 async function exported(
   code: string
 ): Promise<Record<string, Record<string, string | number>>> {

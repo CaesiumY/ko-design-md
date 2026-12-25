@@ -226,6 +226,95 @@ describe("lintComments", () => {
     ])
   })
 
+  it("blocks a doc comment on a private function of a test file, and says how to fix it", () => {
+    const source = [
+      'import { it } from "vitest"',
+      "/** Starts a real Vite watcher on root and returns what it reports. */",
+      "async function watch(root: string) {}",
+    ].join("\n")
+    expect(lintComments("src/lib/dev-watch-ignore.test.ts", source)).toEqual([
+      {
+        line: 2,
+        reason:
+          "doc comment on a private test helper: delete what repeats the code and " +
+          "keep a reason as `//` (.claude/rules/code-comments.md 「테스트 파일」)",
+      },
+    ])
+  })
+
+  it("blocks it on a private constant and inside describe too", () => {
+    const source = [
+      "/** The slugs. */",
+      'const SLUGS = ["toss"]',
+      'describe("a", () => {',
+      "  /** Builds one. */",
+      "  function build() {}",
+      "  /** Renders one. */",
+      "  const render = () => {",
+      "    /** The width. */",
+      "    let width = 1",
+      "  }",
+      "})",
+    ].join("\n")
+    for (const file of ["a.test.ts", "a.test.tsx", "e2e/a.spec.ts"]) {
+      const lines = lintComments(file, source).map(({ line }) => line)
+      expect(lines, file).toEqual([1, 4, 6, 8])
+    }
+  })
+
+  it("still blocks a reason in that form, and a helper exported apart from its declaration", () => {
+    const source = [
+      "/** A real watcher, because the fake one reports every path. */",
+      "function watch() {}",
+      "export { watch }",
+    ].join("\n")
+    const lines = lintComments("a.test.ts", source).map(({ line }) => line)
+    expect(lines).toEqual([1])
+  })
+
+  it("reports the last of several above one declaration, a file header included", () => {
+    const header = "/** What this file covers. */\n\n"
+    const linesOf = (source: string) =>
+      lintComments("a.test.ts", source).map(({ line }) => line)
+    expect(linesOf(`${header}const a = 1`)).toEqual([1])
+    expect(linesOf(`${header}/** One. */\nconst a = 1`)).toEqual([3])
+  })
+
+  it("lets a reason in //, an exported helper, types, methods and other files pass", () => {
+    const source = [
+      "// A real watcher, because the fake one reports every path.",
+      "function watch() {}",
+      "/* Not a doc comment. */",
+      "const a = 1",
+      "const /** In pixels. */ width = 1",
+      "/** Shared with another test. */",
+      "export function build() {}",
+      "/** Shared too. */",
+      "export const SLUGS = []",
+      "/** One row of the table. */",
+      "type Row = {",
+      "  /** In pixels. */",
+      "  width: number",
+      "}",
+      "/** One cell. */",
+      "interface Cell {}",
+      "/** Two rows. */",
+      "class Table {",
+      "  /** Adds one. */",
+      "  add() {}",
+      "}",
+      "const table = {",
+      "  /** Adds one. */",
+      "  add() {},",
+      "}",
+    ].join("\n")
+    expect(lintComments("a.test.ts", source)).toEqual([])
+    const helper = "/** Builds one. */\nfunction build() {}\n"
+    for (const file of ["a.ts", "a.tsx", "e2e/helpers.ts", "latest.ts"]) {
+      expect(lintComments(file, helper), file).toEqual([])
+    }
+  })
+
   it("counts lines by line feeds alone", () => {
     const source = 'const s = "a\u2028b"\n// see #9\n'
     expect(lintComments("a.ts", source)).toEqual([

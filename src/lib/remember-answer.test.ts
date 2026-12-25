@@ -3,7 +3,6 @@ import { rememberAnswer } from "./remember-answer"
 
 const SECOND = 1_000
 
-/** A source whose answers the test hands out one by one. */
 function source() {
   const waiting: Array<{
     answer: (value: string | null) => void

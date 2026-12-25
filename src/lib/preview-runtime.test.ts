@@ -152,7 +152,6 @@ describe("the preview iframe runtime — choosing one of a set", () => {
       el.getAttribute(attr)
     )
 
-  /** Every element with every attribute but the chosen state, and the text. */
   const rest = (doc: JSDOM["window"]["document"], attr: string): string =>
     [...doc.body.querySelectorAll("*")]
       .map(
@@ -407,7 +406,6 @@ describe("the preview iframe runtime — links that go nowhere", () => {
     window.document.addEventListener("click", (e) => {
       prevented = e.defaultPrevented
     })
-    /** Presses the match; true when the script cancelled the default move. */
     const press = async (selector: string): Promise<boolean> => {
       defined(
         window.document.querySelector<HTMLElement>(selector),

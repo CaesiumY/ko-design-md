@@ -4,9 +4,9 @@ import { DESIGN_MD_TEMPLATE, readRepoFile } from "./skill-asset-paths"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
 import { defined } from "./defined"
 
-/** A real catalog entry, frontmatter included — exactly what the codegen
- *  script feeds the extractor. Handing it only `doc.body` would read zero
- *  tokens, and every assertion below would be testing nothing. */
+// Frontmatter included, exactly what the codegen script feeds the extractor.
+// Handing it only `doc.body` would read zero tokens, and every assertion below
+// would be testing nothing.
 function loadRaw(slug: string): string {
   return readFileSync(
     new URL(`../../services/${slug}.md`, import.meta.url),
@@ -18,9 +18,8 @@ function md(...lines: Array<string>): string {
   return lines.join("\n")
 }
 
-/** A document whose frontmatter is `lines`, written as-is — token rows carry
- *  their own two-space indent. The body is prose only: frontmatter is the one
- *  place the extractor reads. */
+// Token rows must carry their own two-space indent. The body is prose only:
+// frontmatter is the one place the extractor reads.
 function fm(...lines: Array<string>): string {
   return md("---", "name: 데모", ...lines, "---", "", "## Colors", "", "산문.")
 }
@@ -421,8 +420,7 @@ describe("spacing — scale shapes", () => {
   })
 })
 
-/** A frontmatter-shaped entry whose `elevation:` map holds `rows`, written
- *  without their two-space indent. Shadows live only there. */
+// The rows go under `elevation:`, the only place shadows live.
 function withElevation(...rows: Array<string>): string {
   return md(
     "---",

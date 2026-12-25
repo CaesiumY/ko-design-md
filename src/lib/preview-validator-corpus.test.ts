@@ -36,7 +36,7 @@ const SERVICES = join(ROOT, "services")
 // behaviour from the outside.
 const SWATCH_FILL_LIMIT = 24
 
-/** Ground truth: what a browser would actually render as a bare colour fill. */
+// The ground truth, so it reads a parsed document and not the validator's patterns.
 function domFillCount(html: string): number {
   const doc = new JSDOM(html).window.document
   let shared = 0

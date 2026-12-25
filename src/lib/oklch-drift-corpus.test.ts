@@ -33,7 +33,6 @@ const SERVICES = join(ROOT, "services")
 // into a counter without reimplementing its scope rules.
 const SENTINEL = "SENTINEL_NEVER_EQUAL"
 
-/** Declarations that survived the scope rules, whatever their name. */
 function consideredCount(html: string): number {
   const names = new Map<string, string>()
   for (const m of html.matchAll(/--([\w-]+):\s*(?=oklch\()/g)) {
@@ -42,10 +41,6 @@ function consideredCount(html: string): number {
   return findPreviewDrift(html, names).length
 }
 
-/**
- * Declarations the gate compares: oklch literals that matched an md token
- * name, plus role properties wired by `var()` that an md reference row names.
- */
 function matchedCount(html: string, slug: string): number {
   const names = new Map<string, string>()
   for (const key of definitionsFor(slug).keys()) names.set(key, SENTINEL)

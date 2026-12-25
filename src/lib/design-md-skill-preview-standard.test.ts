@@ -27,7 +27,7 @@ import type { PreviewZone } from "./preview-zones"
 
 const ZONE_TABLE_HEADER = "| Zone | Title | Required |"
 
-/** The hero carries no zone title; its row says so with this cell. */
+// The hero carries no zone title; its row says so with this cell.
 const NO_TITLE = "—"
 
 function zoneTables(text: string): Array<Array<PreviewZone>> {
@@ -143,7 +143,7 @@ function skeleton(): string {
   return defined(blocks[0], "the author prompt's whole-file html block")
 }
 
-/** A design.md with nothing in it that the skeleton is asked to show. */
+// Holds nothing that the skeleton is asked to show.
 const BARE_DESIGN_MD = [
   "---",
   "name: 데모",
@@ -180,16 +180,13 @@ describe("/design-md preview prompts — the skeleton the author starts from", (
   })
 })
 
-/**
- * The frame stylesheet's header comment: where the frame says which variables
- * it takes from an entry, which are optional, and which one it hands back.
- */
+// The opening comment of `frame.css` says which variables it takes from an entry,
+// which are optional, and which it hands back.
 function frameHeader(): string {
   const css = readRepoFile("public/preview/_runtime/frame.css")
   return css.slice(0, css.indexOf("*/"))
 }
 
-/** The variables the frame header lists, each mapped to whether it is optional. */
 function frameVariables(): Map<string, boolean> {
   const header = frameHeader()
   const listed = new Map<string, boolean>()
@@ -301,11 +298,9 @@ describe("/design-md preview prompts — where the reviewer judges the zones", (
   })
 })
 
-/**
- * The kinds of explanation the md cannot carry either. The author never gets the rubric path, so
- * its prompt keeps its own copy of the rubric's list, and the two must carry it word for word
- * (case and line breaks aside).
- */
+// The author never gets the rubric path, so its prompt keeps its own copy of the
+// rubric's list, and the two must carry it word for word (case and line breaks
+// aside).
 function cannotSayList(text: string, what: string): string {
   const m = /cannot say either[.:]\**\s+([\s\S]*?accessibility caveat)\./.exec(
     text
