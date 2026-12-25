@@ -60,9 +60,12 @@ four token sections, `body-yaml-fence` everywhere else).
 `rounded:`, and shadows under `elevation:`. This is a reversal: entries used to
 carry tokens in body ```yaml fences, and every entry was migrated. If you are
 looking at an older draft or an outside example that fences its tokens, that form
-is legacy and the draft gate blocks it. Values the frontmatter has no slot for —
-motion easing and durations — go in a body ```` ```text ```` fence, which readers
-see and the linter does not. Component specs go in both places: the properties
+is legacy and the draft gate blocks it. Motion easing and durations go in a body
+```` ```text ```` fence, which readers see and the linter does not. The spec has a
+frontmatter `motion:` map for them (from `@google/design.md` 0.5.0 on), but **this
+catalog does not use it**: the map groups a duration and an easing curve under one
+name, some brands publish the two unpaired, and filling its shape would invite a
+pairing nobody published. Component specs go in both places: the properties
 the spec has a slot for in `components:` (see **Component tokens in the
 frontmatter `components:` map** below), and the full spec in the body fence.
 

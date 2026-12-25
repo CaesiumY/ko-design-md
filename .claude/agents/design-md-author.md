@@ -78,8 +78,9 @@ Rules for the token maps — each one is a gate, not a preference:
 - **No ```yaml fence anywhere in the body.** The file is published as-is as the
   standard DESIGN.md, and the official linter reads a body yaml fence as
   top-level schema keys — `token-fence` / `body-yaml-fence` block it. Shadows go
-  in `elevation:` (one shadow per row); motion tokens the
-  frontmatter has no slot for go in a ```` ```text ```` fence. Components go in
+  in `elevation:` (one shadow per row); motion tokens go in a ```` ```text ````
+  fence, not in the spec's frontmatter `motion:` map, which this catalog does not
+  use (`references/stitch-format.md`, "Token expression"). Components go in
   both: the full spec in the body fence, and the spec's eight properties in a
   frontmatter `components:` map (rules: `references/stitch-format.md`,
   "Component tokens in the frontmatter `components:` map").
