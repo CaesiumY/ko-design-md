@@ -317,8 +317,13 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   as long as that tick shows there. The frame draws all this on the element you mark
   `data-pv-mark`, over what you declare for the ordinary colours: the border as a 1px outline
   just inside the edge, since a `border` added there pushes the knob or the dot off centre, with
-  the focus outline in its place while the input has keyboard focus. What the frame cannot reach or
-  finish (a real input styled with `appearance: none`, a whole tile or card, a mark reached by
+  the focus outline in its place while the input has keyboard focus. When that focus outline sits on
+  another element (the whole row), the frame's edge is gone meanwhile: give a shape with no `border` of
+  its own the same 1px outline yourself in this mode. The one tick the frame hides while off is an svg directly inside that
+  element. It takes the element's `::before`, `::after` and any other child for a knob and paints
+  them while off, so a tick drawn by one of those you hide yourself while off by `display`,
+  `opacity` or `visibility`, or make only once on. What the frame cannot reach or finish (a real
+  input styled with `appearance: none`, a whole tile or card, a mark reached by
   `for`, a tick drawn as text, which this mode backs with the page's colour) you draw yourself
   to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour
   keywords. Keep the focus outline distinct from that border.<!-- /copy:focus-floor -->
