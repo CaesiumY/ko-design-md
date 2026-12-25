@@ -47,7 +47,7 @@ return await agent(
 각도마다 다른 에이전트 하나(두 번 읽을 각도는 둘)가 그 각도의 파일만 읽고 사실을 뽑는다. 너는 사실을 뽑지 않는다.
 ${BLOCKED}
 입력(모든 경로는 항목별 캐시 ${D} 아래다):
-- board-prep/inventory.json: 캐시의 모든 파일과 크기. 먼저 이것을 읽는다.
+- board-prep/inventory.json: 캐시에 모은 파일의 목록과 크기. 먼저 이것을 읽는다.
 - board-prep/collect/done.json: 화면 수집의 완료 표지. 화면 기록(board-prep/collect/*.json)은 여기 done 에 적힌 화면과 폭의 것만 조사 재료다. 그 밖의 기록은 각도에 넣지 않는다.
 - 판단에 필요한 파일은 열어 본다. 다 읽지 않아도 된다. 무엇이 있는지 알 만큼만 본다.
 

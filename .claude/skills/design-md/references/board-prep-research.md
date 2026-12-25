@@ -39,7 +39,7 @@
 | `board-prep/imported-diff.json` | `pnpm board-prep:compare-imported` | 가져온 번들이나 보드와 값 정본이 다른 곳. 같은 이름에 다른 값(`changed`), 가져온 쪽에만 있는 값(`imported_only`), 값 정본에만 있는 색과 치수(`ledger_only`) |
 | `board-prep/env-check/probe.png` | `pnpm board-prep:env-check prepare` | 환경 시험의 그림. 한 줄로 그린 숫자 |
 | `board-prep/env-check/answer.json` | 환경 시험 워크플로의 에이전트 | 에이전트가 그림에서 읽은 숫자 |
-| `board-prep/tmp/` | 보드 준비 워크플로의 에이전트 | 그림을 잘라 본 것처럼 확인에만 쓰는 중간 파일. 뒤 단계는 읽지 않는다 |
+| `board-prep/tmp/` | 보드 준비 워크플로의 에이전트 | 그림을 잘라 본 것처럼 확인에만 쓰는 중간 파일. 뒤 단계의 입력이 아니다. 검수 지적이 근거로 든 파일이 캐시에 있는지 볼 때만 이름을 센다 |
 
 ## 환경 시험
 

@@ -10,8 +10,8 @@ import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { INVENTORY_FILE, filesUnder, listFiles } from "./inventory"
 
-// The file list research design reads: every file under the entry cache with
-// its size and SHA-256, so a later step can tell which file it read and
+// The file list research design reads: the files collected under the entry cache with
+// each one's size and SHA-256, so a later step can tell which file it read and
 // whether it changed. The digests below are the published SHA-256 test
 // vectors for "" and "abc", not values computed by the code under test.
 

@@ -50,7 +50,7 @@ ${BLOCKED}
 - ${R}/adopted.json: 이 라운드의 채택 표. 미확인과 반증이 된 사실, 정정이 많았던 곳이 빈 곳의 후보다.
 - ${R}/claims/*.json: 뽑기 담당이 남긴 주장 파일. 각 파일의 more_to_see 가 맡은 각도 밖에서 본 것("밖")과 열지 못한 파일("못 염")이다.
 - board-prep/research/design.json 과 board-prep/research/round-*/angles.json: 지금까지 돈 각도. 이미 본 것을 다시 일감으로 내지 않는다. 같은 id, 또는 같은 층과 같은 파일과 같은 찾을 것은 스크립트가 이미 본 것으로 빼 버린다.
-- board-prep/inventory.json: 캐시의 모든 파일. board-prep/collect/done.json: 끝난 화면 기록의 목록.
+- board-prep/inventory.json: 캐시에 모은 파일의 목록. board-prep/collect/done.json: 끝난 화면 기록의 목록.
 
 정하는 법:
 1. 일감은 이미 수집한 자료 안에서 정한다. 그 일감의 파일을 inventory.json 에 적힌 꼴 그대로(캐시 기준, 슬래시) 적는다. 화면 기록은 done.json 에 적힌 것만 쓴다.
