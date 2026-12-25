@@ -89,9 +89,11 @@ function pathProblem(
     return `${path} is not a forward-slash path inside the entry cache`
   if (!existsSync(join(cacheDir, path)))
     return `${path} is not in the entry cache`
-  if (`${normal}/`.startsWith(`${SCRATCH_DIR}/`))
+  // Windows and macOS find a file whatever the case of its path.
+  const folder = `${normal.toLowerCase()}/`
+  if (folder.startsWith(`${SCRATCH_DIR}/`))
     return `${path} is an agent's working file, not research material`
-  if (`${SCRATCH_DIR}/`.startsWith(`${normal}/`))
+  if (`${SCRATCH_DIR}/`.startsWith(folder))
     return `${path} holds agents' working files (${SCRATCH_DIR}); name the folders or files inside it`
   if (
     posix.dirname(normal) === COLLECT_DIR &&
