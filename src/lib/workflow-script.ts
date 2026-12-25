@@ -925,6 +925,49 @@ export function checkWorkflowScript(
   return out
 }
 
+// The strings an option can hold: its literal, or each branch of a `?:`.
+// `undefined` stands for a branch that is not a literal.
+const branches = (e: ts.Expression): Array<string | undefined> =>
+  ts.isConditionalExpression(e)
+    ? [...branches(e.whenTrue), ...branches(e.whenFalse)]
+    : [ts.isStringLiteralLike(e) ? e.text : undefined]
+
+/**
+ * Agent calls that do not name one of `types`, the agent definitions that
+ * list their tools. An agent without one starts with the description of every
+ * tool its session has.
+ */
+export function agentTypeProblems(
+  source: string,
+  types: ReadonlyArray<string>
+): Array<string> {
+  const file = parse(source)
+  const out: Array<string> = []
+  walk(file, (n) => {
+    if (!ts.isCallExpression(n) || calleeName(n) !== "agent") return
+    const at = file.getLineAndCharacterOfPosition(n.getStart(file)).line + 1
+    const opt = n.arguments[1]
+    const type =
+      opt && ts.isObjectLiteralExpression(opt)
+        ? prop(opt, "agentType")
+        : undefined
+    if (!type) {
+      out.push(
+        `line ${at}: agent() has no agentType; name one of ${types.join(", ")}`
+      )
+      return
+    }
+    for (const name of branches(type))
+      if (name === undefined)
+        out.push(`line ${at}: agent() agentType is not written out as a string`)
+      else if (!types.includes(name))
+        out.push(
+          `line ${at}: agentType "${name}" is not one of ${types.join(", ")}`
+        )
+  })
+  return out
+}
+
 // The argument object of each `Workflow({ … })` call; the lazy body still
 // spans a nested object, since it only stops at a brace closing the call.
 const WORKFLOW_CALL = /Workflow\s*\(\s*\{([^]*?)\}\s*\)/g
