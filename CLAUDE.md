@@ -35,7 +35,7 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 | 파일 | 내용 | 주로 읽히는 때 |
 | --- | --- | --- |
-| `catalog.md` | 카탈로그 정책, Google DESIGN.md 표준, 등록처 표 | 항목(`services/`), 검사기, 토큰 추출기, 로고와 `NOTICE`, design-md 스킬의 프롬프트와 보드 준비 틀, 색 값과 로고와 정책 판정을 다루는 스크립트, 스테이징 |
+| `catalog.md` | 카탈로그 정책, Google DESIGN.md 표준, 등록처 표 | 항목(`services/`), 검사기, 토큰 추출기, 로고와 `NOTICE`, design-md 스킬의 프롬프트와 보드 준비 틀, 값의 등급과 색, 로고, 정책 판정을 다루는 스크립트, 스테이징 |
 | `audit-notes.md` | 감사 메모 형식, 날짜와 `Skip-Last-Updated` | 항목, 날짜 검사, OKLCH 감사, 프리뷰 산문 감사 스킬 |
 | `preview.md` | 프리뷰 HTML 가드, 프리뷰 기준, 산문 감사, 대비 게이트와 분류표 | `public/preview/`, 프리뷰 검사기, 대비 측정, 프리뷰 산문 감사 스킬, design-md 스킬의 프롬프트와 프리뷰 규칙을 부르는 보드 준비 틀, 스테이징 |
 | `e2e.md` | E2E 스모크 | `e2e/`, `playwright.config.ts` |

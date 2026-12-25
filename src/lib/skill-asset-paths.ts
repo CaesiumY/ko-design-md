@@ -8,6 +8,7 @@ import { join } from "node:path"
 // slip through as a plausible-looking string; a literal here fails
 // `skill-asset-paths.test.ts` on the next run instead.
 
+export const DESIGN_MD_SKILL_DIR = ".claude/skills/design-md"
 export const DESIGN_MD_SKILL = ".claude/skills/design-md/SKILL.md"
 export const DESIGN_MD_TEMPLATE =
   ".claude/skills/design-md/references/design-md-template.md"
@@ -310,6 +311,7 @@ export const INTERNAL_SKILLS = [
 ] as const
 
 export const ALL_SKILL_ASSET_PATHS = [
+  DESIGN_MD_SKILL_DIR,
   DESIGN_MD_SKILL,
   DESIGN_MD_TEMPLATE,
   DESIGN_MD_RUBRIC_DESIGN,

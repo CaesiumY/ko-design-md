@@ -4,13 +4,17 @@ import { describe, expect, it } from "vitest"
 import { parse } from "yaml"
 import {
   CATALOG_RULES,
+  DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_INVENTORY_TEST,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
   DESIGN_MD_REFERENCES_DIR,
+  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_SKILL_DIR,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   PREVIEW_RULES,
   readRepoFile,
@@ -20,8 +24,6 @@ import {
 // opened, so a glob wider than the rules costs every session that opens an
 // unrelated file. Its matcher cannot be called from here;
 // `posix.matchesGlob` stands in for it.
-
-const ONBOARDING_SKILL = posix.dirname(DESIGN_MD_SKILL)
 
 function globsOf(rules: string): Array<string> {
   const frontmatter = readRepoFile(rules).split(/^---$/m)[1] ?? ""
@@ -39,7 +41,7 @@ describe.each([PREVIEW_RULES, CATALOG_RULES])("paths of %s", (rules) => {
   // A renamed script would otherwise drop out of the rules without a sound. A
   // test left behind under the old name does not keep its glob alive.
   it("names no onboarding skill path that matches nothing", () => {
-    const files = readdirSync(ONBOARDING_SKILL, {
+    const files = readdirSync(DESIGN_MD_SKILL_DIR, {
       recursive: true,
       withFileTypes: true,
     })
@@ -48,7 +50,7 @@ describe.each([PREVIEW_RULES, CATALOG_RULES])("paths of %s", (rules) => {
         posix.join(entry.parentPath.replaceAll("\\", "/"), entry.name)
       )
     const dead = globsOf(rules)
-      .filter((glob) => glob.startsWith(`${ONBOARDING_SKILL}/`))
+      .filter((glob) => glob.startsWith(`${DESIGN_MD_SKILL_DIR}/`))
       .filter((glob) => !files.some((file) => posix.matchesGlob(file, glob)))
     expect(dead).toEqual([])
   })
@@ -65,13 +67,16 @@ describe.each([PREVIEW_RULES, CATALOG_RULES])("paths of %s", (rules) => {
   })
 })
 
-it("keeps the catalog rules on the scripts that settle an entry's values, logo and policy choices", () => {
+it("keeps the catalog rules on the scripts that write down or judge value grades, logo and policy choices", () => {
   const missed = [
     DESIGN_MD_OKLCH_TABLE_SCRIPT,
     DESIGN_MD_VALUE_LEDGER_SCRIPT,
+    DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+    DESIGN_MD_AFTER_RESEARCH_SCRIPT,
     DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
     DESIGN_MD_BOARD_LIST_SCRIPT,
     DESIGN_MD_APPROVE_BOARD_SCRIPT,
+    DESIGN_MD_REVIEW_PREP_SCRIPT,
   ].filter((file) => !reads(CATALOG_RULES, file))
   expect(missed).toEqual([])
 })
