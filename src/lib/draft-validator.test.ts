@@ -3903,8 +3903,8 @@ describe("every {map.name} reference names a declared key", () => {
   it("blocks a namespace no entry declares as a map, and says where the value lives", () => {
     const [issue] = refIssues(
       draftWithRefs("전환은 `{motion.dur-base}`다", [
-        // Even a document that did carry such a map would not make it a
-        // token map: the spec and the sidecar read neither.
+        // Even a document that did carry the spec's `motion:` map would not
+        // make it one to reference: the catalog keeps motion in a text fence.
         "motion:",
         "  dur-base: 200ms",
       ])

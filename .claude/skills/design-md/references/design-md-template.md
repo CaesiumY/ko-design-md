@@ -31,8 +31,9 @@
 `elevation:` 에 쓴다. **본문에는 ```yaml 펜스를 두지 않는다** — 섹션을 가리지 않고
 `validate:draft` 가 block 한다(`token-fence` · `body-yaml-fence`). 이 파일이 변환 없이
 그대로 `/services/{slug}/DESIGN.md` 로 발행되고, 공식 린터는 본문 yaml 펜스를 최상위
-스키마 키로 읽기 때문이다. frontmatter 에 자리가 없는 값(모션 이징·duration)은 본문
-```` ```text ```` 펜스에 적는다 — 독자에게는 닿고 린터는 읽지 않는다. 컴포넌트는 두 곳에
+스키마 키로 읽기 때문이다. 모션 이징과 duration 은 본문 ```` ```text ```` 펜스에 적는다.
+독자에게는 닿고 린터는 읽지 않는다. 명세에는 frontmatter `motion:` 맵이 있지만 이 카탈로그는
+쓰지 않는다(까닭은 `stitch-format.md` 의 "Token expression"). 컴포넌트는 두 곳에
 쓴다 — 명세의 여덟 속성은 frontmatter `components:` 에, 전체 스펙은 본문 펜스에(규칙은
 `stitch-format.md` 의 "Component tokens in the frontmatter `components:` map").
 
