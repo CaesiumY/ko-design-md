@@ -497,6 +497,8 @@ describe("/design-md saved workflows", () => {
     )
   })
 
+  // This compares names only. Whether a session serves the browser tools under
+  // this server name, and expands the wildcard, shows only in a real run.
   it("gives every agent the tools its prompt names", async () => {
     const types = agentTypes()
     const missing = (await everyCall()).flatMap(
