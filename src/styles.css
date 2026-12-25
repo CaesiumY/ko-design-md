@@ -23,7 +23,6 @@
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
     --font-sans: 'SUIT Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -52,7 +51,6 @@
     --color-primary: var(--primary);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
@@ -73,7 +71,6 @@
     --background: oklch(1 0 0);
     --foreground: oklch(0.12 0 0);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.12 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.12 0 0);
     --primary: oklch(0.55 0.22 30);
@@ -118,7 +115,6 @@
     --background: oklch(0.08 0 0);
     --foreground: oklch(0.97 0 0);
     --card: oklch(0.08 0 0);
-    --card-foreground: oklch(0.97 0 0);
     --popover: oklch(0.13 0 0);
     --popover-foreground: oklch(0.97 0 0);
     --primary: oklch(0.62 0.22 30);
