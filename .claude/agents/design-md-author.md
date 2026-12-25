@@ -80,7 +80,9 @@ Rules for the token maps — each one is a gate, not a preference:
   top-level schema keys — `token-fence` / `body-yaml-fence` block it. Shadows go
   in `elevation:` (one shadow per row); motion tokens go in a ```` ```text ````
   fence, not in the spec's frontmatter `motion:` map, which this catalog does not
-  use (`references/stitch-format.md`, "Token expression"). Components go in
+  use (`references/stitch-format.md`, "Token expression"). The draft
+  gate does not block a `motion:` key, it only warns (`unknown-frontmatter-key`),
+  so leave the map out yourself. Components go in
   both: the full spec in the body fence, and the spec's eight properties in a
   frontmatter `components:` map (rules: `references/stitch-format.md`,
   "Component tokens in the frontmatter `components:` map").
