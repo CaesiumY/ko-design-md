@@ -20,7 +20,13 @@ import type {
   RawLayer,
   RawTextLine,
 } from "./contrast"
-import type { ClipBox, OrderBox, RawPseudo, StopBox } from "./contrast-pseudo"
+import type {
+  ClipBox,
+  CoverAgainst,
+  OrderBox,
+  RawPseudo,
+  StopBox,
+} from "./contrast-pseudo"
 
 const WHITE = { r: 255, g: 255, b: 255 }
 const BLACK = { r: 0, g: 0, b: 0 }
@@ -2434,6 +2440,167 @@ describe("a pseudo-element is judged on the side of the text it paints", () => {
       expect(got).toMatchObject({ verdict: "fail", blockers: [] })
       expect(got?.ratio).toBeCloseTo(1.15, 2)
     })
+  })
+})
+
+describe("a painted element out of the hit test's sight", () => {
+  // Black on white, 21:1, where the stack stopped at an opaque white bar with
+  // `z-index: 2`. An empty absolute scrim before it in the document takes no
+  // pointer events and holds the point read.
+  const bar: StopBox = {
+    box: { left: 100, top: 200, right: 400, bottom: 320 },
+    borders: ["0px", "0px", "0px", "0px"],
+    radii: ["0px", "0px", "0px", "0px"],
+    cornerShapes: ["round", "round", "round", "round"],
+    backgroundClip: "border-box",
+    clipPath: "none",
+    maskImage: "none",
+    canvas: false,
+    clips: [],
+  }
+  const against = (over: Partial<CoverAgainst> = {}): CoverAgainst => ({
+    cover: [orderBox({ position: "absolute" })],
+    layer: [orderBox({ position: "absolute", zIndex: "2" })],
+    coverFirst: true,
+    orders: [],
+    transformStyles: [],
+    displays: ["block", "flex"],
+    animated: false,
+    holdsMore: false,
+    stop: bar,
+    ...over,
+  })
+  const line = { left: 200, top: 248, right: 300, bottom: 272 }
+  const textUnder = (
+    cover: CoverAgainst | null,
+    layer: Partial<RawLayer> = {}
+  ) =>
+    evaluateText({
+      fontSizePx: 16,
+      fontWeight: 400,
+      fg: opaque(0, 0, 0),
+      lines: [
+        {
+          stack: [{ ...opaque(255, 255, 255), ...layer }],
+          blockers: [],
+          covers: [{ area: line, against: cover }],
+        },
+      ],
+      blockers: [],
+    })
+  const held = { verdict: "indeterminate", blockers: ["overlay"] }
+
+  it("judges a line whose opaque layer hides it", () => {
+    const got = textUnder(against())
+    expect(got).toMatchObject({ verdict: "pass", blockers: [] })
+    expect(got.ratio).toBeCloseTo(21, 5)
+  })
+
+  it("holds a line with no opaque layer to weigh it against", () => {
+    expect(textUnder(null)).toMatchObject(held)
+  })
+
+  const flow = [orderBox({ position: "static" })]
+  const raised = [orderBox({ zIndex: "auto" })]
+  const sunk = [orderBox({ zIndex: "-1" })]
+
+  it("judges a line by the order the two paint in", () => {
+    const under: Array<Partial<CoverAgainst>> = [
+      { cover: flow, layer: raised },
+      { cover: sunk, layer: flow },
+      { cover: raised, layer: raised },
+      { cover: sunk, layer: sunk },
+    ]
+    for (const over of under) {
+      expect(textUnder(against(over))).toMatchObject({ verdict: "pass" })
+    }
+    const notUnder: Array<Partial<CoverAgainst>> = [
+      // Over it by its layer, or by coming later on the same one.
+      { cover: raised, layer: flow },
+      { cover: [orderBox({ zIndex: "3" })] },
+      { cover: raised, layer: raised, coverFirst: false },
+      // Two in the normal flow, where a float or an inline box is painted
+      // after a block that follows it.
+      { cover: flow, layer: flow },
+      // First in the document, moved after it by `order`.
+      { cover: raised, layer: raised, orders: ["1"] },
+      // Inside a raised wrapper: the wrapper's place is the one that counts.
+      { cover: [...raised, orderBox({ zIndex: "3" })] },
+    ]
+    for (const over of notUnder) {
+      expect(textUnder(against(over))).toMatchObject(held)
+    }
+  })
+
+  it("holds where the order is not known", () => {
+    const unknown: Array<Partial<CoverAgainst>> = [
+      { cover: [orderBox({ contextProps: ["will-change: opacity"] })] },
+      { layer: [orderBox({ zIndex: "2", contextProps: ["contain: paint"] })] },
+      { cover: [orderBox({ contextProps: ["top-layer: yes"] })] },
+      { transformStyles: ["preserve-3d"] },
+      { animated: true },
+      { displays: ["block", "contents"] },
+      { displays: ["block", "inline"] },
+      // A row's background leaves the gaps between its cells.
+      { displays: ["block", "table-row"] },
+    ]
+    for (const over of unknown) {
+      expect(textUnder(against(over))).toMatchObject(held)
+    }
+  })
+
+  it("holds when something inside the cover may paint at its own place", () => {
+    expect(textUnder(against({ holdsMore: true }))).toMatchObject(held)
+    // A stacking context keeps all of it at the cover's place.
+    expect(
+      textUnder(
+        against({ holdsMore: true, cover: [orderBox({ zIndex: "1" })] })
+      )
+    ).toMatchObject({ verdict: "pass" })
+  })
+
+  it("holds when the layer may not hide what is under it", () => {
+    const shows: Array<Partial<CoverAgainst>> = [
+      { layer: [orderBox({ zIndex: "2", visibility: "hidden" })] },
+      {
+        layer: [
+          orderBox({ zIndex: "2" }),
+          orderBox({ contextProps: ["filter: opacity(0.5)"], zIndex: "2" }),
+        ],
+      },
+      {
+        layer: [
+          orderBox({
+            zIndex: "2",
+            contextProps: ["mix-blend-mode: multiply"],
+          }),
+        ],
+      },
+      // Its right edge is left of the line's.
+      { stop: { ...bar, box: { ...bar.box, right: 290 } } },
+      { stop: { ...bar, canvas: true } },
+      { stop: { ...bar, clips: [{ ...bar, shaped: true }] } },
+    ]
+    for (const over of shows) {
+      expect(textUnder(against(over))).toMatchObject(held)
+    }
+    // Hit again further down: the background is not where the box says.
+    expect(textUnder(against(), { again: true })).toMatchObject(held)
+  })
+
+  it("weighs a surface against the band around it as well", () => {
+    // A dot over the bar, its box 1px inside the bar's right edge: the pixels
+    // its boundary is seen against run past the bar.
+    const dot = (right: number) =>
+      evaluateNonText({
+        fill: opaque(0, 0, 0),
+        border: null,
+        outer: [opaque(255, 255, 255)],
+        blockers: [],
+        covers: [{ area: { ...line, right }, against: against({ stop: bar }) }],
+      })
+    expect(dot(300)).toMatchObject({ verdict: "pass", blockers: [] })
+    expect(dot(399)).toMatchObject(held)
   })
 })
 

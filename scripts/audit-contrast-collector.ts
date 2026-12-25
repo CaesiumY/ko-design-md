@@ -18,7 +18,9 @@ import type {
 import type {
   ClipBox,
   Corners,
+  CoverAgainst,
   OrderBox,
+  RawCover,
   RawPseudo,
   Rect,
   StopBox,
@@ -315,8 +317,8 @@ export function collectContrast(): Collected {
   // `pointer-events: none` is inherited, so a decorative wrapper around live
   // content would otherwise put an `overlay` hold on every reading inside it —
   // withholding real failures instead of reporting them.
-  const coveredByOverlay = (x: number, y: number, from: Element): boolean =>
-    overlayCandidates.some((el) => {
+  const overlaysAt = (x: number, y: number, from: Element): Array<Element> =>
+    overlayCandidates.filter((el) => {
       if (el.contains(from)) return false
       const r = el.getBoundingClientRect()
       return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
@@ -947,6 +949,78 @@ export function collectContrast(): Collected {
     }
   }
 
+  // The overlay candidates over the point read, each with how it lies against
+  // `stopped`, the opaque layer the stack stopped at, if it did. Which of them
+  // that layer hides is `coverUnderStop`'s to say (src/lib/contrast-pseudo.ts).
+  const coversOf = (
+    x: number,
+    y: number,
+    from: Element,
+    area: DOMRect,
+    stopped: Element | null
+  ): { covers?: Array<RawCover> } => {
+    const covers = overlaysAt(x, y, from).map((el) => ({
+      area: {
+        left: area.left,
+        top: area.top,
+        right: area.right,
+        bottom: area.bottom,
+      },
+      against: stopped === null ? null : againstOf(el, stopped),
+    }))
+    return covers.length === 0 ? {} : { covers }
+  }
+
+  const againstOf = (cover: Element, layer: Element): CoverAgainst | null => {
+    if (cover.contains(layer) || layer.contains(cover)) return null
+    let shared = cover.parentElement
+    while (shared !== null && !shared.contains(layer)) {
+      shared = shared.parentElement
+    }
+    const coverChain = shared === null ? null : chainTo(cover, shared)
+    const layerChain = shared === null ? null : chainTo(layer, shared)
+    if (
+      coverChain === null ||
+      layerChain === null ||
+      cover.parentElement === null
+    ) {
+      return null
+    }
+    const orders: Array<string> = []
+    const transformStyles: Array<string> = []
+    const displays: Array<string> = []
+    let animated = false
+    for (const side of [cover, layer]) {
+      for (let up: Element | null = side; up !== null; up = up.parentElement) {
+        const c = getComputedStyle(up)
+        if (c.transformStyle !== "flat") transformStyles.push(c.transformStyle)
+        if (up.contains(shared)) continue
+        if (c.order !== "0") orders.push(c.order)
+        displays.push(c.display)
+        if (up.getAnimations().length > 0) animated = true
+      }
+    }
+    return {
+      cover: coverChain,
+      layer: layerChain,
+      coverFirst:
+        (cover.compareDocumentPosition(layer) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0,
+      orders,
+      transformStyles,
+      displays,
+      animated,
+      holdsMore: cover.children.length > 0 || hasShownPseudo(cover),
+      stop: stopBoxOf(layer, [
+        {
+          owner: cover.parentElement,
+          position: getComputedStyle(cover).position,
+        },
+      ]),
+    }
+  }
+
   // As a layer's optional fields: absent, not empty, when nothing is painted —
   // the shape `imageOf` gives an element with no image.
   const pseudosOf = (
@@ -1251,13 +1325,14 @@ export function collectContrast(): Collected {
     past?: Array<RawPseudo>
     /** See `RawTextLine.stop`. */
     stop?: StopBox
+    /** See `RawTextLine.covers`. */
+    covers?: Array<RawCover>
     /** Nothing to read here: the point does not reach `from` at all. */
     occluded: boolean
   } {
     const blockers = new Set<Blocker>()
     const stack: Array<RawLayer> = []
     let stopped: Element | null = null
-    if (coveredByOverlay(x, y, from)) blockers.add("overlay")
     const hit = document.elementsFromPoint(x, y)
     const index = hit.indexOf(from)
     // Not in its own hit list: covered by something opaque, or inside a
@@ -1271,10 +1346,10 @@ export function collectContrast(): Collected {
     // A descendant of `from` in front of it is part of it, not a cover. An
     // ancestor in front is handed over as `ahead` instead, for `pseudoEffect`
     // to call an `overlay` or not: see `aheadOf`.
-    const covers = hit
+    const coveredAhead = hit
       .slice(0, index)
       .some((front) => !from.contains(front) && !front.contains(from))
-    if (covers) blockers.add("overlay")
+    if (coveredAhead) blockers.add("overlay")
     for (const [at, el] of hit.entries()) {
       if (at < index) continue
       const cs = getComputedStyle(el)
@@ -1306,6 +1381,7 @@ export function collectContrast(): Collected {
       blockers,
       ahead,
       ...pastOf(from, from.parentElement, walked, hit, index, area, stopped),
+      ...coversOf(x, y, from, area, stopped),
       occluded: false,
     }
   }
@@ -1318,6 +1394,7 @@ export function collectContrast(): Collected {
     ...(read.ahead.length > 0 ? { ahead: read.ahead } : {}),
     ...(read.past === undefined ? {} : { past: read.past }),
     ...(read.stop === undefined ? {} : { stop: read.stop }),
+    ...(read.covers === undefined ? {} : { covers: read.covers }),
   })
 
   // `elementsFromPoint` needs the point to be in the viewport, and a preview is
@@ -1617,7 +1694,6 @@ export function collectContrast(): Collected {
     if (covered) blockers.add("overlay")
     const outer: Array<RawLayer> = []
     let stopped: Element | null = null
-    if (coveredByOverlay(cx, cy, el)) blockers.add("overlay")
     for (const [at, behind] of hit.entries()) {
       if (at <= index) continue
       const bcs = getComputedStyle(behind)
@@ -1656,6 +1732,7 @@ export function collectContrast(): Collected {
       blockers: [...blockers],
       ...(ahead.length > 0 ? { ahead } : {}),
       ...past,
+      ...coversOf(cx, cy, el, live, stopped),
     })
   }
 

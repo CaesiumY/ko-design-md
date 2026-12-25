@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>a painted element with no pointer events, over or under a bar</title>
+    <!--
+      Synthetic, written for scripts/audit-contrast-oracle.ts. See
+      scripts/fixtures/README.md: every expectation is derived from this CSS by
+      hand, so a change here changes the derivation in the oracle too.
+
+      Each panel is 300x120. A `.scrim` fills it: opaque oklch(0.3 0 0),
+      rgb(46), luminance 0.0273, taking no pointer events, so no hit test shows
+      it. A white `.bar` holds the point read and is where the stack stops.
+      Black text on the bar is 21:1; on the scrim it is
+      (0.0273 + 0.05) / 0.05 = 1.55. A scrim wrongly read as hidden shows as a
+      pass at 21.
+
+      - `.cover-under` puts the bar at `z-index: 2` after a scrim at `auto`:
+        the scrim is out of sight and the run is on white.
+      - `.cover-sunk` puts the scrim at `z-index: -1` under a bar in the normal
+        flow: out of sight as well.
+      - `.cover-over` puts the scrim at `z-index: 3`, over the bar and its text.
+      - `.cover-between` paints the scrim over the bar and under the run, which
+        is a sibling at `z-index: 3`: 1.55 on screen.
+      - `.cover-later` leaves both at `auto`, the scrim later in the document
+        and so over the bar.
+      - `.cover-flow` floats the scrim before a bar in the normal flow: a float
+        paints over a block's background though it comes first. The run is
+        positioned, over both: 1.55 on screen.
+      - `.cover-order` puts the scrim first in a flex container and moves it
+        after the bar by `order`, which moves its paint as well.
+      - `.cover-depth` is a 3D context that sorts by depth: the scrim, moved
+        towards the viewer, is over the bar whatever the bar's `z-index` is.
+      - `.cover-unknown` gives the bar `contain: layout`, a property the paint
+        order is not worked out from. Out of sight, and held all the same.
+      - `.cover-child` has a child of the scrim at `z-index: 3`, over the bar.
+        The scrim is no stacking context, so the child is not kept under it. It
+        paints by an inset shadow, no background, so nothing else reports it.
+      - `.cover-pseudo` is the same with the scrim's own `::after` there.
+      - `.cover-context` is the same with the scrim at `z-index: 1`: a stacking
+        context, which keeps the child under the bar.
+      - `.cover-animated` has the bar at `z-index: 2` inside a wrapper whose
+        animation has ended and holds `opacity: 1`. The wrapper is a stacking
+        context though its opacity computes to 1, so the scrim at `z-index: 1`
+        is over the bar.
+      - `.cover-contents` has the bar inside a `display: contents` wrapper at
+        `z-index: 10`, which has no box to raise: the scrim at `z-index: 1` is
+        over the bar.
+      - `.cover-inside` has the scrim inside the bar at `z-index: -1`: over the
+        bar's background, under the run.
+      - `.cover-around` has the scrim at `z-index: 1` around the bar, which
+        takes its own pointer events, and the run beside them at `z-index: 3`.
+        Out of sight, and held all the same.
+      - `.cover-narrow` has a 40px bar under a wider run: the run's ends are on
+        the scrim.
+      - `.cover-clip` cuts the bar to 40px by a wrapper's `clip-path`, which
+        leaves the run and the scrim whole.
+      - `.cover-filter` fades the bar by a wrapper's `filter: opacity(0.1)`: a
+        tenth of white over rgb(46) is about rgb(67), under a black run.
+      - `.cover-blend` multiplies the bar with what is under it: white leaves
+        rgb(46) as it is, 1.55.
+      - `.cover-surface` has a 12px oklch(0.6 0 0) dot, no text, on the bar:
+        (1 + 0.05) / (0.216 + 0.05) = 3.95 for a non-text boundary.
+      - `.cover-edge` has the same dot 1px inside the bar's edge: part of the
+        band its boundary is seen against is on the scrim.
+    -->
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: oklch(1 0 0);
+      }
+      body > div {
+        position: relative;
+        z-index: 0;
+        width: 300px;
+        height: 120px;
+        margin-bottom: 24px;
+        color: oklch(0 0 0);
+        font: 400 16px / 1.5 sans-serif;
+        white-space: nowrap;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: oklch(0.3 0 0);
+        pointer-events: none;
+      }
+      .bar {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: oklch(1 0 0);
+      }
+      .wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+      }
+      .top {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        background: oklch(0.6 0 0);
+      }
+      .child {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        box-shadow: inset 0 0 0 200px oklch(0.3 0 0);
+      }
+
+      .cover-sunk .scrim {
+        z-index: -1;
+      }
+      .cover-sunk .bar,
+      .cover-flow .bar {
+        position: static;
+        height: 120px;
+      }
+      .cover-over .scrim {
+        z-index: 3;
+      }
+      .cover-between .scrim {
+        z-index: 2;
+      }
+      .cover-between .bar {
+        z-index: 1;
+      }
+      .cover-later .bar {
+        z-index: auto;
+      }
+      .cover-flow .scrim {
+        position: static;
+        float: left;
+        width: 300px;
+        height: 120px;
+        margin-right: -300px;
+      }
+      .cover-flow .bar {
+        display: block;
+      }
+      .cover-order {
+        display: flex;
+      }
+      .cover-order .scrim,
+      .cover-order .bar {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        flex: none;
+        width: 300px;
+        height: 120px;
+      }
+      .cover-order .scrim {
+        order: 1;
+        margin-left: -300px;
+      }
+      .cover-depth {
+        transform-style: preserve-3d;
+      }
+      .cover-depth .scrim {
+        transform: translateZ(10px);
+      }
+      .cover-unknown .bar {
+        contain: layout;
+      }
+      .cover-pseudo .scrim::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        box-shadow: inset 0 0 0 200px oklch(0.3 0 0);
+      }
+      .cover-animated .wrap {
+        z-index: auto;
+        animation: settle 1ms forwards;
+      }
+      @keyframes settle {
+        to {
+          opacity: 1;
+        }
+      }
+      .cover-contents .wrap {
+        display: contents;
+        z-index: 10;
+      }
+      .cover-contents .bar {
+        z-index: auto;
+      }
+      .cover-animated .scrim,
+      .cover-contents .scrim,
+      .cover-context .scrim {
+        z-index: 1;
+      }
+      .cover-inside .scrim {
+        z-index: -1;
+      }
+      .cover-around .scrim {
+        z-index: 1;
+      }
+      .cover-around .bar {
+        pointer-events: auto;
+      }
+      .cover-narrow .bar {
+        inset: 0 130px;
+      }
+      .cover-clip .wrap {
+        clip-path: inset(0 130px);
+      }
+      .cover-filter .wrap {
+        filter: opacity(0.1);
+      }
+      .cover-blend .wrap {
+        mix-blend-mode: multiply;
+      }
+      .cover-edge .bar {
+        justify-content: flex-start;
+        padding-left: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover-under">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-sunk">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-over">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-between">
+      <div class="bar"></div>
+      <div class="scrim"></div>
+      <div class="top"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-later">
+      <div class="bar"><span class="t">Sample text</span></div>
+      <div class="scrim"></div>
+    </div>
+    <div class="cover-flow">
+      <div class="scrim"></div>
+      <div class="bar">
+        <div class="top"><span class="t">Sample text</span></div>
+      </div>
+    </div>
+    <div class="cover-order">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-depth">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-unknown">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-child">
+      <div class="scrim"><div class="child"></div></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-pseudo">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-animated">
+      <div class="scrim"></div>
+      <div class="wrap">
+        <div class="bar"><span class="t">Sample text</span></div>
+      </div>
+    </div>
+    <div class="cover-contents">
+      <div class="scrim"></div>
+      <div class="wrap">
+        <div class="bar"><span class="t">Sample text</span></div>
+      </div>
+    </div>
+    <div class="cover-context">
+      <div class="scrim"><div class="child"></div></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-inside">
+      <div class="bar">
+        <div class="scrim"></div>
+        <span class="t">Sample text</span>
+      </div>
+    </div>
+    <div class="cover-around">
+      <div class="scrim">
+        <div class="bar"></div>
+      </div>
+      <div class="top"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-narrow">
+      <div class="scrim"></div>
+      <div class="bar"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-clip">
+      <div class="scrim"></div>
+      <div class="wrap"><div class="bar"></div></div>
+      <div class="top"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-filter">
+      <div class="scrim"></div>
+      <div class="wrap"><div class="bar"></div></div>
+      <div class="top"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-blend">
+      <div class="scrim"></div>
+      <div class="wrap"><div class="bar"></div></div>
+      <div class="top"><span class="t">Sample text</span></div>
+    </div>
+    <div class="cover-surface">
+      <div class="scrim"></div>
+      <div class="bar"><span class="dot"></span></div>
+    </div>
+    <div class="cover-edge">
+      <div class="scrim"></div>
+      <div class="bar"><span class="dot"></span></div>
+    </div>
+  </body>
+</html>

@@ -6,8 +6,8 @@ import { defined } from "./defined"
 // The checklist in `docs/preview-contrast-baseline.md` says a new self-check
 // panel adds its branch there; a panel left off it is a silent gap for reviewers.
 //
-// Panels come from the oracle's `PSEUDO_ANCHORS` (the first `div.<panel>` of each
-// `pathEnds`) and from the fixture header's bullets that open with
+// Panels come from the oracle's `PSEUDO_ANCHORS` and `COVER_ANCHORS` (the first
+// `div.<panel>` of each `pathEnds`) and from the fixture headers' bullets that open with
 // `` `.name` `` (or `` `.name::before` ``, several joined by "and"). The two are
 // held equal, so a panel described in another shape is caught by its anchor. A
 // name is read to its end (`.past2` is not `.past`). The canvas fixtures are one
@@ -16,18 +16,23 @@ const ROOT = process.cwd()
 const read = (file: string): string => readFileSync(join(ROOT, file), "utf8")
 
 const oracle = read("scripts/audit-contrast-oracle.ts")
-const anchorsFrom = oracle.indexOf("const PSEUDO_ANCHORS")
-const anchorsTo = oracle.indexOf("\n]\n", anchorsFrom)
+const anchorsFrom = ["const PSEUDO_ANCHORS", "const COVER_ANCHORS"].map(
+  (name) => oracle.indexOf(name)
+)
 const anchored = new Set(
-  [
-    ...oracle
-      .slice(anchorsFrom, anchorsTo)
-      .matchAll(/pathEnds: "div\.([^\s.>:#[\]"]+)/g),
-  ].map((m) => defined(m[1], "the panel name"))
+  anchorsFrom
+    .flatMap((at) => [
+      ...oracle
+        .slice(at, oracle.indexOf("\n]\n", at))
+        .matchAll(/pathEnds: "div\.([^\s.>:#[\]"]+)/g),
+    ])
+    .map((m) => defined(m[1], "the panel name"))
 )
 
-const fixture = read("scripts/fixtures/pseudo-background.html")
-const header = fixture.slice(0, fixture.indexOf("-->"))
+const header = ["pseudo-background.html", "unhit-cover.html"]
+  .map((file) => read(`scripts/fixtures/${file}`))
+  .map((fixture) => fixture.slice(0, fixture.indexOf("-->")))
+  .join("\n")
 const NAME = /`\.([\w-]+)(?:::[\w-]+)?`/g
 const described = new Set(
   [
@@ -65,7 +70,7 @@ describe("the hold-release checklist", () => {
   it("is found, with the panels it is held to", () => {
     expect(from).toBeGreaterThan(-1)
     expect(to).toBeGreaterThan(from)
-    expect(anchorsFrom).toBeGreaterThan(-1)
+    expect(anchorsFrom).not.toContain(-1)
     expect(anchored.size).toBeGreaterThan(0)
   })
 

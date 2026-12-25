@@ -49,6 +49,7 @@ const PSEUDO_FILE = join("scripts", "fixtures", "pseudo-background.html")
 const CANVAS_BODY_FILE = join("scripts", "fixtures", "pseudo-canvas-body.html")
 const CANVAS_ROOT_FILE = join("scripts", "fixtures", "pseudo-canvas-root.html")
 const CANVAS_STOP_FILE = join("scripts", "fixtures", "pseudo-canvas-stop.html")
+const COVER_FILE = join("scripts", "fixtures", "unhit-cover.html")
 const FONT_FILE = join("scripts", "fixtures", "font-usage.html")
 const FONT_SHEET_FILES = {
   "fonts.css": join("scripts", "fixtures", "font-usage-imported.css"),
@@ -1366,6 +1367,219 @@ const CANVAS_STOP_ANCHORS: Array<PathAnchor> = [
 ]
 
 /**
+ * The covers fixture's claims (`scripts/fixtures/unhit-cover.html`): a dark
+ * scrim that takes no pointer events, over or under the white bar the stack
+ * stops at. Under it, out of sight, the run reads on white, 21, and the dot
+ * 3.95 as in `SYNTHETIC_ANCHORS`. Everywhere else the reading is held: what
+ * is on screen is in the fixture's header, 1.55 where the run is on the
+ * scrim, and a scrim taken as hidden would pass at 21.
+ */
+const COVER_ANCHORS: Array<PathAnchor> = [
+  {
+    id: "text on a bar over a scrim",
+    pathEnds: "div.cover-under > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    ratio: 21,
+    verdict: "pass",
+    blockers: [],
+  },
+  {
+    id: "text on a bar in flow over a negative-z scrim",
+    pathEnds: "div.cover-sunk > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    ratio: 21,
+    verdict: "pass",
+    blockers: [],
+  },
+  {
+    id: "text on a bar over a stacking context with a raised child",
+    pathEnds: "div.cover-context > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    ratio: 21,
+    verdict: "pass",
+    blockers: [],
+  },
+  {
+    id: "text under a raised scrim",
+    pathEnds: "div.cover-over > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a scrim over a bar",
+    pathEnds: "div.cover-between > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar before a scrim of the same z-index",
+    pathEnds: "div.cover-later > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a float over a block in flow",
+    pathEnds: "div.cover-flow > div.bar > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar under a scrim moved by order",
+    pathEnds: "div.cover-order > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar under a scrim raised in 3D",
+    pathEnds: "div.cover-depth > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar whose paint order is not worked out",
+    pathEnds: "div.cover-unknown > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar under a raised child of a scrim",
+    pathEnds: "div.cover-child > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar under a raised pseudo-element of a scrim",
+    pathEnds: "div.cover-pseudo > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar in an animated wrapper under a scrim",
+    pathEnds: "div.cover-animated > div.wrap > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text on a bar in a wrapper with no box under a scrim",
+    pathEnds: "div.cover-contents > div.wrap > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a scrim inside the bar",
+    pathEnds: "div.cover-inside > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a bar inside a scrim",
+    pathEnds: "div.cover-around > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text wider than the bar over a scrim",
+    pathEnds: "div.cover-narrow > div.bar > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a bar cut by a clip on its wrapper",
+    pathEnds: "div.cover-clip > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a bar faded by a filter on its wrapper",
+    pathEnds: "div.cover-filter > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "text over a bar blended with the scrim under it",
+    pathEnds: "div.cover-blend > div.top > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+  {
+    id: "a dot on a bar over a scrim",
+    pathEnds: "div.cover-surface > div.bar > span.dot",
+    theme: "light",
+    state: "default",
+    kind: "non-text",
+    ratio: 3.95,
+    verdict: "pass",
+    blockers: [],
+  },
+  {
+    id: "a dot at the edge of a bar over a scrim",
+    pathEnds: "div.cover-edge > div.bar > span.dot",
+    theme: "light",
+    state: "default",
+    kind: "non-text",
+    verdict: "indeterminate",
+    blockers: ["overlay"],
+  },
+]
+
+/**
  * The form-control fixture's claims: text that is on screen but that
  * the text pass does not measure, so the collector has to read it from the
  * control.
@@ -1574,6 +1788,7 @@ export async function selfCheck(root: string): Promise<CheckResult> {
   const canvasBodyFixture = readFileSync(join(root, CANVAS_BODY_FILE), "utf8")
   const canvasRootFixture = readFileSync(join(root, CANVAS_ROOT_FILE), "utf8")
   const canvasStopFixture = readFileSync(join(root, CANVAS_STOP_FILE), "utf8")
+  const coverFixture = readFileSync(join(root, COVER_FILE), "utf8")
   const fontFixture = readFileSync(join(root, FONT_FILE), "utf8")
   const componentFixture = readFileSync(join(root, COMPONENT_FILE), "utf8")
   const cellFixture = readFileSync(join(root, CELL_FILE), "utf8")
@@ -1750,6 +1965,9 @@ export async function selfCheck(root: string): Promise<CheckResult> {
     lines.push(
       `fixture: ${CANVAS_STOP_FILE} (${canvasStopFixture.length} bytes, synthetic)`
     )
+    lines.push(
+      `fixture: ${COVER_FILE} (${coverFixture.length} bytes, synthetic)`
+    )
     lines.push(`fixture: ${FONT_FILE} (${fontFixture.length} bytes, synthetic)`)
     lines.push(`fixture: ${CELL_FILE} (${cellFixture.length} bytes, synthetic)`)
     lines.push(
@@ -1834,6 +2052,14 @@ export async function selfCheck(root: string): Promise<CheckResult> {
         canvasStopFixture
       )
       for (const anchor of CANVAS_STOP_ANCHORS) checkPath(canvasStop, anchor)
+
+      heading("a painted element no hit test shows, over or under a layer")
+      const cover = await collect(
+        `${base}${ORACLE_URL_PATH}?fixture=cover`,
+        "oracle-cover",
+        coverFixture
+      )
+      for (const anchor of COVER_ANCHORS) checkPath(cover, anchor)
 
       // Held in both directions: a reader that returns nothing, calls
       // everything requested, skips the `@media` group, an `@import` or a

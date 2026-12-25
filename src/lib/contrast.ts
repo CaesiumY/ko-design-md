@@ -15,6 +15,7 @@ import { defined } from "./defined"
 import { srgbToLinear } from "./oklch-convert"
 import {
   EMPTY_CONTENT,
+  coverUnderStop,
   ownerBackgroundUnder,
   paintOrder,
   reach,
@@ -22,7 +23,7 @@ import {
   unhitPaintBetween,
 } from "./contrast-pseudo"
 import type { BackgroundImage } from "./contrast-gradient"
-import type { RawPseudo, Rect, StopBox } from "./contrast-pseudo"
+import type { RawCover, RawPseudo, Rect, StopBox } from "./contrast-pseudo"
 
 /** An opaque sRGB colour, channels on [0, 255]. */
 export interface Rgb {
@@ -361,6 +362,12 @@ export interface RawTextLine {
    * `past` that paints under it is out of sight (`underStop`).
    */
   stop?: StopBox
+  /**
+   * The painted elements out of the hit test's sight that hold the point
+   * read. Each is an `overlay` unless it paints under the opaque layer the
+   * stack stopped at (`coverUnderStop`). Absent when there are none.
+   */
+  covers?: Array<RawCover>
 }
 
 export interface RawTextSample {
@@ -736,11 +743,12 @@ function pseudoEffect(
   ahead: Array<number>,
   past: Array<RawPseudo>,
   stop: StopBox | undefined,
+  covers: Array<RawCover>,
   read: "text" | "surface"
 ): PseudoEffect {
   const between = read === "text" ? 1 : 0
   const edge = read === "text" ? 0 : SURFACE_EDGE
-  const grown = (p: RawPseudo): Rect => ({
+  const grown = (p: { area: Rect }): Rect => ({
     left: p.area.left - edge,
     top: p.area.top - edge,
     right: p.area.right + edge,
@@ -750,10 +758,9 @@ function pseudoEffect(
   const under: Array<Placed> = []
   // A stop layer hit again (`RawLayer.again`) hides nothing: the background it
   // carries is not what is there.
+  const stopHides = stack.at(-1)?.again !== true
   const hidden = (p: RawPseudo): boolean =>
-    stop !== undefined &&
-    stack.at(-1)?.again !== true &&
-    underStop(p, stop, grown(p))
+    stop !== undefined && stopHides && underStop(p, stop, grown(p))
   let unsure = past.some(
     (p) => reach({ ...p, area: grown(p) }) !== "none" && !hidden(p)
   )
@@ -811,10 +818,15 @@ function pseudoEffect(
   }
   // An ancestor in front is explained by a pseudo-element of its own judged
   // to paint over the area whole, whether it is then composed or held — so
-  // nothing else of it draws unread. Anything else in front is a cover.
-  const overlay = ahead.some(
-    (i) => i === -1 || !over.some((o) => o.index === i)
-  )
+  // nothing else of it draws unread. Anything else in front is a cover, and
+  // so is a painted element out of the hit test's sight, unless the layer the
+  // stack stopped at hides it.
+  const overlay =
+    ahead.some((i) => i === -1 || !over.some((o) => o.index === i)) ||
+    covers.some(
+      (c) =>
+        c.against === null || !stopHides || !coverUnderStop(c.against, grown(c))
+    )
   const blockers: Array<Blocker> = overlay ? ["overlay"] : []
   const held = (): PseudoEffect => ({
     stack,
@@ -961,6 +973,7 @@ function readLine(
     line.ahead ?? [],
     line.past ?? [],
     line.stop,
+    line.covers ?? [],
     "text"
   )
   const { backdrops, blocker } = backdropsOf(effect.stack)
@@ -1020,6 +1033,8 @@ export interface RawNonTextSample {
   past?: Array<RawPseudo>
   /** As `RawTextLine.stop`, the last layer of `outer`. */
   stop?: StopBox
+  /** As `RawTextLine.covers`. */
+  covers?: Array<RawCover>
 }
 
 export interface NonTextMeasurement extends Measurement {
@@ -1093,6 +1108,7 @@ export function evaluateNonText(
     sample.ahead ?? [],
     sample.past ?? [],
     sample.stop,
+    sample.covers ?? [],
     "surface"
   )
   const outer = backdropsOf(effect.stack)

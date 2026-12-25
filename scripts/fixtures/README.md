@@ -107,6 +107,16 @@ test stops at `body`'s computed white, past which the root is never read.
 The expectation, in `CANVAS_STOP_ANCHORS`, is a hold: a layer whose
 background is the canvas's hides nothing under it. The same condition holds.
 
+## `unhit-cover.html`
+
+A synthetic document under the same rule (#1040). Each panel puts an opaque
+dark scrim that takes no pointer events over or under the white bar the hit
+test stops at. Under the bar for certain, the scrim is out of sight and the
+reading is judged on white; anywhere else, or where the order or the bar's
+hold on the line is not certain, the reading is held as `overlay`. The
+expectations are in `COVER_ANCHORS`, and what each panel shows on screen is in
+the file's header. The same condition holds.
+
 ## `font-usage.html`
 
 A synthetic document under the same rule as the ones above (#875). It declares
