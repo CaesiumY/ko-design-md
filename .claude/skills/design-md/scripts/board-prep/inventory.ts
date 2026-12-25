@@ -38,7 +38,9 @@ export function filesUnder(root: string): Array<string> {
 export function listFiles(root: string): Array<InventoryEntry> {
   return filesUnder(root)
     .filter(
-      (path) => path !== INVENTORY_FILE && !path.startsWith(`${SCRATCH_DIR}/`)
+      (path) =>
+        path !== INVENTORY_FILE &&
+        !path.toLowerCase().startsWith(`${SCRATCH_DIR}/`)
     )
     .map((path) => {
       const bytes = readFileSync(join(root, path))

@@ -28,6 +28,9 @@ describe("board-prep file inventory", () => {
     // An agent's working file is not something the run collected.
     mkdirSync(join(root, "board-prep", "tmp"))
     writeFileSync(join(root, "board-prep", "tmp", "crop.png"), "abc")
+    // The path check ignores case, so a folder it would block is not listed.
+    mkdirSync(join(root, "board-prep", "TMP"), { recursive: true })
+    writeFileSync(join(root, "board-prep", "TMP", "crop.png"), "abc")
     // The list's own file is not part of the list.
     writeFileSync(join(root, INVENTORY_FILE), "stale")
 
