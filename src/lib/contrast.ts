@@ -876,7 +876,8 @@ export function evaluateText(sample: RawTextSample): Measurement {
   // something darker.
   const readings = lines.map((line) => readLine(line, fg))
   // A line held for a reason of its own has a reading that is not its value:
-  // what is over it or under it was left out. So it is not ranked. The run is
+  // what is over it or under it was left out, or, over a transparent root,
+  // taken to be white. So it is not ranked. The run is
   // judged on the lines that have no reason, and a held line is a contender
   // whenever those lines do not already fail. With no such line, every line
   // is ranked as read, and the run is held anyway.
@@ -918,9 +919,6 @@ export function evaluateText(sample: RawTextSample): Measurement {
       ...sample.blockers,
       ...contenders.flatMap((r) => r.blockers),
       ...(settled ? [] : (["gradient"] as const)),
-      ...(contenders.some((r) => r.rootTransparent)
-        ? (["root-transparent"] as const)
-        : []),
     ]),
   ]
   // Which pair stands for the run. A failing run reports its cap: the run is
@@ -955,7 +953,6 @@ function readLine(
 ): {
   weakest: { ratio: number; fg: Rgb; bg: Rgb }
   strongest: number
-  rootTransparent: boolean
   blockers: Array<Blocker>
   faded: boolean
 } {
@@ -988,13 +985,15 @@ function readLine(
     // Non-null: `backdropsOf` always returns at least one backdrop.
     weakest: weakest as NonNullable<typeof weakest>,
     strongest,
-    rootTransparent: backdrops.some((b) => b.rootTransparent),
     // A stack that cannot be listed is read as one backdrop, its images left
     // out, and held like any other line with a reason (see `evaluateText`).
     blockers: [
       ...line.blockers,
       ...(blocker === null ? [] : [blocker]),
       ...effect.blockers,
+      ...(backdrops.some((b) => b.rootTransparent)
+        ? (["root-transparent"] as const)
+        : []),
     ],
     faded: effect.faded,
   }
