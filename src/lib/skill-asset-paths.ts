@@ -246,6 +246,11 @@ export const BOARD_PREP_REVISE_WORKFLOW =
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
   ".claude/skills/design-md/scripts/oklch-table.ts"
 
+// A board prep script's test that has nothing to do with catalog or preview
+// rules, held outside both rule files' `paths:` by `rule-paths.test.ts`.
+export const DESIGN_MD_INVENTORY_TEST =
+  ".claude/skills/design-md/scripts/board-prep/inventory.test.ts"
+
 export const DOCS_CRAWLER_SKILL = ".claude/skills/docs-crawler/SKILL.md"
 export const PREVIEW_PROSE_AUDIT_SKILL =
   ".claude/skills/preview-prose-audit/SKILL.md"
@@ -325,6 +330,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_KB_COLLECT_OBANK_1440,
   DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440,
   DESIGN_MD_BOARD_PREP_NOL_COLLECT_375,
+  DESIGN_MD_INVENTORY_TEST,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,

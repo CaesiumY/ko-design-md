@@ -21,7 +21,10 @@ paths:
   - "docs/preview-contrast-baseline.md"
   - "docs/preview-standard-example.html"
   - ".claude/agents/preview-html-*.md"
-  - ".claude/skills/design-md/**"
+  - ".claude/skills/design-md/SKILL.md"
+  - ".claude/skills/design-md/references/**"
+  - ".claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md"
+  - ".claude/skills/design-md/board-prep/templates/board-review.md"
   - ".claude/cache/design-md/**"
   - ".claude/skills/preview-prose-audit/**"
 ---
