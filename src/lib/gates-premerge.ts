@@ -162,11 +162,11 @@ const TAG = "[gates:premerge]"
 // answer it waits forever, or with stdin closed exits 0 having installed
 // nothing, which would run the gates on the old packages. `CI=true` silences
 // the question too, but changes other pnpm behaviour along with it.
-const INSTALL_ARGS = [
+const REINSTALL_ARGS = [
   "--frozen-lockfile",
   "--config.confirmModulesPurge=false",
 ] as const
-const INSTALL_SHOWN = `▶ pnpm install ${INSTALL_ARGS.join(" ")}`
+const REINSTALL_SHOWN = `▶ pnpm install ${REINSTALL_ARGS.join(" ")}`
 
 /** How many `git status` lines a refusal shows before it counts the rest. */
 const STATUS_SHOWN = 10
@@ -304,7 +304,10 @@ export function premergeVerdict(r: {
   tested: string
   /** The branch's own commit, which the PR's head must still be. */
   head: string
-  /** Exit code of the gates (or of the install before them); null for none. */
+  /**
+   * Exit code of the gates, or of the install before them; 1 when the run
+   * refused to install; null for none.
+   */
   gates: number | null
   /** False when the tree or the packages could not be put back. */
   restored: boolean
@@ -364,10 +367,10 @@ export function premergeVerdict(r: {
  *
  * The base is resolved to a commit once, after the fetch, and that commit is
  * what every later step uses. Once the merge is staged, the abort (and the
- * reinstall, when the merge changed pnpm-lock.yaml) runs whether the gates
+ * reinstall, when the run installed the merged lockfile) runs whether the gates
  * passed, failed or threw, and the run then checks that the tree is clean and
- * the lockfile is the one it started with. A `node_modules` linked to another
- * checkout is never installed into: when the lockfile changed, the run stops
+ * the lockfile is the one it started with. A `node_modules` linked outside
+ * the working tree is never installed into: when the lockfile changed, the run stops
  * instead of checking.
  *
  * It starts only from a clean tree with no merge under way. An uncommitted or
@@ -476,9 +479,9 @@ export function runPremerge(
       gates = 1
     } else {
       if (installs) {
-        out(`${TAG} 합치니 pnpm-lock.yaml 이 달라졌다. ${INSTALL_SHOWN}`)
+        out(`${TAG} 합치니 pnpm-lock.yaml 이 달라졌다. ${REINSTALL_SHOWN}`)
       }
-      const installed = installs ? io.install(INSTALL_ARGS) : 0
+      const installed = installs ? io.install(REINSTALL_ARGS) : 0
       if (installed !== 0) {
         out(`${TAG} 합친 잠금 파일로 패키지를 설치하지 못했다.`)
         gates = installed
@@ -498,8 +501,8 @@ export function runPremerge(
     } else {
       if (staged) out(`${TAG} 합치기를 되돌렸다(git merge --abort).`)
       if (installs) {
-        out(`${TAG} ${INSTALL_SHOWN} (패키지 되돌리기)`)
-        if (io.install(INSTALL_ARGS) !== 0) {
+        out(`${TAG} ${REINSTALL_SHOWN} (패키지 되돌리기)`)
+        if (io.install(REINSTALL_ARGS) !== 0) {
           restored = false
           out(
             `${TAG} 패키지를 되돌리지 못했다. \`pnpm install --frozen-lockfile\` 을 ` +

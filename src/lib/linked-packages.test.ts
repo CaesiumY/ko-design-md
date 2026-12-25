@@ -31,6 +31,13 @@ describe("packagesOutside", () => {
     expect(packagesOutside(tree)).toBe(other)
   })
 
+  it("names it for a link written as a relative path", () => {
+    const other = join(dir, "other", "node_modules")
+    mkdirSync(other, { recursive: true })
+    linkPackages(join("..", "other", "node_modules"))
+    expect(packagesOutside(tree)).toBe(other)
+  })
+
   it("names it for a sibling whose path only starts like the tree's", () => {
     const sibling = join(dir, "tree-2")
     mkdirSync(sibling)
@@ -42,6 +49,12 @@ describe("packagesOutside", () => {
     const gone = join(dir, "removed", "node_modules")
     linkPackages(gone)
     expect(packagesOutside(tree)).toBe(gone)
+  })
+
+  it("names the path a link holds when it leads round to itself", () => {
+    const self = join(tree, "node_modules")
+    linkPackages(self)
+    expect(packagesOutside(tree)).toBe(self)
   })
 
   it("is null for the tree's own folder, also when the tree is reached by a link", () => {
