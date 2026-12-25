@@ -491,9 +491,9 @@ export function baselineArgConflicts(args: BaselineRunArgs): Array<string> {
 export const BASELINE_TABLE = `\
 | slug | theme | kind | measured | elements | fail | borderline | indeterminate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11st | dark | text | 83 | 171 | 14 | 0 | 3 |
+| 11st | dark | text | 83 | 173 | 14 | 0 | 3 |
 | 11st | dark | non-text | 17 | 25 | 5 | 0 | 2 |
-| 11st | light | text | 83 | 171 | 31 | 14 | 3 |
+| 11st | light | text | 83 | 173 | 31 | 14 | 3 |
 | 11st | light | non-text | 17 | 25 | 6 | 0 | 2 |
 | baemin | dark | text | 87 | 158 | 9 | 0 | 2 |
 | baemin | dark | non-text | 4 | 15 | 2 | 0 | 0 |
@@ -555,9 +555,9 @@ export const BASELINE_TABLE = `\
 | laftel | dark | non-text | 5 | 17 | 1 | 3 | 0 |
 | laftel | light | text | 108 | 310 | 26 | 0 | 0 |
 | laftel | light | non-text | 5 | 17 | 2 | 3 | 0 |
-| lg-electronics | dark | text | 268 | 568 | 12 | 9 | 3 |
+| lg-electronics | dark | text | 268 | 569 | 12 | 9 | 3 |
 | lg-electronics | dark | non-text | 22 | 33 | 13 | 0 | 1 |
-| lg-electronics | light | text | 266 | 568 | 22 | 24 | 3 |
+| lg-electronics | light | text | 266 | 569 | 22 | 24 | 3 |
 | lg-electronics | light | non-text | 22 | 33 | 12 | 0 | 1 |
 | likelion | dark | text | 93 | 214 | 0 | 0 | 0 |
 | likelion | dark | non-text | 23 | 25 | 15 | 0 | 0 |
@@ -595,9 +595,9 @@ export const BASELINE_TABLE = `\
 | teamsparta | dark | non-text | 25 | 28 | 9 | 0 | 3 |
 | teamsparta | light | text | 106 | 223 | 11 | 0 | 1 |
 | teamsparta | light | non-text | 25 | 28 | 8 | 0 | 3 |
-| toss | dark | text | 186 | 383 | 29 | 0 | 16 |
+| toss | dark | text | 186 | 383 | 29 | 0 | 14 |
 | toss | dark | non-text | 25 | 37 | 10 | 4 | 0 |
-| toss | light | text | 186 | 383 | 51 | 1 | 16 |
+| toss | light | text | 186 | 383 | 51 | 1 | 14 |
 | toss | light | non-text | 25 | 37 | 11 | 4 | 0 |
 | vapor-ui | dark | text | 129 | 256 | 18 | 0 | 2 |
 | vapor-ui | dark | non-text | 24 | 35 | 17 | 0 | 0 |
