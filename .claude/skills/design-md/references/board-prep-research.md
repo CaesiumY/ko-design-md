@@ -64,7 +64,7 @@
    Workflow({ scriptPath: "<repo_root>/.claude/workflows/board-prep-env-check.js", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}" } })
    ```
 
-   `agent type 'board-prep-files' not found` 로 끝나면 이 세션이 에이전트 유형(`.claude/agents/board-prep-*.md`)을 읽지 못한 것이다. 데스크톱 앱의 세션은 지금 워크트리가 아니라 저장소의 메인 체크아웃에 있는 유형을 읽을 수 있다. 메인 체크아웃을 최신 `main` 으로 당기고 새 세션에서 다시 시작하라고 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다). 유형을 빼고 돌리지 않는다.
+   `agent type 'board-prep-files' not found` 로 끝나면 이 세션이 에이전트 유형(`.claude/agents/board-prep-*.md`)을 읽지 못한 것이다. 데스크톱 앱의 세션은 지금 워크트리가 아니라 저장소의 메인 체크아웃에 있는 유형을 읽을 수 있다. 메인 체크아웃을 최신 `main` 으로 당기고 새 세션에서 다시 시작하라고 사용자에게 알리고 실행을 멈춘다(캐시는 남긴다). 유형을 빼고 돌리지 않는다. 끊긴 실행을 새 세션에서 이어 받아 뒤의 워크플로가 이 오류(이름은 `board-prep-web`, `board-prep-browser` 일 수 있다)로 끝나도 같다.
 
 3. 워크플로가 끝나면 답을 맞댄다.
 

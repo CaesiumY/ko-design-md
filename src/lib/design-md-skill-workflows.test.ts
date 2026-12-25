@@ -95,7 +95,6 @@ const brands = () => [
     .filter((b) => !WORD_SLUGS.includes(b.toLowerCase())),
 ]
 
-// Each board prep agent type and the tools its definition lists.
 const agentTypes = () =>
   Object.fromEntries(
     BOARD_PREP_AGENT_PATHS.map((path) => {
@@ -514,5 +513,20 @@ describe("/design-md saved workflows", () => {
       }
     )
     expect(missing).toEqual([])
+  })
+
+  // These prompts ask for live pages without naming a tool, so the check above
+  // does not see it. A session may hold WebFetch and the browser tools back
+  // until ToolSearch loads them.
+  it("lets the agents that open live pages again load and use the web tools", async () => {
+    const types = agentTypes()
+    const live = (await everyCall()).filter(({ label }) =>
+      /^(?:refute|absence|source):/.test(label)
+    )
+    expect(new Set(live.map((c) => c.label.split(":")[0])).size).toBe(3)
+    for (const { label, agentType } of live)
+      expect(types[agentType]?.tools, label).toEqual(
+        expect.arrayContaining(["ToolSearch", "WebFetch"])
+      )
   })
 })
