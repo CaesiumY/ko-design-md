@@ -22,13 +22,16 @@ export const EMPTY_TABLE = `# 그림 주소 표
 | --- | --- |
 `
 
-const ROW = new RegExp(`^\\| (\\S+) \\| ${UPLOAD_PREFIX}\\S+ \\|$`)
+const ROW = new RegExp(`^\\| (\\S+) \\| (${UPLOAD_PREFIX}\\S+) \\|$`)
 const ADDRESS = new RegExp(`^${UPLOAD_PREFIX}[A-Za-z0-9._-]+$`)
 
 const readOrNull = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null
 
-/** The canvas's address, or null before one is made. */
+/**
+ * The canvas's address, or null before one is made. Only board-pictures.ts
+ * writes the record, so its shape is not checked.
+ */
 export function canvasUrl(cacheDir: string): string | null {
   const text = readOrNull(join(cacheDir, CANVAS_RECORD))
   return text === null ? null : (JSON.parse(text) as { url: string }).url
@@ -37,7 +40,8 @@ export function canvasUrl(cacheDir: string): string | null {
 /**
  * The pictures a board may show, relative to the entry cache: the collected
  * logo candidates, then the page captures. A listed file that is gone is left
- * out, as there is nothing to upload.
+ * out, as there is nothing to upload. A list that is missing or cannot be read
+ * counts as empty, as it does to the other steps.
  */
 export function boardPictures(cacheDir: string): Array<string> {
   const read = (path: string) => readOrNull(join(cacheDir, path))
@@ -52,6 +56,18 @@ export function missingPictures(cacheDir: string): Array<string> {
   const rows = (readOrNull(join(cacheDir, PICTURE_TABLE)) ?? "").split("\n")
   const held = rows.map((line) => ROW.exec(line)?.[1])
   return boardPictures(cacheDir).filter((file) => !held.includes(file))
+}
+
+/** The other pictures the table gives this address to. */
+export function sharing(
+  table: string,
+  file: string,
+  address: string
+): Array<string> {
+  return table.split("\n").flatMap((line) => {
+    const [, held = "", at] = ROW.exec(line) ?? []
+    return at === address && held !== file ? [held] : []
+  })
 }
 
 /** The table's text with one picture's row added, in place of its old one. */

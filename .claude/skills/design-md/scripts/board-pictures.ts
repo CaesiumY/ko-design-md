@@ -25,6 +25,7 @@ import {
   boardPictures,
   canvasUrl,
   missingPictures,
+  sharing,
   withPicture,
 } from "./board-prep/pictures"
 import { UsageError, entryCache } from "./board-prep/plan"
@@ -77,6 +78,8 @@ function next(cacheDir: string): number {
 function canvas(cacheDir: string, url: string): number {
   if (!URL.canParse(url) || new URL(url).protocol !== "https:")
     throw new UsageError(`--url is not an https address: ${url}`)
+  // Compared as written: another spelling of the same address is refused too,
+  // and the message gives the one to use.
   const kept = canvasUrl(cacheDir)
   if (kept !== null && kept !== url)
     throw new UsageError(
@@ -102,6 +105,17 @@ function add(cacheDir: string, file: string, address: string): number {
     )
   const table = join(cacheDir, PICTURE_TABLE)
   const text = existsSync(table) ? readFileSync(table, "utf8") : EMPTY_TABLE
+  // Two files of the same bytes may share an upload; any others would show one
+  // picture in the other's place.
+  const bytes = (name: string) => readFileSync(join(cacheDir, name))
+  const other = sharing(text, file, address).find(
+    (name) =>
+      !existsSync(join(cacheDir, name)) || !bytes(name).equals(bytes(file))
+  )
+  if (other !== undefined)
+    throw new UsageError(
+      `${address} is already in the row of "${other}". One of the two is wrong: check which picture it opens, and if it is "${file}", add "${other}" with its own address first. If "${other}" is gone, upload "${file}" again and add the new address`
+    )
   writeFileSync(table, withPicture(text, file, address))
   say(`ADDED ${file}`)
   return 0

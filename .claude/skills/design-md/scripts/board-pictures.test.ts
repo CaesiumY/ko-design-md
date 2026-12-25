@@ -134,6 +134,35 @@ describe("board-pictures.ts", () => {
   )
 
   it(
+    "refuses an address another picture holds, unless the two are one picture",
+    () => {
+      run("canvas", "--url", CANVAS)
+      writeFileSync(join(cache, LOGO), "logo")
+      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
+      expect(add(NARROW, "/_blob/aa11").status).toBe(2)
+      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+
+      // Two files of the same bytes may be given one address.
+      expect(add(NARROW, "/_blob/bb22").status).toBe(0)
+      expect(add(WIDE, "/_blob/bb22").status).toBe(0)
+      expect(run("next").status).toBe(0)
+
+      // The wrong row may be the earlier one: correcting it frees the address.
+      expect(add(LOGO, "/_blob/cc33").status).toBe(0)
+      const held = add(WIDE, "/_blob/cc33")
+      expect(held.status).toBe(2)
+      expect(held.out).toContain(`add "${LOGO}" with its own address first`)
+      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
+      expect(add(WIDE, "/_blob/cc33").status).toBe(0)
+
+      // The bytes of a picture that is gone cannot be compared.
+      rmSync(join(cache, NARROW))
+      expect(add(WIDE, "/_blob/bb22").status).toBe(2)
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
     "writes no row for a file or an address the board cannot use",
     () => {
       run("canvas", "--url", CANVAS)
