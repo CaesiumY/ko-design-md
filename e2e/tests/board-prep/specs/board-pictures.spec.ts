@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { expect, test } from "@playwright/test"
 import {
@@ -18,6 +18,7 @@ import {
 
 const LOGO = "board-prep/logo/icon-aaaa.svg"
 const GONE = "board-prep/logo/gone.svg"
+const OUTSIDE = "../outside.svg"
 const SIZE = { w: 200, h: 100 }
 
 const board = (body: string) =>
@@ -38,6 +39,11 @@ test("draws a picture of the table and reports any other upload address", async 
     join(cache, PICTURE_TABLE),
     withPicture(table, GONE, "/_blob/bb22")
   )
+  writeFileSync(
+    info.outputPath("outside.svg"),
+    "<svg xmlns='http://www.w3.org/2000/svg'/>"
+  )
+  appendFileSync(join(cache, PICTURE_TABLE), `| ${OUTSIDE} | /_blob/dd44 |\n`)
   const render = async (body: string) =>
     judgeRender(
       await renderArtboard(
@@ -53,9 +59,14 @@ test("draws a picture of the table and reports any other upload address", async 
   expect(held.brokenImg).toEqual([])
   expect(isClean(held)).toBe(true)
 
-  // An address the table does not hold, one whose local file is gone, and a
-  // table address with something added to it.
-  for (const address of ["/_blob/cc33", "/_blob/bb22", "/_blob/aa11?v=2"]) {
+  // An address the table does not hold, one whose local file is gone, one
+  // whose file is outside the cache, and a table address with an addition.
+  for (const address of [
+    "/_blob/cc33",
+    "/_blob/bb22",
+    "/_blob/dd44",
+    "/_blob/aa11?v=2",
+  ]) {
     const image = await render(`<img src="${address}">`)
     expect(image.brokenImg.map((i) => i.src)).toEqual([address])
     const background = await render(

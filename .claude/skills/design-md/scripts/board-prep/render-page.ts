@@ -5,10 +5,11 @@
 // Not unit tested: it needs a real browser, which `pnpm test` does not launch.
 //
 // The page is served from a made-up origin so nothing on disk but the one
-// artboard and the files `uploads` names is reachable. Its `./support.js` is the stand-in runtime; Google
-// Fonts loads as the format allows; an upload address (`/_blob/…`) is
-// answered with the local file it was uploaded from; any other request is
-// refused and reported as an error, as the format allows no other network.
+// artboard and the files `uploads` names is reachable. Its `./support.js` is
+// the stand-in runtime; Google Fonts loads as the format allows; an upload
+// address (`/_blob/…`) is answered with the local file it was uploaded from;
+// any other request is refused and reported as an error, as the format allows
+// no other network.
 
 import { UPLOAD_PREFIX } from "./render-report"
 import { runBoard } from "./standin"

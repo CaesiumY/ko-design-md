@@ -3,7 +3,7 @@
 // and an artboard copies an uploaded picture's address from the table here.
 
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 import { LOGO_INDEX, readLogoIndex } from "./logo"
 import { COLLECT_DIR, DONE_FILE, UsageError, allCaptures } from "./plan"
 import { UPLOAD_PREFIX } from "./render-report"
@@ -60,7 +60,10 @@ export function missingPictures(cacheDir: string): Array<string> {
   return boardPictures(cacheDir).filter((file) => !held.includes(file))
 }
 
-/** The local file of each address in the table, for those still there. */
+/**
+ * The local file of each address in the table, for those still there. A row
+ * that points outside the cache is passed over.
+ */
 export function uploadedFiles(cacheDir: string): Map<string, string> {
   const table = readOrNull(join(cacheDir, PICTURE_TABLE)) ?? ""
   const files = new Map<string, string>()
@@ -68,6 +71,7 @@ export function uploadedFiles(cacheDir: string): Map<string, string> {
     const [, file, address] = ROW.exec(line) ?? []
     if (file === undefined || address === undefined) continue
     const path = join(cacheDir, file)
+    if (relative(cacheDir, path).startsWith("..")) continue
     if (existsSync(path)) files.set(address, path)
   }
   return files
