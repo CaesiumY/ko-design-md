@@ -5,14 +5,17 @@ import {
   그린_모양,
   말줄임_없음,
   모양_윤곽선,
+  모양_화면,
   칸_끝까지_폄,
   켬_상태로_두기,
   키보드로_초점,
   테마_바꾸기,
   토큰_색,
   표시_윤곽선,
+  표시를_단_입력,
   프리뷰_열기,
 } from "../flows/preview-frame-flows"
+import type { Locator, Page } from "@playwright/test"
 
 test.describe("프리뷰 틀: 칸 여백 변수", () => {
   test("375 폭에서 KB국민은행 빠른조회의 계좌번호가 말줄임되지 않는다", async ({
@@ -123,7 +126,8 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
   }
 })
 
-// Forced colours erase box-shadow, and with it the focus these three draw.
+// Forced colours erase box-shadow, and with it the focus the first three draw.
+// toss is drawn by the frame alone: its ring must show around a filled shape too.
 // `drawn`: the input is hidden and the shape after it shows the focus.
 test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
   const 대상 = [
@@ -154,6 +158,15 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
         체크박스: ".check:not(.switch) input",
         라디오: ".radio input",
         스위치: ".switch input",
+      },
+    },
+    {
+      slug: "toss",
+      drawn: true,
+      place: "outside",
+      controls: {
+        체크박스: ".ctrl-input:has(+ .tds-check)",
+        스위치: ".ctrl-input:has(+ .tds-switch)",
       },
     },
   ] as const
@@ -200,4 +213,96 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
         expect(ring.shadow, selector).toBe(`${colour} 0px 0px 0px 3px`)
       }
     })
+})
+
+// The entries whose controls had no shape, or no difference between on and off,
+// under forced colours (#1181).
+test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
+  const 틀이_그리는_항목 = [
+    "11st",
+    "bezier",
+    "gmarket",
+    "greeting",
+    "krds",
+    "likelion",
+    "line-design-system",
+    "nol",
+    "samsung-one-ui",
+    "toss",
+    "vapor-ui",
+    "wanted",
+    "zigbang",
+  ]
+
+  async function 켜짐과_꺼짐이_보임(
+    page: Page,
+    input: Locator,
+    shape: Locator,
+    what: string
+  ) {
+    await 켬_상태로_두기(input, false)
+    const off = await 모양_화면(page, shape)
+    await 켬_상태로_두기(input, true)
+    const on = await 모양_화면(page, shape)
+    expect(Object.keys(off.shares).length, `${what}, 꺼짐`).toBeGreaterThan(1)
+    // A fifth: more than a thicker line or a tick takes, less than a fill does.
+    const filled = Object.entries(on.shares)
+      .filter(([colour]) => !(colour in off.shares))
+      .reduce((sum, [, share]) => sum + share, 0)
+    expect(filled, `${what}, 켜짐의 채움`).toBeGreaterThan(0.2)
+    return { off, on }
+  }
+
+  for (const theme of ["light", "dark"] as const) {
+    for (const slug of 틀이_그리는_항목)
+      test(`${slug}(${theme})의 숨긴 입력마다 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
+        page,
+      }) => {
+        await 강제_색상_모드(page, theme)
+        await 프리뷰_열기(page, slug, 976)
+        await 테마_바꾸기(page, theme)
+        const inputs = await 표시를_단_입력(page).all()
+        expect(inputs.length).toBeGreaterThan(0)
+        for (const [i, input] of inputs.entries()) {
+          const what = `${i + 1}번째 입력`
+          const { off, on } = await 켜짐과_꺼짐이_보임(
+            page,
+            input,
+            그린_모양(input),
+            what
+          )
+          if (!off.wide) continue
+          // Off: the knob on the left, the bare track on the right. On: the
+          // other way round, and the track in a colour off does not have.
+          expect(off.left, `${what}, 꺼진 손잡이`).not.toBe(off.right)
+          expect(on.left in off.shares, `${what}, 켜진 채움`).toBe(false)
+          expect(on.right, `${what}, 켜진 손잡이`).not.toBe(on.left)
+        }
+      })
+
+    // The frame does not reach these: a styled real input, a whole card or
+    // tile, a dot reached by `for`.
+    for (const { slug, input, shape } of [
+      { slug: "teamsparta", input: ".check:not(.switch) input", shape: null },
+      { slug: "teamsparta", input: ".radio input", shape: null },
+      { slug: "teamsparta", input: ".switch input", shape: null },
+      { slug: "socar", input: ".selbox-input", shape: ".selbox" },
+      { slug: "zigbang", input: ".tile input", shape: ".tile" },
+      { slug: "banksalad", input: "#hv1", shape: '.hv-dot[for="hv1"] .hv-pip' },
+    ])
+      test(`${slug}(${theme})의 ${shape ?? input} 도 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
+        page,
+      }) => {
+        await 강제_색상_모드(page, theme)
+        await 프리뷰_열기(page, slug, 976)
+        await 테마_바꾸기(page, theme)
+        const control = page.locator(input).first()
+        await 켜짐과_꺼짐이_보임(
+          page,
+          control,
+          shape === null ? control : page.locator(shape).first(),
+          input
+        )
+      })
+  }
 })

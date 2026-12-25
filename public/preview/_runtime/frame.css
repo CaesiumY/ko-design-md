@@ -5,7 +5,8 @@
  * ADR 0017): the page, the zones and their titles, the cell grid, a cell's
  * label and its stage, the foot. Layout only — spacing, sizes, the grid.
  *
- * No colour value and no dark-theme rule, ever. The preview validator reads
+ * No dark-theme rule, ever, and no colour value but the system colours of the
+ * forced-colours block at the end of this comment. The preview validator reads
  * the CSS a preview document writes and nothing this link loads, so a colour
  * here is one no check sees. The frame takes its typeface and colours from
  * the entry, which sets these on :root as references to its own tokens:
@@ -35,6 +36,16 @@
  * unticked.
  * The rule weighs nothing (:where), so a focus style the DESIGN.md defines
  * wins.
+ *
+ * Forced colours (Windows high contrast) erase box-shadow and paint every
+ * background the page's colour, and with them a mark drawn by those. There,
+ * and only there, the frame draws the marked element: a border, the system
+ * accent when on, and what stands inside it (a switch's knob, a radio's dot)
+ * in a colour that shows. !important, so a `border: 0` the entry wrote for the
+ * ordinary colours does not take it back. A tick drawn as an svg is hidden
+ * while off: this mode shows one that a transparent colour hid. The colour of
+ * the marked element itself stays the page's text colour, which the focus ring
+ * around it needs. What this does not reach, the entry draws itself.
  *
  * An entry's own <style> never names the frame in a selector (a .pv- class,
  * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else. `src/lib/preview-frame.test.ts` holds this file to all of
@@ -108,6 +119,34 @@
 :where(input:focus-visible + [data-pv-mark]) {
   outline: 2px solid var(--pv-ink);
   outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  input + [data-pv-mark] {
+    border: 1px solid ButtonText !important;
+    background: Canvas !important;
+  }
+  input:checked + [data-pv-mark] {
+    border-color: Highlight !important;
+    background: Highlight !important;
+  }
+  input:not(:checked) + [data-pv-mark]::before,
+  input:not(:checked) + [data-pv-mark]::after,
+  input:not(:checked) + [data-pv-mark] > :not(svg) {
+    background: ButtonText !important;
+  }
+  input:not(:checked) + [data-pv-mark] > svg {
+    visibility: hidden !important;
+  }
+  input:checked + [data-pv-mark]::before,
+  input:checked + [data-pv-mark]::after,
+  input:checked + [data-pv-mark] > * {
+    border-color: HighlightText !important;
+    color: HighlightText !important;
+  }
+  input:checked + [data-pv-mark] > svg,
+  input:checked + [data-pv-mark] > svg [stroke] {
+    stroke: HighlightText !important;
+  }
 }
 .pv-foot {
   min-width: 0;

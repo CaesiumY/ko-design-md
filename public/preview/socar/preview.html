@@ -990,6 +990,12 @@
     /* The whole card is the control, so the frame's ring cannot reach it: the preview rings the card (focus floor, ADR 0015). */
     .selbox:has(.selbox-input:focus-visible) { outline: 2px solid var(--pv-ink); outline-offset: 2px; }
 
+    /* 강제 색상 모드는 고른 카드의 바탕과 안쪽 선을 지우므로 시스템 강조색으로 채운다(ADR 0015) */
+    @media (forced-colors: active) {
+      .selbox:has(.selbox-input:checked) { border-color: Highlight; background: Highlight; }
+      .selbox:has(.selbox-input:checked) * { forced-color-adjust: none; background: transparent; color: HighlightText; }
+    }
+
     .selbox-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .selbox-row > div { min-width: 0; }
 

@@ -314,10 +314,11 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   apart too, and a tick hidden while off by a transparent colour, which this mode makes visible,
   is hidden some other way. A control the browser draws itself already shows there: leave it. So
   does a radio with no drawn shape, a menu or list row that shows a tick on the picked row alone,
-  as long as that tick shows there. Read `runtime_frame_path` for what the frame draws in this
-  mode on the element you mark `data-pv-mark`; you owe the rest. What the frame does not draw or
-  cannot reach (a real input styled with `appearance: none`, a whole tile or card, a mark reached
-  by `for`) you draw yourself to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour
+  as long as that tick shows there. The frame draws all this on the element you mark
+  `data-pv-mark`, over what you declare for the ordinary colours. What the frame cannot reach or
+  finish (a real input styled with `appearance: none`, a whole tile or card, a mark reached by
+  `for`, a tick drawn as text, which this mode backs with the page's colour) you draw yourself
+  to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour
   keywords. Keep the focus outline distinct from that border.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
   script (`runtime_iframe_path`), not by you: mark the group `data-pv-toggle="aria-selected"` (or

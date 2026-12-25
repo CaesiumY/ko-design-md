@@ -1220,7 +1220,8 @@ const NAMED_COLORS = new Set(
 /**
  * CSS's system colours (CSS Color 4). Each is a colour the browser picks, and
  * picks differently by colour scheme: in the frame's sheet it would be a dark
- * rule and a colour at once. The deprecated ones (`WindowText`,
+ * rule and a colour at once, outside the one place `withoutForcedMarkColours`
+ * leaves it. The deprecated ones (`WindowText`,
  * `ButtonHighlight`) are left out and pass: several are everyday words in
  * other values (`background` in a transition, `menu` as a system font), and
  * a list that stops those would stop the frame's own layout.
@@ -1238,6 +1239,31 @@ const COLOR_FUNCTION =
   /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/gi
 const HEX_COLOR = /#[0-9a-f]{3,8}(?![\w-])/gi
 const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
+
+/** The one query under which the frame may name a system colour. */
+const FORCED_COLOURS_BLOCK =
+  /@media\s*\(\s*forced-colors\s*:\s*active\s*\)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/gi
+
+/**
+ * The sheet without the system colours it may carry: those that draw an
+ * entry's marked element under forced colours. They are the reader's colours
+ * and not the brand's, so there is nothing for the entry to hand over
+ * (ADR 0017). A rule there that also picks anything else keeps its colours, and
+ * so does a block with another query beside this one.
+ */
+function withoutForcedMarkColours(text: string): string {
+  return text.replace(FORCED_COLOURS_BLOCK, (block) =>
+    block.replace(
+      /([^{}]*)\{([^{}]*)\}/g,
+      (rule, selectors: string, body: string) =>
+        splitSelectorList(selectors).every((s) =>
+          s.includes(`+ [${FOCUS_MARK_ATTR}]`)
+        )
+          ? `${selectors}{${body.replace(WORD, (word) => (SYSTEM_COLORS.has(word.toLowerCase()) ? "" : word))}}`
+          : rule
+    )
+  )
+}
 
 const isColourWord = (word: string): boolean =>
   NAMED_COLORS.has(word.toLowerCase()) || SYSTEM_COLORS.has(word.toLowerCase())
@@ -1257,7 +1283,8 @@ const isColourWord = (word: string): boolean =>
  * `oklch()`, `color()`, `color-mix()`, `light-dark()`), CSS's named colours
  * and its system colours (`Canvas`), in a declaration's value. Read past:
  * `currentColor` and `transparent`, which name no colour of their own, a
- * deprecated system colour, and anything in a comment.
+ * deprecated system colour, a system colour that draws the marked element
+ * under forced colours (`withoutForcedMarkColours`), and anything in a comment.
  *
  * Read as a dark-theme rule: `data-theme` and `prefers-color-scheme` anywhere
  * in the sheet, and `color-scheme:` wherever it is written, with any value
@@ -1280,7 +1307,9 @@ export function frameSheetProblems(css: string): Array<string> {
   const problems: Array<string> = []
 
   const colours = new Set<string>()
-  for (const m of text.matchAll(/:\s*([^;{}]+)[;}]/g)) {
+  for (const m of withoutForcedMarkColours(text).matchAll(
+    /:\s*([^;{}]+)[;}]/g
+  )) {
     const value = defined(m[1], "the value of a declaration")
     for (const hex of value.matchAll(HEX_COLOR)) colours.add(hex[0])
     for (const fn of value.matchAll(COLOR_FUNCTION)) colours.add(fn[0])

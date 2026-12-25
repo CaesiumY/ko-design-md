@@ -90,7 +90,12 @@ export async function 강제_색상_모드(
   page: Page,
   colorScheme: "light" | "dark"
 ) {
-  await page.emulateMedia({ forcedColors: "active", colorScheme })
+  await page.emulateMedia({
+    forcedColors: "active",
+    colorScheme,
+    // A track that eases into its fill would be read half way there.
+    reducedMotion: "reduce",
+  })
 }
 
 /**
@@ -126,12 +131,26 @@ export async function 모양_윤곽선(shape: Locator) {
     const place =
       offset >= 0 ? "outside" : offset + width <= 0 ? "inside" : "across"
     const backdropOf = (from: Element | null): string => {
+      const over: Array<Array<number>> = []
       for (let at = from; at !== null; at = at.parentElement) {
         const colour = getComputedStyle(at).backgroundColor
+        const layer = (colour.match(/[\d.]+/g) ?? []).map(Number)
         // Forced colours keep the alpha and replace the rest. A background that
         // lets through what is behind it computes to rgba(), an opaque one to
-        // rgb(), which is how the outline's own colour reads.
-        if (!colour.startsWith("rgba(")) return colour
+        // rgb(), which is how the outline's own colour reads. The system
+        // accent is one that lets some through.
+        if (colour.startsWith("rgba(")) {
+          over.push(layer)
+          continue
+        }
+        const seen = over.reduceRight(
+          (below, [r = 0, g = 0, b = 0, alpha = 0]) =>
+            [r, g, b].map((c, i) =>
+              Math.round(c * alpha + (below[i] ?? 0) * (1 - alpha))
+            ),
+          layer
+        )
+        return `rgb(${seen.join(", ")})`
       }
       throw new Error("no element behind the shape has a background")
     }
@@ -144,4 +163,50 @@ export async function 모양_윤곽선(shape: Locator) {
       shadow: style.boxShadow,
     }
   })
+}
+
+/** Every checkbox and radio whose drawn shape stands right after it, marked. */
+export const 표시를_단_입력 = (page: Page): Locator =>
+  page.locator(
+    ":is(input[type=checkbox], input[type=radio]):has(+ [data-pv-mark])"
+  )
+
+/**
+ * What a shape looks like on screen, read from its pixels: the share of it each
+ * colour takes, and the colour a quarter of the way in from each side, where a
+ * switch has its knob or its bare track.
+ */
+export async function 모양_화면(page: Page, shape: Locator) {
+  const png = await shape.screenshot({ animations: "disabled" })
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    const image = await createImageBitmap(new Blob([bytes]))
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext("2d")
+    if (context === null) throw new Error("no 2d context")
+    context.drawImage(image, 0, 0)
+    const { data, width } = context.getImageData(
+      0,
+      0,
+      image.width,
+      image.height
+    )
+    const counts = new Map<string, number>()
+    const pixels: Array<string> = []
+    for (let i = 0; i < data.length; i += 4) {
+      const colour = data.slice(i, i + 3).join(",")
+      pixels.push(colour)
+      counts.set(colour, (counts.get(colour) ?? 0) + 1)
+    }
+    const at = (x: number): string =>
+      pixels[Math.floor(image.height / 2) * width + Math.floor(width * x)] ?? ""
+    return {
+      shares: Object.fromEntries(
+        [...counts].map(([colour, n]) => [colour, n / pixels.length])
+      ),
+      left: at(0.25),
+      right: at(0.75),
+      wide: width > image.height * 1.4,
+    }
+  }, png.toString("base64"))
 }
