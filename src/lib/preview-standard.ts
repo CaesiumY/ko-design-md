@@ -1241,8 +1241,17 @@ const HEX_COLOR = /#[0-9a-f]{3,8}(?![\w-])/gi
 const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
 
 /** The one query under which the frame may name a system colour. */
-const FORCED_COLOURS_BLOCK =
+export const FORCED_COLOURS_BLOCK =
   /@media\s*\(\s*forced-colors\s*:\s*active\s*\)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/gi
+
+/**
+ * An entry's marked element, or what is inside it. A selector that goes on to
+ * a sibling, or only asks whether a mark is there (`:has()`), picks something
+ * else.
+ */
+export const MARK_SELECTOR = new RegExp(
+  `^input(?::[\\w-]+(?:\\([^()+~]*\\))?)* \\+ \\[${FOCUS_MARK_ATTR}\\](?:::[\\w-]+| [^+~]+)?$`
+)
 
 /**
  * The sheet without the system colours it may carry: those that draw an
@@ -1256,9 +1265,7 @@ function withoutForcedMarkColours(text: string): string {
     block.replace(
       /([^{}]*)\{([^{}]*)\}/g,
       (rule, selectors: string, body: string) =>
-        splitSelectorList(selectors).every((s) =>
-          s.includes(`+ [${FOCUS_MARK_ATTR}]`)
-        )
+        splitSelectorList(selectors).every((s) => MARK_SELECTOR.test(s.trim()))
           ? `${selectors}{${body.replace(WORD, (word) => (SYSTEM_COLORS.has(word.toLowerCase()) ? "" : word))}}`
           : rule
     )
@@ -1270,8 +1277,9 @@ const isColourWord = (word: string): boolean =>
 
 /**
  * What the frame's stylesheet carries that it must not, each as a message
- * that says how to fix it. An empty list is a sheet with no colour value and
- * no dark-theme rule in it.
+ * that says how to fix it. An empty list is a sheet with no dark-theme
+ * rule in it, and no colour value but those system colours that draw the
+ * marked element under forced colours.
  *
  * The preview validator's colour checks read the CSS a preview document
  * writes (its `<style>` sheets and `style`, `fill`, `stroke` attributes) and

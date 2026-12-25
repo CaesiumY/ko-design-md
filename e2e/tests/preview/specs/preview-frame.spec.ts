@@ -3,6 +3,7 @@ import { test } from "../../../fixtures"
 import {
   강제_색상_모드,
   그린_모양,
+  글자색,
   말줄임_없음,
   모양_윤곽선,
   모양_화면,
@@ -216,7 +217,7 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
 })
 
 // The entries whose controls had no shape, or no difference between on and off,
-// under forced colours (#1181).
+// under forced colours.
 test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
   const 틀이_그리는_항목 = [
     "11st",
@@ -253,6 +254,20 @@ test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
     return { off, on }
   }
 
+  /** Reads the control as it was left: on. */
+  async function 초점이_보임(
+    page: Page,
+    input: Locator,
+    shape: Locator,
+    what: string
+  ) {
+    await 키보드로_초점(page, input)
+    const ring = await 모양_윤곽선(shape)
+    expect(ring.style, `${what}, 초점`).toBe("solid")
+    expect(ring.width, `${what}, 초점`).toBeGreaterThanOrEqual(2)
+    expect(ring.colour, `${what}, 초점`).not.toBe(ring.backdrop)
+  }
+
   for (const theme of ["light", "dark"] as const) {
     for (const slug of 틀이_그리는_항목)
       test(`${slug}(${theme})의 숨긴 입력마다 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
@@ -271,6 +286,8 @@ test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
             그린_모양(input),
             what
           )
+          if (await input.isEnabled())
+            await 초점이_보임(page, input, 그린_모양(input), what)
           if (!off.wide) continue
           // Off: the knob on the left, the bare track on the right. On: the
           // other way round, and the track in a colour off does not have.
@@ -282,13 +299,18 @@ test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
 
     // The frame does not reach these: a styled real input, a whole card or
     // tile, a dot reached by `for`.
-    for (const { slug, input, shape } of [
+    for (const { slug, input, shape, ring } of [
       { slug: "teamsparta", input: ".check:not(.switch) input", shape: null },
       { slug: "teamsparta", input: ".radio input", shape: null },
       { slug: "teamsparta", input: ".switch input", shape: null },
       { slug: "socar", input: ".selbox-input", shape: ".selbox" },
-      { slug: "zigbang", input: ".tile input", shape: ".tile" },
-      { slug: "banksalad", input: "#hv1", shape: '.hv-dot[for="hv1"] .hv-pip' },
+      { slug: "zigbang", input: ".tile input", shape: ".tile:has(input)" },
+      {
+        slug: "banksalad",
+        input: "#hv1",
+        shape: '.hv-dot[for="hv1"] .hv-pip',
+        ring: '.hv-dot[for="hv1"]',
+      },
     ])
       test(`${slug}(${theme})의 ${shape ?? input} 도 모양이 보이고 켜짐과 꺼짐이 구별된다`, async ({
         page,
@@ -296,13 +318,26 @@ test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
         await 강제_색상_모드(page, theme)
         await 프리뷰_열기(page, slug, 976)
         await 테마_바꾸기(page, theme)
-        const control = page.locator(input).first()
-        await 켜짐과_꺼짐이_보임(
-          page,
-          control,
-          shape === null ? control : page.locator(shape).first(),
-          input
-        )
+        const controls = page.locator(input)
+        const shapes = shape === null ? controls : page.locator(shape)
+        expect(await controls.count()).toBe(await shapes.count())
+        for (const [i, drawn] of (await shapes.all()).entries()) {
+          const what = `${i + 1}번째 ${input}`
+          await 켜짐과_꺼짐이_보임(page, controls.nth(i), drawn, what)
+          // The dot's ring is drawn on the label around it.
+          await 초점이_보임(
+            page,
+            controls.nth(i),
+            ring === undefined ? drawn : page.locator(ring),
+            what
+          )
+          // What is written on a filled card must all be in the colour that
+          // goes with the fill, not the brand's.
+          expect(
+            (await 글자색(drawn)).length,
+            `${what}, 켜진 글자`
+          ).toBeLessThanOrEqual(1)
+        }
       })
   }
 })

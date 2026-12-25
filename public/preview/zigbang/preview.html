@@ -1121,7 +1121,7 @@
     @media (forced-colors: active) {
       .tile:has(input) { border: 1px solid ButtonText; }
       .tile:has(input:checked) { border-color: Highlight; background: Highlight; }
-      .tile:has(input:checked) * { forced-color-adjust: none; color: HighlightText; }
+      .tile:has(input:checked) * { forced-color-adjust: none; color: HighlightText !important; }
     }
 
     .tile.tile-gray {

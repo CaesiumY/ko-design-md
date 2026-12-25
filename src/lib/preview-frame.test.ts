@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import {
   FOCUS_MARK_SELECTOR,
+  FORCED_COLOURS_BLOCK,
   FRAME_CLASSES,
+  MARK_SELECTOR,
   frameSheetProblems,
 } from "./preview-standard"
 import { splitSelectorList } from "./selector-text"
@@ -64,6 +66,16 @@ describe("the frame's stylesheet — what the check stops", () => {
     [
       "a system colour under forced colours on the mark and something else",
       "@media (forced-colors: active) { input + [data-pv-mark], .pv-cell { border-color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a system colour under forced colours on what holds the mark",
+      "@media (forced-colors: active) { .pv-cell:has(input + [data-pv-mark]) { border-color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a system colour under forced colours on what follows the mark",
+      "@media (forced-colors: active) { input + [data-pv-mark] ~ .pv-label { color: ButtonText; } }",
       "ButtonText",
     ],
     [
@@ -177,15 +189,19 @@ describe("the frame's stylesheet — as shipped", () => {
   })
 
   it("selects by the frame's classes alone, and the drawn mark of a hidden input by its attribute", () => {
-    const selectors = selectorsOf(FRAME)
+    const selectors = selectorsOf(FRAME.replace(FORCED_COLOURS_BLOCK, ""))
     const foreign = selectors.filter(
-      (s) =>
-        !/^\.pv-[\w-]+$/.test(s) &&
-        s !== FOCUS_MARK_SELECTOR &&
-        !/^input(?::[\w-]+(?:\(:checked\))?)? \+ \[data-pv-mark\]/.test(s)
+      (s) => !/^\.pv-[\w-]+$/.test(s) && s !== FOCUS_MARK_SELECTOR
     )
     expect(selectors.length).toBeGreaterThan(0)
     expect(foreign).toEqual([])
+  })
+
+  it("selects nothing but the drawn mark and what is inside it under forced colours", () => {
+    const blocks = FRAME.match(FORCED_COLOURS_BLOCK) ?? []
+    const selectors = blocks.flatMap((block) => selectorsOf(block))
+    expect(selectors.length).toBeGreaterThan(0)
+    expect(selectors.filter((s) => !MARK_SELECTOR.test(s))).toEqual([])
   })
 
   it("rings the drawn mark of a hidden input on keyboard focus, in the frame's text colour, at no weight", () => {

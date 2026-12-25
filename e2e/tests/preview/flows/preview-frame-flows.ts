@@ -210,3 +210,17 @@ export async function 모양_화면(page: Page, shape: Locator) {
     }
   }, png.toString("base64"))
 }
+
+/** The text colours in use in an element and everything inside it. */
+export const 글자색 = (shape: Locator): Promise<Array<string>> =>
+  shape.evaluate((el) => [
+    ...new Set(
+      [el, ...el.querySelectorAll("*")]
+        .filter((at) =>
+          [...at.childNodes].some(
+            (n) => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim()
+          )
+        )
+        .map((at) => getComputedStyle(at).color)
+    ),
+  ])

@@ -3,10 +3,11 @@
  *
  * The frame every preview that follows the preview standard shares (ADR 0015,
  * ADR 0017): the page, the zones and their titles, the cell grid, a cell's
- * label and its stage, the foot. Layout only — spacing, sizes, the grid.
+ * label and its stage, the foot. Layout only — spacing, sizes, the grid — but
+ * for the drawn mark of a hidden input, below.
  *
- * No dark-theme rule, ever, and no colour value but the system colours of the
- * forced-colours block at the end of this comment. The preview validator reads
+ * No dark-theme rule, ever, and no colour value but the system colours that
+ * draw that mark under forced colours. The preview validator reads
  * the CSS a preview document writes and nothing this link loads, so a colour
  * here is one no check sees. The frame takes its typeface and colours from
  * the entry, which sets these on :root as references to its own tokens:
@@ -28,13 +29,13 @@
  * that spans the screen) reads it to cancel the padding, as
  * calc(-1 * var(--pv-cell-pad)).
  *
- * One rule reaches past the frame's classes: a checkbox or radio an entry
+ * Past its own classes the frame reaches one element. A checkbox or radio an entry
  * draws itself hides its real input, and the browser rings the input it hid.
  * The entry marks the element it draws, right after the input, data-pv-mark,
  * and the frame rings that element on keyboard focus, in the frame's text
  * colour (--pv-ink): the mark's own colour can be transparent while it is
  * unticked.
- * The rule weighs nothing (:where), so a focus style the DESIGN.md defines
+ * That rule weighs nothing (:where), so a focus style the DESIGN.md defines
  * wins.
  *
  * Forced colours (Windows high contrast) erase box-shadow and paint every
