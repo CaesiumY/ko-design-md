@@ -19,7 +19,7 @@ const root = mkdtempSync(join(tmpdir(), "board-prep-inventory-"))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 describe("board-prep file inventory", () => {
-  it("lists every file with its size and hash, by forward-slash path", () => {
+  it("lists the collected files with their size and hash, by forward-slash path", () => {
     mkdirSync(join(root, "crawl", "pages"), { recursive: true })
     mkdirSync(join(root, "board-prep", "collect"), { recursive: true })
     writeFileSync(join(root, "crawl", "pages", "b.md"), "abc")

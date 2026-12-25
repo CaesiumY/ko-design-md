@@ -7,6 +7,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
+import { SCRATCH_DIR } from "./inventory"
 import { COLLECT_DIR, DONE_FILE, captureFile, pageName } from "./plan"
 
 /** What the research design agent writes, relative to the entry cache. */
@@ -88,6 +89,10 @@ function pathProblem(
     return `${path} is not a forward-slash path inside the entry cache`
   if (!existsSync(join(cacheDir, path)))
     return `${path} is not in the entry cache`
+  if (`${normal}/`.startsWith(`${SCRATCH_DIR}/`))
+    return `${path} is an agent's working file, not research material`
+  if (`${SCRATCH_DIR}/`.startsWith(`${normal}/`))
+    return `${path} holds agents' working files (${SCRATCH_DIR}); name the folders or files inside it`
   if (
     posix.dirname(normal) === COLLECT_DIR &&
     normal !== `${COLLECT_DIR}/${DONE_FILE}` &&

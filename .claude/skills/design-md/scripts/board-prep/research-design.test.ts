@@ -125,6 +125,24 @@ describe("board-prep research design path check", () => {
     ])
   })
 
+  it("catches an agent's working files, but not a folder named alike", () => {
+    put("board-prep/tmp/crop.png")
+    put("board-prep/tmpl/note.md")
+    const files = [
+      "board-prep/tmp/crop.png",
+      "board-prep/tmp",
+      "board-prep",
+      "board-prep/tmpl/note.md",
+      "board-prep/collect",
+    ]
+    const result = check({ angles: [angle({ files })], absence_checks: [] })
+    expect(result.problems).toEqual([
+      'angle "fonts": board-prep/tmp/crop.png is an agent\'s working file, not research material',
+      'angle "fonts": board-prep/tmp is an agent\'s working file, not research material',
+      'angle "fonts": board-prep holds agents\' working files (board-prep/tmp); name the folders or files inside it',
+    ])
+  })
+
   it("catches a draft that is not a design", () => {
     expect(checkResearchDesign(root, "{").problems).toEqual([
       "design-draft.json is not JSON",

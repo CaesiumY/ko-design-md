@@ -165,7 +165,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
    Workflow({ name: "board-prep-research-design", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}" } })
    ```
 
-2. **경로 확인.** 같은 `design` 명령을 다시 부른다. 각도와 "없음" 재확인의 모든 경로가 캐시 안의 슬래시 상대 경로로 실제로 있는지, 화면 기록이나 캡처면 `done.json` 이 적은 화면의 것인지, 각도의 칸이 다 있는지 본다. 통과하면 `board-prep/research/design.json` 을 쓰고 `DESIGN_DONE` 을 찍는다. 막히면(`DESIGN_BLOCKED`, 종료 3) `PROBLEM` 줄을 `args.problems` 에 담아(`args: { dir, problems: [...] }`) 조사 설계 워크플로를 한 번 더 부르고 다시 확인한다. 두 번 막히면 그 줄을 사용자에게 보이고 실행을 멈춘다.
+2. **경로 확인.** 같은 `design` 명령을 다시 부른다. 각도와 "없음" 재확인의 모든 경로가 캐시 안의 슬래시 상대 경로로 실제로 있는지, 화면 기록이나 캡처면 `done.json` 이 적은 화면의 것인지, 에이전트의 중간 파일(`board-prep/tmp/`)이나 그것을 품은 `board-prep` 폴더가 아닌지, 각도의 칸이 다 있는지 본다. 통과하면 `board-prep/research/design.json` 을 쓰고 `DESIGN_DONE` 을 찍는다. 막히면(`DESIGN_BLOCKED`, 종료 3) `PROBLEM` 줄을 `args.problems` 에 담아(`args: { dir, problems: [...] }`) 조사 설계 워크플로를 한 번 더 부르고 다시 확인한다. 두 번 막히면 그 줄을 사용자에게 보이고 실행을 멈춘다.
 
 3. **라운드를 알린다.** 명령이 찍은 `이번 라운드: 각도 N개, 뽑기 에이전트 M개` 줄을 사용자에게 그대로 알리고 묻지 않고 이어 간다.
 
@@ -193,7 +193,7 @@ cd "${repo_root}" && pnpm board-prep:list-files --cache "${repo_root}/.claude/ca
 
    `MISSING_VERIFY` 와 `RERUN_BUNDLES`(종료 3)면 7로 간다. 처음에는 모든 꾸러미의 판정 파일이 없으므로 모든 꾸러미가 나온다. 묶음 파일이나 판정 파일이 JSON 이 아니거나 목록(`clusters`, `verdicts`)이 없을 때와, 그 줄에 채택 규칙이 읽는 칸(묶음의 `cluster_id`, `representative_id`, 문자열 목록인 `member_ids`, 판정의 `cluster_id`, `verdict`)이 빠졌을 때도 그 파일이나 줄마다 `PROBLEM` 을 찍고 그 꾸러미를 `RERUN_BUNDLES`(종료 3)로 낸다. 판정 글이 다섯 낱말(확인, 정정, 반증, 미확인, 미검토) 가운데 하나가 아니거나 그 뒤에 `.`, `:`, `;`, `,`, `(`, `-`, `—`(앞에 띄어쓰기가 있어도 된다) 없이 말이 더 붙은 줄(「확인 불가」, 「확인되지 않음」)도 같다. "없음" 재확인 파일은 다르다. JSON 이 아니거나 `verdicts` 목록이 없어도 다시 돌리지 않고, 채택 표의 `problems` 에 남겨 `WARN` 줄로만 찍는다.
 
-7. **묶기와 반박, "없음" 재확인.** `round-1/bundles.json` 의 `bundles`, `absence`, `lenses` 를 그대로 넘긴다. 다시 돌 때는 `RERUN_BUNDLES` 가 말하는 꾸러미와 그 꾸러미의 "없음" 재확인(`bundle` 이 그 key 인 것, key 대신 파일 이름이 나왔으면 그 `file` 의 것)만 넘긴다. 꾸러미마다 묶기(낮은 읽기 등급) 뒤에 세 관점 반박(깊은 판단 등급)이 따로 흐르고, "없음" 재확인(깊은 판단 등급)은 반박과 같은 때에 돈다. 끝나면 6의 명령을 다시 부른다. 두 번 돌고도 빠진 파일이 있으면 그 줄을 사용자에게 보이고 실행을 멈춘다.
+7. **묶기와 반박, "없음" 재확인.** `round-1/bundles.json` 의 `bundles`, `absence`, `lenses` 를 그대로 넘긴다. 다시 돌 때는 `RERUN_BUNDLES` 가 말하는 꾸러미와 그 꾸러미의 "없음" 재확인(`bundle` 이 그 key 인 것, key 대신 파일 이름이 나왔으면 그 `file` 의 것)만 넘긴다. 꾸러미마다 묶기(낮은 읽기 등급) 뒤에 세 관점 반박(깊은 판단 등급)이 따로 흐르고, "없음" 재확인(깊은 판단 등급)은 반박과 같은 때에 돈다. 브라우저로 하는 재확인이 브라우저 도구가 없다는 이유로 "판정 불가"를 내면, 세션에 내장 브라우저가 있는지와 `board-prep-browser` 유형이 적은 도구 이름(`mcp__Claude_Browser__*`)이 맞는지부터 본다. 이 이름으로 도구를 실제로 부르는 것은 아직 확인하지 못했다. 끝나면 6의 명령을 다시 부른다. 두 번 돌고도 빠진 파일이 있으면 그 줄을 사용자에게 보이고 실행을 멈춘다.
 
    ```js
    Workflow({ name: "board-prep-refute", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", today: "YYYY-MM-DD", round: 1, bundles: [/* bundles.json 의 bundles */], absence: [/* absence */], lenses: ["value", "layer", "reach"] } })
