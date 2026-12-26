@@ -42,7 +42,7 @@ import {
   readLogoIndex,
 } from "./board-prep/logo"
 import { filesUnder as listedFiles } from "./board-prep/inventory"
-import { missingPictures } from "./board-prep/pictures"
+import { capturesLeftOut, missingPictures } from "./board-prep/pictures"
 import { entryCache } from "./board-prep/plan"
 import { remainingBlocks } from "./board-prep/revise-files"
 
@@ -152,6 +152,10 @@ function ask(cacheDir: string): number {
   const blocks = printBlocks(cacheDir)
   for (const file of missingPictures(cacheDir))
     console.log(`[approve-board] NO_PICTURE ${file}`)
+  if (capturesLeftOut(cacheDir).length > 0)
+    console.log(
+      "[approve-board] LEFT_OUT 화면 캡처: the user goes on without the brand's pictures"
+    )
   for (const row of decisionRows(
     readFileSync(join(cacheDir, DECISIONS), "utf8")
   )) {

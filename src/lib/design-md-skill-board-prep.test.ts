@@ -17,14 +17,24 @@ import {
   summaryLine,
 } from "../../.claude/skills/design-md/scripts/board-prep/render-report"
 import {
+  KOGL_PLACE,
+  TERMS_FILE,
+  TERMS_NEEDED,
+  TERMS_PLACES,
+  TERMS_SUBJECTS,
+  TERMS_VERDICTS,
+} from "../../.claude/skills/design-md/scripts/board-prep/usage-terms"
+import {
   COMPONENT_ROLES,
   SCHEME,
   TALLY_KINDS,
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
 import { defined } from "./defined"
 import {
+  BOARD_PREP_BRIEF_WORKFLOW,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
@@ -43,10 +53,16 @@ import {
   DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
   DESIGN_MD_RESEARCH_REPORT_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
+  DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_USAGE_TERMS,
+  DESIGN_MD_USAGE_TERMS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  PREVIEW_HTML_AUTHOR_AGENT,
+  PREVIEW_HTML_REVIEWER_AGENT,
+  RESEARCH_COLLECTOR_AGENT,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -59,6 +75,7 @@ import { markdownSection } from "./markdown-section"
 
 const skill = () => readAsAgentReads(DESIGN_MD_SKILL)
 const research = () => readRepoFile(DESIGN_MD_BOARD_PREP_RESEARCH)
+const usageTerms = () => readRepoFile(DESIGN_MD_USAGE_TERMS)
 const board = () => readRepoFile(DESIGN_MD_BOARD_PREP_BOARD)
 const pkgScripts = () =>
   (
@@ -68,6 +85,7 @@ const pkgScripts = () =>
   ).scripts
 
 const BOARD_PREP_SCRIPTS = [
+  DESIGN_MD_USAGE_TERMS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,
@@ -151,7 +169,7 @@ describe("/design-md board prep wiring", () => {
   // one of board prep's files, and every such script is run by the prose.
   it("names the board-prep package scripts the prose runs", () => {
     const scripts = pkgScripts()
-    const prose = `${skill()}\n${research()}\n${board()}`
+    const prose = `${skill()}\n${usageTerms()}\n${research()}\n${board()}`
     const named = [...new Set(prose.match(/pnpm (board-prep:[a-z-]+)/g))].map(
       (m) => m.slice("pnpm ".length)
     )
@@ -190,7 +208,10 @@ describe("/design-md board prep wiring", () => {
       readRepoFile(DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE),
     ].join("\n")
     const flags = [
-      ...new Set(`${research()}\n${board()}`.match(/--[a-z][a-z-]*/g) ?? []),
+      ...new Set(
+        `${usageTerms()}\n${research()}\n${board()}`.match(/--[a-z][a-z-]*/g) ??
+          []
+      ),
     ]
     expect(flags).toContain("--widths")
     expect(flags).toContain("--layout")
@@ -226,32 +247,40 @@ describe("/design-md board prep wiring", () => {
   // ("0 …, 3 …, 2 …, 1 failed."), and return them from main, or exit 1 on a
   // throw. The research reference states them in the section that runs them.
   it.each([
+    [DESIGN_MD_USAGE_TERMS_SCRIPT, "## 확인과 질문", DESIGN_MD_USAGE_TERMS],
     [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
     [DESIGN_MD_RESEARCH_SCRIPT, "## 깊은 조사"],
     [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
     [DESIGN_MD_RESEARCH_REPORT_SCRIPT, "## 조사 리포트"],
     [DESIGN_MD_AFTER_RESEARCH_SCRIPT, "## 조사 뒤 확인"],
     [DESIGN_MD_COMPARE_IMPORTED_SCRIPT, "## 가져온 보드와 값 정본의 차이"],
-  ])("states the exit codes of %s as the script has them", (path, section) => {
-    const script = readRepoFile(path)
-    const header =
-      /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
-    expect(header).not.toBe("")
-    const declared = [...header.matchAll(/(?:^|[:,] |\/\/ )(\d) /gm)].map((m) =>
-      Number(m[1])
-    )
-    const returned = [
-      ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
-    ].map((m) => Number(m[1] ?? m[2]))
-    expect(declared.length).toBeGreaterThan(0)
-    expect(returned.length).toBeGreaterThan(0)
-    expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
+  ])(
+    "states the exit codes of %s as the script has them",
+    (path, section, doc = DESIGN_MD_BOARD_PREP_RESEARCH) => {
+      const script = readRepoFile(path)
+      const header =
+        /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
+      expect(header).not.toBe("")
+      const declared = [...header.matchAll(/(?:^|[:,] |\/\/ )(\d) /gm)].map(
+        (m) => Number(m[1])
+      )
+      const returned = [
+        ...script.matchAll(/\breturn (\d)\b|process\.exit\((\d)\)/g),
+      ].map((m) => Number(m[1] ?? m[2]))
+      expect(declared.length).toBeGreaterThan(0)
+      expect(returned.length).toBeGreaterThan(0)
+      expect([...new Set(declared)].sort()).toEqual(
+        [...new Set(returned)].sort()
+      )
 
-    const stated = [
-      ...markdownSection(research(), section).matchAll(/^- \*\*(\d)\*\* —/gm),
-    ].map((m) => Number(m[1]))
-    expect([...stated].sort()).toEqual([...new Set(declared)].sort())
-  })
+      const stated = [
+        ...markdownSection(readRepoFile(doc), section).matchAll(
+          /^- \*\*(\d)\*\* —/gm
+        ),
+      ].map((m) => Number(m[1]))
+      expect([...stated].sort()).toEqual([...new Set(declared)].sort())
+    }
+  )
 
   // The check runs in Stage 4 before the logo step, as the agent reads the
   // body with its stage references taken in, and its steps live in the
@@ -270,6 +299,84 @@ describe("/design-md board prep wiring", () => {
     expect(markdownSection(research(), "## 환경 시험")).toContain(
       "pnpm board-prep:env-check"
     )
+  })
+
+  // Nothing of the brand's is fetched, placed or researched before its terms
+  // are checked: the check and the question it raises come before every step
+  // of the prose that collects.
+  it("checks the usage terms before anything is collected or placed", () => {
+    const body = skill()
+    const heading = body.indexOf("### Usage terms check, before Stage 4a")
+    expect(heading).toBeGreaterThan(body.search(/^## Stage 4\b/m))
+    const check = body.indexOf("pnpm board-prep:terms check", heading)
+    expect(check, "the section must run the check").toBeGreaterThan(-1)
+    for (const later of [
+      "### Stage 4a —",
+      "pnpm crawl:docs",
+      "### Stage 4b2 —",
+      "## Stage 5 —",
+    ])
+      expect(check, later).toBeLessThan(body.indexOf(later))
+    expect(body.indexOf("pnpm board-prep:collect")).toBe(-1)
+    expect(body.slice(heading, body.indexOf("### Stage 4a —"))).toContain(
+      `\`${DESIGN_MD_USAGE_TERMS}\``
+    )
+
+    const order = markdownSection(research(), "## 순서")
+    const settled = order.indexOf("pnpm board-prep:terms check")
+    expect(settled, "the collection order must name the check").toBeGreaterThan(
+      -1
+    )
+    expect(settled).toBeLessThan(order.indexOf("run_in_background"))
+  })
+
+  it("names the usage terms' places, subjects and verdicts as the record check does", () => {
+    const rows = [
+      ...markdownSection(usageTerms(), "## 볼 자리").matchAll(/^\| (.+?) \|/gm),
+    ].map((m) => m[1])
+    expect(rows.slice(2)).toEqual([...TERMS_PLACES, KOGL_PLACE])
+    const record = markdownSection(usageTerms(), "## 기록")
+    expect(record).toContain(TERMS_FILE)
+    expect(record).toContain(`\`about\` 은 ${TERMS_SUBJECTS.join(", ")} `)
+    expect(record).toContain(`\`verdict\` 는 ${TERMS_VERDICTS.join(", ")} `)
+    // Copied without the flag, the command would allow what the user left out.
+    const leaving = usageTerms().split("- 막힌 사용은 빼고 이어 가기:")[1] ?? ""
+    expect(leaving.split("```")[1]).toContain(
+      `--said '<사용자의 답>' --without `
+    )
+    const optional = TERMS_SUBJECTS.filter((s) => !TERMS_NEEDED.includes(s))
+    expect(usageTerms()).toContain(
+      `뺄 수 있는 대상은 ${optional.join(", ")}뿐이다`
+    )
+  })
+
+  it("hands the usage terms to every agent that writes or reviews from the brand's material", () => {
+    for (const [from, to, path] of [
+      ["## Stage 5 —", "### Stage 5b", RESEARCH_COLLECTOR_AGENT],
+      ["### 6a. Dispatch", "### 6a2.", DESIGN_MD_AUTHOR_AGENT],
+      ["### 6b. Dispatch", "### 6c.", DESIGN_MD_REVIEWER_AGENT],
+      ["### 9a. Dispatch", "### 9a2.", PREVIEW_HTML_AUTHOR_AGENT],
+      ["### 9b. Dispatch", "### 9c.", PREVIEW_HTML_REVIEWER_AGENT],
+    ] as const) {
+      const body = skill()
+      const dispatch = body.slice(body.indexOf(from), body.indexOf(to))
+      expect(dispatch, from).toMatch(
+        new RegExp(`^usage_terms_path: .+/${TERMS_FILE}$`, "m")
+      )
+      expect(
+        markdownSection(readRepoFile(path), "## What you receive"),
+        path
+      ).toContain("`usage_terms_path`")
+    }
+    expect(readRepoFile(BOARD_PREP_BRIEF_WORKFLOW)).toContain(
+      `\${D}/${TERMS_FILE}`
+    )
+  })
+
+  it("sends a brand recommendation to the same usage terms reference", () => {
+    const intake = markdownSection(skill(), "## Stage 2 —")
+    for (const prose of [intake, readRepoFile("CLAUDE.md")])
+      expect(prose).toContain(`\`${DESIGN_MD_USAGE_TERMS}\``)
   })
 
   it("names the record's counted kinds and component roles as the tally does", () => {

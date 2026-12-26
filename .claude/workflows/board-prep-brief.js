@@ -50,6 +50,7 @@ return await agent(
 - ${D}/board-prep/collect/done.json: 화면 수집의 완료 표지. done 에 적힌 화면(name)마다 화면 재현 장이 하나 있어야 한다. set_aside 의 화면은 보드에 싣지 않는다.
 ${args.report ? "- " + D + "/" + args.report + ": 조사 리포트. 값 정본에 없는 사실(말투, 결정의 근거)을 볼 때 쓴다.\n" : ""}- ${R}/.claude/skills/design-md/references/board-prep-board.md 의 「아트보드 형식」 절: 아트보드가 지킬 형식. 명세가 이 형식과 어긋나지 않게 쓴다.
 - ${R}/.claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md 의 「보드 명세가 갖출 절」: 명세의 절 번호와 결정 후보 파일의 꼴.
+- ${D}/usage-terms.json 은 이용 조건 기록이다. answer.without 에 든 대상은 사용자가 빼고 이어 가기로 한 것이다. "그림"이 있으면 어느 장에도 화면 캡처를 쓸 그림으로 지목하지 않고, "문장"이 있으면 브랜드 문구를 그대로 싣지 않는다. 조건부 행은 quote 의 조건을 결정의 선택지에 적는다.
 - 정책: ${R}/.claude/rules/catalog.md, ${R}/.claude/skills/design-md/SKILL.md. 결정의 선택지마다 정책 판정을 단다.
 
 쓴다(셋 다 ${D}/board-prep/board-brief/ 아래. 그 밖에는 아무것도 쓰지 않는다):

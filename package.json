@@ -38,6 +38,7 @@
     "tokens:check": "tsx scripts/build-tokens.ts --check",
     "logos:build": "tsx scripts/build-logo-copies.ts",
     "crawl:docs": "tsx .claude/skills/docs-crawler/scripts/crawl.ts",
+    "board-prep:terms": "tsx .claude/skills/design-md/scripts/usage-terms.ts",
     "board-prep:check-browser": "tsx .claude/skills/design-md/scripts/check-browser.ts",
     "board-prep:collect": "tsx .claude/skills/design-md/scripts/collect-screens.ts",
     "board-prep:env-check": "tsx .claude/skills/design-md/scripts/env-check.ts",

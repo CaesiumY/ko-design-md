@@ -108,7 +108,7 @@ Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache
 
 ## 그림 올리기
 
-아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 무엇이 남았는지는 이 명령이 말한다.
+아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 이용 조건 기록(`usage-terms.json`)의 `answer.without` 에 그림이 있으면 화면 캡처는 올리지 않는다. 이용 조건 확인이 끝나 있는 동안은 아래 명령도 캡처를 세지 않는다. 무엇이 남았는지는 이 명령이 말한다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:pictures next --cache "${repo_root}/.claude/cache/design-md/{slug}"
@@ -169,7 +169,7 @@ cd "${repo_root}" && pnpm board-prep:approve ask --cache "${repo_root}/.claude/c
 cd "${repo_root}" && pnpm board-prep:approve answer --cache "${repo_root}/.claude/cache/design-md/{slug}" --change "<id>=<key>,<id>=<key>"
 ```
 
-`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 주소 표에 없어 보드에 실을 수 없던 그림은 하나마다 `NO_PICTURE` 줄로 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
+`ask` 는 승인 파일이 지금 보드를 덮으면 `APPROVED` 를 찍는다. 아니면 결정마다 `DECISION` 줄과 선택지마다 `OPTION` 줄(정책 판정, 정책 위반이면 `고를 수 없음`)을 찍는다. 승인 뒤 보드가 바뀌었으면 `STALE` 줄을 먼저 찍는다. 검수와 수정이 막는 지적을 남긴 채 끝났으면 표 앞에 지적마다 `BLOCKING` 줄을 찍는다. 주소 표에 없어 보드에 실을 수 없던 그림은 하나마다 `NO_PICTURE` 줄로 찍는다. 이용 조건 때문에 화면 캡처를 뺐으면 `LEFT_OUT` 줄을 찍는다. 승인을 묻기 전에 이 항목의 `services/` 와 `public/` 파일(로고 제외)이 바뀌었는지 `git status` 로 보고, 바뀌었으면 `TOUCHED` 줄을 찍고 멈춘다. 로고를 승인에서 고르는 항목(`board-prep/logo/deferred.json` 이 있다)은 `public/logos/` 의 로고 파일도 센다. 그 항목은 승인 전에 로고도 놓지 않기 때문이다.
 
 **로고 결정.** 로고를 승인에서 고르는 항목은 결정 후보에 id 가 `logo` 인 결정이 있어야 한다. 선택지마다 `file` 칸에 `board-prep/logo/index.json` 이 적은 후보 파일(캐시 기준 경로)을 단다. 후보가 하나뿐이면 선택지도 하나여도 된다(다른 결정은 둘 이상). 정책 판정은 `SKILL.md` 의 Logo candidates 단락대로다. `pnpm board-prep:board-list` 는 이 결정이 없거나 후보가 아닌 파일을 단 선택지를 `BLOCK` 으로 막고, `ask` 와 `answer` 는 같은 경우에 종료 2 로 거절한다. `ask` 는 로고 선택지의 `OPTION` 줄 끝에 그 파일의 경로를 붙여, 표와 함께 그림을 보일 수 있게 한다. `answer` 가 승인을 쓰면 고른 로고 파일을 `LOGO` 줄로 찍는다. 그 파일이 `logo_asset_path` 가 되고 Stage 4a 의 1단계가 그때 공개 폴더에 놓는다.
 
