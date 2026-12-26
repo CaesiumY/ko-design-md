@@ -399,7 +399,7 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 - **Multicolour tiles are pictures.** A tile where the brand's own screen shows a multicolour drawing (a service or
   category menu) is a picture spot, not an icon spot. `index.md` marks those spots `picture`; without that mark, go by the design.md.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
-  and keep one drawing style across the preview. When the set is drawn in a single accent
+  and keep one drawing style across the preview (simple or neutral shapes you draw yourself do not count as a second style). When the set is drawn in a single accent
   colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
   hide it or make it hard to read. Leave out any signature or text drawn into a file. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes

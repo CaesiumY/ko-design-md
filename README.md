@@ -142,7 +142,7 @@ pnpm build        # OG 이미지 생성 + 사이트 빌드 (VITE_SITE_URL 필요
 | 브랜드 자산 (`public/logos/*`, `public/preview/*/assets/*`) | 각 권리자 정책 | [NOTICE](./NOTICE) |
 | 프리뷰에 옮겨 넣은 공개 아이콘과 그림 (브랜드가 공개한 아이콘 포함) | 세트마다의 라이선스 | [NOTICE](./NOTICE) 의 "Stand-in art" |
 
-브랜드 로고와 프리뷰에 삽입된 브랜드 이미지는 식별·참조 목적으로 포함된 것이며 카탈로그 라이선스로 재배포되지 않습니다. 로고·콘텐츠 삭제 요청은 [SECURITY.md의 Takedown 안내](./SECURITY.md#브랜드-자산콘텐츠-삭제-요청-takedown)를 따릅니다.
+브랜드 로고와 프리뷰에 쓰인 브랜드 이미지 파일(위 표의 브랜드 자산)은 식별·참조 목적으로 포함된 것이며 카탈로그 라이선스로 재배포되지 않습니다. 로고·콘텐츠 삭제 요청은 [SECURITY.md의 Takedown 안내](./SECURITY.md#브랜드-자산콘텐츠-삭제-요청-takedown)를 따릅니다.
 
 ## 더 읽을거리
 
