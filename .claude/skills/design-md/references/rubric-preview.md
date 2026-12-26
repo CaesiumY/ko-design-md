@@ -200,8 +200,9 @@ matches, emit nothing for them rather than guess:
 - an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
 - a text symbol or emoji character in an icon's or picture's place, unless the design.md says the brand uses one there. An
   SVG drawing is neither;
+- *(needs the index)* a picture from Fluent Emoji when the design.md forbids emoji;
 - *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
-  names one under MIT, ISC, Apache-2.0 or CC0. The brand's own icons and simple shapes drawn by hand are fine;
+  names one under MIT, ISC, Apache-2.0 or CC0 (when you cannot tell that set's licence, emit nothing). The brand's own icons and simple shapes drawn by hand are fine;
 - a picture that resembles a real work, product or person, or carries an invented title, author or rank;
 - pictures in more than one drawing style, or in a style unlike the one the design.md describes for the
   brand's illustrations. Simple or neutral shapes drawn by hand do not count as another style;
