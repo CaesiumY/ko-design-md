@@ -37,6 +37,11 @@ The preview is a **component demo**, not a swatch catalog — the standalone col
 - 1 pt: colors applied but one or two roles hardcoded as hex/rgb, or a documented role unused anywhere.
 - 0 pts: ≥ 3 roles missing/unused, or values converted to hex/rgba in component styles.
 
+**Fills copied with a set's shape do not count here.** An icon or picture copied from an openly licensed set, the brand's own included, keeps
+the hex its file came with. Take no points for those fills, and do not mirror the machine report's warn about chromatic hex or rgb
+values when every such value in the file is one of them (the warn lists only the first five, so look through the file). A fill counts as
+copied only when the shape matches the file a row of `index.md` in `art_dir` names and the value is in that file. Judge every other hex or rgb value as above.
+
 **A machine block on this item forces `earned` to 0.** The deterministic gate now checks the swatch catalog clause above: it counts **fill-only elements per theme** — an element carrying an inline `background` with no text of its own — and blocks at **24 or more**. When the machine report carries that block, Item 2 is **0**, adopted wholesale exactly as Item 1 adopts a machine block. Do not re-count it, and do not trade it against how faithfully the rest of the palette is applied: the block says the preview re-lists a ramp the token cards already render, and that is the whole of what this item asks. Mirror it into `issues` as a `severity: block` naming the file.
 
 **Failure modes**: rebuilding a color-swatch showcase grid (that catalog belongs in the token cards, not the preview); hardcoding `#E69245` in a button instead of the documented `oklch(0.7 0.18 50)` token.
@@ -185,6 +190,39 @@ For every block that shows invented values attached to a real, named third party
 
 Emit each as e.g. ``{"severity":"warn","section":"kyobobook — device mock","fix":"The label lists prices and delivery badges but the screen also shows a `베스트` rank badge and a 9.6 rating with 2,481 reviews; add those to the enumeration."}``.
 
+## Stand-in art (advisory content check — emits `warn` issues, does NOT change the 10-point score)
+
+Stand-in art is an icon or picture drawn in place of the brand's original. The rule is
+`.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap.
+
+A tile where the brand's own screen shows a multicolour drawing (a service or category menu) is a picture
+spot, not an icon spot. A row marked `picture` in `index.md` says so, and so may the design.md.
+
+The HTML does not say where a shape came from. Judge the gaps marked *(needs the index)* by `index.md` in
+`art_dir`, and only for the shapes that match the file a row names. When `art_dir` is `"none"` or no row
+matches, emit nothing for them rather than guess:
+
+- an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
+- a text symbol or emoji character in an icon's or picture's place, unless the design.md says the brand uses one there. An
+  SVG drawing is neither;
+- *(needs the index)* a shape from a set under any licence but MIT, ISC, Apache-2.0 and CC0;
+- *(needs the index)* when the design.md names no set, or names one under another licence, substitute icons from a set
+  other than Lucide, Phosphor, Tabler and Material Symbols;
+- *(needs the index)* a picture from Fluent Emoji when the design.md forbids emoji;
+- *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
+  names one under MIT, ISC, Apache-2.0 or CC0 (when you cannot tell that set's licence, emit nothing). The brand's own icons and simple shapes drawn by hand are fine;
+- a picture that resembles a real work, product or person, or carries an invented title, author or rank;
+- pictures in more than one drawing style, or in a style unlike the one the design.md describes for the
+  brand's illustrations. Simple or neutral shapes drawn by hand do not count as another style;
+- a picture that hides the text laid on it or makes it hard to read, or that shows a signature or text drawn into the source file;
+- *(needs the index)* a set that is not CC0 without its HTML comment in `<head>` giving the set's name and address and
+  its whole licence text (compare with `licenses/{set}.txt` in `art_dir`);
+- in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
+  not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
+  `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;
+- *(needs the index)* that label naming a kind whose spots hold only the brand's originals, or leaving out `일부` when a named kind
+  also has the brand's originals in it.
+
 ## Explanatory prose (advisory content check — emits `warn` issues, does NOT change the 10-point score)
 
 Items 1–5 all score what the preview **renders**. None scores how much of the screen is explanation
@@ -201,7 +239,9 @@ other text on the screen is one of a closed list, and these are out of scope:
   `전체` — and spec and value labels (`Title 1 · 20/600` inside a component spec, a swatch's value),
   which are the demo, not an explanation of it;
 - interaction hints — how to trigger what the demo animates; without one nobody finds the animation;
-- image placeholders — the text standing in for a photo the preview does not ship.
+- image placeholders — the text standing in for a photo the preview does not ship (allowed as text;
+  in a new preview the Stand-in art section asks for a drawing instead);
+- the stand-in label (the Stand-in art section).
 
 Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it

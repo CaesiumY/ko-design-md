@@ -55,6 +55,7 @@ export default [
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      "@typescript-eslint/no-deprecated": "error",
       "no-restricted-syntax": [
         "error",
         ...RESTRICTED_EVERYWHERE,

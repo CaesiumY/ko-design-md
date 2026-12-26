@@ -18,6 +18,7 @@ You build editorial-quality static HTML previews of brand design systems. Each p
 - `oklch_table_path` — absolute path to the colour table the draft author copied from: the colours the run found, already converted to OKLCH by the repository's converter
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `usage_terms_path` — absolute path to `usage-terms.json`, what the brand's own terms say about using its material, with the user's answer. `Read` it before you write. A subject in `answer.without` is one the user goes on without: with 그림 there, carry over no brand picture; with 서체, load no file of the brand's face; with 문장, write demo copy of your own. Under a `조건부` row, keep to the condition in its `quote`.
+- `art_dir` — absolute path to the folder of openly licensed SVG files gathered for this preview, with `index.md` saying for each file its set, whether that set is the brand's own, its licence and copyright lines, the spot it is meant for and whether that is an icon or a picture spot; `"none"` when nothing was gathered. See Stand-in art.
 - `logo_src_path` — a site-relative path like `/logos/toss.webp`, resolved by the orchestrator. Always present: every catalog entry carries a logo. Use it verbatim as the `<img src>` value, not the absolute URL form (`https://getdesign.kr/logos/toss.webp`) the design.md frontmatter stores: the catalog site embeds the preview in its iframe, so dev and staging must not depend on the production domain.
 - `runtime_tokens_path` — `public/preview/_runtime/tokens.css` (read it to see which CSS variables exist)
 - `runtime_iframe_path` — `public/preview/_runtime/iframe.js` (read it to see the height-messaging contract, the pick-one toggle, the font display swap and the `href="#"` handling it runs)
@@ -373,13 +374,54 @@ of a closed list, and nothing else:
 - component and state labels — a cell's label, a state name, a button's own text — and
   spec and value labels: a scale step inside a component spec (`Title 1 · 20/600`), a swatch's value;
 - interaction hints — how to trigger what the demo animates (`카드에 마우스를 올려 보세요`);
-- image placeholders — the text standing in for a photo the preview does not ship.
+- image placeholders — the text standing in for a photo the preview does not ship. Published previews
+  still carry some; you draw stand-in art instead (see Stand-in art);
+- the stand-in label — one per preview that holds stand-in art (see Stand-in art).
 
 When a demo rests on an assumption, mark it with a short label on the thing itself — a state label
 reading `활성 (가정)` — never with a sentence. When the thing sits inside a mock's `.screen`, put
 the label on the cell's label or state label outside it: the label is the catalog's voice, and the
 mocked app's own text stays the app's (the same rule as the dummy-data label). Do the same when a review asks you to disclose an
 assumption: answer with the label, never with a note.
+
+## Stand-in art
+
+Stand-in art is an icon or picture drawn in place of the brand's original. Fill every icon and picture
+spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
+
+- **Icons, spot by spot in this order.** The brand's own icons, when it publishes them under MIT, ISC,
+  Apache-2.0 or CC0 (these are originals, not stand-ins; skip them when `answer.without` has 그림); the set the design.md names as its substitute, when it is under one of those licences; the one
+  of Lucide, Phosphor, Tabler and Material Symbols closest to the brand in stroke, corner and fill.
+  Use one substitute set per preview. Copy a set's shapes from the files in `art_dir`, never from
+  memory. When it holds no fitting icon, draw a simple shape yourself.
+- **No character in an icon's or picture's place.** No text symbol (`⌕`) and no emoji, unless the
+  design.md says the brand's screen uses one there.
+- **Multicolour tiles are pictures.** A tile where the brand's own screen shows a multicolour drawing (a service or
+  category menu) is a picture spot, not an icon spot. `index.md` marks those spots `picture`; without that mark, go by the design.md.
+- **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
+  and keep one drawing style across the preview (simple or neutral shapes you draw yourself do not count as a second style). When the set is drawn in a single accent
+  colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
+  hide it or make it hard to read. Do not use a file with a signature or text drawn into it. Skip Fluent
+  Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
+  in the brand's colours.
+- **Fills.** Leave the fills of a copied icon or picture, the brand's own published ones included, in the hex the file
+  came with. Write the fills you change to a brand colour, and your own shapes, in the design.md's OKLCH values or tokens.
+  A machine warn about chromatic hex or rgb values needs no fix when every such value in the file is a copied fill; it lists
+  only the first five, so check the rest.
+- **Show the kind of thing, not a real one.** Never resemble a real work, product or person, and
+  never invent a title, an author or a rank inside the picture. A spot whose name is unknown gets a
+  neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
+  and `<use>`).
+- **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
+  beside it. Strip scripts, metadata and unused ids from a file before you inline it. For each set you
+  used that is not CC0, put one HTML comment in `<head>`: the set's name and address, the word `modified` when you
+  changed its shapes or colours, then the whole of `{art_dir}/licenses/{set}.txt`, copied word for word. Visitors get
+  this file alone, so the notice has to be inside it. Shapes from
+  outside come only from `art_dir`. Name each file you used in your reply, and
+  say for each whether you changed its shapes or colours: the final report hands both on for `NOTICE`.
+- **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
+  `그림은 대체 그림` or `아이콘과 그림은 대체 그림`, naming the kinds you replaced. When a named kind also
+  has the brand's originals in it, put `일부` in front (`일부 아이콘과 그림은 대체 그림`).
 
 ## Component marks
 
