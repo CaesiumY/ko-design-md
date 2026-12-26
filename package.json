@@ -140,7 +140,7 @@
     "png-to-ico": "^3.0.2",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "satori": "^0.64.3",
+    "satori": "^0.67.1",
     "shadcn": "^4.24.1",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",
