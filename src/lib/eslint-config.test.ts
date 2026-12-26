@@ -6,8 +6,9 @@ const eslint = new ESLint()
 // The parser reads only files the TypeScript project holds, so the code is
 // linted under the name of one that exists.
 async function restricted(code: string, filePath: string) {
-  const [result] = await eslint.lintText(code, { filePath })
-  return result.messages
+  const results = await eslint.lintText(code, { filePath })
+  return results
+    .flatMap(({ messages }) => messages)
     .filter(
       ({ ruleId }) => ruleId === "no-restricted-syntax" || ruleId === null
     )
@@ -28,4 +29,23 @@ describe("no-restricted-syntax", { timeout: 60_000 }, () => {
       ])
     }
   )
+
+  it.each([
+    IN_SRC,
+    "scripts/audit-contrast-sweep.ts",
+    ".claude/skills/design-md/scripts/board-prep/inventory.test.ts",
+  ])("refuses a link that needs Windows rights in %s", async (filePath) => {
+    const code =
+      'symlinkSync(a, b)\nsymlinkSync(a, b, "file")\nsymlinkSync(a, b, "junction")\n'
+    expect(await restricted(code, filePath)).toEqual([
+      expect.stringMatching(/"junction".*EPERM/s),
+      expect.stringMatching(/"junction".*EPERM/s),
+    ])
+  })
+
+  it("still refuses `unknown` in src", async () => {
+    expect(await restricted("export type A = unknown\n", IN_SRC)).toEqual([
+      expect.stringContaining("Use a concrete type"),
+    ])
+  })
 })

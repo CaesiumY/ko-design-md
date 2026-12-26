@@ -10,6 +10,17 @@ const ANY_FREE_PORT = {
     "The system can hand out a port that browsers and `fetch` refuse. Use `serveOnLoopback` (e2e/support/loopback-server.ts).",
 }
 
+const FILE_LINK = {
+  selector:
+    "CallExpression[callee.name='symlinkSync']:not([arguments.2.value='junction'])",
+  message:
+    'Windows refuses this link without extra rights. For a folder, pass "junction". For a file, call `ctx.skip` on Windows only when the error is EPERM, and disable this rule on the line with the reason.',
+}
+
+// ESLint keeps only the last matching block's options for a rule, so a block
+// that adds to these has to repeat them.
+const RESTRICTED_EVERYWHERE = [ANY_FREE_PORT, FILE_LINK]
+
 export default [
   {
     ignores: [
@@ -33,7 +44,7 @@ export default [
   },
   ...tanstackConfig,
   {
-    rules: { "no-restricted-syntax": ["error", ANY_FREE_PORT] },
+    rules: { "no-restricted-syntax": ["error", ...RESTRICTED_EVERYWHERE] },
   },
   // The React Compiler (vite.config.ts) silently skips code that breaks the
   // Rules of React; these rules surface that at lint time instead.
@@ -41,14 +52,12 @@ export default [
     ...reactHooks.configs.flat.recommended,
     files: ["src/**/*.{ts,tsx}"],
   },
-  // ESLint keeps only the last matching block's options for a rule, so this
-  // block repeats what the one for every file refuses.
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
-        ANY_FREE_PORT,
+        ...RESTRICTED_EVERYWHERE,
         {
           selector: "TSUnknownKeyword",
           message:

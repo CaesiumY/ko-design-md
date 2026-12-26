@@ -73,6 +73,7 @@ describe("board-prep file inventory", () => {
     // Windows makes a file link only with Developer Mode or admin rights, and a
     // junction, which needs neither, links folders only.
     try {
+      // eslint-disable-next-line no-restricted-syntax -- A file link; EPERM on Windows skips.
       symlinkSync(join(dir, "b.json"), join(dir, "a.json"))
     } catch (error) {
       const { code } = error as NodeJS.ErrnoException
