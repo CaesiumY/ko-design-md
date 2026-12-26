@@ -185,6 +185,19 @@ For every block that shows invented values attached to a real, named third party
 
 Emit each as e.g. ``{"severity":"warn","section":"kyobobook — device mock","fix":"The label lists prices and delivery badges but the screen also shows a `베스트` rank badge and a 9.6 rating with 2,481 reviews; add those to the enumeration."}``.
 
+## Stand-in art (advisory content check — emits `warn` issues, does NOT change the 10-point score)
+
+Stand-in art is an icon or picture drawn in place of the brand's original. The rule is
+`.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap:
+
+- an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
+- a text symbol or emoji in an icon's place, unless the design.md says the brand uses one there;
+- icons from more than one substitute set, or neither the brand's own set nor the one the design.md names, when it names one;
+- a picture that resembles a real work, product or person, or carries an invented title, author or rank;
+- the label missing, repeated, inside a mock's `.screen`, or naming a kind that was not replaced. It
+  reads `아이콘과 그림은 대체 그림`, `그림은 대체 그림` or `일부 아이콘은 대체 그림`, once per preview, in
+  the first cell that holds stand-in art.
+
 ## Explanatory prose (advisory content check — emits `warn` issues, does NOT change the 10-point score)
 
 Items 1–5 all score what the preview **renders**. None scores how much of the screen is explanation
@@ -201,7 +214,9 @@ other text on the screen is one of a closed list, and these are out of scope:
   `전체` — and spec and value labels (`Title 1 · 20/600` inside a component spec, a swatch's value),
   which are the demo, not an explanation of it;
 - interaction hints — how to trigger what the demo animates; without one nobody finds the animation;
-- image placeholders — the text standing in for a photo the preview does not ship.
+- image placeholders — the text standing in for a photo the preview does not ship (allowed as text;
+  in a new preview the section Stand-in art below asks for a drawing instead);
+- the stand-in label (Stand-in art below).
 
 Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it

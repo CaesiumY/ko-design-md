@@ -108,8 +108,11 @@ Preview asset inventory — brand imagery embedded in mockups
 
 Preview mockups are drawn in CSS and inline SVG. Where one embeds a
 brand's own artwork instead, the file lives beside that preview and is
-listed here. Entries are indented four spaces so the logo inventory
-below stays the single list that public/logos/ is checked against.
+listed here. The exception is an icon the brand publishes under an open
+licence (MIT, ISC, Apache-2.0 or CC0): it may be inlined, and this file
+names its set, licence and copyright line. Entries are indented four
+spaces so the logo inventory below stays the single list that
+public/logos/ is checked against.
 
 The list is empty. Every preview is drawn entirely in CSS and inline
 SVG. Four 당근 service icons under public/preview/seed-design/assets/
