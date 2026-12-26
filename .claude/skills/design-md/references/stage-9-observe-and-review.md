@@ -34,6 +34,7 @@ cache_dir: {abs path}/.claude/cache/design-md/{slug}/
 preview_path: {cache_dir}/preview.html
 design_md_path: {abs path}/services/{slug}.md
 usage_terms_path: {cache_dir}/usage-terms.json
+art_dir: {{cache_dir}/art/ when 9a0 gathered files, or "none"}
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-preview.md
 expected_logo_src_path: {logo_src_path}
 machine_report_path: {cache_dir}/preview-review-machine-{M}.json

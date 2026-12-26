@@ -972,8 +972,8 @@ export function previewStandardProblems(
   }
 
   // A cell is one label and one stage. What else it carries between them (the
-  // dark label, a dummy-data mark, its own attribution line) and in what order
-  // is not decided (ADR 0015), so it is not held.
+  // dark label, a dummy-data mark, the stand-in art label, its own attribution
+  // line) and in what order is not decided (ADR 0015), so it is not held.
   function checkCell(el: El, nth: number, zoneId: string): void {
     if (!is(el, "div", CELL_CLASS)) {
       add(

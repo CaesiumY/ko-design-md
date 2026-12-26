@@ -27,6 +27,8 @@ export const DESIGN_MD_REFERENCES_DIR = ".claude/skills/design-md/references"
 // with a pointer line inside that stage (`design-md-skill-references.test.ts`).
 export const DESIGN_MD_STAGE_4_INPUTS =
   ".claude/skills/design-md/references/stage-4-inputs.md"
+export const DESIGN_MD_STAGE_9_GATHER_ART =
+  ".claude/skills/design-md/references/stage-9-gather-art.md"
 export const DESIGN_MD_STAGE_9_OBSERVE_REVIEW =
   ".claude/skills/design-md/references/stage-9-observe-and-review.md"
 export const DESIGN_MD_STAGE_10_REGISTRATIONS =
@@ -40,6 +42,7 @@ export const DESIGN_MD_STAGE_13_REPORT =
 
 export const DESIGN_MD_STAGE_REFERENCES = [
   { path: DESIGN_MD_STAGE_4_INPUTS, stage: "## Stage 4 —" },
+  { path: DESIGN_MD_STAGE_9_GATHER_ART, stage: "## Stage 9 —" },
   { path: DESIGN_MD_STAGE_9_OBSERVE_REVIEW, stage: "## Stage 9 —" },
   { path: DESIGN_MD_STAGE_10_REGISTRATIONS, stage: "## Stage 10 —" },
   { path: DESIGN_MD_STAGE_11_OG, stage: "## Stage 11 —" },

@@ -290,6 +290,8 @@ If the `cp` itself fails (filesystem error), surface the error and route back to
 
 Iteration counter `M = 1`. Same shape as Stage 6, dispatching `preview-html-author` and `preview-html-reviewer`.
 
+Read `.claude/skills/design-md/references/stage-9-gather-art.md` now and follow it: it holds how to list the icon and picture spots, choose openly licensed sets, and save the files and `index.md` that 9a passes to the preview author as `art_dir`.
+
 ### 9a. Dispatch preview-html-author
 
 ```
@@ -303,6 +305,7 @@ design_md_path: {abs path}/services/{slug}.md
 oklch_table_path: {cache_dir}/oklch-table.md
 decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 usage_terms_path: {cache_dir}/usage-terms.json
+art_dir: {{cache_dir}/art/ when 9a0 gathered files, or "none"}
 runtime_tokens_path: {abs path}/public/preview/_runtime/tokens.css
 runtime_iframe_path: {abs path}/public/preview/_runtime/iframe.js
 runtime_frame_path: {abs path}/public/preview/_runtime/frame.css
@@ -396,6 +399,8 @@ covered above are:
   the slug; the shape that triggers it is in `stitch-format.md` → "Role → palette reference rows".
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
+
+One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per slug and set to the "Stand-in art" section of `NOTICE`. The final report carries the lines, since clearing the cache removes `art/`.
 
 `UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded. The exception is a font the preview does use, only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule): keep it and leave the register line to the operator.
 

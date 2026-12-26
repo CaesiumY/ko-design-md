@@ -13,6 +13,8 @@ Excluded (different terms):
   - Third-party brand logos, wordmarks, and product copy reproduced
     inside public/preview/** and public/og/**
   - Third-party fonts and photographs loaded or embedded by previews
+  - Icons and illustrations from third-party sets, and icons a brand
+    publishes, inlined in previews (see NOTICE, "Stand-in art")
   - National emblems (see NOTICE)
 
 Attribution:
