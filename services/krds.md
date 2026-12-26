@@ -163,12 +163,14 @@ KRDS 색상 가이드는 단계 번호 40·50·70·90을 WCAG 명도 대비 3:1�
 
 > **글꼴 주소 추가(2026-12-01).** `fonts:` 맵의 `font-sans` 는 KRDS 의 토큰 파일이 발행하는 `--krds-typo-font-type` 값 그대로다 [src:8]. 아래 스택의 `"Pretendard"` 부터는 그 값에 없는 대체 글꼴이다. `font-sans-src` 는 타이포그래피 가이드 쪽이 불러오는 jsdelivr 의 Pretendard v1.3.9 가운데 Pretendard GOV 스타일시트 주소다 [src:5].
 
-**Family.** 단일 패밀리 — **Pretendard GOV (정부용 Pretendard)**, Pretendard을 공공 부문 접근성과 한글 가독성에 맞춰 튜닝한 정부 전용 컷을 사용한다 [src:5]. KRDS 의 토큰 파일은 `--krds-typo-font-type` 을 `Pretendard GOV` 하나로 발행한다 [src:8]. Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font License 1.1 이다 [src:9]. 스택은 다음과 같다:
+**Family.** 단일 패밀리 — **Pretendard GOV (정부용 Pretendard)**, Pretendard을 공공 부문 접근성과 한글 가독성에 맞춰 튜닝한 정부 전용 컷을 사용한다 [src:5]. KRDS 의 토큰 파일은 `--krds-typo-font-type` 을 `Pretendard GOV` 하나로 발행한다 [src:8]. 스택은 다음과 같다:
 
 ```
 "Pretendard GOV", "Pretendard", -apple-system, BlinkMacSystemFont,
 "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif
 ```
+
+Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font License 1.1 이다 [src:9].
 
 번들 자체의 헤더 주석에 따르면 Pretendard GOV woff2 파일이 환경에 준비되지 않았을 경우 공개 자매 컷인 Pretendard 1.3.9를 가장 가까운 대체로 로드한다. 다운스트림 구현체에서도 Pretendard Variable 또는 Pretendard로 폴백할 수 있다.
 

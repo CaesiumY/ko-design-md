@@ -57,6 +57,10 @@ function extractCitations(body: string): Set<number> {
   return found
 }
 
+function isReferencesHeading(line: string): boolean {
+  return /^##\s+References\s*$/.test(line.trim())
+}
+
 // The citations inside the body's audit notes, and those that back a claim
 // outside them. A `[src:N]` in a References entry's description only points at
 // another source, so it is in neither set. A note runs to the end of its
@@ -70,9 +74,7 @@ function splitByAuditNote(body: string): {
   let inNote = false
   let inReferences = false
   for (const line of body.split(/\r?\n/)) {
-    if (/^#{2,}\s+/.test(line)) {
-      inReferences = /^##\s+References\s*$/.test(line)
-    }
+    if (/^#{2,}\s+/.test(line.trim())) inReferences = isReferencesHeading(line)
     inNote = AUDIT_NOTE.test(line) || (inNote && line.startsWith(">"))
     if (inNote) notes.push(line)
     else if (!inReferences) rest.push(line)
@@ -88,7 +90,7 @@ type Reference = { num: number; text: string }
 // Parse the `## References` block: numbered `N. ...` lines until the next `##`.
 export function parseReferences(body: string): Array<Reference> {
   const lines = body.split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+References\s*$/.test(l.trim()))
+  const start = lines.findIndex(isReferencesHeading)
   if (start === -1) return []
   const refs: Array<Reference> = []
   for (let i = start + 1; i < lines.length; i++) {
@@ -135,7 +137,7 @@ function referencesLeftovers(body: string): {
     subheadings: [] as Array<string>,
   }
   const lines = body.split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+References\s*$/.test(l.trim()))
+  const start = lines.findIndex(isReferencesHeading)
   if (start === -1) return out
   let inSub = false
   for (let i = start + 1; i < lines.length; i++) {
@@ -184,7 +186,7 @@ function refUrl(text: string): string {
   return defined(text.split(/\s+/)[0], "a reference's first token")
 }
 
-/** `frontmatter` is read only for the citations in its token rows' comments. */
+/** `frontmatter` is the raw block, read only for the citations written in it. */
 export function auditSourceCitations(
   slug: string,
   body: string,
@@ -274,10 +276,10 @@ export function auditSourceCitations(
 
   // Warn: a reference index cited nowhere, or cited only where the next
   // re-audit overwrites it.
-  const tokenCites = extractCitations(frontmatter)
+  const frontmatterCites = extractCitations(frontmatter)
   const { inNotes, outside } = splitByAuditNote(body)
   for (let n = 1; n <= R; n++) {
-    if (tokenCites.has(n) || outside.has(n)) continue
+    if (frontmatterCites.has(n) || outside.has(n)) continue
     if (inNotes.has(n)) {
       issues.push({
         severity: "warn",
@@ -288,7 +290,7 @@ export function auditSourceCitations(
       issues.push({
         severity: "warn",
         rule: "unused-source",
-        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body or a token row's comment.`,
+        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body or the frontmatter.`,
       })
     }
   }
