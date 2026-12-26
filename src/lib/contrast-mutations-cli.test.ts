@@ -14,7 +14,8 @@ import { CONTRAST_MUTATIONS } from "../../scripts/audit-contrast-mutations"
 import { defined } from "./defined"
 
 // The command needs a browser for the self-check, which `pnpm test` does not
-// have; these pin what it does before one starts and once one fails to.
+// have; these pin what shows without one: refused arguments, the copy made and
+// removed, and a whole run with a stand-in for the self-check.
 
 const ROOT = process.cwd()
 const CLI_TIMEOUT = 60_000
