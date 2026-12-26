@@ -37,6 +37,11 @@ The preview is a **component demo**, not a swatch catalog — the standalone col
 - 1 pt: colors applied but one or two roles hardcoded as hex/rgb, or a documented role unused anywhere.
 - 0 pts: ≥ 3 roles missing/unused, or values converted to hex/rgba in component styles.
 
+**Fills copied with a set's shape do not count here.** An icon or picture copied from an openly licensed set, the brand's own included, keeps
+the hex its file came with. Take no points for those fills, and do not mirror the machine report's warn about chromatic hex or rgb
+values when every such value in the file is one of them (the warn lists only the first five, so look through the file). A fill counts as
+copied only when the shape matches the file a row of `index.md` in `art_dir` names and the value is in that file. Judge every other hex or rgb value as above.
+
 **A machine block on this item forces `earned` to 0.** The deterministic gate now checks the swatch catalog clause above: it counts **fill-only elements per theme** — an element carrying an inline `background` with no text of its own — and blocks at **24 or more**. When the machine report carries that block, Item 2 is **0**, adopted wholesale exactly as Item 1 adopts a machine block. Do not re-count it, and do not trade it against how faithfully the rest of the palette is applied: the block says the preview re-lists a ramp the token cards already render, and that is the whole of what this item asks. Mirror it into `issues` as a `severity: block` naming the file.
 
 **Failure modes**: rebuilding a color-swatch showcase grid (that catalog belongs in the token cards, not the preview); hardcoding `#E69245` in a button instead of the documented `oklch(0.7 0.18 50)` token.
@@ -200,6 +205,9 @@ matches, emit nothing for them rather than guess:
 - an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
 - a text symbol or emoji character in an icon's or picture's place, unless the design.md says the brand uses one there. An
   SVG drawing is neither;
+- *(needs the index)* a shape from a set under any licence but MIT, ISC, Apache-2.0 and CC0;
+- *(needs the index)* when the design.md names no set, or names one under another licence, substitute icons from a set
+  other than Lucide, Phosphor, Tabler and Material Symbols;
 - *(needs the index)* a picture from Fluent Emoji when the design.md forbids emoji;
 - *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
   names one under MIT, ISC, Apache-2.0 or CC0 (when you cannot tell that set's licence, emit nothing). The brand's own icons and simple shapes drawn by hand are fine;

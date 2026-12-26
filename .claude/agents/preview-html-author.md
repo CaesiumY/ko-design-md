@@ -404,6 +404,10 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   hide it or make it hard to read. Do not use a file with a signature or text drawn into it. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
   in the brand's colours.
+- **Fills.** Leave the fills of a copied icon or picture, the brand's own published ones included, in the hex the file
+  came with. Write the fills you change to a brand colour, and your own shapes, in the design.md's OKLCH values or tokens.
+  A machine warn about chromatic hex or rgb values needs no fix when every such value in the file is a copied fill; it lists
+  only the first five, so check the rest.
 - **Show the kind of thing, not a real one.** Never resemble a real work, product or person, and
   never invent a title, an author or a rank inside the picture. A spot whose name is unknown gets a
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
