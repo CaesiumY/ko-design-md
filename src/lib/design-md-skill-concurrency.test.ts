@@ -24,10 +24,11 @@ function exitFileOf(text: string): string | undefined {
   return /echo \$\? > "?([^"\s;]+)/.exec(text)?.[1]
 }
 
-// The step a sentence names right after `lead`: the 4 of `alongside step 4`.
+// The one step a sentence names right after `lead`: the 4 of `alongside step 4`.
 function stepAfter(text: string, lead: string): number | undefined {
-  return stepRefs(text).find((r) => text.slice(0, r.at).endsWith(lead))
-    ?.steps[0]
+  const [step, ...more] =
+    stepRefs(text).find((r) => text.slice(0, r.at).endsWith(lead))?.steps ?? []
+  return more.length === 0 ? step : undefined
 }
 
 describe("/design-md concurrent places", () => {

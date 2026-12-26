@@ -72,6 +72,7 @@ import {
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
   RESEARCH_COLLECTOR_AGENT,
+  markdownIntro,
   markdownSection,
   readAsAgentReads,
   readRepoFile,
@@ -421,6 +422,7 @@ describe("/design-md board prep wiring", () => {
   })
 
   it("hands the usage terms to every agent that writes or reviews from the brand's material", () => {
+    // Each dispatch comes ahead of any subsection, so none of theirs counts.
     for (const [from, path] of [
       ["## Stage 5 —", RESEARCH_COLLECTOR_AGENT],
       ["### 6a. Dispatch", DESIGN_MD_AUTHOR_AGENT],
@@ -428,7 +430,7 @@ describe("/design-md board prep wiring", () => {
       ["### 9a. Dispatch", PREVIEW_HTML_AUTHOR_AGENT],
       ["### 9b. Dispatch", PREVIEW_HTML_REVIEWER_AGENT],
     ] as const) {
-      expect(markdownSection(skill(), from), from).toMatch(
+      expect(markdownIntro(skill(), from), from).toMatch(
         new RegExp(`^usage_terms_path: .+/${TERMS_FILE}$`, "m")
       )
       expect(

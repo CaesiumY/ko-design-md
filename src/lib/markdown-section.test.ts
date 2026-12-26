@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { markdownSection } from "./markdown-section"
+import { hasHeading, markdownIntro, markdownSection } from "./markdown-section"
 
 const doc = (...lines: Array<string>): string => lines.join("\n")
 
@@ -103,4 +103,30 @@ describe("markdownSection", () => {
       )
     }
   )
+})
+
+describe("markdownIntro", () => {
+  it.each([
+    [
+      "up to its first subsection",
+      ["## A", "a", "### A1", "b", "### A2", "## B"],
+    ],
+    [
+      "up to the next section when it has none",
+      ["## A", "a", "## B", "### B1"],
+    ],
+    ["up to the end when nothing follows", ["## A", "a"]],
+  ])("reads a section %s", (_what, lines) => {
+    expect(markdownIntro(doc(...lines), "## A")).toBe("## A\na")
+  })
+})
+
+describe("hasHeading", () => {
+  it("finds only what markdownSection would cut", () => {
+    const text = doc("```", "## A", "```", "### 9a2. Longer", "## B")
+    const found = ["## A", "### 9a", "### 9a2.", "## B"].filter((h) =>
+      hasHeading(text, h)
+    )
+    expect(found).toEqual(["### 9a2.", "## B"])
+  })
 })

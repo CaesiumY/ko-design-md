@@ -136,6 +136,10 @@ describe("strayReferenceReads", () => {
       `${pointer} Then read \`${ref("board-prep-board")}\`.`,
     ],
     [
+      "a document after an abbreviation",
+      `Read the section (e.g. 「환경 시험」) of \`${ref("board-prep-research")}\`.`,
+    ],
+    [
       "the usage terms outside Stage 2",
       `Read \`${ref("usage-terms")}\` first.`,
     ],

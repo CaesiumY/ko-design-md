@@ -12,6 +12,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_PROSE_AUDIT_SKILL,
   PREVIEW_RULES,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -42,7 +43,7 @@ function slice(text: string, from: string, to: string): string {
 }
 
 const stage7 = () =>
-  slice(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
+  markdownSection(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —")
 const rubricTagline = () =>
   slice(
     readRepoFile(DESIGN_MD_RUBRIC_DESIGN),

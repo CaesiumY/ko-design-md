@@ -1,4 +1,4 @@
-import { markdownSection } from "./markdown-section"
+import { hasHeading, markdownSection } from "./markdown-section"
 
 /**
  * The pipeline stages a prompt names, in the order written, as their headings
@@ -25,7 +25,7 @@ export function stageSection(text: string, ref: string): string {
   const headings = /^\d+$/.test(ref)
     ? [`## Stage ${ref} —`]
     : [`### Stage ${ref} —`, `### ${ref}.`]
-  const heading = headings.find((h) => `\n${text}`.includes(`\n${h}`))
+  const heading = headings.find((h) => hasHeading(text, h))
   if (heading === undefined) throw new Error(`no heading for stage ${ref}`)
   return markdownSection(text, heading)
 }

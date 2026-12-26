@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
-// Prompt tests take the section cutter from here, beside the readers.
-export { markdownSection } from "./markdown-section"
+// Prompt tests take the section cutters from here, beside the readers.
+export { markdownIntro, markdownSection } from "./markdown-section"
 
 // Every repo-relative path under `.claude/` that a test asserts against, plus the
 // one skill-owned asset that deliberately lives outside it (the eval suite), in
@@ -496,9 +496,11 @@ const READ_IN_PASSING = { path: DESIGN_MD_USAGE_TERMS, stage: "## Stage 2 —" }
 
 /**
  * The lines of a skill body that have the agent read a `references/` document
- * other than through a pointer line to a registered stage reference. A document
- * named after the word `read` in the same sentence counts as read, whoever the
- * sentence says reads it; one only listed, passed in a field or cited does not.
+ * other than through a pointer line to a registered stage reference. It looks
+ * at one line at a time. A document named after the word `read` in the same
+ * sentence counts as read, even when the sentence only cites it or says that a
+ * subagent reads it: put such a mention in a sentence of its own. One that is
+ * listed, passed in a field or cited elsewhere does not count.
  */
 export function strayReferenceReads(body: string): Array<string> {
   const registered: Array<string> = DESIGN_MD_STAGE_REFERENCES.map(
@@ -508,7 +510,8 @@ export function strayReferenceReads(body: string): Array<string> {
   return body.split(/\r?\n/).filter((line) => {
     if (line.startsWith("## ")) stage = line
     const read = line
-      .split(/(?<=[.!?])\s+/)
+      // Not after `e.g.`, whose next word is no sentence's start.
+      .split(/(?<=[.!?])\s+(?=[A-Z*])/)
       .flatMap((sentence) => /\bread\b(.*)/i.exec(sentence)?.[1] ?? [])
       .flatMap((rest) => rest.match(/[\w./-]*references\/[\w-]+\.md/g) ?? [])
     const pointed = [...line.matchAll(STAGE_REFERENCE_POINTER)][0]?.[1]

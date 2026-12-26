@@ -50,6 +50,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_RULES,
   RESEARCH_COLLECTOR_AGENT,
+  markdownIntro,
   markdownSection,
   readAsAgentReads,
   readPreviewValidator,
@@ -76,15 +77,11 @@ function skillSection(heading: string): string {
   return markdownSection(readAsAgentReads(DESIGN_MD_SKILL), heading)
 }
 
-// Stage 5 ahead of its own subsection 5b. Its research dispatch and the file
-// it clears belong to that part, and 5b names the same colour table, so the
-// whole section would let 5b's text answer for them.
+// Stage 5 ahead of its subsection 5b. Its research dispatch and the file it
+// clears belong to that part, and 5b names the same colour table, so the whole
+// section would let 5b's text answer for them.
 function stage5BeforeTable(): string {
-  const stage5 = skillSection("## Stage 5 —")
-  return stage5.slice(
-    0,
-    stage5.indexOf(markdownSection(stage5, "### Stage 5b"))
-  )
+  return markdownIntro(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 5 —")
 }
 
 function readFrontmatter(path: string): string {
@@ -293,13 +290,10 @@ describe("/design-md machine gates", () => {
 
   it("states a remaining per-slug registry count equal to its bullet count", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
-    const section =
-      /^### The rest of the per-slug rows\n([\s\S]*?)^#{2,3} /m.exec(skill)
-    if (section === null)
-      throw new Error(
-        "SKILL.md must keep its 'The rest of the per-slug rows' section"
-      )
-    const sectionBody = captured(section, 1)
+    const sectionBody = markdownSection(
+      skill,
+      "### The rest of the per-slug rows"
+    )
     const stated = /\b(\w+) more registries remain/.exec(sectionBody)
     if (stated === null)
       throw new Error("the section must state how many registries remain")
@@ -1030,14 +1024,16 @@ describe("/design-md machine gates", () => {
     // pointer is checked here instead of being left to a reader who will
     // believe it.
     const pointer = defined(
-      /see \*\*([^*]+)\*\* in (Stage \S+)/.exec(step),
+      /see \*\*([^*]+)\*\* in (.+)/.exec(step),
       "the heading stating the WHERE blind spot, and the stage that holds it"
     )
     const heading = captured(pointer, 1)
+    const place = captured(pointer, 2)
     const stage = defined(
-      stageRefs(captured(pointer, 2))[0],
+      stageRefs(place)[0],
       "the stage that holds the heading"
     )
+    expect(place.startsWith(`Stage ${stage}`), place).toBe(true)
     const named = stageSection(skill, stage)
     expect(
       () => markdownSection(named, `### ${heading}`),
