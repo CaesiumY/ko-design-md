@@ -305,10 +305,10 @@
       width: 100%;
       height: 100%;
       /* 글 쪽을 비쳐 보이게 해 스테이지의 검정이나 그라디언트가 스크림이 된다 */
-      --ei-scrim: color-mix(in oklab, var(--lg-black) 30%, transparent);
-      --ei-fade: 37%;
-      -webkit-mask-image: linear-gradient(90deg, var(--ei-scrim) 680px, var(--lg-black) 900px);
-      mask-image: linear-gradient(90deg, var(--ei-scrim) 680px, var(--lg-black) 900px);
+      --scene-scrim: color-mix(in oklab, var(--lg-black) 30%, transparent);
+      --scene-fade: 37%;
+      -webkit-mask-image: linear-gradient(90deg, var(--scene-scrim) 680px, var(--lg-black) 900px);
+      mask-image: linear-gradient(90deg, var(--scene-scrim) 680px, var(--lg-black) 900px);
     }
 
     .ei-stage,
@@ -318,8 +318,8 @@
     .pe-stage .ei-scene { z-index: -1; }
 
     .pe-stage .ei-scene {
-      -webkit-mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
-      mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
+      -webkit-mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+      mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
     }
 
     .ei-card .ei-scene,
@@ -2360,7 +2360,8 @@
     .kr-pdp-img {
       position: relative;
       aspect-ratio: 1 / 1;
-      background: var(--kr-surface);
+      /* 칸을 덮는 그림의 바닥색. 고지 글자가 이 색 위에 놓인다 */
+      background: var(--lg-us-strip-bg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3257,8 +3258,8 @@
       .us-hero-pic { left: 0; right: 0; top: 20px; width: 100%; height: 300px; }
       .ei-stage { padding-top: clamp(300px, 36vw, 380px); }
       .ei-stage .ei-scene {
-        -webkit-mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
-        mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
+        -webkit-mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+        mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
       }
     }
 
@@ -3288,7 +3289,7 @@
       .ei-out { margin-left: auto; }
 
       .ei-stage { min-height: 0; padding: 232px 16px 88px; }
-      .ei-stage .ei-scene { --ei-fade: 32%; }
+      .ei-stage .ei-scene { --scene-fade: 32%; }
       .ei-stage .ei-scene use { transform: translateY(24px) scale(1.24); transform-origin: 100% 0; }
       .hero h1 { font-size: 28px; line-height: 32px; }
       .ei-pill { height: 36px; padding: 0 16px; font-size: 14px; line-height: 14px; }
