@@ -344,6 +344,7 @@ SOFTWARE.
       --home-sub: var(--bs-legacy-gray-200);
       --home-meta: var(--bs-legacy-gray-400);
       --home-row: var(--bs-legacy-gray-100);
+      --evtab-ink: var(--bs-static-black);
 
       /* 런타임 덮어쓰기 */
       --background: var(--bs-background-white);
@@ -533,10 +534,6 @@ SOFTWARE.
     .seg.lg .seg-tab.on { color: var(--bs-text-strong); }
     .seg-tab.on { box-shadow: inset 0 -2px 0 currentColor; }
     .seg.two .seg-tab.on { box-shadow: inset 0 -2px 0 var(--bs-text-normal); }
-    .seg-dot {
-      display: inline-block; width: 5px; height: 5px; margin-left: 2px; vertical-align: top;
-      border-radius: var(--bs-lg); background: var(--bs-red-normal);
-    }
 
     /* ── badge · pill · chip ── */
     .badge {
@@ -544,7 +541,7 @@ SOFTWARE.
       border-radius: 999px; background: var(--bs-green-normal); color: var(--bs-static-white);
       font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: -0.005em;
     }
-    .evtab { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--bs-text-normal); }
+    .evtab { display: inline-flex; flex-direction: column; align-items: center; font-size: 16px; line-height: 26px; font-weight: 700; color: var(--evtab-ink); }
     .evtab-cnt { color: var(--bs-legacy-green-100); }
     .pill {
       display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px;
@@ -553,7 +550,7 @@ SOFTWARE.
     .pill-red { background: var(--bs-red-weak); color: var(--bs-red-strong); }
     .pill-lb { background: var(--bs-light-blue-weak); color: var(--bs-light-blue-strong); }
     .txt-ok { color: var(--bs-green-normal); font-weight: 700; }
-    .txt-bad { color: var(--bs-red-normal); font-weight: 700; }
+    .txt-bad { color: var(--bs-coral-normal); font-weight: 700; }
     .nchip {
       display: inline-flex; align-items: center; justify-content: center; flex: none;
       width: 20px; height: 20px; border-radius: 6px; background: var(--bs-gray-weak);
@@ -567,13 +564,14 @@ SOFTWARE.
       min-width: 0; background: var(--bs-background-layer1); border: 1px solid var(--bs-line-normal);
       border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
     }
-    .card-ol.is-short { border-color: var(--bs-red-weak); }
-    .k13 { font-size: 13px; line-height: 20px; font-weight: 700; }
-    .amt18 { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--bs-text-strong); }
+    .card-ol.is-short { border-color: var(--bs-coral-weak); }
+    .k14 { font-size: 14px; line-height: 20px; font-weight: 700; }
+    .amt18 { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--bs-text-normal); }
     .lb-n { color: var(--bs-light-blue-normal); }
     .co-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--bs-text-strong); }
-    .co-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px; color: var(--bs-text-alternative); }
-    .co-line.top { border-top: 1px solid var(--bs-line-normal); padding-top: 8px; }
+    .co-line { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--bs-text-alternative); }
+    .co-line.top { border-top: 1px solid var(--bs-line-normal); padding-top: 8px; font-weight: 400; }
+    .co-line.top span:last-child { font-weight: 500; color: var(--bs-text-normal); }
     .banner-hl {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       background: var(--bs-green-bg); border-radius: 12px; padding: 20px;
@@ -604,27 +602,28 @@ SOFTWARE.
     .lrow-t { flex: 1 1 auto; min-width: 0; font-size: 18px; line-height: 26px; font-weight: 700; }
     .chev { flex: none; color: var(--bs-text-alternative); }
     .erows { display: flex; flex-direction: column; background: var(--bs-background-layer1); }
-    .erow { display: flex; align-items: center; gap: 16px; padding: 20px 24px; }
+    .erow { display: flex; align-items: center; gap: 20px; padding: 20px 24px; }
+    .erow .chev { color: var(--bs-gray-normal); }
     .erow-tile {
       flex: none; display: flex; width: 46px; height: 70px;
       border-radius: 8px; background: var(--bs-gray-weak); color: var(--bs-gray-normal);
     }
     .erow-tile .i { width: 100%; height: 100%; }
-    .erow-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .erow-top { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--home-sub); }
+    .erow-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+    .erow-top { font-size: 14px; line-height: 26px; font-weight: 500; color: var(--home-sub); }
     .erow-bot { font-size: 18px; line-height: 25px; font-weight: 700; color: var(--home-row); overflow-wrap: anywhere; }
-    .faq { border-top: 1px solid var(--bs-line-normal); }
-    .faq details { border-bottom: 1px solid var(--bs-line-normal); }
+    .faq { padding: 0 20px; }
+    .faq details + details { border-top: 1px solid var(--bs-line-strong); }
     .faq summary {
-      min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 16px; font-size: 16px; line-height: 24px; color: var(--bs-text-normal);
+      min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 20px 2px; font-size: 16px; line-height: 26px; color: var(--home-row);
       cursor: pointer; list-style: none;
     }
     .faq summary::-webkit-details-marker { display: none; }
     .faq summary:focus-visible { outline: 2px solid var(--bs-green-strong); outline-offset: -2px; }
     .faq summary span:first-child { min-width: 0; }
     .faq details[open] .chev { transform: rotate(180deg); }
-    .faq-a { margin: 0; padding: 0 16px 14px; font-size: 14px; line-height: 22px; color: var(--bs-text-neutral); }
+    .faq-a { margin: 0; padding: 0 2px 20px; font-size: 14px; line-height: 22px; color: var(--bs-text-neutral); }
     .cta-frame { position: relative; overflow: hidden; border-radius: 12px; background: var(--bs-background-layer2); padding-top: 56px; }
     .cta-frame .ghost-line { position: absolute; left: 20px; right: 20px; height: 10px; border-radius: 999px; background: var(--bs-line-strong); }
     .cta-frame .ghost-line.a { top: 18px; }
@@ -634,7 +633,7 @@ SOFTWARE.
       background: var(--bs-background-white); box-shadow: var(--lit-shadow-up);
     }
     .bcta.fade { box-shadow: none; padding-top: 32px; background: linear-gradient(180deg, transparent 0%, var(--bs-background-white) 38%); }
-    .bcta-note { text-align: center; font-size: 14px; line-height: 20px; color: var(--bs-text-normal); }
+    .bcta-note { text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--bs-text-neutral); }
     .legal { display: flex; flex-direction: column; gap: 24px; background: var(--bs-background-gray); padding: 28px 20px; }
     .legal.boxed { border-radius: 12px; }
     .legal-blk { display: flex; flex-direction: column; gap: 10px; }
@@ -678,7 +677,7 @@ SOFTWARE.
 
     /* ── phone mocks ── */
     .phone {
-      width: min(100%, 390px); margin: 0 auto; padding: 10px; border-radius: 36px;
+      width: min(100%, 412px); margin: 0 auto; padding: 10px; border-radius: 36px;
       background: var(--bs-background-layer3); border: 1px solid var(--bs-line-strong);
     }
     .screen { position: relative; border-radius: 28px; overflow: hidden; background: var(--bs-background-white); color: var(--bs-text-normal); }
@@ -735,28 +734,31 @@ SOFTWARE.
     .gain-head { display: flex; gap: 8px; align-items: flex-start; }
     .gain-head .nchip { margin-top: 4px; }
     .gain-head h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--bs-text-strong); }
-    .gain .card-sec { margin-left: 28px; gap: 14px; padding: 20px 16px; }
-    .cmp { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; text-align: center; }
-    .cmp-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-    .cmp-col .k13.n { color: var(--bs-text-neutral); }
+    .gain .card-sec { margin-left: 28px; gap: 12px; }
+    .cmp { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; text-align: center; }
+    .cmp-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .cmp-dt { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .cmp-col .amt18:nth-last-child(2) { margin-bottom: 24px; }
+    .cmp-dt li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--bs-text-neutral); }
+    .cmp-dt li span:last-child { color: var(--bs-text-alternative); }
+    .cmp-col .k14.n { color: var(--bs-text-neutral); }
     .cmp-arrow { margin-top: 20px; color: var(--bs-text-alternative); }
     .perk {
-      display: flex; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 12px;
+      display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 16px;
       background: var(--bs-background-layer1);
     }
     .sq-red { background: var(--bs-red-weak); color: var(--bs-red-normal); }
     .sq-lb { background: var(--bs-light-blue-weak); color: var(--bs-light-blue-normal); }
-    .perk-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-    .perk-t span { font-size: 12px; line-height: 18px; color: var(--bs-text-neutral); }
-    .perk-t b { font-size: 13px; line-height: 20px; font-weight: 700; color: var(--bs-text-strong); }
+    .perk-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 16px; font-weight: 700; }
+    .perk-t span { color: var(--bs-text-neutral); }
+    .perk-t span span { margin-left: 4px; color: var(--bs-text-alternative); }
+    .perk-t b { color: var(--bs-text-normal); }
     .dz { margin-top: 28px; border-top: 12px solid var(--bs-background-layer3); padding: 28px 20px 0; display: flex; flex-direction: column; gap: 16px; }
     .dz h3, .fq-h { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--bs-text-strong); }
-    .dz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .dz-grid .card-ol { padding: 14px 12px; }
+    .dz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
     .fq { padding: 36px 20px 8px; }
-    .fq-h { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
-    .fq .faq summary { padding: 12px 0; }
-    .fq .faq-a { padding: 0 0 14px; }
+    .fq-h { font-size: 18px; line-height: 26px; margin-bottom: 8px; color: var(--home-row); }
+    .fq .faq { padding: 0; }
     .hl-cta { margin-top: 24px; }
 
     /* ── desktop home mock ── */
@@ -853,7 +855,10 @@ SOFTWARE.
     @media (max-width: 440px) {
       .journey { padding: 18px 6px; gap: 2px; }
       .journey::before { top: 26px; }
-      .cmp .amt18 { font-size: 16px; line-height: 24px; }
+      .gain .card-sec { margin-left: 0; padding: 20px 16px; }
+      .cmp { gap: 4px; }
+      .cmp .amt18 { font-size: 16px; line-height: 24px; white-space: nowrap; }
+      .dz-grid .card-ol { padding: 14px 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -861,6 +866,7 @@ SOFTWARE.
   </style>
   <style>
     [data-theme="dark"] {
+      --evtab-ink: var(--bs-text-normal);
       --bs-green-bg: var(--bs-green-20); --bs-green-weak: var(--bs-green-30); --bs-green-normal: var(--bs-green-60); --bs-green-strong: var(--bs-green-70); --bs-green-heavy: var(--bs-green-80);
       --bs-mint-bg: var(--bs-mint-20); --bs-mint-weak: var(--bs-mint-30); --bs-mint-normal: var(--bs-mint-60); --bs-mint-strong: var(--bs-mint-70); --bs-mint-heavy: var(--bs-mint-80);
       --bs-sky-bg: var(--bs-sky-20); --bs-sky-weak: var(--bs-sky-30); --bs-sky-normal: var(--bs-sky-60); --bs-sky-strong: var(--bs-sky-70); --bs-sky-heavy: var(--bs-sky-80);
@@ -1754,8 +1760,8 @@ SOFTWARE.
               <div class="hl-conn"><span class="sq"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="t">보험 연결하고 맞춤 분석을 받아보세요</span><span class="go">연결하기<svg class="i" aria-hidden="true"><use href="#i-caret-right"/></svg></span></div>
               <div class="seg">
                 <span class="seg-tab">내 보험</span>
-                <span class="seg-tab on">보장분석</span>
-                <span class="seg-tab">보험청구<span class="seg-dot"></span></span>
+                <span class="seg-tab on">보장 분석</span>
+                <span class="seg-tab">건강 맞춤</span>
               </div>
               <div class="hl-main">
                 <div>
@@ -1789,12 +1795,12 @@ SOFTWARE.
                   <div class="gain-head"><span class="nchip">4</span><h3>지금 부족한 보장을 채우는 것이<br><span class="lb-n">200만원</span> 이득이에요</h3></div>
                   <div class="card-sec">
                     <div class="cmp">
-                      <div class="cmp-col"><span class="k13 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span><span class="pill pill-lb">200만원 이득</span></div>
+                      <div class="cmp-col"><span class="k14 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span><span class="pill pill-lb">200만원 이득</span><ul class="cmp-dt"><li><span>상령일 전</span><span>-200만원</span></li><li><span>청년보험 혜택</span><span>-410만원</span></li></ul></div>
                       <svg class="i cmp-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                      <div class="cmp-col"><span class="k13 n">?일 이후 가입</span><span class="amt18">총 4,390만원</span></div>
+                      <div class="cmp-col"><span class="k14 n">?일 이후 가입</span><span class="amt18">총 4,390만원</span><ul class="cmp-dt"><li><span>청년보험 혜택</span><span>-410만원</span></li></ul></div>
                     </div>
-                    <div class="perk"><span class="sq sq-red"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="perk-t"><span>보험나이 오르는 상령일 D-?</span><b>어릴수록 보험료가 5~10% 저렴해요</b></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
-                    <div class="perk"><span class="sq sq-lb"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="perk-t"><span>청년보험 혜택 만료 D-?</span><b>청년이면 보험료가 최대 20% 저렴해요</b></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
+                    <div class="perk"><span class="sq sq-red"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="perk-t"><span>보험나이 오르는 상령일<span>D-?</span></span><b>어릴수록 보험료가 5~10% 저렴해요</b></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
+                    <div class="perk"><span class="sq sq-lb"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="perk-t"><span>청년보험 혜택 만료<span>D-?</span></span><b>청년이면 보험료가 최대 20% 저렴해요</b></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
                   </div>
                 </div>
               </div>
@@ -1803,20 +1809,22 @@ SOFTWARE.
                 <div class="dz-grid">
                   <div class="card-ol is-short"><div class="co-head"><span>대장암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div><div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div><div class="co-line top"><span>발병률</span><span>??배 높음</span></div></div>
                   <div class="card-ol"><div class="co-head"><span>위암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div><div class="co-line"><span>보장기간</span><span class="txt-ok">충분</span></div><div class="co-line top"><span>발병률</span><span>??배 낮음</span></div></div>
-                  <div class="card-ol is-short"><div class="co-head"><span>간암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-bad">부족</span></div><div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div></div>
-                  <div class="card-ol is-short"><div class="co-head"><span>폐암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-bad">부족</span></div><div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div></div>
+                  <div class="card-ol is-short"><div class="co-head"><span>간암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-bad">부족</span></div><div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div><div class="co-line top"><span>발병률</span><span>??배 높음</span></div></div>
+                  <div class="card-ol is-short"><div class="co-head"><span>폐암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div><div class="co-line"><span>보장금액</span><span class="txt-bad">부족</span></div><div class="co-line"><span>보장기간</span><span class="txt-bad">부족</span></div><div class="co-line top"><span>발병률</span><span>??배 높음</span></div></div>
                 </div>
                 <span class="btn btn-secondary btn-block">건강정보 연결하고 확인하기</span>
               </div>
               <div class="fq">
                 <h3 class="fq-h">보험 보장분석 FAQ</h3>
                 <div class="faq">
-                  <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
-                  <details><summary><span>적정금액은 어떻게 산정되나요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
+                  <details><summary><span>질병별 예상 보험금은 어떻게 계산이 되나요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
+                  <details><summary><span>다른 보장금액은 어떻게 계산이 되나요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
+                  <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
+                  <details><summary><span>적정금액은 어떻게 산정되나요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
                 </div>
               </div>
               <div class="bcta hl-cta">
-                <span class="bcta-note">안심하세요. 전화 연락이 오지 않아요.</span>
+                <span class="bcta-note">안심하세요. 카카오톡으로 도와드려요.</span>
                 <span class="btn btn-primary btn-block">지금 보험료로 더 많이 보장 받기</span>
               </div>
             </div>
@@ -1980,7 +1988,7 @@ SOFTWARE.
             <div class="cta-frame">
               <span class="ghost-line a"></span><span class="ghost-line b"></span>
               <div class="bcta">
-                <span class="bcta-note">안심하세요. 전화 연락이 오지 않아요.</span>
+                <span class="bcta-note">안심하세요. 카카오톡으로 도와드려요.</span>
                 <a class="btn btn-primary btn-block" href="#">지금 보험료로 더 많이 보장 받기</a>
               </div>
             </div>
@@ -2005,8 +2013,8 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="seg" role="tablist" aria-label="보험 메뉴" data-pv-toggle="aria-selected">
             <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="false">내 보험</button>
-            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="true">보장분석</button>
-            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="false">보험청구</button>
+            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="true">보장 분석</button>
+            <button class="seg-tab" type="button" role="tab" data-pv-option aria-selected="false">건강 맞춤</button>
             <span class="seg-bar" aria-hidden="true"></span>
           </div>
           <div class="state">
@@ -2067,7 +2075,7 @@ SOFTWARE.
           <div class="trio">
             <div class="state">
               <span class="state-label">card-section · 패딩 20</span>
-              <div class="card-sec fill"><span class="k13 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span></div>
+              <div class="card-sec fill"><span class="k14 lb-n">지금 가입</span><span class="amt18">총 4,180만원</span></div>
             </div>
             <div class="state">
               <span class="state-label">card-outline · 패딩 16</span>
@@ -2078,7 +2086,7 @@ SOFTWARE.
               </div>
             </div>
             <div class="state">
-              <span class="state-label">부족 · 붉은 테두리 (가정)</span>
+              <span class="state-label">부족 · coral-weak 테두리</span>
               <div class="card-ol is-short fill">
                 <div class="co-head"><span>대장암</span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
                 <div class="co-line"><span>보장금액</span><span class="txt-ok">충분</span></div>
@@ -2092,12 +2100,13 @@ SOFTWARE.
 
       <div class="pv-cell">
         <p class="pv-label">badge-count</p>
-        <p class="catalog-dummy">더미 데이터 — 이벤트 개수는 레이아웃 시연용이며 실제 진행 중인 이벤트 수가 아닙니다.</p>
+        <template data-theme-variant="dark"><p class="pv-label">badge-count · 다크 글자색 (가정)</p></template>
+        <p class="catalog-dummy">더미 데이터 — 이벤트 개수와 혜택 금액은 레이아웃 시연용이며 실제 진행 중인 이벤트의 조건이 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
             <div class="state"><span class="state-label">새 항목</span><span class="badge">N</span></div>
             <div class="state"><span class="state-label">개수</span><span class="badge">3</span></div>
-            <div class="state"><span class="state-label">카드 이벤트 탭 변종</span><span class="evtab"><span class="badge">N</span><span>진행 중 이벤트 <span class="evtab-cnt">12</span></span></span></div>
+            <div class="state"><span class="state-label">카드 이벤트 탭 변종</span><span class="evtab"><span class="badge">최대 104만원</span><span>이벤트 카드 <span class="evtab-cnt">59</span></span></span></div>
           </div>
           <div class="specs"><span class="spec">10 / 14 · 700 · 999px · 패딩 1 4</span></div>
         </div>
@@ -2141,8 +2150,8 @@ SOFTWARE.
         <template data-theme-variant="dark"><p class="pv-label">card-event-row · 다크 글자색 (가정)</p></template>
         <div class="pv-stage pv-stage--stack">
           <div class="erows">
-            <div class="erow"><span class="erow-tile"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
-            <div class="erow"><span class="erow-tile"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><span class="chev" aria-hidden="true">›</span></div>
+            <div class="erow"><span class="erow-tile"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
+            <div class="erow"><span class="erow-tile"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><span class="erow-body"><span class="erow-top">[이벤트 문구]</span><span class="erow-bot">[카드명]</span></span><svg class="i chev" aria-hidden="true"><use href="#i-caret-right"/></svg></div>
           </div>
           <div class="specs"><span class="spec">패딩 20 24 · 타일 46 × 70 · 반경 8 · 구분선 없음</span></div>
         </div>
@@ -2150,12 +2159,13 @@ SOFTWARE.
 
       <div class="pv-cell">
         <p class="pv-label">faq-row</p>
+        <template data-theme-variant="dark"><p class="pv-label">faq-row · 다크 글자색 (가정)</p></template>
         <div class="pv-stage pv-stage--stack">
           <div class="faq">
-            <details open><summary><span>질병별 예상 보험금은 어떻게 계산되나요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
-            <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><span class="chev" aria-hidden="true">∨</span></summary><p class="faq-a">[답변 자리]</p></details>
+            <details open><summary><span>질병별 예상 보험금은 어떻게 계산이 되나요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
+            <details><summary><span>보장금액 충분 / 부족의 기준은 무엇인가요?</span><svg class="i i-24 chev" aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p class="faq-a">[답변 자리]</p></details>
           </div>
-          <div class="specs"><span class="spec">높이 48 · 패딩 12 16 · 아래 1px 선</span><span class="hint">질문을 눌러 보세요</span></div>
+          <div class="specs"><span class="spec">높이 66 · 패딩 20 22 · 사이 1px 선</span><span class="hint">질문을 눌러 보세요</span></div>
         </div>
       </div>
 

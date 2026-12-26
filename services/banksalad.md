@@ -2,7 +2,7 @@
 name: 뱅크샐러드
 slug: banksalad
 category: finance
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 created_at: "2026-10-26"
 lang: ko
 logo: https://getdesign.kr/logos/banksalad.webp
@@ -660,7 +660,7 @@ components:
     textColor: "{colors.text-normal}"
     typography: "{typography.b18}"
   faq-row:
-    height: 48px   # ≈ 렌더 실측
+    height: 66px   # ≈ 렌더 실측
 ---
 
 # 뱅크샐러드 — design.md
@@ -771,7 +771,7 @@ Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:26], `f
 
 두 체계는 행간이 다르다 — 16px 는 26 대 24, 15px 는 23 대 22, 13px 는 20 대 18, 12px 캡션은 18 대 16, 10px 캡션은 15 대 14 이고 14·18px 는 같다. 28px 는 head 37 대 h 38 이다. head-30 은 새 체계에만, c11 · d42 · d56 은 옛 체계에만 있다 [src:1]. 새 체계가 옛 체계를 대체하는 중이라는 것은 추정이다.
 
-화면은 두 체계를 섞어 쓴다. 홈 섹션 h2 는 `text-h20 md:text-h28 font-medium` 이고 [src:2], 새 체계 head 는 대출 사전조회의 h1 `text-head-24 font-extrabold` 정도에서만 보인다 [src:3]. ≈ 카드 베스트 [src:5] 의 h1 은 `text-h24 font-bold`, 건강보험 [src:4] 의 h1 은 `text-h20 font-bold` 로 렌더되고, 카드 프로모션은 `text-body-14 font-medium leading-[26px]` 처럼 임의 행간으로 덮어쓴다(렌더 관찰 · 공개 출처 없음 — 인용은 화면 위치만 가리킨다). 다크는 타입을 바꾸지 않는다 — 다크 관련 규칙 15개 중 글꼴·행간·자간을 건드리는 규칙은 없다 [src:1].
+화면은 두 체계를 섞어 쓴다. 홈 섹션 h2 는 `text-h20 md:text-h28 font-medium` 이고 [src:2], 새 체계 head 는 대출 사전조회의 h1 `text-head-24 font-extrabold` 정도에서만 보인다 [src:3]. ≈ 카드 이벤트 목록 [src:5] 의 h1 은 `text-h24 font-bold`, 건강보험 [src:4] 의 h1 은 `text-h20 font-bold` 로 렌더되고, 카드 프로모션은 `text-body-14 font-medium leading-[26px]` 처럼 임의 행간으로 덮어쓴다(렌더 관찰 · 공개 출처 없음 — 인용은 화면 위치만 가리킨다). 다크는 타입을 바꾸지 않는다 — 다크 관련 규칙 15개 중 글꼴·행간·자간을 건드리는 규칙은 없다 [src:1].
 
 홈 히어로는 스케일 밖의 임의값을 쓴다 [src:2].
 
@@ -848,7 +848,7 @@ prefers-reduced-motion 규칙 0건
 
 ## Components
 
-> **푸터 값 보강(2026-12-26).** 홈 푸터를 1280 폭에서 다시 재, 「홈 셸 컴포넌트」의 `footer` 에 하단 링크 줄과 저작권 줄, 회사 정보의 굵기, `md` 이상의 위 여백 58px 를 더했다 [src:2]. 전에 적은 값은 바꾸지 않았다.
+> **건강보험과 카드 화면 재측정(2026-12-27).** 건강보험 화면을 390 폭에서, 카드 이벤트 목록을 767 폭에서 다시 재, 질문 행의 높이와 여백, 질병 카드의 테두리와 글자, 하단 안내 글자, 탭 이름과 이벤트 행 윗줄의 행간, 이벤트 탭의 배지 문구를 지금 화면대로 고쳤다 [src:4] [src:5]. 홈 푸터의 값은 1280 폭에서 잰 것이다 [src:2].
 
 ≈ 아래 치수는 모두 렌더 실측이다(공개 문서 값 아님). 색은 시맨틱 토큰 이름으로 대응시켰고, 그 이름과 값의 근거는 [src:1] 이다. 건강보험 [src:4] 와 카드 [src:5] 페이지는 JS 셸이라, 그 인용은 화면이 어디인지를 가리킬 뿐 치수의 근거가 아니다. 공용 Button 컴포넌트가 있다는 것은 추정이다. frontmatter `components:` 맵의 타입·반경은 렌더된 요소에 그 토큰 이름의 클래스가 붙은 것을 확인했을 때만 참조로 싣는다 — 배지·알약·숫자 칩·안내 상자의 타입 클래스(`text-c10` · `text-c12` · `text-b14` · `text-caption-12`)가 그렇다(렌더 DOM 관찰). 반경은 대부분 `rounded-[16px]` 같은 임의값이라 참조가 아니라 px 값으로 싣고, 버튼 타입은 클래스를 확인하지 못해 싣지 않는다. 색은 보드가 정한 대로 시맨틱 역할 이름으로 대응시켰다 — 흰 글자처럼 대응할 역할을 찾지 못한 색과 원시 단계의 값만 같은 색은 아래에 「값만 같음」으로 적고 맵에 싣지 않는다.
 
@@ -904,7 +904,7 @@ prefers-reduced-motion 규칙 0건
 막대    2px · 이동 곡선 cubic-bezier(.7,0,.4,1)
 ```
 
-비활성 탭은 `{colors.text-alternative}` 다 [src:1]. 건강보험 「내 보험 / 보장분석 / 보험청구」와 대출 허브 「MY 대출 / 대출 찾기」가 이 탭이다 [src:4] [src:19]. 카드 이벤트 탭은 다른 변종으로, 활성 탭의 개수를 `{colors.legacy-green-100}` 값으로 칠하고 위에 초록 알약 배지를 얹는다 [src:5].
+비활성 탭은 `{colors.text-alternative}` 다 [src:1]. 건강보험 「내 보험 / 보장 분석 / 건강 맞춤」과 대출 허브 「MY 대출 / 대출 찾기」가 이 탭이다 [src:4] [src:19]. 카드 이벤트 탭은 다른 변종으로, 활성 탭의 개수를 `{colors.legacy-green-100}` 값으로 칠하고 위에 초록 알약 배지(「최대 104만원」)를 얹는다 [src:5].
 
 ### tab-segment-active
 
@@ -928,7 +928,7 @@ prefers-reduced-motion 규칙 0건
 반경  999 (임의값 rounded-[999px])   패딩  2 6
 ```
 
-weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` / `{colors.red-strong}`, 대비 약 5.45:1 [src:1]. 보장분석의 「부족」이 이 알약이다 [src:4]. 이름은 `status-*` 토큰으로 읽히지 않도록 값의 계열 이름을 따랐다.
+weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` / `{colors.red-strong}`, 대비 약 5.45:1 [src:1]. 보장분석에서 보장 항목 제목 옆에 붙는 「부족」이 이 알약이다 [src:4]. 질병 카드 안의 「부족」은 알약이 아니라 글자다(`card-outline`). 이름은 `status-*` 토큰으로 읽히지 않도록 값의 계열 이름을 따랐다.
 
 ```tsx
 // 바탕 {colors.red-weak} · 글자 {colors.red-strong} · 타입 {typography.c12} + 700
@@ -964,11 +964,14 @@ weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` /
 ### card-outline
 
 ```text
-배경  background-layer1   테두리  1px line-normal
+배경  background-layer1   테두리  1px line-normal · 「부족」이 있으면 coral-weak
 반경  16 (rounded-medium 값만 같음)   패딩  16
+제목  14 / 20 · 700 · text-strong   끝  › 16 · text-alternative
+항목  12 / 16 · 이름 500 · text-alternative   값 700 · 충분 green-normal · 부족 coral-normal
+발병률  12 / 16 · 이름 400 · text-alternative   값 500 · text-normal   위에 1px line-normal
 ```
 
-`{colors.background-layer1}` 위에 1px `{colors.line-normal}` 테두리를 두른 카드로, 보장분석의 질병 카드 2×2 가 이것이다 [src:1] [src:4]. 「부족」 카드의 테두리는 붉은 기가 돌고, 네 카드 중 테두리 클래스를 확인한 것은 하나다.
+`{colors.background-layer1}` 위에 1px `{colors.line-normal}` 테두리를 두른 카드로, 보장분석의 질병 카드 2×2 가 이것이다 [src:1] [src:4]. 「부족」 항목이 있는 대장암, 간암, 폐암 카드의 테두리는 `{colors.coral-weak}`(`border-coral-weak`), 모두 「충분」인 위암 카드는 `{colors.line-normal}`(`border-line-normal`)이다(렌더 DOM 관찰). 카드 안의 「부족」은 `{component.pill-red}` 가 아니라 `{colors.coral-normal}` 글자다.
 
 ### banner-highlight
 
@@ -1011,7 +1014,7 @@ weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` /
 ```text
 패딩    px 24 · py 20   구분선 없음
 타일    46 × 70 · 반경 8 (발급사)
-윗줄    14 · 500 · text-gray-200 (옛 층)
+윗줄    14 / 26 · 500 · text-gray-200 (옛 층)
 아랫줄  18 / 25 · 700 · text-gray-100 (옛 층)
 끝      ›
 ```
@@ -1021,15 +1024,17 @@ weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` /
 ### faq-row
 
 ```text
-높이  48   패딩  px 16 · py 12
-배치  justify-between + ∨   아래 1px 선
+높이  66   패딩  px 22 · py 20
+글자  16 / 26 · 400 · legacy-gray-100 값만 같음
+배치  질문 + ∨ 24 · text-alternative
+선    행 사이 1px line-strong · 좌우 20 안쪽
 ```
 
 건강보험 하단의 자주 묻는 질문 행이다 [src:4].
 
 ### bottom-cta
 
-전폭 `{component.button-primary}` 를 화면 하단에 두고, 대출은 그 위에 흰 페이드를, 건강은 그 위에 안심 안내 한 줄을 얹는다 [src:3] [src:4]. 위쪽 그림자 유틸(`0px -3px 4px`)이 있지만 이 영역에 쓰는지, 영역이 고정인지는 추정이다 [src:1].
+전폭 `{component.button-primary}` 를 화면 하단에 두고, 대출은 그 위에 흰 페이드를, 건강은 그 위에 안심 안내 한 줄(14 / 20 · 500 · `{colors.text-neutral}`)을 얹는다 [src:3] [src:4]. 위쪽 그림자 유틸(`0px -3px 4px`)이 있지만 이 영역에 쓰는지, 영역이 고정인지는 추정이다 [src:1].
 
 ### legal-notice
 
@@ -1107,11 +1112,11 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 
 - **서비스 화면은 접히지 않는다.** ≈ 건강 [src:4] · 대출 [src:3] · 카드 [src:5] 화면은 1440 에서도 좁은 단일 열(건강·대출 약 375px, 카드 약 767px)이 가운데 놓이고 모바일 390 과 같은 구조다. 대출 허브 [src:19] 는 데스크톱에서 배너·메뉴 카드가 약 335px 폭으로 가운데 정렬되고, 모바일은 가로 여백 20px 의 전폭이다(캡처 실측 · 공개 출처 없음 — 인용은 화면 위치만 가리킨다).
 - **홈 레이아웃.** 섹션 안쪽 `max-w-[946px]`, 푸터 `md:max-w-[958px]`, 히어로 `px-[20px]` → `md:px-0` 이다 [src:2]. 비교 섹션은 2열에서 모바일 세로 목록으로, 푸터는 md 2열에서 세로 단일 열로 접힌다 [src:2].
-- **터치 타깃.** ≈ 주 버튼 약 56px · 보조 버튼 약 48px · FAQ 행 48px · 모바일 메뉴 행 60px 로 모두 44px 를 넘는다(렌더 실측 · 공개 출처 없음). 모바일 메뉴 행 글자는 18/26 · 800 · `{colors.legacy-gray-100}` 이다 [src:2].
+- **터치 타깃.** ≈ 주 버튼 약 56px · 보조 버튼 약 48px · FAQ 행 66px · 모바일 메뉴 행 60px 로 모두 44px 를 넘는다(렌더 실측 · 공개 출처 없음). 모바일 메뉴 행 글자는 18/26 · 800 · `{colors.legacy-gray-100}` 이다 [src:2].
 - **이미지.** 홈 Pick 카드 이미지는 56 → md 130 으로 커진다 [src:2].
 - **웹뷰 안전 영역.** `--safe-top/left/bottom/right` = `env(safe-area-inset-*)`, `.h-screen-safe` · `.m-safe`(`--banksalad-status-bar-height`), `--banksalad-top-navigation-bar-height` 참조가 있다 [src:1]. 웹과 앱 웹뷰가 같은 번들을 쓴다는 것은 추정이다.
 - **반응형 타입.** `md:text-body-14/15/16/18` · `md:text-h28` · `md:text-head-20/24/32/36` 이 있다 [src:1].
-- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이고, 홈 푸터의 값만 1280 폭에서 다시 쟀다. 푸터의 `md` 위 여백 58px 는 1280 에서 잰 값이고, 768 부터 걸린다는 것은 클래스 이름 `md:pt-58` 로 읽었다 [src:2].
+- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이고, 홈 푸터의 값은 1280 폭에서, 카드 이벤트 목록의 값은 767 폭에서 다시 쟀다. 푸터의 `md` 위 여백 58px 는 1280 에서 잰 값이고, 768 부터 걸린다는 것은 클래스 이름 `md:pt-58` 로 읽었다 [src:2].
 
 ## Known Gaps
 
@@ -1129,7 +1134,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 2. https://www.banksalad.com/ — 홈. GNB·히어로·푸터 마크업과 다크 전환 인라인 스크립트
 3. https://www.banksalad.com/loan/prequalification/credit — 신용대출 사전조회
 4. https://www.banksalad.com/health/insurance — 건강보험. JS 셸이라 정적 본문에는 title 만 보인다
-5. https://www.banksalad.com/cards/promotions/best-credit-cards — 카드 프로모션. JS 셸
+5. https://www.banksalad.com/chart/cards?tab=event — 카드 프로모션. JS 셸
 6. https://cdn.banksalad.com/resources/font/pretendard.css — 자체 호스팅 Pretendard
 7. https://blog.banksalad.com/tech/banksalad-product-language-design/ — BPL 소개 글(값 없음)
 8. https://blog.banksalad.com/tech/banksalad-product-language-ios/ — BPL iOS 글(값 없음)
