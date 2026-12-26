@@ -1,7 +1,7 @@
 import { defined } from "./defined"
 import { block } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
-import type { PreviewValidationInput } from "./preview-validator"
+import type { ServedDocument } from "./preview-validator-size"
 
 // A merged preview carries theme-specific prose as `<template
 // data-theme-variant="dark">`. Without `data-theme-op="insert"` the template is
@@ -103,12 +103,17 @@ function describeSig(sig: AnchorSig): string {
  * the one merged file an author opens, not in either reconstructed half.
  */
 export function checkVariantAnchors(
-  input: PreviewValidationInput,
+  {
+    variantAnchors,
+    served,
+  }: {
+    variantAnchors: ReadonlyArray<VariantAnchor>
+    served?: ReadonlyArray<Pick<ServedDocument, "name">>
+  },
   issues: Array<ValidationIssue>
 ): void {
-  const bad = darkSwapAnchorMismatches(input.variantAnchors)
+  const bad = darkSwapAnchorMismatches(variantAnchors)
   if (bad.length === 0) return
-  const served = input.served
   const name =
     served?.length === 1
       ? defined(served[0], "the served document").name
