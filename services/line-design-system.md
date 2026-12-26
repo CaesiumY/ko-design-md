@@ -3,7 +3,7 @@ name: 라인
 design_system_name: LINE Design System for Global Family Service (LDSG)
 slug: line-design-system
 category: messenger
-last_updated: "2026-12-01"
+last_updated: "2026-12-27"
 created_at: 2026-05-25
 lang: ko
 logo: https://getdesign.kr/logos/line-design-system.webp
@@ -143,7 +143,7 @@ LDSG의 공식 컬러 체계는 **Rainbow Color**로 부른다 — 모든 컴포
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-01).** LDSG 는 언어별 system-native 글꼴을 쓰고 [src:8][src:2] 한국어 Language Pack 이 없다 [src:3][src:5]. `fonts:` 맵의 `font-sans` 는 LDSG 가 발행한 목록이 아니라 이 문서가 한국어 화면용으로 구성한 것으로, LINE 의 서체 LINE Seed KR 을 먼저, Pretendard Variable 을 그다음에 두고 그 뒤에 기기 글꼴을 둔다. LINE 의 서체 페이지는 LINE Seed KR 을 내려받게 하고, LINE Seed 의 모든 글꼴이 SIL Open Font License 1.1 로 공개된다고 밝힌다 [src:34]. `font-sans-src` 는 LINE 이 아니라 제3자(fonts-archive)가 올린 미러를 커밋으로 고정해 가리킨다. 그 CSS 가 선언하는 굵기는 100, 400, 700 이라 500 은 400 으로, 600 과 800 은 700 으로 그려진다 [src:35].
+> **글꼴 주소 추가(2026-12-01).** LDSG 는 언어별 system-native 글꼴을 쓰고 [src:8][src:2] 한국어 Language Pack 이 없다 [src:3][src:5]. `fonts:` 맵의 `font-sans` 는 LDSG 가 발행한 목록이 아니라 이 문서가 한국어 화면용으로 구성한 것으로, LINE 의 서체 LINE Seed KR 을 먼저, Pretendard Variable 을 그다음에 두고 그 뒤에 기기 글꼴을 둔다. `font-sans-src` 는 LINE 이 아니라 제3자(fonts-archive)가 올린 미러를 커밋으로 고정해 가리킨다.
 
 LDSG는 자체 폰트가 아닌 **Typography 토큰 + 언어별 Language Pack**으로 타이포를 운영한다 — 동일 토큰을 쓰면 언어를 바꿔도 시각 인상이 유지된다 [src:3]. LDSG 의 폰트는 언어별 **system-native**이며, LDSG 에 딸린 커스텀 웹폰트는 없다 [src:8][src:2]. Language Pack은 **EN / JP / TC / TH 4개 언어**를 지원하고 English가 기본/베이스이며, 언어 팩 파일이 베이스 라이브러리 위에 연결된다 [src:3]. **한국어(KR)는 LDSG Language Pack이 아니다** — 아래 KR 폴백 항목은 다운스트림 권장일 뿐 LDSG의 일부가 아니다 [src:3][src:5].
 
@@ -187,7 +187,7 @@ Title 스케일 = 38/28/22/18/16/14, Text 스케일 = 18/16/14/12이다 [src:3].
 
 ### 한국어(KR) 폴백 (LDSG가 아님, 다운스트림 권장만)
 
-KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**. 이 문서의 `fonts:` 맵과 프리뷰는 LINE Seed KR, Pretendard Variable 순으로 두고, 그 뒤에 기기 글꼴 등을 대체 글꼴로 둔다.
+KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. LINE 의 서체 페이지는 LINE Seed KR 을 내려받게 하고, LINE Seed 의 모든 글꼴이 SIL Open Font License 1.1 로 공개된다고 밝힌다 [src:34]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**. 이 문서의 `fonts:` 맵과 프리뷰는 LINE Seed KR, Pretendard Variable 순으로 두고, 그 뒤에 기기 글꼴 등을 대체 글꼴로 둔다. `font-sans-src` 의 CSS 가 선언하는 굵기는 100, 400, 700 이라 500 은 400 으로, 600 과 800 은 700 으로 그려진다 [src:35].
 
 ## Spacing
 

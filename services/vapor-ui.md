@@ -3,7 +3,7 @@ name: 구름
 design_system_name: Vapor UI
 slug: vapor-ui
 category: developer
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 created_at: "2026-05-10"
 lang: ko
 logo: https://getdesign.kr/logos/goorm.webp
@@ -638,9 +638,9 @@ aliases는 raw 토큰 이름만 참조한다 — 값은 base palette에서 유�
 
 ## Typography
 
-> **글꼴 정정(2026-12-01).** 숫자 자리의 글꼴을 `Inter` 로 적었던 서술을 지웠다. `@vapor-ui/core` 1.3.0 과 1.7.0 의 테마 CSS 에는 `Inter` 라는 이름이 없고, 글꼴 패밀리 토큰은 `sans` 와 `code` 두 가지다 [src:4][src:6]. 문서 사이트의 레이아웃 코드(`apps/website/src/app/layout.tsx`)는 Next.js 의 글꼴 불러오기로 `Inter` 를 불러와 `<html>` 에 걸지만 [src:5], 2026-12-01 에 홈과 시작하기 쪽을 1440 너비에서 재어 보니 `<body>` 는 Pretendard Variable 로 시작하는 목록을 받았고 `Inter` 로 그려진 글자는 없었다 [src:1]. `fonts:` 맵의 `font-sans` 와 `font-mono` 는 1.7.0 의 `--vapor-typography-fontFamily-sans`, `--vapor-typography-fontFamily-code` 값이고 [src:6], 1.3.0 은 code 의 첫 이름을 `FiraCode` 로 붙여 적는다 [src:4]. `font-mono-src` 는 문서 사이트가 불러오는 Google Fonts 의 Fira Code 스타일시트 주소이며 [src:5], Fira Code 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7]. 크기와 줄 높이 사다리의 기준 판은 [src:4] 다.
+> **글꼴 정정(2026-12-01).** 숫자 자리의 글꼴을 `Inter` 로 적었던 서술을 지웠다. `@vapor-ui/core` 1.3.0 과 1.7.0 의 테마 CSS 에는 `Inter` 라는 이름이 없고, 글꼴 패밀리 토큰은 `sans` 와 `code` 두 가지다 [src:4][src:6]. 문서 사이트의 레이아웃 코드(`apps/website/src/app/layout.tsx`)는 Next.js 의 글꼴 불러오기로 `Inter` 를 불러와 `<html>` 에 걸지만 [src:5], 2026-12-01 에 홈과 시작하기 쪽을 1440 너비에서 재어 보니 `<body>` 는 Pretendard Variable 로 시작하는 목록을 받았고 `Inter` 로 그려진 글자는 없었다 [src:1]. `fonts:` 맵의 `font-sans` 와 `font-mono` 는 1.7.0 의 `--vapor-typography-fontFamily-sans`, `--vapor-typography-fontFamily-code` 값이고 [src:6], 1.3.0 은 code 의 첫 이름을 `FiraCode` 로 붙여 적는다 [src:4]. `font-mono-src` 는 문서 사이트가 불러오는 Google Fonts 의 Fira Code 스타일시트 주소다 [src:5]. 크기와 줄 높이 사다리의 기준 판은 [src:4] 다.
 
-폰트 패밀리는 두 갈래다 [src:6]. **Sans (web)**는 Pretendard로 한글과 라틴이 단일 metric을 공유한다. **Code**는 Fira Code다. 문서 사이트는 jsdelivr의 Pretendard v1.3.9와 Google Fonts의 Fira Code를 불러온다 [src:5].
+폰트 패밀리는 두 갈래다 [src:6]. **Sans (web)**는 Pretendard로 한글과 라틴이 단일 metric을 공유한다. **Code**는 Fira Code이고, 라이선스 파일은 SIL Open Font License 1.1 이다 [src:7]. 문서 사이트는 jsdelivr의 Pretendard v1.3.9와 Google Fonts의 Fira Code를 불러온다 [src:5].
 
 Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:8], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다.
 
