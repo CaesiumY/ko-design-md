@@ -601,22 +601,27 @@ elevation:
 components:
   button-primary:
     backgroundColor: "{colors.green-normal}"
-    rounded: 16px   # ≈ 렌더 실측 · 클래스 미확인
+    textColor: "{colors.text-highlight}"
+    typography: "{typography.b16}"
+    rounded: 16px   # 임의값 rounded-[16px] — 토큰 이름을 거치지 않는다
     height: 56px   # ≈ 렌더 실측
   button-secondary:
     backgroundColor: "{colors.green-weak}"
     textColor: "{colors.green-strong}"
-    rounded: 12px   # ≈ 렌더 실측 · 클래스 미확인
+    typography: "{typography.b16}"
+    rounded: 12px   # 임의값 rounded-[12px] — 토큰 이름을 거치지 않는다
     height: 48px   # ≈ 렌더 실측
   button-text:
-    textColor: "{colors.text-neutral}"
-    rounded: 16px   # ≈ 렌더 실측 · 클래스 미확인
+    textColor: "{colors.gray-strong}"
+    typography: "{typography.b16}"
+    rounded: 16px   # 임의값 rounded-[16px] — 토큰 이름을 거치지 않는다
   tab-segment:
     textColor: "{colors.text-alternative}"
   tab-segment-active:
     textColor: "{colors.text-normal}"
   badge-count:
     backgroundColor: "{colors.green-normal}"
+    textColor: "{colors.text-highlight}"
     typography: "{typography.c10}"
     rounded: 999px
   pill-red:
@@ -703,7 +708,7 @@ components:
 | strong | 40 | 70 |
 | heavy | 30 | 80 |
 
-gray 만 다크 bg 가 25단이라 `{colors.dark-gray-bg}` 는 `{colors.gray-25}` 를 가리킨다 [src:1]. 화면에서 쓰는 슬롯은 초록 셋(`{colors.green-normal}` 주 버튼 · `{colors.green-weak}` 보조 버튼 바탕 · `{colors.green-strong}` 보조 버튼 글자), 상태 알약의 red · light-blue weak/strong, 안내 상자의 `{colors.mustard-bg}`, 이자지원금 배너의 `{colors.green-bg}`, 대출 요약 칩의 `{colors.gray-bg}`, 숫자 칩의 `{colors.gray-weak}` 다 [src:1] [src:19].
+gray 만 다크 bg 가 25단이라 `{colors.dark-gray-bg}` 는 `{colors.gray-25}` 를 가리킨다 [src:1]. 화면에서 쓰는 슬롯은 초록 셋(`{colors.green-normal}` 주 버튼 · `{colors.green-weak}` 보조 버튼 바탕 · `{colors.green-strong}` 보조 버튼 글자), 상태 알약의 red · light-blue weak/strong, 가입 비교에서 「지금 가입」 글자와 제목 속 금액의 `{colors.light-blue-normal}`(렌더 DOM 관찰), 안내 상자의 `{colors.mustard-bg}`, 이자지원금 배너의 `{colors.green-bg}`, 대출 요약 칩의 `{colors.gray-bg}`, 숫자 칩의 `{colors.gray-weak}`, 「전체 보기」 버튼 글자의 `{colors.gray-strong}`, 카드 이벤트 행 화살표의 `{colors.gray-normal}`, 질병 카드의 `{colors.coral-weak}` 테두리와 `{colors.coral-normal}` 글자다 [src:1] [src:4] [src:5] [src:19].
 
 ### 시맨틱 — 역할 30개
 
@@ -848,24 +853,24 @@ prefers-reduced-motion 규칙 0건
 
 ## Components
 
-> **건강보험과 카드 화면 재측정(2026-12-27).** 건강보험 화면을 390 폭에서, 카드 이벤트 목록을 767 폭에서 다시 재, 질문 행의 높이와 여백, 질병 카드의 테두리와 글자, 하단 안내 글자, 탭 이름과 이벤트 행 윗줄의 행간, 이벤트 탭의 배지 문구를 지금 화면대로 고쳤다 [src:4] [src:5]. 홈 푸터의 값은 1280 폭에서 잰 것이다 [src:2].
+> **건강보험과 카드 화면 재측정(2026-12-27).** 건강보험 화면을 390 폭에서, 카드 이벤트 목록을 767 폭에서 다시 재, 질문 행의 높이와 여백, 질병 카드의 테두리와 글자, 하단 안내 글자, 탭 이름과 이벤트 행 윗줄의 행간, 이벤트 탭의 배지 문구를 지금 화면대로 고치고, 주 버튼, 보조 버튼, 글자 버튼의 타입과 반경 클래스를 확인하고, 주 버튼과 개수 배지의 글자색 토큰을 `text-highlight` 로 밝히고, `button-text` 의 테두리와 글자색 토큰을 고쳤다 [src:4] [src:5]. 홈 푸터의 값은 1280 폭에서 잰 것이다 [src:2].
 
-≈ 아래 치수는 모두 렌더 실측이다(공개 문서 값 아님). 색은 시맨틱 토큰 이름으로 대응시켰고, 그 이름과 값의 근거는 [src:1] 이다. 건강보험 [src:4] 와 카드 [src:5] 페이지는 JS 셸이라, 그 인용은 화면이 어디인지를 가리킬 뿐 치수의 근거가 아니다. 공용 Button 컴포넌트가 있다는 것은 추정이다. frontmatter `components:` 맵의 타입·반경은 렌더된 요소에 그 토큰 이름의 클래스가 붙은 것을 확인했을 때만 참조로 싣는다 — 배지·알약·숫자 칩·안내 상자의 타입 클래스(`text-c10` · `text-c12` · `text-b14` · `text-caption-12`)가 그렇다(렌더 DOM 관찰). 반경은 대부분 `rounded-[16px]` 같은 임의값이라 참조가 아니라 px 값으로 싣고, 버튼 타입은 클래스를 확인하지 못해 싣지 않는다. 색은 보드가 정한 대로 시맨틱 역할 이름으로 대응시켰다 — 흰 글자처럼 대응할 역할을 찾지 못한 색과 원시 단계의 값만 같은 색은 아래에 「값만 같음」으로 적고 맵에 싣지 않는다.
+≈ 아래 치수는 모두 렌더 실측이다(공개 문서 값 아님). 색은 시맨틱 토큰 이름으로 대응시켰고, 그 이름과 값의 근거는 [src:1] 이다. 건강보험 [src:4] 와 카드 [src:5] 페이지는 JS 셸이라, 그 인용은 화면이 어디인지를 가리킬 뿐 치수의 근거가 아니다. 공용 Button 컴포넌트가 있다는 것은 추정이다. frontmatter `components:` 맵의 타입·반경은 렌더된 요소에 그 토큰 이름의 클래스가 붙은 것을 확인했을 때만 참조로 싣는다 — 버튼·배지·알약·숫자 칩·안내 상자의 타입 클래스(`text-b16` · `text-c10` · `text-c12` · `text-b14` · `text-caption-12`)가 그렇다(렌더 DOM 관찰). 반경은 대부분 `rounded-[16px]` 같은 임의값이라 참조가 아니라 px 값으로 싣는다. 색은 보드가 정한 대로 시맨틱 역할 이름으로 대응시켰다 — 원시 단계의 값만 같은 색은 아래에 「값만 같음」으로 적고 맵에 싣지 않는다.
 
 ### button-primary
 
 ```text
-배경       green-normal          글자  흰색 (토큰 미확인 · gray-100 값만 같음)
-타입       16 / 24 · 700 · 자간 -0.08px (b16 값만 같음 + font-bold)
-반경       16 (rounded-medium 값만 같음)   패딩  16 20   gap 4
+배경       green-normal          글자  text-highlight (라이트 흰색 · 다크 gray-20)
+타입       16 / 24 · 700 · 자간 -0.08px (text-b16 + font-bold)
+반경       16 (임의값 rounded-[16px] · rounded-medium 값만 같음)   패딩  16 20   gap 4
 높이       ≈ 56
 클래스     relative inline-flex items-center justify-center gap-[4px] truncate font-bold
 ```
 
-`{colors.green-normal}` 채움 위 흰 글자다 [src:1]. 크기·행간·자간은 `{typography.b16}` 과, 반경은 `{rounded.medium}` 과 값만 같고 굵기 700 은 `font-bold` 다. 대출 사전조회 「최저금리 대출 찾기」와 건강보험 하단 CTA 가 이 버튼이다 [src:3] [src:4]. 흰 글자의 대비는 약 3.04:1 로 4.5:1 에 못 미친다(Known Gaps). 다크에서는 `{colors.dark-green-normal}` 로 바뀐다 [src:1].
+`{colors.green-normal}` 채움 위 `{colors.text-highlight}` 글자(`text-highlight`)로, 라이트에서는 흰색이고 다크에서는 어두운 `{colors.dark-text-highlight}` 다 [src:1]. 타입은 `{typography.b16}` 클래스에 `font-bold` 를 더하고, 반경은 임의값이라 `{rounded.medium}` 과 값만 같다(렌더 DOM 관찰). 대출 사전조회 「최저금리 대출 찾기」와 건강보험 하단 CTA 가 이 버튼이다 [src:3] [src:4]. 라이트의 흰 글자 대비는 약 3.04:1 로 4.5:1 에 못 미친다(Known Gaps). 다크에서는 바탕도 `{colors.dark-green-normal}` 로 바뀐다 [src:1].
 
 ```tsx
-// 채움 {colors.green-normal} · 반경·글자는 {rounded.medium} · {typography.b16} 과 값만 같음 + 700
+// 채움 {colors.green-normal} · 타입 {typography.b16} + 700 · 반경은 {rounded.medium} 과 값만 같음
 <Button variant="primary" fullWidth>
   확인하기
 </Button>
@@ -879,8 +884,8 @@ prefers-reduced-motion 규칙 0건
 
 ```text
 배경  green-weak    글자  green-strong
-타입  16 / 24 · 700 (b16 값만 같음 + font-bold)
-반경  12 (rounded-small 값만 같음)   패딩  12 16   높이 ≈ 48
+타입  16 / 24 · 700 (text-b16 + font-bold)
+반경  12 (임의값 rounded-[12px] · rounded-small 값만 같음)   패딩  12 16   높이 ≈ 48
 ```
 
 `{colors.green-weak}` 바탕에 `{colors.green-strong}` 글자로 대비 약 4.57:1 이다 [src:1]. 건강보험의 「건강정보 연결하고 확인하기」가 이 버튼이다 [src:4].
@@ -888,12 +893,13 @@ prefers-reduced-motion 규칙 0건
 ### button-text
 
 ```text
-배경  투명   글자  text-neutral
-타입  16 / 24 · 700 (b16 값만 같음)   반경 16 (rounded-medium 값만 같음)
-얇은 테두리 (그리는 방식 미확인)
+배경  투명   글자  gray-strong
+타입  16 / 24 · 700 (text-b16 + font-bold)
+반경  16 (임의값 rounded-[16px] · rounded-medium 값만 같음)   패딩  16 20
+테두리  1px line-strong · 바깥 그림자로 그림 (shadow-[0_0_0_1px] shadow-line-strong)
 ```
 
-`{colors.text-neutral}` 글자의 투명 버튼으로, 카드 이벤트 목록의 「전체 보기 ∨」 자리다 [src:5].
+`{colors.gray-strong}` 글자(`text-gray-strong`)의 투명 버튼으로, 카드 이벤트 목록의 「전체 보기 ∨」 자리다 [src:5]. 테두리는 `border` 가 아니라 `{colors.line-strong}` 의 1px `box-shadow` 라, 버튼 크기에 더해지지 않는다(렌더 DOM 관찰).
 
 ### tab-segment
 
@@ -913,12 +919,12 @@ prefers-reduced-motion 규칙 0건
 ### badge-count
 
 ```text
-배경  green-normal   글자  흰색 (토큰 미확인 · gray-100 값만 같음)
+배경  green-normal   글자  text-highlight (라이트 흰색 · 다크 gray-20)
 타입  10 / 14 · 700 (text-c10 + font-bold)
 반경  999 (임의값 rounded-[999px])   패딩  1 4
 ```
 
-`{colors.green-normal}` 위 흰 글자의 작은 알약이다 [src:1]. 타입은 `{typography.c10}` 클래스에 `font-bold` 를 더한다(렌더 DOM 관찰).
+`{colors.green-normal}` 위 `{colors.text-highlight}` 글자(`text-highlight`)의 작은 알약이다 [src:1]. 타입은 `{typography.c10}` 클래스에 `font-bold` 를 더한다(렌더 DOM 관찰).
 
 ### pill-red
 
@@ -1055,7 +1061,7 @@ home-hero-pill     리터럴 채움 (legacy-green-100 값) · 흰 글자 · 반�
                    18 / 21 · 500 · 그림자 0 4px 9px 15%
                    보조형: 흰 바탕 + 1px 초록 테두리 + 초록 글자
 home-loan-button   리터럴 채움 (옛 deep-blue-100 값) · 반경 8 · 패딩 12 20 · gap 6
-                   아이콘 + 18 / 26 · 700 흰 글자 (text-text-highlight)
+                   아이콘 + 18 / 26 · 700 text-highlight 글자 (라이트 흰색 · 클래스 text-text-highlight)
                    그림자 0 2px 8px 10% · 모바일 세로 → md 가로
 pick-card          흰 · 반경 2 · 그림자 0 0 2px 26%
                    이미지 56 → md 130 · 글 영역 px 12 py 16 · 16 / 24
@@ -1070,7 +1076,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
                    저작권 13 / 20 · 500 legacy-gray-400 · 제휴 띠 14 / 21
 ```
 
-히어로 알약의 흰 글자 대비는 약 2.44:1, 홈 대출 버튼은 약 3.53:1 이다 [src:2].
+히어로 알약의 흰 글자 대비는 약 2.44:1, 라이트의 홈 대출 버튼은 약 3.53:1 이다 [src:2].
 
 ## Do's and Don'ts
 
@@ -1120,10 +1126,10 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 
 ## Known Gaps
 
-- **대비 미달 5건(계산값)** — 주 버튼 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 홈 대출 버튼 흰 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
+- **대비 미달 5건(계산값)** — 라이트 주 버튼의 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 라이트 홈 대출 버튼의 흰 글자 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
 - **다크 범위** — 다크 값은 셸 번들에만 있고 앱 번들 넷에는 다크 블록이 없으며, 웹 방문자에게는 켜지지 않는다 [src:1] [src:15] [src:16] [src:17] [src:18]. 옛 층 다크값은 frontmatter 에 실은 여섯(`white-900` · `gray-050` · `gray-100` · `gray-200` · `gray-400` · `gray-550`)과 `green-200`·`shadow-white-000`·`spacing-gray-000`·`black-000` 을 확인했고, 나머지 표는 뽑지 않았다 [src:1]. ≈ 홈 셸을 강제 다크로 렌더하면 히어로 파스텔은 다크값이 없어 그대로 남는다 — 제품 다크 화면이 아니다(캡처 관찰 · 공개 출처 없음).
-- **status 의미 미확인** — status-* 를 쓰는 화면이 관측되지 않았고, 보장분석의 파랑 금액이 `{colors.status-positive}` 인지 `{colors.light-blue-normal}` 인지는 값이 같아 가를 수 없다 [src:1] [src:4].
-- **미측정 컴포넌트** — 입력·체크·스위치·바텀시트·모달·토스트는 CSS 단서(`focus:border-green-strong`, `data-[checked]:bg-green-normal`, `focus-visible:ring-2`)만 있고 치수를 재지 않았다. `button-text` 의 얇은 테두리를 그리는 방식, 서브셋 woff2 가 `ss01` · `ss07` 을 실제로 담는지도 확인하지 못했다 [src:1].
+- **status 의미 미확인** — status-* 를 쓰는 화면이 관측되지 않았다(렌더 관찰 · 공개 출처 없음). 보장분석의 파랑 금액은 `{colors.status-positive}` 와 값이 같지만, `--semantic-color-light-blue-normal` 변수를 직접 쓴다(렌더 DOM 관찰) [src:4].
+- **미측정 컴포넌트** — 입력·체크·스위치·바텀시트·모달·토스트는 CSS 단서(`focus:border-green-strong`, `data-[checked]:bg-green-normal`, `focus-visible:ring-2`)만 있고 치수를 재지 않았다. 서브셋 woff2 가 `ss01` · `ss07` 을 실제로 담는지도 확인하지 못했다 [src:1].
 - **출처 수명과 약관** — 토큰 CSS 는 빌드 해시 경로라 배포마다 바뀐다. 재감사 때는 www 홈이 불러오는 `--base-color` 정의 파일을 다시 찾는다 [src:1] [src:2]. 서비스 이용약관에는 화면·디자인 이용을 제한하는 이용자 대상 조항이 있고, 이 카탈로그에 적용되는지는 판단하지 않았다 [src:12].
 
 ## References

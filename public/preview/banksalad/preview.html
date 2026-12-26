@@ -352,7 +352,7 @@ SOFTWARE.
       --card: var(--bs-background-layer1);
       --card-foreground: var(--bs-text-normal);
       --primary: var(--bs-green-normal);
-      --primary-foreground: var(--bs-static-white);
+      --primary-foreground: var(--bs-text-highlight);
       --secondary: var(--bs-green-weak);
       --secondary-foreground: var(--bs-green-strong);
       --muted: var(--bs-background-layer2);
@@ -495,7 +495,7 @@ SOFTWARE.
     }
     .btn-text {
       height: 56px; padding: 16px 20px; border-radius: 16px; background: transparent;
-      color: var(--bs-text-neutral); box-shadow: inset 0 0 0 1px var(--bs-line-strong);
+      color: var(--bs-gray-strong); box-shadow: 0 0 0 1px var(--bs-line-strong);
     }
     .btn-text.no-line { box-shadow: none; }
     .btn-block { display: flex; width: 100%; }
@@ -538,7 +538,7 @@ SOFTWARE.
     /* ── badge · pill · chip ── */
     .badge {
       display: inline-flex; align-items: center; justify-content: center; padding: 1px 4px;
-      border-radius: 999px; background: var(--bs-green-normal); color: var(--bs-static-white);
+      border-radius: 999px; background: var(--bs-green-normal); color: var(--bs-text-highlight);
       font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: -0.005em;
     }
     .evtab { display: inline-flex; flex-direction: column; align-items: center; font-size: 16px; line-height: 26px; font-weight: 700; color: var(--evtab-ink); }
@@ -1953,7 +1953,7 @@ SOFTWARE.
         <p class="pv-label">button-text</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
-            <div class="state"><span class="state-label">얇은 테두리 (가정)</span><a class="btn btn-text" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
+            <div class="state"><span class="state-label">1px line-strong 테두리</span><a class="btn btn-text" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
             <div class="state"><span class="state-label">테두리 없음</span><a class="btn btn-text no-line" href="#">전체 보기 <span aria-hidden="true">∨</span></a></div>
           </div>
           <div class="specs"><span class="spec">16 / 24 · 700 · 반경 16</span></div>
