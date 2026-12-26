@@ -55,12 +55,13 @@ const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
 /**
  * What marks a comment as a licence notice, whole or cut short: a licence's name or
  * opening words, or a copyright line. Wide on purpose, so a comment about something else
- * that holds one of these ("copyright notice") is read as a notice too; reword it.
+ * that holds one of these ("copyright notice") is read as a notice too; reword it. Only
+ * these wordings are known: a notice that uses none of them goes unseen, for review.
  */
 const NOTICE_COMMENT = [
   /\b(?:MIT|ISC)\b/,
-  /\b(?:mit|isc) licen[cs]e|\bcc0\b|\bapache(?:-2\.0| licen[cs]e)/i,
-  /©|\bcopyright [\w(]/i,
+  /\b(?:mit|isc) licen[cs]e|\bcc0\b|\bapache(?:[- ](?:version )?2\.0| licen[cs]e)/i,
+  /©|\bcopyright[:,]? [\w(]/i,
   /permission (?:is hereby granted|to use, copy)/i,
 ]
 
