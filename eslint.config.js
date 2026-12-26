@@ -3,6 +3,13 @@
 import { tanstackConfig } from "@tanstack/eslint-config"
 import reactHooks from "eslint-plugin-react-hooks"
 
+const ANY_FREE_PORT = {
+  selector:
+    "CallExpression[callee.property.name='listen'][arguments.0.value=0]",
+  message:
+    "The system can hand out a port that browsers and `fetch` refuse. Use `serveOnLoopback` (e2e/support/loopback-server.ts).",
+}
+
 export default [
   {
     ignores: [
@@ -25,17 +32,23 @@ export default [
     ],
   },
   ...tanstackConfig,
+  {
+    rules: { "no-restricted-syntax": ["error", ANY_FREE_PORT] },
+  },
   // The React Compiler (vite.config.ts) silently skips code that breaks the
   // Rules of React; these rules surface that at lint time instead.
   {
     ...reactHooks.configs.flat.recommended,
     files: ["src/**/*.{ts,tsx}"],
   },
+  // ESLint keeps only the last matching block's options for a rule, so this
+  // block repeats what the one for every file refuses.
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
+        ANY_FREE_PORT,
         {
           selector: "TSUnknownKeyword",
           message:
