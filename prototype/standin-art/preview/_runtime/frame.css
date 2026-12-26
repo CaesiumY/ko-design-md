@@ -1,0 +1,186 @@
+/*
+ * ko/design.md — preview frame
+ *
+ * The frame every preview that follows the preview standard shares (ADR 0015,
+ * ADR 0017): the page, the zones and their titles, the cell grid, a cell's
+ * label and its stage, the foot. Layout only — spacing, sizes, the grid — but
+ * for the drawn mark of a hidden input, below.
+ *
+ * No dark-theme rule, ever, and no colour value but the system colours that
+ * draw that mark under forced colours. The preview validator reads
+ * the CSS a preview document writes and nothing this link loads, so a colour
+ * here is one no check sees. The frame takes its typeface and colours from
+ * the entry, which sets these on :root as references to its own tokens:
+ *
+ *   --pv-font        the typeface of zone titles and labels
+ *   --pv-ink         text
+ *   --pv-ink-muted   label text
+ *   --pv-canvas      the page behind the zones
+ *   --pv-surface     a cell
+ *   --pv-line        the rule between zones, a cell's border
+ *   --pv-radius      a cell's corner (optional, square without it)
+ *   --pv-title-weight  the weight of a zone title (optional, 700)
+ *   --pv-tracking    letter-spacing of titles and labels (optional, 0)
+ *
+ * And it hands these to the entry. --pv-gutter, the page's side margin, set on
+ * the page: the hero is the entry's to style, and reads it to line up with
+ * the zones below. --pv-cell-pad, a cell's inner padding, set on the cell: a
+ * demonstration that must run to the cell's edges (a screen frame, a bar
+ * that spans the screen) reads it to cancel the padding, as
+ * calc(-1 * var(--pv-cell-pad)).
+ *
+ * Past its own classes the frame reaches one element. A checkbox or radio an entry
+ * draws itself hides its real input, and the browser rings the input it hid.
+ * The entry marks the element it draws, right after the input, data-pv-mark,
+ * and the frame rings that element on keyboard focus, in the frame's text
+ * colour (--pv-ink): the mark's own colour can be transparent while it is
+ * unticked.
+ * That rule weighs nothing (:where), so a focus style the DESIGN.md defines
+ * wins.
+ *
+ * Forced colours (Windows high contrast) erase box-shadow and paint every
+ * background the page's colour, and with them a mark drawn by those. There,
+ * and only there, the frame draws the marked element: an edge line, the system
+ * accent when on, and what stands inside it (a switch's knob, a radio's dot)
+ * in a colour that shows. !important, so a `border: 0` the entry wrote for the
+ * ordinary colours does not take it back. The edge is an outline: a border
+ * would take room and push the knob or the dot off centre. Focus draws its own
+ * outline in place of it. A tick drawn as an svg is hidden while off: this mode
+ * shows one that a transparent colour hid. The colour of the marked element
+ * itself stays the page's text colour, which the focus ring around it needs.
+ * What this does not reach, the entry draws itself.
+ *
+ * An entry's own <style> never names the frame in a selector (a .pv- class,
+ * a #pv- id, a data-pv- attribute): the frame is styled here and nowhere else.
+ * `src/lib/preview-frame.test.ts` holds this file to what it may select and
+ * colour, `e2e/tests/preview/specs/preview-frame.spec.ts` to what the drawn
+ * mark looks like, and `src/lib/preview-standard.ts` holds the previews to
+ * not naming the frame.
+ */
+
+.pv-page {
+  --pv-gutter: max(24px, calc((100% - 1200px) / 2));
+  display: block;
+  min-width: 0;
+  background: var(--pv-canvas);
+  color: var(--pv-ink);
+  font-family: var(--pv-font);
+}
+.pv-hero {
+  min-width: 0;
+}
+.pv-zone {
+  min-width: 0;
+  padding: 48px var(--pv-gutter);
+  border-top: 1px solid var(--pv-line);
+}
+.pv-zone-title {
+  margin: 0 0 24px;
+  font-family: var(--pv-font);
+  font-size: 22px;
+  font-weight: var(--pv-title-weight, 700);
+  line-height: 1.3;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink);
+}
+.pv-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.pv-cell {
+  --pv-cell-pad: 20px;
+  min-width: 0;
+  padding: var(--pv-cell-pad);
+  border: 1px solid var(--pv-line);
+  border-radius: var(--pv-radius, 0px);
+  background: var(--pv-surface);
+}
+.pv-cell--wide {
+  grid-column: 1 / -1;
+}
+.pv-label {
+  margin: 0 0 14px;
+  font-family: var(--pv-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--pv-tracking, 0);
+  color: var(--pv-ink-muted);
+}
+.pv-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pv-stage--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+:where(input:focus-visible + [data-pv-mark]) {
+  outline: 2px solid var(--pv-ink);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  input + [data-pv-mark] {
+    border-color: ButtonText !important;
+    background: Canvas !important;
+  }
+  input:not(:focus-visible) + [data-pv-mark] {
+    outline: 1px solid ButtonText !important;
+    outline-offset: -1px !important;
+  }
+  input:checked + [data-pv-mark] {
+    border-color: Highlight !important;
+    background: Highlight !important;
+  }
+  input:checked:not(:focus-visible) + [data-pv-mark] {
+    outline-color: Highlight !important;
+  }
+  input:not(:checked) + [data-pv-mark]::before,
+  input:not(:checked) + [data-pv-mark]::after,
+  input:not(:checked) + [data-pv-mark] > :not(svg) {
+    background: ButtonText !important;
+  }
+  input:not(:checked) + [data-pv-mark] > svg {
+    visibility: hidden !important;
+  }
+  input:checked + [data-pv-mark]::before,
+  input:checked + [data-pv-mark]::after,
+  input:checked + [data-pv-mark] > * {
+    border-color: HighlightText !important;
+    color: HighlightText !important;
+  }
+  input:checked + [data-pv-mark] > svg,
+  input:checked + [data-pv-mark] > svg [stroke] {
+    stroke: HighlightText !important;
+  }
+}
+.pv-foot {
+  min-width: 0;
+  padding: 24px var(--pv-gutter) 48px;
+  border-top: 1px solid var(--pv-line);
+  font-family: var(--pv-font);
+  color: var(--pv-ink-muted);
+}
+@media (max-width: 899px) {
+  .pv-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .pv-page {
+    --pv-gutter: 16px;
+  }
+  .pv-zone {
+    padding-block: 32px;
+  }
+  .pv-foot {
+    padding-block: 20px 32px;
+  }
+}
