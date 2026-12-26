@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardNames } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
 import { UsageError, entryCache } from "./board-prep/plan"
-import { countRound } from "./board-prep/review"
+import { countRound, listedParts } from "./board-prep/review"
 import {
   boardTargets,
   changedDecisions,
@@ -107,7 +107,11 @@ function check(cacheDir: string, round: number): number {
   for (const file of [paths.boardList, paths.ledger, paths.decisions])
     need(file, "the board is not built")
   const file = json<ReviewRound>(paths.reviewRound(round))
-  const counts = countRound(file)
+  // `review-args.json` is the last review's work list, this round's.
+  const counts = countRound(
+    file,
+    existsSync(paths.reviewArgs) ? listedParts(json(paths.reviewArgs)) : []
+  )
   const drawn: Record<string, string> = {}
   for (const { name } of listedBoards(paths))
     if (existsSync(paths.board(name)))
@@ -135,7 +139,8 @@ function check(cacheDir: string, round: number): number {
     fix_ledger: targets.ledger.length > 0,
     fix_decisions: targets.decisions.length > 0,
   })
-  write(paths.reviewRound(round), { ...file, ...counts })
+  // Axes the file came with are an agent's count.
+  write(paths.reviewRound(round), { ...file, axes: undefined, ...counts })
   write(paths.reviseCheck(round), result)
   const { totals, axes } = counts
   console.log(

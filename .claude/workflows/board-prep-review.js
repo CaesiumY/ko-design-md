@@ -270,10 +270,8 @@ ${COMMON}
 
 돌려줄 것: findings, decisions(결정 id 와 선택지마다 verdict, policy_quote, policy_file, same_as_decisions_json), missing_decisions, not_measured, summary. checked 는 판정한 선택지 수, confirmed 는 decisions.json 과 같은 판정의 수.${EXTRA}`
 
+// 답이 없거나 오류로 끝난 갈래도 실패한 갈래로 남긴다. 빠지면 재지 않은 축이 통과로 세어진다.
 const tag = (axis, part) => (r) => ({ axis, part, ...(r || { failed: true }) })
-// 오류로 끝난 갈래는 parallel 이 null 로 남긴다. 빠뜨리면 그 축이 통과로 세어진다.
-const settle = (axis, names, answers) =>
-  answers.map((r, i) => r || tag(axis, names[i])(null))
 
 // 네 축을 한꺼번에 띄운다. 축마다 목록이 따로라 parallel 도 따로 부르고,
 // 먼저 띄운 쪽을 기다리지 않고 나머지를 띄운 뒤에 모두를 기다린다.
@@ -286,7 +284,9 @@ const sourcing = parallel(
         ...TIER.read,
         agentType: "board-prep-web",
         schema: RET,
-      }).then(tag(1, part.k))
+      })
+        .catch(() => null)
+        .then(tag(1, part.k))
   )
 )
 const valuing = parallel(
@@ -298,7 +298,9 @@ const valuing = parallel(
         ...TIER.read,
         agentType: "board-prep-files",
         schema: RET,
-      }).then(tag(2, group.join("+")))
+      })
+        .catch(() => null)
+        .then(tag(2, group.join("+")))
   )
 )
 const policing = agent(policyPrompt, {
@@ -307,7 +309,9 @@ const policing = agent(policyPrompt, {
   ...TIER.deep,
   agentType: "board-prep-files",
   schema: POLICY_RET,
-}).then(tag(3, "policy"))
+})
+  .catch(() => null)
+  .then(tag(3, "policy"))
 const viewing = parallel(
   args.visual_groups.map(
     (group) => () =>
@@ -317,25 +321,15 @@ const viewing = parallel(
         ...TIER.read,
         agentType: "board-prep-files",
         schema: RET,
-      }).then(tag(4, group.join("+")))
+      })
+        .catch(() => null)
+        .then(tag(4, group.join("+")))
   )
 )
-const sourced = settle(
-  1,
-  args.source_parts.map((part) => part.k),
-  await sourcing
-)
-const valued = settle(
-  2,
-  args.value_groups.map((group) => group.join("+")),
-  await valuing
-)
+const sourced = await sourcing
+const valued = await valuing
 const policy = await policing
-const viewed = settle(
-  4,
-  args.visual_groups.map((group) => group.join("+")),
-  await viewing
-)
+const viewed = await viewing
 
 const results = [...sourced, ...valued, policy, ...viewed]
 const all = results.flatMap((r) =>

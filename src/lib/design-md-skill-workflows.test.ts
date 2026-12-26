@@ -459,13 +459,14 @@ describe("/design-md saved workflows", () => {
 
     // An agent that threw is a failed part, not a missing one.
     const threw = await partsOf((label) => {
-      if (label.startsWith("value:")) throw new Error("agent stopped")
+      if (label === "policy" || label.startsWith("value:"))
+        throw new Error("agent stopped")
       return answer
     })
     expect(threw.parts).toEqual([
       parts[0],
       { axis: 2, part: "Main", failed: true },
-      parts[2],
+      { axis: 3, part: "policy", failed: true },
       parts[3],
     ])
   })

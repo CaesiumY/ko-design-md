@@ -320,7 +320,7 @@ describe("countRound", () => {
     round: 1,
     by_board: {},
     other_owners: [],
-    policy_decisions: [],
+    policy_decisions: [{ same_as_decisions_json: true }],
     parts: clean,
     ...more,
   })
@@ -420,9 +420,41 @@ describe("countRound", () => {
     expect(passes(counted)).toEqual([true, true, pass, true])
   })
 
-  it("does not pass the policy axis when the file lost its rulings", () => {
-    const counted = countRound(round({ policy_decisions: undefined }))
-    expect(passes(counted)).toEqual([true, true, false, true])
+  it.each([["no list"], ["an empty list"]])(
+    "does not pass the policy axis when the file lost its rulings: %s",
+    (kind) => {
+      const policy_decisions = kind === "no list" ? undefined : []
+      const counted = countRound(round({ policy_decisions }))
+      expect(passes(counted)).toEqual([true, true, false, true])
+    }
+  )
+
+  it("passes the policy axis when there was nothing to rule on", () => {
+    const parts = [...clean.slice(0, 2), part(3, { checked: 0 }), part(4)]
+    const counted = countRound(round({ policy_decisions: [], parts }))
+    expect(passes(counted)).toEqual([true, true, true, true])
+  })
+
+  // The merging agent copies the parts, so one can be left out or cut short.
+  it("counts a listed part the file lacks as a failed one", () => {
+    const listed = [
+      { axis: 2, part: "Main" },
+      { axis: 2, part: "Open" },
+    ]
+    const counted = countRound(round(), listed)
+    expect(passes(counted)).toEqual([true, false, true, true])
+    expect(counted.axes?.[1]?.not_measured).toEqual(["Open: 갈래 실패"])
+  })
+
+  it("counts a part without its findings as a failed one", () => {
+    const parts = [part(1, { findings: undefined }), part(2), part(3), part(4)]
+    const counted = countRound(round({ parts }))
+    expect(passes(counted)).toEqual([false, true, true, true])
+    expect(counted.axes?.[0]?.not_measured).toEqual(["Main: 갈래 실패"])
+  })
+
+  it("counts no axis when the parts are no list", () => {
+    expect(countRound(round({ parts: null })).axes).toBeUndefined()
   })
 
   it("does not pass an axis no agent answered for", () => {

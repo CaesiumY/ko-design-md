@@ -127,11 +127,14 @@ export interface RoundCounts {
   axes?: Array<AxisCount>
 }
 
+/** An agent of the review by what it took, as the work list names it. */
+export type PartName = Pick<ReviewPart, "axis" | "part">
+
 interface CountedRound {
   by_board: Record<string, Array<{ severity: Severity }>>
   other_owners: Array<{ severity: Severity }>
   policy_decisions?: Array<{ same_as_decisions_json: boolean }>
-  parts?: Array<ReviewPart>
+  parts?: Array<ReviewPart> | null
 }
 
 const POLICY_AXIS = 3
@@ -145,9 +148,14 @@ const AXIS_NAMES = new Map([
 /**
  * The totals of a round's grouped findings and the outcome of each axis. An
  * axis counts what its own agents found, so a finding two axes made is one in
- * the totals and one in each axis. What was not measured does not pass.
+ * the totals and one in each axis. What was not measured does not pass: the
+ * parts are a copy the merging agent made, so a `listed` one that is missing
+ * and one without its findings count as failed.
  */
-export function countRound(round: CountedRound): RoundCounts {
+export function countRound(
+  round: CountedRound,
+  listed: Array<PartName> = []
+): RoundCounts {
   const count = (list: Array<{ severity: Severity }>, severity: Severity) =>
     list.filter((f) => f.severity === severity).length
   const grouped = [
@@ -160,8 +168,14 @@ export function countRound(round: CountedRound): RoundCounts {
     warn: count(grouped, "warn"),
     note: count(grouped, "note"),
   }
-  const { parts, policy_decisions } = round
-  if (parts === undefined) return { totals }
+  if (!Array.isArray(round.parts)) return { totals }
+  const parts = round.parts.map((part) =>
+    part.findings === undefined ? { ...part, failed: true } : part
+  )
+  for (const { axis, part } of listed)
+    if (!parts.some((p) => p.axis === axis && p.part === part))
+      parts.push({ axis, part, failed: true })
+  const rulings = round.policy_decisions ?? []
   const sum = (numbers: Array<number | undefined>) =>
     numbers.reduce<number>((total, n) => total + (n ?? 0), 0)
   const axes = [...AXIS_NAMES].map(([axis, name]): AxisCount => {
@@ -169,14 +183,16 @@ export function countRound(round: CountedRound): RoundCounts {
     const findings = own.flatMap((part) => part.findings ?? [])
     const blocks = count(findings, "block")
     const measured = own.length > 0 && own.every((part) => !part.failed)
+    const checked = sum(own.map((part) => part.checked))
     const agreed =
       axis !== POLICY_AXIS ||
-      policy_decisions?.every((d) => d.same_as_decisions_json) === true
+      ((checked === 0 || rulings.length > 0) &&
+        rulings.every((d) => d.same_as_decisions_json))
     return {
       axis,
       name,
       pass: blocks === 0 && measured && agreed,
-      checked: sum(own.map((part) => part.checked)),
+      checked,
       confirmed: sum(own.map((part) => part.confirmed)),
       blocks,
       warns: count(findings, "warn"),
@@ -193,6 +209,16 @@ export function countRound(round: CountedRound): RoundCounts {
   })
   return { totals, axes }
 }
+
+/** Every agent a round's work lists name, the policy agent included. */
+export const listedParts = (
+  shards: Pick<ReviewShards, "source_parts" | "value_groups" | "visual_groups">
+): Array<PartName> => [
+  ...shards.source_parts.map(({ k }) => ({ axis: 1, part: k })),
+  ...shards.value_groups.map((g) => ({ axis: 2, part: g.join("+") })),
+  { axis: POLICY_AXIS, part: "policy" },
+  ...shards.visual_groups.map((g) => ({ axis: 4, part: g.join("+") })),
+]
 
 // A hex colour: three or six digits, not part of a longer word.
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi
