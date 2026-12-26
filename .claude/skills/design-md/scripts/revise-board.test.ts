@@ -15,6 +15,8 @@ import {
   DESIGN_MD_REVISE_BOARD_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
+import { listedParts } from "./board-prep/review"
+import type { PartName } from "./board-prep/review"
 
 // One revision round, run as the skill runs it on an entry cache holding a
 // built board of two artboards and a review round with a misread finding.
@@ -217,8 +219,12 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
 
   // Round 1 fixes Main; round 2 looks at Main alone, so what round 1 left on
   // the other boards goes on to the approval.
-  const throughRoundOne = () => {
+  const throughRoundOne = (
+    more: (listed: Array<PartName>) => object = () => ({})
+  ) => {
     put(at("board-brief/brief.md"), "## (3) 보드 꾸밈\n\n#FFFFFF\n\n## (4)\n")
+    const prepared = runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(prepared.out).toContain("review agents")
     put(review("board-review-1.json"), {
       round: 1,
       by_board: { Main: [finding("r1-2-main-01", "Main", "노랑 #FFBC00")] },
@@ -229,9 +235,8 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
           fix_owner: "main",
         }),
       ],
+      ...more(listedParts(json(review("review-args.json")))),
     })
-    const prepared = runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
-    expect(prepared.out).toContain("review agents")
     expect(json(review("review-args.json"))).toMatchObject({
       value_groups: [["Main", "Typography"], ["Open"]],
       policy: true,
@@ -336,6 +341,88 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     expect(json(review("revise-2-boards.json")).boards).toMatchObject([
       { name: "Main", findings: ["r1-2-main-01"] },
     ])
+  })
+
+  const missingAfter = (n: number) =>
+    json(review(`revise-${n}.json`)).missing_decisions
+  const policyAnswer = { axis: 3, part: "policy", findings: [], rulings: 0 }
+
+  it("looks for a missing decision again until the policy agent finds none", () => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    expect(json(review("revise-1-boards.json")).decisions_changed).toEqual([])
+    expect(json(review("review-args.json"))).toMatchObject({
+      policy: true,
+      agents: 3,
+    })
+    const nothingNew = { round: 2, by_board: {}, other_owners: [] }
+    put(review("board-review-2.json"), {
+      ...nothingNew,
+      missing_decisions: [],
+      parts: [{ ...policyAnswer, failed: false }],
+    })
+    run("check", "--round", "2")
+    expect(missingAfter(2)).toEqual([])
+  })
+
+  it("looks again at what an agent of the round before failed on", () => {
+    const failed = ["1 group-ci", "2 Main+Typography", "3 policy", "4 Open"]
+    throughRoundOne((listed) => ({
+      parts: listed.map(({ axis, part }) => ({
+        axis,
+        part,
+        failed: failed.includes(`${axis} ${part}`),
+        findings: [],
+      })),
+    }))
+    const args = json(review("review-args.json"))
+    expect(args).toMatchObject({
+      value_groups: [["Main", "Typography"], ["Open"]],
+      policy: true,
+    })
+    expect(args.source_parts.map((p: { k: string }) => p.k)).toEqual([
+      "group-ci",
+    ])
+    // The user's round runs no agent, so the next review still looks.
+    run("user", "--boards", "Main", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(json(review("review-args.json"))).toEqual({
+      ...args,
+      recheck: expect.anything(),
+    })
+  })
+
+  it.each([
+    [
+      "failed",
+      { parts: [{ axis: 3, part: "policy", failed: true, findings: [] }] },
+    ],
+    ["lost its findings", { parts: [{ axis: 3, part: "policy" }] }],
+    ["is not in the file", {}],
+  ])("keeps a missing decision when the policy agent %s", (_, answer) => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: {},
+      other_owners: [],
+      missing_decisions: [],
+      ...answer,
+    })
+    run("check", "--round", "2")
+    expect(missingAfter(2)).toEqual(["category"])
+    expect(json(review("revise-2-values-args.json")).fix_decisions).toBe(true)
+  })
+
+  it("keeps a missing decision through the user's round and does not fix it there", () => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    run("user", "--boards", "Open", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    expect(missingAfter(2)).toEqual(["category"])
+    expect(json(review("revise-2-values-args.json")).fix_decisions).toBe(false)
+    expect(runScript(DESIGN_MD_REVIEW_PREP_SCRIPT).status).toBe(0)
+    expect(json(review("review-args.json")).policy).toBe(true)
   })
 
   it("fixes only the boards the user named, whatever is left elsewhere", () => {

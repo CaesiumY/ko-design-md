@@ -361,7 +361,7 @@ const valuing = parallel(
         .then(tag(2, group.join("+")))
   )
 )
-// 결정이 바뀌지 않은 회차에는 정책 대조를 돌리지 않는다.
+// 정책 대조를 돌릴지는 review-prep 이 정한다.
 const policing =
   args.policy === false
     ? null

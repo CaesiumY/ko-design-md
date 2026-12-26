@@ -60,13 +60,19 @@ export interface RecheckLists {
   rest: Array<string>
 }
 
-/** What a review after a round of fixes looks at: only what the fixes touched. */
+/**
+ * What a review after a round of fixes looks at: what the fixes touched, and
+ * what an agent of the review before failed on.
+ */
 export interface ReviewScope {
-  /** The artboards just fixed. */
+  /** The artboards just fixed and those a failed agent had. */
   boards: Array<string>
-  /** The ledger keys that changed and those the fixed boards show. */
+  /**
+   * The ledger keys that changed, those the fixed boards show and those on a
+   * layer a failed agent had.
+   */
   keys: Array<string>
-  /** The decisions changed. */
+  /** The decisions changed, one is missing or the policy agent failed. */
   policy: boolean
 }
 
@@ -213,12 +219,7 @@ export function countRound(
     note: count(grouped, "note"),
   }
   if (!Array.isArray(round.parts)) return { totals }
-  const parts = round.parts.map((part) =>
-    Array.isArray(part.findings) ? part : { ...part, failed: true }
-  )
-  for (const { axis, part } of listed ?? [])
-    if (!parts.some((p) => p.axis === axis && p.part === part))
-      parts.push({ axis, part, failed: true })
+  const parts = answeredParts(round.parts, listed ?? [])
   const rulings = round.policy_decisions ?? []
   const sum = (numbers: Array<number | undefined>) =>
     numbers.reduce<number>((total, n) => total + (n ?? 0), 0)
@@ -255,6 +256,32 @@ export function countRound(
   })
   return { totals, axes }
 }
+
+// The parts with one that lost its findings, or that `listed` has and the
+// file lacks, as failed.
+function answeredParts(
+  given: Array<ReviewPart>,
+  listed: Array<PartName>
+): Array<ReviewPart> {
+  const parts = given.map((part) =>
+    Array.isArray(part.findings) ? part : { ...part, failed: true }
+  )
+  for (const { axis, part } of listed)
+    if (!parts.some((p) => p.axis === axis && p.part === part))
+      parts.push({ axis, part, failed: true })
+  return parts
+}
+
+/** The agents of a round that gave no answer; none when it has no `parts`. */
+export const failedParts = (
+  round: { parts?: Array<ReviewPart> },
+  listed: Array<PartName>
+): Array<PartName> =>
+  Array.isArray(round.parts)
+    ? answeredParts(round.parts, listed)
+        .filter((part) => part.failed)
+        .map(({ axis, part }) => ({ axis, part }))
+    : []
 
 /** Every agent a round's work lists name. */
 export const listedParts = (

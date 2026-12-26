@@ -4,7 +4,12 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { boardPaths } from "./board-files"
-import type { RecheckLists, ReviewScope, ReviewShards } from "./review"
+import type {
+  PartName,
+  RecheckLists,
+  ReviewScope,
+  ReviewShards,
+} from "./review"
 import type {
   BoardTarget,
   ChangedKeys,
@@ -29,6 +34,10 @@ export interface RoundCheck {
   blocks: number
   /** Agents the review ran, the merging agent included; none in a user's round. */
   review_agents?: number
+  /** Decisions the last policy agent to answer found missing. */
+  missing_decisions?: Array<string>
+  /** Agents of the last review that failed, so what they had is not looked at. */
+  failed_parts?: Array<PartName>
   ledger: Array<string>
   decisions: Array<string>
 }
@@ -87,27 +96,45 @@ export function roundStates(cacheDir: string): Array<RoundState> {
 
 /**
  * What the review of a round looks at: the boards the round before fixed, the
- * values they show and the values that changed. Null, for everything, in the
- * first round.
+ * values they show, the values that changed and what an agent of the last
+ * review failed on, the policy axis included. That axis also runs when the
+ * decisions changed and while a decision is missing. Null, for everything, in
+ * the first round.
  */
 export function reviewScope(
   cacheDir: string,
   round: number,
-  shown: BoardValues["boards"]
+  shown: BoardValues["boards"],
+  ledger: { entries: Array<{ key: string; layer: string }> }
 ): ReviewScope | null {
   const file = boardPaths(cacheDir).reviseBoards(round - 1)
   if (!existsSync(file)) return null
   const fixed = json<RoundBoards>(file)
   const boards = fixed.boards.map((b) => b.name)
+  const failed = failedAfter(cacheDir, round - 1)
+  const layers = failed.filter((p) => p.axis === 1).map((p) => p.part)
   return {
-    boards,
+    boards: [
+      ...new Set([
+        ...boards,
+        ...failed
+          .filter((p) => p.axis === 2 || p.axis === 4)
+          .flatMap((p) => p.part.split("+")),
+      ]),
+    ],
     keys: [
       ...new Set([
         ...fixed.changed.map((c) => c.key),
         ...boards.flatMap((name) => shown[name]?.keys ?? []),
+        ...ledger.entries
+          .filter((e) => layers.includes(e.layer))
+          .map((e) => e.key),
       ]),
     ],
-    policy: fixed.decisions_changed.length > 0,
+    policy:
+      fixed.decisions_changed.length > 0 ||
+      failed.some((p) => p.axis === 3) ||
+      missingAfter(cacheDir, round - 1).length > 0,
   }
 }
 
@@ -128,6 +155,24 @@ export function standingAfter(
   const file = boardPaths(cacheDir).reviseCheck(round)
   return existsSync(file) ? standing(json<RoundCheck>(file)) : []
 }
+
+/** The agents of the last review up to a round that failed. */
+export function failedAfter(cacheDir: string, round: number): Array<PartName> {
+  const file = boardPaths(cacheDir).reviseCheck(round)
+  return existsSync(file) ? (json<RoundCheck>(file).failed_parts ?? []) : []
+}
+
+/** The missing decisions that stand after a round's check. */
+export function missingAfter(cacheDir: string, round: number): Array<string> {
+  const file = boardPaths(cacheDir).reviseCheck(round)
+  return existsSync(file)
+    ? (json<RoundCheck>(file).missing_decisions ?? [])
+    : []
+}
+
+/** The missing decisions that stand after the last checked round. */
+export const remainingMissing = (cacheDir: string): Array<string> =>
+  lastCheck(cacheDir)?.missing_decisions ?? []
 
 /** The findings that stand after the last checked round, on every board. */
 export function remainingFindings(cacheDir: string): Array<ReviewFinding> {

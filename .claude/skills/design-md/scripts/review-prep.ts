@@ -13,7 +13,8 @@
 // `{cache}/board-prep/board-review/`:
 //   review-args.json   the review workflow's work lists (see `reviewShards`):
 //                      everything in the first round, then what the round
-//                      before fixed (see `reviewScope`) and the findings left
+//                      before fixed or its review failed on (see
+//                      `reviewScope`) and the findings left
 //                      there to confirm (see `recheckLists`)
 //   board-values.json  per board, the ledger keys it names and the colours on
 //                      it that are neither in the ledger nor decoration
@@ -72,7 +73,7 @@ function main(): number {
     }
     const last = roundStates(cacheDir).at(-1)
     const round = last === undefined ? 1 : last.round + (last.fixed ? 1 : 0)
-    const scope = reviewScope(cacheDir, round, boards)
+    const scope = reviewScope(cacheDir, round, boards, ledger)
     const recheck = recheckLists(standingAfter(cacheDir, round - 1), scope, {
       boards: Object.keys(boards),
       ledger,

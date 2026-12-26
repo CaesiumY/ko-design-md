@@ -280,6 +280,7 @@ describe("approve-board.ts", () => {
         dropped: [],
         blocks: 1,
         review_agents: 5,
+        missing_decisions: ["카테고리 고르기"],
       }
       const check = join(review, "revise-3.json")
       writeFileSync(check, JSON.stringify(checked))
@@ -294,6 +295,7 @@ describe("approve-board.ts", () => {
       expect(asked.out).toContain("한 바퀴 더 / 이대로 승인 / 취소")
       expect(asked.out).toContain("LEFT warn r1-4-main-02 Main: 좁다")
       expect(asked.out).toContain("AGENTS 5 (review 5, fix 0)")
+      expect(asked.out).toContain("MISSING_DECISION 카테고리 고르기")
 
       // A check written before the count was kept.
       const uncounted = { ...checked, review_agents: undefined }

@@ -47,6 +47,7 @@ import { entryCache } from "./board-prep/plan"
 import {
   remainingBlocks,
   remainingFindings,
+  remainingMissing,
   turnCost,
 } from "./board-prep/revise-files"
 
@@ -160,6 +161,8 @@ function ask(cacheDir: string): number {
       console.log(
         `[approve-board] LEFT ${f.severity} ${f.id} ${f.board}: ${f.problem}`
       )
+  for (const name of remainingMissing(cacheDir))
+    console.log(`[approve-board] MISSING_DECISION ${name}`)
   for (const file of missingPictures(cacheDir))
     console.log(`[approve-board] NO_PICTURE ${file}`)
   if (capturesLeftOut(cacheDir).length > 0)
@@ -179,8 +182,8 @@ function ask(cacheDir: string): number {
   }
   console.log(
     blocks.length > 0
-      ? "[approve-board] ASK: show the BLOCKING lines at the top, the LEFT lines and the table; say how many AGENTS the last turn ran; ask 한 바퀴 더 / 이대로 승인 / 취소 together with 추천대로 / 몇 개만 바꾸기 / 고치고 다시"
-      : "[approve-board] ASK: show the LEFT lines and the table, and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
+      ? "[approve-board] ASK: show the BLOCKING lines at the top, the LEFT and MISSING_DECISION lines and the table; say how many AGENTS the last turn ran; ask 한 바퀴 더 / 이대로 승인 / 취소 together with 추천대로 / 몇 개만 바꾸기 / 고치고 다시"
+      : "[approve-board] ASK: show the LEFT and MISSING_DECISION lines and the table, and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
   )
   return 4
 }

@@ -144,7 +144,7 @@ const decisionsPrompt = `너는 디자인 보드의 결정 후보 파일을 고�
 ${COMMON}
 
 고칠 파일: ${D}/board-prep/board-brief/decisions.json. 먼저 전부 읽어 모양을 파악하고 같은 모양을 지킨다.
-맡은 지적: ${CHECKED} 의 decisions 배열에 적힌 id 의 지적. 배열에 "missing_decisions" 가 있으면 ${REVIEW}/board-review-${N}.json 의 missing_decisions 도 맡는다. 정책 대조의 선택지별 판정은 같은 파일의 policy_decisions 에 있다. 비어 있으면 이번 회차에 정책 대조가 돌지 않았거나 실패한 것이니, 그보다 앞선 board-review-*.json 가운데 비어 있지 않은 가장 뒤 회차의 것을 읽는다.
+맡은 지적: ${CHECKED} 의 decisions 배열에 적힌 id 의 지적. 배열에 "missing_decisions" 가 있으면 같은 파일의 missing_decisions(빠진 결정)도 맡는다. 정책 대조의 선택지별 판정은 ${REVIEW}/board-review-${N}.json 의 policy_decisions 에 있다. 비어 있으면 이번 회차에 정책 대조가 돌지 않았거나 실패한 것이니, 그보다 앞선 board-review-*.json 가운데 비어 있지 않은 가장 뒤 회차의 것을 읽는다.
 정책 원문(지적의 인용이 맞는지 직접 확인한다): ${R}/.claude/rules/catalog.md, ${R}/.claude/skills/design-md/SKILL.md, ${R}/.claude/skills/design-md/references/stage-4-inputs.md, ${R}/.claude/skills/design-md/references/stitch-format.md, ${R}/.claude/skills/design-md/references/rubric-design.md, ${R}/.claude/rules/preview.md, ${R}/.claude/agents/research-collector.md.
 
 하는 일:

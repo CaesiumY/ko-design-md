@@ -369,7 +369,7 @@ const onAxis = (finding: ReviewFinding, axis: number) =>
  * list stands as `missing_decisions`. Empty lists mean no fix runs.
  */
 export function valueTargets(
-  round: ReviewRound,
+  round: Pick<ReviewRound, "missing_decisions">,
   kept: Array<ReviewFinding>
 ): { ledger: Array<string>; decisions: Array<string> } {
   const decisions = kept.filter((f) => onAxis(f, POLICY_AXIS)).map((f) => f.id)
@@ -458,6 +458,24 @@ export function carriedFindings(
     )
   )
   return left.filter((f) => !settled.has(f.id))
+}
+
+/**
+ * The missing decisions that stand after a round: what its policy agent
+ * named. When the round does not show an answer of its policy agent, those from
+ * before stand too.
+ */
+export function missingDecisions(
+  before: Array<string>,
+  round: Pick<ReviewRound, "from" | "missing_decisions" | "parts">
+): Array<string> {
+  const answered =
+    round.from !== "user" &&
+    (round.parts ?? []).some(
+      (p) => p.axis === POLICY_AXIS && !p.failed && Array.isArray(p.findings)
+    )
+  const named = round.missing_decisions ?? []
+  return answered ? named : [...new Set([...before, ...named])]
 }
 
 /** Ledger keys the fix changed, with the fields, as `changed-keys` files. */

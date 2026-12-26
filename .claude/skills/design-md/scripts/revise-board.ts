@@ -46,17 +46,20 @@ import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardNames } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
 import { UsageError, entryCache } from "./board-prep/plan"
-import { countRound, listedParts } from "./board-prep/review"
+import { countRound, failedParts, listedParts } from "./board-prep/review"
 import {
   boardTargets,
   carriedFindings,
   changedDecisions,
   changedKeys,
   checkFindings,
+  missingDecisions,
   nextStep,
   valueTargets,
 } from "./board-prep/revise"
 import {
+  failedAfter,
+  missingAfter,
   remainingBlocks,
   roundStates,
   standing,
@@ -127,7 +130,8 @@ function check(cacheDir: string, round: number): number {
   const shards = existsSync(paths.reviewArgs)
     ? json<ReviewArgs>(paths.reviewArgs)
     : null
-  const counts = countRound(file, shards && listedParts(shards))
+  const listed = shards && listedParts(shards)
+  const counts = countRound(file, listed)
   const drawn: Record<string, string> = {}
   for (const { name } of listedBoards(paths))
     if (existsSync(paths.board(name)))
@@ -145,7 +149,11 @@ function check(cacheDir: string, round: number): number {
     : carriedFindings(standingAfter(cacheDir, round - 1), file, recheck)
   // The user's round fixes what the user named and nothing left from before.
   const blocking = carried.filter((f) => f.severity === "block")
-  const targets = valueTargets(file, reviewed ? [...kept, ...blocking] : kept)
+  const missing = missingDecisions(missingAfter(cacheDir, round - 1), file)
+  const targets = valueTargets(
+    { missing_decisions: reviewed ? missing : [] },
+    reviewed ? [...kept, ...blocking] : kept
+  )
   const result: RoundCheck = {
     round,
     from: file.from === "user" ? "user" : "review",
@@ -155,6 +163,10 @@ function check(cacheDir: string, round: number): number {
     blocks: blocking.length + kept.filter((f) => f.severity === "block").length,
     // The merging agent is one more.
     ...(reviewed && shards !== null && { review_agents: shards.agents + 1 }),
+    missing_decisions: missing,
+    failed_parts: reviewed
+      ? failedParts(file, listed ?? [])
+      : failedAfter(cacheDir, round - 1),
     ...targets,
   }
   const before = paths.reviseBefore(round)
