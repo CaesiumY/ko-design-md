@@ -4,6 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>직방 preview</title>
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the numbers in the copied shapes are rounded to one decimal place
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+-->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -82,6 +106,13 @@
       --zg-badge-pink-bg: oklch(0.980 0.013 341);
       --zg-badge-blue: oklch(0.513 0.247 263);
       --zg-badge-blue-bg: oklch(0.973 0.013 252);
+
+      /* 대체 그림의 색. 두 테마가 같은 그림을 쓴다 */
+      --art-floor: color-mix(in oklab, var(--zg-orange1) 34%, var(--zg-gray30));
+      --art-floor-line: color-mix(in oklab, var(--zg-orange1) 22%, var(--zg-gray30));
+      --art-wood: color-mix(in oklab, var(--zg-orange1) 42%, var(--zg-orange3));
+      --art-sky: color-mix(in oklab, var(--zg-blue1) 34%, var(--zg-blue2));
+      --art-dusk: color-mix(in oklab, var(--zg-orange1) 46%, var(--zg-navy1));
 
       /* 관측 radius · 간격 (발행 스케일 아님) */
       --zg-r-2: 2px;
@@ -174,6 +205,15 @@
       flex: 0 0 auto;
       width: 20px;
       height: 20px;
+    }
+
+    /* 대체 그림 */
+    .art {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .ic-16 { width: 16px; height: 16px; }
@@ -1384,12 +1424,9 @@
       flex: 0 0 40px;
       width: 40px;
       height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
       border-radius: var(--zg-r-4);
-      background: var(--zg-orange1);
-      color: var(--primary-foreground);
+      overflow: hidden;
     }
 
     .snack-txt {
@@ -1767,7 +1804,7 @@
       aspect-ratio: 4 / 3;
       border-radius: var(--zg-r-4);
       overflow: hidden;
-      background: linear-gradient(160deg, var(--zg-navy3) 0%, var(--zg-gray40) 100%);
+      background: var(--zg-gray40);
       color: var(--zg-white);
     }
 
@@ -1775,6 +1812,7 @@
     .thumb::after {
       content: "";
       position: absolute;
+      z-index: 1;
       left: 0;
       right: 0;
       pointer-events: none;
@@ -1797,7 +1835,7 @@
       position: absolute;
       left: 12px;
       right: 12px;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1805,7 +1843,10 @@
       min-width: 0;
     }
 
-    .thumb-top { top: 12px; }
+    .thumb-top {
+      top: 12px;
+      justify-content: flex-end;
+    }
     .thumb-bottom { bottom: 12px; }
 
     .thumb-cap {
@@ -2138,11 +2179,7 @@
       height: 180px;
       border-radius: var(--zg-r-4);
       overflow: hidden;
-      background: linear-gradient(160deg, var(--zg-gray90) 0%, var(--zg-gray40) 100%);
-    }
-
-    .m-photo.alt {
-      background: linear-gradient(200deg, var(--zg-navy3) 0%, var(--zg-gray40) 100%);
+      background: var(--zg-gray40);
     }
 
     .m-photo::after {
@@ -2381,6 +2418,9 @@
     }
 
     .m-hl {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       font-size: 13px;
       line-height: 18px;
       color: var(--zg-orange1);
@@ -2646,8 +2686,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      line-height: 20px;
     }
 
     .dm-zoom > span + span {
@@ -2674,11 +2712,12 @@
     .dh-hero {
       position: relative;
       height: 300px; /* 실측 360 을 이 틀에 맞춰 줄였다 */
-      background: var(--zg-gray30);
+      background: var(--zg-navy1);
       color: var(--zg-white);
     }
 
     .dh-head {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2693,6 +2732,7 @@
     }
 
     .dh-title {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2861,6 +2901,9 @@
     }
 
     .dh-nh span {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       font-weight: 500;
       color: var(--zg-ink-sub);
     }
@@ -3081,6 +3124,19 @@
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <linearGradient id="g-city" x2="0" y2="1"><stop offset="0" stop-color="var(--zg-navy1)"/><stop offset=".45" stop-color="var(--zg-navy1)"/><stop offset=".8" stop-color="var(--art-dusk)"/><stop offset="1" stop-color="var(--zg-orange1)"/></linearGradient>
+      <g id="o-bed"><path d="M5.5 27L4 28V29.5C4 29.8 4.2 30 4.5 30H6.5C6.8 30 7 29.8 7 29.5V28L5.5 27Z" fill="#8D65C5"/><path d="M26.5 27L25 28V29.5C25 29.8 25.2 30 25.5 30H27.5C27.8 30 28 29.8 28 29.5V28L26.5 27Z" fill="#8D65C5"/><path d="M5 18C5 17.7 5.2 17.5 5.5 17.5C5.5 17.5 5.5 17.5 5.5 17.5L9 17L12.5 17.5H16V21L11 21.5L5.5 21C5.2 21 5 20.8 5 20.5V18Z" fill="#E1D8EC"/><path d="M5 11.5C5 10.7 4.3 10 3.5 10C2.7 10 2 10.7 2 11.5V27C2 27.6 2.4 28 3 28H29C29.6 28 30 27.6 30 27V21H5V11.5Z" fill="#533566"/><path d="M6.8 14C5.8 14 5 14.8 5 15.8V17C5 17.3 5.2 17.5 5.5 17.5H12.5C12.8 17.5 13 17.3 13 17V16.8C13 15.8 12.3 15.3 11.3 15C11.3 15 11.2 15 11.2 15C10.7 14.8 7.9 14 6.8 14Z" fill="#3F5FFF"/><path d="M16.5 16C15.7 16 15 16.7 15 17.5V21.5C15 21.8 15.2 22 15.5 22H29.5C29.8 22 30 21.8 30 21.5V19.5C30 17.6 28.4 16 26.5 16H16.5Z" fill="#3F5FFF"/></g>
+      <g id="o-sofa"><path d="M3 25C3 24.4 3.4 24 4 24H23C23.6 24 24 24.4 24 25V28C24 28.6 23.6 29 23 29H4C3.4 29 3 28.6 3 28V25Z" fill="#3F5FFF"/><path d="M5 17C4.4 17 4 17.4 4 18V23.5C4 24.1 4.4 24.5 5 24.5H22C22.6 24.5 23 24.1 23 23.5V18C23 17.4 22.6 17 22 17H14.5C13.9 17 13.5 17.4 13.5 18C13.5 17.4 13.1 17 12.5 17H5Z" fill="#1345B7"/><path d="M3 29L4 28L5 29V29.8C5 29.9 4.9 30 4.8 30H3.3C3.1 30 3 29.9 3 29.8V29Z" fill="#1345B7"/><path d="M23 28L22 29V29.8C22 29.9 22.1 30 22.3 30H23.8C23.9 30 24 29.9 24 29.8V29L23 28Z" fill="#1345B7"/><path d="M3.8 20C2.8 20 2 20.8 2 21.8V28C2 28.6 2.4 29 3 29H4.5C5.1 29 5.5 28.6 5.5 28V21.8C5.5 20.8 4.7 20 3.8 20Z" fill="#5092FF"/><path d="M23.3 20C22.3 20 21.5 20.8 21.5 21.8V28C21.5 28.6 21.9 29 22.5 29H24C24.6 29 25 28.6 25 28V21.8C25 20.8 24.2 20 23.3 20Z" fill="#5092FF"/><path d="M21.4 2.8C21.9 2 22.9 1.5 24.5 1.5C26.1 1.5 27.1 2 27.6 2.8C27.8 3.3 27.9 3.7 27.9 4.2C28 4.6 28 5.1 28 5.5V28.5H27V5.5C27 5.1 27 4.6 27 4.3C26.9 3.9 26.8 3.6 26.7 3.3C26.4 2.9 25.9 2.5 24.5 2.5C23.1 2.5 22.6 2.9 22.3 3.3C22.2 3.6 22.1 3.9 22 4.3C22 4.6 22 5.1 22 5.5V6.5H21L21 5.5C21 5.1 21 4.6 21.1 4.2C21.1 3.7 21.2 3.3 21.4 2.8Z" fill="#9B9B9B"/><path d="M21.5 6C23.4 6 25 7.6 25 9.5V12.5C25 12.8 24.8 13 24.5 13H18.5C18.2 13 18 12.8 18 12.5V9.5C18 7.6 19.6 6 21.5 6Z" fill="#FFB02E"/><path d="M25.5 30H29.5C30 30 29.8 29.3 29.8 29.3C29.4 28.3 28.6 27.5 27.5 27.5C26.4 27.5 25.6 28.3 25.3 29.3C25.3 29.3 25 30 25.5 30Z" fill="#FFB02E"/></g>
+      <g id="o-plant"><path d="M16 19.2C15.8 19.2 15.6 19 15.6 18.8V16.9L13.1 16.2L11.4 14.7L15.6 15.9V15.7C15.6 14.7 15.8 13.7 16.4 12.8C16.6 12.6 16.7 12.3 16.8 12L14.6 11.4L12 9.6L17.1 11.2C17.1 10.9 17.1 10.7 17.1 10.4V8.3H18V10.4C18 10.6 18 10.7 18 10.8L21.9 9.6L18.9 11.5L17.8 11.8C17.7 12.3 17.5 12.8 17.2 13.3C16.7 14 16.5 14.8 16.5 15.7V16.6L20.6 15.4L18.1 17.1L16.5 17.6V18.8C16.5 19 16.3 19.2 16 19.2Z" fill="#44911B"/><path d="M17.4 2.1C15.6 4.2 15.5 7.7 17.3 9.9C17.4 10 17.5 10 17.6 9.9C19.4 7.8 19.5 4.3 17.7 2.1C17.6 2 17.5 2 17.4 2.1Z" fill="#86D72F"/><path d="M10.7 11.5L7.2 10.5C6.6 12.4 7.7 14.5 9.6 15.1L13.1 16.2C13.7 14.2 12.6 12.1 10.7 11.5Z" fill="#86D72F"/><path d="M24 11.4L20.5 12.5C18.6 13.1 17.4 15.2 18 17.1L21.5 16.1C23.5 15.5 24.6 13.4 24 11.4Z" fill="#86D72F"/><path d="M12.1 6.7L8.6 5.7C8 7.7 9.2 9.7 11.1 10.3L14.6 11.4C15.2 9.4 14.1 7.3 12.1 6.7Z" fill="#86D72F"/><path d="M24.9 5.8L21.4 6.8C19.4 7.4 18.3 9.5 18.9 11.5L22.4 10.4C24.3 9.8 25.4 7.8 24.9 5.8Z" fill="#86D72F"/><path d="M22 20C20.3 18.8 18.3 18 16 18C13.7 18 11.7 18.8 10 20L16 22L22 20Z" fill="#7D4533"/><path d="M9 24L9.8 28.7C9.9 29.4 10.6 30 11.3 30H20.7C21.4 30 22.1 29.4 22.2 28.7L23 24L16 22.4L9 24Z" fill="#F3AD61"/><path d="M23.5 24H8.5C8.2 24 8 23.8 8 23.5V20.5C8 20.2 8.2 20 8.5 20H23.5C23.8 20 24 20.2 24 20.5V23.5C24 23.8 23.8 24 23.5 24Z" fill="#F3C07B"/></g>
+      <g id="o-frame"><path d="M2 2L16 5L30 2V30L16 27L2 30V2Z" fill="#D3883E"/><path d="M30 2H2L16 16L30 2Z" fill="#F3AD61"/><path d="M30 30H2L16 16L30 30Z" fill="#B97028"/><path d="M5 5H27V9.2L18 22L5 19L5 16L6.5 13L5 10L5 5Z" fill="#AEDDFF"/><path d="M24.7 10.1C25.2 9.4 26.1 9 27 9V15C26.2 15 25.5 14.7 25 14.2C24.9 15.8 23.6 17 22 17C20.3 17 19 15.7 19 14C19 12.3 20.3 11 22 11C22.1 11 22.2 11 22.3 11C22.6 10.4 23.3 10 24 10C24.2 10 24.5 10 24.7 10.1Z" fill="white"/><path d="M5 16V10C6 10 6.9 10.5 7.4 11.2C7.6 11.1 7.8 11 8 11C8.6 11 9 11.4 9 12C10.1 12 11 12.9 11 14C11 15.1 10.1 16 9 16H5Z" fill="white"/><path d="M8 17.5L5 19V27H27V12C25.5 12 24.5 12.5 23 14L18.5 18.5C17.5 19.5 17 20 16 19.5L12 17.5C10.4 16.7 8.8 17 8 17.5Z" fill="#14A085"/><path d="M27 26.8V27H5V26.8C7.6 24.2 11.5 22.5 16 22.5C20.5 22.5 24.4 24.2 27 26.8Z" fill="#96C34A"/><path d="M19.1 10.2C19.3 10.1 19.5 9.8 19.5 9.5C19.5 9.2 19.3 8.9 19.1 8.8C19.2 8.6 19.3 8.3 19.1 8C18.9 7.7 18.7 7.6 18.4 7.6C18.4 7.3 18.3 7.1 18 6.9C17.7 6.7 17.4 6.8 17.2 6.9C17.1 6.7 16.8 6.5 16.5 6.5C16.2 6.5 15.9 6.7 15.8 6.9C15.6 6.8 15.3 6.7 15 6.9C14.7 7.1 14.6 7.3 14.6 7.6C14.3 7.6 14.1 7.7 13.9 8C13.7 8.3 13.8 8.6 13.9 8.8C13.7 8.9 13.5 9.2 13.5 9.5C13.5 9.8 13.7 10.1 13.9 10.2C13.8 10.4 13.7 10.7 13.9 11C14.1 11.3 14.3 11.4 14.6 11.4C14.6 11.7 14.7 11.9 15 12.1C15.3 12.3 15.6 12.2 15.8 12.1C15.9 12.3 16.2 12.5 16.5 12.5C16.8 12.5 17.1 12.3 17.2 12.1C17.4 12.2 17.7 12.3 18 12.1C18.3 11.9 18.4 11.7 18.4 11.4C18.7 11.4 18.9 11.3 19.1 11C19.3 10.7 19.2 10.4 19.1 10.2Z" fill="#FF822D"/><path d="M18.7 9.5C18.7 10.7 17.7 11.7 16.5 11.7C15.3 11.7 14.3 10.7 14.3 9.5C14.3 8.3 15.3 7.3 16.5 7.3C17.7 7.3 18.7 8.3 18.7 9.5Z" fill="#F9C23C"/></g>
+      <g id="o-books"><path d="M17 27.3H30V13C30 11.9 29.1 11 28 11H17V27.3Z" fill="#00A6ED"/><path d="M15.7 28H30V29.3H15.7V28Z" fill="#D3D3D3"/><path d="M16 11C15.5 11 15 11.5 15 12V28.6H15.7C15.7 28.3 16 28 16.4 28H17V11H16Z" fill="#0074BA"/><path d="M16 27.3C15.5 27.3 15 27.7 15 28.3V29C15 29.5 15.5 30 16 30H29C29.4 30 29.8 29.7 29.9 29.3H16.4C16 29.3 15.7 29 15.7 28.6C15.7 28.3 16 28 16.4 28H30V27.3H16Z" fill="#0074BA"/><path d="M10 23.3H23V9C23 7.9 22.1 7 21 7H10V23.3Z" fill="#CA0B4A"/><path d="M8.7 24H23V25.3H8.7V24Z" fill="#D3D3D3"/><path d="M9 7C8.5 7 8 7.5 8 8V24.6H8.7C8.7 24.3 9 24 9.4 24H10V7H9Z" fill="#990838"/><path d="M9 23.3C8.5 23.3 8 23.7 8 24.3V25C8 25.5 8.5 26 9 26H22C22.4 26 22.8 25.7 22.9 25.3H9.4C9 25.3 8.7 25 8.7 24.6C8.7 24.3 9 24 9.4 24H23V23.3H9Z" fill="#990838"/><path d="M4 20.3H17V6C17 4.9 16.1 4 15 4H4V20.3Z" fill="#86D72F"/><path d="M2.7 21H17V22.3H2.7V21Z" fill="#D3D3D3"/><path d="M3 4C2.5 4 2 4.5 2 5V21.6H2.7C2.7 21.3 3 21 3.4 21H4V4H3Z" fill="#44911B"/><path d="M3 20.3C2.5 20.3 2 20.7 2 21.3V22C2 22.5 2.5 23 3 23H16C16.4 23 16.8 22.7 16.9 22.3H3.4C3 22.3 2.7 22 2.7 21.6C2.7 21.3 3 21 3.4 21H17V20.3H3Z" fill="#008463"/></g>
+      <g id="o-tree"><path d="M18 22.2H14V30H18V22.2Z" fill="#6D4534"/><path d="M25.9 15.2C26.3 14.4 26.5 13.6 26.5 12.7C26.5 9.8 24.3 7.4 21.5 7C21.5 7 21.5 7 21.5 7C21.5 4.2 19.3 2 16.5 2C13.7 2 11.5 4.2 11.5 7C11.5 7 11.5 7 11.5 7C8.7 7.4 6.5 9.8 6.5 12.7C6.5 13.6 6.7 14.4 7.1 15.2C5.8 16.1 5 17.6 5 19.3C5 22.2 7.3 24.5 10.2 24.5H22.8C25.7 24.5 28 22.2 28 19.3C28 17.6 27.2 16.1 25.9 15.2Z" fill="#44911B"/></g>
+      <symbol id="art-studio" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path d="M0 0h320v240H0z" fill="var(--zg-orange2)"/><path d="M0 170h320v70H0z" fill="var(--art-floor)"/><path d="M0 184h320M0 202h320M0 224h320M60 170v14M190 170v14M280 170v14M20 184v18M140 184v18M250 184v18M90 202v22M210 202v22" stroke="var(--art-floor-line)" stroke-width="1.6" fill="none"/><path d="M0 163h320v7H0z" fill="var(--zg-white)"/><path d="M55 29h122v94H55z" fill="var(--zg-white)"/><path d="M60 34h112v84H60z" fill="var(--art-sky)"/><path d="M60 118v-28.560000000000002h17.92v-15.12h22.400000000000002v21.84h20.16v-26.88h19.040000000000003v16.8h32.48v31.92z" fill="var(--zg-navy3)"/><path d="M116 34v84" stroke="var(--zg-white)" stroke-width="5" fill="none"/><path d="M42 24h24v126H42z" fill="var(--zg-orange3)"/><path d="M49.9 28v122M57.8 28v122" stroke="var(--zg-grayOpacity08)" stroke-width="3" fill="none"/><path d="M166 24h24v126H166z" fill="var(--zg-orange3)"/><path d="M173.9 28v122M181.8 28v122" stroke="var(--zg-grayOpacity08)" stroke-width="3" fill="none"/><path d="M36 24h160" stroke="var(--art-wood)" stroke-width="5" fill="none"/><path d="M234 38h74v132h-74z" fill="var(--zg-gray90)"/><path d="M271 38v132M264 100v14M278 100v14" stroke="var(--zg-gray70)" stroke-width="3" fill="none"/><path d="M96 206h178l22 22H78z" fill="var(--zg-navy3)" opacity=".55"/><use href="#o-bed" transform="translate(24 86) scale(4.1)"/><use href="#o-plant" transform="translate(176 100) scale(2.5)"/></symbol>
+      <symbol id="art-loft" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path d="M0 0h320v240H0z" fill="var(--zg-navy4)"/><path d="M0 170h320v70H0z" fill="var(--art-floor)"/><path d="M0 184h320M0 202h320M0 224h320M60 170v14M190 170v14M280 170v14M20 184v18M140 184v18M250 184v18M90 202v22M210 202v22" stroke="var(--art-floor-line)" stroke-width="1.6" fill="none"/><path d="M0 163h320v7H0z" fill="var(--zg-white)"/><path d="M21 25h102v148H21z" fill="var(--zg-white)"/><path d="M26 30h92v138H26z" fill="var(--art-sky)"/><path d="M26 168v-46.92h14.72v-24.84h18.400000000000002v35.88h16.56v-44.160000000000004h15.64v27.6h26.68v52.44z" fill="var(--zg-navy3)"/><path d="M72 30v138" stroke="var(--zg-white)" stroke-width="5" fill="none"/><path d="M26 98h92" stroke="var(--zg-white)" stroke-width="5" fill="none"/><path d="M26 138h92M40 138v30M54 138v30M86 138v30M100 138v30" stroke="var(--zg-gray50)" stroke-width="2.4" fill="none"/><path d="M146 84h174v12H146z" fill="var(--art-wood)"/><path d="M146 96h174v5H146z" fill="var(--art-floor)"/><path d="M150 84V54M172 84V54M194 84V54M216 84V54M238 84V54M260 84V54M282 84V54M304 84V54M146 54h174" stroke="var(--zg-gray30)" stroke-width="3" fill="none"/><use href="#o-bed" transform="translate(226 14) scale(2.2)"/><path d="M142 172L190 90M166 172L214 90" stroke="var(--art-wood)" stroke-width="5" fill="none"/><path d="M149 160h24M157 146h24M165 132h24M173 118h24M181 104h24" stroke="var(--art-wood)" stroke-width="4.5" fill="none"/><path d="M196 204h118l12 18H184z" fill="var(--zg-navy3)" opacity=".55"/><use href="#o-sofa" transform="translate(212 108) scale(3.1)"/><use href="#o-plant" transform="translate(104 126) scale(2.3)"/></symbol>
+      <symbol id="art-living" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path d="M0 0h320v240H0z" fill="var(--zg-navy2)"/><path d="M0 170h320v70H0z" fill="var(--art-floor)"/><path d="M0 184h320M0 202h320M0 224h320M60 170v14M190 170v14M280 170v14M20 184v18M140 184v18M250 184v18M90 202v22M210 202v22" stroke="var(--art-floor-line)" stroke-width="1.6" fill="none"/><path d="M0 163h320v7H0z" fill="var(--zg-white)"/><path d="M87 21h146v104H87z" fill="var(--zg-white)"/><path d="M92 26h136v94H92z" fill="var(--art-sky)"/><path d="M92 120v-31.96h21.76v-16.919999999999998h27.200000000000003v24.44h24.48v-30.080000000000002h23.12v18.8h39.44v35.72z" fill="var(--zg-navy3)"/><path d="M137.3 26v94M182.7 26v94" stroke="var(--zg-white)" stroke-width="5" fill="none"/><path d="M76 18h20v146H76z" fill="var(--zg-white)"/><path d="M82.6 22v142M89.2 22v142" stroke="var(--zg-grayOpacity08)" stroke-width="3" fill="none"/><path d="M224 18h20v146H224z" fill="var(--zg-white)"/><path d="M230.6 22v142M237.2 22v142" stroke="var(--zg-grayOpacity08)" stroke-width="3" fill="none"/><path d="M70 18h180" stroke="var(--zg-gray40)" stroke-width="4" fill="none"/><use href="#o-frame" transform="translate(20 34) scale(1.5)"/><path d="M56 208h208l20 22H36z" fill="var(--zg-orange3)" opacity=".85"/><use href="#o-sofa" transform="translate(88 74) scale(4.7)"/><path d="M36 204h44v5H36z" fill="var(--art-wood)"/><path d="M42 208v20M74 208v20" stroke="var(--art-wood)" stroke-width="4" fill="none"/><use href="#o-plant" transform="translate(34 143) scale(2.1)"/><path d="M258 134h52v44h-52z" fill="var(--art-wood)"/><path d="M258 156h52M280 145h8M280 167h8" stroke="var(--art-floor)" stroke-width="2.4" fill="none"/><use href="#o-books" transform="translate(264 89) scale(1.45)"/></symbol>
+      <symbol id="art-two" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path d="M0 0h320v240H0z" fill="var(--zg-orange2)"/><path d="M0 170h320v70H0z" fill="var(--art-floor)"/><path d="M0 184h320M0 202h320M0 224h320M60 170v14M190 170v14M280 170v14M20 184v18M140 184v18M250 184v18M90 202v22M210 202v22" stroke="var(--art-floor-line)" stroke-width="1.6" fill="none"/><path d="M0 163h320v7H0z" fill="var(--zg-white)"/><path d="M23 41h96v76H23z" fill="var(--zg-white)"/><path d="M28 46h86v66H28z" fill="var(--art-sky)"/><path d="M28 112v-22.44h13.76v-11.879999999999999h17.2v17.16h15.479999999999999v-21.12h14.620000000000001v13.200000000000001h24.939999999999998v25.080000000000002z" fill="var(--zg-navy3)"/><path d="M71 46v66" stroke="var(--zg-white)" stroke-width="5" fill="none"/><use href="#o-sofa" transform="translate(22 86) scale(3.2)"/><path d="M136 30h62v140h-62z" fill="var(--zg-white)"/><path d="M142 36h50v134h-50z" fill="var(--zg-gray90)"/><path d="M192 36l-20 12v130l20-8z" fill="var(--art-wood)"/><circle cx="177" cy="110" r="2.6" fill="var(--zg-gray40)"/><path d="M221 41h80v66H221z" fill="var(--zg-white)"/><path d="M226 46h70v56H226z" fill="var(--art-sky)"/><path d="M226 102v-19.040000000000003h11.200000000000001v-10.08h14v14.56h12.6v-17.92h11.9v11.200000000000001h20.299999999999997v21.28z" fill="var(--zg-navy3)"/><path d="M261 46v56" stroke="var(--zg-white)" stroke-width="5" fill="none"/><use href="#o-bed" transform="translate(206 90) scale(3.1)"/></symbol>
+      <symbol id="art-building" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path d="M0 0h320v240H0z" fill="var(--art-sky)"/><path d="M20 74a14 14 0 0 1 20-12 18 18 0 0 1 34 4 12 12 0 0 1 14 12H20zM226 42a12 12 0 0 1 16-10 16 16 0 0 1 30 2 11 11 0 0 1 14 12h-60z" fill="var(--zg-white)" opacity=".85"/><path d="M0 200V120h34v-24h36v40h26v64zM232 200v-88h30V84h34v34h24v82z" fill="var(--zg-navy3)"/><path d="M92 30h136v182H92z" fill="var(--zg-white)"/><path d="M92 30h46v182H92z" fill="var(--zg-navy2)"/><path d="M86 24h148v9H86z" fill="var(--zg-gray40)"/><path d="M112 10h28v14h-28z" fill="var(--zg-gray70)"/><path d="M150 44h30v17h-30zM188 44h30v17h-30z" fill="var(--zg-orange3)"/><path d="M104 44h22v17h-22z" fill="var(--zg-blue5)" opacity=".55"/><path d="M146 58h76v9h-76z" fill="var(--zg-orange1)" opacity=".88"/><path d="M154 58v9M166 58v9M178 58v9M190 58v9M202 58v9M214 58v9" stroke="var(--zg-white)" stroke-width="1.6" fill="none"/><path d="M150 72h30v17h-30zM188 72h30v17h-30z" fill="var(--art-sky)"/><path d="M104 72h22v17h-22z" fill="var(--zg-blue5)" opacity=".55"/><path d="M146 86h76v9h-76z" fill="var(--zg-orange1)" opacity=".88"/><path d="M154 86v9M166 86v9M178 86v9M190 86v9M202 86v9M214 86v9" stroke="var(--zg-white)" stroke-width="1.6" fill="none"/><path d="M150 100h30v17h-30zM188 100h30v17h-30z" fill="var(--zg-orange3)"/><path d="M104 100h22v17h-22z" fill="var(--zg-blue5)" opacity=".55"/><path d="M146 114h76v9h-76z" fill="var(--zg-orange1)" opacity=".88"/><path d="M154 114v9M166 114v9M178 114v9M190 114v9M202 114v9M214 114v9" stroke="var(--zg-white)" stroke-width="1.6" fill="none"/><path d="M150 128h30v17h-30zM188 128h30v17h-30z" fill="var(--art-sky)"/><path d="M104 128h22v17h-22z" fill="var(--zg-blue5)" opacity=".55"/><path d="M146 142h76v9h-76z" fill="var(--zg-orange1)" opacity=".88"/><path d="M154 142v9M166 142v9M178 142v9M190 142v9M202 142v9M214 142v9" stroke="var(--zg-white)" stroke-width="1.6" fill="none"/><path d="M150 156h30v17h-30zM188 156h30v17h-30z" fill="var(--zg-orange3)"/><path d="M104 156h22v17h-22z" fill="var(--zg-blue5)" opacity=".55"/><path d="M146 170h76v9h-76z" fill="var(--zg-orange1)" opacity=".88"/><path d="M154 170v9M166 170v9M178 170v9M190 170v9M202 170v9M214 170v9" stroke="var(--zg-white)" stroke-width="1.6" fill="none"/><path d="M100 184h30v28h-30z" fill="var(--zg-gray30)"/><path d="M104 188h10v24h-10zM116 188h10v24h-10z" fill="var(--art-sky)"/><path d="M94 178h42v6H94z" fill="var(--zg-orange1)"/><path d="M150 188h68v24h-68z" fill="var(--zg-gray40)"/><path d="M0 212h320v28H0z" fill="var(--zg-gray40)"/><path d="M0 206h320v8H0z" fill="var(--zg-gray70)"/><path d="M76 228h36M142 228h36M208 228h36M274 228h36" stroke="var(--zg-gray50)" stroke-width="3" fill="none"/><use href="#o-tree" transform="translate(24 146) scale(2.1)"/><use href="#o-tree" transform="translate(240 140) scale(2.3)"/><use href="#o-tree" transform="translate(276 158) scale(1.7)"/></symbol>
+      <symbol id="art-city" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice"><path d="M0 0h1200v320H0z" fill="url(#g-city)"/><path d="M7 11h0M539 76h0M926 57h0M626 43h0M895 14h0M306 60h0M715 71h0M161 72h0M707 50h0M697 4h0M1060 89h0M375 46h0M1151 55h0M255 80h0M117 27h0M358 4h0M353 10h0M660 55h0M98 29h0M660 21h0M1046 71h0M1081 72h0M77 82h0M468 89h0M123 13h0M261 78h0M517 59h0M728 51h0M475 36h0M498 55h0M262 10h0M546 52h0M124 9h0M371 47h0" stroke="var(--zg-white)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="900" cy="226" r="52" fill="var(--zg-orange1)" opacity=".9"/><path d="M-4 320V195h34V246h44V199h38V247h39V194h60V228h39V248h60V224h38V244h56V227h42V231h35V191h36V177h50V244h56V234h57V220h56V245h49V196h50V217h62V249h49V236h35V202h52V242h45V199h58V216h37V203h63V320z" fill="var(--zg-blue4)" opacity=".38"/><path d="M-4 320V239h40V248h73V217h69V240h44V235h67V264h63V266h58V220h70V278h70V273h45V222h57V215h70V227h64V234h61V262h73V223h69V227h43V267h54V240h67V253h45V266h43V320z" fill="var(--zg-navy1)" opacity=".72"/><path d="M40 96h62v224H40z" fill="var(--zg-navy1)"/><path d="M40 96h62v224H40zM92 96h10v224h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M48 110h7M48 123h35M76 136h7M76 149h7M76 162h7M62 175h7M48 188h35M76 201h7M48 214h7M48 227h7M48 240h35" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/><path d="M112 122h62v198H112z" fill="var(--zg-navy1)"/><path d="M112 122h62v198H112zM164 122h10v198h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M120 136h7M120 149h21M134 162h7M148 175h7M134 188h7M148 201h7M134 214h21M120 227h35M134 240h7" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/><path d="M184 96h62v224H184z" fill="var(--zg-navy1)"/><path d="M184 96h62v224H184zM236 96h10v224h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M192 110h35M192 123h21M192 136h21M192 149h7M206 162h7M220 175h7M220 188h7M206 201h21M220 214h7M220 227h7M192 240h7" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/><path d="M1010 118h58v202H1010z" fill="var(--zg-navy1)"/><path d="M1010 118h58v202H1010zM1058 118h10v202h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M1018 132h21M1018 145h7M1018 158h7M1032 171h7M1018 184h7M1018 197h21M1032 210h7M1032 223h7M1018 236h21M1018 249h21" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/><path d="M1078 88h70v232H1078z" fill="var(--zg-navy1)"/><path d="M1078 88h70v232H1078zM1138 88h10v232h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M1086 102h35M1086 115h7M1100 128h21M1086 141h35M1086 154h21M1086 167h21M1086 180h35M1100 193h7M1114 206h7M1086 219h21M1086 232h21M1100 245h21" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/><path d="M1158 130h60v190H1158z" fill="var(--zg-navy1)"/><path d="M1158 130h60v190H1158zM1208 130h10v190h-10z" fill="var(--zg-gray10)" opacity=".45"/><path d="M1166 144h35M1194 157h7M1194 170h7M1180 183h21M1166 196h7M1180 209h7M1166 222h21M1194 235h7M1166 248h7" stroke="var(--zg-orange3)" stroke-width="4.5" fill="none" stroke-dasharray="7" opacity=".85"/></symbol>
     </defs>
   </svg>
 
@@ -3116,6 +3172,7 @@
       <div class="pv-cells">
         <div class="pv-cell pv-cell--wide">
           <p class="pv-label">앱</p>
+          <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
           <div class="pv-stage pv-stage--stack">
             <div class="phones">
               <div class="phone-col">
@@ -3138,14 +3195,14 @@
                   <span class="m-sec"><span class="m-h2">최근 관심있게 보신 방이에요!</span><span class="btn s28 t-lineGray90">더보기</span></span>
                   <span class="m-rooms">
                     <span class="m-room">
-                      <span class="m-photo"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
+                      <span class="m-photo"><svg class="art" aria-hidden="true"><use href="#art-studio"/></svg><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
                       <span class="m-price">42만<span class="m-unit"> / 주</span></span>
                       <span class="m-meta">방 1 · 화장실 1</span>
                       <span class="m-desc">역 도보 5분, 풀옵션 원룸</span>
                       <span class="m-tags"><span class="tag tag-sm tag-blue">4주 이상 할인</span></span>
                     </span>
                     <span class="m-room">
-                      <span class="m-photo alt"><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>성수동</span></span>
+                      <span class="m-photo"><svg class="art" aria-hidden="true"><use href="#art-loft"/></svg><span class="m-loc"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>성수동</span></span>
                       <span class="m-price">57만<span class="m-unit"> / 주</span></span>
                       <span class="m-meta">방 2 · 화장실 1</span>
                       <span class="m-desc">복층 구조, 테라스 있음</span>
@@ -3224,7 +3281,7 @@
                     <span class="m-split"><span class="tag tag-md tag-green">제안 도착</span><span class="m-sub">3일 후 마감</span></span>
                     <span class="m-title">[단지명 C] 101동 1203호</span>
                     <span class="m-box">
-                      <span class="m-split"><span class="m-sub">예상 가격</span><span class="m-hl">✓ 제안 모두 반영됨</span></span>
+                      <span class="m-split"><span class="m-sub">예상 가격</span><span class="m-hl"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check"/></svg>제안 모두 반영됨</span></span>
                       <span class="m-big">매매 <b>9억 2,000 ~ 9억 8,000</b></span>
                     </span>
                   </span>
@@ -3261,6 +3318,7 @@
           <div class="pv-stage pv-stage--stack">
             <div class="screen dhome" role="img" aria-label="직방 웹 홈 화면의 비공식 재현">
               <span class="dh-hero">
+                <svg class="art" aria-hidden="true"><use href="#art-city"/></svg>
                 <span class="dh-head">
                   <img class="dm-logo" src="/logos/zigbang.webp" alt="" width="28" height="28">
                   <span class="dm-acts"><span class="dm-hbtn">로그인 및 회원가입</span><span class="dm-hbtn">중개사무소 가입 및 상품문의</span></span>
@@ -3277,7 +3335,7 @@
                   <span class="dh-card dh-more"><span>더 많은<br><b>부동산 동향</b><br>보러 가기</span></span>
                 </span>
                 <span class="dh-notice">
-                  <span class="dh-nh"><b>공지사항</b><span>더보기 ›</span></span>
+                  <span class="dh-nh"><b>공지사항</b><span>더보기<svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></span></span>
                   <span class="dh-row"><span>[공지] [개인정보 처리방침 개정 안내]</span><span>[날짜]</span></span>
                   <span class="dh-row"><span>[공지] [서비스 이용 약관 개정 안내]</span><span>[날짜]</span></span>
                   <span class="dh-row"><span>[공지] [서비스 점검 안내]</span><span>[날짜]</span></span>
@@ -3323,7 +3381,7 @@
                   </span>
                 </span>
                 <span class="dm-price"><b>시세</b><span>최근</span></span>
-                <span class="dm-zoom"><span><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span>+</span><span>−</span></span>
+                <span class="dm-zoom"><span><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></span></span>
                 <span class="btn dm-cta">역삼동 주변 매물보기</span>
               </span>
             </div>
@@ -3418,6 +3476,7 @@
               </div>
               <p class="kicker">button-gray30 · grayOpacity08 on photo</p>
               <div class="thumb">
+                <svg class="art" aria-hidden="true"><use href="#art-living"/></svg>
                 <span class="thumb-bottom">
                   <button type="button" class="btn s40 t-grayOpacity08">사진 전체보기</button>
                   <button type="button" class="btn s40 t-gray30">저장</button>
@@ -3697,11 +3756,12 @@
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
               <div class="thumb">
-                <span class="thumb-top"><span class="thumb-cap">[매물 사진]</span><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
+                <svg class="art" aria-hidden="true"><use href="#art-building"/></svg>
+                <span class="thumb-top"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
                 <span class="thumb-bottom"><span class="thumb-cap"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg>역삼동</span></span>
               </div>
               <div class="thumb-half">
-                <div class="thumb"></div>
+                <div class="thumb"><svg class="art" aria-hidden="true"><use href="#art-two"/></svg></div>
                 <span class="thumb-half-t">투룸 · 엘리베이터 있음</span>
               </div>
             </div>
@@ -3797,7 +3857,7 @@
           <div class="pv-stage pv-stage--stack">
             <div class="demo">
               <div class="snack">
-                <span class="snack-img"><svg class="ic ic-24" aria-hidden="true"><use href="#i-home"/></svg></span>
+                <span class="snack-img"><svg class="art" aria-hidden="true"><use href="#art-living"/></svg></span>
                 <span class="snack-txt"><span class="snack-t">관심 목록에 담았어요</span><span class="snack-s">관심 탭에서 다시 볼 수 있어요</span></span>
                 <button type="button" class="snack-act">보기</button>
               </div>
