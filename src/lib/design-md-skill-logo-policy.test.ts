@@ -8,12 +8,12 @@ import {
   DESIGN_MD_SKILL,
   DESIGN_MD_STAGE_4_INPUTS,
   DESIGN_MD_TEMPLATE,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
 import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
 import { logoFolderIssues } from "./draft-validator"
-import { markdownSection } from "./markdown-section"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
 import { numberedSteps, stageSection, stepRefs } from "./stage-refs"
 import type { FrontmatterValue } from "./frontmatter"

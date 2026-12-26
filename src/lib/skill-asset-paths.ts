@@ -1,6 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
+// Prompt tests take the section cutter from here, beside the readers.
+export { markdownSection } from "./markdown-section"
+
 // Every repo-relative path under `.claude/` that a test asserts against, plus the
 // one skill-owned asset that deliberately lives outside it (the eval suite), in
 // one place. Deliberately NOT a path builder — the visible literal list is itself

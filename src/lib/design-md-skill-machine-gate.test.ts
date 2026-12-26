@@ -24,7 +24,6 @@ import * as contrastBaseline from "./contrast-baseline"
 import { DESIGN_MD_AGENT_TIERS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
 import { STANDARD_RULES } from "./preview-standard"
-import { markdownSection } from "./markdown-section"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
   STAGED_CELL_OVERFLOW_RULE,
@@ -51,6 +50,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_RULES,
   RESEARCH_COLLECTOR_AGENT,
+  markdownSection,
   readAsAgentReads,
   readPreviewValidator,
   readRepoFile,

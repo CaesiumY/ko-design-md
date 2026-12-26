@@ -72,10 +72,10 @@ import {
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
   RESEARCH_COLLECTOR_AGENT,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
-import { markdownSection } from "./markdown-section"
 
 // Contract tests for board prep's wiring into /design-md: the stage it adds,
 // the package scripts the skill and its reference doc run, and the facts the

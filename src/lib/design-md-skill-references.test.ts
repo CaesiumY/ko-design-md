@@ -1,13 +1,13 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { markdownSection } from "./markdown-section"
 import {
   DESIGN_MD_BOARD_PREP_README,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   DESIGN_MD_STAGE_REFERENCES,
   STAGE_REFERENCE_POINTER,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
   stageReferenceBody,

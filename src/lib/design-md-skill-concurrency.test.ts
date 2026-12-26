@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { captured, defined } from "./defined"
-import { markdownSection } from "./markdown-section"
 import {
   DESIGN_MD_SKILL,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"

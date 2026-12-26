@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import { OUT_OF_SCALE_FONT_NOTE } from "./draft-validator"
-import { markdownSection } from "./markdown-section"
 import {
   DESIGN_MD_STITCH_FORMAT,
   USE_DESIGN_MD_APPLY_GUIDE,
+  markdownSection,
   readRepoFile,
 } from "./skill-asset-paths"
 

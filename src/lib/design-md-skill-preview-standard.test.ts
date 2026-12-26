@@ -2,7 +2,6 @@ import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { captured, defined } from "./defined"
-import { markdownSection } from "./markdown-section"
 import { splitMergedPreview } from "./preview-halves"
 import { STANDARD_RULES, TOGGLE_STATES } from "./preview-standard"
 import { FRAME_CSS_HREF } from "./preview-marks"
@@ -13,6 +12,7 @@ import {
   DESIGN_MD_SKILL,
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
