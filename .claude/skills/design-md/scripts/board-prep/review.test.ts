@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_BOARD_PREP_KB_REVIEW,
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   readRepoFile,
 } from "../../../../../src/lib/skill-asset-paths"
-import { boardValues, decorationColours, reviewShards } from "./review"
+import {
+  boardValues,
+  countRound,
+  decorationColours,
+  reviewShards,
+} from "./review"
 import type { BoardList } from "./board-list"
+import type { ReviewPart } from "./review"
 
 // The board review splits its work by the board, not by a list written into
 // the workflow: one source agent per layer of the value ledger, the value and
@@ -290,5 +297,205 @@ Noto Sans KR. #999999
 
   it("is null when the brief has no section (3)", () => {
     expect(decorationColours("# 보드 명세\n\n## (4) 대체 서체\n")).toBeNull()
+  })
+})
+
+// The merging agent only groups; the numbers people read are counted here.
+// An axis is counted from what its agents found, the totals after grouping.
+describe("countRound", () => {
+  type Severity = "block" | "warn" | "note"
+  const found = (id: string, severity: Severity) => ({ id, severity })
+  const part = (axis: number, more: Partial<ReviewPart> = {}): ReviewPart => ({
+    axis,
+    part: "Main",
+    failed: false,
+    checked: 10,
+    confirmed: 9,
+    not_measured: [],
+    findings: [],
+    ...(axis === 3 ? { rulings: 1 } : {}),
+    ...more,
+  })
+  const clean = [part(1), part(2), part(3), part(4)]
+  const round = (more: object = {}) => ({
+    round: 1,
+    by_board: {},
+    other_owners: [],
+    policy_decisions: [{ same_as_decisions_json: true }],
+    parts: clean,
+    ...more,
+  })
+  const passes = (counted: ReturnType<typeof countRound>) =>
+    counted.axes?.map((a) => a.pass)
+
+  it("passes every axis of a round with no finding", () => {
+    const counted = countRound(round())
+    expect(counted.totals).toEqual({ findings: 0, block: 0, warn: 0, note: 0 })
+    expect(passes(counted)).toEqual([true, true, true, true])
+    expect(counted.axes?.[0]).toEqual({
+      axis: 1,
+      name: "원자료 대조",
+      pass: true,
+      checked: 10,
+      confirmed: 9,
+      blocks: 0,
+      warns: 0,
+      notes: 0,
+      not_measured: [],
+    })
+  })
+
+  it("fails only the axis that blocks, over all its agents", () => {
+    const counted = countRound(
+      round({
+        by_board: { Main: [found("a", "block"), found("b", "warn")] },
+        parts: [
+          part(1),
+          part(2, { findings: [found("b", "warn")] }),
+          part(2, { part: "Open", findings: [found("a", "block")] }),
+          part(3),
+          part(4),
+        ],
+      })
+    )
+    expect(passes(counted)).toEqual([true, false, true, true])
+    expect(counted.axes?.[1]).toMatchObject({
+      checked: 20,
+      confirmed: 18,
+      blocks: 1,
+      warns: 1,
+      notes: 0,
+    })
+    expect(counted.totals).toEqual({ findings: 2, block: 1, warn: 1, note: 0 })
+  })
+
+  it("counts a finding two axes made once in the totals and once an axis", () => {
+    const counted = countRound(
+      round({
+        by_board: { Main: [found("a+b", "block")] },
+        parts: [
+          part(1),
+          part(2, { findings: [found("a", "warn")] }),
+          part(3),
+          part(4, { findings: [found("b", "block")] }),
+        ],
+      })
+    )
+    expect(counted.totals).toEqual({ findings: 1, block: 1, warn: 0, note: 0 })
+    expect(counted.axes?.map((a) => [a.blocks, a.warns])).toEqual([
+      [0, 0],
+      [0, 1],
+      [0, 0],
+      [1, 0],
+    ])
+  })
+
+  it("fails an axis with an agent that did not answer and names that part", () => {
+    const counted = countRound(
+      round({
+        parts: [
+          part(1, { not_measured: ["그림 색"] }),
+          { axis: 1, part: "group-ci", failed: true },
+          part(2),
+          part(3),
+          part(4),
+        ],
+      })
+    )
+    expect(counted.axes?.[0]).toMatchObject({
+      pass: false,
+      checked: 10,
+      not_measured: ["그림 색", "group-ci: 갈래 실패"],
+    })
+    expect(passes(counted)).toEqual([false, true, true, true])
+  })
+
+  it.each([
+    ["a ruling differs", [true, false], false],
+    ["every ruling agrees", [true, true], true],
+  ])("rules the policy axis when %s", (_, same, pass) => {
+    const policy_decisions = same.map((same_as_decisions_json) => ({
+      same_as_decisions_json,
+    }))
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 2 }), part(4)]
+    const counted = countRound(round({ policy_decisions, parts }))
+    expect(passes(counted)).toEqual([true, true, pass, true])
+  })
+
+  it.each([
+    ["the list", undefined],
+    ["every ruling", []],
+    ["one ruling", [{ same_as_decisions_json: true }]],
+  ])("does not pass the policy axis when the file lost %s", (_, kept) => {
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 2 }), part(4)]
+    const counted = countRound(round({ policy_decisions: kept, parts }))
+    expect(passes(counted)).toEqual([true, true, false, true])
+  })
+
+  it("passes the policy axis when there was nothing to rule on", () => {
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 0 }), part(4)]
+    const counted = countRound(round({ policy_decisions: [], parts }))
+    expect(passes(counted)).toEqual([true, true, true, true])
+  })
+
+  // The merging agent copies the parts, so one can be left out or cut short.
+  it("counts a listed part the file lacks as a failed one", () => {
+    const listed = [
+      { axis: 2, part: "Main" },
+      { axis: 2, part: "Open" },
+    ]
+    const counted = countRound(round(), listed)
+    expect(passes(counted)).toEqual([true, false, true, true])
+    expect(counted.axes?.[1]?.not_measured).toEqual(["Open: 갈래 실패"])
+  })
+
+  it.each([undefined, null])("fails a part whose findings are %s", (lost) => {
+    const parts = [{ ...part(1), findings: lost }, ...clean.slice(1)]
+    const counted = countRound(round({ parts }))
+    expect(passes(counted)).toEqual([false, true, true, true])
+    expect(counted.axes?.[0]?.not_measured).toEqual(["Main: 갈래 실패"])
+  })
+
+  it("counts no axis when the parts are no list", () => {
+    expect(countRound(round({ parts: null })).axes).toBeUndefined()
+  })
+
+  it("does not pass an axis no agent answered for", () => {
+    const counted = countRound(round({ parts: clean.slice(1) }))
+    expect(passes(counted)).toEqual([false, true, true, true])
+    expect(counted.axes?.[0]?.not_measured).toEqual(["갈래 결과 없음"])
+  })
+
+  it("counts only the totals of a round the user's corrections made", () => {
+    const counted = countRound({
+      by_board: { Main: [found("u2-01", "block")] },
+      other_owners: [],
+    })
+    expect(counted).toEqual({
+      totals: { findings: 1, block: 1, warn: 0, note: 0 },
+    })
+  })
+
+  it("counts the earlier onboarding's round as its file does", () => {
+    const kb = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_REVIEW))
+    expect(countRound(kb).totals).toEqual(kb.totals)
+    const all = [...Object.values(kb.by_board).flat(), ...kb.other_owners]
+    const parts = [1, 2, 3, 4].map((axis) =>
+      part(axis, {
+        findings: all.filter((f) => [f.axis].flat().includes(axis)),
+        ...(axis === 3 ? { rulings: kb.policy_decisions.length } : {}),
+      })
+    )
+    const counts = (list: Array<Record<string, unknown>> = []) =>
+      list.map(({ axis, pass, blocks, warns, notes }) => ({
+        axis,
+        pass,
+        blocks,
+        warns,
+        notes,
+      }))
+    expect(counts(countRound({ ...kb, parts }).axes as never)).toEqual(
+      counts(kb.axes)
+    )
   })
 })

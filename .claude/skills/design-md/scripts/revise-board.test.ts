@@ -148,6 +148,66 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     expect(run("next").out).toContain("NEXT review 2")
   })
 
+  it("writes the counts of the round into its file, the user's round too", () => {
+    const file = json(review("board-review-1.json"))
+    const part = (axis: number, findings: Array<object> = []) => ({
+      axis,
+      part: axis === 3 ? "policy" : "Main",
+      failed: false,
+      checked: 3,
+      confirmed: 2,
+      not_measured: [],
+      findings,
+    })
+    put(review("board-review-1.json"), {
+      ...file,
+      policy_decisions: [{ id: "dark", same_as_decisions_json: true }],
+      parts: [
+        part(1, [{ id: "r1-1-type-01", severity: "block" }]),
+        part(2, [
+          { id: "r1-2-main-01", severity: "block" },
+          { id: "r1-2-main-02", severity: "block" },
+        ]),
+        { ...part(3), rulings: 1 },
+        part(4),
+      ],
+    })
+    put(review("review-args.json"), {
+      source_parts: [{ k: "Main" }],
+      value_groups: [["Main"]],
+      visual_groups: [["Main"], ["Typography", "Open"]],
+    })
+    const checked = run("check", "--round", "1")
+    expect(checked.out).toContain("TOTALS 3 (block 3, warn 0, note 0)")
+    expect(checked.out).toContain("AXIS 2 값 정본 대조: fail")
+    expect(checked.out).toContain("AXIS 3 정책 대조: pass")
+    // An agent the work list has and the parts lack.
+    expect(checked.out).toContain("AXIS 4 화면 품질: fail")
+    const counted = json(review("board-review-1.json"))
+    expect(counted).toMatchObject(file)
+    expect(counted.totals).toEqual({ findings: 3, block: 3, warn: 0, note: 0 })
+    expect(counted.axes.map((a: { blocks: number }) => a.blocks)).toEqual([
+      1, 2, 0, 0,
+    ])
+
+    run("user", "--boards", "Open", "--say", "더 짧게")
+    expect(run("check", "--round", "2").out).not.toContain("AXIS")
+    expect(json(review("board-review-2.json"))).toMatchObject({
+      totals: { findings: 1, block: 1 },
+    })
+  })
+
+  // A round file written without its parts still goes on: the loop reads the
+  // findings, not the counts.
+  it("says when a review round has no parts to count the axes from", () => {
+    const file = json(review("board-review-1.json"))
+    put(review("board-review-1.json"), { ...file, axes: [{ pass: true }] })
+    const checked = run("check", "--round", "1")
+    expect(checked.status).toBe(0)
+    expect(checked.out).toContain("NO_PARTS")
+    expect(json(review("board-review-1.json"))).not.toHaveProperty("axes")
+  })
+
   it("ends the loop on a round that keeps no blocking finding", () => {
     put(review("board-review-1.json"), {
       round: 1,
