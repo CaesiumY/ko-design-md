@@ -148,6 +148,17 @@ const placed = (piece: string, text: string, upper: string) => {
 const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")
 
 /**
+ * The whole word a name was read in, as a reason tells it, marks and all: a
+ * mark around a name cannot be told from one in it. Nor can a name with a
+ * space in it from the sentence, so the reason says it can be longer.
+ */
+function toldName(text: string, at: number): string {
+  const from = /\S*$/.exec(text.slice(0, at))?.index ?? at
+  const word = /^\S+/.exec(text.slice(from))?.[0] ?? ""
+  return `${word} (띄어 쓴 이름이면 더 길다)`
+}
+
+/**
  * Reads the keys a text names, and the words that read as a key but are none
  * of the ledger's.
  */
@@ -195,8 +206,7 @@ function keyReader(keys: Array<string>) {
         at = start.index + head.length
         continue
       }
-      // Told whole, since the Korean can be part of the name.
-      if (!LIKE_FILE.test(word)) unknown.push(whole)
+      if (!LIKE_FILE.test(word)) unknown.push(toldName(text, start.index))
       at = start.index + word.length
     }
     return { named, unknown }
@@ -214,27 +224,12 @@ function missingFiles(text: string, files: Array<string>): Array<string> {
   const rest = files
     .filter((name) => text.includes(name))
     .sort((a, b) => b.length - a.length)
-    .reduce((left, name) => left.replace(cited(name), "/"), text)
-  return [...rest.matchAll(FILE)].map((m) => m[0])
-}
-
-// What closes a name: a quotation mark or a bracket around it, the path before
-// a file, the punctuation after a key.
-const CLOSED_BEFORE = "[\"'`‘“(\\[{</]"
-const CLOSED_AFTER = "[\"'`’”)\\]}>]|[.,:;](?=\\s|$)"
-
-/**
- * A name as a reason tells it. A space or a mark in a name cannot be told from
- * the sentence, so a name with anything next to it that does not close it is
- * told as one that can be longer.
- */
-function toldName(name: string, text: string, open: "before" | "after") {
-  const beside =
-    open === "before"
-      ? `(?<!^|\\n|${CLOSED_BEFORE})${literal(name)}`
-      : `${literal(name)}(?!\\n|$|${CLOSED_AFTER})`
-  if (!new RegExp(beside, "u").test(text)) return name
-  return `${name} (${open === "before" ? "앞이" : "뒤가"} 더 있는 이름일 수 있다)`
+    .reduce(
+      (left, name) => left.replace(cited(name), "/".repeat(name.length)),
+      text
+    )
+  // The names left out are as long as they were, so a place is the same place.
+  return [...rest.matchAll(FILE)].map((m) => toldName(text, m.index))
 }
 
 /** The texts of the props a quoted name means, a particle after it left out. */
@@ -309,11 +304,9 @@ export function checkFindings(
         `where 의 구절이 ${texts.has(finding.board) ? finding.board : "어느 장에도, 값 정본에도"} 없다: ${finding.where}`
       )
     const evidence = nfc(finding.evidence)
-    const said = `${nfc(finding.where)}\n${evidence}`
-    for (const name of new Set(readKeys(said).unknown))
-      reasons.push(
-        `값 정본에 없는 key 를 든다: ${toldName(name, said, "after")}`
-      )
+    const { unknown } = readKeys(`${nfc(finding.where)} ${evidence}`)
+    for (const name of new Set(unknown))
+      reasons.push(`값 정본에 없는 key 를 든다: ${name}`)
     for (const m of evidence.matchAll(QUOTED)) {
       const [, field = "", prop, text = ""] = m
       const key = readKeys(evidence.slice(0, m.index)).named.at(-1)
@@ -327,9 +320,7 @@ export function checkFindings(
         reasons.push(`값 정본의 ${key} ${field} 에 그 글이 없다: ${quoted}`)
     }
     for (const name of new Set(missingFiles(evidence, files)))
-      reasons.push(
-        `근거로 든 파일이 캐시에 없다: ${toldName(name, evidence, "before")}`
-      )
+      reasons.push(`근거로 든 파일이 캐시에 없다: ${name}`)
     if (reasons.length > 0) dropped.push({ finding, reasons })
     else kept.push(finding)
   }

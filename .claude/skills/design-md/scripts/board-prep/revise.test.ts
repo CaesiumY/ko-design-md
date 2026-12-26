@@ -190,10 +190,6 @@ describe("checkFindings", () => {
       })
     const reasons = (evidence: string) =>
       korean(evidence).dropped.flatMap((d) => d.reasons)
-    const unspaced = (list: Array<string>) =>
-      list.map((reason) =>
-        reason.replace(/ \([앞뒤]. 더 있는 이름일 수 있다\)$/, "")
-      )
 
     it.each([
       "color.gray-본문 과 다르다",
@@ -222,69 +218,53 @@ describe("checkFindings", () => {
       ["color.gray-600과 다르다", "color.gray-600과"],
       ["color.gray-본문-진한 과 다르다", "color.gray-본문-진한"],
       ["color.gray-본 과 다르다", "color.gray-본"],
-      ["토큰color.gray-600 과 다르다", "color.gray-600"],
-      ["GNB의color.gray-600 과 다르다", "color.gray-600"],
+      ["토큰color.gray-600 과 다르다", "토큰color.gray-600"],
+      ["GNB의color.gray-600 과 다르다", "GNB의color.gray-600"],
       ["color.gray-600과logo.png 를 본다", "color.gray-600과logo.png"],
       ["color.bg밝은-1 과 다르다", "color.bg밝은-1"],
-      ["color.gray-500과color.gray-600 이 겹친다", "color.gray-600"],
+      [
+        "color.gray-500과color.gray-600 이 겹친다",
+        "color.gray-500과color.gray-600",
+      ],
     ])(
       "sets aside a finding that names no ledger key: %s",
       (evidence, name) => {
-        expect(unspaced(reasons(evidence))).toEqual([
-          `값 정본에 없는 key 를 든다: ${name}`,
+        expect(reasons(evidence)).toEqual([
+          `값 정본에 없는 key 를 든다: ${name} (띄어 쓴 이름이면 더 길다)`,
         ])
       }
     )
 
-    // Where a name starts or ends is not known when what is next to it can be
-    // part of it.
+    // Only a space can hide where a name starts or ends, so a reason tells the
+    // whole word and says so.
     it.each([
-      [
-        "화면 (2) 목록.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 목록.png (앞이 더 있는 이름일 수 있다)",
-      ],
-      [
-        "다른 화면.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 화면.png (앞이 더 있는 이름일 수 있다)",
-      ],
-      [
-        "color.없는 이름 을 든다",
-        "값 정본에 없는 key 를 든다: color.없는 (뒤가 더 있는 이름일 수 있다)",
-      ],
-      [
-        "로고·a.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: a.png (앞이 더 있는 이름일 수 있다)",
-      ],
-      [
-        "로고@2x.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 2x.png (앞이 더 있는 이름일 수 있다)",
-      ],
-      [
-        "로고–a.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: a.png (앞이 더 있는 이름일 수 있다)",
-      ],
-      [
-        "color.gray·본문 과 다르다",
-        "값 정본에 없는 key 를 든다: color.gray (뒤가 더 있는 이름일 수 있다)",
-      ],
-      [
-        "board-assets/없는.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 없는.png",
-      ],
-      ["그림은 `없는.png` 다", "근거로 든 파일이 캐시에 없다: 없는.png"],
-      [
-        "`color.없는이름`, 표의 key",
-        "값 정본에 없는 key 를 든다: color.없는이름",
-      ],
-      ["color.없는이름.", "값 정본에 없는 key 를 든다: color.없는이름"],
-      ["없는.png 를 본다", "근거로 든 파일이 캐시에 없다: 없는.png"],
-      ["color.없는이름", "값 정본에 없는 key 를 든다: color.없는이름"],
-    ])(
-      "says when a name can be longer than was read: %s",
-      (evidence, reason) => {
-        expect(reasons(evidence)).toEqual([reason])
-      }
-    )
+      ["다른 화면.png 를 본다", "화면.png"],
+      ["로고·a.png 를 본다", "로고·a.png"],
+      ["로고@2x.png 를 본다", "로고@2x.png"],
+      ["McDonald's-logo.png 를 본다", "McDonald's-logo.png"],
+      ["없는.png.bak 를 본다", "없는.png.bak"],
+      ["그림(`없는.png`)이다", "그림(`없는.png`)이다"],
+      ["그림은 `없는.png`.", "`없는.png`."],
+      ["(2)목록.png 를 본다", "(2)목록.png"],
+      ["로고-a.png 와 a.png 를 본다", "a.png"],
+    ])("tells the whole word a missing file is in: %s", (evidence, word) => {
+      expect(reasons(evidence)).toEqual([
+        `근거로 든 파일이 캐시에 없다: ${word} (띄어 쓴 이름이면 더 길다)`,
+      ])
+    })
+
+    it.each([
+      ["color.없는 이름 을 든다", "color.없는"],
+      ["color.gray·본문 과 다르다", "color.gray·본문"],
+      ["color.men's-blue 와 다르다", "color.men's-blue"],
+      ["color.brand>primary 와 다르다", "color.brand>primary"],
+      ["`color.없는이름`, 표의 key", "`color.없는이름`,"],
+      ["color.없는이름.", "color.없는이름."],
+    ])("tells the whole word an unknown key is in: %s", (evidence, word) => {
+      expect(reasons(evidence)).toEqual([
+        `값 정본에 없는 key 를 든다: ${word} (띄어 쓴 이름이면 더 길다)`,
+      ])
+    })
 
     it.each([
       "color.gray-500은 value='#555555'",
@@ -338,11 +318,11 @@ describe("checkFindings", () => {
     })
 
     it.each([
-      ["없는.png를 본다", "없는.png"],
+      ["없는.png를 본다", "없는.png를"],
       ["없는.png 와 없는.png", "없는.png"],
       ["로고-b.png 를 본다", "로고-b.png"],
       ["새-logo.png 를 본다", "새-logo.png"],
-      ["없는.png와logo.png를 본다", "없는.png"],
+      ["없는.png와logo.png를 본다", "없는.png와logo.png를"],
       ["logo.png.svg 를 본다", "logo.png.svg"],
       ["logo.png.SVG 를 본다", "logo.png.SVG"],
       ["logo.png.Jpg 를 본다", "logo.png.Jpg"],
@@ -350,8 +330,8 @@ describe("checkFindings", () => {
     ])(
       "sets aside a finding that cites a missing file: %s",
       (evidence, name) => {
-        expect(unspaced(reasons(evidence))).toEqual([
-          `근거로 든 파일이 캐시에 없다: ${name}`,
+        expect(reasons(evidence)).toEqual([
+          `근거로 든 파일이 캐시에 없다: ${name} (띄어 쓴 이름이면 더 길다)`,
         ])
       }
     )
