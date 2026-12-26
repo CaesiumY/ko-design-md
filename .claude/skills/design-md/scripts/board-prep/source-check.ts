@@ -343,6 +343,7 @@ const tidy = (css: string) =>
     .replace(/\s+/g, " ")
     .replace(/ ?([{}();:,>!…]) ?/g, "$1")
     .replace(/;+}/g, "}")
+    .replace(/\.{3}/g, "…")
     .replace(/;*…;*/g, "…")
     .trim()
     .toLowerCase()
@@ -445,7 +446,7 @@ function evidenceProblem(
       if (!left.includes(condition)) return false
       left = left.replace(condition, "")
     }
-    return /^(?:[\s,;/]|and)*$/.test(left)
+    return /^(?:[\s,;/]|and|@media)*$/.test(left)
   }
   if (conditions.some(fits)) return null
   const stands = conditions

@@ -235,6 +235,7 @@ describe("judge", () => {
     ["a later rule of an @media", "0 6px", ".crumb { margin: 0 6px }", WIDE],
     ["the rule outside it", "0 8px", ".crumb{margin:0 8px}", undefined],
     ["a long rule cut with …", "#00508f", ":root{…--zone:#00508F…}", undefined],
+    ["a long rule cut with ...", "9px", ":root{...--top:9px}", undefined],
     ["a cut rule's last line", "9px", ":root{… --top:9px}", undefined],
     [
       "a declaration another's name ends with",
@@ -301,6 +302,7 @@ describe("judge", () => {
       ).step
     expect(step()).toBe("blocked")
     expect(step("print")).toBe("fix")
+    expect(step("@media print")).toBe("fix")
   })
 
   it.each([

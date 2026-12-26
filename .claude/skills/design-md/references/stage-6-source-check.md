@@ -14,13 +14,13 @@ On a resumed run, first see that the newest review is of this draft: `ls -t draf
 
    It writes `board-prep/source-check.json`: `lines` (each line of the draft with a mark, and each item of `## Known Gaps`), `sheets` (the kept originals under `board-prep/styles/`, with their addresses and pages) and `unread` (the stylesheets that could not be read, and why). Each line names its `section` and `part` (the component, or the frontmatter map it stands in). Lines answered by an earlier call keep their answer.
 
-2. For each line whose `result` is empty, search the originals for the value the line says is not known, and write the answer into that line with `Edit`:
+2. For each line whose `result` is empty, and each `찾음` line whose value the user has since chosen otherwise, search the originals for the value the line says is not known, and write the answer into that line with `Edit`:
 
    - `"result": "찾음"`: an original has it. Put every value of the line into `found` as `{"value": "48px", "rule": ".pager a{width:48px;height:48px}", "media": "@media (max-width:768px)", "file": "board-prep/styles/{hash}.css"}`.
      - Copy `rule` from the file, selector included, and copy `value` as the rule writes it. In a long rule, write `…` for the declarations you leave out: `:root{…--zone:#00508f…}`.
      - `media` is the `@media` or `@container` line the rule stands under, and the `media` the sheet itself has in `sheets`, when either is there. Leave it out when neither is; `check` tells you when one is missing.
      - When a rule says `var(--x)`, give the rule that sets `--x` its value, and name the rule that uses it in `note`.
-   - `"result": "없음"`: you searched the originals and none has it, or the line is about something a stylesheet cannot say (a published guideline, an app screen, a page that was not collected). A value the user chose, by an approved decision or at the Stage 7 checkpoint, is 없음 too, whatever the site has: say in `note` that it was chosen. Otherwise say what you searched for.
+   - `"result": "없음"`: you searched the originals and none has it, or the line is about something a stylesheet cannot say (a published guideline, an app screen, a page that was not collected). A value the user chose, by an approved decision or at the Stage 7 checkpoint, is `없음` too, whatever the site has: begin `note` with `chosen:`, as Stage 7 counts these apart. Otherwise say what you searched for.
    - `"result": "읽지 못함"`: the stylesheet that would have it is listed under `unread`. Give its address and the reason in `note`. One sheet that could not be read does not excuse the other lines: search the originals first.
 
    How to search: a minified stylesheet is one long line, so print matches, not lines, such as `grep -oE '[^{}]*\.pager[^{}]*\{[^}]*\}' board-prep/styles/*.css` from the entry cache. Do not read a whole stylesheet. Take the selector words from the pages' records (`board-prep/collect/*.json`, `probe.components`). Look for what a computed style does not show: `:hover`, `:focus`, `:active`, `:disabled` and error classes, rules inside `@media`, sizes that a class sets, and custom properties. A rule is the answer only when it styles the part the line speaks of.
@@ -44,6 +44,6 @@ Exit codes:
    1. Build the colour table again, so a colour found in the originals has a row: remove it with `rm -f "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"`, then run the command of Stage 5b, which now takes `review-source.json` too.
    2. Dispatch 6a as written there: `source_check_path` is now `review-source.json`, and `prior_review_path` is the last review as always, so what that review left open is not lost. Then run 6a2 and its machine retries.
    3. Dispatch 6b once. Do not go back to 6a on its verdict: Stage 7 shows it.
-   4. Do steps 1 to 3 of this section again for the new draft. The check sends a draft back only once (it sees that `review-{N}.json` is newer than `review-source.json`), so it now ends at 0 once every line is answered, and a value still marked unknown is shown at Stage 7.
+   4. Do steps 1 to 3 of this section again for the new draft. The check does not send back a draft that was reviewed after `review-source.json` was written, so it now ends at 0 once every line is answered, and a value still marked unknown is shown at Stage 7.
 
 What an original is, what it lacks, and how to hand a part of one to an agent (say it is an excerpt, and name the original): 「스타일시트 원본」 in `.claude/skills/design-md/references/board-prep-research.md`.
