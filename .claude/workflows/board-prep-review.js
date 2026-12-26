@@ -291,6 +291,7 @@ const sourcing = parallel(
         label: "source:" + part.k,
         phase: "원자료 대조",
         ...TIER.read,
+        agentType: "board-prep-web",
         schema: RET,
       }).then(tag(1, part.k))
   )
@@ -302,6 +303,7 @@ const valuing = parallel(
         label: "value:" + group.join("+"),
         phase: "값 정본 대조",
         ...TIER.read,
+        agentType: "board-prep-files",
         schema: RET,
       }).then(tag(2, group.join("+")))
   )
@@ -310,6 +312,7 @@ const policing = agent(policyPrompt, {
   label: "policy",
   phase: "정책 대조",
   ...TIER.deep,
+  agentType: "board-prep-files",
   schema: POLICY_RET,
 }).then(tag(3, "policy"))
 const viewing = parallel(
@@ -319,6 +322,7 @@ const viewing = parallel(
         label: "visual:" + group.join("+"),
         phase: "화면 품질",
         ...TIER.read,
+        agentType: "board-prep-files",
         schema: RET,
       }).then(tag(4, group.join("+")))
   )
@@ -359,7 +363,13 @@ const merged = await agent(
 3. 축별 통과: 원자료 대조는 block 0 이고 실패한 갈래가 없으면 통과. 값 정본 대조와 화면 품질은 block 0 이고 실패한 갈래가 없으면 통과. 정책 대조는 block 0 이고 decisions 의 same_as_decisions_json 이 모두 true 면 통과. 실패(failed)한 갈래가 있는 축은 pass 를 false 로 두고 not_measured 에 그 갈래를 적는다. 재지 않은 것은 통과가 아니다.
 4. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "axes": [{"axis", "name", "pass", "checked", "confirmed", "blocks", "warns", "notes", "not_measured": []}], "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로], "missing_decisions": [], "totals": {"findings", "block", "warn", "note"}}. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
 쓴 뒤 다시 열어 JSON 으로 읽히는지 확인한다. 이 파일 밖에는 아무것도 쓰지 않는다. 가운뎃점 문자를 쓰지 않는다.${EXTRA}`,
-  { label: "merge", phase: "지적 합치기", ...TIER.read_low, schema: MERGE_RET }
+  {
+    label: "merge",
+    phase: "지적 합치기",
+    ...TIER.read_low,
+    agentType: "board-prep-files",
+    schema: MERGE_RET,
+  }
 )
 
 return { round: N, agents: brief, merged }

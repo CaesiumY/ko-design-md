@@ -46,5 +46,11 @@ return await agent(
 
 그 밖의 파일은 열지 않는다. 숫자를 지어내지 않는다. 그림을 열지 못했으면 code 를 빈 글로 둔다.
 돌려줄 것: code, wrote(쓴 파일의 경로).`,
-  { label: "env-check", phase: "환경 시험", ...TIER.probe, schema: RET }
+  {
+    label: "env-check",
+    phase: "환경 시험",
+    ...TIER.probe,
+    agentType: "board-prep-files",
+    schema: RET,
+  }
 )

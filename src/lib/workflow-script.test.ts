@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
 import {
+  agentTypeProblems,
   brandNames,
   checkWorkflowScript,
   unnamedWorkflowCalls,
@@ -1039,5 +1040,42 @@ describe("workflowNamesIn", () => {
     ].join("\n")
     expect(workflowNamesIn(prose)).toEqual([])
     expect(unnamedWorkflowCalls(prose)).toHaveLength(2)
+  })
+})
+
+describe("agentTypeProblems", () => {
+  const typed = (type: string) =>
+    script(`return await agent('x', { phase: '뽑기', ...TIER.read${type} })`)
+  const found = (source: string) => agentTypeProblems(source, ["files", "web"])
+
+  it("catches an agent call that names no agent type", () => {
+    expect(found(typed(""))).toEqual([
+      expect.stringMatching(/^line \d+: agent\(\) has no agentType/),
+    ])
+  })
+
+  it("catches a type no definition answers to", () => {
+    expect(found(typed(", agentType: 'shell'"))).toEqual([
+      expect.stringMatching(/agentType "shell" is not one of files, web/),
+    ])
+  })
+
+  it("passes a known type, and one of two picked by a condition", () => {
+    expect(found(typed(", agentType: 'files'"))).toEqual([])
+    expect(found(typed(", agentType: args.web ? 'web' : 'files'"))).toEqual([])
+  })
+
+  it.each([
+    ["one branch of a condition", "args.web ? 'shell' : 'files'", /"shell"/],
+    ["a value the script does not spell out", "args.type", /not written out/],
+    [
+      "a second type, which wins",
+      "'files', agentType: 'web'",
+      /more than once/,
+    ],
+  ])("catches %s", (_what, value, message) => {
+    expect(found(typed(`, agentType: ${value}`))).toEqual([
+      expect.stringMatching(message),
+    ])
   })
 })

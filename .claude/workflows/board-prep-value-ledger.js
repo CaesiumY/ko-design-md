@@ -77,6 +77,7 @@ ${layer.task}
       label: "ledger:" + layer.name,
       phase: "값 정본",
       ...TIER.read,
+      agentType: "board-prep-files",
       schema: RET,
     }
   ).then((r) => ({ name: layer.name, ...(r || { failed: true }) }))

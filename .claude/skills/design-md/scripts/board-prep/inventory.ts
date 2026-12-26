@@ -12,6 +12,9 @@ import type { InventoryEntry } from "./plan"
 /** Where the list is written, relative to the entry cache. */
 export const INVENTORY_FILE = "board-prep/inventory.json"
 
+/** Where board prep's agents put working files, such as a cropped picture. */
+export const SCRATCH_DIR = "board-prep/tmp"
+
 /**
  * The forward-slash path, relative to `root`, of every file under it, sorted.
  * A link counts as what it points at.
@@ -29,11 +32,16 @@ export function filesUnder(root: string): Array<string> {
 
 /**
  * Every file under `root`, sorted by its forward-slash path relative to
- * `root`. The list's own file (`INVENTORY_FILE`) is left out.
+ * `root`. The list's own file (`INVENTORY_FILE`) and the agents' working
+ * files (`SCRATCH_DIR`) are left out.
  */
 export function listFiles(root: string): Array<InventoryEntry> {
   return filesUnder(root)
-    .filter((path) => path !== INVENTORY_FILE)
+    .filter(
+      (path) =>
+        path !== INVENTORY_FILE &&
+        !path.toLowerCase().startsWith(`${SCRATCH_DIR}/`)
+    )
     .map((path) => {
       const bytes = readFileSync(join(root, path))
       return {

@@ -297,6 +297,16 @@ export const DESIGN_MD_AGENT_PATHS = [
   PREVIEW_HTML_REVIEWER_AGENT,
 ] as const
 
+// The agent types the board prep workflows run as, one per set of tools.
+export const BOARD_PREP_FILES_AGENT = ".claude/agents/board-prep-files.md"
+export const BOARD_PREP_WEB_AGENT = ".claude/agents/board-prep-web.md"
+export const BOARD_PREP_BROWSER_AGENT = ".claude/agents/board-prep-browser.md"
+export const BOARD_PREP_AGENT_PATHS = [
+  BOARD_PREP_FILES_AGENT,
+  BOARD_PREP_WEB_AGENT,
+  BOARD_PREP_BROWSER_AGENT,
+] as const
+
 export const SKILLS_DIR = ".claude/skills"
 
 // Which project skills leave this repo and which never do. `skill-distribution.
@@ -386,6 +396,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   USE_DESIGN_MD_SKILL_DIR,
   USE_DESIGN_MD_EVALS,
   ...DESIGN_MD_AGENT_PATHS,
+  ...BOARD_PREP_AGENT_PATHS,
 ] as const
 
 export function readRepoFile(path: string): string {

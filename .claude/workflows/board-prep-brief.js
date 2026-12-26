@@ -79,5 +79,11 @@ ${args.report ? "- " + D + "/" + args.report + ": 조사 리포트. 값 정본�
 BLOCK 줄이 있으면 그 줄이 말하는 대로 boards.json 이나 decisions.json 을 고치고 다시 돌린다(최대 3번). 통과하면 같은 폴더에 artboards.json 과 layout.json 이 생긴다.
 한국어로 쓰고 가운뎃점 문자를 쓰지 않는다. 웹, 내장 브라우저는 열지 않는다. 값 정본은 고치지 않는다.
 돌려줄 것: decisions(결정 수), boards(장 수), judge_boards(판단 등급 장 수), check_last_line(마지막 실행의 마지막 출력 줄).`,
-  { label: "board-brief", phase: "보드 명세", ...TIER.deep, schema: RET }
+  {
+    label: "board-brief",
+    phase: "보드 명세",
+    ...TIER.deep,
+    agentType: "board-prep-files",
+    schema: RET,
+  }
 )

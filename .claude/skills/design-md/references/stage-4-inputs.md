@@ -2,7 +2,7 @@
 
 ### Workflow check, before Stage 4a
 
-Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once, right after the cache exists, that this session can run one. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
+Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once per session that this session can run one: right after the cache exists, or, in a session that picks up an interrupted run with a board prep workflow still to call, before the first of those calls. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
 
 ### Stage 4a — Logo asset resolution
 
@@ -66,7 +66,7 @@ Every entry runs board prep; nothing turns it off. Read `.claude/skills/design-m
 - `board-prep/collect/{name}-{width}.json` — each public page from `source_urls`, opened at each width, with its computed colours, type, fonts, radii, shadows, transitions and component styles counted;
 - `board-prep/collect/{name}-{width}.png` — the page's capture, as far as the document scrolls, for every page the collection finished (a collection made before captures were kept has none); the screen boards are drawn and reviewed against it. A page that shows no text and no picture, or cannot be captured, is a failure and is opened again by the next call;
 - `board-prep/collect/done.json` — written last; a call that finds every page in it skips the collection, so a resumed run does not collect again. A page that asks for a security program to be installed is listed apart under `set_aside`, without a record, and is not the brand's;
-- `board-prep/inventory.json` — every file in the entry cache with its size and SHA-256, written after the collection and the crawl have both finished;
+- `board-prep/inventory.json` — every file in the entry cache except itself and the agents' working files (`board-prep/tmp/`), with its size and SHA-256, written after the collection and the crawl have both finished;
 - `board-prep/research/design.json` — the research design (the angles to read and the claims of absence to re-check), written once its paths are checked; a call that finds it skips the design;
 - `board-prep/research/round-{n}/` — one research round: the claim files of its extractors, `bundles.json` (the refute workflow's args, written once every claim file is there), the clusters and verdicts under `verify/`, and `adopted.json`, the adoption table, written last. From the second round on, `angles.json` holds the round's tasks. After adoption the gap check leaves `gaps-draft.json`, and `gaps.json`, the decision on the next round (and the tasks left when the limit stopped it, which also go to `board-prep/research/leftover.json` for the research report), written last. A call that finds a round's `bundles.json`, `adopted.json` or `gaps.json` skips that step of the round;
 - `board-prep/ledger/tokens.json` — the value ledger: each value with its grade, layer, evidence ids and public address, copied from the adopted facts, checked against the facts it cites, and written last; a call that finds it skips the step.

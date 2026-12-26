@@ -10,8 +10,8 @@ import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { INVENTORY_FILE, filesUnder, listFiles } from "./inventory"
 
-// The file list research design reads: every file under the entry cache with
-// its size and SHA-256, so a later step can tell which file it read and
+// The file list research design reads: the files collected under the entry cache with
+// each one's size and SHA-256, so a later step can tell which file it read and
 // whether it changed. The digests below are the published SHA-256 test
 // vectors for "" and "abc", not values computed by the code under test.
 
@@ -19,12 +19,18 @@ const root = mkdtempSync(join(tmpdir(), "board-prep-inventory-"))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 describe("board-prep file inventory", () => {
-  it("lists every file with its size and hash, by forward-slash path", () => {
+  it("lists the collected files with their size and hash, by forward-slash path", () => {
     mkdirSync(join(root, "crawl", "pages"), { recursive: true })
     mkdirSync(join(root, "board-prep", "collect"), { recursive: true })
     writeFileSync(join(root, "crawl", "pages", "b.md"), "abc")
     writeFileSync(join(root, "a.txt"), "")
     writeFileSync(join(root, "board-prep", "collect", "x-375.json"), "abc")
+    // An agent's working file is not something the run collected.
+    mkdirSync(join(root, "board-prep", "tmp"))
+    writeFileSync(join(root, "board-prep", "tmp", "crop.png"), "abc")
+    // The path check ignores case, so a folder it would block is not listed.
+    mkdirSync(join(root, "board-prep", "TMP"), { recursive: true })
+    writeFileSync(join(root, "board-prep", "TMP", "crop.png"), "abc")
     // The list's own file is not part of the list.
     writeFileSync(join(root, INVENTORY_FILE), "stale")
 

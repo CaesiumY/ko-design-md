@@ -3,10 +3,12 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-prep/board-list"
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
+import { SCRATCH_DIR } from "../../.claude/skills/design-md/scripts/board-prep/inventory"
 import { PICTURE_TABLE } from "../../.claude/skills/design-md/scripts/board-prep/pictures"
 import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
 import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
 import {
+  BOARD_PREP_AGENT_PATHS,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
   BOARD_PREP_BRIEF_WORKFLOW,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
@@ -25,6 +27,7 @@ import {
   readRepoFile,
 } from "./skill-asset-paths"
 import {
+  agentTypeProblems,
   brandNames,
   checkWorkflowScript,
   unnamedWorkflowCalls,
@@ -92,6 +95,19 @@ const brands = () => [
     })
     .filter((b) => !WORD_SLUGS.includes(b.toLowerCase())),
 ]
+
+const agentTypes = () =>
+  Object.fromEntries(
+    BOARD_PREP_AGENT_PATHS.map((path) => {
+      const frontmatter = /^---\n([\s\S]*?)\n---/.exec(readRepoFile(path))?.[1]
+      const field = (key: string) =>
+        new RegExp(`^${key}: (.+)$`, "m").exec(frontmatter ?? "")?.[1]
+      return [
+        field("name") ?? path,
+        { path, frontmatter, tools: field("tools")?.split(", ") ?? [] },
+      ]
+    })
+  )
 
 describe("/design-md saved workflows", () => {
   it("has saved scripts to check", () => {
@@ -289,12 +305,23 @@ describe("/design-md saved workflows", () => {
 
   // Run with a stand-in for `agent`, so what is held is the prompt each agent
   // gets, not the text of the script.
-  async function promptsOf(path: string, args: object) {
-    const prompts: Record<string, string> = {}
-    const agent = (prompt: string, { label }: { label: string }) => {
-      prompts[label] = prompt
-      return Promise.resolve(null)
+  type Call = {
+    label: string
+    phase: string
+    agentType: string
+    prompt: string
+  }
+  async function callsOf(path: string, args: object, answer: object | null) {
+    const calls: Array<Call> = []
+    const agent = (prompt: string, options: Omit<Call, "prompt">) => {
+      calls.push({ ...options, prompt })
+      return Promise.resolve(answer)
     }
+    const pipeline = <TItem, TFirst, TSecond>(
+      items: Array<TItem>,
+      first: (item: TItem) => Promise<TFirst>,
+      second: (value: TFirst, item: TItem) => Promise<TSecond>
+    ) => Promise.all(items.map(async (i) => second(await first(i), i)))
     const parallel = (jobs: Array<() => Promise<null>>) =>
       Promise.all(jobs.map((job) => job()))
     const body = readRepoFile(path).replace(/^export const meta/m, "const meta")
@@ -302,6 +329,7 @@ describe("/design-md saved workflows", () => {
       "args",
       "agent",
       "parallel",
+      "pipeline",
       "phase",
       `return (async () => {${body}\n})()`
     )
@@ -309,10 +337,16 @@ describe("/design-md saved workflows", () => {
       { dir: "/cache", repo: "/repo", ...args },
       agent,
       parallel,
+      pipeline,
       () => {}
     )
-    return prompts
+    return calls
   }
+
+  const promptsOf = async (path: string, args: object) =>
+    Object.fromEntries(
+      (await callsOf(path, args, null)).map((c) => [c.label, c.prompt])
+    )
 
   it("points the artboard agents at the picture table the skill writes", async () => {
     const prompts = await promptsOf(BOARD_PREP_ARTBOARDS_WORKFLOW, {
@@ -390,5 +424,119 @@ describe("/design-md saved workflows", () => {
       )
     )
     expect(problems).toEqual([])
+  })
+
+  it("runs every agent as a type that lists its tools", () => {
+    const types = Object.keys(agentTypes())
+    expect(
+      scripts().flatMap(({ file, source }) =>
+        agentTypeProblems(source, types).map((p) => `${file}: ${p}`)
+      )
+    ).toEqual([])
+  })
+
+  // The tier table is where an agent's model and effort come from, so a type
+  // that set its own would be a second place to change them.
+  it("lists the tools of every type and leaves the model and effort to the tiers", () => {
+    for (const { path, frontmatter, tools } of Object.values(agentTypes())) {
+      expect(tools, path).not.toEqual([])
+      expect(frontmatter, path).not.toMatch(/^(?:model|effort):/m)
+    }
+  })
+
+  // The file list and the path check leave this folder out of the research
+  // material, so a definition that names another would let working files in.
+  it("sends every type's working files to the folder the scripts leave out", () => {
+    for (const path of BOARD_PREP_AGENT_PATHS)
+      expect(readRepoFile(path), path).toContain(`\`${SCRATCH_DIR}/\``)
+  })
+
+  const BOARD = { name: "Home", n: 1, title: "홈", changed_keys: ["a"] }
+  const EVERY_ARG = {
+    round: 1,
+    today: "2026-01-01",
+    angles: [
+      { id: "a", focus: "색", layer: "웹", files: ["a.md"], double_read: true },
+    ],
+    bundles: [{ key: "b", title: "색", claims: 1, sources: [] }],
+    absence: [true, false].map((browser) => ({
+      bundle: "b",
+      file: `b-${browser}.json`,
+      claims: ["없다"],
+      related: [],
+      browser,
+    })),
+    lenses: REFUTE_LENSES,
+    layer_names: ["웹"],
+    layers: [{ name: "웹", task: "색" }],
+    judge_boards: [BOARD],
+    read_boards: [BOARD],
+    source_parts: [{ k: "웹", keys: ["a"], sources: ["https://a.test"] }],
+    value_groups: [["Home"]],
+    visual_groups: [["Home"]],
+    policy_boards: ["Home"],
+    summary_boards: ["Home"],
+    screen_boards: ["Home"],
+    interactive_boards: ["Home"],
+    fix_ledger: true,
+    fix_decisions: true,
+  }
+  const everyCall = async () =>
+    (
+      await Promise.all(
+        scripts().map(({ file }) =>
+          callsOf(`${WORKFLOWS_DIR}/${file}`, EVERY_ARG, {})
+        )
+      )
+    ).flat()
+
+  // Every phase has its own agent calls, so a phase the stand-in args do not
+  // reach is a call the check below would pass over.
+  it("reaches every phase with the stand-in args", async () => {
+    const written = scripts().flatMap(({ source }) =>
+      [...source.matchAll(/\bphase: (?:"([^"]+)"|'([^']+)'),/g)].map(
+        (m) => m[1] ?? m[2]
+      )
+    )
+    const reached = (await everyCall()).map((c) => c.phase)
+    expect(written.length).toBeGreaterThan(0)
+    expect(written.filter((phase) => !reached.includes(phase ?? ""))).toEqual(
+      []
+    )
+  })
+
+  // This compares names only. Whether a session serves the browser tools under
+  // this server name, and expands the wildcard, shows only in a real run.
+  it("gives every agent the tools its prompt names", async () => {
+    const types = agentTypes()
+    const missing = (await everyCall()).flatMap(
+      ({ label, agentType, prompt }) => {
+        const named: Array<string> =
+          prompt.match(
+            /\b(?:Read|Write|Edit|Bash|Grep|Glob|WebFetch|WebSearch)\b/g
+          ) ?? []
+        if (prompt.includes("resize_window"))
+          named.push("mcp__Claude_Browser__*")
+        return [...new Set(named)]
+          .filter((tool) => !types[agentType]?.tools.includes(tool))
+          .map((tool) => `${label}: ${agentType} has no ${tool}`)
+      }
+    )
+    expect(missing).toEqual([])
+  })
+
+  // Some of these prompts ask for live pages without naming a web tool, which
+  // the check above does not see, and none names ToolSearch. A session may hold
+  // WebFetch and the browser tools back until ToolSearch loads them.
+  it("lets the agents that open live pages again load and use the web tools", async () => {
+    const types = agentTypes()
+    const live = (await everyCall()).filter(({ label }) =>
+      /^(?:refute|absence|source):/.test(label)
+    )
+    expect(new Set(live.map((c) => c.label.split(":")[0])).size).toBe(3)
+    for (const { label, agentType } of live)
+      expect(types[agentType]?.tools, label).toEqual(
+        expect.arrayContaining(["ToolSearch", "WebFetch"])
+      )
   })
 })

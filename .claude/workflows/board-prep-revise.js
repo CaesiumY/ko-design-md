@@ -185,6 +185,7 @@ const ledgerFixing = args.fix_ledger
       label: "fix:ledger",
       phase: "값 정본 고치기",
       ...TIER.judge,
+      agentType: "board-prep-files",
       schema: LEDGER_RET,
     })
   : null
@@ -193,6 +194,7 @@ const decisionsFixing = args.fix_decisions
       label: "fix:decisions",
       phase: "결정 고치기",
       ...TIER.judge,
+      agentType: "board-prep-files",
       schema: DECISIONS_RET,
     })
   : null
@@ -205,6 +207,7 @@ const judging = parallel(
         label: "revise:" + board.name,
         phase: "아트보드 고치기(판단)",
         ...TIER.judge,
+        agentType: "board-prep-files",
         schema: BOARD_RET,
       }).then((r) => ({ name: board.name, ...(r || { failed: true }) }))
   )
@@ -216,6 +219,7 @@ const reading = parallel(
         label: "revise:" + board.name,
         phase: "아트보드 고치기(읽기)",
         ...TIER.read,
+        agentType: "board-prep-files",
         schema: BOARD_RET,
       }).then((r) => ({ name: board.name, ...(r || { failed: true }) }))
   )
