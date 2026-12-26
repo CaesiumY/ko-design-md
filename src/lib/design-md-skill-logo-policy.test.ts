@@ -15,6 +15,7 @@ import { LOGO_TAKEDOWNS, TAKEDOWN_REF } from "./logo-takedowns"
 import { logoFolderIssues } from "./draft-validator"
 import { markdownSection } from "./markdown-section"
 import { readFrontmatter as readEntryFrontmatter } from "./frontmatter"
+import { numberedSteps, stageSection, stepRefs } from "./stage-refs"
 import type { FrontmatterValue } from "./frontmatter"
 
 const ROOT = process.cwd()
@@ -165,25 +166,20 @@ describe("/design-md logo policy", () => {
     )
     expect(issue.rule).toBe("logo-png-file")
     const fix = issue.fix
-    const step = new RegExp(
-      `${DESIGN_MD_STAGE_4_INPUTS.replace(/\./g, "\\.")}, Stage (\\w+) step (\\d+)`
-    ).exec(fix)
-    expect(
-      step,
-      `the logo-png-file fix must name ${DESIGN_MD_STAGE_4_INPUTS}`
-    ).not.toBeNull()
-    const [, stage, n] = step!
-    const body = readRepoFile(DESIGN_MD_STAGE_4_INPUTS)
-      .split(new RegExp(`^### Stage ${stage} — `, "m"))
-      .at(1)
-    expect(
-      body,
-      `the reference must keep its Stage ${stage} heading`
-    ).toBeDefined()
-    expect(
-      body?.split(/^#{2,3} /m)[0],
-      `Stage ${stage} must keep a step ${n}`
-    ).toMatch(new RegExp(`^${n}\\. `, "m"))
+    const named = `${DESIGN_MD_STAGE_4_INPUTS}, `
+    const step = defined(
+      stepRefs(fix).find((r) => fix.slice(0, r.at).endsWith(named)),
+      `the logo-png-file fix naming a step of ${DESIGN_MD_STAGE_4_INPUTS}`
+    )
+    const stage = defined(step.stage, "the stage that step is in")
+    const steps = numberedSteps(
+      stageSection(readRepoFile(DESIGN_MD_STAGE_4_INPUTS), stage)
+    )
+    for (const n of step.steps)
+      expect(
+        [...steps.keys()],
+        `Stage ${stage} must keep a step ${n}`
+      ).toContain(n)
 
     // draft-validator.test.ts pins that a PNG logo URL is blocked as logo-png.
     for (const rule of ["logo-png", "logo-png-file"])

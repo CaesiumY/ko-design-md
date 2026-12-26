@@ -55,6 +55,7 @@ import {
   readPreviewValidator,
   readRepoFile,
 } from "./skill-asset-paths"
+import { numberedSteps, stageRefs, stageSection } from "./stage-refs"
 
 // Contract tests pinning the /design-md machine-gate WIRING: each one holds
 // something the skill prose says — a threshold, a rule id, a command, a file
@@ -1012,11 +1013,12 @@ describe("/design-md machine gates", () => {
     // Scoped to the step, not the stage: the page checks name the theme and the
     // fallback paragraph names the board, so a stage-wide match would stay
     // green with the cross-check deleted (see the dark-swap anchor note).
-    const step =
-      /^\d+\. \*\*Design-board cross-check[\s\S]*?(?=^\d+\. )/m.exec(
-        stage12
-      )?.[0] ?? ""
-    expect(step, "the cross-check must be its own numbered step").not.toBe("")
+    const step = defined(
+      [...numberedSteps(stage12).values()].find((s) =>
+        /^\d+\. \*\*Design-board cross-check/.test(s)
+      ),
+      "the cross-check as a numbered step of its own"
+    )
     // It runs for a board the skill built too, which leaves no
     // design_board_paths behind: its approval file is the trigger.
     const trigger = step.slice(0, step.indexOf("otherwise"))
@@ -1027,16 +1029,19 @@ describe("/design-md machine gates", () => {
     // not hold the thing is the exact defect this step exists to end, so the
     // pointer is checked here instead of being left to a reader who will
     // believe it.
-    const pointer = /see \*\*([^*]+)\*\* in (Stage \d+)/.exec(step)
-    if (pointer === null)
-      throw new Error(
-        "the step must name the heading stating the WHERE blind spot, and the stage that holds it"
-      )
-    const [, heading, stage] = pointer
-    const named = markdownSection(skill, `## ${stage} —`)
+    const pointer = defined(
+      /see \*\*([^*]+)\*\* in (Stage \S+)/.exec(step),
+      "the heading stating the WHERE blind spot, and the stage that holds it"
+    )
+    const heading = captured(pointer, 1)
+    const stage = defined(
+      stageRefs(captured(pointer, 2))[0],
+      "the stage that holds the heading"
+    )
+    const named = stageSection(skill, stage)
     expect(
       () => markdownSection(named, `### ${heading}`),
-      `the step says "${heading}" is in ${stage}, but no such heading is there`
+      `the step says "${heading}" is in Stage ${stage}, but no such heading is there`
     ).not.toThrow()
   })
 

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { captured } from "./defined"
+import { captured, defined } from "./defined"
 import { markdownSection } from "./markdown-section"
 import {
   DESIGN_MD_SKILL,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
+import { numberedSteps, stageRefs, stageSection, stepRefs } from "./stage-refs"
+import type { StepRef } from "./stage-refs"
 
 // Wiring of the places the /design-md skill runs at the same time: where the
 // share image (OG) starts, where the skill waits for it, and which file carries
@@ -22,15 +24,10 @@ function exitFileOf(text: string): string | undefined {
   return /echo \$\? > "?([^"\s;]+)/.exec(text)?.[1]
 }
 
-// The heading a stage reference such as `Stage 8`, `Stage 9a3` or a bare `6a2`
-// points at: `## Stage 8 —` for a stage, `### Stage 4b —` or `### 9a3. ` below it.
-function stageHeading(ref: string): RegExp {
-  const m = /^(?:Stage )?(\d+)([a-z]\d*)?$/.exec(ref)
-  if (m === null) throw new Error(`${ref} is not a stage reference`)
-  const [, n, sub = ""] = m
-  return sub === ""
-    ? new RegExp(`^## Stage ${n} —`, "m")
-    : new RegExp(`^### (Stage ${n}${sub} —|${n}${sub}\\. )`, "m")
+// The step a sentence names right after `lead`: the 4 of `alongside step 4`.
+function stepAfter(text: string, lead: string): number | undefined {
+  return stepRefs(text).find((r) => text.slice(0, r.at).endsWith(lead))
+    ?.steps[0]
 }
 
 describe("/design-md concurrent places", () => {
@@ -118,30 +115,24 @@ describe("/design-md concurrent places", () => {
     const head10 = stage10.slice(0, fence)
     const stage11 = markdownSection(text, "## Stage 11 —")
     for (const prose of [head10, stage11]) {
-      // A bare number takes only the sub-stage letters the skill uses, so
-      // units such as `90s` or `2x` are not read as stage names.
-      const named = [
-        ...prose.matchAll(/\bStage (\d+)([a-z]\d*)?\b/g),
-        ...prose.matchAll(/(?<!Stage )\b(\d+)([a-c]\d*)\b/g),
-      ]
+      const named = stageRefs(prose)
       expect(named.length).toBeGreaterThan(0)
-      for (const [whole] of named)
-        expect(text, whole).toMatch(stageHeading(whole))
+      for (const ref of named)
+        expect(() => stageSection(text, ref), ref).not.toThrow()
     }
 
-    const stage8 = markdownSection(text, "## Stage 8 —")
-    const steps = new Map<number, string>()
-    for (const m of stage8.matchAll(
-      /^(\d+)\. [\s\S]*?(?=^\d+\. |(?![\s\S]))/gm
-    ))
-      steps.set(Number(m[1]), m[0])
-    const reruns = [...stage11.matchAll(/Stage 8 step (\d+) command/g)]
+    const steps = numberedSteps(markdownSection(text, "## Stage 8 —"))
+    const ofStage8 = stepRefs(stage11).filter((r) => r.stage === "8")
+    const namesCommand = (r: StepRef) =>
+      stage11.startsWith(" command", r.at + r.text.length)
+    const reruns = ofStage8.filter(namesCommand)
     expect(
       reruns.length,
       "Stage 11 must say which step reruns the build"
     ).toBeGreaterThan(0)
-    for (const [whole, n] of reruns)
-      expect(steps.get(Number(n)), whole).toContain("pnpm build:og")
+    for (const { text: whole, steps: named } of reruns)
+      for (const n of named)
+        expect(steps.get(n), whole).toContain("pnpm build:og")
     // Any other step Stage 11 reruns, alone or as a range, comes before the
     // build. The token check is among them, since it is what sends a draft
     // without tokens back to Stage 6, and so is the step that places the cache
@@ -150,11 +141,9 @@ describe("/design-md concurrent places", () => {
     if (buildStep === undefined)
       throw new Error("Stage 8 must hold the build as a numbered step")
     const rerun = new Set<number>()
-    for (const m of stage11.matchAll(
-      /Stage 8 steps? (\d+)(?: to (\d+))?\b(?! command)/g
-    )) {
-      const [whole, from, to = from] = m
-      for (let n = Number(from); n <= Number(to); n++) {
+    for (const ref of ofStage8.filter((r) => !namesCommand(r))) {
+      const whole = ref.text
+      for (const n of ref.steps) {
         expect(steps.has(n), `${whole} names step ${n}`).toBe(true)
         expect(n, `${whole} runs after the build`).toBeLessThan(buildStep[0])
         rerun.add(n)
@@ -175,11 +164,7 @@ describe("/design-md concurrent places", () => {
   // pointers have to land on the steps that open the page and stop the server.
   it("sends the request-only check of Stage 12 alongside the browser steps", () => {
     const stage12 = markdownSection(skillText(), "## Stage 12 —")
-    const steps = new Map<number, string>()
-    for (const m of stage12.matchAll(
-      /^(\d+)\. [\s\S]*?(?=^\d+\. |(?![\s\S]))/gm
-    ))
-      steps.set(Number(m[1]), m[0])
+    const steps = numberedSteps(stage12)
     const endpoint = [...steps.values()].find((s) =>
       /curl [^\n]*\/services\/\{slug\}\/llms\.txt/.test(s)
     )
@@ -188,16 +173,17 @@ describe("/design-md concurrent places", () => {
         "Stage 12 must hold the llms.txt request as a numbered step"
       )
 
-    const start = /alongside step (\d+)/.exec(endpoint)?.[1]
-    expect(
-      start,
-      "the request must say which browser step it starts with"
-    ).toBeDefined()
-    expect(steps.get(Number(start))).toContain("preview_start")
+    const start = defined(
+      stepAfter(endpoint, "alongside "),
+      "the browser step the request starts with"
+    )
+    expect(steps.get(start)).toContain("preview_start")
 
-    const read = /before step (\d+)/.exec(endpoint)?.[1]
-    expect(read, "the request must say where its result is read").toBeDefined()
-    expect(steps.get(Number(read))).toContain("Stop the dev server")
+    const read = defined(
+      stepAfter(endpoint, "before "),
+      "the step the request's result is read before"
+    )
+    expect(steps.get(read)).toContain("Stop the dev server")
   })
 
   // The must-not list defers to this table for what may overlap, so every stage
@@ -211,10 +197,13 @@ describe("/design-md concurrent places", () => {
       "the table must list the concurrent places"
     ).toBeGreaterThan(0)
     for (const row of rows) {
-      const named = [...row.matchAll(/\bStage (\d+)([a-z]\d*)?/g)]
+      const named = stageRefs(row)
       expect(named.length, `${row} names no stage`).toBeGreaterThan(0)
-      for (const [whole] of named)
-        expect(text, `the table names ${whole}`).toMatch(stageHeading(whole))
+      for (const ref of named)
+        expect(
+          () => stageSection(text, ref),
+          `the table names ${ref}`
+        ).not.toThrow()
     }
   })
 })
