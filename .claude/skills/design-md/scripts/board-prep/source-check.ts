@@ -340,10 +340,10 @@ export const draftHash = (draft: string): string =>
 const tidy = (css: string) =>
   css
     .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\.{3}/g, "…")
     .replace(/\s+/g, " ")
     .replace(/ ?([{}();:,>!…]) ?/g, "$1")
     .replace(/;+}/g, "}")
-    .replace(/\.{3}/g, "…")
     .replace(/;*…;*/g, "…")
     .trim()
     .toLowerCase()
