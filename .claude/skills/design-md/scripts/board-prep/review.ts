@@ -153,8 +153,9 @@ const AXIS_NAMES = new Map([
  * the totals and one in each axis. What was not measured does not pass: the
  * parts are a copy the merging agent made, so a `listed` one that is missing
  * and one without its findings count as failed, and the policy axis fails when
- * the file holds fewer rulings than its agent made. One finding left out of a
- * part, or a number copied wrong, goes unseen.
+ * the file does not hold as many rulings as its agent made. A finding left
+ * out of a part, or a severity, a ruling or a number copied wrong, can go
+ * unseen.
  */
 export function countRound(
   round: CountedRound,
