@@ -662,9 +662,9 @@
     .journey {
       position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
       padding: 22px 12px; border-radius: 16px; text-align: center;
-      background: linear-gradient(96deg, var(--bs-red-bg) 0%, var(--bs-red-weak) 100%);
+      background: linear-gradient(96deg, color-mix(in oklab, var(--bs-coral-bg) 75%, transparent) 0%, color-mix(in oklab, var(--bs-background-layer2) 75%, transparent) 100%);
     }
-    .journey::before { content: ""; position: absolute; top: 31px; left: 14%; right: 14%; height: 2px; background: var(--bs-red-weak); }
+    .journey::before { content: ""; position: absolute; top: 31px; left: 14%; right: 14%; height: 2px; background: var(--bs-coral-weak); }
     .jn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
     .jn-x {
       width: 18px; height: 18px; border-radius: var(--bs-lg); background: var(--bs-red-normal);
@@ -759,7 +759,7 @@
       background: var(--bs-static-black); color: var(--bs-static-white); font-size: 13px; line-height: 18px; white-space: nowrap;
     }
     .hm-partner { background: var(--lit-partner-bg); color: var(--lit-partner-fg); padding: 28px 32px; text-align: center; font-size: 14px; line-height: 21px; }
-    .hm-foot { padding: 40px 32px 56px; }
+    .hm-foot { padding: 58px 32px 104px; }
     .hm-foot-in { max-width: 958px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
     .hm-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 32px; }
     .hm-col { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
@@ -784,6 +784,7 @@
     @media (max-width: 767px) {
       .pick-img { height: 56px; }
       .hm-title { font-size: 36px; line-height: 41px; }
+      .hm-foot { padding-top: 40px; }
     }
     @media (max-width: 720px) {
       .hero { padding-top: 28px; padding-bottom: 40px; }
