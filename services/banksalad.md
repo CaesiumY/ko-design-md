@@ -1076,7 +1076,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
                    저작권 13 / 20 · 500 legacy-gray-400 · 제휴 띠 14 / 21
 ```
 
-히어로 알약의 흰 글자 대비는 약 2.44:1, 홈 대출 버튼은 약 3.53:1 이다 [src:2].
+히어로 알약의 흰 글자 대비는 약 2.44:1, 라이트의 홈 대출 버튼은 약 3.53:1 이다 [src:2].
 
 ## Do's and Don'ts
 
@@ -1126,7 +1126,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 
 ## Known Gaps
 
-- **대비 미달 5건(계산값)** — 라이트 주 버튼의 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 홈 대출 버튼 흰 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
+- **대비 미달 5건(계산값)** — 라이트 주 버튼의 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 라이트 홈 대출 버튼의 흰 글자 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
 - **다크 범위** — 다크 값은 셸 번들에만 있고 앱 번들 넷에는 다크 블록이 없으며, 웹 방문자에게는 켜지지 않는다 [src:1] [src:15] [src:16] [src:17] [src:18]. 옛 층 다크값은 frontmatter 에 실은 여섯(`white-900` · `gray-050` · `gray-100` · `gray-200` · `gray-400` · `gray-550`)과 `green-200`·`shadow-white-000`·`spacing-gray-000`·`black-000` 을 확인했고, 나머지 표는 뽑지 않았다 [src:1]. ≈ 홈 셸을 강제 다크로 렌더하면 히어로 파스텔은 다크값이 없어 그대로 남는다 — 제품 다크 화면이 아니다(캡처 관찰 · 공개 출처 없음).
 - **status 의미 미확인** — status-* 를 쓰는 화면이 관측되지 않았다(렌더 관찰 · 공개 출처 없음). 보장분석의 파랑 금액은 `{colors.status-positive}` 와 값이 같지만, `--semantic-color-light-blue-normal` 변수를 직접 쓴다(렌더 DOM 관찰) [src:4].
 - **미측정 컴포넌트** — 입력·체크·스위치·바텀시트·모달·토스트는 CSS 단서(`focus:border-green-strong`, `data-[checked]:bg-green-normal`, `focus-visible:ring-2`)만 있고 치수를 재지 않았다. 서브셋 woff2 가 `ss01` · `ss07` 을 실제로 담는지도 확인하지 못했다 [src:1].
