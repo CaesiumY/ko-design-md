@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOL preview</title>
-  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the "H" is taken off the hotel's sign and the coordinates are rounded
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the "H" is taken off the hotel's sign and the numbers in its shapes are rounded
 
 MIT License
 
@@ -80,7 +80,7 @@ SOFTWARE
       --nol-opacity-black-5: oklch(0.000 0.000 0.0 / 0.05);
 
       /* 그라디언트 (gradients: brand-border) */
-      --nol-gradient-brand: linear-gradient(90deg, oklch(0.729 0.142 243.3) 0%, oklch(0.630 0.162 268.7) 33%, var(--nol-nol-blue) 66%, oklch(0.548 0.208 297.4) 100%);
+      --nol-gradient-brand: linear-gradient(90deg, var(--art-blue) 0%, oklch(0.630 0.162 268.7) 33%, var(--nol-nol-blue) 66%, var(--art-violet) 100%);
 
       /* elevation */
       --nol-shadow-1: 0 0 8px oklch(0 0 0 / 0.05);
@@ -1480,8 +1480,8 @@ SOFTWARE
     }
 
     /* 흰 순위 숫자가 놓이는 바탕이라 다섯 색 모두 어둡게 둔다 */
-    .tcard .media.is-masks { background: color-mix(in oklab, var(--art-violet) 72%, var(--nol-neutral-main)); }
-    .tcard .media.is-violin { background: color-mix(in oklab, var(--art-blue) 28%, var(--nol-primary-presshover-strong3)); }
+    .tcard .media.is-masks { background: color-mix(in oklab, var(--art-violet) 60%, var(--nol-neutral-main)); }
+    .tcard .media.is-violin { background: color-mix(in oklab, color-mix(in oklch, var(--art-blue) 60%, var(--nol-primary-presshover-strong3)) 55%, var(--nol-neutral-main)); }
     .tcard .media.is-mic { background: color-mix(in oklab, var(--nol-accent-main) 80%, var(--nol-neutral-main)); }
     .tcard .media.is-guitar { background: color-mix(in oklab, var(--nol-star) 35%, var(--nol-membership-gold-main)); }
     .tcard .media.is-coaster { background: color-mix(in oklab, var(--nol-membership-platinum-main) 85%, var(--nol-neutral-main)); }
@@ -2506,10 +2506,11 @@ SOFTWARE
         <path d="M24.4 6.8C24.8 6.8 25.1 6.5 25.1 6.1C25.1 5.8 24.8 5.5 24.4 5.5C24 5.5 23.7 5.8 23.7 6.1C23.7 6.5 24 6.8 24.4 6.8ZM20.7 10.5C20.7 10.9 20.4 11.2 20 11.2C19.6 11.2 19.3 10.9 19.3 10.5C19.3 10.2 19.6 9.9 20 9.9C20.4 9.9 20.7 10.2 20.7 10.5ZM16.3 14.9C16.3 15.3 16 15.6 15.6 15.6C15.3 15.6 15 15.3 15 14.9C15 14.5 15.3 14.2 15.6 14.2C16 14.2 16.3 14.5 16.3 14.9ZM14.4 16.8C14.4 17.1 14.1 17.4 13.8 17.4C13.4 17.4 13.1 17.1 13.1 16.8C13.1 16.4 13.4 16.1 13.8 16.1C14.1 16.1 14.4 16.4 14.4 16.8ZM18.1 13.1C18.5 13.1 18.8 12.8 18.8 12.4C18.8 12 18.5 11.7 18.1 11.7C17.8 11.7 17.5 12 17.5 12.4C17.5 12.8 17.8 13.1 18.1 13.1ZM23.2 8C23.2 8.4 22.9 8.7 22.5 8.7C22.2 8.7 21.9 8.4 21.9 8C21.9 7.7 22.2 7.4 22.5 7.4C22.9 7.4 23.2 7.7 23.2 8Z" fill="#321B41"/>
         <path d="M20.3 8.3C20.2 8.2 20.1 8.1 20.1 8L24.3 3.7C24.5 3.8 24.6 3.8 24.7 3.9C24.8 4.1 24.9 4.2 25 4.3L20.7 8.6C20.6 8.5 20.4 8.4 20.3 8.3ZM15.7 12.3C15.7 12.4 15.8 12.5 15.8 12.6C15.7 12.5 15.7 12.5 15.6 12.5L11.3 16.7C11.4 16.8 11.4 17 11.6 17.1C11.7 17.2 11.8 17.3 11.9 17.3L16.2 13.1C16.2 13 16.1 12.9 16.1 12.8C16.1 12.9 16.2 12.9 16.3 13L20.6 8.7C20.5 8.6 20.4 8.4 20.3 8.3C20.2 8.2 20.1 8.1 19.9 8.1L15.7 12.3Z" fill="#F9C23C"/>
       </symbol>
-      <symbol id="scene-hotel"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-hotel" x="20%" y="39%" width="60%" height="44%"/></symbol>
-      <symbol id="scene-house"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-house" x="20%" y="39%" width="60%" height="44%"/></symbol>
-      <symbol id="scene-island"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-island" x="20%" y="39%" width="60%" height="44%"/></symbol>
-      <symbol id="scene-tent"><rect width="100%" height="100%" fill="var(--art-sky)"/><g fill="var(--art-sun)"><circle cx="22%" cy="16%" r="1%"/><circle cx="46%" cy="26%" r="1.4%"/><circle cx="72%" cy="13%" r="1%"/><circle cx="86%" cy="30%" r="1.2%"/><circle cx="14%" cy="38%" r="1.2%"/></g><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-tent" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="art-hills" viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></symbol>
+      <symbol id="scene-hotel"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><use href="#art-hills" width="100%" height="100%"/><use href="#art-hotel" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-house"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><use href="#art-hills" width="100%" height="100%"/><use href="#art-house" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-island"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><use href="#art-hills" width="100%" height="100%"/><use href="#art-island" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-tent"><rect width="100%" height="100%" fill="var(--art-sky)"/><g fill="var(--art-sun)"><circle cx="22%" cy="16%" r="1%"/><circle cx="46%" cy="26%" r="1.4%"/><circle cx="72%" cy="13%" r="1%"/><circle cx="86%" cy="30%" r="1.2%"/><circle cx="14%" cy="38%" r="1.2%"/></g><use href="#art-hills" width="100%" height="100%"/><use href="#art-tent" x="20%" y="39%" width="60%" height="44%"/></symbol>
       <symbol id="scene-masks"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-masks" x="22%" y="20%" width="56%" height="44%"/></symbol>
       <symbol id="scene-violin"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-violin" x="22%" y="20%" width="56%" height="44%"/></symbol>
       <symbol id="scene-mic"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-mic" x="22%" y="20%" width="56%" height="44%"/></symbol>
