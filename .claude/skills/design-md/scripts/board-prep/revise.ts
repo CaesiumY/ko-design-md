@@ -148,13 +148,14 @@ const placed = (piece: string, text: string, upper: string) => {
 const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")
 
 /**
- * The whole word a name was read in, as a reason tells it, marks and all: a
- * mark around a name cannot be told from one in it. Nor can a name with a
- * space in it from the sentence, so the reason says it can be longer.
+ * The whole word a name was read in (the words, when a known name up to `end`
+ * holds a space), as a reason tells it, marks and all: a mark around a name
+ * cannot be told from one in it. Nor can a name with a space in it from the
+ * sentence, so the reason says it can be longer.
  */
-function toldName(text: string, at: number): string {
+function toldName(text: string, at: number, end = at): string {
   const from = /\S*$/.exec(text.slice(0, at))?.index ?? at
-  const word = /^\S+/.exec(text.slice(from))?.[0] ?? ""
+  const word = text.slice(from, end) + (/^\S*/.exec(text.slice(end))?.[0] ?? "")
   return `${word} (띄어 쓴 이름이면 더 길다)`
 }
 
@@ -320,7 +321,7 @@ export function checkFindings(
         : [String(entry[field as keyof typeof entry] ?? "")]
       if (quoted !== "" && !held.some((h) => norm(nfc(h)).includes(quoted)))
         reasons.push(
-          `값 정본의 ${read.key} ${field} 에 그 글이 없다: ${quoted}, 인용한 이름은 ${toldName(evidence, read.at)}`
+          `값 정본의 ${read.key} ${field} 에 그 글이 없다: ${quoted}, 인용한 이름은 ${toldName(evidence, read.at, read.at + read.key.length)}`
         )
     }
     for (const name of new Set(missingFiles(evidence, files)))

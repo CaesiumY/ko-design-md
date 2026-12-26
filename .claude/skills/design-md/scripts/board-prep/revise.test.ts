@@ -307,6 +307,7 @@ describe("checkFindings", () => {
       ["color.gray-500·본문 value='#999999'", "color.gray-500·본문"],
       ["color.본문색-2 value='#999999'", "color.본문색-2"],
       ["`color.gray-500`의 value='#999999'", "`color.gray-500`의"],
+      ["색은 color.메인 파랑의 value='#999999'", "color.메인 파랑의"],
     ])(
       "tells the whole word a quoted key was read in: %s",
       (evidence, word) => {
