@@ -2455,9 +2455,9 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
       continue
     }
-    const unused = BLOCKED_SPEC_KEYS.get(key)
-    if (unused) {
-      issues.push(block("unused-spec-key", "frontmatter", unused))
+    const blocked = BLOCKED_SPEC_KEYS.get(key)
+    if (blocked) {
+      issues.push(block("unused-spec-key", "frontmatter", blocked))
       continue
     }
     const stack = fontSrcStack(key)
