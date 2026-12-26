@@ -2163,8 +2163,8 @@ describe("validateDraft — official spec linter", () => {
   })
 
   // The linter reports only the keys it does not know, so a key it starts to
-  // accept drops its block with no other test failing. The list is read from
-  // the installed package because the package does not export it.
+  // accept can lose its block with every other test passing. The list is read
+  // from the installed package because the package does not export it.
   it("accounts for every schema key the pinned linter knows and the catalog does not", () => {
     const outsideCatalog: Partial<
       Record<string, { severity: ValidationIssue["severity"]; reason: string }>
@@ -2181,7 +2181,7 @@ describe("validateDraft — official spec linter", () => {
       omitted: {
         severity: "warn",
         reason:
-          "it silences linter warnings on absent sections, which the gate does not relay",
+          "it silences linter reports of absent sections, which the gate does not relay",
       },
       motion: {
         severity: "block",

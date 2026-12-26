@@ -2023,9 +2023,10 @@ const RETIRED_FRONTMATTER_KEYS: ReadonlyMap<string, string> = new Map([
   ],
 ])
 
-// Keys the spec has a place for and this catalog keeps out of the frontmatter.
-// The official linter accepts them, so no `spec-schema-key` block covers them.
-const UNUSED_SPEC_KEYS: ReadonlyMap<string, string> = new Map([
+// Spec keys an entry must not write in the frontmatter. The official linter
+// accepts them, so no `spec-schema-key` block covers them. A spec key that is
+// neither here nor a catalog key only warns.
+const BLOCKED_SPEC_KEYS: ReadonlyMap<string, string> = new Map([
   [
     "motion",
     `${MOTION_HOME} Move the values there and delete the frontmatter key.`,
@@ -2454,7 +2455,7 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
       continue
     }
-    const unused = UNUSED_SPEC_KEYS.get(key)
+    const unused = BLOCKED_SPEC_KEYS.get(key)
     if (unused) {
       issues.push(block("unused-spec-key", "frontmatter", unused))
       continue
