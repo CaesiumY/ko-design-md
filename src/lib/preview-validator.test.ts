@@ -3089,6 +3089,21 @@ describe("validatePreviewPair — dark variant swap anchors", () => {
       '<p class="a">L</p><template data-theme-variant="dark"><script>1</script><p class="a">D</p></template>',
       false,
     ],
+    [
+      "the dark element one level deeper, inside a wrapper of another tag",
+      '<p class="cap">L</p><template data-theme-variant="dark"><div><p class="cap">D</p></div></template>',
+      true,
+    ],
+    [
+      "the light element one level deeper, inside a wrapper of another tag",
+      '<div><p class="cap">L</p></div><template data-theme-variant="dark"><p class="cap">D</p></template>',
+      true,
+    ],
+    [
+      "the dark element one level deeper, inside a classless wrapper of its own tag",
+      '<div class="demo">L</div><template data-theme-variant="dark"><div><div class="demo">D</div></div></template>',
+      false,
+    ],
   ]
   it.each(MARKUP)("%s → blocks: %s", (_label, body, blocks) => {
     const html = mergedFile(body)

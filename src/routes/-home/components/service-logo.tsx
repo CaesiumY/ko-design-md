@@ -68,9 +68,9 @@ export function ServiceLogo({
   }
 
   if (logo && !failed) {
-    const original = localLogoPath(logo)
-    const picked = pickLogoSrc(original, size, logoCopies)
-    const src = copyFailed ? original : picked
+    const catalogLogo = localLogoPath(logo)
+    const picked = pickLogoSrc(catalogLogo, size, logoCopies)
+    const src = copyFailed ? catalogLogo : picked
     return (
       <img
         src={src}
@@ -81,7 +81,7 @@ export function ServiceLogo({
         width={size}
         height={size}
         onError={() => {
-          if (!copyFailed && picked !== original) {
+          if (!copyFailed && picked !== catalogLogo) {
             setCopyFailed(true)
             return
           }
