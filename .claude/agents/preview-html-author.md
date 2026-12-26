@@ -397,8 +397,8 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 - **No character in an icon's place.** No text symbol (`⌕`) and no emoji, unless the
   design.md says the brand's screen uses one there.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
-  and keep one drawing style across the preview. When that style is drawn in one brand-like colour,
-  change it to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
+  and keep one drawing style across the preview. When the set is drawn in a single accent
+  colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
   hide it or make it hard to read. Leave out any signature or text drawn into a file. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
   in the brand's colours.
@@ -408,8 +408,8 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   and `<use>`).
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
   beside it. Strip scripts, metadata and unused ids from a file before you inline it. Shapes from
-  outside come only from `art_dir`. Name each file you used in your reply: the final report hands
-  them on for `NOTICE`.
+  outside come only from `art_dir`. Name each file you used in your reply, and
+  say for each whether you changed its shapes or colours: the final report hands both on for `NOTICE`.
 - **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
   `그림은 대체 그림` or `아이콘과 그림은 대체 그림`, naming the kinds you replaced. When a named kind also
   has the brand's originals in it, put `일부` in front (`일부 아이콘과 그림은 대체 그림`).

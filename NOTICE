@@ -201,8 +201,8 @@ MIT, ISC, Apache-2.0 or CC0, in place of a brand's originals, and icons a
 brand itself publishes under one of those licences. Each set keeps its own
 licence. Write one unindented line per preview and set: the slug, the set
 and its address, the licence, the copyright line, "modified" when the
-shapes were changed (recoloured, cropped, simplified), and the path of the
-licence text.
+shapes were changed (recoloured, cropped, simplified), and, except for a
+CC0 set, the path of the licence text.
 
 MIT, ISC and Apache-2.0 ask that their text travel with every copy, so the
 full text of each set's licence is kept in this repository as
