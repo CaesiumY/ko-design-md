@@ -136,7 +136,10 @@ describe("markedLines", () => {
     "굵기는 미확인이다",
     "포인트 색은 ≈ `oklch(0.62 0.18 250)`",
     "`#00508F` (≈ `oklch(0.42 0.13 250)`) 는 가정이다",
-    "`#00508F` ≈ `oklch(0.42 0.13 250)` 보드 판독, 공개 출처 없음",
+    "`#00508F` ≈ `oklch(0.42 0.13 250)` 보드 판독",
+    "`#00508F` ≈ `oklch(0.42 0.13 250)`, 공개 출처 없음",
+    "`#00508F` (≈ `oklch(0.42 0.13 250)`) 캡처에서 읽음",
+    "primary: oklch(0.716 0.165 240)   # ≈ #00AEFF (렌더)",
     "`#00508F` (≈ `oklch(0.42 0.13 250)`), 높이 ≈ 48px",
     "무슨 서체인지 모른다",
     "(no published elevation system; observed shadows are minimal)",
@@ -151,6 +154,7 @@ describe("markedLines", () => {
     "가정을 위한 서비스다",
     "이 값을 다른 화면에도 가정하지 않는다",
     "확인 버튼은 파란색이다",
+    "공개 출처는 브랜드 가이드다",
     "브랜드 블루 `#00508F` (≈ `oklch(0.42 0.13 250)`) [src:3]",
     "| hovered | #df751f27 ≈ `oklch(0.672 0.159 53 / 0.15)` |",
     "그늘은 `rgba(0, 0, 0, 0.1)` (≈ oklch(0 0 0 / 0.1))",
@@ -538,6 +542,19 @@ describe("sheetsOfRecords", () => {
         error: "HTTP 404",
       },
     ])
+  })
+
+  it("publishes only an address that serves the sheet's text", () => {
+    const row = (kind: string, url: string) => ({ kind, url, file: CSS })
+    const { sheets } = sheetsOfRecords([
+      record("https://a.test/", [
+        row("file", "data:text/css,a{gap:1px}"),
+        row("style", "https://a.test/"),
+        row("rules", "https://a.test/"),
+        row("file", "https://a.test/a.css"),
+      ]),
+    ])
+    expect(sheets[0]?.published).toEqual(["https://a.test/a.css"])
   })
 
   it("keeps a sheet's media only while every page narrows it", () => {

@@ -185,7 +185,7 @@ This makes the doc machine-extractable for downstream LLMs reading the catalog �
 ## Halt conditions
 
 - All 10 sections present in fixed order.
-- Every concrete fact (colors, components, spacing values, screen descriptions) traces to a `[src:N]` citation in research.md, OR carries a value from `source_check_path` and cites its page, OR is marked with `≈` per the inferred-value rule above.
+- Every concrete fact (colors, components, spacing values, screen descriptions) traces to a `[src:N]` citation in research.md, OR carries a value from `source_check_path` and cites the address that item says to cite, OR is marked with `≈` per the inferred-value rule above.
 - Frontmatter has all required keys with valid values per `references/rubric-design.md` Item 1.
 - If a distinct public design system name exists, optional `design_system_name` preserves it and `name` remains the Korean company/brand display name.
 - No `TODO`, no placeholder text, no marketing copy.

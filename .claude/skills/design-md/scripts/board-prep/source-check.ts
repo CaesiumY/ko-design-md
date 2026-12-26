@@ -34,7 +34,7 @@ export const AUTHOR_MARKS = [
 // "가정 간편식" too, and not before a particle such as 의 or 에서.
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
-  /추정|판독|공개\s*출처\s*없/,
+  /추정|판독|캡처에서|공개\s*출처\s*없/,
   /(?<![가-힣])가정(?=$|[^가-힣]|값|치|으로|이[가-힣]|[인일임입]|하(?!지(?!만))|[한할함합해했]|[되된될됨됐돼])/,
   /확인(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)|확인할\s*수\s*없/,
   /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)/,
@@ -46,10 +46,10 @@ const MARKS: ReadonlyArray<RegExp> = [
   /\bno (?:published|public|observed)\b|\bnot (?:observed|confirmed|surfaced)\b/i,
 ]
 // A colour written beside its conversion, `#00508F` (≈ `oklch(…)`), as the
-// catalog asks, or the other way round: there ≈ is about the rounding, not the
-// value.
+// catalog asks, or a token with nothing but its hex after it: there ≈ is about
+// the rounding, not the value.
 const CONVERTED =
-  /oklch\([^)]*\)[`*)]*\s*[#(]?\s*≈\s*`?#[0-9a-f]{3,8}\b|(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl)a?\([^)]*\))[`*)]*\s*\(?\s*≈\s*`?oklch\([^)]*\)/gi
+  /oklch\([^)]*\)[`*)]*\s*[#(]?\s*≈\s*`?#[0-9a-f]{3,8}[`)]*$|(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl)a?\([^)]*\))[`*)]*\s*\(?\s*≈\s*`?oklch\([^)]*\)/gi
 const isMarked = (text: string) => {
   const said = text.replace(CONVERTED, "")
   return MARKS.some((mark) => mark.test(said))
