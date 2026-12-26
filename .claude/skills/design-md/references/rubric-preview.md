@@ -190,12 +190,16 @@ Emit each as e.g. ``{"severity":"warn","section":"kyobobook — device mock","fi
 Stand-in art is an icon or picture drawn in place of the brand's original. The rule is
 `.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap.
 
+A tile where the brand's own screen shows a multicolour drawing (a service or category menu) is a picture
+spot, not an icon spot. A row marked `picture` in `index.md` says so, and so may the design.md.
+
 The HTML does not say where a shape came from. Judge the gaps marked *(needs the index)* by `index.md` in
 `art_dir`, and only for the shapes that match the file a row names. When `art_dir` is `"none"` or no row
 matches, emit nothing for them rather than guess:
 
 - an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
-- a text symbol or emoji in an icon's place, unless the design.md says the brand uses one there;
+- a text symbol or emoji character in an icon's or picture's place, unless the design.md says the brand uses one there. An
+  SVG drawing is neither;
 - *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
   names one. The brand's own icons and simple shapes drawn by hand are fine;
 - a picture that resembles a real work, product or person, or carries an invented title, author or rank;

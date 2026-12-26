@@ -117,7 +117,9 @@ paths:
     그림이 아니다. 이용 조건 확인의 `answer.without` 에 그림이 있으면 쓰지 않는다). 둘째, DESIGN.md 가 대체로 지목한 세트. 셋째, 선
     굵기, 모서리, 채움이 그 브랜드와 가장 닮은 세트(Lucide, Phosphor, Tabler, Material Symbols 가운데 하나). 한 프리뷰에서 대체
     세트는 하나만 쓴다. 세트의 도형은 배포 파일에서 옮기고 기억으로 그리지 않는다. 맞는 것이 없으면 단순한 모양을 직접 그린다.
-  - 아이콘 자리에 글자 기호(`⌕`)나 이모지를 쓰지 않는다. DESIGN.md 가 브랜드의 화면이 그렇게 쓴다고 적은 자리는 둔다.
+  - 아이콘 자리와 그림 자리에 글자 기호(`⌕`)나 이모지를 쓰지 않는다. DESIGN.md 가 브랜드의 화면이 그렇게 쓴다고 적은 자리는 둔다.
+  - 브랜드의 화면이 여러 색으로 그린 그림을 넣는 타일(서비스나 카테고리 메뉴 등)은 아이콘이 아니라 그림으로 다룬다. DESIGN.md 나 그
+    브랜드의 실제 화면에서 확인한 자리만 그렇다. Fluent Emoji 의 SVG 는 그림이고, 바로 위에서 막는 이모지는 글자로 넣는 것이다.
   - 그림(일러스트, 사진, 표지, 포스터, 상품)도 이미 공개된 SVG 를 먼저 찾아 쓰고, 맞는 것이 없을 때 브랜드 색의 단순한 도형으로 직접
     그린다. 먼저 찾아볼 곳은 CC0 인 Open Peeps(openpeeps.com), Open Doodles(opendoodles.com/about), Humaaans(humaaans.com)와 MIT 인
     illlustrations(github.com/realvjy/illlustrations), Flowbite Illustrations(github.com/themesberg/flowbite-illustrations), Fluent Emoji

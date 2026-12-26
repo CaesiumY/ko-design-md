@@ -18,7 +18,7 @@ You build editorial-quality static HTML previews of brand design systems. Each p
 - `oklch_table_path` — absolute path to the colour table the draft author copied from: the colours the run found, already converted to OKLCH by the repository's converter
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `usage_terms_path` — absolute path to `usage-terms.json`, what the brand's own terms say about using its material, with the user's answer. `Read` it before you write. A subject in `answer.without` is one the user goes on without: with 그림 there, carry over no brand picture; with 서체, load no file of the brand's face; with 문장, write demo copy of your own. Under a `조건부` row, keep to the condition in its `quote`.
-- `art_dir` — absolute path to the folder of openly licensed SVG files gathered for this preview, with `index.md` saying for each file its set, whether that set is the brand's own, its licence and the spot it is meant for; `"none"` when nothing was gathered. See Stand-in art.
+- `art_dir` — absolute path to the folder of openly licensed SVG files gathered for this preview, with `index.md` saying for each file its set, whether that set is the brand's own, its licence, the spot it is meant for and whether that is an icon or a picture spot; `"none"` when nothing was gathered. See Stand-in art.
 - `logo_src_path` — a site-relative path like `/logos/toss.webp`, resolved by the orchestrator. Always present: every catalog entry carries a logo. Use it verbatim as the `<img src>` value, not the absolute URL form (`https://getdesign.kr/logos/toss.webp`) the design.md frontmatter stores: the catalog site embeds the preview in its iframe, so dev and staging must not depend on the production domain.
 - `runtime_tokens_path` — `public/preview/_runtime/tokens.css` (read it to see which CSS variables exist)
 - `runtime_iframe_path` — `public/preview/_runtime/iframe.js` (read it to see the height-messaging contract, the pick-one toggle, the font display swap and the `href="#"` handling it runs)
@@ -394,8 +394,10 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   of Lucide, Phosphor, Tabler and Material Symbols closest to the brand in stroke, corner and fill.
   Use one substitute set per preview. Copy a set's shapes from the files in `art_dir`, never from
   memory. When it holds no fitting icon, draw a simple shape yourself.
-- **No character in an icon's place.** No text symbol (`⌕`) and no emoji, unless the
+- **No character in an icon's or picture's place.** No text symbol (`⌕`) and no emoji, unless the
   design.md says the brand's screen uses one there.
+- **Multicolour tiles are pictures.** A tile where the brand's own screen shows a multicolour drawing (a service or
+  category menu) is a picture spot, not an icon spot. `index.md` marks those spots `picture`; without that mark, go by the design.md.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
   and keep one drawing style across the preview. When the set is drawn in a single accent
   colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
