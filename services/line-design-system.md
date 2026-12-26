@@ -187,7 +187,7 @@ Title 스케일 = 38/28/22/18/16/14, Text 스케일 = 18/16/14/12이다 [src:3].
 
 ### 한국어(KR) 폴백 (LDSG가 아님, 다운스트림 권장만)
 
-KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**. LINE 의 서체 페이지는 LINE Seed KR 을 내려받게 하고, LINE Seed 의 모든 글꼴이 SIL Open Font License 1.1 로 공개된다고 밝힌다 [src:34]. 이 문서의 `fonts:` 맵과 프리뷰는 LINE Seed KR, Pretendard Variable 순으로 두고, 그 뒤에 기기 글꼴 등을 대체 글꼴로 둔다. `font-sans-src` 의 CSS 가 선언하는 굵기는 100, 400, 700 이라 500 은 400 으로, 600 과 800 은 700 으로 그려진다 [src:35].
+KR은 LDSG Language Pack에 없다 [src:3][src:5]. 한국어 환경에서 LDSG의 시각 인상을 따르려면 **LINE Seed KR**을 우선 후보로, 폴백으로 **Pretendard Variable**을 두는 구성이 자연스럽다 — LINE Seed는 기하학 기반 산세리프로 "convenience and friendliness"를 키워드 삼고 EN/JP/KR/TH/TW를 지원하며 다국가 파운드리와 공동 개발됐다 [src:9][src:22]. 다만 이는 **다운스트림 폴백 권장일 뿐 LDSG 자체가 아니다**. LINE 의 서체 페이지는 LINE Seed KR 을 내려받게 하고, LINE Seed 의 모든 글꼴이 SIL Open Font License 1.1 로 공개된다고 밝힌다 [src:34]. 이 문서의 `fonts:` 맵과 프리뷰는 LINE Seed KR, Pretendard Variable 순으로 두고, 그 뒤에 기기 글꼴 등을 대체 글꼴로 둔다. LINE Seed KR 을 불러오는 `font-sans-src` 의 CSS 가 선언하는 굵기는 100, 400, 700 이라 500 은 400 으로, 600 과 800 은 700 으로 그려진다 [src:35].
 
 ## Spacing
 

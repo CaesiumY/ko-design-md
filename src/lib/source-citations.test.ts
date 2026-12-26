@@ -279,6 +279,23 @@ describe("auditSourceCitations", () => {
       )
     })
 
+    it("ends References at the next heading, indented or not", () => {
+      const refs = [
+        "  ## References",
+        "",
+        "1. https://a.example — 값은 [src:2] 에 있다",
+        "2. https://b.example",
+      ]
+      const audit = (after: Array<string>) =>
+        auditSourceCitations(
+          "demo",
+          ["본문 [src:1].", "", NOTE, "", ...refs, "", ...after].join("\n"),
+          ""
+        )
+      expect(found(audit([]))).toEqual(ONLY_IN_NOTE)
+      expect(audit(["## 부록", "", "서체는 OFL 1.1 이다 [src:2]."])).toEqual([])
+    })
+
     it("reads the note to the end of its blockquote", () => {
       const first = "> **대조 결과(2026-12-01).** 값이 맞았다."
       expect(
