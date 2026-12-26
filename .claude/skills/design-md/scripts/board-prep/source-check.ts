@@ -29,17 +29,19 @@ export const AUTHOR_MARKS = [
 // ones drafts slip into. What a brand did not publish (발행되지 않았다,
 // 공개되지 않았다) is no mark: that is about its documents, and a stylesheet
 // cannot answer it; the English "no published" stays in, as the author writes
-// it for any gap. 가정 is also a household, so it counts only as a verb or
-// standing alone, which takes in "가정 간편식" too. That and a converted value
-// written with ≈ cost one more look-up each.
+// it for any gap. 가정 is also a household, so it counts as a verb (but for
+// 가정하지, which denies one), before 이다 or standing alone, which takes in
+// "가정 간편식" too, and not before a particle such as 의 or 에서. That and a
+// converted value written with ≈ cost one more look-up each.
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
   /추정/,
-  /(?<![가-힣])가정(?=$|[^가-힣]|값|이다|이며|했|하였|한(?![가-힣])|한다|으로)/,
+  /(?<![가-힣])가정(?=$|[^가-힣]|값|치|으로|이[가-힣]|[인일임입]|하(?!지)|[한할함합해했]|[되된될됨됐])/,
   /확인(?:되지|하지)(?:는|도)?\s*(?:않|못)|확인할\s*수\s*없/,
   /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되지|하지)(?:는|도)?\s*(?:않|못)/,
   /(?:찾지|재지|얻지|읽지|열어\s*보지)(?:는|도)?\s*못/,
   /(?:드러나|잡히)지(?:는|도)?\s*않/,
+  /(?:확인|관측|측정)(?:이|은)?\s*(?:안|못)\s*[되된됨됐하한함했]/,
   /미확인|미관측|미측정/,
   /알\s*수\s*없|모른다/,
   /\bno (?:published|public|observed)\b|\bnot (?:observed|confirmed|surfaced)\b/i,
@@ -485,7 +487,9 @@ function answerProblem(line: CheckLine, input: JudgeInput): string | null {
         : "읽지 못함 needs in note the address, from unread, that would have it"
     }
     case "없음":
-      return null
+      return isText(line.note)
+        ? null
+        : "없음 needs in note what you searched for, or chosen: and the choice"
     case "":
       return "no result"
     default:

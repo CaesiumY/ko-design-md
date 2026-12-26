@@ -35,7 +35,7 @@ const FOUND: Partial<CheckLine> = {
     { value: "48px", rule: ".pager a{width:48px;height:48px}", file: "" },
   ],
 }
-const NONE: Partial<CheckLine> = { result: "없음" }
+const NONE: Partial<CheckLine> = { result: "없음", note: "pager 로 찾음" }
 
 const run = (mode: string, dir = cache) => {
   const r = spawnSync(

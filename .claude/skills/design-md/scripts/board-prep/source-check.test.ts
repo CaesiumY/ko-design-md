@@ -116,6 +116,16 @@ describe("markedLines", () => {
     "모서리 8px **가정**",
     "모서리 8px 가정 / 공개 출처 없음",
     "1rem 은 10px 로 가정한 값이다",
+    "값은 가정된 것이다",
+    "가정하면 16px",
+    "가정하고 둔다",
+    "가정해 둔 값",
+    "가정됨",
+    "가정입니다",
+    "이 값은 가정이고 근거가 없다",
+    "호버는 확인 안 됨",
+    "호버는 확인이 안 된다",
+    "호버는 확인 못 했다",
     "굵기는 미확인이다",
     "무슨 서체인지 모른다",
     "(no published elevation system; observed shadows are minimal)",
@@ -127,6 +137,9 @@ describe("markedLines", () => {
     "가정용 전기 요금 화면이다",
     "가정에서 쓰는 서비스다",
     "가정의 달 배너다",
+    "가정을 위한 서비스다",
+    "이 값을 다른 화면에도 가정하지 않는다",
+    "확인 버튼은 파란색이다",
     "화면에서 확인한 값이다",
     "관측한 폭은 375 다",
     "그림자는 발행되지 않는다",
@@ -154,6 +167,8 @@ const FOUND = {
   file: CSS,
 }
 
+const NONE = { result: "없음" as const, note: "pager 로 찾음" }
+
 const draftOf = (n: number) =>
   `## Components\n\n${Array.from({ length: n }, (_, i) => `- 부품 ${i}: 확인되지 않음\n`).join("")}`
 const filled = (
@@ -179,21 +194,21 @@ const judged = (file: CheckFile, over: Partial<JudgeInput> = {}) =>
 
 describe("judge", () => {
   it("holds a draft with an unanswered line", () => {
-    const { step, problems } = judged(filled([{ result: "없음" }, {}]))
+    const { step, problems } = judged(filled([NONE, {}]))
     expect(step).toBe("blocked")
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("부품 1")
   })
 
   it("holds a draft with a marked line the file does not list", () => {
-    const file = filled([{ result: "없음" }])
+    const file = filled([NONE])
     const { step, problems } = judged(file, { draft: draftOf(2) })
     expect(step).toBe("blocked")
     expect(problems[0]).toContain("부품 1")
   })
 
   it("does not hold a draft for an answer to a line it no longer has", () => {
-    const file = filled([{ result: "없음" }, {}])
+    const file = filled([NONE, {}])
     expect(judged(file, { draft: draftOf(1) }).step).toBe("go-on")
   })
 
@@ -203,7 +218,7 @@ describe("judge", () => {
 
   it("sends a draft back when a value is in the originals, and names it", () => {
     const { step, found } = judged(
-      filled([{ result: "찾음", found: [FOUND] }, { result: "없음" }])
+      filled([{ result: "찾음", found: [FOUND] }, NONE])
     )
     expect(step).toBe("fix")
     expect(found.map((l) => l.text)).toEqual(["- 부품 0: 확인되지 않음"])
@@ -326,6 +341,7 @@ describe("judge", () => {
       "a file that is no kept original",
       { result: "찾음" as const, found: [{ ...FOUND, file: "research.md" }] },
     ],
+    ["없음 and no note", { result: "없음" as const }],
     ["an unknown word", { result: "있음" as never }],
     [
       "읽지 못함 though every original was read",
@@ -367,10 +383,7 @@ describe("judge", () => {
 
 describe("checkFile", () => {
   it("keeps the answers of the lines a new draft still has", () => {
-    const before = filled([
-      { result: "없음" },
-      { result: "찾음", found: [FOUND] },
-    ])
+    const before = filled([NONE, { result: "찾음", found: [FOUND] }])
     const after = checkFile(
       "## Components\n\n- 부품 0: 확인되지 않음\n- 부품 2: 확인되지 않음\n",
       SHEETS,
@@ -380,10 +393,7 @@ describe("checkFile", () => {
   })
 
   it("asks again for what other originals did not have, and keeps what was found", () => {
-    const before = filled([
-      { result: "없음" },
-      { result: "찾음", found: [FOUND] },
-    ])
+    const before = filled([NONE, { result: "찾음", found: [FOUND] }])
     const more = {
       ...SHEETS,
       sheets: [
