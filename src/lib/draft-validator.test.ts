@@ -6,12 +6,19 @@ import {
   logoFolderIssues,
   validateDraft,
 } from "./draft-validator"
-import { entriesOf, findKey, readFrontmatter, tokenText } from "./frontmatter"
+import {
+  entriesOf,
+  findKey,
+  isKnownFrontmatterKey,
+  readFrontmatter,
+  tokenText,
+} from "./frontmatter"
 import { FRONTMATTER_MAPS } from "./frontmatter-map-table"
 import { taglineAsShown } from "./content-parser"
 import { OG_LEDE_MAX_CHARS, ogLede } from "./og-lede"
+import { readRepoFile } from "./skill-asset-paths"
 import type { FrontmatterMapTraits } from "./frontmatter-map-table"
-import type { DraftValidationOptions } from "./draft-validator"
+import type { DraftValidationOptions, ValidationIssue } from "./draft-validator"
 
 // ── fixture ──────────────────────────────────────────────────────────────────
 // A minimal draft that satisfies every block rule: full frontmatter, every
@@ -532,6 +539,41 @@ describe("validateDraft — frontmatter", () => {
         (i) => i.rule === "unknown-frontmatter-key"
       )
       expect(issue?.fix, written).toContain(`\`${named}\``)
+    }
+  })
+
+  it("blocks a top-level motion: key in every shape and says where the values go", () => {
+    for (const rows of [
+      "motion:\n  dur-base: 200ms",
+      "motion:\n  press:\n    duration: 200ms\n    timingFunction: ease-out",
+      "motion:",
+      "motion: 200ms",
+      '"motion":\n  dur-base: 200ms',
+    ]) {
+      const raw = makeDraft().replace("lang: ko", `lang: ko\n${rows}`)
+      const issues = validateDraft(raw, OPTS).issues.filter((i) =>
+        i.fix.includes("`motion:`")
+      )
+      expect(
+        issues.map((i) => [i.severity, i.rule]),
+        rows
+      ).toEqual([["block", "unused-spec-key"]])
+      expect(issues[0]?.fix, rows).toContain("```text fence")
+      expect(rulesOf(raw, OPTS, "warn"), rows).not.toContain(
+        "unknown-frontmatter-key"
+      )
+    }
+  })
+
+  it("still blocks a key near motion: that the linter does not know", () => {
+    for (const rows of [
+      "Motion:\n  dur-base: 200ms",
+      "motions:\n  dur-base: 200ms",
+      "ease: linear",
+      "easing:\n  dur-base: 200ms",
+    ]) {
+      const raw = makeDraft().replace("lang: ko", `lang: ko\n${rows}`)
+      expect(rulesOf(raw, OPTS, "block"), rows).toContain("spec-schema-key")
     }
   })
 
@@ -2118,6 +2160,60 @@ describe("validateDraft — official spec linter", () => {
     const issue = issues.find((i) => i.rule === "spec-token-like-map")
     expect(issue?.fix).toContain("`kr-sans-src:`")
     expect(issues.map((i) => i.rule)).not.toContain("spec-schema-key")
+  })
+
+  // The linter reports only the keys it does not know, so a key it starts to
+  // accept can lose its block with every other test passing. The list is read
+  // from the installed package because the package does not export it.
+  it("accounts for every schema key the pinned linter knows and the catalog does not", () => {
+    const outsideCatalog: Partial<
+      Record<string, { severity: ValidationIssue["severity"]; reason: string }>
+    > = {
+      version: {
+        severity: "warn",
+        reason:
+          "optional, and names the spec's version rather than the entry's",
+      },
+      description: {
+        severity: "warn",
+        reason: "the tagline under the H1 is the entry's description",
+      },
+      omitted: {
+        severity: "warn",
+        reason:
+          "it silences linter reports of absent sections, which the gate does not relay",
+      },
+      motion: {
+        severity: "block",
+        reason:
+          "its shape pairs a duration with an easing, which some brands publish apart",
+      },
+    }
+
+    const declared =
+      /export declare const SCHEMA_KEYS: readonly (\[[^\]]+\]);/.exec(
+        readRepoFile(
+          "node_modules/@google/design.md/dist/linter/parser/spec.d.ts"
+        )
+      )?.[1]
+    const schemaKeys = JSON.parse(
+      defined(declared, "the linter's SCHEMA_KEYS declaration")
+    ) as Array<string>
+    expect(
+      schemaKeys.filter((key) => !isKnownFrontmatterKey(key)).sort(),
+      "the linter's keys the catalog does not know, against the listed ones"
+    ).toEqual(Object.keys(outsideCatalog).sort())
+
+    for (const [key, listed] of Object.entries(outsideCatalog)) {
+      const raw = makeDraft().replace("lang: ko", `lang: ko\n${key}: x`)
+      const issues = validateDraft(raw, OPTS).issues.filter((i) =>
+        i.fix.includes(`\`${key}`)
+      )
+      expect(
+        issues.map((i) => i.severity),
+        `what the gate does with \`${key}:\``
+      ).toEqual([listed?.severity])
+    }
   })
 
   it("blocks a key the linter reads as schema but does not know", () => {
@@ -3910,7 +4006,9 @@ describe("every {map.name} reference names a declared key", () => {
       ])
     )
     expect(issue?.rule).toBe("unresolved-token-ref")
-    expect(issue?.fix).toContain("There is no `motion:` map")
+    expect(issue?.fix).toContain(
+      "This catalog does not use the spec's `motion:` map"
+    )
     expect(issue?.fix).toContain("Write `dur-base` as a plain code span")
   })
 
@@ -4156,7 +4254,9 @@ describe("every {map.name} reference names a declared key", () => {
     ).map((i) => i.fix)
     expect(fixes).toHaveLength(2)
     for (const fix of fixes) {
-      expect(fix).toContain("There is no `motion:` map")
+      expect(fix).toContain(
+        "This catalog does not use the spec's `motion:` map"
+      )
       expect(fix).not.toContain("Did you mean `{motion.")
     }
   })
