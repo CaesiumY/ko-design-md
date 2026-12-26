@@ -25,6 +25,12 @@ import {
   TERMS_VERDICTS,
 } from "../../.claude/skills/design-md/scripts/board-prep/usage-terms"
 import {
+  AUTHOR_MARKS,
+  CHECK_FILE,
+  RESULTS,
+  RETURN_FILE,
+} from "../../.claude/skills/design-md/scripts/board-prep/source-check"
+import {
   COMPONENT_ROLES,
   SCHEME,
   TALLY_KINDS,
@@ -57,6 +63,8 @@ import {
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_SOURCE_CHECK_SCRIPT,
+  DESIGN_MD_STAGE_6_SOURCE_CHECK,
   DESIGN_MD_USAGE_TERMS,
   DESIGN_MD_USAGE_TERMS_SCRIPT,
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
@@ -105,6 +113,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
+  DESIGN_MD_SOURCE_CHECK_SCRIPT,
 ]
 
 describe("/design-md board prep wiring", () => {
@@ -142,6 +151,48 @@ describe("/design-md board prep wiring", () => {
     expect(ask, "4c must ask the one approval question").toBeGreaterThan(table)
     expect(answer, "4c must keep the answer").toBeGreaterThan(ask)
     expect(stage).toContain(DESIGN_MD_BOARD_PREP_BOARD)
+  })
+
+  // A value the draft calls unknown is looked up in the kept stylesheets
+  // after the review loop and before anyone is asked to approve. The marks the
+  // look-up reads are the ones the author is told to write, and what it found
+  // reaches the author and the reviewer by one field.
+  it("looks up the draft's unknown values before Stage 7 asks for approval", () => {
+    const body = skill()
+    const at = (text: string) => body.indexOf(text)
+    expect(at("### 6c. Loop decision")).toBeGreaterThan(-1)
+    expect(at("### 6d. Source check")).toBeGreaterThan(
+      at("### 6c. Loop decision")
+    )
+    expect(at("pnpm board-prep:source-check check")).toBeGreaterThan(
+      at("pnpm board-prep:source-check list")
+    )
+    expect(at("## Stage 7 —")).toBeGreaterThan(
+      at("pnpm board-prep:source-check check")
+    )
+    expect(markdownSection(body, "### 6c.")).not.toContain("go to Stage 7")
+
+    const step = readRepoFile(DESIGN_MD_STAGE_6_SOURCE_CHECK)
+    for (const word of [CHECK_FILE, RETURN_FILE, ...RESULTS, ...AUTHOR_MARKS])
+      expect(step, word).toContain(word)
+    const marks = markdownSection(
+      readRepoFile(DESIGN_MD_AUTHOR_AGENT),
+      "### Values you do not know"
+    )
+    expect(
+      [...marks.matchAll(/^- `([^`]+)` —/gm)].map((m) => m[1]).sort()
+    ).toEqual([...AUTHOR_MARKS].sort())
+
+    for (const dispatch of ["### 6a. Dispatch", "### 6b. Dispatch"])
+      expect(markdownSection(body, dispatch), dispatch).toMatch(
+        /^source_check_path: .*review-source\.json/m
+      )
+    for (const agent of [DESIGN_MD_AUTHOR_AGENT, DESIGN_MD_REVIEWER_AGENT])
+      expect(readRepoFile(agent), agent).toContain("`source_check_path`")
+    // New research makes the old look-up's answers stale.
+    const stage5 = markdownSection(body, "## Stage 5 —")
+    for (const file of [CHECK_FILE, RETURN_FILE])
+      expect(stage5, file).toContain(`/{slug}/${file}"`)
   })
 
   it("points 4b2 at both board prep references", () => {
@@ -254,6 +305,11 @@ describe("/design-md board prep wiring", () => {
     [DESIGN_MD_RESEARCH_REPORT_SCRIPT, "## 조사 리포트"],
     [DESIGN_MD_AFTER_RESEARCH_SCRIPT, "## 조사 뒤 확인"],
     [DESIGN_MD_COMPARE_IMPORTED_SCRIPT, "## 가져온 보드와 값 정본의 차이"],
+    [
+      DESIGN_MD_SOURCE_CHECK_SCRIPT,
+      "### 6d. Source check",
+      DESIGN_MD_STAGE_6_SOURCE_CHECK,
+    ],
   ])(
     "states the exit codes of %s as the script has them",
     (path, section, doc = DESIGN_MD_BOARD_PREP_RESEARCH) => {

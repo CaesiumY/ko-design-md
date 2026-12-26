@@ -51,6 +51,7 @@ ${BLOCKED}
 - ${R}/claims/*.json: 뽑기 담당이 남긴 주장 파일. 각 파일의 more_to_see 가 맡은 각도 밖에서 본 것("밖")과 열지 못한 파일("못 염")이다.
 - board-prep/research/design.json 과 board-prep/research/round-*/angles.json: 지금까지 돈 각도. 이미 본 것을 다시 일감으로 내지 않는다. 같은 id, 또는 같은 층과 같은 파일과 같은 찾을 것은 스크립트가 이미 본 것으로 빼 버린다.
 - board-prep/inventory.json: 캐시에 모은 파일의 목록. board-prep/collect/done.json: 끝난 화면 기록의 목록.
+- board-prep/styles/: 끝난 화면이 받은 스타일시트의 원본. 화면 기록의 stylesheets 칸이 어느 화면의 것인지 말한다. 화면 기록에 없는 모양(hover, 오류, 폭마다 바뀌는 것)이 빈 곳이면 그 파일을 일감의 files 에 넣는다. 통째로 읽지 않는다.
 
 정하는 법:
 1. 일감은 이미 수집한 자료 안에서 정한다. 그 일감의 파일을 inventory.json 에 적힌 꼴 그대로(캐시 기준, 슬래시) 적는다. 화면 기록은 done.json 에 적힌 것만 쓴다.

@@ -4,6 +4,7 @@ paths:
   - "playwright.config.ts"
   - "scripts/e2e-server.ts"
   - ".claude/skills/design-md/scripts/board-prep/page.ts"
+  - ".claude/skills/design-md/scripts/board-prep/page-sheets.ts"
   - ".claude/skills/design-md/scripts/board-prep/render-page.ts"
   - ".claude/skills/design-md/scripts/board-prep/pictures.ts"
 ---
@@ -11,7 +12,7 @@ paths:
 # E2E 스모크 (`pnpm test:e2e`)
 
 홈 검색·카테고리, 상세 탭과 `?tab=`, 프리뷰 테마 토글, 상세 페이지와 홈 목록의 조회수, 홈 목록의 정렬, 프리뷰 틀(칸 여백 변수로 편 화면 재현, 숨긴 입력의 초점
-표시, 강제 색상 모드의 초점, 강제 색상 모드의 모양과 켜짐(기준 항목 `toss`)), 휴대폰 폭과 640px 경계의 페이지 좌우 여백과 가로 넘침, 휴대폰 목록의 이름 잘림, 방문 통계로 가는 주소, 화면 수집이 빈 화면으로 보는 페이지, 보드 로컬 렌더의 올린 그림을
+표시, 강제 색상 모드의 초점, 강제 색상 모드의 모양과 켜짐(기준 항목 `toss`)), 휴대폰 폭과 640px 경계의 페이지 좌우 여백과 가로 넘침, 휴대폰 목록의 이름 잘림, 방문 통계로 가는 주소, 화면 수집이 빈 화면으로 보는 페이지, 화면 수집이 남기는 스타일시트 원본, 보드 로컬 렌더의 올린 그림을
 Playwright 로 실제 브라우저에서 돈다.
 Chromium 이 필요해 CI 에서는 **별도 `e2e` 잡**이다. 로컬은 `pnpm exec playwright install chromium` 이 선행이다.
 - **dev 서버가 아니라 빌드된 서버(포트 4174)를 상대한다** — dev 는 일부 라우트가 다르게 답한다
@@ -39,7 +40,7 @@ Chromium 이 필요해 CI 에서는 **별도 `e2e` 잡**이다. 로컬은 `pnpm 
   초점이 어떻게 만나는지를 실제 프리뷰로 보이는 검사라 항목 목록에서 계산할 수 없다. 적는 슬러그는 그 회귀가 있었던 프리뷰와, 그 만남을 보이는 프리뷰뿐이다
   (`toss` 는 위의 기준점이다). 프리뷰를 열 때 `bySlug`(`e2e/support/catalog.ts`)로 항목을 먼저 읽어, 항목이 빠지면
   슬러그 이름으로 실패한다.
-- 온보딩 스펙(`e2e/tests/board-prep/`)은 사이트를 열지 않는다. 빈 화면 스펙은 테스트가 적은 페이지를 화면 수집 코드로 재고,
+- 온보딩 스펙(`e2e/tests/board-prep/`)은 사이트를 열지 않는다. 빈 화면 스펙과 스타일시트 스펙은 테스트가 적은 페이지를 화면 수집 코드로 재고,
   올린 그림 스펙은 테스트가 적은 보드를 로컬 렌더 코드로 그린다. 진짜 브라우저가 필요해 여기 있다.
 - `e2e/` 는 vitest 에서 제외돼 있다 — `*.spec.ts` 가 vitest 기본 수집 패턴에 걸리기 때문이다.
 - 구조는 e2e-flow 스킬 관례다(저장소 밖 도구 — 없어도 구조만 따르면 된다). `e2e/tests/{도메인}/specs`·

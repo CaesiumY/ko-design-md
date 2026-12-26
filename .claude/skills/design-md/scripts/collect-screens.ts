@@ -17,7 +17,10 @@
 // neither read as the brand's nor opened again. The files a collected page
 // offers as its icon or logo (icon links, manifest icons, images marked as
 // its logo) are saved under `{cache}/board-prep/logo/` with an index, for the
-// logo angle and the logo pick at approval. Nothing else is written,
+// logo angle and the logo pick at approval. The stylesheets the finished pages
+// received are written whole to `{cache}/board-prep/styles/` just before
+// done.json, equal ones once; each page's record names its own under
+// `stylesheets`, or says why one could not be read. Nothing else is written,
 // and `--cache` must resolve to a folder directly under this repository's
 // `.claude/cache/design-md` (the root is found from this file, not the cwd),
 // so no file reaches `services/` or `public/`.
@@ -51,6 +54,7 @@ import {
 } from "./board-prep/logo"
 import { collectTarget } from "./board-prep/page"
 import { robotsGate } from "./board-prep/robots"
+import { saveSheets } from "./board-prep/sheets"
 import { outcomeLine } from "./board-prep/tally"
 import {
   DONE_FILE,
@@ -65,6 +69,7 @@ import {
 import { TERMS_FILE, readTerms, termsStop } from "./board-prep/usage-terms"
 import type { SetAside, Target } from "./board-prep/plan"
 import type { LogoAddress, LogoIndexRow, PageLogos } from "./board-prep/logo"
+import type { SheetFile } from "./board-prep/sheets"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -195,16 +200,20 @@ async function main(): Promise<number> {
     const finished: Array<Target> = []
     const setAside: Array<SetAside> = []
     const seenLogos = new Set<string>()
+    const sheets: Array<SheetFile> = []
     for (const target of pending) {
-      const { record, notice, install, landed, logos } = await collectTarget(
-        browser,
-        target,
-        {
-          userAgent: COLLECTOR_USER_AGENT,
-          cacheDir: args.cacheDir,
-          mayKeep: async (url) => (await disallowedBy(url)) === null,
-        }
-      )
+      const {
+        record,
+        notice,
+        install,
+        landed,
+        logos,
+        sheets: ofPage,
+      } = await collectTarget(browser, target, {
+        userAgent: COLLECTOR_USER_AGENT,
+        cacheDir: args.cacheDir,
+        mayKeep: async (url) => (await disallowedBy(url)) === null,
+      })
       // Where the page ended is asked about too: a redirect can lead to a
       // path or a host robots.txt closes. The record is not written.
       const robots = await disallowedBy(landed)
@@ -237,6 +246,7 @@ async function main(): Promise<number> {
       // call tries it again.
       if (record.ok) {
         finished.push(target)
+        sheets.push(...ofPage)
         const saved = await saveLogos(
           join(dir, "..", ".."),
           landed,
@@ -249,6 +259,8 @@ async function main(): Promise<number> {
       }
     }
 
+    // Held until here, so a call that stops part-way leaves no stylesheet.
+    saveSheets(args.cacheDir, sheets)
     const marker = doneMarker(
       finished,
       listFiles(dir).filter((f) => f.path !== DONE_FILE),

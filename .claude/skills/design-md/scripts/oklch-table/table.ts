@@ -14,6 +14,7 @@ import {
   rgbToOklab,
 } from "../../../../../src/lib/oklch-convert"
 import { withoutComments } from "../board-prep/imported-diff"
+import { RETURN_FILE, returnedValues } from "../board-prep/source-check"
 import type { Oklab } from "../../../../../src/lib/oklch-convert"
 
 // The L C H rounding of the tables earlier onboardings computed by hand-written
@@ -232,9 +233,12 @@ export const tableCarries = (colour: string): boolean =>
 const byWritten = <T>(rows: Map<string, T>) =>
   [...rows].sort(([a], [b]) => a.localeCompare(b))
 
-/** The table of a research document's colours (no value ledger written). */
-export function buildOklchTable(research: string): string {
-  const rows = new Map(colourRows(research))
+/**
+ * The table of a research document's colours (no value ledger written), with
+ * those of the values the source check found (`found`).
+ */
+export function buildOklchTable(research: string, found = ""): string {
+  const rows = new Map(colourRows(`${research}\n${found}`))
   return [
     "# 색 변환표 (조사 정리본의 색 → OKLCH)",
     "",
@@ -263,7 +267,8 @@ const KEYS_SHOWN = 3
  * The table of the value ledger's colours, each with the first keys that
  * carry it. The ledger holds every colour the run may use, so a colour the
  * table lacks is not used. A board the user brought is the approved design:
- * its files' colours (comments left out) get rows too, named by file.
+ * its files' colours (comments left out) get rows too, named by file. So do
+ * the colours the source check found in the site's own stylesheets.
  */
 export function buildLedgerOklchTable(
   ledger: { entries: Array<LedgerRow> },
@@ -285,12 +290,13 @@ export function buildLedgerOklchTable(
       entry.key ?? ""
     )
   for (const { file, text } of brought)
-    add(withoutComments(text), `가져온 ${file}`)
+    if (file === RETURN_FILE) add(returnedValues(text), "원본 대조")
+    else add(withoutComments(text), `가져온 ${file}`)
   return [
     "# 색 변환표 (값 정본의 색 → OKLCH)",
     "",
     "저장소의 `src/lib/oklch-convert.ts` 로 미리 계산했다. 초안의 OKLCH 값은 손으로 계산하지 말고 이 표에서 그대로 옮긴다. 표에 없는 색은 쓰지 않는다.",
-    ...(brought.length > 0
+    ...(brought.some(({ file }) => file !== RETURN_FILE)
       ? [
           "",
           "사용자가 승인한 가져온 보드의 색도 실었다. 그 줄은 키 칸에 `가져온` 과 파일 이름이 있다.",
@@ -323,7 +329,13 @@ export function writeOklchTable(
         JSON.parse(readFileSync(ledgerPath, "utf8")),
         brought
       )
-    : buildOklchTable(readFileSync(researchPath, "utf8"))
+    : buildOklchTable(
+        readFileSync(researchPath, "utf8"),
+        brought
+          .filter(({ file }) => file === RETURN_FILE)
+          .map(({ text }) => returnedValues(text))
+          .join("\n")
+      )
   const partial = `${tablePath}.partial`
   writeFileSync(partial, table, "utf8")
   renameSync(partial, tablePath)

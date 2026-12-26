@@ -9,6 +9,7 @@
 // preview) can hand its samples to the same functions.
 
 import { defined } from "../../../../../src/lib/defined"
+import type { SheetRow } from "./sheets"
 
 /** The counted kinds, in the order the record lists them. */
 export const TALLY_KINDS = [
@@ -440,17 +441,20 @@ export function pageRecord(outcome: PageOutcome) {
 export type PageRecord = ReturnType<typeof pageRecord> & {
   /** The page's picture, relative to the entry cache. */
   capture?: string
+  /** The page's stylesheets: the file that holds each, or why none does. */
+  stylesheets?: Array<SheetRow>
 }
 
 /**
  * The record of a page once its capture was tried. Without a capture the page
- * is not `ok`, so the next call opens it again.
+ * is not `ok`, so the next call opens it again, and names no stylesheets.
  */
 export function withCapture(
   record: PageRecord,
-  taken: { file: string } | { error: string }
+  taken: { file: string } | { error: string },
+  stylesheets: Array<SheetRow>
 ): PageRecord {
-  if ("file" in taken) return { ...record, capture: taken.file }
+  if ("file" in taken) return { ...record, capture: taken.file, stylesheets }
   return { ...record, ok: false, error: `no capture: ${taken.error}` }
 }
 

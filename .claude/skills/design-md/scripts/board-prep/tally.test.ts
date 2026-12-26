@@ -303,25 +303,35 @@ describe("board-prep tally: the record a collection writes", () => {
     expect(record).not.toHaveProperty("error")
   })
 
-  it("points a kept page's record at its capture", () => {
-    const record = withCapture(shown({ text: true, picture: true }), {
-      file: "board-prep/collect/a-375.png",
-    })
+  const SHEETS = [
+    { kind: "style" as const, url: "https://a.test/", file: "a.css" },
+  ]
+
+  it("points a kept page's record at its capture and its stylesheets", () => {
+    const record = withCapture(
+      shown({ text: true, picture: true }),
+      { file: "board-prep/collect/a-375.png" },
+      SHEETS
+    )
     expect(record).toMatchObject({
       ok: true,
       capture: "board-prep/collect/a-375.png",
+      stylesheets: SHEETS,
     })
   })
 
   it("fails a page whose capture could not be taken, and says why", () => {
-    const record = withCapture(shown({ text: true, picture: true }), {
-      error: "Timeout 30000ms exceeded",
-    })
+    const record = withCapture(
+      shown({ text: true, picture: true }),
+      { error: "Timeout 30000ms exceeded" },
+      SHEETS
+    )
     expect(record).toMatchObject({
       ok: false,
       error: "no capture: Timeout 30000ms exceeded",
     })
     expect(record).not.toHaveProperty("capture")
+    expect(record).not.toHaveProperty("stylesheets")
   })
 
   it("prints the address and the reason of a page that failed", () => {
