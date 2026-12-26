@@ -290,6 +290,8 @@ describe("checkFindings", () => {
       ["새-logo.png 를 본다", "새-logo.png"],
       ["없는.png와logo.png를 본다", "없는.png"],
       ["logo.png.svg 를 본다", "logo.png.svg"],
+      ["logo.png.SVG 를 본다", "logo.png.SVG"],
+      ["logo.png.Jpg 를 본다", "logo.png.Jpg"],
       ["a.logo.png 를 본다", "a.logo.png"],
       ["다른 화면.png 를 본다", "화면.png"],
     ])(

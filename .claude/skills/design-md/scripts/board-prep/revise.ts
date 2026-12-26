@@ -69,8 +69,12 @@ const boardText = (html: string) => {
 
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi
 const SIZE = /\d+(?:\.\d+)?(?:px|rem|em|%)/g
-// The extensions a file in the cache has.
-const FILE_EXT = "png|jpe?g|gif|webp|svg|json|css|html?|txt|md"
+// The extensions a file in the cache has, in either case letter by letter:
+// one reader of them holds the name before it to its case.
+const FILE_EXT = "png|jpe?g|gif|webp|svg|json|css|html?|txt|md".replace(
+  /[a-z]/g,
+  (c) => `[${c}${c.toUpperCase()}]`
+)
 // Key and file names can hold Korean, and a particle can follow a name with no
 // space between, so a word is held against the known names before it is taken
 // as a name of its own.
