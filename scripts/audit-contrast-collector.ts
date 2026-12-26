@@ -141,6 +141,7 @@ export function collectContrast(): Collected {
   // `defined` from `src/lib/defined.ts` cannot be imported here (see the top of
   // the file), so the same check lives in the body: a value that cannot be
   // missing when the page is read right throws, naming what it was.
+  // `src/lib/defined.test.ts` fails when the two bodies differ.
   function present<T>(value: T, what: string): NonNullable<T> {
     if (value === undefined || value === null) {
       throw new Error(`expected ${what}, got ${String(value)}`)
