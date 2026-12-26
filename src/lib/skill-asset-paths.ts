@@ -223,9 +223,10 @@ export const DESIGN_MD_BOARD_PREP_BOARD =
 export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/board-files.ts"
 
-// The board prep templates and script modules the catalog rules cover, held
-// inside that rule file's `paths:` by `rule-paths.test.ts`, which holds the
-// first two templates inside the preview rules' `paths:` as well.
+// The board prep templates, the OKLCH table module and the board prep script
+// modules the catalog rules cover, held inside that rule file's `paths:` by
+// `rule-paths.test.ts`, which holds the first two templates inside the preview
+// rules' `paths:` as well.
 export const DESIGN_MD_BOARD_PREP_ARTBOARD_TEMPLATE =
   ".claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md"
 export const DESIGN_MD_BOARD_PREP_REVIEW_TEMPLATE =
