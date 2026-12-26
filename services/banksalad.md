@@ -1061,7 +1061,7 @@ home-hero-pill     리터럴 채움 (legacy-green-100 값) · 흰 글자 · 반�
                    18 / 21 · 500 · 그림자 0 4px 9px 15%
                    보조형: 흰 바탕 + 1px 초록 테두리 + 초록 글자
 home-loan-button   리터럴 채움 (옛 deep-blue-100 값) · 반경 8 · 패딩 12 20 · gap 6
-                   아이콘 + 18 / 26 · 700 흰 글자 (text-text-highlight)
+                   아이콘 + 18 / 26 · 700 text-highlight 글자 (라이트 흰색 · 클래스 text-text-highlight)
                    그림자 0 2px 8px 10% · 모바일 세로 → md 가로
 pick-card          흰 · 반경 2 · 그림자 0 0 2px 26%
                    이미지 56 → md 130 · 글 영역 px 12 py 16 · 16 / 24
@@ -1126,9 +1126,9 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 
 ## Known Gaps
 
-- **대비 미달 5건(계산값)** — 주 버튼 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 홈 대출 버튼 흰 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
+- **대비 미달 5건(계산값)** — 라이트 주 버튼의 흰 글자 / `{colors.green-normal}` 약 3.04:1, 홈 히어로 알약 흰 / `{colors.legacy-green-100}` 약 2.44:1, 숫자 칩 `{colors.gray-50}` / `{colors.gray-weak}` 약 2.72:1, 홈 대출 버튼 흰 / `oklch(0.630 0.155 258.4)` 약 3.53:1, 보조 글자 `{colors.text-alternative}` 가 라이트 `{colors.background-white}` 위 약 2.48:1 · 다크 `{colors.dark-text-alternative}` 가 `{colors.dark-background-white}` 위 약 2.56:1 · `{colors.dark-background-layer1}` 위 약 2.36:1 · `{colors.dark-background-layer2}` 위 약 2.13:1 로 4.5:1 에 못 미친다. 발행값을 그대로 기록했고 바꾸지 않았다 [src:1] [src:2].
 - **다크 범위** — 다크 값은 셸 번들에만 있고 앱 번들 넷에는 다크 블록이 없으며, 웹 방문자에게는 켜지지 않는다 [src:1] [src:15] [src:16] [src:17] [src:18]. 옛 층 다크값은 frontmatter 에 실은 여섯(`white-900` · `gray-050` · `gray-100` · `gray-200` · `gray-400` · `gray-550`)과 `green-200`·`shadow-white-000`·`spacing-gray-000`·`black-000` 을 확인했고, 나머지 표는 뽑지 않았다 [src:1]. ≈ 홈 셸을 강제 다크로 렌더하면 히어로 파스텔은 다크값이 없어 그대로 남는다 — 제품 다크 화면이 아니다(캡처 관찰 · 공개 출처 없음).
-- **status 의미 미확인** — status-* 를 쓰는 화면이 관측되지 않았다 [src:1]. 보장분석의 파랑 금액은 `{colors.status-positive}` 와 값이 같지만, `--semantic-color-light-blue-normal` 변수를 직접 쓴다(렌더 DOM 관찰) [src:4].
+- **status 의미 미확인** — status-* 를 쓰는 화면이 관측되지 않았다(렌더 관찰 · 공개 출처 없음). 보장분석의 파랑 금액은 `{colors.status-positive}` 와 값이 같지만, `--semantic-color-light-blue-normal` 변수를 직접 쓴다(렌더 DOM 관찰) [src:4].
 - **미측정 컴포넌트** — 입력·체크·스위치·바텀시트·모달·토스트는 CSS 단서(`focus:border-green-strong`, `data-[checked]:bg-green-normal`, `focus-visible:ring-2`)만 있고 치수를 재지 않았다. 서브셋 woff2 가 `ss01` · `ss07` 을 실제로 담는지도 확인하지 못했다 [src:1].
 - **출처 수명과 약관** — 토큰 CSS 는 빌드 해시 경로라 배포마다 바뀐다. 재감사 때는 www 홈이 불러오는 `--base-color` 정의 파일을 다시 찾는다 [src:1] [src:2]. 서비스 이용약관에는 화면·디자인 이용을 제한하는 이용자 대상 조항이 있고, 이 카탈로그에 적용되는지는 판단하지 않았다 [src:12].
 
