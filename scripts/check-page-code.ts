@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { upFrontChunks } from "../src/lib/client-bundle"
 import { entryDataMarkers, findMarkers } from "../src/lib/entry-code-check"
+import { cachedFetch } from "./built-server"
 import type { Chunk } from "../src/lib/client-bundle"
 
 // Run by `pnpm test:http` against the built server: what every page with a
@@ -58,25 +59,6 @@ function sidecars(): Record<string, string> {
       .sort()
       .map((file) => [file, readFileSync(SERVICES_DIR + file, "utf8")])
   )
-}
-
-function cachedFetch(baseUrl: string): (path: string) => Promise<string> {
-  const cache = new Map<string, Promise<string>>()
-  return (path) => {
-    let body = cache.get(path)
-    if (body === undefined) {
-      body = fetch(`${baseUrl}${path}`, {
-        headers: { Accept: "text/html" },
-      }).then((response) => {
-        if (!response.ok) {
-          throw new Error(`GET ${path}: status ${response.status}`)
-        }
-        return response.text()
-      })
-      cache.set(path, body)
-    }
-    return body
-  }
 }
 
 function shikiChunks(chunks: ReadonlyArray<Chunk>): Array<string> {

@@ -108,6 +108,32 @@ function attributes(source: string): Map<string, string> {
   return attrs
 }
 
+interface ModuleTag {
+  /** `script` runs the file; `preload` only fetches it early. */
+  kind: "script" | "preload"
+  url: string
+}
+
+function moduleTags(html: string): Array<ModuleTag> {
+  const found: Array<ModuleTag> = []
+  for (const match of html.matchAll(TAG)) {
+    const attrs = attributes(defined(match[2], "a tag's attribute text"))
+    if (defined(match[1], "a tag name").toLowerCase() === "script") {
+      const url = attrs.get("src")
+      if (url && attrs.get("type")?.toLowerCase() === "module") {
+        found.push({ kind: "script", url })
+      }
+    } else {
+      const url = attrs.get("href")
+      const rel = (attrs.get("rel") ?? "").toLowerCase().split(/\s+/)
+      if (url && rel.includes("modulepreload")) {
+        found.push({ kind: "preload", url })
+      }
+    }
+  }
+  return found
+}
+
 /**
  * The module files a server-rendered page starts loading as it parses: each
  * `<script type="module" src>` and `<link rel="modulepreload" href>`, in
@@ -115,21 +141,16 @@ function attributes(source: string): Map<string, string> {
  * Inline module scripts carry no file.
  */
 export function pageModuleScripts(html: string): Array<string> {
-  const found = new Set<string>()
-  for (const match of html.matchAll(TAG)) {
-    const attrs = attributes(defined(match[2], "a tag's attribute text"))
-    const url =
-      defined(match[1], "a tag name").toLowerCase() === "script"
-        ? attrs.get("type")?.toLowerCase() === "module"
-          ? attrs.get("src")
-          : undefined
-        : (attrs.get("rel") ?? "")
-              .toLowerCase()
-              .split(/\s+/)
-              .includes("modulepreload")
-          ? attrs.get("href")
-          : undefined
-    if (url) found.add(url)
-  }
-  return [...found]
+  return [...new Set(moduleTags(html).map((tag) => tag.url))]
+}
+
+/** The site paths of the files a page's module scripts run, without repeats. */
+export function pageEntryScripts(page: string, html: string): Array<string> {
+  return [
+    ...new Set(
+      moduleTags(html)
+        .filter((tag) => tag.kind === "script")
+        .map((tag) => resolve(page, tag.url))
+    ),
+  ]
 }

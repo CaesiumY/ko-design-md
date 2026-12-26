@@ -3,6 +3,7 @@ paths:
   - "e2e/**"
   - "playwright.config.ts"
   - "scripts/e2e-server.ts"
+  - "scripts/built-server.ts"
   - ".claude/skills/design-md/scripts/board-prep/page.ts"
   - ".claude/skills/design-md/scripts/board-prep/page-sheets.ts"
   - ".claude/skills/design-md/scripts/board-prep/render-page.ts"

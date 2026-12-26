@@ -86,6 +86,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:http": "tsx scripts/test-http.ts",
+    "measure:bundle": "tsx scripts/measure-bundle.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "lint": "eslint --max-warnings 0",
