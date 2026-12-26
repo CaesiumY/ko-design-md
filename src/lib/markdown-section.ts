@@ -7,7 +7,7 @@ function markdownLines(
   return text.split("\n").map((line) => {
     const start = at
     at += line.length + 1
-    const mark = /^\s*(`{3,}(?!.*`)|~{3,})\s*(.*)$/.exec(line)
+    const mark = /^\s*(`{3,}(?!.*`)|~{3,})\s*(.*)$/.exec(line.trimEnd())
     if (fence === undefined) {
       fence = mark?.[1]
       return { at: start, line, prose: fence === undefined }

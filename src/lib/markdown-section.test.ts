@@ -95,6 +95,11 @@ describe("markdownSection", () => {
     )
   })
 
+  it("reads past a fence with a language in a CRLF document", () => {
+    const inside = "## A\r\n```bash\r\n# comment\r\n```\r\nafter\r"
+    expect(markdownSection(`${inside}\n## B\r\n`, "## A")).toBe(inside)
+  })
+
   it.each(["Stage 1", "##", "## "])(
     "throws on %j, which is not a heading",
     (heading) => {
