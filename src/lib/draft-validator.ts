@@ -381,13 +381,16 @@ const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/
 // The frontmatter maps a `{map.name}` reference can point into — the
 // `reference` trait in the map table, so a new map cannot drop out of this check.
 const REFERENCE_MAPS: ReadonlySet<string> = new Set(REFERENCE_MAP_KEYS)
+// Said to a `{motion.x}` reference and to a frontmatter `motion:` key alike.
+const MOTION_HOME =
+  "This catalog does not use the spec's `motion:` map — durations and easings live in a ```text fence in the body."
 // Namespaces authors reach for that no entry declares as a map. The advice says
 // where the value lives.
 const PHANTOM_MAPS: ReadonlyMap<string, (name: string) => string> = new Map([
   [
     "motion",
     (name: string) =>
-      `There is no \`motion:\` map — durations and easings live in a \`\`\`text fence. Write \`${name}\` as a plain code span without braces.`,
+      `${MOTION_HOME} Write \`${name}\` as a plain code span without braces.`,
   ],
   ["shadow", () => "Shadows live in the `elevation:` map."],
   ["radius", () => "Radii live in the `rounded:` map."],
@@ -2020,6 +2023,15 @@ const RETIRED_FRONTMATTER_KEYS: ReadonlyMap<string, string> = new Map([
   ],
 ])
 
+// Keys the spec has a place for and this catalog keeps out of the frontmatter.
+// The official linter accepts them, so no `spec-schema-key` block covers them.
+const UNUSED_SPEC_KEYS: ReadonlyMap<string, string> = new Map([
+  [
+    "motion",
+    `${MOTION_HOME} Move the values there and delete the frontmatter key.`,
+  ],
+])
+
 /** A frontmatter value as YAML reads it — author input, typed by nothing. */
 type ReadValue = FrontmatterValue | undefined
 
@@ -2440,6 +2452,11 @@ function checkFrontmatterKeys(read: FrontmatterRead): Array<ValidationIssue> {
     const retired = RETIRED_FRONTMATTER_KEYS.get(key)
     if (retired) {
       issues.push(block("retired-frontmatter-key", "frontmatter", retired))
+      continue
+    }
+    const unused = UNUSED_SPEC_KEYS.get(key)
+    if (unused) {
+      issues.push(block("unused-spec-key", "frontmatter", unused))
       continue
     }
     const stack = fontSrcStack(key)
