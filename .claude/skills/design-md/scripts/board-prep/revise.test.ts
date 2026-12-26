@@ -186,6 +186,7 @@ describe("checkFindings", () => {
         files: [
           "board-assets/로고-a.png",
           "board-assets/logo.png",
+          "board-assets/color.logo.png",
           "board-assets/메인 화면.png",
           "board-assets/logo.png복사.png",
           `board-assets/${"캡처.png".normalize("NFD")}`,
@@ -217,6 +218,8 @@ describe("checkFindings", () => {
     it.each([
       "color.본문색-2 와 다르다",
       "color.gray-500@dark 와 다르다",
+      "color.gray-500(진한) 과 다르다",
+      "color.gray-500'진한' 과 다르다",
       "color.gray-500·본문 과 다르다",
       "색.없음",
       "맞다.다음 줄을 본다",
@@ -226,6 +229,14 @@ describe("checkFindings", () => {
         expect(reasons(evidence)).toEqual([])
       }
     )
+
+    it.each([
+      "board-assets/color.gray-600 을 본다",
+      "color.logo.png 를 본다",
+      "color.logo.png를 본다",
+    ])("reads no key in a path or a file name: %s", (evidence) => {
+      expect(reasons(evidence)).toEqual([])
+    })
 
     it.each([
       ["color.없는이름 을 든다", "color.없는이름"],
@@ -355,6 +366,7 @@ describe("checkFindings", () => {
       "로고@logo.png 를 본다",
       "logo.png-2 를 본다",
       "logo.png.bak 를 본다",
+      "없는.png2 를 본다",
     ])(
       "keeps a finding whose file name cannot be told from the sentence: %s",
       (evidence) => {
@@ -367,6 +379,9 @@ describe("checkFindings", () => {
       ["없는.png 와 없는.png", "없는.png"],
       ["로고-b.png 를 본다", "로고-b.png"],
       ["새-logo.png 를 본다", "새-logo.png"],
+      ["xlogo.png 를 본다", "xlogo.png"],
+      ["2logo.png 를 본다", "2logo.png"],
+      ["_logo.png 를 본다", "_logo.png"],
       ["없는.png와logo.png를 본다", "없는.png와logo.png를"],
       ["logo.png.svg 를 본다", "logo.png.svg"],
       ["logo.png.SVG 를 본다", "logo.png.SVG"],
