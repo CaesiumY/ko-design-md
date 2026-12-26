@@ -3,7 +3,7 @@ name: 교보문고
 design_system_name: Kyobo Design System (KDS)
 slug: kyobobook
 category: commerce
-last_updated: "2026-12-01"
+last_updated: "2026-12-27"
 created_at: 2026-05-30
 lang: ko
 logo: https://getdesign.kr/logos/kyobobook.webp
@@ -180,9 +180,9 @@ KDS는 공식 Color 문서에서 100→900 톤 램프로 색을 게시하며, �
 
 ## Typography
 
-> **글꼴 순서 정정(2026-12-01).** KDS 타이포그래피 가이드는 국문에 Noto Sans KR, 영문과 숫자에 Roboto 를 쓴다고 적는다 [src:17]. 2026-12-01 에 1440 너비로 연 교보문고 홈은 글자를 가진 요소 270개가 모두 Roboto 로 시작하고 NotoSansKR 을 그 뒤에 둔 글꼴 목록이었다 [src:27]. 홈이 `NotoSansKR` 로 부르는 서체를 이 문서는 서체 이름이자 Google Fonts 의 이름인 `Noto Sans KR` 로 적는다. 이 문서의 글꼴 목록은 Noto Sans KR 이 먼저여서 영문과 숫자까지 Noto Sans KR 로 잡히는 순서였으므로 Roboto 를 앞으로 옮겼다. 가이드 쪽 화면 자체는 홈과 달리 글자를 가진 요소 90개 가운데 84개에 Noto Sans KR 계열만, 6개에 Roboto 계열만 건다 [src:17]. `-apple-system` 부터는 이 문서가 둔 대체 글꼴이다. `font-sans-src` 는 두 서체를 Google Fonts 에서 불러오는 주소다(버전 고정 없음). 두 서체의 라이선스 파일은 SIL Open Font License 1.1 이다 [src:28][src:29].
+> **글꼴 순서 정정(2026-12-01).** KDS 타이포그래피 가이드는 국문에 Noto Sans KR, 영문과 숫자에 Roboto 를 쓴다고 적는다 [src:17]. 2026-12-01 에 1440 너비로 연 교보문고 홈은 글자를 가진 요소 270개가 모두 Roboto 로 시작하고 NotoSansKR 을 그 뒤에 둔 글꼴 목록이었다 [src:27]. 홈이 `NotoSansKR` 로 부르는 서체를 이 문서는 서체 이름이자 Google Fonts 의 이름인 `Noto Sans KR` 로 적는다. 이 문서의 글꼴 목록은 Noto Sans KR 이 먼저여서 영문과 숫자까지 Noto Sans KR 로 잡히는 순서였으므로 Roboto 를 앞으로 옮겼다. 가이드 쪽 화면 자체는 홈과 달리 글자를 가진 요소 90개 가운데 84개에 Noto Sans KR 계열만, 6개에 Roboto 계열만 건다 [src:17]. `-apple-system` 부터는 이 문서가 둔 대체 글꼴이다. `font-sans-src` 는 두 서체를 Google Fonts 에서 불러오는 주소다(버전 고정 없음).
 
-KDS의 브랜드 타이포는 **국문 Noto Sans KR · 영문/숫자 Roboto** 조합이며, 한글 본문 가독성을 1차로 두는 한국형 구성이다 [src:17]. 전 스케일에 letter-spacing `-0.01em`를 적용하고, 가중치는 regular 400 / medium 500 / bold 700 3종을 쓴다 [src:17]. 타입스케일은 '권장'이라 디자이너가 가중치를 자유롭게 조합할 수 있으나, 12px 이하 폰트 크기는 사용을 권장하지 않는다(앱 환경은 10pt floor) [src:17].
+KDS의 브랜드 타이포는 **국문 Noto Sans KR · 영문/숫자 Roboto** 조합이며, 한글 본문 가독성을 1차로 두는 한국형 구성이다 [src:17]. 두 서체의 라이선스 파일은 SIL Open Font License 1.1 이다 [src:28][src:29]. 전 스케일에 letter-spacing `-0.01em`를 적용하고, 가중치는 regular 400 / medium 500 / bold 700 3종을 쓴다 [src:17]. 타입스케일은 '권장'이라 디자이너가 가중치를 자유롭게 조합할 수 있으나, 12px 이하 폰트 크기는 사용을 권장하지 않는다(앱 환경은 10pt floor) [src:17].
 
 위계 패턴은 단순하다 — title 계열(h1~h5)은 bold(700), text 계열(b1~b3)은 regular(400)를 기본으로 하고, medium(500)은 강조가 필요한 본문·레이블에 끼워 쓴다 [src:17]. 본문 기본은 `{typography.text-xl}`(16/24), 보조·캡션은 `{typography.text-m}`(12/18)를 floor로 잡는다 [src:17]. 앱 환경에서는 iOS가 영문 SF Pro + 한글 Apple SD Gothic Neo(동적 타입 지원), Android가 영문 Roboto + 한글 Noto Sans로 분기하며, 공통 권장은 본문 16~18pt·캡션 10~12pt·타이틀 18~32pt다 [src:17].
 

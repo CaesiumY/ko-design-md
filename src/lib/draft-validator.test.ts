@@ -2441,6 +2441,22 @@ describe("validateDraft — citations", () => {
     expect(rulesOf(raw, OPTS, "block")).toContain("empty-references")
   })
 
+  it("reads a token row's comment as a citation outside the audit note", () => {
+    const raw = makeDraft({
+      tagline: TAGLINE.replace("[src:2]", "[src:1]"),
+      body: (s) =>
+        s
+          .replaceAll("[src:2]", "[src:1]")
+          .replace(
+            "## Colors\n",
+            "## Colors\n\n> **대조 결과(2026-08-02).** 값이 맞았다 [src:2].\n"
+          ),
+    })
+    expect(rulesOf(raw, OPTS, "warn")).toContain("audit-note-only-source")
+    const cited = raw.replace("# #3182F6", "# #3182F6 [src:2]")
+    expect(rulesOf(cited, OPTS)).not.toContain("audit-note-only-source")
+  })
+
   it("blocks an ephemeral handoff link listed in References", () => {
     const raw = makeDraft().replace(
       `2. ${SOURCES[1]} — 설명`,

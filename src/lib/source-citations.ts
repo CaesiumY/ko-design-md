@@ -13,6 +13,7 @@
 // This module is a pure function so both the Node CI script
 // (scripts/validate-sources.ts) and vitest can reuse it without depending on
 // Vite's import.meta.glob.
+import { AUDIT_NOTE } from "./audit-note"
 import { defined } from "./defined"
 
 export type CitationSeverity = "block" | "warn"
@@ -56,12 +57,40 @@ function extractCitations(body: string): Set<number> {
   return found
 }
 
+function isReferencesHeading(line: string): boolean {
+  return /^##\s+References\s*$/.test(line.trim())
+}
+
+// The citations inside the body's audit notes, and those that back a claim
+// outside them. A `[src:N]` in a References entry's description only points at
+// another source, so it is in neither set. A note runs to the end of its
+// blockquote; a line right below it with no `>` reads as outside the note.
+function splitByAuditNote(body: string): {
+  inNotes: Set<number>
+  outside: Set<number>
+} {
+  const notes: Array<string> = []
+  const rest: Array<string> = []
+  let inNote = false
+  let inReferences = false
+  for (const line of body.split(/\r?\n/)) {
+    if (/^#{2,}\s+/.test(line.trim())) inReferences = isReferencesHeading(line)
+    inNote = AUDIT_NOTE.test(line) || (inNote && line.startsWith(">"))
+    if (inNote) notes.push(line)
+    else if (!inReferences) rest.push(line)
+  }
+  return {
+    inNotes: extractCitations(notes.join("\n")),
+    outside: extractCitations(rest.join("\n")),
+  }
+}
+
 type Reference = { num: number; text: string }
 
 // Parse the `## References` block: numbered `N. ...` lines until the next `##`.
 export function parseReferences(body: string): Array<Reference> {
   const lines = body.split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+References\s*$/.test(l.trim()))
+  const start = lines.findIndex(isReferencesHeading)
   if (start === -1) return []
   const refs: Array<Reference> = []
   for (let i = start + 1; i < lines.length; i++) {
@@ -108,7 +137,7 @@ function referencesLeftovers(body: string): {
     subheadings: [] as Array<string>,
   }
   const lines = body.split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+References\s*$/.test(l.trim()))
+  const start = lines.findIndex(isReferencesHeading)
   if (start === -1) return out
   let inSub = false
   for (let i = start + 1; i < lines.length; i++) {
@@ -157,9 +186,11 @@ function refUrl(text: string): string {
   return defined(text.split(/\s+/)[0], "a reference's first token")
 }
 
+/** `frontmatter` is the raw block, read only for the citations written in it. */
 export function auditSourceCitations(
   slug: string,
-  body: string
+  body: string,
+  frontmatter: string
 ): Array<CitationIssue> {
   const issues: Array<CitationIssue> = []
   const refs = parseReferences(body)
@@ -243,13 +274,23 @@ export function auditSourceCitations(
     }
   }
 
-  // Warn: a reference index never cited in the body.
+  // Warn: a reference index cited nowhere, or cited only where the next
+  // re-audit overwrites it.
+  const frontmatterCites = extractCitations(frontmatter)
+  const { inNotes, outside } = splitByAuditNote(body)
   for (let n = 1; n <= R; n++) {
-    if (!cites.has(n)) {
+    if (frontmatterCites.has(n) || outside.has(n)) continue
+    if (inNotes.has(n)) {
+      issues.push({
+        severity: "warn",
+        rule: "audit-note-only-source",
+        message: `[${slug}] [src:${n}] is cited only inside an audit note, which the next re-audit overwrites. State the fact it backs in one sentence of the section body or in a token row's trailing comment, and cite it there.`,
+      })
+    } else if (!cites.has(n)) {
       issues.push({
         severity: "warn",
         rule: "unused-source",
-        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body.`,
+        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body or the frontmatter.`,
       })
     }
   }

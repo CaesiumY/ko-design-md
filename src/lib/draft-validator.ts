@@ -16,6 +16,7 @@ import { splitFrontmatter } from "./frontmatter-fence"
 import { siteFrontmatterFrom, siteValue } from "./site-frontmatter"
 import { REFERENCE_MAP_KEYS, ROW_SCAN_MAP_KEYS } from "./frontmatter-map-table"
 import { CATEGORIES } from "./content-types"
+import { AUDIT_NOTE } from "./audit-note"
 import { auditSourceCitations } from "./source-citations"
 import { ALPHA_TOLERANCE, DELTA_E_TOLERANCE } from "./oklch-tolerance"
 import { deltaE, hexToOklab, lchToOklab, oklabToLch } from "./oklch-convert"
@@ -238,9 +239,6 @@ function oklchHexMismatch(line: string): string | null {
   )
 }
 
-// A re-audit note, in the shape .claude/rules/audit-notes.md fixes. The label
-// is free text.
-const AUDIT_NOTE = /^>\s*\*\*[^*]*\(\d{4}-\d{2}-\d{2}\)\s*\.?\s*\*\*/
 // A dated check stamp inside a References entry. References describes what a
 // source *is*; when it was last read is audit history and belongs in the commit.
 //
@@ -3065,7 +3063,11 @@ export function validateDraft(
     }
   }
 
-  for (const c of auditSourceCitations(entrySlug, body)) {
+  for (const c of auditSourceCitations(
+    entrySlug,
+    body,
+    split?.frontmatter ?? ""
+  )) {
     issues.push({
       severity: c.severity,
       rule: c.rule,

@@ -3,7 +3,7 @@ name: 멋쟁이사자처럼
 design_system_name: LIKELION Design System
 slug: likelion
 category: education
-last_updated: 2026-12-12
+last_updated: 2026-12-27
 created_at: 2026-08-30
 lang: ko
 logo: https://getdesign.kr/logos/likelion.svg
@@ -174,9 +174,9 @@ rounded:
 
 ## Colors
 
-> **역할 계층 대조 결과(2026-11-01).** 배포 토큰 CSS [src:4] 와 npm `@likelion-design/ui` 1.0.32 의 `dist/colors.css.css` [src:15] 를 다시 받아 대조했다. 두 파일의 `--color-semantic-*` 정의 62개는 한 글자도 다르지 않다. 이전 판이 싣던 역할 11개는 모두 상류 대응과 맞았고(불일치 0), 나머지 역할 51개를 더해 62개를 모두 표에 실었다. 그중 팔레트 단계 하나를 가리키는 50개는 frontmatter 참조 행으로도 실었고, 이를 위해 역할이 가리키는 상류 팔레트 단계 16개(색상 7계열의 50 · 500 단계와 `red-600`, `basic-black`)를 상류 hex 그대로 팔레트에 더했다 [src:15]. 불투명도 램프나 그라데이션·딤 값을 거치는 12개는 표에만 있다. 역할 이름(`bg-normal` · `fg-primary` · `border-primary` 등)은 같은 패키지가 `--color-semantic-` 를 뗀 이름으로 Tailwind 테마 변수와 유틸리티로 발행하는 이름이다 [src:14]. 다크 테마의 시맨틱 정의는 상류에 없다 [src:4][src:15].
+> **역할 계층 대조 결과(2026-11-01).** 배포 토큰 CSS [src:4] 와 npm `@likelion-design/ui` 1.0.32 의 `dist/colors.css.css` [src:15] 를 다시 받아 대조했다. 두 파일의 `--color-semantic-*` 정의 62개는 한 글자도 다르지 않다. 이전 판이 싣던 역할 11개는 모두 상류 대응과 맞았고(불일치 0), 나머지 역할 51개를 더해 62개를 모두 표에 실었다. 그중 팔레트 단계 하나를 가리키는 50개는 frontmatter 참조 행으로도 실었고, 이를 위해 역할이 가리키는 상류 팔레트 단계 16개(색상 7계열의 50 · 500 단계와 `red-600`, `basic-black`)를 상류 hex 그대로 팔레트에 더했다 [src:15]. 불투명도 램프나 그라데이션·딤 값을 거치는 12개는 표에만 있다. 다크 테마의 시맨틱 정의는 상류에 없다 [src:4][src:15].
 
-시그니처는 50~900 의 10단계 오렌지 램프로, 500 단계가 `oklch(0.69 0.209 42)`(#FF6000)이다 [src:4]. 500 을 사이에 두고 밝은 50~400 과 어두운 600~900 이 놓이는데, 밝은 쪽을 배경에, 어두운 쪽을 강조에 쓰는 구성으로 읽힌다 — 상류가 단계별 용도를 적은 것은 아니고 값에서 읽은 해석이다. 뉴트럴은 순수 무채색이 아니라 미세하게 푸른 기운이 도는 "gray" 램프(`#F9FAFB`→`#191F28`)다 [src:4]. 이 차가운 그레이 위에 채도 높은 오렌지를 맞세운 조합이 에너지 넘치는 색 인상을 만든다는 것도 값에서 읽은 해석이다. 시맨틱 역할 대부분이 배경(`bg-*`)·전경(`fg-*`)·테두리(`border-*`)이고, 그 밖에 `info-*` · `style-*` 가 있다 [src:15]. `bg-primary` · `fg-primary` · `border-primary` 는 오렌지 500 을, `fg-pressed` · `bg-primary-hovered` 는 600 을, `fg-primary-inverted` 는 300 을 가리킨다 [src:4][src:15]. 이름으로 읽으면 600 쪽 둘은 눌림·호버 상태, 300 쪽 하나는 어두운 바탕 위 강조이지만, 상류가 이 용도를 문서화한 것은 아니다.
+시그니처는 50~900 의 10단계 오렌지 램프로, 500 단계가 `oklch(0.69 0.209 42)`(#FF6000)이다 [src:4]. 500 을 사이에 두고 밝은 50~400 과 어두운 600~900 이 놓이는데, 밝은 쪽을 배경에, 어두운 쪽을 강조에 쓰는 구성으로 읽힌다 — 상류가 단계별 용도를 적은 것은 아니고 값에서 읽은 해석이다. 뉴트럴은 순수 무채색이 아니라 미세하게 푸른 기운이 도는 "gray" 램프(`#F9FAFB`→`#191F28`)다 [src:4]. 이 차가운 그레이 위에 채도 높은 오렌지를 맞세운 조합이 에너지 넘치는 색 인상을 만든다는 것도 값에서 읽은 해석이다. 시맨틱 역할 대부분이 배경(`bg-*`)·전경(`fg-*`)·테두리(`border-*`)이고, 그 밖에 `info-*` · `style-*` 가 있다 [src:15]. 역할 이름(`bg-normal` · `fg-primary` · `border-primary` 등)은 npm 패키지 `@likelion-design/ui` 가 `--color-semantic-` 를 뗀 이름으로 Tailwind 테마 변수와 유틸리티로 발행하는 이름이다 [src:14]. `bg-primary` · `fg-primary` · `border-primary` 는 오렌지 500 을, `fg-pressed` · `bg-primary-hovered` 는 600 을, `fg-primary-inverted` 는 300 을 가리킨다 [src:4][src:15]. 이름으로 읽으면 600 쪽 둘은 눌림·호버 상태, 300 쪽 하나는 어두운 바탕 위 강조이지만, 상류가 이 용도를 문서화한 것은 아니다.
 
 공개 코퍼스는 `--color-*` 커스텀 프로퍼티 199개를 grep으로 확인했고, Foundation 매니페스트가 Primitive/Semantic/Style/Palette 하위 페이지를 추가로 문서화한다고 밝히고 있어 이 수치는 하한선이다 [src:2][src:3].
 
