@@ -223,6 +223,39 @@ export const DESIGN_MD_BOARD_PREP_BOARD =
 export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/board-files.ts"
 
+// The board prep templates, the OKLCH table module and the board prep script
+// modules the catalog rules cover, held inside that rule file's `paths:` by
+// `rule-paths.test.ts`, which holds the first two templates inside the preview
+// rules' `paths:` as well.
+export const DESIGN_MD_BOARD_PREP_ARTBOARD_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md"
+export const DESIGN_MD_BOARD_PREP_REVIEW_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/board-review.md"
+export const DESIGN_MD_BOARD_PREP_REFUTE_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/cluster-and-refute.md"
+export const DESIGN_MD_BOARD_PREP_LEDGER_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/value-ledger.md"
+export const DESIGN_MD_OKLCH_TABLE_SOURCE =
+  ".claude/skills/design-md/scripts/oklch-table/table.ts"
+export const DESIGN_MD_BOARD_PREP_LEDGER_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/ledger.ts"
+export const DESIGN_MD_BOARD_PREP_DIGEST_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/digest.ts"
+export const DESIGN_MD_BOARD_PREP_AFTER_RESEARCH_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/after-research.ts"
+export const DESIGN_MD_BOARD_PREP_REPORT_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/report.ts"
+export const DESIGN_MD_BOARD_PREP_LOGO_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/logo.ts"
+export const DESIGN_MD_BOARD_PREP_BOARD_LIST_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/board-list.ts"
+export const DESIGN_MD_BOARD_PREP_APPROVAL_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/approval.ts"
+export const DESIGN_MD_BOARD_PREP_REVIEW_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/review.ts"
+export const DESIGN_MD_BOARD_PREP_REVISE_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/revise.ts"
+
 // Saved workflow scripts. The workflow wiring test holds every script in this
 // folder to the shared tier table and its file name to its meta.name, and
 // checks that each name the skill runs has a script here.
@@ -342,6 +375,10 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_DIR,
   DESIGN_MD_BOARD_PREP_README,
   DESIGN_MD_BOARD_PREP_TEMPLATES,
+  DESIGN_MD_BOARD_PREP_ARTBOARD_TEMPLATE,
+  DESIGN_MD_BOARD_PREP_REVIEW_TEMPLATE,
+  DESIGN_MD_BOARD_PREP_REFUTE_TEMPLATE,
+  DESIGN_MD_BOARD_PREP_LEDGER_TEMPLATE,
   DESIGN_MD_BOARD_PREP_FIXTURES,
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   DESIGN_MD_BOARD_PREP_KB_CLAIMS,
@@ -385,7 +422,17 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
+  DESIGN_MD_BOARD_PREP_LEDGER_SOURCE,
+  DESIGN_MD_BOARD_PREP_DIGEST_SOURCE,
+  DESIGN_MD_BOARD_PREP_AFTER_RESEARCH_SOURCE,
+  DESIGN_MD_BOARD_PREP_REPORT_SOURCE,
+  DESIGN_MD_BOARD_PREP_LOGO_SOURCE,
+  DESIGN_MD_BOARD_PREP_BOARD_LIST_SOURCE,
+  DESIGN_MD_BOARD_PREP_APPROVAL_SOURCE,
+  DESIGN_MD_BOARD_PREP_REVIEW_SOURCE,
+  DESIGN_MD_BOARD_PREP_REVISE_SOURCE,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
+  DESIGN_MD_OKLCH_TABLE_SOURCE,
   DESIGN_MD_REFERENCES_DIR,
   WORKFLOWS_DIR,
   BOARD_PREP_ENV_CHECK_WORKFLOW,
