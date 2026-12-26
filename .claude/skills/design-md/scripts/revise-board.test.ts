@@ -364,6 +364,16 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     expect(missingAfter(2)).toEqual([])
   })
 
+  it("gives a policy block to the policy agent though no decision changed", () => {
+    const policyBlock = finding("r1-3-open-01", "Open", "", { axis: 3 })
+    throughRoundOne(() => ({ by_board: { Open: [policyBlock] } }))
+    expect(json(review("revise-1-boards.json")).decisions_changed).toEqual([])
+    expect(json(review("review-args.json"))).toMatchObject({
+      policy: true,
+      recheck: { policy: ["r1-3-open-01"], value: {} },
+    })
+  })
+
   it("looks again at what an agent of the round before failed on", () => {
     const failed = ["1 group-ci", "2 Main+Typography", "3 policy", "4 Open"]
     throughRoundOne((listed) => ({
@@ -442,6 +452,31 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     expect(
       json(review("revise-3.json")).carried.map((f: { id: string }) => f.id)
     ).toEqual(["r2-2-main-01", "r1-1-type-01"])
+  })
+
+  it("takes what the user said as done once its round fixed it", () => {
+    throughRoundOne()
+    run("user", "--boards", "Main", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    expect(json(review("revise-2-boards.json")).boards).toMatchObject([
+      { name: "Main", findings: ["u2-01"] },
+    ])
+    runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(json(review("review-args.json")).recheck.value).toEqual({
+      Main: ["r1-2-main-01"],
+    })
+    put(review("board-review-3.json"), {
+      round: 3,
+      by_board: {},
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "3")
+    expect(run("next").out).toContain("NEXT clean 3")
+    expect(
+      json(review("revise-3.json")).carried.map((f: { id: string }) => f.id)
+    ).toEqual(["r1-1-type-01"])
   })
 
   it("writes the user's corrections as the next round", () => {

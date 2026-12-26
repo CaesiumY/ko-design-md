@@ -795,6 +795,21 @@ describe("carriedFindings", () => {
     expect(carried([pair, { ...rest, settled: ["c"] }])).toEqual(["a", "b"])
   })
 
+  // Two agents of one axis can give their findings the same id.
+  it("carries an id two agents share until both saw theirs fixed", () => {
+    const shared = { ...recheck, value: { Main: ["a"], Open: ["a"] } }
+    const on = (part: string, settled: Array<string>) => ({
+      axis: 2,
+      part,
+      failed: false,
+      settled,
+    })
+    const after = (parts: ReviewRound["parts"]) =>
+      ids(carriedFindings([finding({ id: "a" })], { parts }, shared))
+    expect(after([on("Main", ["a"]), on("Open", [])])).toEqual(["a"])
+    expect(after([on("Main", ["a"]), on("Open", ["a"])])).toEqual([])
+  })
+
   it("takes no word of an agent the finding was not given to", () => {
     const other = { axis: 4, part: "Main", failed: false, settled: ["a", "b"] }
     expect(carried([other])).toEqual(["a", "b", "c"])

@@ -196,10 +196,10 @@ const recheck = args.recheck ?? {}
 const LEFT = `${D}/board-prep/board-review/revise-${N - 1}.json`
 // 앞 회차에서 남은 지적은 맡은 검수자가 고쳐졌다고 답할 때만 닫힌다. 지적이 다른 축이나
 // 고치지 않은 장의 것이어도 사라지지 않게 하려는 것이다.
-const recheckPart = (ids) =>
+const recheckPart = (ids, finds = true) =>
   N === 1
     ? "앞 회차가 없으니 settled 는 빈 배열로 둔다."
-    : `앞 회차에서 남은 지적: ${LEFT} 의 kept 와 carried 배열. 여기 있는 지적은 저절로 이어지므로, 남아 있어도 새 지적으로 다시 내지 않는다.
+    : `앞 회차에서 남은 지적: ${LEFT} 의 kept 와 carried 배열. 여기 있는 지적은 저절로 이어지므로, 남아 있어도 새 지적으로 다시 내지 않는다.${finds ? " axis 가 user 인 것(사용자가 한 말)만은 이어지지 않으니, 그 자리에 결함이 있으면 새 지적으로 낸다." : ""}
 ${
   ids.length > 0
     ? `그 가운데 네가 다시 볼 것: ${ids.join(", ")}. 지적마다 problem 과 fix 를 읽고 지금 파일에서 그 문제가 없어졌는지 직접 확인해, 없어진 것의 id 만 settled 에 넣는다. 남아 있거나 확인하지 못했으면 넣지 않는다.`
@@ -324,7 +324,7 @@ const restPrompt = `너는 디자인 보드 검수의 남은 지적 확인 담�
 ${COMMON}
 
 캔버스 배치는 ${SRC}/canvas.json 이다. 원자료는 값 정본 항목의 ids 가 가리키는 근거 목록 ${D}/board-prep/ledger/sources.json 의 글과 공개 주소다.
-${recheckPart(recheck.rest ?? [])}
+${recheckPart(recheck.rest ?? [], false)}
 
 돌려줄 것: settled, summary(남은 것마다 무엇이 남았는지 한 줄).${EXTRA}`
 

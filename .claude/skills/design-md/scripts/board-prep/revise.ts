@@ -350,7 +350,7 @@ export function checkFindings(
 // Who fixes a finding the ledger fix takes: a wrong ledger value, or a
 // research claim the value came from.
 const LEDGER_OWNERS = ["tokens", "research"]
-const POLICY_AXIS = 3
+export const POLICY_AXIS = 3
 const VISUAL_AXIS = 4
 // The agent that only looks at left findings again; it makes none.
 const REST_AXIS = 0
@@ -358,7 +358,7 @@ const REST_AXIS = 0
 // that sums them up.
 const DECISION_KINDS = ["decisions", "main"]
 
-const onAxis = (finding: ReviewFinding, axis: number) =>
+export const onAxis = (finding: ReviewFinding, axis: number) =>
   Array.isArray(finding.axis)
     ? finding.axis.includes(axis)
     : finding.axis === axis
@@ -387,9 +387,9 @@ export function valueTargets(
  * Who looks again at the findings left from the round before: the agent that
  * looks at the finding's board, at the ledger layer it is on or names a key
  * of, or, when the policy axis runs, the policy agent. A blocking finding on
- * no artboard that none of them looks at (the canvas, a decision that did not
- * change, a layer not under review) goes to an agent of its own, or no fix
- * could ever close it. Any other is on no list and stands.
+ * no artboard that none of them looks at (the canvas, a layer not under review)
+ * goes to an agent of its own, or no fix could ever close it. Any other is on
+ * no list and stands.
  */
 export function recheckLists(
   left: Array<ReviewFinding>,
@@ -437,7 +437,8 @@ export function recheckLists(
 
 /**
  * The findings of the round before that still stand: all but those the agent
- * `recheck` gave them to confirmed as fixed. One it did not answer for stands.
+ * `recheck` gave them to confirmed as fixed. One it did not answer for stands,
+ * and so does an id given to two agents until both confirm it.
  */
 export function carriedFindings(
   left: Array<ReviewFinding>,
@@ -452,12 +453,16 @@ export function carriedFindings(
     if (axis === REST_AXIS) return recheck?.rest ?? []
     return axis === 1 ? (recheck?.source[part] ?? []) : ofBoards(recheck?.value)
   }
-  const settled = new Set(
-    (round.parts ?? []).flatMap((p) =>
-      given(p).filter((id) => p.settled?.includes(id))
+  const asked = (round.parts ?? []).map((p) => ({
+    ids: given(p),
+    settled: p.settled ?? [],
+  }))
+  return left.filter((f) => {
+    const answers = asked.filter((a) => a.ids.includes(f.id))
+    return !(
+      answers.length > 0 && answers.every((a) => a.settled.includes(f.id))
     )
-  )
-  return left.filter((f) => !settled.has(f.id))
+  })
 }
 
 /**

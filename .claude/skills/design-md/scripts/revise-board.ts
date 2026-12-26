@@ -18,9 +18,9 @@
 //         before; BLOCKING lines name them, AGENTS says what the last turn ran)
 // check   holds round n's findings against the boards, the ledger and the
 //         cache files, carries over the findings of the round before but
-//         those the agent `recheck` gave them to saw fixed, writes the
-//         round's `totals` and `axes`
-//         into its review file, copies the ledger and the decisions, and writes
+//         those the agent `recheck` gave them to saw fixed and those the
+//         user said, writes the round's `totals` and `axes` into its
+//         review file, copies the ledger and the decisions, and writes
 //         revise-{n}.json and the values call's args revise-{n}-values-args.json;
 //         once revise-{n}.json is written it skips, so the copies stay the
 //         ones made before the values fix

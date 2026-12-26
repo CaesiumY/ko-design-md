@@ -72,7 +72,10 @@ export interface ReviewScope {
    * layer a failed agent had.
    */
   keys: Array<string>
-  /** The decisions changed, one is missing or the policy agent failed. */
+  /**
+   * The decisions changed, one is missing, a policy finding blocks or the policy
+   * agent failed.
+   */
   policy: boolean
 }
 

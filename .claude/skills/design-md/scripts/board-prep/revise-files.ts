@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { boardPaths } from "./board-files"
+import { POLICY_AXIS, onAxis } from "./revise"
 import type {
   PartName,
   RecheckLists,
@@ -98,8 +99,8 @@ export function roundStates(cacheDir: string): Array<RoundState> {
  * What the review of a round looks at: the boards the round before fixed, the
  * values they show, the values that changed and what an agent of the last
  * review failed on, the policy axis included. That axis also runs when the
- * decisions changed and while a decision is missing. Null, for everything, in
- * the first round.
+ * decisions changed and while a decision is missing or a policy finding blocks.
+ * Null, for everything, in the first round.
  */
 export function reviewScope(
   cacheDir: string,
@@ -133,7 +134,10 @@ export function reviewScope(
     ],
     policy:
       fixed.decisions_changed.length > 0 ||
-      failed.some((p) => p.axis === 3) ||
+      failed.some((p) => p.axis === POLICY_AXIS) ||
+      standingAfter(cacheDir, round - 1).some(
+        (f) => f.severity === "block" && onAxis(f, POLICY_AXIS)
+      ) ||
       missingAfter(cacheDir, round - 1).length > 0,
   }
 }
@@ -147,13 +151,19 @@ const lastCheck = (cacheDir: string): RoundCheck | null => {
     : json<RoundCheck>(boardPaths(cacheDir).reviseCheck(last.round))
 }
 
-/** The findings that stand after a round's check; none before the first. */
+/**
+ * The findings a round leaves to the next; none before the first. What the
+ * user said is not among them: a reviewer cannot tell whether a wish is met,
+ * so it would be fixed again. The user sees the result in the approval.
+ */
 export function standingAfter(
   cacheDir: string,
   round: number
 ): Array<ReviewFinding> {
   const file = boardPaths(cacheDir).reviseCheck(round)
-  return existsSync(file) ? standing(json<RoundCheck>(file)) : []
+  if (!existsSync(file)) return []
+  const check = json<RoundCheck>(file)
+  return check.from === "user" ? (check.carried ?? []) : standing(check)
 }
 
 /** The agents of the last review up to a round that failed. */

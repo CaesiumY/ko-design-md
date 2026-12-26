@@ -27,7 +27,7 @@
 | `board-prep/published/` | 메인 대화 | 게시한 아티팩트에서 다시 받은 파일. 로컬과 같은지 맞대는 데만 쓴다 |
 | `board-prep/approval.json` | `pnpm board-prep:approve answer` | 승인 파일. 승인한 보드 파일의 해시와 고른 결정 |
 | `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자, 초안 검토자, 프리뷰 저자에게 `decisions_path` 로 넘어간다 |
-| `board-prep/board-review/review-args.json` | `pnpm board-prep:review-prep` | 검수 워크플로의 인자. 축마다의 일감 목록. 2회차부터는 앞 회차에 고친 것만 |
+| `board-prep/board-review/review-args.json` | `pnpm board-prep:review-prep` | 검수 워크플로의 인자. 축마다의 일감 목록. 2회차부터는 아래 「검수」가 고른 것만 |
 | `board-prep/board-review/board-values.json` | `pnpm board-prep:review-prep` | 장마다 적힌 값 정본 key 와, 값 정본에도 장식 색 목록에도 없는 색 |
 | `board-prep/board-review/board-review-{n}.json` | 검수 워크플로의 합치기 에이전트, 마지막에. 사용자의 "고치고 다시"는 `pnpm board-prep:revise user` | 회차별 검수 파일. 장별 지적과 막는지 여부, 결정별 정책 판정, 갈래별 결과(`parts`). 합계(`totals`)와 축별 수와 통과(`axes`)는 `pnpm board-prep:revise check` 가 세어 더한다 |
 | `board-prep/board-review/revise-{n}.json` | `pnpm board-prep:revise check` | 원문과 맞댄 결과. 남은 지적(`kept`), 앞 회차에서 남았고 고쳐졌다고 확인되지 않은 지적(`carried`), 걸러 낸 지적과 이유(`dropped`), 둘을 합친 막는 지적 수, 검수 에이전트 수(`review_agents`, 합치기 포함), 남은 빠진 결정(`missing_decisions`), 직전 검수에서 실패한 갈래(`failed_parts`), 값 정본과 결정이 고칠 지적 |
@@ -284,7 +284,7 @@ Design 캔버스의 런타임(`support.js`)은 이 저장소에 없다. 이 명�
 
 ## 검수
 
-만든 보드를 네 축으로 검수한다. 원자료 대조, 값 정본 대조, 정책 대조, 화면 품질이다. 첫 회차는 네 축을 모두 돌리고, 다음 회차부터는 앞 회차에 고친 것에 걸리는 축만 돌린다. 한 축만 봐서 놓치는 것이 없게 하려는 것이다. 회차마다 두 걸음이다.
+만든 보드를 네 축으로 검수한다. 원자료 대조, 값 정본 대조, 정책 대조, 화면 품질이다. 첫 회차는 네 축을 모두 돌리고, 다음 회차부터는 앞 회차에 고친 것에 걸리는 축을 돌린다. 고친 것이 없어도 도는 경우는 아래 다음 회차의 목록에 적었다. 한 축만 봐서 놓치는 것이 없게 하려는 것이다. 회차마다 두 걸음이다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/cache/design-md/{slug}"
@@ -292,10 +292,10 @@ cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/c
 
 장 목록(`boards.json`), 보드 명세(`brief.md`), 값 정본, 장 목록의 아트보드 전부를 읽어 `board-review/` 에 두 파일을 쓴다.
 
-- `review-args.json`: 일감 목록. 원자료 대조는 값 정본의 층(`layer`)마다 한 갈래(`source_parts`, 층의 key 와 공개 주소). 값 정본 대조와 화면 품질은 장 번호 순으로 두 장씩 한 갈래(`value_groups`, `visual_groups`). 정책 대조가 특히 볼 장(결정, 로고), 집계를 싣는 장(대표, 결정), 화면 재현 장과 그 화면의 캡처 경로(`screen_captures`), 동작하는 장(컴포넌트와 `is_interactive`)의 이름. `policy` 는 정책 대조를 돌릴지다. `recheck` 는 앞 회차에서 남은 지적 가운데 이번에 고쳐졌는지 볼 것의 id 다. 장의 지적은 그 장을 보는 값 정본 대조(화면 품질의 것이면 화면 품질)가, 층이나 key 의 지적은 그 층의 원자료 대조가, 정책 대조의 지적은 정책 대조가 보고, 정책 대조가 돌지 않으면 그 장의 값 정본 대조가 본다. 장에 속하지 않고 볼 갈래도 없는 막는 지적(캔버스, 바뀌지 않은 결정, 이번에 보지 않는 층)은 `rest` 에 두고 따로 한 명이 본다. 그 밖에 볼 갈래가 없는 지적은 목록에 없고 그대로 남는다. `agents` 는 한 회차가 돌리는 검수 에이전트 수다(합치기는 빼고).
+- `review-args.json`: 일감 목록. 원자료 대조는 값 정본의 층(`layer`)마다 한 갈래(`source_parts`, 층의 key 와 공개 주소). 값 정본 대조와 화면 품질은 장 번호 순으로 두 장씩 한 갈래(`value_groups`, `visual_groups`). 정책 대조가 특히 볼 장(결정, 로고), 집계를 싣는 장(대표, 결정), 화면 재현 장과 그 화면의 캡처 경로(`screen_captures`), 동작하는 장(컴포넌트와 `is_interactive`)의 이름. `policy` 는 정책 대조를 돌릴지다. `recheck` 는 앞 회차에서 남은 지적 가운데 이번에 고쳐졌는지 볼 것의 id 다. 장의 지적은 그 장을 보는 값 정본 대조(화면 품질의 것이면 화면 품질)가, 층이나 key 의 지적은 그 층의 원자료 대조가, 정책 대조의 지적은 정책 대조가 보고, 정책 대조가 돌지 않으면 그 장의 값 정본 대조가 본다. 장에 속하지 않고 볼 갈래도 없는 막는 지적(캔버스, 이번에 보지 않는 층)은 `rest` 에 두고 따로 한 명이 본다. 그 밖에 볼 갈래가 없는 지적은 목록에 없고 그대로 남는다. `agents` 는 한 회차가 돌리는 검수 에이전트 수다(합치기는 빼고).
 - `board-values.json`: 장마다 그 장이 이름을 적은 값 정본 key(`keys`, 화면 글과 로직(`renderVals`) 스크립트의 글에서 찾는다)와, 장에 있는데 값 정본의 `value`, `props` 에도 보드 장식 색 목록에도 없는 색(`not_in_ledger`). 색은 hex 만 읽고, 카드(`article`, `li`, `tr`, `figure`, `data-card` 를 단 요소)마다 한 번 적는다. `where` 는 카드의 제목이고, 카드에 `(가정)` 표지가 있으면 `marked` 가 true 다. `<helmet>`, `<style>` 과 주석의 색은 세지 않고, 로직(`renderVals`)이 계산한 색은 `where` 를 `renderVals` 로 적는다. 장식 색 목록은 보드 명세의 "(3)" 을 단 제목부터 "(4)" 를 단 제목 앞까지의 hex 다.
 
-첫 회차의 목록에는 전부가 든다. 다음 회차부터는 앞 회차에 고친 장(`revise-{n-1}-boards.json`)만 값 정본 대조와 화면 품질에 들고, 원자료 대조는 바뀐 key 와 그 장들이 싣는 key 만 다시 본다. 정책 대조는 결정이 바뀌었거나, 앞 회차까지 찾은 빠진 결정이 남았거나, 직전 검수에서 정책 대조가 실패했을 때만 돈다. 직전 검수에서 실패한 갈래가 맡았던 장과 층도 고친 것이 없어도 다시 본다. 그 밖의 고치지 않은 장은 이미 본 그대로라 다시 볼 것이 없다. 사용자의 "고치고 다시" 다음 회차도 같다. 회차는 명령이 남은 파일로 알아내므로 인자로 주지 않는다.
+첫 회차의 목록에는 전부가 든다. 다음 회차부터는 앞 회차에 고친 장(`revise-{n-1}-boards.json`)만 값 정본 대조와 화면 품질에 들고, 원자료 대조는 바뀐 key 와 그 장들이 싣는 key 만 다시 본다. 정책 대조는 결정이 바뀌었거나, 앞 회차까지 찾은 빠진 결정이나 정책 대조의 막는 지적이 남았거나, 직전 검수에서 정책 대조가 실패했을 때만 돈다. 직전 검수에서 실패한 갈래가 맡았던 장과 층도 고친 것이 없어도 다시 본다. 그 밖의 고치지 않은 장은 이미 본 그대로라 다시 볼 것이 없다. 사용자의 "고치고 다시" 다음 회차도 같다. 회차는 명령이 남은 파일로 알아내므로 인자로 주지 않는다.
 
 종료 코드의 뜻:
 
@@ -332,7 +332,7 @@ cd "${repo_root}" && pnpm board-prep:revise next --cache "${repo_root}/.claude/c
 `NEXT <할 일> <회차>` 한 줄을 찍는다. 할 일마다 아래를 하고 다시 `next` 를 부른다. 단계마다 `board-review/` 에 파일이 남아, 끊긴 실행을 다시 부르면 끝난 회차와 단계를 건너뛴다.
 
 - **review** — 위 「검수」의 두 걸음(`review-prep` 과 워크플로 `board-prep-review`)을 그 회차로 돈다.
-- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다. 앞 회차에서 남은 지적은, `recheck` 로 그 지적을 맡은 검수자가 고쳐진 것을 보고 `settled` 에 넣은 것만 닫는다. 나머지는 `carried` 로 이어 적고 `KEPT` 줄의 `CARRIED` 로 센다. 빠진 결정은 정책 대조가 다시 답할 때까지 남긴다. 같은 때에 검수가 낸 지적(걸러 내기 전)을 세어 회차 파일에 `totals` 와 `axes` 를 적고 `TOTALS`, `AXIS` 줄로 찍는다. 합계는 묶은 뒤의 지적을, 축별 수는 묶기 전 `parts` 를 세므로, 두 축이 함께 짚은 지적은 합계에 한 번, 축마다 한 번 든다. 통과 기준은 `.claude/skills/design-md/scripts/board-prep/review.ts` 의 `countRound` 에 있고, 재지 않은 것은 통과가 아니다. `parts` 는 합치기 에이전트가 옮겨 적은 사본이라, 갈래 안의 지적 하나를 빠뜨리거나 심각도, `checked`, `confirmed` 를 잘못 옮긴 것, `policy_decisions` 의 판정을 뒤집어 옮긴 것은 알아내지 못한다. `axes` 는 이번 검수가 낸 지적만 센다. 이어진 지적은 들지 않는다. 고리와 승인은 이 통과가 아니라 남은 막는 지적의 수로 정한다. 사용자의 회차에는 축이 없어 합계만 적는다. 검수 회차인데 `parts` 가 없으면 `NO_PARTS` 를 찍고 축별 수는 세지 않는다.
+- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다. 앞 회차에서 남은 지적은, `recheck` 로 그 지적을 맡은 검수자가 고쳐진 것을 보고 `settled` 에 넣은 것만 닫는다. 나머지는 `carried` 로 이어 적고 `KEPT` 줄의 `CARRIED` 로 센다. 사용자의 회차에 사용자가 한 말은 이어 가지 않는다. 그 회차의 수정으로 반영한 것으로 치고, 결과는 승인 화면에서 사용자가 본다. 빠진 결정은 정책 대조가 다시 답할 때까지 남긴다. 같은 때에 검수가 낸 지적(걸러 내기 전)을 세어 회차 파일에 `totals` 와 `axes` 를 적고 `TOTALS`, `AXIS` 줄로 찍는다. 합계는 묶은 뒤의 지적을, 축별 수는 묶기 전 `parts` 를 세므로, 두 축이 함께 짚은 지적은 합계에 한 번, 축마다 한 번 든다. 통과 기준은 `.claude/skills/design-md/scripts/board-prep/review.ts` 의 `countRound` 에 있고, 재지 않은 것은 통과가 아니다. `parts` 는 합치기 에이전트가 옮겨 적은 사본이라, 갈래 안의 지적 하나를 빠뜨리거나 심각도, `checked`, `confirmed` 를 잘못 옮긴 것, `policy_decisions` 의 판정을 뒤집어 옮긴 것은 알아내지 못한다. `axes` 는 이번 검수가 낸 지적만 센다. 이어진 지적은 들지 않는다. 고리와 승인은 이 통과가 아니라 남은 막는 지적의 수로 정한다. 사용자의 회차에는 축이 없어 합계만 적는다. 검수 회차인데 `parts` 가 없으면 `NO_PARTS` 를 찍고 축별 수는 세지 않는다.
 - **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 값 정본 수정과 결정 수정이 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise values --cache … --round <n>` 으로 값 수정을 닫는다. 끊긴 실행을 다시 불러도 값 수정을 되풀이하지 않게 하는 표지다.
 - **pick-boards** — `pnpm board-prep:revise boards --cache … --round <n>` 이 고치기 전 사본과 지금 파일을 맞대 바뀐 값과 결정을 가리고 고칠 장을 고른다. 사본은 `check` 가 처음 돌 때 한 번만 뜬다. 같은 회차에 `check` 를 다시 부르면 `CHECK_SKIPPED` 를 찍고 아무것도 하지 않는다.
 - **fix-boards** — `revise-{n}-boards-args.json` 을 그대로 인자로 수정 워크플로를 부른다. 고를 장마다 한 명이 함께 돈다. 등급은 장 목록의 등급 열대로라 그릴 때와 같은 모델이다. 끝나면 `pnpm board-prep:place-canvas` 를 다시 돌려 높이가 바뀐 장의 자리를 맞추고, `pnpm board-prep:revise done --cache … --round <n>` 으로 회차를 닫는다.
