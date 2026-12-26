@@ -1,8 +1,8 @@
 // Picks which file a logo <img> loads: the smallest lossless WebP display copy at
 // least 3x the drawn size that exists for that logo, else the catalog logo. The
-// catalog logo's address and the DESIGN.md `logo` field never change; copies are
-// derived, git-ignored files under /logos/w{width}/ written by `pnpm logos:build`
-// (ADR 0006).
+// catalog logo's address and the DESIGN.md `logo` field never change; display
+// copies are git-ignored files under /logos/w{width}/ written by
+// `pnpm logos:build` (ADR 0006).
 
 /** Copy widths, ascending: 3x the home mark (24px) and 3x the detail mark (80px). */
 export const LOGO_COPY_WIDTHS = [72, 240] as const

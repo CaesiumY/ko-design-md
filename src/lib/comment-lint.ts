@@ -10,12 +10,23 @@ function scriptKind(file: string): ts.ScriptKind {
   return ts.ScriptKind.JS
 }
 
+/** A code file parsed by its extension, each node knowing its parent. */
+export function parseCode(file: string, text: string): ts.SourceFile {
+  return ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind(file)
+  )
+}
+
 // Every comment once, read from the trivia around each token. A scan of the raw
 // text would also take `//` inside strings, regexes and JSX text for comments,
 // and the trivia scan does the same with JSX text, so ranges inside it go.
 // JSDoc nodes are walked too, so a `//` inside a doc comment comes back as a
 // range of its own; a range that starts inside an earlier one goes.
-function commentRanges(source: ts.SourceFile): Array<ts.CommentRange> {
+export function commentRanges(source: ts.SourceFile): Array<ts.CommentRange> {
   const text = source.text
   const found = new Map<number, ts.CommentRange>()
   const jsxText: Array<ts.Node> = []
@@ -124,13 +135,7 @@ export function lintComments(
   file: string,
   text: string
 ): Array<CommentProblem> {
-  const source = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKind(file)
-  )
+  const source = parseCode(file, text)
   // Line numbers count line feeds only, as editors and `git grep` do; the
   // compiler also breaks lines at U+2028.
   const lines = text.split("\n")
