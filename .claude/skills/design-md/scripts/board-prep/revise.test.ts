@@ -191,7 +191,9 @@ describe("checkFindings", () => {
     const reasons = (evidence: string) =>
       korean(evidence).dropped.flatMap((d) => d.reasons)
     const unspaced = (list: Array<string>) =>
-      list.map((reason) => reason.replace(/ \(띄어 쓴 이름이면 .*\)$/, ""))
+      list.map((reason) =>
+        reason.replace(/ \([앞뒤]. 더 있는 이름일 수 있다\)$/, "")
+      )
 
     it.each([
       "color.gray-본문 과 다르다",
@@ -234,20 +236,47 @@ describe("checkFindings", () => {
       }
     )
 
-    // Where a name with a space in it starts or ends is not known.
+    // Where a name starts or ends is not known when what is next to it can be
+    // part of it.
     it.each([
       [
         "화면 (2) 목록.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 목록.png (띄어 쓴 이름이면 앞이 더 있다)",
+        "근거로 든 파일이 캐시에 없다: 목록.png (앞이 더 있는 이름일 수 있다)",
       ],
       [
         "다른 화면.png 를 본다",
-        "근거로 든 파일이 캐시에 없다: 화면.png (띄어 쓴 이름이면 앞이 더 있다)",
+        "근거로 든 파일이 캐시에 없다: 화면.png (앞이 더 있는 이름일 수 있다)",
       ],
       [
         "color.없는 이름 을 든다",
-        "값 정본에 없는 key 를 든다: color.없는 (띄어 쓴 이름이면 뒤가 더 있다)",
+        "값 정본에 없는 key 를 든다: color.없는 (뒤가 더 있는 이름일 수 있다)",
       ],
+      [
+        "로고·a.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: a.png (앞이 더 있는 이름일 수 있다)",
+      ],
+      [
+        "로고@2x.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: 2x.png (앞이 더 있는 이름일 수 있다)",
+      ],
+      [
+        "로고–a.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: a.png (앞이 더 있는 이름일 수 있다)",
+      ],
+      [
+        "color.gray·본문 과 다르다",
+        "값 정본에 없는 key 를 든다: color.gray (뒤가 더 있는 이름일 수 있다)",
+      ],
+      [
+        "board-assets/없는.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: 없는.png",
+      ],
+      ["그림은 `없는.png` 다", "근거로 든 파일이 캐시에 없다: 없는.png"],
+      [
+        "`color.없는이름`, 표의 key",
+        "값 정본에 없는 key 를 든다: color.없는이름",
+      ],
+      ["color.없는이름.", "값 정본에 없는 key 를 든다: color.없는이름"],
       ["없는.png 를 본다", "근거로 든 파일이 캐시에 없다: 없는.png"],
       ["color.없는이름", "값 정본에 없는 key 를 든다: color.없는이름"],
     ])(

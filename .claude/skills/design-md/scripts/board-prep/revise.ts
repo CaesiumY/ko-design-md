@@ -218,16 +218,23 @@ function missingFiles(text: string, files: Array<string>): Array<string> {
   return [...rest.matchAll(FILE)].map((m) => m[0])
 }
 
+// What closes a name: a quotation mark or a bracket around it, the path before
+// a file, the punctuation after a key.
+const CLOSED_BEFORE = "[\"'`‘“(\\[{</]"
+const CLOSED_AFTER = "[\"'`’”)\\]}>]|[.,:;](?=\\s|$)"
+
 /**
- * A name as a reason tells it. A name with a space in it cannot be told from
- * the sentence, so a name with a word before or after it is told as one that
- * can be longer.
+ * A name as a reason tells it. A space or a mark in a name cannot be told from
+ * the sentence, so a name with anything next to it that does not close it is
+ * told as one that can be longer.
  */
-function toldName(name: string, text: string, open: "start" | "end"): string {
+function toldName(name: string, text: string, open: "before" | "after") {
   const beside =
-    open === "start" ? `\\S +${literal(name)}` : `${literal(name)} +\\S`
+    open === "before"
+      ? `(?<!^|\\n|${CLOSED_BEFORE})${literal(name)}`
+      : `${literal(name)}(?!\\n|$|${CLOSED_AFTER})`
   if (!new RegExp(beside, "u").test(text)) return name
-  return `${name} (띄어 쓴 이름이면 ${open === "start" ? "앞이" : "뒤가"} 더 있다)`
+  return `${name} (${open === "before" ? "앞이" : "뒤가"} 더 있는 이름일 수 있다)`
 }
 
 /** The texts of the props a quoted name means, a particle after it left out. */
@@ -304,7 +311,9 @@ export function checkFindings(
     const evidence = nfc(finding.evidence)
     const said = `${nfc(finding.where)}\n${evidence}`
     for (const name of new Set(readKeys(said).unknown))
-      reasons.push(`값 정본에 없는 key 를 든다: ${toldName(name, said, "end")}`)
+      reasons.push(
+        `값 정본에 없는 key 를 든다: ${toldName(name, said, "after")}`
+      )
     for (const m of evidence.matchAll(QUOTED)) {
       const [, field = "", prop, text = ""] = m
       const key = readKeys(evidence.slice(0, m.index)).named.at(-1)
@@ -319,7 +328,7 @@ export function checkFindings(
     }
     for (const name of new Set(missingFiles(evidence, files)))
       reasons.push(
-        `근거로 든 파일이 캐시에 없다: ${toldName(name, evidence, "start")}`
+        `근거로 든 파일이 캐시에 없다: ${toldName(name, evidence, "before")}`
       )
     if (reasons.length > 0) dropped.push({ finding, reasons })
     else kept.push(finding)
