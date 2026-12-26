@@ -193,6 +193,12 @@ jobs:
       # `--with-deps` ran apt against the archive mirror on every run, and in
       # doing so upgraded mesa to whatever the archive held that day — part of
       # the measurement environment moving with no PR behind it.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       - name: Install Chromium
         run: pnpm exec playwright install chromium
 
@@ -412,6 +418,12 @@ jobs:
 
       # Without `--with-deps`, as in `contrast`: the runner image ships the
       # libraries Chromium needs.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       - name: Install Chromium
         run: pnpm exec playwright install chromium
 
