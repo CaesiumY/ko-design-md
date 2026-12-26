@@ -5,6 +5,7 @@ import {
   externalFontListProblems,
   externalFontUrls,
 } from "./preview-external-fonts"
+import { standInArtProblems } from "./preview-stand-in-art"
 import { defined } from "./defined"
 
 const ROOT = process.cwd()
@@ -66,6 +67,14 @@ describe("license and notice consistency", () => {
       " "
     )
     expect(footer).toContain("제휴·후원 관계가 없습니다")
+  })
+
+  it("points the footer at the licences of shapes copied into previews", () => {
+    const footer = readRepoFile("src/components/site/footer.tsx").replace(
+      /\s+/g,
+      " "
+    )
+    expect(footer).toMatch(/공개 아이콘과 그림은 [^.]*NOTICE[^.]*라이선스/)
   })
 
   it("never re-declares whole preview or og directories as CC BY", () => {
@@ -220,6 +229,20 @@ describe("license and notice consistency", () => {
     ).toBeGreaterThan(0)
 
     expect(externalFontListProblems(readRepoFile("NOTICE"), loaded)).toEqual([])
+  })
+
+  it("keeps the NOTICE stand-in art list in sync with public/preview", () => {
+    const previewRoot = join(ROOT, "public/preview")
+    const previews = new Map(
+      readdirSync(previewRoot, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && entry.name !== "_runtime")
+        .map((entry) => [
+          entry.name,
+          readFileSync(join(previewRoot, entry.name, "preview.html"), "utf8"),
+        ])
+    )
+
+    expect(standInArtProblems(readRepoFile("NOTICE"), previews)).toEqual([])
   })
 })
 
@@ -762,5 +785,329 @@ describe("the NOTICE list of external preview fonts", () => {
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("External preview fonts")
+  })
+})
+
+describe("the NOTICE list of stand-in art", () => {
+  const notice = (...rows: Array<string>) =>
+    [
+      "Preview asset inventory — brand imagery embedded in mockups",
+      "  before  https://outside.example/not-an-art-row",
+      "",
+      "Stand-in art — openly licensed shapes copied into previews",
+      "",
+      "Write one unindented line per preview and set.",
+      "",
+      ...rows,
+      "",
+    ].join("\n")
+  const mit = `Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`
+  const comment = (text = mit) =>
+    `<!-- Set A (https://a.example/set)\nMIT License\nCopyright (c) 2020 A\n${text}\n-->`
+  const label = "<p>아이콘과 그림은 대체 그림</p>"
+  const page = (head: string, body: string) =>
+    `<!doctype html><html><head>${head}</head><body>${body}</body></html>`
+  const setRow = "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A"
+  const problemsOf = (rows: Array<string>, html: string) =>
+    standInArtProblems(notice(...rows), new Map([["one", html]]))
+
+  it("accepts a set that is listed, labelled and carries its licence", () => {
+    expect(problemsOf([setRow], page(comment(), label))).toEqual([])
+  })
+
+  it("accepts a preview with no stand-in art and no row", () => {
+    expect(problemsOf([], page("", "<p>[이미지]</p>"))).toEqual([])
+  })
+
+  it.each([
+    "아이콘은 대체 그림",
+    "일부 그림은 대체 그림",
+    "아이콘은  <b>대체\n그림</b>",
+    "아이콘은 대체<br>그림",
+    "<span>아이콘은 대체</span><span>그림</span>",
+    "아이콘은 대<b>체</b>&nbsp;그림",
+    "아이콘은 대체 그림</p><p>자주 묻는 질문",
+    "아이콘은 대체 그림 자리",
+  ])("reports a preview labelled %j with no row", (text) => {
+    const problems = problemsOf([], page("", `<p>${text}</p>`))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/one/")
+    expect(problems[0]).toContain("one: drawn for this preview")
+  })
+
+  it.each([
+    "© 2020 A",
+    "Copyright 네이버",
+    "Copyright 2020 A",
+    "Portions Copyright (C) A",
+    "(c) 2020 A",
+    "Copyright (c) @a",
+  ])("takes %j for a copyright line", (line) => {
+    const row = `one: Set A https://a.example/set, MIT, ${line}`
+    const html = page(comment(`${line}\n${mit}`), label)
+
+    expect(problemsOf([row], html)).toEqual([])
+  })
+
+  it("reads a label that only one theme shows", () => {
+    const html = page(
+      "",
+      `<template data-theme-variant="dark">${label}</template>`
+    )
+
+    expect(problemsOf([], html)).toHaveLength(1)
+  })
+
+  it.each([
+    "테두리로 대체 그림자 없음",
+    "<span>테두리로 대체</span><span>그림자 없음</span>",
+  ])("does not take a shadow for the label: %s", (text) => {
+    expect(problemsOf([], page("", `<p>${text}</p>`))).toEqual([])
+  })
+
+  it("does not take a comment or a style for the label", () => {
+    const html = page("<style>/* 대체 그림 */</style>", "<!-- 대체 그림 -->")
+
+    expect(problemsOf([], html)).toEqual([])
+  })
+
+  it("takes a preview whose art is all drawn by hand as one row", () => {
+    const row = "one: drawn for this preview"
+
+    expect(problemsOf([row], page("", label))).toEqual([])
+    const unlabelled = problemsOf([row], page("", ""))
+    expect(unlabelled).toHaveLength(1)
+    expect(unlabelled[0]).toContain("Delete this line")
+    const mixed = problemsOf([setRow, row], page(comment(), label))
+    expect(mixed).toHaveLength(1)
+    expect(mixed[0]).toContain("only when")
+  })
+
+  it("lets a set stand without the label, for a brand's own icons", () => {
+    expect(problemsOf([setRow], page(comment(), ""))).toEqual([])
+  })
+
+  it.each([setRow.replace("one", "gone"), "gone: drawn for this preview"])(
+    "reports a row for a preview that does not exist: %s",
+    (row) => {
+      const problems = problemsOf([row], page("", ""))
+
+      expect(problems).toHaveLength(1)
+      expect(problems[0]).toContain("public/preview/gone/")
+    }
+  )
+
+  it("reports a listed set whose licence comment is missing", () => {
+    const problems = problemsOf([setRow], page("", label))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("https://a.example/set")
+    expect(problems[0]).toContain("<head>")
+  })
+
+  it("does not take a licence comment outside the head", () => {
+    const problems = problemsOf([setRow], page("", label + comment()))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("<head>")
+  })
+
+  it("finds a set's licence past a short comment for it", () => {
+    const short = "<!-- Set A https://a.example/set, MIT -->"
+
+    expect(problemsOf([setRow], page(short + comment(), label))).toEqual([])
+  })
+
+  it("reads the address of a comment past the punctuation after it", () => {
+    const html = page(comment().replace("set)", "set):"), label)
+
+    expect(problemsOf([setRow], html)).toEqual([])
+  })
+
+  it("does not let one set's comment cover another set", () => {
+    const other = "one: Set B https://b.example/set, MIT, Copyright (c) 2021 B"
+    const problems = problemsOf([setRow, other], page(comment(), label))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("https://b.example/set")
+  })
+
+  it.each([
+    ["the grant", mit.slice(mit.indexOf("The above"))],
+    ["the condition", mit.replace(/The above[^.]*\./, "")],
+    ["the end of the disclaimer", mit.slice(0, mit.indexOf("IN NO EVENT"))],
+    ["all of it", ""],
+  ])("reports a licence comment that leaves out %s", (_part, text) => {
+    const problems = problemsOf([setRow], page(comment(text), label))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("full MIT text")
+  })
+
+  it("reports a licence comment without a copyright line of the row", () => {
+    const row = `${setRow}; Copyright (c) 2021 B`
+    const problems = problemsOf([row], page(comment(), label))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("Copyright (c) 2021 B")
+  })
+
+  it('holds "modified" together in the row and the comment', () => {
+    const changed = comment().replace("set)", "set), modified")
+
+    expect(problemsOf([`${setRow}, modified`], page(changed, label))).toEqual(
+      []
+    )
+    expect(
+      problemsOf([`${setRow}, modified`], page(comment(), label))
+    ).toHaveLength(1)
+    expect(problemsOf([setRow], page(changed, label))).toHaveLength(1)
+  })
+
+  it("reports a licence comment whose set has no row", () => {
+    const problems = problemsOf([], page(comment(), ""))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("https://a.example/set")
+    expect(problems[0]).toContain("NOTICE")
+  })
+
+  it("reports a licence comment that names no address", () => {
+    const html = page(`<!-- MIT License\n${mit} -->`, "")
+
+    expect(problemsOf([], html)).toHaveLength(1)
+  })
+
+  it.each([
+    "저작권(copyright) 메모",
+    "commit the omitted permission row",
+    "BM 한나체 (SIL OFL 1.1) https://fonts.example/a.css",
+  ])("leaves alone a comment that is no licence notice: %s", (text) => {
+    expect(problemsOf([], page(`<!-- ${text} -->`, ""))).toEqual([])
+  })
+
+  it.each([
+    "Set A https://a.example/set, MIT",
+    "Set A https://a.example/set, Apache-2.0",
+    "Set A https://a.example/set Copyright (c) 2020 A",
+    "Set A https://a.example/set Copyright 2020 A",
+    "Set A https://a.example/set COPYRIGHT\n(C) A",
+    "Set A https://a.example/set Copyright A",
+    "Set A https://a.example/set © 2020 A",
+    "Set A https://a.example/set Copyright 네이버",
+    "Set A https://a.example/set (c) 2020 A",
+    "Set A https://a.example/set Copyright: 2020 A",
+    "Set A https://a.example/set, Apache 2.0",
+    "Set A https://a.example/set, Apache Version 2.0",
+    "Set A https://a.example/set, CC0",
+    "Set A https://a.example/set, mit license",
+    "Set A https://a.example/set, apache-2.0",
+    "Set A https://a.example/set Apache\n  License",
+    "Set A https://a.example/set Permission is hereby\n granted",
+    "Set A https://a.example/set Permission to use,\n copy",
+  ])("reads a notice without its licence text as one: %s", (text) => {
+    expect(problemsOf([], page(`<!-- ${text} -->`, ""))).toHaveLength(1)
+  })
+
+  const isc = `Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
+  // An Apache-2.0 text as a package ships it, not one written to fit the reader.
+  const apache = readRepoFile("node_modules/typescript/LICENSE.txt")
+
+  it.each([
+    ["ISC", isc, isc.slice(0, isc.indexOf("IN NO EVENT"))],
+    [
+      "ISC",
+      isc.replace("SHALL THE AUTHOR", "SHALL ISC"),
+      isc.slice(0, isc.indexOf("ACTION OF CONTRACT")),
+    ],
+    ["Apache-2.0", apache, apache.slice(0, apache.indexOf("7. Disclaimer"))],
+  ])("takes the whole %s text and no part of it", (licence, whole, cut) => {
+    const row = setRow.replace("MIT", licence)
+
+    expect(problemsOf([row], page(comment(whole), label))).toEqual([])
+    const problems = problemsOf([row], page(comment(cut), label))
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain(`full ${licence} text`)
+  })
+
+  it("asks no comment of a CC0 set", () => {
+    const row = "one: Set C https://c.example/set, CC0"
+
+    expect(problemsOf([row], page("", label))).toEqual([])
+  })
+
+  it.each([
+    "one: Set A https://a.example/set, GPL-3.0, Copyright (c) 2020 A",
+    "one: Set A https://a.example/set, MIT",
+    "one: Set A, MIT, Copyright (c) 2020 A",
+    `  ${setRow}`,
+    "one Set A https://a.example/set",
+    "one: Set A https://a.example/set, MIT, ",
+    "one: Set A https://a.example/set, MIT, Set A",
+    "one: Set A https://a.example/set, MIT, Copyright (c)",
+    "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A; ",
+    "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A; Set A",
+    "one: Set A https://a.example/set, MIT, modified",
+    "one: Set A https://a.example/set, CC0, Set A",
+    "one: Set A https://a.example/set, Set B https://b.example/set, CC0",
+    "one: Set A https://a.example/set, MIT, copyright notice",
+    "one: Set A https://a.example/set, MIT, Copyright (c) <year> <copyright holders>",
+    "one: Set A https://a.example/set, Apache-2.0, Copyright [yyyy] [name of copyright owner]",
+    "one:Set A, MIT",
+    "one:drawn for this preview",
+  ])("reports a line outside the row shape: %s", (row) => {
+    const problems = problemsOf([row], page("", ""))
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain(row)
+  })
+
+  it("reports a set written twice for one preview", () => {
+    expect(problemsOf([setRow, setRow], page(comment(), label))).toHaveLength(1)
+  })
+
+  it("reads rows from a CRLF checkout", () => {
+    const crlf = (text: string) => text.replace(/\n/g, "\r\n")
+
+    expect(
+      standInArtProblems(
+        crlf(notice(setRow)),
+        new Map([["one", crlf(page(comment(), label))]])
+      )
+    ).toEqual([])
+  })
+
+  it("says so when NOTICE has no such list", () => {
+    const problems = standInArtProblems("NOTICE — Brand assets\n", new Map())
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("Stand-in art")
   })
 })
