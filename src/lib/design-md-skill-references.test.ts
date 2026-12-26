@@ -135,10 +135,16 @@ describe("strayReferenceReads", () => {
       "a second document on a pointer line",
       `${pointer} Then read \`${ref("board-prep-board")}\`.`,
     ],
-    [
-      "a document after an abbreviation",
-      `Read the section (e.g. Step 2) of \`${ref("board-prep-research")}\`.`,
-    ],
+    ...[
+      "e.g. Step 2",
+      "i.e. Step 2",
+      "cf. Step 2",
+      "1 vs. 2",
+      "1, 2, etc.",
+    ].map((aside) => [
+      `a document after "${aside}"`,
+      `Read the section (${aside} ) of \`${ref("board-prep-research")}\`.`,
+    ]),
     [
       "the usage terms outside Stage 2",
       `Read \`${ref("usage-terms")}\` first.`,

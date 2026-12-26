@@ -510,8 +510,9 @@ export function strayReferenceReads(body: string): Array<string> {
   return body.split(/\r?\n/).filter((line) => {
     if (line.startsWith("## ")) stage = line
     const read = line
-      // An abbreviation's dot ends no sentence.
-      .split(/(?<=[.!?])(?<!\b(?:e\.g|i\.e|vs)\.)\s+/)
+      // These abbreviations end no sentence here. A document after any other
+      // one is missed.
+      .split(/(?<=[.!?])(?<!\b(?:e\.g|i\.e|cf|vs|etc)\.)\s+/)
       .flatMap((sentence) => /\bread\b(.*)/i.exec(sentence)?.[1] ?? [])
       .flatMap((rest) => rest.match(/[\w./-]*references\/[\w-]+\.md/g) ?? [])
     const pointed = [...line.matchAll(STAGE_REFERENCE_POINTER)][0]?.[1]
