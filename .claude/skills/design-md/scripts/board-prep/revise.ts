@@ -58,6 +58,8 @@ export interface Dropped {
   reasons: Array<string>
 }
 
+// Korean can be stored composed or decomposed; names are compared composed.
+const nfc = (text: string) => text.normalize("NFC")
 const norm = (text: string) => text.replace(/\s+/g, " ").trim()
 
 const boardText = (html: string) => {
@@ -67,18 +69,46 @@ const boardText = (html: string) => {
 
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi
 const SIZE = /\d+(?:\.\d+)?(?:px|rem|em|%)/g
-// A file an agent cites: a name with an extension the cache holds.
+// The extensions a file in the cache has.
 const FILE_EXT = "png|jpe?g|gif|webp|svg|json|css|html?|txt|md"
-const FILE = new RegExp(
-  `[\\w-]+(?:\\.[\\w-]+)*\\.(?:${FILE_EXT})(?![\\w])`,
-  "gi"
+// Key and file names can hold Korean, and a particle can follow a name with no
+// space between, so a word is held against the known names before it is taken
+// as a name of its own.
+const HANGUL = "\\p{Script=Hangul}"
+const HAS_HANGUL = new RegExp(HANGUL, "u")
+const NAME = `[\\w${HANGUL}-]`
+// A dotted name not inside a path or a longer name. An ASCII name can start
+// right after Korean, which can be a particle.
+const NAME_START = new RegExp(
+  `(?<![\\w./-])[a-z]|(?<!${NAME}|[./])${HANGUL}`,
+  "giu"
 )
-const ENDS_AS_FILE = new RegExp(`\\.(?:${FILE_EXT})$`, "i")
-// A dotted name not inside a path or a longer name.
-const DOTTED = /(?<![\w./-])[a-z][\w-]*(?:\.(?:[\w-]+|\*))+/gi
-// `field='text'`, the way a reviewer quotes a ledger entry.
-const QUOTED = /([\w.-]+)\s*=\s*['"‘“]([^'"’”]*)['"’”]/g
+const DOTTED = new RegExp(`${NAME}+(?:\\.(?:${NAME}+|\\*))+`, "uy")
+// What ends a name: anything no ASCII name goes on with. Korean ends one (a
+// particle), and so does a full stop no name follows.
+const NAME_END = new RegExp(`^(?![\\w-]|\\.${NAME})`, "u")
+const NEXT_SENTENCE = new RegExp(`^\\.${HANGUL}`, "u")
+// The ASCII part of a name with Korean right after a letter or digit. The
+// Korean can be a particle with another name after it.
+const ASCII_NAME = new RegExp(`^[\\w.-]*\\w(?=${HANGUL})`, "u")
+const LIKE_FILE = new RegExp(`\\.(?:${FILE_EXT})(?!\\.?[\\w-])`, "iu")
+// A file an agent cites: a name with an extension the cache holds. Not ended
+// where more dotted parts lead to another extension (`a.json.png`).
+const FILE_END = `(?!\\w|(?:\\.[\\w-]+)*\\.(?:${FILE_EXT})(?!\\w))`
+const FILE = new RegExp(
+  `${NAME}+?(?:\\.${NAME}+?)*?\\.(?:${FILE_EXT})${FILE_END}`,
+  "giu"
+)
 const FIELDS = ["label", "value", "detail", "usage", "grade", "source_url"]
+// `field='text'` or `props.name='text'`, the way a reviewer quotes a ledger
+// entry. A props name with a space in it is not read as one, since it cannot
+// be told from the sentence, and a quote ends at the first quotation mark in
+// the text it holds.
+const QUOTED = new RegExp(
+  `(?<![\\w.-])(${FIELDS.join("|")}|props(?:\\.(${NAME}(?:${NAME}|\\.)*))?)` +
+    `\\s*=\\s*['"‘“]([^'"’”]*)['"’”]`,
+  "gu"
+)
 
 /** The values a phrase names: colours as `#AABBCC`, sizes as written. */
 const valuesIn = (text: string) => [
@@ -111,6 +141,100 @@ const placed = (piece: string, text: string, upper: string) => {
   )
 }
 
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")
+
+/**
+ * Reads the keys a text names, and the words that read as a key but are none
+ * of the ledger's.
+ */
+function keyReader(keys: Array<string>) {
+  const full = new Set(keys)
+  const heads = new Set(keys.map((key) => key.split(".")[0]))
+  const known = new Set(
+    keys.flatMap((key) => {
+      const parts = key.split(".")
+      return parts.map((_, i) => parts.slice(0, i + 1).join("."))
+    })
+  )
+  const longestFirst = [...known].sort((a, b) => b.length - a.length)
+  // The longest known name at a place in the text. After a dotted one, `.`
+  // and Korean can be the next sentence, so it is not taken as an unknown key.
+  const knownAt = (text: string, at: number) =>
+    longestFirst.find((name) => {
+      if (!text.startsWith(name, at)) return false
+      const rest = text.slice(at + name.length)
+      return (
+        NAME_END.test(rest) || (name.includes(".") && NEXT_SENTENCE.test(rest))
+      )
+    })
+  return (text: string) => {
+    const named: Array<string> = []
+    const unknown: Array<string> = []
+    let at = 0
+    for (const start of text.matchAll(NAME_START)) {
+      if (start.index < at) continue
+      const name = knownAt(text, start.index)
+      if (name !== undefined) {
+        if (name.includes(".") && full.has(name)) named.push(name)
+        at = start.index + name.length
+        continue
+      }
+      DOTTED.lastIndex = start.index
+      const whole = DOTTED.exec(text)?.[0] ?? ""
+      const ascii = ASCII_NAME.exec(whole)?.[0]
+      const word = ascii?.includes(".") ? ascii : whole
+      const head = word.split(".")[0] ?? ""
+      if (!heads.has(head)) continue
+      // A first part with Korean cannot be told from two sentences with no
+      // space between, so it is no unknown key.
+      if (HAS_HANGUL.test(head)) {
+        at = start.index + head.length
+        continue
+      }
+      // Told whole, since the Korean can be part of the name.
+      if (!LIKE_FILE.test(word)) unknown.push(whole)
+      at = start.index + word.length
+    }
+    return { named, unknown }
+  }
+}
+
+/**
+ * The file names a text cites that are none of the cache's. A cached name
+ * right after Korean is taken as cited, since the Korean can be a particle:
+ * `홈화면.png` passes when only `화면.png` is there.
+ */
+function missingFiles(text: string, files: Array<string>): Array<string> {
+  const cited = (name: string) =>
+    new RegExp(`(?<![\\w-]|[\\w-]\\.)${literal(name)}${FILE_END}`, "gu")
+  const rest = files
+    .filter((name) => text.includes(name))
+    .sort((a, b) => b.length - a.length)
+    .reduce((left, name) => left.replace(cited(name), "/"), text)
+  return [...rest.matchAll(FILE)].map((m) => m[0])
+}
+
+/** The texts of the props a quoted name means, a particle after it left out. */
+function propTexts(
+  props: Record<string, string>,
+  quoted: string | undefined
+): Array<string> {
+  const all = Object.entries(props).map(([name, text]) => ({
+    name: nfc(name),
+    text,
+  }))
+  if (quoted === undefined) return all.map((p) => p.text)
+  const particle = new RegExp(`^${HANGUL}*$`, "u")
+  return all
+    .filter(
+      (p) =>
+        quoted.startsWith(p.name) && particle.test(quoted.slice(p.name.length))
+    )
+    .sort((a, b) => b.name.length - a.name.length)
+    .slice(0, 1)
+    .map((p) => p.text)
+}
+
 /** Every finding of a round, the board lists first, in file order. */
 export const roundFindings = (round: ReviewRound): Array<ReviewFinding> => [
   ...Object.values(round.by_board).flat(),
@@ -122,8 +246,10 @@ export const roundFindings = (round: ReviewRound): Array<ReviewFinding> => [
  * it says it saw is not there: its where (a phrase from the board, word for
  * word) is on no board it could mean, it names a ledger key the ledger
  * lacks, it quotes a ledger field with words the field does not hold, or it
- * cites a file the cache does not have. Findings of a round the user's
- * corrections made are all kept.
+ * cites a file the cache does not have. A name that cannot be told from a
+ * sentence sets nothing aside: its first part holds Korean, Korean follows a
+ * known name right away, or a full stop and Korean follow a dotted known one.
+ * Findings of a round the user's corrections made are all kept.
  */
 export function checkFindings(
   round: ReviewRound,
@@ -138,12 +264,9 @@ export function checkFindings(
   const everywhere = norm(
     [...texts.values(), ledgerText(sources.ledger)].join(" ")
   )
-  const entries = new Map(sources.ledger.entries.map((e) => [e.key, e]))
-  const heads = new Set(sources.ledger.entries.map((e) => e.key.split(".")[0]))
-  const keys = [...entries.keys()]
-  const isKey = (name: string) =>
-    entries.has(name) || keys.some((k) => k.startsWith(`${name}.`))
-  const files = new Set(sources.files.map((f) => f.split("/").at(-1)))
+  const entries = new Map(sources.ledger.entries.map((e) => [nfc(e.key), e]))
+  const readKeys = keyReader([...entries.keys()])
+  const files = sources.files.map((f) => nfc(f.split("/").at(-1) ?? f))
   const kept: Array<ReviewFinding> = []
   const dropped: Array<Dropped> = []
   for (const finding of roundFindings(round)) {
@@ -162,35 +285,24 @@ export function checkFindings(
       reasons.push(
         `where 의 구절이 ${texts.has(finding.board) ? finding.board : "어느 장에도, 값 정본에도"} 없다: ${finding.where}`
       )
-    const seen = `${finding.where} ${finding.evidence}`
-    const named = [...seen.matchAll(DOTTED)]
-      .map((m) => m[0].replace(/\.\*$/, ""))
-      .filter((n) => heads.has(n.split(".")[0]) && !ENDS_AS_FILE.test(n))
-    for (const name of new Set(named))
-      if (!isKey(name)) reasons.push(`값 정본에 없는 key 를 든다: ${name}`)
-    for (const m of finding.evidence.matchAll(QUOTED)) {
-      const [field, prop] = (m[1] ?? "").split(".", 2)
-      if (!(FIELDS.includes(field ?? "") || field === "props")) continue
-      const before = finding.evidence.slice(0, m.index)
-      const key = [...before.matchAll(DOTTED)]
-        .map((k) => k[0])
-        .filter((k) => entries.has(k))
-        .at(-1)
+    const evidence = nfc(finding.evidence)
+    const { unknown } = readKeys(`${nfc(finding.where)} ${evidence}`)
+    for (const name of new Set(unknown))
+      reasons.push(`값 정본에 없는 key 를 든다: ${name}`)
+    for (const m of evidence.matchAll(QUOTED)) {
+      const [, field = "", prop, text = ""] = m
+      const key = readKeys(evidence.slice(0, m.index)).named.at(-1)
       const entry = key === undefined ? undefined : entries.get(key)
       if (entry === undefined) continue
-      const quoted = norm(m[2] ?? "")
-      const held =
-        field === "props"
-          ? prop === undefined
-            ? Object.values(entry.props ?? {})
-            : [entry.props?.[prop] ?? ""]
-          : [String(entry[field as keyof typeof entry] ?? "")]
-      if (!held.some((h) => norm(h).includes(quoted)))
-        reasons.push(`값 정본의 ${key} ${m[1]} 에 그 글이 없다: ${quoted}`)
+      const quoted = norm(nfc(text))
+      const held = field.startsWith("props")
+        ? propTexts(entry.props ?? {}, prop)
+        : [String(entry[field as keyof typeof entry] ?? "")]
+      if (quoted !== "" && !held.some((h) => norm(nfc(h)).includes(quoted)))
+        reasons.push(`값 정본의 ${key} ${field} 에 그 글이 없다: ${quoted}`)
     }
-    for (const m of finding.evidence.matchAll(FILE))
-      if (!files.has(m[0]))
-        reasons.push(`근거로 든 파일이 캐시에 없다: ${m[0]}`)
+    for (const name of new Set(missingFiles(evidence, files)))
+      reasons.push(`근거로 든 파일이 캐시에 없다: ${name}`)
     if (reasons.length > 0) dropped.push({ finding, reasons })
     else kept.push(finding)
   }

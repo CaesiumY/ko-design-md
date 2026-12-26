@@ -157,6 +157,151 @@ describe("checkFindings", () => {
     expect(dropped[0]?.reasons.join(" ")).toContain("ci-color-sub.jpg")
   })
 
+  describe("with Korean in the names", () => {
+    const entry = (
+      key: string,
+      value: string,
+      props?: Record<string, string>
+    ) => ({ key, value, props })
+    const korean = (evidence: string) =>
+      checkFindings(round([finding({ evidence })]), {
+        boards: { Published: PUBLISHED },
+        ledger: {
+          entries: [
+            entry("color.본문", "#222222"),
+            entry("color.gray-본문", "#333333"),
+            entry("color.gray-500", "#555555"),
+            entry("font.본문.size", "14px", {
+              굵기: "보통",
+              굵기는: "그대로",
+              "줄.높이": "20px",
+            }),
+            entry("색.본문", "#444444"),
+            entry("color.메인 파랑", "#0000FF"),
+          ],
+        },
+        files: [
+          "board-assets/로고-a.png",
+          "board-assets/logo.png",
+          "board-assets/메인 화면.png",
+          "board-assets/logo.png복사.png",
+          `board-assets/${"캡처.png".normalize("NFD")}`,
+        ],
+      })
+    const reasons = (evidence: string) =>
+      korean(evidence).dropped.flatMap((d) => d.reasons)
+
+    it.each([
+      "color.gray-본문 과 다르다",
+      "color.gray-500과 다르다",
+      "color.본문과 다르다",
+      "color.본문",
+      "font.본문 의 크기",
+      "font.본문.*과 다르다",
+      "color.gray-500이다.다음 줄은 맞다",
+      "color.gray-500.다음 줄은 맞다",
+      "font.본문.다음 줄은 맞다",
+      "color.gray-500과color.본문 이 겹친다",
+      "color.gray-500은100%다",
+      "color.메인 파랑과 다르다",
+      "color.본문색-2 와 다르다",
+      "색.본문과 다르다",
+      "색.없음",
+      "맞다.다음 줄을 본다",
+      "color.본문".normalize("NFD"),
+    ])("keeps a finding that names a key the ledger holds: %s", (evidence) => {
+      expect(reasons(evidence)).toEqual([])
+    })
+
+    it.each([
+      ["color.없는이름 을 든다", "color.없는이름"],
+      ["color.gray-600과 다르다", "color.gray-600과"],
+      ["color.gray-본문-진한 과 다르다", "color.gray-본문-진한"],
+      ["color.gray-본 과 다르다", "color.gray-본"],
+      ["토큰color.gray-600 과 다르다", "color.gray-600"],
+      ["GNB의color.gray-600 과 다르다", "color.gray-600"],
+      ["color.gray-600과logo.png 를 본다", "color.gray-600과logo.png"],
+      ["color.bg밝은-1 과 다르다", "color.bg밝은-1"],
+      ["color.gray-500과color.gray-600 이 겹친다", "color.gray-600"],
+    ])(
+      "sets aside a finding that names no ledger key: %s",
+      (evidence, name) => {
+        expect(reasons(evidence)).toEqual([
+          `값 정본에 없는 key 를 든다: ${name}`,
+        ])
+      }
+    )
+
+    it.each([
+      "color.gray-500은 value='#555555'",
+      "color.gray-500의value='#555555'",
+      "color.gray-500 value=''",
+      `color.gray-500 value='"Pretendard", serif'`,
+      "font.본문.size props.없음=''",
+      "font.본문.size props.줄 간격='20px'",
+      "font.본문.size props.굵기='보통'",
+      "font.본문.size props.굵기가='보통'",
+      "font.본문.size props.굵기는='그대로'",
+      "color.본문 대신 GNB의color.gray-500 value='#555555'",
+      "font.본문.size props.줄.높이='20px'",
+      "font.본문.size props.굵기='보통'".normalize("NFD"),
+    ])("keeps a finding that quotes the field's words: %s", (evidence) => {
+      expect(reasons(evidence)).toEqual([])
+    })
+
+    it.each([
+      ["color.본문 value='#999999'", "color.본문 value"],
+      ["color.gray-본문의 value='#999999'", "color.gray-본문 value"],
+      ["color.gray-500의 value='#999999'", "color.gray-500 value"],
+      ["color.gray-500의value='#999999'", "color.gray-500 value"],
+      ["font.본문.size value='15px'", "font.본문.size value"],
+      ["색.본문은 value='#999999'", "색.본문 value"],
+      ["색.없음과color.gray-500 value='#999999'", "color.gray-500 value"],
+      ["font.본문.size props.굵기='굵게'", "font.본문.size props.굵기"],
+      ["font.본문.size props.굵기2='보통'", "font.본문.size props.굵기2"],
+      ["font.본문.size props.굵='보통'", "font.본문.size props.굵"],
+      ["color.메인 파랑 value='#999999'", "color.메인 파랑 value"],
+    ])("sets aside a finding that quotes other words: %s", (evidence, name) => {
+      expect(reasons(evidence)).toEqual([
+        expect.stringContaining(`값 정본의 ${name} 에 그 글이 없다`),
+      ])
+    })
+
+    it.each([
+      "로고-a.png 를 본다",
+      "logo.png를 본다",
+      "board-assets/로고-a.png를 본다",
+      "메인 화면.png 를 본다",
+      "캡처.png를 본다",
+      "캐시의logo.png 를 본다",
+      "틀리다.logo.png 를 본다",
+      "logo.png.다음 줄은 맞다",
+      "로고-a.png와logo.png를 본다",
+      "홈메인 화면.png 를 본다",
+      "logo.png복사.png 를 본다",
+    ])("keeps a finding that cites a file the cache holds: %s", (evidence) => {
+      expect(reasons(evidence)).toEqual([])
+    })
+
+    it.each([
+      ["없는.png를 본다", "없는.png"],
+      ["없는.png 와 없는.png", "없는.png"],
+      ["로고-b.png 를 본다", "로고-b.png"],
+      ["새-logo.png 를 본다", "새-logo.png"],
+      ["없는.png와logo.png를 본다", "없는.png"],
+      ["logo.png.svg 를 본다", "logo.png.svg"],
+      ["a.logo.png 를 본다", "a.logo.png"],
+      ["다른 화면.png 를 본다", "화면.png"],
+    ])(
+      "sets aside a finding that cites a missing file: %s",
+      (evidence, name) => {
+        expect(reasons(evidence)).toEqual([
+          `근거로 든 파일이 캐시에 없다: ${name}`,
+        ])
+      }
+    )
+  })
+
   // The user's own corrections are not a reading to check.
   it("keeps every finding of a round the user's corrections made", () => {
     const said = {
