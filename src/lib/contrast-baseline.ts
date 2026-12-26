@@ -499,10 +499,10 @@ export const BASELINE_TABLE = `\
 | baemin | dark | non-text | 4 | 15 | 2 | 0 | 0 |
 | baemin | light | text | 87 | 158 | 18 | 5 | 2 |
 | baemin | light | non-text | 4 | 15 | 2 | 0 | 0 |
-| banksalad | dark | text | 173 | 377 | 47 | 0 | 2 |
-| banksalad | dark | non-text | 17 | 23 | 15 | 0 | 0 |
-| banksalad | light | text | 171 | 377 | 68 | 4 | 2 |
-| banksalad | light | non-text | 17 | 23 | 15 | 0 | 0 |
+| banksalad | dark | text | 150 | 342 | 32 | 0 | 1 |
+| banksalad | dark | non-text | 19 | 29 | 16 | 0 | 1 |
+| banksalad | light | text | 148 | 342 | 53 | 4 | 1 |
+| banksalad | light | non-text | 19 | 29 | 16 | 0 | 1 |
 | bezier | dark | text | 164 | 331 | 67 | 5 | 7 |
 | bezier | dark | non-text | 46 | 49 | 11 | 2 | 1 |
 | bezier | light | text | 164 | 331 | 52 | 10 | 7 |
