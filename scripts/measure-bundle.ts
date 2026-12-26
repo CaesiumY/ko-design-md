@@ -4,8 +4,8 @@
 //   pnpm build && pnpm measure:bundle
 //
 // It only measures: no size fails it, and neither `pnpm gates` nor CI runs it.
-// Compare numbers only between builds with the same VITE_SITE_URL, which is
-// written into the code.
+// Compare numbers only between builds with the same site address, which the table
+// names.
 import { bundleTable, measureBundle } from "../src/lib/bundle-size"
 import {
   BASE_URL,

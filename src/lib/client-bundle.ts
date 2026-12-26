@@ -108,6 +108,18 @@ function attributes(source: string): Map<string, string> {
   return attrs
 }
 
+/** The origin of the page's canonical address, or null when it names none. */
+export function pageCanonicalOrigin(html: string): string | null {
+  for (const match of html.matchAll(TAG)) {
+    const attrs = attributes(defined(match[2], "a tag's attribute text"))
+    const url = attrs.get("href")
+    if (url && attrs.get("rel")?.toLowerCase() === "canonical") {
+      return new URL(url).origin
+    }
+  }
+  return null
+}
+
 interface ModuleTag {
   /** `script` runs the file; `preload` only fetches it early. */
   kind: "script" | "preload"

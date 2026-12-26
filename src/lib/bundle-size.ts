@@ -3,7 +3,11 @@
 // `pnpm test:http` checks (src/lib/client-bundle.ts).
 
 import { brotliCompressSync, gzipSync } from "node:zlib"
-import { pageEntryScripts, upFrontChunks } from "./client-bundle"
+import {
+  pageCanonicalOrigin,
+  pageEntryScripts,
+  upFrontChunks,
+} from "./client-bundle"
 import type { Chunk } from "./client-bundle"
 
 export interface Sizes {
@@ -15,6 +19,8 @@ export interface Sizes {
 }
 
 export interface BundleSizes {
+  /** `VITE_SITE_URL` of the build. It is written into the code, so it counts. */
+  site: string
   /** What each page loads before running, in the given order. */
   pages: Array<Sizes>
   /** The files the pages' module scripts name, each once. */
@@ -46,8 +52,11 @@ export async function measureBundle({
   const byFile = new Map<string, Sizes>()
   const entries = new Set<Sizes>()
   const perPage: Array<Sizes> = []
+  let site: string | null = null
   for (const page of pages) {
-    const scripts = pageEntryScripts(page, await fetchText(page))
+    const html = await fetchText(page)
+    site ??= pageCanonicalOrigin(html)
+    const scripts = pageEntryScripts(page, html)
     if (scripts.length === 0) {
       throw new Error(`${page}: the HTML names no module script to measure`)
     }
@@ -62,7 +71,10 @@ export async function measureBundle({
     }
     perPage.push(total)
   }
-  return { pages: perPage, entries: [...entries] }
+  if (site === null) {
+    throw new Error(`${pages.join(", ")}: the HTML names no canonical address`)
+  }
+  return { site, pages: perPage, entries: [...entries] }
 }
 
 const bytes = new Intl.NumberFormat("en-US")
@@ -72,13 +84,14 @@ function row(label: string, { raw, gzip, brotli }: Sizes): string {
   return `| ${[label, ...cells].join(" | ")} |`
 }
 
-/** The sizes as a Markdown table under the commit they were measured at. */
+/** The sizes as a Markdown table under the commit and site address of the build. */
 export function bundleTable(
-  { pages, entries }: BundleSizes,
+  { site, pages, entries }: BundleSizes,
   commit: string
 ): string {
   return [
     `잰 커밋: ${commit}`,
+    `빌드한 사이트 주소: ${site} (주소가 다르면 크기가 달라질 수 있다)`,
     "",
     "| 처음 받는 JS | raw (B) | gzip (B) | brotli (B) |",
     "| --- | ---: | ---: | ---: |",

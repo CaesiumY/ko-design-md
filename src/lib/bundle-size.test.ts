@@ -3,6 +3,7 @@ import { bundleTable, measureBundle } from "./bundle-size"
 
 const page = (...chunks: Array<string>) =>
   [
+    '<link rel="canonical" href="https://www.getdesign.kr/about"/>',
     ...chunks.map((file) => `<link rel="modulepreload" href="${file}"/>`),
     '<script type="module" async="" src="/assets/index-Aa1_b-2c.js"></script>',
   ].join("")
@@ -43,6 +44,21 @@ describe("measureBundle", () => {
     ])
   })
 
+  it("names the site address the code was built with", async () => {
+    const { site } = await measureBundle({ pages: ["/about"], fetchText })
+
+    expect(site).toBe("https://www.getdesign.kr")
+  })
+
+  it("stops when no page names its address", async () => {
+    const noCanonical = async (path: string) =>
+      (await fetchText(path)).replace("canonical", "alternate")
+
+    await expect(
+      measureBundle({ pages: ["/"], fetchText: noCanonical })
+    ).rejects.toThrow("no canonical address")
+  })
+
   it("stops when a page has no module script to call the entry", async () => {
     const preloadOnly = (path: string) =>
       path === "/"
@@ -58,9 +74,10 @@ describe("measureBundle", () => {
 })
 
 describe("bundleTable", () => {
-  it("prints the measured commit and a row for every page and entry", () => {
+  it("prints the commit, the site address and a row for every page and entry", () => {
     const table = bundleTable(
       {
+        site: "https://www.getdesign.kr",
         pages: [{ name: "/", raw: 555418, gzip: 180922, brotli: 156308 }],
         entries: [
           { name: "/assets/index-a.js", raw: 250482, gzip: 999, brotli: 72136 },
@@ -72,6 +89,7 @@ describe("bundleTable", () => {
     expect(table).toBe(
       [
         "잰 커밋: 20d01ee",
+        "빌드한 사이트 주소: https://www.getdesign.kr (주소가 다르면 크기가 달라질 수 있다)",
         "",
         "| 처음 받는 JS | raw (B) | gzip (B) | brotli (B) |",
         "| --- | ---: | ---: | ---: |",
