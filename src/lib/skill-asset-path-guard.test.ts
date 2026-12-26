@@ -431,8 +431,8 @@ function excludedDir(glob: string): string {
 type TestScope = { keys: Array<string>; exclude: Array<string> }
 
 // Throws on a shape it cannot read: a spread could hide an `include`. Known
-// gaps: a change made to the config after defineConfig, `test.projects`, and a
-// separate vitest.config.ts.
+// gaps: a change made to the config after defineConfig, a `root` beside `test`,
+// and a separate vitest.config.ts.
 function testScope(configSource: string): TestScope {
   const file = ts.createSourceFile(
     "vite.config.ts",
@@ -506,8 +506,20 @@ describe("the scan of the test files", () => {
     expect(new Set(own.map(excludedDir)), FIX_SCOPE).toEqual(SKIP_REL_DIRS)
   })
 
-  it("follows vitest's default include, which no test.include replaces", () => {
-    expect(scope.keys, FIX_SCOPE).not.toContain("include")
+  // A list of the settings that widen the scope would miss the next one vitest
+  // adds, so a setting nobody has looked at fails.
+  it("knows every test setting in vite.config.ts", () => {
+    const known = ["exclude", "env"]
+    expect(
+      scope.keys.filter((key) => !known.includes(key)),
+      "a test setting this scan does not know. If it changes which files " +
+        "vitest runs (include, includeSource, projects), make testFiles in " +
+        "src/lib/skill-asset-path-guard.test.ts follow it first. Then add it " +
+        "to the known settings in this test"
+    ).toEqual([])
+  })
+
+  it("follows vitest's default include", () => {
     expect(configDefaults.include, FIX_SCOPE).toEqual([
       "**/*.{test,spec}.?(c|m)[jt]s?(x)",
     ])
