@@ -408,7 +408,7 @@ covered above are:
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
 
-One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per set to the "Stand-in art" section of `NOTICE`. The final report carries those lines, since clearing the cache removes `art/index.md`.
+One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per slug and set to the "Stand-in art" section of `NOTICE`. The final report carries those lines, since clearing the cache removes `art/index.md`.
 
 `UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded. The exception is a font the preview does use, only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule): keep it and leave the register line to the operator.
 

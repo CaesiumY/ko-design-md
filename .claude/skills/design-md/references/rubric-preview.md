@@ -195,7 +195,7 @@ Stand-in art is an icon or picture drawn in place of the brand's original. The r
 - icons from more than one substitute set, or from a set other than the one the design.md names when it
   names one. The brand's own icons and simple shapes drawn by hand are fine;
 - a picture that resembles a real work, product or person, or carries an invented title, author or rank;
-- the label missing, repeated, somewhere other than between the label and the stage of the first cell,
+- in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
   or naming a kind that was not replaced. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
   `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it.
 

@@ -376,7 +376,7 @@ of a closed list, and nothing else:
 - interaction hints — how to trigger what the demo animates (`카드에 마우스를 올려 보세요`);
 - image placeholders — the text standing in for a photo the preview does not ship. Published previews
   still carry some; you draw stand-in art instead (see Stand-in art);
-- the stand-in label — one per preview (see Stand-in art).
+- the stand-in label — one per preview that holds stand-in art (see Stand-in art).
 
 When a demo rests on an assumption, mark it with a short label on the thing itself — a state label
 reading `활성 (가정)` — never with a sentence. When the thing sits inside a mock's `.screen`, put
@@ -408,7 +408,7 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   beside it. Strip scripts, metadata and unused ids from a file before you inline it. Shapes from
   outside come only from `art_dir`. Name each file you used in your reply: the final report hands
   them on for `NOTICE`.
-- **The label.** Once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
+- **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
   `그림은 대체 그림` or `아이콘과 그림은 대체 그림`, naming the kinds you replaced. When a named kind also
   has the brand's originals in it, put `일부` in front (`일부 아이콘과 그림은 대체 그림`).
 
