@@ -57,14 +57,6 @@ export const DESIGN_MD_BOARD_PREP_README =
   ".claude/skills/design-md/board-prep/README.md"
 export const DESIGN_MD_BOARD_PREP_TEMPLATES =
   ".claude/skills/design-md/board-prep/templates"
-export const DESIGN_MD_BOARD_PREP_ARTBOARD_TEMPLATE =
-  ".claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md"
-export const DESIGN_MD_BOARD_PREP_REVIEW_TEMPLATE =
-  ".claude/skills/design-md/board-prep/templates/board-review.md"
-export const DESIGN_MD_BOARD_PREP_REFUTE_TEMPLATE =
-  ".claude/skills/design-md/board-prep/templates/cluster-and-refute.md"
-export const DESIGN_MD_BOARD_PREP_LEDGER_TEMPLATE =
-  ".claude/skills/design-md/board-prep/templates/value-ledger.md"
 export const DESIGN_MD_BOARD_PREP_FIXTURES =
   ".claude/skills/design-md/board-prep/fixtures"
 export const DESIGN_MD_BOARD_PREP_SAMPLE_BOARD =
@@ -230,8 +222,20 @@ export const DESIGN_MD_BOARD_PREP_BOARD =
 // Where the board commands' flags are parsed.
 export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/board-files.ts"
-// The modules behind the scripts above that the catalog rules cover, held
-// inside that rule file's `paths:` by `rule-paths.test.ts`.
+
+// The board prep templates and script modules the catalog rules cover, held
+// inside that rule file's `paths:` by `rule-paths.test.ts`, which holds the
+// first two templates inside the preview rules' `paths:` as well.
+export const DESIGN_MD_BOARD_PREP_ARTBOARD_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/artboard-author-and-revise.md"
+export const DESIGN_MD_BOARD_PREP_REVIEW_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/board-review.md"
+export const DESIGN_MD_BOARD_PREP_REFUTE_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/cluster-and-refute.md"
+export const DESIGN_MD_BOARD_PREP_LEDGER_TEMPLATE =
+  ".claude/skills/design-md/board-prep/templates/value-ledger.md"
+export const DESIGN_MD_OKLCH_TABLE_SOURCE =
+  ".claude/skills/design-md/scripts/oklch-table/table.ts"
 export const DESIGN_MD_BOARD_PREP_LEDGER_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/ledger.ts"
 export const DESIGN_MD_BOARD_PREP_DIGEST_SOURCE =
@@ -291,8 +295,6 @@ export const BOARD_PREP_REVISE_WORKFLOW =
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
   ".claude/skills/design-md/scripts/oklch-table.ts"
-export const DESIGN_MD_OKLCH_TABLE_SOURCE =
-  ".claude/skills/design-md/scripts/oklch-table/table.ts"
 
 // A board prep script's test that has nothing to do with catalog or preview
 // rules, held outside both rule files' `paths:` by `rule-paths.test.ts`.
