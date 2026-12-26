@@ -393,6 +393,8 @@ CI 리뷰는 이 대조를 하지 않는다. CI 리뷰의 지적을 반영하며
 `COLLABORATOR` 인 댓글의 마지막 기록을 PR 의 head 커밋과 맞대어, 다르거나 없으면 다시 볼 범위를 찍고 멈춘다. 누가 연 PR 이든
 같다. 로컬 리뷰 기록이 없는 PR(dependabot, 포크에서 온 PR 등)은 머지하는 쪽이 리뷰하고 적은 뒤 이 검사를 돌린다.
 이 검사는 브랜치에 든 스크립트로 돌므로, 기록을 보는 코드가 아직 없는 오래된 브랜치는 기준 브랜치를 먼저 합친다.
+다만 봇의 커밋만 있는 dependabot PR 이면 합치지 않고, 메인테이너가 그 PR 에 `@dependabot rebase` 댓글을 달아 봇이 다시 맞추게
+한다. 기준 브랜치를 합친 커밋이 올라가면 봇이 그 PR 을 다시 맞추기를 멈추기 때문이다.
 
 - 근거: #931(PR #950)과 #943(PR #948)은 첫 로컬 리뷰의 지적을 고친 커밋을 다시 리뷰하지 않고 넘어갔고, 사용자가 물은 뒤에야
   돌린 재리뷰가 남은 것을 찾았다. PR #1100 은 본문에 적은 리뷰한 커밋이 뒤처져 CI 리뷰가 같은 꼴의 차단을 네 번 냈다(#764 의
@@ -403,6 +405,12 @@ CI 리뷰는 이 대조를 하지 않는다. CI 리뷰의 지적을 반영하며
 - 근거: #865(PR #989)에서 유출 검사의 오탐을 줄이자는 비차단 지적을 받아 예외를 더한 수정이 다음 라운드의 차단 결함이
   되었다. 숫자만인 이름을 빼자 사번 계정 경로를 놓쳤고, 문서 자리표시 `user` 를 빼자 국내 PC 기본 계정의 실제 유출을 놓쳐
   뒤 라운드가 되돌렸다.
+- 근거: dependabot PR #1151 은 main 을 합친 커밋이 올라간 뒤로 닫힐 때까지 봇이 다시 맞추지 않았고, 봇의 커밋만 있는
+  PR #1213 은 봇이 다시 맞췄다(#1235 의 기록). 다른 커밋이 올라가면 리베이스를 멈춘다는 것은 GitHub 문서
+  [Managing pull requests for dependency updates](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates)
+  에, 리베이스를 시키는 댓글 명령은
+  [Dependabot pull request comment commands](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-pull-request-comment-commands)
+  에 있다.
 - 근거: PR #1121 의 첫 커밋(73cc6d7a)은 판정 문장과 괄호 속 예시의 뜻이 달랐다. 로컬 리뷰가 두 번 짚었지만 판단 수준으로
   분류해 그대로 push 했고(#1124 의 기록), CI 리뷰 4차가 같은 곳을 차단했다.
 
