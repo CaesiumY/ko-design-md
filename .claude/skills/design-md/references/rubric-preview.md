@@ -206,8 +206,8 @@ matches, emit nothing for them rather than guess:
 - pictures in more than one drawing style, or in a style unlike the one the design.md describes for the
   brand's illustrations. Simple or neutral shapes drawn by hand do not count as another style;
 - a picture that hides the text laid on it or makes it hard to read, or that shows a signature or text drawn into the source file;
-- *(needs the index)* a set that is not CC0 without its HTML comment in `<head>` giving the set, the copyright lines, the
-  licence and `https://getdesign.kr/licenses/{set}.txt`;
+- *(needs the index)* a set that is not CC0 without its HTML comment in `<head>` giving the set's name and address and
+  its whole licence text (compare with `licenses/{set}.txt` in `art_dir`);
 - in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
   not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
   `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;

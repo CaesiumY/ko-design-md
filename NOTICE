@@ -200,19 +200,17 @@ Previews may inline icons and pictures copied from sets published under
 MIT, ISC, Apache-2.0 or CC0, in place of a brand's originals, and icons a
 brand itself publishes under one of those licences. Each set keeps its own
 licence. Write one unindented line per preview and set: the slug, the set
-and its address, the licence, the copyright lines, "modified" when the
-shapes were changed (recoloured, cropped, simplified), and, except for a
-CC0 set, the path of the licence text.
+and its address, the licence, the copyright lines, and "modified" when the
+shapes were changed (recoloured, cropped, simplified).
 
 MIT, ISC and Apache-2.0 ask that their notices travel with every copy. The
-site serves each preview as a file of its own, so the full text of each
-set's licence is served beside it from public/licenses/{set}.txt, with the
-set's own NOTICE file appended when it has one, and a comment in the head
-of the preview names the set, its copyright lines, its licence, whether
-the shapes were modified, and the address of that file. A CC0 set needs neither.
+site serves each preview as a file of its own, so a comment in the head of
+the preview names the set and its address, says "modified" when the shapes
+were changed, and holds the full licence text, with the set's own NOTICE
+file after it when it has one. A CC0 set needs no comment.
 
 No line has been recorded yet. The 11st preview, published before this
 section, draws icons it labels as Lucide substitutes. Some are simplified
 from shapes of Lucide (https://github.com/lucide-icons/lucide, ISC) and
-Feather, which Lucide derives from (MIT). Their line, licence text and
-comment are still to be added.
+Feather, which Lucide derives from (MIT). Their line and comment
+are still to be added.

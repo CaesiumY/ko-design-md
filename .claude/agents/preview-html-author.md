@@ -401,7 +401,7 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
   and keep one drawing style across the preview (simple or neutral shapes you draw yourself do not count as a second style). When the set is drawn in a single accent
   colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
-  hide it or make it hard to read. Leave out any signature or text drawn into a file. Skip Fluent
+  hide it or make it hard to read. Do not use a file with a signature or text drawn into it. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
   in the brand's colours.
 - **Show the kind of thing, not a real one.** Never resemble a real work, product or person, and
@@ -409,9 +409,10 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
   and `<use>`).
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
-  beside it. Strip scripts, metadata and unused ids from a file before you inline it. In their place put one HTML
-  comment per set in `<head>`, except for a CC0 set, with the set's name, every copyright line and the licence as `index.md` gives them,
-  the word `modified` when you changed the set's shapes or colours, and the address `https://getdesign.kr/licenses/{set}.txt`, `{set}` being the file name under `art/licenses/`: visitors get this file, not the repository's notices. Shapes from
+  beside it. Strip scripts, metadata and unused ids from a file before you inline it. For each set you
+  used that is not CC0, put one HTML comment in `<head>`: the set's name and address, the word `modified` when you
+  changed its shapes or colours, then the whole of `{art_dir}/licenses/{set}.txt`, copied word for word. Visitors get
+  this file alone, so the notice has to be inside it. Shapes from
   outside come only from `art_dir`. Name each file you used in your reply, and
   say for each whether you changed its shapes or colours: the final report hands both on for `NOTICE`.
 - **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
