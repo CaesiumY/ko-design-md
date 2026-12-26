@@ -12,7 +12,7 @@ import {
   reviewShards,
 } from "./review"
 import type { BoardList } from "./board-list"
-import type { ReviewPart } from "./review"
+import type { ReviewPart, ReviewScope } from "./review"
 
 // The board review splits its work by the board, not by a list written into
 // the workflow: one source agent per layer of the value ledger, the value and
@@ -129,6 +129,36 @@ describe("reviewShards", () => {
         ScreenMobile: ["board-prep/collect/branch-375.png"],
       }
     )
+  })
+
+  // From the second round on, a review looks at what the last fixes touched.
+  describe("of the boards just fixed", () => {
+    const narrowed = (scope: ReviewScope) =>
+      reviewShards(KB_BOARDS, kbLedger(), null, scope)
+
+    it("splits only those boards and the values in hand", () => {
+      const shards = narrowed({
+        boards: ["Open", "Main", "Shape"],
+        keys: ["web.mobile.color.tab-off"],
+        policy: false,
+      })
+      const groups = [["Main", "Shape"], ["Open"]]
+      expect(shards.value_groups).toEqual(groups)
+      expect(shards.visual_groups).toEqual(groups)
+      expect(shards.source_parts.map((p) => [p.k, p.keys])).toEqual([
+        ["bank-mobile-web", ["web.mobile.color.tab-off"]],
+      ])
+      expect(shards.screen_boards).toEqual([])
+      expect(shards.policy).toBe(false)
+      expect(shards.agents).toBe(1 + 2 + 2)
+    })
+
+    it("runs the policy agent when the decisions changed", () => {
+      const shards = narrowed({ boards: ["Open"], keys: [], policy: true })
+      expect(shards.policy).toBe(true)
+      expect(shards.policy_boards).toEqual(["Logos", "Open"])
+      expect(shards.agents).toBe(0 + 1 + 1 + 1)
+    })
   })
 
   // Nineteen, seventeen and sixteen agents ran per round by hand; the split
@@ -447,6 +477,12 @@ describe("countRound", () => {
     const counted = countRound(round(), listed)
     expect(passes(counted)).toEqual([true, false, true, true])
     expect(counted.axes?.[1]?.not_measured).toEqual(["Open: 갈래 실패"])
+  })
+
+  it("leaves out an axis the round did not run", () => {
+    const listed = [{ axis: 2, part: "Main" }]
+    const counted = countRound(round({ parts: [part(2)] }), listed)
+    expect(counted.axes?.map((a) => a.axis)).toEqual([2])
   })
 
   it.each([undefined, null])("fails a part whose findings are %s", (lost) => {
