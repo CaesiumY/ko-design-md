@@ -1,7 +1,6 @@
-import { createServer } from "node:http"
 import { test as base, expect } from "@playwright/test"
 import { collectTarget } from "../../../../.claude/skills/design-md/scripts/board-prep/page"
-import type { AddressInfo } from "node:net"
+import { serveOnLoopback } from "../../../support/loopback-server"
 import type { Browser } from "@playwright/test"
 
 // Which stylesheets the screen collector keeps, asked of a real browser: what
@@ -50,7 +49,7 @@ const test = base.extend<{ site: Site }>({
     const asked: Array<string> = []
     const answers: Site["answers"] = {}
     const serve = () =>
-      createServer((req, res) => {
+      serveOnLoopback((req, res) => {
         const path = req.url ?? "/"
         asked.push(path)
         const answer = answers[path]
@@ -68,17 +67,9 @@ const test = base.extend<{ site: Site }>({
           })
           .end(answer?.body ?? "")
       })
-    const servers = [serve(), serve()]
-    for (const s of servers)
-      await new Promise<void>((done) => s.listen(0, "127.0.0.1", done))
-    const [origin, other] = servers.map(
-      (s) => `http://127.0.0.1:${(s.address() as AddressInfo).port}`
-    )
-    await use({ origin: origin!, other: other!, asked, answers })
-    for (const s of servers) {
-      s.closeAllConnections()
-      s.close()
-    }
+    const [origin, other] = await Promise.all([serve(), serve()])
+    await use({ origin: origin.url, other: other.url, asked, answers })
+    await Promise.all([origin.close(), other.close()])
   },
 })
 
