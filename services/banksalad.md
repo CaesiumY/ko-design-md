@@ -771,7 +771,7 @@ Pretendard 는 SIL Open Font License 1.1 로 공개된 서체이고 [src:26], `f
 
 두 체계는 행간이 다르다 — 16px 는 26 대 24, 15px 는 23 대 22, 13px 는 20 대 18, 12px 캡션은 18 대 16, 10px 캡션은 15 대 14 이고 14·18px 는 같다. 28px 는 head 37 대 h 38 이다. head-30 은 새 체계에만, c11 · d42 · d56 은 옛 체계에만 있다 [src:1]. 새 체계가 옛 체계를 대체하는 중이라는 것은 추정이다.
 
-화면은 두 체계를 섞어 쓴다. 홈 섹션 h2 는 `text-h20 md:text-h28 font-medium` 이고 [src:2], 새 체계 head 는 대출 사전조회의 h1 `text-head-24 font-extrabold` 정도에서만 보인다 [src:3]. ≈ 카드 이벤트 목록 [src:5] 의 h1 은 `text-h24 font-bold`, 건강보험 [src:4] 의 h1 은 `text-h20 font-bold` 로 렌더되고, 카드 프로모션은 `text-body-14 font-medium leading-[26px]` 처럼 임의 행간으로 덮어쓴다(렌더 관찰 · 공개 출처 없음 — 인용은 화면 위치만 가리킨다). 다크는 타입을 바꾸지 않는다 — 다크 관련 규칙 15개 중 글꼴·행간·자간을 건드리는 규칙은 없다 [src:1].
+화면은 두 체계를 섞어 쓴다. 홈 섹션 h2 는 `text-h20 md:text-h28 font-medium` 이고 [src:2], 새 체계 head 는 대출 사전조회의 h1 `text-head-24 font-extrabold` 정도에서만 보인다 [src:3]. ≈ 카드 이벤트 목록 [src:5] 의 h1 은 `text-h24 font-bold`, 건강보험 [src:4] 의 h1 은 `text-h20 font-bold` 로 렌더되고, 카드 이벤트 목록은 `text-body-14 font-medium leading-[26px]` 처럼 임의 행간으로 덮어쓴다(렌더 관찰 · 공개 출처 없음 — 인용은 화면 위치만 가리킨다). 다크는 타입을 바꾸지 않는다 — 다크 관련 규칙 15개 중 글꼴·행간·자간을 건드리는 규칙은 없다 [src:1].
 
 홈 히어로는 스케일 밖의 임의값을 쓴다 [src:2].
 
@@ -893,7 +893,7 @@ prefers-reduced-motion 규칙 0건
 얇은 테두리 (그리는 방식 미확인)
 ```
 
-`{colors.text-neutral}` 글자의 투명 버튼으로, 카드 프로모션의 「전체 보기 ∨」 자리다 [src:5].
+`{colors.text-neutral}` 글자의 투명 버튼으로, 카드 이벤트 목록의 「전체 보기 ∨」 자리다 [src:5].
 
 ### tab-segment
 
@@ -1013,13 +1013,13 @@ weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` /
 
 ```text
 패딩    px 24 · py 20   구분선 없음
-타일    46 × 70 · 반경 8 (발급사)
+타일    46 × 70 · 반경 8 (발급사)   글과의 간격 20
 윗줄    14 / 26 · 500 · text-gray-200 (옛 층)
 아랫줄  18 / 25 · 700 · text-gray-100 (옛 층)
-끝      ›
+끝      › 16 · gray-normal
 ```
 
-카드 프로모션의 이벤트 리스트 행이다 [src:5]. 글자색은 옛 층 클래스 `text-gray-200` · `text-gray-100`, 곧 `{colors.legacy-gray-200}` · `{colors.legacy-gray-100}` 이다(렌더 DOM 관찰). 옛 층으로 그린 컴포넌트라 홈 셸 컴포넌트처럼 frontmatter `components:` 맵에 싣지 않는다.
+카드 이벤트 목록의 행이다 [src:5]. 글자색은 옛 층 클래스 `text-gray-200` · `text-gray-100`, 곧 `{colors.legacy-gray-200}` · `{colors.legacy-gray-100}` 이다(렌더 DOM 관찰). 옛 층으로 그린 컴포넌트라 홈 셸 컴포넌트처럼 frontmatter `components:` 맵에 싣지 않는다.
 
 ### faq-row
 
@@ -1134,7 +1134,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 2. https://www.banksalad.com/ — 홈. GNB·히어로·푸터 마크업과 다크 전환 인라인 스크립트
 3. https://www.banksalad.com/loan/prequalification/credit — 신용대출 사전조회
 4. https://www.banksalad.com/health/insurance — 건강보험. JS 셸이라 정적 본문에는 title 만 보인다
-5. https://www.banksalad.com/chart/cards?tab=event — 카드 프로모션. JS 셸
+5. https://www.banksalad.com/chart/cards?tab=event — 카드 이벤트 목록. JS 셸
 6. https://cdn.banksalad.com/resources/font/pretendard.css — 자체 호스팅 Pretendard
 7. https://blog.banksalad.com/tech/banksalad-product-language-design/ — BPL 소개 글(값 없음)
 8. https://blog.banksalad.com/tech/banksalad-product-language-ios/ — BPL iOS 글(값 없음)
