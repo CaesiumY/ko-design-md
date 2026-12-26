@@ -280,12 +280,13 @@ test("records the media a sheet's element narrows it to", async ({
 }, info) => {
   site.answers["/"] = {
     body: page(
-      `<link rel=stylesheet media="(max-width: 768px)" href="/moved.css"><link rel=stylesheet media=all href="/other.css"><style media=print>${INLINE_CSS}</style>`
+      `<link rel=stylesheet media="(max-width: 768px)" href="/moved.css"><link rel=stylesheet media=all href="/other.css"><style media=print>@import "/more.css" (min-width: 9px); ${INLINE_CSS}</style>`
     ),
   }
   site.answers["/moved.css"] = { to: "/site.css" }
   site.answers["/site.css"] = { body: SITE_CSS }
   site.answers["/other.css"] = { body: OTHER_CSS }
+  site.answers["/more.css"] = { body: IMPORTED_CSS }
   const got = await collect(browser, site, info.outputPath("cache"))
   const media = (got.record.stylesheets ?? []).map((r) => [
     r.url.replace(site.origin, ""),
@@ -294,6 +295,7 @@ test("records the media a sheet's element narrows it to", async ({
   expect(Object.fromEntries(media)).toEqual({
     "/site.css": "(max-width: 768px)",
     "/other.css": undefined,
+    "/more.css": "print and (min-width: 9px)",
     "/": "print",
   })
 })

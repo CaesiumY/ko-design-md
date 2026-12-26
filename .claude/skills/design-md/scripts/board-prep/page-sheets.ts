@@ -70,16 +70,32 @@ function readHeld() {
   const linked: Array<{ url: string; rules: string | null }> = []
   const unapplied: Array<string> = []
 
-  const follow = (rules: CSSRuleList) => {
-    for (const rule of rules)
-      if (rule instanceof CSSImportRule && rule.styleSheet)
-        addLinked(rule.styleSheet)
+  // The media of each address; undefined once something asks for it with none.
+  const media: Record<string, string | undefined> = {}
+  const narrow = (url: string, own: string | undefined) => {
+    const seen = url in media ? media[url] : own
+    media[url] =
+      own === undefined || seen === undefined
+        ? undefined
+        : [...new Set([seen, own])].join(", ")
   }
-  const addLinked = (sheet: CSSStyleSheet) => {
+
+  // `within` is the media of the sheet that imports.
+  const follow = (rules: CSSRuleList, within: string | undefined) => {
+    for (const rule of rules) {
+      if (!(rule instanceof CSSImportRule) || !rule.styleSheet) continue
+      const own = mediaOf(rule.media.mediaText)
+      const both = [within, own].filter((m) => m !== undefined).join(" and ")
+      if (rule.styleSheet.href !== null)
+        narrow(rule.styleSheet.href, both || undefined)
+      addLinked(rule.styleSheet, both || undefined)
+    }
+  }
+  const addLinked = (sheet: CSSStyleSheet, within: string | undefined) => {
     let rules: string | null = null
     try {
       rules = written(sheet.cssRules)
-      follow(sheet.cssRules)
+      follow(sheet.cssRules, within)
     } catch {
       // another origin's sheet, which the page may not read
     }
@@ -88,29 +104,23 @@ function readHeld() {
 
   for (const style of document.querySelectorAll("style")) {
     const text = style.textContent
-    const media = mediaOf(style.media)
-    if (text.trim() !== "") styles.push({ text, media })
+    const own = mediaOf(style.media)
+    if (text.trim() !== "") styles.push({ text, media: own })
     if (!style.sheet) continue
-    follow(style.sheet.cssRules)
+    follow(style.sheet.cssRules, own)
     if (compared(style.sheet.cssRules) !== parsed(text))
-      scripted.push({ text: written(style.sheet.cssRules), media })
+      scripted.push({ text: written(style.sheet.cssRules), media: own })
   }
   for (const sheet of document.adoptedStyleSheets)
     scripted.push({ text: written(sheet.cssRules) })
   for (const sheet of document.styleSheets)
-    if (!(sheet.ownerNode instanceof HTMLStyleElement)) addLinked(sheet)
-  // The media of each linked address; none once a link has none.
-  const media: Record<string, string | undefined> = {}
+    if (!(sheet.ownerNode instanceof HTMLStyleElement))
+      addLinked(sheet, mediaOf(sheet.media.mediaText))
   for (const link of document.querySelectorAll<HTMLLinkElement>(
     "link[rel~='stylesheet' i][href]"
   )) {
     if (!link.sheet && link.href !== "") unapplied.push(link.href)
-    const own = mediaOf(link.media)
-    const seen = link.href in media ? media[link.href] : own
-    media[link.href] =
-      own === undefined || seen === undefined
-        ? undefined
-        : [...new Set([seen, own])].join(", ")
+    narrow(link.href, mediaOf(link.media))
   }
   return { url: location.href, styles, scripted, linked, unapplied, media }
 }

@@ -17,7 +17,14 @@
 // answered or its answer does not hold (PROBLEM lines), 4 back to the author
 // with review-source.json, 2 a bad call, 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -71,6 +78,16 @@ function filledIn(cacheDir: string): CheckFile | string | null {
   return `${CHECK_FILE} does not read; mend it, or delete it and call list again`
 }
 
+function reviewedSince(cacheDir: string, returnPath: string): boolean {
+  if (!existsSync(returnPath)) return false
+  const sent = statSync(returnPath).mtimeMs
+  return readdirSync(cacheDir).some(
+    (name) =>
+      /^review-\d+\.json$/.test(name) &&
+      statSync(join(cacheDir, name)).mtimeMs > sent
+  )
+}
+
 function blocked(problems: Array<string>): number {
   for (const problem of problems)
     console.error(`[source-check] PROBLEM ${problem}`)
@@ -115,6 +132,7 @@ function check(cacheDir: string, draft: string): number {
       sentBack === null
         ? null
         : (JSON.parse(sentBack) as { draft_sha256: string }).draft_sha256,
+    reviewedSince: reviewedSince(cacheDir, returnPath),
   })
   if (step === "blocked") return blocked(problems)
   for (const line of found)

@@ -139,7 +139,7 @@ describe("markedLines", () => {
 const CSS = "board-prep/styles/a.css"
 const TEXTS: Partial<Record<string, string>> = {
   [CSS]:
-    ":root{--gap: 4px;--zone:#00508F;--top:9px}.pager a{width: 48px;height:48px}/* } */@media (max-width:768px){.first{gap:1px}.crumb{margin:0 6px;}}.crumb{margin:0 8px}",
+    ":root{--gap: 4px;--zone:#00508F;--top:9px}.pager a{width: 48px;height:48px}/* } */@media (max-width:768px){.first{gap:1px}.crumb{margin:0 6px;}}.crumb{margin:0 8px}.btn{line-height:32px;height:32px;&:hover{gap:3px}}.more:after{content:'…';gap:5px}",
 }
 const sheetText = (file: string) => TEXTS[file] ?? null
 const SHEETS = {
@@ -173,6 +173,7 @@ const judged = (file: CheckFile, over: Partial<JudgeInput> = {}) =>
     originals: { sheets: file.sheets, unread: file.unread },
     sheetText,
     returnedFor: null,
+    reviewedSince: false,
     ...over,
   })
 
@@ -208,11 +209,17 @@ describe("judge", () => {
     expect(found.map((l) => l.text)).toEqual(["- 부품 0: 확인되지 않음"])
   })
 
-  it("keeps asking for the same draft's fix, and sends no later draft back", () => {
+  it("sends the same draft back until it was reviewed, and no later draft", () => {
     const file = filled([{ result: "찾음", found: [FOUND] }])
     expect(judged(file, { returnedFor: draftHash(draftOf(1)) }).step).toBe(
       "fix"
     )
+    expect(
+      judged(file, {
+        returnedFor: draftHash(draftOf(1)),
+        reviewedSince: true,
+      }).step
+    ).toBe("go-on")
     const later = judged(file, { returnedFor: "an earlier draft" })
     expect(later.step).toBe("go-on")
     expect(later.found).toHaveLength(1)
@@ -229,6 +236,18 @@ describe("judge", () => {
     ["the rule outside it", "0 8px", ".crumb{margin:0 8px}", undefined],
     ["a long rule cut with …", "#00508f", ":root{…--zone:#00508F…}", undefined],
     ["a cut rule's last line", "9px", ":root{… --top:9px}", undefined],
+    [
+      "a declaration another's name ends with",
+      "32px",
+      ".btn{…;height:32px…}",
+      undefined,
+    ],
+    [
+      "a rule that writes … itself",
+      "5px",
+      ".more:after{content:'…';gap:5px}",
+      undefined,
+    ],
     ["one declaration of a rule", "48px", ".pager a{…height:48px}", undefined],
   ])("takes %s", (_, value, rule, media) => {
     expect(stepOf(value, rule, media).problems).toEqual([])
@@ -257,6 +276,14 @@ describe("judge", () => {
     ],
     ["a cut over the end of a rule", "48px", ":root{…width:48px…}", undefined],
     ["a cut inside a value", "#0050", ":root{…--zone:#0050…}", undefined],
+    [
+      "a narrower @media than the rule's",
+      "0 6px",
+      ".crumb{margin:0 6px}",
+      `${WIDE} and (min-width:500px)`,
+    ],
+    ["a cut into a nested rule", "3px", ".btn{…gap:3px}", undefined],
+    ["a rule that starts with the cut", "48px", "…{height:48px}", undefined],
     ["the tail of a selector", "48px", "a{width:48px;height:48px}", undefined],
     ["no selector", "48px", "width:48px", undefined],
   ])("holds %s", (_, value, rule, media) => {
@@ -323,6 +350,7 @@ describe("judge", () => {
     const step = (note: string) =>
       judged(filled([{ result: "읽지 못함", note }], unread)).step
     expect(step("큰 파일")).toBe("blocked")
+    expect(step("https://b.test/b.css.map 이 404")).toBe("blocked")
     expect(step("https://b.test/b.css 가 404")).toBe("go-on")
   })
 

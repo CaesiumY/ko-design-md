@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import { join } from "node:path"
@@ -105,6 +106,13 @@ describe("source-check.ts", () => {
       ).toContain("48px")
       // The same draft, asked again by a resumed run.
       expect(run("check").status).toBe(4)
+      // The author left it as it was, and the reviewer has scored it.
+      const review = join(cache, "review-2.json")
+      writeFileSync(review, "{}")
+      const later = new Date(Date.now() + 60_000)
+      utimesSync(review, later, later)
+      expect(run("check").status).toBe(0)
+      rmSync(review)
 
       writeDraft("- 쪽 번호의 크기: 48px", UNKNOWN)
       expect(run("list").out).toContain("1 lines, 0 to answer")

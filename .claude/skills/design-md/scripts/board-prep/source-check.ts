@@ -30,8 +30,8 @@ export const AUTHOR_MARKS = [
 // 공개되지 않았다) is no mark: that is about its documents, and a stylesheet
 // cannot answer it; the English "no published" stays in, as the author writes
 // it for any gap. 가정 is also a household, so it counts only as a verb or
-// standing alone. A converted value written with ≈ is gathered too, at the cost
-// of one more look-up.
+// standing alone, which takes in "가정 간편식" too. That and a converted value
+// written with ≈ cost one more look-up each.
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
   /추정/,
@@ -314,6 +314,8 @@ export interface JudgeInput {
   sheetText: (file: string) => string | null
   /** `draft_sha256` of the review the check last sent back; null for none. */
   returnedFor: string | null
+  /** Whether a reviewer has scored the draft since that review was sent. */
+  reviewedSince: boolean
 }
 
 export interface Judgment {
@@ -334,14 +336,14 @@ export const draftHash = (draft: string): string =>
   createHash("sha256").update(draft).digest("hex")
 
 // Minified and written-out CSS differ in white space, in a last semicolon and
-// in the case of a hex.
+// in the case of a hex; a cut may be written with a semicolon beside it.
 const tidy = (css: string) =>
   css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\s+/g, " ")
-    .replace(/\.{3}/g, "…")
     .replace(/ ?([{}();:,>!…]) ?/g, "$1")
     .replace(/;+}/g, "}")
+    .replace(/;*…;*/g, "…")
     .trim()
     .toLowerCase()
 
@@ -356,27 +358,41 @@ function holdsValue(rule: string, value: string): boolean {
   return false
 }
 
-/** Where the rule stands in the text, both tidied, from its selector on. */
+/**
+ * Where the rule stands in the text, both tidied, from its selector on. Every
+ * piece around a `…` starts and ends where a declaration does, and what was
+ * left out holds no brace, so it is of the same rule.
+ */
 function placesOf(text: string, rule: string): Array<number> {
-  const [head = "", ...rest] = rule.split("…")
+  // A `…` the stylesheet itself has, in a `content`, leaves nothing out.
+  // One at the end says only that the rule goes on.
+  const [head = "", ...rest] = text.includes(rule)
+    ? [rule]
+    : rule.replace(/…}?$/, "").split("…")
+  if (head === "") return []
   const cut = (at: number) =>
-    /[{};]$/.test(text.slice(0, at)) || /^(?:[{};]|$)/.test(text.slice(at))
+    /[{};]/.test(text[at - 1] ?? "}") || /[{};]/.test(text[at] ?? "}")
+  const next = (piece: string, from: number): number => {
+    let at = text.indexOf(piece, from)
+    while (at !== -1 && !(cut(at) && cut(at + piece.length)))
+      at = text.indexOf(piece, at + 1)
+    return at === -1 || /[{}]/.test(text.slice(from, at)) ? -1 : at
+  }
   const places: Array<number> = []
   for (
     let at = text.indexOf(head);
     at !== -1;
     at = text.indexOf(head, at + 1)
   ) {
-    if (at > 0 && !/[{},;]/.test(text[at - 1] ?? "")) continue
+    if (!/[{},;]/.test(text[at - 1] ?? "}")) continue
     let end = at + head.length
+    if (!cut(end)) continue
     const whole = rest.every((piece) => {
-      if (!cut(end)) return false
-      const next = text.indexOf(piece, end)
-      if (next === -1 || text.slice(end, next).includes("}")) return false
-      end = next + piece.length
-      return cut(next)
+      const found = next(piece, end)
+      end = found + piece.length
+      return found !== -1
     })
-    if (whole && cut(end)) places.push(at)
+    if (whole) places.push(at)
   }
   return places
 }
@@ -422,16 +438,28 @@ function evidenceProblem(
     ...(sheet.media ? [sheet.media.join(" or ")] : []),
     ...conditionsAt(text, at),
   ])
-  const fits = (needed: Array<string>) =>
-    needed.length === 0
-      ? media === ""
-      : needed.every((condition) => media.includes(tidy(condition)))
+  // The conditions, each named, and nothing narrower beside them.
+  const fits = (needed: Array<string>) => {
+    let left = media
+    for (const condition of needed.map(tidy)) {
+      if (!left.includes(condition)) return false
+      left = left.replace(condition, "")
+    }
+    return /^(?:[\s,;/]|and)*$/.test(left)
+  }
   if (conditions.some(fits)) return null
   const stands = conditions
     .map((needed) => needed.join(" ") || "no condition")
     .join(", or ")
   return `the rule ${rule} stands under ${stands}; write that in media`
 }
+
+/** Whether the note gives this address, not a longer one it starts. */
+const namesAddress = (note: string, url: string) =>
+  note
+    .split(url)
+    .slice(1)
+    .some((after) => /^(?:$|[^\w/?#=&%.~-]|\.(?:\s|$))/.test(after))
 
 function answerProblem(line: CheckLine, input: JudgeInput): string | null {
   switch (line.result) {
@@ -451,7 +479,7 @@ function answerProblem(line: CheckLine, input: JudgeInput): string | null {
         return "every original was read; answer 찾음 or 없음"
       if (!isText(line.note)) return "읽지 못함 needs its reason in note"
       return sheets.length === 0 ||
-        unread.some(({ url }) => line.note.includes(url))
+        unread.some(({ url }) => namesAddress(line.note, url))
         ? null
         : "읽지 못함 needs in note the address, from unread, that would have it"
     }
@@ -484,9 +512,12 @@ export function judge(
   })
   const found = lines.filter((line) => line.result === "찾음")
   const unread = lines.filter((line) => line.result === "읽지 못함")
-  // One return: a later draft with a value still found is shown, not sent back.
+  // One return: once the author and the reviewer have had it, a value still
+  // found is shown, not sent back. The same draft before that is a run that
+  // stopped in between.
   const mayReturn =
-    input.returnedFor === null || input.returnedFor === draftHash(input.draft)
+    input.returnedFor === null ||
+    (input.returnedFor === draftHash(input.draft) && !input.reviewedSince)
   const step =
     problems.length > 0
       ? "blocked"
