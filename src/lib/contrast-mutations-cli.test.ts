@@ -1,8 +1,17 @@
 import { spawn, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { CONTRAST_MUTATIONS } from "../../scripts/audit-contrast-mutations"
+import { defined } from "./defined"
 
 // The command needs a browser for the self-check, which `pnpm test` does not
 // have; these pin what it does before one starts and once one fails to.
@@ -67,10 +76,10 @@ describe("contrast mutations CLI, in its temporary folder", () => {
   })
   afterEach(() => rmSync(temp, { recursive: true, force: true }))
 
-  const start = () =>
+  const start = (args: Array<string> = [], env: NodeJS.ProcessEnv = {}) =>
     spawn(
       process.execPath,
-      ["--import", "tsx", "scripts/check-contrast-mutations.ts"],
+      ["--import", "tsx", "scripts/check-contrast-mutations.ts", ...args],
       {
         cwd: ROOT,
         env: {
@@ -80,6 +89,7 @@ describe("contrast mutations CLI, in its temporary folder", () => {
           TMP: temp,
           // A folder with no browser, so the self-check fails where one exists.
           PLAYWRIGHT_BROWSERS_PATH: temp,
+          ...env,
         },
         stdio: ["ignore", "ignore", "pipe"],
       }
@@ -116,6 +126,40 @@ describe("contrast mutations CLI, in its temporary folder", () => {
       expect(during).not.toContain(left)
       expect(status).toBe(2)
       expect(err).toContain("fails before any mutation")
+      expect(copies()).toEqual([])
+    }
+  )
+
+  it(
+    "breaks the copy and runs the self-check there, while the tree stays whole",
+    { timeout: CLI_TIMEOUT },
+    async () => {
+      const m = defined(CONTRAST_MUTATIONS[0], "a mutation")
+      // Stands in for the self-check: judges the tree it runs in by the text
+      // the mutation takes out, and prints nothing once the real tree lost it.
+      const stub = join(temp, "stub.mjs")
+      writeFileSync(
+        stub,
+        `import { readFileSync } from "node:fs"
+         if (process.argv[1]?.endsWith("audit-contrast.ts")) {
+           const holds = (root) =>
+             readFileSync(root + "/" + ${JSON.stringify(m.file)}, "utf8")
+               .includes(${JSON.stringify(m.from)})
+           const ok = holds(process.cwd())
+           if (holds(${JSON.stringify(ROOT)}))
+             for (const id of ${JSON.stringify(m.expect)})
+               console.log((ok ? "ok  " : "FAIL") + " [default] " + id + ": x")
+           process.exit(ok ? 0 : 1)
+         }`
+      )
+      const { status, err } = await finish(
+        start(["--only", m.id], {
+          NODE_OPTIONS: `--import=${pathToFileURL(stub).href}`,
+        }),
+        () => {}
+      )
+      expect(err).toContain(`${m.id}: caught`)
+      expect(status).toBe(0)
       expect(copies()).toEqual([])
     }
   )

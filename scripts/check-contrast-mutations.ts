@@ -6,13 +6,14 @@
 //   pnpm audit:contrast:mutations --only <id> ...    the named entries
 //
 // Exit 0 when every mutation was caught, 1 when one was missed or its run could
-// not be read, 2 for an argument, a stale entry or a self-check that already
-// fails unmutated, 130 when stopped by a signal.
+// not be read, 2 for an argument, a stale entry, a copy it cannot make or a
+// self-check that already fails unmutated, 130 when stopped by a signal.
 //
 // Needs the browser the self-check needs. The code is broken in a copy of the
 // working tree made at the start (src/lib/work-tree-copy.ts), uncommitted
 // changes included, so the tree can be edited, linted and committed meanwhile.
-// The copy goes at the end; one a killed run left goes when the next run starts.
+// The copy goes at the end; one a killed run left goes when the next run starts,
+// unless another process has its process id by then.
 
 import { spawn } from "node:child_process"
 import { tmpdir } from "node:os"
@@ -128,7 +129,12 @@ async function main(): Promise<void> {
   for (const stuck of sweepCopies(tmpdir())) {
     console.error(`Note: could not remove ${stuck}, left by a run that stopped`)
   }
-  const copy = copyWorkTree(ROOT, tmpdir())
+  let copy: string
+  try {
+    copy = copyWorkTree(ROOT, tmpdir())
+  } catch (e) {
+    fail(`Error: could not copy the working tree: ${(e as Error).message}`)
+  }
   // On exit rather than in a finally: fail() exits without unwinding.
   process.on("exit", () => {
     try {

@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -90,14 +91,20 @@ describe("sweepCopies", () => {
     try {
       const left = copyOf(dead)
       const used = copyOf(live.pid ?? 0)
-      const unrelated = join(parent, `other-tool-${dead}-abc`)
-      mkdirSync(unrelated)
+      const unrelated = [
+        `other-tool-${dead}-abc`,
+        `old-ko-design-md-copy-${dead}-abc`,
+        `ko-design-md-copy-${dead}`,
+        `ko-design-md-copy-v${dead}-abc`,
+        `ko-design-md-${dead}-abc`,
+      ]
+      for (const name of unrelated) mkdirSync(join(parent, name))
 
       expect(sweepCopies(parent)).toEqual([])
 
       expect(existsSync(left)).toBe(false)
       expect(existsSync(join(used, "src/edited.ts"))).toBe(true)
-      expect(existsSync(unrelated)).toBe(true)
+      expect(readdirSync(parent)).toEqual(expect.arrayContaining(unrelated))
       expect(existsSync(join(tree, "node_modules/pkg/index.js"))).toBe(true)
     } finally {
       live.kill()

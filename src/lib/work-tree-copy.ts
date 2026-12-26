@@ -79,9 +79,10 @@ function alive(pid: number): boolean {
 
 /**
  * Removes the copies under `parent` whose process is gone, as after a kill that
- * let nothing clean up. Call it before making a copy: one named after this very
- * process is then a past process's, whose id came round again. Returns the
- * copies it could not remove.
+ * let nothing clean up. An id another process has taken since reads as alive
+ * and keeps its copy, so that a live run never loses one. Call it before making
+ * a copy: one named after this very process is then a past process's, whose id
+ * came round again. Returns the copies it could not remove.
  */
 export function sweepCopies(parent: string): Array<string> {
   const stuck: Array<string> = []
