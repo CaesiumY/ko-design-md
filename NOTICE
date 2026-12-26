@@ -216,6 +216,7 @@ file after it when it has one. A CC0 set needs no comment.
 
 banksalad: Flowbite Illustrations https://github.com/themesberg/flowbite-illustrations, MIT, Copyright (c) 2025 Themesberg, modified
 banksalad: Phosphor Icons https://github.com/phosphor-icons/react, MIT, Copyright (c) 2020 Phosphor Icons
+nol: Fluent Emoji https://github.com/microsoft/fluentui-emoji, MIT, Copyright (c) Microsoft Corporation., modified
 
 The 11st preview, published before this section, draws icons it labels
 as Lucide substitutes. Some are simplified from shapes of Lucide

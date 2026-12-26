@@ -97,7 +97,7 @@ Run this stage when Stage 4b2 built a board (`board-prep/board-src/project/` hol
 
 #### A board board prep built
 
-The local files are the board. Do not fetch it back from the artifact it was published to: the publish is checked against the local files, and those are what research reads.
+The local files are the board. Do not fetch it back from the artifact it was published to: the publish is checked against the local files, and those are what the reading copies below are made from.
 
 1. Show the board: the link of the private artifact Stage 4b2 published, or, when it was shown as images, the images.
 2. Print the decision table: `pnpm board-prep:approve ask --cache "${repo_root}/.claude/cache/design-md/{slug}"`, as the 「보드 승인」 section of `.claude/skills/design-md/references/board-prep-board.md` says. When it says `APPROVED` the board is the one approved on an earlier call: go to the handover below without asking. When it prints `STALE` the board changed after its approval, so ask again.
@@ -106,7 +106,7 @@ The local files are the board. Do not fetch it back from the artifact it was pub
 
 When `answer` prints a `LOGO` line (the logo waited for approval, step 3 of Stage 4a), that file is the user's pick: set `logo_asset_path` to it and run Stage 4a steps 1 and 4 now, so the logo is placed only after the approval.
 
-**Carry the built board forward.** Set `board_source_paths` to every file under `board-prep/board-src/project/`, listed one by one (the artboards and `canvas.json`), and `decisions_path` to the `approved-decisions.md` it printed. Stage 6 hands `decisions_path` to the draft author and reviewer, who follow those decisions without asking again, and Stage 9a to the preview author.
+**Carry the built board forward.** Make the reading copies: `pnpm board-prep:copy --cache "${repo_root}/.claude/cache/design-md/{slug}"`, on every call, also when `ask` said `APPROVED`. Set `board_source_paths` to the file of every `PATH` line it prints, listed one by one, never to the artboards themselves: an artboard is mostly markup and styles, and a copy holds what it says in writing. Exit 4 means the board changed after its approval: go back to step 2. The 「읽기용 사본」 section of `.claude/skills/design-md/references/board-prep-board.md` says what a copy holds. Set `decisions_path` to the `approved-decisions.md` the approval printed. Stage 6 hands `decisions_path` to the draft author and reviewer, who follow those decisions without asking again, and Stage 9a to the preview author.
 
 #### A board the user brought
 
