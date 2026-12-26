@@ -160,7 +160,7 @@ describe("markedLines", () => {
 const CSS = "board-prep/styles/a.css"
 const TEXTS: Partial<Record<string, string>> = {
   [CSS]:
-    ":root{--gap: 4px;--zone:#00508F;--top:9px}.pager a{width: 48px;height:48px}/* } */@media (max-width:768px){.first{gap:1px}.crumb{margin:0 6px;}}.crumb{margin:0 8px}.btn{line-height:32px;height:32px;&:hover{gap:3px}}.more:after{content:'…';gap:5px}",
+    ":root{--gap: 4px;--zone:#00508F;--top:9px}.pager a{width: 48px;height:48px}/* } */@media (max-width:768px){.first{gap:1px}.crumb{margin:0 6px;}}.crumb{margin:0 8px}.btn{line-height:32px;height:32px;&:hover{gap:3px}}.more:after{content:'…';gap:5px}.other{y:1}.last{width:9px}",
 }
 const sheetText = (file: string) => TEXTS[file] ?? null
 const SHEETS = {
@@ -272,6 +272,7 @@ describe("judge", () => {
       ".more:after{content:'…';gap:5px}",
       undefined,
     ],
+    ["a nested rule by itself", "3px", "&:hover{gap:3px}", undefined],
     ["one declaration of a rule", "48px", ".pager a{…height:48px}", undefined],
   ])("takes %s", (_, value, rule, media) => {
     expect(stepOf(value, rule, media).problems).toEqual([])
@@ -299,6 +300,24 @@ describe("judge", () => {
       "@media (max-width:480px)",
     ],
     ["a cut over the end of a rule", "48px", ":root{…width:48px…}", undefined],
+    [
+      "a cut that runs on into another rule",
+      "9px",
+      ".more:after{…}.other{y:1}.last{width:9px}",
+      undefined,
+    ],
+    [
+      "a cut that runs on into an @media",
+      "0 6px",
+      `.pager a{…}${WIDE}{.first{gap:1px}.crumb{margin:0 6px}}`,
+      undefined,
+    ],
+    [
+      "an @media block given as the rule",
+      "1px",
+      `${WIDE}{.first{gap:1px}}`,
+      undefined,
+    ],
     ["a cut inside a value", "#0050", ":root{…--zone:#0050…}", undefined],
     [
       "a narrower @media than the rule's",

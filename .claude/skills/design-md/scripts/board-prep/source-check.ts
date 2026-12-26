@@ -431,6 +431,10 @@ function evidenceProblem(
   const css = sheetText(file)
   if (css === null) return `${file} is gone from the cache`
   if (!rule.includes("{")) return `the rule ${rule} needs its selector`
+  // A second rule in it would lend the first one's selector and conditions to
+  // a value that stands under others.
+  if (!/^[^{}]*\{[^{}]*\}?$/.test(tidy(rule)))
+    return `${rule} is more than one rule; give the one that holds the value, and its @media in media`
   if (!holdsValue(tidy(rule), tidy(value)))
     return `the rule ${rule} does not hold the value ${value}`
   const text = tidy(css)
