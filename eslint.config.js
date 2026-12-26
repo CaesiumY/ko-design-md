@@ -3,6 +3,24 @@
 import { tanstackConfig } from "@tanstack/eslint-config"
 import reactHooks from "eslint-plugin-react-hooks"
 
+const ANY_FREE_PORT = {
+  selector:
+    "CallExpression[callee.property.name='listen'][arguments.0.value=0]",
+  message:
+    "The system can hand out a port that browsers and `fetch` refuse. Use `serveOnLoopback` (e2e/support/loopback-server.ts).",
+}
+
+const FILE_LINK = {
+  selector:
+    "CallExpression:matches([callee.name='symlinkSync'], [callee.property.name='symlinkSync']):not([arguments.2.value='junction'])",
+  message:
+    'Windows refuses this link without extra rights. For a folder, pass "junction". For a file, call `ctx.skip` on Windows only when the error is EPERM, and disable this rule on the line with the reason.',
+}
+
+// ESLint keeps only the last matching block's options for a rule, so a block
+// that adds to these has to repeat them.
+const RESTRICTED_EVERYWHERE = [ANY_FREE_PORT, FILE_LINK]
+
 export default [
   {
     ignores: [
@@ -25,6 +43,9 @@ export default [
     ],
   },
   ...tanstackConfig,
+  {
+    rules: { "no-restricted-syntax": ["error", ...RESTRICTED_EVERYWHERE] },
+  },
   // The React Compiler (vite.config.ts) silently skips code that breaks the
   // Rules of React; these rules surface that at lint time instead.
   {
@@ -36,6 +57,7 @@ export default [
     rules: {
       "no-restricted-syntax": [
         "error",
+        ...RESTRICTED_EVERYWHERE,
         {
           selector: "TSUnknownKeyword",
           message:

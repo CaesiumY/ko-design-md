@@ -21,6 +21,7 @@ export function serveOnLoopback(
     const server = createServer(listener)
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject)
+      // eslint-disable-next-line no-restricted-syntax -- openOnAllowedPort redraws refused ports.
       server.listen(0, "127.0.0.1", () => resolve())
     })
     const { port } = server.address() as AddressInfo

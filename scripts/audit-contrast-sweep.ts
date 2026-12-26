@@ -215,6 +215,7 @@ export async function serveStatic(publicDir: string): Promise<StaticServer> {
   async function openServer(): Promise<StaticServer> {
     const server: Server = createServer(respond)
     await new Promise<void>((done) =>
+      // eslint-disable-next-line no-restricted-syntax -- openOnAllowedPort redraws refused ports.
       server.listen(0, "127.0.0.1", () => done())
     )
     const address = server.address()
