@@ -957,6 +957,49 @@ SOFTWARE.`
     expect(problemsOf([], html)).toHaveLength(1)
   })
 
+  it.each([
+    "저작권(copyright) 메모",
+    "commit the omitted permission row",
+    "BM 한나체 (SIL OFL 1.1) https://fonts.example/a.css",
+  ])("leaves alone a comment that is no licence notice: %s", (text) => {
+    expect(problemsOf([], page(`<!-- ${text} -->`, ""))).toEqual([])
+  })
+
+  it.each([
+    "Set A https://a.example/set, MIT",
+    "Set A https://a.example/set, Apache-2.0",
+    "Set A https://a.example/set Copyright (c) 2020 A",
+    "Set A https://a.example/set Copyright 2020 A",
+  ])("reads a notice without its licence text as one: %s", (text) => {
+    expect(problemsOf([], page(`<!-- ${text} -->`, ""))).toHaveLength(1)
+  })
+
+  const isc = `Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
+  // An Apache-2.0 text as a package ships it, not one written to fit the reader.
+  const apache = readRepoFile("node_modules/typescript/LICENSE.txt")
+
+  it.each([
+    ["ISC", isc, isc.slice(0, isc.indexOf("IN NO EVENT"))],
+    ["Apache-2.0", apache, apache.slice(0, apache.indexOf("7. Disclaimer"))],
+  ])("takes the whole %s text and no part of it", (licence, whole, cut) => {
+    const row = setRow.replace("MIT", licence)
+
+    expect(problemsOf([row], page(comment(whole), label))).toEqual([])
+    const problems = problemsOf([row], page(comment(cut), label))
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain(`full ${licence} text`)
+  })
+
   it("asks no comment of a CC0 set", () => {
     const row = "one: Set C https://c.example/set, CC0"
 

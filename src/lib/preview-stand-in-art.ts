@@ -6,8 +6,8 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 //
 // Read: the list's rows, the stand-in label wherever a preview's text says it (both
 // themes), and the HTML comments of a preview. Not seen, so review looks: which set a
-// shape came from, so a copied set with neither a row nor a comment passes when another
-// row stands for the preview's label; and whether a row's licence is the set's real one.
+// shape came from, so a copied set with neither a row nor a comment passes when the
+// preview has no label or another row; and whether a row's licence is the set's real one.
 
 const LIST_START = "Stand-in art —"
 const LABEL = /대체 그림/
@@ -18,8 +18,9 @@ const HAND_DRAWN_ROW = new RegExp(`^([\\w-]+): ${HAND_DRAWN}$`)
 const ROW_SHAPE =
   '"<slug>: <set> <https address>, <MIT|ISC|Apache-2.0|CC0>, <copyright lines, joined by "; ">[, modified]"'
 
-// Wording from every clause of each licence, so a text cut short anywhere is seen while
-// a set's own small variations (quotes, line breaks, letter case) pass.
+// Wording from each clause of a licence: a text that ends early or lacks a clause is
+// seen, a line missing between two of these is not. A set's own small variations
+// (quotes, line breaks, letter case) pass.
 const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
   MIT: [
     "permission is hereby granted, free of charge, to any person obtaining a copy",
@@ -51,9 +52,13 @@ const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
     "end of terms and conditions",
   ],
 }
-/** What marks a comment as a licence notice, whole or cut short. */
+/**
+ * What marks a comment as a licence notice, whole or cut short: a licence's name as it
+ * is written, its opening words, or "copyright" ahead of a year or its sign. A comment
+ * about something else that says one of these is read as a notice too; reword it.
+ */
 const NOTICE_COMMENT =
-  /\b(?:MIT|ISC|CC0)\b|apache license|apache-2\.0|copyright|permission (?:is hereby granted|to use)/i
+  /\b(?:MIT|ISC|CC0|Apache-2\.0|Apache License)\b|[Cc]opyright (?:\([Cc]\)|©|\d{4})|[Pp]ermission (?:is hereby granted|to use, copy)/
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim()
 const plainAddress = (address: string) =>
@@ -100,7 +105,6 @@ function readPreview(html: string): {
 }
 
 interface SetRow {
-  line: string
   slug: string
   address: string
   licence: string
@@ -171,7 +175,6 @@ export function standInArtProblems(
         /^(?:CC0|Apache-2\.0)$/.test(captured(match, 4)))
     ) {
       const row: SetRow = {
-        line,
         slug: captured(match, 1),
         address: captured(match, 3),
         licence: captured(match, 4),
