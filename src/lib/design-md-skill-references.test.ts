@@ -137,7 +137,7 @@ describe("strayReferenceReads", () => {
     ],
     [
       "a document after an abbreviation",
-      `Read the section (e.g. 「환경 시험」) of \`${ref("board-prep-research")}\`.`,
+      `Read the section (e.g. Step 2) of \`${ref("board-prep-research")}\`.`,
     ],
     [
       "the usage terms outside Stage 2",
@@ -161,6 +161,10 @@ describe("strayReferenceReads", () => {
     [
       "a source cited after another file is read",
       "Read `draft.md`. The rules are in `references/stitch-format.md`.",
+    ],
+    [
+      "a source that opens the next sentence",
+      "Read `draft.md`. `references/stitch-format.md` holds the rules.",
     ],
   ])("leaves %s alone", (_what, line) => {
     expect(strayReferenceReads(`## Stage 4 —\n\n${line}\n`)).toEqual([])
