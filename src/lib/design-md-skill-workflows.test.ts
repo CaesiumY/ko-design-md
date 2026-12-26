@@ -435,7 +435,7 @@ describe("/design-md saved workflows", () => {
       settled: ["r1-3-b"],
       summary: "",
       decisions: [{ id: "dark", same_as_decisions_json: true }],
-      missing_decisions: [],
+      missing_decisions: ["category"],
     }
     const partsOf = async (given: Answer) => {
       const calls = await callsOf(BOARD_PREP_REVIEW_WORKFLOW, lists, given)
@@ -469,6 +469,7 @@ describe("/design-md saved workflows", () => {
       JSON.stringify({ ...lists, policy: undefined })
     )
     expect(listedParts(untold)).toEqual(listedParts(lists))
+    expect(merge).toContain('"missing_decisions": ["category"], "parts"')
     expect(merge).not.toMatch(/"totals"|"axes"|"pass"|통과/)
     const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
     const shape = /const MERGE_RET = (\{[\s\S]*?\n\})/.exec(source)?.[1]
@@ -476,6 +477,7 @@ describe("/design-md saved workflows", () => {
     expect(shape).not.toMatch(/totals|axes|pass|number/)
 
     const lost = await partsOf(null)
+    expect(lost.merge).toContain('"missing_decisions": [], "parts"')
     expect(lost.parts.map((p: { failed: boolean }) => p.failed)).toEqual([
       true,
       true,

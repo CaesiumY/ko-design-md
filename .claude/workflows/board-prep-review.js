@@ -461,7 +461,7 @@ const merged = await agent(
 하는 일:
 1. 같은 자리의 같은 문제를 여러 축이 지적했으면 하나로 묶는다(ids 에 원래 id 를 모두 남긴다). severity 는 가장 센 것을 따른다. 서로 반대되는 지적은 묶지 말고 conflict 에 상대 id 를 적는다.
 2. 지적을 고칠 장(board)별로 모으고, 장마다 block, warn, note 순으로 놓는다. fix_owner 가 tokens, research, main, user-decision 인 것은 장 목록과 따로 other_owners 에 모은다.
-3. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로, 없으면 빈 배열], "missing_decisions": [], "parts": [위의 갈래별 결과 그대로]}. 이 밖의 칸은 더하지 않고, 수를 세어 적지 않는다. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
+3. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로, 없으면 빈 배열], "missing_decisions": ${JSON.stringify(policy?.missing_decisions ?? [])}, "parts": [위의 갈래별 결과 그대로]}. 이 밖의 칸은 더하지 않고, 수를 세어 적지 않는다. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
 쓴 뒤 다시 열어 JSON 으로 읽히는지 확인한다. 이 파일 밖에는 아무것도 쓰지 않는다. 가운뎃점 문자를 쓰지 않는다.${EXTRA}`,
   {
     label: "merge",
