@@ -413,7 +413,9 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
   and `<use>`).
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
-  beside it. Strip scripts, metadata and unused ids from a file before you inline it. For each set you
+  beside it. Strip scripts, metadata and unused ids from a file before you inline it. Remove any `<style>` inside
+  the SVG, which would apply to the whole preview, and write its fills as `fill` and `stroke` attributes on the elements. Rename
+  the ids you keep so no two files share one, and change every reference to them (`url(#…)`, `href`) with them. For each set you
   used that is not CC0, put one HTML comment in `<head>`: the set's name and address, the word `modified` when you
   changed its shapes or colours, then the whole of `{art_dir}/licenses/{set}.txt`, copied word for word. Visitors get
   this file alone, so the notice has to be inside it. Shapes from
