@@ -23,11 +23,15 @@ import { join } from "node:path"
 import { COMPONENT_SELECTORS, pageRecord, withCapture } from "./tally"
 import { accessNotice } from "./access"
 import { installNotice } from "./install"
+import { watchSheets } from "./page-sheets"
 import { captureFile } from "./plan"
+import { keepSheets } from "./sheets"
 import type { Browser, BrowserContext, Page } from "playwright"
 import type { PageRecord, RawPage } from "./tally"
 import type { Target } from "./plan"
 import type { PageLogos } from "./logo"
+import type { SheetWatch } from "./page-sheets"
+import type { SheetFile } from "./sheets"
 
 const NAV_TIMEOUT_MS = 30_000
 // After the load event, how long to let a client-rendered page fill in.
@@ -374,6 +378,11 @@ export interface Collected {
   landed: string
   /** What the page offers as its icon or logo; empty when it did not open. */
   logos: PageLogos
+  /**
+   * The stylesheets the record names, for the caller to write. Empty when the
+   * record is not `ok` or the page is not to be kept.
+   */
+  sheets: Array<SheetFile>
 }
 
 const NO_LOGOS: PageLogos = { links: [], manifest: null, images: [] }
@@ -391,6 +400,17 @@ async function capture(page: Page, target: Target, cacheDir: string) {
   }
 }
 
+// The page's stylesheets, or the one reason none could be read: the page
+// stays collected either way.
+async function sheetsOf(watch: SheetWatch, landed: string) {
+  try {
+    return keepSheets(await watch.read())
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    return keepSheets([{ kind: "file", url: landed, error: reason }])
+  }
+}
+
 export interface CollectOptions {
   userAgent: string
   /** The entry cache the capture is written under. */
@@ -402,7 +422,8 @@ export interface CollectOptions {
 /**
  * Opens one target, captures it and returns the record to write for it. A
  * page that is not to be kept (it failed, forbids access, asks for a security
- * program or ended where `mayKeep` says no) is not captured.
+ * program or ended where `mayKeep` says no) is not captured, and its
+ * stylesheets are not handed over.
  */
 export async function collectTarget(
   browser: Browser,
@@ -422,6 +443,7 @@ export async function collectTarget(
     })
     let status: number | null = null
     try {
+      const watch = await watchSheets(page)
       const response = await page.goto(target.url, {
         waitUntil: "load",
         timeout: NAV_TIMEOUT_MS,
@@ -445,10 +467,17 @@ export async function collectTarget(
         notice === null &&
         install === null &&
         (await mayKeep(landed))
-      const record = kept
-        ? withCapture(measured, await capture(page, target, cacheDir))
-        : measured
-      return { record, notice, install, landed, logos }
+      if (!kept)
+        return { record: measured, notice, install, landed, logos, sheets: [] }
+      // Read before the capture, which resizes the page.
+      const { rows, files } = await sheetsOf(watch, landed)
+      const record = withCapture(
+        measured,
+        await capture(page, target, cacheDir),
+        rows
+      )
+      const sheets = record.ok ? files : []
+      return { record, notice, install, landed, logos, sheets }
     } catch (error) {
       const record = pageRecord({
         name: target.name,
@@ -463,6 +492,7 @@ export async function collectTarget(
         install: null,
         landed: page.url(),
         logos: NO_LOGOS,
+        sheets: [],
       }
     }
   } finally {

@@ -27,6 +27,8 @@ export const DESIGN_MD_REFERENCES_DIR = ".claude/skills/design-md/references"
 // with a pointer line inside that stage (`design-md-skill-references.test.ts`).
 export const DESIGN_MD_STAGE_4_INPUTS =
   ".claude/skills/design-md/references/stage-4-inputs.md"
+export const DESIGN_MD_STAGE_6_SOURCE_CHECK =
+  ".claude/skills/design-md/references/stage-6-source-check.md"
 export const DESIGN_MD_STAGE_9_OBSERVE_REVIEW =
   ".claude/skills/design-md/references/stage-9-observe-and-review.md"
 export const DESIGN_MD_STAGE_10_REGISTRATIONS =
@@ -40,6 +42,7 @@ export const DESIGN_MD_STAGE_13_REPORT =
 
 export const DESIGN_MD_STAGE_REFERENCES = [
   { path: DESIGN_MD_STAGE_4_INPUTS, stage: "## Stage 4 —" },
+  { path: DESIGN_MD_STAGE_6_SOURCE_CHECK, stage: "## Stage 6 —" },
   { path: DESIGN_MD_STAGE_9_OBSERVE_REVIEW, stage: "## Stage 9 —" },
   { path: DESIGN_MD_STAGE_10_REGISTRATIONS, stage: "## Stage 10 —" },
   { path: DESIGN_MD_STAGE_11_OG, stage: "## Stage 11 —" },
@@ -148,6 +151,9 @@ export const DESIGN_MD_REVIEW_PREP_SCRIPT =
 // round markers and the user's corrections.
 export const DESIGN_MD_REVISE_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/revise-board.ts"
+// The check of a finished draft against the kept stylesheets, before approval.
+export const DESIGN_MD_SOURCE_CHECK_SCRIPT =
+  ".claude/skills/design-md/scripts/source-check.ts"
 // Where the collector's flags are parsed, read for the flags the prose passes.
 export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
   ".claude/skills/design-md/scripts/board-prep/plan.ts"
@@ -208,6 +214,9 @@ export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
 // The same for the artboard format check's CLI test.
 export const DESIGN_MD_CHECK_BOARDS_TEST_CACHE =
   ".claude/cache/design-md/zz-check-boards-test"
+// The same for the CLI test of the check against the kept stylesheets.
+export const DESIGN_MD_SOURCE_CHECK_TEST_CACHE =
+  ".claude/cache/design-md/zz-source-check-test"
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
@@ -418,6 +427,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
+  DESIGN_MD_SOURCE_CHECK_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,

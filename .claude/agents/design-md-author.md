@@ -20,7 +20,8 @@ You are a design.md author. You translate brand research into a Stitch v0.1-form
 - `oklch_table_path` — absolute path to the colour table: the hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` and `color(srgb …)` colours of board prep's value ledger (or, when no ledger was written, of research.md), already converted to OKLCH
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `usage_terms_path` — absolute path to `usage-terms.json`, what the brand's own terms say about using its material, with the user's answer. `Read` it before you write. A subject in `answer.without` is one the user goes on without: with 문장 there, quote no brand copy; with 서체, record no `-src` address for the brand's face. Under a `조건부` row, keep to the condition in its `quote`.
-- `prior_review_path` — absolute path to `review-{N-1}.json` if this is a revision pass; null on the first pass
+- `source_check_path` — absolute path to `review-source.json`: values an earlier draft called unknown that the site's own stylesheets have, each with its rule and the page it was served with. `"none"` when there are none. `Read` it on every pass that has it.
+- `prior_review_path` — absolute path to `review-{N-1}.json` (or a machine report, or `review-source.json`) if this is a revision pass; null on the first pass
 - `format_reference_path` — `.claude/skills/design-md/references/stitch-format.md`
 - `demo_paths` — *optional* array of `services/*.md` paths to read for editorial tone only. May be empty when no suitable reference exists; in that case rely on `format_reference_path` for structure and use editorial judgment for register. When provided, read for register only — your draft always uses English Stitch standard headings (`## Brand & Style`, `## Colors`, etc.) regardless of body language, and never copies a peer entry's section structure verbatim.
 
@@ -151,6 +152,19 @@ Inferred-from-screenshots values (when research.md marked them with `≈`) keep 
 ```
 
 A research claim cited `[src:screenshot:…]` or `[src:board:…]` has no public source behind it — a capture or an approved design board is not one. Carry its value the same way: keep the `≈` and a short note saying where it came from (for a frontmatter token, both go in its trailing comment). Here `≈` marks "no public source", since the rubric asks every claim to be cited or marked `≈` — it does not by itself mean the value is an estimate, so the note says which: a value copied exactly from a board source file reads `≈ 보드 판독 · 공개 출처 없음`, while a value read off a capture or a board frame image says it was estimated. Do not turn either citation into a `## References` entry or a `[src:N]`.
+
+### Values you do not know
+
+Before the draft is approved, a script gathers every line that says a value is not known, and each is looked up in the site's stylesheets. It finds them by their words, so write one of these on the same line as the value or the part it is about:
+
+- `가정` — you chose the value yourself (`(가정)`, `가정값`)
+- `확인되지 않음` — nothing you were given shows it
+- `관측되지 않음` — the collected screens do not show it (an error state, a hover)
+- `≈` — read off a capture, or with no public source, as above
+
+Do not leave an unknown value unsaid, and do not word it another way ("추후 확인", "별도 문의"): the look-up would miss it.
+
+A value from `source_check_path` is the site's own. Write it in place of the unknown, drop the mark on what it settles, and cite as `[src:N]` the page the item names; when that page is not in `## References` yet, add it at the end of the list. Never cite the stylesheet's path in the cache.
 
 ### Token references in body prose
 

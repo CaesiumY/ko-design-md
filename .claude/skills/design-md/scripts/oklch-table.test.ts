@@ -284,6 +284,14 @@ describe("colour table: with a brought board", () => {
     expect(table).toContain("가져온 보드")
   })
 
+  it("names the colours of the source check apart from a brought board", () => {
+    const table = buildLedgerOklchTable({ entries: [] }, [
+      { file: "review-source.json", text: '{"fix":".a{color:#00508f}"}' },
+    ])
+    expect(cellsOf(table)).toEqual([["#00508F", "원본 대조"]])
+    expect(table).not.toContain("가져온")
+  })
+
   it("leaves the ledger-only table as it was when nothing is brought", () => {
     const ledger = JSON.parse(readRepoFile(DESIGN_MD_BOARD_PREP_KB_LEDGER))
     expect(buildLedgerOklchTable(ledger, [])).toBe(

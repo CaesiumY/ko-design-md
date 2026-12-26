@@ -8,9 +8,9 @@
 // its oklch() colours as written, and writes them as a table; with no ledger
 // written, the colours of the research document instead. The paths after the three are
 // a board the user brought (files, or folders read with everything under
-// them); with a ledger, their colours get rows too. A table that already exists
-// is kept, so a resumed run does not rebuild it; delete it when the research
-// is written again.
+// them) or the source check's review; with a ledger, their colours get rows
+// too. A table that already exists is kept, so a resumed run does not rebuild
+// it; delete it when the research is written again.
 //
 // Exit 0 — the table is there (written now, or kept).
 // Exit 1 — the material could not be read or the table not written.

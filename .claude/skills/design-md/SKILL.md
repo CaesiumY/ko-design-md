@@ -18,6 +18,8 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                       ↓
                                 design-md-author ⇄ design-md-reviewer (loop ≤3)
                                                           ↓ pass or N=3
+                                                    [SOURCE CHECK] (back to the author at most once)
+                                                          ↓
                                                     [USER CHECKPOINT]
                                                           ↓ approve
                                                 [WRITE_MD] → [TOKENS] → [BUILD_OG] (background)
@@ -120,10 +122,12 @@ Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: 
 
 ## Stage 5 — Research (research-collector)
 
-Before every dispatch of research-collector — the first one and each re-dispatch below — remove the colour table Stage 5b builds, so it cannot outlive the research it was built from:
+Before every dispatch of research-collector — the first one and each re-dispatch below — remove the colour table Stage 5b builds and what an earlier source check (6d) left, so neither can outlive the research it was built from:
 
 ```bash
-rm -f "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
+rm -f "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/review-source.json" \
+  "${repo_root}/.claude/cache/design-md/{slug}/board-prep/source-check.json"
 ```
 
 Dispatch via `Agent` tool with `subagent_type: "research-collector"`. Pass this prompt:
@@ -161,7 +165,7 @@ cd "${repo_root}" && pnpm build:oklch-table \
   "${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md"
 ```
 
-When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` or `color(srgb …)` colour the ledger carries (`oklch()` as written, the rest converted), with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used (in the draft). Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer, and Stage 9a to the preview author. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before that dispatch.
+When the user brought the board at Stage 4c, add every path of `board_source_paths` after the three, so the colours of the board they approved get rows too: a ledger lacks what research did not find, and the brought board is the approved design. When the source check has sent the draft back (`review-source.json` exists in the entry cache, 6d), add its path too, so the colours it found in the kept stylesheets get rows (named `원본 대조`). When Stage 4b2 wrote the value ledger (the first path), the table has a row for each hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklab()`, `oklch()` or `color(srgb …)` colour the ledger carries (`oklch()` as written, the rest converted), with the keys that carry it, a row for each such colour a brought board's files write (named `가져온` and the file), and states that a colour it lacks is not used (in the draft). Without a ledger it has a row for each such colour research.md writes. Stage 6 hands it to the author and the reviewer, and Stage 9a to the preview author. A table that is already there is kept (`oklch table kept`), so a resumed run does not rebuild it. A non-zero exit means there is no table: fix what the message names and run the command again before that dispatch.
 
 ## Stage 6 — Draft + design.md review loop
 
@@ -185,6 +189,7 @@ research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
 oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
 decisions_path: {${repo_root}/.claude/cache/design-md/{slug}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 usage_terms_path: ${repo_root}/.claude/cache/design-md/{slug}/usage-terms.json
+source_check_path: {${repo_root}/.claude/cache/design-md/{slug}/review-source.json when the source check (6d) wrote it, or "none"}
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -222,6 +227,7 @@ research_path: {cache_dir}/research.md
 oklch_table_path: {cache_dir}/oklch-table.md
 decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
 usage_terms_path: {cache_dir}/usage-terms.json
+source_check_path: {{cache_dir}/review-source.json when the source check (6d) wrote it, or "none"}
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -244,11 +250,13 @@ After return, `Read` `{cache_dir}/review-{N}.json`.
 
 ### 6c. Loop decision
 
-- If `review.passed && review.score >= 8 && review.issues.every(i => i.severity !== "block")` and this round's `review-machine-{N}.json` lists no `block` → exit loop, go to Stage 7.
+- If `review.passed && review.score >= 8 && review.issues.every(i => i.severity !== "block")` and this round's `review-machine-{N}.json` lists no `block` → exit loop, go to 6d.
 - Else if `N < 3` → `N += 1`, go back to 6a (the author will read review-{N-1}.json and revise).
-- Else (`N == 3`) → exit loop with a `warn` flag; go to Stage 7. The user will see the failed verdict at the checkpoint and decide.
+- Else (`N == 3`) → exit loop with a `warn` flag; go to 6d. The user will see the failed verdict at the checkpoint and decide.
 
 Read both files yourself instead of trusting `passed` alone: a round with a `block` in either one has not passed, even when the review says `passed: true`. `design-md-skill-machine-gate.test.ts` holds this condition and 9c's to the pass rule the reviewers and rubrics state.
+
+Read `.claude/skills/design-md/references/stage-6-source-check.md` now and follow it: it holds 6d, the look-up of every value the draft calls unknown in the stylesheets the collection kept, which comes before Stage 7.
 
 ## Stage 7 — User checkpoint
 
@@ -258,14 +266,15 @@ This is the gate every entry passes through — Stage 4c precedes it whenever a 
 2. The current `draft.md` content (read it and display the full file inline, formatted as markdown — paste in code fences).
 3. The latest `review-{final}.json` verdict — extract `score`, `passed`, `verdict`, and bullet the issues array. When 6c's condition did not hold, say first that the draft did not pass, whatever `passed` says, and add any `block` the machine report lists that the review left out.
 4. If `## Known Gaps` lists package component tokens whose key is undecided (`references/stitch-format.md`, "Variants are flat names" — no keying rule covers them yet, so the author leaves them out of the map; find them by the fixed bullet form `` `{package path}` — 키 미정(패키지 컴포넌트 토큰) ``), list them here and tell the user they stay out of the map in this entry, with their values in the body's package token table. Keying one needs a rule added to `references/stitch-format.md` first (a maintainer decision, made outside this run), so the reviewer blocks a map row for them until then; approving keeps them as they are.
-5. If iteration > 1, show a brief diff highlight: `"Iter 1 score: X → Iter {final} score: Y"` plus the top 1–2 issues that improved between iterations (compare `review-1.json.issues` and `review-{final}.json.issues`).
+5. What the source check (6d) left open, from the output of its last `check`: each `FOUND` line (the site's stylesheet has the value and the draft still calls it unknown), each `NOT_READ` line, and the `UNREAD` stylesheets with their reason. Say how many lines the originals do not have (`없음` in `board-prep/source-check.json`). On a resumed run, run `check` again for this.
+6. If iteration > 1, show a brief diff highlight: `"Iter 1 score: X → Iter {final} score: Y"` plus the top 1–2 issues that improved between iterations (compare `review-1.json.issues` and `review-{final}.json.issues`).
 
 Then `AskUserQuestion`:
 
 | Option | Effect |
 |---|---|
 | "승인하고 계속" | Approve as-is. Proceed to Stage 8. |
-| "수정 사항 알려주고 한 번 더" | User provides feedback in the "Other" custom input. First take out any part asking to give a map key to a package component token that `references/stitch-format.md` "Variants are flat names" keeps out of the map, whether its key is undecided or the rule keeps it in the body's package token table only (one outside the eight properties, such as a shadow, or a colour whose final step starts with `border`, `icon`, `accent` or `color`), and whether or not the draft's `## Known Gaps` already lists it (only that part, when the note mixes it with other requests): the author and reviewer cannot act on it until that rule changes, so tell the user so and suggest recording it as an issue. If the token's key is undecided and the draft has no `## Known Gaps` bullet in the fixed form for it, put a note to add that bullet in its place; that note counts as a remaining note. If no note is left, do not re-dispatch the author: return to this checkpoint's `AskUserQuestion` with the same draft. Otherwise append the remaining notes to the prior review-N.json's issues array (with `severity: block`) and re-dispatch the author for one more revision. After this extra revision, run the reviewer once more, then return to checkpoint with the new draft. |
+| "수정 사항 알려주고 한 번 더" | User provides feedback in the "Other" custom input. First take out any part asking to give a map key to a package component token that `references/stitch-format.md` "Variants are flat names" keeps out of the map, whether its key is undecided or the rule keeps it in the body's package token table only (one outside the eight properties, such as a shadow, or a colour whose final step starts with `border`, `icon`, `accent` or `color`), and whether or not the draft's `## Known Gaps` already lists it (only that part, when the note mixes it with other requests): the author and reviewer cannot act on it until that rule changes, so tell the user so and suggest recording it as an issue. If the token's key is undecided and the draft has no `## Known Gaps` bullet in the fixed form for it, put a note to add that bullet in its place; that note counts as a remaining note. If no note is left, do not re-dispatch the author: return to this checkpoint's `AskUserQuestion` with the same draft. Otherwise append the remaining notes to the prior review-N.json's issues array (with `severity: block`) and re-dispatch the author for one more revision. After this extra revision, run the reviewer once more and then 6d, then return to checkpoint with the new draft. |
 | "취소" | Abort. Cache dir is left intact. Print: "취소되었습니다. 재개하려면 cache 디렉터리에서 작업을 이어가세요: `.claude/cache/design-md/{slug}/`" |
 
 
