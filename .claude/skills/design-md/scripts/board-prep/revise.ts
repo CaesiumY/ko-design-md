@@ -216,9 +216,12 @@ function keyReader(keys: Array<string>) {
 }
 
 /**
- * The file names a text cites that are none of the cache's. A cached name
- * right after Korean is taken as cited, since the Korean can be a particle:
- * `홈화면.png` passes when only `화면.png` is there.
+ * The file names a text cites that are none of the cache's. A cached name is
+ * taken as cited whatever is next to it, a space, Korean or a mark, since a
+ * particle or a mark of the sentence can be: `홈화면.png` and `홈@화면.png`
+ * pass when only `화면.png` is there. It is another name when an ASCII letter,
+ * a digit, `_` or `-` comes right before it or before a full stop there, or
+ * when a letter, a digit, `_` or another extension comes right after it.
  */
 function missingFiles(text: string, files: Array<string>): Array<string> {
   const cited = (name: string) =>
@@ -267,9 +270,10 @@ export const roundFindings = (round: ReviewRound): Array<ReviewFinding> => [
  * word) is on no board it could mean, it names a ledger key the ledger
  * lacks, it quotes a ledger field with words the field does not hold, or it
  * cites a file the cache does not have. A name that cannot be told from a
- * sentence sets nothing aside: its first part holds Korean, Korean follows a
- * known name right away, or a full stop and Korean follow a dotted known one.
- * Findings of a round the user's corrections made are all kept.
+ * sentence sets nothing aside: its first part holds Korean, a known name in it
+ * ends at a character no ASCII name holds (Korean, `@`, a quotation mark), or
+ * a full stop and Korean follow a dotted known one. `missingFiles` says the
+ * same of files. Findings of a round the user's corrections made are all kept.
  */
 export function checkFindings(
   round: ReviewRound,

@@ -205,6 +205,9 @@ describe("checkFindings", () => {
       "color.gray-500은100%다",
       "color.메인 파랑과 다르다",
       "color.본문색-2 와 다르다",
+      "color.gray-500@dark 와 다르다",
+      "color.gray-500·본문 과 다르다",
+      "(`color.gray-500`) 과 다르다",
       "색.본문과 다르다",
       "색.없음",
       "맞다.다음 줄을 본다",
@@ -331,6 +334,11 @@ describe("checkFindings", () => {
       "로고-a.png와logo.png를 본다",
       "홈메인 화면.png 를 본다",
       "logo.png복사.png 를 본다",
+      "로고·logo.png 를 본다",
+      "로고@logo.png 를 본다",
+      "그림(logo.png)을 본다",
+      "logo.png-2 를 본다",
+      "logo.png.bak 를 본다",
     ])("keeps a finding that cites a file the cache holds: %s", (evidence) => {
       expect(reasons(evidence)).toEqual([])
     })
