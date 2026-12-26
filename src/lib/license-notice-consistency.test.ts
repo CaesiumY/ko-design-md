@@ -842,6 +842,8 @@ SOFTWARE.`
     "아이콘은 대체<br>그림",
     "<span>아이콘은 대체</span><span>그림</span>",
     "아이콘은 대<b>체</b>&nbsp;그림",
+    "아이콘은 대체 그림</p><p>자주 묻는 질문",
+    "아이콘은 대체 그림 자리",
   ])("reports a preview labelled %j with no row", (text) => {
     const problems = problemsOf([], page("", `<p>${text}</p>`))
 
@@ -855,6 +857,8 @@ SOFTWARE.`
     "Copyright 네이버",
     "Copyright 2020 A",
     "Portions Copyright (C) A",
+    "(c) 2020 A",
+    "Copyright (c) @a",
   ])("takes %j for a copyright line", (line) => {
     const row = `one: Set A https://a.example/set, MIT, ${line}`
     const html = page(comment(`${line}\n${mit}`), label)
@@ -869,6 +873,13 @@ SOFTWARE.`
     )
 
     expect(problemsOf([], html)).toHaveLength(1)
+  })
+
+  it.each([
+    "테두리로 대체 그림자 없음",
+    "<span>테두리로 대체</span><span>그림자 없음</span>",
+  ])("does not take a shadow for the label: %s", (text) => {
+    expect(problemsOf([], page("", `<p>${text}</p>`))).toEqual([])
   })
 
   it("does not take a comment or a style for the label", () => {
@@ -916,6 +927,18 @@ SOFTWARE.`
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("<head>")
+  })
+
+  it("finds a set's licence past a short comment for it", () => {
+    const short = "<!-- Set A https://a.example/set, MIT -->"
+
+    expect(problemsOf([setRow], page(short + comment(), label))).toEqual([])
+  })
+
+  it("reads the address of a comment past the punctuation after it", () => {
+    const html = page(comment().replace("set)", "set):"), label)
+
+    expect(problemsOf([setRow], html)).toEqual([])
   })
 
   it("does not let one set's comment cover another set", () => {
@@ -988,6 +1011,8 @@ SOFTWARE.`
     "Set A https://a.example/set COPYRIGHT\n(C) A",
     "Set A https://a.example/set Copyright A",
     "Set A https://a.example/set © 2020 A",
+    "Set A https://a.example/set Copyright 네이버",
+    "Set A https://a.example/set (c) 2020 A",
     "Set A https://a.example/set Copyright: 2020 A",
     "Set A https://a.example/set, Apache 2.0",
     "Set A https://a.example/set, Apache Version 2.0",
@@ -1017,6 +1042,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
 
   it.each([
     ["ISC", isc, isc.slice(0, isc.indexOf("IN NO EVENT"))],
+    [
+      "ISC",
+      isc.replace("SHALL THE AUTHOR", "SHALL ISC"),
+      isc.slice(0, isc.indexOf("ACTION OF CONTRACT")),
+    ],
     ["Apache-2.0", apache, apache.slice(0, apache.indexOf("7. Disclaimer"))],
   ])("takes the whole %s text and no part of it", (licence, whole, cut) => {
     const row = setRow.replace("MIT", licence)
@@ -1046,6 +1076,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
     "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A; Set A",
     "one: Set A https://a.example/set, MIT, modified",
     "one: Set A https://a.example/set, CC0, Set A",
+    "one: Set A https://a.example/set, Set B https://b.example/set, CC0",
+    "one: Set A https://a.example/set, MIT, copyright notice",
+    "one: Set A https://a.example/set, MIT, Copyright (c) <year> <copyright holders>",
     "one:Set A, MIT",
     "one:drawn for this preview",
   ])("reports a line outside the row shape: %s", (row) => {

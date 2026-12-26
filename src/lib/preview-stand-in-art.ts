@@ -7,18 +7,23 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // Read: the list's rows, the stand-in label wherever a preview's text says it (both
 // themes), and the HTML comments of a preview. Not seen, so review looks: which set a
 // shape came from, so a copied set with neither a row nor a comment passes when the
-// preview has no label or another row; whether a row's licence is the set's real one; and
-// a copyright line the row gives only the start of.
+// preview has no label or another row; whether a row's licence is the set's real one; a
+// copyright line the row gives only the start of; and a second set named inside another
+// set's comment, since a comment speaks for the first address in it.
 
 const LIST_START = "Stand-in art —"
-// Looked for with the white space taken out: a line break or an element between the two
-// words leaves none in the text.
-const LABEL = "대체그림"
+/** Stands in the text where an element starts or ends. No page writes it. */
+const EDGE = "\uE000"
+// An edge may fall anywhere in the label, but one after it ends the word: "그림자"
+// (shadow) is another word, and a next element that opens with "자" is not part of it.
+const LABEL = /대\uE000*체[\s\uE000]*그\uE000*림(?!자)/
 const HAND_DRAWN = "drawn for this preview"
 const SET_ROW =
-  /^([\w-]+): (\S.*?) (https:\/\/[^\s,]+), (MIT|ISC|Apache-2\.0|CC0)(?:, (.*?))??(, modified)?$/
-/** A copyright line: the word or its sign, and a holder or a year after it. */
-const COPYRIGHT = /(?:©|\bcopyright\b)(?:\s*\(c\)|[\s©:,])*[\p{L}\d]/iu
+  /^([\w-]+): ((?:(?!\/\/)\S)(?:(?!\/\/).)*?) (https:\/\/[^\s,]+), (MIT|ISC|Apache-2\.0|CC0)(?:, (.*?))??(, modified)?$/
+/** A copyright line: the word or its sign, and a holder or a year after it. A licence's
+ *  own "copyright notice" and an unfilled "<copyright holders>" are none. */
+const COPYRIGHT =
+  /(?:©|\(c\)|\bcopyright\b(?! (?:notice|holders?)\b))(?:\(c\)|[\s©:,])*[\p{L}\d@]/iu
 const HAND_DRAWN_ROW = new RegExp(`^([\\w-]+): ${HAND_DRAWN}$`)
 const ROW_SHAPE =
   '"<slug>: <set> <https address>, <MIT|ISC|Apache-2.0|CC0>, <copyright lines, joined by "; ">[, modified]"'
@@ -40,7 +45,8 @@ const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
     "permission to use, copy, modify, and",
     "above copyright notice and this permission notice appear in all copies",
     "disclaims all warranties with regard to this software",
-    "in no event shall the author",
+    "in no event shall",
+    "be liable for any special, direct, indirect",
     "in connection with the use or performance of this software",
   ],
   "Apache-2.0": [
@@ -66,13 +72,13 @@ const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
 const NOTICE_COMMENT = [
   /\b(?:MIT|ISC)\b/,
   /\b(?:mit|isc) licen[cs]e|\bcc0\b|\bapache(?:[- ](?:version )?2\.0| licen[cs]e)/i,
-  /©|\bcopyright[:,]? [\w(]/i,
+  /©|\(c\) ?\d|\bcopyright[:,]? [\p{L}\d(@]/iu,
   /permission (?:is hereby granted|to use, copy)/i,
 ]
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim()
 const plainAddress = (address: string) =>
-  address.replace(/(?:\.git)?[/.,;)]*$/, "").toLowerCase()
+  address.replace(/(?:\.git)?[/.,:;)]*$/, "").toLowerCase()
 
 interface Comment {
   text: string
@@ -108,11 +114,13 @@ function readPreview(html: string): {
         : "childNodes" in node
           ? node.childNodes
           : []
+    text += EDGE
     for (const child of children)
       walk(child, inHead || node.nodeName === "head")
+    text += EDGE
   }
   walk(parse(html), false)
-  return { labelled: text.replace(/\s+/g, "").includes(LABEL), notices }
+  return { labelled: LABEL.test(text), notices }
 }
 
 interface SetRow {
@@ -131,9 +139,12 @@ function commentProblem(
   const clauses = LICENCE_CLAUSES[row.licence]
   if (clauses === undefined) return undefined
   const file = `public/preview/${row.slug}/preview.html`
-  const comment = notices.find(
-    (notice) => notice.inHead && notice.address === plainAddress(row.address)
-  )
+  // The longest: a short mention of the set may stand beside the comment with its text.
+  const comment = notices
+    .filter(
+      (notice) => notice.inHead && notice.address === plainAddress(row.address)
+    )
+    .sort((a, b) => b.text.length - a.text.length)[0]
   if (comment === undefined)
     return `${file} has no licence comment for a set NOTICE lists. Put one HTML comment in its <head> that names the set and this address first, then the whole licence text: ${row.address}`
   const text = comment.text.toLowerCase()
