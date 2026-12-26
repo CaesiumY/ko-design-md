@@ -117,7 +117,7 @@ const cmd = (script, name) =>
   `cd "${R}" && pnpm board-prep:${script} --cache "${D}" --boards ${name}`
 
 const COMMON = `공통 규칙:
-- 지적 목록은 ${CHECKED} 의 kept 배열이다. 원문과 맞댄 뒤 남은 지적만 있다(dropped 는 오독으로 걸러진 것이라 고치지 않는다). 지적마다 id, board, severity, where, problem, evidence, fix, fix_owner 가 있다.
+- 지적 목록은 ${CHECKED} 의 kept 배열(이번 회차)과 carried 배열(앞 회차에서 남았고 고쳐졌다고 확인되지 않은 것)이다. 원문과 맞댄 뒤 남은 지적만 있다(dropped 는 오독으로 걸러진 것이라 고치지 않는다). 지적마다 id, board, severity, where, problem, evidence, fix, fix_owner 가 있다.
 - 고치기 전에 지적의 evidence 를 원자료에서 직접 다시 확인한다. 지적이 틀렸으면 고치지 않고 그 id 와 이유를 돌려준다.
 - 값 정본에 없는 값을 지어내지 않는다. 한국어로 쓰고 가운뎃점 문자를 쓰지 않는다. 내장 브라우저는 쓰지 않는다.
 - 맡은 파일 밖은 고치지 않는다.`
@@ -144,7 +144,7 @@ const decisionsPrompt = `너는 디자인 보드의 결정 후보 파일을 고�
 ${COMMON}
 
 고칠 파일: ${D}/board-prep/board-brief/decisions.json. 먼저 전부 읽어 모양을 파악하고 같은 모양을 지킨다.
-맡은 지적: ${CHECKED} 의 decisions 배열에 적힌 id 의 지적. 배열에 "missing_decisions" 가 있으면 ${REVIEW}/board-review-${N}.json 의 missing_decisions 도 맡는다. 정책 대조의 선택지별 판정은 같은 파일의 policy_decisions 에 있다.
+맡은 지적: ${CHECKED} 의 decisions 배열에 적힌 id 의 지적. 배열에 "missing_decisions" 가 있으면 같은 파일의 missing_decisions(빠진 결정)도 맡는다. 정책 대조의 선택지별 판정은 ${REVIEW}/board-review-${N}.json 의 policy_decisions 에 있다. 비어 있으면 이번 회차에 정책 대조가 돌지 않았거나 실패한 것이니, 그보다 앞선 board-review-*.json 가운데 비어 있지 않은 가장 뒤 회차의 것을 읽는다.
 정책 원문(지적의 인용이 맞는지 직접 확인한다): ${R}/.claude/rules/catalog.md, ${R}/.claude/skills/design-md/SKILL.md, ${R}/.claude/skills/design-md/references/stage-4-inputs.md, ${R}/.claude/skills/design-md/references/stitch-format.md, ${R}/.claude/skills/design-md/references/rubric-design.md, ${R}/.claude/rules/preview.md, ${R}/.claude/agents/research-collector.md.
 
 하는 일:
@@ -167,7 +167,7 @@ ${COMMON}
 3. 고칠 파일 ${SRC}/${board.name}.dc.html 전부(길면 나누어 끝까지 읽는다).
 
 고칠 것:
-- 이 장의 지적: ${CHECKED} 의 kept 에서 id 가 ${(board.findings ?? []).length > 0 ? board.findings.join(", ") : "(없음)"} 인 것. fix 대로 고치되 evidence 를 먼저 다시 확인한다.
+- 이 장의 지적: ${CHECKED} 의 kept 와 carried 에서 id 가 ${(board.findings ?? []).length > 0 ? board.findings.join(", ") : "(없음)"} 인 것. fix 대로 고치되 evidence 를 먼저 다시 확인한다.
 - 값 정본에서 바뀐 값: ${board.changed_keys.length > 0 ? board.changed_keys.join(", ") : "(없음)"}. ${D}/board-prep/ledger/tokens.json 에서 이 key 를 찾아 장에 적힌 label, value, props, detail, usage, grade 와 칠한 색을 지금 값으로 글자 그대로 맞춘다. 무엇이 바뀌었는지는 ${REVIEW}/revise-${N}-boards.json 의 changed 에 있다.
 - ${board.decisions_changed ? `결정 후보가 바뀌었다. ${D}/board-prep/board-brief/decisions.json 과 ${REVIEW}/revise-${N}-boards.json 의 decisions_changed 를 읽고, 장에 실린 결정, 선택지, 추천, 정책 판정을 파일과 글자로 맞춘다.` : "결정 후보는 이 장에서 맞출 것이 없다."}
 값 정본에 없어 보드가 정해 그린 자리에는 (가정) 알약을 단다.

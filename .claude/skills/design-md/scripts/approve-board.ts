@@ -44,7 +44,12 @@ import {
 import { filesUnder as listedFiles } from "./board-prep/inventory"
 import { capturesLeftOut, missingPictures } from "./board-prep/pictures"
 import { entryCache } from "./board-prep/plan"
-import { remainingBlocks } from "./board-prep/revise-files"
+import {
+  remainingBlocks,
+  remainingFindings,
+  remainingMissing,
+  turnCost,
+} from "./board-prep/revise-files"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -150,6 +155,14 @@ function ask(cacheDir: string): number {
   if (status === "stale")
     console.log("[approve-board] STALE: the board changed after its approval")
   const blocks = printBlocks(cacheDir)
+  if (blocks.length > 0) console.log(`[approve-board] ${turnCost(cacheDir)}`)
+  for (const f of remainingFindings(cacheDir))
+    if (f.severity !== "block")
+      console.log(
+        `[approve-board] LEFT ${f.severity} ${f.id} ${f.board}: ${f.problem}`
+      )
+  for (const name of remainingMissing(cacheDir))
+    console.log(`[approve-board] MISSING_DECISION ${name}`)
   for (const file of missingPictures(cacheDir))
     console.log(`[approve-board] NO_PICTURE ${file}`)
   if (capturesLeftOut(cacheDir).length > 0)
@@ -169,8 +182,8 @@ function ask(cacheDir: string): number {
   }
   console.log(
     blocks.length > 0
-      ? "[approve-board] ASK: show the BLOCKING lines at the top and the table; ask 한 바퀴 더 / 이대로 승인 / 취소 together with 추천대로 / 몇 개만 바꾸기 / 고치고 다시"
-      : "[approve-board] ASK: show the table and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
+      ? "[approve-board] ASK: show the BLOCKING lines at the top, the LEFT and MISSING_DECISION lines and the table; say how many AGENTS the last turn ran; ask 한 바퀴 더 / 이대로 승인 / 취소 together with 추천대로 / 몇 개만 바꾸기 / 고치고 다시"
+      : "[approve-board] ASK: show the LEFT and MISSING_DECISION lines and the table, and ask 추천대로 / 몇 개만 바꾸기 / 고치고 다시 / 취소, then call answer"
   )
   return 4
 }

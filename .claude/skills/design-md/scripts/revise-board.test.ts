@@ -10,10 +10,13 @@ import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
+  DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
   DESIGN_MD_REVISE_BOARD_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
+import { listedParts } from "./board-prep/review"
+import type { PartName } from "./board-prep/review"
 
 // One revision round, run as the skill runs it on an entry cache holding a
 // built board of two artboards and a review round with a misread finding.
@@ -28,21 +31,16 @@ const put = (file: string, value: unknown) => {
   writeFileSync(file, typeof value === "string" ? value : JSON.stringify(value))
 }
 
-const run = (...args: Array<string>) => {
+const runScript = (script: string, ...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    [
-      "--import",
-      "tsx",
-      DESIGN_MD_REVISE_BOARD_SCRIPT,
-      ...args,
-      "--cache",
-      cache,
-    ],
+    ["--import", "tsx", script, ...args, "--cache", cache],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
 }
+const run = (...args: Array<string>) =>
+  runScript(DESIGN_MD_REVISE_BOARD_SCRIPT, ...args)
 
 const finding = (id: string, board: string, where: string, more = {}) => ({
   id,
@@ -176,6 +174,7 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
       source_parts: [{ k: "Main" }],
       value_groups: [["Main"]],
       visual_groups: [["Main"], ["Typography", "Open"]],
+      policy: true,
     })
     const checked = run("check", "--round", "1")
     expect(checked.out).toContain("TOTALS 3 (block 3, warn 0, note 0)")
@@ -216,6 +215,303 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     })
     run("check", "--round", "1")
     expect(run("next").out).toContain("NEXT clean 1")
+  })
+
+  // Round 1 fixes Main; round 2 looks at Main alone, so what round 1 left on
+  // the other boards goes on to the approval.
+  const throughRoundOne = (
+    more: (listed: Array<PartName>) => object = () => ({})
+  ) => {
+    put(at("board-brief/brief.md"), "## (3) 보드 꾸밈\n\n#FFFFFF\n\n## (4)\n")
+    const prepared = runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(prepared.out).toContain("review agents")
+    put(review("board-review-1.json"), {
+      round: 1,
+      by_board: { Main: [finding("r1-2-main-01", "Main", "노랑 #FFBC00")] },
+      other_owners: [
+        finding("r1-1-type-01", "group-ci", "Pantone 130 C", {
+          axis: 1,
+          severity: "warn",
+          fix_owner: "main",
+        }),
+      ],
+      ...more(listedParts(json(review("review-args.json")))),
+    })
+    expect(json(review("review-args.json"))).toMatchObject({
+      value_groups: [["Main", "Typography"], ["Open"]],
+      policy: true,
+    })
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "1").status, step).toBe(0)
+    expect(run("next").out).toContain("NEXT review 2")
+    expect(runScript(DESIGN_MD_REVIEW_PREP_SCRIPT).status).toBe(0)
+  }
+
+  const settling = (...settled: Array<string>) => [
+    { axis: 2, part: "Main", failed: false, findings: [], settled },
+  ]
+
+  it("narrows the second review to what the first round fixed", () => {
+    throughRoundOne()
+    expect(json(review("review-args.json"))).toMatchObject({
+      source_parts: [],
+      value_groups: [["Main"]],
+      visual_groups: [["Main"]],
+      policy: false,
+      agents: 2,
+      recheck: { value: { Main: ["r1-2-main-01"] }, source: {}, policy: [] },
+    })
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: {
+        Main: [finding("r2-2-main-01", "Main", "노랑", { severity: "warn" })],
+      },
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "2")
+    expect(json(review("revise-2.json"))).toMatchObject({
+      kept: [{ id: "r2-2-main-01" }],
+      carried: [{ id: "r1-1-type-01" }],
+      blocks: 0,
+    })
+    expect(run("next").out).toContain("NEXT clean 2")
+  })
+
+  it("asks when a review leaves no fewer blocks, with the agents one more costs", () => {
+    throughRoundOne()
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: { Main: [finding("r2-2-main-01", "Main", "노랑")] },
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "2")
+    const asked = run("next")
+    expect(asked.out).toContain("NEXT ask 2")
+    // Two reviewers and the merging agent; one board fixed.
+    expect(asked.out).toContain("AGENTS 4 (review 3, fix 1)")
+    run("more", "--round", "2")
+    expect(run("next").out).toContain("NEXT fix-values 2")
+  })
+
+  it("keeps a block no later review looked at, so the loop is not clean", () => {
+    throughRoundOne()
+    const checked = json(review("revise-1.json"))
+    const left = { ...checked.kept[1], severity: "block" }
+    put(review("revise-1.json"), { ...checked, kept: [checked.kept[0], left] })
+    expect(runScript(DESIGN_MD_REVIEW_PREP_SCRIPT).status).toBe(0)
+    // Main's two reviewers, and one for the block on no artboard.
+    expect(json(review("review-args.json"))).toMatchObject({
+      agents: 3,
+      recheck: { rest: ["r1-1-type-01"] },
+    })
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: {},
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "2")
+    expect(json(review("revise-2.json")).blocks).toBe(1)
+    const asked = run("next").out
+    expect(asked).toContain("BLOCKING r1-1-type-01 group-ci")
+    expect(asked).toContain("NEXT ask 2")
+  })
+
+  it("carries nothing after a review whose work list has no recheck lists", () => {
+    throughRoundOne()
+    const args = json(review("review-args.json"))
+    put(review("review-args.json"), { ...args, recheck: undefined })
+    const nothing = { round: 2, by_board: {}, other_owners: [] }
+    put(review("board-review-2.json"), nothing)
+    run("check", "--round", "2")
+    expect(json(review("revise-2.json")).carried).toEqual([])
+  })
+
+  it("keeps a finding on a fixed board until a review sees it fixed", () => {
+    throughRoundOne()
+    const nothingNew = { round: 2, by_board: {}, other_owners: [] }
+    put(review("board-review-2.json"), { ...nothingNew, parts: settling() })
+    run("check", "--round", "2")
+    expect(run("next").out).toContain("BLOCKING r1-2-main-01 Main")
+    run("more", "--round", "2")
+    run("values", "--round", "2")
+    run("boards", "--round", "2")
+    expect(json(review("revise-2-boards.json")).boards).toMatchObject([
+      { name: "Main", findings: ["r1-2-main-01"] },
+    ])
+  })
+
+  const missingAfter = (n: number) =>
+    json(review(`revise-${n}.json`)).missing_decisions
+  const policyAnswer = { axis: 3, part: "policy", findings: [], rulings: 0 }
+
+  // The merging agent can copy one finding to each board it is on.
+  it("settles one of two findings with the same id without the other", () => {
+    throughRoundOne(() => ({
+      by_board: {
+        Main: [finding("r1-2-main-01", "Main", "")],
+        Open: [finding("r1-2-main-01", "Open", "")],
+      },
+    }))
+    expect(json(review("review-args.json")).recheck.value).toEqual({
+      Main: ["r1-2-main-01"],
+      Open: ["r1-2-main-01#2"],
+    })
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: { Main: [finding("r1-2-main-01", "Main", "")] },
+      other_owners: [],
+      parts: [
+        {
+          axis: 2,
+          part: "Main+Open",
+          failed: false,
+          findings: [],
+          settled: ["r1-2-main-01"],
+        },
+      ],
+    })
+    run("check", "--round", "2")
+    const { carried, kept } = json(review("revise-2.json"))
+    expect(carried).toMatchObject([
+      { id: "r1-2-main-01#2", board: "Open" },
+      { id: "r1-1-type-01" },
+    ])
+    expect(kept).toMatchObject([{ id: "r1-2-main-01#3", board: "Main" }])
+  })
+
+  it("looks for a missing decision again until the policy agent finds none", () => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    expect(json(review("revise-1-boards.json")).decisions_changed).toEqual([])
+    expect(json(review("review-args.json"))).toMatchObject({
+      policy: true,
+      agents: 3,
+    })
+    const nothingNew = { round: 2, by_board: {}, other_owners: [] }
+    put(review("board-review-2.json"), {
+      ...nothingNew,
+      missing_decisions: [],
+      parts: [{ ...policyAnswer, failed: false }],
+    })
+    run("check", "--round", "2")
+    expect(missingAfter(2)).toEqual([])
+  })
+
+  it("gives a policy block to the policy agent though no decision changed", () => {
+    const policyBlock = finding("r1-3-open-01", "Open", "", { axis: 3 })
+    throughRoundOne(() => ({ by_board: { Open: [policyBlock] } }))
+    expect(json(review("revise-1-boards.json")).decisions_changed).toEqual([])
+    expect(json(review("review-args.json"))).toMatchObject({
+      policy: true,
+      recheck: { policy: ["r1-3-open-01"], value: {} },
+    })
+  })
+
+  it("looks again at what an agent of the round before failed on", () => {
+    const failed = ["1 group-ci", "2 Main+Typography", "3 policy", "4 Open"]
+    throughRoundOne((listed) => ({
+      parts: listed.map(({ axis, part }) => ({
+        axis,
+        part,
+        failed: failed.includes(`${axis} ${part}`),
+        findings: [],
+      })),
+    }))
+    const args = json(review("review-args.json"))
+    expect(args).toMatchObject({
+      value_groups: [["Main", "Typography"], ["Open"]],
+      policy: true,
+    })
+    expect(args.source_parts.map((p: { k: string }) => p.k)).toEqual([
+      "group-ci",
+    ])
+    // The user's round runs no agent, so the next review still looks.
+    run("user", "--boards", "Main", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(json(review("review-args.json"))).toEqual({
+      ...args,
+      recheck: expect.anything(),
+    })
+  })
+
+  it.each([
+    [
+      "failed",
+      { parts: [{ axis: 3, part: "policy", failed: true, findings: [] }] },
+    ],
+    ["lost its findings", { parts: [{ axis: 3, part: "policy" }] }],
+    ["is not in the file", {}],
+  ])("keeps a missing decision when the policy agent %s", (_, answer) => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: {},
+      other_owners: [],
+      missing_decisions: [],
+      ...answer,
+    })
+    run("check", "--round", "2")
+    expect(missingAfter(2)).toEqual(["category"])
+    expect(json(review("revise-2-values-args.json")).fix_decisions).toBe(true)
+  })
+
+  it("keeps a missing decision through the user's round and does not fix it there", () => {
+    throughRoundOne(() => ({ missing_decisions: ["category"] }))
+    run("user", "--boards", "Open", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    expect(missingAfter(2)).toEqual(["category"])
+    expect(json(review("revise-2-values-args.json")).fix_decisions).toBe(false)
+    expect(runScript(DESIGN_MD_REVIEW_PREP_SCRIPT).status).toBe(0)
+    expect(json(review("review-args.json")).policy).toBe(true)
+  })
+
+  it("fixes only the boards the user named, whatever is left elsewhere", () => {
+    throughRoundOne()
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: { Main: [finding("r2-2-main-01", "Main", "노랑")] },
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "2")
+    run("user", "--boards", "Open", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards"])
+      expect(run(step, "--round", "3").status, step).toBe(0)
+    const { boards } = json(review("revise-3-boards.json"))
+    expect(boards.map((b: { name: string }) => b.name)).toEqual(["Open"])
+    expect(
+      json(review("revise-3.json")).carried.map((f: { id: string }) => f.id)
+    ).toEqual(["r2-2-main-01", "r1-1-type-01"])
+  })
+
+  it("takes what the user said as done once its round fixed it", () => {
+    throughRoundOne()
+    run("user", "--boards", "Main", "--say", "더 짧게")
+    for (const step of ["check", "values", "boards", "done"])
+      expect(run(step, "--round", "2").status, step).toBe(0)
+    expect(json(review("revise-2-boards.json")).boards).toMatchObject([
+      { name: "Main", findings: ["u2-01"] },
+    ])
+    runScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    expect(json(review("review-args.json")).recheck.value).toEqual({
+      Main: ["r1-2-main-01"],
+    })
+    put(review("board-review-3.json"), {
+      round: 3,
+      by_board: {},
+      other_owners: [],
+      parts: settling("r1-2-main-01"),
+    })
+    run("check", "--round", "3")
+    expect(run("next").out).toContain("NEXT clean 3")
+    expect(
+      json(review("revise-3.json")).carried.map((f: { id: string }) => f.id)
+    ).toEqual(["r1-1-type-01"])
   })
 
   it("writes the user's corrections as the next round", () => {
