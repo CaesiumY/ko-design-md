@@ -12,7 +12,7 @@ On a resumed run, first see that the newest review is of this draft: `ls -t draf
    cd "${repo_root}" && pnpm board-prep:source-check list --cache "${repo_root}/.claude/cache/design-md/{slug}"
    ```
 
-   It writes `board-prep/source-check.json`: `lines` (each line of the draft with a mark, and each item of `## Known Gaps`), `sheets` (the kept originals under `board-prep/styles/`, with their addresses and pages) and `unread` (the stylesheets that could not be read, and why). Each line names its `section` and `part` (the component, or the frontmatter map it stands in). Lines answered by an earlier call keep their answer.
+   It writes `board-prep/source-check.json`: `lines` (each line of the draft with a mark, and each item of `## Known Gaps` but the `키 미정(패키지 컴포넌트 토큰)` ones, whose value is known), `sheets` (the kept originals under `board-prep/styles/`, with their addresses and pages) and `unread` (the stylesheets that could not be read, and why). Each line names its `section` and `part` (the component, or the frontmatter map it stands in). A line answered at an earlier call keeps its answer while its place and words are the same and the same words stand there as many times as then. When the originals are other ones now, only a `찾음` is kept.
 
 2. For each line whose `result` is empty, and each line whose value the user has since chosen, search the originals for the value the line says is not known, and write the answer into that line with `Edit`:
 
