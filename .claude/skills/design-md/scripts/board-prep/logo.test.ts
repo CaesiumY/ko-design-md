@@ -21,7 +21,7 @@ const decisions = (...logoOptions: Array<ReturnType<typeof option>>) =>
     decisions: [
       {
         id: "logo",
-        question: "카탈로그 카드에 어느 로고를 놓을까요",
+        question: "카탈로그에 어느 로고를 놓을까요",
         recommendation: logoOptions[0]?.key ?? "A",
         options: logoOptions,
       },

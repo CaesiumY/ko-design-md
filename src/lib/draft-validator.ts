@@ -2717,9 +2717,10 @@ function checkFields(
       )
     )
   }
-  // Every entry carries a logo: without one the catalog grid card falls back
-  // to a first-letter badge and the OG image to text only. The one exemption
-  // is a recorded takedown (docs/TAKEDOWN.md, ./logo-takedowns), judged above.
+  // Every entry carries a logo: without one the home list and the detail page
+  // fall back to a first-letter badge and the OG image to text only. The one
+  // exemption is a recorded takedown (docs/TAKEDOWN.md, ./logo-takedowns),
+  // judged above.
   const logo = value("logo")
   if (takenDown || (written.has("logo") && !single.has("logo"))) {
     // The takedown's block, or the list's.
