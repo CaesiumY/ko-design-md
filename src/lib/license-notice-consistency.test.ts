@@ -839,12 +839,27 @@ SOFTWARE.`
     "아이콘은 대체 그림",
     "일부 그림은 대체 그림",
     "아이콘은  <b>대체\n그림</b>",
+    "아이콘은 대체<br>그림",
+    "<span>아이콘은 대체</span><span>그림</span>",
+    "아이콘은 대<b>체</b>&nbsp;그림",
   ])("reports a preview labelled %j with no row", (text) => {
     const problems = problemsOf([], page("", `<p>${text}</p>`))
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("public/preview/one/")
     expect(problems[0]).toContain("one: drawn for this preview")
+  })
+
+  it.each([
+    "© 2020 A",
+    "Copyright 네이버",
+    "Copyright 2020 A",
+    "Portions Copyright (C) A",
+  ])("takes %j for a copyright line", (line) => {
+    const row = `one: Set A https://a.example/set, MIT, ${line}`
+    const html = page(comment(`${line}\n${mit}`), label)
+
+    expect(problemsOf([row], html)).toEqual([])
   })
 
   it("reads a label that only one theme shows", () => {
@@ -1024,6 +1039,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
     "one: Set A, MIT, Copyright (c) 2020 A",
     `  ${setRow}`,
     "one Set A https://a.example/set",
+    "one: Set A https://a.example/set, MIT, ",
+    "one: Set A https://a.example/set, MIT, Set A",
+    "one: Set A https://a.example/set, MIT, Copyright (c)",
+    "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A; ",
+    "one: Set A https://a.example/set, MIT, Copyright (c) 2020 A; Set A",
+    "one: Set A https://a.example/set, MIT, modified",
+    "one: Set A https://a.example/set, CC0, Set A",
     "one:Set A, MIT",
     "one:drawn for this preview",
   ])("reports a line outside the row shape: %s", (row) => {

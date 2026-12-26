@@ -7,13 +7,18 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // Read: the list's rows, the stand-in label wherever a preview's text says it (both
 // themes), and the HTML comments of a preview. Not seen, so review looks: which set a
 // shape came from, so a copied set with neither a row nor a comment passes when the
-// preview has no label or another row; and whether a row's licence is the set's real one.
+// preview has no label or another row; whether a row's licence is the set's real one; and
+// a copyright line the row gives only the start of.
 
 const LIST_START = "Stand-in art —"
-const LABEL = /대체 그림/
+// Looked for with the white space taken out: a line break or an element between the two
+// words leaves none in the text.
+const LABEL = "대체그림"
 const HAND_DRAWN = "drawn for this preview"
 const SET_ROW =
   /^([\w-]+): (\S.*?) (https:\/\/[^\s,]+), (MIT|ISC|Apache-2\.0|CC0)(?:, (.*?))??(, modified)?$/
+/** A copyright line: the word or its sign, and a holder or a year after it. */
+const COPYRIGHT = /(?:©|\bcopyright\b)(?:\s*\(c\)|[\s©:,])*[\p{L}\d]/iu
 const HAND_DRAWN_ROW = new RegExp(`^([\\w-]+): ${HAND_DRAWN}$`)
 const ROW_SHAPE =
   '"<slug>: <set> <https address>, <MIT|ISC|Apache-2.0|CC0>, <copyright lines, joined by "; ">[, modified]"'
@@ -107,7 +112,7 @@ function readPreview(html: string): {
       walk(child, inHead || node.nodeName === "head")
   }
   walk(parse(html), false)
-  return { labelled: LABEL.test(oneLine(text)), notices }
+  return { labelled: text.replace(/\s+/g, "").includes(LABEL), notices }
 }
 
 interface SetRow {
@@ -170,6 +175,7 @@ export function standInArtProblems(
     if (!/^(?:\s+\S|[\w-]+:)/.test(line) && !line.includes("//")) continue
     const drawn = HAND_DRAWN_ROW.exec(line)
     const match = SET_ROW.exec(line)
+    const copyrights = match?.[5]?.split("; ").map(oneLine) ?? []
     const repeated = `NOTICE's stand-in art list writes this preview and set more than once. Delete one of them:\n${line}`
     if (drawn) {
       const slug = captured(drawn, 1)
@@ -177,14 +183,15 @@ export function standInArtProblems(
       handDrawn.set(slug, line)
     } else if (
       match &&
-      (match[5] !== undefined ||
+      copyrights.every((held) => COPYRIGHT.test(held)) &&
+      (copyrights.length > 0 ||
         /^(?:CC0|Apache-2\.0)$/.test(captured(match, 4)))
     ) {
       const row: SetRow = {
         slug: captured(match, 1),
         address: captured(match, 3),
         licence: captured(match, 4),
-        copyrights: match[5]?.split("; ").map(oneLine) ?? [],
+        copyrights,
         modified: match[6] !== undefined,
       }
       const key = `${row.slug} ${plainAddress(row.address)}`
