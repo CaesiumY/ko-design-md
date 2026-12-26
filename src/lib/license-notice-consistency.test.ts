@@ -1079,6 +1079,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
     "one: Set A https://a.example/set, Set B https://b.example/set, CC0",
     "one: Set A https://a.example/set, MIT, copyright notice",
     "one: Set A https://a.example/set, MIT, Copyright (c) <year> <copyright holders>",
+    "one: Set A https://a.example/set, Apache-2.0, Copyright [yyyy] [name of copyright owner]",
     "one:Set A, MIT",
     "one:drawn for this preview",
   ])("reports a line outside the row shape: %s", (row) => {

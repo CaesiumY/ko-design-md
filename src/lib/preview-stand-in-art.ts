@@ -16,14 +16,16 @@ const LIST_START = "Stand-in art —"
 const EDGE = "\uE000"
 // An edge may fall anywhere in the label, but one after it ends the word: "그림자"
 // (shadow) is another word, and a next element that opens with "자" is not part of it.
+// "대체 그림자리" written without a space is missed with it.
 const LABEL = /대\uE000*체[\s\uE000]*그\uE000*림(?!자)/
 const HAND_DRAWN = "drawn for this preview"
 const SET_ROW =
   /^([\w-]+): ((?:(?!\/\/)\S)(?:(?!\/\/).)*?) (https:\/\/[^\s,]+), (MIT|ISC|Apache-2\.0|CC0)(?:, (.*?))??(, modified)?$/
 /** A copyright line: the word or its sign, and a holder or a year after it. A licence's
- *  own "copyright notice" and an unfilled "<copyright holders>" are none. */
+ *  own "copyright notice" and an unfilled "<copyright holders>" or "[name of copyright
+ *  owner]" are none. */
 const COPYRIGHT =
-  /(?:©|\(c\)|\bcopyright\b(?! (?:notice|holders?)\b))(?:\(c\)|[\s©:,])*[\p{L}\d@]/iu
+  /(?:©|\(c\)|\bcopyright\b(?! (?:notice|holders?|owners?)\b))(?:\(c\)|[\s©:,])*[\p{L}\d@]/iu
 const HAND_DRAWN_ROW = new RegExp(`^([\\w-]+): ${HAND_DRAWN}$`)
 const ROW_SHAPE =
   '"<slug>: <set> <https address>, <MIT|ISC|Apache-2.0|CC0>, <copyright lines, joined by "; ">[, modified]"'
@@ -140,6 +142,7 @@ function commentProblem(
   if (clauses === undefined) return undefined
   const file = `public/preview/${row.slug}/preview.html`
   // The longest: a short mention of the set may stand beside the comment with its text.
+  // What the short one says, "modified" included, is not compared.
   const comment = notices
     .filter(
       (notice) => notice.inHead && notice.address === plainAddress(row.address)
