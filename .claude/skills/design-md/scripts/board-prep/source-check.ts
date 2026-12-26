@@ -36,14 +36,14 @@ export const AUTHOR_MARKS = [
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
   /추정/,
-  /(?<![가-힣])가정(?=$|[^가-힣]|값|치|으로|이[가-힣]|[인일임입]|하(?!지)|[한할함합해했]|[되된될됨됐])/,
-  /확인(?:되지|하지)(?:는|도)?\s*(?:않|못)|확인할\s*수\s*없/,
-  /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되지|하지)(?:는|도)?\s*(?:않|못)/,
+  /(?<![가-힣])가정(?=$|[^가-힣]|값|치|으로|이[가-힣]|[인일임입]|하(?!지(?!만))|[한할함합해했]|[되된될됨됐돼])/,
+  /확인(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)|확인할\s*수\s*없/,
+  /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)/,
   /(?:찾지|재지|얻지|읽지|열어\s*보지)(?:는|도)?\s*못/,
   /(?:드러나|잡히)지(?:는|도)?\s*않/,
-  /(?:확인|관측|측정)(?:이|은)?\s*(?:안|못)\s*[되된됨됐하한함했]/,
+  /(?:확인|관측|측정)(?:이|은)?\s*(?:안|못)\s*[되된될됨됐돼하한할함해했]|확인\s*불가/,
   /미확인|미관측|미측정/,
-  /알\s*수\s*없|모른다/,
+  /알\s*수\s*없|모른다|모름|불명|확실(?:하지|치)\s*않/,
   /\bno (?:published|public|observed)\b|\bnot (?:observed|confirmed|surfaced)\b/i,
 ]
 const isMarked = (text: string) => MARKS.some((mark) => mark.test(text))
@@ -207,7 +207,7 @@ export interface CheckLine extends MarkedLine {
   result: Result | ""
   /** For 찾음, every value of the line the originals have. */
   found: Array<Evidence>
-  /** Why, for 읽지 못함; free for the others. */
+  /** Why, for 읽지 못함; what was searched or `chosen:`, for 없음. */
   note: string
 }
 
