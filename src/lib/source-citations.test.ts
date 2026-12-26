@@ -32,7 +32,7 @@ describe("auditSourceCitations", () => {
       "2. https://a.example — A 설명",
       "3. https://b.example — B 설명",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "non-public-reference")).toBe(true)
   })
 
@@ -41,7 +41,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example — A 설명",
       "2. https://b.example — B 설명",
     ])
-    expect(blocks(auditSourceCitations("demo", body))).toEqual([])
+    expect(blocks(auditSourceCitations("demo", body, ""))).toEqual([])
   })
 
   // References is the only list (docs/adr/0004-public-sources-listed-once.md):
@@ -49,7 +49,7 @@ describe("auditSourceCitations", () => {
   it("blocks a body whose References lists no public URL", () => {
     expect(
       hasRule(
-        auditSourceCitations("demo", "# Demo\n\n본문.\n"),
+        auditSourceCitations("demo", "# Demo\n\n본문.\n", ""),
         "block",
         "empty-references"
       )
@@ -57,7 +57,7 @@ describe("auditSourceCitations", () => {
     const labelOnly = makeBody("", ["1. 핸드오프 번들 (공개 URL 없음)"])
     expect(
       hasRule(
-        auditSourceCitations("demo", labelOnly),
+        auditSourceCitations("demo", labelOnly, ""),
         "block",
         "empty-references"
       )
@@ -66,7 +66,7 @@ describe("auditSourceCitations", () => {
 
   it("blocks a dangling citation whose index exceeds the reference count", () => {
     const body = makeBody("[src:1][src:2]", ["1. https://a.example"])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "citation-range")).toBe(true)
   })
 
@@ -75,7 +75,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example",
       "3. https://b.example",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "references-numbering")).toBe(true)
   })
 
@@ -92,7 +92,7 @@ describe("auditSourceCitations", () => {
         "1. https://a.example — A 설명",
         `2. ${bad} — 설명`,
       ])
-      const issues = auditSourceCitations("demo", body)
+      const issues = auditSourceCitations("demo", body, "")
       expect(hasRule(issues, "block", "forbidden-url"), bad).toBe(true)
     }
   })
@@ -104,7 +104,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example — A 설명",
       "https://b.example — 번호가 빠진 줄",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "unnumbered-reference")).toBe(true)
   })
 
@@ -130,7 +130,7 @@ describe("auditSourceCitations", () => {
       const body = makeBody("[src:1]", ["1. https://a.example — A 설명", bad])
       expect(
         hasRule(
-          auditSourceCitations("demo", body),
+          auditSourceCitations("demo", body, ""),
           "block",
           "unnumbered-reference"
         ),
@@ -149,7 +149,7 @@ describe("auditSourceCitations", () => {
       "",
       "2. file:///tmp/hidden — 숨은 출처",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "references-subheading")).toBe(true)
     expect(hasRule(issues, "block", "unnumbered-reference")).toBe(true)
   })
@@ -162,7 +162,7 @@ describe("auditSourceCitations", () => {
       "- file:///not/a/reference 는 여기서 언급될 뿐이다",
       "",
     ].join("\n")
-    expect(blocks(auditSourceCitations("demo", body))).toEqual([])
+    expect(blocks(auditSourceCitations("demo", body, ""))).toEqual([])
   })
 
   it("treats an uppercase URL scheme as a URL", () => {
@@ -172,7 +172,7 @@ describe("auditSourceCitations", () => {
     ])
     expect(
       hasRule(
-        auditSourceCitations("demo", body),
+        auditSourceCitations("demo", body, ""),
         "block",
         "unnumbered-reference"
       )
@@ -184,7 +184,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example — A 설명",
       "</content>",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "block", "unnumbered-reference")).toBe(false)
   })
 
@@ -193,7 +193,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example",
       "2. https://b.example",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "warn", "unused-source")).toBe(true)
     expect(blocks(issues)).toEqual([])
   })
@@ -203,7 +203,7 @@ describe("auditSourceCitations", () => {
       "1. https://a.example — 첫 설명",
       "2. https://a.example — 둘째 설명",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(hasRule(issues, "warn", "duplicate-source-url")).toBe(true)
   })
 
@@ -211,7 +211,91 @@ describe("auditSourceCitations", () => {
     const body = makeBody("[src:1][src:screenshot:home.png]", [
       "1. https://a.example",
     ])
-    const issues = auditSourceCitations("demo", body)
+    const issues = auditSourceCitations("demo", body, "")
     expect(blocks(issues)).toEqual([])
+  })
+
+  // A section keeps one audit note and a re-audit overwrites it, so a citation
+  // that lives only there disappears with the next audit.
+  describe("a source cited inside an audit note", () => {
+    const NOTE =
+      "> **글꼴 주소 추가(2026-12-01).** 라이선스는 OFL 1.1 이다 [src:2]."
+
+    const auditTypography = (
+      lines: Array<string>,
+      { frontmatter = "", firstRefNote = "" } = {}
+    ) =>
+      auditSourceCitations(
+        "demo",
+        [
+          "# Demo — design.md",
+          "",
+          "본문 한 줄 [src:1].",
+          "",
+          "## Typography",
+          "",
+          ...lines,
+          "",
+          "## References",
+          "",
+          `1. https://a.example — A 설명${firstRefNote}`,
+          "2. https://b.example — B 설명",
+          "",
+        ].join("\n"),
+        frontmatter
+      )
+
+    const ONLY_IN_NOTE = [["warn", "audit-note-only-source"]]
+    const found = (issues: ReturnType<typeof auditSourceCitations>) =>
+      issues.map((i) => [i.severity, i.rule])
+
+    it("warns when nothing else cites it, naming the source", () => {
+      const issues = auditTypography([NOTE, "", "본문 서체는 Pretendard 다."])
+      expect(found(issues)).toEqual(ONLY_IN_NOTE)
+      expect(issues[0]?.message).toContain("[src:2]")
+    })
+
+    it("passes when the section body cites it too", () => {
+      expect(
+        auditTypography([NOTE, "", "Pretendard 는 OFL 1.1 이다 [src:2]."])
+      ).toEqual([])
+    })
+
+    it("passes when a token row's comment cites it too", () => {
+      const frontmatter = "fonts:\n  font-sans: Pretendard   # OFL 1.1 [src:2]"
+      expect(auditTypography([NOTE], { frontmatter })).toEqual([])
+    })
+
+    it("counts a token row's comment as a citation on its own", () => {
+      const frontmatter = "fonts:\n  font-sans: Pretendard   # OFL 1.1 [src:2]"
+      expect(auditTypography(["본문."], { frontmatter })).toEqual([])
+    })
+
+    // A References entry may point at another source; that backs no claim.
+    it("warns when the only other mention is another References entry", () => {
+      const firstRefNote = ", 값은 [src:2] 에 있다"
+      expect(found(auditTypography([NOTE], { firstRefNote }))).toEqual(
+        ONLY_IN_NOTE
+      )
+    })
+
+    it("reads the note to the end of its blockquote", () => {
+      const first = "> **대조 결과(2026-12-01).** 값이 맞았다."
+      expect(
+        found(auditTypography([first, ">", "> 둘째 문단이다 [src:2]."]))
+      ).toEqual(ONLY_IN_NOTE)
+    })
+
+    it("warns when two notes cite it and nothing else does", () => {
+      expect(found(auditTypography([NOTE, "", "## Layout", "", NOTE]))).toEqual(
+        ONLY_IN_NOTE
+      )
+    })
+
+    it("does not take an undated blockquote for an audit note", () => {
+      expect(
+        auditTypography(["> **참고.** 라이선스는 OFL 1.1 이다 [src:2]."])
+      ).toEqual([])
+    })
   })
 })

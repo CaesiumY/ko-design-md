@@ -12,6 +12,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { splitFrontmatter } from "../src/lib/frontmatter-fence"
 import { buildDoc } from "../src/lib/site-frontmatter"
 import { auditSourceCitations } from "../src/lib/source-citations"
 
@@ -40,7 +41,11 @@ function main(): void {
       continue
     }
 
-    const issues = auditSourceCitations(doc.frontmatter.slug, doc.body)
+    const issues = auditSourceCitations(
+      doc.frontmatter.slug,
+      doc.body,
+      splitFrontmatter(raw)?.frontmatter ?? ""
+    )
     const blocks = issues.filter((i) => i.severity === "block")
     const warns = issues.filter((i) => i.severity === "warn")
     blockCount += blocks.length

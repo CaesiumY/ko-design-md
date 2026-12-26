@@ -13,6 +13,7 @@
 // This module is a pure function so both the Node CI script
 // (scripts/validate-sources.ts) and vitest can reuse it without depending on
 // Vite's import.meta.glob.
+import { AUDIT_NOTE } from "./audit-note"
 import { defined } from "./defined"
 
 export type CitationSeverity = "block" | "warn"
@@ -54,6 +55,32 @@ function extractCitations(body: string): Set<number> {
     found.add(Number(m[1]))
   }
   return found
+}
+
+// The citations inside the body's audit notes, and those that back a claim
+// outside them. A `[src:N]` in a References entry's description only points at
+// another source, so it is in neither set. A note runs to the end of its
+// blockquote; a line right below it with no `>` reads as outside the note.
+function splitByAuditNote(body: string): {
+  inNotes: Set<number>
+  outside: Set<number>
+} {
+  const notes: Array<string> = []
+  const rest: Array<string> = []
+  let inNote = false
+  let inReferences = false
+  for (const line of body.split(/\r?\n/)) {
+    if (/^#{2,}\s+/.test(line)) {
+      inReferences = /^##\s+References\s*$/.test(line)
+    }
+    inNote = AUDIT_NOTE.test(line) || (inNote && line.startsWith(">"))
+    if (inNote) notes.push(line)
+    else if (!inReferences) rest.push(line)
+  }
+  return {
+    inNotes: extractCitations(notes.join("\n")),
+    outside: extractCitations(rest.join("\n")),
+  }
 }
 
 type Reference = { num: number; text: string }
@@ -157,9 +184,11 @@ function refUrl(text: string): string {
   return defined(text.split(/\s+/)[0], "a reference's first token")
 }
 
+/** `frontmatter` is read only for the citations in its token rows' comments. */
 export function auditSourceCitations(
   slug: string,
-  body: string
+  body: string,
+  frontmatter: string
 ): Array<CitationIssue> {
   const issues: Array<CitationIssue> = []
   const refs = parseReferences(body)
@@ -243,13 +272,23 @@ export function auditSourceCitations(
     }
   }
 
-  // Warn: a reference index never cited in the body.
+  // Warn: a reference index cited nowhere, or cited only where the next
+  // re-audit overwrites it.
+  const tokenCites = extractCitations(frontmatter)
+  const { inNotes, outside } = splitByAuditNote(body)
   for (let n = 1; n <= R; n++) {
-    if (!cites.has(n)) {
+    if (tokenCites.has(n) || outside.has(n)) continue
+    if (inNotes.has(n)) {
+      issues.push({
+        severity: "warn",
+        rule: "audit-note-only-source",
+        message: `[${slug}] [src:${n}] is cited only inside an audit note, which the next re-audit overwrites. State the fact it backs in one sentence of the section body or in a token row's trailing comment, and cite it there.`,
+      })
+    } else if (!cites.has(n)) {
       issues.push({
         severity: "warn",
         rule: "unused-source",
-        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body.`,
+        message: `[${slug}] reference #${n} is never cited as [src:${n}] in the body or a token row's comment.`,
       })
     }
   }
