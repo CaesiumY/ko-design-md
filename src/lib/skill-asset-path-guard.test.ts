@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join, relative, sep } from "node:path"
+import ts from "typescript"
 import { describe, expect, it } from "vitest"
+import { configDefaults } from "vitest/config"
 import { findUnregisteredAssetReads } from "./skill-asset-path-guard"
 import { defined } from "./defined"
 
@@ -387,7 +389,7 @@ const ROOT = process.cwd()
 // defaults (`**/node_modules/**`, `**/.git/**`) plus the repo's own entries. A
 // copy rather than an import: loading vite.config.ts pulls in the site's build
 // plugins, and its globs would need a matcher this walk does not otherwise use.
-// Nothing compares the copy with that file, so change the two together.
+// "the scan of the test files" below fails when the copy and that file differ.
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
 const SKIP_DIR_NAMES = new Set(["node_modules", ".git"])
 // Compared against the path relative to the repository root, never as a
@@ -406,6 +408,174 @@ function testFiles(dir: string): Array<string> {
     return TEST_FILE.test(entry.name) ? [rel] : []
   })
 }
+
+const FIX_SCOPE =
+  "the guard would skip tests vitest runs, or scan files it does not: change " +
+  "SKIP_DIR_NAMES, SKIP_REL_DIRS and TEST_FILE in " +
+  "src/lib/skill-asset-path-guard.test.ts to match vitest and vite.config.ts"
+
+// `**/e2e/**` also reads as the root `e2e`: vitest would skip a deeper `e2e`
+// that the walk still scans, which can only add findings.
+function excludedDir(glob: string): string {
+  const dir = /^(?:\*\*\/)?([\w.-]+(?:\/[\w.-]+)*)\/\*\*$/.exec(glob)?.[1]
+  if (dir === undefined) {
+    throw new Error(
+      `cannot turn the exclude glob ${glob} into a directory: write it as ` +
+        "**/<dir>/** or <dir>/** in vite.config.ts, or teach excludedDir in " +
+        "src/lib/skill-asset-path-guard.test.ts and the walk the new shape"
+    )
+  }
+  return dir
+}
+
+type TestScope = { keys: Array<string>; exclude: Array<string> }
+
+// Throws on a shape it cannot read: a spread could hide an `include`. Known
+// gaps: a change made to the config after defineConfig, `test.projects`, and a
+// separate vitest.config.ts.
+function testScope(configSource: string): TestScope {
+  const file = ts.createSourceFile(
+    "vite.config.ts",
+    configSource,
+    ts.ScriptTarget.Latest,
+    true
+  )
+  const unreadable = (node: ts.Node): Error =>
+    new Error(
+      `cannot read ${node.getText()} in vite.config.ts: ` +
+        "write it out, or teach testScope in " +
+        "src/lib/skill-asset-path-guard.test.ts to read it"
+    )
+  const properties = (
+    object: ts.ObjectLiteralExpression
+  ): Map<string, ts.Node> =>
+    new Map(
+      object.properties.map((p) => {
+        const { name } = p
+        if (!name || !(ts.isIdentifier(name) || ts.isStringLiteral(name))) {
+          throw unreadable(p)
+        }
+        return [name.text, ts.isPropertyAssignment(p) ? p.initializer : p]
+      })
+    )
+
+  const configs: Array<ts.Expression> = []
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.getText() === "defineConfig"
+    ) {
+      configs.push(defined(node.arguments[0], "the defineConfig argument"))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(file)
+  const config = defined(configs[0], "a defineConfig call")
+  if (configs.length > 1 || !ts.isObjectLiteralExpression(config)) {
+    throw unreadable(config)
+  }
+  const test = defined(properties(config).get("test"), "the test settings")
+  if (!ts.isObjectLiteralExpression(test)) throw unreadable(test)
+  const settings = properties(test)
+  const exclude = defined(settings.get("exclude"), "test.exclude")
+  if (!ts.isArrayLiteralExpression(exclude)) throw unreadable(exclude)
+  return {
+    keys: [...settings.keys()],
+    exclude: exclude.elements.map((e) => {
+      if (ts.isStringLiteral(e)) return e.text
+      if (e.getText() === DEFAULTS) return DEFAULTS
+      throw unreadable(e)
+    }),
+  }
+}
+
+const DEFAULTS = "...configDefaults.exclude"
+
+describe("the scan of the test files", () => {
+  const scope = testScope(readFileSync(join(ROOT, "vite.config.ts"), "utf8"))
+
+  it("skips the directories vitest excludes by default", () => {
+    expect(scope.exclude, FIX_SCOPE).toContain(DEFAULTS)
+    expect(new Set(configDefaults.exclude), FIX_SCOPE).toEqual(
+      new Set([...SKIP_DIR_NAMES].map((dir) => `**/${dir}/**`))
+    )
+  })
+
+  it("skips the directories vite.config.ts excludes", () => {
+    const own = scope.exclude.filter((glob) => glob !== DEFAULTS)
+    expect(new Set(own.map(excludedDir)), FIX_SCOPE).toEqual(SKIP_REL_DIRS)
+  })
+
+  it("follows vitest's default include, which no test.include replaces", () => {
+    expect(scope.keys, FIX_SCOPE).not.toContain("include")
+    expect(configDefaults.include, FIX_SCOPE).toEqual([
+      "**/*.{test,spec}.?(c|m)[jt]s?(x)",
+    ])
+  })
+
+  it("takes the file names the default include matches", () => {
+    const names = ["test", "spec"].flatMap((kind) =>
+      ["", "c", "m"].flatMap((module) =>
+        ["js", "ts", "jsx", "tsx"].map((ext) => `a.${kind}.${module}${ext}`)
+      )
+    )
+    expect(names.filter((name) => !TEST_FILE.test(name))).toEqual([])
+    const others = [
+      "a.ts",
+      "test.ts",
+      "a.tests.ts",
+      "a.test.json",
+      "a.test.ts.md",
+    ]
+    expect(others.filter((name) => TEST_FILE.test(name))).toEqual([])
+  })
+
+  it.each([
+    ["**/.claude/cache/**", ".claude/cache"],
+    ["e2e/**", "e2e"],
+  ])("reads the glob %s as the directory %s", (glob, dir) => {
+    expect(excludedDir(glob)).toBe(dir)
+  })
+
+  it.each([
+    "**/*.slow.test.ts",
+    "e2e",
+    "e2e/*",
+    "**/e2e",
+    "src/*/fixtures/**",
+    "{e2e,tmp}/**",
+    "!e2e/**",
+    "/e2e/**",
+    "**",
+    "**/**",
+  ])("refuses the glob %s, which names no one directory", (glob) => {
+    expect(() => excludedDir(glob)).toThrow(`the exclude glob ${glob}`)
+  })
+
+  it.each([
+    ["a spread in the test settings", "{ test: { ...shared, exclude: [] } }"],
+    [
+      "a spread beside the test settings",
+      "{ ...shared, test: { exclude: [] } }",
+    ],
+    ["an exclude entry that is no string", "{ test: { exclude: [CACHE] } }"],
+    ["another spread in exclude", "{ test: { exclude: [...shared] } }"],
+    ["an exclude list kept elsewhere", "{ test: { exclude: SHARED } }"],
+    ["an exclude shorthand", "{ test: { exclude } }"],
+    ["test settings kept elsewhere", "{ test }"],
+  ])("refuses %s", (_, config) => {
+    expect(() => testScope(`defineConfig(${config})`)).toThrow("cannot read")
+  })
+
+  it("reads the test settings beside a shorthand and a method", () => {
+    const config =
+      "{ plugins, build() {}, test: { include, exclude: ['a/**'] } }"
+    expect(testScope(`defineConfig(${config})`)).toEqual({
+      keys: ["include", "exclude"],
+      exclude: ["a/**"],
+    })
+  })
+})
 
 describe("test files in this repository", () => {
   const files = testFiles(ROOT)
