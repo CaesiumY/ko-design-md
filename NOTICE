@@ -203,7 +203,7 @@ licence. Write one unindented line per preview and set: the slug and a
 colon, the set and its address, the licence, the copyright lines joined
 by "; ", and "modified" when the shapes were changed (recoloured, cropped,
 simplified). A preview whose stand-ins were all drawn by hand gets one line
-instead, its slug and "drawn for this preview". A test holds these lines
+instead: "<slug>: drawn for this preview". A test holds these lines
 and the previews together in both directions, and reports any other line
 that is indented, starts with a word and a colon, or holds two
 slashes in a row, as an address does.
