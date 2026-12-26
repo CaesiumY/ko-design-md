@@ -406,9 +406,11 @@ CI 리뷰는 이 대조를 하지 않는다. CI 리뷰의 지적을 반영하며
   되었다. 숫자만인 이름을 빼자 사번 계정 경로를 놓쳤고, 문서 자리표시 `user` 를 빼자 국내 PC 기본 계정의 실제 유출을 놓쳐
   뒤 라운드가 되돌렸다.
 - 근거: dependabot PR #1151 은 main 을 합친 커밋이 올라간 뒤로 닫힐 때까지 봇이 다시 맞추지 않았고, 봇의 커밋만 있는
-  PR #1213 은 봇이 다시 맞췄다(#1235 의 기록). GitHub 문서
+  PR #1213 은 봇이 다시 맞췄다(#1235 의 기록). 다른 커밋이 올라가면 리베이스를 멈춘다는 것은 GitHub 문서
   [Managing pull requests for dependency updates](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates)
-  도 다른 커밋이 올라가면 리베이스를 멈춘다고 적는다.
+  에, 리베이스를 시키는 댓글 명령은
+  [Dependabot pull request comment commands](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-pull-request-comment-commands)
+  에 있다.
 - 근거: PR #1121 의 첫 커밋(73cc6d7a)은 판정 문장과 괄호 속 예시의 뜻이 달랐다. 로컬 리뷰가 두 번 짚었지만 판단 수준으로
   분류해 그대로 push 했고(#1124 의 기록), CI 리뷰 4차가 같은 곳을 차단했다.
 
