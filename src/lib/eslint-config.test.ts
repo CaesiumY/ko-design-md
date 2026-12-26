@@ -36,8 +36,9 @@ describe("no-restricted-syntax", { timeout: 60_000 }, () => {
     ".claude/skills/design-md/scripts/board-prep/inventory.test.ts",
   ])("refuses a link that needs Windows rights in %s", async (filePath) => {
     const code =
-      'symlinkSync(a, b)\nsymlinkSync(a, b, "file")\nsymlinkSync(a, b, "junction")\n'
+      'symlinkSync(a, b)\nsymlinkSync(a, b, "file")\nfs.symlinkSync(a, b)\nsymlinkSync(a, b, "junction")\nfs.symlinkSync(a, b, "junction")\n'
     expect(await restricted(code, filePath)).toEqual([
+      expect.stringMatching(/"junction".*EPERM/s),
       expect.stringMatching(/"junction".*EPERM/s),
       expect.stringMatching(/"junction".*EPERM/s),
     ])

@@ -12,7 +12,7 @@ const ANY_FREE_PORT = {
 
 const FILE_LINK = {
   selector:
-    "CallExpression[callee.name='symlinkSync']:not([arguments.2.value='junction'])",
+    "CallExpression:matches([callee.name='symlinkSync'], [callee.property.name='symlinkSync']):not([arguments.2.value='junction'])",
   message:
     'Windows refuses this link without extra rights. For a folder, pass "junction". For a file, call `ctx.skip` on Windows only when the error is EPERM, and disable this rule on the line with the reason.',
 }
