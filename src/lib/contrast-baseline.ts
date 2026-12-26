@@ -567,10 +567,10 @@ export const BASELINE_TABLE = `\
 | line-design-system | dark | non-text | 44 | 62 | 18 | 0 | 4 |
 | line-design-system | light | text | 119 | 223 | 62 | 10 | 9 |
 | line-design-system | light | non-text | 45 | 63 | 37 | 0 | 3 |
-| nol | dark | text | 197 | 418 | 0 | 0 | 7 |
-| nol | dark | non-text | 19 | 21 | 3 | 4 | 2 |
-| nol | light | text | 197 | 418 | 9 | 6 | 7 |
-| nol | light | non-text | 15 | 17 | 4 | 0 | 2 |
+| nol | dark | text | 191 | 370 | 0 | 0 | 8 |
+| nol | dark | non-text | 22 | 43 | 6 | 0 | 2 |
+| nol | light | text | 191 | 370 | 9 | 6 | 8 |
+| nol | light | non-text | 18 | 39 | 11 | 0 | 2 |
 | remember | dark | text | 98 | 192 | 7 | 1 | 3 |
 | remember | dark | non-text | 3 | 8 | 1 | 0 | 0 |
 | remember | light | text | 98 | 192 | 40 | 0 | 3 |
