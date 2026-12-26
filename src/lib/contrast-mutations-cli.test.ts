@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process"
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
@@ -136,6 +137,8 @@ describe("contrast mutations CLI, in its temporary folder", () => {
     { timeout: CLI_TIMEOUT },
     async () => {
       const m = defined(CONTRAST_MUTATIONS[0], "a mutation")
+      const treeFile = () => readFileSync(join(ROOT, m.file), "utf8")
+      const before = treeFile()
       // Stands in for the self-check: judges the tree it runs in by the text
       // the mutation takes out, and prints nothing once the real tree lost it.
       const stub = join(temp, "stub.mjs")
@@ -160,6 +163,7 @@ describe("contrast mutations CLI, in its temporary folder", () => {
         () => {}
       )
       expect(err).toContain(`${m.id}: caught`)
+      expect(treeFile()).toBe(before)
       expect(status).toBe(0)
       expect(copies()).toEqual([])
     }
