@@ -1111,7 +1111,7 @@ footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
 - **이미지.** 홈 Pick 카드 이미지는 56 → md 130 으로 커진다 [src:2].
 - **웹뷰 안전 영역.** `--safe-top/left/bottom/right` = `env(safe-area-inset-*)`, `.h-screen-safe` · `.m-safe`(`--banksalad-status-bar-height`), `--banksalad-top-navigation-bar-height` 참조가 있다 [src:1]. 웹과 앱 웹뷰가 같은 번들을 쓴다는 것은 추정이다.
 - **반응형 타입.** `md:text-body-14/15/16/18` · `md:text-h28` · `md:text-head-20/24/32/36` 이 있다 [src:1].
-- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이다.
+- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이고, 홈 푸터의 값만 1280 폭에서 다시 쟀다. 푸터의 `md` 위 여백 58px 는 1280 에서 잰 값이고, 768 부터 걸린다는 것은 클래스 이름 `md:pt-58` 로 읽었다 [src:2].
 
 ## Known Gaps
 
