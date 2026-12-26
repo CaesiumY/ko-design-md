@@ -6,7 +6,8 @@
 //
 // Usage: tsx copy-board.ts --cache <repo>/.claude/cache/design-md/{slug}
 //
-// Reads  {cache}/board-prep/board-src/project/, {cache}/board-prep/approval.json
+// Reads  {cache}/board-prep/board-src/project/, {cache}/board-prep/approval.json,
+//        {cache}/board-prep/board-brief/decisions.json (the approval covers it)
 // Writes {cache}/board-prep/board-copy/{artboard file}.md
 //
 // Exit codes: 0 the copies match the board and a `PATH` line names each file

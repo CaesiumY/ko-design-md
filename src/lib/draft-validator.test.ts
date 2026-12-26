@@ -284,8 +284,8 @@ describe("validateDraft — frontmatter", () => {
     expect(rulesOf(raw, OPTS, "block")).toContain("expected-logo-mismatch")
   })
 
-  // A catalog entry always carries a logo: the grid card and the OG image both
-  // have a slot for it.
+  // A catalog entry always carries a logo: the home list, the detail page and
+  // the OG image each have a slot for it.
   it("blocks a draft with no logo, with or without an expected logo", () => {
     const raw = makeDraft().replace(
       "logo: https://getdesign.kr/logos/demo.webp\n",

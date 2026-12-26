@@ -205,7 +205,7 @@ describe("approve-board.ts", () => {
     }
     json.decisions.push({
       id: "logo",
-      question: "카드에 어느 로고를 놓을까요",
+      question: "카탈로그에 어느 로고를 놓을까요",
       options: [
         {
           ...option("A", "파비콘의 심볼", "허용"),
