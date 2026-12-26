@@ -221,7 +221,9 @@ function keyReader(keys: Array<string>) {
  * particle or a mark of the sentence can be: `홈화면.png` and `홈@화면.png`
  * pass when only `화면.png` is there. It is another name when an ASCII letter,
  * a digit, `_` or `-` comes right before it or before a full stop there, or
- * when a letter, a digit, `_` or another extension comes right after it.
+ * when a dotted part after it is an extension of `FILE_EXT` again. A word
+ * whose last extension has an ASCII letter, a digit or `_` right after it
+ * (`logo.png2`) is read as no file at all.
  */
 function missingFiles(text: string, files: Array<string>): Array<string> {
   const cited = (name: string) =>
@@ -270,7 +272,7 @@ export const roundFindings = (round: ReviewRound): Array<ReviewFinding> => [
  * word) is on no board it could mean, it names a ledger key the ledger
  * lacks, it quotes a ledger field with words the field does not hold, or it
  * cites a file the cache does not have. A name that cannot be told from a
- * sentence sets nothing aside: its first part holds Korean, a known name in it
+ * sentence is not taken as a key the ledger lacks: its first part holds Korean, a known name in it
  * ends at a character no ASCII name holds (Korean, `@`, a quotation mark), or
  * a full stop and Korean follow a dotted known one. `missingFiles` says the
  * same of files. Findings of a round the user's corrections made are all kept.
