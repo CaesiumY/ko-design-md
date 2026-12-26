@@ -487,6 +487,39 @@ export function readRepoFile(path: string): string {
 export const STAGE_REFERENCE_POINTER =
   /^Read `(\.claude\/[a-z0-9/-]+\/references\/[a-z0-9-]+\.md)` now\b[^\n]*$/gm
 
+// The one reference the body sends the agent to in passing. It answers a
+// question a user asks before there is a brand, which no stage's detail covers.
+const READ_IN_PASSING = { path: DESIGN_MD_USAGE_TERMS, stage: "## Stage 2 —" }
+
+/**
+ * The lines of a skill body that have the agent read a `references/` document
+ * other than through a pointer line to a registered stage reference. A document
+ * named after the word `read` in the same sentence counts as read, whoever the
+ * sentence says reads it; one only listed, passed in a field or cited does not.
+ */
+export function strayReferenceReads(body: string): Array<string> {
+  const registered: Array<string> = DESIGN_MD_STAGE_REFERENCES.map(
+    (r) => r.path
+  )
+  let stage = ""
+  return body.split(/\r?\n/).filter((line) => {
+    if (line.startsWith("## ")) stage = line
+    const read = line
+      .split(/(?<=[.!?])\s+/)
+      .flatMap((sentence) => /\bread\b(.*)/i.exec(sentence)?.[1] ?? [])
+      .flatMap((rest) => rest.match(/[\w./-]*references\/[\w-]+\.md/g) ?? [])
+    const pointed = [...line.matchAll(STAGE_REFERENCE_POINTER)][0]?.[1]
+    return read.some(
+      (path) =>
+        !(path === pointed && registered.includes(path)) &&
+        !(
+          path === READ_IN_PASSING.path &&
+          stage.startsWith(READ_IN_PASSING.stage)
+        )
+    )
+  })
+}
+
 /** A stage reference's text below its `# ` title line, as the body takes it in. */
 export function stageReferenceBody(path: string): string {
   return readRepoFile(path)
