@@ -264,7 +264,7 @@
     .ic-22 { width: 22px; height: 22px; }
     .ic-24 { width: 24px; height: 24px; }
 
-    /* 대체 그림 — 칠은 모두 위 팔레트의 값이고 두 테마가 같은 그림을 쓴다 */
+    /* 대체 그림 — .a-* 는 두 테마에서 같다. 위 팔레트의 값이고 .a-q 만 두 값을 섞는다 */
     .a-w { fill: var(--lg-white); }
     .a-g { fill: var(--lg-warm-grey); }
     .a-s { fill: var(--lg-us-strip-bg); }
@@ -301,18 +301,29 @@
 
     .ei-scene {
       position: absolute;
-      top: 0;
-      right: 0;
-      width: min(62%, calc(100% - 600px));
+      inset: 0;
+      width: 100%;
       height: 100%;
-      -webkit-mask-image: linear-gradient(90deg, transparent, var(--lg-black) 34%);
-      mask-image: linear-gradient(90deg, transparent, var(--lg-black) 34%);
+      /* 글 쪽을 비쳐 보이게 해 스테이지의 검정이나 그라디언트가 스크림이 된다 */
+      --ei-scrim: color-mix(in oklab, var(--lg-black) 30%, transparent);
+      --ei-fade: 37%;
+      -webkit-mask-image: linear-gradient(90deg, var(--ei-scrim) 680px, var(--lg-black) 900px);
+      mask-image: linear-gradient(90deg, var(--ei-scrim) 680px, var(--lg-black) 900px);
+    }
+
+    .ei-stage,
+    .pe-stage { isolation: isolate; }
+
+    .ei-stage .ei-scene,
+    .pe-stage .ei-scene { z-index: -1; }
+
+    .pe-stage .ei-scene {
+      -webkit-mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
+      mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
     }
 
     .ei-card .ei-scene,
-    .pe-card .ei-scene,
-    .pe-stage .ei-scene {
-      width: 100%;
+    .pe-card .ei-scene {
       height: 62%;
       -webkit-mask-image: linear-gradient(var(--lg-black) 70%, transparent);
       mask-image: linear-gradient(var(--lg-black) 70%, transparent);
@@ -510,7 +521,6 @@
     }
 
     .ei-stage-copy {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 32px;
@@ -2073,7 +2083,6 @@
       bottom: 18px;
       width: 118px;
       height: 196px;
-      line-height: 14px;
     }
 
     .kr-ticket {
@@ -2634,7 +2643,7 @@
     .pe-stage {
       position: relative;
       min-height: 420px;
-      padding: 240px 16px 88px;
+      padding: 208px 16px 88px;
       background: var(--ei-stage);
       color: var(--lg-white);
       display: flex;
@@ -2643,8 +2652,9 @@
       gap: 24px;
     }
 
-    .pe-stage .ei-scene {
-      height: 230px;
+    .pe-stage .ei-scene use {
+      transform: translateY(24px) scale(1.24);
+      transform-origin: 100% 0;
     }
 
     .pe-h {
@@ -3243,15 +3253,13 @@
     }
 
     @media (max-width: 1200px) {
-      .ei-stage { padding-top: calc(36vw + 24px); }
-      .ei-stage .ei-scene {
-        width: 100%;
-        height: 36vw;
-        -webkit-mask-image: linear-gradient(var(--lg-black) 78%, transparent);
-        mask-image: linear-gradient(var(--lg-black) 78%, transparent);
-      }
       .us-hero { padding-top: 344px; }
       .us-hero-pic { left: 0; right: 0; top: 20px; width: 100%; height: 300px; }
+      .ei-stage { padding-top: clamp(300px, 36vw, 380px); }
+      .ei-stage .ei-scene {
+        -webkit-mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
+        mask-image: linear-gradient(var(--lg-black) var(--ei-fade), var(--ei-scrim) calc(var(--ei-fade) + 13%));
+      }
     }
 
     @media (max-width: 900px) {
@@ -3279,8 +3287,9 @@
       .ei-nav a { padding: 14px 16px 14px 0; }
       .ei-out { margin-left: auto; }
 
-      .ei-stage { min-height: 0; padding: 264px 16px 88px; }
-      .ei-stage .ei-scene { height: 250px; }
+      .ei-stage { min-height: 0; padding: 232px 16px 88px; }
+      .ei-stage .ei-scene { --ei-fade: 32%; }
+      .ei-stage .ei-scene use { transform: translateY(24px) scale(1.24); transform-origin: 100% 0; }
       .hero h1 { font-size: 28px; line-height: 32px; }
       .ei-pill { height: 36px; padding: 0 16px; font-size: 14px; line-height: 14px; }
       .slogan-ph { position: static; align-self: flex-start; margin-top: 24px; }
@@ -3453,7 +3462,7 @@
           <div class="pv-stage pv-stage--stack">
           <div class="repro repro-a g-ei">
             <p class="catalog-attribution">헤드라인과 카드 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
-            <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 히어로 사진 위 헤드라인과 Learn more 알약, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
+            <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 창과 소파와 조명이 있는 거실 그림 위에 헤드라인과 Learn more 알약을 얹은 히어로, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
               <span class="pe-top"><img src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99"></span>
               <span class="pe-stage">
                 <svg class="ei-scene" aria-hidden="true"><use href="#s-room"/></svg>
@@ -3501,7 +3510,7 @@
               </span>
               <span class="us-nav-row">
                 <img class="us-logo" src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99">
-                <span class="us-nav"><span>Shop <svg class="ic-t" aria-hidden="true"><use href="#i-chev"/></svg></span><span>Parts &amp; Accessories <svg class="ic-t" aria-hidden="true"><use href="#i-chev"/></svg></span><span>Support</span></span>
+                <span class="us-nav"><span>Shop ⌄</span><span>Parts &amp; Accessories ⌄</span><span>Support</span></span>
                 <span class="us-icons">
                   <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
                   <span class="us-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
@@ -3875,9 +3884,9 @@
                 <span class="us-count"><button class="uc" type="button" aria-label="Previous message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>2 / 4<button class="uc" type="button" aria-label="Next message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button></span>
               </div>
               <div class="states">
-                <span class="st"><a class="us-navl" href="#">Shop <svg class="ic-t" aria-hidden="true"><use href="#i-chev"/></svg></a><span class="st-l">default</span></span>
+                <span class="st"><a class="us-navl" href="#">Shop ⌄</a><span class="st-l">default</span></span>
                 <span class="st"><a class="us-navl is-hover" href="#">Support</a><span class="st-l" lang="ko">hover (가정)</span></span>
-                <span class="st"><a class="us-navl is-focus" href="#">Parts &amp; Accessories <svg class="ic-t" aria-hidden="true"><use href="#i-chev"/></svg></a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><a class="us-navl is-focus" href="#">Parts &amp; Accessories ⌄</a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
               </div>
               <div class="states">
                 <span class="st"><button class="us-icon" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button><span class="st-l">default</span></span>
@@ -4302,7 +4311,7 @@
     <symbol id="s-city" viewBox="0 0 540 300"><path class="a-3" d="M0 190h30v-60h44v40h26V96h38v74h30V120h52v60h22V80l22-16 22 16v90h32v-54h46v60h24V104h44v70h28v-40h40v166H0z"/><path class="a-2" d="M0 226h46v-52h50v40h36v-84h48v96h34v-60h58v50h32V120h14V96h6v24h14v96h40v-44h52v52h34v-70h76v146H0z"/><path d="M58 186v80M72 186v80M86 186v80M144 144v130M158 144v130M170 144v130M226 180v90M242 180v90M258 180v90M316 134v130M328 134v130M392 186v80M408 186v80M424 186v80M480 168v100M498 168v100M516 168v100" fill="none" stroke="var(--lg-kr-light-brown)" stroke-width="6" stroke-dasharray="6 9 6 9 0 15 6 24"/></symbol>
     <symbol id="s-night" viewBox="0 0 540 340" preserveAspectRatio="xMidYMid slice"><path class="a-1" d="M0 0h540v340H0z"/><circle class="a-g" cx="392" cy="62" r="24"/><circle class="a-1" cx="382" cy="56" r="22"/><path class="a-g" d="M60 50h3v3h-3zM150 30h3v3h-3zM214 72h3v3h-3zM300 34h3v3h-3zM466 90h3v3h-3zM106 92h3v3h-3z"/><use href="#s-city" y="-14" width="540" height="300"/><path class="a-3" d="M0 268h540v72H0z"/><path d="M150 278v46M250 282v30M322 276v54M408 282v36M98 284v24M498 280v36" fill="none" stroke="var(--lg-kr-light-brown)" stroke-width="16" stroke-dasharray="3 6" opacity=".6"/></symbol>
     <symbol id="s-sign" viewBox="0 0 540 340" preserveAspectRatio="xMidYMid slice"><path class="a-v" d="M0 0h540v340H0z"/><circle class="a-g" cx="452" cy="150" r="64" opacity=".5"/><use href="#s-city" y="60" width="540" height="300"/><path class="a-4" d="M204 200h9v140h-9zM327 200h9v140h-9z"/><rect class="a-9" x="146" y="58" width="248" height="148" rx="4"/><use href="#s-dusk" x="153" y="65" width="234" height="134"/><path class="a-g" d="M172 206h24l-7 10h-10zM258 206h24l-7 10h-10zM344 206h24l-7 10h-10z"/></symbol>
-    <symbol id="s-room" viewBox="0 0 900 535" preserveAspectRatio="xMidYMid slice"><path class="a-q" d="M0 0h900v535H0z"/><path class="a-1" d="M0 372h900v163H0z" opacity=".55"/><path class="a-7" d="M196 62h252v232H196z"/><path class="a-1" d="M204 70h236v216H204z"/><circle class="a-g" cx="386" cy="112" r="18"/><use href="#s-city" x="204" y="126" width="288" height="160" clip-path="inset(0 52px 0 0)"/><path class="a-7" d="M318 70h8v216h-8zM186 288h272v10H186z"/><path class="a-g" d="M180 48h34v250q-22-6-34 0zM430 48h34v250q-12-6-34 0z" opacity=".85"/><path class="a-7" d="M560 112h132v92H560z"/><use href="#s-wave" x="568" y="120" width="116" height="76"/><circle class="a-b" cx="826" cy="150" r="150" opacity=".22"/><circle class="a-b" cx="826" cy="150" r="96" opacity=".3"/><path class="a-5" d="M823 160h6v232h-6zM802 390h48v5h-48z"/><path class="a-g" d="M804 112h44l18 56h-80z"/><ellipse class="a-o" cx="600" cy="424" rx="280" ry="34" opacity=".5"/><use href="#p-sofa" x="446" y="106" width="340" height="340"/><use href="#p-air" x="292" y="206" width="190" height="190"/></symbol>
+    <symbol id="s-room" viewBox="0 0 900 535" preserveAspectRatio="xMaxYMin meet" overflow="visible"><path class="a-q" d="M-900-99H999v1599H-900z"/><path class="a-1" d="M-900 372H999v1128H-900z" opacity=".55"/><path class="a-7" d="M196 62h252v232H196z"/><path class="a-1" d="M204 70h236v216H204z"/><circle class="a-g" cx="386" cy="112" r="18"/><use href="#s-city" x="204" y="126" width="288" height="160" clip-path="inset(0 52px 0 0)"/><path class="a-7" d="M318 70h8v216h-8zM186 288h272v10H186z"/><path class="a-g" d="M180 48h34v250q-22-6-34 0zM430 48h34v250q-12-6-34 0z" opacity=".85"/><path class="a-7" d="M560 112h132v92H560z"/><use href="#s-wave" x="568" y="120" width="116" height="76"/><circle class="a-b" cx="826" cy="150" r="150" opacity=".22"/><circle class="a-b" cx="826" cy="150" r="96" opacity=".3"/><path class="a-5" d="M823 160h6v232h-6zM802 390h48v5h-48z"/><path class="a-g" d="M804 112h44l18 56h-80z"/><ellipse class="a-o" cx="600" cy="424" rx="280" ry="34" opacity=".5"/><use href="#p-sofa" x="446" y="106" width="340" height="340"/><use href="#p-air" x="292" y="206" width="190" height="190"/></symbol>
     <symbol id="s-wall" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><path class="a-g" d="M0 0h200v200H0z"/><path class="a-s" d="M0 160h200v40H0z"/><path class="a-3" d="M42 152h4v14h-4zM154 152h4v14h-4z"/><path class="a-b" d="M34 138h132v16H34z"/><path class="a-o" d="M77 138h1v16h-1zM122 138h1v16h-1zM34 152h132v2H34z"/><path class="a-r" d="M132 132h20v3h-20zM135 135h15v3h-15z"/><use href="#p-plant" x="168" y="112" width="32" height="54"/></symbol>
     <symbol id="i-prev" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 12 12"><path d="m4.5 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
