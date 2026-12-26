@@ -53,12 +53,16 @@ const LICENCE_CLAUSES: Record<string, ReadonlyArray<string>> = {
   ],
 }
 /**
- * What marks a comment as a licence notice, whole or cut short: a licence's name as it
- * is written, its opening words, or "copyright" ahead of a year or its sign. A comment
- * about something else that says one of these is read as a notice too; reword it.
+ * What marks a comment as a licence notice, whole or cut short: a licence's name or
+ * opening words, or a copyright line. Wide on purpose, so a comment about something else
+ * that holds one of these ("copyright notice") is read as a notice too; reword it.
  */
-const NOTICE_COMMENT =
-  /\b(?:MIT|ISC|CC0|Apache-2\.0|Apache License)\b|[Cc]opyright (?:\([Cc]\)|©|\d{4})|[Pp]ermission (?:is hereby granted|to use, copy)/
+const NOTICE_COMMENT = [
+  /\b(?:MIT|ISC)\b/,
+  /\b(?:mit|isc) licen[cs]e|\bcc0\b|\bapache(?:-2\.0| licen[cs]e)/i,
+  /©|\bcopyright [\w(]/i,
+  /permission (?:is hereby granted|to use, copy)/i,
+]
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim()
 const plainAddress = (address: string) =>
@@ -80,10 +84,11 @@ function readPreview(html: string): {
   const walk = (node: DefaultTreeAdapterTypes.Node, inHead: boolean) => {
     if (node.nodeName === "#text" && "value" in node) text += node.value
     if (node.nodeName === "#comment" && "data" in node) {
-      if (NOTICE_COMMENT.test(node.data)) {
+      const comment = oneLine(node.data)
+      if (NOTICE_COMMENT.some((mark) => mark.test(comment))) {
         const address = /https?:\/\/[^\s<>"']+/.exec(node.data)?.[0]
         notices.push({
-          text: oneLine(node.data),
+          text: comment,
           inHead,
           address: address === undefined ? undefined : plainAddress(address),
         })

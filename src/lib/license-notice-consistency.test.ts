@@ -970,6 +970,15 @@ SOFTWARE.`
     "Set A https://a.example/set, Apache-2.0",
     "Set A https://a.example/set Copyright (c) 2020 A",
     "Set A https://a.example/set Copyright 2020 A",
+    "Set A https://a.example/set COPYRIGHT\n(C) A",
+    "Set A https://a.example/set Copyright A",
+    "Set A https://a.example/set © 2020 A",
+    "Set A https://a.example/set, CC0",
+    "Set A https://a.example/set, mit license",
+    "Set A https://a.example/set, apache-2.0",
+    "Set A https://a.example/set Apache\n  License",
+    "Set A https://a.example/set Permission is hereby\n granted",
+    "Set A https://a.example/set Permission to use,\n copy",
   ])("reads a notice without its licence text as one: %s", (text) => {
     expect(problemsOf([], page(`<!-- ${text} -->`, ""))).toHaveLength(1)
   })

@@ -205,8 +205,8 @@ by "; ", and "modified" when the shapes were changed (recoloured, cropped,
 simplified). A preview whose stand-ins were all drawn by hand gets one line
 instead, its slug and "drawn for this preview". A test holds these lines
 and the previews together in both directions, and reports any other line
-that is indented, starts with a word and a colon, or holds an address
-written with its scheme.
+that is indented, starts with a word and a colon, or holds two
+slashes in a row, as an address does.
 
 MIT, ISC and Apache-2.0 ask that their notices travel with every copy. The
 site serves each preview as a file of its own, so a comment in the head of
