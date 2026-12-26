@@ -13,15 +13,16 @@ const eslint = new ESLint({
 
 // The parser reads only files the TypeScript project holds, so the code is
 // linted under the name of one that exists.
-async function restricted(code: string, filePath: string) {
+async function messagesOf(rule: string, code: string, filePath: string) {
   const results = await eslint.lintText(code, { filePath })
   return results
     .flatMap(({ messages }) => messages)
-    .filter(
-      ({ ruleId }) => ruleId === "no-restricted-syntax" || ruleId === null
-    )
+    .filter(({ ruleId }) => ruleId === rule || ruleId === null)
     .map(({ message }) => message)
 }
+
+const restricted = (code: string, filePath: string) =>
+  messagesOf("no-restricted-syntax", code, filePath)
 
 const IN_SRC = "src/lib/defined.ts"
 
@@ -56,5 +57,15 @@ describe("no-restricted-syntax", { timeout: 60_000 }, () => {
     expect(await restricted("export type A = unknown\n", IN_SRC)).toEqual([
       expect.stringContaining("Use a concrete type"),
     ])
+  })
+})
+
+describe("@typescript-eslint/no-deprecated", { timeout: 60_000 }, () => {
+  it("refuses a deprecated name in src and says what replaces it", async () => {
+    const code =
+      "/** @deprecated Use CheckIcon */\nconst Check = 1\nexport const icon = Check\n"
+    expect(
+      await messagesOf("@typescript-eslint/no-deprecated", code, IN_SRC)
+    ).toEqual([expect.stringContaining("Use CheckIcon")])
   })
 })
