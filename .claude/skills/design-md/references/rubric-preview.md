@@ -191,7 +191,7 @@ Stand-in art is an icon or picture drawn in place of the brand's original. The r
 `.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap.
 
 The HTML does not say where a shape came from. Judge the gaps marked *(needs the index)* by `index.md` in
-`art_dir`, and only for the shapes you can match to a row there. When `art_dir` is `"none"` or no row
+`art_dir`, and only for the shapes that match the file a row names. When `art_dir` is `"none"` or no row
 matches, emit nothing for them rather than guess:
 
 - an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
@@ -203,9 +203,9 @@ matches, emit nothing for them rather than guess:
   brand's illustrations;
 - a picture that hides the text laid on it or makes it hard to read, or that shows a signature or text drawn into the source file;
 - in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
-  or not one of the wordings below. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
+  not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
   `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;
-- *(needs the index)* that label naming a kind that was not replaced, or leaving out `일부` when a named kind
+- *(needs the index)* that label naming a kind whose spots hold only the brand's originals, or leaving out `일부` when a named kind
   also has the brand's originals in it.
 
 ## Explanatory prose (advisory content check — emits `warn` issues, does NOT change the 10-point score)
