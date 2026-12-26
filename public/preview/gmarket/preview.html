@@ -867,6 +867,8 @@
     .sel-toggle.is-on::after, .sel-in:checked + .sel-toggle::after { transform: translateX(20px); }
     .sel-direct { position: relative; cursor: pointer; }
     .sel-in:checked + .sel-check::after { content: "✓"; }
+    /* 강제 색상 모드는 글자 뒤에 바탕색 판을 깔아 틀이 채운 강조색 위의 체크를 가린다(ADR 0015) */
+    @media (forced-colors: active) { .sel-in:checked + .sel-check::after { forced-color-adjust: none; } }
     .sel-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
     .direct-tag { margin: 6px 0 0; font-size: 0.74rem; font-weight: 700; color: var(--gds-text-secondary); }
 

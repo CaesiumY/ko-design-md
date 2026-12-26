@@ -1220,7 +1220,8 @@ const NAMED_COLORS = new Set(
 /**
  * CSS's system colours (CSS Color 4). Each is a colour the browser picks, and
  * picks differently by colour scheme: in the frame's sheet it would be a dark
- * rule and a colour at once. The deprecated ones (`WindowText`,
+ * rule and a colour at once, outside the one place `withoutForcedMarkColours`
+ * leaves it. The deprecated ones (`WindowText`,
  * `ButtonHighlight`) are left out and pass: several are everyday words in
  * other values (`background` in a transition, `menu` as a system font), and
  * a list that stops those would stop the frame's own layout.
@@ -1239,13 +1240,52 @@ const COLOR_FUNCTION =
 const HEX_COLOR = /#[0-9a-f]{3,8}(?![\w-])/gi
 const WORD = /(?<![\w-])[a-z]+(?![\w-(])/gi
 
+/** The one query under which the frame may name a system colour. */
+export const FORCED_COLOURS_BLOCK =
+  /@media\s*\(\s*forced-colors\s*:\s*active\s*\)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/gi
+
+/**
+ * An entry's marked element, or what is inside it. A selector that goes on to
+ * a sibling, or only asks whether a mark is there (`:has()`), picks something
+ * else.
+ *
+ * Narrower than that on purpose, so some spellings of the same element are
+ * stopped too, such as an attribute on the input (`input[type="radio"] + …`), a state
+ * on the mark itself (`[data-pv-mark]:hover`), and a `+` or `~` inside the
+ * mark (`> i + i`, `:nth-child(2n+1)`). Write the rule with the input's own
+ * states, or draw it in the entry's own CSS.
+ */
+export const MARK_SELECTOR = new RegExp(
+  `^input(?::[\\w-]+(?:\\([^()+~]*\\))?)* \\+ \\[${FOCUS_MARK_ATTR}\\](?:::[\\w-]+| [^+~]+)?$`
+)
+
+/**
+ * The sheet without the system colours it may carry: those that draw an
+ * entry's marked element under forced colours. They are the reader's colours
+ * and not the brand's, so there is nothing for the entry to hand over
+ * (ADR 0017). A rule there that also picks anything else keeps its colours, and
+ * so does a block with another query beside this one.
+ */
+function withoutForcedMarkColours(text: string): string {
+  return text.replace(FORCED_COLOURS_BLOCK, (block) =>
+    block.replace(
+      /([^{}]*)\{([^{}]*)\}/g,
+      (rule, selectors: string, body: string) =>
+        splitSelectorList(selectors).every((s) => MARK_SELECTOR.test(s.trim()))
+          ? `${selectors}{${body.replace(WORD, (word) => (SYSTEM_COLORS.has(word.toLowerCase()) ? "" : word))}}`
+          : rule
+    )
+  )
+}
+
 const isColourWord = (word: string): boolean =>
   NAMED_COLORS.has(word.toLowerCase()) || SYSTEM_COLORS.has(word.toLowerCase())
 
 /**
  * What the frame's stylesheet carries that it must not, each as a message
- * that says how to fix it. An empty list is a sheet with no colour value and
- * no dark-theme rule in it.
+ * that says how to fix it. An empty list is a sheet with no dark-theme
+ * rule in it, and no colour value but those system colours that draw the
+ * marked element under forced colours.
  *
  * The preview validator's colour checks read the CSS a preview document
  * writes (its `<style>` sheets and `style`, `fill`, `stroke` attributes) and
@@ -1257,7 +1297,8 @@ const isColourWord = (word: string): boolean =>
  * `oklch()`, `color()`, `color-mix()`, `light-dark()`), CSS's named colours
  * and its system colours (`Canvas`), in a declaration's value. Read past:
  * `currentColor` and `transparent`, which name no colour of their own, a
- * deprecated system colour, and anything in a comment.
+ * deprecated system colour, a system colour that draws the marked element
+ * under forced colours (`withoutForcedMarkColours`), and anything in a comment.
  *
  * Read as a dark-theme rule: `data-theme` and `prefers-color-scheme` anywhere
  * in the sheet, and `color-scheme:` wherever it is written, with any value
@@ -1280,7 +1321,9 @@ export function frameSheetProblems(css: string): Array<string> {
   const problems: Array<string> = []
 
   const colours = new Set<string>()
-  for (const m of text.matchAll(/:\s*([^;{}]+)[;}]/g)) {
+  for (const m of withoutForcedMarkColours(text).matchAll(
+    /:\s*([^;{}]+)[;}]/g
+  )) {
     const value = defined(m[1], "the value of a declaration")
     for (const hex of value.matchAll(HEX_COLOR)) colours.add(hex[0])
     for (const fn of value.matchAll(COLOR_FUNCTION)) colours.add(fn[0])

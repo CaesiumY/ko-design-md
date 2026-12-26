@@ -5,6 +5,8 @@ import {
   그린_모양,
   말줄임_없음,
   모양_윤곽선,
+  모양_화면,
+  안쪽_자리,
   칸_끝까지_폄,
   켬_상태로_두기,
   키보드로_초점,
@@ -123,7 +125,8 @@ test.describe("프리뷰 틀: 숨긴 입력의 초점 윤곽선", () => {
   }
 })
 
-// Forced colours erase box-shadow, and with it the focus these three draw.
+// Forced colours erase box-shadow, and with it the focus the first three draw.
+// toss is drawn by the frame alone: its ring must show around a filled shape too.
 // `drawn`: the input is hidden and the shape after it shows the focus.
 test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
   const 대상 = [
@@ -154,6 +157,15 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
         체크박스: ".check:not(.switch) input",
         라디오: ".radio input",
         스위치: ".switch input",
+      },
+    },
+    {
+      slug: "toss",
+      drawn: true,
+      place: "outside",
+      controls: {
+        체크박스: ".ctrl-input:has(+ .tds-check)",
+        스위치: ".ctrl-input:has(+ .tds-switch)",
       },
     },
   ] as const
@@ -200,4 +212,57 @@ test.describe("프리뷰 틀: 강제 색상 모드의 초점 윤곽선", () => {
         expect(ring.shadow, selector).toBe(`${colour} 0px 0px 0px 3px`)
       }
     })
+})
+
+// Forced colours erase box-shadow and level every background, and a control drawn
+// by those alone is gone. toss leaves its shapes to the frame here.
+test.describe("프리뷰 틀: 강제 색상 모드의 모양과 켜짐", () => {
+  const 컨트롤 = {
+    체크박스: ".ctrl-input:has(+ .tds-check)",
+    스위치: ".ctrl-input:has(+ .tds-switch)",
+  }
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`toss(${theme})의 모양이 꺼져도 보이고 켜지면 다른 색으로 채워진다`, async ({
+      page,
+    }) => {
+      await 강제_색상_모드(page, theme)
+      await 프리뷰_열기(page, "toss", 976)
+      await 테마_바꾸기(page, theme)
+      for (const [name, selector] of Object.entries(컨트롤)) {
+        const input = page.locator(selector).first()
+        await 켬_상태로_두기(input, false)
+        const off = await 모양_화면(page, 그린_모양(input))
+        await 켬_상태로_두기(input, true)
+        const on = await 모양_화면(page, 그린_모양(input))
+        expect(Object.keys(off.shares).length, name).toBeGreaterThan(1)
+        const filled = Object.entries(on.shares)
+          .filter(([colour]) => !(colour in off.shares))
+          .reduce((sum, [, share]) => sum + share, 0)
+        // A fifth: more than a thicker line or a tick takes, less than a fill.
+        expect(filled, name).toBeGreaterThan(0.2)
+        if (name !== "스위치") continue
+        // Off: the knob on the left, the bare track on the right. On: the other
+        // way round, and the track in a colour off does not have.
+        expect(off.left, "꺼진 손잡이").not.toBe(off.right)
+        expect(off.down, "꺼진 테두리").toBeGreaterThan(1)
+        expect(on.left in off.shares, "켜진 채움").toBe(false)
+        expect(on.right, "켜진 손잡이").not.toBe(on.left)
+      }
+    })
+
+    test(`toss(${theme})의 손잡이와 체크 표시가 평소 화면과 같은 자리에 있다`, async ({
+      page,
+    }) => {
+      await 프리뷰_열기(page, "toss", 976)
+      await 테마_바꾸기(page, theme)
+      for (const [name, selector] of Object.entries(컨트롤)) {
+        const shape = 그린_모양(page.locator(selector).first())
+        await page.emulateMedia({ forcedColors: "none" })
+        const ordinary = await 안쪽_자리(shape)
+        await 강제_색상_모드(page, theme)
+        expect(await 안쪽_자리(shape), name).toEqual(ordinary)
+      }
+    })
+  }
 })

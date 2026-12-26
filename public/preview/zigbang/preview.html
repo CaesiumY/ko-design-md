@@ -1117,6 +1117,14 @@
       outline-offset: 2px;
     }
 
+    /* 강제 색상 모드는 타일의 안쪽 선을 지우므로 테두리와 시스템 강조색으로 그린다(ADR 0015) */
+    @media (forced-colors: active) {
+      .tile:has(input:not(:focus-visible)) { outline: 1px solid ButtonText; outline-offset: -1px; }
+      .tile:has(input:checked) { background: Highlight; }
+      .tile:has(input:checked:not(:focus-visible)) { outline-color: Highlight; }
+      .tile:has(input:checked) * { forced-color-adjust: none; color: HighlightText !important; }
+    }
+
     .tile.tile-gray {
       background: var(--zg-fill);
       box-shadow: none;

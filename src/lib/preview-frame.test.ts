@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 import {
   FOCUS_MARK_SELECTOR,
+  FORCED_COLOURS_BLOCK,
   FRAME_CLASSES,
+  MARK_SELECTOR,
   frameSheetProblems,
 } from "./preview-standard"
 import { splitSelectorList } from "./selector-text"
@@ -61,6 +63,41 @@ describe("the frame's stylesheet — what the check stops", () => {
       "@media (forced-colors: active) { .pv-cell { border-color: ButtonText; } }",
       "ButtonText",
     ],
+    [
+      "a system colour under forced colours on the mark and something else",
+      "@media (forced-colors: active) { input + [data-pv-mark], .pv-cell { border-color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a system colour under forced colours on what holds the mark",
+      "@media (forced-colors: active) { .pv-cell:has(input + [data-pv-mark]) { border-color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a system colour under forced colours on what follows the mark",
+      "@media (forced-colors: active) { input + [data-pv-mark] ~ .pv-label { color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a system colour on the mark in the ordinary colours",
+      "input + [data-pv-mark] { border-color: ButtonText; }",
+      "ButtonText",
+    ],
+    [
+      "a system colour on the mark after the forced-colours block closes",
+      "@media (forced-colors: active) { input + [data-pv-mark] { border-width: 1px; } }\ninput + [data-pv-mark] { color: ButtonText; }",
+      "ButtonText",
+    ],
+    [
+      "a system colour on the mark under a query that reaches the ordinary colours",
+      "@media (forced-colors: active), print { input + [data-pv-mark] { color: ButtonText; } }",
+      "ButtonText",
+    ],
+    [
+      "a colour the system does not pick, on the mark under forced colours",
+      "@media (forced-colors: active) { input + [data-pv-mark] { color: navy; } }",
+      "navy",
+    ],
   ])("stops %s", (_what, rule, named) => {
     const problems = frameSheetProblems(sheet(rule))
     expect(problems).toHaveLength(1)
@@ -102,6 +139,28 @@ describe("the frame's stylesheet — what the check stops", () => {
     ).toEqual([])
   })
 
+  it("leaves alone a system colour that draws the mark under forced colours", () => {
+    expect(
+      frameSheetProblems(
+        sheet(
+          "@media (forced-colors: active) {\n  input + [data-pv-mark] { border: 1px solid ButtonText !important; }\n  input:checked + [data-pv-mark]::after, input:checked + [data-pv-mark] > * { color: HighlightText; }\n}"
+        )
+      )
+    ).toEqual([])
+  })
+
+  it.each([
+    'input[type="radio"] + [data-pv-mark]',
+    "input + [data-pv-mark]:hover",
+    "input + [data-pv-mark] > i + i",
+  ])(
+    "stops a system colour on the mark written as %s, a limit of how selectors are read",
+    (selector) => {
+      const rule = `@media (forced-colors: active) { ${selector} { color: ButtonText; } }`
+      expect(frameSheetProblems(sheet(rule))).toHaveLength(1)
+    }
+  )
+
   it("takes a name the sheet gives an area or an animation for a colour when it is spelled like one", () => {
     // A limit, held so that it is not found by surprise: the check does not
     // know which property takes a colour.
@@ -142,12 +201,19 @@ describe("the frame's stylesheet — as shipped", () => {
   })
 
   it("selects by the frame's classes alone, and the drawn mark of a hidden input by its attribute", () => {
-    const selectors = selectorsOf(FRAME)
+    const selectors = selectorsOf(FRAME.replace(FORCED_COLOURS_BLOCK, ""))
     const foreign = selectors.filter(
       (s) => !/^\.pv-[\w-]+$/.test(s) && s !== FOCUS_MARK_SELECTOR
     )
     expect(selectors.length).toBeGreaterThan(0)
     expect(foreign).toEqual([])
+  })
+
+  it("selects nothing but the drawn mark and what is inside it under forced colours", () => {
+    const blocks = FRAME.match(FORCED_COLOURS_BLOCK) ?? []
+    const selectors = blocks.flatMap((block) => selectorsOf(block))
+    expect(selectors.length).toBeGreaterThan(0)
+    expect(selectors.filter((s) => !MARK_SELECTOR.test(s))).toEqual([])
   })
 
   it("rings the drawn mark of a hidden input on keyboard focus, in the frame's text colour, at no weight", () => {
