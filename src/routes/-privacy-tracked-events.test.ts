@@ -33,7 +33,8 @@ const namesTrack = (names: ts.NodeArray<ts.ImportOrExportSpecifier>) =>
 function canReachTrack(node: ts.Node): boolean {
   if (ts.isImportDeclaration(node) && isAnalytics(node.moduleSpecifier)) {
     const clause = node.importClause
-    if (!clause || clause.isTypeOnly) return false
+    if (!clause || clause.phaseModifier === ts.SyntaxKind.TypeKeyword)
+      return false
     if (clause.name) return true
     if (!clause.namedBindings) return false
     return (

@@ -103,6 +103,10 @@ export function PreviewFrame({ slug, theme }: Props) {
       src={src}
       loading="lazy"
       title={`${slug} design preview (${theme})`}
+      // The frame never scrolls: it takes its document's height, and shows no bars
+      // before that is measured. Whether CSS on the iframe does the same in every
+      // browser is unconfirmed.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- See above.
       scrolling="no"
       style={{
         width: "100%",
