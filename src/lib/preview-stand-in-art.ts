@@ -167,7 +167,7 @@ export function standInArtProblems(
   // The section is NOTICE's last. Its prose starts at column 0 and holds no "//", so
   // whatever else is written there is meant as a row.
   for (const line of lines.slice(start + 1)) {
-    if (!/^(?:\s+\S|[\w-]+: )/.test(line) && !line.includes("//")) continue
+    if (!/^(?:\s+\S|[\w-]+:)/.test(line) && !line.includes("//")) continue
     const drawn = HAND_DRAWN_ROW.exec(line)
     const match = SET_ROW.exec(line)
     const repeated = `NOTICE's stand-in art list writes this preview and set more than once. Delete one of them:\n${line}`
@@ -192,7 +192,7 @@ export function standInArtProblems(
       sets.set(key, row)
     } else {
       problems.push(
-        `NOTICE's stand-in art list reads a line that is indented, starts with "<word>: " or holds "//" as a row, and this one is outside the row shape, so nothing checks it. Write a set as ${ROW_SHAPE} and a preview whose stand-ins are all hand-drawn as "<slug>: ${HAND_DRAWN}":\n${line}`
+        `NOTICE's stand-in art list reads a line that is indented, starts with "<word>:" or holds "//" as a row, and this one is outside the row shape, so nothing checks it. Write a set as ${ROW_SHAPE} and a preview whose stand-ins are all hand-drawn as "<slug>: ${HAND_DRAWN}":\n${line}`
       )
     }
   }

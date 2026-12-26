@@ -1024,6 +1024,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
     "one: Set A, MIT, Copyright (c) 2020 A",
     `  ${setRow}`,
     "one Set A https://a.example/set",
+    "one:Set A, MIT",
+    "one:drawn for this preview",
   ])("reports a line outside the row shape: %s", (row) => {
     const problems = problemsOf([row], page("", ""))
 
