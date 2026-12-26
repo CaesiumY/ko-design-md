@@ -199,9 +199,14 @@ Stand-in art — openly licensed shapes copied into previews
 Previews may inline icons and pictures copied from sets published under
 MIT, ISC, Apache-2.0 or CC0, in place of a brand's originals, and icons a
 brand itself publishes under one of those licences. Each set keeps its own
-licence. Write one unindented line per preview and set: the slug, the set
-and its address, the licence, the copyright lines, and "modified" when the
-shapes were changed (recoloured, cropped, simplified).
+licence. Write one unindented line per preview and set: the slug and a
+colon, the set and its address, the licence, the copyright lines joined
+by "; ", and "modified" when the shapes were changed (recoloured, cropped,
+simplified). A preview whose stand-ins were all drawn by hand gets one line
+in their place, "<slug>: drawn for this preview". A test holds these lines
+and the previews together in both directions, and reports any other line
+that is indented, starts with a word and a colon, or holds two
+slashes in a row, as an address does.
 
 MIT, ISC and Apache-2.0 ask that their notices travel with every copy. The
 site serves each preview as a file of its own, so a comment in the head of
@@ -209,8 +214,10 @@ the preview names the set and its address, says "modified" when the shapes
 were changed, and holds the full licence text, with the set's own NOTICE
 file after it when it has one. A CC0 set needs no comment.
 
-No line has been recorded yet. The 11st preview, published before this
-section, draws icons it labels as Lucide substitutes. Some are simplified
-from shapes of Lucide (https://github.com/lucide-icons/lucide, ISC) and
-Feather, which Lucide derives from (MIT). Their line and comment
-are still to be added.
+banksalad: Flowbite Illustrations https://github.com/themesberg/flowbite-illustrations, MIT, Copyright (c) 2025 Themesberg, modified
+banksalad: Phosphor Icons https://github.com/phosphor-icons/react, MIT, Copyright (c) 2020 Phosphor Icons
+
+The 11st preview, published before this section, draws icons it labels
+as Lucide substitutes. Some are simplified from shapes of Lucide
+(github.com/lucide-icons/lucide, ISC) and Feather, which Lucide derives
+from (MIT). Their line and comment are still to be added.
