@@ -152,7 +152,7 @@ function ask(cacheDir: string): number {
   const blocks = printBlocks(cacheDir)
   for (const file of missingPictures(cacheDir))
     console.log(`[approve-board] NO_PICTURE ${file}`)
-  if (capturesLeftOut(cacheDir))
+  if (capturesLeftOut(cacheDir).length > 0)
     console.log(
       "[approve-board] LEFT_OUT 화면 캡처: the user goes on without the brand's pictures"
     )

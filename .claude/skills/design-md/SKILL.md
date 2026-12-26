@@ -448,7 +448,7 @@ Pairs that read each other's results run in order. The places in this table run 
 
 | Place | What runs at the same time | Condition |
 | --- | --- | --- |
-| Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
+| Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | The usage terms check has ended with exit 0, and Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
 | Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
 | Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 12 stops the server. |
 
@@ -459,7 +459,7 @@ These stay in order, each for the reason given:
 - **The browser steps of Stage 12**: one server and one page; each navigation or theme change sets the page the next probe reads.
 - **Research** (Stage 5): research-collector numbers the sources once, in one file.
 - **Each reviewer's scoring**: one file sums the score, and the reviewer looks for contradictions across the whole document.
-- **The takedown check (Stage 4a) and the token sidecar (Stage 8)**: either can stop the run or send it back, so what follows waits for them.
+- **The usage terms check (before Stage 4a), the takedown check (Stage 4a) and the token sidecar (Stage 8)**: each can stop the run or send it back, so what follows waits for them.
 
 ## What this skill must not do
 

@@ -339,6 +339,11 @@ describe("/design-md board prep wiring", () => {
     expect(record).toContain(TERMS_FILE)
     expect(record).toContain(`\`about\` 은 ${TERMS_SUBJECTS.join(", ")} `)
     expect(record).toContain(`\`verdict\` 는 ${TERMS_VERDICTS.join(", ")} `)
+    // Copied without the flag, the command would allow what the user left out.
+    const leaving = usageTerms().split("- 막힌 사용은 빼고 이어 가기:")[1] ?? ""
+    expect(leaving.split("```")[1]).toContain(
+      `--said '<사용자의 답>' --without `
+    )
     const optional = TERMS_SUBJECTS.filter((s) => !TERMS_NEEDED.includes(s))
     expect(usageTerms()).toContain(
       `뺄 수 있는 대상은 ${optional.join(", ")}뿐이다`

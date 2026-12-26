@@ -40,13 +40,17 @@ export function canvasUrl(cacheDir: string): string | null {
   return text === null ? null : (JSON.parse(text) as { url: string }).url
 }
 
+const captures = (cacheDir: string) =>
+  allCaptures(readOrNull(join(cacheDir, COLLECT_DIR, DONE_FILE)))
+
 /**
- * Whether the user chose to go on without the brand's pictures. False once the
- * terms have to be asked again: the terms check stops a run there, not this.
+ * The page captures kept off the board because the user goes on without the
+ * brand's pictures. None once the terms have to be asked again: the terms
+ * check stops a run there, not this.
  */
-export function capturesLeftOut(cacheDir: string): boolean {
+export function capturesLeftOut(cacheDir: string): Array<string> {
   const { answer } = readTerms(readOrNull(join(cacheDir, TERMS_FILE)))
-  return answer?.without.includes("그림") ?? false
+  return answer?.without.includes("그림") ? captures(cacheDir) : []
 }
 
 /**
@@ -57,12 +61,10 @@ export function capturesLeftOut(cacheDir: string): boolean {
  * steps.
  */
 export function boardPictures(cacheDir: string): Array<string> {
-  const read = (path: string) => readOrNull(join(cacheDir, path))
+  const leftOut = capturesLeftOut(cacheDir)
   return [
-    ...readLogoIndex(read(LOGO_INDEX)).map((c) => c.file),
-    ...(capturesLeftOut(cacheDir)
-      ? []
-      : allCaptures(read(`${COLLECT_DIR}/${DONE_FILE}`))),
+    ...readLogoIndex(readOrNull(join(cacheDir, LOGO_INDEX))).map((c) => c.file),
+    ...captures(cacheDir).filter((file) => !leftOut.includes(file)),
   ].filter((file) => existsSync(join(cacheDir, file)))
 }
 

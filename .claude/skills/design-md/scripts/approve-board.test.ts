@@ -107,7 +107,19 @@ describe("approve-board.ts", () => {
     "says the page captures were left out, not lost, when the terms are why",
     () => {
       writeFileSync(join(cache, TERMS_FILE), answeredPictures(["그림"]))
-      expect(run("ask", "--cache", cache).out).toContain("LEFT_OUT")
+      expect(run("ask", "--cache", cache).out).not.toContain("LEFT_OUT")
+
+      const collect = join(cache, "board-prep/collect")
+      mkdirSync(collect, { recursive: true })
+      const target = { name: "home", url: "https://brand.test/", width: 375 }
+      writeFileSync(
+        join(collect, "done.json"),
+        JSON.stringify({ done: [target], files: [{ path: "home-375.png" }] })
+      )
+      writeFileSync(join(collect, "home-375.png"), "x")
+      const asked = run("ask", "--cache", cache).out
+      expect(asked).toContain("LEFT_OUT")
+      expect(asked).not.toContain("NO_PICTURE")
       rmSync(join(cache, TERMS_FILE))
       expect(run("ask", "--cache", cache).out).not.toContain("LEFT_OUT")
     },

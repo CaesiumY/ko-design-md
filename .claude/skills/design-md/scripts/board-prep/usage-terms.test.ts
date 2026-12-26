@@ -212,6 +212,12 @@ describe("termsWithAnswer", () => {
     expect(readTerms(worse).status).toBe("stop")
   })
 
+  it("stops before the other places are looked in, on a row that reads", () => {
+    const row = found("이용약관", ["자동 수집"], "금지")
+    expect(readTerms(text([row])).status).toBe("stop")
+    expect(readTerms(text([{ ...row, quote: "" }])).status).toBe("broken")
+  })
+
   it("refuses a day that has not come yet, with a day's room for time zones", () => {
     const now = new Date("2026-12-26T23:00:00Z")
     const read = (read_on: string) =>

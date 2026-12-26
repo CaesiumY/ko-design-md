@@ -71,7 +71,7 @@ export interface Terms {
    * `missing`: no record. `broken`: it does not read, or leaves something out
    * (`problems`). `ask`: rows forbid or condition a use, and the user has not
    * answered for them as they stand. `stop`: a row forbids automated
-   * collection, which no answer opens. `settled`: collection may start.
+   * collection, which no answer opens (`rows` holds those). `settled`: collection may start.
    */
   status: "missing" | "broken" | "ask" | "stop" | "settled"
   problems: Array<string>
@@ -185,8 +185,8 @@ function askedHash(blocking: Array<TermsRow>): string {
   return createHash("sha256").update(JSON.stringify(rows)).digest("hex")
 }
 
-const forbidsCollection = (blocking: Array<TermsRow>) =>
-  blocking.some((r) => r.verdict === FORBIDDEN && r.about.includes(COLLECTION))
+const forbidsCollection = (r: TermsRow) =>
+  r.verdict === FORBIDDEN && r.about.includes(COLLECTION)
 
 /** What is wrong with leaving these subjects out; none when they may be. */
 function withoutProblems(
@@ -240,6 +240,14 @@ export function readTerms(text: string | null, now = new Date()): Terms {
     return broken(["the record must be an object with a rows list"])
 
   const read = json.rows.map((raw, i) => readRow(raw, `rows[${i}]`, now))
+  // Judged on what is written so far: the places still to look in are the
+  // brand's pages, and terms that forbid collection end the looking.
+  const banning = read
+    .filter(([row, wrong]) => wrong.length === 0 && forbidsCollection(row))
+    .map(([row]) => row)
+  if (banning.length > 0)
+    return { ...empty, status: "stop", problems: [], rows: banning }
+
   const rows = read.map(([row]) => row)
   const problems = read.flatMap(([, wrong]) => wrong)
   if (typeof json.public_institution !== "boolean")
@@ -251,11 +259,9 @@ export function readTerms(text: string | null, now = new Date()): Terms {
   const unknown = TERMS_SUBJECTS.filter(
     (s) => !rows.some((r) => r.about.includes(s) && r.verdict !== NOT_FOUND)
   )
-  const stopped = forbidsCollection(blocking)
-  const answer = stopped ? null : keptAnswer(json.answer, blocking)
-  const open = blocking.length > 0 && answer === null ? "ask" : "settled"
+  const answer = keptAnswer(json.answer, blocking)
   return {
-    status: stopped ? "stop" : open,
+    status: blocking.length > 0 && answer === null ? "ask" : "settled",
     problems: [],
     rows,
     blocking,
