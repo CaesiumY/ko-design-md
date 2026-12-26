@@ -66,7 +66,7 @@ Inferred-from-screenshots values (when no public design system exists) are accep
 
 The same applies to a value research cites as `[src:board:…]` — taken from the design board the user approved, with no public URL behind it. There `≈` marks "no public source" rather than an estimate, and the note says which (`≈ 보드 판독 · 공개 출처 없음`). Either way the claim is acceptable without a `[src:N]`, and it must not be given one.
 
-When `source_check_path` is not `"none"`, a value it gives is backed by the rule it quotes, whether or not research.md has it, and cites the page it names. A draft that writes such a value differently is a `block` issue whatever the score; one that still calls it unknown is a `warn`. A decision at `decisions_path` comes first: a draft that follows one instead of the stylesheet is no defect.
+When `source_check_path` is not `"none"`, a value it gives is backed by the rule it quotes, whether or not research.md has it, and cites the address it says to cite (the stylesheet, or the page when the sheet has no address of its own). A draft that writes such a value differently is a `block` issue whatever the score; one that still calls it unknown is a `warn`. A decision at `decisions_path` comes first: a draft that follows one instead of the stylesheet is no defect.
 
 When `decisions_path` is not `"none"`, the draft also follows the decisions the user approved with the design board. A draft that goes against one (carries the option the user did not choose, or leaves out what the chosen option carries) is a `block` issue whatever the score, with the decision's block in `fix`. The decision itself is settled; the reviewer does not weigh it again.
 

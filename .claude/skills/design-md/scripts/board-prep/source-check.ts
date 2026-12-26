@@ -31,11 +31,10 @@ export const AUTHOR_MARKS = [
 // cannot answer it; the English "no published" stays in, as the author writes
 // it for any gap. 가정 is also a household, so it counts as a verb (but for
 // 가정하지, which denies one), before 이다 or standing alone, which takes in
-// "가정 간편식" too, and not before a particle such as 의 or 에서. That and a
-// converted value written with ≈ cost one more look-up each.
+// "가정 간편식" too, and not before a particle such as 의 or 에서.
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
-  /추정/,
+  /추정|판독|공개\s*출처\s*없/,
   /(?<![가-힣])가정(?=$|[^가-힣]|값|치|으로|이[가-힣]|[인일임입]|하(?!지(?!만))|[한할함합해했]|[되된될됨됐돼])/,
   /확인(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)|확인할\s*수\s*없/,
   /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되|하)(?:지는|지도|지|진)\s*(?:않|못)/,
@@ -46,7 +45,15 @@ const MARKS: ReadonlyArray<RegExp> = [
   /알\s*수\s*없|모른다|모름|불명|확실(?:하지|치)\s*않/,
   /\bno (?:published|public|observed)\b|\bnot (?:observed|confirmed|surfaced)\b/i,
 ]
-const isMarked = (text: string) => MARKS.some((mark) => mark.test(text))
+// A colour written beside its conversion, `#00508F` (≈ `oklch(…)`), as the
+// catalog asks, or the other way round: there ≈ is about the rounding, not the
+// value.
+const CONVERTED =
+  /oklch\([^)]*\)[`*)]*\s*[#(]?\s*≈\s*`?#[0-9a-f]{3,8}\b|(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl)a?\([^)]*\))[`*)]*\s*\(?\s*≈\s*`?oklch\([^)]*\)/gi
+const isMarked = (text: string) => {
+  const said = text.replace(CONVERTED, "")
+  return MARKS.some((mark) => mark.test(said))
+}
 
 // The section that lists what is not known: each of its items counts with or
 // without a mark. A package token whose key is undecided is listed there too,
@@ -207,7 +214,7 @@ export interface CheckLine extends MarkedLine {
   result: Result | ""
   /** For 찾음, every value of the line the originals have. */
   found: Array<Evidence>
-  /** Why, for 읽지 못함; what was searched or `chosen:`, for 없음. */
+  /** Why, for 읽지 못함; what was searched, `chosen:` or `not unknown:`, for 없음. */
   note: string
 }
 
@@ -215,6 +222,8 @@ export interface CheckLine extends MarkedLine {
 export interface Original {
   file: string
   urls: Array<string>
+  /** Of those, the ones that serve this very text: what a draft may cite. */
+  published: Array<string>
   pages: Array<string>
   /** The `media` attributes it was linked with, when it always had one. */
   media?: Array<string>
@@ -263,9 +272,16 @@ export function sheetsOfRecords(
       const sheet = sheets.get(row.file) ?? {
         file: row.file,
         urls: [],
+        published: [],
         pages: [],
       }
       if (!sheet.urls.includes(row.url)) sheet.urls.push(row.url)
+      if (
+        row.kind === "file" &&
+        /^https?:/.test(row.url) &&
+        !sheet.published.includes(row.url)
+      )
+        sheet.published.push(row.url)
       if (!sheet.pages.includes(page)) sheet.pages.push(page)
       if (row.media === undefined) always.add(row.file)
       else sheet.media = [...new Set([...(sheet.media ?? []), row.media])]
@@ -498,7 +514,7 @@ function answerProblem(line: CheckLine, input: JudgeInput): string | null {
     case "없음":
       return isText(line.note)
         ? null
-        : "없음 needs in note what you searched for, or chosen: and the choice"
+        : "없음 needs in note what you searched for, or chosen: or not unknown: and why"
     case "":
       return "no result"
     default:
@@ -547,8 +563,15 @@ export function returnReview(
   found: Array<CheckLine>,
   { sheets }: Originals
 ) {
-  const pagesOf = (file: string) =>
-    sheets.find((sheet) => sheet.file === file)?.pages ?? []
+  // Cited by the address whose text has the value: a page that links to its
+  // stylesheet does not have it.
+  const source = (file: string) => {
+    const sheet = sheets.find((original) => original.file === file)
+    const [address] = sheet?.published ?? []
+    return address === undefined
+      ? `Cite the page ${sheet?.pages[0] ?? ""}, and say in its References line that the value is in a stylesheet of that page.`
+      : `Cite the stylesheet ${address}.`
+  }
   return {
     passed: false,
     draft_sha256: draftHash(draft),
@@ -559,7 +582,7 @@ export function returnReview(
         `Line ${line.line}${line.part && ` (${line.part})`} says "${line.text}", but the site's own stylesheet has it.`,
         ...line.found.map(
           ({ value, rule, media, file }) =>
-            `Value \`${value}\`${isText(media) ? `, only under \`${media}\`,` : ""} in the rule \`${rule}\` (${file}), served with ${pagesOf(file).join(", ")}.`
+            `Value \`${value}\`${isText(media) ? `, only under \`${media}\`,` : ""} in the rule \`${rule}\` (${file}). ${source(file)}`
         ),
         ...(isText(line.note) ? [`Note: ${line.note}`] : []),
         "Write the value and drop the mark on what it settles; keep the mark on what is still not known.",

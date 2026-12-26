@@ -134,6 +134,10 @@ describe("markedLines", () => {
     "호버는 확인이 안 된다",
     "호버는 확인 못 했다",
     "굵기는 미확인이다",
+    "포인트 색은 ≈ `oklch(0.62 0.18 250)`",
+    "`#00508F` (≈ `oklch(0.42 0.13 250)`) 는 가정이다",
+    "`#00508F` ≈ `oklch(0.42 0.13 250)` 보드 판독, 공개 출처 없음",
+    "`#00508F` (≈ `oklch(0.42 0.13 250)`), 높이 ≈ 48px",
     "무슨 서체인지 모른다",
     "(no published elevation system; observed shadows are minimal)",
   ])("takes as a mark: %s", (text) => {
@@ -147,6 +151,10 @@ describe("markedLines", () => {
     "가정을 위한 서비스다",
     "이 값을 다른 화면에도 가정하지 않는다",
     "확인 버튼은 파란색이다",
+    "브랜드 블루 `#00508F` (≈ `oklch(0.42 0.13 250)`) [src:3]",
+    "| hovered | #df751f27 ≈ `oklch(0.672 0.159 53 / 0.15)` |",
+    "그늘은 `rgba(0, 0, 0, 0.1)` (≈ oklch(0 0 0 / 0.1))",
+    "sky-600: oklch(0.716 0.165 240)   # ≈ #00AEFF",
     "내용을 확인하지만 닫지는 않는다",
     "화면에서 확인한 값이다",
     "관측한 폭은 375 다",
@@ -165,7 +173,12 @@ const TEXTS: Partial<Record<string, string>> = {
 const sheetText = (file: string) => TEXTS[file] ?? null
 const SHEETS = {
   sheets: [
-    { file: CSS, urls: ["https://a.test/a.css"], pages: ["https://a.test/"] },
+    {
+      file: CSS,
+      urls: ["https://cdn.test/a.css"],
+      published: ["https://cdn.test/a.css"],
+      pages: ["https://a.test/"],
+    },
   ],
   unread: [],
 }
@@ -461,7 +474,12 @@ describe("checkFile", () => {
       ...SHEETS,
       sheets: [
         ...SHEETS.sheets,
-        { file: "board-prep/styles/new.css", urls: [], pages: [] },
+        {
+          file: "board-prep/styles/new.css",
+          urls: [],
+          published: [],
+          pages: [],
+        },
       ],
     }
     expect(
@@ -509,6 +527,7 @@ describe("sheetsOfRecords", () => {
       {
         file: CSS,
         urls: ["https://a.test/a.css"],
+        published: ["https://a.test/a.css"],
         pages: ["https://a.test/", "https://a.test/x"],
       },
     ])
@@ -543,7 +562,7 @@ describe("sheetsOfRecords", () => {
 })
 
 describe("returnReview", () => {
-  it("gives the author one blocking issue per line, with value, rule and page", () => {
+  it("gives the author one blocking issue per line, with value, rule and address", () => {
     const file = filled([{ result: "찾음", found: [FOUND] }])
     const review = returnReview(draftOf(1), judged(file).found, SHEETS)
     expect(review).toMatchObject({
@@ -553,7 +572,25 @@ describe("returnReview", () => {
     expect(review.issues).toHaveLength(1)
     const [issue] = review.issues
     expect(issue).toMatchObject({ severity: "block", section: "## Components" })
-    for (const part of ["부품 0", FOUND.value, FOUND.rule, "https://a.test/"])
+    for (const part of [
+      "부품 0",
+      FOUND.value,
+      FOUND.rule,
+      "Cite the stylesheet https://cdn.test/a.css.",
+    ])
       expect(issue?.fix).toContain(part)
+  })
+
+  it("has a value of a sheet with no address of its own cited to the page", () => {
+    const page = "https://a.test/"
+    const originals = sheetsOfRecords([
+      {
+        requested_url: page,
+        stylesheets: [{ kind: "style", url: page, file: CSS }],
+      },
+    ])
+    const file = filled([{ result: "찾음", found: [FOUND] }], originals)
+    const review = returnReview(draftOf(1), judged(file).found, originals)
+    expect(review.issues[0]?.fix).toContain(`Cite the page ${page}, and say`)
   })
 })
