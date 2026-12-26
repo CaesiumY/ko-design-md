@@ -14,10 +14,13 @@
 //
 // next    prints `NEXT <step> <round>`: review, check, fix-values,
 //         pick-boards, fix-boards, clean (no blocking finding is left) or ask
-//         (MAX_ROUNDS reviews left some; BLOCKING lines name them)
+//         (MAX_ROUNDS reviews left some, or a review left no fewer than the one
+//         before; BLOCKING lines name them, AGENTS says what the last turn ran)
 // check   holds round n's findings against the boards, the ledger and the
-//         cache files, writes the round's `totals` and `axes` into its review
-//         file, copies the ledger and the decisions, and writes
+//         cache files, carries over the findings of the round before but
+//         those the agent `recheck` gave them to saw fixed, writes the
+//         round's `totals` and `axes`
+//         into its review file, copies the ledger and the decisions, and writes
 //         revise-{n}.json and the values call's args revise-{n}-values-args.json;
 //         once revise-{n}.json is written it skips, so the copies stay the
 //         ones made before the values fix
@@ -46,20 +49,32 @@ import { UsageError, entryCache } from "./board-prep/plan"
 import { countRound, listedParts } from "./board-prep/review"
 import {
   boardTargets,
+  carriedFindings,
   changedDecisions,
   changedKeys,
   checkFindings,
   nextStep,
   valueTargets,
 } from "./board-prep/revise"
-import { remainingBlocks, roundStates } from "./board-prep/revise-files"
+import {
+  remainingBlocks,
+  roundStates,
+  standing,
+  standingAfter,
+  turnCost,
+} from "./board-prep/revise-files"
 import type { BoardList } from "./board-prep/board-list"
 import type {
   BoardTarget,
   ReviewFinding,
   ReviewRound,
 } from "./board-prep/revise"
-import type { RoundCheck } from "./board-prep/revise-files"
+import type {
+  BoardValues,
+  ReviewArgs,
+  RoundBoards,
+  RoundCheck,
+} from "./board-prep/revise-files"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -93,6 +108,7 @@ function next(cacheDir: string): number {
   if (step.step === "ask" || step.step === "clean")
     for (const f of remainingBlocks(cacheDir))
       console.log(`${TAG} BLOCKING ${f.id} ${f.board}: ${f.problem}`)
+  if (step.step === "ask") console.log(`${TAG} ${turnCost(cacheDir)}`)
   console.log(`${TAG} NEXT ${step.step} ${step.round}`)
   return 0
 }
@@ -108,10 +124,10 @@ function check(cacheDir: string, round: number): number {
     need(file, "the board is not built")
   const file = json<ReviewRound>(paths.reviewRound(round))
   // `review-args.json` is the last review's work list, this round's.
-  const counts = countRound(
-    file,
-    existsSync(paths.reviewArgs) ? listedParts(json(paths.reviewArgs)) : []
-  )
+  const shards = existsSync(paths.reviewArgs)
+    ? json<ReviewArgs>(paths.reviewArgs)
+    : null
+  const counts = countRound(file, shards && listedParts(shards))
   const drawn: Record<string, string> = {}
   for (const { name } of listedBoards(paths))
     if (existsSync(paths.board(name)))
@@ -121,13 +137,24 @@ function check(cacheDir: string, round: number): number {
     ledger: json(paths.ledger),
     files: filesUnder(cacheDir),
   })
-  const targets = valueTargets(file, kept)
+  const reviewed = file.from !== "user"
+  const recheck = reviewed ? shards?.recheck : undefined
+  const everything = reviewed && shards !== null && recheck === undefined
+  const carried = everything
+    ? []
+    : carriedFindings(standingAfter(cacheDir, round - 1), file, recheck)
+  // The user's round fixes what the user named and nothing left from before.
+  const blocking = carried.filter((f) => f.severity === "block")
+  const targets = valueTargets(file, reviewed ? [...kept, ...blocking] : kept)
   const result: RoundCheck = {
     round,
     from: file.from === "user" ? "user" : "review",
     kept,
+    carried,
     dropped,
-    blocks: kept.filter((f) => f.severity === "block").length,
+    blocks: blocking.length + kept.filter((f) => f.severity === "block").length,
+    // The merging agent is one more.
+    ...(reviewed && shards !== null && { review_agents: shards.agents + 1 }),
     ...targets,
   }
   const before = paths.reviseBefore(round)
@@ -157,7 +184,7 @@ function check(cacheDir: string, round: number): number {
   for (const d of dropped)
     console.log(`${TAG} DROPPED ${d.finding.id}: ${d.reasons.join("; ")}`)
   console.log(
-    `${TAG} KEPT ${kept.length} (block ${result.blocks}), DROPPED ${dropped.length}`
+    `${TAG} KEPT ${kept.length}, CARRIED ${carried.length} (block ${result.blocks} in both), DROPPED ${dropped.length}`
   )
   console.log(
     `${TAG} FIX_LEDGER ${targets.ledger.length > 0 ? "yes" : "no"}, FIX_DECISIONS ${targets.decisions.length > 0 ? "yes" : "no"}`
@@ -187,29 +214,29 @@ function boards(cacheDir: string, round: number): number {
     json(join(before, "decisions.json")),
     json(paths.decisions)
   )
-  const shown = json<{ boards: Record<string, { keys: Array<string> }> }>(
-    paths.boardValues
-  )
+  const shown = json<BoardValues>(paths.boardValues)
   const picked = boardTargets({
     boards: listedBoards(paths),
-    kept: checked.kept,
+    kept: checked.from === "user" ? checked.kept : standing(checked),
     boardKeys: Object.fromEntries(
       Object.entries(shown.boards).map(([name, b]) => [name, b.keys])
     ),
     changed,
     decisionsChanged: decisions.length > 0,
+    blockingOnly: round > 1 && checked.from !== "user",
   })
   write(paths.reviseBoardsArgs(round), {
     ...workflowArgs(cacheDir, round),
     judge_boards: picked.filter((b) => b.tier === "judge"),
     read_boards: picked.filter((b) => b.tier !== "judge"),
   })
-  write(paths.reviseBoards(round), {
+  const fixes: RoundBoards = {
     round,
     changed: changed.changed,
     decisions_changed: decisions,
     boards: picked,
-  })
+  }
+  write(paths.reviseBoards(round), fixes)
   for (const b of picked)
     console.log(
       `${TAG} BOARD ${b.name}: findings ${b.findings.length}, changed keys ${b.changed_keys.length}${b.decisions_changed ? ", decisions" : ""}`

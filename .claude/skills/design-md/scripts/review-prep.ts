@@ -11,7 +11,10 @@
 // `board-src/project/` and, when there is one, the collection marker
 // `{cache}/board-prep/collect/done.json` for the pages' captures. Writes, under
 // `{cache}/board-prep/board-review/`:
-//   review-args.json   the review workflow's work lists (see `reviewShards`)
+//   review-args.json   the review workflow's work lists (see `reviewShards`):
+//                      everything in the first round, then what the round
+//                      before fixed (see `reviewScope`) and the findings left
+//                      there to confirm (see `recheckLists`)
 //   board-values.json  per board, the ledger keys it names and the colours on
 //                      it that are neither in the ledger nor decoration
 //
@@ -31,6 +34,13 @@ import {
   decorationColours,
   reviewShards,
 } from "./board-prep/review"
+import { recheckLists } from "./board-prep/revise"
+import {
+  reviewScope,
+  roundStates,
+  standingAfter,
+} from "./board-prep/revise-files"
+import type { ReviewArgs } from "./board-prep/revise-files"
 import type { BoardList } from "./board-prep/board-list"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -53,17 +63,30 @@ function main(): number {
         `${paths.briefText} has no heading naming (3), the board's decoration colours`
       )
     const marker = join(cacheDir, COLLECT_DIR, DONE_FILE)
-    const shards = reviewShards(
-      list,
-      ledger,
-      existsSync(marker) ? readFileSync(marker, "utf8") : null
-    )
     const boards: Record<string, ReturnType<typeof boardValues>> = {}
     for (const { name } of list.rows.flatMap((row) => row.boards)) {
       const file = paths.board(name)
       if (!existsSync(file))
         throw new UsageError(`${file} is not there; draw the board first`)
       boards[name] = boardValues(readFileSync(file, "utf8"), ledger, decoration)
+    }
+    const last = roundStates(cacheDir).at(-1)
+    const round = last === undefined ? 1 : last.round + (last.fixed ? 1 : 0)
+    const scope = reviewScope(cacheDir, round, boards)
+    const recheck = recheckLists(standingAfter(cacheDir, round - 1), scope, {
+      boards: Object.keys(boards),
+      ledger,
+    })
+    const lists = reviewShards(
+      list,
+      ledger,
+      existsSync(marker) ? readFileSync(marker, "utf8") : null,
+      scope
+    )
+    const shards: ReviewArgs = {
+      ...lists,
+      agents: lists.agents + (recheck.rest.length > 0 ? 1 : 0),
+      recheck,
     }
     mkdirSync(paths.review, { recursive: true })
     write(paths.reviewArgs, shards)

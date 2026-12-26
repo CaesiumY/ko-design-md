@@ -4,7 +4,14 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { boardPaths } from "./board-files"
-import type { ReviewFinding, ReviewRound, RoundState } from "./revise"
+import type { RecheckLists, ReviewScope, ReviewShards } from "./review"
+import type {
+  BoardTarget,
+  ChangedKeys,
+  ReviewFinding,
+  ReviewRound,
+  RoundState,
+} from "./revise"
 
 const ROUND_FILE = /^board-review-(\d+)\.json$/
 
@@ -15,11 +22,41 @@ export interface RoundCheck {
   round: number
   from: "review" | "user"
   kept: Array<ReviewFinding>
+  /** Findings of earlier rounds whose `recheck` agent did not see them fixed. */
+  carried?: Array<ReviewFinding>
   dropped: Array<{ finding: ReviewFinding; reasons: Array<string> }>
+  /** Blocking findings in `kept` and `carried`. */
   blocks: number
+  /** Agents the review ran, the merging agent included; none in a user's round. */
+  review_agents?: number
   ledger: Array<string>
   decisions: Array<string>
 }
+
+/** The boards one round fixed and why, as `revise boards` writes it. */
+export interface RoundBoards {
+  round: number
+  changed: ChangedKeys["changed"]
+  decisions_changed: Array<string>
+  boards: Array<BoardTarget>
+}
+
+/** The review workflow's work lists, as `review-prep` writes them. */
+export interface ReviewArgs extends ReviewShards {
+  /** Without it the review looked at everything, and no finding is carried. */
+  recheck?: RecheckLists
+}
+
+/** Per board, the ledger keys it shows, as `review-prep` writes it. */
+export interface BoardValues {
+  boards: Record<string, { keys: Array<string> }>
+}
+
+/** The findings that stand after a round. */
+export const standing = (check: Pick<RoundCheck, "kept" | "carried">) => [
+  ...check.kept,
+  ...(check.carried ?? []),
+]
 
 /** Every round in the entry cache, in round order. */
 export function roundStates(cacheDir: string): Array<RoundState> {
@@ -49,16 +86,87 @@ export function roundStates(cacheDir: string): Array<RoundState> {
 }
 
 /**
- * The blocking findings the last checked round kept, when the loop ended
- * with some left: what the approval shows at the top.
+ * What the review of a round looks at: the boards the round before fixed, the
+ * values they show and the values that changed. Null, for everything, in the
+ * first round.
  */
-export function remainingBlocks(cacheDir: string): Array<ReviewFinding> {
-  const paths = boardPaths(cacheDir)
+export function reviewScope(
+  cacheDir: string,
+  round: number,
+  shown: BoardValues["boards"]
+): ReviewScope | null {
+  const file = boardPaths(cacheDir).reviseBoards(round - 1)
+  if (!existsSync(file)) return null
+  const fixed = json<RoundBoards>(file)
+  const boards = fixed.boards.map((b) => b.name)
+  return {
+    boards,
+    keys: [
+      ...new Set([
+        ...fixed.changed.map((c) => c.key),
+        ...boards.flatMap((name) => shown[name]?.keys ?? []),
+      ]),
+    ],
+    policy: fixed.decisions_changed.length > 0,
+  }
+}
+
+const lastCheck = (cacheDir: string): RoundCheck | null => {
   const last = roundStates(cacheDir)
     .filter((r) => r.blocks !== null)
     .at(-1)
-  if (last === undefined || last.blocks === 0) return []
-  return json<RoundCheck>(paths.reviseCheck(last.round)).kept.filter(
-    (f) => f.severity === "block"
+  return last === undefined
+    ? null
+    : json<RoundCheck>(boardPaths(cacheDir).reviseCheck(last.round))
+}
+
+/** The findings that stand after a round's check; none before the first. */
+export function standingAfter(
+  cacheDir: string,
+  round: number
+): Array<ReviewFinding> {
+  const file = boardPaths(cacheDir).reviseCheck(round)
+  return existsSync(file) ? standing(json<RoundCheck>(file)) : []
+}
+
+/** The findings that stand after the last checked round, on every board. */
+export function remainingFindings(cacheDir: string): Array<ReviewFinding> {
+  const check = lastCheck(cacheDir)
+  return check === null ? [] : standing(check)
+}
+
+/** The blocking ones: what the approval shows at the top. */
+export const remainingBlocks = (cacheDir: string): Array<ReviewFinding> =>
+  remainingFindings(cacheDir).filter((f) => f.severity === "block")
+
+/**
+ * The agents the last turn of the loop ran, for the user who is asked for one
+ * more: the last review and the fixes before it. Null when the check of that
+ * review kept no count.
+ */
+export function lastTurnAgents(
+  cacheDir: string
+): { review: number; fix: number } | null {
+  const check = lastCheck(cacheDir)
+  if (check?.review_agents === undefined) return null
+  const paths = boardPaths(cacheDir)
+  const before = check.round - 1
+  const values = existsSync(paths.reviseCheck(before))
+    ? json<RoundCheck>(paths.reviseCheck(before))
+    : null
+  const boards = existsSync(paths.reviseBoards(before))
+    ? json<RoundBoards>(paths.reviseBoards(before)).boards.length
+    : 0
+  const called = [values?.ledger, values?.decisions].filter(
+    (ids) => (ids ?? []).length > 0
   )
+  return { review: check.review_agents, fix: called.length + boards }
+}
+
+/** One line on what one more turn costs, in agents. */
+export function turnCost(cacheDir: string): string {
+  const agents = lastTurnAgents(cacheDir)
+  return agents === null
+    ? "AGENTS unknown"
+    : `AGENTS ${agents.review + agents.fix} (review ${agents.review}, fix ${agents.fix})`
 }

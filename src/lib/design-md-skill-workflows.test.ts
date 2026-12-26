@@ -251,6 +251,7 @@ describe("/design-md saved workflows", () => {
       ['"값 정본 대조"', "read"],
       ['"정책 대조"', "deep"],
       ['"화면 품질"', "read"],
+      ['"남은 지적 확인"', "read"],
       ['"지적 합치기"', "read_low"],
     ])
     const lists = Object.keys(
@@ -417,12 +418,21 @@ describe("/design-md saved workflows", () => {
       screen_boards: [],
       screen_captures: {},
       interactive_boards: [],
+      policy: true,
+      recheck: {
+        source: { ci: ["r1-1-a"] },
+        value: { Main: ["r1-3-b"], Open: ["r1-2-c"] },
+        policy: [],
+        visual: {},
+        rest: ["r1-1-f"],
+      },
     }
     const answer = {
       checked: 41,
       confirmed: 40,
       findings: [{ id: "x-01", severity: "warn", problem: "문제" }],
       not_measured: ["대비"],
+      settled: ["r1-3-b"],
       summary: "",
       decisions: [{ id: "dark", same_as_decisions_json: true }],
       missing_decisions: [],
@@ -440,17 +450,25 @@ describe("/design-md saved workflows", () => {
       confirmed: 40,
       not_measured: ["대비"],
       findings: [{ id: "x-01", severity: "warn" }],
+      settled: ["r1-3-b"],
     }
     expect(parts).toEqual([
       { axis: 1, part: "ci", ...seen },
       { axis: 2, part: "Main", ...seen },
       { axis: 3, part: "policy", ...seen, rulings: 1 },
       { axis: 4, part: "Main", ...seen },
+      { axis: 0, part: "recheck", ...seen },
     ])
-    // `revise check` looks for the parts by these names.
-    expect(parts.map(({ axis, part }: PartName) => ({ axis, part }))).toEqual(
+    // `revise check` looks for the parts of the axes by these names.
+    const ofAxes = parts.filter(({ axis }: PartName) => axis !== 0)
+    expect(ofAxes.map(({ axis, part }: PartName) => ({ axis, part }))).toEqual(
       listedParts(lists)
     )
+    // The workflow runs the policy agent unless it is told not to.
+    const untold: typeof lists = JSON.parse(
+      JSON.stringify({ ...lists, policy: undefined })
+    )
+    expect(listedParts(untold)).toEqual(listedParts(lists))
     expect(merge).not.toMatch(/"totals"|"axes"|"pass"|통과/)
     const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
     const shape = /const MERGE_RET = (\{[\s\S]*?\n\})/.exec(source)?.[1]
@@ -459,6 +477,7 @@ describe("/design-md saved workflows", () => {
 
     const lost = await partsOf(null)
     expect(lost.parts.map((p: { failed: boolean }) => p.failed)).toEqual([
+      true,
       true,
       true,
       true,
@@ -476,7 +495,52 @@ describe("/design-md saved workflows", () => {
       { axis: 2, part: "Main", failed: true },
       { axis: 3, part: "policy", failed: true },
       parts[3],
+      parts[4],
     ])
+  })
+
+  it("names to each reviewer the left findings it looks at again", async () => {
+    const lists = {
+      round: 2,
+      source_parts: [{ k: "ci", keys: ["a"], sources: [] }],
+      value_groups: [["Main", "Open"], ["Shape"]],
+      visual_groups: [["Main", "Open"]],
+      policy_boards: [],
+      summary_boards: [],
+      screen_boards: [],
+      interactive_boards: [],
+      recheck: {
+        source: { ci: ["r1-1-a"] },
+        value: { Main: ["r1-3-b"], Open: ["r1-2-c"] },
+        policy: ["r1-3-d"],
+        visual: { Open: ["r1-4-e"] },
+        rest: ["r1-1-f"],
+      },
+    }
+    const calls = await callsOf(BOARD_PREP_REVIEW_WORKFLOW, lists, null)
+    const named = calls
+      .filter((c) => c.label !== "merge")
+      .map((c) => [c.label, c.prompt.match(/r1-\d-[a-f]/g) ?? []])
+    expect(Object.fromEntries(named)).toEqual({
+      "source:ci": ["r1-1-a"],
+      "value:Main+Open": ["r1-3-b", "r1-2-c"],
+      "value:Shape": [],
+      policy: ["r1-3-d"],
+      "visual:Main+Open": ["r1-4-e"],
+      recheck: ["r1-1-f"],
+    })
+  })
+
+  it("runs no policy agent when the decisions did not change", async () => {
+    const lists = reviewShards(
+      { title: "", intro: "", rows: [] },
+      { entries: [] },
+      null,
+      { boards: [], keys: [], policy: false }
+    )
+    const args = { round: 2, ...lists }
+    const calls = await callsOf(BOARD_PREP_REVIEW_WORKFLOW, args, null)
+    expect(calls.map((c) => c.label)).toEqual(["merge"])
   })
 
   // Everything a board script names in the entry cache sits under its
@@ -563,6 +627,13 @@ describe("/design-md saved workflows", () => {
     summary_boards: ["Home"],
     screen_boards: ["Home"],
     interactive_boards: ["Home"],
+    recheck: {
+      source: {},
+      value: {},
+      policy: [],
+      visual: {},
+      rest: ["r1-4-a"],
+    },
     fix_ledger: true,
     fix_decisions: true,
   }

@@ -271,10 +271,18 @@ describe("approve-board.ts", () => {
           other_owners: [],
         })
       )
-      writeFileSync(
-        join(review, "revise-3.json"),
-        JSON.stringify({ round: 3, kept: [block], dropped: [], blocks: 1 })
-      )
+      const checked = {
+        round: 3,
+        kept: [block],
+        carried: [
+          { ...block, id: "r1-4-main-02", severity: "warn", problem: "좁다" },
+        ],
+        dropped: [],
+        blocks: 1,
+        review_agents: 5,
+      }
+      const check = join(review, "revise-3.json")
+      writeFileSync(check, JSON.stringify(checked))
       const asked = run("ask", "--cache", cache)
       expect(asked.status).toBe(4)
       expect(asked.out).toContain(
@@ -284,6 +292,13 @@ describe("approve-board.ts", () => {
         asked.out.indexOf("DECISION")
       )
       expect(asked.out).toContain("한 바퀴 더 / 이대로 승인 / 취소")
+      expect(asked.out).toContain("LEFT warn r1-4-main-02 Main: 좁다")
+      expect(asked.out).toContain("AGENTS 5 (review 5, fix 0)")
+
+      // A check written before the count was kept.
+      const uncounted = { ...checked, review_agents: undefined }
+      writeFileSync(check, JSON.stringify(uncounted))
+      expect(run("ask", "--cache", cache).out).toContain("AGENTS unknown")
 
       const unasked = run("answer", "--cache", cache)
       expect(unasked.status).toBe(4)

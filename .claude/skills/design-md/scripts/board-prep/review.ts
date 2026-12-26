@@ -35,7 +35,9 @@ export interface ReviewShards {
   /** Each screen board's page, captured; relative to the entry cache. */
   screen_captures: Record<string, Array<string>>
   interactive_boards: Array<string>
-  /** Agents one full round runs, the merging agent left out. */
+  /** Whether the policy agent runs. */
+  policy: boolean
+  /** Agents the round runs, the merging agent left out. */
   agents: number
 }
 
@@ -44,16 +46,44 @@ interface LedgerLike {
 }
 
 /**
+ * The findings left from before that an agent of this round confirms as fixed
+ * or leaves, by the agent's axis and what it looks at.
+ */
+export interface RecheckLists {
+  /** By ledger layer. */
+  source: Record<string, Array<string>>
+  /** By artboard, as are the visual ones. */
+  value: Record<string, Array<string>>
+  policy: Array<string>
+  visual: Record<string, Array<string>>
+  /** Blocking ones on no artboard that none of these agents looks at. */
+  rest: Array<string>
+}
+
+/** What a review after a round of fixes looks at: only what the fixes touched. */
+export interface ReviewScope {
+  /** The artboards just fixed. */
+  boards: Array<string>
+  /** The ledger keys that changed and those the fixed boards show. */
+  keys: Array<string>
+  /** The decisions changed. */
+  policy: boolean
+}
+
+/**
  * The review workflow's work lists, from the board list, the ledger and the
- * collection marker's text (null when there is none).
+ * collection marker's text (null when there is none). Without a scope the
+ * review looks at everything, as the first round does.
  */
 export function reviewShards(
   list: BoardList,
   ledger: LedgerLike,
-  markerText: string | null
+  markerText: string | null,
+  scope: ReviewScope | null = null
 ): ReviewShards {
   const parts = new Map<string, SourcePart>()
   for (const entry of ledger.entries) {
+    if (scope !== null && !scope.keys.includes(entry.key)) continue
     const part = parts.get(entry.layer) ?? {
       k: entry.layer,
       keys: [],
@@ -64,9 +94,8 @@ export function reviewShards(
       part.sources.push(entry.source_url)
     parts.set(entry.layer, part)
   }
-  const boards = list.rows
-    .flatMap((row) => row.boards)
-    .sort((a, b) => a.n - b.n)
+  const every = list.rows.flatMap((row) => row.boards).sort((a, b) => a.n - b.n)
+  const boards = every.filter((b) => scope?.boards.includes(b.name) ?? true)
   const names = boards.map((board) => board.name)
   const groups: Array<Array<string>> = []
   for (let i = 0; i < names.length; i += REVIEW_GROUP_SIZE)
@@ -74,11 +103,15 @@ export function reviewShards(
   const ofKind = (kinds: Array<string>) =>
     boards.filter((board) => kinds.includes(board.kind)).map((b) => b.name)
   const source_parts = [...parts.values()]
+  const policy = scope?.policy ?? true
   return {
     source_parts,
     value_groups: groups,
     visual_groups: groups.map((group) => [...group]),
-    policy_boards: ofKind(POLICY_KINDS),
+    // The policy agent reads the decisions and the logo, fixed or not.
+    policy_boards: every
+      .filter((board) => POLICY_KINDS.includes(board.kind))
+      .map((board) => board.name),
     summary_boards: ofKind(SUMMARY_KINDS),
     screen_boards: ofKind(["screen"]),
     screen_captures: Object.fromEntries(
@@ -90,7 +123,8 @@ export function reviewShards(
     interactive_boards: boards
       .filter((b) => b.kind === "components" || b.is_interactive === true)
       .map((b) => b.name),
-    agents: source_parts.length + groups.length * 2 + 1,
+    policy,
+    agents: source_parts.length + groups.length * 2 + (policy ? 1 : 0),
   }
 }
 
@@ -109,6 +143,8 @@ export interface ReviewPart {
   findings?: Array<{ id: string; severity: Severity }> | null
   /** How many choices the policy agent ruled on; no other part has it. */
   rulings?: number
+  /** Findings left from before that this agent saw fixed, by id. */
+  settled?: Array<string>
 }
 
 export interface AxisCount {
@@ -125,7 +161,10 @@ export interface AxisCount {
 
 export interface RoundCounts {
   totals: { findings: number; block: number; warn: number; note: number }
-  /** Left out when the file has no `parts`, as in a user's round. */
+  /**
+   * The axes the round ran. Left out when the file has no `parts`, as in a
+   * user's round.
+   */
   axes?: Array<AxisCount>
 }
 
@@ -152,14 +191,14 @@ const AXIS_NAMES = new Map([
  * axis counts what its own agents found, so a finding two axes made is one in
  * the totals and one in each axis. What was not measured does not pass: the
  * parts are a copy the merging agent made, so a `listed` one that is missing
- * and one without its findings count as failed, and the policy axis fails when
- * the file does not hold as many rulings as its agent made. A finding left
- * out of a part, or a severity, a ruling or a number copied wrong, can go
- * unseen.
+ * and one without its findings count as failed. An axis `listed` leaves out
+ * did not run. The policy axis fails when the file does not hold as many
+ * rulings as its agent made. A finding left out of a part, or a severity, a
+ * ruling or a number copied wrong, can go unseen.
  */
 export function countRound(
   round: CountedRound,
-  listed: Array<PartName> = []
+  listed: Array<PartName> | null = null
 ): RoundCounts {
   const count = (list: Array<{ severity: Severity }>, severity: Severity) =>
     list.filter((f) => f.severity === severity).length
@@ -177,14 +216,15 @@ export function countRound(
   const parts = round.parts.map((part) =>
     Array.isArray(part.findings) ? part : { ...part, failed: true }
   )
-  for (const { axis, part } of listed)
+  for (const { axis, part } of listed ?? [])
     if (!parts.some((p) => p.axis === axis && p.part === part))
       parts.push({ axis, part, failed: true })
   const rulings = round.policy_decisions ?? []
   const sum = (numbers: Array<number | undefined>) =>
     numbers.reduce<number>((total, n) => total + (n ?? 0), 0)
-  const axes = [...AXIS_NAMES].map(([axis, name]): AxisCount => {
+  const axes = [...AXIS_NAMES].flatMap(([axis, name]): Array<AxisCount> => {
     const own = parts.filter((part) => part.axis === axis)
+    if (listed !== null && own.length === 0) return []
     const findings = own.flatMap((part) => part.findings ?? [])
     const blocks = count(findings, "block")
     const measured = own.length > 0 && own.every((part) => !part.failed)
@@ -192,35 +232,40 @@ export function countRound(
       axis !== POLICY_AXIS ||
       (own.every((part) => part.rulings === rulings.length) &&
         rulings.every((d) => d.same_as_decisions_json))
-    return {
-      axis,
-      name,
-      pass: blocks === 0 && measured && agreed,
-      checked: sum(own.map((part) => part.checked)),
-      confirmed: sum(own.map((part) => part.confirmed)),
-      blocks,
-      warns: count(findings, "warn"),
-      notes: count(findings, "note"),
-      not_measured:
-        own.length === 0
-          ? ["갈래 결과 없음"]
-          : own.flatMap((part) =>
-              part.failed
-                ? [`${part.part}: 갈래 실패`]
-                : (part.not_measured ?? [])
-            ),
-    }
+    return [
+      {
+        axis,
+        name,
+        pass: blocks === 0 && measured && agreed,
+        checked: sum(own.map((part) => part.checked)),
+        confirmed: sum(own.map((part) => part.confirmed)),
+        blocks,
+        warns: count(findings, "warn"),
+        notes: count(findings, "note"),
+        not_measured:
+          own.length === 0
+            ? ["갈래 결과 없음"]
+            : own.flatMap((part) =>
+                part.failed
+                  ? [`${part.part}: 갈래 실패`]
+                  : (part.not_measured ?? [])
+              ),
+      },
+    ]
   })
   return { totals, axes }
 }
 
-/** Every agent a round's work lists name, the policy agent included. */
+/** Every agent a round's work lists name. */
 export const listedParts = (
-  shards: Pick<ReviewShards, "source_parts" | "value_groups" | "visual_groups">
+  shards: Pick<
+    ReviewShards,
+    "source_parts" | "value_groups" | "visual_groups" | "policy"
+  >
 ): Array<PartName> => [
   ...shards.source_parts.map(({ k }) => ({ axis: 1, part: k })),
   ...shards.value_groups.map((g) => ({ axis: 2, part: g.join("+") })),
-  { axis: POLICY_AXIS, part: "policy" },
+  ...(shards.policy !== false ? [{ axis: POLICY_AXIS, part: "policy" }] : []),
   ...shards.visual_groups.map((g) => ({ axis: 4, part: g.join("+") })),
 ]
 

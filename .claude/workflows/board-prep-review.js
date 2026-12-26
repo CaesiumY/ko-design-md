@@ -1,7 +1,7 @@
 export const meta = {
   name: "board-prep-review",
   description:
-    "보드 준비 검수 한 회차: 원자료 대조, 값 정본 대조, 정책 대조, 화면 품질의 네 축을 함께 돌리고 지적을 회차별 검수 파일 하나로 합친다",
+    "보드 준비 검수 한 회차: 원자료 대조, 값 정본 대조, 정책 대조, 화면 품질과 남은 지적 확인 가운데 인자의 목록이 부르는 갈래를 함께 돌리고 지적을 회차별 검수 파일 하나로 합친다",
   whenToUse:
     "아트보드를 다 그리고 캔버스에 놓은 뒤, 회차마다 한 번 돈다. 일감 목록은 pnpm board-prep:review-prep 이 쓴 board-prep/board-review/review-args.json 을 메인 대화가 읽어 args 로 넘긴다",
   phases: [
@@ -25,6 +25,12 @@ export const meta = {
     {
       title: "화면 품질",
       detail: "장 몇 장마다 한 명. 렌더 그림을 눈으로 본다",
+      model: "sonnet",
+    },
+    {
+      title: "남은 지적 확인",
+      detail:
+        "장에 속하지 않는 앞 회차의 막는 지적이 있을 때만 한 명. 고쳐졌는지 본다",
       model: "sonnet",
     },
     {
@@ -78,9 +84,17 @@ const RET = {
     confirmed: { type: "number" },
     findings: { type: "array", items: FIND },
     not_measured: { type: "array", items: { type: "string" } },
+    settled: { type: "array", items: { type: "string" } },
     summary: { type: "string" },
   },
-  required: ["checked", "confirmed", "findings", "not_measured", "summary"],
+  required: [
+    "checked",
+    "confirmed",
+    "findings",
+    "not_measured",
+    "settled",
+    "summary",
+  ],
 }
 // 선택지마다의 판정 어휘는 결정 후보 파일과 같다(board-list.ts 의 POLICY_VERDICTS).
 const POLICY_RET = {
@@ -117,6 +131,7 @@ const POLICY_RET = {
     },
     missing_decisions: { type: "array", items: { type: "string" } },
     not_measured: { type: "array", items: { type: "string" } },
+    settled: { type: "array", items: { type: "string" } },
     summary: { type: "string" },
   },
   required: [
@@ -126,8 +141,17 @@ const POLICY_RET = {
     "decisions",
     "missing_decisions",
     "not_measured",
+    "settled",
     "summary",
   ],
+}
+const REST_RET = {
+  type: "object",
+  properties: {
+    settled: { type: "array", items: { type: "string" } },
+    summary: { type: "string" },
+  },
+  required: ["settled", "summary"],
 }
 const MERGE_RET = {
   type: "object",
@@ -144,7 +168,9 @@ const MERGE_RET = {
 // review-args.json 에서: args.source_parts([{ k, keys, sources }]), args.value_groups,
 // args.visual_groups([[장 이름]]), args.policy_boards, args.summary_boards,
 // args.screen_boards, args.interactive_boards([장 이름]),
-// args.screen_captures({ 화면 재현 장 이름: [캡처의 캐시 기준 경로] }).
+// args.screen_captures({ 화면 재현 장 이름: [캡처의 캐시 기준 경로] }),
+// args.policy(정책 대조를 돌릴지), args.recheck({ source, value, visual: { 층이나 장 이름: [지적 id] },
+// policy: [지적 id], rest: [지적 id] }, 앞 회차에서 남아 이번에 다시 볼 지적).
 const D = args.dir
 const R = args.repo
 const N = args.round
@@ -166,6 +192,21 @@ const COMMON = `공통 규칙:
 - id 는 "r${N}-<축 번호>-<머리글자>-<번호>" 꼴(예: r${N}-2-pub-03). 축 번호는 원자료 대조 1, 값 정본 대조 2, 정책 대조 3, 화면 품질 4.
 - 한국어로 쓰고 가운뎃점 문자를 쓰지 않는다. 내장 브라우저는 쓰지 않는다.`
 
+const recheck = args.recheck ?? {}
+const LEFT = `${D}/board-prep/board-review/revise-${N - 1}.json`
+// 앞 회차에서 남은 지적은 맡은 검수자가 고쳐졌다고 답할 때만 닫힌다. 지적이 다른 축이나
+// 고치지 않은 장의 것이어도 사라지지 않게 하려는 것이다.
+const recheckPart = (ids) =>
+  N === 1
+    ? "앞 회차가 없으니 settled 는 빈 배열로 둔다."
+    : `앞 회차에서 남은 지적: ${LEFT} 의 kept 와 carried 배열. 여기 있는 지적은 저절로 이어지므로, 남아 있어도 새 지적으로 다시 내지 않는다.
+${
+  ids.length > 0
+    ? `그 가운데 네가 다시 볼 것: ${ids.join(", ")}. 지적마다 problem 과 fix 를 읽고 지금 파일에서 그 문제가 없어졌는지 직접 확인해, 없어진 것의 id 만 settled 에 넣는다. 남아 있거나 확인하지 못했으면 넣지 않는다.`
+    : "네가 다시 볼 것은 없다. settled 는 빈 배열로 둔다."
+}`
+const ofBoards = (list, group) => group.flatMap((b) => list?.[b] ?? [])
+
 const sourcePrompt = (part) =>
   `너는 디자인 보드 검수의 원자료 대조 담당이다. 맡은 층: ${part.k}. 검수 ${N}회차.
 
@@ -183,7 +224,9 @@ ${COMMON}
 3. 발행 알약을 단 값 가운데 발행물에 없는 것, 원문보다 세게 쓴 것, 슬로건을 꾸밈 문구로 쓴 자리, 화면용 값이 없는 색에 값을 지어 넣은 자리.
 4. 가이드 문장을 한 덩어리 200자 넘게 통째로 옮긴 자리는 warn.
 
-돌려줄 것: checked(본 항목 수), confirmed(원자료와 맞은 수), findings, not_measured(재지 못한 것과 이유), summary(두세 문장).${EXTRA}`
+${recheckPart(recheck.source?.[part.k] ?? [])}
+
+돌려줄 것: checked(본 항목 수), confirmed(원자료와 맞은 수), findings, settled, not_measured(재지 못한 것과 이유), summary(두세 문장).${EXTRA}`
 
 const valuePrompt = (group) =>
   `너는 디자인 보드 검수의 값 정본 대조 담당이다. 맡은 장: ${files(group)}. 검수 ${N}회차.
@@ -203,7 +246,9 @@ ${
     ? `5. 맡은 장에 집계와 결정을 싣는 장(${args.summary_boards.join(", ")})이 있다. 집계 숫자는 tokens.json 의 totals 와 entries 수로 직접 세어 대조하고, 결정과 멈춤 조건은 decisions.json 과 글자로 대조한다(선택지가 빠지거나 추천이 바뀌지 않았는지).`
     : ""
 }
-돌려줄 것: checked(본 key 수), confirmed(짝이 맞은 수), findings, not_measured, summary.${EXTRA}`
+${recheckPart(ofBoards(recheck.value, group))}
+
+돌려줄 것: checked(본 key 수), confirmed(짝이 맞은 수), findings, settled, not_measured, summary.${EXTRA}`
 
 const capturesOf = (name) => {
   const captures = args.screen_captures?.[name] ?? []
@@ -242,7 +287,9 @@ ${
 6. 명세가 요구한 절이 다 있는가. 빠진 것을 이름으로 적는다.
 7. 가운뎃점, 이모지, 영어로 남은 설명 문장, 어색한 한국어.
 
-돌려줄 것: checked(본 장 수), confirmed(문제없던 장 수), findings, not_measured, summary(장마다 한 줄 평).${EXTRA}`
+${recheckPart(ofBoards(recheck.visual, group))}
+
+돌려줄 것: checked(본 장 수), confirmed(문제없던 장 수), findings, settled, not_measured, summary(장마다 한 줄 평).${EXTRA}`
 
 const policyPrompt = `너는 디자인 보드 검수의 정책 대조 담당이다. 검수 ${N}회차. 결정 후보는 사용자에게 묻기 전에 이 대조를 통과해야 한다. 사용자가 고른 선택지가 나중에 정책 위반으로 뒤집히지 않게 하려는 것이다.
 
@@ -268,12 +315,23 @@ ${COMMON}
 4. 결정 목록에 빠진 결정: 정책상 사용자가 정해야 하는데 보드가 묻지 않은 것(예: 한 줄 소개 문구, category, 역할 표 의무 여부).
 5. 보드 내용의 정책 위반: 금지된 사이트를 출처로 쓴 자리, 슬로건 사용, 로고를 자르거나 색을 바꾼 그림.
 
-돌려줄 것: findings, decisions(결정 id 와 선택지마다 verdict, policy_quote, policy_file, same_as_decisions_json), missing_decisions, not_measured, summary. checked 는 판정한 선택지 수, confirmed 는 decisions.json 과 같은 판정의 수.${EXTRA}`
+${recheckPart(recheck.policy ?? [])}
+
+돌려줄 것: findings, settled, decisions(결정 id 와 선택지마다 verdict, policy_quote, policy_file, same_as_decisions_json), missing_decisions, not_measured, summary. checked 는 판정한 선택지 수, confirmed 는 decisions.json 과 같은 판정의 수.${EXTRA}`
+
+const restPrompt = `너는 디자인 보드 검수의 남은 지적 확인 담당이다. 검수 ${N}회차. 새 지적은 내지 않는다.
+
+${COMMON}
+
+캔버스 배치는 ${SRC}/canvas.json 이다. 원자료는 값 정본 항목의 ids 가 가리키는 근거 목록 ${D}/board-prep/ledger/sources.json 의 글과 공개 주소다.
+${recheckPart(recheck.rest ?? [])}
+
+돌려줄 것: settled, summary(남은 것마다 무엇이 남았는지 한 줄).${EXTRA}`
 
 // 답이 없거나 오류로 끝난 갈래도 실패한 갈래로 남긴다. 빠지면 재지 않은 축이 통과로 세어진다.
 const tag = (axis, part) => (r) => ({ axis, part, ...(r || { failed: true }) })
 
-// 네 축을 한꺼번에 띄운다. 축마다 목록이 따로라 parallel 도 따로 부르고,
+// 돌릴 축을 한꺼번에 띄운다. 축마다 목록이 따로라 parallel 도 따로 부르고,
 // 먼저 띄운 쪽을 기다리지 않고 나머지를 띄운 뒤에 모두를 기다린다.
 const sourcing = parallel(
   args.source_parts.map(
@@ -303,15 +361,19 @@ const valuing = parallel(
         .then(tag(2, group.join("+")))
   )
 )
-const policing = agent(policyPrompt, {
-  label: "policy",
-  phase: "정책 대조",
-  ...TIER.deep,
-  agentType: "board-prep-files",
-  schema: POLICY_RET,
-})
-  .catch(() => null)
-  .then(tag(3, "policy"))
+// 결정이 바뀌지 않은 회차에는 정책 대조를 돌리지 않는다.
+const policing =
+  args.policy === false
+    ? null
+    : agent(policyPrompt, {
+        label: "policy",
+        phase: "정책 대조",
+        ...TIER.deep,
+        agentType: "board-prep-files",
+        schema: POLICY_RET,
+      })
+        .catch(() => null)
+        .then(tag(3, "policy"))
 const viewing = parallel(
   args.visual_groups.map(
     (group) => () =>
@@ -326,12 +388,32 @@ const viewing = parallel(
         .then(tag(4, group.join("+")))
   )
 )
+// 장에도, 이번에 보는 층에도 속하지 않는 막는 지적은 따로 한 명이 본다. 축이 아니라 0 으로 적는다.
+const resting =
+  (recheck.rest ?? []).length === 0
+    ? null
+    : agent(restPrompt, {
+        label: "recheck",
+        phase: "남은 지적 확인",
+        ...TIER.read,
+        agentType: "board-prep-web",
+        schema: REST_RET,
+      })
+        .catch(() => null)
+        .then(tag(0, "recheck"))
 const sourced = await sourcing
 const valued = await valuing
 const policy = await policing
 const viewed = await viewing
+const rested = await resting
 
-const results = [...sourced, ...valued, policy, ...viewed]
+const results = [
+  ...sourced,
+  ...valued,
+  ...(policy ? [policy] : []),
+  ...viewed,
+  ...(rested ? [rested] : []),
+]
 const all = results.flatMap((r) =>
   (r.findings || []).map((f) => ({ axis: r.axis, part: r.part, ...f }))
 )
@@ -362,6 +444,7 @@ const parts = results.map((r) =>
           id,
           severity,
         })),
+        settled: r.settled || [],
         ...(r.axis === 3 && { rulings: (r.decisions || []).length }),
       }
 )
@@ -378,7 +461,7 @@ const merged = await agent(
 하는 일:
 1. 같은 자리의 같은 문제를 여러 축이 지적했으면 하나로 묶는다(ids 에 원래 id 를 모두 남긴다). severity 는 가장 센 것을 따른다. 서로 반대되는 지적은 묶지 말고 conflict 에 상대 id 를 적는다.
 2. 지적을 고칠 장(board)별로 모으고, 장마다 block, warn, note 순으로 놓는다. fix_owner 가 tokens, research, main, user-decision 인 것은 장 목록과 따로 other_owners 에 모은다.
-3. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로], "missing_decisions": [], "parts": [위의 갈래별 결과 그대로]}. 이 밖의 칸은 더하지 않고, 수를 세어 적지 않는다. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
+3. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로, 없으면 빈 배열], "missing_decisions": [], "parts": [위의 갈래별 결과 그대로]}. 이 밖의 칸은 더하지 않고, 수를 세어 적지 않는다. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
 쓴 뒤 다시 열어 JSON 으로 읽히는지 확인한다. 이 파일 밖에는 아무것도 쓰지 않는다. 가운뎃점 문자를 쓰지 않는다.${EXTRA}`,
   {
     label: "merge",

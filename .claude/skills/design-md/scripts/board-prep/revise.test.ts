@@ -9,14 +9,17 @@ import {
 import {
   MAX_ROUNDS,
   boardTargets,
+  carriedFindings,
   changedDecisions,
   changedKeys,
   checkFindings,
   nextStep,
+  recheckLists,
   roundFindings,
   valueTargets,
 } from "./revise"
 import type { ListedBoard } from "./board-list"
+import type { ReviewScope } from "./review"
 import type { ReviewFinding, ReviewRound, RoundState } from "./revise"
 
 // A review agent can misread what it checks. Before anything is fixed, each
@@ -204,17 +207,25 @@ describe("checkFindings", () => {
       "color.gray-500과color.본문 이 겹친다",
       "color.gray-500은100%다",
       "color.메인 파랑과 다르다",
-      "color.본문색-2 와 다르다",
-      "color.gray-500@dark 와 다르다",
-      "color.gray-500·본문 과 다르다",
       "(`color.gray-500`) 과 다르다",
       "색.본문과 다르다",
-      "색.없음",
-      "맞다.다음 줄을 본다",
       "color.본문".normalize("NFD"),
     ])("keeps a finding that names a key the ledger holds: %s", (evidence) => {
       expect(reasons(evidence)).toEqual([])
     })
+
+    it.each([
+      "color.본문색-2 와 다르다",
+      "color.gray-500@dark 와 다르다",
+      "color.gray-500·본문 과 다르다",
+      "색.없음",
+      "맞다.다음 줄을 본다",
+    ])(
+      "keeps a finding whose key cannot be told from the sentence: %s",
+      (evidence) => {
+        expect(reasons(evidence)).toEqual([])
+      }
+    )
 
     it.each([
       ["color.없는이름 을 든다", "color.없는이름"],
@@ -332,16 +343,24 @@ describe("checkFindings", () => {
       "틀리다.logo.png 를 본다",
       "logo.png.다음 줄은 맞다",
       "로고-a.png와logo.png를 본다",
-      "홈메인 화면.png 를 본다",
       "logo.png복사.png 를 본다",
-      "로고·logo.png 를 본다",
-      "로고@logo.png 를 본다",
       "그림(logo.png)을 본다",
-      "logo.png-2 를 본다",
-      "logo.png.bak 를 본다",
     ])("keeps a finding that cites a file the cache holds: %s", (evidence) => {
       expect(reasons(evidence)).toEqual([])
     })
+
+    it.each([
+      "홈메인 화면.png 를 본다",
+      "로고·logo.png 를 본다",
+      "로고@logo.png 를 본다",
+      "logo.png-2 를 본다",
+      "logo.png.bak 를 본다",
+    ])(
+      "keeps a finding whose file name cannot be told from the sentence: %s",
+      (evidence) => {
+        expect(reasons(evidence)).toEqual([])
+      }
+    )
 
     it.each([
       ["없는.png를 본다", "없는.png를"],
@@ -471,6 +490,58 @@ describe("changedKeys", () => {
 })
 
 describe("boardTargets", () => {
+  // From the second round on a finding that does not block sends no board back.
+  describe("in a later round", () => {
+    const later = (more: Partial<Parameters<typeof boardTargets>[0]> = {}) =>
+      boardTargets({
+        boards: KB_BOARDS,
+        kept: [],
+        boardKeys: kbBoardKeys(),
+        changed: { changed: [] },
+        decisionsChanged: false,
+        blockingOnly: true,
+        ...more,
+      })
+    const on = (board: string, severity: "block" | "warn" | "note") =>
+      finding({ id: `${board}-${severity}`, board, severity })
+
+    it.each([
+      ["there is no finding", [], []],
+      ["it has only a warn and a note", ["warn", "note"], []],
+      ["it has a blocking finding", ["block"], ["Shape"]],
+    ] as const)("fixes a board when %s", (_, severities, picked) => {
+      const kept = severities.map((severity) => on("Shape", severity))
+      expect(names(later({ kept }))).toEqual(picked)
+    })
+
+    it("fixes only the boards that show a changed value", () => {
+      const changed = {
+        changed: [{ key: "web.desktop.color.surface.f2", f: ["value"] }],
+      }
+      const kept = [on("Shape", "warn")]
+      expect(names(later({ kept, changed }))).toEqual([
+        "ObservedColors",
+        "ScreenDesktop",
+      ])
+    })
+
+    it("fixes only the boards that carry a changed decision", () => {
+      const kept = [on("Shape", "warn")]
+      expect(names(later({ kept, decisionsChanged: true }))).toEqual([
+        "Main",
+        "Open",
+      ])
+    })
+
+    it("hands a board it fixes every finding left on it", () => {
+      const kept = [on("Shape", "note"), on("Shape", "block")]
+      expect(later({ kept })[0]?.findings).toEqual([
+        "Shape-note",
+        "Shape-block",
+      ])
+    })
+  })
+
   it("leaves out only the boards with no finding that show no changed value", () => {
     const picked = boardTargets({
       boards: KB_BOARDS,
@@ -593,6 +664,18 @@ describe("nextStep", () => {
     expect(nextStep(three)).toEqual({ step: "pick-boards", round: 3 })
   })
 
+  it.each([
+    ["as many", 4, "ask"],
+    ["more", 5, "ask"],
+    ["fewer", 3, "fix-values"],
+  ])("goes by whether a round left %s blocking findings", (_, blocks, step) => {
+    const done = { blocks: 4, boardsPicked: true, fixed: true }
+    const rounds = [reviewed(1, done), reviewed(2, { blocks })]
+    expect(nextStep(rounds)).toEqual({ step, round: 2 })
+    const more = [reviewed(1, done), reviewed(2, { blocks, more: true })]
+    expect(nextStep(more)).toEqual({ step: "fix-values", round: 2 })
+  })
+
   // 고치고 다시 at the approval: the user's corrections make a round of their
   // own, and the reviews after it count again from none.
   it("counts the reviews after the user's corrections afresh", () => {
@@ -602,9 +685,108 @@ describe("nextStep", () => {
       reviewed(2, done),
       reviewed(3, { blocks: 0 }),
       reviewed(4, { ...done, user: true }),
-      reviewed(5, { blocks: 2 }),
+      reviewed(5, { blocks: 6 }),
     ]
     expect(nextStep(rounds)).toEqual({ step: "fix-values", round: 5 })
     expect(nextStep(rounds.slice(0, 4))).toEqual({ step: "review", round: 5 })
+  })
+})
+
+// A later review looks only at what the last fixes touched; what it does not
+// look at stands as the round before left it.
+describe("recheckLists", () => {
+  const scope = (more: Partial<ReviewScope> = {}): ReviewScope => ({
+    boards: [],
+    keys: [],
+    policy: false,
+    ...more,
+  })
+  const lists = (more: Partial<ReviewFinding>, seen: ReviewScope | null) =>
+    recheckLists([finding({ id: "x", ...more })], seen, {
+      boards: KB_BOARDS.map((b) => b.name),
+      ledger: kbLedger(),
+    })
+  const none = { source: {}, value: {}, policy: [], visual: {}, rest: [] }
+
+  it("has nothing to look at again in a review of everything", () => {
+    expect(lists({ board: "Shape" }, null)).toEqual(none)
+  })
+
+  it("gives a finding to the agent that looks at its board", () => {
+    const seen = scope({ boards: ["Main"] })
+    const main = { ...none, value: { Main: ["x"] } }
+    expect(lists({ board: "Main" }, seen)).toEqual(main)
+    expect(lists({ board: "Main", axis: 1 }, seen)).toEqual(main)
+    expect(lists({ board: "Main", axis: [2, 4] }, seen)).toEqual(main)
+    expect(lists({ board: "Main", axis: 4 }, seen)).toEqual({
+      ...none,
+      visual: { Main: ["x"] },
+    })
+    expect(lists({ board: "Shape" }, seen)).toEqual(none)
+  })
+
+  // A cropped logo breaks policy on the board, and fixing it changes no
+  // decision, so the policy axis may not run again.
+  it("gives a policy finding to the policy axis, or to its fixed board", () => {
+    const policy = { axis: 3, board: "Open" }
+    const open = scope({ boards: ["Open"] })
+    expect(lists(policy, open)).toEqual({ ...none, value: { Open: ["x"] } })
+    expect(lists(policy, scope({ policy: true }))).toEqual({
+      ...none,
+      policy: ["x"],
+    })
+    const decision = { ...policy, board: "decisions" }
+    expect(lists(decision, open)).toEqual({ ...none, rest: ["x"] })
+  })
+
+  it.each([
+    ["a key of the layer", "color.group.kb-yellow-positive 의 값"],
+    ["no key", "Pantone 130 C"],
+  ])("gives a finding that names %s to its layer's agent", (_, where) => {
+    const layer = { board: "group-ci", axis: 1, where, evidence: "" }
+    const seen = scope({ keys: ["color.group.kb-yellow-positive"] })
+    expect(lists(layer, seen)).toEqual({
+      ...none,
+      source: { "group-ci": ["x"] },
+    })
+  })
+
+  it("gives a block on no artboard that no agent looks at to one of its own", () => {
+    const seen = scope({ boards: ["Main"] })
+    for (const board of ["canvas", "group-ci"]) {
+      const left = { board, where: "Pantone 130 C" }
+      expect(lists(left, seen)).toEqual({ ...none, rest: ["x"] })
+      expect(lists({ ...left, severity: "warn" }, seen)).toEqual(none)
+    }
+  })
+})
+
+describe("carriedFindings", () => {
+  const left = ["a", "b", "c"].map((id) => finding({ id }))
+  const recheck = {
+    source: {},
+    value: { Main: ["a"], Open: ["b"] },
+    policy: [],
+    visual: {},
+    rest: ["c"],
+  }
+  const carried = (parts?: ReviewRound["parts"]) =>
+    ids(carriedFindings(left, { parts }, recheck))
+
+  it("carries what the agent it was given to did not see fixed", () => {
+    const pair = { axis: 2, part: "Main+Open", failed: false }
+    const rest = { axis: 0, part: "recheck", failed: false }
+    expect(carried([{ ...pair, settled: ["a"] }, rest])).toEqual(["b", "c"])
+    expect(carried([pair, { ...rest, settled: ["c"] }])).toEqual(["a", "b"])
+  })
+
+  it("takes no word of an agent the finding was not given to", () => {
+    const other = { axis: 4, part: "Main", failed: false, settled: ["a", "b"] }
+    expect(carried([other])).toEqual(["a", "b", "c"])
+  })
+
+  it("carries everything when no agent answered", () => {
+    expect(carried([{ axis: 2, part: "Main", failed: true }])).toHaveLength(3)
+    expect(carried()).toHaveLength(3)
   })
 })

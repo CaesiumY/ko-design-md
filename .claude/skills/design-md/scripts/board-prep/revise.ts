@@ -6,7 +6,12 @@
 import { JSDOM } from "jsdom"
 import { normalHex } from "./review"
 import type { ListedBoard } from "./board-list"
-import type { ReviewPart, RoundCounts } from "./review"
+import type {
+  RecheckLists,
+  ReviewPart,
+  ReviewScope,
+  RoundCounts,
+} from "./review"
 
 export interface ReviewFinding {
   id: string
@@ -346,6 +351,9 @@ export function checkFindings(
 // research claim the value came from.
 const LEDGER_OWNERS = ["tokens", "research"]
 const POLICY_AXIS = 3
+const VISUAL_AXIS = 4
+// The agent that only looks at left findings again; it makes none.
+const REST_AXIS = 0
 // The kinds that carry the decisions: the decision board and the main board
 // that sums them up.
 const DECISION_KINDS = ["decisions", "main"]
@@ -373,6 +381,83 @@ export function valueTargets(
       .map((f) => f.id),
     decisions,
   }
+}
+
+/**
+ * Who looks again at the findings left from the round before: the agent that
+ * looks at the finding's board, at the ledger layer it is on or names a key
+ * of, or, when the policy axis runs, the policy agent. A blocking finding on
+ * no artboard that none of them looks at (the canvas, a decision that did not
+ * change, a layer not under review) goes to an agent of its own, or no fix
+ * could ever close it. Any other is on no list and stands.
+ */
+export function recheckLists(
+  left: Array<ReviewFinding>,
+  scope: ReviewScope | null,
+  sources: {
+    boards: Array<string>
+    ledger: { entries: Array<{ key: string; layer: string }> }
+  }
+): RecheckLists {
+  const lists: RecheckLists = {
+    source: {},
+    value: {},
+    policy: [],
+    visual: {},
+    rest: [],
+  }
+  if (scope === null) return lists
+  const { entries } = sources.ledger
+  const readKeys = keyReader(entries.map((e) => nfc(e.key)))
+  const layerOf = new Map(entries.map((e) => [nfc(e.key), e.layer]))
+  const layers = new Set(
+    scope.keys.flatMap((key) => layerOf.get(nfc(key)) ?? [])
+  )
+  const put = (list: Record<string, Array<string>>, at: string, id: string) =>
+    (list[at] = [...(list[at] ?? []), id])
+  for (const f of left) {
+    const only = (axis: number) => [f.axis].flat().every((a) => a === axis)
+    if (scope.policy && onAxis(f, POLICY_AXIS)) lists.policy.push(f.id)
+    else if (sources.boards.includes(f.board)) {
+      if (scope.boards.includes(f.board))
+        put(only(VISUAL_AXIS) ? lists.visual : lists.value, f.board, f.id)
+    } else {
+      const { named } = readKeys(nfc(`${f.where}\n${f.evidence}\n${f.board}`))
+      const layer = only(POLICY_AXIS)
+        ? undefined
+        : [...named.map(({ key }) => layerOf.get(key) ?? ""), f.board].find(
+            (name) => layers.has(name)
+          )
+      if (layer !== undefined) put(lists.source, layer, f.id)
+      else if (f.severity === "block") lists.rest.push(f.id)
+    }
+  }
+  return lists
+}
+
+/**
+ * The findings of the round before that still stand: all but those the agent
+ * `recheck` gave them to confirmed as fixed. One it did not answer for stands.
+ */
+export function carriedFindings(
+  left: Array<ReviewFinding>,
+  round: Pick<ReviewRound, "parts">,
+  recheck: RecheckLists | undefined
+): Array<ReviewFinding> {
+  const given = ({ axis, part }: ReviewPart): Array<string> => {
+    const ofBoards = (list: Record<string, Array<string>> = {}) =>
+      part.split("+").flatMap((name) => list[name] ?? [])
+    if (axis === POLICY_AXIS) return recheck?.policy ?? []
+    if (axis === VISUAL_AXIS) return ofBoards(recheck?.visual)
+    if (axis === REST_AXIS) return recheck?.rest ?? []
+    return axis === 1 ? (recheck?.source[part] ?? []) : ofBoards(recheck?.value)
+  }
+  const settled = new Set(
+    (round.parts ?? []).flatMap((p) =>
+      given(p).filter((id) => p.settled?.includes(id))
+    )
+  )
+  return left.filter((f) => !settled.has(f.id))
 }
 
 /** Ledger keys the fix changed, with the fields, as `changed-keys` files. */
@@ -448,11 +533,12 @@ export interface BoardTarget {
 }
 
 /**
- * The artboards to fix, in board order: those a kept finding is on, those
- * showing a ledger key the fix changed, and, when the decisions changed, the
- * boards that carry them. A board with none of these is left as it is; one
- * that shows a changed value is fixed though no finding is on it, or the
- * next review would find it and spend one of the rounds.
+ * The artboards to fix, in board order: those a kept finding is on (with
+ * `blockingOnly`, a blocking one), those showing a ledger key the fix changed,
+ * and, when the decisions changed, the boards that carry them. A board with
+ * none of these is left as it is. One that shows a changed value is fixed
+ * though no finding is on it: the next review looks only at fixed boards, so
+ * the old value would stay on it unseen.
  */
 export function boardTargets(input: {
   boards: Array<ListedBoard>
@@ -461,7 +547,14 @@ export function boardTargets(input: {
   boardKeys: Record<string, Array<string>>
   changed: ChangedKeys
   decisionsChanged: boolean
+  /** From the second round on: a warn or a note alone sends no board back. */
+  blockingOnly?: boolean
 }): Array<BoardTarget> {
+  const sending = new Set(
+    input.kept
+      .filter((f) => !input.blockingOnly || f.severity === "block")
+      .map((f) => f.board)
+  )
   const changed = new Set(input.changed.changed.map((c) => c.key))
   return [...input.boards]
     .sort((a, b) => a.n - b.n)
@@ -481,9 +574,7 @@ export function boardTargets(input: {
     }))
     .filter(
       (t) =>
-        t.findings.length > 0 ||
-        t.changed_keys.length > 0 ||
-        t.decisions_changed
+        sending.has(t.name) || t.changed_keys.length > 0 || t.decisions_changed
     )
 }
 
@@ -498,7 +589,7 @@ export interface RoundState {
   round: number
   /** The user's corrections made the round, not a review. */
   user: boolean
-  /** Blocking findings kept after the check, null before the check. */
+  /** Blocking findings left after the check on every board, null before it. */
   blocks: number | null
   /** The value fixes are over. */
   valuesFixed: boolean
@@ -525,7 +616,8 @@ export type Step = {
 /**
  * What to do next, from the rounds' files. The last round decides: once its
  * check keeps no blocking finding the loop is over; after MAX_ROUNDS reviews
- * since the start or the user's last corrections the user is asked first.
+ * since the start or the user's last corrections, or once a review leaves no
+ * fewer blocking findings than the one before, the user is asked first.
  */
 export function nextStep(rounds: Array<RoundState>): Step {
   const sorted = [...rounds].sort((a, b) => a.round - b.round)
@@ -539,6 +631,8 @@ export function nextStep(rounds: Array<RoundState>): Step {
   if (last.valuesFixed) return { step: "pick-boards", round }
   const lastUser = sorted.map((r) => r.user).lastIndexOf(true)
   const since = sorted.slice(lastUser + 1)
-  if (since.length >= MAX_ROUNDS && !last.more) return { step: "ask", round }
+  const before = since.at(-2)?.blocks ?? Infinity
+  if ((since.length >= MAX_ROUNDS || last.blocks >= before) && !last.more)
+    return { step: "ask", round }
   return { step: "fix-values", round }
 }
