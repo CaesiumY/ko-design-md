@@ -313,6 +313,7 @@ describe("countRound", () => {
     confirmed: 9,
     not_measured: [],
     findings: [],
+    ...(axis === 3 ? { rulings: 1 } : {}),
     ...more,
   })
   const clean = [part(1), part(2), part(3), part(4)]
@@ -416,21 +417,23 @@ describe("countRound", () => {
     const policy_decisions = same.map((same_as_decisions_json) => ({
       same_as_decisions_json,
     }))
-    const counted = countRound(round({ policy_decisions }))
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 2 }), part(4)]
+    const counted = countRound(round({ policy_decisions, parts }))
     expect(passes(counted)).toEqual([true, true, pass, true])
   })
 
-  it.each([["no list"], ["an empty list"]])(
-    "does not pass the policy axis when the file lost its rulings: %s",
-    (kind) => {
-      const policy_decisions = kind === "no list" ? undefined : []
-      const counted = countRound(round({ policy_decisions }))
-      expect(passes(counted)).toEqual([true, true, false, true])
-    }
-  )
+  it.each([
+    ["the list", undefined],
+    ["every ruling", []],
+    ["one ruling", [{ same_as_decisions_json: true }]],
+  ])("does not pass the policy axis when the file lost %s", (_, kept) => {
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 2 }), part(4)]
+    const counted = countRound(round({ policy_decisions: kept, parts }))
+    expect(passes(counted)).toEqual([true, true, false, true])
+  })
 
   it("passes the policy axis when there was nothing to rule on", () => {
-    const parts = [...clean.slice(0, 2), part(3, { checked: 0 }), part(4)]
+    const parts = [...clean.slice(0, 2), part(3, { rulings: 0 }), part(4)]
     const counted = countRound(round({ policy_decisions: [], parts }))
     expect(passes(counted)).toEqual([true, true, true, true])
   })
@@ -446,8 +449,8 @@ describe("countRound", () => {
     expect(counted.axes?.[1]?.not_measured).toEqual(["Open: 갈래 실패"])
   })
 
-  it("counts a part without its findings as a failed one", () => {
-    const parts = [part(1, { findings: undefined }), part(2), part(3), part(4)]
+  it.each([undefined, null])("fails a part whose findings are %s", (lost) => {
+    const parts = [{ ...part(1), findings: lost }, ...clean.slice(1)]
     const counted = countRound(round({ parts }))
     expect(passes(counted)).toEqual([false, true, true, true])
     expect(counted.axes?.[0]?.not_measured).toEqual(["Main: 갈래 실패"])
@@ -480,6 +483,7 @@ describe("countRound", () => {
     const parts = [1, 2, 3, 4].map((axis) =>
       part(axis, {
         findings: all.filter((f) => [f.axis].flat().includes(axis)),
+        ...(axis === 3 ? { rulings: kb.policy_decisions.length } : {}),
       })
     )
     const counts = (list: Array<Record<string, unknown>> = []) =>

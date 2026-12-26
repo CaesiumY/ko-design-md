@@ -362,6 +362,7 @@ const parts = results.map((r) =>
           id,
           severity,
         })),
+        ...(r.axis === 3 && { rulings: (r.decisions || []).length }),
       }
 )
 

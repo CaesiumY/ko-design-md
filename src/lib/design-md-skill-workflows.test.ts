@@ -5,7 +5,10 @@ import { POLICY_VERDICTS } from "../../.claude/skills/design-md/scripts/board-pr
 import { REFUTE_LENSES } from "../../.claude/skills/design-md/scripts/board-prep/bundles"
 import { SCRATCH_DIR } from "../../.claude/skills/design-md/scripts/board-prep/inventory"
 import { PICTURE_TABLE } from "../../.claude/skills/design-md/scripts/board-prep/pictures"
-import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
+import {
+  listedParts,
+  reviewShards,
+} from "../../.claude/skills/design-md/scripts/board-prep/review"
 import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
 import { TERMS_FILE } from "../../.claude/skills/design-md/scripts/board-prep/usage-terms"
 import {
@@ -36,6 +39,7 @@ import {
   workflowScriptName,
 } from "./workflow-script"
 import { WORKFLOW_TIERS } from "./workflow-tiers"
+import type { PartName } from "../../.claude/skills/design-md/scripts/board-prep/review"
 
 // Contract tests for the saved workflows /design-md runs: each name its prose
 // runs has a script that answers to it, and every saved script takes its models
@@ -420,7 +424,7 @@ describe("/design-md saved workflows", () => {
       findings: [{ id: "x-01", severity: "warn", problem: "문제" }],
       not_measured: ["대비"],
       summary: "",
-      decisions: [],
+      decisions: [{ id: "dark", same_as_decisions_json: true }],
       missing_decisions: [],
     }
     const partsOf = async (given: Answer) => {
@@ -440,9 +444,13 @@ describe("/design-md saved workflows", () => {
     expect(parts).toEqual([
       { axis: 1, part: "ci", ...seen },
       { axis: 2, part: "Main", ...seen },
-      { axis: 3, part: "policy", ...seen },
+      { axis: 3, part: "policy", ...seen, rulings: 1 },
       { axis: 4, part: "Main", ...seen },
     ])
+    // `revise check` looks for the parts by these names.
+    expect(parts.map(({ axis, part }: PartName) => ({ axis, part }))).toEqual(
+      listedParts(lists)
+    )
     expect(merge).not.toMatch(/"totals"|"axes"|"pass"|통과/)
     const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
     const shape = /const MERGE_RET = (\{[\s\S]*?\n\})/.exec(source)?.[1]

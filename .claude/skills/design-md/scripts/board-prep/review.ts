@@ -106,7 +106,9 @@ export interface ReviewPart {
   checked?: number
   confirmed?: number
   not_measured?: Array<string>
-  findings?: Array<{ id: string; severity: Severity }>
+  findings?: Array<{ id: string; severity: Severity }> | null
+  /** How many choices the policy agent ruled on; no other part has it. */
+  rulings?: number
 }
 
 export interface AxisCount {
@@ -150,7 +152,9 @@ const AXIS_NAMES = new Map([
  * axis counts what its own agents found, so a finding two axes made is one in
  * the totals and one in each axis. What was not measured does not pass: the
  * parts are a copy the merging agent made, so a `listed` one that is missing
- * and one without its findings count as failed.
+ * and one without its findings count as failed, and the policy axis fails when
+ * the file holds fewer rulings than its agent made. One finding left out of a
+ * part, or a number copied wrong, goes unseen.
  */
 export function countRound(
   round: CountedRound,
@@ -170,7 +174,7 @@ export function countRound(
   }
   if (!Array.isArray(round.parts)) return { totals }
   const parts = round.parts.map((part) =>
-    part.findings === undefined ? { ...part, failed: true } : part
+    Array.isArray(part.findings) ? part : { ...part, failed: true }
   )
   for (const { axis, part } of listed)
     if (!parts.some((p) => p.axis === axis && p.part === part))
@@ -183,16 +187,15 @@ export function countRound(
     const findings = own.flatMap((part) => part.findings ?? [])
     const blocks = count(findings, "block")
     const measured = own.length > 0 && own.every((part) => !part.failed)
-    const checked = sum(own.map((part) => part.checked))
     const agreed =
       axis !== POLICY_AXIS ||
-      ((checked === 0 || rulings.length > 0) &&
+      (own.every((part) => part.rulings === rulings.length) &&
         rulings.every((d) => d.same_as_decisions_json))
     return {
       axis,
       name,
       pass: blocks === 0 && measured && agreed,
-      checked,
+      checked: sum(own.map((part) => part.checked)),
       confirmed: sum(own.map((part) => part.confirmed)),
       blocks,
       warns: count(findings, "warn"),

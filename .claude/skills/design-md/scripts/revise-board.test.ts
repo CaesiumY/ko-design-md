@@ -168,7 +168,7 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
           { id: "r1-2-main-01", severity: "block" },
           { id: "r1-2-main-02", severity: "block" },
         ]),
-        part(3),
+        { ...part(3), rulings: 1 },
         part(4),
       ],
     })
