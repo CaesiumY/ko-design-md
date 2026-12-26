@@ -55,6 +55,7 @@ import {
   checkFindings,
   missingDecisions,
   nextStep,
+  uniqueIds,
   valueTargets,
 } from "./board-prep/revise"
 import {
@@ -136,17 +137,21 @@ function check(cacheDir: string, round: number): number {
   for (const { name } of listedBoards(paths))
     if (existsSync(paths.board(name)))
       drawn[name] = readFileSync(paths.board(name), "utf8")
-  const { kept, dropped } = checkFindings(file, {
+  const checked = checkFindings(file, {
     boards: drawn,
     ledger: json(paths.ledger),
     files: filesUnder(cacheDir),
   })
+  const { dropped } = checked
+  const left = standingAfter(cacheDir, round - 1)
+  const kept = uniqueIds(
+    checked.kept,
+    left.map((f) => f.id)
+  )
   const reviewed = file.from !== "user"
   const recheck = reviewed ? shards?.recheck : undefined
   const everything = reviewed && shards !== null && recheck === undefined
-  const carried = everything
-    ? []
-    : carriedFindings(standingAfter(cacheDir, round - 1), file, recheck)
+  const carried = everything ? [] : carriedFindings(left, file, recheck)
   // The user's round fixes what the user named and nothing left from before.
   const blocking = carried.filter((f) => f.severity === "block")
   const missing = missingDecisions(missingAfter(cacheDir, round - 1), file)

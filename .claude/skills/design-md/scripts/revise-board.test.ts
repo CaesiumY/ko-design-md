@@ -347,6 +347,41 @@ describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
     json(review(`revise-${n}.json`)).missing_decisions
   const policyAnswer = { axis: 3, part: "policy", findings: [], rulings: 0 }
 
+  // The merging agent can copy one finding to each board it is on.
+  it("settles one of two findings with the same id without the other", () => {
+    throughRoundOne(() => ({
+      by_board: {
+        Main: [finding("r1-2-main-01", "Main", "")],
+        Open: [finding("r1-2-main-01", "Open", "")],
+      },
+    }))
+    expect(json(review("review-args.json")).recheck.value).toEqual({
+      Main: ["r1-2-main-01"],
+      Open: ["r1-2-main-01#2"],
+    })
+    put(review("board-review-2.json"), {
+      round: 2,
+      by_board: { Main: [finding("r1-2-main-01", "Main", "")] },
+      other_owners: [],
+      parts: [
+        {
+          axis: 2,
+          part: "Main+Open",
+          failed: false,
+          findings: [],
+          settled: ["r1-2-main-01"],
+        },
+      ],
+    })
+    run("check", "--round", "2")
+    const { carried, kept } = json(review("revise-2.json"))
+    expect(carried).toMatchObject([
+      { id: "r1-2-main-01#2", board: "Open" },
+      { id: "r1-1-type-01" },
+    ])
+    expect(kept).toMatchObject([{ id: "r1-2-main-01#3", board: "Main" }])
+  })
+
   it("looks for a missing decision again until the policy agent finds none", () => {
     throughRoundOne(() => ({ missing_decisions: ["category"] }))
     expect(json(review("revise-1-boards.json")).decisions_changed).toEqual([])

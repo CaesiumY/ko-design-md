@@ -332,18 +332,18 @@ cd "${repo_root}" && pnpm board-prep:revise next --cache "${repo_root}/.claude/c
 `NEXT <할 일> <회차>` 한 줄을 찍는다. 할 일마다 아래를 하고 다시 `next` 를 부른다. 단계마다 `board-review/` 에 파일이 남아, 끊긴 실행을 다시 부르면 끝난 회차와 단계를 건너뛴다.
 
 - **review** — 위 「검수」의 두 걸음(`review-prep` 과 워크플로 `board-prep-review`)을 그 회차로 돈다.
-- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다. 앞 회차에서 남은 지적은, `recheck` 로 그 지적을 맡은 검수자가 고쳐진 것을 보고 `settled` 에 넣은 것만 닫는다. 나머지는 `carried` 로 이어 적고 `KEPT` 줄의 `CARRIED` 로 센다. 사용자의 회차에 사용자가 한 말은 이어 가지 않는다. 그 회차의 수정으로 반영한 것으로 치고, 결과는 승인 화면에서 사용자가 본다. 빠진 결정은 정책 대조가 다시 답할 때까지 남긴다. 같은 때에 검수가 낸 지적(걸러 내기 전)을 세어 회차 파일에 `totals` 와 `axes` 를 적고 `TOTALS`, `AXIS` 줄로 찍는다. 합계는 묶은 뒤의 지적을, 축별 수는 묶기 전 `parts` 를 세므로, 두 축이 함께 짚은 지적은 합계에 한 번, 축마다 한 번 든다. 통과 기준은 `.claude/skills/design-md/scripts/board-prep/review.ts` 의 `countRound` 에 있고, 재지 않은 것은 통과가 아니다. `parts` 는 합치기 에이전트가 옮겨 적은 사본이라, 갈래 안의 지적 하나를 빠뜨리거나 심각도, `checked`, `confirmed` 를 잘못 옮긴 것, `policy_decisions` 의 판정을 뒤집어 옮긴 것은 알아내지 못한다. `axes` 는 이번 검수가 낸 지적만 센다. 이어진 지적은 들지 않는다. 고리와 승인은 이 통과가 아니라 남은 막는 지적의 수로 정한다. 사용자의 회차에는 축이 없어 합계만 적는다. 검수 회차인데 `parts` 가 없으면 `NO_PARTS` 를 찍고 축별 수는 세지 않는다.
-- **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 값 정본 수정과 결정 수정이 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise values --cache … --round <n>` 으로 값 수정을 닫는다. 끊긴 실행을 다시 불러도 값 수정을 되풀이하지 않게 하는 표지다.
+- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다. 앞 회차에서 남은 지적은, `recheck` 로 그 지적을 맡은 검수자가 고쳐진 것을 보고 `settled` 에 넣은 것만 닫는다. 나머지는 `carried` 로 이어 적고 `KEPT` 줄의 `CARRIED` 로 센다. 지적은 id 로 닫으므로, 새 지적의 id 가 다른 지적과 겹치면 `#2` 처럼 번호를 붙여 `kept` 에 적는다. 사용자의 회차에 사용자가 한 말은 이어 가지 않는다. 그 회차의 수정으로 반영한 것으로 치고, 결과는 승인 화면에서 사용자가 본다. 빠진 결정은 정책 대조가 다시 답할 때까지 남긴다. 같은 때에 검수가 낸 지적(걸러 내기 전)을 세어 회차 파일에 `totals` 와 `axes` 를 적고 `TOTALS`, `AXIS` 줄로 찍는다. 합계는 묶은 뒤의 지적을, 축별 수는 묶기 전 `parts` 를 세므로, 두 축이 함께 짚은 지적은 합계에 한 번, 축마다 한 번 든다. 통과 기준은 `.claude/skills/design-md/scripts/board-prep/review.ts` 의 `countRound` 에 있고, 재지 않은 것은 통과가 아니다. `parts` 는 합치기 에이전트가 옮겨 적은 사본이라, 갈래 안의 지적 하나를 빠뜨리거나 심각도, `checked`, `confirmed` 를 잘못 옮긴 것, `policy_decisions` 의 판정을 뒤집어 옮긴 것은 알아내지 못한다. `axes` 는 이번 검수가 낸 지적만 센다. 이어진 지적은 들지 않는다. 고리와 승인은 이 통과가 아니라 남은 막는 지적의 수로 정한다. 사용자의 회차에는 축이 없어 합계만 적는다. 검수 회차인데 `parts` 가 없으면 `NO_PARTS` 를 찍고 축별 수는 세지 않는다.
+- **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 참인 쪽의 수정이 돌고, 둘 다 참이면 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise values --cache … --round <n>` 으로 값 수정을 닫는다. 끊긴 실행을 다시 불러도 값 수정을 되풀이하지 않게 하는 표지다.
 - **pick-boards** — `pnpm board-prep:revise boards --cache … --round <n>` 이 고치기 전 사본과 지금 파일을 맞대 바뀐 값과 결정을 가리고 고칠 장을 고른다. 사본은 `check` 가 처음 돌 때 한 번만 뜬다. 같은 회차에 `check` 를 다시 부르면 `CHECK_SKIPPED` 를 찍고 아무것도 하지 않는다.
 - **fix-boards** — `revise-{n}-boards-args.json` 을 그대로 인자로 수정 워크플로를 부른다. 고를 장마다 한 명이 함께 돈다. 등급은 장 목록의 등급 열대로라 그릴 때와 같은 모델이다. 끝나면 `pnpm board-prep:place-canvas` 를 다시 돌려 높이가 바뀐 장의 자리를 맞추고, `pnpm board-prep:revise done --cache … --round <n>` 으로 회차를 닫는다.
 - **clean** — 이어진 것까지 남은 막는 지적이 없다. `warn` 과 `note` 는 남을 수 있고 승인 화면이 보인다. 고리를 끝내고 게시로 간다.
-- **ask** — 검수를 3회(`MAX_ROUNDS`) 돌고도 막는 지적이 남았거나, 막는 지적이 앞 검수보다 줄지 않았다. 줄지 않는 고리는 한 번 더 돌아도 같은 값을 쓰기 때문이다. 고리를 멈추고 게시로 간다. 남은 지적은 `BLOCKING` 줄로, 직전 한 바퀴가 돌린 에이전트 수는 `AGENTS` 줄로 찍히고, 승인 화면이 맨 위에 다시 보이며 "한 바퀴 더 / 이대로 승인 / 취소"를 함께 묻는다(아래 「보드 승인」). "한 바퀴 더"면 `pnpm board-prep:revise more --cache … --round <n>` 을 부르고 고리로 돌아온다.
+- **ask** — 검수를 3회(`MAX_ROUNDS`) 돌고도 막는 지적이 남았거나, 막는 지적이 앞 검수보다 줄지 않았다(사용자의 회차가 있었으면 둘 다 그 뒤의 검수부터 본다). 줄지 않는 고리는 한 번 더 돌아도 같은 값을 쓰기 때문이다. 고리를 멈추고 게시로 간다. 남은 막는 지적은 `BLOCKING` 줄로, 직전 한 바퀴가 돌린 에이전트 수는 `AGENTS` 줄로 찍히고, 승인 화면이 맨 위에 다시 보이며 "한 바퀴 더 / 이대로 승인 / 취소"를 함께 묻는다(아래 「보드 승인」). "한 바퀴 더"면 `pnpm board-prep:revise more --cache … --round <n>` 을 부르고 고리로 돌아온다.
 
 ```js
 Workflow({ name: "board-prep-revise", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", round: 1, today: "<YYYY-MM-DD>", fix_ledger: true, fix_decisions: false, judge_boards: [], read_boards: [] } })
 ```
 
-인자는 손으로 짓지 않는다. `revise` 명령이 쓴 인자 파일을 읽어 그대로 넘긴다. 워크플로는 파일을 읽지 못하고, 고칠 장은 값 정본과 결정을 고친 뒤에야 정해지므로 한 회차에 두 번 부른다. 지적의 글은 인자에 싣지 않고, 고치는 에이전트가 `revise-{n}.json` 에서 id 로 찾아 읽는다.
+인자는 손으로 짓지 않는다. `revise` 명령이 쓴 인자 파일을 읽어 그대로 넘긴다. 워크플로는 파일을 읽지 못하고, 고칠 장은 값 정본과 결정을 고친 뒤에야 정해지므로 한 회차에 두 번까지 부른다. 지적의 글은 인자에 싣지 않고, 고치는 에이전트가 `revise-{n}.json` 에서 id 로 찾아 읽는다.
 
 **원문과 맞대기.** 스크립트가 지적마다 아래를 보고, 하나라도 어긋나면 그 지적을 걸러 낸다. 사용자의 "고치고 다시"로 생긴 회차는 맞대지 않는다.
 
@@ -354,9 +354,9 @@ Workflow({ name: "board-prep-revise", args: { dir: "<repo_root>/.claude/cache/de
 
 이름을 어디서 끊고 무엇을 남기는지는 `.claude/skills/design-md/scripts/board-prep/revise.ts` 가 정하고(`keyReader`, `missingFiles`, `propTexts`), 경우마다의 판정은 같은 폴더의 `revise.test.ts` 표에 있다.
 
-걸러 낸 지적도 `revise-{n}.json` 의 `dropped` 에 남는다. 진짜 결함이었어도 다음 회차의 검수는 고친 장만 보므로, 고치지 않은 장의 것은 다시 잡히지 않는다.
+걸러 낸 지적도 `revise-{n}.json` 의 `dropped` 에 남는다. 진짜 결함이었어도, 다음 회차의 검수가 보지 않는 장의 것이면 다시 잡히지 않을 수 있다.
 
-**고칠 것 고르기.** 값 정본은 고칠 지적(이번 검수에서 남은 지적과, 이어진 막는 지적. 사용자의 회차는 사용자가 짚은 것만) 가운데 `fix_owner` 가 `tokens` 나 `research` 인 것이 있을 때, 결정 후보는 고칠 지적에 정책 대조(축 3)의 것이 있거나 빠진 결정이 남았을 때만 고친다. 아트보드는 첫 회차에는 남은 지적이 있는 장, 다음 회차부터는 막는 지적이 있는 장을 고른다. 여기에 값 정본 수정으로 바뀐 key 를 싣는 장(`board-values.json` 의 `keys`), 결정이 바뀌었으면 결정을 싣는 장(결정, 대표)을 더한다. 사용자의 "고치고 다시" 회차는 사용자가 짚은 장을 고른다. 다음 회차부터 고르지 않은 장의 `warn` 과 `note` 는 승인 화면에 보인다. 그 밖의 장은 고치지 않는다. 바뀐 값을 싣는 장을 빼면, 다음 검수는 고친 장만 보므로 옛 값이 그 장에 그대로 남는다.
+**고칠 것 고르기.** 값 정본은 고칠 지적(이번 검수에서 남은 지적과, 이어진 막는 지적) 가운데 `fix_owner` 가 `tokens` 나 `research` 인 것이 있을 때, 결정 후보는 고칠 지적에 정책 대조(축 3)의 것이 있거나 빠진 결정이 남았을 때만 고친다. 사용자의 회차에는 둘 다 고치지 않고 아트보드만 고친다. 빠진 결정은 다음 검수로 남는다. 아트보드는 첫 회차에는 남은 지적이 있는 장, 다음 회차부터는 막는 지적이 있는 장을 고른다. 여기에 값 정본 수정으로 바뀐 key 를 싣는 장(`board-values.json` 의 `keys`), 결정이 바뀌었으면 결정을 싣는 장(결정, 대표)을 더한다. 사용자의 "고치고 다시" 회차는 사용자가 짚은 장을 고른다. 다음 회차부터 고르지 않은 장의 `warn` 과 `note` 는 승인 화면에 보인다. 그 밖의 장은 고치지 않는다. 바뀐 값을 싣는 장을 빼면, 다음 검수가 그 장을 보지 않아 옛 값이 그대로 남을 수 있다.
 
 값 정본 수정은 층 파일(`ledger/layer-*.json`)을 고치고 `pnpm board-prep:ledger check --again` 으로 다시 합치고 대조한다. 고친 값은 그 항목의 근거 글에 있어야 한다. 원자료에서 다시 본 값이 근거 목록에 없으면 고치지 않고 그 지적을 남긴다. 결정 수정은 결정 후보를 고치고 `pnpm board-prep:board-list` 로 다시 검사한다.
 

@@ -437,8 +437,7 @@ export function recheckLists(
 
 /**
  * The findings of the round before that still stand: all but those the agent
- * `recheck` gave them to confirmed as fixed. One it did not answer for stands,
- * and so does an id given to two agents until both confirm it.
+ * `recheck` gave them to confirmed as fixed. One it did not answer for stands.
  */
 export function carriedFindings(
   left: Array<ReviewFinding>,
@@ -453,15 +452,29 @@ export function carriedFindings(
     if (axis === REST_AXIS) return recheck?.rest ?? []
     return axis === 1 ? (recheck?.source[part] ?? []) : ofBoards(recheck?.value)
   }
-  const asked = (round.parts ?? []).map((p) => ({
-    ids: given(p),
-    settled: p.settled ?? [],
-  }))
-  return left.filter((f) => {
-    const answers = asked.filter((a) => a.ids.includes(f.id))
-    return !(
-      answers.length > 0 && answers.every((a) => a.settled.includes(f.id))
+  const settled = new Set(
+    (round.parts ?? []).flatMap((p) =>
+      given(p).filter((id) => p.settled?.includes(id))
     )
+  )
+  return left.filter((f) => !settled.has(f.id))
+}
+
+/**
+ * The findings with a mark on each id that `taken` or a finding before it
+ * holds. A finding is closed by its id, and the merging agent can give two
+ * the same one.
+ */
+export function uniqueIds(
+  findings: Array<ReviewFinding>,
+  taken: Array<string>
+): Array<ReviewFinding> {
+  const seen = new Set(taken)
+  return findings.map((f) => {
+    let id = f.id
+    for (let n = 2; seen.has(id); n++) id = `${f.id}#${n}`
+    seen.add(id)
+    return { ...f, id }
   })
 }
 
