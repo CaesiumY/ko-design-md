@@ -304,17 +304,17 @@ export function mergeWarnings(
 /** How one run over one base ended. */
 interface PremergeOutcome {
   code: number
-  /** What is left to print. */
+  /** What it concluded, not printed yet. */
   lines: Array<string>
   /**
    * The line saying the base moved, when that alone kept the run from passing;
    * null for a pass and for every other failure.
    */
-  onlyMoved: string | null
+  movedOnlyLine: string | null
 }
 
 /** A run that stopped before the gates, having printed why. */
-const STOPPED: PremergeOutcome = { code: 1, lines: [], onlyMoved: null }
+const STOPPED: PremergeOutcome = { code: 1, lines: [], movedOnlyLine: null }
 
 /**
  * What the run concluded, as the lines to print last and the exit code.
@@ -356,14 +356,14 @@ export function premergeVerdict(r: {
     if (moved) {
       lines.push(`${movedLine} 고친 뒤 다시 돌리면 새 기준으로 본다.`)
     }
-    return { code: r.gates === null ? 1 : r.gates, lines, onlyMoved: null }
+    return { code: r.gates === null ? 1 : r.gates, lines, movedOnlyLine: null }
   }
   if (!r.restored) {
     lines.push(
       `${TAG} 검사는 통과했지만 작업 트리를 되돌리지 못했다. ` +
         "위 안내대로 되돌린 뒤 다시 돌려라."
     )
-    return { code: 1, lines, onlyMoved: null }
+    return { code: 1, lines, movedOnlyLine: null }
   }
   if (r.remote === null) {
     lines.push(
@@ -371,13 +371,13 @@ export function premergeVerdict(r: {
         ` \`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
         "확인하거나 다시 돌려라."
     )
-    return { code: 1, lines, onlyMoved: null }
+    return { code: 1, lines, movedOnlyLine: null }
   }
   if (moved) {
     lines.push(
       `${movedLine} 이 결과는 낡았으니 \`pnpm gates:premerge\` 를 다시 돌려라.`
     )
-    return { code: 1, lines, onlyMoved: movedLine }
+    return { code: 1, lines, movedOnlyLine: movedLine }
   }
   lines.push(
     `${TAG} 통과: 기준(${r.base.ref} = ${r.tested})을 합친 상태에서 검사를 모두 통과했고, ` +
@@ -385,10 +385,10 @@ export function premergeVerdict(r: {
     ...changeLines(r.changes),
     `${TAG} 검사한 커밋만 머지되게 하려면: gh pr merge --match-head-commit ${r.head}`
   )
-  return { code: 0, lines, onlyMoved: null }
+  return { code: 0, lines, movedOnlyLine: null }
 }
 
-// One more than the most runs a PR has needed so far, which was four.
+// A base that moves every run has to end in a failure, not a loop that looks hung.
 const MAX_RUNS = 5
 
 /**
@@ -405,13 +405,13 @@ export function runPremerge(
 ): number {
   const runs = args.retry ? MAX_RUNS : 1
   for (let run = 1; ; run++) {
-    const { code, lines, onlyMoved } = runOnce(args, io, out)
-    if (onlyMoved === null || run >= runs) {
+    const { code, lines, movedOnlyLine } = runOnce(args, io, out)
+    if (movedOnlyLine === null || run >= runs) {
       for (const line of lines) out(line)
       return code
     }
     out(
-      `${onlyMoved} 새 기준으로 처음부터 다시 검사한다` +
+      `${movedOnlyLine} 새 기준으로 처음부터 다시 검사한다` +
         `(${run + 1}번째, 많아야 ${runs}번).`
     )
   }
@@ -590,6 +590,6 @@ function runOnce(
     changes,
   })
   // Down here rather than before the gates, whose output would bury it.
-  const warnings = mergeWarnings(io.branchMerges(tested, head))
-  return { ...verdict, lines: [...warnings, ...verdict.lines] }
+  for (const line of mergeWarnings(io.branchMerges(tested, head))) out(line)
+  return verdict
 }

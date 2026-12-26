@@ -623,6 +623,19 @@ describe("runPremerge", () => {
       expect(text.split("--match-head-commit")).toHaveLength(2)
     })
 
+    it("runs once without the option, and says nothing of another run", () => {
+      const { code, calls, text } = movingHarness(1, {}, false)
+      expect(code).toBe(1)
+      expect(calls).toEqual([
+        "fetch",
+        `merge ${sha(1)}`,
+        `gates --base ${sha(1)}`,
+        "abort",
+      ])
+      expect(text).toContain("이 결과는 낡았으니")
+      expect(text).not.toContain("다시 검사한다")
+    })
+
     it("gives up after five runs, with the words and code of a run without it", () => {
       const { code, calls, out, text } = movingHarness(9)
       expect(code).toBe(1)
@@ -641,9 +654,21 @@ describe("runPremerge", () => {
 
     it("runs once when anything but the base stopped it, though the base moved too", () => {
       let aborted = false
+      let conflicted = false
       const stops: Record<string, Partial<PremergeIo>> = {
         "failing gates": { gates: () => 3 },
-        "a conflict": { merge: () => false, conflicts: () => ["a.ts"] },
+        "a conflict": {
+          merge: () => {
+            conflicted = true
+            return false
+          },
+          mergeHead: () => (conflicted ? sha(1) : null),
+          conflicts: () => ["a.ts"],
+          abortMerge: () => {
+            conflicted = false
+            return true
+          },
+        },
         "no review record": {
           localReview: () => ({ pull: 7, reviewed: null, misplaced: false }),
         },
