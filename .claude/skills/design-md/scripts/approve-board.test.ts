@@ -13,6 +13,8 @@ import {
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
+import { TERMS_FILE } from "./board-prep/usage-terms"
+import { answeredPictures } from "./board-prep/usage-terms-fixture"
 
 // The board approval, run as the skill runs it on an entry cache holding a
 // built board of one artboard and two decisions.
@@ -97,6 +99,17 @@ describe("approve-board.ts", () => {
       const again = run("ask", "--cache", cache)
       expect(again.status).toBe(4)
       expect(again.out).toContain("STALE")
+    },
+    CLI_TIMEOUT
+  )
+
+  it(
+    "says the page captures were left out, not lost, when the terms are why",
+    () => {
+      writeFileSync(join(cache, TERMS_FILE), answeredPictures(["그림"]))
+      expect(run("ask", "--cache", cache).out).toContain("LEFT_OUT")
+      rmSync(join(cache, TERMS_FILE))
+      expect(run("ask", "--cache", cache).out).not.toContain("LEFT_OUT")
     },
     CLI_TIMEOUT
   )

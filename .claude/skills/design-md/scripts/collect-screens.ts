@@ -29,7 +29,7 @@
 //   2  a bad call
 //   3  no browser, and nothing written
 //   4  stopped, and done.json not written
-//   5  usage terms not settled, and no page opened
+//   5  usage terms not settled or forbidding collection, and no page opened
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"

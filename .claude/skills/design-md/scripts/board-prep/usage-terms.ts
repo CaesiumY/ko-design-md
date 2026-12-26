@@ -35,13 +35,15 @@ export const TERMS_SUBJECTS = [
   "자동 수집",
 ] as const
 
+const COLLECTION = "자동 수집"
 // An entry cannot be made without its logo and colours, and many steps open the
 // brand's pages, so a user who leaves one out is stopping, not going on.
-export const TERMS_NEEDED: ReadonlyArray<string> = ["로고", "색", "자동 수집"]
+export const TERMS_NEEDED: ReadonlyArray<string> = ["로고", "색", COLLECTION]
 
 const NOT_FOUND = "찾지 못함"
 export const TERMS_VERDICTS = ["가능", "조건부", "금지", NOT_FOUND] as const
-const BLOCKING: ReadonlyArray<string> = ["조건부", "금지"]
+const FORBIDDEN = "금지"
+const BLOCKING: ReadonlyArray<string> = ["조건부", FORBIDDEN]
 
 export interface TermsRow {
   place: string
@@ -68,9 +70,10 @@ export interface Terms {
   /**
    * `missing`: no record. `broken`: it does not read, or leaves something out
    * (`problems`). `ask`: rows forbid or condition a use, and the user has not
-   * answered for them as they stand. `settled`: collection may start.
+   * answered for them as they stand. `stop`: a row forbids automated
+   * collection, which no answer opens. `settled`: collection may start.
    */
-  status: "missing" | "broken" | "ask" | "settled"
+  status: "missing" | "broken" | "ask" | "stop" | "settled"
   problems: Array<string>
   rows: Array<TermsRow>
   /** The 금지 and 조건부 rows. */
@@ -87,11 +90,16 @@ const textOf = (v: unknown) => (typeof v === "string" ? v.trim() : "")
 
 const isIn = (list: ReadonlyArray<string>, v: string) => list.includes(v)
 
-function isDay(day: string): boolean {
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** A calendar day no later than now, with a day's room for time zones. */
+function isPastDay(day: string, now: Date): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false
   const date = new Date(`${day}T00:00:00Z`)
   return (
-    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === day &&
+    date.getTime() <= now.getTime() + DAY_MS
   )
 }
 
@@ -104,7 +112,11 @@ function isWebAddress(url: string): boolean {
 }
 
 /** One row as read, with what is wrong with it. */
-function readRow(raw: unknown, at: string): [TermsRow, Array<string>] {
+function readRow(
+  raw: unknown,
+  at: string,
+  now: Date
+): [TermsRow, Array<string>] {
   const r = isObject(raw) ? raw : {}
   const row: TermsRow = {
     place: textOf(r.place),
@@ -126,8 +138,10 @@ function readRow(raw: unknown, at: string): [TermsRow, Array<string>] {
     problems.push(`${at}: about must list some of ${TERMS_SUBJECTS.join(", ")}`)
   if (!isIn(TERMS_VERDICTS, row.verdict))
     problems.push(`${at}: verdict must be one of ${TERMS_VERDICTS.join(", ")}`)
-  if (!isDay(row.read_on))
-    problems.push(`${at}: read_on must be the day it was read, YYYY-MM-DD`)
+  if (!isPastDay(row.read_on, now))
+    problems.push(
+      `${at}: read_on must be the day it was read, YYYY-MM-DD, not a later one`
+    )
   if (row.verdict === NOT_FOUND) {
     if (row.note === "")
       problems.push(`${at}: ${NOT_FOUND} needs a note saying where you looked`)
@@ -171,6 +185,9 @@ function askedHash(blocking: Array<TermsRow>): string {
   return createHash("sha256").update(JSON.stringify(rows)).digest("hex")
 }
 
+const forbidsCollection = (blocking: Array<TermsRow>) =>
+  blocking.some((r) => r.verdict === FORBIDDEN && r.about.includes(COLLECTION))
+
 /** What is wrong with leaving these subjects out; none when they may be. */
 function withoutProblems(
   without: Array<string>,
@@ -205,7 +222,7 @@ function keptAnswer(
 }
 
 /** The record's text (null when there is no file), read and judged. */
-export function readTerms(text: string | null): Terms {
+export function readTerms(text: string | null, now = new Date()): Terms {
   const empty = { rows: [], blocking: [], unknown: [], answer: null }
   if (text === null) return { status: "missing", problems: [], ...empty }
   const broken = (problems: Array<string>): Terms => ({
@@ -222,7 +239,7 @@ export function readTerms(text: string | null): Terms {
   if (!isObject(json) || !Array.isArray(json.rows))
     return broken(["the record must be an object with a rows list"])
 
-  const read = json.rows.map((raw, i) => readRow(raw, `rows[${i}]`))
+  const read = json.rows.map((raw, i) => readRow(raw, `rows[${i}]`, now))
   const rows = read.map(([row]) => row)
   const problems = read.flatMap(([, wrong]) => wrong)
   if (typeof json.public_institution !== "boolean")
@@ -234,9 +251,11 @@ export function readTerms(text: string | null): Terms {
   const unknown = TERMS_SUBJECTS.filter(
     (s) => !rows.some((r) => r.about.includes(s) && r.verdict !== NOT_FOUND)
   )
-  const answer = keptAnswer(json.answer, blocking)
+  const stopped = forbidsCollection(blocking)
+  const answer = stopped ? null : keptAnswer(json.answer, blocking)
+  const open = blocking.length > 0 && answer === null ? "ask" : "settled"
   return {
-    status: blocking.length > 0 && answer === null ? "ask" : "settled",
+    status: stopped ? "stop" : open,
     problems: [],
     rows,
     blocking,
@@ -258,6 +277,8 @@ export function termsWithAnswer(
   const terms = readTerms(text)
   if (terms.status === "missing" || terms.status === "broken")
     throw new Error(`there is no readable record to answer (${terms.status})`)
+  if (terms.status === "stop")
+    throw new Error(`stop: the terms forbid ${COLLECTION}`)
   if (terms.blocking.length === 0)
     throw new Error("no row forbids or conditions a use; nothing to answer")
   if (said.trim() === "") throw new Error("the user's answer is empty")
@@ -280,6 +301,8 @@ export function termsStop(terms: Terms): string | null {
     return `there is no usage terms record (${TERMS_FILE})`
   if (terms.status === "broken")
     return `the usage terms record does not read: ${terms.problems.join("; ")}`
+  if (terms.status === "stop")
+    return `the brand's terms forbid ${COLLECTION}; no answer opens this`
   const rows = terms.blocking.map((r) => `${r.verdict} ${r.place} ${r.url}`)
   return `the user has not answered for: ${rows.join("; ")}`
 }

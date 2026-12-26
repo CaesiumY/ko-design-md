@@ -6,11 +6,8 @@ import {
   DESIGN_MD_USAGE_TERMS_SCRIPT,
   DESIGN_MD_USAGE_TERMS_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
-import {
-  TERMS_FILE,
-  TERMS_PLACES,
-  TERMS_SUBJECTS,
-} from "./board-prep/usage-terms"
+import { TERMS_FILE, TERMS_SUBJECTS } from "./board-prep/usage-terms"
+import { termsRecord, termsRow } from "./board-prep/usage-terms-fixture"
 
 // The usage terms command, run as the skill runs it on an entry cache.
 
@@ -27,27 +24,9 @@ const run = (...args: Array<string>) => {
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
 }
 
-const write = (...more: Array<object>) => {
-  const rows = TERMS_PLACES.map((place): object => ({
-    place,
-    about: TERMS_SUBJECTS,
-    read_on: "2026-12-26",
-    verdict: "찾지 못함",
-    note: "바닥글을 봤으나 없음",
-  }))
-  writeFileSync(
-    file,
-    JSON.stringify({ public_institution: false, rows: [...rows, ...more] })
-  )
-}
-const forbidden = {
-  place: "브랜드 사이트",
-  about: ["로고", "그림"],
-  url: "https://brand.example/ci",
-  read_on: "2026-12-26",
-  verdict: "금지",
-  quote: "승인 없는\n복제와 배포를 금합니다.",
-}
+const write = (...more: Array<object>) =>
+  writeFileSync(file, termsRecord(...more))
+const forbidden = termsRow(["로고", "그림"])
 
 beforeEach(() => {
   rmSync(cache, { recursive: true, force: true })
@@ -79,6 +58,16 @@ describe("usage-terms.ts", { timeout: CLI_TIMEOUT }, () => {
     const again = run("check", "--cache", cache)
     expect(again.status).toBe(0)
     expect(again.out).toContain(said)
+  })
+
+  it("stops at terms that forbid automated collection, and takes no answer", () => {
+    write({ ...forbidden, place: "이용약관", about: ["자동 수집"] })
+    const r = run("check", "--cache", cache)
+    expect(r.status).toBe(5)
+    expect(r.out).toContain("STOP")
+    expect(r.out).not.toContain("ASK")
+    expect(run("answer", "--cache", cache, "--said", "네").status).toBe(5)
+    expect(readFileSync(file, "utf8")).not.toContain('"answer"')
   })
 
   it("keeps and shows the uses the user left out", () => {

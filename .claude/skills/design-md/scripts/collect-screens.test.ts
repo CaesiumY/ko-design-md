@@ -23,12 +23,8 @@ import {
   parseCollectArgs,
   pendingTargets,
 } from "./board-prep/plan"
-import {
-  TERMS_FILE,
-  TERMS_PLACES,
-  TERMS_SUBJECTS,
-  termsWithAnswer,
-} from "./board-prep/usage-terms"
+import { TERMS_FILE, termsWithAnswer } from "./board-prep/usage-terms"
+import { termsRecord, termsRow } from "./board-prep/usage-terms-fixture"
 
 // The collector and the browser check, run as the skill runs them, on a
 // machine with no browser. Pointing PLAYWRIGHT_BROWSERS_PATH at an empty
@@ -48,26 +44,6 @@ const noBrowsers = mkdtempSync(join(tmpdir(), "board-prep-no-browser-"))
 const cache = join(root, DESIGN_MD_COLLECT_TEST_CACHE)
 const URL_ = "http://127.0.0.1:9/"
 
-const termsText = (verdict?: "금지" | "조건부") => {
-  const read_on = "2026-12-26"
-  const rows: Array<object> = TERMS_PLACES.map((place) => ({
-    place,
-    about: TERMS_SUBJECTS,
-    read_on,
-    verdict: "찾지 못함",
-    note: "바닥글을 봤으나 없음",
-  }))
-  if (verdict !== undefined)
-    rows.push({
-      place: "상표와 CI 규정",
-      about: ["로고"],
-      url: "https://brand.example/ci",
-      read_on,
-      verdict,
-      quote: "승인 없이 사용할 수 없습니다.",
-    })
-  return JSON.stringify({ public_institution: false, rows })
-}
 const writeTerms = (text: string) => {
   mkdirSync(cache, { recursive: true })
   writeFileSync(join(cache, TERMS_FILE), text)
@@ -109,7 +85,7 @@ describe("board-prep without a browser", () => {
   )
 
   it("collects nothing and writes nothing", { timeout: CLI_TIMEOUT }, () => {
-    writeTerms(termsText())
+    writeTerms(termsRecord())
     const r = run(DESIGN_MD_COLLECT_SCREENS_SCRIPT, [
       "--cache",
       cache,
@@ -126,12 +102,25 @@ describe("board-prep without a browser", () => {
   // from the terms, before any page is opened.
   it.each([
     ["there is no usage terms record", null, 5],
-    ["a term forbids a use and nobody answered", termsText("금지"), 5],
-    ["a term sets a condition and nobody answered", termsText("조건부"), 5],
+    [
+      "a term forbids a use and nobody answered",
+      termsRecord(termsRow(["로고"])),
+      5,
+    ],
+    [
+      "a term sets a condition and nobody answered",
+      termsRecord(termsRow(["로고"], "조건부")),
+      5,
+    ],
+    [
+      "a term forbids automated collection",
+      termsRecord(termsRow(["자동 수집"])),
+      5,
+    ],
     [
       "the user answered for the terms",
       termsWithAnswer(
-        termsText("금지"),
+        termsRecord(termsRow(["로고"])),
         "이어 가기",
         [],
         "2026-12-26T02:00:00Z"

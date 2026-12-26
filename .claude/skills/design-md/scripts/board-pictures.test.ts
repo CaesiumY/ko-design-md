@@ -12,6 +12,12 @@ import {
   DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_BOARD_PICTURES_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
+import { TERMS_FILE } from "./board-prep/usage-terms"
+import {
+  answeredPictures,
+  termsRecord,
+  termsRow,
+} from "./board-prep/usage-terms-fixture"
 
 // The picture step, run as the skill runs it on an entry cache holding one
 // logo candidate and one page captured at two widths.
@@ -55,6 +61,9 @@ const target = (width: number) => ({
   width,
 })
 
+const writeTerms = (without: Array<string>) =>
+  writeFileSync(join(cache, TERMS_FILE), answeredPictures(without))
+
 beforeEach(() => {
   rmSync(cache, { recursive: true, force: true })
   for (const dir of ["logo", "collect", "board-brief"])
@@ -84,6 +93,26 @@ beforeEach(() => {
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
 describe("board-pictures.ts", () => {
+  it(
+    "leaves the page captures out when the user goes on without pictures",
+    () => {
+      writeTerms(["그림"])
+      expect(uploads(run("next").out)).toEqual([LOGO])
+      run("canvas", "--url", CANVAS)
+      expect(add(NARROW, "/_blob/n1").status).toBe(2)
+      expect(add(LOGO, "/_blob/l1").status).toBe(0)
+      expect(run("next").status).toBe(0)
+
+      writeTerms([])
+      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+
+      // Terms that have to be asked again leave nothing out by themselves.
+      writeFileSync(join(cache, TERMS_FILE), termsRecord(termsRow(["그림"])))
+      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+    },
+    CLI_TIMEOUT
+  )
+
   it(
     "asks for the canvas, then for each picture the table does not hold",
     () => {

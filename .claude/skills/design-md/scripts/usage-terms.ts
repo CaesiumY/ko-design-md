@@ -10,8 +10,8 @@
 //                                           [--without <subject,subject>]
 //
 // Exit codes: 0 settled (answer: kept), 3 no record or one that does not read
-// (answer: nothing to answer too), 4 the user has to be asked, 2 a bad call,
-// 1 failed.
+// (answer: nothing to answer too), 4 the user has to be asked, 5 the terms
+// forbid automated collection and the run stops, 2 a bad call, 1 failed.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -20,6 +20,7 @@ import { entryCache } from "./board-prep/plan"
 import {
   TERMS_FILE,
   readTerms,
+  termsStop,
   termsWithAnswer,
 } from "./board-prep/usage-terms"
 import type { TermsRow } from "./board-prep/usage-terms"
@@ -82,6 +83,12 @@ function main(): number {
     for (const problem of terms.problems)
       console.log(`[terms] PROBLEM ${problem}`)
     return 3
+  }
+
+  if (terms.status === "stop") {
+    for (const row of terms.rows) console.log(`[terms] ROW ${rowLine(row)}`)
+    console.log(`[terms] STOP: ${termsStop(terms)}`)
+    return 5
   }
 
   if (mode === "answer") {

@@ -7,6 +7,7 @@ import { join, relative } from "node:path"
 import { LOGO_INDEX, readLogoIndex } from "./logo"
 import { COLLECT_DIR, DONE_FILE, UsageError, allCaptures } from "./plan"
 import { UPLOAD_PREFIX } from "./render-report"
+import { TERMS_FILE, readTerms } from "./usage-terms"
 
 /** The picture address table the artboard workflow reads. */
 export const PICTURE_TABLE = "board-prep/board-brief/assets.md"
@@ -40,16 +41,28 @@ export function canvasUrl(cacheDir: string): string | null {
 }
 
 /**
+ * Whether the user chose to go on without the brand's pictures. False once the
+ * terms have to be asked again: the terms check stops a run there, not this.
+ */
+export function capturesLeftOut(cacheDir: string): boolean {
+  const { answer } = readTerms(readOrNull(join(cacheDir, TERMS_FILE)))
+  return answer?.without.includes("그림") ?? false
+}
+
+/**
  * The pictures a board may show, relative to the entry cache: the collected
- * logo candidates, then the page captures. A listed file that is gone is left
- * out, as there is nothing to upload. A list that is missing or cannot be read
- * counts as empty, as it does to the other steps.
+ * logo candidates, then the page captures unless the user left them out. A
+ * listed file that is gone is left out, as there is nothing to upload. A list
+ * that is missing or cannot be read counts as empty, as it does to the other
+ * steps.
  */
 export function boardPictures(cacheDir: string): Array<string> {
   const read = (path: string) => readOrNull(join(cacheDir, path))
   return [
     ...readLogoIndex(read(LOGO_INDEX)).map((c) => c.file),
-    ...allCaptures(read(`${COLLECT_DIR}/${DONE_FILE}`)),
+    ...(capturesLeftOut(cacheDir)
+      ? []
+      : allCaptures(read(`${COLLECT_DIR}/${DONE_FILE}`))),
   ].filter((file) => existsSync(join(cacheDir, file)))
 }
 

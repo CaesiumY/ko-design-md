@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { readTerms, termsWithAnswer } from "./usage-terms"
+import { readTerms, termsStop, termsWithAnswer } from "./usage-terms"
 
 const AT = "2026-12-26T02:00:00.000Z"
 
@@ -196,9 +196,36 @@ describe("termsWithAnswer", () => {
     )
   })
 
+  it("stops at terms that forbid automated collection, whatever the user says", () => {
+    const row = found("이용약관", ["그림", "자동 수집"], "금지")
+    const banned = text([...nothingFound(), row])
+    const terms = readTerms(banned)
+    expect(terms.status).toBe("stop")
+    expect(termsStop(terms)).toContain("자동 수집")
+    expect(() => termsWithAnswer(banned, "이어 가기", [], AT)).toThrow("stop")
+
+    // An answer kept while the row was conditional opens nothing either.
+    const asked = text([...nothingFound(), { ...row, verdict: "조건부" }])
+    const kept = termsWithAnswer(asked, "승인을 받았어요", [], AT)
+    expect(readTerms(kept).status).toBe("settled")
+    const worse = kept.replace('"조건부"', '"금지"')
+    expect(readTerms(worse).status).toBe("stop")
+  })
+
+  it("refuses a day that has not come yet, with a day's room for time zones", () => {
+    const now = new Date("2026-12-26T23:00:00Z")
+    const read = (read_on: string) =>
+      readTerms(
+        text(swap("뉴스룸", { ...absent("뉴스룸", ["로고"]), read_on })),
+        now
+      ).status
+    expect(read("2026-12-27")).toBe("settled")
+    expect(read("2026-12-28")).toBe("broken")
+  })
+
   it("lets nobody leave out what an entry cannot be made without", () => {
     const needed = ["로고", "색", "자동 수집"]
-    const asked = text([...nothingFound(), found("이용약관", needed, "금지")])
+    const asked = text([...nothingFound(), found("이용약관", needed, "조건부")])
     for (const subject of needed)
       expect(() => termsWithAnswer(asked, "네", [subject], AT)).toThrow(subject)
   })

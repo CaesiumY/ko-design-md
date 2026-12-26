@@ -55,7 +55,7 @@ Verify the working environment before doing anything user-visible.
 
 ## Stage 2 — Conversational intake
 
-When the user has not picked a brand and asks which to onboard, read `.claude/skills/design-md/references/usage-terms.md` first and check each candidate as it says; show the terms beside each recommendation. A brand whose terms were not checked is not recommended.
+When the user has not picked a brand and asks which to onboard, read `.claude/skills/design-md/references/usage-terms.md` first and check each candidate as it says; show the terms beside each recommendation. A brand whose terms were not checked, or forbid automated collection, is not recommended.
 
 Use a single `AskUserQuestion` form with these 3 questions (multi-select where indicated):
 
@@ -464,7 +464,7 @@ These stay in order, each for the reason given:
 ## What this skill must not do
 
 - Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked at the Stage 4c approval (placed by Stage 4a step 1), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder in a folder of the running user's own (`ko-design-md-env-check-…`, one per user, refused, where the OS has user ids, when another user made it or can write to it; named and checked in `codeFileFor` and `unsafeKeyFolder` of `.claude/skills/design-md/scripts/board-prep/env-check.ts`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
-- Crawl, collect, research or place a logo before the usage terms check (Stage 4) has passed, or go on past a term that forbids or conditions a use without the user's answer to it.
+- Crawl, collect, research or place a logo before the usage terms check (Stage 4) has passed, or go on past a term that forbids or conditions a use without the user's answer to it, or past one that forbids automated collection at all.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in the **Concurrent places** section run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.
