@@ -296,7 +296,7 @@ The preview author has no web access, so gather the icons and pictures before th
 
 1. List the icon and picture spots the approved design.md's components and the brand's screens need. A tile where the brand's own screen shows a multicolour drawing is a picture spot.
 2. For the icons, look in the brand's own openly licensed set first (not when `usage-terms.json` lists 그림 under `answer.without`). Fill the spots it leaves from one substitute set: the one the design.md names, or the closest of the sets the rule lists when it names none. For the pictures, pick one drawing style: the one closest to the illustrations the design.md describes, or to the brand's mood when it describes none. Search the openly licensed sets the rule lists, and others under the same licences. Read each source's licence text before you download, and check that it covers the artwork and that the publisher made it.
-3. Save only the files you will use under `{cache_dir}/art/`, and write `{cache_dir}/art/index.md`: one row per file with its file name, the spot it is for, whether that spot is `icon` or `picture`, the set, whether the set is the brand's own, the licence, the copyright line and the address. Save each set's full licence text as `{cache_dir}/art/licenses/{set}.txt`, with its NOTICE file appended when it has one (a CC0 set needs none). Give a spot without a fitting file a row too, with `none` as its file name: the author draws it.
+3. Save only the files you will use under `{cache_dir}/art/`, and write `{cache_dir}/art/index.md`: one row per file with its file name, the spot it is for, whether that spot is `icon` or `picture`, the set, whether the set is the brand's own, the licence, every copyright line in its licence text and the address. Save each set's full licence text as `{cache_dir}/art/licenses/{set}.txt`, with its NOTICE file appended when it has one (a CC0 set needs none). Give a spot without a fitting file a row too, with `none` as its file name: the author draws it.
 
 When nothing fits any spot, pass `art_dir: none`.
 
@@ -408,7 +408,7 @@ covered above are:
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
 
-One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per slug and set to the "Stand-in art" section of `NOTICE` and copies each set's licence text to `licenses/{set}.txt`. The final report carries both, since clearing the cache removes `art/`.
+One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per slug and set to the "Stand-in art" section of `NOTICE` and copies each set's licence text to `public/licenses/{set}.txt`, which the site serves and the preview's comment points to. The final report carries both, since clearing the cache removes `art/`.
 
 `UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded. The exception is a font the preview does use, only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule): keep it and leave the register line to the operator.
 

@@ -18,7 +18,7 @@ You build editorial-quality static HTML previews of brand design systems. Each p
 - `oklch_table_path` — absolute path to the colour table the draft author copied from: the colours the run found, already converted to OKLCH by the repository's converter
 - `decisions_path` — absolute path to the approved decisions (`approved-decisions.md`): the choices the user approved with the design board board prep built, one block per decision with the option chosen and what it changes. `"none"` when no built board was approved.
 - `usage_terms_path` — absolute path to `usage-terms.json`, what the brand's own terms say about using its material, with the user's answer. `Read` it before you write. A subject in `answer.without` is one the user goes on without: with 그림 there, carry over no brand picture; with 서체, load no file of the brand's face; with 문장, write demo copy of your own. Under a `조건부` row, keep to the condition in its `quote`.
-- `art_dir` — absolute path to the folder of openly licensed SVG files gathered for this preview, with `index.md` saying for each file its set, whether that set is the brand's own, its licence, the spot it is meant for and whether that is an icon or a picture spot; `"none"` when nothing was gathered. See Stand-in art.
+- `art_dir` — absolute path to the folder of openly licensed SVG files gathered for this preview, with `index.md` saying for each file its set, whether that set is the brand's own, its licence and copyright lines, the spot it is meant for and whether that is an icon or a picture spot; `"none"` when nothing was gathered. See Stand-in art.
 - `logo_src_path` — a site-relative path like `/logos/toss.webp`, resolved by the orchestrator. Always present: every catalog entry carries a logo. Use it verbatim as the `<img src>` value, not the absolute URL form (`https://getdesign.kr/logos/toss.webp`) the design.md frontmatter stores: the catalog site embeds the preview in its iframe, so dev and staging must not depend on the production domain.
 - `runtime_tokens_path` — `public/preview/_runtime/tokens.css` (read it to see which CSS variables exist)
 - `runtime_iframe_path` — `public/preview/_runtime/iframe.js` (read it to see the height-messaging contract, the pick-one toggle, the font display swap and the `href="#"` handling it runs)
@@ -409,7 +409,9 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
   and `<use>`).
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
-  beside it. Strip scripts, metadata and unused ids from a file before you inline it. Shapes from
+  beside it. Strip scripts, metadata and unused ids from a file before you inline it. In their place put one HTML
+  comment per set in `<head>`, except for a CC0 set, with the set's name, every copyright line and the licence as `index.md` gives them,
+  the word `modified` when you changed the set's shapes or colours, and the address `https://getdesign.kr/licenses/{set}.txt`, `{set}` being the file name under `art/licenses/`: visitors get this file, not the repository's notices. Shapes from
   outside come only from `art_dir`. Name each file you used in your reply, and
   say for each whether you changed its shapes or colours: the final report hands both on for `NOTICE`.
 - **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
