@@ -137,7 +137,7 @@ Research the brand "{brand_name}" (slug: {slug}) for ko-design-md catalog onboar
 
 source_urls: {comma-separated URLs}
 screenshot_paths: {comma-separated paths or "none"}
-board_source_paths: {comma-separated files of the approved board collected at Stage 4c — source files and frame images — or "none"}
+board_source_paths: {comma-separated files of the approved board collected at Stage 4c — the `PATH` files of `board-prep:copy` for a built board, source files and frame images for a brought one — or "none"}
 research_digest_path: {${repo_root}/.claude/cache/design-md/{slug}/research-digest.md when Stage 4b2's digest command exited 0, or "none"}
 crawl_corpus_path: {crawl_corpus_path from Stage 4b — absolute path to crawl-corpus.md, or "none"}
 usage_terms_path: ${repo_root}/.claude/cache/design-md/{slug}/usage-terms.json

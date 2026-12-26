@@ -41,7 +41,13 @@ import {
   pickedLogoFile,
   readLogoIndex,
 } from "./board-prep/logo"
-import { filesUnder as listedFiles } from "./board-prep/inventory"
+import {
+  DECISIONS,
+  PROJECT,
+  hashedBoard,
+  readFiles,
+  readOrNull,
+} from "./board-prep/approval-files"
 import { capturesLeftOut, missingPictures } from "./board-prep/pictures"
 import { entryCache } from "./board-prep/plan"
 import {
@@ -53,31 +59,6 @@ import {
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
-
-const PROJECT = "board-prep/board-src/project"
-const DECISIONS = "board-prep/board-brief/decisions.json"
-
-const readOrNull = (path: string) =>
-  existsSync(path) ? readFileSync(path, "utf8") : null
-
-const filesUnder = (root: string) =>
-  listedFiles(root).map((path) => ({
-    path,
-    bytes: readFileSync(join(root, path)),
-  }))
-
-function hashedBoard(cacheDir: string) {
-  return boardHash([
-    ...filesUnder(join(cacheDir, PROJECT)).map((f) => ({
-      ...f,
-      path: `board-src/project/${f.path}`,
-    })),
-    {
-      path: "board-brief/decisions.json",
-      bytes: readFileSync(join(cacheDir, DECISIONS)),
-    },
-  ])
-}
 
 const logoDeferred = (cacheDir: string) =>
   existsSync(join(cacheDir, LOGO_DEFERRED))
@@ -231,8 +212,8 @@ function answer(
 }
 
 function published(cacheDir: string, from: string): number {
-  const local = boardHash(filesUnder(join(cacheDir, PROJECT))).files
-  const remote = boardHash(filesUnder(from)).files
+  const local = boardHash(readFiles(join(cacheDir, PROJECT))).files
+  const remote = boardHash(readFiles(from)).files
   const problems = publishedMismatch(local, remote)
   for (const p of problems) console.log(`[approve-board] DIFFERS ${p}`)
   if (problems.length > 0) return 4

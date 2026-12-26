@@ -27,6 +27,7 @@
 | `board-prep/published/` | 메인 대화 | 게시한 아티팩트에서 다시 받은 파일. 로컬과 같은지 맞대는 데만 쓴다 |
 | `board-prep/approval.json` | `pnpm board-prep:approve answer` | 승인 파일. 승인한 보드 파일의 해시와 고른 결정 |
 | `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자, 초안 검토자, 프리뷰 저자에게 `decisions_path` 로 넘어간다 |
+| `board-prep/board-copy/{name}.dc.html.md` | `pnpm board-prep:copy` | 승인된 아트보드의 읽기용 사본. 조사 에이전트가 원본 대신 읽는다 |
 | `board-prep/board-review/review-args.json` | `pnpm board-prep:review-prep` | 검수 워크플로의 인자. 축마다의 일감 목록. 2회차부터는 아래 「검수」가 고른 것만 |
 | `board-prep/board-review/board-values.json` | `pnpm board-prep:review-prep` | 장마다 적힌 값 정본 key 와, 값 정본에도 장식 색 목록에도 없는 색 |
 | `board-prep/board-review/board-review-{n}.json` | 검수 워크플로의 합치기 에이전트, 마지막에. 사용자의 "고치고 다시"는 `pnpm board-prep:revise user` | 회차별 검수 파일. 장별 지적과 막는지 여부, 결정별 정책 판정, 갈래별 결과(`parts`). 합계(`totals`)와 축별 수와 통과(`axes`)는 `pnpm board-prep:revise check` 가 세어 더한다 |
@@ -190,6 +191,32 @@ cd "${repo_root}" && pnpm board-prep:revise user --cache "${repo_root}/.claude/c
 - **0** — `ask`: 승인 파일이 지금 보드를 덮는다. `answer`: 썼다. `published`: 모두 같다.
 - **4** — `ask`: 표를 찍었으니 사용자에게 묻는다. `answer`: 받을 수 없는 선택이 있거나, `--with-blocking` 없이 막는 지적이 남아 다시 묻는다. `published`: 다른 파일이 있다.
 - **3** — `ask` 와 `answer`: 승인 전에 이 항목의 `services/` 나 `public/` 파일이 바뀌었다. 무엇이 썼는지 찾고 사용자에게 알린 뒤 멈춘다.
+- **2** — 잘못 불렀거나, 보드나 결정 후보 파일이 없다.
+- **1** — 스크립트가 실패했다.
+
+## 읽기용 사본
+
+아트보드는 글자 수의 대부분이 태그와 스타일이라, 조사 에이전트에게는 읽을 글만 추린 사본을 넘긴다. Stage 4c 가 승인 뒤에, 다시 부른 실행이면 `ask` 가 `APPROVED` 를 찍은 뒤에 돌린다. 사용자가 가져온 보드에는 쓰지 않는다. 값이 스타일에만 있을 수 있어, 추리면 값을 잃는다.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:copy --cache "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+아트보드마다 사본 하나를 `board-prep/board-copy/` 에 쓰고, 조사 에이전트에게 넘길 파일을 `PATH` 줄로 하나씩 찍는다. 아트보드는 사본이, `canvas.json` 처럼 아트보드가 아닌 보드 파일은 원본이 넘어간다. 승인 파일의 해시가 지금 보드와 같을 때만 돈다. 부를 때마다 사본을 새로 만들어 견주고 달라진 것만 쓰며, 없어진 장의 사본은 지운다.
+
+사본에 남는 것:
+
+- 화면 글, 그려진 순서대로. 한 상자에 함께 그린 글은 목록 항목 하나로 묶이고, 표는 행마다 한 줄이다. `<sc-for>` 와 `<sc-if>` 의 글은 `[반복 …]`, `[조건 …]` 아래에 모두 남는다. 표와 제목 안이면 `[조건 …: 글]` 처럼 괄호가 닫히는 데까지다.
+- 글로 적힌 색과 크기, 등급 표지, `(가정)` 과 `(보드 명명)`.
+- 링크의 주소, 그림 설명처럼 속성에 적힌 말과 `http` 주소.
+- 로직이 싣는 데이터. 로직은 돌리지 않고 읽는다. 문법이 틀려 읽지 못하는 로직은 글자 그대로 남는다.
+
+빠지는 것은 태그, 스타일, 주석, 로직을 감싼 클래스의 뼈대, 글도 수도 없이 `setState` 하나만 부르는 함수다. 스타일에만 있고 글로 적지 않은 값은 사본에 없다(취소선은 `~~` 로, 위첨자와 아래첨자는 앞에 `^` 와 `_` 를 붙여 남긴다). 마지막 `COPIES_DONE` 줄이 원본과 사본의 글자 수를 말한다.
+
+종료 코드의 뜻:
+
+- **0** — 사본이 지금 보드와 맞고, 넘길 파일을 모두 찍었다.
+- **4** — 지금 보드가 승인된 보드가 아니다. `pnpm board-prep:approve ask` 부터 다시 한다.
 - **2** — 잘못 불렀거나, 보드나 결정 후보 파일이 없다.
 - **1** — 스크립트가 실패했다.
 

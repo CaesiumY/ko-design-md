@@ -51,6 +51,7 @@ import {
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
+  DESIGN_MD_COPY_BOARD_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
@@ -110,6 +111,7 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_COPY_BOARD_SCRIPT,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_BOARD_SCRIPT,
@@ -151,6 +153,18 @@ describe("/design-md board prep wiring", () => {
     expect(ask, "4c must ask the one approval question").toBeGreaterThan(table)
     expect(answer, "4c must keep the answer").toBeGreaterThan(ask)
     expect(stage).toContain(DESIGN_MD_BOARD_PREP_BOARD)
+  })
+
+  it("hands research the reading copies of a built board, after its approval", () => {
+    const built = markdownSection(skill(), "#### A board board prep built")
+    const copy = built.indexOf("pnpm board-prep:copy")
+    expect(copy).toBeGreaterThan(
+      built.indexOf("pnpm board-prep:approve answer")
+    )
+    expect(built.indexOf("Set `board_source_paths` to")).toBeGreaterThan(copy)
+    const brought = markdownSection(skill(), "#### A board the user brought")
+    expect(brought).toContain("`board_source_paths`")
+    expect(brought).not.toContain("board-prep:copy")
   })
 
   // A value the draft calls unknown is looked up in the kept stylesheets
@@ -484,10 +498,13 @@ describe("/design-md board prep board reference", () => {
     expect(steps).toEqual([...steps].sort((a, b) => a - b))
   })
 
-  // The approval script declares its codes in an "Exit codes:" sentence, as
+  // These two scripts declare their codes in an "Exit codes:" sentence, as
   // the research-side scripts do; the board reference states them.
-  it("states the approval script's exit codes as it declares them", () => {
-    const script = readRepoFile(DESIGN_MD_APPROVE_BOARD_SCRIPT)
+  it.each([
+    ["## 보드 승인", DESIGN_MD_APPROVE_BOARD_SCRIPT],
+    ["## 읽기용 사본", DESIGN_MD_COPY_BOARD_SCRIPT],
+  ])("states the exit codes under %s as %s declares them", (heading, path) => {
+    const script = readRepoFile(path)
     const header =
       /^\/\/ Exit codes:[\s\S]*?\.\n(?!\/\/ {2})/m.exec(script)?.[0] ?? ""
     const declared = [...header.matchAll(/(?:^|[:,;] |\/\/ |\) )(\d) /gm)].map(
@@ -499,9 +516,7 @@ describe("/design-md board prep board reference", () => {
     expect(declared.length).toBeGreaterThan(0)
     expect([...new Set(declared)].sort()).toEqual([...new Set(returned)].sort())
     const stated = [
-      ...markdownSection(board(), "## 보드 승인").matchAll(
-        /^- \*\*(\d)\*\* —/gm
-      ),
+      ...markdownSection(board(), heading).matchAll(/^- \*\*(\d)\*\* —/gm),
     ].map((m) => Number(m[1]))
     expect([...stated].sort()).toEqual([...new Set(declared)].sort())
   })
