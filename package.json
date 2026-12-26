@@ -76,7 +76,6 @@
     "check:last-updated": "tsx scripts/check-last-updated.ts",
     "check:rule-copies": "tsx scripts/check-rule-copies.ts",
     "check:rule-order": "tsx scripts/check-rule-order.ts",
-    "views:carry-over": "tsx scripts/carry-over-view-counts.ts",
     "issues:frontier": "tsx scripts/issues-frontier.ts",
     "replay:review": "tsx scripts/replay-review.ts",
     "check:peers": "pnpm install --resolution-only --strict-peer-dependencies --no-frozen-lockfile --config.save-lockfile=false",

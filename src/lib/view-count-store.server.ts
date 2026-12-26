@@ -9,8 +9,7 @@ import { errorKind } from "./error-kind"
 // Both operations answer null when there is no number to show: no connection
 // configured, a failure, or no reply in time. They never throw.
 
-// One hash: field = slug, value = total. scripts/carry-over-view-counts.ts adds
-// to the same key.
+// One hash: field = slug, value = total.
 const VIEWS = "views"
 
 const TIMEOUT_MS = 1_000
