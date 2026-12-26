@@ -141,6 +141,9 @@ export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
 // hash, the approved decisions document and the published board's check.
 export const DESIGN_MD_APPROVE_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/approve-board.ts"
+// The reading copies of an approved board, which the research agent reads.
+export const DESIGN_MD_COPY_BOARD_SCRIPT =
+  ".claude/skills/design-md/scripts/copy-board.ts"
 // The pictures uploaded before the artboards are drawn, and their table.
 export const DESIGN_MD_BOARD_PICTURES_SCRIPT =
   ".claude/skills/design-md/scripts/board-pictures.ts"
@@ -200,6 +203,9 @@ export const DESIGN_MD_COMPARE_IMPORTED_TEST_CACHE =
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_APPROVE_BOARD_TEST_CACHE =
   ".claude/cache/design-md/zz-approve-board-test"
+// The same for the reading copies' CLI test.
+export const DESIGN_MD_COPY_BOARD_TEST_CACHE =
+  ".claude/cache/design-md/zz-copy-board-test"
 // The entry cache the board pictures' CLI test makes for itself and removes
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_BOARD_PICTURES_TEST_CACHE =
@@ -426,6 +432,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
   DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_COPY_BOARD_SCRIPT,
   DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,

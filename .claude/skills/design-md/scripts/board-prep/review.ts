@@ -307,7 +307,7 @@ const CARD = "article, li, tr, figure, [data-card]"
 const MARK = "(가정)"
 // Where the board's own styles, its runtime and its logic live: no value
 // shown to the reader is written there, save the logic's computed styles.
-const SKIP = new Set(["HELMET", "STYLE", "SCRIPT", "TEMPLATE"])
+export const SKIP = new Set(["HELMET", "STYLE", "SCRIPT", "TEMPLATE"])
 
 /** `#abc` and `#AABBCC` as `#AABBCC`. */
 export function normalHex(hex: string): string {
