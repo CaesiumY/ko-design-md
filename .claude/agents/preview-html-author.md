@@ -389,28 +389,28 @@ assumption: answer with the label, never with a note.
 Stand-in art is an icon or picture drawn in place of the brand's original. Fill every icon and picture
 spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 
-- **Icons, in this order.** The brand's own icons, when it publishes them under MIT, ISC, Apache-2.0
-  or CC0 (these are originals, not stand-ins); the set the design.md names as its substitute; the one
+- **Icons, spot by spot in this order.** The brand's own icons, when it publishes them under MIT, ISC,
+  Apache-2.0 or CC0 (these are originals, not stand-ins; skip them when `answer.without` has 그림); the set the design.md names as its substitute; the one
   of Lucide, Phosphor, Tabler and Material Symbols closest to the brand in stroke, corner and fill.
   Use one substitute set per preview. Copy a set's shapes from the files in `art_dir`, never from
   memory. When it holds no fitting icon, draw a simple shape yourself.
-- **No character in an icon's place.** No text symbol (`⌕`) and no emoji, unless the brand's real
-  screen uses one there.
+- **No character in an icon's place.** No text symbol (`⌕`) and no emoji, unless the
+  design.md says the brand's screen uses one there.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
   recoloured to the brand's colours, and keep one drawing style across the preview. Where none fits,
-  draw it yourself from simple shapes in the brand's colours.
+  draw it yourself from simple shapes in the brand's colours. Skip Fluent Emoji files when the
+  design.md forbids emoji.
 - **Show the kind of thing, not a real one.** Never resemble a real work, product or person, and
   never invent a title, an author or a rank inside the picture. A spot whose name is unknown gets a
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
   and `<use>`).
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
   beside it. Strip scripts, metadata and unused ids from a file before you inline it. Shapes from
-  outside come only from `art_dir`. Name each set you used in your reply: the orchestrator records it
-  in `NOTICE`.
-- **The label.** Once per preview, between the cell's label and the stage of the first cell that holds
-  stand-in art: `아이콘과 그림은 대체 그림`. Name only the kind you replaced (`그림은 대체 그림`), and
-  write `일부 아이콘은 대체 그림` when only some of a kind are stand-ins. It never goes inside a mock's
-  `.screen`.
+  outside come only from `art_dir`. Name each file you used in your reply: the final report hands
+  them on for `NOTICE`.
+- **The label.** Once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
+  `그림은 대체 그림` or `아이콘과 그림은 대체 그림`, naming the kinds you replaced. When a named kind also
+  has the brand's originals in it, put `일부` in front (`일부 아이콘과 그림은 대체 그림`).
 
 ## Component marks
 

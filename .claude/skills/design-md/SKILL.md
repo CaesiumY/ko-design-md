@@ -292,10 +292,10 @@ Iteration counter `M = 1`. Same shape as Stage 6, dispatching `preview-html-auth
 
 ### 9a0. Gather stand-in art
 
-The preview author has no web access, so gather the icons and pictures before the first dispatch. The rule is `.claude/rules/preview.md` 「대체 그림」: which icons come first, which licences count, which sources are out.
+The preview author has no web access, so gather the icons and pictures before the first dispatch. The rule is `.claude/rules/preview.md` 「대체 그림」: which icons come first, which licences count, which sources are out, and when Fluent Emoji is out.
 
 1. List the icon and picture spots the approved design.md's components and the brand's screens need.
-2. For the icons, take the brand's own openly licensed set (not when `usage-terms.json` lists 그림 under `answer.without`), else the set the design.md names, else the closest of the sets the rule lists. For the pictures, search the openly licensed sets the rule lists, and others under the same licences. Read each source's licence text before you download, and check that it covers the artwork and that the publisher made it.
+2. For the icons, look in the brand's own openly licensed set first (not when `usage-terms.json` lists 그림 under `answer.without`). Fill the spots it leaves from one substitute set: the one the design.md names, or the closest of the sets the rule lists when it names none. For the pictures, search the openly licensed sets the rule lists, and others under the same licences. Read each source's licence text before you download, and check that it covers the artwork and that the publisher made it.
 3. Save only the files you will use under `{cache_dir}/art/`, and write `{cache_dir}/art/index.md`: one row per file with the spot it is for, the set, the licence, the copyright line and the address. Leave a spot without a fitting file out: the author draws it.
 
 When nothing fits any spot, pass `art_dir: none`.
@@ -408,7 +408,7 @@ covered above are:
 
 All are outside this skill's write scope: the operator edits them by hand, the same as the two above.
 
-One `NOTICE` entry no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, `NOTICE` names each set used, its licence and its copyright line, from that folder's `index.md`.
+One more, which no test checks: when `preview.html` carries shapes from `{cache_dir}/art/`, the operator adds a line per set to the "Stand-in art" section of `NOTICE`. The final report carries those lines, since clearing the cache removes `art/index.md`.
 
 `UNUSED_FONT_DECLARATIONS` is in the full list but not here on purpose: a new entry starts without a line. A font the preview declares and never uses is a defect Stage 9a3 warns about, so it is fixed in the preview, not recorded. The exception is a font the preview does use, only in a state the sweep does not force (a `:focus` rule, a `:hover` descendant rule): keep it and leave the register line to the operator.
 

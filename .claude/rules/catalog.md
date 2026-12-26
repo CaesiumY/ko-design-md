@@ -96,6 +96,7 @@ paths:
   | `BASELINE_TABLE` | `contrast-baseline.ts` | 항상 (슬러그마다 **4행**) |
   | `NOTICE` 자산 인벤토리 | `NOTICE` | `public/logos/` 에 새 파일을 놓을 때 (로고 필수라 사실상 늘 — 기존 파일을 재사용할 때만 빠진다) |
   | `NOTICE` 외부 글꼴 목록 (External preview fonts) | `NOTICE` | 프리뷰가 외부 글꼴을 불러올 때 (주소마다 한 줄, 양방향 — 실패 메시지가 적을 줄을 낸다) |
+  | `NOTICE` 대체 그림 목록 (Stand-in art) | `NOTICE` | 프리뷰에 밖의 세트에서 가져온 도형이 있을 때 (세트마다 한 줄, 검사 없음. `.claude/rules/preview.md` 의 대체 그림 항) |
   | missing-primary 배열 | `google-designmd-corpus.test.ts` | `primary` 라는 이름의 토큰이 **없을 때** |
   | `KNOWN_SPEC_LIMITATIONS` | `src/lib/spec-limitations.ts` | `%` radius 를 쓸 때 |
   | `COMPONENT_COUNTS` | `google-designmd-corpus.test.ts` | frontmatter `components:` 를 쓸 때 (정확값 — 새 항목은 사실상 늘) |
