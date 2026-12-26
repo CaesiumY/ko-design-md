@@ -44,6 +44,8 @@ pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test
 
 ## 기여 관례
 
+- 에이전트가 온보딩할 브랜드를 추천할 때는 후보마다 이용약관, 저작권, 상표 조건을 원문으로 확인해 추천과 함께 보인다. 볼 자리와
+  판정하는 법은 `.claude/skills/design-md/references/usage-terms.md` 에 있다.
 - 커밋은 DCO 서명(`git commit -s`)을 단다.
 - PR 과 이슈 본문의 첫 1~3줄은 쉬운 말 요약이다. 무엇이 바뀌는지, 왜, 독자에게 무엇이 달라지는지를 함수명, 규칙 ID,
   단계 번호 없이 쓰고, 저장소 은어(`block`, 게이트, 사이드카, 상류 등)는 괄호로 한 줄 풀이한다. 맨 위에 이슈 연결 줄(`Closes #N`, `Refs #N`, `Part of #N`,

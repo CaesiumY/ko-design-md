@@ -1,8 +1,18 @@
-# /design-md — Stage 4a to 4c: logo, docs crawl, board prep, design board
+# /design-md — Stage 4: usage terms, logo, docs crawl, board prep, design board
 
 ### Workflow check, before Stage 4a
 
 Board prep's agents will run through saved workflows (`.claude/workflows/`), so check once per session that this session can run one: right after the cache exists, or, in a session that picks up an interrupted run with a board prep workflow still to call, before the first of those calls. Read `.claude/skills/design-md/references/board-prep-research.md` and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.
+
+### Usage terms check, before Stage 4a
+
+Once the workflow check has passed and before anything of the brand's is fetched or placed, read `.claude/skills/design-md/references/usage-terms.md` and follow it: look in every place it lists, write `usage-terms.json` at the cache root, and run the check.
+
+```bash
+cd "${repo_root}" && pnpm board-prep:terms check --cache "${repo_root}/.claude/cache/design-md/{slug}"
+```
+
+Only exit 0 goes on to Stage 4a. Exit 4 means a term forbids or conditions a use: stop, show the user the brand's own words, and ask as that reference says; only the user can choose to go on. A resumed run calls the same check before its next step, and a record that is already settled is not asked about again. When it prints `WITHOUT`, the user goes on without those uses, and every later stage does without them, this session's own steps included.
 
 ### Stage 4a — Logo asset resolution
 

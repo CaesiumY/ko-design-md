@@ -29,6 +29,7 @@
 //   2  a bad call
 //   3  no browser, and nothing written
 //   4  stopped, and done.json not written
+//   5  usage terms not settled, and no page opened
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -61,6 +62,7 @@ import {
   pendingTargets,
   recordFile,
 } from "./board-prep/plan"
+import { TERMS_FILE, readTerms, termsStop } from "./board-prep/usage-terms"
 import type { SetAside, Target } from "./board-prep/plan"
 import type { LogoAddress, LogoIndexRow, PageLogos } from "./board-prep/logo"
 
@@ -154,6 +156,15 @@ async function main(): Promise<number> {
   if (pending.length === 0) {
     console.log(`[collect] COLLECT_SKIPPED: every page is in ${markerPath}`)
     return 0
+  }
+
+  const termsPath = join(args.cacheDir, TERMS_FILE)
+  const stop = termsStop(
+    readTerms(existsSync(termsPath) ? readFileSync(termsPath, "utf8") : null)
+  )
+  if (stop !== null) {
+    console.error(`[collect] TERMS_NOT_SETTLED: ${stop}`)
+    return 5
   }
 
   let browser

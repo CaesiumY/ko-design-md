@@ -108,7 +108,7 @@ Workflow({ name: "board-prep-artboards", args: { dir: "<repo_root>/.claude/cache
 
 ## 그림 올리기
 
-아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 무엇이 남았는지는 이 명령이 말한다.
+아트보드에는 올린 그림의 주소만 쓸 수 있어, 그리기 전에 그림을 먼저 올린다. 올리는 그림은 수집한 로고 후보(`board-prep/logo/index.json`)와 화면 캡처이고, 받은 파일을 고치지 않고 그대로 올린다. 이용 조건 기록(`usage-terms.json`)의 `answer.without` 에 그림이 있으면 화면 캡처는 올리지 않는다. 표에 적지 않으므로 아래 `next` 가 그 `UPLOAD` 줄을 계속 찍고 종료 4 로 끝나는데, 캡처의 줄만 남았으면 다 올린 것이다. 무엇이 남았는지는 이 명령이 말한다.
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:pictures next --cache "${repo_root}/.claude/cache/design-md/{slug}"

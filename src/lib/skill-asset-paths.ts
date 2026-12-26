@@ -100,6 +100,9 @@ export const DESIGN_MD_BOARD_PREP_NOL_COLLECT_375 =
 // Board prep's scripts. The collector's CLI test runs the browser check and the
 // collector with no browser installed; the board-prep contract test holds the
 // skill's `pnpm board-prep:*` commands to the package scripts that run these.
+// The usage terms check: it shows the record and keeps the user's answer.
+export const DESIGN_MD_USAGE_TERMS_SCRIPT =
+  ".claude/skills/design-md/scripts/usage-terms.ts"
 export const DESIGN_MD_CHECK_BROWSER_SCRIPT =
   ".claude/skills/design-md/scripts/check-browser.ts"
 export const DESIGN_MD_COLLECT_SCREENS_SCRIPT =
@@ -196,6 +199,9 @@ export const DESIGN_MD_BOARD_PICTURES_TEST_CACHE =
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE =
   ".claude/cache/design-md/zz-logo-candidates-test"
+// The same for the usage terms' CLI test.
+export const DESIGN_MD_USAGE_TERMS_TEST_CACHE =
+  ".claude/cache/design-md/zz-usage-terms-test"
 // The same for the board revision's CLI test.
 export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
   ".claude/cache/design-md/zz-revise-board-test"
@@ -205,6 +211,10 @@ export const DESIGN_MD_CHECK_BOARDS_TEST_CACHE =
 // The research half of board prep's procedure, which Stage 4b2 points at.
 export const DESIGN_MD_BOARD_PREP_RESEARCH =
   ".claude/skills/design-md/references/board-prep-research.md"
+// Where to look for a brand's usage terms and how to judge them, read before
+// Stage 4a and wherever a brand is recommended.
+export const DESIGN_MD_USAGE_TERMS =
+  ".claude/skills/design-md/references/usage-terms.md"
 // The board half: the artboard and canvas formats and the board's two
 // commands, which Stage 4's inputs reference points at.
 export const DESIGN_MD_BOARD_PREP_BOARD =
@@ -350,6 +360,8 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_NOL_COLLECT_1440,
   DESIGN_MD_BOARD_PREP_NOL_COLLECT_375,
   DESIGN_MD_INVENTORY_TEST,
+  DESIGN_MD_USAGE_TERMS,
+  DESIGN_MD_USAGE_TERMS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,

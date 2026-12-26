@@ -12,7 +12,9 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
 ## Pipeline shape
 
 ```
-[INTAKE] → research-collector → [OKLCH_TABLE]
+[INTAKE] → [USAGE TERMS]
+                 ↓
+           research-collector → [OKLCH_TABLE]
                                       ↓
                                 design-md-author ⇄ design-md-reviewer (loop ≤3)
                                                           ↓ pass or N=3
@@ -52,6 +54,8 @@ Verify the working environment before doing anything user-visible.
 5. `Read` `${repo_root}/src/lib/content-types.ts` and extract the live `CATEGORIES` const. Use this as the source of truth for the intake category picker (do not hardcode the enum from memory — it can drift).
 
 ## Stage 2 — Conversational intake
+
+When the user has not picked a brand and asks which to onboard, read `.claude/skills/design-md/references/usage-terms.md` first and check each candidate as it says; show the terms beside each recommendation. A brand whose terms were not checked is not recommended.
 
 Use a single `AskUserQuestion` form with these 3 questions (multi-select where indicated):
 
@@ -112,7 +116,7 @@ mkdir -p .claude/cache/design-md/{slug}
 
 This directory holds all intermediate artifacts. It is gitignored, so partial work does not reach a pull request.
 
-Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: it holds the workflow check, then Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
+Read `.claude/skills/design-md/references/stage-4-inputs.md` now and follow it: it holds the workflow check, the usage terms check, then Stages 4a to 4c: the logo, the docs-site crawl, board prep and the design board checkpoint.
 
 ## Stage 5 — Research (research-collector)
 
@@ -132,6 +136,7 @@ screenshot_paths: {comma-separated paths or "none"}
 board_source_paths: {comma-separated files of the approved board collected at Stage 4c — source files and frame images — or "none"}
 research_digest_path: {${repo_root}/.claude/cache/design-md/{slug}/research-digest.md when Stage 4b2's digest command exited 0, or "none"}
 crawl_corpus_path: {crawl_corpus_path from Stage 4b — absolute path to crawl-corpus.md, or "none"}
+usage_terms_path: ${repo_root}/.claude/cache/design-md/{slug}/usage-terms.json
 category: {category}
 lang: ko
 cache_dir: {absolute path to .claude/cache/design-md/{slug}/}
@@ -142,6 +147,7 @@ Follow your agent definition. If board_source_paths is not "none", read it first
 After the agent returns, `Read` `{cache_dir}/research.md`.
 - If the first line of `## Sources` is `INSUFFICIENT_SOURCES`, surface this to the user via `AskUserQuestion` with options: "URL 추가 입력" / "스크린샷 경로 추가" / "취소". On URL/screenshot addition, re-dispatch research-collector with the augmented inputs.
 - **Section sanity check**: `Bash`: `grep -c '^## ' {cache_dir}/research.md`. Expected output is `10` — the nine content sections plus `## Sources`, one per H2 section research-collector documents. If less than 10, the agent silently produced a malformed file — re-dispatch with an instruction prefixed: "Your previous research.md was malformed (only N sections found). Produce ALL 10 H2 sections in the documented order, including `## Sources`, even if some are `(no public evidence found)`."
+- **New terms**: when research.md cites a term of use that `usage-terms.json` lacks, add its row and run the usage terms check again (`.claude/skills/design-md/references/usage-terms.md`) before going on.
 - Otherwise, proceed.
 
 ### Stage 5b — Colour table
@@ -178,6 +184,7 @@ logo_url: {logo_url}
 research_path: ${repo_root}/.claude/cache/design-md/{slug}/research.md
 oklch_table_path: ${repo_root}/.claude/cache/design-md/{slug}/oklch-table.md
 decisions_path: {${repo_root}/.claude/cache/design-md/{slug}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
+usage_terms_path: ${repo_root}/.claude/cache/design-md/{slug}/usage-terms.json
 prior_review_path: ${repo_root}/.claude/cache/design-md/{slug}/review-{N-1}.json or "none" on first pass
 format_reference_path: ${repo_root}/.claude/skills/design-md/references/stitch-format.md
 template_path: ${repo_root}/.claude/skills/design-md/references/design-md-template.md
@@ -214,6 +221,7 @@ draft_path: {cache_dir}/draft.md
 research_path: {cache_dir}/research.md
 oklch_table_path: {cache_dir}/oklch-table.md
 decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
+usage_terms_path: {cache_dir}/usage-terms.json
 content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
@@ -294,6 +302,7 @@ lang: ko
 design_md_path: {abs path}/services/{slug}.md
 oklch_table_path: {cache_dir}/oklch-table.md
 decisions_path: {{cache_dir}/approved-decisions.md when Stage 4c approved a board board prep built, or "none"}
+usage_terms_path: {cache_dir}/usage-terms.json
 runtime_tokens_path: {abs path}/public/preview/_runtime/tokens.css
 runtime_iframe_path: {abs path}/public/preview/_runtime/iframe.js
 runtime_frame_path: {abs path}/public/preview/_runtime/frame.css
@@ -455,6 +464,7 @@ These stay in order, each for the reason given:
 ## What this skill must not do
 
 - Edit any file outside of `services/`, `public/preview/`, `public/logos/{slug}.{svg,webp,avif}` for a user-supplied local logo file or a **Logo candidates** file the user picked at the Stage 4c approval (placed by Stage 4a step 1), and `.claude/cache/design-md/{slug}/`. The one exception is board prep's environment check answer key (the code its picture shows), kept under the OS temp folder in a folder of the running user's own (`ko-design-md-env-check-…`, one per user, refused, where the OS has user ids, when another user made it or can write to it; named and checked in `codeFileFor` and `unsafeKeyFolder` of `.claude/skills/design-md/scripts/board-prep/env-check.ts`) so the agent cannot find it in the cache; write nothing else there. The agent's own answer stays in the cache.
+- Crawl, collect, research or place a logo before the usage terms check (Stage 4) has passed, or go on past a term that forbids or conditions a use without the user's answer to it.
 - Skip the user checkpoint. Even if the design review passes 10/10 on iteration 1, show the draft to the user before writing to `services/`.
 - Run two steps at the same time when one reads the other's result. Pairs that read each other's results run in order; the places in the **Concurrent places** section run at the same time.
 - Use `npm` instead of `pnpm` for any script invocation. The project uses `pnpm`.

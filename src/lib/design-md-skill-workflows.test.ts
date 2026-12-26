@@ -7,6 +7,7 @@ import { SCRATCH_DIR } from "../../.claude/skills/design-md/scripts/board-prep/i
 import { PICTURE_TABLE } from "../../.claude/skills/design-md/scripts/board-prep/pictures"
 import { reviewShards } from "../../.claude/skills/design-md/scripts/board-prep/review"
 import { roundFindings } from "../../.claude/skills/design-md/scripts/board-prep/revise"
+import { TERMS_FILE } from "../../.claude/skills/design-md/scripts/board-prep/usage-terms"
 import {
   BOARD_PREP_AGENT_PATHS,
   BOARD_PREP_ARTBOARDS_WORKFLOW,
@@ -409,10 +410,11 @@ describe("/design-md saved workflows", () => {
         (m) => m[1]
       )
       expect(under.length, path).toBeGreaterThan(0)
-      expect(
-        under.filter((p) => !(p ?? "").startsWith("board-prep/")),
-        path
-      ).toEqual([])
+      // The usage terms record sits at the cache root: later stages read it.
+      const outside = under.filter(
+        (p) => p !== TERMS_FILE && !(p ?? "").startsWith("board-prep/")
+      )
+      expect(outside, path).toEqual([])
     }
   })
 
