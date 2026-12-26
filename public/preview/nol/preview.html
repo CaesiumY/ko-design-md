@@ -4,6 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOL preview</title>
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the "H" is taken off the hotel's sign and the coordinates are rounded
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -100,6 +124,18 @@
       --nol-line-3: var(--nol-neutral-weak3);
       --nol-line-2: var(--nol-neutral-weak2);
 
+      /* 대체 그림의 바탕 — 두 테마가 같은 그림을 쓴다 */
+      --art-blue: oklch(0.729 0.142 243.3);
+      --art-violet: oklch(0.548 0.208 297.4);
+      --art-green: color-mix(in oklch, var(--nol-membership-platinum-main) 68%, var(--nol-star));
+      --art-cyan: color-mix(in oklch, var(--nol-membership-platinum-main) 35%, var(--art-blue));
+      --art-sand: color-mix(in oklab, var(--nol-star) 45%, var(--nol-static-white));
+      --art-sky: color-mix(in oklab, var(--art-blue) 38%, var(--nol-static-white));
+      --art-back: color-mix(in oklab, var(--art-green) 55%, var(--nol-static-white));
+      --art-front: color-mix(in oklab, var(--art-green) 88%, var(--nol-static-white));
+      --art-sun: color-mix(in oklab, var(--nol-star) 85%, var(--nol-static-white));
+      --art-disc: color-mix(in oklab, var(--nol-static-white) 38%, transparent);
+
       /* 틀이 받는 변수 */
       --pv-font: var(--nol-font-sans);
       --pv-ink: var(--nol-ink);
@@ -113,10 +149,6 @@
       --nol-fill: var(--nol-neutral-weak);
       --nol-fill-1: var(--nol-neutral-weak1);
       --nol-fill-veryweak: var(--nol-neutral-veryweak);
-      --nol-media: var(--nol-neutral-weak1);
-      --nol-media-ink: var(--nol-neutral-main);
-      --nol-banner: var(--nol-neutral-strong1);
-      --nol-poster: var(--nol-neutral-main);
       --nol-cta: var(--nol-primary-main);
       --nol-cta-hover: var(--nol-primary-presshover-strong3);
       --nol-on-cta: var(--nol-static-white);
@@ -302,13 +334,7 @@
       min-width: 0;
       aspect-ratio: 3 / 2;
       border-radius: var(--nol-r-28);
-      background: var(--nol-banner);
-      color: var(--nol-static-white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      line-height: 17px;
+      background: var(--art-sky);
       overflow: hidden;
     }
 
@@ -1207,17 +1233,10 @@
     .grade.is-plat { color: var(--nol-free-ink); }
 
     .img-bdg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       width: 64px;
       height: 20px;
-      border: 1px dashed var(--nol-ink-sub);
-      background: var(--nol-canvas);
-      color: var(--nol-ink);
-      font-size: 9px;
-      line-height: 11px;
-      white-space: nowrap;
+      border-radius: var(--nol-r-6);
+      background: var(--nol-static-white);
     }
 
     .nbar {
@@ -1359,16 +1378,45 @@
 
     .media {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       min-width: 0;
-      background: var(--nol-media);
-      color: var(--nol-media-ink);
-      font-size: 12px;
-      line-height: 14px;
-      box-shadow: inset 0 0 0 1px var(--nol-hairline);
+      background: var(--art-sky);
       overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    .media .scene,
+    .m-banner .scene {
+      outline: 1px solid var(--nol-opacity-black-5);
+      outline-offset: -1px;
+    }
+
+    .media.is-dusk {
+      --art-sky: color-mix(in oklab, var(--nol-warning-main) 12%, color-mix(in oklab, var(--art-sand) 45%, var(--nol-static-white)));
+      --art-back: color-mix(in oklab, var(--nol-warning-main) 28%, var(--art-sand));
+      --art-front: color-mix(in oklab, var(--nol-warning-main) 50%, var(--art-sand));
+      --art-sun: color-mix(in oklab, var(--nol-warning-main) 58%, var(--nol-static-white));
+    }
+
+    .media.is-sea {
+      --art-sky: color-mix(in oklab, var(--art-cyan) 22%, var(--nol-static-white));
+      --art-back: color-mix(in oklab, var(--art-cyan) 65%, var(--nol-static-white));
+      --art-front: var(--art-sand);
+    }
+
+    .media.is-night {
+      --art-sky: color-mix(in oklab, var(--nol-primary-presshover-strong3) 45%, var(--nol-neutral-main));
+      --art-back: color-mix(in oklab, var(--nol-primary-main) 50%, var(--nol-neutral-main));
+      --art-front: color-mix(in oklab, var(--nol-membership-platinum-main) 70%, var(--nol-neutral-main));
+      --art-sun: color-mix(in oklab, var(--nol-star) 45%, var(--nol-static-white));
     }
 
     .media.onimg-sample {
@@ -1429,9 +1477,14 @@
     .tcard .media {
       aspect-ratio: 3 / 4;
       border-radius: var(--nol-r-12);
-      background: var(--nol-poster);
-      color: var(--nol-static-white);
     }
+
+    /* 흰 순위 숫자가 놓이는 바탕이라 다섯 색 모두 어둡게 둔다 */
+    .tcard .media.is-masks { background: color-mix(in oklab, var(--art-violet) 72%, var(--nol-neutral-main)); }
+    .tcard .media.is-violin { background: color-mix(in oklab, var(--art-blue) 28%, var(--nol-primary-presshover-strong3)); }
+    .tcard .media.is-mic { background: color-mix(in oklab, var(--nol-accent-main) 80%, var(--nol-neutral-main)); }
+    .tcard .media.is-guitar { background: color-mix(in oklab, var(--nol-star) 35%, var(--nol-membership-gold-main)); }
+    .tcard .media.is-coaster { background: color-mix(in oklab, var(--nol-membership-platinum-main) 85%, var(--nol-neutral-main)); }
 
     .rank {
       position: absolute;
@@ -1703,15 +1756,10 @@
 
     .dsk-banner {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       aspect-ratio: 1240 / 403;
       border-radius: var(--nol-r-28);
-      background: var(--nol-banner);
-      color: var(--nol-static-white);
-      font-size: 14px;
-      line-height: 17px;
+      background: var(--art-sky);
       overflow: hidden;
     }
 
@@ -1760,9 +1808,11 @@
       height: 72px;
       border-radius: var(--nol-r-24);
       background: var(--nol-fill);
-      color: var(--nol-ink-sub);
-      font-size: 11px;
-      line-height: 13px;
+    }
+
+    .cat-ic svg {
+      width: 46px;
+      height: 46px;
     }
 
     .cat-l {
@@ -1852,17 +1902,14 @@
 
     .m-banner {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       margin: 0 var(--nol-mobile-gutter-home);
       aspect-ratio: 3 / 2;
       border-radius: var(--nol-r-20);
-      background: var(--nol-poster);
-      color: var(--nol-static-white);
-      box-shadow: inset 0 0 0 1px var(--nol-hairline);
-      font-size: 12px;
-      line-height: 14px;
+      /* 흰 장수 글자가 앞 언덕 위에 놓인다 */
+      --art-front: var(--nol-membership-platinum-main);
+      background: linear-gradient(var(--art-sky) 50%, var(--art-front) 50%);
+      overflow: hidden;
     }
 
     .m-count {
@@ -1905,7 +1952,11 @@
       width: 56px;
       height: 56px;
       border-radius: var(--nol-r-20);
-      font-size: 10px;
+    }
+
+    .m-cats .cat-ic svg {
+      width: 38px;
+      height: 38px;
     }
 
     .m-cats .cat-l {
@@ -2237,9 +2288,6 @@
       --nol-fill: color-mix(in oklab, var(--nol-static-white) 8%, var(--nol-neutral-main));
       --nol-fill-1: color-mix(in oklab, var(--nol-static-white) 12%, var(--nol-neutral-main));
       --nol-fill-veryweak: color-mix(in oklab, var(--nol-static-white) 5%, var(--nol-neutral-main));
-      --nol-media: color-mix(in oklab, var(--nol-static-white) 18%, var(--nol-neutral-main));
-      --nol-media-ink: var(--nol-neutral-weak1);
-      --nol-poster: color-mix(in oklab, var(--nol-static-white) 14%, var(--nol-neutral-main));
       --nol-blue-ink: var(--nol-primary-weak2);
       --nol-focus: var(--nol-primary-weak4);
       --nol-tint: color-mix(in oklab, var(--nol-primary-main) 18%, var(--nol-neutral-main));
@@ -2307,6 +2355,170 @@
       <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></g></symbol>
       <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></g></symbol>
       <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .7-5.3 4.7 1.6 7L12 17.3 5.7 21l1.6-7L2 9.3l7-.7z" fill="currentColor"/></symbol>
+      <symbol id="art-hotel" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M21 8C21 5.2 18.8 3 16 3C13.2 3 11 5.2 11 8V8H3V8V29.2V30H3.8H11H21H28.2H29V29.2V8V8H21V8Z" fill="#FFDEA7"/>
+        <path d="M11 8V30H10V8H11ZM22 8H21V30H22V8Z" fill="#F3AD61"/>
+        <path d="M20 20H12V28H20V20Z" fill="#F3C07B"/>
+        <path d="M6 21.3V23.7C6 23.9 5.9 24 5.7 24H4.3C4.1 24 4 23.9 4 23.7V21.3C4 21.1 4.1 21 4.3 21H5.7C5.9 21 6 21.1 6 21.3Z" fill="#83CBFF"/>
+        <path d="M9 21.3V23.7C9 23.9 8.9 24 8.7 24H7.3C7.1 24 7 23.9 7 23.7V21.3C7 21.1 7.1 21 7.3 21H8.7C8.9 21 9 21.1 9 21.3Z" fill="#83CBFF"/>
+        <path d="M6 16.3V18.7C6 18.9 5.9 19 5.7 19H4.3C4.1 19 4 18.9 4 18.7V16.3C4 16.1 4.1 16 4.3 16H5.7C5.9 16 6 16.1 6 16.3Z" fill="#83CBFF"/>
+        <path d="M9 16.3V18.7C9 18.9 8.9 19 8.7 19H7.3C7.1 19 7 18.9 7 18.7V16.3C7 16.1 7.1 16 7.3 16H8.7C8.9 16 9 16.1 9 16.3Z" fill="#83CBFF"/>
+        <path d="M6 11.3V13.7C6 13.9 5.9 14 5.7 14H4.3C4.1 14 4 13.9 4 13.7V11.3C4 11.1 4.1 11 4.3 11H5.7C5.9 11 6 11.1 6 11.3Z" fill="#83CBFF"/>
+        <path d="M9 11.3V13.7C9 13.9 8.9 14 8.7 14H7.3C7.1 14 7 13.9 7 13.7V11.3C7 11.1 7.1 11 7.3 11H8.7C8.9 11 9 11.1 9 11.3Z" fill="#83CBFF"/>
+        <path d="M25 21.3V23.7C25 23.9 24.9 24 24.7 24H23.3C23.1 24 23 23.9 23 23.7V21.3C23 21.1 23.1 21 23.3 21H24.7C24.9 21 25 21.1 25 21.3Z" fill="#83CBFF"/>
+        <path d="M28 21.3V23.7C28 23.9 27.9 24 27.7 24H26.3C26.1 24 26 23.9 26 23.7V21.3C26 21.1 26.1 21 26.3 21H27.7C27.9 21 28 21.1 28 21.3Z" fill="#83CBFF"/>
+        <path d="M25 16.3V18.7C25 18.9 24.9 19 24.7 19H23.3C23.1 19 23 18.9 23 18.7V16.3C23 16.1 23.1 16 23.3 16H24.7C24.9 16 25 16.1 25 16.3Z" fill="#83CBFF"/>
+        <path d="M28 16.3V18.7C28 18.9 27.9 19 27.7 19H26.3C26.1 19 26 18.9 26 18.7V16.3C26 16.1 26.1 16 26.3 16H27.7C27.9 16 28 16.1 28 16.3Z" fill="#83CBFF"/>
+        <path d="M25 11.3V13.7C25 13.9 24.9 14 24.7 14H23.3C23.1 14 23 13.9 23 13.7V11.3C23 11.1 23.1 11 23.3 11H24.7C24.9 11 25 11.1 25 11.3Z" fill="#83CBFF"/>
+        <path d="M28 11.3V13.7C28 13.9 27.9 14 27.7 14H26.3C26.1 14 26 13.9 26 13.7V11.3C26 11.1 26.1 11 26.3 11H27.7C27.9 11 28 11.1 28 11.3Z" fill="#83CBFF"/>
+        <path d="M15 15.7V13.3C15 13.1 14.9 13 14.7 13H13.3C13.1 13 13 13.1 13 13.3V15.7C13 15.9 13.1 16 13.3 16H14.7C14.9 16 15 15.9 15 15.7Z" fill="#83CBFF"/>
+        <path d="M19 13.3V15.7C19 15.9 18.9 16 18.7 16H17.3C17.1 16 17 15.9 17 15.7V13.3C17 13.1 17.1 13 17.3 13H18.7C18.9 13 19 13.1 19 13.3Z" fill="#83CBFF"/>
+        <path d="M15.1 27H13.4C13.2 27 13 26.8 13 26.6V20.4C13 20.2 13.2 20 13.4 20H15.1C15.3 20 15.5 20.2 15.5 20.4V26.6C15.5 26.8 15.3 27 15.1 27Z" fill="#83CBFF"/>
+        <path d="M16.9 27H18.6C18.8 27 19 26.8 19 26.6V20.4C19 20.2 18.8 20 18.6 20H16.9C16.7 20 16.5 20.2 16.5 20.4V26.6C16.5 26.8 16.7 27 16.9 27Z" fill="#83CBFF"/>
+        <path d="M21.1 5H27.8C28.8 5 29.5 5.7 29.8 6.6C30 7 30 7.4 29.7 7.8C29.5 7.9 29.3 8 29.1 8H21C21 8 21 8 21 8C20.9 8 20.9 8 20.9 7.9C20.9 7.6 20.9 7.3 20.9 7C20.7 6.3 20.4 5.6 20 5C19.1 3.8 17.6 3 16 3C14.4 3 12.9 3.8 12 5C11.6 5.6 11.3 6.3 11.1 7C11.1 7.3 11 7.6 11 7.9C11 8 11 8 11 8C11 8 11 8 11 8H2.9C2.6 8 2.4 7.9 2.2 7.7C2 7.4 2 7.1 2.1 6.7C2.4 5.7 3.2 5 4.1 5H10.8C11.8 3.2 13.8 2 16 2C18.2 2 20.1 3.2 21.1 5ZM22 30H10V29.6C10 29.3 10.3 29 10.6 29H11V28.6C11 28.3 11.3 28 11.6 28H20.4C20.7 28 21 28.3 21 28.6V29H21.4C21.7 29 22 29.3 22 29.6V30H22ZM20.5 20.4C20.5 20.4 20.5 20.3 20.5 20.3C20.5 20.3 20.5 20.3 20.4 20.3C19.6 18.8 17.9 17.8 16 17.8C14.1 17.8 12.5 18.8 11.6 20.3C11.6 20.3 11.6 20.3 11.6 20.3C11.6 20.3 11.6 20.3 11.6 20.3C11.5 20.4 11.5 20.5 11.5 20.6C11.5 20.8 11.7 21 12 21H20C20.3 21 20.5 20.8 20.5 20.6C20.5 20.5 20.5 20.4 20.5 20.4Z" fill="#F8312F"/>
+      </symbol>
+      <symbol id="art-house" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M10 24H8V28H10V24Z" fill="#7D4533"/>
+        <path d="M15.1 18.7C15.4 18.5 15.6 18.4 15.7 18.2C15.8 17.9 15.9 17.5 15.9 17.1V16.5C15.9 14.8 14.6 13.4 12.9 13.4C12.9 11.5 11.4 10 9.6 10C7.7 10 6.2 11.5 6.2 13.4H6.2C4.5 13.4 3.1 14.8 3.1 16.5V17.1C3.1 17.7 3.3 18.3 3.6 18.8C2.7 19.4 2 20.5 2 21.7C2 23.5 3.5 25 5.2 25H13.8C15.5 25 17 23.5 17 21.7C17 20.3 16.2 19.2 15.1 18.7Z" fill="#00D26A"/>
+        <path d="M9 28H27V15.5L18.1 7L13 11.3V7.4C13 7.2 12.8 7 12.6 7H10.4C10.2 7 10 7.2 10 7.4V13.8L9 14.7V28Z" fill="#F3C07B"/>
+        <path d="M18 28H12.1C12 28 12 28 12 27.9V19.1C12 18.5 12.5 18 13 18H17C17.5 18 18 18.5 18 19.1V27.9C18 28 18 28 18 28Z" fill="#8C5543"/>
+        <path d="M16.5 24C16.8 24 17 23.8 17 23.5C17 23.2 16.8 23 16.5 23C16.2 23 16 23.2 16 23.5C16 23.8 16.2 24 16.5 24Z" fill="#402A32"/>
+        <path d="M18.2 29H11.8C11.4 29 11 28.5 11 28C11 27.5 11.4 27 11.8 27H18.2C18.6 27 19 27.5 19 28C19 28.5 18.6 29 18.2 29Z" fill="#D3D3D3"/>
+        <path d="M29.2 16.6L18.7 6.3C18.3 5.9 17.7 5.9 17.3 6.3L17.3 6.3L6.8 16.6C6.4 17 6.4 17.6 6.8 18C7.2 18.4 7.8 18.4 8.2 18L18 8.4L27.8 18C28.1 18.4 28.8 18.4 29.2 18C29.6 17.6 29.6 17 29.2 16.6Z" fill="#F8312F"/>
+        <path d="M30 30H2C2 28.9 2.9 28 4 28H28C29.1 28 30 28.9 30 30Z" fill="#00F397"/>
+        <path d="M24.3 23H20.7C20.3 23 20 22.7 20 22.3V18.7C20 18.3 20.3 18 20.7 18H24.3C24.7 18 25 18.3 25 18.7V22.3C25 22.7 24.7 23 24.3 23Z" fill="#83CBFF"/>
+        <path d="M26.3 30C27 29.6 27.6 29 27.8 28.2C27.9 27.9 28 27.5 28 27.2C28 26.3 27.6 25.5 27.1 24.9C26.5 24.4 25.7 24 24.8 24C23.6 24 22.5 24.7 22 25.8C21.9 26 21.7 26.2 21.4 26.3C20.7 26.5 20.1 27.2 20 28C20 28 20 28 20 28.1C20 28.1 20 28.2 20 28.3C20 29 20.4 29.6 20.9 30H26.3V30Z" fill="#00D26A"/>
+      </symbol>
+      <symbol id="art-bed" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M5.5 27L4 28V29.5C4 29.8 4.2 30 4.5 30H6.5C6.8 30 7 29.8 7 29.5V28L5.5 27Z" fill="#8D65C5"/>
+        <path d="M26.5 27L25 28V29.5C25 29.8 25.2 30 25.5 30H27.5C27.8 30 28 29.8 28 29.5V28L26.5 27Z" fill="#8D65C5"/>
+        <path d="M5 18C5 17.7 5.2 17.5 5.5 17.5C5.5 17.5 5.5 17.5 5.5 17.5L9 17L12.5 17.5H16V21L11 21.5L5.5 21C5.2 21 5 20.8 5 20.5V18Z" fill="#E1D8EC"/>
+        <path d="M5 11.5C5 10.7 4.3 10 3.5 10C2.7 10 2 10.7 2 11.5V27C2 27.6 2.4 28 3 28H29C29.6 28 30 27.6 30 27V21H5V11.5Z" fill="#533566"/>
+        <path d="M6.8 14C5.8 14 5 14.8 5 15.8V17C5 17.3 5.2 17.5 5.5 17.5H12.5C12.8 17.5 13 17.3 13 17V16.8C13 15.8 12.3 15.3 11.3 15C11.3 15 11.2 15 11.2 15C10.7 14.8 7.9 14 6.8 14Z" fill="#3F5FFF"/>
+        <path d="M16.5 16C15.7 16 15 16.7 15 17.5V21.5C15 21.8 15.2 22 15.5 22H29.5C29.8 22 30 21.8 30 21.5V19.5C30 17.6 28.4 16 26.5 16H16.5Z" fill="#3F5FFF"/>
+      </symbol>
+      <symbol id="art-camping" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M27 30H5C3.3 30 2 28.7 2 27V19C2 17.9 2.9 17 4 17H28C29.1 17 30 17.9 30 19V27C30 28.7 28.6 30 27 30Z" fill="#608842"/>
+        <rect x="22" y="14.8" width="3" height="4.1" rx="0.2" fill="#8C5543"/>
+        <path d="M26.5 4.8C26.4 3.3 25.1 2 23.5 2C21.8 2 20.5 3.3 20.5 5C20.4 5.1 20.4 5.2 20.3 5.3C18.9 5.5 17.9 6.7 17.9 8.2C17.9 8.6 18 8.9 18.1 9.3C18.1 9.3 18.1 9.3 18.1 9.3C18.2 9.4 18.1 9.6 18 9.7C17.4 10.3 17 11.1 17 12C17 13.6 18.3 15 20 15L20 15C20 15 20 15 20 15C20 15 20 15 20 15H27C27 15 27 15 27.1 15C27.1 15 27.1 15 27.1 15H27.1C28.7 15 30.1 13.7 30.1 12C30.1 11.1 29.6 10.3 29 9.7C28.8 9.5 28.9 9.3 28.9 9.1C28.9 9.1 28.9 9.1 28.9 9L28.9 9C28.9 9 28.9 9 28.9 9C29 8.7 29 8.5 29 8.2C29 6.8 28.1 5.6 26.7 5.3C26.6 5.2 26.5 5 26.5 4.8Z" fill="#96C34A"/>
+        <circle cx="7.8" cy="7.3" r="1.3" fill="#D3D3D3"/>
+        <path d="M8.3 6.4C8 7 7.7 7 7.4 6.8C7.2 6.8 7 6.7 6.5 6.7C5.4 6.7 4.4 7.6 4.4 8.9C4.4 10.2 5.3 11 7 11H11C12.7 11 13.8 9.7 13.8 7.9C13.8 6.1 12.2 5 10.8 5C9.4 5 8.6 5.9 8.3 6.4Z" fill="#E6E6E6"/>
+        <path d="M4.6 24.4C4 25.8 4.8 26 5.4 26H25.8C26.5 26 26.8 25.4 26.5 24.5C26.3 24.1 23.3 16.6 21.9 13H9.6C9.1 13 9 13.3 8.8 13.8C8.6 14.3 5.1 23.1 4.6 24.4Z" fill="#F9C23C"/>
+        <path d="M13 24C12.6 22.9 10.7 18.3 9.8 16.1V26H15C13.9 26 13.6 25.4 13 24Z" fill="#433B6B"/>
+        <path d="M9.9 16.1C9.6 15.5 9.1 14.2 9.1 14.1C9 14.1 9 14 9 14C9 13.8 8.9 13.5 9 13.3V13.3C8.9 13.5 8.8 13.6 8.8 13.7C8.8 13.8 8.8 13.8 8.8 13.8C8.6 14.2 6.4 19.7 5.2 22.7C4.9 23.5 4.7 24.2 4.6 24.4C4 25.8 4.8 26 5.4 26H9.5V17.1L9.9 16.1Z" fill="#ED9200"/>
+        <path d="M9.9 26V16.1C8.7 19.4 6.5 25.4 6.4 25.6C6.3 25.8 6.1 26 6.1 26H9.9Z" fill="#FF6723"/>
+        <path d="M16.4 16C15.5 16 15.3 16.5 15.5 17.2C15.6 17.5 15.9 18.3 16.1 19C16.4 19.8 16.9 20 17.6 20H19.3C20.2 20 20.3 19.4 20.1 19C19.9 18.5 19.6 17.6 19.4 17C19.1 16.4 18.7 16 17.9 16H16.4Z" fill="#FF822D"/>
+      </symbol>
+      <symbol id="art-ticket" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M29.3 19.4C28.7 19.4 28.2 18.9 28.2 18.2C28.2 17.6 28.7 17.1 29.3 17.1H29.5C29.8 17.1 30 16.9 30 16.6V15.4C30 15.1 29.8 14.9 29.5 14.9H29.4C28.7 14.9 28.2 14.4 28.2 13.8C28.2 13.2 28.7 12.7 29.3 12.7H29.5C29.8 12.7 30 12.4 30 12.2V10.6C30 10.4 29.8 10.2 29.6 10.2C28.2 10 27 8.9 26.8 7.5C26.8 7.2 26.5 7 26.2 7H5.8C5.5 7 5.2 7.2 5.2 7.5C5 8.9 3.8 10 2.4 10.2C2.2 10.2 2 10.4 2 10.6V12.2C2 12.4 2.2 12.7 2.5 12.7H2.7C3.3 12.7 3.8 13.1 3.8 13.8C3.9 14.4 3.3 14.9 2.7 14.9H2.5C2.2 14.9 2 15.1 2 15.4V16.6C2 16.9 2.2 17.1 2.5 17.1H2.7C3.3 17.1 3.8 17.6 3.8 18.2C3.8 18.9 3.3 19.4 2.7 19.4H2.5C2.2 19.4 2 19.6 2 19.8V21.4C2 21.6 2.2 21.8 2.4 21.9C3.8 22 5 23.1 5.2 24.5C5.2 24.8 5.5 25 5.8 25H26.3C26.5 25 26.8 24.8 26.8 24.5C27 23.1 28.2 22 29.6 21.9C29.8 21.8 30 21.6 30 21.4V19.8C30 19.6 29.8 19.4 29.5 19.4H29.3Z" fill="#F8312F"/>
+        <path d="M23 12C22.5 12 22 12.4 22 13V19C22 19.6 22.5 20 23 20C23.5 20 24 19.6 24 19V13C24 12.4 23.5 12 23 12Z" fill="#CA0B4A"/>
+        <path d="M18 16C18 17.1 17.1 18 16 18C14.9 18 14 17.1 14 16C14 14.9 14.9 14 16 14C17.1 14 18 14.9 18 16Z" fill="#CA0B4A"/>
+        <path d="M8 13C8 12.4 8.5 12 9 12C9.6 12 10 12.4 10 13V19C10 19.6 9.6 20 9 20C8.5 20 8 19.6 8 19V13Z" fill="#CA0B4A"/>
+        <path d="M8.6 10C7.3 10 6.3 11 6.3 12.2V19.8C6.3 21.1 7.3 22 8.6 22H23.5C24.7 22 25.7 21 25.7 19.8V12.2C25.7 11 24.7 10 23.5 10H8.6ZM23.5 21.4H20.6V10.6H23.5C24.4 10.6 25.2 11.3 25.2 12.2V19.8C25.2 20.7 24.4 21.4 23.5 21.4ZM20.1 21.4H11.9V10.6H20.1V21.4ZM11.4 10.6V21.4H8.6C7.6 21.4 6.8 20.7 6.8 19.8V12.2C6.8 11.3 7.6 10.6 8.6 10.6H11.4Z" fill="#CA0B4A"/>
+      </symbol>
+      <symbol id="art-plane" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M15 5.5L16.6 5L16.7 4.9C17.1 4.5 17.1 3.8 16.7 3.3C16.2 2.9 15.5 2.9 15.1 3.3L14 4.4L15 5.5ZM28.7 17.9L28 18.6L27 17.5L27.4 16.1C27.9 15.9 28.3 16 28.7 16.3C29.1 16.8 29.1 17.5 28.7 17.9Z" fill="#9B9B9B"/>
+        <path d="M14.1 28.9L12.8 23.3C14.5 22.3 16.1 21.1 17.6 19.7L21 16.5L24.5 14.9L26.4 11.3L28.7 9.2C30.4 7.6 30.4 4.9 28.8 3.2C27.2 1.6 24.5 1.6 22.9 3.3L20.4 5.9L16.3 7.6L15.2 11.2L12.3 14.3C10.9 15.8 9.6 17.4 8.6 19.1L3.1 17.7C2.8 17.6 2.5 17.7 2.2 18C1.8 18.4 2 18.9 2.5 19.4L12.4 29.5C12.9 30 13.4 30.2 13.9 29.7C14.1 29.5 14.2 29.2 14.1 28.9Z" fill="#CDC4D6"/>
+        <path d="M27.8 5.8L26.3 4.2C26 3.9 25.5 3.9 25.2 4.2C24.9 4.5 24.9 5 25.2 5.2L26.8 6.8C27 7.1 27.5 7.1 27.8 6.8C28.1 6.5 28.1 6.1 27.8 5.8Z" fill="#00A6ED"/>
+        <path d="M15.2 11.2L20.4 5.9L8.3 3.1C7.9 2.9 7.4 3 7 3.2C5.7 4 5.7 5.8 7 6.6L15.2 11.2ZM26.4 11.3L21 16.5L25.5 24.7C26.2 26 28 26 28.8 24.8C29 24.4 29.1 23.9 29 23.4L26.4 11.3ZM8.2 22.3C8.6 21.9 9.3 21.9 9.7 22.3C10.1 22.7 10.1 23.4 9.7 23.9L6.8 26.7C6.4 27.1 5.7 27.1 5.3 26.7C4.9 26.3 4.9 25.6 5.3 25.1L8.2 22.3Z" fill="#0084CE"/>
+      </symbol>
+      <symbol id="art-island" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M18.5 8.3H14.6C14.3 8.3 14 8.6 14 8.9V25.9C14 26.2 14.3 26.5 14.6 26.5H18.5C18.8 26.5 19 26.2 19 25.9V8.9C19 8.6 18.8 8.3 18.5 8.3Z" fill="#593B39"/>
+        <path d="M28.8 28H4.4C7 24 11.5 21.4 16.6 21.4C21.7 21.4 26.2 24 28.8 28Z" fill="#FF944C"/>
+        <path d="M15.9 8.5H10.6H6.1C5.5 8.5 5.1 8 5.2 7.5C5.7 4.9 7.9 3 10.6 3C13.3 3 15.6 5 16 7.6C16.4 5 18.7 3 21.4 3C24.1 3 26.3 4.9 26.8 7.5C26.9 8 26.5 8.5 25.9 8.5H21.4H16.1H15.9Z" fill="#96C34A"/>
+        <path d="M15.8 9.1L12.7 12.2L9.6 15.2C9.2 15.6 8.6 15.6 8.3 15.1C6.9 13.1 7.1 10.3 8.9 8.4C10.8 6.6 13.6 6.4 15.7 7.8C15.9 8 16 8.2 16 8.4C16 8.2 16.1 8 16.3 7.9C18.3 6.5 21.1 6.7 22.8 8.5C24.6 10.2 24.8 13 23.4 15C23.1 15.4 22.5 15.4 22.2 15.1L19.2 12.1L16.2 9.1C16.1 9 16 8.8 16 8.6C16 8.8 15.9 9 15.8 9.1Z" fill="#608842"/>
+        <path d="M16.5 11C16.5 12.1 15.6 13 14.5 13C13.4 13 12.5 12.1 12.5 11C12.5 9.9 13.4 9 14.5 9C15.6 9 16.5 9.9 16.5 11ZM20.5 13C20.5 14.1 19.6 15 18.5 15C17.4 15 16.5 14.1 16.5 13C16.5 11.9 17.4 11 18.5 11C19.6 11 20.5 11.9 20.5 13Z" fill="#8B5C56"/>
+        <path d="M30 27.6C30 27.1 29.5 26.6 29 26.6C28 26.6 27.6 26 26.4 26C24.6 26 24.6 27 22.9 27C21.2 27 21.2 26 19.5 26C17.8 26 17.8 27 16 27C14.3 27 14.3 26 12.6 26C10.9 26 10.9 27 9.1 27C7.4 27 7.4 26 5.7 26C4.3 26 3.8 26.6 2.8 26.9C2.3 27 2 27.4 2 27.9C2 28.5 2.5 29 3.1 29H29.1C29.6 29 30 28.6 30 28.1C30 27.9 30 27.8 30 27.6Z" fill="#00A6ED"/>
+      </symbol>
+      <symbol id="art-wheel" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M15.8 13.1C15.9 13 15.9 13 16 13C16.1 13 16.2 13 16.3 13.1C16.5 13.1 16.6 13.3 16.7 13.4L23.4 28.6H26.8C27.1 28.6 27.4 28.9 27.4 29.3C27.4 29.7 27.1 30 26.8 30H23C23 30 23 30 23 30H9.1C9.1 30 9.1 30 9.1 30H6.2C5.8 30 5.5 29.7 5.5 29.3C5.5 28.9 5.8 28.6 6.2 28.6H8.7L15.4 13.4C15.5 13.3 15.6 13.1 15.8 13.1ZM10.2 28.6H21.9L16 15.4L10.2 28.6Z" fill="#E1D8EC"/>
+        <path d="M16.5 4.5C16.5 4.3 16.3 4 16 4C15.8 4 15.5 4.3 15.5 4.5V12.5L9.9 6.9C9.7 6.7 9.4 6.7 9.2 6.9C9 7.1 9 7.4 9.2 7.6L14.8 13.2H6.9C6.6 13.2 6.4 13.4 6.4 13.7C6.4 14 6.6 14.2 6.9 14.2H14.8L9.2 19.8C9 20 9 20.3 9.2 20.5C9.4 20.7 9.7 20.7 9.9 20.5L15.5 14.9V22.8C15.5 23.1 15.8 23.3 16 23.3C16.3 23.3 16.5 23.1 16.5 22.8V14.9L22.1 20.5C22.3 20.7 22.7 20.7 22.9 20.5C23 20.3 23 20 22.9 19.8L17.2 14.2H25.2C25.5 14.2 25.7 14 25.7 13.7C25.7 13.4 25.5 13.2 25.2 13.2H17.2L22.9 7.6C23 7.4 23 7.1 22.9 6.9C22.7 6.7 22.3 6.7 22.1 6.9L16.5 12.5V4.5Z" fill="#635994"/>
+        <path d="M16 4.8C11.2 4.8 7.2 8.8 7.2 13.7C7.2 18.6 11.2 22.5 16 22.5C20.9 22.5 24.9 18.6 24.9 13.7C24.9 8.8 20.9 4.8 16 4.8ZM6.2 13.7C6.2 8.3 10.6 3.8 16 3.8C21.5 3.8 25.9 8.3 25.9 13.7C25.9 19.1 21.5 23.5 16 23.5C10.6 23.5 6.2 19.1 6.2 13.7ZM16 16.2C17.4 16.2 18.6 15.1 18.6 13.7C18.6 12.3 17.4 11.2 16 11.2C14.6 11.2 13.5 12.3 13.5 13.7C13.5 15.1 14.6 16.2 16 16.2ZM10.6 13.7C10.6 10.7 13 8.2 16 8.2C19.1 8.2 21.5 10.7 21.5 13.7C21.5 16.7 19.1 19.2 16 19.2C13 19.2 10.6 16.7 10.6 13.7ZM16 7.2C12.5 7.2 9.6 10.1 9.6 13.7C9.6 17.3 12.5 20.2 16 20.2C19.6 20.2 22.5 17.3 22.5 13.7C22.5 10.1 19.6 7.2 16 7.2Z" fill="#F9C23C"/>
+        <path d="M16 3.6L18.2 3.8H18.2V5.3C18.2 5.8 17.8 6.3 17.2 6.3H14.8C14.3 6.3 13.8 5.8 13.8 5.3V3.8L16 3.6ZM16 23L18.2 23.3H18.2V24.8C18.2 25.3 17.8 25.8 17.2 25.8H14.8C14.3 25.8 13.8 25.3 13.8 24.8V23.3L16 23ZM10 19.9L7.8 19.7L5.6 19.9V21.4C5.6 21.9 6 22.4 6.6 22.4H9C9.5 22.4 9.9 21.9 9.9 21.4V19.9H10ZM22.1 19.9H26.5V21.4C26.5 21.9 26 22.4 25.5 22.4H23.1C22.6 22.4 22.1 21.9 22.1 21.4V19.9ZM10 6.4L7.8 6.2L5.6 6.4V7.9C5.6 8.5 6 8.9 6.6 8.9H9C9.5 8.9 9.9 8.5 9.9 7.9V6.4H10ZM24.3 6.2L26.5 6.4H26.5V7.9C26.5 8.5 26 8.9 25.5 8.9H23.1C22.6 8.9 22.1 8.5 22.1 7.9V6.4L24.3 6.2ZM7.4 13.1L5.2 12.8L3 13.1V14.7C3 15.2 3.4 15.6 4 15.6H6.4C6.9 15.6 7.4 15.2 7.4 14.7V13.1H7.4ZM26.9 13L29.1 13.1H29.1V14.7C29.1 15.2 28.6 15.6 28.1 15.6H25.7C25.1 15.6 24.7 15.2 24.7 14.7V13.1L26.9 13Z" fill="#8D65C5"/>
+        <path d="M14.8 2H17.3C17.8 2 18.2 2.4 18.2 2.9V3.8H13.8V2.9C13.8 2.4 14.3 2 14.8 2ZM14.8 21.5H17.3C17.8 21.5 18.2 21.9 18.2 22.4V23.3H13.8V22.4C13.8 21.9 14.3 21.5 14.8 21.5ZM9 18.1H6.5C6 18.1 5.6 18.5 5.6 19V19.9H10V19C10 18.5 9.6 18.1 9 18.1ZM23 18.1H25.6C26.1 18.1 26.5 18.5 26.5 19V19.9H22.1V19C22.1 18.5 22.5 18.1 23 18.1ZM9 4.6H6.5C6 4.6 5.6 5.1 5.6 5.6V6.4H10V5.6C10 5.1 9.6 4.6 9 4.6ZM23 4.6H25.6C26.1 4.6 26.5 5.1 26.5 5.6V6.4H22.1V5.6C22.1 5.1 22.5 4.6 23 4.6ZM6.5 11.4H3.9C3.4 11.4 3 11.8 3 12.3V13.1H7.4V12.3C7.4 11.8 7 11.4 6.5 11.4ZM25.6 11.4H28.1C28.7 11.4 29.1 11.8 29.1 12.3V13.1H24.7V12.3C24.7 11.8 25.1 11.4 25.6 11.4Z" fill="#D3D3D3"/>
+      </symbol>
+      <symbol id="art-tent" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M28.6 13.4C29.1 12.7 28.6 12.2 27.7 12.2C27.7 12.2 27.7 12.2 27.6 12.2C25.1 12.2 23.1 10.2 23.1 7.7C23.1 7.5 23.3 7 23.3 6.8C23.4 5.9 22.9 5.4 22.1 5.8C20.4 6.7 18.8 8.4 18.8 10.5C18.8 13.5 21.3 15.8 24.3 15.8C26.2 15.8 27.6 14.8 28.6 13.4Z" fill="#FFB02E"/>
+        <path d="M2.9 30H9.1L12.8 28.8L16.4 30C17.3 30 18.1 29.5 18.4 28.7L23.8 14.9C24 14.5 23.7 14 23.2 14H8.3C8 14 7.8 14.2 7.7 14.4L2.1 28.8C1.8 29.3 2.3 30 2.9 30Z" fill="#44911B"/>
+        <path d="M18.4 28.7L23.8 14.9C24 14.5 23.7 14 23.2 14H10.8C10.5 14 10.3 14.2 10.2 14.4L4.1 30H9.1L12.1 29.2L16.4 30C17.3 30 18.1 29.5 18.4 28.7Z" fill="#86D72F"/>
+        <path d="M9.1 30H16.4C16.5 30 16.6 30 16.6 30V16.5H9.1V30H9.1Z" fill="#1C1C1C"/>
+        <path d="M7.9 14.2L13.6 28.7C13.9 29.5 14.7 30 15.6 30H29C29.7 30 30.2 29.3 29.9 28.7L24.3 14.4C24.2 14.2 24 14 23.7 14H23.2H8.3C8.1 14 8 14.1 7.9 14.2Z" fill="#86D72F"/>
+        <path d="M21 22.6H18C17.6 22.6 17.3 22.4 17.1 22L15.9 19C15.6 18.4 16.1 17.7 16.8 17.7H19.7C20.1 17.7 20.5 17.9 20.6 18.3L21.9 21.4C22.1 22 21.7 22.6 21 22.6Z" fill="#44911B"/>
+      </symbol>
+      <symbol id="art-masks" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M13.6 17.8C15.4 16.8 16.4 14.7 16.8 12.6L17.6 12.9C20.1 14 22.9 14 25.4 12.9L27.2 12.2C28.7 11.5 30.2 12.8 30 14.4L28.2 24.4C27.6 27.6 24.8 30 21.5 30C18.2 30 15.4 27.6 14.8 24.4L13.6 17.8ZM20.8 20.4C20.5 19.7 19.8 19.1 19 19.1C18.2 19.1 17.5 19.7 17.2 20.4C17.1 20.5 17 20.5 17 20.4V20.2C17 19 18 17.9 19.1 18C20.1 18.1 20.9 19 21 20.1C21 20.2 21 20.3 21 20.4C21 20.5 20.9 20.5 20.8 20.4ZM21.5 23.6C23.4 23.6 25 24.7 25.9 26.3C26 26.6 26.5 26.5 26.5 26.2C26.5 26 26.5 25.8 26.5 25.6C26.2 23.1 24.2 21.2 21.8 21C18.9 20.8 16.5 23.2 16.5 26.2V26.2C16.5 26.5 17 26.6 17.1 26.3C18 24.7 19.6 23.6 21.5 23.6ZM25.8 20.4C25.5 19.7 24.8 19.1 24 19.1C23.2 19.1 22.5 19.7 22.2 20.4C22.2 20.5 22 20.5 22 20.4V20.2C22 19 23 17.9 24.1 18C25.1 18.1 25.9 19 26 20.1C26 20.2 26 20.3 26 20.4C26 20.5 25.9 20.5 25.8 20.4Z" fill="#FFB02E"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M14.4 2.9L16.2 2.2C17.7 1.5 19.2 2.8 19 4.4L17.2 14.4C16.6 17.6 13.8 20 10.5 20C7.2 20 4.4 17.6 3.8 14.4L2 4.4C1.8 2.8 3.3 1.5 4.8 2.2L6.6 2.9C9.1 4 11.9 4 14.4 2.9ZM8 9.1C8.8 9.1 9.5 9.7 9.8 10.4C9.9 10.5 10 10.5 10 10.4C10 10.3 10 10.2 10 10.1C9.9 9 9.1 8.1 8.1 8C7 7.9 6 9 6 10.2V10.4C6 10.5 6.1 10.5 6.2 10.4C6.5 9.7 7.2 9.1 8 9.1ZM5.7 12.2C6.6 13.6 8.4 14.6 10.5 14.6C12.6 14.6 14.4 13.6 15.3 12.2C15.5 11.9 16 12 16 12.3V12.3C16 15 13.3 17.2 10.2 17C7.5 16.9 5.3 15.1 5 12.8C5 12.6 5 12.5 5 12.3C5 12 5.5 11.9 5.7 12.2ZM13 9.1C13.8 9.1 14.5 9.7 14.8 10.4C14.9 10.5 15 10.5 15 10.4C15 10.3 15 10.2 15 10.1C14.9 9 14.1 8.1 13.1 8C12 7.9 11 9 11 10.2V10.4C11 10.5 11.1 10.5 11.2 10.4C11.5 9.7 12.2 9.1 13 9.1Z" fill="#00A6ED"/>
+      </symbol>
+      <symbol id="art-violin" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M15.8 23.6C15 22.8 15 21.5 15.7 20.7C15.7 20.7 15.7 20.7 15.8 20.6C15.8 20.6 15.8 20.6 15.8 20.6C16.5 19.9 17.7 20 18.4 20.7L18.4 20.7C18.6 20.8 18.8 20.8 19 20.7L21.2 18.5C21.4 18.3 21.5 18.1 21.7 17.9C21.9 17.7 22.1 17.5 22.2 17.3C23.1 16.1 22.9 14.3 21.9 13.3L18.5 10C17.5 9 15.9 8.8 14.7 9.7C14.6 9.7 14.5 9.8 14.4 9.9L11.3 13C11.1 13.2 11.1 13.4 11.3 13.6C12 14.2 12 15.4 11.4 16.1C11.3 16.1 11.3 16.2 11.3 16.2C11.3 16.2 11.3 16.2 11.2 16.2C10.4 17 9.2 16.9 8.4 16.2C8.3 16.1 8.1 15.9 7.9 15.7C7.6 15.4 7.1 15.4 6.9 15.7L4.7 17.8C4.7 17.8 4.7 17.8 4.7 17.9L3.6 18.9C3.2 19.3 2.9 19.7 2.6 20.2C1.6 22 1.9 24.3 3.4 25.7L6.3 28.6C7.8 30.1 10.2 30.4 12 29.2C12.4 29 12.7 28.7 13.1 28.4L13.3 28.1L14.2 27.3C14.2 27.3 14.2 27.2 14.2 27.2L16.4 25.1C16.6 24.8 16.6 24.4 16.4 24.1C16.3 24.1 16.3 24.1 16.3 24C16.1 23.9 15.9 23.7 15.8 23.6Z" fill="#8C5543"/>
+        <path d="M10.8 23.2L8.8 21.2C8.5 20.9 8.1 20.9 7.8 21.2C7.5 21.5 7.5 21.9 7.8 22.2L9.8 24.2C10.1 24.5 10.5 24.5 10.8 24.2C11.1 23.9 11.1 23.5 10.8 23.2Z" fill="#F3C07B"/>
+        <path d="M24.5 3.3C24.6 3.3 24.7 3.2 24.8 3.2L25.3 3.7L25.6 3.4L25.1 2.9C25.2 2.8 25.2 2.7 25.2 2.6C25.2 2.3 24.9 2 24.5 2C24.2 2 23.9 2.3 23.9 2.6C23.9 3 24.2 3.3 24.5 3.3ZM23.7 4.5C23.8 4.5 23.8 4.4 23.9 4.4L24.4 4.9L24.7 4.6L24.3 4.1C24.3 4 24.3 3.9 24.3 3.8C24.3 3.5 24 3.2 23.7 3.2C23.3 3.2 23 3.5 23 3.8C23 4.2 23.3 4.5 23.7 4.5ZM28.4 6.3L28.9 6.8C29 6.8 29.1 6.8 29.1 6.8C29.5 6.8 29.8 7 29.8 7.4C29.8 7.8 29.5 8 29.1 8C28.8 8 28.5 7.8 28.5 7.4C28.5 7.3 28.5 7.2 28.6 7.1L28.1 6.6L28.4 6.3ZM27.7 7.6L27.2 7.1L26.8 7.5L27.3 8C27.3 8 27.3 8.1 27.3 8.2C27.3 8.6 27.6 8.9 27.9 8.9C28.3 8.9 28.6 8.6 28.6 8.2C28.6 7.9 28.3 7.6 27.9 7.6C27.8 7.6 27.8 7.6 27.7 7.6ZM24.4 5.7L26.2 7.4L18.3 16.2C18 16.4 17.6 16.5 17.3 16.2L15.7 14.6C15.5 14.3 15.5 13.9 15.8 13.7L24.4 5.7ZM8.7 25.2L6.8 23.3C6.6 23.1 6.3 23.1 6.2 23.3L3.8 26.5C3.7 26.7 3.7 26.9 3.8 27L5 28.2C5.2 28.4 5.4 28.4 5.6 28.3L8.7 25.8C8.9 25.7 8.9 25.4 8.7 25.2ZM12.3 18.2C12.3 18.2 12.3 18.2 12.3 18.3C12.4 18.5 12.3 18.8 12.1 19C11.8 19.1 11.4 19 11.2 18.7C11.1 18.5 11.1 18.2 11.3 18C11.1 18 10.8 18 10.7 18.1L9.4 18.8C8.7 19.2 7.8 19 7.5 18.3L7.4 18.2C7.4 18.2 7.4 18.2 7.4 18.2C7.2 17.9 7.3 17.5 7.6 17.4C7.9 17.2 8.3 17.3 8.5 17.6C8.6 17.8 8.6 18.1 8.4 18.3C8.6 18.4 8.8 18.4 9 18.3L10.3 17.5C11 17.2 11.9 17.4 12.2 18.1L12.3 18.2C12.3 18.2 12.3 18.2 12.3 18.2ZM13.7 19.6C13.7 19.6 13.7 19.6 13.8 19.6L13.8 19.6C13.8 19.6 13.8 19.6 13.8 19.6L13.9 19.7C14.6 20.1 14.8 20.9 14.5 21.6L13.8 22.9C13.6 23.1 13.6 23.4 13.7 23.6C13.9 23.4 14.2 23.3 14.4 23.5C14.7 23.6 14.9 24 14.7 24.3C14.5 24.6 14.2 24.7 13.9 24.6C13.9 24.6 13.9 24.6 13.9 24.5L13.8 24.5C13.1 24.1 12.8 23.3 13.2 22.6L13.9 21.3C14 21.1 14 20.9 13.9 20.7C13.7 20.8 13.5 20.9 13.2 20.7C12.9 20.6 12.8 20.2 13 19.9C13.1 19.6 13.4 19.5 13.7 19.6Z" fill="#321B41"/>
+        <path d="M28.7 4.6L27.3 3.2C26.7 2.6 25.8 2.7 25.4 3.4L24.2 5.1C24.1 5.3 24.1 5.6 24.3 5.8L26.1 7.6C26.3 7.8 26.6 7.8 26.8 7.6L28.5 6.5C29.2 6 29.3 5.1 28.7 4.6Z" fill="#8C5543"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M4 6.9C4.2 6.7 4.5 6.7 4.7 6.9L23.4 25.6C23.6 25.8 23.6 26.1 23.4 26.3C23.2 26.5 22.9 26.5 22.7 26.3L4 7.6C3.8 7.4 3.8 7.1 4 6.9Z" fill="#E1ADA0"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M7.2 6.6L27 26.3C27.2 26.5 27.2 26.8 27 27C26.8 27.2 26.5 27.2 26.3 27L6.5 7.3C6.1 7 5.6 7.1 5.2 7.4C4.9 7.6 4.6 7.8 4.3 7.7C3.6 7.4 2.9 6.3 3.2 6.2C3.3 6.1 4.1 6 4.8 5.9C5.6 5.8 6.5 6 7.2 6.6Z" fill="#503344"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M23.4 24.2L21.7 22.4L22.4 21.7L24.1 23.5C24.3 23.7 24.3 24 24.1 24.2C23.9 24.4 23.6 24.4 23.4 24.2Z" fill="#F3C07B"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M25.4 26.2L22.8 23.6L23.5 22.9L26.1 25.5L25.4 26.2Z" fill="#321B41"/>
+        <path d="M23.4 25.5C23.6 25.3 23.3 24.9 23.1 24.6C23 24.5 23 24.3 23.1 24.2C23.3 24.1 23.4 24.1 23.6 24.2L24.9 25.5C25 25.6 25 25.8 24.9 25.9L23.8 27C23.7 27.1 23.5 27.1 23.4 27L22.1 25.7C22 25.6 22 25.4 22.1 25.3C22.2 25.2 22.4 25.2 22.5 25.3C22.8 25.5 23.2 25.7 23.4 25.5Z" fill="url(#paint0_linear_1_88)"/>
+        <path d="M23.4 25.5C23.6 25.3 23.3 24.9 23.1 24.6C23 24.5 23 24.3 23.1 24.2C23.3 24.1 23.4 24.1 23.6 24.2L24.9 25.5C25 25.6 25 25.8 24.9 25.9L23.8 27C23.7 27.1 23.5 27.1 23.4 27L22.1 25.7C22 25.6 22 25.4 22.1 25.3C22.2 25.2 22.4 25.2 22.5 25.3C22.8 25.5 23.2 25.7 23.4 25.5Z" fill="url(#paint1_linear_1_88)"/>
+        <path d="M23.4 25.5C23.6 25.3 23.3 24.9 23.1 24.6C23 24.5 23 24.3 23.1 24.2C23.3 24.1 23.4 24.1 23.6 24.2L24.9 25.5C25 25.6 25 25.8 24.9 25.9L23.8 27C23.7 27.1 23.5 27.1 23.4 27L22.1 25.7C22 25.6 22 25.4 22.1 25.3C22.2 25.2 22.4 25.2 22.5 25.3C22.8 25.5 23.2 25.7 23.4 25.5Z" fill="url(#paint2_linear_1_88)"/>
+        <path d="M23.4 25.5C23.6 25.3 23.3 24.9 23.1 24.6C23 24.5 23 24.3 23.1 24.2C23.3 24.1 23.4 24.1 23.6 24.2L24.9 25.5C25 25.6 25 25.8 24.9 25.9L23.8 27C23.7 27.1 23.5 27.1 23.4 27L22.1 25.7C22 25.6 22 25.4 22.1 25.3C22.2 25.2 22.4 25.2 22.5 25.3C22.8 25.5 23.2 25.7 23.4 25.5Z" fill="url(#paint3_linear_1_88)"/>
+        <path d="M23.4 25.5C23.6 25.3 23.3 24.9 23.1 24.6C23 24.5 23 24.3 23.1 24.2C23.3 24.1 23.4 24.1 23.6 24.2L24.9 25.5C25 25.6 25 25.8 24.9 25.9L23.8 27C23.7 27.1 23.5 27.1 23.4 27L22.1 25.7C22 25.6 22 25.4 22.1 25.3C22.2 25.2 22.4 25.2 22.5 25.3C22.8 25.5 23.2 25.7 23.4 25.5Z" fill="#321B41"/>
+        <circle cx="23.9" cy="25.9" r="0.4" fill="#FFEC56"/>
+        <defs>
+        <linearGradient id="paint0_linear_1_88" x1="24.7" y1="25.1" x2="22.9" y2="26.9" gradientUnits="userSpaceOnUse">
+        <stop offset="0.1" stop-color="#413E44"/>
+        <stop offset="0.2" stop-color="#39333F"/>
+        <stop offset="0.7" stop-color="#38323F"/>
+        <stop offset="1" stop-color="#31243C"/>
+        </linearGradient>
+        <linearGradient id="paint1_linear_1_88" x1="24.4" y1="26.6" x2="24" y2="26.1" gradientUnits="userSpaceOnUse">
+        <stop offset="0.2" stop-color="#201728"/>
+        <stop offset="0.8" stop-color="#3B3244" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="paint2_linear_1_88" x1="23.1" y1="27" x2="24" y2="26.1" gradientUnits="userSpaceOnUse">
+        <stop offset="0.2" stop-color="#201728"/>
+        <stop offset="0.5" stop-color="#3B3244" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="paint3_linear_1_88" x1="22.3" y1="24.3" x2="23.8" y2="25.9" gradientUnits="userSpaceOnUse">
+        <stop offset="0.2" stop-color="#201728"/>
+        <stop offset="0.5" stop-color="#3B3244" stop-opacity="0"/>
+        </linearGradient>
+        </defs>
+      </symbol>
+      <symbol id="art-mic" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M22.5 17.9C26.7 17.9 30 14.6 30 10.5C30 6.3 26.7 3 22.5 3C18.4 3 15.1 6.3 15.1 10.5C15.1 14.6 18.4 17.9 22.5 17.9Z" fill="#533566"/>
+        <path d="M2.6 29.2C1.8 28.3 1.8 27 2.6 26L15.1 11.3L21.2 17.8L5.8 29.5C4.8 30.2 3.5 30.1 2.6 29.2Z" fill="#9B9B9B"/>
+        <path d="M19 4L28.9 14.6C29.6 15.3 29.6 16.4 28.9 17C28.2 17.7 27.1 17.6 26.4 16.9L16.5 6.4C15.8 5.7 15.8 4.6 16.5 3.9C17.2 3.3 18.3 3.3 19 4ZM15.4 18.5C15.4 19.3 14.8 20 13.9 20C13.1 20 12.5 19.3 12.5 18.5C12.5 17.7 13.1 17.1 13.9 17.1C14.8 17.1 15.4 17.7 15.4 18.5Z" fill="#BEBEBE"/>
+      </symbol>
+      <symbol id="art-guitar" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M26.6 2.1C26.9 1.9 27.3 2.1 27.5 2.4C27.6 2.6 27.6 2.7 27.5 2.9C27.5 3 27.4 3.2 27.5 3.3L27.9 4.1L27.2 4.4L26.9 3.6C26.8 3.4 26.7 3.4 26.6 3.3C26.4 3.2 26.3 3.1 26.2 3C26.1 2.6 26.2 2.2 26.6 2.1ZM25.9 3.1C25.8 2.8 25.4 2.6 25 2.8C24.7 2.9 24.5 3.3 24.6 3.7C24.7 3.8 24.8 3.9 25 4C25.1 4.1 25.2 4.2 25.3 4.3L25.6 5.1L26.3 4.8L25.9 4C25.9 3.9 25.9 3.7 25.9 3.6C26 3.5 26 3.3 25.9 3.1ZM24.3 3.9C24.2 3.5 23.8 3.3 23.4 3.5C23.1 3.6 22.9 4 23.1 4.4C23.1 4.6 23.2 4.7 23.4 4.7C23.5 4.8 23.6 4.9 23.7 5L24 5.8L24.7 5.5L24.3 4.7C24.3 4.6 24.3 4.5 24.3 4.3C24.4 4.2 24.4 4 24.3 3.9Z" fill="#D3D3D3"/>
+        <path d="M16.5 23.1C16.6 21.7 17.7 20.6 19 20.3C19.6 20.2 20.1 20 20.6 19.7C21.4 19.4 21.7 18.4 21.3 17.7C20.9 16.9 20 16.6 19.2 17C18 17.6 16.4 17.4 15.4 16.4C14.1 15.1 14.1 12.9 15.3 11.6C15.9 11 16 10 15.4 9.4C14.8 8.8 13.8 8.8 13.2 9.4C12.3 10.3 11.7 11.5 11.4 12.7C11.2 14.1 10 15.1 8.6 15.2C7 15.3 5.4 16 4.1 17.3C1.3 20.2 1.3 24.9 4.2 27.7C7 30.5 11.6 30.4 14.4 27.6C15.7 26.3 16.4 24.7 16.5 23.1Z" fill="#CA0B4A"/>
+        <path d="M15.4 18C15.1 17.9 14.8 17.8 14.5 17.5C14.4 17.4 14.3 17.2 14.1 17C14 16.7 13.9 16.4 13.8 16.1C13.8 15.7 13.5 15.4 13.2 15.2C13.1 15.1 12.9 15.1 12.7 15C12.3 15 11.8 15.2 11.6 15.6C11.3 16.1 10.7 16.5 10 16.5C9 16.5 7.9 16.9 7.1 17.7C7.1 17.8 7.1 17.8 7.1 17.8C6.1 18.8 6.1 20.4 7.1 21.4L9.4 23.7C10.3 24.6 9.6 25.9 9.6 26.8C9.6 26.9 9.6 27.1 9.7 27.2C10 27.9 10.8 28.3 11.5 28C12.2 27.7 12.9 27.3 13.5 26.7C14 26.2 14.4 25.6 14.7 24.9C15 24.3 15.1 23.6 15.2 23C15.4 22.1 15.8 21.3 16.5 20.6C17.1 20 17.6 19.7 18.5 19.5C18.6 19.4 19 19.3 19.2 19.2C19.4 19 19.5 18.8 19.4 18.6C19.2 18 18.7 18.2 18.3 18.3C17.6 18.4 17.1 18.3 16.9 18.3C16.8 18.3 16.8 18.3 16.7 18.3C16.5 18.3 15.7 18.2 15.4 18Z" fill="#F4F4F4"/>
+        <path d="M9.4 24.8L7 22.4C6.9 22.3 6.7 22.3 6.6 22.4L5.5 23.4C5.4 23.5 5.4 23.7 5.5 23.8L7.9 26.2C8 26.3 8.2 26.3 8.3 26.2L9.4 25.1C9.5 25 9.5 24.9 9.4 24.8Z" fill="#9B9B9B"/>
+        <path d="M12.2 18L13.7 19.5C14 19.7 14 20.1 13.7 20.3C13.5 20.6 13.1 20.6 12.9 20.3L11.4 18.8C11.1 18.6 11.1 18.2 11.4 18C11.6 17.7 12 17.7 12.2 18ZM10.2 20L11.7 21.5C12 21.7 12 22.1 11.7 22.4C11.5 22.6 11.1 22.6 10.9 22.4L9.3 20.8C9.1 20.6 9.1 20.2 9.3 20C9.6 19.8 10 19.8 10.2 20Z" fill="#D3D3D3"/>
+        <path d="M25.1 8.5L24.5 7L23.2 6.7L13.6 16.2C13.4 16.4 13.4 16.8 13.6 17.1L14.6 18.1C14.9 18.3 15.3 18.3 15.5 18.1L25.1 8.5Z" fill="#635994"/>
+        <path d="M26.2 8.4L27.3 6.6C27.4 6.4 27.6 6.3 27.9 6.4C28.4 6.6 29.1 6.5 29.5 6C30.1 5.4 30.1 4.5 29.6 3.9C29 3.4 28.3 3.4 27.6 3.7L23.5 5.6C23 5.8 23 6.4 23.3 6.8L25 8.5C25.4 8.8 25.9 8.8 26.2 8.4Z" fill="#CA0B4A"/>
+      </symbol>
+      <symbol id="art-coaster" viewBox="0 0 32 32" preserveAspectRatio="xMidYMax meet" fill="none">
+        <path d="M30 4.4H29V29.4H30V4.4ZM26 6.3H27V29.4H26V6.3ZM24 9.3H23V29.4H24V9.3ZM20 12.4H21V29.4H20V12.4ZM18 15.4H17V29.4H18V15.4ZM14 18.4H15V29.4H14V18.4ZM12 20.3H11V29.4H12V20.3ZM3 20.6V29.4H2V20.6H3ZM6 21.4H5V29.4H6V21.4ZM8 21.4H9V29.4H8V21.4Z" fill="#9B9B9B"/>
+        <path d="M24.7 6.8L13.3 18.2C10.3 21.2 5.8 21.9 2 20.1V22.3C3.4 22.8 4.8 23.1 6.3 23.1C9.4 23.1 12.4 21.9 14.7 19.6L26.1 8.2C27.2 7.1 28.5 6.4 30 6.1V4C28 4.4 26.1 5.3 24.7 6.8Z" fill="#F8312F"/>
+        <path d="M22.2 8.3L24.7 5.8C25.2 5.3 25.2 4.5 24.7 4C24.2 3.4 23.4 3.4 22.8 4L20.3 6.5C19.8 7 19.8 7.8 20.3 8.3C20.9 8.9 21.7 8.9 22.2 8.3ZM20.3 10.2L17.8 12.7C17.3 13.2 16.5 13.2 16 12.8C16.5 13.3 16.4 14.1 15.9 14.6L13.4 17.1C12.9 17.6 12.1 17.6 11.6 17.1C11.1 16.6 11.1 15.7 11.6 15.2L14.1 12.7C14.6 12.2 15.3 12.2 15.9 12.6C15.4 12.1 15.4 11.3 15.9 10.9L18.4 8.4C19 7.8 19.8 7.8 20.3 8.4C20.8 8.9 20.8 9.7 20.3 10.2Z" fill="#FF6723"/>
+        <path d="M24.4 6.8C24.8 6.8 25.1 6.5 25.1 6.1C25.1 5.8 24.8 5.5 24.4 5.5C24 5.5 23.7 5.8 23.7 6.1C23.7 6.5 24 6.8 24.4 6.8ZM20.7 10.5C20.7 10.9 20.4 11.2 20 11.2C19.6 11.2 19.3 10.9 19.3 10.5C19.3 10.2 19.6 9.9 20 9.9C20.4 9.9 20.7 10.2 20.7 10.5ZM16.3 14.9C16.3 15.3 16 15.6 15.6 15.6C15.3 15.6 15 15.3 15 14.9C15 14.5 15.3 14.2 15.6 14.2C16 14.2 16.3 14.5 16.3 14.9ZM14.4 16.8C14.4 17.1 14.1 17.4 13.8 17.4C13.4 17.4 13.1 17.1 13.1 16.8C13.1 16.4 13.4 16.1 13.8 16.1C14.1 16.1 14.4 16.4 14.4 16.8ZM18.1 13.1C18.5 13.1 18.8 12.8 18.8 12.4C18.8 12 18.5 11.7 18.1 11.7C17.8 11.7 17.5 12 17.5 12.4C17.5 12.8 17.8 13.1 18.1 13.1ZM23.2 8C23.2 8.4 22.9 8.7 22.5 8.7C22.2 8.7 21.9 8.4 21.9 8C21.9 7.7 22.2 7.4 22.5 7.4C22.9 7.4 23.2 7.7 23.2 8Z" fill="#321B41"/>
+        <path d="M20.3 8.3C20.2 8.2 20.1 8.1 20.1 8L24.3 3.7C24.5 3.8 24.6 3.8 24.7 3.9C24.8 4.1 24.9 4.2 25 4.3L20.7 8.6C20.6 8.5 20.4 8.4 20.3 8.3ZM15.7 12.3C15.7 12.4 15.8 12.5 15.8 12.6C15.7 12.5 15.7 12.5 15.6 12.5L11.3 16.7C11.4 16.8 11.4 17 11.6 17.1C11.7 17.2 11.8 17.3 11.9 17.3L16.2 13.1C16.2 13 16.1 12.9 16.1 12.8C16.1 12.9 16.2 12.9 16.3 13L20.6 8.7C20.5 8.6 20.4 8.4 20.3 8.3C20.2 8.2 20.1 8.1 19.9 8.1L15.7 12.3Z" fill="#F9C23C"/>
+      </symbol>
+      <symbol id="scene-hotel"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-hotel" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-house"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-house" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-island"><rect width="100%" height="100%" fill="var(--art-sky)"/><circle cx="75%" cy="27%" r="9.6%" fill="var(--art-sun)"/><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-island" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-tent"><rect width="100%" height="100%" fill="var(--art-sky)"/><g fill="var(--art-sun)"><circle cx="22%" cy="16%" r="1%"/><circle cx="46%" cy="26%" r="1.4%"/><circle cx="72%" cy="13%" r="1%"/><circle cx="86%" cy="30%" r="1.2%"/><circle cx="14%" cy="38%" r="1.2%"/></g><svg viewBox="0 0 300 400" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 270Q70 190 150 250T300 215V400H0Z"/><path fill="var(--art-front)" d="M0 320Q90 275 180 315T300 300V400H0Z"/></svg><use href="#art-tent" x="20%" y="39%" width="60%" height="44%"/></symbol>
+      <symbol id="scene-masks"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-masks" x="22%" y="20%" width="56%" height="44%"/></symbol>
+      <symbol id="scene-violin"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-violin" x="22%" y="20%" width="56%" height="44%"/></symbol>
+      <symbol id="scene-mic"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-mic" x="22%" y="20%" width="56%" height="44%"/></symbol>
+      <symbol id="scene-guitar"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-guitar" x="22%" y="20%" width="56%" height="44%"/></symbol>
+      <symbol id="scene-coaster"><circle cx="50%" cy="42%" r="25.5%" fill="var(--art-disc)"/><use href="#art-coaster" x="22%" y="20%" width="56%" height="44%"/></symbol>
+      <symbol id="scene-banner"><rect width="100%" height="100%" fill="var(--art-sky)"/><svg viewBox="0 0 1000 340" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 250Q250 170 520 240T1000 210V340H0Z"/><path fill="var(--art-front)" d="M0 290Q300 240 600 285T1000 270V340H0Z"/></svg><use href="#art-plane" x="14%" y="10%" width="14%" height="36%"/><use href="#art-hotel" x="36%" y="30%" width="18%" height="58%"/><use href="#art-wheel" x="57%" y="36%" width="16%" height="50%"/><use href="#art-camping" x="76%" y="56%" width="14%" height="36%"/></symbol>
+      <symbol id="scene-banner-m"><rect width="100%" height="100%" fill="var(--art-sky)"/><svg viewBox="0 0 1000 340" preserveAspectRatio="none"><path fill="var(--art-back)" d="M0 250Q250 170 520 240T1000 210V340H0Z"/><path fill="var(--art-front)" d="M0 285Q300 235 600 255T1000 225V340H0Z"/></svg><use href="#art-plane" x="8%" y="8%" width="19%" height="30%"/><use href="#art-hotel" x="24%" y="32%" width="27%" height="52%"/><use href="#art-wheel" x="51%" y="34%" width="24%" height="48%"/><use href="#art-camping" x="74%" y="50%" width="20%" height="28%"/></symbol>
+      <symbol id="art-blank" viewBox="0 0 32 32"><g fill="var(--nol-neutral-medium)"><rect x="4" y="4" width="11" height="11" rx="3"/><circle cx="22.5" cy="9.5" r="5.5"/><circle cx="9.5" cy="22.5" r="5.5"/><rect x="17" y="17" width="11" height="11" rx="3"/></g></symbol>
+      <symbol id="art-badge" viewBox="0 0 64 20"><circle cx="11" cy="10" r="4" fill="var(--nol-star)"/><rect x="20" y="7" width="36" height="6" rx="3" fill="var(--nol-primary-weak4)"/></symbol>
     </defs>
   </svg>
 
@@ -2336,7 +2548,7 @@
         </div>
       </div>
       <div class="hero-banner">
-        <span>[배너 이미지 — 카피 포함]</span>
+        <svg class="scene" aria-hidden="true"><use href="#scene-banner"/></svg>
         <button type="button" class="arrow pc prev" aria-label="이전 배너"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></button>
         <button type="button" class="arrow pc next" aria-label="다음 배너"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
@@ -2349,6 +2561,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">nol home · desktop · 가입 배너 바탕 (가정)</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">아래 화면의 공지 제목·가입 혜택 문구, 배너 장수(‘5 / 16 +’), 공연명·공연장·공연 일정·순위 숫자, 숙소명·할인율·가격과 ‘신규오픈’·‘지금예매’·‘좌석우위’·‘다른 날짜 확인’ 표기는 레이아웃 시연용 더미 데이터입니다. 실제 상품·가격·순위·혜택이나 판매 상태를 나타내지 않습니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="screen dsk" role="img" aria-label="NOL 웹 홈 화면의 비공식 재현">
@@ -2375,7 +2588,7 @@
             </span>
             <span class="dsk-main">
               <span class="dsk-banner">
-                <span>[배너 이미지 — 카피 포함]</span>
+                <svg class="scene" aria-hidden="true"><use href="#scene-banner"/></svg>
                 <span class="arrow pc prev"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></span>
                 <span class="arrow pc next"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></span>
                 <span class="counter">5 / 16 +</span>
@@ -2386,17 +2599,17 @@
                 <span class="btn btn-banner">로그인/가입하기 ›</span>
               </span>
               <span class="dsk-cats">
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
-                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
-                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-hotel"/></svg></span><span class="cat-l">호텔/리조트</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-house"/></svg></span><span class="cat-l">펜션/풀빌라</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-bed"/></svg></span><span class="cat-l">모텔</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic"><svg aria-hidden="true"><use href="#art-camping"/></svg></span><span class="cat-l">캠핑/글램핑</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-blank"/></svg></span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-blank"/></svg></span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic"><svg aria-hidden="true"><use href="#art-ticket"/></svg></span><span class="cat-l">NOL 티켓</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-plane"/></svg></span><span class="cat-l">항공</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-island"/></svg></span><span class="cat-l">해외숙소</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-wheel"/></svg></span><span class="cat-l">해외투어티켓</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic"><svg aria-hidden="true"><use href="#art-blank"/></svg></span><span class="cat-l">[카테고리]</span></span>
               </span>
               <span class="dsk-sec">
                 <span class="dsk-h">티켓 장르별 랭킹</span>
@@ -2410,20 +2623,20 @@
                   <span class="schip">연극</span>
                 </span>
                 <span class="dsk-tickets">
-                  <span class="tcard"><span class="media">[포스터]<b class="rank">1</b></span><span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.12.22 ~ 27.02.28</span><span class="bdg-label is-seat">좌석우위</span></span>
-                  <span class="tcard"><span class="media">[포스터]<b class="rank">2</b></span><span class="tcard-t">[공연명 B]</span><span class="tcard-v">[공연장 B]</span><span class="tcard-d">26.11.24 ~ 27.03.14</span></span>
-                  <span class="tcard"><span class="media">[포스터]<b class="rank">3</b></span><span class="tcard-t">[공연명 C]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.08.16 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
-                  <span class="tcard"><span class="media">[포스터]<b class="rank">4</b></span><span class="tcard-t">[공연명 D]</span><span class="tcard-v">[공연장 C]</span><span class="tcard-d">26.09.06 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
-                  <span class="tcard"><span class="media">[포스터]<b class="rank">5</b></span><span class="tcard-t">[공연명 E]</span><span class="tcard-v">[공연장 D]</span><span class="tcard-d">26.12.03 ~ 27.02.21</span></span>
+                  <span class="tcard"><span class="media is-masks"><svg class="scene" aria-hidden="true"><use href="#scene-masks"/></svg><b class="rank">1</b></span><span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.12.22 ~ 27.02.28</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media is-violin"><svg class="scene" aria-hidden="true"><use href="#scene-violin"/></svg><b class="rank">2</b></span><span class="tcard-t">[공연명 B]</span><span class="tcard-v">[공연장 B]</span><span class="tcard-d">26.11.24 ~ 27.03.14</span></span>
+                  <span class="tcard"><span class="media is-mic"><svg class="scene" aria-hidden="true"><use href="#scene-mic"/></svg><b class="rank">3</b></span><span class="tcard-t">[공연명 C]</span><span class="tcard-v">[공연장 A]</span><span class="tcard-d">26.08.16 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media is-guitar"><svg class="scene" aria-hidden="true"><use href="#scene-guitar"/></svg><b class="rank">4</b></span><span class="tcard-t">[공연명 D]</span><span class="tcard-v">[공연장 C]</span><span class="tcard-d">26.09.06 ~ 26.11.15</span><span class="bdg-label is-seat">좌석우위</span></span>
+                  <span class="tcard"><span class="media is-coaster"><svg class="scene" aria-hidden="true"><use href="#scene-coaster"/></svg><b class="rank">5</b></span><span class="tcard-t">[공연명 E]</span><span class="tcard-v">[공연장 D]</span><span class="tcard-d">26.12.03 ~ 27.02.21</span></span>
                 </span>
               </span>
               <span class="dsk-sec">
                 <span class="dsk-h">[호텔 섹션 제목]</span>
                 <span class="dsk-hotels">
-                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span></span>
-                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span></span>
-                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span></span>
-                  <span class="hcard"><span class="media">[숙소 사진]</span><span class="hcard-name">[숙소명 D]</span><span class="alt-date">다른 날짜 확인</span></span>
+                  <span class="hcard"><span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg></span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media is-night"><svg class="scene" aria-hidden="true"><use href="#scene-tent"/></svg></span><span class="hcard-name">[숙소명 D]</span><span class="alt-date">다른 날짜 확인</span></span>
                 </span>
               </span>
               <span class="dsk-sec">
@@ -2465,7 +2678,7 @@
                 <span class="mtab-i">쿠폰·혜택</span>
                 <span class="mtab-i">뭐하고놀까?</span>
               </span>
-              <span class="m-banner"><span>[배너 이미지 — 카피·배지 포함]</span><span class="m-count">2 / 16 +</span></span>
+              <span class="m-banner"><svg class="scene" aria-hidden="true"><use href="#scene-banner-m"/></svg><span class="m-count">2 / 16 +</span></span>
               <span class="m-stack">
                 <span class="nbar m"><span class="bdg-notice">공지</span><span class="nbar-t">NOL 인터파크 서비스 통합 안내</span></span>
                 <span class="signup">
@@ -2474,16 +2687,16 @@
                 </span>
               </span>
               <span class="m-cats">
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">호텔/리조트</span></span>
-                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic">[아이콘]</span><span class="cat-l">NOL 티켓</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">펜션/풀빌라</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">항공</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">모텔</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외숙소</span></span>
-                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic">[아이콘]</span><span class="cat-l">캠핑/글램핑</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">해외투어티켓</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
-                <span class="cat"><span class="cat-ic">[아이콘]</span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-hotel"/></svg></span><span class="cat-l">호텔/리조트</span></span>
+                <span class="cat"><span class="bdg-new">지금예매</span><span class="cat-ic"><svg aria-hidden="true"><use href="#art-ticket"/></svg></span><span class="cat-l">NOL 티켓</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-house"/></svg></span><span class="cat-l">펜션/풀빌라</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-plane"/></svg></span><span class="cat-l">항공</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-bed"/></svg></span><span class="cat-l">모텔</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-island"/></svg></span><span class="cat-l">해외숙소</span></span>
+                <span class="cat"><span class="bdg-new">신규오픈</span><span class="cat-ic"><svg aria-hidden="true"><use href="#art-camping"/></svg></span><span class="cat-l">캠핑/글램핑</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-wheel"/></svg></span><span class="cat-l">해외투어티켓</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-blank"/></svg></span><span class="cat-l">[카테고리]</span></span>
+                <span class="cat"><span class="cat-ic"><svg aria-hidden="true"><use href="#art-blank"/></svg></span><span class="cat-l">[카테고리]</span></span>
               </span>
               <span class="m-h">티켓 장르별 랭킹</span>
               <span class="m-chips">
@@ -2515,7 +2728,7 @@
                 <span class="sbar-m is-fill"><span class="qchip">국내숙소<svg class="ic ic-16" aria-hidden="true"><use href="#i-close"/></svg></span><span class="q">[숙소명 G]</span><svg class="ic ic-bold ic-blue" aria-hidden="true"><use href="#i-search"/></svg></span>
                 <svg class="ic ic-24" aria-hidden="true"><use href="#i-cart"/></svg>
               </span>
-              <span class="media d-gal">[숙소 갤러리]<span class="counter">1 / 87</span></span>
+              <span class="media d-gal"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg><span class="counter">1 / 87</span></span>
               <span class="d-info">
                 <span class="d-title"><b>[숙소명 G]</b><span class="d-icons"><svg class="ic ic-24" aria-hidden="true"><use href="#i-heart"/></svg><svg class="ic ic-24" aria-hidden="true"><use href="#i-share"/></svg></span></span>
                 <span class="d-loc">[역] 6번출구 도보 6분 ›</span>
@@ -2612,8 +2825,8 @@
               <button type="button" class="fpill"><svg class="ic ic-18" aria-hidden="true"><use href="#i-map"/></svg>지도</button>
             </div>
             <p class="kicker">'전체 사진' 버튼 · shadow-3 · 모양·치수 (가정)</p>
-            <div class="media gal-sample">
-              <span>[숙소 사진]</span>
+            <div class="media gal-sample is-sea">
+              <svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg>
               <button type="button" class="photo-btn"><svg class="ic ic-16" aria-hidden="true"><use href="#i-photo"/></svg>전체 사진</button>
             </div>
           </div>
@@ -2826,7 +3039,7 @@
               <span class="bdg-label is-cert">인증</span>
             </div>
             <div class="row tight">
-              <span class="media onimg-sample"><span class="bdg-label is-onimg tl">방송예정</span></span>
+              <span class="media onimg-sample is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg><span class="bdg-label is-onimg tl">방송예정</span></span>
             </div>
             <p class="kicker">멤버십 등급 글자 · 다이아 · 골드 · 플래티넘</p>
             <div class="row">
@@ -2855,22 +3068,22 @@
           <div class="demo">
             <div class="cgrid">
               <div class="hcard">
-                <span class="media">[숙소 사진]</span>
+                <span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span>
                 <span class="hcard-name">[숙소명 A]</span>
                 <span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span>
               </div>
               <div class="hcard">
-                <span class="media">[숙소 사진]</span>
+                <span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span>
                 <span class="hcard-name">[숙소명 B]</span>
                 <span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span>
               </div>
               <div class="hcard">
-                <span class="media">[숙소 사진]</span>
+                <span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg></span>
                 <span class="hcard-name">[숙소명 C]</span>
                 <span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span>
               </div>
               <div class="hcard">
-                <span class="media">[숙소 사진]</span>
+                <span class="media is-night"><svg class="scene" aria-hidden="true"><use href="#scene-tent"/></svg></span>
                 <span class="hcard-name">[숙소명 D]</span>
                 <span class="alt-date">다른 날짜 확인</span>
               </div>
@@ -2879,27 +3092,27 @@
             <p class="kicker">card-ticket-rank · 3:4 · 순위</p>
             <div class="cgrid">
               <div class="tcard">
-                <span class="media">[포스터]<b class="rank">1</b></span>
+                <span class="media is-masks"><svg class="scene" aria-hidden="true"><use href="#scene-masks"/></svg><b class="rank">1</b></span>
                 <span class="tcard-t">[공연명 A — 제목이 두 줄까지 들어갑니다]</span>
                 <span class="tcard-v">[공연장 A]</span>
                 <span class="tcard-d">26.12.22 ~ 27.02.28</span>
                 <span class="bdg-label is-seat">좌석우위</span>
               </div>
               <div class="tcard">
-                <span class="media">[포스터]<b class="rank">2</b></span>
+                <span class="media is-violin"><svg class="scene" aria-hidden="true"><use href="#scene-violin"/></svg><b class="rank">2</b></span>
                 <span class="tcard-t">[공연명 B]</span>
                 <span class="tcard-v">[공연장 B]</span>
                 <span class="tcard-d">26.11.24 ~ 27.03.14</span>
               </div>
               <div class="tcard">
-                <span class="media">[포스터]<b class="rank">3</b></span>
+                <span class="media is-mic"><svg class="scene" aria-hidden="true"><use href="#scene-mic"/></svg><b class="rank">3</b></span>
                 <span class="tcard-t">[공연명 C]</span>
                 <span class="tcard-v">[공연장 A]</span>
                 <span class="tcard-d">26.08.16 ~ 26.11.15</span>
                 <span class="bdg-label is-seat">좌석우위</span>
               </div>
               <div class="tcard">
-                <span class="media">[포스터]<b class="rank">4</b></span>
+                <span class="media is-guitar"><svg class="scene" aria-hidden="true"><use href="#scene-guitar"/></svg><b class="rank">4</b></span>
                 <span class="tcard-t">[공연명 D]</span>
                 <span class="tcard-v">[공연장 C]</span>
                 <span class="tcard-d">26.09.06 ~ 26.11.15</span>
@@ -2909,22 +3122,22 @@
             <p class="kicker">card-live · 240:360 · r16</p>
             <div class="cgrid live">
               <div class="lcard">
-                <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
+                <span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg><span class="bdg-label is-onimg tl">방송예정</span></span>
                 <span class="lcard-t">[라이브 제목 A]</span>
               </div>
               <div class="lcard">
-                <span class="media">[라이브 썸네일]<span class="bdg-label is-onimg tl">방송예정</span></span>
+                <span class="media is-night"><svg class="scene" aria-hidden="true"><use href="#scene-tent"/></svg><span class="bdg-label is-onimg tl">방송예정</span></span>
                 <span class="lcard-t">[라이브 제목 B]</span>
               </div>
               <div class="lcard">
-                <span class="media">[라이브 썸네일]</span>
+                <span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span>
                 <span class="lcard-t">[라이브 제목 C]</span>
               </div>
             </div>
 
             <p class="kicker">card-listing · PC 가로형 · 3:2 r12 · 마감</p>
             <div class="lst">
-              <span class="media">[숙소 사진 3:2]<span class="img-bdg tl">[배지 이미지]</span></span>
+              <span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg><svg class="img-bdg tl" aria-hidden="true"><use href="#art-badge"/></svg></span>
               <div class="lst-body">
                 <span class="lst-cat">4성급 호텔</span>
                 <span class="lst-name">[숙소명 E]</span>
@@ -2938,7 +3151,7 @@
               </div>
             </div>
             <div class="lst">
-              <span class="media">[숙소 사진 3:2]</span>
+              <span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span>
               <div class="lst-body">
                 <span class="lst-cat">4성급 호텔</span>
                 <span class="lst-name">[숙소명 F]</span>
