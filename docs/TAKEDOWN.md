@@ -59,10 +59,16 @@
 - 서체나 불러오기를 말하는 프리뷰 문구, 주석, 문서 문장이 거짓이 되면 함께 고친다.
 - `pnpm gates`로 확인한다. 문서를 고치면 따라오는 일(갱신 날짜, 토큰 커버리지 표의 웹폰트 표시)은 검사가 알려 준다.
 
+**프리뷰에 옮겨 넣은 아이콘과 그림 제거**
+- 밖의 세트에서 옮긴 도형은 파일이 아니라 `public/preview/{slug}/preview.html` 안의 인라인 SVG 나 CSS 로 들어 있다. 브랜드가 공개한 아이콘도 그렇게 들어 있을 수 있다. 어느 프리뷰가 어느 세트를 쓰는지는 [NOTICE](../NOTICE)의 「Stand-in art」 절에 적혀 있다.
+- 그 줄이 가리키는 프리뷰를 열어 해당 도형을 지우고, 빈 자리는 `.claude/rules/preview.md` 의 「대체 그림」 항대로 다시 채운다. 남은 그림에 맞춰 대체 그림 표기도 고친다.
+- 그 프리뷰가 그 세트를 더는 쓰지 않으면 NOTICE 의 그 줄을 지우고, 다른 줄이 가리키지 않게 된 `licenses/{set}.txt` 도 지운다. 이 목록은 검사가 없어 남겨도 막히지 않으니 직접 확인한다.
+
 **항목 콘텐츠 전체 제거**
 - `services/{slug}.md` 삭제. 그 slug가 `src/lib/logo-takedowns.ts`의 `LOGO_TAKEDOWNS`에 있으면 함께 뺀다(남기면 같은 slug의 새 항목이 `missing-logo` 면제를 물려받는다 — 테스트가 막는다).
 - `public/preview/{slug}/preview.html` 삭제(프리뷰를 통째로 지우므로 깨진 이미지 우려는 없다).
 - [NOTICE](../NOTICE)의 「External preview fonts」 목록에 그 slug의 줄이 있으면 지운다(남기면 테스트가 막는다).
+- [NOTICE](../NOTICE)의 「Stand-in art」 절에 그 slug의 줄이 있으면 지우고, 다른 줄이 가리키지 않게 된 `licenses/{set}.txt` 도 지운다(검사가 없어 남겨도 막히지 않는다).
 - 로고 자산도 삭제한다 — `public/logos/{slug}.*` 및 프리뷰가 참조하던 추가 자산(위 '로고만 제거'의 `grep` 참조). 지운 이름이 `LEGACY_PNG_LOGOS` 에 있으면 목록에서도 뺀다(위 '로고만 제거'). 로고는 최대 7일 + 30일, 프리뷰는 최대 1시간 + 1일 동안 CDN 과 방문자 브라우저에 남을 수 있으니(값은 `src/lib/cache-headers.ts`) 즉시 사라져야 하면 CDN 캐시를 수동으로 비우고(로고는 `/logos/w72/{같은 이름}.webp`, `/logos/w240/{같은 이름}.webp` 주소도 함께) 요청자에게 지연을 알린다.
 - OG PNG(`public/og/{slug}.png`)는 **`.gitignore`된 빌드 산출물**이라 커밋된 파일이 없다 — 재배포 시 자동 반영된다.
 - **필수**: 삭제한 slug를 다른 항목이 본문에서 언급하는지 확인한다. 남겨두면 존재하지 않는 항목을 가리키는 서술이 잔존한다.

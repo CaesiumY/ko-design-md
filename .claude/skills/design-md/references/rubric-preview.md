@@ -188,19 +188,25 @@ Emit each as e.g. ``{"severity":"warn","section":"kyobobook — device mock","fi
 ## Stand-in art (advisory content check — emits `warn` issues, does NOT change the 10-point score)
 
 Stand-in art is an icon or picture drawn in place of the brand's original. The rule is
-`.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap:
+`.claude/rules/preview.md` 「대체 그림」. Adds **no points** — append one `warn` per gap.
+
+The HTML does not say where a shape came from. Judge the gaps marked *(needs the index)* by `index.md` in
+`art_dir`, and only for the shapes you can match to a row there. When `art_dir` is `"none"` or no row
+matches, emit nothing for them rather than guess:
 
 - an icon or picture spot left as text (`[아이콘]`, `[이미지]`);
 - a text symbol or emoji in an icon's place, unless the design.md says the brand uses one there;
-- icons from more than one substitute set, or from a set other than the one the design.md names when it
+- *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
   names one. The brand's own icons and simple shapes drawn by hand are fine;
 - a picture that resembles a real work, product or person, or carries an invented title, author or rank;
 - pictures in more than one drawing style, or in a style unlike the one the design.md describes for the
   brand's illustrations;
 - a picture that hides the text laid on it or makes it hard to read, or that shows a signature or text drawn into the source file;
 - in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
-  or naming a kind that was not replaced. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
-  `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it.
+  or not one of the wordings below. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
+  `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;
+- *(needs the index)* that label naming a kind that was not replaced, or leaving out `일부` when a named kind
+  also has the brand's originals in it.
 
 ## Explanatory prose (advisory content check — emits `warn` issues, does NOT change the 10-point score)
 
@@ -219,8 +225,8 @@ other text on the screen is one of a closed list, and these are out of scope:
   which are the demo, not an explanation of it;
 - interaction hints — how to trigger what the demo animates; without one nobody finds the animation;
 - image placeholders — the text standing in for a photo the preview does not ship (allowed as text;
-  in a new preview the section Stand-in art below asks for a drawing instead);
-- the stand-in label (Stand-in art below).
+  in a new preview the Stand-in art section asks for a drawing instead);
+- the stand-in label (the Stand-in art section).
 
 Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it
