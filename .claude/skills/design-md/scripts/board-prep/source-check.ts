@@ -196,7 +196,7 @@ export interface Evidence {
    * declarations left out of a long one.
    */
   rule: string
-  /** The `@media` or `@container` the rule stands under; left out for none. */
+  /** The `@media`, `@container` or `@supports` it stands under, if any. */
   media?: string
   /** The kept original it stands in, relative to the entry cache. */
   file: string
@@ -341,7 +341,11 @@ export const draftHash = (draft: string): string =>
 // in the case of a hex; a cut may be written with a semicolon beside it.
 const tidy = (css: string) =>
   css
-    .replace(/\/\*[\s\S]*?\*\//g, "")
+    // What a string or an escape holds is no quote, comment, brace or cut.
+    .replace(
+      /(\\.|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//g,
+      (_, kept?: string) => kept?.replace(/[{};…]|\.{3}/g, "_") ?? ""
+    )
     .replace(/\.{3}/g, "…")
     .replace(/\s+/g, " ")
     .replace(/ ?([{}();:,>!…]) ?/g, "$1")
@@ -367,11 +371,8 @@ function holdsValue(rule: string, value: string): boolean {
  * left out holds no brace, so it is of the same rule.
  */
 function placesOf(text: string, rule: string): Array<number> {
-  // A `…` the stylesheet itself has, in a `content`, leaves nothing out.
-  // One at the end says only that the rule goes on.
-  const [head = "", ...rest] = text.includes(rule)
-    ? [rule]
-    : rule.replace(/…}?$/, "").split("…")
+  // A `…` at the end says only that the rule goes on.
+  const [head = "", ...rest] = rule.replace(/…}?$/, "").split("…")
   if (head === "") return []
   const cut = (at: number) =>
     /[{};]/.test(text[at - 1] ?? "}") || /[{};]/.test(text[at] ?? "}")
@@ -401,8 +402,8 @@ function placesOf(text: string, rule: string): Array<number> {
 }
 
 /**
- * The `@media` and `@container` conditions the text at this place stands
- * under. Braces are counted as they come, so one inside a string misleads it.
+ * The `@media`, `@container` and `@supports` conditions the text at this place
+ * stands under.
  */
 function conditionsAt(text: string, at: number): Array<string> {
   const open: Array<string> = []
@@ -413,7 +414,9 @@ function conditionsAt(text: string, at: number): Array<string> {
     if (c === "}") open.pop()
     if (c === "{" || c === "}" || c === ";") from = i + 1
   }
-  return open.filter((prelude) => /^@(?:media|container)\b/.test(prelude))
+  return open.filter((prelude) =>
+    /^@(?:media|container|supports)\b/.test(prelude)
+  )
 }
 
 const isText = (v: unknown): v is string =>
@@ -435,7 +438,9 @@ function evidenceProblem(
   // a value that stands under others.
   if (!/^[^{}]*\{[^{}]*\}?$/.test(tidy(rule)))
     return `${rule} is more than one rule; give the one that holds the value, and its @media in media`
-  if (!holdsValue(tidy(rule), tidy(value)))
+  // Not in its selector, as `.max-[768px]` has one.
+  const declared = tidy(rule).replace(/^[^{]*/, "")
+  if (!holdsValue(declared, tidy(value)))
     return `the rule ${rule} does not hold the value ${value}`
   const text = tidy(css)
   const places = placesOf(text, tidy(rule))
