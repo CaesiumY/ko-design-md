@@ -2,7 +2,7 @@
 name: 뱅크샐러드
 slug: banksalad
 category: finance
-last_updated: "2026-12-12"
+last_updated: "2026-12-26"
 created_at: "2026-10-26"
 lang: ko
 logo: https://getdesign.kr/logos/banksalad.webp
@@ -848,6 +848,8 @@ prefers-reduced-motion 규칙 0건
 
 ## Components
 
+> **푸터 값 보강(2026-12-26).** 홈 푸터를 1280 폭에서 다시 재, 「홈 셸 컴포넌트」의 `footer` 에 하단 링크 줄과 저작권 줄, 회사 정보의 굵기, `md` 이상의 위 여백 58px 를 더했다 [src:2]. 전에 적은 값은 바꾸지 않았다.
+
 ≈ 아래 치수는 모두 렌더 실측이다(공개 문서 값 아님). 색은 시맨틱 토큰 이름으로 대응시켰고, 그 이름과 값의 근거는 [src:1] 이다. 건강보험 [src:4] 와 카드 [src:5] 페이지는 JS 셸이라, 그 인용은 화면이 어디인지를 가리킬 뿐 치수의 근거가 아니다. 공용 Button 컴포넌트가 있다는 것은 추정이다. frontmatter `components:` 맵의 타입·반경은 렌더된 요소에 그 토큰 이름의 클래스가 붙은 것을 확인했을 때만 참조로 싣는다 — 배지·알약·숫자 칩·안내 상자의 타입 클래스(`text-c10` · `text-c12` · `text-b14` · `text-caption-12`)가 그렇다(렌더 DOM 관찰). 반경은 대부분 `rounded-[16px]` 같은 임의값이라 참조가 아니라 px 값으로 싣고, 버튼 타입은 클래스를 확인하지 못해 싣지 않는다. 색은 보드가 정한 대로 시맨틱 역할 이름으로 대응시켰다 — 흰 글자처럼 대응할 역할을 찾지 못한 색과 원시 단계의 값만 같은 색은 아래에 「값만 같음」으로 적고 맵에 싣지 않는다.
 
 ### button-primary
@@ -1056,9 +1058,11 @@ gnb-desktop        sticky 85px · 16 · 700 · legacy-gray-050 → 호버 legacy
                    961px 미만은 모바일 60px 헤더 · 딤 오버레이 bg-gray-050 top-[85px]
 hero-carousel      swiper · 4 슬라이드 · 점 8px (활성 36px, 비활성 opacity .6)
                    gap 12 · bottom 22 · 300ms
-footer             pb-104 pt-40 · md:max-w-[958px]
+footer             pb-104 pt-40 → md 58 · md:max-w-[958px]
                    열 제목 14 / 20 · 700 legacy-gray-050 · 링크 14 / 20 · 500 legacy-gray-200
-                   회사 정보 12 / 18 legacy-gray-400 · 제휴 띠 14 / 21
+                   하단 링크 14 / 20 · 500 (개인정보처리방침 700) legacy-gray-200
+                   회사 정보 12 / 18 · 500 (회사 이름 700) legacy-gray-400
+                   저작권 13 / 20 · 500 legacy-gray-400 · 제휴 띠 14 / 21
 ```
 
 히어로 알약의 흰 글자 대비는 약 2.44:1, 홈 대출 버튼은 약 3.53:1 이다 [src:2].
@@ -1107,7 +1111,7 @@ footer             pb-104 pt-40 · md:max-w-[958px]
 - **이미지.** 홈 Pick 카드 이미지는 56 → md 130 으로 커진다 [src:2].
 - **웹뷰 안전 영역.** `--safe-top/left/bottom/right` = `env(safe-area-inset-*)`, `.h-screen-safe` · `.m-safe`(`--banksalad-status-bar-height`), `--banksalad-top-navigation-bar-height` 참조가 있다 [src:1]. 웹과 앱 웹뷰가 같은 번들을 쓴다는 것은 추정이다.
 - **반응형 타입.** `md:text-body-14/15/16/18` · `md:text-h28` · `md:text-head-20/24/32/36` 이 있다 [src:1].
-- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이다.
+- 768 · 976 폭 렌더는 측정하지 않았다 — 캡처는 1440 과 390 두 폭뿐이고, 홈 푸터의 값만 1280 폭에서 다시 쟀다. 푸터의 `md` 위 여백 58px 는 1280 에서 잰 값이고, 768 부터 걸린다는 것은 클래스 이름 `md:pt-58` 로 읽었다 [src:2].
 
 ## Known Gaps
 
