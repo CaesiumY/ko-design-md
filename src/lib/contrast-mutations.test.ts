@@ -1,5 +1,4 @@
 import {
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -13,7 +12,6 @@ import {
   applyMutation,
   judge,
   renderTable,
-  restoreLeftover,
   runMutations,
 } from "./contrast-mutations"
 import type { ContrastMutation, SelfCheckRun } from "./contrast-mutations"
@@ -179,7 +177,6 @@ describe("renderTable", () => {
 
 describe("runMutations", () => {
   let root: string
-  const backupDir = () => join(root, ".cache", "mutations")
   const target = () => join(root, "src", "a.ts")
   const original = "const a = 1\nif (s.clear) continue\n"
 
@@ -192,7 +189,6 @@ describe("runMutations", () => {
 
   const deps = (runSelfCheck: () => SelfCheckRun) => ({
     root,
-    backupDir: backupDir(),
     runSelfCheck: () => Promise.resolve().then(runSelfCheck),
   })
   const passes = () => ({ status: 0, output: ok("x") })
@@ -214,7 +210,6 @@ describe("runMutations", () => {
     if (result.kind !== "ran") return
     expect(result.rows.map((r) => r.outcome)).toEqual(["caught"])
     expect(readFileSync(target(), "utf8")).toBe(original)
-    expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
   })
 
   it("stops before mutating when the unmutated self-check fails", async () => {
@@ -258,6 +253,7 @@ describe("runMutations", () => {
       [mutation({ file: "../a.ts" })],
       "outside",
     ],
+    ["an absolute path", [mutation({ file: "/etc/a.ts" })], "outside"],
   ])("refuses a list with %s", async (_, list, message) => {
     const result = await runMutations(list, deps(passes))
     expect(result.kind).toBe("invalid")
@@ -266,12 +262,13 @@ describe("runMutations", () => {
     }
   })
 
-  it("refuses to start while a backup is left over", async () => {
-    mkdirSync(backupDir(), { recursive: true })
-    writeFileSync(join(backupDir(), "current.json"), "{}")
-    await expect(runMutations([mutation()], deps(passes))).rejects.toThrow(
-      /backup is still/
+  it("takes a file whose name starts with two dots", async () => {
+    writeFileSync(join(root, "..a.ts"), original)
+    const result = await runMutations(
+      [mutation({ file: "..a.ts" })],
+      deps(passes)
     )
+    expect(result.kind).toBe("ran")
   })
 
   it("restores the file when the self-check throws midway", async () => {
@@ -287,25 +284,6 @@ describe("runMutations", () => {
       )
     ).rejects.toThrow("browser crashed")
     expect(readFileSync(target(), "utf8")).toBe(original)
-    expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
-  })
-
-  it("keeps the backup on disk while the mutation is applied", async () => {
-    let checked = false
-    await runMutations(
-      [mutation()],
-      deps(() => {
-        if (readFileSync(target(), "utf8") !== original) {
-          const saved = JSON.parse(
-            readFileSync(join(backupDir(), "current.json"), "utf8")
-          ) as { file: string; content: string }
-          expect(saved).toEqual({ file: "src/a.ts", content: original })
-          checked = true
-        }
-        return passes()
-      })
-    )
-    expect(checked).toBe(true)
   })
 
   it("drops the run a stop cut short and restores the file", async () => {
@@ -331,7 +309,6 @@ describe("runMutations", () => {
       expect(result.interrupted).toBe(true)
     }
     expect(readFileSync(target(), "utf8")).toBe(original)
-    expect(existsSync(join(backupDir(), "current.json"))).toBe(false)
   })
 
   it("reads a stop during the unmutated run as a stop", async () => {
@@ -344,66 +321,5 @@ describe("runMutations", () => {
       shouldStop: () => calls >= 1,
     })
     expect(result).toEqual({ kind: "ran", rows: [], interrupted: true })
-  })
-
-  it("keeps a file's uncommitted edits through the run", async () => {
-    const edited = "// local edit\n" + original
-    writeFileSync(target(), edited)
-    await runMutations([mutation()], deps(passes))
-    expect(readFileSync(target(), "utf8")).toBe(edited)
-  })
-})
-
-describe("restoreLeftover", () => {
-  let root: string
-  const dir = () => join(root, "backup")
-  const leave = (content: string) => {
-    mkdirSync(dir(), { recursive: true })
-    writeFileSync(join(dir(), "current.json"), content)
-  }
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "contrast-mutations-"))
-    mkdirSync(join(root, "src"))
-  })
-  afterEach(() => rmSync(root, { recursive: true, force: true }))
-
-  it("puts back a file a killed run left mutated", () => {
-    writeFileSync(join(root, "src", "a.ts"), "mutated")
-    leave(JSON.stringify({ file: "src/a.ts", content: "original" }))
-    expect(restoreLeftover(root, dir())).toBe("src/a.ts")
-    expect(readFileSync(join(root, "src", "a.ts"), "utf8")).toBe("original")
-    expect(existsSync(join(dir(), "current.json"))).toBe(false)
-  })
-
-  it("does nothing when no run was left behind", () => {
-    expect(restoreLeftover(root, dir())).toBeNull()
-  })
-
-  it.each([
-    ["../outside.ts", /outside/],
-    ["/etc/outside.ts", /outside/],
-    ["", /outside/],
-  ])("refuses a backup that names %j", (file, error) => {
-    leave(JSON.stringify({ file, content: "x" }))
-    expect(() => restoreLeftover(root, dir())).toThrow(error)
-  })
-
-  it.each([
-    ["cut-off JSON", '{"file": "src/a.ts", "cont'],
-    ["the wrong shape", JSON.stringify({ file: "src/a.ts" })],
-    ["no object", "null"],
-  ])("refuses a backup with %s and leaves it", (_, content) => {
-    writeFileSync(join(root, "src", "a.ts"), "mutated")
-    leave(content)
-    expect(() => restoreLeftover(root, dir())).toThrow(/not a backup/)
-    expect(existsSync(join(dir(), "current.json"))).toBe(true)
-    expect(readFileSync(join(root, "src", "a.ts"), "utf8")).toBe("mutated")
-  })
-
-  it("takes a file whose name starts with two dots", () => {
-    writeFileSync(join(root, "..a.ts"), "mutated")
-    leave(JSON.stringify({ file: "..a.ts", content: "original" }))
-    expect(restoreLeftover(root, dir())).toBe("..a.ts")
-    expect(readFileSync(join(root, "..a.ts"), "utf8")).toBe("original")
   })
 })

@@ -5,15 +5,8 @@
 // `scripts/check-contrast-mutations.ts`; this module is the part that needs no
 // browser, so `pnpm test` can pin it.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
-import { isAbsolute, join, relative, resolve, sep } from "node:path"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { isAbsolute, relative, resolve, sep } from "node:path"
 import { defined } from "./defined"
 
 /** One deliberate break of the measuring code and the anchors it must fail. */
@@ -52,8 +45,6 @@ export type MutationRow = {
   otherFails: number
   detail?: string
 }
-
-const BACKUP_FILE = "current.json"
 
 /** How often `needle` occurs in `hay`, without overlaps. */
 function occurrences(hay: string, needle: string): number {
@@ -190,64 +181,12 @@ function repoPath(root: string, file: string): string {
   return path
 }
 
-type Backup = { file: string; content: string }
-
-function readBackup(path: string): Backup {
-  // Checked field by field below, whatever the file held.
-  let b: Partial<Backup> | null = null
-  try {
-    b = JSON.parse(readFileSync(path, "utf8")) as Partial<Backup> | null
-  } catch {
-    // Left null: cut-off JSON is refused below like any other shape.
-  }
-  if (typeof b?.file !== "string" || typeof b.content !== "string") {
-    // A run writes the backup whole and renames it into place, so a killed
-    // run never leaves one half-written; this file came from somewhere else.
-    throw new Error(
-      `${path} is not a backup this command wrote; check the file it ` +
-        "names by hand, then delete it"
-    )
-  }
-  return { file: b.file, content: b.content }
-}
-
-function writeBackup(backupDir: string, backup: Backup): void {
-  mkdirSync(backupDir, { recursive: true })
-  const tmp = join(backupDir, `${BACKUP_FILE}.tmp`)
-  writeFileSync(tmp, JSON.stringify(backup), "utf8")
-  renameSync(tmp, join(backupDir, BACKUP_FILE))
-}
-
-/**
- * Puts back the file a run left mutated, when it was stopped before it could
- * (a killed process, a closed terminal). Returns that file, or null when no
- * backup was left.
- */
-export function restoreLeftover(
-  root: string,
-  backupDir: string
-): string | null {
-  const path = join(backupDir, BACKUP_FILE)
-  if (!existsSync(path)) return null
-  const backup = readBackup(path)
-  restore(root, backupDir, backup)
-  return backup.file
-}
-
-function restore(root: string, backupDir: string, backup: Backup): void {
-  const path = repoPath(root, backup.file)
-  writeFileSync(path, backup.content, "utf8")
-  // Read back before the backup goes: it is the only other copy.
-  if (readFileSync(path, "utf8") !== backup.content) {
-    throw new Error(`${backup.file} did not read back as restored`)
-  }
-  rmSync(join(backupDir, BACKUP_FILE))
-}
-
 export type RunDeps = {
+  /**
+   * The tree whose files are broken, one at a time. A throwaway copy: a run
+   * that is killed leaves the break in it.
+   */
   root: string
-  /** Where the original of the file being mutated is kept while it is. */
-  backupDir: string
   runSelfCheck: () => Promise<SelfCheckRun>
   /**
    * Asked after every self-check run; true ends the run with what it has, and
@@ -264,19 +203,12 @@ export type RunResult =
 
 /**
  * Checks every mutation applies, runs the self-check once unmutated, then once
- * per mutation with that one break in place. The original goes to disk before
- * the file is touched and comes back after each run, a thrown one included;
- * `restoreLeftover` covers a process that never reached that.
+ * per mutation with that one break in place and the ones before it undone.
  */
 export async function runMutations(
   mutations: ReadonlyArray<ContrastMutation>,
   deps: RunDeps
 ): Promise<RunResult> {
-  if (existsSync(join(deps.backupDir, BACKUP_FILE))) {
-    throw new Error(
-      `a backup is still in ${deps.backupDir}; restore it before running`
-    )
-  }
   const errors: Array<string> = []
   const ids = new Set<string>()
   for (const m of mutations) {
@@ -305,14 +237,13 @@ export async function runMutations(
 
   for (const m of mutations) {
     const path = repoPath(deps.root, m.file)
-    const backup: Backup = { file: m.file, content: readFileSync(path, "utf8") }
-    writeBackup(deps.backupDir, backup)
+    const original = readFileSync(path, "utf8")
     let run: SelfCheckRun
     try {
-      writeFileSync(path, applyMutation(backup.content, m), "utf8")
+      writeFileSync(path, applyMutation(original, m), "utf8")
       run = await deps.runSelfCheck()
     } finally {
-      restore(deps.root, deps.backupDir, backup)
+      writeFileSync(path, original, "utf8")
     }
     if (stopped()) return { kind: "ran", rows, interrupted: true }
     const row = judge(m, run)
