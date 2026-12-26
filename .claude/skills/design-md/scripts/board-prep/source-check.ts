@@ -344,7 +344,7 @@ const tidy = (css: string) =>
     // What a string or an escape holds is no quote, comment, brace or cut.
     .replace(
       /(\\.|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//g,
-      (_, kept?: string) => kept?.replace(/[{};…]|\.{3}/g, "_") ?? ""
+      (_, kept?: string) => kept?.replace(/[{};…]|\.{3}/g, "§") ?? ""
     )
     .replace(/\.{3}/g, "…")
     .replace(/\s+/g, " ")
