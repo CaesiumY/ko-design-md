@@ -390,7 +390,7 @@ Stand-in art is an icon or picture drawn in place of the brand's original. Fill 
 spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 
 - **Icons, spot by spot in this order.** The brand's own icons, when it publishes them under MIT, ISC,
-  Apache-2.0 or CC0 (these are originals, not stand-ins; skip them when `answer.without` has 그림); the set the design.md names as its substitute; the one
+  Apache-2.0 or CC0 (these are originals, not stand-ins; skip them when `answer.without` has 그림); the set the design.md names as its substitute, when it is under one of those licences; the one
   of Lucide, Phosphor, Tabler and Material Symbols closest to the brand in stroke, corner and fill.
   Use one substitute set per preview. Copy a set's shapes from the files in `art_dir`, never from
   memory. When it holds no fitting icon, draw a simple shape yourself.
