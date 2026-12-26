@@ -5,33 +5,8 @@ import {
   githubReads,
 } from "./github-pull-reads"
 import { defined } from "./defined"
-import type { ApiJson, FetchJson } from "./github-pull-reads"
-
-const PUSH = {
-  GITHUB_EVENT_NAME: "push",
-  GITHUB_REPOSITORY: "owner/repo",
-  GITHUB_TOKEN: "t",
-}
-
-function api(
-  routes: Record<string, (page: number) => ApiJson>,
-  status = 200
-): { fetchJson: FetchJson; urls: Array<string> } {
-  const urls: Array<string> = []
-  const fetchJson: FetchJson = (url) => {
-    urls.push(url)
-    const { pathname, searchParams } = new URL(url)
-    const path = pathname.replace("/repos/owner/repo", "")
-    const page = Number(searchParams.get("page") ?? "1")
-    const route = defined(routes[path], `a route for ${path}`)
-    return Promise.resolve({
-      ok: status === 200,
-      status,
-      json: () => Promise.resolve(route(page)),
-    })
-  }
-  return { fetchJson, urls }
-}
+import { PUSH, fakeGithub } from "./fake-github"
+import type { FetchJson } from "./github-pull-reads"
 
 const reads = (fetchJson: FetchJson) =>
   defined(githubReads(PUSH, fetchJson), "reads on a push")
@@ -45,7 +20,7 @@ describe("githubReads", () => {
   })
 
   it("reports each linked PR as merged or not, with the commit its merge made", async () => {
-    const { fetchJson } = api({
+    const { fetchJson } = fakeGithub({
       "/commits/sq/pulls": () => [
         {
           number: 1,
@@ -65,7 +40,7 @@ describe("githubReads", () => {
 
   it("reads every page of a commit's files and stops at a short page", async () => {
     const full = Array.from({ length: 100 }, (_, i) => ({ filename: `f${i}` }))
-    const { fetchJson, urls } = api({
+    const { fetchJson, paths } = fakeGithub({
       "/commits/c1": (page) => ({
         files: page === 1 ? full : [{ filename: "last" }],
       }),
@@ -73,11 +48,11 @@ describe("githubReads", () => {
     const files = await reads(fetchJson).filesOf("c1")
     expect(files).toHaveLength(101)
     expect(files.at(-1)).toBe("last")
-    expect(urls).toHaveLength(2)
+    expect(paths).toHaveLength(2)
   })
 
   it("throws when a commit's file list is missing, rather than reading it as empty", async () => {
-    const { fetchJson } = api({ "/commits/c1": () => ({}) })
+    const { fetchJson } = fakeGithub({ "/commits/c1": () => ({}) })
     await expect(reads(fetchJson).filesOf("c1")).rejects.toThrow(
       "the files of c1 is not a list"
     )
@@ -88,7 +63,7 @@ describe("githubReads", () => {
       Array.from({ length: Math.max(0, Math.min(100, total - (p - 1) * 100)) })
     const commit = { sha: "c", commit: { message: "m" }, parents: [{}] }
     const file = { filename: "f" }
-    const { fetchJson } = api({
+    const { fetchJson } = fakeGithub({
       "/pulls/7/commits": (p) =>
         itemsOnPage(PR_COMMIT_CAP)(p).map(() => commit),
       "/commits/c1": (p) => ({
@@ -100,7 +75,7 @@ describe("githubReads", () => {
   })
 
   it("throws on an HTTP error, or with no token to read with", async () => {
-    const { fetchJson } = api({ "/commits/sq/pulls": () => [] }, 403)
+    const { fetchJson } = fakeGithub({ "/commits/sq/pulls": () => [] }, 403)
     await expect(reads(fetchJson).pullsOf("sq")).rejects.toThrow("HTTP 403")
     const noToken = defined(
       githubReads({ ...PUSH, GITHUB_TOKEN: undefined }, fetchJson),

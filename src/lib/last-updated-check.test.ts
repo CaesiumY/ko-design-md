@@ -10,8 +10,8 @@ import {
   settleExemptions,
 } from "./last-updated-check"
 import { githubReads } from "./github-pull-reads"
-import { defined } from "./defined"
-import type { ApiJson, FetchJson, PullRequestReads } from "./github-pull-reads"
+import { PUSH, fakeGithub } from "./fake-github"
+import type { PullRequestReads } from "./github-pull-reads"
 import type { PullRequestMarks } from "./last-updated-check"
 
 function doc(lastUpdated: string | null): string {
@@ -670,11 +670,6 @@ describe("exemptByPullMarks", () => {
 })
 
 describe("settleExemptions, with GitHub stood in for (the push-to-main path)", () => {
-  const PUSH = {
-    GITHUB_EVENT_NAME: "push",
-    GITHUB_REPOSITORY: "owner/repo",
-    GITHUB_TOKEN: "t",
-  }
   const SQUASH = "a380704"
   const MARKED = "Rename logos\n\nSkip-Last-Updated: only the logo extension"
   const finding = (file: string, shas = [SQUASH]) => ({
@@ -683,43 +678,34 @@ describe("settleExemptions, with GitHub stood in for (the push-to-main path)", (
     eligible: true,
   })
 
-  function github(
+  const github = (
     commits: Array<{ sha: string; message: string; files: Array<string> }>,
-    status = 200
-  ): { fetchJson: FetchJson; paths: Array<string> } {
-    const paths: Array<string> = []
-    const routes: Record<string, ApiJson> = {
-      [`/commits/${SQUASH}/pulls`]: [
-        {
-          number: 948,
-          merged_at: "2026-12-12T00:00:00Z",
-          merge_commit_sha: SQUASH,
-        },
-      ],
-      "/pulls/948/commits": commits.map((c) => ({
-        sha: c.sha,
-        commit: { message: c.message },
-        parents: [{}],
-      })),
-    }
-    for (const c of commits) {
-      routes[`/commits/${c.sha}`] = {
-        files: c.files.map((filename) => ({ filename })),
-      }
-    }
-    const fetchJson: FetchJson = (url) => {
-      const { pathname } = new URL(url)
-      const path = pathname.replace("/repos/owner/repo", "")
-      paths.push(path)
-      const route = defined(routes[path], `a route for ${path}`)
-      return Promise.resolve({
-        ok: status === 200,
-        status,
-        json: () => Promise.resolve(route),
-      })
-    }
-    return { fetchJson, paths }
-  }
+    status?: number
+  ) =>
+    fakeGithub(
+      {
+        [`/commits/${SQUASH}/pulls`]: () => [
+          {
+            number: 948,
+            merged_at: "2026-12-12T00:00:00Z",
+            merge_commit_sha: SQUASH,
+          },
+        ],
+        "/pulls/948/commits": () =>
+          commits.map((c) => ({
+            sha: c.sha,
+            commit: { message: c.message },
+            parents: [{}],
+          })),
+        ...Object.fromEntries(
+          commits.map((c) => [
+            `/commits/${c.sha}`,
+            () => ({ files: c.files.map((filename) => ({ filename })) }),
+          ])
+        ),
+      },
+      status
+    )
 
   it("exempts every file when the squash lost the trailer its PR's commits carried", async () => {
     const { fetchJson } = github([
