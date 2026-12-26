@@ -397,9 +397,11 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 - **No character in an icon's place.** No text symbol (`⌕`) and no emoji, unless the
   design.md says the brand's screen uses one there.
 - **Pictures** (illustrations, photos, covers, posters, products): use the files in `art_dir` first,
-  recoloured to the brand's colours, and keep one drawing style across the preview. Where none fits,
-  draw it yourself from simple shapes in the brand's colours. Skip Fluent Emoji files when the
-  design.md forbids emoji.
+  and keep one drawing style across the preview. When that style is drawn in one brand-like colour,
+  change it to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
+  hide it or make it hard to read. Leave out any signature or text drawn into a file. Skip Fluent
+  Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
+  in the brand's colours.
 - **Show the kind of thing, not a real one.** Never resemble a real work, product or person, and
   never invent a title, an author or a rank inside the picture. A spot whose name is unknown gets a
   neutral shape with no meaning. Where many spots are alike, draw a few and reuse them (`<symbol>`
