@@ -12,7 +12,8 @@
 // session can move `origin/main` mid-run, and a date check that resolved the
 // ref again would read a different commit from the one merged. The ref is
 // resolved once, and that commit is merged, passed to `pnpm gates --base`, and
-// compared with the remote at the end.
+// compared with the remote at the end. `--retry` starts over with a new commit
+// when that comparison is all that failed.
 //
 // Before the merge it reads the PR's local review record
 // (src/lib/local-review.ts), since a commit nobody reviewed stops the merge
@@ -46,7 +47,7 @@ const BRANCH_NAME_RULE =
 
 /** What the CLI prints for arguments `parsePremergeArgs` refuses. */
 export const PREMERGE_USAGE: ReadonlyArray<string> = [
-  "usage: pnpm gates:premerge [--base origin/<branch>] [--keep-going]",
+  "usage: pnpm gates:premerge [--base origin/<branch>] [--keep-going] [--retry]",
   `  ${BRANCH_NAME_RULE}`,
 ]
 
@@ -61,23 +62,29 @@ export interface PremergeArgs {
   base: PremergeBase
   /** Passed on as `pnpm gates --keep-going`. */
   keepGoing: boolean
+  /** Start over on the new base when that is all that stopped the run. */
+  retry?: boolean
 }
 
 /**
  * The run `pnpm gates:premerge <argv>` makes: against `origin/main`, or
  * `--base origin/<branch>` for a branch stacked on another, with
- * `--keep-going` passed on to the gates. Each option at most once, in either
- * order. Null for anything else, which the CLI answers with its usage line.
+ * `--keep-going` passed on to the gates and `--retry` starting over when only
+ * the base moved. Each option at most once, in any order. Null for anything
+ * else, which the CLI answers with its usage line.
  */
 export function parsePremergeArgs(
   argv: ReadonlyArray<string>
 ): PremergeArgs | null {
   let base: PremergeBase | null = null
   let keepGoing = false
+  let retry: boolean | undefined
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === "--keep-going" && !keepGoing) {
       keepGoing = true
+    } else if (arg === "--retry" && !retry) {
+      retry = true
     } else if (arg === "--base" && base === null) {
       const ref = argv[++i]
       base = ref === undefined ? null : parseOriginBranch(ref)
@@ -86,7 +93,11 @@ export function parsePremergeArgs(
       return null
     }
   }
-  return { base: base ?? { ref: "origin/main", branch: "main" }, keepGoing }
+  return {
+    base: base ?? { ref: "origin/main", branch: "main" },
+    keepGoing,
+    retry,
+  }
 }
 
 /**
@@ -290,6 +301,21 @@ export function mergeWarnings(
   return lines
 }
 
+/** How one run over one base ended. */
+interface PremergeOutcome {
+  code: number
+  /** What it concluded, not printed yet. */
+  lines: Array<string>
+  /**
+   * The line saying the base moved, when that alone kept the run from passing;
+   * null for a pass and for every other failure.
+   */
+  movedOnlyLine: string | null
+}
+
+/** A run that stopped before the gates, having printed why. */
+const STOPPED: PremergeOutcome = { code: 1, lines: [], movedOnlyLine: null }
+
 /**
  * What the run concluded, as the lines to print last and the exit code.
  *
@@ -315,7 +341,7 @@ export function premergeVerdict(r: {
   remote: string | null
   /** `git diff --stat` lines from the base to the merged tree; null unread. */
   changes: ReadonlyArray<string> | null
-}): { code: number; lines: Array<string> } {
+}): PremergeOutcome {
   const lines: Array<string> = []
   const moved = r.remote !== null && r.remote !== r.tested
   const movedLine =
@@ -330,14 +356,14 @@ export function premergeVerdict(r: {
     if (moved) {
       lines.push(`${movedLine} 고친 뒤 다시 돌리면 새 기준으로 본다.`)
     }
-    return { code: r.gates === null ? 1 : r.gates, lines }
+    return { code: r.gates === null ? 1 : r.gates, lines, movedOnlyLine: null }
   }
   if (!r.restored) {
     lines.push(
       `${TAG} 검사는 통과했지만 작업 트리를 되돌리지 못했다. ` +
         "위 안내대로 되돌린 뒤 다시 돌려라."
     )
-    return { code: 1, lines }
+    return { code: 1, lines, movedOnlyLine: null }
   }
   if (r.remote === null) {
     lines.push(
@@ -345,13 +371,13 @@ export function premergeVerdict(r: {
         ` \`git ls-remote origin refs/heads/${r.base.branch}\` 가 ${r.tested} 인지 ` +
         "확인하거나 다시 돌려라."
     )
-    return { code: 1, lines }
+    return { code: 1, lines, movedOnlyLine: null }
   }
   if (moved) {
     lines.push(
       `${movedLine} 이 결과는 낡았으니 \`pnpm gates:premerge\` 를 다시 돌려라.`
     )
-    return { code: 1, lines }
+    return { code: 1, lines, movedOnlyLine: movedLine }
   }
   lines.push(
     `${TAG} 통과: 기준(${r.base.ref} = ${r.tested})을 합친 상태에서 검사를 모두 통과했고, ` +
@@ -359,11 +385,40 @@ export function premergeVerdict(r: {
     ...changeLines(r.changes),
     `${TAG} 검사한 커밋만 머지되게 하려면: gh pr merge --match-head-commit ${r.head}`
   )
-  return { code: 0, lines }
+  return { code: 0, lines, movedOnlyLine: null }
 }
+
+// A base that moves every run has to end in a failure, not a loop that looks hung.
+const MAX_RUNS = 5
 
 /**
  * Runs the merge preflight through `io` and returns the exit code.
+ *
+ * With `retry`, a run that passed on a base the remote has since moved past is
+ * followed by another from the start, `MAX_RUNS` in all. Any other failure ends
+ * it at once, a base that moved during failing gates included.
+ */
+export function runPremerge(
+  args: PremergeArgs,
+  io: PremergeIo,
+  out: (line: string) => void
+): number {
+  const runs = args.retry ? MAX_RUNS : 1
+  for (let run = 1; ; run++) {
+    const { code, lines, movedOnlyLine } = runOnce(args, io, out)
+    if (movedOnlyLine === null || run >= runs) {
+      for (const line of lines) out(line)
+      return code
+    }
+    out(
+      `${movedOnlyLine} 새 기준으로 처음부터 다시 검사한다` +
+        `(${run + 1}번째, 많아야 ${runs}번).`
+    )
+  }
+}
+
+/**
+ * One preflight over the base as it is now.
  *
  * The base is resolved to a commit once, after the fetch, and that commit is
  * what every later step uses. Once the merge is staged, the abort (and the
@@ -378,17 +433,17 @@ export function premergeVerdict(r: {
  * not tell it from what the merge brought in. A run killed midway leaves the
  * merge staged; the next run stops here and says how to drop it.
  */
-export function runPremerge(
+function runOnce(
   { base, keepGoing }: PremergeArgs,
   io: PremergeIo,
   out: (line: string) => void
-): number {
+): PremergeOutcome {
   if (io.mergeHead() !== null) {
     out(
       `${TAG} 이미 합치는 중이다(MERGE_HEAD 가 있다). 지난 실행이 중간에 끊겼다면 ` +
         "`git merge --abort` 로 되돌린 뒤 다시 돌려라."
     )
-    return 1
+    return STOPPED
   }
   const status = io.status()
   if (status.length > 0) {
@@ -397,7 +452,7 @@ export function runPremerge(
         "커밋하거나 치운 뒤 다시 돌려라:"
     )
     showStatus(status, out)
-    return 1
+    return STOPPED
   }
 
   out(`${TAG} ▶ git fetch origin`)
@@ -405,7 +460,7 @@ export function runPremerge(
     out(
       `${TAG} \`git fetch origin\` 이 실패해 기준(${base.ref})의 최신 커밋을 가져오지 못했다.`
     )
-    return 1
+    return STOPPED
   }
   const tested = io.resolve(base.ref)
   const head = io.resolve("HEAD")
@@ -414,14 +469,14 @@ export function runPremerge(
       `${TAG} 커밋으로 풀지 못했다: \`${tested === null ? base.ref : "HEAD"}\`. ` +
         "원격에 그 브랜치가 있는지 확인하라."
     )
-    return 1
+    return STOPPED
   }
   out(`${TAG} 기준을 고정한다: ${base.ref} = ${tested}`)
 
   const refusal = reviewRefusal(head, base, tested, io)
   if (refusal !== null) {
     for (const line of refusal) out(line)
-    return 1
+    return STOPPED
   }
 
   const lockBefore = io.lockfile()
@@ -450,7 +505,7 @@ export function runPremerge(
           " 충돌을 푼 뒤 다시 돌려라."
       )
     }
-    return 1
+    return STOPPED
   }
   if (!staged) {
     out(
@@ -536,6 +591,5 @@ export function runPremerge(
   })
   // Down here rather than before the gates, whose output would bury it.
   for (const line of mergeWarnings(io.branchMerges(tested, head))) out(line)
-  for (const line of verdict.lines) out(line)
-  return verdict.code
+  return verdict
 }

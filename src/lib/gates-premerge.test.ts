@@ -16,7 +16,11 @@ const HEAD = "a".repeat(40)
 const NEWER = "c".repeat(40)
 
 // The defaults are a clean branch behind its base, so a run with no `over` passes.
-function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
+function harness(
+  over: Partial<PremergeIo> = {},
+  keepGoing = false,
+  retry?: boolean
+) {
   const calls: Array<string> = []
   const out: Array<string> = []
   let merging = false
@@ -59,7 +63,7 @@ function harness(over: Partial<PremergeIo> = {}, keepGoing = false) {
     },
     ...over,
   }
-  const code = runPremerge({ base: MAIN, keepGoing }, io, (line) =>
+  const code = runPremerge({ base: MAIN, keepGoing, retry }, io, (line) =>
     out.push(line)
   )
   return { code, calls, out, text: out.join("\n") }
@@ -562,6 +566,141 @@ describe("runPremerge", () => {
     expect(text).not.toContain("--match-head-commit")
   })
 
+  describe("with --retry", () => {
+    const sha = (n: number) => `${n}`.repeat(40)
+
+    // The remote moves on to the next commit during each of the first `moves`
+    // runs: run n checks sha(n), and a run that sees a move finds sha(n + 1).
+    function movingHarness(
+      moves: number,
+      over: Partial<PremergeIo> = {},
+      retry = true
+    ) {
+      let fetched = 0
+      return harness(
+        {
+          resolve: (ref) => {
+            if (ref === "HEAD") return HEAD
+            fetched += 1
+            return sha(fetched)
+          },
+          lsRemote: () =>
+            `${sha(Math.min(fetched, moves) + 1)}\trefs/heads/main\n`,
+          ...over,
+        },
+        false,
+        retry
+      )
+    }
+    const gateRuns = (calls: Array<string>) =>
+      calls.filter((call) => call.startsWith("gates "))
+
+    it("starts over on the new base when only the base moved, and passes", () => {
+      const reviews: Array<string> = []
+      const { code, calls, out, text } = movingHarness(1, {
+        localReview: (head) => {
+          reviews.push(head)
+          return { pull: 7, reviewed: HEAD, misplaced: false }
+        },
+      })
+      expect(code).toBe(0)
+      expect(calls).toEqual([
+        "fetch",
+        `merge ${sha(1)}`,
+        `gates --base ${sha(1)}`,
+        "abort",
+        "fetch",
+        `merge ${sha(2)}`,
+        `gates --base ${sha(2)}`,
+        "abort",
+      ])
+      expect(reviews).toEqual([HEAD, HEAD])
+      const again = out.filter((line) => line.includes("다시 검사한다"))
+      expect(again).toHaveLength(1)
+      expect(again[0]).toContain("2번째")
+      expect(again[0]).toContain(sha(2))
+      expect(text.split("머지해도 된다")).toHaveLength(2)
+      expect(text.split("--match-head-commit")).toHaveLength(2)
+    })
+
+    it("runs once without the option, and says nothing of another run", () => {
+      const { code, calls, text } = movingHarness(1, {}, false)
+      expect(code).toBe(1)
+      expect(calls).toEqual([
+        "fetch",
+        `merge ${sha(1)}`,
+        `gates --base ${sha(1)}`,
+        "abort",
+      ])
+      expect(text).toContain("이 결과는 낡았으니")
+      expect(text).not.toContain("다시 검사한다")
+    })
+
+    it("gives up after five runs, with the words and code of a run without it", () => {
+      const { code, calls, out, text } = movingHarness(9)
+      expect(code).toBe(1)
+      expect(gateRuns(calls)).toEqual(
+        [1, 2, 3, 4, 5].map((n) => `gates --base ${sha(n)}`)
+      )
+      const once = harness({
+        resolve: (ref) => (ref === "HEAD" ? HEAD : sha(5)),
+        lsRemote: () => `${sha(6)}\trefs/heads/main\n`,
+      })
+      expect(once.code).toBe(1)
+      expect(out.at(-1)).toContain("다시 돌려라")
+      expect(out.at(-1)).toBe(once.out.at(-1))
+      expect(text).not.toContain("머지해도 된다")
+    })
+
+    it("runs once when anything but the base stopped it, though the base moved too", () => {
+      let aborted = false
+      let conflicted = false
+      const stops: Record<string, Partial<PremergeIo>> = {
+        "failing gates": { gates: () => 3 },
+        "a conflict": {
+          merge: () => {
+            conflicted = true
+            return false
+          },
+          mergeHead: () => (conflicted ? sha(1) : null),
+          conflicts: () => ["a.ts"],
+          abortMerge: () => {
+            conflicted = false
+            return true
+          },
+        },
+        "no review record": {
+          localReview: () => ({ pull: 7, reviewed: null, misplaced: false }),
+        },
+        "an abort that failed": { abortMerge: () => false },
+        "files left behind": {
+          abortMerge: () => (aborted = true),
+          status: () => (aborted ? ["?? leftover.json"] : []),
+        },
+        "a remote that cannot be asked": { lsRemote: () => null },
+        "a remote without the branch": { lsRemote: () => "" },
+      }
+      for (const [name, over] of Object.entries(stops)) {
+        const { code, calls, text } = movingHarness(9, over)
+        expect(code, name).not.toBe(0)
+        expect(calls.filter((call) => call === "fetch")).toHaveLength(1)
+        expect(text, name).not.toContain("다시 검사한다")
+      }
+    })
+
+    it("fails when the fetch of a later run fails", () => {
+      const fetches = [true, false]
+      const { code, calls, text } = movingHarness(9, {
+        fetch: () => fetches.shift() ?? true,
+      })
+      expect(code).toBe(1)
+      expect(gateRuns(calls)).toHaveLength(1)
+      expect(fetches).toEqual([])
+      expect(text).toContain("`git fetch origin` 이 실패해")
+      expect(text).not.toContain("머지해도 된다")
+    })
+  })
+
   it("fails when the remote cannot be asked, or no longer has the branch", () => {
     for (const lsRemote of [() => null, () => ""]) {
       const { code, text } = harness({ lsRemote })
@@ -597,6 +736,7 @@ describe("runPremerge", () => {
       harness({ abortMerge: () => false }),
       harness(leftover),
       harness({ lsRemote: () => `${NEWER}\trefs/heads/main` }),
+      harness({ lsRemote: () => `${NEWER}\trefs/heads/main` }, false, true),
       harness({ lsRemote: () => null }),
       harness({ changes: () => [] }),
       harness({ changes: () => null }),
@@ -732,6 +872,26 @@ describe("parsePremergeArgs", () => {
     expect(PREMERGE_USAGE.join("\n")).toContain("[--keep-going]")
   })
 
+  it("takes --retry in any order with the other options", () => {
+    expect(parsePremergeArgs(["--retry"])).toEqual({
+      base: MAIN,
+      keepGoing: false,
+      retry: true,
+    })
+    for (const argv of [
+      ["--retry", "--base", "origin/x", "--keep-going"],
+      ["--keep-going", "--retry", "--base", "origin/x"],
+      ["--base", "origin/x", "--keep-going", "--retry"],
+    ]) {
+      expect(parsePremergeArgs(argv), argv.join(" ")).toEqual({
+        base: { ref: "origin/x", branch: "x" },
+        keepGoing: true,
+        retry: true,
+      })
+    }
+    expect(PREMERGE_USAGE.join("\n")).toContain("[--retry]")
+  })
+
   it("refuses a base the remote cannot be asked about, and anything the shell could misread", () => {
     for (const argv of [
       ["--base"],
@@ -750,6 +910,10 @@ describe("parsePremergeArgs", () => {
       ["--keep-going", "--keep-going"],
       ["--base", "origin/a", "--base", "origin/b"],
       ["--base", "--keep-going"],
+      ["--retry", "--retry"],
+      ["--retry", "3"],
+      ["--retry=3"],
+      ["--base", "--retry"],
     ]) {
       expect(parsePremergeArgs(argv), argv.join(" ")).toBeNull()
     }

@@ -3,6 +3,7 @@
 //   pnpm gates:premerge                          # a PR on main
 //   pnpm gates:premerge --base origin/<branch>   # a PR stacked on that branch
 //   pnpm gates:premerge --keep-going             # gates run every step past a failure
+//   pnpm gates:premerge --retry                  # start over when only the base moved
 //
 // The steps, their order and every message live in src/lib/gates-premerge.ts;
 // this file only runs git, gh and pnpm.
