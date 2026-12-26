@@ -187,14 +187,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore Playwright browsers
+        id: browsers
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       # The browser alone, without `--with-deps`. The runner image already ships
-      # Chrome, so the libraries Chromium needs are there; the binary itself
-      # comes from Playwright's CDN, which is quick enough not to cache.
+      # Chrome, so the libraries Chromium needs are there.
       # `--with-deps` ran apt against the archive mirror on every run, and in
       # doing so upgraded mesa to whatever the archive held that day — part of
       # the measurement environment moving with no PR behind it.
       - name: Install Chromium
         run: pnpm exec playwright install chromium
+
+      - name: Save Playwright browsers
+        if: steps.browsers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.browsers.outputs.cache-primary-key }}
 
       # The font steps below all run before the browser is ever launched,
       # because the sweep blocks the font CDN and the previews are Korean — so
@@ -410,10 +423,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore Playwright browsers
+        id: browsers
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       # Without `--with-deps`, as in `contrast`: the runner image ships the
       # libraries Chromium needs.
       - name: Install Chromium
         run: pnpm exec playwright install chromium
+
+      - name: Save Playwright browsers
+        if: steps.browsers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.browsers.outputs.cache-primary-key }}
 
       # Built here, before Playwright starts, so the build's own failure reads
       # as a build failure. scripts/e2e-server.ts then finds fresh output and
