@@ -312,19 +312,23 @@ describe("/design-md saved workflows", () => {
     agentType: string
     prompt: string
   }
-  async function callsOf(path: string, args: object, answer: object | null) {
+  type Answer = object | null | ((label: string) => object | null)
+  async function callsOf(path: string, args: object, answer: Answer) {
     const calls: Array<Call> = []
     const agent = (prompt: string, options: Omit<Call, "prompt">) => {
       calls.push({ ...options, prompt })
-      return Promise.resolve(answer)
+      return Promise.resolve().then(() =>
+        typeof answer === "function" ? answer(options.label) : answer
+      )
     }
     const pipeline = <TItem, TFirst, TSecond>(
       items: Array<TItem>,
       first: (item: TItem) => Promise<TFirst>,
       second: (value: TFirst, item: TItem) => Promise<TSecond>
     ) => Promise.all(items.map(async (i) => second(await first(i), i)))
-    const parallel = (jobs: Array<() => Promise<null>>) =>
-      Promise.all(jobs.map((job) => job()))
+    // As the runtime does, a job that throws leaves null in the list.
+    const parallel = (jobs: Array<() => Promise<object | null>>) =>
+      Promise.all(jobs.map((job) => job().catch(() => null)))
     const body = readRepoFile(path).replace(/^export const meta/m, "const meta")
     const run = new Function(
       "args",
@@ -394,6 +398,76 @@ describe("/design-md saved workflows", () => {
     expect(prompts["visual:Home+Old"]).toContain(`Home: /cache/${SHOT}`)
     expect(prompts["visual:Home+Old"]).toMatch(/^- Old: (?!\/cache\/)/m)
     expect(prompts["visual:Main"]).not.toContain("/collect/")
+  })
+
+  // The merging agent groups and copies the parts as given; counting is the
+  // revision command's.
+  it("hands the merging agent every part and asks it for no count or pass", async () => {
+    const lists = {
+      round: 2,
+      source_parts: [{ k: "ci", keys: ["a"], sources: [] }],
+      value_groups: [["Main"]],
+      visual_groups: [["Main"]],
+      policy_boards: [],
+      summary_boards: [],
+      screen_boards: [],
+      screen_captures: {},
+      interactive_boards: [],
+    }
+    const answer = {
+      checked: 41,
+      confirmed: 40,
+      findings: [{ id: "x-01", severity: "warn", problem: "문제" }],
+      not_measured: ["대비"],
+      summary: "",
+      decisions: [],
+      missing_decisions: [],
+    }
+    const partsOf = async (given: Answer) => {
+      const calls = await callsOf(BOARD_PREP_REVIEW_WORKFLOW, lists, given)
+      const merge = calls.find((c) => c.label === "merge")?.prompt ?? ""
+      const line = /^갈래별 결과: (.*)$/m.exec(merge)?.[1] ?? "null"
+      return { merge, parts: JSON.parse(line) }
+    }
+    const { merge, parts } = await partsOf(answer)
+    const seen = {
+      failed: false,
+      checked: 41,
+      confirmed: 40,
+      not_measured: ["대비"],
+      findings: [{ id: "x-01", severity: "warn" }],
+    }
+    expect(parts).toEqual([
+      { axis: 1, part: "ci", ...seen },
+      { axis: 2, part: "Main", ...seen },
+      { axis: 3, part: "policy", ...seen },
+      { axis: 4, part: "Main", ...seen },
+    ])
+    expect(merge).not.toMatch(/"totals"|"axes"|"pass"|통과/)
+    const source = readRepoFile(BOARD_PREP_REVIEW_WORKFLOW)
+    const shape = /const MERGE_RET = (\{[\s\S]*?\n\})/.exec(source)?.[1]
+    expect(shape).toContain("boards_with_blocks")
+    expect(shape).not.toMatch(/totals|axes|pass|number/)
+
+    const lost = await partsOf(null)
+    expect(lost.parts.map((p: { failed: boolean }) => p.failed)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ])
+
+    // An agent that threw is a failed part, not a missing one.
+    const threw = await partsOf((label) => {
+      if (label.startsWith("value:")) throw new Error("agent stopped")
+      return answer
+    })
+    expect(threw.parts).toEqual([
+      parts[0],
+      { axis: 2, part: "Main", failed: true },
+      parts[2],
+      parts[3],
+    ])
   })
 
   // Everything a board script names in the entry cache sits under its

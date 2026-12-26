@@ -29,7 +29,7 @@
 | `approved-decisions.md`(캐시 루트) | `pnpm board-prep:approve answer` | 승인된 결정 문서. 초안 저자, 초안 검토자, 프리뷰 저자에게 `decisions_path` 로 넘어간다 |
 | `board-prep/board-review/review-args.json` | `pnpm board-prep:review-prep` | 검수 워크플로의 인자. 축마다의 일감 목록 |
 | `board-prep/board-review/board-values.json` | `pnpm board-prep:review-prep` | 장마다 적힌 값 정본 key 와, 값 정본에도 장식 색 목록에도 없는 색 |
-| `board-prep/board-review/board-review-{n}.json` | 검수 워크플로의 합치기 에이전트, 마지막에. 사용자의 "고치고 다시"는 `pnpm board-prep:revise user` | 회차별 검수 파일. 장별 지적과 막는지 여부, 축별 통과, 결정별 정책 판정 |
+| `board-prep/board-review/board-review-{n}.json` | 검수 워크플로의 합치기 에이전트, 마지막에. 사용자의 "고치고 다시"는 `pnpm board-prep:revise user` | 회차별 검수 파일. 장별 지적과 막는지 여부, 결정별 정책 판정, 갈래별 결과(`parts`). 합계(`totals`)와 축별 수와 통과(`axes`)는 `pnpm board-prep:revise check` 가 세어 더한다 |
 | `board-prep/board-review/revise-{n}.json` | `pnpm board-prep:revise check` | 원문과 맞댄 결과. 남은 지적(`kept`), 걸러 낸 지적과 이유(`dropped`), 남은 막는 지적 수, 값 정본과 결정이 고칠 지적 |
 | `board-prep/board-review/revise-{n}/` | `pnpm board-prep:revise check` | 고치기 전 값 정본과 결정 후보의 사본. 바뀐 값을 가리는 데 쓴다 |
 | `board-prep/board-review/revise-{n}-values-args.json` | `pnpm board-prep:revise check` | 수정 워크플로 첫 호출의 인자 |
@@ -310,7 +310,7 @@ cd "${repo_root}" && pnpm board-prep:review-prep --cache "${repo_root}/.claude/c
 | 정책 대조 | 하나 | 깊은 판단 | 카탈로그 정책 원문(`.claude/rules/catalog.md` 등)을 읽고 결정 후보의 선택지마다 "허용", "정책 위반", "정책이 말하지 않음" 을 인용과 함께 판정. 사용자에게 묻기 전에 정책에 어긋나는 선택지를 가린다 |
 | 화면 품질 | 두 장마다 하나 | 읽기 | 렌더 그림과 보고를 눈으로 본다. 화면 재현 장은 실제 캡처와 나란히 본다 |
 
-다 끝나면 합치기 에이전트 하나(낮은 읽기 등급)가 같은 원인의 지적을 묶어 `board-review/board-review-{n}.json` 을 쓴다. 지적마다 `severity` 가 있고 `block` 은 남아 있으면 승인하지 못하는 지적이다. 꼴은 기준 입력 `board-prep/fixtures/kbstar/review/board-review-1.json` 과 같다. 검수자는 아무 파일도 고치지 않는다.
+다 끝나면 합치기 에이전트 하나(낮은 읽기 등급)가 같은 원인의 지적을 묶어 `board-review/board-review-{n}.json` 을 쓴다. 지적마다 `severity` 가 있고 `block` 은 남아 있으면 승인하지 못하는 지적이다. 꼴은 기준 입력 `board-prep/fixtures/kbstar/review/board-review-1.json` 과 같고, 검수가 만든 파일에는 갈래마다의 결과를 묶기 전 그대로 둔 `parts` 가 더 있다. 합치기 에이전트는 수를 세지 않고 통과를 판정하지 않는다. 합계와 축별 통과는 다음 단계인 `revise check` 가 센다(아래 「검수와 수정」). 검수자는 아무 파일도 고치지 않는다.
 
 ```js
 Workflow({ name: "board-prep-review", args: { dir: "<repo_root>/.claude/cache/design-md/{slug}", repo: "<repo_root>", round: 1, extra: "", source_parts: [], value_groups: [], visual_groups: [], policy_boards: [], summary_boards: [], screen_boards: [], screen_captures: {}, interactive_boards: [] } })
@@ -329,7 +329,7 @@ cd "${repo_root}" && pnpm board-prep:revise next --cache "${repo_root}/.claude/c
 `NEXT <할 일> <회차>` 한 줄을 찍는다. 할 일마다 아래를 하고 다시 `next` 를 부른다. 단계마다 `board-review/` 에 파일이 남아, 끊긴 실행을 다시 부르면 끝난 회차와 단계를 건너뛴다.
 
 - **review** — 위 「검수」의 두 걸음(`review-prep` 과 워크플로 `board-prep-review`)을 그 회차로 돈다.
-- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다.
+- **check** — `pnpm board-prep:revise check --cache … --round <n>`. 지적을 원문과 맞댄다(아래). 검수 에이전트가 잘못 읽은 지적으로 맞는 값을 고치지 않으려는 것이다. 걸러 낸 지적은 `DROPPED` 줄로 이유와 함께 찍힌다. 같은 때에 검수가 낸 지적(걸러 내기 전)을 세어 회차 파일에 `totals` 와 `axes` 를 적고 `TOTALS`, `AXIS` 줄로 찍는다. 합계는 묶은 뒤의 지적을, 축별 수는 묶기 전 `parts` 를 세므로, 두 축이 함께 짚은 지적은 합계에 한 번, 축마다 한 번 든다. 축은 막는 지적이 없고 실패한 갈래가 없으면 통과이고, 정책 대조는 결정 후보의 판정이 모두 `decisions.json` 과 같아야 한다. 고리와 승인은 이 통과가 아니라 남은 막는 지적의 수로 정한다. 사용자의 회차에는 축이 없어 합계만 적는다. 검수 회차인데 `parts` 가 없으면 `NO_PARTS` 를 찍고 축별 수는 세지 않는다.
 - **fix-values** — `revise-{n}-values-args.json` 의 `fix_ledger` 나 `fix_decisions` 가 참이면 그 파일을 그대로 인자로 수정 워크플로를 부른다. 값 정본 수정과 결정 수정이 함께 돈다(판단 등급). 둘 다 거짓이면 부르지 않는다. 그다음 `pnpm board-prep:revise values --cache … --round <n>` 으로 값 수정을 닫는다. 끊긴 실행을 다시 불러도 값 수정을 되풀이하지 않게 하는 표지다.
 - **pick-boards** — `pnpm board-prep:revise boards --cache … --round <n>` 이 고치기 전 사본과 지금 파일을 맞대 바뀐 값과 결정을 가리고 고칠 장을 고른다. 사본은 `check` 가 처음 돌 때 한 번만 뜬다. 같은 회차에 `check` 를 다시 부르면 `CHECK_SKIPPED` 를 찍고 아무것도 하지 않는다.
 - **fix-boards** — `revise-{n}-boards-args.json` 을 그대로 인자로 수정 워크플로를 부른다. 고를 장마다 한 명이 함께 돈다. 등급은 장 목록의 등급 열대로라 그릴 때와 같은 모델이다. 끝나면 `pnpm board-prep:place-canvas` 를 다시 돌려 높이가 바뀐 장의 자리를 맞추고, `pnpm board-prep:revise done --cache … --round <n>` 으로 회차를 닫는다.

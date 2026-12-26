@@ -16,7 +16,8 @@
 //         pick-boards, fix-boards, clean (no blocking finding is left) or ask
 //         (MAX_ROUNDS reviews left some; BLOCKING lines name them)
 // check   holds round n's findings against the boards, the ledger and the
-//         cache files, copies the ledger and the decisions, and writes
+//         cache files, writes the round's `totals` and `axes` into its review
+//         file, copies the ledger and the decisions, and writes
 //         revise-{n}.json and the values call's args revise-{n}-values-args.json;
 //         once revise-{n}.json is written it skips, so the copies stay the
 //         ones made before the values fix
@@ -42,6 +43,7 @@ import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardNames } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
 import { UsageError, entryCache } from "./board-prep/plan"
+import { countRound } from "./board-prep/review"
 import {
   boardTargets,
   changedDecisions,
@@ -105,6 +107,7 @@ function check(cacheDir: string, round: number): number {
   for (const file of [paths.boardList, paths.ledger, paths.decisions])
     need(file, "the board is not built")
   const file = json<ReviewRound>(paths.reviewRound(round))
+  const counts = countRound(file)
   const drawn: Record<string, string> = {}
   for (const { name } of listedBoards(paths))
     if (existsSync(paths.board(name)))
@@ -132,7 +135,20 @@ function check(cacheDir: string, round: number): number {
     fix_ledger: targets.ledger.length > 0,
     fix_decisions: targets.decisions.length > 0,
   })
+  write(paths.reviewRound(round), { ...file, ...counts })
   write(paths.reviseCheck(round), result)
+  const { totals, axes } = counts
+  console.log(
+    `${TAG} TOTALS ${totals.findings} (block ${totals.block}, warn ${totals.warn}, note ${totals.note})`
+  )
+  for (const a of axes ?? [])
+    console.log(
+      `${TAG} AXIS ${a.axis} ${a.name}: ${a.pass ? "pass" : "fail"} (block ${a.blocks}, warn ${a.warns}, note ${a.notes}, not measured ${a.not_measured.length})`
+    )
+  if (axes === undefined && result.from === "review")
+    console.log(
+      `${TAG} NO_PARTS: ${paths.reviewRound(round)} has no parts, so no axis is counted`
+    )
   for (const d of dropped)
     console.log(`${TAG} DROPPED ${d.finding.id}: ${d.reasons.join("; ")}`)
   console.log(

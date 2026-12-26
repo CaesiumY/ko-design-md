@@ -133,20 +133,10 @@ const MERGE_RET = {
   type: "object",
   properties: {
     file: { type: "string" },
-    totals: {
-      type: "object",
-      properties: {
-        findings: { type: "number" },
-        block: { type: "number" },
-        warn: { type: "number" },
-        note: { type: "number" },
-      },
-      required: ["findings", "block", "warn", "note"],
-    },
     boards_with_blocks: { type: "array", items: { type: "string" } },
     conflicts: { type: "array", items: { type: "string" } },
   },
-  required: ["file", "totals", "boards_with_blocks", "conflicts"],
+  required: ["file", "boards_with_blocks", "conflicts"],
 }
 
 // args.dir: 항목별 캐시의 절대 경로(슬래시 구분자). args.repo: 저장소 루트의 절대 경로.
@@ -281,6 +271,9 @@ ${COMMON}
 돌려줄 것: findings, decisions(결정 id 와 선택지마다 verdict, policy_quote, policy_file, same_as_decisions_json), missing_decisions, not_measured, summary. checked 는 판정한 선택지 수, confirmed 는 decisions.json 과 같은 판정의 수.${EXTRA}`
 
 const tag = (axis, part) => (r) => ({ axis, part, ...(r || { failed: true }) })
+// 오류로 끝난 갈래는 parallel 이 null 로 남긴다. 빠뜨리면 그 축이 통과로 세어진다.
+const settle = (axis, names, answers) =>
+  answers.map((r, i) => r || tag(axis, names[i])(null))
 
 // 네 축을 한꺼번에 띄운다. 축마다 목록이 따로라 parallel 도 따로 부르고,
 // 먼저 띄운 쪽을 기다리지 않고 나머지를 띄운 뒤에 모두를 기다린다.
@@ -327,12 +320,24 @@ const viewing = parallel(
       }).then(tag(4, group.join("+")))
   )
 )
-const sourced = await sourcing
-const valued = await valuing
+const sourced = settle(
+  1,
+  args.source_parts.map((part) => part.k),
+  await sourcing
+)
+const valued = settle(
+  2,
+  args.value_groups.map((group) => group.join("+")),
+  await valuing
+)
 const policy = await policing
-const viewed = await viewing
+const viewed = settle(
+  4,
+  args.visual_groups.map((group) => group.join("+")),
+  await viewing
+)
 
-const results = [...sourced, ...valued, policy, ...viewed].filter(Boolean)
+const results = [...sourced, ...valued, policy, ...viewed]
 const all = results.flatMap((r) =>
   (r.findings || []).map((f) => ({ axis: r.axis, part: r.part, ...f }))
 )
@@ -348,10 +353,28 @@ const brief = results.map((r) => ({
   summary: r.summary,
 }))
 
+// 축별 수와 통과, 합계는 회차 파일에 남긴 이 목록으로 revise check 가 센다.
+const parts = results.map((r) =>
+  r.failed
+    ? { axis: r.axis, part: r.part, failed: true }
+    : {
+        axis: r.axis,
+        part: r.part,
+        failed: false,
+        checked: r.checked,
+        confirmed: r.confirmed,
+        not_measured: r.not_measured,
+        findings: (r.findings || []).map(({ id, severity }) => ({
+          id,
+          severity,
+        })),
+      }
+)
+
 const merged = await agent(
   `너는 디자인 보드 검수 ${N}회차의 지적을 하나의 목록으로 합치는 담당이다. 판정을 새로 하지 않는다. 같은 원인의 지적을 묶고, 고칠 장별로 정리해 파일로 쓴다.
 
-축별 결과 요약: ${JSON.stringify(brief)}
+갈래별 결과: ${JSON.stringify(parts)}
 
 지적 전체(${all.length}건): ${JSON.stringify(all)}
 
@@ -360,8 +383,7 @@ const merged = await agent(
 하는 일:
 1. 같은 자리의 같은 문제를 여러 축이 지적했으면 하나로 묶는다(ids 에 원래 id 를 모두 남긴다). severity 는 가장 센 것을 따른다. 서로 반대되는 지적은 묶지 말고 conflict 에 상대 id 를 적는다.
 2. 지적을 고칠 장(board)별로 모으고, 장마다 block, warn, note 순으로 놓는다. fix_owner 가 tokens, research, main, user-decision 인 것은 장 목록과 따로 other_owners 에 모은다.
-3. 축별 통과: 원자료 대조는 block 0 이고 실패한 갈래가 없으면 통과. 값 정본 대조와 화면 품질은 block 0 이고 실패한 갈래가 없으면 통과. 정책 대조는 block 0 이고 decisions 의 same_as_decisions_json 이 모두 true 면 통과. 실패(failed)한 갈래가 있는 축은 pass 를 false 로 두고 not_measured 에 그 갈래를 적는다. 재지 않은 것은 통과가 아니다.
-4. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "axes": [{"axis", "name", "pass", "checked", "confirmed", "blocks", "warns", "notes", "not_measured": []}], "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로], "missing_decisions": [], "totals": {"findings", "block", "warn", "note"}}. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
+3. 파일로 쓴다: ${D}/board-prep/board-review/board-review-${N}.json. 모양: {"round": ${N}, "by_board": {"<장 이름>": [{"id", "ids", "axis", "board", "severity", "where", "problem", "evidence", "fix", "fix_owner", "conflict"}]}, "other_owners": [같은 모양], "policy_decisions": [정책 대조의 decisions 그대로], "missing_decisions": [], "parts": [위의 갈래별 결과 그대로]}. 이 밖의 칸은 더하지 않고, 수를 세어 적지 않는다. 지적의 글(where, problem, evidence, fix)은 줄이지 말고 그대로 옮긴다. conflict 가 없으면 null.
 쓴 뒤 다시 열어 JSON 으로 읽히는지 확인한다. 이 파일 밖에는 아무것도 쓰지 않는다. 가운뎃점 문자를 쓰지 않는다.${EXTRA}`,
   {
     label: "merge",

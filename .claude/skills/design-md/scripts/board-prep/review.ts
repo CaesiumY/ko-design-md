@@ -1,7 +1,8 @@
 // Board prep, board review: what the review workflow takes in. The work splits
 // by the board in hand, not by a list written into the workflow: the source
 // axis one agent per layer of the value ledger, the value and screen axes a
-// few boards per agent, the policy axis one agent.
+// few boards per agent, the policy axis one agent. What the review came to is
+// counted here too, never by an agent.
 
 import { JSDOM } from "jsdom"
 import { screenCaptures } from "./board-list"
@@ -91,6 +92,106 @@ export function reviewShards(
       .map((b) => b.name),
     agents: source_parts.length + groups.length * 2 + 1,
   }
+}
+
+type Severity = "block" | "warn" | "note"
+
+/** What one agent of the review answered, before findings are grouped. */
+export interface ReviewPart {
+  axis: number
+  /** The layer, the boards or `policy`: what this agent took. */
+  part: string
+  /** The agent gave no answer, so nothing below is there. */
+  failed: boolean
+  checked?: number
+  confirmed?: number
+  not_measured?: Array<string>
+  findings?: Array<{ id: string; severity: Severity }>
+}
+
+export interface AxisCount {
+  axis: number
+  name: string
+  pass: boolean
+  checked: number
+  confirmed: number
+  blocks: number
+  warns: number
+  notes: number
+  not_measured: Array<string>
+}
+
+export interface RoundCounts {
+  totals: { findings: number; block: number; warn: number; note: number }
+  /** Left out when the file has no `parts`, as in a user's round. */
+  axes?: Array<AxisCount>
+}
+
+interface CountedRound {
+  by_board: Record<string, Array<{ severity: Severity }>>
+  other_owners: Array<{ severity: Severity }>
+  policy_decisions?: Array<{ same_as_decisions_json: boolean }>
+  parts?: Array<ReviewPart>
+}
+
+const POLICY_AXIS = 3
+const AXIS_NAMES = new Map([
+  [1, "원자료 대조"],
+  [2, "값 정본 대조"],
+  [POLICY_AXIS, "정책 대조"],
+  [4, "화면 품질"],
+])
+
+/**
+ * The totals of a round's grouped findings and the outcome of each axis. An
+ * axis counts what its own agents found, so a finding two axes made is one in
+ * the totals and one in each axis. What was not measured does not pass.
+ */
+export function countRound(round: CountedRound): RoundCounts {
+  const count = (list: Array<{ severity: Severity }>, severity: Severity) =>
+    list.filter((f) => f.severity === severity).length
+  const grouped = [
+    ...Object.values(round.by_board).flat(),
+    ...round.other_owners,
+  ]
+  const totals = {
+    findings: grouped.length,
+    block: count(grouped, "block"),
+    warn: count(grouped, "warn"),
+    note: count(grouped, "note"),
+  }
+  const { parts, policy_decisions } = round
+  if (parts === undefined) return { totals }
+  const sum = (numbers: Array<number | undefined>) =>
+    numbers.reduce<number>((total, n) => total + (n ?? 0), 0)
+  const axes = [...AXIS_NAMES].map(([axis, name]): AxisCount => {
+    const own = parts.filter((part) => part.axis === axis)
+    const findings = own.flatMap((part) => part.findings ?? [])
+    const blocks = count(findings, "block")
+    const measured = own.length > 0 && own.every((part) => !part.failed)
+    const agreed =
+      axis !== POLICY_AXIS ||
+      policy_decisions?.every((d) => d.same_as_decisions_json) === true
+    return {
+      axis,
+      name,
+      pass: blocks === 0 && measured && agreed,
+      checked: sum(own.map((part) => part.checked)),
+      confirmed: sum(own.map((part) => part.confirmed)),
+      blocks,
+      warns: count(findings, "warn"),
+      notes: count(findings, "note"),
+      not_measured:
+        own.length === 0
+          ? ["갈래 결과 없음"]
+          : own.flatMap((part) =>
+              part.failed
+                ? [`${part.part}: 갈래 실패`]
+                : (part.not_measured ?? [])
+            ),
+    }
+  })
+  return { totals, axes }
 }
 
 // A hex colour: three or six digits, not part of a longer word.

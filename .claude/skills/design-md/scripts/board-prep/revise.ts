@@ -6,6 +6,7 @@
 import { JSDOM } from "jsdom"
 import { normalHex } from "./review"
 import type { ListedBoard } from "./board-list"
+import type { ReviewPart, RoundCounts } from "./review"
 
 export interface ReviewFinding {
   id: string
@@ -23,13 +24,16 @@ export interface ReviewFinding {
 }
 
 /** A review round file (`board-review-{n}.json`), the parts read here. */
-export interface ReviewRound {
+export interface ReviewRound extends Partial<RoundCounts> {
   round: number
   /** `user` when the user's corrections made the round, not a review. */
   from?: "user"
   by_board: Record<string, Array<ReviewFinding>>
   other_owners: Array<ReviewFinding>
+  policy_decisions?: Array<{ same_as_decisions_json: boolean }>
   missing_decisions?: Array<string>
+  /** Each review agent's answer, what `axes` is counted from. */
+  parts?: Array<ReviewPart>
 }
 
 interface LedgerLike {
