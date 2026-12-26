@@ -648,7 +648,7 @@
     .ben .ic { width: 28px; height: 28px; margin-top: 2px; }
     .ben-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .ben-t b { font-size: 16px; line-height: 24px; font-weight: 700; color: var(--bs-text-normal); }
-    .ben-t span { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--bs-text-alternative); }
+    .ben-t span { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--bs-text-alternative); }
     .screen .legal { padding-bottom: 136px; }
     .ln-cta { position: absolute; left: 0; right: 0; bottom: 0; }
     .hl-conn { display: flex; align-items: center; gap: 10px; padding: 12px 20px; }
@@ -670,7 +670,7 @@
       width: 18px; height: 18px; border-radius: var(--bs-lg); background: var(--bs-red-normal);
       color: var(--bs-static-white); font-size: 11px; line-height: 18px; font-weight: 700;
     }
-    .jn-k { max-width: 100%; font-size: 12px; line-height: 16px; color: var(--bs-red-strong); overflow-wrap: anywhere; }
+    .jn-k { max-width: 100%; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--bs-red-strong); overflow-wrap: anywhere; }
     .jn-v { max-width: 100%; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--bs-text-strong); overflow-wrap: anywhere; }
     .tl { display: flex; flex-direction: column; gap: 22px; border-left: 2px solid var(--bs-line-normal); margin-left: 9px; padding-left: 17px; }
     .tl-item { display: flex; flex-direction: column; gap: 8px; margin-left: -28px; }
@@ -723,7 +723,7 @@
     .hm-hero { position: relative; background: var(--lit-hero-mint); padding: 48px 32px 72px; }
     .hm-hero-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 946px; margin: 0 auto; }
     .hm-hero-copy { min-width: 0; }
-    .hm-title { margin: 0; font-size: 52px; line-height: 60px; font-weight: 500; letter-spacing: 0.5px; color: var(--bs-static-strong); }
+    .hm-title { margin: 0; font-size: 52px; line-height: 60px; font-weight: 700; letter-spacing: 0.5px; color: var(--bs-static-strong); }
     .hm-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 28px; }
     .hm-art {
       display: flex; align-items: center; justify-content: center; width: 100%; max-width: 300px; justify-self: end;
@@ -767,8 +767,11 @@
     .hm-col-h { font-size: 14px; line-height: 20px; font-weight: 700; color: var(--home-ink); }
     .hm-link { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--home-sub); }
     .hm-best { font-weight: 700; color: var(--bs-legacy-green-100); }
-    .hm-info { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 13px; line-height: 20px; color: var(--home-sub); }
-    .hm-corp { font-size: 12px; line-height: 18px; color: var(--home-meta); }
+    .hm-info { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--home-sub); }
+    .hm-info b { font-weight: 700; }
+    .hm-corp { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--home-meta); }
+    .hm-corp b { font-weight: 700; }
+    .hm-corp span { font-size: 13px; line-height: 20px; }
 
     @media (max-width: 960px) {
       .hm-gnb { height: 60px; padding: 0 20px; }
@@ -1086,8 +1089,8 @@
                     <span class="hm-link">고객안심센터</span>
                   </div>
                 </div>
-                <div class="hm-info"><span>공지사항</span><span>개인정보처리방침</span><span>이용약관</span><span>전자금융거래이용약관</span><span>사업 제휴</span></div>
-                <div class="hm-corp">(주)뱅크샐러드<br>[사업자 정보 · 주소]<br>[저작권 표기]</div>
+                <div class="hm-info"><span>공지사항</span><b>개인정보처리방침</b><span>이용약관</span><span>전자금융거래이용약관</span><span>사업 제휴</span></div>
+                <div class="hm-corp"><b>(주)뱅크샐러드</b><br>[사업자 정보 · 주소]<br><span>[저작권 표기]</span></div>
               </div>
             </div>
           </div>
