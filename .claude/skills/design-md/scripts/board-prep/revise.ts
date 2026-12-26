@@ -218,6 +218,18 @@ function missingFiles(text: string, files: Array<string>): Array<string> {
   return [...rest.matchAll(FILE)].map((m) => m[0])
 }
 
+/**
+ * A name as a reason tells it. A name with a space in it cannot be told from
+ * the sentence, so a name with a word before or after it is told as one that
+ * can be longer.
+ */
+function toldName(name: string, text: string, open: "start" | "end"): string {
+  const beside =
+    open === "start" ? `\\S +${literal(name)}` : `${literal(name)} +\\S`
+  if (!new RegExp(beside, "u").test(text)) return name
+  return `${name} (띄어 쓴 이름이면 ${open === "start" ? "앞이" : "뒤가"} 더 있다)`
+}
+
 /** The texts of the props a quoted name means, a particle after it left out. */
 function propTexts(
   props: Record<string, string>,
@@ -290,9 +302,9 @@ export function checkFindings(
         `where 의 구절이 ${texts.has(finding.board) ? finding.board : "어느 장에도, 값 정본에도"} 없다: ${finding.where}`
       )
     const evidence = nfc(finding.evidence)
-    const { unknown } = readKeys(`${nfc(finding.where)} ${evidence}`)
-    for (const name of new Set(unknown))
-      reasons.push(`값 정본에 없는 key 를 든다: ${name}`)
+    const said = `${nfc(finding.where)}\n${evidence}`
+    for (const name of new Set(readKeys(said).unknown))
+      reasons.push(`값 정본에 없는 key 를 든다: ${toldName(name, said, "end")}`)
     for (const m of evidence.matchAll(QUOTED)) {
       const [, field = "", prop, text = ""] = m
       const key = readKeys(evidence.slice(0, m.index)).named.at(-1)
@@ -306,7 +318,9 @@ export function checkFindings(
         reasons.push(`값 정본의 ${key} ${field} 에 그 글이 없다: ${quoted}`)
     }
     for (const name of new Set(missingFiles(evidence, files)))
-      reasons.push(`근거로 든 파일이 캐시에 없다: ${name}`)
+      reasons.push(
+        `근거로 든 파일이 캐시에 없다: ${toldName(name, evidence, "start")}`
+      )
     if (reasons.length > 0) dropped.push({ finding, reasons })
     else kept.push(finding)
   }

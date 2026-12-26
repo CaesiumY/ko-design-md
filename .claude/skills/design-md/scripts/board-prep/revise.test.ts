@@ -190,6 +190,8 @@ describe("checkFindings", () => {
       })
     const reasons = (evidence: string) =>
       korean(evidence).dropped.flatMap((d) => d.reasons)
+    const unspaced = (list: Array<string>) =>
+      list.map((reason) => reason.replace(/ \(띄어 쓴 이름이면 .*\)$/, ""))
 
     it.each([
       "color.gray-본문 과 다르다",
@@ -226,9 +228,32 @@ describe("checkFindings", () => {
     ])(
       "sets aside a finding that names no ledger key: %s",
       (evidence, name) => {
-        expect(reasons(evidence)).toEqual([
+        expect(unspaced(reasons(evidence))).toEqual([
           `값 정본에 없는 key 를 든다: ${name}`,
         ])
+      }
+    )
+
+    // Where a name with a space in it starts or ends is not known.
+    it.each([
+      [
+        "화면 (2) 목록.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: 목록.png (띄어 쓴 이름이면 앞이 더 있다)",
+      ],
+      [
+        "다른 화면.png 를 본다",
+        "근거로 든 파일이 캐시에 없다: 화면.png (띄어 쓴 이름이면 앞이 더 있다)",
+      ],
+      [
+        "color.없는 이름 을 든다",
+        "값 정본에 없는 key 를 든다: color.없는 (띄어 쓴 이름이면 뒤가 더 있다)",
+      ],
+      ["없는.png 를 본다", "근거로 든 파일이 캐시에 없다: 없는.png"],
+      ["color.없는이름", "값 정본에 없는 key 를 든다: color.없는이름"],
+    ])(
+      "says when a name can be longer than was read: %s",
+      (evidence, reason) => {
+        expect(reasons(evidence)).toEqual([reason])
       }
     )
 
@@ -293,11 +318,10 @@ describe("checkFindings", () => {
       ["logo.png.SVG 를 본다", "logo.png.SVG"],
       ["logo.png.Jpg 를 본다", "logo.png.Jpg"],
       ["a.logo.png 를 본다", "a.logo.png"],
-      ["다른 화면.png 를 본다", "화면.png"],
     ])(
       "sets aside a finding that cites a missing file: %s",
       (evidence, name) => {
-        expect(reasons(evidence)).toEqual([
+        expect(unspaced(reasons(evidence))).toEqual([
           `근거로 든 파일이 캐시에 없다: ${name}`,
         ])
       }
