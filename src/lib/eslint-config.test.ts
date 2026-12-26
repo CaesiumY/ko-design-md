@@ -1,7 +1,15 @@
 import { ESLint } from "eslint"
 import { describe, expect, it } from "vitest"
 
-const eslint = new ESLint()
+// With `CI=true` the parser takes a file it has not seen from disk, not from the
+// code it is given, unless this option is on.
+const eslint = new ESLint({
+  overrideConfig: {
+    languageOptions: {
+      parserOptions: { disallowAutomaticSingleRunInference: true },
+    },
+  },
+})
 
 // The parser reads only files the TypeScript project holds, so the code is
 // linted under the name of one that exists.
