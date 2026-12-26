@@ -295,11 +295,28 @@ describe("checkFindings", () => {
       ["font.본문.size props.굵기2='보통'", "font.본문.size props.굵기2"],
       ["font.본문.size props.굵='보통'", "font.본문.size props.굵"],
       ["color.메인 파랑 value='#999999'", "color.메인 파랑 value"],
+      ["color.gray-500·본문 value='#999999'", "color.gray-500 value"],
+      ["color.본문색-2 value='#999999'", "color.본문 value"],
     ])("sets aside a finding that quotes other words: %s", (evidence, name) => {
       expect(reasons(evidence)).toEqual([
         expect.stringContaining(`값 정본의 ${name} 에 그 글이 없다`),
       ])
     })
+
+    it.each([
+      ["color.gray-500·본문 value='#999999'", "color.gray-500·본문"],
+      ["color.본문색-2 value='#999999'", "color.본문색-2"],
+      ["`color.gray-500`의 value='#999999'", "`color.gray-500`의"],
+    ])(
+      "tells the whole word a quoted key was read in: %s",
+      (evidence, word) => {
+        expect(reasons(evidence)).toEqual([
+          expect.stringContaining(
+            `: #999999, 인용한 이름은 ${word} (띄어 쓴 이름이면 더 길다)`
+          ),
+        ])
+      }
+    )
 
     it.each([
       "로고-a.png 를 본다",

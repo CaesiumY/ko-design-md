@@ -183,14 +183,15 @@ function keyReader(keys: Array<string>) {
       )
     })
   return (text: string) => {
-    const named: Array<string> = []
+    const named: Array<{ key: string; at: number }> = []
     const unknown: Array<string> = []
     let at = 0
     for (const start of text.matchAll(NAME_START)) {
       if (start.index < at) continue
       const name = knownAt(text, start.index)
       if (name !== undefined) {
-        if (name.includes(".") && full.has(name)) named.push(name)
+        if (name.includes(".") && full.has(name))
+          named.push({ key: name, at: start.index })
         at = start.index + name.length
         continue
       }
@@ -309,15 +310,18 @@ export function checkFindings(
       reasons.push(`값 정본에 없는 key 를 든다: ${name}`)
     for (const m of evidence.matchAll(QUOTED)) {
       const [, field = "", prop, text = ""] = m
-      const key = readKeys(evidence.slice(0, m.index)).named.at(-1)
-      const entry = key === undefined ? undefined : entries.get(key)
+      const read = readKeys(evidence.slice(0, m.index)).named.at(-1)
+      if (read === undefined) continue
+      const entry = entries.get(read.key)
       if (entry === undefined) continue
       const quoted = norm(nfc(text))
       const held = field.startsWith("props")
         ? propTexts(entry.props ?? {}, prop)
         : [String(entry[field as keyof typeof entry] ?? "")]
       if (quoted !== "" && !held.some((h) => norm(nfc(h)).includes(quoted)))
-        reasons.push(`값 정본의 ${key} ${field} 에 그 글이 없다: ${quoted}`)
+        reasons.push(
+          `값 정본의 ${read.key} ${field} 에 그 글이 없다: ${quoted}, 인용한 이름은 ${toldName(evidence, read.at)}`
+        )
     }
     for (const name of new Set(missingFiles(evidence, files)))
       reasons.push(`근거로 든 파일이 캐시에 없다: ${name}`)
