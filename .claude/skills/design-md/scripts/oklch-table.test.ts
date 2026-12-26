@@ -286,7 +286,10 @@ describe("colour table: with a brought board", () => {
 
   it("names the colours of the source check apart from a brought board", () => {
     const table = buildLedgerOklchTable({ entries: [] }, [
-      { file: "review-source.json", text: '{"fix":".a{color:#00508f}"}' },
+      {
+        file: "review-source.json",
+        text: '{"issues":[{"fix":"≈ #111111, .a{color:#222222}","values":["#00508f"]}]}',
+      },
     ])
     expect(cellsOf(table)).toEqual([["#00508F", "원본 대조"]])
     expect(table).not.toContain("가져온")
@@ -389,6 +392,19 @@ describe("colour table: the cache file", () => {
     expect(readFileSync(table(), "utf8")).toMatch(
       /\| #ABCDEF \| oklch\([^)]+\) \| 가져온 nested\/Main\.dc\.html \|/
     )
+  })
+
+  it("carries the source check's colours without a ledger too", () => {
+    writeFileSync(research(), "#FFBC00")
+    const text = '{"issues":[{"values":["48px","#00508f"]}]}'
+    writeOklchTable(ledger(), research(), table(), [
+      { file: "review-source.json", text },
+      { file: "board.css", text: "#ABCDEF" },
+    ])
+    const written = readFileSync(table(), "utf8")
+    expect(written).toContain("| #FFBC00 |")
+    expect(written).toContain("| #00508F |")
+    expect(written).not.toContain("#ABCDEF")
   })
 
   it("leaves no table behind when the research file is missing", () => {

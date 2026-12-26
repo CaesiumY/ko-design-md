@@ -54,27 +54,46 @@ describe("markedLines", () => {
   const lines = markedLines(DRAFT)
 
   it("finds the marked sentence, row or line, with where it stands", () => {
-    expect(lines.map((l) => [l.line, l.section, l.text])).toEqual([
+    expect(lines.map((l) => [l.line, l.section, l.part, l.text])).toEqual([
       [
         4,
         "frontmatter",
+        "colors:",
         "zone: oklch(0.4 0.1 254)   # 구역 색. 눌림 값은 관측되지 않음",
       ],
-      [14, "## Components", "쪽 번호의 크기는 확인되지 않았다."],
+      [
+        14,
+        "## Components",
+        "### pagination",
+        "쪽 번호의 크기는 확인되지 않았다.",
+      ],
       [
         18,
         "## Components",
+        "### pagination",
         "- 라디오 크기: ≈ 20px (캡처에서 추정) 글자는 14px 다",
       ],
-      [23, "## Components", "| 팝업 모서리 | 8px (가정) |"],
-      [27, "## Components", "ease-out: 200ms   # 확인하지 못함"],
-      [32, "## Known Gaps", "- 입력 오류 모습."],
+      [23, "## Components", "### pagination", "| 팝업 모서리 | 8px (가정) |"],
+      [
+        27,
+        "## Components",
+        "### pagination",
+        "ease-out: 200ms   # 확인하지 못함",
+      ],
+      [32, "## Known Gaps", "", "- 입력 오류 모습."],
     ])
   })
 
-  it("lists a repeated line once", () => {
-    const row = "| 칩 | ≈ 4px |"
-    expect(markedLines(`## Shapes\n\n${row}\n${row}\n`)).toHaveLength(1)
+  it("lists the same words of two parts apart, in the body and in a map", () => {
+    const same = "- hover: 관측되지 않음"
+    const size = "    fontSize: 14px # 가정"
+    const draft = `---\ntypography:\n  body:\n${size}\n  label:\n${size}\n---\n## Components\n### button\n${same}\n### input\n${same}\n`
+    expect(markedLines(draft).map((l) => l.part)).toEqual([
+      "body:",
+      "label:",
+      "### button",
+      "### input",
+    ])
   })
 
   it("reads a draft with Windows line ends the same", () => {
@@ -93,6 +112,9 @@ describe("markedLines", () => {
     "분기점은 찾지 못했다",
     "이 폭은 조사하지 않았다",
     "본 스택은 폴백 가정(≈)이다",
+    "모서리 8px (가정 — 원본 없음)",
+    "모서리 8px **가정**",
+    "모서리 8px 가정 / 공개 출처 없음",
     "1rem 은 10px 로 가정한 값이다",
     "굵기는 미확인이다",
     "무슨 서체인지 모른다",
@@ -104,7 +126,7 @@ describe("markedLines", () => {
   it.each([
     "가정용 전기 요금 화면이다",
     "가정에서 쓰는 서비스다",
-    "가정 간편식 카드다",
+    "가정의 달 배너다",
     "화면에서 확인한 값이다",
     "관측한 폭은 375 다",
     "그림자는 발행되지 않는다",
@@ -117,7 +139,7 @@ describe("markedLines", () => {
 const CSS = "board-prep/styles/a.css"
 const TEXTS: Partial<Record<string, string>> = {
   [CSS]:
-    ":root{--zone:#00508F}.pager a{width: 48px;height:48px}@media(max-width:768px){.crumb{background:var(--zone)}}",
+    ":root{--gap: 4px;--zone:#00508F;--top:9px}.pager a{width: 48px;height:48px}/* } */@media (max-width:768px){.first{gap:1px}.crumb{margin:0 6px;}}.crumb{margin:0 8px}",
 }
 const sheetText = (file: string) => TEXTS[file] ?? null
 const SHEETS = {
@@ -196,6 +218,64 @@ describe("judge", () => {
     expect(later.found).toHaveLength(1)
   })
 
+  const WIDE = "@media (max-width: 768px)"
+  const stepOf = (value: string, rule: string, media?: string) =>
+    judged(
+      filled([{ result: "찾음", found: [{ value, rule, media, file: CSS }] }])
+    )
+
+  it.each([
+    ["a later rule of an @media", "0 6px", ".crumb { margin: 0 6px }", WIDE],
+    ["the rule outside it", "0 8px", ".crumb{margin:0 8px}", undefined],
+    ["a long rule cut with …", "#00508f", ":root{…--zone:#00508F…}", undefined],
+    ["a cut rule's last line", "9px", ":root{… --top:9px}", undefined],
+    ["one declaration of a rule", "48px", ".pager a{…height:48px}", undefined],
+  ])("takes %s", (_, value, rule, media) => {
+    expect(stepOf(value, rule, media).problems).toEqual([])
+  })
+
+  it.each([
+    ["a part of a number", "8px", ".pager a{…height:48px}", undefined],
+    ["two values run together", "06px", ".crumb{margin:0 6px}", WIDE],
+    [
+      "a rule under @media said without it",
+      "0 6px",
+      ".crumb{margin:0 6px}",
+      "",
+    ],
+    [
+      "a rule under no @media said with one",
+      "0 8px",
+      ".crumb{margin:0 8px}",
+      WIDE,
+    ],
+    [
+      "a rule under another width",
+      "0 6px",
+      ".crumb{margin:0 6px}",
+      "@media (max-width:480px)",
+    ],
+    ["a cut over the end of a rule", "48px", ":root{…width:48px…}", undefined],
+    ["a cut inside a value", "#0050", ":root{…--zone:#0050…}", undefined],
+    ["the tail of a selector", "48px", "a{width:48px;height:48px}", undefined],
+    ["no selector", "48px", "width:48px", undefined],
+  ])("holds %s", (_, value, rule, media) => {
+    expect(stepOf(value, rule, media).step).toBe("blocked")
+  })
+
+  it("asks for the media a sheet was linked with", () => {
+    const printed = {
+      sheets: SHEETS.sheets.map((s) => ({ ...s, media: ["print"] })),
+      unread: [],
+    }
+    const step = (media?: string) =>
+      judged(
+        filled([{ result: "찾음", found: [{ ...FOUND, media }] }], printed)
+      ).step
+    expect(step()).toBe("blocked")
+    expect(step("print")).toBe("fix")
+  })
+
   it.each([
     ["no evidence", { result: "찾음" as const }],
     [
@@ -240,10 +320,10 @@ describe("judge", () => {
     expect(judged(filled([{ result: "읽지 못함" }], unread)).step).toBe(
       "blocked"
     )
-    expect(
-      judged(filled([{ result: "읽지 못함", note: "b.css 가 404" }], unread))
-        .step
-    ).toBe("go-on")
+    const step = (note: string) =>
+      judged(filled([{ result: "읽지 못함", note }], unread)).step
+    expect(step("큰 파일")).toBe("blocked")
+    expect(step("https://b.test/b.css 가 404")).toBe("go-on")
   })
 
   it("holds a hand-broken file instead of failing on it", () => {
@@ -286,6 +366,19 @@ describe("checkFile", () => {
     ).toEqual(["", "찾음"])
   })
 
+  it("asks again when one of several equal lines is gone", () => {
+    const same = (n: number) =>
+      `## Shapes\n\n${"- 모서리: 확인되지 않음\n".repeat(n)}`
+    const before = checkFile(same(2), SHEETS, null)
+    before.lines[0]!.result = "없음"
+    expect(
+      checkFile(same(2), SHEETS, before).lines.map((l) => l.result)
+    ).toEqual(["없음", ""])
+    expect(
+      checkFile(same(1), SHEETS, before).lines.map((l) => l.result)
+    ).toEqual([""])
+  })
+
   it("answers every line itself when there is no original at all", () => {
     const file = checkFile(draftOf(1), { sheets: [], unread: [] }, null)
     expect(file.lines[0]?.result).toBe("읽지 못함")
@@ -323,6 +416,20 @@ describe("sheetsOfRecords", () => {
         error: "HTTP 404",
       },
     ])
+  })
+
+  it("keeps a sheet's media only while every page narrows it", () => {
+    const row = (media?: string) => ({
+      kind: "file",
+      url: "https://a.test/a.css",
+      file: CSS,
+      ...(media ? { media } : {}),
+    })
+    const mediaOf = (...rows: Array<unknown>) =>
+      sheetsOfRecords([record("https://a.test/", rows)]).sheets[0]?.media
+    expect(mediaOf(row("print"))).toEqual(["print"])
+    expect(mediaOf(row("print"), row())).toBeUndefined()
+    expect(mediaOf(row(), row("print"))).toBeUndefined()
   })
 
   it("counts a page collected before sheets were kept as not read", () => {

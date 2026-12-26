@@ -13,6 +13,8 @@ const PENDING_MS = 5_000
 
 interface Loading {
   url: string
+  /** Addresses a redirect passed through, which a link still names. */
+  passed: Array<string>
   /** The document that asked for it; another one after a client redirect. */
   loaderId: string
   frameId: string | undefined
@@ -22,7 +24,7 @@ interface Loading {
   settle: (outcome: { text: string } | { error: string }) => void
 }
 
-const messageOf = (error: unknown) =>
+export const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
 
 // An error status names the reason better than what the browser says of it.
@@ -59,8 +61,12 @@ function readHeld() {
     return compared(sheet.cssRules)
   }
 
-  const styles: Array<string> = []
-  const scripted: Array<string> = []
+  // Where a sheet holds, when its element narrows it.
+  const mediaOf = (media: string) =>
+    /^\s*(all\s*)?$/i.test(media) ? undefined : media.trim()
+
+  const styles: Array<{ text: string; media?: string }> = []
+  const scripted: Array<{ text: string; media?: string }> = []
   const linked: Array<{ url: string; rules: string | null }> = []
   const unapplied: Array<string> = []
 
@@ -82,21 +88,31 @@ function readHeld() {
 
   for (const style of document.querySelectorAll("style")) {
     const text = style.textContent
-    if (text.trim() !== "") styles.push(text)
+    const media = mediaOf(style.media)
+    if (text.trim() !== "") styles.push({ text, media })
     if (!style.sheet) continue
     follow(style.sheet.cssRules)
     if (compared(style.sheet.cssRules) !== parsed(text))
-      scripted.push(written(style.sheet.cssRules))
+      scripted.push({ text: written(style.sheet.cssRules), media })
   }
   for (const sheet of document.adoptedStyleSheets)
-    scripted.push(written(sheet.cssRules))
+    scripted.push({ text: written(sheet.cssRules) })
   for (const sheet of document.styleSheets)
     if (!(sheet.ownerNode instanceof HTMLStyleElement)) addLinked(sheet)
+  // The media of each linked address; none once a link has none.
+  const media: Record<string, string | undefined> = {}
   for (const link of document.querySelectorAll<HTMLLinkElement>(
     "link[rel~='stylesheet' i][href]"
-  ))
+  )) {
     if (!link.sheet && link.href !== "") unapplied.push(link.href)
-  return { url: location.href, styles, scripted, linked, unapplied }
+    const own = mediaOf(link.media)
+    const seen = link.href in media ? media[link.href] : own
+    media[link.href] =
+      own === undefined || seen === undefined
+        ? undefined
+        : [...new Set([seen, own])].join(", ")
+  }
+  return { url: location.href, styles, scripted, linked, unapplied, media }
 }
 
 const withoutHash = (url: string) => url.replace(/#.*$/, "")
@@ -110,17 +126,12 @@ export interface SheetWatch {
 export async function watchSheets(page: Page): Promise<SheetWatch> {
   const cdp: CDPSession = await page.context().newCDPSession(page)
   const loading = new Map<string, Loading>()
-  // Addresses a redirect passed through, which a link still names.
-  const passed = new Map<string, Array<string>>()
 
   cdp.on("Network.requestWillBeSent", (e) => {
     if (e.type !== "Stylesheet") return
-    if (e.redirectResponse) {
-      const before = passed.get(e.requestId) ?? []
-      passed.set(e.requestId, [...before, withoutHash(e.redirectResponse.url)])
-    }
     const known = loading.get(e.requestId)
     if (known) {
+      known.passed.push(known.url)
       known.url = e.request.url
       return
     }
@@ -130,6 +141,7 @@ export async function watchSheets(page: Page): Promise<SheetWatch> {
     )
     loading.set(e.requestId, {
       url: e.request.url,
+      passed: [],
       loaderId: e.loaderId,
       frameId: e.frameId,
       done,
@@ -163,7 +175,7 @@ export async function watchSheets(page: Page): Promise<SheetWatch> {
   })
   await cdp.send("Network.enable")
 
-  const received = async (): Promise<Array<FoundSheet>> => {
+  const received = async () => {
     const { frameTree } = await cdp.send("Page.getFrameTree")
     const late = new Promise<{ error: string }>((resolve) =>
       setTimeout(
@@ -181,6 +193,7 @@ export async function watchSheets(page: Page): Promise<SheetWatch> {
         .map(async (sheet) => ({
           kind: "file" as const,
           url: sheet.url,
+          passed: sheet.passed,
           ...(await Promise.race([sheet.done, late])),
         }))
     )
@@ -188,19 +201,30 @@ export async function watchSheets(page: Page): Promise<SheetWatch> {
 
   return {
     read: async () => {
-      const files = await received()
+      const answers = await received()
       const held = await page.evaluate(readHeld)
-      const known = new Set([
-        ...files.map((sheet) => withoutHash(sheet.url)),
-        ...[...passed.values()].flat(),
-      ])
+      const namesOf = (sheet: { url: string; passed: Array<string> }) =>
+        [sheet.url, ...sheet.passed].map(withoutHash)
+      const known = new Set(answers.flatMap(namesOf))
+      const media = new Map(
+        Object.entries(held.media).map(([url, m]) => [withoutHash(url), m])
+      )
+      const files = answers.map(({ passed, ...sheet }): FoundSheet => {
+        const names = namesOf({ url: sheet.url, passed })
+        return { ...sheet, media: names.map((n) => media.get(n)).find(Boolean) }
+      })
       const rest: Array<FoundSheet> = []
       for (const { url, rules } of held.linked)
         if (!known.has(withoutHash(url)))
           rest.push(
             rules === null
               ? { kind: "file", url, error: "the page may not read it" }
-              : { kind: "rules", url, text: rules }
+              : {
+                  kind: "rules",
+                  url,
+                  media: media.get(withoutHash(url)),
+                  text: rules,
+                }
           )
       for (const url of held.unapplied)
         if (!known.has(withoutHash(url)))
@@ -208,14 +232,18 @@ export async function watchSheets(page: Page): Promise<SheetWatch> {
       return [
         ...files,
         ...rest,
-        ...held.styles.map((text) => ({
+        ...held.styles.map((sheet) => ({
           kind: "style" as const,
           url: held.url,
-          text,
+          ...sheet,
         })),
         ...held.scripted
-          .filter((text) => text !== "")
-          .map((text) => ({ kind: "rules" as const, url: held.url, text })),
+          .filter(({ text }) => text !== "")
+          .map((sheet) => ({
+            kind: "rules" as const,
+            url: held.url,
+            ...sheet,
+          })),
       ]
     },
   }

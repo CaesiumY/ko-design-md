@@ -17,15 +17,18 @@ export const STYLES_DIR = "board-prep/styles"
  */
 export type SheetKind = "file" | "style" | "rules"
 
+interface SheetHead {
+  kind: SheetKind
+  url: string
+  /** The element's `media`, when it narrows where the sheet holds. */
+  media?: string
+}
+
 /** One sheet as the browser half found it: its text, or why there is none. */
-export type FoundSheet = { kind: SheetKind; url: string } & (
-  { text: string } | { error: string }
-)
+export type FoundSheet = SheetHead & ({ text: string } | { error: string })
 
 /** One sheet in a page's record: the file that holds it, or why none does. */
-export type SheetRow = { kind: SheetKind; url: string } & (
-  { file: string } | { error: string }
-)
+export type SheetRow = SheetHead & ({ file: string } | { error: string })
 
 /** One stylesheet to write under the entry cache. */
 export interface SheetFile {
@@ -52,7 +55,11 @@ export function keepSheets(found: Array<FoundSheet>): {
   const rows = new Map<string, SheetRow>()
   const files = new Map<string, SheetFile>()
   for (const sheet of found) {
-    const head = { kind: sheet.kind, url: shortUrl(sheet.url) }
+    const head = {
+      kind: sheet.kind,
+      url: shortUrl(sheet.url),
+      ...(sheet.media ? { media: sheet.media } : {}),
+    }
     let row: SheetRow
     if ("text" in sheet) {
       const file = sheetFile(sheet.text)

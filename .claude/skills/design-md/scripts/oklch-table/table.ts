@@ -14,7 +14,7 @@ import {
   rgbToOklab,
 } from "../../../../../src/lib/oklch-convert"
 import { withoutComments } from "../board-prep/imported-diff"
-import { RETURN_FILE } from "../board-prep/source-check"
+import { RETURN_FILE, returnedValues } from "../board-prep/source-check"
 import type { Oklab } from "../../../../../src/lib/oklch-convert"
 
 // The L C H rounding of the tables earlier onboardings computed by hand-written
@@ -233,9 +233,12 @@ export const tableCarries = (colour: string): boolean =>
 const byWritten = <T>(rows: Map<string, T>) =>
   [...rows].sort(([a], [b]) => a.localeCompare(b))
 
-/** The table of a research document's colours (no value ledger written). */
-export function buildOklchTable(research: string): string {
-  const rows = new Map(colourRows(research))
+/**
+ * The table of a research document's colours (no value ledger written), with
+ * those of the values the source check found (`found`).
+ */
+export function buildOklchTable(research: string, found = ""): string {
+  const rows = new Map(colourRows(`${research}\n${found}`))
   return [
     "# 색 변환표 (조사 정리본의 색 → OKLCH)",
     "",
@@ -287,10 +290,8 @@ export function buildLedgerOklchTable(
       entry.key ?? ""
     )
   for (const { file, text } of brought)
-    add(
-      withoutComments(text),
-      file === RETURN_FILE ? "원본 대조" : `가져온 ${file}`
-    )
+    if (file === RETURN_FILE) add(returnedValues(text), "원본 대조")
+    else add(withoutComments(text), `가져온 ${file}`)
   return [
     "# 색 변환표 (값 정본의 색 → OKLCH)",
     "",
@@ -328,7 +329,13 @@ export function writeOklchTable(
         JSON.parse(readFileSync(ledgerPath, "utf8")),
         brought
       )
-    : buildOklchTable(readFileSync(researchPath, "utf8"))
+    : buildOklchTable(
+        readFileSync(researchPath, "utf8"),
+        brought
+          .filter(({ file }) => file === RETURN_FILE)
+          .map(({ text }) => returnedValues(text))
+          .join("\n")
+      )
   const partial = `${tablePath}.partial`
   writeFileSync(partial, table, "utf8")
   renameSync(partial, tablePath)

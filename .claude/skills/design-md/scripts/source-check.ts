@@ -121,6 +121,11 @@ function check(cacheDir: string, draft: string): number {
     console.log(
       `[source-check] FOUND line ${line.line} "${line.text}": ${line.found.map((f) => f.value).join(", ")}`
     )
+  for (const line of unread)
+    console.log(
+      `[source-check] NOT_READ line ${line.line} "${line.text}": ${line.note}`
+    )
+  printUnread(originals)
   if (step === "fix") {
     writeFileSync(
       returnPath,
@@ -131,11 +136,6 @@ function check(cacheDir: string, draft: string): number {
     )
     return 4
   }
-  for (const line of unread)
-    console.log(
-      `[source-check] NOT_READ line ${line.line} "${line.text}": ${line.note}`
-    )
-  printUnread(originals)
   console.log(
     `[source-check] GO_ON: ${found.length} lines still found, ${unread.length} not read`
   )

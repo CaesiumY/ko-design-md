@@ -31,6 +31,8 @@ type Answer = {
   type?: string
   status?: number
   to?: string
+  /** Lets the browser keep the answer, which it may not otherwise. */
+  cached?: boolean
 }
 
 // Two origins, so one page can link to a sheet its scripts may not read.
@@ -62,7 +64,7 @@ const test = base.extend<{ site: Site }>({
             "content-type":
               answer?.type ??
               (path.endsWith(".css") ? "text/css" : "text/html"),
-            "cache-control": "no-store",
+            "cache-control": answer?.cached ? "max-age=600" : "no-store",
           })
           .end(answer?.body ?? "")
       })
@@ -252,6 +254,48 @@ test("leaves out the sheets of a frame and of the page a script left", async ({
   site.answers["/framed.css"] = { body: ".framed { width: 2px }" }
   const got = await collect(browser, site, info.outputPath("cache"))
   expect(texts(got)).toEqual([SITE_CSS])
+})
+
+test("keeps a sheet the browser had from the page a script left", async ({
+  browser,
+  site,
+}, info) => {
+  site.answers["/"] = {
+    body: page(
+      link("/site.css"),
+      `<script>addEventListener("load", () => location.replace("/next"))</script>`
+    ),
+  }
+  site.answers["/next"] = { body: page(link("/site.css")) }
+  site.answers["/site.css"] = { body: SITE_CSS, cached: true }
+  const got = await collect(browser, site, info.outputPath("cache"))
+  expect(got.landed).toBe(`${site.origin}/next`)
+  expect(texts(got)).toEqual([SITE_CSS])
+  expect(site.asked.filter((p) => p === "/site.css")).toHaveLength(1)
+})
+
+test("records the media a sheet's element narrows it to", async ({
+  browser,
+  site,
+}, info) => {
+  site.answers["/"] = {
+    body: page(
+      `<link rel=stylesheet media="(max-width: 768px)" href="/moved.css"><link rel=stylesheet media=all href="/other.css"><style media=print>${INLINE_CSS}</style>`
+    ),
+  }
+  site.answers["/moved.css"] = { to: "/site.css" }
+  site.answers["/site.css"] = { body: SITE_CSS }
+  site.answers["/other.css"] = { body: OTHER_CSS }
+  const got = await collect(browser, site, info.outputPath("cache"))
+  const media = (got.record.stylesheets ?? []).map((r) => [
+    r.url.replace(site.origin, ""),
+    r.media,
+  ])
+  expect(Object.fromEntries(media)).toEqual({
+    "/site.css": "(max-width: 768px)",
+    "/other.css": undefined,
+    "/": "print",
+  })
 })
 
 const NOT_KEPT: Record<string, { body: string; mayKeep?: boolean }> = {

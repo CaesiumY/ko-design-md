@@ -28,12 +28,14 @@ export const AUTHOR_MARKS = [
 // Every wording read as "this value is not known", the author's marks and the
 // ones drafts slip into. What a brand did not publish (발행되지 않았다,
 // 공개되지 않았다) is no mark: that is about its documents, and a stylesheet
-// cannot answer it. 가정 is also a household, so it counts only as a verb or
-// standing alone beside punctuation.
+// cannot answer it; the English "no published" stays in, as the author writes
+// it for any gap. 가정 is also a household, so it counts only as a verb or
+// standing alone. A converted value written with ≈ is gathered too, at the cost
+// of one more look-up.
 const MARKS: ReadonlyArray<RegExp> = [
   /≈/,
   /추정/,
-  /(?<![가-힣])가정(?=$|[)\].,:;|`(]|값|이다|이며|했|하였|한(?![가-힣])|한다|으로)/,
+  /(?<![가-힣])가정(?=$|[^가-힣]|값|이다|이며|했|하였|한(?![가-힣])|한다|으로)/,
   /확인(?:되지|하지)(?:는|도)?\s*(?:않|못)|확인할\s*수\s*없/,
   /(?:관측|관찰|발견|측정|조사|추출|특정)(?:되지|하지)(?:는|도)?\s*(?:않|못)/,
   /(?:찾지|재지|얻지|읽지|열어\s*보지)(?:는|도)?\s*못/,
@@ -55,6 +57,11 @@ export interface MarkedLine {
   line: number
   /** The `## ` heading it stands under, or `frontmatter`. */
   section: string
+  /**
+   * The `###` heading it stands under, or in the frontmatter the line that
+   * opens its map; empty for neither. Two parts often say the same words.
+   */
+  part: string
   text: string
 }
 
@@ -66,12 +73,13 @@ const ITEM = /^\s*(?:[-*+]|\d+[.)])\s/
 /**
  * The draft's lines that say a value is not known: a line of the frontmatter,
  * of a fence or of a table, a list item, or a sentence of a paragraph, with
- * wrapped lines joined. Equal lines of one section are listed once.
+ * wrapped lines joined.
  */
 export function markedLines(draft: string): Array<MarkedLine> {
   const lines = draft.split(/\r?\n/)
-  const found = new Map<string, MarkedLine>()
+  const found: Array<MarkedLine> = []
   let section = ""
+  let part = ""
   let fence: string | null = null
   // The paragraph or list item being joined, with where each part starts.
   let open: {
@@ -82,26 +90,25 @@ export function markedLines(draft: string): Array<MarkedLine> {
   const add = (line: number, text: string) => {
     if (text.includes(UNDECIDED_KEY)) return
     if (!isMarked(text) && !(section === GAPS && ITEM.test(text))) return
-    const key = lineKey({ section, text })
-    if (!found.has(key)) found.set(key, { line, section, text })
+    found.push({ line, section, part, text })
   }
   const close = () => {
     if (!open) return
     const { item, parts } = open
     open = null
-    const whole = parts.map((part) => part.text).join(" ")
+    const whole = parts.map((piece) => piece.text).join(" ")
     if (item) return add(parts[0]?.line ?? 0, whole)
     let from = 0
     for (const sentence of whole.split(/(?<=[.!?])\s+/)) {
       const at = whole.indexOf(sentence, from)
       from = at + sentence.length
-      // The part the sentence starts in.
+      // The line the sentence starts in.
       let offset = 0
       let line = parts[0]?.line ?? 0
-      for (const part of parts) {
+      for (const piece of parts) {
         if (offset > at) break
-        line = part.line
-        offset += part.text.length + 1
+        line = piece.line
+        offset += piece.text.length + 1
       }
       add(line, sentence)
     }
@@ -116,6 +123,8 @@ export function markedLines(draft: string): Array<MarkedLine> {
     if (i <= frontEnd) {
       section = i < frontEnd ? FRONTMATTER : ""
       add(line, text)
+      if (/^[^\s#][^:]*:\s*(?:#.*)?$/.test(text)) part = text
+      if (i === frontEnd) part = ""
       return
     }
     const mark = FENCE.exec(raw)?.[1]
@@ -131,7 +140,10 @@ export function markedLines(draft: string): Array<MarkedLine> {
     }
     if (text === "" || /^#{1,6}\s/.test(text) || text.startsWith("|")) {
       close()
-      if (text.startsWith("## ")) section = text
+      if (text.startsWith("## ")) {
+        section = text
+        part = ""
+      } else if (text.startsWith("### ")) part = text
       if (text !== "") add(line, text)
       return
     }
@@ -140,11 +152,35 @@ export function markedLines(draft: string): Array<MarkedLine> {
     open.parts.push({ line, text })
   })
   close()
-  return [...found.values()]
+  return found
 }
 
-const lineKey = ({ section, text }: Pick<MarkedLine, "section" | "text">) =>
-  JSON.stringify([section, text])
+/**
+ * The answer to each of these lines: the one an answered line with the same
+ * place and words has. Equal lines pair up in order, and only while there are
+ * as many as were answered, or one could take the answer of another.
+ */
+function answersTo(
+  lines: Array<MarkedLine>,
+  answered: Array<CheckLine>
+): Array<CheckLine | undefined> {
+  const grouped = <T extends MarkedLine>(all: Array<T>) => {
+    const groups = new Map<string, Array<T>>()
+    for (const line of all) {
+      const key = JSON.stringify([line.section, line.part, line.text])
+      groups.set(key, [...(groups.get(key) ?? []), line])
+    }
+    return groups
+  }
+  const answers = grouped(answered)
+  const paired = new Map<MarkedLine, CheckLine | undefined>()
+  for (const [key, same] of grouped(lines)) {
+    const given = answers.get(key)
+    if (given?.length === same.length)
+      same.forEach((line, i) => paired.set(line, given[i]))
+  }
+  return lines.map((line) => paired.get(line))
+}
 
 export const RESULTS = ["찾음", "없음", "읽지 못함"] as const
 export type Result = (typeof RESULTS)[number]
@@ -153,8 +189,13 @@ export type Result = (typeof RESULTS)[number]
 export interface Evidence {
   /** The value as the rule writes it. */
   value: string
-  /** The rule or the part of it that holds the value, copied. */
+  /**
+   * The rule that holds the value, copied with its selector. `…` stands for
+   * declarations left out of a long one.
+   */
   rule: string
+  /** The `@media` or `@container` the rule stands under; left out for none. */
+  media?: string
   /** The kept original it stands in, relative to the entry cache. */
   file: string
 }
@@ -173,6 +214,8 @@ export interface Original {
   file: string
   urls: Array<string>
   pages: Array<string>
+  /** The `media` attributes it was linked with, when it always had one. */
+  media?: Array<string>
 }
 
 export interface Unread {
@@ -199,6 +242,7 @@ export function sheetsOfRecords(
   records: Array<{ requested_url: string; stylesheets?: Array<unknown> }>
 ): Originals {
   const sheets = new Map<string, Original>()
+  const always = new Set<string>()
   const unread: Array<Unread> = []
   for (const { requested_url: page, stylesheets } of records) {
     if (!stylesheets) {
@@ -221,9 +265,12 @@ export function sheetsOfRecords(
       }
       if (!sheet.urls.includes(row.url)) sheet.urls.push(row.url)
       if (!sheet.pages.includes(page)) sheet.pages.push(page)
+      if (row.media === undefined) always.add(row.file)
+      else sheet.media = [...new Set([...(sheet.media ?? []), row.media])]
       sheets.set(row.file, sheet)
     }
   }
+  for (const file of always) delete sheets.get(file)?.media
   return { sheets: [...sheets.values()], unread }
 }
 
@@ -243,19 +290,18 @@ export function checkFile(
     JSON.stringify(sheets.map((sheet) => sheet.file).sort())
   const sameOriginals =
     before !== null && filesOf(before.sheets) === filesOf(originals.sheets)
-  const answered = new Map(
-    before?.lines
-      .filter((line) => sameOriginals || line.result === "찾음")
-      .map((line) => [lineKey(line), line])
-  )
+  const lines = markedLines(draft)
+  const answers = answersTo(lines, before?.lines ?? [])
   const blank = (): Pick<CheckLine, "result" | "found" | "note"> =>
     originals.sheets.length === 0
       ? { result: "읽지 못함", found: [], note: NO_ORIGINALS }
       : { result: "", found: [], note: "" }
   return {
     ...originals,
-    lines: markedLines(draft).map((line) => {
-      const { result, found, note } = answered.get(lineKey(line)) ?? blank()
+    lines: lines.map((line, i) => {
+      const earlier = answers[i]
+      const kept = sameOriginals || earlier?.result === "찾음"
+      const { result, found, note } = (kept && earlier) || blank()
       return { ...line, result, found, note }
     }),
   }
@@ -287,8 +333,69 @@ export interface Judgment {
 export const draftHash = (draft: string): string =>
   createHash("sha256").update(draft).digest("hex")
 
-// Minified and written-out CSS differ in white space and in the case of a hex.
-const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase()
+// Minified and written-out CSS differ in white space, in a last semicolon and
+// in the case of a hex.
+const tidy = (css: string) =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\.{3}/g, "…")
+    .replace(/ ?([{}();:,>!…]) ?/g, "$1")
+    .replace(/;+}/g, "}")
+    .trim()
+    .toLowerCase()
+
+/** Whether the value stands in the rule whole: `8px` is not in `48px`. */
+function holdsValue(rule: string, value: string): boolean {
+  for (let at = rule.indexOf(value); at !== -1;) {
+    const before = rule[at - 1] ?? ""
+    const after = rule[at + value.length] ?? ""
+    if (!/[\w.#-]/.test(before) && !/[\w.%-]/.test(after)) return true
+    at = rule.indexOf(value, at + 1)
+  }
+  return false
+}
+
+/** Where the rule stands in the text, both tidied, from its selector on. */
+function placesOf(text: string, rule: string): Array<number> {
+  const [head = "", ...rest] = rule.split("…")
+  const cut = (at: number) =>
+    /[{};]$/.test(text.slice(0, at)) || /^(?:[{};]|$)/.test(text.slice(at))
+  const places: Array<number> = []
+  for (
+    let at = text.indexOf(head);
+    at !== -1;
+    at = text.indexOf(head, at + 1)
+  ) {
+    if (at > 0 && !/[{},;]/.test(text[at - 1] ?? "")) continue
+    let end = at + head.length
+    const whole = rest.every((piece) => {
+      if (!cut(end)) return false
+      const next = text.indexOf(piece, end)
+      if (next === -1 || text.slice(end, next).includes("}")) return false
+      end = next + piece.length
+      return cut(next)
+    })
+    if (whole && cut(end)) places.push(at)
+  }
+  return places
+}
+
+/**
+ * The `@media` and `@container` conditions the text at this place stands
+ * under. Braces are counted as they come, so one inside a string misleads it.
+ */
+function conditionsAt(text: string, at: number): Array<string> {
+  const open: Array<string> = []
+  let from = 0
+  for (let i = 0; i < at; i++) {
+    const c = text[i]
+    if (c === "{") open.push(text.slice(from, i))
+    if (c === "}") open.pop()
+    if (c === "{" || c === "}" || c === ";") from = i + 1
+  }
+  return open.filter((prelude) => /^@(?:media|container)\b/.test(prelude))
+}
 
 const isText = (v: unknown): v is string =>
   typeof v === "string" && v.trim() !== ""
@@ -300,15 +407,30 @@ function evidenceProblem(
   if (!isText(given?.value) || !isText(given.rule) || !isText(given.file))
     return "found needs value, rule and file"
   const { value, rule, file } = given
-  if (!originals.sheets.some((sheet) => sheet.file === file))
-    return `${file} is not a kept original`
-  const text = sheetText(file)
-  if (text === null) return `${file} is gone from the cache`
-  if (!squash(text).includes(squash(rule)))
-    return `${file} does not hold the rule ${rule}`
-  if (!squash(rule).includes(squash(value)))
+  const sheet = originals.sheets.find((original) => original.file === file)
+  if (!sheet) return `${file} is not a kept original`
+  const css = sheetText(file)
+  if (css === null) return `${file} is gone from the cache`
+  if (!rule.includes("{")) return `the rule ${rule} needs its selector`
+  if (!holdsValue(tidy(rule), tidy(value)))
     return `the rule ${rule} does not hold the value ${value}`
-  return null
+  const text = tidy(css)
+  const places = placesOf(text, tidy(rule))
+  if (places.length === 0) return `${file} does not hold the rule ${rule}`
+  const media = isText(given.media) ? tidy(given.media) : ""
+  const conditions = places.map((at) => [
+    ...(sheet.media ? [sheet.media.join(" or ")] : []),
+    ...conditionsAt(text, at),
+  ])
+  const fits = (needed: Array<string>) =>
+    needed.length === 0
+      ? media === ""
+      : needed.every((condition) => media.includes(tidy(condition)))
+  if (conditions.some(fits)) return null
+  const stands = conditions
+    .map((needed) => needed.join(" ") || "no condition")
+    .join(", or ")
+  return `the rule ${rule} stands under ${stands}; write that in media`
 }
 
 function answerProblem(line: CheckLine, input: JudgeInput): string | null {
@@ -327,7 +449,11 @@ function answerProblem(line: CheckLine, input: JudgeInput): string | null {
       const { sheets, unread } = input.originals
       if (sheets.length > 0 && unread.length === 0)
         return "every original was read; answer 찾음 or 없음"
-      return isText(line.note) ? null : "읽지 못함 needs its reason in note"
+      if (!isText(line.note)) return "읽지 못함 needs its reason in note"
+      return sheets.length === 0 ||
+        unread.some(({ url }) => line.note.includes(url))
+        ? null
+        : "읽지 못함 needs in note the address, from unread, that would have it"
     }
     case "없음":
       return null
@@ -343,19 +469,19 @@ export function judge(
   file: Pick<CheckFile, "lines">,
   input: JudgeInput
 ): Judgment {
-  const answers = new Map(file.lines.map((line) => [lineKey(line), line]))
+  const marked = markedLines(input.draft)
+  const answers = answersTo(marked, file.lines)
   const problems: Array<string> = []
   const lines: Array<CheckLine> = []
   // Read off the draft again, so a line missing from the file is seen.
-  for (const marked of markedLines(input.draft)) {
-    const answer = answers.get(lineKey(marked))
+  marked.forEach(({ line, text }, i) => {
+    const answer = answers[i]
     const problem = answer
       ? answerProblem(answer, input)
       : "not listed; call list again"
-    if (problem !== null)
-      problems.push(`line ${marked.line} "${marked.text}": ${problem}`)
-    if (answer) lines.push({ ...answer, line: marked.line })
-  }
+    if (problem !== null) problems.push(`line ${line} "${text}": ${problem}`)
+    if (answer) lines.push({ ...answer, line })
+  })
   const found = lines.filter((line) => line.result === "찾음")
   const unread = lines.filter((line) => line.result === "읽지 못함")
   // One return: a later draft with a value still found is shown, not sent back.
@@ -385,15 +511,22 @@ export function returnReview(
       severity: "block" as const,
       section: line.section,
       fix: [
-        `Line ${line.line} says "${line.text}", but the site's own stylesheet has it.`,
+        `Line ${line.line}${line.part && ` (${line.part})`} says "${line.text}", but the site's own stylesheet has it.`,
         ...line.found.map(
-          ({ value, rule, file }) =>
-            `Value \`${value}\` in the rule \`${rule}\` (${file}), served with ${pagesOf(file).join(", ")}.`
+          ({ value, rule, media, file }) =>
+            `Value \`${value}\`${isText(media) ? `, only under \`${media}\`,` : ""} in the rule \`${rule}\` (${file}), served with ${pagesOf(file).join(", ")}.`
         ),
         ...(isText(line.note) ? [`Note: ${line.note}`] : []),
         "Write the value and drop the mark on what it settles; keep the mark on what is still not known.",
       ].join(" "),
+      values: line.found.map(({ value }) => value),
     })),
     verdict: `${found.length} lines say a value is not known that the kept stylesheets have`,
   }
 }
+
+/** The values a written return review gives, one a line, for the colour table. */
+export const returnedValues = (review: string): string =>
+  (JSON.parse(review) as ReturnType<typeof returnReview>).issues
+    .flatMap(({ values }) => values)
+    .join("\n")

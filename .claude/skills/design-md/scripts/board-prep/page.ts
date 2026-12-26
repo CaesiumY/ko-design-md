@@ -23,7 +23,7 @@ import { join } from "node:path"
 import { COMPONENT_SELECTORS, pageRecord, withCapture } from "./tally"
 import { accessNotice } from "./access"
 import { installNotice } from "./install"
-import { watchSheets } from "./page-sheets"
+import { messageOf, watchSheets } from "./page-sheets"
 import { captureFile } from "./plan"
 import { keepSheets } from "./sheets"
 import type { Browser, BrowserContext, Page } from "playwright"
@@ -406,8 +406,7 @@ async function sheetsOf(watch: SheetWatch, landed: string) {
   try {
     return keepSheets(await watch.read())
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error)
-    return keepSheets([{ kind: "file", url: landed, error: reason }])
+    return keepSheets([{ kind: "file", url: landed, error: messageOf(error) }])
   }
 }
 
