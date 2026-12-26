@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { captured, defined } from "./defined"
+import { markdownSection } from "./markdown-section"
 import { splitMergedPreview } from "./preview-halves"
 import { STANDARD_RULES, TOGGLE_STATES } from "./preview-standard"
 import { FRAME_CSS_HREF } from "./preview-marks"
@@ -240,15 +241,9 @@ describe("/design-md preview prompts — the frame the author is taught", () => 
 
 describe("/design-md preview prompts — what the author is handed", () => {
   const skill = readAsAgentReads(DESIGN_MD_SKILL)
-  const dispatch = skill.slice(
-    skill.indexOf("### 9a. Dispatch"),
-    skill.indexOf("### 9a2.")
-  )
+  const dispatch = markdownSection(skill, "### 9a. Dispatch")
   const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
-  const received = author.slice(
-    author.indexOf("## What you receive"),
-    author.indexOf("## What you produce")
-  )
+  const received = markdownSection(author, "## What you receive")
 
   it.each([
     ["standard_example_path", "docs/preview-standard-example.html"],
@@ -288,8 +283,7 @@ describe("/design-md preview prompts — where the reviewer judges the zones", (
     ).toBeDefined()
 
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-    const start = rubric.indexOf("## Item 4")
-    const rubricItem4 = rubric.slice(start, rubric.indexOf("\n## ", start + 1))
+    const rubricItem4 = markdownSection(rubric, "## Item 4")
     expect(rubricItem4).toContain(`**${label}.**`)
     expect(
       zoneTables(rubricItem4),

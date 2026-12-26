@@ -73,12 +73,7 @@ describe("/design-md concurrent places", () => {
       "9a3 waits for the build, it does not start one"
     ).not.toContain("pnpm build:og")
 
-    // Stage 10 holds shell comments (`# Markdown: …`) that read as headings, so
-    // it is cut at the next stage heading instead.
-    const stage10 = text.slice(
-      text.indexOf("## Stage 10 —"),
-      text.indexOf("## Stage 11 —")
-    )
+    const stage10 = markdownSection(text, "## Stage 10 —")
     const firstTest = stage10.indexOf("pnpm test")
     expect(
       firstTest,
@@ -179,11 +174,7 @@ describe("/design-md concurrent places", () => {
   // reader when to start the request-only check and when to read it, so both
   // pointers have to land on the steps that open the page and stop the server.
   it("sends the request-only check of Stage 12 alongside the browser steps", () => {
-    const text = skillText()
-    const stage12 = text.slice(
-      text.indexOf("## Stage 12 —"),
-      text.indexOf("## Stage 13 —")
-    )
+    const stage12 = markdownSection(skillText(), "## Stage 12 —")
     const steps = new Map<number, string>()
     for (const m of stage12.matchAll(
       /^(\d+)\. [\s\S]*?(?=^\d+\. |(?![\s\S]))/gm

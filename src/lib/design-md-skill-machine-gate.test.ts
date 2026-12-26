@@ -68,17 +68,22 @@ const LINTER_SPEC_CONFIG =
   "node_modules/@google/design.md/dist/linter/spec-config.yaml"
 
 function rubricItem(n: number): string {
-  const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-  const start = rubric.indexOf(`## Item ${n}`)
-  return rubric.slice(start, rubric.indexOf("\n## ", start + 1))
+  return markdownSection(readRepoFile(DESIGN_MD_RUBRIC_PREVIEW), `## Item ${n}`)
 }
 
-function skillBetween(heading: string, next: string): string {
-  const skill = readAsAgentReads(DESIGN_MD_SKILL)
-  const start = skill.indexOf(heading)
-  const end = skill.indexOf(next, start + 1)
-  // The last section has no heading after it: it runs to the end.
-  return skill.slice(start, end < 0 ? undefined : end)
+function skillSection(heading: string): string {
+  return markdownSection(readAsAgentReads(DESIGN_MD_SKILL), heading)
+}
+
+// Stage 5 ahead of its own subsection 5b. Its research dispatch and the file
+// it clears belong to that part, and 5b names the same colour table, so the
+// whole section would let 5b's text answer for them.
+function stage5BeforeTable(): string {
+  const stage5 = skillSection("## Stage 5 —")
+  return stage5.slice(
+    0,
+    stage5.indexOf(markdownSection(stage5, "### Stage 5b"))
+  )
 }
 
 function readFrontmatter(path: string): string {
@@ -145,10 +150,8 @@ describe("/design-md machine gates", () => {
   // re-research step removes and the dispatches pass, and the dispatch field to
   // what the agents and the rubric say they read.
   it("wires the colour table from its script to the agents that read it", () => {
-    const at5b = readAsAgentReads(DESIGN_MD_SKILL).indexOf("### Stage 5b")
-    expect(at5b, "Stage 5b must exist").toBeGreaterThan(-1)
-    const research = skillBetween("## Stage 5 —", "### Stage 5b")
-    const build = skillBetween("### Stage 5b", "## Stage 6 —")
+    const research = stage5BeforeTable()
+    const build = skillSection("### Stage 5b")
 
     const arg = String.raw` \\\r?\n\s*"([^"]+)"`
     const buildCommand = defined(
@@ -173,26 +176,25 @@ describe("/design-md machine gates", () => {
     // writes research again has to remove the same file.
     expect(research).toContain(`rm -f "${table}"`)
 
-    const handedTo = (from: string, to: string): string => {
-      const block = skillBetween(from, to)
+    const handedTo = (from: string): string => {
+      const block = skillSection(from)
       const field = new RegExp(`^(\\w+_path): \\S+/${file}$`, "m").exec(block)
       return captured(
         defined(field, `${from} handing ${file} over in a field`),
         1
       )
     }
-    const field = handedTo("### 6a. Dispatch", "### 6a2.")
-    expect(handedTo("### 6b. Dispatch", "### 6c.")).toBe(field)
-    expect(handedTo("### 9a. Dispatch", "### 9a2.")).toBe(field)
+    const field = handedTo("### 6a. Dispatch")
+    expect(handedTo("### 6b. Dispatch")).toBe(field)
+    expect(handedTo("### 9a. Dispatch")).toBe(field)
     for (const path of [
       DESIGN_MD_AUTHOR_AGENT,
       DESIGN_MD_REVIEWER_AGENT,
       PREVIEW_HTML_AUTHOR_AGENT,
     ]) {
-      const agent = readRepoFile(path)
-      const received = agent.slice(
-        agent.indexOf("## What you receive"),
-        agent.indexOf("## What you produce")
+      const received = markdownSection(
+        readRepoFile(path),
+        "## What you receive"
       )
       expect(received, `${path} does not receive ${field}`).toContain(
         `\`${field}\``
@@ -561,7 +563,7 @@ describe("/design-md machine gates", () => {
   // embed width among them. Those widths are a code constant, so the prose is
   // held to it rather than to numbers written here.
   it("names the widths the render observation measures", () => {
-    const stage = skillBetween("### 9a3.", "### 9b.")
+    const stage = skillSection("### 9a3.")
     const widths = /same widths \(([\d/]+)\)/.exec(stage)?.[1]
     expect(
       widths,
@@ -571,9 +573,7 @@ describe("/design-md machine gates", () => {
 
   it("reports a clean result over the widths the render observation measures", () => {
     const reported = [
-      ...skillBetween("## Stage 13", "\n## Stage ").matchAll(
-        /\d+(?:\/\d+){2,}/g
-      ),
+      ...skillSection("## Stage 13 —").matchAll(/\d+(?:\/\d+){2,}/g),
     ].map((m) => m[0])
     expect(reported, "Stage 13 must state the widths").not.toEqual([])
     expect(new Set(reported)).toEqual(
@@ -817,12 +817,7 @@ describe("/design-md machine gates", () => {
 
   it("keeps the rubric's stated static-scan pattern count equal to its bullet count", () => {
     const rubric = readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)
-    // The section runs to the next heading, whichever it is, so a section
-    // inserted after it cannot lend its own bold bullets to the count.
-    const start = rubric.indexOf("## Mobile overflow")
-    expect(start, "the Mobile overflow section must exist").toBeGreaterThan(-1)
-    const next = rubric.indexOf("\n## ", start + 1)
-    const section = rubric.slice(start, next === -1 ? undefined : next)
+    const section = markdownSection(rubric, "## Mobile overflow")
     const stated = /[Ss]can for these (\w+) patterns/.exec(section)
     if (stated === null)
       throw new Error("the section must state its pattern count")
@@ -870,11 +865,7 @@ describe("/design-md machine gates", () => {
       `Stage 2 says "${stated} follow-up text inputs" but lists ${bullets}`
     ).toBe(expected)
 
-    const gate = skill.slice(
-      skill.indexOf("### Stage 4c"),
-      skill.indexOf("## Stage 5")
-    )
-    expect(gate, "Stage 4c must exist ahead of Stage 5").not.toBe("")
+    const gate = markdownSection(skill, "### Stage 4c")
 
     // Stage 2 accepts a directory for convenience, so the handover has to
     // expand it. research-collector has no `Bash` to list a directory and
@@ -942,7 +933,7 @@ describe("/design-md machine gates", () => {
       `tsx ${DESIGN_MD_RESEARCH_DIGEST_SCRIPT}`
     )
 
-    const dispatch = skillBetween("## Stage 5 —", "### Stage 5b")
+    const dispatch = stage5BeforeTable()
     const field = defined(
       /^research_digest_path: (.+)$/m.exec(dispatch),
       "Stage 5 passing research_digest_path"
@@ -987,14 +978,14 @@ describe("/design-md machine gates", () => {
   // dispatch passes with "none" for a run without a built board, and the field
   // each agent receives.
   it("wires the approved decisions from the approval to every agent that follows them", () => {
-    for (const [from, to, path] of [
-      ["### 6a. Dispatch", "### 6a2.", DESIGN_MD_AUTHOR_AGENT],
-      ["### 6b. Dispatch", "### 6c.", DESIGN_MD_REVIEWER_AGENT],
-      ["### 9a. Dispatch", "### 9a2.", PREVIEW_HTML_AUTHOR_AGENT],
+    for (const [from, path] of [
+      ["### 6a. Dispatch", DESIGN_MD_AUTHOR_AGENT],
+      ["### 6b. Dispatch", DESIGN_MD_REVIEWER_AGENT],
+      ["### 9a. Dispatch", PREVIEW_HTML_AUTHOR_AGENT],
     ] as const) {
       const value = captured(
         defined(
-          /^decisions_path: (.+)$/m.exec(skillBetween(from, to)),
+          /^decisions_path: (.+)$/m.exec(skillSection(from)),
           `${from} passing decisions_path`
         ),
         1
@@ -1016,11 +1007,7 @@ describe("/design-md machine gates", () => {
   it("keeps the board cross-check the prose promises inside Stage 12", () => {
     const skill = readAsAgentReads(DESIGN_MD_SKILL)
 
-    const stage12 = skill.slice(
-      skill.indexOf("## Stage 12 —"),
-      skill.indexOf("## Stage 13 —")
-    )
-    expect(stage12, "Stage 12 must exist ahead of Stage 13").not.toBe("")
+    const stage12 = markdownSection(skill, "## Stage 12 —")
 
     // Scoped to the step, not the stage: the page checks name the theme and the
     // fallback paragraph names the board, so a stage-wide match would stay
@@ -1046,21 +1033,11 @@ describe("/design-md machine gates", () => {
         "the step must name the heading stating the WHERE blind spot, and the stage that holds it"
       )
     const [, heading, stage] = pointer
-    const headingAt = skill.indexOf(`### ${heading}`)
+    const named = markdownSection(skill, `## ${stage} —`)
     expect(
-      headingAt,
-      `the step points at "${heading}", which is not a heading in the skill`
-    ).toBeGreaterThan(-1)
-    const stageAt = skill.indexOf(`## ${stage} —`)
-    expect(
-      stageAt,
-      `the step points into ${stage}, which is not a stage heading in the skill`
-    ).toBeGreaterThan(-1)
-    const nextStageAt = skill.indexOf("\n## Stage ", stageAt + 1)
-    expect(
-      headingAt > stageAt && (nextStageAt === -1 || headingAt < nextStageAt),
-      `the step says "${heading}" is in ${stage}, but that heading sits outside it`
-    ).toBe(true)
+      () => markdownSection(named, `### ${heading}`),
+      `the step says "${heading}" is in ${stage}, but no such heading is there`
+    ).not.toThrow()
   })
 
   // ADR 0009: Stage 9a3 renders the staged preview and writes its
@@ -1078,9 +1055,8 @@ describe("/design-md machine gates", () => {
       at9a2 < at9a3 && at9a3 < at9b,
       "9a3 must sit between the preview gate (9a2) and the reviewer dispatch (9b)"
     ).toBe(true)
-    const gate = skill.slice(at9a2, at9a3)
-    const observe = skill.slice(at9a3, at9b)
-    expect(observe, "Stage 9a3 must exist").not.toBe("")
+    const gate = markdownSection(skill, "### 9a2.")
+    const observe = markdownSection(skill, "### 9a3.")
 
     const script = defined(
       /pnpm ([a-z:-]+)/.exec(observe)?.[1],
@@ -1165,15 +1141,9 @@ describe("/design-md machine gates", () => {
 
     for (const [where, text] of [
       ["rubric Item 4", rubricItem(4)],
-      [
-        "stage-9-observe-and-review.md Stage 9a3",
-        skillBetween("### 9a3.", "### 9b."),
-      ],
+      ["stage-9-observe-and-review.md Stage 9a3", skillSection("### 9a3.")],
       // 9b's dispatch prompt hands the same pointer to the reviewer.
-      [
-        "stage-9-observe-and-review.md Stage 9b",
-        skillBetween("### 9b.", "### 9c."),
-      ],
+      ["stage-9-observe-and-review.md Stage 9b", skillSection("### 9b.")],
       [`${PREVIEW_HTML_REVIEWER_AGENT} Item 4`, reviewerItem4],
     ] as const) {
       // The unused-font and overflow items are found by the same kind of words
@@ -1209,7 +1179,7 @@ describe("/design-md machine gates", () => {
     ).issues.find((i) => i.rule === STAGED_UNUSED_FONT_RULE)
     expect(item).toBeDefined()
 
-    const stage = skillBetween("### 9a3.", "### 9b.")
+    const stage = skillSection("### 9a3.")
     const quoted = [...stage.matchAll(/section is headed `([^`]+)`/g)].map(
       (m) => captured(m, 1)
     )
@@ -1236,10 +1206,7 @@ describe("/design-md machine gates", () => {
     expect(item).toBeDefined()
 
     const sites: Array<[string, string]> = [
-      [
-        "stage-9-observe-and-review.md Stage 9b",
-        skillBetween("### 9b.", "### 9c."),
-      ],
+      ["stage-9-observe-and-review.md Stage 9b", skillSection("### 9b.")],
       [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
     ]
@@ -1281,9 +1248,9 @@ describe("/design-md machine gates", () => {
     const author = readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)
 
     for (const [where, text] of [
-      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
-      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
-      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      ["Stage 9a3", skillSection("### 9a3.")],
+      ["Stage 9b", skillSection("### 9b.")],
+      ["Stage 13", skillSection("## Stage 13 —")],
       [PREVIEW_HTML_AUTHOR_AGENT, author],
       [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
@@ -1339,16 +1306,8 @@ describe("/design-md machine gates", () => {
     expect(emptyDraft.issues.map((i) => i.severity)).toContain(shutOut)
 
     for (const [where, decision, gate] of [
-      [
-        "SKILL.md Stage 6c",
-        skillBetween("### 6c.", "## Stage 7"),
-        skillBetween("### 6a2.", "### 6b."),
-      ],
-      [
-        "SKILL.md Stage 9c",
-        skillBetween("### 9c.", "## Stage 10"),
-        skillBetween("### 9a2.", "### 9a3."),
-      ],
+      ["SKILL.md Stage 6c", skillSection("### 6c."), skillSection("### 6a2.")],
+      ["SKILL.md Stage 9c", skillSection("### 9c."), skillSection("### 9a2.")],
     ] as const) {
       // The first bullet of a loop decision is the way out as passed.
       const exit = /^- If `([^`]+)`.*$/m.exec(decision)
@@ -1422,13 +1381,13 @@ describe("/design-md machine gates", () => {
         [...text.matchAll(/`size_result = (\w+)`/g)].map((m) => captured(m, 1))
       ),
     ]
-    const recorded = values(skillBetween("### 9a3.", "### 9b."))
+    const recorded = values(skillSection("### 9a3."))
     expect(recorded, "Stage 9a3 must record size_result").not.toEqual([])
     for (const [where, text] of [
-      ["SKILL.md Stage 9c", skillBetween("### 9c.", "## Stage 10")],
+      ["SKILL.md Stage 9c", skillSection("### 9c.")],
       [
         "SKILL.md Stage 13 with stage-13-report.md",
-        skillBetween("## Stage 13", "\n## Stage "),
+        skillSection("## Stage 13 —"),
       ],
     ] as const) {
       const read = values(text)
@@ -1452,9 +1411,9 @@ describe("/design-md machine gates", () => {
           )
         ),
       ].sort()
-    const recorded = values(skillBetween("### 9a3.", "### 9b."))
+    const recorded = values(skillSection("### 9a3."))
     expect(recorded, "Stage 9a3 must record responsive_result").not.toEqual([])
-    expect(values(skillBetween("## Stage 13", "\n## Stage "))).toEqual(recorded)
+    expect(values(skillSection("## Stage 13 —"))).toEqual(recorded)
   })
 
   // A part that leaves its cell buys the author another pass, as a thin preview
@@ -1486,9 +1445,9 @@ describe("/design-md machine gates", () => {
       "the cell-overflow item"
     )
     for (const [where, text] of [
-      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
-      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
-      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      ["Stage 9a3", skillSection("### 9a3.")],
+      ["Stage 9b", skillSection("### 9b.")],
+      ["Stage 13", skillSection("## Stage 13 —")],
       [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
       [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
@@ -1518,20 +1477,18 @@ describe("/design-md machine gates", () => {
           )
         ),
       ].sort()
-    const recorded = values(skillBetween("### 9a3.", "### 9b."))
-    expect(values(skillBetween("## Stage 13", "\n## Stage "))).toEqual(recorded)
+    const recorded = values(skillSection("### 9a3."))
+    expect(values(skillSection("## Stage 13 —"))).toEqual(recorded)
 
     const onItem =
       /`section` starts with `cell overflow[^`]*`, record `cell_result = (\w+)`/.exec(
-        skillBetween("### 9a3.", "### 9b.")
+        skillSection("### 9a3.")
       )?.[1]
     expect(
       onItem,
       "9a3 must record a result when the item is there"
     ).toBeDefined()
-    const exit = /^- If .*exit loop.*$/m.exec(
-      skillBetween("### 9c.", "## Stage 10")
-    )?.[0]
+    const exit = /^- If .*exit loop.*$/m.exec(skillSection("### 9c."))?.[0]
     expect(
       exit,
       "the way out of 9c must turn down the result 9a3 records for the item"
@@ -1550,10 +1507,10 @@ describe("/design-md machine gates", () => {
         ),
       ].map((m) => captured(m, 1))
     const sites = [
-      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
-      ["Stage 9b", skillBetween("### 9b.", "### 9c.")],
-      ["Stage 9c", skillBetween("### 9c.", "## Stage 10")],
-      ["Stage 13", skillBetween("## Stage 13", "\n## Stage ")],
+      ["Stage 9a3", skillSection("### 9a3.")],
+      ["Stage 9b", skillSection("### 9b.")],
+      ["Stage 9c", skillSection("### 9c.")],
+      ["Stage 13", skillSection("## Stage 13 —")],
       [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
       [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
@@ -1569,13 +1526,11 @@ describe("/design-md machine gates", () => {
       }
     }
 
-    const exit = /^- If .*exit loop.*$/m.exec(
-      skillBetween("### 9c.", "## Stage 10")
-    )?.[0]
+    const exit = /^- If .*exit loop.*$/m.exec(skillSection("### 9c."))?.[0]
     expect(quotedAs(exit ?? "")).toEqual([RENDER_VALUES_PREFIX])
 
     for (const [where, text] of [
-      ["Stage 9a3", skillBetween("### 9a3.", "### 9b.")],
+      ["Stage 9a3", skillSection("### 9a3.")],
       [PREVIEW_HTML_AUTHOR_AGENT, readRepoFile(PREVIEW_HTML_AUTHOR_AGENT)],
       [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
       [PREVIEW_RULES, readRepoFile(PREVIEW_RULES)],
@@ -1588,9 +1543,7 @@ describe("/design-md machine gates", () => {
   })
 
   it("hands 9a3 the document the marks are held against", () => {
-    const command = /```bash\n([\s\S]*?)```/.exec(
-      skillBetween("### 9a3.", "### 9b.")
-    )?.[1]
+    const command = /```bash\n([\s\S]*?)```/.exec(skillSection("### 9a3."))?.[1]
     expect(command).toMatch(
       /--design-md "?\$\{repo_root\}\/services\/\{slug\}\.md/
     )
@@ -1638,12 +1591,7 @@ describe("/design-md machine gates", () => {
   // the contract test pins"), so it stays though it reads the skill alone — with
   // it gone, nothing would hold the rule the prompt says is held.
   it("reports the board cross-check's four states distinctly", () => {
-    const skill = readAsAgentReads(DESIGN_MD_SKILL)
-    const report = skill.slice(
-      skill.indexOf("## Stage 13 —"),
-      skill.indexOf("## Edge cases")
-    )
-    expect(report, "Stage 13 must precede the edge cases").not.toBe("")
+    const report = skillSection("## Stage 13 —")
 
     const lines = report.match(/^ {2}- `board_result = [^\n]*$/gm) ?? []
     expect(
