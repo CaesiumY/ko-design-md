@@ -165,7 +165,7 @@ SOFTWARE
   .hdr-search { flex: 1 1 0; min-width: 0; max-width: 400px; height: 38px; border-radius: 19px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--chz-text-weak); display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; font-size: 15px; line-height: 19px; margin: 0 auto; }
   .hdr-search-t { flex: 1 1 0; min-width: 0; font-family: var(--font-system); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hdr-search svg { width: 20px; height: 20px; flex: 0 0 auto; display: block; color: var(--ink-2); }
-  .hdr-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 
   .btn { height: 34px; padding: 0 12px; border: 0; border-radius: 17px; font-size: 14px; font-weight: 700; line-height: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: default; letter-spacing: 0; white-space: nowrap; }
   .btn-1 { background: var(--brand); color: var(--brand-ink); --ov-h: var(--darken-5); --ov-s: var(--darken-12); }
@@ -302,7 +302,7 @@ SOFTWARE
   .in-stack { display: flex; flex-direction: column; gap: 12px; }
 
   /* desktop home mock */
-  .screen-home { min-width: 0; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--canvas); }
+  .screen-home { min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--canvas); }
 
   /* desktop watch mock */
   .screen-desk { min-width: 0; border-radius: 12px; overflow: hidden; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); }
@@ -378,8 +378,9 @@ SOFTWARE
     .hdr-theme { display: none; }
     .vrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .vrow-k { padding-bottom: 0; }
-    .dk-hdr .hdr-search { display: none; }
-    .dk-hdr { justify-content: space-between; }
+    .hdr-search, .dk-hdr .hdr-search { flex: 0 0 38px; justify-content: center; margin: 0 0 0 auto; padding: 0; box-shadow: none; }
+    .hdr-search-t { display: none; }
+    .hdr-search svg { width: 24px; height: 24px; }
     .hcard { grid-template-columns: 120px minmax(0, 1fr); }
   }
 </style>
@@ -772,7 +773,7 @@ SOFTWARE
             <span class="spec">썸네일 372 × 209, radius 12</span>
             <span class="spec">제목 15 / 19 / 600</span>
             <span class="spec">덧씌움 0.2초</span>
-            <span class="spec">태그 칩 radius 4, 강조 글자 brand-text (가정)</span>
+            <span class="spec">태그 칩 radius 4, 강조 글자 brand-text-weak</span>
             <template data-theme-variant="dark"><span class="spec">태그 칩 radius 4, 강조 글자 dark-brand-strong</span></template>
             <span class="hint">썸네일에 마우스를 올려 보세요</span>
           </div>
@@ -794,8 +795,7 @@ SOFTWARE
             <span class="spec">높이 20, radius 4, 12 / 20 / 700</span>
             <span class="spec">다시보기 Nemony 11 (대체 글꼴)</span>
             <span class="spec">시청자 수 면 검정 80%</span>
-            <span class="spec">드롭스 글자 brand-text-weak</span>
-            <template data-theme-variant="dark"><span class="spec">드롭스 글자 brand-neon</span></template>
+            <span class="spec">드롭스 글자 brand-neon</span>
           </div>
         </div>
       </div>
