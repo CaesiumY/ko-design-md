@@ -378,8 +378,8 @@ SOFTWARE
     .hdr-theme { display: none; }
     .vrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .vrow-k { padding-bottom: 0; }
-    .hdr-search, .dk-hdr .hdr-search { flex: 0 0 38px; justify-content: center; margin: 0 0 0 auto; padding: 0; box-shadow: none; }
-    .hdr-search-t { display: none; }
+    .hdr-search, .dk-hdr .hdr-search { position: relative; flex: 0 0 38px; justify-content: center; margin: 0 0 0 auto; padding: 0; box-shadow: none; }
+    .hdr-search-t { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .hdr-search svg { width: 24px; height: 24px; }
     .hcard { grid-template-columns: 120px minmax(0, 1fr); }
   }
