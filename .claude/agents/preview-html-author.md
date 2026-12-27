@@ -471,15 +471,44 @@ A face with no address — a device font, or a proprietary face the design.md re
 
 These previews render inside a catalog iframe, on phones and on the detail page, where the main column is ~976px (the `max-w-[1400px]` page minus a 280px sidebar and gap). Prevent horizontal overflow at every width, not just the 375px phone case: test at 375px, at the ~976px embed width, and at each multi-column layout's narrowest state, the width just above each `@media` collapse breakpoint, where the cells are tightest. Overflow hides in those intermediate multi-column widths, not only at 375px. Two root causes recur: (a) a CSS Grid `1fr` track flooring at its content's `min-content` and pushing past the container, and (b) an atomic `inline-flex`/`flex` control group (segmented control, toggle/button group) whose `white-space: nowrap` children cannot wrap or shrink. A third failure never overflows at all, so neither the width sweep nor any static check reports it: a wrapped row whose last item is alone on its row and `flex-grow`s to the full row width. Follow these rules for every layout you write:
 
-- Build multi-column demo rows — cards, tiles, product/job/course items — with CSS Grid, not `flex-wrap`. Use `grid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr))` — or, when the design is meant to hold exactly N columns, a fixed count `repeat(N, minmax(0, 1fr))` with its mobile collapse rule, which also keeps an incomplete last row on equal tracks — never `display: flex; flex-wrap: wrap` with `flex: 1 1 <basis>` on the children. When the item count does not divide by the column count, `flex-grow` leaves the last item alone on its row and it absorbs the whole row's free space — a card that is 213px wide on the full rows becomes 663px, and a fixed-ratio thumbnail inside it balloons with it. Grid gives every item the same track width in every row, and that is what fixes the orphan — an incomplete last row keeps its tracks. `auto-fit` only matters when the whole row holds fewer items than fit on one line: it then collapses the empty tracks and stretches those few items across the row. So when the row holds only a few items with a fixed-ratio thumbnail, use `auto-fill` instead, which keeps the empty tracks and the tiles' width. `flex-wrap` stays right for tag/pill rows and button groups, where a wide last item is harmless. The hardened form `minmax(min(<min>px, 100%), 1fr)` is fine too — the static scan reads through the inner call.
+- Build multi-column demo rows — cards, tiles, product/job/course items — with CSS Grid, not `flex-wrap`. Use `grid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr))` — or, when the design is meant to hold exactly N columns, a fixed count `repeat(N, minmax(0, 1fr))` with its mobile collapse rule, which also keeps an incomplete last row on equal tracks — never `display: flex; flex-wrap: wrap` with `flex: 1 1 <basis>` on the children. When the item count does not divide by the column count, `flex-grow` leaves the last item alone on its row and it absorbs the whole row's free space — a card that is 213px wide on the full rows becomes 663px, and a fixed-ratio thumbnail inside it balloons with it. Grid gives every item the same track width in every row, and that is what fixes the orphan — an incomplete last row keeps its tracks. `auto-fit` only matters when the whole row holds fewer items than fit on one line: it then collapses the empty tracks and stretches those few items across the row. So when the row holds only a few items with a fixed-ratio thumbnail, use `auto-fill` instead, which keeps the empty tracks and the tiles' width. `flex-wrap` stays right for tag/pill rows and button groups, where a wide last item is harmless; tabs, menus, page numbers and weekdays never drop only their last item to a second row (see Recurring faults). The hardened form `minmax(min(<min>px, 100%), 1fr)` is fine too — the static scan reads through the inner call.
 - Give every multi-column grid an explicit mobile collapse rule. Any `grid-template-columns` with 2+ tracks (footer, swatch grid, hero split, card rows) needs a `@media (max-width: 720px)` override that drops it to 1–2 columns. A desktop-only grid with no mobile rule squishes its columns and overflows.
 - Use `minmax(0, 1fr)`, never bare `1fr`, for content-bearing tracks. Bare `1fr` means `minmax(auto, 1fr)`, whose floor is the content's `min-content`; one wide unbreakable child (a long token string, a fixed-width mock) shoves the track past the container. `minmax(0, 1fr)` lets the track shrink so the content wraps or clips instead.
 - Add `min-width: 0` to any flex/grid item that wraps a fixed-width or hard-to-shrink child (a phone/device mock, an `<img>`, a `white-space: nowrap` label). Grid and flex items default to `min-width: auto`, which refuses to shrink below the child's intrinsic width and overflows the track.
 - Atomic control groups (segmented controls, toggle/button groups, pill rows) need their own shrink guard. A `<span class="seg">` wrapping several `white-space: nowrap` buttons is one flex item that the parent cell's `flex-wrap` cannot split — so a `min-width: 0` on the cell alone won't save it. Give the group itself `max-width: 100%` and `min-width: 0`, give its buttons `min-width: 0`, and pick the one-row degrade: `overflow: hidden; text-overflow: ellipsis` on the buttons (truncate when forced) and/or place the group in a wide cell (`pv-cell--wide`) so the labels never need to truncate at the ~976px embed width. Never let a tab or segmented control wrap to two rows: that breaks the control metaphor.
 - A `flex: 1` child that is `white-space: nowrap` + `text-overflow: ellipsis` also needs `min-width: 0`. Without it the flex item floors at the full label width (ellipsis never triggers) and pushes its track past the container.
-- A navigation row that does not collapse (a primary menu with more items than one line holds) scrolls on its own: give it `overflow-x: auto` rather than letting it push the page wide.
-- Let long strings wrap. Long OKLCH values, URLs, and token names need `overflow-wrap: anywhere`, and must not sit under an inherited `white-space: nowrap` (nowrap defeats `overflow-wrap`).
+- A navigation row that does not collapse (a primary menu with more items than one line holds) scrolls on its own: give it `overflow-x: auto` rather than letting it push the page wide, and show that there is more: let the edge cut through the next item, or fade the row out at that edge.
+- Let long strings wrap. Long OKLCH values, URLs, and token names need `overflow-wrap: anywhere`, and must not sit under an inherited `white-space: nowrap` (nowrap defeats `overflow-wrap`). Never put `overflow-wrap: anywhere` on a short name or a number (an amount, a tracking number, a date): it splits them in the middle (see Recurring faults).
 - Never reuse a generic single-word class for two unrelated components. A class like `.brand`, `.card`, or `.item` used for both a header element and a showcase element leaks the unspecified properties (`display`, `white-space`, `gap`, `flex-direction`) from whichever rule wins onto the other. Scope component classes — e.g. write `.swatch-brand` / `.is-brand`, not a `.swatch.brand` that collides with a header `.brand`.
+
+## Recurring faults
+
+These five came back in preview after preview, and the machine checks miss most of them. Hold every zone, the
+screen reproductions included, against each one, in both themes and at 375, 768, 976 and 1440px.
+<!-- copy:recurring-faults -->
+
+- **Surfaces apart in dark.** In dark, a raised surface (a dialog, an open list, a card), a selected
+  option, an icon and a chat bubble must be told by eye from the surface right behind it. The shadow or
+  white fill that did it in light does not do it in dark. When the design.md's dark values
+  give both surfaces the same colour, keep those values and add another sign, such as a border; when what you
+  added is not in the design.md, label it `(가정)`.
+- **Runs that stay whole.** Tabs, menus, page numbers and weekdays never drop only their last item to a
+  second row at a narrow width. An amount with its unit, a tracking number, a date and a name of two or
+  three characters never break in the middle. Rows of separate tags, pills or buttons may still wrap, and a
+  card row whose last row is not full is no fault.
+- **One screen, one story.** Inside a screen reproduction the title and the selected tab, a written count
+  and the items shown, the chosen filters and their results, and the words for one state all agree. The number of
+  states a cell's label names matches what the cell draws.
+- **Nothing covered.** A floating notice, button, badge or picture covers no text and no other button at
+  any of the four widths. A preview is a still picture that nobody can scroll clear, so leave
+  empty room where it sits.
+- **The menu at a narrow width.** When the design.md defines the narrow header, draw it as defined. When
+  it does not, never just hide the menu: draw the button that opens it, or keep the menu as a row that
+  scrolls sideways and shows that there is more. That button is only drawn; it opens nothing.<!-- /copy:recurring-faults -->
+
+Carry a dark-only sign the way the dark sheet carries any change, as a token redefinition (see Light vs. dark): a
+border both themes draw, whose colour token matches the surface in light and stands out in dark. To hold a run
+together use `white-space: nowrap` on that run alone, and make room for it by narrowing gaps or showing fewer page numbers.
 
 ## Reduced motion
 
@@ -532,6 +561,7 @@ Stop when `preview.html` is in `cache_dir` and you have checked it against each 
 - Required body composition: the frame, the zones in the table's order, what a visitor can try, no dead code, no token showcase, no design-explanation caption.
 - Typography & display face: every font address key loaded, each face applied where the design.md puts it.
 - Responsive & mobile-overflow guard: no overflow at 375px, at the ~976px embed width or at any multi-column layout's narrowest state, and no card row with an orphan stretched across its last row, which you check by reading your own CSS.
+- Recurring faults: the five, zone by zone, in both themes and at the four widths.
 - Reduced motion, when the file moves.
 - Light vs. dark.
 - File size.
