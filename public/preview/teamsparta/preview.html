@@ -213,7 +213,7 @@ SOFTWARE.
     .switch input:checked:not(:focus-visible) { outline-color: Highlight; }
     .check input:checked::before, .radio input:checked::before { background: HighlightText !important; }
   }
-  .token { color: var(--text-2); font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; }
+  .token { color: var(--text-2); font: 11px/1.3 var(--font); }
   .dash { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 620px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; }
   .sidebar { padding: 20px 14px; border-right: 1px solid var(--line-soft); background: var(--surface); }
   .logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 22px; font-weight: 800; }
@@ -224,19 +224,28 @@ SOFTWARE.
   .progress-track { height: 6px; border-radius: 50px; overflow: hidden; background: var(--sp-fill-subtle); margin-top: 8px; }
   .progress-fill { height: 100%; width: 67%; border-radius: 50px; background: var(--sp-brand-default); }
   .main { min-width: 0; background: var(--bg); }
-  .topbar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+  .topbar { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
   /* 내비게이션 구역 칸의 사이드바와 탑바: 화면 칸의 대시보드 테두리를 그대로 두른다 */
   .side-cell { width: 240px; max-width: 100%; border: 1px solid var(--line-soft); border-radius: 16px; }
-  .top-cell { gap: 12px; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 16px; }
-  .search { width: 280px; height: 36px; border-radius: 50px; background: var(--sp-background-subtle); display: flex; align-items: center; padding: 0 14px; color: var(--text-2); font-size: 13px; }
+  .crumb { margin-right: auto; color: var(--text-2); font-size: 12px; white-space: nowrap; }
+  .topbar .top-btn, .topbar .top-mark { display: none; }
+  .top-btn { width: 40px; height: 40px; flex: 0 0 auto; place-items: center; margin: 0 -9px; padding: 0; border: 0; border-radius: 50px; background: transparent; color: var(--text-2); }
+  .top-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .top-cell { width: 100%; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 16px; }
+  .search { flex: 0 1 280px; min-width: 0; height: 36px; border-radius: 50px; background: var(--sp-background-subtle); display: flex; align-items: center; padding: 0 14px; color: var(--text-2); font-size: 13px; }
   .content { padding: 32px; display: grid; gap: 16px; }
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .stat { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px; }
   .stat b { display: block; margin-top: 3px; font-size: 22px; letter-spacing: -0.01em; }
-  .dash-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .dash-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .dash-grid .panel { flex: 1.5 1 390px; min-width: 0; }
+  .dash-grid .live { flex: 1 1 260px; }
   .panel { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; padding: 20px; }
-  .course-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 120px; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line-soft); border-radius: 16px; margin-top: 10px; }
-  .thumb { width: 52px; height: 52px; border-radius: 16px; background: var(--sp-brand-default); }
+  .course-row { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line-soft); border-radius: 16px; margin-top: 10px; }
+  /* 진행률은 제목의 기준 폭 220px 옆에 120px 이 남을 때만 옆에 서고, 모자라면 제목 아래로 내려간다 */
+  .course-body { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
+  .course-info { flex: 999 1 220px; min-width: 0; }
+  .thumb { flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--sp-brand-default); }
   .thumb.teal { background: var(--sp-sky-blue-90); }
   .thumb.blue { background: var(--sp-interaction-blue); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -245,10 +254,11 @@ SOFTWARE.
   .pill.blue { background: var(--sp-blue-20); color: var(--sp-interaction-blue); }
   .pill.teal { background: var(--sp-sky-blue-10); color: var(--sp-sky-blue-90); }
   .pill.green { background: var(--sp-green-10); color: var(--sp-green-90); }
-  .course-title { margin-top: 5px; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .course-title { margin-top: 5px; font-size: 14px; font-weight: 800; word-break: keep-all; }
   .course-sub { margin-top: 3px; color: var(--text-2); font-size: 12px; }
-  .metric { text-align: right; font-size: 12px; color: var(--text-2); }
+  .metric { flex: 1 1 120px; text-align: right; font-size: 12px; color: var(--text-2); }
   .metric b { display: block; color: var(--text); font-size: 13px; margin-bottom: 5px; }
+  .metric .progress-track { margin-bottom: 6px; }
   .live { background: var(--sp-sky-blue-90); color: var(--sp-neutral-0); border-color: transparent; }
   .live .token { color: var(--sp-neutral-0); }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
@@ -337,13 +347,14 @@ SOFTWARE.
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
   @media (max-width: 860px) {
-    .dash, .dash-grid, .forms, .player-grid { grid-template-columns: minmax(0, 1fr); }
+    .dash, .forms, .player-grid { grid-template-columns: minmax(0, 1fr); }
     .dash .sidebar { display: none; }
     .stats, .cards { grid-template-columns: minmax(0, 1fr); }
-    .course-row { grid-template-columns: 52px minmax(0, 1fr); }
-    .metric { grid-column: 2; }
-    .topbar { padding: 0 15px; }
-    .search { width: 190px; }
+    .topbar, .content { padding-inline: 15px; }
+    .content { padding-block: 15px; }
+    .dash .top-btn { display: grid; }
+    .dash .top-mark { display: block; }
+    .dash .search { display: none; }
     h1 { font-size: 34px; }
   }
 </style>
@@ -489,8 +500,8 @@ SOFTWARE.
               <div class="logo"><img class="brand-mark" src="/logos/teamsparta-favicon.webp" alt="" width="30" height="30"><span>스파르타클럽</span></div>
               <nav class="nav">
                 <div class="nav-item">홈</div>
-                <div class="nav-item">내 학습</div>
-                <div class="nav-item active">강의 탐색</div>
+                <div class="nav-item active">내 학습</div>
+                <div class="nav-item">강의 탐색</div>
                 <div class="nav-item">커리어</div>
                 <div class="nav-item">커뮤니티</div>
                 <div class="nav-item">학습 통계</div>
@@ -504,14 +515,17 @@ SOFTWARE.
             </aside>
             <div class="main">
               <div class="topbar">
-                <div class="course-sub">홈 / 내 학습 / ChatGPT 활용법</div>
+                <button class="top-btn" type="button" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button>
+                <img class="brand-mark top-mark" src="/logos/teamsparta-favicon.webp" alt="스파르타클럽" width="30" height="30">
+                <div class="crumb">홈 / 내 학습</div>
                 <div class="search">강의, 튜터, 트랙 검색</div>
+                <button class="top-btn" type="button" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
               </div>
               <div class="content">
                 <div>
                   <p class="token">오늘의 학습</p>
                   <h2 style="margin: 4px 0 0; font-size: 28px; letter-spacing: -0.015em;">지민님, 오늘도 큰일 내 봐요</h2>
-                  <p class="course-sub">이번 주 <strong style="color: var(--brand-text)">3개 강의</strong> 마감이 남았다. 다음 행동을 바로 시작한다.</p>
+                  <p class="course-sub">이번 주 마감이 <strong style="color: var(--brand-text)">2개</strong> 남았어요. 지금 이어서 학습해 보세요.</p>
                 </div>
                 <div class="stats">
                   <div class="stat"><span class="token">누적 학습 시간</span><b>128h</b><span class="course-sub">이번 주 +6h</span></div>
@@ -524,19 +538,19 @@ SOFTWARE.
                     <strong>수강 중인 강의</strong>
                     <div class="course-row">
                       <div class="thumb"></div>
-                      <div><div class="pills"><span class="pill red">HOT</span><span class="pill teal">AI 입문</span></div><div class="course-title">오늘 배워 내일 써먹는 ChatGPT 활용법</div><div class="course-sub">다음: 3주차 · 프롬프트 체이닝</div></div>
-                      <div class="metric"><b>78%</b><div class="progress-track"><div class="progress-fill" style="width: 78%"></div></div>오늘까지</div>
+                      <div class="course-body"><div class="course-info"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">AI 입문</span></div><div class="course-title">오늘 배워 내일 써먹는 ChatGPT 활용법</div><div class="course-sub">다음: 3주차 · 프롬프트 체이닝</div></div>
+                      <div class="metric"><b>78%</b><div class="progress-track"><div class="progress-fill" style="width: 78%"></div></div>오늘까지</div></div>
                     </div>
                     <div class="course-row">
                       <div class="thumb teal"></div>
-                      <div><div class="pills"><span class="pill teal">국비지원</span></div><div class="course-title">데이터 분석가 취업 포트폴리오 만들기</div><div class="course-sub">다음: 2주차 · SQL 윈도우 함수</div></div>
-                      <div class="metric"><b>34%</b><div class="progress-track"><div class="progress-fill" style="width: 34%"></div></div>3일 남음</div>
+                      <div class="course-body"><div class="course-info"><div class="pills"><span class="pill teal">국비지원</span></div><div class="course-title">데이터 분석가 취업 포트폴리오 만들기</div><div class="course-sub">다음: 2주차 · SQL 윈도우 함수</div></div>
+                      <div class="metric"><b>34%</b><div class="progress-track"><div class="progress-fill" style="width: 34%"></div></div>3일 남음</div></div>
                     </div>
                   </div>
                   <div class="panel live">
                     <p class="token">다음 라이브 세션</p>
                     <h3 style="font-size: 18px; line-height: 1.35; margin: 0 0 8px;">AI 포트폴리오 코칭 라이브</h3>
-                    <p style="font-size: 13px; line-height: 1.55; opacity: 0.8;">오늘 19:30 · 현직 PM 코치와 함께 과제 방향을 점검한다.</p>
+                    <p style="font-size: 13px; line-height: 1.55; opacity: 0.8;">오늘 19:30 · 현직 PM 코치와 함께 과제 방향을 점검해요.</p>
                     <a class="btn btn-primary" style="margin-top: 20px;" href="#">참여하기</a>
                   </div>
                 </div>
@@ -572,8 +586,8 @@ SOFTWARE.
         <p class="pv-label">Form inputs</p>
         <div class="pv-stage pv-stage--stack">
           <div class="forms">
-            <div class="field"><label for="email">이메일</label><input id="email" type="email" placeholder="sparta@example.com"><span class="help">로그인 ID로 사용된다</span></div>
-            <div class="field error"><label for="password">비밀번호</label><input id="password" type="password" value="short"><span class="help">8자 이상 입력한다</span></div>
+            <div class="field"><label for="email">이메일</label><input id="email" type="email" placeholder="sparta@example.com"><span class="help">로그인 ID로 사용돼요</span></div>
+            <div class="field error"><label for="password">비밀번호</label><input id="password" type="password" value="short"><span class="help">8자 이상 입력해 주세요</span></div>
           </div>
         </div>
       </div>
@@ -665,8 +679,8 @@ SOFTWARE.
             <div class="logo"><img class="brand-mark" src="/logos/teamsparta-favicon.webp" alt="" width="30" height="30"><span>스파르타클럽</span></div>
             <nav class="nav">
               <div class="nav-item">홈</div>
-              <div class="nav-item">내 학습</div>
-              <div class="nav-item active">강의 탐색</div>
+              <div class="nav-item active">내 학습</div>
+              <div class="nav-item">강의 탐색</div>
               <div class="nav-item">커리어</div>
               <div class="nav-item">커뮤니티</div>
               <div class="nav-item">학습 통계</div>
@@ -678,7 +692,7 @@ SOFTWARE.
         <p class="pv-label">Topbar and search</p>
         <div class="pv-stage">
           <div class="topbar top-cell">
-            <div class="course-sub">홈 / 내 학습 / ChatGPT 활용법</div>
+            <div class="crumb">홈 / 내 학습</div>
             <div class="search">강의, 튜터, 트랙 검색</div>
           </div>
         </div>
@@ -702,12 +716,12 @@ SOFTWARE.
         <p class="catalog-dummy">강의명·평점·수강생 수·가격·개강일과 'HOT'·'국비지원'·'모집중' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 강의 정보나 국비지원 과정 인증이 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="cards">
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-brand-default);">AI 활용 부트캠프</div><div class="card-body"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">국비지원</span></div><h3 class="card-title">오늘 배워 내일 써먹는 ChatGPT 활용법</h3><p class="course-sub">취준생, 직장인에게 필요한 ChatGPT 활용법만 모았다.</p><div class="card-foot"><span>평점 4.8 · 12,430명</span><span class="price">무료</span></div></div></article>
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-sky-blue-90);">내일배움캠프</div><div class="card-body"><div class="pills"><span class="pill blue">NEW</span><span class="pill green">모집중</span></div><h3 class="card-title">AI 시대 취업 캠프 · 데이터분석 트랙</h3><p class="course-sub">직무별 AI 포트폴리오부터 인턴십까지 연결한다.</p><div class="card-foot"><span>6월 2일 개강</span><span class="price">국비지원</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-brand-default);">AI 활용 부트캠프</div><div class="card-body"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">국비지원</span></div><h3 class="card-title">오늘 배워 내일 써먹는 ChatGPT 활용법</h3><p class="course-sub">취준생, 직장인에게 필요한 ChatGPT 활용법만 모았어요.</p><div class="card-foot"><span>평점 4.8 · 12,430명</span><span class="price">무료</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-sky-blue-90);">내일배움캠프</div><div class="card-body"><div class="pills"><span class="pill blue">NEW</span><span class="pill green">모집중</span></div><h3 class="card-title">AI 시대 취업 캠프 · 데이터분석 트랙</h3><p class="course-sub">직무별 AI 포트폴리오부터 인턴십까지 연결해요.</p><div class="card-foot"><span>6월 2일 개강</span><span class="price">국비지원</span></div></div></article>
           <!-- 결정 · md 토큰 교체 — 다크 카드 바탕은 라이트 값을 덮어쓴 다크용 파생색 --dark-blue 였다. 덮어쓰기를 걷어 라이트와 같은
                interaction-blue(--sp-interaction-blue)를 쓴다(흰 글자 대비 2.68 → 9.38). 기준선 문서 메인테이너 결정 갈래 (다), 결정은 #684 본문.
                interaction-blue 는 발행 패키지가 아니라 md 가 번들 관찰값으로 실은 토큰이다. 그 값이나 측정기 Chromium 의 색역 클리핑이 바뀌면 다시 잰다. -->
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-interaction-blue);">스킬업</div><div class="card-body"><div class="pills"><span class="pill teal">실무</span></div><h3 class="card-title">UXUI 포트폴리오 리뉴얼 클래스</h3><p class="course-sub">프로젝트 구조와 화면 설득력을 함께 다듬는다.</p><div class="card-foot"><span>평점 4.6 · 2,451명</span><span class="price">₩168,000</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-interaction-blue);">스킬업</div><div class="card-body"><div class="pills"><span class="pill teal">실무</span></div><h3 class="card-title">UXUI 포트폴리오 리뉴얼 클래스</h3><p class="course-sub">프로젝트 구조와 화면 설득력을 함께 다듬어요.</p><div class="card-foot"><span>평점 4.6 · 2,451명</span><span class="price">₩168,000</span></div></div></article>
           </div>
         </div>
       </div>

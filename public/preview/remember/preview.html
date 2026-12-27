@@ -339,6 +339,9 @@
       /* the runtime loads Pretendard under its Variable name only */
       --rui-font-body: "Pretendard Variable", var(--rui-font-sans);
 
+      /* 다크에서만 보이는 다이얼로그 경계선 */
+      --dialog-line: transparent;
+
       /* 틀이 받는 변수 */
       --pv-font: var(--rui-font-body);
       --pv-ink: var(--foreground);
@@ -779,7 +782,7 @@
       padding: var(--rui-space-5);
       border-radius: var(--rui-radius-xl);
       background: var(--rui-bg-modal100);
-      box-shadow: var(--rui-shadow-3);
+      box-shadow: var(--rui-shadow-3), 0 0 0 1px var(--dialog-line);
     }
 
     .dialog h3 {
@@ -1158,7 +1161,7 @@
     /* ── community 화면 — 좌 250 / 중앙 550 / 우 300 의 3열 피드 ──────────── */
     .cmty-grid {
       display: grid;
-      /* 실측 비율(250 / 550 / 300)을 fr 로 옮겨 어느 폭에서도 유지한다. px 상한을
+      /* 실측 비율(250 / 550 / 300)을 fr 로 옮겨 세 열이 서는 폭에서 유지한다. px 상한을
          쓰면 남는 공간이 균등 분배돼 가운데 칸만 눌린다. */
       grid-template-columns: minmax(0, 250fr) minmax(0, 550fr) minmax(0, 300fr);
       gap: 18px; /* 실측 gap — 간격 스케일 밖의 값이다 */
@@ -1455,6 +1458,15 @@
     }
 
     @media (min-width: 768px) and (max-width: 1145px) {
+      /* 세 열이 다 서지 못하는 폭이라 왼쪽 열은 실측 폭(250px)을 지키고 추천글은 아래로 내린다. */
+      .cmty-grid {
+        grid-template-columns: 250px minmax(0, 1fr);
+      }
+
+      .cmty-col:last-child {
+        grid-column: 1 / -1;
+      }
+
       .mock-header {
         gap: var(--rui-space-3);
       }
@@ -1518,6 +1530,8 @@
          리멤버가 블러 0의 box-shadow 로 하는 일과 같은 방향이다. 칸의 면
          (bg-modal100)과 divider-lite 가 같은 값이라 칸 테두리를 divider 로 올린다. */
       --pv-line: var(--rui-divider);
+      /* 다이얼로그도 칸의 면과 같은 색이고 그림자가 묻히므로 같은 경계선을 두른다. */
+      --dialog-line: var(--rui-divider);
     }
 
     /* 히어로 표면이 어두워지는 쪽이므로 로고타입을 순백으로 세운다. */

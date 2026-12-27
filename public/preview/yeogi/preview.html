@@ -144,6 +144,7 @@
         --marker-ink-viewed: var(--yg-neutral-500);
         --marker-ink-sold: var(--yg-neutral-400);
         --marker-border: var(--yg-neutral-200);
+        --marker-border-viewed: var(--marker-surface-viewed);
         --marker-border-sold: var(--yg-neutral-200);
         --marker-selected: var(--yg-cyan-800);
 
@@ -436,7 +437,7 @@
       }
       .mk--viewed {
         --mk-fill: var(--marker-surface-viewed);
-        --mk-bd: var(--marker-surface-viewed);
+        --mk-bd: var(--marker-border-viewed);
         --mk-ink: var(--marker-ink-viewed);
         font-weight: 600;
         box-shadow: var(--shadow-flat);
@@ -985,6 +986,7 @@
         /* md 토큰 아님 · 파생색 — 다크 판매 완료 마커 글자를 L 0.55 → 0.63 으로 밝혔다(3.44 → 4.79). 열람 마커 글자(0.67)보다는 어둡게 둔다. --marker-surface-viewed 다크 값이 바뀌면 다시 잰다. */
         --marker-ink-sold: oklch(0.63 0.004 60);
         --marker-border: oklch(0.42 0.008 40);
+        --marker-border-viewed: oklch(0.36 0.006 40);
         --marker-border-sold: oklch(0.36 0.006 40);
         --marker-selected: oklch(0.7 0.16 252);
 
@@ -1045,11 +1047,11 @@
           </div>
 
           <span class="pin" style="left: 15%; top: 44%"><span class="mk mk--default">89,000</span></span>
-          <span class="pin" style="left: 47%; top: 31%; z-index: 5"><span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
+          <span class="pin" style="left: 50%; top: 36%; z-index: 5"><span class="mk mk--selected"><span class="mk-badge"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
                   <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.6 10.5l3.1 3.1 7-7.3"></path></svg></span>126,000</span></span>
           <span class="pin" style="left: 27%; top: 66%"><span class="mk mk--viewed">112,000</span></span>
           <span class="pin" style="left: 63%; top: 60%"><span class="mk mk--low">76,000</span></span>
-          <span class="pin" style="left: 66%; top: 35%"><span class="mk mk--sold">판매 완료</span></span>
+          <span class="pin" style="left: 66%; top: 80%"><span class="mk mk--sold">판매 완료</span></span>
 
           <div class="zoom">
             <span aria-hidden="true">

@@ -63,6 +63,7 @@
       --c101-onview2: oklch(0.337 0 0 / 80%);
       --c101-onview3: oklch(0.667 0 0);
       --c101-onview-primary: oklch(0.685 0.211 41);
+      --c101-onview-error: oklch(0.581 0.230 23);
       --c101-dim: oklch(0 0 0 / 70%);
       --c101-on-dim: oklch(1 0 0);
 
@@ -257,7 +258,7 @@
       cursor: pointer;
       padding: 0;
     }
-    .field-helper { margin: 6px 2px 0; font-size: 12px; line-height: 16px; color: var(--c101-error); }
+    .field-helper { margin: 6px 2px 0; font-size: 12px; line-height: 16px; color: var(--c101-onview-error); }
 
     /* ---------- Toast — 잉크 반전 pill ---------- */
     .toast {
@@ -302,7 +303,7 @@
       flex: none;
       border: 0; background: none; padding: 0;
       font-family: inherit;
-      font-size: 14px; font-weight: 700;
+      font-size: 14px; line-height: 20px; font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -617,7 +618,8 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px 10px;
-      padding: 4px 16px 18px;
+      /* 떠 있는 버튼(.fab)이 마지막 줄을 덮지 않게 버튼 높이와 위아래 간격만큼 비운다 */
+      padding: 4px 16px 76px;
     }
     .pcard { min-width: 0; }
     .thumb {
@@ -777,6 +779,7 @@
       --c101-onview2: oklch(0.964 0 0 / 65%);
       --c101-onview3: oklch(0.559 0 0);
       --c101-onview-primary: oklch(0.716 0.186 43);
+      --c101-onview-error: oklch(0.686 0.198 25);
       --c101-dim: oklch(0 0 0 / 80%);
       --c101-on-dim: oklch(1 0 0);
 

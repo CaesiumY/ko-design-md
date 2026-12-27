@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>원티드 preview</title>
-  <!-- Montage 아이콘, @montage-ui/icon (https://github.com/wanteddev/montage-web). 옮긴 것은 수량, 쪽 번호, 경로, 목록 칸의 꺾쇠, 더하기, 빼기다
+  <!-- Montage 아이콘, @montage-ui/icon (https://github.com/wanteddev/montage-web). 옮긴 것은 수량, 쪽 번호, 경로, 목록 칸의 꺾쇠, 더하기, 빼기, 머리글의 메뉴와 검색이다
 
 MIT License
 
@@ -262,7 +262,7 @@ SOFTWARE.
   .helper { font-size: 12px; color: var(--w-fg-secondary); }
   .helper.error { color: var(--w-fg-danger); }
 
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .chip {
     display: inline-flex; align-items: center; gap: 4px;
     height: 34px; border-radius: 9999px;
@@ -277,9 +277,6 @@ SOFTWARE.
   button.chip[aria-pressed="false"]:hover { background: var(--w-bg-muted); }
   .chip.active, .chip[aria-pressed="true"] { background: var(--w-fg-strong); color: var(--w-chip-active-fg); border-color: var(--w-fg-strong); font-weight: 600; }
   .chip.brand  { background: var(--w-bg-brand-subtle); color: var(--w-accent-text); border-color: transparent; font-weight: 600; }
-  .chip.muted  { background: var(--w-bg-muted); border-color: transparent; }
-  .chip-tag { font-weight: 600; }
-  .chip-tag::before { content: "#"; color: var(--w-fg-tertiary); margin-right: 1px; }
 
   /* === Toggle / Checkbox === */
   .control-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
@@ -289,7 +286,7 @@ SOFTWARE.
   .toggle.on::after { left: 21px; }
   .checkbox { width: 20px; height: 20px; border: 1.5px solid var(--w-border-strong); border-radius: 6px; background: var(--w-control-bg); display: flex; align-items: center; justify-content: center; }
   .checkbox.checked { background: var(--w-bg-brand); border-color: var(--w-bg-brand); }
-  .checkbox.checked svg { display: block; }
+  .checkbox.checked svg { display: block; stroke: var(--w-fg-on-brand); }
   .checkbox svg { display: none; }
   label.ctrl-pair { position: relative; cursor: pointer; }
   .ctrl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
@@ -398,6 +395,7 @@ SOFTWARE.
   /* md icon-button 절: hover-bg bg-muted */
   .ws-ib:hover { background: var(--w-bg-muted); }
   .ws-ib svg { width: 20px; height: 20px; }
+  .ws-menu, .ws-find { display: none; }
   .ws-dot { position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--w-red-700); }
   .ws-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--w-grad-stop-1) 0%, var(--w-grad-stop-2) 50%, var(--w-grad-stop-3) 100%); color: oklch(1 0 0); font-size: 12px; font-weight: 700; }
   .ws-body { padding: 0 24px 24px; }
@@ -434,8 +432,11 @@ SOFTWARE.
     .mhero { height: auto; padding: 28px 24px; }
     .mhero .title { font-size: 26px; max-width: none; }
     .mhero .sub { font-size: 14px; }
-    .ws-nav, .ws-search { display: none; }
-    .ws-ib { margin-left: auto; }
+    /* md 「Collapsing Strategy」의 모바일 머리글: 햄버거, 로고, 아이콘 버튼 둘 */
+    .ws-head { gap: 4px; padding: 0 16px 0 8px; }
+    .ws-nav, .ws-search, .ws-av { display: none; }
+    .ws-menu, .ws-find { display: inline-flex; }
+    .ws-find { margin-left: auto; }
     .ws-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
@@ -489,8 +490,9 @@ SOFTWARE.
   .wseg button { border: 0; background: transparent; font-size: 14px; font-weight: 600; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); padding: 8px 16px; border-radius: 8px; cursor: pointer; }
   .wseg button[aria-pressed="true"] { background: var(--w-bg-elevated); color: var(--w-fg-strong); box-shadow: var(--w-shadow-1); }
 
-  .wtabs { display: flex; gap: 0; border-bottom: 1px solid var(--w-border-subtle); }
-  .wtabs button { padding: 12px 16px; font-size: 15px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); border: 0; background: transparent; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+  .wtabs { display: flex; gap: 0; border-bottom: 1px solid var(--w-border-subtle); overflow-x: auto; scrollbar-width: thin; }
+  .wtabs button { flex: none; white-space: nowrap; padding: 12px min(16px, 5%); font-size: 15px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); border: 0; background: transparent; border-bottom: 2px solid transparent; cursor: pointer; }
+  .wtabs button:focus-visible { outline-offset: -2px; }
   /* md tabs 절: hover 시 fg-default */
   .wtabs button:hover { color: var(--w-fg-default); }
   .wtabs button[aria-selected="true"] { color: var(--w-fg-strong); font-weight: 600; border-bottom-color: var(--w-fg-strong); }
@@ -557,6 +559,7 @@ SOFTWARE.
   .wtable { width: 100%; border-collapse: collapse; }
   .wtable th { text-align: left; font-size: 13px; font-weight: 600; line-height: 1.4; font-family: inherit; color: var(--w-fg-secondary); padding: 12px 16px; border-bottom: 1px solid var(--w-border-default); white-space: nowrap; }
   .wtable td { font-size: 14px; font-weight: 500; line-height: 1.5; font-family: inherit; color: var(--w-fg-default); padding: 14px 16px; border-bottom: 1px solid var(--w-border-subtle); }
+  .wtable td:nth-child(3) { white-space: nowrap; }
   .wtable tbody tr:hover { background: var(--w-bg-subtle); }
   .wtable .num { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -648,7 +651,6 @@ SOFTWARE.
     --w-alert-info-bg: color-mix(in srgb, var(--w-brand-surface) 5%, var(--w-bg-surface));
     --w-alert-info-icon-bg: var(--w-brand-surface);
   }
-[data-theme="dark"] .checkbox.checked svg { stroke: oklch(1 0 0); }
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
@@ -690,6 +692,7 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="ws">
             <div class="ws-head">
+              <button type="button" class="ws-ib ws-menu" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.00009 4.84961C3.50304 4.84961 3.1001 5.25255 3.1001 5.74961C3.1001 6.24667 3.50304 6.64961 4.00009 6.64961H20C20.4971 6.64961 20.9 6.24667 20.9 5.74961C20.9 5.25255 20.4971 4.84961 20 4.84961H4.00009Z" fill="currentColor"/><path d="M3.10011 11.9998C3.10011 11.5027 3.50305 11.0998 4.00011 11.0998H20C20.4971 11.0998 20.9 11.5027 20.9 11.9998C20.9 12.4969 20.4971 12.8998 20 12.8998H4.00011C3.50305 12.8998 3.10011 12.4969 3.10011 11.9998Z" fill="currentColor"/><path d="M3.10011 18.2495C3.10011 17.7525 3.50305 17.3495 4.0001 17.3495H20C20.4971 17.3495 20.9 17.7525 20.9 18.2495C20.9 18.7466 20.4971 19.1495 20 19.1495H4.0001C3.50305 19.1495 3.10011 18.7466 3.10011 18.2495Z" fill="currentColor"/></svg></button>
               <img class="ws-logo" src="/logos/wanted.webp" alt="Wanted" width="28" height="28">
               <div class="ws-nav">
                 <span class="ws-link on">채용</span>
@@ -698,6 +701,7 @@ SOFTWARE.
                 <span class="ws-link ws-pro">Pro</span>
               </div>
               <span class="ws-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg>회사, 포지션 검색</span>
+              <button type="button" class="ws-ib ws-find" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.99958 2.09961C5.63655 2.09961 2.09961 5.63656 2.09961 9.99961C2.09961 14.3627 5.63655 17.8996 9.99958 17.8996C11.8569 17.8996 13.5645 17.2587 14.9133 16.1859L19.8633 21.136C20.2148 21.4874 20.7846 21.4874 21.1361 21.136C21.4875 20.7845 21.4875 20.2146 21.1361 19.8632L16.186 14.9131C17.2587 13.5643 17.8995 11.8568 17.8995 9.99961C17.8995 5.63656 14.3626 2.09961 9.99958 2.09961ZM3.8996 9.99961C3.8996 6.63067 6.63065 3.89961 9.99958 3.89961C13.3685 3.89961 16.0996 6.63067 16.0996 9.99961C16.0996 13.3685 13.3685 16.0996 9.99958 16.0996C6.63065 16.0996 3.8996 13.3685 3.8996 9.99961Z" fill="currentColor"/></svg></button>
               <button type="button" class="ws-ib" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span class="ws-dot"></span></button>
               <span class="ws-av">원</span>
             </div>
@@ -865,10 +869,10 @@ SOFTWARE.
               <span class="chip brand">경력 3~7년</span>
               <span class="chip">재택 가능</span>
               <span class="chip">정규직</span>
-              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">성장가능성</span>
-              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스타트업</span>
-              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">유연근무</span>
-              <span class="chip-tag chip muted" style="height: 28px; font-size: 12px;">스톡옵션</span>
+              <span class="tag">성장가능성</span>
+              <span class="tag">스타트업</span>
+              <span class="tag">유연근무</span>
+              <span class="tag">스톡옵션</span>
             </div>
           </div>
         </div>
@@ -880,15 +884,10 @@ SOFTWARE.
             <div class="control-row">
               <div class="ctrl-pair">
                 <span class="checkbox checked">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
-                </span>
-                이메일 수신 동의
-              </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ctrl-pair">
-                <span class="checkbox checked">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="4,12 10,18 20,6"></polyline></svg>
                 </span>
                 이메일 수신 동의
-              </div></template>
+              </div>
               <div class="ctrl-pair">
                 <span class="checkbox"></span>
                 마케팅 정보 수신

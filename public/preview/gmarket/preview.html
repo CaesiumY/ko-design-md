@@ -813,6 +813,7 @@ SOFTWARE.
     .mock-delivery__ic { color: var(--gds-green-600); }
     .mock-delivery__txt { font-size: 0.74rem; color: var(--gds-green-700); line-height: 1.45; }
     .mock-delivery__txt b { font-weight: 700; }
+    .mock-delivery__no { white-space: nowrap; }
     .mock-docked {
       display: flex; gap: 8px;
       padding: 10px 16px 14px;
@@ -997,8 +998,8 @@ SOFTWARE.
 
     /* slide indicators */
     .dots { display: flex; gap: 5px; align-items: center; }
-    .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--gds-border-tertiary); transition: width .15s ease; }
-    .dots span.is-on { background: var(--gds-green-500); width: 18px; border-radius: 9999px; }
+    .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--gds-border-tertiary); }
+    .dots span.is-on { background: var(--gds-green-500); }
     .numind {
       display: inline-flex; align-items: center;
       height: 24px; padding: 0 10px; border-radius: 9999px;
@@ -1243,14 +1244,14 @@ SOFTWARE.
                   <div class="mock-delivery">
                     <span class="mock-delivery__ic"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
                     <span class="mock-delivery__txt">
-                      <b>스마일배송</b> 상품입니다. 송장번호 6184-2057-3391 (한진택배)
+                      <b>스마일배송</b> 상품입니다. <span class="mock-delivery__no">송장번호 6184-2057-3391</span> (한진택배)
                     </span>
                   </div>
                 </div>
 
                 <div class="mock-docked">
                   <button type="button" class="btn btn--secondary btn--sm" style="flex:1">교환·반품 신청</button>
-                  <button type="button" class="btn btn--cta btn--sm" style="flex:1.4">배송 추적</button>
+                  <button type="button" class="btn btn--primary btn--sm" style="flex:1.4">배송 추적</button>
                 </div>
 
                 <div class="mock-bnav">
