@@ -310,8 +310,8 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 로컬에서 돌리려면 `pnpm exec playwright install chromium` 이 선행이고, 종료 코드는 어긋남, 얇은 프리뷰, 페이지 넘침, 안 쓰는 글꼴 선언, 읽는 시점에 아직 `loading` 인 글꼴 3 · `--self-check` 의
 측정기 고장 1 · 인자 오류 2 다(정의는 `scripts/audit-contrast.ts`).
 
-**프리뷰의 클래스나 감싸는 구조를 바꾸는 수정은 push 전에 `pnpm audit:contrast --slug <슬러그>` 로 잰다.** 색을 건드리지
-않았어도 기준선 표의 `measured` 가 움직일 수 있다. 측정은 요소 경로만이 아니라 상태, 대비 비율, 판정까지 같은 것을 한 행으로
+**프리뷰의 마크업이나 스타일을 바꾸는 수정은 push 전에 `pnpm audit:contrast --slug <슬러그>` 로 잰다.** 색을 건드리지 않고
+클래스나 감싸는 구조, 글자 크기만 바꿔도 기준선 표의 `measured` 가 움직일 수 있다. 측정은 요소 경로만이 아니라 상태, 글자 크기가 정하는 기준값, 대비 비율, 판정까지 같은 것을 한 행으로
 묶으므로(정의는 `src/lib/contrast-report.ts` 의 `keyOf`), 화면에서 경로 수를 세는 것으로는 미리 알 수 없다. 찍힌 총계를
 `docs/preview-contrast-baseline.md` 「슬러그별 총계」의 그 항목 행과 맞대 본다. 로컬 수치는 참고이고, 표에 옮기는 값은 CI 의
 것이다. 브라우저가 없어 재지 못하면(의존성을 올리면 필요한 Chromium 판이 바뀔 수 있다) 에이전트는 세션 안에서 설치하지 않고
