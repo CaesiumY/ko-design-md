@@ -484,8 +484,7 @@ These previews render inside a catalog iframe, on phones and on the detail page,
 ## Recurring faults
 
 These five came back in preview after preview, and the machine checks miss most of them. Hold every zone, the
-screen reproductions included, against each one, in both themes and at 375, 768, 976 and 1440px.
-<!-- copy:recurring-faults -->
+screen reproductions included, against each one, in both themes and at 375, 768, 976 and 1440px. <!-- copy:recurring-faults -->
 
 - **Surfaces apart in dark.** In dark, a raised surface (a dialog, an open list, a card), a selected
   option, an icon and a chat bubble must be told by eye from the surface right behind it. The shadow or

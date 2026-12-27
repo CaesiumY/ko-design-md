@@ -150,8 +150,7 @@ Emit each as e.g. ``{"severity":"warn","section":"footer grid","fix":"`.brand-fo
 Five faults that came back in many published previews and that the machine checks mostly miss. Adds **no points** —
 append one `warn` per place, with `section` as `recurring fault — {the name below}, {zone or cell}`. Trace each
 from the CSS and the markup, in both themes and at 375, 768, 976 and 1440px. Name
-the selector and the width or theme in the `fix`. When a machine report item already names the same fault on the same element, do not add a second.
-<!-- copy:recurring-faults -->
+the selector and the width or theme in the `fix`. When a machine report item already names the same fault on the same element, do not add a second. <!-- copy:recurring-faults -->
 
 - **Surfaces apart in dark.** In dark, a raised surface (a dialog, an open list, a card), a selected
   option, an icon or a chat bubble cannot be told by eye from the surface right behind it. A shadow or
