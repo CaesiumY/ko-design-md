@@ -4,6 +4,52 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>토스 preview</title>
+<!-- Lucide (https://github.com/lucide-icons/lucide), modified: stroke widths differ from the set, and the heart is filled
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://static.toss.im/tps/main.css">
@@ -154,6 +200,22 @@
   }
 
   .container { padding: 0 var(--pv-gutter); }
+
+  /* 대체 아이콘. 크기는 놓인 자리의 글자 크기를 따른다. 24px 자리의 선 굵기는 md 의 1.5px 이고,
+     작은 자리는 가늘어지지 않게 --lu-w 로 올린다 */
+  .sprite { display: none; }
+  .lu {
+    flex: none;
+    width: 1em; height: 1em;
+    vertical-align: -0.125em;
+    fill: none; stroke: currentColor; stroke-width: var(--lu-w, 1.5);
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .btn .lu { margin-left: 4px; }
+  /* 도형 옆의 빈 자리만큼 당겨 줄의 오른쪽 끝에 맞춘다 */
+  .arrow .lu, .ar .lu, .list-header a .lu { margin-right: -0.3em; }
+  .arrow, .ar, .chev, .list-header a, .nav-back, .chip.brand { --lu-w: 2; }
+  .clear-x, .chip .x, .menu-pop .ck, .toast .ic, .pstep .node { --lu-w: 3; }
 
   /* === TOP STRIP — wordmark === */
   .strip {
@@ -405,8 +467,8 @@
     flex-shrink: 0;
   }
   .tds-check.on, .ctrl-input:checked + .tds-check { background: var(--tds-blue-500); border-color: var(--tds-blue-500); }
-  .tds-check.on svg, .ctrl-input:checked + .tds-check svg { display: block; }
-  .tds-check svg { display: none; width: 14px; height: 14px; }
+  .tds-check.on .lu, .ctrl-input:checked + .tds-check .lu { display: block; }
+  .tds-check .lu { --lu-w: 3; display: none; font-size: 14px; color: var(--tds-white); }
 
 
   /* === LIST ROW === */
@@ -557,7 +619,7 @@
     border-radius: 14px;
     background: var(--tds-grey-100);
   }
-  .search-field svg { flex: none; color: var(--tds-grey-500); }
+  .search-field > .lu { font-size: 20px; color: var(--tds-grey-500); }
   .search-field input {
     flex: 1;
     background: transparent;
@@ -576,7 +638,7 @@
     border: 1.5px solid var(--tds-blue-500);
     padding: 0 12.5px;
   }
-  .search-field.focus svg, .search-field:focus-within svg { color: var(--tds-grey-700); }
+  .search-field.focus > .lu, .search-field:focus-within > .lu { color: var(--tds-grey-700); }
   .clear-x {
     width: 20px; height: 20px;
     border-radius: 999px;
@@ -966,6 +1028,8 @@
     font-size: 12px; font-weight: 600; color: var(--tds-fg-tertiary);
   }
   .post .p-react .rx.on { color: var(--tds-blue-500); }
+  .post .p-react .lu { --lu-w: 2; font-size: 14px; }
+  .post .p-react .lu.on { fill: currentColor; }
 
   /* Progress-Stepper */
   .pstep { display: flex; align-items: center; }
@@ -1054,7 +1118,7 @@
     border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
     color: var(--tds-grey-900);
-    font-size: 18px;
+    font-size: 24px;
   }
   .top-app-bar .title {
     font-size: 17px; font-weight: 600; color: var(--tds-grey-900); flex: 1; letter-spacing: -0.010em;
@@ -1157,7 +1221,7 @@
     letter-spacing: -0.005em;
     cursor: pointer;
   }
-  .phone .tab-bar .tab svg { width: 22px; height: 22px; }
+  .phone .tab-bar .lu { font-size: 22px; }
   .phone .tab-bar .tab.active { color: var(--tds-grey-900); font-weight: 700; }
 
   /* Bottom CTA in phone */
@@ -1300,7 +1364,7 @@
     justify-content: center;
     box-shadow: var(--tds-shadow-done);
   }
-  .done-check svg { width: 44px; height: 44px; }
+  .done-check .lu { --lu-w: 2.4; font-size: 44px; color: var(--tds-fg-on-fill); }
   .done-title {
     font-size: 22px;
     font-weight: 700;
@@ -1438,6 +1502,26 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
+<svg class="sprite" aria-hidden="true">
+  <symbol id="lu-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
+  <symbol id="lu-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+  <symbol id="lu-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></symbol>
+  <symbol id="lu-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="lu-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+  <symbol id="lu-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+  <symbol id="lu-delete" viewBox="0 0 24 24"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"></path><path d="m12 9 6 6"></path><path d="m18 9-6 6"></path></symbol>
+  <symbol id="lu-gift" viewBox="0 0 24 24"><path d="M12 7v14"></path><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"></path><rect x="3" y="7" width="18" height="4" rx="1"></rect></symbol>
+  <symbol id="lu-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></symbol>
+  <symbol id="lu-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></symbol>
+  <symbol id="lu-menu" viewBox="0 0 24 24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></symbol>
+  <symbol id="lu-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></symbol>
+  <symbol id="lu-plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+  <symbol id="lu-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></symbol>
+  <symbol id="lu-share" viewBox="0 0 24 24"><path d="M12 2v13"></path><path d="m16 6-4-4-4 4"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path></symbol>
+  <symbol id="lu-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></symbol>
+  <symbol id="lu-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+</svg>
+
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
   <div class="strip">
@@ -1464,7 +1548,7 @@
       <div class="cta-row">
         <button class="btn btn-xl btn-brand" type="button">시작하기</button>
         <button class="btn btn-xl btn-neutral" type="button">컴포넌트 둘러보기</button>
-        <button class="btn btn-xl btn-ghost" type="button">개발자 문서 →</button>
+        <button class="btn btn-xl btn-ghost" type="button">개발자 문서<svg class="lu" style="--lu-w: 2" aria-hidden="true"><use href="#lu-arrow-right"></use></svg></button>
       </div>
 
     </div>
@@ -1475,16 +1559,17 @@
     <div class="pv-cells">
       <div class="pv-cell">
         <p class="pv-label">01. 홈 · 송금하기</p>
+        <p class="catalog-dummy">아이콘은 대체 그림</p>
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
               <div class="title" style="font-size: 22px; font-weight: 800; color: var(--tds-grey-900); padding-left: 4px; letter-spacing: -0.020em;">toss</div>
-              <div class="ic-btn">⌕</div>
-              <div class="ic-btn" style="position: relative;">
-                🔔
+              <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
+              <div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
+                <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
                 <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid #fff;"></span>
-              </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ic-btn" style="position: relative;">
-                🔔
+              </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
+                <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
                 <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid var(--tds-near-black);"></span>
               </div></template>
             </div>
@@ -1492,7 +1577,7 @@
               <div class="balance-card">
                 <div class="balance-card-head">
                   <span class="lbl">토스뱅크 통장</span>
-                  <span style="color: var(--tds-grey-400); font-size: 14px;">›</span>
+                  <span class="arrow" style="font-size: 14px;"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span>
                 </div>
                 <p class="balance num-tab">1,284,520<span class="unit">원</span></p>
                 <div class="home-quick-btns">
@@ -1506,17 +1591,17 @@
                 <div class="lrow">
                   <div class="av">😊</div>
                   <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
-                  <div class="right"><div class="arrow">›</div></div>
+                  <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
                 </div>
                 <div class="lrow">
                   <div class="av av-blue">🧑‍💼</div>
                   <div class="body"><div class="ttl">김민준</div><div class="sub">국민 · 5678</div></div>
-                  <div class="right"><div class="arrow">›</div></div>
+                  <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
                 </div>
                 <div class="lrow">
                   <div class="av av-warm">🎂</div>
                   <div class="body"><div class="ttl">이서연</div><div class="sub">신한 · 9012</div></div>
-                  <div class="right"><div class="arrow">›</div></div>
+                  <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
                 </div>
               </div>
             </div>
@@ -1524,19 +1609,19 @@
             <!-- Floating Tab-Bar (홈 · 혜택 · 주식 · 전체) -->
             <nav class="tab-bar" aria-label="하단 탭">
               <span class="tab active">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"></path><path d="M6 10v9h12v-9"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-house"></use></svg>
                 홈
               </span>
               <span class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"></path><path d="M2 8h20v4H2z"></path><path d="M12 8v12"></path><path d="M12 8S10 4 7.5 4 5 6 5 6s.5 2 3 2 4 0 4 0Z"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-gift"></use></svg>
                 혜택
               </span>
               <span class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 11l4 4 7-9"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-trending-up"></use></svg>
                 주식
               </span>
               <span class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-menu"></use></svg>
                 전체
               </span>
             </nav>
@@ -1553,35 +1638,35 @@
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn">←</div>
+              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title">누구에게 보낼까요?</div>
-              <div class="ic-btn right">×</div>
+              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 8px 16px 16px;">
               <div class="search-field">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
                 <input placeholder="이름, 전화번호 또는 계좌번호">
               </div>
               <p style="font-size: 13px; font-weight: 600; color: var(--tds-grey-600); margin: 18px 8px 6px;">자주 쓰는 친구</p>
               <div class="lrow" style="padding: 10px 8px;">
                 <div class="av">😊</div>
                 <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
-                <div class="right"><div class="arrow">›</div></div>
+                <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
               <div class="lrow" style="padding: 10px 8px;">
                 <div class="av av-blue">🧑‍💼</div>
                 <div class="body"><div class="ttl">김민준</div><div class="sub">국민 · 5678</div></div>
-                <div class="right"><div class="arrow">›</div></div>
+                <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
               <div class="lrow" style="padding: 10px 8px;">
                 <div class="av av-warm">🎂</div>
                 <div class="body"><div class="ttl">이서연</div><div class="sub">신한 · 9012</div></div>
-                <div class="right"><div class="arrow">›</div></div>
+                <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
               <div class="lrow" style="padding: 10px 8px;">
                 <div class="av av-grey">🐶</div>
                 <div class="body"><div class="ttl">박지호</div><div class="sub">카카오뱅크 · 3456</div></div>
-                <div class="right"><div class="arrow">›</div></div>
+                <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
             </div>
           </div>
@@ -1592,9 +1677,9 @@
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn">←</div>
+              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title" style="opacity: 0;">.</div>
-              <div class="ic-btn right">×</div>
+              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 4px 20px 8px;">
               <p class="amt-screen-eyebrow">엄마 · 토스뱅크 1234</p>
@@ -1618,7 +1703,7 @@
                 <button class="key">9</button>
                 <button class="key">00</button>
                 <button class="key">0</button>
-                <button class="key" aria-label="지우기">⌫</button>
+                <button class="key" aria-label="지우기"><svg class="lu" aria-hidden="true"><use href="#lu-delete"></use></svg></button>
               </div>
             </div>
             <div class="bottom-cta-wrap">
@@ -1633,9 +1718,9 @@
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn">←</div>
+              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title" style="opacity: 0;">.</div>
-              <div class="ic-btn right">×</div>
+              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 8px 24px 16px;">
               <p class="confirm-head">엄마님께<br>120,000원을 보낼까요?</p>
@@ -1664,7 +1749,7 @@
             <div class="content" style="padding: 0;">
               <div class="done-stage">
                 <div class="done-check">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"></path></svg><template data-theme-variant="dark" data-theme-op="swap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--tds-near-black)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"></path></svg></template>
+                  <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
                 </div>
                 <p class="done-title">송금 완료</p>
                 <p class="done-sub num-tab">엄마님께 120,000원을<br>보냈어요</p>
@@ -1719,8 +1804,8 @@
         <p class="pv-label">TEXT-BUTTON · 인라인 링크 위계 · default / neutral / disabled</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
-          <button class="text-btn" type="button">전체보기 <span class="chev">›</span></button>
-          <button class="text-btn neutral" type="button">접기 <span class="chev">›</span></button>
+          <button class="text-btn" type="button">전체보기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
+          <button class="text-btn neutral" type="button">접기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
           <button class="text-btn danger" type="button">연결 해제</button>
           <button class="text-btn is-disabled" type="button" aria-disabled="true">더 불러올 수 없어요</button>
         </div>
@@ -1741,7 +1826,7 @@
         <p class="pv-label">LIST-FOOTER</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
-            <button class="list-footer" type="button">더보기 <span class="chev">›</span></button>
+            <button class="list-footer" type="button">더보기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
           </div>
         </div>
       </div>
@@ -1778,13 +1863,13 @@
         <div class="pv-stage pv-stage--stack">
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="search-field">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
               <input placeholder="검색어를 입력해주세요">
             </div>
             <div class="search-field focus">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
               <input value="토스뱅크">
-              <div class="clear-x">×</div>
+              <div class="clear-x" role="img" aria-label="지우기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
           </div>
         </div>
@@ -1821,7 +1906,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="menu-pop">
-              <div class="mi active">최신순 <span class="ck">✓</span></div>
+              <div class="mi active">최신순 <span class="ck"><svg class="lu" role="img" aria-label="선택됨"><use href="#lu-check"></use></svg></span></div>
               <div class="mi">가나다순</div>
               <div class="mi">금액순</div>
             </div>
@@ -1865,8 +1950,8 @@
           <span class="chip active">입금</span>
           <span class="chip">출금</span>
           <span class="chip">자동이체</span>
-          <span class="chip brand">+ 카테고리 추가</span>
-          <span class="chip active">엄마 <span class="x">×</span></span>
+          <span class="chip brand"><svg class="lu" aria-hidden="true"><use href="#lu-plus"></use></svg> 카테고리 추가</span>
+          <span class="chip active">엄마 <span class="x" role="img" aria-label="삭제"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></span></span>
         </div>
         </div>
       </div>
@@ -1876,7 +1961,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="chip-row" style="overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px;">
             <span class="chip active">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m5 12 5 5L20 7"></path></svg>
+              <svg class="lu" style="--lu-w: 2; font-size: 14px" aria-hidden="true"><use href="#lu-check"></use></svg>
               전체
             </span>
             <span class="chip">결제</span>
@@ -1908,7 +1993,7 @@
             </label>
             <label class="ctrl-line">
               <span class="tds-check on" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
               </span>
               <span>토스 서비스 이용약관에 동의해요</span>
             </label>
@@ -1932,14 +2017,14 @@
             <label class="ctrl-line">
               <input class="ctrl-input" type="checkbox" checked="">
               <span class="tds-check" aria-hidden="true" data-pv-mark>
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
               </span>
               <span>토스 서비스 이용약관에 동의해요</span>
             </label>
             <label class="ctrl-line">
               <input class="ctrl-input" type="checkbox">
               <span class="tds-check" aria-hidden="true" data-pv-mark>
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
               </span>
               <span>마케팅 정보 수신에 동의해요 (선택)</span>
             </label>
@@ -1990,7 +2075,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="nav-ait">
-              <span class="nav-back">‹</span>
+              <span class="nav-back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-left"></use></svg></span>
               <span class="nav-title">미니앱 홈</span>
               <span class="host"><img src="/logos/toss.webp" alt="">토스 안에서 실행 중</span>
             </div>
@@ -2008,7 +2093,7 @@
         <div class="listcard">
           <div class="list-header">
             <h3>최근 거래 내역</h3>
-            <a href="#">전체보기 ›</a>
+            <a href="#">전체보기 <svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></a>
           </div>
           <p class="catalog-dummy">아래 거래 내역의 이름·가맹점명·계좌·금액·시각은 모두 레이아웃 시연용 더미 데이터이며, 실제 거래가 아닙니다.</p>
           <div class="lrow">
@@ -2029,7 +2114,7 @@
           <div class="lrow">
             <div class="av av-warm">🏷️</div>
             <div class="body"><div class="ttl">정기적금 자동이체</div><div class="sub">매월 25일</div></div>
-            <div class="right"><div class="arrow">›</div></div>
+            <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
           </div>
         </div>
         </div>
@@ -2152,9 +2237,9 @@
               </div>
               <p class="p-body">오늘 코스피가 2,650선을 회복했어요. 관심 종목 알림을 켜두면 변동을 바로 받아볼 수 있어요.</p>
               <div class="p-react">
-                <span class="rx on">♥ 128</span>
-                <span class="rx">💬 24</span>
-                <span class="rx">↗ 공유</span>
+                <span class="rx on"><svg class="lu on" role="img" aria-label="좋아요"><use href="#lu-heart"></use></svg> 128</span>
+                <span class="rx"><svg class="lu" role="img" aria-label="댓글"><use href="#lu-message-circle"></use></svg> 24</span>
+                <span class="rx"><svg class="lu" aria-hidden="true"><use href="#lu-share"></use></svg> 공유</span>
               </div>
             </div>
           </div>
@@ -2213,17 +2298,17 @@
                 <div class="opt">
                   <div class="ic-circle">📱</div>
                   <div class="name">연락처로 보내기</div>
-                  <div class="ar">›</div>
+                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
                 </div>
                 <div class="opt">
                   <div class="ic-circle">🏦</div>
                   <div class="name">계좌번호로 보내기</div>
-                  <div class="ar">›</div>
+                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
                 </div>
                 <div class="opt">
                   <div class="ic-circle">📷</div>
                   <div class="name">QR로 보내기</div>
-                  <div class="ar">›</div>
+                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
                 </div>
               </div>
             </div>
@@ -2256,7 +2341,7 @@
         <p class="pv-label"><span data-theme-text="">TOAST · grey-900 surface + 흰 라벨</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">TOAST · grey-200 surface + 밝은 라벨 (다크)</span></template></p>
         <div class="pv-stage pv-stage--stack">
             <div class="toast">
-              <div class="ic">✓</div>
+              <div class="ic"><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></div>
               <div class="txt">송금이 완료되었어요</div>
             </div>
         </div>
@@ -2290,7 +2375,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="pstep">
-              <span class="node done">✓</span>
+              <span class="node done"><svg class="lu" role="img" aria-label="완료"><use href="#lu-check"></use></svg></span>
               <span class="seg done"></span>
               <span class="node active">2</span>
               <span class="seg"></span>
