@@ -92,6 +92,21 @@ Body prose is Korean editorial register: ending with ~다, no honorifics, no mar
 
 A tagline line that fails any of the three is a `block` issue whatever the score.
 
+## Item 6 — Omitted colours (no points)
+
+`omitted_colours_path` lists the items of research.md's colour and component sections that have a hex colour the draft writes nowhere. The list is a lead, not a defect: some colours were left out on purpose. It is also not whole: a colour the draft has in any one place is not listed, so a common one such as white, left out of one component, does not show, and neither does a missing size.
+
+Give every item one verdict in `omitted_colours`, with the reason:
+
+- **`carry`**: the entry should have the colour. It belongs to a component or a role the draft documents or should document, and nothing says to leave it out. Add a `warn` issue with the section and the colour in `fix`.
+- **`leave out`**: a decision at `decisions_path`, a note in research.md (서술만) or the entry's scope keeps it out. Add a `warn` issue whose `fix` asks for a bullet under `## Known Gaps` in the form stitch-format.md gives (`싣지 않은 색:`), so that the entry says so and a later round does not list it.
+
+One issue may hold every colour that shares a reason. When an item's colours part ways, give one verdict for each group. Read the item's `text` first: a number that is no colour there (an issue or a document number such as `#762`, listed as `#776622`) is `leave out` with that reason and no issue. A colour with no row in a colour table that says a colour it lacks is not used is `leave out` without an issue: the draft may not write it, under `## Known Gaps` either, so every round lists it again.
+
+The list skips a colour the draft already gives in a `싣지 않은 색:` bullet. Read those bullets too, and add a `warn` issue for one whose reason neither `decisions_path`, research.md nor the entry's scope supports.
+
+A verdict takes no points and is never a `block` by itself. A colour that also breaks a rule of another item, such as a published role layer the draft lacks (Item 3) or an approved decision it goes against (Item 4), is raised there as that item says.
+
 ## Output JSON shape
 
 ```json
@@ -109,8 +124,11 @@ A tagline line that fails any of the three is a `block` issue whatever the score
   "issues": [
     {"severity": "warn", "section": "Components", "fix": "Replace 'rounded' with a concrete radius value (e.g. `12px`) consistent with `## Rounded`."}
   ],
+  "omitted_colours": [
+    {"line": 41, "item": "앱 VIP 칩", "colours": ["#884CAD"], "verdict": "leave out", "reason": "승인된 결정이 앱 값은 면 색만 싣는다고 정했다."}
+  ],
   "verdict": "Pass with one minor warning. Components section should align radius vocabulary with the Rounded section."
 }
 ```
 
-`passed = score >= 8 && issues.every(i => i.severity !== "block")`. Reviewer must include all 5 rubric items even if 0 pts. `issues[].severity` is `block` (the round does not pass while one is listed, whatever the score) or `warn` (should fix but not blocking).
+`passed = score >= 8 && issues.every(i => i.severity !== "block")`. Reviewer must include all 5 scored rubric items even if 0 pts; Item 6 has no row in `rubric`. `omitted_colours` has every item of the list, its `line` and `item` copied from there, and is `[]` when the list is empty. `issues[].severity` is `block` (the round does not pass while one is listed, whatever the score) or `warn` (should fix but not blocking).

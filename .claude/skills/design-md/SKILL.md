@@ -27,8 +27,7 @@ This skill builds a complete catalog entry through a pipeline of specialized sub
                                   preview-html-author ⇄ preview-html-reviewer (loop ≤3, non-blocking;
                                                           machine gate + render observation (contrast,
                                                           page and cell overflow, drawn values) before each review;
-                                                          BUILD_OG confirmed before the first render observation;
-                                                          a rerun of Stage 8 rebuilds it and confirms it again)
+                                                          Stage 11 confirms BUILD_OG)
                                                           ↓
                                                    [WRITE_PREVIEW]
                                                           ↓
@@ -216,7 +215,16 @@ cd "${repo_root}" && pnpm validate:draft .claude/cache/design-md/{slug}/draft.md
 
 ### 6b. Dispatch design-md-reviewer
 
-Via `Agent` with `subagent_type: "design-md-reviewer"`. Pass:
+First list the hex colours of research.md's `## Color tokens` and `## Components` that this draft does not have, anew for every dispatch. An empty list is a good result, and a full one blocks nothing: the reviewer judges each item. A non-zero exit means there is no list: fix what the message names and run it again.
+
+```bash
+cd "${repo_root}" && pnpm list:omitted-colours \
+  "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/draft.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/omitted-colours-{N}.json"
+```
+
+Then, via `Agent` with `subagent_type: "design-md-reviewer"`. Pass:
 
 ```
 Score the draft.md at {cache_dir}/draft.md against the rubric.
@@ -232,6 +240,7 @@ content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
 machine_report_path: {cache_dir}/review-machine-{N}.json
+omitted_colours_path: {cache_dir}/omitted-colours-{N}.json
 iteration_n: {N}
 output_path: {cache_dir}/review-{N}.json
 
@@ -243,7 +252,8 @@ The machine report has already verified the deterministically checkable items
 re-verify those — spend your review on judgment items: Brand fidelity semantics
 against research.md, Voice/tone with the tagline line's three checks,
 cross-section token contradictions, the colour values against
-oklch_table_path (rubric Item 3), and the approved decisions at decisions_path.
+oklch_table_path (rubric Item 3), the approved decisions at decisions_path, and
+a verdict on each item at omitted_colours_path (rubric Item 6).
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
@@ -291,7 +301,7 @@ After approval, first clear the exit status an earlier OG build left, so a pass 
    cd "${repo_root}" && { pnpm build:og > .claude/cache/design-md/{slug}/og-build.log 2>&1; echo $? > .claude/cache/design-md/{slug}/og-build.exit; }
    ```
 
-   The build reads `services/*.md`, the logo Stage 4a placed and fonts from `node_modules`, none of which Stage 9 writes, so it runs beside the start of Stage 9: the preview author's passes and the 9a2 machine gate (with any machine retries it sends back to the author) up to the first 9a3, which waits for the build before it measures. The reviewer (9b) runs only after that measurement, so it never overlaps the build. Do not wait for it here. Stage 11 confirms it, at the points that stage names.
+   The build reads `services/*.md`, the logo Stage 4a placed and fonts from `node_modules`, none of which Stage 9 writes, so it runs beside the start of Stage 9: the preview author's passes and the 9a2 machine gate (with any machine retries it sends back to the author). Do not wait for it here: Stage 11 does.
 
 If the `cp` itself fails (filesystem error), surface the error and route back to the checkpoint.
 
@@ -355,7 +365,7 @@ Read `.claude/skills/design-md/references/stage-9-observe-and-review.md` now and
 
 ## Stage 10 — Write previews to public/
 
-**Stage 11** has to have passed, for the build Stage 8 last started, before this stage runs any test. It normally has, at the first 9a3 after that build started; a run that reaches this stage without that pass, by any path (resumed past that point, or sent back through Stage 8 without a 9a3 since), runs it now.
+Run **Stage 11** first.
 
 ```bash
 mkdir -p ${repo_root}/public/preview/{slug}
@@ -415,7 +425,7 @@ One more: when `preview.html` carries shapes from `{cache_dir}/art/`, the operat
 
 ## Stage 11 — Confirm OG image
 
-Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test. Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. Once it has passed for the build Stage 8 last started, later points have nothing to wait for. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
+Stage 8 started the build in the background. This stage waits for it and judges it, and it runs where it is first needed rather than at this position: before the first Stage 9a3 measurement, and in any case before Stage 10 runs its first test (a run can reach Stage 10 without a 9a3 since that build started, such as a resumed one). Both of those load the CPU as the build does (a registration test has timed out under that load), and a failed build has to surface before Stage 10, not after it. The reviewer (9b) runs after that measurement, so it never overlaps the build. Once it has passed for the build Stage 8 last started, later points have nothing to wait for: go on from there. When a later check sends the run back and Stage 8 runs again (Stage 10's `LOGO_MISSING_MD` re-runs Stage 6a, for one), step 4 starts a fresh build, and this stage has to pass again for that build before the next Stage 9a3 measurement and before Stage 10 runs a test.
 
 Read `.claude/skills/design-md/references/stage-11-og.md` now and follow it: it holds how to read the build status, the error path and what a cancel leaves behind.
 
@@ -463,7 +473,7 @@ Pairs that read each other's results run in order. The places in this table run 
 | Place | What runs at the same time | Condition |
 | --- | --- | --- |
 | Stage 4b and Stage 4b2 | The docs-site crawl and the screen collection | The usage terms check has ended with exit 0, and Stage 4a's takedown check and the browser check finish first. Both finish before Stage 4c. |
-| Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate, up to the first Stage 9a3 | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. Stage 11 confirms it before the first Stage 9a3 measurement and before Stage 10 runs a test, so the reviewer (Stage 9b), which runs after that measurement, never overlaps it. A rerun of Stage 8 starts a fresh build, which Stage 11 confirms again at the same points. |
+| Stage 8 to Stage 9a3 | The OG image build (Stage 8 step 4) beside the preview author and the Stage 9a2 machine gate | It starts only after `pnpm tokens:build` has passed; a sidecar with zero tokens goes back to Stage 6 and starts nothing. The opening of Stage 11 says when it is confirmed. |
 | Stage 12 | The `llms.txt` request (step 10) beside the browser steps 4 to 9 | The request needs only the server. Its output is read before step 12 stops the server. |
 
 These stay in order, each for the reason given:
