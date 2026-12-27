@@ -849,11 +849,13 @@ SOFTWARE.
       align-items: center;
     }
     .pgdot {
+      /* 규격의 16 은 점을 담는 칸이고, 보이는 원은 12 다 */
       width: 16px; height: 16px;
+      border: 2px solid transparent;
       border-radius: 50%;
-      background: var(--pgdot-bg);
+      background: var(--pgdot-bg) padding-box;
     }
-    .pgdot.is-active { background: var(--gray-01); }
+    .pgdot.is-active { background-color: var(--gray-01); }
     /* Loading spinner */
     .spinner {
       width: 60px; height: 60px;
