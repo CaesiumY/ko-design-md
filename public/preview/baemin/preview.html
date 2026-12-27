@@ -170,6 +170,7 @@ SOFTWARE.
     --bm-badge-new-bg: var(--bm-pink);
     --bm-toast-bg: var(--bm-bg-inverse);
     --bm-ad-label-fg: var(--bm-fg-3);
+    --bm-ad-banner-line: oklch(0.18 0 0);
 
     /* 틀 변수(frame.css). 구역 제목과 이름표는 도현체로 그린다. 도현체는 400 한 벌이라 제목 굵기도 400 */
     --pv-font: var(--bm-display-bold);
@@ -506,13 +507,14 @@ SOFTWARE.
     justify-content: center;
     overflow: hidden;
   }
-  .cat-circle svg { width: 36px; height: 36px; }
+  .cat-circle svg { width: 58%; height: auto; }
   .cat-label {
     font-size: 12px;
     color: var(--bm-fg-1);
     font-weight: 500;
     text-align: center;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
   /* ============ PRODUCT CARD ============ */
@@ -691,8 +693,9 @@ SOFTWARE.
   .btn-mint:active { background: var(--bm-primary-hover); color: var(--bm-on-primary); }
   .btn-ghost   { background: transparent; color: var(--bm-fg-1); border: 1.5px solid var(--bm-border-2); }
   /* On color-fill backgrounds (e.g. hero mint), invert ghost to a solid white pill +
-     near-black text so it reads against the primary CTA. Stays the same in dark mode —
-     ad/hero surfaces keep their colored fill regardless of theme. */
+     near-black text so it reads against the near-black primary CTA. Both stay the same in
+     dark mode — ad/hero surfaces keep their colored fill regardless of theme. */
+  .btn-primary--on-primary { background: oklch(0.18 0 0); color: oklch(1 0 0); }
   .btn-ghost--on-primary { background: oklch(1 0 0); border-color: oklch(1 0 0); color: oklch(0.18 0 0); }
   .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
 
@@ -1070,8 +1073,9 @@ SOFTWARE.
   }
   .ad-banner-dark {
     background: oklch(0.18 0 0); color: oklch(1 0 0);
+    border: 1px solid var(--bm-ad-banner-line);
     margin: 16px;
-    padding: 14px 16px;
+    padding: 13px 15px;
     border-radius: 12px;
     display: flex; justify-content: space-between; align-items: center;
     gap: 12px;
@@ -1109,7 +1113,7 @@ SOFTWARE.
   @media (max-width: 880px) {
     .hero-inner { grid-template-columns: minmax(0, 1fr); }
     .hero-illust { display: none; }
-    .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+    .cat-grid { gap: 14px 8px; }
   }
   @media (max-width: 420px) {
     .service-cards { gap: 6px; }
@@ -1197,6 +1201,7 @@ SOFTWARE.
     --bm-badge-new-bg: oklch(0.66 0.24 4);
     --bm-toast-bg: oklch(0.18 0 0);
     --bm-ad-label-fg: oklch(0.62 0 0);
+    --bm-ad-banner-line: var(--bm-border-2);
   }
 [data-theme="dark"] {
     --background:         var(--bm-bg-page);
@@ -1250,8 +1255,8 @@ SOFTWARE.
       </h1>
       <p class="hero-sub">오늘도 가장 앞서 뜨겁게 달립니다.</p>
       <div class="hero-cta-row">
-        <button class="btn btn-primary">단골메뉴 바로 주문하기 ›</button>
-        <button class="btn btn-ghost btn-ghost--on-primary">등급별 혜택 ›</button>
+        <button type="button" class="btn btn-primary btn-primary--on-primary">단골메뉴 바로 주문하기 ›</button>
+        <button type="button" class="btn btn-ghost btn-ghost--on-primary">등급별 혜택 ›</button>
       </div>
     </div>
     <div class="hero-illust">
@@ -1335,7 +1340,7 @@ SOFTWARE.
               <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">배달 <em>99+</em></button>
               <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">포장 <em>99+</em></button>
               <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">B마트 <em>6</em></button>
-              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">배민스</button>
+              <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">배민스토어</button>
             </nav>
 
             <div class="filter-chip-row">
@@ -1365,10 +1370,14 @@ SOFTWARE.
               <p class="ad-text">쉿~ 고객님은 <strong>배달팁이 무료!</strong></p>
               <span class="ad-character" aria-hidden="true">
                 <svg viewBox="0 0 88 60" fill="none" stroke="oklch(0.18 0 0)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="22" y="6" width="44" height="28" rx="6" fill="oklch(0.93 0.20 100)"></rect>
-                  <text x="44" y="19" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">배달팁</text>
-                  <text x="44" y="30" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">무료</text>
-                  <path d="M12 40 C 18 52, 38 54, 56 48 L 62 58 L 20 58 Z" fill="oklch(0.93 0.20 100)"></path>
+                  <path d="M32 61V44a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v17z" fill="oklch(0.93 0.20 100)"></path>
+                  <rect x="20" y="1" width="48" height="33" rx="6" fill="oklch(0.93 0.20 100)"></rect>
+                  <text x="44" y="13" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">배달팁</text>
+                  <text x="44" y="24" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="oklch(0.18 0 0)" stroke="none">무료</text>
+                  <rect x="30" y="28" width="7" height="17" rx="3.5" fill="oklch(0.93 0.20 100)"></rect>
+                  <rect x="37" y="28" width="7" height="18" rx="3.5" fill="oklch(0.93 0.20 100)"></rect>
+                  <rect x="44" y="28" width="7" height="18" rx="3.5" fill="oklch(0.93 0.20 100)"></rect>
+                  <rect x="51" y="28" width="7" height="17" rx="3.5" fill="oklch(0.93 0.20 100)"></rect>
                 </svg>
               </span>
             </div>

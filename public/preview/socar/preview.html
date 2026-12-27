@@ -372,7 +372,8 @@ SOFTWARE.
     }
 
     .screen {
-      position: relative;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
       min-height: 638px;
       border-radius: 30px;
@@ -450,10 +451,12 @@ SOFTWARE.
       cursor: pointer;
     }
 
+    .sf-icon-button.bell .sf-badge-dot { top: 8px; right: 9px; }
     .sf-icon-button.bell { position: relative; }
 
     .screen-content {
-      padding: 18px 16px 92px;
+      flex: 1;
+      padding: 18px 16px 16px;
     }
 
     .screen-eyebrow {
@@ -485,11 +488,11 @@ SOFTWARE.
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 34px;
-      padding: 0 13px;
+      height: 36px;
+      padding: 0 12px;
       border: 1px solid var(--sf-border-regular);
       border-radius: 50px;
-      color: var(--sf-text-primary);
+      color: var(--sf-text-secondary);
       background: var(--sf-white);
       /* SOCAR title4: 13 / 20 / 600 */
       font-size: 13px;
@@ -558,7 +561,7 @@ SOFTWARE.
       margin-top: 16px;
       border: 1px solid var(--sf-border-regular);
       border-radius: 16px;
-      background: linear-gradient(0deg, var(--sf-gray-100) 0%, var(--sf-gray-50) 100%);
+      background: var(--sf-gray-50);
       overflow: hidden;
     }
 
@@ -651,12 +654,8 @@ SOFTWARE.
     .sf-tag.discount { color: var(--sf-status-negative-regular); background: var(--sf-status-negative-weak); }
     .sf-tag.info { color: var(--sf-primary-regular); background: var(--sf-status-information-weak); }
 
-    /* SOCAR snackbar pinned in the screen */
+    /* SOCAR snackbar */
     .screen-snackbar {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 78px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -673,14 +672,13 @@ SOFTWARE.
     .screen-snackbar .snack-msg .ico { font-size: 16px; }
     .screen-snackbar b { color: oklch(0.781 0.150 257); font-size: 13px; font-weight: 600; }
 
+    .screen > .screen-snackbar { margin: 0 14px 14px; }
+
     /* Bottom CTA inside the screen */
     .screen-cta {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 20px 16px 16px;
-      background: linear-gradient(to top, var(--sf-white) 72%, oklch(1 0 0 / 0));
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--sf-divider-regular);
+      background: var(--sf-white);
     }
 
     .screen-cta .sf-action { width: 100%; }
@@ -1776,13 +1774,13 @@ SOFTWARE.
                     <div class="schedule-card">
                       <div class="schedule-slot">
                         <span class="slot-label">대여</span>
-                        <span class="slot-value">5월 24일 (토)</span>
+                        <span class="slot-value">5월 23일 (목)</span>
                         <span class="slot-time">오전 10:00</span>
                       </div>
                       <div class="schedule-divider"></div>
                       <div class="schedule-slot">
                         <span class="slot-label">반납</span>
-                        <span class="slot-value">5월 25일 (일)</span>
+                        <span class="slot-value">5월 25일 (토)</span>
                         <span class="slot-time">오후 6:00</span>
                       </div>
                     </div>
@@ -1949,7 +1947,9 @@ SOFTWARE.
               <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
               <span class="cal-day mute">28</span><span class="cal-day mute">29</span><span class="cal-day mute">30</span><span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span>
               <span class="cal-day">5</span><span class="cal-day">6</span><span class="cal-day">7</span><span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span>
-              <span class="cal-day range-start"><span>24</span></span><span class="cal-day range">25</span><span class="cal-day range-end end-cap"><span>26</span></span><span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span>
+              <span class="cal-day">12</span><span class="cal-day">13</span><span class="cal-day">14</span><span class="cal-day">15</span><span class="cal-day">16</span><span class="cal-day">17</span><span class="cal-day">18</span>
+              <span class="cal-day">19</span><span class="cal-day">20</span><span class="cal-day">21</span><span class="cal-day">22</span><span class="cal-day range-start"><span>23</span></span><span class="cal-day range">24</span><span class="cal-day range-end end-cap"><span>25</span></span>
+              <span class="cal-day">26</span><span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span><span class="cal-day">31</span><span class="cal-day mute">1</span>
             </div>
           </div>
           <div class="time-wheel">
@@ -2323,11 +2323,11 @@ SOFTWARE.
         <p class="pv-label">Snackbar — transient bottom toast</p>
         <div class="pv-stage pv-stage--stack">
           <div class="snack-pair">
-            <div class="screen-snackbar" style="position:static;">
+            <div class="screen-snackbar">
               <span class="snack-msg"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>쿠폰이 적용되었어요</span>
               <b>실행 취소</b>
             </div>
-            <div class="screen-snackbar" style="position:static;">
+            <div class="screen-snackbar">
               <span>쏘카존 위치를 클립보드에 복사했습니다</span>
               <b>지도 열기</b>
             </div>
