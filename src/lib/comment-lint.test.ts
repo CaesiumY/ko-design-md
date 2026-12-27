@@ -68,6 +68,7 @@ describe("lintComments", () => {
     ["It's used to build, and the list isn't used to sort.", []],
     ["They're used to it, and they aren’t used to that.", []],
     ["Is the list used to build the page?", []],
+    ["The reader gets used to it.", []],
     // A phrase in backticks, and a present limit.
     ["The list holds `no longer` and `used to`.", []],
     ["A reader that wants any more bytes asks again.", []],
