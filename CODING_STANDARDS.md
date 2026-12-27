@@ -66,6 +66,7 @@ diff 가 다룬 입력만 보지 않는다. **그 판정의 전제를 깨는 입
   저장소 안의 글을 읽는 검사에도 건다. 영어 문구를 찾는 패턴이면 아래 문장 꼴 가운데 그 문구가 놓일 수 있는 꼴도 표에
   있는가.
   - be 동사와 문구 사이에 낀 부사(`is often used to`)
+  - 현재완료(`has been used to`)
   - 줄임 꼴(`isn't`, `It's`, `They're`)
   - 소유격 `'s`(`The app's old loader used to retry`)
   - be 동사와 문구 사이나 be 동사 자리에 들어온 주어 대명사와 과거 동사(`is what we used to`, `was often used to`)

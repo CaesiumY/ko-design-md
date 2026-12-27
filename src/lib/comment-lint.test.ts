@@ -35,72 +35,86 @@ describe("lintComments", () => {
     ])
   })
 
-  it("blocks the past-tense phrases that tell a story", () => {
-    const source = [
-      "// This used to list two types.",
-      "/* The parser no longer reads tabs,",
-      " * and Previously it did. */",
-      "// 이전에는 두 곳에서 읽었다.",
-      "// 기존에는 표가 없었고, 원래는 한 줄이었다.",
-      "// 이전엔 달랐고 예전엔 표가 없었다.",
-    ].join("\n")
-    expect(lintComments("a.ts", source)).toEqual([
-      { line: 1, reason: "past-tense phrase: used to" },
-      { line: 2, reason: "past-tense phrase: no longer" },
-      { line: 3, reason: "past-tense phrase: Previously" },
-      { line: 4, reason: "past-tense phrase: 이전에는" },
-      { line: 5, reason: "past-tense phrase: 기존에는" },
-      { line: 5, reason: "past-tense phrase: 원래는" },
-      { line: 6, reason: "past-tense phrase: 이전엔" },
-      { line: 6, reason: "past-tense phrase: 예전엔" },
-    ])
+  // The phrases each comment is reported for; none means it passes.
+  it.each<[comment: string, phrases: Array<string>]>([
+    // Every phrase on the list, telling a past story.
+    ["This used to list two types.", ["used to"]],
+    ["The parser no longer reads tabs.", ["no longer"]],
+    ["Previously it did.", ["Previously"]],
+    ["Formerly a list of two.", ["Formerly"]],
+    ["이전에는 두 곳에서 읽었다.", ["이전에는"]],
+    ["예전에는 두 곳에서 읽었다.", ["예전에는"]],
+    ["이전엔 달랐고 예전엔 표가 없었다.", ["이전엔", "예전엔"]],
+    ["기존에는 표가 없었고, 원래는 한 줄이었다.", ["기존에는", "원래는"]],
+    ["The app's old loader used to retry.", ["used to"]],
+    ["This is how it used to work.", ["used to"]],
+    ["It is what we used to do.", ["used to"]],
+    ["It's what we used to do.", ["used to"]],
+    ["It is what I used to do.", ["used to"]],
+    ["It is what they used to do.", ["used to"]],
+    ["It is what he used to do.", ["used to"]],
+    ["It is what she used to do.", ["used to"]],
+    // A past passive.
+    ["The flag was used to gate the path.", ["used to"]],
+    ["The flag was often used to gate the path.", ["used to"]],
+    ["The key is what was used to sign it.", ["used to"]],
+    ["The keys are what were used to sign it.", ["used to"]],
+    // A present or present-perfect passive.
+    ["The length is used to spot an empty shell page.", []],
+    ["It has been used to build the page.", []],
+    ["It is also used to\nsize the cache.", []],
+    ["It is often used to build the page.", []],
+    ["It is still used to size the cache.", []],
+    ["They are both used to pick a font.", []],
+    ["It is now used to gate the path.", []],
+    ["It is only ever used to warm the cache.", []],
+    ["The flag is heavily used to gate the path.", []],
+    ["It's used to build, and the list isn't used to sort.", []],
+    ["They're used to it, and they aren’t used to that.", []],
+    ["Is the list used to build the page?", []],
+    ["The reader gets used to it.", []],
+    ["The reader can get used to it.", []],
+    ["It can be used to build the page.", []],
+    ["They have been used to build the page.", []],
+    // A phrase in backticks, and a present limit.
+    ["The list holds `no longer` and `used to`.", []],
+    ["A reader that wants any more bytes asks again.", []],
+    ["The buffer can't shrink anymore.", []],
+    ["글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.", []],
+    // Past stories that pass, as `PAST_TENSE` says.
+    ["This is what used to happen when the page loads.", []],
+    ["This is what users used to do.", []],
+    ["The flag was being used to gate the path.", []],
+    ["The old loader used\nto retry.", []],
+    // Present-tense forms that are reported, as `PAST_TENSE` says.
+    ["Why is it used to build the page?", ["used to"]],
+    ["Are you used to it?", ["used to"]],
+    ["the dependency used to build", ["used to"]],
+    ["I am used to it.", ["used to"]],
+    ["It has got used to the page.", ["used to"]],
+    ["It's often used to build the page.", ["used to"]],
+    ["They've been used to build the page.", ["used to"]],
+    ["It has also been used to build the page.", ["used to"]],
+    ["It is, however, used to build the page.", ["used to"]],
+    ["It is (still) used to build the page.", ["used to"]],
+    ["It is not only often used to build the page.", ["used to"]],
+    ["The length is\nused to spot an empty shell page.", ["used to"]],
+    ["Restore the previously focused element.", ["previously"]],
+    ["렌더 이전에는 값이 없다.", ["이전에는"]],
+  ])("reads the past-tense phrases of %j as %j", (comment, phrases) => {
+    const source = comment.replace(/^/gm, "// ")
+    expect(lintComments("a.ts", source).map(({ reason }) => reason)).toEqual(
+      phrases.map((phrase) => `past-tense phrase: ${phrase}`)
+    )
   })
 
-  it("lets the passive 'is used to' and phrases in backticks pass", () => {
+  it("reports a phrase at its own line of a block comment", () => {
     const source =
-      "// The length is used to spot an empty shell page, and is also used to\n// size the cache. The list holds `no longer` and `used to`.\n// A reader that wants any more bytes asks again.\n"
-    expect(lintComments("a.ts", source)).toEqual([])
-  })
-
-  it("reads 'was used to' as a past story and 'has been used to' as a passive", () => {
-    const source =
-      "// The flag was used to gate the path.\n// It has been used to build the page.\n"
+      "/* The parser no longer reads tabs,\n * and Previously it did. */\n"
     expect(lintComments("a.ts", source)).toEqual([
-      { line: 1, reason: "past-tense phrase: used to" },
+      { line: 1, reason: "past-tense phrase: no longer" },
+      { line: 2, reason: "past-tense phrase: Previously" },
     ])
-  })
-
-  it("lets two words between 'is' and 'used to' pass, but not a past verb or a subject", () => {
-    const source = [
-      "// It is often used to build the page.",
-      "// It is still used to size the cache.",
-      "// They are both used to pick a font.",
-      "// It is now used to gate the path.",
-      "// It is only ever used to warm the cache.",
-      "// The flag is heavily used to gate the path.",
-      "// It's used to build, and the list isn't used to sort.",
-      "// They're used to it, and they aren’t used to that.",
-      "// This is what used to happen when the page loads.",
-      "// The flag was often used to gate the path.",
-      "// The key is what was used to sign it.",
-      "// It is what we used to do.",
-      "// This is how it used to work.",
-      "// The app's old loader used to retry.",
-      "",
-    ].join("\n")
-    expect(lintComments("a.ts", source)).toEqual([
-      { line: 10, reason: "past-tense phrase: used to" },
-      { line: 11, reason: "past-tense phrase: used to" },
-      { line: 12, reason: "past-tense phrase: used to" },
-      { line: 13, reason: "past-tense phrase: used to" },
-      { line: 14, reason: "past-tense phrase: used to" },
-    ])
-  })
-
-  it("lets a present limit pass, since it tells no story", () => {
-    const source =
-      "// The buffer can't shrink anymore.\n// 글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.\n"
-    expect(lintComments("a.ts", source)).toEqual([])
   })
 
   it("blocks a line over 100 characters that holds a comment", () => {
@@ -129,20 +143,6 @@ describe("lintComments", () => {
     expect(lintComments("a.ts", source)).toEqual([
       { line: 1, reason: "comment line over 100 characters: 107" },
       { line: 2, reason: "issue or PR number: #34" },
-    ])
-  })
-
-  it("still reports four present-tense forms the past-tense list catches", () => {
-    // Rewording clears these; the rules file and `PAST_TENSE` name them.
-    const source = [
-      "// Restore the previously focused element.",
-      "// 렌더 이전에는 값이 없다.",
-      "// the dependency used to build",
-      "// Why is it used to build the page?",
-      "// Are you used to it?",
-    ].join("\n")
-    expect(lintComments("a.ts", source).map(({ line }) => line)).toEqual([
-      1, 2, 3, 4, 5,
     ])
   })
 
