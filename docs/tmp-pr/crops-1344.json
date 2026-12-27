@@ -1,4 +1,0 @@
-{"bezier":[[".cell-body:has(> .cav)",0],[".tg-group",0],[".seg[role=group]",0],[".dl-head",0],[".cell-body:has(> .av-grp)",0],[".cell-body:has(> .av-grp)",1],[".cell-body:has(> .tooltip)",0],[".cell-body:has(> .tooltip)",2],[".field.focus",0]],
-"wanted":[[".ws-head",0],[".control-row",0],[".wtabs",0],[".table-scroll",0],[".chip-row",1]],
-"greeting":[["table:has(.tag-mb)",0],[".card-bd:has(.toast)",0],[".ta",0]],
-"remember":[[".cmty-grid",0],[".pv-cell:has(.dialog)",0]]}
