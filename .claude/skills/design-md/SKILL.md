@@ -216,7 +216,16 @@ cd "${repo_root}" && pnpm validate:draft .claude/cache/design-md/{slug}/draft.md
 
 ### 6b. Dispatch design-md-reviewer
 
-Via `Agent` with `subagent_type: "design-md-reviewer"`. Pass:
+First list the colours research.md has and this draft does not, anew for every dispatch. An empty list is a good result, and a full one blocks nothing: the reviewer judges each item. A non-zero exit means there is no list: fix what the message names and run it again.
+
+```bash
+cd "${repo_root}" && pnpm list:omitted-colours \
+  "${repo_root}/.claude/cache/design-md/{slug}/research.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/draft.md" \
+  "${repo_root}/.claude/cache/design-md/{slug}/omitted-colours-{N}.json"
+```
+
+Then, via `Agent` with `subagent_type: "design-md-reviewer"`. Pass:
 
 ```
 Score the draft.md at {cache_dir}/draft.md against the rubric.
@@ -232,6 +241,7 @@ content_types_path: {abs path}/src/lib/content-types.ts
 rubric_path: {abs path}/.claude/skills/design-md/references/rubric-design.md
 expected_logo_url: {logo_url}
 machine_report_path: {cache_dir}/review-machine-{N}.json
+omitted_colours_path: {cache_dir}/omitted-colours-{N}.json
 iteration_n: {N}
 output_path: {cache_dir}/review-{N}.json
 
@@ -243,7 +253,8 @@ The machine report has already verified the deterministically checkable items
 re-verify those — spend your review on judgment items: Brand fidelity semantics
 against research.md, Voice/tone with the tagline line's three checks,
 cross-section token contradictions, the colour values against
-oklch_table_path (rubric Item 3), and the approved decisions at decisions_path.
+oklch_table_path (rubric Item 3), the approved decisions at decisions_path, and
+a verdict on each item at omitted_colours_path (rubric Item 6).
 ```
 
 After return, `Read` `{cache_dir}/review-{N}.json`.
