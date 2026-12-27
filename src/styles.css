@@ -1,6 +1,11 @@
-@import "tailwindcss";
+@import "tailwindcss" source(".");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* Class names come only from src/, tests aside. Without this range Tailwind reads the whole
+   repository, so a word in a document or a test adds a class to the site's CSS, and
+   scripts/vercel-ignore-build.mjs could not skip deployments for those files. */
+@source not "./**/*.test.{ts,tsx}";
 
 /* The package CSS declares no font-display, which means auto: text is invisible for a
    block period (up to about 3s) while the file loads, then drawn in a system font.
