@@ -310,6 +310,14 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 로컬에서 돌리려면 `pnpm exec playwright install chromium` 이 선행이고, 종료 코드는 어긋남, 얇은 프리뷰, 페이지 넘침, 안 쓰는 글꼴 선언, 읽는 시점에 아직 `loading` 인 글꼴 3 · `--self-check` 의
 측정기 고장 1 · 인자 오류 2 다(정의는 `scripts/audit-contrast.ts`).
 
+**기준선 표에 행이 있는 프리뷰의 `preview.html` 을 고치면 push 전에 `pnpm audit:contrast --slug <슬러그>` 로 잰다.** 색을
+건드리지 않고 클래스나 감싸는 구조만 바꿔도 `measured` 를 비롯한 표의 수가 움직일 수 있고, 화면에서 요소 경로를 세는 것으로는
+미리 알 수 없다(행을 묶는 키는 `src/lib/contrast-report.ts` 의 `keyOf`). 찍힌 총계를 `docs/preview-contrast-baseline.md`
+「슬러그별 총계」의 그 항목 행들과 맞대고(막는 열은 그 절의 열 표에 있다), 막는 열이 다르면 고치기 전의 프리뷰도 같은 PC 에서 재어 이 수정이 움직인 것인지 가린다. 로컬
+수치는 참고이고, 표에 옮기는 값은 CI 의 것이다. 여러 프리뷰가 함께 부르는 `public/preview/_runtime/` 의 파일을 고치면
+`pnpm gate:contrast` 로 모두 재고, 실패하면 같은 방법으로 가린다. 브라우저가 없어 재지 못하면(의존성을 올리면 필요한 Chromium 판이 바뀔 수 있다) 에이전트는 세션 안에서 설치하지 않고
+사용자에게 위 설치 명령을 부탁한다. 그래도 재지 못하면 재지 않았다고 PR 본문에 적고 push 한 뒤 CI 의 `contrast` 잡에서 수를 본다.
+
 **총계 표를 갱신하는 PR 은 발행색 분류표와 보류 사유 표도 함께 다시 낸다** — 그 CI run 번호로
 `pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
 기록을 그 run 으로 다시 쓴다(어긋나면 `pnpm test` 가 막고, 실패 메시지가 이 명령을 가리킨다). 날짜가 붙은 자리(총계 문장의 날짜와 run, 재집계 날짜)는
