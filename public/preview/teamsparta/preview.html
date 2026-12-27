@@ -4,6 +4,52 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>팀스파르타 preview</title>
+<!-- Lucide (https://github.com/lucide-icons/lucide), modified: the stroke is 1.5 instead of 2
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
@@ -246,7 +292,8 @@
   .radio input:checked:hover::before { background: var(--radio-on-hover); }
   .cal { width: 280px; max-width: 100%; }
   .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: var(--text); font-size: 14px; font-weight: 800; }
-  .cal-nav { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 1px solid var(--cal-nav-border); border-radius: 50px; background: var(--cal-nav-bg); color: var(--text-2); font: inherit; font-size: 14px; line-height: 1; }
+  .cal-nav { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 1px solid var(--cal-nav-border); border-radius: 50px; background: var(--cal-nav-bg); color: var(--text-2); }
+  .cal-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .cal-nav:hover { background: var(--cal-nav-bg-hover); }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 0; }
   .cal-dow { padding: 4px 0; text-align: center; color: var(--text-2); font-size: 11px; }
@@ -434,6 +481,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">Dashboard Shell, Sidebar, topbar, course rows, progress</p>
+        <p class="catalog-dummy">아이콘은 대체 그림</p>
         <p class="catalog-dummy">학습 진도율·학습 시간·완료 강의 수·출석·과제 제출률과 '상위 12%' 같은 백분위, '찐한관리 ON' 같은 상태 표기, 마감 표기('오늘까지'·'3일 남음'), 라이브 세션 일정·코치 소개는 모두 레이아웃 시연용 더미 데이터이며, 실제 학습 기록·기능 상태·세션 편성이 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="dash">
@@ -566,7 +614,7 @@
         <p class="pv-label">calendar (크기 가정)</p>
         <div class="pv-stage">
           <div class="cal">
-            <div class="cal-head"><button class="cal-nav" type="button" aria-label="이전 달">‹</button><span>2026년 6월</span><button class="cal-nav" type="button" aria-label="다음 달">›</button></div>
+            <div class="cal-head"><button class="cal-nav" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><span>2026년 6월</span><button class="cal-nav" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
             <div class="cal-grid">
             <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
             <span></span>
