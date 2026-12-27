@@ -397,7 +397,8 @@ covered above are:
   `spec-unrecorded-limitation` with the exact findings, so the count to record is in its output.
 - **`COMPONENT_COUNTS`** (`src/lib/google-designmd-corpus.test.ts`) — whenever the frontmatter
   carries a `components:` map, which a new entry does as soon as one component has a value the map
-  admits (among the spec's eight properties, a quoted reference or one `px`/`em`/`rem` dimension —
+  admits (among the spec's eight properties, the value of the slot's representative part, as a quoted
+  reference or one `px`/`em`/`rem` dimension —
   `stitch-format.md`, "Component tokens in the frontmatter `components:` map").
   Exact count of its components.
 - **`DARK_OVERRIDE_RULES`** (`src/lib/dark-sheet-backlog.ts`) — only when the preview's dark writes
