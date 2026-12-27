@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>토스 preview</title>
-<!-- Lucide (https://github.com/lucide-icons/lucide), modified: stroke widths differ from the set
+<!-- Lucide (https://github.com/lucide-icons/lucide), modified: stroke widths differ from the set, house is filled
 
 ISC License
 
@@ -173,7 +173,7 @@ SOFTWARE.
     --tds-bg-inset: var(--tds-grey-50);
     --tds-line-row: var(--tds-grey-100);
     --tds-bg-canvas-clear: oklch(1 0 0 / 0);
-    --tds-line-key: var(--tds-grey-100);
+    --tds-bg-key-press: oklch(0.249 0.081 256 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.620 0.191 258 / 0.32);
 
     /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
@@ -1171,11 +1171,6 @@ SOFTWARE.
     letter-spacing: -0.005em;
     cursor: pointer;
   }
-  .home-quick-btns .qb.primary {
-    background: var(--tds-blue-500);
-    color: var(--tds-fg-on-fill);
-    border-color: var(--tds-blue-500);
-  }
 
   .phone .section-h {
     font-size: 16px;
@@ -1298,23 +1293,37 @@ SOFTWARE.
     font-family: inherit;
   }
 
+  /* 숫자판이 있는 화면에서는 하단 버튼이 숫자판 위에 붙고 가로를 꽉 채운다 */
+  .keypad-dock {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--tds-bg-canvas);
+  }
+  .phone .keypad-dock .bottom-cta { border-radius: 0; }
   .keypad-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid var(--tds-grey-200);
-    margin-top: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 10px 12px;
   }
   .keypad-grid .key {
-    height: 44px;
+    height: 64px;
     border: 0;
-    background: var(--tds-bg-canvas);
+    border-radius: 20px;
+    background: transparent;
     font-family: inherit;
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--tds-grey-900);
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--tds-grey-700);
+    display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    border-bottom: 1px solid var(--tds-line-key);
   }
+  .keypad-grid .key:active {
+    background: var(--tds-bg-key-press);
+    color: var(--tds-grey-800);
+    transform: scale(0.85);
+  }
+  /* Lucide 화살표는 상자 안에 여백이 있어, 상자를 키워야 TDS 의 20px 아이콘과 보이는 크기가 같다 */
+  .keypad-grid .key .lu { --lu-w: 2; font-size: 28px; }
 
   /* Confirm screen */
   .confirm-head {
@@ -1338,9 +1347,11 @@ SOFTWARE.
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 16px;
   }
-  .confirm-card .kv .k { font-size: 13px; font-weight: 500; color: var(--tds-grey-700); }
-  .confirm-card .kv .v { font-size: 14px; font-weight: 600; color: var(--tds-grey-900); letter-spacing: -0.005em; }
+  .confirm-card .kv .k { flex: none; font-size: 13px; font-weight: 500; color: var(--tds-grey-700); }
+  .confirm-card .kv .v { text-align: right; font-size: 14px; font-weight: 600; color: var(--tds-grey-900); letter-spacing: -0.005em; }
+  .confirm-card .kv .nb { display: inline-block; white-space: nowrap; }
   .confirm-card .kv .v.brand { color: var(--tds-blue-500); }
 
   /* Done screen */
@@ -1350,7 +1361,7 @@ SOFTWARE.
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0 24px;
+    padding: 0 24px 88px;
     text-align: center;
   }
   .done-check {
@@ -1368,19 +1379,20 @@ SOFTWARE.
     font-size: 22px;
     font-weight: 700;
     color: var(--tds-grey-900);
-    margin-top: 22px;
+    margin: 22px 0 0;
     letter-spacing: -0.015em;
   }
   .done-sub {
     font-size: 14px;
     font-weight: 500;
     color: var(--tds-grey-700);
-    margin-top: 8px;
+    margin: 8px 0 0;
     line-height: 1.5;
   }
   .done-illo {
-    margin-top: 18px;
-    font-size: 32px;
+    margin-top: 16px;
+    font-size: 48px;
+    line-height: 1;
   }
 
   /* 고르기 시연의 버튼과 직접 선택 줄 */
@@ -1492,7 +1504,7 @@ SOFTWARE.
     --tds-bg-inset: var(--tds-grey-100);
     --tds-line-row: var(--tds-grey-200);
     --tds-bg-canvas-clear: oklch(0.118 0.020 257 / 0);
-    --tds-line-key: var(--tds-grey-150);
+    --tds-bg-key-press: oklch(0.875 0.061 285 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.630 0.192 258 / 0.40);
   }
 [data-theme="dark"] .btn:hover { filter: brightness(1.08); }
@@ -1508,9 +1520,8 @@ SOFTWARE.
   <symbol id="lu-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
   <symbol id="lu-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
   <symbol id="lu-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
-  <symbol id="lu-delete" viewBox="0 0 24 24"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"></path><path d="m12 9 6 6"></path><path d="m18 9-6 6"></path></symbol>
   <symbol id="lu-gift" viewBox="0 0 24 24"><path d="M12 7v14"></path><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"></path><rect x="3" y="7" width="18" height="4" rx="1"></rect></symbol>
-  <symbol id="lu-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></symbol>
+  <symbol id="lu-house-fill" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8z"></path></symbol>
   <symbol id="lu-menu" viewBox="0 0 24 24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></symbol>
   <symbol id="lu-plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
   <symbol id="lu-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></symbol>
@@ -1579,14 +1590,14 @@ SOFTWARE.
                 <p class="balance num-tab">1,284,520<span class="unit">원</span></p>
                 <div class="home-quick-btns">
                   <button class="qb">채우기</button>
-                  <button class="qb primary">보내기</button>
+                  <button class="qb">보내기</button>
                 </div>
               </div>
 
               <p class="section-h">최근 송금</p>
               <div class="list-card">
                 <div class="lrow">
-                  <div class="av">😊</div>
+                  <div class="av av-grey">😊</div>
                   <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
                   <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
                 </div>
@@ -1606,7 +1617,7 @@ SOFTWARE.
             <!-- Floating Tab-Bar (홈 · 혜택 · 주식 · 전체) -->
             <nav class="tab-bar" aria-label="하단 탭">
               <span class="tab active">
-                <svg class="lu" aria-hidden="true"><use href="#lu-house"></use></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-house-fill"></use></svg>
                 홈
               </span>
               <span class="tab">
@@ -1646,7 +1657,7 @@ SOFTWARE.
               </div>
               <p style="font-size: 13px; font-weight: 600; color: var(--tds-grey-600); margin: 18px 8px 6px;">자주 쓰는 친구</p>
               <div class="lrow" style="padding: 10px 8px;">
-                <div class="av">😊</div>
+                <div class="av av-grey">😊</div>
                 <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
                 <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
@@ -1675,7 +1686,7 @@ SOFTWARE.
           <div class="phone">
             <div class="top-app-bar">
               <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
-              <div class="title" style="opacity: 0;">.</div>
+              <div class="title"></div>
               <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 4px 20px 8px;">
@@ -1688,24 +1699,23 @@ SOFTWARE.
                 <button class="qc">+10만</button>
                 <button class="qc">전액</button>
               </div>
-              <div class="keypad-grid">
-                <button class="key">1</button>
-                <button class="key">2</button>
-                <button class="key">3</button>
-                <button class="key">4</button>
-                <button class="key">5</button>
-                <button class="key">6</button>
-                <button class="key">7</button>
-                <button class="key">8</button>
-                <button class="key">9</button>
-                <button class="key">00</button>
-                <button class="key">0</button>
-                <button class="key" aria-label="지우기"><svg class="lu" aria-hidden="true"><use href="#lu-delete"></use></svg></button>
-              </div>
             </div>
-            <div class="bottom-cta-wrap">
-              <div class="protection"></div>
+            <div class="keypad-dock">
               <button class="bottom-cta" type="button">120,000원 보내기</button>
+              <div class="keypad-grid">
+                <button class="key" type="button">1</button>
+                <button class="key" type="button">2</button>
+                <button class="key" type="button">3</button>
+                <button class="key" type="button">4</button>
+                <button class="key" type="button">5</button>
+                <button class="key" type="button">6</button>
+                <button class="key" type="button">7</button>
+                <button class="key" type="button">8</button>
+                <button class="key" type="button">9</button>
+                <button class="key" type="button">00</button>
+                <button class="key" type="button">0</button>
+                <button class="key" type="button" aria-label="지우기"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></button>
+              </div>
             </div>
           </div>
         </div>
@@ -1716,18 +1726,18 @@ SOFTWARE.
           <div class="phone">
             <div class="top-app-bar">
               <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
-              <div class="title" style="opacity: 0;">.</div>
+              <div class="title"></div>
               <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 8px 24px 16px;">
-              <p class="confirm-head">엄마님께<br>120,000원을 보낼까요?</p>
+              <p class="confirm-head">엄마에게<br>120,000원을 보낼까요?</p>
               <div class="confirm-card">
                 <div class="kv"><span class="k">받는 분</span><span class="v">엄마</span></div>
-                <div class="kv"><span class="k">받는 계좌</span><span class="v">토스뱅크 1000-1234-5678</span></div>
+                <div class="kv"><span class="k">받는 계좌</span><span class="v"><span class="nb">토스뱅크</span> <span class="nb num-tab">1000-1234-5678</span></span></div>
                 <div class="kv"><span class="k">보내는 통장</span><span class="v">토스뱅크 통장</span></div>
                 <div class="kv"><span class="k">수수료</span><span class="v brand">없음</span></div>
               </div>
-              <p class="tds-body-3" style="margin-top: 20px;">송금 후에는 취소할 수 없어요. 한 번 더 확인해주세요.</p>
+              <p class="tds-body-3" style="margin-top: 20px;">송금 후에는 취소할 수 없어요.<br>한 번 더 확인해 주세요.</p>
             </div>
             <div class="bottom-cta-wrap">
               <div class="protection"></div>
@@ -1741,7 +1751,6 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="title" style="opacity: 0;">.</div>
             </div>
             <div class="content" style="padding: 0;">
               <div class="done-stage">
@@ -1749,7 +1758,7 @@ SOFTWARE.
                   <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
                 </div>
                 <p class="done-title">송금 완료</p>
-                <p class="done-sub num-tab">엄마님께 120,000원을<br>보냈어요</p>
+                <p class="done-sub num-tab">엄마에게 120,000원을<br>보냈어요</p>
                 <div class="done-illo">😊</div>
               </div>
             </div>
@@ -2094,7 +2103,7 @@ SOFTWARE.
           </div>
           <p class="catalog-dummy">아래 거래 내역의 이름·가맹점명·계좌·금액·시각은 모두 레이아웃 시연용 더미 데이터이며, 실제 거래가 아닙니다.</p>
           <div class="lrow">
-            <div class="av">😊</div>
+            <div class="av av-grey">😊</div>
             <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
             <div class="right"><div class="amt plus">+50,000원</div><div class="stamp">방금 전</div></div>
           </div>
