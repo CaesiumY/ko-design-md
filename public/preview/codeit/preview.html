@@ -416,7 +416,7 @@ img { max-width: 100%; }
 .help {
   display: flex; align-items: center; gap: var(--ci-spacing-4);
   font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh);
-  color: var(--ci-txt-tertiary); min-width: 0;
+  color: var(--ci-txt-tertiary); margin: 0; min-width: 0;
 }
 /* 오류/성공은 색 + 아이콘 + 문장으로 함께 전달 (색약·색맹 고려) */
 .help.is-error .i-xs { color: var(--ci-status-negative); }
@@ -462,19 +462,18 @@ img { max-width: 100%; }
 .dot-in { border-radius: var(--ci-corner-circle); }
 .opt.is-on .box { background: var(--ci-purple-60); border-color: var(--ci-purple-60); color: var(--ci-ink-on-violet); }
 .opt.is-on .dot-in { border-color: var(--ci-purple-60); border-width: 6px; }
-.opt.is-off .box, .opt.is-off .dot-in { opacity: .5; }
+.opt.is-disabled .box, .opt.is-disabled .dot-in { opacity: .5; }
 .opt-c { align-items: center; }
 .opt-c .box, .opt-c .dot-in { margin-top: 0; }
 .opt-txt { min-width: 0; }
 .opt-txt b { display: block; font-size: var(--ci-glyph-16); line-height: var(--ci-glyph-16-lh); font-weight: var(--ci-w-medium); }
 .opt-txt small { display: block; font-size: var(--ci-glyph-14); line-height: var(--ci-glyph-14-lh); color: var(--ci-txt-tertiary); }
 .opt.is-disabled { cursor: not-allowed; }
-/* 직접 선택: 실제 입력은 보이지 않게 두고, 그린 표식이 체크 상태를 따른다(값은 위 is-on, is-off 와 같다) */
+/* 직접 선택: 실제 입력은 보이지 않게 두고, 그린 표식이 체크 상태를 따른다(값은 위 is-on 과 같다) */
 .opt { position: relative; }
 .opt-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .opt-in:checked + .box { background: var(--ci-purple-60); border-color: var(--ci-purple-60); color: var(--ci-ink-on-violet); }
 .opt-in:checked + .dot-in { border-color: var(--ci-purple-60); border-width: 6px; }
-.opt-in:not(:checked) + .box, .opt-in:not(:checked) + .dot-in { opacity: .5; }
 .opt-in:not(:checked) + .box .i { visibility: hidden; }
 .opt.is-disabled .opt-txt b, .opt.is-disabled .opt-txt small { color: var(--ci-txt-disabled); }
 
@@ -610,10 +609,9 @@ img { max-width: 100%; }
 .tbl .box { margin-top: 0; }
 
 /* ===== pagination ===== */
-.pg { display: flex; align-items: center; gap: var(--ci-spacing-2); min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; justify-content: center; }
-.pg::-webkit-scrollbar { display: none; }
+.pg { display: flex; align-items: center; gap: var(--ci-spacing-2); min-width: 0; justify-content: center; }
 .pg button {
-  flex: 0 0 auto; min-width: 32px; height: 32px;
+  flex: 0 1 32px; min-width: 0; height: 32px; padding: 0;
   display: grid; place-items: center;
   background: none; border: 0; border-radius: var(--ci-corner-XS);
   font-family: inherit; font-size: var(--ci-glyph-14); font-weight: var(--ci-w-medium);
@@ -852,8 +850,8 @@ img { max-width: 100%; }
                 </div>
                 <div class="field">
                   <span class="fl">소개</span>
-                  <div class="ctrl ta"><span class="val" style="white-space:normal;overflow:visible">간단한 소개를 남겨 주세요.</span></div>
-                  <p class="help"><span class="wl">14 / 500</span></p>
+                  <div class="ctrl ta"><span class="val" style="white-space:normal;overflow:visible">디자인과 코드를 함께 공부하고 있어요.</span></div>
+                  <p class="help"><span class="wl">21 / 500</span></p>
                 </div>
                 <div>
                   <span class="fl" style="display:block;margin-bottom:var(--ci-spacing-12)">결제 수단</span>
@@ -861,7 +859,7 @@ img { max-width: 100%; }
                     <span class="dot-in"></span>
                     <span class="opt-txt"><b>카드결제</b></span>
                   </label>
-                  <label class="opt opt-c is-off">
+                  <label class="opt opt-c">
                     <span class="dot-in"></span>
                     <span class="opt-txt"><b>계좌이체</b></span>
                   </label>
@@ -1059,11 +1057,11 @@ img { max-width: 100%; }
                 <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
                 <span class="opt-txt"><b>이용약관에 동의합니다</b><small>서비스 이용을 위한 필수 항목입니다.</small></span>
               </label>
-              <label class="opt is-off is-hover">
+              <label class="opt is-hover">
                 <span class="box"></span>
                 <span class="opt-txt"><b>마케팅 수신에 동의합니다</b></span>
               </label>
-              <label class="opt is-off is-disabled" aria-disabled="true">
+              <label class="opt is-disabled" aria-disabled="true">
                 <span class="box"></span>
                 <span class="opt-txt"><b>선택할 수 없는 항목</b></span>
               </label>
@@ -1093,11 +1091,11 @@ img { max-width: 100%; }
                 <span class="dot-in"></span>
                 <span class="opt-txt"><b>카드결제</b><small>등록된 카드로 바로 결제됩니다.</small></span>
               </label>
-              <label class="opt is-off is-hover">
+              <label class="opt is-hover">
                 <span class="dot-in"></span>
                 <span class="opt-txt"><b>계좌이체</b></span>
               </label>
-              <label class="opt is-off is-disabled" aria-disabled="true">
+              <label class="opt is-disabled" aria-disabled="true">
                 <span class="dot-in"></span>
                 <span class="opt-txt"><b>휴대폰 결제</b></span>
               </label>
@@ -1141,8 +1139,12 @@ img { max-width: 100%; }
                   <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
                   <span class="opt-txt"><b>입문</b></span>
                 </label>
-                <label class="opt opt-c is-off">
+                <label class="opt opt-c">
                   <span class="box"></span>
+                  <span class="opt-txt"><b>중급</b></span>
+                </label>
+                <label class="opt opt-c is-on">
+                  <span class="box"><svg class="i i-xs i-bold" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"></path></svg></span>
                   <span class="opt-txt"><b>심화</b></span>
                 </label>
               </div>
@@ -1315,7 +1317,7 @@ img { max-width: 100%; }
                 <button type="button" class="btn btn-primary btn-m"><span class="btn-label">저장하기</span></button>
               </div>
               <div class="modal-opt">
-                <label class="opt opt-c is-off">
+                <label class="opt opt-c">
                   <span class="box"></span>
                   <span class="opt-txt"><b style="font-weight:var(--ci-w-regular);color:var(--ci-txt-tertiary)">다시 보지 않기</b></span>
                 </label>
@@ -1384,7 +1386,7 @@ img { max-width: 100%; }
                 <span class="dot-in"></span>
                 <span class="opt-txt"><b>최신순</b></span>
               </label>
-              <label class="opt opt-c is-off">
+              <label class="opt opt-c">
                 <span class="dot-in"></span>
                 <span class="opt-txt"><b>이름순</b></span>
               </label>
