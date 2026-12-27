@@ -263,7 +263,6 @@ Copyright 2025 주식회사 당근마켓
       --image-a: oklch(0.970 0.016 47);
       --image-b: oklch(0.946 0.031 52);
       --green: oklch(0.585 0.115 170);
-      --yellow: oklch(0.898 0.141 95);
       --blue: oklch(0.606 0.205 258);
       --red: oklch(0.640 0.233 28);
       --shadow: 0 10px 32px oklch(0.226 0.008 264 / .06);
@@ -543,7 +542,7 @@ Copyright 2025 주식회사 당근마켓
     }
 
     .temp {
-      color: oklch(0.592 0.109 85);
+      color: var(--temp-fg);
       font-size: 12px;
       font-weight: 900;
     }
@@ -647,7 +646,7 @@ Copyright 2025 주식회사 당근마켓
       min-height: 40px;
       padding: 0 16px;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 9999px;
       font-size: 14px;
       font-weight: 850;
       white-space: nowrap;
@@ -783,7 +782,7 @@ Copyright 2025 주식회사 당근마켓
       width: 68%;
       height: 100%;
       border-radius: inherit;
-      background: var(--yellow);
+      background: var(--temp-fg);
     }
 
     .tag-line {
@@ -853,7 +852,7 @@ Copyright 2025 주식회사 당근마켓
 
     .page-banner {
       display: grid;
-      grid-template-columns: 42px minmax(0, 1fr) auto;
+      grid-template-columns: 42px minmax(0, 1fr);
       gap: 12px;
       align-items: center;
       min-height: 76px;
@@ -875,8 +874,6 @@ Copyright 2025 주식회사 당근마켓
     .banner-copy span,
     .callout-copy strong {
       display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .banner-copy strong,
@@ -884,7 +881,6 @@ Copyright 2025 주식회사 당근마켓
       color: var(--fg);
       font-size: 14px;
       font-weight: 850;
-      white-space: nowrap;
     }
 
     .banner-copy span {
@@ -937,8 +933,8 @@ Copyright 2025 주식회사 당근마켓
 
     .notification-dot {
       position: absolute;
-      top: -3px;
-      right: -3px;
+      top: -6px;
+      right: -10px;
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
@@ -1158,7 +1154,7 @@ Copyright 2025 주식회사 당근마켓
       gap: 12px;
       padding: 14px;
       border-radius: 16px;
-      background: var(--surface-2);
+      background: var(--layer);
     }
 
     .skeleton-block,
@@ -1650,7 +1646,7 @@ Copyright 2025 주식회사 당근마켓
       font-size: 11px; font-weight: 700;
       line-height: 15px; text-align: center;
     }
-    .sd-badge-dot { top: 4px; right: 6px; width: 7px; height: 7px; }
+    .sd-badge-dot { top: 0; right: 0; width: 7px; height: 7px; }
 
     .sd-body {
       flex: 1 1 auto;
@@ -1873,7 +1869,6 @@ Copyright 2025 주식회사 당근마켓
       padding: 8px 0 12px;
     }
     .sd-tab {
-      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1883,6 +1878,7 @@ Copyright 2025 주식회사 당근마켓
       font-weight: 500;
       color: var(--fg-muted);
     }
+    .sd-tab-icon { position: relative; display: block; height: 20px; }
     .sd-tab-label {
       max-width: 100%;
       overflow: hidden;
@@ -1905,7 +1901,7 @@ Copyright 2025 주식회사 당근마켓
       --page: oklch(0.205 0.008 275);
       --canvas: oklch(0.205 0.008 275);
       --layer: oklch(0.243 0.011 261);
-      --layer-2: oklch(0.274 0.022 42);
+      --layer-2: oklch(0.301 0.013 267);
       --surface: oklch(0.243 0.011 261);
       --surface-2: oklch(0.307 0.017 256);
       --fg: oklch(0.967 0.002 248);
@@ -1927,7 +1923,6 @@ Copyright 2025 주식회사 당근마켓
       --image-a: oklch(0.422 0.133 40);
       --image-b: oklch(0.274 0.022 42);
       --green: oklch(0.679 0.139 163);
-      --yellow: oklch(0.898 0.141 95);
       --blue: oklch(0.606 0.205 258);
       --red: oklch(0.714 0.180 28);
       --shadow: 0 10px 32px oklch(0 0 0 / .16);
@@ -2128,7 +2123,7 @@ Copyright 2025 주식회사 당근마켓
                 <span class="sd-tab active"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg><span class="sd-tab-label">홈</span></span>
                 <span class="sd-tab"><svg class="ic" aria-hidden="true"><use href="#i-feed"></use></svg><span class="sd-tab-label">피드</span></span>
                 <span class="sd-tab"><svg class="ic" aria-hidden="true"><use href="#i-near"></use></svg><span class="sd-tab-label">내 근처</span></span>
-                <span class="sd-tab"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg><span class="sd-tab-label">채팅</span><i class="sd-badge-dot"></i></span>
+                <span class="sd-tab"><span class="sd-tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg><i class="sd-badge-dot"></i></span><span class="sd-tab-label">채팅</span></span>
                 <span class="sd-tab"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span class="sd-tab-label">내 정보</span></span>
               </nav>
             </div>
@@ -2288,7 +2283,7 @@ Copyright 2025 주식회사 당근마켓
             <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg><span class="sd-tab-label">홈</span></button>
             <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-feed"></use></svg><span class="sd-tab-label">피드</span></button>
             <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-near"></use></svg><span class="sd-tab-label">내 근처</span></button>
-            <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg><span class="sd-tab-label">채팅</span><i class="sd-badge-dot"></i></button>
+            <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="false"><span class="sd-tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg><i class="sd-badge-dot"></i></span><span class="sd-tab-label">채팅</span></button>
             <button class="sd-tab" type="button" role="tab" data-pv-option aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span class="sd-tab-label">내 정보</span></button>
           </div>
         </div>
@@ -2339,7 +2334,7 @@ Copyright 2025 주식회사 당근마켓
         <div class="pv-stage pv-stage--stack">
           <div class="avatar-row">
             <span class="avatar-chip"><i><img src="/logos/seed-design-symbol.webp" alt=""></i>당근이웃</span>
-            <span class="badge positive">36.8°C</span>
+            <b class="sd-temp">36.8°C</b>
             <span class="badge brand">Manner Temp Badge</span>
           </div>
         </div>
@@ -2385,7 +2380,6 @@ Copyright 2025 주식회사 당근마켓
             <div class="page-banner">
               <span class="banner-icon"><svg class="kr-ic" aria-hidden="true"><use href="#kr-exclaim"></use></svg></span>
               <span class="banner-copy"><strong>동네 인증이 필요해요</strong><span>거래 글을 올리기 전에 현재 동네를 확인합니다.</span></span>
-              <span class="badge brand">Page Banner</span>
             </div>
             <div class="callout">
               <span class="callout-icon"><svg class="kr-ic" aria-hidden="true"><use href="#kr-question"></use></svg></span>

@@ -4,7 +4,7 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LINE Design System (LDSG) preview</title>
-  <!-- Lucide (https://github.com/lucide-icons/lucide)
+  <!-- Lucide (https://github.com/lucide-icons/lucide), modified: some stroke widths differ from the set
 
 ISC License
 
@@ -158,6 +158,8 @@ SOFTWARE.
       --ui-skel-shine: oklch(1 0 0 / 0.65);
       --ui-footer-copy: var(--ldsg-gray-400);
       --ui-online: var(--ldsg-role-positive);
+      --ui-chat-them: var(--shell-card-elev);
+      --ui-fill-on-elev: var(--ui-fill-soft);
 
       /* LDSG는 system-native 폰트(언어별 Language Pack)이고 KR Language Pack이 없다.
          이 프리뷰는 LINE의 서체 LINE Seed KR로 그린다(LDSG 지정 글꼴은 아님).
@@ -542,6 +544,7 @@ SOFTWARE.
       place-items: center;
     }
     .badge.num.large {
+      top: -10px; right: -14px;
       min-width: 24px; height: 22px;
       font-size: 11px;
       padding: 0 6px;
@@ -928,7 +931,7 @@ SOFTWARE.
       cursor: pointer;
     }
     .drawer-item svg { width: 20px; height: 20px; color: var(--ui-icon); flex-shrink: 0; }
-    .drawer-item.active { background: var(--ui-fill-soft); font-weight: 700; }
+    .drawer-item.active { background: var(--ui-fill-on-elev); font-weight: 700; }
     .drawer-footer {
       margin-top: auto;
       padding: 12px 18px 0;
@@ -1124,7 +1127,7 @@ SOFTWARE.
       line-height: 1.45;
     }
     .chat-bubble.them {
-      background: var(--shell-card-elev);
+      background: var(--ui-chat-them);
       color: var(--shell-fg);
       align-self: flex-start;
       border-bottom-left-radius: 4px;
@@ -1154,7 +1157,7 @@ SOFTWARE.
       min-width: 0;
       height: 36px;
       border-radius: 999px;
-      background: var(--ui-fill-soft);
+      background: var(--ui-fill-on-elev);
       padding: 0 14px;
       font-size: 12px;
       color: var(--ui-fg-secondary);
@@ -1361,6 +1364,8 @@ SOFTWARE.
       --ui-skel-shine: oklch(1 0 0 / 0.10);
       --ui-footer-copy: var(--d-ink-600);
       --ui-online: var(--ldsg-linegreen-dark);
+      --ui-chat-them: var(--ldsg-gray-800);
+      --ui-fill-on-elev: var(--ldsg-gray-800);
     }
 [data-theme="dark"] .hero-eyebrow { opacity: 0.92; }
 [data-theme="dark"] .badge-host { border: 1px solid var(--shell-line); }
@@ -1518,18 +1523,18 @@ SOFTWARE.
           <div class="cell-body">
             <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 14px;">
               <button type="button" class="icon-btn" aria-label="검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path><path d="m21 21-4.3-4.3"></path></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
               </button>
               <button type="button" class="icon-btn outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
               </button>
               <button type="button" class="icon-btn slot" aria-label="설정">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5"></path></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" class="icon-btn small" aria-label="채팅">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path></svg>
+              <button type="button" class="icon-btn small" aria-label="검색">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
               </button>
               <button type="button" class="icon-btn small outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
@@ -1622,7 +1627,7 @@ SOFTWARE.
               <div class="pdmenu-title korean">계정</div>
               <div class="pdmenu-item korean"><span class="avatar">김</span><span class="txt">프로필 보기</span><span class="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
               <div class="pdmenu-divider"></div>
-              <div class="pdmenu-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9M4.6 9a1.7 1.7 0 0 0-.3-1.9"></path></svg><span class="txt">설정</span></div>
+              <div class="pdmenu-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span class="txt">설정</span></div>
               <div class="pdmenu-item disabled korean" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"></path></svg><span class="txt">관리자 (비활성)</span></div>
             </div>
           </div>
@@ -1867,7 +1872,7 @@ SOFTWARE.
                 <div class="drawer-item active korean"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg>홈</div>
                 <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg>채팅</div>
                 <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg>친구</div>
-                <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9M4.6 9a1.7 1.7 0 0 0-.3-1.9"></path></svg>설정</div>
+                <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>설정</div>
                 <div class="drawer-footer korean">이용약관 · 개인정보처리방침</div>
               </div>
               <div class="drawer-dim"></div>
@@ -1885,7 +1890,7 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg></div>홈
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-gray-600); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path><path d="m21 21-4.3-4.3"></path></svg></div>검색
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></div>검색
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-gray-600); min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px; position: relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg><span style="position: absolute; top: -4px; right: -6px; background: var(--ldsg-role-negative); color: var(--ldsg-white); font-size: 9px; font-weight: 700; border-radius: 999px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--ldsg-white);">5</span></div>채팅
@@ -1894,14 +1899,14 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg></div>친구
               </div>
               <div class="bnav-tab" aria-disabled="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-disabled-gray); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8"></path></svg></div>설정
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></div>설정
               </div>
             </div><template data-theme-variant="dark" data-theme-op="swap"><div class="bnav" style="background: var(--shell-card-elev); border-radius: var(--ldsg-radius-300); box-shadow: var(--ldsg-shadow-on-gray-200); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 0 14px; border: 1px solid var(--shell-line);">
               <div class="bnav-tab sel" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-900); font-weight: 700; min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg></div>홈
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-600); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path><path d="m21 21-4.3-4.3"></path></svg></div>검색
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></div>검색
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-600); min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px; position: relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg><span style="position: absolute; top: -4px; right: -6px; background: var(--ldsg-role-negative); color: var(--ldsg-white); font-size: 9px; font-weight: 700; border-radius: 999px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--shell-card-elev);">5</span></div>채팅
@@ -1910,7 +1915,7 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg></div>친구
               </div>
               <div class="bnav-tab" aria-disabled="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-surface-200); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8"></path></svg></div>설정
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></div>설정
               </div>
             </div></template>
           </div>
@@ -1972,7 +1977,7 @@ SOFTWARE.
               </div>
               <div class="badge-host">
                 <span class="badge num">3</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
               </div>
               <div class="badge-host">
                 <span class="badge num large">99+</span>
@@ -1992,8 +1997,8 @@ SOFTWARE.
         <p class="pv-label">Popup · Text Pattern, 너비 288px · radius-400</p>
         <div class="pv-stage pv-stage--stack">
           <div class="cell-body">
-            <div class="sheet-stage" style="background: oklch(0 0 0 / 0.18); align-items: center; justify-content: center; padding: 24px 12px; min-height: 0;">
-              <div class="popup" style="background: var(--ldsg-white); border-radius: var(--ldsg-radius-400); padding: 22px 20px 18px; width: 100%; max-width: 252px; box-sizing: border-box; box-shadow: var(--ldsg-shadow-on-white-300);">
+            <div class="sheet-stage" style="background: oklch(0 0 0 / 0.18); align-items: center; justify-content: center; padding: 24px 0; min-height: 0;">
+              <div class="popup" style="background: var(--ldsg-white); border-radius: var(--ldsg-radius-400); padding: 22px 20px 18px; width: 100%; max-width: 288px; box-sizing: border-box; box-shadow: var(--ldsg-shadow-on-white-300);">
                 <h3 style="font-size: 17px; font-weight: 700; color: var(--ldsg-black); text-align: center; margin: 0 0 6px;" class="korean">대화방을 나가시겠어요?</h3>
                 <p style="font-size: 13px; line-height: 1.5; color: var(--ldsg-gray-700); text-align: center; margin: 0 0 16px;" class="korean">나가기를 하면 채팅 내용이 모두 삭제돼요.</p>
                 <div style="display: grid; gap: 8px;">
@@ -2001,8 +2006,8 @@ SOFTWARE.
                   <button type="button" class="btn ghost" style="height: 40px; width: 100%; min-width: 0; color: var(--ldsg-gray-700);">취소</button>
                 </div>
               </div>
-            </div><template data-theme-variant="dark" data-theme-op="swap"><div class="sheet-stage" style="background: oklch(0 0 0 / 0.5); align-items: center; justify-content: center; padding: 24px 12px; min-height: 0;">
-              <div class="popup" style="background: var(--shell-card-elev); border-radius: var(--ldsg-radius-400); padding: 22px 20px 18px; width: 100%; max-width: 252px; box-sizing: border-box; box-shadow: var(--ldsg-shadow-on-white-300); border: 1px solid var(--shell-line);">
+            </div><template data-theme-variant="dark" data-theme-op="swap"><div class="sheet-stage" style="background: oklch(0 0 0 / 0.5); align-items: center; justify-content: center; padding: 24px 0; min-height: 0;">
+              <div class="popup" style="background: var(--shell-card-elev); border-radius: var(--ldsg-radius-400); padding: 22px 20px 18px; width: 100%; max-width: 288px; box-sizing: border-box; box-shadow: var(--ldsg-shadow-on-white-300); border: 1px solid var(--shell-line);">
                 <h3 style="font-size: 17px; font-weight: 700; color: var(--shell-fg); text-align: center; margin: 0 0 6px;" class="korean">대화방을 나가시겠어요?</h3>
                 <p style="font-size: 13px; line-height: 1.5; color: var(--d-ink-600); text-align: center; margin: 0 0 16px;" class="korean">나가기를 하면 채팅 내용이 모두 삭제돼요.</p>
                 <div style="display: grid; gap: 8px;">
