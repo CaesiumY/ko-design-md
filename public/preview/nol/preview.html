@@ -1478,6 +1478,13 @@ SOFTWARE
       min-width: 0;
     }
 
+    .amt {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
     .off {
       color: var(--nol-accent-ink);
       font-size: 18px;
@@ -1784,6 +1791,10 @@ SOFTWARE
       padding: 20px var(--nol-pc-gutter) 40px;
     }
 
+    .dsk .ftr {
+      padding-inline: var(--nol-pc-gutter);
+    }
+
     .dsk-banner {
       position: relative;
       display: block;
@@ -1791,6 +1802,10 @@ SOFTWARE
       border-radius: var(--nol-r-28);
       background: var(--art-sky);
       overflow: hidden;
+    }
+
+    .dsk-banner .scene-m {
+      display: none;
     }
 
     .counter {
@@ -1908,6 +1923,10 @@ SOFTWARE
       width: 100%;
       max-width: 390px;
       min-width: 0;
+    }
+
+    .phone-col.is-detail {
+      container-type: inline-size;
     }
 
     .phone {
@@ -2037,6 +2056,18 @@ SOFTWARE
 
     .d-head .sbar-m {
       flex: 1 1 auto;
+    }
+
+    @container (max-width: 374px) {
+      .d-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .d-head .sbar-m {
+        order: 1;
+        flex-basis: 100%;
+      }
     }
 
     .d-gal {
@@ -2223,7 +2254,8 @@ SOFTWARE
       }
 
       .dsk-head,
-      .dsk-main {
+      .dsk-main,
+      .dsk .ftr {
         padding-left: 24px;
         padding-right: 24px;
       }
@@ -2274,9 +2306,10 @@ SOFTWARE
       }
 
       .dsk-head,
-      .dsk-main {
-        padding-left: 16px;
-        padding-right: 16px;
+      .dsk-main,
+      .dsk .ftr {
+        padding-left: var(--nol-mobile-gutter-home);
+        padding-right: var(--nol-mobile-gutter-home);
       }
 
       .dsk-main {
@@ -2284,7 +2317,21 @@ SOFTWARE
       }
 
       .dsk-banner {
+        aspect-ratio: 3 / 2;
         border-radius: var(--nol-r-20);
+      }
+
+      .dsk-banner .arrow {
+        display: none;
+      }
+
+      .dsk-banner .scene-m {
+        display: block;
+      }
+
+      .dsk-banner .counter {
+        right: 12px;
+        bottom: 8px;
       }
 
       .dsk-cats {
@@ -2306,6 +2353,21 @@ SOFTWARE
       .dsk-hotels .hcard-name {
         font-size: 16px;
         line-height: 19px;
+      }
+
+      .dsk-hotels .amt {
+        gap: 2px;
+      }
+
+      .dsk-hotels .off,
+      .dsk-hotels .price {
+        font-size: 16px;
+        line-height: 19px;
+      }
+
+      .dsk-hotels .won {
+        font-size: 14px;
+        line-height: 17px;
       }
     }
 
@@ -2629,6 +2691,7 @@ SOFTWARE
             <span class="dsk-main">
               <span class="dsk-banner">
                 <svg class="scene" aria-hidden="true"><use href="#scene-banner"/></svg>
+                <svg class="scene scene-m" aria-hidden="true"><use href="#scene-banner-m"/></svg>
                 <span class="arrow pc prev"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-left"/></svg></span>
                 <span class="arrow pc next"><svg class="ic ic-bold" aria-hidden="true"><use href="#i-right"/></svg></span>
                 <span class="counter">5 / 16<svg class="ic ic-14 ic-bold" aria-hidden="true"><use href="#i-plus"/></svg></span>
@@ -2673,9 +2736,9 @@ SOFTWARE
               <span class="dsk-sec">
                 <span class="dsk-h">[호텔 섹션 제목]</span>
                 <span class="dsk-hotels">
-                  <span class="hcard"><span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span></span>
-                  <span class="hcard"><span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span></span>
-                  <span class="hcard"><span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg></span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span></span>
+                  <span class="hcard"><span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span><span class="hcard-name">[숙소명 A]</span><span class="price-row"><span class="amt"><span class="price">300,000</span><span class="won">원~</span></span></span></span>
+                  <span class="hcard"><span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span><span class="hcard-name">[숙소명 B]</span><span class="price-row"><span class="off">16%</span><span class="amt"><span class="price">323,970</span><span class="won">원~</span></span></span></span>
+                  <span class="hcard"><span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg></span><span class="hcard-name">[숙소명 C]</span><span class="price-row"><span class="amt"><span class="price">377,000</span><span class="won">원~</span></span></span></span>
                   <span class="hcard"><span class="media is-night"><svg class="scene" aria-hidden="true"><use href="#scene-tent"/></svg></span><span class="hcard-name">[숙소명 D]</span><span class="alt-date">다른 날짜 확인</span></span>
                 </span>
               </span>
@@ -2761,7 +2824,7 @@ SOFTWARE
         <p class="pv-label">stay detail · mobile · 갤러리 r20 · 하단바 버튼 치수 (가정)</p>
         <p class="catalog-dummy">아래 화면의 숙소명·역 출구·도보 시간, ‘3성급’·‘인증’·‘무료취소’·‘쿠폰 마감’ 표기, 별점·리뷰 수, 사진 장수(‘1 / 87’), 날짜·요일·인원과 ‘DayUse’·숙박 가격은 레이아웃 시연용 더미 데이터입니다. 실제 숙소의 등급·인증·평점·가격이나 취소 조건을 나타내지 않습니다.</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="phone-col">
+          <div class="phone-col is-detail">
             <div class="screen phone" role="img" aria-label="NOL 숙소 상세 모바일 화면의 비공식 재현">
               <span class="d-head">
                 <span class="logo-plate"><img class="m-logo" src="/logos/nol-logotype.webp" alt="" height="22"></span>
@@ -3110,17 +3173,17 @@ SOFTWARE
               <div class="hcard">
                 <span class="media"><svg class="scene" aria-hidden="true"><use href="#scene-hotel"/></svg></span>
                 <span class="hcard-name">[숙소명 A]</span>
-                <span class="price-row"><span class="price">300,000</span><span class="won">원~</span></span>
+                <span class="price-row"><span class="amt"><span class="price">300,000</span><span class="won">원~</span></span></span>
               </div>
               <div class="hcard">
                 <span class="media is-dusk"><svg class="scene" aria-hidden="true"><use href="#scene-house"/></svg></span>
                 <span class="hcard-name">[숙소명 B]</span>
-                <span class="price-row"><span class="off">16%</span><span class="price">323,970</span><span class="won">원~</span></span>
+                <span class="price-row"><span class="off">16%</span><span class="amt"><span class="price">323,970</span><span class="won">원~</span></span></span>
               </div>
               <div class="hcard">
                 <span class="media is-sea"><svg class="scene" aria-hidden="true"><use href="#scene-island"/></svg></span>
                 <span class="hcard-name">[숙소명 C]</span>
-                <span class="price-row"><span class="price">377,000</span><span class="won">원~</span></span>
+                <span class="price-row"><span class="amt"><span class="price">377,000</span><span class="won">원~</span></span></span>
               </div>
               <div class="hcard">
                 <span class="media is-night"><svg class="scene" aria-hidden="true"><use href="#scene-tent"/></svg></span>
@@ -3186,7 +3249,7 @@ SOFTWARE
                 <span class="bdg-label is-coupon">선착순쿠폰</span>
                 <div class="lst-price">
                   <span class="lst-line">숙박 15:00~<span class="vsep" aria-hidden="true"></span>52%<span class="strike">900,000</span></span>
-                  <span class="price-row"><span class="member">회원가</span><span class="price">431,665</span><span class="won">원~</span></span>
+                  <span class="price-row"><span class="member">회원가</span><span class="amt"><span class="price">431,665</span><span class="won">원~</span></span></span>
                 </div>
               </div>
             </div>
