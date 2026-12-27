@@ -507,9 +507,9 @@ export const BASELINE_TABLE = `\
 | bezier | dark | non-text | 46 | 49 | 11 | 2 | 1 |
 | bezier | light | text | 164 | 331 | 52 | 10 | 7 |
 | bezier | light | non-text | 45 | 48 | 20 | 11 | 1 |
-| chzzk | dark | text | 155 | 325 | 12 | 1 | 0 |
+| chzzk | dark | text | 148 | 313 | 11 | 1 | 0 |
 | chzzk | dark | non-text | 5 | 5 | 1 | 0 | 0 |
-| chzzk | light | text | 157 | 325 | 25 | 0 | 0 |
+| chzzk | light | text | 148 | 313 | 24 | 0 | 0 |
 | chzzk | light | non-text | 5 | 5 | 2 | 0 | 0 |
 | class101 | dark | text | 98 | 166 | 23 | 0 | 6 |
 | class101 | dark | non-text | 16 | 18 | 11 | 1 | 0 |
@@ -551,14 +551,14 @@ export const BASELINE_TABLE = `\
 | kyobobook | dark | non-text | 13 | 13 | 6 | 0 | 0 |
 | kyobobook | light | text | 98 | 168 | 23 | 0 | 5 |
 | kyobobook | light | non-text | 13 | 13 | 5 | 3 | 0 |
-| laftel | dark | text | 108 | 310 | 21 | 0 | 0 |
+| laftel | dark | text | 104 | 290 | 21 | 0 | 0 |
 | laftel | dark | non-text | 5 | 17 | 1 | 3 | 0 |
-| laftel | light | text | 108 | 310 | 26 | 0 | 0 |
+| laftel | light | text | 104 | 290 | 26 | 0 | 0 |
 | laftel | light | non-text | 5 | 17 | 2 | 3 | 0 |
-| lg-electronics | dark | text | 268 | 569 | 12 | 9 | 3 |
-| lg-electronics | dark | non-text | 22 | 33 | 13 | 0 | 1 |
-| lg-electronics | light | text | 266 | 569 | 22 | 24 | 3 |
-| lg-electronics | light | non-text | 22 | 33 | 12 | 0 | 1 |
+| lg-electronics | dark | text | 243 | 519 | 12 | 9 | 4 |
+| lg-electronics | dark | non-text | 34 | 60 | 15 | 1 | 1 |
+| lg-electronics | light | text | 239 | 517 | 16 | 24 | 4 |
+| lg-electronics | light | non-text | 34 | 60 | 19 | 0 | 1 |
 | likelion | dark | text | 93 | 214 | 0 | 0 | 0 |
 | likelion | dark | non-text | 23 | 25 | 15 | 0 | 0 |
 | likelion | light | text | 93 | 214 | 35 | 1 | 0 |
@@ -575,10 +575,10 @@ export const BASELINE_TABLE = `\
 | remember | dark | non-text | 3 | 8 | 1 | 0 | 0 |
 | remember | light | text | 98 | 192 | 40 | 0 | 3 |
 | remember | light | non-text | 3 | 8 | 2 | 0 | 0 |
-| ridi | dark | text | 194 | 511 | 66 | 0 | 3 |
-| ridi | dark | non-text | 20 | 25 | 18 | 0 | 2 |
-| ridi | light | text | 194 | 511 | 43 | 30 | 3 |
-| ridi | light | non-text | 19 | 24 | 11 | 0 | 2 |
+| ridi | dark | text | 152 | 464 | 63 | 0 | 10 |
+| ridi | dark | non-text | 22 | 41 | 16 | 0 | 6 |
+| ridi | light | text | 152 | 464 | 39 | 28 | 10 |
+| ridi | light | non-text | 21 | 40 | 11 | 0 | 6 |
 | samsung-one-ui | dark | text | 61 | 149 | 0 | 0 | 1 |
 | samsung-one-ui | dark | non-text | 33 | 39 | 9 | 6 | 3 |
 | samsung-one-ui | light | text | 61 | 149 | 0 | 2 | 1 |
@@ -611,10 +611,10 @@ export const BASELINE_TABLE = `\
 | yeogi | dark | non-text | 14 | 14 | 9 | 0 | 0 |
 | yeogi | light | text | 61 | 83 | 33 | 1 | 0 |
 | yeogi | light | non-text | 13 | 13 | 8 | 0 | 0 |
-| zigbang | dark | text | 222 | 370 | 40 | 0 | 7 |
-| zigbang | dark | non-text | 34 | 40 | 11 | 1 | 2 |
-| zigbang | light | text | 222 | 370 | 89 | 0 | 7 |
-| zigbang | light | non-text | 34 | 40 | 22 | 2 | 2 |`
+| zigbang | dark | text | 219 | 368 | 40 | 0 | 4 |
+| zigbang | dark | non-text | 33 | 39 | 11 | 0 | 2 |
+| zigbang | light | text | 219 | 368 | 89 | 0 | 4 |
+| zigbang | light | non-text | 33 | 39 | 22 | 1 | 2 |`
 
 /** The recorded table as rows, parsed once. */
 export const CONTRAST_BASELINE: Array<SlugTotals> =
