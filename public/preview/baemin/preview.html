@@ -4,6 +4,52 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>배달의민족 preview</title>
+<!-- Lucide (https://github.com/lucide-icons/lucide), modified: some stroke widths differ from the set, and the search icon of the selected tab is filled
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
@@ -143,6 +189,16 @@
     letter-spacing: -0.01em;
   }
 
+  /* ============ 대체 아이콘. 크기는 놓인 자리의 글자 크기를 따른다 ============ */
+  .sprite { display: none; }
+  .lu {
+    flex: none;
+    width: 1em; height: 1em;
+    vertical-align: -0.125em;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
   /* ============ HERO ============ */
   .hero {
     background: var(--bm-primary);
@@ -233,6 +289,9 @@
   }
   .hero-dots .dot.is-active { background: var(--bm-on-mint); width: 8px; height: 22px; border-radius: 4px; }
 
+  /* 칸의 이름표 아래 표기도 본문 서체로 */
+  .catalog-dummy { font-family: var(--bm-body); }
+
   /* ============ 칸 안의 시연 — 틀이 페이지에 거는 도현체 대신 본문 서체로 ============ */
   .demo {
     width: 100%;
@@ -298,24 +357,7 @@
     font-size: 15px;
     min-width: 0;
   }
-  .demo-search-field .glyph {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--bm-on-mint);
-    border-radius: 50%;
-    position: relative;
-    flex-shrink: 0;
-  }
-  .demo-search-field .glyph::after {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 2px;
-    background: var(--bm-on-mint);
-    bottom: -2px;
-    right: -5px;
-    transform: rotate(45deg);
-  }
+  .demo-search-field .lu { font-size: 24px; color: var(--bm-on-mint); }
   .demo-search-field .placeholder {
     flex: 1;
     min-width: 0;
@@ -365,10 +407,8 @@
     align-self: flex-end;
     width: 30px;
     height: 30px;
-    font-size: 24px;
-    line-height: 30px;
-    text-align: center;
   }
+  .service-card .sc-illust svg { display: block; width: 100%; height: 100%; }
 
   /* ============ COUPON CARD LIGHT (흰 카드 + 민트 보더 + 오렌지 티켓) ============ */
   .coupon-card-light {
@@ -549,8 +589,8 @@
     justify-content: center;
     font-size: 18px;
     color: var(--bm-fg-1);
-    font-weight: 800;
   }
+  .product-add .lu { stroke-width: 3; }
   .product-title {
     font-family: var(--bm-body);
     font-weight: 700;
@@ -769,7 +809,8 @@
   }
   .tabbar .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .tabbar .tab[aria-selected="true"] { color: var(--bm-fg-1); font-weight: 700; }
-  .tabbar .tab svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .tabbar .tab .lu { font-size: 24px; }
+  .tabbar .tab .lu-fill { fill: currentColor; stroke-width: 3; }
 
   /* ============ TOAST ============ */
   .toast-stage {
@@ -885,8 +926,8 @@
     display: inline-flex; align-items: center; justify-content: center;
     position: relative; flex-shrink: 0;
   }
-  .search-app-bar .iconbtn svg,
-  .search-app-bar .iconbtn-cart svg { width: 22px; height: 22px; }
+  .search-app-bar .iconbtn .lu,
+  .search-app-bar .iconbtn-cart .lu { font-size: 22px; }
   .search-app-bar .iconbtn-cart .cart-badge {
     position: absolute; top: -2px; right: -4px;
     background: var(--bm-badge-red-bg); color: oklch(1 0 0);
@@ -903,7 +944,7 @@
     padding: 0 12px; height: 40px;
     color: var(--bm-fg-1); font-size: 14px;
   }
-  .search-field-compact .search-glyph { width: 16px; height: 16px; color: var(--bm-fg-3); flex-shrink: 0; }
+  .search-field-compact .search-glyph { font-size: 16px; color: var(--bm-fg-3); }
   .search-field-compact .search-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .search-field-compact .clear-btn {
     width: 16px; height: 16px; padding: 0;
@@ -911,7 +952,7 @@
     color: var(--bm-fg-3); flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
   }
-  .search-field-compact .clear-btn svg { width: 16px; height: 16px; }
+  .search-field-compact .clear-btn .lu { font-size: 16px; }
   .tab-bar-scroll {
     display: flex; gap: 18px;
     padding: 4px 16px 0;
@@ -957,14 +998,15 @@
   .filter-chip-row .chip-glyph-caret {
     display: inline-flex; align-items: center; justify-content: center; line-height: 1;
   }
-  .filter-chip-row .chip-glyph-sort { font-size: 12px; color: var(--bm-fg-2); }
+  .filter-chip-row .chip-glyph-sort { font-size: 14px; color: var(--bm-fg-2); }
   .filter-chip-row .chip-glyph-cross {
     background: var(--bm-badge-red-bg); color: oklch(1 0 0);
     border-radius: 9999px;
     width: 14px; height: 14px;
-    font-size: 9px; font-weight: 700;
+    font-size: 10px;
   }
-  .filter-chip-row .chip-glyph-caret { font-size: 14px; color: var(--bm-fg-2); transform: translateY(-1px); }
+  .filter-chip-row .chip-glyph-cross .lu { stroke-width: 4; }
+  .filter-chip-row .chip-glyph-caret { font-size: 14px; color: var(--bm-fg-2); }
   .list-subhdr {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px 16px 4px;
@@ -990,7 +1032,9 @@
     border-radius: 12px;
     background: linear-gradient(135deg, var(--bm-yellow), var(--bm-orange));
     position: relative; overflow: hidden;
+    color: oklch(0.18 0 0);
   }
+  .restaurant-row .rest-thumb svg { display: block; width: 72px; height: 72px; margin: 4px auto 0; }
   .restaurant-row .rest-body { min-width: 0; }
   .restaurant-row .rest-name {
     font-family: var(--bm-body); font-weight: 700; font-size: 15px;
@@ -1007,6 +1051,7 @@
   .restaurant-row .rest-rating .rating-count { color: var(--bm-fg-3); font-weight: 500; }
   .restaurant-row .rest-rating .rest-cats { color: var(--bm-fg-3); }
   .restaurant-row .rest-eta { display: flex; align-items: center; gap: 6px; }
+  .restaurant-row .rest-eta .lu { font-size: 14px; margin-right: -3px; }
   .restaurant-row .free-delivery-pill {
     background: var(--bm-badge-red-bg); color: oklch(1 0 0);
     font-size: 11px; font-weight: 700;
@@ -1175,6 +1220,28 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
+<svg class="sprite" aria-hidden="true">
+  <symbol id="lu-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+  <symbol id="lu-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+  <symbol id="lu-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></symbol>
+  <symbol id="lu-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></symbol>
+  <symbol id="lu-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></symbol>
+  <symbol id="lu-move-vertical" viewBox="0 0 24 24"><path d="M12 2v20"></path><path d="m8 18 4 4 4-4"></path><path d="m8 6 4-4 4 4"></path></symbol>
+  <symbol id="lu-plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+  <symbol id="lu-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></symbol>
+  <symbol id="lu-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></symbol>
+  <symbol id="lu-shopping-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"></path><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"></path><circle cx="18" cy="20" r="2"></circle><circle cx="8" cy="20" r="2"></circle></symbol>
+  <symbol id="lu-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"></path><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"></path><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"></path></symbol>
+  <symbol id="lu-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></symbol>
+  <symbol id="lu-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></symbol>
+  <symbol id="lu-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+  <!-- 음식과 장바구니 그림은 직접 그렸다. 윤곽선은 놓인 자리의 글자색을 따른다 -->
+  <symbol id="art-burger" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22C7 12 14 7 24 7s17 5 17 15z" fill="var(--bm-orange)"></path><rect x="7" y="29" width="34" height="7" rx="3.5" fill="var(--bm-clay-shade)"></rect><path d="M5 25.500c3.2 3.5 6.3 3.5 9.5 0 3.2 3.5 6.3 3.5 9.5 0 3.2 3.5 6.3 3.5 9.5 0 3.2 3.5 6.3 3.5 9.5 0" fill="none" stroke="var(--bm-mint6)"></path><path d="M7 36h34v1a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5z" fill="var(--bm-orange)"></path><path d="M18 14h.01M25 12h.01M31 16h.01" fill="none"></path></g></symbol>
+  <symbol id="art-groceries" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M27 24 31 8.500a4 4 0 0 1 7.7 2L35 24z" fill="var(--bm-clay-mid)"></path><path d="M12 24V11a3.5 3.5 0 0 1 7 0v13z" fill="var(--bm-red)"></path><circle cx="24" cy="19" r="6" fill="var(--bm-yellow)"></circle><path d="M7 21h34l-3 21H10z" fill="var(--bm-mint5)"></path><path d="M17 28a7 7 0 0 0 14 0" fill="none" stroke="var(--bm-on-mint)"></path></g></symbol>
+  <symbol id="art-cart" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 13h32l-4 17H15z" fill="var(--bm-yellow)"></path><path d="M4 6h5l6 24-2 5h26" fill="none"></path><path d="M22 13l1.5 17M32 13l-1.5 17M13 21.500h28" fill="none" stroke="var(--bm-on-mint)" stroke-width="2"></path><circle cx="17" cy="41" r="3" fill="var(--bm-red)"></circle><circle cx="35" cy="41" r="3" fill="var(--bm-red)"></circle></g></symbol>
+  <symbol id="art-chicken" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M25.5 35.5 14.5 46.500a5 5 0 1 0-3.5 7.5 5 5 0 1 0 7.5-3.500L29.5 39.500z" fill="oklch(1 0 0)"></path><path d="M23 41C15 31 22 12 38 9.5 51 8 57 18 54 29 50 44 32 50 23 41z" fill="var(--bm-clay-mid)"></path><path d="M30 24c1.5-4 4-6.5 8-7.5" fill="none" stroke="oklch(1 0 0)"></path><path d="M41 29h.01M34 35h.01M45 22h.01" fill="none"></path></g></symbol>
+</svg>
+
 <main class="pv-page">
 <header class="pv-hero" data-pv-zone="hero">
 <div class="hero">
@@ -1238,6 +1305,7 @@
   <div class="pv-cells">
     <div class="pv-cell pv-cell--wide">
       <p class="pv-label">key-screen · 가게 목록 (배달 99+), 390pt mobile</p>
+      <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
       <div class="pv-stage">
         <div class="demo">
           <p class="catalog-dummy">가게명·메뉴·별점·배달 시간·최소주문·배달팁 면제 안내와 '이마트슈퍼무배' 같은 제휴 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 가게 정보나 배달·제휴 조건이 아닙니다.</p>
@@ -1253,17 +1321,17 @@
 
             <div class="search-app-bar">
               <button class="iconbtn" aria-label="뒤로">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-chevron-left"></use></svg>
               </button>
               <div class="search-field-compact">
-                <svg class="search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>
+                <svg class="lu search-glyph" aria-hidden="true"><use href="#lu-search"></use></svg>
                 <span class="search-text">칭찬강정 딜리점</span>
                 <button class="clear-btn" aria-label="지우기">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9 9l6 6 M15 9l-6 6"></path></svg>
+                  <svg class="lu" aria-hidden="true"><use href="#lu-circle-x"></use></svg>
                 </button>
               </div>
               <button class="iconbtn-cart" aria-label="장바구니">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-2 11H5z"></path><circle cx="9" cy="20" r="1.5" fill="currentColor"></circle><circle cx="17" cy="20" r="1.5" fill="currentColor"></circle></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-shopping-cart"></use></svg>
                 <span class="cart-badge">2</span>
               </button>
             </div>
@@ -1277,23 +1345,23 @@
             </nav>
 
             <div class="filter-chip-row">
-              <button class="filter-chip"><span class="chip-glyph-sort">↕</span>기본순</button>
-              <button class="filter-chip"><span class="chip-glyph-cross">✕</span>무료배달</button>
-              <button class="filter-chip"><span class="chip-glyph-cross">✕</span>쿠폰</button>
-              <button class="filter-chip">배달방식<span class="chip-glyph-caret">⌄</span></button>
+              <button class="filter-chip"><span class="chip-glyph-sort"><svg class="lu" aria-hidden="true"><use href="#lu-move-vertical"></use></svg></span>기본순</button>
+              <button class="filter-chip"><span class="chip-glyph-cross"><svg class="lu" role="img" aria-label="적용됨"><use href="#lu-x"></use></svg></span>무료배달</button>
+              <button class="filter-chip"><span class="chip-glyph-cross"><svg class="lu" role="img" aria-label="적용됨"><use href="#lu-x"></use></svg></span>쿠폰</button>
+              <button class="filter-chip">배달방식<span class="chip-glyph-caret"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-down"></use></svg></span></button>
             </div>
 
             <div class="list-subhdr">
-              <span class="sort-label">기본순<span class="info-i"> ⓘ</span></span>
+              <span class="sort-label">기본순<span class="info-i"> <svg class="lu" role="img" aria-label="안내"><use href="#lu-info"></use></svg></span></span>
               <span class="ad-label">광고</span>
             </div>
 
             <article class="restaurant-row">
-              <div class="rest-thumb" aria-hidden="true"></div>
+              <div class="rest-thumb" aria-hidden="true"><svg aria-hidden="true"><use href="#art-chicken"></use></svg></div>
               <div class="rest-body">
                 <h4 class="rest-name">칭찬강정 딜리점</h4>
                 <p class="rest-rating"><span class="star">★</span>4.7<span class="rating-count">(312)</span> <span class="rest-cats">순살 후라이드 치킨, 통통양념강정…</span></p>
-                <p class="rest-eta">⏱ 30~45분 <span class="free-delivery-pill">무료배달</span></p>
+                <p class="rest-eta"><svg class="lu" aria-hidden="true"><use href="#lu-timer"></use></svg> 30~45분 <span class="free-delivery-pill">무료배달</span></p>
                 <p class="rest-min">최소주문 14,000원</p>
               </div>
               <span class="club-mini-badge">배민클럽</span>
@@ -1351,7 +1419,7 @@
           <div class="demo-search">
             <div class="demo-search-label">찾는 메뉴가<br>뭐예요?</div>
             <div class="demo-search-field">
-              <span class="glyph" aria-hidden="true"></span>
+              <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
               <span class="placeholder">브런치 나와라 뚝딱!!</span>
             </div>
           </div>
@@ -1368,10 +1436,10 @@
       <p class="pv-label">filter-chip-row</p>
       <div class="pv-stage">
         <div class="filter-chip-row">
-          <button class="filter-chip" type="button"><span class="chip-glyph-sort">↕</span>기본순</button>
-          <button class="filter-chip" type="button"><span class="chip-glyph-cross">✕</span>무료배달</button>
-          <button class="filter-chip" type="button"><span class="chip-glyph-cross">✕</span>쿠폰</button>
-          <button class="filter-chip" type="button">배달방식<span class="chip-glyph-caret">⌄</span></button>
+          <button class="filter-chip" type="button"><span class="chip-glyph-sort"><svg class="lu" aria-hidden="true"><use href="#lu-move-vertical"></use></svg></span>기본순</button>
+          <button class="filter-chip" type="button"><span class="chip-glyph-cross"><svg class="lu" role="img" aria-label="적용됨"><use href="#lu-x"></use></svg></span>무료배달</button>
+          <button class="filter-chip" type="button"><span class="chip-glyph-cross"><svg class="lu" role="img" aria-label="적용됨"><use href="#lu-x"></use></svg></span>쿠폰</button>
+          <button class="filter-chip" type="button">배달방식<span class="chip-glyph-caret"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-down"></use></svg></span></button>
         </div>
       </div>
     </div>
@@ -1392,7 +1460,7 @@
                 <p class="sc-sub">가게에서
 자체 배달</p>
               </div>
-              <span class="sc-illust" aria-hidden="true">🍔</span>
+              <span class="sc-illust"><svg aria-hidden="true"><use href="#art-burger"></use></svg></span>
             </div>
             <div class="service-card">
               <div>
@@ -1400,7 +1468,7 @@
                 <p class="sc-sub">장보기도
 더 빠르게!</p>
               </div>
-              <span class="sc-illust" aria-hidden="true">🛍️</span>
+              <span class="sc-illust"><svg aria-hidden="true"><use href="#art-groceries"></use></svg></span>
             </div>
             <div class="service-card">
               <div>
@@ -1408,7 +1476,7 @@
                 <p class="sc-sub">배달은 지금
 옵니다</p>
               </div>
-              <span class="sc-illust" aria-hidden="true">🛒</span>
+              <span class="sc-illust"><svg aria-hidden="true"><use href="#art-cart"></use></svg></span>
             </div>
           </div>
         </div>
@@ -1420,23 +1488,23 @@
         <div class="demo">
           <div class="tabbar" role="tablist" aria-label="하단 탭" data-pv-toggle="aria-selected">
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16 L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg class="lu lu-fill" aria-hidden="true"><use href="#lu-search"></use></svg>
               <span>검색</span>
             </button>
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 L5 5 L19 5 L21 9 L21 20 L3 20 Z"></path><path d="M3 9 L21 9"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-store"></use></svg>
               <span>배민스토어</span>
             </button>
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20 C6 14 3 11 3 7.5 A4.5 4.5 0 0 1 12 6 A4.5 4.5 0 0 1 21 7.5 C21 11 18 14 12 20 Z"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-heart"></use></svg>
               <span>찜</span>
             </button>
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 L18 3 L18 21 L6 21 Z"></path><path d="M9 8 L15 8 M9 12 L15 12 M9 16 L13 16"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-receipt-text"></use></svg>
               <span>주문내역</span>
             </button>
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M4 20 C4 15 20 15 20 20"></path></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-user-round"></use></svg>
               <span>my배민</span>
             </button>
           </div>
@@ -1532,7 +1600,7 @@
                   <circle cx="20" cy="30" r="2" fill="oklch(0.18 0 0)"></circle>
                 </svg>
                 <span class="product-frozen">냉동</span>
-                <span class="product-add">+</span>
+                <span class="product-add" role="img" aria-label="담기"><svg class="lu" aria-hidden="true"><use href="#lu-plus"></use></svg></span>
               </div>
               <h4 class="product-title">노르웨이산 생연어 200g</h4>
               <p class="product-meta">B마트 · 1시간 배송</p>
