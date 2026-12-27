@@ -8,11 +8,10 @@
 
 import { defined } from "./defined"
 import { parseTotalsTable, renderTotalsTable } from "./contrast-report"
-import type { SlugTotals, Theme } from "./contrast-report"
+import type { CountField, SlugTotals, Theme } from "./contrast-report"
 
 /** A count this comparison can speak about. */
-export type BaselineField =
-  "measured" | "elements" | "fail" | "borderline" | "indeterminate"
+export type BaselineField = CountField
 
 export interface BaselineDiff {
   slug: string
@@ -423,6 +422,34 @@ export interface BaselineRunArgs {
 }
 
 /**
+ * How this run was measured differently from the recorded table. Which slugs it
+ * covers is not in here: one slug's rows can be compared on their own.
+ */
+function conditionMismatches(args: BaselineRunArgs): Array<string> {
+  const out: Array<string> = []
+  const widths = [...args.widths].sort((a, b) => a - b).join(",")
+  if (widths !== [...BASELINE_WIDTHS].sort((a, b) => a - b).join(",")) {
+    out.push(
+      `the table was recorded at the widths ${BASELINE_WIDTHS.join(",")}; this run asked for ${widths}.`
+    )
+  }
+  if (args.theme !== "both") {
+    out.push(
+      `the table was recorded in both themes; this run asked for ${args.theme} only.`
+    )
+  }
+  if (args.online) {
+    // Not a matter of taste: the verdict rests on the weakest LINE of a wrapped
+    // run, so a different font wraps the run differently and can put a
+    // different line in front of the judgement.
+    out.push(
+      "the table was recorded with the font CDN blocked and this run used --online; a different font breaks lines differently, which changes which line a verdict rests on."
+    )
+  }
+  return out
+}
+
+/**
  * Why this run cannot be compared against the recorded table.
  *
  * The table describes ONE sweep: every slug, both themes, the four widths,
@@ -446,26 +473,56 @@ export function baselineArgConflicts(args: BaselineRunArgs): Array<string> {
       `--check-baseline compares the whole catalogue; --slug ${args.slug} measures one. Drop --slug, or use a plain sweep to look at one preview.`
     )
   }
-  const widths = [...args.widths].sort((a, b) => a - b).join(",")
-  if (widths !== [...BASELINE_WIDTHS].sort((a, b) => a - b).join(",")) {
-    out.push(
-      `--check-baseline needs the widths the table was recorded at (${BASELINE_WIDTHS.join(",")}); this run asked for ${widths}.`
-    )
-  }
-  if (args.theme !== "both") {
-    out.push(
-      `--check-baseline needs both themes; this run asked for ${args.theme} only.`
-    )
-  }
-  if (args.online) {
-    // Not a matter of taste: the verdict rests on the weakest LINE of a wrapped
-    // run, so a different font wraps the run differently and can put a
-    // different line in front of the judgement.
-    out.push(
-      "--check-baseline cannot use --online: the table was recorded with the font CDN blocked, and a different font breaks lines differently, which changes which line a verdict rests on."
-    )
+  for (const reason of conditionMismatches(args)) {
+    out.push(`--check-baseline cannot judge this run: ${reason}`)
   }
   return out
+}
+
+/**
+ * One slug's recorded rows beside what this run measured, for a reader about to
+ * push a preview change. For reading only, so it returns lines and no verdict.
+ */
+export function renderBesideBaseline(
+  args: BaselineRunArgs & { slug: string },
+  measured: Array<SlugTotals>,
+  baseline: Array<SlugTotals>
+): Array<string> {
+  const { slug } = args
+  const mismatches = conditionMismatches(args)
+  if (mismatches.length > 0) {
+    return mismatches.map(
+      (reason) => `Not compared with the recorded baseline: ${reason}`
+    )
+  }
+  const recorded = baseline.filter((b) => b.slug === slug)
+  if (recorded.length === 0) {
+    return [`The recorded baseline has no row for ${slug}.`]
+  }
+  const c = compareToBaseline(measured, recorded)
+  const moved = new Map(
+    [...c.blocking, ...c.warnings].map((d) => [`${keyOf(d)}|${d.field}`, d])
+  )
+  const table = renderTotalsTable(recorded, (b, field) => {
+    const d = moved.get(`${keyOf(b)}|${field}`)
+    return d === undefined ? String(b[field]) : `${d.recorded} → ${d.measured}`
+  })
+  const nameOf = (t: Pick<SlugTotals, "slug" | "theme" | "kind">): string =>
+    keyOf(t).split("|").join(" | ")
+  const unpaired = [
+    ...c.missing.map((m) => `  not measured in this run: ${nameOf(m)}`),
+    ...c.unrecorded.map((m) => `  not in the baseline: ${nameOf(m)}`),
+  ]
+  const same = moved.size === 0 && unpaired.length === 0
+  return [
+    `Recorded baseline for ${slug} (a cell that differs reads recorded → this run):`,
+    "",
+    ...table.split("\n"),
+    "",
+    ...unpaired,
+    ...(same ? ["Every count matches the recorded baseline."] : []),
+    "Local numbers, for reference: CI's are the ones the table holds, and another font can change them.",
+  ]
 }
 
 /**

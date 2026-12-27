@@ -53,6 +53,7 @@ Verify the working environment before doing anything user-visible.
 3. `Read` `${repo_root}/package.json`. If `"name"` is not exactly `"ko-design-md"`, abort with: "이 스킬은 ko-design-md 레포 안에서만 동작합니다. 현재 디렉터리: ${repo_root}". Do not proceed.
 4. Verify `${repo_root}/src/lib/content-types.ts` is readable. If not, abort.
 5. `Read` `${repo_root}/src/lib/content-types.ts` and extract the live `CATEGORIES` const. Use this as the source of truth for the intake category picker (do not hardcode the enum from memory — it can drift).
+6. `Bash`: `cd "${repo_root}" && pnpm board-prep:check-browser`. Exit 0 → go on to Stage 2. Exit 3 → no browser is installed, or the installed one will not start. Stop here, before the intake, and `AskUserQuestion`: say that every onboarding needs the browser (Stage 4b2 collects screens with it and Stage 9a3 measures contrast and overflow with it), show the install command `pnpm exec playwright install chromium` with the reason the check printed, and say that the user runs it themselves. Options: "설치했음, 다시 확인" → run this step again; "취소" → abort. There is no way to go on without it, and never install the browser yourself. Exit 1 → the check itself failed: show what it printed and abort.
 
 ## Stage 2 — Conversational intake
 

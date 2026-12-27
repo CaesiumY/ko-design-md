@@ -143,6 +143,9 @@ export interface SlugTotals {
   indeterminate: number
 }
 
+/** The columns of `SlugTotals` that are counts. */
+export type CountField = Exclude<keyof SlugTotals, "slug" | "theme" | "kind">
+
 // Contrast barely moves with viewport width, so most rows repeat four times
 // across the sweep. What is NOT in the key is as deliberate as what is:
 //
@@ -318,8 +321,14 @@ const TOTALS_COLUMNS = [
  *
  * Rendered even when empty: a header with no rows says the sweep ran and found
  * nothing, where an absent table says nothing at all.
+ *
+ * `count` writes one count cell, for a caller that shows two readings in it.
  */
-export function renderTotalsTable(totals: Array<SlugTotals>): string {
+export function renderTotalsTable(
+  totals: Array<SlugTotals>,
+  count: (t: SlugTotals, field: CountField) => string = (t, field) =>
+    String(t[field])
+): string {
   return [
     row(TOTALS_COLUMNS),
     rule(TOTALS_COLUMNS.length),
@@ -328,11 +337,11 @@ export function renderTotalsTable(totals: Array<SlugTotals>): string {
         t.slug,
         t.theme,
         t.kind,
-        String(t.measured),
-        String(t.elements),
-        String(t.fail),
-        String(t.borderline),
-        String(t.indeterminate),
+        count(t, "measured"),
+        count(t, "elements"),
+        count(t, "fail"),
+        count(t, "borderline"),
+        count(t, "indeterminate"),
       ])
     ),
   ].join("\n")

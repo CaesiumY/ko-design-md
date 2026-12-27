@@ -35,7 +35,9 @@ import {
   SCHEME,
   TALLY_KINDS,
 } from "../../.claude/skills/design-md/scripts/board-prep/tally"
+import { BROWSER_INSTALL_COMMAND } from "../../.claude/skills/docs-crawler/scripts/crawl/fetch-page"
 import { defined } from "./defined"
+import { stageSection } from "./stage-refs"
 import {
   BOARD_PREP_BRIEF_WORKFLOW,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
@@ -71,6 +73,7 @@ import {
   DESIGN_MD_VALUE_LEDGER_SCRIPT,
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
+  PREVIEW_RULES,
   RESEARCH_COLLECTOR_AGENT,
   markdownIntro,
   markdownSection,
@@ -220,6 +223,18 @@ describe("/design-md board prep wiring", () => {
     expect(markdownSection(skill(), "### Stage 4b2 —")).toContain(
       DESIGN_MD_BOARD_PREP_RESEARCH
     )
+  })
+
+  it("checks the browser in Stage 1, with the install command the preview rules give", () => {
+    const stage = stageSection(skill(), "1")
+    expect(stage).toContain("pnpm board-prep:check-browser")
+    const installs = (text: string): Array<string> => [
+      ...new Set(text.match(/pnpm exec playwright install [a-z-]+/g)),
+    ]
+    expect(installs(stage)).toEqual([BROWSER_INSTALL_COMMAND])
+    expect(installs(readRepoFile(PREVIEW_RULES))).toEqual([
+      BROWSER_INSTALL_COMMAND,
+    ])
   })
 
   it("runs the browser check before the crawl", () => {
