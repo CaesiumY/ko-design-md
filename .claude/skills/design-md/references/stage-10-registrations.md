@@ -55,7 +55,7 @@ The same rules carry a second comparison: when the entry publishes its role laye
 
 `ROLE_CHAINS` in `src/lib/oklch-drift-corpus.test.ts` pins, per entry, how many roles the preview wires by `var()` (`chained`), declares as a value (`literal`) or redeclares outside a theme root (`scoped`). If the new preview declares a role a reference row names, that test fails and prints the row to paste; read why the numbers are what they are before pasting it.
 
-Stage 9a2's `oklch coverage` metric does not cover this. It searches the HTML for the design.md's OKLCH *values* as substrings; it never looks at custom-property *names*, and `src/lib/preview-validator.ts` does not consult the drift gate at all. A fully namespaced preview can score 100% coverage at 9a2 and still match zero declarations here.
+Stage 9a2's `oklch coverage` metric does not cover this. It searches the HTML for the design.md's OKLCH *values* as substrings, leaving out the custom properties nothing reads and the sheets' comments; it never compares a custom property's *name* with the design.md's, and `src/lib/preview-validator.ts` does not consult the drift gate at all. A fully namespaced preview can score 100% coverage at 9a2 and still match zero declarations here.
 
 No gate here looks at where a value is painted. The drift gate compares a preview's
 `--custom-property: oklch(…)` *declaration* against the md's definition of the same name.

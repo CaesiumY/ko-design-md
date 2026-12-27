@@ -104,7 +104,8 @@ function slugs(): Array<string> {
 // the test below prints the measured count for a missing slug.
 //
 // A count going UP does not fail — raise the floor when convenient. Going down
-// means something stopped matching.
+// means something stopped matching, or the preview dropped declarations nothing
+// read, which is a reason to lower the floor.
 //
 // A count also holds the role properties the role-chain check compares
 // (`findRoleChainDrift`): a `--role: var(--step)` declaration whose role an md
@@ -225,7 +226,7 @@ describe("oklch-drift — catalogue coverage", () => {
     }
     expect(
       regressed,
-      `the drift gate now compares fewer declarations than when measured — ${regressed.join(", ")}. Something stopped matching; check readDefinitions, PREVIEW_TOKEN_ALIASES, and the scope rules in findPreviewDrift before lowering a floor.`
+      `the drift gate now compares fewer declarations than when measured — ${regressed.join(", ")}. If the preview dropped declarations nothing read, lower the floor to the new count. If not, check first whether something stopped matching: readDefinitions, PREVIEW_TOKEN_ALIASES, and the scope rules in findPreviewDrift.`
     ).toEqual([])
   })
 
