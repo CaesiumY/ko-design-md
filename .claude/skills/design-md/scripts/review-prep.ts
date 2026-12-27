@@ -25,11 +25,11 @@
 //   2  a bad call, or an input is missing: a file, the brief's section (3),
 //      or a listed artboard
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readOrNull, writeJson } from "./board-prep/board-files"
 import { COLLECT_DIR, DONE_FILE, UsageError } from "./board-prep/plan"
 import {
   boardValues,
@@ -47,9 +47,6 @@ import type { BoardList } from "./board-prep/board-list"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
-
-const write = (file: string, value: unknown) =>
-  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 
 function main(): number {
   try {
@@ -79,20 +76,15 @@ function main(): number {
       boards: Object.keys(boards),
       ledger,
     })
-    const lists = reviewShards(
-      list,
-      ledger,
-      existsSync(marker) ? readFileSync(marker, "utf8") : null,
-      scope
-    )
+    const lists = reviewShards(list, ledger, readOrNull(marker), scope)
     const shards: ReviewArgs = {
       ...lists,
       agents: lists.agents + (recheck.rest.length > 0 ? 1 : 0),
       recheck,
     }
     mkdirSync(paths.review, { recursive: true })
-    write(paths.reviewArgs, shards)
-    write(paths.boardValues, { decoration, boards })
+    writeJson(paths.reviewArgs, shards)
+    writeJson(paths.boardValues, { decoration, boards })
     const loose = Object.values(boards)
       .flatMap((b) => b.not_in_ledger)
       .filter((v) => !v.marked).length

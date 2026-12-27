@@ -26,7 +26,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  writeFileSync,
 } from "node:fs"
 import { fileURLToPath } from "node:url"
 import {
@@ -34,7 +33,7 @@ import {
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, writeJson } from "./board-prep/board-files"
 import { BOARD_SUFFIX, previewSize } from "./board-prep/canvas"
 import { uploadedFiles } from "./board-prep/pictures"
 import { UsageError } from "./board-prep/plan"
@@ -116,7 +115,7 @@ async function main(): Promise<number> {
           err: [`not drawn: ${(error as Error).message}`],
         }
       }
-      writeFileSync(paths.report(name), `${JSON.stringify(report, null, 2)}\n`)
+      writeJson(paths.report(name), report)
       console.log(summaryLine(name, report))
       if (!isClean(report)) clean = false
     }

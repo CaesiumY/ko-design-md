@@ -24,13 +24,9 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull } from "./board-prep/board-files"
 import { APPROVAL_FILE, approvalStatus } from "./board-prep/approval"
-import {
-  DECISIONS,
-  PROJECT,
-  hashedBoard,
-  readOrNull,
-} from "./board-prep/approval-files"
+import { DECISIONS, PROJECT, hashedBoard } from "./board-prep/approval-files"
 import { boardReading } from "./board-prep/copy"
 import { BOARD_SUFFIX } from "./board-prep/canvas"
 import { filesUnder } from "./board-prep/inventory"

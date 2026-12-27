@@ -23,10 +23,10 @@ import {
   readFileSync,
   readdirSync,
   statSync,
-  writeFileSync,
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import {
@@ -41,9 +41,6 @@ import type { CheckFile, Originals } from "./board-prep/source-check"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
-
-const readOrNull = (path: string) =>
-  existsSync(path) ? readFileSync(path, "utf8") : null
 
 // Only the pages the marker lists as done are the brand's screens.
 function originalsOf(cacheDir: string): Originals {
@@ -104,7 +101,7 @@ function list(cacheDir: string, draft: string): number {
   const file = checkFile(draft, originalsOf(cacheDir), before)
   const out = join(cacheDir, CHECK_FILE)
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, `${JSON.stringify(file, null, 2)}\n`)
+  writeJson(out, file)
   printUnread(file)
   const open = file.lines.filter((line) => line.result === "").length
   console.log(
@@ -141,10 +138,7 @@ function check(cacheDir: string, draft: string): number {
     )
   printUnread(originals)
   if (step === "fix") {
-    writeFileSync(
-      returnPath,
-      `${JSON.stringify(returnReview(draft, found, originals), null, 2)}\n`
-    )
+    writeJson(returnPath, returnReview(draft, found, originals))
     console.log(
       `[source-check] BACK_TO_AUTHOR: ${found.length} lines, in ${returnPath}`
     )

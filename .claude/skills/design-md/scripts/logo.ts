@@ -13,9 +13,10 @@
 // kept), 4 the picked file is not a candidate, 2 a bad call (a flag given
 // twice too), 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull, writeJson } from "./board-prep/board-files"
 import { LOGO_DEFERRED, LOGO_INDEX, readLogoIndex } from "./board-prep/logo"
 import { readBoardArgs } from "./board-prep/args"
 
@@ -24,9 +25,9 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 function candidates(cacheDir: string) {
   const index = join(cacheDir, LOGO_INDEX)
-  return readLogoIndex(
-    existsSync(index) ? readFileSync(index, "utf8") : null
-  ).filter((c) => existsSync(join(cacheDir, c.file)))
+  return readLogoIndex(readOrNull(index)).filter((c) =>
+    existsSync(join(cacheDir, c.file))
+  )
 }
 
 function main(): number {
@@ -42,10 +43,7 @@ function main(): number {
     const marker = join(cacheDir, LOGO_DEFERRED)
     mkdirSync(dirname(marker), { recursive: true })
     if (!existsSync(marker))
-      writeFileSync(
-        marker,
-        `${JSON.stringify({ deferred_at: new Date().toISOString() }, null, 2)}\n`
-      )
+      writeJson(marker, { deferred_at: new Date().toISOString() })
     console.log(
       "[logo] LOGO_DEFERRED: the logo is picked at board approval and placed after it"
     )

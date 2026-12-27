@@ -12,10 +12,10 @@
 // Exit codes: 0 compared, 3 no value ledger to compare with, 2 a bad call,
 // 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, writeJson } from "./board-prep/board-files"
 import { diffSection, importedDiff } from "./board-prep/compare-imported"
 import { readTextFiles } from "./board-prep/inventory"
 import { readBoardArgs } from "./board-prep/args"
@@ -48,7 +48,7 @@ function main(): number {
   const files = readTextFiles(paths)
   const diff = importedDiff(files, entries)
   mkdirSync(join(cacheDir, "board-prep"), { recursive: true })
-  writeFileSync(join(cacheDir, OUT), `${JSON.stringify(diff, null, 2)}\n`)
+  writeJson(join(cacheDir, OUT), diff)
   const section = diffSection(diff)
   if (section === "") {
     console.log(

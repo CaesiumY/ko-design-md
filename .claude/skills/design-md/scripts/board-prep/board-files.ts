@@ -1,8 +1,10 @@
-// Board prep, design board: where the board renderer and the canvas
-// placer read and write inside an entry cache, and the calls they accept.
+// Board prep, design board: where the board renderer and the canvas placer
+// read and write inside an entry cache, and how the commands read and write a
+// file there.
 // Both work under `{cache}/board-prep/`, the board's work folder; the
 // artboard templates name the same `board-src/` and `board-render/` places.
 
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { BOARD_SUFFIX } from "./canvas"
 
@@ -59,3 +61,13 @@ export function boardPaths(cacheDir: string) {
     png: (name: string) => join(out(name), `${name}.png`),
   }
 }
+
+/** A file's text; null when it is not there. */
+export const readOrNull = (path: string) =>
+  existsSync(path) ? readFileSync(path, "utf8") : null
+
+export const readJson = <T>(path: string): T =>
+  JSON.parse(readFileSync(path, "utf8")) as T
+
+export const writeJson = (path: string, value: unknown) =>
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)

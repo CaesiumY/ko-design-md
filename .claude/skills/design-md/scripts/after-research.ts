@@ -10,11 +10,11 @@
 // Exit codes: 0 go on (or the answer is kept), 4 ask the user (the facts are
 // printed as FACT lines), 2 a bad call, 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { readBoardArgs } from "./board-prep/args"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readOrNull, writeJson } from "./board-prep/board-files"
 import {
   findSurprises,
   nextStep,
@@ -29,9 +29,6 @@ import type { FollowUpDecision } from "./board-prep/rounds"
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 const KEPT = "board-prep/after-research.json"
-
-const readOrNull = (path: string) =>
-  existsSync(path) ? readFileSync(path, "utf8") : null
 
 function ask(surprises: Array<Surprise>): number {
   for (const s of surprises)
@@ -81,10 +78,7 @@ function check(cacheDir: string, keptPath: string): number {
     left: leftTasks(cacheDir),
   })
   mkdirSync(dirname(keptPath), { recursive: true })
-  writeFileSync(
-    keptPath,
-    `${JSON.stringify({ surprises, answer: null }, null, 2)}\n`
-  )
+  writeJson(keptPath, { surprises, answer: null })
   if (surprises.length === 0) {
     console.log("[after-research] GO_ON: nothing to ask")
     return 0

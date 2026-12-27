@@ -10,9 +10,10 @@
 //
 // Exit codes: 0 written, 2 a bad call, 1 failed.
 
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { writeJson } from "./board-prep/board-files"
 import { INVENTORY_FILE, listFiles } from "./board-prep/inventory"
 import { readBoardArgs } from "./board-prep/args"
 
@@ -28,7 +29,7 @@ function main(): number {
   const files = listFiles(cacheDir)
   const out = join(cacheDir, INVENTORY_FILE)
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`)
+  writeJson(out, { files })
   console.log(`[list-cache-files] ${files.length} files listed in ${out}`)
   return 0
 }

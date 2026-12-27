@@ -17,10 +17,10 @@
 // Exit codes: 0 kept or skipped, 3 nothing to check yet or a block (the
 // lines say which), 2 a bad call, 1 failed.
 
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import {
   LEFTOVER_FILE,
@@ -78,10 +78,11 @@ function check(cacheDir: string): number {
     ...values.blocks,
     ...valueCheckBlocks(readFileSync(valueCheck, "utf8")),
   ]
-  writeFileSync(
-    join(dir, REPORT_CHECK_FILE),
-    `${JSON.stringify({ blocks, warns: values.warns, leftover }, null, 2)}\n`
-  )
+  writeJson(join(dir, REPORT_CHECK_FILE), {
+    blocks,
+    warns: values.warns,
+    leftover,
+  })
   for (const w of values.warns) say(`WARN ${w}`)
   if (blocks.length > 0) {
     for (const b of blocks) console.error(`[report] BLOCK ${b}`)

@@ -20,16 +20,10 @@
 // Exit codes: 0 done or skipped, 3 nothing to write from (sources: no row
 // adopted; check: no layer file, or a block), 2 a bad call, 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, writeJson } from "./board-prep/board-files"
 import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
 import { readBoardArgs } from "./board-prep/args"
 import {
@@ -48,9 +42,6 @@ const CHECK = "tokens-check.json"
 const LEDGER = "tokens.json"
 const LAYER_FILE = /^layer-(.+)\.json$/
 
-const write = (path: string, value: unknown) =>
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
-
 function sources(cacheDir: string, dir: string): number {
   const research = join(cacheDir, RESEARCH_DIR)
   const tables = roundsIn(research).flatMap((round) => {
@@ -67,7 +58,7 @@ function sources(cacheDir: string, dir: string): number {
     return 3
   }
   mkdirSync(dir, { recursive: true })
-  write(join(dir, SOURCES), { evidence, layers })
+  writeJson(join(dir, SOURCES), { evidence, layers })
   console.log(
     `[ledger] SOURCES: ${evidence.length} adopted facts from ${tables.length} rounds`
   )
@@ -125,7 +116,7 @@ function check(dir: string): number {
   }
   const merged = mergeLedger(files)
   const result = checkLedger(merged.entries, evidence)
-  write(join(dir, CHECK), result)
+  writeJson(join(dir, CHECK), result)
   for (const w of result.warns)
     console.log(`[ledger] WARN ${w.key} (${w.rule}): ${w.message}`)
   for (const b of result.blocks)
@@ -136,7 +127,7 @@ function check(dir: string): number {
     )
     return 3
   }
-  write(join(dir, LEDGER), merged)
+  writeJson(join(dir, LEDGER), merged)
   console.log(
     `[ledger] LEDGER_DONE: ${merged.entries.length} entries, ${result.warns.length} warnings`
   )

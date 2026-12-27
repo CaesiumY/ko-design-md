@@ -28,15 +28,10 @@
 // for `gaps`, also the addresses to collect first),
 // 2 a bad call (a flag given twice too), 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readJson, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import { adoptRound, readRound } from "./board-prep/adopt"
 import {
@@ -90,11 +85,6 @@ const fail = (line: string) => {
   console.error(`[research] ${line}`)
   return 3
 }
-const readJson = <T>(path: string): T =>
-  JSON.parse(readFileSync(path, "utf8")) as T
-const write = (path: string, value: unknown) =>
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
-
 function design(cacheDir: string): number {
   const done = join(cacheDir, RESEARCH_DIR, DESIGN_FILE)
   if (existsSync(done)) {
@@ -112,7 +102,7 @@ function design(cacheDir: string): number {
       `DESIGN_BLOCKED: ${checked.problems.length} problems; ${DESIGN_FILE} not written`
     )
   }
-  write(done, checked.design)
+  writeJson(done, checked.design)
   say(`DESIGN_DONE: ${checked.design.angles.length} angles`)
   say(roundLine(checked.design.angles))
   return 0
@@ -166,7 +156,7 @@ function bundles(cacheDir: string, round: number): number {
       round > 1 ? [] : checked.absence_checks
     ),
   }
-  write(done, plan)
+  writeJson(done, plan)
   say(
     `BUNDLES_DONE: ${plan.bundles.length} bundles, ${plan.absence.length} absence re-checks (${done})`
   )
@@ -211,7 +201,7 @@ function adopt(cacheDir: string, round: number): number {
   }
   const table = adoptRound(input)
   for (const p of table.problems) console.log(`[research] WARN ${p}`)
-  write(done, table)
+  writeJson(done, table)
   const n = (status: keyof typeof table.totals.by_status) =>
     table.totals.by_status[status] ?? 0
   say(
@@ -351,11 +341,11 @@ function gaps(cacheDir: string, round: number): number {
   if (decision.next !== null) {
     const nextDir = roundDir(research, decision.next)
     mkdirSync(nextDir, { recursive: true })
-    write(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
+    writeJson(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
   }
   if (decision.left.length > 0)
-    write(join(cacheDir, LEFTOVER_FILE), { round, angles: decision.left })
-  write(done, { round, ...decision })
+    writeJson(join(cacheDir, LEFTOVER_FILE), { round, angles: decision.left })
+  writeJson(done, { round, ...decision })
   tellDecision(decision)
   return 0
 }

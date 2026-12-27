@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull } from "./board-prep/board-files"
 import {
   APPROVAL_FILE,
   DECISIONS_DOCUMENT,
@@ -46,7 +47,6 @@ import {
   PROJECT,
   hashedBoard,
   readFiles,
-  readOrNull,
 } from "./board-prep/approval-files"
 import { capturesLeftOut, missingPictures } from "./board-prep/pictures"
 import { readBoardArgs } from "./board-prep/args"

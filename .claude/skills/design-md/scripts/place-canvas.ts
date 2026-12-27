@@ -18,11 +18,11 @@
 //   2  a bad call
 //   4  placed and written, but a rule is broken or a board was skipped
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, writeJson } from "./board-prep/board-files"
 import {
   BOARD_SUFFIX,
   checkCanvas,
@@ -92,7 +92,7 @@ function main(): number {
     console.error(`[canvas] ${(error as Error).message}`)
     return 2
   }
-  writeFileSync(paths.canvas, `${JSON.stringify(index, null, 2)}\n`)
+  writeJson(paths.canvas, index)
 
   const planned = plan.rows.flatMap((row) => row.boards.map((b) => b.file))
   const skipped = planned.filter((file) => !(file in index.boards))

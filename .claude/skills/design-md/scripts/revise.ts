@@ -34,17 +34,11 @@
 //
 // Exit codes: 0 done, 2 a bad call or a step's input is missing, 1 failed.
 
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
 import { UsageError } from "./board-prep/plan"
 import { countRound, failedParts, listedParts } from "./board-prep/review"
@@ -85,16 +79,13 @@ import type {
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const TAG = "[revise-board]"
 
-const json = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T
-const write = (file: string, value: unknown) =>
-  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 const need = (file: string, what: string) => {
   if (!existsSync(file)) throw new UsageError(`${file} is not there; ${what}`)
 }
 const slash = (path: string) => path.split("\\").join("/")
 
 const listedBoards = (paths: ReturnType<typeof boardPaths>) =>
-  json<BoardList>(paths.boardList).rows.flatMap((row) => row.boards)
+  readJson<BoardList>(paths.boardList).rows.flatMap((row) => row.boards)
 
 // The two calls take the same args; each leaves the other's work empty.
 const workflowArgs = (cacheDir: string, round: number) => ({
@@ -127,10 +118,10 @@ function check(cacheDir: string, round: number): number {
   }
   for (const file of [paths.boardList, paths.ledger, paths.decisions])
     need(file, "the board is not built")
-  const file = json<ReviewRound>(paths.reviewRound(round))
+  const file = readJson<ReviewRound>(paths.reviewRound(round))
   // `review-args.json` is the last review's work list, this round's.
   const shards = existsSync(paths.reviewArgs)
-    ? json<ReviewArgs>(paths.reviewArgs)
+    ? readJson<ReviewArgs>(paths.reviewArgs)
     : null
   const listed = shards && listedParts(shards)
   const counts = countRound(file, listed)
@@ -140,7 +131,7 @@ function check(cacheDir: string, round: number): number {
       drawn[name] = readFileSync(paths.board(name), "utf8")
   const checked = checkFindings(file, {
     boards: drawn,
-    ledger: json(paths.ledger),
+    ledger: readJson(paths.ledger),
     files: filesUnder(cacheDir),
   })
   const { dropped } = checked
@@ -179,14 +170,14 @@ function check(cacheDir: string, round: number): number {
   mkdirSync(before, { recursive: true })
   copyFileSync(paths.ledger, join(before, "tokens.json"))
   copyFileSync(paths.decisions, join(before, "decisions.json"))
-  write(paths.reviseValuesArgs(round), {
+  writeJson(paths.reviseValuesArgs(round), {
     ...workflowArgs(cacheDir, round),
     fix_ledger: targets.ledger.length > 0,
     fix_decisions: targets.decisions.length > 0,
   })
   // Axes the file came with are an agent's count.
-  write(paths.reviewRound(round), { ...file, axes: undefined, ...counts })
-  write(paths.reviseCheck(round), result)
+  writeJson(paths.reviewRound(round), { ...file, axes: undefined, ...counts })
+  writeJson(paths.reviseCheck(round), result)
   const { totals, axes } = counts
   console.log(
     `${TAG} TOTALS ${totals.findings} (block ${totals.block}, warn ${totals.warn}, note ${totals.note})`
@@ -213,7 +204,7 @@ function check(cacheDir: string, round: number): number {
 function values(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviseCheck(round), "run check first")
-  write(paths.reviseValuesDone(round), { round })
+  writeJson(paths.reviseValuesDone(round), { round })
   console.log(`${TAG} VALUES_DONE ${round}`)
   return 0
 }
@@ -222,17 +213,17 @@ function boards(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviseValuesDone(round), "run the values fix, then values, first")
   need(paths.boardValues, "run review-prep first")
-  const checked = json<RoundCheck>(paths.reviseCheck(round))
+  const checked = readJson<RoundCheck>(paths.reviseCheck(round))
   const before = paths.reviseBefore(round)
   const changed = changedKeys(
-    json(join(before, "tokens.json")),
-    json(paths.ledger)
+    readJson(join(before, "tokens.json")),
+    readJson(paths.ledger)
   )
   const decisions = changedDecisions(
-    json(join(before, "decisions.json")),
-    json(paths.decisions)
+    readJson(join(before, "decisions.json")),
+    readJson(paths.decisions)
   )
-  const shown = json<BoardValues>(paths.boardValues)
+  const shown = readJson<BoardValues>(paths.boardValues)
   const picked = boardTargets({
     boards: listedBoards(paths),
     kept: checked.from === "user" ? checked.kept : standing(checked),
@@ -243,7 +234,7 @@ function boards(cacheDir: string, round: number): number {
     decisionsChanged: decisions.length > 0,
     blockingOnly: round > 1 && checked.from !== "user",
   })
-  write(paths.reviseBoardsArgs(round), {
+  writeJson(paths.reviseBoardsArgs(round), {
     ...workflowArgs(cacheDir, round),
     judge_boards: picked.filter((b) => b.tier === "judge"),
     read_boards: picked.filter((b) => b.tier !== "judge"),
@@ -254,7 +245,7 @@ function boards(cacheDir: string, round: number): number {
     decisions_changed: decisions,
     boards: picked,
   }
-  write(paths.reviseBoards(round), fixes)
+  writeJson(paths.reviseBoards(round), fixes)
   for (const b of picked)
     console.log(
       `${TAG} BOARD ${b.name}: findings ${b.findings.length}, changed keys ${b.changed_keys.length}${b.decisions_changed ? ", decisions" : ""}`
@@ -268,7 +259,7 @@ function boards(cacheDir: string, round: number): number {
 function done(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviseBoards(round), "run boards first")
-  write(paths.reviseDone(round), { round })
+  writeJson(paths.reviseDone(round), { round })
   console.log(`${TAG} DONE ${round}`)
   return 0
 }
@@ -276,7 +267,7 @@ function done(cacheDir: string, round: number): number {
 function more(cacheDir: string, round: number): number {
   const paths = boardPaths(cacheDir)
   need(paths.reviseCheck(round), "run check first")
-  write(paths.reviseMore(round), { round })
+  writeJson(paths.reviseMore(round), { round })
   console.log(`${TAG} MORE ${round}`)
   return 0
 }
@@ -303,7 +294,7 @@ function user(cacheDir: string, names: Array<string>, say: string): number {
     fix_owner: "board",
   }))
   mkdirSync(paths.review, { recursive: true })
-  write(paths.reviewRound(round), {
+  writeJson(paths.reviewRound(round), {
     round,
     from: "user",
     by_board: Object.fromEntries(findings.map((f) => [f.board, [f]])),

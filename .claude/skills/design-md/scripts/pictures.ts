@@ -25,6 +25,7 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { writeJson } from "./board-prep/board-files"
 import { parseBoardArgs } from "./board-prep/args"
 import {
   CANVAS_RECORD,
@@ -59,10 +60,7 @@ function checkUrl(url: string) {
 }
 
 function record(cacheDir: string, url: string) {
-  writeFileSync(
-    join(cacheDir, CANVAS_RECORD),
-    `${JSON.stringify({ url }, null, 2)}\n`
-  )
+  writeJson(join(cacheDir, CANVAS_RECORD), { url })
   say(`CANVAS ${url}`)
 }
 

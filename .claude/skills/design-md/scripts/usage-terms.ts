@@ -13,9 +13,10 @@
 // (answer: nothing to answer too), 4 the user has to be asked, 5 the terms
 // forbid automated collection and the run stops, 2 a bad call, 1 failed.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import {
   TERMS_FILE,
@@ -62,7 +63,7 @@ function main(): number {
     .map((s) => s.trim())
   const path = join(cacheDir, TERMS_FILE)
 
-  const text = existsSync(path) ? readFileSync(path, "utf8") : null
+  const text = readOrNull(path)
   const terms = readTerms(text)
   if (terms.status === "missing") {
     console.log(`[terms] TERMS_MISSING: ${path} is not written yet`)
