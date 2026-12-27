@@ -41,7 +41,7 @@ The auto-detect pattern for the catalog logo is exactly `public/logos/{slug}.{sv
 
 ### Stage 4b — Docs-site crawl (conditional)
 
-**Browser check first, for this stage and Stage 4b2 both.** Run it once, after Stage 4a's takedown check has finished and before either starts:
+**Browser check first, for this stage and Stage 4b2 both.** Stage 1 ran the same check, but the browser can be gone by now (a resumed run, a dependency update). Run it once here, after Stage 4a's takedown check has finished and before either starts:
 
 ```bash
 cd "${repo_root}" && pnpm board-prep:check-browser

@@ -6,6 +6,7 @@ import {
   baselineHolds,
   compareToBaseline,
   renderBaselineFailure,
+  renderBesideBaseline,
 } from "./contrast-baseline"
 import { renderTotalsTable } from "./contrast-report"
 import type { SlugTotals } from "./contrast-report"
@@ -407,5 +408,97 @@ describe("baselineArgConflicts", () => {
     expect(
       baselineArgConflicts({ ...full, slug: "toss", online: true })
     ).toHaveLength(2)
+  })
+})
+
+describe("renderBesideBaseline", () => {
+  const conditions = {
+    slug: "toss",
+    widths: [375, 768, 976, 1440],
+    theme: "both" as const,
+    online: false,
+    selfCheck: false,
+  }
+  const recorded = [
+    row({ theme: "dark" }),
+    row({ theme: "light" }),
+    row({ slug: "socar", measured: 7 }),
+  ]
+
+  it("prints the slug's recorded rows with recorded and measured in a cell that differs", () => {
+    const got = renderBesideBaseline(
+      conditions,
+      [row({ theme: "dark" }), row({ measured: 199, elements: 403 })],
+      recorded
+    )
+    expect(got).toContain("| toss | dark | text | 196 | 400 | 52 | 1 | 16 |")
+    expect(got).toContain(
+      "| toss | light | text | 196 → 199 | 400 → 403 | 52 | 1 | 16 |"
+    )
+    expect(got.join("\n")).not.toContain("socar")
+  })
+
+  it("says so when no cell differs", () => {
+    const same = [row({ theme: "dark" }), row({ theme: "light" })]
+    expect(renderBesideBaseline(conditions, same, recorded).join("\n")).toMatch(
+      /every count matches/i
+    )
+    expect(
+      renderBesideBaseline(conditions, [row({ fail: 1 })], recorded).join("\n")
+    ).not.toMatch(/every count matches/i)
+  })
+
+  it("says the numbers are this machine's and CI's are the reference", () => {
+    const got = renderBesideBaseline(conditions, [row()], recorded).join("\n")
+    expect(got).toMatch(/local/i)
+    expect(got).toMatch(/CI/)
+    expect(got).toMatch(/font/i)
+  })
+
+  it.each([
+    ["a slug the baseline lacks", { slug: "new-brand" }],
+    ["a run measured another way", { online: true }],
+  ])("says so for %s too", (_, over) => {
+    const got = renderBesideBaseline({ ...conditions, ...over }, [], recorded)
+    expect(got.at(-1)).toMatch(/^Local numbers/)
+  })
+
+  it("says the baseline has no row for a slug it does not record", () => {
+    const got = renderBesideBaseline(
+      { ...conditions, slug: "new-brand" },
+      [row({ slug: "new-brand" })],
+      recorded
+    ).join("\n")
+    expect(got).toContain("no row for new-brand")
+    expect(got).not.toContain("|")
+    expect(got).not.toMatch(/every count matches/i)
+  })
+
+  it("names a row only one side has instead of calling it a match", () => {
+    const got = renderBesideBaseline(
+      conditions,
+      [row({ theme: "dark" }), row({ theme: "dark", kind: "non-text" })],
+      recorded
+    ).join("\n")
+    expect(got).toContain("not measured in this run: toss | light | text")
+    expect(got).toContain("not in the baseline: toss | dark | non-text")
+    expect(got).not.toMatch(/every count matches/i)
+  })
+
+  it.each([
+    ["other widths", { widths: [375] }, "375,768,976,1440"],
+    ["one theme", { theme: "dark" as const }, "both themes"],
+    ["the font CDN let through", { online: true }, "--online"],
+  ])("compares nothing for a run with %s, and says why", (_, over, why) => {
+    const got = renderBesideBaseline(
+      { ...conditions, ...over },
+      [row({ fail: 99 })],
+      recorded
+    )
+    expect(got.join("\n")).toMatch(/not compared/i)
+    expect(got.join("\n")).toContain(why)
+    expect(got.join("\n")).not.toContain("99")
+    // The flag this run did not pass would send the reader to the wrong command.
+    expect(got.join("\n")).not.toContain("--check-baseline")
   })
 })

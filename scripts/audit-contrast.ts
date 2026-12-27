@@ -33,6 +33,7 @@ import {
   baselineHolds,
   compareToBaseline,
   renderBaselineFailure,
+  renderBesideBaseline,
 } from "../src/lib/contrast-baseline"
 import {
   foldFontReadings,
@@ -181,6 +182,20 @@ async function main(): Promise<void> {
     root: ROOT,
     writeOut,
   })
+
+  // Right after the totals table the sweep printed, and from the same totals.
+  if (args.slug !== undefined) {
+    const { slug } = args
+    console.log("")
+    for (const line of renderBesideBaseline(
+      { ...args, slug },
+      totals,
+      CONTRAST_BASELINE
+    )) {
+      console.log(line)
+    }
+    console.log("")
+  }
 
   // Judged from the readings the sweep took, never from a second render. Every
   // run prints it; only `--check-baseline` lets it decide the exit code, since

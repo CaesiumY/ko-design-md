@@ -334,7 +334,8 @@ export const USE_DESIGN_MD_APPLY_GUIDE =
   ".claude/skills/use-design-md/references/apply-guide.md"
 
 // A rule file that restates a preview prompt's rule (the closed list of text a
-// preview may carry), read by the tagline contract test.
+// preview may carry) and the browser install command, read by the tagline and
+// board prep contract tests.
 export const PREVIEW_RULES = ".claude/rules/preview.md"
 // The catalog rule file, which restates the `logo` URL form the draft gate
 // takes, read by the logo policy test.
