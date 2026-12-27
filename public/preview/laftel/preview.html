@@ -143,6 +143,7 @@ SOFTWARE
   .login { font-size: 14px; line-height: 21px; font-weight: 800; white-space: nowrap; flex: 0 0 auto; }
   .nbadge { min-width: 17px; height: 17px; border-radius: 9999px; background: var(--accent); color: var(--primary-foreground); font-size: 10px; line-height: 15px; font-weight: 700; font-style: normal; display: inline-grid; place-items: center; padding: 0 3px; margin-left: 2px; }
   .s-ic { width: 40px; height: 40px; border-radius: 9999px; display: grid; place-items: center; background: transparent; color: inherit; flex: 0 0 auto; }
+  .hdr-menu { display: none; margin-right: -10px; }
 
   /* hero */
   .top, .dk-top { position: relative; overflow: hidden; background: var(--art-ink); color: var(--on-image); }
@@ -161,6 +162,7 @@ SOFTWARE
   .states { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; min-width: 0; }
   .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
   .state.full { width: 100%; }
+  .coll > .states + .states { margin-top: 16px; }
   .states.is-top { align-items: flex-start; }
 
   /* header demo bars */
@@ -191,8 +193,10 @@ SOFTWARE
   .chip { height: 3em; padding: 0 1em; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 1em; line-height: 1.5; font-weight: 700; background: var(--canvas); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
   .chip.is-on, .chip[aria-pressed="true"] { background: var(--accent); color: var(--primary-foreground); box-shadow: none; }
   .chip.is-focus, .day.is-focus { outline: 2px solid var(--ring); outline-offset: 2px; }
-  .days { display: flex; gap: 22px; flex-wrap: wrap; margin: 0 0 16px; }
+  .days, .ph-days { display: flex; justify-content: space-between; gap: 4px; }
+  .days { width: min(100%, 447px); margin: 0 0 16px; }
   .day { width: 45px; height: 45px; border-radius: 9999px; background: var(--day-off); color: var(--day-off-ink); display: grid; place-items: center; font-size: 18px; line-height: 27px; font-weight: 700; flex: 0 0 auto; }
+  .days .day, .ph-days .day { flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
   .day.is-on, .day[aria-pressed="true"] { background: var(--accent); color: var(--primary-foreground); }
   .pgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.3333em; }
   .pcard { min-width: 0; }
@@ -245,8 +249,8 @@ SOFTWARE
   .phone .hdr-logo { margin-right: auto; }
   .ph-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
   .ph-title { margin: 0; font-size: 24px; line-height: 36px; font-weight: 700; }
-  .ph-days { display: flex; gap: 8px; flex-wrap: wrap; }
-  .ph-days .day { width: 40px; height: 40px; font-size: 16px; line-height: 24px; }
+  .ph-days { width: min(100%, 328px); }
+  .ph-days .day { width: 40px; font-size: 16px; line-height: 24px; }
   .coll.is-touch { font-size: 16px; }
   .coll.is-touch .pgrid { grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr)); gap: 12px; }
   .coll.is-touch .chips { margin: 0; }
@@ -259,15 +263,18 @@ SOFTWARE
     .top::after, .dk-top::after { background: linear-gradient(to top, var(--art-ink) 28%, color-mix(in oklab, var(--art-ink) 72%, transparent) 52%, transparent 78%); }
     .coll { font-size: 1.55735vw; }
     .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screen-desk .hdr { gap: 4px; padding-right: 12px; }
     .screen-desk .hdr-nav { display: none; }
     .screen-desk .hdr-logo { margin-right: auto; }
+    .screen-desk .hdr-menu { display: grid; }
   }
   @media (max-width: 720px) {
     .hero h1 { font-size: 24px; line-height: 36px; }
-    .hdr { padding: 0 12px; gap: 12px; }
+    .hdr { padding: 0 12px; gap: 4px; }
     .hdr-nav { display: none; }
     .hdr-logo { margin-right: auto; }
-    .days { gap: 8px; }
+    .hdr-menu { display: grid; }
+    .days { width: min(100%, 328px); }
     .day { width: 40px; height: 40px; font-size: 16px; line-height: 24px; }
     .hero { padding: 64px 16px 28px; min-height: 340px; }
     .dk-body { padding: 16px; }
@@ -356,6 +363,7 @@ SOFTWARE
           <nav class="hdr-nav" aria-label="상단 메뉴"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></nav>
           <button class="s-ic" type="button" aria-label="검색"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></button>
           <span class="login">로그인/가입</span>
+          <button class="s-ic hdr-menu" type="button" aria-label="메뉴"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></button>
         </header>
         <div class="hero">
           <div>
@@ -384,6 +392,7 @@ SOFTWARE
                 <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
                 <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
                 <span class="login">로그인/가입</span>
+                <span class="s-ic hdr-menu"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></span>
               </div>
               <div class="dk-hero" aria-hidden="true">
                 <div><b>[작품 홍보 문구 자리]</b><span class="btn-cta">보러가기<svg class="ic" width="18" height="18" viewBox="0 0 18 18"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
@@ -598,6 +607,7 @@ SOFTWARE
                 <span class="hdr-nav"><span class="navl">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
                 <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
                 <span class="login">로그인/가입</span>
+                <span class="s-ic hdr-menu"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></span>
               </div>
             </div>
           </div>
@@ -609,6 +619,7 @@ SOFTWARE
                 <span class="hdr-nav"><span class="navl is-on">태그검색</span><span class="navl">요일별 신작</span><span class="navl">멤버십</span><span class="navl">스토어</span><span class="navl">이벤트</span><span class="navl">루프<i class="nbadge">N</i></span></span>
                 <span class="s-ic"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2"/></svg></span>
                 <span class="login">로그인/가입</span>
+                <span class="s-ic hdr-menu"><svg class="ic" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></span>
               </div>
             </div>
           </div>
