@@ -8,7 +8,8 @@
 //
 // Exit 0: the list is written, empty or not (it blocks nothing).
 // Exit 1: a file could not be read or written, or the research lacks a section.
-// Exit 2: wrong arguments, one file given twice among them.
+// Exit 2: wrong arguments, one path given twice among them. A link to the
+//   same file, or its name in another letter case, is not seen as the same path.
 
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"

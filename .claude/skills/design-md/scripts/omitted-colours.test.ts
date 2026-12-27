@@ -118,6 +118,8 @@ describe("colours of the research a draft leaves out", () => {
         "| --- | --- |",
         "| `border` | #FF0000, #ff0000 |",
         "",
+        "| `a\\|b` | #00FF7F |",
+        "",
         "회갈색 테두리 #D8D5D1",
       ],
       components: [
@@ -135,6 +137,7 @@ describe("colours of the research a draft leaves out", () => {
     })
     expect(leftOut(research, "")).toEqual([
       ["border", ["#FF0000"]],
+      ["a\\|b", ["#00FF7F"]],
       ["회갈색 테두리 #D8D5D1", ["#D8D5D1"]],
       ["탭", ["#00FF00", "#0000FF"]],
       ["- 이름 없는 줄 #FFFF00", ["#FFFF00"]],
@@ -167,6 +170,7 @@ describe("colours of the research a draft leaves out", () => {
   // taken for a fence by mistake would hide the next heading.
   it.each([
     ["a longer fence around a shorter one", ["````md", "```", "# 가", "````"]],
+    ["a fence closed by a longer one", ["```", "# 가", "`````"]],
     ["a tilde fence around a backtick one", ["~~~", "```", "# 가", "~~~"]],
     [
       "a fence whose inner line has more after it",
@@ -192,6 +196,9 @@ describe("colours of the research a draft leaves out", () => {
     expect(() => omittedColours("## Components\n", "")).toThrow(
       "## Color tokens"
     )
+    expect(() =>
+      omittedColours("## Color tokens\n\n## ComponentsX\n", "")
+    ).toThrow("## Components")
   })
 })
 

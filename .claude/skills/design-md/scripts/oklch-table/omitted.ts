@@ -4,9 +4,11 @@
 // Known limits. Only a colour written as hex in the research is read. A colour
 // the draft has anywhere counts as carried, so a common one (white) left out of
 // one component is not listed. A code fence that is never closed runs to the end
-// of the document, as in Markdown, so no heading after it is read.
+// of the document, as in Markdown, so no heading after it is read, nor is an
+// indented heading.
 // A reference number of three, four, six or eight digits (`#762`) is also a
-// well-formed hex (`#333`), so it is listed; the reviewer passes over it.
+// well-formed hex (`#333`), so it is listed, and one in the draft counts as a
+// colour it has; the reviewer passes over the listed one.
 
 import { deltaE, parseOklch } from "../../../../../src/lib/oklch-convert"
 import { colourRows } from "./table"
@@ -14,8 +16,8 @@ import { colourRows } from "./table"
 const SECTIONS = ["## Color tokens", "## Components"]
 
 // Takes in a last digit of the table's lightness or chroma. A vivid colour whose
-// hue is half a degree off is listed though the draft has it; a wider width, like
-// `DELTA_E_TOLERANCE`, would take a neighbouring grey for the colour.
+// hue is half a degree off is listed though the draft has it; the wider
+// `DELTA_E_TOLERANCE` would take a neighbouring grey for the colour.
 const ROUNDING = 0.0015
 const ALPHA_ROUNDING = 0.005
 
@@ -74,7 +76,7 @@ export function omittedColours(
 
 const FENCE = /^\s*(`{3,}(?!.*`)|~{3,})/
 const BOLD_NAME = /^\s*(?:[-*+]|\d+[.)])\s+\*\*(.+?)\*\*/
-const FIRST_CELL = /^\s*\|\s*([^|]+?)\s*\|/
+const FIRST_CELL = /^\s*\|\s*((?:\\.|[^|\\])+?)\s*\|/
 
 // An item is a list line with a bold name, with the lines indented under it, or
 // a table row. A line that is part of neither is an item of its own, so no
@@ -93,7 +95,9 @@ function itemsOf(research: string): Array<ResearchItem> {
     } else if (mark !== undefined) {
       fence = mark
     } else if (/^##? /.test(raw)) {
-      const heading = SECTIONS.find((start) => raw.startsWith(start))
+      const heading = SECTIONS.find((start) =>
+        new RegExp(`^${start}\\b`).test(raw)
+      )
       if (heading !== undefined) missing.delete(heading)
       section = heading === undefined ? null : text
       named = null
