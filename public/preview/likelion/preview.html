@@ -108,6 +108,7 @@ SOFTWARE.
       --ll-border-primary: var(--ll-primary-500);
       --ll-border-normal: var(--ll-gray-300);
       --ll-border-weak: var(--ll-gray-200);
+      --ll-border-control: var(--ll-border-normal);
 
       /* ---- Convenience aliases (not md keys, still light-fixed) ---- */
       --ll-fg-secondary: var(--ll-gray-600);
@@ -300,6 +301,7 @@ SOFTWARE.
       cursor: pointer;
       flex: none;
     }
+    .icon-btn.sm { width: 36px; height: 36px; }
     .icon-btn svg { width: 20px; height: 20px; }
     .icon-btn:hover,
     .icon-btn.is-hover { background: var(--ll-bg-primary-weak); color: var(--ll-fg-primary); }
@@ -375,7 +377,7 @@ SOFTWARE.
       height: 20px;
       flex: none;
       border-radius: var(--ll-radius-05);
-      border: 1.5px solid var(--ll-border-normal);
+      border: 1.5px solid var(--ll-border-control);
       background: var(--ll-bg-white);
     }
     .checkbox .box svg { width: 13px; height: 13px; color: var(--ll-primary-foreground); opacity: 0; }
@@ -394,7 +396,7 @@ SOFTWARE.
       height: 20px;
       flex: none;
       border-radius: 50%;
-      border: 1.5px solid var(--ll-border-normal);
+      border: 1.5px solid var(--ll-border-control);
       background: var(--ll-bg-white);
     }
     .radio .dot i { width: 10px; height: 10px; border-radius: 50%; background: var(--ll-bg-primary); opacity: 0; }
@@ -695,10 +697,11 @@ SOFTWARE.
     .page-nav-brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: none; }
     .page-nav-brand img { height: 24px; width: auto; display: block; flex: none; }
     .page-nav-brand span { font-size: 15px; font-weight: 800; color: var(--ll-fg-normal); white-space: nowrap; }
-    .page-nav-links { display: flex; align-items: center; gap: 20px; min-width: 0; flex: 1 1 160px; overflow: hidden; }
+    .page-nav-links { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 160px; overflow: hidden; }
     .page-nav-links a { font-size: 14px; font-weight: 600; color: var(--ll-fg-secondary); text-decoration: none; white-space: nowrap; }
     .page-nav-links a.active { color: var(--ll-fg-primary); }
     .page-nav-actions { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+    .page-nav-menu { display: none; }
 
     .page-hero-strip {
       display: flex;
@@ -745,11 +748,14 @@ SOFTWARE.
 
     .page-foot { display: flex; justify-content: center; padding: 0 28px 28px; }
 
+    @media (max-width: 767px) {
+      .page-nav { gap: 12px; padding: 12px 18px; }
+      .page-nav-links, .page-nav-actions .action-btn { display: none; }
+      .page-nav-menu { display: inline-flex; }
+    }
     @media (max-width: 720px) {
       .field-grid { grid-template-columns: minmax(0, 1fr); }
       .hero-copy h1 { font-size: 38px; }
-      .page-nav { padding: 12px 18px; }
-      .page-nav-links { display: none; }
       .page-hero-strip { padding: 20px 18px 0; }
       .page-grid { grid-template-columns: minmax(0, 1fr); padding: 16px 18px 20px; }
     }
@@ -786,6 +792,7 @@ SOFTWARE.
       --ll-border-primary: oklch(0.75 0.190 44);
       --ll-border-normal: oklch(0.32 0.016 258);
       --ll-border-weak: oklch(0.26 0.014 258);
+      --ll-border-control: var(--ll-gray-600);
 
       --ll-primary-foreground: oklch(0.17 0.020 45);
       --ll-shadow-color: oklch(0 0 0 / 0.55);
@@ -858,11 +865,14 @@ SOFTWARE.
                 <a href="#">멋사 소개</a>
               </nav>
               <div class="page-nav-actions">
-                <button class="icon-btn" type="button" aria-label="알림" style="width:36px;height:36px;">
+                <button class="icon-btn sm" type="button" aria-label="알림">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 </button>
                 <button class="action-btn ghost sm" type="button">로그인</button>
                 <button class="action-btn primary sm" type="button">커뮤니티 가입</button>
+                <button class="icon-btn sm page-nav-menu" type="button" aria-label="메뉴 열기">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+                </button>
               </div>
             </div>
             <div class="page-hero-strip">
@@ -886,7 +896,7 @@ SOFTWARE.
                 <div class="page-card-thumb" aria-hidden="true">멋</div>
                 <h4>커뮤니티 게시판 이용 가이드가 업데이트됐어요</h4>
                 <p>새로 바뀐 카테고리와 태그 규칙을 확인하세요.</p>
-                <div class="page-card-meta"><span class="tag pill">공지</span><span class="badge outline">공지</span></div>
+                <div class="page-card-meta"><span class="tag pill">공지</span><span class="badge outline">필독</span></div>
               </div>
             </div>
             <div class="page-foot">
@@ -903,7 +913,7 @@ SOFTWARE.
           <div class="app-mock" aria-label="멋쟁이사자처럼 커뮤니티 홈 화면 목업">
             <div class="app-topbar">
               <span class="name">멋쟁이사자처럼 커뮤니티</span>
-              <button class="icon-btn" type="button" aria-label="검색" style="width:36px;height:36px;">
+              <button class="icon-btn sm" type="button" aria-label="검색">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
               </button>
             </div>
@@ -937,7 +947,7 @@ SOFTWARE.
                 <div class="post-top">
                   <span class="avatar">멋</span>
                   <span class="post-author">멋사 운영팀</span>
-                  <span class="badge outline">공지</span>
+                  <span class="badge outline">필독</span>
                 </div>
                 <p class="post-title">커뮤니티 게시판 이용 가이드가 업데이트됐어요</p>
                 <div class="post-meta"><span class="tag pill">공지</span><span>3일 전 · 조회 512</span></div>
