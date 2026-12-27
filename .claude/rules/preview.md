@@ -315,7 +315,7 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 묶으므로(정의는 `src/lib/contrast-report.ts` 의 `keyOf`), 화면에서 경로 수를 세는 것으로는 미리 알 수 없다. 찍힌 총계를
 `docs/preview-contrast-baseline.md` 「슬러그별 총계」의 그 항목 행과 맞대 본다. 로컬 수치는 참고이고, 표에 옮기는 값은 CI 의
 것이다. 브라우저가 없어 재지 못하면(의존성을 올리면 필요한 Chromium 판이 바뀔 수 있다) 에이전트는 세션 안에서 설치하지 않고
-사용자에게 위 설치 명령을 부탁한다.
+사용자에게 위 설치 명령을 부탁한다. 그래도 재지 못하면 재지 않았다고 PR 본문에 적고 push 한 뒤 CI 의 `contrast` 잡에서 수를 본다.
 
 **총계 표를 갱신하는 PR 은 발행색 분류표와 보류 사유 표도 함께 다시 낸다** — 그 CI run 번호로
 `pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
