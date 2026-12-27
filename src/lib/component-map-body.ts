@@ -40,13 +40,16 @@ function packageColour(line: string): PackageColour | undefined {
   }
 }
 
+/** Citations and link targets: their numbers and names are not the entry's. */
+const SOURCES = /\[src:[^\]]*\]|(?<=\])\([^)]*\)|https?:[^\s)]+/g
+
 function readComponents(body: string): ComponentsBody {
   const entries = new Map<string, string>()
   const packageColours: Array<PackageColour> = []
   let inside = false
   let name: string | undefined
   for (const { line: written, prose } of markdownLines(body)) {
-    const line = written.trimEnd()
+    const line = written.replace(SOURCES, " ").trimEnd()
     if (prose && /^#{1,2} /.test(line)) {
       inside = /^## Components$/.test(line)
       name = undefined
@@ -67,18 +70,18 @@ function readComponents(body: string): ComponentsBody {
   return { entries, packageColours }
 }
 
-const REFERENCE = /^\{\w+\.(.+)\}$/
+const REFERENCE = /^\{(\w+\.(.+))\}$/
 
 const DIMENSION = /^(-?\d*\.?\d+)[a-z]+$/
-/** What holds digits that are no value: a citation, a reference, a link, a
- *  colour, and a name (`gray-900`, `home-48.png`). A name does not start right
- *  after a digit, so the units in `48px-60px` and `48x32` stay. */
+/** What holds digits that are no value: a reference, a colour, and a name
+ *  (`gray-900`, `home-48.png`). A name does not start right after a digit, so
+ *  the units in `48px-60px` and `48x32` stay. */
 const NOT_VALUES =
-  /\[src:[^\]]*\]|\{[^{}\s]+\}|https?:[^\s)]+|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/g
+  /\{[^{}\s]+\}|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/g
 /** A minus is a sign unless it runs on from a letter, a digit, `%` or a closing
  *  bracket (`16-20`, `너비-20`, `100%-20`, `(폭)-20`). */
 const NUMBER =
-  /(?<![\d.])(?:(?<![\p{L}\p{N}_%)\]}])[-\u2212])?(?:\d+(?:\.\d+)?|\.\d+)(?!\d|\.\d|x[ls])/gu
+  /(?<![\d.])(?:(?<![\p{L}\p{N}_%)\]}])[-\u2212])?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)(?!\d|\.\d|x[ls])/gu
 
 /** `token` as a whole name: `brand` is in `{colors.brand}` and `brand다`, not
  *  in `brand-strong`, `dark-brand` or `brand.hover`. */
@@ -93,7 +96,8 @@ function givesToken(text: string, token: string): boolean {
  *  writes `48`, `48px` and `48 × 48` for one height. */
 function givesNumber(text: string, number: number): boolean {
   return (text.replace(NOT_VALUES, " ").match(NUMBER) ?? []).some(
-    (found) => Number(found.replace("\u2212", "-")) === number
+    (found) =>
+      Number(found.replace("\u2212", "-").replaceAll(",", "")) === number
   )
 }
 
@@ -101,8 +105,15 @@ function givesNumber(text: string, number: number): boolean {
  *  reference nor a number with a unit in letters. Which units the map takes is
  *  `component-value-form`'s to say. */
 function gives(text: string, value: string): boolean | undefined {
-  const token = REFERENCE.exec(value)?.[1]
-  if (token !== undefined) return givesToken(text, token)
+  const reference = REFERENCE.exec(value)
+  if (reference) {
+    const token = captured(reference, 2)
+    // `16` alone is any number, so a token of that name counts with its map.
+    return givesToken(
+      text,
+      /^[\d.]+$/.test(token) ? captured(reference, 1) : token
+    )
+  }
   const number = DIMENSION.exec(value)?.[1]
   return number === undefined ? undefined : givesNumber(text, Number(number))
 }
@@ -151,24 +162,23 @@ function packageColoursOf(
   )
 }
 
-/** The text of every entry whose name, or one of the names its heading lists,
- *  opens with the path's component: `### Button`, `### button-solid-primary` and
- *  `### Card, button` for `button.solidPrimary`. */
+/** The text of the path's component: the entries whose name, or one of the names
+ *  its heading lists, is the component's, as `### Button` and `### Card, button`
+ *  for `button.solidPrimary`. `### button-ghost` and `### Button group` are other
+ *  components. */
 function entriesOfPath(
   entries: ReadonlyMap<string, string>,
   component: string
 ): string | undefined {
   const texts = [...entries].flatMap(([name, text]) => {
     const listedNames = name
-      .split(",")
+      .split(/[,/·&()]/)
       .flatMap((part) => [part, ...part.split(/\band\b/)])
-    const opens = listedNames.some((listed) => {
-      const words = listed.trim().split(/[^\p{L}\p{N}]+/u)
-      return words.some(
-        (_, i) => joined(words.slice(0, i + 1)) === joined([component])
-      )
-    })
-    return opens ? [text] : []
+    const named = listedNames.some(
+      (listed) =>
+        joined(listed.split(/[^\p{L}\p{N}]+/u)) === joined([component])
+    )
+    return named ? [text] : []
   })
   return texts.length === 0 ? undefined : texts.join("\n")
 }
@@ -180,15 +190,18 @@ const notGiven = (row: string, value: string, where: string) =>
  * Names each `components:` map value the body does not give where the authoring
  * rule pairs the two (stitch-format.md, "Component tokens in the frontmatter
  * `components:` map"): the `###` entry of the row's name, or, for a row keyed by
- * a package path, the package token table for its colours and its component's
- * entry for the rest.
+ * a package path, the package token table for its colours and, for the rest, the
+ * entry of its own name or else its component's.
  *
  * It finds the token's name or the number, not what it is said of. So it passes
  * a value the body gives to another part, property or theme (the token table's
- * dark column), and names one the body writes another way (흰색 for
- * `{colors.white}`, `16px` for a radius token, `1rem` for `16px`, `1,200` for
- * `1200px`). Whether a row is missing, and whether a value is its representative
- * part's, are the reviewer's.
+ * dark column) and, where a key drops a step, the colour of any path that comes
+ * to it and has no row of its own. It names one the body writes another way
+ * (흰색 for `{colors.white}`, `16px` for a radius token, `1rem` for `16px`,
+ * `h-48` for `48px`). A row whose key drops a step and that has an entry of its own is read
+ * against that entry alone, so a colour only the table gives is named too.
+ * Whether a row is missing, and whether a value is its representative part's,
+ * are the reviewer's.
  */
 export function valuesNotInBody(
   read: FrontmatterRead,
@@ -225,8 +238,9 @@ export function valuesNotInBody(
     if (rest.length === 0) return missing
 
     const owner = published?.component[0]
+    const own = entries.get(name)
     const text =
-      owner === undefined ? entries.get(name) : entriesOfPath(entries, owner)
+      own ?? (owner === undefined ? undefined : entriesOfPath(entries, owner))
     if (text === undefined)
       return [
         ...missing,
@@ -235,7 +249,7 @@ export function valuesNotInBody(
           : `\`${name}\` carries ${rest.map(({ prop }) => `\`${prop}\``).join(", ")}, which the package token table does not list, and \`## Components\` has no \`###\` entry for \`${owner}\` to read it against. Add the entry, or take the value out of the map.`,
       ]
     const where =
-      owner === undefined
+      own !== undefined || owner === undefined
         ? `the body's \`### ${name}\` entry`
         : `the body's \`###\` entry for \`${owner}\``
     return [

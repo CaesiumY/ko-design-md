@@ -60,6 +60,17 @@ describe("a components map value the body's entry does not give", () => {
     ['"{spacing.1.5}"', "{spacing.1x5}", false],
     ['"{spacing.1.5}"', "{spacing.1.5}", true],
     ['"{colors.빨강}"', "빨강은 바탕이다", true],
+    // a token named with a number: only its reference, not a bare number
+    ['"{spacing.16}"', "패딩 `{spacing.16}`", true],
+    ['"{spacing.16}"', "패딩 spacing.16", true],
+    ['"{spacing.16}"', "패딩 `{spacing.160}`", false],
+    ['"{spacing.16}"', "반경 `{rounded.16}`", false],
+    ['"{spacing.16}"', "항목 16개", false],
+    ['"{spacing.1.5}"', "행간 1.5", false],
+    ['"{rounded.2xl}"', "반경 2xl", true],
+    ['"{spacing.16}"', "패딩 8px [src:16]", false],
+    ['"{colors.brand}"', "화면 [src:screenshot:brand.png]", false],
+    ['"{colors.brand}"', "[화면](/img/brand.png)", false],
     // a dimension: the number, whatever the unit
     ["48px", "높이 48px", true],
     ["48px", "높이 48", true],
@@ -96,6 +107,11 @@ describe("a components map value the body's entry does not give", () => {
     ["148px", "바탕 #148", false],
     ["258px", "바탕 oklch(0.62 0.19 258)", false],
     ["48px", "[안내](https://example.com/48)", false],
+    ["48px", "https://example.com/48 를 보라", false],
+    ["48px", "[그림](/img/48.png)", false],
+    ["1200px", "폭 1,200px", true],
+    ["200px", "폭 1,200px", false],
+    ["16px", "여백 8,16", true],
     ["48px", "height:48px", true],
     ["48px", "pill { height: 48px }", true],
     ["900px", "`{색.회색900}`", false],
@@ -214,10 +230,18 @@ describe("a row keyed by a package path", () => {
 
   it.each([
     ["the component's own heading", "### Button"],
-    ["a heading that opens with it", "### button, link"],
+    ["a heading that lists it first", "### button, link"],
     ["the row's own name", "### button-solid-primary"],
     ["a heading that lists it after a comma", "### Card, button, link"],
     ["a heading that lists it after `and`", "### Pill and button"],
+    ["a heading that lists it after a slash", "### card / button"],
+    ["a heading that lists it after a middle dot", "### card · button"],
+    ["a heading that lists it after `&`", "### Card & button"],
+    ["a heading with a note in brackets", "### Button (버튼, 링크)"],
+    [
+      "a heading that lists it in brackets",
+      "### Form controls (radio, button)",
+    ],
   ])("reads its other values from %s", (_, heading) => {
     const map = row("button-solid-primary", "rounded", "12px")
     expect(found(map, `${SOLID}\n\n${heading}\n\n반경 12px`)).toEqual([])
@@ -234,6 +258,32 @@ describe("a row keyed by a package path", () => {
       expect(found(map, `${cells}\n\n### ${heading}\n\n반경 12px`)).toEqual([])
     }
   )
+
+  it.each([
+    [
+      "a variant of it",
+      "### Button\n\n반경 8px\n\n### button-ghost\n\n반경 12px",
+    ],
+    [
+      "a component whose name opens with it",
+      "### Button\n\n반경 8px\n\n### Button group\n\n반경 12px",
+    ],
+    [
+      "a component whose note only mentions it",
+      "### Button\n\n반경 8px\n\n### Card (button 포함)\n\n반경 12px",
+    ],
+    [
+      "its component, when the row has an entry of its own",
+      "### Button\n\n반경 12px\n\n### button-solid-primary\n\n반경 8px",
+    ],
+  ])("does not read its other values from the entry of %s", (_, entries) => {
+    expect(
+      found(
+        row("button-solid-primary", "rounded", "12px"),
+        `${SOLID}\n\n${entries}`
+      )
+    ).toHaveLength(1)
+  })
 
   it("does not join two names a heading lists into one", () => {
     const map = row("card-button-on", "rounded", "12px")
