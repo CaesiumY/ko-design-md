@@ -50,6 +50,10 @@ describe("lintComments", () => {
     ["This is how it used to work.", ["used to"]],
     ["It is what we used to do.", ["used to"]],
     ["It's what we used to do.", ["used to"]],
+    ["It is what I used to do.", ["used to"]],
+    ["It is what they used to do.", ["used to"]],
+    ["It is what he used to do.", ["used to"]],
+    ["It is what she used to do.", ["used to"]],
     // A past passive.
     ["The flag was used to gate the path.", ["used to"]],
     ["The flag was often used to gate the path.", ["used to"]],
@@ -69,6 +73,9 @@ describe("lintComments", () => {
     ["They're used to it, and they aren’t used to that.", []],
     ["Is the list used to build the page?", []],
     ["The reader gets used to it.", []],
+    ["The reader can get used to it.", []],
+    ["It can be used to build the page.", []],
+    ["They have been used to build the page.", []],
     // A phrase in backticks, and a present limit.
     ["The list holds `no longer` and `used to`.", []],
     ["A reader that wants any more bytes asks again.", []],
