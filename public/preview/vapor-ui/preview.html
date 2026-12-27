@@ -1412,44 +1412,44 @@ SOFTWARE.
                 </div>
 
                 <div class="mock-table-wrap">
-                  <table class="mock-table">
-                    <thead>
-                      <tr>
-                        <th>이름</th>
-                        <th>스택</th>
-                        <th>상태</th>
-                        <th>마지막 실행</th>
-                        <th class="num" style="text-align:right;">메모리</th>
+                  <table role="table" class="mock-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader">이름</th>
+                        <th role="columnheader">스택</th>
+                        <th role="columnheader">상태</th>
+                        <th role="columnheader">마지막 실행</th>
+                        <th role="columnheader" class="num" style="text-align:right;">메모리</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      <tr>
-                        <td><strong>vapor-design-tokens</strong></td>
-                        <td data-label="스택">Node.js 20</td>
-                        <td data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
-                        <td data-label="마지막 실행">방금 전</td>
-                        <td data-label="메모리" class="num" style="text-align:right;">512 MB</td>
+                    <tbody role="rowgroup">
+                      <tr role="row">
+                        <td role="cell"><strong>vapor-design-tokens</strong></td>
+                        <td role="cell" data-label="스택">Node.js 20</td>
+                        <td role="cell" data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td role="cell" data-label="마지막 실행">방금 전</td>
+                        <td role="cell" data-label="메모리" class="num" style="text-align:right;">512 MB</td>
                       </tr>
-                      <tr>
-                        <td><strong>vapor-ui-docs</strong></td>
-                        <td data-label="스택">Next.js 15</td>
-                        <td data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
-                        <td data-label="마지막 실행">3분 전</td>
-                        <td data-label="메모리" class="num" style="text-align:right;">1.2 GB</td>
+                      <tr role="row">
+                        <td role="cell"><strong>vapor-ui-docs</strong></td>
+                        <td role="cell" data-label="스택">Next.js 15</td>
+                        <td role="cell" data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td role="cell" data-label="마지막 실행">3분 전</td>
+                        <td role="cell" data-label="메모리" class="num" style="text-align:right;">1.2 GB</td>
                       </tr>
-                      <tr>
-                        <td><strong>color-generator-test</strong></td>
-                        <td data-label="스택">Python 3.12</td>
-                        <td data-label="상태"><span class="vp-badge vp-badge-warning">대기 중</span></td>
-                        <td data-label="마지막 실행">2시간 전</td>
-                        <td data-label="메모리" class="num" style="text-align:right;">256 MB</td>
+                      <tr role="row">
+                        <td role="cell"><strong>color-generator-test</strong></td>
+                        <td role="cell" data-label="스택">Python 3.12</td>
+                        <td role="cell" data-label="상태"><span class="vp-badge vp-badge-warning">대기 중</span></td>
+                        <td role="cell" data-label="마지막 실행">2시간 전</td>
+                        <td role="cell" data-label="메모리" class="num" style="text-align:right;">256 MB</td>
                       </tr>
-                      <tr>
-                        <td><strong>icons-storybook</strong></td>
-                        <td data-label="스택">Node.js 20</td>
-                        <td data-label="상태"><span class="vp-badge vp-badge-danger">실패</span></td>
-                        <td data-label="마지막 실행">어제</td>
-                        <td data-label="메모리" class="num" style="text-align:right;">—</td>
+                      <tr role="row">
+                        <td role="cell"><strong>icons-storybook</strong></td>
+                        <td role="cell" data-label="스택">Node.js 20</td>
+                        <td role="cell" data-label="상태"><span class="vp-badge vp-badge-danger">실패</span></td>
+                        <td role="cell" data-label="마지막 실행">어제</td>
+                        <td role="cell" data-label="메모리" class="num" style="text-align:right;">—</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1572,7 +1572,7 @@ SOFTWARE.
             <div class="vp-field">
               <label for="vp-fa">워크스페이스 이름</label>
               <input id="vp-fa" class="vp-input error" type="text" value="vapor ui">
-              <p class="helper error">공백은 사용할 수 없습니다. 하이픈으로 연결합니다.</p>
+              <p class="helper error">공백은 사용할 수 없습니다. 대신 하이픈을 쓸 수 있습니다.</p>
             </div>
             <div class="vp-field">
               <label for="vp-fb">워크스페이스 이름</label>
@@ -1595,7 +1595,7 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="vp-field">
             <label for="vp-ta">릴리스 노트</label>
-            <textarea id="vp-ta" class="vp-textarea focused" placeholder="변경 사항을 입력합니다.">릴리스 노트를 여기에 적습니다. 여러 줄 입력은 세로로만 늘어나고 가로 크기는 컨테이너를 따릅니다.</textarea>
+            <textarea id="vp-ta" class="vp-textarea focused" placeholder="변경 사항을 입력할 수 있습니다.">릴리스 노트를 여러 줄로 적을 수 있습니다. 입력란은 세로로만 늘어나고 가로 크기는 컨테이너를 따릅니다.</textarea>
             <p class="helper">line-height 22px · padding 6 12</p>
           </div>
         </div>
@@ -1614,7 +1614,7 @@ SOFTWARE.
             <div class="vp-field">
               <label>리전 (placeholder)</label>
               <div class="vp-select placeholder">
-                <span class="val">리전을 선택합니다</span>
+                <span class="val">선택한 리전이 없습니다</span>
                 <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </div>
             </div>
@@ -1723,7 +1723,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">Cloud IDE</span>
-                <span class="rc-desc">브라우저에서 바로 컨테이너를 띄워 개발합니다.</span>
+                <span class="rc-desc">브라우저에서 바로 컨테이너가 열립니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1731,7 +1731,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">로컬 연결</span>
-                <span class="rc-desc">로컬 머신을 원격 컨테이너에 연결합니다.</span>
+                <span class="rc-desc">로컬 머신이 원격 컨테이너에 연결됩니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1739,7 +1739,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">팀 워크스페이스</span>
-                <span class="rc-desc">멤버를 초대해 환경을 공유합니다.</span>
+                <span class="rc-desc">초대한 멤버와 환경이 공유됩니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1747,7 +1747,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">템플릿에서 시작</span>
-                <span class="rc-desc">미리 구성된 스택으로 빠르게 시작합니다.</span>
+                <span class="rc-desc">미리 구성된 스택이 바로 준비됩니다.</span>
               </span>
             </label>
           </div>
@@ -1874,59 +1874,59 @@ SOFTWARE.
         <p class="pv-label">TABLE · th 14px / 500 · padding 8/24 · badge 셀</p>
         <div class="pv-stage pv-stage--stack">
           <div class="table-wrap">
-            <table class="vp-table">
-              <thead>
-                <tr>
-                  <th>멤버</th>
-                  <th>역할</th>
-                  <th>상태</th>
-                  <th class="num">컨테이너</th>
+            <table role="table" class="vp-table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">멤버</th>
+                  <th role="columnheader">역할</th>
+                  <th role="columnheader">상태</th>
+                  <th role="columnheader" class="num">컨테이너</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <td role="cell">
                     <span class="cell-user">
                       <span class="vp-avatar" aria-hidden="true">최</span>
                       <span>최준영</span>
                     </span>
                   </td>
-                  <td data-label="역할">Vapor Squad 리더</td>
-                  <td data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
-                  <td data-label="컨테이너" class="num">12</td>
+                  <td role="cell" data-label="역할">Vapor Squad 리더</td>
+                  <td role="cell" data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td role="cell" data-label="컨테이너" class="num">12</td>
                 </tr>
-                <tr>
-                  <td>
+                <tr role="row">
+                  <td role="cell">
                     <span class="cell-user">
                       <span class="vp-avatar" aria-hidden="true">이</span>
                       <span>이태성</span>
                     </span>
                   </td>
-                  <td data-label="역할">CDO</td>
-                  <td data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
-                  <td data-label="컨테이너" class="num">8</td>
+                  <td role="cell" data-label="역할">CDO</td>
+                  <td role="cell" data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td role="cell" data-label="컨테이너" class="num">8</td>
                 </tr>
-                <tr>
-                  <td>
+                <tr role="row">
+                  <td role="cell">
                     <span class="cell-user">
                       <span class="vp-avatar" aria-hidden="true">김</span>
                       <span>김지원</span>
                     </span>
                   </td>
-                  <td data-label="역할">Frontend</td>
-                  <td data-label="상태"><span class="vp-badge vp-badge-warning">초대 대기</span></td>
-                  <td data-label="컨테이너" class="num">3</td>
+                  <td role="cell" data-label="역할">Frontend</td>
+                  <td role="cell" data-label="상태"><span class="vp-badge vp-badge-warning">초대 대기</span></td>
+                  <td role="cell" data-label="컨테이너" class="num">3</td>
                 </tr>
-                <tr>
-                  <td>
+                <tr role="row">
+                  <td role="cell">
                     <span class="cell-user">
                       <span class="vp-avatar" aria-hidden="true">박</span>
                       <span>박서연</span>
                     </span>
                   </td>
-                  <td data-label="역할">Design</td>
-                  <td data-label="상태"><span class="vp-badge vp-badge-danger">정지</span></td>
-                  <td data-label="컨테이너" class="num">0</td>
+                  <td role="cell" data-label="역할">Design</td>
+                  <td role="cell" data-label="상태"><span class="vp-badge vp-badge-danger">정지</span></td>
+                  <td role="cell" data-label="컨테이너" class="num">0</td>
                 </tr>
               </tbody>
             </table>
@@ -1953,21 +1953,21 @@ SOFTWARE.
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
             <div class="ct-body">
               <strong>배포가 완료되었습니다.</strong>
-              <span>vapor-ui-1.3.0이 production에 배포되었습니다. 페이지를 새로고침해 변경 사항을 확인합니다.</span>
+              <span>vapor-ui-1.3.0이 production에 배포되었습니다. 페이지를 새로고침하면 변경 사항을 볼 수 있습니다.</span>
             </div>
           </div>
           <div class="vp-callout vp-callout-warning">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
             <div class="ct-body">
               <strong>저장하지 않은 변경 사항이 있습니다.</strong>
-              <span>다른 페이지로 이동하기 전에 저장합니다.</span>
+              <span>다른 페이지로 이동하면 변경 사항이 사라질 수 있습니다.</span>
             </div>
           </div>
           <div class="vp-callout vp-callout-danger">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
             <div class="ct-body">
               <strong>토큰 빌드에 실패했습니다.</strong>
-              <span>colors_and_type.css에서 정의되지 않은 변수를 참조했습니다. 빌드 로그를 확인합니다.</span>
+              <span>colors_and_type.css에서 정의되지 않은 변수를 참조했습니다. 빌드 로그에서 원인을 볼 수 있습니다.</span>
             </div>
           </div>
         </div>
@@ -1981,7 +1981,7 @@ SOFTWARE.
               <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
             <div class="vp-toast danger">
-              <span class="toast-msg">빌드에 실패했습니다. 로그를 확인합니다.</span>
+              <span class="toast-msg">빌드에 실패했습니다. 로그에서 원인을 볼 수 있습니다.</span>
               <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
           </div>
