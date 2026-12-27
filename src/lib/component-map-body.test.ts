@@ -177,6 +177,19 @@ describe("the entry a components map row is read against", () => {
     expect(found("  pill: 48px", "### chip")).toEqual([])
   })
 
+  // The section check reads these headings, so this one has to as well.
+  it.each([
+    ["##  Components", "##  Colors"],
+    ["##\tComponents", "##\tColors"],
+  ])("reads the section under %j and stops at %j", (heading, next) => {
+    const read = (body: string) =>
+      validateDraft(draft(PILL, body).replace("## Components", heading), {
+        filePath: "services/demo.md",
+      }).issues.filter((i) => i.rule === RULE)
+    expect(read("###  pill\n\n48 × 90")).toEqual([])
+    expect(read(`### pill\n\n${next}\n\n48 × 90`)).toHaveLength(2)
+  })
+
   it("stays quiet when the section or its end cannot be read", () => {
     const noSection = draft(PILL, "").replace("## Components", "## 부품")
     const openFence = draft(PILL, "```text\n### pill")

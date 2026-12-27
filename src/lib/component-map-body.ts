@@ -1,7 +1,7 @@
 import { markName } from "./component-values"
 import { captured } from "./defined"
 import { entriesOf, findKey } from "./frontmatter"
-import { hasHeading, markdownLines } from "./markdown-section"
+import { markdownLines } from "./markdown-section"
 import type { FrontmatterRead } from "./frontmatter"
 
 /** A colour of a component token the brand's package publishes under a path. */
@@ -45,20 +45,23 @@ function packageColour(line: string): PackageColour | undefined {
 /** Citations and link targets: their numbers and names are not the entry's. */
 const SOURCES = /\[src:[^\]]*\]|(?<=\])\([^)]*\)|https?:[^\s)]+/g
 
-function readComponents(body: string): ComponentsBody {
+/** Undefined when the body has no `## Components`. */
+function readComponents(body: string): ComponentsBody | undefined {
   const entries = new Map<string, string>()
   const packageColours: Array<PackageColour> = []
   const packageComponents: Array<Array<string>> = []
+  let found = false
   let inside = false
   let name: string | undefined
   for (const { line: written, prose } of markdownLines(body)) {
     const line = written.replace(SOURCES, " ").trimEnd()
-    if (prose && /^#{1,2} /.test(line)) {
-      inside = /^## Components$/.test(line)
+    if (prose && /^#{1,2}\s/.test(line)) {
+      inside = /^##\s+Components$/.test(line)
+      found ||= inside
       name = undefined
     }
     if (!inside) continue
-    const heading = prose ? /^### (.+)$/.exec(line)?.[1] : undefined
+    const heading = prose ? /^###\s+(.+)$/.exec(line)?.[1] : undefined
     const colour = prose ? packageColour(line) : undefined
     if (colour) packageColours.push(colour)
     const path = prose ? TABLE_ROW.exec(line)?.[1] : undefined
@@ -72,7 +75,7 @@ function readComponents(body: string): ComponentsBody {
           : (entries.get(name) ?? "")
       )
   }
-  return { entries, packageColours, packageComponents }
+  return found ? { entries, packageColours, packageComponents } : undefined
 }
 
 const REFERENCE = /^\{(\w+\.(.+))\}$/
@@ -214,22 +217,23 @@ const notGiven = (row: string, value: string, where: string) =>
  *
  * It finds the token's name or the number, not what it is said of. So it passes
  * a value the body gives to another part, property or theme (the token table's
- * dark column) and, where a key drops a step, the colour of any path that comes
- * to it and has no row of its own. It names one the body writes another way
- * (흰색 for `{colors.white}`, `16px` for a radius token, `1rem` for `16px`,
- * `h-48` for `48px`). A row whose key drops a step and that has an entry of its own is read
- * against that entry alone, so a colour only the table gives is named too.
- * Whether a row is missing, and whether a value is its representative part's,
- * are the reviewer's.
+ * dark column), the same number in another unit (`100%` for `100px`) and, where
+ * a key drops a step, the colour of any path that comes to it and has no row of
+ * its own. It names one the body writes another way (흰색 for `{colors.white}`,
+ * `16px` for a radius token, `1rem` for `16px`, `h-48` for `48px`). A row whose
+ * key drops a step and that has an entry of its own is read against that entry
+ * alone, so a colour only the table gives is named too. Whether a row is
+ * missing, and whether a value is its representative part's, are the
+ * reviewer's.
  */
 export function valuesNotInBody(
   read: FrontmatterRead,
   body: string
 ): Array<string> {
   const map = findKey(read.keys, "components")
-  // `missing-section` names an absent section.
-  if (!map || !hasHeading(body, "## Components")) return []
   const components = readComponents(body)
+  // `missing-section` names an absent section.
+  if (!map || !components) return []
   const { entries } = components
   const rowNames = entriesOf(map).map(({ key }) => key)
   return entriesOf(map).flatMap((component) => {
