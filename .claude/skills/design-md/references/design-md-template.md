@@ -229,7 +229,7 @@ components:
 - **참조를 따옴표 없이 쓰기.** `backgroundColor: {colors.x}` 는 YAML 이 맵으로 읽어 표준 도구에
   색이 아닌 값으로 남는다.
 - **보조 부분의 값을 자리에 싣기.** 맵의 한 자리에는 대표 부분의 값 하나만 싣는다. 글자 자리(`textColor`, `typography`)는
-  주된 글자, 바탕 자리(`backgroundColor`)는 컴포넌트의 면을 이루는 색(본문에 자신의 바탕이 없으면 반복 칸의 바탕), 상자 자리(`rounded`, `padding`, `size`, `height`,
+  주된 글자, 바탕 자리(`backgroundColor`)는 컴포넌트의 면을 이루는 색(본문에 자신의 바탕이 없으면 면의 대부분을 이루는 반복 칸의 바탕), 상자 자리(`rounded`, `padding`, `size`, `height`,
   `width`)는 컴포넌트 자신의 바깥 상자다. 배지, 머리 칸, 안쪽 입력 홀더 같은 보조 부분의 값은 본문에만 두고, 대표 부분의
   값이 본문에 없으면 그 자리를 비운다(`stitch-format.md` 의 "Each slot carries the value of one part").
 
