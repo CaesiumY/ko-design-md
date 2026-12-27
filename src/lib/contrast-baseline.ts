@@ -657,7 +657,7 @@ export const BASELINE_TABLE = `\
 | teamsparta | dark | non-text | 26 | 30 | 9 | 0 | 3 |
 | teamsparta | light | text | 104 | 220 | 11 | 0 | 1 |
 | teamsparta | light | non-text | 26 | 30 | 9 | 0 | 3 |
-| toss | dark | text | 170 | 349 | 18 | 0 | 14 |
+| toss | dark | text | 170 | 349 | 30 | 0 | 14 |
 | toss | dark | non-text | 29 | 41 | 11 | 4 | 0 |
 | toss | light | text | 170 | 349 | 38 | 1 | 14 |
 | toss | light | non-text | 29 | 41 | 13 | 5 | 0 |
