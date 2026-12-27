@@ -157,6 +157,24 @@ describe("colours of the research a draft leaves out", () => {
     ])
   })
 
+  // What a fence holds is read for colours but opens no section, so a line
+  // taken for a fence by mistake would hide the next heading.
+  it.each([
+    ["a longer fence around a shorter one", ["````md", "```", "# 가", "````"]],
+    ["a tilde fence around a backtick one", ["~~~", "```", "# 가", "~~~"]],
+    [
+      "a fence whose inner line has more after it",
+      ["```", "```js", "# 가", "```"],
+    ],
+    ["inline code that starts a line", ["```a``` 는 이름이다"]],
+  ])("finds the next section after %s", (_, lines) => {
+    const research = researchOf({
+      colours: [...lines, "- **선**: #FF0000"],
+      components: ["- **칩**: #0000FF"],
+    })
+    expect(leftOut(research, "").map(([item]) => item)).toEqual(["선", "칩"])
+  })
+
   it("reads a document with Windows line ends", () => {
     const research = researchOf({ components: ["- **칩**: #FF0000"] })
     expect(omittedColours(research.replaceAll("\n", "\r\n"), "")).toEqual(

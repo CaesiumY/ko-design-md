@@ -3,7 +3,8 @@
 //
 // Known limits. Only a colour written as hex in the research is read. A colour
 // the draft has anywhere counts as carried, so a common one (white) left out of
-// one component is not listed.
+// one component is not listed. A code fence that is never closed runs to the end
+// of the document, as in Markdown, so a section after it is missing.
 
 import { deltaE, parseOklch } from "../../../../../src/lib/oklch-convert"
 import { colourRows } from "./table"
@@ -69,7 +70,7 @@ export function omittedColours(
   })
 }
 
-const FENCE = /^\s*(`{3,}|~{3,})/
+const FENCE = /^\s*(`{3,}(?!.*`)|~{3,})/
 const BOLD_NAME = /^\s*(?:[-*+]|\d+[.)])\s+\*\*(.+?)\*\*/
 const FIRST_CELL = /^\s*\|\s*([^|]+?)\s*\|/
 

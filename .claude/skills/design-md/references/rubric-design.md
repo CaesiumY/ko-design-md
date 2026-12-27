@@ -103,7 +103,7 @@ Give every item one verdict in `omitted_colours`, with the reason:
 
 One issue may hold every colour that shares a reason. When an item's colours part ways, give one verdict for each group. A colour with no row in a colour table that says a colour it lacks is not used is `leave out` without an issue: the draft may not write it, under `## Known Gaps` either, so every round lists it again.
 
-The list skips a colour the draft already gives in a `싣지 않은 색:` bullet. Read those bullets too, and add a `warn` issue for one whose reason nothing at `decisions_path` or in research.md supports.
+The list skips a colour the draft already gives in a `싣지 않은 색:` bullet. Read those bullets too, and add a `warn` issue for one whose reason neither `decisions_path`, research.md nor the entry's scope supports.
 
 A verdict takes no points and is never a `block` by itself. A colour that also breaks a rule of another item, such as a published role layer the draft lacks (Item 3) or an approved decision it goes against (Item 4), is raised there as that item says.
 
