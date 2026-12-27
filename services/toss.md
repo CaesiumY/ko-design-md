@@ -347,7 +347,7 @@ dur-slow: 320                                  # sheet, dialog
 
 ## Components
 
-> **값 정정(2026-12-27).** `keypad`, `bottom-cta`, `result`만 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 화면 [src:20][src:21]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. 배포 코드나 화면에서 확인되지 않은 채 남긴 것은 이 문서가 정한 것이라고 그 자리에 밝혔다. 나머지 컴포넌트는 이번에 맞대지 않았다.
+> **값 정정(2026-12-27).** `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter와 `result`의 일러스트는 이 문서가 정한 것이다. `result`의 실패 화면과 나머지 컴포넌트는 이번에 맞대지 않았다.
 
 본 섹션은 핸드오프 번들 Figma 라이브러리의 **41개 컴포넌트 페이지**를 functional kind 별로 분해한다. 정확한 token 값(`{spacing.*}`, `{rounded.*}`, `{colors.*}`)이 모두 surface되어 있으므로 prose 본문에서 `{group.name}` 토큰 참조로 호출한다.
 
