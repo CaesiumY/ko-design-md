@@ -67,6 +67,17 @@ describe("observe-staged-contrast CLI — arguments", () => {
   )
 
   it(
+    "refuses an empty value, which would name the current folder",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const out = join(scratch, "h.json")
+      const r = run(["--staged", STAGED, "--json-out", out, "--pictures", ""])
+      expect(r.status).toBe(2)
+      expect(r.out).toContain("--pictures requires a value")
+    }
+  )
+
+  it(
     "needs both the staged preview and the report path",
     { timeout: CLI_TIMEOUT },
     () => {

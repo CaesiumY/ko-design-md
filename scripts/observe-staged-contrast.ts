@@ -102,7 +102,7 @@ function parseArgs(argv: Array<string>): ParsedArgs {
   const args: Args = { iteration: 1, online: false, verbose: false }
   const getValue = (flag: string, index: number): string => {
     const val = argv.at(index)
-    if (val === undefined || val.startsWith("--")) {
+    if (val === undefined || val === "" || val.startsWith("--")) {
       fail(`Error: ${flag} requires a value`)
     }
     return val

@@ -7,14 +7,19 @@
 
 import { mkdirSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
+import { errors } from "playwright"
 import {
   PICTURE_SIZES,
   isPictureFile,
   pictureFile,
   pictureSlices,
 } from "../src/lib/preview-pictures"
-import { applyTheme, newMeasuringContext } from "./audit-contrast-sweep"
-import type { Browser, BrowserContext, Page } from "playwright"
+import {
+  NO_TRANSITION,
+  applyTheme,
+  newMeasuringContext,
+} from "./audit-contrast-sweep"
+import type { Browser, BrowserContext, Page, Request } from "playwright"
 import type { Theme } from "../src/lib/contrast-report"
 import type { PicturesResult } from "../src/lib/preview-pictures"
 
@@ -37,11 +42,21 @@ export async function takePictures(
 ): Promise<PicturesResult> {
   const notLoaded = new Set<string>()
   const taken = new Map<Theme, Array<string>>(THEMES.map((t) => [t, []]))
+  // Web fonts first. When they do not arrive in time, the page without them
+  // still shows everything but the exact line breaks, at every width left.
+  let online = true
   for (const [width, size] of PICTURE_SIZES) {
-    const { context, page } = await open(browser, url, width, notLoaded)
+    let opened = await open(browser, url, { width, online }, notLoaded)
+    if (opened === null && online) {
+      online = false
+      opened = await open(browser, url, { width, online }, notLoaded)
+    }
+    if (opened === null) {
+      throw new Error("the preview did not finish loading without web fonts")
+    }
+    const { context, page } = opened
     for (const theme of THEMES) {
       await applyTheme(page, theme)
-      await settle(page)
       const pageHeight = await page.evaluate(
         () => document.documentElement.scrollHeight
       )
@@ -64,46 +79,52 @@ export async function takePictures(
   }
 }
 
-// With the web fonts first. When the page does not finish loading in time, the
-// same page without them still shows everything but the exact line breaks.
+interface OpenPage {
+  context: BrowserContext
+  page: Page
+}
+
+/** The page ready to photograph in either theme, or null when it ran out of time. */
 async function open(
   browser: Browser,
   url: string,
-  width: number,
+  opts: { width: number; online: boolean },
   notLoaded: Set<string>
-): Promise<{ context: BrowserContext; page: Page }> {
-  for (const online of [true, false]) {
-    const context = await newMeasuringContext(browser, { width, online })
-    const page = await context.newPage()
-    const missed = (address: string): void => {
-      const { hostname } = new URL(address)
-      if (hostname !== "127.0.0.1") notLoaded.add(hostname)
-    }
-    page.on("requestfailed", (request) => missed(request.url()))
-    page.on("response", (response) => {
-      if (response.status() >= 400) missed(response.url())
-    })
-    try {
-      await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT })
-      return { context, page }
-    } catch (e) {
-      await context.close()
-      if (!online) throw e
-    }
+): Promise<OpenPage | null> {
+  const context = await newMeasuringContext(browser, opts)
+  const page = await context.newPage()
+  const waiting = new Set<Request>()
+  const missed = (request: Request): void => {
+    const { hostname } = new URL(request.url())
+    if (hostname !== "127.0.0.1") notLoaded.add(hostname)
   }
-  throw new Error("unreachable: the offline attempt returns or throws")
-}
-
-// The dark theme can draw text and pictures light does not, so fonts are waited
-// for after each switch. A wait that runs out is no failure: the picture then
-// shows the fallback font.
-async function settle(page: Page): Promise<void> {
-  await page.evaluate(
-    (limit) =>
-      Promise.race([
-        document.fonts.ready.then(() => undefined),
-        new Promise<void>((done) => setTimeout(done, limit)),
-      ]),
-    LOAD_TIMEOUT
-  )
+  page.on("request", (request) => waiting.add(request))
+  page.on("requestfinished", (request) => waiting.delete(request))
+  page.on("requestfailed", (request) => {
+    waiting.delete(request)
+    missed(request)
+  })
+  page.on("response", (response) => {
+    if (response.status() >= 400) missed(response.request())
+  })
+  try {
+    await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT })
+    await page.addStyleTag({ content: NO_TRANSITION })
+    // Each theme can draw a font the other does not, and a screenshot fails on
+    // a page still waiting for one.
+    for (const theme of THEMES) {
+      await applyTheme(page, theme)
+      await page.waitForFunction(
+        () => document.fonts.status === "loaded",
+        undefined,
+        { timeout: LOAD_TIMEOUT }
+      )
+    }
+    return { context, page }
+  } catch (e) {
+    waiting.forEach(missed)
+    await context.close()
+    if (e instanceof errors.TimeoutError) return null
+    throw e
+  }
 }

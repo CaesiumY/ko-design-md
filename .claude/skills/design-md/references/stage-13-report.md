@@ -32,6 +32,7 @@
 - Pictures of the page (Stage 9a3, read in the final review) — pick the line by state:
   - `pictures_result = taken` → `화면 사진: ✅ 검토자에게 {n}장을 넘김 (라이트·다크 × 375/1440)`. When `notLoaded` is not empty, add `— {notLoaded} 에서 파일을 받지 못해 글자가 대체 글꼴일 수 있음`. When the final review's `verdict` says `화면 사진을 보지 못함` all the same, print `화면 사진: ⚠️ 찍었지만 검토자가 보지 못함` instead
   - `pictures_result = skipped` → `화면 사진: ⏭ 검토자가 화면을 보지 못하고 코드만 읽음 — {reason}`
+  - `pictures_result = unread` → `화면 사진: ⏭ 마지막 검토 뒤에 고친 프리뷰라 검토자가 지금 화면을 보지 못함`
 - Design-board cross-check (Stage 12) — pick the line by state:
   - `board_result = ok` → `보드 대조: ✅ 보드 토큰의 적용 위치·개수·형상이 관측과 일치`
   - `board_result = discrepancies` → `보드 대조: ⚠️ 적용 위치 불일치 {N}건 — {finding 한 줄씩}`
