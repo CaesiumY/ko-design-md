@@ -12,6 +12,7 @@ import {
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_PROSE_AUDIT_SKILL,
   PREVIEW_RULES,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
@@ -34,21 +35,17 @@ const GATE_RULES: ReadonlySet<string> = new Set(Object.values(TAGLINE_RULE))
 const namedRules = (text: string) =>
   new Set([...text.matchAll(/`(tagline-[a-z-]+)`/g)].map((m) => m[1]))
 
-function slice(text: string, from: string, to: string): string {
-  const start = text.indexOf(from)
-  expect(start, `"${from}" not found`).toBeGreaterThanOrEqual(0)
-  const end = text.indexOf(to, start + from.length)
-  return text.slice(start, end === -1 ? undefined : end)
-}
-
 const stage7 = () =>
-  slice(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —", "## Stage 8 —")
-const rubricTagline = () =>
-  slice(
+  markdownSection(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —")
+const rubricTagline = () => {
+  const item5 = markdownSection(
     readRepoFile(DESIGN_MD_RUBRIC_DESIGN),
-    "**Tagline line**",
-    "## Output JSON shape"
+    "## Item 5"
   )
+  const start = item5.indexOf("**Tagline line**")
+  expect(start, "Item 5 must state the tagline line").toBeGreaterThan(-1)
+  return item5.slice(start)
+}
 
 describe("design-md tagline line rule", () => {
   // The format guide's rule caps the sentence at the length the share card
@@ -66,11 +63,13 @@ describe("design-md tagline line rule", () => {
 
   it("keeps the canon section the prompts point at", () => {
     // The rule opens the section, before its first numbered item.
-    const opening = slice(
+    const section = markdownSection(
       readRepoFile(DESIGN_MD_STITCH_FORMAT),
-      `## ${CANON_SECTION}`,
-      "1. **Brand & Style**"
+      `## ${CANON_SECTION}`
     )
+    const items = section.indexOf("1. **Brand & Style**")
+    expect(items, "the section must list the canon's items").toBeGreaterThan(-1)
+    const opening = section.slice(0, items)
     expect(
       opening,
       "the tagline line rule no longer opens the canon section"

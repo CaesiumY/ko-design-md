@@ -72,10 +72,11 @@ import {
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
   RESEARCH_COLLECTOR_AGENT,
+  markdownIntro,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
 } from "./skill-asset-paths"
-import { markdownSection } from "./markdown-section"
 
 // Contract tests for board prep's wiring into /design-md: the stage it adds,
 // the package scripts the skill and its reference doc run, and the facts the
@@ -363,7 +364,7 @@ describe("/design-md board prep wiring", () => {
     expect(stage4).toBeGreaterThan(-1)
     expect(check).toBeGreaterThan(stage4)
     expect(logo).toBeGreaterThan(check)
-    const section = body.slice(check, logo)
+    const section = markdownSection(body, "### Workflow check, before Stage 4a")
     expect(section).toContain(`\`${DESIGN_MD_BOARD_PREP_RESEARCH}\``)
     expect(section).toContain("「환경 시험」")
     expect(markdownSection(research(), "## 환경 시험")).toContain(
@@ -388,9 +389,9 @@ describe("/design-md board prep wiring", () => {
     ])
       expect(check, later).toBeLessThan(body.indexOf(later))
     expect(body.indexOf("pnpm board-prep:collect")).toBe(-1)
-    expect(body.slice(heading, body.indexOf("### Stage 4a —"))).toContain(
-      `\`${DESIGN_MD_USAGE_TERMS}\``
-    )
+    expect(
+      markdownSection(body, "### Usage terms check, before Stage 4a")
+    ).toContain(`\`${DESIGN_MD_USAGE_TERMS}\``)
 
     const order = markdownSection(research(), "## 순서")
     const settled = order.indexOf("pnpm board-prep:terms check")
@@ -421,16 +422,15 @@ describe("/design-md board prep wiring", () => {
   })
 
   it("hands the usage terms to every agent that writes or reviews from the brand's material", () => {
-    for (const [from, to, path] of [
-      ["## Stage 5 —", "### Stage 5b", RESEARCH_COLLECTOR_AGENT],
-      ["### 6a. Dispatch", "### 6a2.", DESIGN_MD_AUTHOR_AGENT],
-      ["### 6b. Dispatch", "### 6c.", DESIGN_MD_REVIEWER_AGENT],
-      ["### 9a. Dispatch", "### 9a2.", PREVIEW_HTML_AUTHOR_AGENT],
-      ["### 9b. Dispatch", "### 9c.", PREVIEW_HTML_REVIEWER_AGENT],
+    // Each dispatch comes ahead of any subsection, so none of theirs counts.
+    for (const [from, path] of [
+      ["## Stage 5 —", RESEARCH_COLLECTOR_AGENT],
+      ["### 6a. Dispatch", DESIGN_MD_AUTHOR_AGENT],
+      ["### 6b. Dispatch", DESIGN_MD_REVIEWER_AGENT],
+      ["### 9a. Dispatch", PREVIEW_HTML_AUTHOR_AGENT],
+      ["### 9b. Dispatch", PREVIEW_HTML_REVIEWER_AGENT],
     ] as const) {
-      const body = skill()
-      const dispatch = body.slice(body.indexOf(from), body.indexOf(to))
-      expect(dispatch, from).toMatch(
+      expect(markdownIntro(skill(), from), from).toMatch(
         new RegExp(`^usage_terms_path: .+/${TERMS_FILE}$`, "m")
       )
       expect(

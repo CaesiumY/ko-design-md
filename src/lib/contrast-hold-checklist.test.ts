@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
+import { markdownSection } from "./markdown-section"
 
 // The checklist in `docs/preview-contrast-baseline.md` says a new self-check
 // panel adds its branch there; a panel left off it is a silent gap for reviewers.
@@ -46,10 +47,10 @@ const described = new Set(
   )
 )
 
-const doc = read("docs/preview-contrast-baseline.md")
-const from = doc.indexOf("## 보류를 푸는 변경의 점검 목록")
-const to = doc.indexOf("## Known gaps", from)
-const section = doc.slice(from, to)
+const section = markdownSection(
+  read("docs/preview-contrast-baseline.md"),
+  "## 보류를 푸는 변경의 점검 목록"
+)
 const firstBranch = section.indexOf("\n- **")
 const names = (text: string): Set<string> =>
   new Set([...text.matchAll(NAME)].map((n) => defined(n[1], "the panel name")))
@@ -67,9 +68,7 @@ const missing = (want: Set<string>, have: Set<string>): Array<string> =>
   [...want].filter((name) => !have.has(name)).sort()
 
 describe("the hold-release checklist", () => {
-  it("is found, with the panels it is held to", () => {
-    expect(from).toBeGreaterThan(-1)
-    expect(to).toBeGreaterThan(from)
+  it("has panels to be held to", () => {
     expect(anchorsFrom).not.toContain(-1)
     expect(anchored.size).toBeGreaterThan(0)
   })
