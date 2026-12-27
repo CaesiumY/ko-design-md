@@ -1,8 +1,8 @@
 // What the onboarding loop's render observation (Stage 9a3) hands on: the
-// contrast judge's findings, the page and cell overflows and what each marked
-// component was drawn with, for one staged preview, folded into the machine
-// report the reviewer already reads. Why the 9a2 report is extended in place
-// and why every item is a `warn`: ADR 0009 and
+// contrast judge's findings, the page and cell overflows, what each marked
+// component was drawn with and the pictures taken, for one staged preview,
+// folded into the machine report the reviewer already reads. Why the 9a2 report
+// is extended in place and why every item is a `warn`: ADR 0009 and
 // 「9a3. Render observation」 in
 // `.claude/skills/design-md/references/stage-9-observe-and-review.md`. Why the
 // text elements are counted against a floor CI blocks on: ADR 0013.
@@ -15,11 +15,13 @@ import { MIN_TEXT_ELEMENTS, THIN_PREVIEW_ADVICE } from "./contrast-baseline"
 import { totalsBySlug } from "./contrast-report"
 import { COMPONENT_ATTRIBUTE, RENDER_VALUES_PREFIX } from "./component-values"
 import { describeCulprits } from "./page-overflow"
+import { NO_PICTURES } from "./preview-pictures"
 import type { DedupedFinding, State, Theme } from "./contrast-report"
 import type { ValidationIssue } from "./draft-validator"
 import type { CellOverflow, CellResult } from "./cell-overflow"
 import type { ComponentMarks, ComponentValues } from "./component-values"
 import type { PageOverflow } from "./page-overflow"
+import type { PicturesResult } from "./preview-pictures"
 
 export const STAGED_CONTRAST_RULE = "render-contrast-shortfall"
 
@@ -134,6 +136,8 @@ export interface ObservedRender {
     cellOverflow: CellResult
     /** What each marked component was drawn with, at rest. */
     componentValues: ComponentValues
+    /** The pictures the reviewer reads before scoring, or why there are none. */
+    pictures: PicturesResult
   }
 }
 
@@ -263,7 +267,7 @@ function cellOverflowIssue(o: CellOverflow): MachineIssue {
     severity: "warn",
     rule: STAGED_CELL_OVERFLOW_RULE,
     section: `cell overflow — ${o.slug} ${o.theme} @${o.width}px, "${o.label}"`,
-    fix: `In the cell labelled "${o.label}", \`${o.element}\` passes the cell's ${o.side} border by ${o.px}px at ${o.width}px. Keep the demo inside its cell: let a control group shrink or wrap (max-width: 100% with min-width: 0 on it and its children, or flex-wrap), give a row that is meant to scroll its own overflow-x: auto, or use a wide cell. A layout fix belongs in the shared rules, not duplicated per theme scope.`,
+    fix: `In the cell labelled "${o.label}", \`${o.element}\` passes the cell's ${o.side} border by ${o.px}px at ${o.width}px. Keep the demo inside its cell: let a control group shrink (max-width: 100% with min-width: 0 on it and its children), let a row of separate tags, pills or buttons wrap (flex-wrap), give a row that is meant to scroll its own overflow-x: auto and show that there is more, or use a wide cell. A layout fix belongs in the shared rules, not duplicated per theme scope.`,
   }
 }
 
@@ -300,6 +304,7 @@ export interface RenderReadings {
   overflow: ReadonlyArray<PageOverflow>
   cellOverflow: CellResult
   componentValues: ComponentValues
+  pictures: PicturesResult
 }
 
 export function observedRender(
@@ -311,6 +316,7 @@ export function observedRender(
     overflow = [],
     cellOverflow = { places: [] },
     componentValues = { rows: [], omitted: 0, marks: null },
+    pictures = { skipped: { reason: NO_PICTURES } },
   }: Partial<RenderReadings> = {}
 ): RenderResult<ObservedRender> {
   const count = (verdict: DedupedFinding["verdict"]): number =>
@@ -371,6 +377,7 @@ export function observedRender(
         overflow: [...overflow],
         cellOverflow,
         componentValues,
+        pictures,
       },
     },
     issues,
@@ -408,7 +415,11 @@ function renderClause(render: RenderBlock): string {
     marks === null
       ? ""
       : `; components marked ${marks.marked} of ${marks.documented}`
-  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}${marked}`
+  const pictures =
+    "skipped" in o.pictures
+      ? `; no pictures (${o.pictures.skipped.reason})`
+      : `; ${o.pictures.files.length} picture(s) taken`
+  return `; render contrast: ${o.fail} shortfall(s) across ${o.measured} measured row(s)${omitted}${overflow}${cells}${marked}${pictures}`
 }
 
 export function mergeIntoMachineReport(

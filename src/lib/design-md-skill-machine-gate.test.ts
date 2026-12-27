@@ -23,6 +23,7 @@ import {
 import * as contrastBaseline from "./contrast-baseline"
 import { DESIGN_MD_AGENT_TIERS } from "./design-md-agent-models"
 import { EXTERNAL_FONT_LIST_HEADING } from "./preview-external-fonts"
+import { PICTURE_SIZES } from "./preview-pictures"
 import { STANDARD_RULES } from "./preview-standard"
 import { reducedMotionBlock } from "./reduced-motion-block"
 import {
@@ -1505,6 +1506,45 @@ describe("/design-md machine gates", () => {
     expect(command).toMatch(
       /--design-md "?\$\{repo_root\}\/services\/\{slug\}\.md/
     )
+  })
+
+  // Without the flag no picture is taken, and a run that took none must reach
+  // the person as a line of its own.
+  it("asks 9a3 for pictures and reports exactly the results it records", () => {
+    const command = /```bash\n([\s\S]*?)```/.exec(skillSection("### 9a3."))?.[1]
+    expect(command).toMatch(
+      /--pictures "?\$\{repo_root\}\/\.claude\/cache\/design-md\/\{slug\}\//
+    )
+
+    const values = (text: string): Array<string> =>
+      [
+        ...new Set(
+          [...text.matchAll(/`pictures_result = (\w+)`/g)].map((m) =>
+            captured(m, 1)
+          )
+        ),
+      ].sort()
+    const recorded = values(skillSection("### 9a3."))
+    expect(recorded, "Stage 9a3 must record pictures_result").not.toEqual([])
+    const report = skillSection("## Stage 13 —")
+    expect(values(report)).toEqual(recorded)
+    expect(report).toContain(`× ${[...PICTURE_SIZES.keys()].join("/")})\``)
+
+    // Stage 13 finds a reviewer who saw nothing by these words in its verdict.
+    const words = captured(
+      defined(
+        /`verdict` says `([^`]+)`/.exec(report),
+        "the words Stage 13 looks for"
+      ),
+      1
+    )
+    for (const [where, text] of [
+      ["Stage 9b", skillSection("### 9b.")],
+      [PREVIEW_HTML_REVIEWER_AGENT, readRepoFile(PREVIEW_HTML_REVIEWER_AGENT)],
+      [DESIGN_MD_RUBRIC_PREVIEW, readRepoFile(DESIGN_MD_RUBRIC_PREVIEW)],
+    ] as const) {
+      expect(text, where).toContain(`"${words}"`)
+    }
   })
 
   // The skill, the rubric and both preview agents tell a model to read named

@@ -1,7 +1,8 @@
 // Stage 9a3 of the onboarding skill: measure contrast and page and cell overflow
 // on a STAGED preview — one still in `.claude/cache/design-md/{slug}/`, not yet
-// under `public/` — read what each marked component was drawn with, and add what
-// it finds to that iteration's machine report (ADR 0009).
+// under `public/` — read what each marked component was drawn with, photograph
+// the page for the reviewer, and add what it finds to that iteration's machine
+// report (ADR 0009).
 //
 // It is the CI contrast gate's observation harness pointed at a document the
 // gate never sees. The document is served at the self-check's virtual path,
@@ -19,7 +20,8 @@
 //   in a shape that cannot be mistaken for a clean run.
 //
 // Exit 2 is a bad invocation — the arguments, the staged file, the design.md,
-// the report to join and the directory the report goes in — decided before
+// the report to join, the directory the report goes in and the picture folder
+// — decided before
 // Playwright is imported, so the contract can be tested where no browser is installed and a
 // wrong path never costs a full measurement. A write that still fails after
 // that check (a full disk, a lock) exits 2 as well.
@@ -57,12 +59,14 @@ import {
   newMeasuringContext,
   serveStatic,
 } from "./audit-contrast-sweep"
+import { clearPictures, takePictures } from "./staged-preview-pictures"
 import type { StaticServer } from "./audit-contrast-sweep"
 import type { Browser } from "playwright"
 import type { FontReading } from "../src/lib/font-usage"
 import type { Finding, State, Theme } from "../src/lib/contrast-report"
 import type { ComponentScreen } from "../src/lib/component-values"
 import type { CellScreen } from "../src/lib/cell-overflow"
+import type { PicturesResult } from "../src/lib/preview-pictures"
 import type { PageOverflow } from "../src/lib/page-overflow"
 import type {
   MachineReport,
@@ -78,6 +82,8 @@ const SLUG = "staged"
 interface Args {
   staged?: string
   jsonOut?: string
+  /** Where the pictures the reviewer reads go. None are taken without it. */
+  pictures?: string
   /** The approved design.md, whose components the marks are held against. */
   designMd?: string
   iteration: number
@@ -96,7 +102,7 @@ function parseArgs(argv: Array<string>): ParsedArgs {
   const args: Args = { iteration: 1, online: false, verbose: false }
   const getValue = (flag: string, index: number): string => {
     const val = argv.at(index)
-    if (val === undefined || val.startsWith("--")) {
+    if (val === undefined || val === "" || val.startsWith("--")) {
       fail(`Error: ${flag} requires a value`)
     }
     return val
@@ -106,6 +112,7 @@ function parseArgs(argv: Array<string>): ParsedArgs {
     if (a === "--staged") args.staged = getValue(a, ++i)
     else if (a === "--json-out") args.jsonOut = getValue(a, ++i)
     else if (a === "--design-md") args.designMd = getValue(a, ++i)
+    else if (a === "--pictures") args.pictures = getValue(a, ++i)
     else if (a === "--iteration") {
       const raw = getValue(a, ++i)
       const n = Number(raw)
@@ -196,6 +203,26 @@ function readInput(flag: string, path: string): string {
   }
 }
 
+// A picture that fails must not cost the measurement already taken, so it is
+// caught here and not by the observation's own catch.
+async function picturesOrReason(
+  browser: Browser,
+  url: string,
+  dir: string
+): Promise<PicturesResult> {
+  try {
+    return await takePictures(browser, url, dir)
+  } catch (e) {
+    const reason = reasonOf(e)
+    try {
+      clearPictures(dir)
+    } catch {
+      // The folder is what failed; `reason` already says so.
+    }
+    return { skipped: { reason } }
+  }
+}
+
 async function observe(
   args: ParsedArgs,
   html: string,
@@ -215,6 +242,7 @@ async function observe(
   // 9a3 that never exits stalls the loop it is meant never to stop.
   let server: StaticServer | undefined
   let browser: Browser | undefined
+  let pictures: PicturesResult | undefined
   try {
     const { chromium } = await import("playwright")
     server = await serveStatic(join(ROOT, "public"))
@@ -253,6 +281,9 @@ async function observe(
       }
       await context.close()
     }
+    if (args.pictures !== undefined) {
+      pictures = await picturesOrReason(browser, url, resolve(args.pictures))
+    }
   } catch (e) {
     return skippedRender(reasonOf(e))
   } finally {
@@ -281,6 +312,7 @@ async function observe(
       overflow,
       cellOverflow: foldCellReadings(cells),
       componentValues: foldComponentReadings(components, documented),
+      pictures,
     }
   )
 }
@@ -327,6 +359,17 @@ async function main(): Promise<void> {
       ? null
       : documentedComponents(readInput("--design-md", args.designMd))
   checkWritable(target)
+  // Before anything is rendered: a run that ends without pictures must not
+  // leave the last draft's behind to be read as this one's.
+  if (args.pictures !== undefined) {
+    try {
+      clearPictures(resolve(args.pictures))
+    } catch (e) {
+      fail(
+        `Error: cannot use --pictures ${args.pictures} (${(e as Error).message})`
+      )
+    }
+  }
   const result = await observe(args, html, documented)
   const report = mergeIntoMachineReport(existing, result, {
     iteration: args.iteration,
@@ -344,6 +387,14 @@ async function main(): Promise<void> {
   if ("skipped" in result.render) {
     console.log(
       `NOT MEASURED: contrast and everything else read from the rendered page (${result.render.skipped.reason})`
+    )
+  }
+  if (
+    "observed" in result.render &&
+    "skipped" in result.render.observed.pictures
+  ) {
+    console.log(
+      `NO PICTURES: the reviewer cannot look at the screen (${result.render.observed.pictures.skipped.reason})`
     )
   }
   console.log(`machine report → ${args.jsonOut}`)

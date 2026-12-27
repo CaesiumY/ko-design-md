@@ -84,7 +84,8 @@ const VIEWPORT_HEIGHT = 800
 // frame after the switch, a transitioned button still reports its light
 // colours, so a dark sweep would read light values. Waiting out the transitions
 // instead would cost a wait per page and still guess at the longest one.
-const NO_TRANSITION = "*, *::before, *::after { transition: none !important; }"
+export const NO_TRANSITION =
+  "*, *::before, *::after { transition: none !important; }"
 
 // How much of a run the report shows. Applied after the emoji judgement (see
 // `toFindings`).

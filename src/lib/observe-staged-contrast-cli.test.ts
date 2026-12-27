@@ -1,7 +1,15 @@
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { afterAll, describe, expect, it } from "vitest"
 import { STAGED_CONTRAST_RULE } from "./staged-contrast-report"
 import type { MachineReport } from "./staged-contrast-report"
@@ -60,6 +68,17 @@ describe("observe-staged-contrast CLI — arguments", () => {
   )
 
   it(
+    "refuses an empty value, which would name the current folder",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const out = join(scratch, "h.json")
+      const r = run(["--staged", STAGED, "--json-out", out, "--pictures", ""])
+      expect(r.status).toBe(2)
+      expect(r.out).toContain("--pictures requires a value")
+    }
+  )
+
+  it(
     "needs both the staged preview and the report path",
     { timeout: CLI_TIMEOUT },
     () => {
@@ -97,6 +116,20 @@ describe("observe-staged-contrast CLI — arguments", () => {
       ])
       expect(r.status).toBe(2)
       expect(r.out).toContain("--iteration")
+    }
+  )
+
+  it(
+    "refuses a picture folder that cannot be one",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const file = join(scratch, "pictures.txt")
+      writeFileSync(file, "")
+      const out = join(scratch, "g.json")
+      const r = run(["--staged", STAGED, "--json-out", out, "--pictures", file])
+      expect(r.status).toBe(2)
+      expect(r.out).toContain(`--pictures ${file}`)
+      expect(readFileSync(file, "utf8")).toBe("")
     }
   )
 
@@ -261,6 +294,33 @@ describe("observe-staged-contrast CLI — without a browser", () => {
   )
 
   it(
+    "ends the same way when Playwright itself cannot be loaded",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const hook = join(scratch, "no-playwright.mjs")
+      writeFileSync(
+        hook,
+        `import { registerHooks } from "node:module"
+registerHooks({
+  resolve(name, context, next) {
+    if (name === "playwright") throw new Error("no playwright here")
+    return next(name, context)
+  },
+})
+`
+      )
+      const out = join(scratch, "no-playwright.json")
+      const r = run(["--staged", STAGED, "--json-out", out], {
+        NODE_OPTIONS: `--import ${pathToFileURL(hook).href}`,
+      })
+      expect(r.status, r.out).toBe(0)
+      expect(readJson(out).render).toEqual({
+        skipped: { reason: expect.stringContaining("no playwright here") },
+      })
+    }
+  )
+
+  it(
     "says on a line of its own that nothing read from the rendered page was measured, and why",
     { timeout: CLI_TIMEOUT },
     () => {
@@ -272,6 +332,25 @@ describe("observe-staged-contrast CLI — without a browser", () => {
       expect(r.out.split("\n")).toContain(
         `NOT MEASURED: contrast and everything else read from the rendered page (${reason})`
       )
+    }
+  )
+
+  it(
+    "leaves no picture of an earlier draft behind, and touches nothing else",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const dir = join(scratch, "pictures")
+      mkdirSync(dir)
+      for (const name of ["light-375-01.png", "dark-1440-12.png", "mine.png"]) {
+        writeFileSync(join(dir, name), "")
+      }
+      const out = join(scratch, "stale-pictures.json")
+      const r = run(
+        ["--staged", STAGED, "--json-out", out, "--pictures", dir],
+        env
+      )
+      expect(r.status, r.out).toBe(0)
+      expect(readdirSync(dir)).toEqual(["mine.png"])
     }
   )
 
