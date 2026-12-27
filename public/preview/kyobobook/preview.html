@@ -292,11 +292,12 @@ SOFTWARE.
     .hero-logo {
       display: inline-flex;
       align-items: center;
-      height: 56px;
+      height: 96px;
+      margin-left: -10px; /* 심볼 파일의 왼쪽 여백만큼 당겨 제목과 맞춘다 */
     }
 
     .hero-logo img {
-      height: 52px;
+      height: 96px;
       width: auto;
       object-fit: contain;
     }
@@ -1118,8 +1119,6 @@ SOFTWARE.
     }
 /* logo wordmark is dark-ink artwork — lift it onto dark surfaces */
 [data-theme="dark"] .brand img { filter: brightness(0) invert(1); }
-/* wordmark lifted onto the dark hero */
-[data-theme="dark"] .hero-logo img { filter: brightness(0) invert(1); }
 [data-theme="dark"] .kds-btn { transition: background var(--kds-duration-fast) var(--kds-ease); }
 [data-theme="dark"] .scr-section-head h3 { color: var(--kds-gray-900); }
 [data-theme="dark"] .bookthumb .bt { color: var(--kds-gray-900); }
@@ -1152,7 +1151,7 @@ SOFTWARE.
     <div class="hero" id="hero">
       <div class="shell">
         <div>
-          <span class="hero-logo"><img src="/logos/kyobobook-logotype.webp" alt="교보문고 KYOBO Book Centre"></span>
+          <span class="hero-logo"><img src="/logos/kyobobook.webp" alt="교보문고 심볼"></span>
           <span class="eyebrow">Kyobo Design System · 미니멀, 읽기 우선</span>
           <h1>책을 읽듯, 정보가 자연스럽게 흐르는 화면.</h1>
           <div class="hero-cta-row">
