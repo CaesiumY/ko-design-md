@@ -491,7 +491,7 @@ SOFTWARE.
   .wseg button[aria-pressed="true"] { background: var(--w-bg-elevated); color: var(--w-fg-strong); box-shadow: var(--w-shadow-1); }
 
   .wtabs { display: flex; gap: 0; border-bottom: 1px solid var(--w-border-subtle); overflow-x: auto; scrollbar-width: thin; }
-  .wtabs button { flex: none; white-space: nowrap; padding: 12px 16px; font-size: 15px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); border: 0; background: transparent; border-bottom: 2px solid transparent; cursor: pointer; }
+  .wtabs button { flex: none; white-space: nowrap; padding: 12px min(16px, 5%); font-size: 15px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); border: 0; background: transparent; border-bottom: 2px solid transparent; cursor: pointer; }
   .wtabs button:focus-visible { outline-offset: -2px; }
   /* md tabs 절: hover 시 fg-default */
   .wtabs button:hover { color: var(--w-fg-default); }
