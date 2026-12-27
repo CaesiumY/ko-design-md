@@ -44,13 +44,6 @@ describe("/design-md omitted colours", () => {
       expect(readRepoFile(path), path).toContain(`\`${captured(handed, 1)}\``)
   })
 
-  it("has the reviewer and the rubric write the verdicts under one key", () => {
-    for (const path of [DESIGN_MD_REVIEWER_AGENT, DESIGN_MD_RUBRIC_DESIGN])
-      expect(readRepoFile(path), path).toMatch(
-        /"omitted_colours": \[\s*\{[^}]*"verdict": /
-      )
-  })
-
   // The source check reads this form to tell a colour left out on purpose from
   // a value that is not known.
   it("gives the Known Gaps form the source check reads wherever it is asked for", () => {

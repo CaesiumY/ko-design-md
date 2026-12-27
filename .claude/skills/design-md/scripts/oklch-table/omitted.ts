@@ -5,6 +5,8 @@
 // the draft has anywhere counts as carried, so a common one (white) left out of
 // one component is not listed. A code fence that is never closed runs to the end
 // of the document, as in Markdown, so no heading after it is read.
+// A reference number of three, four, six or eight digits (`#762`) is also a
+// well-formed hex (`#333`), so it is listed; the reviewer passes over it.
 
 import { deltaE, parseOklch } from "../../../../../src/lib/oklch-convert"
 import { colourRows } from "./table"
