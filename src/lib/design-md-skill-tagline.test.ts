@@ -44,12 +44,15 @@ function slice(text: string, from: string, to: string): string {
 
 const stage7 = () =>
   markdownSection(readAsAgentReads(DESIGN_MD_SKILL), "## Stage 7 —")
-const rubricTagline = () =>
-  slice(
+const rubricTagline = () => {
+  const item5 = markdownSection(
     readRepoFile(DESIGN_MD_RUBRIC_DESIGN),
-    "**Tagline line**",
-    "## Output JSON shape"
+    "## Item 5"
   )
+  const start = item5.indexOf("**Tagline line**")
+  expect(start, "Item 5 must state the tagline line").toBeGreaterThan(-1)
+  return item5.slice(start)
+}
 
 describe("design-md tagline line rule", () => {
   // The format guide's rule caps the sentence at the length the share card
