@@ -261,6 +261,21 @@ describe("observe-staged-contrast CLI — without a browser", () => {
   )
 
   it(
+    "says on a line of its own that nothing read from the rendered page was measured, and why",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const out = join(scratch, "said-aloud.json")
+      const r = run(["--staged", STAGED, "--json-out", out], env)
+      expect(r.status, r.out).toBe(0)
+      const render = readJson(out).render
+      const reason = render && "skipped" in render ? render.skipped.reason : ""
+      expect(r.out.split("\n")).toContain(
+        `NOT MEASURED: contrast and everything else read from the rendered page (${reason})`
+      )
+    }
+  )
+
+  it(
     "joins the 9a2 report without disturbing it",
     { timeout: CLI_TIMEOUT },
     () => {

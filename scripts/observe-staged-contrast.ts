@@ -339,6 +339,13 @@ async function main(): Promise<void> {
     fail(`Error: cannot write ${args.jsonOut} (${(e as Error).message})`)
   }
   console.log(report.verdict)
+  // On a line of its own: at the end of the verdict it reads as one more clause
+  // of a run that measured something.
+  if ("skipped" in result.render) {
+    console.log(
+      `NOT MEASURED: contrast and everything else read from the rendered page (${result.render.skipped.reason})`
+    )
+  }
   console.log(`machine report → ${args.jsonOut}`)
 }
 
