@@ -2778,12 +2778,18 @@ SOFTWARE.
 
     .us-logo { height: 34px; }
 
+    /* 오른쪽 끝의 흐림은 늘 여백 위에 있어, 메뉴가 넘칠 때만 글자에 걸린다.
+       여백은 아이콘과의 틈을 빌려 써서 배치를 밀지 않는다. */
     .us-nav {
       flex: 1 1 auto;
       min-width: 0;
+      margin-right: -36px;
+      padding-right: 36px;
       display: flex;
       gap: 30px;
-      overflow: hidden;
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
     }
 
     .us-nav > span {
@@ -3351,7 +3357,7 @@ SOFTWARE.
       .ei-foot-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
       .us-nav-row { flex-wrap: wrap; gap: 0 16px; padding: 12px 16px 0; }
-      .us-nav { order: 3; flex-basis: calc(100% + 16px); margin-right: -16px; gap: 20px; padding: 12px 0; overflow-x: auto; scrollbar-width: none; }
+      .us-nav { order: 3; flex-basis: calc(100% + 16px); margin-right: -16px; gap: 20px; padding: 12px 36px 12px 0; }
       .us-icons { margin-left: auto; }
       .us-hero { min-height: 0; padding: 288px 16px 80px; }
       .us-hero-pic { top: 16px; height: 250px; }
@@ -3402,11 +3408,6 @@ SOFTWARE.
       .kr-td-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kr-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .opt-states { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    /* 메뉴가 넘치는 폭에서만 오른쪽 끝을 흐린다 */
-    @media (max-width: 404px), (min-width: 721px) and (max-width: 773px) {
-      .us-nav { padding-right: 36px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, black calc(100% - 36px), transparent); }
     }
 
     @media (max-width: 440px) {

@@ -1002,6 +1002,11 @@
     .tabs-underline { margin-inline: calc(-1 * var(--pv-cell-pad)); }
     .tab-count { margin-left: 4px; }
   }
+  @media (max-width: 400px) {
+    .tabs-underline { padding-inline: 13px; }
+    .tabs-underline button { padding-inline: 7px; }
+    .tabs-underline button[aria-selected="true"]::after { left: 7px; right: 7px; }
+  }
   /* Reduced motion — one global reset, no exceptions. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

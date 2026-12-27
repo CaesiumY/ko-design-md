@@ -444,9 +444,11 @@ SOFTWARE.
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 0 16px; border-bottom: 1px solid var(--line);
     }
+    /* 오른쪽 끝의 흐림은 늘 여백 위에 있어, 메뉴가 넘칠 때만 글자에 걸린다 */
     .gnb {
       display: flex; gap: 22px; flex: 1 1 320px; max-width: 100%; min-width: 0;
-      overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-right: 8px;
+      overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-right: 36px;
+      mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
     }
     .state > .gnb { flex: 0 0 auto; }
     .gnb-tab {
@@ -756,9 +758,6 @@ SOFTWARE.
       .dt-box { grid-template-columns: minmax(0, 1fr); padding: 16px; }
       .ep-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ep-row { grid-template-columns: 18px 36px minmax(0, 1fr) auto; gap: 8px; padding: 10px 4px; }
-    }
-    @media (max-width: 450px) {
-      .gnb { padding-right: 36px; mask-image: linear-gradient(to right, black calc(100% - 36px), transparent); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
