@@ -573,7 +573,7 @@ export const BASELINE_TABLE = `\
 | chzzk | dark | non-text | 5 | 5 | 1 | 0 | 0 |
 | chzzk | light | text | 148 | 313 | 24 | 0 | 0 |
 | chzzk | light | non-text | 5 | 5 | 2 | 0 | 0 |
-| class101 | dark | text | 98 | 166 | 21 | 0 | 6 |
+| class101 | dark | text | 98 | 166 | 22 | 0 | 6 |
 | class101 | dark | non-text | 16 | 18 | 11 | 1 | 0 |
 | class101 | light | text | 98 | 166 | 33 | 2 | 6 |
 | class101 | light | non-text | 15 | 18 | 7 | 3 | 0 |
