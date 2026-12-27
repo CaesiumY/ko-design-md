@@ -247,10 +247,10 @@
 
   /* 풍경 그림 */
   .shot { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-width: 0; background: var(--scene-near); }
-  .scene { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
+  .scene { --sun-x: 900px; --sun-y: 230px; position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
   .shot-pad { padding: 24px 20px; }
   .sc-sky { fill: var(--scene-sky); }
-  .sc-sun { fill: var(--scene-sun); }
+  .sc-sun { cx: var(--sun-x); cy: var(--sun-y); fill: var(--scene-sun); }
   .sc-far { fill: var(--scene-far); }
   .sc-near { fill: var(--scene-near); }
   .sc-deck { fill: var(--scene-deck); }
@@ -308,6 +308,7 @@
   .rbar-in { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 1400px; margin: 0 auto; }
   .rbar .btn { min-width: 100px; }
   .veil { display: flex; justify-content: center; padding: 28px 16px; background: var(--lookup-band); }
+  .shot:has(> .veil) > .scene { --sun-x: 960px; }
   .veil--eng { background: var(--english-band); }
 
   /* 입력 */
@@ -452,6 +453,8 @@
   .deal:hover, .deal.is-hover { padding: 0 15px; border: 2px solid var(--ink-ticket); }
   .deal small { font-size: calc(var(--r) * 0.8888); font-weight: 400; line-height: 1.375; color: var(--ink-sub); }
   .trip { width: 100%; max-width: 323px; aspect-ratio: 316 / 439; border-radius: var(--border-radius-md); }
+  .trip .scene[preserveAspectRatio^="xMid"] { --sun-x: 690px; --sun-y: 165px; }
+  .trip .scene[preserveAspectRatio^="xMin"] { --sun-x: 270px; --sun-y: 165px; }
   .trip .region { position: absolute; top: 14px; left: 14px; }
   .trip-info { position: absolute; right: 0; bottom: 0; left: 0; padding: 14px 16px 16px; border-radius: 0 0 16px 16px; background: var(--glass-75); color: var(--white); }
   .trip-kind { display: block; font-size: calc(var(--r) * 0.8888); font-weight: 700; line-height: 1.5; color: var(--korail-yellow-500); }
@@ -518,6 +521,7 @@
   .screen-title--tour { font-size: calc(var(--r) * 2); font-weight: 800; line-height: 1; }
   .screen-act { display: flex; justify-content: center; margin-top: 24px; }
   .visual { display: flex; flex-wrap: wrap; gap: 8px; padding: 48px var(--body-pad) 24px; }
+  .shot:has(> .visual) > .scene { --sun-y: 212px; }
   .sch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 20px; margin: 0 var(--body-pad) 40px; padding: 24px; border-radius: var(--border-radius-lg); background: var(--bg); box-shadow: var(--box-shadow-md); }
   .m .logo-box { border-bottom: 1px solid var(--line-soft); }
   .m .trip { margin: 0 auto; }
@@ -544,6 +548,9 @@
     .lookup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lookup .btn-main { grid-column: 1 / -1; justify-self: center; }
     .sch { grid-template-columns: minmax(0, 1fr); }
+    /* 그림의 가운데만 보이는 폭에서 해를 메뉴와 조회 칸 사이의 하늘에 둔다 */
+    .screen .shot:has(> .menu) > .scene { --sun-x: 700px; --sun-y: 130px; }
+    .screen .shot:has(> .visual) > .scene { --sun-y: 104px; }
   }
   @media (max-width: 768px) {
     .hero-top { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; padding-top: 32px; padding-bottom: 28px; }
@@ -573,6 +580,9 @@
     .panel--out { width: calc(100% + var(--pv-cell-pad)); margin-inline: calc(-0.5 * var(--pv-cell-pad)); }
     .screen-body, .panel-top { padding-right: 8px; padding-left: 8px; }
     .panel-two { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 400px) {
+    .shot:has(> .veil) > .scene { --sun-y: 124px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -628,7 +638,7 @@
   <defs>
     <symbol id="scene" viewBox="0 0 1200 500">
       <rect class="sc-sky" width="1200" height="500"/>
-      <circle class="sc-sun" cx="900" cy="230" r="34"/>
+      <circle class="sc-sun" r="34"/>
       <polygon class="sc-far" points="0,290 150,190 270,265 430,160 590,270 740,205 900,285 1050,175 1200,260 1200,500 0,500"/>
       <polygon class="sc-near" points="0,350 120,285 300,345 480,265 640,335 820,275 990,345 1120,290 1200,325 1200,500 0,500"/>
       <path class="sc-pier" d="M43 417H1200"/>
