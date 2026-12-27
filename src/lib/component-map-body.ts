@@ -45,8 +45,10 @@ function packageColour(line: string): PackageColour | undefined {
 /** Citations and link targets: their numbers and names are not the entry's. */
 const SOURCES = /\[src:[^\]]*\]|(?<=\])\([^)]*\)|https?:[^\s)]+/g
 
-/** Takes a code span whole, so a `<!--` in one opens no comment. */
-const COMMENT = /(`[^`\n]*`)|<!--[\s\S]*?-->/g
+/** Takes a code fence and a code span whole, so a `<!--` in one opens no
+ *  comment. */
+const COMMENT =
+  /(^[ \t]*(`{3,}(?!.*`)|~{3,}(?!~))[^\n]*\n(?:[^\n]*\n)*?[ \t]*\2[`~]*[ \t\r]*$|(?<!`)(`+)(?!`).*?(?<!`)\3(?!`))|<!--[\s\S]*?-->/gm
 
 /** Undefined when the body has no `## Components`. */
 function readComponents(body: string): ComponentsBody | undefined {
@@ -87,10 +89,11 @@ const REFERENCE = /^\{(\w+\.(.+))\}$/
 
 const DIMENSION = /^(-?\d*\.?\d+)[a-z]+$/
 /** What holds digits that are no value: a list item's number, a date, a
- *  reference, a colour, and a name (`gray-900`, `home-48.png`). A name does not
- *  start right after a digit, so the units in `48px-60px` and `48x32` stay. */
+ *  reference, a colour, and a name (`gray-900`, `04_Symbol.png`). A name in
+ *  letters does not start right after a digit, so the units in `48px-60px` and
+ *  `48x32` stay. */
 const NOT_VALUES =
-  /^[\s>#*-]*\d+[.)](?=[ \t]+\S)|(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|\{[^{}\s]+\}|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/gm
+  /^[\s>#*-]*\d+[.)](?=\*{0,2}[ \t]+\S)|(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|\{[^{}\s]+\}|(?<!\w)(?:oklch|rgba?|hsla?)\s*\([^)]*\)|(?<![\w.])\d+(?:_|[\w-]*\.[a-z])[\w.-]*|(?<!\w)[A-Za-z#][\w.-]*/gim
 /** A minus is a sign unless it runs on from a letter, a digit, `%` or a closing
  *  bracket (`16-20`, `너비-20`, `100%-20`, `(폭)-20`). */
 const NUMBER =

@@ -120,6 +120,14 @@ describe("a components map value the body's entry does not give", () => {
     ["2px", "그림자 2xs", false],
     ["148px", "바탕 #148", false],
     ["258px", "바탕 oklch(0.62 0.19 258)", false],
+    ["258px", "바탕 OKLCH(0.62 0.19 258)", false],
+    ["258px", "바탕 oklch (0.62 0.19 258)", false],
+    ["4px", "로고 04_Symbol.png", false],
+    ["4px", "로고 04-symbol.png", false],
+    ["4px", "로고 4.svg", false],
+    ["48px", "sRGB (48px)", true],
+    ["48px", "높이 48px.", true],
+    ["48.5px", "높이 48.5px", true],
     ["48px", "[안내](https://example.com/48)", false],
     ["48px", "https://example.com/48 를 보라", false],
     ["48px", "[그림](/img/48.png)", false],
@@ -142,6 +150,9 @@ describe("a components map value the body's entry does not give", () => {
     ["2px", "#### 2. 글자", false],
     ["2px", "- 2. 글자", false],
     ["2px", "**2. 글자**", false],
+    ["2px", "**2.** 글자", false],
+    ["48px", "**48.** 끝", false],
+    ["48px", "**48** 높이", true],
     ["48px", "2. 높이 48px", true],
     ["48px", "높이는\n48.\n끝", true],
     ["48.5px", "48.5 높이", true],
@@ -206,13 +217,29 @@ describe("the entry a components map row is read against", () => {
     expect(found("  pill: 48px", "### chip")).toEqual([])
   })
 
-  it("does not open a comment at a `<!--` in a code span", () => {
+  it.each([
+    "`<!--` 라는 글",
+    "`` <!-- ` `` 라는 글",
+    "```html\n<button><!-- 아이콘\n```",
+    "```html\r\n<button><!-- 아이콘\r\n```\r",
+    "~~~~\n~~~\n<!--\n~~~~",
+    "<!-- ``` --> 글",
+  ])("does not lose the section to a comment it misreads in %j", (before) => {
     const body = draft(PILL, "### pill\n\n흰색 -->").replace(
       "# 데모",
-      "# 데모\n\n`<!--` 라는 글"
+      `# 데모\n\n${before}`
     )
     const { issues } = validateDraft(body, { filePath: "services/demo.md" })
     expect(issues.filter((i) => i.rule === RULE)).toHaveLength(2)
+  })
+
+  it("keeps two entries apart when a fence in the first holds a `<!--`", () => {
+    const issues = found(
+      "  a:\n    height: 12px\n  b:\n    height: 40px",
+      "### a\n\n```html\n<button><!-- 자리\n```\n\n48px\n\n### b\n\n<!-- 메모 -->\n\n12px, 40px"
+    )
+    expect(issues).toHaveLength(1)
+    expect(issues[0]?.fix).toContain("`a.height`")
   })
 
   // The section check reads these headings, so this one has to as well.
