@@ -48,14 +48,10 @@ paths:
   번호가 아니다. 색 값은 6자리나 8자리 hex(`#808080`, `#00000008`), 글자가 섞인 hex(`#FFFFFF`), 검정 `#000`, 소문자 CSS
   선언 뒤의 짧은 hex(`color: #222`, `border: 1px solid #333`)다. 숫자만 있는 다른 짧은 hex 를 글에 쓰려면 백틱으로
   감싼다.
-- 과거 말투. 위 「지우는 주석」의 말은 예시이고, 검사가 막는 목록은 `src/lib/comment-lint.ts` 의 `PAST_TENSE` 한 곳에 있다. 현재형과 현재완료
-  수동태(`is used to`, `It's used to`, `is often used to`, `has been used to`)는 통과하고 `was used to` 는 막는다. be 동사나
-  `get`, `gets` 와 `used to` 사이에 두 낱말까지 받되 `was`, `were`, 주어 대명사는 받지 않으므로 `is what we used to` 는 막고
-  `is what used to` 는 지나간다. `'s`, `'re` 는 바로 뒤의 `used to` 만 받는다. `'s` 는 소유격(`the app's old loader used to`)일 수
-  있어서다. `was being used to` 는 `being` 때문에 지나간다. 주석은 줄마다 따로 읽으므로 `used` 와 `to` 가 두 줄로 나뉜 말도 지나간다. 지나가는 이 셋은 리뷰가
-  본다. 「더 이상」, `anymore` 처럼 지금의 한계에도 쓰는 말도 목록에 없으니 리뷰가 본다. 거꾸로 위에서 통과한다고 적은 꼴이 아니면 백틱 밖에서는 지금 일을 말해도 걸린다(be 없는
-  `used to`, 대명사가 낀 의문문 `is it used to`, 쉼표가 낀 `is, however, used to`, `is` 와 `used to` 가 두 줄로 나뉜 꼴, "앞서"라는 뜻의
-  `previously`, 「렌더 이전에는」 등). 예는 그 주석에 더 있고, 고쳐 쓰면 통과한다.
+- 과거 말투. 위 「지우는 주석」의 말은 예시이고, 검사가 막는 말과 통과하는 꼴, 한계는 `src/lib/comment-lint.ts` 의
+  `PAST_TENSE` 와 그 머리 주석 한 곳에 있다. `is used to build` 는 통과하고 `was used to build` 는 막는다. 지금 일을
+  말하는데도 걸리면 고쳐 쓴다. 검사가 놓치는 과거 말투는 리뷰가 본다. 「더 이상」, `anymore` 처럼 지금의 한계에도
+  쓰는 말도 목록에 없으니 리뷰가 본다.
 - 파일과 줄 번호를 함께 적은 참조. 확장자가 소문자 `md`, `mdx`, `js`, `jsx`, `ts`, `tsx`(앞에 `c`, `m` 이 붙은 꼴 포함),
   `json`, `html`, `css`, `yml`, `yaml` 인 경로 뒤에 `:12`, `:12:3`, `:L12`, `:L12:3`, `#L12` 가 붙은 꼴이다
   (`services/krds.md:486`, `services/krds.md#L486`). 백틱 안도 막고, 줄 범위 링크(`#L10-L20`)도 앞쪽에서 막힌다. 그 파일을
