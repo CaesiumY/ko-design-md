@@ -1348,15 +1348,19 @@ SOFTWARE.
 
     .carousel-slide {
       display: grid;
-      place-items: center;
+      place-content: center;
+      justify-items: center;
+      gap: 6px;
       min-width: 0;
-      min-height: 84px;
+      padding: 12px 4px;
       border-radius: 12px;
       background: var(--sf-status-information-weak);
       color: var(--sf-primary-regular);
       font-size: 13px;
       font-weight: 600;
     }
+
+    .carousel-slide svg { width: 100%; max-width: 96px; aspect-ratio: 84 / 56; }
 
     .carousel-dots { display: flex; justify-content: center; gap: 5px; }
     .carousel-dots i { width: 5px; height: 5px; border-radius: 9999px; background: var(--sf-border-regular); }
@@ -1666,6 +1670,32 @@ SOFTWARE.
 <path d="M67 33h4v3h-4z" fill="var(--sf-white)"/>
 <circle cx="25" cy="46" r="6.5" fill="var(--sf-gray-1000)"/><circle cx="25" cy="46" r="2.5" fill="var(--sf-gray-300)"/>
 <circle cx="60" cy="46" r="6.5" fill="var(--sf-gray-1000)"/><circle cx="60" cy="46" r="2.5" fill="var(--sf-gray-300)"/>
+</symbol>
+<symbol id="art-pass" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="24" y="7" width="48" height="31" rx="5" fill="var(--sf-blue-200)"/>
+<rect x="13" y="15" width="50" height="32" rx="5" fill="var(--sf-blue-500)"/>
+<path d="M13 22h50v6H13z" fill="var(--sf-blue-700)"/>
+<rect x="19" y="34" width="9" height="7" rx="1.5" fill="var(--sf-white)"/>
+<path d="M44 38h12" fill="none" stroke="var(--sf-white)" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
+<symbol id="art-weekend" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="15" y="9" width="42" height="39" rx="5" fill="var(--sf-white)"/>
+<path d="M15 20v-6a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v6z" fill="var(--sf-blue-500)"/>
+<path d="M25 6v6M47 6v6" fill="none" stroke="var(--sf-gray-1000)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M21 26h6v6h-6zM30 26h6v6h-6zM21 36h6v6h-6zM30 36h6v6h-6z" fill="var(--sf-gray-300)"/>
+<path d="M39 26h5v6h-5zM47 26h5v6h-5z" fill="var(--sf-blue-500)"/>
+<path d="M52 33l8-5 10 6v14a3 3 0 0 1-3 3H53a3 3 0 0 1-3-3V36z" fill="var(--sf-orange-500)"/>
+<circle cx="60" cy="35" r="2" fill="var(--sf-white)"/>
+<path d="M56 43h8" fill="none" stroke="var(--sf-white)" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
+<symbol id="art-ev" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="64" y="12" width="13" height="40" rx="3" fill="var(--sf-gray-800)"/>
+<rect x="67" y="16" width="7" height="8" rx="1.5" fill="var(--sf-green-500)"/>
+<path d="M64 30h-1c-4 0-2 10-7 10" fill="none" stroke="var(--sf-gray-800)" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#art-car" y="13" width="65.5" height="49.9"/>
 </symbol>
 </svg>
 <main class="pv-page">
@@ -2178,9 +2208,9 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="carousel-demo">
             <div class="carousel-track">
-              <span class="carousel-slide">쏘카패스</span>
-              <span class="carousel-slide">주말 특가</span>
-              <span class="carousel-slide">전기차</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-pass"/></svg>쏘카패스</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-weekend"/></svg>주말 특가</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-ev"/></svg>전기차</span>
             </div>
             <div class="demo-row" style="justify-content:space-between;">
               <span class="carousel-nav" role="img" aria-label="이전"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></span>
