@@ -95,9 +95,9 @@ describe("decide", () => {
     return git(origin, "rev-parse", "HEAD")
   }
 
-  const shallowClone = (branch = "main") => {
+  const shallowClone = (branch = "main", depth = 2) => {
     const clone = join(dir, "clone")
-    git(dir, "clone", "-q", "--depth=1", "-b", branch, repoUrl, clone)
+    git(dir, "clone", "-q", `--depth=${depth}`, "-b", branch, repoUrl, clone)
     return clone
   }
 
@@ -119,6 +119,8 @@ describe("decide", () => {
     git(origin, "init", "-q", "-b", "main")
     git(origin, "config", "uploadpack.allowAnySHA1InWant", "true")
     repoUrl = pathToFileURL(origin).href
+    // 부모가 없는 커밋은 다른 갈래를 보기 전에 빌드로 끝난다.
+    commit({ "README.md": "1" })
   })
   afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
 
@@ -182,30 +184,60 @@ describe("decide", () => {
 
   it("기준 커밋을 받지 못하면 빌드한다", () => {
     commit({ "docs/a.md": "1" })
-    const result = run(origin, "0123456789".repeat(4))
+    const missing = "0123456789".repeat(4)
+    const result = run(origin, missing)
     expect(result.build).toBe(true)
-    expect(result.reason).toContain("판정하지 못했다")
+    expect(result.reason).toMatch(/판정하지 못했다: Command failed: git fetch/)
+    expect(result.reason).toContain(missing)
   })
 
   it("이미 배포한 커밋을 다시 배포하면 빌드한다", () => {
     const head = commit({ "docs/a.md": "1" })
-    expect(run(origin, head).build).toBe(true)
+    expect(run(origin, head)).toEqual({
+      build: true,
+      reason: "이미 배포한 커밋을 다시 배포한다",
+    })
   })
 
-  it("빈 커밋이나 되돌려 파일이 같아진 커밋은 빌드한다", () => {
-    const base = commit({ "docs/a.md": "1" })
-    commit({})
-    expect(run(origin, base).build).toBe(true)
-    commit({ "docs/a.md": "2" })
+  it("건너뛴 커밋 뒤에 올린 빈 커밋은 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
     commit({ "docs/a.md": "1" })
-    expect(run(origin, base).build).toBe(true)
+    expect(run(origin, base).build).toBe(false)
+    commit({})
+    expect(run(origin, base)).toEqual({
+      build: true,
+      reason: "마지막 커밋이 빈 커밋이다",
+    })
+    commit({ "docs/a.md": "2" })
+    expect(run(origin, base).build).toBe(false)
+  })
+
+  it("얕은 복제에 부모 커밋이 없으면 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
+    commit({ "docs/a.md": "1" })
+    const result = run(shallowClone("main", 1), base)
+    expect(result.build).toBe(true)
+    expect(result.reason).toContain("HEAD^1")
+  })
+
+  it("앞선 배포와 파일이 같아지게 되돌린 커밋은 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
+    commit({ "src/a.ts": "2" })
+    commit({ "src/a.ts": "1" })
+    expect(run(origin, base)).toEqual({
+      build: true,
+      reason: "앞선 배포와 파일이 같다",
+    })
   })
 
   it.each(["--output=x", "abc", "main"])(
     "기준 값이 커밋 SHA 가 아니면(%s) 빌드한다",
     (previous) => {
       commit({ "docs/a.md": "1" })
-      expect(run(origin, previous).build).toBe(true)
+      expect(run(origin, previous)).toEqual({
+        build: true,
+        reason: "앞선 배포의 커밋 값을 읽지 못했다",
+      })
     }
   )
 
@@ -218,7 +250,10 @@ describe("decide", () => {
   describe("앞선 배포가 없을 때", () => {
     it.each([undefined, ""])("운영 배포는 빌드한다(%s)", (previous) => {
       commit({ "docs/a.md": "1" })
-      expect(run(origin, previous).build).toBe(true)
+      expect(run(origin, previous)).toEqual({
+        build: true,
+        reason: "비교할 앞선 배포가 없다",
+      })
     })
 
     it("미리보기는 main 과 비교해 문서만 다르면 건너뛴다", () => {

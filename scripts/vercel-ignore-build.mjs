@@ -81,6 +81,14 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
 
   try {
     const head = git("rev-parse", "--verify", "HEAD^{commit}").trim()
+    // 빈 커밋은 일부러 다시 배포하려고 올리는 일이 많다. 앞에 건너뛴 커밋이 있으면 앞선 배포와는
+    // 파일이 다르므로 부모와 비교한다.
+    /** @param {string} rev */
+    const treeOf = (rev) => git("rev-parse", "--verify", `${rev}^{tree}`)
+    if (treeOf("HEAD") === treeOf("HEAD^1")) {
+      return { build: true, reason: "마지막 커밋이 빈 커밋이다" }
+    }
+
     // 이 브랜치에서 마지막으로 성공한 배포. 건너뛴 배포는 이 값을 옮기지 않으므로 그 사이의
     // 커밋이 모두 비교에 든다. 다만 앞 배포가 빌드되는 중이면 아직 그 앞의 배포를 가리킨다. 그 사이에
     // 사이트 변경을 되돌리며 무관한 파일을 함께 고친 커밋은 건너뛰어, 되돌리기 전 내용이 남는다.
@@ -115,8 +123,8 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
       .split("\0")
       .filter(Boolean)
     if (changed.length === 0) {
-      // 빈 커밋은 일부러 다시 배포하려고 올리는 일이 많다.
-      return { build: true, reason: "바뀐 파일이 없다" }
+      // 되돌리기 전의 배포가 아직 빌드되는 중일 수 있다. 건너뛰면 그 내용이 남는다.
+      return { build: true, reason: "앞선 배포와 파일이 같다" }
     }
     const site = changed.filter((path) => !isSkippable(path))
     const range = `${base.slice(0, 8)}..${head.slice(0, 8)}`
