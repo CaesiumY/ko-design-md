@@ -94,7 +94,7 @@ export interface ComponentValues {
 }
 
 // A heading's backticks and spacing are not part of the name it is marked by.
-const markName = (written: string): string =>
+export const markName = (written: string): string =>
   written.replace(/`/g, "").replace(/\s+/g, " ").trim()
 
 type RowValues = Partial<
