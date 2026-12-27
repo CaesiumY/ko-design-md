@@ -377,10 +377,16 @@ SOFTWARE.
        ============================================ */
     .chip-row {
       display: flex;
+      gap: 6px;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .chip-group {
+      display: flex;
+      flex: 1;
       flex-wrap: wrap;
       gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
+      min-width: 0;
     }
     .chip-row-label {
       font-size: 11px;
@@ -843,15 +849,11 @@ SOFTWARE.
       align-items: center;
     }
     .pgdot {
-      width: 8px; height: 8px;
+      width: 16px; height: 16px;
       border-radius: 50%;
       background: var(--pgdot-bg);
     }
-    .pgdot.is-active {
-      width: 24px;
-      border-radius: 9999px;
-      background: var(--primary);
-    }
+    .pgdot.is-active { background: var(--gray-01); }
     /* Loading spinner */
     .spinner {
       width: 60px; height: 60px;
@@ -1152,6 +1154,7 @@ SOFTWARE.
       color: var(--fg-primary);
     }
     .screen-stepper {
+      isolation: isolate;
       padding: 24px 16px 20px;
       display: flex;
       justify-content: space-between;
@@ -1199,11 +1202,10 @@ SOFTWARE.
       top: 11px;
       right: -50%;
       width: 100%; height: 2px;
-      background: var(--gray-11);
+      background: var(--border-strong);
       z-index: -1;
     }
-    .step.is-done .step-bar,
-    .step.is-current .step-bar { background: var(--primary); }
+    .step.is-done .step-bar { background: var(--primary); }
     .step:last-child .step-bar { display: none; }
 
     .screen-section {
@@ -1637,22 +1639,28 @@ SOFTWARE.
           <div class="demo">
             <div class="chip-row">
               <div class="chip-row-label">Choice</div>
-              <span class="chip is-selected">전체</span>
-              <span class="chip">패션</span>
-              <span class="chip">뷰티</span>
-              <span class="chip">디지털</span>
-              <span class="chip is-disabled" aria-disabled="true">품절</span>
+              <div class="chip-group">
+                <span class="chip is-selected">전체</span>
+                <span class="chip">패션</span>
+                <span class="chip">뷰티</span>
+                <span class="chip">디지털</span>
+                <span class="chip is-disabled" aria-disabled="true">품절</span>
+              </div>
             </div>
             <div class="chip-row">
               <div class="chip-row-label">Input</div>
-              <span class="chip">서울<span class="chip-x" role="img" aria-label="삭제">×</span></span>
-              <span class="chip">10만원 이하<span class="chip-x" role="img" aria-label="삭제">×</span></span>
+              <div class="chip-group">
+                <span class="chip">서울<span class="chip-x" role="img" aria-label="삭제">×</span></span>
+                <span class="chip">10만원 이하<span class="chip-x" role="img" aria-label="삭제">×</span></span>
+              </div>
             </div>
             <div class="chip-row">
               <div class="chip-row-label">Filter</div>
-              <span class="chip is-selected">무료배송</span>
-              <span class="chip">신상품</span>
-              <span class="chip">쿠폰</span>
+              <div class="chip-group">
+                <span class="chip is-selected">무료배송</span>
+                <span class="chip">신상품</span>
+                <span class="chip">쿠폰</span>
+              </div>
             </div>
           </div>
         </div>
