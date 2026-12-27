@@ -16,6 +16,7 @@ pnpm gates:premerge     # 머지 직전에만(아래 「기여 관례」). CI �
 pnpm build              # VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
 pnpm test:e2e           # E2E 스모크(빌드된 서버 + Chromium), CI 는 별도 e2e 잡
+pnpm measure:bundle     # pnpm build 뒤 페이지마다 처음 받는 JS 크기를 잰 커밋과 함께 표로 찍는다. 재기만 하고 게이트가 아니다
 pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의 google-designmd-corpus.test.ts
 ```
 

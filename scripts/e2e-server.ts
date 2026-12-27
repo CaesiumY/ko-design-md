@@ -13,53 +13,8 @@
 //
 // Importing this module starts a server, so it exports nothing.
 import { spawnSync } from "node:child_process"
-import { existsSync, readdirSync, statSync } from "node:fs"
-import { join } from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
-
-const ROOT = fileURLToPath(new URL("..", import.meta.url))
-const SERVER_ENTRY = join(ROOT, ".output", "server", "index.mjs")
-
-// The repo inputs of `pnpm build`: the app, the catalog and its public assets,
-// the one file `src/` imports from outside itself (agent-skill-index.ts reads
-// the use-design-md skill with `?raw`), the OG image script, the build and
-// dependency configuration, and the env files Vite loads for a production
-// build. A file missing here would let a stale build pass.
-const SOURCE_PATHS = [
-  "src",
-  "services",
-  "public",
-  ".claude/skills/use-design-md/SKILL.md",
-  "scripts/build-og.ts",
-  "scripts/build-logo-copies.ts",
-  "vite.config.ts",
-  "tsconfig.json",
-  "package.json",
-  "pnpm-lock.yaml",
-  ".env",
-  ".env.local",
-  ".env.production",
-  ".env.production.local",
-]
-
-function newestMtime(path: string): number {
-  const stat = statSync(path)
-  if (!stat.isDirectory()) return stat.mtimeMs
-  let newest = stat.mtimeMs
-  for (const entry of readdirSync(path)) {
-    newest = Math.max(newest, newestMtime(join(path, entry)))
-  }
-  return newest
-}
-
-function buildIsStale(): boolean {
-  if (!existsSync(SERVER_ENTRY)) return true
-  const builtAt = statSync(SERVER_ENTRY).mtimeMs
-  const sources = SOURCE_PATHS.map((name) => join(ROOT, name)).filter((path) =>
-    existsSync(path)
-  )
-  return sources.some((path) => newestMtime(path) > builtAt)
-}
+import { pathToFileURL } from "node:url"
+import { ROOT, SERVER_ENTRY, buildIsStale } from "./built-server"
 
 function build(): void {
   console.log("[e2e-server] build missing or older than sources — pnpm build")

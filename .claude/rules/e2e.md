@@ -3,6 +3,7 @@ paths:
   - "e2e/**"
   - "playwright.config.ts"
   - "scripts/e2e-server.ts"
+  - "scripts/built-server.ts"
   - ".claude/skills/design-md/scripts/board-prep/page.ts"
   - ".claude/skills/design-md/scripts/board-prep/page-sheets.ts"
   - ".claude/skills/design-md/scripts/board-prep/render-page.ts"
@@ -18,7 +19,7 @@ Chromium 이 필요해 CI 에서는 **별도 `e2e` 잡**이다. 로컬은 `pnpm 
 - **dev 서버가 아니라 빌드된 서버(포트 4174)를 상대한다** — dev 는 일부 라우트가 다르게 답한다
   (`catalog.md` 의 `.md` 404 항). `scripts/e2e-server.ts` 가 `.output/` 이 빌드 입력보다 낡았으면 `pnpm build` 부터 한다.
   포트에 떠 있는 서버는 재사용하지 않는다 — 재사용하면 낡음 검사를 건너뛴다. 4174 가 차 있으면 그 서버를
-  끈다(4173 은 `test:http` 와 미리보기 몫이다).
+  끈다(4173 은 `test:http`, `measure:bundle` 과 미리보기 몫이다).
 - **기대값은 `services/*.md` 에서 계산한다**(`e2e/support/catalog.ts`) — 항목 수·순서를 테스트에 적지 않아
   새 항목이 E2E 를 깨지 않는다(아래 이름 잘림 예외를 뺀다). 고정 기준점은 `toss` 하나다(아래 프리뷰 틀 예외를
   뺀다). 사이트의 필터 코드를 가져다 기대값을 만들지 말 것 — 함께 틀려 늘 통과한다. 항목 읽기(`buildDoc`)와

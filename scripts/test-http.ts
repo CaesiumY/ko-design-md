@@ -1,19 +1,7 @@
-import { spawn } from "node:child_process"
-import { existsSync } from "node:fs"
-import { createConnection } from "node:net"
-import { fileURLToPath } from "node:url"
 import { LEGACY_PNG_LOGOS } from "../src/lib/legacy-logo-redirects"
+import { BASE_URL, fetchWithTimeout, withBuiltServer } from "./built-server"
 import { assertDetailPagesMatchSource } from "./check-detail-pages"
 import { assertPageCode } from "./check-page-code"
-import type { ChildProcess } from "node:child_process"
-
-const HOST = "127.0.0.1"
-const PORT = 4173
-const BASE_URL = `http://${HOST}:${PORT}`
-const SERVER_PATH = fileURLToPath(
-  new URL("../.output/server/index.mjs", import.meta.url)
-)
-const MAX_SERVER_LOG = 20_000
 
 interface HttpResult {
   method: string
@@ -22,88 +10,6 @@ interface HttpResult {
   status: number
   headers: Headers
   body: string
-}
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit,
-  timeoutMs = 10_000
-): Promise<Response> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    return await fetch(url, { ...init, signal: controller.signal })
-  } finally {
-    clearTimeout(timeout)
-  }
-}
-
-/** Return false when another process already owns the exact smoke-test port. */
-function isPortAvailable(): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = createConnection({ host: HOST, port: PORT })
-    let settled = false
-    const finish = (available: boolean) => {
-      if (settled) return
-      settled = true
-      socket.destroy()
-      resolve(available)
-    }
-    socket.once("connect", () => finish(false))
-    socket.once("error", () => finish(true))
-    socket.setTimeout(500, () => finish(false))
-  })
-}
-
-function appendLog(current: string, chunk: Buffer | string): string {
-  const next = current + chunk.toString()
-  return next.length > MAX_SERVER_LOG ? next.slice(-MAX_SERVER_LOG) : next
-}
-
-function startServer(onLog: (chunk: Buffer | string) => void): ChildProcess {
-  const child = spawn(process.execPath, [SERVER_PATH], {
-    cwd: fileURLToPath(new URL("..", import.meta.url)),
-    env: {
-      ...process.env,
-      NITRO_HOST: HOST,
-      NITRO_PORT: String(PORT),
-      // These checks hold for a site without a view-count store, whatever the
-      // shell has set.
-      KV_REST_API_URL: "",
-      KV_REST_API_TOKEN: "",
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-    shell: false,
-    windowsHide: true,
-  })
-  child.stdout.on("data", onLog)
-  child.stderr.on("data", onLog)
-  return child
-}
-
-async function waitForServer(child: ChildProcess): Promise<void> {
-  const deadline = Date.now() + 30_000
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`server exited before readiness (code ${child.exitCode})`)
-    }
-    try {
-      const response = await fetchWithTimeout(
-        `${BASE_URL}/`,
-        { headers: { Accept: "text/markdown" } },
-        1_000
-      )
-      await response.body?.cancel()
-      return
-    } catch {
-      await wait(250)
-    }
-  }
-  throw new Error("server did not become ready within 30 seconds")
 }
 
 async function request(
@@ -428,49 +334,13 @@ async function runChecks(): Promise<void> {
   await assertDetailPagesMatchSource(BASE_URL)
 }
 
-async function stopServer(child: ChildProcess): Promise<void> {
-  if (child.exitCode !== null) return
-  await new Promise<void>((resolve) => {
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      resolve()
-    }
-    child.once("close", finish)
-    child.once("error", finish)
-    child.kill("SIGTERM")
-    setTimeout(() => {
-      if (!settled) {
-        child.kill("SIGKILL")
-        setTimeout(finish, 1_000)
-      }
-    }, 5_000)
-  })
-}
-
 async function main(): Promise<void> {
-  if (!existsSync(SERVER_PATH)) {
-    throw new Error(".output/server/index.mjs is missing; run pnpm build first")
-  }
-  if (!(await isPortAvailable())) {
-    throw new Error(`HTTP smoke port ${PORT} is already in use`)
-  }
-
-  let serverOutput = ""
-  const server = startServer((chunk) => {
-    serverOutput = appendLog(serverOutput, chunk)
-  })
   try {
-    await waitForServer(server)
-    await runChecks()
+    await withBuiltServer(runChecks)
     console.log("[http] production server smoke checks passed")
   } catch (error) {
     console.error("[http] production server smoke checks failed")
-    console.error(serverOutput || "[http] server emitted no log output")
     throw error
-  } finally {
-    await stopServer(server)
   }
 }
 
