@@ -9,8 +9,8 @@ import {
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
-  DESIGN_MD_BOARD_PICTURES_SCRIPT,
-  DESIGN_MD_BOARD_PICTURES_TEST_CACHE,
+  DESIGN_MD_PICTURES_SCRIPT,
+  DESIGN_MD_PICTURES_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
 import { TERMS_FILE } from "./board-prep/usage-terms"
 import {
@@ -23,7 +23,7 @@ import {
 // logo candidate and one page captured at two widths.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_BOARD_PICTURES_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_PICTURES_TEST_CACHE)
 const table = join(cache, "board-prep/board-brief/assets.md")
 const CANVAS = "https://claude.ai/artifact/one"
 const LOGO = "board-prep/logo/icon-aaaa.svg"
@@ -36,7 +36,7 @@ const run = (mode: string, ...args: Array<string>) => {
     [
       "--import",
       "tsx",
-      DESIGN_MD_BOARD_PICTURES_SCRIPT,
+      DESIGN_MD_PICTURES_SCRIPT,
       mode,
       "--cache",
       cache,
@@ -92,7 +92,7 @@ beforeEach(() => {
 })
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
-describe("board-pictures.ts", () => {
+describe("pictures.ts", () => {
   it(
     "leaves the page captures out when the user goes on without pictures",
     () => {

@@ -3,7 +3,7 @@
 // The digest is rebuilt on every call; it is read from the ledger alone, so a
 // copy that outlived a ledger written again would mislead.
 //
-// Usage: tsx research-digest.ts --cache <repo>/.claude/cache/design-md/{slug}
+// Usage: tsx digest.ts --cache <repo>/.claude/cache/design-md/{slug}
 //
 // Reads  {cache}/board-prep/ledger/tokens.json
 // Writes {cache}/research-digest.md

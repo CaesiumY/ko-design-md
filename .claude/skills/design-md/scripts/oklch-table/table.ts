@@ -13,7 +13,7 @@ import {
   oklabToLch,
   rgbToOklab,
 } from "../../../../../src/lib/oklch-convert"
-import { withoutComments } from "../board-prep/imported-diff"
+import { withoutComments } from "../board-prep/compare-imported"
 import { RETURN_FILE, returnedValues } from "../board-prep/source-check"
 import type { Oklab } from "../../../../../src/lib/oklch-convert"
 

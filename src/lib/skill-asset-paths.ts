@@ -124,16 +124,16 @@ export const DESIGN_MD_RENDER_BOARD_SCRIPT =
   ".claude/skills/design-md/scripts/render-board.ts"
 export const DESIGN_MD_PLACE_CANVAS_SCRIPT =
   ".claude/skills/design-md/scripts/place-canvas.ts"
-export const DESIGN_MD_VALUE_LEDGER_SCRIPT =
-  ".claude/skills/design-md/scripts/value-ledger.ts"
-export const DESIGN_MD_RESEARCH_DIGEST_SCRIPT =
-  ".claude/skills/design-md/scripts/research-digest.ts"
+export const DESIGN_MD_LEDGER_SCRIPT =
+  ".claude/skills/design-md/scripts/ledger.ts"
+export const DESIGN_MD_DIGEST_SCRIPT =
+  ".claude/skills/design-md/scripts/digest.ts"
 export const DESIGN_MD_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/research.ts"
 export const DESIGN_MD_AFTER_RESEARCH_SCRIPT =
   ".claude/skills/design-md/scripts/after-research.ts"
-export const DESIGN_MD_RESEARCH_REPORT_SCRIPT =
-  ".claude/skills/design-md/scripts/research-report.ts"
+export const DESIGN_MD_REPORT_SCRIPT =
+  ".claude/skills/design-md/scripts/report.ts"
 export const DESIGN_MD_BOARD_LIST_SCRIPT =
   ".claude/skills/design-md/scripts/board-list.ts"
 export const DESIGN_MD_CHECK_BOARDS_SCRIPT =
@@ -142,24 +142,22 @@ export const DESIGN_MD_COMPARE_IMPORTED_SCRIPT =
   ".claude/skills/design-md/scripts/compare-imported.ts"
 // The board approval: the decision table, the approval file with the board's
 // hash, the approved decisions document and the published board's check.
-export const DESIGN_MD_APPROVE_BOARD_SCRIPT =
-  ".claude/skills/design-md/scripts/approve-board.ts"
+export const DESIGN_MD_APPROVE_SCRIPT =
+  ".claude/skills/design-md/scripts/approve.ts"
 // The reading copies of an approved board, which the research agent reads.
-export const DESIGN_MD_COPY_BOARD_SCRIPT =
-  ".claude/skills/design-md/scripts/copy-board.ts"
+export const DESIGN_MD_COPY_SCRIPT = ".claude/skills/design-md/scripts/copy.ts"
 // The pictures uploaded before the artboards are drawn, and their table.
-export const DESIGN_MD_BOARD_PICTURES_SCRIPT =
-  ".claude/skills/design-md/scripts/board-pictures.ts"
+export const DESIGN_MD_PICTURES_SCRIPT =
+  ".claude/skills/design-md/scripts/pictures.ts"
 // The logo candidates: the pick waiting for approval, the list the collection
 // saved, and the pick made on a brought board's approval screen.
-export const DESIGN_MD_LOGO_CANDIDATES_SCRIPT =
-  ".claude/skills/design-md/scripts/logo-candidates.ts"
+export const DESIGN_MD_LOGO_SCRIPT = ".claude/skills/design-md/scripts/logo.ts"
 export const DESIGN_MD_REVIEW_PREP_SCRIPT =
   ".claude/skills/design-md/scripts/review-prep.ts"
 // The steps between review rounds: the findings check, the fix targets, the
 // round markers and the user's corrections.
-export const DESIGN_MD_REVISE_BOARD_SCRIPT =
-  ".claude/skills/design-md/scripts/revise-board.ts"
+export const DESIGN_MD_REVISE_SCRIPT =
+  ".claude/skills/design-md/scripts/revise.ts"
 // The check of a finished draft against the kept stylesheets, before approval.
 export const DESIGN_MD_SOURCE_CHECK_SCRIPT =
   ".claude/skills/design-md/scripts/source-check.ts"
@@ -179,21 +177,21 @@ export const DESIGN_MD_ENV_CHECK_TEST_CACHE =
 // The entry cache the value ledger's CLI test makes for itself and removes
 // after, for the same reason as the collector's above. Not in
 // `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_VALUE_LEDGER_TEST_CACHE =
-  ".claude/cache/design-md/zz-value-ledger-test"
+export const DESIGN_MD_LEDGER_TEST_CACHE =
+  ".claude/cache/design-md/zz-ledger-test"
 // The entry cache the research digest's CLI test makes for itself and removes
 // after, for the same reason as the collector's above. Not in
 // `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE =
-  ".claude/cache/design-md/zz-research-digest-test"
+export const DESIGN_MD_DIGEST_TEST_CACHE =
+  ".claude/cache/design-md/zz-digest-test"
 // The entry cache the research steps' CLI test makes for itself and removes
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_RESEARCH_TEST_CACHE =
   ".claude/cache/design-md/zz-research-test"
 // The entry cache the research report check's CLI test makes for itself and
 // removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_RESEARCH_REPORT_TEST_CACHE =
-  ".claude/cache/design-md/zz-research-report-test"
+export const DESIGN_MD_REPORT_TEST_CACHE =
+  ".claude/cache/design-md/zz-report-test"
 // The entry cache the after-research check's CLI test makes for itself and
 // removes after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
 export const DESIGN_MD_AFTER_RESEARCH_TEST_CACHE =
@@ -204,25 +202,23 @@ export const DESIGN_MD_COMPARE_IMPORTED_TEST_CACHE =
   ".claude/cache/design-md/zz-compare-imported-test"
 // The entry cache the board approval's CLI test makes for itself and removes
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_APPROVE_BOARD_TEST_CACHE =
-  ".claude/cache/design-md/zz-approve-board-test"
+export const DESIGN_MD_APPROVE_TEST_CACHE =
+  ".claude/cache/design-md/zz-approve-test"
 // The same for the reading copies' CLI test.
-export const DESIGN_MD_COPY_BOARD_TEST_CACHE =
-  ".claude/cache/design-md/zz-copy-board-test"
+export const DESIGN_MD_COPY_TEST_CACHE = ".claude/cache/design-md/zz-copy-test"
 // The entry cache the board pictures' CLI test makes for itself and removes
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_BOARD_PICTURES_TEST_CACHE =
-  ".claude/cache/design-md/zz-board-pictures-test"
+export const DESIGN_MD_PICTURES_TEST_CACHE =
+  ".claude/cache/design-md/zz-pictures-test"
 // The entry cache the logo candidates' CLI test makes for itself and removes
 // after, for the same reason. Not in `ALL_SKILL_ASSET_PATHS`.
-export const DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE =
-  ".claude/cache/design-md/zz-logo-candidates-test"
+export const DESIGN_MD_LOGO_TEST_CACHE = ".claude/cache/design-md/zz-logo-test"
 // The same for the usage terms' CLI test.
 export const DESIGN_MD_USAGE_TERMS_TEST_CACHE =
   ".claude/cache/design-md/zz-usage-terms-test"
 // The same for the board revision's CLI test.
-export const DESIGN_MD_REVISE_BOARD_TEST_CACHE =
-  ".claude/cache/design-md/zz-revise-board-test"
+export const DESIGN_MD_REVISE_TEST_CACHE =
+  ".claude/cache/design-md/zz-revise-test"
 // The same for the artboard format check's CLI test.
 export const DESIGN_MD_CHECK_BOARDS_TEST_CACHE =
   ".claude/cache/design-md/zz-check-boards-test"
@@ -430,20 +426,20 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
-  DESIGN_MD_VALUE_LEDGER_SCRIPT,
-  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_LEDGER_SCRIPT,
+  DESIGN_MD_DIGEST_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
-  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_REPORT_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
-  DESIGN_MD_APPROVE_BOARD_SCRIPT,
-  DESIGN_MD_COPY_BOARD_SCRIPT,
-  DESIGN_MD_BOARD_PICTURES_SCRIPT,
-  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
+  DESIGN_MD_APPROVE_SCRIPT,
+  DESIGN_MD_COPY_SCRIPT,
+  DESIGN_MD_PICTURES_SCRIPT,
+  DESIGN_MD_LOGO_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
-  DESIGN_MD_REVISE_BOARD_SCRIPT,
+  DESIGN_MD_REVISE_SCRIPT,
   DESIGN_MD_SOURCE_CHECK_SCRIPT,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
