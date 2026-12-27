@@ -11,6 +11,7 @@ import {
   readFrontmatter,
   tokenText,
 } from "./frontmatter"
+import { valuesNotInBody } from "./component-map-body"
 import { captured, defined } from "./defined"
 import { splitFrontmatter } from "./frontmatter-fence"
 import { siteFrontmatterFrom, siteValue } from "./site-frontmatter"
@@ -1676,8 +1677,9 @@ const GLUED_PROPERTY = /^([A-Za-z]+):(\S.*)$/
  * The linter accepts everything else without a finding — an unquoted
  * reference reaches it as a YAML map, a shorthand or a note as raw text, `48`
  * as a bare number — so this is the only check on the form. Whether
- * a reference resolves is `checkTokenReferences`'s and the linter's; whether a
- * row matches its body spec is the reviewer's.
+ * a reference resolves is `checkTokenReferences`'s and the linter's; whether
+ * the body names the value is `valuesNotInBody`'s, and whether it gives the
+ * value to that part is the reviewer's.
  *
  * A component that is YAML `null` (a head row with nothing under it) leaves
  * the linter no model: it then resolves no colours and no type scale, and the
@@ -3100,6 +3102,14 @@ export function validateDraft(
         )
       : sectionIssues)
   )
+  // An open fence swallows the headings after it, and the unclosed-fence block
+  // already names that cause.
+  if (read.ok && !scan.unclosedFence)
+    issues.push(
+      ...valuesNotInBody(read, body).map((fix) =>
+        warn("component-value-not-in-body", "Components", fix)
+      )
+    )
   issues.push(...checkDuplicateTokens(raw, body))
   issues.push(...checkWorkingMarkers(body))
   // Read only once the frontmatter fence is found: without it the "first prose

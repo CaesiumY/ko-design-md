@@ -1,5 +1,5 @@
 /** Each line with where it starts and whether it is prose, outside code fences. */
-function markdownLines(
+export function markdownLines(
   text: string
 ): Array<{ at: number; line: string; prose: boolean }> {
   let fence: string | undefined
